@@ -24,7 +24,7 @@ import type { SkillProficiency } from '../skill-proficiency'
 import type { Spell } from '../spell/body'
 import {
   isSpellCastingTimeCompatibleWithEconomy,
-  MONSTER_SECTION_ECONOMY,
+  MONSTER_SECTION_INVOCATION_ECONOMY,
 } from '../spell/casting-economy'
 import { collectSpellReferenceIssues } from '../spell/spell-reference'
 import {
@@ -242,10 +242,15 @@ function collectSkillIssues(
   )
 }
 
-function spellActionReferences(
-  body: MonsterCatalogIssueBody,
-): { path: string; spellId: string; castAtLevel?: number }[] {
-  const refs: { path: string; spellId: string; castAtLevel?: number }[] = []
+type SpellActionReference = {
+  path: string
+  spellId: string
+  section: MonsterActionSection
+  castAtLevel?: number
+}
+
+function spellActionReferences(body: MonsterCatalogIssueBody): SpellActionReference[] {
+  const refs: SpellActionReference[] = []
   for (const section of MONSTER_ACTION_SECTIONS) {
     for (const [index, action] of monsterActionSectionRows<CatalogAction>(
       body,
@@ -259,7 +264,7 @@ function spellActionReferences(
 }
 
 function appendSpellReferences(
-  refs: { path: string; spellId: string; castAtLevel?: number }[],
+  refs: SpellActionReference[],
   section: MonsterActionSection,
   actionIndex: number,
   spells: CatalogAction['spells'],
@@ -270,22 +275,25 @@ function appendSpellReferences(
     refs.push({
       path: `${actionPath}.spells.${spellIndex}.spellId`,
       spellId: spell.spellId,
+      section,
       ...(spell.castAtLevel !== undefined ? { castAtLevel: spell.castAtLevel } : {}),
     })
   }
 }
 
 function appendIncompatibleCastingTimes(
-  refs: readonly { path: string; spellId: string; castAtLevel?: number }[],
+  refs: readonly SpellActionReference[],
   catalogs: MonsterCatalogs,
   issues: ContentValidationIssue[],
 ): void {
   for (const ref of refs) {
     const spell = catalogs.spellsById?.get(ref.spellId)
-    const section = ref.path.split('.')[0] as keyof typeof MONSTER_SECTION_ECONOMY
     if (!spell) continue
     if (
-      !isSpellCastingTimeCompatibleWithEconomy(spell.castingTime, MONSTER_SECTION_ECONOMY[section])
+      !isSpellCastingTimeCompatibleWithEconomy(
+        spell.castingTime,
+        MONSTER_SECTION_INVOCATION_ECONOMY[ref.section],
+      )
     ) {
       issues.push(
         issue(
