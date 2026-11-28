@@ -7,7 +7,10 @@ import {
   formatContentCollectionAvailabilityCaption,
   formatContentCreateActionLabel,
   formatContentCreateHeading,
+  formatContentCreateErrorMessage,
   formatContentCreatedMessage,
+  formatContentSaveDraftErrorMessage,
+  formatContentUpdateErrorMessage,
   formatContentListLoadErrorMessage,
   formatContentLoadErrorMessage,
   formatContentNotFoundMessage,
@@ -57,6 +60,13 @@ describe('content type labels', () => {
     expect(formatContentCreateActionLabel('species')).toBe('Create species')
     expect(formatContentCreatedMessage('spells')).toBe('Spell created.')
     expect(formatContentCreatedMessage('skill-proficiencies')).toBe('Skill proficiency created.')
+  })
+
+  it('formats singular persist fallback sentences', () => {
+    expect(formatContentUpdateErrorMessage('monsters')).toBe('Could not update monster.')
+    expect(formatContentCreateErrorMessage('monsters')).toBe('Could not create monster.')
+    expect(formatContentSaveDraftErrorMessage('monsters')).toBe('Could not save monster draft.')
+    expect(formatContentUpdateErrorMessage('species')).toBe('Could not update species.')
   })
 
   it('formats load error messages in singular and plural', () => {
