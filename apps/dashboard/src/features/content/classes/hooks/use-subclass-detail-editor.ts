@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useForm } from 'react-hook-form'
-import { FormUiProvider, makeResolver } from '@rpg/ui/form'
+import { makeResolver } from '@rpg/ui/form'
 import { useRunnerFormSubmit } from '@/lib/runner-form-submit.lib'
 import {
   ContentFormSubmitSuperseded,
@@ -56,7 +56,10 @@ export function useSubclassDetailEditor({
   onSave,
 }: UseSubclassDetailEditorOptions) {
   const campaignAccessForm = useCampaignAccessForm()
-  const fields = buildSubclassFields(formCtx, { defaultFeatureLevel })
+  const fields = useMemo(
+    () => buildSubclassFields(formCtx, { defaultFeatureLevel }),
+    [formCtx, defaultFeatureLevel],
+  )
   if (!fields[0]) {
     throw new Error('Subclass fields must include a name field.')
   }
@@ -170,14 +173,6 @@ export function useSubclassDetailEditor({
     void onSaveRef.current(form.getValues(), { accessOnly: true })
   }
 
-  function SubclassEditorShell({ children }: { children: React.ReactNode }): React.ReactElement {
-    return React.createElement(FormUiProvider, {
-      fields,
-      uiStateKey: `subclass-editor-${subclassId}`,
-      children: React.createElement(ProducerBoundary, null, children),
-    })
-  }
-
   return {
     form,
     fields,
@@ -185,6 +180,6 @@ export function useSubclassDetailEditor({
     handleCampaignAccessDraft,
     handleCampaignAccessPersisted,
     handleSave,
-    SubclassEditorShell,
+    ProducerBoundary,
   }
 }

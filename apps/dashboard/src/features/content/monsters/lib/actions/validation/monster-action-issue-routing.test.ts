@@ -21,8 +21,15 @@ describe('monster save action issue routing', () => {
 
     expectIssuesClaimedByControls(actionIssues)
     expectLabeledIssueCopy(actionIssues)
+    const issues = monsterRoutedIssues(save, 'registered')
+    expect(issues).toContainEqual(
+      expect.objectContaining({
+        path: 'actions.0.resolution.outcomes',
+        claim: { kind: 'slot', target: 'actions.0._saveFailureOrSuccess' },
+      }),
+    )
     expectIssueCountParity({
-      issues: monsterRoutedIssues(save, 'registered'),
+      issues,
       tabs: monsterClaimTabs,
       fields: monsterClaimFields,
       tabId: 'actions',

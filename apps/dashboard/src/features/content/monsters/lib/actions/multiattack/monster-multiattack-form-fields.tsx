@@ -26,8 +26,6 @@ import {
   MONSTER_MULTIATTACK_COUNT_LABEL,
   MONSTER_MULTIATTACK_NO_PREREQUISITE,
   MONSTER_MULTIATTACK_ONLY_AFTER_USING_LABEL,
-  MONSTER_MULTIATTACK_OPTIONAL_HINT,
-  MONSTER_MULTIATTACK_OPTIONAL_LABEL,
   MONSTER_MULTIATTACK_REMOVE_ALTERNATIVE_LABEL,
   MONSTER_MULTIATTACK_REPLACEMENT_HINT,
   MONSTER_MULTIATTACK_REPLACEMENT_LABEL,
@@ -147,7 +145,7 @@ function monsterMultiattackUseClauseFields(input: {
     {
       kind: 'slot',
       name: 'multiattackUseStepRepetition',
-      boundNames: ['count'],
+      boundNames: ['count', 'optional'],
       visibility: singleUseVisible,
       render: ({ namePrefix }) => (
         <MonsterMultiattackUseStepRepetitionSlot
@@ -155,13 +153,6 @@ function monsterMultiattackUseClauseFields(input: {
           fallbackActionRows={input.actionRows}
         />
       ),
-    },
-    {
-      type: 'checkbox',
-      name: 'optional',
-      label: MONSTER_MULTIATTACK_OPTIONAL_LABEL,
-      hint: { text: MONSTER_MULTIATTACK_OPTIONAL_HINT },
-      visibility: singleUseVisible,
     },
     {
       kind: 'array',

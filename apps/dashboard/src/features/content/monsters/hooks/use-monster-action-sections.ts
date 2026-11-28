@@ -159,10 +159,21 @@ export function useMonsterActionSections(
   options?: UseMonsterActionSectionsOptions,
 ) {
   const equipmentCatalogStatus = options?.equipmentCatalogStatus ?? 'pending'
-  const { getValues, setValue, clearErrors, trigger, formState } =
+  const { getValues, setValue, clearErrors, trigger, formState, subscribe } =
     useFormContext<MonsterFormValues>()
   const watched = useWatch<MonsterFormValues>() as MonsterFormValues | undefined
   const rowSnapshot = useRef<MonsterFormValues | undefined>(undefined)
+  useEffect(
+    () =>
+      subscribe({
+        formState: { defaultValues: true },
+        callback: () => {
+          // A reset can intentionally clear data while retaining the same action ids.
+          rowSnapshot.current = undefined
+        },
+      }),
+    [subscribe],
+  )
   useLayoutEffect(() => {
     const live = getValues()
     const previous = rowSnapshot.current

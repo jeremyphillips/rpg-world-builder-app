@@ -72,7 +72,9 @@ See [feature-authoring-architecture.md](../../../docs/feature-authoring-architec
 
 The embedded editor [field-error story](../src/features/content/components/master-detail/__stories__/form-embedded-master-detail-editor.stories.tsx)
 exercises a routed validation issue and verifies focus, `aria-invalid`, and the
-field’s accessible description. In Chromium, the populated fixture placed the
+field’s accessible description through the form validation producer. The same
+story file includes a failed preview fixture that exercises the canonical
+resolver failure and checks the exposed message. In Chromium, the populated fixture placed the
 list beside the editor at 1200 pixels and before it at 390 pixels. Enter selected
 a row and Escape restored focus to the overflow trigger. The empty editor and
 failed monster action preview each exposed one status region. The populated,

@@ -414,6 +414,7 @@ export function monsterActionSaveSection(
         kind: 'slot',
         name: '_saveFailureOrSuccess',
         sharedBindingNames: [MONSTER_SAVE_OUTCOMES_PATH],
+        issuePaths: [MONSTER_SAVE_OUTCOMES_PATH],
         render: () => <MonsterActionSaveFailureOrSuccessField namePrefix={namePrefix} />,
       },
     ],

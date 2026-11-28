@@ -344,7 +344,9 @@ describe('multiattack editor UI cleanup', () => {
 
   it('shows a live action in both sequences after the rows change', async () => {
     const user = userEvent.setup()
-    let form: { setValue: (name: string, value: unknown) => void } | undefined
+    let form:
+      | { getValues: () => MonsterFormValues; setValue: (name: string, value: unknown) => void }
+      | undefined
     const action = { ...multiattackEmpty, alternative: { steps: [] } }
     const rows = [action, bite] as MonsterActionDraftRow[]
     render(
@@ -368,7 +370,7 @@ describe('multiattack editor UI cleanup', () => {
     expect(await screen.findByRole('menuitem', { name: presence.name })).toBeInTheDocument()
     await user.click(screen.getByRole('menuitem', { name: presence.name }))
     const tail = { id: 'tail', kind: 'save', name: 'Tail' }
-    form?.setValue('actions', [action, bite, presence, tail])
+    form?.setValue('actions', [...form.getValues().actions, tail])
     await user.click(screen.getByRole('combobox', { name: 'Action' }))
     expect(await screen.findByRole('option', { name: tail.name })).toBeInTheDocument()
   })

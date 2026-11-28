@@ -29,7 +29,8 @@ Use `boundNames` for paths the slot edits or registers as their exclusive
 owner. Form availability owns `onlyInFormIds`, for example. Use `boundNames: []`
 for a display or a trigger that delegates acquisition to the collection owner.
 The selected-row renderer rejects active slots without a declaration, including
-slots inside array rows.
+slots inside array rows. The multiattack repetition slot owns `count` and
+`optional` and writes either value only when the author uses its controls.
 
 Use `sharedBindingNames` when a persistence or transaction slot shares specific
 paths with an editor in the same region. The detail body checks these paths
