@@ -1,3 +1,5 @@
+import type { MonsterBodyDraft } from '@rpg/contracts'
+
 import type { MasterDetailRowTitleConfig } from '../../../lib/master-detail/master-detail-row-title'
 import {
   monsterCustomTraitFallbacks,
@@ -7,30 +9,23 @@ import {
   templateDerivedName,
 } from './monster-trait-editor-title'
 
-type MonsterTraitTitleRow = {
-  id?: string
-  name?: string
-  templateId?: string
-  preset?: string
-  kind?: string
-  config?: unknown
-}
+type MonsterTraitDraftRow = MonsterBodyDraft['traits'][number]
 
 function isRecord(row: unknown): row is Record<string, unknown> {
   return typeof row === 'object' && row !== null
 }
 
-function isTemplateRow(row: unknown): row is MonsterTraitTitleRow & { templateId: string } {
+function isTemplateRow(row: unknown): row is { templateId: string; id?: string; config?: unknown } {
   return isRecord(row) && typeof row.templateId === 'string'
 }
 
-function isPresetRow(row: unknown): row is MonsterTraitTitleRow & { preset: string } {
+function isPresetRow(row: unknown): row is { preset: string } & Record<string, unknown> {
   return isRecord(row) && typeof row.preset === 'string' && !isTemplateRow(row)
 }
 
 export function resolveMonsterTraitRowTitleConfig(
   monsterName: string,
-): MasterDetailRowTitleConfig<MonsterTraitTitleRow> {
+): MasterDetailRowTitleConfig<MonsterTraitDraftRow> {
   return {
     resolveRowTitle: (ctx) => {
       if (isPresetRow(ctx.row)) {
@@ -61,5 +56,5 @@ export function resolveMonsterTraitRowTitleConfig(
         },
       }
     },
-  }
+  } as MasterDetailRowTitleConfig<MonsterTraitDraftRow>
 }

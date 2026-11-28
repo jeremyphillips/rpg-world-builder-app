@@ -1,3 +1,4 @@
+import type { MonsterBodyDraft } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
@@ -10,8 +11,8 @@ import { resolveMonsterTraitRowTitleConfig } from './monster-trait-row-title'
 
 describe('monster trait editor titles', () => {
   it('numbers only empty custom traits and leaves presets alone', () => {
-    const rows = [
-      { id: 'dark', preset: 'darkvision', range: 60 },
+    const rows: MonsterBodyDraft['traits'] = [
+      { id: 'dark', preset: 'flyby' },
       { id: 'first', kind: 'custom', name: '' },
       { id: 'named', kind: 'custom', name: 'Trait 1' },
       { id: 'second', kind: 'custom', name: '   ' },
