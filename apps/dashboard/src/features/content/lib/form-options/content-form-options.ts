@@ -54,6 +54,7 @@ import type { FieldOption } from '@rpg/ui/form'
 
 export type { ContentPurposeSelectors } from '@rpg/contracts'
 export {
+  authoredSpellReferenceComboboxField,
   referenceArmorComboboxFieldOptions,
   referenceClassFieldOptions,
   referenceEquipmentFieldOptions,
@@ -62,6 +63,7 @@ export {
   referenceSpellFieldOptions,
   referenceToolComboboxFieldOptions,
   referenceWeaponComboboxFieldOptions,
+  spellReferencePresentationFromCtx,
   toContentFieldOption,
   toSortedContentFieldOptions,
 } from './content-field-option.lib'

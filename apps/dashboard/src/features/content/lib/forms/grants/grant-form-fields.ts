@@ -65,7 +65,8 @@ import type { ContentFormCtx } from '../registry/content-form-registry'
 import { senseRangeJoinedPairField } from '../fields/content-sense-range-form-fields'
 import { getLevelFieldOptions, withLevelOptionLabels } from '../../form-options/level-field-options'
 import {
-  referenceSpellFieldOptions,
+  authoredSpellReferenceComboboxField,
+  spellReferencePresentationFromCtx,
   toSortedContentFieldOptions,
 } from '../../form-options/content-field-option.lib'
 import { getSpellcastingAbilityFieldOptions } from '../../form-options/spellcasting-ability-field-options'
@@ -79,7 +80,6 @@ import { grantFieldLabel } from './grant-field-terms'
 import { createGrantArrayItemShell } from './grant-array-item-shell.lib'
 import {
   buildGrantEquipmentReferencePresentationFromAuthoring,
-  buildGrantSpellReferencePresentationFromAuthoring,
   movementFormValuesToGrantPayload,
   resolveGrantRowPresentation,
   GRANT_TYPE_MISSING_PRIMARY,
@@ -427,7 +427,6 @@ export function grantItemFields<T extends string>(
   ctx: ContentFormCtx,
   options?: GrantItemFieldsOptions,
 ): FormItem[] {
-  const spellOptions = referenceSpellFieldOptions(ctx.options?.spells)
   const featOptions = toSortedContentFieldOptions(ctx.options?.feats?.forReference(), 'feats')
   const damageTypeOptions = buildActiveDamageTypeFieldOptions(ctx.damageTypeVocabulary)
   const senseTypeOptions = buildActiveSenseFieldOptions(ctx.senseVocabulary)
@@ -701,16 +700,13 @@ export function grantItemFields<T extends string>(
         },
       ],
     },
-    {
-      type: 'combobox',
+    authoredSpellReferenceComboboxField(ctx, {
       name: 'spellIds',
       label: getContentTypeCollectionLabel('spells'),
       multiple: true,
-      options: spellOptions,
-      noun: nounFromContentType('spells'),
       required: true,
       visibility: visibleFor('spells'),
-    },
+    }),
     // --- Feat choice fields ---
     featChoiceInlineSentenceField({
       visibility: visibleFor('featChoice'),
@@ -781,10 +777,7 @@ function buildGrantRowHeaderContext(
         formatContentReferenceUnavailable('skill-proficiencies')
       )
     },
-    spellReferences: buildGrantSpellReferencePresentationFromAuthoring({
-      status: ctx.spellCatalogStatus,
-      spellsById: ctx.spellCatalogById,
-    }),
+    spellReferences: spellReferencePresentationFromCtx(ctx),
   }
 }
 
