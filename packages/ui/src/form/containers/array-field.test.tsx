@@ -180,9 +180,11 @@ describe('ArrayFieldRenderer', () => {
     expect(screen.queryByDisplayValue('Second')).not.toBeInTheDocument()
     fixture.unmount()
     render(<Fixture slot="undeclared" />)
-    expect(() => fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))).toThrow(
+    fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(
       'Missing detail slot binding declaration for "traits.1.duplicate"',
     )
+    expect(screen.getByRole('alert')).toHaveTextContent('Editor configuration conflict')
   })
 
   it('wraps a top-level array fieldset in one shared field container', () => {

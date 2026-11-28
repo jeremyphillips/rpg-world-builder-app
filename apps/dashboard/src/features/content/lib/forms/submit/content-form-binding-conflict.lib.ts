@@ -2,6 +2,7 @@ import {
   collectActiveFormItemBindings,
   collectArraySections,
   findFormItemBindingConflict,
+  findMissingFormItemBindingDeclaration,
   findResolverFormBindingConflict,
   readArrayItemRows,
   resolveArrayRowFields,
@@ -53,6 +54,14 @@ function findShellInlineTitleBindingConflict(
     }
   }
   return undefined
+}
+
+/** First missing slot declaration message, when any visible slot omits binding ownership. */
+export function findContentFormMissingBindingDeclaration(
+  resolverFields: FormItem[],
+  formValues: Record<string, unknown>,
+): string | undefined {
+  return findMissingFormItemBindingDeclaration(resolverFields, formValues)
 }
 
 /** Returns the first resolver or shell inline-title binding conflict in submitted values. */

@@ -7,12 +7,14 @@ import {
   type FormItem,
   type RowConfig,
 } from '../field-config'
-import { resolveDependsOnRelativeValues } from './form-depends-on.lib'
+import { resolveDependsOnRelativeValues, resolveDependsOnWatchName } from './form-depends-on.lib'
 import { resolveColumnsCollapseSequence } from './form-columns-collapse.lib'
 import { readArrayItemRows, resolveArrayRowFields } from './array/array-resolve-fields.lib'
 import { isContainer } from '../field-config/form-item-walk.lib'
 
 export const FORM_ITEM_BINDING_CONFLICT_SUFFIX = 'Editor configuration conflict.'
+
+const FORM_ITEM_MISSING_BINDING_DECLARATION_PREFIX = 'Missing detail slot binding declaration for'
 
 export type FormContainerItem = Extract<
   FormItem,
@@ -202,9 +204,11 @@ export function collectActiveFormItemBindings(
       resolveDependsOnRelativeValues(visibility.dependsOn, formValues, namePrefix),
     )
   const qualify = (name: string) => (namePrefix ? `${namePrefix}.${name}` : name)
+  const qualifyBinding = (name: string) =>
+    name.includes('../') ? resolveDependsOnWatchName(name, namePrefix) : qualify(name)
 
   const fieldBinding = (name: string): ActiveFormItemBinding => ({
-    path: qualify(name),
+    path: qualifyBinding(name),
     kind: 'field',
   })
 
@@ -233,13 +237,13 @@ export function collectActiveFormItemBindings(
       case 'dependent':
         return collectDependentBindings(item)
       case 'slot': {
-        if (!item.boundNames && !item.sharedBindingNames?.length) {
-          throw new Error(`Missing detail slot binding declaration for "${qualify(item.name)}"`)
+        if (item.boundNames === undefined && !item.sharedBindingNames?.length) {
+          return []
         }
         return [
           ...(item.boundNames ?? []).map(fieldBinding),
           ...(item.sharedBindingNames ?? []).map((name) => ({
-            path: qualify(name),
+            path: qualifyBinding(name),
             kind: 'shared' as const,
           })),
         ]
@@ -372,4 +376,145 @@ export function findResolverFormBindingConflict(
   formValues: Record<string, unknown>,
 ): FormItemBindingConflict | undefined {
   return walkResolverBindingConflicts(items, formValues, '')
+}
+
+export function formatFormItemMissingBindingDeclarationMessage(qualifiedSlotName: string): string {
+  return `${FORM_ITEM_MISSING_BINDING_DECLARATION_PREFIX} "${qualifiedSlotName}". ${FORM_ITEM_BINDING_CONFLICT_SUFFIX}`
+}
+
+function walkMissingFormItemBindingDeclaration(
+  items: readonly FormItem[],
+  formValues: Record<string, unknown>,
+  namePrefix: string,
+): string | undefined {
+  const isVisible = (visibility?: FieldVisibility | null) =>
+    !visibility ||
+    visibility.visibleWhen(
+      resolveDependsOnRelativeValues(visibility.dependsOn, formValues, namePrefix),
+    )
+  const qualify = (name: string) => (namePrefix ? `${namePrefix}.${name}` : name)
+
+  for (const item of items) {
+    if (!isVisible(item.visibility)) continue
+    if (!('kind' in item)) continue
+
+    switch (item.kind) {
+      case 'group':
+      case 'row':
+      case 'columns': {
+        const missing = walkMissingFormItemBindingDeclaration(
+          formContainerChildItems(item),
+          formValues,
+          namePrefix,
+        )
+        if (missing) return missing
+        break
+      }
+      case 'dependent': {
+        if (!isVisible(item.controller.visibility)) continue
+        const visibility = resolveDependentsVisibility(item, item.controller)
+        if (!isVisible(visibility)) continue
+        const missing = walkMissingFormItemBindingDeclaration(
+          item.dependents.fields,
+          formValues,
+          namePrefix,
+        )
+        if (missing) return missing
+        break
+      }
+      case 'slot':
+        if (item.boundNames === undefined && !item.sharedBindingNames?.length) {
+          return formatFormItemMissingBindingDeclarationMessage(qualify(item.name))
+        }
+        break
+      case 'array': {
+        const fullName = namePrefix ? `${namePrefix}.${item.name}` : item.name
+        const rows = readArrayItemRows(formValues, fullName)
+        for (let index = 0; index < rows.length; index += 1) {
+          const itemPrefix = `${fullName}.${index}`
+          const rowFields = resolveArrayRowFields(item, rows[index], index)
+          const missing = walkMissingFormItemBindingDeclaration(rowFields, formValues, itemPrefix)
+          if (missing) return missing
+        }
+        const templateMissing = walkMissingFormItemBindingDeclaration(
+          item.fields,
+          formValues,
+          fullName,
+        )
+        if (templateMissing) return templateMissing
+        break
+      }
+      default:
+        break
+    }
+  }
+  return undefined
+}
+
+function walkMissingResolverBindingDeclarations(
+  items: readonly FormItem[],
+  formValues: Record<string, unknown>,
+  namePrefix: string,
+): string | undefined {
+  for (const item of items) {
+    if (!isContainer(item)) continue
+
+    if (item.kind === 'array') {
+      const fullName = namePrefix ? `${namePrefix}.${item.name}` : item.name
+      const rows = readArrayItemRows(formValues, fullName)
+      for (let index = 0; index < rows.length; index += 1) {
+        const itemPrefix = `${fullName}.${index}`
+        const rowFields = resolveArrayRowFields(item, rows[index], index)
+        const missing = walkMissingFormItemBindingDeclaration(rowFields, formValues, itemPrefix)
+        if (missing) return missing
+        const nested = walkMissingResolverBindingDeclarations(rowFields, formValues, itemPrefix)
+        if (nested) return nested
+      }
+      const templateMissing = walkMissingResolverBindingDeclarations(
+        item.fields,
+        formValues,
+        fullName,
+      )
+      if (templateMissing) return templateMissing
+      continue
+    }
+
+    if (item.kind === 'slot' || item.kind === 'display') continue
+
+    if (item.kind === 'dependent') {
+      const missing = walkMissingResolverBindingDeclarations(
+        [item.controller, ...item.dependents.fields],
+        formValues,
+        namePrefix,
+      )
+      if (missing) return missing
+      continue
+    }
+
+    if (item.kind === 'columns') {
+      const missing = walkMissingResolverBindingDeclarations(
+        resolveColumnsCollapseSequence(item.columns, item.collapseOrder),
+        formValues,
+        namePrefix,
+      )
+      if (missing) return missing
+      continue
+    }
+
+    const missing = walkMissingResolverBindingDeclarations(item.fields, formValues, namePrefix)
+    if (missing) return missing
+  }
+  return undefined
+}
+
+/** Returns the first visible slot missing `boundNames` or `sharedBindingNames`. */
+export function findMissingFormItemBindingDeclaration(
+  items: readonly FormItem[],
+  formValues: Record<string, unknown>,
+  namePrefix = '',
+): string | undefined {
+  if (namePrefix) {
+    return walkMissingFormItemBindingDeclaration(items, formValues, namePrefix)
+  }
+  return walkMissingResolverBindingDeclarations(items, formValues, '')
 }

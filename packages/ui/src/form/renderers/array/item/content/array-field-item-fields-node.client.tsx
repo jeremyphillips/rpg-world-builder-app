@@ -10,6 +10,7 @@ import { NestedFormItems } from '../../../../containers/form-item-node.client'
 import {
   collectActiveFormItemBindings,
   findFormItemBindingConflict,
+  findMissingFormItemBindingDeclaration,
   formatFormItemBindingConflictMessage,
 } from '../../../../config/form-item-visibility.lib'
 import { arrayItemIssueSummaryClasses } from '../issues/array-item-issue.variants'
@@ -28,6 +29,24 @@ export function renderArrayFieldItemFieldsNode(options: {
   bindingValues: Record<string, unknown>
 }): { fieldsNode: React.ReactNode; itemBody: React.ReactNode | undefined } {
   if (options.arrayItemFieldContext.enforceUniqueFieldBindings) {
+    const missingDeclaration = findMissingFormItemBindingDeclaration(
+      options.config.fields,
+      options.bindingValues,
+      options.itemPrefix,
+    )
+    if (missingDeclaration) {
+      const fieldsNode = (
+        <p
+          role="alert"
+          aria-live="polite"
+          className={arrayItemIssueSummaryClasses({ placement: 'rowAlert' })}
+          data-array-item-binding-conflict
+        >
+          {missingDeclaration}
+        </p>
+      )
+      return { fieldsNode, itemBody: fieldsNode }
+    }
     const bindings = collectActiveFormItemBindings(
       options.config.fields,
       options.bindingValues,
