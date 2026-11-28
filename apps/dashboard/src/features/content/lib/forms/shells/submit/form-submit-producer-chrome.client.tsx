@@ -15,13 +15,13 @@ import {
 import { consumeContentFormPersistBaselineReset } from './content-form-persist-baseline-reset.lib'
 
 export type FormSubmitStampWatchRefs = {
-  stampRef: React.MutableRefObject<number>
-  stampWatchLeasesRef: React.MutableRefObject<number>
-  stampWatchCleanupRef: React.MutableRefObject<(() => void) | null>
-  persistingRef: React.MutableRefObject<number>
-  persistValuesSnapshotRef: React.MutableRefObject<string | null>
-  persistSupersededRef: React.MutableRefObject<boolean>
-  uiRef: React.MutableRefObject<Pick<
+  stampRef: React.RefObject<number>
+  stampWatchLeasesRef: React.RefObject<number>
+  stampWatchCleanupRef: React.RefObject<(() => void) | null>
+  persistingRef: React.RefObject<number>
+  persistValuesSnapshotRef: React.RefObject<string | null>
+  persistSupersededRef: React.RefObject<boolean>
+  uiRef: React.RefObject<Pick<
     import('@rpg/ui/form').FormUiContextValue,
     'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
   > | null>
@@ -83,7 +83,7 @@ function useFormSubmitProducerStampWatch(refs: FormSubmitStampWatchRefs) {
 export function FormSubmitProducerStampBridge({
   chromeRef,
 }: {
-  chromeRef: React.MutableRefObject<FormSubmitProducerChromeSnapshot>
+  chromeRef: React.RefObject<FormSubmitProducerChromeSnapshot>
 }) {
   useFormSubmitProducerStampWatch(chromeRef.current.stampWatchRefs)
   if (!chromeRef.current.mountProducerChrome) return null
@@ -95,7 +95,7 @@ export function FormSubmitProducerBoundary({
   chromeRef,
 }: {
   children: React.ReactNode
-  chromeRef: React.MutableRefObject<FormSubmitProducerChromeSnapshot>
+  chromeRef: React.RefObject<FormSubmitProducerChromeSnapshot>
 }) {
   const snapshot = chromeRef.current
   useFormSubmitProducerStampWatch(snapshot.stampWatchRefs)
