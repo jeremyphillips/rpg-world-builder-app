@@ -16,6 +16,8 @@ function FacingDetailGuidance({ message }: { message: string }) {
 
 /** Published detail body for one structured facing resolution (no preview chrome). */
 export function FacingDetailBody({ resolution }: { resolution: FacingResolution }) {
+  if (resolution.status === 'inapplicable') return null
+
   if (resolution.status === 'ready') {
     return (
       <FacingBody

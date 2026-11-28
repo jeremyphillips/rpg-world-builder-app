@@ -1,4 +1,5 @@
 import {
+  classifyMonsterTraitDraftRow,
   formatMonsterStatBlockSubject,
   monsterRichTextIsEmpty,
   resolveTraitFacingParts,
@@ -101,8 +102,8 @@ export function resolveTraitPersistedFacing(
   return readyFacingFromParts(parts)
 }
 
-export function resolveSpeciesTraitDraftFacing(row: TraitRowForm): FacingResolution | undefined {
-  if (row.kind === 'custom') return undefined
+export function resolveSpeciesTraitDraftFacing(row: TraitRowForm): FacingResolution {
+  if (row.kind === 'custom') return { status: 'inapplicable' }
   try {
     const trait = traitFromFormRow(row as never)
     return resolveTraitPersistedFacing(trait, speciesTraitFacingHost())
@@ -112,15 +113,20 @@ export function resolveSpeciesTraitDraftFacing(row: TraitRowForm): FacingResolut
 }
 
 function resolveMonsterTemplateTraitDraftFacing(input: {
-  row: Record<string, unknown>
+  row: {
+    id: string
+    templateId?: string
+    config?: unknown
+    details?: string
+  }
   monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
 }): FacingResolution {
   const trait = {
     kind: 'template' as const,
-    id: typeof input.row.id === 'string' ? input.row.id : 'preview',
-    templateId: String(input.row.templateId),
+    id: input.row.id,
+    templateId: input.row.templateId === undefined ? '' : input.row.templateId,
     config: input.row.config,
-    details: typeof input.row.details === 'string' ? input.row.details : undefined,
+    details: input.row.details,
   }
   const parts = resolveTraitFacingParts(trait, monsterTraitFacingHost(input))
   if (!parts.rulesProse?.trim() && !parts.supplementalHtml?.trim()) {
@@ -147,19 +153,22 @@ function resolveMonsterPresetTraitDraftFacing(input: {
 }
 
 export function resolveMonsterTraitDraftFacing(input: {
-  row: Record<string, unknown>
+  row: unknown
   monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
-}): FacingResolution | undefined {
-  if (input.row.kind === 'custom') return undefined
-  if (input.row.kind === 'template') {
-    try {
-      return resolveMonsterTemplateTraitDraftFacing(input)
-    } catch {
-      return { status: 'invalid', reason: { code: 'unresolvable-record' } }
-    }
+}): FacingResolution {
+  const classified = classifyMonsterTraitDraftRow(input.row)
+  if (classified.status === 'inapplicable') return { status: 'inapplicable' }
+  if (classified.status === 'invalid') {
+    return { status: 'invalid', reason: { code: 'unsupported-kind' } }
   }
-  if (typeof input.row.preset === 'string') {
-    return resolveMonsterPresetTraitDraftFacing(input)
+
+  if (classified.branch === 'preset') {
+    return resolveMonsterPresetTraitDraftFacing({ row: classified.row, monster: input.monster })
   }
-  return undefined
+
+  try {
+    return resolveMonsterTemplateTraitDraftFacing({ row: classified.row, monster: input.monster })
+  } catch {
+    return { status: 'invalid', reason: { code: 'unresolvable-record' } }
+  }
 }

@@ -4,10 +4,10 @@ import type { FacingHostPanelModel } from '@rpg/ui'
 import { facingReasonMessage } from './facing-reason-message'
 
 export function toFacingPanelModel(
-  resolution: FacingResolution | undefined,
+  resolution: FacingResolution,
   preview?: Pick<FacingHostPanelModel, 'context' | 'metadataRows'>,
 ): FacingHostPanelModel | undefined {
-  if (!resolution) return undefined
+  if (resolution.status === 'inapplicable') return undefined
 
   const chrome = {
     ...(preview?.context ? { context: preview.context } : {}),

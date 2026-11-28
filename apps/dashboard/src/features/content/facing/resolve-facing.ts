@@ -58,25 +58,19 @@ export type ResolveFacingRequest =
       domain: 'trait'
       source: 'draft'
       hostId: 'monster-traits'
-      row: Record<string, unknown>
+      row: unknown
       monster: Pick<
         MonsterFormValues,
         'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'
       >
     }
 
-type DraftTraitFacingRequest = Extract<ResolveFacingRequest, { domain: 'trait'; source: 'draft' }>
-
-export function resolveFacing(
-  request: Exclude<ResolveFacingRequest, DraftTraitFacingRequest>,
-): FacingResolution
-export function resolveFacing(request: ResolveFacingRequest): FacingResolution | undefined
-export function resolveFacing(request: ResolveFacingRequest): FacingResolution | undefined {
+export function resolveFacing(request: ResolveFacingRequest): FacingResolution {
   return resolveFacingWithFacts(request).resolution
 }
 
 export function resolveFacingWithFacts(request: ResolveFacingRequest): {
-  resolution: FacingResolution | undefined
+  resolution: FacingResolution
   attackProfile?: MonsterActionAttackProfile
 } {
   if (request.domain === 'monsterAction') return resolveMonsterActionDraftFacing(request)
@@ -85,7 +79,7 @@ export function resolveFacingWithFacts(request: ResolveFacingRequest): {
 
 function resolveNonActionFacing(
   request: Exclude<ResolveFacingRequest, { domain: 'monsterAction' }>,
-): FacingResolution | undefined {
+): FacingResolution {
   switch (request.domain) {
     case 'classFeature': {
       if (request.source === 'persisted') {
@@ -107,18 +101,15 @@ function resolveNonActionFacing(
 
 function resolveTraitFacing(
   request: Extract<ResolveFacingRequest, { domain: 'trait' }>,
-): FacingResolution | undefined {
+): FacingResolution {
   if (request.source === 'persisted') {
     return resolveTraitPersistedFacing(request.trait)
   }
-  if (request.row.kind === 'custom') return undefined
   if (request.hostId === 'monster-traits') {
-    const resolution = resolveMonsterTraitDraftFacing({
+    return resolveMonsterTraitDraftFacing({
       row: request.row,
       monster: request.monster,
     })
-    return resolution ?? { status: 'invalid', reason: { code: 'unsupported-kind' } }
   }
-  const resolution = resolveSpeciesTraitDraftFacing(request.row)
-  return resolution ?? { status: 'invalid', reason: { code: 'unresolvable-record' } }
+  return resolveSpeciesTraitDraftFacing(request.row)
 }
