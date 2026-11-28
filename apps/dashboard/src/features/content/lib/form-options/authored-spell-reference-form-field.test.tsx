@@ -2,7 +2,11 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { SPELL_REFERENCE_DISPLAY_MESSAGES, buildContentPurposeSelectors } from '@rpg/contracts'
+import {
+  SPELL_REFERENCE_DISPLAY_MESSAGES,
+  buildContentPurposeSelectors,
+  type Spell,
+} from '@rpg/contracts'
 import { Form, type FormItem } from '@rpg/ui/form'
 
 import { pickSpell } from '../fixtures/pick'
@@ -38,8 +42,8 @@ const fireBolt = pickSpell('fire-bolt')
 
 function buildGrantSpellCtx(input: {
   spellCatalogStatus: ContentFormCtx['spellCatalogStatus']
-  catalogSpells: Parameters<typeof buildContentPurposeSelectors>[0]
-  pickerSpells: Parameters<typeof buildContentPurposeSelectors>[0]
+  catalogSpells: readonly Spell[]
+  pickerSpells: readonly Spell[]
 }): ContentFormCtx {
   return {
     spellCatalogStatus: input.spellCatalogStatus,
@@ -47,7 +51,7 @@ function buildGrantSpellCtx(input: {
     options: {
       spells: buildContentPurposeSelectors(input.pickerSpells),
     },
-  } as ContentFormCtx
+  } as unknown as ContentFormCtx
 }
 
 function grantSpellHeaderContextFromCtx(ctx: ContentFormCtx) {
@@ -118,7 +122,7 @@ describe('authoredSpellReferenceComboboxField', () => {
     })
 
     expect(field.resolveOptionLabel?.(tieflingHoldPersonId)).toBe(holdPerson.name)
-    expect(field.options.map((option) => option.value)).toEqual([fireBolt.id])
+    expect(field.options?.map((option) => option.value)).toEqual([fireBolt.id])
     expect(field.noun?.singular).toBe('spell')
   })
 })

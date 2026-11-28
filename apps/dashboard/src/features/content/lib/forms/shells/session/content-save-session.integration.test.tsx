@@ -46,7 +46,7 @@ const fields = [{ type: 'text' as const, name: 'name', label: 'Name', required: 
 const coordinatedSubmitDef = {
   schema,
   createDefaultValues: { name: '' },
-  nameField: (): (typeof fields)[number] => fields[0],
+  nameField: (): (typeof fields)[number] => fields[0]!,
   buildFields: () => fields,
 } as unknown as AnyContentFormDef
 
@@ -138,6 +138,7 @@ function CoordinatedContentFormSubmitHarness({
     return (
       <CoordinatedFooter
         form={form}
+        entityName="Test content"
         onSubmit={async (values) => contentSubmit.onSubmit(values, form)}
       />
     )

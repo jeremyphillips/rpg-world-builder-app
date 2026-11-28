@@ -4,8 +4,9 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { emptyContentMediaSchema } from '@rpg/contracts'
+import { emptyContentMediaSchema, type SystemRulesetId } from '@rpg/contracts'
 import { Form } from '@rpg/ui/form'
+import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
 import { QueryClientProvider } from '@tanstack/react-query'
 import { resolveMediaContentAvailability } from '@/features/media/lib/resolve-media-content-availability.lib'
@@ -42,7 +43,7 @@ function SpeciesHeaderHarness({
   entityRulesetId,
 }: {
   entitySlug?: string
-  entityRulesetId?: string
+  entityRulesetId?: SystemRulesetId
 }) {
   const ctx = makeContentFormCtx({
     entitySlug,
@@ -66,7 +67,7 @@ function SpeciesHeaderHarness({
             <ContentFormHeader
               def={speciesFormDef}
               ctx={ctx}
-              form={form}
+              form={form as unknown as UseFormReturn<FieldValues>}
               campaignId="camp-1"
               entityCatalogLayer="system"
               mediaDomain="species"
