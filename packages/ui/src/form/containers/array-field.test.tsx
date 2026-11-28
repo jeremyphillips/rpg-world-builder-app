@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { describe, expect, it, vi, afterEach } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { UseFormReturn } from 'react-hook-form'
 import { FormProvider, useController, useForm } from 'react-hook-form'
@@ -121,30 +121,34 @@ describe('ArrayFieldRenderer', () => {
   })
 
   it('checks bindings separately in each instantiated structured detail array row', () => {
-    function Fixture({ duplicate }: { duplicate: boolean }) {
+    function Fixture({ slot }: { slot?: 'duplicate' | 'undeclared' }) {
       const form = useForm({
         defaultValues: {
           traits: [{ name: 'First' }, { name: 'Second' }],
+          enforce: false,
         },
       })
       return (
         <FormProvider {...form}>
+          <button type="button" onClick={() => form.setValue('enforce', true)}>
+            Activate slot
+          </button>
           <ArrayFormItemSection
             item={{
               kind: 'array',
               name: 'traits',
               fields: [
                 ...traitFields,
-                ...(duplicate
+                ...(slot
                   ? [
                       {
                         kind: 'slot' as const,
                         name: 'duplicate',
-                        boundNames: ['name'],
+                        boundNames: slot === 'duplicate' ? ['name'] : undefined,
                         visibility: {
-                          dependsOn: ['name'],
+                          dependsOn: ['name', '../../enforce'],
                           visibleWhen: (values: Record<string, unknown>) =>
-                            values.name === 'Second',
+                            values.name === 'Second' && values['../../enforce'] === true,
                         },
                         render: () => null,
                       },
@@ -165,11 +169,16 @@ describe('ArrayFieldRenderer', () => {
       )
     }
 
-    const fixture = render(<Fixture duplicate={false} />)
+    const fixture = render(<Fixture slot="duplicate" />)
     expect(screen.getByDisplayValue('First')).toBeInTheDocument()
     expect(screen.getByDisplayValue('Second')).toBeInTheDocument()
-    expect(() => fixture.rerender(<Fixture duplicate />)).toThrow(
+    expect(() => fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))).toThrow(
       'Overlapping detail array bindings "traits.1.name" and "traits.1.name"',
+    )
+    fixture.unmount()
+    render(<Fixture slot="undeclared" />)
+    expect(() => fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))).toThrow(
+      'Missing detail slot binding declaration for "traits.1.duplicate"',
     )
   })
 

@@ -349,6 +349,13 @@ not as a renderer requirement.
 
 Collapsible sections, separators, nested groups: [containers.md](./forms/containers.md).
 
+Structured master–detail consumers check active bindings before mounting a region
+or an instantiated array item. A custom slot declares its relative exclusive
+paths with `boundNames`, its same-region companion paths with
+`sharedBindingNames`, or an empty `boundNames` list for read-only content.
+The slot name identifies the render entry. Issue routing uses its own
+`issuePaths` declaration. See the [dashboard slot register](../../../apps/dashboard/docs/form-slot-register.md#structured-row-binding-declarations).
+
 ## Optional disclosure structure
 
 Field config, `intent`, `labeled` / `summary`, and the shared action resolver (optional-disclosure

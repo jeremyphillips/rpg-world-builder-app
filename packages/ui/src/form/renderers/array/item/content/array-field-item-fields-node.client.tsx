@@ -23,13 +23,18 @@ export function renderArrayFieldItemFieldsNode(options: {
   arrayContext: React.ComponentProps<typeof ArrayFieldContext.Provider>['value']
   arrayItemFieldContext: React.ComponentProps<typeof FormSectionContext.Provider>['value']
   itemValues: Record<string, unknown>
+  bindingValues: Record<string, unknown>
 }): { fieldsNode: React.ReactNode; itemBody: React.ReactNode | undefined } {
   if (options.arrayItemFieldContext.enforceUniqueFieldBindings) {
-    const bindings = collectActiveFormItemBindings(options.config.fields, options.itemValues, '')
+    const bindings = collectActiveFormItemBindings(
+      options.config.fields,
+      options.bindingValues,
+      options.itemPrefix,
+    )
     const conflict = findFormItemBindingConflict(bindings)
     if (conflict) {
       throw new Error(
-        `Overlapping detail array bindings "${options.itemPrefix}.${conflict.owner.path}" and "${options.itemPrefix}.${conflict.binding.path}"`,
+        `Overlapping detail array bindings "${conflict.owner.path}" and "${conflict.binding.path}"`,
       )
     }
   }

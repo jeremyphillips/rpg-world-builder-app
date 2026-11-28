@@ -48,3 +48,6 @@ Content add menus may carry **encoded validation transport** on disabled lines. 
 4. Add a `CLASS_FEATURE_AUTHORING` entry.
 5. Add aggregate rules when cardinality or pairing applies.
 6. Update factories and seeds.
+
+7. Add the kind to [`CLASS_FEATURE_KIND_FIELDS`](../apps/dashboard/src/features/content/classes/lib/class-feature-form-fields.ts), declare its field and title ownership, and verify the [row field resolver](../apps/dashboard/src/features/content/classes/lib/class-feature-form-fields.test.ts).
+8. Extend [class-facing dispatch](../apps/dashboard/src/features/content/facing/domains/class-feature/resolve-class-feature-facing.ts) and cover draft, published, and builder semantics. Use the [class spellcasting parity tests](../apps/dashboard/src/features/content/facing/facing-class-spellcasting.test.ts) as a reference.

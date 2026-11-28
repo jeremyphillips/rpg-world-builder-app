@@ -346,6 +346,7 @@ export function grantedEquipmentItemFields(
         {
           kind: 'slot',
           name: '_proficiencyLinkedGrantCue',
+          boundNames: [],
           visibility: visibleForGrantTargetSource('proficiency_choice', guard),
           render: () => renderProficiencyLinkedGrantCue?.() ?? null,
         },

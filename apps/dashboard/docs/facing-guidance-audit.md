@@ -41,3 +41,9 @@ Density tokens on `.ui-alert__*` apply to unwrapped alert anatomy only.
 2. Map it in `facingReasonMessage` (exhaustive switch).
 3. Return the reason from the domain resolver — never put sentences on `FacingResolution`.
 4. Mount preview through `StructuredFacingHostPanel` and use `FacingDetailBody` for published documents. The structured host owns the raw `FacingHostPanel` import. The dashboard import guard covers package and workspace paths.
+
+## Adding a draft domain or document block
+
+1. Define the draft request in [`FacingHostConfig`](../src/features/content/facing/facing-host-config.types.ts) and add the domain dispatch in [`resolveFacing`](../src/features/content/facing/resolve-facing.ts). Return explicit applicability and typed readiness reasons. Reuse the rules producer used by published detail.
+2. Pass the request through the row editor and cover ready, partial, and failed outcomes in the [structured host tests](../src/features/content/facing/structured-facing-host-panel.test.tsx). Cover semantic parity in the domain’s draft and published callers.
+3. For a new document block, extend the [facing contract](../../../packages/contracts/src/rpg/primitives/facing), implement the case in the [shared block dispatcher](../../../packages/ui/src/components/ui/facing-body.tsx), and update the [dashboard block renderers](../src/features/content/facing/facing-block-renderers.tsx) when the block requires a domain adapter. Cover preview, published detail, and builder projection.

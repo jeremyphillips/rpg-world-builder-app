@@ -107,6 +107,7 @@ function monsterMultiattackUseClauseFields(input: {
     {
       kind: 'slot',
       name: 'multiattackUseStepKind',
+      boundNames: ['kind'],
       visibility: useClauseVisible,
       render: ({ namePrefix }) => <MonsterMultiattackUseStepKindSlot namePrefix={namePrefix} />,
     },
@@ -124,6 +125,7 @@ function monsterMultiattackUseClauseFields(input: {
         {
           kind: 'slot',
           name: 'multiattackUseStepActionTransition',
+          sharedBindingNames: ['count'],
           render: ({ namePrefix }) => (
             <MonsterMultiattackUseStepActionTransitionSlot
               namePrefix={namePrefix}
@@ -136,6 +138,7 @@ function monsterMultiattackUseClauseFields(input: {
     {
       kind: 'slot',
       name: 'multiattackUseStepChoiceAcquisition',
+      sharedBindingNames: ['kind', 'mode', 'actionId', 'spellId', 'count', 'optional', 'choices'],
       visibility: singleUseVisible,
       render: ({ namePrefix }) => (
         <MonsterMultiattackUseStepChoiceAcquisitionSlot namePrefix={namePrefix} />
@@ -144,6 +147,7 @@ function monsterMultiattackUseClauseFields(input: {
     {
       kind: 'slot',
       name: 'multiattackUseStepRepetition',
+      boundNames: ['count'],
       visibility: singleUseVisible,
       render: ({ namePrefix }) => (
         <MonsterMultiattackUseStepRepetitionSlot
@@ -522,6 +526,7 @@ export function monsterMultiattackFormFields(input: {
   const persist: FormItem = {
     kind: 'slot',
     name: 'multiattackPersist',
+    sharedBindingNames: ['steps', 'replacement', 'alternative'],
     render: () => <MonsterMultiattackPersistSlot namePrefix={input.namePrefix} />,
   }
 
@@ -531,6 +536,7 @@ export function monsterMultiattackFormFields(input: {
       {
         kind: 'slot',
         name: 'multiattackEmptyAttacks',
+        boundNames: [],
         render: () => (
           <MonsterMultiattackEmptyAttacksSlot
             section={input.section}

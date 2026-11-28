@@ -44,3 +44,9 @@ Reload limitation: a homebrew row saved onto a system creature in an earlier ses
 - Provenance is hidden when a kind label or `Unsaved` is already shown.
 
 A new Bite is `Natural weapon · Unsaved` in the list and `Natural weapon · Actions · Unsaved` in the detail. After it is renamed, the detail can lead with the derived name: `Bite · Natural weapon · Actions · Unsaved`. A saved custom trait is `Homebrew`. A system-origin trait is `System`.
+
+For a new row kind, supply its title policy and classify the row with
+`resolveListMeta`. Keep persisted domain ids for saved-row metadata and use the live
+array instance id for pending delete confirmation. The
+[editor panel tests](../src/features/content/components/master-detail/__tests__/master-detail-editor-panel.test.tsx)
+exercise the selected-row and confirmation interactions.

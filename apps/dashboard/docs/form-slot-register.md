@@ -23,6 +23,30 @@ baseline row per row. Do not retune baseline counts to stand in for that rule.
 `kind: 'slot'` literals stay in the registration module. Moving a literal into
 a render file changes the ratchet key.
 
+## Structured row binding declarations
+
+Use `boundNames` for paths the slot edits or registers as their exclusive
+owner. Form availability owns `onlyInFormIds`, for example. Use `boundNames: []`
+for a display or a trigger that delegates acquisition to the collection owner.
+The selected-row renderer rejects active slots without a declaration, including
+slots inside array rows.
+
+Use `sharedBindingNames` when a persistence or transaction slot shares specific
+paths with an editor in the same region. The detail body checks these paths
+against claims from other regions, including the inline title. The slot register
+records the reason for each shared declaration.
+
+| Slot                                       | Shared writes and purpose                                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `multiattackPersist`                       | Keeps `steps`, `replacement`, and `alternative` registered while the action detail is unmounted. |
+| `multiattackUseStepActionTransition`       | Clears `count` when switching away from a spell action invalidates the existing repetition.      |
+| `multiattackUseStepChoiceAcquisition`      | Converts the single-use fields into a choice sequence in one row update.                         |
+| `_saveRepeatSave`, `_saveFailureOrSuccess` | Update the repeat-save branch or the outcome collection alongside the effect editors.            |
+| `bonusSource.ability`                      | Initializes the proficiency flag for the adjacent advanced control.                              |
+| `outsideWaterBreathToggle`                 | Adds or removes the duration amount and unit together.                                           |
+
+See the [mounted array regression](../../../packages/ui/src/form/containers/array-field.test.tsx).
+
 ## Retired slots (config replacements)
 
 | Former slot / identity                      | Native config pattern                                                                                                                                              | Notes                                                                                                                                                                                                                               |

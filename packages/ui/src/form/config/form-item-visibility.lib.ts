@@ -175,7 +175,7 @@ export function formItemsHaveVisibleRenderableFields(
   return items.some((item) => formItemHasVisibleRenderableField(item, values))
 }
 
-type ActiveFormItemBinding = { path: string; kind: 'field' | 'array' }
+type ActiveFormItemBinding = { path: string; kind: 'field' | 'array' | 'shared'; region?: string }
 
 /** Lists mounted field paths in a form scope, retaining duplicates for ownership checks. */
 export function collectActiveFormItemBindings(
@@ -219,8 +219,18 @@ export function collectActiveFormItemBindings(
         return collectActiveFormItemBindings(formContainerChildItems(item), formValues, namePrefix)
       case 'dependent':
         return collectDependentBindings(item)
-      case 'slot':
-        return item.boundNames?.map(fieldBinding) ?? []
+      case 'slot': {
+        if (!item.boundNames && !item.sharedBindingNames?.length) {
+          throw new Error(`Missing detail slot binding declaration for "${qualify(item.name)}"`)
+        }
+        return [
+          ...(item.boundNames ?? []).map(fieldBinding),
+          ...(item.sharedBindingNames ?? []).map((name) => ({
+            path: qualify(name),
+            kind: 'shared' as const,
+          })),
+        ]
+      }
       case 'array':
         return [{ path: qualify(item.name), kind: 'array' }]
       default:
@@ -229,23 +239,26 @@ export function collectActiveFormItemBindings(
   })
 }
 
-/** Finds duplicate fields or a second owner under a reserved array path. */
+function bindingsOverlap(owner: ActiveFormItemBinding, binding: ActiveFormItemBinding): boolean {
+  const shared = owner.kind === 'shared' || binding.kind === 'shared'
+  if (shared && owner.region === binding.region) return false
+
+  return (
+    owner.path === binding.path ||
+    (owner.kind !== 'field' && binding.path.startsWith(`${owner.path}.`)) ||
+    (binding.kind !== 'field' && owner.path.startsWith(`${binding.path}.`))
+  )
+}
+
+/** Finds duplicate paths or competing owners of a reserved subtree. */
 export function findFormItemBindingConflict<T extends ActiveFormItemBinding>(
   bindings: readonly T[],
 ): { owner: T; binding: T } | undefined {
-  const owners = new Map<string, T>()
+  const previousBindings: T[] = []
   for (const binding of bindings) {
-    const existing = owners.get(binding.path)
-    if (existing) return { owner: existing, binding }
-    for (const owner of owners.values()) {
-      if (
-        (owner.kind === 'array' && binding.path.startsWith(`${owner.path}.`)) ||
-        (binding.kind === 'array' && owner.path.startsWith(`${binding.path}.`))
-      ) {
-        return { owner, binding }
-      }
-    }
-    owners.set(binding.path, binding)
+    const owner = previousBindings.find((previous) => bindingsOverlap(previous, binding))
+    if (owner) return { owner, binding }
+    previousBindings.push(binding)
   }
   return undefined
 }

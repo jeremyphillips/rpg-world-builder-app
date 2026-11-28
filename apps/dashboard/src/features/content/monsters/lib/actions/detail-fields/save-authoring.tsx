@@ -16,7 +16,6 @@ import {
   resolutionOccupantRequirementsFields,
   resolutionTargetAuthoringFields,
 } from '../../../../lib/forms/fields/resolution-target-authoring-fields'
-import { monsterActionTurnLimitField } from '../monster-action-turn-limit-fields'
 import {
   SAVING_THROW_ABILITY_HINT,
   SAVING_THROW_ABILITY_LABEL,
@@ -50,6 +49,7 @@ import { MonsterActionSaveRepeatSaveField } from '../../../components/form/actio
 import { monsterSaveOutcomeEffectsFields } from '../save/monster-action-save-outcome-effects'
 import {
   MONSTER_SAVE_FAILED_EFFECTS_PATH,
+  MONSTER_SAVE_OUTCOMES_PATH,
   MONSTER_SAVE_REPEAT_PATH,
   MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
   MONSTER_SAVE_SUCCESS_EFFECTS_PATH,
@@ -333,6 +333,7 @@ function monsterSaveFailedSubsection(ctx: ContentFormCtx, namePrefix: string): F
       {
         kind: 'slot',
         name: '_saveRepeatSave',
+        sharedBindingNames: [MONSTER_SAVE_REPEAT_PATH],
         render: () => <MonsterActionSaveRepeatSaveField namePrefix={namePrefix} />,
       },
       {
@@ -412,9 +413,9 @@ export function monsterActionSaveSection(
       {
         kind: 'slot',
         name: '_saveFailureOrSuccess',
+        sharedBindingNames: [MONSTER_SAVE_OUTCOMES_PATH],
         render: () => <MonsterActionSaveFailureOrSuccessField namePrefix={namePrefix} />,
       },
-      monsterActionTurnLimitField(),
     ],
   }
 }

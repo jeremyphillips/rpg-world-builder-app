@@ -90,6 +90,34 @@ const readyCtx: ContentFormCtx = {
 }
 
 describe('MonsterActionSections', () => {
+  it('mounts multiattack persistence and save outcome controls beside their editors', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const steps = [{ count: 1, actionIds: ['bite'] }]
+    render(
+      <Host
+        ctx={readyCtx}
+        formRef={formRef}
+        values={monsterFormTestValues({
+          name: 'Test creature',
+          actions: [
+            { id: 'bite', kind: 'natural-weapon', name: 'Bite' },
+            { id: 'sequence', kind: 'multiattack', name: 'Sequence', steps },
+            { id: 'save', kind: 'save', name: 'Disrupt Life' },
+          ],
+        })}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: /Sequence/ }))
+    expect(screen.getByRole('button', { name: 'Add to sequence' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /Disrupt Life/ }))
+    await user.click(screen.getByRole('button', { name: /Add save outcome/i }))
+    expect(screen.getByRole('textbox', { name: 'Rules text' })).toBeInTheDocument()
+    expect(formRef.current?.getValues('actions.1')).toMatchObject({ steps })
+  })
+
   it('adds a natural weapon from the shared menu and selects it', async () => {
     const user = userEvent.setup()
     render(<Host ctx={readyCtx} />)

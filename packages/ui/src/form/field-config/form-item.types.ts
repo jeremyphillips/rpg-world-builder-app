@@ -575,6 +575,8 @@ export interface SlotConfig {
   name: string
   /** Relative RHF paths this slot owns, including paths managed through setValue. */
   boundNames?: readonly string[]
+  /** Relative paths intentionally shared with editors in the same region by a persistence or transaction slot. */
+  sharedBindingNames?: readonly [string, ...string[]]
   /** Leaf-tier heading for the slot composite surface. */
   heading?: FormHeading
   /**

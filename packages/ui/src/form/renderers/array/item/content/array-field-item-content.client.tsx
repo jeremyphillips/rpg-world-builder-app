@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import type { useSortable } from '@dnd-kit/sortable'
+import { useWatch } from 'react-hook-form'
 
 import { ArrayFieldContext } from '../../../../context/array-field.context'
 import type { ResolvedArrayItemHeader } from '../../../../config/array/array-item-config.lib'
@@ -132,6 +133,7 @@ export function ArrayFieldItemContent({
   dragHandleProps,
 }: ArrayFieldItemContentProps) {
   const parentContext = useFormSectionContext()
+  const bindingValues = useWatch({ disabled: !parentContext.enforceUniqueFieldBindings })
   const arrayItemFieldContext = React.useMemo(
     () => ({ ...parentContext, surfaceHost: 'array-item' as const }),
     [parentContext],
@@ -193,6 +195,7 @@ export function ArrayFieldItemContent({
     arrayContext,
     arrayItemFieldContext,
     itemValues,
+    bindingValues,
   })
 
   const customRemove = renderArrayItemUtilitySlot(itemConfig.removeSlot, arrayContext, itemPrefix)

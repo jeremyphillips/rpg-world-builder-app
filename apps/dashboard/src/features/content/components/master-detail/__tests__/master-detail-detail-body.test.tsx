@@ -146,6 +146,47 @@ describe('MasterDetailDetailBody', () => {
     ).toThrow('Duplicate master–detail field binding "features.0.intro" (leading, primary)')
   })
 
+  it('rejects a slot without a binding declaration before mounting the region', () => {
+    expect(() =>
+      render(
+        <Shell>
+          <MasterDetailDetailBody
+            primaryItemFields={[{ kind: 'slot', name: 'persist', render: () => null }]}
+            idPrefix="feature"
+            selectedFieldId="row-1"
+            namePrefix="features.0"
+          />
+        </Shell>,
+      ),
+    ).toThrow('Missing detail slot binding declaration for "features.0.persist"')
+  })
+
+  it('permits same-region persistence and rejects a competing region within that subtree', () => {
+    const renderBody = (competingRegion: boolean) => (
+      <Shell>
+        <MasterDetailDetailBody
+          leadingItemFields={
+            competingRegion ? [{ type: 'text', name: 'saved.note', label: 'Duplicate note' }] : []
+          }
+          primaryItemFields={[
+            { kind: 'slot', name: 'persist', sharedBindingNames: ['saved'], render: () => null },
+            { type: 'text', name: 'saved.note', label: 'Saved note' },
+            { kind: 'slot', name: 'cue', boundNames: [], render: () => null },
+          ]}
+          idPrefix="feature"
+          selectedFieldId="row-1"
+          namePrefix="features.0"
+        />
+      </Shell>
+    )
+
+    const fixture = render(renderBody(false))
+    expect(screen.getByTestId('form-feature-row-1-primary')).toBeInTheDocument()
+    expect(() => fixture.rerender(renderBody(true))).toThrow(
+      'Overlapping master–detail field bindings "features.0.saved.note" and "features.0.saved"',
+    )
+  })
+
   it('permits mutually exclusive fields that share an effective path', () => {
     render(
       <Shell>

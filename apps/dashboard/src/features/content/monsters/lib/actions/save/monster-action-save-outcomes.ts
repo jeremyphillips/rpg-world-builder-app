@@ -33,8 +33,10 @@ const SAVING_THROW_RESULTS = getOutcomeResultsForMethod(SAVING_THROW_METHOD)
 export const MONSTER_SAVE_FAILED_OUTCOME_INDEX = SAVING_THROW_RESULTS.indexOf('failed-save')
 export const MONSTER_SAVE_SUCCESS_OUTCOME_INDEX = SAVING_THROW_RESULTS.indexOf('successful-save')
 
+export const MONSTER_SAVE_OUTCOMES_PATH = 'resolution.outcomes'
+
 export function monsterSaveOutcomeEffectsPath(outcomeIndex: number): string {
-  return `resolution.outcomes.${outcomeIndex}.effects`
+  return `${MONSTER_SAVE_OUTCOMES_PATH}.${outcomeIndex}.effects`
 }
 
 export const MONSTER_SAVE_FAILED_EFFECTS_PATH = monsterSaveOutcomeEffectsPath(
@@ -43,11 +45,11 @@ export const MONSTER_SAVE_FAILED_EFFECTS_PATH = monsterSaveOutcomeEffectsPath(
 export const MONSTER_SAVE_SUCCESS_EFFECTS_PATH = monsterSaveOutcomeEffectsPath(
   MONSTER_SAVE_SUCCESS_OUTCOME_INDEX,
 )
-export const MONSTER_SAVE_REPEAT_PATH = `resolution.outcomes.${MONSTER_SAVE_FAILED_OUTCOME_INDEX}.repeatSave`
+export const MONSTER_SAVE_REPEAT_PATH = `${MONSTER_SAVE_OUTCOMES_PATH}.${MONSTER_SAVE_FAILED_OUTCOME_INDEX}.repeatSave`
 export const MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH = `${MONSTER_SAVE_REPEAT_PATH}.secondFailure.effects`
 
 export function saveOutcomesPath(namePrefix: string): string {
-  return `${namePrefix}.resolution.outcomes`
+  return `${namePrefix}.${MONSTER_SAVE_OUTCOMES_PATH}`
 }
 
 export function saveWatchPath(namePrefix: string, suffix: string): string {
