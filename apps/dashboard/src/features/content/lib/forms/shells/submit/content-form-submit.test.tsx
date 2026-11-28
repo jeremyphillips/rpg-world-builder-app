@@ -392,9 +392,14 @@ describe('useContentFormSubmit', () => {
     })
     expect(boundaries.every((candidate) => candidate === boundary)).toBe(true)
 
+    await act(async () => {
+      formApi!.setValue('name', '')
+      formApi!.setValue('level', 0)
+    })
+
     await expect(
       act(async () => {
-        await submit?.({ name: '', level: 0 }, formApi!)
+        await submit?.(formApi!.getValues(), formApi!)
       }),
     ).rejects.toBeInstanceOf(ContentFormSubmitValidationFailed)
     expect(persist).not.toHaveBeenCalled()

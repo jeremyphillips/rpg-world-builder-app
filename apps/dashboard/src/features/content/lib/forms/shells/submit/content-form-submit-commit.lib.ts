@@ -96,7 +96,17 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
   try {
     await input.persist(commitValues, input.form)
     // A request already sent cannot be cancelled; its late result must not repaint a newer attempt.
-    if (!isCurrent()) return { kind: 'superseded', session: input.producerSession }
+    if (!isCurrent()) {
+      const current = readCurrent()
+      if (current.attemptId !== attempt.attemptId) {
+        return { kind: 'superseded', session: input.producerSession }
+      }
+      if (input.persistSupersededRef?.current) {
+        input.persistSupersededRef.current = false
+        return { kind: 'superseded', session: input.producerSession }
+      }
+      // Post-persist baseline sync can realign the stamp without concurrent user edits.
+    }
     const session = ingestContentFormValidationIssues(
       input.producerSession,
       input.producerSlot,

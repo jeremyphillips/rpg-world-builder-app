@@ -12,7 +12,10 @@ import {
   type FormValidationProducerSlot,
 } from '@rpg/ui/form'
 
-import { consumeContentFormPersistBaselineReset } from './content-form-persist-baseline-reset.lib'
+import {
+  consumeContentFormPersistBaselineReset,
+  hasContentFormPersistBaselineResetPending,
+} from './content-form-persist-baseline-reset.lib'
 
 export type FormSubmitStampWatchRefs = {
   stampRef: React.RefObject<number>
@@ -46,6 +49,12 @@ function useFormSubmitProducerStampWatch(refs: FormSubmitStampWatchRefs) {
     refs.stampWatchLeasesRef.current += 1
     if (refs.stampWatchLeasesRef.current === 1) {
       const subscription = rhf.watch((_values, info) => {
+        if (hasContentFormPersistBaselineResetPending(rhf)) {
+          if (info.name === undefined && refs.persistingRef.current === 0) {
+            consumeContentFormPersistBaselineReset(rhf)
+          }
+          return
+        }
         if (refs.persistingRef.current > 0) {
           if (info.name === undefined && consumeContentFormPersistBaselineReset(rhf)) return
           const snapshot = refs.persistValuesSnapshotRef.current

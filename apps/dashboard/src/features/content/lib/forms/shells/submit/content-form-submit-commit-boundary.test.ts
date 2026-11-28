@@ -62,4 +62,30 @@ describe('runContentFormCommitAttempt authoring snapshot', () => {
 
     evaluateSpy.mockRestore()
   })
+
+  it('returns success when stamp drifts after persist without superseding the attempt', async () => {
+    let stampAfterPersist = false
+    const persist = vi.fn(async () => {
+      stampAfterPersist = true
+    })
+    const result = await runContentFormCommitAttempt({
+      values: { movement: { walk: 30 } },
+      form: {
+        getValues: () => ({ movement: [{ mode: 'walk', feet: 30 }] }),
+      } as never,
+      publishSchema: schema,
+      resolverFields: fields,
+      producerSlot: 'draft-action',
+      commitValidationIntent: 'draft',
+      attempt: { stamp: 0, attemptId: 1 },
+      readCurrent: () => ({ stamp: stampAfterPersist ? 1 : 0, attemptId: 1 }),
+      persistSupersededRef: { current: false },
+      producerSession: createEmptyFormValidationProducerSession(),
+      ui: null,
+      persist,
+    })
+
+    expect(result.kind).toBe('success')
+    expect(persist).toHaveBeenCalledOnce()
+  })
 })
