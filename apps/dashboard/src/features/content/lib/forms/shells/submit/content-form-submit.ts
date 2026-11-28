@@ -22,8 +22,8 @@ import { runContentFormCommitAttempt } from './content-form-submit-commit.lib'
 import {
   FormSubmitProducerBoundary,
   FormSubmitProducerStampBridge,
-  type FormSubmitProducerChromeSnapshot,
-} from './form-submit-producer-chrome.client'
+  type FormSubmitProducerBoundarySnapshot,
+} from './form-submit-producer-boundary.client'
 import {
   ContentFormSubmitSuperseded,
   ContentFormSubmitValidationFailed,
@@ -191,7 +191,7 @@ export function useContentFormSubmit<TValues extends FieldValues>(
     [setProducerSession],
   )
 
-  const stampWatchRefs = useRef<FormSubmitProducerChromeSnapshot['stampWatchRefs']>({
+  const stampWatchRefs = useRef<FormSubmitProducerBoundarySnapshot['stampWatchRefs']>({
     stampRef,
     stampWatchLeasesRef,
     stampWatchCleanupRef,
@@ -203,7 +203,7 @@ export function useContentFormSubmit<TValues extends FieldValues>(
   })
   stampWatchRefs.current.setSnapshotStamp = setSnapshotStamp
 
-  const producerChromeRef = useRef<FormSubmitProducerChromeSnapshot>({
+  const producerBoundaryRef = useRef<FormSubmitProducerBoundarySnapshot>({
     mountProducerChrome,
     producerSession,
     snapshotStamp,
@@ -211,7 +211,7 @@ export function useContentFormSubmit<TValues extends FieldValues>(
     interactiveResolverFields,
     stampWatchRefs: stampWatchRefs.current,
   })
-  producerChromeRef.current = {
+  producerBoundaryRef.current = {
     mountProducerChrome,
     producerSession,
     snapshotStamp,
@@ -221,14 +221,14 @@ export function useContentFormSubmit<TValues extends FieldValues>(
   }
 
   const ProducerStampBridge = useCallback(
-    () => React.createElement(FormSubmitProducerStampBridge, { chromeRef: producerChromeRef }),
+    () => React.createElement(FormSubmitProducerStampBridge, { boundaryRef: producerBoundaryRef }),
     [],
   )
 
   const ProducerBoundary = useCallback(
     ({ children }: { children: React.ReactNode }) =>
       React.createElement(FormSubmitProducerBoundary, {
-        chromeRef: producerChromeRef,
+        boundaryRef: producerBoundaryRef,
         children,
       }),
     [],

@@ -10,7 +10,7 @@ import {
   type FieldValues,
   type UseFormReturn,
 } from 'react-hook-form'
-import { render, renderHook, act, waitFor, screen } from '@testing-library/react'
+import { render, renderHook, act, fireEvent, waitFor, screen } from '@testing-library/react'
 import { z } from 'zod'
 import {
   collectCurrentFormValidationProducerIssues,
@@ -18,11 +18,12 @@ import {
   createEmptyFormValidationProducerSession,
   FormUiContext,
   resolveTabValidationState,
+  useFormValidationProducerContext,
   type FormItem,
   type FormUiContextValue,
   type TabbedFormTab,
 } from '@rpg/ui/form'
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 
 import {
   ContentFormSubmitSuperseded,
@@ -334,6 +335,68 @@ describe('useContentFormSubmit', () => {
 
     expect(uiValue.markSubmitAttempted).toHaveBeenCalled()
     expect(uiValue.markPublishAttempted).toHaveBeenCalled()
+    expect(persist).not.toHaveBeenCalled()
+  })
+
+  it('keeps the producer boundary identity stable across one stamp update', async () => {
+    const persist = vi.fn()
+    const boundaries: Array<ComponentType<{ children: ReactNode }>> = []
+    let seenStamp = 0
+    let submit: ReturnType<typeof useContentFormSubmit<TestValues>>['onSubmit'] | undefined
+    let formApi: UseFormReturn<TestValues> | undefined
+
+    function StampProbe() {
+      const producer = useFormValidationProducerContext()
+      seenStamp = producer?.stamp ?? 0
+      return null
+    }
+
+    function Harness() {
+      const contentSubmit = useContentFormSubmit<TestValues>({
+        def: testDef,
+        ctx: testCtx,
+        fallbackMessage: 'Could not save.',
+        invalidPresentation: {
+          resolverFields: [{ name: 'name', label: 'Name', type: 'text' }],
+          formId: 'test-form',
+        },
+        persist,
+      })
+      const form = useForm<TestValues>({ defaultValues: { name: 'A', level: 1 } })
+      boundaries.push(contentSubmit.ProducerBoundary)
+      submit = contentSubmit.onSubmit
+      formApi = form
+      const Boundary = contentSubmit.ProducerBoundary
+      return (
+        <FormProvider {...form}>
+          <Boundary>
+            <StampProbe />
+            <input aria-label="Name" {...form.register('name')} />
+          </Boundary>
+        </FormProvider>
+      )
+    }
+
+    render(
+      <FormUiWrapper>
+        <Harness />
+      </FormUiWrapper>,
+    )
+
+    const boundary = boundaries[0]
+    const stampAfterMount = seenStamp
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'B' } })
+
+    await waitFor(() => {
+      expect(seenStamp).toBe(stampAfterMount + 1)
+    })
+    expect(boundaries.every((candidate) => candidate === boundary)).toBe(true)
+
+    await expect(
+      act(async () => {
+        await submit?.({ name: '', level: 0 }, formApi!)
+      }),
+    ).rejects.toBeInstanceOf(ContentFormSubmitValidationFailed)
     expect(persist).not.toHaveBeenCalled()
   })
 

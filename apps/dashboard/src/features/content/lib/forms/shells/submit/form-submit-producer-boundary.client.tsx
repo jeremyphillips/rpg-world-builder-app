@@ -28,7 +28,7 @@ export type FormSubmitStampWatchRefs = {
   setSnapshotStamp: (stamp: number) => void
 }
 
-export type FormSubmitProducerChromeSnapshot = {
+export type FormSubmitProducerBoundarySnapshot = {
   mountProducerChrome: boolean
   producerSession: FormValidationProducerSession
   snapshotStamp: number
@@ -79,25 +79,25 @@ function useFormSubmitProducerStampWatch(refs: FormSubmitStampWatchRefs) {
   }, [rhf])
 }
 
-/** Stable shell type — reads live producer chrome from `chromeRef` without remounting on session updates. */
+/** Stable component type. Reads the live snapshot from `boundaryRef` so a stamp update does not remount the subscription. */
 export function FormSubmitProducerStampBridge({
-  chromeRef,
+  boundaryRef,
 }: {
-  chromeRef: React.RefObject<FormSubmitProducerChromeSnapshot>
+  boundaryRef: React.RefObject<FormSubmitProducerBoundarySnapshot>
 }) {
-  useFormSubmitProducerStampWatch(chromeRef.current.stampWatchRefs)
-  if (!chromeRef.current.mountProducerChrome) return null
+  useFormSubmitProducerStampWatch(boundaryRef.current.stampWatchRefs)
+  if (!boundaryRef.current.mountProducerChrome) return null
   return null
 }
 
 export function FormSubmitProducerBoundary({
   children,
-  chromeRef,
+  boundaryRef,
 }: {
   children: React.ReactNode
-  chromeRef: React.RefObject<FormSubmitProducerChromeSnapshot>
+  boundaryRef: React.RefObject<FormSubmitProducerBoundarySnapshot>
 }) {
-  const snapshot = chromeRef.current
+  const snapshot = boundaryRef.current
   useFormSubmitProducerStampWatch(snapshot.stampWatchRefs)
 
   if (!snapshot.mountProducerChrome) {

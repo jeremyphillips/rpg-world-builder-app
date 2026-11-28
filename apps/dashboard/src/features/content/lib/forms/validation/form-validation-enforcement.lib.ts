@@ -26,17 +26,9 @@ export const FORM_VALIDATION_ENFORCEMENT_ROOTS = [
   'apps/public/src/features/auth',
 ] as const
 
-/**
- * Canonical submit pipeline adapters (explicit scan in addition to directory roots).
- * Only `useSubmitHandler` may appear among legacy rule ids on these files.
- */
-export const FORM_VALIDATION_PIPELINE_ADAPTER_FILES = [
-  'apps/dashboard/src/features/content/lib/forms/shells/submit/content-form-submit.ts',
-  'apps/dashboard/src/lib/runner-form-submit.lib.ts',
-  'apps/public/src/features/auth/lib/use-auth-form-submit.client.ts',
-] as const
-
 const LEGACY_RULE_IDS = FORM_VALIDATION_LEGACY_RULES.map((rule) => rule.id)
+
+const SUBMIT_HANDLER_RULE_ID = 'useSubmitHandler'
 
 /**
  * Production files that may reference specific legacy rule ids; all other rules still fail.
@@ -53,6 +45,13 @@ export const FORM_VALIDATION_RULE_ALLOWED_BY_FILE: Readonly<Record<string, reado
   ],
   'apps/dashboard/src/features/content/lib/forms/validation/form-validation-enforcement.lib.ts':
     LEGACY_RULE_IDS,
+}
+
+/** Adapter paths are the allowance-map entries that may call `useSubmitHandler` and nothing else. */
+export function formValidationPipelineAdapterPaths(): readonly string[] {
+  return Object.entries(FORM_VALIDATION_RULE_ALLOWED_BY_FILE)
+    .filter(([, ruleIds]) => ruleIds.length === 1 && ruleIds[0] === SUBMIT_HANDLER_RULE_ID)
+    .map(([path]) => path)
 }
 
 const TEST_FILE = /\.(test|stories)\.(t|j)sx?$/
@@ -144,7 +143,7 @@ export function scanFormValidationEnforcement(repoRoot = repoRootFromDashboard()
     }
   }
 
-  for (const adapterPath of FORM_VALIDATION_PIPELINE_ADAPTER_FILES) {
+  for (const adapterPath of formValidationPipelineAdapterPaths()) {
     ingestFile(adapterPath)
   }
 

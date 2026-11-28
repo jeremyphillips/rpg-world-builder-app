@@ -22,8 +22,8 @@ import {
 import {
   FormSubmitProducerBoundary,
   FormSubmitProducerStampBridge,
-  type FormSubmitProducerChromeSnapshot,
-} from '@/features/content/lib/forms/shells/submit/form-submit-producer-chrome.client'
+  type FormSubmitProducerBoundarySnapshot,
+} from '@/features/content/lib/forms/shells/submit/form-submit-producer-boundary.client'
 import {
   ingestContentFormValidationIssues,
   realignFormValidationProducerSessionStamps,
@@ -184,7 +184,7 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
     [],
   )
 
-  const stampWatchRefs = useRef<FormSubmitProducerChromeSnapshot['stampWatchRefs']>({
+  const stampWatchRefs = useRef<FormSubmitProducerBoundarySnapshot['stampWatchRefs']>({
     stampRef,
     stampWatchLeasesRef,
     stampWatchCleanupRef,
@@ -196,7 +196,7 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
   })
   stampWatchRefs.current.setSnapshotStamp = setSnapshotStamp
 
-  const producerChromeRef = useRef<FormSubmitProducerChromeSnapshot>({
+  const producerBoundaryRef = useRef<FormSubmitProducerBoundarySnapshot>({
     mountProducerChrome,
     producerSession,
     snapshotStamp,
@@ -204,7 +204,7 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
     interactiveResolverFields,
     stampWatchRefs: stampWatchRefs.current,
   })
-  producerChromeRef.current = {
+  producerBoundaryRef.current = {
     mountProducerChrome,
     producerSession,
     snapshotStamp,
@@ -214,14 +214,14 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
   }
 
   const ProducerStampBridge = useCallback(
-    () => React.createElement(FormSubmitProducerStampBridge, { chromeRef: producerChromeRef }),
+    () => React.createElement(FormSubmitProducerStampBridge, { boundaryRef: producerBoundaryRef }),
     [],
   )
 
   const ProducerBoundary = useCallback(
     ({ children }: { children: React.ReactNode }) =>
       React.createElement(FormSubmitProducerBoundary, {
-        chromeRef: producerChromeRef,
+        boundaryRef: producerBoundaryRef,
         children,
       }),
     [],

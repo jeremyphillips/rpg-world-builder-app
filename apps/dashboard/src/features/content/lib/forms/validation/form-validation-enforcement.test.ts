@@ -6,8 +6,9 @@ import { FORM_VALIDATION_ADOPTION_ALLOWLIST } from './form-validation-adoption-a
 import {
   FORM_VALIDATION_ENFORCEMENT_ROOTS,
   FORM_VALIDATION_LEGACY_RULES,
-  FORM_VALIDATION_PIPELINE_ADAPTER_FILES,
+  FORM_VALIDATION_RULE_ALLOWED_BY_FILE,
   findFormValidationRuleViolations,
+  formValidationPipelineAdapterPaths,
   scanFormValidationEnforcement,
 } from './form-validation-enforcement.lib'
 
@@ -64,7 +65,7 @@ describe('form validation enforcement', () => {
   })
 
   it('flags adapter files when a banned rule appears besides useSubmitHandler', () => {
-    const adapterPath = FORM_VALIDATION_PIPELINE_ADAPTER_FILES[0]!
+    const adapterPath = formValidationPipelineAdapterPaths()[0]!
     const violations = findFormValidationRuleViolations(
       adapterPath,
       'export function x() { prepareFormIssues(errors, fields); return useSubmitHandler() }',
@@ -73,7 +74,7 @@ describe('form validation enforcement', () => {
   })
 
   it('allows useSubmitHandler alone on canonical pipeline adapters', () => {
-    for (const adapterPath of FORM_VALIDATION_PIPELINE_ADAPTER_FILES) {
+    for (const adapterPath of formValidationPipelineAdapterPaths()) {
       const violations = findFormValidationRuleViolations(
         adapterPath,
         'const { onSubmit } = useSubmitHandler({ schema, fields, submit })',
@@ -88,5 +89,20 @@ describe('form validation enforcement', () => {
     expect(source).toContain('useAdoptedFormSubmit')
     const { violations } = scanFormValidationEnforcement(repoRoot)
     expect(violations.some((v) => v.file === homebrewPath)).toBe(false)
+  })
+
+  it('scans the producer boundary without a legacy-rule allowance', () => {
+    const boundaryPath =
+      'apps/dashboard/src/features/content/lib/forms/shells/submit/form-submit-producer-boundary.client.tsx'
+    expect(
+      FORM_VALIDATION_ENFORCEMENT_ROOTS.some((root) => boundaryPath.startsWith(`${root}/`)),
+    ).toBe(true)
+    expect(FORM_VALIDATION_RULE_ALLOWED_BY_FILE[boundaryPath]).toBeUndefined()
+    expect(
+      findFormValidationRuleViolations(
+        boundaryPath,
+        'const routed = prepareFormIssues(errors, fields)',
+      ),
+    ).toEqual([{ file: boundaryPath, ruleId: 'prepareFormIssues' }])
   })
 })
