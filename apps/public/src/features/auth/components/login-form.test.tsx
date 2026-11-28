@@ -2,7 +2,11 @@ import { describe, it, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { expectFieldsInvalid, fillEmailAndPassword } from './auth-test-utils'
+import {
+  expectFieldDescribedBy,
+  expectFieldsInvalid,
+  fillEmailAndPassword,
+} from './auth-test-utils'
 
 const { login } = vi.hoisted(() => ({ login: vi.fn() }))
 
@@ -33,6 +37,8 @@ describe('LoginForm', () => {
     await userEvent.click(screen.getByRole('button', { name: /log in/i }))
 
     await expectFieldsInvalid(/email/i, /password/i)
+    await expectFieldDescribedBy(/email/i)
+    expect(screen.queryByText(/Unable to log in\. Please try again\./i)).not.toBeInTheDocument()
     expect(login).not.toHaveBeenCalled()
     expect(onSuccess).not.toHaveBeenCalled()
   })
@@ -60,6 +66,8 @@ describe('LoginForm', () => {
     await fillEmailAndPassword('dm@example.com', 'wrongpassword')
     await userEvent.click(screen.getByRole('button', { name: /log in/i }))
 
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Unable to log in\. Please try again\.|Invalid email or password/i),
+    ).toBeInTheDocument()
   })
 })

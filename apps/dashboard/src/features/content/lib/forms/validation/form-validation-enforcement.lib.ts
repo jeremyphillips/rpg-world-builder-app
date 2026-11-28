@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 import { FORM_VALIDATION_ADOPTION_ALLOWLIST } from './form-validation-adoption-allowlist'
@@ -26,15 +26,34 @@ export const FORM_VALIDATION_ENFORCEMENT_ROOTS = [
   'apps/public/src/features/auth',
 ] as const
 
-/** Intentional legacy islands documented in form-validation-lifecycle.md. */
-export const FORM_VALIDATION_RULE_EXEMPT_FILES = new Set([
+/**
+ * Canonical submit pipeline adapters (explicit scan in addition to directory roots).
+ * Only `useSubmitHandler` may appear among legacy rule ids on these files.
+ */
+export const FORM_VALIDATION_PIPELINE_ADAPTER_FILES = [
   'apps/dashboard/src/features/content/lib/forms/shells/submit/content-form-submit.ts',
-  'apps/dashboard/src/features/content/lib/forms/validation/content-publish-validation.lib.ts',
-  'apps/dashboard/src/features/content/lib/forms/validation/content-form-presentation-issues.client.ts',
-  'apps/dashboard/src/features/content/lib/forms/validation/content-form-validation-rhf.lib.ts',
-  'apps/dashboard/src/features/content/lib/forms/validation/content-draft-publish-validation-surface.client.tsx',
-  'apps/dashboard/src/features/content/lib/forms/validation/form-validation-enforcement.lib.ts',
-])
+  'apps/dashboard/src/lib/runner-form-submit.lib.ts',
+  'apps/public/src/features/auth/lib/use-auth-form-submit.client.ts',
+] as const
+
+const LEGACY_RULE_IDS = FORM_VALIDATION_LEGACY_RULES.map((rule) => rule.id)
+
+/**
+ * Production files that may reference specific legacy rule ids; all other rules still fail.
+ * Adapters: `useSubmitHandler` only. Intentional bridges: see form-validation-lifecycle.md.
+ */
+export const FORM_VALIDATION_RULE_ALLOWED_BY_FILE: Readonly<Record<string, readonly string[]>> = {
+  'apps/dashboard/src/features/content/lib/forms/shells/submit/content-form-submit.ts': [
+    'useSubmitHandler',
+  ],
+  'apps/dashboard/src/lib/runner-form-submit.lib.ts': ['useSubmitHandler'],
+  'apps/public/src/features/auth/lib/use-auth-form-submit.client.ts': ['useSubmitHandler'],
+  'apps/dashboard/src/features/content/lib/forms/validation/content-publish-validation.lib.ts': [
+    'applyContentPublishValidation',
+  ],
+  'apps/dashboard/src/features/content/lib/forms/validation/form-validation-enforcement.lib.ts':
+    LEGACY_RULE_IDS,
+}
 
 const TEST_FILE = /\.(test|stories)\.(t|j)sx?$/
 
@@ -70,10 +89,50 @@ export type FormValidationEnforcementViolation = {
   ruleId: string
 }
 
+function allowedRuleIds(repoRelativePath: string): ReadonlySet<string> {
+  return new Set(FORM_VALIDATION_RULE_ALLOWED_BY_FILE[repoRelativePath] ?? [])
+}
+
+export function findFormValidationRuleViolations(
+  repoRelativePath: string,
+  source: string,
+): FormValidationEnforcementViolation[] {
+  const allowed = allowedRuleIds(repoRelativePath)
+  const violations: FormValidationEnforcementViolation[] = []
+
+  for (const rule of FORM_VALIDATION_LEGACY_RULES) {
+    if (!rule.pattern.test(source)) continue
+    if (allowed.has(rule.id)) continue
+    violations.push({ file: repoRelativePath, ruleId: rule.id })
+  }
+
+  return violations
+}
+
+function scanProductionFile(
+  repoRoot: string,
+  repoRelativePath: string,
+  violations: FormValidationEnforcementViolation[],
+): void {
+  const absolute = join(repoRoot, repoRelativePath)
+  if (!existsSync(absolute) || !statSync(absolute).isFile()) return
+
+  const source = readFileSync(absolute, 'utf8')
+  violations.push(...findFormValidationRuleViolations(repoRelativePath, source))
+}
+
 export function scanFormValidationEnforcement(repoRoot = repoRootFromDashboard()): {
   violations: FormValidationEnforcementViolation[]
 } {
   const violations: FormValidationEnforcementViolation[] = []
+  const scanned = new Set<string>()
+
+  const ingestFile = (repoRelativePath: string) => {
+    if (scanned.has(repoRelativePath)) return
+    scanned.add(repoRelativePath)
+    if (isAllowlisted(repoRelativePath)) return
+    scanProductionFile(repoRoot, repoRelativePath, violations)
+  }
 
   for (const root of FORM_VALIDATION_ENFORCEMENT_ROOTS) {
     const absoluteRoot = join(repoRoot, root)
@@ -81,16 +140,12 @@ export function scanFormValidationEnforcement(repoRoot = repoRootFromDashboard()
 
     for (const file of collectProductionSources(absoluteRoot)) {
       const repoRelative = relative(repoRoot, file).split('\\').join('/')
-      if (isAllowlisted(repoRelative)) continue
-      if (FORM_VALIDATION_RULE_EXEMPT_FILES.has(repoRelative)) continue
-
-      const source = readFileSync(file, 'utf8')
-      for (const rule of FORM_VALIDATION_LEGACY_RULES) {
-        if (rule.pattern.test(source)) {
-          violations.push({ file: repoRelative, ruleId: rule.id })
-        }
-      }
+      ingestFile(repoRelative)
     }
+  }
+
+  for (const adapterPath of FORM_VALIDATION_PIPELINE_ADAPTER_FILES) {
+    ingestFile(adapterPath)
   }
 
   return { violations }

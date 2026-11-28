@@ -560,9 +560,11 @@ Scanner: `form-validation-enforcement.lib.ts` + `form-validation-enforcement.tes
 - `apps/dashboard/src/features/character/npc`
 - `apps/public/src/features/auth`
 
-**Blocked patterns** unless the file is on the exempt list or adoption allowlist: `useSubmitHandler`, `useAdoptedFormSubmit`, `applyValidationIssuesToForm`, `paintValidationIssuesOnForm`, `applyContentPublishValidation`, `prepareFormIssues`, direct `useFormValidationPresentation`.
+**Blocked patterns** unless the file is on the rule-allowlist map, adoption allowlist, or pipeline-adapter list: `useSubmitHandler`, `useAdoptedFormSubmit`, `applyValidationIssuesToForm`, `paintValidationIssuesOnForm`, `applyContentPublishValidation`, `prepareFormIssues`, direct `useFormValidationPresentation`.
 
-**Exempt legacy islands:** `content-form-submit.ts` (commit adapter), `content-publish-validation.lib.ts`, `content-form-presentation-issues.client.ts`, `content-form-validation-rhf.lib.ts`, `content-draft-publish-validation-surface.client.tsx`, `form-validation-enforcement.lib.ts`.
+**Explicit pipeline adapters** (scanned in addition to roots): `content-form-submit.ts`, `apps/dashboard/src/lib/runner-form-submit.lib.ts`, `apps/public/src/features/auth/lib/use-auth-form-submit.client.ts` — only `useSubmitHandler` is allowed on those three files.
+
+**Per-rule allowances** (not whole-file skip): `FORM_VALIDATION_RULE_ALLOWED_BY_FILE` in `form-validation-enforcement.lib.ts` for publish/presentation/RHF seams documented in [form-validation-lifecycle.md](../../../packages/ui/docs/form-validation-lifecycle.md).
 
 **Drift tests:** `content-form-submit-drift.test.ts`, `campaign-form-validation-adoption.test.ts`, `auth-form-adoption.test.ts`.
 

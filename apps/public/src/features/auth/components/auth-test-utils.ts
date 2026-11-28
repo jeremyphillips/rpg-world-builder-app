@@ -12,6 +12,15 @@ export async function expectFieldsInvalid(first: RegExp, ...rest: RegExp[]) {
   }
 }
 
+/** Field invalid submit wires an accessible error description id. */
+export async function expectFieldDescribedBy(label: RegExp) {
+  await waitFor(() => {
+    const field = screen.getByLabelText(label)
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(field.getAttribute('aria-describedby')).toBeTruthy()
+  })
+}
+
 /** Type into the email and password fields. */
 export async function fillEmailAndPassword(email: string, password: string) {
   await userEvent.type(screen.getByLabelText(/email/i), email)

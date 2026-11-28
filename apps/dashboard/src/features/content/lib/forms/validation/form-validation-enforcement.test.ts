@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -6,6 +6,8 @@ import { FORM_VALIDATION_ADOPTION_ALLOWLIST } from './form-validation-adoption-a
 import {
   FORM_VALIDATION_ENFORCEMENT_ROOTS,
   FORM_VALIDATION_LEGACY_RULES,
+  FORM_VALIDATION_PIPELINE_ADAPTER_FILES,
+  findFormValidationRuleViolations,
   scanFormValidationEnforcement,
 } from './form-validation-enforcement.lib'
 
@@ -53,5 +55,38 @@ describe('form validation enforcement', () => {
     for (const path of FORM_VALIDATION_ENFORCEMENT_ROOTS) {
       expect(existsSync(join(repoRoot, path))).toBe(true)
     }
+    const quickNpcPath = FORM_VALIDATION_ADOPTION_ALLOWLIST[0]!.paths[0]!
+    const quickNpcSource = readFileSync(join(repoRoot, quickNpcPath), 'utf8')
+    expect(quickNpcSource).toContain('useAdoptedFormSubmit')
+    expect(
+      scanFormValidationEnforcement(repoRoot).violations.some((v) => v.file === quickNpcPath),
+    ).toBe(false)
+  })
+
+  it('flags adapter files when a banned rule appears besides useSubmitHandler', () => {
+    const adapterPath = FORM_VALIDATION_PIPELINE_ADAPTER_FILES[0]!
+    const violations = findFormValidationRuleViolations(
+      adapterPath,
+      'export function x() { prepareFormIssues(errors, fields); return useSubmitHandler() }',
+    )
+    expect(violations).toEqual([{ file: adapterPath, ruleId: 'prepareFormIssues' }])
+  })
+
+  it('allows useSubmitHandler alone on canonical pipeline adapters', () => {
+    for (const adapterPath of FORM_VALIDATION_PIPELINE_ADAPTER_FILES) {
+      const violations = findFormValidationRuleViolations(
+        adapterPath,
+        'const { onSubmit } = useSubmitHandler({ schema, fields, submit })',
+      )
+      expect(violations, adapterPath).toEqual([])
+    }
+  })
+
+  it('does not scan homebrew legacy helper paths outside enforcement roots', () => {
+    const homebrewPath = 'apps/dashboard/src/lib/form-validation-adoption.lib.ts'
+    const source = readFileSync(join(repoRoot, homebrewPath), 'utf8')
+    expect(source).toContain('useAdoptedFormSubmit')
+    const { violations } = scanFormValidationEnforcement(repoRoot)
+    expect(violations.some((v) => v.file === homebrewPath)).toBe(false)
   })
 })
