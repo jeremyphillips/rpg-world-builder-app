@@ -67,4 +67,41 @@ describe('SpeciesHeritageTab fiendish legacy spell references', () => {
     expect(holdPersonGrantRow).toHaveTextContent(holdPerson.name)
     expect(holdPersonGrantRow).not.toHaveTextContent(SPELL_REFERENCE_DISPLAY_MESSAGES.unknownSpell)
   })
+
+  it('shows unknown-spell copy for a bogus grant id when the catalog is authoritative', async () => {
+    const user = userEvent.setup()
+    const heritageWithBogusSpell = structuredClone(tieflingHeritage)
+    const abyssal = heritageWithBogusSpell?.options?.find((option) => /abyssal/i.test(option.name))
+    expect(abyssal).toBeDefined()
+    if (!abyssal) throw new Error('expected abyssal heritage option')
+    const spellGrant = abyssal.grants?.find((grant) => grant.grantType === 'spells')
+    expect(spellGrant).toBeDefined()
+    if (!spellGrant || !spellGrant.spellIds?.length) throw new Error('expected spell grant')
+    spellGrant.spellIds[0] = 'srd-cc-5.2.1:bogus-spell'
+
+    const readyCtx: ContentFormCtx = {
+      ...formCtx,
+      spellCatalogById: new Map([[holdPerson.id, holdPerson]]),
+    }
+
+    render(
+      <QueryClientProvider client={makeTestQueryClient()}>
+        <CampaignAccessFormProvider>
+          <TestFormShell defaultValues={{ heritage: heritageWithBogusSpell }}>
+            <SpeciesHeritageTab formCtx={readyCtx} />
+          </TestFormShell>
+        </CampaignAccessFormProvider>
+      </QueryClientProvider>,
+    )
+
+    await user.click(
+      within(screen.getByRole('navigation', { name: 'Heritage options' })).getByRole('button', {
+        name: /Abyssal/i,
+      }),
+    )
+
+    expect(
+      screen.getAllByText(SPELL_REFERENCE_DISPLAY_MESSAGES.unknownSpell).length,
+    ).toBeGreaterThan(0)
+  })
 })

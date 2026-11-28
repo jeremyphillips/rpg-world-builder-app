@@ -1,7 +1,9 @@
 # Species heritage spell reference — investigation (2026-11-28)
 
 Static trace for Tiefling → Abyssal → Hold Person (`srd-cc-5.2.1:hold-person`) and grant
-`spellIds` consumer audit. Mounted repro remains the production boundary for producer confirmation.
+`spellIds` consumer audit. **Producer conclusion (verified):** display-only — combobox lacked
+`resolveOptionLabel` against `spellCatalogById`. Mounted heritage + grant integration tests and
+species edit persist test confirm the fix; API `speciesValidateBeforeWrite` enforces bogus ids.
 
 ## Tiefling seed path
 
