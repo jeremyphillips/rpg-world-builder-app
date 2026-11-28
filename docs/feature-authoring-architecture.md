@@ -16,7 +16,7 @@ rows live on `feature.name` and are not rewritten when `slotProgressionId` chang
 
 Structured row collections share one master-detail anatomy: inline title from `rowTitle`, then
 `MasterDetailDetailBody` — a single outer `FormRhythmStack` for optional leading fields, shell-owned
-`StructuredFacingHostPanel`, and primary `FormItems`. Contextual notices use `contextualChrome`
+`StructuredFacingHostPanel`, and primary `FormItems`. Contextual notices use `contextNotice`
 (outside the rhythm stack). Detail in
 [apps/dashboard/docs/master-detail-detail-body.md](../apps/dashboard/docs/master-detail-detail-body.md).
 
