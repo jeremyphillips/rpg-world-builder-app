@@ -4,6 +4,7 @@ import { ComboboxField, Text } from '@rpg/ui'
 import type { SpellRecommendation } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
+import { spellReferencePresentationFromCtx } from '../../lib/form-options/content-field-option.lib'
 import type { ClassFormValues } from '../lib/class-form-fields'
 import {
   readRecommendationSpellIds,
@@ -28,6 +29,7 @@ export function ClassSpellcastingRecommendationsField({
   }) as SpellRecommendation[] | undefined
 
   const spellCatalog = formCtx.options?.spells?.forReference()
+  const spellReferences = useMemo(() => spellReferencePresentationFromCtx(formCtx), [formCtx])
   const cantripOptions = useMemo(
     () => spellOptionsForRecommendationTarget(spellCatalog, 'cantrips'),
     [spellCatalog],
@@ -62,6 +64,7 @@ export function ClassSpellcastingRecommendationsField({
         label={SPELLCASTING_RECOMMENDATION_TARGET_LABELS.cantrips}
         hint="Suggested cantrips for new characters."
         options={cantripOptions}
+        resolveOptionLabel={(spellId) => spellReferences.displayName(spellId)}
         value={cantripIds}
         onChange={(next) => writeTarget('cantrips', Array.isArray(next) ? next : [])}
         multiple
@@ -72,6 +75,7 @@ export function ClassSpellcastingRecommendationsField({
         label={SPELLCASTING_RECOMMENDATION_TARGET_LABELS.level1Plus}
         hint="Suggested spells eligible at spellcasting activation."
         options={level1Options}
+        resolveOptionLabel={(spellId) => spellReferences.displayName(spellId)}
         value={level1Ids}
         onChange={(next) => writeTarget('level1Plus', Array.isArray(next) ? next : [])}
         multiple
