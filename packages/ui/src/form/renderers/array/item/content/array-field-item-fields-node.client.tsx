@@ -10,7 +10,9 @@ import { NestedFormItems } from '../../../../containers/form-item-node.client'
 import {
   collectActiveFormItemBindings,
   findFormItemBindingConflict,
+  formatFormItemBindingConflictMessage,
 } from '../../../../config/form-item-visibility.lib'
+import { arrayItemIssueSummaryClasses } from '../issues/array-item-issue.variants'
 import { arrayItemHasVisibleBodyFields } from '../../../../config/array/array-item-visible-body.lib'
 
 export function renderArrayFieldItemFieldsNode(options: {
@@ -33,9 +35,17 @@ export function renderArrayFieldItemFieldsNode(options: {
     )
     const conflict = findFormItemBindingConflict(bindings)
     if (conflict) {
-      throw new Error(
-        `Overlapping detail array bindings "${conflict.owner.path}" and "${conflict.binding.path}"`,
+      const fieldsNode = (
+        <p
+          role="alert"
+          aria-live="polite"
+          className={arrayItemIssueSummaryClasses({ placement: 'rowAlert' })}
+          data-array-item-binding-conflict
+        >
+          {formatFormItemBindingConflictMessage(conflict, 'array-item')}
+        </p>
       )
+      return { fieldsNode, itemBody: fieldsNode }
     }
   }
   const fieldsNode = (

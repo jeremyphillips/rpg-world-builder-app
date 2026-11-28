@@ -172,9 +172,12 @@ describe('ArrayFieldRenderer', () => {
     const fixture = render(<Fixture slot="duplicate" />)
     expect(screen.getByDisplayValue('First')).toBeInTheDocument()
     expect(screen.getByDisplayValue('Second')).toBeInTheDocument()
-    expect(() => fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))).toThrow(
+    fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(
       'Overlapping detail array bindings "traits.1.name" and "traits.1.name"',
     )
+    expect(screen.getByRole('alert')).toHaveTextContent('Editor configuration conflict')
+    expect(screen.queryByDisplayValue('Second')).not.toBeInTheDocument()
     fixture.unmount()
     render(<Fixture slot="undeclared" />)
     expect(() => fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))).toThrow(

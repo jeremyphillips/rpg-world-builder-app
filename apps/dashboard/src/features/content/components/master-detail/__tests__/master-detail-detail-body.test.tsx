@@ -89,22 +89,27 @@ describe('MasterDetailDetailBody', () => {
     expect(scope).toContainElement(screen.getByTestId('form-monster-action-row-1-primary'))
   })
 
-  it('rejects a duplicate effective field path across regions', () => {
-    expect(() =>
-      render(
-        <Shell>
-          <MasterDetailDetailBody
-            leadingItemFields={[{ type: 'text', name: 'intro', label: 'Introduction' }]}
-            primaryItemFields={[
-              { kind: 'group', fields: [{ type: 'text', name: 'intro', label: 'Introduction' }] },
-            ]}
-            idPrefix="feature"
-            selectedFieldId="row-1"
-            namePrefix="features.0"
-          />
-        </Shell>,
-      ),
-    ).toThrow('Duplicate master–detail field binding "features.0.intro" (leading, primary)')
+  it('reports a duplicate effective field path across regions without mounting fields', () => {
+    render(
+      <Shell>
+        <MasterDetailDetailBody
+          leadingItemFields={[{ type: 'text', name: 'intro', label: 'Introduction' }]}
+          primaryItemFields={[
+            { kind: 'group', fields: [{ type: 'text', name: 'intro', label: 'Introduction' }] },
+          ]}
+          idPrefix="feature"
+          selectedFieldId="row-1"
+          namePrefix="features.0"
+        />
+      </Shell>,
+    )
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Duplicate master–detail field binding "features.0.intro" (leading, primary)',
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Editor configuration conflict')
+    expect(screen.queryByTestId('form-feature-row-1-leading')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()
   })
 
   it.each([true, false])(
@@ -112,38 +117,43 @@ describe('MasterDetailDetailBody', () => {
     (arrayFirst) => {
       const collection = { kind: 'array' as const, name: 'spells', fields: [] }
       const child = { type: 'text' as const, name: 'spells.0.name', label: 'Spell name' }
-      expect(() =>
-        render(
-          <Shell>
-            <MasterDetailDetailBody
-              leadingItemFields={[arrayFirst ? collection : child]}
-              primaryItemFields={[arrayFirst ? child : collection]}
-              idPrefix="feature"
-              selectedFieldId="row-1"
-              namePrefix="features.0"
-            />
-          </Shell>,
-        ),
-      ).toThrow(/Overlapping master–detail field bindings/)
-    },
-  )
-
-  it('rejects a second binding to a path owned by a custom slot', () => {
-    expect(() =>
       render(
         <Shell>
           <MasterDetailDetailBody
-            leadingItemFields={[
-              { kind: 'slot', name: 'controls', boundNames: ['intro'], render: () => null },
-            ]}
-            primaryItemFields={[{ type: 'text', name: 'intro', label: 'Introduction' }]}
+            leadingItemFields={[arrayFirst ? collection : child]}
+            primaryItemFields={[arrayFirst ? child : collection]}
             idPrefix="feature"
             selectedFieldId="row-1"
             namePrefix="features.0"
           />
         </Shell>,
-      ),
-    ).toThrow('Duplicate master–detail field binding "features.0.intro" (leading, primary)')
+      )
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        /Overlapping master–detail field bindings/,
+      )
+      expect(screen.queryByTestId('form-feature-row-1-leading')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()
+    },
+  )
+
+  it('reports a second binding to a path owned by a custom slot without mounting fields', () => {
+    render(
+      <Shell>
+        <MasterDetailDetailBody
+          leadingItemFields={[
+            { kind: 'slot', name: 'controls', boundNames: ['intro'], render: () => null },
+          ]}
+          primaryItemFields={[{ type: 'text', name: 'intro', label: 'Introduction' }]}
+          idPrefix="feature"
+          selectedFieldId="row-1"
+          namePrefix="features.0"
+        />
+      </Shell>,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Duplicate master–detail field binding "features.0.intro" (leading, primary)',
+    )
+    expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()
   })
 
   it('rejects a slot without a binding declaration before mounting the region', () => {
@@ -182,9 +192,11 @@ describe('MasterDetailDetailBody', () => {
 
     const fixture = render(renderBody(false))
     expect(screen.getByTestId('form-feature-row-1-primary')).toBeInTheDocument()
-    expect(() => fixture.rerender(renderBody(true))).toThrow(
+    fixture.rerender(renderBody(true))
+    expect(screen.getByRole('alert')).toHaveTextContent(
       'Overlapping master–detail field bindings "features.0.saved.note" and "features.0.saved"',
     )
+    expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()
   })
 
   it('permits mutually exclusive fields that share an effective path', () => {
@@ -247,9 +259,12 @@ describe('MasterDetailDetailBody', () => {
     )
 
     expect(screen.getByTestId('form-feature-row-1-leading')).toBeInTheDocument()
-    expect(() => fireEvent.click(screen.getByRole('button', { name: 'Activate both' }))).toThrow(
+    fireEvent.click(screen.getByRole('button', { name: 'Activate both' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(
       'Duplicate master–detail field binding "features.0.intro" (leading, primary)',
     )
+    expect(screen.queryByTestId('form-feature-row-1-leading')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()
   })
 
   it('omits empty leading sections without extra rhythm nodes', () => {

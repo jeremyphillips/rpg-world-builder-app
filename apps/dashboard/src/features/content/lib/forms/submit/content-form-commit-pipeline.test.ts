@@ -54,6 +54,49 @@ describe('runContentFormCommitPipeline', () => {
     }
   })
 
+  it('blocks form evaluation on resolver binding conflicts before schema parse', async () => {
+    const conflictingFields: FormItem[] = [
+      {
+        kind: 'array',
+        name: 'traits',
+        fields: [
+          { type: 'text', name: 'name', label: 'Name' },
+          {
+            kind: 'slot',
+            name: 'duplicate',
+            boundNames: ['name'],
+            render: () => null,
+          },
+        ],
+      },
+    ]
+    const pipeline = await runContentFormCommitPipeline(
+      {
+        values: { traits: [{ name: 'First' }] },
+        form: stubForm() as UseFormReturn<{ traits: { name: string }[] }>,
+      },
+      {
+        ...attemptOf(18),
+        formSchema: z.object({ traits: z.array(z.object({ name: z.string() })) }),
+        resolverFields: conflictingFields,
+        producerSlot: 'publish-action',
+      },
+    )
+
+    expect(pipeline).toEqual(
+      expect.objectContaining({
+        kind: 'blocked',
+        stageId: 'form-evaluate',
+        message: expect.stringContaining('Overlapping detail array bindings'),
+      }),
+    )
+    if (pipeline.kind === 'blocked') {
+      expect(pipeline.message).toContain('Editor configuration conflict')
+      expect(pipeline.issues).toBeUndefined()
+      expect(pipeline.message).not.toBe('Validation could not complete. Refresh and try again.')
+    }
+  })
+
   it('blocks before prepare when form evaluation fails', async () => {
     const pipeline = await runContentFormCommitPipeline(
       { values: { name: '', level: 0 }, form: stubForm() },
