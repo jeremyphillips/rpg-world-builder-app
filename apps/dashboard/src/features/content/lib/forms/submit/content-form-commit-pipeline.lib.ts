@@ -1,6 +1,7 @@
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 import type { ZodType } from 'zod'
 import {
+  formatFormItemBindingConflictMessage,
   runFormAction,
   type FormActionAttempt,
   type FormActionStage,
@@ -12,6 +13,7 @@ import {
   type RunFormActionResult,
 } from '@rpg/ui/form'
 
+import { findContentFormBindingConflict } from './content-form-binding-conflict.lib'
 import { mapWireIssuesToAuthoring } from './map-wire-issues-to-authoring.lib'
 import {
   buildIdentityPreparedWrite,
@@ -71,6 +73,17 @@ function createFormEvaluateStage<TValues extends FieldValues>(
     id: CONTENT_FORM_COMMIT_STAGE_FORM,
     intent: 'form-evaluate',
     run: (input) => {
+      const formValues =
+        typeof input.values === 'object' && input.values !== null
+          ? (input.values as Record<string, unknown>)
+          : {}
+      const bindingConflict = findContentFormBindingConflict(resolverFields, formValues)
+      if (bindingConflict) {
+        return {
+          kind: 'operation-failure',
+          message: formatFormItemBindingConflictMessage(bindingConflict),
+        }
+      }
       const evaluated = evaluateContentFormSchema(formSchema, input.values, resolverFields)
       if (evaluated.kind === 'invalid') return { kind: 'invalid', issues: evaluated.issues }
       return { kind: 'parsed', data: { ...input, values: evaluated.data } }

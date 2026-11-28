@@ -57,6 +57,17 @@ Grant-only traits must pass `isGrantGroupsEligible()` — exactly one default gr
 
 Legacy records without `kind` normalize to `custom` on parse (`normalizeContentTrait`). The species authoring form keeps `kind` as hidden form state: new traits and heritage options default to `custom`; existing `grant` traits keep a derived editor. The dashboard does not expose a kind selector.
 
+### Extending trait and grant capabilities
+
+- When admitting a trait template on a host, declare its configurable, fieldless,
+  or unsupported policy in the [template field assembler](../apps/dashboard/src/features/content/lib/creature-traits/creature-trait-template-field-assembler.ts).
+  Update the [assembly tests](../apps/dashboard/src/features/content/lib/creature-traits/creature-trait-template-field-assembler.test.ts)
+  for both hosts, including the missing-contributor case when configurable.
+- When adding a grant kind, declare its authoring, compact summary, published
+  display, and runtime participation in the [grant policy](../packages/contracts/src/rpg/content/lib/grants/trait-facing.ts).
+  Exercise supported behavior in the [authoring](../apps/dashboard/src/features/content/lib/forms/grants/grant-form-helpers.test.ts)
+  and [display](../apps/dashboard/src/features/content/lib/forms/grants/grant-display.test.ts) tests.
+
 ### `featChoice` atomic grants
 
 Class features, subclass features, and species traits that grant a feat choice store a
@@ -953,7 +964,9 @@ and use those loaders to build the suspended route wrappers. Each create and
 edit route passes its owning definition directly to the shared shell. The route
 contract tests verify that both shells receive the definition for the mapped
 content type. Create and edit loaders reject a missing or non-component route
-export and identify the expected export in the error.
+export and identify the expected export in the error. Verify the
+[route manifest](../apps/dashboard/src/app/content-routes.integration-manifest.test.ts)
+and the [production create and edit loaders](../apps/dashboard/src/app/content-form-routes.test.tsx).
 
 ### 17. React Router (`apps/dashboard/src/app/router.tsx`)
 

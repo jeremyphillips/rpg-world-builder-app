@@ -123,6 +123,7 @@ function presetParameterFields(
     {
       kind: 'slot',
       name: 'outsideWaterBreathToggle',
+      sharedBindingNames: ['outsideWaterBreathAmount', 'outsideWaterBreathUnit'],
       render: () => <OutsideWaterBreathSlot />,
     },
     ...(outsideWaterBreathDurationEnabled(row as OutsideWaterBreathDurationFields)

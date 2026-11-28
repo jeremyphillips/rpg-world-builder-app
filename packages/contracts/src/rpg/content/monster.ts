@@ -291,29 +291,32 @@ monsterTraitSchema._zod.run = (payload, ctx) => {
   return result instanceof Promise ? result.then(apply) : apply(result)
 }
 
+const monsterCustomTraitDraftMemberSchema = z.object({
+  kind: z.literal('custom'),
+  id: z.string().min(1),
+  name: z.string().min(1).optional(),
+  description: z.string().optional(),
+  savingThrow: savingThrowEffectDraftSchema.optional(),
+  grantGroups: customContentTraitSchema.shape.grantGroups,
+  ...monsterTraitAvailabilityFields,
+})
+
+const monsterTemplateTraitDraftMemberSchema = z.object({
+  kind: z.literal('template'),
+  id: z.string().min(1),
+  templateId: z.string().min(1).optional(),
+  config: z.unknown().optional(),
+  details: z.string().optional(),
+  ...monsterTraitAvailabilityFields,
+})
+
+const monsterAuthoredTraitDraftMemberSchema = z.discriminatedUnion('kind', [
+  monsterCustomTraitDraftMemberSchema,
+  monsterTemplateTraitDraftMemberSchema,
+])
+
 const monsterAuthoredTraitDraftSchema = z
-  .preprocess(
-    normalizeContentTrait,
-    z.discriminatedUnion('kind', [
-      z.object({
-        kind: z.literal('custom'),
-        id: z.string().min(1),
-        name: z.string().min(1).optional(),
-        description: z.string().min(1).optional(),
-        savingThrow: savingThrowEffectDraftSchema.optional(),
-        grantGroups: customContentTraitSchema.shape.grantGroups,
-        ...monsterTraitAvailabilityFields,
-      }),
-      z.object({
-        kind: z.literal('template'),
-        id: z.string().min(1),
-        templateId: z.string().min(1).optional(),
-        config: z.unknown().optional(),
-        details: z.string().optional(),
-        ...monsterTraitAvailabilityFields,
-      }),
-    ]),
-  )
+  .preprocess(normalizeContentTrait, monsterAuthoredTraitDraftMemberSchema)
   .superRefine((trait, ctx) => {
     if (trait.kind !== 'template' || trait.templateId === undefined) return
     refineCreatureTraitTemplate(trait, ctx, { host: 'monster' })
@@ -323,6 +326,43 @@ export const monsterTraitDraftSchema = z.union([
   monsterPresetTraitDraftSchema,
   monsterAuthoredTraitDraftSchema,
 ])
+
+export type MonsterTraitDraft = z.infer<typeof monsterTraitDraftSchema>
+
+export type ClassifiedMonsterTraitDraftRow =
+  | {
+      status: 'inapplicable'
+      row: z.infer<typeof monsterCustomTraitDraftMemberSchema>
+    }
+  | {
+      status: 'facing'
+      branch: 'preset'
+      row: z.infer<typeof monsterPresetTraitDraftSchema>
+    }
+  | {
+      status: 'facing'
+      branch: 'template'
+      row: z.infer<typeof monsterTemplateTraitDraftMemberSchema>
+    }
+  | { status: 'invalid' }
+
+/** Classify watched trait rows without `normalizeContentTrait` so malformed drafts stay invalid. */
+export function classifyMonsterTraitDraftRow(row: unknown): ClassifiedMonsterTraitDraftRow {
+  const preset = monsterPresetTraitDraftSchema.safeParse(row)
+  if (preset.success) {
+    return { status: 'facing', branch: 'preset', row: preset.data }
+  }
+
+  const authored = monsterAuthoredTraitDraftMemberSchema.safeParse(row)
+  if (authored.success) {
+    if (authored.data.kind === 'custom') {
+      return { status: 'inapplicable', row: authored.data }
+    }
+    return { status: 'facing', branch: 'template', row: authored.data }
+  }
+
+  return { status: 'invalid' }
+}
 
 export type MonsterTrait = z.infer<typeof monsterTraitSchema>
 

@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+
+import { classifyMonsterTraitDraftRow } from '../monster'
+
+describe('classifyMonsterTraitDraftRow', () => {
+  it('classifies preset draft members for facing', () => {
+    expect(classifyMonsterTraitDraftRow({ id: 'fly', preset: 'flyby' })).toEqual({
+      status: 'facing',
+      branch: 'preset',
+      row: { id: 'fly', preset: 'flyby' },
+    })
+  })
+
+  it('classifies custom drafts as inapplicable without description', () => {
+    expect(classifyMonsterTraitDraftRow({ id: 'notes', kind: 'custom', description: '' })).toEqual({
+      status: 'inapplicable',
+      row: { id: 'notes', kind: 'custom', description: '' },
+    })
+  })
+
+  it('classifies template drafts for facing', () => {
+    expect(
+      classifyMonsterTraitDraftRow({
+        id: 'lr',
+        kind: 'template',
+        templateId: 'legendary-resistance',
+      }),
+    ).toMatchObject({ status: 'facing', branch: 'template' })
+  })
+
+  it('rejects rows that only match after normalizeContentTrait', () => {
+    expect(
+      classifyMonsterTraitDraftRow({ id: 'orphan', name: 'Mystery', description: '<p>Text</p>' }),
+    ).toEqual({ status: 'invalid' })
+  })
+})

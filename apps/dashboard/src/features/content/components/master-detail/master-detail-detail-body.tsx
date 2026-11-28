@@ -1,10 +1,13 @@
 import type { Spell } from '@rpg/contracts'
+import { Alert } from '@rpg/ui'
 import {
   collectActiveFormItemBindings,
   findFormItemBindingConflict,
+  formatFormItemBindingConflictMessage,
   FormItems,
   FormRhythmStack,
   type FormItem,
+  type FormItemBindingConflict,
 } from '@rpg/ui/form'
 import { useWatch } from 'react-hook-form'
 
@@ -101,7 +104,7 @@ function DetailBodyPrimaryRegion({
   )
 }
 
-function MasterDetailFieldBindingGuard({
+function useMasterDetailFieldBindingConflict({
   leading,
   primary,
   namePrefix,
@@ -111,7 +114,7 @@ function MasterDetailFieldBindingGuard({
   primary: readonly FormItem[]
   namePrefix: string
   inlineTitleField?: MasterDetailInlineTitle['field']
-}) {
+}): FormItemBindingConflict | undefined {
   const values = useWatch()
   const bindings: (ReturnType<typeof collectActiveFormItemBindings>[number] & {
     region: string
@@ -134,18 +137,7 @@ function MasterDetailFieldBindingGuard({
     })
   }
 
-  const conflict = findFormItemBindingConflict(bindings)
-  if (conflict) {
-    const { owner, binding } = conflict
-    const regions = `(${owner.region}, ${binding.region})`
-    if (owner.path === binding.path) {
-      throw new Error(`Duplicate master–detail field binding "${binding.path}" ${regions}`)
-    }
-    throw new Error(
-      `Overlapping master–detail field bindings "${owner.path}" and "${binding.path}" ${regions}`,
-    )
-  }
-  return null
+  return findFormItemBindingConflict(bindings)
 }
 
 /**
@@ -164,6 +156,12 @@ export function MasterDetailDetailBody({
 }: MasterDetailDetailBodyProps) {
   const hasLeading = Boolean(leadingItemFields?.length)
   const hasPrimary = primaryItemFields.length > 0
+  const bindingConflict = useMasterDetailFieldBindingConflict({
+    leading: leadingItemFields ?? [],
+    primary: primaryItemFields,
+    namePrefix,
+    inlineTitleField,
+  })
 
   if (!hasLeading && !facing && !hasPrimary) {
     return null
@@ -171,13 +169,12 @@ export function MasterDetailDetailBody({
 
   return (
     <FormRhythmStack>
-      <MasterDetailFieldBindingGuard
-        leading={leadingItemFields ?? []}
-        primary={primaryItemFields}
-        inlineTitleField={inlineTitleField}
-        namePrefix={namePrefix}
-      />
-      {hasLeading ? (
+      {bindingConflict ? (
+        <Alert variant="destructive" role="alert">
+          {formatFormItemBindingConflictMessage(bindingConflict, 'master-detail')}
+        </Alert>
+      ) : null}
+      {!bindingConflict && hasLeading ? (
         <DetailBodyFormItems
           items={leadingItemFields!}
           idPrefix={idPrefix}
@@ -187,7 +184,7 @@ export function MasterDetailDetailBody({
         />
       ) : null}
       {facing ? <StructuredFacingHostPanel facing={facing} /> : null}
-      {hasPrimary ? (
+      {!bindingConflict && hasPrimary ? (
         <DetailBodyPrimaryRegion
           primaryItemFields={primaryItemFields}
           idPrefix={idPrefix}

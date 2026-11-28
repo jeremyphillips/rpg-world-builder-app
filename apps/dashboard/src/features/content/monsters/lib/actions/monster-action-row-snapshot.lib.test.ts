@@ -66,7 +66,7 @@ describe('collectMonsterActionSnapshotMissing', () => {
           kind: 'save',
           name: 'Breath',
           resolution: {
-            method: { kind: 'saving-throw' },
+            method: { kind: 'saving-throw', ability: 'con' },
             selectionMode: 'targets',
           },
         },

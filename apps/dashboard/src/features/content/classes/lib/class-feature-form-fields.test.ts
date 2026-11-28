@@ -5,6 +5,7 @@ import type { FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import {
+  buildClassFeatureRowVariantTopology,
   classFeatureItemFields,
   resolveClassFeatureFieldSections,
   resolveClassFeatureItemFields,
@@ -264,6 +265,14 @@ describe('class feature detail fields', () => {
     expect(JSON.stringify(sections.leading)).toContain('"name":"level"')
     expect(JSON.stringify(sections.primary)).toContain('"name":"intro"')
     expect(JSON.stringify(sections.primary)).not.toContain('"name":"level"')
+  })
+
+  it('uses malformed repair fields as topology fallback when kind is absent', () => {
+    const topology = buildClassFeatureRowVariantTopology(ctx)
+    const malformed = resolveClassFeatureItemFields(undefined, ctx)
+    expect(topology.fallback).toEqual(malformed)
+    expect(malformed.some((item) => 'name' in item && item.name === 'kind')).toBe(true)
+    expect(topology.variants.custom).not.toEqual(malformed)
   })
 })
 

@@ -52,7 +52,11 @@ MasterDetailEditorPanel
 
 ## Field binding ownership
 
-The detail body rejects duplicate effective RHF paths across its leading and primary field regions before rendering a conflicting configuration. Visibility is evaluated against the same scoped form values as the field renderer, including parent-relative dependencies. The inline title path belongs to the editor shell. Legacy field lists omit the redundant title field, and explicit sections that claim that path are rejected. An array owns its collection and descendant paths. Other detail fields cannot bind paths inside that collection. Custom slots can declare the relative paths they own with `boundNames`. A slot’s display name alone does not reserve a field path.
+The detail body rejects duplicate effective RHF paths across its leading and primary field regions before rendering a conflicting configuration. Visibility is evaluated against the same scoped form values as the field renderer, including parent-relative dependencies. The inline title path belongs to the editor shell. Legacy field lists omit the redundant title field, and explicit sections that claim that path are rejected. An array owns its collection and descendant paths. Other detail fields cannot bind paths inside that collection. Active custom slots must declare relative `boundNames`, including an empty list for
+read-only UI, or declare `sharedBindingNames` for a companion to fields in its
+own region. The guard also checks slots in instantiated array rows. See the
+[slot register](./form-slot-register.md#structured-row-binding-declarations) and
+the [detail-body tests](../src/features/content/components/master-detail/__tests__/master-detail-detail-body.test.tsx).
 
 ## Prohibitions
 
@@ -68,7 +72,9 @@ See [feature-authoring-architecture.md](../../../docs/feature-authoring-architec
 
 The embedded editor [field-error story](../src/features/content/components/master-detail/__stories__/form-embedded-master-detail-editor.stories.tsx)
 exercises a routed validation issue and verifies focus, `aria-invalid`, and the
-field’s accessible description. In Chromium, the populated fixture placed the
+field’s accessible description through the form validation producer. The same
+story file includes a failed preview fixture that exercises the canonical
+resolver failure and checks the exposed message. In Chromium, the populated fixture placed the
 list beside the editor at 1200 pixels and before it at 390 pixels. Enter selected
 a row and Escape restored focus to the overflow trigger. The empty editor and
 failed monster action preview each exposed one status region. The populated,

@@ -3,6 +3,7 @@ import {
   optionalDisclosureShellProps,
   resolveOptionalDisclosureActions,
   useFieldControlSize,
+  useSlotIssues,
 } from '@rpg/ui/form'
 import { useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
@@ -23,11 +24,13 @@ import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/monster-form-write-o
 
 export function MonsterActionSaveFailureOrSuccessField({ namePrefix }: { namePrefix: string }) {
   const controlSize = useFieldControlSize()
+  const { message } = useSlotIssues()
   const { setValue } = useFormContext()
   const path = saveOutcomesPath(namePrefix)
   const outcomes = readMonsterSaveOutcomes(useWatch({ name: path }))
   const existing = outcomes.find((outcome) => outcome.result === 'failed-or-successful-save')
   const [open, setOpen] = useState(existing != null)
+  const expanded = open || existing != null
   const fieldId = `${namePrefix.replaceAll('.', '-')}-failure-or-success`
   const actions = resolveOptionalDisclosureActions({
     intent: 'add',
@@ -39,7 +42,9 @@ export function MonsterActionSaveFailureOrSuccessField({ namePrefix }: { namePre
       controlId={fieldId}
       fieldLabel={MONSTER_SAVE_OUTCOME_DISCLOSURE_LABEL}
       {...optionalDisclosureShellProps(actions)}
-      open={open || existing != null}
+      open={expanded}
+      labeled={!expanded && Boolean(message)}
+      summary={expanded ? undefined : message}
       onOpenChange={(next) => {
         setOpen(next)
         if (next && !existing) {
@@ -71,6 +76,7 @@ export function MonsterActionSaveFailureOrSuccessField({ namePrefix }: { namePre
         width="full"
         size={controlSize}
         required
+        error={message}
         value={monsterSaveFailureOrSuccessNote(outcomes)}
         onChange={(event) => {
           setValue(

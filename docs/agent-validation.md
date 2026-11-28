@@ -165,6 +165,17 @@ work unless:
 When blocked on one item, preserve it, try reasonable alternatives, and continue other
 unblocked items. Reporting a blocker is not permission to remove approved requirements.
 
+### Structured row and facing extensions
+
+Exercise positive and negative cases at the owning renderer or route. A slot
+binding fixture should select the affected row, activate the conflicting field,
+and assert the effective path in the diagnostic. For an import restriction, use
+the effective ESLint configuration and verify the expected rule. For a new
+generated rules block, compare the semantic output from the draft and published
+entry points and verify that the applicable surfaces actually render it. See the
+[detail anatomy](../apps/dashboard/docs/master-detail-detail-body.md) and
+[facing extension guide](../apps/dashboard/docs/facing-guidance-audit.md).
+
 ### Final verification
 
 When approved scope names explicit suites or commands, run them before claiming **plan

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { hasContentFormPreview } from '../../preview/content-form-preview.types'
+import type { AnyContentFormDef } from '../../registry/content-form-registry'
 import { resolveContentFormLayout } from './content-form-layout.lib'
 import { contentFormRegistry } from '../../registry/content-form-test-registry'
 
 describe('resolveContentFormLayout', () => {
-  const previewDefs = Object.values(contentFormRegistry).filter((def) => hasContentFormPreview(def))
-  const nonPreviewDefs = Object.values(contentFormRegistry).filter(
-    (def) => !hasContentFormPreview(def),
-  )
+  const registryDefs = Object.values(contentFormRegistry) as AnyContentFormDef[]
+  const previewDefs = registryDefs.filter((def) => hasContentFormPreview(def))
+  const nonPreviewDefs = registryDefs.filter((def) => !hasContentFormPreview(def))
 
   it.each(previewDefs)(
     '$routeKey preview def resolves to viewport wide layout with preview enabled',

@@ -10,12 +10,22 @@ function joinFieldPath(prefix: string, name: string): string {
   return prefix ? `${prefix}.${name}` : name
 }
 
+function prefixSharedBindingNames(
+  names: readonly [string, ...string[]] | undefined,
+  prefix: string,
+): [string, ...string[]] | undefined {
+  if (!names) return undefined
+  const [first, ...rest] = names
+  return [joinFieldPath(prefix, first), ...rest.map((name) => joinFieldPath(prefix, name))]
+}
+
 function prefixRowFieldItem(field: RowFieldItem, prefix: string): RowFieldItem {
   if (isRowSlotItem(field)) {
     return {
       ...field,
       name: joinFieldPath(prefix, field.name),
       boundNames: field.boundNames?.map((name) => joinFieldPath(prefix, name)),
+      sharedBindingNames: prefixSharedBindingNames(field.sharedBindingNames, prefix),
     }
   }
   return prefixFieldConfig(field, prefix)
@@ -39,6 +49,7 @@ function prefixFormItem(item: FormItem, prefix: string): FormItem {
       ...item,
       name: joinFieldPath(prefix, item.name),
       boundNames: item.boundNames?.map((name) => joinFieldPath(prefix, name)),
+      sharedBindingNames: prefixSharedBindingNames(item.sharedBindingNames, prefix),
       issuePaths: item.issuePaths?.map((issuePath) => joinFieldPath(prefix, issuePath)),
     }
   }

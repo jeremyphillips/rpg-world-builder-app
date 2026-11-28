@@ -20,13 +20,12 @@ import { describe, expect, it } from 'vitest'
 import { contentTypeKeysWithFormDefinition } from '@rpg/content-types'
 import { flattenFields } from '@rpg/ui/form'
 
-import { contentFormFields, type ContentFormDef } from './content-form-registry'
+import { contentFormFields, type AnyContentFormDef } from './content-form-registry'
 import { resolveContentFormSchema } from '../shells/edit/content-edit-load'
 import { contentFormRegistry } from './content-form-test-registry'
+import type { ContentTypeKey } from '@rpg/contracts'
 
-type AnyDef = ContentFormDef<{ id: string; name: string }, Record<string, unknown>, unknown>
-
-const entries = Object.entries(contentFormRegistry) as [string, AnyDef][]
+const entries = Object.entries(contentFormRegistry) as [ContentTypeKey, AnyContentFormDef][]
 
 describe('contentFormRegistry', () => {
   it('is an object', () => {

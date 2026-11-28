@@ -26,8 +26,6 @@ import {
   MONSTER_MULTIATTACK_COUNT_LABEL,
   MONSTER_MULTIATTACK_NO_PREREQUISITE,
   MONSTER_MULTIATTACK_ONLY_AFTER_USING_LABEL,
-  MONSTER_MULTIATTACK_OPTIONAL_HINT,
-  MONSTER_MULTIATTACK_OPTIONAL_LABEL,
   MONSTER_MULTIATTACK_REMOVE_ALTERNATIVE_LABEL,
   MONSTER_MULTIATTACK_REPLACEMENT_HINT,
   MONSTER_MULTIATTACK_REPLACEMENT_LABEL,
@@ -107,6 +105,7 @@ function monsterMultiattackUseClauseFields(input: {
     {
       kind: 'slot',
       name: 'multiattackUseStepKind',
+      boundNames: ['kind'],
       visibility: useClauseVisible,
       render: ({ namePrefix }) => <MonsterMultiattackUseStepKindSlot namePrefix={namePrefix} />,
     },
@@ -124,6 +123,7 @@ function monsterMultiattackUseClauseFields(input: {
         {
           kind: 'slot',
           name: 'multiattackUseStepActionTransition',
+          sharedBindingNames: ['count'],
           render: ({ namePrefix }) => (
             <MonsterMultiattackUseStepActionTransitionSlot
               namePrefix={namePrefix}
@@ -136,6 +136,7 @@ function monsterMultiattackUseClauseFields(input: {
     {
       kind: 'slot',
       name: 'multiattackUseStepChoiceAcquisition',
+      sharedBindingNames: ['kind', 'mode', 'actionId', 'spellId', 'count', 'optional', 'choices'],
       visibility: singleUseVisible,
       render: ({ namePrefix }) => (
         <MonsterMultiattackUseStepChoiceAcquisitionSlot namePrefix={namePrefix} />
@@ -144,6 +145,7 @@ function monsterMultiattackUseClauseFields(input: {
     {
       kind: 'slot',
       name: 'multiattackUseStepRepetition',
+      boundNames: ['count', 'optional'],
       visibility: singleUseVisible,
       render: ({ namePrefix }) => (
         <MonsterMultiattackUseStepRepetitionSlot
@@ -151,13 +153,6 @@ function monsterMultiattackUseClauseFields(input: {
           fallbackActionRows={input.actionRows}
         />
       ),
-    },
-    {
-      type: 'checkbox',
-      name: 'optional',
-      label: MONSTER_MULTIATTACK_OPTIONAL_LABEL,
-      hint: { text: MONSTER_MULTIATTACK_OPTIONAL_HINT },
-      visibility: singleUseVisible,
     },
     {
       kind: 'array',
@@ -522,6 +517,7 @@ export function monsterMultiattackFormFields(input: {
   const persist: FormItem = {
     kind: 'slot',
     name: 'multiattackPersist',
+    sharedBindingNames: ['steps', 'replacement', 'alternative'],
     render: () => <MonsterMultiattackPersistSlot namePrefix={input.namePrefix} />,
   }
 
@@ -531,6 +527,7 @@ export function monsterMultiattackFormFields(input: {
       {
         kind: 'slot',
         name: 'multiattackEmptyAttacks',
+        boundNames: [],
         render: () => (
           <MonsterMultiattackEmptyAttacksSlot
             section={input.section}

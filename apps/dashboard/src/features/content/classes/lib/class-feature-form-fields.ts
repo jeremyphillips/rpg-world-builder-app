@@ -247,20 +247,17 @@ export function buildClassFeatureRowVariantTopology(
   ctx: ContentFormCtx,
   options?: FeatureFieldOptions,
 ): ArrayRowVariantTopology {
-  const kinds = [
-    'custom',
-    'asi',
-    'spellcasting',
-    'subclass-choice',
-  ] as const satisfies readonly ClassFeatureKind[]
-  const variants = Object.fromEntries(
-    kinds.map((kind) => [kind, resolveClassFeatureItemFields({ kind }, ctx, options)]),
-  ) as Record<string, FormItem[]>
+  const variants = {
+    custom: resolveClassFeatureItemFields({ kind: 'custom' }, ctx, options),
+    asi: resolveClassFeatureItemFields({ kind: 'asi' }, ctx, options),
+    spellcasting: resolveClassFeatureItemFields({ kind: 'spellcasting' }, ctx, options),
+    'subclass-choice': resolveClassFeatureItemFields({ kind: 'subclass-choice' }, ctx, options),
+  } satisfies Record<ClassFeatureKind, FormItem[]>
 
   return {
     shared: [{ type: 'text', name: 'name', label: 'Name', required: true }],
     variants,
-    fallback: resolveClassFeatureItemFields({ kind: 'custom' }, ctx, options),
+    fallback: resolveClassFeatureItemFields(undefined, ctx, options),
   }
 }
 
@@ -412,8 +409,11 @@ export function featureFromFormRow(
     case 'spellcasting':
       return spellcastingFeatureFromFormRow(row)
     case 'custom':
-    default:
       return customFeatureFromFormRow(row, grantGroups)
+    default: {
+      const unhandled: never = kind
+      throw new Error(`Unhandled class feature kind: ${String(unhandled)}`)
+    }
   }
 }
 

@@ -66,7 +66,7 @@ describe('rules preview lockdown', () => {
     ).toEqual(expected)
   })
 
-  it('returns undefined for custom species trait drafts', () => {
+  it('returns inapplicable for custom species trait drafts', () => {
     expect(
       resolveSpeciesTraitDraftFacing({
         id: 'custom',
@@ -77,7 +77,7 @@ describe('rules preview lockdown', () => {
         overrideDisplay: false,
         available: true,
       } as never),
-    ).toBeUndefined()
+    ).toEqual({ status: 'inapplicable' })
   })
 
   it('preserves custom trait inapplicability through the facing facade', () => {
@@ -90,6 +90,7 @@ describe('rules preview lockdown', () => {
       overrideDisplay: false,
       available: true,
     }
+    const inapplicable = { status: 'inapplicable' as const }
     expect(
       resolveFacing({
         domain: 'trait',
@@ -97,7 +98,7 @@ describe('rules preview lockdown', () => {
         hostId: 'species-traits',
         row,
       }),
-    ).toBeUndefined()
+    ).toEqual(inapplicable)
     expect(
       resolveFacing({
         domain: 'trait',
@@ -111,7 +112,7 @@ describe('rules preview lockdown', () => {
           movement: [{ mode: 'walk', feet: 30 }],
         },
       }),
-    ).toBeUndefined()
+    ).toEqual(inapplicable)
     expect(
       resolveFacing({
         domain: 'trait',

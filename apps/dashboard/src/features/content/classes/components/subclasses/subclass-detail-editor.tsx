@@ -1,7 +1,7 @@
 import type { RefObject } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { Button } from '@rpg/ui'
-import { FormItems } from '@rpg/ui/form'
+import { FormItems, FormUiProvider } from '@rpg/ui/form'
 import type { ContentCampaignAccessPatch, ResolvedSubclass } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
@@ -36,39 +36,41 @@ export function SubclassDetailEditor(props: SubclassDetailEditorProps) {
   const { subclassId, classId, campaignId, savePending = false, campaignAccessDialogRef } = props
   const panel = useSubclassDetailEditor(props)
 
-  const Shell = panel.SubclassEditorShell
+  const { ProducerBoundary } = panel
 
   return (
     <FormProvider {...panel.form}>
-      <Shell>
-        <SubclassEditorCampaignAccessField
-          dialogRef={campaignAccessDialogRef}
-          campaignId={campaignId}
-          classId={classId}
-          subclassId={subclassId}
-          isDraft={isDraftSubclassId(subclassId)}
-          campaignAccess={panel.campaignAccess}
-          onDraftChange={panel.handleCampaignAccessDraft}
-          onPersistedChange={panel.handleCampaignAccessPersisted}
-        />
+      <FormUiProvider fields={panel.fields} uiStateKey={`subclass-editor-${subclassId}`}>
+        <ProducerBoundary>
+          <SubclassEditorCampaignAccessField
+            dialogRef={campaignAccessDialogRef}
+            campaignId={campaignId}
+            classId={classId}
+            subclassId={subclassId}
+            isDraft={isDraftSubclassId(subclassId)}
+            campaignAccess={panel.campaignAccess}
+            onDraftChange={panel.handleCampaignAccessDraft}
+            onPersistedChange={panel.handleCampaignAccessPersisted}
+          />
 
-        <FormItems
-          items={wrapMasterDetailDetailFields(panel.fields)}
-          idPrefix={`subclass-editor-${subclassId}`}
-        />
+          <FormItems
+            items={wrapMasterDetailDetailFields(panel.fields)}
+            idPrefix={`subclass-editor-${subclassId}`}
+          />
 
-        <SubclassUsageReferencesSection
-          campaignId={campaignId}
-          classId={classId}
-          subclassId={subclassId}
-        />
+          <SubclassUsageReferencesSection
+            campaignId={campaignId}
+            classId={classId}
+            subclassId={subclassId}
+          />
 
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
-          <Button type="button" disabled={savePending} onClick={panel.handleSave}>
-            Save subclass
-          </Button>
-        </div>
-      </Shell>
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+            <Button type="button" disabled={savePending} onClick={panel.handleSave}>
+              Save subclass
+            </Button>
+          </div>
+        </ProducerBoundary>
+      </FormUiProvider>
     </FormProvider>
   )
 }

@@ -188,6 +188,7 @@ function monsterActionBonusSourceDependent(namePrefix: string, currentActionId: 
         kind: 'slot',
         name: 'bonusSource.ability',
         boundNames: ['bonusSource.ability'],
+        sharedBindingNames: ['bonusSource.proficient'],
         render: () => (
           <MonsterActionAttackAbilityField
             name={`${namePrefix}.bonusSource.ability`}

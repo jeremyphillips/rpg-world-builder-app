@@ -332,7 +332,11 @@ export {
   type DiceFormulaValue,
 } from '../components/ui/dice-formula-field.lib'
 export type { FieldSize } from '../components/ui/field.client'
-export type { ArrayResolveFieldsFn } from './config/array/array-resolve-fields.lib'
+export {
+  readArrayItemRows,
+  resolveArrayRowFields,
+  type ArrayResolveFieldsFn,
+} from './config/array/array-resolve-fields.lib'
 export { collectRowVariantTopologyFields } from './config/array/array-row-variant-topology.lib'
 export {
   compileFormOwnership,
@@ -575,4 +579,9 @@ export {
 export {
   collectActiveFormItemBindings,
   findFormItemBindingConflict,
+  findResolverFormBindingConflict,
+  formatFormItemBindingConflictMessage,
+  FORM_ITEM_BINDING_CONFLICT_SUFFIX,
+  type ActiveFormItemBinding,
+  type FormItemBindingConflict,
 } from './config/form-item-visibility.lib'

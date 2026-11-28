@@ -1,3 +1,4 @@
+import { classifyMonsterTraitDraftRow } from '@rpg/contracts'
 import { useWatch } from 'react-hook-form'
 
 import type { FacingHostConfig } from './facing-host-config.types'
@@ -18,14 +19,19 @@ export function useMonsterTraitFacingHost(input: {
     name: 'movementAlternative',
   })
 
-  const selectedRow = useWatch({
+  const selectedRow: unknown = useWatch({
     name: rowPrefix as 'traits.0',
     disabled: !rowPrefix,
-  }) as Record<string, unknown> | undefined
+  })
 
-  if (input.selectedIndex === null || !selectedRow || typeof selectedRow !== 'object') {
+  if (input.selectedIndex === null || selectedRow === undefined || selectedRow === null) {
     return undefined
   }
+  if (typeof selectedRow !== 'object') {
+    return undefined
+  }
+
+  void classifyMonsterTraitDraftRow(selectedRow)
 
   return {
     domain: 'trait',

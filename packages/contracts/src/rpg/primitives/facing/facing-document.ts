@@ -48,3 +48,6 @@ export type FacingResolution =
       status: 'invalid'
       reason: FacingReason
     }
+  | {
+      status: 'inapplicable'
+    }

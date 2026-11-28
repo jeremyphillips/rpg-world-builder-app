@@ -2,6 +2,8 @@ import { contentTraitSchema, defineSenseTemplate } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { traitToFormRow } from '../../../species/lib/species-trait-form-values'
+import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
+
 import {
   resolveMonsterTraitDraftFacing,
   resolveSpeciesTraitDraftFacing,
@@ -81,7 +83,7 @@ describe('sense facing parity', () => {
 })
 
 describe('resolveSpeciesTraitDraftFacing', () => {
-  it('omits preview for custom rows', () => {
+  it('returns inapplicable for custom rows', () => {
     expect(
       resolveSpeciesTraitDraftFacing({
         id: 't1',
@@ -92,7 +94,7 @@ describe('resolveSpeciesTraitDraftFacing', () => {
         overrideDisplay: false,
         available: true,
       }),
-    ).toBeUndefined()
+    ).toEqual({ status: 'inapplicable' })
   })
 })
 
@@ -119,26 +121,67 @@ describe('legendary resistance heading parity', () => {
         movement: [{ mode: 'walk', feet: 30 }],
       },
     })
-    expect(species?.status).toBe('ready')
-    expect(monster?.status).toBe('ready')
-    if (species?.status !== 'ready' || monster?.status !== 'ready') return
+    expect(species.status).toBe('ready')
+    expect(monster.status).toBe('ready')
+    if (species.status !== 'ready' || monster.status !== 'ready') return
     expect(species.document.title).toBe(monster.document.title)
     expect(species.document.title).toBe('Legendary Resistance (3/Day)')
   })
 })
 
+const monsterFacingHost: Pick<
+  MonsterFormValues,
+  'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'
+> = {
+  name: 'Owl',
+  movement: [{ mode: 'walk', feet: 30 }],
+}
+
 describe('resolveMonsterTraitDraftFacing', () => {
   it('previews preset sentences in the shell panel', () => {
     const resolution = resolveMonsterTraitDraftFacing({
       row: { id: 'fly', preset: 'flyby' },
-      monster: {
-        name: 'Owl',
-        movement: [{ mode: 'walk', feet: 30 }],
-      },
+      monster: monsterFacingHost,
     })
-    expect(resolution?.status).toBe('ready')
-    if (!resolution || resolution.status !== 'ready') return
+    expect(resolution.status).toBe('ready')
+    if (resolution.status !== 'ready') return
     expect(resolution.document.title).toBe('Flyby')
     expect(resolution.document.blocks.some((block) => block.kind === 'rules')).toBe(true)
+  })
+
+  it('returns inapplicable for custom rows including empty description', () => {
+    expect(
+      resolveMonsterTraitDraftFacing({
+        row: { id: 'notes', kind: 'custom', description: '' },
+        monster: monsterFacingHost,
+      }),
+    ).toEqual({ status: 'inapplicable' })
+  })
+
+  it('returns invalid for a plain object with no draft member match', () => {
+    expect(
+      resolveMonsterTraitDraftFacing({
+        row: { foo: 'bar' },
+        monster: monsterFacingHost,
+      }),
+    ).toEqual({ status: 'invalid', reason: { code: 'unsupported-kind' } })
+  })
+
+  it('returns invalid for missing kind without normalizeContentTrait', () => {
+    expect(
+      resolveMonsterTraitDraftFacing({
+        row: { id: 'orphan', name: 'Mystery', description: '<p>Text</p>' },
+        monster: monsterFacingHost,
+      }),
+    ).toEqual({ status: 'invalid', reason: { code: 'unsupported-kind' } })
+  })
+
+  it('resolves template drafts with an incomplete template id', () => {
+    const resolution = resolveMonsterTraitDraftFacing({
+      row: { id: 'dv', kind: 'template', templateId: defineSenseTemplate('darkvision') },
+      monster: monsterFacingHost,
+    })
+    expect(resolution.status).not.toBe('invalid')
+    expect(resolution.status).not.toBe('inapplicable')
   })
 })

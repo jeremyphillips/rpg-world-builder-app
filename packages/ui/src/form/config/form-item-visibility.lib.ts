@@ -9,6 +9,10 @@ import {
 } from '../field-config'
 import { resolveDependsOnRelativeValues } from './form-depends-on.lib'
 import { resolveColumnsCollapseSequence } from './form-columns-collapse.lib'
+import { readArrayItemRows, resolveArrayRowFields } from './array/array-resolve-fields.lib'
+import { isContainer } from '../field-config/form-item-walk.lib'
+
+export const FORM_ITEM_BINDING_CONFLICT_SUFFIX = 'Editor configuration conflict.'
 
 export type FormContainerItem = Extract<
   FormItem,
@@ -175,7 +179,16 @@ export function formItemsHaveVisibleRenderableFields(
   return items.some((item) => formItemHasVisibleRenderableField(item, values))
 }
 
-type ActiveFormItemBinding = { path: string; kind: 'field' | 'array' }
+export type ActiveFormItemBinding = {
+  path: string
+  kind: 'field' | 'array' | 'shared'
+  region?: string
+}
+
+export type FormItemBindingConflict<T extends ActiveFormItemBinding = ActiveFormItemBinding> = {
+  owner: T
+  binding: T
+}
 
 /** Lists mounted field paths in a form scope, retaining duplicates for ownership checks. */
 export function collectActiveFormItemBindings(
@@ -219,8 +232,18 @@ export function collectActiveFormItemBindings(
         return collectActiveFormItemBindings(formContainerChildItems(item), formValues, namePrefix)
       case 'dependent':
         return collectDependentBindings(item)
-      case 'slot':
-        return item.boundNames?.map(fieldBinding) ?? []
+      case 'slot': {
+        if (!item.boundNames && !item.sharedBindingNames?.length) {
+          throw new Error(`Missing detail slot binding declaration for "${qualify(item.name)}"`)
+        }
+        return [
+          ...(item.boundNames ?? []).map(fieldBinding),
+          ...(item.sharedBindingNames ?? []).map((name) => ({
+            path: qualify(name),
+            kind: 'shared' as const,
+          })),
+        ]
+      }
       case 'array':
         return [{ path: qualify(item.name), kind: 'array' }]
       default:
@@ -229,23 +252,124 @@ export function collectActiveFormItemBindings(
   })
 }
 
-/** Finds duplicate fields or a second owner under a reserved array path. */
+function bindingsOverlap(owner: ActiveFormItemBinding, binding: ActiveFormItemBinding): boolean {
+  const shared = owner.kind === 'shared' || binding.kind === 'shared'
+  if (shared && owner.region === binding.region) return false
+
+  return (
+    owner.path === binding.path ||
+    (owner.kind !== 'field' && binding.path.startsWith(`${owner.path}.`)) ||
+    (binding.kind !== 'field' && owner.path.startsWith(`${binding.path}.`))
+  )
+}
+
+/** Finds duplicate paths or competing owners of a reserved subtree. */
 export function findFormItemBindingConflict<T extends ActiveFormItemBinding>(
   bindings: readonly T[],
-): { owner: T; binding: T } | undefined {
-  const owners = new Map<string, T>()
+): FormItemBindingConflict<T> | undefined {
+  const previousBindings: T[] = []
   for (const binding of bindings) {
-    const existing = owners.get(binding.path)
-    if (existing) return { owner: existing, binding }
-    for (const owner of owners.values()) {
-      if (
-        (owner.kind === 'array' && binding.path.startsWith(`${owner.path}.`)) ||
-        (binding.kind === 'array' && owner.path.startsWith(`${binding.path}.`))
-      ) {
-        return { owner, binding }
-      }
-    }
-    owners.set(binding.path, binding)
+    const owner = previousBindings.find((previous) => bindingsOverlap(previous, binding))
+    if (owner) return { owner, binding }
+    previousBindings.push(binding)
   }
   return undefined
+}
+
+function formatBindingRegions(
+  owner: ActiveFormItemBinding,
+  binding: ActiveFormItemBinding,
+): string {
+  if (!owner.region && !binding.region) return ''
+  return ` (${owner.region ?? 'field'}, ${binding.region ?? 'field'})`
+}
+
+type FormItemBindingConflictMessageInput = {
+  owner: { path: string; region?: string; kind?: ActiveFormItemBinding['kind'] }
+  binding: { path: string; region?: string; kind?: ActiveFormItemBinding['kind'] }
+}
+
+/** Presents a topology conflict without treating it as a field validation issue. */
+export function formatFormItemBindingConflictMessage(
+  conflict: FormItemBindingConflictMessageInput,
+  scope: 'master-detail' | 'array-item' = conflict.owner.region || conflict.binding.region
+    ? 'master-detail'
+    : 'array-item',
+): string {
+  const { owner, binding } = conflict
+  const regions = formatBindingRegions(
+    { ...owner, kind: owner.kind ?? 'field' },
+    { ...binding, kind: binding.kind ?? 'field' },
+  )
+  if (owner.path === binding.path) {
+    if (scope === 'array-item') {
+      return `Overlapping detail array bindings "${owner.path}" and "${binding.path}". ${FORM_ITEM_BINDING_CONFLICT_SUFFIX}`
+    }
+    return `Duplicate master–detail field binding "${binding.path}"${regions}. ${FORM_ITEM_BINDING_CONFLICT_SUFFIX}`
+  }
+  if (scope === 'array-item') {
+    return `Overlapping detail array bindings "${owner.path}" and "${binding.path}". ${FORM_ITEM_BINDING_CONFLICT_SUFFIX}`
+  }
+  return `Overlapping master–detail field bindings "${owner.path}" and "${binding.path}"${regions}. ${FORM_ITEM_BINDING_CONFLICT_SUFFIX}`
+}
+
+function walkResolverBindingConflicts(
+  items: readonly FormItem[],
+  formValues: Record<string, unknown>,
+  namePrefix: string,
+): FormItemBindingConflict | undefined {
+  for (const item of items) {
+    if (!isContainer(item)) continue
+
+    if (item.kind === 'array') {
+      const fullName = namePrefix ? `${namePrefix}.${item.name}` : item.name
+      const rows = readArrayItemRows(formValues, fullName)
+      for (let index = 0; index < rows.length; index += 1) {
+        const itemPrefix = `${fullName}.${index}`
+        const rowFields = resolveArrayRowFields(item, rows[index], index)
+        const bindings = collectActiveFormItemBindings(rowFields, formValues, itemPrefix)
+        const conflict = findFormItemBindingConflict(bindings)
+        if (conflict) return conflict
+        const nested = walkResolverBindingConflicts(rowFields, formValues, itemPrefix)
+        if (nested) return nested
+      }
+      const templateNested = walkResolverBindingConflicts(item.fields, formValues, fullName)
+      if (templateNested) return templateNested
+      continue
+    }
+
+    if (item.kind === 'slot' || item.kind === 'display') continue
+
+    if (item.kind === 'dependent') {
+      const conflict = walkResolverBindingConflicts(
+        [item.controller, ...item.dependents.fields],
+        formValues,
+        namePrefix,
+      )
+      if (conflict) return conflict
+      continue
+    }
+
+    if (item.kind === 'columns') {
+      const conflict = walkResolverBindingConflicts(
+        resolveColumnsCollapseSequence(item.columns, item.collapseOrder),
+        formValues,
+        namePrefix,
+      )
+      if (conflict) return conflict
+      continue
+    }
+
+    const conflict = walkResolverBindingConflicts(item.fields, formValues, namePrefix)
+    if (conflict) return conflict
+  }
+  return undefined
+}
+
+/** Walks resolver field trees and returns the first active binding conflict in form values. */
+export function findResolverFormBindingConflict(
+  items: readonly FormItem[],
+  formValues: Record<string, unknown>,
+): FormItemBindingConflict | undefined {
+  return walkResolverBindingConflicts(items, formValues, '')
 }

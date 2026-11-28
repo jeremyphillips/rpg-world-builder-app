@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { collectTabPathPrefixes, pathOwnsIssue } from '@rpg/ui/form'
 
-import type { ContentFormDef } from '../registry/content-form-registry'
+import type { AnyContentFormDef } from '../registry/content-form-registry'
+import type { ContentTypeKey } from '@rpg/contracts'
 import { contentFormRegistry } from '../registry/content-form-test-registry'
 import { augmentTabsWithHoistedName } from '../shells/layout/content-schema-form-tabs.lib'
 import { resolveContentPublishSchema } from '../shells/edit/content-edit-load'
@@ -14,11 +15,9 @@ import { buildSpellTabs } from '../../../spells/lib/spell-form-fields'
 import { buildClassTabs } from '../../../classes/lib/class-form-fields'
 import { buildSpeciesTabs } from '../../../species/lib/species-form-fields'
 
-type AnyDef = ContentFormDef<{ id: string; name: string }, Record<string, unknown>, unknown>
-
-const registryEntries = Object.entries(contentFormRegistry).filter(
-  ([, def]) => def.buildTabs != null,
-) as [string, AnyDef][]
+const registryEntries = (
+  Object.entries(contentFormRegistry) as [ContentTypeKey, AnyContentFormDef][]
+).filter(([, def]) => def.buildTabs != null)
 
 const TAB_OWNERSHIP_EXEMPT: Readonly<Record<string, readonly string[]>> = {
   spells: [
@@ -42,7 +41,7 @@ const TAB_OWNERSHIP_EXEMPT: Readonly<Record<string, readonly string[]>> = {
   monsters: ['slug'],
 }
 
-function publishSchemaTopLevelKeys(def: AnyDef, ctx: Record<string, unknown>): string[] {
+function publishSchemaTopLevelKeys(def: AnyContentFormDef, ctx: Record<string, unknown>): string[] {
   const schema = resolveContentPublishSchema(def, ctx)
   if (!(schema instanceof z.ZodObject)) {
     return []

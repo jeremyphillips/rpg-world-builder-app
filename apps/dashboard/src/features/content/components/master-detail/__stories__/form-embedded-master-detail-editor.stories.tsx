@@ -5,12 +5,18 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { Button } from '@rpg/ui'
 import type { FormItem } from '@rpg/ui/form'
 import {
+  createEmptyFormValidationProducerSession,
   FormUiProvider,
+  FormValidationProducerProvider,
+  replaceFormValidationProducerSlot,
   FormStickyScrollBody,
   formStickyScrollShellWithDockedFooterClasses,
 } from '@rpg/ui/form'
 
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/class-feature-form-labels'
+import { FACING_UNEXPECTED_MESSAGE } from '../../../facing/facing-reason-message'
+import { monsterFormTestValues } from '../../../monsters/lib/monster-form-test-values'
+import { MasterDetailDetailBody } from '../master-detail-detail-body'
 import { FormEmbeddedMasterDetailEditor } from '../form-embedded-master-detail-editor'
 
 const NAME_PATH = 'features.0.name'
@@ -40,53 +46,52 @@ function EditorStory({
 }) {
   const [showFieldError, setShowFieldError] = useState(false)
   const form = useForm({ defaultValues: { features } })
+  const validationSession = replaceFormValidationProducerSlot(
+    createEmptyFormValidationProducerSession(),
+    'publish-action',
+    1,
+    showFieldError && fieldError
+      ? [{ path: NAME_PATH, message: fieldError, severity: 'field' }]
+      : [],
+  )
   return (
     <FormProvider {...form}>
       <FormUiProvider
+        fields={[{ kind: 'array', name: 'features', fields }]}
         publishPresentationEnabled={Boolean(fieldError)}
         hasAttemptedPublish={showFieldError}
-        publishPresentationIssues={
-          showFieldError && fieldError
-            ? [
-                {
-                  path: NAME_PATH,
-                  message: fieldError,
-                  severity: 'field',
-                  claim: { kind: 'field', target: NAME_PATH },
-                },
-              ]
-            : []
-        }
       >
-        <FormEmbeddedMasterDetailEditor
-          formCtx={{ entityCatalogLayer }}
-          fieldName="features"
-          itemFields={fields}
-          itemNoun={CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN}
-          listTitle="Features"
-          ariaLabel="Features"
-          addLabel="Add feature"
-          idPrefix="class-feature"
-          mapListItem={({ row }) => {
-            const feature = row as FeatureRow | undefined
-            const name = typeof feature?.name === 'string' ? feature.name.trim() : ''
-            return {
-              title: name,
-              eyebrow: feature?.level !== undefined ? `Level ${feature.level}` : undefined,
-            }
-          }}
-        />
-        {fieldError ? (
-          <Button
-            type="button"
-            onClick={() => {
-              setShowFieldError(true)
-              form.setFocus(NAME_PATH)
+        <FormValidationProducerProvider session={validationSession} stamp={1}>
+          <FormEmbeddedMasterDetailEditor
+            formCtx={{ entityCatalogLayer }}
+            fieldName="features"
+            itemFields={fields}
+            itemNoun={CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN}
+            listTitle="Features"
+            ariaLabel="Features"
+            addLabel="Add feature"
+            idPrefix="class-feature"
+            mapListItem={({ row }) => {
+              const feature = row as FeatureRow | undefined
+              const name = typeof feature?.name === 'string' ? feature.name.trim() : ''
+              return {
+                title: name,
+                eyebrow: feature?.level !== undefined ? `Level ${feature.level}` : undefined,
+              }
             }}
-          >
-            Show field error
-          </Button>
-        ) : null}
+          />
+          {fieldError ? (
+            <Button
+              type="button"
+              onClick={() => {
+                setShowFieldError(true)
+                form.setFocus(NAME_PATH)
+              }}
+            >
+              Show field error
+            </Button>
+          ) : null}
+        </FormValidationProducerProvider>
       </FormUiProvider>
     </FormProvider>
   )
@@ -189,4 +194,43 @@ export const SystemLocked: Story = {
       ]}
     />
   ),
+}
+
+const PRIVATE_PREVIEW_FAILURE = 'Storybook preview normalization failure'
+
+function FailedFacingStory() {
+  const form = useForm()
+  const values = {
+    ...monsterFormTestValues({ name: 'Preview fixture' }),
+    get name(): string {
+      throw new Error(PRIVATE_PREVIEW_FAILURE)
+    },
+  }
+  return (
+    <FormProvider {...form}>
+      <MasterDetailDetailBody
+        idPrefix="failed-facing"
+        selectedFieldId="action"
+        namePrefix="actions.0"
+        primaryItemFields={[]}
+        facing={{
+          domain: 'monsterAction',
+          source: 'draft',
+          values,
+          actionId: 'action',
+          section: 'actions',
+          ctx: { entityCatalogLayer: 'homebrew' },
+        }}
+      />
+    </FormProvider>
+  )
+}
+
+export const WithFailedFacing: Story = {
+  render: () => <FailedFacingStory />,
+  play: async ({ canvas }) => {
+    const status = canvas.getByRole('status')
+    await expect(status).toHaveTextContent(FACING_UNEXPECTED_MESSAGE)
+    await expect(canvas.queryByText(PRIVATE_PREVIEW_FAILURE)).not.toBeInTheDocument()
+  },
 }

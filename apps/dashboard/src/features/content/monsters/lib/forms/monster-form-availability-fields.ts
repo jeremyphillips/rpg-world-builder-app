@@ -10,6 +10,7 @@ export function monsterFormAvailabilityField(): FormItem {
   return {
     kind: 'slot',
     name: MONSTER_FORM_AVAILABILITY_FIELD,
+    boundNames: ['onlyInFormIds'],
     issuePaths: ['onlyInFormIds'],
     render: ({ namePrefix }) => createElement(MonsterFormAvailabilityControl, { namePrefix }),
   }

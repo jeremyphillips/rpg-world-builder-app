@@ -7,10 +7,12 @@ import { skillProficiencyFormDef } from '../../../skill-proficiencies/lib/skill-
 import { featFormDef } from '../../../feats/lib/feat-form-def'
 import { classFormDef } from '../../../classes/lib/class-form-def'
 import { organizationFormDef } from '../../../organizations/lib/organization-form-def'
+import type { ContentTypeKey } from '@rpg/contracts'
+
 import type { AnyContentFormDef } from './content-form-registry'
 
 /** Explicit inventory for form schema and field drift tests. */
-export const contentFormRegistry: Readonly<Record<string, AnyContentFormDef>> = {
+export const contentFormRegistry = {
   monsters: monsterFormDef,
   equipment: equipmentFormDef,
   spells: spellFormDef,
@@ -20,4 +22,4 @@ export const contentFormRegistry: Readonly<Record<string, AnyContentFormDef>> = 
   feats: featFormDef,
   classes: classFormDef,
   organizations: organizationFormDef,
-}
+} satisfies Record<ContentTypeKey, AnyContentFormDef>
