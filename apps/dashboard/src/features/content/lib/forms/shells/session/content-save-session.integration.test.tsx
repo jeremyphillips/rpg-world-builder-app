@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment jsdom
+ */
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -5,6 +8,12 @@ import { z } from 'zod'
 import type { UseFormReturn } from 'react-hook-form'
 import { Form } from '@rpg/ui/form'
 
+import {
+  hasContentFormPersistBaselineResetPending,
+  markContentFormPersistBaselineReset,
+} from '../submit/content-form-persist-baseline-reset.lib'
+import { useContentFormSubmit } from '../submit/content-form-submit'
+import type { AnyContentFormDef, ContentFormCtx } from '../../registry/content-form-registry'
 import { CampaignAccessFormProvider } from '../../../campaign-access/campaign-access-form-context'
 import {
   useCampaignAccessParticipantUpdater,
@@ -33,6 +42,15 @@ vi.mock('@rpg/ui', async (importOriginal) => {
 
 const schema = z.object({ name: z.string().min(1) })
 const fields = [{ type: 'text' as const, name: 'name', label: 'Name', required: true }]
+
+const coordinatedSubmitDef = {
+  schema,
+  createDefaultValues: { name: '' },
+  nameField: (): (typeof fields)[number] => fields[0],
+  buildFields: () => fields,
+} as unknown as AnyContentFormDef
+
+const coordinatedSubmitCtx = { campaignId: 'camp-1', mode: 'edit' } as ContentFormCtx
 
 function AccessParticipant({
   isDirty,
@@ -101,6 +119,47 @@ const updatedAccessResult = {
     unavailableParticipantIds: [],
     effectiveAudience: 'all_players' as const,
   },
+}
+
+function CoordinatedContentFormSubmitHarness({
+  onPersist,
+}: {
+  onPersist: (values: { name: string }, form: UseFormReturn<{ name: string }>) => Promise<void>
+}) {
+  function FooterBinder({ form }: { form: UseFormReturn<{ name: string }> }) {
+    const contentSubmit = useContentFormSubmit<{ name: string }>({
+      def: coordinatedSubmitDef,
+      ctx: coordinatedSubmitCtx,
+      commitValidationIntent: 'draft',
+      fallbackMessage: 'Could not save.',
+      persist: async (values, persistForm) => onPersist(values, persistForm),
+    })
+
+    return (
+      <CoordinatedFooter
+        form={form}
+        onSubmit={async (values) => contentSubmit.onSubmit(values, form)}
+      />
+    )
+  }
+
+  return (
+    <CampaignAccessFormProvider>
+      <AccessParticipant
+        isDirty={false}
+        pendingAvailable
+        save={vi.fn(async () => ({ status: 'skipped' as const }))}
+        reset={vi.fn()}
+      />
+      <Form
+        schema={schema}
+        fields={fields}
+        defaultValues={{ name: 'Original' }}
+        onSubmit={() => undefined}
+        footer={(form) => <FooterBinder form={form} />}
+      />
+    </CampaignAccessFormProvider>
+  )
 }
 
 function SaveSessionHarness({
@@ -370,6 +429,33 @@ describe('coordinated save success feedback', () => {
     })
     expect(onSubmit).not.toHaveBeenCalled()
     expect(toastSuccess).not.toHaveBeenCalled()
+  })
+
+  it('clears dirty state and toasts after content form submit baseline reset', async () => {
+    const user = userEvent.setup()
+    const onPersist = vi.fn(
+      async (_values: { name: string }, form: UseFormReturn<{ name: string }>) => {
+        markContentFormPersistBaselineReset(form)
+        expect(hasContentFormPersistBaselineResetPending(form)).toBe(true)
+        form.reset({ name: 'Persisted' })
+      },
+    )
+
+    render(<CoordinatedContentFormSubmitHarness onPersist={onPersist} />)
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), ' edited')
+    expect(screen.getByTestId('has-unsaved')).toHaveTextContent('true')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => {
+      expect(onPersist).toHaveBeenCalledOnce()
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('has-unsaved')).toHaveTextContent('false')
+    })
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Persisted')
+    expect(toastSuccess).toHaveBeenCalledOnce()
+    expect(toastSuccess).toHaveBeenCalledWith('Changes saved.')
   })
 
   it('shows changes-saved toast for visibility-only access edit', async () => {

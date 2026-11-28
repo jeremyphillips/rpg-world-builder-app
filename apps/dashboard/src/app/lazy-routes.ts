@@ -3,40 +3,8 @@ import { lazy, type ComponentType } from 'react'
 
 import type { EquipmentFamilyPath } from '@/features/content/equipment/lib/shared/equipment-family-paths'
 
+import { importWithDevFetchRetry } from './lazy-routes-import-retry.lib'
 import { withRouteSuspense } from './with-route-suspense'
-
-const LAZY_ROUTE_DEV_FETCH_RETRY_ATTEMPTS = 3
-const LAZY_ROUTE_DEV_FETCH_RETRY_BASE_MS = 50
-
-function isRecoverableDynamicImportError(error: unknown): boolean {
-  if (!(error instanceof Error)) return false
-  const message = error.message.toLowerCase()
-  return (
-    message.includes('failed to fetch dynamically imported module') ||
-    message.includes('importing a module script failed') ||
-    message.includes('dynamically imported module')
-  )
-}
-
-async function importWithDevFetchRetry<Module>(importFn: () => Promise<Module>): Promise<Module> {
-  let lastError: unknown
-  for (let attempt = 0; attempt < LAZY_ROUTE_DEV_FETCH_RETRY_ATTEMPTS; attempt += 1) {
-    try {
-      return await importFn()
-    } catch (error) {
-      lastError = error
-      const mayRetry =
-        import.meta.env.DEV &&
-        isRecoverableDynamicImportError(error) &&
-        attempt < LAZY_ROUTE_DEV_FETCH_RETRY_ATTEMPTS - 1
-      if (!mayRetry) throw error
-      await new Promise<void>((resolve) => {
-        setTimeout(resolve, LAZY_ROUTE_DEV_FETCH_RETRY_BASE_MS * (attempt + 1))
-      })
-    }
-  }
-  throw lastError
-}
 
 function lazyNamed<P = Record<string, never>>(
   importFn: () => Promise<Record<string, unknown>>,
