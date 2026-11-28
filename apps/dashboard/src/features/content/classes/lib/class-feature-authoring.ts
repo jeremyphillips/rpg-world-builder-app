@@ -17,7 +17,7 @@ export function countClassFeaturesByKind(
   rows: readonly Pick<FeatureRowForm, 'kind'>[] | undefined,
   kind: ClassFeatureKind,
 ): number {
-  return (rows ?? []).filter((row) => (row.kind ?? 'custom') === kind).length
+  return (rows ?? []).filter((row) => row.kind === kind).length
 }
 
 export function canAddSubclassChoiceFeature(rows: readonly FeatureRowForm[] | undefined): boolean {
@@ -29,8 +29,7 @@ export function resolveClassFeatureRowTitle(
   className: string,
 ): string {
   if (!row) return ''
-  const kind = row.kind ?? 'custom'
-  if (kind === 'subclass-choice') {
+  if (row.kind === 'subclass-choice') {
     const authored = row.name?.trim()
     return resolveClassFeatureName(
       { kind: 'subclass-choice', name: authored || undefined },
@@ -47,7 +46,8 @@ export function isSpellcastingFeatureRow(row: Pick<FeatureRowForm, 'kind'> | und
 export function canDuplicateClassFeatureRow(
   row: Pick<FeatureRowForm, 'kind'> | undefined,
 ): boolean {
-  const kind = row?.kind ?? 'custom'
+  const kind = row?.kind
+  if (!kind) return false
   return kind !== 'spellcasting' && kind !== 'subclass-choice'
 }
 
