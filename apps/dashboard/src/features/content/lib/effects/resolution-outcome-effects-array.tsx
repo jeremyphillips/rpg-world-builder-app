@@ -114,6 +114,7 @@ function libraryOutcomeEffectsArray(
       {
         kind: 'slot',
         name: '_effectId',
+        boundNames: ['effectId'],
         visibility: amountVisibility,
         render: ({ path }) => <PersistRowEffectId path={rowPath(path)} />,
       },
@@ -181,6 +182,7 @@ export function resolutionOutcomeEffectsArray(options: {
           {
             kind: 'slot' as const,
             name: '_definition',
+            sharedBindingNames: ['../../../../effects'] as const,
             visibility: {
               dependsOn: ['kind'],
               visibleWhen: (values: Record<string, unknown>) => values.kind === 'effect-reference',
