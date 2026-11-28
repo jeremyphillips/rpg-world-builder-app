@@ -13,8 +13,9 @@ import {
 import {
   contentFormAllFields,
   contentFormFields,
-  type ContentFormDef,
+  type AnyContentFormDef,
 } from '../registry/content-form-registry'
+import type { ContentTypeKey } from '@rpg/contracts'
 
 import { contentFormRegistry } from '../registry/content-form-test-registry'
 
@@ -48,9 +49,7 @@ import { equipmentFormDef } from '../../../equipment/lib/equipment-form-def'
 import { resolveEquipmentFormSchema } from '../../../equipment/lib/equipment-form-fields'
 import { equipmentEconomyFormDefaults } from '../../../equipment/lib/equipment-economy-form-values'
 
-type AnyDef = ContentFormDef<{ id: string; name: string }, Record<string, unknown>, unknown>
-
-const registryEntries = Object.entries(contentFormRegistry) as [string, AnyDef][]
+const registryEntries = Object.entries(contentFormRegistry) as [ContentTypeKey, AnyContentFormDef][]
 
 const SLOT_IGNORE = [/^_/] as const
 

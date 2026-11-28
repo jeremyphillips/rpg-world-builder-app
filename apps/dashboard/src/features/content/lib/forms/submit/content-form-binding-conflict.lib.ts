@@ -12,7 +12,13 @@ import {
 function rowHasInlineTitleCandidate(row: unknown, rowFields: FormItem[]): string | undefined {
   if (typeof row !== 'object' || row === null) return undefined
   const record = row as Record<string, unknown>
-  const leafNames = new Set(rowFields.flatMap((item) => ('kind' in item ? [] : [item.name])))
+  const leafNames = new Set(
+    rowFields.flatMap((item) => {
+      if ('kind' in item) return []
+      if ('name' in item && typeof item.name === 'string') return [item.name]
+      return []
+    }),
+  )
   if (leafNames.has('nameOverride') && (record.kind === 'grant' || record.kind === 'template')) {
     return 'nameOverride'
   }

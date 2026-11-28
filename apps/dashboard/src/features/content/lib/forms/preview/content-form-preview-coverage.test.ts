@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { hasContentFormPreview } from './content-form-preview.types'
+import type { AnyContentFormDef } from '../registry/content-form-registry'
 import { contentFormRegistry } from '../registry/content-form-test-registry'
 
 describe('ContentFormDef preview coverage', () => {
-  const previewEntries = Object.values(contentFormRegistry).filter((def) =>
+  const previewEntries = (Object.values(contentFormRegistry) as AnyContentFormDef[]).filter((def) =>
     hasContentFormPreview(def),
   )
 

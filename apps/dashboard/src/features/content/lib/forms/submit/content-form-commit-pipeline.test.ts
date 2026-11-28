@@ -73,7 +73,7 @@ describe('runContentFormCommitPipeline', () => {
     const pipeline = await runContentFormCommitPipeline(
       {
         values: { traits: [{ name: 'First' }] },
-        form: stubForm() as UseFormReturn<{ traits: { name: string }[] }>,
+        form: stubForm() as unknown as UseFormReturn<{ traits: { name: string }[] }>,
       },
       {
         ...attemptOf(18),
