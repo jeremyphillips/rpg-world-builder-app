@@ -28,6 +28,8 @@ Field-level routing (`prepareFormIssues`, claims, tab badges) remains documented
 
 `useContentFormSubmit` runs `runContentFormCommitPipeline` before `persist`:
 
+Commit **form-evaluate** reads the authoring snapshot from `form.getValues()`; the schema parse output from that stage is what **prepare** and persist consume (not the resolver's parsed `handleSubmit` body).
+
 1. Commit validation (draft or publish intent).
 2. Optional write-schema validation on the prepared wire DTO.
 3. `persist` receives **only** the write-schema parsed payload (not raw handler values). Arbitrary `Error.message` is never shown in the footer; only `ApiError` copy or the safe fallback.

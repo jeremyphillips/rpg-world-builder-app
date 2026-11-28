@@ -53,13 +53,16 @@ export function useAuthFormSubmit<TValues extends FieldValues>(
           attemptId: attemptCounterRef.current,
         })
 
+        const authoringSnapshot = form.getValues() as TValues
         const formValues =
-          typeof values === 'object' && values !== null ? (values as Record<string, unknown>) : {}
+          typeof authoringSnapshot === 'object' && authoringSnapshot !== null
+            ? (authoringSnapshot as Record<string, unknown>)
+            : {}
 
         const action = await runFormAction({
           attempt,
           readCurrent,
-          input: { values, form },
+          input: { values: authoringSnapshot, form },
           stages: [
             {
               id: 'form-evaluate',

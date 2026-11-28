@@ -19,7 +19,6 @@ import {
   runContentFormCommitPipeline,
 } from '../../submit/content-form-commit-pipeline.lib'
 import type { ContentPreparedWrite } from '../../submit/content-prepared-write.types'
-import { normalizeContentFormIssues } from '../../validation/normalize-content-form-issues.lib'
 import {
   applyCanonicalFormIssuesToRhf,
   ingestContentFormValidationIssues,
@@ -68,8 +67,10 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
     return current.stamp === attempt.stamp && current.attemptId === attempt.attemptId
   }
 
+  const authoringSnapshot = input.form.getValues() as TValues
+
   const pipeline = await runContentFormCommitPipeline(
-    { values: input.values, form: input.form },
+    { values: authoringSnapshot, form: input.form },
     {
       attempt,
       readCurrent,
@@ -141,7 +142,6 @@ function applyCommitValidationBlocked<TValues extends FieldValues>(
   }
 
   let session = input.producerSession
-  const { resolverFields: fields, publishSchema, values } = input
   // Only the form-evaluate stage belongs to the action slot; prepare and write-schema
   // failures are serialization-boundary results for this attempt.
   const slot =
@@ -154,16 +154,15 @@ function applyCommitValidationBlocked<TValues extends FieldValues>(
     applyCanonicalFormIssuesToRhf(input.form, pipeline.issues)
     session = ingestContentFormValidationIssues(session, slot, readCurrent().stamp, pipeline.issues)
   } else if (pipeline.message) {
-    const routed = normalizeContentFormIssues(publishSchema, values, fields) ?? [
+    canonicalIssues = [
       {
         path: '',
         message: pipeline.message,
         severity: 'crossRow' as const,
       },
     ]
-    canonicalIssues = routed
-    applyCanonicalFormIssuesToRhf(input.form, routed)
-    session = ingestContentFormValidationIssues(session, slot, readCurrent().stamp, routed)
+    applyCanonicalFormIssuesToRhf(input.form, canonicalIssues)
+    session = ingestContentFormValidationIssues(session, slot, readCurrent().stamp, canonicalIssues)
   }
 
   if (input.invalidPresentation) {
