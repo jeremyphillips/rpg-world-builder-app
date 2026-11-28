@@ -8,7 +8,7 @@ import { createMemoizedFormEvaluator } from './memoized-form-evaluator.lib'
 const fields: FormItem[] = [{ name: 'name', label: 'Name', type: 'text' }]
 
 describe('createMemoizedFormEvaluator', () => {
-  it('FV-022-parse-record: equivalent snapshots share one parse; distinct snapshots parse again', () => {
+  it('equivalent snapshots share one parse; distinct snapshots parse again', () => {
     const parseSpy = vi.spyOn(formSchemaEvaluator, 'evaluateFormSchema')
     const schema = z.object({ name: z.string().min(1) })
     const evaluate = createMemoizedFormEvaluator(schema, fields)

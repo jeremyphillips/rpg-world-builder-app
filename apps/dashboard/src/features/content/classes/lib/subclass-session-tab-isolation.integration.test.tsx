@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * FV-026: mounted class TabbedForm + real ClassSubclassesTab / SubclassDetailEditor —
+ * Mounted class TabbedForm + real ClassSubclassesTab / SubclassDetailEditor:
  * subclass-session validation stays isolated from parent producer, tab badges, and Review.
  */
 import { DEFAULT_CONTENT_CAMPAIGN_ACCESS, type CharacterClass } from '@rpg/contracts'

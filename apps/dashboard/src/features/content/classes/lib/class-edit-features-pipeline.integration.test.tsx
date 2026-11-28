@@ -166,7 +166,7 @@ function renderClassFeaturesPipeline(overrides?: Partial<ClassFormValues>) {
   return { ...loaded, persist, ...view }
 }
 
-describe('class edit features validation pipeline (FV-016)', () => {
+describe('class edit features validation pipeline', () => {
   it('blocks persist and surfaces embedded feature issues through the adopted commit path', async () => {
     const user = userEvent.setup()
     const { persist } = renderClassFeaturesPipeline({

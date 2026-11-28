@@ -1,14 +1,11 @@
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { useFormContext, type FieldValues } from 'react-hook-form'
+import React, { useCallback, useMemo, useRef, useState } from 'react'
+import { type FieldValues } from 'react-hook-form'
 import { getApiValidationIssues } from '@rpg/contracts'
 import { isApiError } from '@rpg/contracts/shared'
 import type { ZodType } from 'zod'
 import {
   cancelPendingInvalidSubmitFocus,
   createEmptyFormValidationProducerSession,
-  FormUiContext,
-  FormValidationInteractiveProducerBridge,
-  FormValidationProducerProvider,
   useSubmitHandler,
   type FormItem,
   type FormSubmitHandler,
@@ -22,7 +19,11 @@ import {
   ContentFormSubmitSuperseded,
   ContentFormSubmitValidationFailed,
 } from '@/features/content/lib/forms/shells/submit/content-form-submit-types.lib'
-import { consumeContentFormPersistBaselineReset } from '@/features/content/lib/forms/shells/submit/content-form-persist-baseline-reset.lib'
+import {
+  FormSubmitProducerBoundary,
+  FormSubmitProducerStampBridge,
+  type FormSubmitProducerChromeSnapshot,
+} from '@/features/content/lib/forms/shells/submit/form-submit-producer-chrome.client'
 import {
   ingestContentFormValidationIssues,
   realignFormValidationProducerSessionStamps,
@@ -183,81 +184,48 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
     [],
   )
 
-  function useRunnerFormSubmitStampWatch() {
-    const ui = useContext(FormUiContext)
-    uiRef.current = ui
-    const rhf = useFormContext()
-    useEffect(() => {
-      if (!rhf) return
-      stampWatchLeasesRef.current += 1
-      if (stampWatchLeasesRef.current === 1) {
-        const subscription = rhf.watch((_values, info) => {
-          if (persistingRef.current > 0) {
-            if (info.name === undefined && consumeContentFormPersistBaselineReset(rhf)) return
-            const snapshot = persistValuesSnapshotRef.current
-            const shouldBumpForWholeForm =
-              info.name === undefined &&
-              snapshot !== null &&
-              JSON.stringify(rhf.getValues()) !== snapshot
-            const shouldBumpForField = info.name !== undefined
-            if (shouldBumpForWholeForm || shouldBumpForField) {
-              persistSupersededRef.current = true
-              stampRef.current += 1
-              setSnapshotStamp(stampRef.current)
-              if (shouldBumpForWholeForm && snapshot !== null) {
-                persistValuesSnapshotRef.current = JSON.stringify(rhf.getValues())
-              }
-            }
-            return
-          }
-          stampRef.current += 1
-          setSnapshotStamp(stampRef.current)
-        })
-        stampWatchCleanupRef.current = () => subscription.unsubscribe()
-      }
-      return () => {
-        stampWatchLeasesRef.current -= 1
-        if (stampWatchLeasesRef.current === 0) {
-          stampWatchCleanupRef.current?.()
-          stampWatchCleanupRef.current = null
-        }
-      }
-    }, [rhf])
+  const stampWatchRefs = useRef<FormSubmitProducerChromeSnapshot['stampWatchRefs']>({
+    stampRef,
+    stampWatchLeasesRef,
+    stampWatchCleanupRef,
+    persistingRef,
+    persistValuesSnapshotRef,
+    persistSupersededRef,
+    uiRef,
+    setSnapshotStamp,
+  })
+  stampWatchRefs.current.setSnapshotStamp = setSnapshotStamp
+
+  const producerChromeRef = useRef<FormSubmitProducerChromeSnapshot>({
+    mountProducerChrome,
+    producerSession,
+    snapshotStamp,
+    replaceSlot,
+    interactiveResolverFields,
+    stampWatchRefs: stampWatchRefs.current,
+  })
+  producerChromeRef.current = {
+    mountProducerChrome,
+    producerSession,
+    snapshotStamp,
+    replaceSlot,
+    interactiveResolverFields,
+    stampWatchRefs: stampWatchRefs.current,
   }
 
-  function ProducerStampBridge() {
-    if (!mountProducerChrome) return null
-    return React.createElement(ProducerStampBridgeActive)
-  }
+  const ProducerStampBridge = useCallback(
+    () => React.createElement(FormSubmitProducerStampBridge, { chromeRef: producerChromeRef }),
+    [],
+  )
 
-  function ProducerStampBridgeActive() {
-    useRunnerFormSubmitStampWatch()
-    return null
-  }
-
-  function ProducerBoundary({ children }: { children: React.ReactNode }) {
-    if (!mountProducerChrome) return React.createElement(React.Fragment, null, children)
-    return React.createElement(ProducerBoundaryActive, { children })
-  }
-
-  function ProducerBoundaryActive({ children }: { children: React.ReactNode }) {
-    useRunnerFormSubmitStampWatch()
-    const value = useMemo(
-      () => ({ session: producerSession, stamp: snapshotStamp, replaceSlot }),
-      [replaceSlot, producerSession, snapshotStamp],
-    )
-    return React.createElement(FormValidationProducerProvider, {
-      ...value,
-      children: React.createElement(
-        React.Fragment,
-        null,
-        React.createElement(FormValidationInteractiveProducerBridge, {
-          fields: interactiveResolverFields,
-        }),
+  const ProducerBoundary = useCallback(
+    ({ children }: { children: React.ReactNode }) =>
+      React.createElement(FormSubmitProducerBoundary, {
+        chromeRef: producerChromeRef,
         children,
-      ),
-    })
-  }
+      }),
+    [],
+  )
 
   return { onSubmit, formError, ProducerBoundary, ProducerStampBridge }
 }

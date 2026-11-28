@@ -18,7 +18,7 @@ const PILOT_COMPILE_TARGETS = [
   { name: 'monsters', items: collectTabbedFormResolverItems(buildMonsterTabs({})) },
 ] as const
 
-const FV_015_COMPILE_RECORD_PREFIX = 'FV-015-compile-record:'
+const OWNERSHIP_COMPILE_RECORD_PREFIX = 'ownership-compile-record:'
 
 function recordOwnershipCompile(identity: string, callIndex: number, items: readonly FormItem[]) {
   const started = performance.now()
@@ -26,7 +26,7 @@ function recordOwnershipCompile(identity: string, callIndex: number, items: read
   const elapsedMs = performance.now() - started
 
   console.log(
-    `${FV_015_COMPILE_RECORD_PREFIX} identity=${identity} call=${callIndex} elapsedMs=${elapsedMs.toFixed(3)} pathCount=${compiled.paths.size}`,
+    `${OWNERSHIP_COMPILE_RECORD_PREFIX} identity=${identity} call=${callIndex} elapsedMs=${elapsedMs.toFixed(3)} pathCount=${compiled.paths.size}`,
   )
 
   return { compiled, elapsedMs }
@@ -55,7 +55,7 @@ describe('content form ownership compile pilot budget', () => {
     },
   )
 
-  it('compiles monster tab topology once per unchanged config identity (FV-015)', () => {
+  it('compiles monster tab topology once per unchanged config identity', () => {
     const items = collectTabbedFormResolverItems(buildMonsterTabs({}))
     const { compiled: first, elapsedMs: firstElapsed } = recordOwnershipCompile(
       'monsters',
