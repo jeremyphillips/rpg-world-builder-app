@@ -1,0 +1,117 @@
+/**
+ * Full-route invalid-submit check on the monster edit route via the dev proxy.
+ * Requires `pnpm dev` on :8080 and root `.env.local` (`DEV_AGENT_*`). See docs/agent-browser.md.
+ */
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { launchHeadlessChromium } from '@rpg/ui/test-utils'
+import type { Browser, Page } from 'playwright'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+const PROXY_ORIGIN = process.env.FORM_VALIDATION_PROXY_ORIGIN ?? 'http://127.0.0.1:8080'
+const SWARM_MONSTER_ID = 'srd-cc-5.2.1:swarm-of-insects'
+
+function loadDevAgentCreds(): { email: string; password: string } | null {
+  const envPath = join(process.cwd(), '../..', '.env.local')
+  if (!existsSync(envPath)) return null
+  const text = readFileSync(envPath, 'utf8')
+  const email = text.match(/^DEV_AGENT_EMAIL=(.+)$/m)?.[1]?.trim()
+  const password = text.match(/^DEV_AGENT_PASSWORD=(.+)$/m)?.[1]?.trim()
+  if (!email || !password) return null
+  return { email, password }
+}
+
+async function probeProxy(): Promise<boolean> {
+  try {
+    const res = await fetch(`${PROXY_ORIGIN}/login`, { method: 'GET' })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+const creds = loadDevAgentCreds()
+
+describe.runIf(Boolean(creds))('monster form validation proxy browser', () => {
+  let browser: Browser
+  let page: Page
+
+  beforeAll(async () => {
+    const proxyUp = await probeProxy()
+    if (!proxyUp) {
+      throw new Error(
+        `Dev proxy not reachable at ${PROXY_ORIGIN}. Run pnpm dev and use the proxy origin (docs/agent-browser.md).`,
+      )
+    }
+    browser = await launchHeadlessChromium()
+    page = await browser.newPage()
+  }, 120_000)
+
+  afterAll(async () => {
+    await browser?.close()
+  }, 120_000)
+
+  async function seedAgentSession() {
+    const csrfResponse = await page.request.get(`${PROXY_ORIGIN}/api/auth/csrf`)
+    expect(csrfResponse.ok()).toBe(true)
+    const csrfBody = (await csrfResponse.json()) as { csrfToken?: string }
+    const csrfToken = csrfBody.csrfToken
+    expect(csrfToken).toBeTruthy()
+
+    const loginResponse = await page.request.post(`${PROXY_ORIGIN}/api/auth/login`, {
+      headers: {
+        'content-type': 'application/json',
+        'x-csrf-token': csrfToken!,
+      },
+      data: { email: creds!.email, password: creds!.password },
+    })
+    expect(loginResponse.ok()).toBe(true)
+  }
+
+  it('empty name save shows identity validation, review, and focus', async () => {
+    await seedAgentSession()
+
+    const meResponse = await page.request.get(`${PROXY_ORIGIN}/api/auth/me`)
+    expect(meResponse.ok()).toBe(true)
+    const meBody = (await meResponse.json()) as {
+      user?: { lastSelectedCampaignId?: string }
+    }
+    const campaignId = meBody.user?.lastSelectedCampaignId
+    expect(campaignId, 'agent user needs lastSelectedCampaignId').toBeTruthy()
+
+    const editUrl = `${PROXY_ORIGIN}/app/campaigns/${campaignId}/monsters/${encodeURIComponent(SWARM_MONSTER_ID)}/edit`
+    await page.goto(editUrl, { waitUntil: 'networkidle', timeout: 90_000 })
+
+    const nameField = page.getByRole('textbox', { name: 'Name' })
+    await nameField.waitFor({ state: 'visible', timeout: 60_000 })
+    await nameField.fill('')
+    await page.getByRole('button', { name: 'Save changes' }).click()
+
+    await page.getByText(/name is required/i).waitFor({ state: 'visible', timeout: 15_000 })
+    await page
+      .getByRole('status')
+      .getByText(/fields need attention/i)
+      .waitFor({
+        state: 'visible',
+        timeout: 15_000,
+      })
+    await page.getByRole('button', { name: /review identity/i }).waitFor({ state: 'visible' })
+
+    await page.waitForFunction(
+      () => {
+        const active = document.activeElement
+        if (!active) return false
+        const label =
+          active.getAttribute('aria-label') ??
+          (active instanceof HTMLInputElement ? active.labels?.[0]?.textContent : null)
+        return typeof label === 'string' && /name/i.test(label)
+      },
+      undefined,
+      { timeout: FORM_VALIDATION_FOCUS_BUDGET_MS },
+    )
+  }, 180_000)
+})
+
+/** Matches UI pilot reveal budget used in route integration tests. */
+const FORM_VALIDATION_FOCUS_BUDGET_MS = 6_000

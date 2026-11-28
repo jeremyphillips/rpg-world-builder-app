@@ -43,6 +43,18 @@ the API in dev). Reuse the same account across agent runs. API integration tests
 use ephemeral users via `apps/api/src/test/auth-agent.ts`; that is separate
 from your long-lived local Mongo user.
 
+## Monster route validation (proxy browser)
+
+With `pnpm dev` on `:8080` and root `.env.local` (`DEV_AGENT_*`), run:
+
+```bash
+pnpm --filter @rpg/dashboard exec vitest run \
+  src/features/content/monsters/lib/statistics/monster-form-validation-proxy.browser.test.ts \
+  --testTimeout=180000 --hookTimeout=120000
+```
+
+The test seeds session cookies through `/api/auth/csrf` + `/api/auth/login`, then drives Swarm edit on the proxy origin.
+
 ## Login flow (browser)
 
 1. Open `http://localhost:8080/login`.

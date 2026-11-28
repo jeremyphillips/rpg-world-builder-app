@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { expectFieldsInvalid, fillSignupFields } from './auth-test-utils'
+import { expectFieldDescribedBy, expectFieldsInvalid, fillSignupFields } from './auth-test-utils'
 
 const { register, login } = vi.hoisted(() => ({ register: vi.fn(), login: vi.fn() }))
 
@@ -33,6 +33,10 @@ describe('SignupForm', () => {
     await userEvent.click(screen.getByRole('button', { name: /create account/i }))
 
     await expectFieldsInvalid(/display name/i, /email/i, /password/i)
+    await expectFieldDescribedBy(/email/i)
+    expect(
+      screen.queryByText(/Unable to create your account\. Please try again\./i),
+    ).not.toBeInTheDocument()
     expect(register).not.toHaveBeenCalled()
   })
 
@@ -43,6 +47,10 @@ describe('SignupForm', () => {
     await userEvent.click(screen.getByRole('button', { name: /create account/i }))
 
     await expectFieldsInvalid(/password/i)
+    await expectFieldDescribedBy(/password/i)
+    expect(
+      screen.queryByText(/Unable to create your account\. Please try again\./i),
+    ).not.toBeInTheDocument()
     expect(register).not.toHaveBeenCalled()
   })
 
