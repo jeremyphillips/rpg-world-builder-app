@@ -13,7 +13,10 @@ import {
   type RunFormActionResult,
 } from '@rpg/ui/form'
 
-import { findContentFormBindingConflict } from './content-form-binding-conflict.lib'
+import {
+  findContentFormBindingConflict,
+  findContentFormMissingBindingDeclaration,
+} from './content-form-binding-conflict.lib'
 import { mapWireIssuesToAuthoring } from './map-wire-issues-to-authoring.lib'
 import {
   buildIdentityPreparedWrite,
@@ -77,6 +80,13 @@ function createFormEvaluateStage<TValues extends FieldValues>(
         typeof input.values === 'object' && input.values !== null
           ? (input.values as Record<string, unknown>)
           : {}
+      const missingDeclaration = findContentFormMissingBindingDeclaration(
+        resolverFields,
+        formValues,
+      )
+      if (missingDeclaration) {
+        return { kind: 'operation-failure', message: missingDeclaration }
+      }
       const bindingConflict = findContentFormBindingConflict(resolverFields, formValues)
       if (bindingConflict) {
         return {
@@ -86,6 +96,9 @@ function createFormEvaluateStage<TValues extends FieldValues>(
       }
       const evaluated = evaluateContentFormSchema(formSchema, input.values, resolverFields)
       if (evaluated.kind === 'invalid') return { kind: 'invalid', issues: evaluated.issues }
+      if (evaluated.kind === 'operation-failure') {
+        return { kind: 'operation-failure', message: evaluated.message }
+      }
       return { kind: 'parsed', data: { ...input, values: evaluated.data } }
     },
   }
@@ -153,6 +166,9 @@ function createWriteValidateStage<TValues extends FieldValues>(
     intent: 'serialization',
     run: (prepared) => {
       const evaluated = evaluateContentFormSchema(writeSchema, prepared.payload, resolverFields)
+      if (evaluated.kind === 'operation-failure') {
+        return { kind: 'operation-failure', message: evaluated.message }
+      }
       if (evaluated.kind === 'invalid') {
         // Issues are in request space; resolve to this attempt's authoring owners.
         const attribution = mapWireIssuesToAuthoring(evaluated.issues, prepared.provenance)

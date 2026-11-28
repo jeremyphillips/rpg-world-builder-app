@@ -15,6 +15,7 @@ export class ContentFormValidationOperationFailure extends Error {
 export type ContentFormEvaluation<T> =
   | { kind: 'parsed'; data: T }
   | { kind: 'invalid'; issues: FormIssue[] }
+  | { kind: 'operation-failure'; message: string }
 
 /** Evaluates once and returns parsed output (coercions, defaults) or routed issues. */
 export function evaluateContentFormSchema<T>(
@@ -28,7 +29,7 @@ export function evaluateContentFormSchema<T>(
 
   if (result.kind === 'valid') return { kind: 'parsed', data: result.data }
   if (result.kind === 'operation-failure') {
-    throw new ContentFormValidationOperationFailure(result.message)
+    return { kind: 'operation-failure', message: result.message }
   }
 
   return { kind: 'invalid', issues: result.issues }
@@ -40,6 +41,9 @@ export function normalizeContentFormIssues(
   fields: FormItem[],
 ): FormIssue[] | null {
   const evaluation = evaluateContentFormSchema(schema, values, fields)
+  if (evaluation.kind === 'operation-failure') {
+    throw new ContentFormValidationOperationFailure(evaluation.message)
+  }
   return evaluation.kind === 'invalid' ? evaluation.issues : null
 }
 

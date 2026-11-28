@@ -30,6 +30,7 @@ import {
 import { persistContentEditUpdate } from '../../lib/forms/shells/edit/content-edit-persist.lib'
 import { prepareSerializedContentFormWrite } from '../../lib/forms/submit/prepare-serialized-content-form-write.lib'
 import { useContentFormSubmit } from '../../lib/forms/shells/submit/content-form-submit'
+import { formatContentUpdateErrorMessage } from '../../lib/content-type-labels'
 import { buildMonsterTabs } from './monster-form-fields'
 import { monsterFormDef } from './monster-form-def'
 import { MONSTER_FORM_TAB } from './monster-form-view'
@@ -175,7 +176,7 @@ function renderMonsterEditPersistHarness(
       def: monsterFormDef,
       ctx: layoutCtx,
       commitValidationIntent: validationIntent,
-      fallbackMessage: 'Could not update monsters.',
+      fallbackMessage: formatContentUpdateErrorMessage('monsters'),
       invalidPresentation: {
         resolverFields,
         formId: formKey,
