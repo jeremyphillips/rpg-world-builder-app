@@ -1,0 +1,167 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { useEffect } from 'react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useController, FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { AREA_GEOMETRY_SHAPE_ENTRIES, AREA_GEOMETRY_SHAPES } from '@rpg/contracts'
+import { ZodError } from 'zod'
+
+import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
+
+import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
+import { buildMonsterInput } from '../../../lib/monster-form-values'
+import { monsterFormTestValues } from '../../../lib/monster-form-test-values'
+import type { MonsterFormValues } from '../../../lib/monster-form-values'
+import { MonsterActionSections } from './action-sections'
+
+beforeAll(() => {
+  if (!HTMLElement.prototype.hasPointerCapture) {
+    HTMLElement.prototype.hasPointerCapture = () => false
+    HTMLElement.prototype.setPointerCapture = () => {}
+    HTMLElement.prototype.releasePointerCapture = () => {}
+  }
+  if (!HTMLElement.prototype.scrollIntoView) {
+    HTMLElement.prototype.scrollIntoView = () => {}
+  }
+})
+
+const ctx = {
+  entityCatalogLayer: 'homebrew',
+  equipmentCatalogStatus: 'ready',
+  equipmentCatalogById: new Map(),
+  damageTypeVocabulary: buildSeedDamageTypeVocabulary(),
+  rulesetId: 'srd-cc-5.2.1',
+} as ContentFormCtx
+
+const RETAINED_FORM_PATHS = [
+  'name',
+  'sizes',
+  'creatureType',
+  'alignment',
+  'abilityScores',
+  'armorClass',
+  'hitPoints',
+  'movement',
+  'senses',
+  'communication',
+  'proficiencies',
+  'weaponProficiencyMode',
+  'defenses',
+  'equipment',
+  'traits',
+  'challengeRating',
+] as const
+
+function RetainedMonsterPath({ name }: { name: (typeof RETAINED_FORM_PATHS)[number] }) {
+  useController({ name, shouldUnregister: false })
+  return null
+}
+
+const saveAction = {
+  id: 'breath',
+  kind: 'save' as const,
+  name: 'Fire Breath',
+  dcSource: { kind: 'ability' as const, ability: 'dex' as const, proficient: true },
+  resolution: {
+    selectionMode: 'targets' as const,
+    method: { kind: 'saving-throw' as const, ability: 'dex' as const },
+    effects: [],
+    outcomes: [
+      { result: 'failed-save' as const, effects: [] },
+      { result: 'successful-save' as const, effects: [] },
+    ],
+  },
+}
+
+function Host({ formRef }: { formRef: { current: UseFormReturn<MonsterFormValues> | null } }) {
+  const form = useForm<MonsterFormValues>({
+    shouldUnregister: true,
+    defaultValues: monsterFormTestValues({
+      name: 'Dragon',
+      actions: [saveAction] as MonsterFormValues['actions'],
+    }),
+  })
+  useEffect(() => {
+    formRef.current = form
+  })
+  return (
+    <FormProvider {...form}>
+      {RETAINED_FORM_PATHS.map((name) => (
+        <RetainedMonsterPath key={name} name={name} />
+      ))}
+      <MonsterActionSections ctx={ctx} />
+    </FormProvider>
+  )
+}
+
+async function chooseShape(user: ReturnType<typeof userEvent.setup>, label: string) {
+  await user.click(screen.getByRole('combobox', { name: 'Shape' }))
+  await user.click(within(document.body).getByRole('option', { name: label }))
+}
+
+function distanceInput(name: RegExp) {
+  return screen.getByRole('spinbutton', { name })
+}
+
+function publishIssuePaths(values: MonsterFormValues): string[] {
+  try {
+    buildMonsterInput(values, undefined, 'publish')
+    return []
+  } catch (error) {
+    if (error instanceof ZodError) return error.issues.map((issue) => issue.path.join('.'))
+    throw error
+  }
+}
+
+describe('monster save area preview', () => {
+  it('survives every shape before dimensions exist, then publishes only a complete area', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(<Host formRef={formRef} />)
+
+    await user.click(screen.getByRole('button', { name: 'Area from self' }))
+    expect(screen.getByRole('combobox', { name: 'Shape' })).toBeInTheDocument()
+
+    for (const shape of AREA_GEOMETRY_SHAPES) {
+      await chooseShape(user, AREA_GEOMETRY_SHAPE_ENTRIES[shape].label)
+      expect(screen.queryByText(/Unexpected Application Error/i)).not.toBeInTheDocument()
+      const preview = screen.getByText('Preview').closest('.ui-panel')
+      expect(preview).toHaveTextContent(/Saving Throw/i)
+      expect(preview).not.toHaveTextContent(/-foot/)
+    }
+
+    await chooseShape(user, 'Sphere')
+    const radius = distanceInput(/Radius/)
+    await user.type(radius, '20')
+    expect(screen.getByText('Preview').closest('.ui-panel')).toHaveTextContent(/20-foot/)
+
+    await user.clear(radius)
+    expect(screen.getByText('Preview').closest('.ui-panel')).not.toHaveTextContent(/-foot/)
+    expect(
+      publishIssuePaths(formRef.current!.getValues()).some((path) => path.includes('areaOfEffect')),
+    ).toBe(true)
+
+    await chooseShape(user, 'Line')
+    expect(distanceInput(/Length/)).toBeInTheDocument()
+    expect(screen.queryByRole('spinbutton', { name: /Radius/ })).not.toBeInTheDocument()
+    await user.type(distanceInput(/Length/), '30')
+    expect(screen.getByText('Preview').closest('.ui-panel')).not.toHaveTextContent(/Line/)
+    await user.type(distanceInput(/Width/), '5')
+    expect(screen.getByText('Preview').closest('.ui-panel')).toHaveTextContent(/Line/)
+    expect(
+      publishIssuePaths(formRef.current!.getValues()).some((path) => path.includes('areaOfEffect')),
+    ).toBe(false)
+
+    await chooseShape(user, 'Cylinder')
+    await user.type(distanceInput(/Radius/), '10')
+    expect(screen.getByText('Preview').closest('.ui-panel')).not.toHaveTextContent(/-foot/)
+    await user.type(distanceInput(/Height/), '40')
+    expect(screen.getByText('Preview').closest('.ui-panel')).toHaveTextContent(/Cylinder/)
+    expect(
+      publishIssuePaths(formRef.current!.getValues()).some((path) => path.includes('areaOfEffect')),
+    ).toBe(false)
+  })
+})

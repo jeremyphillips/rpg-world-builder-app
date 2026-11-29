@@ -6,6 +6,7 @@ import {
   AREA_GEOMETRY_SHAPE_ENTRIES,
   AREA_GEOMETRY_SHAPES,
   areaGeometrySchema,
+  completeAreaGeometry,
   areaGeometryShapeSchema,
   getAreaGeometryShapeCompactLabel,
   getAreaGeometryShapeLabel,
@@ -124,6 +125,74 @@ describe('areaGeometrySchema', () => {
     expect(
       areaGeometrySchema.safeParse({ shape: 'cone', length: { value: -5, unit: 'ft' } }).success,
     ).toBe(false)
+  })
+})
+
+describe('completeAreaGeometry', () => {
+  it('rejects shape-only values for every shape', () => {
+    for (const shape of AREA_GEOMETRY_SHAPES) {
+      expect(completeAreaGeometry({ shape })).toBeUndefined()
+    }
+  })
+
+  it('rejects a line or cylinder that is missing one dimension', () => {
+    expect(
+      completeAreaGeometry({ shape: 'line', length: { value: 30, unit: 'ft' } }),
+    ).toBeUndefined()
+    expect(completeAreaGeometry({ shape: 'line', width: { value: 5, unit: 'ft' } })).toBeUndefined()
+    expect(
+      completeAreaGeometry({ shape: 'cylinder', radius: { value: 10, unit: 'ft' } }),
+    ).toBeUndefined()
+    expect(
+      completeAreaGeometry({ shape: 'cylinder', height: { value: 20, unit: 'ft' } }),
+    ).toBeUndefined()
+    expect(completeAreaGeometry({ shape: 'special', description: '   ' })).toBeUndefined()
+  })
+
+  it('ignores inactive dimension keys left on the draft by other shapes', () => {
+    const siblings = {
+      description: '',
+      height: { unit: 'ft', value: undefined },
+      length: { unit: 'ft' },
+      size: { unit: 'ft', value: undefined },
+      width: { unit: 'ft', value: undefined },
+    }
+    expect(
+      completeAreaGeometry({
+        shape: 'sphere',
+        radius: { value: 20, unit: 'ft' },
+        ...siblings,
+      }),
+    ).toEqual({ shape: 'sphere', radius: { value: 20, unit: 'ft' } })
+    expect(
+      completeAreaGeometry({
+        shape: 'line',
+        length: { value: 30, unit: 'ft' },
+        radius: { value: 20, unit: 'ft' },
+      }),
+    ).toBeUndefined()
+    expect(
+      completeAreaGeometry({
+        shape: 'cylinder',
+        radius: { value: 10, unit: 'ft' },
+        length: { value: 30, unit: 'ft' },
+        width: { value: 5, unit: 'ft' },
+      }),
+    ).toBeUndefined()
+  })
+
+  it('returns published geometry when every dimension is present', () => {
+    expect(completeAreaGeometry({ shape: 'sphere', radius: { value: 20, unit: 'ft' } })).toEqual({
+      shape: 'sphere',
+      radius: { value: 20, unit: 'ft' },
+    })
+    expect(
+      completeAreaGeometry({
+        shape: 'line',
+        length: { value: 30, unit: 'ft' },
+        width: { value: 5, unit: 'ft' },
+      })?.shape,
+    ).toBe('line')
   })
 })
 

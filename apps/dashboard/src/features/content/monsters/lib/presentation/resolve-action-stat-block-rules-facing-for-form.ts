@@ -346,14 +346,24 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
     : null
   const headings = actionReferenceHeadings(rows, spellContext)
 
-  const facing = resolveActionStatBlockRulesFacing(
-    action,
-    input.section,
-    derived,
-    'ready',
-    spellContext,
-    headings,
-  )
+  let facing: ReturnType<typeof resolveActionStatBlockRulesFacing>
+  try {
+    facing = resolveActionStatBlockRulesFacing(
+      action,
+      input.section,
+      derived,
+      'ready',
+      spellContext,
+      headings,
+    )
+  } catch (error) {
+    console.error('resolveActionStatBlockRulesFacing failed', {
+      actionId: input.actionId,
+      section: input.section,
+      error,
+    })
+    return { status: 'failed', reason: { code: 'unexpected' } }
+  }
 
   if (!facingHasRulesBody(facing)) {
     return {

@@ -1613,6 +1613,7 @@
     "compareStrength",
     "compileOverlayPolicy",
     "compileSystemOverlayParticipants",
+    "completeAreaGeometry",
     "completeAuthoringRoll",
     "completeCampaignCharacterAssignmentResultSchema",
     "completeCampaignOnboardingInputSchema",

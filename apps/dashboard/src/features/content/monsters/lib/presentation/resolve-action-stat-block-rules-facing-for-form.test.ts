@@ -1,4 +1,5 @@
 import {
+  AREA_GEOMETRY_SHAPES,
   joinStatBlockProseDocument,
   type Monster,
   monsterActionSectionRows,
@@ -783,5 +784,72 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
         'Melee Attack Roll',
       )
     }
+  })
+})
+
+function saveValues(areaOfEffect: unknown): MonsterFormValues {
+  return baseValues({
+    actions: [
+      {
+        id: 'breath',
+        kind: 'save',
+        name: 'Fire Breath',
+        dcSource: { kind: 'ability', ability: 'dex', proficient: true },
+        resolution: {
+          selectionMode: 'self',
+          method: { kind: 'saving-throw', ability: 'dex' },
+          areaOfEffect,
+          effects: [],
+          outcomes: [
+            { result: 'failed-save', effects: [] },
+            { result: 'successful-save', effects: [] },
+          ],
+        },
+      },
+    ] as MonsterFormValues['actions'],
+  })
+}
+
+function savePreviewText(areaOfEffect: unknown): string {
+  const outcome = resolveActionStatBlockRulesFacingForForm({
+    values: saveValues(areaOfEffect),
+    ctx: baseCtx(),
+    actionId: 'breath',
+    section: 'actions',
+  })
+  expect(outcome.status).toBe('ready')
+  if (outcome.status !== 'ready') return ''
+  return joinStatBlockProseDocument(outcome.facing.rulesProse ?? [])
+}
+
+describe('save action area preview', () => {
+  it('keeps the save sentence when a shape has no dimensions', () => {
+    for (const shape of AREA_GEOMETRY_SHAPES) {
+      const prose = savePreviewText({ shape })
+      expect(prose).toMatch(/Saving Throw/)
+      expect(prose).not.toMatch(/-foot/)
+    }
+  })
+
+  it('keeps the save sentence when a line or cylinder is missing one dimension', () => {
+    expect(savePreviewText({ shape: 'line', length: { value: 30, unit: 'ft' } })).not.toMatch(
+      /-foot/,
+    )
+    expect(savePreviewText({ shape: 'cylinder', radius: { value: 10, unit: 'ft' } })).not.toMatch(
+      /Cylinder/,
+    )
+  })
+
+  it('includes the area phrase once every dimension is present', () => {
+    expect(savePreviewText({ shape: 'sphere', radius: { value: 20, unit: 'ft' } })).toMatch(
+      /20-foot/,
+    )
+    expect(
+      savePreviewText({
+        shape: 'line',
+        length: { value: 30, unit: 'ft' },
+        width: { value: 5, unit: 'ft' },
+      }),
+    ).toMatch(/30-foot-long/)
   })
 })

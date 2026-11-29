@@ -1,5 +1,6 @@
 import { normalizeRichTextHtml } from '@rpg/ui'
 import {
+  completeAreaGeometry,
   protectionFromArmorClass,
   creatureWeaponProficienciesSchema,
   creatureWeaponProficiencyTargetsFromGrantSet,
@@ -145,6 +146,13 @@ function applySaveTargetDraft(cleaned: Record<string, unknown>): void {
   const withTarget = withDefaultSaveResolutionTarget(cleaned)
   if (withTarget === cleaned || !isRecord(withTarget.resolution)) return
   cleaned.resolution = withTarget.resolution
+}
+
+/** Replace a finished area with published geometry. Incomplete drafts stay for validation. */
+function applyCompleteSaveAreaDraft(cleaned: Record<string, unknown>): void {
+  if (!isRecord(cleaned.resolution) || cleaned.resolution.areaOfEffect === undefined) return
+  const complete = completeAreaGeometry(cleaned.resolution.areaOfEffect)
+  if (complete) cleaned.resolution.areaOfEffect = complete
 }
 
 const RICH_TEXT_KEYS = ['description', 'details'] as const
@@ -451,6 +459,7 @@ function normalizeAction(
   normalizeWeaponActionDamage(cleaned)
   applySaveOutcomeDraft(cleaned)
   applySaveTargetDraft(cleaned)
+  applyCompleteSaveAreaDraft(cleaned)
   omitEmptySavingThrowField(cleaned)
   const keys =
     typeof cleaned.kind === 'string' ? monsterActionActiveKeys(cleaned.kind, section) : []
