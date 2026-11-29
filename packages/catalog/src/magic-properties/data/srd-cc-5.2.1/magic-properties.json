@@ -86,6 +86,7 @@
     "description": "Apply additional damage, conditions, or other effects when this weapon hits.",
     "category": "special",
     "appliesTo": ["weapon"],
+    "effects": [],
     "configuration": { "kind": "on-hit" }
   }
 ]
