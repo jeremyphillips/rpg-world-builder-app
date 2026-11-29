@@ -65,6 +65,7 @@ export type CreatureTraitFormatRow = {
   submersionUnit?: CreatureTraitDurationUnit
   emanationFeet?: number
   damageTypeId?: string
+  negateTriggeringDamage?: boolean
   runningStartFeet?: number
   longJumpFeet?: number
   tunnelDiameterFeet?: number
@@ -367,11 +368,10 @@ function formatDamageAbsorption(
   const typeId = trait.damageTypeId?.trim()
   if (!typeId) return undefined
   const typeLabel = getDamageTypeLabel(typeId)
-  return titled(
-    trait,
-    'Damage Absorption',
-    `Whenever ${subject} is subjected to ${typeLabel} damage, it regains a number of Hit Points equal to the ${typeLabel} damage dealt.`,
-  )
+  const sentence = trait.negateTriggeringDamage
+    ? `Whenever ${subject} is subjected to ${typeLabel} damage, it takes no damage and instead regains a number of Hit Points equal to the ${typeLabel} damage dealt.`
+    : `Whenever ${subject} is subjected to ${typeLabel} damage, it regains a number of Hit Points equal to the ${typeLabel} damage dealt.`
+  return titled(trait, 'Damage Absorption', sentence)
 }
 
 function formatRunningLeap(

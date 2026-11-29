@@ -24,7 +24,8 @@ const APPROVED_DESCRIPTIONS = {
   'spider-climb': 'Climbs walls and ceilings without checks.',
   tunneler: 'Burrow through solid rock and leave a tunnel.',
   'web-walker': 'Ignores webs; senses creatures on the same web.',
-  'damage-absorption': 'Regain Hit Points when subjected to a selected damage type.',
+  'damage-absorption':
+    'Regain Hit Points when subjected to a selected damage type, optionally negating the damage.',
   'magic-resistance': 'Advantage on saves against magic.',
   'pack-tactics': 'Advantage when an ally is beside the target.',
   'siege-monster': 'Double damage to objects and structures.',
@@ -51,7 +52,6 @@ const APPROVED_DESCRIPTIONS = {
   evasion: 'Avoids damage when a Dex save halves it.',
   'speak-with-beasts-and-plants': 'Talks with Beasts and Plants.',
   freeze: 'Cold damage temporarily reduces its Speed.',
-  'acid-absorption': 'Acid damage heals it instead.',
   'damage-aura': 'Deal damage to nearby creatures at a specified time.',
   'grapple-damage': 'Deal damage to creatures involved in grappling.',
   'elemental-form': 'Move through narrow spaces and occupy the spaces of other creatures.',

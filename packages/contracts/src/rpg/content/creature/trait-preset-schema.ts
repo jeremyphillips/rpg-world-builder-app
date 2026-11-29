@@ -136,6 +136,10 @@ function normalizePresetTraitInput(value: unknown): unknown {
   }
   if (row.preset === 'berserk') row = { canBeCalmed: false, ...row }
   if (row.preset === 'stench') row = { successImmunity: false, ...row }
+  if (row.preset === 'damage-absorption' && row.negateTriggeringDamage !== true) {
+    const { negateTriggeringDamage: _negate, ...rest } = row
+    row = rest
+  }
   return normalizeAmphibiousnessPreset(row)
 }
 

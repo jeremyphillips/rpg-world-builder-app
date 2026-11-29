@@ -71,6 +71,9 @@ export function monsterTraitTemplateAcquisitionOptions(
         label: template.label,
         groupId: TEMPLATE_GROUP_ID,
         description: { status: 'ready', text: template.description },
+        search: { includeSupporting: false as const },
+        searchTerms: getCreatureTraitSearchTerms(templateId),
+        aliases: getCreatureTraitAliases(templateId),
         availability: resolveAcquisitionAvailability({
           occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
         }),

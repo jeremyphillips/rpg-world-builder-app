@@ -447,6 +447,13 @@ function waveTwoTraitFields(
           multiple: false,
           options: buildActiveDamageTypeFieldOptions(ctx.damageTypeVocabulary),
         }),
+        {
+          type: 'checkbox',
+          name: 'negateTriggeringDamage',
+          label: 'Negate triggering damage',
+          hint: 'The creature takes no damage from the selected type and instead regains Hit Points equal to the damage dealt.',
+          defaultValue: false,
+        },
       ]
     case 'running-leap':
       return [
@@ -614,6 +621,8 @@ export function monsterTraitPresetDefaults(preset: string): Record<string, unkno
           { result: 'successful-save', effects: [] },
         ],
       }
+    case 'damage-absorption':
+      return { negateTriggeringDamage: false }
     default:
       return {}
   }

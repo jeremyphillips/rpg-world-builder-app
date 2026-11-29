@@ -120,9 +120,10 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'damage-absorption': {
     label: 'Damage Absorption',
-    description: 'Regain Hit Points when subjected to a selected damage type.',
+    description:
+      'Regain Hit Points when subjected to a selected damage type, optionally negating the damage.',
     group: 'combat',
-    aliases: ['Fire Absorption', 'Lightning Absorption'],
+    aliases: ['Fire Absorption', 'Lightning Absorption', 'Acid Absorption'],
   },
   'magic-resistance': {
     label: 'Magic Resistance',
@@ -253,11 +254,6 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   freeze: {
     label: 'Freeze',
     description: 'Cold damage temporarily reduces its Speed.',
-    group: 'combat',
-  },
-  'acid-absorption': {
-    label: 'Acid Absorption',
-    description: 'Acid damage heals it instead.',
     group: 'combat',
   },
   'damage-aura': {

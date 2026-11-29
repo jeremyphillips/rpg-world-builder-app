@@ -23,14 +23,51 @@ describe('formatConfigurableCreatureTrait', () => {
     expect(result?.sentence).toContain('once every 4 hours')
   })
 
-  it('formats damage absorption without negation wording', () => {
+  it('formats fire damage absorption without negation wording', () => {
     const result = formatConfigurableCreatureTrait(subject, {
       preset: 'damage-absorption',
       damageTypeId: 'fire',
     })
     expect(result?.name).toBe('Fire Absorption')
-    expect(result?.sentence).toContain('regains a number of Hit Points')
+    expect(result?.sentence).toBe(
+      'Whenever the iron golem is subjected to Fire damage, it regains a number of Hit Points equal to the Fire damage dealt.',
+    )
     expect(result?.sentence.toLowerCase()).not.toContain('takes no damage')
+  })
+
+  it('formats lightning damage absorption without negation wording', () => {
+    const result = formatConfigurableCreatureTrait(subject, {
+      preset: 'damage-absorption',
+      damageTypeId: 'lightning',
+    })
+    expect(result?.name).toBe('Lightning Absorption')
+    expect(result?.sentence).toBe(
+      'Whenever the iron golem is subjected to Lightning damage, it regains a number of Hit Points equal to the Lightning damage dealt.',
+    )
+  })
+
+  it('formats acid damage absorption with negation wording', () => {
+    const result = formatConfigurableCreatureTrait(subject, {
+      preset: 'damage-absorption',
+      damageTypeId: 'acid',
+      negateTriggeringDamage: true,
+    })
+    expect(result?.name).toBe('Acid Absorption')
+    expect(result?.sentence).toBe(
+      'Whenever the iron golem is subjected to Acid damage, it takes no damage and instead regains a number of Hit Points equal to the Acid damage dealt.',
+    )
+  })
+
+  it('formats a homebrew damage type with negation wording', () => {
+    const result = formatConfigurableCreatureTrait(subject, {
+      preset: 'damage-absorption',
+      damageTypeId: 'homebrew-ray',
+      negateTriggeringDamage: true,
+    })
+    expect(result?.name).toBe('Homebrew Ray Absorption')
+    expect(result?.sentence).toBe(
+      'Whenever the iron golem is subjected to Homebrew Ray damage, it takes no damage and instead regains a number of Hit Points equal to the Homebrew Ray damage dealt.',
+    )
   })
 
   it('formats running leap with configured distances', () => {

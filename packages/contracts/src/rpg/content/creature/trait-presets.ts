@@ -141,10 +141,6 @@ export const CREATURE_TRAIT_PRESET_ENTRIES = {
       `${capitalSubject(subject)} can communicate with Beasts and Plants as if they shared a language.`,
   },
   freeze: { sentence: () => '' },
-  'acid-absorption': {
-    sentence: (subject) =>
-      `Whenever ${subject} is subjected to Acid damage, it takes no damage and instead regains a number of Hit Points equal to the Acid damage dealt.`,
-  },
   'damage-aura': { sentence: () => '' },
   'grapple-damage': { sentence: () => '' },
   'elemental-form': { sentence: () => '' },

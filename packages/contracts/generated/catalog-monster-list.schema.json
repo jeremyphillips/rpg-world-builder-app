@@ -2235,10 +2235,9 @@
                     "reactive",
                     "evasion",
                     "speak-with-beasts-and-plants",
-                    "acid-absorption",
                     "legendary-resistance"
                   ],
-                  "description": "ice-walk | agile | earth-glide | flyby | spider-climb | web-walker | magic-resistance | pack-tactics | siege-monster | immutable-form | abduct | divine-awareness | inscrutable | demonic-restoration | diabolical-restoration | exalted-restoration | fiendish-restoration | wishes | blood-frenzy | bloodied-frenzy | beast-of-burden | jumper | ephemeral | invisibility | light-sensitivity | blurred-form | reactive | evasion | speak-with-beasts-and-plants | acid-absorption | legendary-resistance"
+                  "description": "ice-walk | agile | earth-glide | flyby | spider-climb | web-walker | magic-resistance | pack-tactics | siege-monster | immutable-form | abduct | divine-awareness | inscrutable | demonic-restoration | diabolical-restoration | exalted-restoration | fiendish-restoration | wishes | blood-frenzy | bloodied-frenzy | beast-of-burden | jumper | ephemeral | invisibility | light-sensitivity | blurred-form | reactive | evasion | speak-with-beasts-and-plants | legendary-resistance"
                 },
                 "provenance": {
                   "$ref": "#/definitions/__schema129"
@@ -2734,6 +2733,10 @@
                 },
                 "damageTypeId": {
                   "$ref": "#/definitions/__schema34"
+                },
+                "negateTriggeringDamage": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "nameOverride": {
                   "$ref": "#/definitions/__schema135"

@@ -234,6 +234,51 @@ describe('monster trait refinements', () => {
     ).toBe(true)
   })
 
+  it('rejects death-burst save linkage violations on publish', () => {
+    const burst = {
+      id: 'burst',
+      preset: 'death-burst' as const,
+      saveAbility: 'dex',
+      dc: 11,
+      emanationFeet: 10,
+      effects: [
+        {
+          id: 'used',
+          kind: 'damage' as const,
+          roll: { dice: { count: 1, faces: 6 } },
+          damageType: 'fire',
+        },
+        {
+          id: 'orphan',
+          kind: 'damage' as const,
+          roll: { dice: { count: 1, faces: 6 } },
+          damageType: 'cold',
+        },
+      ],
+      outcomes: [
+        {
+          result: 'failed-save' as const,
+          effects: [{ kind: 'effect-reference' as const, effectId: 'used', amount: 'half' }],
+        },
+        {
+          result: 'successful-save' as const,
+          effects: [{ kind: 'effect-reference' as const, effectId: 'orphan', amount: 'full' }],
+        },
+      ],
+    }
+    const parsed = createMonsterInputSchema.safeParse({
+      slug: 'burst-linkage',
+      ...MONSTER_TEST_BODY,
+      traits: [burst],
+    })
+    expect(parsed.success).toBe(false)
+    if (parsed.success) return
+    const messages = parsed.error.issues.map((issue) => issue.message)
+    expect(messages).toContain('Each damage definition is referenced by the failed save.')
+    expect(messages).toContain('Failed save damage is the full amount.')
+    expect(messages).toContain('Successful save damage must match a failed-save damage definition.')
+  })
+
   it('rejects an incomplete death-burst preset on publish and accepts a draft', () => {
     expect(
       createMonsterInputSchema.safeParse({
@@ -281,6 +326,50 @@ describe('monster trait refinements', () => {
       ],
     })
     expect(magmin.success).toBe(true)
+  })
+
+  it('omits negateTriggeringDamage on publish when it is false', () => {
+    const result = createMonsterInputSchema.safeParse({
+      slug: 'golem',
+      ...MONSTER_TEST_BODY,
+      traits: [
+        {
+          id: 'absorb',
+          preset: 'damage-absorption',
+          damageTypeId: 'fire',
+          negateTriggeringDamage: false,
+        },
+      ],
+    })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      const trait = (result.data as CreateMonsterInput).traits[0] as Record<string, unknown>
+      expect(trait).toMatchObject({ preset: 'damage-absorption', damageTypeId: 'fire' })
+      expect(trait).not.toHaveProperty('negateTriggeringDamage')
+    }
+  })
+
+  it('keeps negateTriggeringDamage on publish when negation is enabled', () => {
+    const result = createMonsterInputSchema.safeParse({
+      slug: 'clay-golem',
+      ...MONSTER_TEST_BODY,
+      traits: [
+        {
+          id: 'absorb',
+          preset: 'damage-absorption',
+          damageTypeId: 'acid',
+          negateTriggeringDamage: true,
+        },
+      ],
+    })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect((result.data as CreateMonsterInput).traits[0]).toMatchObject({
+        preset: 'damage-absorption',
+        damageTypeId: 'acid',
+        negateTriggeringDamage: true,
+      })
+    }
   })
 
   it('rejects two damage-absorption presets that share the same damage type', () => {

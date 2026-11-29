@@ -119,6 +119,7 @@ export const damageAbsorptionSchema = z.object({
   ...idField,
   preset: z.literal('damage-absorption'),
   damageTypeId: damageTypeIdSchema,
+  negateTriggeringDamage: z.literal(true).optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
@@ -127,6 +128,7 @@ export const damageAbsorptionDraftSchema = z.object({
   ...idField,
   preset: z.literal('damage-absorption'),
   damageTypeId: z.string().optional(),
+  negateTriggeringDamage: z.boolean().optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })

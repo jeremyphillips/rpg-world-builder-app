@@ -55,7 +55,26 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
   it('passes vocabulary aliases on acquisition rows', () => {
     const damageAbsorption = items.find((item) => item.id === 'preset:damage-absorption')
     expect(damageAbsorption?.aliases).toEqual(
-      expect.arrayContaining(['Fire Absorption', 'Lightning Absorption']),
+      expect.arrayContaining(['Fire Absorption', 'Lightning Absorption', 'Acid Absorption']),
+    )
+  })
+
+  it('finds damage absorption from Acid Absorption search terms', () => {
+    const damageAbsorption = items.find((item) => item.id === 'preset:damage-absorption')
+    expect(damageAbsorption?.searchTerms).toEqual(
+      expect.arrayContaining(['acid absorption', 'acid']),
+    )
+    expect(items.some((item) => item.id === 'preset:acid-absorption')).toBe(false)
+  })
+
+  it('indexes template aliases for light sensitivity search', () => {
+    const templateItems = monsterTraitAcquisitionDropdownItems({
+      traits: [],
+      templateIds: ['light-sensitivity'],
+    })
+    const light = templateItems.find((item) => item.id === 'template:light-sensitivity')
+    expect(light?.aliases).toEqual(
+      expect.arrayContaining(['Sunlight Sensitivity', 'Sunlight Weakness']),
     )
   })
 

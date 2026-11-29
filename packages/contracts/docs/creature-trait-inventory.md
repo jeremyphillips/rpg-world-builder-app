@@ -31,7 +31,7 @@ Skeleton, Knight, Mage, and Lich have no descriptive trait presets in the seed s
 
 275 + 15 + 36 = 326. The remaining rows are pending or custom.
 
-Phase 1 is 18 preset ids. `spider-climb` stays field-free; Swarm of Insects now uses that preset with a conditional sentence driven by `movementModeAvailability` (see [Movement alternative](#movement-alternative-shipped)). `fire-absorption` and `lightning-absorption` are retired fixed ids; use configurable `damage-absorption` (damage-type field) instead. Acid Absorption stays a separate fixed id.
+Phase 1 is 17 preset ids. `spider-climb` stays field-free; Swarm of Insects now uses that preset with a conditional sentence driven by `movementModeAvailability` (see [Movement alternative](#movement-alternative-shipped)). `fire-absorption` and `lightning-absorption` are retired fixed ids; use configurable `damage-absorption` (damage-type field) instead. `acid-absorption` is retired; use `damage-absorption` with damage type Acid and **Negate triggering damage** enabled.
 
 ## Ownership
 
@@ -132,7 +132,7 @@ Menu groups: Environment, Movement, Combat, Form, and General. Custom trait stay
 
 ### Combat
 
-- **Damage absorption (family)** — Shipped as configurable `damage-absorption` (see Phase 2). Retired fixed ids `fire-absorption` and `lightning-absorption` map to that preset with the matching damage type. **Acid Absorption** (`acid-absorption`) remains a separate fixed trait below; it negates damage and heals, so it is not the damage-absorption sentence.
+- **Damage absorption (family)** — Shipped as configurable `damage-absorption` (see Phase 2). Retired fixed ids `fire-absorption`, `lightning-absorption`, and `acid-absorption` map to that preset with the matching damage type; Acid uses `negateTriggeringDamage` for the Clay Golem sentence.
 - **Magic Resistance** (`magic-resistance`, 34, cosmetic). The {Subject} has Advantage on saving throws against spells and other magical effects. Archmage, Balor, Barbed Devil, Bearded Devil, Bone Devil, Chain Devil, Clay Golem, Deva, Djinni, Dryad, Efreeti, Erinyes, Flesh Golem, Glabrezu, Hezrou, Horned Devil, Ice Devil, Imp, Iron Golem, Marilith, Mummy Lord, Nalfeshnee, Night Hag, Pit Fiend, Planetar, Pseudodragon, Quasit, Satyr, Solar, Sphinx of Wonder, Stone Golem, Tarrasque, Unicorn, Vrock. Pit Fiend matches; the two-word name is only a subject. Greater Magic Resistance stays custom.
 - **Pack Tactics** (`pack-tactics`, 18, cosmetic). The {Subject} has Advantage on an attack roll against a creature if at least one of its allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition. Baboon, Blood Hawk, Dire Wolf, Giant Rat, Giant Vulture, Hell Hound, Hobgoblin Warrior, Hyena, Kobold Warrior, Lion, Reef Shark, Tough, Tough Boss, Vulture, Warrior Infantry, Werewolf, Winter Wolf, Wolf.
 - **Siege Monster** (`siege-monster`, 4, cosmetic). The {Subject} deals double damage to objects and structures. Earth Elemental, Kraken, Tarrasque, Treant.
@@ -154,7 +154,7 @@ Shipped. Each id is new. None of them overload a phase 1 id. Regeneration is one
 - **Regeneration** (`regeneration`, 4). One preset. Store hit points regained (positive integer, default 10), `regeneratesAtZeroHp` (boolean, default false), and `interruptedByDamageTypes` (damage-type ids, default empty). The printed name is Regeneration. Editor labels, with no hints: “Hit Points regained per turn,” “Regenerates at 0 HP,” and “Damage types that interrupt regeneration.” The first sentence is “{Subject} regains {hitPoints} Hit Points at the start of each of its turns”, plus “if it has at least 1 Hit Point” when regeneration at 0 HP is off. Selected damage types add “If {subject} takes {types} damage, this trait doesn't function on {subject}'s next turn.” Regeneration at 0 HP adds “{Subject} dies only if it starts its turn with 0 Hit Points and doesn't regenerate.” Oni and Shield Guardian are 10 with both flags off. Troll is 15 with regeneration at 0 HP and Acid or Fire. Troll Limb is 5 with the same flags. SRD 5.2 Troll (`srd-2024_troll`): “The troll regains 15 Hit Points at the start of each of its turns. If the troll takes Acid or Fire damage, this trait doesn't function on the troll's next turn. The troll dies only if it starts its turn with 0 Hit Points and doesn't regenerate.”
 - **Water Breathing** (`water-breathing`, 9). The eight ordinary rows are only “can breathe only underwater” (Giant Seahorse, Giant Shark, Hunter Shark, Octopus, Piranha, Reef Shark, Seahorse, Swarm of Piranhas). Giant Octopus adds hold breath for 1 hour outside water. Store an optional duration, same shape as Hold Breath, with no default. Empty duration prints the one sentence. A present duration adds the second. This stays out of phase 1 so `water-breathing` is not born as a field-free id and later grows a field.
 
-Bloodied Fury, Ethereal Sight, Fire Absorption, and Acid Absorption are approved below. They are not extra ids on these shipped presets.
+Bloodied Fury, Ethereal Sight, Fire Absorption, Lightning Absorption, and Acid Absorption are acquisition aliases on configurable `damage-absorption`, not separate preset ids.
 
 ## Wave 1 fixed presets
 
@@ -180,8 +180,7 @@ Shipped. The description is the add-menu line. These traits store no fields. The
 - **Evasion** (`evasion`, Combat, 1). Avoids damage when a Dex save halves it. Assassin. Success is no damage, failure stays half, and it cannot be used while Incapacitated.
 - **Speak with Beasts and Plants** (`speak-with-beasts-and-plants`, Form, 1). Talks with Beasts and Plants. Dryad. No creature-type picker.
 - **Freeze** (`freeze`, Combat, 1). Cold damage temporarily reduces its Speed. Water Elemental. The 20 feet and “until the end of its next turn” stay in the sentence.
-- **Damage Absorption** (`damage-absorption`, configurable, Combat). Regains HP from a selected damage type (Fire, Lightning, …). Replaces `fire-absorption` and `lightning-absorption`. Acid Absorption stays a separate fixed trait.
-- **Acid Absorption** (`acid-absorption`, Combat, 1). Acid damage heals it instead. Clay Golem. Acid damage is negated and heals.
+- **Damage Absorption** (`damage-absorption`, configurable, Combat). Regains HP from a selected damage type (Fire, Lightning, Acid, …), optionally negating the triggering damage. Replaces `fire-absorption`, `lightning-absorption`, and `acid-absorption`. Store `damageTypeId` and optional `negateTriggeringDamage` (default false; omitted on publish when false). Clay Golem is Acid with negation enabled.
 - **Damage Aura** (`damage-aura`, configurable, Combat). Emanation damage at start or end of turn. Replaces `heat-aura` (aliases Heat Aura, Fire Aura).
 - **Grapple Damage** (`grapple-damage`, configurable, Combat). Damages creatures involved in grappling at the start of each of its turns. Replaces `barbed-hide` (alias Barbed Hide).
 - **Elemental Form** (`elemental-form`, configurable, Form). Narrow passage width and occupied-space behavior. Replaces configurable `air-form` and fixed `water-form` (aliases Air Form, Water Form, Fire Form via `nameOverride`).
