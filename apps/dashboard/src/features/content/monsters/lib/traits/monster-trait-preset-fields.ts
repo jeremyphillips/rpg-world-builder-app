@@ -264,6 +264,7 @@ function waveTwoTraitFields(
           name: 'damageTypeId',
           label: 'Damage type',
           required: true,
+          multiple: false,
           options: buildActiveDamageTypeFieldOptions(ctx.damageTypeVocabulary),
         }),
       ]
@@ -291,6 +292,7 @@ function waveTwoTraitFields(
           name: 'damageTypeId',
           label: 'Damage type',
           required: true,
+          multiple: false,
           options: buildActiveDamageTypeFieldOptions(ctx.damageTypeVocabulary),
         }),
       ]
@@ -442,6 +444,7 @@ function waveTwoTraitFields(
           name: 'damageTypeId',
           label: 'Damage type',
           required: true,
+          multiple: false,
           options: buildActiveDamageTypeFieldOptions(ctx.damageTypeVocabulary),
         }),
       ]

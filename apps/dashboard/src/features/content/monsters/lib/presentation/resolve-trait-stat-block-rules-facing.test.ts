@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { pickMonster } from '@/test/fixtures/pick'
 
-import type { MonsterFormValues } from '../monster-form-values'
-
 import { buildMonsterDetailViewModel } from '../monster-display'
 import {
   resolveTemplateTraitStatBlockRulesFacing,
@@ -62,22 +60,25 @@ describe('resolveTraitStatBlockRulesFacing', () => {
       templateId: 'legendary-resistance',
       config: { uses: { normal: 4, inLair: 5 } },
     }
+    const movement = [{ mode: 'walk' as const, feet: 10 as const }]
     const previewOn = resolveTraitStatBlockRulesFacingForFormRow({
       row,
       monster: {
         name: monster.name,
-        movement: monster.movement as MonsterFormValues['movement'],
+        movement,
         lair: { enabled: true },
         forms: monster.forms,
+        movementAlternative: monster.movementAlternative,
       },
     })
     const previewOff = resolveTraitStatBlockRulesFacingForFormRow({
       row,
       monster: {
         name: monster.name,
-        movement: monster.movement as MonsterFormValues['movement'],
+        movement,
         lair: { enabled: false },
         forms: monster.forms,
+        movementAlternative: monster.movementAlternative,
       },
     })
     expect(previewOn?.heading).toBe('Legendary Resistance (4/Day, or 5/Day in Lair)')
@@ -110,5 +111,83 @@ describe('resolveTraitStatBlockRulesFacing', () => {
     })
     expect(draft?.proseText).toBe(published?.proseText)
     expect(draft?.proseText).toMatch(/^If the swarm of insects has a Climb Speed,/)
+  })
+
+  it('previews damage absorption when a damage type is configured', () => {
+    const facing = resolveTraitStatBlockRulesFacingForFormRow({
+      row: { id: 'absorb', preset: 'damage-absorption', damageTypeId: 'fire' },
+      monster: {
+        name: 'Phoenix',
+        movement: [{ mode: 'walk', feet: 30 }],
+      },
+    })
+    expect(facing?.proseText).toContain('Fire damage')
+    expect(facing?.proseText).toContain('Hit Points')
+  })
+
+  it('omits grapple damage prose until relationships, roll, and damage type are set', () => {
+    const monster = {
+      name: 'Barbed Devil',
+      movement: [{ mode: 'walk', feet: 30 }],
+    }
+    const sparse = resolveTraitStatBlockRulesFacingForFormRow({
+      row: {
+        id: 'barbs',
+        preset: 'grapple-damage',
+        relationships: ['grappling', 'grappled-by'],
+      },
+      monster,
+    })
+    expect(sparse?.proseText.trim()).toBe('')
+
+    const facing = resolveTraitStatBlockRulesFacingForFormRow({
+      row: {
+        id: 'barbs',
+        preset: 'grapple-damage',
+        relationships: ['grappling', 'grappled-by'],
+        damageRoll: { dice: { count: 2, faces: 6 } },
+        damageTypeId: 'piercing',
+      },
+      monster,
+    })
+    expect(facing?.proseText).toContain('Piercing')
+    expect(facing?.proseText).toContain('start of each of its turns')
+  })
+
+  it('previews damage aura when emanation, timing, and damage are configured', () => {
+    const facing = resolveTraitStatBlockRulesFacingForFormRow({
+      row: {
+        id: 'aura',
+        preset: 'damage-aura',
+        emanationFeet: 5,
+        timing: 'end',
+        affected: 'each',
+        damageRoll: { dice: { count: 3, faces: 10 } },
+        damageTypeId: 'fire',
+      },
+      monster: {
+        name: 'Remorhaz',
+        movement: [{ mode: 'walk', feet: 30 }],
+      },
+    })
+    expect(facing?.proseText).toContain('Fire damage')
+    expect(facing?.proseText).toMatch(/5-foot Emanation/i)
+  })
+
+  it('previews pack-tactics and light-sensitivity without persisted config', () => {
+    const pack = resolveTemplateTraitStatBlockRulesFacing({
+      id: 'pack-tactics',
+      templateId: 'pack-tactics',
+      monster: { name: 'Kobold Warrior' },
+    })
+    expect(pack.proseText).toContain('5 feet')
+    const light = resolveTemplateTraitStatBlockRulesFacing({
+      id: 'light-sensitivity',
+      templateId: 'light-sensitivity',
+      monster: { name: 'Kobold Warrior' },
+    })
+    expect(light.heading).toBe('Sunlight Sensitivity')
+    expect(light.proseText).toContain('sunlight')
+    expect(light.proseText).toContain('attack rolls')
   })
 })

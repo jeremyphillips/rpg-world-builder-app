@@ -184,4 +184,48 @@ describe('resolveMonsterTraitDraftFacing', () => {
     expect(resolution.status).not.toBe('invalid')
     expect(resolution.status).not.toBe('inapplicable')
   })
+
+  it('previews grapple damage when required fields are filled', () => {
+    const row = {
+      id: 'barbs',
+      preset: 'grapple-damage',
+      relationships: ['grappling', 'grappled-by'],
+      damageRoll: { dice: { count: 2, faces: 6 } },
+      damageTypeId: 'piercing',
+    }
+    const resolution = resolveMonsterTraitDraftFacing({ row, monster: monsterFacingHost })
+    expect(resolution.status).toBe('ready')
+    if (resolution.status !== 'ready') return
+    const prose = resolution.document.blocks.find((block) => block.kind === 'rules')
+    expect(prose).toBeDefined()
+    expect(JSON.stringify(prose)).toContain('Piercing')
+    expect(JSON.stringify(prose)).toContain('grappling')
+  })
+
+  it('stays incomplete for grapple damage until roll and damage type are configured', () => {
+    const resolution = resolveMonsterTraitDraftFacing({
+      row: {
+        id: 'barbs',
+        preset: 'grapple-damage',
+        relationships: ['grappling', 'grappled-by'],
+      },
+      monster: monsterFacingHost,
+    })
+    expect(resolution).toEqual({ status: 'incomplete', reason: { code: 'incomplete-trait' } })
+  })
+
+  it('does not reject grapple rows when damage type is stored as a combobox array', () => {
+    const resolution = resolveMonsterTraitDraftFacing({
+      row: {
+        id: 'barbs',
+        preset: 'grapple-damage',
+        relationships: ['grappling'],
+        damageRoll: { dice: { count: 1, faces: 6 } },
+        damageTypeId: ['piercing'],
+      },
+      monster: monsterFacingHost,
+    })
+    expect(resolution.status).not.toBe('invalid')
+    expect(resolution.status).toBe('ready')
+  })
 })

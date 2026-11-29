@@ -1,0 +1,62 @@
+import { getMonsterBySlug } from '@rpg/catalog/monsters'
+import { describe, expect, it } from 'vitest'
+
+import { monsterToFormValues } from '../monster-form-values'
+import { hydrateMonsterTraitFormRow } from './monster-trait-form-hydration'
+
+describe('hydrateMonsterTraitFormRows', () => {
+  it('hydrates kobold template defaults into form values', () => {
+    const seed = getMonsterBySlug('srd-cc-5.2.1', 'kobold-warrior')
+    const values = monsterToFormValues(seed)
+    const packTactics = values.traits?.find((trait) => trait.id === 'pack-tactics')
+    const lightSensitivity = values.traits?.find((trait) => trait.id === 'light-sensitivity')
+    expect(packTactics).toMatchObject({
+      templateId: 'pack-tactics',
+      config: { allyDistanceFeet: 5 },
+    })
+    expect(lightSensitivity).toMatchObject({
+      templateId: 'light-sensitivity',
+      config: { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] },
+    })
+  })
+
+  it('merges preset defaults onto sparse configurable trait rows', () => {
+    expect(hydrateMonsterTraitFormRow({ id: 'tunnel', preset: 'tunneler' })).toMatchObject({
+      preset: 'tunneler',
+      tunnelDiameterFeet: 10,
+    })
+    expect(hydrateMonsterTraitFormRow({ id: 'leap', preset: 'running-leap' })).toMatchObject({
+      runningStartFeet: 10,
+      longJumpFeet: 25,
+    })
+    expect(hydrateMonsterTraitFormRow({ id: 'form', preset: 'elemental-form' })).toMatchObject({
+      passageWidth: { value: 1, unit: 'in' },
+      occupiedSpace: 'any',
+    })
+    expect(hydrateMonsterTraitFormRow({ id: 'barbs', preset: 'grapple-damage' })).toMatchObject({
+      relationships: ['grappling', 'grappled-by'],
+    })
+    expect(hydrateMonsterTraitFormRow({ id: 'morph', preset: 'amorphous' })).toMatchObject({
+      passageWidth: { value: 1, unit: 'in' },
+    })
+  })
+
+  it('hydrates water-breathing preset duration defaults when enabled in storage', () => {
+    const values = monsterToFormValues({
+      ...getMonsterBySlug('srd-cc-5.2.1', 'kobold-warrior'),
+      traits: [
+        {
+          id: 'water',
+          preset: 'water-breathing',
+          outsideWaterBreathAmount: 1,
+          outsideWaterBreathUnit: 'hour',
+        },
+      ],
+    })
+    expect(values.traits?.[0]).toMatchObject({
+      preset: 'water-breathing',
+      outsideWaterBreathAmount: 1,
+      outsideWaterBreathUnit: 'hour',
+    })
+  })
+})

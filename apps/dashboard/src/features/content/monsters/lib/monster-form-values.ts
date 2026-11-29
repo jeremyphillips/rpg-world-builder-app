@@ -57,6 +57,7 @@ import {
   normalizeMonsterFormValues,
   type MonsterNormalizeBaseline,
 } from './normalize-monster-form-values'
+import { hydrateMonsterTraitFormRows } from './traits/monster-trait-form-hydration'
 import { primeMultiattackReplacementActionsSnapshot } from './actions/multiattack/monster-multiattack-replacement-form-sync'
 import type { MonsterActionDraftRow } from './actions/monster-action-presets'
 import {
@@ -259,7 +260,7 @@ export function monsterToFormValues(
     },
     defenses: entity.defenses,
     equipment: entity.equipment,
-    traits: entity.traits,
+    traits: hydrateMonsterTraitFormRows(entity.traits) as Monster['traits'],
     ...(parsedForms?.success
       ? {
           forms: {
