@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
@@ -92,6 +92,32 @@ describe('Form rollValue field', () => {
       damage: {
         dice: { count: 1, faces: 6 },
       },
+    })
+  })
+
+  it('commits default d6 when required damage count is entered without selecting die size', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+
+    render(
+      <Form
+        schema={schema}
+        fields={requiredFields}
+        onSubmit={onSubmit}
+        footer={(form) => (
+          <>
+            <output data-testid="roll-atoms">{JSON.stringify(form.getValues('damage'))}</output>
+            <button type="submit">Save</button>
+          </>
+        )}
+      />,
+    )
+
+    await user.type(screen.getByLabelText('Number of dice'), '2')
+    await waitFor(() => {
+      expect(JSON.parse(screen.getByTestId('roll-atoms').textContent ?? 'null')).toEqual({
+        dice: { count: 2, faces: 6 },
+      })
     })
   })
 

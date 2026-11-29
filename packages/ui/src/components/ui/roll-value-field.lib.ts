@@ -97,7 +97,12 @@ export function applyRollValueFieldPatch(
 
   const next: RollValueFieldPatchResult = {}
 
-  if (patch.count !== undefined) next.diceCount = patch.count
+  if (patch.count !== undefined) {
+    next.diceCount = patch.count
+    if (patch.faces === undefined && _parts.diceFaces === undefined) {
+      next.diceFaces = _fieldDefaults.faces
+    }
+  }
   if (patch.faces !== undefined) next.diceFaces = patch.faces
 
   if (patch.modifier !== undefined) {

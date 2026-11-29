@@ -587,55 +587,46 @@ describe('form value lifecycle (reproduce-mounted)', () => {
     }
   }
 
-  it('keeps grapple damage incomplete in preview when dice count and type are set without die faces', async () => {
-    const user = userEvent.setup()
-    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
-    render(<Host formRef={formRef} formCtx={lifecycleFormCtx()} />)
-
-    await user.click(screen.getByRole('button', { name: 'Add' }))
-    await user.click(screen.getByRole('menuitem', { name: /Grapple Damage/ }))
-
-    const countField = await screen.findByLabelText('Number of dice')
-    await user.clear(countField)
-    await user.type(countField, '2')
-    await user.click(screen.getByRole('combobox', { name: 'Damage type' }))
-    await user.type(screen.getByRole('searchbox', { name: /search damage types/i }), 'fire')
-    await user.click(screen.getByRole('option', { name: 'Fire' }))
-
-    await waitFor(() => {
-      const row = formRef.current?.getValues('traits.0')
-      expect(row).toMatchObject({
+  it('keeps programmatic count-only rolls partial until the author edits count', () => {
+    const values = resolveMonsterCreateDefaultValues()
+    values.traits = [
+      {
+        id: 'g',
         preset: 'grapple-damage',
+        relationships: ['grappling'],
         damageTypeId: 'fire',
         damageRoll: { dice: { count: 2 } },
-      })
-      if (row && 'damageRoll' in row && row.preset === 'grapple-damage') {
-        expect(row.damageRoll?.dice?.faces).toBeUndefined()
-      }
-    })
-
+      },
+    ]
     const facing = resolveMonsterTraitDraftFacing({
-      row: prepareMonsterTraitDraftRow(formRef.current!.getValues('traits.0')) as Record<
-        string,
-        unknown
-      >,
+      row: prepareMonsterTraitDraftRow(values.traits[0]) as Record<string, unknown>,
       monster: traitFacingHost,
     })
     expect(facing.status).toBe('incomplete')
-
-    const preview = screen.getByText('Preview').closest('.ui-panel')
-    expect(preview).not.toHaveTextContent('Fire damage')
-    expect(preview?.textContent ?? '').not.toMatch(/\d+\s*\(\s*2d/)
-    expect(preview?.textContent ?? '').not.toContain('NaN')
   })
+})
 
-  it('keeps a partial grapple damage roll in publish prepare output', async () => {
+describe('die size default commit (remediation)', () => {
+  const traitFacingHost = {
+    name: 'Owl',
+    movement: [{ mode: 'walk' as const, feet: 30 as const }],
+  }
+
+  function lifecycleFormCtx(): ContentFormCtx {
+    return {
+      ...makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' }),
+      damageTypeVocabulary: buildSeedDamageTypeVocabulary(),
+    }
+  }
+
+  it('finishes grapple damage preview after count entry without opening die size', async () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     render(<Host formRef={formRef} formCtx={lifecycleFormCtx()} />)
 
     await user.click(screen.getByRole('button', { name: 'Add' }))
     await user.click(screen.getByRole('menuitem', { name: /Grapple Damage/ }))
+
     const countField = await screen.findByLabelText('Number of dice')
     await user.clear(countField)
     await user.type(countField, '2')
@@ -644,19 +635,10 @@ describe('form value lifecycle (reproduce-mounted)', () => {
     await user.click(screen.getByRole('option', { name: 'Fire' }))
 
     await waitFor(() => {
-      expect(formRef.current?.getValues('traits.0.damageRoll')).toMatchObject({
-        dice: { count: 2 },
+      expect(formRef.current?.getValues('traits.0.damageRoll')).toEqual({
+        dice: { count: 2, faces: 6 },
       })
     })
-
-    const values = formRef.current!.getValues()
-    const prepared = normalizeMonsterFormValues(values, {
-      intent: 'publish',
-      mode: 'create',
-    })
-    const trait = (prepared.traits as Record<string, unknown>[])[0]
-    expect(trait?.damageRoll).toEqual({ dice: { count: 2 } })
-    expect(() => buildMonsterInput(values, undefined, 'publish')).toThrow()
 
     const facing = resolveMonsterTraitDraftFacing({
       row: prepareMonsterTraitDraftRow(formRef.current!.getValues('traits.0')) as Record<
@@ -665,6 +647,47 @@ describe('form value lifecycle (reproduce-mounted)', () => {
       >,
       monster: traitFacingHost,
     })
-    expect(facing.status).toBe('incomplete')
+    expect(facing.status).toBe('ready')
+
+    const preview = screen.getByText('Preview').closest('.ui-panel')
+    expect(preview).toHaveTextContent('Fire damage')
+    expect(preview?.textContent ?? '').toMatch(/2d6/i)
+  })
+
+  it('finishes damage aura preview when only dice count is entered', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const auraValues = resolveMonsterCreateDefaultValues()
+    auraValues.name = 'Remorhaz'
+    auraValues.traits = [
+      {
+        id: 'aura',
+        preset: 'damage-aura',
+        emanationFeet: 5,
+        timing: 'end',
+        affected: 'each',
+        damageTypeId: 'fire',
+      },
+    ]
+    render(<Host formRef={formRef} values={auraValues} formCtx={lifecycleFormCtx()} />)
+
+    const countField = await screen.findByLabelText('Number of dice')
+    await user.clear(countField)
+    await user.type(countField, '3')
+
+    await waitFor(() => {
+      expect(formRef.current?.getValues('traits.0.damageRoll')).toEqual({
+        dice: { count: 3, faces: 6 },
+      })
+    })
+
+    const facing = resolveMonsterTraitDraftFacing({
+      row: prepareMonsterTraitDraftRow(formRef.current!.getValues('traits.0')) as Record<
+        string,
+        unknown
+      >,
+      monster: traitFacingHost,
+    })
+    expect(facing.status).toBe('ready')
   })
 })

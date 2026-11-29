@@ -324,7 +324,7 @@ describe('form value lifecycle (reproduce-mounted)', () => {
     damageTypeVocabulary: buildSeedDamageTypeVocabulary(),
   } as ContentFormCtx
 
-  it('keeps a partial natural-weapon damage roll through draft getValues, preview, and publish prepare', async () => {
+  it('commits default die size when natural-weapon count is entered without opening die size', async () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     const slam: MonsterActionDraftRow = {
@@ -353,10 +353,9 @@ describe('form value lifecycle (reproduce-mounted)', () => {
     await user.type(countField, '2')
 
     await waitFor(() => {
-      expect(formRef.current?.getValues('actions.0.damage')).toMatchObject({
-        dice: { count: 2 },
+      expect(formRef.current?.getValues('actions.0.damage')).toEqual({
+        dice: { count: 2, faces: 6 },
       })
-      expect(formRef.current?.getValues('actions.0.damage.dice.faces')).toBeUndefined()
     })
 
     const values = formRef.current!.getValues()
@@ -366,27 +365,47 @@ describe('form value lifecycle (reproduce-mounted)', () => {
       actionId: 'slam',
       section: 'actions',
     })
-    expect(preview.status).toBe('incomplete')
-    if (preview.status === 'incomplete') {
-      expect(preview.reason).toMatchObject({ code: 'missing-attack-input', field: 'damage' })
-    }
-
-    const previewPanel = screen.queryByText('Preview')?.closest('.ui-panel')
-    if (previewPanel) {
-      expect(previewPanel.textContent ?? '').not.toMatch(/\(\s*2d(?:undefined)?\s*\)/)
-      expect(previewPanel.textContent ?? '').not.toContain('NaN')
-    }
+    expect(preview.status).toBe('ready')
 
     const prepared = normalizeMonsterFormValues(values, {
       intent: 'publish',
       mode: 'create',
     })
     const action = (prepared.actions as Record<string, unknown>[])[0]
-    expect(action?.damage).toEqual({ dice: { count: 2 } })
-    expect(() => buildMonsterInput(values, undefined, 'publish')).toThrow()
+    expect(action?.damage).toEqual({ dice: { count: 2, faces: 6 } })
+  })
 
-    const draft = buildMonsterInput(values, undefined, 'draft')
-    expect((draft.actions as Record<string, unknown>[])[0]?.damage).toEqual({ dice: { count: 2 } })
+  it('keeps loaded count-only damage partial until the author edits count', () => {
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const slam: MonsterActionDraftRow = {
+      id: 'slam',
+      kind: 'natural-weapon',
+      name: 'Slam',
+      mode: 'melee',
+      reach: 5,
+      damageType: 'bludgeoning',
+      damage: { dice: { count: 2 } },
+    }
+
+    render(
+      <Host
+        values={monsterFormTestValues({
+          name: 'Scout',
+          challengeRating: '1',
+          actions: [slam],
+        })}
+        formRef={formRef}
+        formCtx={rulesCtx}
+      />,
+    )
+
+    const preview = resolveActionStatBlockRulesFacingForForm({
+      values: formRef.current!.getValues(),
+      ctx: rulesCtx,
+      actionId: 'slam',
+      section: 'actions',
+    })
+    expect(preview.status).toBe('incomplete')
   })
 
   it('keeps attack preview incomplete when dice are complete but the flat modifier pair is unfinished', async () => {

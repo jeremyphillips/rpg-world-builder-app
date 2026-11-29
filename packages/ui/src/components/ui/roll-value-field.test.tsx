@@ -64,7 +64,7 @@ describe('RollValueField', () => {
     expect(onPartsChange).not.toHaveBeenCalled()
   })
 
-  it('shows a stored count and leaves the missing die empty', async () => {
+  it('shows suggested die size without persisting until count is edited', () => {
     const onPartsChange = vi.fn()
     render(
       <RollValueField
@@ -78,6 +78,26 @@ describe('RollValueField', () => {
     expect(screen.getByLabelText('Number of dice')).toHaveValue(2)
     expect(screen.getByRole('combobox', { name: 'Die size' })).toHaveTextContent('d6')
     expect(onPartsChange).not.toHaveBeenCalled()
+  })
+
+  it('commits configured default die size when the author sets count only', async () => {
+    const onPartsChange = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <RollValueField
+        id="damage"
+        label="Damage roll"
+        parts={{}}
+        required
+        defaults={{ faces: 10 }}
+        onPartsChange={onPartsChange}
+      />,
+    )
+
+    await user.type(screen.getByLabelText('Number of dice'), '1')
+    expect(onPartsChange).toHaveBeenCalled()
+    const last = onPartsChange.mock.calls.at(-1)?.[0]
+    expect(last).toMatchObject({ diceCount: 1, diceFaces: 10 })
   })
 
   it('commits both default dice only from add dice', async () => {
