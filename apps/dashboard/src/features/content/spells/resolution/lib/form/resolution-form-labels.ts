@@ -21,6 +21,7 @@ import {
   RESOLUTION_TARGET_COUNT_KINDS,
   type ResolutionSelectionMode,
   type ResolutionTargetCountKind,
+  formatSpellLevel,
 } from '@rpg/contracts'
 import { toOptions, type FieldOption } from '@rpg/ui/form'
 
@@ -80,24 +81,9 @@ export const RESOLUTION_SECTION_LABELS = {
   progressionCantripMode: 'Character-level thresholds',
   progressionLeveledMode: 'Higher-level slot scaling',
   progressionBaseValue: 'Base value',
-  progressionBaseAtLevel: (level: number) => `Base at ${level}${ordinalSuffix(level)} level`,
-  progressionEachSlotAbove: (level: number) => `Each slot above ${level}${ordinalSuffix(level)}`,
+  progressionBaseAtLevel: (level: number) => `Base at ${formatSpellLevel(level)} level`,
+  progressionEachSlotAbove: (level: number) => `Each slot above ${formatSpellLevel(level)}`,
 } as const
-
-function ordinalSuffix(level: number): string {
-  const mod100 = level % 100
-  if (mod100 >= 11 && mod100 <= 13) return 'th'
-  switch (level % 10) {
-    case 1:
-      return 'st'
-    case 2:
-      return 'nd'
-    case 3:
-      return 'rd'
-    default:
-      return 'th'
-  }
-}
 
 export const RESOLUTION_OUTCOME_AMOUNT_OPTIONS: FieldOption[] = toOptions(
   RESOLUTION_APPLICATION_AMOUNTS,
