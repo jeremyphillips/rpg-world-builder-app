@@ -2601,6 +2601,7 @@
     "getResolutionOutcomeResultLabel",
     "getResolutionOutcomeResultStatBlockLead",
     "getResolutionProximityKindLabel",
+    "getResolutionRepeatSaveFailureTierLabel",
     "getResolutionRepeatSaveFailureTierStatBlockLead",
     "getResolutionSelectionModeLabel",
     "getResolutionTargetCountKindLabel",

@@ -278,6 +278,12 @@ export function getResolutionOutcomeResultStatBlockLead(result: ResolutionOutcom
   return entry ? getTermStatBlockLead(entry) : result
 }
 
+export function getResolutionRepeatSaveFailureTierLabel(
+  tier: ResolutionRepeatSaveFailureTier,
+): string {
+  return RESOLUTION_REPEAT_SAVE_FAILURE_TIER_ENTRIES[tier].label
+}
+
 export function getResolutionRepeatSaveFailureTierStatBlockLead(
   tier: ResolutionRepeatSaveFailureTier,
 ): string {

@@ -17,6 +17,8 @@ import {
   getCreatureLanguageFluencyLabel,
   getMonsterReactionFieldLabel,
   getMonsterTraitSectionLabel,
+  getResolutionOutcomeResultLabel,
+  getResolutionRepeatSaveFailureTierLabel,
   getProficiencyDomainCollectionLabel,
   joinNaturalList,
   getProficiencyGrantCompactAddLabel,
@@ -586,10 +588,12 @@ export function formatMonsterActionMultiattackPreviewConfigureHint(fieldLabel: s
   const kindNoun = getTermSentenceForm(MONSTER_ACTION_KIND_ENTRIES.multiattack, 1)
   return `Configure ${fieldLabel} to preview this ${kindNoun}.`
 }
-export const MONSTER_SAVE_FAILED_LEGEND = 'Failed save'
-export const MONSTER_SAVE_SUCCESSFUL_LEGEND = 'Successful save'
-export const MONSTER_SAVE_FIRST_FAILURE_LEGEND = 'First failure'
-export const MONSTER_SAVE_SECOND_FAILURE_LEGEND = 'Second failure'
+export const MONSTER_SAVE_FAILED_LEGEND = getResolutionOutcomeResultLabel('failed-save')
+export const MONSTER_SAVE_SUCCESSFUL_LEGEND = getResolutionOutcomeResultLabel('successful-save')
+export const MONSTER_SAVE_FIRST_FAILURE_LEGEND =
+  getResolutionRepeatSaveFailureTierLabel('firstFailure')
+export const MONSTER_SAVE_SECOND_FAILURE_LEGEND =
+  getResolutionRepeatSaveFailureTierLabel('secondFailure')
 export const MONSTER_SAVE_REPEAT_ADD_LABEL = 'Repeat save'
 export const MONSTER_SAVE_REPEAT_ELIGIBILITY_LABEL = 'Eligibility note'
 export const MONSTER_SAVE_OUTCOME_DISCLOSURE_LABEL = 'Save outcome'
@@ -597,7 +601,7 @@ export const MONSTER_SAVE_FAILURE_OR_SUCCESS_NOTE_LABEL = 'Rules text'
 export const MONSTER_SAVE_THROW_SECTION_DESCRIPTION =
   'Set the saving throw target and how difficult it is to succeed.'
 export const MONSTER_SAVE_TARGETING_LEGEND = 'Targeting'
-export const MONSTER_SAVE_TARGETING_DESCRIPTION = 'Who makes the savings throw?'
+export const MONSTER_SAVE_TARGETING_DESCRIPTION = 'Who makes the saving throw?'
 export const MONSTER_SAVE_TARGETING_MODE_LABEL = 'Targeting mode'
 export const MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS = 'Selected targets'
 export const MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF = 'Area from self'
