@@ -2,7 +2,10 @@ import { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 import { overlayOrderedList, overlaySlugList } from '../../lib/system-overlay/overlay-presets'
-import { attackOnHitSchema } from '../../../primitives/mechanics/attack-on-hit'
+import {
+  attackOnHitDraftSchema,
+  attackOnHitSchema,
+} from '../../../primitives/mechanics/attack-on-hit'
 import { limitedUseDraftSchema, limitedUseSchema } from '../../../primitives/limited-use'
 import { abilitySchema } from '../../../vocab/ability'
 import { damageTypeIdSchema } from '../../../vocab/damage'
@@ -27,7 +30,6 @@ import { shapeShiftEquipmentSchema } from '../../../vocab/shape-shift-equipment'
 import { PRIMARY_SPELLCASTING_PROFILE } from '../spell-casting-source'
 import {
   attackModes,
-  attackOnHitDraftSchema,
   multiattackAlternativeDraftSchema,
   multiattackAlternativePublishedSchema,
   multiattackDraftStepSchema,

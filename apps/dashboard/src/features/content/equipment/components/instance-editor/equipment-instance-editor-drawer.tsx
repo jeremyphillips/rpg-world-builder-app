@@ -5,6 +5,7 @@ import {
   EQUIPMENT_EFFECT_BONUS_MIN,
   formatArmorClassContributionHint,
   nextNonZeroBonus,
+  isConfigurableOnHitMagicProperty,
   resolveEquipmentEntryEffectTotals,
   resolveEquipmentMagicProperties,
   type ArmorClassRules,
@@ -29,6 +30,7 @@ import {
 } from '@rpg/ui'
 
 import { DrawerShell } from '@/components/drawer'
+import type { DamageTypeVocabulary } from '@/features/vocabulary'
 import { useUnsavedChangesConfirm } from '@/lib/use-unsaved-changes-confirm'
 import { EntityCard } from '@/features/content'
 import { commitEquipmentEditorSession } from '../../lib/instance-editor/commit-equipment-editor-session'
@@ -80,6 +82,7 @@ import {
 import { EquipmentInstanceEditorEntityContext } from './equipment-instance-editor-entity-context'
 import { EquipmentInstanceEditorFooter } from './equipment-instance-editor-footer'
 import { EquipmentInstanceEditorMainBody } from './equipment-instance-editor-main-body'
+import { EquipmentInstanceEditorPropertyOnHitBody } from './equipment-instance-editor-property-on-hit-body'
 
 const PRESET_BROWSE_ACTION_LABEL = {
   add: EQUIPMENT_INSTANCE_EDITOR_PROPERTY_ADD_LABEL,
@@ -102,6 +105,7 @@ export type EquipmentInstanceEditorDrawerProps<T extends EquipmentInstance & { e
     referencedByLabel?: string
     /** Direction for Armor Class adjustment hints. The authored bonus stays a protection magnitude. */
     armorClassRules?: ArmorClassRules
+    damageTypeVocabulary?: DamageTypeVocabulary
     onCommit: (nextEntries: T[]) => void
   }
 
@@ -123,6 +127,7 @@ function EquipmentInstanceEditorDrawerInner<T extends EquipmentInstance & { entr
   subjectNoun,
   referencedByLabel,
   armorClassRules,
+  damageTypeVocabulary,
   onCommit,
 }: EquipmentInstanceEditorDrawerProps<T>) {
   const definitions = useMemo(
@@ -211,6 +216,8 @@ function EquipmentInstanceEditorDrawerInner<T extends EquipmentInstance & { entr
           magic={magic}
           totals={totals}
           presets={presets}
+          definitions={definitions}
+          damageTypeVocabulary={damageTypeVocabulary}
         />
       </DrawerShell>
       {discardGuard.dialog}
@@ -229,6 +236,8 @@ function EquipmentInstanceEditorBody({
   magic,
   totals,
   presets,
+  definitions,
+  damageTypeVocabulary,
 }: {
   state: EquipmentEditorState
   dispatch: EditorDispatch
@@ -240,6 +249,8 @@ function EquipmentInstanceEditorBody({
   magic: ReturnType<typeof resolveEquipmentMagicProperties>
   totals: ReturnType<typeof resolveEquipmentEntryEffectTotals>
   presets: MagicPropertyDefinition[]
+  definitions: MagicPropertyDefinitionProvider
+  damageTypeVocabulary?: DamageTypeVocabulary
 }) {
   const mode = state.mode
   switch (mode.kind) {
@@ -282,10 +293,19 @@ function EquipmentInstanceEditorBody({
           mode={mode}
           sessionDraft={state.session.draft}
           dispatch={dispatch}
+          definitions={definitions}
         />
       )
     case 'propertyCreate':
       return <PropertyCreateBody mode={mode} dispatch={dispatch} />
+    case 'propertyOnHit':
+      return (
+        <EquipmentInstanceEditorPropertyOnHitBody
+          mode={mode}
+          dispatch={dispatch}
+          damageTypeVocabulary={damageTypeVocabulary}
+        />
+      )
   }
 }
 
@@ -445,11 +465,13 @@ function PropertyBrowseBody({
   mode,
   sessionDraft,
   dispatch,
+  definitions,
 }: {
   presets: readonly MagicPropertyDefinition[]
   mode: Extract<EquipmentEditorMode, { kind: 'propertyBrowse' }>
   sessionDraft: EquipmentInstance
   dispatch: EditorDispatch
+  definitions: MagicPropertyDefinitionProvider
 }) {
   const filtered = filterPresetMagicPropertiesForBrowse(presets, mode.draft)
 
@@ -466,7 +488,7 @@ function PropertyBrowseBody({
       />
       <ul className="space-y-2">
         {filtered.map((preset) => {
-          const choice = presetPropertyBrowseChoice(sessionDraft, preset.id)
+          const choice = presetPropertyBrowseChoice(sessionDraft, preset.id, preset, definitions)
           return (
             <li key={preset.id}>
               <EntityCard
@@ -483,13 +505,21 @@ function PropertyBrowseBody({
                       size="sm"
                       variant="outline"
                       disabled={choice.action === 'added'}
-                      onClick={() =>
+                      onClick={() => {
+                        if (isConfigurableOnHitMagicProperty(preset)) {
+                          dispatch({
+                            type: 'openPropertyOnHit',
+                            propertyId: preset.id,
+                            returnTo: 'propertyBrowse',
+                          })
+                          return
+                        }
                         dispatch({
                           type: 'commitPresetProperty',
                           propertyId: preset.id,
                           replacePropertyId: choice.replacePropertyId,
                         })
-                      }
+                      }}
                     >
                       {PRESET_BROWSE_ACTION_LABEL[choice.action]}
                     </Button>

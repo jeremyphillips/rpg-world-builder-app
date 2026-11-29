@@ -79,5 +79,14 @@
     "category": "enhancement",
     "appliesTo": ["shield"],
     "effects": [{ "target": "armor_class", "bonus": 3 }]
+  },
+  {
+    "id": "srd-cc-5.2.1:weapon-on-hit-effects",
+    "name": "On-hit effects",
+    "description": "Apply additional damage, conditions, or other effects when this weapon hits.",
+    "category": "special",
+    "appliesTo": ["weapon"],
+    "effects": [],
+    "configuration": { "kind": "on-hit" }
   }
 ]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { attackOnHitSchema } from './attack-on-hit'
+import { attackOnHitDraftSchema, attackOnHitSchema } from './attack-on-hit'
 
 describe('attackOnHitSchema', () => {
   it('keeps ordered damage, condition, and note effects', () => {
@@ -84,6 +84,42 @@ describe('attackOnHitSchema', () => {
             description: '   ',
           },
         ],
+      }).success,
+    ).toBe(false)
+  })
+})
+
+describe('attackOnHitDraftSchema', () => {
+  it('keeps partial damage, condition, and note rows', () => {
+    const parsed = attackOnHitDraftSchema.parse({
+      effects: [
+        { kind: 'damage', damageType: 'fire' },
+        { kind: 'condition' },
+        { kind: 'note', description: 'ongoing hazard' },
+      ],
+    })
+    expect(parsed.effects).toEqual([
+      { kind: 'damage', damageType: 'fire' },
+      { kind: 'condition' },
+      { kind: 'note', description: 'ongoing hazard' },
+    ])
+  })
+
+  it('rejects condition replacement on attack on-hit', () => {
+    expect(
+      attackOnHitDraftSchema.safeParse({
+        effects: [
+          {
+            kind: 'condition',
+            conditionId: 'petrified',
+            replacesConditionId: 'restrained',
+          },
+        ],
+      }).success,
+    ).toBe(false)
+    expect(
+      attackOnHitDraftSchema.safeParse({
+        effects: [{ kind: 'condition', replacesConditionId: 'restrained' }],
       }).success,
     ).toBe(false)
   })

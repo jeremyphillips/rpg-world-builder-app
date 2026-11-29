@@ -25,7 +25,7 @@ import {
   monsterActionSectionMoveAllowed,
 } from './monster-action-kind'
 import { monsterActionDetailFields } from './detail-fields/monster-action-detail-fields'
-import { monsterActionOnHitFields } from './monster-action-on-hit-fields'
+import { attackOnHitFormFields } from '../../../lib/forms/mechanics/attack-on-hit-form-fields'
 import type { MonsterActionDraftRow } from './monster-action-presets'
 import { createMonsterRowId } from '../monster-row-id'
 import {
@@ -264,7 +264,7 @@ function descriptionFieldConfig(action: MonsterActionDraftRow): FormItem | undef
 
 describe('monster action detail fields', () => {
   it('adds an on-hit effect from Damage, Condition, or Note and starts damage at 1d6', () => {
-    const onHit = monsterActionOnHitFields(detailCtx)
+    const onHit = attackOnHitFormFields(detailCtx)
     expect(onHit.kind).toBe('array')
     if (onHit.kind !== 'array') return
     expect(onHit.item).toMatchObject({ collapsible: true })

@@ -135,6 +135,7 @@ export function useMonsterEquipmentEntryActions(ctx: ContentFormCtx): MonsterEqu
       rulesetId={rulesetId}
       magicProvider={magicProvider}
       armorClassRules={ctx.armorClassRules}
+      damageTypeVocabulary={ctx.damageTypeVocabulary}
       editorEntryId={editorEntryId}
       pendingRemove={pendingRemove}
       pendingRemoveCopy={pendingRemoveCopy}

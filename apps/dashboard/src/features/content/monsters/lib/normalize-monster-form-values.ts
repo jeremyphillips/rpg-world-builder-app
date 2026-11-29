@@ -22,7 +22,7 @@ import { normalizeMonsterSaveOutcomes } from './actions/save/monster-action-save
 import { withDefaultSaveResolutionTarget } from './actions/save/monster-save-resolution-target.lib'
 import { weaponActionDamageToDraft } from './actions/weapon/monster-weapon-damage-form'
 
-import { applyEffectEndAuthoringToRow } from '../../lib/forms/mechanics/normalize-effect-end-authoring'
+import { applyNormalizedAttackOnHitDraft } from '../../lib/forms/mechanics/normalize-attack-on-hit'
 import {
   movementAlternativeFormToSchema,
   movementRecordToRows,
@@ -155,81 +155,6 @@ function applyRichTextFields(record: Record<string, unknown>): void {
     if (normalized.length > 0) record[key] = normalized
     else delete record[key]
   }
-}
-
-function rollHasInput(roll: unknown): boolean {
-  if (!isRecord(roll)) return false
-  if (typeof roll.flat === 'number') return true
-  const dice = roll.dice
-  if (!isRecord(dice)) return false
-  return typeof dice.count === 'number' || typeof dice.faces === 'number'
-}
-
-function effectRowHasInput(row: unknown): boolean {
-  if (!isRecord(row)) return false
-  if (typeof row.kind === 'string') return true
-  if (row.damageType !== undefined || row.conditionId !== undefined) return true
-  if (typeof row.description === 'string') return true
-  if (typeof row.effectEndOption === 'string' && row.effectEndOption.length > 0) return true
-  if (isRecord(row.end) && Object.keys(row.end).length > 0) return true
-  return rollHasInput(row.roll)
-}
-
-/** Keeps fields that belong to the selected kind. A row with no kind stays as authored. */
-function effectRowForKind(row: Record<string, unknown>): Record<string, unknown> {
-  const description = row.description
-  if (row.kind === 'damage') {
-    return {
-      kind: 'damage',
-      ...(row.roll !== undefined ? { roll: row.roll } : {}),
-      ...(row.damageType !== undefined ? { damageType: row.damageType } : {}),
-      ...(description !== undefined ? { description } : {}),
-    }
-  }
-  if (row.kind === 'condition') {
-    const normalized = { ...row }
-    applyEffectEndAuthoringToRow(normalized)
-    return {
-      kind: 'condition',
-      ...(normalized.conditionId !== undefined ? { conditionId: normalized.conditionId } : {}),
-      ...(normalized.end !== undefined ? { end: normalized.end } : {}),
-      ...(description !== undefined ? { description } : {}),
-    }
-  }
-  if (row.kind === 'note') {
-    return {
-      kind: 'note',
-      ...(description !== undefined ? { description } : {}),
-    }
-  }
-  return row
-}
-
-/** Drops an untouched effect shell. A started row stays, including an incomplete one. */
-function omitEmptyOnHit(
-  cleaned: Record<string, unknown>,
-  provenance: ProvenanceAccumulator | undefined,
-  effectsPath: string | undefined,
-): void {
-  if (!isRecord(cleaned.onHit)) return
-  const rows = cleaned.onHit.effects
-  if (!Array.isArray(rows)) {
-    delete cleaned.onHit
-    return
-  }
-  if (provenance && effectsPath) {
-    recordArrayCompaction(provenance, effectsPath, rows.length, (index) =>
-      effectRowHasInput(rows[index]),
-    )
-  }
-  const authored = rows
-    .filter(effectRowHasInput)
-    .map((row) => effectRowForKind(row as Record<string, unknown>))
-  if (authored.length === 0) {
-    delete cleaned.onHit
-    return
-  }
-  cleaned.onHit.effects = authored
 }
 
 function applyLimitedUseDraft(cleaned: Record<string, unknown>): void {
@@ -494,7 +419,7 @@ function normalizeAction(
   if (!isRecord(cleaned)) return cleaned
   applyRichTextFields(cleaned)
   const effectsPath = pathPrefix ? `${pathPrefix}.onHit.effects` : undefined
-  omitEmptyOnHit(cleaned, provenance, effectsPath)
+  applyNormalizedAttackOnHitDraft(cleaned, { provenance, effectsPath })
   applyReactionTriggerDraft(cleaned, section)
   applyTurnAndInvocationDraft(cleaned, section)
   applyMultiattackDraft(cleaned, provenance, pathPrefix)

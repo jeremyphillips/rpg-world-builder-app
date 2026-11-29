@@ -55,10 +55,8 @@ import type { MonsterActionDraftRow } from '../monster-action-presets'
 import { MonsterActionAttackAbilityField } from '../../../components/form/actions/shared/attack-ability.slot'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
 import { MonsterActionRechargeField } from '../../../components/form/actions/shared/recharge.slot'
-import {
-  monsterActionLimitedUseFields,
-  monsterActionOnHitFields,
-} from '../monster-action-on-hit-fields'
+import { attackOnHitFormFields } from '../../../../lib/forms/mechanics/attack-on-hit-form-fields'
+import { monsterActionLimitedUseFields } from '../monster-action-limited-use-fields'
 import { monsterSpellComponentRequirementsField } from '../spell/monster-spell-component-form-fields'
 import { monsterWeaponDamageOverrideField } from '../weapon/monster-weapon-damage-override'
 import type { MonsterFormValues } from '../../monster-form-values'
@@ -488,7 +486,7 @@ export function monsterActionMechanicFields(input: {
         equipmentEntryId: action.equipmentEntryId,
         damage: action.damage,
       }),
-      monsterActionOnHitFields(ctx),
+      attackOnHitFormFields(ctx),
     )
   }
   if (action.kind === 'natural-weapon') {
@@ -504,7 +502,7 @@ export function monsterActionMechanicFields(input: {
           position: 'below-control',
         },
       }),
-      monsterActionOnHitFields(ctx),
+      attackOnHitFormFields(ctx),
     )
   }
   if (action.kind === 'attack') {
@@ -527,7 +525,7 @@ export function monsterActionMechanicFields(input: {
         rollName: 'damage',
       }),
       {
-        ...monsterActionOnHitFields(ctx),
+        ...attackOnHitFormFields(ctx),
         separator: 'subtle',
       },
     )

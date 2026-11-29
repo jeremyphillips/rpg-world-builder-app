@@ -163,4 +163,92 @@ describe('equipment editor session', () => {
     expect(next.session.draft.magicProperties).toEqual([{ kind: 'preset', propertyId: 'new' }])
     expect(next.mode).toEqual({ kind: 'main' })
   })
+
+  it('opens on-hit editing without changing the session draft', () => {
+    const onHitPropertyId = `${'srd-cc-5.2.1'}:weapon-on-hit-effects`
+    const state = createEquipmentEditorState({
+      sourceEntry: {
+        ...baseEntry,
+        quantity: 1,
+        magical: true,
+        magicProperties: [
+          {
+            kind: 'preset',
+            propertyId: onHitPropertyId,
+            onHit: {
+              effects: [{ kind: 'note', description: 'Venom' }],
+            },
+          },
+        ],
+      },
+    })
+    const opened = equipmentEditorReducer(state, {
+      type: 'openPropertyOnHit',
+      propertyId: onHitPropertyId,
+    })
+    expect(opened.mode).toMatchObject({
+      kind: 'propertyOnHit',
+      propertyId: onHitPropertyId,
+      formValues: { onHit: { effects: [{ kind: 'note', description: 'Venom' }] } },
+    })
+    expect(opened.session.draft).toEqual(state.session.draft)
+    expect(isEquipmentEditorSessionDirty(opened)).toBe(false)
+  })
+
+  it('commits on-hit effects and returns to main', () => {
+    const onHitPropertyId = `${'srd-cc-5.2.1'}:weapon-on-hit-effects`
+    const state = equipmentEditorReducer(
+      createEquipmentEditorState({
+        sourceEntry: { ...baseEntry, quantity: 1, magical: true },
+      }),
+      { type: 'openPropertyOnHit', propertyId: onHitPropertyId, returnTo: 'propertyBrowse' },
+    )
+    const committed = equipmentEditorReducer(state, {
+      type: 'commitPropertyOnHit',
+      formValues: {
+        onHit: {
+          effects: [{ kind: 'damage', damageType: 'fire', roll: { dice: { count: 1, faces: 6 } } }],
+        },
+      },
+    })
+    expect(committed.mode).toEqual({ kind: 'main' })
+    expect(committed.session.draft.magicProperties).toEqual([
+      {
+        kind: 'preset',
+        propertyId: onHitPropertyId,
+        onHit: {
+          effects: [{ kind: 'damage', damageType: 'fire', roll: { dice: { count: 1, faces: 6 } } }],
+        },
+      },
+    ])
+    expect(committed.session.draft.magical).toBe(true)
+  })
+
+  it('cancels on-hit editing without persisting to the session draft', () => {
+    const onHitPropertyId = `${'srd-cc-5.2.1'}:weapon-on-hit-effects`
+    const initial = createEquipmentEditorState({
+      sourceEntry: { ...baseEntry, quantity: 1, magical: true },
+    })
+    const opened = equipmentEditorReducer(initial, {
+      type: 'openPropertyOnHit',
+      propertyId: onHitPropertyId,
+    })
+    const cancelled = equipmentEditorReducer(opened, { type: 'cancelSubMode' })
+    expect(cancelled.mode).toEqual({ kind: 'main' })
+    expect(cancelled.session.draft.magicProperties).toBeUndefined()
+    expect(isEquipmentEditorSessionDirty(cancelled)).toBe(false)
+  })
+
+  it('returns from on-hit editing back to property browse', () => {
+    const onHitPropertyId = `${'srd-cc-5.2.1'}:weapon-on-hit-effects`
+    const state = equipmentEditorReducer(
+      createEquipmentEditorState({
+        sourceEntry: { ...baseEntry, quantity: 1, magical: true },
+      }),
+      { type: 'openPropertyOnHit', propertyId: onHitPropertyId, returnTo: 'propertyBrowse' },
+    )
+    const back = equipmentEditorReducer(state, { type: 'back' })
+    expect(back.mode).toEqual({ kind: 'propertyBrowse', draft: expect.any(Object) })
+    expect(back.session.draft.magicProperties).toBeUndefined()
+  })
 })

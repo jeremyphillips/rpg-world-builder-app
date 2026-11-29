@@ -1,4 +1,9 @@
-import { fieldValidationMessages, formatFieldMessage } from '@rpg/contracts'
+import {
+  EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE,
+  equipmentSchema,
+  fieldValidationMessages,
+  formatFieldMessage,
+} from '@rpg/contracts'
 import {
   collectTabbedFormResolverItems,
   groupIssuesForItemPrefix,
@@ -13,11 +18,36 @@ import { buildMonsterTabs } from './monster-form-fields'
 import { resolveMonsterFormSchema } from './monster-form-schema'
 import { normalizeMonsterFormValues } from './normalize-monster-form-values'
 
+const RULESET = 'srd-cc-5.2.1'
+const onHitPropertyId = `${RULESET}:weapon-on-hit-effects`
+
+const longsword = equipmentSchema.parse({
+  id: `${RULESET}:longsword`,
+  slug: 'longsword',
+  rulesetId: RULESET,
+  catalogLayer: 'system',
+  campaignId: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  name: 'Longsword',
+  description: '',
+  cost: { amount: 15, currency: 'gp' },
+  weight: { value: 3, unit: 'lb' },
+  kind: 'weapon',
+  category: 'martial',
+  mode: 'melee',
+  properties: ['finesse'],
+  mastery: 'nick',
+  damage: { dice: { count: 1, faces: 8 } },
+  damageType: 'slashing',
+})
+
 const ctx = {
+  rulesetId: RULESET,
   equipmentCatalogStatus: 'ready',
   skillCatalogStatus: 'ready',
   spellCatalogStatus: 'ready',
-  equipmentCatalogById: new Map(),
+  equipmentCatalogById: new Map([[longsword.id, longsword]]),
   skillCatalogBySlug: new Map(),
   spellCatalogById: new Map(),
 } as unknown as ContentFormCtx
@@ -51,8 +81,19 @@ const body = {
   reactions: [],
 }
 
-function publish(actions: unknown[], traits: unknown[] = body.traits) {
-  return schema.safeParse({ ...body, actions, traits }, { error: errorMap })
+function publish(
+  actions: unknown[],
+  traits: unknown[] = body.traits,
+  overrides: Record<string, unknown> = {},
+) {
+  return schema.safeParse({ ...body, actions, traits, ...overrides }, { error: errorMap })
+}
+
+function catalogIssueCodes(result: ReturnType<typeof publish>) {
+  if (result.success) return []
+  return result.error.issues
+    .map((issue) => ('params' in issue ? issue.params?.code : undefined))
+    .filter((code): code is string => typeof code === 'string')
 }
 
 function messages(result: ReturnType<typeof publish>) {
@@ -123,7 +164,7 @@ describe('monster publish validation messages', () => {
 
     expect(messageAt(result, 'actions.0.castingAbility')).toBe('Required.')
     expect(messageAt(result, 'actions.0.spells')).toBe('Add at least one item.')
-    expect(messageAt(result, 'actions.0.name')).toBe('Name is required.')
+    expect(messageAt(result, 'actions.0.name')).toBe('Required.')
     expect(messageAt(result, 'actions.1.description')).toBe('Enter rules text or a saving throw.')
     expect(messageAt(result, 'actions.1.name')).toBeUndefined()
     expect(messageAt(result, 'actions.2.modes')).toBe('Required.')
@@ -288,6 +329,120 @@ describe('monster publish validation messages', () => {
     expect(messageAt(traits, 'traits.4.space')).toBe('Choose a space.')
     expect(messageAt(traits, 'traits.5.config.uses.normal')).toBe('Uses is required.')
     expect(messages(traits).some((issue) => issue.path.endsWith('available'))).toBe(false)
+  })
+
+  it('recognizes configurable on-hit magic properties through the catalog provider', () => {
+    const recognized = publish([], body.traits, {
+      equipment: [
+        {
+          entryId: 'sword',
+          equipmentId: longsword.id,
+          magical: true,
+          magicProperties: [{ kind: 'preset', propertyId: onHitPropertyId }],
+        },
+      ],
+    })
+    expect(catalogIssueCodes(recognized)).not.toContain(
+      EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.unknownPreset,
+    )
+  })
+
+  it('rejects empty, incomplete, and replacement on-hit payloads on configurable presets at publish', () => {
+    const emptyEffects = publish([], body.traits, {
+      equipment: [
+        {
+          entryId: 'sword',
+          equipmentId: longsword.id,
+          magical: true,
+          magicProperties: [
+            {
+              kind: 'preset',
+              propertyId: onHitPropertyId,
+              onHit: { effects: [] },
+            },
+          ],
+        },
+      ],
+    })
+    expect(catalogIssueCodes(emptyEffects)).toContain(
+      EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.invalidConfigurablePresetOnHit,
+    )
+
+    const incomplete = publish([], body.traits, {
+      equipment: [
+        {
+          entryId: 'sword',
+          equipmentId: longsword.id,
+          magical: true,
+          magicProperties: [
+            {
+              kind: 'preset',
+              propertyId: onHitPropertyId,
+              onHit: {
+                effects: [{ kind: 'damage', roll: { dice: { count: 1, faces: 6 } } }],
+              },
+            },
+          ],
+        },
+      ],
+    })
+    expect(catalogIssueCodes(incomplete)).toContain(
+      EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.invalidConfigurablePresetOnHit,
+    )
+
+    const replacement = publish([], body.traits, {
+      equipment: [
+        {
+          entryId: 'sword',
+          equipmentId: longsword.id,
+          magical: true,
+          magicProperties: [
+            {
+              kind: 'preset',
+              propertyId: onHitPropertyId,
+              onHit: {
+                effects: [
+                  {
+                    kind: 'condition',
+                    conditionId: 'petrified',
+                    replacesConditionId: 'restrained',
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    })
+    expect(catalogIssueCodes(replacement)).toContain(
+      EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.invalidConfigurablePresetOnHit,
+    )
+
+    const complete = publish([], body.traits, {
+      equipment: [
+        {
+          entryId: 'sword',
+          equipmentId: longsword.id,
+          magical: true,
+          magicProperties: [
+            {
+              kind: 'preset',
+              propertyId: onHitPropertyId,
+              onHit: {
+                effects: [
+                  {
+                    kind: 'damage',
+                    roll: { dice: { count: 1, faces: 6 } },
+                    damageType: 'fire',
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    })
+    expect(complete.success, JSON.stringify(messages(complete))).toBe(true)
   })
 
   it('does not require a name for a derived weapon', () => {

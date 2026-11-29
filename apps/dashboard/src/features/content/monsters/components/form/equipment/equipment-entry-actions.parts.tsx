@@ -13,6 +13,8 @@ import type {
 } from '@rpg/contracts'
 import { ConfirmDialog } from '@rpg/ui'
 
+import type { DamageTypeVocabulary } from '@/features/vocabulary'
+
 import { EquipmentInstanceEditorDrawer } from '../../../../equipment/components/instance-editor/equipment-instance-editor-drawer'
 
 import { findActionsReferencingEntry } from '../../../lib/actions/references/monster-action-equipment-references'
@@ -125,6 +127,7 @@ function MonsterEquipmentEditorDialog({
   rulesetId,
   magicProvider,
   armorClassRules,
+  damageTypeVocabulary,
   editorOpen,
   onUpdate,
   onClose,
@@ -137,6 +140,7 @@ function MonsterEquipmentEditorDialog({
   rulesetId: SystemRulesetId
   magicProvider: ReturnType<typeof createMagicPropertyDefinitionProvider>
   armorClassRules?: ArmorClassRules
+  damageTypeVocabulary?: DamageTypeVocabulary
   editorOpen: boolean
   onUpdate: (next: MonsterEquipmentFormEntry[]) => void
   onClose: () => void
@@ -155,6 +159,7 @@ function MonsterEquipmentEditorDialog({
       rulesetId={rulesetId}
       definitions={magicProvider}
       armorClassRules={armorClassRules}
+      damageTypeVocabulary={damageTypeVocabulary}
       subjectNoun="creature"
       referencedByLabel={
         referenced
@@ -209,6 +214,7 @@ export function MonsterEquipmentEntryDialogs({
   rulesetId,
   magicProvider,
   armorClassRules,
+  damageTypeVocabulary,
   editorEntryId,
   pendingRemove,
   pendingRemoveCopy,
@@ -223,6 +229,7 @@ export function MonsterEquipmentEntryDialogs({
   rulesetId: SystemRulesetId
   magicProvider: ReturnType<typeof createMagicPropertyDefinitionProvider>
   armorClassRules?: ArmorClassRules
+  damageTypeVocabulary?: DamageTypeVocabulary
   editorEntryId: string | null
   pendingRemove: { entryId: string } | null
   pendingRemoveCopy: {
@@ -249,6 +256,7 @@ export function MonsterEquipmentEntryDialogs({
         rulesetId={rulesetId}
         magicProvider={magicProvider}
         armorClassRules={armorClassRules}
+        damageTypeVocabulary={damageTypeVocabulary}
         editorOpen={editorEntryId !== null}
         onUpdate={onUpdate}
         onClose={onCloseEditor}

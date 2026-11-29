@@ -1,5 +1,10 @@
-import type { EquipmentInstance, EquipmentMagicPropertyEntry } from '@rpg/contracts'
+import type {
+  AttackOnHitDraft,
+  EquipmentInstance,
+  EquipmentMagicPropertyEntry,
+} from '@rpg/contracts'
 
+import { applyNormalizedAttackOnHitDraft } from '../../../lib/forms/mechanics/normalize-attack-on-hit'
 import type {
   CustomPropertyDraft,
   EffectDraft,
@@ -8,6 +13,7 @@ import type {
   EquipmentEditorState,
   PropertyBrowseDraft,
 } from './equipment-editor-types'
+import { hydratePropertyOnHitFormValues } from './equipment-property-on-hit-draft.lib'
 
 export const DEFAULT_EFFECT_DRAFT: EffectDraft = { bonus: 1 }
 export const DEFAULT_BROWSE_DRAFT: PropertyBrowseDraft = { query: '', category: 'all' }
@@ -82,6 +88,8 @@ const PROPERTY_ACTION_TYPES = new Set([
   'openPropertyCreate',
   'commitPresetProperty',
   'commitCustomProperty',
+  'commitPropertyOnHit',
+  'openPropertyOnHit',
   'removeMagicProperty',
 ])
 
@@ -200,6 +208,28 @@ function applyPropertyAction(
       }
       return withSession(state, { ...state.session, draft })
     }
+    case 'openPropertyOnHit':
+      return {
+        ...state,
+        mode: {
+          kind: 'propertyOnHit',
+          propertyId: action.propertyId,
+          formValues: hydratePropertyOnHitFormValues(state.session.draft, action.propertyId),
+          returnTo: action.returnTo ?? 'main',
+        },
+      }
+    case 'commitPropertyOnHit': {
+      if (state.mode.kind !== 'propertyOnHit') return state
+      const normalized: Record<string, unknown> = structuredClone(action.formValues)
+      applyNormalizedAttackOnHitDraft(normalized)
+      const entry: EquipmentMagicPropertyEntry = {
+        kind: 'preset',
+        propertyId: state.mode.propertyId,
+        ...(normalized.onHit !== undefined ? { onHit: normalized.onHit as AttackOnHitDraft } : {}),
+      }
+      const draft = upsertMagicProperty(state.session.draft, entry, state.mode.propertyId)
+      return withSession({ ...state, mode: { kind: 'main' } }, { ...state.session, draft })
+    }
     default:
       return state
   }
@@ -218,6 +248,15 @@ function applyEquipmentEditorBack(state: EquipmentEditorState): EquipmentEditorS
   }
   if (mode.kind === 'propertyCreate' && mode.origin === 'browse') {
     return { ...state, mode: { kind: 'propertyBrowse', draft: DEFAULT_BROWSE_DRAFT } }
+  }
+  if (mode.kind === 'propertyOnHit') {
+    return {
+      ...state,
+      mode:
+        mode.returnTo === 'propertyBrowse'
+          ? { kind: 'propertyBrowse', draft: DEFAULT_BROWSE_DRAFT }
+          : { kind: 'main' },
+    }
   }
   return { ...state, mode: { kind: 'main' } }
 }

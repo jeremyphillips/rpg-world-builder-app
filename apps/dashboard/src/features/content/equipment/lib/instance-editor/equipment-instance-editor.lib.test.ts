@@ -8,9 +8,11 @@ import type {
 } from '@rpg/contracts'
 
 import {
+  equipmentOnHitEffectSummarySegments,
   filterPresetMagicPropertiesForBrowse,
   overlappingMechanicalModifierTargets,
   presetPropertyBrowseChoice,
+  shouldShowEquipmentEffectsSummary,
 } from './equipment-instance-editor.lib'
 
 const emptyTotals: EquipmentEffectTotals = {
@@ -27,6 +29,29 @@ const enhancement = {
   appliesTo: ['weapon'],
   effects: [{ target: 'attack_roll', bonus: 1 }],
 } satisfies MagicPropertyDefinition
+
+const onHitProperty = {
+  id: 'on-hit-effects',
+  name: 'On-hit effects',
+  description: 'Apply additional effects on a hit.',
+  category: 'special',
+  appliesTo: ['weapon'],
+  effects: [],
+  configuration: { kind: 'on-hit' },
+} satisfies MagicPropertyDefinition
+
+const provider = (id: string) => {
+  if (id === enhancement.id) return enhancement
+  if (id === onHitProperty.id) return onHitProperty
+  if (id === 'returning') {
+    return {
+      ...onHitProperty,
+      id: 'returning',
+      name: 'Returning',
+    }
+  }
+  return undefined
+}
 
 function magicWithEnhancement(): ResolvedEquipmentMagicProperties {
   return {
@@ -142,20 +167,63 @@ describe('presetPropertyBrowseChoice', () => {
     magicProperties: [{ kind: 'preset', propertyId: 'plus-one' }],
   }
 
-  it('marks the current preset added and other presets as replacements', () => {
-    expect(presetPropertyBrowseChoice(draft, 'plus-one')).toEqual({
+  it('marks the current preset added and lets special presets add beside enhancement', () => {
+    expect(presetPropertyBrowseChoice(draft, 'plus-one', enhancement, provider)).toEqual({
       action: 'added',
       replacePropertyId: 'plus-one',
     })
-    expect(presetPropertyBrowseChoice(draft, 'returning')).toEqual({
-      action: 'replace',
-      replacePropertyId: 'plus-one',
-    })
+    expect(presetPropertyBrowseChoice(draft, 'returning', provider('returning'), provider)).toEqual(
+      {
+        action: 'add',
+      },
+    )
   })
 
   it('offers add when the item has no preset', () => {
-    expect(presetPropertyBrowseChoice({ equipmentId: 'longsword' }, 'plus-one')).toEqual({
+    expect(
+      presetPropertyBrowseChoice({ equipmentId: 'longsword' }, 'plus-one', enhancement, provider),
+    ).toEqual({
       action: 'add',
     })
+  })
+
+  it('adds on-hit beside an existing enhancement', () => {
+    expect(presetPropertyBrowseChoice(draft, onHitProperty.id, onHitProperty, provider)).toEqual({
+      action: 'add',
+    })
+  })
+})
+
+describe('equipmentOnHitEffectSummarySegments', () => {
+  it('formats resolved instance on-hit rows for the effects summary', () => {
+    const magic: ResolvedEquipmentMagicProperties = {
+      resolved: [
+        {
+          entry: {
+            kind: 'preset',
+            propertyId: onHitProperty.id,
+            onHit: {
+              effects: [
+                { kind: 'damage', roll: { dice: { count: 1, faces: 6 } }, damageType: 'fire' },
+                { kind: 'condition', conditionId: 'poisoned' },
+              ],
+            },
+          },
+          definition: onHitProperty,
+        },
+      ],
+      custom: [],
+      unresolved: [],
+      inapplicable: [],
+    }
+
+    expect(equipmentOnHitEffectSummarySegments(magic)).toEqual(['1d6 (Fire)', 'Poisoned condition'])
+    expect(
+      shouldShowEquipmentEffectsSummary({
+        draft: { equipmentId: 'longsword' },
+        magic,
+        totals: emptyTotals,
+      }),
+    ).toBe(true)
   })
 })

@@ -13,6 +13,7 @@ import type {
 } from '../../content/monster'
 import type { MagicPropertyDefinitionProvider } from '../../content/equipment/instance/magic-property'
 import { resolveEquipmentMagicProperties } from '../../content/equipment/instance/resolve-equipment-magic-properties'
+import { resolveEquipmentMagicPropertyOnHitEffects } from '../../content/equipment/instance/resolve-equipment-magic-property-on-hit-effects'
 import type { WeaponDamage } from '../../content/equipment/weapon-variant'
 import { effectEndSchema, type EffectEnd } from '../../primitives/mechanics/effect-end'
 import { type RollValue } from '../../primitives/mechanics/roll'
@@ -241,9 +242,10 @@ function propertyOnHitEffects(
   provider: MagicPropertyDefinitionProvider,
 ): { effect: unknown; propertyId: string }[] {
   const magic = resolveEquipmentMagicProperties(entry, item, provider)
-  return magic.resolved.flatMap(({ definition }) =>
-    effectList(definition.onHit).map((effect) => ({ effect, propertyId: definition.id })),
-  )
+  return resolveEquipmentMagicPropertyOnHitEffects(magic).map(({ effect, propertyId }) => ({
+    effect,
+    propertyId,
+  }))
 }
 
 // fallow-ignore-next-line complexity

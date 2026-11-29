@@ -10,16 +10,13 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/definitions/__schema1"
         },
         "name": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/definitions/__schema2"
         },
         "description": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/definitions/__schema3"
         },
         "category": {
           "type": "string",
@@ -30,57 +27,16 @@
           "description": "enhancement | special"
         },
         "appliesTo": {
-          "minItems": 1,
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "weapon",
-              "armor",
-              "shield"
-            ],
-            "description": "weapon | armor | shield"
-          }
+          "$ref": "#/definitions/__schema5"
         },
         "effects": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "target": {
-                "type": "string",
-                "enum": [
-                  "attack_roll",
-                  "damage_roll",
-                  "armor_class"
-                ],
-                "description": "attack_roll | damage_roll | armor_class"
-              },
-              "bonus": {
-                "type": "integer",
-                "minimum": -10,
-                "maximum": 10
-              }
-            },
-            "required": [
-              "target",
-              "bonus"
-            ],
-            "additionalProperties": false
-          }
+          "$ref": "#/definitions/__schema7"
         },
         "onHit": {
-          "type": "object",
-          "properties": {
-            "effects": {
-              "$ref": "#/definitions/__schema2"
-            }
-          },
-          "required": [
-            "effects"
-          ],
-          "additionalProperties": false
+          "$ref": "#/definitions/__schema8"
+        },
+        "configuration": {
+          "$ref": "#/definitions/__schema24"
         }
       },
       "required": [
@@ -95,6 +51,39 @@
     },
     "__schema1": {
       "type": "string",
+      "minLength": 1
+    },
+    "__schema2": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema3": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema4": {
+      "type": "string",
+      "enum": [
+        "enhancement",
+        "special"
+      ],
+      "description": "enhancement | special"
+    },
+    "__schema5": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "weapon",
+          "armor",
+          "shield"
+        ],
+        "description": "weapon | armor | shield"
+      }
+    },
+    "__schema6": {
+      "type": "string",
       "enum": [
         "weapon",
         "armor",
@@ -102,18 +91,58 @@
       ],
       "description": "weapon | armor | shield"
     },
-    "__schema2": {
+    "__schema7": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "enum": [
+              "attack_roll",
+              "damage_roll",
+              "armor_class"
+            ],
+            "description": "attack_roll | damage_roll | armor_class"
+          },
+          "bonus": {
+            "type": "integer",
+            "minimum": -10,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "target",
+          "bonus"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema8": {
+      "type": "object",
+      "properties": {
+        "effects": {
+          "$ref": "#/definitions/__schema9"
+        }
+      },
+      "required": [
+        "effects"
+      ],
+      "additionalProperties": false
+    },
+    "__schema9": {
       "minItems": 1,
       "type": "array",
       "items": {
-        "$ref": "#/definitions/__schema3"
+        "$ref": "#/definitions/__schema10"
       },
       "overlay": {
         "kind": "value-list",
         "ordered": true
       }
     },
-    "__schema3": {
+    "__schema10": {
       "oneOf": [
         {
           "type": "object",
@@ -122,10 +151,10 @@
               "type": "object",
               "properties": {
                 "dice": {
-                  "$ref": "#/definitions/__schema4"
+                  "$ref": "#/definitions/__schema11"
                 },
                 "flat": {
-                  "$ref": "#/definitions/__schema14"
+                  "$ref": "#/definitions/__schema21"
                 }
               },
               "additionalProperties": false,
@@ -144,7 +173,7 @@
               "description": "damage"
             },
             "description": {
-              "$ref": "#/definitions/__schema15"
+              "$ref": "#/definitions/__schema22"
             }
           },
           "required": [
@@ -279,7 +308,7 @@
               ]
             },
             "description": {
-              "$ref": "#/definitions/__schema15"
+              "$ref": "#/definitions/__schema22"
             },
             "replacesConditionId": {
               "allOf": [
@@ -334,14 +363,14 @@
         }
       ]
     },
-    "__schema4": {
+    "__schema11": {
       "type": "object",
       "properties": {
         "count": {
-          "$ref": "#/definitions/__schema5"
+          "$ref": "#/definitions/__schema12"
         },
         "faces": {
-          "$ref": "#/definitions/__schema6"
+          "$ref": "#/definitions/__schema13"
         }
       },
       "required": [
@@ -354,33 +383,33 @@
         "reason": "dice expression replaces wholesale"
       }
     },
-    "__schema5": {
+    "__schema12": {
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991
     },
-    "__schema6": {
+    "__schema13": {
       "anyOf": [
         {
-          "$ref": "#/definitions/__schema7"
+          "$ref": "#/definitions/__schema14"
         },
         {
-          "$ref": "#/definitions/__schema8"
+          "$ref": "#/definitions/__schema15"
         },
         {
-          "$ref": "#/definitions/__schema9"
+          "$ref": "#/definitions/__schema16"
         },
         {
-          "$ref": "#/definitions/__schema10"
+          "$ref": "#/definitions/__schema17"
         },
         {
-          "$ref": "#/definitions/__schema11"
+          "$ref": "#/definitions/__schema18"
         },
         {
-          "$ref": "#/definitions/__schema12"
+          "$ref": "#/definitions/__schema19"
         },
         {
-          "$ref": "#/definitions/__schema13"
+          "$ref": "#/definitions/__schema20"
         }
       ],
       "overlay": {
@@ -388,44 +417,44 @@
         "reason": "die face literal"
       }
     },
-    "__schema7": {
+    "__schema14": {
       "type": "number",
       "const": 4
     },
-    "__schema8": {
+    "__schema15": {
       "type": "number",
       "const": 6
     },
-    "__schema9": {
+    "__schema16": {
       "type": "number",
       "const": 8
     },
-    "__schema10": {
+    "__schema17": {
       "type": "number",
       "const": 10
     },
-    "__schema11": {
+    "__schema18": {
       "type": "number",
       "const": 12
     },
-    "__schema12": {
+    "__schema19": {
       "type": "number",
       "const": 20
     },
-    "__schema13": {
+    "__schema20": {
       "type": "number",
       "const": 100
     },
-    "__schema14": {
+    "__schema21": {
       "type": "integer",
       "minimum": -9007199254740991,
       "maximum": 9007199254740991
     },
-    "__schema15": {
+    "__schema22": {
       "type": "string",
       "minLength": 1
     },
-    "__schema16": {
+    "__schema23": {
       "type": "string",
       "enum": [
         "blinded",
@@ -445,6 +474,20 @@
         "unconscious"
       ],
       "description": "blinded | charmed | deafened | exhaustion | frightened | grappled | incapacitated | invisible | paralyzed | petrified | poisoned | prone | restrained | stunned | unconscious"
+    },
+    "__schema24": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "on-hit",
+          "description": "on-hit"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
     }
   }
 }

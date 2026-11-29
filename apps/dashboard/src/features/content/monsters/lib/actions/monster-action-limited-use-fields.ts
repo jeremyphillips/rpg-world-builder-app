@@ -1,14 +1,10 @@
 import { REST_KIND_ENTRIES, REST_KINDS, PROFICIENCY_BONUS_TERM } from '@rpg/contracts'
-import type { ArrayConfig, FormItem } from '@rpg/ui/form'
+import type { FormItem } from '@rpg/ui/form'
 
-import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
-import { orderedEffectFormFields } from '../../../lib/forms/mechanics/ordered-effect-form-fields'
 import { vocabularyFieldLabel } from '@/features/vocabulary'
 import {
   MONSTER_LIMIT_RECHARGES_ON_LABEL,
   monsterLimitRechargesOnHint,
-  MONSTER_ON_HIT_HINT,
-  MONSTER_ON_HIT_LEGEND,
 } from '../monster-form-labels'
 
 function limitVisibility(kind: 'uses' | 'recharge') {
@@ -119,12 +115,4 @@ export function monsterActionLimitedUseFields(options?: { addDisabled?: boolean 
       },
     },
   ]
-}
-
-export function monsterActionOnHitFields(ctx: ContentFormCtx): ArrayConfig {
-  return orderedEffectFormFields({
-    ctx,
-    arrayName: 'onHit.effects',
-    heading: { label: MONSTER_ON_HIT_LEGEND, hint: MONSTER_ON_HIT_HINT },
-  })
 }

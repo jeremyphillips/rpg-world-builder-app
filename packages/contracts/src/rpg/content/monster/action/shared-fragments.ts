@@ -1,10 +1,5 @@
 import { z } from 'zod'
 
-import { overlayOrderedList } from '../../lib/system-overlay/overlay-presets'
-
-import { effectEndSchema } from '../../../primitives/mechanics/effect-end'
-import { damageTypeIdSchema } from '../../../vocab/damage'
-import { weaponDamageDraftSchema } from '../../equipment/weapon-variant'
 import { resolutionTargetRequirementsSchema } from '../../lib/resolution/target-requirements'
 
 export type MonsterActionMode = 'published' | 'draft'
@@ -24,32 +19,6 @@ export const NATURAL_WEAPON_PROPERTIES = ['finesse'] as const
 export const naturalWeaponPropertySchema = z.enum(NATURAL_WEAPON_PROPERTIES)
 
 export const attackModes = ['melee', 'ranged'] as const
-
-const draftEffectDescriptionSchema = z.string().optional()
-
-const attackOnHitDraftEffectSchema = z.discriminatedUnion('kind', [
-  z.object({
-    kind: z.literal('damage'),
-    roll: weaponDamageDraftSchema.optional(),
-    damageType: damageTypeIdSchema.optional(),
-    description: draftEffectDescriptionSchema,
-  }),
-  z.object({
-    kind: z.literal('condition'),
-    conditionId: z.string().optional(),
-    end: effectEndSchema.optional(),
-    description: draftEffectDescriptionSchema,
-    replacesConditionId: z.string().optional(),
-  }),
-  z.object({
-    kind: z.literal('note'),
-    description: draftEffectDescriptionSchema,
-  }),
-])
-
-export const attackOnHitDraftSchema = z.object({
-  effects: overlayOrderedList(attackOnHitDraftEffectSchema).optional(),
-})
 
 export {
   multiattackDraftStepSchema,

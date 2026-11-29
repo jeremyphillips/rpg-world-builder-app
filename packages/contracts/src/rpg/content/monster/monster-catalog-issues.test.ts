@@ -338,7 +338,7 @@ describe('collectMonsterCatalogIssues', () => {
         canBeCastAsRitual: false,
       } as SpellCastingTime,
     } as Spell
-    const spellRow = { kind: 'spell', spells: [{ spellId: spell.id }] }
+    const spellRow = { id: 'spell', kind: 'spell' as const, spells: [{ spellId: spell.id }] }
     const body =
       section === 'legendaryActions'
         ? {
@@ -379,7 +379,7 @@ describe('collectMonsterCatalogIssues', () => {
         actions: [
           {
             id: 'frightening-gaze',
-            kind: 'spell',
+            kind: 'spell' as const,
             spells: [{ spellId: fearSpell.id }],
           },
         ],

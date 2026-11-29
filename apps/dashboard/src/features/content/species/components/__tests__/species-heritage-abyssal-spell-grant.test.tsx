@@ -71,7 +71,9 @@ describe('SpeciesHeritageTab fiendish legacy spell references', () => {
   it('shows unknown-spell copy for a bogus grant id when the catalog is authoritative', async () => {
     const user = userEvent.setup()
     const heritageWithBogusSpell = structuredClone(tieflingHeritage)
-    const abyssal = heritageWithBogusSpell?.options?.find((option) => /abyssal/i.test(option.name))
+    const abyssal = heritageWithBogusSpell?.options?.find((option) =>
+      /abyssal/i.test(option.name ?? ''),
+    )
     expect(abyssal).toBeDefined()
     if (!abyssal) throw new Error('expected abyssal heritage option')
     const spellGrant = abyssal.grants?.find((grant) => grant.grantType === 'spells')

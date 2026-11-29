@@ -114,7 +114,7 @@ function loadTieflingEdit() {
 }
 
 function renderTieflingEditPersistHarness() {
-  const { loaded, schema, allTabs, resolverFields, formKey } = loadTieflingEdit()
+  const { entity, loaded, schema, allTabs, resolverFields, formKey } = loadTieflingEdit()
 
   function Harness() {
     const producerBinding = useContentFormSubmitProducerBinding()
@@ -134,7 +134,7 @@ function renderTieflingEditPersistHarness() {
           values,
           form,
           inputCtx: {
-            creatureTypeVocabulary: loaded.layoutCtx.creatureTypeVocabulary,
+            entity,
           },
           validationIntent: 'publish',
           operation: 'update',

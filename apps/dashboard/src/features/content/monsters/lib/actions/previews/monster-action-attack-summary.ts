@@ -30,6 +30,7 @@ import {
 
 import { vocabularyFieldLabel } from '@/features/vocabulary'
 
+import { EFFECT_NOTE_LABEL } from '../../../../lib/effects/effect-authoring-copy'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import {
   monsterEquipmentCatalog,
@@ -43,7 +44,6 @@ import {
   MONSTER_ACTION_ATTACK_PREVIEW_ATTACK_LABEL,
   MONSTER_ACTION_ATTACK_PREVIEW_DAMAGE_LABEL,
   MONSTER_ACTION_ATTACK_PREVIEW_EXTRA_LABEL,
-  MONSTER_ON_HIT_NOTE_LABEL,
   MONSTER_ACTION_ATTACK_PREVIEW_PROPERTIES_LABEL,
   MONSTER_ACTION_ATTACK_PREVIEW_RANGE_LABEL,
   MONSTER_ACTION_ATTACK_PREVIEW_REACH_LABEL,
@@ -361,7 +361,7 @@ function onHitPreviewRow(
   }
   return {
     id: `on-hit-${index}`,
-    label: MONSTER_ON_HIT_NOTE_LABEL,
+    label: EFFECT_NOTE_LABEL,
     primary: effect.description,
   }
 }

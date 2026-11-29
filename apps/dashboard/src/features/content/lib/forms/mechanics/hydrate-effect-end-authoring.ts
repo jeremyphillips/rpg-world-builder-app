@@ -14,11 +14,11 @@ export function hydrateConditionEffectEndRow(
   return { ...row, effectEndOption: option }
 }
 
-export function hydrateOnHitInAction<T extends Record<string, unknown>>(action: T): T {
-  const onHit = action.onHit
-  if (!isRecord(onHit) || !Array.isArray(onHit.effects)) return action
+export function hydrateOnHitEffects<T extends Record<string, unknown>>(value: T): T {
+  const onHit = value.onHit
+  if (!isRecord(onHit) || !Array.isArray(onHit.effects)) return value
   return {
-    ...action,
+    ...value,
     onHit: {
       ...onHit,
       effects: onHit.effects.map((row) =>
@@ -26,6 +26,10 @@ export function hydrateOnHitInAction<T extends Record<string, unknown>>(action: 
       ),
     },
   }
+}
+
+export function hydrateOnHitInAction<T extends Record<string, unknown>>(action: T): T {
+  return hydrateOnHitEffects(action)
 }
 
 export function hydrateOnHitInActionList<T extends Record<string, unknown>>(
