@@ -308,13 +308,16 @@ describe('MonsterTraitsEditor', () => {
       ...seed,
       traits: published.traits,
     }) as MonsterFormValues
-    const light = roundTrip.traits?.find((trait) => trait.templateId === 'light-sensitivity')
+    const light = roundTrip.traits?.find(
+      (trait) => 'templateId' in trait && trait.templateId === 'light-sensitivity',
+    )
     expect(light).toMatchObject({
       templateId: 'light-sensitivity',
       config: { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] },
     })
+    expect(light).toBeDefined()
     const facing = resolveTraitStatBlockRulesFacingForFormRow({
-      row: light,
+      row: light!,
       monster: { name: 'Kobold Warrior', movement: [{ mode: 'walk', feet: 30 }] },
     })
     expect(facing?.proseText).toContain('sunlight')
@@ -606,7 +609,9 @@ describe('form value lifecycle (reproduce-mounted)', () => {
         damageTypeId: 'fire',
         damageRoll: { dice: { count: 2 } },
       })
-      expect(row?.damageRoll?.dice?.faces).toBeUndefined()
+      if (row && 'damageRoll' in row && row.preset === 'grapple-damage') {
+        expect(row.damageRoll?.dice?.faces).toBeUndefined()
+      }
     })
 
     const facing = resolveMonsterTraitDraftFacing({

@@ -1,4 +1,5 @@
 import {
+  completeAuthoringRoll,
   resolutionEffectIdSchema,
   type ResolutionEffect,
   type ResolutionEffectId,
@@ -59,7 +60,7 @@ export function effectToForm(effect: ResolutionEffect): ResolutionEffectFormItem
 }
 
 export function effectToStored(effect: ResolutionEffectFormItem): ResolutionEffect | undefined {
-  const roll = normalizeRollFormValue(effect.roll as RollFormShape)
+  const roll = completeAuthoringRoll(normalizeRollFormValue(effect.roll as RollFormShape))
   if (!roll) return undefined
 
   switch (effect.kind) {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { AuthoringRollPartial } from '../../primitives/mechanics/parse-authoring-roll'
 import type { CreatureTraitFormatRow } from './format-configurable-trait'
 import { formatConfigurableCreatureTrait } from './format-configurable-trait'
 import { formatConfigurableCreatureTraitName } from './format-configurable-trait-name'
@@ -126,7 +127,7 @@ describe('formatConfigurableCreatureTrait', () => {
         preset: 'grapple-damage',
         relationships: ['grappling'],
         damageTypeId: 'fire',
-        damageRoll: { dice: { count: 2 } },
+        damageRoll: { dice: { count: 2 } } satisfies AuthoringRollPartial,
       }),
     ).toBeUndefined()
   })
@@ -147,10 +148,10 @@ describe('formatConfigurableCreatureTrait', () => {
       formatConfigurableCreatureTrait(subject, {
         preset: 'damage-aura',
         emanationFeet: 10,
-        timing: 'start-of-turn',
+        timing: 'start',
         affected: 'each',
         damageTypeId: 'fire',
-        damageRoll: { dice: { count: 2 } },
+        damageRoll: { dice: { count: 2 } } satisfies AuthoringRollPartial,
       }),
     ).toBeUndefined()
   })

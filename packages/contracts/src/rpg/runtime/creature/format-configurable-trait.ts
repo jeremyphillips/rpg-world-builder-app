@@ -19,7 +19,10 @@ import {
 } from '../../content/creature/trait-duration'
 import { getCreatureTraitVocabularyEntry } from '../../vocab/creature/trait-vocabulary'
 import { getDamageTypeLabel } from '../../vocab/damage/vocabulary'
-import { completeAuthoringRoll } from '../../primitives/mechanics/parse-authoring-roll'
+import {
+  completeAuthoringRoll,
+  type AuthoringRollPartial,
+} from '../../primitives/mechanics/parse-authoring-roll'
 import { resolveStatBlockDamagePart } from '../../primitives/mechanics/stat-block-average'
 import { formatStatBlockDamageComponent } from '../monster/format-stat-block-damage'
 import { formatStatBlockSaveOutcomesProse } from '../monster/format-stat-block-save-outcomes'
@@ -79,7 +82,7 @@ export type CreatureTraitFormatRow = {
   speedReductionFeet?: number
   timing?: 'start' | 'end'
   affected?: 'each' | 'choice'
-  damageRoll?: RollValue
+  damageRoll?: RollValue | AuthoringRollPartial
   relationships?: readonly GrappleDamageRelationship[]
   passageWidth?: Distance
   occupiedSpace?: 'any' | 'enemy'

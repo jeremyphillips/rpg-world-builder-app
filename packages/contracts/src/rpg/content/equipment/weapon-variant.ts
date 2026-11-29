@@ -89,7 +89,7 @@ export const weaponDamageDraftSchema = overlayAtomic(
     ),
     flat: z.number().int().optional(),
     flatOperator: z.enum(ROLL_FLAT_OPERATORS).optional(),
-    flatAmount: z.coerce.number().int().min(0).optional(),
+    flatAmount: z.number().int().min(0).optional(),
   }),
   'draft weapon damage roll',
 )

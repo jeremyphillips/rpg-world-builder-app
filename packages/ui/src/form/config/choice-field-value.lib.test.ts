@@ -34,9 +34,8 @@ describe('choice-field-value.lib', () => {
 
   it('persists string[] emissions for multi-select combobox and chips', () => {
     expect(persistChoiceFieldValue(true, ['acid', 'fire'])).toEqual(['acid', 'fire'])
-    expect(persistChoiceFieldValue(true, ['grappling', 0, 'grappled-by'])).toEqual([
-      'grappling',
-      'grappled-by',
-    ])
+    expect(
+      persistChoiceFieldValue(true, ['grappling', 0, 'grappled-by'] as unknown as string[]),
+    ).toEqual(['grappling', 'grappled-by'])
   })
 })

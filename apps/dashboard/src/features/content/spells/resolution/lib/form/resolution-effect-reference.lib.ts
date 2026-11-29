@@ -1,5 +1,6 @@
 import {
   buildAtomicEffectDisplayFromParts,
+  completeAuthoringRoll,
   formatAtomicEffectDisplayTitle,
   formatResolutionAvailabilityReason,
   isEffectKindAllowedForTarget,
@@ -42,7 +43,7 @@ function buildDisplayFromResolutionEffect(
   effect: ResolutionEffectFormItem,
   options: ResolveEffectReferenceOptions,
 ): AtomicEffectDisplay {
-  const roll = normalizeRollFormValue(effect.roll as RollFormShape)
+  const roll = completeAuthoringRoll(normalizeRollFormValue(effect.roll as RollFormShape))
 
   return buildAtomicEffectDisplayFromParts(
     {

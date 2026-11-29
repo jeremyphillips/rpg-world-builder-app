@@ -9,7 +9,6 @@ import {
   isMonsterActionAttackKind,
   isMultiattackUseClause,
   parseAuthoringRoll,
-  type MonsterActionDraft,
   monsterActionSectionRows,
   monsterRichTextIsEmpty,
   monsterReferencedActionIds,
@@ -18,6 +17,7 @@ import {
   type FacingReason,
   type Monster,
   type MonsterAction,
+  type MonsterActionDraft,
   type MonsterActionAttackProfile,
   type MonsterBonusAction,
   type MonsterLegendaryAction,
@@ -26,6 +26,7 @@ import {
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { resolveMonsterActionAttackPreviewReason } from '../actions/previews/monster-action-attack-summary'
+import { monsterFormSectionRows } from '../actions/monster-action-section-access'
 import type { MonsterActionSection } from '../actions/references/monster-action-equipment-references'
 import {
   monsterArmorClassRules,
@@ -234,7 +235,9 @@ function rawFormActionRow(
   section: MonsterActionSection,
   actionId: string,
 ): MonsterActionDraft | undefined {
-  return values[section]?.find((row) => row.id === actionId)
+  return monsterFormSectionRows(values, section).find((row) => row.id === actionId) as
+    | MonsterActionDraft
+    | undefined
 }
 
 function formAttackDamageRollIsComplete(

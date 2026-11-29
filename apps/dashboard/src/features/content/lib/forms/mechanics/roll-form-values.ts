@@ -1,6 +1,5 @@
 import {
   dieFaceSchema,
-  joinSignedRollFlat,
   parseAuthoringRoll,
   ROLL_FLAT_OPERATORS,
   splitSignedRollFlat,

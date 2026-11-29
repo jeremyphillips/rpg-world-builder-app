@@ -1,4 +1,5 @@
 import * as contracts from '@rpg/contracts'
+import type { AuthoringRollPartial } from '@rpg/contracts'
 import { describe, expect, it, vi } from 'vitest'
 
 import { normalizeMonsterFormValues } from './normalize-monster-form-values'
@@ -139,10 +140,10 @@ describe('normalizeMonsterFormValues', () => {
         {
           id: 'barbs',
           preset: 'grapple-damage',
-          damageRoll: { dice: { count: 2 } },
+          damageRoll: { dice: { count: 2 } } satisfies AuthoringRollPartial,
           damageTypeId: 'fire',
         },
-      ],
+      ] as MonsterFormValues['traits'],
       actions: [
         {
           id: 'slash',

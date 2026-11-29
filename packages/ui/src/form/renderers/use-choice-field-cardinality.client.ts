@@ -16,7 +16,7 @@ export function useChoiceFieldCardinalityBinding(
   emptyValue: string | string[],
 ): {
   value: string | string[]
-  onChange: (next: string | string[]) => void
+  onChange: (next: string | string[] | undefined) => void
   onBlur: ControllerRenderProps<FieldValues, string>['onBlur']
 } {
   const value = useMemo(
@@ -32,7 +32,7 @@ export function useChoiceFieldCardinalityBinding(
   }, [emptyValue, field, multiple])
 
   const onChange = useCallback(
-    (next: string | string[]) => {
+    (next: string | string[] | undefined) => {
       field.onChange(persistChoiceFieldValue(multiple, next))
     },
     [field, multiple],

@@ -484,7 +484,9 @@ describe('form value lifecycle (reproduce-mounted)', () => {
         kind: 'damage',
         roll: { dice: { count: 2 } },
       })
-      expect(effect?.roll?.dice?.faces).toBeUndefined()
+      if (effect?.kind === 'damage') {
+        expect(effect.roll?.dice?.faces).toBeUndefined()
+      }
     })
 
     const values = formRef.current!.getValues()

@@ -128,7 +128,7 @@ describe('resolveTraitStatBlockRulesFacing', () => {
   it('omits grapple damage prose until relationships, roll, and damage type are set', () => {
     const monster = {
       name: 'Barbed Devil',
-      movement: [{ mode: 'walk', feet: 30 }],
+      movement: [{ mode: 'walk' as const, feet: 30 as const }],
     }
     const sparse = resolveTraitStatBlockRulesFacingForFormRow({
       row: {
