@@ -1,5 +1,6 @@
-import type { EquipmentEffectTarget } from '@rpg/contracts'
-import type { EquipmentInstance } from '@rpg/contracts'
+import type { AttackOnHitDraft, EquipmentEffectTarget, EquipmentInstance } from '@rpg/contracts'
+
+import type { PropertyOnHitFormValues } from './equipment-property-on-hit-draft.lib'
 
 export type EquipmentEditorScope = 'one' | 'all'
 
@@ -39,6 +40,12 @@ export type EquipmentEditorMode =
       draft: CustomPropertyDraft
       origin: 'browse' | 'direct' | 'existing'
     }
+  | {
+      kind: 'propertyOnHit'
+      propertyId: string
+      formValues: PropertyOnHitFormValues
+      returnTo: 'main' | 'propertyBrowse'
+    }
 
 export type EquipmentEditorState = {
   session: EquipmentEditorSession
@@ -62,7 +69,8 @@ export type EquipmentEditorAction =
     }
   | { type: 'commitPresetProperty'; propertyId: string; replacePropertyId?: string }
   | { type: 'commitCustomProperty'; draft: CustomPropertyDraft; replaceCustomId?: string }
-  | { type: 'openPropertyOnHit'; propertyId: string }
+  | { type: 'openPropertyOnHit'; propertyId: string; returnTo?: 'main' | 'propertyBrowse' }
+  | { type: 'commitPropertyOnHit'; formValues: PropertyOnHitFormValues }
   | { type: 'removeMagicProperty'; id: string; kind: 'preset' | 'custom' }
   | { type: 'back' }
   | { type: 'cancelSubMode' }

@@ -19,7 +19,9 @@ import {
   EQUIPMENT_INSTANCE_EDITOR_REMOVE_PROPERTY_LABEL,
   EQUIPMENT_INSTANCE_EDITOR_SAVE_ADJUSTMENT_LABEL,
   EQUIPMENT_INSTANCE_EDITOR_SAVE_PROPERTY_LABEL,
+  EQUIPMENT_INSTANCE_EDITOR_SAVE_ON_HIT_PROPERTY_LABEL,
 } from '../../lib/instance-editor/equipment-instance-editor-form-labels'
+import { EQUIPMENT_PROPERTY_ON_HIT_FORM_ID } from './equipment-instance-editor-property-on-hit-body'
 
 type EditorDispatch = Dispatch<EquipmentEditorAction>
 
@@ -162,6 +164,23 @@ function PropertyBrowseFooter({ dispatch }: { dispatch: EditorDispatch }) {
   )
 }
 
+function PropertyOnHitFooter() {
+  return (
+    <Button type="submit" form={EQUIPMENT_PROPERTY_ON_HIT_FORM_ID}>
+      {EQUIPMENT_INSTANCE_EDITOR_SAVE_ON_HIT_PROPERTY_LABEL}
+    </Button>
+  )
+}
+
+function PropertyOnHitFooterBar({ dispatch }: { dispatch: EditorDispatch }) {
+  return (
+    <>
+      <SubmodeCancelButton dispatch={dispatch} />
+      <PropertyOnHitFooter />
+    </>
+  )
+}
+
 function PropertyCreateFooter({
   mode,
   dispatch,
@@ -219,5 +238,7 @@ export function EquipmentInstanceEditorFooter({
       return <PropertyBrowseFooter dispatch={dispatch} />
     case 'propertyCreate':
       return <PropertyCreateFooter mode={mode} dispatch={dispatch} />
+    case 'propertyOnHit':
+      return <PropertyOnHitFooterBar dispatch={dispatch} />
   }
 }

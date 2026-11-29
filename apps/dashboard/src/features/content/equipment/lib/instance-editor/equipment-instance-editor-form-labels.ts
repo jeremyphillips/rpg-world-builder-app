@@ -27,6 +27,8 @@ export const EQUIPMENT_INSTANCE_EDITOR_EDIT_ADJUSTMENT_TITLE = 'Edit adjustment'
 export const EQUIPMENT_INSTANCE_EDITOR_ADD_MAGIC_PROPERTY_TITLE = 'Add magic property'
 export const EQUIPMENT_INSTANCE_EDITOR_EDIT_CUSTOM_PROPERTY_TITLE = 'Edit custom property'
 export const EQUIPMENT_INSTANCE_EDITOR_CREATE_CUSTOM_PROPERTY_TITLE = 'Create custom property'
+export const EQUIPMENT_INSTANCE_EDITOR_CONFIGURE_ON_HIT_PROPERTY_TITLE = 'Configure on-hit effects'
+export const EQUIPMENT_INSTANCE_EDITOR_EDIT_ON_HIT_PROPERTY_TITLE = 'Edit on-hit effects'
 
 export const EQUIPMENT_INSTANCE_EDITOR_SAVE_ADJUSTMENT_LABEL = 'Save adjustment'
 export const EQUIPMENT_INSTANCE_EDITOR_REMOVE_ADJUSTMENT_LABEL = 'Remove adjustment'
@@ -35,6 +37,7 @@ export const EQUIPMENT_INSTANCE_EDITOR_CREATE_CUSTOM_PROPERTY_ACTION_LABEL =
 export const EQUIPMENT_INSTANCE_EDITOR_REMOVE_PROPERTY_LABEL = 'Remove property'
 export const EQUIPMENT_INSTANCE_EDITOR_SAVE_PROPERTY_LABEL = 'Save property'
 export const EQUIPMENT_INSTANCE_EDITOR_CREATE_PROPERTY_LABEL = 'Create property'
+export const EQUIPMENT_INSTANCE_EDITOR_SAVE_ON_HIT_PROPERTY_LABEL = 'Save on-hit effects'
 
 export const EQUIPMENT_INSTANCE_EDITOR_EQUIPPED_LABEL = EQUIPMENT_INSTANCE_EQUIPPED_STATUS_LABEL
 export const EQUIPMENT_INSTANCE_EDITOR_EQUIPPED_HINT =
@@ -163,6 +166,14 @@ export function equipmentInstanceEditorModeTitle(state: EquipmentEditorState): s
       return state.mode.draft.customId
         ? EQUIPMENT_INSTANCE_EDITOR_EDIT_CUSTOM_PROPERTY_TITLE
         : EQUIPMENT_INSTANCE_EDITOR_CREATE_CUSTOM_PROPERTY_TITLE
+    case 'propertyOnHit': {
+      const inSession = (state.session.draft.magicProperties ?? []).some(
+        (row) => row.kind === 'preset' && row.propertyId === state.mode.propertyId,
+      )
+      return inSession
+        ? EQUIPMENT_INSTANCE_EDITOR_EDIT_ON_HIT_PROPERTY_TITLE
+        : EQUIPMENT_INSTANCE_EDITOR_CONFIGURE_ON_HIT_PROPERTY_TITLE
+    }
     default:
       return EQUIPMENT_INSTANCE_EDITOR_MAIN_FALLBACK_TITLE
   }
@@ -177,6 +188,10 @@ export function equipmentInstanceEditorBackTargetLabel(state: EquipmentEditorSta
       return EQUIPMENT_INSTANCE_EDITOR_ADD_MAGIC_PROPERTY_TITLE
     case 'propertyCreate':
       return state.mode.origin === 'browse'
+        ? EQUIPMENT_INSTANCE_EDITOR_ADD_MAGIC_PROPERTY_TITLE
+        : EQUIPMENT_INSTANCE_EDITOR_MAIN_FALLBACK_TITLE
+    case 'propertyOnHit':
+      return state.mode.returnTo === 'propertyBrowse'
         ? EQUIPMENT_INSTANCE_EDITOR_ADD_MAGIC_PROPERTY_TITLE
         : EQUIPMENT_INSTANCE_EDITOR_MAIN_FALLBACK_TITLE
     case 'main':
