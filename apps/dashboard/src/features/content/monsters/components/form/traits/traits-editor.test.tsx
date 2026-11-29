@@ -284,8 +284,8 @@ describe('MonsterTraitsEditor', () => {
       />,
     )
     await user.click(screen.getAllByRole('button', { name: /Sunlight Sensitivity/ })[0]!)
-    expect(screen.getByText('D20 Test')).toBeInTheDocument()
-    await user.click(screen.getByText('D20 Test'))
+    expect(screen.getByText('All D20 Tests')).toBeInTheDocument()
+    await user.click(screen.getByText('All D20 Tests'))
     await waitFor(() => {
       expect(formRef.current?.getValues('traits.0.config.rollTargets')).toEqual([
         'attack',
