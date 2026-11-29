@@ -69,7 +69,8 @@ import {
   MonsterSpellEntryCard,
 } from '../../../components/form/spells/spell-entry-card'
 import { MonsterSpellFrequencySlot } from '../../../components/form/slots/spells/frequency.slot'
-import { monsterAbilitySourceDependent, monsterActionSaveSection } from './save-authoring'
+import { monsterAbilitySourceDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
+import { monsterActionSaveSection } from './save-authoring'
 
 function meleeVisibility(name: 'mode' | 'modes'): FieldVisibility {
   return {
@@ -210,6 +211,14 @@ function monsterActionBonusSourceDependent(namePrefix: string, currentActionId: 
         ],
       },
     ],
+    renderCastingAbility: ({ name, sourcePath }) => (
+      <MonsterActionCastingAbilityField
+        name={name}
+        currentActionId={currentActionId}
+        required
+        preview={sourcePath === 'bonusSource' ? 'attack-bonus' : 'save-dc'}
+      />
+    ),
   })
 }
 

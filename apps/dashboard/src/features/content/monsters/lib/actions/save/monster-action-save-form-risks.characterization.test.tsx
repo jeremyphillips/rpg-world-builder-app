@@ -7,7 +7,11 @@
 import { useEffect } from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { planLinkedEffectRemove, resolutionEffectIdSchema } from '@rpg/contracts'
+import {
+  getResolutionOutcomeResultLabel,
+  planLinkedEffectRemove,
+  resolutionEffectIdSchema,
+} from '@rpg/contracts'
 import { FormItems, getArrayFieldMutators } from '@rpg/ui/form'
 import {
   FormProvider,
@@ -25,7 +29,6 @@ import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../../lib/forms/mechanics/sa
 import {
   MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL,
   MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-  MONSTER_SAVE_FAILED_LEGEND,
   MONSTER_SAVE_FAILURE_OR_SUCCESS_NOTE_LABEL,
 } from '../../monster-form-labels'
 import { monsterFormTestValues } from '../../monster-form-test-values'
@@ -234,7 +237,7 @@ async function waitForMountedDamageLibrary(
 
 async function expandFailedSaveDamageRows(user: ReturnType<typeof userEvent.setup>) {
   const failedGroup = screen.getByRole('group', {
-    name: new RegExp(MONSTER_SAVE_FAILED_LEGEND, 'i'),
+    name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
   })
   const damageHeaders = within(failedGroup).getAllByRole('button', {
     name: /Expand Damage/i,
@@ -367,7 +370,7 @@ describe('monster save form risks (Phase 2 characterization)', () => {
       await expandFailedSaveDamageRows(user)
 
       const failedList = screen.getByRole('group', {
-        name: new RegExp(MONSTER_SAVE_FAILED_LEGEND, 'i'),
+        name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
       })
       const damageTypes = within(failedList)
         .getAllByRole('combobox')
@@ -398,7 +401,7 @@ describe('owner damage row remove (Phase 7)', () => {
     await expandFailedSaveDamageRows(user)
 
     const failedList = screen.getByRole('group', {
-      name: new RegExp(MONSTER_SAVE_FAILED_LEGEND, 'i'),
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
     })
     const removeButtons = within(failedList).getAllByRole('button', { name: /^Remove Damage/i })
     await user.click(removeButtons[0]!)

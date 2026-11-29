@@ -17,8 +17,6 @@ import {
   getCreatureLanguageFluencyLabel,
   getMonsterReactionFieldLabel,
   getMonsterTraitSectionLabel,
-  getResolutionOutcomeResultLabel,
-  getResolutionRepeatSaveFailureTierLabel,
   getProficiencyDomainCollectionLabel,
   joinNaturalList,
   getProficiencyGrantCompactAddLabel,
@@ -588,12 +586,6 @@ export function formatMonsterActionMultiattackPreviewConfigureHint(fieldLabel: s
   const kindNoun = getTermSentenceForm(MONSTER_ACTION_KIND_ENTRIES.multiattack, 1)
   return `Configure ${fieldLabel} to preview this ${kindNoun}.`
 }
-export const MONSTER_SAVE_FAILED_LEGEND = getResolutionOutcomeResultLabel('failed-save')
-export const MONSTER_SAVE_SUCCESSFUL_LEGEND = getResolutionOutcomeResultLabel('successful-save')
-export const MONSTER_SAVE_FIRST_FAILURE_LEGEND =
-  getResolutionRepeatSaveFailureTierLabel('firstFailure')
-export const MONSTER_SAVE_SECOND_FAILURE_LEGEND =
-  getResolutionRepeatSaveFailureTierLabel('secondFailure')
 export const MONSTER_SAVE_REPEAT_ADD_LABEL = 'Repeat save'
 export const MONSTER_SAVE_REPEAT_ELIGIBILITY_LABEL = 'Eligibility note'
 export const MONSTER_SAVE_OUTCOME_DISCLOSURE_LABEL = 'Save outcome'

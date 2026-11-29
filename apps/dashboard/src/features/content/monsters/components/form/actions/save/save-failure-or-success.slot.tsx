@@ -22,16 +22,23 @@ import {
 } from '../../../../lib/actions/save/monster-action-save-outcomes'
 import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/monster-form-write-options'
 
-export function MonsterActionSaveFailureOrSuccessField({ namePrefix }: { namePrefix: string }) {
+export type SaveFailureOrSuccessFieldProps = {
+  outcomesPath: string
+  controlIdPrefix: string
+}
+
+export function SaveFailureOrSuccessField({
+  outcomesPath,
+  controlIdPrefix,
+}: SaveFailureOrSuccessFieldProps) {
   const controlSize = useFieldControlSize()
   const { message } = useSlotIssues()
   const { setValue } = useFormContext()
-  const path = saveOutcomesPath(namePrefix)
-  const outcomes = readMonsterSaveOutcomes(useWatch({ name: path }))
+  const outcomes = readMonsterSaveOutcomes(useWatch({ name: outcomesPath }))
   const existing = outcomes.find((outcome) => outcome.result === 'failed-or-successful-save')
   const [open, setOpen] = useState(existing != null)
   const expanded = open || existing != null
-  const fieldId = `${namePrefix.replaceAll('.', '-')}-failure-or-success`
+  const fieldId = `${controlIdPrefix}-failure-or-success`
   const actions = resolveOptionalDisclosureActions({
     intent: 'add',
     subject: 'save outcome',
@@ -50,7 +57,7 @@ export function MonsterActionSaveFailureOrSuccessField({ namePrefix }: { namePre
         if (next && !existing) {
           const slotted = ensureMonsterSaveOutcomeSlots(outcomes)
           setValue(
-            path,
+            outcomesPath,
             [
               ...slotted,
               { result: 'failed-or-successful-save', effects: [] },
@@ -62,7 +69,7 @@ export function MonsterActionSaveFailureOrSuccessField({ namePrefix }: { namePre
       onRemove={() => {
         setOpen(false)
         setValue(
-          path,
+          outcomesPath,
           withMonsterSaveFailureOrSuccessOutcome(outcomes, ''),
           MONSTER_FORM_WRITE_OPTIONS,
         )
@@ -80,12 +87,22 @@ export function MonsterActionSaveFailureOrSuccessField({ namePrefix }: { namePre
         value={monsterSaveFailureOrSuccessNote(outcomes)}
         onChange={(event) => {
           setValue(
-            path,
+            outcomesPath,
             withMonsterSaveFailureOrSuccessOutcome(outcomes, event.target.value),
             MONSTER_FORM_WRITE_OPTIONS,
           )
         }}
       />
     </OptionalFieldDisclosure>
+  )
+}
+
+export function MonsterActionSaveFailureOrSuccessField({ namePrefix }: { namePrefix: string }) {
+  const outcomesPath = saveOutcomesPath(namePrefix)
+  return (
+    <SaveFailureOrSuccessField
+      outcomesPath={outcomesPath}
+      controlIdPrefix={namePrefix.replaceAll('.', '-')}
+    />
   )
 }

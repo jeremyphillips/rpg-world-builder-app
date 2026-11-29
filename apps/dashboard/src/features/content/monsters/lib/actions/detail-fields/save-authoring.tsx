@@ -1,12 +1,8 @@
-import { ABILITY_IDS, getAbilityLabel } from '@rpg/contracts'
-import type {
-  FieldConfig,
-  FieldSeparator,
-  FieldVisibility,
-  FormHeadingScale,
-  FormItem,
-  SelectFieldConfig,
-} from '@rpg/ui/form'
+import {
+  getResolutionOutcomeResultLabel,
+  getResolutionRepeatSaveFailureTierLabel,
+} from '@rpg/contracts'
+import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import { buildActiveCreatureTypeFieldOptions } from '@/features/vocabulary'
 
@@ -16,23 +12,18 @@ import {
   resolutionOccupantRequirementsFields,
   resolutionTargetAuthoringFields,
 } from '../../../../lib/forms/fields/resolution-target-authoring-fields'
+import { monsterAbilitySourceDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
+import { saveAbilityField } from '../../../../lib/forms/mechanics/save-ability-field'
 import {
-  SAVING_THROW_ABILITY_HINT,
   SAVING_THROW_ABILITY_LABEL,
   SAVING_THROW_DC_SOURCE_LABEL,
   SAVING_THROW_SECTION_LEGEND,
   SAVING_THROW_SPELLCASTING_HINT,
 } from '../../../../lib/forms/mechanics/saving-throw-field-copy'
 import {
-  MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL,
-  MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL,
   MONSTER_SAVE_DC_ABILITY_LABEL,
   MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-  MONSTER_SAVE_FAILED_LEGEND,
-  MONSTER_SAVE_FIRST_FAILURE_LEGEND,
   MONSTER_SAVE_REPEAT_ELIGIBILITY_LABEL,
-  MONSTER_SAVE_SECOND_FAILURE_LEGEND,
-  MONSTER_SAVE_SUCCESSFUL_LEGEND,
   MONSTER_SAVE_THROW_SECTION_DESCRIPTION,
   MONSTER_SAVE_TARGETING_DESCRIPTION,
   MONSTER_SAVE_TARGETING_LEGEND,
@@ -81,135 +72,10 @@ const repeatSaveShellVisibility: FieldVisibility = {
 /** From a second-failure effect row, reach first-failure `effects`. */
 const PRECEDING_FAILED_EFFECTS_PATH = '../../../../effects'
 
-function abilityOptions() {
-  return ABILITY_IDS.map((id) => ({ value: id, label: getAbilityLabel(id) }))
-}
-
-type MonsterAbilitySourcePath = 'bonusSource' | 'dcSource'
-
-type MonsterAbilitySourceRequiredMarks = {
-  controller?: boolean
-  ability?: boolean
-  castingAbility?: boolean
-}
-
-type MonsterAbilitySourceDependentInput = {
-  sourcePath: MonsterAbilitySourcePath
-  namePrefix: string
-  controllerLabel: string
-  abilityFields: FormItem[]
-  controllerVariant?: 'select' | 'segmentedControl'
-  dependentsChrome?: 'none'
-  required?: MonsterAbilitySourceRequiredMarks
-  sectionLegend?: { headingScale?: FormHeadingScale; separator?: FieldSeparator }
-  spellcastingHint?: string
-  currentActionId?: string
-  sourceOptions?: { value: string; label: string }[]
-  sourceHint?: SelectFieldConfig['hint']
-}
-
-function defaultMonsterAbilitySourceOptions() {
-  return [
-    { value: 'ability', label: MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL },
-    { value: 'spellcasting', label: MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL },
-  ]
-}
-
-function buildMonsterAbilitySourceController(
-  input: MonsterAbilitySourceDependentInput,
-  kindName: string,
-  sourceOptions: { value: string; label: string }[],
-  useSectionLegend: boolean,
-): FieldConfig {
-  const required = input.required?.controller ? { required: true as const } : {}
-  if (input.controllerVariant === 'segmentedControl') {
-    return {
-      type: 'segmentedControl',
-      name: kindName,
-      label: input.controllerLabel,
-      labelVisibility: useSectionLegend ? 'srOnly' : undefined,
-      options: sourceOptions,
-      fullWidth: true,
-      ...required,
-    }
-  }
-  return {
-    type: 'select',
-    name: kindName,
-    label: input.controllerLabel,
-    placeholder: 'Choose',
-    options: sourceOptions,
-    ...(!useSectionLegend && input.sourceHint ? { hint: input.sourceHint } : {}),
-    ...required,
-  }
-}
-
-function buildMonsterAbilitySourceDependent(
-  input: MonsterAbilitySourceDependentInput,
-  controller: FieldConfig,
-): FormItem {
-  const kindName = `${input.sourcePath}.kind`
-  const abilityBranch = whenFieldEquals(kindName, 'ability')
-  const spellBranch = whenFieldEquals(kindName, 'spellcasting')
-  return {
-    kind: 'dependent',
-    controller,
-    dependents: {
-      ...(input.dependentsChrome ? { chrome: input.dependentsChrome } : {}),
-      visibility: whenFieldIsOneOf(kindName, ['ability', 'spellcasting']),
-      fields: [
-        ...input.abilityFields.map((field) => ({ ...field, visibility: abilityBranch })),
-        {
-          kind: 'slot',
-          name: `${input.sourcePath}.castingAbility`,
-          boundNames: [`${input.sourcePath}.castingAbility`],
-          visibility: spellBranch,
-          render: () => (
-            <MonsterActionCastingAbilityField
-              name={`${input.namePrefix}.${input.sourcePath}.castingAbility`}
-              currentActionId={input.currentActionId ?? ''}
-              required={input.required?.castingAbility}
-              hint={input.spellcastingHint}
-              preview={input.sourcePath === 'bonusSource' ? 'attack-bonus' : 'save-dc'}
-            />
-          ),
-        },
-      ],
-    },
-  }
-}
-
-function wrapMonsterAbilitySourceSectionLegend(
-  input: MonsterAbilitySourceDependentInput,
-  dependent: FormItem,
-): FormItem {
-  const sectionLegend = input.sectionLegend
-  if (!sectionLegend) return dependent
-  return {
-    kind: 'group',
-    headingScale: sectionLegend.headingScale ?? 'subsection',
-    heading: {
-      label: input.controllerLabel,
-      ...(input.sourceHint ? { hint: input.sourceHint } : {}),
-    },
-    ...(sectionLegend.separator ? { separator: sectionLegend.separator } : {}),
-    fields: [dependent],
-  }
-}
-
-export function monsterAbilitySourceDependent(input: MonsterAbilitySourceDependentInput): FormItem {
-  const kindName = `${input.sourcePath}.kind`
-  const sourceOptions = input.sourceOptions ?? defaultMonsterAbilitySourceOptions()
-  const useSectionLegend = input.sectionLegend != null
-  const controller = buildMonsterAbilitySourceController(
-    input,
-    kindName,
-    sourceOptions,
-    useSectionLegend,
-  )
-  const dependent = buildMonsterAbilitySourceDependent(input, controller)
-  return wrapMonsterAbilitySourceSectionLegend(input, dependent)
-}
+const SAVE_FAILED_LEGEND = getResolutionOutcomeResultLabel('failed-save')
+const SAVE_SUCCESSFUL_LEGEND = getResolutionOutcomeResultLabel('successful-save')
+const SAVE_FIRST_FAILURE_LEGEND = getResolutionRepeatSaveFailureTierLabel('firstFailure')
+const SAVE_SECOND_FAILURE_LEGEND = getResolutionRepeatSaveFailureTierLabel('secondFailure')
 
 function monsterActionSaveDcDependent(namePrefix: string, currentActionId: string): FormItem {
   return monsterAbilitySourceDependent({
@@ -220,18 +86,26 @@ function monsterActionSaveDcDependent(namePrefix: string, currentActionId: strin
     dependentsChrome: 'none',
     spellcastingHint: SAVING_THROW_SPELLCASTING_HINT,
     required: { controller: true, ability: true, castingAbility: true },
+    renderCastingAbility: ({ name, sourcePath }) => (
+      <MonsterActionCastingAbilityField
+        name={name}
+        currentActionId={currentActionId}
+        required
+        hint={SAVING_THROW_SPELLCASTING_HINT}
+        preview={sourcePath === 'bonusSource' ? 'attack-bonus' : 'save-dc'}
+      />
+    ),
     abilityFields: [
       {
         kind: 'row',
         fields: [
           {
-            type: 'select',
-            name: 'dcSource.ability',
-            label: MONSTER_SAVE_DC_ABILITY_LABEL,
-            placeholder: 'Choose',
-            options: abilityOptions(),
-            width: '1/2',
-            required: true,
+            ...saveAbilityField({
+              name: 'dcSource.ability',
+              label: MONSTER_SAVE_DC_ABILITY_LABEL,
+              width: '1/2',
+              required: true,
+            }),
             hint: {
               resolve: {
                 dependsOn: ['dcSource.ability'],
@@ -315,12 +189,12 @@ function monsterActionSaveSelectionDependent(ctx: ContentFormCtx): FormItem {
 function monsterSaveFailedSubsection(ctx: ContentFormCtx, namePrefix: string): FormItem {
   return {
     kind: 'group',
-    heading: { label: MONSTER_SAVE_FAILED_LEGEND },
+    heading: { label: SAVE_FAILED_LEGEND },
     headingScale: 'subsection',
     fields: [
       {
         kind: 'group',
-        heading: { label: MONSTER_SAVE_FIRST_FAILURE_LEGEND },
+        heading: { label: SAVE_FIRST_FAILURE_LEGEND },
         headingScale: 'field',
         visibility: repeatSaveShellVisibility,
         fields: [],
@@ -346,7 +220,7 @@ function monsterSaveFailedSubsection(ctx: ContentFormCtx, namePrefix: string): F
       {
         kind: 'group',
         heading: {
-          label: MONSTER_SAVE_SECOND_FAILURE_LEGEND,
+          label: SAVE_SECOND_FAILURE_LEGEND,
           action: <MonsterActionSaveRepeatRemove namePrefix={namePrefix} />,
         },
         headingScale: 'field',
@@ -367,7 +241,7 @@ function monsterSaveFailedSubsection(ctx: ContentFormCtx, namePrefix: string): F
 function monsterSaveSuccessfulSubsection(ctx: ContentFormCtx, namePrefix: string): FormItem {
   return {
     kind: 'group',
-    heading: { label: MONSTER_SAVE_SUCCESSFUL_LEGEND },
+    heading: { label: SAVE_SUCCESSFUL_LEGEND },
     headingScale: 'subsection',
     fields: [
       ...monsterSaveOutcomeEffectsFields({
@@ -396,14 +270,7 @@ export function monsterActionSaveSection(
         headingScale: 'subsection',
         heading: { label: SAVING_THROW_ABILITY_LABEL },
         fields: [
-          {
-            type: 'select',
-            name: 'resolution.method.ability',
-            label: SAVING_THROW_ABILITY_LABEL,
-            options: abilityOptions(),
-            hint: SAVING_THROW_ABILITY_HINT,
-            required: true,
-          },
+          saveAbilityField({ name: 'resolution.method.ability', width: 'full' }),
           monsterActionSaveDcDependent(namePrefix, currentActionId),
         ],
       },
