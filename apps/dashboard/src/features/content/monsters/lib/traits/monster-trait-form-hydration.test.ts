@@ -41,6 +41,36 @@ describe('hydrateMonsterTraitFormRows', () => {
     })
   })
 
+  it('does not deep-merge template defaults into a present config on reload', () => {
+    expect(
+      hydrateMonsterTraitFormRow({
+        kind: 'template',
+        templateId: 'light-sensitivity',
+        id: 'ls',
+        config: { rollTargets: ['attack'] },
+      }),
+    ).toEqual({
+      kind: 'template',
+      templateId: 'light-sensitivity',
+      id: 'ls',
+      config: { rollTargets: ['attack'] },
+    })
+    expect(
+      hydrateMonsterTraitFormRow({
+        kind: 'template',
+        templateId: 'pack-tactics',
+        id: 'pt',
+        config: {},
+      }),
+    ).toMatchObject({ config: {} })
+  })
+
+  it('does not refill cleared preset distance when another field was authored', () => {
+    const row = { id: 'leap', preset: 'running-leap', runningStartFeet: 15 }
+    expect(hydrateMonsterTraitFormRow(row)).toEqual(row)
+    expect(hydrateMonsterTraitFormRow(row)).not.toHaveProperty('longJumpFeet')
+  })
+
   it('hydrates water-breathing preset duration defaults when enabled in storage', () => {
     const values = monsterToFormValues({
       ...getMonsterBySlug('srd-cc-5.2.1', 'kobold-warrior'),

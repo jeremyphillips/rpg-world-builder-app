@@ -29,6 +29,16 @@ import {
   normalizeCreatureTraitDuration,
   type CreatureTraitDurationUnit,
 } from './trait-duration'
+import {
+  AURA_OF_AUTHORITY_DEFAULT_EMANATION_FEET,
+  FEAR_AURA_DEFAULT_DC,
+  FEAR_AURA_DEFAULT_EMANATION_FEET,
+  FREEZE_DEFAULT_SPEED_REDUCTION_FEET,
+  RUNNING_LEAP_DEFAULT_LONG_JUMP_FEET,
+  RUNNING_LEAP_DEFAULT_RUNNING_START_FEET,
+  TUNNELER_DEFAULT_TUNNEL_DIAMETER_FEET,
+  UNDEAD_FORTITUDE_DEFAULT_DC_BONUS,
+} from './default-creature-trait-preset-config'
 
 const idField = { id: z.string().min(1) }
 
@@ -139,8 +149,18 @@ export const damageAbsorptionDraftSchema = z.object({
 export const runningLeapConfigurableSchema = z.object({
   ...idField,
   preset: z.literal('running-leap'),
-  runningStartFeet: feetDistanceField('Running start', 5, 60, 10),
-  longJumpFeet: feetDistanceField('Long Jump distance', 5, 120, 25),
+  runningStartFeet: feetDistanceField(
+    'Running start',
+    5,
+    60,
+    RUNNING_LEAP_DEFAULT_RUNNING_START_FEET,
+  ),
+  longJumpFeet: feetDistanceField(
+    'Long Jump distance',
+    5,
+    120,
+    RUNNING_LEAP_DEFAULT_LONG_JUMP_FEET,
+  ),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
@@ -157,7 +177,12 @@ export const runningLeapConfigurableDraftSchema = z.object({
 export const tunnelerConfigurableSchema = z.object({
   ...idField,
   preset: z.literal('tunneler'),
-  tunnelDiameterFeet: feetDistanceField('Tunnel diameter', 5, 60, 10),
+  tunnelDiameterFeet: feetDistanceField(
+    'Tunnel diameter',
+    5,
+    60,
+    TUNNELER_DEFAULT_TUNNEL_DIAMETER_FEET,
+  ),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
@@ -189,7 +214,7 @@ export const incorporealMovementDraftSchema = z.object({
 export const undeadFortitudeSchema = z.object({
   ...idField,
   preset: z.literal('undead-fortitude'),
-  dcBonus: z.number().int().min(0).max(30).default(5),
+  dcBonus: z.number().int().min(0).max(30).default(UNDEAD_FORTITUDE_DEFAULT_DC_BONUS),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
@@ -205,7 +230,12 @@ export const undeadFortitudeDraftSchema = z.object({
 export const freezeSchema = z.object({
   ...idField,
   preset: z.literal('freeze'),
-  speedReductionFeet: feetDistanceField('Speed reduction', 5, 120, 20),
+  speedReductionFeet: feetDistanceField(
+    'Speed reduction',
+    5,
+    120,
+    FREEZE_DEFAULT_SPEED_REDUCTION_FEET,
+  ),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
@@ -221,7 +251,12 @@ export const freezeDraftSchema = z.object({
 export const auraOfAuthoritySchema = z.object({
   ...idField,
   preset: z.literal('aura-of-authority'),
-  emanationFeet: feetDistanceField('Emanation distance', 5, 120, 10),
+  emanationFeet: feetDistanceField(
+    'Emanation distance',
+    5,
+    120,
+    AURA_OF_AUTHORITY_DEFAULT_EMANATION_FEET,
+  ),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
@@ -237,8 +272,8 @@ export const auraOfAuthorityDraftSchema = z.object({
 export const fearAuraSchema = z.object({
   ...idField,
   preset: z.literal('fear-aura'),
-  emanationFeet: feetDistanceField('Emanation distance', 5, 120, 20),
-  dc: fixedSaveDcSchema.default(21),
+  emanationFeet: feetDistanceField('Emanation distance', 5, 120, FEAR_AURA_DEFAULT_EMANATION_FEET),
+  dc: fixedSaveDcSchema.default(FEAR_AURA_DEFAULT_DC),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })

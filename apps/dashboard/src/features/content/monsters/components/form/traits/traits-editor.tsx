@@ -22,7 +22,7 @@ import {
 import { monsterTraitRowResolveFields } from '../../../lib/monster-master-detail-validation-fields'
 import { resolveMonsterTraitRowTitleConfig } from '../../../lib/traits/monster-trait-row-title'
 import { useMonsterTraitFacingHost } from '../../../../facing/use-monster-trait-facing-host'
-import { monsterTraitPresetDefaults } from '../../../lib/traits/monster-trait-preset-fields'
+import { defaultCreatureTraitPresetConfig } from '@rpg/contracts'
 import type { MonsterFormValues } from '../../../lib/monster-form-values'
 
 export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
@@ -145,7 +145,7 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
           editor.appendRow({
             id: createMonsterRowId(),
             preset: choice.presetId,
-            ...monsterTraitPresetDefaults(choice.presetId),
+            ...(defaultCreatureTraitPresetConfig(choice.presetId) ?? {}),
           })
         },
       }}

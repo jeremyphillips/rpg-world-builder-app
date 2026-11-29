@@ -54,6 +54,13 @@ import {
   normalizeCreatureTraitDuration,
   type CreatureTraitDurationUnit,
 } from './trait-duration'
+import {
+  BERSERK_DEFAULT_CREATOR_DISTANCE_FEET,
+  BERSERK_DEFAULT_PERSUASION_DC,
+  BERSERK_DEFAULT_TRIGGER_DIE_FACES,
+  BERSERK_DEFAULT_TRIGGER_ON,
+  ETHEREAL_SIGHT_DEFAULT_SIGHT_RANGE_FEET,
+} from './default-creature-trait-preset-config'
 
 const configurableIds = new Set<string>(CONFIGURABLE_CREATURE_TRAIT_PRESET_IDS)
 
@@ -210,7 +217,7 @@ const etherealSightSchema = z.object({
   ...idField,
   preset: z.literal('ethereal-sight'),
   direction: etherealDirectionField,
-  sightRangeFeet: sightRangeFeetField.default(60),
+  sightRangeFeet: sightRangeFeetField.default(ETHEREAL_SIGHT_DEFAULT_SIGHT_RANGE_FEET),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
@@ -228,10 +235,15 @@ const berserkSchema = z
     ...idField,
     preset: z.literal('berserk'),
     canBeCalmed: z.boolean(),
-    triggerDieFaces: z.number().int().min(4).max(20).default(6),
-    triggerOn: z.number().int().min(1).max(20).default(6),
-    creatorDistanceFeet: z.number().int().min(5).max(120).default(60),
-    persuasionDc: fixedSaveDcSchema.default(15),
+    triggerDieFaces: z.number().int().min(4).max(20).default(BERSERK_DEFAULT_TRIGGER_DIE_FACES),
+    triggerOn: z.number().int().min(1).max(20).default(BERSERK_DEFAULT_TRIGGER_ON),
+    creatorDistanceFeet: z
+      .number()
+      .int()
+      .min(5)
+      .max(120)
+      .default(BERSERK_DEFAULT_CREATOR_DISTANCE_FEET),
+    persuasionDc: fixedSaveDcSchema.default(BERSERK_DEFAULT_PERSUASION_DC),
     ...traitPresetNameOverrideField,
     ...entryProvenanceField,
   })

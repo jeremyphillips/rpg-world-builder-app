@@ -4,8 +4,6 @@ import {
   type ClassifiedMonsterTraitDraftRow,
 } from '@rpg/contracts'
 import { MONSTER_FORM_AVAILABILITY_FIELD } from '../../monsters/lib/forms/monster-form-availability-fields'
-import { hydrateMonsterTraitFormRow } from '../../monsters/lib/traits/monster-trait-form-hydration'
-
 const MONSTER_TRAIT_FORM_ONLY_KEYS = [MONSTER_FORM_AVAILABILITY_FIELD] as const
 
 const PRESET_ROLL_FIELD_NAMES = ['damageRoll', 'objectEndDamage'] as const
@@ -65,9 +63,7 @@ function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<stri
 /** Normalizes watched monster trait rows for classification and rules preview. */
 export function prepareMonsterTraitDraftRow(row: unknown): unknown {
   if (!isRecord(row)) return row
-  const hydrated = hydrateMonsterTraitFormRow(row)
-  if (!isRecord(hydrated)) return hydrated
-  return coerceMonsterTraitWatchShape(stripMonsterTraitFormOnlyKeys(hydrated))
+  return coerceMonsterTraitWatchShape(stripMonsterTraitFormOnlyKeys(row))
 }
 
 export function adaptMonsterTraitDraftRow(row: unknown): ClassifiedMonsterTraitDraftRow {

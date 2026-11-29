@@ -71,6 +71,8 @@ export type CreatureTraitTemplate = {
 
 const NO_CONFIG = z.object({}).strict()
 
+export const PACK_TACTICS_DEFAULT_ALLY_DISTANCE_FEET = 5 as const
+
 const SPECIES_AND_MONSTER_HOSTS = [
   'species',
   'monster',
@@ -118,7 +120,12 @@ export const CREATURE_TRAIT_TEMPLATE_ENTRIES = {
     hosts: SPECIES_AND_MONSTER_HOSTS,
     occurrence: 'one',
     configSchema: z.object({
-      allyDistanceFeet: z.number().int().min(1).max(120).default(5),
+      allyDistanceFeet: z
+        .number()
+        .int()
+        .min(1)
+        .max(120)
+        .default(PACK_TACTICS_DEFAULT_ALLY_DISTANCE_FEET),
     }),
     formatRules: (config, voice) => {
       const parsed = z.object({ allyDistanceFeet: z.number().int().min(1) }).parse(config)
@@ -127,7 +134,13 @@ export const CREATURE_TRAIT_TEMPLATE_ENTRIES = {
     },
     resolveGrants: (config) => {
       const parsed = z
-        .object({ allyDistanceFeet: z.number().int().min(1).default(5) })
+        .object({
+          allyDistanceFeet: z
+            .number()
+            .int()
+            .min(1)
+            .default(PACK_TACTICS_DEFAULT_ALLY_DISTANCE_FEET),
+        })
         .parse(config)
       return [
         rollGrant({
@@ -223,9 +236,11 @@ export function defaultCreatureTraitTemplateConfig(
   templateId: string,
 ): Record<string, unknown> | undefined {
   if (templateId === 'legendary-resistance') return { uses: { normal: 3 } }
-  if (templateId === 'pack-tactics') return { allyDistanceFeet: 5 }
+  if (templateId === 'pack-tactics') {
+    return { allyDistanceFeet: PACK_TACTICS_DEFAULT_ALLY_DISTANCE_FEET }
+  }
   if (templateId === 'light-sensitivity') {
-    return { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] }
+    return lightSensitivityConfigSchema.parse({}) as Record<string, unknown>
   }
   if (templateId in SENSE_CREATURE_TRAIT_TEMPLATE_ENTRIES) return { range: 60 }
   return undefined

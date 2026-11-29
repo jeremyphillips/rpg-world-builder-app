@@ -1,7 +1,7 @@
 import { CONFIGURABLE_CREATURE_TRAIT_PRESET_IDS } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
-import { monsterTraitPresetDefaults } from '../../monsters/lib/traits/monster-trait-preset-fields'
+import { defaultCreatureTraitPresetConfig } from '@rpg/contracts'
 import { resolveMonsterTraitDraftFacing } from '../domains/trait/resolve-trait-facing'
 import { resolveTraitStatBlockRulesFacingForFormRow } from '../../monsters/lib/presentation/resolve-trait-stat-block-rules-facing'
 
@@ -90,10 +90,11 @@ function draftPreviewReady(row: Record<string, unknown>): boolean {
 }
 
 describe('adaptMonsterTraitDraftRow', () => {
-  it('classifies after hydration and strips form-only keys', () => {
+  it('classifies preset rows without rehydrating acquisition defaults and strips form-only keys', () => {
     const classified = adaptMonsterTraitDraftRow({
       id: 'tunnel',
       preset: 'tunneler',
+      tunnelDiameterFeet: 10,
       formAvailability: { onlyInFormIds: [] },
     })
     expect(classified.status).toBe('facing')
@@ -119,7 +120,7 @@ describe('adaptMonsterTraitDraftRow', () => {
     const incomplete = {
       id: 'barbs',
       preset: 'grapple-damage',
-      ...monsterTraitPresetDefaults('grapple-damage'),
+      ...defaultCreatureTraitPresetConfig('grapple-damage'),
     }
     expect(rulesPreviewReady(incomplete)).toBe(false)
     expect(draftPreviewReady(incomplete)).toBe(false)
@@ -154,7 +155,7 @@ describe('configurable creature trait preset preview matrix', () => {
       const row = {
         id: `${preset}-row`,
         preset,
-        ...monsterTraitPresetDefaults(preset),
+        ...(defaultCreatureTraitPresetConfig(preset) ?? {}),
       }
       expect(adaptMonsterTraitDraftRow(row).status).toBe('facing')
 

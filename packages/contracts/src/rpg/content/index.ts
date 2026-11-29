@@ -26,6 +26,7 @@ export * from './monster/form-availability'
 export * from './monster/forms-plan'
 export * from './monster/action/action-removal-plan'
 export * from './creature/trait-presets'
+export * from './creature/default-creature-trait-preset-config'
 export {
   parseMonsterPresetTraitDraftForFormat,
   parseMonsterPresetTraitForFormat,
