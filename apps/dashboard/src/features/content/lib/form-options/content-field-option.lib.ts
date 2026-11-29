@@ -13,11 +13,17 @@ import {
   type Spell,
   type ToolEquipment,
 } from '@rpg/contracts'
-import type { FieldOption } from '@rpg/ui/form'
+import type { ComboboxFieldConfig, FieldOption } from '@rpg/ui/form'
 
 import { resolveEquipmentComboboxFilterValues } from '@/lib/equipment/resolve-equipment-grant-filter-dimensions.lib'
 
+import { nounFromContentType } from '../content-type-labels'
 import { shouldPresentCatalogLayer } from '../content-type-presentation'
+import type { ContentFormCtx } from '../forms/registry/content-form-registry'
+import {
+  buildGrantSpellReferencePresentationFromAuthoring,
+  type GrantSpellReferencePresentation,
+} from '../forms/grants/grant-row-presentation.lib'
 
 const HOMEBREW_OPTION_DESCRIPTION = 'Homebrew'
 
@@ -152,4 +158,36 @@ export function referenceFeatFieldOptions(
   selectors: ContentPurposeSelectors<Feat> | undefined,
 ): FieldOption[] {
   return toSortedContentFieldOptions(selectors?.forReference(), 'feats')
+}
+
+/** Spell reference presentation for grant row headers and combobox label resolution. */
+export function spellReferencePresentationFromCtx(
+  ctx: ContentFormCtx,
+): GrantSpellReferencePresentation {
+  return buildGrantSpellReferencePresentationFromAuthoring({
+    status: ctx.spellCatalogStatus,
+    spellsById: ctx.spellCatalogById,
+  })
+}
+
+export type AuthoredSpellReferenceComboboxFieldConfig = Omit<
+  ComboboxFieldConfig,
+  'options' | 'resolveOptionLabel' | 'noun' | 'type'
+> &
+  Pick<ComboboxFieldConfig, 'name' | 'label'>
+
+/** Combobox field for persisted spell ids — picker options vs authoritative catalog. */
+export function authoredSpellReferenceComboboxField(
+  ctx: ContentFormCtx,
+  config: AuthoredSpellReferenceComboboxFieldConfig,
+): ComboboxFieldConfig {
+  const spellReferences = spellReferencePresentationFromCtx(ctx)
+
+  return {
+    type: 'combobox',
+    ...config,
+    options: referenceSpellFieldOptions(ctx.options?.spells),
+    resolveOptionLabel: (spellId) => spellReferences.displayName(spellId),
+    noun: nounFromContentType('spells'),
+  }
 }

@@ -25,7 +25,11 @@ import {
 } from '../layout/content-form-layout.lib'
 import type { UnsavedChangesConfirmController } from '@/lib/form-unsaved-changes-guard'
 import { notifyContentCreated } from '@/lib/notify'
-import { formatContentCreateActionLabel } from '../../../content-type-labels'
+import {
+  formatContentCreateActionLabel,
+  formatContentCreateErrorMessage,
+  formatContentSaveDraftErrorMessage,
+} from '../../../content-type-labels'
 import { useContentWriteMutation } from '../../../list/use-content-mutations'
 import { ContentAuthoringGate } from '../layout/content-authoring-gate'
 import { ContentFormOptionsGate, ContentFormLayout } from '../layout/content-form-shell-layout'
@@ -169,7 +173,7 @@ function ContentCreateFormBody({
     def,
     ctx,
     producerBinding,
-    fallbackMessage: `Could not create ${def.routeKey}.`,
+    fallbackMessage: formatContentCreateErrorMessage(def.routeKey),
     prepareCommitValues,
     invalidPresentation,
     prepareWrite: (values, form) =>
@@ -196,7 +200,7 @@ function ContentCreateFormBody({
     commitValidationIntent: 'draft',
     producerBinding,
     mountProducerChrome: false,
-    fallbackMessage: `Could not save ${def.routeKey} draft.`,
+    fallbackMessage: formatContentSaveDraftErrorMessage(def.routeKey),
     prepareCommitValues,
     invalidPresentation,
     prepareWrite: (values, form) =>

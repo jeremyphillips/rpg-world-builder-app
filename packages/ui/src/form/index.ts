@@ -579,8 +579,10 @@ export {
 export {
   collectActiveFormItemBindings,
   findFormItemBindingConflict,
+  findMissingFormItemBindingDeclaration,
   findResolverFormBindingConflict,
   formatFormItemBindingConflictMessage,
+  formatFormItemMissingBindingDeclarationMessage,
   FORM_ITEM_BINDING_CONFLICT_SUFFIX,
   type ActiveFormItemBinding,
   type FormItemBindingConflict,

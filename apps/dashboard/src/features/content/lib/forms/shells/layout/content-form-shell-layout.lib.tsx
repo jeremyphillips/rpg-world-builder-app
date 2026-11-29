@@ -4,8 +4,10 @@ import type {
   CatalogLayer,
   ContentTypeKey,
   ResolvedContentCampaignAccess,
+  SystemRulesetId,
 } from '@rpg/contracts'
 import { contentTypeSubject, type ContentMediaDomain } from '@rpg/contracts'
+import { useMemo } from 'react'
 import { useWatch } from 'react-hook-form'
 import { cn, fieldStackRhythmVariants } from '@rpg/ui'
 import {
@@ -19,6 +21,7 @@ import {
 import type { UnsavedChangesConfirmController } from '@/lib/form-unsaved-changes-guard'
 import type { CampaignAvailabilityPresentation } from '@/lib/campaign-availability/campaign-availability-form-fields'
 import { ManagedMediaField, resolveContentMediaFieldConfig } from '@/features/media'
+import type { MediaManagerContentContext } from '@/features/media/lib/media-manager.types'
 
 import { useCampaignAccessForm } from '../../../campaign-access/campaign-access-form-state'
 import { buildContentAvailabilitySlotItem } from '../../fields/content-availability-slot.lib'
@@ -50,6 +53,30 @@ export interface ContentFormCampaignAccessProps {
   formMode?: 'create' | 'edit'
 }
 
+/** Campaign-scoped media identity for edit headers and mounted readiness tests. */
+export function buildContentMediaIdentityContext(input: {
+  domain: ContentMediaDomain
+  catalogLayer?: CatalogLayer
+  contentType: ContentTypeKey
+  slug?: string
+  entityRulesetId?: SystemRulesetId
+  campaignRulesetId?: SystemRulesetId
+}): MediaManagerContentContext | undefined {
+  if (input.catalogLayer === undefined) return undefined
+
+  const rulesetId = input.entityRulesetId ?? input.campaignRulesetId
+  const campaignImageSetId = input.campaignRulesetId ?? input.entityRulesetId
+
+  return {
+    domain: input.domain,
+    catalogLayer: input.catalogLayer,
+    subject: contentTypeSubject(input.contentType),
+    slug: input.slug?.trim() ? input.slug : undefined,
+    rulesetId,
+    campaignImageSetId,
+  }
+}
+
 function ContentMediaIdentitySlot({
   domain,
   form,
@@ -57,7 +84,8 @@ function ContentMediaIdentitySlot({
   contentType,
   catalogLayer,
   entitySlug,
-  rulesetId,
+  entityRulesetId,
+  campaignRulesetId,
   formMode,
 }: {
   domain: ContentMediaDomain
@@ -66,27 +94,30 @@ function ContentMediaIdentitySlot({
   contentType: ContentTypeKey
   catalogLayer?: CatalogLayer
   entitySlug?: string
-  rulesetId?: string
+  entityRulesetId?: SystemRulesetId
+  campaignRulesetId?: SystemRulesetId
   formMode?: 'create' | 'edit'
 }) {
   const watchedSlug = useWatch({ control: form.control, name: 'slug' }) as string | undefined
   const slug = entitySlug ?? watchedSlug
+  const contentContext = useMemo(
+    () =>
+      buildContentMediaIdentityContext({
+        domain,
+        catalogLayer,
+        contentType,
+        slug,
+        entityRulesetId,
+        campaignRulesetId,
+      }),
+    [campaignRulesetId, catalogLayer, contentType, domain, entityRulesetId, slug],
+  )
   return (
     <ManagedMediaField
       config={{ domain, presentation: { layout: 'compact' } }}
       scope={{ kind: 'campaign-content', campaignId: campaignId ?? 'draft' }}
       formMode={formMode}
-      contentContext={
-        catalogLayer !== undefined
-          ? {
-              domain,
-              catalogLayer,
-              subject: contentTypeSubject(contentType),
-              slug: slug?.trim() ? slug : undefined,
-              rulesetId,
-            }
-          : undefined
-      }
+      contentContext={contentContext}
     />
   )
 }
@@ -146,7 +177,8 @@ export function ContentFormHeader({
             contentType={def.routeKey as ContentTypeKey}
             catalogLayer={entityCatalogLayer}
             entitySlug={ctx.entitySlug}
-            rulesetId={ctx.entityRulesetId ?? ctx.rulesetId}
+            entityRulesetId={ctx.entityRulesetId}
+            campaignRulesetId={ctx.rulesetId}
             formMode={formMode}
           />
         ) : null}

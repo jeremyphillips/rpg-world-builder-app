@@ -56,7 +56,10 @@ Keep form-def side-effect imports **inside** the route module (e.g.
 
 Vite dev serves unbundled ESM. Each `React.lazy` navigation triggers many
 module requests and on-the-fly transforms, so route spinners can linger ~1 s in
-dev even when production is fast.
+dev even when production is fast. **Dev-only:** multiple tabs or HMR can surface
+transient `Failed to fetch dynamically imported module` errors; `lazy-routes.ts`
+retries those fetch failures a few times before surfacing the error. Production
+bundles are unchanged (no eager loading).
 
 Judge bundle impact and navigation speed with a production build:
 

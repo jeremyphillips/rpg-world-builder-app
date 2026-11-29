@@ -181,7 +181,37 @@ entry points and verify that the applicable surfaces actually render it. See the
 When approved scope names explicit suites or commands, run them before claiming **plan
 complete**. Plan-mandated `typecheck:affected` or Vitest paths are not hook checkpoints.
 
+## One plan per initiative
+
+An initiative has **one** authoritative execution plan from scoping through
+implementation, review remediation, verification, and completion.
+
+- Refinements, PR findings, and plan-integrity gaps **edit that plan** — add or reopen
+  frontmatter todos; do not spawn a separate closure, remediation, or integrity plan.
+- A second `.cursor/plans/*.plan.md` is allowed only for a **genuinely separate**
+  initiative or an **explicit** operator-approved scope split.
+- Investigation docs and architecture references inform work; they do not own task progress.
+
+When superseding a mistaken duplicate plan, mark it **superseded** in `overview`, set
+related todos to `completed` with a one-line merge pointer, and keep `isProject: false`.
+
 ## Plan progress
+
+**Single source of truth:** frontmatter `todos` (`pending` | `in_progress` | `completed`).
+That inventory is what Cursor’s planning UI shows. Agents must keep it aligned with
+reality before reporting plan complete.
+
+Supporting sections (not parallel task lists):
+
+| Section                      | Role                                                |
+| ---------------------------- | --------------------------------------------------- |
+| Body § scope                 | Requirements, decisions, boundaries                 |
+| Refinement / brief crosswalk | Historical mapping — optional                       |
+| § verification evidence      | Commands, test paths, evidence **commit** / tree    |
+| `## Workflow state`          | Multi-agent dispatches, slice log, assignments only |
+
+Do **not** maintain a separate completion gate matrix, G1–Gn inventory, or second todo
+system that can disagree with frontmatter.
 
 When a `.cursor/plans/*.plan.md` applies:
 
@@ -192,6 +222,15 @@ When a `.cursor/plans/*.plan.md` applies:
    failed, blocked, or unverified mandatory sub-criteria.
 4. Hook/push todos stay `pending` until the user requests the checkpoint and it succeeds.
 5. Skip plan edits when no plan applied.
+
+**Outcomes vs todos:** use criterion outcomes (`verified`, `deferred`, …) only in
+session tables or verification notes when needed — not duplicated as a second completion
+checklist. `deferred` requires recorded user approval. Requirements removed by approved
+trace (e.g. display-only branch) are **not required**; mark the todo `completed` with that
+explanation — do not label them `verified (waived)`.
+
+Record verification against the **git commit** that contains the tested changes when
+possible, not only a pre-commit working tree.
 
 In-chat TodoWrite is for the current thread only; plan frontmatter is the cross-session
 record.
@@ -224,11 +263,11 @@ milestones when hooks belong in the schedule.
 - Separate **mandatory** acceptance criteria from **optional** improvements.
 - Per mandatory item: observable behavior, production boundary, meaningful failure
   conditions (planned verification—not necessarily pre-known test paths).
-- Frontmatter `todos`: cohesive gates; one todo may cover several related criteria.
-- A **completion gate** section listing open mandatory conditions before “done.”
+- Frontmatter `todos`: cohesive gates; one todo may cover several related criteria — the
+  **only** task-progress inventory (see **One plan per initiative**).
 - **Continuation rule** for readers: priority orders work; it does not shrink scope.
-- Progress in frontmatter only (`id`, `content`, `status`); use the body for scope and
-  verification intent—not a second status system.
+- Body: scope, decisions, and **Executed verification** (commands + evidence commit).
+  Do not add a parallel completion-gate matrix.
 
 ## Evidence identity
 

@@ -5,6 +5,9 @@ import type { Spell } from '../spell/body'
 import { skillProficiencySchema } from '../skill-proficiency'
 import { collectMonsterCatalogIssues, MONSTER_CATALOG_ISSUE_CODE } from './monster-catalog-issues'
 import type { MonsterCatalogs } from './monster-catalog-issues'
+import { MONSTER_ACTION_SECTIONS } from './action-sections'
+import { CASTING_TIME_UNITS } from '../../vocab/spell/casting-time'
+import type { SpellCastingTime } from '../../vocab/spell/casting-time'
 
 const RULESET = 'srd-cc-5.2.1'
 
@@ -316,6 +319,79 @@ describe('collectMonsterCatalogIssues', () => {
         'publish',
       ).map((row) => row.code),
     ).toContain('unknown_magic_property_preset')
+  })
+
+  it.each(
+    MONSTER_ACTION_SECTIONS.flatMap((section) =>
+      CASTING_TIME_UNITS.map((unit) => ({ section, unit })),
+    ),
+  )('publish casting-time check for $section + $unit', ({ section, unit }) => {
+    const spell = {
+      id: `${RULESET}:test-spell`,
+      status: 'published',
+      castingTime: {
+        normal: {
+          value: 1,
+          unit,
+          ...(unit === 'reaction' ? { trigger: { text: 'when struck' } } : {}),
+        },
+        canBeCastAsRitual: false,
+      } as SpellCastingTime,
+    } as Spell
+    const spellRow = { kind: 'spell', spells: [{ spellId: spell.id }] }
+    const body =
+      section === 'legendaryActions'
+        ? {
+            legendaryActions: {
+              uses: { normal: 3 },
+              actions: [spellRow],
+            },
+          }
+        : { [section]: [spellRow] }
+    const catalogs = readyCatalogs({
+      spellsById: new Map([[spell.id, spell]]),
+      spellCatalog: 'ready',
+    })
+    const codes = collectMonsterCatalogIssues(body, catalogs, 'publish').map((issue) => issue.code)
+    const incompatible = codes.includes(MONSTER_CATALOG_ISSUE_CODE.spellCastingTimeIncompatible)
+    const actionEconomyUnits = ['action', 'minute', 'hour'] as const
+    const expectedCompatible =
+      section === 'legendaryActions'
+        ? actionEconomyUnits.includes(unit as (typeof actionEconomyUnits)[number])
+        : section === 'actions'
+          ? actionEconomyUnits.includes(unit as (typeof actionEconomyUnits)[number])
+          : section === 'bonusActions'
+            ? unit === 'bonus-action'
+            : unit === 'reaction'
+    expect(incompatible).toBe(!expectedCompatible)
+  })
+
+  it('publishes seeded lich legendary spell rows without casting-time issues', () => {
+    const fearSpell = {
+      id: `${RULESET}:fear`,
+      status: 'published',
+      level: 3,
+      castingTime: { normal: { value: 1, unit: 'action' }, canBeCastAsRitual: false },
+    } as Spell
+    const body = {
+      legendaryActions: {
+        uses: { normal: 3 },
+        actions: [
+          {
+            id: 'frightening-gaze',
+            kind: 'spell',
+            spells: [{ spellId: fearSpell.id }],
+          },
+        ],
+      },
+    }
+    const catalogs = readyCatalogs({
+      spellsById: new Map([[fearSpell.id, fearSpell]]),
+      spellCatalog: 'ready',
+    })
+    expect(
+      collectMonsterCatalogIssues(body, catalogs, 'publish').map((row) => row.code),
+    ).not.toContain(MONSTER_CATALOG_ISSUE_CODE.spellCastingTimeIncompatible)
   })
 
   it('rejects an incompatible spell casting time on publish and allows the draft', () => {

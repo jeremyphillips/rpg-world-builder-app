@@ -60,4 +60,46 @@ describe('ClassSpellcastingRecommendationsField', () => {
     expect(screen.getByText('Dancing Lights')).toBeInTheDocument()
     expect(screen.getByText('Charm Person')).toBeInTheDocument()
   })
+
+  it('resolves recommendation labels from spellCatalogById when picker options are narrower', () => {
+    const catalogOnlySpell = makeSpell({
+      id: 'srd-cc-5.2.1:hold-person',
+      slug: 'hold-person',
+      name: 'Hold Person',
+      level: 1,
+    })
+
+    const Harness = () => {
+      const form = useForm({
+        defaultValues: {
+          spellcasting: {
+            recommendations: [
+              {
+                target: 'level1Plus',
+                classLevel: 1,
+                spellLevel: 1,
+                spellIds: [catalogOnlySpell.id],
+              },
+            ],
+          },
+        },
+      })
+
+      const narrowCtx = makeContentFormCtx({
+        spellCatalogStatus: 'ready',
+        spellCatalogById: new Map([[catalogOnlySpell.id, catalogOnlySpell]]),
+        options: buildContentFormOptionSets({ spells: [spellCatalog[0]!] }),
+      })
+
+      return (
+        <FormProvider {...form}>
+          <ClassSpellcastingRecommendationsField formCtx={narrowCtx} />
+        </FormProvider>
+      )
+    }
+
+    render(<Harness />)
+
+    expect(screen.getByText('Hold Person')).toBeInTheDocument()
+  })
 })

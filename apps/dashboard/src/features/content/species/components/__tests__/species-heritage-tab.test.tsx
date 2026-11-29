@@ -37,6 +37,7 @@ function HeritageValuesProbe() {
 
 function TabShell({
   heritage,
+  formCtx: formCtxOverrides,
   entityCatalogLayer,
   campaignId = 'camp-1',
   entityId = 'species-1',
@@ -44,25 +45,27 @@ function TabShell({
   embeddedSystemOriginRowIds,
 }: {
   heritage?: HeritageForm
+  formCtx?: ContentFormCtx
   entityCatalogLayer?: ContentFormCtx['entityCatalogLayer']
   campaignId?: string
   entityId?: string
   persistedIdentityRowIdsByPath?: ContentFormCtx['persistedIdentityRowIdsByPath']
   embeddedSystemOriginRowIds?: ContentFormCtx['embeddedSystemOriginRowIds']
 }) {
+  const formCtx: ContentFormCtx = {
+    entityCatalogLayer,
+    campaignId,
+    entityId,
+    persistedIdentityRowIdsByPath,
+    embeddedSystemOriginRowIds,
+    ...formCtxOverrides,
+  }
+
   return (
     <QueryClientProvider client={makeTestQueryClient()}>
       <CampaignAccessFormProvider>
         <TestFormShell defaultValues={{ heritage }}>
-          <SpeciesHeritageTab
-            formCtx={{
-              entityCatalogLayer,
-              campaignId,
-              entityId,
-              persistedIdentityRowIdsByPath,
-              embeddedSystemOriginRowIds,
-            }}
-          />
+          <SpeciesHeritageTab formCtx={formCtx} />
           <HeritageValuesProbe />
         </TestFormShell>
       </CampaignAccessFormProvider>

@@ -19,7 +19,6 @@ import {
   runContentFormCommitPipeline,
 } from '../../submit/content-form-commit-pipeline.lib'
 import type { ContentPreparedWrite } from '../../submit/content-prepared-write.types'
-import { normalizeContentFormIssues } from '../../validation/normalize-content-form-issues.lib'
 import {
   applyCanonicalFormIssuesToRhf,
   ingestContentFormValidationIssues,
@@ -68,8 +67,10 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
     return current.stamp === attempt.stamp && current.attemptId === attempt.attemptId
   }
 
+  const authoringSnapshot = input.form.getValues() as TValues
+
   const pipeline = await runContentFormCommitPipeline(
-    { values: input.values, form: input.form },
+    { values: authoringSnapshot, form: input.form },
     {
       attempt,
       readCurrent,
@@ -95,7 +96,17 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
   try {
     await input.persist(commitValues, input.form)
     // A request already sent cannot be cancelled; its late result must not repaint a newer attempt.
-    if (!isCurrent()) return { kind: 'superseded', session: input.producerSession }
+    if (!isCurrent()) {
+      const current = readCurrent()
+      if (current.attemptId !== attempt.attemptId) {
+        return { kind: 'superseded', session: input.producerSession }
+      }
+      if (input.persistSupersededRef?.current) {
+        input.persistSupersededRef.current = false
+        return { kind: 'superseded', session: input.producerSession }
+      }
+      // Post-persist baseline sync can realign the stamp without concurrent user edits.
+    }
     const session = ingestContentFormValidationIssues(
       input.producerSession,
       input.producerSlot,
@@ -141,7 +152,6 @@ function applyCommitValidationBlocked<TValues extends FieldValues>(
   }
 
   let session = input.producerSession
-  const { resolverFields: fields, publishSchema, values } = input
   // Only the form-evaluate stage belongs to the action slot; prepare and write-schema
   // failures are serialization-boundary results for this attempt.
   const slot =
@@ -154,16 +164,15 @@ function applyCommitValidationBlocked<TValues extends FieldValues>(
     applyCanonicalFormIssuesToRhf(input.form, pipeline.issues)
     session = ingestContentFormValidationIssues(session, slot, readCurrent().stamp, pipeline.issues)
   } else if (pipeline.message) {
-    const routed = normalizeContentFormIssues(publishSchema, values, fields) ?? [
+    canonicalIssues = [
       {
         path: '',
         message: pipeline.message,
         severity: 'crossRow' as const,
       },
     ]
-    canonicalIssues = routed
-    applyCanonicalFormIssuesToRhf(input.form, routed)
-    session = ingestContentFormValidationIssues(session, slot, readCurrent().stamp, routed)
+    applyCanonicalFormIssuesToRhf(input.form, canonicalIssues)
+    session = ingestContentFormValidationIssues(session, slot, readCurrent().stamp, canonicalIssues)
   }
 
   if (input.invalidPresentation) {

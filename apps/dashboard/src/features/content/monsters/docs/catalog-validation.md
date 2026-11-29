@@ -20,7 +20,8 @@ is blocked early with the same loading/error copy shown inline.
 Monster `spell` actions reference canonical spell ids. `collectMonsterCatalogIssues`
 calls `collectSpellReferenceIssues` for every `spells[].spellId`, then
 adds `spell_casting_time_incompatible` on publish when a known spell's casting time
-does not match the section.
+does not match the section's invocation economy (legendary spell rows use action-economy
+casting rules; the section remains a legendary action).
 
 | Intent              | Catalog unavailable                   | Unknown id      | Incompatible casting time         |
 | ------------------- | ------------------------------------- | --------------- | --------------------------------- |

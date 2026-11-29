@@ -132,6 +132,11 @@ create, load, toggle, clear, standard-max change, reset, dirty state, and
 `_organizationMembershipTitlesRegistration` keep values registered while the
 visible control is absent. `valueSyncs` and `optionalDisclosure` do not.
 
+`_effectId` on resolution outcome effect rows declares `boundNames: ['effectId']`.
+`_definition` on owner failed-save rows declares parent-relative
+`sharedBindingNames: ['../../../../effects']` for the library collection (not
+outcome-row damage fields).
+
 `optionalDisclosure` treats a populated array as expanded. Species
 `personalNameComponents` can use that only if `undefined`, `[]`, and a
 non-empty list stay distinct in the payload. Monster `omittedComponents` is a

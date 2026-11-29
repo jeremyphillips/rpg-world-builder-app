@@ -54,6 +54,47 @@ describe('runContentFormCommitPipeline', () => {
     }
   })
 
+  it('blocks on missing slot binding declarations before schema parse', async () => {
+    const undeclaredFields: FormItem[] = [
+      {
+        kind: 'array',
+        name: 'traits',
+        fields: [
+          { type: 'text', name: 'name', label: 'Name' },
+          {
+            kind: 'slot',
+            name: 'undeclared',
+            render: () => null,
+          },
+        ],
+      },
+    ]
+    const pipeline = await runContentFormCommitPipeline(
+      {
+        values: { traits: [{ name: 'First' }] },
+        form: stubForm() as unknown as UseFormReturn<{ traits: { name: string }[] }>,
+      },
+      {
+        ...attemptOf(19),
+        formSchema: z.object({ traits: z.array(z.object({ name: z.string() })) }),
+        resolverFields: undeclaredFields,
+        producerSlot: 'publish-action',
+      },
+    )
+
+    expect(pipeline).toEqual(
+      expect.objectContaining({
+        kind: 'blocked',
+        stageId: 'form-evaluate',
+        message: expect.stringMatching(/Missing detail slot binding declaration/),
+      }),
+    )
+    if (pipeline.kind === 'blocked') {
+      expect(pipeline.message).toContain('Editor configuration conflict')
+      expect(pipeline.issues).toBeUndefined()
+    }
+  })
+
   it('blocks form evaluation on resolver binding conflicts before schema parse', async () => {
     const conflictingFields: FormItem[] = [
       {

@@ -16,6 +16,7 @@ import { ContentFormPageShell } from '../layout/content-form-page-shell'
 import { resolveContentFormLayout } from '../layout/content-form-layout.lib'
 import { useSetBreadcrumbLabel } from '@/components/layout/breadcrumb/use-breadcrumb-label'
 import { SubclassUnsavedEditsProvider } from '@/features/content/classes/hooks/subclass-unsaved-edits-context'
+import { formatContentUpdateErrorMessage } from '../../../content-type-labels'
 import { prepareSerializedContentFormWrite } from '../../submit/prepare-serialized-content-form-write.lib'
 import { useContentFormSubmit } from '../submit/content-form-submit'
 import { resolveContentFormNavigationFields } from '../host/content-form-host-projection'
@@ -453,7 +454,7 @@ function ContentEditFormBody({
     def,
     ctx: layoutCtx,
     commitValidationIntent: validationIntent,
-    fallbackMessage: `Could not update ${def.routeKey}.`,
+    fallbackMessage: formatContentUpdateErrorMessage(def.routeKey),
     invalidPresentation: {
       resolverFields: resolveContentFormNavigationFields(def, layoutCtx),
       formId: formKey,

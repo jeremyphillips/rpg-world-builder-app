@@ -3,6 +3,7 @@ import { lazy, type ComponentType } from 'react'
 
 import type { EquipmentFamilyPath } from '@/features/content/equipment/lib/shared/equipment-family-paths'
 
+import { importWithDevFetchRetry } from './lazy-routes-import-retry.lib'
 import { withRouteSuspense } from './with-route-suspense'
 
 function lazyNamed<P = Record<string, never>>(
@@ -10,7 +11,7 @@ function lazyNamed<P = Record<string, never>>(
   exportName: string,
 ) {
   return lazy(() =>
-    importFn().then((module) => ({
+    importWithDevFetchRetry(importFn).then((module) => ({
       default: module[exportName] as ComponentType<P>,
     })),
   )
@@ -34,7 +35,7 @@ function loadContentFormRoute<Module extends object, Export extends keyof Module
   component: Export,
 ) {
   return async () => {
-    const module = await importRoute()
+    const module = await importWithDevFetchRetry(importRoute)
     const route = Object.hasOwn(module, component) ? module[component] : undefined
     if (typeof route !== 'function') {
       throw new Error(`Content form route export "${String(component)}" must be a component.`)

@@ -9,6 +9,12 @@ export function markContentFormPersistBaselineReset<TFieldValues extends FieldVa
   persistBaselineResetForms.add(form as UseFormReturn<FieldValues>)
 }
 
+export function hasContentFormPersistBaselineResetPending<TFieldValues extends FieldValues>(
+  form: UseFormReturn<TFieldValues>,
+): boolean {
+  return persistBaselineResetForms.has(form as UseFormReturn<FieldValues>)
+}
+
 export function consumeContentFormPersistBaselineReset<TFieldValues extends FieldValues>(
   form: UseFormReturn<TFieldValues>,
 ): boolean {

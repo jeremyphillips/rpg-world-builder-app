@@ -79,6 +79,21 @@ export type ContentTypeLoadErrorOptions = {
   plural?: boolean
 }
 
+/** Persist failure when an overlay or homebrew update fails — e.g. "Could not update monster." */
+export function formatContentUpdateErrorMessage(key: ContentTypeKey): string {
+  return `Could not update ${getContentTypeMidSentenceLabel(key)}.`
+}
+
+/** Persist failure when homebrew create fails — e.g. "Could not create monster." */
+export function formatContentCreateErrorMessage(key: ContentTypeKey): string {
+  return `Could not create ${getContentTypeMidSentenceLabel(key)}.`
+}
+
+/** Draft save failure — e.g. "Could not save monster draft." */
+export function formatContentSaveDraftErrorMessage(key: ContentTypeKey): string {
+  return `Could not save ${getContentTypeMidSentenceLabel(key)} draft.`
+}
+
 /** Load failure for a catalog item or collection — e.g. "Could not load species." */
 export function formatContentLoadErrorMessage(
   key: ContentTypeKey,
