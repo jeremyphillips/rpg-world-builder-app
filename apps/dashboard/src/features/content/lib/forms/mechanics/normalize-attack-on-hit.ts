@@ -2,6 +2,7 @@ import type { ProvenanceAccumulator } from '../submit/accumulate-prepared-write-
 import { recordArrayCompaction } from '../submit/accumulate-prepared-write-provenance.lib'
 
 import { applyEffectEndAuthoringToRow } from './normalize-effect-end-authoring'
+import { persistAuthoringRollDraft } from './roll-form-values'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -29,9 +30,16 @@ export function effectRowHasInput(row: unknown): boolean {
 export function effectRowForKind(row: Record<string, unknown>): Record<string, unknown> {
   const description = row.description
   if (row.kind === 'damage') {
+    const rollField =
+      row.roll !== undefined
+        ? (() => {
+            const persisted = persistAuthoringRollDraft(row.roll)
+            return persisted === undefined ? {} : { roll: persisted }
+          })()
+        : {}
     return {
       kind: 'damage',
-      ...(row.roll !== undefined ? { roll: row.roll } : {}),
+      ...rollField,
       ...(row.damageType !== undefined ? { damageType: row.damageType } : {}),
       ...(description !== undefined ? { description } : {}),
     }

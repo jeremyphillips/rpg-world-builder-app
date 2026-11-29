@@ -1,4 +1,5 @@
 import {
+  completeAuthoringRoll,
   formatWeaponDamage,
   getDamageTypeLabel,
   isWeaponEquipment,
@@ -19,8 +20,6 @@ import {
   MONSTER_WEAPON_DAMAGE_UNAVAILABLE_LABEL,
   MONSTER_WEAPON_DAMAGE_USING_LABEL,
 } from '../../monster-form-labels'
-import { catalogBaseRoll } from './monster-weapon-damage-form'
-
 const OVERRIDE_DEPENDS_ON = ['equipmentEntryId', '../../equipment'] as const
 
 type EquipmentRef = { entryId?: string; equipmentId?: string }
@@ -67,7 +66,7 @@ export function monsterWeaponDamageOverrideSummary(
   if (open) return undefined
   const weapon = linkedWeapon(ctx, equipmentRows(values.equipment), values.equipmentEntryId)
   if (!weapon) return MONSTER_WEAPON_DAMAGE_UNAVAILABLE_LABEL
-  const base = catalogBaseRoll(weapon.damage)
+  const base = completeAuthoringRoll(weapon.damage)
   if (!base) return MONSTER_WEAPON_DAMAGE_NONE_LABEL
   return joinInlineMetadata([
     MONSTER_WEAPON_DAMAGE_USING_LABEL,
@@ -81,7 +80,7 @@ export function monsterWeaponDamageOverrideSourcePreview(
 ): { label: string; text: string } | undefined {
   const weapon = linkedWeapon(ctx, equipmentRows(values.equipment), values.equipmentEntryId)
   if (!weapon) return undefined
-  const base = catalogBaseRoll(weapon.damage)
+  const base = completeAuthoringRoll(weapon.damage)
   if (!base) return undefined
   return {
     label: MONSTER_WEAPON_DAMAGE_SOURCE_PREVIEW_LABEL,
@@ -94,7 +93,7 @@ export function monsterWeaponDamageOverrideSeed(
   values: { equipmentEntryId?: unknown; equipment?: unknown },
 ): Record<string, unknown> {
   const weapon = linkedWeapon(ctx, equipmentRows(values.equipment), values.equipmentEntryId)
-  const base = weapon ? catalogBaseRoll(weapon.damage) : undefined
+  const base = weapon ? completeAuthoringRoll(weapon.damage) : undefined
   if (!base) return {}
   return rollToFormShape(base) ?? {}
 }

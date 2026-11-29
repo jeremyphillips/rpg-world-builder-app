@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
 import { overlayOrderedList } from '../lib/system-overlay/overlay-presets'
+import { weaponDamageDraftSchema } from '../equipment/weapon-variant'
 import { rollSchema } from '../../primitives/mechanics/roll'
 import {
   traitPresetPassageWidthDraftField,
@@ -206,7 +207,7 @@ export const incorporealMovementSchema = z.object({
 export const incorporealMovementDraftSchema = z.object({
   ...idField,
   preset: z.literal('incorporeal-movement'),
-  objectEndDamage: z.unknown().optional(),
+  objectEndDamage: weaponDamageDraftSchema.optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
@@ -305,7 +306,7 @@ export const damageAuraDraftSchema = z.object({
   emanationFeet: z.number().optional(),
   timing: z.string().optional(),
   affected: z.string().optional(),
-  damageRoll: z.unknown().optional(),
+  damageRoll: weaponDamageDraftSchema.optional(),
   damageTypeId: z.string().optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -325,7 +326,7 @@ export const grappleDamageDraftSchema = z.object({
   ...idField,
   preset: z.literal('grapple-damage'),
   relationships: overlayOrderedList(grappleDamageRelationshipSchema).optional(),
-  damageRoll: z.unknown().optional(),
+  damageRoll: weaponDamageDraftSchema.optional(),
   damageTypeId: z.string().optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,

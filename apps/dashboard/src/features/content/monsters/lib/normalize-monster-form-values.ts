@@ -22,7 +22,7 @@ import { normalizeLimitedUse } from '../../lib/forms/limited-use/normalize-limit
 import { monsterActionActiveKeys, monsterActionTriggerText } from './actions/monster-action-kind'
 import { normalizeMonsterSaveOutcomes } from './actions/save/monster-action-save-outcomes'
 import { withDefaultSaveResolutionTarget } from './actions/save/monster-save-resolution-target.lib'
-import { weaponActionDamageToDraft } from './actions/weapon/monster-weapon-damage-form'
+import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/roll-form-values'
 
 import { applyNormalizedAttackOnHitDraft } from '../../lib/forms/mechanics/normalize-attack-on-hit'
 import {
@@ -387,9 +387,24 @@ function omitTakeActionsCombination(
   if (selected.length < 2) delete cleaned.combination
 }
 
+const MONSTER_TRAIT_ROLL_FIELD_NAMES = ['damageRoll', 'objectEndDamage'] as const
+
+function applyPersistedAuthoringRollField(
+  target: Record<string, unknown>,
+  field: string,
+  options?: { keepEmptyObject?: boolean },
+): void {
+  if (!(field in target)) return
+  const persisted = persistAuthoringRollDraft(target[field], options)
+  if (persisted === undefined) delete target[field]
+  else target[field] = persisted
+}
+
 function normalizeWeaponActionDamage(cleaned: Record<string, unknown>): void {
   if (cleaned.kind === 'weapon' && isRecord(cleaned.damage)) {
-    cleaned.damage = weaponActionDamageToDraft(cleaned.damage)
+    const persisted = persistAuthoringRollDraft(cleaned.damage, { keepEmptyObject: true })
+    if (persisted === undefined) delete cleaned.damage
+    else cleaned.damage = persisted
   }
 }
 
@@ -569,6 +584,9 @@ function pruneMonsterTemplateTraitConfig(trait: Record<string, unknown>): Record
 
 function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<string, unknown> {
   applyRichTextFields(trait)
+  for (const field of MONSTER_TRAIT_ROLL_FIELD_NAMES) {
+    applyPersistedAuthoringRollField(trait, field)
+  }
   if ('savingThrow' in trait) {
     const savingThrow = omitEmptySavingThrow(trait.savingThrow)
     if (savingThrow === undefined) delete trait.savingThrow

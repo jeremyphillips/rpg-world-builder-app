@@ -1,8 +1,6 @@
-import {
-  classifyMonsterTraitDraftRow,
-  parseAuthoringRoll,
-  type ClassifiedMonsterTraitDraftRow,
-} from '@rpg/contracts'
+import { classifyMonsterTraitDraftRow, type ClassifiedMonsterTraitDraftRow } from '@rpg/contracts'
+
+import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/roll-form-values'
 import { MONSTER_FORM_AVAILABILITY_FIELD } from '../../monsters/lib/forms/monster-form-availability-fields'
 const MONSTER_TRAIT_FORM_ONLY_KEYS = [MONSTER_FORM_AVAILABILITY_FIELD] as const
 
@@ -22,11 +20,9 @@ function stripMonsterTraitFormOnlyKeys(row: Record<string, unknown>): Record<str
 
 function coerceRollField(value: unknown): unknown {
   if (!isRecord(value)) return value
-  const parsed = parseAuthoringRoll(value)
-  if (parsed.outcome === 'complete' || parsed.outcome === 'partial') {
-    return parsed.value
-  }
-  return value
+  const persisted = persistAuthoringRollDraft(value)
+  if (persisted === undefined) return value
+  return persisted
 }
 
 function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<string, unknown> {

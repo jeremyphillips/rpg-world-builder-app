@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  isCompleteAuthoringRoll,
   joinSignedRollFlat,
   normalizeRollFormValue,
+  persistAuthoringRollDraft,
   rollToFormShape,
   splitSignedRollFlat,
   type RollFormShape,
@@ -22,6 +24,23 @@ describe('joinSignedRollFlat', () => {
     expect(joinSignedRollFlat('-', 1)).toBe(-1)
     expect(joinSignedRollFlat('+', 0)).toBeUndefined()
     expect(joinSignedRollFlat('+', undefined)).toBeUndefined()
+  })
+})
+
+describe('persistAuthoringRollDraft', () => {
+  it('keeps partial and complete rolls and optional empty override shells', () => {
+    expect(persistAuthoringRollDraft({ dice: { count: 2 } })).toEqual({ dice: { count: 2 } })
+    expect(persistAuthoringRollDraft({ flatOperator: '+', flatAmount: 1 })).toEqual({ flat: 1 })
+    expect(persistAuthoringRollDraft({}, { keepEmptyObject: true })).toEqual({})
+    expect(persistAuthoringRollDraft({})).toBeUndefined()
+  })
+})
+
+describe('isCompleteAuthoringRoll', () => {
+  it('distinguishes complete rolls from partial and empty authoring', () => {
+    expect(isCompleteAuthoringRoll({ dice: { count: 1, faces: 6 } })).toBe(true)
+    expect(isCompleteAuthoringRoll({ dice: { count: 1 } })).toBe(false)
+    expect(isCompleteAuthoringRoll({})).toBe(false)
   })
 })
 

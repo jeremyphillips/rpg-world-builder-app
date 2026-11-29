@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import * as contracts from '@rpg/contracts'
+import { describe, expect, it, vi } from 'vitest'
 
 import { normalizeMonsterFormValues } from './normalize-monster-form-values'
 import { monsterFormTestValues } from './monster-form-test-values'
@@ -126,6 +127,50 @@ describe('normalizeMonsterFormValues', () => {
     const renamed = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
     const renamedActions = renamed.actions as { id: string; name?: string }[]
     expect(renamedActions.find((action) => action.id === 'custom')?.name).toBe('Longsword')
+  })
+
+  it('routes trait rolls, weapon damage, and on-hit through one parse per field', () => {
+    const parseSpy = vi.spyOn(contracts, 'parseAuthoringRoll')
+    parseSpy.mockClear()
+
+    const values = monsterFormTestValues({
+      name: 'Parse unification',
+      traits: [
+        {
+          id: 'barbs',
+          preset: 'grapple-damage',
+          damageRoll: { dice: { count: 2 } },
+          damageTypeId: 'fire',
+        },
+      ],
+      actions: [
+        {
+          id: 'slash',
+          kind: 'weapon',
+          equipmentEntryId: 'blade',
+          damage: { dice: { count: 1, faces: 6 }, flatOperator: '+' },
+          onHit: {
+            effects: [{ kind: 'damage', damageType: 'fire', roll: { dice: { count: 2 } } }],
+          },
+        },
+      ],
+      equipment: [{ entryId: 'blade', equipmentId: 'longsword', quantity: 1 }],
+    })
+
+    const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
+    const trait = (normalized.traits as Array<{ damageRoll?: unknown }>)[0]
+    const action = (normalized.actions as Array<{ damage?: unknown; onHit?: unknown }>)[0]
+    expect(trait?.damageRoll).toEqual({ dice: { count: 2 } })
+    expect(action?.damage).toEqual({
+      dice: { count: 1, faces: 6 },
+      flatOperator: '+',
+    })
+    expect((action?.onHit as { effects?: Array<{ roll?: unknown }> })?.effects?.[0]?.roll).toEqual({
+      dice: { count: 2 },
+    })
+    expect(parseSpy).toHaveBeenCalledTimes(3)
+
+    parseSpy.mockRestore()
   })
 
   it('keeps partial weapon damage and joins a form flat into the draft roll', () => {

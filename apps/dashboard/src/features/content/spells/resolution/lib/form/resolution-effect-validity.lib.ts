@@ -7,10 +7,8 @@ import {
   type ResolutionOutcomeResult,
 } from '@rpg/contracts'
 
-import {
-  normalizeRollFormValue,
-  type RollFormShape,
-} from '../../../../lib/forms/mechanics/roll-form-values'
+import { isCompleteAuthoringRoll } from '../../../../lib/forms/mechanics/roll-form-values'
+import type { RollFormShape } from '../../../../lib/forms/mechanics/roll-form-values'
 import type { ResolutionEffectFormItem } from './resolution-form-schema'
 
 export type ResolutionEffectCompletenessField = 'roll' | 'damageType'
@@ -23,9 +21,7 @@ export function getResolutionEffectCompleteness(
   effect: ResolutionEffectFormItem,
 ): ResolutionEffectCompleteness {
   const missing: ResolutionEffectCompletenessField[] = []
-  const roll = normalizeRollFormValue(effect.roll as RollFormShape)
-
-  if (!roll) {
+  if (!isCompleteAuthoringRoll(effect.roll as RollFormShape)) {
     missing.push('roll')
   }
 
