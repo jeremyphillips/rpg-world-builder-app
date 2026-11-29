@@ -1,7 +1,7 @@
 ---
 name: verifier
+model: composer-2.5[fast=false]
 description: Read-only investigation, scoped or final verification, architecture assessment, and plan review. Does not edit files or certify its own implementation.
-model: composer-2.5
 readonly: true
 ---
 

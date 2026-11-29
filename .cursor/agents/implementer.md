@@ -1,7 +1,7 @@
 ---
 name: implementer
+model: composer-2.5[fast=false]
 description: Implements or remediates one bounded assignment. Does not edit plan status, self-certify, touch protected paths, revert unrelated work, commit, or delegate.
-model: composer-2.5
 ---
 
 # Implementer
