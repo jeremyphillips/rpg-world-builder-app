@@ -71,6 +71,16 @@ describe('hydrateMonsterTraitFormRows', () => {
     expect(hydrateMonsterTraitFormRow(row)).not.toHaveProperty('longJumpFeet')
   })
 
+  it('does not rehydrate death-burst save after publish without save', () => {
+    expect(hydrateMonsterTraitFormRow({ id: 'burst', preset: 'death-burst' })).toMatchObject({
+      id: 'burst',
+      preset: 'death-burst',
+    })
+    expect(hydrateMonsterTraitFormRow({ id: 'burst', preset: 'death-burst' })).not.toHaveProperty(
+      'save',
+    )
+  })
+
   it('hydrates water-breathing preset duration defaults when enabled in storage', () => {
     const values = monsterToFormValues({
       ...getMonsterBySlug('srd-cc-5.2.1', 'kobold-warrior'),

@@ -12,6 +12,7 @@ import type { UseFieldArrayAppend, UseFieldArrayReturn } from 'react-hook-form'
 import { useFormContext } from 'react-hook-form'
 
 import type { ArrayAddMenuPresentationMap } from '../../config/array/array-add-menu.lib'
+import { resolveArrayAcquisitionPath } from '../../config/array/array-acquisition-path.lib'
 import { buildArrayAddMenuItems } from '../../config/array/array-add-menu.lib'
 import { useDependsOnValues } from '../../config/form-depends-on.client'
 import { resolveArrayAddAction } from '../../config/array/array-item-config.lib'
@@ -131,10 +132,12 @@ export function useArrayFieldAppend({
       if (!menuItem || menuItem.disabled) return
       if (menuItem.select) {
         const rows = (getValues(fullName) as unknown[]) ?? []
+        const qualifyPath = (path: string) =>
+          resolveArrayAcquisitionPath(path, fullName, config.name)
         const row = menuItem.select({
           rows,
-          getValues: (path) => getValues(path),
-          append: appendAtPath,
+          getValues: (path) => getValues(qualifyPath(path)),
+          append: (path, entry) => appendAtPath(qualifyPath(path), entry),
         })
         if (row) appendItemWithDefaults(row)
         return
@@ -142,7 +145,15 @@ export function useArrayFieldAppend({
 
       appendItemWithDefaults(mergeArrayAddMenuDefaults(menuItem, staticItemDefaults, config.fields))
     },
-    [appendAtPath, appendItemWithDefaults, config.fields, fullName, getValues, staticItemDefaults],
+    [
+      appendAtPath,
+      appendItemWithDefaults,
+      config,
+      config.fields,
+      fullName,
+      getValues,
+      staticItemDefaults,
+    ],
   )
 
   const addActionMenuItems = React.useMemo(() => {

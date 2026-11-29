@@ -91,6 +91,11 @@ export function defaultCreatureTraitPresetConfig(
   }
 }
 
+/** Preset default keys that may be absent after intentional publish-time removal. */
+const OPTIONAL_PRESET_HYDRATION_KEYS: Readonly<Record<string, readonly string[]>> = {
+  'death-burst': ['save'],
+}
+
 /** True when a stored row omitted every acquisition default field (catalog strip), not a partial edit. */
 export function creatureTraitPresetRowNeedsDefaultHydration(
   row: Record<string, unknown>,
@@ -98,5 +103,8 @@ export function creatureTraitPresetRowNeedsDefaultHydration(
 ): boolean {
   const defaults = defaultCreatureTraitPresetConfig(preset)
   if (!defaults || Object.keys(defaults).length === 0) return false
-  return !Object.keys(defaults).some((key) => Object.hasOwn(row, key))
+  const optionalKeys = new Set(OPTIONAL_PRESET_HYDRATION_KEYS[preset] ?? [])
+  const hydrationKeys = Object.keys(defaults).filter((key) => !optionalKeys.has(key))
+  if (hydrationKeys.length === 0) return false
+  return !hydrationKeys.some((key) => Object.hasOwn(row, key))
 }

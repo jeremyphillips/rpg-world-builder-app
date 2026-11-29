@@ -54,6 +54,25 @@ function watchedHasContent(value: unknown): boolean {
   return objectHasContent(value)
 }
 
+function watchedIsPresent(value: unknown): boolean {
+  return value != null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function optionalGroupPresent(
+  values: Record<string, unknown>,
+  disclosure: NonNullable<GroupConfig['optionalDisclosure']>,
+  watched: unknown,
+  namePrefix?: string,
+): boolean {
+  if (disclosure.watchPaths && disclosure.watchPaths.length > 0) {
+    return disclosure.watchPaths.some((path) => {
+      const resolved = resolveDependsOnWatchName(path, namePrefix)
+      return watchedIsPresent(getValueAtPath(values, resolved))
+    })
+  }
+  return watchedIsPresent(watched)
+}
+
 function rootPathHasContent(
   values: Record<string, unknown>,
   path: string,
@@ -156,12 +175,9 @@ function OptionalDisclosureGroupBody({
   const { setValue, unregister, getValues } = useFormContext()
   const watched = useWatch({ name: fullName })
   const formValues = useWatch()
-  const populated = optionalGroupPopulated(
-    (formValues ?? getValues()) as Record<string, unknown>,
-    disclosure,
-    watched,
-    namePrefix,
-  )
+  const formRecord = (formValues ?? getValues()) as Record<string, unknown>
+  const populated = optionalGroupPopulated(formRecord, disclosure, watched, namePrefix)
+  const present = optionalGroupPresent(formRecord, disclosure, watched, namePrefix)
   const [manualOpen, setManualOpen] = useState(false)
   const ui = useFormUiContext()
   const { issues, hasAttemptedSubmit, hasAttemptedPublish, publishPresentationEnabled } =
@@ -173,7 +189,10 @@ function OptionalDisclosureGroupBody({
     defaultsRef.current = defaultValues
     setManualOpen(false)
   }, [defaultValues])
-  const open = manualOpen || (disclosure.expandWhenPopulated !== false && populated)
+  const open =
+    manualOpen ||
+    (disclosure.expandWhenPresent === true && present) ||
+    (disclosure.expandWhenPopulated !== false && populated)
   const validationSessionExpanded = isPresentationSessionExpanded({
     validationPresentation: ui.validationPresentation,
     hasAttemptedSubmit,

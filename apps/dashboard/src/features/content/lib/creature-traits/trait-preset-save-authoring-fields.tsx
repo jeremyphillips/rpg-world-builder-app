@@ -30,6 +30,15 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
       optionalDisclosure: {
         intent: 'add',
         actionSubject: 'saving throw',
+        expandWhenPresent: true,
+        expandWhenPopulated: false,
+        seedWhen: () => ({
+          effects: [],
+          outcomes: [
+            { result: 'failed-save', effects: [] },
+            { result: 'successful-save', effects: [] },
+          ],
+        }),
       },
       fields: [
         saveAbilityField({ name: `${TRAIT_PRESET_SAVE_PATH}.saveAbility`, width: 'full' }),

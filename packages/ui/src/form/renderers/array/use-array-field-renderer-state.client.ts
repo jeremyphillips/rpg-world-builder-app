@@ -32,6 +32,7 @@ import {
   resolveArrayValidationCounts,
 } from './use-array-field-renderer-state.lib'
 import { resolveFieldArrayRowKey } from './resolve-field-array-row-key.lib'
+import { resolveArrayAcquisitionPath } from '../../config/array/array-acquisition-path.lib'
 import { getArrayFieldMutators } from '../../context/array-field-mutators.registry'
 
 type UseArrayFieldRendererStateOptions = {
@@ -189,26 +190,29 @@ export function useArrayFieldRendererState({
         onToggleCollapse: toggleCollapse,
         onRemove: () => {
           if (itemConfig.remove) {
+            const qualifyPath = (path: string) =>
+              resolveArrayAcquisitionPath(path, fullName, config.name)
             itemConfig.remove({
               index,
               row: getValues(`${fullName}.${index}`),
-              getValues: (path) => getValues(path),
+              getValues: (path) => getValues(qualifyPath(path)),
               removeAt: (path, rowIndex) => {
-                const mutators = getArrayFieldMutators(control, path)
+                const resolved = qualifyPath(path)
+                const mutators = getArrayFieldMutators(control, resolved)
                 if (mutators) {
                   mutators.remove(rowIndex)
                   return
                 }
-                const current = getValues(path)
+                const current = getValues(resolved)
                 if (!Array.isArray(current)) return
                 setValue(
-                  path,
+                  resolved,
                   current.filter((_, entryIndex) => entryIndex !== rowIndex),
                   { shouldDirty: true, shouldTouch: true, shouldValidate: true },
                 )
               },
               setValue: (path, value) =>
-                setValue(path, value, {
+                setValue(qualifyPath(path), value, {
                   shouldDirty: true,
                   shouldTouch: true,
                   shouldValidate: true,

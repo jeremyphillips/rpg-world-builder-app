@@ -25,12 +25,21 @@ function coerceRollField(value: unknown): unknown {
   return persisted
 }
 
+function coerceTraitPresetSaveDraft(save: Record<string, unknown>): Record<string, unknown> {
+  const next = { ...save }
+  if (next.saveAbility === '') delete next.saveAbility
+  return next
+}
+
 function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<string, unknown> {
   const next = { ...row }
   for (const name of PRESET_ROLL_FIELD_NAMES) {
     if (name in next) {
       next[name] = coerceRollField(next[name])
     }
+  }
+  if (row.preset === 'death-burst' && isRecord(next.save)) {
+    next.save = coerceTraitPresetSaveDraft(next.save)
   }
   return next
 }

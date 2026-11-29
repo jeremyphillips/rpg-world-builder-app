@@ -153,6 +153,26 @@ describe('adaptMonsterTraitDraftRow', () => {
     ).toContain('Piercing')
   })
 
+  it('classifies death burst with open save controls before ability is chosen', () => {
+    const row = {
+      id: 'burst',
+      preset: 'death-burst' as const,
+      save: {
+        effects: [],
+        outcomes: [
+          { result: 'failed-save', effects: [] },
+          { result: 'successful-save', effects: [] },
+        ],
+        saveAbility: '',
+        dc: 15,
+      },
+    }
+    expect(adaptMonsterTraitDraftRow(row).status).toBe('facing')
+    expect(
+      resolveTraitStatBlockRulesFacingForFormRow({ row, monster: monsterHost })?.proseText,
+    ).toContain('explodes when it dies')
+  })
+
   it('keeps damage absorption incomplete until a damage type is selected', () => {
     const incomplete = { id: 'absorb', preset: 'damage-absorption' as const }
     expect(rulesPreviewReady(incomplete)).toBe(false)
