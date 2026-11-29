@@ -36,6 +36,7 @@ const onHitProperty = {
   description: 'Apply additional effects on a hit.',
   category: 'special',
   appliesTo: ['weapon'],
+  effects: [],
   configuration: { kind: 'on-hit' },
 } satisfies MagicPropertyDefinition
 

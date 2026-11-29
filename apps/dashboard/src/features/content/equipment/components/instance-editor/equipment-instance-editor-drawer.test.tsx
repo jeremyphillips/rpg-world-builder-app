@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMagicPropertyDefinitionProvider } from '@rpg/catalog/magic-properties'
+import type { EquipmentInstance } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
@@ -154,7 +155,7 @@ describe('EquipmentInstanceEditorDrawer', () => {
       equipped: true,
       magical: true,
     }
-    let committed: (typeof sourceEntry)[] | undefined
+    let committed: EquipmentInstance[] | undefined
 
     render(
       <EquipmentInstanceEditorDrawer
@@ -168,7 +169,7 @@ describe('EquipmentInstanceEditorDrawer', () => {
         subjectNoun="creature"
         damageTypeVocabulary={buildSeedDamageTypeVocabulary()}
         onCommit={(next) => {
-          committed = next as (typeof sourceEntry)[]
+          committed = next
         }}
       />,
     )

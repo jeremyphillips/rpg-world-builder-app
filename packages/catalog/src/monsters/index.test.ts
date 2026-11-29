@@ -3,7 +3,7 @@ import {
   CHALLENGE_RATING_MECHANICS,
   deriveMonsterStatBlock,
   formatCrStatRow,
-  formatConfigurableCreatureTrait,
+  formatCreatureTrait,
   formatMonsterAttackAction,
   resolveMonsterInLairExperiencePoints,
   formatMonsterMultiattack,
@@ -115,12 +115,14 @@ describe('SRD 5.2.1 monster seed', () => {
     const spiderClimbTrait = swarm!.traits.find((row) => row.id === 'spider-climb')
     expect(swarmTrait && 'preset' in swarmTrait && swarmTrait.preset === 'swarm').toBe(true)
     expect(
-      spiderClimbTrait && 'preset' in spiderClimbTrait && spiderClimbTrait.preset === 'spider-climb',
+      spiderClimbTrait &&
+        'preset' in spiderClimbTrait &&
+        spiderClimbTrait.preset === 'spider-climb',
     ).toBe(true)
 
-    const swarmSentence = formatConfigurableCreatureTrait(subject, {
-      preset: 'swarm',
-      noun: 'insect',
+    const swarmSentence = formatCreatureTrait({
+      subject,
+      trait: { preset: 'swarm', noun: 'insect' },
     })?.sentence
     const spiderClimbSentence = formatMonsterPresetTrait(
       subject,

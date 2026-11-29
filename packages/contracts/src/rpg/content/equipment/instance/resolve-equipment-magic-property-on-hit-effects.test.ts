@@ -25,6 +25,7 @@ const configurable: MagicPropertyDefinition = {
   description: 'Apply additional effects on a hit.',
   category: 'special',
   appliesTo: ['weapon'],
+  effects: [],
   configuration: { kind: 'on-hit' },
 }
 
@@ -80,10 +81,14 @@ describe('resolveEquipmentMagicPropertyOnHitEffects', () => {
         propertyId: configurable.id,
         onHit: {
           effects: [
-            { kind: 'damage', roll: { dice: { count: 1, faces: 4 } } },
-            { kind: 'damage', roll: { dice: { count: 1, faces: 4 } }, damageType: 'cold' },
-            { kind: 'condition' },
-            { kind: 'note', description: '   ' },
+            { kind: 'damage' as const, roll: { dice: { count: 1, faces: 4 as const } } },
+            {
+              kind: 'damage' as const,
+              roll: { dice: { count: 1, faces: 4 as const } },
+              damageType: 'cold',
+            },
+            { kind: 'condition' as const },
+            { kind: 'note' as const, description: '   ' },
           ],
         },
       },

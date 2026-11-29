@@ -1,4 +1,8 @@
-import type { EquipmentInstance, EquipmentMagicPropertyEntry } from '@rpg/contracts'
+import type {
+  AttackOnHitDraft,
+  EquipmentInstance,
+  EquipmentMagicPropertyEntry,
+} from '@rpg/contracts'
 
 import { applyNormalizedAttackOnHitDraft } from '../../../lib/forms/mechanics/normalize-attack-on-hit'
 import type {
@@ -221,7 +225,7 @@ function applyPropertyAction(
       const entry: EquipmentMagicPropertyEntry = {
         kind: 'preset',
         propertyId: state.mode.propertyId,
-        ...(normalized.onHit !== undefined ? { onHit: normalized.onHit } : {}),
+        ...(normalized.onHit !== undefined ? { onHit: normalized.onHit as AttackOnHitDraft } : {}),
       }
       const draft = upsertMagicProperty(state.session.draft, entry, state.mode.propertyId)
       return withSession({ ...state, mode: { kind: 'main' } }, { ...state.session, draft })

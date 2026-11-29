@@ -1,4 +1,4 @@
-import type { AttackOnHitDraft, EquipmentEffectTarget, EquipmentInstance } from '@rpg/contracts'
+import type { EquipmentEffectTarget, EquipmentInstance } from '@rpg/contracts'
 
 import type { PropertyOnHitFormValues } from './equipment-property-on-hit-draft.lib'
 

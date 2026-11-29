@@ -49,7 +49,7 @@ function validatePresetOnHitPayload(args: {
     issues.push(
       issue(
         `${pathPrefix}.magicProperties`,
-        `On-hit effects on magic property "${definition.name}" are incomplete or invalid.`,
+        `On-hit effects on magic property "${definition?.name ?? entry.propertyId}" are incomplete or invalid.`,
         EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.invalidConfigurablePresetOnHit,
       ),
     )

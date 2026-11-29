@@ -11,6 +11,7 @@ const onHitConfigurable = {
   description: 'Apply additional damage, conditions, or other effects when this weapon hits.',
   category: 'special' as const,
   appliesTo: ['weapon' as const],
+  effects: [],
   configuration: { kind: 'on-hit' as const },
 }
 

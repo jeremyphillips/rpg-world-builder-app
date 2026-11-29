@@ -167,8 +167,9 @@ export function equipmentInstanceEditorModeTitle(state: EquipmentEditorState): s
         ? EQUIPMENT_INSTANCE_EDITOR_EDIT_CUSTOM_PROPERTY_TITLE
         : EQUIPMENT_INSTANCE_EDITOR_CREATE_CUSTOM_PROPERTY_TITLE
     case 'propertyOnHit': {
+      const { propertyId } = state.mode
       const inSession = (state.session.draft.magicProperties ?? []).some(
-        (row) => row.kind === 'preset' && row.propertyId === state.mode.propertyId,
+        (row) => row.kind === 'preset' && row.propertyId === propertyId,
       )
       return inSession
         ? EQUIPMENT_INSTANCE_EDITOR_EDIT_ON_HIT_PROPERTY_TITLE

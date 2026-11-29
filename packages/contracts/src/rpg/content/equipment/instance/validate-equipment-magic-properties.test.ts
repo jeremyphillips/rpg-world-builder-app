@@ -63,6 +63,7 @@ const provider: MagicPropertyDefinitionProvider = (id) => {
       description: 'test',
       category: 'special',
       appliesTo: ['weapon'],
+      effects: [],
       configuration: { kind: 'on-hit' },
     }
   }
@@ -174,7 +175,7 @@ describe('validateEquipmentMagicProperties', () => {
           {
             kind: 'preset',
             propertyId: onHitConfigurableId,
-            onHit: { effects: [{ kind: 'damage', roll: { count: 1, faces: 6 } }] },
+            onHit: { effects: [{ kind: 'damage', roll: { dice: { count: 1, faces: 6 } } }] },
           },
         ],
       },
