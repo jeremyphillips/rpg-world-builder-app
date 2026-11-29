@@ -30,6 +30,8 @@ const longsword = equipmentSchema.parse({
   damageType: 'slashing',
 })
 
+const onHitConfigurableId = `${RULESET}:weapon-on-hit-effects`
+
 const provider: MagicPropertyDefinitionProvider = (id) => {
   if (id === `${RULESET}:weapon-enhancement-1`) {
     return {
@@ -52,6 +54,16 @@ const provider: MagicPropertyDefinitionProvider = (id) => {
       category: 'enhancement',
       appliesTo: ['armor'],
       effects: [{ target: 'armor_class', bonus: 1 }],
+    }
+  }
+  if (id === onHitConfigurableId) {
+    return {
+      id,
+      name: 'On-hit effects',
+      description: 'test',
+      category: 'special',
+      appliesTo: ['weapon'],
+      configuration: { kind: 'on-hit' },
     }
   }
   return undefined
@@ -131,5 +143,73 @@ describe('validateEquipmentMagicProperties', () => {
     expect(issues.map((row) => row.code)).toEqual([
       EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.multipleEnhancements,
     ])
+  })
+
+  it('rejects onHit on fixed presets and invalid configurable on-hit payloads', () => {
+    const fixedOnHit = validateEquipmentMagicProperties({
+      entry: {
+        equipmentId: longsword.id,
+        magical: true,
+        magicProperties: [
+          {
+            kind: 'preset',
+            propertyId: `${RULESET}:weapon-enhancement-1`,
+            onHit: { effects: [{ kind: 'note', description: 'not allowed' }] },
+          },
+        ],
+      },
+      item: longsword,
+      provider,
+      pathPrefix: 'equipment.0',
+    })
+    expect(fixedOnHit.map((row) => row.code)).toContain(
+      EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.presetOnHitOnFixedProperty,
+    )
+
+    const incompleteConfigurable = validateEquipmentMagicProperties({
+      entry: {
+        equipmentId: longsword.id,
+        magical: true,
+        magicProperties: [
+          {
+            kind: 'preset',
+            propertyId: onHitConfigurableId,
+            onHit: { effects: [{ kind: 'damage', roll: { count: 1, faces: 6 } }] },
+          },
+        ],
+      },
+      item: longsword,
+      provider,
+      pathPrefix: 'equipment.0',
+    })
+    expect(incompleteConfigurable.map((row) => row.code)).toContain(
+      EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.invalidConfigurablePresetOnHit,
+    )
+
+    const validConfigurable = validateEquipmentMagicProperties({
+      entry: {
+        equipmentId: longsword.id,
+        magical: true,
+        magicProperties: [
+          {
+            kind: 'preset',
+            propertyId: onHitConfigurableId,
+            onHit: {
+              effects: [
+                {
+                  kind: 'damage',
+                  roll: { dice: { count: 1, faces: 6 } },
+                  damageType: 'fire',
+                },
+              ],
+            },
+          },
+        ],
+      },
+      item: longsword,
+      provider,
+      pathPrefix: 'equipment.0',
+    })
+    expect(validConfigurable).toEqual([])
   })
 })

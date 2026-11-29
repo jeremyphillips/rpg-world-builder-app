@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { createMagicPropertyDefinitionProvider, loadSeedMagicProperties } from './index'
 
 describe('magic properties seed', () => {
-  it('loads nine enhancement presets for srd-cc-5.2.1', () => {
+  it('loads nine enhancement presets and one configurable on-hit property for srd-cc-5.2.1', () => {
     const rows = loadSeedMagicProperties('srd-cc-5.2.1')
-    expect(rows).toHaveLength(9)
-    expect(rows.every((row) => row.category === 'enhancement')).toBe(true)
+    expect(rows).toHaveLength(10)
+    expect(rows.filter((row) => row.category === 'enhancement')).toHaveLength(9)
   })
 
   it('resolves presets by id through the provider', () => {

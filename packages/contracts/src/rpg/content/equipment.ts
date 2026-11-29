@@ -127,14 +127,20 @@ export {
 export {
   MAGIC_PROPERTY_APPLIES_TO,
   magicPropertyAppliesToSchema,
+  magicPropertyConfigurationSchema,
   magicPropertyDefinitionSchema,
   equipmentMagicPropertyEntrySchema,
   equipmentMagicPropertyPresetEntrySchema,
   equipmentMagicPropertyCustomEntrySchema,
+  equipmentMagicPropertyPresetBrowseChoice,
+  isConfigurableOnHitMagicProperty,
   type MagicPropertyAppliesTo,
+  type MagicPropertyConfiguration,
   type MagicPropertyDefinition,
   type MagicPropertyDefinitionProvider,
   type EquipmentMagicPropertyEntry,
+  type PresetPropertyBrowseAction,
+  type PresetPropertyBrowseChoice,
 } from './equipment/instance/magic-property'
 
 export { normalizeEquipmentInstance } from './equipment/instance/normalize-equipment-instance'

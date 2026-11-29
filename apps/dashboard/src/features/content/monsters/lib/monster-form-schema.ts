@@ -19,6 +19,7 @@ import {
   type MovementRowDraftFormValues,
 } from '../../lib/forms/fields/content-movement-form-fields'
 import { normalizeMonsterFormValues } from './normalize-monster-form-values'
+import { monsterMagicPropertyProvider } from './monster-form-derivation'
 import { stripMonsterHitPointsAuthoringFields } from './statistics/monster-hit-points-form.lib'
 import type { MonsterFormValues } from './monster-form-values'
 
@@ -43,6 +44,7 @@ function buildMonsterFormCatalogs(ctx: ContentFormCtx): MonsterCatalogs {
     skillCatalog: catalogLoadStatus(ctx.skillCatalogStatus),
     spellsById: ctx.spellCatalogById,
     spellCatalog: catalogLoadStatus(ctx.spellCatalogStatus),
+    magicPropertyProvider: monsterMagicPropertyProvider(ctx),
   }
 }
 

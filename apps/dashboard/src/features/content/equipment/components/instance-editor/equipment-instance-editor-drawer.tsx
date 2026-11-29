@@ -211,6 +211,7 @@ function EquipmentInstanceEditorDrawerInner<T extends EquipmentInstance & { entr
           magic={magic}
           totals={totals}
           presets={presets}
+          definitions={definitions}
         />
       </DrawerShell>
       {discardGuard.dialog}
@@ -229,6 +230,7 @@ function EquipmentInstanceEditorBody({
   magic,
   totals,
   presets,
+  definitions,
 }: {
   state: EquipmentEditorState
   dispatch: EditorDispatch
@@ -240,6 +242,7 @@ function EquipmentInstanceEditorBody({
   magic: ReturnType<typeof resolveEquipmentMagicProperties>
   totals: ReturnType<typeof resolveEquipmentEntryEffectTotals>
   presets: MagicPropertyDefinition[]
+  definitions: MagicPropertyDefinitionProvider
 }) {
   const mode = state.mode
   switch (mode.kind) {
@@ -282,6 +285,7 @@ function EquipmentInstanceEditorBody({
           mode={mode}
           sessionDraft={state.session.draft}
           dispatch={dispatch}
+          definitions={definitions}
         />
       )
     case 'propertyCreate':
@@ -445,11 +449,13 @@ function PropertyBrowseBody({
   mode,
   sessionDraft,
   dispatch,
+  definitions,
 }: {
   presets: readonly MagicPropertyDefinition[]
   mode: Extract<EquipmentEditorMode, { kind: 'propertyBrowse' }>
   sessionDraft: EquipmentInstance
   dispatch: EditorDispatch
+  definitions: MagicPropertyDefinitionProvider
 }) {
   const filtered = filterPresetMagicPropertiesForBrowse(presets, mode.draft)
 
@@ -466,7 +472,7 @@ function PropertyBrowseBody({
       />
       <ul className="space-y-2">
         {filtered.map((preset) => {
-          const choice = presetPropertyBrowseChoice(sessionDraft, preset.id)
+          const choice = presetPropertyBrowseChoice(sessionDraft, preset.id, preset, definitions)
           return (
             <li key={preset.id}>
               <EntityCard

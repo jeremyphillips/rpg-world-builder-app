@@ -2,6 +2,7 @@ import { loadSeedMagicProperties } from '@rpg/catalog/magic-properties'
 import {
   adjustmentBonusOnTarget,
   enhancementBonusOnTarget,
+  equipmentMagicPropertyPresetBrowseChoice,
   EQUIPMENT_EFFECT_TARGET_ENTRIES,
   type Equipment,
   type EquipmentEffectTarget,
@@ -9,6 +10,7 @@ import {
   type EquipmentInstance,
   type MagicPropertyDefinition,
   type MagicPropertyDefinitionProvider,
+  type PresetPropertyBrowseChoice,
   type ResolvedEquipmentMagicProperties,
   type SystemRulesetId,
 } from '@rpg/contracts'
@@ -21,12 +23,7 @@ const MECHANICAL_MODIFIER_TARGETS = [
   'armor_class',
 ] as const satisfies readonly EquipmentEffectTarget[]
 
-export type PresetPropertyBrowseAction = 'add' | 'replace' | 'added'
-
-export type PresetPropertyBrowseChoice = {
-  action: PresetPropertyBrowseAction
-  replacePropertyId?: string
-}
+export type { PresetPropertyBrowseAction, PresetPropertyBrowseChoice } from '@rpg/contracts'
 
 function equipmentArmorRole(item: Equipment): 'body-armor' | 'shield' | 'other' {
   if (item.kind !== 'armor') return 'other'
@@ -118,14 +115,13 @@ export function filterPresetMagicPropertiesForBrowse(
 export function presetPropertyBrowseChoice(
   sessionDraft: EquipmentInstance,
   propertyId: string,
+  definition: MagicPropertyDefinition | undefined,
+  provider: MagicPropertyDefinitionProvider,
 ): PresetPropertyBrowseChoice {
-  const added =
-    sessionDraft.magicProperties?.some(
-      (row) => row.kind === 'preset' && row.propertyId === propertyId,
-    ) ?? false
-  const currentPreset = sessionDraft.magicProperties?.find((row) => row.kind === 'preset')
-  const replacePropertyId = currentPreset?.kind === 'preset' ? currentPreset.propertyId : undefined
-  if (added) return { action: 'added', replacePropertyId }
-  if (replacePropertyId) return { action: 'replace', replacePropertyId }
-  return { action: 'add' }
+  return equipmentMagicPropertyPresetBrowseChoice({
+    magicProperties: sessionDraft.magicProperties,
+    propertyId,
+    definition,
+    provider,
+  })
 }

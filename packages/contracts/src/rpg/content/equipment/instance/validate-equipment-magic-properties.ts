@@ -1,7 +1,11 @@
 import type { ContentValidationIssue } from '../../lib/content-validation-issue'
 import type { Equipment } from '../../equipment'
+import { attackOnHitSchema } from '../../../primitives/mechanics/attack-on-hit'
 import type { EquipmentInstance } from './instance'
-import type { MagicPropertyDefinitionProvider } from './magic-property'
+import {
+  isConfigurableOnHitMagicProperty,
+  type MagicPropertyDefinitionProvider,
+} from './magic-property'
 import { normalizeEquipmentInstance } from './normalize-equipment-instance'
 import { resolveEquipmentMagicProperties } from './resolve-equipment-magic-properties'
 
@@ -11,10 +15,45 @@ export const EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE = {
   duplicatePreset: 'duplicate_magic_property_preset',
   multipleEnhancements: 'multiple_magic_property_enhancements',
   duplicateEffectTarget: 'duplicate_equipment_adjustment_target',
+  presetOnHitOnFixedProperty: 'forbidden_magic_property_preset_on_hit_on_fixed',
+  invalidConfigurablePresetOnHit: 'invalid_magic_property_preset_on_hit',
 } as const
 
 function issue(path: string, message: string, code: string): ContentValidationIssue {
   return { path, message, code }
+}
+
+function validatePresetOnHitPayload(args: {
+  entry: Extract<NonNullable<EquipmentInstance['magicProperties']>[number], { kind: 'preset' }>
+  definition: ReturnType<MagicPropertyDefinitionProvider>
+  pathPrefix: string
+  issues: ContentValidationIssue[]
+}): void {
+  const { entry, definition, pathPrefix, issues } = args
+  const onHit = entry.onHit
+  if (onHit === undefined) return
+
+  if (!isConfigurableOnHitMagicProperty(definition)) {
+    issues.push(
+      issue(
+        `${pathPrefix}.magicProperties`,
+        `Magic property "${definition?.name ?? entry.propertyId}" does not accept instance on-hit effects.`,
+        EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.presetOnHitOnFixedProperty,
+      ),
+    )
+    return
+  }
+
+  const parsed = attackOnHitSchema.safeParse(onHit)
+  if (!parsed.success) {
+    issues.push(
+      issue(
+        `${pathPrefix}.magicProperties`,
+        `On-hit effects on magic property "${definition.name}" are incomplete or invalid.`,
+        EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.invalidConfigurablePresetOnHit,
+      ),
+    )
+  }
 }
 
 export function validateEquipmentMagicProperties(args: {
@@ -48,9 +87,17 @@ export function validateEquipmentMagicProperties(args: {
     )
   }
 
-  const presetIds = (normalized.magicProperties ?? [])
-    .filter((row) => row.kind === 'preset')
-    .map((row) => row.propertyId)
+  const presetRows = (normalized.magicProperties ?? []).filter((row) => row.kind === 'preset')
+  for (const presetRow of presetRows) {
+    validatePresetOnHitPayload({
+      entry: presetRow,
+      definition: provider(presetRow.propertyId),
+      pathPrefix,
+      issues,
+    })
+  }
+
+  const presetIds = presetRows.map((row) => row.propertyId)
   if (new Set(presetIds).size !== presetIds.length) {
     issues.push(
       issue(

@@ -28,6 +28,28 @@ const enhancement = {
   effects: [{ target: 'attack_roll', bonus: 1 }],
 } satisfies MagicPropertyDefinition
 
+const onHitProperty = {
+  id: 'on-hit-effects',
+  name: 'On-hit effects',
+  description: 'Apply additional effects on a hit.',
+  category: 'special',
+  appliesTo: ['weapon'],
+  configuration: { kind: 'on-hit' },
+} satisfies MagicPropertyDefinition
+
+const provider = (id: string) => {
+  if (id === enhancement.id) return enhancement
+  if (id === onHitProperty.id) return onHitProperty
+  if (id === 'returning') {
+    return {
+      ...onHitProperty,
+      id: 'returning',
+      name: 'Returning',
+    }
+  }
+  return undefined
+}
+
 function magicWithEnhancement(): ResolvedEquipmentMagicProperties {
   return {
     resolved: [
@@ -142,19 +164,28 @@ describe('presetPropertyBrowseChoice', () => {
     magicProperties: [{ kind: 'preset', propertyId: 'plus-one' }],
   }
 
-  it('marks the current preset added and other presets as replacements', () => {
-    expect(presetPropertyBrowseChoice(draft, 'plus-one')).toEqual({
+  it('marks the current preset added and lets special presets add beside enhancement', () => {
+    expect(presetPropertyBrowseChoice(draft, 'plus-one', enhancement, provider)).toEqual({
       action: 'added',
       replacePropertyId: 'plus-one',
     })
-    expect(presetPropertyBrowseChoice(draft, 'returning')).toEqual({
-      action: 'replace',
-      replacePropertyId: 'plus-one',
-    })
+    expect(presetPropertyBrowseChoice(draft, 'returning', provider('returning'), provider)).toEqual(
+      {
+        action: 'add',
+      },
+    )
   })
 
   it('offers add when the item has no preset', () => {
-    expect(presetPropertyBrowseChoice({ equipmentId: 'longsword' }, 'plus-one')).toEqual({
+    expect(
+      presetPropertyBrowseChoice({ equipmentId: 'longsword' }, 'plus-one', enhancement, provider),
+    ).toEqual({
+      action: 'add',
+    })
+  })
+
+  it('adds on-hit beside an existing enhancement', () => {
+    expect(presetPropertyBrowseChoice(draft, onHitProperty.id, onHitProperty, provider)).toEqual({
       action: 'add',
     })
   })
