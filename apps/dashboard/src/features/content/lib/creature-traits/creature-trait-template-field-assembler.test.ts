@@ -40,6 +40,11 @@ function findField(fields: readonly FormItem[], name: string): FormItem | undefi
       const nested = findField(field.fields, name)
       if (nested) return nested
     }
+    if ('kind' in field && field.kind === 'dependent') {
+      if (fieldName(field.controller) === name) return field.controller
+      const nested = findField(field.dependents.fields, name)
+      if (nested) return nested
+    }
   }
   return undefined
 }
@@ -115,6 +120,38 @@ describe('assembleCreatureTraitTemplateFields', () => {
     expect(getCreatureTraitTemplate(DARKVISION)?.configSchema.parse({ range: 90 })).toEqual({
       range: 90,
     })
+  })
+
+  it('nests illumination level under light exposure with dependent chrome', () => {
+    const fields = assembleCreatureTraitTemplateFields({
+      templateId: 'light-sensitivity',
+      host: 'monster',
+    })
+    const exposure = fields.find((field) => 'kind' in field && field.kind === 'dependent')
+    expect(exposure).toMatchObject({
+      kind: 'dependent',
+      controller: {
+        type: 'select',
+        name: 'config.exposureKind',
+        label: 'Light exposure',
+      },
+      dependents: {
+        visibility: {
+          dependsOn: ['config.exposureKind'],
+        },
+        fields: [
+          {
+            type: 'select',
+            name: 'config.illuminationLevel',
+            label: 'Illumination level',
+          },
+        ],
+      },
+    })
+    expect(findField(fields, 'config.illuminationLevel')).toMatchObject({
+      name: 'config.illuminationLevel',
+    })
+    expect(findField(fields, 'config.illuminationLevel')).not.toHaveProperty('visibility')
   })
 
   it('binds light sensitivity roll targets with collective chips on both hosts', () => {
