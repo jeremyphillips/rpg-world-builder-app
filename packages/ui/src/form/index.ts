@@ -391,6 +391,10 @@ export {
   type RunFormActionResult,
 } from './lifecycle'
 export { resolveDependsOnWatchName } from './config/form-depends-on.lib'
+export {
+  deriveArrayScopePrefix,
+  resolveArrayAcquisitionPath,
+} from './config/array/array-acquisition-path.lib'
 export { disableOptionsUsedInSiblingRows } from './config/array-unique-select.lib'
 export {
   optionalDisclosureLeafActions,

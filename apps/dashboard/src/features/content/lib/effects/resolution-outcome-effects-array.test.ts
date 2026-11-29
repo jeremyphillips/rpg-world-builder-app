@@ -1,7 +1,32 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolutionOutcomeEffectsArray } from './resolution-outcome-effects-array'
+import {
+  resolutionOutcomeEffectsArray,
+  scopedOutcomeLibraryPath,
+} from './resolution-outcome-effects-array'
 import { EFFECT_DAMAGE_LABEL } from './effect-authoring-copy'
+
+describe('scopedOutcomeLibraryPath', () => {
+  it('prefixes row-relative libraries under embedded trait save rows', () => {
+    expect(
+      scopedOutcomeLibraryPath(
+        'traits.0.save.outcomes.0.effects.0',
+        'save.effects',
+        'save.outcomes.0.effects',
+      ),
+    ).toBe('traits.0.save.effects')
+  })
+
+  it('leaves absolute monster save library paths unchanged', () => {
+    expect(
+      scopedOutcomeLibraryPath(
+        'actions.0.resolution.outcomes.0.effects.0',
+        'actions.0.resolution.effects',
+        'resolution.outcomes.0.effects',
+      ),
+    ).toBe('actions.0.resolution.effects')
+  })
+})
 
 describe('resolutionOutcomeEffectsArray owner linkage', () => {
   it('appends a successful-save none reference when owner damage is added', () => {

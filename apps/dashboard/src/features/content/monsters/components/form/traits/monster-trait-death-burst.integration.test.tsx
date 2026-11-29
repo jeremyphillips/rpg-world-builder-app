@@ -232,6 +232,10 @@ describe('death burst trait save disclosure', () => {
       expect(failed?.effects).toEqual([{ kind: 'effect-reference', effectId, amount: 'full' }])
       expect(success?.effects).toEqual([{ kind: 'effect-reference', effectId, amount: 'none' }])
     })
+    expect(within(failedGroup).getByRole('combobox', { name: 'Type' })).toBeInTheDocument()
+    expect(
+      within(failedGroup).getByRole('spinbutton', { name: /number of dice/i }),
+    ).toBeInTheDocument()
     expectLeadPreview()
   })
 
