@@ -41,6 +41,7 @@ function damagePrintForRow(
   if (row.kind !== 'effect-reference') return undefined
   const effect = effectById.get(row.effectId)
   if (!effect || effect.kind !== 'damage') return undefined
+  if (typeof effect.damageType !== 'string' || effect.damageType.length === 0) return undefined
   if (row.amount !== 'full' && row.amount !== 'half') return undefined
   return { effect, amount: row.amount }
 }
