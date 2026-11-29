@@ -62,6 +62,7 @@ export type EquipmentEditorAction =
     }
   | { type: 'commitPresetProperty'; propertyId: string; replacePropertyId?: string }
   | { type: 'commitCustomProperty'; draft: CustomPropertyDraft; replaceCustomId?: string }
+  | { type: 'openPropertyOnHit'; propertyId: string }
   | { type: 'removeMagicProperty'; id: string; kind: 'preset' | 'custom' }
   | { type: 'back' }
   | { type: 'cancelSubMode' }

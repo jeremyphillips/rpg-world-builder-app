@@ -8,9 +8,11 @@ import type {
 } from '@rpg/contracts'
 
 import {
+  equipmentOnHitEffectSummarySegments,
   filterPresetMagicPropertiesForBrowse,
   overlappingMechanicalModifierTargets,
   presetPropertyBrowseChoice,
+  shouldShowEquipmentEffectsSummary,
 } from './equipment-instance-editor.lib'
 
 const emptyTotals: EquipmentEffectTotals = {
@@ -188,5 +190,39 @@ describe('presetPropertyBrowseChoice', () => {
     expect(presetPropertyBrowseChoice(draft, onHitProperty.id, onHitProperty, provider)).toEqual({
       action: 'add',
     })
+  })
+})
+
+describe('equipmentOnHitEffectSummarySegments', () => {
+  it('formats resolved instance on-hit rows for the effects summary', () => {
+    const magic: ResolvedEquipmentMagicProperties = {
+      resolved: [
+        {
+          entry: {
+            kind: 'preset',
+            propertyId: onHitProperty.id,
+            onHit: {
+              effects: [
+                { kind: 'damage', roll: { dice: { count: 1, faces: 6 } }, damageType: 'fire' },
+                { kind: 'condition', conditionId: 'poisoned' },
+              ],
+            },
+          },
+          definition: onHitProperty,
+        },
+      ],
+      custom: [],
+      unresolved: [],
+      inapplicable: [],
+    }
+
+    expect(equipmentOnHitEffectSummarySegments(magic)).toEqual(['1d6 (Fire)', 'Poisoned condition'])
+    expect(
+      shouldShowEquipmentEffectsSummary({
+        draft: { equipmentId: 'longsword' },
+        magic,
+        totals: emptyTotals,
+      }),
+    ).toBe(true)
   })
 })

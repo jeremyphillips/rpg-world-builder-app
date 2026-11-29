@@ -53,9 +53,20 @@ const flameTongue: MagicPropertyDefinition = {
   effects: [],
 }
 
+const configurableOnHit: MagicPropertyDefinition = {
+  id: `${RULESET}:weapon-on-hit-effects`,
+  name: 'On-hit effects',
+  description: 'Apply additional effects on a hit.',
+  category: 'special',
+  appliesTo: ['weapon'],
+  effects: [],
+  configuration: { kind: 'on-hit' },
+}
+
 function provider(id: string): MagicPropertyDefinition | undefined {
   if (id === extraFire.id) return extraFire
   if (id === flameTongue.id) return flameTongue
+  if (id === configurableOnHit.id) return configurableOnHit
   return undefined
 }
 
@@ -194,5 +205,61 @@ describe('resolveMonsterActionAttackProfile on-hit effects', () => {
     if (proseOnly.status !== 'resolved') return
     expect(proseOnly.value.onHit).toEqual([])
     expect(proseOnly.value.primary.average).toBe(7)
+  })
+
+  it('appends instance on-hit from configurable weapon properties after action effects', () => {
+    const profile = resolveMonsterActionAttackProfile({
+      monster: {
+        abilityScores: { str: 16, dex: 14, con: 14, int: 10, wis: 10, cha: 10 },
+        proficiencies: { weapons: [{ weaponCategory: 'martial' as const }] },
+        equipment: [
+          {
+            entryId: 'sword',
+            equipmentId: SWORD_ID,
+            quantity: 1,
+            equipped: true,
+            magical: true,
+            magicProperties: [
+              {
+                kind: 'preset' as const,
+                propertyId: configurableOnHit.id,
+                onHit: {
+                  effects: [
+                    {
+                      kind: 'damage',
+                      roll: { dice: { count: 1, faces: 4 } },
+                      damageType: 'necrotic',
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+      equipmentCatalog: new Map([[SWORD_ID, longsword]]),
+      proficiencyBonus: 2,
+      magicPropertyProvider: provider,
+      action: {
+        id: 'slash',
+        kind: 'weapon',
+        equipmentEntryId: 'sword',
+        onHit: {
+          effects: [
+            { kind: 'damage', roll: { dice: { count: 1, faces: 4 } }, damageType: 'radiant' },
+          ],
+        },
+      },
+    })
+    expect(profile.status).toBe('resolved')
+    if (profile.status !== 'resolved') return
+    expect(profile.value.onHit.map((effect) => effect.source)).toEqual(['action', 'magic-property'])
+    expect(
+      profile.value.onHit.map((effect) => effect.kind === 'damage' && effect.damageTypeId),
+    ).toEqual(['radiant', 'necrotic'])
+    expect(profile.value.onHit[1]).toMatchObject({
+      propertyId: configurableOnHit.id,
+      average: 2,
+    })
   })
 })

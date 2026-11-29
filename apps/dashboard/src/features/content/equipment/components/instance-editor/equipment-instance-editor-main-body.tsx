@@ -1,12 +1,16 @@
 import type { Dispatch } from 'react'
 
 import {
+  formatAttackOnHitEffectCompactSegment,
   formatEquipmentMechanicalComponentsForTarget,
   formatSignedModifier,
+  isConfigurableOnHitMagicProperty,
   joinInlineMetadata,
+  resolveMagicPropertyPresetOnHitEffects,
   type EquipmentEffectTotals,
   type EquipmentInstance,
   type ResolvedEquipmentMagicProperties,
+  type ResolvedEquipmentMagicPropertyPreset,
 } from '@rpg/contracts'
 import {
   ActionButton,
@@ -34,6 +38,7 @@ import {
   EQUIPMENT_INSTANCE_EDITOR_MAGICAL_HINT,
   EQUIPMENT_INSTANCE_EDITOR_MAGICAL_LABEL,
   EQUIPMENT_INSTANCE_EDITOR_MODIFIERS_HEADING,
+  EQUIPMENT_INSTANCE_ON_HIT_EFFECTS_LABEL,
   effectTargetSentenceLabel,
   equipmentAdjustmentsSectionDescription,
   formatEditRowAriaLabel,
@@ -44,7 +49,9 @@ import {
 } from '../../lib/instance-editor/equipment-instance-editor-form-labels'
 import {
   effectTargetLabel,
+  equipmentOnHitEffectSummarySegments,
   overlappingMechanicalModifierTargets,
+  shouldShowEquipmentEffectsSummary,
 } from '../../lib/instance-editor/equipment-instance-editor.lib'
 
 type EditorDispatch = Dispatch<EquipmentEditorAction>
@@ -67,7 +74,8 @@ function CombinedMechanicalModifiers({
   totals: EquipmentEffectTotals
 }) {
   const overlapping = overlappingMechanicalModifierTargets({ draft, magic, totals })
-  if (overlapping.length === 0) return null
+  const onHitSegments = equipmentOnHitEffectSummarySegments(magic)
+  if (!shouldShowEquipmentEffectsSummary({ draft, magic, totals })) return null
 
   return (
     <div className="space-y-2 border-t border-border pt-3">
@@ -84,7 +92,115 @@ function CombinedMechanicalModifiers({
           </div>
         )
       })}
+      {onHitSegments.length > 0 ? (
+        <div className="space-y-1">
+          <Text variant="muted">{EQUIPMENT_INSTANCE_ON_HIT_EFFECTS_LABEL}</Text>
+          {onHitSegments.map((segment, index) => (
+            <Text key={`on-hit-${index}`} variant="muted">
+              {segment}
+            </Text>
+          ))}
+        </div>
+      ) : null}
     </div>
+  )
+}
+
+function presetPropertyCardEntity(row: ResolvedEquipmentMagicPropertyPreset) {
+  if (isConfigurableOnHitMagicProperty(row.definition)) {
+    const effects = resolveMagicPropertyPresetOnHitEffects(row)
+    const metadata =
+      effects.length > 0
+        ? joinInlineMetadata(effects.map(formatAttackOnHitEffectCompactSegment))
+        : undefined
+    return {
+      heading: row.definition.name,
+      ...(effects.length === 0 ? { description: row.definition.description } : {}),
+      ...(metadata
+        ? {
+            statusComposition: 'metadata' as const,
+            status: [{ kind: 'text' as const, label: metadata, variant: 'muted' as const }],
+          }
+        : {}),
+    }
+  }
+
+  const propertyMetadata = joinInlineMetadata([
+    magicPropertyCategoryLabel(row.definition.category),
+    ...row.definition.effects.map(
+      (effect) =>
+        `${formatSignedModifier(effect.bonus)} ${effectTargetSentenceLabel(effect.target)}`,
+    ),
+  ])
+  const showPresetDescription = row.definition.effects.length === 0
+  return {
+    heading: row.definition.name,
+    ...(showPresetDescription ? { description: row.definition.description } : {}),
+    statusComposition: 'metadata' as const,
+    status: [
+      {
+        kind: 'text' as const,
+        label: propertyMetadata,
+        variant: 'muted' as const,
+      },
+    ],
+  }
+}
+
+function presetPropertyCardTrailing(
+  row: ResolvedEquipmentMagicPropertyPreset,
+  dispatch: EditorDispatch,
+) {
+  if (isConfigurableOnHitMagicProperty(row.definition)) {
+    return (
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          className={iconGhostControlVariants({ hover: 'text', layout: 'flex' })}
+          aria-label={formatEditRowAriaLabel(row.definition.name)}
+          onClick={() => dispatch({ type: 'openPropertyOnHit', propertyId: row.entry.propertyId })}
+        >
+          <ActionIcon action="edit" size="lg" />
+        </button>
+        <button
+          type="button"
+          className={iconGhostControlVariants({
+            hover: 'destructive',
+            layout: 'flex',
+          })}
+          aria-label={formatRemoveMagicPropertyAriaLabel(row.definition.name)}
+          onClick={() =>
+            dispatch({
+              type: 'removeMagicProperty',
+              kind: 'preset',
+              id: row.entry.propertyId,
+            })
+          }
+        >
+          <ActionIcon action="remove" size="lg" />
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      className={iconGhostControlVariants({
+        hover: 'destructive',
+        layout: 'flex',
+      })}
+      aria-label={formatRemoveMagicPropertyAriaLabel(row.definition.name)}
+      onClick={() =>
+        dispatch({
+          type: 'removeMagicProperty',
+          kind: 'preset',
+          id: row.entry.propertyId,
+        })
+      }
+    >
+      <ActionIcon action="remove" size="lg" />
+    </button>
   )
 }
 
@@ -115,56 +231,17 @@ function MagicalPropertiesSection({
 
         {draft.magical ? (
           <div className="space-y-2">
-            {magic.resolved.map((row) => {
-              const propertyMetadata = joinInlineMetadata([
-                magicPropertyCategoryLabel(row.definition.category),
-                ...row.definition.effects.map(
-                  (effect) =>
-                    `${formatSignedModifier(effect.bonus)} ${effectTargetSentenceLabel(effect.target)}`,
-                ),
-              ])
-              const showPresetDescription = row.definition.effects.length === 0
-              return (
-                <EntityCard
-                  density="compact"
-                  key={row.entry.propertyId}
-                  entity={{
-                    heading: row.definition.name,
-                    ...(showPresetDescription ? { description: row.definition.description } : {}),
-                    statusComposition: 'metadata',
-                    status: [
-                      {
-                        kind: 'text',
-                        label: propertyMetadata,
-                        variant: 'muted',
-                      },
-                    ],
-                  }}
-                  trailing={{
-                    kind: 'utility',
-                    content: (
-                      <button
-                        type="button"
-                        className={iconGhostControlVariants({
-                          hover: 'destructive',
-                          layout: 'flex',
-                        })}
-                        aria-label={formatRemoveMagicPropertyAriaLabel(row.definition.name)}
-                        onClick={() =>
-                          dispatch({
-                            type: 'removeMagicProperty',
-                            kind: 'preset',
-                            id: row.entry.propertyId,
-                          })
-                        }
-                      >
-                        <ActionIcon action="remove" size="lg" />
-                      </button>
-                    ),
-                  }}
-                />
-              )
-            })}
+            {magic.resolved.map((row) => (
+              <EntityCard
+                density="compact"
+                key={row.entry.propertyId}
+                entity={presetPropertyCardEntity(row)}
+                trailing={{
+                  kind: 'utility',
+                  content: presetPropertyCardTrailing(row, dispatch),
+                }}
+              />
+            ))}
             {magic.custom.map((row) => (
               <EntityCard
                 density="compact"

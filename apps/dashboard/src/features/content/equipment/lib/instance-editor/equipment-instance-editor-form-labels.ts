@@ -79,7 +79,8 @@ export const EQUIPMENT_INSTANCE_EDITOR_CUSTOM_PROPERTY_DESCRIPTION_HINT =
 
 const equipmentTypeLabel = getContentTypeTerm('equipment').label
 
-export const EQUIPMENT_INSTANCE_EDITOR_MODIFIERS_HEADING = `${equipmentTypeLabel} modifiers`
+export const EQUIPMENT_INSTANCE_EDITOR_MODIFIERS_HEADING = `${equipmentTypeLabel} effects`
+export const EQUIPMENT_INSTANCE_ON_HIT_EFFECTS_LABEL = 'On-hit effects'
 
 export function magicPropertyCategoryLabel(category: MagicPropertyCategory): string {
   return MAGIC_PROPERTY_CATEGORY_ENTRIES[category].label

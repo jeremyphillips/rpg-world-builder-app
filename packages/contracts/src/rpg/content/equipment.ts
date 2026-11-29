@@ -151,6 +151,11 @@ export {
   type ResolvedEquipmentMagicPropertyPreset,
 } from './equipment/instance/resolve-equipment-magic-properties'
 export {
+  resolveEquipmentMagicPropertyOnHitEffects,
+  resolveMagicPropertyPresetOnHitEffects,
+  type ResolvedEquipmentMagicPropertyOnHitEffect,
+} from './equipment/instance/resolve-equipment-magic-property-on-hit-effects'
+export {
   validateEquipmentMagicProperties,
   EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE,
 } from './equipment/instance/validate-equipment-magic-properties'

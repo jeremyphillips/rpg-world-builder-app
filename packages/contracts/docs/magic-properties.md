@@ -4,6 +4,16 @@ Magic property **presets** live in `@rpg/catalog` (`loadSeedMagicProperties`, `c
 
 **Custom properties** are inline `{ kind: 'custom', customId, name, description }` and never produce mechanical effects in V1.
 
+## Fixed vs configurable on-hit
+
+Definitions without `configuration` are **fixed** presets. They may carry `effects` and/or a definition-level `onHit` rider. Instance presets store `{ kind: 'preset', propertyId }` only; they must not carry `onHit`.
+
+`configuration: { kind: 'on-hit' }` marks a **configurable** weapon property. The definition has no `effects` and no definition-level `onHit`. The instance preset may carry `onHit` using `attackOnHitDraftSchema` while editing and must satisfy `attackOnHitSchema` on publish.
+
+[`resolveEquipmentMagicPropertyOnHitEffects`](../src/rpg/content/equipment/instance/resolve-equipment-magic-property-on-hit-effects.ts) walks only **resolved** (applicable) presets in list order. Fixed presets contribute `definition.onHit`; configurable presets contribute `entry.onHit`. Incomplete rows are omitted. Property cards, the equipment effects summary, and weapon attack profiles all read this result — attack resolution still concatenates action effects first, then property rows.
+
+Compact presentation for resolved rows lives on [`formatAttackOnHitEffectCompactSegment`](../src/rpg/primitives/mechanics/attack-on-hit-format.ts) and [`formatAttackOnHitEffectSummarySegment`](../src/rpg/primitives/mechanics/attack-on-hit-format.ts) beside the on-hit contract.
+
 ## Invariants
 
 - `magical: true` is required when `magicProperties` is non-empty; magical with zero properties is valid.

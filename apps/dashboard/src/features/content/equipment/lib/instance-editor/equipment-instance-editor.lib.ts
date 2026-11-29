@@ -4,6 +4,8 @@ import {
   enhancementBonusOnTarget,
   equipmentMagicPropertyPresetBrowseChoice,
   EQUIPMENT_EFFECT_TARGET_ENTRIES,
+  formatAttackOnHitEffectSummarySegment,
+  resolveEquipmentMagicPropertyOnHitEffects,
   type Equipment,
   type EquipmentEffectTarget,
   type EquipmentEffectTotals,
@@ -97,6 +99,25 @@ export function overlappingMechanicalModifierTargets(args: {
     (target) =>
       enhancementBonusOnTarget(args.magic, target) !== 0 ||
       adjustmentBonusOnTarget(args.draft, target) !== 0,
+  )
+}
+
+export function equipmentOnHitEffectSummarySegments(
+  magic: ResolvedEquipmentMagicProperties,
+): string[] {
+  return resolveEquipmentMagicPropertyOnHitEffects(magic).map((row) =>
+    formatAttackOnHitEffectSummarySegment(row.effect),
+  )
+}
+
+export function shouldShowEquipmentEffectsSummary(args: {
+  draft: EquipmentInstance
+  magic: ResolvedEquipmentMagicProperties
+  totals: EquipmentEffectTotals
+}): boolean {
+  return (
+    overlappingMechanicalModifierTargets(args).length > 0 ||
+    equipmentOnHitEffectSummarySegments(args.magic).length > 0
   )
 }
 
