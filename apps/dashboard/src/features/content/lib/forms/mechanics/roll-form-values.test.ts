@@ -63,15 +63,17 @@ describe('normalizeRollFormValue', () => {
     })
   })
 
-  it('rejects invalid die faces', () => {
+  it('keeps partial dice when faces are invalid', () => {
     expect(
       normalizeRollFormValue({
         dice: { count: 1, faces: 7 },
       } as unknown as RollFormShape),
-    ).toBeUndefined()
+    ).toEqual({
+      dice: { count: 1 },
+    })
   })
 
-  it('omits flat when amount is empty or zero', () => {
+  it('keeps incomplete flat atoms instead of collapsing to dice-only', () => {
     expect(
       normalizeRollFormValue({
         dice: { count: 1, faces: 6 },
@@ -79,6 +81,7 @@ describe('normalizeRollFormValue', () => {
       }),
     ).toEqual({
       dice: { count: 1, faces: 6 },
+      flatOperator: '+',
     })
     expect(
       normalizeRollFormValue({
@@ -88,6 +91,8 @@ describe('normalizeRollFormValue', () => {
       }),
     ).toEqual({
       dice: { count: 1, faces: 6 },
+      flatOperator: '+',
+      flatAmount: 0,
     })
   })
 })

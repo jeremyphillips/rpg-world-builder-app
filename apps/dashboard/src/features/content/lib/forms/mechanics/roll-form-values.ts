@@ -1,9 +1,10 @@
 import {
   dieFaceSchema,
   joinSignedRollFlat,
+  parseAuthoringRoll,
   ROLL_FLAT_OPERATORS,
-  rollSchema,
   splitSignedRollFlat,
+  type AuthoringRollPartial,
   type RollFlatOperator,
   type RollValue,
 } from '@rpg/contracts'
@@ -30,41 +31,20 @@ export type RollFormShape = z.infer<typeof rollFormObjectSchema> & {
   flat?: number
 }
 
-const EMPTY_NUMBER_SENTINEL = '' as unknown as number
-
-function resolveFormFlat(roll: RollFormShape): number | undefined {
-  const fromParts = joinSignedRollFlat(roll.flatOperator, roll.flatAmount)
-  if (fromParts !== undefined) return fromParts
-
-  if (roll.flat !== undefined && roll.flat !== EMPTY_NUMBER_SENTINEL) {
-    return roll.flat
+/** Normalizes form roll paths to complete `RollValue`, partial draft shape, or undefined. */
+export function normalizeRollFormValue(
+  roll: RollFormShape | undefined,
+): RollValue | AuthoringRollPartial | undefined {
+  const parsed = parseAuthoringRoll(roll)
+  switch (parsed.outcome) {
+    case 'complete':
+      return parsed.value
+    case 'partial':
+      return parsed.value
+    case 'empty':
+    case 'malformed':
+      return undefined
   }
-
-  return undefined
-}
-
-/** Normalizes form roll paths to contract `RollValue`. */
-export function normalizeRollFormValue(roll: RollFormShape | undefined): RollValue | undefined {
-  if (!roll) return undefined
-
-  const normalized: RollValue = {}
-  const count = roll.dice?.count
-  const faces = roll.dice?.faces
-
-  if (count !== undefined && faces !== undefined) {
-    const parsedFaces = dieFaceSchema.safeParse(faces)
-    if (parsedFaces.success) {
-      normalized.dice = { count, faces: parsedFaces.data }
-    }
-  }
-
-  const flat = resolveFormFlat(roll)
-  if (flat !== undefined) {
-    normalized.flat = flat
-  }
-
-  const parsed = rollSchema.safeParse(normalized)
-  return parsed.success ? parsed.data : undefined
 }
 
 /** Maps contract roll to form field shape for entity → form round-trips. */
