@@ -140,6 +140,7 @@ describe('EquipmentInstanceEditorDrawer', () => {
 
     expect(screen.getByRole('heading', { name: 'Configure on-hit effects' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save on-hit effects' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add effect' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.getByRole('heading', { name: 'Edit weapon' })).toBeInTheDocument()
     expect(screen.queryByText('On-hit effects')).not.toBeInTheDocument()

@@ -1396,7 +1396,6 @@
     "apps/dashboard/src/features/content/equipment/lib/instance-editor/equipment-editor-reducer.ts:DEFAULT_BROWSE_DRAFT",
     "apps/dashboard/src/features/content/equipment/lib/instance-editor/equipment-editor-reducer.ts:DEFAULT_CUSTOM_DRAFT",
     "apps/dashboard/src/features/content/equipment/lib/instance-editor/equipment-editor-reducer.ts:DEFAULT_EFFECT_DRAFT",
-    "apps/dashboard/src/features/content/equipment/lib/instance-editor/equipment-editor-reducer.ts:restoreHiddenMagicProperties",
     "apps/dashboard/src/features/content/equipment/lib/instance-editor/equipment-editor-reducer.ts:cloneEquipmentEditorState",
     "apps/dashboard/src/features/content/equipment/lib/instance-editor/equipment-instance-editor-form-labels.ts:EQUIPMENT_INSTANCE_EDITOR_SCOPE_TITLE",
     "apps/dashboard/src/features/content/equipment/lib/instance-editor/equipment-instance-editor-form-labels.ts:EQUIPMENT_INSTANCE_EDITOR_MAIN_FALLBACK_TITLE",
