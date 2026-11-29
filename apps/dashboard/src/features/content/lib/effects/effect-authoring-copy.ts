@@ -11,3 +11,6 @@ export const EFFECT_CONDITION_DETAILS_PLACEHOLDER = 'E.g. (escape DC 15), from b
 export const EFFECT_REPLACE_CONDITION_ADD_LABEL = 'Replace condition'
 export const EFFECT_REPLACE_CONDITION_REMOVE_LABEL = 'Clear condition replacement'
 export const EFFECT_DAMAGE_AMOUNT_LABEL = 'Damage amount'
+export const EFFECT_ON_HIT_LEGEND = 'On hit'
+export const EFFECT_ON_HIT_HINT =
+  'Effects that apply when this attack hits, beyond its primary damage.'
