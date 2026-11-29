@@ -1170,6 +1170,7 @@
     "assertStableContentIds",
     "assertStoredCollectionMatchesPolicy",
     "assignStableContentIds",
+    "attackOnHitDraftSchema",
     "attackOnHitEffectSchema",
     "attackOnHitSchema",
     "attackResolutionModeIdSchema",
