@@ -23,21 +23,20 @@ describe('species write spell references', () => {
       movement: tiefling.movement,
       heritage: {
         ...tiefling.heritage,
-        options: tiefling.heritage.options.map((option, index) =>
-          index === 0
-            ? {
-                ...option,
-                grants: option.grants?.map((group) => ({
-                  ...group,
-                  grants: group.grants?.map((grant) =>
-                    grant.grantType === 'spells'
-                      ? { ...grant, spellIds: ['srd-cc-5.2.1:bogus-spell-reference'] }
-                      : grant,
-                  ),
-                })),
-              }
-            : option,
-        ),
+        options: tiefling.heritage.options.map((option, index) => {
+          if (index !== 0 || option.kind !== 'custom') return option
+          return {
+            ...option,
+            grantGroups: option.grantGroups?.map((group) => ({
+              ...group,
+              grants: group.grants?.map((grant) =>
+                grant.kind === 'spells'
+                  ? { ...grant, spellIds: ['srd-cc-5.2.1:bogus-spell-reference'] }
+                  : grant,
+              ),
+            })),
+          }
+        }),
       },
     }
 

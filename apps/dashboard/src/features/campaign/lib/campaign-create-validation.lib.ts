@@ -1,6 +1,6 @@
 import { evaluateFormSchema, runFormAction, type FormItem } from '@rpg/ui/form'
 
-import { createRulesFields } from './rules/character-configuration/character-configuration-form'
+import { buildCreateRulesFields } from './rules/character-configuration/character-configuration-create-rules-fields'
 import { createIdentityFields, flavorFields } from './settings/campaign-profile-form-fields'
 import {
   campaignCreateSchema,
@@ -10,7 +10,7 @@ import { inviteMembersFields } from './forms/invite-members-form-fields'
 
 export const campaignCreateResolverFields: FormItem[] = [
   ...createIdentityFields,
-  ...createRulesFields,
+  ...buildCreateRulesFields(),
   ...flavorFields,
   ...inviteMembersFields,
 ]

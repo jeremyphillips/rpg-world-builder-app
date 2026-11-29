@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cultureToFormValues } from './species-culture-form-fields'
+import { cultureToFormValues } from './species-culture-form-schema'
 import {
   cultureFromFormValues,
   normalizeSpeciesCultureForPersist,

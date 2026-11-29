@@ -10,7 +10,7 @@ import {
 
 import {
   buildRulesConfigFields,
-  createRulesFields,
+  buildCreateRulesFields,
   createRulesSchema,
   resolveRulesSchema,
 } from '@/features/campaign/lib/rules/character-configuration/character-configuration-form'
@@ -98,6 +98,7 @@ describe('dashboard form validation', () => {
   })
 
   it('campaign create rules step', () => {
+    const createRulesFields = buildCreateRulesFields()
     assertFieldPathsRegistered(createRulesFields)
     assertRegistryCoverage(createRulesSchema, createRulesFields)
     assertInvalidSubmitUsesRefinedMessages(createRulesSchema, createRulesFields, {

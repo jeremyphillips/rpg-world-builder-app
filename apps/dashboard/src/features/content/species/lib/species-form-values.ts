@@ -16,7 +16,7 @@ import {
   slugForInputParse,
 } from '../../lib/forms/registry/content-form-key-helpers'
 import type { ContentFormInputCtx } from '../../lib/forms/registry/content-form-registry'
-import { cultureToFormValues } from './species-culture-form-fields'
+import { cultureToFormValues } from './species-culture-form-schema'
 import { cultureFromFormValues } from './species-culture-form-values'
 import { heritageFromFormValues, heritageToFormRow } from './species-heritage-form-values'
 import {

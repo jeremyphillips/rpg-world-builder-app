@@ -42,11 +42,11 @@ import { SpeciesHeritageTab } from '../components/species-heritage-tab'
 import { SpeciesRulesTab } from '../components/species-rules-tab'
 import { SpeciesTraitsTab } from '../components/species-traits-tab'
 import { heritageScalarFields } from './species-heritage-form-fields'
+import { cultureFields } from './species-culture-form-fields'
 import {
-  cultureFields,
   cultureFormSchemaRefinement,
   speciesCultureFormSchema,
-} from './species-culture-form-fields'
+} from './species-culture-form-schema'
 import {
   LEVEL_LIMITS_FIELD_PREFIX,
   multiclassingPolicyFields,

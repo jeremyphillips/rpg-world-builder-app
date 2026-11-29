@@ -1,7 +1,7 @@
 import type { CatalogLayer, SpeciesCultureConfig } from '@rpg/contracts'
 
 import { deriveSlugForCreate } from '../../lib/forms/registry/content-form-key-helpers'
-import type { SpeciesCultureFormValues } from './species-culture-form-fields'
+import type { SpeciesCultureFormValues } from './species-culture-form-schema'
 
 function buildPersistedNaming(
   culture: SpeciesCultureFormValues,

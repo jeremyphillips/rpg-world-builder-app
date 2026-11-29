@@ -6,6 +6,7 @@ import type { ZodType } from 'zod'
 import {
   evaluateFormSchema,
   runFormAction,
+  type FormActionStage,
   type FormItem,
   type FormSubmitHandler,
   type MapFormError,
@@ -42,8 +43,10 @@ export function useAuthFormSubmit<TValues extends FieldValues>(
   const stampRef = useRef(0)
   const [error, setError] = useState<unknown>(null)
 
+  type EvaluateStageInput = { values: TValues; form: UseFormReturn<TValues> }
+
   const onSubmit = useCallback<FormSubmitHandler<TValues>>(
-    async (values, form) => {
+    async (_values, form) => {
       setError(null)
       try {
         const attemptId = ++attemptCounterRef.current
@@ -59,29 +62,29 @@ export function useAuthFormSubmit<TValues extends FieldValues>(
             ? (authoringSnapshot as Record<string, unknown>)
             : {}
 
-        const action = await runFormAction({
+        const evaluateStage: FormActionStage<EvaluateStageInput, EvaluateStageInput> = {
+          id: 'form-evaluate',
+          intent: 'form-evaluate',
+          run: (input) => {
+            const evaluated = evaluateFormSchema(schema, input.values, {
+              items: fields,
+              formValues,
+            })
+            if (evaluated.kind === 'invalid') {
+              return { kind: 'invalid', issues: evaluated.issues }
+            }
+            if (evaluated.kind === 'operation-failure') {
+              return { kind: 'operation-failure', message: evaluated.message }
+            }
+            return { kind: 'parsed', data: { values: evaluated.data, form: input.form } }
+          },
+        }
+
+        const action = await runFormAction<EvaluateStageInput>({
           attempt,
           readCurrent,
           input: { values: authoringSnapshot, form },
-          stages: [
-            {
-              id: 'form-evaluate',
-              intent: 'form-evaluate',
-              run: (input) => {
-                const evaluated = evaluateFormSchema(schema, input.values, {
-                  items: fields,
-                  formValues,
-                })
-                if (evaluated.kind === 'invalid') {
-                  return { kind: 'invalid', issues: evaluated.issues }
-                }
-                if (evaluated.kind === 'operation-failure') {
-                  return { kind: 'operation-failure', message: evaluated.message }
-                }
-                return { kind: 'parsed', data: { values: evaluated.data, form: input.form } }
-              },
-            },
-          ],
+          stages: [evaluateStage as FormActionStage],
         })
 
         if (action.kind === 'blocked') {

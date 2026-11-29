@@ -12,7 +12,7 @@ import {
 } from '../../test/helpers/campaign-participation'
 import { minimalStandalonePcInput } from '../../test/fixtures/characters'
 import { loadSeedFeats } from '@rpg/catalog/feats'
-import { FeatPatchModel } from '../content/feats/feat-patch.model'
+import { FeatPatchModel } from '../content'
 import { useIntegrationApp } from '../../test/setup/integration-app'
 
 const getApp = useIntegrationApp()
