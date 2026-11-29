@@ -278,10 +278,11 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
     group: 'form',
     aliases: ['Air Form', 'Water Form', 'Fire Form'],
   },
-  'death-throes': {
-    label: 'Death Throes',
-    description: 'Explodes on death, then reforms.',
+  'death-burst': {
+    label: 'Death Burst',
+    description: 'Produce a damaging effect when the creature dies.',
     group: 'combat',
+    aliases: ['Death Throes'],
   },
   'difficult-terrain-aura': {
     label: 'Difficult Terrain Aura',

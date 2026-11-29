@@ -21,6 +21,8 @@ import {
 } from '@/features/vocabulary'
 import { rollValueFieldConfigs } from '../../../lib/forms/mechanics/roll-value-fields'
 
+import { traitPresetSaveAuthoringFields } from '@/features/content/lib/creature-traits/trait-preset-save-authoring-fields'
+
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import {
   distanceAmountOptions,
@@ -526,6 +528,8 @@ function waveTwoTraitFields(
           digits: 2,
         }),
       ]
+    case 'death-burst':
+      return traitPresetSaveAuthoringFields(ctx)
     case 'fear-aura':
       return [
         distanceJoinedPairField({
@@ -599,6 +603,14 @@ export function monsterTraitPresetDefaults(preset: string): Record<string, unkno
       return { emanationFeet: 10 }
     case 'fear-aura':
       return { emanationFeet: 20, dc: 21 }
+    case 'death-burst':
+      return {
+        effects: [],
+        outcomes: [
+          { result: 'failed-save', effects: [] },
+          { result: 'successful-save', effects: [] },
+        ],
+      }
     default:
       return {}
   }

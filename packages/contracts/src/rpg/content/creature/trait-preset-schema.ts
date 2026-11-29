@@ -45,6 +45,8 @@ import {
   amorphousConfigurableSchema,
   compressionConfigurableDraftSchema,
   compressionConfigurableSchema,
+  deathBurstDraftSchema,
+  deathBurstSchema,
 } from './trait-preset-config-schemas'
 import {
   CREATURE_TRAIT_DURATION_HOUR_MAX,
@@ -314,6 +316,7 @@ const monsterPresetTraitUnionSchema = z.union([
   elementalFormSchema,
   amorphousConfigurableSchema,
   compressionConfigurableSchema,
+  deathBurstSchema,
 ])
 
 export const monsterPresetTraitSchema = z.preprocess(
@@ -447,6 +450,7 @@ export const monsterPresetTraitDraftSchema = z.union([
   elementalFormDraftSchema,
   amorphousConfigurableDraftSchema,
   compressionConfigurableDraftSchema,
+  deathBurstDraftSchema,
 ])
 
 export type MonsterPresetTrait = z.output<typeof monsterPresetTraitSchema>

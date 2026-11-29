@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { CreatureTraitFormatRow } from './format-configurable-trait'
 import { formatConfigurableCreatureTrait } from './format-configurable-trait'
 import { formatConfigurableCreatureTraitName } from './format-configurable-trait-name'
 
@@ -50,6 +51,89 @@ describe('formatConfigurableCreatureTrait', () => {
       nameOverride: 'Heat Aura',
     })
     expect(result?.name).toBe('Heat Aura')
+  })
+
+  it('formats a Magmin-style death burst', () => {
+    const result = formatConfigurableCreatureTrait('the magmin', {
+      preset: 'death-burst',
+      saveAbility: 'dex',
+      dc: 11,
+      emanationFeet: 10,
+      effects: [
+        {
+          id: 'fire',
+          kind: 'damage',
+          roll: { dice: { count: 2, faces: 6 } },
+          damageType: 'fire',
+        },
+      ],
+      outcomes: [
+        {
+          result: 'failed-save',
+          effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
+        },
+        {
+          result: 'successful-save',
+          effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
+        },
+      ],
+    } as unknown as CreatureTraitFormatRow)
+    expect(result?.sentence).toBe(
+      'The magmin explodes when it dies. Dexterity Saving Throw: DC 11, each creature in a 10-foot Emanation originating from the magmin. Failure: 7 (2d6) Fire damage. Success: Half damage.',
+    )
+  })
+
+  it('formats a Balor-style death burst with a Failure or Success note', () => {
+    const result = formatConfigurableCreatureTrait('the balor', {
+      preset: 'death-burst',
+      saveAbility: 'dex',
+      dc: 20,
+      emanationFeet: 30,
+      nameOverride: 'Death Throes',
+      effects: [
+        {
+          id: 'fire',
+          kind: 'damage',
+          roll: { dice: { count: 9, faces: 6 } },
+          damageType: 'fire',
+        },
+        {
+          id: 'force',
+          kind: 'damage',
+          roll: { dice: { count: 9, faces: 6 } },
+          damageType: 'force',
+        },
+      ],
+      outcomes: [
+        {
+          result: 'failed-save',
+          effects: [
+            { kind: 'effect-reference', effectId: 'fire', amount: 'full' },
+            { kind: 'effect-reference', effectId: 'force', amount: 'full' },
+          ],
+        },
+        {
+          result: 'successful-save',
+          effects: [
+            { kind: 'effect-reference', effectId: 'fire', amount: 'half' },
+            { kind: 'effect-reference', effectId: 'force', amount: 'half' },
+          ],
+        },
+        {
+          result: 'failed-or-successful-save',
+          effects: [
+            {
+              kind: 'note',
+              description:
+                'If it dies outside the Abyss, it gains a new body instantly, reviving with all its Hit Points somewhere in the Abyss.',
+            },
+          ],
+        },
+      ],
+    } as unknown as CreatureTraitFormatRow)
+    expect(result?.name).toBe('Death Throes')
+    expect(result?.sentence).toContain('31 (9d6) Fire damage plus 31 (9d6) Force damage')
+    expect(result?.sentence).toContain('Failure or Success: If it dies outside the Abyss')
   })
 })
 

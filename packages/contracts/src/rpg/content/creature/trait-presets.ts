@@ -148,10 +148,7 @@ export const CREATURE_TRAIT_PRESET_ENTRIES = {
   'damage-aura': { sentence: () => '' },
   'grapple-damage': { sentence: () => '' },
   'elemental-form': { sentence: () => '' },
-  'death-throes': {
-    sentence: (subject) =>
-      `${capitalSubject(subject)} explodes when it dies. Dexterity Saving Throw: DC 20, each creature in a 30-foot Emanation originating from ${subject}. Failure: 31 (9d6) Fire damage plus 31 (9d6) Force damage. Success: Half damage. Failure or Success: If it dies outside the Abyss, it gains a new body instantly, reviving with all its Hit Points somewhere in the Abyss.`,
-  },
+  'death-burst': { sentence: () => '' },
   'difficult-terrain-aura': { sentence: () => '' },
   'aura-of-authority': { sentence: () => '' },
   'fear-aura': { sentence: () => '' },
@@ -182,6 +179,7 @@ export const CONFIGURABLE_CREATURE_TRAIT_PRESET_IDS = [
   'mimicry',
   'damage-aura',
   'grapple-damage',
+  'death-burst',
   'elemental-form',
   'amorphous',
   'compression',

@@ -49,7 +49,7 @@ export const CREATURE_TRAIT_SEARCH_TERMS = {
   'speak-with-beasts-and-plants': ['talk', 'communicate', 'beast', 'plant', 'speak animals'],
   freeze: ['cold', 'ice', 'speed', 'slow', 'chilled'],
   'acid-absorption': ['acid', 'heal', 'absorb', 'immune acid'],
-  'death-throes': ['explode', 'death', 'burst', 'abyss', 'fire'],
+  'death-burst': ['explode', 'death', 'burst', 'abyss', 'fire', 'throes'],
   'difficult-terrain-aura': ['aberrant ground', 'difficult terrain', 'ground', 'emanation', 'warp'],
   'aura-of-authority': ['aura', 'advantage', 'ally', 'command'],
   'fear-aura': ['fear', 'frighten', 'frightened', 'aura', 'wis save'],

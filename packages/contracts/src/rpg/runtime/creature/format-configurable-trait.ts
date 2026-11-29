@@ -1,3 +1,4 @@
+import type { ResolutionEffect, ResolutionOutcome } from '../../content/lib/resolution/schema'
 import { joinNaturalList } from '../../primitives/prose'
 import { ILLUMINATION_LEVEL_ENTRIES } from '../../primitives/light-exposure'
 import { formatDistanceAdjective, type Distance } from '../../primitives/units'
@@ -16,6 +17,15 @@ import { getCreatureTraitVocabularyEntry } from '../../vocab/creature/trait-voca
 import { getDamageTypeLabel } from '../../vocab/damage/vocabulary'
 import { resolveStatBlockDamagePart } from '../../primitives/mechanics/stat-block-average'
 import { formatStatBlockDamageComponent } from '../monster/format-stat-block-damage'
+import { formatStatBlockSaveOutcomesProse } from '../monster/format-stat-block-save-outcomes'
+import {
+  joinStatBlockProseParagraph,
+  statBlockProseSpacing,
+  statBlockSaveLead,
+  type StatBlockProseSegment,
+} from '../prose/stat-block-prose'
+import type { Ability } from '../../vocab/ability'
+import { getAbilityLabel } from '../../vocab/ability'
 import type { RollValue } from '../../primitives/mechanics/roll'
 import {
   formatConfigurableCreatureTraitName,
@@ -67,6 +77,9 @@ export type CreatureTraitFormatRow = {
   relationships?: readonly GrappleDamageRelationship[]
   passageWidth?: Distance
   occupiedSpace?: 'any' | 'enemy'
+  saveAbility?: Ability
+  effects?: readonly ResolutionEffect[]
+  outcomes?: readonly ResolutionOutcome[]
 }
 
 type FormattedTrait = { name: string; sentence: string }
@@ -435,6 +448,33 @@ function formatAuraOfAuthority(
   )
 }
 
+function formatDeathBurst(
+  subject: string,
+  trait: CreatureTraitFormatRow,
+): FormattedTrait | undefined {
+  if (!isPositiveInt(trait.emanationFeet) || !isPositiveInt(trait.dc) || !trait.saveAbility) {
+    return undefined
+  }
+  const effects = trait.effects
+  const outcomes = trait.outcomes
+  if (!effects?.length || !outcomes?.length) return undefined
+
+  const abilityLabel = getAbilityLabel(trait.saveAbility)
+  const targets = `each creature in a ${trait.emanationFeet}-foot Emanation originating from ${subject}`
+  const outcomeProse = formatStatBlockSaveOutcomesProse({ effects, outcomes })
+
+  const segments: StatBlockProseSegment[] = [
+    { kind: 'text', value: `${capitalSubject(subject)} explodes when it dies.` },
+    statBlockProseSpacing(),
+    ...statBlockSaveLead(abilityLabel, trait.dc, targets),
+  ]
+  if (outcomeProse.length > 0) {
+    segments.push(statBlockProseSpacing(), ...outcomeProse)
+  }
+
+  return titled(trait, 'Death Burst', joinStatBlockProseParagraph(segments))
+}
+
 function formatFearAura(
   subject: string,
   trait: CreatureTraitFormatRow,
@@ -510,6 +550,7 @@ const CONFIGURABLE_TRAIT_FORMATTERS: Record<
   berserk: formatBerserk,
   'damage-aura': formatDamageAura,
   'grapple-damage': formatGrappleDamage,
+  'death-burst': formatDeathBurst,
   'elemental-form': formatElementalForm,
   amorphous: (subject, trait) => formatPassageWidthTrait(subject, trait, 'Amorphous'),
   compression: (subject, trait) => formatPassageWidthTrait(subject, trait, 'Compression'),

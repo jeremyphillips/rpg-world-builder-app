@@ -77,6 +77,16 @@ describe('monsterTraitDetailFields', () => {
     expect(names).toEqual([TRAIT_ROW_ADVISORY_DISPLAY, 'nameOverride'])
   })
 
+  it('exposes death-burst save authoring fields', () => {
+    const names = traitNames({ id: 'burst', preset: 'death-burst' })
+    expect(names).toContain('saveAbility')
+    expect(names).toContain('dc')
+    expect(names).toContain('emanationFeet')
+    expect(names).toContain('outcomes.0.effects')
+    expect(names).toContain('outcomes.1.effects')
+    expect(names).toContain('_traitPresetSaveFailureOrSuccess')
+  })
+
   it('keeps water-breathing duration behind the toggle until it is enabled', () => {
     expect(traitNames({ id: 'water', preset: 'water-breathing' })).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,

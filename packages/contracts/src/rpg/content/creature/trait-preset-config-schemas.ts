@@ -11,6 +11,14 @@ import { traitTurnTimingSchema } from '../../vocab/trait-turn-timing'
 import { entryProvenanceField } from '../../primitives/provenance'
 import { damageTypeIdSchema } from '../../vocab/damage/vocabulary'
 import { fixedSaveDcSchema } from '../lib/saving-throw/schema'
+import { abilitySchema } from '../../vocab/ability'
+import { refineSaveDamageLinkage } from '../lib/resolution/save-damage-linkage'
+import {
+  refineTraitPresetSaveBodyForPublish,
+  refineTraitPresetSaveDamageEffectsOnly,
+  traitPresetSaveDamageEffectsSchema,
+  traitPresetSaveOutcomesSchema,
+} from './trait-preset-save-body-schema'
 import {
   CREATURE_TRAIT_DURATION_MINUTE_MAX,
   CREATURE_TRAIT_DURATION_UNITS,
@@ -332,6 +340,41 @@ export const compressionConfigurableDraftSchema = z.object({
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
+
+export const deathBurstSchema = z
+  .object({
+    ...idField,
+    preset: z.literal('death-burst'),
+    saveAbility: abilitySchema,
+    dc: fixedSaveDcSchema,
+    emanationFeet: feetDistanceField('Emanation distance', 5, 120),
+    effects: traitPresetSaveDamageEffectsSchema.min(1),
+    outcomes: traitPresetSaveOutcomesSchema.min(1),
+    ...traitPresetNameOverrideField,
+    ...entryProvenanceField,
+  })
+  .superRefine((row, ctx) => refineTraitPresetSaveBodyForPublish(row, ctx))
+
+export const deathBurstDraftSchema = z
+  .object({
+    ...idField,
+    preset: z.literal('death-burst'),
+    saveAbility: abilitySchema.optional(),
+    dc: z.number().optional(),
+    emanationFeet: z.number().optional(),
+    effects: z.unknown().optional(),
+    outcomes: z.unknown().optional(),
+    ...traitPresetNameOverrideField,
+    ...entryProvenanceField,
+  })
+  .superRefine((row, ctx) => {
+    const effects = Array.isArray(row.effects) ? row.effects : []
+    const outcomes = Array.isArray(row.outcomes) ? row.outcomes : []
+    if (effects.length > 0) refineTraitPresetSaveDamageEffectsOnly(effects, ctx)
+    if (effects.length > 0 && outcomes.length > 0) {
+      refineSaveDamageLinkage({ effects, outcomes }, ctx)
+    }
+  })
 
 export function normalizeAmphibiousnessPreset(value: unknown): unknown {
   if (!value || typeof value !== 'object') return value

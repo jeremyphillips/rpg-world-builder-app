@@ -234,6 +234,55 @@ describe('monster trait refinements', () => {
     ).toBe(true)
   })
 
+  it('rejects an incomplete death-burst preset on publish and accepts a draft', () => {
+    expect(
+      createMonsterInputSchema.safeParse({
+        slug: 'burst-incomplete',
+        ...MONSTER_TEST_BODY,
+        traits: [{ id: 'burst', preset: 'death-burst' }],
+      }).success,
+    ).toBe(false)
+    expect(
+      createMonsterDraftInputSchema.safeParse({
+        slug: 'burst-draft',
+        ...MONSTER_TEST_BODY,
+        traits: [{ id: 'burst', preset: 'death-burst' }],
+      }).success,
+    ).toBe(true)
+    const magmin = createMonsterInputSchema.safeParse({
+      slug: 'magmin',
+      ...MONSTER_TEST_BODY,
+      traits: [
+        {
+          id: 'burst',
+          preset: 'death-burst',
+          saveAbility: 'dex',
+          dc: 11,
+          emanationFeet: 10,
+          effects: [
+            {
+              id: 'fire',
+              kind: 'damage',
+              roll: { dice: { count: 2, faces: 6 } },
+              damageType: 'fire',
+            },
+          ],
+          outcomes: [
+            {
+              result: 'failed-save',
+              effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
+            },
+            {
+              result: 'successful-save',
+              effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
+            },
+          ],
+        },
+      ],
+    })
+    expect(magmin.success).toBe(true)
+  })
+
   it('rejects two damage-absorption presets that share the same damage type', () => {
     const traits = [
       { id: 'absorb-fire', preset: 'damage-absorption' as const, damageTypeId: 'fire' },
