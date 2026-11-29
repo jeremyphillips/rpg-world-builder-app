@@ -103,16 +103,29 @@ describe('adaptMonsterTraitDraftRow', () => {
     expect(classified.row).not.toHaveProperty('formAvailability')
   })
 
-  it('coerces combobox damage types and incomplete roll form objects', () => {
+  it('normalizes incomplete roll form objects without rewriting choice field cardinality', () => {
+    const prepared = prepareMonsterTraitDraftRow({
+      id: 'barbs',
+      preset: 'grapple-damage',
+      relationships: ['grappling', 0],
+      damageTypeId: ['piercing', 'acid'],
+      interruptedByDamageTypes: ['acid', null],
+      damageRoll: { dice: { count: 2, faces: 6 } },
+    }) as Record<string, unknown>
+    expect(prepared.damageTypeId).toEqual(['piercing', 'acid'])
+    expect(prepared.relationships).toEqual(['grappling', 0])
+    expect(prepared.interruptedByDamageTypes).toEqual(['acid', null])
+    expect(prepared.damageRoll).toEqual({ dice: { count: 2, faces: 6 } })
+  })
+
+  it('still classifies valid scalar choice and roll values after prepare', () => {
     const prepared = prepareMonsterTraitDraftRow({
       id: 'barbs',
       preset: 'grapple-damage',
       relationships: ['grappling'],
-      damageTypeId: ['piercing', 'acid'],
+      damageTypeId: 'piercing',
       damageRoll: { dice: { count: 2, faces: 6 } },
-    }) as Record<string, unknown>
-    expect(prepared.damageTypeId).toBe('piercing')
-    expect(prepared.damageRoll).toEqual({ dice: { count: 2, faces: 6 } })
+    })
     expect(adaptMonsterTraitDraftRow(prepared).status).toBe('facing')
   })
 

@@ -214,7 +214,7 @@ describe('resolveMonsterTraitDraftFacing', () => {
     expect(resolution).toEqual({ status: 'incomplete', reason: { code: 'incomplete-trait' } })
   })
 
-  it('does not reject grapple rows when damage type is stored as a combobox array', () => {
+  it('rejects grapple rows when damage type is not a scalar string', () => {
     const resolution = resolveMonsterTraitDraftFacing({
       row: {
         id: 'barbs',
@@ -225,7 +225,6 @@ describe('resolveMonsterTraitDraftFacing', () => {
       },
       monster: monsterFacingHost,
     })
-    expect(resolution.status).not.toBe('invalid')
-    expect(resolution.status).toBe('ready')
+    expect(resolution.status).toBe('invalid')
   })
 })

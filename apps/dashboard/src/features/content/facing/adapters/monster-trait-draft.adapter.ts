@@ -20,14 +20,6 @@ function stripMonsterTraitFormOnlyKeys(row: Record<string, unknown>): Record<str
   return next
 }
 
-function coerceDamageTypeId(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    const first = value.find((entry) => typeof entry === 'string' && entry.trim().length > 0)
-    return typeof first === 'string' ? first : undefined
-  }
-  return value
-}
-
 function coerceRollField(value: unknown): unknown {
   if (!isRecord(value)) return value
   const parsed = parseAuthoringRoll(value)
@@ -39,23 +31,10 @@ function coerceRollField(value: unknown): unknown {
 
 function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<string, unknown> {
   const next = { ...row }
-  if ('damageTypeId' in next) {
-    next.damageTypeId = coerceDamageTypeId(next.damageTypeId)
-  }
   for (const name of PRESET_ROLL_FIELD_NAMES) {
     if (name in next) {
       next[name] = coerceRollField(next[name])
     }
-  }
-  if (Array.isArray(next.relationships)) {
-    next.relationships = next.relationships.filter(
-      (entry): entry is string => typeof entry === 'string',
-    )
-  }
-  if (Array.isArray(next.interruptedByDamageTypes)) {
-    next.interruptedByDamageTypes = next.interruptedByDamageTypes.filter(
-      (entry): entry is string => typeof entry === 'string',
-    )
   }
   return next
 }

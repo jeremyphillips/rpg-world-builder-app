@@ -25,6 +25,7 @@ import {
   toFieldOptions,
 } from './combobox-field-form.lib'
 import { useComboboxFieldRecommendation } from './use-combobox-field-recommendation.client'
+import { useChoiceFieldCardinalityBinding } from '../../use-choice-field-cardinality.client'
 
 const EMPTY_FILTER_SELECTS: readonly ComboboxFilterDimensionConfig[] = []
 
@@ -79,6 +80,8 @@ export function ComboboxFieldRenderer({
   ...validation
 }: ComboboxFieldRendererProps) {
   const recommendation = useComboboxFieldRecommendation(config, namePrefix)
+  const emptyValue = fieldDefaultValue(config) as string | string[]
+  const choiceField = useChoiceFieldCardinalityBinding(config.multiple, field, emptyValue)
 
   const comboboxOptions = React.useMemo(
     () => toComboboxFieldOptions(config.options ?? []),
@@ -138,9 +141,9 @@ export function ComboboxFieldRenderer({
       noun={config.noun}
       searchPlaceholder={config.searchPlaceholder}
       recommendation={recommendation}
-      value={field.value ?? fieldDefaultValue(config)}
-      onChange={field.onChange}
-      onBlur={field.onBlur}
+      value={choiceField.value}
+      onChange={choiceField.onChange}
+      onBlur={choiceField.onBlur}
       renderSelectedItem={config.renderSelectedItem}
       resolveFilteredOptions={resolveFilteredOptions}
       resolveOptionLabel={config.resolveOptionLabel}

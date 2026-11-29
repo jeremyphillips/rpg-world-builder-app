@@ -1,4 +1,5 @@
 import type { FieldOption, SelectFieldConfig } from '../../../field-config'
+import { coerceStoredChoiceValue } from '../../../config/choice-field-value.lib'
 import type { FieldShellProps } from '../../field-shell-props.lib'
 import type { FieldValidationProps } from '../../../../components/ui/field-validation-props'
 
@@ -7,7 +8,7 @@ export function soleSelectOptionValue(options: readonly FieldOption[]): string |
 }
 
 export function normalizedSelectFieldValue(value: unknown): string {
-  return value != null && value !== '' ? String(value) : ''
+  return coerceStoredChoiceValue(false, value, '') as string
 }
 
 /** Shell props plus select sizing extras. Built beside `buildFieldShellProps`, not by a second picker. */
