@@ -12,6 +12,41 @@ import { damageTypeIdSchema } from '../../vocab/damage/vocabulary'
 import { DEFAULT_FIXED_SAVE_DC, fixedSaveDcSchema } from '../lib/saving-throw/schema'
 import { CONFIGURABLE_CREATURE_TRAIT_PRESET_IDS } from './trait-presets'
 import {
+  amphibiousnessDraftSchema,
+  amphibiousnessSchema,
+  auraOfAuthorityDraftSchema,
+  auraOfAuthoritySchema,
+  damageAbsorptionDraftSchema,
+  damageAbsorptionSchema,
+  difficultTerrainAuraDraftSchema,
+  difficultTerrainAuraSchema,
+  fearAuraDraftSchema,
+  fearAuraSchema,
+  freezeDraftSchema,
+  freezeSchema,
+  incorporealMovementDraftSchema,
+  incorporealMovementSchema,
+  normalizeAmphibiousnessPreset,
+  runningLeapConfigurableDraftSchema,
+  runningLeapConfigurableSchema,
+  stripTraitPresetNameOverride,
+  traitPresetNameOverrideField,
+  tunnelerConfigurableDraftSchema,
+  tunnelerConfigurableSchema,
+  undeadFortitudeDraftSchema,
+  undeadFortitudeSchema,
+  damageAuraDraftSchema,
+  damageAuraSchema,
+  grappleDamageDraftSchema,
+  grappleDamageSchema,
+  elementalFormDraftSchema,
+  elementalFormSchema,
+  amorphousConfigurableDraftSchema,
+  amorphousConfigurableSchema,
+  compressionConfigurableDraftSchema,
+  compressionConfigurableSchema,
+} from './trait-preset-config-schemas'
+import {
   CREATURE_TRAIT_DURATION_HOUR_MAX,
   CREATURE_TRAIT_DURATION_MINUTE_MAX,
   CREATURE_TRAIT_DURATION_UNITS,
@@ -54,7 +89,6 @@ const mimicrySoundsField = z.enum(
   ['animal-and-humanoid', 'simple-heard'],
   'Choose which sounds it can mimic.',
 )
-const airFormSpaceField = z.enum(['creature', 'enemy'], 'Choose a space.')
 const elementalPlaneField = z.enum(['air', 'fire'])
 const longJumpField = z.number().int().min(5).max(60)
 const hitPointsField = z.number().int().min(1).max(30)
@@ -81,21 +115,26 @@ function normalizeDurationRow(value: unknown, countKey: string, unitKey: string)
 
 function normalizePresetTraitInput(value: unknown): unknown {
   if (!value || typeof value !== 'object') return value
-  const row = value as Record<string, unknown>
-  if (row.preset === 'hold-breath') return normalizeDurationRow(value, 'count', 'unit')
+  let row = stripTraitPresetNameOverride(value) as Record<string, unknown>
+  if (row.preset === 'hold-breath') {
+    row = normalizeDurationRow(row, 'count', 'unit') as Record<string, unknown>
+  }
   if (row.preset === 'water-breathing') {
-    return normalizeDurationRow(value, 'outsideWaterBreathAmount', 'outsideWaterBreathUnit')
+    row = normalizeDurationRow(row, 'outsideWaterBreathAmount', 'outsideWaterBreathUnit') as Record<
+      string,
+      unknown
+    >
   }
   if (row.preset === 'regeneration') {
-    return {
+    row = {
       regeneratesAtZeroHp: false,
       interruptedByDamageTypes: [],
       ...row,
     }
   }
-  if (row.preset === 'berserk') return { canBeCalmed: false, ...row }
-  if (row.preset === 'stench') return { successImmunity: false, ...row }
-  return value
+  if (row.preset === 'berserk') row = { canBeCalmed: false, ...row }
+  if (row.preset === 'stench') row = { successImmunity: false, ...row }
+  return normalizeAmphibiousnessPreset(row)
 }
 
 function refineDuration(
@@ -119,6 +158,7 @@ const holdBreathSchema = z
     ...idField,
     preset: z.literal('hold-breath'),
     ...durationPairSchema(true),
+    ...traitPresetNameOverrideField,
     ...entryProvenanceField,
   })
   .superRefine((row, ctx) => refineDuration(row.count, row.unit, ctx, 'count'))
@@ -160,10 +200,14 @@ const bloodiedFurySchema = z.object({
   ...entryProvenanceField,
 })
 
+const sightRangeFeetField = rangedNumber('Sight range', 5, 120)
+
 const etherealSightSchema = z.object({
   ...idField,
   preset: z.literal('ethereal-sight'),
   direction: etherealDirectionField,
+  sightRangeFeet: sightRangeFeetField.default(60),
+  ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
 
@@ -175,19 +219,25 @@ const mimicrySchema = z.object({
   ...entryProvenanceField,
 })
 
-const airFormSchema = z.object({
-  ...idField,
-  preset: z.literal('air-form'),
-  space: airFormSpaceField,
-  ...entryProvenanceField,
-})
-
-const berserkSchema = z.object({
-  ...idField,
-  preset: z.literal('berserk'),
-  canBeCalmed: z.boolean(),
-  ...entryProvenanceField,
-})
+const berserkSchema = z
+  .object({
+    ...idField,
+    preset: z.literal('berserk'),
+    canBeCalmed: z.boolean(),
+    triggerDieFaces: z.number().int().min(4).max(20).default(6),
+    triggerOn: z.number().int().min(1).max(20).default(6),
+    creatorDistanceFeet: z.number().int().min(5).max(120).default(60),
+    persuasionDc: fixedSaveDcSchema.default(15),
+    ...traitPresetNameOverrideField,
+    ...entryProvenanceField,
+  })
+  .superRefine((row, ctx) => {
+    if (row.triggerOn > row.triggerDieFaces) {
+      addCustomRefinementIssue(ctx, 'Trigger must be a face on the selected check die.', [
+        'triggerOn',
+      ])
+    }
+  })
 
 const elementalRestorationSchema = z.object({
   ...idField,
@@ -246,10 +296,24 @@ const monsterPresetTraitUnionSchema = z.union([
   bloodiedFurySchema,
   etherealSightSchema,
   mimicrySchema,
-  airFormSchema,
   berserkSchema,
   elementalRestorationSchema,
   stenchSchema,
+  amphibiousnessSchema,
+  difficultTerrainAuraSchema,
+  damageAbsorptionSchema,
+  runningLeapConfigurableSchema,
+  tunnelerConfigurableSchema,
+  incorporealMovementSchema,
+  undeadFortitudeSchema,
+  freezeSchema,
+  auraOfAuthoritySchema,
+  fearAuraSchema,
+  damageAuraSchema,
+  grappleDamageSchema,
+  elementalFormSchema,
+  amorphousConfigurableSchema,
+  compressionConfigurableSchema,
 ])
 
 export const monsterPresetTraitSchema = z.preprocess(
@@ -305,6 +369,8 @@ const etherealSightDraftSchema = z.object({
   ...idField,
   preset: z.literal('ethereal-sight'),
   direction: etherealDirectionField.optional(),
+  sightRangeFeet: z.number().optional(),
+  ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
 
@@ -316,17 +382,15 @@ const mimicryDraftSchema = z.object({
   ...entryProvenanceField,
 })
 
-const airFormDraftSchema = z.object({
-  ...idField,
-  preset: z.literal('air-form'),
-  space: airFormSpaceField.optional(),
-  ...entryProvenanceField,
-})
-
 const berserkDraftSchema = z.object({
   ...idField,
   preset: z.literal('berserk'),
   canBeCalmed: z.boolean().optional(),
+  triggerDieFaces: z.number().optional(),
+  triggerOn: z.number().optional(),
+  creatorDistanceFeet: z.number().optional(),
+  persuasionDc: z.number().optional(),
+  ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
 
@@ -365,10 +429,24 @@ export const monsterPresetTraitDraftSchema = z.union([
   bloodiedFuryDraftSchema,
   etherealSightDraftSchema,
   mimicryDraftSchema,
-  airFormDraftSchema,
   berserkDraftSchema,
   elementalRestorationDraftSchema,
   stenchDraftSchema,
+  amphibiousnessDraftSchema,
+  difficultTerrainAuraDraftSchema,
+  damageAbsorptionDraftSchema,
+  runningLeapConfigurableDraftSchema,
+  tunnelerConfigurableDraftSchema,
+  incorporealMovementDraftSchema,
+  undeadFortitudeDraftSchema,
+  freezeDraftSchema,
+  auraOfAuthorityDraftSchema,
+  fearAuraDraftSchema,
+  damageAuraDraftSchema,
+  grappleDamageDraftSchema,
+  elementalFormDraftSchema,
+  amorphousConfigurableDraftSchema,
+  compressionConfigurableDraftSchema,
 ])
 
 export type MonsterPresetTrait = z.output<typeof monsterPresetTraitSchema>

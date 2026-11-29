@@ -72,12 +72,15 @@ export function templateDerivedName(row: {
   id?: string
   templateId: string
   config?: unknown
+  nameOverride?: string
 }): string {
+  const override = row.nameOverride?.trim()
   return resolveTraitName({
     kind: 'template',
     id: row.id ?? 'row',
     templateId: row.templateId,
     config: row.config,
+    ...(override ? { nameOverride: override } : {}),
   } as ContentTrait)
 }
 
@@ -98,16 +101,19 @@ export function monsterTraitResolvedTitle(row: unknown, monsterName: string): st
     return templateDerivedName(row)
   }
   if (isPresetRow(row)) {
+    const vocabularyLabel = getCreatureTraitVocabularyEntry(row.preset)?.label ?? row.preset
+    const override = storedText(isRecord(row) ? row.nameOverride : undefined)
+    if (override) return override
     const parsed = parseMonsterPresetTraitDraftForFormat(row)
     if (!parsed || parsed.preset === 'spider-climb') {
-      return getCreatureTraitVocabularyEntry(row.preset)?.label ?? row.preset
+      return vocabularyLabel
     }
     const formatted = formatMonsterPresetTrait(
       formatMonsterStatBlockSubject(monsterName),
       parsed,
       {} as CreatureMovementDefinition,
     )
-    return formatted?.name ?? row.preset
+    return formatted?.name ?? vocabularyLabel
   }
   return storedText(isRecord(row) ? row.name : undefined)
 }

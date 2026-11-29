@@ -13,6 +13,7 @@ export function toAcquisitionDropdownItem(option: AcquisitionOption): ButtonDrop
     label: option.label,
     groupId: option.groupId,
     searchTerms: option.searchTerms,
+    aliases: option.aliases,
     search: option.search,
     classification: option.classification,
     metadata: unavailable ? readyDescriptionText(option) : supportingMetadata,

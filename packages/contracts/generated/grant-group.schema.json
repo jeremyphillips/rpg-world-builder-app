@@ -769,6 +769,11 @@
                       "type": "string",
                       "const": "ally-adjacent-to-target",
                       "description": "ally-adjacent-to-target"
+                    },
+                    "distanceFeet": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 120
                     }
                   },
                   "required": [
@@ -781,12 +786,55 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "const": "in-sunlight",
-                      "description": "in-sunlight"
+                      "const": "in-light",
+                      "description": "in-light"
+                    },
+                    "exposure": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "sunlight",
+                              "description": "sunlight"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "illumination",
+                              "description": "illumination"
+                            },
+                            "level": {
+                              "type": "string",
+                              "enum": [
+                                "bright",
+                                "dim",
+                                "darkness"
+                              ],
+                              "description": "bright | dim | darkness"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "level"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
                     }
                   },
                   "required": [
-                    "kind"
+                    "kind",
+                    "exposure"
                   ],
                   "additionalProperties": false
                 }

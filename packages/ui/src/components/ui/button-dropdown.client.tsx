@@ -65,10 +65,20 @@ function groupHeadingsForItems(
   return sections
 }
 
-function resolveButtonDropdownMetadata(item: ButtonDropdownItem): string | undefined {
+function resolveButtonDropdownMetadata(item: ButtonDropdownItem): React.ReactNode {
   if (item.disabled && item.disabledReason) return item.disabledReason
   const parts = [item.metadata, item.note].filter((part) => part && part.length > 0)
-  return parts.length > 0 ? joinInlineMetadata(parts) : undefined
+  const primary = parts.length > 0 ? joinInlineMetadata(parts) : undefined
+  const aliases = item.aliases?.filter((alias) => alias.trim().length > 0) ?? []
+  if (aliases.length === 0) return primary
+  const aliasLine = `Also known as: ${aliases.join(', ')}`
+  if (!primary) return aliasLine
+  return (
+    <>
+      <span>{primary}</span>
+      <span className="text-style-caption text-muted-foreground block">{aliasLine}</span>
+    </>
+  )
 }
 
 function ButtonDropdownItemRow({

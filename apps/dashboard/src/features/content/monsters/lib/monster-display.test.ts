@@ -360,7 +360,7 @@ describe('monster-display', () => {
         descriptionHtml: expect.stringContaining('The kobold warrior has Advantage'),
       }),
       expect.objectContaining({
-        id: 'sunlight-sensitivity',
+        id: 'light-sensitivity',
         name: 'Sunlight Sensitivity',
         descriptionHtml: expect.stringContaining('ability checks and attack rolls'),
       }),

@@ -35,7 +35,12 @@ export function resolveMonsterTraitRowTitleConfig(
         }
       }
       if (isTemplateRow(ctx.row)) {
-        const templateRow = ctx.row
+        const templateRow = ctx.row as {
+          templateId: string
+          id?: string
+          config?: unknown
+          nameOverride?: string
+        }
         return {
           strategy: 'readonly',
           resolveTitle: () => templateDerivedName(templateRow),

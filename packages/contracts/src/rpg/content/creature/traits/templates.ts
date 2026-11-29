@@ -22,6 +22,12 @@ import {
   traitSubjectCap,
   type TraitRulesVoice,
 } from './trait-rules-voice'
+import {
+  formatLightSensitivityName,
+  formatLightSensitivityRules,
+  lightSensitivityConfigSchema,
+  resolveLightSensitivityGrant,
+} from '../light-sensitivity'
 
 export type CreatureTraitTemplateHost = 'species' | 'monster'
 
@@ -111,32 +117,40 @@ export const CREATURE_TRAIT_TEMPLATE_ENTRIES = {
     rulesetIds: [DEFAULT_SYSTEM_RULESET_ID],
     hosts: SPECIES_AND_MONSTER_HOSTS,
     occurrence: 'one',
-    configSchema: NO_CONFIG,
-    formatRules: (_config, voice) =>
-      `${traitSubjectCap(voice)} ${traitHasForVoice(voice)} Advantage on an attack roll against a creature if at least one of ${traitPossessiveForVoice(voice)} allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition.`,
-    resolveGrants: () => [
-      rollGrant({
-        mode: 'advantage',
-        rolls: [{ kind: 'attack' }],
-        circumstance: { kind: 'ally-adjacent-to-target' },
-      }),
-    ],
+    configSchema: z.object({
+      allyDistanceFeet: z.number().int().min(1).max(120).default(5),
+    }),
+    formatRules: (config, voice) => {
+      const parsed = z.object({ allyDistanceFeet: z.number().int().min(1) }).parse(config)
+      const feet = parsed.allyDistanceFeet
+      return `${traitSubjectCap(voice)} ${traitHasForVoice(voice)} Advantage on an attack roll against a creature if at least one of ${traitPossessiveForVoice(voice)} allies is within ${feet} feet of the creature and the ally doesn't have the Incapacitated condition.`
+    },
+    resolveGrants: (config) => {
+      const parsed = z
+        .object({ allyDistanceFeet: z.number().int().min(1).default(5) })
+        .parse(config)
+      return [
+        rollGrant({
+          mode: 'advantage',
+          rolls: [{ kind: 'attack' }],
+          circumstance: { kind: 'ally-adjacent-to-target', distanceFeet: parsed.allyDistanceFeet },
+        }),
+      ]
+    },
   },
-  'sunlight-sensitivity': {
-    label: 'Sunlight Sensitivity',
-    description: 'Disadvantage on attack rolls and ability checks while in sunlight.',
+  'light-sensitivity': {
+    label: 'Light Sensitivity',
+    description: 'Impose Disadvantage on selected rolls under specified light exposure.',
     rulesetIds: [DEFAULT_SYSTEM_RULESET_ID],
     hosts: SPECIES_AND_MONSTER_HOSTS,
     occurrence: 'one',
-    configSchema: NO_CONFIG,
-    formatRules: (_config, voice) =>
-      `While in sunlight, ${traitSubjectCap(voice)} ${traitHasForVoice(voice)} Disadvantage on attack rolls and ability checks.`,
-    resolveGrants: () => [
-      rollGrant({
-        mode: 'disadvantage',
-        rolls: [{ kind: 'attack' }, { kind: 'ability-check' }],
-        circumstance: { kind: 'in-sunlight' },
-      }),
+    acquisitionGroup: 'environment',
+    configSchema: lightSensitivityConfigSchema,
+    formatName: (config) => formatLightSensitivityName(lightSensitivityConfigSchema.parse(config)),
+    formatRules: (config, voice) =>
+      formatLightSensitivityRules(lightSensitivityConfigSchema.parse(config), voice),
+    resolveGrants: (config) => [
+      rollGrant(resolveLightSensitivityGrant(lightSensitivityConfigSchema.parse(config))),
     ],
   },
   'legendary-resistance': {
@@ -209,6 +223,10 @@ export function defaultCreatureTraitTemplateConfig(
   templateId: string,
 ): Record<string, unknown> | undefined {
   if (templateId === 'legendary-resistance') return { uses: { normal: 3 } }
+  if (templateId === 'pack-tactics') return { allyDistanceFeet: 5 }
+  if (templateId === 'light-sensitivity') {
+    return { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] }
+  }
   if (templateId in SENSE_CREATURE_TRAIT_TEMPLATE_ENTRIES) return { range: 60 }
   return undefined
 }

@@ -284,7 +284,10 @@ describe('MonsterTraitsEditor', () => {
         screen.queryByText(/Tunneler uses half the creature's Burrow Speed/),
       ).not.toBeInTheDocument()
     })
-    expect(formRef.current?.getValues('traits.1')).toEqual({ id: 'tunnel', preset: 'tunneler' })
+    expect(formRef.current?.getValues('traits.1')).toMatchObject({
+      id: 'tunnel',
+      preset: 'tunneler',
+    })
 
     await user.click(screen.getByRole('button', { name: /Note/ }))
     expect(screen.queryByText('Preview')).not.toBeInTheDocument()

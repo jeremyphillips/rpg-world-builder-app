@@ -56,7 +56,7 @@ const SHARED_TEMPLATE_IDS = [
   'legendary-resistance',
   'magic-resistance',
   'pack-tactics',
-  'sunlight-sensitivity',
+  'light-sensitivity',
 ] as const
 
 describe('creature trait template form fields', () => {

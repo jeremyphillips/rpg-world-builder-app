@@ -155,9 +155,9 @@ describe('SRD 5.2.1 monster seed', () => {
         templateId: 'pack-tactics',
       }),
       expect.objectContaining({
-        id: 'sunlight-sensitivity',
+        id: 'light-sensitivity',
         kind: 'template',
-        templateId: 'sunlight-sensitivity',
+        templateId: 'light-sensitivity',
       }),
     ])
     expect(hound?.traits).toEqual([
@@ -218,7 +218,7 @@ describe('SRD 5.2.1 monster seed', () => {
         source: trait.id,
       })),
     )
-    expect(grants.map((row) => row.templateId)).toEqual(['pack-tactics', 'sunlight-sensitivity'])
+    expect(grants.map((row) => row.templateId)).toEqual(['pack-tactics', 'light-sensitivity'])
     expect(grants[0]?.grant).toMatchObject({
       kind: 'rollAdjustment',
       mode: 'advantage',
@@ -227,7 +227,7 @@ describe('SRD 5.2.1 monster seed', () => {
     expect(grants[1]?.grant).toMatchObject({
       kind: 'rollAdjustment',
       mode: 'disadvantage',
-      circumstance: { kind: 'in-sunlight' },
+      circumstance: { kind: 'in-light', exposure: { kind: 'sunlight' } },
     })
   })
 

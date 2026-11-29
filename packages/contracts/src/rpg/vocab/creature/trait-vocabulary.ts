@@ -57,22 +57,20 @@ export const CREATURE_TRAIT_GROUPS = keysFromEntries(CREATURE_TRAIT_GROUP_ENTRIE
 export type CreatureTraitVocabularyEntry = GameTermEntry & {
   readonly group: CreatureTraitGroup
   readonly searchTerms?: readonly string[]
+  /** Acquisition menu aliases — searchable and shown as “Also known as” copy. */
+  readonly aliases?: readonly string[]
 }
 
 export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
-  amphibious: {
-    label: 'Amphibious',
-    description: 'Breathes air and water.',
+  amphibiousness: {
+    label: 'Amphibiousness',
+    description: 'Breathe air and water, with an optional submersion requirement.',
     group: 'environment',
+    aliases: ['Amphibious', 'Limited Amphibiousness'],
   },
   'ice-walk': {
     label: 'Ice Walk',
     description: 'Climbs ice; no extra cost on ice or snow.',
-    group: 'environment',
-  },
-  'sunlight-sensitivity': {
-    label: 'Sunlight Sensitivity',
-    description: 'Disadvantage on checks and attacks in sunlight.',
     group: 'environment',
   },
   agile: {
@@ -102,7 +100,7 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'running-leap': {
     label: 'Running Leap',
-    description: 'Jumps 25 ft. after a 10-ft. run.',
+    description: "Extend the creature's Long Jump distance with a running start.",
     group: 'movement',
   },
   'spider-climb': {
@@ -112,7 +110,7 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   tunneler: {
     label: 'Tunneler',
-    description: 'Burrows through rock; leaves a 10-ft. tunnel.',
+    description: 'Burrow through solid rock and leave a tunnel.',
     group: 'movement',
   },
   'web-walker': {
@@ -120,10 +118,11 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
     description: 'Ignores webs; senses creatures on the same web.',
     group: 'movement',
   },
-  'lightning-absorption': {
-    label: 'Lightning Absorption',
-    description: 'Regains HP from Lightning damage.',
+  'damage-absorption': {
+    label: 'Damage Absorption',
+    description: 'Regain Hit Points when subjected to a selected damage type.',
     group: 'combat',
+    aliases: ['Fire Absorption', 'Lightning Absorption'],
   },
   'magic-resistance': {
     label: 'Magic Resistance',
@@ -227,13 +226,9 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'light-sensitivity': {
     label: 'Light Sensitivity',
-    description: 'Disadvantage on attacks in bright light.',
-    group: 'combat',
-  },
-  'limited-amphibiousness': {
-    label: 'Limited Amphibiousness',
-    description: 'Breathes air and water; must submerge.',
+    description: 'Impose Disadvantage on selected rolls under specified light exposure.',
     group: 'environment',
+    aliases: ['Sunlight Sensitivity', 'Sunlight Weakness'],
   },
   'blurred-form': {
     label: 'Blurred Form',
@@ -260,59 +255,48 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
     description: 'Cold damage temporarily reduces its Speed.',
     group: 'combat',
   },
-  'fire-absorption': {
-    label: 'Fire Absorption',
-    description: 'Regains HP from Fire damage.',
-    group: 'combat',
-  },
   'acid-absorption': {
     label: 'Acid Absorption',
     description: 'Acid damage heals it instead.',
     group: 'combat',
   },
-  'water-form': {
-    label: 'Water Form',
-    description: 'Enters enemy spaces and squeezes through.',
-    group: 'movement',
-  },
-  'heat-aura': {
-    label: 'Heat Aura',
-    description: 'Nearby creatures take Fire damage.',
+  'damage-aura': {
+    label: 'Damage Aura',
+    description: 'Deal damage to nearby creatures at a specified time.',
     group: 'combat',
+    aliases: ['Heat Aura', 'Fire Aura'],
+  },
+  'grapple-damage': {
+    label: 'Grapple Damage',
+    description: 'Deal damage to creatures involved in grappling.',
+    group: 'combat',
+    aliases: ['Barbed Hide'],
+  },
+  'elemental-form': {
+    label: 'Elemental Form',
+    description: 'Move through narrow spaces and occupy the spaces of other creatures.',
+    group: 'form',
+    aliases: ['Air Form', 'Water Form', 'Fire Form'],
   },
   'death-throes': {
     label: 'Death Throes',
     description: 'Explodes on death, then reforms.',
     group: 'combat',
   },
-  'mucus-cloud': {
-    label: 'Mucus Cloud',
-    description: 'Underwater cloud curses nearby creatures.',
-    group: 'combat',
-  },
-  'aberrant-ground': {
-    label: 'Aberrant Ground',
-    description: 'Nearby ground is Difficult Terrain.',
+  'difficult-terrain-aura': {
+    label: 'Difficult Terrain Aura',
+    description: 'Make nearby ground Difficult Terrain.',
     group: 'environment',
+    aliases: ['Aberrant Ground'],
   },
   'aura-of-authority': {
     label: 'Aura of Authority',
     description: 'Gives itself and allies Advantage on attacks and saves.',
     group: 'combat',
   },
-  'barbed-hide': {
-    label: 'Barbed Hide',
-    description: 'Damages creatures grappling with it.',
-    group: 'combat',
-  },
   'fear-aura': {
     label: 'Fear Aura',
     description: 'Frightens enemies that start their turn nearby.',
-    group: 'combat',
-  },
-  'vile-appearance': {
-    label: 'Vile Appearance',
-    description: 'Frightens beasts and humanoids that see it.',
     group: 'combat',
   },
   'bloodied-fury': {
@@ -329,11 +313,6 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
     label: 'Mimicry',
     description: 'Copies sounds; Insight reveals imitations.',
     group: 'form',
-  },
-  'air-form': {
-    label: 'Air Form',
-    description: 'Enters occupied spaces and squeezes.',
-    group: 'movement',
   },
   berserk: {
     label: 'Berserk',
@@ -405,4 +384,8 @@ export function getCreatureTraitSearchTerms(id: string): readonly string[] {
   const fromEntry = getCreatureTraitVocabularyEntry(id)?.searchTerms
   if (fromEntry?.length) return fromEntry
   return CREATURE_TRAIT_SEARCH_TERMS[id as keyof typeof CREATURE_TRAIT_SEARCH_TERMS] ?? []
+}
+
+export function getCreatureTraitAliases(id: string): readonly string[] {
+  return getCreatureTraitVocabularyEntry(id)?.aliases ?? []
 }

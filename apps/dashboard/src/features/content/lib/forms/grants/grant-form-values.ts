@@ -417,6 +417,9 @@ function rollTargetsFromForm(row: GrantRowForm): CreatureRollTarget[] {
 
 function circumstanceFromForm(row: GrantRowForm): CreatureEffectCircumstance | undefined {
   if (!row.circumstanceKind) return undefined
+  if (row.circumstanceKind === 'in-light') {
+    return { kind: 'in-light', exposure: { kind: 'sunlight' } }
+  }
   if (row.circumstanceKind !== 'vs-condition') return { kind: row.circumstanceKind }
   if (!row.circumstanceConditionId) return undefined
   return { kind: 'vs-condition', conditionId: row.circumstanceConditionId }

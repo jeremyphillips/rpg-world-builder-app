@@ -4,6 +4,7 @@ import {
   CREATURE_TRAIT_VOCABULARY_IDS,
   creatureTraitTemplateOccurrenceMessage,
   getCreatureTraitGroupEntry,
+  getCreatureTraitAliases,
   getCreatureTraitSearchTerms,
   getCreatureTraitTemplate,
   getCreatureTraitVocabularyEntry,
@@ -102,6 +103,7 @@ export function monsterTraitPresetAcquisitionOptions(input: {
       },
       search: { includeSupporting: false as const },
       searchTerms: getCreatureTraitSearchTerms(presetId),
+      aliases: getCreatureTraitAliases(presetId),
       availability: resolveAcquisitionAvailability({
         occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
       }),

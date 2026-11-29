@@ -43,7 +43,7 @@ Keep the evidence when a gap is verified. Deficiency types are not interchangeab
 
 ### `creature-roll-adjustment-evaluation`
 
-- Concept: applying stored `creatureRollAdjustmentSchema` grants (advantage, disadvantage, circumstances such as `in-sunlight`) during play, including stacking and cancellation with spells and conditions.
+- Concept: applying stored `creatureRollAdjustmentSchema` grants (advantage, disadvantage, circumstances such as `in-light` with the light-exposure primitive) during play, including stacking and cancellation with spells and conditions.
 - Deficiency: missing runtime resolution. Grants and template `resolveGrants` paths persist payloads; Sunlight Sensitivity now matches SRD attack + ability-check targets in storage.
 - Spell parity: spell resolution does not emit roll adjustments — see [effect-capability-roadmap.md](./effect-resolution/effect-capability-roadmap.md).
 - Environmental exposure (Bright Light vs sunlight-present) has no shared state vocabulary yet — traits must not grow a private exposure engine.
@@ -53,9 +53,9 @@ Keep the evidence when a gap is verified. Deficiency types are not interchangeab
 ### `creature-damage-aura`
 
 - Concept: end-of-turn (or start-of-turn save) emanation damage and fear/condition auras shared across Heat Aura, Fire Aura, Fear Aura, and similar traits.
-- Deficiency: missing structured capability. Heat Aura and similar rows remain preset or custom prose. Fire Elemental ignition is not `details`.
-- Owner: deferred — shared pulse config after a second implementation pass.
-- Approval: deferred. Implementation: not started.
+- Deficiency: Heat/Fire aura **authoring** is the `damage-aura` configurable preset (emanation distance, timing, audience, damage). Fear Aura and condition auras stay separate traits. Fire Elemental ignition is not `details`. Play-time pulse resolution remains open.
+- Owner: `damage-aura` preset for emanation damage authoring; shared runtime pulse deferred.
+- Approval: partial for damage authoring. Implementation: **shipped for authoring** (`damage-aura` preset); runtime evaluation **deferred**.
 
 ### `creature-hp-state`
 

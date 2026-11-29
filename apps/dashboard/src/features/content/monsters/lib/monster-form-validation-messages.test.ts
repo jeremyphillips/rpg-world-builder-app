@@ -312,7 +312,7 @@ describe('monster publish validation messages', () => {
         { id: 'light', preset: 'illumination' },
         { id: 'reek', preset: 'stench', dc: 0 },
         { id: 'mimic', preset: 'mimicry' },
-        { id: 'air', preset: 'air-form' },
+        { id: 'elemental', preset: 'elemental-form' },
         {
           id: 'template',
           kind: 'template',

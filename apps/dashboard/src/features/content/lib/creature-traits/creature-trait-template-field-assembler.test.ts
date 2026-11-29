@@ -93,7 +93,7 @@ describe('assembleCreatureTraitTemplateFields', () => {
     expect(listedFieldNames(species)).toEqual([NORMAL_USES, LAIR_USES, 'details'])
 
     const monster = monsterTraitTemplateFields(LEGENDARY_RESISTANCE)
-    expect(listedFieldNames(monster)).toEqual([NORMAL_USES, LAIR_USES, 'details'])
+    expect(listedFieldNames(monster)).toEqual(['nameOverride', NORMAL_USES, LAIR_USES, 'details'])
     const visibility = findField(monster, LAIR_USES)?.visibility
     if (!visibility) throw new Error('Missing lair visibility')
     const [dependency] = visibility.dependsOn

@@ -1,9 +1,8 @@
 import { z } from 'zod'
 
-import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
 import { formatLimitedUseNotation } from '../../primitives/limited-use'
 import { restLimitedUseSchema, type RestLimitedUse } from '../../primitives/limited-use'
-import { getAbilityLabel, abilitySchema } from '../../vocab/ability'
+import { formatLightExposureInPhrase } from '../../primitives/light-exposure'
 import {
   CREATURE_ROLL_ADJUSTMENT_MODE_ENTRIES,
   creatureEffectCircumstanceSchema,
@@ -11,37 +10,24 @@ import {
   type CreatureEffectCircumstance,
 } from '../../vocab/creature-effect'
 import { getEffectConditionLabel } from '../../vocab/effect-condition'
-import { getSkillName, skillSchema } from '../skill-proficiency'
-import { joinNaturalList } from '../../primitives/prose'
+import {
+  creatureRollTargetListSchema,
+  creatureRollTargetSchema,
+  formatCreatureRollTargetList,
+  sortCreatureRollTargetsByVocabulary,
+  type CreatureRollTarget,
+} from './roll-target-list'
 
 // ---------------------------------------------------------------------------
 // Creature effect payloads. Grant rows wrap these shapes; named traits compose
 // them. Evaluation against a live roll is deferred until a roll consumer exists.
 // ---------------------------------------------------------------------------
 
-const creatureAbilityCheckRollTargetSchema = z
-  .object({
-    kind: z.literal('ability-check'),
-    ability: abilitySchema.optional(),
-    skillId: skillSchema.optional(),
-  })
-  .superRefine((target, ctx) => {
-    if (target.skillId !== undefined && target.ability === undefined) {
-      addCustomRefinementIssue(ctx, 'skillId requires ability.', ['ability'])
-    }
-  })
-
-export const creatureRollTargetSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('attack') }),
-  z.object({ kind: z.literal('saving-throw') }),
-  creatureAbilityCheckRollTargetSchema,
-])
-
-export type CreatureRollTarget = z.infer<typeof creatureRollTargetSchema>
+export { creatureRollTargetSchema, type CreatureRollTarget }
 
 export const creatureRollAdjustmentSchema = z.object({
   mode: creatureRollAdjustmentModeSchema,
-  rolls: z.array(creatureRollTargetSchema).min(1),
+  rolls: creatureRollTargetListSchema,
   circumstance: creatureEffectCircumstanceSchema.optional(),
 })
 
@@ -54,15 +40,6 @@ export const creatureSaveOutcomeOverrideSchema = z.object({
 
 export type CreatureSaveOutcomeOverride = z.infer<typeof creatureSaveOutcomeOverrideSchema>
 
-function formatRollTargetLabel(target: CreatureRollTarget): string {
-  if (target.kind === 'attack') return 'attack rolls'
-  if (target.kind === 'saving-throw') return 'saving throws'
-  if (target.ability === undefined) return 'ability checks'
-  const ability = getAbilityLabel(target.ability)
-  if (target.skillId) return `${ability} (${getSkillName(target.skillId)}) checks`
-  return `${ability} checks`
-}
-
 function circumstanceClause(circumstance: CreatureEffectCircumstance | undefined): string {
   if (!circumstance) return ''
   switch (circumstance.kind) {
@@ -70,10 +47,12 @@ function circumstanceClause(circumstance: CreatureEffectCircumstance | undefined
       return ' against spells and other magical effects'
     case 'vs-condition':
       return ` to avoid or end the ${getEffectConditionLabel(circumstance.conditionId)} condition`
-    case 'ally-adjacent-to-target':
-      return " against a creature if at least one ally is within 5 feet of the creature and the ally doesn't have the Incapacitated condition"
-    case 'in-sunlight':
-      return ' while in sunlight'
+    case 'ally-adjacent-to-target': {
+      const feet = circumstance.distanceFeet ?? 5
+      return ` against a creature if at least one ally is within ${feet} feet of the creature and the ally doesn't have the Incapacitated condition`
+    }
+    case 'in-light':
+      return ` while ${formatLightExposureInPhrase(circumstance.exposure)}`
     default: {
       const _exhaustive: never = circumstance
       return _exhaustive
@@ -84,7 +63,7 @@ function circumstanceClause(circumstance: CreatureEffectCircumstance | undefined
 /** Subject-less grant summary — not rules-facing prose. */
 export function formatCreatureRollAdjustmentSentence(adjustment: CreatureRollAdjustment): string {
   const mode = CREATURE_ROLL_ADJUSTMENT_MODE_ENTRIES[adjustment.mode].label
-  const rolls = joinNaturalList(adjustment.rolls.map(formatRollTargetLabel))
+  const rolls = formatCreatureRollTargetList(sortCreatureRollTargetsByVocabulary(adjustment.rolls))
   return `${mode} on ${rolls}${circumstanceClause(adjustment.circumstance)}.`
 }
 
@@ -92,3 +71,5 @@ export function formatCreatureRollAdjustmentSentence(adjustment: CreatureRollAdj
 export function formatCreatureSaveOutcomeOverrideNotation(limitedUse: RestLimitedUse): string {
   return formatLimitedUseNotation(limitedUse, 'stat-block')
 }
+
+export { formatCreatureRollTargetList, sortCreatureRollTargetsByVocabulary }

@@ -107,7 +107,7 @@ function templateTitle(
       lairEnabled: host.host === 'monster' && host.lairEnabled,
     })
   }
-  return read.template.formatName?.(read.config) ?? read.template.label
+  return trait.nameOverride ?? read.template.formatName?.(read.config) ?? read.template.label
 }
 
 function resolveCustomTraitFacingParts(trait: CustomContentTrait): TraitFacingParts {
@@ -139,7 +139,8 @@ function resolveTemplateTraitFacingParts(
   voice: TraitRulesVoice,
 ): TraitFacingParts {
   const read = readCreatureTraitTemplateConfig(trait.templateId, trait.config)
-  const fallbackTitle = read?.template.formatName?.(read.config) ?? trait.templateId
+  const fallbackTitle =
+    trait.nameOverride ?? read?.template.formatName?.(read.config) ?? trait.templateId
   const title = read ? templateTitle(trait, host, read) : fallbackTitle
 
   if (!read || !read.template.hosts.includes(host.host)) {

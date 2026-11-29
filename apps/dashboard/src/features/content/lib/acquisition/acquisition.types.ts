@@ -30,6 +30,7 @@ export type AcquisitionOption = {
   groupId?: string
   classification?: string
   searchTerms?: readonly string[]
+  aliases?: readonly string[]
   search?: { includeSupporting?: boolean }
 }
 

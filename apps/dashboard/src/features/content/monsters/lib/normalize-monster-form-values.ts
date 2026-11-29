@@ -3,6 +3,7 @@ import {
   protectionFromArmorClass,
   creatureWeaponProficienciesSchema,
   creatureWeaponProficiencyTargetsFromGrantSet,
+  defaultCreatureTraitTemplateConfig,
   monsterActionDraftSchema,
   monsterBonusActionDraftSchema,
   omitEmptySavingThrow,
@@ -10,6 +11,7 @@ import {
   monsterReactionDraftSchema,
   isMultiattackUseClause,
   multiattackPositiveInt,
+  readCreatureTraitTemplateConfig,
   type ArmorClassRules,
   type ContentValidationIntent,
   type Monster,
@@ -536,17 +538,55 @@ function normalizeCommunication(
   return {}
 }
 
+function pruneMonsterTemplateTraitConfig(trait: Record<string, unknown>): Record<string, unknown> {
+  if (trait.kind !== 'template' || typeof trait.templateId !== 'string') return trait
+  if (!Object.hasOwn(trait, 'config')) return trait
+
+  const read = readCreatureTraitTemplateConfig(trait.templateId, trait.config)
+  if (!read) {
+    const { config: _removed, ...rest } = trait
+    return rest
+  }
+
+  const defaults = defaultCreatureTraitTemplateConfig(trait.templateId)
+  const normalizedConfig = read.config as Record<string, unknown>
+  if (
+    defaults === undefined &&
+    typeof trait.config === 'object' &&
+    trait.config !== null &&
+    Object.keys(trait.config as object).length === 0
+  ) {
+    const { config: _removed, ...rest } = trait
+    return rest
+  }
+  if (defaults !== undefined && JSON.stringify(normalizedConfig) === JSON.stringify(defaults)) {
+    const { config: _removed, ...rest } = trait
+    return rest
+  }
+
+  return { ...trait, config: normalizedConfig }
+}
+
+function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<string, unknown> {
+  applyRichTextFields(trait)
+  if ('savingThrow' in trait) {
+    const savingThrow = omitEmptySavingThrow(trait.savingThrow)
+    if (savingThrow === undefined) delete trait.savingThrow
+    else trait.savingThrow = savingThrow
+  }
+  if (typeof trait.nameOverride === 'string') {
+    const trimmed = trait.nameOverride.trim()
+    if (trimmed.length === 0) delete trait.nameOverride
+    else trait.nameOverride = trimmed
+  }
+  return pruneMonsterTemplateTraitConfig(trait)
+}
+
 function normalizeTraitRichText(value: unknown): unknown {
   if (!Array.isArray(value)) return value
   return value.map((trait) => {
     if (!isRecord(trait)) return trait
-    applyRichTextFields(trait)
-    if ('savingThrow' in trait) {
-      const savingThrow = omitEmptySavingThrow(trait.savingThrow)
-      if (savingThrow === undefined) delete trait.savingThrow
-      else trait.savingThrow = savingThrow
-    }
-    return trait
+    return normalizeMonsterTraitDraftRow(trait)
   })
 }
 

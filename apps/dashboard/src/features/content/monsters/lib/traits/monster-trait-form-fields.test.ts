@@ -65,20 +65,22 @@ describe('monsterTraitDetailFields', () => {
       config: { uses: { normal: 3 } },
     })
     expect(names[0]).toBe(TRAIT_ROW_ADVISORY_DISPLAY)
+    expect(names).toContain('nameOverride')
     expect(names).toContain('config.uses.normal')
     expect(names.at(-1)).toBe('details')
     expect(names.indexOf('config.uses.normal')).toBeLessThan(names.indexOf('details'))
   })
 
-  it('puts a fixed preset preview before the advisory and adds no body fields', () => {
+  it('puts a fixed preset preview before the advisory and only exposes name override', () => {
     const names = traitNames({ id: 'fly', preset: 'flyby' })
     expect(names[0]).toBe(TRAIT_ROW_ADVISORY_DISPLAY)
-    expect(names).toHaveLength(1)
+    expect(names).toEqual([TRAIT_ROW_ADVISORY_DISPLAY, 'nameOverride'])
   })
 
   it('keeps water-breathing duration behind the toggle until it is enabled', () => {
     expect(traitNames({ id: 'water', preset: 'water-breathing' })).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
+      'nameOverride',
       'outsideWaterBreathToggle',
     ])
     expect(
@@ -90,6 +92,7 @@ describe('monsterTraitDetailFields', () => {
       }),
     ).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
+      'nameOverride',
       'outsideWaterBreathToggle',
       'outsideWaterBreathAmount',
       'outsideWaterBreathUnit',

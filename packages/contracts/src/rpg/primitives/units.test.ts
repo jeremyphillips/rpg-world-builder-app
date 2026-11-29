@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   distanceSchema,
+  formatDistanceAdjective,
   positiveDistanceSchema,
   formatMass,
   formatSpeedRate,
@@ -25,9 +26,20 @@ describe('distanceSchema', () => {
     expect(distanceSchema.parse({ value: 120, unit: 'ft' })).toEqual({ value: 120, unit: 'ft' })
   })
 
-  it('rejects negative values and non-ft units', () => {
+  it('accepts inch distances', () => {
+    expect(distanceSchema.parse({ value: 1, unit: 'in' })).toEqual({ value: 1, unit: 'in' })
+  })
+
+  it('rejects negative values and unknown units', () => {
     expect(distanceSchema.safeParse({ value: -1, unit: 'ft' }).success).toBe(false)
     expect(distanceSchema.safeParse({ value: 10, unit: 'm' }).success).toBe(false)
+  })
+})
+
+describe('formatDistanceAdjective', () => {
+  it('formats inch and foot adjectives', () => {
+    expect(formatDistanceAdjective({ value: 1, unit: 'in' })).toBe('1-inch')
+    expect(formatDistanceAdjective({ value: 10, unit: 'ft' })).toBe('10-foot')
   })
 })
 
@@ -43,9 +55,10 @@ describe('positiveDistanceSchema', () => {
     })
   })
 
-  it('rejects zero and negative values', () => {
+  it('rejects zero, negative values, and inches', () => {
     expect(positiveDistanceSchema.safeParse({ value: 0, unit: 'ft' }).success).toBe(false)
     expect(positiveDistanceSchema.safeParse({ value: -1, unit: 'ft' }).success).toBe(false)
+    expect(positiveDistanceSchema.safeParse({ value: 1, unit: 'in' }).success).toBe(false)
   })
 })
 

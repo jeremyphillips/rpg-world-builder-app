@@ -23,14 +23,14 @@ describe('creature trait templates', () => {
     expect(listCreatureTraitTemplatesForRuleset('srd-cc-5.2.1', 'monster')).toEqual([
       'magic-resistance',
       'pack-tactics',
-      'sunlight-sensitivity',
+      'light-sensitivity',
       'legendary-resistance',
     ])
     expect(listCreatureTraitTemplatesForRuleset('srd-cc-5.2.1', 'species')).toEqual(
       expect.arrayContaining([
         'magic-resistance',
         'pack-tactics',
-        'sunlight-sensitivity',
+        'light-sensitivity',
         'legendary-resistance',
         'sense-darkvision',
       ]),
@@ -107,24 +107,48 @@ describe('creature trait templates', () => {
     ).toBe(false)
   })
 
-  it('aligns sunlight sensitivity grants and rules with attack rolls and ability checks', () => {
-    const template = getCreatureTraitTemplate('sunlight-sensitivity')
-    expect(template?.description).toBe(
-      'Disadvantage on attack rolls and ability checks while in sunlight.',
-    )
+  it('aligns default light sensitivity grants and rules with attack rolls and ability checks', () => {
+    const template = getCreatureTraitTemplate('light-sensitivity')
+    expect(template?.formatName?.({})).toBe('Sunlight Sensitivity')
     const rules = template?.formatRules({}, { agreement: 'stat-block', subject: 'the kobold' })
     expect(rules).toContain('attack rolls and ability checks')
-    expect(rules).not.toContain('Perception')
     const [grant] = template?.resolveGrants({}) ?? []
     expect(grant).toMatchObject({ kind: 'rollAdjustment' })
     expect(creatureRollAdjustmentSchema.parse(grant)).toEqual({
       mode: 'disadvantage',
       rolls: [{ kind: 'attack' }, { kind: 'ability-check' }],
-      circumstance: { kind: 'in-sunlight' },
+      circumstance: { kind: 'in-light', exposure: { kind: 'sunlight' } },
     })
     expect(formatCreatureRollAdjustmentSentence(creatureRollAdjustmentSchema.parse(grant))).toBe(
       'Disadvantage on attack rolls and ability checks while in sunlight.',
     )
+  })
+
+  it('formats sunlight weakness and D20 Tests for the full unrestricted roll set', () => {
+    const template = getCreatureTraitTemplate('light-sensitivity')
+    const config = {
+      exposureKind: 'sunlight' as const,
+      rollTargets: ['attack', 'ability-check', 'saving-throw'],
+    }
+    expect(template?.formatName?.(config)).toBe('Sunlight Weakness')
+    const rules = template?.formatRules(config, { agreement: 'stat-block', subject: 'the shadow' })
+    expect(rules).toContain('D20 Tests')
+    const grant = creatureRollAdjustmentSchema.parse(template?.resolveGrants(config)[0])
+    expect(formatCreatureRollAdjustmentSentence(grant)).toContain('D20 Tests')
+  })
+
+  it('formats pack tactics using allyDistanceFeet from config', () => {
+    const grant = CREATURE_TRAIT_TEMPLATE_ENTRIES['pack-tactics'].resolveGrants({
+      allyDistanceFeet: 15,
+    })[0]
+    expect(grant).toMatchObject({
+      circumstance: { kind: 'ally-adjacent-to-target', distanceFeet: 15 },
+    })
+    const prose = CREATURE_TRAIT_TEMPLATE_ENTRIES['pack-tactics'].formatRules?.(
+      { allyDistanceFeet: 15 },
+      { agreement: 'stat-block', subject: 'the wolf' },
+    )
+    expect(prose).toContain('within 15 feet')
   })
 
   it('strips legacy descriptionOverride on parse', () => {

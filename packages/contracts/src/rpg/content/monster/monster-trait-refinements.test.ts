@@ -234,6 +234,16 @@ describe('monster trait refinements', () => {
     ).toBe(true)
   })
 
+  it('rejects two damage-absorption presets that share the same damage type', () => {
+    const traits = [
+      { id: 'absorb-fire', preset: 'damage-absorption' as const, damageTypeId: 'fire' },
+      { id: 'absorb-fire-2', preset: 'damage-absorption' as const, damageTypeId: 'fire' },
+    ]
+    const payload = { slug: 'dup-absorption', ...MONSTER_TEST_BODY, traits }
+    expect(createMonsterInputSchema.safeParse(payload).success).toBe(false)
+    expect(createMonsterDraftInputSchema.safeParse(payload).success).toBe(false)
+  })
+
   it('rejects duplicate trait ids on publish and draft', () => {
     const traits = [
       { id: 'pack', name: 'Pack', description: '<p>A</p>' },

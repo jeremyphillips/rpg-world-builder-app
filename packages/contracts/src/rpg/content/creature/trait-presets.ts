@@ -27,25 +27,16 @@ function spiderClimbPresetSentence(subject: string): string {
 }
 
 export const CREATURE_TRAIT_PRESET_ENTRIES = {
-  amphibious: {
-    sentence: (subject) => `${capitalSubject(subject)} can breathe air and water.`,
-  },
+  amphibiousness: { sentence: () => '' },
   'ice-walk': {
     sentence: (subject) =>
       `${capitalSubject(subject)} can move across and climb icy surfaces without needing to make an ability check. Additionally, Difficult Terrain composed of ice or snow doesn't cost it extra movement.`,
-  },
-  'sunlight-sensitivity': {
-    sentence: (subject) =>
-      `While in sunlight, ${subject} has Disadvantage on ability checks and attack rolls.`,
   },
   agile: {
     sentence: (subject) =>
       `${capitalSubject(subject)} doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.`,
   },
-  amorphous: {
-    sentence: (subject) =>
-      `${capitalSubject(subject)} can move through a space as narrow as 1 inch without expending extra movement to do so.`,
-  },
+  amorphous: { sentence: () => '' },
   'earth-glide': {
     sentence: (subject) =>
       `${capitalSubject(subject)} can burrow through nonmagical, unworked earth and stone. While doing so, it doesn't disturb the material it moves through.`,
@@ -54,44 +45,27 @@ export const CREATURE_TRAIT_PRESET_ENTRIES = {
     sentence: (subject) =>
       `${capitalSubject(subject)} doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.`,
   },
-  'incorporeal-movement': {
-    sentence: (subject) =>
-      `${capitalSubject(subject)} can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object.`,
-  },
-  'running-leap': {
-    sentence: (subject) => `With a 10-foot running start, ${subject} can Long Jump up to 25 feet.`,
-  },
+  'incorporeal-movement': { sentence: () => '' },
+  'running-leap': { sentence: () => '' },
   'spider-climb': {
     sentence: spiderClimbPresetSentence,
   },
-  tunneler: {
-    sentence: (subject) =>
-      `${capitalSubject(subject)} can burrow through solid rock at half its Burrow Speed and leaves a 10-foot-diameter tunnel in its wake.`,
-  },
+  tunneler: { sentence: () => '' },
   'web-walker': {
     sentence: (subject) =>
       `${capitalSubject(subject)} ignores movement restrictions caused by webs, and it knows the location of any other creature in contact with the same web.`,
   },
-  'lightning-absorption': {
-    sentence: (subject) =>
-      `Whenever ${subject} is subjected to Lightning damage, it regains a number of Hit Points equal to the Lightning damage dealt.`,
-  },
+  'damage-absorption': { sentence: () => '' },
   'magic-resistance': {
     sentence: (subject) =>
       `${capitalSubject(subject)} has Advantage on saving throws against spells and other magical effects.`,
   },
-  'pack-tactics': {
-    sentence: (subject) =>
-      `${capitalSubject(subject)} has Advantage on an attack roll against a creature if at least one of its allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition.`,
-  },
+  'pack-tactics': { sentence: () => '' },
   'siege-monster': {
     sentence: (subject) =>
       `${capitalSubject(subject)} deals double damage to objects and structures.`,
   },
-  'undead-fortitude': {
-    sentence: (subject) =>
-      `If damage reduces ${subject} to 0 Hit Points, it makes a Constitution saving throw (DC 5 plus the damage taken) unless the damage is Radiant or from a Critical Hit. On a successful save, it drops to 1 Hit Point instead.`,
-  },
+  'undead-fortitude': { sentence: () => '' },
   'immutable-form': {
     sentence: (subject) => `${capitalSubject(subject)} can't shape-shift.`,
   },
@@ -126,10 +100,7 @@ export const CREATURE_TRAIT_PRESET_ENTRIES = {
     sentence: (subject) =>
       `${capitalSubject(subject)} has a 30 percent chance of knowing the Wish spell. If it knows it, it can cast it only on behalf of a non-genie creature who communicates a wish in a way it can understand. If it casts the spell for the creature, it suffers none of the spell's stress. Once it has cast it three times, it can't do so again for 365 days.`,
   },
-  compression: {
-    sentence: (subject) =>
-      `${capitalSubject(subject)} can move through a space as narrow as 1 inch without expending extra movement to do so.`,
-  },
+  compression: { sentence: () => '' },
   'blood-frenzy': {
     sentence: (subject) =>
       `${capitalSubject(subject)} has Advantage on attack rolls against any creature that doesn't have all its Hit Points.`,
@@ -152,13 +123,7 @@ export const CREATURE_TRAIT_PRESET_ENTRIES = {
   invisibility: {
     sentence: (subject) => `${capitalSubject(subject)} has the Invisible condition.`,
   },
-  'light-sensitivity': {
-    sentence: (subject) => `While in Bright Light, ${subject} has Disadvantage on attack rolls.`,
-  },
-  'limited-amphibiousness': {
-    sentence: (subject) =>
-      `${capitalSubject(subject)} can breathe air and water, but it must be submerged at least once every 4 hours to avoid suffocating outside water.`,
-  },
+  'light-sensitivity': { sentence: () => '' },
   'blurred-form': {
     sentence: (subject) =>
       `Attack rolls against ${subject} are made with Disadvantage unless it has the Incapacitated condition.`,
@@ -175,58 +140,24 @@ export const CREATURE_TRAIT_PRESET_ENTRIES = {
     sentence: (subject) =>
       `${capitalSubject(subject)} can communicate with Beasts and Plants as if they shared a language.`,
   },
-  freeze: {
-    sentence: (subject) =>
-      `If ${subject} takes Cold damage, its Speed decreases by 20 feet until the end of its next turn.`,
-  },
-  'fire-absorption': {
-    sentence: (subject) =>
-      `Whenever ${subject} is subjected to Fire damage, it regains a number of Hit Points equal to the Fire damage dealt.`,
-  },
+  freeze: { sentence: () => '' },
   'acid-absorption': {
     sentence: (subject) =>
       `Whenever ${subject} is subjected to Acid damage, it takes no damage and instead regains a number of Hit Points equal to the Acid damage dealt.`,
   },
-  'water-form': {
-    sentence: (subject) =>
-      `${capitalSubject(subject)} can enter an enemy's space and stop there. It can move through a space as narrow as 1 inch without expending extra movement to do so.`,
-  },
-  'heat-aura': {
-    sentence: (subject) =>
-      `At the end of each of its turns, each creature in a 5-foot Emanation originating from ${subject} takes 16 (3d10) Fire damage.`,
-  },
+  'damage-aura': { sentence: () => '' },
+  'grapple-damage': { sentence: () => '' },
+  'elemental-form': { sentence: () => '' },
   'death-throes': {
     sentence: (subject) =>
       `${capitalSubject(subject)} explodes when it dies. Dexterity Saving Throw: DC 20, each creature in a 30-foot Emanation originating from ${subject}. Failure: 31 (9d6) Fire damage plus 31 (9d6) Force damage. Success: Half damage. Failure or Success: If it dies outside the Abyss, it gains a new body instantly, reviving with all its Hit Points somewhere in the Abyss.`,
   },
-  'mucus-cloud': {
-    sentence: (subject) =>
-      `While underwater, ${subject} is surrounded by mucus. Constitution Saving Throw: DC 14, each creature in a 5-foot Emanation originating from ${subject} at the end of its turn. Failure: The target is cursed. Until the curse ends, the target's skin becomes slimy, the target can breathe air and water, and it can't regain Hit Points unless it is underwater. While the cursed creature is outside a body of water, the creature takes 6 (1d12) Acid damage at the end of every 10 minutes unless moisture is applied to its skin before those minutes have passed.`,
-  },
-  'aberrant-ground': {
-    sentence: (subject) =>
-      `The ground in a 10-foot Emanation originating from ${subject} is Difficult Terrain.`,
-  },
-  'aura-of-authority': {
-    sentence: (subject) =>
-      `While in a 10-foot Emanation originating from ${subject}, it and its allies have Advantage on attack rolls and saving throws, provided it doesn't have the Incapacitated condition.`,
-  },
-  'barbed-hide': {
-    sentence: (subject) =>
-      `At the start of each of its turns, ${subject} deals 5 (1d10) Piercing damage to any creature it is grappling or any creature grappling it.`,
-  },
-  'fear-aura': {
-    sentence: (subject) =>
-      `${capitalSubject(subject)} emanates an aura in a 20-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC 21, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this creature's aura for 24 hours.`,
-  },
-  'vile-appearance': {
-    sentence: (subject) =>
-      `Wisdom Saving Throw: DC 11, any Beast or Humanoid that starts its turn within 30 feet of ${subject} and can see its true form. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this creature's Vile Appearance for 24 hours.`,
-  },
+  'difficult-terrain-aura': { sentence: () => '' },
+  'aura-of-authority': { sentence: () => '' },
+  'fear-aura': { sentence: () => '' },
   'bloodied-fury': { sentence: () => '' },
   'ethereal-sight': { sentence: () => '' },
   mimicry: { sentence: () => '' },
-  'air-form': { sentence: () => '' },
   berserk: { sentence: () => '' },
   'elemental-restoration': { sentence: () => '' },
   stench: { sentence: () => '' },
@@ -249,10 +180,24 @@ export const CONFIGURABLE_CREATURE_TRAIT_PRESET_IDS = [
   'bloodied-fury',
   'ethereal-sight',
   'mimicry',
-  'air-form',
+  'damage-aura',
+  'grapple-damage',
+  'elemental-form',
+  'amorphous',
+  'compression',
   'berserk',
   'elemental-restoration',
   'stench',
+  'amphibiousness',
+  'difficult-terrain-aura',
+  'damage-absorption',
+  'running-leap',
+  'tunneler',
+  'incorporeal-movement',
+  'undead-fortitude',
+  'freeze',
+  'aura-of-authority',
+  'fear-aura',
 ] as const satisfies readonly CreatureTraitVocabularyId[]
 
 const CONFIGURABLE_CREATURE_TRAIT_PRESET_ID_SET = new Set<string>(

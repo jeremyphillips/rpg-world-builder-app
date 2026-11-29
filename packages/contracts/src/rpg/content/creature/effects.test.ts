@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  creatureRollAdjustmentSchema,
   creatureRollTargetSchema,
   formatCreatureRollAdjustmentSentence,
   formatCreatureSaveOutcomeOverrideNotation,
@@ -35,15 +36,45 @@ describe('creatureRollTargetSchema', () => {
   })
 })
 
+describe('creatureRollAdjustmentSchema', () => {
+  it('rejects duplicate roll targets', () => {
+    expect(
+      creatureRollAdjustmentSchema.safeParse({
+        mode: 'disadvantage',
+        rolls: [{ kind: 'attack' }, { kind: 'attack' }],
+      }).success,
+    ).toBe(false)
+  })
+})
+
 describe('formatCreatureRollAdjustmentSentence', () => {
   it('prints unqualified ability checks when ability is omitted', () => {
     expect(
       formatCreatureRollAdjustmentSentence({
         mode: 'disadvantage',
         rolls: [{ kind: 'attack' }, { kind: 'ability-check' }],
-        circumstance: { kind: 'in-sunlight' },
+        circumstance: { kind: 'in-light', exposure: { kind: 'sunlight' } },
       }),
     ).toBe('Disadvantage on attack rolls and ability checks while in sunlight.')
+  })
+
+  it('orders roll lists in vocabulary order in formatted sentences', () => {
+    expect(
+      formatCreatureRollAdjustmentSentence({
+        mode: 'disadvantage',
+        rolls: [{ kind: 'saving-throw' }, { kind: 'attack' }],
+      }),
+    ).toBe('Disadvantage on attack rolls and saving throws.')
+  })
+
+  it('uses D20 Tests for the unrestricted three-target sunlight set', () => {
+    expect(
+      formatCreatureRollAdjustmentSentence({
+        mode: 'disadvantage',
+        rolls: [{ kind: 'attack' }, { kind: 'ability-check' }, { kind: 'saving-throw' }],
+        circumstance: { kind: 'in-light', exposure: { kind: 'sunlight' } },
+      }),
+    ).toBe('Disadvantage on D20 Tests while in sunlight.')
   })
   it('formats pack tactics without a creature subject', () => {
     expect(

@@ -85,7 +85,7 @@ export type SpellFormTags = {
 
 export type SpellFormDistance = {
   value: number
-  unit?: Distance['unit']
+  unit?: 'ft'
 }
 
 export type SpellFormAreaOfEffect = {

@@ -52,6 +52,13 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
     expect(parseMonsterTraitAcquisitionId('custom')).toEqual({ type: 'custom' })
   })
 
+  it('passes vocabulary aliases on acquisition rows', () => {
+    const damageAbsorption = items.find((item) => item.id === 'preset:damage-absorption')
+    expect(damageAbsorption?.aliases).toEqual(
+      expect.arrayContaining(['Fire Absorption', 'Lightning Absorption']),
+    )
+  })
+
   it('indexes curated search terms instead of add-menu descriptions', () => {
     const flyby = items.find((item) => item.id === 'preset:flyby')
     expect(flyby).toMatchObject({
