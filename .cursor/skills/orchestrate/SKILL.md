@@ -31,8 +31,12 @@ Every operator-facing report should state, in plain language:
 2. **Findings** — what we learned or confirmed.
 3. **Changes** — what moved in the product or repo (not merely which matrix row flipped).
 4. **Verification** — what we ran or checked and whether it passed.
-5. **Remaining** — what is still open before the next checkpoint or plan complete.
+5. **Remaining** — open items from **frontmatter todos** only (not a secondary gate matrix).
 6. **You** — whether operator action is needed; if yes, one clear action and why.
+
+Report **plan complete** only when every mandatory frontmatter todo is `completed` and
+verification evidence matches the commits that contain the tested changes. Do not point
+operators at another plan file to explain progress.
 
 Name work by purpose, not package letter alone. Example: say “producers, publish readiness, and footer copy,” then optionally add “(Package C, FV-006, FV-013)” as a secondary reference.
 
@@ -45,7 +49,7 @@ When starting a bounded run, explain what the boundary includes and excludes in 
 - **Direct.** Localized, no shared contract or package change, low risk. Do not load this skill and do not delegate.
 - **Standard.** A bounded behavior change with regression risk. Put criterion IDs in a plan, then run the loop. Final verification applies when there are two or more slices.
 - **Architectural, new.** Investigate, assess where needed, synthesize the plan, review the plan in a fresh context (at most two rounds), resolve material findings or escalate them, get user approval, then execute. Final verification is mandatory.
-- **Existing approved plan.** Do not re-plan. Reconcile recorded status against the current snapshot, then execute. Assess and escalate only when a material discovery invalidates the approved direction. Do not reinterpret criteria.
+- **Existing approved plan.** Do not re-plan. Reconcile **frontmatter todos** against the current snapshot, then execute. Review or integrity fixes **reopen or add todos on that plan** — do not create a sibling closure plan. Assess and escalate only when a material discovery invalidates the approved direction. Do not reinterpret criteria.
 
 ## Loop
 

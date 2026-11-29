@@ -123,9 +123,11 @@ not for ordinary adjustments that preserve criteria. No weaker substitution of r
 verification; equivalent existing coverage at the same boundary may suffice—see
 [docs/agent-validation.md](docs/agent-validation.md#plan-execution).
 
-**Plans:** Do not auto-append `test:affected:collect → pre-commit → gate:pre-push` to
-every phase; name commit/push milestones explicitly. Authoring and progress detail →
-[docs/agent-validation.md](docs/agent-validation.md).
+**Plans:** One authoritative plan per initiative; frontmatter `todos` are the task
+progress record agents and operators rely on. Remediation and review fixes edit that
+plan — no separate closure plans. Do not auto-append `test:affected:collect → pre-commit →
+gate:pre-push` to every phase; name commit/push milestones explicitly. Detail →
+[docs/agent-validation.md](docs/agent-validation.md#one-plan-per-initiative).
 
 ## Test failures
 
