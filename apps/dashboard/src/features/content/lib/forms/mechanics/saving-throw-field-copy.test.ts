@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_FIXED_SAVE_DC, SAVE_DC_MAX, SAVE_DC_MIN } from '@rpg/contracts'
+
 import {
   SAVING_THROW_ABILITY_HINT,
   SAVING_THROW_ABILITY_LABEL,
   SAVING_THROW_DC_SOURCE_LABEL,
+  SAVING_THROW_FIXED_DC_LABEL,
   SAVING_THROW_SECTION_LEGEND,
 } from './saving-throw-field-copy'
 import { savingThrowFieldGroup } from './saving-throw-field-group'
@@ -25,5 +28,12 @@ describe('saving-throw-field-copy', () => {
     ) as { label?: string; required?: boolean } | undefined
     expect(dcSource?.label).toBe(SAVING_THROW_DC_SOURCE_LABEL)
     expect(dcSource?.required).toBe(true)
+    const fixedDc = group.fields?.find(
+      (field) => 'name' in field && field.name === 'savingThrow.dcSource.dc',
+    ) as { label?: string; min?: number; max?: number; defaultValue?: number } | undefined
+    expect(fixedDc?.label).toBe(SAVING_THROW_FIXED_DC_LABEL)
+    expect(fixedDc?.min).toBe(SAVE_DC_MIN)
+    expect(fixedDc?.max).toBe(SAVE_DC_MAX)
+    expect(fixedDc?.defaultValue).toBe(DEFAULT_FIXED_SAVE_DC)
   })
 })
