@@ -1,7 +1,7 @@
 'use client'
 
-import { useMemo } from 'react'
-import { useController, useFormContext, useWatch } from 'react-hook-form'
+import { useCallback, useMemo } from 'react'
+import { useController } from 'react-hook-form'
 
 import { DIE_FACES } from '@rpg/contracts/primitives'
 
@@ -22,55 +22,69 @@ export interface RollValueFieldRendererProps {
   hintPosition?: FieldHintPosition
 }
 
-function subPath(fullName: string, suffix: string): string {
-  return `${fullName}.${suffix}`
-}
-
-const ROLL_VALUE_SET_OPTIONS = {
-  shouldDirty: true,
-  shouldTouch: true,
-  shouldValidate: true,
-} as const
-
 function isFlatOperator(value: unknown): value is '+' | '-' {
   return value === '+' || value === '-'
 }
 
-function rollRecordHasStoredAtom(value: unknown): boolean {
-  if (!value || typeof value !== 'object') return false
-  const roll = value as {
-    dice?: { count?: unknown; faces?: unknown }
-    flatOperator?: unknown
-    flatAmount?: unknown
-  }
-  return (
-    typeof roll.dice?.count === 'number' ||
-    typeof roll.dice?.faces === 'number' ||
-    isFlatOperator(roll.flatOperator) ||
-    typeof roll.flatAmount === 'number'
-  )
+type RollFormRecord = {
+  dice?: { count?: number; faces?: number }
+  flatOperator?: '+' | '-'
+  flatAmount?: number
 }
 
-function applyPatchToForm(
-  patch: RollValueFieldPatchResult,
-  write: (name: string, value: unknown) => void,
-  names: { count: string; faces: string; operator: string; amount: string },
-) {
-  if (patch.clearFlat) {
-    write(names.operator, undefined)
-    write(names.amount, undefined)
+function partsFromRollValue(value: unknown): {
+  diceCount?: number
+  diceFaces?: number
+  flatOperator?: '+' | '-'
+  flatAmount?: number
+} {
+  if (!value || typeof value !== 'object') return {}
+  const roll = value as RollFormRecord
+  return {
+    diceCount: typeof roll.dice?.count === 'number' ? roll.dice.count : undefined,
+    diceFaces: typeof roll.dice?.faces === 'number' ? roll.dice.faces : undefined,
+    flatOperator: isFlatOperator(roll.flatOperator) ? roll.flatOperator : undefined,
+    flatAmount: typeof roll.flatAmount === 'number' ? roll.flatAmount : undefined,
   }
-  if (patch.diceCount !== undefined) write(names.count, patch.diceCount)
-  if (patch.diceFaces !== undefined) write(names.faces, patch.diceFaces)
-  if (patch.flatOperator !== undefined) write(names.operator, patch.flatOperator)
-  if (patch.flatAmount !== undefined) write(names.amount, patch.flatAmount)
+}
+
+function applyPatchToRoll(
+  patch: RollValueFieldPatchResult,
+  current: RollFormRecord | undefined,
+): RollFormRecord | undefined {
+  const base = current ?? {}
+  const next: RollFormRecord = {
+    ...base,
+    dice: base.dice ? { ...base.dice } : undefined,
+  }
+
+  if (patch.clearFlat) {
+    delete next.flatOperator
+    delete next.flatAmount
+  }
+  if (patch.diceCount !== undefined) {
+    next.dice = { ...next.dice, count: patch.diceCount }
+  }
+  if (patch.diceFaces !== undefined) {
+    next.dice = { ...next.dice, faces: patch.diceFaces }
+  }
+  if (patch.flatOperator !== undefined) next.flatOperator = patch.flatOperator
+  if (patch.flatAmount !== undefined) next.flatAmount = patch.flatAmount
+
+  const hasDice = typeof next.dice?.count === 'number' || typeof next.dice?.faces === 'number'
+  const hasFlat = isFlatOperator(next.flatOperator) || typeof next.flatAmount === 'number'
+
+  if (!hasDice && !hasFlat) return undefined
+
+  if (!hasDice) delete next.dice
+  return next
 }
 
 /**
- * Shows Add dice without registering controllers.
- * Registering an empty roll under `shouldUnregister` creates an undefined shell.
+ * Required and optional rolls share one root registration. Mounting does not
+ * register nested dice atoms or write placeholder count and faces into state.
  */
-function UnstoredRollValueField({
+function BoundRollValueField({
   config,
   fullName,
   id,
@@ -78,17 +92,18 @@ function UnstoredRollValueField({
   hintPosition,
 }: RollValueFieldRendererProps) {
   const controlSize = useFieldControlSize(config.controlSizeOverride)
-  const { setValue } = useFormContext()
+  const { field } = useController({ name: fullName })
+  const parts = useMemo(() => partsFromRollValue(field.value), [field.value])
   const routed = useFieldIssue(fullName)
-  const names = {
-    count: subPath(fullName, 'dice.count'),
-    faces: subPath(fullName, 'dice.faces'),
-    operator: subPath(fullName, 'flatOperator'),
-    amount: subPath(fullName, 'flatAmount'),
-  }
-  const write = (name: string, value: unknown) => {
-    setValue(name, value, ROLL_VALUE_SET_OPTIONS)
-  }
+
+  const handlePartsChange = useCallback(
+    (patch: RollValueFieldPatchResult) => {
+      const current =
+        field.value && typeof field.value === 'object' ? (field.value as RollFormRecord) : undefined
+      field.onChange(applyPatchToRoll(patch, current))
+    },
+    [field],
+  )
 
   return (
     <RollValueField
@@ -104,86 +119,6 @@ function UnstoredRollValueField({
         { error: routed.message },
         { sizes: 'none', label: 'visible' },
       )}
-      parts={{}}
-      size={controlSize}
-      faces={config.faces ?? DIE_FACES}
-      countMin={config.countMin}
-      countMax={config.countMax}
-      modifierMin={config.modifierMin}
-      modifierMax={config.modifierMax}
-      defaults={{ count: config.defaultCount, faces: config.defaultFaces }}
-      onPartsChange={(patch) => applyPatchToForm(patch, write, names)}
-    />
-  )
-}
-
-/** Binds stored roll atoms (`dice.*`, `flatOperator`, `flatAmount`) to one control. */
-function StoredRollValueField({
-  config,
-  fullName,
-  id,
-  hint,
-  hintPosition,
-}: RollValueFieldRendererProps) {
-  const controlSize = useFieldControlSize(config.controlSizeOverride)
-  const { setValue } = useFormContext()
-  const countName = subPath(fullName, 'dice.count')
-  const facesName = subPath(fullName, 'dice.faces')
-  const operatorName = subPath(fullName, 'flatOperator')
-  const amountName = subPath(fullName, 'flatAmount')
-  const watchedCount = useWatch({ name: countName })
-  const watchedFaces = useWatch({ name: facesName })
-  const watchedOperator = useWatch({ name: operatorName })
-  const watchedAmount = useWatch({ name: amountName })
-  const diceCount = useController({ name: countName })
-  const diceFaces = useController({ name: facesName })
-  const flatOperator = useController({ name: operatorName })
-  const flatAmount = useController({ name: amountName })
-  const names = {
-    count: countName,
-    faces: facesName,
-    operator: operatorName,
-    amount: amountName,
-  }
-
-  const parts = useMemo(
-    () => ({
-      diceCount: typeof watchedCount === 'number' ? watchedCount : undefined,
-      diceFaces: typeof watchedFaces === 'number' ? watchedFaces : undefined,
-      flatOperator: isFlatOperator(watchedOperator) ? watchedOperator : undefined,
-      flatAmount: typeof watchedAmount === 'number' ? watchedAmount : undefined,
-    }),
-    [watchedAmount, watchedCount, watchedFaces, watchedOperator],
-  )
-
-  const write = (name: string, value: unknown) => {
-    setValue(name, value, ROLL_VALUE_SET_OPTIONS)
-  }
-
-  const routed = useFieldIssue(fullName)
-  const combinedError = routed.message
-
-  const handleBlur = () => {
-    diceCount.field.onBlur()
-    diceFaces.field.onBlur()
-    flatOperator.field.onBlur()
-    flatAmount.field.onBlur()
-  }
-
-  return (
-    <RollValueField
-      {...buildFieldShellProps(
-        {
-          config,
-          id,
-          hint,
-          hintPosition,
-          presentationSize: controlSize,
-          controlSize,
-        },
-        { error: combinedError },
-        { sizes: 'none', label: 'visible' },
-      )}
       parts={parts}
       size={controlSize}
       faces={config.faces ?? DIE_FACES}
@@ -192,16 +127,12 @@ function StoredRollValueField({
       modifierMin={config.modifierMin}
       modifierMax={config.modifierMax}
       defaults={{ count: config.defaultCount, faces: config.defaultFaces }}
-      onBlur={handleBlur}
-      onPartsChange={(patch) => applyPatchToForm(patch, write, names)}
+      onBlur={field.onBlur}
+      onPartsChange={handlePartsChange}
     />
   )
 }
 
-/** Renders a roll from stored atoms. Optional rolls stay unregistered until Add dice. */
 export function RollValueFieldRenderer(props: RollValueFieldRendererProps) {
-  const watched = useWatch({ name: props.fullName })
-  if (props.config.required) return <StoredRollValueField {...props} />
-  if (!rollRecordHasStoredAtom(watched)) return <UnstoredRollValueField {...props} />
-  return <StoredRollValueField {...props} />
+  return <BoundRollValueField {...props} />
 }

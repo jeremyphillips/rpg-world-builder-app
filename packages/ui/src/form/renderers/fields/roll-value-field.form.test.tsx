@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 import { Form } from '../../shells/form.client'
@@ -29,7 +29,48 @@ const fields: FormItem[] = [
   },
 ]
 
+const requiredFields: FormItem[] = [
+  {
+    type: 'rollValue',
+    name: 'damage',
+    label: 'Damage roll',
+    required: true,
+    width: 'auto',
+  },
+]
+
 describe('Form rollValue field', () => {
+  it('mounts required controls without seeding dice atoms', () => {
+    render(
+      <Form
+        schema={schema}
+        fields={requiredFields}
+        onSubmit={vi.fn()}
+        footer={(form) => (
+          <>
+            <output data-testid="roll-atoms">
+              {JSON.stringify({
+                damage: form.getValues('damage'),
+                count: form.getValues('damage.dice.count'),
+                faces: form.getValues('damage.dice.faces'),
+              })}
+            </output>
+            <button type="submit">Save</button>
+          </>
+        )}
+      />,
+    )
+
+    expect(screen.getByLabelText('Number of dice')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Die size' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add dice' })).not.toBeInTheDocument()
+    expect(JSON.parse(screen.getByTestId('roll-atoms').textContent ?? '{}')).toEqual({
+      damage: undefined,
+      count: undefined,
+      faces: undefined,
+    })
+  })
+
   it('does not store suggested dice until add dice', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()
