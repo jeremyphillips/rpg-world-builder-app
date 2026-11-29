@@ -345,6 +345,10 @@ describe('monster publish validation messages', () => {
     expect(catalogIssueCodes(recognized)).not.toContain(
       EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.unknownPreset,
     )
+    expect(catalogIssueCodes(recognized)).toContain(
+      EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.invalidConfigurablePresetOnHit,
+    )
+    expect(recognized.success).toBe(false)
   })
 
   it('rejects empty, incomplete, and replacement on-hit payloads on configurable presets at publish', () => {

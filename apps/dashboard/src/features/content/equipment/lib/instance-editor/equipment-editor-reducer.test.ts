@@ -6,7 +6,6 @@ import {
   createEquipmentEditorState,
   equipmentEditorReducer,
   isEquipmentEditorSessionDirty,
-  restoreHiddenMagicProperties,
 } from './equipment-editor-reducer'
 import { DEFAULT_BROWSE_DRAFT } from './equipment-editor-reducer.handlers'
 
@@ -35,7 +34,7 @@ describe('equipment editor session', () => {
     expect(cancelled.session.draft.customName).toBe('Renamed')
   })
 
-  it('restores magic properties when magical is toggled back on', () => {
+  it('does not restore magic properties when magical is toggled back on', () => {
     const initial = createEquipmentEditorState({
       sourceEntry: {
         ...baseEntry,
@@ -48,8 +47,8 @@ describe('equipment editor session', () => {
     })
     const off = equipmentEditorReducer(initial, { type: 'setMagical', magical: false })
     expect(off.session.draft.magicProperties).toBeUndefined()
-    const restored = restoreHiddenMagicProperties(off)
-    expect(restored.session.draft.magicProperties).toHaveLength(1)
+    const onAgain = equipmentEditorReducer(off, { type: 'setMagical', magical: true })
+    expect(onAgain.session.draft.magicProperties).toBeUndefined()
   })
 
   it('drops magic properties on done when magical is false', () => {

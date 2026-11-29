@@ -54,16 +54,6 @@ function cloneSession(session: EquipmentEditorSession): EquipmentEditorSession {
   }
 }
 
-export function restoreHiddenMagicProperties(state: EquipmentEditorState): EquipmentEditorState {
-  if (state.session.draft.magical) return state
-  const snapshotProps = state.session.openedSnapshot.magicProperties
-  if (!snapshotProps?.length) return state
-  return withSession(state, {
-    ...state.session,
-    draft: { ...state.session.draft, magicProperties: structuredClone(snapshotProps) },
-  })
-}
-
 export function cloneEquipmentEditorState(state: EquipmentEditorState): EquipmentEditorState {
   return {
     session: cloneSession(state.session),

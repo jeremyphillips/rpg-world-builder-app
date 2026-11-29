@@ -167,6 +167,20 @@ describe('validateEquipmentMagicProperties', () => {
       EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.presetOnHitOnFixedProperty,
     )
 
+    const bareConfigurable = validateEquipmentMagicProperties({
+      entry: {
+        equipmentId: longsword.id,
+        magical: true,
+        magicProperties: [{ kind: 'preset', propertyId: onHitConfigurableId }],
+      },
+      item: longsword,
+      provider,
+      pathPrefix: 'equipment.0',
+    })
+    expect(bareConfigurable.map((row) => row.code)).toEqual([
+      EQUIPMENT_MAGIC_PROPERTY_ISSUE_CODE.invalidConfigurablePresetOnHit,
+    ])
+
     const incompleteConfigurable = validateEquipmentMagicProperties({
       entry: {
         equipmentId: longsword.id,

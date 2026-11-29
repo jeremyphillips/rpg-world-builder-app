@@ -30,10 +30,9 @@ function validatePresetOnHitPayload(args: {
   issues: ContentValidationIssue[]
 }): void {
   const { entry, definition, pathPrefix, issues } = args
-  const onHit = entry.onHit
-  if (onHit === undefined) return
 
   if (!isConfigurableOnHitMagicProperty(definition)) {
+    if (entry.onHit === undefined) return
     issues.push(
       issue(
         `${pathPrefix}.magicProperties`,
@@ -44,7 +43,7 @@ function validatePresetOnHitPayload(args: {
     return
   }
 
-  const parsed = attackOnHitSchema.safeParse(onHit)
+  const parsed = attackOnHitSchema.safeParse(entry.onHit ?? { effects: [] })
   if (!parsed.success) {
     issues.push(
       issue(
