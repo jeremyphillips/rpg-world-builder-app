@@ -93,7 +93,7 @@ describe('assembleCreatureTraitTemplateFields', () => {
     expect(listedFieldNames(species)).toEqual([NORMAL_USES, LAIR_USES, 'details'])
 
     const monster = monsterTraitTemplateFields(LEGENDARY_RESISTANCE)
-    expect(listedFieldNames(monster)).toEqual(['nameOverride', NORMAL_USES, LAIR_USES, 'details'])
+    expect(listedFieldNames(monster)).toEqual([NORMAL_USES, LAIR_USES, 'details'])
     const visibility = findField(monster, LAIR_USES)?.visibility
     if (!visibility) throw new Error('Missing lair visibility')
     const [dependency] = visibility.dependsOn
@@ -115,6 +115,31 @@ describe('assembleCreatureTraitTemplateFields', () => {
     expect(getCreatureTraitTemplate(DARKVISION)?.configSchema.parse({ range: 90 })).toEqual({
       range: 90,
     })
+  })
+
+  it('binds light sensitivity roll targets with collective chips on both hosts', () => {
+    for (const host of HOSTS) {
+      const fields = assembleCreatureTraitTemplateFields({ templateId: 'light-sensitivity', host })
+      const rollTargets = findField(fields, 'config.rollTargets')
+      expect(rollTargets).toMatchObject({
+        type: 'chips',
+        collectiveSelection: { label: 'All D20 Tests' },
+        options: [
+          { value: 'attack', label: 'Attack rolls' },
+          { value: 'ability-check', label: 'Ability checks' },
+          { value: 'saving-throw', label: 'Saving throws' },
+        ],
+      })
+    }
+    const species = assembleCreatureTraitTemplateFields({
+      templateId: 'light-sensitivity',
+      host: 'species',
+    })
+    const monster = assembleCreatureTraitTemplateFields({
+      templateId: 'light-sensitivity',
+      host: 'monster',
+    })
+    expect(JSON.stringify(species)).toEqual(JSON.stringify(monster))
   })
 
   it.each(['sense-unknown', 'toString'])('omits fields for unknown template %s', (templateId) => {

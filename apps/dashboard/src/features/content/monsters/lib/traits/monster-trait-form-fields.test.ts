@@ -58,6 +58,17 @@ describe('monsterTraitDetailFields', () => {
     ])
   })
 
+  it('binds light sensitivity roll targets as declarative chips', () => {
+    const names = traitNames({
+      id: 'light',
+      kind: 'template',
+      templateId: 'light-sensitivity',
+      config: { exposureKind: 'sunlight', rollTargets: ['attack'] },
+    })
+    expect(names).toContain('config.rollTargets')
+    expect(names).not.toContain('lightSensitivityRollTargets')
+  })
+
   it('puts template supplemental prose after legendary-resistance uses', () => {
     const names = traitNames({
       id: 'legend',
@@ -65,16 +76,15 @@ describe('monsterTraitDetailFields', () => {
       config: { uses: { normal: 3 } },
     })
     expect(names[0]).toBe(TRAIT_ROW_ADVISORY_DISPLAY)
-    expect(names).toContain('nameOverride')
     expect(names).toContain('config.uses.normal')
     expect(names.at(-1)).toBe('details')
     expect(names.indexOf('config.uses.normal')).toBeLessThan(names.indexOf('details'))
   })
 
-  it('puts a fixed preset preview before the advisory and only exposes name override', () => {
+  it('puts a fixed preset preview before the advisory without a name override field', () => {
     const names = traitNames({ id: 'fly', preset: 'flyby' })
     expect(names[0]).toBe(TRAIT_ROW_ADVISORY_DISPLAY)
-    expect(names).toEqual([TRAIT_ROW_ADVISORY_DISPLAY, 'nameOverride'])
+    expect(names).toEqual([TRAIT_ROW_ADVISORY_DISPLAY, 'formAvailability'])
   })
 
   it('exposes death-burst save authoring fields', () => {
@@ -90,7 +100,7 @@ describe('monsterTraitDetailFields', () => {
   it('keeps water-breathing duration behind the toggle until it is enabled', () => {
     expect(traitNames({ id: 'water', preset: 'water-breathing' })).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
-      'nameOverride',
+      'formAvailability',
       'outsideWaterBreathToggle',
     ])
     expect(
@@ -102,7 +112,7 @@ describe('monsterTraitDetailFields', () => {
       }),
     ).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
-      'nameOverride',
+      'formAvailability',
       'outsideWaterBreathToggle',
       'outsideWaterBreathAmount',
       'outsideWaterBreathUnit',

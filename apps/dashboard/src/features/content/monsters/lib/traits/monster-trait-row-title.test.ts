@@ -31,6 +31,30 @@ describe('monster trait row title', () => {
       rowReady: true,
     })
     expect(resolved.displayTitle).toBe('Legendary Resistance (4/Day)')
-    expect(resolved.inlineTitle).toBeUndefined()
+    expect(resolved.inlineTitle).toMatchObject({ field: 'nameOverride', mode: 'override' })
+  })
+
+  it('derives Sunlight Sensitivity when config is omitted from storage', () => {
+    const resolved = resolveMasterDetailRowTitle(config, {
+      row: {
+        id: 'light-sensitivity',
+        kind: 'template',
+        templateId: 'light-sensitivity',
+      },
+      rows: [
+        {
+          id: 'light-sensitivity',
+          kind: 'template',
+          templateId: 'light-sensitivity',
+        },
+      ],
+      index: 0,
+      fieldId: 'light-sensitivity',
+      lastAddedFieldId: null,
+      itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN,
+      rowReady: true,
+    })
+    expect(resolved.displayTitle).toBe('Sunlight Sensitivity')
+    expect(resolved.displayTitle).not.toBe('light-sensitivity')
   })
 })

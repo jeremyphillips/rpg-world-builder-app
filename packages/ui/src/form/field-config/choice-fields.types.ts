@@ -153,6 +153,11 @@ export interface ChipsFieldConfig extends BaseFieldConfig {
   min?: number
   /** Maximum selections when `multiple` is true. */
   max?: number
+  /**
+   * Optional shortcut chip that selects every static `options` value at once.
+   * Persisted state stores only real option values — never a synthetic collective id.
+   */
+  collectiveSelection?: { label: string }
   /** Pill padding/type scale. Label uses `size` (default field scale). Defaults to `size`. */
   chipSize?: FieldSize
   defaultValue?: string | string[]

@@ -1,9 +1,13 @@
 import type { MonsterBodyDraft } from '@rpg/contracts'
 
-import type { MasterDetailRowTitleConfig } from '../../../lib/master-detail/master-detail-row-title'
+import type {
+  MasterDetailRowTitleConfig,
+  MasterDetailRowTitleContext,
+} from '../../../lib/master-detail/master-detail-row-title'
+import { MONSTER_USE_DEFAULT_NAME_LABEL } from '../monster-form-labels'
 import {
   monsterCustomTraitFallbacks,
-  monsterTraitResolvedTitle,
+  presetDerivedTitle,
   rowId,
   traitOrdinalLabel,
   templateDerivedName,
@@ -27,11 +31,14 @@ export function resolveMonsterTraitRowTitleConfig(
   monsterName: string,
 ): MasterDetailRowTitleConfig<MonsterTraitDraftRow> {
   return {
-    resolveRowTitle: (ctx) => {
+    resolveRowTitle: (ctx: MasterDetailRowTitleContext<MonsterTraitDraftRow>) => {
       if (isPresetRow(ctx.row)) {
+        const row = ctx.row as { preset: string } & Record<string, unknown>
         return {
-          strategy: 'readonly',
-          resolveTitle: () => monsterTraitResolvedTitle(ctx.row, monsterName),
+          strategy: 'override',
+          field: 'nameOverride',
+          resolveDerived: () => presetDerivedTitle(row, monsterName),
+          resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
         }
       }
       if (isTemplateRow(ctx.row)) {
@@ -42,15 +49,17 @@ export function resolveMonsterTraitRowTitleConfig(
           nameOverride?: string
         }
         return {
-          strategy: 'readonly',
-          resolveTitle: () => templateDerivedName(templateRow),
+          strategy: 'override',
+          field: 'nameOverride',
+          resolveDerived: () => templateDerivedName({ ...templateRow, nameOverride: undefined }),
+          resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
         }
       }
       return {
         strategy: 'authored',
         field: 'name',
-        resolveFallback: (rowCtx) => {
-          const cleared = rowCtx.rows.map((entry, entryIndex) =>
+        resolveFallback: (rowCtx: MasterDetailRowTitleContext<MonsterTraitDraftRow>) => {
+          const cleared = rowCtx.rows.map((entry: MonsterTraitDraftRow, entryIndex: number) =>
             entryIndex === rowCtx.index && isRecord(entry) ? { ...entry, name: '' } : entry,
           )
           return (
@@ -61,5 +70,5 @@ export function resolveMonsterTraitRowTitleConfig(
         },
       }
     },
-  } as MasterDetailRowTitleConfig<MonsterTraitDraftRow>
+  } as unknown as MasterDetailRowTitleConfig<MonsterTraitDraftRow>
 }

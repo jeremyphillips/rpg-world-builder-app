@@ -47,8 +47,16 @@ schema (`trait-preset-schema`) and a different editor. The preset sentence
 and duration bounds stay in contracts. `formatWaterBreathing` stays in
 `runtime/creature`.
 
-`amphibious`, `limited-amphibiousness`, `hold-breath`, and `water-breathing`
-are separate presets. The monster “Hold breath outside water” control writes
+Configurable monster presets (Damage Absorption, Damage Aura, Death Burst,
+Light Sensitivity as a **template**, and the other Phase 1–3 families) are
+documented in
+[creature-trait-inventory.md](../../../../../../../packages/contracts/docs/creature-trait-inventory.md).
+Retired preset ids such as `fire-absorption`, `sunlight-sensitivity`, and
+`limited-amphibiousness` are not separate editor paths; use the configurable
+preset or template ids instead.
+
+`amphibiousness` (configurable preset), `hold-breath`, and `water-breathing`
+are separate rows. The monster “Hold breath outside water” control writes
 optional `outsideWaterBreathAmount` / `outsideWaterBreathUnit` on the
 `water-breathing` row. It does not define the breathing behavior.
 `outside-water-breath-toggle.tsx` and `outside-water-breath.lib.ts` are

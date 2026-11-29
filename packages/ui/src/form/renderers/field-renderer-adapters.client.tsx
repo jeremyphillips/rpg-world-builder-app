@@ -322,6 +322,7 @@ export const fieldRenderers: {
         multiple={config.multiple}
         max={config.max}
         chipSize={config.chipSize}
+        collectiveSelection={config.collectiveSelection}
         value={field.value ?? fieldDefaultValue(config)}
         onChange={field.onChange}
         onBlur={field.onBlur}

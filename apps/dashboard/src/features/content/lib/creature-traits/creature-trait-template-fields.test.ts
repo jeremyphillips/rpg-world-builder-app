@@ -126,6 +126,24 @@ describe('shared template facing grammar', () => {
   })
 })
 
+describe('light sensitivity roll targets', () => {
+  it('uses the same declarative chips field for species and monster hosts', () => {
+    const species = assembleCreatureTraitTemplateFields({
+      templateId: 'light-sensitivity',
+      host: 'species',
+    }).find((field) => 'name' in field && field.name === 'config.rollTargets')
+    const monster = assembleCreatureTraitTemplateFields({
+      templateId: 'light-sensitivity',
+      host: 'monster',
+    }).find((field) => 'name' in field && field.name === 'config.rollTargets')
+    expect(species).toEqual(monster)
+    expect(species).toMatchObject({
+      type: 'chips',
+      collectiveSelection: { label: 'All D20 Tests' },
+    })
+  })
+})
+
 describe('monsterTraitTemplateFields', () => {
   it('does not embed generated rules in template detail fields', () => {
     for (const templateId of SHARED_TEMPLATE_IDS) {

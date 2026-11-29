@@ -1,4 +1,5 @@
 import {
+  CREATURE_D20_TEST_TERM,
   CREATURE_ROLL_TARGET_ENTRIES,
   getCreatureTraitTemplate,
   ILLUMINATION_LEVEL_IDS,
@@ -63,12 +64,22 @@ function lightSensitivityTemplateFields(): readonly [
       hint: 'Choose which rolls are affected by this trait.',
       required: true,
       min: 1,
-      options: Object.entries(CREATURE_ROLL_TARGET_ENTRIES).map(([value, entry]) => ({
+      options: LIGHT_SENSITIVITY_ROLL_TARGETS.map((value) => ({
         value,
-        label: entry.label,
+        label: rollTargetChipLabel(value),
       })),
+      collectiveSelection: {
+        label: `All ${CREATURE_D20_TEST_TERM.sentence.plural}`,
+      },
     },
   ]
+}
+
+const LIGHT_SENSITIVITY_ROLL_TARGETS = ['attack', 'ability-check', 'saving-throw'] as const
+
+function rollTargetChipLabel(rollTarget: (typeof LIGHT_SENSITIVITY_ROLL_TARGETS)[number]): string {
+  const plural = CREATURE_ROLL_TARGET_ENTRIES[rollTarget].sentence.plural
+  return plural.charAt(0).toUpperCase() + plural.slice(1)
 }
 
 const FIELDLESS = { kind: 'fieldless' } as const

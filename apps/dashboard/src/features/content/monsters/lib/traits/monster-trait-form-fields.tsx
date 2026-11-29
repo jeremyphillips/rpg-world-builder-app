@@ -67,21 +67,10 @@ export function monsterTraitItemFields(input?: {
   ]
 }
 
-const MONSTER_TRAIT_NAME_OVERRIDE_LABEL = 'Name override'
-
-function monsterTraitNameOverrideField(): FormItem {
-  return {
-    type: 'text',
-    name: 'nameOverride',
-    label: MONSTER_TRAIT_NAME_OVERRIDE_LABEL,
-  }
-}
-
 /** Config fields for a monster `kind: 'template'` row. */
 export function monsterTraitTemplateFields(templateId?: string): FormItem[] {
   if (!templateId) {
     return [
-      monsterTraitNameOverrideField(),
       {
         type: 'richtext',
         name: 'details',
@@ -91,13 +80,10 @@ export function monsterTraitTemplateFields(templateId?: string): FormItem[] {
       },
     ]
   }
-  return [
-    monsterTraitNameOverrideField(),
-    ...assembleCreatureTraitTemplateFields({
-      templateId,
-      host: 'monster',
-    }),
-  ].map((field) => {
+  return assembleCreatureTraitTemplateFields({
+    templateId,
+    host: 'monster',
+  }).map((field) => {
     if ('name' in field && field.name === 'details') {
       return {
         ...field,
@@ -173,9 +159,8 @@ export function monsterTraitDetailFields(input: {
       }),
     ])
   }
-  return [
+  return insertMonsterFormAvailabilityField([
     advisoryItem,
-    monsterTraitNameOverrideField(),
     ...presetParameterFields(input.row, input.ctx),
-  ]
+  ])
 }
