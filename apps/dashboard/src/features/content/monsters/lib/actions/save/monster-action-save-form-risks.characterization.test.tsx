@@ -33,6 +33,11 @@ import {
 } from '../../monster-form-labels'
 import { monsterFormTestValues } from '../../monster-form-test-values'
 import type { MonsterFormValues } from '../../monster-form-values'
+import {
+  EFFECT_ADD_LABEL,
+  EFFECT_DAMAGE_LABEL,
+} from '../../../../lib/effects/effect-authoring-copy'
+import { createMonsterActionFromAcquisition } from '../acquisition/monster-action-acquisition'
 import { monsterActionDetailFields } from '../detail-fields/monster-action-detail-fields'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
 import {
@@ -387,6 +392,40 @@ describe('monster save form risks (Phase 2 characterization)', () => {
         expect(library[0]?.damageType).toBe('bludgeoning')
         expect(library[1]).toMatchObject({ id: DAMAGE_B, damageType: 'cold' })
       })
+    })
+  })
+})
+
+describe('owner damage add linkage', () => {
+  it('appends a successful-save none reference when damage is added from the failed save list', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
+    const action = { ...created, name: 'Burst' }
+    render(<SaveActionFormHost action={action} formRef={formRef} />)
+    await configureSaveDcSource(user)
+
+    const failedGroup = screen.getByRole('group', {
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
+    })
+    await user.click(within(failedGroup).getByRole('button', { name: EFFECT_ADD_LABEL }))
+    await user.click(await screen.findByRole('menuitem', { name: EFFECT_DAMAGE_LABEL }))
+
+    await waitFor(() => {
+      const library = readResolutionEffects(
+        formRef.current!.getValues('actions.0.resolution.effects'),
+      )
+      expect(library).toHaveLength(1)
+      const effectId = library[0]?.id
+      expect(typeof effectId).toBe('string')
+
+      const outcomes = readMonsterSaveOutcomes(
+        formRef.current!.getValues('actions.0.resolution.outcomes'),
+      )
+      const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
+      const success = outcomes.find((outcome) => outcome.result === 'successful-save')
+      expect(failed?.effects).toEqual([{ kind: 'effect-reference', effectId, amount: 'full' }])
+      expect(success?.effects).toEqual([{ kind: 'effect-reference', effectId, amount: 'none' }])
     })
   })
 })
