@@ -121,7 +121,7 @@ Menu groups: Environment, Movement, Combat, Form, and General. Custom trait stay
 ### Movement
 
 - **Agile** (`agile`, 2, cosmetic). The {Subject} doesn't provoke an Opportunity Attack when it moves out of an enemy's reach. Deer, Rat. This is not Flyby: the trigger is any move, not flying.
-- **Amorphous** (`amorphous`, configurable, Movement). Passage width (default 1 inch). Black Pudding, Gray Ooze, Ochre Jelly, Shadow. Compression on the Octopus is the same sentence under another name. Do not rename Amorphous.
+- **Flexible Form** (`flexible-form`, configurable, Movement). Minimum passage width in inches or feet (default 1 inch). Black Pudding, Gray Ooze, Ochre Jelly, Shadow; Octopus keeps the printed name **Compression** via `nameOverride`. Amorphous is an acquisition alias.
 - **Earth Glide** (`earth-glide`, 2, cosmetic). The {Subject} can burrow through nonmagical, unworked earth and stone. While doing so, it doesn't disturb the material it moves through. Earth Elemental, Xorn.
 - **Flyby** (`flyby`, 7, cosmetic). The {Subject} doesn't provoke an Opportunity Attack when it flies out of an enemy's reach. Flying Snake, Gargoyle, Giant Owl, Giant Wasp, Hippogriff, Owl, Pteranodon.
 - **Incorporeal Movement** (`incorporeal-movement`, 4, cosmetic). The {Subject} can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object. Ghost, Specter, Will-o'-Wisp, Wraith. The damage roll does not vary.
@@ -168,7 +168,6 @@ Shipped. The description is the add-menu line. These traits store no fields. The
 - **Exalted Restoration** (`exalted-restoration`, Form, 3). Reforms instantly in Mount Celestia. Deva, Planetar, Solar. Fixture below.
 - **Fiendish Restoration** (`fiendish-restoration`, Form, 1). Reforms instantly in the Nine Hells. Rakshasa only. The menu line matches Diabolical Restoration. The label carries the name. Spirit Naga stays custom. Fixture below.
 - **Wishes** (`wishes`, General, 2). May know Wish and cast it for others. Djinni and Efreeti. Fixture below.
-- **Compression** (`compression`, configurable, Movement). Passage width (default 1 inch). Octopus. Same mechanics as Amorphous under another name. The printed name stays Compression.
 - **Blood Frenzy** (`blood-frenzy`, Combat, 1). Advantage against wounded creatures. Sahuagin Warrior.
 - **Bloodied Frenzy** (`bloodied-frenzy`, Combat, 1). Advantage on attacks and saves if Bloodied. Berserker. Not Bloodied Fury.
 - **Beast of Burden** (`beast-of-burden`, General, 1). Carries as if one size larger. Mule.
@@ -183,6 +182,7 @@ Shipped. The description is the add-menu line. These traits store no fields. The
 - **Damage Absorption** (`damage-absorption`, configurable, Combat). Regains HP from a selected damage type (Fire, Lightning, Acid, …), optionally negating the triggering damage. Replaces `fire-absorption`, `lightning-absorption`, and `acid-absorption`. Store `damageTypeId` and optional `negateTriggeringDamage` (default false; omitted on publish when false). Clay Golem is Acid with negation enabled.
 - **Damage Aura** (`damage-aura`, configurable, Combat). Emanation damage at start or end of turn. Replaces `heat-aura` (aliases Heat Aura, Fire Aura).
 - **Grapple Damage** (`grapple-damage`, configurable, Combat). Damages creatures involved in grappling at the start of each of its turns. Replaces `barbed-hide` (alias Barbed Hide).
+- **Flexible Form** (`flexible-form`, configurable, Movement). Minimum passage width in inches or feet (default 1 inch). Replaces `amorphous` and `compression` (aliases Amorphous, Compression via `nameOverride`).
 - **Elemental Form** (`elemental-form`, configurable, Form). Narrow passage width and occupied-space behavior. Replaces configurable `air-form` and fixed `water-form` (aliases Air Form, Water Form, Fire Form via `nameOverride`).
 - **Death Burst** (`death-burst`, configurable, Combat). Explodes on death with a saving throw and emanation damage (alias Death Throes). Replaces fixed `death-throes`.
 - **Difficult Terrain Aura** (`difficult-terrain-aura`, configurable, Environment). Nearby ground is Difficult Terrain. Replaces `aberrant-ground`. Emanation distance is a required field.
@@ -219,6 +219,8 @@ No sentence until a direction is chosen. Ghost, `material-to-ethereal`: “{Subj
 No sentence until both are set. Green Hag is `animal-and-humanoid` at DC 14. Source: “The hag can mimic animal sounds and humanoid voices. A creature that hears the sounds can tell they are imitations only with a successful DC 14 Wisdom (Insight) check.” Generated keeps that check, including “only.” Raven is `simple-heard` at DC 10. Source: “The raven can mimic simple sounds it has heard, such as a whisper or chitter. A hearer can discern the sounds are imitations with a successful DC 10 Wisdom (Insight) check.” The preview keeps the examples. The option does not. Either sound may use another DC from 1 through 30. Fidelity: subject-policy. The check wording is not merged.
 
 **Elemental Form** (`elemental-form`, Form). See Wave 2 configurable preset above; passage width, occupy-space scope, and optional `details` for riders such as Fire Form contact damage.
+
+**Flexible Form** (`flexible-form`, Movement). Minimum passage width (`passageWidth`, default 1 inch). Optional `nameOverride` for SRD names such as Amorphous or Compression. Sentence: {Subject} can move through a space as narrow as the configured width without expending extra movement to do so.
 
 **Berserk** (`berserk`, Combat, 2). May lose control when Bloodied.
 
@@ -352,7 +354,7 @@ Four labels:
 | Preset               | Granted                                                                                                           | Activation                                                                                       | Build advisory                                                                     |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | Agile                | No Opportunity Attack when it moves out of reach                                                                  | That move                                                                                        | None. “Moves” is any movement. Deer walks 50. Rat walks 20 and climbs 20.          |
-| Amorphous            | Squeeze through a 1-inch space without extra movement                                                             | None                                                                                             | None                                                                               |
+| Flexible Form        | Squeeze through the configured minimum width without extra movement                                               | None                                                                                             | None                                                                               |
 | Amphibious           | Breathe air and water                                                                                             | None                                                                                             | None. A Swim Speed on many of these creatures is thematic.                         |
 | Immutable Form       | Cannot shape-shift                                                                                                | None                                                                                             | None                                                                               |
 | Incorporeal Movement | Move through creatures and objects as difficult terrain, then 5 (1d10) Force if it ends the turn inside an object | Ending the turn inside an object                                                                 | None. A fly or walk speed is not named.                                            |

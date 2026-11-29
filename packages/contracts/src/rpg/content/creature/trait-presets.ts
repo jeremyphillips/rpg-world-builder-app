@@ -36,7 +36,7 @@ export const CREATURE_TRAIT_PRESET_ENTRIES = {
     sentence: (subject) =>
       `${capitalSubject(subject)} doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.`,
   },
-  amorphous: { sentence: () => '' },
+  'flexible-form': { sentence: () => '' },
   'earth-glide': {
     sentence: (subject) =>
       `${capitalSubject(subject)} can burrow through nonmagical, unworked earth and stone. While doing so, it doesn't disturb the material it moves through.`,
@@ -100,7 +100,6 @@ export const CREATURE_TRAIT_PRESET_ENTRIES = {
     sentence: (subject) =>
       `${capitalSubject(subject)} has a 30 percent chance of knowing the Wish spell. If it knows it, it can cast it only on behalf of a non-genie creature who communicates a wish in a way it can understand. If it casts the spell for the creature, it suffers none of the spell's stress. Once it has cast it three times, it can't do so again for 365 days.`,
   },
-  compression: { sentence: () => '' },
   'blood-frenzy': {
     sentence: (subject) =>
       `${capitalSubject(subject)} has Advantage on attack rolls against any creature that doesn't have all its Hit Points.`,
@@ -177,8 +176,7 @@ export const CONFIGURABLE_CREATURE_TRAIT_PRESET_IDS = [
   'grapple-damage',
   'death-burst',
   'elemental-form',
-  'amorphous',
-  'compression',
+  'flexible-form',
   'berserk',
   'elemental-restoration',
   'stench',

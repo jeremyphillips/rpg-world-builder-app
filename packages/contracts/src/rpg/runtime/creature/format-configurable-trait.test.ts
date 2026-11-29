@@ -81,6 +81,45 @@ describe('formatConfigurableCreatureTrait', () => {
     )
   })
 
+  it('formats flexible form at the default 1-inch passage width', () => {
+    const result = formatConfigurableCreatureTrait(subject, {
+      preset: 'flexible-form',
+      passageWidth: { value: 1, unit: 'in' },
+    })
+    expect(result?.name).toBe('Flexible Form')
+    expect(result?.sentence).toBe(
+      'The iron golem can move through a space as narrow as 1-inch without expending extra movement to do so.',
+    )
+  })
+
+  it('formats flexible form at a homebrew feet passage width', () => {
+    const result = formatConfigurableCreatureTrait(subject, {
+      preset: 'flexible-form',
+      passageWidth: { value: 6, unit: 'ft' },
+    })
+    expect(result?.name).toBe('Flexible Form')
+    expect(result?.sentence).toBe(
+      'The iron golem can move through a space as narrow as 6-foot without expending extra movement to do so.',
+    )
+  })
+
+  it('keeps amorphous and compression as nameOverride labels on flexible form', () => {
+    expect(
+      formatConfigurableCreatureTrait(subject, {
+        preset: 'flexible-form',
+        passageWidth: { value: 1, unit: 'in' },
+        nameOverride: 'Amorphous',
+      })?.name,
+    ).toBe('Amorphous')
+    expect(
+      formatConfigurableCreatureTrait(subject, {
+        preset: 'flexible-form',
+        passageWidth: { value: 1, unit: 'in' },
+        nameOverride: 'Compression',
+      })?.name,
+    ).toBe('Compression')
+  })
+
   it('respects nameOverride over derived titles', () => {
     const result = formatConfigurableCreatureTrait(subject, {
       preset: 'damage-absorption',

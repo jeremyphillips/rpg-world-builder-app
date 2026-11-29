@@ -66,6 +66,26 @@ function durationPair(amountName: string, unitName?: string): FormItem {
   })
 }
 
+function traitPassageWidthFormFields(presets: readonly number[] = [1, 6, 12]): FormItem[] {
+  return [
+    distanceJoinedPairField({
+      amountName: 'passageWidth.value',
+      unitName: 'passageWidth.unit',
+      label: 'Minimum passage width',
+      presets,
+      unitOptions: (['in', 'ft'] as const).map((unit) => ({
+        value: unit,
+        label: DISTANCE_UNITS[unit].label,
+      })),
+      allowCustom: true,
+      customMin: 1,
+      customMax: 60,
+      required: true,
+      digits: 2,
+    }),
+  ]
+}
+
 /** Parameter fields for a configurable trait. Fixed presets return none. */
 export function monsterTraitPresetFields(
   preset: string,
@@ -196,21 +216,7 @@ function waveTwoTraitFields(
       ]
     case 'elemental-form':
       return [
-        distanceJoinedPairField({
-          amountName: 'passageWidth.value',
-          unitName: 'passageWidth.unit',
-          label: 'Minimum passage width',
-          presets: [1, 6, 12],
-          unitOptions: (['in', 'ft'] as const).map((unit) => ({
-            value: unit,
-            label: DISTANCE_UNITS[unit].label,
-          })),
-          allowCustom: true,
-          customMin: 1,
-          customMax: 60,
-          required: true,
-          digits: 2,
-        }),
+        ...traitPassageWidthFormFields(),
         {
           type: 'select',
           name: 'occupiedSpace',
@@ -223,6 +229,8 @@ function waveTwoTraitFields(
           })),
         },
       ]
+    case 'flexible-form':
+      return traitPassageWidthFormFields([1, 6])
     case 'damage-aura':
       return [
         distanceJoinedPairField({
@@ -294,25 +302,6 @@ function waveTwoTraitFields(
           required: true,
           multiple: false,
           options: buildActiveDamageTypeFieldOptions(ctx.damageTypeVocabulary),
-        }),
-      ]
-    case 'amorphous':
-    case 'compression':
-      return [
-        distanceJoinedPairField({
-          amountName: 'passageWidth.value',
-          unitName: 'passageWidth.unit',
-          label: 'Passage width',
-          presets: [1, 6],
-          unitOptions: (['in', 'ft'] as const).map((unit) => ({
-            value: unit,
-            label: DISTANCE_UNITS[unit].label,
-          })),
-          allowCustom: true,
-          customMin: 1,
-          customMax: 60,
-          required: true,
-          digits: 2,
         }),
       ]
     case 'berserk':
@@ -582,8 +571,7 @@ export function monsterTraitPresetDefaults(preset: string): Record<string, unkno
       return { attackScope: 'any' }
     case 'elemental-form':
       return { passageWidth: { value: 1, unit: 'in' }, occupiedSpace: 'any' }
-    case 'amorphous':
-    case 'compression':
+    case 'flexible-form':
       return { passageWidth: { value: 1, unit: 'in' } }
     case 'grapple-damage':
       return { relationships: ['grappling', 'grappled-by'] }

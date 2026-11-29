@@ -5,7 +5,10 @@ import { getSenseLabel, getSenseSentenceForm } from '../../../vocab/sense'
 import { isSenseCreatureTraitTemplateId } from '../../creature/traits/sense-templates'
 import { formatLegendaryResistanceStatBlockTitle } from '../../creature/traits/format-legendary-resistance'
 import { contextualCountSchema } from '../../../primitives/contextual-count'
-import { readCreatureTraitTemplateConfig } from '../../creature/traits/templates'
+import {
+  mergeCreatureTraitTemplateConfig,
+  readCreatureTraitTemplateConfig,
+} from '../../creature/traits/templates'
 import { monsterRichTextIsEmpty } from '../../monster/action/save-refinements'
 import type {
   ContentGrant,
@@ -138,7 +141,8 @@ function resolveTemplateTraitFacingParts(
   host: TraitFacingHost,
   voice: TraitRulesVoice,
 ): TraitFacingParts {
-  const read = readCreatureTraitTemplateConfig(trait.templateId, trait.config)
+  const effectiveConfig = mergeCreatureTraitTemplateConfig(trait.templateId, trait.config)
+  const read = readCreatureTraitTemplateConfig(trait.templateId, effectiveConfig)
   const fallbackTitle =
     trait.nameOverride ?? read?.template.formatName?.(read.config) ?? trait.templateId
   const title = read ? templateTitle(trait, host, read) : fallbackTitle

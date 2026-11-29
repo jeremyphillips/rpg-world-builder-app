@@ -1,7 +1,11 @@
 import type { ResolutionEffect, ResolutionOutcome } from '../../content/lib/resolution/schema'
 import { joinNaturalList } from '../../primitives/prose'
 import { ILLUMINATION_LEVEL_ENTRIES } from '../../primitives/light-exposure'
-import { formatDistanceAdjective, type Distance } from '../../primitives/units'
+import { type Distance } from '../../primitives/units'
+import {
+  formatTraitPresetPassageWidthClause,
+  formatTraitPresetPassageWidthSentence,
+} from './format-trait-preset-passage-width'
 import { DAMAGE_AURA_AFFECTED_ENTRIES } from '../../vocab/damage-aura-affected'
 import { ELEMENTAL_FORM_SPACE_ENTRIES } from '../../vocab/elemental-form-space'
 import {
@@ -301,21 +305,20 @@ function formatElementalForm(
   return titled(
     trait,
     'Elemental Form',
-    `${capitalSubject(subject)} can enter ${space} and stop there. It can move through a space as narrow as ${formatDistanceAdjective(width)} without expending extra movement to do so.`,
+    `${capitalSubject(subject)} can enter ${space} and stop there. It can ${formatTraitPresetPassageWidthClause(width)}.`,
   )
 }
 
-function formatPassageWidthTrait(
+function formatFlexibleForm(
   subject: string,
   trait: CreatureTraitFormatRow,
-  fallback: string,
 ): FormattedTrait | undefined {
   const width = trait.passageWidth
   if (!width) return undefined
   return titled(
     trait,
-    fallback,
-    `${capitalSubject(subject)} can move through a space as narrow as ${formatDistanceAdjective(width)} without expending extra movement to do so.`,
+    'Flexible Form',
+    formatTraitPresetPassageWidthSentence(subject, width, capitalSubject),
   )
 }
 
@@ -552,8 +555,7 @@ const CONFIGURABLE_TRAIT_FORMATTERS: Record<
   'grapple-damage': formatGrappleDamage,
   'death-burst': formatDeathBurst,
   'elemental-form': formatElementalForm,
-  amorphous: (subject, trait) => formatPassageWidthTrait(subject, trait, 'Amorphous'),
-  compression: (subject, trait) => formatPassageWidthTrait(subject, trait, 'Compression'),
+  'flexible-form': formatFlexibleForm,
   'elemental-restoration': formatElementalRestoration,
   stench: formatStench,
   amphibiousness: formatAmphibiousness,

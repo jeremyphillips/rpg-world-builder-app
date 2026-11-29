@@ -132,7 +132,7 @@ export const positiveDistanceSchema = feetOnlyDistanceSchema.extend({
 export type PositiveDistance = z.infer<typeof positiveDistanceSchema>
 
 /**
- * A strictly positive distance in feet or inches (passage width on Amorphous, etc.).
+ * A strictly positive distance in feet or inches (minimum passage width on flexible-form, etc.).
  */
 export const positivePassageDistanceSchema = distanceSchema.extend({
   value: distanceSchema.shape.value.positive(),

@@ -41,10 +41,8 @@ import {
   grappleDamageSchema,
   elementalFormDraftSchema,
   elementalFormSchema,
-  amorphousConfigurableDraftSchema,
-  amorphousConfigurableSchema,
-  compressionConfigurableDraftSchema,
-  compressionConfigurableSchema,
+  flexibleFormDraftSchema,
+  flexibleFormSchema,
   deathBurstDraftSchema,
   deathBurstSchema,
 } from './trait-preset-config-schemas'
@@ -318,8 +316,7 @@ const monsterPresetTraitUnionSchema = z.union([
   damageAuraSchema,
   grappleDamageSchema,
   elementalFormSchema,
-  amorphousConfigurableSchema,
-  compressionConfigurableSchema,
+  flexibleFormSchema,
   deathBurstSchema,
 ])
 
@@ -452,8 +449,7 @@ export const monsterPresetTraitDraftSchema = z.union([
   damageAuraDraftSchema,
   grappleDamageDraftSchema,
   elementalFormDraftSchema,
-  amorphousConfigurableDraftSchema,
-  compressionConfigurableDraftSchema,
+  flexibleFormDraftSchema,
   deathBurstDraftSchema,
 ])
 

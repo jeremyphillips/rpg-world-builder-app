@@ -230,3 +230,37 @@ export function defaultCreatureTraitTemplateConfig(
   if (templateId in SENSE_CREATURE_TRAIT_TEMPLATE_ENTRIES) return { range: 60 }
   return undefined
 }
+
+function mergeRecordDefaults(
+  defaults: Record<string, unknown>,
+  partial: Record<string, unknown>,
+): Record<string, unknown> {
+  const merged = { ...defaults }
+  for (const [key, value] of Object.entries(partial)) {
+    if (
+      value !== null &&
+      typeof value === 'object' &&
+      !Array.isArray(value) &&
+      typeof merged[key] === 'object' &&
+      merged[key] !== null &&
+      !Array.isArray(merged[key])
+    ) {
+      merged[key] = mergeRecordDefaults(
+        merged[key] as Record<string, unknown>,
+        value as Record<string, unknown>,
+      )
+    } else if (value !== undefined) {
+      merged[key] = value
+    }
+  }
+  return merged
+}
+
+/** Merge catalog defaults with a partial or omitted config for facing and authoring hydration. */
+export function mergeCreatureTraitTemplateConfig(templateId: string, config: unknown): unknown {
+  const defaults = defaultCreatureTraitTemplateConfig(templateId)
+  if (!defaults) return config ?? {}
+  if (config === undefined || config === null) return { ...defaults }
+  if (typeof config !== 'object' || Array.isArray(config)) return config
+  return mergeRecordDefaults(defaults, config as Record<string, unknown>)
+}

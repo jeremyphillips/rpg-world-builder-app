@@ -36,7 +36,7 @@ describe('hydrateMonsterTraitFormRows', () => {
     expect(hydrateMonsterTraitFormRow({ id: 'barbs', preset: 'grapple-damage' })).toMatchObject({
       relationships: ['grappling', 'grappled-by'],
     })
-    expect(hydrateMonsterTraitFormRow({ id: 'morph', preset: 'amorphous' })).toMatchObject({
+    expect(hydrateMonsterTraitFormRow({ id: 'morph', preset: 'flexible-form' })).toMatchObject({
       passageWidth: { value: 1, unit: 'in' },
     })
   })

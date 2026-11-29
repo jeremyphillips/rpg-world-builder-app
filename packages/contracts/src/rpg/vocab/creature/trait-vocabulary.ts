@@ -78,10 +78,11 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
     description: 'Leaves reach without Opportunity Attacks.',
     group: 'movement',
   },
-  amorphous: {
-    label: 'Amorphous',
-    description: 'Moves through 1-inch spaces without slowing.',
+  'flexible-form': {
+    label: 'Flexible Form',
+    description: 'Moves through narrow spaces without expending extra movement to do so.',
     group: 'movement',
+    aliases: ['Amorphous', 'Compression'],
   },
   'earth-glide': {
     label: 'Earth Glide',
@@ -189,11 +190,6 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
     label: 'Wishes',
     description: 'May know Wish and cast it for others.',
     group: 'general',
-  },
-  compression: {
-    label: 'Compression',
-    description: 'Moves through 1-inch spaces without slowing.',
-    group: 'movement',
   },
   'blood-frenzy': {
     label: 'Blood Frenzy',

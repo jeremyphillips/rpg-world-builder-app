@@ -3,7 +3,10 @@ import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
 import { overlayOrderedList } from '../lib/system-overlay/overlay-presets'
 import { rollSchema } from '../../primitives/mechanics/roll'
-import { positivePassageDistanceSchema } from '../../primitives/units'
+import {
+  traitPresetPassageWidthDraftField,
+  traitPresetPassageWidthField,
+} from './trait-preset-passage-width'
 import { damageAuraAffectedSchema } from '../../vocab/damage-aura-affected'
 import { elementalFormSpaceSchema } from '../../vocab/elemental-form-space'
 import { grappleDamageRelationshipSchema } from '../../vocab/grapple-damage-relationship'
@@ -296,7 +299,7 @@ export const grappleDamageDraftSchema = z.object({
 export const elementalFormSchema = z.object({
   ...idField,
   preset: z.literal('elemental-form'),
-  passageWidth: positivePassageDistanceSchema.default({ value: 1, unit: 'in' }),
+  passageWidth: traitPresetPassageWidthField,
   occupiedSpace: elementalFormSpaceSchema.default('any'),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -305,40 +308,24 @@ export const elementalFormSchema = z.object({
 export const elementalFormDraftSchema = z.object({
   ...idField,
   preset: z.literal('elemental-form'),
-  passageWidth: z.unknown().optional(),
+  passageWidth: traitPresetPassageWidthDraftField,
   occupiedSpace: z.string().optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
 
-export const amorphousConfigurableSchema = z.object({
+export const flexibleFormSchema = z.object({
   ...idField,
-  preset: z.literal('amorphous'),
-  passageWidth: positivePassageDistanceSchema.default({ value: 1, unit: 'in' }),
+  preset: z.literal('flexible-form'),
+  passageWidth: traitPresetPassageWidthField,
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })
 
-export const amorphousConfigurableDraftSchema = z.object({
+export const flexibleFormDraftSchema = z.object({
   ...idField,
-  preset: z.literal('amorphous'),
-  passageWidth: z.unknown().optional(),
-  ...traitPresetNameOverrideField,
-  ...entryProvenanceField,
-})
-
-export const compressionConfigurableSchema = z.object({
-  ...idField,
-  preset: z.literal('compression'),
-  passageWidth: positivePassageDistanceSchema.default({ value: 1, unit: 'in' }),
-  ...traitPresetNameOverrideField,
-  ...entryProvenanceField,
-})
-
-export const compressionConfigurableDraftSchema = z.object({
-  ...idField,
-  preset: z.literal('compression'),
-  passageWidth: z.unknown().optional(),
+  preset: z.literal('flexible-form'),
+  passageWidth: traitPresetPassageWidthDraftField,
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
 })

@@ -3109,15 +3109,7 @@
                   "description": "elemental-form"
                 },
                 "passageWidth": {
-                  "default": {
-                    "value": 1,
-                    "unit": "in"
-                  },
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/__schema155"
-                    }
-                  ]
+                  "$ref": "#/definitions/__schema155"
                 },
                 "occupiedSpace": {
                   "default": "any",
@@ -3151,55 +3143,11 @@
                 },
                 "preset": {
                   "type": "string",
-                  "const": "amorphous",
-                  "description": "amorphous"
+                  "const": "flexible-form",
+                  "description": "flexible-form"
                 },
                 "passageWidth": {
-                  "default": {
-                    "value": 1,
-                    "unit": "in"
-                  },
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/__schema155"
-                    }
-                  ]
-                },
-                "nameOverride": {
-                  "$ref": "#/definitions/__schema135"
-                },
-                "provenance": {
-                  "$ref": "#/definitions/__schema129"
-                }
-              },
-              "required": [
-                "id",
-                "preset",
-                "passageWidth"
-              ],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "$ref": "#/definitions/__schema146"
-                },
-                "preset": {
-                  "type": "string",
-                  "const": "compression",
-                  "description": "compression"
-                },
-                "passageWidth": {
-                  "default": {
-                    "value": 1,
-                    "unit": "in"
-                  },
-                  "allOf": [
-                    {
-                      "$ref": "#/definitions/__schema155"
-                    }
-                  ]
+                  "$ref": "#/definitions/__schema155"
                 },
                 "nameOverride": {
                   "$ref": "#/definitions/__schema135"
@@ -3469,6 +3417,10 @@
       "description": "grappling | grappled-by"
     },
     "__schema155": {
+      "default": {
+        "value": 1,
+        "unit": "in"
+      },
       "type": "object",
       "properties": {
         "value": {

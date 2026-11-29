@@ -13,6 +13,7 @@ import {
   getCreatureTraitTemplate,
   isCreatureTraitTemplateEligibleForHost,
   listCreatureTraitTemplatesForRuleset,
+  mergeCreatureTraitTemplateConfig,
 } from './templates'
 import { formatCreatureRollAdjustmentSentence } from '../effects'
 import { creatureRollAdjustmentSchema } from '../effects'
@@ -135,6 +136,19 @@ describe('creature trait templates', () => {
     expect(rules).toContain('D20 Tests')
     const grant = creatureRollAdjustmentSchema.parse(template?.resolveGrants(config)[0])
     expect(formatCreatureRollAdjustmentSentence(grant)).toContain('D20 Tests')
+  })
+
+  it('merges omitted template config with registry defaults', () => {
+    expect(mergeCreatureTraitTemplateConfig('pack-tactics', undefined)).toEqual({
+      allyDistanceFeet: 5,
+    })
+    expect(mergeCreatureTraitTemplateConfig('light-sensitivity', {})).toEqual({
+      exposureKind: 'sunlight',
+      rollTargets: ['attack', 'ability-check'],
+    })
+    expect(
+      mergeCreatureTraitTemplateConfig('legendary-resistance', { uses: { normal: 4 } }),
+    ).toEqual({ uses: { normal: 4 } })
   })
 
   it('formats pack tactics using allyDistanceFeet from config', () => {
