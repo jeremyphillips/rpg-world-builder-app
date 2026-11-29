@@ -120,6 +120,41 @@ describe('formatConfigurableCreatureTrait', () => {
     ).toBe('Compression')
   })
 
+  it('omits grapple damage prose when the damage roll is partial', () => {
+    expect(
+      formatConfigurableCreatureTrait(subject, {
+        preset: 'grapple-damage',
+        relationships: ['grappling'],
+        damageTypeId: 'fire',
+        damageRoll: { dice: { count: 2 } },
+      }),
+    ).toBeUndefined()
+  })
+
+  it('formats grapple damage when the damage roll is complete', () => {
+    const result = formatConfigurableCreatureTrait(subject, {
+      preset: 'grapple-damage',
+      relationships: ['grappling'],
+      damageTypeId: 'fire',
+      damageRoll: { dice: { count: 1, faces: 6 } },
+    })
+    expect(result?.sentence).toContain('(1d6)')
+    expect(result?.sentence).toContain('Fire damage')
+  })
+
+  it('omits damage aura prose when the damage roll is partial', () => {
+    expect(
+      formatConfigurableCreatureTrait(subject, {
+        preset: 'damage-aura',
+        emanationFeet: 10,
+        timing: 'start-of-turn',
+        affected: 'each',
+        damageTypeId: 'fire',
+        damageRoll: { dice: { count: 2 } },
+      }),
+    ).toBeUndefined()
+  })
+
   it('respects nameOverride over derived titles', () => {
     const result = formatConfigurableCreatureTrait(subject, {
       preset: 'damage-absorption',

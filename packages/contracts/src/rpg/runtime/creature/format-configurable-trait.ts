@@ -19,6 +19,7 @@ import {
 } from '../../content/creature/trait-duration'
 import { getCreatureTraitVocabularyEntry } from '../../vocab/creature/trait-vocabulary'
 import { getDamageTypeLabel } from '../../vocab/damage/vocabulary'
+import { completeAuthoringRoll } from '../../primitives/mechanics/parse-authoring-roll'
 import { resolveStatBlockDamagePart } from '../../primitives/mechanics/stat-block-average'
 import { formatStatBlockDamageComponent } from '../monster/format-stat-block-damage'
 import { formatStatBlockSaveOutcomesProse } from '../monster/format-stat-block-save-outcomes'
@@ -243,6 +244,13 @@ function possessiveSubject(subject: string): string {
   return `${subject}'s`
 }
 
+function formatTraitPresetDamagePhrase(roll: unknown, damageTypeId: string): string | undefined {
+  const complete = completeAuthoringRoll(roll)
+  if (!complete) return undefined
+  const part = resolveStatBlockDamagePart(complete, 0)
+  return formatStatBlockDamageComponent({ ...part, damageTypeId })
+}
+
 function formatDamageAura(
   subject: string,
   trait: CreatureTraitFormatRow,
@@ -257,8 +265,8 @@ function formatDamageAura(
   }
   const typeId = trait.damageTypeId?.trim()
   if (!typeId) return undefined
-  const part = resolveStatBlockDamagePart(trait.damageRoll, 0)
-  const damage = formatStatBlockDamageComponent({ ...part, damageTypeId: typeId })
+  const damage = formatTraitPresetDamagePhrase(trait.damageRoll, typeId)
+  if (!damage) return undefined
   const typeLabel = getDamageTypeLabel(typeId)
   const timing = TRAIT_TURN_TIMING_ENTRIES[trait.timing].sentence.singular
   const possessive = possessiveSubject(subject)
@@ -281,8 +289,8 @@ function formatGrappleDamage(
   if (relationships.length === 0 || !trait.damageRoll) return undefined
   const typeId = trait.damageTypeId?.trim()
   if (!typeId) return undefined
-  const part = resolveStatBlockDamagePart(trait.damageRoll, 0)
-  const damage = formatStatBlockDamageComponent({ ...part, damageTypeId: typeId })
+  const damage = formatTraitPresetDamagePhrase(trait.damageRoll, typeId)
+  if (!damage) return undefined
   const typeLabel = getDamageTypeLabel(typeId)
   const clauses = relationships.map(
     (id) => GRAPPLE_DAMAGE_RELATIONSHIP_ENTRIES[id].sentence.singular,

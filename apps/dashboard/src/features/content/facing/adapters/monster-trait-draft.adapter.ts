@@ -1,9 +1,8 @@
-import { classifyMonsterTraitDraftRow, type ClassifiedMonsterTraitDraftRow } from '@rpg/contracts'
-
 import {
-  normalizeRollFormValue,
-  type RollFormShape,
-} from '../../lib/forms/mechanics/roll-form-values'
+  classifyMonsterTraitDraftRow,
+  parseAuthoringRoll,
+  type ClassifiedMonsterTraitDraftRow,
+} from '@rpg/contracts'
 import { MONSTER_FORM_AVAILABILITY_FIELD } from '../../monsters/lib/forms/monster-form-availability-fields'
 import { hydrateMonsterTraitFormRow } from '../../monsters/lib/traits/monster-trait-form-hydration'
 
@@ -33,8 +32,11 @@ function coerceDamageTypeId(value: unknown): unknown {
 
 function coerceRollField(value: unknown): unknown {
   if (!isRecord(value)) return value
-  const normalized = normalizeRollFormValue(value as RollFormShape)
-  return normalized ?? value
+  const parsed = parseAuthoringRoll(value)
+  if (parsed.outcome === 'complete' || parsed.outcome === 'partial') {
+    return parsed.value
+  }
+  return value
 }
 
 function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<string, unknown> {

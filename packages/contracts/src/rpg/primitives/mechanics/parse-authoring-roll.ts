@@ -259,3 +259,9 @@ export function parseAuthoringRoll(input: unknown): ParseAuthoringRollResult {
 
   return { outcome: 'malformed' }
 }
+
+/** Complete {@link RollValue} from authoring or stored input, when present. */
+export function completeAuthoringRoll(value: unknown): RollValue | undefined {
+  const parsed = parseAuthoringRoll(value)
+  return parsed.outcome === 'complete' ? parsed.value : undefined
+}

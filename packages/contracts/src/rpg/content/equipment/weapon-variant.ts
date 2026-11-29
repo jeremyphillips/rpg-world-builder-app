@@ -11,6 +11,7 @@ import {
   rollSchema,
   type RollValue,
 } from '../../primitives/mechanics/roll'
+import { ROLL_FLAT_OPERATORS } from '../../primitives/mechanics/roll-form-flat'
 import { PHYSICAL_DAMAGE_TYPE_IDS } from '../../vocab/damage/physical'
 import {
   getWeaponPropertyLabel,
@@ -87,6 +88,8 @@ export const weaponDamageDraftSchema = overlayAtomic(
       'draft weapon damage dice',
     ),
     flat: z.number().int().optional(),
+    flatOperator: z.enum(ROLL_FLAT_OPERATORS).optional(),
+    flatAmount: z.coerce.number().int().min(0).optional(),
   }),
   'draft weapon damage roll',
 )

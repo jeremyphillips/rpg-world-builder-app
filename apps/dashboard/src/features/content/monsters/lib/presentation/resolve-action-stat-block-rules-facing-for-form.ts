@@ -8,6 +8,8 @@ import {
   resolveSpellReferenceOutcome,
   isMonsterActionAttackKind,
   isMultiattackUseClause,
+  parseAuthoringRoll,
+  type MonsterActionDraft,
   monsterActionSectionRows,
   monsterRichTextIsEmpty,
   monsterReferencedActionIds,
@@ -227,6 +229,26 @@ function incompleteReasonForAction(
   return { code: 'missing-rules-text' }
 }
 
+function rawFormActionRow(
+  values: MonsterFormValues,
+  section: MonsterActionSection,
+  actionId: string,
+): MonsterActionDraft | undefined {
+  return values[section]?.find((row) => row.id === actionId)
+}
+
+function formAttackDamageRollIsComplete(
+  values: MonsterFormValues,
+  section: MonsterActionSection,
+  actionId: string,
+  kind: (typeof MONSTER_ACTION_KINDS)[number],
+): boolean {
+  if (!isMonsterActionAttackKind(kind)) return true
+  const row = rawFormActionRow(values, section, actionId)
+  if (!row || row.kind !== kind || !('damage' in row)) return true
+  return parseAuthoringRoll(row.damage).outcome === 'complete'
+}
+
 function facingHasRulesBody(facing: MonsterActionRulesFacing): boolean {
   if (facing.rulesProse && facing.rulesProse.length > 0) return true
   if (facing.attackLine && facing.attackLine !== MONSTER_UNRESOLVED_CATALOG_REFERENCE) {
@@ -334,6 +356,22 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
     return {
       status: 'incomplete',
       reason: incompleteReasonForAction(action, input.values, input.ctx),
+    }
+  }
+
+  const formAction = rawFormActionRow(input.values, input.section, input.actionId)
+  if (
+    formAction &&
+    isMonsterActionAttackKind(formAction.kind) &&
+    !formAttackDamageRollIsComplete(input.values, input.section, input.actionId, formAction.kind)
+  ) {
+    return {
+      status: 'incomplete',
+      reason: resolveMonsterActionAttackPreviewReason({
+        ctx: input.ctx,
+        values: input.values,
+        action: formAction,
+      }),
     }
   }
 
