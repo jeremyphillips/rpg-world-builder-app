@@ -2,12 +2,12 @@
 import type { GroupConfig } from '@rpg/ui/form'
 import type { ReactNode } from 'react'
 
+import { buildSavingThrowDcSourceKindOptions } from './ability-source-kind-field'
 import { fixedSaveDcField, fixedSaveDcVisibleWhen } from './fixed-save-dc-field'
 import { saveAbilityField } from './save-ability-field'
 import { spellcastingDcSlotField } from './spellcasting-dc-slot-field'
 import {
   SAVING_THROW_DC_SOURCE_LABEL,
-  SAVING_THROW_DC_SOURCE_SPELLCASTING_OPTION_LABEL,
   SAVING_THROW_FAILURE_PLACEHOLDER,
   SAVING_THROW_SECTION_LEGEND,
   SAVING_THROW_SUCCESS_PLACEHOLDER,
@@ -56,10 +56,7 @@ export function savingThrowFieldGroup(input: {
             placeholder: 'Choose',
             width: '1/2',
             required: true,
-            options: [
-              { value: 'fixed', label: 'Fixed' },
-              { value: 'spellcasting', label: SAVING_THROW_DC_SOURCE_SPELLCASTING_OPTION_LABEL },
-            ],
+            options: buildSavingThrowDcSourceKindOptions(),
           },
         ],
       },

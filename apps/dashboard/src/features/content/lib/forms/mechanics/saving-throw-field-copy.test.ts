@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { DEFAULT_FIXED_SAVE_DC, SAVE_DC_MAX, SAVE_DC_MIN } from '@rpg/contracts'
+import {
+  DEFAULT_FIXED_SAVE_DC,
+  SAVE_DC_MAX,
+  SAVE_DC_MIN,
+  SAVING_THROW_DC_SOURCE_KIND_IDS,
+  getSavingThrowDcSourceKindLabel,
+} from '@rpg/contracts'
 
 import {
   SAVING_THROW_ABILITY_HINT,
@@ -9,6 +15,7 @@ import {
   SAVING_THROW_FIXED_DC_LABEL,
   SAVING_THROW_SECTION_LEGEND,
 } from './saving-throw-field-copy'
+import { buildSavingThrowDcSourceKindOptions } from './ability-source-kind-field'
 import { savingThrowFieldGroup } from './saving-throw-field-group'
 
 describe('saving-throw-field-copy', () => {
@@ -28,6 +35,15 @@ describe('saving-throw-field-copy', () => {
     ) as { label?: string; required?: boolean } | undefined
     expect(dcSource?.label).toBe(SAVING_THROW_DC_SOURCE_LABEL)
     expect(dcSource?.required).toBe(true)
+    const dcSourceField = rowFields.find(
+      (field) => 'name' in field && field.name === 'savingThrow.dcSource.kind',
+    ) as { options?: { value: string; label: string }[] } | undefined
+    expect(dcSourceField?.options).toEqual(buildSavingThrowDcSourceKindOptions())
+    expect(SAVING_THROW_DC_SOURCE_KIND_IDS).toEqual(['fixed', 'spellcasting'])
+    expect(SAVING_THROW_DC_SOURCE_KIND_IDS.map(getSavingThrowDcSourceKindLabel)).toEqual([
+      'Fixed',
+      'Spellcasting',
+    ])
     const fixedDc = group.fields?.find(
       (field) => 'name' in field && field.name === 'savingThrow.dcSource.dc',
     ) as { label?: string; min?: number; max?: number; defaultValue?: number } | undefined

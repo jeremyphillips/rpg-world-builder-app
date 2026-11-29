@@ -1,7 +1,5 @@
 import {
-  ABILITY_IDS,
   DAMAGE_TYPE_TERM,
-  getAbilityLabel,
   getSpellApplicationPatternKindLabel,
   getSpellResolutionAttackTypeLabel,
   getResolutionProximityKindLabel,
@@ -25,6 +23,8 @@ import {
   type ResolutionTargetCountKind,
 } from '@rpg/contracts'
 import { toOptions, type FieldOption } from '@rpg/ui/form'
+
+import { buildAbilitySelectOptions } from '@/features/content/lib/forms/mechanics/save-ability-field'
 
 import { vocabularyFieldLabel } from '@/features/vocabulary'
 
@@ -177,10 +177,7 @@ export const resolutionAttackTypeOptions: FieldOption[] = toOptions(
   ) as Record<SpellResolutionAttackType, string>,
 )
 
-export const resolutionSaveAbilityOptions: FieldOption[] = ABILITY_IDS.map((ability) => ({
-  value: ability,
-  label: getAbilityLabel(ability),
-}))
+export const resolutionSaveAbilityOptions: FieldOption[] = buildAbilitySelectOptions()
 
 export const resolutionSelectionModeOptions: FieldOption[] = toOptions(
   RESOLUTION_SELECTION_MODES,

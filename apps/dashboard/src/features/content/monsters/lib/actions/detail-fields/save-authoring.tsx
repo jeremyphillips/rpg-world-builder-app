@@ -12,7 +12,7 @@ import {
   resolutionOccupantRequirementsFields,
   resolutionTargetAuthoringFields,
 } from '../../../../lib/forms/fields/resolution-target-authoring-fields'
-import { monsterAbilitySourceDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
+import { abilitySourceKindDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
 import { saveAbilityField } from '../../../../lib/forms/mechanics/save-ability-field'
 import {
   SAVING_THROW_ABILITY_LABEL,
@@ -78,21 +78,18 @@ const SAVE_FIRST_FAILURE_LEGEND = getResolutionRepeatSaveFailureTierLabel('first
 const SAVE_SECOND_FAILURE_LEGEND = getResolutionRepeatSaveFailureTierLabel('secondFailure')
 
 function monsterActionSaveDcDependent(namePrefix: string, currentActionId: string): FormItem {
-  return monsterAbilitySourceDependent({
-    sourcePath: 'dcSource',
-    namePrefix,
+  return abilitySourceKindDependent({
+    sourceFieldPrefix: 'dcSource',
     controllerLabel: SAVING_THROW_DC_SOURCE_LABEL,
-    currentActionId,
     dependentsChrome: 'none',
-    spellcastingHint: SAVING_THROW_SPELLCASTING_HINT,
-    required: { controller: true, ability: true, castingAbility: true },
-    renderCastingAbility: ({ name, sourcePath }) => (
+    required: { controller: true },
+    renderCastingAbility: () => (
       <MonsterActionCastingAbilityField
-        name={name}
+        name={`${namePrefix}.dcSource.castingAbility`}
         currentActionId={currentActionId}
         required
         hint={SAVING_THROW_SPELLCASTING_HINT}
-        preview={sourcePath === 'bonusSource' ? 'attack-bonus' : 'save-dc'}
+        preview="save-dc"
       />
     ),
     abilityFields: [

@@ -1,0 +1,73 @@
+import {
+  COMPUTED_ABILITY_SOURCE_KIND_IDS,
+  getComputedAbilitySourceKindLabel,
+  SAVING_THROW_DC_SOURCE_KIND_IDS,
+  getSavingThrowDcSourceKindLabel,
+} from '@rpg/contracts'
+import type { FieldConfig, FieldOption, SelectFieldConfig } from '@rpg/ui/form'
+
+/** Default ability / spellcasting source kinds for computed DC and attack bonus. */
+export function buildComputedAbilitySourceKindOptions(): FieldOption[] {
+  return COMPUTED_ABILITY_SOURCE_KIND_IDS.map((kind) => ({
+    value: kind,
+    label: getComputedAbilitySourceKindLabel(kind),
+  }))
+}
+
+/** Prose saving-throw DC source kinds (`fixed` | `spellcasting`). */
+export function buildSavingThrowDcSourceKindOptions(): FieldOption[] {
+  return SAVING_THROW_DC_SOURCE_KIND_IDS.map((kind) => ({
+    value: kind,
+    label: getSavingThrowDcSourceKindLabel(kind),
+  }))
+}
+
+export type AbilitySourceKindFieldOptions = {
+  name: string
+  label: string
+  placeholder?: string
+  variant?: 'select' | 'segmentedControl'
+  options?: FieldOption[]
+  labelVisibility?: FieldConfig['labelVisibility']
+  fullWidth?: boolean
+  width?: FieldConfig['width']
+  required?: boolean
+  hint?: SelectFieldConfig['hint']
+}
+
+export function abilitySourceKindField({
+  name,
+  label,
+  placeholder = 'Choose',
+  variant = 'select',
+  options = buildComputedAbilitySourceKindOptions(),
+  labelVisibility,
+  fullWidth,
+  width,
+  required,
+  hint,
+}: AbilitySourceKindFieldOptions): FieldConfig {
+  const requiredProps = required ? { required: true as const } : {}
+  if (variant === 'segmentedControl') {
+    return {
+      type: 'segmentedControl',
+      name,
+      label,
+      labelVisibility,
+      options,
+      fullWidth: fullWidth ?? true,
+      width,
+      ...requiredProps,
+    }
+  }
+  return {
+    type: 'select',
+    name,
+    label,
+    placeholder,
+    options,
+    width,
+    ...(hint ? { hint } : {}),
+    ...requiredProps,
+  }
+}

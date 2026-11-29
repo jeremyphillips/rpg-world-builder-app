@@ -14,7 +14,11 @@ export function spellcastingDcVisibleWhen(dcSourceKindFieldName: string): FieldV
   }
 }
 
-/** Slot for spellcasting-derived save DC — callers supply render (monster casting-ability, trait host, …). */
+/**
+ * Slot for spellcasting-derived save DC — callers supply render (monster casting-ability, trait host, …).
+ * Casting-ability resolution (action lists, shared entries, `currentActionId`) stays in the host slot;
+ * mechanics only owns visibility and field paths.
+ */
 export function spellcastingDcSlotField({
   slotName,
   dcSourceKindFieldName,

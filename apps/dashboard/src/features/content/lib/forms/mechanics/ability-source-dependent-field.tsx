@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components -- form group builder exports helpers */
+import { combineFieldVisibilityAll } from '@rpg/ui/form'
 import type {
   FieldConfig,
+  FieldOption,
   FieldSeparator,
   FieldVisibility,
   FormHeadingScale,
@@ -10,35 +12,26 @@ import type {
 import type { ReactNode } from 'react'
 
 import {
-  MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL,
-  MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL,
-} from '@/features/content/monsters/lib/monster-form-labels'
+  abilitySourceKindField,
+  buildComputedAbilitySourceKindOptions,
+} from './ability-source-kind-field'
 
-export type MonsterAbilitySourcePath = 'bonusSource' | 'dcSource'
-
-export type MonsterAbilitySourceRequiredMarks = {
-  controller?: boolean
-  ability?: boolean
-  castingAbility?: boolean
-}
-
-export type MonsterAbilitySourceDependentInput = {
-  sourcePath: MonsterAbilitySourcePath
-  namePrefix: string
+export type AbilitySourceDependentInput = {
+  /** Qualified prefix for source fields, e.g. `dcSource` or `bonusSource`. */
+  sourceFieldPrefix: string
   controllerLabel: string
   abilityFields: FormItem[]
   controllerVariant?: 'select' | 'segmentedControl'
   dependentsChrome?: 'none'
-  required?: MonsterAbilitySourceRequiredMarks
+  required?: { controller?: boolean }
   sectionLegend?: { headingScale?: FormHeadingScale; separator?: FieldSeparator }
-  spellcastingHint?: string
-  currentActionId?: string
-  sourceOptions?: { value: string; label: string }[]
+  sourceOptions?: FieldOption[]
   sourceHint?: SelectFieldConfig['hint']
-  renderCastingAbility: (options: {
-    name: string
-    sourcePath: MonsterAbilitySourcePath
-  }) => ReactNode
+  /**
+   * Casting ability stays a host `slot` — action lists and shared entries resolve in
+   * monster `MonsterActionCastingAbilityField`; mechanics supplies paths and branch visibility only.
+   */
+  renderCastingAbility: (options: { sourceFieldPrefix: string }) => ReactNode
 }
 
 function whenFieldEquals(field: string, value: string): FieldVisibility {
@@ -58,76 +51,71 @@ function whenFieldIsOneOf(field: string, allowed: readonly string[]): FieldVisib
   }
 }
 
-function defaultMonsterAbilitySourceOptions() {
-  return [
-    { value: 'ability', label: MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL },
-    { value: 'spellcasting', label: MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL },
-  ]
-}
-
-function buildMonsterAbilitySourceController(
-  input: MonsterAbilitySourceDependentInput,
-  kindName: string,
-  sourceOptions: { value: string; label: string }[],
-  useSectionLegend: boolean,
-): FieldConfig {
-  const required = input.required?.controller ? { required: true as const } : {}
-  if (input.controllerVariant === 'segmentedControl') {
+function mergeFormItemVisibility(item: FormItem, branch: FieldVisibility): FormItem {
+  if ('visibility' in item && item.visibility) {
     return {
-      type: 'segmentedControl',
-      name: kindName,
-      label: input.controllerLabel,
-      labelVisibility: useSectionLegend ? 'srOnly' : undefined,
-      options: sourceOptions,
-      fullWidth: true,
-      ...required,
+      ...item,
+      visibility: combineFieldVisibilityAll(item.visibility, branch),
     }
   }
-  return {
-    type: 'select',
-    name: kindName,
-    label: input.controllerLabel,
-    placeholder: 'Choose',
-    options: sourceOptions,
-    ...(!useSectionLegend && input.sourceHint ? { hint: input.sourceHint } : {}),
-    ...required,
-  }
+  return { ...item, visibility: branch }
 }
 
-function buildMonsterAbilitySourceDependent(
-  input: MonsterAbilitySourceDependentInput,
+function sourceKindValues(options: FieldOption[]): string[] {
+  return options.map((option) => option.value)
+}
+
+function buildAbilitySourceController(
+  input: AbilitySourceDependentInput,
+  kindName: string,
+  sourceOptions: FieldOption[],
+  useSectionLegend: boolean,
+): FieldConfig {
+  return abilitySourceKindField({
+    name: kindName,
+    label: input.controllerLabel,
+    variant: input.controllerVariant,
+    options: sourceOptions,
+    labelVisibility: useSectionLegend ? 'srOnly' : undefined,
+    hint: !useSectionLegend ? input.sourceHint : undefined,
+    required: input.required?.controller,
+  })
+}
+
+function buildAbilitySourceDependent(
+  input: AbilitySourceDependentInput,
   controller: FieldConfig,
+  kindName: string,
+  sourceOptions: FieldOption[],
 ): FormItem {
-  const kindName = `${input.sourcePath}.kind`
   const abilityBranch = whenFieldEquals(kindName, 'ability')
   const spellBranch = whenFieldEquals(kindName, 'spellcasting')
-  const castingAbilityName = `${input.namePrefix}.${input.sourcePath}.castingAbility`
+  const kindValues = sourceKindValues(sourceOptions)
   return {
     kind: 'dependent',
     controller,
     dependents: {
       ...(input.dependentsChrome ? { chrome: input.dependentsChrome } : {}),
-      visibility: whenFieldIsOneOf(kindName, ['ability', 'spellcasting']),
+      visibility: whenFieldIsOneOf(kindName, kindValues),
       fields: [
-        ...input.abilityFields.map((field) => ({ ...field, visibility: abilityBranch })),
-        {
-          kind: 'slot',
-          name: `${input.sourcePath}.castingAbility`,
-          boundNames: [`${input.sourcePath}.castingAbility`],
-          visibility: spellBranch,
-          render: () =>
-            input.renderCastingAbility({
-              name: castingAbilityName,
-              sourcePath: input.sourcePath,
-            }),
-        },
+        ...input.abilityFields.map((field) => mergeFormItemVisibility(field, abilityBranch)),
+        mergeFormItemVisibility(
+          {
+            kind: 'slot',
+            name: `${input.sourceFieldPrefix}.castingAbility`,
+            boundNames: [`${input.sourceFieldPrefix}.castingAbility`],
+            render: () =>
+              input.renderCastingAbility({ sourceFieldPrefix: input.sourceFieldPrefix }),
+          },
+          spellBranch,
+        ),
       ],
     },
   }
 }
 
-function wrapMonsterAbilitySourceSectionLegend(
-  input: MonsterAbilitySourceDependentInput,
+function wrapAbilitySourceSectionLegend(
+  input: AbilitySourceDependentInput,
   dependent: FormItem,
 ): FormItem {
   const sectionLegend = input.sectionLegend
@@ -144,16 +132,15 @@ function wrapMonsterAbilitySourceSectionLegend(
   }
 }
 
-export function monsterAbilitySourceDependent(input: MonsterAbilitySourceDependentInput): FormItem {
-  const kindName = `${input.sourcePath}.kind`
-  const sourceOptions = input.sourceOptions ?? defaultMonsterAbilitySourceOptions()
+/**
+ * Composes ability-source kind control with ability-branch fields and a host casting-ability slot.
+ * Custom `sourceOptions` must list the same `value` keys shown in ability and spellcasting branches.
+ */
+export function abilitySourceKindDependent(input: AbilitySourceDependentInput): FormItem {
+  const kindName = `${input.sourceFieldPrefix}.kind`
+  const sourceOptions = input.sourceOptions ?? buildComputedAbilitySourceKindOptions()
   const useSectionLegend = input.sectionLegend != null
-  const controller = buildMonsterAbilitySourceController(
-    input,
-    kindName,
-    sourceOptions,
-    useSectionLegend,
-  )
-  const dependent = buildMonsterAbilitySourceDependent(input, controller)
-  return wrapMonsterAbilitySourceSectionLegend(input, dependent)
+  const controller = buildAbilitySourceController(input, kindName, sourceOptions, useSectionLegend)
+  const dependent = buildAbilitySourceDependent(input, controller, kindName, sourceOptions)
+  return wrapAbilitySourceSectionLegend(input, dependent)
 }

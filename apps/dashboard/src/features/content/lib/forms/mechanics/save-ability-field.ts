@@ -3,9 +3,13 @@ import type { FieldConfig, FieldOption, FieldVisibility } from '@rpg/ui/form'
 
 import { SAVING_THROW_ABILITY_HINT, SAVING_THROW_ABILITY_LABEL } from './saving-throw-field-copy'
 
-export function buildSaveAbilityFieldOptions(): FieldOption[] {
+/** Single SSOT for ability select options across save, resolution, and trait authoring. */
+export function buildAbilitySelectOptions(): FieldOption[] {
   return ABILITY_IDS.map((id) => ({ value: id, label: getAbilityLabel(id) }))
 }
+
+/** @deprecated Use `buildAbilitySelectOptions`. */
+export const buildSaveAbilityFieldOptions = buildAbilitySelectOptions
 
 export type SaveAbilityFieldOptions = {
   name: string
@@ -32,7 +36,7 @@ export function saveAbilityField({
     name,
     label,
     placeholder,
-    options: buildSaveAbilityFieldOptions(),
+    options: buildAbilitySelectOptions(),
     width,
     hint,
     ...(required ? { required: true as const } : {}),

@@ -30,6 +30,7 @@ import {
   SENSE_TERM,
   type CreatureArmorSlot,
   multiattackPositiveInt,
+  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES,
 } from '@rpg/contracts'
 
 export { formatEquipmentCustomizationRemovalSummary } from './equipment/equipment-entry-customization.lib'
@@ -599,8 +600,11 @@ export const MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS = 'Selected targets'
 export const MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF = 'Area from self'
 export const MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT =
   'Optional restrictions on which creatures in the area are affected.'
-export const MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL = 'Ability-based'
-export const MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL = 'Spellcasting-based'
+
+export const MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL =
+  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES.ability.label
+export const MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL =
+  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES.spellcasting.label
 export const MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL = 'Use an ability score'
 export const MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL = 'Use a spellcasting ability'
 export const MONSTER_ATTACK_BONUS_SOURCE_ABILITY_HINT =
