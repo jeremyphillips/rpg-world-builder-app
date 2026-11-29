@@ -24,6 +24,27 @@ export const traitPresetSaveDamageEffectsSchema = overlayRestoreIdRows(resolutio
 
 export const traitPresetSaveOutcomesSchema = overlayOrderedList(resolutionOutcomeSchema)
 
+/** Nested mechanical save payload on trait presets (e.g. death burst). */
+export const traitPresetSaveBodyPublishSchema = z.object({
+  saveAbility: traitPresetSaveAbilitySchema,
+  dc: traitPresetSaveDcSchema,
+  emanationFeet: z
+    .number({ error: () => 'Emanation distance is required.' })
+    .int()
+    .min(5, 'Emanation distance must be at least 5.')
+    .max(120, 'Emanation distance cannot exceed 120.'),
+  effects: traitPresetSaveDamageEffectsSchema.min(1),
+  outcomes: traitPresetSaveOutcomesSchema.min(1),
+})
+
+export const traitPresetSaveBodyDraftSchema = z.object({
+  saveAbility: traitPresetSaveAbilitySchema.optional(),
+  dc: z.number().optional(),
+  emanationFeet: z.number().optional(),
+  effects: z.unknown().optional(),
+  outcomes: z.unknown().optional(),
+})
+
 const TRAIT_SAVE_OUTCOME_RESULTS = new Set([
   'failed-save',
   'successful-save',
@@ -74,6 +95,7 @@ export function refineTraitPresetSaveBodyForPublish(
   body: {
     saveAbility?: z.infer<typeof abilitySchema>
     dc?: number
+    emanationFeet?: number
     effects: readonly ResolutionEffect[]
     outcomes: readonly ResolutionOutcome[]
   },

@@ -238,33 +238,35 @@ describe('monster trait refinements', () => {
     const burst = {
       id: 'burst',
       preset: 'death-burst' as const,
-      saveAbility: 'dex',
-      dc: 11,
-      emanationFeet: 10,
-      effects: [
-        {
-          id: 'used',
-          kind: 'damage' as const,
-          roll: { dice: { count: 1, faces: 6 } },
-          damageType: 'fire',
-        },
-        {
-          id: 'orphan',
-          kind: 'damage' as const,
-          roll: { dice: { count: 1, faces: 6 } },
-          damageType: 'cold',
-        },
-      ],
-      outcomes: [
-        {
-          result: 'failed-save' as const,
-          effects: [{ kind: 'effect-reference' as const, effectId: 'used', amount: 'half' }],
-        },
-        {
-          result: 'successful-save' as const,
-          effects: [{ kind: 'effect-reference' as const, effectId: 'orphan', amount: 'full' }],
-        },
-      ],
+      save: {
+        saveAbility: 'dex',
+        dc: 11,
+        emanationFeet: 10,
+        effects: [
+          {
+            id: 'used',
+            kind: 'damage' as const,
+            roll: { dice: { count: 1, faces: 6 } },
+            damageType: 'fire',
+          },
+          {
+            id: 'orphan',
+            kind: 'damage' as const,
+            roll: { dice: { count: 1, faces: 6 } },
+            damageType: 'cold',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save' as const,
+            effects: [{ kind: 'effect-reference' as const, effectId: 'used', amount: 'half' }],
+          },
+          {
+            result: 'successful-save' as const,
+            effects: [{ kind: 'effect-reference' as const, effectId: 'orphan', amount: 'full' }],
+          },
+        ],
+      },
     }
     const parsed = createMonsterInputSchema.safeParse({
       slug: 'burst-linkage',
@@ -279,14 +281,14 @@ describe('monster trait refinements', () => {
     expect(messages).toContain('Successful save damage must match a failed-save damage definition.')
   })
 
-  it('rejects an incomplete death-burst preset on publish and accepts a draft', () => {
+  it('accepts a death-burst preset without save on publish and rejects an incomplete save object', () => {
     expect(
       createMonsterInputSchema.safeParse({
-        slug: 'burst-incomplete',
+        slug: 'burst-lead-only',
         ...MONSTER_TEST_BODY,
         traits: [{ id: 'burst', preset: 'death-burst' }],
       }).success,
-    ).toBe(false)
+    ).toBe(true)
     expect(
       createMonsterDraftInputSchema.safeParse({
         slug: 'burst-draft',
@@ -294,6 +296,19 @@ describe('monster trait refinements', () => {
         traits: [{ id: 'burst', preset: 'death-burst' }],
       }).success,
     ).toBe(true)
+    expect(
+      createMonsterInputSchema.safeParse({
+        slug: 'burst-incomplete',
+        ...MONSTER_TEST_BODY,
+        traits: [
+          {
+            id: 'burst',
+            preset: 'death-burst',
+            save: { effects: [], outcomes: [] },
+          },
+        ],
+      }).success,
+    ).toBe(false)
     const magmin = createMonsterInputSchema.safeParse({
       slug: 'magmin',
       ...MONSTER_TEST_BODY,
@@ -301,27 +316,29 @@ describe('monster trait refinements', () => {
         {
           id: 'burst',
           preset: 'death-burst',
-          saveAbility: 'dex',
-          dc: 11,
-          emanationFeet: 10,
-          effects: [
-            {
-              id: 'fire',
-              kind: 'damage',
-              roll: { dice: { count: 2, faces: 6 } },
-              damageType: 'fire',
-            },
-          ],
-          outcomes: [
-            {
-              result: 'failed-save',
-              effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
-            },
-            {
-              result: 'successful-save',
-              effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
-            },
-          ],
+          save: {
+            saveAbility: 'dex',
+            dc: 11,
+            emanationFeet: 10,
+            effects: [
+              {
+                id: 'fire',
+                kind: 'damage',
+                roll: { dice: { count: 2, faces: 6 } },
+                damageType: 'fire',
+              },
+            ],
+            outcomes: [
+              {
+                result: 'failed-save',
+                effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
+              },
+              {
+                result: 'successful-save',
+                effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
+              },
+            ],
+          },
         },
       ],
     })

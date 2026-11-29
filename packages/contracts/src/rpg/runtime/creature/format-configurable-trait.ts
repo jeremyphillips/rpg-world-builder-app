@@ -86,9 +86,13 @@ export type CreatureTraitFormatRow = {
   relationships?: readonly GrappleDamageRelationship[]
   passageWidth?: Distance
   occupiedSpace?: 'any' | 'enemy'
-  saveAbility?: Ability
-  effects?: readonly ResolutionEffect[]
-  outcomes?: readonly ResolutionOutcome[]
+  save?: {
+    saveAbility?: Ability
+    dc?: number
+    emanationFeet?: number
+    effects?: readonly ResolutionEffect[]
+    outcomes?: readonly ResolutionOutcome[]
+  }
 }
 
 type FormattedTrait = { name: string; sentence: string }
@@ -462,25 +466,40 @@ function formatAuraOfAuthority(
   )
 }
 
+function isTraitPresetSaveComplete(save: NonNullable<CreatureTraitFormatRow['save']>): save is {
+  saveAbility: Ability
+  dc: number
+  emanationFeet: number
+  effects: readonly ResolutionEffect[]
+  outcomes: readonly ResolutionOutcome[]
+} {
+  if (!isPositiveInt(save.emanationFeet) || !isPositiveInt(save.dc) || !save.saveAbility) {
+    return false
+  }
+  return Boolean(save.effects?.length && save.outcomes?.length)
+}
+
 function formatDeathBurst(
   subject: string,
   trait: CreatureTraitFormatRow,
 ): FormattedTrait | undefined {
-  if (!isPositiveInt(trait.emanationFeet) || !isPositiveInt(trait.dc) || !trait.saveAbility) {
-    return undefined
+  const lead = `${capitalSubject(subject)} explodes when it dies.`
+  const save = trait.save
+  if (!save || !isTraitPresetSaveComplete(save)) {
+    return titled(trait, 'Death Burst', lead)
   }
-  const effects = trait.effects
-  const outcomes = trait.outcomes
-  if (!effects?.length || !outcomes?.length) return undefined
 
-  const abilityLabel = getAbilityLabel(trait.saveAbility)
-  const targets = `each creature in a ${trait.emanationFeet}-foot Emanation originating from ${subject}`
-  const outcomeProse = formatStatBlockSaveOutcomesProse({ effects, outcomes })
+  const abilityLabel = getAbilityLabel(save.saveAbility)
+  const targets = `each creature in a ${save.emanationFeet}-foot Emanation originating from ${subject}`
+  const outcomeProse = formatStatBlockSaveOutcomesProse({
+    effects: save.effects,
+    outcomes: save.outcomes,
+  })
 
   const segments: StatBlockProseSegment[] = [
-    { kind: 'text', value: `${capitalSubject(subject)} explodes when it dies.` },
+    { kind: 'text', value: lead },
     statBlockProseSpacing(),
-    ...statBlockSaveLead(abilityLabel, trait.dc, targets),
+    ...statBlockSaveLead(abilityLabel, save.dc, targets),
   ]
   if (outcomeProse.length > 0) {
     segments.push(statBlockProseSpacing(), ...outcomeProse)

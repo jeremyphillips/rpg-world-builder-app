@@ -597,6 +597,21 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
     if (trimmed.length === 0) delete trait.nameOverride
     else trait.nameOverride = trimmed
   }
+  if (trait.preset === 'death-burst') {
+    if (!Object.hasOwn(trait, 'save')) {
+      for (const legacyKey of [
+        'saveAbility',
+        'dc',
+        'emanationFeet',
+        'effects',
+        'outcomes',
+      ] as const) {
+        delete trait[legacyKey]
+      }
+    } else if (trait.save === undefined || trait.save === null) {
+      delete trait.save
+    }
+  }
   return pruneMonsterTemplateTraitConfig(trait)
 }
 

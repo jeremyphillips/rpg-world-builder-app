@@ -76,11 +76,13 @@ export function defaultCreatureTraitPresetConfig(
       return { emanationFeet: FEAR_AURA_DEFAULT_EMANATION_FEET, dc: FEAR_AURA_DEFAULT_DC }
     case 'death-burst':
       return {
-        effects: [],
-        outcomes: [
-          { result: 'failed-save', effects: [] },
-          { result: 'successful-save', effects: [] },
-        ],
+        save: {
+          effects: [],
+          outcomes: [
+            { result: 'failed-save', effects: [] },
+            { result: 'successful-save', effects: [] },
+          ],
+        },
       }
     case 'damage-absorption':
       return { negateTriggeringDamage: false }

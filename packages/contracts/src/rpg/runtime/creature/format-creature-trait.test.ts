@@ -97,50 +97,52 @@ describe('formatCreatureTrait', () => {
         subject: formatMonsterStatBlockSubject('Balor'),
         trait: {
           preset: 'death-burst',
-          saveAbility: 'dex',
-          dc: 20,
-          emanationFeet: 30,
-          effects: [
-            {
-              id: 'fire',
-              kind: 'damage',
-              roll: { dice: { count: 9, faces: 6 } },
-              damageType: 'fire',
-            },
-            {
-              id: 'force',
-              kind: 'damage',
-              roll: { dice: { count: 9, faces: 6 } },
-              damageType: 'force',
-            },
-          ],
-          outcomes: [
-            {
-              result: 'failed-save',
-              effects: [
-                { kind: 'effect-reference', effectId: 'fire', amount: 'full' },
-                { kind: 'effect-reference', effectId: 'force', amount: 'full' },
-              ],
-            },
-            {
-              result: 'successful-save',
-              effects: [
-                { kind: 'effect-reference', effectId: 'fire', amount: 'half' },
-                { kind: 'effect-reference', effectId: 'force', amount: 'half' },
-              ],
-            },
-            {
-              result: 'failed-or-successful-save',
-              effects: [
-                {
-                  kind: 'note',
-                  description:
-                    'If it dies outside the Abyss, it gains a new body instantly, reviving with all its Hit Points somewhere in the Abyss.',
-                },
-              ],
-            },
-          ],
           nameOverride: 'Death Throes',
+          save: {
+            saveAbility: 'dex',
+            dc: 20,
+            emanationFeet: 30,
+            effects: [
+              {
+                id: 'fire',
+                kind: 'damage',
+                roll: { dice: { count: 9, faces: 6 } },
+                damageType: 'fire',
+              },
+              {
+                id: 'force',
+                kind: 'damage',
+                roll: { dice: { count: 9, faces: 6 } },
+                damageType: 'force',
+              },
+            ],
+            outcomes: [
+              {
+                result: 'failed-save',
+                effects: [
+                  { kind: 'effect-reference', effectId: 'fire', amount: 'full' },
+                  { kind: 'effect-reference', effectId: 'force', amount: 'full' },
+                ],
+              },
+              {
+                result: 'successful-save',
+                effects: [
+                  { kind: 'effect-reference', effectId: 'fire', amount: 'half' },
+                  { kind: 'effect-reference', effectId: 'force', amount: 'half' },
+                ],
+              },
+              {
+                result: 'failed-or-successful-save',
+                effects: [
+                  {
+                    kind: 'note',
+                    description:
+                      'If it dies outside the Abyss, it gains a new body instantly, reviving with all its Hit Points somewhere in the Abyss.',
+                  },
+                ],
+              },
+            ],
+          },
         } as unknown as Parameters<typeof formatCreatureTrait>[0]['trait'],
       })?.sentence,
     ).toContain('31 (9d6) Fire damage plus 31 (9d6) Force damage')

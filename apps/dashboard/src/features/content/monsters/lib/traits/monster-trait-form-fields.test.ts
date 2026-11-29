@@ -89,11 +89,12 @@ describe('monsterTraitDetailFields', () => {
 
   it('exposes death-burst save authoring fields', () => {
     const names = traitNames({ id: 'burst', preset: 'death-burst' })
-    expect(names).toContain('saveAbility')
-    expect(names).toContain('dc')
-    expect(names).toContain('emanationFeet')
-    expect(names).toContain('outcomes.0.effects')
-    expect(names).toContain('outcomes.1.effects')
+    expect(names).toContain('save')
+    expect(names).toContain('save.saveAbility')
+    expect(names).toContain('save.dc')
+    expect(names).toContain('save.emanationFeet')
+    expect(names).toContain('save.outcomes.0.effects')
+    expect(names).toContain('save.outcomes.1.effects')
     expect(names).toContain('_traitPresetSaveFailureOrSuccess')
   })
 

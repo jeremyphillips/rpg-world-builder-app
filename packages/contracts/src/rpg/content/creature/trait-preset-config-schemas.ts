@@ -15,13 +15,12 @@ import { traitTurnTimingSchema } from '../../vocab/trait-turn-timing'
 import { entryProvenanceField } from '../../primitives/provenance'
 import { damageTypeIdSchema } from '../../vocab/damage/vocabulary'
 import { fixedSaveDcSchema } from '../lib/saving-throw/schema'
-import { abilitySchema } from '../../vocab/ability'
 import { refineSaveDamageLinkage } from '../lib/resolution/save-damage-linkage'
 import {
   refineTraitPresetSaveBodyForPublish,
   refineTraitPresetSaveDamageEffectsOnly,
-  traitPresetSaveDamageEffectsSchema,
-  traitPresetSaveOutcomesSchema,
+  traitPresetSaveBodyDraftSchema,
+  traitPresetSaveBodyPublishSchema,
 } from './trait-preset-save-body-schema'
 import {
   CREATURE_TRAIT_DURATION_MINUTE_MAX,
@@ -370,34 +369,31 @@ export const deathBurstSchema = z
   .object({
     ...idField,
     preset: z.literal('death-burst'),
-    saveAbility: abilitySchema,
-    dc: fixedSaveDcSchema,
-    emanationFeet: feetDistanceField('Emanation distance', 5, 120),
-    effects: traitPresetSaveDamageEffectsSchema.min(1),
-    outcomes: traitPresetSaveOutcomesSchema.min(1),
+    save: traitPresetSaveBodyPublishSchema.optional(),
     ...traitPresetNameOverrideField,
     ...entryProvenanceField,
   })
-  .superRefine((row, ctx) => refineTraitPresetSaveBodyForPublish(row, ctx))
+  .superRefine((row, ctx) => {
+    if (row.save !== undefined) {
+      refineTraitPresetSaveBodyForPublish(row.save, ctx, ['save'])
+    }
+  })
 
 export const deathBurstDraftSchema = z
   .object({
     ...idField,
     preset: z.literal('death-burst'),
-    saveAbility: abilitySchema.optional(),
-    dc: z.number().optional(),
-    emanationFeet: z.number().optional(),
-    effects: z.unknown().optional(),
-    outcomes: z.unknown().optional(),
+    save: traitPresetSaveBodyDraftSchema.optional(),
     ...traitPresetNameOverrideField,
     ...entryProvenanceField,
   })
   .superRefine((row, ctx) => {
-    const effects = Array.isArray(row.effects) ? row.effects : []
-    const outcomes = Array.isArray(row.outcomes) ? row.outcomes : []
-    if (effects.length > 0) refineTraitPresetSaveDamageEffectsOnly(effects, ctx)
+    if (row.save === undefined) return
+    const effects = Array.isArray(row.save.effects) ? row.save.effects : []
+    const outcomes = Array.isArray(row.save.outcomes) ? row.save.outcomes : []
+    if (effects.length > 0) refineTraitPresetSaveDamageEffectsOnly(effects, ctx, ['save'])
     if (effects.length > 0 && outcomes.length > 0) {
-      refineSaveDamageLinkage({ effects, outcomes }, ctx)
+      refineSaveDamageLinkage({ effects, outcomes }, ctx, ['save'])
     }
   })
 

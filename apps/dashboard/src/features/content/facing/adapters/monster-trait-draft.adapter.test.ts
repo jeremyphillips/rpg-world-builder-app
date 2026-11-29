@@ -35,27 +35,29 @@ const CONFIGURABLE_TRAIT_PREVIEW_FILLERS: Partial<Record<string, Record<string, 
   stench: { radius: 10 },
   'difficult-terrain-aura': { emanationFeet: 10 },
   'death-burst': {
-    saveAbility: 'dex',
-    dc: 11,
-    emanationFeet: 10,
-    effects: [
-      {
-        id: 'fire',
-        kind: 'damage',
-        roll: { dice: { count: 2, faces: 6 } },
-        damageType: 'fire',
-      },
-    ],
-    outcomes: [
-      {
-        result: 'failed-save',
-        effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
-      },
-      {
-        result: 'successful-save',
-        effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
-      },
-    ],
+    save: {
+      saveAbility: 'dex',
+      dc: 11,
+      emanationFeet: 10,
+      effects: [
+        {
+          id: 'fire',
+          kind: 'damage',
+          roll: { dice: { count: 2, faces: 6 } },
+          damageType: 'fire',
+        },
+      ],
+      outcomes: [
+        {
+          result: 'failed-save',
+          effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
+        },
+        {
+          result: 'successful-save',
+          effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
+        },
+      ],
+    },
   },
 }
 
@@ -77,6 +79,7 @@ const PREVIEW_READY_WITH_DEFAULTS_ONLY = new Set<string>([
   'aura-of-authority',
   'fear-aura',
   'amphibiousness',
+  'death-burst',
 ])
 
 function rulesPreviewReady(row: Record<string, unknown>): boolean {
