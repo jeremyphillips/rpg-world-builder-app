@@ -37,7 +37,14 @@ describe('preset family registration', () => {
         id: 'probe-family',
         label: 'Probe Family',
         generic: { description: CUSTOM_CONFIGURATION_LABEL, initialConfig: {} },
-        presets: [{ id: 'bad', label: 'Bad', initialConfig: { a: 1, unexpected: true } }],
+        presets: [
+          {
+            id: 'bad',
+            label: 'Bad',
+            // @ts-expect-error — exercises runtime unknown-key rejection
+            initialConfig: { a: 1, unexpected: true },
+          },
+        ],
       }),
     ).toThrow(/unknown key/i)
   })

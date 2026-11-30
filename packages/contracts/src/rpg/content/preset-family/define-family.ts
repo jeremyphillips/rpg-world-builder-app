@@ -1,3 +1,5 @@
+import type { z } from 'zod'
+
 import { AcquisitionSelection } from './acquisition-selection'
 import {
   parseDraftConfigForRegistration,
@@ -6,6 +8,8 @@ import {
 import type {
   DefinitionFamilySchemas,
   FlatRecognizedPresetRegistration,
+  ParsedDraftConfig,
+  ParsedPublishConfig,
   PresetFamilyPreset,
   PresetFamilyRegistration,
 } from './preset-family-types'
@@ -19,20 +23,33 @@ import {
 
 export const CUSTOM_CONFIGURATION_LABEL = 'Custom configuration'
 
-export type DefineFamilyPresetInput<TId extends string> = {
+type PublishInputForSchemas<TSchemas extends DefinitionFamilySchemas | undefined> =
+  TSchemas extends DefinitionFamilySchemas ? z.input<TSchemas['publishSchema']> : unknown
+
+type DraftInputForSchemas<TSchemas extends DefinitionFamilySchemas | undefined> =
+  TSchemas extends DefinitionFamilySchemas ? z.input<TSchemas['draftSchema']> : unknown
+
+export type DefineFamilyPresetInput<TId extends string, TPublishInput = unknown> = {
   id: TId
   label: string
-  initialConfig: unknown
+  initialConfig: TPublishInput
 }
 
-export type DefineFamilyInput<TPresetId extends string> = {
+export type DefineFamilyInput<
+  TPresetId extends string,
+  TDraftInput = unknown,
+  TPublishInput = unknown,
+> = {
   id: string
   label: string
   generic: {
     description: string
-    initialConfig: unknown
+    initialConfig: TDraftInput
   }
-  presets: readonly [DefineFamilyPresetInput<TPresetId>, ...DefineFamilyPresetInput<TPresetId>[]]
+  presets: readonly [
+    DefineFamilyPresetInput<TPresetId, TPublishInput>,
+    ...DefineFamilyPresetInput<TPresetId, TPublishInput>[],
+  ]
 }
 
 export type PresetFamilyHandle<TPresetId extends string> = {
@@ -73,15 +90,36 @@ export function buildPresetFamilyHandle<TPresetId extends string>(
   }
 }
 
-export type MechanicalDefinitionWithFamilies<TPresetId extends string> = {
+export type MechanicalDefinitionWithFamilies<
+  TPresetId extends string,
+  TSchemas extends DefinitionFamilySchemas | undefined = undefined,
+> = {
   readonly id: string
   readonly label: string
-  defineFamily(input: DefineFamilyInput<TPresetId>): PresetFamilyHandle<TPresetId>
-  defineRecognizedPreset(input: { id: string; label: string; initialConfig: unknown }): {
+  defineFamily(
+    input: DefineFamilyInput<
+      TPresetId,
+      DraftInputForSchemas<TSchemas>,
+      PublishInputForSchemas<TSchemas>
+    >,
+  ): PresetFamilyHandle<TPresetId>
+  defineRecognizedPreset(input: {
+    id: string
+    label: string
+    initialConfig: PublishInputForSchemas<TSchemas>
+  }): {
     id: string
     label: string
     selection(): AcquisitionSelection
   }
+}
+
+type MechanicalDefinitionBaseInput = {
+  namespace: MechanicalDefinitionNamespace
+  id: string
+  label: string
+  acquisitionTarget: AcquisitionSelection['payload']['target']
+  hosts: readonly CreatureTraitTemplateHost[]
 }
 
 const MECHANICAL_SCHEMAS_REQUIRED_MESSAGE =
@@ -97,14 +135,9 @@ function requireMechanicalDefinitionSchemas(
   return schemas
 }
 
-export function createMechanicalDefinition<TPresetId extends string>(definition: {
-  namespace: MechanicalDefinitionNamespace
-  id: string
-  label: string
-  schemas?: DefinitionFamilySchemas
-  acquisitionTarget: AcquisitionSelection['payload']['target']
-  hosts: readonly CreatureTraitTemplateHost[]
-}): MechanicalDefinitionWithFamilies<TPresetId> {
+function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
+  definition: MechanicalDefinitionBaseInput & { schemas?: DefinitionFamilySchemas | undefined },
+): MechanicalDefinitionWithFamilies<TPresetId, typeof definition.schemas> {
   registerMechanicalDefinition({
     namespace: definition.namespace,
     definitionId: definition.id,
@@ -139,7 +172,7 @@ export function createMechanicalDefinition<TPresetId extends string>(definition:
             schemas.publishSchema,
             preset.initialConfig,
             `Preset "${preset.id}" on family "${input.id}"`,
-          ) as unknown as PresetFamilyPreset<TPresetId>['publishConfig'],
+          ) as ParsedPublishConfig,
         }
       })
       const registration: PresetFamilyRegistration<TPresetId> = {
@@ -151,7 +184,7 @@ export function createMechanicalDefinition<TPresetId extends string>(definition:
             schemas.draftSchema,
             input.generic.initialConfig,
             `Generic option on family "${input.id}"`,
-          ) as unknown as import('./preset-family-types').ParsedDraftConfig,
+          ) as ParsedDraftConfig,
         },
         presets,
       }
@@ -168,7 +201,7 @@ export function createMechanicalDefinition<TPresetId extends string>(definition:
           schemas.publishSchema,
           input.initialConfig,
           `Flat preset "${input.id}" on "${definition.id}"`,
-        ) as unknown as import('./preset-family-types').ParsedPublishConfig,
+        ) as ParsedPublishConfig,
       }
       registerFlatPreset(definition.namespace, definition.id, registration)
       return {
@@ -184,4 +217,27 @@ export function createMechanicalDefinition<TPresetId extends string>(definition:
       }
     },
   }
+}
+
+export function createMechanicalDefinition<TPresetId extends string>(
+  definition: MechanicalDefinitionBaseInput & { schemas?: undefined },
+): MechanicalDefinitionWithFamilies<TPresetId, undefined>
+
+export function createMechanicalDefinition<
+  TPresetId extends string,
+  TPublishSchema extends z.ZodType,
+  TDraftSchema extends z.ZodType,
+>(
+  definition: MechanicalDefinitionBaseInput & {
+    schemas: { publishSchema: TPublishSchema; draftSchema: TDraftSchema }
+  },
+): MechanicalDefinitionWithFamilies<
+  TPresetId,
+  { publishSchema: TPublishSchema; draftSchema: TDraftSchema }
+>
+
+export function createMechanicalDefinition<TPresetId extends string>(
+  definition: MechanicalDefinitionBaseInput & { schemas?: DefinitionFamilySchemas | undefined },
+): MechanicalDefinitionWithFamilies<TPresetId, DefinitionFamilySchemas | undefined> {
+  return buildMechanicalDefinitionWithFamilies<TPresetId>(definition)
 }

@@ -6,6 +6,7 @@ import {
   type DefineFamilyPresetInput,
   type PresetFamilyHandle,
 } from '../preset-family/define-family'
+import type { z } from 'zod'
 import {
   naturalWeaponPresetDraftSchema,
   naturalWeaponPresetPublishSchema,
@@ -52,10 +53,11 @@ const NATURAL_ATTACK_PRESET_IDS = Object.keys(NATURAL_ATTACK_DAMAGE_TYPE) as [
 ]
 
 type NaturalAttackPresetId = NaturalAttackVocabularyPresetId
+type NaturalWeaponPresetPublishInput = z.input<typeof naturalWeaponPresetPublishSchema>
 
 function buildNaturalAttackFamilyPresets(): [
-  DefineFamilyPresetInput<NaturalAttackPresetId>,
-  ...DefineFamilyPresetInput<NaturalAttackPresetId>[],
+  DefineFamilyPresetInput<NaturalAttackPresetId, NaturalWeaponPresetPublishInput>,
+  ...DefineFamilyPresetInput<NaturalAttackPresetId, NaturalWeaponPresetPublishInput>[],
 ] {
   const rows = NATURAL_ATTACK_PRESET_IDS.map((presetId) => {
     const entry = getActionVocabularyEntry(presetId)
@@ -72,7 +74,7 @@ function buildNaturalAttackFamilyPresets(): [
         damage: DEFAULT_NATURAL_DAMAGE,
         damageType: NATURAL_ATTACK_DAMAGE_TYPE[presetId],
       },
-    } satisfies DefineFamilyPresetInput<NaturalAttackPresetId>
+    } satisfies DefineFamilyPresetInput<NaturalAttackPresetId, NaturalWeaponPresetPublishInput>
   })
   const [first, ...rest] = rows
   if (!first) throw new Error('Natural Attack family requires at least one preset.')

@@ -6,8 +6,8 @@ import {
   getCreatureTraitAliases,
   getCreatureTraitSearchTerms,
   getCreatureTraitTemplate,
+  getRegisteredPresetFamilyHandle,
   isSenseCreatureTraitTemplateId,
-  lightSensitivityFamily,
   listCreatureTraitTemplatesForRuleset,
 } from '@rpg/contracts'
 
@@ -159,6 +159,8 @@ export function speciesTraitAcquisitionOptions(input: {
       readiness,
     })
     if (templateId === 'light-sensitivity' && !isSense) {
+      const lightSensitivityFamily = getRegisteredPresetFamilyHandle('light-sensitivity')
+      if (!lightSensitivityFamily) continue
       items.push(
         ...buildPresetFamilyFlatOptions({
           family: lightSensitivityFamily,

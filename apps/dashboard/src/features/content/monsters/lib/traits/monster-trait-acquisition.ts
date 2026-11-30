@@ -10,7 +10,6 @@ import {
   getCreatureTraitVocabularyEntry,
   getPresetFamily,
   getRegisteredPresetFamilyHandle,
-  lightSensitivityFamily,
   type CreatureTraitVocabularyId,
 } from '@rpg/contracts'
 
@@ -85,6 +84,8 @@ export function monsterTraitTemplateAcquisitionOptions(
       occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
     })
     if (templateId === 'light-sensitivity') {
+      const lightSensitivityFamily = getRegisteredPresetFamilyHandle('light-sensitivity')
+      if (!lightSensitivityFamily) return []
       return [
         buildPresetFamilyNestedOption({
           family: lightSensitivityFamily,
