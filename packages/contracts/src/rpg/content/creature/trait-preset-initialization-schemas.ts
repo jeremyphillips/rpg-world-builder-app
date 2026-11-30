@@ -46,19 +46,16 @@ function underlyingObject(schema: z.ZodType): z.ZodObject<z.ZodRawShape> | undef
   return undefined
 }
 
-function shapeSubset(
-  shape: Record<string, z.ZodType>,
-  fields: Record<string, true>,
-): Record<string, z.ZodType> {
-  const subset: Record<string, z.ZodType> = {}
-  for (const key of Object.keys(fields)) {
-    const field = shape[key]
-    if (!field) {
-      throw new Error(`Trait preset schema is missing mechanical field "${key}".`)
-    }
-    subset[key] = field
-  }
-  return subset
+function shapeSubset(shape: z.ZodRawShape, fields: Record<string, true>): z.ZodRawShape {
+  return Object.fromEntries(
+    Object.keys(fields).map((key) => {
+      const field = shape[key]
+      if (!field) {
+        throw new Error(`Trait preset schema is missing mechanical field "${key}".`)
+      }
+      return [key, field] as const
+    }),
+  )
 }
 
 function pickTraitPresetMechanicalSchemas(
@@ -74,8 +71,8 @@ function pickTraitPresetMechanicalSchemas(
     )
   }
   return {
-    publishSchema: z.object(shapeSubset(publishObject.shape, fields)).strict(),
-    draftSchema: z.object(shapeSubset(draftObject.shape, fields)).strict(),
+    publishSchema: z.object(shapeSubset(publishObject.shape as z.ZodRawShape, fields)).strict(),
+    draftSchema: z.object(shapeSubset(draftObject.shape as z.ZodRawShape, fields)).strict(),
   }
 }
 
