@@ -20,8 +20,10 @@ function storedAction(action: MonsterActionDraftRow) {
 describe('monster save action round trip', () => {
   it('keeps the breath resolution when only the name changes', () => {
     const created = createMonsterActionFromAcquisition({
-      type: 'preset',
-      presetId: 'breath-weapon',
+      type: 'family',
+      familyId: 'breath-weapon',
+      generic: false,
+      presetId: 'fire-breath',
     })
     const renamed = { ...created, name: 'Frost Breath' }
     const loaded = storedAction(created)
@@ -34,8 +36,10 @@ describe('monster save action round trip', () => {
 
   it('changes only the damage type that was edited', () => {
     const created = createMonsterActionFromAcquisition({
-      type: 'preset',
-      presetId: 'breath-weapon',
+      type: 'family',
+      familyId: 'breath-weapon',
+      generic: false,
+      presetId: 'fire-breath',
     })
     if (created.kind !== 'save') throw new Error('expected save action')
     const resolution = created.resolution

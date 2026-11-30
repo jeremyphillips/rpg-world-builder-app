@@ -13,3 +13,8 @@ export const NATURAL_ATTACK_DAMAGE_TYPE = {
 } as const
 
 export type NaturalAttackVocabularyPresetId = keyof typeof NATURAL_ATTACK_DAMAGE_TYPE
+
+export const NATURAL_ATTACK_PRESET_IDS = Object.keys(NATURAL_ATTACK_DAMAGE_TYPE) as [
+  NaturalAttackVocabularyPresetId,
+  ...NaturalAttackVocabularyPresetId[],
+]

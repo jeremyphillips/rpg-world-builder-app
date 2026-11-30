@@ -17,6 +17,7 @@ export {
   isRegisteredFlatPreset,
   listPresetFamilies,
   listRegisteredDefinitions,
+  listRegisteredFamilyPresetIds,
   registerMechanicalDefinition,
   type CreatureTraitTemplateHost,
   type ListRegisteredDefinitionsFilter,
@@ -40,9 +41,6 @@ export {
   parsePublishConfigForRegistration,
 } from './strict-registration-parse'
 export {
-  MONSTER_TRAIT_FAMILY_BY_DEFINITION_ID,
-  MONSTER_TRAIT_FAMILY_DEFINITION_IDS,
-  MONSTER_TRAIT_FAMILY_PRESET_IDS,
   amphibiousnessFamily,
   damageAbsorptionFamily,
   damageAuraFamily,

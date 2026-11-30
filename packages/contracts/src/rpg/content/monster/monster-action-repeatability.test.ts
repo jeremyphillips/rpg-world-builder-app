@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
+import '../mechanical-definition-registrations'
 import { formatFieldMessage } from '../../../validation/define-message'
 import {
   acquisitionStateForItem,

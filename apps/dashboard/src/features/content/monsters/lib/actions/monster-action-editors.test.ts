@@ -1,4 +1,8 @@
-import { ACTION_PRESET_IDS, formatResolutionTargetFromParts, getActionPreset } from '@rpg/contracts'
+import {
+  formatResolutionTargetFromParts,
+  getPresetFamily,
+  NATURAL_ATTACK_PRESET_IDS,
+} from '@rpg/contracts'
 import {
   flattenSelectFieldOptions,
   resolveFieldConfigPrimaryName,
@@ -68,9 +72,10 @@ describe('monster action acquisition', () => {
   })
 
   it('seeds every attack-roll preset without properties or a limit', () => {
-    for (const presetId of ACTION_PRESET_IDS) {
-      const preset = getActionPreset(presetId)
-      if (preset?.mechanics !== 'attack-roll') continue
+    const family = getPresetFamily('monster-action', 'natural-weapon', 'natural-attack')
+    for (const presetId of NATURAL_ATTACK_PRESET_IDS) {
+      const presetRow = family?.presets.find((row) => row.id === presetId)
+      expect(presetRow).toBeDefined()
       const action = createMonsterActionFromAcquisition({
         type: 'family',
         familyId: 'natural-attack',
@@ -81,9 +86,9 @@ describe('monster action acquisition', () => {
         kind: 'natural-weapon',
         familyId: 'natural-attack',
         recognizedPresetId: presetId,
-        form: preset.defaults.naturalForm,
-        damageType: preset.defaults.damageType,
-        mode: preset.defaults.mode,
+        form: presetRow?.publishConfig.form,
+        damageType: presetRow?.publishConfig.damageType,
+        mode: presetRow?.publishConfig.mode,
         reach: 5,
         damage: { dice: { count: 1, faces: 6 } },
       })

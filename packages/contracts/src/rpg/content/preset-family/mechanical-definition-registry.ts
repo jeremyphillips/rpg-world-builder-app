@@ -162,6 +162,15 @@ export function listPresetFamilies(
   return [...families.values()]
 }
 
+export function listRegisteredFamilyPresetIds(
+  namespace: MechanicalDefinitionNamespace,
+  definitionId: string,
+  familyId: string,
+): readonly string[] {
+  const family = getPresetFamily(namespace, definitionId, familyId)
+  return family?.presets.map((row) => row.id) ?? []
+}
+
 export function isRegisteredFamily(
   namespace: MechanicalDefinitionNamespace,
   definitionId: string,

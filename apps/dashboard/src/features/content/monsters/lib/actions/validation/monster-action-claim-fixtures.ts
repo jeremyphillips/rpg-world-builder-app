@@ -1,4 +1,8 @@
-import { ACTION_PRESET_IDS, monsterSectionAllowsPreset } from '@rpg/contracts'
+import {
+  monsterSectionAllowsPreset,
+  NATURAL_ATTACK_PRESET_IDS,
+  type ActionPresetId,
+} from '@rpg/contracts'
 import { collectTabbedFormResolverItems, type FormIssue } from '@rpg/ui/form'
 import { collectIssueClaimReport, toRegisteredFormShape } from '@rpg/ui/form/test-utils'
 import type { FieldValues } from 'react-hook-form'
@@ -60,9 +64,17 @@ const CREATE_CHOICES: CreatableMonsterActionChoice[] = [
   { type: 'create', kind: 'spell', spellAcquisition: 'primary' },
   { type: 'create', kind: 'spell', spellAcquisition: 'standalone' },
   { type: 'family', familyId: 'natural-attack', generic: true },
-  ...ACTION_PRESET_IDS.filter((presetId) => monsterSectionAllowsPreset('actions', presetId)).map(
-    (presetId) => ({ type: 'preset' as const, presetId }),
-  ),
+  ...NATURAL_ATTACK_PRESET_IDS.filter((presetId) =>
+    monsterSectionAllowsPreset('actions', presetId),
+  ).map((presetId) => ({
+    type: 'family' as const,
+    familyId: 'natural-attack' as const,
+    generic: false as const,
+    presetId,
+  })),
+  ...(['constrict', 'multiattack'] as const satisfies readonly ActionPresetId[])
+    .filter((presetId) => monsterSectionAllowsPreset('actions', presetId))
+    .map((presetId) => ({ type: 'preset' as const, presetId })),
 ]
 
 export function monsterActionChoices(): CreatableMonsterActionChoice[] {

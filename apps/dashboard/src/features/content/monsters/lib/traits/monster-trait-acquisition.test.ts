@@ -5,7 +5,7 @@ import {
   CREATURE_TRAIT_VOCABULARY_ENTRIES,
   CREATURE_TRAIT_VOCABULARY_IDS,
   getCreatureTraitSearchTerms,
-  MONSTER_TRAIT_FAMILY_DEFINITION_IDS,
+  listPresetFamilies,
 } from '@rpg/contracts'
 import { familyAcquisitionItemId } from '../../../lib/acquisition'
 
@@ -25,7 +25,7 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
   it('lists every registered monster preset under its vocabulary group, then custom', () => {
     for (const presetId of CREATURE_TRAIT_VOCABULARY_IDS.filter((id) => !templateOverlap.has(id))) {
       const entry = CREATURE_TRAIT_VOCABULARY_ENTRIES[presetId]
-      if (MONSTER_TRAIT_FAMILY_DEFINITION_IDS.has(presetId)) {
+      if (listPresetFamilies('creature-trait', presetId).length > 0) {
         const family = items.find(
           (item) => isButtonDropdownFamilyItem(item) && item.label === entry.label,
         )

@@ -172,16 +172,6 @@ function registerFamily<TPresetId extends string>(input: {
   return definition.defineFamily(input.family)
 }
 
-export const MONSTER_TRAIT_FAMILY_DEFINITION_IDS = new Set([
-  'amphibiousness',
-  'damage-absorption',
-  'damage-aura',
-  'flexible-form',
-  'elemental-form',
-  'death-burst',
-  'grapple-damage',
-])
-
 export const amphibiousnessFamily = registerFamily({
   definitionId: 'amphibiousness',
   label: 'Amphibiousness',
@@ -334,42 +324,3 @@ export const grappleDamageFamily = registerFamily({
     presets: [{ id: 'barbed-hide', label: 'Barbed Hide', initialConfig: GRAPPLE_DAMAGE_GENERIC }],
   },
 })
-
-export const MONSTER_TRAIT_FAMILY_BY_DEFINITION_ID: Record<string, PresetFamilyHandle<string>> = {
-  amphibiousness: amphibiousnessFamily,
-  'damage-absorption': damageAbsorptionFamily,
-  'damage-aura': damageAuraFamily,
-  'flexible-form': flexibleFormFamily,
-  'elemental-form': elementalFormFamily,
-  'death-burst': deathBurstFamily,
-  'grapple-damage': grappleDamageFamily,
-}
-
-export const MONSTER_TRAIT_FAMILY_PRESET_IDS: Readonly<
-  Record<string, readonly { presetId: string; label: string }[]>
-> = {
-  amphibiousness: [
-    { presetId: 'amphibious', label: 'Amphibious' },
-    { presetId: 'limited-amphibiousness', label: 'Limited Amphibiousness' },
-  ],
-  'damage-absorption': [
-    { presetId: 'fire-absorption', label: 'Fire Absorption' },
-    { presetId: 'lightning-absorption', label: 'Lightning Absorption' },
-    { presetId: 'acid-absorption', label: 'Acid Absorption' },
-  ],
-  'damage-aura': [
-    { presetId: 'fire-aura', label: 'Fire Aura' },
-    { presetId: 'heat-aura', label: 'Heat Aura' },
-  ],
-  'flexible-form': [
-    { presetId: 'amorphous', label: 'Amorphous' },
-    { presetId: 'compression', label: 'Compression' },
-  ],
-  'elemental-form': [
-    { presetId: 'air-form', label: 'Air Form' },
-    { presetId: 'water-form', label: 'Water Form' },
-    { presetId: 'fire-form', label: 'Fire Form' },
-  ],
-  'death-burst': [{ presetId: 'death-throes', label: 'Death Throes' }],
-  'grapple-damage': [{ presetId: 'barbed-hide', label: 'Barbed Hide' }],
-}

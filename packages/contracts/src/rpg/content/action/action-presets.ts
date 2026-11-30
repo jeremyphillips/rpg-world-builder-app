@@ -1,84 +1,16 @@
-import type { Ability } from '../../vocab/ability'
-import {
-  ACTION_VOCABULARY_ENTRIES,
-  type ActionVocabularyId,
-} from '../../vocab/action/action-vocabulary'
-import type { NaturalAttackForm } from '../../vocab/action/natural-attack-form'
 import type { EffectResolution } from '../lib/resolution/schema'
 import { effectResolutionSchema } from '../lib/resolution/schema'
 import { nextResolutionEffectId } from '../lib/resolution/resolution-effect-id-alloc'
-import { NATURAL_ATTACK_DAMAGE_TYPE } from './natural-attack-preset-damage-types'
 import { buildDamageBreathResolution } from './save-breath-initialization'
+import type { NaturalAttackVocabularyPresetId } from './natural-attack-preset-damage-types'
 
-export type ActionPresetDcSource =
-  | { kind: 'ability'; ability: Ability; proficient: boolean }
-  | {
-      kind: 'spellcasting'
-      castingAbility: { kind: 'ability'; ability: Ability } | { kind: 'shared'; entryId: string }
-    }
-
-const DEFAULT_NATURAL_DAMAGE = { dice: { count: 1, faces: 6 } } as const
-
-export const ACTION_PRESET_MECHANICS = ['attack-roll', 'saving-throw', 'sequence'] as const
-
-export type ActionPresetMechanics = (typeof ACTION_PRESET_MECHANICS)[number]
-
-type AttackRollPreset = {
-  vocabularyId: ActionVocabularyId
-  mechanics: 'attack-roll'
-  defaults: {
-    naturalForm: NaturalAttackForm
-    damageType: string
-    mode: 'melee'
-    reach: 5
-    damage: { dice: { count: 1; faces: 6 } }
-  }
-}
-
-type SavingThrowPreset = {
-  vocabularyId: ActionVocabularyId
-  mechanics: 'saving-throw'
-  rulesets?: readonly string[]
-  defaults: {
-    resolution: EffectResolution
-    dcSource: ActionPresetDcSource
-    limitedUse?: { kind: 'recharge'; minRoll: number }
-  }
-}
-
-type SequencePreset = {
-  vocabularyId: ActionVocabularyId
-  mechanics: 'sequence'
-  defaults: { steps: [] }
-}
-
-export type ActionPreset = AttackRollPreset | SavingThrowPreset | SequencePreset
-
-function naturalAttackPreset(
-  vocabularyId: keyof typeof NATURAL_ATTACK_DAMAGE_TYPE,
-): AttackRollPreset {
-  const entry = ACTION_VOCABULARY_ENTRIES[vocabularyId]
-  if (!entry.naturalForm) {
-    throw new Error(`Natural attack preset ${vocabularyId} is missing a form.`)
-  }
-  return {
-    vocabularyId,
-    mechanics: 'attack-roll',
-    defaults: {
-      naturalForm: entry.naturalForm,
-      damageType: NATURAL_ATTACK_DAMAGE_TYPE[vocabularyId],
-      mode: 'melee',
-      reach: 5,
-      damage: DEFAULT_NATURAL_DAMAGE,
-    },
-  }
-}
+export type ActionPresetId = NaturalAttackVocabularyPresetId | 'constrict' | 'multiattack'
 
 const CONSTRICT_EFFECT_ID = nextResolutionEffectId([], () => 'a91e4c33-0d58-4f6b-b2e1-7c4d8a0e5f16')
 
 export const BREATH_WEAPON_RESOLUTION = buildDamageBreathResolution('fire')
 
-export const CONSTRICT_RESOLUTION = effectResolutionSchema.parse({
+export const CONSTRICT_RESOLUTION: EffectResolution = effectResolutionSchema.parse({
   selectionMode: 'targets',
   target: {
     count: 1,
@@ -111,50 +43,3 @@ export const CONSTRICT_RESOLUTION = effectResolutionSchema.parse({
     },
   ],
 })
-
-export const ACTION_PRESET_ENTRIES = {
-  bite: naturalAttackPreset('bite'),
-  claw: naturalAttackPreset('claw'),
-  slam: naturalAttackPreset('slam'),
-  gore: naturalAttackPreset('gore'),
-  ram: naturalAttackPreset('ram'),
-  sting: naturalAttackPreset('sting'),
-  tail: naturalAttackPreset('tail'),
-  talons: naturalAttackPreset('talons'),
-  tentacle: naturalAttackPreset('tentacle'),
-  rend: naturalAttackPreset('rend'),
-  'breath-weapon': {
-    vocabularyId: 'breath-weapon',
-    mechanics: 'saving-throw',
-    defaults: {
-      resolution: BREATH_WEAPON_RESOLUTION,
-      dcSource: { kind: 'ability', ability: 'con', proficient: true },
-      limitedUse: { kind: 'recharge', minRoll: 5 },
-    },
-  },
-  constrict: {
-    vocabularyId: 'constrict',
-    mechanics: 'saving-throw',
-    rulesets: ['srd-cc-5.2.1'],
-    defaults: {
-      resolution: CONSTRICT_RESOLUTION,
-      dcSource: { kind: 'ability', ability: 'str', proficient: true },
-    },
-  },
-  multiattack: {
-    vocabularyId: 'multiattack',
-    mechanics: 'sequence',
-    defaults: { steps: [] },
-  },
-} as const satisfies Record<string, ActionPreset>
-
-export type ActionPresetId = keyof typeof ACTION_PRESET_ENTRIES
-
-export const ACTION_PRESET_IDS = Object.keys(ACTION_PRESET_ENTRIES) as [
-  ActionPresetId,
-  ...ActionPresetId[],
-]
-
-export function getActionPreset(id: string): ActionPreset | undefined {
-  return ACTION_PRESET_ENTRIES[id as ActionPresetId]
-}

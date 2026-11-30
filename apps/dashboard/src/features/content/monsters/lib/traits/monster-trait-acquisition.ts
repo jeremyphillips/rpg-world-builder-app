@@ -8,9 +8,9 @@ import {
   getCreatureTraitSearchTerms,
   getCreatureTraitTemplate,
   getCreatureTraitVocabularyEntry,
+  getPresetFamily,
+  getRegisteredPresetFamilyHandle,
   lightSensitivityFamily,
-  MONSTER_TRAIT_FAMILY_BY_DEFINITION_ID,
-  MONSTER_TRAIT_FAMILY_PRESET_IDS,
   type CreatureTraitVocabularyId,
 } from '@rpg/contracts'
 
@@ -117,9 +117,13 @@ function monsterTraitFamilyAcquisitionOption(input: {
   definitionId: string
   traits: readonly { id: string; definitionId?: string; familyId?: string }[]
 }): AcquisitionFamilyOption | undefined {
-  const family = MONSTER_TRAIT_FAMILY_BY_DEFINITION_ID[input.definitionId]
-  const presetRows = MONSTER_TRAIT_FAMILY_PRESET_IDS[input.definitionId]
-  if (!family || !presetRows) return undefined
+  const familyRegistration = getPresetFamily(
+    'creature-trait',
+    input.definitionId,
+    input.definitionId,
+  )
+  const family = getRegisteredPresetFamilyHandle(input.definitionId)
+  if (!familyRegistration || !family) return undefined
   const entry = getCreatureTraitVocabularyEntry(input.definitionId)
   const label = family.label
   const occurrenceMessage = input.traits.some(
@@ -135,7 +139,7 @@ function monsterTraitFamilyAcquisitionOption(input: {
     groupId: entry?.group ?? 'combat',
     genericDescription: entry?.description ?? label,
     presetDescription: entry?.description ?? label,
-    presetIds: presetRows.map((row) => row.presetId),
+    presetIds: familyRegistration.presets.map((row) => row.id),
     searchTerms: getCreatureTraitSearchTerms(input.definitionId),
     aliases: getCreatureTraitAliases(input.definitionId),
     availability,

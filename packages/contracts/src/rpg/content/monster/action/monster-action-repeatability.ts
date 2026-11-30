@@ -1,4 +1,5 @@
-import { getActionPreset, type ActionPresetId } from '../../action/action-presets'
+import type { ActionPresetId } from '../../action/action-presets'
+import { getPresetFamily } from '../../preset-family/mechanical-definition-registry'
 import { isPrimarySpellcastingAction } from '../spell-casting-source'
 import { monsterActionOccurrenceMessages } from './monster-action-occurrence-messages'
 import {
@@ -283,9 +284,12 @@ function acquisitionStateForNaturalPreset(
 ): AcquisitionItemState {
   const presetId = naturalAttackPresetIdFromItemId(itemId)
   if (!presetId) return {}
-  const preset = getActionPreset(presetId)
-  if (preset?.mechanics !== 'attack-roll') return {}
-  const existing = findNaturalByForm(sections, preset.defaults.naturalForm)
+  const family = getPresetFamily('monster-action', 'natural-weapon', 'natural-attack')
+  const presetRow = family?.presets.find((row) => row.id === presetId)
+  if (!presetRow) return {}
+  const form = presetRow.publishConfig.form
+  if (typeof form !== 'string') return {}
+  const existing = findNaturalByForm(sections, form)
   return existing?.id
     ? { disabled: true, note: monsterActionOccurrenceMessages.naturalFormDuplicate() }
     : {}
