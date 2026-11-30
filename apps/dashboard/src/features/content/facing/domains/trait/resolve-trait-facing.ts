@@ -120,6 +120,9 @@ function resolveMonsterTemplateTraitDraftFacing(input: {
     templateId?: string
     config?: unknown
     details?: string
+    familyId?: string
+    recognizedPresetId?: string
+    nameOverride?: string
   }
   monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
 }): FacingResolution {
@@ -128,9 +131,12 @@ function resolveMonsterTemplateTraitDraftFacing(input: {
     kind: 'template' as const,
     id: input.row.id,
     templateId,
+    familyId: input.row.familyId,
+    recognizedPresetId: input.row.recognizedPresetId,
+    nameOverride: input.row.nameOverride,
     config: mergeCreatureTraitTemplateConfig(templateId, input.row.config),
     details: input.row.details,
-  }
+  } satisfies ContentTrait
   return resolveTraitFacing(trait, monsterTraitFacingHost(input))
 }
 

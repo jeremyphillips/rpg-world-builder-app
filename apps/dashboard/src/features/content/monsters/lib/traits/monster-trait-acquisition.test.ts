@@ -67,15 +67,22 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
     expect(items.some((item) => item.id === 'preset:acid-absorption')).toBe(false)
   })
 
-  it('indexes template aliases for light sensitivity search', () => {
+  it('indexes template aliases on light sensitivity family rows', () => {
     const templateItems = monsterTraitAcquisitionDropdownItems({
       traits: [],
       templateIds: ['light-sensitivity'],
     })
-    const light = templateItems.find((item) => item.id === 'template:light-sensitivity')
-    expect(light?.aliases).toEqual(
+    expect(templateItems.find((item) => item.id === 'template:light-sensitivity')).toBeUndefined()
+    const sunlight = templateItems.find((item) => item.label === 'Sunlight Sensitivity')
+    expect(sunlight?.aliases).toEqual(
       expect.arrayContaining(['Sunlight Sensitivity', 'Sunlight Weakness']),
     )
+    expect(
+      parseMonsterTraitAcquisitionId('family:light-sensitivity:preset:sunlight-sensitivity'),
+    ).toEqual({
+      type: 'family',
+      acquisitionId: 'family:light-sensitivity:preset:sunlight-sensitivity',
+    })
   })
 
   it('indexes curated search terms instead of add-menu descriptions', () => {

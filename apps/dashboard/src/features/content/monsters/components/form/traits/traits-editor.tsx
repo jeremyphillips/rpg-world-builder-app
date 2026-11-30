@@ -23,6 +23,7 @@ import { monsterTraitRowResolveFields } from '../../../lib/monster-master-detail
 import { resolveMonsterTraitRowTitleConfig } from '../../../lib/traits/monster-trait-row-title'
 import { useMonsterTraitFacingHost } from '../../../../facing/use-monster-trait-facing-host'
 import { defaultCreatureTraitPresetConfig } from '@rpg/contracts'
+import { createDraftRowFromAcquisitionId } from '../../../../lib/acquisition'
 import type { MonsterFormValues } from '../../../lib/monster-form-values'
 
 export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
@@ -138,6 +139,13 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
           }
           const choice = parseMonsterTraitAcquisitionId(id)
           if (!choice) return
+          if (choice.type === 'family') {
+            const row = createDraftRowFromAcquisitionId(choice.acquisitionId, createMonsterRowId())
+            if (row) {
+              editor.appendRow(row)
+            }
+            return
+          }
           if (choice.type === 'custom') {
             editor.appendRow(makeItemDefaults())
             return

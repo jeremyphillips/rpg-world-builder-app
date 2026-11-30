@@ -13,6 +13,7 @@ import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../lib/species-trait-form-labels'
 import { createSpeciesTraitRowTitleConfig } from '../lib/species-trait-row-title'
 import { traitItemDefaultValues } from '../lib/species-trait-form-values'
 import { useSpeciesTraitFacingHost } from '../../facing/use-species-trait-facing-host'
+import { createDraftRowFromAcquisitionId } from '../../lib/acquisition'
 import { useSpeciesTraitAcquisition } from './species-trait-add-menu'
 
 const TRAITS_FIELD_NAME = 'traits'
@@ -58,6 +59,18 @@ export function SpeciesTraitsTab({ formCtx }: SpeciesTraitsTabProps) {
     onAcquire: (choice) => {
       if (choice.type === 'custom') {
         editor.appendRow(makeItemDefaults())
+        return
+      }
+      if (choice.type === 'family') {
+        const traitId = defaultTemplateTraitId('light-sensitivity')
+        const row = createDraftRowFromAcquisitionId(choice.acquisitionId, traitId)
+        if (row) {
+          editor.appendRow({
+            ...makeItemDefaults(),
+            ...row,
+            templateId: 'light-sensitivity',
+          })
+        }
         return
       }
       const traitId = defaultTemplateTraitId(choice.templateId)

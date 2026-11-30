@@ -124,6 +124,8 @@ function templateTraitFromFormRow(
     kind: 'template',
     id: row.id,
     templateId,
+    ...(row.familyId ? { familyId: row.familyId } : {}),
+    ...(row.recognizedPresetId ? { recognizedPresetId: row.recognizedPresetId } : {}),
     ...(parsedConfig?.success ? { config: parsedConfig.data } : {}),
     details: row.details || undefined,
     ...unavailableFlag(available),

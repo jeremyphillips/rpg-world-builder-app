@@ -73,7 +73,7 @@ export function resolveMasterDetailRowTitle<TRow>(
   }
 
   const trimmed = storedTrim(readStoredField(ctx.row, binding.editField))
-  const derived = binding.identity.name
+  const derived = binding.derivedIdentity?.name ?? binding.identity.name
   const resolvedTitle = trimmed || derived
 
   if (binding.editField === 'name' && binding.identity.source === 'authored') {
@@ -91,6 +91,7 @@ export function resolveMasterDetailRowTitle<TRow>(
         placeholder: derived,
         ...(allowInitial ? { initialEdit: true } : {}),
         ...(trimmed && binding.resetLabel ? { resetLabel: binding.resetLabel } : {}),
+        ...(binding.detachLabel ? { detachLabel: binding.detachLabel } : {}),
       },
     }
   }
@@ -105,6 +106,7 @@ export function resolveMasterDetailRowTitle<TRow>(
       fallback: derived,
       placeholder: derived,
       ...(trimmed && binding.resetLabel ? { resetLabel: binding.resetLabel } : {}),
+      ...(binding.detachLabel ? { detachLabel: binding.detachLabel } : {}),
     },
   }
 }

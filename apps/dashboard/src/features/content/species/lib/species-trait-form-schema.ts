@@ -34,6 +34,8 @@ function traitRowObjectSchema<Kind extends z.ZodType>(kindSchema: Kind) {
     nameOverride: z.string().optional(),
     details: z.string().optional(),
     templateId: z.string().min(1).optional(),
+    familyId: z.string().min(1).optional(),
+    recognizedPresetId: z.string().min(1).optional(),
     config: z
       .object({
         uses: z

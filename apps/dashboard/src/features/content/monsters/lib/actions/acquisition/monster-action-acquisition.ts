@@ -1,7 +1,9 @@
 import {
   ACTION_PRESET_IDS,
   DEFAULT_RESOLUTION_TARGET,
-  actionPresetIdentityFromLegacyPresetId,
+  CUSTOM_CONFIGURATION_LABEL,
+  breathWeaponFamily,
+  constrictRecognizedPreset,
   getActionPreset,
   naturalAttackFamily,
   getActionVocabularyEntry,
@@ -43,6 +45,10 @@ import type { ButtonDropdownItem } from '@rpg/ui'
 import {
   type AcquisitionAvailabilityFacts,
   type AcquisitionOption,
+  buildPresetFamilyFlatOptions,
+  familyAcquisitionItemId,
+  parseFamilyAcquisitionItemId,
+  resolvePresetFamilyAcquisitionSelection,
   resolveAcquisitionAvailability,
   toAcquisitionDropdownItem,
 } from '../../../../lib/acquisition'
@@ -72,6 +78,7 @@ export type MonsterActionAcquisitionChoice =
   | { type: 'natural'; presetId: ActionPresetId }
   | { type: 'other-natural' }
   | { type: 'preset'; presetId: ActionPresetId }
+  | { type: 'family'; familyId: string; generic: boolean; presetId?: string }
   | {
       type: 'create'
       kind: 'attack' | 'special' | 'save' | 'shape-shift' | 'leap' | 'teleport' | 'take-actions'
@@ -181,12 +188,23 @@ function parsePrefixedAcquisitionId(id: string): MonsterActionAcquisitionChoice 
   return undefined
 }
 
+function familyAcquisitionChoice(id: string): MonsterActionAcquisitionChoice | undefined {
+  const parsed = parseFamilyAcquisitionItemId(id)
+  if (!parsed) return undefined
+  return parsed.generic
+    ? { type: 'family', familyId: parsed.familyId, generic: true }
+    : { type: 'family', familyId: parsed.familyId, generic: false, presetId: parsed.presetId }
+}
+
 export function parseMonsterActionAcquisitionId(
   id: string,
 ): MonsterActionAcquisitionChoice | undefined {
-  return Object.hasOwn(EXACT_ACQUISITION_CHOICES, id)
-    ? EXACT_ACQUISITION_CHOICES[id]
-    : parsePrefixedAcquisitionId(id)
+  if (Object.hasOwn(EXACT_ACQUISITION_CHOICES, id)) {
+    return EXACT_ACQUISITION_CHOICES[id]
+  }
+  const family = familyAcquisitionChoice(id)
+  if (family) return family
+  return parsePrefixedAcquisitionId(id)
 }
 
 function availabilityFactsFromOption(
@@ -324,6 +342,7 @@ export function monsterActionAcquisitionItems(input: {
         specialMenuRank(left.presetId) - specialMenuRank(right.presetId) ||
         left.index - right.index,
     )
+    .filter(({ presetId }) => presetId !== 'breath-weapon')
     .map(({ presetId }) => {
       const preset = getActionPreset(presetId)
       const vocabulary = preset ? getActionVocabularyEntry(preset.vocabularyId) : undefined
@@ -343,6 +362,22 @@ export function monsterActionAcquisitionItems(input: {
         availability: { status: 'available' as const },
       }
     })
+  const breathVocabulary = getActionPreset('breath-weapon')
+  const breathDescription = breathVocabulary
+    ? (getActionVocabularyEntry(breathVocabulary.vocabularyId)?.description ?? '')
+    : kindDescription('save')
+  const breathFamilyRows = monsterSectionAllowsPreset(input.section ?? 'actions', 'breath-weapon')
+    ? buildPresetFamilyFlatOptions({
+        family: breathWeaponFamily,
+        groupId: 'special',
+        genericDescription: breathWeaponFamily.label,
+        presetDescription: breathDescription,
+        presetIds: ['fire-breath', 'lightning-breath'],
+        searchTerms: breathVocabulary
+          ? getActionVocabularySearchTerms(breathVocabulary.vocabularyId)
+          : [],
+      })
+    : []
   const weaponsAllowed = input.section === undefined || input.section === 'actions'
   return applyAcquisitionPolicies(
     [
@@ -362,15 +397,17 @@ export function monsterActionAcquisitionItems(input: {
             },
             ...natural,
             {
-              id: 'natural:other',
-              label: 'Other natural attack',
+              id: familyAcquisitionItemId('natural-attack', 'generic'),
+              label: CUSTOM_CONFIGURATION_LABEL,
               groupId: 'natural' as const,
+              classification: naturalAttackFamily.label,
               description: { status: 'ready', text: kindDescription('natural-weapon') },
               availability: { status: 'available' },
             },
           ]
         : []),
       ...special,
+      ...breathFamilyRows,
       ...movement,
       ...generalAcquisitionItems(input.section),
     ] as AcquisitionOption[],
@@ -470,28 +507,14 @@ function draftFromPreset(presetId: ActionPresetId): MonsterActionDraftRow {
   if (!preset) {
     throw new Error(`Unknown action preset: ${presetId}`)
   }
-  const identity = actionPresetIdentityFromLegacyPresetId(presetId)
-  if (preset.mechanics === 'attack-roll') {
-    return {
-      id,
-      kind: 'natural-weapon',
-      ...identity,
-      form: preset.defaults.naturalForm,
-      damageType: preset.defaults.damageType,
-      mode: preset.defaults.mode,
-      reach: preset.defaults.reach,
-      damage: { ...preset.defaults.damage },
-    }
+  if (presetId === 'breath-weapon') {
+    return breathWeaponFamily.preset('fire-breath').createDraft(id) as MonsterActionDraftRow
   }
-  if (preset.mechanics === 'saving-throw') {
-    return {
-      id,
-      kind: 'save',
-      ...identity,
-      dcSource: preset.defaults.dcSource,
-      resolution: preset.defaults.resolution,
-      ...(preset.defaults.limitedUse ? { limitedUse: preset.defaults.limitedUse } : {}),
-    }
+  if (preset.mechanics === 'attack-roll') {
+    return naturalAttackFamily.preset(presetId as never).createDraft(id) as MonsterActionDraftRow
+  }
+  if (presetId === 'constrict') {
+    return constrictRecognizedPreset.selection().createDraft(id) as MonsterActionDraftRow
   }
   return {
     id,
@@ -606,6 +629,16 @@ export function createMonsterActionFromAcquisition(
   const id = createMonsterRowId()
   if (choice.type === 'weapon-entry') {
     return { id, kind: 'weapon', equipmentEntryId: choice.entryId } as MonsterActionDraftRow
+  }
+  if (choice.type === 'family') {
+    const selection = resolvePresetFamilyAcquisitionSelection(
+      choice.familyId,
+      choice.generic ? 'generic' : { presetId: choice.presetId ?? '' },
+    )
+    if (!selection) {
+      throw new Error(`Unknown preset family acquisition: ${JSON.stringify(choice)}`)
+    }
+    return selection.createDraft(id) as MonsterActionDraftRow
   }
   if (choice.type === 'natural' || choice.type === 'preset') return draftFromPreset(choice.presetId)
   if (choice.type === 'other-natural') {

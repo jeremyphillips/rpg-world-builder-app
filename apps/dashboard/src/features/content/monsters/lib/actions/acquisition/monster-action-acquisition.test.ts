@@ -18,6 +18,9 @@ import type { MonsterActionDraftRow } from '../monster-action-presets'
 import type { FormCastingSections } from '../../casting/spellcasting-sources.lib'
 import type { ActionPresetId } from '@rpg/contracts'
 
+import { CUSTOM_CONFIGURATION_LABEL } from '@rpg/contracts'
+import { familyAcquisitionItemId } from '../../../../lib/acquisition'
+
 import {
   MONSTER_ACTION_ACQUISITION_GROUPS,
   createActionDraft,
@@ -203,19 +206,32 @@ describe('monster action acquisition presentation', () => {
       actionIds: [],
     })
     expect(createReactionActionDraft('reference', {})).not.toHaveProperty('name')
-    expect(items.find((item) => item.id === 'natural:other')?.metadata).toBe(
-      MONSTER_ACTION_KIND_ENTRIES['natural-weapon'].description,
+    const genericNatural = items.find(
+      (item) => item.id === familyAcquisitionItemId('natural-attack', 'generic'),
     )
+    expect(genericNatural).toMatchObject({
+      label: CUSTOM_CONFIGURATION_LABEL,
+      classification: 'Natural Attack',
+      metadata: MONSTER_ACTION_KIND_ENTRIES['natural-weapon'].description,
+    })
   })
 
   it('lists Multiattack first and keeps natural-attack damage types', () => {
     const special = items.filter((item) => item.groupId === 'special').map((item) => item.label)
-    expect(special.slice(0, 3)).toEqual(['Multiattack', 'Constrict', 'Breath Weapon'])
+    expect(special.slice(0, 5)).toEqual([
+      'Multiattack',
+      'Constrict',
+      CUSTOM_CONFIGURATION_LABEL,
+      'Fire Breath',
+      'Lightning Breath',
+    ])
     expect(items.find((item) => item.id === 'preset:multiattack')).toMatchObject({
       metadata: MONSTER_ACTION_KIND_ENTRIES.multiattack.description,
     })
     expect(items.find((item) => item.id === 'preset:constrict')?.metadata).toBeTruthy()
-    expect(items.find((item) => item.id === 'preset:breath-weapon')?.metadata).toBeTruthy()
+    expect(
+      items.find((item) => item.id === 'family:breath-weapon:preset:fire-breath'),
+    ).toBeDefined()
     expect(items.find((item) => item.id === 'natural:bite')).toMatchObject({
       classification: 'Piercing',
       metadata: expect.stringContaining('teeth'),
@@ -234,6 +250,18 @@ describe('monster action acquisition presentation', () => {
       type: 'preset',
       presetId: 'multiattack',
     })
+    expect(parseMonsterActionAcquisitionId('family:breath-weapon:generic')).toEqual({
+      type: 'family',
+      familyId: 'breath-weapon',
+      generic: true,
+    })
+    const genericBreath = createMonsterActionFromAcquisition({
+      type: 'family',
+      familyId: 'breath-weapon',
+      generic: true,
+    })
+    expect(genericBreath).toMatchObject({ kind: 'save', familyId: 'breath-weapon' })
+    expect(genericBreath).not.toHaveProperty('recognizedPresetId')
   })
 })
 

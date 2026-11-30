@@ -9,4 +9,6 @@ export type MasterDetailInlineTitle = {
   initialEdit?: boolean
   /** Overflow label while an override is stored. */
   resetLabel?: string
+  /** Clears recognizedPresetId on pilot preset families. */
+  detachLabel?: string
 }

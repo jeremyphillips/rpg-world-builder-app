@@ -3,15 +3,18 @@ import {
   CREATURE_TRAIT_GROUPS,
   CREATURE_TRAIT_VOCABULARY_IDS,
   creatureTraitTemplateOccurrenceMessage,
-  getCreatureTraitGroupEntry,
   getCreatureTraitAliases,
+  getCreatureTraitGroupEntry,
   getCreatureTraitSearchTerms,
   getCreatureTraitTemplate,
   getCreatureTraitVocabularyEntry,
+  lightSensitivityFamily,
   type CreatureTraitVocabularyId,
 } from '@rpg/contracts'
 
 import {
+  buildPresetFamilyFlatOptions,
+  parseFamilyAcquisitionItemId,
   type AcquisitionOption,
   resolveAcquisitionAvailability,
   toAcquisitionDropdownItem,
@@ -37,12 +40,14 @@ export type MonsterTraitAcquisitionGroupId =
 
 export type MonsterTraitAcquisitionChoice =
   | { type: 'preset'; presetId: CreatureTraitVocabularyId }
+  | { type: 'family'; acquisitionId: string }
   | { type: 'custom' }
 
 export function parseMonsterTraitAcquisitionId(
   id: string,
 ): MonsterTraitAcquisitionChoice | undefined {
   if (id === MONSTER_TRAIT_CUSTOM_ID) return { type: 'custom' }
+  if (parseFamilyAcquisitionItemId(id)) return { type: 'family', acquisitionId: id }
   if (id.startsWith('preset:')) {
     const presetId = id.slice('preset:'.length)
     if (!getCreatureTraitVocabularyEntry(presetId)) return undefined
@@ -51,20 +56,43 @@ export function parseMonsterTraitAcquisitionId(
   return undefined
 }
 
+function templateOccurrenceTaken(
+  traits: readonly { templateId?: string; familyId?: string }[],
+  templateId: string,
+): boolean {
+  if (templateId === 'light-sensitivity') {
+    return traits.some(
+      (trait) => trait.templateId === 'light-sensitivity' || trait.familyId === 'light-sensitivity',
+    )
+  }
+  return traits.some((trait) => trait.templateId === templateId)
+}
+
 export function monsterTraitTemplateAcquisitionOptions(
   templateIds: readonly string[],
-  traits: readonly { templateId?: string }[],
+  traits: readonly { templateId?: string; familyId?: string }[],
 ): AcquisitionOption[] {
-  const seenTemplates = new Set(
-    traits.flatMap((trait) => (trait.templateId ? [trait.templateId] : [])),
-  )
-
   return templateIds.flatMap((templateId) => {
     const template = getCreatureTraitTemplate(templateId)
     if (!template) return []
-    const occurrenceMessage = seenTemplates.has(templateId)
+    const occurrenceMessage = templateOccurrenceTaken(traits, templateId)
       ? creatureTraitTemplateOccurrenceMessage(template.label)
       : undefined
+    const availability = resolveAcquisitionAvailability({
+      occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
+    })
+    if (templateId === 'light-sensitivity') {
+      return buildPresetFamilyFlatOptions({
+        family: lightSensitivityFamily,
+        groupId: TEMPLATE_GROUP_ID,
+        genericDescription: template.description,
+        presetDescription: template.description,
+        presetIds: ['light-sensitivity', 'sunlight-sensitivity', 'sunlight-weakness'],
+        searchTerms: getCreatureTraitSearchTerms(templateId),
+        aliases: getCreatureTraitAliases(templateId),
+        availability,
+      })
+    }
     return [
       {
         id: `template:${templateId}`,
@@ -74,9 +102,7 @@ export function monsterTraitTemplateAcquisitionOptions(
         search: { includeSupporting: false as const },
         searchTerms: getCreatureTraitSearchTerms(templateId),
         aliases: getCreatureTraitAliases(templateId),
-        availability: resolveAcquisitionAvailability({
-          occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
-        }),
+        availability,
       },
     ]
   })

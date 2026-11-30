@@ -309,6 +309,8 @@ const monsterTemplateTraitDraftMemberSchema = z.object({
   kind: z.literal('template'),
   id: z.string().min(1),
   templateId: z.string().min(1).optional(),
+  familyId: z.string().min(1).optional(),
+  recognizedPresetId: z.string().min(1).optional(),
   config: z.unknown().optional(),
   nameOverride: z.preprocess(
     (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),

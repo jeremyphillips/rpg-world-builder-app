@@ -15,8 +15,12 @@ import {
 import type { ContentFormCtx } from '../lib/forms/registry/content-form-registry'
 import { masterDetailUnnamedItemTitle } from '../lib/master-detail/master-detail-constants'
 import type { MasterDetailItemNounTerm } from '../lib/master-detail/master-detail-item-noun'
-import { MONSTER_DEFINED_FORM_DISPLAY_FALLBACK } from '../monsters/lib/monster-form-labels'
-import { MONSTER_USE_DEFAULT_NAME_LABEL } from '../monsters/lib/monster-form-labels'
+import {
+  MONSTER_DEFINED_FORM_DISPLAY_FALLBACK,
+  MONSTER_USE_DEFAULT_NAME_LABEL,
+  MONSTER_USE_FAMILY_NAME_LABEL,
+} from '../monsters/lib/monster-form-labels'
+import { rowRecognizedPresetDetachable } from './content-row-detach.lib'
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
@@ -60,6 +64,10 @@ function authoredOrdinalName(ordinal: number, itemNoun: MasterDetailItemNounTerm
   )
 }
 
+function pilotFamilyDetachLabel(row: unknown): string | undefined {
+  return rowRecognizedPresetDetachable(row) ? MONSTER_USE_FAMILY_NAME_LABEL : undefined
+}
+
 function monsterTraitBinding(
   row: unknown,
   env: {
@@ -87,6 +95,9 @@ function monsterTraitBinding(
       kind: 'template' as const,
       id: typeof row.id === 'string' ? row.id : 'row',
       templateId: row.templateId,
+      familyId: typeof row.familyId === 'string' ? row.familyId : undefined,
+      recognizedPresetId:
+        typeof row.recognizedPresetId === 'string' ? row.recognizedPresetId : undefined,
       config: mergeCreatureTraitTemplateConfig(
         row.templateId,
         'config' in row ? row.config : undefined,
@@ -97,6 +108,7 @@ function monsterTraitBinding(
       identity: resolveTraitDisplayName(trait),
       editField: 'nameOverride',
       resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
+      detachLabel: pilotFamilyDetachLabel(row),
     }
   }
   const storedName = isRecord(row) && typeof row.name === 'string' ? row.name.trim() : ''
@@ -177,8 +189,10 @@ function monsterActionBinding(
   const display: ResolvedDisplayName = stored ? { name: stored, source: 'override' } : identity
   return {
     identity: display,
+    derivedIdentity: identity,
     editField: 'name',
     resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
+    detachLabel: pilotFamilyDetachLabel(row),
   }
 }
 
@@ -201,15 +215,21 @@ function speciesTraitBinding(row: unknown, index: number): ContentRowIdentityBin
       kind: 'template' as const,
       id: typeof row.id === 'string' ? row.id : 'row',
       templateId: row.templateId,
+      familyId: typeof row.familyId === 'string' ? row.familyId : undefined,
+      recognizedPresetId:
+        typeof row.recognizedPresetId === 'string' ? row.recognizedPresetId : undefined,
       config: mergeCreatureTraitTemplateConfig(
         row.templateId,
         'config' in row ? row.config : undefined,
       ),
       nameOverride: typeof row.nameOverride === 'string' ? row.nameOverride : undefined,
     } satisfies ContentTrait
+    const hasFamily = isRecord(row) && typeof row.familyId === 'string'
     return {
       identity: resolveTraitDisplayName(trait),
-      editField: null,
+      editField: hasFamily ? 'nameOverride' : null,
+      resetLabel: hasFamily ? MONSTER_USE_DEFAULT_NAME_LABEL : undefined,
+      detachLabel: pilotFamilyDetachLabel(row),
     }
   }
   const override = typeof row.nameOverride === 'string' ? row.nameOverride.trim() : ''

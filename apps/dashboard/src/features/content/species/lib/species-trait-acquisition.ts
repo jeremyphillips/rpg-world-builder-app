@@ -3,17 +3,22 @@ import {
   creatureTraitTemplateOccurrenceMessage,
   creatureTraitTemplateSenseId,
   DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE,
+  getCreatureTraitAliases,
+  getCreatureTraitSearchTerms,
   getCreatureTraitTemplate,
   isSenseCreatureTraitTemplateId,
+  lightSensitivityFamily,
   listCreatureTraitTemplatesForRuleset,
 } from '@rpg/contracts'
 
 import type { LabelDescriptionActiveVocabulary } from '@/features/vocabulary'
 import {
+  buildPresetFamilyFlatOptions,
+  parseFamilyAcquisitionItemId,
   type AcquisitionOption,
   resolveAcquisitionAvailability,
   toAcquisitionDropdownItem,
-} from '@/features/content'
+} from '../../lib/acquisition'
 import { CREATURE_TRAIT_CUSTOM_DESCRIPTION } from '../../lib/creature-traits/creature-trait-custom-description'
 import { CREATURE_TRAIT_CUSTOM_ITEM_ID } from '../../lib/creature-traits/creature-trait-add-menu'
 import type { TraitRowForm } from './species-trait-form-schema'
@@ -28,6 +33,7 @@ export const SPECIES_SENSE_MISSING_DESCRIPTION_MESSAGE = 'This sense has no voca
 
 export type SpeciesTraitAcquisitionChoice =
   | { type: 'template'; templateId: string }
+  | { type: 'family'; acquisitionId: string }
   | { type: 'custom' }
 
 function senseIdInTraitRow(trait: TraitRowForm): string | undefined {
@@ -50,6 +56,14 @@ function existingTraitIndexForTemplate(
   traits: readonly TraitRowForm[],
   templateId: string,
 ): number {
+  if (templateId === 'light-sensitivity') {
+    return traits.findIndex(
+      (trait) =>
+        trait.kind === 'template' &&
+        (trait.templateId === 'light-sensitivity' ||
+          (trait as { familyId?: string }).familyId === 'light-sensitivity'),
+    )
+  }
   return traits.findIndex((trait) => trait.kind === 'template' && trait.templateId === templateId)
 }
 
@@ -140,15 +154,31 @@ export function speciesTraitAcquisitionOptions(input: {
         ? { message: base.availability.message }
         : undefined
 
+    const availability = resolveAcquisitionAvailability({
+      occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
+      readiness,
+    })
+    if (templateId === 'light-sensitivity' && !isSense) {
+      items.push(
+        ...buildPresetFamilyFlatOptions({
+          family: lightSensitivityFamily,
+          groupId,
+          genericDescription: template.description,
+          presetDescription: template.description,
+          presetIds: ['light-sensitivity', 'sunlight-sensitivity', 'sunlight-weakness'],
+          searchTerms: getCreatureTraitSearchTerms(templateId),
+          aliases: getCreatureTraitAliases(templateId),
+          availability,
+        }),
+      )
+      continue
+    }
     items.push({
       id: `template:${templateId}`,
       label: template.label,
       groupId,
       description: base.description,
-      availability: resolveAcquisitionAvailability({
-        occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
-        readiness,
-      }),
+      availability,
     })
   }
 
@@ -173,6 +203,7 @@ export function parseSpeciesTraitAcquisitionId(
   id: string,
 ): SpeciesTraitAcquisitionChoice | undefined {
   if (id === CREATURE_TRAIT_CUSTOM_ITEM_ID) return { type: 'custom' }
+  if (parseFamilyAcquisitionItemId(id)) return { type: 'family', acquisitionId: id }
   if (id.startsWith('template:')) {
     const templateId = id.slice('template:'.length)
     return templateId ? { type: 'template', templateId } : undefined

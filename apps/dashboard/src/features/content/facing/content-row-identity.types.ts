@@ -15,7 +15,10 @@ export type ContentRowEditField = 'name' | 'nameOverride'
 
 export type ContentRowIdentityBinding = {
   identity: ResolvedDisplayName
+  /** Preset or definition label when identity is an override. */
+  derivedIdentity?: ResolvedDisplayName
   editField: ContentRowEditField | null
   resetLabel?: string
+  detachLabel?: string
   allowInitialEditOnAdd?: boolean
 }
