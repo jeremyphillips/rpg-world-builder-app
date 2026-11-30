@@ -87,16 +87,19 @@ export function buildPresetFamilyFlatOptions(input: {
     aliases: input.aliases,
     availability: sharedAvailability,
   }
-  const presetRows = input.presetIds.map((presetId) => ({
-    id: familyAcquisitionItemId(input.family.id, { presetId }),
-    label: input.family.getPresetLabel(presetId) ?? presetId,
-    groupId: input.groupId,
-    description: { status: 'ready' as const, text: input.presetDescription },
-    search: { includeSupporting: false as const },
-    searchTerms: input.searchTerms ?? [],
-    aliases: input.aliases,
-    availability: sharedAvailability,
-  }))
+  const presetRows = input.presetIds.map((presetId) => {
+    const label = input.family.getPresetLabel(presetId) ?? presetId
+    return {
+      id: familyAcquisitionItemId(input.family.id, { presetId }),
+      label,
+      groupId: input.groupId,
+      description: { status: 'ready' as const, text: input.presetDescription },
+      search: { includeSupporting: false as const },
+      searchTerms: [...(input.searchTerms ?? []), presetId, label],
+      aliases: input.aliases,
+      availability: sharedAvailability,
+    }
+  })
   return [genericRow, ...presetRows]
 }
 

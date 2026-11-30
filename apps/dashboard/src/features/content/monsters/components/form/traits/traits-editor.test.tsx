@@ -20,6 +20,7 @@ import {
 } from '../../../lib/monster-form-values'
 import { monsterFormDef } from '../../../lib/monster-form-def'
 import { resolveTraitStatBlockRulesFacingForFormRow } from '../../../lib/presentation/resolve-trait-stat-block-rules-facing'
+import { monsterTraitTemplateAcquisitionOptions } from '../../../lib/traits/monster-trait-acquisition'
 import { MonsterTraitsEditor } from './traits-editor'
 
 function Host({
@@ -159,7 +160,7 @@ describe('MonsterTraitsEditor', () => {
 
     expect(payloads[1]?.[SYSTEM_OVERLAY_INTENT_FIELD]).toMatchObject({
       set: { name: 'Renamed Kobold Warrior' },
-      collections: { traits: { reset: true } },
+      collections: { traits: { removedIds: [homebrewId] } },
     })
     expect(entity.seedRowIdsByPath.traits).not.toContain(homebrewId)
     expect(ctx.persistedIdentityRowIdsByPath.traits).toContain(homebrewId)
@@ -185,12 +186,16 @@ describe('MonsterTraitsEditor', () => {
     expect(screen.getByRole('menuitem', { name: /Damage Absorption/ })).toBeInTheDocument()
   })
 
-  it('finds light sensitivity template from the Sunlight Weakness alias', async () => {
-    const user = userEvent.setup()
-    render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
-    await user.click(screen.getByRole('button', { name: 'Add' }))
-    await user.type(screen.getByRole('searchbox', { name: 'Search traits…' }), 'Sunlight Weakness')
-    expect(screen.getByRole('menuitem', { name: 'Sunlight Weakness' })).toBeInTheDocument()
+  it('exposes Sunlight Weakness as a flat light-sensitivity family preset in acquisition', () => {
+    const options = monsterTraitTemplateAcquisitionOptions(['light-sensitivity'], [])
+    expect(options.map((item) => item.label)).toEqual(
+      expect.arrayContaining([
+        'Custom configuration',
+        'Light Sensitivity',
+        'Sunlight Sensitivity',
+        'Sunlight Weakness',
+      ]),
+    )
   })
 
   it('finds Flyby from its discovery description', async () => {
@@ -211,9 +216,10 @@ describe('MonsterTraitsEditor', () => {
     expect(preview).toHaveTextContent('Flyby')
     expect(preview).toHaveTextContent(/The owl doesn't provoke an Opportunity Attack/)
 
+    await user.keyboard('{Escape}')
     await user.click(screen.getByRole('button', { name: 'Add' }))
     await user.click(screen.getByRole('menuitem', { name: /Custom trait/ }))
-    expect(screen.getByRole('textbox', { name: 'Name' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Rules text' })).toBeInTheDocument()
     expect(screen.queryByText('Preview')).not.toBeInTheDocument()
   })
 
@@ -234,7 +240,8 @@ describe('MonsterTraitsEditor', () => {
     expect(preview).toHaveTextContent('Legendary Resistance (4/Day, or 5/Day in Lair)')
     expect(preview).toHaveTextContent('fails a saving throw')
     const listRow = screen.getByRole('button', { current: true })
-    expect(listRow).toHaveTextContent('Legendary Resistance (4/Day)')
+    expect(listRow).toHaveTextContent('Legendary Resistance')
+    expect(listRow).not.toHaveTextContent('4/Day')
   })
 
   it('lists kobold seed light sensitivity as Sunlight Sensitivity with hydrated roll targets', async () => {
@@ -275,6 +282,8 @@ describe('MonsterTraitsEditor', () => {
         kind: 'template',
         id: 'ls',
         templateId: 'light-sensitivity',
+        familyId: 'light-sensitivity',
+        recognizedPresetId: 'sunlight-sensitivity',
         config: { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] },
       },
     ]
@@ -589,7 +598,7 @@ describe('form value lifecycle (reproduce-mounted)', () => {
         definitionId: 'grapple-damage',
         relationships: ['grappling'],
         damageTypeId: 'fire',
-        damageRoll: { dice: { count: 2, faces: 6 } },
+        damageRoll: { dice: { count: 2 } },
       },
     ]
     const facing = resolveMonsterTraitDraftFacing({
