@@ -69,19 +69,21 @@ const APPROVED_DESCRIPTIONS = {
 describe('formatCreatureTrait', () => {
   it('does not format pack tactics from the preset path', () => {
     const subject = formatMonsterStatBlockSubject('Hell Hound')
-    expect(formatCreatureTrait({ subject, trait: { preset: 'pack-tactics' } })).toBeUndefined()
+    expect(
+      formatCreatureTrait({ subject, trait: { definitionId: 'pack-tactics' } }),
+    ).toBeUndefined()
   })
 
   it('keeps the majority attack-roll and opportunity-attack wording', () => {
     expect(
       formatCreatureTrait({
-        trait: { preset: 'flyby' },
+        trait: { definitionId: 'flyby' },
         subject: formatMonsterStatBlockSubject('Owl'),
       })?.sentence,
     ).toContain('an Opportunity Attack')
     expect(
       formatCreatureTrait({
-        trait: { preset: 'agile' },
+        trait: { definitionId: 'agile' },
         subject: formatMonsterStatBlockSubject('Rat'),
       })?.sentence,
     ).toContain('an Opportunity Attack')
@@ -89,14 +91,14 @@ describe('formatCreatureTrait', () => {
 
   it('keeps the wave 1 fixture sentences', () => {
     const subject = formatMonsterStatBlockSubject('Djinni')
-    expect(formatCreatureTrait({ subject, trait: { preset: 'wishes' } })?.sentence).toBe(
+    expect(formatCreatureTrait({ subject, trait: { definitionId: 'wishes' } })?.sentence).toBe(
       "The djinni has a 30 percent chance of knowing the Wish spell. If it knows it, it can cast it only on behalf of a non-genie creature who communicates a wish in a way it can understand. If it casts the spell for the creature, it suffers none of the spell's stress. Once it has cast it three times, it can't do so again for 365 days.",
     )
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Balor'),
         trait: {
-          preset: 'death-burst',
+          definitionId: 'death-burst',
           nameOverride: 'Death Throes',
           save: {
             saveAbility: 'dex',
@@ -149,13 +151,13 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Gibbering Mouther'),
-        trait: { preset: 'difficult-terrain-aura', emanationFeet: 10 },
+        trait: { definitionId: 'difficult-terrain-aura', emanationFeet: 10 },
       })?.sentence,
     ).toContain('Difficult Terrain')
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Cat'),
-        trait: { preset: 'jumper' },
+        trait: { definitionId: 'jumper' },
       })?.sentence,
     ).toBe(
       'The jump distance of the cat is determined using its Dexterity rather than its Strength.',
@@ -163,14 +165,16 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Pit Fiend'),
-        trait: { preset: 'fear-aura', emanationFeet: 20, dc: 21 },
+        trait: { definitionId: 'fear-aura', emanationFeet: 20, dc: 21 },
       })?.sentence,
     ).toContain("this creature's aura for 24 hours")
   })
 
   it('formats spider climb unconditionally without movement context', () => {
     const subject = formatMonsterStatBlockSubject('Swarm of Insects')
-    expect(formatCreatureTrait({ subject, trait: { preset: 'spider-climb' } })?.sentence).toBe(
+    expect(
+      formatCreatureTrait({ subject, trait: { definitionId: 'spider-climb' } })?.sentence,
+    ).toBe(
       'The swarm of insects can climb difficult surfaces, including along ceilings, without needing to make an ability check.',
     )
   })
@@ -188,7 +192,7 @@ describe('formatCreatureTrait', () => {
       const sampleSentence = getCreatureTraitPresetSentence(presetId, subjects[0]!)
       if (sampleSentence === undefined || sampleSentence === '') continue
       for (const subject of subjects) {
-        const formatted = formatCreatureTrait({ subject, trait: { preset: presetId } })
+        const formatted = formatCreatureTrait({ subject, trait: { definitionId: presetId } })
         expect(formatted?.name).toBe(CREATURE_TRAIT_VOCABULARY_ENTRIES[presetId].label)
         expect(
           formatted?.sentence.startsWith('The ') || formatted?.sentence.includes(subject),
@@ -222,13 +226,13 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject,
-        trait: { preset: 'hold-breath', count: 60, unit: 'minute' },
+        trait: { definitionId: 'hold-breath', count: 60, unit: 'minute' },
       })?.sentence,
     ).toBe('The hell hound can hold its breath for 1 hour.')
     expect(
       formatCreatureTrait({
         subject,
-        trait: { preset: 'illumination', radius: 20 },
+        trait: { definitionId: 'illumination', radius: 20 },
       })?.sentence,
     ).toBe(
       'The hell hound sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.',
@@ -236,18 +240,19 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject,
-        trait: { preset: 'standing-leap', longJump: 15 },
+        trait: { definitionId: 'standing-leap', longJump: 15 },
       })?.sentence,
     ).toBe(
       'With or without a running start, the hell hound can Long Jump up to 15 feet and High Jump up to 7.5 feet.',
     )
     expect(
-      formatCreatureTrait({ subject, trait: { preset: 'swarm', noun: 'bat' } })?.sentence,
+      formatCreatureTrait({ subject, trait: { definitionId: 'swarm', noun: 'bat' } })?.sentence,
     ).toBe(
       "The hell hound can occupy another creature's space and vice versa, and it can move through any opening large enough for a Tiny bat. It can't regain Hit Points or gain Temporary Hit Points.",
     )
     expect(
-      formatCreatureTrait({ subject, trait: { preset: 'regeneration', hitPoints: 10 } })?.sentence,
+      formatCreatureTrait({ subject, trait: { definitionId: 'regeneration', hitPoints: 10 } })
+        ?.sentence,
     ).toBe(
       'The hell hound regains 10 Hit Points at the start of each of its turns if it has at least 1 Hit Point.',
     )
@@ -255,7 +260,7 @@ describe('formatCreatureTrait', () => {
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Troll'),
         trait: {
-          preset: 'regeneration',
+          definitionId: 'regeneration',
           hitPoints: 15,
           regeneratesAtZeroHp: true,
           interruptedByDamageTypes: ['acid', 'fire'],
@@ -270,7 +275,7 @@ describe('formatCreatureTrait', () => {
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Troll'),
         trait: {
-          preset: 'regeneration',
+          definitionId: 'regeneration',
           hitPoints: 15,
           regeneratesAtZeroHp: true,
           interruptedByDamageTypes: [],
@@ -283,7 +288,7 @@ describe('formatCreatureTrait', () => {
       formatCreatureTrait({
         subject,
         trait: {
-          preset: 'regeneration',
+          definitionId: 'regeneration',
           hitPoints: 10,
           regeneratesAtZeroHp: false,
           interruptedByDamageTypes: ['cold'],
@@ -296,7 +301,7 @@ describe('formatCreatureTrait', () => {
       formatCreatureTrait({
         subject,
         trait: {
-          preset: 'regeneration',
+          definitionId: 'regeneration',
           hitPoints: 5,
           regeneratesAtZeroHp: true,
           interruptedByDamageTypes: ['acid', 'cold', 'fire'],
@@ -308,15 +313,15 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject,
-        trait: { preset: 'regeneration', regeneratesAtZeroHp: true },
+        trait: { definitionId: 'regeneration', regeneratesAtZeroHp: true },
       }),
     ).toBeUndefined()
-    expect(formatCreatureTrait({ subject, trait: { preset: 'swarm' } })).toBeUndefined()
+    expect(formatCreatureTrait({ subject, trait: { definitionId: 'swarm' } })).toBeUndefined()
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Giant Octopus'),
         trait: {
-          preset: 'water-breathing',
+          definitionId: 'water-breathing',
           outsideWaterBreathAmount: 1,
           outsideWaterBreathUnit: 'hour',
         },
@@ -327,27 +332,29 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Hunter Shark'),
-        trait: { preset: 'water-breathing', outsideWaterBreathAmount: 1 },
+        trait: { definitionId: 'water-breathing', outsideWaterBreathAmount: 1 },
       })?.sentence,
     ).toBe('The hunter shark can breathe only underwater.')
     const boar = formatMonsterStatBlockSubject('Boar')
     expect(
-      formatCreatureTrait({ subject: boar, trait: { preset: 'bloodied-fury', attackScope: 'any' } })
-        ?.sentence,
+      formatCreatureTrait({
+        subject: boar,
+        trait: { definitionId: 'bloodied-fury', attackScope: 'any' },
+      })?.sentence,
     ).toBe('While Bloodied, the boar has Advantage on attack rolls.')
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Giant Boar'),
-        trait: { preset: 'bloodied-fury', attackScope: 'melee' },
+        trait: { definitionId: 'bloodied-fury', attackScope: 'melee' },
       })?.sentence,
     ).toBe('While Bloodied, the giant boar has Advantage on melee attack rolls.')
     expect(
-      formatCreatureTrait({ subject: boar, trait: { preset: 'ethereal-sight' } }),
+      formatCreatureTrait({ subject: boar, trait: { definitionId: 'ethereal-sight' } }),
     ).toBeUndefined()
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Phase Spider'),
-        trait: { preset: 'ethereal-sight', direction: 'both', sightRangeFeet: 60 },
+        trait: { definitionId: 'ethereal-sight', direction: 'both', sightRangeFeet: 60 },
       })?.sentence,
     ).toBe(
       'The phase spider can see 60 feet into the Ethereal Plane while on the Material Plane and vice versa.',
@@ -355,20 +362,20 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Green Hag'),
-        trait: { preset: 'mimicry', sounds: 'animal-and-humanoid', insightDc: 14 },
+        trait: { definitionId: 'mimicry', sounds: 'animal-and-humanoid', insightDc: 14 },
       })?.sentence,
     ).toContain('only with a successful DC 14 Wisdom (Insight) check')
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Raven'),
-        trait: { preset: 'mimicry', sounds: 'simple-heard', insightDc: 10 },
+        trait: { definitionId: 'mimicry', sounds: 'simple-heard', insightDc: 10 },
       })?.sentence,
     ).toContain('such as a whisper or chitter')
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Invisible Stalker'),
         trait: {
-          preset: 'elemental-form',
+          definitionId: 'elemental-form',
           occupiedSpace: 'enemy',
           passageWidth: { value: 1, unit: 'in' },
         },
@@ -378,7 +385,7 @@ describe('formatCreatureTrait', () => {
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Flesh Golem'),
         trait: {
-          preset: 'berserk',
+          definitionId: 'berserk',
           canBeCalmed: true,
           triggerDieFaces: 6,
           triggerOn: 6,
@@ -390,17 +397,17 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Efreeti'),
-        trait: { preset: 'elemental-restoration', element: 'fire' },
+        trait: { definitionId: 'elemental-restoration', element: 'fire' },
       })?.sentence,
     ).toContain('dissolves into ash')
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Ghast'),
-        trait: { preset: 'stench', dc: 10, radius: 5, successImmunity: true },
+        trait: { definitionId: 'stench', dc: 10, radius: 5, successImmunity: true },
       })?.sentence,
     ).toContain("this creature's Stench for 24 hours")
     expect(
-      formatCreatureTrait({ subject: boar, trait: { preset: 'stench', dc: 10 } }),
+      formatCreatureTrait({ subject: boar, trait: { definitionId: 'stench', dc: 10 } }),
     ).toBeUndefined()
   })
 })

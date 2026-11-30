@@ -82,13 +82,13 @@ describe('monsterTraitDetailFields', () => {
   })
 
   it('puts a fixed preset preview before the advisory without a name override field', () => {
-    const names = traitNames({ id: 'fly', preset: 'flyby' })
+    const names = traitNames({ id: 'fly', definitionId: 'flyby' })
     expect(names[0]).toBe(TRAIT_ROW_ADVISORY_DISPLAY)
     expect(names).toEqual([TRAIT_ROW_ADVISORY_DISPLAY, 'formAvailability'])
   })
 
   it('exposes death-burst save authoring fields', () => {
-    const names = traitNames({ id: 'burst', preset: 'death-burst' })
+    const names = traitNames({ id: 'burst', definitionId: 'death-burst' })
     expect(names).toContain('save')
     expect(names).toContain('save.saveAbility')
     expect(names).toContain('save.dc')
@@ -100,7 +100,7 @@ describe('monsterTraitDetailFields', () => {
   })
 
   it('keeps water-breathing duration behind the toggle until it is enabled', () => {
-    expect(traitNames({ id: 'water', preset: 'water-breathing' })).toEqual([
+    expect(traitNames({ id: 'water', definitionId: 'water-breathing' })).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
       'formAvailability',
       'outsideWaterBreathToggle',
@@ -108,7 +108,7 @@ describe('monsterTraitDetailFields', () => {
     expect(
       traitNames({
         id: 'water',
-        preset: 'water-breathing',
+        definitionId: 'water-breathing',
         outsideWaterBreathAmount: 1,
         outsideWaterBreathUnit: 'hour',
       }),

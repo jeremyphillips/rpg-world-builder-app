@@ -93,7 +93,7 @@ export function stripTraitPresetNameOverride(value: unknown): unknown {
 export const amphibiousnessSchema = z
   .object({
     ...idField,
-    preset: z.literal('amphibiousness'),
+    definitionId: z.literal('amphibiousness'),
     submersionCount: z.number().int().min(1).max(CREATURE_TRAIT_DURATION_MINUTE_MAX).optional(),
     submersionUnit: durationUnitField.optional(),
     ...traitPresetNameOverrideField,
@@ -105,7 +105,7 @@ export const amphibiousnessSchema = z
 
 export const amphibiousnessDraftSchema = z.object({
   ...idField,
-  preset: z.literal('amphibiousness'),
+  definitionId: z.literal('amphibiousness'),
   submersionCount: z.number().optional(),
   submersionUnit: z.string().optional(),
   ...traitPresetNameOverrideField,
@@ -114,7 +114,7 @@ export const amphibiousnessDraftSchema = z.object({
 
 export const difficultTerrainAuraSchema = z.object({
   ...idField,
-  preset: z.literal('difficult-terrain-aura'),
+  definitionId: z.literal('difficult-terrain-aura'),
   emanationFeet: feetDistanceField('Emanation distance', 5, 120),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -122,7 +122,7 @@ export const difficultTerrainAuraSchema = z.object({
 
 export const difficultTerrainAuraDraftSchema = z.object({
   ...idField,
-  preset: z.literal('difficult-terrain-aura'),
+  definitionId: z.literal('difficult-terrain-aura'),
   emanationFeet: z.number().optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -130,7 +130,7 @@ export const difficultTerrainAuraDraftSchema = z.object({
 
 export const damageAbsorptionSchema = z.object({
   ...idField,
-  preset: z.literal('damage-absorption'),
+  definitionId: z.literal('damage-absorption'),
   damageTypeId: damageTypeIdSchema,
   negateTriggeringDamage: z.literal(true).optional(),
   ...traitPresetNameOverrideField,
@@ -139,7 +139,7 @@ export const damageAbsorptionSchema = z.object({
 
 export const damageAbsorptionDraftSchema = z.object({
   ...idField,
-  preset: z.literal('damage-absorption'),
+  definitionId: z.literal('damage-absorption'),
   damageTypeId: z.string().optional(),
   negateTriggeringDamage: z.boolean().optional(),
   ...traitPresetNameOverrideField,
@@ -148,7 +148,7 @@ export const damageAbsorptionDraftSchema = z.object({
 
 export const runningLeapConfigurableSchema = z.object({
   ...idField,
-  preset: z.literal('running-leap'),
+  definitionId: z.literal('running-leap'),
   runningStartFeet: feetDistanceField(
     'Running start',
     5,
@@ -167,7 +167,7 @@ export const runningLeapConfigurableSchema = z.object({
 
 export const runningLeapConfigurableDraftSchema = z.object({
   ...idField,
-  preset: z.literal('running-leap'),
+  definitionId: z.literal('running-leap'),
   runningStartFeet: z.number().optional(),
   longJumpFeet: z.number().optional(),
   ...traitPresetNameOverrideField,
@@ -176,7 +176,7 @@ export const runningLeapConfigurableDraftSchema = z.object({
 
 export const tunnelerConfigurableSchema = z.object({
   ...idField,
-  preset: z.literal('tunneler'),
+  definitionId: z.literal('tunneler'),
   tunnelDiameterFeet: feetDistanceField(
     'Tunnel diameter',
     5,
@@ -189,7 +189,7 @@ export const tunnelerConfigurableSchema = z.object({
 
 export const tunnelerConfigurableDraftSchema = z.object({
   ...idField,
-  preset: z.literal('tunneler'),
+  definitionId: z.literal('tunneler'),
   tunnelDiameterFeet: z.number().optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -197,7 +197,7 @@ export const tunnelerConfigurableDraftSchema = z.object({
 
 export const incorporealMovementSchema = z.object({
   ...idField,
-  preset: z.literal('incorporeal-movement'),
+  definitionId: z.literal('incorporeal-movement'),
   objectEndDamage: rollSchema.default({ dice: { count: 1, faces: 10 } }),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -205,7 +205,7 @@ export const incorporealMovementSchema = z.object({
 
 export const incorporealMovementDraftSchema = z.object({
   ...idField,
-  preset: z.literal('incorporeal-movement'),
+  definitionId: z.literal('incorporeal-movement'),
   objectEndDamage: weaponDamageDraftSchema.optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -213,7 +213,7 @@ export const incorporealMovementDraftSchema = z.object({
 
 export const undeadFortitudeSchema = z.object({
   ...idField,
-  preset: z.literal('undead-fortitude'),
+  definitionId: z.literal('undead-fortitude'),
   dcBonus: z.number().int().min(0).max(30).default(UNDEAD_FORTITUDE_DEFAULT_DC_BONUS),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -221,7 +221,7 @@ export const undeadFortitudeSchema = z.object({
 
 export const undeadFortitudeDraftSchema = z.object({
   ...idField,
-  preset: z.literal('undead-fortitude'),
+  definitionId: z.literal('undead-fortitude'),
   dcBonus: z.number().optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -229,7 +229,7 @@ export const undeadFortitudeDraftSchema = z.object({
 
 export const freezeSchema = z.object({
   ...idField,
-  preset: z.literal('freeze'),
+  definitionId: z.literal('freeze'),
   speedReductionFeet: feetDistanceField(
     'Speed reduction',
     5,
@@ -242,7 +242,7 @@ export const freezeSchema = z.object({
 
 export const freezeDraftSchema = z.object({
   ...idField,
-  preset: z.literal('freeze'),
+  definitionId: z.literal('freeze'),
   speedReductionFeet: z.number().optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -250,7 +250,7 @@ export const freezeDraftSchema = z.object({
 
 export const auraOfAuthoritySchema = z.object({
   ...idField,
-  preset: z.literal('aura-of-authority'),
+  definitionId: z.literal('aura-of-authority'),
   emanationFeet: feetDistanceField(
     'Emanation distance',
     5,
@@ -263,7 +263,7 @@ export const auraOfAuthoritySchema = z.object({
 
 export const auraOfAuthorityDraftSchema = z.object({
   ...idField,
-  preset: z.literal('aura-of-authority'),
+  definitionId: z.literal('aura-of-authority'),
   emanationFeet: z.number().optional(),
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -271,7 +271,7 @@ export const auraOfAuthorityDraftSchema = z.object({
 
 export const fearAuraSchema = z.object({
   ...idField,
-  preset: z.literal('fear-aura'),
+  definitionId: z.literal('fear-aura'),
   emanationFeet: feetDistanceField('Emanation distance', 5, 120, FEAR_AURA_DEFAULT_EMANATION_FEET),
   dc: fixedSaveDcSchema.default(FEAR_AURA_DEFAULT_DC),
   ...traitPresetNameOverrideField,
@@ -280,7 +280,7 @@ export const fearAuraSchema = z.object({
 
 export const fearAuraDraftSchema = z.object({
   ...idField,
-  preset: z.literal('fear-aura'),
+  definitionId: z.literal('fear-aura'),
   emanationFeet: z.number().optional(),
   dc: z.number().optional(),
   ...traitPresetNameOverrideField,
@@ -289,7 +289,7 @@ export const fearAuraDraftSchema = z.object({
 
 export const damageAuraSchema = z.object({
   ...idField,
-  preset: z.literal('damage-aura'),
+  definitionId: z.literal('damage-aura'),
   emanationFeet: feetDistanceField('Emanation distance', 5, 120),
   timing: traitTurnTimingSchema,
   affected: damageAuraAffectedSchema,
@@ -301,7 +301,7 @@ export const damageAuraSchema = z.object({
 
 export const damageAuraDraftSchema = z.object({
   ...idField,
-  preset: z.literal('damage-aura'),
+  definitionId: z.literal('damage-aura'),
   emanationFeet: z.number().optional(),
   timing: z.string().optional(),
   affected: z.string().optional(),
@@ -313,7 +313,7 @@ export const damageAuraDraftSchema = z.object({
 
 export const grappleDamageSchema = z.object({
   ...idField,
-  preset: z.literal('grapple-damage'),
+  definitionId: z.literal('grapple-damage'),
   relationships: overlayOrderedList(grappleDamageRelationshipSchema).min(1),
   damageRoll: rollSchema,
   damageTypeId: damageTypeIdSchema,
@@ -323,7 +323,7 @@ export const grappleDamageSchema = z.object({
 
 export const grappleDamageDraftSchema = z.object({
   ...idField,
-  preset: z.literal('grapple-damage'),
+  definitionId: z.literal('grapple-damage'),
   relationships: overlayOrderedList(grappleDamageRelationshipSchema).optional(),
   damageRoll: weaponDamageDraftSchema.optional(),
   damageTypeId: z.string().optional(),
@@ -333,7 +333,7 @@ export const grappleDamageDraftSchema = z.object({
 
 export const elementalFormSchema = z.object({
   ...idField,
-  preset: z.literal('elemental-form'),
+  definitionId: z.literal('elemental-form'),
   passageWidth: traitPresetPassageWidthField,
   occupiedSpace: elementalFormSpaceSchema.default('any'),
   ...traitPresetNameOverrideField,
@@ -342,7 +342,7 @@ export const elementalFormSchema = z.object({
 
 export const elementalFormDraftSchema = z.object({
   ...idField,
-  preset: z.literal('elemental-form'),
+  definitionId: z.literal('elemental-form'),
   passageWidth: traitPresetPassageWidthDraftField,
   occupiedSpace: z.string().optional(),
   ...traitPresetNameOverrideField,
@@ -351,7 +351,7 @@ export const elementalFormDraftSchema = z.object({
 
 export const flexibleFormSchema = z.object({
   ...idField,
-  preset: z.literal('flexible-form'),
+  definitionId: z.literal('flexible-form'),
   passageWidth: traitPresetPassageWidthField,
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -359,7 +359,7 @@ export const flexibleFormSchema = z.object({
 
 export const flexibleFormDraftSchema = z.object({
   ...idField,
-  preset: z.literal('flexible-form'),
+  definitionId: z.literal('flexible-form'),
   passageWidth: traitPresetPassageWidthDraftField,
   ...traitPresetNameOverrideField,
   ...entryProvenanceField,
@@ -368,7 +368,7 @@ export const flexibleFormDraftSchema = z.object({
 export const deathBurstSchema = z
   .object({
     ...idField,
-    preset: z.literal('death-burst'),
+    definitionId: z.literal('death-burst'),
     save: traitPresetSaveBodyPublishSchema.optional(),
     ...traitPresetNameOverrideField,
     ...entryProvenanceField,
@@ -382,7 +382,7 @@ export const deathBurstSchema = z
 export const deathBurstDraftSchema = z
   .object({
     ...idField,
-    preset: z.literal('death-burst'),
+    definitionId: z.literal('death-burst'),
     save: traitPresetSaveBodyDraftSchema.optional(),
     ...traitPresetNameOverrideField,
     ...entryProvenanceField,
@@ -400,7 +400,7 @@ export const deathBurstDraftSchema = z
 export function normalizeAmphibiousnessPreset(value: unknown): unknown {
   if (!value || typeof value !== 'object') return value
   const row = value as Record<string, unknown>
-  if (row.preset !== 'amphibiousness') return value
+  if (row.definitionId !== 'amphibiousness') return value
   const count = row.submersionCount
   const unit = row.submersionUnit
   if (typeof count !== 'number' || (unit !== 'minute' && unit !== 'hour')) return value

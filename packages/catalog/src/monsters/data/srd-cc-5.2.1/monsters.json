@@ -94,6 +94,12 @@
         "kind": "template",
         "id": "light-sensitivity",
         "templateId": "light-sensitivity",
+        "familyId": "light-sensitivity",
+        "recognizedPresetId": "sunlight-sensitivity",
+        "config": {
+          "exposureKind": "sunlight",
+          "rollTargets": ["attack", "ability-check"]
+        },
         "provenance": {
           "excerpt": {
             "documentId": "srd-5.2.1",
@@ -322,7 +328,6 @@
       {
         "id": "multiattack",
         "kind": "multiattack",
-        "preset": "multiattack",
         "steps": [
           {
             "count": 2,
@@ -496,7 +501,6 @@
       {
         "id": "multiattack",
         "kind": "multiattack",
-        "preset": "multiattack",
         "steps": [
           {
             "count": 3,
@@ -783,7 +787,6 @@
       {
         "id": "multiattack",
         "kind": "multiattack",
-        "preset": "multiattack",
         "steps": [
           {
             "count": 2,
@@ -800,7 +803,8 @@
       {
         "id": "bite",
         "kind": "natural-weapon",
-        "preset": "bite",
+        "familyId": "natural-attack",
+        "recognizedPresetId": "bite",
         "form": "bite",
         "mode": "melee",
         "damage": {
@@ -834,7 +838,8 @@
       {
         "id": "fire-breath",
         "kind": "save",
-        "preset": "breath-weapon",
+        "familyId": "breath-weapon",
+        "recognizedPresetId": "fire-breath",
         "dcSource": {
           "kind": "ability",
           "ability": "con",
@@ -1017,7 +1022,6 @@
       {
         "id": "multiattack",
         "kind": "multiattack",
-        "preset": "multiattack",
         "name": "Multiattack",
         "steps": [
           {
@@ -1399,7 +1403,7 @@
     "traits": [
       {
         "id": "swarm",
-        "preset": "swarm",
+        "definitionId": "swarm",
         "noun": "insect",
         "provenance": {
           "excerpt": {
@@ -1410,7 +1414,7 @@
       },
       {
         "id": "spider-climb",
-        "preset": "spider-climb",
+        "definitionId": "spider-climb",
         "provenance": {
           "excerpt": {
             "documentId": "srd-5.2.1",

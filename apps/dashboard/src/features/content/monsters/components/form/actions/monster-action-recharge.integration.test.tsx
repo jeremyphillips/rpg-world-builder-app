@@ -119,7 +119,8 @@ describe('monster action recharge editor', () => {
       {
         id: 'breath',
         kind: 'save',
-        preset: 'breath-weapon',
+        familyId: 'breath-weapon',
+        recognizedPresetId: 'fire-breath',
         name: 'Fire Breath',
         limitedUse: { kind: 'recharge', minRoll: 5 },
       },

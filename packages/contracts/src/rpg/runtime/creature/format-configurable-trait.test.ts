@@ -9,14 +9,14 @@ const subject = 'the iron golem'
 
 describe('formatConfigurableCreatureTrait', () => {
   it('formats amphibiousness without a submersion interval', () => {
-    const result = formatConfigurableCreatureTrait(subject, { preset: 'amphibiousness' })
+    const result = formatConfigurableCreatureTrait(subject, { definitionId: 'amphibiousness' })
     expect(result?.name).toBe('Amphibious')
     expect(result?.sentence).toBe('The iron golem can breathe air and water.')
   })
 
   it('formats limited amphibiousness with an interval', () => {
     const result = formatConfigurableCreatureTrait(subject, {
-      preset: 'amphibiousness',
+      definitionId: 'amphibiousness',
       submersionCount: 4,
       submersionUnit: 'hour',
     })
@@ -26,7 +26,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('formats fire damage absorption without negation wording', () => {
     const result = formatConfigurableCreatureTrait(subject, {
-      preset: 'damage-absorption',
+      definitionId: 'damage-absorption',
       damageTypeId: 'fire',
     })
     expect(result?.name).toBe('Fire Absorption')
@@ -38,7 +38,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('formats lightning damage absorption without negation wording', () => {
     const result = formatConfigurableCreatureTrait(subject, {
-      preset: 'damage-absorption',
+      definitionId: 'damage-absorption',
       damageTypeId: 'lightning',
     })
     expect(result?.name).toBe('Lightning Absorption')
@@ -49,7 +49,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('formats acid damage absorption with negation wording', () => {
     const result = formatConfigurableCreatureTrait(subject, {
-      preset: 'damage-absorption',
+      definitionId: 'damage-absorption',
       damageTypeId: 'acid',
       negateTriggeringDamage: true,
     })
@@ -61,7 +61,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('formats a homebrew damage type with negation wording', () => {
     const result = formatConfigurableCreatureTrait(subject, {
-      preset: 'damage-absorption',
+      definitionId: 'damage-absorption',
       damageTypeId: 'homebrew-ray',
       negateTriggeringDamage: true,
     })
@@ -73,7 +73,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('formats running leap with configured distances', () => {
     const result = formatConfigurableCreatureTrait(subject, {
-      preset: 'running-leap',
+      definitionId: 'running-leap',
       runningStartFeet: 10,
       longJumpFeet: 25,
     })
@@ -84,7 +84,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('formats flexible form at the default 1-inch passage width', () => {
     const result = formatConfigurableCreatureTrait(subject, {
-      preset: 'flexible-form',
+      definitionId: 'flexible-form',
       passageWidth: { value: 1, unit: 'in' },
     })
     expect(result?.name).toBe('Flexible Form')
@@ -95,7 +95,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('formats flexible form at a homebrew feet passage width', () => {
     const result = formatConfigurableCreatureTrait(subject, {
-      preset: 'flexible-form',
+      definitionId: 'flexible-form',
       passageWidth: { value: 6, unit: 'ft' },
     })
     expect(result?.name).toBe('Flexible Form')
@@ -107,14 +107,14 @@ describe('formatConfigurableCreatureTrait', () => {
   it('keeps amorphous and compression as nameOverride labels on flexible form', () => {
     expect(
       formatConfigurableCreatureTrait(subject, {
-        preset: 'flexible-form',
+        definitionId: 'flexible-form',
         passageWidth: { value: 1, unit: 'in' },
         nameOverride: 'Amorphous',
       })?.name,
     ).toBe('Amorphous')
     expect(
       formatConfigurableCreatureTrait(subject, {
-        preset: 'flexible-form',
+        definitionId: 'flexible-form',
         passageWidth: { value: 1, unit: 'in' },
         nameOverride: 'Compression',
       })?.name,
@@ -124,7 +124,7 @@ describe('formatConfigurableCreatureTrait', () => {
   it('omits grapple damage prose when the damage roll is partial', () => {
     expect(
       formatConfigurableCreatureTrait(subject, {
-        preset: 'grapple-damage',
+        definitionId: 'grapple-damage',
         relationships: ['grappling'],
         damageTypeId: 'fire',
         damageRoll: { dice: { count: 2 } } satisfies AuthoringRollPartial,
@@ -134,7 +134,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('formats grapple damage when the damage roll is complete', () => {
     const result = formatConfigurableCreatureTrait(subject, {
-      preset: 'grapple-damage',
+      definitionId: 'grapple-damage',
       relationships: ['grappling'],
       damageTypeId: 'fire',
       damageRoll: { dice: { count: 1, faces: 6 } },
@@ -146,7 +146,7 @@ describe('formatConfigurableCreatureTrait', () => {
   it('omits damage aura prose when the damage roll is partial', () => {
     expect(
       formatConfigurableCreatureTrait(subject, {
-        preset: 'damage-aura',
+        definitionId: 'damage-aura',
         emanationFeet: 10,
         timing: 'start',
         affected: 'each',
@@ -158,7 +158,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('respects nameOverride over derived titles', () => {
     const result = formatConfigurableCreatureTrait(subject, {
-      preset: 'damage-absorption',
+      definitionId: 'damage-absorption',
       damageTypeId: 'fire',
       nameOverride: 'Heat Aura',
     })
@@ -166,13 +166,13 @@ describe('formatConfigurableCreatureTrait', () => {
   })
 
   it('formats the death burst lead sentence without a save object', () => {
-    const result = formatConfigurableCreatureTrait('the mephit', { preset: 'death-burst' })
+    const result = formatConfigurableCreatureTrait('the mephit', { definitionId: 'death-burst' })
     expect(result?.sentence).toBe('The mephit explodes when it dies.')
   })
 
   it('formats the death burst lead sentence when the save object is incomplete', () => {
     const result = formatConfigurableCreatureTrait('the mephit', {
-      preset: 'death-burst',
+      definitionId: 'death-burst',
       save: { effects: [], outcomes: [] },
     } as unknown as CreatureTraitFormatRow)
     expect(result?.sentence).toBe('The mephit explodes when it dies.')
@@ -180,7 +180,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('formats a Magmin-style death burst', () => {
     const result = formatConfigurableCreatureTrait('the magmin', {
-      preset: 'death-burst',
+      definitionId: 'death-burst',
       save: {
         saveAbility: 'dex',
         dc: 11,
@@ -212,7 +212,7 @@ describe('formatConfigurableCreatureTrait', () => {
 
   it('formats a Balor-style death burst with a Failure or Success note', () => {
     const result = formatConfigurableCreatureTrait('the balor', {
-      preset: 'death-burst',
+      definitionId: 'death-burst',
       nameOverride: 'Death Throes',
       save: {
         saveAbility: 'dex',
@@ -270,7 +270,7 @@ describe('formatConfigurableCreatureTraitName', () => {
   it('omits blank overrides at the formatter boundary', () => {
     expect(
       formatConfigurableCreatureTraitName({
-        preset: 'damage-absorption',
+        definitionId: 'damage-absorption',
         damageTypeId: 'lightning',
         nameOverride: '   ',
       }),

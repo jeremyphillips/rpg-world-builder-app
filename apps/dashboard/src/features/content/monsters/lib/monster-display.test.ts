@@ -44,7 +44,7 @@ describe('monster-display', () => {
   it('escapes a swarm noun in the stat block', () => {
     const monster = {
       ...pickMonster('hell-hound'),
-      traits: [{ id: 'swarm', preset: 'swarm' as const, noun: '<bat>' }],
+      traits: [{ id: 'swarm', definitionId: 'swarm' as const, noun: '<bat>' }],
     }
     const viewModel = buildMonsterDetailViewModel({
       monster,

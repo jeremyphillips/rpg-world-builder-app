@@ -72,7 +72,7 @@ const idField = { id: z.string().min(1) }
 
 const fixedPresetSchema = z.object({
   ...idField,
-  preset: z.enum(FIXED_CREATURE_TRAIT_PRESET_IDS),
+  definitionId: z.enum(FIXED_CREATURE_TRAIT_PRESET_IDS),
   ...entryProvenanceField,
 })
 
@@ -123,25 +123,25 @@ function normalizeDurationRow(value: unknown, countKey: string, unitKey: string)
 function normalizePresetTraitInput(value: unknown): unknown {
   if (!value || typeof value !== 'object') return value
   let row = stripTraitPresetNameOverride(value) as Record<string, unknown>
-  if (row.preset === 'hold-breath') {
+  if (row.definitionId === 'hold-breath') {
     row = normalizeDurationRow(row, 'count', 'unit') as Record<string, unknown>
   }
-  if (row.preset === 'water-breathing') {
+  if (row.definitionId === 'water-breathing') {
     row = normalizeDurationRow(row, 'outsideWaterBreathAmount', 'outsideWaterBreathUnit') as Record<
       string,
       unknown
     >
   }
-  if (row.preset === 'regeneration') {
+  if (row.definitionId === 'regeneration') {
     row = {
       regeneratesAtZeroHp: false,
       interruptedByDamageTypes: [],
       ...row,
     }
   }
-  if (row.preset === 'berserk') row = { canBeCalmed: false, ...row }
-  if (row.preset === 'stench') row = { successImmunity: false, ...row }
-  if (row.preset === 'damage-absorption' && row.negateTriggeringDamage !== true) {
+  if (row.definitionId === 'berserk') row = { canBeCalmed: false, ...row }
+  if (row.definitionId === 'stench') row = { successImmunity: false, ...row }
+  if (row.definitionId === 'damage-absorption' && row.negateTriggeringDamage !== true) {
     const { negateTriggeringDamage: _negate, ...rest } = row
     row = rest
   }
@@ -167,7 +167,7 @@ function refineDuration(
 const holdBreathSchema = z
   .object({
     ...idField,
-    preset: z.literal('hold-breath'),
+    definitionId: z.literal('hold-breath'),
     ...durationPairSchema(true),
     ...traitPresetNameOverrideField,
     ...entryProvenanceField,
@@ -176,28 +176,28 @@ const holdBreathSchema = z
 
 const illuminationSchema = z.object({
   ...idField,
-  preset: z.literal('illumination'),
+  definitionId: z.literal('illumination'),
   radius: brightRadiusField,
   ...entryProvenanceField,
 })
 
 const standingLeapSchema = z.object({
   ...idField,
-  preset: z.literal('standing-leap'),
+  definitionId: z.literal('standing-leap'),
   longJump: longJumpField,
   ...entryProvenanceField,
 })
 
 const swarmSchema = z.object({
   ...idField,
-  preset: z.literal('swarm'),
+  definitionId: z.literal('swarm'),
   noun: z.string().trim().min(1),
   ...entryProvenanceField,
 })
 
 const regenerationSchema = z.object({
   ...idField,
-  preset: z.literal('regeneration'),
+  definitionId: z.literal('regeneration'),
   hitPoints: hitPointsField,
   regeneratesAtZeroHp: z.boolean(),
   interruptedByDamageTypes: overlaySlugList(damageTypeIdSchema),
@@ -206,7 +206,7 @@ const regenerationSchema = z.object({
 
 const bloodiedFurySchema = z.object({
   ...idField,
-  preset: z.literal('bloodied-fury'),
+  definitionId: z.literal('bloodied-fury'),
   attackScope: attackScopeField,
   ...entryProvenanceField,
 })
@@ -215,7 +215,7 @@ const sightRangeFeetField = rangedNumber('Sight range', 5, 120)
 
 const etherealSightSchema = z.object({
   ...idField,
-  preset: z.literal('ethereal-sight'),
+  definitionId: z.literal('ethereal-sight'),
   direction: etherealDirectionField,
   sightRangeFeet: sightRangeFeetField.default(ETHEREAL_SIGHT_DEFAULT_SIGHT_RANGE_FEET),
   ...traitPresetNameOverrideField,
@@ -224,7 +224,7 @@ const etherealSightSchema = z.object({
 
 const mimicrySchema = z.object({
   ...idField,
-  preset: z.literal('mimicry'),
+  definitionId: z.literal('mimicry'),
   sounds: mimicrySoundsField,
   insightDc: insightDcField,
   ...entryProvenanceField,
@@ -233,7 +233,7 @@ const mimicrySchema = z.object({
 const berserkSchema = z
   .object({
     ...idField,
-    preset: z.literal('berserk'),
+    definitionId: z.literal('berserk'),
     canBeCalmed: z.boolean(),
     triggerDieFaces: z.number().int().min(4).max(20).default(BERSERK_DEFAULT_TRIGGER_DIE_FACES),
     triggerOn: z.number().int().min(1).max(20).default(BERSERK_DEFAULT_TRIGGER_ON),
@@ -257,14 +257,14 @@ const berserkSchema = z
 
 const elementalRestorationSchema = z.object({
   ...idField,
-  preset: z.literal('elemental-restoration'),
+  definitionId: z.literal('elemental-restoration'),
   element: elementalPlaneField,
   ...entryProvenanceField,
 })
 
 const stenchSchema = z.object({
   ...idField,
-  preset: z.literal('stench'),
+  definitionId: z.literal('stench'),
   dc: stenchDcField,
   radius: emanationRadiusField,
   successImmunity: z.boolean(),
@@ -274,7 +274,7 @@ const stenchSchema = z.object({
 const waterBreathingSchema = z
   .object({
     ...idField,
-    preset: z.literal('water-breathing'),
+    definitionId: z.literal('water-breathing'),
     outsideWaterBreathAmount: z
       .number()
       .int()
@@ -339,35 +339,35 @@ export const monsterPresetTraitSchema = z.preprocess(
 
 const holdBreathDraftSchema = z.object({
   ...idField,
-  preset: z.literal('hold-breath'),
+  definitionId: z.literal('hold-breath'),
   ...durationPairSchema(false),
   ...entryProvenanceField,
 })
 
 const illuminationDraftSchema = z.object({
   ...idField,
-  preset: z.literal('illumination'),
+  definitionId: z.literal('illumination'),
   radius: brightRadiusField.optional(),
   ...entryProvenanceField,
 })
 
 const standingLeapDraftSchema = z.object({
   ...idField,
-  preset: z.literal('standing-leap'),
+  definitionId: z.literal('standing-leap'),
   longJump: longJumpField.optional(),
   ...entryProvenanceField,
 })
 
 const swarmDraftSchema = z.object({
   ...idField,
-  preset: z.literal('swarm'),
+  definitionId: z.literal('swarm'),
   noun: z.string().optional(),
   ...entryProvenanceField,
 })
 
 const regenerationDraftSchema = z.object({
   ...idField,
-  preset: z.literal('regeneration'),
+  definitionId: z.literal('regeneration'),
   hitPoints: hitPointsField.optional(),
   regeneratesAtZeroHp: z.boolean().optional(),
   interruptedByDamageTypes: overlaySlugList(damageTypeIdSchema).optional(),
@@ -376,14 +376,14 @@ const regenerationDraftSchema = z.object({
 
 const bloodiedFuryDraftSchema = z.object({
   ...idField,
-  preset: z.literal('bloodied-fury'),
+  definitionId: z.literal('bloodied-fury'),
   attackScope: attackScopeField.optional(),
   ...entryProvenanceField,
 })
 
 const etherealSightDraftSchema = z.object({
   ...idField,
-  preset: z.literal('ethereal-sight'),
+  definitionId: z.literal('ethereal-sight'),
   direction: etherealDirectionField.optional(),
   sightRangeFeet: z.number().optional(),
   ...traitPresetNameOverrideField,
@@ -392,7 +392,7 @@ const etherealSightDraftSchema = z.object({
 
 const mimicryDraftSchema = z.object({
   ...idField,
-  preset: z.literal('mimicry'),
+  definitionId: z.literal('mimicry'),
   sounds: mimicrySoundsField.optional(),
   insightDc: z.number().optional(),
   ...entryProvenanceField,
@@ -400,7 +400,7 @@ const mimicryDraftSchema = z.object({
 
 const berserkDraftSchema = z.object({
   ...idField,
-  preset: z.literal('berserk'),
+  definitionId: z.literal('berserk'),
   canBeCalmed: z.boolean().optional(),
   triggerDieFaces: z.number().optional(),
   triggerOn: z.number().optional(),
@@ -412,14 +412,14 @@ const berserkDraftSchema = z.object({
 
 const elementalRestorationDraftSchema = z.object({
   ...idField,
-  preset: z.literal('elemental-restoration'),
+  definitionId: z.literal('elemental-restoration'),
   element: elementalPlaneField.optional(),
   ...entryProvenanceField,
 })
 
 const stenchDraftSchema = z.object({
   ...idField,
-  preset: z.literal('stench'),
+  definitionId: z.literal('stench'),
   dc: fixedSaveDcSchema.optional(),
   radius: z.number().optional(),
   successImmunity: z.boolean().optional(),
@@ -428,7 +428,7 @@ const stenchDraftSchema = z.object({
 
 const waterBreathingDraftSchema = z.object({
   ...idField,
-  preset: z.literal('water-breathing'),
+  definitionId: z.literal('water-breathing'),
   outsideWaterBreathAmount: z.number().optional(),
   outsideWaterBreathUnit: z.string().optional(),
   ...entryProvenanceField,

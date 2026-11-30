@@ -10,6 +10,7 @@ import {
   readCreatureTraitTemplateConfig,
 } from '../../creature/traits/templates'
 import { monsterRichTextIsEmpty } from '../../monster/action/save-refinements'
+import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
 import type {
   ContentGrant,
   ContentTrait,
@@ -110,7 +111,7 @@ function templateTitle(
       lairEnabled: host.host === 'monster' && host.lairEnabled,
     })
   }
-  return trait.nameOverride ?? read.template.formatName?.(read.config) ?? read.template.label
+  return resolveTraitDisplayName(trait).name
 }
 
 function resolveCustomTraitFacingParts(trait: CustomContentTrait): TraitFacingParts {
@@ -143,8 +144,7 @@ function resolveTemplateTraitFacingParts(
 ): TraitFacingParts {
   const effectiveConfig = mergeCreatureTraitTemplateConfig(trait.templateId, trait.config)
   const read = readCreatureTraitTemplateConfig(trait.templateId, effectiveConfig)
-  const fallbackTitle =
-    trait.nameOverride ?? read?.template.formatName?.(read.config) ?? trait.templateId
+  const fallbackTitle = resolveTraitDisplayName(trait).name
   const title = read ? templateTitle(trait, host, read) : fallbackTitle
 
   if (!read || !read.template.hosts.includes(host.host)) {

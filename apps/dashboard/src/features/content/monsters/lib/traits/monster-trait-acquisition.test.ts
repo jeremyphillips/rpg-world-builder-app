@@ -36,7 +36,7 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
 
   it('disables a preset that is already on the monster', () => {
     const taken = monsterTraitAcquisitionDropdownItems({
-      traits: [{ id: 'pack-1', preset: 'pack-tactics' }],
+      traits: [{ id: 'pack-1', definitionId: 'pack-tactics' }],
       templateIds: [],
     })
     expect(taken.find((item) => item.label === 'Pack Tactics')).toMatchObject({

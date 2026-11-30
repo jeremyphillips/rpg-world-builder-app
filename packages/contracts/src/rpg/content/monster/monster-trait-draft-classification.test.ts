@@ -4,10 +4,10 @@ import { classifyMonsterTraitDraftRow } from '../monster'
 
 describe('classifyMonsterTraitDraftRow', () => {
   it('classifies preset draft members for facing', () => {
-    expect(classifyMonsterTraitDraftRow({ id: 'fly', preset: 'flyby' })).toEqual({
+    expect(classifyMonsterTraitDraftRow({ id: 'fly', definitionId: 'flyby' })).toEqual({
       status: 'facing',
       branch: 'preset',
-      row: { id: 'fly', preset: 'flyby' },
+      row: { id: 'fly', definitionId: 'flyby' },
     })
   })
 

@@ -82,7 +82,8 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
     : z.ZodOptional<typeof savingThrowEffectSchema>
   const identity = {
     id: z.string().min(1),
-    preset: z.string().min(1).optional(),
+    familyId: z.string().min(1).optional(),
+    recognizedPresetId: z.string().min(1).optional(),
     description: z.string().optional(),
     limitedUse: limitedUse.optional(),
     onceUntilNextTurn: z.literal(true).optional(),

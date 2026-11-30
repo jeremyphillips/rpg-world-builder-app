@@ -35,7 +35,7 @@ export function formatMonsterPresetTrait(
   trait: MonsterPresetTraitForFormat,
   movement: CreatureMovementDefinition,
 ): FormattedCreatureTrait | undefined {
-  if (trait.preset === 'spider-climb') {
+  if (trait.definitionId === 'spider-climb') {
     return formatMonsterSpiderClimbTrait(subject, movementModeAvailability(movement, 'climb'))
   }
   // Draft publish output can widen duration `unit` to string; runtime formatter accepts the parsed row as-is.

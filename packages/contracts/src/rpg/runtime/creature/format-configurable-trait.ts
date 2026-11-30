@@ -46,7 +46,7 @@ import {
 } from './format-configurable-trait-name'
 
 export type CreatureTraitFormatRow = {
-  preset: string
+  definitionId: string
   nameOverride?: string
   uses?: number
   lair?: boolean
@@ -126,7 +126,7 @@ function presetLabel(preset: string, fallback: string): string {
 
 function titled(trait: CreatureTraitFormatRow, fallback: string, sentence: string): FormattedTrait {
   return {
-    name: resolveConfigurableCreatureTraitTitle(trait, presetLabel(trait.preset, fallback)),
+    name: resolveConfigurableCreatureTraitTitle(trait, presetLabel(trait.definitionId, fallback)),
     sentence,
   }
 }
@@ -138,7 +138,7 @@ function formatHoldBreath(
   const unit = durationUnit(trait.unit)
   if (!isPositiveInt(trait.count) || !unit) return undefined
   return {
-    name: presetLabel(trait.preset, 'Hold Breath'),
+    name: presetLabel(trait.definitionId, 'Hold Breath'),
     sentence: `${capitalSubject(subject)} can hold its breath for ${formatCreatureTraitDuration(trait.count, unit)}.`,
   }
 }
@@ -149,7 +149,7 @@ function formatIllumination(
 ): FormattedTrait | undefined {
   if (!isPositiveInt(trait.radius)) return undefined
   return {
-    name: presetLabel(trait.preset, 'Illumination'),
+    name: presetLabel(trait.definitionId, 'Illumination'),
     sentence: `${capitalSubject(subject)} sheds ${ILLUMINATION_LEVEL_ENTRIES.bright.sentence.singular} in a ${trait.radius}-foot radius and ${ILLUMINATION_LEVEL_ENTRIES.dim.sentence.singular} for an additional ${trait.radius} feet.`,
   }
 }
@@ -161,7 +161,7 @@ function formatStandingLeap(
   if (!isPositiveInt(trait.longJump)) return undefined
   const high = trait.longJump / 2
   return {
-    name: presetLabel(trait.preset, 'Standing Leap'),
+    name: presetLabel(trait.definitionId, 'Standing Leap'),
     sentence: `With or without a running start, ${subject} can Long Jump up to ${formatJumpFeet(trait.longJump)} feet and High Jump up to ${formatJumpFeet(high)} feet.`,
   }
 }
@@ -170,7 +170,7 @@ function formatSwarm(subject: string, trait: CreatureTraitFormatRow): FormattedT
   const noun = trait.noun?.trim()
   if (!noun) return undefined
   return {
-    name: presetLabel(trait.preset, 'Swarm'),
+    name: presetLabel(trait.definitionId, 'Swarm'),
     sentence: `${capitalSubject(subject)} can occupy another creature's space and vice versa, and it can move through any opening large enough for a Tiny ${noun}. It can't regain Hit Points or gain Temporary Hit Points.`,
   }
 }
@@ -202,7 +202,7 @@ function formatRegeneration(
     ? `${capital} dies only if it starts its turn with 0 Hit Points and doesn't regenerate.`
     : ''
   return {
-    name: presetLabel(trait.preset, 'Regeneration'),
+    name: presetLabel(trait.definitionId, 'Regeneration'),
     sentence: [regain, interruption, death].filter((clause) => clause.length > 0).join(' '),
   }
 }
@@ -214,7 +214,7 @@ function formatBloodiedFury(
   if (trait.attackScope !== 'any' && trait.attackScope !== 'melee') return undefined
   const rolls = trait.attackScope === 'melee' ? 'melee attack rolls' : 'attack rolls'
   return {
-    name: presetLabel(trait.preset, 'Bloodied Fury'),
+    name: presetLabel(trait.definitionId, 'Bloodied Fury'),
     sentence: `While Bloodied, ${subject} has Advantage on ${rolls}.`,
   }
 }
@@ -238,13 +238,13 @@ function formatMimicry(subject: string, trait: CreatureTraitFormatRow): Formatte
   const capital = capitalSubject(subject)
   if (trait.sounds === 'animal-and-humanoid') {
     return {
-      name: presetLabel(trait.preset, 'Mimicry'),
+      name: presetLabel(trait.definitionId, 'Mimicry'),
       sentence: `${capital} can mimic animal sounds and humanoid voices. A creature that hears the sounds can tell they are imitations only with a successful DC ${trait.insightDc} Wisdom (Insight) check.`,
     }
   }
   if (trait.sounds === 'simple-heard') {
     return {
-      name: presetLabel(trait.preset, 'Mimicry'),
+      name: presetLabel(trait.definitionId, 'Mimicry'),
       sentence: `${capital} can mimic simple sounds it has heard, such as a whisper or chitter. A hearer can discern the sounds are imitations with a successful DC ${trait.insightDc} Wisdom (Insight) check.`,
     }
   }
@@ -534,13 +534,13 @@ function formatElementalRestoration(
 ): FormattedTrait | undefined {
   if (trait.element === 'air') {
     return {
-      name: presetLabel(trait.preset, 'Elemental Restoration'),
+      name: presetLabel(trait.definitionId, 'Elemental Restoration'),
       sentence: `If ${subject} dies outside the Elemental Plane of Air, its body dissolves into mist, and it gains a new body in 1d4 days, reviving with all its Hit Points somewhere on the Plane of Air.`,
     }
   }
   if (trait.element === 'fire') {
     return {
-      name: presetLabel(trait.preset, 'Elemental Restoration'),
+      name: presetLabel(trait.definitionId, 'Elemental Restoration'),
       sentence: `If ${subject} dies outside the Elemental Plane of Fire, its body dissolves into ash, and it gains a new body in 1d4 days, reviving with all its Hit Points somewhere on the Plane of Fire.`,
     }
   }
@@ -554,7 +554,7 @@ function formatStench(subject: string, trait: CreatureTraitFormatRow): Formatted
       ? " Success: The target is immune to this creature's Stench for 24 hours."
       : ''
   return {
-    name: presetLabel(trait.preset, 'Stench'),
+    name: presetLabel(trait.definitionId, 'Stench'),
     sentence: `Constitution Saving Throw: DC ${trait.dc}, any creature that starts its turn in a ${trait.radius}-foot Emanation originating from ${subject}. Failure: The target has the Poisoned condition until the start of its next turn.${immunity}`,
   }
 }
@@ -570,7 +570,7 @@ function formatWaterBreathing(
       ? ` It can hold its breath for ${formatCreatureTraitDuration(amount, unit)} outside water.`
       : ''
   return {
-    name: presetLabel(trait.preset, 'Water Breathing'),
+    name: presetLabel(trait.definitionId, 'Water Breathing'),
     sentence: `${capitalSubject(subject)} can breathe only underwater.${outside}`,
   }
 }
@@ -615,5 +615,5 @@ export function formatConfigurableCreatureTrait(
   subject: string,
   trait: CreatureTraitFormatRow,
 ): FormattedTrait | undefined {
-  return CONFIGURABLE_TRAIT_FORMATTERS[trait.preset]?.(subject, trait)
+  return CONFIGURABLE_TRAIT_FORMATTERS[trait.definitionId]?.(subject, trait)
 }

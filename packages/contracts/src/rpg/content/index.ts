@@ -37,6 +37,8 @@ export {
 export type { CreatureTraitDurationUnit } from './creature/trait-duration'
 export * from './creature/effects'
 export * from './creature/traits'
+export * from './naming'
+export * from './preset-family'
 export * from './xp-progression'
 export * from './starting-equipment'
 export * from './starting-equipment-availability'

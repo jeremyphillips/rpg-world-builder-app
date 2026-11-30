@@ -6,6 +6,7 @@ import {
   resolveTraitFacingParts,
   resolveTraitName,
 } from '../../lib/grants/trait-display'
+import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
 import { defineSenseTemplate } from './sense-templates'
 import {
   CREATURE_TRAIT_TEMPLATE_ENTRIES,
@@ -76,8 +77,6 @@ describe('creature trait templates', () => {
   })
 
   it('decorates legendary resistance list titles from configured uses', () => {
-    const template = getCreatureTraitTemplate('legendary-resistance')
-    expect(template?.formatName?.({ uses: { normal: 3 } })).toBe('Legendary Resistance')
     const trait = contentTraitSchema.parse({
       kind: 'template',
       id: 'legendary-resistance',
@@ -110,7 +109,19 @@ describe('creature trait templates', () => {
 
   it('aligns default light sensitivity grants and rules with attack rolls and ability checks', () => {
     const template = getCreatureTraitTemplate('light-sensitivity')
-    expect(template?.formatName?.({})).toBe('Sunlight Sensitivity')
+    expect(
+      resolveTraitDisplayName({
+        kind: 'template',
+        id: 'ls',
+        templateId: 'light-sensitivity',
+        familyId: 'light-sensitivity',
+        recognizedPresetId: 'sunlight-sensitivity',
+        config: {
+          exposureKind: 'sunlight',
+          rollTargets: ['attack', 'ability-check'],
+        },
+      }).name,
+    ).toBe('Sunlight Sensitivity')
     const rules = template?.formatRules({}, { agreement: 'stat-block', subject: 'the kobold' })
     expect(rules).toContain('attack rolls and ability checks')
     const [grant] = template?.resolveGrants({}) ?? []
@@ -131,7 +142,16 @@ describe('creature trait templates', () => {
       exposureKind: 'sunlight' as const,
       rollTargets: ['attack', 'ability-check', 'saving-throw'],
     }
-    expect(template?.formatName?.(config)).toBe('Sunlight Weakness')
+    expect(
+      resolveTraitDisplayName({
+        kind: 'template',
+        id: 'ls',
+        templateId: 'light-sensitivity',
+        familyId: 'light-sensitivity',
+        recognizedPresetId: 'sunlight-weakness',
+        config,
+      }).name,
+    ).toBe('Sunlight Weakness')
     const rules = template?.formatRules(config, { agreement: 'stat-block', subject: 'the shadow' })
     expect(rules).toContain('D20 Tests')
     const grant = creatureRollAdjustmentSchema.parse(template?.resolveGrants(config)[0])

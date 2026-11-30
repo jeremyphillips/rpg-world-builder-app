@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
+
+import { naturalAttackFamily } from '../action/action-preset-family-registrations'
+import { lightSensitivityFamily } from '../creature/traits/light-sensitivity-family-registrations'
+import { createMechanicalDefinition, CUSTOM_CONFIGURATION_LABEL } from './define-family'
+import { isAcquisitionSelection } from './acquisition-selection'
+
+describe('preset family registration', () => {
+  it('exposes a generic selection without recognizedPresetId', () => {
+    const selection = naturalAttackFamily.generic()
+    expect(isAcquisitionSelection(selection)).toBe(true)
+    const draft = selection.createDraft('row-1')
+    expect(draft).toMatchObject({
+      id: 'row-1',
+      kind: 'natural-weapon',
+      familyId: 'natural-attack',
+    })
+    expect(draft).not.toHaveProperty('recognizedPresetId')
+  })
+
+  it('rejects unknown keys on strict registration parse', () => {
+    const definition = createMechanicalDefinition({
+      id: 'probe',
+      label: 'Probe',
+      schemas: {
+        publishSchema: z.object({ a: z.number() }).strict(),
+        draftSchema: z.object({}).strict(),
+      },
+      acquisitionTarget: { definition: 'monster-action', kind: 'special' },
+    })
+    expect(() =>
+      definition.defineFamily({
+        id: 'probe-family',
+        label: 'Probe Family',
+        generic: { description: CUSTOM_CONFIGURATION_LABEL, initialConfig: {} },
+        presets: [{ id: 'bad', label: 'Bad', initialConfig: { a: 1, unexpected: true } }],
+      }),
+    ).toThrow(/unknown key/i)
+  })
+
+  it('throws when defining an empty preset tuple', () => {
+    const definition = createMechanicalDefinition({
+      id: 'empty-family',
+      label: 'Empty',
+      schemas: { publishSchema: z.object({}).strict(), draftSchema: z.object({}).strict() },
+      acquisitionTarget: { definition: 'trait-template', templateId: 'empty-family' },
+    })
+    expect(() =>
+      definition.defineFamily({
+        id: 'empty',
+        label: 'Empty',
+        // @ts-expect-error — empty preset tuple must fail
+        presets: [],
+        generic: { description: 'x', initialConfig: {} },
+      }),
+    ).toThrow()
+  })
+
+  it('registers sunlight sensitivity on the light-sensitivity template family', () => {
+    const selection = lightSensitivityFamily.preset('sunlight-sensitivity')
+    const draft = selection.createDraft('sunlight')
+    expect(draft).toMatchObject({
+      kind: 'template',
+      templateId: 'light-sensitivity',
+      familyId: 'light-sensitivity',
+      recognizedPresetId: 'sunlight-sensitivity',
+      config: { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] },
+    })
+  })
+})

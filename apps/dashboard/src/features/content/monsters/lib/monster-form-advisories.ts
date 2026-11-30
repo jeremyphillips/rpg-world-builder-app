@@ -97,16 +97,16 @@ function collectTraitSpeedAdvisories(values: MonsterFormValues): MonsterFormAdvi
   const fly = speedSupport(values.movement, 'fly')
   const advisories: MonsterFormAdvisory[] = []
   ;(values.traits ?? []).forEach((trait, index) => {
-    if (!('preset' in trait)) return
+    if (!('definitionId' in trait)) return
     const path = `traits.${index}`
-    if (trait.preset === 'tunneler' && burrow === 'absent') {
+    if (trait.definitionId === 'tunneler' && burrow === 'absent') {
       advisories.push({
         code: 'tunneler-missing-burrow-speed',
         message: TUNNELER_MISSING_BURROW_SPEED_MESSAGE,
         path,
       })
     }
-    if (trait.preset === 'flyby' && fly === 'absent') {
+    if (trait.definitionId === 'flyby' && fly === 'absent') {
       advisories.push({
         code: 'flyby-missing-fly-speed',
         message: FLYBY_MISSING_FLY_SPEED_MESSAGE,

@@ -12,7 +12,7 @@ import { resolveMonsterTraitRowTitleConfig } from './monster-trait-row-title'
 describe('monster trait editor titles', () => {
   it('numbers only empty custom traits and leaves presets alone', () => {
     const rows: MonsterBodyDraft['traits'] = [
-      { id: 'dark', preset: 'flyby' },
+      { id: 'dark', definitionId: 'flyby' },
       { id: 'first', kind: 'custom', name: '' },
       { id: 'named', kind: 'custom', name: 'Trait 1' },
       { id: 'second', kind: 'custom', name: '   ' },
@@ -50,7 +50,7 @@ describe('monster trait editor titles', () => {
   })
 
   it('uses the preset display name for a preview and the editor fallback for an empty custom trait', () => {
-    const preset = { id: 'pack', preset: 'pack-tactics' }
+    const preset = { id: 'pack', definitionId: 'pack-tactics' }
     const custom = { id: 'note', kind: 'custom', name: '' }
     const rows = [preset, custom]
     expect(monsterTraitPreviewBaseName(preset, 'Owl', rows)).toBe('Pack Tactics')

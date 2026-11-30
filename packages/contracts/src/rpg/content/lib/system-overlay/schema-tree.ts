@@ -139,9 +139,15 @@ function branchesFromOption(core: ZodLike): SchemaUnionBranch[] | undefined {
   if (core.def.type === 'union') return unionBranches(core)
   const shape = objectShape(core)
   if (!shape) return undefined
-  const discriminatorField = ['kind', 'preset', 'operation', 'model', 'source', 'valueType'].find(
-    (key) => shape[key],
-  )
+  const discriminatorField = [
+    'kind',
+    'preset',
+    'definitionId',
+    'operation',
+    'model',
+    'source',
+    'valueType',
+  ].find((key) => shape[key])
   if (!discriminatorField) return undefined
   const discriminatorSchema = shape[discriminatorField]
   if (!discriminatorSchema) return undefined
@@ -179,7 +185,9 @@ function collectOptionBranches(options: readonly ZodLike[]): SchemaUnionBranch[]
 
 function plainUnionBranch(core: ZodLike): SchemaUnionBranch | undefined {
   const shape = objectShape(core)
-  const discriminatorField = shape ? ['kind', 'preset'].find((key) => shape[key]) : undefined
+  const discriminatorField = shape
+    ? ['kind', 'preset', 'definitionId'].find((key) => shape[key])
+    : undefined
   const discriminatorSchema = discriminatorField ? shape?.[discriminatorField] : undefined
   if (!discriminatorField || !discriminatorSchema) return undefined
   const literal = branchValue(unwrap(discriminatorSchema).core)

@@ -139,7 +139,7 @@ describe('normalizeMonsterFormValues', () => {
       traits: [
         {
           id: 'barbs',
-          preset: 'grapple-damage',
+          definitionId: 'grapple-damage',
           damageRoll: { dice: { count: 2 } } satisfies AuthoringRollPartial,
           damageTypeId: 'fire',
         },

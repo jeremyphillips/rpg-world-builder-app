@@ -21,7 +21,8 @@ export const MONSTER_SINGLETON_PRESET_IDS = [
 export type MonsterActionRowLike = {
   id?: string
   kind?: string
-  preset?: string
+  familyId?: string
+  recognizedPresetId?: string
   form?: string
   equipmentEntryId?: string
   profile?: string
@@ -73,11 +74,13 @@ function pushConstrictViolations(
   violations: RepeatabilityViolation[],
 ): void {
   const rows = sectionRows(sections, 'actions')
-  const matches = rows.flatMap((row, index) => (row.preset === 'constrict' ? [index] : []))
+  const matches = rows.flatMap((row, index) =>
+    row.recognizedPresetId === 'constrict' ? [index] : [],
+  )
   for (const index of matches.slice(1)) {
     violations.push({
       message: monsterActionOccurrenceMessages.constrictPresetDuplicate(),
-      path: [...prefix, 'actions', index, 'preset'],
+      path: [...prefix, 'actions', index, 'recognizedPresetId'],
     })
   }
 }
@@ -168,7 +171,7 @@ function hasSingletonKindInSection(
 }
 
 function hasConstrictPreset(sections: MonsterActionSectionRows): boolean {
-  return sectionRows(sections, 'actions').some((row) => row.preset === 'constrict')
+  return sectionRows(sections, 'actions').some((row) => row.recognizedPresetId === 'constrict')
 }
 
 function findNaturalByForm(

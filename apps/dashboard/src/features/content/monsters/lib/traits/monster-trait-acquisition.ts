@@ -83,11 +83,11 @@ export function monsterTraitTemplateAcquisitionOptions(
 }
 
 export function monsterTraitPresetAcquisitionOptions(input: {
-  traits: readonly { id: string; preset?: string }[]
+  traits: readonly { id: string; definitionId?: string }[]
 }): AcquisitionOption[] {
   const existingByPreset = new Map<string, string>()
   for (const trait of input.traits) {
-    if (trait.preset) existingByPreset.set(trait.preset, trait.id)
+    if (trait.definitionId) existingByPreset.set(trait.definitionId, trait.id)
   }
 
   return CREATURE_TRAIT_VOCABULARY_IDS.map((presetId) => {
@@ -115,7 +115,7 @@ export function monsterTraitPresetAcquisitionOptions(input: {
 }
 
 export function monsterTraitAcquisitionOptions(input: {
-  traits: readonly { id: string; preset?: string; templateId?: string }[]
+  traits: readonly { id: string; definitionId?: string; templateId?: string }[]
   templateIds: readonly string[]
 }): AcquisitionOption[] {
   return [

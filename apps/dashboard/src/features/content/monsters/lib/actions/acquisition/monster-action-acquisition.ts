@@ -1,7 +1,9 @@
 import {
   ACTION_PRESET_IDS,
   DEFAULT_RESOLUTION_TARGET,
+  actionPresetIdentityFromLegacyPresetId,
   getActionPreset,
+  naturalAttackFamily,
   getActionVocabularyEntry,
   getActionVocabularySearchTerms,
   getDamageTypeLabel,
@@ -468,11 +470,12 @@ function draftFromPreset(presetId: ActionPresetId): MonsterActionDraftRow {
   if (!preset) {
     throw new Error(`Unknown action preset: ${presetId}`)
   }
+  const identity = actionPresetIdentityFromLegacyPresetId(presetId)
   if (preset.mechanics === 'attack-roll') {
     return {
       id,
       kind: 'natural-weapon',
-      preset: presetId,
+      ...identity,
       form: preset.defaults.naturalForm,
       damageType: preset.defaults.damageType,
       mode: preset.defaults.mode,
@@ -484,7 +487,7 @@ function draftFromPreset(presetId: ActionPresetId): MonsterActionDraftRow {
     return {
       id,
       kind: 'save',
-      preset: presetId,
+      ...identity,
       dcSource: preset.defaults.dcSource,
       resolution: preset.defaults.resolution,
       ...(preset.defaults.limitedUse ? { limitedUse: preset.defaults.limitedUse } : {}),
@@ -493,7 +496,6 @@ function draftFromPreset(presetId: ActionPresetId): MonsterActionDraftRow {
   return {
     id,
     kind: 'multiattack',
-    preset: presetId,
     steps: [],
   }
 }
@@ -607,12 +609,7 @@ export function createMonsterActionFromAcquisition(
   }
   if (choice.type === 'natural' || choice.type === 'preset') return draftFromPreset(choice.presetId)
   if (choice.type === 'other-natural') {
-    return {
-      id,
-      kind: 'natural-weapon',
-      mode: 'melee',
-      damage: authoredStartingDamage(),
-    } as MonsterActionDraftRow
+    return naturalAttackFamily.generic().createDraft(id) as MonsterActionDraftRow
   }
   if (choice.type === 'create') {
     if (choice.kind === 'leap' || choice.kind === 'teleport' || choice.kind === 'take-actions') {

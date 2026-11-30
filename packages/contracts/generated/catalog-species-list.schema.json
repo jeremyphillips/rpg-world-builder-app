@@ -1014,6 +1014,14 @@
               "type": "string",
               "minLength": 1
             },
+            "familyId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "recognizedPresetId": {
+              "type": "string",
+              "minLength": 1
+            },
             "config": {},
             "nameOverride": {
               "type": "string",

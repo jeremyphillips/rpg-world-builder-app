@@ -309,10 +309,10 @@ describe('monster publish validation messages', () => {
       [],
       [
         { id: 'custom', kind: 'custom', name: 'Custom', description: '<p><br></p>' },
-        { id: 'light', preset: 'illumination' },
-        { id: 'reek', preset: 'stench', dc: 0 },
-        { id: 'mimic', preset: 'mimicry' },
-        { id: 'elemental', preset: 'elemental-form' },
+        { id: 'light', definitionId: 'illumination' },
+        { id: 'reek', definitionId: 'stench', dc: 0 },
+        { id: 'mimic', definitionId: 'mimicry' },
+        { id: 'elemental', definitionId: 'elemental-form' },
         {
           id: 'template',
           kind: 'template',

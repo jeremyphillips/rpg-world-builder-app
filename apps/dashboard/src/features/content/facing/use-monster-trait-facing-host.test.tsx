@@ -18,14 +18,14 @@ describe('useMonsterTraitFacingHost', () => {
     const { result } = renderHook(
       () => useMonsterTraitFacingHost({ fieldName: 'traits', selectedIndex: null }),
       {
-        wrapper: wrapper({ name: 'Owl', traits: [{ id: 'fly', preset: 'flyby' }] }),
+        wrapper: wrapper({ name: 'Owl', traits: [{ id: 'fly', definitionId: 'flyby' }] }),
       },
     )
     expect(result.current).toBeUndefined()
   })
 
   it('passes the watched row through without casting to a draft type', () => {
-    const traitRow = { id: 'fly', preset: 'flyby' as const }
+    const traitRow = { id: 'fly', definitionId: 'flyby' as const }
     const { result } = renderHook(
       () => useMonsterTraitFacingHost({ fieldName: 'traits', selectedIndex: 0 }),
       {

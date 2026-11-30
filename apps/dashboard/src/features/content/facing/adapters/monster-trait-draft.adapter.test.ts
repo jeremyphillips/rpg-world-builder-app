@@ -96,20 +96,20 @@ describe('adaptMonsterTraitDraftRow', () => {
   it('classifies preset rows without rehydrating acquisition defaults and strips form-only keys', () => {
     const classified = adaptMonsterTraitDraftRow({
       id: 'tunnel',
-      preset: 'tunneler',
+      definitionId: 'tunneler',
       tunnelDiameterFeet: 10,
       formAvailability: { onlyInFormIds: [] },
     })
     expect(classified.status).toBe('facing')
     if (classified.status !== 'facing' || classified.branch !== 'preset') return
-    expect(classified.row).toMatchObject({ preset: 'tunneler', tunnelDiameterFeet: 10 })
+    expect(classified.row).toMatchObject({ definitionId: 'tunneler', tunnelDiameterFeet: 10 })
     expect(classified.row).not.toHaveProperty('formAvailability')
   })
 
   it('normalizes incomplete roll form objects without rewriting choice field cardinality', () => {
     const prepared = prepareMonsterTraitDraftRow({
       id: 'barbs',
-      preset: 'grapple-damage',
+      definitionId: 'grapple-damage',
       relationships: ['grappling', 0],
       damageTypeId: ['piercing', 'acid'],
       interruptedByDamageTypes: ['acid', null],
@@ -124,7 +124,7 @@ describe('adaptMonsterTraitDraftRow', () => {
   it('still classifies valid scalar choice and roll values after prepare', () => {
     const prepared = prepareMonsterTraitDraftRow({
       id: 'barbs',
-      preset: 'grapple-damage',
+      definitionId: 'grapple-damage',
       relationships: ['grappling'],
       damageTypeId: 'piercing',
       damageRoll: { dice: { count: 2, faces: 6 } },
@@ -135,7 +135,7 @@ describe('adaptMonsterTraitDraftRow', () => {
   it('keeps grapple damage incomplete until relationships, roll, and damage type are set', () => {
     const incomplete = {
       id: 'barbs',
-      preset: 'grapple-damage',
+      definitionId: 'grapple-damage',
       ...defaultCreatureTraitPresetConfig('grapple-damage'),
     }
     expect(rulesPreviewReady(incomplete)).toBe(false)
@@ -156,7 +156,7 @@ describe('adaptMonsterTraitDraftRow', () => {
   it('classifies death burst with open save controls before ability is chosen', () => {
     const row = {
       id: 'burst',
-      preset: 'death-burst' as const,
+      definitionId: 'death-burst' as const,
       save: {
         effects: [],
         outcomes: [
@@ -174,7 +174,7 @@ describe('adaptMonsterTraitDraftRow', () => {
   })
 
   it('keeps damage absorption incomplete until a damage type is selected', () => {
-    const incomplete = { id: 'absorb', preset: 'damage-absorption' as const }
+    const incomplete = { id: 'absorb', definitionId: 'damage-absorption' as const }
     expect(rulesPreviewReady(incomplete)).toBe(false)
     expect(draftPreviewReady(incomplete)).toBe(false)
 
@@ -190,7 +190,7 @@ describe('configurable creature trait preset preview matrix', () => {
     (preset) => {
       const row = {
         id: `${preset}-row`,
-        preset,
+        definitionId: preset,
         ...(defaultCreatureTraitPresetConfig(preset) ?? {}),
       }
       expect(adaptMonsterTraitDraftRow(row).status).toBe('facing')

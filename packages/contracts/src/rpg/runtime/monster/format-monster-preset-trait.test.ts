@@ -23,7 +23,7 @@ describe('formatMonsterPresetTrait', () => {
 
   it('formats spider climb from movement availability', () => {
     const subject = formatMonsterStatBlockSubject('Swarm of Insects')
-    const trait = { id: 'climb', preset: 'spider-climb' as const }
+    const trait = { id: 'climb', definitionId: 'spider-climb' as const }
     const unconditional = formatMonsterPresetTrait(subject, trait, {
       movement: { walk: 20, climb: 20 },
     })?.sentence

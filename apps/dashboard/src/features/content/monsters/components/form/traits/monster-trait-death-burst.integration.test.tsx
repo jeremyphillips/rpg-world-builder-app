@@ -11,6 +11,7 @@ import {
   getDistanceUnitAbbrev,
   getResolutionOutcomeResultLabel,
   getResolutionRepeatSaveFailureTierLabel,
+  resolutionEffectIdSchema,
 } from '@rpg/contracts'
 import { FormProvider, useFieldArray, useForm, type UseFormReturn } from 'react-hook-form'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -130,8 +131,8 @@ function deathBurstTraitIndex(form: UseFormReturn<MonsterFormValues>): number {
     (trait) =>
       trait &&
       typeof trait === 'object' &&
-      'preset' in trait &&
-      (trait as { preset?: string }).preset === 'death-burst',
+      'definitionId' in trait &&
+      (trait as { definitionId?: string }).definitionId === 'death-burst',
   )
 }
 
@@ -175,7 +176,7 @@ describe('death burst trait save disclosure', () => {
     expect(screen.getByRole('group', { name: /Saving throw/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remove saving throw' })).toBeInTheDocument()
     expect(formRef.current?.getValues('traits.0')).toMatchObject({
-      preset: 'death-burst',
+      definitionId: 'death-burst',
       save: {
         effects: [],
         outcomes: [
@@ -198,7 +199,7 @@ describe('death burst trait save disclosure', () => {
       mode: 'create',
     })
     const traits = normalized.traits as Record<string, unknown>[] | undefined
-    expect(traits?.[0]).toMatchObject({ id: expect.any(String), preset: 'death-burst' })
+    expect(traits?.[0]).toMatchObject({ id: expect.any(String), definitionId: 'death-burst' })
     expect(traits?.[0]).not.toHaveProperty('save')
 
     const roundTrip = monsterFormTestValues({
@@ -243,7 +244,7 @@ describe('death burst trait save disclosure', () => {
   it('does not rehydrate save after reload when save was removed before publish', () => {
     const published = {
       id: 'burst',
-      preset: 'death-burst' as const,
+      definitionId: 'death-burst' as const,
     }
     const hydrated = hydrateMonsterTraitFormRow(published)
     expect(hydrated).toMatchObject(published)
@@ -286,17 +287,18 @@ describe('death burst trait save disclosure', () => {
   it('previews a Magmin-style death burst save clause when the save is complete', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.name = 'Magmin'
+    const fireEffectId = resolutionEffectIdSchema.parse('fire')
     values.traits = [
       {
         id: 'burst',
-        preset: 'death-burst',
+        definitionId: 'death-burst',
         save: {
           saveAbility: 'dex',
           dc: 11,
           areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
           effects: [
             {
-              id: 'fire',
+              id: fireEffectId,
               kind: 'damage',
               roll: { dice: { count: 2, faces: 6 } },
               damageType: 'fire',
@@ -305,11 +307,11 @@ describe('death burst trait save disclosure', () => {
           outcomes: [
             {
               result: 'failed-save',
-              effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
+              effects: [{ kind: 'effect-reference', effectId: fireEffectId, amount: 'full' }],
             },
             {
               result: 'successful-save',
-              effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
+              effects: [{ kind: 'effect-reference', effectId: fireEffectId, amount: 'half' }],
             },
           ],
         },
@@ -422,15 +424,15 @@ describe('death burst trait save disclosure', () => {
 
     await acquireDeathBurst(user)
     await acquireFlyby(user)
-    expect(formRef.current!.getValues('traits.0')).toMatchObject({ preset: 'death-burst' })
-    expect(formRef.current!.getValues('traits.1')).toMatchObject({ preset: 'flyby' })
+    expect(formRef.current!.getValues('traits.0')).toMatchObject({ definitionId: 'death-burst' })
+    expect(formRef.current!.getValues('traits.1')).toMatchObject({ definitionId: 'flyby' })
 
     act(() => {
       traitsMoveRef.current!(0, 1)
     })
     await waitFor(() => {
-      expect(formRef.current!.getValues('traits.0')).toMatchObject({ preset: 'flyby' })
-      expect(formRef.current!.getValues('traits.1')).toMatchObject({ preset: 'death-burst' })
+      expect(formRef.current!.getValues('traits.0')).toMatchObject({ definitionId: 'flyby' })
+      expect(formRef.current!.getValues('traits.1')).toMatchObject({ definitionId: 'death-burst' })
     })
 
     await selectDeathBurstRow(user)

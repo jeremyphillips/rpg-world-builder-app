@@ -88,7 +88,7 @@ describe('content movement form fields', () => {
     )
     expect(
       movementAlternativeAvailableModesHint({
-        traits: [{ id: 'climb', preset: 'spider-climb' }],
+        traits: [{ id: 'climb', definitionId: 'spider-climb' }],
       }),
     ).toBe(
       `${MOVEMENT_ALTERNATIVE_AVAILABLE_MODES_BASE_HINT} ${MOVEMENT_ALTERNATIVE_AVAILABLE_MODES_SPIDER_CLIMB_HINT}`,

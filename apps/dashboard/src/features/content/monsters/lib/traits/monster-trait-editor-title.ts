@@ -21,8 +21,8 @@ function isTemplateRow(row: unknown): row is {
   return isRecord(row) && typeof row.templateId === 'string'
 }
 
-function isPresetRow(row: unknown): row is { preset: string } & Record<string, unknown> {
-  return isRecord(row) && typeof row.preset === 'string' && !isTemplateRow(row)
+function isPresetRow(row: unknown): row is { definitionId: string } & Record<string, unknown> {
+  return isRecord(row) && typeof row.definitionId === 'string' && !isTemplateRow(row)
 }
 
 function storedText(value: unknown): string {
@@ -98,12 +98,13 @@ export function monsterTraitPreviewBaseName(
 }
 
 export function presetDerivedTitle(
-  row: { preset: string } & Record<string, unknown>,
+  row: { definitionId: string } & Record<string, unknown>,
   monsterName: string,
 ): string {
-  const vocabularyLabel = getCreatureTraitVocabularyEntry(row.preset)?.label ?? row.preset
+  const vocabularyLabel =
+    getCreatureTraitVocabularyEntry(row.definitionId)?.label ?? row.definitionId
   const parsed = parseMonsterPresetTraitDraftForFormat(row)
-  if (!parsed || parsed.preset === 'spider-climb') {
+  if (!parsed || parsed.definitionId === 'spider-climb') {
     return vocabularyLabel
   }
   const formatted = formatMonsterPresetTrait(

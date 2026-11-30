@@ -56,8 +56,6 @@ type SavingThrowPreset = {
     resolution: EffectResolution
     dcSource: ActionPresetDcSource
     limitedUse?: { kind: 'recharge'; minRoll: number }
-    /** Printed default when it differs from the vocabulary label. Not copied onto actions. */
-    defaultName?: string
   }
 }
 
@@ -95,7 +93,7 @@ const BREATH_WEAPON_EFFECT_ID = nextResolutionEffectId(
 )
 const CONSTRICT_EFFECT_ID = nextResolutionEffectId([], () => 'a91e4c33-0d58-4f6b-b2e1-7c4d8a0e5f16')
 
-const BREATH_WEAPON_RESOLUTION = effectResolutionSchema.parse({
+export const BREATH_WEAPON_RESOLUTION = effectResolutionSchema.parse({
   selectionMode: 'self',
   areaOfEffect: { shape: 'cone', length: { value: 15, unit: 'ft' } },
   method: { kind: 'saving-throw', ability: 'dex' },
@@ -119,7 +117,7 @@ const BREATH_WEAPON_RESOLUTION = effectResolutionSchema.parse({
   ],
 })
 
-const CONSTRICT_RESOLUTION = effectResolutionSchema.parse({
+export const CONSTRICT_RESOLUTION = effectResolutionSchema.parse({
   selectionMode: 'targets',
   target: {
     count: 1,
@@ -171,7 +169,6 @@ export const ACTION_PRESET_ENTRIES = {
       resolution: BREATH_WEAPON_RESOLUTION,
       dcSource: { kind: 'ability', ability: 'con', proficient: true },
       limitedUse: { kind: 'recharge', minRoll: 5 },
-      defaultName: 'Fire Breath',
     },
   },
   constrict: {
@@ -201,11 +198,8 @@ export function getActionPreset(id: string): ActionPreset | undefined {
   return ACTION_PRESET_ENTRIES[id as ActionPresetId]
 }
 
-/** Printed default for a preset. Vocabulary label, unless the preset defines `defaultName`. */
+/** Printed default for a preset from vocabulary labels. */
 export function actionPresetDefaultName(preset: ActionPreset): string | undefined {
-  if (preset.mechanics === 'saving-throw' && preset.defaults.defaultName) {
-    return preset.defaults.defaultName
-  }
   return getActionVocabularyEntry(preset.vocabularyId)?.label
 }
 

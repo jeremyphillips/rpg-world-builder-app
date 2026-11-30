@@ -86,8 +86,8 @@ describe('SRD 5.2.1 monster seed', () => {
     expect(swarm?.actions).toEqual([])
     expect(swarm?.traits).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ id: 'swarm', preset: 'swarm', noun: 'insect' }),
-        expect.objectContaining({ id: 'spider-climb', preset: 'spider-climb' }),
+        expect.objectContaining({ id: 'swarm', definitionId: 'swarm', noun: 'insect' }),
+        expect.objectContaining({ id: 'spider-climb', definitionId: 'spider-climb' }),
       ]),
     )
 
@@ -113,20 +113,22 @@ describe('SRD 5.2.1 monster seed', () => {
 
     const swarmTrait = swarm!.traits.find((row) => row.id === 'swarm')
     const spiderClimbTrait = swarm!.traits.find((row) => row.id === 'spider-climb')
-    expect(swarmTrait && 'preset' in swarmTrait && swarmTrait.preset === 'swarm').toBe(true)
+    expect(swarmTrait && 'definitionId' in swarmTrait && swarmTrait.definitionId === 'swarm').toBe(
+      true,
+    )
     expect(
       spiderClimbTrait &&
-        'preset' in spiderClimbTrait &&
-        spiderClimbTrait.preset === 'spider-climb',
+        'definitionId' in spiderClimbTrait &&
+        spiderClimbTrait.definitionId === 'spider-climb',
     ).toBe(true)
 
     const swarmSentence = formatCreatureTrait({
       subject,
-      trait: { preset: 'swarm', noun: 'insect' },
+      trait: { definitionId: 'swarm', noun: 'insect' },
     })?.sentence
     const spiderClimbSentence = formatMonsterPresetTrait(
       subject,
-      spiderClimbTrait as { id: string; preset: 'spider-climb' },
+      spiderClimbTrait as { id: string; definitionId: 'spider-climb' },
       movementContext,
     )?.sentence
 
@@ -139,7 +141,7 @@ describe('SRD 5.2.1 monster seed', () => {
 
     const spiderClimbReplay = formatMonsterPresetTrait(
       subject,
-      spiderClimbTrait as { id: string; preset: 'spider-climb' },
+      spiderClimbTrait as { id: string; definitionId: 'spider-climb' },
       movementContext,
     )?.sentence
     expect(spiderClimbReplay).toBe(spiderClimbSentence)
@@ -158,6 +160,8 @@ describe('SRD 5.2.1 monster seed', () => {
         id: 'light-sensitivity',
         kind: 'template',
         templateId: 'light-sensitivity',
+        familyId: 'light-sensitivity',
+        recognizedPresetId: 'sunlight-sensitivity',
       }),
     ])
     expect(hound?.traits).toEqual([

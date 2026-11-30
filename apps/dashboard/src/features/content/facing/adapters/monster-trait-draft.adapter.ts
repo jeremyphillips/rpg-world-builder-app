@@ -38,7 +38,7 @@ function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<stri
       next[name] = coerceRollField(next[name])
     }
   }
-  if (row.preset === 'death-burst' && isRecord(next.save)) {
+  if (row.definitionId === 'death-burst' && isRecord(next.save)) {
     next.save = coerceTraitPresetSaveDraft(next.save)
   }
   return next

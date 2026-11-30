@@ -8,18 +8,18 @@ describe('formatCreatureTrait input types', () => {
   it('accepts canonical preset ids and rejects unknown presets', () => {
     const packTactics: FormatCreatureTraitInput = {
       subject: 'the wolf',
-      trait: { preset: 'pack-tactics' },
+      trait: { definitionId: 'pack-tactics' },
     }
     const spiderClimb: FormatCreatureTraitInput = {
       subject: 'the bat',
-      trait: { preset: 'spider-climb' },
+      trait: { definitionId: 'spider-climb' },
     }
 
-    type UnknownPreset = { subject: string; trait: { preset: 'not-a-trait-id' } }
+    type UnknownPreset = { subject: string; trait: { definitionId: 'not-a-trait-id' } }
     const unknownPresetBlocked: ExpectNotAssignable<UnknownPreset, FormatCreatureTraitInput> = true
 
-    expect(packTactics.trait.preset).toBe('pack-tactics')
-    expect(spiderClimb.trait.preset).toBe('spider-climb')
+    expect(packTactics.trait.definitionId).toBe('pack-tactics')
+    expect(spiderClimb.trait.definitionId).toBe('spider-climb')
     expect(unknownPresetBlocked).toBe(true)
   })
 })

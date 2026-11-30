@@ -91,7 +91,7 @@ describe('resolveTraitStatBlockRulesFacing', () => {
       modes: ['climb', 'fly'] as Array<'climb' | 'fly'>,
       feet: 20 as const,
     }
-    const row = { id: 'climb', preset: 'spider-climb' as const }
+    const row = { id: 'climb', definitionId: 'spider-climb' as const }
     const draft = resolveTraitStatBlockRulesFacingForFormRow({
       row,
       monster: {
@@ -115,7 +115,7 @@ describe('resolveTraitStatBlockRulesFacing', () => {
 
   it('previews damage absorption when a damage type is configured', () => {
     const facing = resolveTraitStatBlockRulesFacingForFormRow({
-      row: { id: 'absorb', preset: 'damage-absorption', damageTypeId: 'fire' },
+      row: { id: 'absorb', definitionId: 'damage-absorption', damageTypeId: 'fire' },
       monster: {
         name: 'Phoenix',
         movement: [{ mode: 'walk', feet: 30 }],
@@ -133,7 +133,7 @@ describe('resolveTraitStatBlockRulesFacing', () => {
     const sparse = resolveTraitStatBlockRulesFacingForFormRow({
       row: {
         id: 'barbs',
-        preset: 'grapple-damage',
+        definitionId: 'grapple-damage',
         relationships: ['grappling', 'grappled-by'],
       },
       monster,
@@ -143,7 +143,7 @@ describe('resolveTraitStatBlockRulesFacing', () => {
     const facing = resolveTraitStatBlockRulesFacingForFormRow({
       row: {
         id: 'barbs',
-        preset: 'grapple-damage',
+        definitionId: 'grapple-damage',
         relationships: ['grappling', 'grappled-by'],
         damageRoll: { dice: { count: 2, faces: 6 } },
         damageTypeId: 'piercing',
@@ -158,7 +158,7 @@ describe('resolveTraitStatBlockRulesFacing', () => {
     const facing = resolveTraitStatBlockRulesFacingForFormRow({
       row: {
         id: 'aura',
-        preset: 'damage-aura',
+        definitionId: 'damage-aura',
         emanationFeet: 5,
         timing: 'end',
         affected: 'each',

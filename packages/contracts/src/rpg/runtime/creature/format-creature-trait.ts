@@ -10,7 +10,7 @@ import {
 } from './format-configurable-trait'
 
 export type CreatureTraitPresetFormatRow = Omit<CreatureTraitFormatRow, 'preset'> & {
-  preset: CreatureTraitPresetId
+  definitionId: CreatureTraitPresetId
 }
 
 export type FormatCreatureTraitInput = {
@@ -29,11 +29,11 @@ export type FormattedCreatureTrait = {
 export function formatCreatureTrait(
   input: FormatCreatureTraitInput,
 ): FormattedCreatureTrait | undefined {
-  if (isConfigurableCreatureTraitPreset(input.trait.preset)) {
+  if (isConfigurableCreatureTraitPreset(input.trait.definitionId)) {
     return formatConfigurableCreatureTrait(input.subject, input.trait)
   }
-  const entry = getCreatureTraitVocabularyEntry(input.trait.preset)
-  const sentence = getCreatureTraitPresetSentence(input.trait.preset, input.subject)
+  const entry = getCreatureTraitVocabularyEntry(input.trait.definitionId)
+  const sentence = getCreatureTraitPresetSentence(input.trait.definitionId, input.subject)
   if (!entry || sentence === undefined || sentence === '') return undefined
   return { name: entry.label, sentence }
 }

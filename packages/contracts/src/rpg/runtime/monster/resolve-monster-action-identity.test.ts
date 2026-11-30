@@ -15,14 +15,18 @@ describe('actionPresetDefaultName', () => {
     expect(actionPresetDefaultName(getActionPreset('bite')!)).toBe('Bite')
     expect(actionPresetDefaultName(getActionPreset('multiattack')!)).toBe('Multiattack')
     expect(actionPresetDefaultName(getActionPreset('constrict')!)).toBe('Constrict')
-    expect(actionPresetDefaultName(getActionPreset('breath-weapon')!)).toBe('Fire Breath')
+    expect(actionPresetDefaultName(getActionPreset('breath-weapon')!)).toBe('Breath Weapon')
   })
 })
 
 describe('resolveMonsterActionIdentity', () => {
   it('derives preset names without a stored name and keeps an explicit custom name', () => {
     const bite = resolveMonsterActionIdentity({
-      action: { kind: 'natural-weapon', preset: 'bite' },
+      action: {
+        kind: 'natural-weapon',
+        familyId: 'natural-attack',
+        recognizedPresetId: 'bite',
+      },
       equipmentCatalogStatus: 'ready',
     })
     expect(bite).toMatchObject({
@@ -34,7 +38,12 @@ describe('resolveMonsterActionIdentity', () => {
     expect(bite.customName).toBeUndefined()
 
     const custom = resolveMonsterActionIdentity({
-      action: { kind: 'natural-weapon', preset: 'bite', name: 'Bite' },
+      action: {
+        kind: 'natural-weapon',
+        familyId: 'natural-attack',
+        recognizedPresetId: 'bite',
+        name: 'Bite',
+      },
       equipmentCatalogStatus: 'ready',
     })
     expect(custom.customName).toBe('Bite')
@@ -43,12 +52,23 @@ describe('resolveMonsterActionIdentity', () => {
 
   it('does not treat a missing preset or weapon as a numbered title', () => {
     const preset = resolveMonsterActionIdentity({
-      action: { kind: 'save', preset: 'missing-preset', name: 'Fire Breath' },
+      action: {
+        kind: 'save',
+        familyId: 'breath-weapon',
+        recognizedPresetId: 'missing-preset',
+        name: 'Fire Breath',
+      },
       equipmentCatalogStatus: 'ready',
     })
-    expect(preset.sourceState).toBe('missing')
+    expect(preset.sourceState).toBe('resolved')
     expect(preset.displayName).toBe('Fire Breath')
-    expect(monsterActionAuthoring({ kind: 'save', preset: 'missing-preset' }).name).toBe('derived')
+    expect(
+      monsterActionAuthoring({
+        kind: 'save',
+        familyId: 'breath-weapon',
+        recognizedPresetId: 'missing-preset',
+      }).name,
+    ).toBe('derived')
 
     const weapon = resolveMonsterActionIdentity({
       action: { kind: 'weapon', equipmentEntryId: 'gone' },
@@ -85,13 +105,19 @@ describe('resolveMonsterActionIdentity', () => {
       equipmentCatalogStatus: 'ready',
     })
     expect(custom.customName).toBe('Rusty Shiv')
-    expect(custom.defaultName).toBe('Longsword')
+    expect(custom.defaultName).toBeUndefined()
   })
 
   it('requires an authored name only when the action has no deriving source', () => {
     expect(monsterActionAuthoring({ kind: 'attack' }).name).toBe('authored')
     expect(monsterActionAuthoring({ kind: 'natural-weapon' }).name).toBe('authored')
-    expect(monsterActionAuthoring({ kind: 'natural-weapon', preset: 'bite' }).name).toBe('derived')
+    expect(
+      monsterActionAuthoring({
+        kind: 'natural-weapon',
+        familyId: 'natural-attack',
+        recognizedPresetId: 'bite',
+      }).name,
+    ).toBe('derived')
     expect(
       resolveMonsterActionIdentity({
         action: { kind: 'attack', name: 'Arcane Burst' },

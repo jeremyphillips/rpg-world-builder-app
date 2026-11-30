@@ -23,8 +23,8 @@ function isTemplateRow(row: unknown): row is { templateId: string; id?: string; 
   return isRecord(row) && typeof row.templateId === 'string'
 }
 
-function isPresetRow(row: unknown): row is { preset: string } & Record<string, unknown> {
-  return isRecord(row) && typeof row.preset === 'string' && !isTemplateRow(row)
+function isPresetRow(row: unknown): row is { definitionId: string } & Record<string, unknown> {
+  return isRecord(row) && typeof row.definitionId === 'string' && !isTemplateRow(row)
 }
 
 export function resolveMonsterTraitRowTitleConfig(
@@ -33,7 +33,7 @@ export function resolveMonsterTraitRowTitleConfig(
   return {
     resolveRowTitle: (ctx: MasterDetailRowTitleContext<MonsterTraitDraftRow>) => {
       if (isPresetRow(ctx.row)) {
-        const row = ctx.row as { preset: string } & Record<string, unknown>
+        const row = ctx.row as { definitionId: string } & Record<string, unknown>
         return {
           strategy: 'override',
           field: 'nameOverride',

@@ -32,11 +32,15 @@ describe('monsterActionAuthoring', () => {
     }
   })
 
-  it('keeps preset-derived vocabulary for natural weapons and saves', () => {
-    expect(monsterActionAuthoring({ kind: 'natural-weapon', preset: 'bite' })).toEqual(
-      DERIVED_VOCABULARY,
-    )
-    expect(monsterActionAuthoring({ kind: 'save', preset: 'breath-weapon' })).toEqual(
+  it('keeps family-derived vocabulary for natural weapons and saves', () => {
+    expect(
+      monsterActionAuthoring({
+        kind: 'natural-weapon',
+        familyId: 'natural-attack',
+        recognizedPresetId: 'bite',
+      }),
+    ).toEqual(DERIVED_VOCABULARY)
+    expect(monsterActionAuthoring({ kind: 'save', familyId: 'breath-weapon' })).toEqual(
       DERIVED_VOCABULARY,
     )
   })

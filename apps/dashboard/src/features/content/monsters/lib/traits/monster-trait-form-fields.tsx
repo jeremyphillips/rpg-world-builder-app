@@ -95,12 +95,12 @@ export function monsterTraitTemplateFields(templateId?: string): FormItem[] {
   })
 }
 
-function isPresetRow(row: unknown): row is { preset: string } & Record<string, unknown> {
+function isPresetRow(row: unknown): row is { definitionId: string } & Record<string, unknown> {
   return (
     typeof row === 'object' &&
     row !== null &&
-    'preset' in row &&
-    typeof row.preset === 'string' &&
+    'definitionId' in row &&
+    typeof row.definitionId === 'string' &&
     !('templateId' in row)
   )
 }
@@ -115,10 +115,12 @@ function isTemplateRow(row: unknown): row is { templateId: string; config?: unkn
 }
 
 function presetParameterFields(
-  row: { preset: string } & Record<string, unknown>,
+  row: { definitionId: string } & Record<string, unknown>,
   ctx: Pick<ContentFormCtx, 'damageTypeVocabulary'>,
 ): FormItem[] {
-  if (row.preset !== 'water-breathing') return monsterTraitPresetFields(row.preset, ctx)
+  if (row.definitionId !== 'water-breathing') {
+    return monsterTraitPresetFields(row.definitionId, ctx)
+  }
   return [
     {
       kind: 'slot',
@@ -127,7 +129,7 @@ function presetParameterFields(
       render: () => <OutsideWaterBreathSlot />,
     },
     ...(outsideWaterBreathDurationEnabled(row as OutsideWaterBreathDurationFields)
-      ? monsterTraitPresetFields(row.preset, ctx)
+      ? monsterTraitPresetFields(row.definitionId, ctx)
       : []),
   ]
 }

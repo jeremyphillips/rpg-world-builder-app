@@ -51,7 +51,8 @@ describe('monster action acquisition', () => {
     const action = createMonsterActionFromAcquisition({ type: 'natural', presetId: 'claw' })
     expect(action).toMatchObject({
       kind: 'natural-weapon',
-      preset: 'claw',
+      familyId: 'natural-attack',
+      recognizedPresetId: 'claw',
       form: 'claw',
       damageType: 'slashing',
       mode: 'melee',
@@ -68,7 +69,8 @@ describe('monster action acquisition', () => {
       const action = createMonsterActionFromAcquisition({ type: 'natural', presetId })
       expect(action).toMatchObject({
         kind: 'natural-weapon',
-        preset: presetId,
+        familyId: 'natural-attack',
+        recognizedPresetId: presetId,
         form: preset.defaults.naturalForm,
         damageType: preset.defaults.damageType,
         mode: preset.defaults.mode,
@@ -141,7 +143,8 @@ describe('monster action acquisition', () => {
       createMonsterActionFromAcquisition({ type: 'preset', presetId: 'breath-weapon' }),
     ).toMatchObject({
       kind: 'save',
-      preset: 'breath-weapon',
+      familyId: 'breath-weapon',
+      recognizedPresetId: 'fire-breath',
       dcSource: { kind: 'ability', ability: 'con', proficient: true },
       limitedUse: { kind: 'recharge', minRoll: 5 },
     })
@@ -150,7 +153,7 @@ describe('monster action acquisition', () => {
     ).toBeUndefined()
     expect(
       createMonsterActionFromAcquisition({ type: 'preset', presetId: 'multiattack' }),
-    ).toMatchObject({ kind: 'multiattack', preset: 'multiattack', steps: [] })
+    ).toMatchObject({ kind: 'multiattack', steps: [] })
     expect(
       createMonsterActionFromAcquisition({ type: 'weapon-entry', entryId: 'greatsword' }),
     ).toMatchObject({ kind: 'weapon', equipmentEntryId: 'greatsword' })
@@ -594,7 +597,8 @@ describe('monster action detail fields', () => {
         id: 'breath',
         kind: 'save',
         name: 'Fire Breath',
-        preset: 'breath-weapon',
+        familyId: 'breath-weapon',
+        recognizedPresetId: 'fire-breath',
       },
       section: 'actions',
       equipmentOptions: [],
@@ -624,7 +628,8 @@ describe('monster action detail fields', () => {
       id: 'breath',
       kind: 'save',
       name: 'Fire Breath',
-      preset: 'breath-weapon',
+      familyId: 'breath-weapon',
+      recognizedPresetId: 'fire-breath',
     })
     const failedEffectsPath = names.find((name) => name.includes('resolution.outcomes.0.effects'))
     expect(names[0]).toBe('monster-row-advisories-actions-0')
@@ -644,7 +649,7 @@ describe('monster action detail fields', () => {
       id: 'squeeze',
       kind: 'save',
       name: 'Constrict',
-      preset: 'constrict',
+      recognizedPresetId: 'constrict',
     })
     expect(constrict).not.toContain('limitedUse')
     expect(constrict).not.toContain('limitedUse.kind')
@@ -657,7 +662,8 @@ describe('monster action detail fields', () => {
         id: 'breath',
         kind: 'save',
         name: 'Fire Breath',
-        preset: 'breath-weapon',
+        familyId: 'breath-weapon',
+        recognizedPresetId: 'fire-breath',
       },
       section: 'actions',
       equipmentOptions: [],
@@ -870,9 +876,9 @@ describe('monster form advisories', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.movement = [{ mode: 'walk', feet: 30 }]
     values.traits = [
-      { id: 'tunnel', preset: 'tunneler' },
-      { id: 'glide', preset: 'flyby' },
-      { id: 'leap', preset: 'running-leap' },
+      { id: 'tunnel', definitionId: 'tunneler' },
+      { id: 'glide', definitionId: 'flyby' },
+      { id: 'leap', definitionId: 'running-leap' },
     ]
     const before = structuredClone(values.traits)
 
@@ -914,10 +920,10 @@ describe('monster form advisories', () => {
     ]
     expect(collectMonsterFormAdvisories(values, new Map())).toEqual([])
 
-    values.traits = [{ id: 'leap', preset: 'running-leap' }]
+    values.traits = [{ id: 'leap', definitionId: 'running-leap' }]
     values.movement = [{ mode: 'walk', feet: 5 }]
     expect(collectMonsterFormAdvisories(values, new Map())).toEqual([])
-    expect(values.traits).toEqual([{ id: 'leap', preset: 'running-leap' }])
+    expect(values.traits).toEqual([{ id: 'leap', definitionId: 'running-leap' }])
   })
 })
 
@@ -1004,7 +1010,8 @@ describe('monster action draft round trip', () => {
     ])
     expect(reloaded.actions[0]).toMatchObject({ equipmentEntryId: 'greatsword' })
     expect(reloaded.actions[1]).toMatchObject({
-      preset: 'bite',
+      familyId: 'natural-attack',
+      recognizedPresetId: 'bite',
       damageType: 'piercing',
       mode: 'melee',
     })

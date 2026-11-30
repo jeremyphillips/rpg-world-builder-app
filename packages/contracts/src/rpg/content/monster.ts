@@ -202,7 +202,7 @@ const monsterCustomTraitSchema = customContentTraitSchema
     description: z.string().optional(),
     savingThrow: savingThrowEffectSchema.optional(),
     /** Present only on preset rows. An empty allowance keeps those rows off this branch. */
-    preset: z.string().max(0).optional(),
+    definitionId: z.string().max(0).optional(),
     ...monsterTraitAvailabilityFields,
   })
   .superRefine((trait, ctx) => {
@@ -243,7 +243,7 @@ function traitIssuePath(issue: TraitUnionIssue): PropertyKey[] {
 
 function traitIssuePenalty(issue: TraitUnionIssue): number {
   const key = traitIssuePath(issue)[0]
-  if (key === 'preset') return 10
+  if (key === 'preset' || key === 'definitionId') return 10
   if (key === 'kind' && issue.code === 'invalid_value') return 10
   if (issue.code === 'invalid_union' && issue.errors?.length) {
     return Math.min(...issue.errors.map(traitBranchPenalty))
@@ -515,7 +515,10 @@ function refineUniqueTraitPresets(
   const seenPresets = new Set<string>()
   const seenDamageAbsorptionTypes = new Set<string>()
   traits.forEach((trait, index) => {
-    const preset = 'preset' in trait && typeof trait.preset === 'string' ? trait.preset : undefined
+    const preset =
+      'definitionId' in trait && typeof trait.definitionId === 'string'
+        ? trait.definitionId
+        : undefined
     const templateId =
       'templateId' in trait && typeof trait.templateId === 'string' ? trait.templateId : undefined
     if (templateId) {
@@ -538,7 +541,7 @@ function refineUniqueTraitPresets(
         addCustomRefinementIssue(ctx, creatureTraitTemplateOccurrenceMessage(label), [
           ...path,
           index,
-          'preset',
+          'definitionId',
         ])
       }
       seenDamageAbsorptionTypes.add(damageTypeId)
@@ -549,7 +552,7 @@ function refineUniqueTraitPresets(
       addCustomRefinementIssue(ctx, creatureTraitTemplateOccurrenceMessage(label), [
         ...path,
         index,
-        'preset',
+        'definitionId',
       ])
     }
     seenPresets.add(preset)

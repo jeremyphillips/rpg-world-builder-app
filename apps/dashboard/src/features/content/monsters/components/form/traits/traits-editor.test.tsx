@@ -12,7 +12,6 @@ import { prepareMonsterTraitDraftRow } from '../../../../facing/adapters/monster
 import { resolveMonsterTraitDraftFacing } from '../../../../facing/domains/trait/resolve-trait-facing'
 import { makeContentFormCtx } from '../../../../lib/fixtures/content-form-ctx'
 import { buildMonsterInput, monsterToFormValues } from '../../../lib/monster-form-values'
-import { normalizeMonsterFormValues } from '../../../lib/normalize-monster-form-values'
 import { serializeContentFormInput } from '../../../../lib/forms/registry/content-form-serialize-input.lib'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import {
@@ -351,7 +350,7 @@ describe('MonsterTraitsEditor', () => {
     })
     expect(preview).not.toHaveTextContent(/unsupported/i)
     expect(formRef.current?.getValues('traits.0')).toMatchObject({
-      preset: 'grapple-damage',
+      definitionId: 'grapple-damage',
       relationships: ['grappling', 'grappled-by'],
       damageTypeId: 'fire',
     })
@@ -380,7 +379,9 @@ describe('MonsterTraitsEditor', () => {
     const ctx = makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })
     const absorbValues = resolveMonsterCreateDefaultValues()
     absorbValues.name = 'Phoenix'
-    absorbValues.traits = [{ id: 'absorb', preset: 'damage-absorption', damageTypeId: 'fire' }]
+    absorbValues.traits = [
+      { id: 'absorb', definitionId: 'damage-absorption', damageTypeId: 'fire' },
+    ]
     const { unmount } = render(<Host values={absorbValues} formCtx={ctx} />)
     let preview = screen.getByText('Preview').closest('.ui-panel')
     expect(preview).toHaveTextContent('Fire damage')
@@ -392,7 +393,7 @@ describe('MonsterTraitsEditor', () => {
     auraValues.traits = [
       {
         id: 'aura',
-        preset: 'damage-aura',
+        definitionId: 'damage-aura',
         emanationFeet: 5,
         timing: 'end',
         affected: 'each',
@@ -409,7 +410,7 @@ describe('MonsterTraitsEditor', () => {
   it('rejects publishing damage absorption without a damage type', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.name = 'Phoenix'
-    values.traits = [{ id: 'absorb', preset: 'damage-absorption' }]
+    values.traits = [{ id: 'absorb', definitionId: 'damage-absorption' }]
     expect(() => buildMonsterInput(values, undefined, 'publish')).toThrow()
   })
 
@@ -443,7 +444,7 @@ describe('MonsterTraitsEditor', () => {
     values.name = 'Ankheg'
     values.traits = [
       { id: 'note', kind: 'custom', name: 'Note', description: 'Custom.' },
-      { id: 'tunnel', preset: 'tunneler' },
+      { id: 'tunnel', definitionId: 'tunneler' },
     ]
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     render(<Host values={values} formRef={formRef} />)
@@ -466,7 +467,7 @@ describe('MonsterTraitsEditor', () => {
     })
     expect(formRef.current?.getValues('traits.1')).toMatchObject({
       id: 'tunnel',
-      preset: 'tunneler',
+      definitionId: 'tunneler',
     })
 
     await user.click(screen.getByRole('button', { name: /Note/ }))
@@ -493,7 +494,7 @@ describe('MonsterTraitsEditor', () => {
       ).toBeGreaterThan(0)
     })
     expect(formRef.current?.getValues('traits.0')).toMatchObject({
-      preset: 'water-breathing',
+      definitionId: 'water-breathing',
       outsideWaterBreathAmount: 1,
       outsideWaterBreathUnit: 'hour',
     })
@@ -524,7 +525,7 @@ describe('MonsterTraitsEditor', () => {
     expect(preview()).not.toHaveTextContent("doesn't regenerate")
     expect(screen.getByRole('checkbox', { name: 'Regenerates at 0 HP' })).not.toBeChecked()
     expect(formRef.current?.getValues('traits.0')).toMatchObject({
-      preset: 'regeneration',
+      definitionId: 'regeneration',
       hitPoints: 10,
       regeneratesAtZeroHp: false,
       interruptedByDamageTypes: [],
@@ -580,22 +581,15 @@ describe('form value lifecycle (reproduce-mounted)', () => {
     movement: [{ mode: 'walk' as const, feet: 30 as const }],
   }
 
-  function lifecycleFormCtx(): ContentFormCtx {
-    return {
-      ...makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' }),
-      damageTypeVocabulary: buildSeedDamageTypeVocabulary(),
-    }
-  }
-
   it('keeps programmatic count-only rolls partial until the author edits count', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.traits = [
       {
         id: 'g',
-        preset: 'grapple-damage',
+        definitionId: 'grapple-damage',
         relationships: ['grappling'],
         damageTypeId: 'fire',
-        damageRoll: { dice: { count: 2 } },
+        damageRoll: { dice: { count: 2, faces: 6 } },
       },
     ]
     const facing = resolveMonsterTraitDraftFacing({
@@ -662,7 +656,7 @@ describe('die size default commit (remediation)', () => {
     auraValues.traits = [
       {
         id: 'aura',
-        preset: 'damage-aura',
+        definitionId: 'damage-aura',
         emanationFeet: 5,
         timing: 'end',
         affected: 'each',

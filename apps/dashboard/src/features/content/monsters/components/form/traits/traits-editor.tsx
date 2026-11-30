@@ -144,7 +144,7 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
           }
           editor.appendRow({
             id: createMonsterRowId(),
-            preset: choice.presetId,
+            definitionId: choice.presetId,
             ...(defaultCreatureTraitPresetConfig(choice.presetId) ?? {}),
           })
         },

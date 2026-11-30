@@ -1,8 +1,8 @@
 import { type z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import { getActionPreset } from '../../action/action-presets'
 import { monsterActionAuthoring } from '../monster-action-authoring'
+import { refineActionIdentityFields } from './action-identity-refinements'
 import type { MonsterAction, MonsterActionDraft } from './actions-schema'
 import type { MonsterBonusAction, MonsterBonusActionDraft } from './bonus-schema'
 import type { MonsterLegendaryAction, MonsterLegendaryActionDraft } from './legendary-schema'
@@ -46,16 +46,6 @@ function refineAuthoredAttackShape(
       ...path,
       'reach',
     ])
-  }
-}
-
-function refineUnknownPreset(
-  action: { preset?: string },
-  ctx: z.RefinementCtx,
-  path: (string | number)[],
-): void {
-  if (action.preset && !getActionPreset(action.preset)) {
-    addCustomRefinementIssue(ctx, 'Unknown action preset.', [...path, 'preset'])
   }
 }
 
@@ -104,7 +94,7 @@ export function refineMonsterActionShape(
   ctx: z.RefinementCtx,
   path: (string | number)[],
 ): void {
-  refineUnknownPreset(action as { preset?: string }, ctx, path)
+  refineActionIdentityFields(action, ctx, path)
   refineAuthoredActionName(action, ctx, path)
   refineSpecialRulesText(action, ctx, path)
   if (action.kind === 'natural-weapon') refineNaturalWeaponShape(action, ctx, path)

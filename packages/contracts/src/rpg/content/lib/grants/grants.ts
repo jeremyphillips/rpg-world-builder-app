@@ -738,6 +738,8 @@ export const templateContentTraitSchema = z.object({
   kind: z.literal('template'),
   id: z.string().min(1),
   templateId: z.string().min(1),
+  familyId: z.string().min(1).optional(),
+  recognizedPresetId: z.string().min(1).optional(),
   config: z.unknown().optional(),
   nameOverride: z.string().min(1).optional(),
   /** Optional rich-text prose after generated template rules. */

@@ -34,7 +34,6 @@ function senseTemplateEntry(senseId: SenseId): CreatureTraitTemplate & { senseId
     sourcePolicy: 'emit-each',
     senseId,
     configSchema: senseTemplateConfigSchema,
-    formatName: () => label,
     formatRules: (config, voice: TraitRulesVoice) => {
       const range = senseTemplateConfigSchema.parse(config).range
       return `${traitSubjectCap(voice)} ${traitHasForVoice(voice)} ${getSenseSentenceForm(senseId)} with a range of ${range} feet.`

@@ -23,7 +23,6 @@ import {
   type TraitRulesVoice,
 } from './trait-rules-voice'
 import {
-  formatLightSensitivityName,
   formatLightSensitivityRules,
   lightSensitivityConfigSchema,
   resolveLightSensitivityGrant,
@@ -64,7 +63,6 @@ export type CreatureTraitTemplate = {
   acquisitionGroup?: string
   senseId?: string
   configSchema: z.ZodTypeAny
-  formatName?: (config: unknown) => string
   formatRules: (config: unknown, voice: TraitRulesVoice) => string
   resolveGrants: (config: unknown) => CreatureTraitGrantBody[]
 }
@@ -159,7 +157,6 @@ export const CREATURE_TRAIT_TEMPLATE_ENTRIES = {
     occurrence: 'one',
     acquisitionGroup: 'environment',
     configSchema: lightSensitivityConfigSchema,
-    formatName: (config) => formatLightSensitivityName(lightSensitivityConfigSchema.parse(config)),
     formatRules: (config, voice) =>
       formatLightSensitivityRules(lightSensitivityConfigSchema.parse(config), voice),
     resolveGrants: (config) => [
@@ -173,7 +170,6 @@ export const CREATURE_TRAIT_TEMPLATE_ENTRIES = {
     hosts: SPECIES_AND_MONSTER_HOSTS,
     occurrence: 'one',
     configSchema: legendaryResistanceConfigSchema,
-    formatName: () => LEGENDARY_RESISTANCE_LABEL,
     formatRules: (_config, voice) => traitLegendaryResistanceRulesProse(voice),
     resolveGrants: (config) => {
       const parsed = legendaryResistanceConfigSchema.parse(config)

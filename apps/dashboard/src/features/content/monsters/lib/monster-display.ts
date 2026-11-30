@@ -550,10 +550,10 @@ function mapPresetMonsterTrait(
   record: Record<string, unknown>,
   monster: Pick<Monster, 'name' | 'movement' | 'movementAlternative'>,
 ): MonsterTraitItemViewModel | undefined {
-  if (typeof record.preset !== 'string') return undefined
+  if (typeof record.definitionId !== 'string') return undefined
   const facing = resolvePresetTraitStatBlockRulesFacing({
     id: trait.id,
-    preset: record.preset as MonsterPresetTraitForFormat['preset'],
+    definitionId: record.definitionId as MonsterPresetTraitForFormat['definitionId'],
     monsterName: monster.name,
     trait: trait as never,
     movement: {

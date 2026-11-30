@@ -62,7 +62,7 @@ function minimalDraftForSectionKind(
     case 'attack':
       return { id, kind, modes: ['melee'], damage: { dice: { count: 1, faces: 6 } } }
     case 'save':
-      return { id, kind, preset: 'breath-weapon' }
+      return { id, kind, familyId: 'breath-weapon', recognizedPresetId: 'fire-breath' }
     case 'spell':
       if (section === 'legendaryActions') {
         return {

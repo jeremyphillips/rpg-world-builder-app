@@ -10,8 +10,8 @@ import { MONSTER_TEST_BODY } from './test-fixtures'
 describe('monster trait refinements', () => {
   it('rejects a second copy of the same trait preset on publish and draft', () => {
     const traits = [
-      { id: 'pack-1', preset: 'pack-tactics' as const },
-      { id: 'pack-2', preset: 'pack-tactics' as const },
+      { id: 'pack-1', definitionId: 'pack-tactics' as const },
+      { id: 'pack-2', definitionId: 'pack-tactics' as const },
     ]
     expect(
       createMonsterInputSchema.safeParse({ slug: 'dup-preset', ...MONSTER_TEST_BODY, traits })
@@ -29,10 +29,10 @@ describe('monster trait refinements', () => {
         slug: 'two-regeneration',
         ...MONSTER_TEST_BODY,
         traits: [
-          { id: 'regen', preset: 'regeneration', hitPoints: 10 },
+          { id: 'regen', definitionId: 'regeneration', hitPoints: 10 },
           {
             id: 'regen-2',
-            preset: 'regeneration',
+            definitionId: 'regeneration',
             hitPoints: 15,
             regeneratesAtZeroHp: true,
             interruptedByDamageTypes: ['acid', 'fire'],
@@ -44,14 +44,14 @@ describe('monster trait refinements', () => {
       createMonsterInputSchema.safeParse({
         slug: 'regen-halt-id',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'halt', preset: 'regeneration-halt', hitPoints: 15 }],
+        traits: [{ id: 'halt', definitionId: 'regeneration-halt', hitPoints: 15 }],
       }).success,
     ).toBe(false)
     expect(
       createMonsterInputSchema.safeParse({
         slug: 'regen-too-high',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'regen', preset: 'regeneration', hitPoints: 31 }],
+        traits: [{ id: 'regen', definitionId: 'regeneration', hitPoints: 31 }],
       }).success,
     ).toBe(false)
     const troll = createMonsterInputSchema.safeParse({
@@ -60,7 +60,7 @@ describe('monster trait refinements', () => {
       traits: [
         {
           id: 'regen',
-          preset: 'regeneration',
+          definitionId: 'regeneration',
           hitPoints: 15,
           regeneratesAtZeroHp: true,
           interruptedByDamageTypes: ['acid', 'fire'],
@@ -71,7 +71,7 @@ describe('monster trait refinements', () => {
     if (troll.success) {
       const data = troll.data as CreateMonsterInput
       expect(data.traits[0]).toMatchObject({
-        preset: 'regeneration',
+        definitionId: 'regeneration',
         hitPoints: 15,
         regeneratesAtZeroHp: true,
         interruptedByDamageTypes: ['acid', 'fire'],
@@ -80,7 +80,7 @@ describe('monster trait refinements', () => {
     const defaults = createMonsterInputSchema.safeParse({
       slug: 'oni',
       ...MONSTER_TEST_BODY,
-      traits: [{ id: 'regen', preset: 'regeneration', hitPoints: 10 }],
+      traits: [{ id: 'regen', definitionId: 'regeneration', hitPoints: 10 }],
     })
     expect(defaults.success).toBe(true)
     if (defaults.success) {
@@ -95,7 +95,7 @@ describe('monster trait refinements', () => {
       createMonsterDraftInputSchema.safeParse({
         slug: 'draft-regen',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'regen', preset: 'regeneration' }],
+        traits: [{ id: 'regen', definitionId: 'regeneration' }],
       }).success,
     ).toBe(true)
   })
@@ -104,7 +104,7 @@ describe('monster trait refinements', () => {
     const held = createMonsterInputSchema.safeParse({
       slug: 'hold',
       ...MONSTER_TEST_BODY,
-      traits: [{ id: 'breath', preset: 'hold-breath', count: 60, unit: 'minute' }],
+      traits: [{ id: 'breath', definitionId: 'hold-breath', count: 60, unit: 'minute' }],
     })
     expect(held.success).toBe(true)
     if (held.success) {
@@ -118,7 +118,7 @@ describe('monster trait refinements', () => {
       createMonsterInputSchema.safeParse({
         slug: 'leap',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'leap', preset: 'standing-leap', longJump: 15 }],
+        traits: [{ id: 'leap', definitionId: 'standing-leap', longJump: 15 }],
       }).success,
     ).toBe(true)
   })
@@ -128,14 +128,14 @@ describe('monster trait refinements', () => {
       createMonsterInputSchema.safeParse({
         slug: 'partial-water',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'water', preset: 'water-breathing', outsideWaterBreathAmount: 1 }],
+        traits: [{ id: 'water', definitionId: 'water-breathing', outsideWaterBreathAmount: 1 }],
       }).success,
     ).toBe(false)
     expect(
       createMonsterDraftInputSchema.safeParse({
         slug: 'partial-water',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'water', preset: 'water-breathing', outsideWaterBreathAmount: 1 }],
+        traits: [{ id: 'water', definitionId: 'water-breathing', outsideWaterBreathAmount: 1 }],
       }).success,
     ).toBe(true)
   })
@@ -144,7 +144,7 @@ describe('monster trait refinements', () => {
     const stripped = createMonsterInputSchema.safeParse({
       slug: 'pack-fields',
       ...MONSTER_TEST_BODY,
-      traits: [{ id: 'pack', preset: 'pack-tactics', uses: 3 }],
+      traits: [{ id: 'pack', definitionId: 'pack-tactics', uses: 3 }],
     })
     expect(stripped.success).toBe(true)
     if (stripped.success) {
@@ -157,7 +157,7 @@ describe('monster trait refinements', () => {
     const fury = createMonsterInputSchema.safeParse({
       slug: 'boar',
       ...MONSTER_TEST_BODY,
-      traits: [{ id: 'fury', preset: 'bloodied-fury', attackScope: 'any' }],
+      traits: [{ id: 'fury', definitionId: 'bloodied-fury', attackScope: 'any' }],
     })
     expect(fury.success).toBe(true)
   })
@@ -166,7 +166,7 @@ describe('monster trait refinements', () => {
     const calm = createMonsterInputSchema.safeParse({
       slug: 'clay',
       ...MONSTER_TEST_BODY,
-      traits: [{ id: 'berserk', preset: 'berserk' }],
+      traits: [{ id: 'berserk', definitionId: 'berserk' }],
     })
     expect(calm.success).toBe(true)
     if (calm.success) {
@@ -180,14 +180,14 @@ describe('monster trait refinements', () => {
       createMonsterInputSchema.safeParse({
         slug: 'sight',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'sight', preset: 'ethereal-sight' }],
+        traits: [{ id: 'sight', definitionId: 'ethereal-sight' }],
       }).success,
     ).toBe(false)
     expect(
       createMonsterDraftInputSchema.safeParse({
         slug: 'sight',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'sight', preset: 'ethereal-sight' }],
+        traits: [{ id: 'sight', definitionId: 'ethereal-sight' }],
       }).success,
     ).toBe(true)
   })
@@ -197,14 +197,14 @@ describe('monster trait refinements', () => {
       createMonsterInputSchema.safeParse({
         slug: 'dc',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'stench', preset: 'stench', dc: 41, radius: 5 }],
+        traits: [{ id: 'stench', definitionId: 'stench', dc: 41, radius: 5 }],
       }).success,
     ).toBe(false)
     expect(
       createMonsterInputSchema.safeParse({
         slug: 'radius',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'stench', preset: 'stench', dc: 10, radius: 4 }],
+        traits: [{ id: 'stench', definitionId: 'stench', dc: 10, radius: 4 }],
       }).success,
     ).toBe(false)
   })
@@ -214,7 +214,7 @@ describe('monster trait refinements', () => {
       createMonsterInputSchema.safeParse({
         slug: 'preset-trait',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'pack', preset: 'pack-tactics' }],
+        traits: [{ id: 'pack', definitionId: 'pack-tactics' }],
       }).success,
     ).toBe(true)
     expect(
@@ -229,7 +229,7 @@ describe('monster trait refinements', () => {
         slug: 'swarm-climb',
         ...MONSTER_TEST_BODY,
         name: 'Swarm of Insects',
-        traits: [{ id: 'climb', preset: 'spider-climb' }],
+        traits: [{ id: 'climb', definitionId: 'spider-climb' }],
       }).success,
     ).toBe(true)
   })
@@ -237,7 +237,7 @@ describe('monster trait refinements', () => {
   it('rejects death-burst save linkage violations on publish', () => {
     const burst = {
       id: 'burst',
-      preset: 'death-burst' as const,
+      definitionId: 'death-burst' as const,
       save: {
         saveAbility: 'dex',
         dc: 11,
@@ -286,14 +286,14 @@ describe('monster trait refinements', () => {
       createMonsterInputSchema.safeParse({
         slug: 'burst-lead-only',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'burst', preset: 'death-burst' }],
+        traits: [{ id: 'burst', definitionId: 'death-burst' }],
       }).success,
     ).toBe(true)
     expect(
       createMonsterDraftInputSchema.safeParse({
         slug: 'burst-draft',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'burst', preset: 'death-burst' }],
+        traits: [{ id: 'burst', definitionId: 'death-burst' }],
       }).success,
     ).toBe(true)
     expect(
@@ -303,7 +303,7 @@ describe('monster trait refinements', () => {
         traits: [
           {
             id: 'burst',
-            preset: 'death-burst',
+            definitionId: 'death-burst',
             save: { effects: [], outcomes: [] },
           },
         ],
@@ -315,7 +315,7 @@ describe('monster trait refinements', () => {
       traits: [
         {
           id: 'burst',
-          preset: 'death-burst',
+          definitionId: 'death-burst',
           save: {
             saveAbility: 'dex',
             dc: 11,
@@ -352,7 +352,7 @@ describe('monster trait refinements', () => {
       traits: [
         {
           id: 'absorb',
-          preset: 'damage-absorption',
+          definitionId: 'damage-absorption',
           damageTypeId: 'fire',
           negateTriggeringDamage: false,
         },
@@ -361,7 +361,7 @@ describe('monster trait refinements', () => {
     expect(result.success).toBe(true)
     if (result.success) {
       const trait = (result.data as CreateMonsterInput).traits[0] as Record<string, unknown>
-      expect(trait).toMatchObject({ preset: 'damage-absorption', damageTypeId: 'fire' })
+      expect(trait).toMatchObject({ definitionId: 'damage-absorption', damageTypeId: 'fire' })
       expect(trait).not.toHaveProperty('negateTriggeringDamage')
     }
   })
@@ -373,7 +373,7 @@ describe('monster trait refinements', () => {
       traits: [
         {
           id: 'absorb',
-          preset: 'damage-absorption',
+          definitionId: 'damage-absorption',
           damageTypeId: 'acid',
           negateTriggeringDamage: true,
         },
@@ -382,7 +382,7 @@ describe('monster trait refinements', () => {
     expect(result.success).toBe(true)
     if (result.success) {
       expect((result.data as CreateMonsterInput).traits[0]).toMatchObject({
-        preset: 'damage-absorption',
+        definitionId: 'damage-absorption',
         damageTypeId: 'acid',
         negateTriggeringDamage: true,
       })
@@ -391,8 +391,8 @@ describe('monster trait refinements', () => {
 
   it('rejects two damage-absorption presets that share the same damage type', () => {
     const traits = [
-      { id: 'absorb-fire', preset: 'damage-absorption' as const, damageTypeId: 'fire' },
-      { id: 'absorb-fire-2', preset: 'damage-absorption' as const, damageTypeId: 'fire' },
+      { id: 'absorb-fire', definitionId: 'damage-absorption' as const, damageTypeId: 'fire' },
+      { id: 'absorb-fire-2', definitionId: 'damage-absorption' as const, damageTypeId: 'fire' },
     ]
     const payload = { slug: 'dup-absorption', ...MONSTER_TEST_BODY, traits }
     expect(createMonsterInputSchema.safeParse(payload).success).toBe(false)

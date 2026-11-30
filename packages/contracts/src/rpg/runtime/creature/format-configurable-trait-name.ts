@@ -9,7 +9,7 @@ function isPositiveInt(value: unknown): value is number {
 export function formatConfigurableCreatureTraitName(
   trait: CreatureTraitFormatRow,
 ): string | undefined {
-  switch (trait.preset) {
+  switch (trait.definitionId) {
     case 'amphibiousness': {
       const hasInterval =
         isPositiveInt(trait.submersionCount) &&

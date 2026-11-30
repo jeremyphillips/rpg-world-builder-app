@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+
+import { monsterActionSchema } from '../monster/action/actions-schema'
+import { resolveActionDisplayName } from './resolve-action-display-name'
+import { resolveTraitDisplayName } from './resolve-trait-display-name'
+import { naturalAttackFamily } from '../action/action-preset-family-registrations'
+import { isAcquisitionSelection } from '../preset-family/acquisition-selection'
+
+const HELL_HOUND_BITE = {
+  id: 'bite',
+  kind: 'natural-weapon' as const,
+  familyId: 'natural-attack',
+  recognizedPresetId: 'bite',
+  form: 'bite' as const,
+  mode: 'melee' as const,
+  reach: 5,
+  damage: { dice: { count: 1, faces: 8 } },
+  damageType: 'piercing',
+}
+
+const HELL_HOUND_FIRE_BREATH = {
+  id: 'fire-breath',
+  kind: 'save' as const,
+  familyId: 'breath-weapon',
+  recognizedPresetId: 'fire-breath',
+  dcSource: { kind: 'ability' as const, ability: 'con' as const, proficient: true },
+  resolution: {
+    selectionMode: 'self' as const,
+    areaOfEffect: { shape: 'cone' as const, length: { value: 15, unit: 'ft' as const } },
+    method: { kind: 'saving-throw' as const, ability: 'dex' as const },
+    effects: [
+      {
+        id: 'damage',
+        kind: 'damage' as const,
+        roll: { dice: { count: 5, faces: 6 } },
+        damageType: 'fire' as const,
+      },
+    ],
+    outcomes: [
+      {
+        result: 'failed-save' as const,
+        effects: [
+          { kind: 'effect-reference' as const, effectId: 'damage', amount: 'full' as const },
+        ],
+      },
+      {
+        result: 'successful-save' as const,
+        effects: [
+          { kind: 'effect-reference' as const, effectId: 'damage', amount: 'half' as const },
+        ],
+      },
+    ],
+  },
+  limitedUse: { kind: 'recharge' as const, minRoll: 5 },
+}
+
+const KOBOLD_SUNLIGHT = {
+  kind: 'template' as const,
+  id: 'light-sensitivity',
+  templateId: 'light-sensitivity',
+  familyId: 'light-sensitivity',
+  recognizedPresetId: 'sunlight-sensitivity',
+  config: { exposureKind: 'sunlight' as const, rollTargets: ['attack', 'ability-check'] as const },
+}
+
+describe('unified name catalog preservation', () => {
+  it('resolves hell hound fire breath and bite display names', () => {
+    expect(resolveActionDisplayName({ action: HELL_HOUND_FIRE_BREATH }).name).toBe('Fire Breath')
+    expect(resolveActionDisplayName({ action: HELL_HOUND_BITE }).name).toBe('Bite')
+  })
+
+  it('resolves kobold sunlight sensitivity from stored identity fields', () => {
+    expect(resolveTraitDisplayName(KOBOLD_SUNLIGHT).name).toBe('Sunlight Sensitivity')
+  })
+
+  it('keeps a detached bite draft derived as Natural Attack after parse round-trip', () => {
+    const detached = { ...HELL_HOUND_BITE }
+    delete (detached as { recognizedPresetId?: string }).recognizedPresetId
+    const parsed = monsterActionSchema.parse(detached)
+    expect(resolveActionDisplayName({ action: parsed }).name).toBe('Natural Attack')
+  })
+
+  it('builds generic natural attack drafts from the family constructor', () => {
+    const selection = naturalAttackFamily.generic()
+    expect(isAcquisitionSelection(selection)).toBe(true)
+    const draft = selection.createDraft('generic-bite')
+    expect(draft).toMatchObject({ familyId: 'natural-attack', kind: 'natural-weapon' })
+    expect(draft).not.toHaveProperty('recognizedPresetId')
+  })
+})

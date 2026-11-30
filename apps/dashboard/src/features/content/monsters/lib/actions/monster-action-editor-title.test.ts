@@ -63,8 +63,19 @@ describe('monsterActionEditorTitles', () => {
 
   it('keeps a preset name and exposes the source only for a different override', () => {
     const rows = [
-      { id: 'bite', kind: 'natural-weapon', preset: 'bite' },
-      { id: 'venom', kind: 'natural-weapon', preset: 'bite', name: 'Venomous Bite' },
+      {
+        id: 'bite',
+        kind: 'natural-weapon',
+        familyId: 'natural-attack',
+        recognizedPresetId: 'bite',
+      },
+      {
+        id: 'venom',
+        kind: 'natural-weapon',
+        familyId: 'natural-attack',
+        recognizedPresetId: 'bite',
+        name: 'Venomous Bite',
+      },
     ] as MonsterActionDraftRow[]
     const values = { actions: rows } as MonsterFormValues
 
@@ -86,7 +97,12 @@ describe('monsterActionEditorTitles', () => {
 
   it('uses Saving Throw for a general save and the preset name for breath', () => {
     const rows = [
-      { id: 'breath', kind: 'save', preset: 'breath-weapon' },
+      {
+        id: 'breath',
+        kind: 'save',
+        familyId: 'breath-weapon',
+        recognizedPresetId: 'fire-breath',
+      },
       { id: 'blank', kind: 'save' },
     ] as MonsterActionDraftRow[]
     expect(titles(rows).get('breath')).toBe('Fire Breath')

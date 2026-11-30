@@ -1,13 +1,14 @@
-import { actionPresetDefaultName, getActionPreset } from '../../content/action/action-presets'
-import { isWeaponEquipment, type Equipment } from '../../content/equipment'
-import type { EquipmentInstance } from '../../content/equipment/instance/instance'
-import type { MagicPropertyDefinitionProvider } from '../../content/equipment/instance/magic-property'
-import { resolveEquipmentInstanceSummary } from '../../content/equipment/instance/resolve-equipment-instance-summary'
+import {
+  resolveActionDisplayName,
+  type ResolveActionDisplayNameInput,
+} from '../../content/naming/resolve-action-display-name'
 import {
   monsterActionAuthoring,
   type MonsterActionNameAuthority,
 } from '../../content/monster/monster-action-authoring'
 import type { CreatureEquipmentCatalog } from '../creature/equipment'
+import type { EquipmentInstance } from '../../content/equipment/instance/instance'
+import type { MagicPropertyDefinitionProvider } from '../../content/equipment/instance/magic-property'
 
 export const MONSTER_ACTION_UNRESOLVED_REFERENCE = 'Unresolved reference'
 
@@ -25,7 +26,8 @@ export type ResolvedMonsterActionIdentity = {
 export type MonsterActionIdentitySubject = {
   kind: string
   name?: string
-  preset?: string
+  familyId?: string
+  recognizedPresetId?: string
   equipmentEntryId?: string
 }
 
@@ -63,53 +65,34 @@ function identity(args: {
   }
 }
 
-function weaponDefaultName(
-  entry: EquipmentInstance,
-  item: Extract<Equipment, { kind: 'weapon' }>,
-  provider: MagicPropertyDefinitionProvider,
-): string | undefined {
-  const displayName = resolveEquipmentInstanceSummary(entry, item, provider).displayName
-  if (!displayName || displayName === entry.equipmentId) return undefined
-  return displayName
+function toIdentityInput(input: ResolveMonsterActionIdentityInput): ResolveActionDisplayNameInput {
+  return {
+    action: input.action,
+    equipment: input.equipment,
+    equipmentCatalog: input.equipmentCatalog,
+    magicPropertyProvider: input.magicPropertyProvider,
+    equipmentCatalogStatus: input.equipmentCatalogStatus,
+  }
 }
 
-function resolveWeaponIdentity(
+function sourceStateFromDisplay(
   action: MonsterActionIdentitySubject,
   input: ResolveMonsterActionIdentityInput,
-  customName: string | undefined,
-): ResolvedMonsterActionIdentity {
-  const authority = 'derived' as const
-  const entry = (input.equipment ?? []).find((row) => row.entryId === action.equipmentEntryId)
-  if (!action.equipmentEntryId || !entry) {
-    return identity({ authority, sourceState: 'missing', customName })
+  resolvedName: string,
+  source: ReturnType<typeof resolveActionDisplayName>['source'],
+): MonsterActionIdentitySourceState {
+  if (source === 'reference' && resolvedName === MONSTER_ACTION_UNRESOLVED_REFERENCE) {
+    return 'missing'
   }
-  if (input.equipmentCatalogStatus === 'pending') {
-    return identity({ authority, sourceState: 'pending', customName })
+  if (source === 'incomplete' && action.kind === 'weapon') {
+    const entry = (input.equipment ?? []).find((row) => row.entryId === action.equipmentEntryId)
+    if (action.equipmentEntryId && entry && input.equipmentCatalogStatus === 'pending') {
+      return 'pending'
+    }
   }
-  const item = input.equipmentCatalog?.get(entry.equipmentId)
-  if (!item || !isWeaponEquipment(item)) {
-    return identity({ authority, sourceState: 'missing', customName })
-  }
-  const defaultName = weaponDefaultName(
-    entry,
-    item,
-    input.magicPropertyProvider ?? (() => undefined),
-  )
-  if (!defaultName) return identity({ authority, sourceState: 'missing', customName })
-  return identity({ authority, sourceState: 'resolved', defaultName, customName })
-}
-
-function resolveVocabularyIdentity(
-  action: MonsterActionIdentitySubject,
-  customName: string | undefined,
-): ResolvedMonsterActionIdentity {
-  const authority = 'derived' as const
-  const preset = action.preset ? getActionPreset(action.preset) : undefined
-  const defaultName = preset ? actionPresetDefaultName(preset) : undefined
-  if (!preset || !defaultName) {
-    return identity({ authority, sourceState: 'missing', customName })
-  }
-  return identity({ authority, sourceState: 'resolved', defaultName, customName })
+  if (source === 'unresolved-preset') return resolvedName ? 'resolved' : 'missing'
+  if (resolvedName.length > 0) return 'resolved'
+  return 'missing'
 }
 
 /** Effective action name. Derived defaults stay unresolved until this call; they are not stored. */
@@ -122,11 +105,17 @@ export function resolveMonsterActionIdentity(
   }
   const authoring = monsterActionAuthoring(action)
   const stored = explicitName(action.name)
-  if (authoring.name === 'authored') {
-    return { authority: 'authored', sourceState: 'none', displayName: stored ?? '' }
+  const resolved = resolveActionDisplayName(toIdentityInput(input))
+  const authority = authoring.name
+  if (authority === 'authored') {
+    return { authority, sourceState: 'none', displayName: stored ?? '' }
   }
-  if (authoring.source === 'equipment') {
-    return resolveWeaponIdentity(action, input, stored)
-  }
-  return resolveVocabularyIdentity(action, stored)
+  const sourceState = sourceStateFromDisplay(action, input, resolved.name, resolved.source)
+  const defaultName = stored ? undefined : resolved.name || undefined
+  return identity({
+    authority,
+    sourceState,
+    defaultName,
+    customName: stored,
+  })
 }

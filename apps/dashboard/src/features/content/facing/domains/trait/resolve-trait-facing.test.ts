@@ -140,7 +140,7 @@ const monsterFacingHost: Pick<
 describe('resolveMonsterTraitDraftFacing', () => {
   it('previews preset sentences in the shell panel', () => {
     const resolution = resolveMonsterTraitDraftFacing({
-      row: { id: 'fly', preset: 'flyby' },
+      row: { id: 'fly', definitionId: 'flyby' },
       monster: monsterFacingHost,
     })
     expect(resolution.status).toBe('ready')
@@ -188,7 +188,7 @@ describe('resolveMonsterTraitDraftFacing', () => {
   it('previews grapple damage when required fields are filled', () => {
     const row = {
       id: 'barbs',
-      preset: 'grapple-damage',
+      definitionId: 'grapple-damage',
       relationships: ['grappling', 'grappled-by'],
       damageRoll: { dice: { count: 2, faces: 6 } },
       damageTypeId: 'piercing',
@@ -206,7 +206,7 @@ describe('resolveMonsterTraitDraftFacing', () => {
     const resolution = resolveMonsterTraitDraftFacing({
       row: {
         id: 'barbs',
-        preset: 'grapple-damage',
+        definitionId: 'grapple-damage',
         relationships: ['grappling', 'grappled-by'],
       },
       monster: monsterFacingHost,
@@ -218,7 +218,7 @@ describe('resolveMonsterTraitDraftFacing', () => {
     const resolution = resolveMonsterTraitDraftFacing({
       row: {
         id: 'barbs',
-        preset: 'grapple-damage',
+        definitionId: 'grapple-damage',
         relationships: ['grappling'],
         damageRoll: { dice: { count: 1, faces: 6 } },
         damageTypeId: ['piercing'],

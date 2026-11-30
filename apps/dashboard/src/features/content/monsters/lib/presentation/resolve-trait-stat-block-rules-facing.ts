@@ -72,7 +72,7 @@ export function resolveTemplateTraitStatBlockRulesFacing(input: {
 
 export function resolvePresetTraitStatBlockRulesFacing(input: {
   id: string
-  preset: MonsterPresetTraitForFormat['preset']
+  definitionId: MonsterPresetTraitForFormat['definitionId']
   monsterName: string
   trait: MonsterPresetTraitForFormat
   movement: Parameters<typeof formatMonsterPresetTrait>[2]
@@ -81,7 +81,7 @@ export function resolvePresetTraitStatBlockRulesFacing(input: {
   const formatted = formatMonsterPresetTrait(subject, input.trait, input.movement)
   const sentence = formatted?.sentence ?? ''
   return {
-    heading: formatted?.name ?? input.preset,
+    heading: formatted?.name ?? input.definitionId,
     descriptionHtml: formatted ? `<p>${escapeTraitSentence(sentence)}</p>` : '',
     proseText: sentence,
   }
@@ -102,14 +102,14 @@ export function resolveTraitStatBlockRulesFacing(input: {
       monster: input.monster,
     })
   }
-  if (typeof input.record.preset === 'string' && input.record.kind !== 'template') {
+  if (typeof input.record.definitionId === 'string' && input.record.kind !== 'template') {
     const presetTrait =
       parseMonsterPresetTraitForFormat(input.trait) ??
       parseMonsterPresetTraitDraftForFormat(input.trait)
     if (!presetTrait) return undefined
     return resolvePresetTraitStatBlockRulesFacing({
       id: input.trait.id,
-      preset: presetTrait.preset,
+      definitionId: presetTrait.definitionId,
       monsterName: input.monster.name,
       trait: presetTrait,
       movement: monsterMovementDefinitionFromRecord(input.monster),
