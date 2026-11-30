@@ -1,4 +1,6 @@
 import {
+  DISTANCE_UNIT_IDS,
+  getDistanceUnitAbbrev,
   getMassUnitAbbrev,
   getSpeedRateUnitAbbrev,
   MASS_UNIT_IDS,
@@ -117,9 +119,11 @@ export function massInputSelectField(options: {
   })
 }
 
-const DISTANCE_FT_UNIT = 'ft' as const
+const DISTANCE_FT_UNIT = DISTANCE_UNIT_IDS.find((unit) => unit === 'ft') ?? 'ft'
 
-const distanceFtUnitOptions: FieldOption[] = [{ value: DISTANCE_FT_UNIT, label: 'ft' }]
+const distanceFtUnitOptions: FieldOption[] = [
+  { value: DISTANCE_FT_UNIT, label: getDistanceUnitAbbrev(DISTANCE_FT_UNIT) },
+]
 
 /** Positive distance amount in feet for area geometry and similar mechanics fields. */
 export function distanceInputSelectField(options: {

@@ -3,7 +3,7 @@ import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 import { toOptions } from '@rpg/ui/form'
 import { z } from 'zod'
 
-import { distanceInputSelectField } from './content-speed-form-fields'
+import { areaGeometryDistanceField } from './content-distance-form-fields'
 import { SPELL_RANGE_DISTANCE_INLINE_COUNT_DIGITS } from './content-identity-form-fields'
 
 export const AREA_GEOMETRY_FORM_NONE = 'none'
@@ -107,14 +107,14 @@ export function areaGeometryFormFields(input: {
                     required: input.shapeRequired !== false,
                   }),
             },
-            distanceInputSelectField({
+            areaGeometryDistanceField({
               name: `${fieldPrefix}.radius`,
               label: 'Radius',
               required: true,
               valueDigits: SPELL_RANGE_DISTANCE_INLINE_COUNT_DIGITS,
               visibility: whenShape(['sphere', 'emanation', 'cylinder']),
             }),
-            distanceInputSelectField({
+            areaGeometryDistanceField({
               name: `${fieldPrefix}.length`,
               label: 'Length',
               required: true,
@@ -123,21 +123,21 @@ export function areaGeometryFormFields(input: {
             }),
           ],
         },
-        distanceInputSelectField({
+        areaGeometryDistanceField({
           name: `${fieldPrefix}.height`,
           label: 'Height',
           required: true,
           valueDigits: SPELL_RANGE_DISTANCE_INLINE_COUNT_DIGITS,
           visibility: whenShape(['cylinder']),
         }),
-        distanceInputSelectField({
+        areaGeometryDistanceField({
           name: `${fieldPrefix}.width`,
           label: 'Width',
           required: true,
           valueDigits: SPELL_RANGE_DISTANCE_INLINE_COUNT_DIGITS,
           visibility: whenShape(['line']),
         }),
-        distanceInputSelectField({
+        areaGeometryDistanceField({
           name: `${fieldPrefix}.size`,
           label: 'Side length',
           required: true,

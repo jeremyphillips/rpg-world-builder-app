@@ -6,7 +6,11 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useController, FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { AREA_GEOMETRY_SHAPE_ENTRIES, AREA_GEOMETRY_SHAPES } from '@rpg/contracts'
+import {
+  AREA_GEOMETRY_DISTANCE_FEET,
+  AREA_GEOMETRY_SHAPE_ENTRIES,
+  AREA_GEOMETRY_SHAPES,
+} from '@rpg/contracts'
 import { ZodError } from 'zod'
 
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
@@ -102,8 +106,14 @@ async function chooseShape(user: ReturnType<typeof userEvent.setup>, label: stri
   await user.click(within(document.body).getByRole('option', { name: label }))
 }
 
-function distanceInput(name: RegExp) {
-  return screen.getByRole('spinbutton', { name })
+async function chooseAreaDistance(
+  user: ReturnType<typeof userEvent.setup>,
+  dimensionLabel: string,
+  feet: number,
+) {
+  const control = screen.getByRole('combobox', { name: `${dimensionLabel} value` })
+  await user.click(control)
+  await user.click(within(document.body).getByRole('option', { name: String(feet) }))
 }
 
 function publishIssuePaths(values: MonsterFormValues): string[] {
@@ -134,31 +144,38 @@ describe('monster save area preview', () => {
     }
 
     await chooseShape(user, 'Sphere')
-    const radius = distanceInput(/Radius/)
-    await user.type(radius, '20')
+    await chooseAreaDistance(user, 'Radius', AREA_GEOMETRY_DISTANCE_FEET[3]!)
     expect(screen.getByText('Preview').closest('.ui-panel')).toHaveTextContent(/20-foot/)
 
-    await user.clear(radius)
+    const radiusControl = screen.getByRole('combobox', { name: 'Radius value' })
+    await user.click(radiusControl)
+    await user.click(within(document.body).getByRole('option', { name: 'Custom' }))
+    const customRadius = screen.getByRole('spinbutton', { name: 'Radius value' })
+    await user.clear(customRadius)
+    await user.type(customRadius, '25')
+    expect(screen.getByText('Preview').closest('.ui-panel')).toHaveTextContent(/25-foot/)
+
+    await chooseShape(user, 'Cone')
     expect(screen.getByText('Preview').closest('.ui-panel')).not.toHaveTextContent(/-foot/)
     expect(
       publishIssuePaths(formRef.current!.getValues()).some((path) => path.includes('areaOfEffect')),
     ).toBe(true)
 
     await chooseShape(user, 'Line')
-    expect(distanceInput(/Length/)).toBeInTheDocument()
-    expect(screen.queryByRole('spinbutton', { name: /Radius/ })).not.toBeInTheDocument()
-    await user.type(distanceInput(/Length/), '30')
+    expect(screen.getByRole('combobox', { name: 'Length value' })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Radius value' })).not.toBeInTheDocument()
+    await chooseAreaDistance(user, 'Length', 30)
     expect(screen.getByText('Preview').closest('.ui-panel')).not.toHaveTextContent(/Line/)
-    await user.type(distanceInput(/Width/), '5')
+    await chooseAreaDistance(user, 'Width', 5)
     expect(screen.getByText('Preview').closest('.ui-panel')).toHaveTextContent(/Line/)
     expect(
       publishIssuePaths(formRef.current!.getValues()).some((path) => path.includes('areaOfEffect')),
     ).toBe(false)
 
     await chooseShape(user, 'Cylinder')
-    await user.type(distanceInput(/Radius/), '10')
+    await chooseAreaDistance(user, 'Radius', 10)
     expect(screen.getByText('Preview').closest('.ui-panel')).not.toHaveTextContent(/-foot/)
-    await user.type(distanceInput(/Height/), '40')
+    await chooseAreaDistance(user, 'Height', AREA_GEOMETRY_DISTANCE_FEET.at(-1)!)
     expect(screen.getByText('Preview').closest('.ui-panel')).toHaveTextContent(/Cylinder/)
     expect(
       publishIssuePaths(formRef.current!.getValues()).some((path) => path.includes('areaOfEffect')),

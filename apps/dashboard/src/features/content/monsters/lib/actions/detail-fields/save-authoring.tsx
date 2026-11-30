@@ -1,7 +1,4 @@
-import {
-  getResolutionOutcomeResultLabel,
-  getResolutionRepeatSaveFailureTierLabel,
-} from '@rpg/contracts'
+import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
 import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import { buildActiveCreatureTypeFieldOptions } from '@/features/vocabulary'
@@ -23,7 +20,6 @@ import {
 import {
   MONSTER_SAVE_DC_ABILITY_LABEL,
   MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-  MONSTER_SAVE_REPEAT_ELIGIBILITY_LABEL,
   MONSTER_SAVE_THROW_SECTION_DESCRIPTION,
   MONSTER_SAVE_TARGETING_DESCRIPTION,
   MONSTER_SAVE_TARGETING_LEGEND,
@@ -34,9 +30,9 @@ import {
 } from '../../monster-form-labels'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
 import { monsterSaveDcAbilityHintWhen } from '../save/monster-action-save-field-hints'
-import { MonsterActionSaveRepeatRemove } from '../save/monster-action-save-repeat-controls'
-import { MonsterActionSaveFailureOrSuccessField } from '../../../components/form/actions/save/save-failure-or-success.slot'
-import { MonsterActionSaveRepeatSaveField } from '../../../components/form/actions/save/save-repeat-save.slot'
+import { SaveFailureOrSuccessField } from '../../../components/form/actions/save/save-failure-or-success.slot'
+import { failureOrSuccessSaveAuthoringSlotItem } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-fields'
+import { repeatSaveAuthoringFields } from '../../../../lib/forms/mechanics/repeat-save-authoring-fields'
 import { monsterSaveOutcomeEffectsFields } from '../save/monster-action-save-outcome-effects'
 import {
   MONSTER_SAVE_FAILED_EFFECTS_PATH,
@@ -44,7 +40,7 @@ import {
   MONSTER_SAVE_REPEAT_PATH,
   MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
   MONSTER_SAVE_SUCCESS_EFFECTS_PATH,
-  repeatSaveShellIsOpen,
+  saveOutcomesPath,
 } from '../save/monster-action-save-outcomes'
 
 function whenFieldEquals(field: string, value: string): FieldVisibility {
@@ -64,18 +60,11 @@ function whenFieldIsOneOf(field: string, allowed: readonly string[]): FieldVisib
   }
 }
 
-const repeatSaveShellVisibility: FieldVisibility = {
-  dependsOn: [MONSTER_SAVE_REPEAT_PATH],
-  visibleWhen: (values) => repeatSaveShellIsOpen(values[MONSTER_SAVE_REPEAT_PATH]),
-}
-
 /** From a second-failure effect row, reach first-failure `effects`. */
 const PRECEDING_FAILED_EFFECTS_PATH = '../../../../effects'
 
 const SAVE_FAILED_LEGEND = getResolutionOutcomeResultLabel('failed-save')
 const SAVE_SUCCESSFUL_LEGEND = getResolutionOutcomeResultLabel('successful-save')
-const SAVE_FIRST_FAILURE_LEGEND = getResolutionRepeatSaveFailureTierLabel('firstFailure')
-const SAVE_SECOND_FAILURE_LEGEND = getResolutionRepeatSaveFailureTierLabel('secondFailure')
 
 function monsterActionSaveDcDependent(namePrefix: string, currentActionId: string): FormItem {
   return abilitySourceKindDependent({
@@ -189,48 +178,19 @@ function monsterSaveFailedSubsection(ctx: ContentFormCtx, namePrefix: string): F
     heading: { label: SAVE_FAILED_LEGEND },
     headingScale: 'subsection',
     fields: [
-      {
-        kind: 'group',
-        heading: { label: SAVE_FIRST_FAILURE_LEGEND },
-        headingScale: 'field',
-        visibility: repeatSaveShellVisibility,
-        fields: [],
-      },
       ...monsterSaveOutcomeEffectsFields({
         ctx,
         namePrefix,
         arrayName: MONSTER_SAVE_FAILED_EFFECTS_PATH,
       }),
-      {
-        kind: 'slot',
-        name: '_saveRepeatSave',
-        sharedBindingNames: [MONSTER_SAVE_REPEAT_PATH],
-        render: () => <MonsterActionSaveRepeatSaveField namePrefix={namePrefix} />,
-      },
-      {
-        type: 'textarea',
-        name: `${MONSTER_SAVE_REPEAT_PATH}.eligibilityNote`,
-        label: MONSTER_SAVE_REPEAT_ELIGIBILITY_LABEL,
-        visibility: repeatSaveShellVisibility,
-        optionalDisclosure: { intent: 'add', actionSubject: 'eligibility note' },
-      },
-      {
-        kind: 'group',
-        heading: {
-          label: SAVE_SECOND_FAILURE_LEGEND,
-          action: <MonsterActionSaveRepeatRemove namePrefix={namePrefix} />,
-        },
-        headingScale: 'field',
-        visibility: repeatSaveShellVisibility,
-        fields: [
-          ...monsterSaveOutcomeEffectsFields({
-            ctx,
-            namePrefix,
-            arrayName: MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
-            precedingEffectsPath: PRECEDING_FAILED_EFFECTS_PATH,
-          }),
-        ],
-      },
+      ...repeatSaveAuthoringFields({
+        ctx,
+        namePrefix,
+        repeatPath: MONSTER_SAVE_REPEAT_PATH,
+        repeatWatchPath: MONSTER_SAVE_REPEAT_PATH,
+        secondFailureEffectsPath: MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
+        precedingEffectsPath: PRECEDING_FAILED_EFFECTS_PATH,
+      }),
     ],
   }
 }
@@ -274,13 +234,17 @@ export function monsterActionSaveSection(
       monsterActionSaveSelectionDependent(ctx),
       monsterSaveFailedSubsection(ctx, namePrefix),
       monsterSaveSuccessfulSubsection(ctx, namePrefix),
-      {
-        kind: 'slot',
-        name: '_saveFailureOrSuccess',
-        sharedBindingNames: [MONSTER_SAVE_OUTCOMES_PATH],
-        issuePaths: [MONSTER_SAVE_OUTCOMES_PATH],
-        render: () => <MonsterActionSaveFailureOrSuccessField namePrefix={namePrefix} />,
-      },
+      failureOrSuccessSaveAuthoringSlotItem({
+        slotName: '_saveFailureOrSuccess',
+        outcomesPath: MONSTER_SAVE_OUTCOMES_PATH,
+        controlIdPrefix: namePrefix.replaceAll('.', '-'),
+        render: () => (
+          <SaveFailureOrSuccessField
+            outcomesPath={saveOutcomesPath(namePrefix)}
+            controlIdPrefix={namePrefix.replaceAll('.', '-')}
+          />
+        ),
+      }),
     ],
   }
 }

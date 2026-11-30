@@ -42,27 +42,8 @@ describe('monster save outcomes', () => {
     expect(normalizeMonsterSaveOutcomes(constrictOutcomes)).toEqual(constrictOutcomes)
   })
 
-  it('surfaces repeat save authoring for a condition or an existing shell', () => {
-    expect(
-      shouldShowSaveRepeatSaveAuthoring(
-        [{ kind: 'condition', conditionId: 'restrained' }],
-        undefined,
-      ),
-    ).toBe(true)
-    expect(
-      shouldShowSaveRepeatSaveAuthoring(
-        [{ kind: 'note', description: 'Still asleep.' }],
-        undefined,
-      ),
-    ).toBe(false)
-    expect(
-      shouldShowSaveRepeatSaveAuthoring([], {
-        timing: { participant: 'target', boundary: 'end', which: 'next' },
-        secondFailure: {},
-      }),
-    ).toBe(true)
-    expect(shouldShowSaveRepeatSaveAuthoring([], {})).toBe(false)
-    expect(shouldShowSaveRepeatSaveAuthoring([], undefined)).toBe(false)
+  it('always surfaces repeat save authoring when the host includes repeat mechanics', () => {
+    expect(shouldShowSaveRepeatSaveAuthoring()).toBe(true)
   })
 
   it('collects condition ids for replace-condition options', () => {

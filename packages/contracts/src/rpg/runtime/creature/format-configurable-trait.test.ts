@@ -184,7 +184,7 @@ describe('formatConfigurableCreatureTrait', () => {
       save: {
         saveAbility: 'dex',
         dc: 11,
-        emanationFeet: 10,
+        areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
         effects: [
           {
             id: 'fire',
@@ -217,7 +217,7 @@ describe('formatConfigurableCreatureTrait', () => {
       save: {
         saveAbility: 'dex',
         dc: 20,
-        emanationFeet: 30,
+        areaOfEffect: { shape: 'emanation', radius: { value: 30, unit: 'ft' } },
         effects: [
           {
             id: 'fire',

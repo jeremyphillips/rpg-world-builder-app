@@ -24,6 +24,7 @@
   "features/content/feats/lib/feat-form-fields.ts::prerequisiteEditor": 1,
   "features/content/lib/campaign-access/campaign-access-form-fields.ts::available": 1,
   "features/content/lib/creature-traits/trait-preset-save-authoring-fields.tsx::_traitPresetSaveFailureOrSuccess": 1,
+  "features/content/lib/creature-traits/trait-preset-save-authoring-fields.tsx::_traitPresetSaveRepeatSave": 1,
   "features/content/lib/effects/resolution-outcome-effects-array.tsx::_definition": 1,
   "features/content/lib/effects/resolution-outcome-effects-array.tsx::_effectId": 1,
   "features/content/lib/forms/fields/content-availability-slot.lib.tsx::buildContentAvailabilitySlotItem()": 1,

@@ -241,7 +241,7 @@ describe('monster trait refinements', () => {
       save: {
         saveAbility: 'dex',
         dc: 11,
-        emanationFeet: 10,
+        areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
         effects: [
           {
             id: 'used',
@@ -319,7 +319,7 @@ describe('monster trait refinements', () => {
           save: {
             saveAbility: 'dex',
             dc: 11,
-            emanationFeet: 10,
+            areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
             effects: [
               {
                 id: 'fire',

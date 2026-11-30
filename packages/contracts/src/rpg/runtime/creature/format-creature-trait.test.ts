@@ -101,7 +101,7 @@ describe('formatCreatureTrait', () => {
           save: {
             saveAbility: 'dex',
             dc: 20,
-            emanationFeet: 30,
+            areaOfEffect: { shape: 'emanation', radius: { value: 30, unit: 'ft' } },
             effects: [
               {
                 id: 'fire',

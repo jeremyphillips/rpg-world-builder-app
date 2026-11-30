@@ -1,4 +1,9 @@
 import type { ResolutionEffect, ResolutionOutcome } from '../../content/lib/resolution/schema'
+import {
+  completeAreaGeometry,
+  formatAreaGeometry,
+  type AreaGeometry,
+} from '../../primitives/area-geometry'
 import { joinNaturalList } from '../../primitives/prose'
 import { ILLUMINATION_LEVEL_ENTRIES } from '../../primitives/light-exposure'
 import { type Distance } from '../../primitives/units'
@@ -89,7 +94,7 @@ export type CreatureTraitFormatRow = {
   save?: {
     saveAbility?: Ability
     dc?: number
-    emanationFeet?: number
+    areaOfEffect?: unknown
     effects?: readonly ResolutionEffect[]
     outcomes?: readonly ResolutionOutcome[]
   }
@@ -469,13 +474,15 @@ function formatAuraOfAuthority(
 function isTraitPresetSaveComplete(save: NonNullable<CreatureTraitFormatRow['save']>): save is {
   saveAbility: Ability
   dc: number
-  emanationFeet: number
+  areaOfEffect: AreaGeometry
   effects: readonly ResolutionEffect[]
   outcomes: readonly ResolutionOutcome[]
 } {
-  if (!isPositiveInt(save.emanationFeet) || !isPositiveInt(save.dc) || !save.saveAbility) {
+  if (!isPositiveInt(save.dc) || !save.saveAbility) {
     return false
   }
+  const areaOfEffect = completeAreaGeometry(save.areaOfEffect)
+  if (!areaOfEffect) return false
   return Boolean(save.effects?.length && save.outcomes?.length)
 }
 
@@ -490,7 +497,8 @@ function formatDeathBurst(
   }
 
   const abilityLabel = getAbilityLabel(save.saveAbility)
-  const targets = `each creature in a ${save.emanationFeet}-foot Emanation originating from ${subject}`
+  const areaOfEffect = completeAreaGeometry(save.areaOfEffect)!
+  const targets = `each creature in a ${formatAreaGeometry(areaOfEffect, 'stat-block')} originating from ${subject}`
   const outcomeProse = formatStatBlockSaveOutcomesProse({
     effects: save.effects,
     outcomes: save.outcomes,

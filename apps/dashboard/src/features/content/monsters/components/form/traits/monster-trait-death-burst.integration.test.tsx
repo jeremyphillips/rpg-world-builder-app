@@ -4,12 +4,35 @@
 import { useEffect } from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
+import {
+  AREA_GEOMETRY_DISTANCE_FEET,
+  AREA_GEOMETRY_SHAPE_ENTRIES,
+  AREA_GEOMETRY_SHAPES,
+  getDistanceUnitAbbrev,
+  getResolutionOutcomeResultLabel,
+  getResolutionRepeatSaveFailureTierLabel,
+} from '@rpg/contracts'
 import { FormProvider, useFieldArray, useForm, type UseFormReturn } from 'react-hook-form'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 
+import {
+  SHARED_OUTCOME_ADD_LABEL,
+  SHARED_OUTCOME_REMOVE_LABEL,
+  SHARED_OUTCOME_RULES_TEXT_LABEL,
+} from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
+import { REPEAT_SAVE_ADD_LABEL } from '../../../../lib/forms/mechanics/repeat-save-authoring-copy'
+import {
+  defaultRepeatSaveShell,
+  readSavingThrowOutcomes,
+  withSavingThrowRepeatSave,
+} from '../../../../lib/forms/mechanics/saving-throw-outcomes'
+import {
+  TRAIT_PRESET_SAVE_OUTCOMES_PATH,
+  TRAIT_PRESET_SAVE_REPEAT_PATH,
+  TRAIT_PRESET_SAVE_SECOND_FAILURE_EFFECTS_PATH,
+} from '../../../../lib/creature-traits/trait-preset-save-outcomes'
 import {
   EFFECT_ADD_LABEL,
   EFFECT_DAMAGE_LABEL,
@@ -120,6 +143,26 @@ async function addFailedSaveDamage(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('menuitem', { name: EFFECT_DAMAGE_LABEL }))
 }
 
+async function chooseAreaDistance(
+  user: ReturnType<typeof userEvent.setup>,
+  dimensionLabel: string,
+  feet: number,
+) {
+  const control = screen.getByRole('combobox', { name: `${dimensionLabel} value` })
+  await user.click(control)
+  await user.click(within(document.body).getByRole('option', { name: String(feet) }))
+}
+
+function traitSavePath(traitIndex: number, suffix: string): string {
+  return `traits.${traitIndex}.${suffix}`
+}
+
+function secondFailureGroup() {
+  return screen.getByRole('group', {
+    name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('secondFailure')}`, 'i'),
+  })
+}
+
 describe('death burst trait save disclosure', () => {
   it('opens the saving throw group on acquisition and omits save after remove', async () => {
     const user = userEvent.setup()
@@ -169,6 +212,7 @@ describe('death burst trait save disclosure', () => {
       expect(screen.getByRole('group', { name: /Saving throw/i })).toBeInTheDocument()
     })
     expect(formRef.current?.getValues('traits.0.save')).toMatchObject({
+      areaOfEffect: { shape: 'emanation' },
       effects: [],
       outcomes: [
         { result: 'failed-save', effects: [] },
@@ -249,7 +293,7 @@ describe('death burst trait save disclosure', () => {
         save: {
           saveAbility: 'dex',
           dc: 11,
-          emanationFeet: 10,
+          areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
           effects: [
             {
               id: 'fire',
@@ -303,6 +347,7 @@ describe('death burst trait save disclosure', () => {
     expect(screen.queryByRole('button', { name: 'Add saving throw' })).not.toBeInTheDocument()
     expect(screen.getByRole('group', { name: /Saving throw/i })).toBeInTheDocument()
     expect(formRef.current?.getValues('traits.0.save')).toMatchObject({
+      areaOfEffect: { shape: 'emanation' },
       effects: [],
       outcomes: [
         { result: 'failed-save', effects: [] },
@@ -446,5 +491,151 @@ describe('death burst trait save disclosure', () => {
       expect(allEffects).not.toContain(effectId!)
     })
     expectLeadPreview()
+  })
+})
+
+describe('death burst structured save mechanics (Phase 7)', () => {
+  it('seeds emanation area without radius by default', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(<Host formRef={formRef} formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+
+    await acquireDeathBurst(user)
+
+    const area = formRef.current?.getValues('traits.0.save.areaOfEffect') as {
+      shape?: string
+      radius?: { value?: number; unit?: string }
+    }
+    expect(area).toMatchObject({ shape: 'emanation' })
+    expect(area?.radius?.value).toBeUndefined()
+  })
+
+  it('survives area shape changes without crashing', async () => {
+    const user = userEvent.setup()
+    render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+
+    await acquireDeathBurst(user)
+
+    const shapeControl = screen.getByRole('combobox', { name: 'Shape' })
+    for (const shape of AREA_GEOMETRY_SHAPES) {
+      if (shape === 'emanation') continue
+      await user.click(shapeControl)
+      await user.click(
+        within(document.body).getByRole('option', {
+          name: AREA_GEOMETRY_SHAPE_ENTRIES[shape].label,
+        }),
+      )
+      expect(screen.queryByText(/Unexpected Application Error/i)).not.toBeInTheDocument()
+    }
+  })
+
+  it('adds, removes, and re-adds shared outcome', async () => {
+    const user = userEvent.setup()
+    render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+
+    await acquireDeathBurst(user)
+
+    await user.click(screen.getByRole('button', { name: SHARED_OUTCOME_ADD_LABEL }))
+    expect(
+      screen.getByRole('textbox', { name: SHARED_OUTCOME_RULES_TEXT_LABEL }),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: SHARED_OUTCOME_REMOVE_LABEL }))
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: SHARED_OUTCOME_ADD_LABEL })).toBeInTheDocument()
+      expect(
+        screen.queryByRole('textbox', { name: SHARED_OUTCOME_RULES_TEXT_LABEL }),
+      ).not.toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: SHARED_OUTCOME_ADD_LABEL }))
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: SHARED_OUTCOME_RULES_TEXT_LABEL })).toBeVisible()
+    })
+  })
+
+  it('offers repeat save before any condition effect on first failure', async () => {
+    const user = userEvent.setup()
+    render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+
+    await acquireDeathBurst(user)
+
+    const failedGroup = screen.getByRole('group', {
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
+    })
+    expect(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL })).toBeVisible()
+  })
+
+  it('persists emanation radius with contract unit chrome', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(<Host formRef={formRef} formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+
+    await acquireDeathBurst(user)
+
+    const feetAbbrev = getDistanceUnitAbbrev('ft')
+    expect(screen.getByRole('combobox', { name: 'Radius unit' })).toHaveTextContent(feetAbbrev)
+
+    await chooseAreaDistance(user, 'Radius', AREA_GEOMETRY_DISTANCE_FEET[2]!)
+    await waitFor(() => {
+      expect(formRef.current?.getValues('traits.0.save.areaOfEffect')).toMatchObject({
+        shape: 'emanation',
+        radius: { value: AREA_GEOMETRY_DISTANCE_FEET[2], unit: 'ft' },
+      })
+    })
+  })
+
+  it('clears repeat save and second-failure effects when repeat is removed', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(<Host formRef={formRef} formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+
+    await acquireDeathBurst(user)
+
+    const failedGroup = screen.getByRole('group', {
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
+    })
+    await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL }))
+    expect(secondFailureGroup()).toBeInTheDocument()
+
+    const outcomesPath = traitSavePath(0, TRAIT_PRESET_SAVE_OUTCOMES_PATH)
+    act(() => {
+      const form = formRef.current!
+      const outcomes = readSavingThrowOutcomes(form.getValues(outcomesPath))
+      form.setValue(
+        outcomesPath,
+        withSavingThrowRepeatSave(outcomes, {
+          ...defaultRepeatSaveShell(),
+          secondFailure: { effects: [{ kind: 'note', description: 'Second failure note' }] },
+        }),
+      )
+      form.setValue(traitSavePath(0, TRAIT_PRESET_SAVE_SECOND_FAILURE_EFFECTS_PATH), [
+        { kind: 'note', description: 'Second failure note' },
+      ])
+    })
+
+    await user.click(within(failedGroup).getByRole('button', { name: /^Remove$/i }))
+    const repeatConfirm = await screen.findByRole('alertdialog', { name: /Remove repeat save/i })
+    await user.click(within(repeatConfirm).getByRole('button', { name: 'Remove' }))
+
+    await waitFor(() => {
+      const outcomesPath = traitSavePath(0, TRAIT_PRESET_SAVE_OUTCOMES_PATH)
+      const outcomes = readSavingThrowOutcomes(formRef.current!.getValues(outcomesPath))
+      const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
+      expect(failed?.repeatSave).toBeUndefined()
+      expect(
+        formRef.current?.getValues(traitSavePath(0, TRAIT_PRESET_SAVE_REPEAT_PATH)),
+      ).toBeUndefined()
+      expect(
+        formRef.current?.getValues(traitSavePath(0, TRAIT_PRESET_SAVE_SECOND_FAILURE_EFFECTS_PATH)),
+      ).toBeUndefined()
+
+      expect(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL })).toBeVisible()
+      expect(
+        screen.queryByRole('group', {
+          name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('secondFailure')}`, 'i'),
+        }),
+      ).not.toBeInTheDocument()
+    })
   })
 })

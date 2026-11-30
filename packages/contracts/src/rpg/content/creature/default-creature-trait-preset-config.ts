@@ -77,6 +77,7 @@ export function defaultCreatureTraitPresetConfig(
     case 'death-burst':
       return {
         save: {
+          areaOfEffect: { shape: 'emanation' },
           effects: [],
           outcomes: [
             { result: 'failed-save', effects: [] },

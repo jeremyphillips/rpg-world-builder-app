@@ -1,9 +1,11 @@
 import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
-import { SaveFailureOrSuccessField } from '../../monsters/components/form/actions/save/save-failure-or-success.slot'
-import { monsterSaveOutcomeEffectsFields } from '../../monsters/lib/actions/save/monster-action-save-outcome-effects'
-import { distanceJoinedPairField } from '../forms/fields/content-distance-form-fields'
+import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome-effects-fields'
+import { FailureOrSuccessField } from '../forms/slots/failure-or-success-field.slot'
+import { failureOrSuccessSaveAuthoringSlotItem } from '../forms/mechanics/failed-or-success-save-authoring-fields'
+import { repeatSaveAuthoringFields } from '../forms/mechanics/repeat-save-authoring-fields'
+import { areaGeometryFormFields } from '../forms/fields/area-geometry-form-fields'
 import { fixedSaveDcField } from '../forms/mechanics/fixed-save-dc-field'
 import { saveAbilityField } from '../forms/mechanics/save-ability-field'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
@@ -12,10 +14,12 @@ import {
   TRAIT_PRESET_SAVE_FAILED_EFFECTS_PATH,
   TRAIT_PRESET_SAVE_OUTCOMES_PATH,
   TRAIT_PRESET_SAVE_PATH,
+  TRAIT_PRESET_SAVE_REPEAT_PATH,
+  TRAIT_PRESET_SAVE_SECOND_FAILURE_EFFECTS_PATH,
   TRAIT_PRESET_SAVE_SUCCESS_EFFECTS_PATH,
 } from './trait-preset-save-outcomes'
 
-const STENCH_RADIUS_FEET = [5, 10, 15, 20, 30] as const
+const TRAIT_PRESET_PRECEDING_FAILED_EFFECTS_PATH = '../../../../effects'
 
 const SAVE_FAILED_LEGEND = getResolutionOutcomeResultLabel('failed-save')
 const SAVE_SUCCESSFUL_LEGEND = getResolutionOutcomeResultLabel('successful-save')
@@ -33,6 +37,7 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
         expandWhenPresent: true,
         expandWhenPopulated: false,
         seedWhen: () => ({
+          areaOfEffect: { shape: 'emanation' },
           effects: [],
           outcomes: [
             { result: 'failed-save', effects: [] },
@@ -43,35 +48,47 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
       fields: [
         saveAbilityField({ name: `${TRAIT_PRESET_SAVE_PATH}.saveAbility`, width: 'full' }),
         fixedSaveDcField({ name: `${TRAIT_PRESET_SAVE_PATH}.dc`, required: true }),
-        distanceJoinedPairField({
-          amountName: `${TRAIT_PRESET_SAVE_PATH}.emanationFeet`,
-          label: 'Emanation distance',
-          presets: STENCH_RADIUS_FEET,
-          allowCustom: true,
-          customMin: 5,
-          customMax: 120,
-          required: true,
-          digits: 2,
+        ...areaGeometryFormFields({
+          fieldPrefix: `${TRAIT_PRESET_SAVE_PATH}.areaOfEffect`,
+          headingLabel: 'Area',
+          legendVisibility: 'srOnly',
+          shapeHint: 'Area measured from the creature.',
+          includeExplicitNoneOption: false,
+          shapeRequired: true,
         }),
         {
           kind: 'group',
           heading: { label: SAVE_FAILED_LEGEND },
           headingScale: 'subsection',
-          fields: monsterSaveOutcomeEffectsFields({
-            ctx,
-            namePrefix: '',
-            arrayName: TRAIT_PRESET_SAVE_FAILED_EFFECTS_PATH,
-            libraryPath: TRAIT_PRESET_SAVE_EFFECTS_PATH,
-            outcomesPath: TRAIT_PRESET_SAVE_OUTCOMES_PATH,
-            successEffectsPath: TRAIT_PRESET_SAVE_SUCCESS_EFFECTS_PATH,
-            outcomeRole: 'failed',
-          }),
+          fields: [
+            ...savingThrowOutcomeEffectsFields({
+              ctx,
+              namePrefix: '',
+              arrayName: TRAIT_PRESET_SAVE_FAILED_EFFECTS_PATH,
+              libraryPath: TRAIT_PRESET_SAVE_EFFECTS_PATH,
+              outcomesPath: TRAIT_PRESET_SAVE_OUTCOMES_PATH,
+              successEffectsPath: TRAIT_PRESET_SAVE_SUCCESS_EFFECTS_PATH,
+              outcomeRole: 'failed',
+            }),
+            ...repeatSaveAuthoringFields({
+              ctx,
+              namePrefix: '',
+              repeatPath: TRAIT_PRESET_SAVE_REPEAT_PATH,
+              repeatWatchPath: TRAIT_PRESET_SAVE_REPEAT_PATH,
+              secondFailureEffectsPath: TRAIT_PRESET_SAVE_SECOND_FAILURE_EFFECTS_PATH,
+              precedingEffectsPath: TRAIT_PRESET_PRECEDING_FAILED_EFFECTS_PATH,
+              repeatSlotName: '_traitPresetSaveRepeatSave',
+              libraryPath: TRAIT_PRESET_SAVE_EFFECTS_PATH,
+              outcomesPath: TRAIT_PRESET_SAVE_OUTCOMES_PATH,
+              successEffectsPath: TRAIT_PRESET_SAVE_SUCCESS_EFFECTS_PATH,
+            }),
+          ],
         },
         {
           kind: 'group',
           heading: { label: SAVE_SUCCESSFUL_LEGEND },
           headingScale: 'subsection',
-          fields: monsterSaveOutcomeEffectsFields({
+          fields: savingThrowOutcomeEffectsFields({
             ctx,
             namePrefix: '',
             arrayName: TRAIT_PRESET_SAVE_SUCCESS_EFFECTS_PATH,
@@ -80,18 +97,17 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
             outcomeRole: 'success',
           }),
         },
-        {
-          kind: 'slot',
-          name: '_traitPresetSaveFailureOrSuccess',
-          sharedBindingNames: [TRAIT_PRESET_SAVE_OUTCOMES_PATH],
-          issuePaths: [TRAIT_PRESET_SAVE_OUTCOMES_PATH],
+        failureOrSuccessSaveAuthoringSlotItem({
+          slotName: '_traitPresetSaveFailureOrSuccess',
+          outcomesPath: TRAIT_PRESET_SAVE_OUTCOMES_PATH,
+          controlIdPrefix: 'trait-preset',
           render: () => (
-            <SaveFailureOrSuccessField
+            <FailureOrSuccessField
               outcomesPath={TRAIT_PRESET_SAVE_OUTCOMES_PATH}
               controlIdPrefix="trait-preset"
             />
           ),
-        },
+        }),
       ],
     },
   ]

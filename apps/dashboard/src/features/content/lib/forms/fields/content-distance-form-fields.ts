@@ -1,6 +1,8 @@
-import type { JoinedPairFieldConfig } from '@rpg/ui/form'
+import { AREA_GEOMETRY_DISTANCE_FEET, getDistanceUnitAbbrev } from '@rpg/contracts'
+import type { NumberInputDigits } from '@rpg/ui'
+import type { FieldConfig, FieldVisibility, JoinedPairFieldConfig } from '@rpg/ui/form'
 
-export const DISTANCE_FEET_UNIT_LABEL = 'ft.'
+export const DISTANCE_FEET_UNIT_LABEL = getDistanceUnitAbbrev('ft')
 
 export const DISTANCE_MILE_UNIT_LABEL = 'mile'
 
@@ -74,4 +76,29 @@ export function distanceJoinedPairField(options: {
     },
     end,
   }
+}
+
+/** Area geometry dimension control with feet presets and contract unit chrome. */
+export function areaGeometryDistanceField(options: {
+  name: string
+  label: string
+  required?: boolean
+  valueDigits?: NumberInputDigits
+  width?: FieldConfig['width']
+  visibility?: FieldVisibility
+}): JoinedPairFieldConfig {
+  const digits = options.valueDigits === 2 ? 2 : 3
+  return distanceJoinedPairField({
+    amountName: `${options.name}.value`,
+    unitName: `${options.name}.unit`,
+    label: options.label,
+    presets: AREA_GEOMETRY_DISTANCE_FEET,
+    unitOptions: [{ value: 'ft', label: getDistanceUnitAbbrev('ft') }],
+    allowCustom: true,
+    required: options.required,
+    digits,
+    customMin: 0.5,
+    width: options.width ?? 'auto',
+    visibility: options.visibility,
+  })
 }

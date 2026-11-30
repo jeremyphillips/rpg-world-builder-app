@@ -612,6 +612,7 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
         'saveAbility',
         'dc',
         'emanationFeet',
+        'areaOfEffect',
         'effects',
         'outcomes',
       ] as const) {
@@ -619,6 +620,9 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
       }
     } else if (trait.save === undefined || trait.save === null) {
       delete trait.save
+    } else if (isRecord(trait.save) && trait.save.areaOfEffect !== undefined) {
+      const complete = completeAreaGeometry(trait.save.areaOfEffect)
+      if (complete) trait.save.areaOfEffect = complete
     }
   }
   return pruneMonsterTemplateTraitConfig(trait)

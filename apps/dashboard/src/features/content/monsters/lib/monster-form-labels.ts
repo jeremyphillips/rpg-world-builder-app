@@ -587,10 +587,6 @@ export function formatMonsterActionMultiattackPreviewConfigureHint(fieldLabel: s
   const kindNoun = getTermSentenceForm(MONSTER_ACTION_KIND_ENTRIES.multiattack, 1)
   return `Configure ${fieldLabel} to preview this ${kindNoun}.`
 }
-export const MONSTER_SAVE_REPEAT_ADD_LABEL = 'Repeat save'
-export const MONSTER_SAVE_REPEAT_ELIGIBILITY_LABEL = 'Eligibility note'
-export const MONSTER_SAVE_OUTCOME_DISCLOSURE_LABEL = 'Save outcome'
-export const MONSTER_SAVE_FAILURE_OR_SUCCESS_NOTE_LABEL = 'Rules text'
 export const MONSTER_SAVE_THROW_SECTION_DESCRIPTION =
   'Set the saving throw target and how difficult it is to succeed.'
 export const MONSTER_SAVE_TARGETING_LEGEND = 'Targeting'

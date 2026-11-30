@@ -14,6 +14,7 @@ import { refineSaveDamageLinkage } from '../lib/resolution/save-damage-linkage'
 import { fixedSaveDcSchema } from '../lib/saving-throw/schema'
 import { abilitySchema } from '../../vocab/ability'
 import { hasMeaningfulOutcomeContent } from '../lib/resolution/outcome-slots'
+import { areaGeometrySchema, completeAreaGeometry } from '../../primitives/area-geometry'
 
 /** Saving throw ability for trait save bodies — same field as monster save method. */
 export const traitPresetSaveAbilitySchema = resolutionSavingThrowMethodSchema.shape.ability
@@ -28,11 +29,7 @@ export const traitPresetSaveOutcomesSchema = overlayOrderedList(resolutionOutcom
 export const traitPresetSaveBodyPublishSchema = z.object({
   saveAbility: traitPresetSaveAbilitySchema,
   dc: traitPresetSaveDcSchema,
-  emanationFeet: z
-    .number({ error: () => 'Emanation distance is required.' })
-    .int()
-    .min(5, 'Emanation distance must be at least 5.')
-    .max(120, 'Emanation distance cannot exceed 120.'),
+  areaOfEffect: areaGeometrySchema,
   effects: traitPresetSaveDamageEffectsSchema.min(1),
   outcomes: traitPresetSaveOutcomesSchema.min(1),
 })
@@ -40,7 +37,7 @@ export const traitPresetSaveBodyPublishSchema = z.object({
 export const traitPresetSaveBodyDraftSchema = z.object({
   saveAbility: traitPresetSaveAbilitySchema.optional(),
   dc: z.number().optional(),
-  emanationFeet: z.number().optional(),
+  areaOfEffect: z.unknown().optional(),
   effects: z.unknown().optional(),
   outcomes: z.unknown().optional(),
 })
@@ -95,7 +92,7 @@ export function refineTraitPresetSaveBodyForPublish(
   body: {
     saveAbility?: z.infer<typeof abilitySchema>
     dc?: number
-    emanationFeet?: number
+    areaOfEffect?: unknown
     effects: readonly ResolutionEffect[]
     outcomes: readonly ResolutionOutcome[]
   },
@@ -110,6 +107,9 @@ export function refineTraitPresetSaveBodyForPublish(
   }
   if (body.dc === undefined) {
     addCustomRefinementIssue(ctx, 'Save DC is required.', [...pathPrefix, 'dc'])
+  }
+  if (!completeAreaGeometry(body.areaOfEffect)) {
+    addCustomRefinementIssue(ctx, 'Area is required.', [...pathPrefix, 'areaOfEffect'])
   }
   if (body.effects.length === 0) {
     addCustomRefinementIssue(ctx, 'At least one damage effect is required.', [
