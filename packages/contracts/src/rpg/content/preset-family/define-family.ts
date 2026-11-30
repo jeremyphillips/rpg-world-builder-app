@@ -84,11 +84,24 @@ export type MechanicalDefinitionWithFamilies<TPresetId extends string> = {
   }
 }
 
+const MECHANICAL_SCHEMAS_REQUIRED_MESSAGE =
+  'Mechanical definition schemas are required to register preset families or flat presets. Omit schemas only when the definition has no families or flat presets at registration time.'
+
+function requireMechanicalDefinitionSchemas(
+  schemas: DefinitionFamilySchemas | undefined,
+  definitionId: string,
+): DefinitionFamilySchemas {
+  if (!schemas) {
+    throw new Error(`${MECHANICAL_SCHEMAS_REQUIRED_MESSAGE} (definition "${definitionId}")`)
+  }
+  return schemas
+}
+
 export function createMechanicalDefinition<TPresetId extends string>(definition: {
   namespace: MechanicalDefinitionNamespace
   id: string
   label: string
-  schemas: DefinitionFamilySchemas
+  schemas?: DefinitionFamilySchemas
   acquisitionTarget: AcquisitionSelection['payload']['target']
   hosts: readonly CreatureTraitTemplateHost[]
 }): MechanicalDefinitionWithFamilies<TPresetId> {
@@ -106,6 +119,7 @@ export function createMechanicalDefinition<TPresetId extends string>(definition:
     id: definition.id,
     label: definition.label,
     defineFamily(input) {
+      const schemas = requireMechanicalDefinitionSchemas(definition.schemas, definition.id)
       if (families.has(input.id)) {
         throw new Error(`Family "${input.id}" is already registered on "${definition.id}".`)
       }
@@ -122,7 +136,7 @@ export function createMechanicalDefinition<TPresetId extends string>(definition:
           id: preset.id,
           label: preset.label,
           publishConfig: parsePublishConfigForRegistration(
-            definition.schemas.publishSchema,
+            schemas.publishSchema,
             preset.initialConfig,
             `Preset "${preset.id}" on family "${input.id}"`,
           ) as unknown as PresetFamilyPreset<TPresetId>['publishConfig'],
@@ -134,7 +148,7 @@ export function createMechanicalDefinition<TPresetId extends string>(definition:
         generic: {
           description: input.generic.description,
           draftConfig: parseDraftConfigForRegistration(
-            definition.schemas.draftSchema,
+            schemas.draftSchema,
             input.generic.initialConfig,
             `Generic option on family "${input.id}"`,
           ) as unknown as import('./preset-family-types').ParsedDraftConfig,
@@ -146,11 +160,12 @@ export function createMechanicalDefinition<TPresetId extends string>(definition:
       return buildPresetFamilyHandle(registration, definition.acquisitionTarget)
     },
     defineRecognizedPreset(input) {
+      const schemas = requireMechanicalDefinitionSchemas(definition.schemas, definition.id)
       const registration: FlatRecognizedPresetRegistration = {
         id: input.id,
         label: input.label,
         publishConfig: parsePublishConfigForRegistration(
-          definition.schemas.publishSchema,
+          schemas.publishSchema,
           input.initialConfig,
           `Flat preset "${input.id}" on "${definition.id}"`,
         ) as unknown as import('./preset-family-types').ParsedPublishConfig,

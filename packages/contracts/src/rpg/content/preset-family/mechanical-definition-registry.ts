@@ -14,7 +14,7 @@ export type RegisteredMechanicalDefinition = {
   readonly namespace: MechanicalDefinitionNamespace
   readonly definitionId: string
   readonly label: string
-  readonly schemas: DefinitionFamilySchemas
+  readonly schemas: DefinitionFamilySchemas | undefined
   readonly acquisitionTarget: AcquisitionSelection['payload']['target']
   readonly hosts: readonly CreatureTraitTemplateHost[]
   readonly families: ReadonlyMap<string, PresetFamilyRegistration>
@@ -25,7 +25,7 @@ export type RegisterMechanicalDefinitionInput = {
   readonly namespace: MechanicalDefinitionNamespace
   readonly definitionId: string
   readonly label: string
-  readonly schemas: DefinitionFamilySchemas
+  readonly schemas: DefinitionFamilySchemas | undefined
   readonly acquisitionTarget: AcquisitionSelection['payload']['target']
   readonly hosts: readonly CreatureTraitTemplateHost[]
 }
