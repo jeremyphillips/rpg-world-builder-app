@@ -2,10 +2,10 @@ import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
 import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome-effects-fields'
-import { FailureOrSuccessField } from '../forms/slots/failure-or-success-field.slot'
-import { failureOrSuccessSaveAuthoringSlotItem } from '../forms/mechanics/failed-or-success-save-authoring-fields'
+import { failureOrSuccessSaveAuthoringFields } from '../forms/mechanics/failed-or-success-save-authoring-fields'
 import { repeatSaveAuthoringFields } from '../forms/mechanics/repeat-save-authoring-fields'
 import { areaGeometryFormFields } from '../forms/fields/area-geometry-form-fields'
+import { STRUCTURED_SAVE_AREA_FROM_SELF_LABEL } from '../forms/mechanics/structured-save-targeting-copy'
 import { fixedSaveDcField } from '../forms/mechanics/fixed-save-dc-field'
 import { saveAbilityField } from '../forms/mechanics/save-ability-field'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
@@ -50,8 +50,9 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
         fixedSaveDcField({ name: `${TRAIT_PRESET_SAVE_PATH}.dc`, required: true }),
         ...areaGeometryFormFields({
           fieldPrefix: `${TRAIT_PRESET_SAVE_PATH}.areaOfEffect`,
-          headingLabel: 'Area',
-          legendVisibility: 'srOnly',
+          // Implicit self+area (no selection-mode control) — visible mode subsection for context.
+          headingLabel: STRUCTURED_SAVE_AREA_FROM_SELF_LABEL,
+          headingScale: 'subsection',
           shapeHint: 'Area measured from the creature.',
           includeExplicitNoneOption: false,
           shapeRequired: true,
@@ -97,16 +98,11 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
             outcomeRole: 'success',
           }),
         },
-        failureOrSuccessSaveAuthoringSlotItem({
-          slotName: '_traitPresetSaveFailureOrSuccess',
+        ...failureOrSuccessSaveAuthoringFields({
           outcomesPath: TRAIT_PRESET_SAVE_OUTCOMES_PATH,
+          addSlotName: '_traitPresetSaveSharedOutcomeAdd',
+          sectionSlotName: '_traitPresetSaveSharedOutcomeSection',
           controlIdPrefix: 'trait-preset',
-          render: () => (
-            <FailureOrSuccessField
-              outcomesPath={TRAIT_PRESET_SAVE_OUTCOMES_PATH}
-              controlIdPrefix="trait-preset"
-            />
-          ),
         }),
       ],
     },

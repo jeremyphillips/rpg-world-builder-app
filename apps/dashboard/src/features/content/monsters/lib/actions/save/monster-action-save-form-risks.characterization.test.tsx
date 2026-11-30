@@ -449,6 +449,11 @@ describe('structured save authoring (Phase 7)', () => {
     expect(screen.getByRole('button', { name: SHARED_OUTCOME_ADD_LABEL })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: SHARED_OUTCOME_ADD_LABEL }))
     expect(
+      screen.getByRole('group', {
+        name: new RegExp(getResolutionOutcomeResultLabel('failed-or-successful-save'), 'i'),
+      }),
+    ).toBeInTheDocument()
+    expect(
       screen.getByRole('textbox', { name: SHARED_OUTCOME_RULES_TEXT_LABEL }),
     ).toBeInTheDocument()
   })

@@ -176,6 +176,16 @@ export function savingThrowFailureOrSuccessNote(outcomes: readonly SavingThrowOu
 /** @deprecated Prefer `savingThrowFailureOrSuccessNote`. */
 export const monsterSaveFailureOrSuccessNote = savingThrowFailureOrSuccessNote
 
+export function appendSavingThrowSharedOutcomeRow(
+  outcomes: readonly SavingThrowOutcome[],
+): SavingThrowOutcome[] {
+  const slotted = ensureSavingThrowOutcomeSlots(outcomes)
+  if (findOutcomeByResult(slotted, 'failed-or-successful-save')) {
+    return slotted
+  }
+  return [...slotted, { result: 'failed-or-successful-save', effects: [] }]
+}
+
 export function withSavingThrowFailureOrSuccessOutcome(
   outcomes: readonly SavingThrowOutcome[],
   note: string,

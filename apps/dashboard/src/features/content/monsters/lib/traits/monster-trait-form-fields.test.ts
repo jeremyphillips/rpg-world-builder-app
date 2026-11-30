@@ -95,7 +95,8 @@ describe('monsterTraitDetailFields', () => {
     expect(names).toContain('save.areaOfEffect.shape')
     expect(names).toContain('save.outcomes.0.effects')
     expect(names).toContain('save.outcomes.1.effects')
-    expect(names).toContain('_traitPresetSaveFailureOrSuccess')
+    expect(names).toContain('_traitPresetSaveSharedOutcomeAdd')
+    expect(names).toContain('_traitPresetSaveSharedOutcomeSection')
   })
 
   it('keeps water-breathing duration behind the toggle until it is enabled', () => {

@@ -502,6 +502,9 @@ describe('death burst structured save mechanics (Phase 7)', () => {
 
     await acquireDeathBurst(user)
 
+    const areaFromSelfGroup = screen.getByRole('group', { name: /Area from self/i })
+    expect(within(areaFromSelfGroup).getByRole('combobox', { name: 'Shape' })).toBeInTheDocument()
+
     const area = formRef.current?.getValues('traits.0.save.areaOfEffect') as {
       shape?: string
       radius?: { value?: number; unit?: string }
@@ -536,6 +539,11 @@ describe('death burst structured save mechanics (Phase 7)', () => {
     await acquireDeathBurst(user)
 
     await user.click(screen.getByRole('button', { name: SHARED_OUTCOME_ADD_LABEL }))
+    expect(
+      screen.getByRole('group', {
+        name: new RegExp(getResolutionOutcomeResultLabel('failed-or-successful-save'), 'i'),
+      }),
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('textbox', { name: SHARED_OUTCOME_RULES_TEXT_LABEL }),
     ).toBeInTheDocument()

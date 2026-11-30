@@ -1,39 +1,72 @@
 import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
-import type { FormItem } from '@rpg/ui/form'
-import type { ReactNode } from 'react'
+import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
+import { SharedOutcomeAddControl } from '../slots/shared-outcome-controls'
+import { SharedOutcomeSubsection } from '../slots/shared-outcome-subsection.slot'
 import {
-  SHARED_OUTCOME_ADD_LABEL,
-  SHARED_OUTCOME_HINT,
-} from './failed-or-success-save-authoring-copy'
+  readSavingThrowOutcomes,
+  savingThrowFailureOrSuccessOutcomeIndex,
+} from './saving-throw-outcomes'
 
 export const SHARED_OUTCOME_SECTION_HEADING = getResolutionOutcomeResultLabel(
   'failed-or-successful-save',
 )
 
-export function failureOrSuccessSaveAuthoringSlotItem(input: {
-  slotName: string
-  outcomesPath: string
-  controlIdPrefix: string
-  render: () => ReactNode
-}): FormItem {
+function sharedOutcomePresentVisibility(outcomesPath: string): FieldVisibility {
   return {
-    kind: 'slot',
-    name: input.slotName,
-    sharedBindingNames: [input.outcomesPath],
-    issuePaths: [input.outcomesPath],
-    render: input.render,
+    dependsOn: [outcomesPath],
+    visibleWhen: (values) =>
+      savingThrowFailureOrSuccessOutcomeIndex(readSavingThrowOutcomes(values[outcomesPath])) !==
+      undefined,
   }
 }
 
-export const failureOrSuccessSaveAuthoringHint = {
-  text: SHARED_OUTCOME_HINT,
-  position: 'below-control' as const,
+function sharedOutcomeAbsentVisibility(outcomesPath: string): FieldVisibility {
+  return {
+    dependsOn: [outcomesPath],
+    visibleWhen: (values) =>
+      savingThrowFailureOrSuccessOutcomeIndex(readSavingThrowOutcomes(values[outcomesPath])) ===
+      undefined,
+  }
 }
 
-export const failureOrSuccessSaveAuthoringDisclosureSubject = 'shared outcome'
+export function failureOrSuccessSaveAuthoringFields(input: {
+  outcomesPath: string
+  addSlotName: string
+  sectionSlotName: string
+  controlIdPrefix: string
+}): FormItem[] {
+  const present = sharedOutcomePresentVisibility(input.outcomesPath)
+  const absent = sharedOutcomeAbsentVisibility(input.outcomesPath)
 
-export {
-  SHARED_OUTCOME_ADD_LABEL,
-  SHARED_OUTCOME_RULES_TEXT_LABEL,
-} from './failed-or-success-save-authoring-copy'
+  return [
+    {
+      kind: 'slot',
+      name: input.addSlotName,
+      sharedBindingNames: [input.outcomesPath],
+      issuePaths: [input.outcomesPath],
+      visibility: absent,
+      render: ({ namePrefix }) => (
+        <SharedOutcomeAddControl
+          namePrefix={namePrefix}
+          relativeOutcomesPath={input.outcomesPath}
+          controlIdPrefix={input.controlIdPrefix}
+        />
+      ),
+    },
+    {
+      kind: 'slot',
+      name: input.sectionSlotName,
+      sharedBindingNames: [input.outcomesPath],
+      issuePaths: [input.outcomesPath],
+      visibility: present,
+      render: ({ namePrefix }) => (
+        <SharedOutcomeSubsection
+          namePrefix={namePrefix}
+          relativeOutcomesPath={input.outcomesPath}
+          controlIdPrefix={input.controlIdPrefix}
+        />
+      ),
+    },
+  ]
+}

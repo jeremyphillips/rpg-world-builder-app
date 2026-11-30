@@ -635,7 +635,7 @@ describe('monster action detail fields', () => {
     expect(names.indexOf(failedEffectsPath!)).toBeGreaterThan(
       names.indexOf('resolution.selectionMode'),
     )
-    expect(names.indexOf('_saveFailureOrSuccess')).toBeLessThan(names.indexOf('_turnLimit'))
+    expect(names.indexOf('_saveSharedOutcomeAdd')).toBeLessThan(names.indexOf('_turnLimit'))
     expect(names).not.toContain('_saveSuccessAmount')
     expect(names).not.toContain('onceUntilNextTurn')
     expect(names.at(-1)).toBe('description')

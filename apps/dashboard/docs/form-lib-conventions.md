@@ -73,13 +73,13 @@ Do not add consumer-specific hydration or preview-normalization for fields that 
 
 Monster **save actions** and configurable **trait presets** (e.g. death burst) share the same saving-throw outcome stack. Prefer these modules over duplicating field lists:
 
-| Piece                                          | Owner                                                                                                                    |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Area on the save (`areaOfEffect`)              | `lib/forms/fields/area-geometry-form-fields` + `areaGeometryDistanceField` (feet presets / custom, contract unit chrome) |
-| Repeat save shell, timing, second-failure tier | `lib/forms/mechanics/repeat-save-authoring-fields` + `repeat-save-authoring-copy`                                        |
-| Shared failure-or-success outcome              | `lib/forms/mechanics/failed-or-success-save-authoring-fields` + `failed-or-success-save-authoring-copy`                  |
-| Trait preset wiring                            | `lib/creature-traits/trait-preset-save-authoring-fields`                                                                 |
-| Monster action wiring                          | `monsters/lib/actions/detail-fields/save-authoring.tsx`                                                                  |
+| Piece                                          | Owner                                                                                                                                                 |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Area on the save (`areaOfEffect`)              | `lib/forms/fields/area-geometry-form-fields` + `areaGeometryDistanceField` (feet presets / custom, contract unit chrome)                              |
+| Repeat save shell, timing, second-failure tier | `lib/forms/mechanics/repeat-save-authoring-fields` + `repeat-save-authoring-copy`                                                                     |
+| Shared failure-or-success outcome              | `failureOrSuccessSaveAuthoringFields` → add slot + `FieldGroup` subsection slot (`shared-outcome-*`); copy in `failed-or-success-save-authoring-copy` |
+| Trait preset wiring                            | `lib/creature-traits/trait-preset-save-authoring-fields`                                                                                              |
+| Monster action wiring                          | `monsters/lib/actions/detail-fields/save-authoring.tsx`                                                                                               |
 
 Spell resolution composer adoption of the same bundle remains deferred; spells keep their resolution-specific form tree until that migration is scheduled.
 

@@ -37,14 +37,14 @@ paths with an editor in the same region. The detail body checks these paths
 against claims from other regions, including the inline title. The slot register
 records the reason for each shared declaration.
 
-| Slot                                       | Shared writes and purpose                                                                        |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `multiattackPersist`                       | Keeps `steps`, `replacement`, and `alternative` registered while the action detail is unmounted. |
-| `multiattackUseStepActionTransition`       | Clears `count` when switching away from a spell action invalidates the existing repetition.      |
-| `multiattackUseStepChoiceAcquisition`      | Converts the single-use fields into a choice sequence in one row update.                         |
-| `_saveRepeatSave`, `_saveFailureOrSuccess` | Update the repeat-save branch or the outcome collection alongside the effect editors.            |
-| `bonusSource.ability`                      | Initializes the proficiency flag for the adjacent advanced control.                              |
-| `outsideWaterBreathToggle`                 | Adds or removes the duration amount and unit together.                                           |
+| Slot                                                                    | Shared writes and purpose                                                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `multiattackPersist`                                                    | Keeps `steps`, `replacement`, and `alternative` registered while the action detail is unmounted. |
+| `multiattackUseStepActionTransition`                                    | Clears `count` when switching away from a spell action invalidates the existing repetition.      |
+| `multiattackUseStepChoiceAcquisition`                                   | Converts the single-use fields into a choice sequence in one row update.                         |
+| `_saveRepeatSave`, `_saveSharedOutcomeAdd`, `_saveSharedOutcomeSection` | Update repeat save or shared outcome array lifecycle alongside effect editors.                   |
+| `bonusSource.ability`                                                   | Initializes the proficiency flag for the adjacent advanced control.                              |
+| `outsideWaterBreathToggle`                                              | Adds or removes the duration amount and unit together.                                           |
 
 See the [mounted array regression](../../../packages/ui/src/form/containers/array-field.test.tsx).
 
@@ -237,7 +237,7 @@ pickers (`proficiencies.skills`, `proficiencies.languages`, `senses`,
 assignment boards, media, campaign availability (`available`,
 `contentAvailabilitySlot`, `startingDistricts`), `prerequisiteEditor`,
 resolution graph (`_resolutionOutcomes`, `_resolutionProgression`,
-`_resolutionEmptyState`, `_saveRepeatSave`, `_saveFailureOrSuccess`),
+`_resolutionEmptyState`, `_saveRepeatSave`, `_saveSharedOutcomeAdd`, `_saveSharedOutcomeSection`),
 `frequency`, `usageReferences`, builder registration slots,
 `publishCatalogWriteGate`, proficiency cues, narrative generation, and
 `attackRangeCluster`.

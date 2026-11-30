@@ -30,8 +30,7 @@ import {
 } from '../../monster-form-labels'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
 import { monsterSaveDcAbilityHintWhen } from '../save/monster-action-save-field-hints'
-import { SaveFailureOrSuccessField } from '../../../components/form/actions/save/save-failure-or-success.slot'
-import { failureOrSuccessSaveAuthoringSlotItem } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-fields'
+import { failureOrSuccessSaveAuthoringFields } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-fields'
 import { repeatSaveAuthoringFields } from '../../../../lib/forms/mechanics/repeat-save-authoring-fields'
 import { monsterSaveOutcomeEffectsFields } from '../save/monster-action-save-outcome-effects'
 import {
@@ -40,7 +39,6 @@ import {
   MONSTER_SAVE_REPEAT_PATH,
   MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
   MONSTER_SAVE_SUCCESS_EFFECTS_PATH,
-  saveOutcomesPath,
 } from '../save/monster-action-save-outcomes'
 
 function whenFieldEquals(field: string, value: string): FieldVisibility {
@@ -149,6 +147,7 @@ function monsterActionSaveSelectionDependent(ctx: ContentFormCtx): FormItem {
               shapeHint: 'Area measured from the monster.',
               visibility: selfMode,
               includeExplicitNoneOption: false,
+              fieldsOnly: true,
             }),
             ...resolutionTargetAuthoringFields({
               prefix: 'resolution.target',
@@ -234,16 +233,11 @@ export function monsterActionSaveSection(
       monsterActionSaveSelectionDependent(ctx),
       monsterSaveFailedSubsection(ctx, namePrefix),
       monsterSaveSuccessfulSubsection(ctx, namePrefix),
-      failureOrSuccessSaveAuthoringSlotItem({
-        slotName: '_saveFailureOrSuccess',
+      ...failureOrSuccessSaveAuthoringFields({
         outcomesPath: MONSTER_SAVE_OUTCOMES_PATH,
+        addSlotName: '_saveSharedOutcomeAdd',
+        sectionSlotName: '_saveSharedOutcomeSection',
         controlIdPrefix: namePrefix.replaceAll('.', '-'),
-        render: () => (
-          <SaveFailureOrSuccessField
-            outcomesPath={saveOutcomesPath(namePrefix)}
-            controlIdPrefix={namePrefix.replaceAll('.', '-')}
-          />
-        ),
       }),
     ],
   }

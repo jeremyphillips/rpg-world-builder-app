@@ -72,6 +72,26 @@ describe('areaGeometryFormFields', () => {
     expect(shape?.required).toBe(true)
   })
 
+  it('wraps fieldsOnly output in a visibility group when mode-scoped', () => {
+    const visibility = {
+      dependsOn: ['resolution.selectionMode'] as const,
+      visibleWhen: (values: Record<string, unknown>) =>
+        values['resolution.selectionMode'] === 'self',
+    }
+    const fields = areaGeometryFormFields({
+      ...base,
+      fieldsOnly: true,
+      legendVisibility: 'srOnly',
+      visibility,
+    })
+    expect(fields).toHaveLength(1)
+    expect(fields[0]).toMatchObject({
+      kind: 'group',
+      visibility,
+      heading: { label: 'Area', labelVisibility: 'srOnly' },
+    })
+  })
+
   it('still gates dimension fields on concrete shapes', () => {
     const fields = areaGeometryFormFields({
       ...base,

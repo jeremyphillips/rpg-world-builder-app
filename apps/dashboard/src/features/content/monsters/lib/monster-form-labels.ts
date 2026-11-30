@@ -592,8 +592,10 @@ export const MONSTER_SAVE_THROW_SECTION_DESCRIPTION =
 export const MONSTER_SAVE_TARGETING_LEGEND = 'Targeting'
 export const MONSTER_SAVE_TARGETING_DESCRIPTION = 'Who makes the saving throw?'
 export const MONSTER_SAVE_TARGETING_MODE_LABEL = 'Targeting mode'
-export const MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS = 'Selected targets'
-export const MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF = 'Area from self'
+export {
+  STRUCTURED_SAVE_SELECTED_TARGETS_LABEL as MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS,
+  STRUCTURED_SAVE_AREA_FROM_SELF_LABEL as MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF,
+} from '../../lib/forms/mechanics/structured-save-targeting-copy'
 export const MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT =
   'Optional restrictions on which creatures in the area are affected.'
 

@@ -132,8 +132,11 @@ describe('monster save area preview', () => {
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     render(<Host formRef={formRef} />)
 
+    expect(screen.queryByRole('combobox', { name: 'Shape' })).not.toBeInTheDocument()
+
     await user.click(screen.getByRole('button', { name: 'Area from self' }))
     expect(screen.getByRole('combobox', { name: 'Shape' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /^Area from self$/i })).not.toBeInTheDocument()
 
     for (const shape of AREA_GEOMETRY_SHAPES) {
       await chooseShape(user, AREA_GEOMETRY_SHAPE_ENTRIES[shape].label)

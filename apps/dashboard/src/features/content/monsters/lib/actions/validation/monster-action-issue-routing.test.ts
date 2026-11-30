@@ -25,7 +25,7 @@ describe('monster save action issue routing', () => {
     expect(issues).toContainEqual(
       expect.objectContaining({
         path: 'actions.0.resolution.outcomes',
-        claim: { kind: 'slot', target: 'actions.0._saveFailureOrSuccess' },
+        claim: { kind: 'slot', target: 'actions.0._saveSharedOutcomeAdd' },
       }),
     )
     expectIssueCountParity({
