@@ -24,6 +24,3 @@ export const spellMechanicalDefinition = createMechanicalDefinition({
   acquisitionTarget: { definition: 'monster-action', kind: 'spell' },
   hosts: ['monster'],
 })
-
-void multiattackMechanicalDefinition
-void spellMechanicalDefinition

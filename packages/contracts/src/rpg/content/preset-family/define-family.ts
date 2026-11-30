@@ -10,11 +10,12 @@ import type {
   PresetFamilyRegistration,
 } from './preset-family-types'
 import {
+  registerFlatPreset,
   registerMechanicalDefinition,
+  registerPresetFamily,
   type CreatureTraitTemplateHost,
   type MechanicalDefinitionNamespace,
 } from './mechanical-definition-registry'
-import { registerFlatPreset, registerPresetFamily } from './preset-family-registry'
 
 export const CUSTOM_CONFIGURATION_LABEL = 'Custom configuration'
 
@@ -141,7 +142,7 @@ export function createMechanicalDefinition<TPresetId extends string>(definition:
         presets,
       }
       families.set(input.id, registration)
-      registerPresetFamily(definition.id, registration)
+      registerPresetFamily(definition.namespace, definition.id, registration)
       return buildPresetFamilyHandle(registration, definition.acquisitionTarget)
     },
     defineRecognizedPreset(input) {
@@ -154,7 +155,7 @@ export function createMechanicalDefinition<TPresetId extends string>(definition:
           `Flat preset "${input.id}" on "${definition.id}"`,
         ) as unknown as import('./preset-family-types').ParsedPublishConfig,
       }
-      registerFlatPreset(definition.id, registration)
+      registerFlatPreset(definition.namespace, definition.id, registration)
       return {
         id: registration.id,
         label: registration.label,

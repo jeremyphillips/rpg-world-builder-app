@@ -1,3 +1,7 @@
+import { loadMechanicalRegistry } from '../mechanical-definition-registrations'
+
+loadMechanicalRegistry()
+
 export { resolveAuthoredName } from './resolve-authored-name'
 export {
   resolveAuthoredDisplayName,

@@ -396,7 +396,7 @@ export function monsterActionAcquisitionItems(input: {
       availability: { status: 'available' },
     })
   }
-  const constrict = getFlatRecognizedPreset('save', 'constrict')
+  const constrict = getFlatRecognizedPreset('monster-action', 'save', 'constrict')
   if (constrict && monsterSectionAllowsPreset(input.section ?? 'actions', 'constrict')) {
     const vocabulary = getActionVocabularyEntry('constrict')
     specialMenuRows.push({

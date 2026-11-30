@@ -17,8 +17,6 @@ import {
   savePresetPublishSchema,
 } from './action-preset-family-schemas'
 
-const LIGHTNING_BREATH_EFFECT_ID = BREATH_WEAPON_RESOLUTION.effects[0]!.id
-
 const LIGHTNING_BREATH_RESOLUTION = {
   ...BREATH_WEAPON_RESOLUTION,
   effects: BREATH_WEAPON_RESOLUTION.effects.map((effect) =>
@@ -146,8 +144,6 @@ export const constrictRecognizedPreset = saveMechanicalDefinition.defineRecogniz
     resolution: CONSTRICT_RESOLUTION,
   },
 })
-
-void LIGHTNING_BREATH_EFFECT_ID
 
 /** Legacy acquisition preset id to stored identity fields. */
 export function actionPresetIdentityFromLegacyPresetId(presetId: ActionPresetId): {

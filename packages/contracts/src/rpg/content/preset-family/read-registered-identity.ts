@@ -1,6 +1,6 @@
 import type { IdentityResolution } from '../../primitives/identity/identity-resolution'
 import { identityResolved } from '../../primitives/identity/identity-resolution'
-import { getFlatRecognizedPreset, getPresetFamily } from './preset-family-registry'
+import { getFlatRecognizedPreset, getPresetFamily } from './mechanical-definition-registry'
 import {
   getRegisteredDefinitionLabel,
   getRegisteredMechanicalDefinition,
@@ -33,7 +33,7 @@ export function readRegisteredIdentity(
   const registryDefinitionId = key.definitionId
   const { familyId, recognizedPresetId } = fields
 
-  if (familyId && !getPresetFamily(registryDefinitionId, familyId)) {
+  if (familyId && !getPresetFamily(key.namespace, registryDefinitionId, familyId)) {
     return {
       identityStatus: { status: 'unresolved-family' },
       defaultLabel: definitionLabel,
@@ -42,7 +42,7 @@ export function readRegisteredIdentity(
   }
 
   if (familyId && recognizedPresetId) {
-    const family = getPresetFamily(registryDefinitionId, familyId)
+    const family = getPresetFamily(key.namespace, registryDefinitionId, familyId)
     if (!family) {
       return {
         identityStatus: { status: 'unresolved-family' },
@@ -66,7 +66,7 @@ export function readRegisteredIdentity(
   }
 
   if (familyId) {
-    const family = getPresetFamily(registryDefinitionId, familyId)
+    const family = getPresetFamily(key.namespace, registryDefinitionId, familyId)
     if (!family) {
       return {
         identityStatus: { status: 'unresolved-family' },
@@ -82,7 +82,7 @@ export function readRegisteredIdentity(
   }
 
   if (recognizedPresetId) {
-    const flat = getFlatRecognizedPreset(registryDefinitionId, recognizedPresetId)
+    const flat = getFlatRecognizedPreset(key.namespace, registryDefinitionId, recognizedPresetId)
     if (!flat) {
       return {
         identityStatus: { status: 'unresolved-preset' },

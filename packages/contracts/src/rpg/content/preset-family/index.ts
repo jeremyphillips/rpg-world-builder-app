@@ -1,8 +1,13 @@
 export { AcquisitionSelection, isAcquisitionSelection } from './acquisition-selection'
 export { CUSTOM_CONFIGURATION_LABEL, createMechanicalDefinition } from './define-family'
 export {
+  getFlatRecognizedPreset,
+  getPresetFamily,
   getRegisteredDefinitionLabel,
   getRegisteredMechanicalDefinition,
+  isRegisteredFamily,
+  isRegisteredFlatPreset,
+  listPresetFamilies,
   listRegisteredDefinitions,
   registerMechanicalDefinition,
   type CreatureTraitTemplateHost,
@@ -10,6 +15,7 @@ export {
   type MechanicalDefinitionNamespace,
   type RegisteredDefinitionKey,
   type RegisteredMechanicalDefinition,
+  type RegisterMechanicalDefinitionInput,
   type StoredMechanicalIdentityFields,
 } from './mechanical-definition-registry'
 export {
@@ -21,13 +27,6 @@ export type {
   MechanicalDefinitionWithFamilies,
   PresetFamilyHandle,
 } from './define-family'
-export {
-  getFlatRecognizedPreset,
-  getPresetFamily,
-  isRegisteredFamily,
-  isRegisteredFlatPreset,
-  listPresetFamilies,
-} from './preset-family-registry'
 export {
   parseDraftConfigForRegistration,
   parsePublishConfigForRegistration,

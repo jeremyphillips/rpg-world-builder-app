@@ -1,62 +1,69 @@
+import type { MechanicalDefinitionNamespace } from './mechanical-definition-registry'
+import {
+  getFlatRecognizedPreset as getFlatRecognizedPresetFromStore,
+  getPresetFamily as getPresetFamilyFromStore,
+  isRegisteredFamily as isRegisteredFamilyFromStore,
+  isRegisteredFlatPreset as isRegisteredFlatPresetFromStore,
+  listPresetFamilies as listPresetFamiliesFromStore,
+  registerFlatPreset as registerFlatPresetOnDefinition,
+  registerPresetFamily as registerPresetFamilyOnDefinition,
+} from './mechanical-definition-registry'
 import type {
   FlatRecognizedPresetRegistration,
   PresetFamilyRegistration,
 } from './preset-family-types'
 
-const FAMILIES_BY_DEFINITION = new Map<string, Map<string, PresetFamilyRegistration>>()
-const FLAT_PRESETS_BY_DEFINITION = new Map<string, Map<string, FlatRecognizedPresetRegistration>>()
-
-export function registerPresetFamily(definitionId: string, family: PresetFamilyRegistration): void {
-  let families = FAMILIES_BY_DEFINITION.get(definitionId)
-  if (!families) {
-    families = new Map()
-    FAMILIES_BY_DEFINITION.set(definitionId, families)
-  }
-  if (families.has(family.id)) {
-    throw new Error(`Duplicate family id "${family.id}" on definition "${definitionId}".`)
-  }
-  families.set(family.id, family)
+export function registerPresetFamily(
+  namespace: MechanicalDefinitionNamespace,
+  definitionId: string,
+  family: PresetFamilyRegistration,
+): void {
+  registerPresetFamilyOnDefinition(namespace, definitionId, family)
 }
 
 export function registerFlatPreset(
+  namespace: MechanicalDefinitionNamespace,
   definitionId: string,
   preset: FlatRecognizedPresetRegistration,
 ): void {
-  let presets = FLAT_PRESETS_BY_DEFINITION.get(definitionId)
-  if (!presets) {
-    presets = new Map()
-    FLAT_PRESETS_BY_DEFINITION.set(definitionId, presets)
-  }
-  if (presets.has(preset.id)) {
-    throw new Error(`Duplicate flat preset id "${preset.id}" on definition "${definitionId}".`)
-  }
-  presets.set(preset.id, preset)
+  registerFlatPresetOnDefinition(namespace, definitionId, preset)
 }
 
 export function getPresetFamily(
+  namespace: MechanicalDefinitionNamespace,
   definitionId: string,
   familyId: string,
 ): PresetFamilyRegistration | undefined {
-  return FAMILIES_BY_DEFINITION.get(definitionId)?.get(familyId)
+  return getPresetFamilyFromStore(namespace, definitionId, familyId)
 }
 
 export function getFlatRecognizedPreset(
+  namespace: MechanicalDefinitionNamespace,
   definitionId: string,
   recognizedPresetId: string,
 ): FlatRecognizedPresetRegistration | undefined {
-  return FLAT_PRESETS_BY_DEFINITION.get(definitionId)?.get(recognizedPresetId)
+  return getFlatRecognizedPresetFromStore(namespace, definitionId, recognizedPresetId)
 }
 
-export function listPresetFamilies(definitionId: string): readonly PresetFamilyRegistration[] {
-  const families = FAMILIES_BY_DEFINITION.get(definitionId)
-  if (!families) return []
-  return [...families.values()]
+export function listPresetFamilies(
+  namespace: MechanicalDefinitionNamespace,
+  definitionId: string,
+): readonly PresetFamilyRegistration[] {
+  return listPresetFamiliesFromStore(namespace, definitionId)
 }
 
-export function isRegisteredFamily(definitionId: string, familyId: string): boolean {
-  return FAMILIES_BY_DEFINITION.get(definitionId)?.has(familyId) ?? false
+export function isRegisteredFamily(
+  namespace: MechanicalDefinitionNamespace,
+  definitionId: string,
+  familyId: string,
+): boolean {
+  return isRegisteredFamilyFromStore(namespace, definitionId, familyId)
 }
 
-export function isRegisteredFlatPreset(definitionId: string, presetId: string): boolean {
-  return FLAT_PRESETS_BY_DEFINITION.get(definitionId)?.has(presetId) ?? false
+export function isRegisteredFlatPreset(
+  namespace: MechanicalDefinitionNamespace,
+  definitionId: string,
+  presetId: string,
+): boolean {
+  return isRegisteredFlatPresetFromStore(namespace, definitionId, presetId)
 }
