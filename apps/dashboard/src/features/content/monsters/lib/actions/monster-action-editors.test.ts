@@ -156,7 +156,12 @@ describe('monster action acquisition', () => {
       expect(customNatural.form).toBeUndefined()
     }
     expect(
-      createMonsterActionFromAcquisition({ type: 'preset', presetId: 'breath-weapon' }),
+      createMonsterActionFromAcquisition({
+        type: 'family',
+        familyId: 'breath-weapon',
+        generic: false,
+        presetId: 'fire-breath',
+      }),
     ).toMatchObject({
       kind: 'save',
       familyId: 'breath-weapon',
@@ -165,7 +170,12 @@ describe('monster action acquisition', () => {
       limitedUse: { kind: 'recharge', minRoll: 5 },
     })
     expect(
-      createMonsterActionFromAcquisition({ type: 'preset', presetId: 'breath-weapon' }).name,
+      createMonsterActionFromAcquisition({
+        type: 'family',
+        familyId: 'breath-weapon',
+        generic: false,
+        presetId: 'fire-breath',
+      }).name,
     ).toBeUndefined()
     expect(
       createMonsterActionFromAcquisition({ type: 'preset', presetId: 'multiattack' }),

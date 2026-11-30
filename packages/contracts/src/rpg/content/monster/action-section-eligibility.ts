@@ -1,12 +1,19 @@
-import { getActionPreset } from '../action/action-presets'
+import { getPresetFamily } from '../preset-family/mechanical-definition-registry'
 import { MONSTER_SECTION_KINDS } from './action/section-tuples'
 import { isPrimarySpellcastingAction } from './spell-casting-source'
 import type { MonsterActionSection } from './action-sections'
 
 export { MONSTER_SECTION_KINDS }
 
-/** Named presets that belong on Actions. A shared `save` kind does not move them. */
+/** Registry ids limited to the Actions section (families, flat presets, definition ids). */
 export const ACTIONS_ONLY_PRESET_IDS = ['breath-weapon', 'constrict', 'multiattack'] as const
+
+const NATURAL_ATTACK_FAMILY = () =>
+  getPresetFamily('monster-action', 'natural-weapon', 'natural-attack')
+
+function isNaturalAttackPresetId(presetId: string): boolean {
+  return NATURAL_ATTACK_FAMILY()?.presets.some((row) => row.id === presetId) ?? false
+}
 
 export function monsterSectionAllowsKind(section: MonsterActionSection, kind: string): boolean {
   return (MONSTER_SECTION_KINDS[section] as readonly string[]).includes(kind)
@@ -19,7 +26,8 @@ export function monsterSectionAllowsPreset(
   if (section === 'reactions' || section === 'legendaryActions') return false
   if (section === 'actions') return true
   if ((ACTIONS_ONLY_PRESET_IDS as readonly string[]).includes(presetId)) return false
-  return getActionPreset(presetId)?.mechanics !== 'attack-roll'
+  if (isNaturalAttackPresetId(presetId)) return false
+  return true
 }
 
 export type MonsterActionSectionMoveEligibilityReason =
