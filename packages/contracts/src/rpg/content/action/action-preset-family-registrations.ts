@@ -23,6 +23,19 @@ const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: t
 
 const DEFAULT_NATURAL_DAMAGE = { dice: { count: 1, faces: 6 } } as const
 
+const NATURAL_ATTACK_PRESET_DESCRIPTIONS: Record<NaturalAttackVocabularyPresetId, string> = {
+  bite: 'Bite a target for piercing damage.',
+  claw: 'Strike with claws for slashing damage.',
+  slam: 'Slam a target for bludgeoning damage.',
+  gore: 'Gore a target for piercing damage.',
+  ram: 'Ram a target for bludgeoning damage.',
+  sting: 'Sting a target for piercing damage.',
+  tail: 'Strike with the tail for bludgeoning damage.',
+  talons: 'Rake with talons for slashing damage.',
+  tentacle: 'Lash a target for bludgeoning damage.',
+  rend: 'Tear a target for slashing damage.',
+}
+
 export const naturalWeaponMechanicalDefinition = createMechanicalDefinition({
   namespace: 'monster-action',
   id: 'natural-weapon',
@@ -67,6 +80,7 @@ function buildNaturalAttackFamilyPresets(): [
     return {
       id: presetId,
       label: entry.label,
+      description: NATURAL_ATTACK_PRESET_DESCRIPTIONS[presetId],
       initialConfig: {
         form: entry.naturalForm,
         mode: 'melee' as const,
@@ -86,7 +100,7 @@ export const naturalAttackFamily: PresetFamilyHandle<NaturalAttackPresetId> =
     id: 'natural-attack',
     label: 'Natural Attack',
     generic: {
-      description: 'Configure form, reach, and damage for a natural weapon.',
+      description: 'Configure reach and damage.',
       initialConfig: {
         mode: 'melee',
         reach: 5,
@@ -101,13 +115,16 @@ export const breathWeaponFamily = saveMechanicalDefinition.defineFamily({
   id: 'breath-weapon',
   label: 'Breath Weapon',
   generic: {
-    description: 'Configure the area, saving throw, and effects.',
+    description: 'Configure area, saving throws, and effects.',
     initialConfig: {},
+    searchTerms: ['breath', 'cone', 'exhale'],
   },
   presets: [
     {
       id: 'fire-breath',
       label: 'Fire Breath',
+      description: 'Exhale fire to damage creatures.',
+      searchTerms: ['fire breath', 'breath', 'cone', 'exhale', 'dragon', 'fire'],
       initialConfig: {
         dcSource: BREATH_WEAPON_DC_SOURCE,
         resolution: buildDamageBreathResolution('fire'),
@@ -117,6 +134,8 @@ export const breathWeaponFamily = saveMechanicalDefinition.defineFamily({
     {
       id: 'lightning-breath',
       label: 'Lightning Breath',
+      description: 'Exhale lightning to damage creatures.',
+      searchTerms: ['lightning breath', 'breath', 'cone', 'exhale', 'dragon', 'lightning'],
       initialConfig: {
         dcSource: BREATH_WEAPON_DC_SOURCE,
         resolution: buildDamageBreathResolution('lightning'),
@@ -129,6 +148,7 @@ export const breathWeaponFamily = saveMechanicalDefinition.defineFamily({
 export const constrictRecognizedPreset = saveMechanicalDefinition.defineRecognizedPreset({
   id: 'constrict',
   label: 'Constrict',
+  description: 'Squeeze a creature and deal damage.',
   initialConfig: {
     dcSource: { kind: 'ability', ability: 'str', proficient: true },
     resolution: CONSTRICT_RESOLUTION,

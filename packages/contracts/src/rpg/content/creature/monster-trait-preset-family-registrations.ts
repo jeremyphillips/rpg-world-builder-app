@@ -76,14 +76,23 @@ export const amphibiousnessFamily = registerFamily({
     id: 'amphibiousness',
     label: 'Amphibiousness',
     generic: {
-      description: 'Breathe air and water.',
+      description: 'Configure amphibious breathing.',
       initialConfig: {},
+      searchTerms: [],
     },
     presets: [
-      { id: 'amphibious', label: 'Amphibious', initialConfig: {} },
+      {
+        id: 'amphibious',
+        label: 'Amphibious',
+        description: 'Breathe air and water.',
+        searchTerms: ['amphibious', 'air', 'water', 'breathe', 'aquatic', 'swim'],
+        initialConfig: {},
+      },
       {
         id: 'limited-amphibiousness',
         label: 'Limited Amphibiousness',
+        description: 'Breathe air and water; submerge regularly.',
+        searchTerms: ['amphibious', 'air', 'water', 'breathe', 'aquatic', 'swim', 'submerge'],
         initialConfig: { submersionCount: 1, submersionUnit: 'hour' },
       },
     ],
@@ -99,23 +108,30 @@ export const damageAbsorptionFamily = registerFamily({
     id: 'damage-absorption',
     label: 'Damage Absorption',
     generic: {
-      description: 'Regain Hit Points when subjected to a selected damage type.',
+      description: 'Configure absorption of a damage type.',
       initialConfig: { damageTypeId: 'fire' },
+      searchTerms: ['heal', 'absorb', 'regain hp'],
     },
     presets: [
       {
         id: 'fire-absorption',
         label: 'Fire Absorption',
+        description: 'Regain Hit Points from Fire damage.',
+        searchTerms: ['fire absorption', 'fire', 'heal', 'absorb', 'regain hp'],
         initialConfig: { damageTypeId: 'fire' },
       },
       {
         id: 'lightning-absorption',
         label: 'Lightning Absorption',
+        description: 'Regain Hit Points from Lightning damage.',
+        searchTerms: ['lightning absorption', 'lightning', 'heal', 'absorb', 'regain hp'],
         initialConfig: { damageTypeId: 'lightning' },
       },
       {
         id: 'acid-absorption',
         label: 'Acid Absorption',
+        description: 'Regain Hit Points from Acid damage.',
+        searchTerms: ['acid absorption', 'acid', 'heal', 'absorb', 'regain hp', 'immune acid'],
         initialConfig: { damageTypeId: 'acid' },
       },
     ],
@@ -131,18 +147,23 @@ export const damageAuraFamily = registerFamily({
     id: 'damage-aura',
     label: 'Damage Aura',
     generic: {
-      description: 'Deal damage to nearby creatures at a specified time.',
+      description: 'Configure damage dealt to nearby creatures.',
       initialConfig: DAMAGE_AURA_GENERIC,
+      searchTerms: ['aura', 'emanation'],
     },
     presets: [
       {
         id: 'fire-aura',
         label: 'Fire Aura',
+        description: 'Deal Fire damage to nearby creatures.',
+        searchTerms: ['fire aura', 'fire', 'aura', 'emanation', 'burn'],
         initialConfig: DAMAGE_AURA_GENERIC,
       },
       {
         id: 'heat-aura',
         label: 'Heat Aura',
+        description: 'Deal Fire damage to nearby creatures.',
+        searchTerms: ['heat aura', 'heat', 'aura', 'emanation', 'burn'],
         initialConfig: { ...DAMAGE_AURA_GENERIC, damageTypeId: 'fire' as const },
       },
     ],
@@ -158,12 +179,25 @@ export const flexibleFormFamily = registerFamily({
     id: 'flexible-form',
     label: 'Flexible Form',
     generic: {
-      description: 'Moves through narrow spaces without extra movement.',
+      description: 'Configure movement through narrow spaces.',
       initialConfig: FLEXIBLE_FORM_GENERIC,
+      searchTerms: ['squeeze', 'narrow', 'inch'],
     },
     presets: [
-      { id: 'amorphous', label: 'Amorphous', initialConfig: FLEXIBLE_FORM_GENERIC },
-      { id: 'compression', label: 'Compression', initialConfig: FLEXIBLE_FORM_GENERIC },
+      {
+        id: 'amorphous',
+        label: 'Amorphous',
+        description: 'Move through spaces as narrow as 1 inch.',
+        searchTerms: ['amorphous', 'squeeze', 'narrow', 'inch', 'ooze', 'slip through'],
+        initialConfig: FLEXIBLE_FORM_GENERIC,
+      },
+      {
+        id: 'compression',
+        label: 'Compression',
+        description: 'Move through spaces as narrow as 1 inch.',
+        searchTerms: ['compression', 'squeeze', 'narrow', 'inch', 'compress', 'slip through'],
+        initialConfig: FLEXIBLE_FORM_GENERIC,
+      },
     ],
   },
 })
@@ -177,13 +211,32 @@ export const elementalFormFamily = registerFamily({
     id: 'elemental-form',
     label: 'Elemental Form',
     generic: {
-      description: 'Move through narrow spaces and occupy other creatures’ spaces.',
+      description: 'Configure movement through occupied spaces.',
       initialConfig: ELEMENTAL_FORM_GENERIC,
+      searchTerms: ['occupy space', 'squeeze'],
     },
     presets: [
-      { id: 'air-form', label: 'Air Form', initialConfig: ELEMENTAL_FORM_GENERIC },
-      { id: 'water-form', label: 'Water Form', initialConfig: ELEMENTAL_FORM_GENERIC },
-      { id: 'fire-form', label: 'Fire Form', initialConfig: ELEMENTAL_FORM_GENERIC },
+      {
+        id: 'air-form',
+        label: 'Air Form',
+        description: 'Pass through narrow and occupied spaces.',
+        searchTerms: ['air form', 'air', 'occupy space', 'squeeze'],
+        initialConfig: ELEMENTAL_FORM_GENERIC,
+      },
+      {
+        id: 'water-form',
+        label: 'Water Form',
+        description: 'Pass through narrow and occupied spaces.',
+        searchTerms: ['water form', 'water', 'occupy space', 'squeeze'],
+        initialConfig: ELEMENTAL_FORM_GENERIC,
+      },
+      {
+        id: 'fire-form',
+        label: 'Fire Form',
+        description: 'Pass through narrow and occupied spaces.',
+        searchTerms: ['fire form', 'fire', 'occupy space', 'squeeze'],
+        initialConfig: ELEMENTAL_FORM_GENERIC,
+      },
     ],
   },
 })
@@ -197,10 +250,19 @@ export const deathBurstFamily = registerFamily({
     id: 'death-burst',
     label: 'Death Burst',
     generic: {
-      description: 'Produce a damaging effect when the creature dies.',
+      description: 'Configure a damaging effect on death.',
       initialConfig: {},
+      searchTerms: ['explode', 'death', 'burst'],
     },
-    presets: [{ id: 'death-throes', label: 'Death Throes', initialConfig: {} }],
+    presets: [
+      {
+        id: 'death-throes',
+        label: 'Death Throes',
+        description: 'Damage nearby creatures on death.',
+        searchTerms: ['death throes', 'explode', 'death', 'burst', 'throes'],
+        initialConfig: {},
+      },
+    ],
   },
 })
 
@@ -213,9 +275,18 @@ export const grappleDamageFamily = registerFamily({
     id: 'grapple-damage',
     label: 'Grapple Damage',
     generic: {
-      description: 'Deal damage to creatures involved in grappling.',
+      description: 'Configure damage dealt while grappling.',
       initialConfig: GRAPPLE_DAMAGE_GENERIC,
+      searchTerms: ['grapple'],
     },
-    presets: [{ id: 'barbed-hide', label: 'Barbed Hide', initialConfig: GRAPPLE_DAMAGE_GENERIC }],
+    presets: [
+      {
+        id: 'barbed-hide',
+        label: 'Barbed Hide',
+        description: 'Deal damage to creatures in a grapple.',
+        searchTerms: ['barbed hide', 'grapple', 'piercing', 'spines'],
+        initialConfig: GRAPPLE_DAMAGE_GENERIC,
+      },
+    ],
   },
 })

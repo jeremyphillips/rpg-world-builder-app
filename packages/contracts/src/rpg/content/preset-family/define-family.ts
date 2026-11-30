@@ -33,6 +33,8 @@ export type DefineFamilyPresetInput<TId extends string, TPublishInput = unknown>
   id: TId
   label: string
   initialConfig: TPublishInput
+  description?: string
+  searchTerms?: readonly string[]
 }
 
 export type DefineFamilyInput<
@@ -45,6 +47,7 @@ export type DefineFamilyInput<
   generic: {
     description: string
     initialConfig: TDraftInput
+    searchTerms?: readonly string[]
   }
   presets: readonly [
     DefineFamilyPresetInput<TPresetId, TPublishInput>,
@@ -107,6 +110,8 @@ export type MechanicalDefinitionWithFamilies<
     id: string
     label: string
     initialConfig: PublishInputForSchemas<TSchemas>
+    description?: string
+    searchTerms?: readonly string[]
   }): {
     id: string
     label: string
@@ -124,6 +129,16 @@ type MechanicalDefinitionBaseInput = {
 
 const MECHANICAL_SCHEMAS_REQUIRED_MESSAGE =
   'Mechanical definition schemas are required to register preset families or flat presets. Omit schemas only when the definition has no families or flat presets at registration time.'
+
+function optionalRegistrationDescription(value: string | undefined): string | undefined {
+  if (value === undefined || value === '') return undefined
+  return value
+}
+
+function optionalSearchTerms(value: readonly string[] | undefined): readonly string[] | undefined {
+  if (value === undefined) return undefined
+  return value
+}
 
 function requireMechanicalDefinitionSchemas(
   schemas: DefinitionFamilySchemas | undefined,
@@ -165,6 +180,8 @@ function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
           throw new Error(`Duplicate preset id "${preset.id}" on family "${input.id}".`)
         }
         presetIds.add(preset.id)
+        const description = optionalRegistrationDescription(preset.description)
+        const searchTerms = optionalSearchTerms(preset.searchTerms)
         return {
           id: preset.id,
           label: preset.label,
@@ -173,8 +190,11 @@ function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
             preset.initialConfig,
             `Preset "${preset.id}" on family "${input.id}"`,
           ) as ParsedPublishConfig,
+          ...(description !== undefined ? { description } : {}),
+          ...(searchTerms !== undefined ? { searchTerms } : {}),
         }
       })
+      const genericSearchTerms = optionalSearchTerms(input.generic.searchTerms)
       const registration: PresetFamilyRegistration<TPresetId> = {
         id: input.id,
         label: input.label,
@@ -185,6 +205,7 @@ function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
             input.generic.initialConfig,
             `Generic option on family "${input.id}"`,
           ) as ParsedDraftConfig,
+          ...(genericSearchTerms !== undefined ? { searchTerms: genericSearchTerms } : {}),
         },
         presets,
       }
@@ -194,6 +215,8 @@ function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
     },
     defineRecognizedPreset(input) {
       const schemas = requireMechanicalDefinitionSchemas(definition.schemas, definition.id)
+      const description = optionalRegistrationDescription(input.description)
+      const searchTerms = optionalSearchTerms(input.searchTerms)
       const registration: FlatRecognizedPresetRegistration = {
         id: input.id,
         label: input.label,
@@ -202,6 +225,8 @@ function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
           input.initialConfig,
           `Flat preset "${input.id}" on "${definition.id}"`,
         ) as ParsedPublishConfig,
+        ...(description !== undefined ? { description } : {}),
+        ...(searchTerms !== undefined ? { searchTerms } : {}),
       }
       registerFlatPreset(definition.namespace, definition.id, registration)
       return {

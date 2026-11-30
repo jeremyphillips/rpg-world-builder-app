@@ -6,6 +6,7 @@ import { naturalAttackFamily } from '../action/action-preset-family-registration
 import { lightSensitivityFamily } from '../creature/traits/creature-trait-template-mechanical-registrations'
 import { createMechanicalDefinition, CUSTOM_CONFIGURATION_LABEL } from './define-family'
 import { isAcquisitionSelection } from './acquisition-selection'
+import { getFlatRecognizedPreset, getPresetFamily } from './mechanical-definition-registry'
 
 describe('preset family registration', () => {
   it('exposes a generic selection without recognizedPresetId', () => {
@@ -80,6 +81,54 @@ describe('preset family registration', () => {
         hosts: ['species', 'monster'],
       }),
     ).toThrow(/Duplicate mechanical definition/)
+  })
+
+  it('does not copy generic description onto presets that omit description', () => {
+    const definition = createMechanicalDefinition({
+      namespace: 'monster-action',
+      id: 'description-ownership-probe',
+      label: 'Description Probe',
+      schemas: {
+        publishSchema: z.object({ value: z.number() }).strict(),
+        draftSchema: z.object({}).strict(),
+      },
+      acquisitionTarget: { definition: 'monster-action', kind: 'special' },
+      hosts: ['monster'],
+    })
+    definition.defineFamily({
+      id: 'description-ownership',
+      label: 'Description Ownership',
+      generic: {
+        description: 'Generic configuration sentence.',
+        initialConfig: {},
+      },
+      presets: [{ id: 'undescribed', label: 'Undescribed', initialConfig: { value: 1 } }],
+    })
+    const family = getPresetFamily(
+      'monster-action',
+      'description-ownership-probe',
+      'description-ownership',
+    )
+    expect(family?.generic.description).toBe('Generic configuration sentence.')
+    const preset = family?.presets[0]
+    expect(preset?.description).toBeUndefined()
+    expect(preset?.description).not.toBe(family?.generic.description)
+  })
+
+  it('persists preset and generic acquisition metadata on registered families', () => {
+    const deathBurst = getPresetFamily('creature-trait', 'death-burst', 'death-burst')
+    expect(deathBurst?.generic).toMatchObject({
+      description: 'Configure a damaging effect on death.',
+      searchTerms: ['explode', 'death', 'burst'],
+    })
+    expect(deathBurst?.presets[0]).toMatchObject({
+      id: 'death-throes',
+      description: 'Damage nearby creatures on death.',
+    })
+    expect(deathBurst?.generic.searchTerms).not.toEqual(expect.arrayContaining(['abyss', 'fire']))
+
+    const constrict = getFlatRecognizedPreset('monster-action', 'save', 'constrict')
+    expect(constrict?.description).toBe('Squeeze a creature and deal damage.')
   })
 
   it('registers sunlight sensitivity on the light-sensitivity template family', () => {

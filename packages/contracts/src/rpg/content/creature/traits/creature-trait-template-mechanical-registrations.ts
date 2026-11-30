@@ -32,16 +32,21 @@ export const lightSensitivityFamily: PresetFamilyHandle<LightSensitivityPresetId
     generic: {
       description: 'Configure light exposure and affected rolls.',
       initialConfig: {},
+      searchTerms: ['disadvantage', 'light'],
     },
     presets: [
       {
         id: 'light-sensitivity',
         label: 'Light Sensitivity',
+        description: 'Disadvantage on attacks and checks in Bright Light.',
+        searchTerms: ['bright light', 'disadvantage', 'illumination'],
         initialConfig: { exposureKind: 'illumination', illuminationLevel: 'bright' },
       },
       {
         id: 'sunlight-sensitivity',
         label: 'Sunlight Sensitivity',
+        description: 'Disadvantage on attacks and checks in sunlight.',
+        searchTerms: ['sunlight sensitivity', 'sun', 'sunlight', 'disadvantage'],
         initialConfig: {
           exposureKind: 'sunlight',
           rollTargets: ['attack', 'ability-check'],
@@ -50,6 +55,8 @@ export const lightSensitivityFamily: PresetFamilyHandle<LightSensitivityPresetId
       {
         id: 'sunlight-weakness',
         label: 'Sunlight Weakness',
+        description: 'Disadvantage on D20 Tests in sunlight.',
+        searchTerms: ['sunlight weakness', 'sun', 'sunlight', 'disadvantage'],
         initialConfig: {
           exposureKind: 'sunlight',
           rollTargets: ['attack', 'ability-check', 'saving-throw'],
