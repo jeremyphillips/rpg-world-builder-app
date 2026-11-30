@@ -15,10 +15,15 @@ export const listGroupHeadingVariants = cva(cn('ui-list-group-heading', borderSt
       complete: 'ui-list-group-heading--follows-complete',
       truncated: '',
     },
+    familyBack: {
+      true: 'ui-list-group-heading--family-back',
+      false: '',
+    },
   },
   defaultVariants: {
     first: false,
     follows: 'none',
+    familyBack: false,
   },
 })
 

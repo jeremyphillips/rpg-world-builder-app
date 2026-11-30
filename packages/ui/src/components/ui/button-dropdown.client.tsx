@@ -16,6 +16,7 @@ import {
   type InteractiveListProps,
 } from './interactive-list.client'
 import { ListGroupHeading } from './list-group-heading.client'
+import { listGroupHeadingVariants } from './list-group-heading.variants'
 import { InteractiveListRow } from './interactive-list-row.client'
 import { InteractiveListViewport } from './interactive-list-viewport.client'
 import { NavigationChevron } from './navigation-chevron.client'
@@ -297,15 +298,15 @@ function ButtonDropdownFamilyHeader({
   onBack: () => void
 }) {
   return (
-    <div className="ui-button-dropdown__family-header border-b border-border px-3 py-2">
+    <div className={listGroupHeadingVariants({ familyBack: true })}>
       <button
         type="button"
-        className="text-style-label flex min-w-0 max-w-full items-center gap-1 text-left hover:text-foreground"
+        className="ui-list-group-heading__family-back"
         aria-label={BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL}
         onClick={onBack}
       >
         <NavigationChevron direction="left" size="md" className="shrink-0" />
-        <span className="min-w-0 truncate">{familyLabel}</span>
+        <span className="ui-list-group-heading__label">{familyLabel}</span>
       </button>
     </div>
   )
@@ -354,13 +355,15 @@ function ButtonDropdownMenuItems({
           (item): item is ButtonDropdownLeafItem => !isButtonDropdownFamilyItem(item),
         ),
       )
-      return sections.map(({ group, items: sectionItems }) => {
+      return sections.map(({ group, items: sectionItems }, sectionIndex) => {
         const groupLabel = group.label.trim()
         const groupHeadingId =
           groupLabel.length > 0 ? `${generatedId}-family-group-${group.id}` : undefined
         return (
           <React.Fragment key={group.id}>
-            {groupHeadingId ? <ListGroupHeading id={groupHeadingId} label={groupLabel} /> : null}
+            {groupHeadingId ? (
+              <ListGroupHeading id={groupHeadingId} label={groupLabel} first={sectionIndex === 0} />
+            ) : null}
             <ButtonDropdownItemRows
               items={sectionItems}
               generatedId={generatedId}
@@ -391,13 +394,15 @@ function ButtonDropdownMenuItems({
       />
     )
   }
-  return groupedSections.map(({ group, items: sectionItems }) => {
+  return groupedSections.map(({ group, items: sectionItems }, sectionIndex) => {
     const groupLabel = group?.label.trim() ?? ''
     const groupHeadingId =
       group && groupLabel.length > 0 ? `${generatedId}-group-${group.id}` : undefined
     return (
       <React.Fragment key={group?.id ?? '__ungrouped'}>
-        {groupHeadingId ? <ListGroupHeading id={groupHeadingId} label={groupLabel} /> : null}
+        {groupHeadingId ? (
+          <ListGroupHeading id={groupHeadingId} label={groupLabel} first={sectionIndex === 0} />
+        ) : null}
         <ButtonDropdownItemRows
           items={sectionItems}
           generatedId={generatedId}

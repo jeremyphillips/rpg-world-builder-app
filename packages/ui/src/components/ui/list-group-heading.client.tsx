@@ -24,7 +24,10 @@ export interface ListGroupHeadingProps extends ListGroupHeadingVariantProps {
 /**
  * Band heading for grouped interactive lists (popover menus, search previews, panel sections).
  * Distinct from row-level {@link IdentityRow} classification. Consumers audited 2026-03:
- * ButtonDropdown (label only), global search preview (label + count + first/follows) — all
+ * Every band has top and bottom borders; pass `first` on the first band in a panel (and use
+ * `familyBack` for the drill-down header) so the top edge does not double the toolbar border.
+ * ButtonDropdown browse groups (label only), family drill-down back band (`familyBack` variant),
+ * global search preview (label + count + first/follows) — all
  * standardize on this contract; no alternate section-band structure required.
  */
 export function ListGroupHeading({
