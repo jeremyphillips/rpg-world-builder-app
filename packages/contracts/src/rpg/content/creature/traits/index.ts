@@ -6,7 +6,7 @@ export {
   lightSensitivityFamily,
   lightSensitivityTemplateDefinition,
   type LightSensitivityPresetId,
-} from './light-sensitivity-family-registrations'
+} from './creature-trait-template-mechanical-registrations'
 export * from './validate'
 export * from './sense-occurrence'
 export * from './creature-trait-template-occurrence'

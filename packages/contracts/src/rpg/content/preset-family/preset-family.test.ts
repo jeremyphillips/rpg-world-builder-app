@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 import '../mechanical-definition-registrations'
 import { naturalAttackFamily } from '../action/action-preset-family-registrations'
-import { lightSensitivityFamily } from '../creature/traits/light-sensitivity-family-registrations'
+import { lightSensitivityFamily } from '../creature/traits/creature-trait-template-mechanical-registrations'
 import { createMechanicalDefinition, CUSTOM_CONFIGURATION_LABEL } from './define-family'
 import { isAcquisitionSelection } from './acquisition-selection'
 

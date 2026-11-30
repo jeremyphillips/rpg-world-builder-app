@@ -1,13 +1,68 @@
-import { createMechanicalDefinition } from '../../preset-family/define-family'
+import { lightSensitivityConfigSchema } from '../light-sensitivity'
+import {
+  createMechanicalDefinition,
+  type PresetFamilyHandle,
+} from '../../preset-family/define-family'
 import { CREATURE_TRAIT_TEMPLATE_ENTRIES, type CreatureTraitTemplateId } from './templates'
 
-const REGISTERED_TEMPLATE_MECHANICAL_IDS = new Set<string>(['light-sensitivity'])
+const lightSensitivityDraftSchema = lightSensitivityConfigSchema
+const lightSensitivityPublishSchema = lightSensitivityConfigSchema
+
+export const lightSensitivityTemplateDefinition = createMechanicalDefinition({
+  namespace: 'creature-trait',
+  id: 'light-sensitivity',
+  label: 'Light Sensitivity',
+  hosts: ['species', 'monster'],
+  schemas: {
+    publishSchema: lightSensitivityPublishSchema,
+    draftSchema: lightSensitivityDraftSchema,
+  },
+  acquisitionTarget: { definition: 'trait-template', templateId: 'light-sensitivity' },
+})
+
+export type LightSensitivityPresetId =
+  | 'light-sensitivity'
+  | 'sunlight-sensitivity'
+  | 'sunlight-weakness'
+
+export const lightSensitivityFamily: PresetFamilyHandle<LightSensitivityPresetId> =
+  lightSensitivityTemplateDefinition.defineFamily({
+    id: 'light-sensitivity',
+    label: 'Light Sensitivity',
+    generic: {
+      description: 'Configure light exposure and affected rolls.',
+      initialConfig: {},
+    },
+    presets: [
+      {
+        id: 'light-sensitivity',
+        label: 'Light Sensitivity',
+        initialConfig: { exposureKind: 'illumination', illuminationLevel: 'bright' },
+      },
+      {
+        id: 'sunlight-sensitivity',
+        label: 'Sunlight Sensitivity',
+        initialConfig: {
+          exposureKind: 'sunlight',
+          rollTargets: ['attack', 'ability-check'],
+        },
+      },
+      {
+        id: 'sunlight-weakness',
+        label: 'Sunlight Weakness',
+        initialConfig: {
+          exposureKind: 'sunlight',
+          rollTargets: ['attack', 'ability-check', 'saving-throw'],
+        },
+      },
+    ],
+  })
 
 export function registerCreatureTraitTemplateMechanicalDefinitions(): void {
   for (const templateId of Object.keys(
     CREATURE_TRAIT_TEMPLATE_ENTRIES,
   ) as CreatureTraitTemplateId[]) {
-    if (REGISTERED_TEMPLATE_MECHANICAL_IDS.has(templateId)) continue
+    if (templateId === 'light-sensitivity') continue
     const template = CREATURE_TRAIT_TEMPLATE_ENTRIES[templateId]
     createMechanicalDefinition({
       namespace: 'creature-trait',
@@ -20,7 +75,6 @@ export function registerCreatureTraitTemplateMechanicalDefinitions(): void {
       acquisitionTarget: { definition: 'trait-template', templateId },
       hosts: template.hosts,
     })
-    REGISTERED_TEMPLATE_MECHANICAL_IDS.add(templateId)
   }
 }
 
