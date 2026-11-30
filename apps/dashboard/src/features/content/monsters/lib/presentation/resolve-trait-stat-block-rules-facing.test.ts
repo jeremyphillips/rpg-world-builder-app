@@ -6,7 +6,7 @@ const monsterHost = {
   name: 'Lich',
   lair: { enabled: true, experience: { mode: 'suggested' as const } },
   forms: { profileFormId: 'true', trueForm: { kind: 'profile' as const }, definedForms: [] },
-  movement: [{ mode: 'walk' as const, feet: 30 }],
+  movement: [{ mode: 'walk' as const, feet: 30 as const }],
 }
 
 describe('resolveTraitStatBlockRulesFacingForFormRow', () => {

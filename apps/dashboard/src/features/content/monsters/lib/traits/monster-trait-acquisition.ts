@@ -1,8 +1,8 @@
 import type { ButtonDropdownItem } from '@rpg/ui'
 import {
   CREATURE_TRAIT_GROUPS,
-  CREATURE_TRAIT_VOCABULARY_IDS,
   creatureTraitTemplateOccurrenceMessage,
+  listRegisteredDefinitions,
   getCreatureTraitAliases,
   getCreatureTraitGroupEntry,
   getCreatureTraitSearchTerms,
@@ -116,28 +116,36 @@ export function monsterTraitPresetAcquisitionOptions(input: {
     if (trait.definitionId) existingByPreset.set(trait.definitionId, trait.id)
   }
 
-  return CREATURE_TRAIT_VOCABULARY_IDS.map((presetId) => {
-    const entry = getCreatureTraitVocabularyEntry(presetId)
-    const label = entry?.label ?? presetId
-    const occurrenceMessage = existingByPreset.has(presetId)
-      ? creatureTraitTemplateOccurrenceMessage(label)
-      : undefined
-    return {
-      id: `preset:${presetId}`,
-      label,
-      groupId: entry?.group ?? 'combat',
-      description: {
-        status: 'ready' as const,
-        text: entry?.description ?? '',
-      },
-      search: { includeSupporting: false as const },
-      searchTerms: getCreatureTraitSearchTerms(presetId),
-      aliases: getCreatureTraitAliases(presetId),
-      availability: resolveAcquisitionAvailability({
-        occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
-      }),
-    }
-  }).sort((left, right) => left.label.localeCompare(right.label))
+  const definitions = listRegisteredDefinitions({
+    namespace: 'creature-trait',
+    host: 'monster',
+  }).filter((definition) => definition.acquisitionTarget.definition === 'monster-trait')
+
+  return definitions
+    .map((definition) => {
+      const presetId = definition.definitionId
+      const entry = getCreatureTraitVocabularyEntry(presetId)
+      const label = definition.label
+      const occurrenceMessage = existingByPreset.has(presetId)
+        ? creatureTraitTemplateOccurrenceMessage(label)
+        : undefined
+      return {
+        id: `preset:${presetId}`,
+        label,
+        groupId: entry?.group ?? 'combat',
+        description: {
+          status: 'ready' as const,
+          text: entry?.description ?? '',
+        },
+        search: { includeSupporting: false as const },
+        searchTerms: getCreatureTraitSearchTerms(presetId),
+        aliases: getCreatureTraitAliases(presetId),
+        availability: resolveAcquisitionAvailability({
+          occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
+        }),
+      }
+    })
+    .sort((left, right) => left.label.localeCompare(right.label))
 }
 
 export function monsterTraitAcquisitionOptions(input: {

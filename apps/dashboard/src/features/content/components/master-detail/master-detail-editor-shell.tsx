@@ -167,8 +167,8 @@ function MasterDetailEditableIdentityHeader({
         },
       }
     : undefined
-  const nameActions = [detachAction, resetAction].filter(
-    (action): action is DetailOverflowMenuEntry => Boolean(action),
+  const nameActions: DetailOverflowMenuEntry[] = [detachAction, resetAction].filter(
+    (action): action is NonNullable<typeof detachAction> => action !== undefined,
   )
 
   return (

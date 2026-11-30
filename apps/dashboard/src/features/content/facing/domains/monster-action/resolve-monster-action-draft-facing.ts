@@ -2,6 +2,7 @@ import {
   FacingDocument,
   limitedUseSchema,
   resolveActionDisplayName,
+  resolveLabeledDefinitionDisplayName,
   type FacingBlock,
   type FacingResolution,
   type HeadingNotation,
@@ -101,10 +102,8 @@ export function resolveMonsterActionDraftFacing(input: {
       magicPropertyProvider: monsterMagicPropertyProvider(input.ctx),
       equipmentCatalogStatus: input.ctx.equipmentCatalogStatus ?? 'pending',
     })
-  const resolvedIdentity = identity ?? {
-    name: outcome.facing.identityName,
-    source: 'definition' as const,
-  }
+  const resolvedIdentity =
+    identity ?? resolveLabeledDefinitionDisplayName(outcome.facing.identityName)
   const notations = draftRow
     ? headingNotationsForDraftRow(draftRow as Record<string, unknown>, input.values)
     : []

@@ -1,6 +1,6 @@
 import {
   FacingDocument,
-  resolvedDisplayName,
+  resolveLabeledDefinitionDisplayName,
   resolveClassFeatureName,
   type ClassBodyFeature,
   type FacingResolution,
@@ -19,7 +19,7 @@ export function resolveSubclassChoiceClassFeatureFacing(
   )
   return {
     status: 'ready',
-    document: FacingDocument.create(resolvedDisplayName(title, 'definition'), [], []),
+    document: FacingDocument.create(resolveLabeledDefinitionDisplayName(title), [], []),
   }
 }
 

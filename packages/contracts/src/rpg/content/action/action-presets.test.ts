@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID } from '../lib/resolution/schema'
 import { ACTION_VOCABULARY_ENTRIES } from '../../vocab/action/action-vocabulary'
-import {
-  ACTION_PRESET_ENTRIES,
-  getActionPreset,
-  listSpecialMenuActionPresetIds,
-} from './action-presets'
+import { ACTION_PRESET_ENTRIES, getActionPreset } from './action-presets'
 
 describe('action presets', () => {
   it('never references a core vocabulary id', () => {
@@ -66,9 +62,5 @@ describe('action presets', () => {
         }),
       ]),
     )
-  })
-
-  it('lists special menu presets from vocabulary group', () => {
-    expect(listSpecialMenuActionPresetIds()).toEqual(['breath-weapon', 'constrict', 'multiattack'])
   })
 })

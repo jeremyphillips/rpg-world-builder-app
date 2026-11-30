@@ -30,7 +30,7 @@ import {
   runningLeapConfigurableDraftSchema,
   runningLeapConfigurableSchema,
   stripTraitPresetNameOverride,
-  traitPresetNameOverrideField,
+  traitPresetMechanicalIdentityFields,
   tunnelerConfigurableDraftSchema,
   tunnelerConfigurableSchema,
   undeadFortitudeDraftSchema,
@@ -54,6 +54,7 @@ import {
   normalizeCreatureTraitDuration,
   type CreatureTraitDurationUnit,
 } from './trait-duration'
+import { refineTraitPresetIdentityFields } from './trait-identity-refinements'
 import {
   BERSERK_DEFAULT_CREATOR_DISTANCE_FEET,
   BERSERK_DEFAULT_PERSUASION_DC,
@@ -73,6 +74,7 @@ const idField = { id: z.string().min(1) }
 const fixedPresetSchema = z.object({
   ...idField,
   definitionId: z.enum(FIXED_CREATURE_TRAIT_PRESET_IDS),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -169,7 +171,7 @@ const holdBreathSchema = z
     ...idField,
     definitionId: z.literal('hold-breath'),
     ...durationPairSchema(true),
-    ...traitPresetNameOverrideField,
+    ...traitPresetMechanicalIdentityFields,
     ...entryProvenanceField,
   })
   .superRefine((row, ctx) => refineDuration(row.count, row.unit, ctx, 'count'))
@@ -178,6 +180,7 @@ const illuminationSchema = z.object({
   ...idField,
   definitionId: z.literal('illumination'),
   radius: brightRadiusField,
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -185,6 +188,7 @@ const standingLeapSchema = z.object({
   ...idField,
   definitionId: z.literal('standing-leap'),
   longJump: longJumpField,
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -192,6 +196,7 @@ const swarmSchema = z.object({
   ...idField,
   definitionId: z.literal('swarm'),
   noun: z.string().trim().min(1),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -201,6 +206,7 @@ const regenerationSchema = z.object({
   hitPoints: hitPointsField,
   regeneratesAtZeroHp: z.boolean(),
   interruptedByDamageTypes: overlaySlugList(damageTypeIdSchema),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -208,6 +214,7 @@ const bloodiedFurySchema = z.object({
   ...idField,
   definitionId: z.literal('bloodied-fury'),
   attackScope: attackScopeField,
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -218,7 +225,7 @@ const etherealSightSchema = z.object({
   definitionId: z.literal('ethereal-sight'),
   direction: etherealDirectionField,
   sightRangeFeet: sightRangeFeetField.default(ETHEREAL_SIGHT_DEFAULT_SIGHT_RANGE_FEET),
-  ...traitPresetNameOverrideField,
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -227,6 +234,7 @@ const mimicrySchema = z.object({
   definitionId: z.literal('mimicry'),
   sounds: mimicrySoundsField,
   insightDc: insightDcField,
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -244,7 +252,7 @@ const berserkSchema = z
       .max(120)
       .default(BERSERK_DEFAULT_CREATOR_DISTANCE_FEET),
     persuasionDc: fixedSaveDcSchema.default(BERSERK_DEFAULT_PERSUASION_DC),
-    ...traitPresetNameOverrideField,
+    ...traitPresetMechanicalIdentityFields,
     ...entryProvenanceField,
   })
   .superRefine((row, ctx) => {
@@ -259,6 +267,7 @@ const elementalRestorationSchema = z.object({
   ...idField,
   definitionId: z.literal('elemental-restoration'),
   element: elementalPlaneField,
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -268,6 +277,7 @@ const stenchSchema = z.object({
   dc: stenchDcField,
   radius: emanationRadiusField,
   successImmunity: z.boolean(),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -282,6 +292,7 @@ const waterBreathingSchema = z
       .max(CREATURE_TRAIT_DURATION_MINUTE_MAX)
       .optional(),
     outsideWaterBreathUnit: durationUnitField.optional(),
+    ...traitPresetMechanicalIdentityFields,
     ...entryProvenanceField,
   })
   .superRefine((row, ctx) => {
@@ -332,15 +343,15 @@ const monsterPresetTraitUnionSchema = z.union([
   deathBurstSchema,
 ])
 
-export const monsterPresetTraitSchema = z.preprocess(
-  normalizePresetTraitInput,
-  monsterPresetTraitUnionSchema,
-)
+export const monsterPresetTraitSchema = z
+  .preprocess(normalizePresetTraitInput, monsterPresetTraitUnionSchema)
+  .superRefine((row, ctx) => refineTraitPresetIdentityFields(row, ctx, []))
 
 const holdBreathDraftSchema = z.object({
   ...idField,
   definitionId: z.literal('hold-breath'),
   ...durationPairSchema(false),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -348,6 +359,7 @@ const illuminationDraftSchema = z.object({
   ...idField,
   definitionId: z.literal('illumination'),
   radius: brightRadiusField.optional(),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -355,6 +367,7 @@ const standingLeapDraftSchema = z.object({
   ...idField,
   definitionId: z.literal('standing-leap'),
   longJump: longJumpField.optional(),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -362,6 +375,7 @@ const swarmDraftSchema = z.object({
   ...idField,
   definitionId: z.literal('swarm'),
   noun: z.string().optional(),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -371,6 +385,7 @@ const regenerationDraftSchema = z.object({
   hitPoints: hitPointsField.optional(),
   regeneratesAtZeroHp: z.boolean().optional(),
   interruptedByDamageTypes: overlaySlugList(damageTypeIdSchema).optional(),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -378,6 +393,7 @@ const bloodiedFuryDraftSchema = z.object({
   ...idField,
   definitionId: z.literal('bloodied-fury'),
   attackScope: attackScopeField.optional(),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -386,7 +402,7 @@ const etherealSightDraftSchema = z.object({
   definitionId: z.literal('ethereal-sight'),
   direction: etherealDirectionField.optional(),
   sightRangeFeet: z.number().optional(),
-  ...traitPresetNameOverrideField,
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -395,6 +411,7 @@ const mimicryDraftSchema = z.object({
   definitionId: z.literal('mimicry'),
   sounds: mimicrySoundsField.optional(),
   insightDc: z.number().optional(),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -406,7 +423,7 @@ const berserkDraftSchema = z.object({
   triggerOn: z.number().optional(),
   creatorDistanceFeet: z.number().optional(),
   persuasionDc: z.number().optional(),
-  ...traitPresetNameOverrideField,
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -414,6 +431,7 @@ const elementalRestorationDraftSchema = z.object({
   ...idField,
   definitionId: z.literal('elemental-restoration'),
   element: elementalPlaneField.optional(),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -423,6 +441,7 @@ const stenchDraftSchema = z.object({
   dc: fixedSaveDcSchema.optional(),
   radius: z.number().optional(),
   successImmunity: z.boolean().optional(),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 
@@ -431,6 +450,7 @@ const waterBreathingDraftSchema = z.object({
   definitionId: z.literal('water-breathing'),
   outsideWaterBreathAmount: z.number().optional(),
   outsideWaterBreathUnit: z.string().optional(),
+  ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
 

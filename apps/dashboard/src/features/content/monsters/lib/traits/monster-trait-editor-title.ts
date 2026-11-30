@@ -1,6 +1,6 @@
 import {
   mergeCreatureTraitTemplateConfig,
-  resolveMonsterPresetTraitDisplayName,
+  resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,
   type ContentTrait,
 } from '@rpg/contracts'
@@ -100,7 +100,7 @@ export function monsterTraitResolvedTitle(row: unknown): string {
   if (isPresetRow(row)) {
     const override = storedText(row.nameOverride)
     if (override) return override
-    return resolveMonsterPresetTraitDisplayName(row as never).name
+    return resolveCreatureTraitAssignmentDisplayName(row as never).name
   }
   return storedText(isRecord(row) ? row.name : undefined)
 }

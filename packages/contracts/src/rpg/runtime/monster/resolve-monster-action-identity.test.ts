@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { actionPresetDefaultName, getActionPreset } from '../../content/action/action-presets'
+import '../../content/mechanical-definition-registrations'
 import type { Equipment } from '../../content/equipment'
 import { monsterActionAuthoring } from '../../content/monster/monster-action-authoring'
 import {
@@ -9,15 +9,6 @@ import {
 } from './resolve-monster-action-identity'
 
 const longsword = { id: 'longsword', kind: 'weapon', name: 'Longsword' } as Equipment
-
-describe('actionPresetDefaultName', () => {
-  it('uses the vocabulary label unless the preset defines a printed default', () => {
-    expect(actionPresetDefaultName(getActionPreset('bite')!)).toBe('Bite')
-    expect(actionPresetDefaultName(getActionPreset('multiattack')!)).toBe('Multiattack')
-    expect(actionPresetDefaultName(getActionPreset('constrict')!)).toBe('Constrict')
-    expect(actionPresetDefaultName(getActionPreset('breath-weapon')!)).toBe('Breath Weapon')
-  })
-})
 
 describe('resolveMonsterActionIdentity', () => {
   it('derives preset names without a stored name and keeps an explicit custom name', () => {
@@ -105,7 +96,7 @@ describe('resolveMonsterActionIdentity', () => {
       equipmentCatalogStatus: 'ready',
     })
     expect(custom.customName).toBe('Rusty Shiv')
-    expect(custom.defaultName).toBeUndefined()
+    expect(custom.defaultName).toBe('Longsword')
   })
 
   it('requires an authored name only when the action has no deriving source', () => {

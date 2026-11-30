@@ -10,7 +10,7 @@ import {
 } from '../../creature/traits/templates'
 import { monsterRichTextIsEmpty } from '../../monster/action/save-refinements'
 import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
-import { resolvedDisplayName } from '../../../primitives/facing/resolved-display-name'
+import { resolveGrantTraitDisplayName } from './resolve-grant-display-name'
 import { FacingDocument } from '../../../primitives/facing/facing-document'
 import type { FacingBlock, FacingResolution } from '../../../primitives/facing/facing-document'
 import type { HeadingNotation } from '../../../primitives/facing/heading-notation'
@@ -186,10 +186,7 @@ export function resolveTraitFacing(trait: ContentTrait, host: TraitFacingHost): 
   }
 
   if (trait.kind === 'grant') {
-    const override = trait.nameOverride?.trim()
-    const identity = override
-      ? resolveTraitDisplayName(trait)
-      : resolvedDisplayName(deriveGrantGroupDisplay(trait.grantGroups).name, 'definition')
+    const identity = resolveGrantTraitDisplayName(trait)
     const blocks = facingBlocksFromBody(resolveGrantTraitBody(trait, voice))
     if (blocks.length === 0) {
       return { status: 'incomplete', reason: { code: 'incomplete-trait' } }

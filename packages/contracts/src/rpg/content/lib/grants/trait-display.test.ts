@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import '../../mechanical-definition-registrations'
 import { contentTraitSchema, grantContentTraitSchema } from './grants'
 import { renderTraitFacingBlocksHtml, resolveTraitFacing } from './trait-display'
 import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
@@ -53,6 +54,33 @@ describe('resolveTraitFacing (species host)', () => {
     expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toBe(
       '<p>You have Resistance to poison damage.</p>',
     )
+  })
+
+  it('keeps derived grant labels unless nameOverride is set', () => {
+    const base = grantContentTraitSchema.parse({
+      kind: 'grant',
+      id: 'poison-resistance',
+      grantGroups: [
+        { grants: [{ id: 'resistances-1', kind: 'resistances', damageTypes: ['poison'] }] },
+      ],
+    })
+    expect(resolveTraitDisplayName(base).name).toBe('Damage Resistance')
+    expect(resolveTraitDisplayName(base).source).toBe('definition')
+
+    const overridden = grantContentTraitSchema.parse({
+      ...base,
+      nameOverride: 'Poison Resilience',
+    })
+    const identity = resolveTraitDisplayName(overridden)
+    expect(identity.name).toBe('Poison Resilience')
+    expect(identity.defaultName).toBe('Damage Resistance')
+    expect(identity.source).toBe('override')
+
+    const facing = resolveTraitFacing(overridden, speciesHost)
+    expect(facing.status).toBe('ready')
+    if (facing.status !== 'ready') return
+    expect(facing.document.identity.name).toBe('Poison Resilience')
+    expect(facing.document.heading).toBe('Poison Resilience')
   })
 
   it('composes legendary resistance heading notation on rules surfaces', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  CREATURE_TRAIT_TEMPLATE_IDS,
   CREATURE_TRAIT_VOCABULARY_ENTRIES,
   CREATURE_TRAIT_VOCABULARY_IDS,
   getCreatureTraitSearchTerms,
@@ -15,8 +16,10 @@ import { CREATURE_TRAIT_CUSTOM_DESCRIPTION } from '../../../lib/creature-traits/
 describe('monsterTraitAcquisitionDropdownItems', () => {
   const items = monsterTraitAcquisitionDropdownItems({ traits: [], templateIds: [] })
 
-  it('lists every preset under its vocabulary group, then custom', () => {
-    for (const presetId of CREATURE_TRAIT_VOCABULARY_IDS) {
+  const templateOverlap = new Set<string>(CREATURE_TRAIT_TEMPLATE_IDS)
+
+  it('lists every registered monster preset under its vocabulary group, then custom', () => {
+    for (const presetId of CREATURE_TRAIT_VOCABULARY_IDS.filter((id) => !templateOverlap.has(id))) {
       const entry = CREATURE_TRAIT_VOCABULARY_ENTRIES[presetId]
       expect(items.find((item) => item.id === `preset:${presetId}`)).toMatchObject({
         label: entry.label,
@@ -36,14 +39,13 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
 
   it('disables a preset that is already on the monster', () => {
     const taken = monsterTraitAcquisitionDropdownItems({
-      traits: [{ id: 'pack-1', definitionId: 'pack-tactics' }],
+      traits: [{ id: 'fly-1', definitionId: 'flyby' }],
       templateIds: [],
     })
-    expect(taken.find((item) => item.label === 'Pack Tactics')).toMatchObject({
-      id: 'preset:pack-tactics',
+    expect(taken.find((item) => item.id === 'preset:flyby')).toMatchObject({
       disabled: true,
-      disabledReason: 'Only one Pack Tactics is allowed.',
-      metadata: CREATURE_TRAIT_VOCABULARY_ENTRIES['pack-tactics'].description,
+      disabledReason: 'Only one Flyby is allowed.',
+      metadata: CREATURE_TRAIT_VOCABULARY_ENTRIES.flyby.description,
     })
     expect(parseMonsterTraitAcquisitionId('preset:flyby')).toEqual({
       type: 'preset',

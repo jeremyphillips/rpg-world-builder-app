@@ -530,7 +530,7 @@ describe('structured save authoring (Phase 7)', () => {
         withSavingThrowRepeatSave(outcomes, {
           ...defaultRepeatSaveShell(),
           secondFailure: { effects: [{ kind: 'note', description: 'Second failure note' }] },
-        }),
+        }) as MonsterFormValues[typeof outcomesPath],
       )
       form.setValue(secondFailureEffectsPath, [
         { kind: 'note', description: 'Second failure note' },

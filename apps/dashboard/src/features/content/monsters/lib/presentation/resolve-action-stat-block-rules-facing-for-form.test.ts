@@ -73,7 +73,7 @@ function expectPublishedParity(
 
   if (!published) throw new Error('Missing published action')
   expect(published).toMatchObject({
-    name: preview.facing.name,
+    identityName: preview.facing.identityName,
     descriptionHtml: preview.facing.descriptionHtml,
     rulesProse: preview.facing.rulesProse,
   })

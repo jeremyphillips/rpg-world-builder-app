@@ -74,7 +74,7 @@ describe('areaGeometryFormFields', () => {
 
   it('wraps fieldsOnly output in a visibility group when mode-scoped', () => {
     const visibility = {
-      dependsOn: ['resolution.selectionMode'] as const,
+      dependsOn: ['resolution.selectionMode'],
       visibleWhen: (values: Record<string, unknown>) =>
         values['resolution.selectionMode'] === 'self',
     }

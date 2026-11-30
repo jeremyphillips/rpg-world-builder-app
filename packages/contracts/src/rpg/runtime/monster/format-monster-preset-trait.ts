@@ -26,7 +26,8 @@ function formatMonsterSpiderClimbTrait(
       ? `If ${subject} has a Climb Speed, ${formatSpiderClimbRuleClause(subject)}`
       : getCreatureTraitPresetSentence('spider-climb', subject)
   if (!sentence) return undefined
-  return { name: entry.label, sentence }
+  void entry
+  return { sentence }
 }
 
 /** Preset trait prose with movement-dependent Spider Climb applicability. */

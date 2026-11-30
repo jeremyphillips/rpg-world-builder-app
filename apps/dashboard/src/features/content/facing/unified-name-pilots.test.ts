@@ -1,6 +1,8 @@
 import { resolveActionDisplayName } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
+import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
+
 import { createDraftRowFromAcquisitionId, familyAcquisitionItemId } from '../lib/acquisition'
 import { resolveMonsterTraitDraftFacing } from './domains/trait/resolve-trait-facing'
 import { resolveTraitStatBlockRulesFacingForFormRow } from '../monsters/lib/presentation/resolve-trait-stat-block-rules-facing'
@@ -19,9 +21,9 @@ const koboldSunlightRow = {
 const monsterHost = {
   name: 'Kobold',
   lair: { enabled: false },
-  forms: { profileFormId: 'true', trueForm: { kind: 'profile' }, definedForms: [] },
-  movement: [{ mode: 'walk', feet: 30 }],
-}
+  forms: { profileFormId: 'true', trueForm: { kind: 'profile' as const }, definedForms: [] },
+  movement: [{ mode: 'walk' as const, feet: 30 as const }],
+} satisfies Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
 
 describe('unified name pilots', () => {
   it('acquires sunlight sensitivity from the shared family selection', () => {
@@ -113,9 +115,9 @@ describe('unified name pilots', () => {
   it('resolves equipped dagger display name without heading notation', () => {
     const dagger = { id: 'dagger', kind: 'weapon' as const, name: 'Dagger' }
     const identity = resolveActionDisplayName({
-      action: { id: 'dagger-action', kind: 'weapon', equipmentEntryId: 'entry-1' },
+      action: { kind: 'weapon', equipmentEntryId: 'entry-1' },
       equipment: [{ entryId: 'entry-1', equipmentId: 'dagger', equipped: true, quantity: 1 }],
-      equipmentCatalog: new Map([[dagger.id, dagger]]),
+      equipmentCatalog: new Map([[dagger.id, dagger as never]]),
       equipmentCatalogStatus: 'ready',
     })
     expect(identity.name).toBe('Dagger')

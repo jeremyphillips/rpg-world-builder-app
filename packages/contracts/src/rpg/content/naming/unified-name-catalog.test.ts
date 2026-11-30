@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
+import '../mechanical-definition-registrations'
 import { monsterActionSchema } from '../monster/action/actions-schema'
 import { resolveActionDisplayName } from './resolve-action-display-name'
-import { resolveTraitDisplayName } from './resolve-trait-display-name'
+import {
+  resolveCreatureTraitAssignmentDisplayName,
+  resolveTraitDisplayName,
+} from './resolve-trait-display-name'
 import { naturalAttackFamily } from '../action/action-preset-family-registrations'
 import { isAcquisitionSelection } from '../preset-family/acquisition-selection'
 
@@ -71,6 +75,18 @@ describe('unified name catalog preservation', () => {
 
   it('resolves kobold sunlight sensitivity from stored identity fields', () => {
     expect(resolveTraitDisplayName(KOBOLD_SUNLIGHT).name).toBe('Sunlight Sensitivity')
+  })
+
+  it('resolves constrict and damage aura from stored identity fields', () => {
+    expect(
+      resolveActionDisplayName({
+        action: { kind: 'save', recognizedPresetId: 'constrict' },
+      }).name,
+    ).toBe('Constrict')
+
+    expect(resolveCreatureTraitAssignmentDisplayName({ definitionId: 'damage-aura' }).name).toBe(
+      'Damage Aura',
+    )
   })
 
   it('keeps a detached bite draft derived as Natural Attack after parse round-trip', () => {

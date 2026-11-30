@@ -392,6 +392,7 @@ function mapSpellActionFacing(
       : undefined
   return {
     id: action.id,
+    identityName,
     heading: rendered.heading,
     rulesProse,
     descriptionHtml: supplemental,
@@ -422,6 +423,7 @@ function mapSaveActionFacing(
   const hasStructuredRules = Boolean(rulesWithTurn && rulesWithTurn.length > 0)
   return {
     id: action.id,
+    identityName,
     heading: name,
     rulesProse: hasStructuredRules ? rulesWithTurn : undefined,
     descriptionHtml: hasStructuredRules
@@ -451,7 +453,7 @@ function mapActionReferenceFacing(
   const descriptionHtml = text
     ? `<p>${escapeStatBlockText(text)}</p>${supplemental ?? ''}`
     : supplemental
-  return { id: action.id, heading: name, descriptionHtml }
+  return { id: action.id, identityName: name, heading: name, descriptionHtml }
 }
 
 function mapMultiattackActionFacing(
@@ -471,6 +473,7 @@ function mapMultiattackActionFacing(
   )
   return {
     id: action.id,
+    identityName: name,
     heading: name,
     descriptionHtml: body
       ? `<p>${withTurnLimit(body, action, spells.monsterName, false)}</p>`
@@ -571,6 +574,7 @@ function mapGeneratedBonusActionFacing(
   const descriptionHtml = body ? `<p>${escapeStatBlockText(body)}</p>` : undefined
   return {
     id: action.id,
+    identityName: name,
     heading: name,
     descriptionHtml,
   }
@@ -597,6 +601,7 @@ function mapSpecialActionFacing(
       : undefined
   return {
     id: action.id,
+    identityName: name,
     heading: name,
     rulesProse: hasRules ? rulesProse : undefined,
     descriptionHtml: hasRules
@@ -624,6 +629,7 @@ function mapParryActionFacing(
   const descriptionHtml = response ? `<p>${escapeStatBlockText(response)}</p>` : undefined
   return {
     id: action.id,
+    identityName: name,
     heading: name,
     descriptionHtml,
   }
@@ -667,6 +673,7 @@ function mapAttackActionFacing(
       : undefined
   return {
     id: action.id,
+    identityName: name,
     heading: name,
     attackLine: rulesProse ? undefined : attackLine,
     rulesProse,

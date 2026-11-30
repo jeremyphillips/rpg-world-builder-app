@@ -60,28 +60,3 @@ export function isRegisteredFamily(definitionId: string, familyId: string): bool
 export function isRegisteredFlatPreset(definitionId: string, presetId: string): boolean {
   return FLAT_PRESETS_BY_DEFINITION.get(definitionId)?.has(presetId) ?? false
 }
-
-export function resolveRegisteredPresetLabel(
-  definitionId: string,
-  familyId: string | undefined,
-  recognizedPresetId: string | undefined,
-): { familyLabel?: string; presetLabel?: string; fallbackLabel: string } | undefined {
-  if (familyId) {
-    const family = getPresetFamily(definitionId, familyId)
-    if (!family) return undefined
-    const preset = recognizedPresetId
-      ? family.presets.find((row) => row.id === recognizedPresetId)
-      : undefined
-    return {
-      familyLabel: family.label,
-      presetLabel: preset?.label,
-      fallbackLabel: family.label,
-    }
-  }
-  if (recognizedPresetId) {
-    const flat = getFlatRecognizedPreset(definitionId, recognizedPresetId)
-    if (!flat) return undefined
-    return { presetLabel: flat.label, fallbackLabel: flat.label }
-  }
-  return undefined
-}

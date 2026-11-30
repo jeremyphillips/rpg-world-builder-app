@@ -1,11 +1,12 @@
 import {
-  getMonsterActionKindLabel,
-  isPrimarySpellcastingAction,
+  isGrantGroupsEligible,
   mergeCreatureTraitTemplateConfig,
   monsterActionAuthoring,
-  MONSTER_SPELLCASTING_ACTION_NAME,
+  resolvedDisplayName,
   resolveActionDisplayName,
-  resolveMonsterPresetTraitDisplayName,
+  resolveAuthoredName,
+  resolveCreatureTraitAssignmentDisplayName,
+  resolveLabeledDefinitionDisplayName,
   resolveTraitDisplayName,
   subclassChoiceFeatureLabel,
   type ContentTrait,
@@ -25,7 +26,6 @@ import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
 } from '../monsters/lib/monster-form-derivation'
-import { presentActionReference } from '../monsters/lib/actions/references/monster-action-reference-presentation'
 import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
 import type { MonsterActionDraftRow } from '../monsters/lib/actions/monster-action-presets'
 import type { MonsterActionSection } from '../monsters/lib/actions/references/monster-action-equipment-references'
@@ -35,7 +35,7 @@ import {
   traitOrdinalLabel,
 } from '../monsters/lib/traits/monster-trait-editor-title'
 // traitOrdinalLabel shared for species + monster incomplete rows
-import { traitItemTitle } from '../species/lib/species-trait-form-fields'
+import { formRowsToGrantGroups } from '../lib/forms/grants/grant-form-values'
 import type { ContentRowIdentityBinding, ContentRowIdentityKey } from './content-row-identity.types'
 
 export type ContentRowIdentityEnv = {
@@ -50,19 +50,27 @@ function isRecord(row: unknown): row is Record<string, unknown> {
   return typeof row === 'object' && row !== null
 }
 
-function isTemplateRow(row: unknown): row is { templateId: string } {
+function isTemplateRow(row: unknown): row is Record<string, unknown> & { templateId: string } {
   return isRecord(row) && typeof row.templateId === 'string'
 }
 
-function isPresetRow(row: unknown): row is { definitionId: string } {
-  return isRecord(row) && typeof row.definitionId === 'string' && !isTemplateRow(row)
+function isPresetRow(row: unknown): row is Record<string, unknown> & { definitionId: string } {
+  return (
+    isRecord(row) && typeof row.definitionId === 'string' && !(typeof row.templateId === 'string')
+  )
+}
+
+function incompleteIdentity(label: string): ResolvedDisplayName {
+  return resolvedDisplayName({
+    name: label,
+    source: 'incomplete',
+    identityStatus: { status: 'incomplete' },
+  })
 }
 
 function authoredOrdinalName(ordinal: number, itemNoun: MasterDetailItemNounTerm): string {
-  return masterDetailUnnamedItemTitle(itemNoun).replace(
-    /^New /,
-    `${itemNoun.sentence.singular} ${ordinal} `,
-  )
+  const singular = itemNoun.sentence?.singular ?? 'Item'
+  return masterDetailUnnamedItemTitle(itemNoun).replace(/^New /, `${singular} ${ordinal} `)
 }
 
 function pilotFamilyDetachLabel(row: unknown): string | undefined {
@@ -79,14 +87,9 @@ function monsterTraitBinding(
   },
 ): ContentRowIdentityBinding {
   if (isPresetRow(row)) {
-    const identity = resolveMonsterPresetTraitDisplayName(row as never)
-    const override = typeof row.nameOverride === 'string' ? row.nameOverride.trim() : ''
-    const display =
-      override && override !== identity.name
-        ? ({ name: override, source: 'override' as const } satisfies ResolvedDisplayName)
-        : identity
+    const identity = resolveCreatureTraitAssignmentDisplayName(row as never)
     return {
-      identity: display,
+      identity,
       editField: 'nameOverride',
       resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
     }
@@ -113,40 +116,17 @@ function monsterTraitBinding(
     }
   }
   const storedName = isRecord(row) && typeof row.name === 'string' ? row.name.trim() : ''
-  const identity: ResolvedDisplayName = storedName
-    ? { name: storedName, source: 'authored' }
-    : {
-        name:
-          monsterCustomTraitFallbacks(env.rows, env.monsterName).get(rowId(row, env.index)) ??
+  const identity = storedName
+    ? resolveAuthoredName(storedName)
+    : incompleteIdentity(
+        monsterCustomTraitFallbacks(env.rows, env.monsterName).get(rowId(row, env.index)) ??
           traitOrdinalLabel(env.index + 1),
-        source: 'incomplete',
-      }
+      )
   return {
     identity,
     editField: 'name',
     allowInitialEditOnAdd: true,
   }
-}
-
-function referenceSourceTitlesForRow(env: {
-  values: MonsterFormValues | undefined
-  ctx: ContentFormCtx
-  section?: MonsterActionSection
-}): ReadonlyMap<string, string> {
-  const titles = new Map<string, string>()
-  if (env.section !== 'reactions' && env.section !== 'legendaryActions') return titles
-  for (const action of (env.values?.actions ?? []) as MonsterActionDraftRow[]) {
-    if (!action?.id) continue
-    const label = resolveActionDisplayName({
-      action,
-      equipment: env.values?.equipment,
-      equipmentCatalog: monsterEquipmentCatalog(env.ctx),
-      magicPropertyProvider: monsterMagicPropertyProvider(env.ctx),
-      equipmentCatalogStatus: env.ctx.equipmentCatalogStatus ?? 'pending',
-    }).name
-    if (label) titles.set(action.id, label)
-  }
-  return titles
 }
 
 function monsterActionBinding(
@@ -160,56 +140,10 @@ function monsterActionBinding(
   },
 ): ContentRowIdentityBinding {
   if (!row?.id || typeof row.kind !== 'string') {
-    return { identity: { name: '', source: 'incomplete' }, editField: null }
+    return { identity: incompleteIdentity(''), editField: null }
   }
-  if (row.kind === 'action-reference') {
-    const stored = row.name?.trim()
-    const presentation = presentActionReference({
-      name: row.name,
-      actionIds: row.actionIds ?? [],
-      sourceTitles: referenceSourceTitlesForRow(env),
-    })
-    if (stored) {
-      return {
-        identity: { name: stored, source: 'authored' },
-        editField: 'name',
-        derivedIdentity: { name: presentation.fallbackTitle, source: 'definition' },
-        resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
-      }
-    }
-    return {
-      identity: { name: presentation.fallbackTitle, source: 'definition' },
-      editField: 'name',
-      allowInitialEditOnAdd: false,
-    }
-  }
-  if (isPrimarySpellcastingAction(row)) {
-    return {
-      identity: { name: MONSTER_SPELLCASTING_ACTION_NAME, source: 'definition' },
-      editField: null,
-    }
-  }
-  if (row.kind === 'multiattack') {
-    const canonical = getMonsterActionKindLabel('multiattack')
-    const stored = row.name?.trim()
-    if (stored && stored !== canonical) {
-      return {
-        identity: { name: stored, source: 'override' },
-        editField: 'name',
-        resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
-      }
-    }
-    return {
-      identity: { name: canonical, source: 'definition' },
-      editField: null,
-    }
-  }
-  const storedNameEarly = row.name?.trim()
-  const actionForDerived = storedNameEarly
-    ? ({ ...row, name: undefined } as MonsterActionDraftRow)
-    : row
   const identity = resolveActionDisplayName({
-    action: actionForDerived,
+    action: row,
     equipment: env.values?.equipment,
     equipmentCatalog: monsterEquipmentCatalog(env.ctx),
     magicPropertyProvider: monsterMagicPropertyProvider(env.ctx),
@@ -217,12 +151,9 @@ function monsterActionBinding(
   })
   if (monsterActionAuthoring(row).name === 'authored') {
     const stored = row.name?.trim()
-    const display: ResolvedDisplayName = stored
-      ? { name: stored, source: 'authored' }
-      : {
-          name: authoredOrdinalName(env.index + 1, env.itemNoun),
-          source: 'incomplete',
-        }
+    const display = stored
+      ? resolveAuthoredName(stored)
+      : incompleteIdentity(authoredOrdinalName(env.index + 1, env.itemNoun))
     return {
       identity: display,
       editField: 'name',
@@ -232,11 +163,8 @@ function monsterActionBinding(
         : {}),
     }
   }
-  const stored = storedNameEarly
-  const display: ResolvedDisplayName = stored ? { name: stored, source: 'override' } : identity
   return {
-    identity: display,
-    derivedIdentity: identity,
+    identity,
     editField: 'name',
     resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
     detachLabel: pilotFamilyDetachLabel(row),
@@ -245,15 +173,15 @@ function monsterActionBinding(
 
 function speciesTraitBinding(row: unknown, index: number): ContentRowIdentityBinding {
   if (!isRecord(row)) {
-    return { identity: { name: '', source: 'incomplete' }, editField: null }
+    return { identity: incompleteIdentity(''), editField: null }
   }
   const kind = row.kind
   if (!kind || kind === 'custom') {
     const stored = typeof row.name === 'string' ? row.name.trim() : ''
     return {
       identity: stored
-        ? { name: stored, source: 'authored' }
-        : { name: traitOrdinalLabel(index + 1), source: 'incomplete' },
+        ? resolveAuthoredName(stored)
+        : incompleteIdentity(traitOrdinalLabel(index + 1)),
       editField: 'name',
     }
   }
@@ -279,13 +207,29 @@ function speciesTraitBinding(row: unknown, index: number): ContentRowIdentityBin
       detachLabel: pilotFamilyDetachLabel(row),
     }
   }
-  const override = typeof row.nameOverride === 'string' ? row.nameOverride.trim() : ''
-  const derived = traitItemTitle(row, index)
+  if (kind === 'grant' && Array.isArray(row.grants)) {
+    const grantGroups = formRowsToGrantGroups(row.grants)
+    if (isGrantGroupsEligible(grantGroups)) {
+      const trait = {
+        kind: 'grant' as const,
+        id: typeof row.id === 'string' ? row.id : 'row',
+        grantGroups,
+        nameOverride: typeof row.nameOverride === 'string' ? row.nameOverride : undefined,
+      } satisfies ContentTrait
+      const override = trait.nameOverride?.trim()
+      return {
+        identity: resolveTraitDisplayName(trait),
+        editField: 'nameOverride',
+        ...(override ? { resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL } : {}),
+      }
+    }
+  }
+  const stored = typeof row.name === 'string' ? row.name.trim() : ''
   return {
-    identity: override
-      ? { name: override, source: 'override' }
-      : { name: derived, source: 'definition' },
-    editField: 'nameOverride',
+    identity: stored
+      ? resolveAuthoredName(stored)
+      : incompleteIdentity(traitOrdinalLabel(index + 1)),
+    editField: kind === 'grant' ? 'nameOverride' : 'name',
   }
 }
 
@@ -293,19 +237,18 @@ function classFeatureBinding(
   row: unknown,
   className: string | undefined,
 ): ContentRowIdentityBinding {
-  if (!isRecord(row)) return { identity: { name: '', source: 'incomplete' }, editField: null }
+  if (!isRecord(row)) return { identity: incompleteIdentity(''), editField: null }
   if (row.kind === 'subclass-choice') {
     return {
-      identity: {
-        name: subclassChoiceFeatureLabel(className ?? 'Class'),
-        source: 'definition',
-      },
+      identity: resolveLabeledDefinitionDisplayName(
+        subclassChoiceFeatureLabel(className ?? 'Class'),
+      ),
       editField: null,
     }
   }
   const stored = typeof row.name === 'string' ? row.name.trim() : ''
   return {
-    identity: stored ? { name: stored, source: 'authored' } : { name: '', source: 'incomplete' },
+    identity: stored ? resolveAuthoredName(stored) : incompleteIdentity(''),
     editField: 'name',
   }
 }
@@ -341,27 +284,23 @@ export function resolveContentRowIdentity(input: {
         isRecord(input.row) && typeof input.row.name === 'string' ? input.row.name.trim() : ''
       return {
         identity: stored
-          ? { name: stored, source: 'authored' }
-          : { name: traitOrdinalLabel(input.index + 1), source: 'incomplete' },
+          ? resolveAuthoredName(stored)
+          : incompleteIdentity(traitOrdinalLabel(input.index + 1)),
         editField: 'name',
       }
     }
     case 'class-features':
       return classFeatureBinding(input.row, input.env.className)
-    case 'monster-defined-forms':
+    case 'monster-defined-forms': {
+      const stored =
+        isRecord(input.row) && typeof input.row.name === 'string' ? input.row.name.trim() : ''
       return {
-        identity: {
-          name:
-            isRecord(input.row) && typeof input.row.name === 'string' && input.row.name.trim()
-              ? input.row.name.trim()
-              : MONSTER_DEFINED_FORM_DISPLAY_FALLBACK,
-          source:
-            isRecord(input.row) && typeof input.row.name === 'string' && input.row.name.trim()
-              ? 'authored'
-              : 'incomplete',
-        },
+        identity: stored
+          ? resolveAuthoredName(stored)
+          : incompleteIdentity(MONSTER_DEFINED_FORM_DISPLAY_FALLBACK),
         editField: 'name',
       }
+    }
     default: {
       const _exhaustive: never = input.contentKey
       return _exhaustive

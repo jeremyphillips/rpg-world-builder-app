@@ -167,7 +167,7 @@ describe('FormEmbeddedMasterDetailEditor', () => {
           ariaLabel="Traits"
           addLabel="Add trait"
           idPrefix="species-trait"
-          rowTitle={{ strategy: 'authored', field: 'name' }}
+          rowTitle={{ contentKey: 'monster-defined-forms', env: {} }}
           resolveFieldSections={() => ({
             primary: [{ type: 'text', name: 'name', label: 'Name' }],
           })}

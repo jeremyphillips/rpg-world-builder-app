@@ -9,6 +9,11 @@ import type {
   PresetFamilyPreset,
   PresetFamilyRegistration,
 } from './preset-family-types'
+import {
+  registerMechanicalDefinition,
+  type CreatureTraitTemplateHost,
+  type MechanicalDefinitionNamespace,
+} from './mechanical-definition-registry'
 import { registerFlatPreset, registerPresetFamily } from './preset-family-registry'
 
 export const CUSTOM_CONFIGURATION_LABEL = 'Custom configuration'
@@ -79,11 +84,21 @@ export type MechanicalDefinitionWithFamilies<TPresetId extends string> = {
 }
 
 export function createMechanicalDefinition<TPresetId extends string>(definition: {
+  namespace: MechanicalDefinitionNamespace
   id: string
   label: string
   schemas: DefinitionFamilySchemas
   acquisitionTarget: AcquisitionSelection['payload']['target']
+  hosts: readonly CreatureTraitTemplateHost[]
 }): MechanicalDefinitionWithFamilies<TPresetId> {
+  registerMechanicalDefinition({
+    namespace: definition.namespace,
+    definitionId: definition.id,
+    label: definition.label,
+    schemas: definition.schemas,
+    acquisitionTarget: definition.acquisitionTarget,
+    hosts: definition.hosts,
+  })
   const families = new Map<string, PresetFamilyRegistration<TPresetId>>()
 
   return {

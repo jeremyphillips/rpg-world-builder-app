@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
+import '../mechanical-definition-registrations'
 import { naturalAttackFamily } from '../action/action-preset-family-registrations'
 import { lightSensitivityFamily } from '../creature/traits/light-sensitivity-family-registrations'
 import { createMechanicalDefinition, CUSTOM_CONFIGURATION_LABEL } from './define-family'
@@ -21,6 +22,7 @@ describe('preset family registration', () => {
 
   it('rejects unknown keys on strict registration parse', () => {
     const definition = createMechanicalDefinition({
+      namespace: 'monster-action',
       id: 'probe',
       label: 'Probe',
       schemas: {
@@ -28,6 +30,7 @@ describe('preset family registration', () => {
         draftSchema: z.object({}).strict(),
       },
       acquisitionTarget: { definition: 'monster-action', kind: 'special' },
+      hosts: ['monster'],
     })
     expect(() =>
       definition.defineFamily({
@@ -41,10 +44,12 @@ describe('preset family registration', () => {
 
   it('throws when defining an empty preset tuple', () => {
     const definition = createMechanicalDefinition({
+      namespace: 'creature-trait',
       id: 'empty-family',
       label: 'Empty',
       schemas: { publishSchema: z.object({}).strict(), draftSchema: z.object({}).strict() },
       acquisitionTarget: { definition: 'trait-template', templateId: 'empty-family' },
+      hosts: ['species'],
     })
     expect(() =>
       definition.defineFamily({
@@ -55,6 +60,19 @@ describe('preset family registration', () => {
         generic: { description: 'x', initialConfig: {} },
       }),
     ).toThrow()
+  })
+
+  it('throws when the same namespace and definition id registers twice', () => {
+    expect(() =>
+      createMechanicalDefinition({
+        namespace: 'creature-trait',
+        id: 'pack-tactics',
+        label: 'Pack Tactics',
+        schemas: { publishSchema: z.object({}).strict(), draftSchema: z.object({}).strict() },
+        acquisitionTarget: { definition: 'trait-template', templateId: 'pack-tactics' },
+        hosts: ['species', 'monster'],
+      }),
+    ).toThrow(/Duplicate mechanical definition/)
   })
 
   it('registers sunlight sensitivity on the light-sensitivity template family', () => {

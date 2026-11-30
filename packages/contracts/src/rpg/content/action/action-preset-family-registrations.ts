@@ -28,8 +28,10 @@ const LIGHTNING_BREATH_RESOLUTION = {
 }
 
 export const naturalWeaponMechanicalDefinition = createMechanicalDefinition({
+  namespace: 'monster-action',
   id: 'natural-weapon',
   label: 'Natural Attack',
+  hosts: ['monster'],
   schemas: {
     publishSchema: naturalWeaponPresetPublishSchema,
     draftSchema: naturalWeaponPresetDraftSchema,
@@ -38,8 +40,10 @@ export const naturalWeaponMechanicalDefinition = createMechanicalDefinition({
 })
 
 export const saveMechanicalDefinition = createMechanicalDefinition({
+  namespace: 'monster-action',
   id: 'save',
   label: 'Saving throw',
+  hosts: ['monster'],
   schemas: {
     publishSchema: savePresetPublishSchema,
     draftSchema: savePresetDraftSchema,

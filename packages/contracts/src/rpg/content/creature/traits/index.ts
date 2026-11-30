@@ -2,7 +2,6 @@ export * from './format-legendary-resistance'
 export * from './legendary-resistance.constants'
 export * from './sense-templates'
 export * from './templates'
-import './light-sensitivity-family-registrations'
 export {
   lightSensitivityFamily,
   lightSensitivityTemplateDefinition,

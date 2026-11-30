@@ -1,3 +1,5 @@
+import './mechanical-definition-registrations'
+
 export * from './lib'
 export * from './action'
 export * from './tables'

@@ -193,7 +193,7 @@ describe('formatCreatureTrait', () => {
       if (sampleSentence === undefined || sampleSentence === '') continue
       for (const subject of subjects) {
         const formatted = formatCreatureTrait({ subject, trait: { definitionId: presetId } })
-        expect(formatted?.name).toBe(CREATURE_TRAIT_VOCABULARY_ENTRIES[presetId].label)
+        expect(formatted?.sentence).toBeTruthy()
         expect(
           formatted?.sentence.startsWith('The ') || formatted?.sentence.includes(subject),
         ).toBe(true)
@@ -267,7 +267,6 @@ describe('formatCreatureTrait', () => {
         },
       }),
     ).toEqual({
-      name: 'Regeneration',
       sentence:
         "The troll regains 15 Hit Points at the start of each of its turns. If the troll takes Acid or Fire damage, this trait doesn't function on the troll's next turn. The troll dies only if it starts its turn with 0 Hit Points and doesn't regenerate.",
     })

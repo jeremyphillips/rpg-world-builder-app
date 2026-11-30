@@ -88,7 +88,7 @@ describe('resolveActionStatBlockRulesFacing', () => {
       derived,
     }).actions.find((row) => row.id === 'multiattack')
 
-    expect(facing?.name).toBe(detail?.name)
+    expect(facing?.identityName).toBe(detail?.name)
     expect(facing?.descriptionHtml).toBe(detail?.descriptionHtml)
     expect(facing?.descriptionHtml).toContain('hell hound makes two Bite attacks')
   })
@@ -152,7 +152,7 @@ describe('resolveActionStatBlockRulesFacing', () => {
       catalogState: 'ready',
       derived,
     }).actions.find((row) => row.id === 'dagger')
-    expect(dagger.name).toBe(detail?.name)
+    expect(dagger.identityName).toBe(detail?.name)
     expect(dagger.attackLine).toBe(detail?.attackLine)
   })
 })

@@ -46,6 +46,7 @@ import { refineMonsterSenseOccurrence } from './creature/traits/sense-occurrence
 import { movementAlternativeSchema, refineMovementAlternativeOverlap } from '../vocab/movement-mode'
 import { getCreatureTraitVocabularyEntry } from '../vocab/creature/trait-vocabulary'
 import { getDamageTypeLabel } from '../vocab/damage/vocabulary'
+import { refineTemplateTraitIdentityFields } from './creature/trait-identity-refinements'
 import { refineCreatureTraitTemplate } from './creature/traits/validate'
 import {
   customContentTraitSchema,
@@ -215,10 +216,28 @@ const monsterCustomTraitSchema = customContentTraitSchema
 const monsterTemplateTraitSchema = templateContentTraitSchema.extend(monsterTraitAvailabilityFields)
 
 function refineMonsterTemplateTrait(
-  trait: { kind?: string; templateId?: unknown; config?: unknown },
+  trait: {
+    kind?: string
+    templateId?: unknown
+    config?: unknown
+    familyId?: string
+    recognizedPresetId?: string
+  },
   ctx: z.RefinementCtx,
 ): void {
-  if (trait.kind === 'template') refineCreatureTraitTemplate(trait, ctx, { host: 'monster' })
+  if (trait.kind !== 'template') return
+  refineCreatureTraitTemplate(trait, ctx, { host: 'monster' })
+  if (typeof trait.templateId === 'string') {
+    refineTemplateTraitIdentityFields(
+      {
+        templateId: trait.templateId,
+        familyId: trait.familyId,
+        recognizedPresetId: trait.recognizedPresetId,
+      },
+      ctx,
+      [],
+    )
+  }
 }
 
 const monsterAuthoredTraitSchema = z

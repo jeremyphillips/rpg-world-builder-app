@@ -721,6 +721,38 @@ const dashboardMonsterAcquisitionImportGuards = [
   },
 ]
 
+const dashboardResolvedDisplayNameConstructorGuard = {
+  files: ['src/features/**/*.{ts,tsx}'],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/features/content/facing/resolve-content-row-identity.ts',
+    'src/features/content/facing/content-row-identity.types.ts',
+  ],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            name: '@rpg/contracts',
+            importNames: ['resolvedDisplayName'],
+            message:
+              'Construct display identity through content-row-identity adapters or contracts naming helpers — not resolvedDisplayName() in feature code.',
+          },
+        ],
+      },
+    ],
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: "CallExpression[callee.name='resolvedDisplayName']",
+        message:
+          'Construct display identity through content-row-identity adapters or contracts naming helpers — not resolvedDisplayName() in feature code.',
+      },
+    ],
+  },
+}
+
 const dashboardSystemRulesetLiteralGuard = {
   files: ['src/**/*.{ts,tsx}'],
   ignores: [
@@ -793,6 +825,7 @@ export default [
   dashboardShellContractsImportGuard,
   dashboardAuthApiContractsImportGuard,
   dashboardSystemRulesetLiteralGuard,
+  dashboardResolvedDisplayNameConstructorGuard,
   {
     ...dashboardFormSlotGuards,
     rules: {

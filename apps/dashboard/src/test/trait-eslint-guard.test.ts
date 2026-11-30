@@ -168,6 +168,29 @@ describe('trait ESLint import guards', () => {
     ).toBe(true)
   })
 
+  it('blocks resolvedDisplayName outside row-identity adapters', async () => {
+    const eslint = new ESLint({
+      cwd: dashboardRoot,
+      overrideConfigFile: path.join(dashboardRoot, 'eslint.config.js'),
+    })
+
+    const [result] = await eslint.lintText(
+      "import { resolvedDisplayName } from '@rpg/contracts'\nresolvedDisplayName('X', 'authored')\n",
+      {
+        filePath: path.join(dashboardRoot, 'src/features/content/monsters/lib/monster-display.ts'),
+      },
+    )
+
+    expect(
+      result?.messages.some(
+        (message) =>
+          (message.ruleId === 'no-restricted-imports' ||
+            message.ruleId === 'no-restricted-syntax') &&
+          message.severity === 2,
+      ),
+    ).toBe(true)
+  })
+
   it('allows resolveTraitFacing in trait facing adapters', async () => {
     const eslint = new ESLint({
       cwd: dashboardRoot,

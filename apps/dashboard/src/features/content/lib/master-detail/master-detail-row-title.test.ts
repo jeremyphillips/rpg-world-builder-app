@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import { MONSTER_ACTION_ITEM_NOUN } from '../../monsters/lib/monster-form-labels'
 import { resolveMonsterTraitRowTitleConfig } from '../../monsters/lib/traits/monster-trait-row-title'
 
+import { defineMasterDetailItemNoun } from './master-detail-item-noun'
 import { resolveMasterDetailRowTitle } from './master-detail-row-title'
 
 const ctx = {
   index: 0,
   fieldId: 'trait-0',
-  rows: [],
-  itemNoun: { label: 'Trait', sentence: { singular: 'Trait', plural: 'Traits' } },
+  rows: [] as never[],
+  itemNoun: defineMasterDetailItemNoun({
+    label: 'Trait',
+    singular: 'Trait',
+    plural: 'Traits',
+  }),
   lastAddedFieldId: null,
   rowReady: true,
 } as const

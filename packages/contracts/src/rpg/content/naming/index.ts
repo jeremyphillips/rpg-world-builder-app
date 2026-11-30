@@ -1,6 +1,9 @@
-export type { DerivedNameBase, DerivedNameInput } from './derive-name-input'
 export { resolveAuthoredName } from './resolve-authored-name'
-export { resolveDerivedDisplayName } from './resolve-derived-display-name'
+export {
+  resolveAuthoredDisplayName,
+  resolveLabeledDefinitionDisplayName,
+  publishAllowsIdentity,
+} from './resolve-definition-display-name'
 export {
   resolveActionDisplayName,
   resolveActionNameAuthority,
@@ -8,6 +11,19 @@ export {
   type ResolveActionDisplayNameInput,
 } from './resolve-action-display-name'
 export {
-  resolveMonsterPresetTraitDisplayName,
+  resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,
+  type TraitAssignmentDisplayInput,
+  type MonsterPresetTraitAssignment,
 } from './resolve-trait-display-name'
+export {
+  listRegisteredDefinitions,
+  getRegisteredMechanicalDefinition,
+  type ListRegisteredDefinitionsFilter,
+  type MechanicalDefinitionNamespace,
+  type RegisteredMechanicalDefinition,
+} from '../preset-family/mechanical-definition-registry'
+export {
+  readRegisteredIdentity,
+  type RegisteredIdentityResolution,
+} from '../preset-family/read-registered-identity'

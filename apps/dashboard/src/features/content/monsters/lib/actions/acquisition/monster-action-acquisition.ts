@@ -12,7 +12,8 @@ import {
   getMonsterActionKindLabel,
   LEAP_DISTANCE_DEFAULT,
   LEAP_MOVEMENT_DEFAULT,
-  listSpecialMenuActionPresetIds,
+  getFlatRecognizedPreset,
+  getRegisteredMechanicalDefinition,
   MONSTER_SPELLCASTING_ACTION_NAME,
   PARRY_AC_BONUS_DEFAULT,
   PRIMARY_SPELLCASTING_PROFILE,
@@ -334,34 +335,37 @@ export function monsterActionAcquisitionItems(input: {
       availability: { status: 'available' as const },
     }
   })
-  const special = listSpecialMenuActionPresetIds()
-    .filter((presetId) => monsterSectionAllowsPreset(input.section ?? 'actions', presetId))
-    .map((presetId, index) => ({ presetId, index }))
-    .sort(
-      (left, right) =>
-        specialMenuRank(left.presetId) - specialMenuRank(right.presetId) ||
-        left.index - right.index,
-    )
-    .filter(({ presetId }) => presetId !== 'breath-weapon')
-    .map(({ presetId }) => {
-      const preset = getActionPreset(presetId)
-      const vocabulary = preset ? getActionVocabularyEntry(preset.vocabularyId) : undefined
-      return {
-        id: `preset:${presetId}`,
-        label: vocabulary?.label ?? presetId,
-        groupId: 'special' as const,
-        description: {
-          status: 'ready' as const,
-          text:
-            presetId === 'multiattack'
-              ? kindDescription('multiattack')
-              : (vocabulary?.description ?? ''),
-        },
-        search: { includeSupporting: false as const },
-        searchTerms: preset ? getActionVocabularySearchTerms(preset.vocabularyId) : [],
-        availability: { status: 'available' as const },
-      }
+  const specialMenuRows: AcquisitionOption[] = []
+  const multiattack = getRegisteredMechanicalDefinition('monster-action', 'multiattack')
+  if (multiattack && monsterSectionAllowsPreset(input.section ?? 'actions', 'multiattack')) {
+    specialMenuRows.push({
+      id: 'preset:multiattack',
+      label: multiattack.label,
+      groupId: 'special',
+      description: { status: 'ready', text: kindDescription('multiattack') },
+      search: { includeSupporting: false },
+      availability: { status: 'available' },
     })
+  }
+  const constrict = getFlatRecognizedPreset('save', 'constrict')
+  if (constrict && monsterSectionAllowsPreset(input.section ?? 'actions', 'constrict')) {
+    const vocabulary = getActionVocabularyEntry('constrict')
+    specialMenuRows.push({
+      id: 'preset:constrict',
+      label: constrict.label,
+      groupId: 'special',
+      description: { status: 'ready', text: vocabulary?.description ?? '' },
+      search: { includeSupporting: false },
+      searchTerms: getActionVocabularySearchTerms('constrict'),
+      availability: { status: 'available' },
+    })
+  }
+  const special = specialMenuRows.sort(
+    (left, right) =>
+      specialMenuRank(left.id.slice('preset:'.length) as ActionPresetId) -
+        specialMenuRank(right.id.slice('preset:'.length) as ActionPresetId) ||
+      left.label.localeCompare(right.label),
+  )
   const breathVocabulary = getActionPreset('breath-weapon')
   const breathDescription = breathVocabulary
     ? (getActionVocabularyEntry(breathVocabulary.vocabularyId)?.description ?? '')

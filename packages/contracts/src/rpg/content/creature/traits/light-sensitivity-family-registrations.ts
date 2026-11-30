@@ -8,8 +8,10 @@ const lightSensitivityDraftSchema = lightSensitivityConfigSchema
 const lightSensitivityPublishSchema = lightSensitivityConfigSchema
 
 export const lightSensitivityTemplateDefinition = createMechanicalDefinition({
+  namespace: 'creature-trait',
   id: 'light-sensitivity',
   label: 'Light Sensitivity',
+  hosts: ['species', 'monster'],
   schemas: {
     publishSchema: lightSensitivityPublishSchema,
     draftSchema: lightSensitivityDraftSchema,

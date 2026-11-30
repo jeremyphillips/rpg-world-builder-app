@@ -180,7 +180,7 @@ export function traitItemTitle(values: Record<string, unknown>, index: number): 
       id: row.id ?? `trait-${index}`,
       templateId: row.templateId,
       config: row.config,
-    })
+    }).name
   }
   if (row.kind === 'grant') {
     const grantGroups: GrantGroups = formRowsToGrantGroups(row.grants)
@@ -190,7 +190,7 @@ export function traitItemTitle(values: Record<string, unknown>, index: number): 
         id: row.id ?? `trait-${index}`,
         grantGroups,
         nameOverride: row.nameOverride,
-      })
+      }).name
     }
   }
   return row.name?.trim() || ''

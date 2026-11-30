@@ -19,7 +19,6 @@ import {
   formatStatBlockRollExpression,
   type Equipment,
   type Monster,
-  type MonsterPresetTraitForFormat,
   type MonsterAction,
   type MonsterBonusAction,
   type MonsterLegendaryAction,
@@ -70,6 +69,7 @@ import {
   actionReferenceHeadings,
   type MonsterCatalogLoadState,
 } from './presentation/resolve-action-stat-block-rules-facing'
+import type { MonsterFormValues } from './monster-form-values'
 import { resolveTraitStatBlockRulesFacingForFormRow } from './presentation/resolve-trait-stat-block-rules-facing'
 import { MONSTER_HP_MINIMUM_NOTE } from './monster-form-labels'
 
@@ -554,7 +554,7 @@ function mapPresetMonsterTrait(
       name: monster.name,
       lair: monster.lair,
       forms: monster.forms,
-      movement: monster.movement,
+      movement: monster.movement as MonsterFormValues['movement'],
       movementAlternative: monster.movementAlternative,
     },
   })
@@ -578,7 +578,7 @@ function mapTemplateMonsterTrait(
       name: monster.name,
       lair: monster.lair,
       forms: monster.forms,
-      movement: monster.movement,
+      movement: monster.movement as MonsterFormValues['movement'],
       movementAlternative: monster.movementAlternative,
     },
   })

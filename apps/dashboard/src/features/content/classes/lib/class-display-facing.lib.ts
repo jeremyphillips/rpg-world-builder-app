@@ -42,7 +42,7 @@ export function classFeatureDetailTitle(
 ): string {
   const fallbackTitle = resolveClassFeatureName(feature, className)
   if (facing.status === 'ready' || facing.status === 'incomplete') {
-    return facing.document?.title ?? fallbackTitle
+    return facing.document?.heading ?? fallbackTitle
   }
   return fallbackTitle
 }

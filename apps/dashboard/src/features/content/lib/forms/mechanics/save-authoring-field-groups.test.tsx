@@ -1,5 +1,5 @@
 import { DEFAULT_FIXED_SAVE_DC, SAVE_DC_MAX, SAVE_DC_MIN } from '@rpg/contracts'
-import { Form } from '@rpg/ui/form'
+import { Form, type DependentConfig } from '@rpg/ui/form'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
@@ -70,10 +70,9 @@ describe('save authoring atomic field groups', () => {
         saveAbilityField({ name: 'dcSource.ability', label: 'DC ability', required: true }),
       ],
       renderCastingAbility: () => null,
-    })
+    }) as DependentConfig
 
     expect(dependent.kind).toBe('dependent')
-    if (dependent.kind !== 'dependent') throw new Error('expected dependent form item')
     const controller = dependent.controller
     expect(controller).toMatchObject({ type: 'select', name: 'dcSource.kind', label: 'DC source' })
     if (!('options' in controller) || !Array.isArray(controller.options)) {

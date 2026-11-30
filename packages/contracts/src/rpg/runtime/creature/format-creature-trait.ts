@@ -3,7 +3,6 @@ import {
   getCreatureTraitPresetSentence,
   isConfigurableCreatureTraitPreset,
 } from '../../content/creature/trait-presets'
-import { getCreatureTraitVocabularyEntry } from '../../vocab/creature/trait-vocabulary'
 import {
   formatConfigurableCreatureTrait,
   type CreatureTraitFormatRow,
@@ -21,19 +20,18 @@ export type FormatCreatureTraitInput = {
 }
 
 export type FormattedCreatureTrait = {
-  name: string
   sentence: string
 }
 
-/** Printed name and stat-block sentence for a creature trait preset. */
+/** Stat-block sentence for a creature trait preset. */
 export function formatCreatureTrait(
   input: FormatCreatureTraitInput,
 ): FormattedCreatureTrait | undefined {
   if (isConfigurableCreatureTraitPreset(input.trait.definitionId)) {
-    return formatConfigurableCreatureTrait(input.subject, input.trait)
+    const formatted = formatConfigurableCreatureTrait(input.subject, input.trait)
+    return formatted ? { sentence: formatted.sentence } : undefined
   }
-  const entry = getCreatureTraitVocabularyEntry(input.trait.definitionId)
   const sentence = getCreatureTraitPresetSentence(input.trait.definitionId, input.subject)
-  if (!entry || sentence === undefined || sentence === '') return undefined
-  return { name: entry.label, sentence }
+  if (sentence === undefined || sentence === '') return undefined
+  return { sentence }
 }

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { FacingDocument, resolveAuthoredName } from '@rpg/contracts'
+
 import { FacingHostPanel } from './facing-host-panel'
 
 const meta = {
@@ -15,9 +17,10 @@ export const SpellcastingReady: Story = {
   args: {
     model: {
       status: 'ready',
-      document: {
-        title: 'Spellcasting',
-        blocks: [
+      document: FacingDocument.create(
+        resolveAuthoredName('Spellcasting'),
+        [],
+        [
           { kind: 'richText', html: '<p>You have learned to cast spells.</p>' },
           {
             kind: 'rules',
@@ -29,7 +32,7 @@ export const SpellcastingReady: Story = {
             ],
           },
         ],
-      },
+      ),
     },
   },
 }

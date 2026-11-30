@@ -1,120 +1,67 @@
-import '../creature/traits/light-sensitivity-family-registrations'
-import { getCreatureTraitTemplate } from '../creature/traits/templates'
-import { getCreatureTraitVocabularyEntry } from '../../vocab/creature/trait-vocabulary'
-import { resolveRegisteredPresetLabel } from '../preset-family/preset-family-registry'
+import type { ResolvedDisplayName } from '../../primitives/identity/resolved-display-name'
 import type { ContentTrait } from '../lib/grants/grants'
-import type { DerivedNameInput } from './derive-name-input'
-import { resolveAuthoredName } from './resolve-authored-name'
-import { resolveDerivedDisplayName } from './resolve-derived-display-name'
-import type { ResolvedDisplayName } from '../../primitives/facing/resolved-display-name'
+import { resolveGrantTraitDisplayName } from '../lib/grants/resolve-grant-display-name'
+import {
+  resolveAuthoredDisplayName,
+  resolveRegisteredDefinitionDisplayName,
+} from './resolve-definition-display-name'
 
-type MonsterPresetTraitLike = {
+export type MonsterPresetTraitAssignment = {
   definitionId?: string
   familyId?: string
   recognizedPresetId?: string
   nameOverride?: string
 }
 
-function templateDerivedInput(trait: {
-  templateId: string
-  familyId?: string
-  recognizedPresetId?: string
-}): DerivedNameInput | undefined {
-  const template = getCreatureTraitTemplate(trait.templateId)
-  if (!template) return undefined
-  if (trait.familyId || trait.recognizedPresetId) {
-    const labels = resolveRegisteredPresetLabel(
-      trait.templateId,
-      trait.familyId,
-      trait.recognizedPresetId,
-    )
-    if (!labels) {
-      return {
-        kind: 'base',
-        base: {
-          kind: 'unresolved-preset',
-          fallbackLabel: template.label,
-        },
-      }
-    }
-    if (labels.presetLabel) {
-      return { kind: 'base', base: { kind: 'recognized-preset', label: labels.presetLabel } }
-    }
-    if (labels.familyLabel) {
-      return { kind: 'base', base: { kind: 'family', label: labels.familyLabel } }
-    }
-  }
-  return { kind: 'base', base: { kind: 'definition', label: template.label } }
+export type TraitAssignmentDisplayInput = ContentTrait | MonsterPresetTraitAssignment
+
+function isContentTrait(assignment: TraitAssignmentDisplayInput): assignment is ContentTrait {
+  return typeof assignment === 'object' && assignment !== null && 'kind' in assignment
 }
 
-function monsterPresetDerivedInput(trait: MonsterPresetTraitLike): DerivedNameInput | undefined {
+function resolveMonsterPresetTraitAssignment(
+  trait: MonsterPresetTraitAssignment,
+): ResolvedDisplayName {
   const definitionId = trait.definitionId
-  if (!definitionId) return undefined
-  const vocabulary = getCreatureTraitVocabularyEntry(definitionId)
-  if (trait.familyId || trait.recognizedPresetId) {
-    const labels = resolveRegisteredPresetLabel(
-      definitionId,
-      trait.familyId,
-      trait.recognizedPresetId,
-    )
-    if (!labels) {
-      const fallback = vocabulary?.label ?? definitionId
-      return { kind: 'base', base: { kind: 'unresolved-preset', fallbackLabel: fallback } }
-    }
-    if (labels.presetLabel) {
-      return { kind: 'base', base: { kind: 'recognized-preset', label: labels.presetLabel } }
-    }
-    if (labels.familyLabel) {
-      return { kind: 'base', base: { kind: 'family', label: labels.familyLabel } }
-    }
+  if (!definitionId) {
+    return resolveAuthoredDisplayName(trait.nameOverride)
   }
-  const label = vocabulary?.label ?? definitionId
-  return { kind: 'base', base: { kind: 'definition', label } }
+  return resolveRegisteredDefinitionDisplayName(
+    { namespace: 'creature-trait', definitionId },
+    {
+      familyId: trait.familyId,
+      recognizedPresetId: trait.recognizedPresetId,
+    },
+    trait.nameOverride,
+  )
+}
+
+/** Display name for species template, grant, custom, or monster preset assignments. */
+export function resolveCreatureTraitAssignmentDisplayName(
+  assignment: TraitAssignmentDisplayInput,
+): ResolvedDisplayName {
+  if (!isContentTrait(assignment)) {
+    return resolveMonsterPresetTraitAssignment(assignment)
+  }
+  if (assignment.kind === 'custom') {
+    return resolveAuthoredDisplayName(assignment.name)
+  }
+  if (assignment.kind === 'grant') {
+    return resolveGrantTraitDisplayName(assignment)
+  }
+  if (assignment.kind === 'template') {
+    return resolveRegisteredDefinitionDisplayName(
+      { namespace: 'creature-trait', definitionId: assignment.templateId },
+      {
+        familyId: assignment.familyId,
+        recognizedPresetId: assignment.recognizedPresetId,
+      },
+      assignment.nameOverride,
+    )
+  }
+  return resolveAuthoredDisplayName(undefined)
 }
 
 export function resolveTraitDisplayName(trait: ContentTrait): ResolvedDisplayName {
-  if (trait.kind === 'custom') {
-    return resolveAuthoredName(trait.name)
-  }
-  if (trait.kind === 'grant') {
-    const override = trait.nameOverride?.trim()
-    if (override)
-      return resolveDerivedDisplayName({
-        kind: 'override',
-        name: override,
-        base: { kind: 'definition', label: '' },
-      })
-    return resolveAuthoredName(undefined)
-  }
-  if (trait.kind === 'template') {
-    const override = trait.nameOverride?.trim()
-    const base = templateDerivedInput(trait)
-    if (!base) return resolveAuthoredName(override)
-    if (override) {
-      return resolveDerivedDisplayName({
-        kind: 'override',
-        name: override,
-        base: base.kind === 'base' ? base.base : { kind: 'definition', label: trait.templateId },
-      })
-    }
-    return resolveDerivedDisplayName(base)
-  }
-  return resolveAuthoredName(undefined)
-}
-
-export function resolveMonsterPresetTraitDisplayName(
-  trait: MonsterPresetTraitLike,
-): ResolvedDisplayName {
-  const override = trait.nameOverride?.trim()
-  const base = monsterPresetDerivedInput(trait)
-  if (!base) return resolveAuthoredName(override)
-  if (override) {
-    return resolveDerivedDisplayName({
-      kind: 'override',
-      name: override,
-      base:
-        base.kind === 'base' ? base.base : { kind: 'definition', label: trait.definitionId ?? '' },
-    })
-  }
-  return resolveDerivedDisplayName(base)
+  return resolveCreatureTraitAssignmentDisplayName(trait)
 }

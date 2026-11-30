@@ -1,27 +1,18 @@
 import {
   formatMonsterStatBlockSubject,
-  limitedUseSchema,
   mergeCreatureTraitTemplateConfig,
   parseMonsterPresetTraitDraftForFormat,
   parseMonsterPresetTraitForFormat,
-  FacingDocument,
-  resolveMonsterEntryHeading,
+  resolveMonsterPresetTraitFacing,
   resolveTraitFacing,
-  resolveMonsterPresetTraitDisplayName,
-  formatMonsterPresetTrait,
   type ContentTrait,
-  type FacingBlock,
   type FacingResolution,
-  type HeadingNotation,
   type TraitFacingHost,
 } from '@rpg/contracts'
 
 import { adaptMonsterTraitDraftRow } from '../../adapters/monster-trait-draft.adapter'
 import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
-import {
-  monsterMovementDefinitionFromForm,
-  monsterMovementDefinitionFromRecord,
-} from '../../../monsters/lib/monster-movement-definition'
+import { monsterMovementDefinitionFromForm } from '../../../monsters/lib/monster-movement-definition'
 import type { TraitRowForm } from '../../../species/lib/species-trait-form-schema'
 import { traitFromFormRow } from '../../../species/lib/species-trait-form-values'
 
@@ -37,64 +28,6 @@ export function monsterTraitFacingHost(input: {
     subject: formatMonsterStatBlockSubject(input.monster.name),
     lairEnabled: input.monster.lair?.enabled === true,
   }
-}
-
-function presetTraitHeadingNotations(
-  row: Record<string, unknown>,
-  monster: Pick<MonsterFormValues, 'name' | 'forms'>,
-  identityName: string,
-): readonly HeadingNotation[] {
-  const onlyInFormIds = Array.isArray(row.onlyInFormIds)
-    ? row.onlyInFormIds.filter((id): id is string => typeof id === 'string')
-    : undefined
-  const notations: HeadingNotation[] = []
-  const limitedUse = limitedUseSchema.safeParse(row.limitedUse)
-  if (limitedUse.success) {
-    notations.push({ kind: 'limited-use', limitedUse: limitedUse.data })
-  }
-  if (onlyInFormIds?.length) {
-    notations.push({
-      kind: 'form-qualifier',
-      input: {
-        onlyInFormIds,
-        forms: monster.forms,
-        creatureName: monster.name,
-      },
-    })
-  }
-  if (notations.length > 0) return notations
-
-  const heading = resolveMonsterEntryHeading({
-    name: identityName,
-    onlyInFormIds,
-    forms: monster.forms,
-    creatureName: monster.name,
-  })
-  if (heading.formQualifier) {
-    notations.push({
-      kind: 'form-qualifier',
-      input: {
-        onlyInFormIds,
-        forms: monster.forms,
-        creatureName: monster.name,
-      },
-    })
-  }
-  return notations
-}
-
-function facingBlocksFromPresetProse(sentence: string, descriptionHtml?: string): FacingBlock[] {
-  const blocks: FacingBlock[] = []
-  const prose = sentence.trim()
-  if (prose) {
-    blocks.push({
-      kind: 'rules',
-      document: [[{ kind: 'text', value: prose }]],
-    })
-  }
-  const html = descriptionHtml?.trim()
-  if (html) blocks.push({ kind: 'richText', html })
-  return blocks
 }
 
 export function resolveTraitPersistedFacing(
@@ -157,20 +90,21 @@ function resolveMonsterPresetTraitDraftFacing(input: {
     input.monster.movement,
     input.monster.movementAlternative,
   )
-  const formatted = formatMonsterPresetTrait(subject, presetTrait, movement)
-  if (!formatted) {
-    return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
-  }
-  const identity = resolveMonsterPresetTraitDisplayName(presetTrait)
-  const blocks = facingBlocksFromPresetProse(formatted.sentence)
-  if (blocks.length === 0) {
-    return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
-  }
-  const notations = presetTraitHeadingNotations(input.row, input.monster, identity.name)
-  return {
-    status: 'ready',
-    document: FacingDocument.create(identity, notations, blocks),
-  }
+  const onlyInFormIds = Array.isArray(input.row.onlyInFormIds)
+    ? input.row.onlyInFormIds.filter((entry): entry is string => typeof entry === 'string')
+    : undefined
+  return resolveMonsterPresetTraitFacing({
+    subject,
+    trait: presetTrait,
+    movement,
+    host: monsterTraitFacingHost(input),
+    presentation: {
+      onlyInFormIds,
+      limitedUse: input.row.limitedUse,
+      forms: input.monster.forms,
+      creatureName: input.monster.name,
+    },
+  })
 }
 
 export function resolveMonsterTraitDraftFacing(input: {

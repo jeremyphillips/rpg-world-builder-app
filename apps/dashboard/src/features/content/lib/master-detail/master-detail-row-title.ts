@@ -24,7 +24,7 @@ export type MasterDetailRowTitleContext<TRow> = {
   rowReady: boolean
 }
 
-export type MasterDetailRowTitleConfig = {
+export type MasterDetailRowTitleConfig<_TRow = unknown> = {
   contentKey: ContentRowIdentityKey
   env: ContentRowIdentityEnv
 }
@@ -73,7 +73,7 @@ export function resolveMasterDetailRowTitle<TRow>(
   }
 
   const trimmed = storedTrim(readStoredField(ctx.row, binding.editField))
-  const derived = binding.derivedIdentity?.name ?? binding.identity.name
+  const derived = binding.identity.defaultName || binding.identity.name
   const resolvedTitle = trimmed || derived
 
   if (binding.editField === 'name' && binding.identity.source === 'authored') {

@@ -56,6 +56,7 @@ import {
   creatureRollAdjustmentSchema,
   creatureSaveOutcomeOverrideSchema,
 } from '../../creature/effects'
+import { refineTemplateTraitIdentityFields } from '../../creature/trait-identity-refinements'
 import { refineCreatureTraitTemplate } from '../../creature/traits/validate'
 
 // ---------------------------------------------------------------------------
@@ -773,7 +774,10 @@ export function normalizeContentTrait(input: unknown): unknown {
 export const contentTraitSchema = z
   .preprocess(normalizeContentTrait, contentTraitUnionSchema)
   .superRefine((trait, ctx) => {
-    if (trait.kind === 'template') refineCreatureTraitTemplate(trait, ctx)
+    if (trait.kind === 'template') {
+      refineCreatureTraitTemplate(trait, ctx)
+      refineTemplateTraitIdentityFields(trait, ctx, [])
+    }
   })
 
 export type ContentTrait = z.infer<typeof contentTraitSchema>

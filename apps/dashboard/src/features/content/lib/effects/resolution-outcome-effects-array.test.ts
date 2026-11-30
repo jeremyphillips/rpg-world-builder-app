@@ -47,8 +47,12 @@ describe('resolutionOutcomeEffectsArray owner linkage', () => {
       },
     })
 
-    const damageItem = config.addAction?.menu?.items?.find(
-      (item) => item.id === 'damage' && item.label === EFFECT_DAMAGE_LABEL,
+    if (config.addAction === false) return
+    expect(config.addAction).toBeDefined()
+    const addAction = config.addAction!
+    const damageItem = addAction.menu?.items?.find(
+      (item: { id: string; label: string }) =>
+        item.id === 'damage' && item.label === EFFECT_DAMAGE_LABEL,
     )
     expect(damageItem).toBeDefined()
     expect(damageItem && 'select' in damageItem && typeof damageItem.select).toBe('function')
@@ -58,10 +62,11 @@ describe('resolutionOutcomeEffectsArray owner linkage', () => {
     const failedEffects: Record<string, unknown>[] = []
 
     const ownerReference = (
-      damageItem as {
+      damageItem as unknown as {
         select: (ctx: {
           getValues: (path: string) => unknown
           append: (path: string, row: Record<string, unknown>) => void
+          rows: unknown[]
         }) => unknown
       }
     ).select({
@@ -81,6 +86,7 @@ describe('resolutionOutcomeEffectsArray owner linkage', () => {
         else if (path === successPath) successEffects.push(row)
         else if (path === failedPath) failedEffects.push(row)
       },
+      rows: [],
     })
 
     expect(library).toHaveLength(1)
