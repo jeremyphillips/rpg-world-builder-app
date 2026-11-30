@@ -48,6 +48,34 @@ Preset definitions belong next to the other creature value objects: stable id, l
 
 Monster authoring and the stat block call the shared formatter. They own the combobox, duplicate checks, HTML wrapping, and provenance. Phase 1 does not add a preset field to species, and it does not change grant overrides.
 
+## Preset families (named variants)
+
+**Status: shipped** for the unified name architecture.
+
+Several configurable traits expose **preset families** — one mechanical `definitionId`
+with a generic “Custom configuration” row plus recognized variants (for example
+Fire Aura under `damage-aura`, Sunlight Sensitivity under the Light Sensitivity
+template). Stored rows carry `familyId` and optional `recognizedPresetId`; display
+names resolve from the mechanical-definition registry, not from vocabulary aliases
+copied into `nameOverride`.
+
+| Family host   | Definition or template | Example recognized presets                                 |
+| ------------- | ---------------------- | ---------------------------------------------------------- |
+| Template      | `light-sensitivity`    | Light Sensitivity, Sunlight Sensitivity, Sunlight Weakness |
+| Monster trait | `amphibiousness`       | Amphibious, Limited Amphibiousness                         |
+| Monster trait | `damage-absorption`    | Fire, Lightning, Acid absorption                           |
+| Monster trait | `damage-aura`          | Fire Aura, Heat Aura                                       |
+| Monster trait | `flexible-form`        | Amorphous, Compression                                     |
+| Monster trait | `elemental-form`       | Air, Water, Fire form                                      |
+| Monster trait | `death-burst`          | Death Throes                                               |
+| Monster trait | `grapple-damage`       | Barbed Hide                                                |
+
+Vocabulary `aliases` on those entries remain **acquisition search terms** for the
+family menu; they are not separate preset ids. Registration:
+[`monster-trait-preset-family-registrations.ts`](../src/rpg/content/creature/monster-trait-preset-family-registrations.ts).
+Inventory disposition rows above still describe the underlying mechanic; families
+only affect naming and add-menu drill-down.
+
 ## Movement alternative (shipped)
 
 **Status: implemented** on published monster bodies only (optional `movementAlternative` beside fixed `movement` in [movement-mode.ts](../src/rpg/vocab/movement-mode.ts)).
