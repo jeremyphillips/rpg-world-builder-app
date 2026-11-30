@@ -459,13 +459,6 @@ export function ButtonDropdown({
     setActiveIndex,
   } = useButtonDropdownControl({ groups, items, enableSearch, onSelectItem })
 
-  const handleFamilyBack = React.useCallback(() => {
-    goBack()
-    if (enableSearch) {
-      requestAnimationFrame(() => searchInputRef.current?.focus())
-    }
-  }, [enableSearch, goBack, searchInputRef])
-
   const groupedSections = familyView
     ? [{ group: null, items: displayItems }]
     : groupHeadingsForItems(
@@ -542,10 +535,7 @@ export function ButtonDropdown({
           ) : null}
 
           {familyView ? (
-            <ButtonDropdownFamilyHeader
-              familyLabel={familyView.familyLabel}
-              onBack={handleFamilyBack}
-            />
+            <ButtonDropdownFamilyHeader familyLabel={familyView.familyLabel} onBack={goBack} />
           ) : null}
 
           <InteractiveListViewport>

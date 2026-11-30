@@ -40,6 +40,7 @@ export function useButtonDropdownControl({
   const searchInputRef = React.useRef<HTMLInputElement>(null)
   const listboxRef = React.useRef<HTMLDivElement>(null)
   const scrollPositionByView = React.useRef<Record<ViewKey, number>>({ root: 0 })
+  const refocusSearchAfterBackRef = React.useRef(false)
 
   const listboxId = `${generatedId}-listbox`
   const searchId = `${generatedId}-search`
@@ -110,7 +111,18 @@ export function useButtonDropdownControl({
     const restored = highlightByView.root ?? 0
     setActiveIndex(restored)
     restoreScrollForView('root')
-  }, [activeIndex, familyNavId, highlightByView, restoreScrollForView, saveScrollForView, viewKey])
+    if (enableSearch) {
+      refocusSearchAfterBackRef.current = true
+    }
+  }, [
+    activeIndex,
+    enableSearch,
+    familyNavId,
+    highlightByView,
+    restoreScrollForView,
+    saveScrollForView,
+    viewKey,
+  ])
 
   const selectItem = React.useCallback(
     (itemId: string) => {
@@ -181,6 +193,17 @@ export function useButtonDropdownControl({
   const focusSearchInput = React.useCallback(() => {
     searchInputRef.current?.focus()
   }, [])
+
+  React.useLayoutEffect(() => {
+    if (familyNavId || !refocusSearchAfterBackRef.current) return
+    refocusSearchAfterBackRef.current = false
+    focusSearchInput()
+    queueMicrotask(() => {
+      if (!familyNavId) {
+        focusSearchInput()
+      }
+    })
+  }, [familyNavId, focusSearchInput])
 
   const focusListbox = React.useCallback(() => {
     listboxRef.current?.focus()
