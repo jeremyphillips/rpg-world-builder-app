@@ -241,6 +241,8 @@ export type OptionalDisclosureConfig = {
   removeLabel?: string
   /** When true (default), populated values keep the field expanded. */
   expandWhenPopulated?: boolean
+  /** When true, a present object value (including empty nested arrays) keeps the group expanded. */
+  expandWhenPresent?: boolean
   /** When set, removing populated content prompts before clearing. */
   confirmBeforeClear?: ConfirmBeforeClearConfig
   /**

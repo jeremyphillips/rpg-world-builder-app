@@ -159,5 +159,8 @@ export function monsterTraitDetailFields(input: {
       }),
     ])
   }
-  return [advisoryItem, ...presetParameterFields(input.row, input.ctx)]
+  return insertMonsterFormAvailabilityField([
+    advisoryItem,
+    ...presetParameterFields(input.row, input.ctx),
+  ])
 }

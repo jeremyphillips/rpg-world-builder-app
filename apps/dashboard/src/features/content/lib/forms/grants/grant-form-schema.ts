@@ -447,7 +447,7 @@ function createGrantRowFormSchemaBase(maxLevel: number = MAX_CHARACTER_LEVEL) {
       rollCheckAbility: abilitySchema.optional(),
       rollSkillId: z.string().min(1).optional(),
       circumstanceKind: z
-        .enum(['vs-magic', 'vs-condition', 'ally-adjacent-to-target', 'in-sunlight'])
+        .enum(['vs-magic', 'vs-condition', 'ally-adjacent-to-target', 'in-light'])
         .optional(),
       circumstanceConditionId: effectConditionSchema.optional(),
       saveOutcomeUses: z.coerce.number().int().min(1).optional(),

@@ -38,7 +38,7 @@ describe('RulesPreview', () => {
     expect(reachValue.querySelector('strong')).toBeNull()
 
     expect(screen.getByText('Summary')).toHaveClass('eyebrow-style-sm')
-    expect(screen.getByText('Melee or Ranged')).toHaveClass('text-style-supporting')
+    expect(screen.getByText('Melee or Ranged')).toHaveClass('text-style-caption')
     expect(screen.getByText('Summary').closest('.ui-panel')).toHaveClass('ui-panel--subtle')
     expect(screen.getByText('Summary').closest('.ui-panel')).toHaveClass('ui-panel--compact')
   })
@@ -57,7 +57,8 @@ describe('RulesPreview', () => {
 
     const title = screen.getByText('Bite (Bear Form Only)')
     const body = screen.getByText('Melee Weapon Attack: +5 to hit.')
-    expect(title).toHaveClass('text-style-emphasis')
+    expect(title).toHaveClass('text-style-body-compact')
+    expect(title).toHaveClass('rules-preview-shell__title')
     expect(title.compareDocumentPosition(body)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(screen.getByText('Attack preview').compareDocumentPosition(title)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
@@ -76,7 +77,7 @@ describe('RulesPreview', () => {
     )
 
     const sentence = screen.getByText('The hell hound can burrow through solid rock.')
-    expect(sentence).toHaveClass('text-style-body')
+    expect(sentence).toHaveClass('text-style-body-compact')
     expect(sentence.closest('.ui-panel')).not.toHaveTextContent('Tunneler')
   })
 

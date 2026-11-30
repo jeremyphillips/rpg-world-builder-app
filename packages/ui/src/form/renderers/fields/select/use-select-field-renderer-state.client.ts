@@ -18,6 +18,10 @@ import {
   isSelectFieldReadOnly,
   resolveSelectFieldDisplayLabel,
 } from '../../../field-config'
+import {
+  coerceStoredChoiceValue,
+  storedChoiceValuesEqual,
+} from '../../../config/choice-field-value.lib'
 import { soleSelectOptionValue } from './select-field-renderer.lib'
 
 /** Parent-resolved select config. Array filtering and read-only commit stay in this hook. */
@@ -64,6 +68,13 @@ export function useSelectFieldRendererState({
     if (!isReadOnly || readOnlyValue == null || field.value === readOnlyValue) return
     field.onChange(readOnlyValue)
   }, [field, isReadOnly, readOnlyValue])
+
+  useEffect(() => {
+    const coerced = coerceStoredChoiceValue(false, field.value, '')
+    if (!storedChoiceValuesEqual(false, field.value, coerced)) {
+      field.onChange(coerced)
+    }
+  }, [field])
 
   const displayValue =
     resolveSelectFieldDisplayLabel(field.value, flatOptions) ?? String(field.value ?? '')

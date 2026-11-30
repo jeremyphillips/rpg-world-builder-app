@@ -58,6 +58,17 @@ describe('monsterTraitDetailFields', () => {
     ])
   })
 
+  it('binds light sensitivity roll targets as declarative chips', () => {
+    const names = traitNames({
+      id: 'light',
+      kind: 'template',
+      templateId: 'light-sensitivity',
+      config: { exposureKind: 'sunlight', rollTargets: ['attack'] },
+    })
+    expect(names).toContain('config.rollTargets')
+    expect(names).not.toContain('lightSensitivityRollTargets')
+  })
+
   it('puts template supplemental prose after legendary-resistance uses', () => {
     const names = traitNames({
       id: 'legend',
@@ -70,15 +81,28 @@ describe('monsterTraitDetailFields', () => {
     expect(names.indexOf('config.uses.normal')).toBeLessThan(names.indexOf('details'))
   })
 
-  it('puts a fixed preset preview before the advisory and adds no body fields', () => {
+  it('puts a fixed preset preview before the advisory without a name override field', () => {
     const names = traitNames({ id: 'fly', preset: 'flyby' })
     expect(names[0]).toBe(TRAIT_ROW_ADVISORY_DISPLAY)
-    expect(names).toHaveLength(1)
+    expect(names).toEqual([TRAIT_ROW_ADVISORY_DISPLAY, 'formAvailability'])
+  })
+
+  it('exposes death-burst save authoring fields', () => {
+    const names = traitNames({ id: 'burst', preset: 'death-burst' })
+    expect(names).toContain('save')
+    expect(names).toContain('save.saveAbility')
+    expect(names).toContain('save.dc')
+    expect(names).toContain('save.areaOfEffect.shape')
+    expect(names).toContain('save.outcomes.0.effects')
+    expect(names).toContain('save.outcomes.1.effects')
+    expect(names).toContain('_traitPresetSaveSharedOutcomeAdd')
+    expect(names).toContain('_traitPresetSaveSharedOutcomeSection')
   })
 
   it('keeps water-breathing duration behind the toggle until it is enabled', () => {
     expect(traitNames({ id: 'water', preset: 'water-breathing' })).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
+      'formAvailability',
       'outsideWaterBreathToggle',
     ])
     expect(
@@ -90,6 +114,7 @@ describe('monsterTraitDetailFields', () => {
       }),
     ).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
+      'formAvailability',
       'outsideWaterBreathToggle',
       'outsideWaterBreathAmount',
       'outsideWaterBreathUnit',

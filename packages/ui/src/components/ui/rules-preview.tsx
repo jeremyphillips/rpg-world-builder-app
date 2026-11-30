@@ -8,6 +8,8 @@ import { Icon } from './icon/icon'
 import { MetadataList } from './metadata-list'
 import { Panel } from './panel'
 import { SemanticText } from './semantic-text/semantic-text'
+import { RulesPreviewShellContext } from './rules-preview-shell-context'
+import { RulesPreviewShellTitle } from './rules-preview-shell-title'
 import { StatBlockProseView } from './stat-block-prose'
 import { Text } from './text'
 
@@ -84,7 +86,9 @@ function RulesPreviewBody({ content }: { content: RulesPreviewContent }) {
       />
     )
   }
-  if (content.kind === 'prose') return <Text>{content.text}</Text>
+  if (content.kind === 'prose') {
+    return <Text variant="body-compact">{content.text}</Text>
+  }
   if (content.kind === 'html') {
     return <RichTextContent html={content.html} size="sm" tone="muted" />
   }
@@ -120,17 +124,9 @@ export function RulesPreview({
     <Panel tone="subtle" density="compact">
       <div className="flex items-baseline justify-between gap-3 mb-1">
         <Eyebrow size="sm">{label}</Eyebrow>
-        {context ? (
-          <Text as="span" variant="supporting">
-            {context}
-          </Text>
-        ) : null}
+        {context ? <RulesPreviewShellContext>{context}</RulesPreviewShellContext> : null}
       </div>
-      {title ? (
-        <Text variant="emphasis" className="mb-0.5">
-          {title}
-        </Text>
-      ) : null}
+      {title ? <RulesPreviewShellTitle>{title}</RulesPreviewShellTitle> : null}
       <div className="flex flex-col gap-1">
         <RulesPreviewBody content={content} />
       </div>

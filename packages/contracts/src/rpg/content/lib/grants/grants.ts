@@ -739,6 +739,7 @@ export const templateContentTraitSchema = z.object({
   id: z.string().min(1),
   templateId: z.string().min(1),
   config: z.unknown().optional(),
+  nameOverride: z.string().min(1).optional(),
   /** Optional rich-text prose after generated template rules. */
   details: z.string().optional(),
 })
@@ -754,8 +755,12 @@ const contentTraitUnionSchema = z.discriminatedUnion('kind', [
 /** Defaults missing `kind` to `custom` for legacy homebrew records. */
 export function normalizeContentTrait(input: unknown): unknown {
   if (typeof input !== 'object' || input === null) return input
-  const record = input as Record<string, unknown>
-  if (record['kind'] !== undefined) return input
+  let record = input as Record<string, unknown>
+  if (typeof record.nameOverride === 'string') {
+    const trimmed = record.nameOverride.trim()
+    record = { ...record, nameOverride: trimmed.length > 0 ? trimmed : undefined }
+  }
+  if (record['kind'] !== undefined) return record
   return { ...record, kind: 'custom' }
 }
 

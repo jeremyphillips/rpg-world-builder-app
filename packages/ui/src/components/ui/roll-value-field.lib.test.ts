@@ -66,8 +66,23 @@ describe('roll-value-field.lib', () => {
     expect(
       applyRollValueFieldPatch({ diceCount: 1, diceFaces: 6 }, { faces: 12 }, DEFAULTS),
     ).toEqual({ diceFaces: 12 })
-    expect(applyRollValueFieldPatch({ diceCount: 2 }, { count: 3 }, DEFAULTS)).toEqual({
+    expect(
+      applyRollValueFieldPatch({ diceCount: 2, diceFaces: 6 }, { count: 3 }, DEFAULTS),
+    ).toEqual({
       diceCount: 3,
+    })
+    expect(applyRollValueFieldPatch({}, { count: 2 }, DEFAULTS)).toEqual({
+      diceCount: 2,
+      diceFaces: 6,
+    })
+    expect(
+      applyRollValueFieldPatch({ diceCount: 1, diceFaces: 10 }, { count: 2 }, DEFAULTS),
+    ).toEqual({
+      diceCount: 2,
+    })
+    expect(applyRollValueFieldPatch({}, { count: 1 }, { count: 1, faces: 10 })).toEqual({
+      diceCount: 1,
+      diceFaces: 10,
     })
     expect(applyRollValueFieldPatch({}, { clearModifier: true }, DEFAULTS)).toEqual({
       clearFlat: true,

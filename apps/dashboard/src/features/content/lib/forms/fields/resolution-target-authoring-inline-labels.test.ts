@@ -1,0 +1,34 @@
+import type { FormItem } from '@rpg/ui/form'
+import { describe, expect, it } from 'vitest'
+
+import { resolutionTargetAuthoringFields } from './resolution-target-authoring-fields'
+
+function findInlineSentence(items: FormItem[]): FormItem | undefined {
+  for (const item of items) {
+    if ('type' in item && item.type === 'inlineSentence') return item
+  }
+  return undefined
+}
+
+describe('resolution target inline labels', () => {
+  it('uses sentence vocabulary for shared inline-sentence options and sr-only leaf label', () => {
+    const fields = resolutionTargetAuthoringFields({ prefix: 'resolution.target' })
+    const sentence = findInlineSentence(fields)
+    expect(sentence).toMatchObject({ labelVisibility: 'srOnly' })
+
+    const segments = (sentence as { segments: { name?: string; options?: { label: string }[] }[] })
+      .segments
+    expect(segments.find((s) => s.name === 'resolution.target.countKind')?.options).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ value: 'exact', label: 'exactly' }),
+        expect.objectContaining({ value: 'up-to', label: 'up to' }),
+      ]),
+    )
+    expect(segments.find((s) => s.name === 'resolution.target.count')?.options?.[0]).toEqual(
+      expect.objectContaining({ value: '1', label: 'one' }),
+    )
+    expect(segments.find((s) => s.name === 'resolution.target.kind')?.options).toEqual(
+      expect.arrayContaining([expect.objectContaining({ value: 'creature', label: 'creature' })]),
+    )
+  })
+})

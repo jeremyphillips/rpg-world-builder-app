@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { lightExposureSchema } from '../primitives/light-exposure'
 import { vocabEnumFromEntries, keysFromEntries } from './enum-schema'
 import { effectConditionSchema } from './effect-condition'
 import type { GameTermEntry, VocabularyTerm } from './types'
@@ -44,12 +45,12 @@ export const CREATURE_EFFECT_CIRCUMSTANCE_ENTRIES = {
       plural: 'while an ally is adjacent to the target',
     },
   },
-  'in-sunlight': {
-    label: 'In Sunlight',
-    description: 'The effect applies while the creature is in sunlight.',
+  'in-light': {
+    label: 'In Light',
+    description: 'The effect applies while the creature is in specified light.',
     sentence: {
-      singular: 'in sunlight',
-      plural: 'in sunlight',
+      singular: 'in light',
+      plural: 'in light',
     },
   },
 } as const satisfies Record<string, GameTermEntry>
@@ -63,8 +64,11 @@ export const CREATURE_EFFECT_CIRCUMSTANCE_IDS = keysFromEntries(
 export const creatureEffectCircumstanceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('vs-magic') }),
   z.object({ kind: z.literal('vs-condition'), conditionId: effectConditionSchema }),
-  z.object({ kind: z.literal('ally-adjacent-to-target') }),
-  z.object({ kind: z.literal('in-sunlight') }),
+  z.object({
+    kind: z.literal('ally-adjacent-to-target'),
+    distanceFeet: z.number().int().min(1).max(120).optional(),
+  }),
+  z.object({ kind: z.literal('in-light'), exposure: lightExposureSchema }),
 ])
 
 export type CreatureEffectCircumstance = z.infer<typeof creatureEffectCircumstanceSchema>
@@ -148,3 +152,12 @@ export type CreatureRollTargetKind = keyof typeof CREATURE_ROLL_TARGET_ENTRIES
 export function getCreatureRollTargetEntry(id: string): GameTermEntry | undefined {
   return CREATURE_ROLL_TARGET_ENTRIES[id as CreatureRollTargetKind]
 }
+
+export const CREATURE_D20_TEST_TERM = {
+  label: 'D20 Test',
+  description: 'Collective label for attack rolls, ability checks, and saving throws.',
+  sentence: {
+    singular: 'D20 Test',
+    plural: 'D20 Tests',
+  },
+} as const satisfies VocabularyTerm

@@ -56,6 +56,35 @@ alongside the spread.
 **Shallow `defaultValues` merge:** `{ ...def.createDefaultValues, ...options.defaultValues }`.
 Caller overrides replace top-level keys entirely — no deep merge.
 
+## Form value lifecycle
+
+Shared rules for roll, damage, distance, duration, and selection fields across content forms. Authoritative plan: [.cursor/plans/form_value_lifecycle_e66a19b8.plan.md](../../../.cursor/plans/form_value_lifecycle_e66a19b8.plan.md). Creature trait adoption: [.cursor/plans/configurable_creature_traits_a7b3ff89.plan.md](../../../.cursor/plans/configurable_creature_traits_a7b3ff89.plan.md) § Cross-plan authority.
+
+| Concern                                          | Owner                                                                                                                                                          |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Roll outcomes (`empty` / `partial` / `complete`) | `@rpg/contracts` `parseAuthoringRoll`; dashboard `persistAuthoringRollDraft` / `normalizeRollFormValue`                                                        |
+| Preview prepare                                  | Monster actions: `normalizeMonsterFormValues`; traits: `prepareMonsterTraitDraftRow`                                                                           |
+| Load hydration                                   | `*-form-values.ts` boundaries; traits: `hydrateMonsterTraitFormRow` (templates: missing `config`; presets: `creatureTraitPresetRowNeedsDefaultHydration` only) |
+| Roll UI storage                                  | `@rpg/ui` `RollValueFieldRenderer` + `applyRollValueFieldPatch` (count edit commits `defaultFaces` when faces absent)                                          |
+
+Do not add consumer-specific hydration or preview-normalization for fields that already use the shared configs above.
+
+### Structured trait and monster save mechanics
+
+Monster **save actions** and configurable **trait presets** (e.g. death burst) share the same saving-throw outcome stack. Prefer these modules over duplicating field lists:
+
+| Piece                                        | Owner                                                                                                                                                                                                                                                                                                                                                |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Area on the save (`areaOfEffect`)            | `lib/forms/fields/area-geometry-form-fields` + `areaGeometryDistanceField` (feet presets / custom, contract unit chrome)                                                                                                                                                                                                                             |
+| Resolution target inline sentence            | `resolutionTargetAuthoringFields` — count/kind options from contracts sentence forms (`resolutionTargetCountInlineSelectOptions`, `getResolutionTargetKindNoun`, count-kind `getTermSentenceForm`); leaf **Target** label is sr-only when a parent **Targeting** section supplies context; `sentenceStyle` is structural only (touch/reach/distance) |
+| Failed-save body (first tier + repeat tiers) | `structuredFailedSaveSubsectionFields` in `lib/forms/mechanics/repeat-save-authoring-fields` (single compose path for monster save + Death Burst)                                                                                                                                                                                                    |
+| Repeat save copy                             | `repeat-save-authoring-copy`                                                                                                                                                                                                                                                                                                                         |
+| Shared failure-or-success outcome            | `failureOrSuccessSaveAuthoringFields` → add slot + `FieldGroup` subsection slot (`shared-outcome-*`); copy in `failed-or-success-save-authoring-copy`                                                                                                                                                                                                |
+| Trait preset wiring                          | `lib/creature-traits/trait-preset-save-authoring-fields`                                                                                                                                                                                                                                                                                             |
+| Monster action wiring                        | `monsters/lib/actions/detail-fields/save-authoring.tsx`                                                                                                                                                                                                                                                                                              |
+
+Spell resolution composer adoption of the same bundle remains deferred; spells keep their resolution-specific form tree until that migration is scheduled.
+
 Organization familiar starting points (`organization-form-projection.ts`):
 
 - Runtime model: [`organizations-classification.md`](./organizations-classification.md)

@@ -1,8 +1,10 @@
 import { normalizeRichTextHtml } from '@rpg/ui'
 import {
+  completeAreaGeometry,
   protectionFromArmorClass,
   creatureWeaponProficienciesSchema,
   creatureWeaponProficiencyTargetsFromGrantSet,
+  defaultCreatureTraitTemplateConfig,
   monsterActionDraftSchema,
   monsterBonusActionDraftSchema,
   omitEmptySavingThrow,
@@ -10,6 +12,7 @@ import {
   monsterReactionDraftSchema,
   isMultiattackUseClause,
   multiattackPositiveInt,
+  readCreatureTraitTemplateConfig,
   type ArmorClassRules,
   type ContentValidationIntent,
   type Monster,
@@ -20,7 +23,7 @@ import { normalizeLimitedUse } from '../../lib/forms/limited-use/normalize-limit
 import { monsterActionActiveKeys, monsterActionTriggerText } from './actions/monster-action-kind'
 import { normalizeMonsterSaveOutcomes } from './actions/save/monster-action-save-outcomes'
 import { withDefaultSaveResolutionTarget } from './actions/save/monster-save-resolution-target.lib'
-import { weaponActionDamageToDraft } from './actions/weapon/monster-weapon-damage-form'
+import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/roll-form-values'
 
 import { applyNormalizedAttackOnHitDraft } from '../../lib/forms/mechanics/normalize-attack-on-hit'
 import {
@@ -143,6 +146,13 @@ function applySaveTargetDraft(cleaned: Record<string, unknown>): void {
   const withTarget = withDefaultSaveResolutionTarget(cleaned)
   if (withTarget === cleaned || !isRecord(withTarget.resolution)) return
   cleaned.resolution = withTarget.resolution
+}
+
+/** Replace a finished area with published geometry. Incomplete drafts stay for validation. */
+function applyCompleteSaveAreaDraft(cleaned: Record<string, unknown>): void {
+  if (!isRecord(cleaned.resolution) || cleaned.resolution.areaOfEffect === undefined) return
+  const complete = completeAreaGeometry(cleaned.resolution.areaOfEffect)
+  if (complete) cleaned.resolution.areaOfEffect = complete
 }
 
 const RICH_TEXT_KEYS = ['description', 'details'] as const
@@ -385,9 +395,24 @@ function omitTakeActionsCombination(
   if (selected.length < 2) delete cleaned.combination
 }
 
+const MONSTER_TRAIT_ROLL_FIELD_NAMES = ['damageRoll', 'objectEndDamage'] as const
+
+function applyPersistedAuthoringRollField(
+  target: Record<string, unknown>,
+  field: string,
+  options?: { keepEmptyObject?: boolean },
+): void {
+  if (!(field in target)) return
+  const persisted = persistAuthoringRollDraft(target[field], options)
+  if (persisted === undefined) delete target[field]
+  else target[field] = persisted
+}
+
 function normalizeWeaponActionDamage(cleaned: Record<string, unknown>): void {
   if (cleaned.kind === 'weapon' && isRecord(cleaned.damage)) {
-    cleaned.damage = weaponActionDamageToDraft(cleaned.damage)
+    const persisted = persistAuthoringRollDraft(cleaned.damage, { keepEmptyObject: true })
+    if (persisted === undefined) delete cleaned.damage
+    else cleaned.damage = persisted
   }
 }
 
@@ -434,6 +459,7 @@ function normalizeAction(
   normalizeWeaponActionDamage(cleaned)
   applySaveOutcomeDraft(cleaned)
   applySaveTargetDraft(cleaned)
+  applyCompleteSaveAreaDraft(cleaned)
   omitEmptySavingThrowField(cleaned)
   const keys =
     typeof cleaned.kind === 'string' ? monsterActionActiveKeys(cleaned.kind, section) : []
@@ -536,17 +562,77 @@ function normalizeCommunication(
   return {}
 }
 
+function pruneMonsterTemplateTraitConfig(trait: Record<string, unknown>): Record<string, unknown> {
+  if (trait.kind !== 'template' || typeof trait.templateId !== 'string') return trait
+  if (!Object.hasOwn(trait, 'config')) return trait
+
+  const read = readCreatureTraitTemplateConfig(trait.templateId, trait.config)
+  if (!read) {
+    const { config: _removed, ...rest } = trait
+    return rest
+  }
+
+  const defaults = defaultCreatureTraitTemplateConfig(trait.templateId)
+  const normalizedConfig = read.config as Record<string, unknown>
+  if (
+    defaults === undefined &&
+    typeof trait.config === 'object' &&
+    trait.config !== null &&
+    Object.keys(trait.config as object).length === 0
+  ) {
+    const { config: _removed, ...rest } = trait
+    return rest
+  }
+  if (defaults !== undefined && JSON.stringify(normalizedConfig) === JSON.stringify(defaults)) {
+    const { config: _removed, ...rest } = trait
+    return rest
+  }
+
+  return { ...trait, config: normalizedConfig }
+}
+
+function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<string, unknown> {
+  applyRichTextFields(trait)
+  for (const field of MONSTER_TRAIT_ROLL_FIELD_NAMES) {
+    applyPersistedAuthoringRollField(trait, field)
+  }
+  if ('savingThrow' in trait) {
+    const savingThrow = omitEmptySavingThrow(trait.savingThrow)
+    if (savingThrow === undefined) delete trait.savingThrow
+    else trait.savingThrow = savingThrow
+  }
+  if (typeof trait.nameOverride === 'string') {
+    const trimmed = trait.nameOverride.trim()
+    if (trimmed.length === 0) delete trait.nameOverride
+    else trait.nameOverride = trimmed
+  }
+  if (trait.preset === 'death-burst') {
+    if (!Object.hasOwn(trait, 'save')) {
+      for (const legacyKey of [
+        'saveAbility',
+        'dc',
+        'emanationFeet',
+        'areaOfEffect',
+        'effects',
+        'outcomes',
+      ] as const) {
+        delete trait[legacyKey]
+      }
+    } else if (trait.save === undefined || trait.save === null) {
+      delete trait.save
+    } else if (isRecord(trait.save) && trait.save.areaOfEffect !== undefined) {
+      const complete = completeAreaGeometry(trait.save.areaOfEffect)
+      if (complete) trait.save.areaOfEffect = complete
+    }
+  }
+  return pruneMonsterTemplateTraitConfig(trait)
+}
+
 function normalizeTraitRichText(value: unknown): unknown {
   if (!Array.isArray(value)) return value
   return value.map((trait) => {
     if (!isRecord(trait)) return trait
-    applyRichTextFields(trait)
-    if ('savingThrow' in trait) {
-      const savingThrow = omitEmptySavingThrow(trait.savingThrow)
-      if (savingThrow === undefined) delete trait.savingThrow
-      else trait.savingThrow = savingThrow
-    }
-    return trait
+    return normalizeMonsterTraitDraftRow(trait)
   })
 }
 

@@ -164,6 +164,45 @@ export const areaGeometrySchema = overlayAtomic(
 
 export type AreaGeometry = z.infer<typeof areaGeometrySchema>
 
+/** Dimension keys each shape publishes. Draft forms may also hold inactive siblings. */
+const AREA_GEOMETRY_DIMENSION_KEYS = {
+  sphere: ['radius'],
+  emanation: ['radius'],
+  cone: ['length'],
+  cube: ['size'],
+  line: ['length', 'width'],
+  cylinder: ['radius', 'height'],
+  special: ['description'],
+} as const satisfies Record<AreaGeometryShape, readonly string[]>
+
+function isAreaGeometryShape(value: unknown): value is AreaGeometryShape {
+  return typeof value === 'string' && Object.hasOwn(AREA_GEOMETRY_DIMENSION_KEYS, value)
+}
+
+/**
+ * Authoring forms keep every dimension field that has been visited. Published
+ * geometry is only the active shape's keys, checked by `areaGeometrySchema`.
+ */
+function areaGeometryDraftCandidate(value: unknown): unknown {
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) return value
+  const record = Object.fromEntries(Object.entries(value))
+  if (!isAreaGeometryShape(record.shape)) return value
+  const candidate: Record<string, unknown> = { shape: record.shape }
+  for (const key of AREA_GEOMETRY_DIMENSION_KEYS[record.shape]) {
+    if (record[key] !== undefined) candidate[key] = record[key]
+  }
+  return candidate
+}
+
+/**
+ * Published geometry only. Shape-only and partial dimensions are incomplete drafts
+ * and stay out of rules formatters. Callers omit the area until this returns a value.
+ */
+export function completeAreaGeometry(value: unknown): AreaGeometry | undefined {
+  const parsed = areaGeometrySchema.safeParse(areaGeometryDraftCandidate(value))
+  return parsed.success ? parsed.data : undefined
+}
+
 function formatPositiveDistanceFeet(distance: PositiveDistance): string {
   return `${formatFractionalNumber(distance.value)}-ft`
 }

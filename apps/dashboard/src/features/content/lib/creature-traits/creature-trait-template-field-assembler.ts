@@ -1,5 +1,9 @@
 import {
+  CREATURE_D20_TEST_TERM,
+  CREATURE_ROLL_TARGET_ENTRIES,
   getCreatureTraitTemplate,
+  ILLUMINATION_LEVEL_IDS,
+  ILLUMINATION_LEVEL_ENTRIES,
   type CreatureTraitTemplateHost,
   type CreatureTraitTemplateId,
 } from '@rpg/contracts'
@@ -10,16 +14,77 @@ import {
   SENSE_RANGE_UNIT_LABEL,
   senseRangeJoinedPairField,
 } from '../forms/fields/content-sense-range-form-fields'
+import { distanceJoinedPairField } from '../forms/fields/content-distance-form-fields'
 import { legendaryResistanceTemplateUseFields } from './legendary-resistance-trait-fields'
 
 type TemplateConfigField = Extract<
   FormItem,
-  { type: 'number' | 'text' | 'select' | 'checkbox' | 'switch' | 'joinedPair' }
+  { type: 'number' | 'text' | 'select' | 'checkbox' | 'switch' | 'joinedPair' | 'chips' }
 >
 
 type TemplateFieldPolicy =
-  | { kind: 'configurable'; fields: () => readonly [TemplateConfigField, ...TemplateConfigField[]] }
+  | { kind: 'configurable'; fields: () => readonly FormItem[] }
   | { kind: 'fieldless' | 'unsupported' }
+
+function lightSensitivityTemplateFields(): readonly FormItem[] {
+  return [
+    {
+      kind: 'dependent',
+      controller: {
+        type: 'select',
+        name: 'config.exposureKind',
+        label: 'Light exposure',
+        hint: 'Choose the light exposure that triggers this trait.',
+        required: true,
+        defaultValue: 'sunlight',
+        options: [
+          { value: 'sunlight', label: 'Sunlight' },
+          { value: 'illumination', label: 'Illumination level' },
+        ],
+      },
+      dependents: {
+        fields: [
+          {
+            type: 'select',
+            name: 'config.illuminationLevel',
+            label: 'Illumination level',
+            required: true,
+            options: ILLUMINATION_LEVEL_IDS.map((level) => ({
+              value: level,
+              label: ILLUMINATION_LEVEL_ENTRIES[level].label,
+            })),
+          },
+        ],
+        visibility: {
+          dependsOn: ['config.exposureKind'],
+          visibleWhen: (watched) => watched['config.exposureKind'] === 'illumination',
+        },
+      },
+    },
+    {
+      type: 'chips',
+      name: 'config.rollTargets',
+      label: 'Disadvantage on',
+      hint: 'Choose which rolls are affected by this trait.',
+      required: true,
+      min: 1,
+      options: LIGHT_SENSITIVITY_ROLL_TARGETS.map((value) => ({
+        value,
+        label: rollTargetChipLabel(value),
+      })),
+      collectiveSelection: {
+        label: `All ${CREATURE_D20_TEST_TERM.sentence.plural}`,
+      },
+    },
+  ]
+}
+
+const LIGHT_SENSITIVITY_ROLL_TARGETS = ['attack', 'ability-check', 'saving-throw'] as const
+
+function rollTargetChipLabel(rollTarget: (typeof LIGHT_SENSITIVITY_ROLL_TARGETS)[number]): string {
+  const plural = CREATURE_ROLL_TARGET_ENTRIES[rollTarget].sentence.plural
+  return plural.charAt(0).toUpperCase() + plural.slice(1)
+}
 
 const FIELDLESS = { kind: 'fieldless' } as const
 const UNSUPPORTED = { kind: 'unsupported' } as const
@@ -41,8 +106,48 @@ const SENSE_FIELD_POLICY = {
 
 const FIELD_POLICIES = {
   'magic-resistance': FIELDLESS_ON_BOTH_HOSTS,
-  'pack-tactics': FIELDLESS_ON_BOTH_HOSTS,
-  'sunlight-sensitivity': FIELDLESS_ON_BOTH_HOSTS,
+  'pack-tactics': {
+    species: {
+      kind: 'configurable',
+      fields: () => [
+        distanceJoinedPairField({
+          amountName: 'config.allyDistanceFeet',
+          label: 'Ally distance',
+          presets: [5, 10, 15, 30],
+          allowCustom: true,
+          customMin: 1,
+          customMax: 120,
+          required: true,
+          digits: 2,
+        }),
+      ],
+    },
+    monster: {
+      kind: 'configurable',
+      fields: () => [
+        distanceJoinedPairField({
+          amountName: 'config.allyDistanceFeet',
+          label: 'Ally distance',
+          presets: [5, 10, 15, 30],
+          allowCustom: true,
+          customMin: 1,
+          customMax: 120,
+          required: true,
+          digits: 2,
+        }),
+      ],
+    },
+  },
+  'light-sensitivity': {
+    species: {
+      kind: 'configurable',
+      fields: () => lightSensitivityTemplateFields(),
+    },
+    monster: {
+      kind: 'configurable',
+      fields: () => lightSensitivityTemplateFields(),
+    },
+  },
   'legendary-resistance': {
     species: {
       kind: 'configurable',
@@ -80,6 +185,27 @@ function supplementalDetailsField(): FormItem {
 function boundPaths(field: TemplateConfigField): string[] {
   if (field.type !== 'joinedPair') return [field.name]
   return field.end.kind === 'select' ? [field.start.name, field.end.name] : [field.start.name]
+}
+
+function flattenTemplateConfigFields(items: readonly FormItem[]): TemplateConfigField[] {
+  const flat: TemplateConfigField[] = []
+  for (const item of items) {
+    if ('kind' in item && item.kind === 'dependent') {
+      if ('type' in item.controller) {
+        flat.push(item.controller as TemplateConfigField)
+      }
+      for (const dependent of item.dependents.fields) {
+        if ('type' in dependent) {
+          flat.push(dependent as TemplateConfigField)
+        }
+      }
+      continue
+    }
+    if ('type' in item) {
+      flat.push(item as TemplateConfigField)
+    }
+  }
+  return flat
 }
 
 function schemaHasFieldPath(schema: z.ZodType | undefined, path: string): boolean {
@@ -138,7 +264,7 @@ export function assembleCreatureTraitTemplateFields(input: {
   if (fields.length === 0) {
     throw new Error(`Configurable trait template ${templateId} has no fields on ${input.host}.`)
   }
-  validateTraitTemplateConfigFields(fields, templateId)
+  validateTraitTemplateConfigFields(flattenTemplateConfigFields(fields), templateId)
   const visibleFields = fields.map((field) =>
     input.visibility ? { ...field, visibility: input.visibility } : field,
   )

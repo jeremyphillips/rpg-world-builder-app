@@ -22,6 +22,7 @@ import type { FileFieldProps } from '../../components/ui/file-field.client'
 import type { FieldValidationProps } from '../../components/ui/field-validation-props'
 import {
   fieldDefaultValue,
+  type ChipsFieldConfig,
   type FieldConfig,
   type FieldType,
   type FileFieldRemotePreview,
@@ -34,6 +35,7 @@ import type { EditableGridFieldRendererProps } from './fields/editable-grid-fiel
 import { LazyRichTextField } from './fields/lazy-rich-text-field.client'
 import { LazyFieldSuspense, lazyFieldComponent } from './lazy-field.client'
 import { buildFieldShellProps, type FieldShellOptions } from './field-shell-props.lib'
+import { useChoiceFieldCardinalityBinding } from './use-choice-field-cardinality.client'
 import type { StandardRegistryType } from './field-renderer-families.lib'
 
 const LazyJsonField = lazyFieldComponent<JsonFieldProps>(
@@ -68,6 +70,34 @@ function parseNumber(raw: string): number | undefined {
   if (raw.trim() === '') return undefined
   const parsed = Number(raw)
   return Number.isNaN(parsed) ? undefined : parsed
+}
+
+type ChipsFieldRenderArgs = RenderArgs<'chips'>
+
+function ChipsFieldCardinalityAdapter({
+  config,
+  field,
+  ...args
+}: ChipsFieldRenderArgs & {
+  config: ChipsFieldConfig
+}) {
+  const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
+  const emptyValue = fieldDefaultValue(config) as string | string[]
+  const choiceField = useChoiceFieldCardinalityBinding(config.multiple, field, emptyValue)
+  return (
+    <ChipsField
+      {...shellFor({ config, field, ...args }, validation, bothSizes)}
+      introText={config.introText}
+      options={config.options ?? []}
+      multiple={config.multiple}
+      max={config.max}
+      chipSize={config.chipSize}
+      collectiveSelection={config.collectiveSelection}
+      value={choiceField.value}
+      onChange={choiceField.onChange}
+      onBlur={choiceField.onBlur}
+    />
+  )
 }
 
 export interface RenderArgs<K extends FieldType> {
@@ -312,22 +342,7 @@ export const fieldRenderers: {
       </LazyFieldSuspense>
     )
   },
-  chips: ({ config, field, ...args }) => {
-    const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
-    return (
-      <ChipsField
-        {...shellFor({ config, field, ...args }, validation, bothSizes)}
-        introText={config.introText}
-        options={config.options ?? []}
-        multiple={config.multiple}
-        max={config.max}
-        chipSize={config.chipSize}
-        value={field.value ?? fieldDefaultValue(config)}
-        onChange={field.onChange}
-        onBlur={field.onBlur}
-      />
-    )
-  },
+  chips: (args) => <ChipsFieldCardinalityAdapter {...args} />,
   combobox: ({ config, field, labelVisibility, namePrefix, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
     return (

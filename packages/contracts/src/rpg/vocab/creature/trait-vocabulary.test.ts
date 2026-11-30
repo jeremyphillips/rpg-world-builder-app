@@ -37,7 +37,7 @@ describe('creature trait vocabulary search terms', () => {
     expect(getCreatureTraitSearchTerms('ethereal-sight')).toEqual(
       expect.arrayContaining(['ethereal', 'plane']),
     )
-    expect(getCreatureTraitSearchTerms('amphibious')).toEqual(
+    expect(getCreatureTraitSearchTerms('amphibiousness')).toEqual(
       expect.arrayContaining(['air', 'water', 'breathe']),
     )
   })

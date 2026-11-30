@@ -1,9 +1,25 @@
 import { optionMatchesQuery } from './option-query.lib'
 import type { ComboboxFieldOption } from './combobox-field.types'
 
+function firstStringEntry(values: readonly unknown[]): string | undefined {
+  return values.find(
+    (entry): entry is string => typeof entry === 'string' && entry.trim().length > 0,
+  )
+}
+
+function stringEntries(values: readonly unknown[]): string[] {
+  return values.filter(
+    (entry): entry is string => typeof entry === 'string' && entry.trim().length > 0,
+  )
+}
+
 export function normalizeSelected(multiple: boolean, value: unknown): string[] {
   if (multiple) {
-    return Array.isArray(value) ? value.map(String) : []
+    return Array.isArray(value) ? stringEntries(value) : []
+  }
+  if (Array.isArray(value)) {
+    const first = firstStringEntry(value)
+    return first ? [first] : []
   }
   return value != null && value !== '' ? [String(value)] : []
 }

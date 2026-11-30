@@ -18,6 +18,15 @@ describe('classifyMonsterTraitDraftRow', () => {
     })
   })
 
+  it('classifies a new custom draft with an empty name for facing', () => {
+    expect(
+      classifyMonsterTraitDraftRow({ id: 'new', kind: 'custom', name: '', description: '' }),
+    ).toEqual({
+      status: 'inapplicable',
+      row: { id: 'new', kind: 'custom', description: '' },
+    })
+  })
+
   it('classifies template drafts for facing', () => {
     expect(
       classifyMonsterTraitDraftRow({

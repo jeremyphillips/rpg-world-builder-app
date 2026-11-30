@@ -11,7 +11,7 @@ import {
 const STAT_BLOCK_TEMPLATES = [
   'magic-resistance',
   'pack-tactics',
-  'sunlight-sensitivity',
+  'light-sensitivity',
   'legendary-resistance',
 ] as const
 

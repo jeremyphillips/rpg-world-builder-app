@@ -5,6 +5,7 @@ import {
   formatAreaOccupantCreaturePhrase,
   formatResolutionTargetProximityPhrase,
   formatResolutionTargetSentence,
+  resolutionTargetCountInlineSelectOptions,
   resolutionTargetCountSelectOptions,
   type ResolutionTargetFormatOptions,
 } from './format-target-composition'
@@ -14,6 +15,7 @@ export const RESOLUTION_AFFECTED_AREA_COPY = 'Creatures and objects in the area'
 
 export {
   formatResolutionTargetProximityPhrase,
+  resolutionTargetCountInlineSelectOptions,
   resolutionTargetCountSelectOptions,
   type ResolutionTargetFormatOptions,
 }

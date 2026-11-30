@@ -16,6 +16,7 @@ import { resolveEquipmentMagicProperties } from '../../content/equipment/instanc
 import { resolveEquipmentMagicPropertyOnHitEffects } from '../../content/equipment/instance/resolve-equipment-magic-property-on-hit-effects'
 import type { WeaponDamage } from '../../content/equipment/weapon-variant'
 import { effectEndSchema, type EffectEnd } from '../../primitives/mechanics/effect-end'
+import { completeAuthoringRoll } from '../../primitives/mechanics/parse-authoring-roll'
 import { type RollValue } from '../../primitives/mechanics/roll'
 import type { Ability } from '../../vocab/ability'
 import type { WeaponProperty } from '../../vocab/weapon/property'
@@ -137,12 +138,7 @@ export type ResolveMonsterActionAttackProfileInput = {
 }
 
 function hasDamageRoll(value: unknown): value is RollValue {
-  if (!value || typeof value !== 'object') return false
-  const roll = value as { dice?: { count?: number; faces?: number }; flat?: number }
-  const dice = roll.dice
-  const diceOk =
-    dice !== undefined && typeof dice.count === 'number' && typeof dice.faces === 'number'
-  return diceOk || typeof roll.flat === 'number'
+  return completeAuthoringRoll(value) !== undefined
 }
 
 function effectList(onHit: unknown): unknown[] {

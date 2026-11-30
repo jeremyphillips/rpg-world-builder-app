@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  AREA_GEOMETRY_DISTANCE_FEET,
   ATTACK_RANGE_FEET,
   MEASURED_RANGE_FEET,
   PUBLISHED_WEAPON_RANGE_FEET,
@@ -34,5 +35,9 @@ describe('distance presets', () => {
   it('lists audited spell distances without using them as a schema', () => {
     expect(SPELL_RANGE_FEET).toEqual([10, 15, 30, 60, 90, 120, 150, 300, 500])
     expect(SPELL_RANGE_MILES).toEqual([1, 500])
+  })
+
+  it('lists area geometry dimension presets', () => {
+    expect(AREA_GEOMETRY_DISTANCE_FEET).toEqual([5, 10, 15, 20, 30, 60])
   })
 })

@@ -46,7 +46,7 @@ import { descriptionField } from '../../lib/forms/fields/content-identity-form-f
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import { draftOptionalSelect } from '../../lib/forms/validation/draft-form-schema-helpers'
 import {
-  normalizeRollFormValue,
+  isCompleteAuthoringRoll,
   rollFormObjectSchema,
   type RollFormShape,
 } from '../../lib/forms/mechanics/roll-form-values'
@@ -146,7 +146,7 @@ type WeaponDamageFormFields = {
  */
 function refinePublishedWeaponDamage(values: WeaponDamageFormFields, ctx: z.RefinementCtx): void {
   if (values.kind !== 'weapon') return
-  if (!normalizeRollFormValue(values.damage)) {
+  if (!isCompleteAuthoringRoll(values.damage)) {
     addCustomRefinementIssue(ctx, fieldValidationMessages.requiredText({ label: 'Damage roll' }), [
       'damage',
     ])

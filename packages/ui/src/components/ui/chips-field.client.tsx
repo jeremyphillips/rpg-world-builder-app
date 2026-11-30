@@ -20,6 +20,13 @@ import type { SelectFieldValueProps } from './select-field-value-props'
 import type { FieldLabelPresentationProps } from './field-label-props'
 import { Chip, type ChipSize } from './chip.client'
 import { ChipGroup } from './chip-group.client'
+import {
+  type ChipsCollectiveSelection,
+  chipsCollectiveDisplayValue,
+  chipsCollectivePersistedValue,
+  chipsOptionsWithCollective,
+  optionValuesFromOptions,
+} from './chips-collective-selection.lib'
 
 function nextMultiSelection(
   selected: string[],
@@ -47,6 +54,7 @@ export interface ChipsFieldOptionsProps {
   showSelectedCheckmark?: boolean
   /** Group role when the parent fieldset/legend is absent (anatomy-row participation). */
   semanticRole?: 'group' | 'radiogroup'
+  collectiveSelection?: ChipsCollectiveSelection
 }
 
 /** Chip pill row only — for embedding inside a parent fieldset (e.g. `ChooseFromChipsField`). */
@@ -63,21 +71,41 @@ export function ChipsFieldOptions({
   chipSize,
   showSelectedCheckmark = true,
   semanticRole,
+  collectiveSelection,
 }: ChipsFieldOptionsProps) {
-  const selected: string[] = React.useMemo(() => {
+  const resolvedOptions = React.useMemo(
+    () => chipsOptionsWithCollective(options, collectiveSelection),
+    [collectiveSelection, options],
+  )
+  const optionValues = React.useMemo(() => optionValuesFromOptions(options), [options])
+
+  const persistedSelected: string[] = React.useMemo(() => {
     if (multiple) {
       return Array.isArray(value) ? value.map(String) : []
     }
     return value != null && value !== '' ? [String(value)] : []
   }, [multiple, value])
 
+  const selected: string[] = React.useMemo(() => {
+    if (!multiple || !collectiveSelection) return persistedSelected
+    return chipsCollectiveDisplayValue(persistedSelected, optionValues, collectiveSelection)
+  }, [collectiveSelection, multiple, optionValues, persistedSelected])
+
   function handleSelectedChange(optionValue: string, next: boolean) {
     if (disabled) return
     if (multiple) {
+      const displayNext = next
+        ? nextMultiSelection(selected, optionValue, max)
+        : selected.filter((entry) => entry !== optionValue)
       onChange?.(
-        next
-          ? nextMultiSelection(selected, optionValue, max)
-          : selected.filter((value) => value !== optionValue),
+        collectiveSelection
+          ? chipsCollectivePersistedValue(
+              displayNext,
+              persistedSelected,
+              optionValues,
+              collectiveSelection,
+            )
+          : displayNext,
       )
       return
     }
@@ -94,7 +122,7 @@ export function ChipsFieldOptions({
       semanticRole={semanticRole}
       aria-labelledby={semanticRole ? labelledBy : undefined}
     >
-      {options.map((option) => {
+      {resolvedOptions.map((option) => {
         const isActive = selected.includes(option.value)
         const isDisabled = Boolean(option.disabled || disabled || (atMax && !isActive))
         return (
@@ -131,6 +159,7 @@ export interface ChipsFieldProps extends SelectFieldValueProps, FieldLabelPresen
   hintPosition?: FieldHintPosition
   chrome?: FieldChrome
   showSelectedCheckmark?: boolean
+  collectiveSelection?: ChipsCollectiveSelection
 }
 
 /**
@@ -181,6 +210,7 @@ export function ChipsField({
   width,
   chrome,
   showSelectedCheckmark,
+  collectiveSelection,
 }: ChipsFieldProps) {
   const inAnatomyRow = useFieldRowParticipation()
   const resolvedChipSize = chipSize ?? controlSize ?? size
@@ -202,6 +232,7 @@ export function ChipsField({
       chipSize={resolvedChipSize}
       showSelectedCheckmark={showSelectedCheckmark}
       semanticRole={semanticRole}
+      collectiveSelection={collectiveSelection}
     />
   )
 

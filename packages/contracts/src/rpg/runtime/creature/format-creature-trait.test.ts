@@ -13,19 +13,19 @@ import {
 import { formatCreatureTrait } from './format-creature-trait'
 
 const APPROVED_DESCRIPTIONS = {
-  amphibious: 'Breathes air and water.',
+  amphibiousness: 'Breathe air and water, with an optional submersion requirement.',
   'ice-walk': 'Climbs ice; no extra cost on ice or snow.',
-  'sunlight-sensitivity': 'Disadvantage on checks and attacks in sunlight.',
   agile: 'Leaves reach without Opportunity Attacks.',
-  amorphous: 'Moves through 1-inch spaces without slowing.',
+  'flexible-form': 'Moves through narrow spaces without expending extra movement to do so.',
   'earth-glide': 'Burrows through unworked earth and stone.',
   flyby: 'Flying out of reach avoids Opportunity Attacks.',
   'incorporeal-movement': 'Passes through creatures and objects.',
-  'running-leap': 'Jumps 25 ft. after a 10-ft. run.',
+  'running-leap': "Extend the creature's Long Jump distance with a running start.",
   'spider-climb': 'Climbs walls and ceilings without checks.',
-  tunneler: 'Burrows through rock; leaves a 10-ft. tunnel.',
+  tunneler: 'Burrow through solid rock and leave a tunnel.',
   'web-walker': 'Ignores webs; senses creatures on the same web.',
-  'lightning-absorption': 'Regains HP from Lightning damage.',
+  'damage-absorption':
+    'Regain Hit Points when subjected to a selected damage type, optionally negating the damage.',
   'magic-resistance': 'Advantage on saves against magic.',
   'pack-tactics': 'Advantage when an ally is beside the target.',
   'siege-monster': 'Double damage to objects and structures.',
@@ -39,57 +39,40 @@ const APPROVED_DESCRIPTIONS = {
   'exalted-restoration': 'Reforms instantly in Mount Celestia.',
   'fiendish-restoration': 'Reforms instantly in the Nine Hells.',
   wishes: 'May know Wish and cast it for others.',
-  compression: 'Moves through 1-inch spaces without slowing.',
   'blood-frenzy': 'Advantage against wounded creatures.',
   'bloodied-frenzy': 'Advantage on attacks and saves if Bloodied.',
   'beast-of-burden': 'Carries as if one size larger.',
   jumper: 'Jump distance uses Dexterity.',
   ephemeral: 'Cannot wear or carry anything.',
   invisibility: 'Has the Invisible condition.',
-  'light-sensitivity': 'Disadvantage on attacks in bright light.',
-  'limited-amphibiousness': 'Breathes air and water; must submerge.',
+  'light-sensitivity': 'Impose Disadvantage on selected rolls under specified light exposure.',
   'blurred-form': 'Attacks against it have Disadvantage.',
   reactive: 'One Reaction on every turn.',
   evasion: 'Avoids damage when a Dex save halves it.',
   'speak-with-beasts-and-plants': 'Talks with Beasts and Plants.',
   freeze: 'Cold damage temporarily reduces its Speed.',
-  'fire-absorption': 'Regains HP from Fire damage.',
-  'acid-absorption': 'Acid damage heals it instead.',
-  'water-form': 'Enters enemy spaces and squeezes through.',
-  'heat-aura': 'Nearby creatures take Fire damage.',
-  'death-throes': 'Explodes on death, then reforms.',
-  'mucus-cloud': 'Underwater cloud curses nearby creatures.',
-  'aberrant-ground': 'Nearby ground is Difficult Terrain.',
+  'damage-aura': 'Deal damage to nearby creatures at a specified time.',
+  'grapple-damage': 'Deal damage to creatures involved in grappling.',
+  'elemental-form': 'Move through narrow spaces and occupy the spaces of other creatures.',
+  'death-burst': 'Produce a damaging effect when the creature dies.',
+  'difficult-terrain-aura': 'Make nearby ground Difficult Terrain.',
   'aura-of-authority': 'Gives itself and allies Advantage on attacks and saves.',
-  'barbed-hide': 'Damages creatures grappling with it.',
   'fear-aura': 'Frightens enemies that start their turn nearby.',
-  'vile-appearance': 'Frightens beasts and humanoids that see it.',
   'bloodied-fury': 'Advantage on attacks while Bloodied.',
   'ethereal-sight': 'Sees into the Ethereal Plane.',
   mimicry: 'Copies sounds; Insight reveals imitations.',
-  'air-form': 'Enters occupied spaces and squeezes.',
   berserk: 'May lose control when Bloodied.',
   'elemental-restoration': 'Returns to its home plane days later.',
   stench: 'Sickens creatures that start their turn nearby.',
 } as const
 
 describe('formatCreatureTrait', () => {
-  it('uses the monster subject helper for pack tactics', () => {
+  it('does not format pack tactics from the preset path', () => {
     const subject = formatMonsterStatBlockSubject('Hell Hound')
-    expect(formatCreatureTrait({ subject, trait: { preset: 'pack-tactics' } })).toEqual({
-      name: 'Pack Tactics',
-      sentence:
-        "The hell hound has Advantage on an attack roll against a creature if at least one of its allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition.",
-    })
+    expect(formatCreatureTrait({ subject, trait: { preset: 'pack-tactics' } })).toBeUndefined()
   })
 
   it('keeps the majority attack-roll and opportunity-attack wording', () => {
-    expect(
-      formatCreatureTrait({
-        trait: { preset: 'pack-tactics' },
-        subject: formatMonsterStatBlockSubject('Wolf'),
-      })?.sentence,
-    ).toContain('an attack roll')
     expect(
       formatCreatureTrait({
         trait: { preset: 'flyby' },
@@ -112,15 +95,63 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Balor'),
-        trait: { preset: 'death-throes' },
+        trait: {
+          preset: 'death-burst',
+          nameOverride: 'Death Throes',
+          save: {
+            saveAbility: 'dex',
+            dc: 20,
+            areaOfEffect: { shape: 'emanation', radius: { value: 30, unit: 'ft' } },
+            effects: [
+              {
+                id: 'fire',
+                kind: 'damage',
+                roll: { dice: { count: 9, faces: 6 } },
+                damageType: 'fire',
+              },
+              {
+                id: 'force',
+                kind: 'damage',
+                roll: { dice: { count: 9, faces: 6 } },
+                damageType: 'force',
+              },
+            ],
+            outcomes: [
+              {
+                result: 'failed-save',
+                effects: [
+                  { kind: 'effect-reference', effectId: 'fire', amount: 'full' },
+                  { kind: 'effect-reference', effectId: 'force', amount: 'full' },
+                ],
+              },
+              {
+                result: 'successful-save',
+                effects: [
+                  { kind: 'effect-reference', effectId: 'fire', amount: 'half' },
+                  { kind: 'effect-reference', effectId: 'force', amount: 'half' },
+                ],
+              },
+              {
+                result: 'failed-or-successful-save',
+                effects: [
+                  {
+                    kind: 'note',
+                    description:
+                      'If it dies outside the Abyss, it gains a new body instantly, reviving with all its Hit Points somewhere in the Abyss.',
+                  },
+                ],
+              },
+            ],
+          },
+        } as unknown as Parameters<typeof formatCreatureTrait>[0]['trait'],
       })?.sentence,
     ).toContain('31 (9d6) Fire damage plus 31 (9d6) Force damage')
     expect(
       formatCreatureTrait({
-        subject: formatMonsterStatBlockSubject('Aboleth'),
-        trait: { preset: 'mucus-cloud' },
+        subject: formatMonsterStatBlockSubject('Gibbering Mouther'),
+        trait: { preset: 'difficult-terrain-aura', emanationFeet: 10 },
       })?.sentence,
-    ).toContain('at the end of its turn')
+    ).toContain('Difficult Terrain')
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Cat'),
@@ -132,15 +163,9 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Pit Fiend'),
-        trait: { preset: 'fear-aura' },
+        trait: { preset: 'fear-aura', emanationFeet: 20, dc: 21 },
       })?.sentence,
     ).toContain("this creature's aura for 24 hours")
-    expect(
-      formatCreatureTrait({
-        subject: formatMonsterStatBlockSubject('Sea Hag'),
-        trait: { preset: 'vile-appearance' },
-      })?.sentence,
-    ).toContain("this creature's Vile Appearance for 24 hours")
   })
 
   it('formats spider climb unconditionally without movement context', () => {
@@ -322,7 +347,7 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Phase Spider'),
-        trait: { preset: 'ethereal-sight', direction: 'both' },
+        trait: { preset: 'ethereal-sight', direction: 'both', sightRangeFeet: 60 },
       })?.sentence,
     ).toBe(
       'The phase spider can see 60 feet into the Ethereal Plane while on the Material Plane and vice versa.',
@@ -342,13 +367,24 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Invisible Stalker'),
-        trait: { preset: 'air-form', space: 'enemy' },
+        trait: {
+          preset: 'elemental-form',
+          occupiedSpace: 'enemy',
+          passageWidth: { value: 1, unit: 'in' },
+        },
       })?.sentence,
     ).toContain("an enemy's space")
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Flesh Golem'),
-        trait: { preset: 'berserk', canBeCalmed: true },
+        trait: {
+          preset: 'berserk',
+          canBeCalmed: true,
+          triggerDieFaces: 6,
+          triggerOn: 6,
+          creatorDistanceFeet: 60,
+          persuasionDc: 15,
+        },
       })?.sentence,
     ).toContain('DC 15 Charisma (Persuasion)')
     expect(

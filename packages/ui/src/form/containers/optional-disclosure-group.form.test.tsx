@@ -465,4 +465,41 @@ describe('group optionalDisclosure', () => {
       expect(state().savingThrow).toEqual({ withinFeet: 10 })
     })
   })
+
+  it('opens on expandWhenPresent for empty structured defaults without expandWhenPopulated', async () => {
+    const present = {
+      kind: 'group',
+      name: 'save',
+      heading: { label: 'Saving throw' },
+      optionalDisclosure: {
+        intent: 'add',
+        addLabel: 'Add saving throw',
+        removeLabel: 'Remove saving throw',
+        expandWhenPresent: true,
+        expandWhenPopulated: false,
+      },
+      fields: [{ type: 'text', name: 'dc', label: 'DC' }],
+    } as const satisfies FormItem
+
+    function PresentHarness() {
+      const form = useForm({
+        defaultValues: {
+          save: {
+            effects: [],
+            outcomes: [],
+          },
+        },
+        shouldUnregister: true,
+      })
+      return (
+        <FormProvider {...form}>
+          <FormItems items={[present]} idPrefix="present" />
+        </FormProvider>
+      )
+    }
+
+    render(<PresentHarness />)
+    expect(screen.queryByRole('button', { name: 'Add saving throw' })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /Saving throw/i })).toBeInTheDocument()
+  })
 })

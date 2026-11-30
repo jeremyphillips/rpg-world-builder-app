@@ -9,6 +9,11 @@ model. Those live in `@rpg/contracts` and `runtime/creature`. Layering:
 [runtime-resolution-boundaries.md](../../../../../../../packages/contracts/docs/runtime-resolution-boundaries.md).
 Trait inventory, movement-alternative behavior, and blocked exposure/roll work:
 [creature-trait-inventory.md](../../../../../../../packages/contracts/docs/creature-trait-inventory.md).
+
+Form value lifecycle (rolls, hydration, preview prepare) for trait rows:
+[form-lib-conventions.md](../../../../../docs/form-lib-conventions.md#form-value-lifecycle) and monster
+[`monster-trait-form-hydration.ts`](../../monsters/lib/traits/monster-trait-form-hydration.ts) /
+[`monster-trait-draft.adapter.ts`](../../facing/adapters/monster-trait-draft.adapter.ts).
 Do not add exposure predicates or roll evaluation here — grants stay in contracts;
 execution is blocked until a shared consumer exists.
 Species, class, and feat traits: [content-types.md](../../../../../../../docs/content-types.md#content-traits-custom-vs-grant).
@@ -47,8 +52,16 @@ schema (`trait-preset-schema`) and a different editor. The preset sentence
 and duration bounds stay in contracts. `formatWaterBreathing` stays in
 `runtime/creature`.
 
-`amphibious`, `limited-amphibiousness`, `hold-breath`, and `water-breathing`
-are separate presets. The monster “Hold breath outside water” control writes
+Configurable monster presets (Damage Absorption, Damage Aura, Death Burst,
+Light Sensitivity as a **template**, and the other Phase 1–3 families) are
+documented in
+[creature-trait-inventory.md](../../../../../../../packages/contracts/docs/creature-trait-inventory.md).
+Retired preset ids such as `fire-absorption`, `sunlight-sensitivity`, and
+`limited-amphibiousness` are not separate editor paths; use the configurable
+preset or template ids instead.
+
+`amphibiousness` (configurable preset), `hold-breath`, and `water-breathing`
+are separate rows. The monster “Hold breath outside water” control writes
 optional `outsideWaterBreathAmount` / `outsideWaterBreathUnit` on the
 `water-breathing` row. It does not define the breathing behavior.
 `outside-water-breath-toggle.tsx` and `outside-water-breath.lib.ts` are

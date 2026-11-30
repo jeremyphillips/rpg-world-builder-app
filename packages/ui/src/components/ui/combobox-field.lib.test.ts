@@ -20,8 +20,9 @@ const options = [
 
 describe('combobox-field.lib', () => {
   it('normalizes multi and single values', () => {
-    expect(normalizeSelected(true, ['a', 1])).toEqual(['a', '1'])
+    expect(normalizeSelected(true, ['a', 1])).toEqual(['a'])
     expect(normalizeSelected(false, 'a')).toEqual(['a'])
+    expect(normalizeSelected(false, ['a', 'b'])).toEqual(['a'])
     expect(normalizeSelected(false, '')).toEqual([])
   })
 

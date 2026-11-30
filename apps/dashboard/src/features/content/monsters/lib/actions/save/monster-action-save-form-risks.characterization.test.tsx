@@ -7,7 +7,14 @@
 import { useEffect } from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { planLinkedEffectRemove, resolutionEffectIdSchema } from '@rpg/contracts'
+import {
+  getResolutionOutcomeResultLabel,
+  getResolutionRepeatSaveFailureTierLabel,
+  planLinkedEffectRemove,
+  resolutionEffectIdSchema,
+} from '@rpg/contracts'
+import { SHARED_OUTCOME_ADD_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
+import { REPEAT_SAVE_ADD_LABEL } from '../../../../lib/forms/mechanics/repeat-save-authoring-copy'
 import { FormItems, getArrayFieldMutators } from '@rpg/ui/form'
 import {
   FormProvider,
@@ -25,18 +32,27 @@ import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../../lib/forms/mechanics/sa
 import {
   MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL,
   MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-  MONSTER_SAVE_FAILED_LEGEND,
-  MONSTER_SAVE_FAILURE_OR_SUCCESS_NOTE_LABEL,
 } from '../../monster-form-labels'
+import { SHARED_OUTCOME_RULES_TEXT_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
 import { monsterFormTestValues } from '../../monster-form-test-values'
 import type { MonsterFormValues } from '../../monster-form-values'
+import {
+  EFFECT_ADD_LABEL,
+  EFFECT_DAMAGE_LABEL,
+} from '../../../../lib/effects/effect-authoring-copy'
+import { createMonsterActionFromAcquisition } from '../acquisition/monster-action-acquisition'
 import { monsterActionDetailFields } from '../detail-fields/monster-action-detail-fields'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
 import {
   MONSTER_SAVE_FAILED_EFFECTS_PATH,
+  MONSTER_SAVE_OUTCOMES_PATH,
+  MONSTER_SAVE_REPEAT_PATH,
+  MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
+  defaultRepeatSaveShell,
   ensureMonsterSaveOutcomeSlots,
   readMonsterSaveOutcomes,
   readResolutionEffects,
+  withSavingThrowRepeatSave,
 } from './monster-action-save-outcomes'
 
 beforeAll(() => {
@@ -234,7 +250,7 @@ async function waitForMountedDamageLibrary(
 
 async function expandFailedSaveDamageRows(user: ReturnType<typeof userEvent.setup>) {
   const failedGroup = screen.getByRole('group', {
-    name: new RegExp(MONSTER_SAVE_FAILED_LEGEND, 'i'),
+    name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
   })
   const damageHeaders = within(failedGroup).getAllByRole('button', {
     name: /Expand Damage/i,
@@ -312,8 +328,8 @@ describe('monster save form risks (Phase 2 characterization)', () => {
           (outcome) => outcome.result === 'failed-save',
         )?.effects ?? []
 
-      await user.click(screen.getByRole('button', { name: 'Add save outcome' }))
-      const note = screen.getByRole('textbox', { name: MONSTER_SAVE_FAILURE_OR_SUCCESS_NOTE_LABEL })
+      await user.click(screen.getByRole('button', { name: 'Add shared outcome' }))
+      const note = screen.getByRole('textbox', { name: SHARED_OUTCOME_RULES_TEXT_LABEL })
       await user.type(note, 'Applies whether the target succeeds or fails.')
 
       await waitFor(() => {
@@ -367,7 +383,7 @@ describe('monster save form risks (Phase 2 characterization)', () => {
       await expandFailedSaveDamageRows(user)
 
       const failedList = screen.getByRole('group', {
-        name: new RegExp(MONSTER_SAVE_FAILED_LEGEND, 'i'),
+        name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
       })
       const damageTypes = within(failedList)
         .getAllByRole('combobox')
@@ -388,6 +404,154 @@ describe('monster save form risks (Phase 2 characterization)', () => {
   })
 })
 
+describe('owner damage add linkage', () => {
+  it('appends a successful-save none reference when damage is added from the failed save list', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
+    const action = { ...created, name: 'Burst' }
+    render(<SaveActionFormHost action={action} formRef={formRef} />)
+    await configureSaveDcSource(user)
+
+    const failedGroup = screen.getByRole('group', {
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
+    })
+    await user.click(within(failedGroup).getByRole('button', { name: EFFECT_ADD_LABEL }))
+    await user.click(await screen.findByRole('menuitem', { name: EFFECT_DAMAGE_LABEL }))
+
+    await waitFor(() => {
+      const library = readResolutionEffects(
+        formRef.current!.getValues('actions.0.resolution.effects'),
+      )
+      expect(library).toHaveLength(1)
+      const effectId = library[0]?.id
+      expect(typeof effectId).toBe('string')
+
+      const outcomes = readMonsterSaveOutcomes(
+        formRef.current!.getValues('actions.0.resolution.outcomes'),
+      )
+      const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
+      const success = outcomes.find((outcome) => outcome.result === 'successful-save')
+      expect(failed?.effects).toEqual([{ kind: 'effect-reference', effectId, amount: 'full' }])
+      expect(success?.effects).toEqual([{ kind: 'effect-reference', effectId, amount: 'none' }])
+    })
+  })
+})
+
+describe('structured save authoring (Phase 7)', () => {
+  it('labels shared outcome affordances from mechanics copy', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
+    render(<SaveActionFormHost action={{ ...created, name: 'Burst' }} formRef={formRef} />)
+    await configureSaveDcSource(user)
+
+    expect(screen.getByRole('button', { name: SHARED_OUTCOME_ADD_LABEL })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: SHARED_OUTCOME_ADD_LABEL }))
+    expect(
+      screen.getByRole('group', {
+        name: new RegExp(getResolutionOutcomeResultLabel('failed-or-successful-save'), 'i'),
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('textbox', { name: SHARED_OUTCOME_RULES_TEXT_LABEL }),
+    ).toBeInTheDocument()
+  })
+
+  it('labels first tier inside First failure when repeat opens without duplicating tier legends when repeat is off', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
+    render(<SaveActionFormHost action={{ ...created, name: 'Burst' }} formRef={formRef} />)
+    await configureSaveDcSource(user)
+
+    const failedGroup = screen.getByRole('group', {
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
+    })
+    expect(
+      within(failedGroup).queryByRole('group', {
+        name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('firstFailure')}`, 'i'),
+      }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(failedGroup).queryByRole('group', {
+        name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('secondFailure')}`, 'i'),
+      }),
+    ).not.toBeInTheDocument()
+
+    await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL }))
+
+    const firstFailureGroup = within(failedGroup).getByRole('group', {
+      name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('firstFailure')}`, 'i'),
+    })
+    expect(within(firstFailureGroup).getByRole('button', { name: EFFECT_ADD_LABEL })).toBeVisible()
+    expect(
+      screen.getByRole('group', {
+        name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('secondFailure')}`, 'i'),
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('surfaces repeat save before a condition effect is added on first failure', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
+    render(<SaveActionFormHost action={{ ...created, name: 'Burst' }} formRef={formRef} />)
+    await configureSaveDcSource(user)
+
+    const failedGroup = screen.getByRole('group', {
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
+    })
+    expect(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL })).toBeVisible()
+  })
+
+  it('clears repeat save without orphan second-failure effects when repeat is removed', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
+    const namePrefix = 'actions.0'
+    const outcomesPath = `${namePrefix}.${MONSTER_SAVE_OUTCOMES_PATH}`
+    const repeatPath = `${namePrefix}.${MONSTER_SAVE_REPEAT_PATH}`
+    const secondFailureEffectsPath = `${namePrefix}.${MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH}`
+
+    render(<SaveActionFormHost action={{ ...created, name: 'Burst' }} formRef={formRef} />)
+    await configureSaveDcSource(user)
+
+    const failedGroup = screen.getByRole('group', {
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
+    })
+    await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL }))
+
+    act(() => {
+      const form = formRef.current!
+      const outcomes = readMonsterSaveOutcomes(form.getValues(outcomesPath))
+      form.setValue(
+        outcomesPath,
+        withSavingThrowRepeatSave(outcomes, {
+          ...defaultRepeatSaveShell(),
+          secondFailure: { effects: [{ kind: 'note', description: 'Second failure note' }] },
+        }),
+      )
+      form.setValue(secondFailureEffectsPath, [
+        { kind: 'note', description: 'Second failure note' },
+      ])
+    })
+
+    await user.click(within(failedGroup).getByRole('button', { name: /^Remove$/i }))
+    const repeatConfirm = await screen.findByRole('alertdialog', { name: /Remove repeat save/i })
+    await user.click(within(repeatConfirm).getByRole('button', { name: 'Remove' }))
+
+    await waitFor(() => {
+      const outcomes = readMonsterSaveOutcomes(formRef.current!.getValues(outcomesPath))
+      const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
+      expect(failed?.repeatSave).toBeUndefined()
+      expect(formRef.current?.getValues(repeatPath)).toBeUndefined()
+      expect(formRef.current?.getValues(secondFailureEffectsPath)).toBeUndefined()
+      expect(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL })).toBeVisible()
+    })
+  })
+})
+
 describe('owner damage row remove (Phase 7)', () => {
   it('removes the library definition and every linked outcome reference via the array remove control', async () => {
     const user = userEvent.setup()
@@ -398,7 +562,7 @@ describe('owner damage row remove (Phase 7)', () => {
     await expandFailedSaveDamageRows(user)
 
     const failedList = screen.getByRole('group', {
-      name: new RegExp(MONSTER_SAVE_FAILED_LEGEND, 'i'),
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
     })
     const removeButtons = within(failedList).getAllByRole('button', { name: /^Remove Damage/i })
     await user.click(removeButtons[0]!)

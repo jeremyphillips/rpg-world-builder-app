@@ -17,7 +17,6 @@ export function OutsideWaterBreathToggle({
 }: OutsideWaterBreathToggleProps) {
   return (
     <CheckboxOption
-      shell="outlined"
       label={label}
       checked={enabled}
       onCheckedChange={(checked) => {

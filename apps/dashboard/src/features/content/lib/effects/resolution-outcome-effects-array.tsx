@@ -7,12 +7,13 @@ import {
   planLinkedEffectRemove,
   type ResolutionApplicationAmount,
 } from '@rpg/contracts'
-import type {
-  ArrayAddMenuConfig,
-  ArrayConfig,
-  ArrayFilterSelectConfig,
-  FieldConfig,
-  FormItem,
+import {
+  resolveArrayAcquisitionPath,
+  type ArrayAddMenuConfig,
+  type ArrayConfig,
+  type ArrayFilterSelectConfig,
+  type FieldConfig,
+  type FormItem,
 } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
@@ -77,6 +78,20 @@ function damageSummary(effectId: unknown, library: unknown): string {
 
 function rowPath(slotPath: string): string {
   return slotPath.replace(/\._(definition|effectId)$/, '')
+}
+
+function arrayItemParentPath(row: string): string {
+  const lastDot = row.lastIndexOf('.')
+  return lastDot === -1 ? row : row.slice(0, lastDot)
+}
+
+/** Qualifies row-relative library paths using the same contract as array acquisition writes. */
+export function scopedOutcomeLibraryPath(
+  slotRowPath: string,
+  libraryPath: string,
+  arrayConfigName: string,
+): string {
+  return resolveArrayAcquisitionPath(libraryPath, arrayItemParentPath(slotRowPath), arrayConfigName)
 }
 
 function libraryOutcomeEffectsArray(
@@ -187,13 +202,17 @@ export function resolutionOutcomeEffectsArray(options: {
               dependsOn: ['kind'],
               visibleWhen: (values: Record<string, unknown>) => values.kind === 'effect-reference',
             },
-            render: ({ path }: { path: string }) => (
-              <ResolutionEffectDefinitionSlot
-                path={rowPath(path)}
-                libraryPath={options.libraryPath}
-                fields={damageDefinitionFields({ ctx: options.ctx as ContentFormCtx })}
-              />
-            ),
+            render: ({ path }: { path: string }) => {
+              const row = rowPath(path)
+              const libraryPath = scopedOutcomeLibraryPath(row, options.libraryPath, options.name)
+              return (
+                <ResolutionEffectDefinitionSlot
+                  path={row}
+                  libraryPath={libraryPath}
+                  fields={damageDefinitionFields({ ctx: options.ctx as ContentFormCtx })}
+                />
+              )
+            },
           },
         ]
       : []),

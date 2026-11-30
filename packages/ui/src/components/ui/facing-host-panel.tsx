@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
 import type { ContentTable } from '@rpg/contracts'
 
+import { cn } from '../../lib/utils'
 import { Eyebrow } from './eyebrow'
 import { Panel } from './panel'
-import { Text } from './text'
+import { RulesPreviewShellContext } from './rules-preview-shell-context'
+import { RulesPreviewShellTitle } from './rules-preview-shell-title'
 import { FacingGuidance } from './facing-host-panel-chrome'
 import { FacingHostPanelBody } from './facing-host-panel-body'
 import { FacingHostPanelMetadata } from './facing-host-panel-metadata'
@@ -39,22 +41,20 @@ export function FacingHostPanel({
       <div className="mb-1 flex items-baseline justify-between gap-3">
         <Eyebrow size="sm">{label}</Eyebrow>
         {model.context ? (
-          <Text as="span" variant="supporting">
-            {model.context}
-          </Text>
+          <RulesPreviewShellContext>{model.context}</RulesPreviewShellContext>
         ) : null}
       </div>
-      {layout.title ? (
-        <Text variant="emphasis" className="mb-0.5">
-          {layout.title}
-        </Text>
-      ) : null}
+      {layout.title ? <RulesPreviewShellTitle>{layout.title}</RulesPreviewShellTitle> : null}
       <div className="flex flex-col gap-1">
         {body}
         {layout.showStandaloneGuidance && layout.guidance ? (
           <FacingGuidance message={layout.guidance} tone={layout.guidanceTone} />
         ) : null}
-        {model.metadataRows ? <FacingHostPanelMetadata rows={model.metadataRows} /> : null}
+        {model.metadataRows ? (
+          <div className={cn(layout.hasGeneratedBody && 'rules-preview-shell__breakdown')}>
+            <FacingHostPanelMetadata rows={model.metadataRows} />
+          </div>
+        ) : null}
       </div>
     </Panel>
   )

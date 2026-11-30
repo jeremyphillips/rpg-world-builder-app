@@ -1,6 +1,6 @@
 import {
-  classifyMonsterTraitDraftRow,
   formatMonsterStatBlockSubject,
+  mergeCreatureTraitTemplateConfig,
   monsterRichTextIsEmpty,
   resolveTraitFacingParts,
   type ContentTrait,
@@ -9,6 +9,7 @@ import {
   type TraitFacingHost,
 } from '@rpg/contracts'
 
+import { adaptMonsterTraitDraftRow } from '../../adapters/monster-trait-draft.adapter'
 import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
 
 import {
@@ -121,11 +122,12 @@ function resolveMonsterTemplateTraitDraftFacing(input: {
   }
   monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
 }): FacingResolution {
+  const templateId = input.row.templateId === undefined ? '' : input.row.templateId
   const trait = {
     kind: 'template' as const,
     id: input.row.id,
-    templateId: input.row.templateId === undefined ? '' : input.row.templateId,
-    config: input.row.config,
+    templateId,
+    config: mergeCreatureTraitTemplateConfig(templateId, input.row.config),
     details: input.row.details,
   }
   const parts = resolveTraitFacingParts(trait, monsterTraitFacingHost(input))
@@ -156,14 +158,17 @@ export function resolveMonsterTraitDraftFacing(input: {
   row: unknown
   monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
 }): FacingResolution {
-  const classified = classifyMonsterTraitDraftRow(input.row)
+  const classified = adaptMonsterTraitDraftRow(input.row)
   if (classified.status === 'inapplicable') return { status: 'inapplicable' }
   if (classified.status === 'invalid') {
     return { status: 'invalid', reason: { code: 'unsupported-kind' } }
   }
 
   if (classified.branch === 'preset') {
-    return resolveMonsterPresetTraitDraftFacing({ row: classified.row, monster: input.monster })
+    return resolveMonsterPresetTraitDraftFacing({
+      row: classified.row as Record<string, unknown>,
+      monster: input.monster,
+    })
   }
 
   try {

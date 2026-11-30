@@ -22,6 +22,12 @@ import {
   traitSubjectCap,
   type TraitRulesVoice,
 } from './trait-rules-voice'
+import {
+  formatLightSensitivityName,
+  formatLightSensitivityRules,
+  lightSensitivityConfigSchema,
+  resolveLightSensitivityGrant,
+} from '../light-sensitivity'
 
 export type CreatureTraitTemplateHost = 'species' | 'monster'
 
@@ -64,6 +70,8 @@ export type CreatureTraitTemplate = {
 }
 
 const NO_CONFIG = z.object({}).strict()
+
+export const PACK_TACTICS_DEFAULT_ALLY_DISTANCE_FEET = 5 as const
 
 const SPECIES_AND_MONSTER_HOSTS = [
   'species',
@@ -111,32 +119,51 @@ export const CREATURE_TRAIT_TEMPLATE_ENTRIES = {
     rulesetIds: [DEFAULT_SYSTEM_RULESET_ID],
     hosts: SPECIES_AND_MONSTER_HOSTS,
     occurrence: 'one',
-    configSchema: NO_CONFIG,
-    formatRules: (_config, voice) =>
-      `${traitSubjectCap(voice)} ${traitHasForVoice(voice)} Advantage on an attack roll against a creature if at least one of ${traitPossessiveForVoice(voice)} allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition.`,
-    resolveGrants: () => [
-      rollGrant({
-        mode: 'advantage',
-        rolls: [{ kind: 'attack' }],
-        circumstance: { kind: 'ally-adjacent-to-target' },
-      }),
-    ],
+    configSchema: z.object({
+      allyDistanceFeet: z
+        .number()
+        .int()
+        .min(1)
+        .max(120)
+        .default(PACK_TACTICS_DEFAULT_ALLY_DISTANCE_FEET),
+    }),
+    formatRules: (config, voice) => {
+      const parsed = z.object({ allyDistanceFeet: z.number().int().min(1) }).parse(config)
+      const feet = parsed.allyDistanceFeet
+      return `${traitSubjectCap(voice)} ${traitHasForVoice(voice)} Advantage on an attack roll against a creature if at least one of ${traitPossessiveForVoice(voice)} allies is within ${feet} feet of the creature and the ally doesn't have the Incapacitated condition.`
+    },
+    resolveGrants: (config) => {
+      const parsed = z
+        .object({
+          allyDistanceFeet: z
+            .number()
+            .int()
+            .min(1)
+            .default(PACK_TACTICS_DEFAULT_ALLY_DISTANCE_FEET),
+        })
+        .parse(config)
+      return [
+        rollGrant({
+          mode: 'advantage',
+          rolls: [{ kind: 'attack' }],
+          circumstance: { kind: 'ally-adjacent-to-target', distanceFeet: parsed.allyDistanceFeet },
+        }),
+      ]
+    },
   },
-  'sunlight-sensitivity': {
-    label: 'Sunlight Sensitivity',
-    description: 'Disadvantage on attack rolls and ability checks while in sunlight.',
+  'light-sensitivity': {
+    label: 'Light Sensitivity',
+    description: 'Impose Disadvantage on selected rolls under specified light exposure.',
     rulesetIds: [DEFAULT_SYSTEM_RULESET_ID],
     hosts: SPECIES_AND_MONSTER_HOSTS,
     occurrence: 'one',
-    configSchema: NO_CONFIG,
-    formatRules: (_config, voice) =>
-      `While in sunlight, ${traitSubjectCap(voice)} ${traitHasForVoice(voice)} Disadvantage on attack rolls and ability checks.`,
-    resolveGrants: () => [
-      rollGrant({
-        mode: 'disadvantage',
-        rolls: [{ kind: 'attack' }, { kind: 'ability-check' }],
-        circumstance: { kind: 'in-sunlight' },
-      }),
+    acquisitionGroup: 'environment',
+    configSchema: lightSensitivityConfigSchema,
+    formatName: (config) => formatLightSensitivityName(lightSensitivityConfigSchema.parse(config)),
+    formatRules: (config, voice) =>
+      formatLightSensitivityRules(lightSensitivityConfigSchema.parse(config), voice),
+    resolveGrants: (config) => [
+      rollGrant(resolveLightSensitivityGrant(lightSensitivityConfigSchema.parse(config))),
     ],
   },
   'legendary-resistance': {
@@ -209,6 +236,46 @@ export function defaultCreatureTraitTemplateConfig(
   templateId: string,
 ): Record<string, unknown> | undefined {
   if (templateId === 'legendary-resistance') return { uses: { normal: 3 } }
+  if (templateId === 'pack-tactics') {
+    return { allyDistanceFeet: PACK_TACTICS_DEFAULT_ALLY_DISTANCE_FEET }
+  }
+  if (templateId === 'light-sensitivity') {
+    return lightSensitivityConfigSchema.parse({}) as Record<string, unknown>
+  }
   if (templateId in SENSE_CREATURE_TRAIT_TEMPLATE_ENTRIES) return { range: 60 }
   return undefined
+}
+
+function mergeRecordDefaults(
+  defaults: Record<string, unknown>,
+  partial: Record<string, unknown>,
+): Record<string, unknown> {
+  const merged = { ...defaults }
+  for (const [key, value] of Object.entries(partial)) {
+    if (
+      value !== null &&
+      typeof value === 'object' &&
+      !Array.isArray(value) &&
+      typeof merged[key] === 'object' &&
+      merged[key] !== null &&
+      !Array.isArray(merged[key])
+    ) {
+      merged[key] = mergeRecordDefaults(
+        merged[key] as Record<string, unknown>,
+        value as Record<string, unknown>,
+      )
+    } else if (value !== undefined) {
+      merged[key] = value
+    }
+  }
+  return merged
+}
+
+/** Merge catalog defaults with a partial or omitted config for facing and authoring hydration. */
+export function mergeCreatureTraitTemplateConfig(templateId: string, config: unknown): unknown {
+  const defaults = defaultCreatureTraitTemplateConfig(templateId)
+  if (!defaults) return config ?? {}
+  if (config === undefined || config === null) return { ...defaults }
+  if (typeof config !== 'object' || Array.isArray(config)) return config
+  return mergeRecordDefaults(defaults, config as Record<string, unknown>)
 }

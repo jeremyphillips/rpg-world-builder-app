@@ -1,9 +1,9 @@
 import {
   dieFaceSchema,
-  joinSignedRollFlat,
+  parseAuthoringRoll,
   ROLL_FLAT_OPERATORS,
-  rollSchema,
   splitSignedRollFlat,
+  type AuthoringRollPartial,
   type RollFlatOperator,
   type RollValue,
 } from '@rpg/contracts'
@@ -30,41 +30,49 @@ export type RollFormShape = z.infer<typeof rollFormObjectSchema> & {
   flat?: number
 }
 
-const EMPTY_NUMBER_SENTINEL = '' as unknown as number
-
-function resolveFormFlat(roll: RollFormShape): number | undefined {
-  const fromParts = joinSignedRollFlat(roll.flatOperator, roll.flatAmount)
-  if (fromParts !== undefined) return fromParts
-
-  if (roll.flat !== undefined && roll.flat !== EMPTY_NUMBER_SENTINEL) {
-    return roll.flat
-  }
-
-  return undefined
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** Normalizes form roll paths to contract `RollValue`. */
-export function normalizeRollFormValue(roll: RollFormShape | undefined): RollValue | undefined {
-  if (!roll) return undefined
+export type PersistAuthoringRollDraftOptions = {
+  /** Keeps an opened override shell as `{}` when the parse is empty. */
+  keepEmptyObject?: boolean
+}
 
-  const normalized: RollValue = {}
-  const count = roll.dice?.count
-  const faces = roll.dice?.faces
-
-  if (count !== undefined && faces !== undefined) {
-    const parsedFaces = dieFaceSchema.safeParse(faces)
-    if (parsedFaces.success) {
-      normalized.dice = { count, faces: parsedFaces.data }
-    }
+/** Prepared-write draft shape for one authoring roll field (weapon damage draft contract). */
+export function persistAuthoringRollDraft(
+  value: unknown,
+  options?: PersistAuthoringRollDraftOptions,
+): RollValue | AuthoringRollPartial | Record<string, never> | undefined {
+  if (value !== undefined && value !== null && !isRecord(value)) {
+    return undefined
   }
 
-  const flat = resolveFormFlat(roll)
-  if (flat !== undefined) {
-    normalized.flat = flat
+  const parsed = parseAuthoringRoll(value)
+  switch (parsed.outcome) {
+    case 'complete':
+    case 'partial':
+      return parsed.value
+    case 'empty':
+      if (options?.keepEmptyObject && isRecord(value)) return {}
+      return undefined
+    case 'malformed':
+      return isRecord(value) ? value : undefined
   }
+}
 
-  const parsed = rollSchema.safeParse(normalized)
-  return parsed.success ? parsed.data : undefined
+/** Normalizes form roll paths to complete `RollValue`, partial draft shape, or undefined. */
+export function normalizeRollFormValue(
+  roll: RollFormShape | undefined,
+): RollValue | AuthoringRollPartial | undefined {
+  const persisted = persistAuthoringRollDraft(roll)
+  if (persisted === undefined || Object.keys(persisted).length === 0) return undefined
+  return persisted as RollValue | AuthoringRollPartial
+}
+
+/** True when authoring input parses to a complete domain roll. */
+export function isCompleteAuthoringRoll(value: unknown): boolean {
+  return parseAuthoringRoll(value).outcome === 'complete'
 }
 
 /** Maps contract roll to form field shape for entity → form round-trips. */

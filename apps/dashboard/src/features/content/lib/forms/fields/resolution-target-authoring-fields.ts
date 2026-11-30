@@ -3,15 +3,18 @@ import {
   DEFAULT_RESOLUTION_TARGET,
   EFFECT_CONDITION_IDS,
   MEASURED_RANGE_FEET,
+  RESOLUTION_TARGET_COUNT_KINDS,
   RESOLUTION_TARGET_KINDS,
   formatAreaOccupantCreaturePhrase,
   formatResolutionRequirementRowTitle,
   formatResolutionTargetFromParts,
   getCreatureSizeLabel,
   getEffectConditionLabel,
-  getResolutionTargetKindLabel,
+  getTermSentenceForm,
+  getResolutionTargetKindNoun,
+  RESOLUTION_TARGET_COUNT_KIND_ENTRIES,
+  resolutionTargetCountInlineSelectOptions,
   readRequirementCompatibilityInput,
-  resolutionTargetCountSelectOptions,
   resolveRequirementAddMenuDisabledNote,
   type ResolutionTarget,
   type ResolutionTargetKind,
@@ -366,14 +369,15 @@ function targetSentenceField(
     type: 'inlineSentence',
     name: `_${prefix.replaceAll('.', '_')}_sentence`,
     label: 'Target',
+    labelVisibility: 'srOnly',
     segments: [
       {
         kind: 'select',
         name: `${prefix}.countKind`,
-        options: [
-          { value: 'exact', label: 'exactly' },
-          { value: 'up-to', label: 'up to' },
-        ],
+        options: RESOLUTION_TARGET_COUNT_KINDS.map((countKind) => ({
+          value: countKind,
+          label: getTermSentenceForm(RESOLUTION_TARGET_COUNT_KIND_ENTRIES[countKind], 1),
+        })),
         ariaLabel: 'Count limit',
         width: 'sm',
         defaultValue: 'exact',
@@ -381,7 +385,7 @@ function targetSentenceField(
       {
         kind: 'select',
         name: `${prefix}.count`,
-        options: resolutionTargetCountSelectOptions().map((option) => ({
+        options: resolutionTargetCountInlineSelectOptions().map((option) => ({
           value: String(option.value),
           label: option.label,
         })),
@@ -394,7 +398,7 @@ function targetSentenceField(
         name: `${prefix}.kind`,
         options: RESOLUTION_TARGET_KINDS.map((kind) => ({
           value: kind,
-          label: getResolutionTargetKindLabel(kind),
+          label: getResolutionTargetKindNoun(kind),
         })),
         ariaLabel: 'Target kind',
         width: 'lg',
@@ -599,6 +603,7 @@ export function resolutionTargetAuthoringFields(options: {
     type: 'select',
     name: `${options.prefix}.proximity.kind`,
     label: 'Reach or range',
+    labelVisibility: 'srOnly',
     options: [
       { value: 'reach', label: 'Reach' },
       { value: 'distance', label: 'Range' },

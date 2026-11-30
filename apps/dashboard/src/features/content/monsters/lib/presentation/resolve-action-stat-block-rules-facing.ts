@@ -1,5 +1,6 @@
 import {
   CHALLENGE_RATING_MECHANICS,
+  completeAreaGeometry,
   appendMonsterActionSupplementalText,
   availableBodyRows,
   deriveSpellcastingLines,
@@ -251,6 +252,15 @@ function withTurnLimit(
   return html ? `${body}<p>${sentence}</p>` : `${body} ${sentence}`
 }
 
+function resolutionWithCompleteArea<T extends { areaOfEffect?: unknown }>(resolution: T): T {
+  if (resolution.areaOfEffect === undefined) return resolution
+  const complete = completeAreaGeometry(resolution.areaOfEffect)
+  if (complete) return { ...resolution, areaOfEffect: complete }
+  const next = { ...resolution }
+  delete next.areaOfEffect
+  return next
+}
+
 function formatSaveActionContent(
   monster: Monster,
   action: Extract<MonsterAction | MonsterReaction, { kind: 'save' }>,
@@ -258,8 +268,9 @@ function formatSaveActionContent(
   displayName: string,
 ): { rulesProse?: StatBlockProseDocument; fallbackBody?: string } {
   if (!action.resolution || !action.dcSource) return {}
+  const resolution = resolutionWithCompleteArea(action.resolution)
   const formatted = formatMonsterSaveAction({
-    action: { ...action, resolution: action.resolution, dcSource: action.dcSource },
+    action: { ...action, resolution, dcSource: action.dcSource },
     name: displayName,
     abilityScores: monster.abilityScores,
     proficiencyBonus: proficiencyBonusForDisplay(monster, derived),

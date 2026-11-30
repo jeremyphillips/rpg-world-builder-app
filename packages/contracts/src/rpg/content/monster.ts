@@ -45,6 +45,7 @@ import {
 import { refineMonsterSenseOccurrence } from './creature/traits/sense-occurrence'
 import { movementAlternativeSchema, refineMovementAlternativeOverlap } from '../vocab/movement-mode'
 import { getCreatureTraitVocabularyEntry } from '../vocab/creature/trait-vocabulary'
+import { getDamageTypeLabel } from '../vocab/damage/vocabulary'
 import { refineCreatureTraitTemplate } from './creature/traits/validate'
 import {
   customContentTraitSchema,
@@ -294,7 +295,10 @@ monsterTraitSchema._zod.run = (payload, ctx) => {
 const monsterCustomTraitDraftMemberSchema = z.object({
   kind: z.literal('custom'),
   id: z.string().min(1),
-  name: z.string().min(1).optional(),
+  name: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().min(1).optional(),
+  ),
   description: z.string().optional(),
   savingThrow: savingThrowEffectDraftSchema.optional(),
   grantGroups: customContentTraitSchema.shape.grantGroups,
@@ -306,6 +310,10 @@ const monsterTemplateTraitDraftMemberSchema = z.object({
   id: z.string().min(1),
   templateId: z.string().min(1).optional(),
   config: z.unknown().optional(),
+  nameOverride: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().min(1).optional(),
+  ),
   details: z.string().optional(),
   ...monsterTraitAvailabilityFields,
 })
@@ -505,6 +513,7 @@ function refineUniqueTraitPresets(
 ): void {
   const seenTemplates = new Set<string>()
   const seenPresets = new Set<string>()
+  const seenDamageAbsorptionTypes = new Set<string>()
   traits.forEach((trait, index) => {
     const preset = 'preset' in trait && typeof trait.preset === 'string' ? trait.preset : undefined
     const templateId =
@@ -518,6 +527,23 @@ function refineUniqueTraitPresets(
       return
     }
     if (!preset) return
+    if (preset === 'damage-absorption') {
+      const damageTypeId =
+        'damageTypeId' in trait && typeof trait.damageTypeId === 'string'
+          ? trait.damageTypeId
+          : undefined
+      if (!damageTypeId) return
+      if (seenDamageAbsorptionTypes.has(damageTypeId)) {
+        const label = `${getDamageTypeLabel(damageTypeId)} Absorption`
+        addCustomRefinementIssue(ctx, creatureTraitTemplateOccurrenceMessage(label), [
+          ...path,
+          index,
+          'preset',
+        ])
+      }
+      seenDamageAbsorptionTypes.add(damageTypeId)
+      return
+    }
     if (seenPresets.has(preset)) {
       const label = getCreatureTraitVocabularyEntry(preset)?.label ?? preset
       addCustomRefinementIssue(ctx, creatureTraitTemplateOccurrenceMessage(label), [

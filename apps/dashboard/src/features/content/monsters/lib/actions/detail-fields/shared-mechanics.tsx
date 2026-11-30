@@ -69,7 +69,8 @@ import {
   MonsterSpellEntryCard,
 } from '../../../components/form/spells/spell-entry-card'
 import { MonsterSpellFrequencySlot } from '../../../components/form/slots/spells/frequency.slot'
-import { monsterAbilitySourceDependent, monsterActionSaveSection } from './save-authoring'
+import { abilitySourceKindDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
+import { monsterActionSaveSection } from './save-authoring'
 
 function meleeVisibility(name: 'mode' | 'modes'): FieldVisibility {
   return {
@@ -155,13 +156,11 @@ export function monsterReactionConditionField(action: MonsterActionDraftRow): Fo
 }
 
 function monsterActionBonusSourceDependent(namePrefix: string, currentActionId: string): FormItem {
-  return monsterAbilitySourceDependent({
-    sourcePath: 'bonusSource',
-    namePrefix,
+  return abilitySourceKindDependent({
+    sourceFieldPrefix: 'bonusSource',
     controllerLabel: MONSTER_ATTACK_BONUS_LABEL,
     controllerVariant: 'segmentedControl',
     sectionLegend: { headingScale: 'subsection', separator: 'subtle' },
-    currentActionId,
     dependentsChrome: 'none',
     sourceOptions: [
       { value: 'ability', label: MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL },
@@ -180,7 +179,7 @@ function monsterActionBonusSourceDependent(namePrefix: string, currentActionId: 
         },
       },
     },
-    required: { controller: true, ability: true, castingAbility: true },
+    required: { controller: true },
     abilityFields: [
       {
         kind: 'slot',
@@ -210,6 +209,14 @@ function monsterActionBonusSourceDependent(namePrefix: string, currentActionId: 
         ],
       },
     ],
+    renderCastingAbility: () => (
+      <MonsterActionCastingAbilityField
+        name={`${namePrefix}.bonusSource.castingAbility`}
+        currentActionId={currentActionId}
+        required
+        preview="attack-bonus"
+      />
+    ),
   })
 }
 

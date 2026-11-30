@@ -136,6 +136,30 @@ describe('ButtonDropdown', () => {
     expect(onSelectItem).toHaveBeenCalledWith('open')
   })
 
+  it('shows an alias caption under metadata when aliases are provided', async () => {
+    const user = userEvent.setup()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        groups={[]}
+        items={[
+          {
+            id: 'damage-absorption',
+            label: 'Damage Absorption',
+            metadata: 'Regains Hit Points from a damage type.',
+            aliases: ['Fire Absorption', 'Lightning Absorption'],
+          },
+        ]}
+        onSelectItem={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    expect(
+      screen.getByText(/Also known as: Fire Absorption, Lightning Absorption/),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Regains Hit Points from a damage type/i)).toBeInTheDocument()
+  })
+
   it('renders grouped sections when closed and opens a searchable menu', async () => {
     const user = userEvent.setup()
     render(

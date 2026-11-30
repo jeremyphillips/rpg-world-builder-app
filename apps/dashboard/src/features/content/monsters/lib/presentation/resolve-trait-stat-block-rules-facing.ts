@@ -1,6 +1,7 @@
 import {
   formatMonsterPresetTrait,
   formatMonsterStatBlockSubject,
+  mergeCreatureTraitTemplateConfig,
   monsterRichTextIsEmpty,
   parseMonsterPresetTraitDraftForFormat,
   parseMonsterPresetTraitForFormat,
@@ -8,6 +9,8 @@ import {
   type Monster,
   type MonsterPresetTraitForFormat,
 } from '@rpg/contracts'
+
+import { prepareMonsterTraitDraftRow } from '../../../facing/adapters/monster-trait-draft.adapter'
 
 import type { MonsterFormValues } from '../monster-form-values'
 import {
@@ -55,7 +58,7 @@ export function resolveTemplateTraitStatBlockRulesFacing(input: {
       kind: 'template',
       id: input.id,
       templateId: input.templateId,
-      config: input.config,
+      config: mergeCreatureTraitTemplateConfig(input.templateId, input.config),
       details: input.details,
     },
     {
@@ -119,8 +122,13 @@ export function resolveTraitStatBlockRulesFacingForFormRow(input: {
   row: Record<string, unknown>
   monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
 }): TraitStatBlockRulesFacing | undefined {
-  const id = typeof input.row.id === 'string' ? input.row.id : 'preview'
-  const trait = { ...input.row, id } as Monster['traits'][number]
+  const prepared = prepareMonsterTraitDraftRow(input.row)
+  const record =
+    typeof prepared === 'object' && prepared !== null && !Array.isArray(prepared)
+      ? (prepared as Record<string, unknown>)
+      : input.row
+  const id = typeof record.id === 'string' ? record.id : 'preview'
+  const trait = { ...record, id } as Monster['traits'][number]
   const movementDefinition = monsterMovementDefinitionFromForm(
     input.monster.movement,
     input.monster.movementAlternative,
@@ -133,13 +141,13 @@ export function resolveTraitStatBlockRulesFacingForFormRow(input: {
       movement: movementDefinition.movement,
       movementAlternative: movementDefinition.movementAlternative,
     },
-    record: input.row,
+    record,
   })
   if (!facing) return undefined
   const heading =
-    input.row.kind === 'template'
+    record.kind === 'template'
       ? facing.heading
-      : applyMonsterEntryHeadingQualifiers(input.monster, facing.heading, input.row)
+      : applyMonsterEntryHeadingQualifiers(input.monster, facing.heading, record)
   return {
     ...facing,
     heading,

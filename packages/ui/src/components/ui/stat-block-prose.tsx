@@ -43,7 +43,6 @@ function renderParagraph(prose: StatBlockProse, key?: number): ReactNode {
     }
     inner.push(renderSegment(segment, index))
   }
-  if (key === undefined) return <>{inner}</>
   return (
     <Text key={key} as="p" variant="body-compact">
       {inner}
@@ -61,7 +60,7 @@ export function StatBlockProseView(props: StatBlockProseViewProps) {
 
   if (document.length === 0) return null
   if (document.length === 1) {
-    return <>{renderParagraph(document[0]!)}</>
+    return renderParagraph(document[0]!)
   }
   return (
     <div className="stat-block-prose flex flex-col gap-1">

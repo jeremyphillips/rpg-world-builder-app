@@ -1,4 +1,5 @@
 import {
+  completeAuthoringRoll,
   DEFAULT_CANTrip_SCALING_THRESHOLDS,
   type SpellResolution,
   type SpellResolutionProgression,
@@ -39,9 +40,9 @@ function progressionValueFromForm(
     return { kind: 'count', count }
   }
 
-  const normalized = normalizeRollFormValue(roll)
-  if (!normalized) return undefined
-  return { kind: 'roll', roll: normalized }
+  const complete = completeAuthoringRoll(normalizeRollFormValue(roll))
+  if (!complete) return undefined
+  return { kind: 'roll', roll: complete }
 }
 
 function referenceToForm(

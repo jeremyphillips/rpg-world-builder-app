@@ -1,4 +1,5 @@
 import {
+  completeAuthoringRoll,
   dieFaceSchema,
   type CreateEquipmentInput,
   type WeaponDamage,
@@ -11,11 +12,7 @@ import {
   type EquipmentInputBuildCtx,
 } from '../../lib/equipment-form-values-base'
 import type { WeaponEquipmentFormValues } from '../../lib/equipment-form-fields'
-import {
-  normalizeRollFormValue,
-  rollToFormShape,
-  type RollFormShape,
-} from '../../../lib/forms/mechanics/roll-form-values'
+import { rollToFormShape, type RollFormShape } from '../../../lib/forms/mechanics/roll-form-values'
 
 type WeaponInput = Extract<CreateEquipmentInput, { kind: 'weapon' }>
 
@@ -56,7 +53,7 @@ export function weaponFormValuesFromEntity(
 }
 
 function damageFromForm(values: EquipmentInputBuildCtx<'weapon'>['values']): WeaponInput['damage'] {
-  return normalizeRollFormValue(values.damage as RollFormShape | undefined)
+  return completeAuthoringRoll(values.damage as RollFormShape | undefined)
 }
 
 function optionalWeaponDamage(

@@ -1,0 +1,112 @@
+import { getResolutionRepeatSaveFailureTierLabel } from '@rpg/contracts'
+import type { FieldVisibility, FormItem } from '@rpg/ui/form'
+
+import { savingThrowOutcomeEffectsFields } from '../../effects/saving-throw-outcome-effects-fields'
+import type { ContentFormCtx } from '../registry/content-form-registry'
+import { RepeatSaveField } from '../slots/repeat-save-field.slot'
+import { REPEAT_SAVE_ELIGIBILITY_LABEL } from './repeat-save-authoring-copy'
+import { repeatSaveShellIsOpen } from './saving-throw-outcomes'
+
+/**
+ * Failed-save body under the **Failed save** subsection legend.
+ *
+ * Compose order (repeat off → on):
+ *   first-tier effects → repeat add
+ *   first failure (field legend) → first-tier effects → repeat controls → eligibility → second failure → second-tier effects
+ *
+ * Hosts must use {@link structuredFailedSaveSubsectionFields} only — do not interleave first-tier arrays and repeat mechanics manually.
+ */
+export function repeatSaveShellVisibility(repeatWatchPath: string): FieldVisibility {
+  return {
+    dependsOn: [repeatWatchPath],
+    visibleWhen: (values) => repeatSaveShellIsOpen(values[repeatWatchPath]),
+  }
+}
+
+export function repeatSaveShellClosedVisibility(repeatWatchPath: string): FieldVisibility {
+  return {
+    dependsOn: [repeatWatchPath],
+    visibleWhen: (values) => !repeatSaveShellIsOpen(values[repeatWatchPath]),
+  }
+}
+
+export type StructuredFailedSaveSubsectionInput = {
+  ctx: ContentFormCtx
+  namePrefix: string
+  repeatPath: string
+  repeatWatchPath: string
+  secondFailureEffectsPath: string
+  precedingEffectsPath?: string
+  repeatSlotName?: string
+  libraryPath?: string
+  outcomesPath?: string
+  successEffectsPath?: string
+  /** First-tier failed-save outcome effects (invoked once per visibility branch). */
+  buildFirstTierEffectFields: () => FormItem[]
+  buildSecondTierEffectFields?: () => FormItem[]
+}
+
+export function structuredFailedSaveSubsectionFields(
+  input: StructuredFailedSaveSubsectionInput,
+): FormItem[] {
+  const firstFailureLegend = getResolutionRepeatSaveFailureTierLabel('firstFailure')
+  const secondFailureLegend = getResolutionRepeatSaveFailureTierLabel('secondFailure')
+  const repeatOpen = repeatSaveShellVisibility(input.repeatWatchPath)
+  const repeatClosed = repeatSaveShellClosedVisibility(input.repeatWatchPath)
+  const slotName = input.repeatSlotName ?? '_saveRepeatSave'
+
+  const secondFailureFields =
+    input.buildSecondTierEffectFields?.() ??
+    savingThrowOutcomeEffectsFields({
+      ctx: input.ctx,
+      namePrefix: input.namePrefix,
+      arrayName: input.secondFailureEffectsPath,
+      precedingEffectsPath: input.precedingEffectsPath,
+      libraryPath: input.libraryPath,
+      outcomesPath: input.outcomesPath,
+      successEffectsPath: input.successEffectsPath,
+    })
+
+  return [
+    {
+      kind: 'group',
+      heading: { label: firstFailureLegend },
+      headingScale: 'field',
+      visibility: repeatOpen,
+      fields: input.buildFirstTierEffectFields(),
+    },
+    {
+      kind: 'group',
+      visibility: repeatClosed,
+      fields: input.buildFirstTierEffectFields(),
+    },
+    {
+      kind: 'slot',
+      name: slotName,
+      sharedBindingNames: [input.repeatWatchPath],
+      render: ({ namePrefix: rowPrefix }) => (
+        <RepeatSaveField
+          namePrefix={rowPrefix ?? input.namePrefix}
+          outcomesPath={input.outcomesPath}
+          repeatPath={input.repeatPath}
+        />
+      ),
+    },
+    {
+      type: 'textarea',
+      name: `${input.repeatPath}.eligibilityNote`,
+      label: REPEAT_SAVE_ELIGIBILITY_LABEL,
+      visibility: repeatOpen,
+      optionalDisclosure: { intent: 'add', actionSubject: 'eligibility note' },
+    },
+    {
+      kind: 'group',
+      heading: {
+        label: secondFailureLegend,
+      },
+      headingScale: 'field',
+      visibility: repeatOpen,
+      fields: secondFailureFields,
+    },
+  ]
+}

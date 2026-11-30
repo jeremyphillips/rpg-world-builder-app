@@ -504,6 +504,7 @@ export {
 } from './components/ui/text-suggestions-field.client'
 export { TextareaField, type TextareaFieldProps } from './components/ui/textarea-field'
 export {
+  OptionalDisclosureAction,
   OptionalFieldDisclosure,
   type OptionalFieldDisclosureProps,
 } from './components/ui/optional-field-disclosure.client'

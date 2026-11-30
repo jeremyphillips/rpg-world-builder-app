@@ -16,6 +16,7 @@ import {
   getWeaponPropertyLabel,
   joinInlineMetadata,
   NEUTRAL_ABILITY_SCORE,
+  parseAuthoringRoll,
   resolveMonsterActionAttackProfile,
   unavailableField,
   type Ability,
@@ -54,14 +55,9 @@ import {
   MONSTER_LOADING_EQUIPMENT,
 } from '../../monster-form-labels'
 
-/** Complete stored dice, or an explicit flat amount. Does not invent a roll. */
+/** Complete stored dice, flat, or combined roll. Partial authoring atoms do not count. */
 function actionHasStoredDamageRoll(damage: unknown): boolean {
-  if (!damage || typeof damage !== 'object') return false
-  const roll = damage as { dice?: { count?: unknown; faces?: unknown }; flat?: unknown }
-  const dice = roll.dice
-  const diceOk =
-    dice !== undefined && typeof dice.count === 'number' && typeof dice.faces === 'number'
-  return diceOk || typeof roll.flat === 'number'
+  return parseAuthoringRoll(damage).outcome === 'complete'
 }
 
 function proficiencyBonus(challengeRating: unknown): number | undefined {

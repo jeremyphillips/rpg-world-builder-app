@@ -97,7 +97,10 @@ describe('monster trait editor titles', () => {
       itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN,
       rowReady: true,
     })
-    expect(template.inlineTitle).toBeUndefined()
+    expect(template.inlineTitle).toMatchObject({
+      field: 'nameOverride',
+      mode: 'override',
+    })
     expect(template.displayTitle).toBe('Pack Tactics')
   })
 })

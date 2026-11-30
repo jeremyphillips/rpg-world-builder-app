@@ -30,6 +30,7 @@ import {
   SENSE_TERM,
   type CreatureArmorSlot,
   multiattackPositiveInt,
+  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES,
 } from '@rpg/contracts'
 
 export { formatEquipmentCustomizationRemovalSummary } from './equipment/equipment-entry-customization.lib'
@@ -586,25 +587,22 @@ export function formatMonsterActionMultiattackPreviewConfigureHint(fieldLabel: s
   const kindNoun = getTermSentenceForm(MONSTER_ACTION_KIND_ENTRIES.multiattack, 1)
   return `Configure ${fieldLabel} to preview this ${kindNoun}.`
 }
-export const MONSTER_SAVE_FAILED_LEGEND = 'Failed save'
-export const MONSTER_SAVE_SUCCESSFUL_LEGEND = 'Successful save'
-export const MONSTER_SAVE_FIRST_FAILURE_LEGEND = 'First failure'
-export const MONSTER_SAVE_SECOND_FAILURE_LEGEND = 'Second failure'
-export const MONSTER_SAVE_REPEAT_ADD_LABEL = 'Repeat save'
-export const MONSTER_SAVE_REPEAT_ELIGIBILITY_LABEL = 'Eligibility note'
-export const MONSTER_SAVE_OUTCOME_DISCLOSURE_LABEL = 'Save outcome'
-export const MONSTER_SAVE_FAILURE_OR_SUCCESS_NOTE_LABEL = 'Rules text'
 export const MONSTER_SAVE_THROW_SECTION_DESCRIPTION =
   'Set the saving throw target and how difficult it is to succeed.'
 export const MONSTER_SAVE_TARGETING_LEGEND = 'Targeting'
-export const MONSTER_SAVE_TARGETING_DESCRIPTION = 'Who makes the savings throw?'
+export const MONSTER_SAVE_TARGETING_DESCRIPTION = 'Who makes the saving throw?'
 export const MONSTER_SAVE_TARGETING_MODE_LABEL = 'Targeting mode'
-export const MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS = 'Selected targets'
-export const MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF = 'Area from self'
+export {
+  STRUCTURED_SAVE_SELECTED_TARGETS_LABEL as MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS,
+  STRUCTURED_SAVE_AREA_FROM_SELF_LABEL as MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF,
+} from '../../lib/forms/mechanics/structured-save-targeting-copy'
 export const MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT =
   'Optional restrictions on which creatures in the area are affected.'
-export const MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL = 'Ability-based'
-export const MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL = 'Spellcasting-based'
+
+export const MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL =
+  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES.ability.label
+export const MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL =
+  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES.spellcasting.label
 export const MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL = 'Use an ability score'
 export const MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL = 'Use a spellcasting ability'
 export const MONSTER_ATTACK_BONUS_SOURCE_ABILITY_HINT =

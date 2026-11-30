@@ -52,3 +52,6 @@ export const SPELL_RANGE_FEET = [10, 15, 30, 60, 90, 120, 150, 300, 500] as cons
 
 /** Spell distance presets in miles. Not an exhaustive spell-range schema. */
 export const SPELL_RANGE_MILES = [1, 500] as const
+
+/** Area geometry dimension presets in feet (radius, length, width, height, side). */
+export const AREA_GEOMETRY_DISTANCE_FEET = [5, 10, 15, 20, 30, 60] as const

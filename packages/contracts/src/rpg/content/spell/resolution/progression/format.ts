@@ -1,3 +1,4 @@
+import { formatSpellLevel } from '../../levels'
 import { formatRollValue } from '../../../../primitives/mechanics/roll'
 import { formatDamageValue } from '../../effects/display'
 import type { SpellResolution } from '../schema'
@@ -90,8 +91,8 @@ function formatLinearTrackLines(
   if (!base) return []
 
   const lines = [
-    `Base at ${spellLevel}${ordinalSuffix(spellLevel)} level: ${formatProgressionBaseValueLabel(resolution, track.reference)}`,
-    `Each slot above ${spellLevel}${ordinalSuffix(spellLevel)}: +${formatResolvedProgressionValue(resolution, track.reference, track.increment)}`,
+    `Base at ${formatSpellLevel(spellLevel)} level: ${formatProgressionBaseValueLabel(resolution, track.reference)}`,
+    `Each slot above ${formatSpellLevel(spellLevel)}: +${formatResolvedProgressionValue(resolution, track.reference, track.increment)}`,
   ]
 
   if (castSlotLevel !== undefined && castSlotLevel > spellLevel) {
@@ -102,21 +103,6 @@ function formatLinearTrackLines(
   }
 
   return lines
-}
-
-function ordinalSuffix(level: number): string {
-  const mod100 = level % 100
-  if (mod100 >= 11 && mod100 <= 13) return 'th'
-  switch (level % 10) {
-    case 1:
-      return 'st'
-    case 2:
-      return 'nd'
-    case 3:
-      return 'rd'
-    default:
-      return 'th'
-  }
 }
 
 export type FormatProgressionTrackOptions = {

@@ -1,19 +1,13 @@
 /* eslint-disable react-refresh/only-export-components -- group builder and shared copy share module */
-import {
-  ABILITY_IDS,
-  DEFAULT_FIXED_SAVE_DC,
-  SAVE_DC_MAX,
-  SAVE_DC_MIN,
-  getAbilityLabel,
-} from '@rpg/contracts'
 import type { GroupConfig } from '@rpg/ui/form'
 import type { ReactNode } from 'react'
 
+import { buildSavingThrowDcSourceKindOptions } from './ability-source-kind-field'
+import { fixedSaveDcField, fixedSaveDcVisibleWhen } from './fixed-save-dc-field'
+import { saveAbilityField } from './save-ability-field'
+import { spellcastingDcSlotField } from './spellcasting-dc-slot-field'
 import {
-  SAVING_THROW_ABILITY_HINT,
-  SAVING_THROW_ABILITY_LABEL,
   SAVING_THROW_DC_SOURCE_LABEL,
-  SAVING_THROW_DC_SOURCE_SPELLCASTING_OPTION_LABEL,
   SAVING_THROW_FAILURE_PLACEHOLDER,
   SAVING_THROW_SECTION_LEGEND,
   SAVING_THROW_SUCCESS_PLACEHOLDER,
@@ -31,16 +25,7 @@ export {
   SAVING_THROW_SECTION_LEGEND,
 } from './saving-throw-field-copy'
 
-function abilityOptions() {
-  return ABILITY_IDS.map((id) => ({ value: id, label: getAbilityLabel(id) }))
-}
-
-function whenKind(kind: 'fixed' | 'spellcasting') {
-  return {
-    dependsOn: ['savingThrow.dcSource.kind'],
-    visibleWhen: (values: Record<string, unknown>) => values['savingThrow.dcSource.kind'] === kind,
-  }
-}
+const DC_SOURCE_KIND_FIELD = 'savingThrow.dcSource.kind'
 
 /** Shared optional saving-throw group. Callers pass the spellcasting ability control. */
 export function savingThrowFieldGroup(input: {
@@ -63,46 +48,27 @@ export function savingThrowFieldGroup(input: {
       {
         kind: 'row',
         fields: [
+          saveAbilityField({ name: 'savingThrow.ability' }),
           {
             type: 'select',
-            name: 'savingThrow.ability',
-            label: SAVING_THROW_ABILITY_LABEL,
-            placeholder: 'Choose',
-            options: abilityOptions(),
-            width: '1/2',
-            hint: SAVING_THROW_ABILITY_HINT,
-            required: true,
-          },
-          {
-            type: 'select',
-            name: 'savingThrow.dcSource.kind',
+            name: DC_SOURCE_KIND_FIELD,
             label: SAVING_THROW_DC_SOURCE_LABEL,
             placeholder: 'Choose',
             width: '1/2',
             required: true,
-            options: [
-              { value: 'fixed', label: 'Fixed' },
-              { value: 'spellcasting', label: SAVING_THROW_DC_SOURCE_SPELLCASTING_OPTION_LABEL },
-            ],
+            options: buildSavingThrowDcSourceKindOptions(),
           },
         ],
       },
-      {
-        type: 'number',
+      fixedSaveDcField({
         name: 'savingThrow.dcSource.dc',
-        label: 'DC',
-        min: SAVE_DC_MIN,
-        max: SAVE_DC_MAX,
-        defaultValue: DEFAULT_FIXED_SAVE_DC,
-        digits: 2,
-        visibility: whenKind('fixed'),
-      },
-      {
-        kind: 'slot',
-        name: 'savingThrow.dcSource.castingAbility',
-        visibility: whenKind('spellcasting'),
+        visibility: fixedSaveDcVisibleWhen(DC_SOURCE_KIND_FIELD),
+      }),
+      spellcastingDcSlotField({
+        slotName: 'savingThrow.dcSource.castingAbility',
+        dcSourceKindFieldName: DC_SOURCE_KIND_FIELD,
         render: input.renderCastingAbility,
-      },
+      }),
       {
         type: 'textarea',
         name: 'savingThrow.targets',

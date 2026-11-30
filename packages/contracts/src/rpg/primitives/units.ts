@@ -83,26 +83,93 @@ export function formatMass(m: Mass): string {
   return `${formatGroupedNumber(m.value)} tons`
 }
 
+export const DISTANCE_UNITS = {
+  in: {
+    label: 'Inches',
+    abbrev: 'in.',
+    counted: { singular: 'inch', plural: 'inches' },
+    adjective: { singular: 'inch', plural: 'inch' },
+  },
+  ft: {
+    label: 'Feet',
+    abbrev: 'ft.',
+    counted: { singular: 'foot', plural: 'feet' },
+    adjective: { singular: 'foot', plural: 'foot' },
+  },
+} as const
+
+export type DistanceUnit = keyof typeof DISTANCE_UNITS
+
+export const DISTANCE_UNIT_IDS = Object.keys(DISTANCE_UNITS) as [DistanceUnit, ...DistanceUnit[]]
+
+export const distanceUnitSchema = z.enum(DISTANCE_UNIT_IDS)
+
 /**
  * A distance. `unit` is a field (not a bare number) to mirror `Weight` and leave
- * room for future units; SRD spell ranges use feet only for now.
+ * room for inches on passage-width fields; movement and area geometry stay feet-only.
  */
 export const distanceSchema = z.object({
   value: z.number().min(0),
-  unit: z.literal('ft'),
+  unit: distanceUnitSchema,
 })
 
 export type Distance = z.infer<typeof distanceSchema>
 
+/** Feet-only distance for movement, reach, range, adjacency, and area geometry. */
+export const feetOnlyDistanceSchema = distanceSchema.extend({
+  unit: z.literal('ft'),
+})
+
+export type FeetOnlyDistance = z.infer<typeof feetOnlyDistanceSchema>
+
 /**
- * A strictly positive distance. Use when zero or negative dimensions are invalid
- * (e.g. area geometry radii, cone length).
+ * A strictly positive feet-only distance (area geometry, emanation radii, etc.).
  */
-export const positiveDistanceSchema = distanceSchema.extend({
-  value: distanceSchema.shape.value.positive(),
+export const positiveDistanceSchema = feetOnlyDistanceSchema.extend({
+  value: feetOnlyDistanceSchema.shape.value.positive(),
 })
 
 export type PositiveDistance = z.infer<typeof positiveDistanceSchema>
+
+/**
+ * A strictly positive distance in feet or inches (minimum passage width on flexible-form, etc.).
+ */
+export const positivePassageDistanceSchema = distanceSchema.extend({
+  value: distanceSchema.shape.value.positive(),
+})
+
+export type PositivePassageDistance = z.infer<typeof positivePassageDistanceSchema>
+
+export function getDistanceUnitLabel(unit: string): string {
+  return DISTANCE_UNITS[unit as DistanceUnit]?.label ?? unit
+}
+
+export function getDistanceUnitAbbrev(unit: string): string {
+  return DISTANCE_UNITS[unit as DistanceUnit]?.abbrev ?? unit
+}
+
+function distanceCountedUnit(distance: Distance, whole: number): string {
+  const forms = DISTANCE_UNITS[distance.unit].counted
+  return whole === 1 ? forms.singular : forms.plural
+}
+
+/** Counted distance text such as “1 inch” or “25 feet”. */
+export function formatDistanceCounted(distance: Distance): string {
+  const whole = distance.value
+  const valueText =
+    whole === Math.floor(whole) ? formatGroupedNumber(whole) : formatFractionalNumber(whole)
+  return `${valueText} ${distanceCountedUnit(distance, whole)}`
+}
+
+/** Adjective distance text such as “1-inch” or “10-foot”. */
+export function formatDistanceAdjective(distance: Distance): string {
+  const whole = distance.value
+  const forms = DISTANCE_UNITS[distance.unit].adjective
+  const unit = whole === 1 ? forms.singular : forms.plural
+  const valueText =
+    whole === Math.floor(whole) ? formatGroupedNumber(whole) : formatFractionalNumber(whole)
+  return `${valueText}-${unit}`
+}
 
 /**
  * Speed units for mount/vehicle travel rates. Mounts typically use feet per round;

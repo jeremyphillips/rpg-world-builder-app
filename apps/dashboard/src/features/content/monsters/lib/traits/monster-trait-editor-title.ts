@@ -2,6 +2,7 @@ import {
   formatMonsterPresetTrait,
   formatMonsterStatBlockSubject,
   getCreatureTraitVocabularyEntry,
+  mergeCreatureTraitTemplateConfig,
   parseMonsterPresetTraitDraftForFormat,
   resolveTraitName,
   type ContentTrait,
@@ -72,12 +73,15 @@ export function templateDerivedName(row: {
   id?: string
   templateId: string
   config?: unknown
+  nameOverride?: string
 }): string {
+  const override = row.nameOverride?.trim()
   return resolveTraitName({
     kind: 'template',
     id: row.id ?? 'row',
     templateId: row.templateId,
-    config: row.config,
+    config: mergeCreatureTraitTemplateConfig(row.templateId, row.config),
+    ...(override ? { nameOverride: override } : {}),
   } as ContentTrait)
 }
 
@@ -93,21 +97,31 @@ export function monsterTraitPreviewBaseName(
   return monsterCustomTraitFallbacks(rows, monsterName).get(row.id) ?? ''
 }
 
+export function presetDerivedTitle(
+  row: { preset: string } & Record<string, unknown>,
+  monsterName: string,
+): string {
+  const vocabularyLabel = getCreatureTraitVocabularyEntry(row.preset)?.label ?? row.preset
+  const parsed = parseMonsterPresetTraitDraftForFormat(row)
+  if (!parsed || parsed.preset === 'spider-climb') {
+    return vocabularyLabel
+  }
+  const formatted = formatMonsterPresetTrait(
+    formatMonsterStatBlockSubject(monsterName),
+    parsed,
+    {} as CreatureMovementDefinition,
+  )
+  return formatted?.name ?? vocabularyLabel
+}
+
 export function monsterTraitResolvedTitle(row: unknown, monsterName: string): string {
   if (isTemplateRow(row)) {
     return templateDerivedName(row)
   }
   if (isPresetRow(row)) {
-    const parsed = parseMonsterPresetTraitDraftForFormat(row)
-    if (!parsed || parsed.preset === 'spider-climb') {
-      return getCreatureTraitVocabularyEntry(row.preset)?.label ?? row.preset
-    }
-    const formatted = formatMonsterPresetTrait(
-      formatMonsterStatBlockSubject(monsterName),
-      parsed,
-      {} as CreatureMovementDefinition,
-    )
-    return formatted?.name ?? row.preset
+    const override = storedText(isRecord(row) ? row.nameOverride : undefined)
+    if (override) return override
+    return presetDerivedTitle(row, monsterName)
   }
   return storedText(isRecord(row) ? row.name : undefined)
 }

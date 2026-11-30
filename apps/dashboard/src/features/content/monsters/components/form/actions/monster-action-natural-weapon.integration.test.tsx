@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 
+import { makeContentFormCtx } from '../../../../lib/fixtures/content-form-ctx'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { monsterFormTestValues } from '../../../lib/monster-form-test-values'
 import {
@@ -13,6 +14,8 @@ import {
   monsterToFormValues,
   type MonsterFormValues,
 } from '../../../lib/monster-form-values'
+import { normalizeMonsterFormValues } from '../../../lib/normalize-monster-form-values'
+import { resolveActionStatBlockRulesFacingForForm } from '../../../lib/presentation/resolve-action-stat-block-rules-facing-for-form'
 import { createMonsterActionFromAcquisition } from '../../../lib/actions/acquisition/monster-action-acquisition'
 import type { MonsterActionDraftRow } from '../../../lib/actions/monster-action-presets'
 import { MonsterActionSections } from './action-sections'
@@ -50,9 +53,11 @@ function valuesWith(actions: MonsterActionDraftRow[]): MonsterFormValues {
 function Host({
   values,
   formRef,
+  formCtx,
 }: {
   values: MonsterFormValues
   formRef?: { current: UseFormReturn<MonsterFormValues> | null }
+  formCtx?: ContentFormCtx
 }) {
   const form = useForm<MonsterFormValues>({
     defaultValues: values,
@@ -60,9 +65,10 @@ function Host({
   useEffect(() => {
     if (formRef) formRef.current = form
   })
+  const resolvedCtx = formCtx ?? ctx
   return (
     <FormProvider {...form}>
-      <MonsterActionSections ctx={ctx} />
+      <MonsterActionSections ctx={resolvedCtx} />
     </FormProvider>
   )
 }
@@ -309,5 +315,214 @@ describe('natural weapon action round trip', () => {
     await user.click(screen.getByRole('button', { name: /Gore/i }))
     expect(screen.queryByRole('button', { name: 'Change Type' })).not.toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Type' })).toBeInTheDocument()
+  })
+})
+
+describe('form value lifecycle (reproduce-mounted)', () => {
+  const rulesCtx = {
+    ...makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' }),
+    damageTypeVocabulary: buildSeedDamageTypeVocabulary(),
+  } as ContentFormCtx
+
+  it('commits default die size when natural-weapon count is entered without opening die size', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const slam: MonsterActionDraftRow = {
+      id: 'slam',
+      kind: 'natural-weapon',
+      name: 'Slam',
+      mode: 'melee',
+      reach: 5,
+      damageType: 'bludgeoning',
+    }
+
+    render(
+      <Host
+        values={monsterFormTestValues({
+          name: 'Scout',
+          challengeRating: '1',
+          actions: [slam],
+        })}
+        formRef={formRef}
+        formCtx={rulesCtx}
+      />,
+    )
+
+    const countField = await screen.findByLabelText('Number of dice')
+    await user.clear(countField)
+    await user.type(countField, '2')
+
+    await waitFor(() => {
+      expect(formRef.current?.getValues('actions.0.damage')).toEqual({
+        dice: { count: 2, faces: 6 },
+      })
+    })
+
+    const values = formRef.current!.getValues()
+    const preview = resolveActionStatBlockRulesFacingForForm({
+      values,
+      ctx: rulesCtx,
+      actionId: 'slam',
+      section: 'actions',
+    })
+    expect(preview.status).toBe('ready')
+
+    const prepared = normalizeMonsterFormValues(values, {
+      intent: 'publish',
+      mode: 'create',
+    })
+    const action = (prepared.actions as Record<string, unknown>[])[0]
+    expect(action?.damage).toEqual({ dice: { count: 2, faces: 6 } })
+  })
+
+  it('keeps loaded count-only damage partial until the author edits count', () => {
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const slam: MonsterActionDraftRow = {
+      id: 'slam',
+      kind: 'natural-weapon',
+      name: 'Slam',
+      mode: 'melee',
+      reach: 5,
+      damageType: 'bludgeoning',
+      damage: { dice: { count: 2 } },
+    }
+
+    render(
+      <Host
+        values={monsterFormTestValues({
+          name: 'Scout',
+          challengeRating: '1',
+          actions: [slam],
+        })}
+        formRef={formRef}
+        formCtx={rulesCtx}
+      />,
+    )
+
+    const preview = resolveActionStatBlockRulesFacingForForm({
+      values: formRef.current!.getValues(),
+      ctx: rulesCtx,
+      actionId: 'slam',
+      section: 'actions',
+    })
+    expect(preview.status).toBe('incomplete')
+  })
+
+  it('keeps attack preview incomplete when dice are complete but the flat modifier pair is unfinished', async () => {
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const claw: MonsterActionDraftRow = {
+      id: 'claw',
+      kind: 'natural-weapon',
+      name: 'Claw',
+      mode: 'melee',
+      reach: 5,
+      damageType: 'slashing',
+      damage: { dice: { count: 2, faces: 6 } },
+    }
+
+    render(
+      <Host
+        values={monsterFormTestValues({
+          name: 'Bear',
+          challengeRating: '2',
+          actions: [claw],
+        })}
+        formRef={formRef}
+        formCtx={rulesCtx}
+      />,
+    )
+
+    await waitFor(() => expect(screen.getByLabelText('Number of dice')).toBeInTheDocument())
+    act(() => {
+      formRef.current!.setValue('actions.0.damage', {
+        dice: { count: 2, faces: 6 },
+        flatOperator: '+',
+      })
+    })
+
+    await waitFor(() => {
+      expect(formRef.current?.getValues('actions.0.damage')).toMatchObject({
+        dice: { count: 2, faces: 6 },
+        flatOperator: '+',
+      })
+      expect(formRef.current?.getValues('actions.0.damage.flatAmount')).toBeUndefined()
+    })
+
+    const values = formRef.current!.getValues()
+    const preview = resolveActionStatBlockRulesFacingForForm({
+      values,
+      ctx: rulesCtx,
+      actionId: 'claw',
+      section: 'actions',
+    })
+    expect(preview.status).toBe('incomplete')
+
+    const previewPanel = screen.queryByText('Preview')?.closest('.ui-panel')
+    if (previewPanel) {
+      expect(previewPanel.textContent ?? '').not.toMatch(/\+\s*undefined/)
+      expect(previewPanel.textContent ?? '').not.toContain('NaN')
+    }
+
+    const prepared = normalizeMonsterFormValues(values, { intent: 'publish', mode: 'create' })
+    expect((prepared.actions as Record<string, unknown>[])[0]?.damage).toEqual({
+      dice: { count: 2, faces: 6 },
+      flatOperator: '+',
+    })
+  })
+
+  it('keeps a partial on-hit damage roll when only dice count is authored', async () => {
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(
+      <Host
+        formRef={formRef}
+        formCtx={rulesCtx}
+        values={monsterFormTestValues({
+          name: 'Scorpion',
+          challengeRating: '1',
+          actions: [
+            {
+              id: 'sting',
+              kind: 'natural-weapon',
+              name: 'Sting',
+              mode: 'melee',
+              reach: 10,
+              damageType: 'piercing',
+              damage: { dice: { count: 1, faces: 6 } },
+              onHit: {
+                effects: [{ kind: 'damage', damageType: 'poison', roll: { dice: { count: 2 } } }],
+              },
+            },
+          ],
+        })}
+      />,
+    )
+
+    await waitFor(() => {
+      const effect = formRef.current?.getValues('actions.0.onHit.effects.0')
+      expect(effect).toMatchObject({
+        kind: 'damage',
+        roll: { dice: { count: 2 } },
+      })
+      if (effect?.kind === 'damage') {
+        expect(effect.roll?.dice?.faces).toBeUndefined()
+      }
+    })
+
+    const values = formRef.current!.getValues()
+    const prepared = normalizeMonsterFormValues(values, {
+      intent: 'publish',
+      mode: 'create',
+    })
+    const effect = (
+      (prepared.actions as Record<string, unknown>[])[0]?.onHit as {
+        effects?: Record<string, unknown>[]
+      }
+    )?.effects?.[0]
+    expect(effect).toMatchObject({
+      kind: 'damage',
+      damageType: 'poison',
+      roll: { dice: { count: 2 } },
+    })
+    expect(() => buildMonsterInput(values, undefined, 'publish')).toThrow()
   })
 })

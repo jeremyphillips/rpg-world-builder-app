@@ -18,6 +18,12 @@ const difficultyOptions = [
   { value: 'dangerous', label: 'Dangerous' },
 ]
 
+const rollTargetOptions = [
+  { value: 'attack', label: 'Attack rolls' },
+  { value: 'ability-check', label: 'Ability checks' },
+  { value: 'saving-throw', label: 'Saving throws' },
+]
+
 describe('ChipsField', () => {
   it('renders label and all options', () => {
     render(
@@ -121,6 +127,79 @@ describe('ChipsField', () => {
       'aria-checked',
       'false',
     )
+  })
+
+  describe('collectiveSelection', () => {
+    const collective = { label: 'All D20 Tests' }
+
+    it('renders the collective chip alongside ordinary options', () => {
+      render(
+        <ChipsField
+          id="roll-targets"
+          label="Disadvantage on"
+          options={rollTargetOptions}
+          collectiveSelection={collective}
+          multiple
+          value={['attack']}
+        />,
+      )
+      expect(screen.getByRole('checkbox', { name: 'All D20 Tests' })).toBeInTheDocument()
+    })
+
+    it('shows the collective chip when every option is persisted', () => {
+      render(
+        <ChipsField
+          id="roll-targets"
+          label="Disadvantage on"
+          options={rollTargetOptions}
+          collectiveSelection={collective}
+          multiple
+          value={['attack', 'ability-check', 'saving-throw']}
+        />,
+      )
+      expect(screen.getByRole('checkbox', { name: 'All D20 Tests' })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      )
+      expect(screen.queryByRole('checkbox', { name: 'Attack rolls' })).toHaveAttribute(
+        'aria-checked',
+        'false',
+      )
+    })
+
+    it('persists all option values when the collective chip is selected', async () => {
+      const onChange = vi.fn()
+      render(
+        <ChipsField
+          id="roll-targets"
+          label="Disadvantage on"
+          options={rollTargetOptions}
+          collectiveSelection={collective}
+          multiple
+          value={['attack']}
+          onChange={onChange}
+        />,
+      )
+      await userEvent.click(screen.getByRole('checkbox', { name: 'All D20 Tests' }))
+      expect(onChange).toHaveBeenCalledWith(['attack', 'ability-check', 'saving-throw'])
+    })
+
+    it('clears the selection when the collective chip is deselected after a full set', async () => {
+      const onChange = vi.fn()
+      render(
+        <ChipsField
+          id="roll-targets"
+          label="Disadvantage on"
+          options={rollTargetOptions}
+          collectiveSelection={collective}
+          multiple
+          value={['attack', 'ability-check', 'saving-throw']}
+          onChange={onChange}
+        />,
+      )
+      await userEvent.click(screen.getByRole('checkbox', { name: 'All D20 Tests' }))
+      expect(onChange).toHaveBeenCalledWith([])
+    })
   })
 
   it('calls onChange with added value on click (multi)', async () => {

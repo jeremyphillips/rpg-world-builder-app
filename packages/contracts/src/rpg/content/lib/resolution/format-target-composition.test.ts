@@ -6,6 +6,7 @@ import {
   formatTargetHeadNoun,
   formatTargetQualifyingClauses,
   formatTargetSightPhrase,
+  resolutionTargetCountInlineSelectOptions,
   resolutionTargetCountSelectOptions,
 } from './format-target-composition'
 
@@ -13,6 +14,14 @@ const withinFive = { kind: 'distance' as const, distance: { value: 5, unit: 'ft'
 const withinThirty = { kind: 'distance' as const, distance: { value: 30, unit: 'ft' as const } }
 
 describe('resolution target count select options', () => {
+  it('lists inline sentence options in lowercase words', () => {
+    expect(resolutionTargetCountInlineSelectOptions().slice(0, 3)).toEqual([
+      { value: 1, label: 'one' },
+      { value: 2, label: 'two' },
+      { value: 3, label: 'three' },
+    ])
+  })
+
   it('lists one through ten as word labels', () => {
     expect(resolutionTargetCountSelectOptions()).toEqual([
       { value: 1, label: 'One' },

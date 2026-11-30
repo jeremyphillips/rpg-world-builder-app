@@ -31,7 +31,7 @@ Skeleton, Knight, Mage, and Lich have no descriptive trait presets in the seed s
 
 275 + 15 + 36 = 326. The remaining rows are pending or custom.
 
-Phase 1 is 18 preset ids. `spider-climb` stays field-free; Swarm of Insects now uses that preset with a conditional sentence driven by `movementModeAvailability` (see [Movement alternative](#movement-alternative-shipped)). `lightning-absorption` stays the shipped field-free preset. Fire Absorption and Acid Absorption are separate approved ids.
+Phase 1 is 17 preset ids. `spider-climb` stays field-free; Swarm of Insects now uses that preset with a conditional sentence driven by `movementModeAvailability` (see [Movement alternative](#movement-alternative-shipped)). `fire-absorption` and `lightning-absorption` are retired fixed ids; use configurable `damage-absorption` (damage-type field) instead. `acid-absorption` is retired; use `damage-absorption` with damage type Acid and **Negate triggering damage** enabled.
 
 ## Ownership
 
@@ -64,17 +64,17 @@ Species and defined-form movement overrides do not gain `movementAlternative` in
 
 ## Exposure, roll effects, and deferred mechanics
 
-**Status: documented / blocked** — no roll consumer, no environmental illumination or sunlight-as-state vocabulary beyond the existing `in-sunlight` circumstance on stored grants.
+**Status: documented / blocked** — play-time roll evaluation is still missing. Authoring stores `in-light` circumstances with the shared `light-exposure` primitive (`sunlight` or `illumination` level); trait sentences and grants read that payload at format time.
 
-| Concern                                                  | Owner (when built)                                           | Status                                                                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Place illumination + sunlight exposure                   | Shared environmental state + `creature-effect` circumstances | **Proposed** — not `in-bright-light` yet                                                                   |
-| Trait roll disadvantage in play                          | `creatureRollAdjustmentSchema` + shared roll consumer        | **Blocked** — grants persist; Sunlight Sensitivity template grant now matches attack + ability-check prose |
-| Spell resolution emitting advantage/disadvantage         | Spell `resolution` effects                                   | **Missing** — spells do not store roll adjustments                                                         |
-| Damage auras (Heat/Fire Aura pulses)                     | Shared aura config                                           | **Deferred**                                                                                               |
-| HP at 0, regeneration execution, bloodied                | `runtime/creature` state                                     | **Blocked**                                                                                                |
-| Encounter instance picking among definition alternatives | Creature-level instance selection                            | **Deferred** — movement alternative renders unresolved                                                     |
-| Shape-shift full stat-block replacement                  | Catalog creature reference + picker                          | **Deferred** — `definedForms` partial overrides only                                                       |
+| Concern                                                  | Owner (when built)                                           | Status                                                                                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Place illumination + sunlight exposure                   | Shared environmental state + `creature-effect` circumstances | **Authoring shipped** — `in-light` + `light-exposure`; runtime state still deferred                    |
+| Trait roll disadvantage in play                          | `creatureRollAdjustmentSchema` + shared roll consumer        | **Blocked** — grants persist; Light Sensitivity template resolves rolls + exposure into grants         |
+| Spell resolution emitting advantage/disadvantage         | Spell `resolution` effects                                   | **Missing** — spells do not store roll adjustments                                                     |
+| Damage auras (Heat/Fire Aura pulses)                     | `damage-aura` configurable preset                            | **Authoring shipped** — emanation timing, audience, and damage fields; fear auras stay separate traits |
+| HP at 0, regeneration execution, bloodied                | `runtime/creature` state                                     | **Blocked**                                                                                            |
+| Encounter instance picking among definition alternatives | Creature-level instance selection                            | **Deferred** — movement alternative renders unresolved                                                 |
+| Shape-shift full stat-block replacement                  | Catalog creature reference + picker                          | **Deferred** — `definedForms` partial overrides only                                                   |
 
 Exposure predicates and continuous vs pulse timing must not grow a trait-local roll engine. Mechanical outliers (Fire Elemental ignition, Gibbering d8 table) stay custom or pending — not `details`.
 
@@ -114,14 +114,14 @@ Menu groups: Environment, Movement, Combat, Form, and General. Custom trait stay
 
 ### Environment
 
-- **Amphibious** (`amphibious`, 31, cosmetic). The {Subject} can breathe air and water. Aboleth, Adult Black Dragon, Adult Bronze Dragon, Adult Gold Dragon, Adult Green Dragon, Ancient Black Dragon, Ancient Bronze Dragon, Ancient Gold Dragon, Ancient Green Dragon, Archelon, Black Dragon Wyrmling, Bronze Dragon Wyrmling, Chuul, Crab, Dragon Turtle, Frog, Giant Crab, Giant Frog, Giant Toad, Gold Dragon Wyrmling, Green Dragon Wyrmling, Green Hag, Kraken, Merfolk Skirmisher, Merrow, Sea Hag, Storm Giant, Young Black Dragon, Young Bronze Dragon, Young Gold Dragon, Young Green Dragon. Limited Amphibiousness is a different trait and is approved below as its own fixed id.
+- **Amphibiousness** (`amphibiousness`, configurable, Environment). Breathes air and water; optional submersion interval (Sahuagin uses 4 hours). Replaces fixed `amphibious` and `limited-amphibiousness`.
 - **Ice Walk** (`ice-walk`, 4, identical). The {Subject} can move across and climb icy surfaces without needing to make an ability check. Additionally, Difficult Terrain composed of ice or snow doesn't cost it extra movement. Adult White Dragon, Ancient White Dragon, White Dragon Wyrmling, Young White Dragon. The SRD noun is “the dragon” on every row.
-- **Sunlight Sensitivity** (`sunlight-sensitivity`, 5, cosmetic). While in sunlight, the {subject} has Disadvantage on ability checks and attack rolls. Drider, Specter, Wight, Wraith, Kobold Warrior. The kobold row matches once the noun is supplied. Light Sensitivity is a different rule and is approved below. Sunlight Weakness is pending a glossary check.
+- **Light Sensitivity** (template `light-sensitivity`, Environment). Configurable exposure (sunlight or illumination level) and roll targets; heading may resolve to Sunlight Sensitivity, Sunlight Weakness, or Light Sensitivity. Replaces preset `sunlight-sensitivity`. Kobold Warrior seeds the template with sunlight and attack + ability checks.
 
 ### Movement
 
 - **Agile** (`agile`, 2, cosmetic). The {Subject} doesn't provoke an Opportunity Attack when it moves out of an enemy's reach. Deer, Rat. This is not Flyby: the trigger is any move, not flying.
-- **Amorphous** (`amorphous`, 4, cosmetic). The {Subject} can move through a space as narrow as 1 inch without expending extra movement to do so. Black Pudding, Gray Ooze, Ochre Jelly, Shadow. Compression on the Octopus is the same sentence under another name. It is approved below as `compression`. Do not rename Amorphous. No name override.
+- **Flexible Form** (`flexible-form`, configurable, Movement). Minimum passage width in inches or feet (default 1 inch). Black Pudding, Gray Ooze, Ochre Jelly, Shadow; Octopus keeps the printed name **Compression** via `nameOverride`. Amorphous is an acquisition alias.
 - **Earth Glide** (`earth-glide`, 2, cosmetic). The {Subject} can burrow through nonmagical, unworked earth and stone. While doing so, it doesn't disturb the material it moves through. Earth Elemental, Xorn.
 - **Flyby** (`flyby`, 7, cosmetic). The {Subject} doesn't provoke an Opportunity Attack when it flies out of an enemy's reach. Flying Snake, Gargoyle, Giant Owl, Giant Wasp, Hippogriff, Owl, Pteranodon.
 - **Incorporeal Movement** (`incorporeal-movement`, 4, cosmetic). The {Subject} can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object. Ghost, Specter, Will-o'-Wisp, Wraith. The damage roll does not vary.
@@ -132,7 +132,7 @@ Menu groups: Environment, Movement, Combat, Form, and General. Custom trait stay
 
 ### Combat
 
-- **Lightning Absorption** (`lightning-absorption`, 2, cosmetic). Whenever the {subject} is subjected to Lightning damage, it regains a number of Hit Points equal to the Lightning damage dealt. Flesh Golem, Shambling Mound. Fire Absorption and Acid Absorption are approved fixed ids below. Acid also negates the damage, so it is not this sentence. They do not become a damage-type field on this id.
+- **Damage absorption (family)** — Shipped as configurable `damage-absorption` (see Phase 2). Retired fixed ids `fire-absorption`, `lightning-absorption`, and `acid-absorption` map to that preset with the matching damage type; Acid uses `negateTriggeringDamage` for the Clay Golem sentence.
 - **Magic Resistance** (`magic-resistance`, 34, cosmetic). The {Subject} has Advantage on saving throws against spells and other magical effects. Archmage, Balor, Barbed Devil, Bearded Devil, Bone Devil, Chain Devil, Clay Golem, Deva, Djinni, Dryad, Efreeti, Erinyes, Flesh Golem, Glabrezu, Hezrou, Horned Devil, Ice Devil, Imp, Iron Golem, Marilith, Mummy Lord, Nalfeshnee, Night Hag, Pit Fiend, Planetar, Pseudodragon, Quasit, Satyr, Solar, Sphinx of Wonder, Stone Golem, Tarrasque, Unicorn, Vrock. Pit Fiend matches; the two-word name is only a subject. Greater Magic Resistance stays custom.
 - **Pack Tactics** (`pack-tactics`, 18, cosmetic). The {Subject} has Advantage on an attack roll against a creature if at least one of its allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition. Baboon, Blood Hawk, Dire Wolf, Giant Rat, Giant Vulture, Hell Hound, Hobgoblin Warrior, Hyena, Kobold Warrior, Lion, Reef Shark, Tough, Tough Boss, Vulture, Warrior Infantry, Werewolf, Winter Wolf, Wolf.
 - **Siege Monster** (`siege-monster`, 4, cosmetic). The {Subject} deals double damage to objects and structures. Earth Elemental, Kraken, Tarrasque, Treant.
@@ -154,7 +154,7 @@ Shipped. Each id is new. None of them overload a phase 1 id. Regeneration is one
 - **Regeneration** (`regeneration`, 4). One preset. Store hit points regained (positive integer, default 10), `regeneratesAtZeroHp` (boolean, default false), and `interruptedByDamageTypes` (damage-type ids, default empty). The printed name is Regeneration. Editor labels, with no hints: “Hit Points regained per turn,” “Regenerates at 0 HP,” and “Damage types that interrupt regeneration.” The first sentence is “{Subject} regains {hitPoints} Hit Points at the start of each of its turns”, plus “if it has at least 1 Hit Point” when regeneration at 0 HP is off. Selected damage types add “If {subject} takes {types} damage, this trait doesn't function on {subject}'s next turn.” Regeneration at 0 HP adds “{Subject} dies only if it starts its turn with 0 Hit Points and doesn't regenerate.” Oni and Shield Guardian are 10 with both flags off. Troll is 15 with regeneration at 0 HP and Acid or Fire. Troll Limb is 5 with the same flags. SRD 5.2 Troll (`srd-2024_troll`): “The troll regains 15 Hit Points at the start of each of its turns. If the troll takes Acid or Fire damage, this trait doesn't function on the troll's next turn. The troll dies only if it starts its turn with 0 Hit Points and doesn't regenerate.”
 - **Water Breathing** (`water-breathing`, 9). The eight ordinary rows are only “can breathe only underwater” (Giant Seahorse, Giant Shark, Hunter Shark, Octopus, Piranha, Reef Shark, Seahorse, Swarm of Piranhas). Giant Octopus adds hold breath for 1 hour outside water. Store an optional duration, same shape as Hold Breath, with no default. Empty duration prints the one sentence. A present duration adds the second. This stays out of phase 1 so `water-breathing` is not born as a field-free id and later grows a field.
 
-Bloodied Fury, Ethereal Sight, Fire Absorption, and Acid Absorption are approved below. They are not extra ids on these shipped presets.
+Bloodied Fury, Ethereal Sight, Fire Absorption, Lightning Absorption, and Acid Absorption are acquisition aliases on configurable `damage-absorption`, not separate preset ids.
 
 ## Wave 1 fixed presets
 
@@ -168,31 +168,26 @@ Shipped. The description is the add-menu line. These traits store no fields. The
 - **Exalted Restoration** (`exalted-restoration`, Form, 3). Reforms instantly in Mount Celestia. Deva, Planetar, Solar. Fixture below.
 - **Fiendish Restoration** (`fiendish-restoration`, Form, 1). Reforms instantly in the Nine Hells. Rakshasa only. The menu line matches Diabolical Restoration. The label carries the name. Spirit Naga stays custom. Fixture below.
 - **Wishes** (`wishes`, General, 2). May know Wish and cast it for others. Djinni and Efreeti. Fixture below.
-- **Compression** (`compression`, Movement, 1). Moves through 1-inch spaces without slowing. Octopus. Same sentence and menu line as Amorphous. The printed name stays Compression.
 - **Blood Frenzy** (`blood-frenzy`, Combat, 1). Advantage against wounded creatures. Sahuagin Warrior.
 - **Bloodied Frenzy** (`bloodied-frenzy`, Combat, 1). Advantage on attacks and saves if Bloodied. Berserker. Not Bloodied Fury.
 - **Beast of Burden** (`beast-of-burden`, General, 1). Carries as if one size larger. Mule.
 - **Jumper** (`jumper`, Movement, 1). Jump distance uses Dexterity. Cat.
 - **Ephemeral** (`ephemeral`, Form, 1). Cannot wear or carry anything. Will-o'-Wisp.
 - **Invisibility** (`invisibility`, Form, 1). Has the Invisible condition. Invisible Stalker. The sentence does not grant the condition.
-- **Light Sensitivity** (`light-sensitivity`, Combat, 1). Disadvantage on attacks in bright light. Cloaker. Not Sunlight Sensitivity.
-- **Limited Amphibiousness** (`limited-amphibiousness`, Environment, 1). Breathes air and water; must submerge. Sahuagin Warrior. The 4 hours stay in the sentence. Not a field on Amphibious.
 - **Blurred Form** (`blurred-form`, Form, 1). Attacks against it have Disadvantage. Steam Mephit, unless it is Incapacitated.
 - **Reactive** (`reactive`, Combat, 1). One Reaction on every turn. Marilith.
 - **Evasion** (`evasion`, Combat, 1). Avoids damage when a Dex save halves it. Assassin. Success is no damage, failure stays half, and it cannot be used while Incapacitated.
 - **Speak with Beasts and Plants** (`speak-with-beasts-and-plants`, Form, 1). Talks with Beasts and Plants. Dryad. No creature-type picker.
 - **Freeze** (`freeze`, Combat, 1). Cold damage temporarily reduces its Speed. Water Elemental. The 20 feet and “until the end of its next turn” stay in the sentence.
-- **Fire Absorption** (`fire-absorption`, Combat, 1). Regains HP from Fire damage. Iron Golem. Fire damage heals and is not negated. Does not replace `lightning-absorption`.
-- **Acid Absorption** (`acid-absorption`, Combat, 1). Acid damage heals it instead. Clay Golem. Acid damage is negated and heals.
-- **Water Form** (`water-form`, Movement, 1). Enters enemy spaces and squeezes through. Water Elemental. Not an Air Form option.
-- **Heat Aura** (`heat-aura`, Combat, 1). Nearby creatures take Fire damage. Remorhaz. End of turn, each creature in 5 feet, 16 (3d10) Fire.
-- **Death Throes** (`death-throes`, Combat, 1). Explodes on death, then reforms. Balor. Fixture below. Not Death Burst or Demonic Restoration.
-- **Mucus Cloud** (`mucus-cloud`, Combat, 1). Underwater cloud curses nearby creatures. Aboleth. Fixture below.
-- **Aberrant Ground** (`aberrant-ground`, Environment, 1). Nearby ground is Difficult Terrain. Gibbering Mouther. 10-foot Emanation.
+- **Damage Absorption** (`damage-absorption`, configurable, Combat). Regains HP from a selected damage type (Fire, Lightning, Acid, …), optionally negating the triggering damage. Replaces `fire-absorption`, `lightning-absorption`, and `acid-absorption`. Store `damageTypeId` and optional `negateTriggeringDamage` (default false; omitted on publish when false). Clay Golem is Acid with negation enabled.
+- **Damage Aura** (`damage-aura`, configurable, Combat). Emanation damage at start or end of turn. Replaces `heat-aura` (aliases Heat Aura, Fire Aura).
+- **Grapple Damage** (`grapple-damage`, configurable, Combat). Damages creatures involved in grappling at the start of each of its turns. Replaces `barbed-hide` (alias Barbed Hide).
+- **Flexible Form** (`flexible-form`, configurable, Movement). Minimum passage width in inches or feet (default 1 inch). Replaces `amorphous` and `compression` (aliases Amorphous, Compression via `nameOverride`).
+- **Elemental Form** (`elemental-form`, configurable, Form). Narrow passage width and occupied-space behavior. Replaces configurable `air-form` and fixed `water-form` (aliases Air Form, Water Form, Fire Form via `nameOverride`).
+- **Death Burst** (`death-burst`, configurable, Combat). Explodes on death with a saving throw and emanation damage (alias Death Throes). Replaces fixed `death-throes`.
+- **Difficult Terrain Aura** (`difficult-terrain-aura`, configurable, Environment). Nearby ground is Difficult Terrain. Replaces `aberrant-ground`. Emanation distance is a required field.
 - **Aura of Authority** (`aura-of-authority`, Combat, 1). Gives itself and allies Advantage on attacks and saves. Hobgoblin Captain. The 10-foot Emanation and the Incapacitated exception stay in the sentence.
-- **Barbed Hide** (`barbed-hide`, Combat, 1). Damages creatures grappling with it. Barbed Devil. 5 (1d10) Piercing at the start of each of its turns.
 - **Fear Aura** (`fear-aura`, Combat, 1). Frightens enemies that start their turn nearby. Pit Fiend. Wisdom DC 21, 20 feet, Frightened until the target’s next turn, unless the fiend is Incapacitated. Success: “The target is immune to this creature's aura for 24 hours.”
-- **Vile Appearance** (`vile-appearance`, Combat, 1). Frightens beasts and humanoids that see it. Sea Hag. Wisdom DC 11, 30 feet, the target must see its true form, Frightened until its next turn. Success: “The target is immune to this creature's Vile Appearance for 24 hours.”
 
 ## Wave 2 configurable presets
 
@@ -223,11 +218,9 @@ No sentence until a direction is chosen. Ghost, `material-to-ethereal`: “{Subj
 
 No sentence until both are set. Green Hag is `animal-and-humanoid` at DC 14. Source: “The hag can mimic animal sounds and humanoid voices. A creature that hears the sounds can tell they are imitations only with a successful DC 14 Wisdom (Insight) check.” Generated keeps that check, including “only.” Raven is `simple-heard` at DC 10. Source: “The raven can mimic simple sounds it has heard, such as a whisper or chitter. A hearer can discern the sounds are imitations with a successful DC 10 Wisdom (Insight) check.” The preview keeps the examples. The option does not. Either sound may use another DC from 1 through 30. Fidelity: subject-policy. The check wording is not merged.
 
-**Air Form** (`air-form`, Movement, 2). Enters occupied spaces and squeezes.
+**Elemental Form** (`elemental-form`, Form). See Wave 2 configurable preset above; passage width, occupy-space scope, and optional `details` for riders such as Fire Form contact damage.
 
-- `space` — label “Can enter”. Select. Required. Default `creature`. Options: “Any creature's space” (`creature`), “An enemy's space” (`enemy`).
-
-The default preview is the Air Elemental sentence. Invisible Stalker uses `enemy`. Both keep the 1-inch clause. Fidelity: subject-policy. Water Form and Fire Form are not options. Fire Form also deals 5 (1d10) Fire on the first entry each turn and stays custom.
+**Flexible Form** (`flexible-form`, Movement). Minimum passage width (`passageWidth`, default 1 inch). Optional `nameOverride` for SRD names such as Amorphous or Compression. Sentence: {Subject} can move through a space as narrow as the configured width without expending extra movement to do so.
 
 **Berserk** (`berserk`, Combat, 2). May lose control when Bloodied.
 
@@ -265,7 +258,7 @@ Each fixture keeps every trigger, number, exception, and outcome. Later referenc
 
 **Wishes.** Djinni source: “The djinni has a 30 percent chance of knowing the Wish spell. If the djinni knows it, the djinni can cast it only on behalf of a non-genie creature who communicates a wish in a way the djinni can understand. If the djinni casts the spell for the creature, the djinni suffers none of the spell's stress. Once the djinni has cast it three times, the djinni can't do so again for 365 days.” Generated: “The djinni has a 30 percent chance of knowing the Wish spell. If it knows it, it can cast it only on behalf of a non-genie creature who communicates a wish in a way it can understand. If it casts the spell for the creature, it suffers none of the spell's stress. Once it has cast it three times, it can't do so again for 365 days.” The repeated name becomes `it`. The spell’s `it` stays. Efreeti is the same paragraph.
 
-**Death Throes.** Balor source: “The balor explodes when it dies. Dexterity Saving Throw: DC 20, each creature in a 30-foot Emanation originating from the balor. Failure: 31 (9d6) Fire damage plus 31 (9d6) Force damage. Success: Half damage. Failure or Success: If the balor dies outside the Abyss, it gains a new body instantly, reviving with all its Hit Points somewhere in the Abyss.” Generated: the same paragraph with the subject. Both damage rolls, the DC, the 30 feet, half damage, and the Abyss revival remain.
+**Death Burst.** Balor source (`death-burst`, `nameOverride` Death Throes): same paragraph as the former Death Throes fixture. Magmin: Dexterity DC 11, 10-foot Emanation, failed 7 (2d6) Fire, success half damage.
 
 **Mucus Cloud.** Aboleth source: “While underwater, the aboleth is surrounded by mucus. Constitution Saving Throw: DC 14, each creature in a 5-foot Emanation originating from the aboleth at the end of the aboleth's turn. Failure: The target is cursed. Until the curse ends, the target's skin becomes slimy, the target can breathe air and water, and it can't regain Hit Points unless it is underwater. While the cursed creature is outside a body of water, the creature takes 6 (1d12) Acid damage at the end of every 10 minutes unless moisture is applied to its skin before those minutes have passed.” Generated: the same paragraph. “The aboleth's turn” becomes “its turn.” The curse, the breathing change, the healing limit, and the Acid damage remain.
 
@@ -279,8 +272,7 @@ Each fixture keeps every trigger, number, exception, and outcome. Later referenc
 
 ### Needs authoring review
 
-- **Death Burst** (5). Dust Mephit: Dexterity DC 10, 5 feet, 5 (2d4) Bludgeoning. Ice Mephit: Constitution DC 10, 5 feet, 5 (2d4) Cold. Magma Mephit: Dexterity DC 11, 5 feet, 7 (2d6) Fire. Steam Mephit: Dexterity DC 10, 5 feet, 5 (2d4) Fire. Magmin: Dexterity DC 11, 10 feet, 7 (2d6) Fire. Success is half damage on each. A creature-named option is not a useful authoring decision, and a save or damage form is a second mechanics framework.
-- **Fire Aura** (4). Azer Sentinel: chosen creatures, 5 feet, 5 (1d10) Fire, skipped while Incapacitated. Salamander: chosen creatures, 5 feet, 7 (2d6) Fire. Balor: each creature, 5 feet, 13 (3d8) Fire. Fire Elemental: each creature, 10 feet, 5 (1d10) Fire, plus ignition. The Open5e token `Hitazard` still needs a glossary check. Same authoring blocker as Death Burst.
+- **Fire Aura** (4). Azer Sentinel: chosen creatures, 5 feet, 5 (1d10) Fire, skipped while Incapacitated. Salamander: chosen creatures, 5 feet, 7 (2d6) Fire. Balor: each creature, 5 feet, 13 (3d8) Fire. Fire Elemental: each creature, 10 feet, 5 (1d10) Fire, plus ignition. The Open5e token `Hitazard` still needs a glossary check. Damage Aura does not cover incapacitated skip or ignition riders.
 - **Corrosive Form** (2). Black Pudding adds 4 (1d8) Acid to a melee hit and eats 2 feet in 1 minute. Gray Ooze has no splash and eats 2 inches in 1 round. Weapon destruction matches. A selector would only choose which full procedure to paste.
 - **Vampire Weakness** (2). Forbiddance, 20 Acid, and 20 Radiant match. The stake clause does not: the vampire is Paralyzed in its resting place until the weapon is removed; the spawn is destroyed. The body is a headed list. A preset cannot render that list yet. Splitting a plain string on blank lines is not the contract.
 - **Gibbering** (1, Gibbering Mouther). Wisdom DC 10, 20 feet, and a d8 list of outcomes. Pending the same list rendering.
@@ -362,7 +354,7 @@ Four labels:
 | Preset               | Granted                                                                                                           | Activation                                                                                       | Build advisory                                                                     |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | Agile                | No Opportunity Attack when it moves out of reach                                                                  | That move                                                                                        | None. “Moves” is any movement. Deer walks 50. Rat walks 20 and climbs 20.          |
-| Amorphous            | Squeeze through a 1-inch space without extra movement                                                             | None                                                                                             | None                                                                               |
+| Flexible Form        | Squeeze through the configured minimum width without extra movement                                               | None                                                                                             | None                                                                               |
 | Amphibious           | Breathe air and water                                                                                             | None                                                                                             | None. A Swim Speed on many of these creatures is thematic.                         |
 | Immutable Form       | Cannot shape-shift                                                                                                | None                                                                                             | None                                                                               |
 | Incorporeal Movement | Move through creatures and objects as difficult terrain, then 5 (1d10) Force if it ends the turn inside an object | Ending the turn inside an object                                                                 | None. A fly or walk speed is not named.                                            |

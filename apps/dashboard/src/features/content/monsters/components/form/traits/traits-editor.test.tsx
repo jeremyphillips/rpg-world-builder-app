@@ -8,7 +8,11 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 
+import { prepareMonsterTraitDraftRow } from '../../../../facing/adapters/monster-trait-draft.adapter'
+import { resolveMonsterTraitDraftFacing } from '../../../../facing/domains/trait/resolve-trait-facing'
 import { makeContentFormCtx } from '../../../../lib/fixtures/content-form-ctx'
+import { buildMonsterInput, monsterToFormValues } from '../../../lib/monster-form-values'
+import { normalizeMonsterFormValues } from '../../../lib/normalize-monster-form-values'
 import { serializeContentFormInput } from '../../../../lib/forms/registry/content-form-serialize-input.lib'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import {
@@ -16,6 +20,7 @@ import {
   type MonsterFormValues,
 } from '../../../lib/monster-form-values'
 import { monsterFormDef } from '../../../lib/monster-form-def'
+import { resolveTraitStatBlockRulesFacingForFormRow } from '../../../lib/presentation/resolve-trait-stat-block-rules-facing'
 import { MonsterTraitsEditor } from './traits-editor'
 
 function Host({
@@ -173,6 +178,22 @@ describe('MonsterTraitsEditor', () => {
     expect(screen.queryByRole('menuitem', { name: /^Truesight$/i })).not.toBeInTheDocument()
   })
 
+  it('finds damage absorption from the Fire Absorption alias', async () => {
+    const user = userEvent.setup()
+    render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.type(screen.getByRole('searchbox', { name: 'Search traits…' }), 'Fire Absorption')
+    expect(screen.getByRole('menuitem', { name: /Damage Absorption/ })).toBeInTheDocument()
+  })
+
+  it('finds light sensitivity template from the Sunlight Weakness alias', async () => {
+    const user = userEvent.setup()
+    render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.type(screen.getByRole('searchbox', { name: 'Search traits…' }), 'Sunlight Weakness')
+    expect(screen.getByRole('menuitem', { name: /Light Sensitivity/ })).toBeInTheDocument()
+  })
+
   it('finds Flyby from its discovery description', async () => {
     const user = userEvent.setup()
     render(<Host />)
@@ -197,21 +218,6 @@ describe('MonsterTraitsEditor', () => {
     expect(screen.queryByText('Preview')).not.toBeInTheDocument()
   })
 
-  it('shows guidance when trait preview is not ready', () => {
-    const values = resolveMonsterCreateDefaultValues()
-    values.traits = [
-      {
-        kind: 'template',
-        id: 'lr',
-        templateId: 'legendary-resistance',
-        config: { uses: {} },
-      },
-    ]
-    render(<Host values={values} />)
-    const preview = screen.getByText('Preview').closest('.ui-panel')
-    expect(preview).toHaveTextContent('Complete trait configuration to preview rules text.')
-  })
-
   it('previews legendary resistance with the stat-block heading when lair is enabled', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.name = 'Lich'
@@ -230,6 +236,181 @@ describe('MonsterTraitsEditor', () => {
     expect(preview).toHaveTextContent('fails a saving throw')
     const listRow = screen.getByRole('button', { current: true })
     expect(listRow).toHaveTextContent('Legendary Resistance (4/Day)')
+  })
+
+  it('lists kobold seed light sensitivity as Sunlight Sensitivity with hydrated roll targets', async () => {
+    const seed = getMonsterBySlug('srd-cc-5.2.1', 'kobold-warrior')
+    const values = monsterFormDef.toFormValues(seed) as MonsterFormValues
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(
+      <Host
+        values={values}
+        formRef={formRef}
+        formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })}
+      />,
+    )
+    const user = userEvent.setup()
+    await user.click(screen.getAllByRole('button', { name: /Sunlight Sensitivity/ })[0]!)
+    expect(
+      screen.getByRole('button', { name: /Sunlight Sensitivity/, current: true }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^light-sensitivity$/i })).not.toBeInTheDocument()
+    const lightRow = formRef.current?.getValues('traits.1')
+    expect(lightRow).toMatchObject({
+      id: 'light-sensitivity',
+      templateId: 'light-sensitivity',
+      config: { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] },
+    })
+    const preview = screen.getByText('Preview').closest('.ui-panel')
+    expect(preview).toHaveTextContent('Sunlight Sensitivity')
+    expect(preview).toHaveTextContent(/sunlight/)
+  })
+
+  it('selects all unrestricted roll targets when the D20 Tests chip is chosen', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const values = resolveMonsterCreateDefaultValues()
+    values.name = 'Shadow'
+    values.traits = [
+      {
+        kind: 'template',
+        id: 'ls',
+        templateId: 'light-sensitivity',
+        config: { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] },
+      },
+    ]
+    render(
+      <Host
+        values={values}
+        formRef={formRef}
+        formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })}
+      />,
+    )
+    await user.click(screen.getAllByRole('button', { name: /Sunlight Sensitivity/ })[0]!)
+    expect(screen.getByText('All D20 Tests')).toBeInTheDocument()
+    await user.click(screen.getByText('All D20 Tests'))
+    await waitFor(() => {
+      expect(formRef.current?.getValues('traits.0.config.rollTargets')).toEqual([
+        'attack',
+        'ability-check',
+        'saving-throw',
+      ])
+    })
+    const preview = screen.getByText('Preview').closest('.ui-panel')
+    expect(preview).toHaveTextContent(/D20 Tests/i)
+  })
+
+  it('round-trips kobold light sensitivity through publish input and back to form values', () => {
+    const seed = getMonsterBySlug('srd-cc-5.2.1', 'kobold-warrior')
+    const values = monsterFormDef.toFormValues(seed) as MonsterFormValues
+    const published = buildMonsterInput(values, undefined, 'publish')
+    const roundTrip = monsterToFormValues({
+      ...seed,
+      traits: published.traits,
+    }) as MonsterFormValues
+    const light = roundTrip.traits?.find(
+      (trait) => 'templateId' in trait && trait.templateId === 'light-sensitivity',
+    )
+    expect(light).toMatchObject({
+      templateId: 'light-sensitivity',
+      config: { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] },
+    })
+    expect(light).toBeDefined()
+    const facing = resolveTraitStatBlockRulesFacingForFormRow({
+      row: light!,
+      monster: { name: 'Kobold Warrior', movement: [{ mode: 'walk', feet: 30 }] },
+    })
+    expect(facing?.proseText).toContain('sunlight')
+    expect(facing?.proseText).toContain('attack rolls')
+  })
+
+  it('previews grapple damage and damage absorption from the add menu without unsupported preview errors', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(<Host formRef={formRef} />)
+
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.click(screen.getByRole('menuitem', { name: /Grapple Damage/ }))
+
+    let preview = screen.getByText('Preview').closest('.ui-panel')
+    expect(preview).toBeInTheDocument()
+    expect(preview).not.toHaveTextContent(/unsupported/i)
+
+    const countField = await screen.findByLabelText('Number of dice')
+    await user.clear(countField)
+    await user.type(countField, '2')
+    await user.click(screen.getByRole('combobox', { name: 'Damage type' }))
+    const damageTypeSearch = screen.getByRole('searchbox', { name: /search damage types/i })
+    await user.type(damageTypeSearch, 'fire')
+    await user.click(screen.getByRole('option', { name: 'Fire' }))
+
+    await waitFor(() => {
+      preview = screen.getByText('Preview').closest('.ui-panel')
+      expect(preview).toHaveTextContent('Fire damage')
+      expect(preview).toHaveTextContent(/start of each of its turns/i)
+    })
+    expect(preview).not.toHaveTextContent(/unsupported/i)
+    expect(formRef.current?.getValues('traits.0')).toMatchObject({
+      preset: 'grapple-damage',
+      relationships: ['grappling', 'grappled-by'],
+      damageTypeId: 'fire',
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.click(screen.getByRole('menuitem', { name: /Damage Absorption/ }))
+
+    preview = screen.getByText('Preview').closest('.ui-panel')
+    expect(preview).not.toHaveTextContent(/unsupported/i)
+
+    const damageTypeFields = screen.getAllByRole('combobox', { name: 'Damage type' })
+    await user.click(damageTypeFields.at(-1)!)
+    const fireSearch = screen.getByRole('searchbox', { name: /search damage types/i })
+    await user.type(fireSearch, 'fire')
+    await user.click(screen.getByRole('option', { name: 'Fire' }))
+
+    await waitFor(() => {
+      preview = screen.getByText('Preview').closest('.ui-panel')
+      expect(preview).toHaveTextContent('Fire damage')
+      expect(preview).toHaveTextContent('Hit Points')
+    })
+    expect(preview).not.toHaveTextContent(/unsupported/i)
+  })
+
+  it('previews damage absorption and damage aura when required fields are set', () => {
+    const ctx = makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })
+    const absorbValues = resolveMonsterCreateDefaultValues()
+    absorbValues.name = 'Phoenix'
+    absorbValues.traits = [{ id: 'absorb', preset: 'damage-absorption', damageTypeId: 'fire' }]
+    const { unmount } = render(<Host values={absorbValues} formCtx={ctx} />)
+    let preview = screen.getByText('Preview').closest('.ui-panel')
+    expect(preview).toHaveTextContent('Fire damage')
+    expect(preview).toHaveTextContent('Hit Points')
+    unmount()
+
+    const auraValues = resolveMonsterCreateDefaultValues()
+    auraValues.name = 'Remorhaz'
+    auraValues.traits = [
+      {
+        id: 'aura',
+        preset: 'damage-aura',
+        emanationFeet: 5,
+        timing: 'end',
+        affected: 'each',
+        damageRoll: { dice: { count: 3, faces: 10 } },
+        damageTypeId: 'fire',
+      },
+    ]
+    render(<Host values={auraValues} formCtx={ctx} />)
+    preview = screen.getByText('Preview').closest('.ui-panel')
+    expect(preview).toHaveTextContent('Fire damage')
+    expect(preview).toHaveTextContent(/Emanation/i)
+  })
+
+  it('rejects publishing damage absorption without a damage type', () => {
+    const values = resolveMonsterCreateDefaultValues()
+    values.name = 'Phoenix'
+    values.traits = [{ id: 'absorb', preset: 'damage-absorption' }]
+    expect(() => buildMonsterInput(values, undefined, 'publish')).toThrow()
   })
 
   it('previews a template trait and offers supplemental details only', () => {
@@ -252,8 +433,7 @@ describe('MonsterTraitsEditor', () => {
     expect(
       screen.queryByRole('switch', { name: 'Override generated name and description' }),
     ).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Add custom name' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Edit name' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit name' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add details' })).toBeInTheDocument()
   })
 
@@ -284,7 +464,10 @@ describe('MonsterTraitsEditor', () => {
         screen.queryByText(/Tunneler uses half the creature's Burrow Speed/),
       ).not.toBeInTheDocument()
     })
-    expect(formRef.current?.getValues('traits.1')).toEqual({ id: 'tunnel', preset: 'tunneler' })
+    expect(formRef.current?.getValues('traits.1')).toMatchObject({
+      id: 'tunnel',
+      preset: 'tunneler',
+    })
 
     await user.click(screen.getByRole('button', { name: /Note/ }))
     expect(screen.queryByText('Preview')).not.toBeInTheDocument()
@@ -388,5 +571,123 @@ describe('MonsterTraitsEditor', () => {
     expect(screen.getByRole('button', { name: /^Regeneration/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remove Acid' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remove Fire' })).toBeInTheDocument()
+  })
+})
+
+describe('form value lifecycle (reproduce-mounted)', () => {
+  const traitFacingHost = {
+    name: 'Owl',
+    movement: [{ mode: 'walk' as const, feet: 30 as const }],
+  }
+
+  function lifecycleFormCtx(): ContentFormCtx {
+    return {
+      ...makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' }),
+      damageTypeVocabulary: buildSeedDamageTypeVocabulary(),
+    }
+  }
+
+  it('keeps programmatic count-only rolls partial until the author edits count', () => {
+    const values = resolveMonsterCreateDefaultValues()
+    values.traits = [
+      {
+        id: 'g',
+        preset: 'grapple-damage',
+        relationships: ['grappling'],
+        damageTypeId: 'fire',
+        damageRoll: { dice: { count: 2 } },
+      },
+    ]
+    const facing = resolveMonsterTraitDraftFacing({
+      row: prepareMonsterTraitDraftRow(values.traits[0]) as Record<string, unknown>,
+      monster: traitFacingHost,
+    })
+    expect(facing.status).toBe('incomplete')
+  })
+})
+
+describe('die size default commit (remediation)', () => {
+  const traitFacingHost = {
+    name: 'Owl',
+    movement: [{ mode: 'walk' as const, feet: 30 as const }],
+  }
+
+  function lifecycleFormCtx(): ContentFormCtx {
+    return {
+      ...makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' }),
+      damageTypeVocabulary: buildSeedDamageTypeVocabulary(),
+    }
+  }
+
+  it('finishes grapple damage preview after count entry without opening die size', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(<Host formRef={formRef} formCtx={lifecycleFormCtx()} />)
+
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.click(screen.getByRole('menuitem', { name: /Grapple Damage/ }))
+
+    const countField = await screen.findByLabelText('Number of dice')
+    await user.clear(countField)
+    await user.type(countField, '2')
+    await user.click(screen.getByRole('combobox', { name: 'Damage type' }))
+    await user.type(screen.getByRole('searchbox', { name: /search damage types/i }), 'fire')
+    await user.click(screen.getByRole('option', { name: 'Fire' }))
+
+    await waitFor(() => {
+      expect(formRef.current?.getValues('traits.0.damageRoll')).toEqual({
+        dice: { count: 2, faces: 6 },
+      })
+    })
+
+    const facing = resolveMonsterTraitDraftFacing({
+      row: prepareMonsterTraitDraftRow(formRef.current!.getValues('traits.0')) as Record<
+        string,
+        unknown
+      >,
+      monster: traitFacingHost,
+    })
+    expect(facing.status).toBe('ready')
+
+    const preview = screen.getByText('Preview').closest('.ui-panel')
+    expect(preview).toHaveTextContent('Fire damage')
+    expect(preview?.textContent ?? '').toMatch(/2d6/i)
+  })
+
+  it('finishes damage aura preview when only dice count is entered', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const auraValues = resolveMonsterCreateDefaultValues()
+    auraValues.name = 'Remorhaz'
+    auraValues.traits = [
+      {
+        id: 'aura',
+        preset: 'damage-aura',
+        emanationFeet: 5,
+        timing: 'end',
+        affected: 'each',
+        damageTypeId: 'fire',
+      },
+    ]
+    render(<Host formRef={formRef} values={auraValues} formCtx={lifecycleFormCtx()} />)
+
+    const countField = await screen.findByLabelText('Number of dice')
+    await user.clear(countField)
+    await user.type(countField, '3')
+
+    await waitFor(() => {
+      expect(formRef.current?.getValues('traits.0.damageRoll')).toEqual({
+        dice: { count: 3, faces: 6 },
+      })
+    })
+
+    const facing = resolveMonsterTraitDraftFacing({
+      row: prepareMonsterTraitDraftRow(formRef.current!.getValues('traits.0')) as Record<
+        string,
+        unknown
+      >,
+      monster: traitFacingHost,
+    })
+    expect(facing.status).toBe('ready')
   })
 })

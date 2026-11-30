@@ -92,8 +92,8 @@
       },
       {
         "kind": "template",
-        "id": "sunlight-sensitivity",
-        "templateId": "sunlight-sensitivity",
+        "id": "light-sensitivity",
+        "templateId": "light-sensitivity",
         "provenance": {
           "excerpt": {
             "documentId": "srd-5.2.1",

@@ -56,7 +56,7 @@ const SHARED_TEMPLATE_IDS = [
   'legendary-resistance',
   'magic-resistance',
   'pack-tactics',
-  'sunlight-sensitivity',
+  'light-sensitivity',
 ] as const
 
 describe('creature trait template form fields', () => {
@@ -123,6 +123,24 @@ describe('shared template facing grammar', () => {
     expect(player).toBe('You have Darkvision with a range of 60 feet.')
     const strings = collectFormStrings(creatureTraitTemplateFields())
     expect(strings.join('\n')).not.toContain(player)
+  })
+})
+
+describe('light sensitivity roll targets', () => {
+  it('uses the same declarative chips field for species and monster hosts', () => {
+    const species = assembleCreatureTraitTemplateFields({
+      templateId: 'light-sensitivity',
+      host: 'species',
+    }).find((field) => 'name' in field && field.name === 'config.rollTargets')
+    const monster = assembleCreatureTraitTemplateFields({
+      templateId: 'light-sensitivity',
+      host: 'monster',
+    }).find((field) => 'name' in field && field.name === 'config.rollTargets')
+    expect(species).toEqual(monster)
+    expect(species).toMatchObject({
+      type: 'chips',
+      collectiveSelection: { label: 'All D20 Tests' },
+    })
   })
 })
 

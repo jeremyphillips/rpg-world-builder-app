@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  isCompleteAuthoringRoll,
   joinSignedRollFlat,
   normalizeRollFormValue,
+  persistAuthoringRollDraft,
   rollToFormShape,
   splitSignedRollFlat,
   type RollFormShape,
@@ -22,6 +24,23 @@ describe('joinSignedRollFlat', () => {
     expect(joinSignedRollFlat('-', 1)).toBe(-1)
     expect(joinSignedRollFlat('+', 0)).toBeUndefined()
     expect(joinSignedRollFlat('+', undefined)).toBeUndefined()
+  })
+})
+
+describe('persistAuthoringRollDraft', () => {
+  it('keeps partial and complete rolls and optional empty override shells', () => {
+    expect(persistAuthoringRollDraft({ dice: { count: 2 } })).toEqual({ dice: { count: 2 } })
+    expect(persistAuthoringRollDraft({ flatOperator: '+', flatAmount: 1 })).toEqual({ flat: 1 })
+    expect(persistAuthoringRollDraft({}, { keepEmptyObject: true })).toEqual({})
+    expect(persistAuthoringRollDraft({})).toBeUndefined()
+  })
+})
+
+describe('isCompleteAuthoringRoll', () => {
+  it('distinguishes complete rolls from partial and empty authoring', () => {
+    expect(isCompleteAuthoringRoll({ dice: { count: 1, faces: 6 } })).toBe(true)
+    expect(isCompleteAuthoringRoll({ dice: { count: 1 } })).toBe(false)
+    expect(isCompleteAuthoringRoll({})).toBe(false)
   })
 })
 
@@ -63,15 +82,17 @@ describe('normalizeRollFormValue', () => {
     })
   })
 
-  it('rejects invalid die faces', () => {
+  it('keeps partial dice when faces are invalid', () => {
     expect(
       normalizeRollFormValue({
         dice: { count: 1, faces: 7 },
       } as unknown as RollFormShape),
-    ).toBeUndefined()
+    ).toEqual({
+      dice: { count: 1 },
+    })
   })
 
-  it('omits flat when amount is empty or zero', () => {
+  it('keeps incomplete flat atoms instead of collapsing to dice-only', () => {
     expect(
       normalizeRollFormValue({
         dice: { count: 1, faces: 6 },
@@ -79,6 +100,7 @@ describe('normalizeRollFormValue', () => {
       }),
     ).toEqual({
       dice: { count: 1, faces: 6 },
+      flatOperator: '+',
     })
     expect(
       normalizeRollFormValue({
@@ -88,6 +110,8 @@ describe('normalizeRollFormValue', () => {
       }),
     ).toEqual({
       dice: { count: 1, faces: 6 },
+      flatOperator: '+',
+      flatAmount: 0,
     })
   })
 })

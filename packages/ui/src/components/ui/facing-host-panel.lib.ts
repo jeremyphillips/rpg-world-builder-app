@@ -54,11 +54,14 @@ export function facingHostPanelLayout(model: FacingHostPanelModel) {
     model.context,
   )
 
+  const hasGeneratedBody = facingHostPanelHasBody(model)
+
   return {
     title,
     guidance,
     guidanceTone: model.status === 'failed' ? ('failure' as const) : ('neutral' as const),
     showStandaloneGuidance: Boolean(guidance && (model.status !== 'incomplete' || !model.document)),
     hasContent,
+    hasGeneratedBody,
   }
 }

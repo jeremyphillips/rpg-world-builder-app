@@ -8,6 +8,7 @@ import {
   resolveSpellReferenceOutcome,
   isMonsterActionAttackKind,
   isMultiattackUseClause,
+  parseAuthoringRoll,
   monsterActionSectionRows,
   monsterRichTextIsEmpty,
   monsterReferencedActionIds,
@@ -16,6 +17,7 @@ import {
   type FacingReason,
   type Monster,
   type MonsterAction,
+  type MonsterActionDraft,
   type MonsterActionAttackProfile,
   type MonsterBonusAction,
   type MonsterLegendaryAction,
@@ -24,6 +26,7 @@ import {
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { resolveMonsterActionAttackPreviewReason } from '../actions/previews/monster-action-attack-summary'
+import { monsterFormSectionRows } from '../actions/monster-action-section-access'
 import type { MonsterActionSection } from '../actions/references/monster-action-equipment-references'
 import {
   monsterArmorClassRules,
@@ -227,6 +230,28 @@ function incompleteReasonForAction(
   return { code: 'missing-rules-text' }
 }
 
+function rawFormActionRow(
+  values: MonsterFormValues,
+  section: MonsterActionSection,
+  actionId: string,
+): MonsterActionDraft | undefined {
+  return monsterFormSectionRows(values, section).find((row) => row.id === actionId) as
+    | MonsterActionDraft
+    | undefined
+}
+
+function formAttackDamageRollIsComplete(
+  values: MonsterFormValues,
+  section: MonsterActionSection,
+  actionId: string,
+  kind: (typeof MONSTER_ACTION_KINDS)[number],
+): boolean {
+  if (!isMonsterActionAttackKind(kind)) return true
+  const row = rawFormActionRow(values, section, actionId)
+  if (!row || row.kind !== kind || !('damage' in row)) return true
+  return parseAuthoringRoll(row.damage).outcome === 'complete'
+}
+
 function facingHasRulesBody(facing: MonsterActionRulesFacing): boolean {
   if (facing.rulesProse && facing.rulesProse.length > 0) return true
   if (facing.attackLine && facing.attackLine !== MONSTER_UNRESOLVED_CATALOG_REFERENCE) {
@@ -321,19 +346,45 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
     : null
   const headings = actionReferenceHeadings(rows, spellContext)
 
-  const facing = resolveActionStatBlockRulesFacing(
-    action,
-    input.section,
-    derived,
-    'ready',
-    spellContext,
-    headings,
-  )
+  let facing: ReturnType<typeof resolveActionStatBlockRulesFacing>
+  try {
+    facing = resolveActionStatBlockRulesFacing(
+      action,
+      input.section,
+      derived,
+      'ready',
+      spellContext,
+      headings,
+    )
+  } catch (error) {
+    console.error('resolveActionStatBlockRulesFacing failed', {
+      actionId: input.actionId,
+      section: input.section,
+      error,
+    })
+    return { status: 'failed', reason: { code: 'unexpected' } }
+  }
 
   if (!facingHasRulesBody(facing)) {
     return {
       status: 'incomplete',
       reason: incompleteReasonForAction(action, input.values, input.ctx),
+    }
+  }
+
+  const formAction = rawFormActionRow(input.values, input.section, input.actionId)
+  if (
+    formAction &&
+    isMonsterActionAttackKind(formAction.kind) &&
+    !formAttackDamageRollIsComplete(input.values, input.section, input.actionId, formAction.kind)
+  ) {
+    return {
+      status: 'incomplete',
+      reason: resolveMonsterActionAttackPreviewReason({
+        ctx: input.ctx,
+        values: input.values,
+        action: formAction,
+      }),
     }
   }
 
