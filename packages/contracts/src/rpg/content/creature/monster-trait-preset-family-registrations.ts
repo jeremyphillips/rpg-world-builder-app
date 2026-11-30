@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import type { ZodType } from 'zod'
 
 import { GRAPPLE_DAMAGE_RELATIONSHIP_IDS } from '../../vocab/grapple-damage-relationship'
 import {
@@ -6,23 +6,22 @@ import {
   type DefineFamilyInput,
   type PresetFamilyHandle,
 } from '../preset-family/define-family'
-import { rollSchema } from '../../primitives/mechanics/roll'
-import { weaponDamageDraftSchema } from '../equipment/weapon-variant'
-import { damageAuraAffectedSchema } from '../../vocab/damage-aura-affected'
-import { elementalFormSpaceSchema } from '../../vocab/elemental-form-space'
-import { overlayOrderedList } from '../lib/system-overlay/overlay-presets'
-import { grappleDamageRelationshipSchema } from '../../vocab/grapple-damage-relationship'
-import { traitTurnTimingSchema } from '../../vocab/trait-turn-timing'
-import { damageTypeIdSchema } from '../../vocab/damage/vocabulary'
 import {
-  traitPresetPassageWidthDraftField,
-  traitPresetPassageWidthField,
-} from './trait-preset-passage-width'
-import {
-  traitPresetSaveBodyDraftSchema,
-  traitPresetSaveBodyPublishSchema,
-} from './trait-preset-save-body-schema'
-import { CREATURE_TRAIT_DURATION_MINUTE_MAX, CREATURE_TRAIT_DURATION_UNITS } from './trait-duration'
+  amphibiousnessMechanicalDraft,
+  amphibiousnessMechanicalPublish,
+  damageAbsorptionMechanicalDraft,
+  damageAbsorptionMechanicalPublish,
+  damageAuraMechanicalDraft,
+  damageAuraMechanicalPublish,
+  deathBurstMechanicalDraft,
+  deathBurstMechanicalPublish,
+  elementalFormMechanicalDraft,
+  elementalFormMechanicalPublish,
+  flexibleFormMechanicalDraft,
+  flexibleFormMechanicalPublish,
+  grappleDamageMechanicalDraft,
+  grappleDamageMechanicalPublish,
+} from './trait-preset-initialization-schemas'
 
 const DAMAGE_AURA_GENERIC = {
   emanationFeet: 10,
@@ -47,115 +46,11 @@ const ELEMENTAL_FORM_GENERIC = {
   occupiedSpace: 'any' as const,
 }
 
-const durationUnitField = z.enum(CREATURE_TRAIT_DURATION_UNITS)
-
-const amphibiousnessMechanicalPublish = z
-  .object({
-    submersionCount: z.number().int().min(1).max(CREATURE_TRAIT_DURATION_MINUTE_MAX).optional(),
-    submersionUnit: durationUnitField.optional(),
-  })
-  .strict()
-
-const amphibiousnessMechanicalDraft = z
-  .object({
-    submersionCount: z.number().optional(),
-    submersionUnit: z.string().optional(),
-  })
-  .strict()
-
-const damageAbsorptionMechanicalPublish = z
-  .object({
-    damageTypeId: damageTypeIdSchema,
-    negateTriggeringDamage: z.literal(true).optional(),
-  })
-  .strict()
-
-const damageAbsorptionMechanicalDraft = z
-  .object({
-    damageTypeId: z.string().optional(),
-    negateTriggeringDamage: z.boolean().optional(),
-  })
-  .strict()
-
-const damageAuraMechanicalPublish = z
-  .object({
-    emanationFeet: z.number().int().min(5).max(120),
-    timing: traitTurnTimingSchema,
-    affected: damageAuraAffectedSchema,
-    damageRoll: rollSchema,
-    damageTypeId: damageTypeIdSchema,
-  })
-  .strict()
-
-const damageAuraMechanicalDraft = z
-  .object({
-    emanationFeet: z.number().optional(),
-    timing: z.string().optional(),
-    affected: z.string().optional(),
-    damageRoll: weaponDamageDraftSchema.optional(),
-    damageTypeId: z.string().optional(),
-  })
-  .strict()
-
-const flexibleFormMechanicalPublish = z
-  .object({
-    passageWidth: traitPresetPassageWidthField,
-  })
-  .strict()
-
-const flexibleFormMechanicalDraft = z
-  .object({
-    passageWidth: traitPresetPassageWidthDraftField,
-  })
-  .strict()
-
-const elementalFormMechanicalPublish = z
-  .object({
-    passageWidth: traitPresetPassageWidthField,
-    occupiedSpace: elementalFormSpaceSchema,
-  })
-  .strict()
-
-const elementalFormMechanicalDraft = z
-  .object({
-    passageWidth: traitPresetPassageWidthDraftField,
-    occupiedSpace: z.string().optional(),
-  })
-  .strict()
-
-const deathBurstMechanicalPublish = z
-  .object({
-    save: traitPresetSaveBodyPublishSchema.optional(),
-  })
-  .strict()
-
-const deathBurstMechanicalDraft = z
-  .object({
-    save: traitPresetSaveBodyDraftSchema.optional(),
-  })
-  .strict()
-
-const grappleDamageMechanicalPublish = z
-  .object({
-    relationships: overlayOrderedList(grappleDamageRelationshipSchema).min(1),
-    damageRoll: rollSchema,
-    damageTypeId: damageTypeIdSchema,
-  })
-  .strict()
-
-const grappleDamageMechanicalDraft = z
-  .object({
-    relationships: overlayOrderedList(grappleDamageRelationshipSchema).optional(),
-    damageRoll: weaponDamageDraftSchema.optional(),
-    damageTypeId: z.string().optional(),
-  })
-  .strict()
-
 function registerFamily<TPresetId extends string>(input: {
   definitionId: string
   label: string
-  publishSchema: z.ZodType
-  draftSchema: z.ZodType
+  publishSchema: ZodType
+  draftSchema: ZodType
   family: DefineFamilyInput<TPresetId>
 }): PresetFamilyHandle<TPresetId> {
   const definition = createMechanicalDefinition({
