@@ -43,7 +43,7 @@ export type PresetFamilyHandle<TPresetId extends string> = {
   getPresetLabel(presetId: string): string | undefined
 }
 
-function buildPresetFamilyHandle<TPresetId extends string>(
+export function buildPresetFamilyHandle<TPresetId extends string>(
   registration: PresetFamilyRegistration<TPresetId>,
   target: AcquisitionSelection['payload']['target'],
 ): PresetFamilyHandle<TPresetId> {

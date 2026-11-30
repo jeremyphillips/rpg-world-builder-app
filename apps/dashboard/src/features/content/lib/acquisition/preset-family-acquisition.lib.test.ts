@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CUSTOM_CONFIGURATION_LABEL } from '@rpg/contracts'
+import { CUSTOM_CONFIGURATION_LABEL, getRegisteredPresetFamilyHandle } from '@rpg/contracts'
 
 import {
   acquisitionSelectionFromItemId,
@@ -9,8 +9,8 @@ import {
   createDraftRowFromAcquisitionId,
   familyAcquisitionItemId,
   parseFamilyAcquisitionItemId,
+  resolvePresetFamilyAcquisitionSelection,
 } from './preset-family-acquisition.lib'
-import { lightSensitivityFamily } from '@rpg/contracts'
 
 describe('preset family acquisition ids', () => {
   it('round-trips generic and preset leaves', () => {
@@ -27,6 +27,14 @@ describe('preset family acquisition ids', () => {
     })
     expect(acquisitionSelectionFromItemId(generic)?.payload.familyId).toBe('breath-weapon')
     expect(acquisitionSelectionFromItemId(preset)?.payload.recognizedPresetId).toBe('fire-breath')
+  })
+
+  it('resolves monster trait families from the registry', () => {
+    const selection = resolvePresetFamilyAcquisitionSelection('damage-aura', {
+      presetId: 'fire-aura',
+    })
+    expect(selection?.payload.familyId).toBe('damage-aura')
+    expect(selection?.payload.recognizedPresetId).toBe('fire-aura')
   })
 
   it('creates family drafts without a second builder', () => {
@@ -51,6 +59,8 @@ describe('preset family acquisition ids', () => {
 
 describe('buildPresetFamilyNestedOption', () => {
   it('requires a generic child on every family', () => {
+    const lightSensitivityFamily = getRegisteredPresetFamilyHandle('light-sensitivity')
+    if (!lightSensitivityFamily) throw new Error('expected light-sensitivity family')
     const family = buildPresetFamilyNestedOption({
       family: lightSensitivityFamily,
       groupId: 'templates',
@@ -64,6 +74,8 @@ describe('buildPresetFamilyNestedOption', () => {
 
 describe('buildPresetFamilyFlatOptions', () => {
   it('labels the generic leaf consistently', () => {
+    const lightSensitivityFamily = getRegisteredPresetFamilyHandle('light-sensitivity')
+    if (!lightSensitivityFamily) throw new Error('expected light-sensitivity family')
     const rows = buildPresetFamilyFlatOptions({
       family: lightSensitivityFamily,
       groupId: 'templates',

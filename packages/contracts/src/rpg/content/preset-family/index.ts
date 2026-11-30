@@ -1,5 +1,13 @@
 export { AcquisitionSelection, isAcquisitionSelection } from './acquisition-selection'
-export { CUSTOM_CONFIGURATION_LABEL, createMechanicalDefinition } from './define-family'
+export {
+  buildPresetFamilyHandle,
+  CUSTOM_CONFIGURATION_LABEL,
+  createMechanicalDefinition,
+} from './define-family'
+export {
+  getRegisteredFlatPresetSelection,
+  getRegisteredPresetFamilyHandle,
+} from './preset-family-handle'
 export {
   getFlatRecognizedPreset,
   getPresetFamily,

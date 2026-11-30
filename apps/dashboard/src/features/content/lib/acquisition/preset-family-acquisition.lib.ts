@@ -1,9 +1,6 @@
 import {
   CUSTOM_CONFIGURATION_LABEL,
-  breathWeaponFamily,
-  lightSensitivityFamily,
-  MONSTER_TRAIT_FAMILY_BY_DEFINITION_ID,
-  naturalAttackFamily,
+  getRegisteredPresetFamilyHandle,
   type AcquisitionSelection,
   type PresetFamilyHandle,
 } from '@rpg/contracts'
@@ -42,18 +39,11 @@ export function parseFamilyAcquisitionItemId(
   return undefined
 }
 
-const FAMILY_BY_ID: Record<string, PresetFamilyHandle<string>> = {
-  'natural-attack': naturalAttackFamily,
-  'breath-weapon': breathWeaponFamily,
-  'light-sensitivity': lightSensitivityFamily,
-  ...MONSTER_TRAIT_FAMILY_BY_DEFINITION_ID,
-}
-
 export function resolvePresetFamilyAcquisitionSelection(
   familyId: string,
   leaf: 'generic' | { presetId: string },
 ): AcquisitionSelection | undefined {
-  const family = FAMILY_BY_ID[familyId]
+  const family = getRegisteredPresetFamilyHandle(familyId)
   if (!family) return undefined
   if (leaf === 'generic') return family.generic()
   try {
