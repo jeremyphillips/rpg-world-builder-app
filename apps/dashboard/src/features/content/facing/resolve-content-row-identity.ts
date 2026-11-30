@@ -25,6 +25,7 @@ import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
 } from '../monsters/lib/monster-form-derivation'
+import { presentActionReference } from '../monsters/lib/actions/references/monster-action-reference-presentation'
 import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
 import type { MonsterActionDraftRow } from '../monsters/lib/actions/monster-action-presets'
 import type { MonsterActionSection } from '../monsters/lib/actions/references/monster-action-equipment-references'
@@ -127,6 +128,27 @@ function monsterTraitBinding(
   }
 }
 
+function referenceSourceTitlesForRow(env: {
+  values: MonsterFormValues | undefined
+  ctx: ContentFormCtx
+  section?: MonsterActionSection
+}): ReadonlyMap<string, string> {
+  const titles = new Map<string, string>()
+  if (env.section !== 'reactions' && env.section !== 'legendaryActions') return titles
+  for (const action of (env.values?.actions ?? []) as MonsterActionDraftRow[]) {
+    if (!action?.id) continue
+    const label = resolveActionDisplayName({
+      action,
+      equipment: env.values?.equipment,
+      equipmentCatalog: monsterEquipmentCatalog(env.ctx),
+      magicPropertyProvider: monsterMagicPropertyProvider(env.ctx),
+      equipmentCatalogStatus: env.ctx.equipmentCatalogStatus ?? 'pending',
+    }).name
+    if (label) titles.set(action.id, label)
+  }
+  return titles
+}
+
 function monsterActionBinding(
   row: MonsterActionDraftRow,
   env: {
@@ -139,6 +161,27 @@ function monsterActionBinding(
 ): ContentRowIdentityBinding {
   if (!row?.id || typeof row.kind !== 'string') {
     return { identity: { name: '', source: 'incomplete' }, editField: null }
+  }
+  if (row.kind === 'action-reference') {
+    const stored = row.name?.trim()
+    const presentation = presentActionReference({
+      name: row.name,
+      actionIds: row.actionIds ?? [],
+      sourceTitles: referenceSourceTitlesForRow(env),
+    })
+    if (stored) {
+      return {
+        identity: { name: stored, source: 'authored' },
+        editField: 'name',
+        derivedIdentity: { name: presentation.fallbackTitle, source: 'definition' },
+        resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
+      }
+    }
+    return {
+      identity: { name: presentation.fallbackTitle, source: 'definition' },
+      editField: 'name',
+      allowInitialEditOnAdd: false,
+    }
   }
   if (isPrimarySpellcastingAction(row)) {
     return {
@@ -161,8 +204,12 @@ function monsterActionBinding(
       editField: null,
     }
   }
+  const storedNameEarly = row.name?.trim()
+  const actionForDerived = storedNameEarly
+    ? ({ ...row, name: undefined } as MonsterActionDraftRow)
+    : row
   const identity = resolveActionDisplayName({
-    action: row,
+    action: actionForDerived,
     equipment: env.values?.equipment,
     equipmentCatalog: monsterEquipmentCatalog(env.ctx),
     magicPropertyProvider: monsterMagicPropertyProvider(env.ctx),
@@ -185,7 +232,7 @@ function monsterActionBinding(
         : {}),
     }
   }
-  const stored = row.name?.trim()
+  const stored = storedNameEarly
   const display: ResolvedDisplayName = stored ? { name: stored, source: 'override' } : identity
   return {
     identity: display,

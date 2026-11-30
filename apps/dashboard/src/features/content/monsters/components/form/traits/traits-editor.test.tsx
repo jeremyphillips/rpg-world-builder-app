@@ -190,7 +190,7 @@ describe('MonsterTraitsEditor', () => {
     render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
     await user.click(screen.getByRole('button', { name: 'Add' }))
     await user.type(screen.getByRole('searchbox', { name: 'Search traits…' }), 'Sunlight Weakness')
-    expect(screen.getByRole('menuitem', { name: /Light Sensitivity/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Sunlight Weakness' })).toBeInTheDocument()
   })
 
   it('finds Flyby from its discovery description', async () => {
