@@ -7,6 +7,7 @@ import type { NaturalAttackForm } from '../../vocab/action/natural-attack-form'
 import type { EffectResolution } from '../lib/resolution/schema'
 import { effectResolutionSchema } from '../lib/resolution/schema'
 import { nextResolutionEffectId } from '../lib/resolution/resolution-effect-id-alloc'
+import { buildDamageBreathResolution } from './save-breath-initialization'
 
 export type ActionPresetDcSource =
   | { kind: 'ability'; ability: Ability; proficient: boolean }
@@ -85,35 +86,9 @@ function naturalAttackPreset(
   }
 }
 
-const BREATH_WEAPON_EFFECT_ID = nextResolutionEffectId(
-  [],
-  () => '6f1c0a2e-4b7d-4e1a-9c3f-8a2d5e7b1c04',
-)
 const CONSTRICT_EFFECT_ID = nextResolutionEffectId([], () => 'a91e4c33-0d58-4f6b-b2e1-7c4d8a0e5f16')
 
-export const BREATH_WEAPON_RESOLUTION = effectResolutionSchema.parse({
-  selectionMode: 'self',
-  areaOfEffect: { shape: 'cone', length: { value: 15, unit: 'ft' } },
-  method: { kind: 'saving-throw', ability: 'dex' },
-  effects: [
-    {
-      id: BREATH_WEAPON_EFFECT_ID,
-      kind: 'damage',
-      roll: { dice: { count: 1, faces: 6 } },
-      damageType: 'fire',
-    },
-  ],
-  outcomes: [
-    {
-      result: 'failed-save',
-      effects: [{ kind: 'effect-reference', effectId: BREATH_WEAPON_EFFECT_ID, amount: 'full' }],
-    },
-    {
-      result: 'successful-save',
-      effects: [{ kind: 'effect-reference', effectId: BREATH_WEAPON_EFFECT_ID, amount: 'half' }],
-    },
-  ],
-})
+export const BREATH_WEAPON_RESOLUTION = buildDamageBreathResolution('fire')
 
 export const CONSTRICT_RESOLUTION = effectResolutionSchema.parse({
   selectionMode: 'targets',

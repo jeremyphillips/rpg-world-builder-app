@@ -1,9 +1,5 @@
-import {
-  ACTION_PRESET_ENTRIES,
-  BREATH_WEAPON_RESOLUTION,
-  CONSTRICT_RESOLUTION,
-  type ActionPresetId,
-} from './action-presets'
+import { ACTION_PRESET_ENTRIES, CONSTRICT_RESOLUTION, type ActionPresetId } from './action-presets'
+import { buildDamageBreathResolution } from './save-breath-initialization'
 import { getActionVocabularyEntry } from '../../vocab/action/action-vocabulary'
 import {
   createMechanicalDefinition,
@@ -17,13 +13,8 @@ import {
   savePresetPublishSchema,
 } from './action-preset-family-schemas'
 
-const LIGHTNING_BREATH_RESOLUTION = {
-  ...BREATH_WEAPON_RESOLUTION,
-  effects: BREATH_WEAPON_RESOLUTION.effects.map((effect) =>
-    effect.kind === 'damage' ? { ...effect, damageType: 'lightning' as const } : effect,
-  ),
-  outcomes: BREATH_WEAPON_RESOLUTION.outcomes,
-}
+const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
+const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: true } as const
 
 export const naturalWeaponMechanicalDefinition = createMechanicalDefinition({
   namespace: 'monster-action',
@@ -111,7 +102,7 @@ export const breathWeaponFamily = saveMechanicalDefinition.defineFamily({
   id: 'breath-weapon',
   label: 'Breath Weapon',
   generic: {
-    description: 'Configure area, save, and damage for a breath weapon.',
+    description: 'Configure the area, saving throw, and effects.',
     initialConfig: {},
   },
   presets: [
@@ -119,18 +110,18 @@ export const breathWeaponFamily = saveMechanicalDefinition.defineFamily({
       id: 'fire-breath',
       label: 'Fire Breath',
       initialConfig: {
-        dcSource: { kind: 'ability', ability: 'con', proficient: true },
-        resolution: BREATH_WEAPON_RESOLUTION,
-        limitedUse: { kind: 'recharge', minRoll: 5 },
+        dcSource: BREATH_WEAPON_DC_SOURCE,
+        resolution: buildDamageBreathResolution('fire'),
+        limitedUse: BREATH_WEAPON_RECHARGE,
       },
     },
     {
       id: 'lightning-breath',
       label: 'Lightning Breath',
       initialConfig: {
-        dcSource: { kind: 'ability', ability: 'con', proficient: true },
-        resolution: LIGHTNING_BREATH_RESOLUTION,
-        limitedUse: { kind: 'recharge', minRoll: 5 },
+        dcSource: BREATH_WEAPON_DC_SOURCE,
+        resolution: buildDamageBreathResolution('lightning'),
+        limitedUse: BREATH_WEAPON_RECHARGE,
       },
     },
   ],
