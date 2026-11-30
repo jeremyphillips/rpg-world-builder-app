@@ -13,11 +13,12 @@ import {
 } from '@rpg/contracts'
 
 import {
-  buildPresetFamilyFlatOptions,
+  buildPresetFamilyNestedOption,
   parseFamilyAcquisitionItemId,
+  type AcquisitionMenuOption,
   type AcquisitionOption,
   resolveAcquisitionAvailability,
-  toAcquisitionDropdownItem,
+  toAcquisitionDropdownItems,
 } from '../../../lib/acquisition'
 import { CREATURE_TRAIT_CUSTOM_DESCRIPTION } from '../../../lib/creature-traits/creature-trait-custom-description'
 import { CREATURE_TRAIT_CUSTOM_ITEM_ID } from '../../../lib/creature-traits/creature-trait-add-menu'
@@ -71,8 +72,8 @@ function templateOccurrenceTaken(
 export function monsterTraitTemplateAcquisitionOptions(
   templateIds: readonly string[],
   traits: readonly { templateId?: string; familyId?: string }[],
-): AcquisitionOption[] {
-  return templateIds.flatMap((templateId) => {
+): AcquisitionMenuOption[] {
+  return templateIds.flatMap((templateId): AcquisitionMenuOption[] => {
     const template = getCreatureTraitTemplate(templateId)
     if (!template) return []
     const occurrenceMessage = templateOccurrenceTaken(traits, templateId)
@@ -82,16 +83,18 @@ export function monsterTraitTemplateAcquisitionOptions(
       occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
     })
     if (templateId === 'light-sensitivity') {
-      return buildPresetFamilyFlatOptions({
-        family: lightSensitivityFamily,
-        groupId: TEMPLATE_GROUP_ID,
-        genericDescription: template.description,
-        presetDescription: template.description,
-        presetIds: ['light-sensitivity', 'sunlight-sensitivity', 'sunlight-weakness'],
-        searchTerms: getCreatureTraitSearchTerms(templateId),
-        aliases: getCreatureTraitAliases(templateId),
-        availability,
-      })
+      return [
+        buildPresetFamilyNestedOption({
+          family: lightSensitivityFamily,
+          groupId: TEMPLATE_GROUP_ID,
+          genericDescription: template.description,
+          presetDescription: template.description,
+          presetIds: ['light-sensitivity', 'sunlight-sensitivity', 'sunlight-weakness'],
+          searchTerms: getCreatureTraitSearchTerms(templateId),
+          aliases: getCreatureTraitAliases(templateId),
+          availability,
+        }),
+      ]
     }
     return [
       {
@@ -151,7 +154,7 @@ export function monsterTraitPresetAcquisitionOptions(input: {
 export function monsterTraitAcquisitionOptions(input: {
   traits: readonly { id: string; definitionId?: string; templateId?: string }[]
   templateIds: readonly string[]
-}): AcquisitionOption[] {
+}): AcquisitionMenuOption[] {
   return [
     ...monsterTraitTemplateAcquisitionOptions(input.templateIds, input.traits),
     ...monsterTraitPresetAcquisitionOptions({ traits: input.traits }),
@@ -168,5 +171,5 @@ export function monsterTraitAcquisitionOptions(input: {
 export function monsterTraitAcquisitionDropdownItems(
   input: Parameters<typeof monsterTraitAcquisitionOptions>[0],
 ): ButtonDropdownItem[] {
-  return monsterTraitAcquisitionOptions(input).map(toAcquisitionDropdownItem)
+  return toAcquisitionDropdownItems(monsterTraitAcquisitionOptions(input))
 }

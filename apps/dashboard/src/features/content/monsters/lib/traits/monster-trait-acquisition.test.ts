@@ -7,6 +7,8 @@ import {
   getCreatureTraitSearchTerms,
 } from '@rpg/contracts'
 
+import { isButtonDropdownFamilyItem, isButtonDropdownLeafItem } from '@rpg/ui'
+
 import {
   monsterTraitAcquisitionDropdownItems,
   parseMonsterTraitAcquisitionId,
@@ -56,16 +58,22 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
 
   it('passes vocabulary aliases on acquisition rows', () => {
     const damageAbsorption = items.find((item) => item.id === 'preset:damage-absorption')
-    expect(damageAbsorption?.aliases).toEqual(
+    expect(
+      damageAbsorption && isButtonDropdownLeafItem(damageAbsorption)
+        ? damageAbsorption.aliases
+        : undefined,
+    ).toEqual(
       expect.arrayContaining(['Fire Absorption', 'Lightning Absorption', 'Acid Absorption']),
     )
   })
 
   it('finds damage absorption from Acid Absorption search terms', () => {
     const damageAbsorption = items.find((item) => item.id === 'preset:damage-absorption')
-    expect(damageAbsorption?.searchTerms).toEqual(
-      expect.arrayContaining(['acid absorption', 'acid']),
-    )
+    expect(
+      damageAbsorption && isButtonDropdownLeafItem(damageAbsorption)
+        ? damageAbsorption.searchTerms
+        : undefined,
+    ).toEqual(expect.arrayContaining(['acid absorption', 'acid']))
     expect(items.some((item) => item.id === 'preset:acid-absorption')).toBe(false)
   })
 
@@ -75,7 +83,13 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
       templateIds: ['light-sensitivity'],
     })
     expect(templateItems.find((item) => item.id === 'template:light-sensitivity')).toBeUndefined()
-    const sunlight = templateItems.find((item) => item.label === 'Sunlight Sensitivity')
+    const family = templateItems.find(
+      (item): item is Extract<(typeof templateItems)[number], { kind: 'family' }> =>
+        isButtonDropdownFamilyItem(item) && item.label === 'Light Sensitivity',
+    )
+    expect(family?.kind).toBe('family')
+    if (!family) return
+    const sunlight = family.children.find((item) => item.label === 'Sunlight Sensitivity')
     expect(sunlight?.aliases).toEqual(
       expect.arrayContaining(['Sunlight Sensitivity', 'Sunlight Weakness']),
     )
@@ -94,7 +108,9 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
       searchTerms: expect.arrayContaining(['flying']),
     })
     const freeze = items.find((item) => item.id === 'preset:freeze')
-    expect(freeze?.searchTerms).toEqual(expect.arrayContaining(['cold']))
+    expect(freeze && isButtonDropdownLeafItem(freeze) ? freeze.searchTerms : undefined).toEqual(
+      expect.arrayContaining(['cold']),
+    )
     expect(getCreatureTraitSearchTerms('flyby')).toContain('flying')
   })
 })

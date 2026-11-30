@@ -6,10 +6,17 @@ import {
   clampHighlightedIndex,
   isButtonDropdownSearchActive,
   nextHighlightedIndex,
-  rankButtonDropdownItems,
   resolveSearchKeyAction,
 } from './button-dropdown.lib'
+import {
+  browseFamilyChildren,
+  resolveButtonDropdownDisplayItems,
+  resolveFamilyViewMeta,
+} from './button-dropdown-tree.lib'
 import type { ButtonDropdownGroup, ButtonDropdownItem } from './button-dropdown.types'
+import { isButtonDropdownFamilyItem } from './button-dropdown.types'
+
+type ViewKey = 'root' | string
 
 export function useButtonDropdownControl({
   groups,
@@ -25,29 +32,85 @@ export function useButtonDropdownControl({
   const generatedId = React.useId()
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState('')
+  const [familyNavId, setFamilyNavId] = React.useState<string | undefined>(undefined)
   const [activeIndex, setActiveIndex] = React.useState(0)
+  const [highlightByView, setHighlightByView] = React.useState<Record<ViewKey, number>>({
+    root: 0,
+  })
   const searchInputRef = React.useRef<HTMLInputElement>(null)
   const listboxRef = React.useRef<HTMLDivElement>(null)
+  const scrollPositionByView = React.useRef<Record<ViewKey, number>>({ root: 0 })
 
   const listboxId = `${generatedId}-listbox`
   const searchId = `${generatedId}-search`
   const searchActive = isButtonDropdownSearchActive(query)
 
-  const displayItems = React.useMemo(
-    () => rankButtonDropdownItems(items, groups, query),
-    [groups, items, query],
-  )
+  const viewKey: ViewKey = familyNavId ?? 'root'
+  const { displayItems, searchGroupedByFamily } = resolveButtonDropdownDisplayItems({
+    items,
+    groups,
+    query,
+    familyNavId,
+    searchActive,
+  })
+
   const highlightedIndex = clampHighlightedIndex(activeIndex, displayItems.length)
   const highlightedItem = displayItems[highlightedIndex]
   const activeOptionId = highlightedItem ? `${generatedId}-option-${highlightedItem.id}` : undefined
 
-  const handleOpenChange = React.useCallback((nextOpen: boolean) => {
-    setOpen(nextOpen)
-    if (!nextOpen) {
-      setQuery('')
-      setActiveIndex(0)
-    }
+  const familyView = familyNavId ? resolveFamilyViewMeta(items, familyNavId) : undefined
+
+  const resetNavigation = React.useCallback(() => {
+    setQuery('')
+    setFamilyNavId(undefined)
+    setActiveIndex(0)
+    setHighlightByView({ root: 0 })
+    scrollPositionByView.current = { root: 0 }
   }, [])
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      setOpen(nextOpen)
+      if (!nextOpen) {
+        resetNavigation()
+      }
+    },
+    [resetNavigation],
+  )
+
+  const saveScrollForView = React.useCallback((key: ViewKey) => {
+    const top = listboxRef.current?.scrollTop ?? 0
+    scrollPositionByView.current[key] = top
+  }, [])
+
+  const restoreScrollForView = React.useCallback((key: ViewKey) => {
+    const top = scrollPositionByView.current[key] ?? 0
+    requestAnimationFrame(() => {
+      if (listboxRef.current) listboxRef.current.scrollTop = top
+    })
+  }, [])
+
+  const openFamily = React.useCallback(
+    (nextFamilyNavId: string) => {
+      saveScrollForView(viewKey)
+      setHighlightByView((prior) => ({ ...prior, [viewKey]: activeIndex }))
+      setFamilyNavId(nextFamilyNavId)
+      const restored = highlightByView[nextFamilyNavId] ?? 0
+      setActiveIndex(restored)
+      restoreScrollForView(nextFamilyNavId)
+    },
+    [activeIndex, highlightByView, restoreScrollForView, saveScrollForView, viewKey],
+  )
+
+  const goBack = React.useCallback(() => {
+    if (!familyNavId) return
+    saveScrollForView(viewKey)
+    setHighlightByView((prior) => ({ ...prior, [viewKey]: activeIndex }))
+    setFamilyNavId(undefined)
+    const restored = highlightByView.root ?? 0
+    setActiveIndex(restored)
+    restoreScrollForView('root')
+  }, [activeIndex, familyNavId, highlightByView, restoreScrollForView, saveScrollForView, viewKey])
 
   const selectItem = React.useCallback(
     (itemId: string) => {
@@ -57,35 +120,63 @@ export function useButtonDropdownControl({
     [handleOpenChange, onSelectItem],
   )
 
-  const selectHighlightedItem = React.useCallback(() => {
+  const activateHighlighted = React.useCallback(() => {
     const item = displayItems[highlightedIndex]
     if (!item || item.disabled) return
+    if (isButtonDropdownFamilyItem(item)) {
+      if (item.disabled) return
+      openFamily(item.id)
+      return
+    }
     selectItem(item.id)
-  }, [displayItems, highlightedIndex, selectItem])
+  }, [displayItems, highlightedIndex, openFamily, selectItem])
 
   const handleNavigationKeyDown = React.useCallback(
     (event: React.KeyboardEvent) => {
       const action = resolveSearchKeyAction(event.key)
       if (!action) return
 
-      event.preventDefault()
+      if (action === 'select') {
+        event.preventDefault()
+        activateHighlighted()
+        return
+      }
+
+      if (event.key === 'ArrowLeft' && query.trim().length === 0 && familyNavId) {
+        event.preventDefault()
+        goBack()
+        return
+      }
+
       if (action === 'next' || action === 'previous') {
+        event.preventDefault()
         setActiveIndex((index) => nextHighlightedIndex(action, index, displayItems.length))
         return
       }
-      if (action === 'select') {
-        selectHighlightedItem()
-        return
+
+      if (action === 'close') {
+        event.preventDefault()
+        handleOpenChange(false)
       }
-      handleOpenChange(false)
     },
-    [displayItems.length, handleOpenChange, selectHighlightedItem],
+    [activateHighlighted, displayItems.length, familyNavId, goBack, handleOpenChange, query],
   )
 
-  const handleQueryChange = React.useCallback((value: string) => {
-    setQuery(value)
-    setActiveIndex(0)
-  }, [])
+  const handleQueryChange = React.useCallback(
+    (value: string) => {
+      const wasActive = isButtonDropdownSearchActive(query)
+      const nextActive = isButtonDropdownSearchActive(value)
+      setQuery(value)
+      setActiveIndex(0)
+      if (wasActive && !nextActive && familyNavId) {
+        const children = browseFamilyChildren(items, familyNavId) ?? []
+        setActiveIndex(
+          Math.min(highlightByView[familyNavId] ?? 0, Math.max(children.length - 1, 0)),
+        )
+      }
+    },
+    [familyNavId, highlightByView, items, query],
+  )
 
   const focusSearchInput = React.useCallback(() => {
     searchInputRef.current?.focus()
@@ -107,6 +198,7 @@ export function useButtonDropdownControl({
     open,
     enableSearch,
     searchActive,
+    searchGroupedByFamily,
     listboxId,
     searchId,
     generatedId,
@@ -117,11 +209,16 @@ export function useButtonDropdownControl({
     activeOptionId,
     searchInputRef,
     listboxRef,
+    familyNavId,
+    familyView,
+    browseBackLabel: undefined as string | undefined,
     handleOpenChange,
     handleNavigationKeyDown,
     handleQueryChange,
     focusPanelOnOpen,
     selectItem,
+    openFamily,
+    goBack,
     setActiveIndex,
   }
 }

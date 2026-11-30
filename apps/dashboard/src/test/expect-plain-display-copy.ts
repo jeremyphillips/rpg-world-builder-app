@@ -1,5 +1,5 @@
 import { formatFieldMessage } from '@rpg/contracts'
-import type { ButtonDropdownItem } from '@rpg/ui'
+import type { ButtonDropdownLeafItem } from '@rpg/ui'
 import { expect } from 'vitest'
 
 const STRUCTURED_MESSAGE_PREFIX = '\x00'
@@ -26,7 +26,7 @@ export function expectPlainDisplayCopy(
 
 /** Guards {@link toAcquisitionDropdownItem} output before it reaches ButtonDropdown. */
 export function expectAcquisitionDropdownItemDisplayCopy(
-  item: Pick<ButtonDropdownItem, 'disabledReason' | 'metadata'>,
+  item: Pick<ButtonDropdownLeafItem, 'disabledReason' | 'metadata'>,
   options?: { disabledReasonTransport?: string; metadataTransport?: string },
 ): void {
   if (item.disabledReason !== undefined) {

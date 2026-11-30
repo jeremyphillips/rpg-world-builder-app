@@ -34,6 +34,25 @@ export type AcquisitionOption = {
   search?: { includeSupporting?: boolean }
 }
 
+export type AcquisitionFamilyOption = {
+  kind: 'family'
+  familyId: string
+  label: string
+  groupId: string
+  availability: AcquisitionAvailability
+  children: AcquisitionOption[]
+}
+
+export type AcquisitionLeafOption = AcquisitionOption
+
+export type AcquisitionMenuOption = AcquisitionLeafOption | AcquisitionFamilyOption
+
+export function isAcquisitionFamilyOption(
+  option: AcquisitionMenuOption,
+): option is AcquisitionFamilyOption {
+  return 'kind' in option && option.kind === 'family'
+}
+
 export type AcquisitionAvailabilityFacts = {
   occurrence?: { message: string; code?: AcquisitionUnavailableCode }
   prerequisite?: { message: string; code?: AcquisitionUnavailableCode }

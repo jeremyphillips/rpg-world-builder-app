@@ -20,6 +20,7 @@ import {
 } from '../../../lib/monster-form-values'
 import { monsterFormDef } from '../../../lib/monster-form-def'
 import { resolveTraitStatBlockRulesFacingForFormRow } from '../../../lib/presentation/resolve-trait-stat-block-rules-facing'
+import { isAcquisitionFamilyOption } from '../../../../lib/acquisition'
 import { monsterTraitTemplateAcquisitionOptions } from '../../../lib/traits/monster-trait-acquisition'
 import { MonsterTraitsEditor } from './traits-editor'
 
@@ -171,7 +172,7 @@ describe('MonsterTraitsEditor', () => {
     const user = userEvent.setup()
     render(<Host />)
     await user.click(screen.getByRole('button', { name: 'Add' }))
-    expect(screen.getByRole('menuitem', { name: /Magic Resistance/i })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Amphibiousness/i })).toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /^Darkvision$/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /^Blindsight$/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /^Tremorsense$/i })).not.toBeInTheDocument()
@@ -186,9 +187,13 @@ describe('MonsterTraitsEditor', () => {
     expect(screen.getByRole('menuitem', { name: /Damage Absorption/ })).toBeInTheDocument()
   })
 
-  it('exposes Sunlight Weakness as a flat light-sensitivity family preset in acquisition', () => {
+  it('nests light-sensitivity presets under one family acquisition option', () => {
     const options = monsterTraitTemplateAcquisitionOptions(['light-sensitivity'], [])
-    expect(options.map((item) => item.label)).toEqual(
+    const family = options.find(isAcquisitionFamilyOption)
+    expect(family?.kind).toBe('family')
+    if (!family) return
+    expect(family.label).toBe('Light Sensitivity')
+    expect(family.children.map((child: { label: string }) => child.label)).toEqual(
       expect.arrayContaining([
         'Custom configuration',
         'Light Sensitivity',

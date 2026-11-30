@@ -59,7 +59,7 @@ const CREATE_CHOICES: CreatableMonsterActionChoice[] = [
   { type: 'create', kind: 'save' },
   { type: 'create', kind: 'spell', spellAcquisition: 'primary' },
   { type: 'create', kind: 'spell', spellAcquisition: 'standalone' },
-  { type: 'other-natural' },
+  { type: 'family', familyId: 'natural-attack', generic: true },
   ...ACTION_PRESET_IDS.filter((presetId) => monsterSectionAllowsPreset('actions', presetId)).map(
     (presetId) => ({ type: 'preset' as const, presetId }),
   ),

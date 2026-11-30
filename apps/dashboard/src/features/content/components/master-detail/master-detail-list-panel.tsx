@@ -39,7 +39,13 @@ export type { MasterDetailItemMeta, MasterDetailListItem }
 
 export type MasterDetailAcquisition = Pick<
   ButtonDropdownProps,
-  'label' | 'groups' | 'items' | 'onSelectItem' | 'searchPlaceholder' | 'supportingWrap'
+  | 'label'
+  | 'groups'
+  | 'items'
+  | 'onSelectItem'
+  | 'searchPlaceholder'
+  | 'browseBackLabel'
+  | 'supportingWrap'
 >
 
 export type MasterDetailListGroup = {

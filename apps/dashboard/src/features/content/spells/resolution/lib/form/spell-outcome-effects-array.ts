@@ -151,7 +151,7 @@ function spellOutcomeAddMenu(): ArrayAddMenuConfig {
           ? availability.unavailable.map((item) => ({
               id: item.id,
               label: item.label,
-              description: item.metadata,
+              description: 'metadata' in item ? item.metadata : undefined,
               groupId: 'unavailable',
               disabled: true,
             }))

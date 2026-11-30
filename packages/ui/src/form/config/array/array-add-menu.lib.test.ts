@@ -85,7 +85,7 @@ describe('array-add-menu.lib', () => {
       disabled: true,
       note: 'Only available for Creature targets',
     })
-    expect(built[0]?.metadata).toBeUndefined()
+    expect(built[0] && 'metadata' in built[0] ? built[0].metadata : undefined).toBeUndefined()
   })
 
   it('honors disabled and note set on the menu item', () => {

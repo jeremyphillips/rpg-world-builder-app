@@ -270,12 +270,19 @@ function acquisitionStateForPortableCreateItem(
   return disabledWhenSingleton(sections, lockSection, kind)
 }
 
+function naturalAttackPresetIdFromItemId(itemId: string): ActionPresetId | undefined {
+  const prefix = 'family:natural-attack:preset:'
+  if (!itemId.startsWith(prefix)) return undefined
+  const presetId = itemId.slice(prefix.length)
+  return presetId.length > 0 ? (presetId as ActionPresetId) : undefined
+}
+
 function acquisitionStateForNaturalPreset(
   itemId: string,
   sections: MonsterActionSectionRows,
 ): AcquisitionItemState {
-  if (!itemId.startsWith('natural:')) return {}
-  const presetId = itemId.slice('natural:'.length) as ActionPresetId
+  const presetId = naturalAttackPresetIdFromItemId(itemId)
+  if (!presetId) return {}
   const preset = getActionPreset(presetId)
   if (preset?.mechanics !== 'attack-roll') return {}
   const existing = findNaturalByForm(sections, preset.defaults.naturalForm)

@@ -50,6 +50,7 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
         traits: traits ?? [],
         templateIds,
       }).filter((item) => {
+        if (item.kind === 'family') return true
         if (!item.id.startsWith('preset:')) return true
         return !templateIdSet.has(item.id.slice('preset:'.length))
       }),
@@ -128,6 +129,7 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
       acquisition={{
         label: MONSTER_ADD_LABEL,
         searchPlaceholder: 'Search traits…',
+        browseBackLabel: 'All traits',
         groups: MONSTER_TRAIT_ACQUISITION_GROUPS,
         supportingWrap: true,
         items,

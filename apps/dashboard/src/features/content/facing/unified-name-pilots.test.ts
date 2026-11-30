@@ -125,7 +125,12 @@ describe('unified name pilots', () => {
   })
 
   it('detaches bite to natural attack while preserving mechanics', () => {
-    const bite = createMonsterActionFromAcquisition({ type: 'natural', presetId: 'bite' })
+    const bite = createMonsterActionFromAcquisition({
+      type: 'family',
+      familyId: 'natural-attack',
+      generic: false,
+      presetId: 'bite',
+    })
     const detached = { ...bite }
     delete (detached as { recognizedPresetId?: string }).recognizedPresetId
     expect(resolveActionDisplayName({ action: bite }).name).toBe('Bite')

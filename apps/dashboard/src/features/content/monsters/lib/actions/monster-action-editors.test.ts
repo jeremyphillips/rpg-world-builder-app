@@ -48,7 +48,12 @@ import type { FieldErrors } from 'react-hook-form'
 
 describe('monster action acquisition', () => {
   it('stamps a natural attack with its preset and form', () => {
-    const action = createMonsterActionFromAcquisition({ type: 'natural', presetId: 'claw' })
+    const action = createMonsterActionFromAcquisition({
+      type: 'family',
+      familyId: 'natural-attack',
+      generic: false,
+      presetId: 'claw',
+    })
     expect(action).toMatchObject({
       kind: 'natural-weapon',
       familyId: 'natural-attack',
@@ -66,7 +71,12 @@ describe('monster action acquisition', () => {
     for (const presetId of ACTION_PRESET_IDS) {
       const preset = getActionPreset(presetId)
       if (preset?.mechanics !== 'attack-roll') continue
-      const action = createMonsterActionFromAcquisition({ type: 'natural', presetId })
+      const action = createMonsterActionFromAcquisition({
+        type: 'family',
+        familyId: 'natural-attack',
+        generic: false,
+        presetId,
+      })
       expect(action).toMatchObject({
         kind: 'natural-weapon',
         familyId: 'natural-attack',
@@ -128,15 +138,21 @@ describe('monster action acquisition', () => {
         }),
       },
     })
-    const customNatural = createMonsterActionFromAcquisition({ type: 'other-natural' })
+    const customNatural = createMonsterActionFromAcquisition({
+      type: 'family',
+      familyId: 'natural-attack',
+      generic: true,
+    })
     expect(customNatural).toMatchObject({
       kind: 'natural-weapon',
+      familyId: 'natural-attack',
       mode: 'melee',
+      reach: 5,
       damage: { dice: { count: 1, faces: 6 } },
+      damageType: 'bludgeoning',
     })
-    expect(customNatural).not.toHaveProperty('reach')
+    expect(customNatural).not.toHaveProperty('recognizedPresetId')
     if (customNatural.kind === 'natural-weapon') {
-      expect(customNatural.damageType).toBeUndefined()
       expect(customNatural.form).toBeUndefined()
     }
     expect(
@@ -983,7 +999,12 @@ describe('monster action draft round trip', () => {
     ]
     values.actions = [
       createMonsterActionFromAcquisition({ type: 'weapon-entry', entryId: 'greatsword' }),
-      createMonsterActionFromAcquisition({ type: 'natural', presetId: 'bite' }),
+      createMonsterActionFromAcquisition({
+        type: 'family',
+        familyId: 'natural-attack',
+        generic: false,
+        presetId: 'bite',
+      }),
       createMonsterActionFromAcquisition({ type: 'create', kind: 'attack' }),
       createMonsterActionFromAcquisition({
         type: 'create',

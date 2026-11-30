@@ -23,6 +23,7 @@ describe('toAcquisitionDropdownItem', () => {
         availability: { status: 'available' },
       }),
     ).toEqual({
+      kind: 'leaf',
       id: 'template:magic-resistance',
       label: 'Magic Resistance',
       metadata: 'Advantage on saving throws against spells and other magical effects.',
@@ -41,6 +42,7 @@ describe('toAcquisitionDropdownItem', () => {
       },
     })
     expect(item).toEqual({
+      kind: 'leaf',
       id: 'template:darkvision',
       label: 'Darkvision',
       metadata: 'See in dim light and darkness.',

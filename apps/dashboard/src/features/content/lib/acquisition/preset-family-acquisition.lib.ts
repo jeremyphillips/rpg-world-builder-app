@@ -7,9 +7,14 @@ import {
   type PresetFamilyHandle,
 } from '@rpg/contracts'
 
-import type { AcquisitionOption } from './acquisition.types'
+import type { AcquisitionFamilyOption, AcquisitionOption } from './acquisition.types'
 
 const FAMILY_ID_PREFIX = 'family:'
+const FAMILY_NAV_PREFIX = 'family-nav:'
+
+export function familyNavigationItemId(familyId: string): string {
+  return `${FAMILY_NAV_PREFIX}${familyId}`
+}
 
 export function familyAcquisitionItemId(
   familyId: string,
@@ -63,6 +68,26 @@ export function acquisitionSelectionFromItemId(id: string): AcquisitionSelection
     parsed.familyId,
     parsed.generic ? 'generic' : { presetId: parsed.presetId },
   )
+}
+
+export function buildPresetFamilyNestedOption(input: {
+  family: PresetFamilyHandle<string>
+  groupId: string
+  genericDescription: string
+  presetDescription: string
+  presetIds: readonly string[]
+  searchTerms?: readonly string[]
+  aliases?: readonly string[]
+  availability?: AcquisitionOption['availability']
+}): AcquisitionFamilyOption {
+  return {
+    kind: 'family',
+    familyId: input.family.id,
+    label: input.family.label,
+    groupId: input.groupId,
+    availability: input.availability ?? { status: 'available' as const },
+    children: buildPresetFamilyFlatOptions(input),
+  }
 }
 
 export function buildPresetFamilyFlatOptions(input: {

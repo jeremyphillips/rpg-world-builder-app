@@ -1,3 +1,4 @@
+import { isButtonDropdownLeafItem } from '@rpg/ui'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -56,10 +57,14 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
       type: 'template',
       templateId: 'sense-blindsight',
     })
-    expect(items.find((item) => item.id === 'template:magic-resistance')?.metadata).toContain(
-      'Advantage on saving throws',
-    )
-    expect(items.find((item) => item.id === 'custom')?.metadata).toBe(
+    const magicResistance = items.find((item) => item.id === 'template:magic-resistance')
+    expect(
+      magicResistance && isButtonDropdownLeafItem(magicResistance)
+        ? magicResistance.metadata
+        : undefined,
+    ).toContain('Advantage on saving throws')
+    const custom = items.find((item) => item.id === 'custom')
+    expect(custom && isButtonDropdownLeafItem(custom) ? custom.metadata : undefined).toBe(
       'Write a name and description.',
     )
   })
@@ -90,7 +95,11 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
     })
     expect(SPECIES_SENSE_MISSING_DESCRIPTION_MESSAGE).toBeTruthy()
     expect(
-      items.some((item) => item.metadata === SPECIES_SENSE_MISSING_DESCRIPTION_MESSAGE),
+      items.some(
+        (item) =>
+          isButtonDropdownLeafItem(item) &&
+          item.metadata === SPECIES_SENSE_MISSING_DESCRIPTION_MESSAGE,
+      ),
     ).toBeTypeOf('boolean')
   })
 })

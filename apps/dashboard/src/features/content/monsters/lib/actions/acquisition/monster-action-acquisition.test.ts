@@ -19,7 +19,11 @@ import type { FormCastingSections } from '../../casting/spellcasting-sources.lib
 import type { ActionPresetId } from '@rpg/contracts'
 
 import { CUSTOM_CONFIGURATION_LABEL } from '@rpg/contracts'
-import { familyAcquisitionItemId } from '../../../../lib/acquisition'
+import { isButtonDropdownFamilyItem, isButtonDropdownLeafItem } from '@rpg/ui'
+import {
+  createDraftRowFromAcquisitionId,
+  familyAcquisitionItemId,
+} from '../../../../lib/acquisition'
 
 import {
   MONSTER_ACTION_ACQUISITION_GROUPS,
@@ -206,10 +210,12 @@ describe('monster action acquisition presentation', () => {
       actionIds: [],
     })
     expect(createReactionActionDraft('reference', {})).not.toHaveProperty('name')
-    const genericNatural = items.find(
-      (item) => item.id === familyAcquisitionItemId('natural-attack', 'generic'),
+    const naturalFamily = items.find(
+      (item) => isButtonDropdownFamilyItem(item) && item.label === 'Natural Attack',
     )
-    expect(genericNatural).toMatchObject({
+    expect(naturalFamily?.kind).toBe('family')
+    if (!naturalFamily || !isButtonDropdownFamilyItem(naturalFamily)) return
+    expect(naturalFamily.children.find((item) => item.id === familyAcquisitionItemId('natural-attack', 'generic'))).toMatchObject({
       label: CUSTOM_CONFIGURATION_LABEL,
       classification: 'Natural Attack',
       metadata: MONSTER_ACTION_KIND_ENTRIES['natural-weapon'].description,
@@ -218,34 +224,47 @@ describe('monster action acquisition presentation', () => {
 
   it('lists Multiattack first and keeps natural-attack damage types', () => {
     const special = items.filter((item) => item.groupId === 'special').map((item) => item.label)
-    expect(special.slice(0, 5)).toEqual([
-      'Multiattack',
-      'Constrict',
-      CUSTOM_CONFIGURATION_LABEL,
-      'Fire Breath',
-      'Lightning Breath',
-    ])
+    expect(special.slice(0, 3)).toEqual(['Multiattack', 'Constrict', 'Breath Weapon'])
     expect(items.find((item) => item.id === 'preset:multiattack')).toMatchObject({
       metadata: MONSTER_ACTION_KIND_ENTRIES.multiattack.description,
     })
-    expect(items.find((item) => item.id === 'preset:constrict')?.metadata).toBeTruthy()
+    const constrict = items.find((item) => item.id === 'preset:constrict')
     expect(
-      items.find((item) => item.id === 'family:breath-weapon:preset:fire-breath'),
+      constrict && isButtonDropdownLeafItem(constrict) ? constrict.metadata : undefined,
+    ).toBeTruthy()
+    const breathFamily = items.find(
+      (item) => isButtonDropdownFamilyItem(item) && item.label === 'Breath Weapon',
+    )
+    expect(breathFamily?.kind).toBe('family')
+    if (!breathFamily || !isButtonDropdownFamilyItem(breathFamily)) return
+    expect(
+      breathFamily.children.find((item) => item.id === 'family:breath-weapon:preset:fire-breath'),
     ).toBeDefined()
-    expect(items.find((item) => item.id === 'natural:bite')).toMatchObject({
+    const naturalFamily = items.find(
+      (item) => isButtonDropdownFamilyItem(item) && item.label === 'Natural Attack',
+    )
+    if (!naturalFamily || !isButtonDropdownFamilyItem(naturalFamily)) throw new Error('missing Natural Attack family')
+    expect(
+      naturalFamily.children.find(
+        (item) => item.id === familyAcquisitionItemId('natural-attack', { presetId: 'bite' }),
+      ),
+    ).toMatchObject({
       classification: 'Piercing',
       metadata: expect.stringContaining('teeth'),
-    })
-    expect(items.find((item) => item.id === 'natural:claw')).toMatchObject({
-      classification: 'Slashing',
-    })
-    expect(items.find((item) => item.id === 'natural:bite')).toMatchObject({
       search: { includeSupporting: false },
       searchTerms: expect.arrayContaining(['teeth']),
     })
-    expect(items.find((item) => item.id === 'preset:constrict')?.searchTerms).toEqual(
-      expect.arrayContaining(['squeeze']),
-    )
+    expect(
+      naturalFamily.children.find(
+        (item) => item.id === familyAcquisitionItemId('natural-attack', { presetId: 'claw' }),
+      ),
+    ).toMatchObject({ classification: 'Slashing' })
+    const constrictPreset = items.find((item) => item.id === 'preset:constrict')
+    expect(
+      constrictPreset && isButtonDropdownLeafItem(constrictPreset)
+        ? constrictPreset.searchTerms
+        : undefined,
+    ).toEqual(expect.arrayContaining(['squeeze']))
     expect(parseMonsterActionAcquisitionId('preset:multiattack')).toEqual({
       type: 'preset',
       presetId: 'multiattack',
@@ -262,6 +281,30 @@ describe('monster action acquisition presentation', () => {
     })
     expect(genericBreath).toMatchObject({ kind: 'save', familyId: 'breath-weapon' })
     expect(genericBreath).not.toHaveProperty('recognizedPresetId')
+  })
+
+  it('creates the same bite draft from family browse and acquisition ids', () => {
+    const fromChoice = createMonsterActionFromAcquisition({
+      type: 'family',
+      familyId: 'natural-attack',
+      generic: false,
+      presetId: 'bite',
+    })
+    const fromItem = createDraftRowFromAcquisitionId(
+      familyAcquisitionItemId('natural-attack', { presetId: 'bite' }),
+      'bite-row',
+    )
+    expect(fromChoice).toMatchObject({
+      kind: 'natural-weapon',
+      familyId: 'natural-attack',
+      recognizedPresetId: 'bite',
+    })
+    expect(fromItem).toMatchObject({
+      id: 'bite-row',
+      kind: 'natural-weapon',
+      familyId: 'natural-attack',
+      recognizedPresetId: 'bite',
+    })
   })
 })
 
@@ -409,7 +452,15 @@ describe('repeatability acquisition', () => {
       section: 'actions',
       sectionRows: { actions: [{ id: 'bite', kind: 'natural-weapon', form: 'bite' }] },
     })
-    const naturalItem = natural.find((item) => item.id === 'natural:bite')
+    const naturalFamily = natural.find(
+      (item) => isButtonDropdownFamilyItem(item) && item.label === 'Natural Attack',
+    )
+    const naturalItem =
+      naturalFamily && isButtonDropdownFamilyItem(naturalFamily)
+        ? naturalFamily.children.find(
+            (item) => item.id === familyAcquisitionItemId('natural-attack', { presetId: 'bite' }),
+          )
+        : undefined
     const naturalTransport = monsterActionOccurrenceMessages.naturalFormDuplicate()
     expect(naturalItem).toMatchObject({
       disabled: true,

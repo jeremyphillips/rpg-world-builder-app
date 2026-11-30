@@ -10,7 +10,8 @@ export type ButtonDropdownWidth = 'full' | 'fit'
 /** `addIcon` — ghost icon-sm add trigger (master-detail list header). */
 export type ButtonDropdownTriggerPresentation = 'labeled' | 'addIcon'
 
-export type ButtonDropdownItem = {
+export type ButtonDropdownLeafItem = {
+  kind?: 'leaf'
   id: string
   label: string
   metadata?: string
@@ -24,6 +25,29 @@ export type ButtonDropdownItem = {
   note?: string
 }
 
+export type ButtonDropdownFamilyItem = {
+  kind: 'family'
+  /** Navigation id — not passed to `onSelectItem`. */
+  id: string
+  label: string
+  groupId?: string
+  disabled?: boolean
+  disabledReason?: string
+  children: ButtonDropdownLeafItem[]
+}
+
+export type ButtonDropdownItem = ButtonDropdownLeafItem | ButtonDropdownFamilyItem
+
+export function isButtonDropdownFamilyItem(
+  item: ButtonDropdownItem,
+): item is ButtonDropdownFamilyItem {
+  return item.kind === 'family'
+}
+
+export function isButtonDropdownLeafItem(item: ButtonDropdownItem): item is ButtonDropdownLeafItem {
+  return !isButtonDropdownFamilyItem(item)
+}
+
 export type ButtonDropdownGroup = {
   id: string
   label: string
@@ -34,6 +58,8 @@ export type ButtonDropdownProps = {
   label: string
   /** Open-panel search placeholder; defaults to `Search {plural}…` from the trigger label. */
   searchPlaceholder?: string
+  /** Back control copy in a family view — defaults to `All options`. */
+  browseBackLabel?: string
   groups: ButtonDropdownGroup[]
   items: ButtonDropdownItem[]
   enableSearch?: boolean

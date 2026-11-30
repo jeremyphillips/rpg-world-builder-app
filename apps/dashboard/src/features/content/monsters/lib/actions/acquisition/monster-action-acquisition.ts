@@ -45,13 +45,17 @@ import {
 import type { ButtonDropdownItem } from '@rpg/ui'
 import {
   type AcquisitionAvailabilityFacts,
+  isAcquisitionFamilyOption,
+  type AcquisitionFamilyOption,
+  type AcquisitionMenuOption,
   type AcquisitionOption,
-  buildPresetFamilyFlatOptions,
+  buildPresetFamilyNestedOption,
+  toAcquisitionDropdownItem,
+  toAcquisitionDropdownItems,
   familyAcquisitionItemId,
   parseFamilyAcquisitionItemId,
   resolvePresetFamilyAcquisitionSelection,
   resolveAcquisitionAvailability,
-  toAcquisitionDropdownItem,
 } from '../../../../lib/acquisition'
 import { createMonsterRowId } from '../../monster-row-id'
 import {
@@ -76,8 +80,6 @@ export type MonsterActionAcquisitionGroupId =
 export type MonsterActionAcquisitionChoice =
   | { type: 'weapon-entry'; entryId: string }
   | { type: 'add-weapon' }
-  | { type: 'natural'; presetId: ActionPresetId }
-  | { type: 'other-natural' }
   | { type: 'preset'; presetId: ActionPresetId }
   | { type: 'family'; familyId: string; generic: boolean; presetId?: string }
   | {
@@ -142,6 +144,44 @@ function isAttackRollPreset(id: ActionPresetId): boolean {
   return getActionPreset(id)?.mechanics === 'attack-roll'
 }
 
+function buildNaturalAttackFamilyOption(): AcquisitionFamilyOption {
+  const presetIds = ACTION_PRESET_IDS.filter(isAttackRollPreset)
+  const children: AcquisitionOption[] = [
+    {
+      id: familyAcquisitionItemId('natural-attack', 'generic'),
+      label: CUSTOM_CONFIGURATION_LABEL,
+      groupId: 'natural',
+      classification: naturalAttackFamily.label,
+      description: { status: 'ready', text: kindDescription('natural-weapon') },
+      availability: { status: 'available' },
+    },
+    ...presetIds.map((presetId) => {
+      const preset = getActionPreset(presetId)
+      const vocabulary = preset ? getActionVocabularyEntry(preset.vocabularyId) : undefined
+      const damageType =
+        preset?.mechanics === 'attack-roll' ? preset.defaults.damageType : undefined
+      return {
+        id: familyAcquisitionItemId('natural-attack', { presetId }),
+        label: vocabulary?.label ?? presetId,
+        groupId: 'natural' as const,
+        description: { status: 'ready' as const, text: vocabulary?.description ?? '' },
+        classification: damageType ? getDamageTypeLabel(damageType) : undefined,
+        search: { includeSupporting: false as const },
+        searchTerms: preset ? getActionVocabularySearchTerms(preset.vocabularyId) : [],
+        availability: { status: 'available' as const },
+      }
+    }),
+  ]
+  return {
+    kind: 'family',
+    familyId: 'natural-attack',
+    label: naturalAttackFamily.label,
+    groupId: 'natural',
+    availability: { status: 'available' },
+    children,
+  }
+}
+
 const EXACT_ACQUISITION_CHOICES: Record<string, MonsterActionAcquisitionChoice> = {
   'add-weapon': { type: 'add-weapon' },
   'create:attack': { type: 'create', kind: 'attack' },
@@ -150,7 +190,6 @@ const EXACT_ACQUISITION_CHOICES: Record<string, MonsterActionAcquisitionChoice> 
   'create:special': { type: 'create', kind: 'special' },
   'create:save': { type: 'create', kind: 'save' },
   'create:shape-shift': { type: 'create', kind: 'shape-shift' },
-  'natural:other': { type: 'other-natural' },
   'reaction:reference': { type: 'reaction', category: 'reference' },
   'reaction:parry': { type: 'reaction', category: 'parry' },
   'reaction:cast-spell': { type: 'reaction', category: 'cast-spell' },
@@ -181,9 +220,6 @@ function parsePrefixedAcquisitionId(id: string): MonsterActionAcquisitionChoice 
   const value = id.slice(separator + 1)
   if (!value) return undefined
   if (prefix === 'weapon-entry') return { type: 'weapon-entry', entryId: value }
-  if (prefix === 'natural' && isAttackRollPreset(value as ActionPresetId)) {
-    return { type: 'natural', presetId: value as ActionPresetId }
-  }
   if (prefix === 'legendary') return legendaryAcquisitionChoice(value)
   if (prefix === 'preset') return presetAcquisitionChoice(value)
   return undefined
@@ -253,6 +289,33 @@ function applyAcquisitionPolicies(
   )
 }
 
+function applyAcquisitionPoliciesToMenu(
+  items: readonly AcquisitionMenuOption[],
+  sectionRows: MonsterActionSectionRows,
+  section: MonsterActionSection | undefined,
+  shapeShiftDisabledReason?: string,
+): AcquisitionMenuOption[] {
+  return items.map((item) => {
+    if (isAcquisitionFamilyOption(item)) {
+      return {
+        ...item,
+        children: applyAcquisitionPolicies(
+          item.children,
+          sectionRows,
+          section,
+          shapeShiftDisabledReason,
+        ),
+      }
+    }
+    return withAcquisitionPolicy(
+      item,
+      sectionRows,
+      section,
+      item.id === 'create:shape-shift' ? shapeShiftDisabledReason : undefined,
+    )
+  })
+}
+
 function portableMovementItems(section: MonsterActionSection | undefined): AcquisitionOption[] {
   const items: AcquisitionOption[] = []
   if (section && monsterSectionAllowsKind(section, 'teleport')) {
@@ -320,21 +383,7 @@ export function monsterActionAcquisitionItems(input: {
       }),
     }
   })
-  const natural = ACTION_PRESET_IDS.filter(isAttackRollPreset).map((presetId) => {
-    const preset = getActionPreset(presetId)
-    const vocabulary = preset ? getActionVocabularyEntry(preset.vocabularyId) : undefined
-    const damageType = preset?.mechanics === 'attack-roll' ? preset.defaults.damageType : undefined
-    return {
-      id: `natural:${presetId}`,
-      label: vocabulary?.label ?? presetId,
-      groupId: 'natural' as const,
-      description: { status: 'ready' as const, text: vocabulary?.description ?? '' },
-      classification: damageType ? getDamageTypeLabel(damageType) : undefined,
-      search: { includeSupporting: false as const },
-      searchTerms: preset ? getActionVocabularySearchTerms(preset.vocabularyId) : [],
-      availability: { status: 'available' as const },
-    }
-  })
+  const naturalAttackFamilyOption = buildNaturalAttackFamilyOption()
   const specialMenuRows: AcquisitionOption[] = []
   const multiattack = getRegisteredMechanicalDefinition('monster-action', 'multiattack')
   if (multiattack && monsterSectionAllowsPreset(input.section ?? 'actions', 'multiattack')) {
@@ -370,8 +419,8 @@ export function monsterActionAcquisitionItems(input: {
   const breathDescription = breathVocabulary
     ? (getActionVocabularyEntry(breathVocabulary.vocabularyId)?.description ?? '')
     : kindDescription('save')
-  const breathFamilyRows = monsterSectionAllowsPreset(input.section ?? 'actions', 'breath-weapon')
-    ? buildPresetFamilyFlatOptions({
+  const breathFamilyOption = monsterSectionAllowsPreset(input.section ?? 'actions', 'breath-weapon')
+    ? buildPresetFamilyNestedOption({
         family: breathWeaponFamily,
         groupId: 'special',
         genericDescription: breathWeaponFamily.label,
@@ -381,44 +430,38 @@ export function monsterActionAcquisitionItems(input: {
           ? getActionVocabularySearchTerms(breathVocabulary.vocabularyId)
           : [],
       })
-    : []
+    : undefined
   const weaponsAllowed = input.section === undefined || input.section === 'actions'
-  return applyAcquisitionPolicies(
-    [
-      ...(weaponsAllowed
-        ? [
-            ...equipped,
-            {
-              id: 'add-weapon',
-              label: monsterAddWeaponShortcut(),
-              groupId: 'equipped' as const,
-              description: { status: 'ready', text: kindDescription('weapon') },
-              availability: resolveAcquisitionAvailability({
-                readiness: !input.allowAddWeapon
-                  ? { message: 'Equipment catalog is not ready' }
-                  : undefined,
-              }),
-            },
-            ...natural,
-            {
-              id: familyAcquisitionItemId('natural-attack', 'generic'),
-              label: CUSTOM_CONFIGURATION_LABEL,
-              groupId: 'natural' as const,
-              classification: naturalAttackFamily.label,
-              description: { status: 'ready', text: kindDescription('natural-weapon') },
-              availability: { status: 'available' },
-            },
-          ]
-        : []),
-      ...special,
-      ...breathFamilyRows,
-      ...movement,
-      ...generalAcquisitionItems(input.section),
-    ] as AcquisitionOption[],
-    sectionRows,
-    input.section,
-    input.shapeShiftDisabledReason,
-  ).map(toAcquisitionDropdownItem)
+  return toAcquisitionDropdownItems(
+    applyAcquisitionPoliciesToMenu(
+      [
+        ...(weaponsAllowed
+          ? [
+              ...equipped,
+              {
+                id: 'add-weapon',
+                label: monsterAddWeaponShortcut(),
+                groupId: 'equipped' as const,
+                description: { status: 'ready', text: kindDescription('weapon') },
+                availability: resolveAcquisitionAvailability({
+                  readiness: !input.allowAddWeapon
+                    ? { message: 'Equipment catalog is not ready' }
+                    : undefined,
+                }),
+              },
+              naturalAttackFamilyOption,
+            ]
+          : []),
+        ...special,
+        ...(breathFamilyOption ? [breathFamilyOption] : []),
+        ...movement,
+        ...generalAcquisitionItems(input.section),
+      ] as AcquisitionMenuOption[],
+      sectionRows,
+      input.section,
+      input.shapeShiftDisabledReason,
+    ),
+  )
 }
 
 function reactionAcquisitionItems(
@@ -644,10 +687,7 @@ export function createMonsterActionFromAcquisition(
     }
     return selection.createDraft(id) as MonsterActionDraftRow
   }
-  if (choice.type === 'natural' || choice.type === 'preset') return draftFromPreset(choice.presetId)
-  if (choice.type === 'other-natural') {
-    return naturalAttackFamily.generic().createDraft(id) as MonsterActionDraftRow
-  }
+  if (choice.type === 'preset') return draftFromPreset(choice.presetId)
   if (choice.type === 'create') {
     if (choice.kind === 'leap' || choice.kind === 'teleport' || choice.kind === 'take-actions') {
       return createActionDraft(choice.kind)

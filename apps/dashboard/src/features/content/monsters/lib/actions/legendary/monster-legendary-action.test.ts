@@ -1,3 +1,4 @@
+import { isButtonDropdownLeafItem } from '@rpg/ui'
 import { describe, expect, it } from 'vitest'
 import {
   formatSpellCastAtLevelName,
@@ -44,7 +45,13 @@ describe('legendary action acquisition', () => {
   it('groups legendary choices and explains each disabled item', () => {
     const values = resolveMonsterCreateDefaultValues()
     const items = legendaryActionAcquisitionItems(values, ctx)
-    expect(items.map((item) => [item.groupId, item.label, item.metadata])).toEqual([
+    expect(
+      items.map((item) => [
+        item.groupId,
+        item.label,
+        isButtonDropdownLeafItem(item) ? item.metadata : undefined,
+      ]),
+    ).toEqual([
       [
         'existing',
         'Use existing action',

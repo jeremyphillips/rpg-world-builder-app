@@ -310,4 +310,101 @@ describe('ButtonDropdown', () => {
 
     expect(screen.getByRole('button', { name: 'Add grant' })).not.toHaveClass('w-fit')
   })
+
+  it('opens a family row without selecting and shows nested leaves', async () => {
+    const user = userEvent.setup()
+    const onSelectItem = vi.fn()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        browseBackLabel="All traits"
+        groups={[{ id: 'templates', label: 'Templates' }]}
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            groupId: 'templates',
+            children: [
+              {
+                kind: 'leaf',
+                id: 'family:light-sensitivity:preset:sunlight-sensitivity',
+                label: 'Sunlight Sensitivity',
+                groupId: 'templates',
+                metadata: 'Disadvantage on attack rolls and ability checks in sunlight.',
+              },
+            ],
+          },
+        ]}
+        onSelectItem={onSelectItem}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    await user.click(screen.getByRole('menuitem', { name: /Light Sensitivity, opens choices/i }))
+    expect(onSelectItem).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'All traits' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Sunlight Sensitivity/i })).toBeInTheDocument()
+  })
+
+  it('selects a nested leaf from search without opening the family', async () => {
+    const user = userEvent.setup()
+    const onSelectItem = vi.fn()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        groups={[{ id: 'templates', label: 'Templates' }]}
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            groupId: 'templates',
+            children: [
+              {
+                kind: 'leaf',
+                id: 'family:light-sensitivity:preset:sunlight-sensitivity',
+                label: 'Sunlight Sensitivity',
+                groupId: 'templates',
+              },
+            ],
+          },
+        ]}
+        onSelectItem={onSelectItem}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search add trait…' }),
+      'Sunlight Sensitivity',
+    )
+    await user.keyboard('{Enter}')
+    expect(onSelectItem).toHaveBeenCalledWith(
+      'family:light-sensitivity:preset:sunlight-sensitivity',
+    )
+  })
+
+  it('does not open a disabled family row', async () => {
+    const user = userEvent.setup()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        browseBackLabel="All traits"
+        groups={[]}
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            disabled: true,
+            disabledReason: 'Only one Light Sensitivity is allowed.',
+            children: [],
+          },
+        ]}
+        onSelectItem={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    await user.click(screen.getByRole('menuitem', { name: /Light Sensitivity, opens choices/i }))
+    expect(screen.queryByRole('button', { name: 'All traits' })).not.toBeInTheDocument()
+  })
 })

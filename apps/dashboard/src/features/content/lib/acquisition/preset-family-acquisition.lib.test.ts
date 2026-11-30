@@ -5,6 +5,7 @@ import { CUSTOM_CONFIGURATION_LABEL } from '@rpg/contracts'
 import {
   acquisitionSelectionFromItemId,
   buildPresetFamilyFlatOptions,
+  buildPresetFamilyNestedOption,
   createDraftRowFromAcquisitionId,
   familyAcquisitionItemId,
   parseFamilyAcquisitionItemId,
@@ -45,6 +46,19 @@ describe('preset family acquisition ids', () => {
     )
     expect(detached).toMatchObject({ id: 'generic-row', familyId: 'natural-attack' })
     expect(detached).not.toHaveProperty('recognizedPresetId')
+  })
+})
+
+describe('buildPresetFamilyNestedOption', () => {
+  it('requires a generic child on every family', () => {
+    const family = buildPresetFamilyNestedOption({
+      family: lightSensitivityFamily,
+      groupId: 'templates',
+      genericDescription: 'Configure exposure.',
+      presetDescription: 'Configure exposure.',
+      presetIds: ['sunlight-sensitivity'],
+    })
+    expect(family.children[0]?.label).toBe(CUSTOM_CONFIGURATION_LABEL)
   })
 })
 
