@@ -3,7 +3,7 @@ import type { FormItem } from '@rpg/ui/form'
 
 import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome-effects-fields'
 import { failureOrSuccessSaveAuthoringFields } from '../forms/mechanics/failed-or-success-save-authoring-fields'
-import { repeatSaveAuthoringFields } from '../forms/mechanics/repeat-save-authoring-fields'
+import { structuredFailedSaveSubsectionFields } from '../forms/mechanics/repeat-save-authoring-fields'
 import { areaGeometryFormFields } from '../forms/fields/area-geometry-form-fields'
 import { STRUCTURED_SAVE_AREA_FROM_SELF_LABEL } from '../forms/mechanics/structured-save-targeting-copy'
 import { fixedSaveDcField } from '../forms/mechanics/fixed-save-dc-field'
@@ -61,29 +61,28 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
           kind: 'group',
           heading: { label: SAVE_FAILED_LEGEND },
           headingScale: 'subsection',
-          fields: [
-            ...savingThrowOutcomeEffectsFields({
-              ctx,
-              namePrefix: '',
-              arrayName: TRAIT_PRESET_SAVE_FAILED_EFFECTS_PATH,
-              libraryPath: TRAIT_PRESET_SAVE_EFFECTS_PATH,
-              outcomesPath: TRAIT_PRESET_SAVE_OUTCOMES_PATH,
-              successEffectsPath: TRAIT_PRESET_SAVE_SUCCESS_EFFECTS_PATH,
-              outcomeRole: 'failed',
-            }),
-            ...repeatSaveAuthoringFields({
-              ctx,
-              namePrefix: '',
-              repeatPath: TRAIT_PRESET_SAVE_REPEAT_PATH,
-              repeatWatchPath: TRAIT_PRESET_SAVE_REPEAT_PATH,
-              secondFailureEffectsPath: TRAIT_PRESET_SAVE_SECOND_FAILURE_EFFECTS_PATH,
-              precedingEffectsPath: TRAIT_PRESET_PRECEDING_FAILED_EFFECTS_PATH,
-              repeatSlotName: '_traitPresetSaveRepeatSave',
-              libraryPath: TRAIT_PRESET_SAVE_EFFECTS_PATH,
-              outcomesPath: TRAIT_PRESET_SAVE_OUTCOMES_PATH,
-              successEffectsPath: TRAIT_PRESET_SAVE_SUCCESS_EFFECTS_PATH,
-            }),
-          ],
+          fields: structuredFailedSaveSubsectionFields({
+            ctx,
+            namePrefix: '',
+            repeatPath: TRAIT_PRESET_SAVE_REPEAT_PATH,
+            repeatWatchPath: TRAIT_PRESET_SAVE_REPEAT_PATH,
+            secondFailureEffectsPath: TRAIT_PRESET_SAVE_SECOND_FAILURE_EFFECTS_PATH,
+            precedingEffectsPath: TRAIT_PRESET_PRECEDING_FAILED_EFFECTS_PATH,
+            repeatSlotName: '_traitPresetSaveRepeatSave',
+            libraryPath: TRAIT_PRESET_SAVE_EFFECTS_PATH,
+            outcomesPath: TRAIT_PRESET_SAVE_OUTCOMES_PATH,
+            successEffectsPath: TRAIT_PRESET_SAVE_SUCCESS_EFFECTS_PATH,
+            buildFirstTierEffectFields: () =>
+              savingThrowOutcomeEffectsFields({
+                ctx,
+                namePrefix: '',
+                arrayName: TRAIT_PRESET_SAVE_FAILED_EFFECTS_PATH,
+                libraryPath: TRAIT_PRESET_SAVE_EFFECTS_PATH,
+                outcomesPath: TRAIT_PRESET_SAVE_OUTCOMES_PATH,
+                successEffectsPath: TRAIT_PRESET_SAVE_SUCCESS_EFFECTS_PATH,
+                outcomeRole: 'failed',
+              }),
+          }),
         },
         {
           kind: 'group',

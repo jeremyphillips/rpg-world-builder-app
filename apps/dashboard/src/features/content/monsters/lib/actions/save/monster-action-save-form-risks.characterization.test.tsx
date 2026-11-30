@@ -458,6 +458,40 @@ describe('structured save authoring (Phase 7)', () => {
     ).toBeInTheDocument()
   })
 
+  it('labels first tier inside First failure when repeat opens without duplicating tier legends when repeat is off', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
+    render(<SaveActionFormHost action={{ ...created, name: 'Burst' }} formRef={formRef} />)
+    await configureSaveDcSource(user)
+
+    const failedGroup = screen.getByRole('group', {
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
+    })
+    expect(
+      within(failedGroup).queryByRole('group', {
+        name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('firstFailure')}`, 'i'),
+      }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(failedGroup).queryByRole('group', {
+        name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('secondFailure')}`, 'i'),
+      }),
+    ).not.toBeInTheDocument()
+
+    await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL }))
+
+    const firstFailureGroup = within(failedGroup).getByRole('group', {
+      name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('firstFailure')}`, 'i'),
+    })
+    expect(within(firstFailureGroup).getByRole('button', { name: EFFECT_ADD_LABEL })).toBeVisible()
+    expect(
+      screen.getByRole('group', {
+        name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('secondFailure')}`, 'i'),
+      }),
+    ).toBeInTheDocument()
+  })
+
   it('surfaces repeat save before a condition effect is added on first failure', async () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }

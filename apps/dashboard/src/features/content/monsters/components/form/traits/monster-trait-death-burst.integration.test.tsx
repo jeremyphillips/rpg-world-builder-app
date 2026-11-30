@@ -562,6 +562,30 @@ describe('death burst structured save mechanics (Phase 7)', () => {
     })
   })
 
+  it('wraps first-tier effects in First failure when repeat is open', async () => {
+    const user = userEvent.setup()
+    render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+
+    await acquireDeathBurst(user)
+
+    const failedGroup = screen.getByRole('group', {
+      name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
+    })
+    expect(
+      within(failedGroup).queryByRole('group', {
+        name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('firstFailure')}`, 'i'),
+      }),
+    ).not.toBeInTheDocument()
+
+    await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL }))
+
+    const firstFailureGroup = within(failedGroup).getByRole('group', {
+      name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('firstFailure')}`, 'i'),
+    })
+    expect(within(firstFailureGroup).getByRole('button', { name: EFFECT_ADD_LABEL })).toBeVisible()
+    expect(secondFailureGroup()).toBeInTheDocument()
+  })
+
   it('offers repeat save before any condition effect on first failure', async () => {
     const user = userEvent.setup()
     render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)

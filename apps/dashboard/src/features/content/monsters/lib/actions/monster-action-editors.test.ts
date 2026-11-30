@@ -679,7 +679,30 @@ describe('monster action detail fields', () => {
       type: 'segmentedControl',
       fullWidth: true,
       width: 'full',
+      labelVisibility: 'srOnly',
     })
+    let targetSentence: FormItem | undefined
+    walkFormItems(items, (item) => {
+      if (
+        !targetSentence &&
+        'type' in item &&
+        item.type === 'inlineSentence' &&
+        item.name === '_resolution_target_sentence'
+      ) {
+        targetSentence = item
+      }
+    })
+    expect(targetSentence).toMatchObject({
+      labelVisibility: 'srOnly',
+    })
+    const kindSegment = (
+      targetSentence as { segments: { name?: string; options?: { label: string }[] }[] }
+    ).segments.find((segment) => segment.name === 'resolution.target.kind')
+    expect(kindSegment?.options?.find((option) => option.label === 'creature')).toBeDefined()
+    const countSegment = (
+      targetSentence as { segments: { name?: string; options?: { label: string }[] }[] }
+    ).segments.find((segment) => segment.name === 'resolution.target.count')
+    expect(countSegment?.options?.find((option) => option.label === 'one')).toBeDefined()
     expect(findSelectField(items, 'resolution.target.proximity.kind')).toBeUndefined()
     const shape = findSelectField(items, 'resolution.areaOfEffect.shape')
     expect(

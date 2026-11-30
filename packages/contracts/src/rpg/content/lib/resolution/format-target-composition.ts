@@ -36,6 +36,14 @@ export function resolutionTargetCountSelectOptions(): { value: number; label: st
   }))
 }
 
+/** Inline-sentence select options — lowercase count words (rules-facing stat blocks stay title case). */
+export function resolutionTargetCountInlineSelectOptions(): { value: number; label: string }[] {
+  return COUNT_WORDS.slice(1, MAX_TARGET_COUNT_INDEX + 1).map((word, index) => ({
+    value: index + 1,
+    label: word,
+  }))
+}
+
 export type ResolutionTargetFormatOptions = {
   /** Label for a creature-type id. Defaults to capitalizing the id. */
   creatureTypeLabel?: (id: string) => string

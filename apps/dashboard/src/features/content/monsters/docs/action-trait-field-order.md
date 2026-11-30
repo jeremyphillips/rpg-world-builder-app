@@ -19,7 +19,13 @@ Save actions keep one Saving Throw group. Inside it, order is: save ability and 
 
 Failed save is an ordered list of Damage, Condition, and Note rows. Each Damage row is the editor of its `resolution.effects` definition. Adding Damage creates that definition, a full reference on the failed save, and a success reference that defaults to no damage. Successful save shows those references: a read-only roll and type, plus a damage amount (No damage, Half damage, or Full damage). Those rows are not added or removed on their own. Removing the failed-save Damage row removes the definition and every reference to it. When another outcome uses the same id, the row says the definition is shared. Monster menus do not offer healing.
 
-Repeat save is always available under **Failed save** on structured save surfaces (monster saving-throw actions and Death Burst). Opening repeat writes the fixed end-of-next-turn timing and shows First failure and Second failure as field labels before the second tier has effects. Eligibility is an optional note on that shell. Recurring saves stay note effects.
+Repeat save is always available under **Failed save** on structured save surfaces (monster saving-throw actions and Death Burst). Compose the failed-save body only through `structuredFailedSaveSubsectionFields` in `repeat-save-authoring-fields.tsx` — hosts must not interleave first-tier outcome arrays with repeat mechanics manually.
+
+When repeat is **off**: first-tier outcome effects, then **Repeat save** add.
+
+When repeat is **on**: **First failure** (field-scale group wrapping the same first-tier effects), repeat remove/eligibility, then **Second failure** (field-scale group with second-tier effects). Tier legends are omitted while repeat is off.
+
+Opening repeat writes the fixed end-of-next-turn timing. Eligibility is an optional note on that shell. Recurring saves stay note effects.
 
 Do not apply this order to species traits or class features. Their descriptions are the primary authored content, and grant summaries are a different region.
 

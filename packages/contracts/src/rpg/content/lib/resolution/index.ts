@@ -87,6 +87,7 @@ export {
   formatResolutionTargetFromParts,
   formatResolutionTargetProximityPhrase,
   resolutionTargetCountSelectOptions,
+  resolutionTargetCountInlineSelectOptions,
   RESOLUTION_AFFECTED_AREA_COPY,
   type ResolutionSelectionSection,
 } from './format-target'

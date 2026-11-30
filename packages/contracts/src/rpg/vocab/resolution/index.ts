@@ -1,5 +1,5 @@
 import type { GameTermEntry, VocabularyTerm } from '../types'
-import { getTermStatBlockLead } from '../types'
+import { getTermSentenceForm, getTermStatBlockLead } from '../types'
 
 // Closed sets for the content-neutral resolution envelope.
 // Spell attack deliveries and projectile patterns stay in the spell resolution module.
@@ -17,14 +17,17 @@ export const RESOLUTION_TARGET_KIND_ENTRIES = {
   creature: {
     label: 'Creature',
     description: 'A single creature target.',
+    sentence: { singular: 'creature', plural: 'creatures' },
   },
   object: {
     label: 'Object',
     description: 'A single object target.',
+    sentence: { singular: 'object', plural: 'objects' },
   },
   'creature-or-object': {
     label: 'Creature or object',
     description: 'A single creature or object target.',
+    sentence: { singular: 'creature or object', plural: 'creatures or objects' },
   },
 } as const satisfies Record<string, GameTermEntry>
 
@@ -35,20 +38,9 @@ export const RESOLUTION_TARGET_KINDS = Object.keys(RESOLUTION_TARGET_KIND_ENTRIE
   ...ResolutionTargetKind[],
 ]
 
-/** Lowercase prose noun for target kind — e.g. "creature", "creature or object". */
+/** Inline-sentence noun for target kind (singular). */
 export function getResolutionTargetKindNoun(kind: ResolutionTargetKind): string {
-  switch (kind) {
-    case 'creature':
-      return 'creature'
-    case 'object':
-      return 'object'
-    case 'creature-or-object':
-      return 'creature or object'
-    default: {
-      const _exhaustive: never = kind
-      return _exhaustive
-    }
-  }
+  return getTermSentenceForm(RESOLUTION_TARGET_KIND_ENTRIES[kind], 1)
 }
 
 export const RESOLUTION_OUTCOME_RESULT_TERM = {
@@ -232,10 +224,12 @@ export const RESOLUTION_TARGET_COUNT_KIND_ENTRIES = {
   exact: {
     label: 'Exactly',
     description: 'The creature must select exactly this many targets.',
+    sentence: { singular: 'exactly', plural: 'exactly' },
   },
   'up-to': {
     label: 'Up to',
     description: 'The creature may select up to this many targets.',
+    sentence: { singular: 'up to', plural: 'up to' },
   },
 } as const satisfies Record<string, GameTermEntry>
 

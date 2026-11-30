@@ -31,7 +31,7 @@ import {
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
 import { monsterSaveDcAbilityHintWhen } from '../save/monster-action-save-field-hints'
 import { failureOrSuccessSaveAuthoringFields } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-fields'
-import { repeatSaveAuthoringFields } from '../../../../lib/forms/mechanics/repeat-save-authoring-fields'
+import { structuredFailedSaveSubsectionFields } from '../../../../lib/forms/mechanics/repeat-save-authoring-fields'
 import { monsterSaveOutcomeEffectsFields } from '../save/monster-action-save-outcome-effects'
 import {
   MONSTER_SAVE_FAILED_EFFECTS_PATH,
@@ -128,6 +128,7 @@ function monsterActionSaveSelectionDependent(ctx: ContentFormCtx): FormItem {
           type: 'segmentedControl',
           name: 'resolution.selectionMode',
           label: MONSTER_SAVE_TARGETING_MODE_LABEL,
+          labelVisibility: 'srOnly',
           fullWidth: true,
           width: 'full',
           options: [
@@ -176,21 +177,20 @@ function monsterSaveFailedSubsection(ctx: ContentFormCtx, namePrefix: string): F
     kind: 'group',
     heading: { label: SAVE_FAILED_LEGEND },
     headingScale: 'subsection',
-    fields: [
-      ...monsterSaveOutcomeEffectsFields({
-        ctx,
-        namePrefix,
-        arrayName: MONSTER_SAVE_FAILED_EFFECTS_PATH,
-      }),
-      ...repeatSaveAuthoringFields({
-        ctx,
-        namePrefix,
-        repeatPath: MONSTER_SAVE_REPEAT_PATH,
-        repeatWatchPath: MONSTER_SAVE_REPEAT_PATH,
-        secondFailureEffectsPath: MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
-        precedingEffectsPath: PRECEDING_FAILED_EFFECTS_PATH,
-      }),
-    ],
+    fields: structuredFailedSaveSubsectionFields({
+      ctx,
+      namePrefix,
+      repeatPath: MONSTER_SAVE_REPEAT_PATH,
+      repeatWatchPath: MONSTER_SAVE_REPEAT_PATH,
+      secondFailureEffectsPath: MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
+      precedingEffectsPath: PRECEDING_FAILED_EFFECTS_PATH,
+      buildFirstTierEffectFields: () =>
+        monsterSaveOutcomeEffectsFields({
+          ctx,
+          namePrefix,
+          arrayName: MONSTER_SAVE_FAILED_EFFECTS_PATH,
+        }),
+    }),
   }
 }
 
