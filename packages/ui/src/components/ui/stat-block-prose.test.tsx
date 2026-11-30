@@ -20,6 +20,24 @@ describe('StatBlockProseView', () => {
     expect(container.textContent).toContain('Hit:')
   })
 
+  it('keeps inline attack leads on one paragraph inside flex column parents', () => {
+    const prose = monsterAttackActionPartsToProse({
+      attackLabel: 'Melee or Ranged Attack Roll',
+      bonusAndDistance: '+4, reach 5 ft. or range 20/60 ft.',
+      hitBody: '4 (1d4 + 2) Piercing damage',
+    })
+    const { container } = render(
+      <div className="flex flex-col gap-1">
+        <StatBlockProseView prose={prose} />
+      </div>,
+    )
+    const paragraphs = container.querySelectorAll('p.text-style-body-compact')
+    expect(paragraphs).toHaveLength(1)
+    expect(paragraphs[0]?.textContent).toBe(
+      'Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft. Hit: 4 (1d4 + 2) Piercing damage.',
+    )
+  })
+
   it('renders a space after paragraph leads before body text', () => {
     const { container } = render(
       <StatBlockProseView

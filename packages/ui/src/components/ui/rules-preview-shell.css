@@ -1,0 +1,11 @@
+@layer components {
+  /* Preview / facing panel titles: 14px body scale with stat-block emphasis weight. */
+  .rules-preview-shell__title {
+    font-weight: var(--font-weight-body-emphasis);
+  }
+
+  /* Stat breakdown below generated rules summary (e.g. attack prose → attack stats). */
+  .rules-preview-shell__breakdown {
+    margin-top: calc(var(--spacing) * 3);
+  }
+}
