@@ -56,6 +56,19 @@ alongside the spread.
 **Shallow `defaultValues` merge:** `{ ...def.createDefaultValues, ...options.defaultValues }`.
 Caller overrides replace top-level keys entirely — no deep merge.
 
+## Form value lifecycle
+
+Shared rules for roll, damage, distance, duration, and selection fields across content forms. Authoritative plan: [.cursor/plans/form_value_lifecycle_e66a19b8.plan.md](../../../.cursor/plans/form_value_lifecycle_e66a19b8.plan.md). Creature trait adoption: [.cursor/plans/configurable_creature_traits_a7b3ff89.plan.md](../../../.cursor/plans/configurable_creature_traits_a7b3ff89.plan.md) § Cross-plan authority.
+
+| Concern                                          | Owner                                                                                                                                                          |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Roll outcomes (`empty` / `partial` / `complete`) | `@rpg/contracts` `parseAuthoringRoll`; dashboard `persistAuthoringRollDraft` / `normalizeRollFormValue`                                                        |
+| Preview prepare                                  | Monster actions: `normalizeMonsterFormValues`; traits: `prepareMonsterTraitDraftRow`                                                                           |
+| Load hydration                                   | `*-form-values.ts` boundaries; traits: `hydrateMonsterTraitFormRow` (templates: missing `config`; presets: `creatureTraitPresetRowNeedsDefaultHydration` only) |
+| Roll UI storage                                  | `@rpg/ui` `RollValueFieldRenderer` + `applyRollValueFieldPatch` (count edit commits `defaultFaces` when faces absent)                                          |
+
+Do not add consumer-specific hydration or preview-normalization for fields that already use the shared configs above.
+
 Organization familiar starting points (`organization-form-projection.ts`):
 
 - Runtime model: [`organizations-classification.md`](./organizations-classification.md)

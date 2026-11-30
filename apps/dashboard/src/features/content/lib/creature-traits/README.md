@@ -9,6 +9,11 @@ model. Those live in `@rpg/contracts` and `runtime/creature`. Layering:
 [runtime-resolution-boundaries.md](../../../../../../../packages/contracts/docs/runtime-resolution-boundaries.md).
 Trait inventory, movement-alternative behavior, and blocked exposure/roll work:
 [creature-trait-inventory.md](../../../../../../../packages/contracts/docs/creature-trait-inventory.md).
+
+Form value lifecycle (rolls, hydration, preview prepare) for trait rows:
+[form-lib-conventions.md](../../../../../docs/form-lib-conventions.md#form-value-lifecycle) and monster
+[`monster-trait-form-hydration.ts`](../../monsters/lib/traits/monster-trait-form-hydration.ts) /
+[`monster-trait-draft.adapter.ts`](../../facing/adapters/monster-trait-draft.adapter.ts).
 Do not add exposure predicates or roll evaluation here — grants stay in contracts;
 execution is blocked until a shared consumer exists.
 Species, class, and feat traits: [content-types.md](../../../../../../../docs/content-types.md#content-traits-custom-vs-grant).
