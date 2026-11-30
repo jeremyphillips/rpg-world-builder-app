@@ -57,7 +57,13 @@ with a generic “Custom configuration” row plus recognized variants (for exam
 Fire Aura under `damage-aura`, Sunlight Sensitivity under the Light Sensitivity
 template). Stored rows carry `familyId` and optional `recognizedPresetId`; display
 names resolve from the mechanical-definition registry, not from vocabulary aliases
-copied into `nameOverride`.
+copied into `nameOverride` and not from removed parallel preset-id maps.
+
+Trait and action families share one registry surface:
+
+- **`loadMechanicalRegistry()`** in [`mechanical-definition-registrations.ts`](../src/rpg/content/mechanical-definition-registrations.ts) imports trait and action registration modules in a fixed order (naming calls it on barrel load).
+- **`getRegisteredPresetFamilyHandle(familyId)`** returns the acquisition handle for a family id across namespaces (for example `light-sensitivity`, `damage-aura`, `natural-attack`).
+- **`CREATURE_TRAIT_TEMPLATE_ENTRIES`** remains the grant/config SSOT for shipped templates; it is not a second display-name or preset-family registry — families and recognized preset labels live on mechanical definitions registered beside those templates.
 
 | Family host   | Definition or template | Example recognized presets                                 |
 | ------------- | ---------------------- | ---------------------------------------------------------- |
