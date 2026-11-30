@@ -93,8 +93,8 @@ describe('buildPresetFamilyFlatOptions', () => {
     })
     expect(rows[0]).toMatchObject({
       label: CUSTOM_CONFIGURATION_LABEL,
-      classification: lightSensitivityFamily.label,
     })
+    expect(rows[0]).not.toHaveProperty('classification')
     expect(rows[1]?.label).toBe('Sunlight Sensitivity')
     expect(rows[1]?.description?.status === 'ready' ? rows[1].description.text : undefined).toBe(
       'Disadvantage on attacks and checks in sunlight.',

@@ -226,7 +226,6 @@ describe('monster action acquisition presentation', () => {
       ),
     ).toMatchObject({
       label: CUSTOM_CONFIGURATION_LABEL,
-      classification: 'Natural Attack',
       metadata: 'Configure reach and damage.',
     })
   })

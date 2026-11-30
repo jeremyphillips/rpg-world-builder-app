@@ -96,7 +96,6 @@ export function buildPresetFamilyFlatOptions(input: {
     label: CUSTOM_CONFIGURATION_LABEL,
     groupId: input.groupId,
     description: { status: 'ready', text: registration.generic.description },
-    classification: input.family.label,
     search: { includeSupporting: false },
     searchTerms: [...genericSearchTerms],
     availability: sharedAvailability,
