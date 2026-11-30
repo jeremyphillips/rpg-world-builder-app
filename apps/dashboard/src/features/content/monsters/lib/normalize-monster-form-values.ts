@@ -21,7 +21,7 @@ import {
 
 import { normalizeLimitedUse } from '../../lib/forms/limited-use/normalize-limited-use'
 import { monsterActionActiveKeys, monsterActionTriggerText } from './actions/monster-action-kind'
-import { normalizeMonsterSaveOutcomes } from './actions/save/monster-action-save-outcomes'
+import { normalizeSavingThrowOutcomes } from './actions/save/monster-action-save-outcomes'
 import { withDefaultSaveResolutionTarget } from './actions/save/monster-save-resolution-target.lib'
 import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/roll-form-values'
 
@@ -136,7 +136,7 @@ function applySaveOutcomeDraft(cleaned: Record<string, unknown>): void {
   if (cleaned.kind !== 'save' || !isRecord(cleaned.resolution)) return
   const resolution = cleaned.resolution
   if (!Array.isArray(resolution.outcomes)) return
-  const outcomes = normalizeMonsterSaveOutcomes(resolution.outcomes)
+  const outcomes = normalizeSavingThrowOutcomes(resolution.outcomes)
   resolution.outcomes = outcomes
   if (!Array.isArray(resolution.effects)) return
   resolution.effects = pruneUnreferencedDamage(resolution.effects, referencedEffectIds(outcomes))

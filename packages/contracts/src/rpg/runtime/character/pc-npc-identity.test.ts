@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest'
 import {
   CHARACTER_PC_NPC_IDS,
   CHARACTER_TYPE_IDS,
-  CHARACTER_KINDS,
-  CHARACTER_TYPES,
   characterKindSchema,
   characterPcNpcSchema,
   characterTypeSchema,
@@ -18,9 +16,7 @@ describe('pc-npc-identity', () => {
     expect(characterKindSchema).toBe(characterPcNpcSchema)
   })
 
-  it('keeps compatibility tuple aliases referentially equal', () => {
-    expect(CHARACTER_KINDS).toBe(CHARACTER_PC_NPC_IDS)
-    expect(CHARACTER_TYPES).toBe(CHARACTER_PC_NPC_IDS)
+  it('keeps closed id tuple aliases referentially equal', () => {
     expect(CHARACTER_TYPE_IDS).toBe(CHARACTER_PC_NPC_IDS)
   })
 

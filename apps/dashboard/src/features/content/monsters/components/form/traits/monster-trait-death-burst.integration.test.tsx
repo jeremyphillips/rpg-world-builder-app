@@ -38,7 +38,6 @@ import {
   EFFECT_ADD_LABEL,
   EFFECT_DAMAGE_LABEL,
 } from '../../../../lib/effects/effect-authoring-copy'
-import { readMonsterSaveOutcomes } from '../../../lib/actions/save/monster-action-save-outcomes'
 import { hydrateMonsterTraitFormRow } from '../../../lib/traits/monster-trait-form-hydration'
 import { makeContentFormCtx } from '../../../../lib/fixtures/content-form-ctx'
 import { monsterFormTestValues } from '../../../lib/monster-form-test-values'
@@ -271,7 +270,7 @@ describe('death burst trait save disclosure', () => {
       const effectId = (library[0] as { id?: string }).id
       expect(typeof effectId).toBe('string')
 
-      const outcomes = readMonsterSaveOutcomes(formRef.current!.getValues('traits.0.save.outcomes'))
+      const outcomes = readSavingThrowOutcomes(formRef.current!.getValues('traits.0.save.outcomes'))
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       const success = outcomes.find((outcome) => outcome.result === 'successful-save')
       expect(failed?.effects).toEqual([{ kind: 'effect-reference', effectId, amount: 'full' }])
@@ -397,7 +396,7 @@ describe('death burst trait save disclosure', () => {
         expect(row).not.toHaveProperty('save')
       }
 
-      const outcomes = readMonsterSaveOutcomes(
+      const outcomes = readSavingThrowOutcomes(
         formRef.current!.getValues(`traits.${burstIndex}.save.outcomes`),
       )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
@@ -449,7 +448,7 @@ describe('death burst trait save disclosure', () => {
       expect(typeof effectId).toBe('string')
       expect(formRef.current?.getValues('traits.0.save')).toBeUndefined()
 
-      const outcomes = readMonsterSaveOutcomes(formRef.current!.getValues('traits.1.save.outcomes'))
+      const outcomes = readSavingThrowOutcomes(formRef.current!.getValues('traits.1.save.outcomes'))
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       const success = outcomes.find((outcome) => outcome.result === 'successful-save')
       expect(failed?.effects).toEqual([{ kind: 'effect-reference', effectId, amount: 'full' }])
@@ -483,7 +482,7 @@ describe('death burst trait save disclosure', () => {
       const library = formRef.current?.getValues('traits.0.save.effects') as unknown[]
       expect(library).toHaveLength(0)
 
-      const outcomes = readMonsterSaveOutcomes(formRef.current!.getValues('traits.0.save.outcomes'))
+      const outcomes = readSavingThrowOutcomes(formRef.current!.getValues('traits.0.save.outcomes'))
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       const success = outcomes.find((outcome) => outcome.result === 'successful-save')
       expect(failed?.effects).toEqual([])

@@ -16,11 +16,5 @@ export type CharacterType = CharacterPcNpc
 export const characterKindSchema = characterPcNpcSchema
 export const characterTypeSchema = characterPcNpcSchema
 
-/** @deprecated Import `CHARACTER_PC_NPC_IDS` for new code. */
-export const CHARACTER_KINDS = CHARACTER_PC_NPC_IDS
-
-/** @deprecated Import `CHARACTER_PC_NPC_IDS` for new code. */
-export const CHARACTER_TYPES = CHARACTER_PC_NPC_IDS
-
 /** Closed pc/npc ids in canonical order. */
 export const CHARACTER_TYPE_IDS = CHARACTER_PC_NPC_IDS

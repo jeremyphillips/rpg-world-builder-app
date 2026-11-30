@@ -49,8 +49,8 @@ import {
   MONSTER_SAVE_REPEAT_PATH,
   MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
   defaultRepeatSaveShell,
-  ensureMonsterSaveOutcomeSlots,
-  readMonsterSaveOutcomes,
+  ensureSavingThrowOutcomeSlots,
+  readSavingThrowOutcomes,
   readResolutionEffects,
   withSavingThrowRepeatSave,
 } from './monster-action-save-outcomes'
@@ -113,7 +113,7 @@ function tripleDamageSaveAction(): MonsterActionDraftRow {
       selectionMode: 'targets',
       method: { kind: 'saving-throw', ability: 'dex' },
       effects,
-      outcomes: ensureMonsterSaveOutcomeSlots([
+      outcomes: ensureSavingThrowOutcomeSlots([
         {
           result: 'failed-save',
           effects: [
@@ -157,7 +157,7 @@ function dualDamageSaveAction(): MonsterActionDraftRow {
       selectionMode: 'targets',
       method: { kind: 'saving-throw', ability: 'dex' },
       effects,
-      outcomes: ensureMonsterSaveOutcomeSlots([
+      outcomes: ensureSavingThrowOutcomeSlots([
         {
           result: 'failed-save',
           effects: [effectReference(DAMAGE_A), effectReference(DAMAGE_B)],
@@ -289,7 +289,7 @@ describe('monster save form risks (Phase 2 characterization)', () => {
           library: readResolutionEffects(
             form.getValues(libraryPath),
           ) as LinkedEffectRemoveInput['library'],
-          outcomes: readMonsterSaveOutcomes(
+          outcomes: readSavingThrowOutcomes(
             form.getValues(outcomesPath),
           ) as LinkedEffectRemoveInput['outcomes'],
           effectId: DAMAGE_A,
@@ -324,7 +324,7 @@ describe('monster save form risks (Phase 2 characterization)', () => {
         formRef.current!.getValues(resolutionPath),
       ) as SaveResolutionSlice
       const failedEffectsBefore =
-        readMonsterSaveOutcomes(snapshotBefore.outcomes).find(
+        readSavingThrowOutcomes(snapshotBefore.outcomes).find(
           (outcome) => outcome.result === 'failed-save',
         )?.effects ?? []
 
@@ -335,7 +335,7 @@ describe('monster save form risks (Phase 2 characterization)', () => {
       await waitFor(() => {
         const resolution = formRef.current!.getValues(resolutionPath) as SaveResolutionSlice
         const failedEffectsAfter =
-          readMonsterSaveOutcomes(resolution.outcomes).find(
+          readSavingThrowOutcomes(resolution.outcomes).find(
             (outcome) => outcome.result === 'failed-save',
           )?.effects ?? []
         expect(failedEffectsAfter).toEqual(failedEffectsBefore)
@@ -355,7 +355,7 @@ describe('monster save form risks (Phase 2 characterization)', () => {
       await waitForMountedDamageLibrary(formRef, 3)
 
       await waitFor(() => {
-        const outcomes = readMonsterSaveOutcomes(
+        const outcomes = readSavingThrowOutcomes(
           formRef.current!.getValues('actions.0.resolution.outcomes'),
         )
         expect(outcomes.some((outcome) => outcome.result === 'failed-save')).toBe(true)
@@ -427,7 +427,7 @@ describe('owner damage add linkage', () => {
       const effectId = library[0]?.id
       expect(typeof effectId).toBe('string')
 
-      const outcomes = readMonsterSaveOutcomes(
+      const outcomes = readSavingThrowOutcomes(
         formRef.current!.getValues('actions.0.resolution.outcomes'),
       )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
@@ -524,7 +524,7 @@ describe('structured save authoring (Phase 7)', () => {
 
     act(() => {
       const form = formRef.current!
-      const outcomes = readMonsterSaveOutcomes(form.getValues(outcomesPath))
+      const outcomes = readSavingThrowOutcomes(form.getValues(outcomesPath))
       form.setValue(
         outcomesPath,
         withSavingThrowRepeatSave(outcomes, {
@@ -542,7 +542,7 @@ describe('structured save authoring (Phase 7)', () => {
     await user.click(within(repeatConfirm).getByRole('button', { name: 'Remove' }))
 
     await waitFor(() => {
-      const outcomes = readMonsterSaveOutcomes(formRef.current!.getValues(outcomesPath))
+      const outcomes = readSavingThrowOutcomes(formRef.current!.getValues(outcomesPath))
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       expect(failed?.repeatSave).toBeUndefined()
       expect(formRef.current?.getValues(repeatPath)).toBeUndefined()
@@ -574,7 +574,7 @@ describe('owner damage row remove (Phase 7)', () => {
       expect(library).toHaveLength(1)
       expect(library[0]?.id).toBe(DAMAGE_B)
 
-      const outcomes = readMonsterSaveOutcomes(
+      const outcomes = readSavingThrowOutcomes(
         formRef.current!.getValues('actions.0.resolution.outcomes'),
       )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')

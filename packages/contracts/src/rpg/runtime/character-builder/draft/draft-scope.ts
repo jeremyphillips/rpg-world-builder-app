@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { systemRulesetIdSchema } from '../../../primitives/ruleset'
-import { CHARACTER_KINDS } from '../../character-acquisition/kind'
+import { CHARACTER_PC_NPC_IDS } from '../../character-acquisition/kind'
 
 // ---------------------------------------------------------------------------
 // Character builder draft scope — explicit storage boundary per build entry.
@@ -10,7 +10,7 @@ import { CHARACTER_KINDS } from '../../character-acquisition/kind'
 export const campaignCharacterBuilderDraftScopeSchema = z.object({
   kind: z.literal('campaign'),
   campaignId: z.string().min(1),
-  characterKind: z.enum(CHARACTER_KINDS),
+  characterKind: z.enum(CHARACTER_PC_NPC_IDS),
 })
 
 export type CampaignCharacterBuilderDraftScope = z.infer<
@@ -21,7 +21,7 @@ export const standaloneCharacterBuilderDraftScopeSchema = z.object({
   kind: z.literal('standalone'),
   userId: z.string().min(1),
   rulesetId: systemRulesetIdSchema,
-  characterKind: z.enum(CHARACTER_KINDS),
+  characterKind: z.enum(CHARACTER_PC_NPC_IDS),
 })
 
 export type StandaloneCharacterBuilderDraftScope = z.infer<

@@ -25,12 +25,6 @@ export type SavingThrowOutcome = {
   repeatSave?: RepeatSave
 }
 
-/** @deprecated Prefer `SavingThrowEffectReference`. */
-export type MonsterSaveEffectReference = SavingThrowEffectReference
-
-/** @deprecated Prefer `SavingThrowOutcome`. */
-export type MonsterSaveOutcome = SavingThrowOutcome
-
 const SAVING_THROW_METHOD = { kind: 'saving-throw' } as const
 
 const SAVING_THROW_RESULTS = getOutcomeResultsForMethod(SAVING_THROW_METHOD)
@@ -72,9 +66,6 @@ export function readSavingThrowOutcomes(value: unknown): SavingThrowOutcome[] {
   return value.filter(isSaveOutcome)
 }
 
-/** @deprecated Prefer `readSavingThrowOutcomes`. */
-export const readMonsterSaveOutcomes = readSavingThrowOutcomes
-
 function slotSavingThrowOutcomes(outcomes: readonly SavingThrowOutcome[]): SavingThrowOutcome[] {
   return ensureOutcomeSlotsForMethod(SAVING_THROW_METHOD, outcomes, (result) => ({
     result,
@@ -98,18 +89,12 @@ export function normalizeSavingThrowOutcomes(value: unknown): SavingThrowOutcome
   )
 }
 
-/** @deprecated Prefer `normalizeSavingThrowOutcomes`. */
-export const normalizeMonsterSaveOutcomes = normalizeSavingThrowOutcomes
-
 /** Keeps required failed/success slots in the editor even when normalize would strip empties. */
 export function ensureSavingThrowOutcomeSlots(
   outcomes: readonly SavingThrowOutcome[],
 ): SavingThrowOutcome[] {
   return slotSavingThrowOutcomes(outcomes)
 }
-
-/** @deprecated Prefer `ensureSavingThrowOutcomeSlots`. */
-export const ensureMonsterSaveOutcomeSlots = ensureSavingThrowOutcomeSlots
 
 export function savingThrowFailedOutcomeIndex(
   outcomes: readonly SavingThrowOutcome[],
@@ -120,9 +105,6 @@ export function savingThrowFailedOutcomeIndex(
   return index >= 0 ? index : undefined
 }
 
-/** @deprecated Prefer `savingThrowFailedOutcomeIndex`. */
-export const monsterSaveFailedOutcomeIndex = savingThrowFailedOutcomeIndex
-
 export function savingThrowSuccessfulOutcomeIndex(
   outcomes: readonly SavingThrowOutcome[],
 ): number | undefined {
@@ -132,9 +114,6 @@ export function savingThrowSuccessfulOutcomeIndex(
   return index >= 0 ? index : undefined
 }
 
-/** @deprecated Prefer `savingThrowSuccessfulOutcomeIndex`. */
-export const monsterSaveSuccessfulOutcomeIndex = savingThrowSuccessfulOutcomeIndex
-
 export function savingThrowFailureOrSuccessOutcomeIndex(
   outcomes: readonly SavingThrowOutcome[],
 ): number | undefined {
@@ -143,9 +122,6 @@ export function savingThrowFailureOrSuccessOutcomeIndex(
   )
   return index >= 0 ? index : undefined
 }
-
-/** @deprecated Prefer `savingThrowFailureOrSuccessOutcomeIndex`. */
-export const monsterSaveFailureOrSuccessOutcomeIndex = savingThrowFailureOrSuccessOutcomeIndex
 
 /** An author-opened shell has timing. A mounted `{}` does not. */
 export function repeatSaveShellIsOpen(repeatSave: unknown): boolean {
@@ -172,9 +148,6 @@ function failureOrSuccessNote(outcome: SavingThrowOutcome | undefined): string {
 export function savingThrowFailureOrSuccessNote(outcomes: readonly SavingThrowOutcome[]): string {
   return failureOrSuccessNote(findOutcomeByResult(outcomes, 'failed-or-successful-save'))
 }
-
-/** @deprecated Prefer `savingThrowFailureOrSuccessNote`. */
-export const monsterSaveFailureOrSuccessNote = savingThrowFailureOrSuccessNote
 
 export function appendSavingThrowSharedOutcomeRow(
   outcomes: readonly SavingThrowOutcome[],
@@ -205,9 +178,6 @@ export function withSavingThrowFailureOrSuccessOutcome(
   return [...without, next]
 }
 
-/** @deprecated Prefer `withSavingThrowFailureOrSuccessOutcome`. */
-export const withMonsterSaveFailureOrSuccessOutcome = withSavingThrowFailureOrSuccessOutcome
-
 export function withSavingThrowRepeatSave(
   outcomes: readonly SavingThrowOutcome[],
   repeatSave: RepeatSave | undefined,
@@ -221,9 +191,6 @@ export function withSavingThrowRepeatSave(
     return { ...outcome, repeatSave }
   })
 }
-
-/** @deprecated Prefer `withSavingThrowRepeatSave`. */
-export const withMonsterSaveRepeatSave = withSavingThrowRepeatSave
 
 export const DEFAULT_REPEAT_SAVE_TIMING: RepeatSave['timing'] = {
   participant: 'target',
