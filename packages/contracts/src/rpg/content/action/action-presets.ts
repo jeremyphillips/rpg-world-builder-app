@@ -7,6 +7,7 @@ import type { NaturalAttackForm } from '../../vocab/action/natural-attack-form'
 import type { EffectResolution } from '../lib/resolution/schema'
 import { effectResolutionSchema } from '../lib/resolution/schema'
 import { nextResolutionEffectId } from '../lib/resolution/resolution-effect-id-alloc'
+import { NATURAL_ATTACK_DAMAGE_TYPE } from './natural-attack-preset-damage-types'
 import { buildDamageBreathResolution } from './save-breath-initialization'
 
 export type ActionPresetDcSource =
@@ -15,19 +16,6 @@ export type ActionPresetDcSource =
       kind: 'spellcasting'
       castingAbility: { kind: 'ability'; ability: Ability } | { kind: 'shared'; entryId: string }
     }
-
-const NATURAL_ATTACK_DAMAGE_TYPE = {
-  bite: 'piercing',
-  claw: 'slashing',
-  slam: 'bludgeoning',
-  gore: 'piercing',
-  ram: 'bludgeoning',
-  sting: 'piercing',
-  tail: 'bludgeoning',
-  talons: 'slashing',
-  tentacle: 'bludgeoning',
-  rend: 'slashing',
-} as const
 
 const DEFAULT_NATURAL_DAMAGE = { dice: { count: 1, faces: 6 } } as const
 

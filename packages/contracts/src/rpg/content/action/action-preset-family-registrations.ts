@@ -1,4 +1,4 @@
-import { ACTION_PRESET_ENTRIES, CONSTRICT_RESOLUTION, type ActionPresetId } from './action-presets'
+import { CONSTRICT_RESOLUTION } from './action-presets'
 import { buildDamageBreathResolution } from './save-breath-initialization'
 import { getActionVocabularyEntry } from '../../vocab/action/action-vocabulary'
 import {
@@ -12,9 +12,15 @@ import {
   savePresetDraftSchema,
   savePresetPublishSchema,
 } from './action-preset-family-schemas'
+import {
+  NATURAL_ATTACK_DAMAGE_TYPE,
+  type NaturalAttackVocabularyPresetId,
+} from './natural-attack-preset-damage-types'
 
 const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
 const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: true } as const
+
+const DEFAULT_NATURAL_DAMAGE = { dice: { count: 1, faces: 6 } } as const
 
 export const naturalWeaponMechanicalDefinition = createMechanicalDefinition({
   namespace: 'monster-action',
@@ -40,40 +46,31 @@ export const saveMechanicalDefinition = createMechanicalDefinition({
   acquisitionTarget: { definition: 'monster-action', kind: 'save' },
 })
 
-const NATURAL_ATTACK_PRESET_IDS = [
-  'bite',
-  'claw',
-  'slam',
-  'gore',
-  'ram',
-  'sting',
-  'tail',
-  'talons',
-  'tentacle',
-  'rend',
-] as const satisfies readonly ActionPresetId[]
+const NATURAL_ATTACK_PRESET_IDS = Object.keys(NATURAL_ATTACK_DAMAGE_TYPE) as [
+  NaturalAttackVocabularyPresetId,
+  ...NaturalAttackVocabularyPresetId[],
+]
 
-type NaturalAttackPresetId = (typeof NATURAL_ATTACK_PRESET_IDS)[number]
+type NaturalAttackPresetId = NaturalAttackVocabularyPresetId
 
 function buildNaturalAttackFamilyPresets(): [
   DefineFamilyPresetInput<NaturalAttackPresetId>,
   ...DefineFamilyPresetInput<NaturalAttackPresetId>[],
 ] {
   const rows = NATURAL_ATTACK_PRESET_IDS.map((presetId) => {
-    const preset = ACTION_PRESET_ENTRIES[presetId]
-    if (preset.mechanics !== 'attack-roll') {
-      throw new Error(`Expected attack-roll preset for ${presetId}`)
+    const entry = getActionVocabularyEntry(presetId)
+    if (!entry?.naturalForm) {
+      throw new Error(`Expected natural form for vocabulary preset ${presetId}`)
     }
-    const label = getActionVocabularyEntry(preset.vocabularyId)?.label ?? presetId
     return {
       id: presetId,
-      label,
+      label: entry.label,
       initialConfig: {
-        form: preset.defaults.naturalForm,
-        mode: preset.defaults.mode,
-        reach: preset.defaults.reach,
-        damage: preset.defaults.damage,
-        damageType: preset.defaults.damageType,
+        form: entry.naturalForm,
+        mode: 'melee' as const,
+        reach: 5,
+        damage: DEFAULT_NATURAL_DAMAGE,
+        damageType: NATURAL_ATTACK_DAMAGE_TYPE[presetId],
       },
     } satisfies DefineFamilyPresetInput<NaturalAttackPresetId>
   })
@@ -91,7 +88,7 @@ export const naturalAttackFamily: PresetFamilyHandle<NaturalAttackPresetId> =
       initialConfig: {
         mode: 'melee',
         reach: 5,
-        damage: { dice: { count: 1, faces: 6 } },
+        damage: DEFAULT_NATURAL_DAMAGE,
         damageType: 'bludgeoning',
       },
     },
@@ -135,20 +132,3 @@ export const constrictRecognizedPreset = saveMechanicalDefinition.defineRecogniz
     resolution: CONSTRICT_RESOLUTION,
   },
 })
-
-/** Legacy acquisition preset id to stored identity fields. */
-export function actionPresetIdentityFromLegacyPresetId(presetId: ActionPresetId): {
-  familyId?: string
-  recognizedPresetId?: string
-} {
-  if (presetId === 'multiattack') return {}
-  if (presetId === 'breath-weapon') {
-    return { familyId: 'breath-weapon', recognizedPresetId: 'fire-breath' }
-  }
-  if (presetId === 'constrict') return { recognizedPresetId: 'constrict' }
-  const preset = ACTION_PRESET_ENTRIES[presetId]
-  if (preset?.mechanics === 'attack-roll') {
-    return { familyId: 'natural-attack', recognizedPresetId: presetId }
-  }
-  return {}
-}
