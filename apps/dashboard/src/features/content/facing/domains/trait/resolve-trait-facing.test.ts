@@ -20,7 +20,8 @@ describe('resolveTraitPersistedFacing', () => {
     })
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
-    expect(resolution.document.title).toBe('Rage')
+    expect(resolution.document.heading).toBe('Rage')
+    expect(resolution.document.identity.name).toBe('Rage')
     expect(resolution.document.blocks).toEqual([
       { kind: 'richText', html: '<p>Enter a frenzy.</p>' },
     ])
@@ -39,7 +40,7 @@ describe('resolveTraitPersistedFacing', () => {
     } as never)
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
-    expect(resolution.document.title).toMatch(/Darkvision/i)
+    expect(resolution.document.heading).toMatch(/Darkvision/i)
     expect(resolution.document.blocks).toEqual([
       {
         kind: 'rules',
@@ -124,8 +125,9 @@ describe('legendary resistance heading parity', () => {
     expect(species.status).toBe('ready')
     expect(monster.status).toBe('ready')
     if (species.status !== 'ready' || monster.status !== 'ready') return
-    expect(species.document.title).toBe(monster.document.title)
-    expect(species.document.title).toBe('Legendary Resistance (3/Day)')
+    expect(species.document.heading).toBe(monster.document.heading)
+    expect(species.document.heading).toBe('Legendary Resistance (3/Day)')
+    expect(species.document.identity.name).toBe('Legendary Resistance')
   })
 })
 
@@ -145,7 +147,7 @@ describe('resolveMonsterTraitDraftFacing', () => {
     })
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
-    expect(resolution.document.title).toBe('Flyby')
+    expect(resolution.document.heading).toBe('Flyby')
     expect(resolution.document.blocks.some((block) => block.kind === 'rules')).toBe(true)
   })
 

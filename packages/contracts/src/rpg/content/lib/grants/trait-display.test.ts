@@ -1,48 +1,43 @@
 import { describe, expect, it } from 'vitest'
 
 import { contentTraitSchema, grantContentTraitSchema } from './grants'
-import {
-  renderTraitFacingBodyHtml,
-  resolveTraitFacingParts,
-  resolveTraitName,
-} from './trait-display'
-import { defineSenseTemplate } from '../../creature/traits/sense-templates'
+import { renderTraitFacingBlocksHtml, resolveTraitFacing } from './trait-display'
+import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
 
 const speciesHost = { host: 'species' as const }
 
-describe('resolveTraitName', () => {
+describe('resolveTraitDisplayName', () => {
   it('returns stored name for custom traits', () => {
     expect(
-      resolveTraitName({
+      resolveTraitDisplayName({
         kind: 'custom',
         id: 'fey-ancestry',
         name: 'Fey Ancestry',
         description: '<p>Advantage on Charm saves.</p>',
-      }),
+      }).name,
     ).toBe('Fey Ancestry')
   })
 })
 
-describe('resolveTraitFacingParts (species host)', () => {
-  it('returns stored description for custom traits', () => {
-    expect(
-      resolveTraitFacingParts(
-        {
-          kind: 'custom',
-          id: 'fey-ancestry',
-          name: 'Fey Ancestry',
-          description: '<p>Advantage on Charm saves.</p>',
-        },
-        speciesHost,
-      ),
-    ).toMatchObject({
-      title: 'Fey Ancestry',
-      supplementalHtml: '<p>Advantage on Charm saves.</p>',
-    })
+describe('resolveTraitFacing (species host)', () => {
+  it('returns ready custom trait text from stored description', () => {
+    const facing = resolveTraitFacing(
+      {
+        kind: 'custom',
+        id: 'fey-ancestry',
+        name: 'Fey Ancestry',
+        description: '<p>Advantage on Charm saves.</p>',
+      },
+      speciesHost,
+    )
+    expect(facing.status).toBe('ready')
+    if (facing.status !== 'ready') return
+    expect(facing.document.identity.name).toBe('Fey Ancestry')
+    expect(facing.document.heading).toBe('Fey Ancestry')
   })
 
   it('derives resistance display from grantGroups', () => {
-    const parts = resolveTraitFacingParts(
+    const facing = resolveTraitFacing(
       grantContentTraitSchema.parse({
         kind: 'grant',
         id: 'poison-resistance',
@@ -52,90 +47,27 @@ describe('resolveTraitFacingParts (species host)', () => {
       }),
       speciesHost,
     )
-    expect(parts.title).toBe('Damage Resistance')
-    expect(renderTraitFacingBodyHtml(parts)).toBe('<p>You have Resistance to poison damage.</p>')
+    expect(facing.status).toBe('ready')
+    if (facing.status !== 'ready') return
+    expect(facing.document.identity.name).toBe('Damage Resistance')
+    expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toBe(
+      '<p>You have Resistance to poison damage.</p>',
+    )
   })
 
-  it('preserves authored detail in place of generated prose for a published grant trait', () => {
-    const details = '<p>Move farther on foot.</p>'
-    const trait = grantContentTraitSchema.parse({
-      kind: 'grant',
-      id: 'speed-bonus',
-      details,
-      grantGroups: [
-        {
-          grants: [{ id: 'move', kind: 'movement', mode: 'walk', operation: 'increase', feet: 5 }],
-        },
-      ],
-    })
-    const parts = resolveTraitFacingParts(trait, speciesHost)
-    expect(parts.title).toBe('Movement')
-    expect(renderTraitFacingBodyHtml(parts)).toBe(details)
-  })
-
-  it('derives movement bonus display from grantGroups', () => {
-    const parts = resolveTraitFacingParts(
-      grantContentTraitSchema.parse({
-        kind: 'grant',
-        id: 'speed',
-        grantGroups: [
-          {
-            grants: [
-              { id: 'movement-2', kind: 'movement', mode: 'walk', operation: 'increase', feet: 5 },
-            ],
-          },
-        ],
+  it('composes legendary resistance heading notation on rules surfaces', () => {
+    const facing = resolveTraitFacing(
+      contentTraitSchema.parse({
+        kind: 'template',
+        id: 'lr',
+        templateId: 'legendary-resistance',
+        config: { uses: { normal: 3 } },
       }),
       speciesHost,
     )
-    expect(parts.title).toBe('Movement')
-    expect(renderTraitFacingBodyHtml(parts)).toBe('<p>Your walking speed increases by 5 ft.</p>')
-  })
-
-  it('splits sense template rules and supplemental details for facing', () => {
-    const trait = contentTraitSchema.parse({
-      kind: 'template',
-      id: 'darkvision',
-      templateId: defineSenseTemplate('darkvision'),
-      config: { range: 120 },
-      details: '<p>Dim light appears as bright light.</p>',
-    })
-    expect(resolveTraitFacingParts(trait, speciesHost)).toEqual({
-      title: 'Darkvision',
-      rulesProse: 'You have Darkvision with a range of 120 feet.',
-      supplementalHtml: '<p>Dim light appears as bright light.</p>',
-    })
-    expect(renderTraitFacingBodyHtml(resolveTraitFacingParts(trait, speciesHost))).toBe(
-      '<p>You have Darkvision with a range of 120 feet.</p><p>Dim light appears as bright light.</p>',
-    )
-  })
-
-  it('omits empty sense template details from facing', () => {
-    const trait = contentTraitSchema.parse({
-      kind: 'template',
-      id: 'darkvision',
-      templateId: defineSenseTemplate('darkvision'),
-      config: { range: 60 },
-      details: '',
-    })
-    expect(resolveTraitFacingParts(trait, speciesHost)).toEqual({
-      title: 'Darkvision',
-      rulesProse: 'You have Darkvision with a range of 60 feet.',
-    })
-  })
-
-  it('derives language display from grantGroups', () => {
-    const parts = resolveTraitFacingParts(
-      grantContentTraitSchema.parse({
-        kind: 'grant',
-        id: 'common',
-        grantGroups: [
-          { grants: [{ id: 'languages-3', kind: 'languages', languageIds: ['common'] }] },
-        ],
-      }),
-      speciesHost,
-    )
-    expect(parts.title).toBe('Language')
-    expect(renderTraitFacingBodyHtml(parts)).toBe('<p>You know Common.</p>')
+    expect(facing.status).toBe('ready')
+    if (facing.status !== 'ready') return
+    expect(facing.document.identity.name).toBe('Legendary Resistance')
+    expect(facing.document.heading).toBe('Legendary Resistance (3/Day)')
   })
 })

@@ -70,10 +70,7 @@ import {
   actionReferenceHeadings,
   type MonsterCatalogLoadState,
 } from './presentation/resolve-action-stat-block-rules-facing'
-import {
-  resolvePresetTraitStatBlockRulesFacing,
-  resolveTemplateTraitStatBlockRulesFacing,
-} from './presentation/resolve-trait-stat-block-rules-facing'
+import { resolveTraitStatBlockRulesFacingForFormRow } from './presentation/resolve-trait-stat-block-rules-facing'
 import { MONSTER_HP_MINIMUM_NOTE } from './monster-form-labels'
 
 export { MONSTER_HP_MINIMUM_NOTE, MONSTER_UNRESOLVED_CATALOG_REFERENCE }
@@ -279,7 +276,7 @@ function mapActionItems(
   return resolveActionStatBlockRulesFacingList(actions, section, derived, catalogState, spells).map(
     (facing) => ({
       id: facing.id,
-      name: facing.name,
+      name: facing.heading,
       attackLine: facing.attackLine,
       descriptionHtml: facing.descriptionHtml,
       derivedAttackLine: derived?.attacks.find(
@@ -336,7 +333,7 @@ function mapReactionItems(
     return reactionItemView(
       {
         id: facing.id,
-        name: facing.name,
+        name: facing.heading,
         attackLine: facing.attackLine,
         descriptionHtml: facing.descriptionHtml,
         derivedAttackLine: derived?.attacks.find(
@@ -548,19 +545,20 @@ function traitRecord(trait: Monster['traits'][number]): Record<string, unknown> 
 function mapPresetMonsterTrait(
   trait: Monster['traits'][number],
   record: Record<string, unknown>,
-  monster: Pick<Monster, 'name' | 'movement' | 'movementAlternative'>,
+  monster: Monster,
 ): MonsterTraitItemViewModel | undefined {
   if (typeof record.definitionId !== 'string') return undefined
-  const facing = resolvePresetTraitStatBlockRulesFacing({
-    id: trait.id,
-    definitionId: record.definitionId as MonsterPresetTraitForFormat['definitionId'],
-    monsterName: monster.name,
-    trait: trait as never,
-    movement: {
+  const facing = resolveTraitStatBlockRulesFacingForFormRow({
+    row: { ...record, id: trait.id },
+    monster: {
+      name: monster.name,
+      lair: monster.lair,
+      forms: monster.forms,
       movement: monster.movement,
       movementAlternative: monster.movementAlternative,
     },
   })
+  if (!facing) return undefined
   return {
     id: trait.id,
     name: facing.heading,
@@ -574,14 +572,17 @@ function mapTemplateMonsterTrait(
   monster: Monster,
 ): MonsterTraitItemViewModel | undefined {
   if (record.kind !== 'template' || typeof record.templateId !== 'string') return undefined
-  const details = typeof record.details === 'string' ? record.details : undefined
-  const facing = resolveTemplateTraitStatBlockRulesFacing({
-    id: trait.id,
-    templateId: record.templateId,
-    config: record.config,
-    details,
-    monster,
+  const facing = resolveTraitStatBlockRulesFacingForFormRow({
+    row: { ...record, id: trait.id },
+    monster: {
+      name: monster.name,
+      lair: monster.lair,
+      forms: monster.forms,
+      movement: monster.movement,
+      movementAlternative: monster.movementAlternative,
+    },
   })
+  if (!facing) return undefined
   return {
     id: trait.id,
     name: facing.heading,

@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { contentTraitSchema } from '../../lib/grants/grants'
-import {
-  renderTraitFacingBodyHtml,
-  resolveTraitFacingParts,
-  resolveTraitName,
-} from '../../lib/grants/trait-display'
+import { renderTraitFacingBlocksHtml, resolveTraitFacing } from '../../lib/grants/trait-display'
 import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
 import { defineSenseTemplate } from './sense-templates'
 import {
@@ -83,9 +79,12 @@ describe('creature trait templates', () => {
       templateId: 'legendary-resistance',
       config: { uses: { normal: 3 } },
     })
-    expect(resolveTraitName(trait)).toBe('Legendary Resistance (3/Day)')
-    const parts = resolveTraitFacingParts(trait, { host: 'species' })
-    expect(renderTraitFacingBodyHtml(parts)).toContain(
+    expect(resolveTraitDisplayName(trait).name).toBe('Legendary Resistance')
+    const facing = resolveTraitFacing(trait, { host: 'species' })
+    expect(facing.status).toBe('ready')
+    if (facing.status !== 'ready') return
+    expect(facing.document.heading).toBe('Legendary Resistance (3/Day)')
+    expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toContain(
       'If you fail a saving throw, you can choose to succeed instead.',
     )
   })

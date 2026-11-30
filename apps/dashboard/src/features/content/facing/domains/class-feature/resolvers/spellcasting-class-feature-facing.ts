@@ -4,7 +4,8 @@ import {
   type CharacterClass,
   type ClassBodyFeature,
   type FacingBlock,
-  type FacingDocument,
+  FacingDocument,
+  resolvedDisplayName,
   type FacingResolution,
 } from '@rpg/contracts'
 
@@ -66,7 +67,7 @@ function introPartialDocument(
   const blocks: FacingBlock[] = []
   if (introHtml) blocks.push({ kind: 'richText', html: introHtml })
   if (rulesDocument?.length) blocks.push({ kind: 'rules', document: rulesDocument })
-  return { title, blocks }
+  return FacingDocument.create(resolvedDisplayName(title, 'authored'), [], blocks)
 }
 
 export function resolveSpellcastingClassFeatureFacing(

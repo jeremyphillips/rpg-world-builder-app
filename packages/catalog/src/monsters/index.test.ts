@@ -21,8 +21,8 @@ import {
   multiattackStepReferencedActionIds,
   resolveCreatureTraitGrants,
   resolveMonsterActionIdentity,
-  renderTraitFacingBodyHtml,
-  resolveTraitFacingParts,
+  renderTraitFacingBlocksHtml,
+  resolveTraitFacing,
   systemDefaultArmorClassRules,
   type ContentTrait,
   type CreatureTraitRow,
@@ -210,10 +210,14 @@ describe('SRD 5.2.1 monster seed', () => {
       subject: 'this creature',
       lairEnabled: false,
     }
-    const koboldTraitBody = (index: number) =>
-      renderTraitFacingBodyHtml(
-        resolveTraitFacingParts(monsterTraitAsContentTrait(koboldTraits[index]!), monsterTraitHost),
+    const koboldTraitBody = (index: number) => {
+      const facing = resolveTraitFacing(
+        monsterTraitAsContentTrait(koboldTraits[index]!),
+        monsterTraitHost,
       )
+      if (facing.status !== 'ready') return undefined
+      return renderTraitFacingBlocksHtml(facing.document.blocks)
+    }
     expect(koboldTraitBody(0)).toContain('This creature has Advantage')
     expect(koboldTraitBody(1)).toContain('This creature has Disadvantage')
     const grants = resolveCreatureTraitGrants(

@@ -138,9 +138,8 @@ function MonsterFormsDefinedFormsEditor({
         idPrefix="monster-defined-form"
         makeItemDefaults={makeDefaults}
         rowTitle={{
-          strategy: 'authored',
-          field: 'name',
-          resolveFallback: () => MONSTER_DEFINED_FORM_DISPLAY_FALLBACK,
+          contentKey: 'monster-defined-forms',
+          env: {},
         }}
         resolveListMeta={(mapCtx) => monsterDefinedFormListMeta(forms, mapCtx)}
         resolveFieldSections={resolveFieldSections}

@@ -1,21 +1,27 @@
 import {
   formatMonsterStatBlockSubject,
+  limitedUseSchema,
   mergeCreatureTraitTemplateConfig,
-  monsterRichTextIsEmpty,
-  resolveTraitFacingParts,
+  parseMonsterPresetTraitDraftForFormat,
+  parseMonsterPresetTraitForFormat,
+  FacingDocument,
+  resolveMonsterEntryHeading,
+  resolveTraitFacing,
+  resolveMonsterPresetTraitDisplayName,
+  formatMonsterPresetTrait,
   type ContentTrait,
   type FacingBlock,
   type FacingResolution,
+  type HeadingNotation,
   type TraitFacingHost,
 } from '@rpg/contracts'
 
 import { adaptMonsterTraitDraftRow } from '../../adapters/monster-trait-draft.adapter'
 import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
-
 import {
-  resolveTraitStatBlockRulesFacingForFormRow,
-  type TraitStatBlockRulesFacing,
-} from '../../../monsters/lib/presentation/resolve-trait-stat-block-rules-facing'
+  monsterMovementDefinitionFromForm,
+  monsterMovementDefinitionFromRecord,
+} from '../../../monsters/lib/monster-movement-definition'
 import type { TraitRowForm } from '../../../species/lib/species-trait-form-schema'
 import { traitFromFormRow } from '../../../species/lib/species-trait-form-values'
 
@@ -33,74 +39,69 @@ export function monsterTraitFacingHost(input: {
   }
 }
 
-function facingBlocksFromParts(parts: {
-  rulesProse?: string
-  supplementalHtml?: string
-}): FacingBlock[] {
+function presetTraitHeadingNotations(
+  row: Record<string, unknown>,
+  monster: Pick<MonsterFormValues, 'name' | 'forms'>,
+  identityName: string,
+): readonly HeadingNotation[] {
+  const onlyInFormIds = Array.isArray(row.onlyInFormIds)
+    ? row.onlyInFormIds.filter((id): id is string => typeof id === 'string')
+    : undefined
+  const notations: HeadingNotation[] = []
+  const limitedUse = limitedUseSchema.safeParse(row.limitedUse)
+  if (limitedUse.success) {
+    notations.push({ kind: 'limited-use', limitedUse: limitedUse.data })
+  }
+  if (onlyInFormIds?.length) {
+    notations.push({
+      kind: 'form-qualifier',
+      input: {
+        onlyInFormIds,
+        forms: monster.forms,
+        creatureName: monster.name,
+      },
+    })
+  }
+  if (notations.length > 0) return notations
+
+  const heading = resolveMonsterEntryHeading({
+    name: identityName,
+    onlyInFormIds,
+    forms: monster.forms,
+    creatureName: monster.name,
+  })
+  if (heading.formQualifier) {
+    notations.push({
+      kind: 'form-qualifier',
+      input: {
+        onlyInFormIds,
+        forms: monster.forms,
+        creatureName: monster.name,
+      },
+    })
+  }
+  return notations
+}
+
+function facingBlocksFromPresetProse(sentence: string, descriptionHtml?: string): FacingBlock[] {
   const blocks: FacingBlock[] = []
-  const prose = parts.rulesProse?.trim()
+  const prose = sentence.trim()
   if (prose) {
     blocks.push({
       kind: 'rules',
       document: [[{ kind: 'text', value: prose }]],
     })
   }
-  const html = parts.supplementalHtml?.trim()
-  if (html && !monsterRichTextIsEmpty(html)) {
-    blocks.push({ kind: 'richText', html })
-  }
+  const html = descriptionHtml?.trim()
+  if (html) blocks.push({ kind: 'richText', html })
   return blocks
-}
-
-function readyFacingFromParts(input: {
-  title: string
-  rulesProse?: string
-  supplementalHtml?: string
-}): FacingResolution {
-  const blocks = facingBlocksFromParts(input)
-  if (blocks.length === 0 && !input.title.trim()) {
-    return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
-  }
-  if (blocks.length === 0) {
-    return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
-  }
-  return { status: 'ready', document: { title: input.title, blocks } }
-}
-
-function readyFacingFromStatBlock(facing: TraitStatBlockRulesFacing): FacingResolution {
-  const blocks: FacingBlock[] = []
-  const prose = facing.proseText.trim()
-  if (prose) {
-    blocks.push({
-      kind: 'rules',
-      document: [[{ kind: 'text', value: prose }]],
-    })
-  } else {
-    const html = facing.descriptionHtml.trim()
-    if (html && !monsterRichTextIsEmpty(html)) {
-      blocks.push({ kind: 'richText', html })
-    }
-  }
-  if (blocks.length === 0) {
-    return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
-  }
-  return { status: 'ready', document: { title: facing.heading, blocks } }
 }
 
 export function resolveTraitPersistedFacing(
   trait: ContentTrait,
   host: TraitFacingHost = speciesTraitFacingHost(),
 ): FacingResolution {
-  const parts = resolveTraitFacingParts(trait, host)
-  if (trait.kind === 'custom' && !parts.supplementalHtml?.trim()) {
-    return { status: 'ready', document: { title: parts.title, blocks: [] } }
-  }
-  if (!parts.rulesProse?.trim() && !parts.supplementalHtml?.trim()) {
-    if (trait.kind === 'template') {
-      return { status: 'invalid', reason: { code: 'unresolvable-record' } }
-    }
-  }
-  return readyFacingFromParts(parts)
+  return resolveTraitFacing(trait, host)
 }
 
 export function resolveSpeciesTraitDraftFacing(row: TraitRowForm): FacingResolution {
@@ -130,28 +131,40 @@ function resolveMonsterTemplateTraitDraftFacing(input: {
     config: mergeCreatureTraitTemplateConfig(templateId, input.row.config),
     details: input.row.details,
   }
-  const parts = resolveTraitFacingParts(trait, monsterTraitFacingHost(input))
-  if (!parts.rulesProse?.trim() && !parts.supplementalHtml?.trim()) {
-    return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
-  }
-  return readyFacingFromParts(parts)
+  return resolveTraitFacing(trait, monsterTraitFacingHost(input))
 }
 
 function resolveMonsterPresetTraitDraftFacing(input: {
   row: Record<string, unknown>
   monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
 }): FacingResolution {
-  const facing = resolveTraitStatBlockRulesFacingForFormRow({
-    row: input.row,
-    monster: input.monster,
-  })
-  if (!facing) {
+  const id = typeof input.row.id === 'string' ? input.row.id : 'preview'
+  const traitRecord = { ...input.row, id } as never
+  const presetTrait =
+    parseMonsterPresetTraitForFormat(traitRecord) ??
+    parseMonsterPresetTraitDraftForFormat(traitRecord)
+  if (!presetTrait) {
     return { status: 'invalid', reason: { code: 'unresolvable-record' } }
   }
-  if (!facing.proseText.trim() && !facing.descriptionHtml.trim()) {
+  const subject = formatMonsterStatBlockSubject(input.monster.name)
+  const movement = monsterMovementDefinitionFromForm(
+    input.monster.movement,
+    input.monster.movementAlternative,
+  )
+  const formatted = formatMonsterPresetTrait(subject, presetTrait, movement)
+  if (!formatted) {
     return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
   }
-  return readyFacingFromStatBlock(facing)
+  const identity = resolveMonsterPresetTraitDisplayName(presetTrait)
+  const blocks = facingBlocksFromPresetProse(formatted.sentence)
+  if (blocks.length === 0) {
+    return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+  }
+  const notations = presetTraitHeadingNotations(input.row, input.monster, identity.name)
+  return {
+    status: 'ready',
+    document: FacingDocument.create(identity, notations, blocks),
+  }
 }
 
 export function resolveMonsterTraitDraftFacing(input: {

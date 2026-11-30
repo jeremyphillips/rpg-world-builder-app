@@ -626,8 +626,9 @@ const dashboardTraitComposerFormFieldImportGuard = {
             name: '@rpg/contracts',
             importNames: [
               'formatLegendaryResistanceStatBlockTitle',
-              'resolveTraitFacingParts',
-              'renderTraitFacingBodyHtml',
+              'resolveTraitDisplayName',
+              'resolveTraitFacing',
+              'renderTraitFacingBlocksHtml',
             ],
             message:
               'Trait form modules use the field assembler and facing host — not the composer or heading helper.',

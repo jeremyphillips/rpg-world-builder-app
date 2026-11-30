@@ -1,6 +1,6 @@
 import {
   isGrantGroupsEligible,
-  resolveTraitName,
+  resolveTraitDisplayName,
   type ContentTraitKind,
   type GrantGroups,
 } from '@rpg/contracts'
@@ -175,7 +175,7 @@ export function heritageOptionItemFields(ctx: ContentFormCtx): FormItem[] {
 export function traitItemTitle(values: Record<string, unknown>, index: number): string {
   const row = values as TraitRowForm
   if (row.kind === 'template' && row.templateId) {
-    return resolveTraitName({
+    return resolveTraitDisplayName({
       kind: 'template',
       id: row.id ?? `trait-${index}`,
       templateId: row.templateId,
@@ -185,7 +185,7 @@ export function traitItemTitle(values: Record<string, unknown>, index: number): 
   if (row.kind === 'grant') {
     const grantGroups: GrantGroups = formRowsToGrantGroups(row.grants)
     if (isGrantGroupsEligible(grantGroups)) {
-      return resolveTraitName({
+      return resolveTraitDisplayName({
         kind: 'grant',
         id: row.id ?? `trait-${index}`,
         grantGroups,

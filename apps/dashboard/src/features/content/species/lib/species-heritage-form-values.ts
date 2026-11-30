@@ -1,7 +1,7 @@
 import {
   resolveContentCampaignAccess,
-  renderTraitFacingBodyHtml,
-  resolveTraitFacingParts,
+  renderTraitFacingBlocksHtml,
+  resolveTraitFacing,
   type GrantContentTrait,
   type SpeciesHeritage,
   type SpeciesHeritageOption,
@@ -36,13 +36,16 @@ import {
 export function heritageGrantOptionToCustomFormRow(
   option: GrantContentTrait,
 ): HeritageOptionRowForm {
-  const parts = resolveTraitFacingParts(option, { host: 'species' })
+  const facing = resolveTraitFacing(option, { host: 'species' })
+  const name =
+    facing.status === 'ready' ? facing.document.identity.name : (option.nameOverride ?? option.id)
   return {
     id: option.id,
     kind: 'custom',
     overrideDisplay: false,
-    name: parts.title,
-    description: renderTraitFacingBodyHtml(parts),
+    name,
+    description:
+      facing.status === 'ready' ? renderTraitFacingBlocksHtml(facing.document.blocks) : undefined,
     grants: grantGroupsToFormRows(option.grantGroups),
     campaignAccess: heritageCampaignAccessToForm(option),
   }

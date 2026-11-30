@@ -3,7 +3,9 @@ import {
   contentTraitSchema,
   defaultCreatureTraitTemplateConfig,
   getCreatureTraitTemplate,
-  resolveTraitFacingParts,
+  resolveTraitFacing,
+  type ContentTrait,
+  type TraitFacingHost,
 } from '@rpg/contracts'
 import { flattenFields } from '@rpg/ui/form'
 import { describe, expect, it } from 'vitest'
@@ -29,6 +31,23 @@ function collectFormStrings(value: unknown, strings: string[] = []): string[] {
   return strings
 }
 
+function rulesProseFromFacing(trait: ContentTrait, host: TraitFacingHost): string | undefined {
+  const facing = resolveTraitFacing(trait, host)
+  if (facing.status !== 'ready') return undefined
+  for (const block of facing.document.blocks) {
+    if (block.kind !== 'rules') continue
+    return block.document
+      .flatMap((paragraph) =>
+        paragraph
+          .filter((segment) => segment.kind === 'text')
+          .map((segment) => (segment.kind === 'text' ? segment.value : '')),
+      )
+      .join('')
+      .trim()
+  }
+  return undefined
+}
+
 function rulesProseForTemplate(
   templateId: string,
   host: 'species' | 'monster',
@@ -40,14 +59,14 @@ function rulesProseForTemplate(
     templateId,
     config,
   })
-  const player = resolveTraitFacingParts(trait, { host: 'species' }).rulesProse
+  const player = rulesProseFromFacing(trait, { host: 'species' })
   const statBlock =
     host === 'monster'
-      ? resolveTraitFacingParts(trait, {
+      ? rulesProseFromFacing(trait, {
           host: 'monster',
           subject: 'the creature',
           lairEnabled: false,
-        }).rulesProse
+        })
       : undefined
   return { player, statBlock }
 }

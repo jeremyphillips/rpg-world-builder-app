@@ -62,7 +62,8 @@ export type MonsterCatalogLoadState = 'pending' | 'ready' | 'error'
 
 export type MonsterActionRulesFacing = {
   id: string
-  name: string
+  identityName: string
+  heading: string
   attackLine?: string
   descriptionHtml?: string
   /** Mechanical rules text with typed colon lead-ins — preferred over plain `descriptionHtml`. */
@@ -391,7 +392,7 @@ function mapSpellActionFacing(
       : undefined
   return {
     id: action.id,
-    name: rendered.heading,
+    heading: rendered.heading,
     rulesProse,
     descriptionHtml: supplemental,
   }
@@ -421,7 +422,7 @@ function mapSaveActionFacing(
   const hasStructuredRules = Boolean(rulesWithTurn && rulesWithTurn.length > 0)
   return {
     id: action.id,
-    name,
+    heading: name,
     rulesProse: hasStructuredRules ? rulesWithTurn : undefined,
     descriptionHtml: hasStructuredRules
       ? supplemental
@@ -450,7 +451,7 @@ function mapActionReferenceFacing(
   const descriptionHtml = text
     ? `<p>${escapeStatBlockText(text)}</p>${supplemental ?? ''}`
     : supplemental
-  return { id: action.id, name, descriptionHtml }
+  return { id: action.id, heading: name, descriptionHtml }
 }
 
 function mapMultiattackActionFacing(
@@ -470,7 +471,7 @@ function mapMultiattackActionFacing(
   )
   return {
     id: action.id,
-    name,
+    heading: name,
     descriptionHtml: body
       ? `<p>${withTurnLimit(body, action, spells.monsterName, false)}</p>`
       : action.description,
@@ -570,7 +571,7 @@ function mapGeneratedBonusActionFacing(
   const descriptionHtml = body ? `<p>${escapeStatBlockText(body)}</p>` : undefined
   return {
     id: action.id,
-    name,
+    heading: name,
     descriptionHtml,
   }
 }
@@ -596,7 +597,7 @@ function mapSpecialActionFacing(
       : undefined
   return {
     id: action.id,
-    name,
+    heading: name,
     rulesProse: hasRules ? rulesProse : undefined,
     descriptionHtml: hasRules
       ? supplemental
@@ -623,7 +624,7 @@ function mapParryActionFacing(
   const descriptionHtml = response ? `<p>${escapeStatBlockText(response)}</p>` : undefined
   return {
     id: action.id,
-    name,
+    heading: name,
     descriptionHtml,
   }
 }
@@ -666,7 +667,7 @@ function mapAttackActionFacing(
       : undefined
   return {
     id: action.id,
-    name,
+    heading: name,
     attackLine: rulesProse ? undefined : attackLine,
     rulesProse,
     descriptionHtml:
@@ -698,7 +699,12 @@ function mapShapeShiftActionFacing(
       })
     : ''
   const description = [generated, action.description].filter(Boolean).join(' ')
-  return { id: action.id, name, descriptionHtml: `<p>${escapeStatBlockText(description)}</p>` }
+  return {
+    id: action.id,
+    identityName: name,
+    heading: name,
+    descriptionHtml: `<p>${escapeStatBlockText(description)}</p>`,
+  }
 }
 
 // fallow-ignore-next-line complexity
@@ -806,20 +812,21 @@ export function resolveActionStatBlockRulesFacing(
     spells.catalogState,
     spells.magicPropertyProvider,
   )
-  const heading =
+  const baseHeading =
     action.kind === 'action-reference'
       ? (referenceHeadings.get(action.id) ?? identity.displayName)
       : identity.displayName
-  const name = applyMonsterEntryHeadingQualifiers(spells.monster, heading, action)
-  return resolveActionFacingBody(
+  const qualifiedHeading = applyMonsterEntryHeadingQualifiers(spells.monster, baseHeading, action)
+  const facing = resolveActionFacingBody(
     action,
     section,
-    name,
+    qualifiedHeading,
     identity.displayName,
     derived,
     catalogState,
     spells,
   )
+  return { ...facing, identityName: identity.displayName, heading: qualifiedHeading }
 }
 
 export function resolveActionStatBlockRulesFacingList(

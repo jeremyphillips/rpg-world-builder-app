@@ -1,3 +1,4 @@
+import '../creature/traits/light-sensitivity-family-registrations'
 import { getCreatureTraitTemplate } from '../creature/traits/templates'
 import { getCreatureTraitVocabularyEntry } from '../../vocab/creature/trait-vocabulary'
 import { resolveRegisteredPresetLabel } from '../preset-family/preset-family-registry'

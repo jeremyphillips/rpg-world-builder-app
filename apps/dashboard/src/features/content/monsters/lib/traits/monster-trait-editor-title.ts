@@ -1,12 +1,8 @@
 import {
-  formatMonsterPresetTrait,
-  formatMonsterStatBlockSubject,
-  getCreatureTraitVocabularyEntry,
   mergeCreatureTraitTemplateConfig,
-  parseMonsterPresetTraitDraftForFormat,
-  resolveTraitName,
+  resolveMonsterPresetTraitDisplayName,
+  resolveTraitDisplayName,
   type ContentTrait,
-  type CreatureMovementDefinition,
 } from '@rpg/contracts'
 
 function isRecord(row: unknown): row is Record<string, unknown> {
@@ -41,12 +37,12 @@ export function rowId(row: unknown, index: number): string {
 /** Numbered labels for custom traits whose stored name is empty. */
 export function monsterCustomTraitFallbacks(
   rows: readonly unknown[],
-  monsterName: string,
+  _monsterName: string,
 ): Map<string, string> {
   const taken = new Set<string>()
   const emptyIds: string[] = []
   rows.forEach((row, index) => {
-    const title = monsterTraitResolvedTitle(row, monsterName)
+    const title = monsterTraitResolvedTitle(row)
     if (title) {
       taken.add(title)
       return
@@ -75,54 +71,36 @@ export function templateDerivedName(row: {
   config?: unknown
   nameOverride?: string
 }): string {
-  const override = row.nameOverride?.trim()
-  return resolveTraitName({
-    kind: 'template',
+  const trait = {
+    kind: 'template' as const,
     id: row.id ?? 'row',
     templateId: row.templateId,
     config: mergeCreatureTraitTemplateConfig(row.templateId, row.config),
-    ...(override ? { nameOverride: override } : {}),
-  } as ContentTrait)
+    ...(row.nameOverride?.trim() ? { nameOverride: row.nameOverride.trim() } : {}),
+  } satisfies ContentTrait
+  return resolveTraitDisplayName(trait).name
 }
 
-/** Preview base name: resolved trait title, then the editor fallback for an empty custom trait. */
+/** Preview base name: resolved trait identity, then the editor fallback for an empty custom trait. */
 export function monsterTraitPreviewBaseName(
   row: unknown,
-  monsterName: string,
+  _monsterName: string,
   rows: readonly unknown[],
 ): string {
-  const resolved = monsterTraitResolvedTitle(row, monsterName)
+  const resolved = monsterTraitResolvedTitle(row)
   if (resolved) return resolved
   if (!isRecord(row) || typeof row.id !== 'string' || !row.id) return ''
-  return monsterCustomTraitFallbacks(rows, monsterName).get(row.id) ?? ''
+  return monsterCustomTraitFallbacks(rows, '').get(row.id) ?? ''
 }
 
-export function presetDerivedTitle(
-  row: { definitionId: string } & Record<string, unknown>,
-  monsterName: string,
-): string {
-  const vocabularyLabel =
-    getCreatureTraitVocabularyEntry(row.definitionId)?.label ?? row.definitionId
-  const parsed = parseMonsterPresetTraitDraftForFormat(row)
-  if (!parsed || parsed.definitionId === 'spider-climb') {
-    return vocabularyLabel
-  }
-  const formatted = formatMonsterPresetTrait(
-    formatMonsterStatBlockSubject(monsterName),
-    parsed,
-    {} as CreatureMovementDefinition,
-  )
-  return formatted?.name ?? vocabularyLabel
-}
-
-export function monsterTraitResolvedTitle(row: unknown, monsterName: string): string {
+export function monsterTraitResolvedTitle(row: unknown): string {
   if (isTemplateRow(row)) {
     return templateDerivedName(row)
   }
   if (isPresetRow(row)) {
-    const override = storedText(isRecord(row) ? row.nameOverride : undefined)
+    const override = storedText(row.nameOverride)
     if (override) return override
-    return presetDerivedTitle(row, monsterName)
+    return resolveMonsterPresetTraitDisplayName(row as never).name
   }
   return storedText(isRecord(row) ? row.name : undefined)
 }

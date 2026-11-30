@@ -3,7 +3,6 @@ import { getLanguageSentenceForm } from '../../../vocab/language'
 import { formatMovementGrantSentence } from '../../../vocab/movement-mode'
 import { getSenseLabel, getSenseSentenceForm } from '../../../vocab/sense'
 import { isSenseCreatureTraitTemplateId } from '../../creature/traits/sense-templates'
-import { formatLegendaryResistanceStatBlockTitle } from '../../creature/traits/format-legendary-resistance'
 import { contextualCountSchema } from '../../../primitives/contextual-count'
 import {
   mergeCreatureTraitTemplateConfig,
@@ -11,6 +10,10 @@ import {
 } from '../../creature/traits/templates'
 import { monsterRichTextIsEmpty } from '../../monster/action/save-refinements'
 import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
+import { resolvedDisplayName } from '../../../primitives/facing/resolved-display-name'
+import { FacingDocument } from '../../../primitives/facing/facing-document'
+import type { FacingBlock, FacingResolution } from '../../../primitives/facing/facing-document'
+import type { HeadingNotation } from '../../../primitives/facing/heading-notation'
 import type {
   ContentGrant,
   ContentTrait,
@@ -22,12 +25,6 @@ import type {
 import type { TraitRulesVoice } from '../../creature/traits/trait-rules-voice'
 import { traitHasForVoice, traitSubjectCap } from '../../creature/traits/trait-rules-voice'
 import type { TraitFacingHost } from './trait-facing-host'
-
-export type TraitFacingParts = {
-  title: string
-  rulesProse?: string
-  supplementalHtml?: string
-}
 
 function rulesVoiceFromHost(host: TraitFacingHost): TraitRulesVoice {
   if (host.host === 'species') return { agreement: 'player' }
@@ -50,7 +47,6 @@ type PublishedGrantMapper<K extends ContentGrant['kind']> = (
 
 const GENERIC_GRANT_DISPLAY: PublishedGrantDisplay = { name: 'Grant' }
 
-// Null entries are ineligible for standalone grant trait prose.
 const PUBLISHED_GRANT_MAPPERS = {
   sense: (grant) => ({
     name: getSenseLabel(grant.type),
@@ -97,89 +93,154 @@ function deriveGrantGroupDisplay(groups: GrantGroups): PublishedGrantDisplay {
   return mapper ? mapper(grant) : GENERIC_GRANT_DISPLAY
 }
 
-function templateTitle(
+function templateHeadingNotations(
   trait: TemplateContentTrait,
   host: TraitFacingHost,
   read: NonNullable<ReturnType<typeof readCreatureTraitTemplateConfig>>,
-): string {
-  if (trait.templateId === 'legendary-resistance') {
-    const usesRaw = (read.config as { uses?: unknown }).uses
-    const parsed = contextualCountSchema.safeParse(usesRaw)
-    const uses = parsed.success ? parsed.data : { normal: 3 }
-    return formatLegendaryResistanceStatBlockTitle({
-      uses,
+): readonly HeadingNotation[] {
+  if (trait.templateId !== 'legendary-resistance') return []
+  const usesRaw = (read.config as { uses?: unknown }).uses
+  return [
+    {
+      kind: 'contextual-count',
+      path: 'uses',
+      context: 'lair',
+      uses: usesRaw,
       lairEnabled: host.host === 'monster' && host.lairEnabled,
-    })
-  }
-  return resolveTraitDisplayName(trait).name
+    },
+  ]
 }
 
-function resolveCustomTraitFacingParts(trait: CustomContentTrait): TraitFacingParts {
+type TraitBody = {
+  rulesProse?: string
+  supplementalHtml?: string
+}
+
+function resolveCustomTraitBody(trait: CustomContentTrait): TraitBody {
   return {
-    title: trait.name,
     supplementalHtml: normalizeSupplemental(trait.description),
   }
 }
 
-function resolveGrantTraitFacingParts(
-  trait: GrantContentTrait,
-  voice: TraitRulesVoice,
-): TraitFacingParts {
-  const derived = deriveGrantGroupDisplay(trait.grantGroups)
-  const title = trait.nameOverride ?? derived.name
+function resolveGrantTraitBody(trait: GrantContentTrait, voice: TraitRulesVoice): TraitBody {
   const details = normalizeSupplemental(trait.details)
   const grant = trait.grantGroups[0]?.grants[0]
   if (grant?.kind === 'sense') {
     const rulesProse = `${traitSubjectCap(voice)} ${traitHasForVoice(voice)} ${getSenseSentenceForm(grant.type)} with a range of ${grant.range} feet.`
-    return { title, rulesProse, supplementalHtml: details }
+    return { rulesProse, supplementalHtml: details }
   }
-  if (details) return { title, supplementalHtml: details }
-  return { title, supplementalHtml: derived.descriptionHtml }
+  if (details) return { supplementalHtml: details }
+  return { supplementalHtml: deriveGrantGroupDisplay(trait.grantGroups).descriptionHtml }
 }
 
-function resolveTemplateTraitFacingParts(
+function resolveTemplateTraitBody(
   trait: TemplateContentTrait,
   host: TraitFacingHost,
   voice: TraitRulesVoice,
-): TraitFacingParts {
+): { body: TraitBody; notations: readonly HeadingNotation[] } {
   const effectiveConfig = mergeCreatureTraitTemplateConfig(trait.templateId, trait.config)
   const read = readCreatureTraitTemplateConfig(trait.templateId, effectiveConfig)
-  const fallbackTitle = resolveTraitDisplayName(trait).name
-  const title = read ? templateTitle(trait, host, read) : fallbackTitle
+  const notations = read ? templateHeadingNotations(trait, host, read) : []
 
   if (!read || !read.template.hosts.includes(host.host)) {
-    return { title }
+    return { body: {}, notations }
   }
 
   const rulesProse = read.template.formatRules?.(read.config, voice)
   const supplementalHtml = normalizeSupplemental(trait.details)
 
   if (isSenseCreatureTraitTemplateId(trait.templateId)) {
-    return { title, rulesProse, supplementalHtml }
+    return { body: { rulesProse, supplementalHtml }, notations }
   }
 
-  return { title, rulesProse, supplementalHtml }
+  return { body: { rulesProse, supplementalHtml }, notations }
 }
 
-/** Player-facing blocks for trait preview and detail surfaces. */
-export function resolveTraitFacingParts(
-  trait: ContentTrait,
-  host: TraitFacingHost,
-): TraitFacingParts {
+function facingBlocksFromBody(body: TraitBody): FacingBlock[] {
+  const blocks: FacingBlock[] = []
+  const prose = body.rulesProse?.trim()
+  if (prose) {
+    blocks.push({
+      kind: 'rules',
+      document: [[{ kind: 'text', value: prose }]],
+    })
+  }
+  const html = body.supplementalHtml?.trim()
+  if (html && !monsterRichTextIsEmpty(html)) {
+    blocks.push({ kind: 'richText', html })
+  }
+  return blocks
+}
+
+/** Rules-facing resolution for a content trait and host. */
+export function resolveTraitFacing(trait: ContentTrait, host: TraitFacingHost): FacingResolution {
   const voice = rulesVoiceFromHost(host)
-  if (trait.kind === 'custom') return resolveCustomTraitFacingParts(trait)
-  if (trait.kind === 'grant') return resolveGrantTraitFacingParts(trait, voice)
-  return resolveTemplateTraitFacingParts(trait, host, voice)
+
+  if (trait.kind === 'custom') {
+    const identity = resolveTraitDisplayName(trait)
+    const blocks = facingBlocksFromBody(resolveCustomTraitBody(trait))
+    if (blocks.length === 0) {
+      return { status: 'ready', document: FacingDocument.create(identity, [], []) }
+    }
+    return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
+  }
+
+  if (trait.kind === 'grant') {
+    const override = trait.nameOverride?.trim()
+    const identity = override
+      ? resolveTraitDisplayName(trait)
+      : resolvedDisplayName(deriveGrantGroupDisplay(trait.grantGroups).name, 'definition')
+    const blocks = facingBlocksFromBody(resolveGrantTraitBody(trait, voice))
+    if (blocks.length === 0) {
+      return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+    }
+    return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
+  }
+
+  const { body, notations } = resolveTemplateTraitBody(trait, host, voice)
+  const identity = resolveTraitDisplayName(trait)
+  const blocks = facingBlocksFromBody(body)
+
+  if (trait.templateId === 'legendary-resistance') {
+    const usesRaw = (trait.config as { uses?: unknown } | undefined)?.uses
+    const parsed = contextualCountSchema.safeParse(usesRaw)
+    if (!parsed.success) {
+      return { status: 'invalid', reason: { code: 'unresolvable-record' } }
+    }
+  }
+
+  if (!body.rulesProse?.trim() && !body.supplementalHtml?.trim()) {
+    if (
+      !readCreatureTraitTemplateConfig(
+        trait.templateId,
+        mergeCreatureTraitTemplateConfig(trait.templateId, trait.config),
+      )
+    ) {
+      return { status: 'invalid', reason: { code: 'unresolvable-record' } }
+    }
+    return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+  }
+
+  return { status: 'ready', document: FacingDocument.create(identity, notations, blocks) }
 }
 
-/** Joins rules prose and supplemental rich text for list and stat-block HTML consumers. */
-export function renderTraitFacingBodyHtml(parts: TraitFacingParts): string | undefined {
+/** Joins rules prose and supplemental rich text for legacy HTML consumers during migration. */
+export function renderTraitFacingBlocksHtml(blocks: readonly FacingBlock[]): string | undefined {
   const chunks: string[] = []
-  const rules = parts.rulesProse?.trim()
-  if (rules) chunks.push(htmlParagraph(rules))
-  const supplemental = parts.supplementalHtml?.trim()
-  if (supplemental && !monsterRichTextIsEmpty(supplemental)) {
-    chunks.push(supplemental)
+  for (const block of blocks) {
+    if (block.kind === 'rules') {
+      for (const paragraph of block.document) {
+        const text = paragraph
+          .filter((segment) => segment.kind === 'text')
+          .map((segment) => (segment.kind === 'text' ? segment.value : ''))
+          .join('')
+          .trim()
+        if (text) chunks.push(htmlParagraph(text))
+      }
+    } else if (block.kind === 'richText') {
+      const html = block.html.trim()
+      if (html && !monsterRichTextIsEmpty(html)) chunks.push(html)
+    }
   }
   if (chunks.length === 0) return undefined
   return chunks.join('')

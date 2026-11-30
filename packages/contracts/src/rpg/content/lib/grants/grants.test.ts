@@ -29,7 +29,7 @@ import {
   normalizeGrantGroups,
   resolveGrantGroupsFromContent,
 } from './grants'
-import { renderTraitFacingBodyHtml, resolveTraitFacingParts } from './trait-display'
+import { renderTraitFacingBlocksHtml, resolveTraitFacing } from './trait-display'
 
 describe('featChoiceGrantSchema', () => {
   it('parses a fighting-style feat choice', () => {
@@ -368,9 +368,11 @@ describe('trait facing (species host)', () => {
       id: 'darkvision',
       grantGroups: [{ grants: [{ id: 'sense-12', kind: 'sense', type: 'darkvision', range: 60 }] }],
     })
-    const parts = resolveTraitFacingParts(trait, speciesHost)
-    expect(parts.title).toBe('Darkvision')
-    expect(renderTraitFacingBodyHtml(parts)).toBe(
+    const facing = resolveTraitFacing(trait, speciesHost)
+    expect(facing.status).toBe('ready')
+    if (facing.status !== 'ready') return
+    expect(facing.document.identity.name).toBe('Darkvision')
+    expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toBe(
       '<p>You have Darkvision with a range of 60 feet.</p>',
     )
   })
@@ -385,9 +387,11 @@ describe('trait facing (species host)', () => {
       nameOverride: 'Superior Darkvision',
       details: '<p>Custom homebrew wording.</p>',
     })
-    const parts = resolveTraitFacingParts(trait, speciesHost)
-    expect(parts.title).toBe('Superior Darkvision')
-    expect(renderTraitFacingBodyHtml(parts)).toBe(
+    const facing = resolveTraitFacing(trait, speciesHost)
+    expect(facing.status).toBe('ready')
+    if (facing.status !== 'ready') return
+    expect(facing.document.identity.name).toBe('Superior Darkvision')
+    expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toBe(
       '<p>You have Darkvision with a range of 120 feet.</p><p>Custom homebrew wording.</p>',
     )
   })

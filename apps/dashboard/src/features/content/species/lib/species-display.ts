@@ -5,11 +5,11 @@ import {
   LANGUAGE_TERM,
   formatCreatureSizeList,
   getVocabularyTermLabel,
-  renderTraitFacingBodyHtml,
+  renderTraitFacingBlocksHtml,
   resolveCreatureMovement,
   resolveCreatureSenses,
   resolveCreatureTraitGrants,
-  resolveTraitFacingParts,
+  resolveTraitFacing,
   type Species,
   type SpeciesBodyTrait,
 } from '@rpg/contracts'
@@ -137,10 +137,10 @@ function buildSpeciesStatRows(
 }
 
 function facingTitleAndBody(trait: SpeciesBodyTrait): { title: string; bodyHtml?: string } {
-  const parts = resolveTraitFacingParts(trait, { host: 'species' })
-  const bodyHtml = renderTraitFacingBodyHtml(parts)
-  if (bodyHtml || parts.title) {
-    return { title: parts.title, bodyHtml }
+  const facing = resolveTraitFacing(trait, { host: 'species' })
+  if (facing.status === 'ready') {
+    const bodyHtml = renderTraitFacingBlocksHtml(facing.document.blocks)
+    return { title: facing.document.heading, bodyHtml }
   }
   return { title: trait.kind === 'custom' ? trait.name : trait.id }
 }

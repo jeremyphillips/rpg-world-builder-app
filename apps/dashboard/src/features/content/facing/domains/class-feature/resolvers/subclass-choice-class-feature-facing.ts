@@ -1,4 +1,6 @@
 import {
+  FacingDocument,
+  resolvedDisplayName,
   resolveClassFeatureName,
   type ClassBodyFeature,
   type FacingResolution,
@@ -15,7 +17,10 @@ export function resolveSubclassChoiceClassFeatureFacing(
     { kind: 'subclass-choice', name: row.name?.trim() || undefined },
     host.className,
   )
-  return { status: 'ready', document: { title, blocks: [] } }
+  return {
+    status: 'ready',
+    document: FacingDocument.create(resolvedDisplayName(title, 'definition'), [], []),
+  }
 }
 
 export function resolvePersistedSubclassChoiceClassFeatureFacing(
