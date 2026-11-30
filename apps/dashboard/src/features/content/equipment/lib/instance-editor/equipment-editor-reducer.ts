@@ -1,6 +1,6 @@
 import type { EquipmentInstance } from '@rpg/contracts'
 
-import { applyEquipmentEditorAction, withSession } from './equipment-editor-reducer.handlers'
+import { applyEquipmentEditorAction } from './equipment-editor-reducer.handlers'
 import type {
   EquipmentEditorAction,
   EquipmentEditorScope,

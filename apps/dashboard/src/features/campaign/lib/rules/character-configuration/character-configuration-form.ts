@@ -2,20 +2,12 @@ import { addCustomRefinementIssue } from '@rpg/contracts'
 import type { FieldOption, FormItem } from '@rpg/ui/form'
 
 import {
-  buildActiveCreatureTypeFieldOptions,
-  buildSeedCreatureTypeVocabulary,
-} from '@/features/vocabulary'
-
-import {
   buildRulesConfigLayoutFields,
-  buildRulesFieldsForSurface,
   characterConfigurationValidationMessages,
   rulesSchema,
 } from './character-configuration-form-fields'
 
-const defaultCreatureTypeOptions = buildActiveCreatureTypeFieldOptions(
-  buildSeedCreatureTypeVocabulary(),
-)
+export { buildCreateRulesFields } from './character-configuration-create-rules-fields'
 
 export {
   CHARACTER_CONFIGURATION_SECTIONS,
@@ -34,8 +26,6 @@ export {
   createRulesSchema,
   rulesSchema,
 } from './character-configuration-form-fields'
-
-export const createRulesFields = buildRulesFieldsForSurface('create', defaultCreatureTypeOptions)
 
 export function resolveRulesSchema(activeCreatureTypeIds?: ReadonlySet<string>) {
   if (!activeCreatureTypeIds) return rulesSchema

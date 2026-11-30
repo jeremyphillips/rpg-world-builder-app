@@ -26,14 +26,9 @@ import { buildActiveConditionFieldOptions } from '@/features/vocabulary'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import { CANTRIP_LEVEL_LABEL } from './format-spell-metadata'
+import { SPELL_DURATION_KINDS, SPELL_DURATION_KIND_LABELS } from './spell-duration-kinds'
 
-export const SPELL_DURATION_KINDS = ['instantaneous', 'timed', 'special'] as const
-
-export const SPELL_DURATION_KIND_LABELS: Record<(typeof SPELL_DURATION_KINDS)[number], string> = {
-  instantaneous: 'Instantaneous',
-  timed: 'Timed',
-  special: 'Special',
-}
+export { SPELL_DURATION_KINDS, SPELL_DURATION_KIND_LABELS } from './spell-duration-kinds'
 
 export const SPELL_DELIVERY_METHOD_NONE = 'none'
 

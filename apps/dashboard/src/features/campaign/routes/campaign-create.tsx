@@ -7,7 +7,7 @@ import { WizardStepForm } from '@rpg/ui/form'
 import { PageShell } from '@/components/layout/page/page-shell'
 import { updateCampaign } from '../api/campaign-client'
 import {
-  createRulesFields,
+  buildCreateRulesFields,
   createRulesSchema,
   type CreateRulesValues,
 } from '../lib/rules/character-configuration/character-configuration-form'
@@ -139,7 +139,10 @@ export function CampaignCreate() {
           schema={createIdentitySchema}
           fields={createIdentityFields}
         />
-        <WizardStepForm<CreateRulesValues> schema={createRulesSchema} fields={createRulesFields} />
+        <WizardStepForm<CreateRulesValues>
+          schema={createRulesSchema}
+          fields={buildCreateRulesFields()}
+        />
         <WizardStepForm<FlavorValues> schema={flavorSchema} fields={flavorFields} />
         <ReviewStep
           error={createError}

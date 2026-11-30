@@ -37,6 +37,7 @@ export { equipmentWriteConfig } from './equipment/equipment.config'
 export { speciesWriteConfig } from './species/species.config'
 export { monstersWriteConfig } from './monsters/monsters.config'
 export { spellWriteConfig } from './spells/spells.config'
+export { FeatPatchModel } from './feats/feat-patch.model'
 export {
   organizationWriteConfig,
   toHomebrewOrganization,

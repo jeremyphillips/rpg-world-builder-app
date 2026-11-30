@@ -14,7 +14,7 @@ import { useController, useFormContext } from 'react-hook-form'
 
 import { labelsFromEntries } from '@/features/content/equipment/lib/equipment-form-field-helpers'
 
-import { CULTURE_NAMING_PERSONAL_NAME_COMPONENTS_FIELD } from '../lib/species-culture-form-fields'
+import { CULTURE_NAMING_PERSONAL_NAME_COMPONENTS_FIELD } from '../lib/species-culture-form-schema'
 
 const personalNameComponentOptions: FieldOption[] = PERSONAL_NAME_COMPONENTS.map((value) => ({
   value,

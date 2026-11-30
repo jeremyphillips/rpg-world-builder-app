@@ -59,9 +59,9 @@ import {
   functionTagOptions,
   rangeKindOptions,
   roleTagOptions,
-  SPELL_DURATION_KINDS,
   spellLevelOptions,
 } from './spell-form-labels'
+import { SPELL_DURATION_KINDS } from './spell-duration-kinds'
 import {
   SPELL_SCALING_CONFIRM_COPY,
   SPELL_SCALING_HINTS,

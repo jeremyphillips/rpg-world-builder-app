@@ -31,7 +31,7 @@ import {
   classCharacterCreationDraftSchema,
   classCharacterCreationSchema,
 } from '../starting-equipment'
-import { spellcastingDraftSchema, spellcastingSchema } from './spellcasting'
+import { spellcastingDraftSchema, spellcastingSchema } from './spellcasting/spellcasting'
 import { isSpellcastingClassFeature } from './spellcasting/class-spellcasting-ownership'
 import { classValidationMessages } from './class-messages'
 import { contentSummaryRefSchema } from '../lib/content-summary-ref'

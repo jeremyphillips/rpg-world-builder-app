@@ -15,10 +15,10 @@ export { PendingCampaignInvitationsSection } from './components/recovery/pending
 export { CampaignCharacterEligibilityAlert } from './components/onboarding/campaign-character-eligibility-alert'
 export { ExtendedProgressionEffects } from './components/extended-progression-effects'
 export { NewCampaignLink } from './components/new-campaign-link'
+export { buildCreateRulesFields } from './lib/rules/character-configuration/character-configuration-create-rules-fields'
 export {
   buildRulesConfigFields,
   CHARACTER_CONFIGURATION_SECTIONS,
-  createRulesFields,
   createRulesSchema,
   resolveRulesSchema,
   resolveRulesSchemaWithVocabulary,
