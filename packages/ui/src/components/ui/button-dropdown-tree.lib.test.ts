@@ -5,6 +5,64 @@ import type { ButtonDropdownItem } from './button-dropdown.types'
 
 const groups = [{ id: 'templates', label: 'Templates' }]
 
+const amphibiousFamilyMenu: ButtonDropdownItem[] = [
+  {
+    kind: 'family',
+    id: 'family-nav:amphibiousness',
+    label: 'Amphibiousness',
+    groupId: 'templates',
+    children: [
+      {
+        kind: 'leaf',
+        id: 'family:amphibiousness:generic',
+        label: 'Custom configuration',
+        groupId: 'templates',
+      },
+      {
+        kind: 'leaf',
+        id: 'family:amphibiousness:preset:amphibious',
+        label: 'Amphibious',
+        groupId: 'templates',
+      },
+      {
+        kind: 'leaf',
+        id: 'family:amphibiousness:preset:limited-amphibiousness',
+        label: 'Limited Amphibiousness',
+        groupId: 'templates',
+      },
+    ],
+  },
+]
+
+const breathWeaponFamilyMenu: ButtonDropdownItem[] = [
+  {
+    kind: 'family',
+    id: 'family-nav:breath-weapon',
+    label: 'Breath Weapon',
+    groupId: 'special',
+    children: [
+      {
+        kind: 'leaf',
+        id: 'family:breath-weapon:generic',
+        label: 'Custom configuration',
+        groupId: 'special',
+      },
+      {
+        kind: 'leaf',
+        id: 'family:breath-weapon:preset:fire-breath',
+        label: 'Fire Breath',
+        groupId: 'special',
+      },
+      {
+        kind: 'leaf',
+        id: 'family:breath-weapon:preset:lightning-breath',
+        label: 'Lightning Breath',
+        groupId: 'special',
+      },
+    ],
+  },
+]
+
 const familyMenu: ButtonDropdownItem[] = [
   {
     kind: 'family',
@@ -35,6 +93,38 @@ const familyMenu: ButtonDropdownItem[] = [
 ]
 
 describe('button-dropdown-tree.lib', () => {
+  it('returns a single leaf for an exact Amphibious preset query', () => {
+    const { displayItems, searchGroupedByFamily } = resolveButtonDropdownDisplayItems({
+      items: amphibiousFamilyMenu,
+      groups,
+      query: 'Amphibious',
+      familyNavId: undefined,
+      searchActive: true,
+    })
+    expect(searchGroupedByFamily).toBe(false)
+    expect(displayItems).toHaveLength(1)
+    expect(displayItems[0]?.id).toBe('family:amphibiousness:preset:amphibious')
+  })
+
+  it('returns every breath weapon child for an exact family label query', () => {
+    const { displayItems, searchGroupedByFamily } = resolveButtonDropdownDisplayItems({
+      items: breathWeaponFamilyMenu,
+      groups: [{ id: 'special', label: 'Special actions' }],
+      query: 'Breath Weapon',
+      familyNavId: undefined,
+      searchActive: true,
+    })
+    expect(searchGroupedByFamily).toBe(true)
+    expect(displayItems.map((item) => item.id)).toEqual(
+      expect.arrayContaining([
+        'family:breath-weapon:generic',
+        'family:breath-weapon:preset:fire-breath',
+        'family:breath-weapon:preset:lightning-breath',
+      ]),
+    )
+    expect(displayItems).toHaveLength(3)
+  })
+
   it('returns a single leaf for an exact preset-name query', () => {
     const { displayItems } = resolveButtonDropdownDisplayItems({
       items: familyMenu,

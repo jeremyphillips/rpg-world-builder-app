@@ -4,7 +4,9 @@ import {
   creatureTraitTemplateSenseId,
   DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE,
   getCreatureTraitTemplate,
+  getCreatureTraitVocabularyEntry,
   getRegisteredPresetFamilyHandle,
+  type CreatureTraitVocabularyId,
   isSenseCreatureTraitTemplateId,
   listCreatureTraitTemplatesForRuleset,
 } from '@rpg/contracts'
@@ -111,6 +113,11 @@ function senseTemplateParts(
   }
 }
 
+function templateAcquisitionDescription(templateId: string, fallback: string): string {
+  const vocabulary = getCreatureTraitVocabularyEntry(templateId as CreatureTraitVocabularyId)
+  return vocabulary?.description ?? fallback
+}
+
 function templateOccurrenceMessage(
   templateId: string,
   traits: readonly TraitRowForm[],
@@ -143,7 +150,10 @@ export function speciesTraitAcquisitionOptions(input: {
     const base = isSense
       ? senseTemplateParts(templateId, input.senseVocabulary, input.senseVocabularyStatus)
       : {
-          description: { status: 'ready' as const, text: template.description },
+          description: {
+            status: 'ready' as const,
+            text: templateAcquisitionDescription(templateId, template.description),
+          },
           availability: { status: 'available' as const },
         }
     const occurrenceMessage = templateOccurrenceMessage(templateId, input.traits, isSense)

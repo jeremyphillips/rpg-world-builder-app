@@ -1,7 +1,6 @@
 import {
   formatFieldMessage,
   getMonsterActionKindLabel,
-  MONSTER_ACTION_KIND_ENTRIES,
   MONSTER_SPELLCASTING_ACTION_NAME,
   monsterActionOccurrenceMessages,
   PRIMARY_SPELLCASTING_PROFILE,
@@ -11,8 +10,14 @@ import { describe, expect, it } from 'vitest'
 import { expectAcquisitionDropdownItemDisplayCopy } from '@/test/expect-plain-display-copy'
 
 import {
+  MONSTER_ACQUISITION_ATTACK_DESCRIPTION,
+  MONSTER_ACQUISITION_MULTIATTACK_DESCRIPTION,
+  MONSTER_ACQUISITION_SAVE_DESCRIPTION,
+  MONSTER_ACQUISITION_SPECIAL_DESCRIPTION,
   MONSTER_ACQUISITION_SPELL_PRIMARY_DESCRIPTION,
   MONSTER_ACQUISITION_SPELL_STANDALONE_DESCRIPTION,
+  MONSTER_ACQUISITION_WEAPON_DESCRIPTION,
+  MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
 } from '../../monster-form-labels'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
 import type { FormCastingSections } from '../../casting/spellcasting-sources.lib'
@@ -88,7 +93,7 @@ describe('monsterActionAcquisitionItems', () => {
     expect(sword).toMatchObject({
       disabled: true,
       disabledReason: formatFieldMessage(weaponDuplicateTransport),
-      metadata: MONSTER_ACTION_KIND_ENTRIES.weapon.description,
+      metadata: MONSTER_ACQUISITION_WEAPON_DESCRIPTION,
     })
     expectAcquisitionDropdownItemDisplayCopy(sword!, {
       disabledReasonTransport: weaponDuplicateTransport,
@@ -117,7 +122,7 @@ describe('monster action acquisition presentation', () => {
     )
     expect(items.find((item) => item.id === 'create:attack')).toMatchObject({
       label: 'Attack roll',
-      metadata: MONSTER_ACTION_KIND_ENTRIES.attack.description,
+      metadata: MONSTER_ACQUISITION_ATTACK_DESCRIPTION,
     })
     expect(items.find((item) => item.id === 'create:attack')?.label).not.toBe(
       getMonsterActionKindLabel('attack'),
@@ -137,7 +142,7 @@ describe('monster action acquisition presentation', () => {
     })
     expect(items.find((item) => item.id === 'create:special')).toMatchObject({
       label: 'Custom ability',
-      metadata: MONSTER_ACTION_KIND_ENTRIES.special.description,
+      metadata: MONSTER_ACQUISITION_SPECIAL_DESCRIPTION,
     })
     expect(items.find((item) => item.id === 'create:special')?.label).not.toBe(
       getMonsterActionKindLabel('special'),
@@ -153,7 +158,7 @@ describe('monster action acquisition presentation', () => {
     expect(bonus.find((item) => item.id === 'preset:constrict')).toBeUndefined()
     expect(bonus.find((item) => item.id === 'weapon-entry:sword-1')).toBeUndefined()
     expect(bonus.find((item) => item.id === 'create:save')).toMatchObject({
-      metadata: MONSTER_ACTION_KIND_ENTRIES.save.description,
+      metadata: MONSTER_ACQUISITION_SAVE_DESCRIPTION,
     })
     expect(bonus.map((item) => item.id)).toEqual([
       'create:teleport',
@@ -203,7 +208,7 @@ describe('monster action acquisition presentation', () => {
     ])
     expect(reactions.find((item) => item.id === 'reaction:reference')).toMatchObject({
       label: 'Use existing action',
-      metadata: MONSTER_ACTION_KIND_ENTRIES['action-reference'].description,
+      metadata: MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
     })
     expect(createReactionActionDraft('reference', {})).toMatchObject({
       kind: 'action-reference',
@@ -230,7 +235,7 @@ describe('monster action acquisition presentation', () => {
     const special = items.filter((item) => item.groupId === 'special').map((item) => item.label)
     expect(special.slice(0, 3)).toEqual(['Multiattack', 'Constrict', 'Breath Weapon'])
     expect(items.find((item) => item.id === 'preset:multiattack')).toMatchObject({
-      metadata: MONSTER_ACTION_KIND_ENTRIES.multiattack.description,
+      metadata: MONSTER_ACQUISITION_MULTIATTACK_DESCRIPTION,
     })
     const constrict = items.find((item) => item.id === 'preset:constrict')
     expect(
@@ -241,9 +246,16 @@ describe('monster action acquisition presentation', () => {
     )
     expect(breathFamily?.kind).toBe('family')
     if (!breathFamily || !isButtonDropdownFamilyItem(breathFamily)) return
+    const fireBreath = breathFamily.children.find(
+      (item) => item.id === 'family:breath-weapon:preset:fire-breath',
+    )
+    expect(fireBreath).toBeDefined()
     expect(
-      breathFamily.children.find((item) => item.id === 'family:breath-weapon:preset:fire-breath'),
-    ).toBeDefined()
+      fireBreath && isButtonDropdownLeafItem(fireBreath) ? fireBreath.metadata : undefined,
+    ).toBe('Exhale fire to damage creatures.')
+    expect(
+      fireBreath && isButtonDropdownLeafItem(fireBreath) ? fireBreath.metadata : undefined,
+    ).not.toBe('Configure area, saving throws, and effects.')
     const naturalFamily = items.find(
       (item) => isButtonDropdownFamilyItem(item) && item.label === 'Natural Attack',
     )

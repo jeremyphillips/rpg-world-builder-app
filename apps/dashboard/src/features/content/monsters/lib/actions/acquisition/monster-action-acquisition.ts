@@ -16,7 +16,6 @@ import {
   PARRY_AC_BONUS_DEFAULT,
   PRIMARY_SPELLCASTING_PROFILE,
   acquisitionStateForItem,
-  MONSTER_ACTION_KIND_ENTRIES,
   monsterActionOccurrenceMessages,
   monsterSectionAllowsKind,
   monsterSectionAllowsPreset,
@@ -28,13 +27,24 @@ import type { FormCastingSections } from '../../casting/spellcasting-sources.lib
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 
 import {
+  MONSTER_ACQUISITION_ADD_WEAPON_DESCRIPTION,
+  MONSTER_ACQUISITION_ATTACK_DESCRIPTION,
+  MONSTER_ACQUISITION_LEAP_DESCRIPTION,
+  MONSTER_ACQUISITION_MULTIATTACK_DESCRIPTION,
+  MONSTER_ACQUISITION_PARRY_DESCRIPTION,
+  MONSTER_ACQUISITION_SAVE_DESCRIPTION,
+  MONSTER_ACQUISITION_SPECIAL_DESCRIPTION,
   MONSTER_ACQUISITION_SPELL_PRIMARY_DESCRIPTION,
   MONSTER_ACQUISITION_SPELL_STANDALONE_DESCRIPTION,
+  MONSTER_ACQUISITION_TAKE_ACTIONS_DESCRIPTION,
+  MONSTER_ACQUISITION_TELEPORT_DESCRIPTION,
+  MONSTER_ACQUISITION_WEAPON_DESCRIPTION,
+  MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
+  MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL,
   MONSTER_CAST_SPELL_LABEL,
   MONSTER_REACTION_CAST_SPELL_DESCRIPTION,
   MONSTER_REACTION_CUSTOM_DESCRIPTION,
   MONSTER_REACTION_CUSTOM_LABEL,
-  MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL,
   MONSTER_SHAPE_SHIFT_ACQUISITION_DESCRIPTION,
   LEGENDARY_CAST_SPELL_DISABLED_NOTE,
   LEGENDARY_REFERENCE_DISABLED_NOTE,
@@ -89,16 +99,12 @@ export type MonsterActionAcquisitionChoice =
 
 const SPECIAL_MENU_ORDER = ['multiattack', 'constrict', 'breath-weapon'] as const
 
-function kindDescription(kind: keyof typeof MONSTER_ACTION_KIND_ENTRIES): string {
-  return MONSTER_ACTION_KIND_ENTRIES[kind].description
-}
-
 const OTHER_ITEMS: readonly AcquisitionOption[] = [
   {
     id: 'create:attack',
     label: 'Attack roll',
     groupId: 'other',
-    description: { status: 'ready', text: kindDescription('attack') },
+    description: { status: 'ready', text: MONSTER_ACQUISITION_ATTACK_DESCRIPTION },
     availability: { status: 'available' },
   },
   {
@@ -119,7 +125,7 @@ const OTHER_ITEMS: readonly AcquisitionOption[] = [
     id: 'create:special',
     label: 'Custom ability',
     groupId: 'other',
-    description: { status: 'ready', text: kindDescription('special') },
+    description: { status: 'ready', text: MONSTER_ACQUISITION_SPECIAL_DESCRIPTION },
     availability: { status: 'available' },
   },
 ]
@@ -300,7 +306,7 @@ function portableMovementItems(section: MonsterActionSection | undefined): Acqui
       id: 'create:teleport',
       label: getMonsterActionKindLabel('teleport'),
       groupId: 'movement',
-      description: { status: 'ready', text: kindDescription('teleport') },
+      description: { status: 'ready', text: MONSTER_ACQUISITION_TELEPORT_DESCRIPTION },
       availability: { status: 'available' },
     })
   }
@@ -309,7 +315,7 @@ function portableMovementItems(section: MonsterActionSection | undefined): Acqui
       id: 'create:leap',
       label: getMonsterActionKindLabel('leap'),
       groupId: 'movement',
-      description: { status: 'ready', text: kindDescription('leap') },
+      description: { status: 'ready', text: MONSTER_ACQUISITION_LEAP_DESCRIPTION },
       availability: { status: 'available' },
     })
   }
@@ -351,7 +357,7 @@ export function monsterActionAcquisitionItems(input: {
       id: `weapon-entry:${weapon.entryId}`,
       label: weapon.label,
       groupId: 'equipped' as const,
-      description: { status: 'ready', text: kindDescription('weapon') },
+      description: { status: 'ready', text: MONSTER_ACQUISITION_WEAPON_DESCRIPTION },
       availability: resolveAcquisitionAvailability({
         occurrence: existing
           ? { message: monsterActionOccurrenceMessages.weaponEquipmentDuplicate() }
@@ -368,7 +374,7 @@ export function monsterActionAcquisitionItems(input: {
       id: 'preset:multiattack',
       label: multiattack.label,
       groupId: 'special',
-      description: { status: 'ready', text: kindDescription('multiattack') },
+      description: { status: 'ready', text: MONSTER_ACQUISITION_MULTIATTACK_DESCRIPTION },
       search: { includeSupporting: false },
       availability: { status: 'available' },
     })
@@ -417,7 +423,7 @@ export function monsterActionAcquisitionItems(input: {
                 id: 'add-weapon',
                 label: monsterAddWeaponShortcut(),
                 groupId: 'equipped' as const,
-                description: { status: 'ready', text: kindDescription('weapon') },
+                description: { status: 'ready', text: MONSTER_ACQUISITION_ADD_WEAPON_DESCRIPTION },
                 availability: resolveAcquisitionAvailability({
                   readiness: !input.allowAddWeapon
                     ? { message: 'Equipment catalog is not ready' }
@@ -448,7 +454,7 @@ function reactionAcquisitionItems(
       id: 'reaction:reference',
       label: MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL,
       groupId: 'existing',
-      description: { status: 'ready', text: kindDescription('action-reference') },
+      description: { status: 'ready', text: MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION },
       availability: resolveAcquisitionAvailability({
         prerequisite: !hasReferenceTargets
           ? { message: LEGENDARY_REFERENCE_DISABLED_NOTE }
@@ -459,7 +465,7 @@ function reactionAcquisitionItems(
       id: 'reaction:parry',
       label: getMonsterActionKindLabel('parry'),
       groupId: 'new',
-      description: { status: 'ready', text: kindDescription('parry') },
+      description: { status: 'ready', text: MONSTER_ACQUISITION_PARRY_DESCRIPTION },
       availability: { status: 'available' },
     },
     {
@@ -491,7 +497,7 @@ function generalAcquisitionItems(section: MonsterActionSection | undefined): Acq
     id: 'create:save',
     label: 'Saving throw',
     groupId: 'other',
-    description: { status: 'ready', text: kindDescription('save') },
+    description: { status: 'ready', text: MONSTER_ACQUISITION_SAVE_DESCRIPTION },
     availability: { status: 'available' },
   }
   if (section === 'bonusActions') {
@@ -500,7 +506,7 @@ function generalAcquisitionItems(section: MonsterActionSection | undefined): Acq
         id: 'create:take-actions',
         label: getMonsterActionKindLabel('take-actions'),
         groupId: 'other' as const,
-        description: { status: 'ready', text: kindDescription('take-actions') },
+        description: { status: 'ready', text: MONSTER_ACQUISITION_TAKE_ACTIONS_DESCRIPTION },
         availability: { status: 'available' },
       },
       ...rest,

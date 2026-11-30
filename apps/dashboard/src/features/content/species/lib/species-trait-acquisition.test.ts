@@ -62,7 +62,7 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
       magicResistance && isButtonDropdownLeafItem(magicResistance)
         ? magicResistance.metadata
         : undefined,
-    ).toContain('Advantage on saving throws')
+    ).toBe('Advantage on saves against magic.')
     const custom = items.find((item) => item.id === 'custom')
     expect(custom && isButtonDropdownLeafItem(custom) ? custom.metadata : undefined).toBe(
       'Write a name and description.',

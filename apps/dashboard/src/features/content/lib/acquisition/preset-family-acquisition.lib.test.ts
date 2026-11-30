@@ -101,6 +101,25 @@ describe('buildPresetFamilyFlatOptions', () => {
     )
   })
 
+  it('projects preset descriptions without inheriting the family generic sentence', () => {
+    const breathFamily = getRegisteredPresetFamilyHandle('breath-weapon')
+    if (!breathFamily) throw new Error('expected breath-weapon family')
+    const registration = getRegisteredPresetFamilyRegistration('breath-weapon')
+    if (!registration) throw new Error('expected breath-weapon registration')
+    const rows = buildPresetFamilyFlatOptions({
+      family: breathFamily,
+      groupId: 'special',
+      presetIds: ['fire-breath', 'lightning-breath'],
+    })
+    const fireBreath = rows.find(
+      (row) => row.id === familyAcquisitionItemId('breath-weapon', { presetId: 'fire-breath' }),
+    )
+    expect(
+      fireBreath?.description?.status === 'ready' ? fireBreath.description.text : undefined,
+    ).toBe('Exhale fire to damage creatures.')
+    expect(fireBreath?.description?.text).not.toBe(registration.generic.description)
+  })
+
   it('omits description when the preset registration has none', () => {
     const lightSensitivityFamily = getRegisteredPresetFamilyHandle('light-sensitivity')
     if (!lightSensitivityFamily) throw new Error('expected light-sensitivity family')
