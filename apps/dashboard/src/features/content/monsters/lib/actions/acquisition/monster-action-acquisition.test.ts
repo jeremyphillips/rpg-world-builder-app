@@ -215,10 +215,14 @@ describe('monster action acquisition presentation', () => {
     )
     expect(naturalFamily?.kind).toBe('family')
     if (!naturalFamily || !isButtonDropdownFamilyItem(naturalFamily)) return
-    expect(naturalFamily.children.find((item) => item.id === familyAcquisitionItemId('natural-attack', 'generic'))).toMatchObject({
+    expect(
+      naturalFamily.children.find(
+        (item) => item.id === familyAcquisitionItemId('natural-attack', 'generic'),
+      ),
+    ).toMatchObject({
       label: CUSTOM_CONFIGURATION_LABEL,
       classification: 'Natural Attack',
-      metadata: MONSTER_ACTION_KIND_ENTRIES['natural-weapon'].description,
+      metadata: 'Configure reach and damage.',
     })
   })
 
@@ -243,16 +247,16 @@ describe('monster action acquisition presentation', () => {
     const naturalFamily = items.find(
       (item) => isButtonDropdownFamilyItem(item) && item.label === 'Natural Attack',
     )
-    if (!naturalFamily || !isButtonDropdownFamilyItem(naturalFamily)) throw new Error('missing Natural Attack family')
+    if (!naturalFamily || !isButtonDropdownFamilyItem(naturalFamily))
+      throw new Error('missing Natural Attack family')
     expect(
       naturalFamily.children.find(
         (item) => item.id === familyAcquisitionItemId('natural-attack', { presetId: 'bite' }),
       ),
     ).toMatchObject({
       classification: 'Piercing',
-      metadata: expect.stringContaining('teeth'),
+      metadata: 'Bite a target for piercing damage.',
       search: { includeSupporting: false },
-      searchTerms: expect.arrayContaining(['teeth']),
     })
     expect(
       naturalFamily.children.find(

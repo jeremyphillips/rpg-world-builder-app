@@ -7,6 +7,7 @@ export {
 export {
   getRegisteredFlatPresetSelection,
   getRegisteredPresetFamilyHandle,
+  getRegisteredPresetFamilyRegistration,
 } from './preset-family-handle'
 export {
   getFlatRecognizedPreset,

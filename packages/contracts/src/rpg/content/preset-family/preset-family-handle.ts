@@ -6,6 +6,7 @@ import {
   listRegisteredDefinitions,
   type MechanicalDefinitionNamespace,
 } from './mechanical-definition-registry'
+import type { PresetFamilyRegistration } from './preset-family-types'
 
 const MECHANICAL_NAMESPACES: readonly MechanicalDefinitionNamespace[] = [
   'creature-trait',
@@ -15,14 +16,12 @@ const MECHANICAL_NAMESPACES: readonly MechanicalDefinitionNamespace[] = [
 type RegisteredFamilyMatch = {
   namespace: MechanicalDefinitionNamespace
   definitionId: string
+  registration: PresetFamilyRegistration
   handle: PresetFamilyHandle<string>
 }
 
-export function getRegisteredPresetFamilyHandle(
-  familyId: string,
-): PresetFamilyHandle<string> | undefined {
+function findRegisteredPresetFamilyMatches(familyId: string): RegisteredFamilyMatch[] {
   const matches: RegisteredFamilyMatch[] = []
-
   for (const namespace of MECHANICAL_NAMESPACES) {
     for (const definition of listRegisteredDefinitions({ namespace })) {
       const registration = definition.families.get(familyId)
@@ -30,18 +29,41 @@ export function getRegisteredPresetFamilyHandle(
       matches.push({
         namespace,
         definitionId: definition.definitionId,
+        registration,
         handle: buildPresetFamilyHandle(registration, definition.acquisitionTarget),
       })
     }
   }
+  return matches
+}
 
-  if (matches.length === 0) return undefined
+function assertSinglePresetFamilyMatch(
+  familyId: string,
+  matches: readonly RegisteredFamilyMatch[],
+): void {
   if (matches.length > 1) {
     const locations = matches.map((row) => `${row.namespace}:${row.definitionId}`).join(', ')
     throw new Error(
       `Preset family id "${familyId}" is registered on multiple definitions: ${locations}.`,
     )
   }
+}
+
+export function getRegisteredPresetFamilyRegistration(
+  familyId: string,
+): PresetFamilyRegistration | undefined {
+  const matches = findRegisteredPresetFamilyMatches(familyId)
+  if (matches.length === 0) return undefined
+  assertSinglePresetFamilyMatch(familyId, matches)
+  return matches[0]?.registration
+}
+
+export function getRegisteredPresetFamilyHandle(
+  familyId: string,
+): PresetFamilyHandle<string> | undefined {
+  const matches = findRegisteredPresetFamilyMatches(familyId)
+  if (matches.length === 0) return undefined
+  assertSinglePresetFamilyMatch(familyId, matches)
   return matches[0]?.handle
 }
 

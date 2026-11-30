@@ -25,7 +25,7 @@ export type AcquisitionAvailability = { status: 'available' } | AcquisitionUnava
 export type AcquisitionOption = {
   id: string
   label: string
-  description: AcquisitionDescription
+  description?: AcquisitionDescription
   availability: AcquisitionAvailability
   groupId?: string
   classification?: string

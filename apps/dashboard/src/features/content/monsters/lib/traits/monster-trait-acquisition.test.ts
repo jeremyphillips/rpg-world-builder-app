@@ -65,7 +65,7 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
     expect(parseMonsterTraitAcquisitionId('custom')).toEqual({ type: 'custom' })
   })
 
-  it('passes vocabulary aliases on family acquisition rows', () => {
+  it('indexes registration search terms on family acquisition rows', () => {
     const damageAbsorption = items.find(
       (item) => isButtonDropdownFamilyItem(item) && item.label === 'Damage Absorption',
     )
@@ -77,6 +77,7 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
         item.id === familyAcquisitionItemId('damage-absorption', { presetId: 'acid-absorption' }),
     )
     expect(acid?.searchTerms).toEqual(expect.arrayContaining(['acid absorption', 'acid']))
+    expect(acid?.metadata).toBe('Regain Hit Points from Acid damage.')
     expect(
       damageAbsorption.children.find((item) => item.id === 'preset:acid-absorption'),
     ).toBeUndefined()
@@ -89,7 +90,7 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
     })
   })
 
-  it('indexes template aliases on light sensitivity family rows', () => {
+  it('projects registration copy on light sensitivity family rows', () => {
     const templateItems = monsterTraitAcquisitionDropdownItems({
       traits: [],
       templateIds: ['light-sensitivity'],
@@ -102,8 +103,9 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
     expect(family?.kind).toBe('family')
     if (!family) return
     const sunlight = family.children.find((item) => item.label === 'Sunlight Sensitivity')
-    expect(sunlight?.aliases).toEqual(
-      expect.arrayContaining(['Sunlight Sensitivity', 'Sunlight Weakness']),
+    expect(sunlight?.metadata).toBe('Disadvantage on attacks and checks in sunlight.')
+    expect(sunlight?.searchTerms).toEqual(
+      expect.arrayContaining(['sunlight sensitivity', 'sunlight']),
     )
     expect(
       parseMonsterTraitAcquisitionId('family:light-sensitivity:preset:sunlight-sensitivity'),
@@ -111,6 +113,23 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
       type: 'family',
       acquisitionId: 'family:light-sensitivity:preset:sunlight-sensitivity',
     })
+  })
+
+  it('uses vocabulary descriptions for overlapping template rows', () => {
+    const templateItems = monsterTraitAcquisitionDropdownItems({
+      traits: [],
+      templateIds: ['magic-resistance', 'pack-tactics'],
+    })
+    const magicResistance = templateItems.find((item) => item.id === 'template:magic-resistance')
+    const packTactics = templateItems.find((item) => item.id === 'template:pack-tactics')
+    expect(
+      magicResistance && isButtonDropdownLeafItem(magicResistance)
+        ? magicResistance.metadata
+        : undefined,
+    ).toBe('Advantage on saves against magic.')
+    expect(
+      packTactics && isButtonDropdownLeafItem(packTactics) ? packTactics.metadata : undefined,
+    ).toBe('Gain Advantage on attacks near allies.')
   })
 
   it('indexes curated search terms instead of add-menu descriptions', () => {

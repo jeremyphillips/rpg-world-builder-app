@@ -3,8 +3,6 @@ import {
   creatureTraitTemplateOccurrenceMessage,
   creatureTraitTemplateSenseId,
   DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE,
-  getCreatureTraitAliases,
-  getCreatureTraitSearchTerms,
   getCreatureTraitTemplate,
   getRegisteredPresetFamilyHandle,
   isSenseCreatureTraitTemplateId,
@@ -165,11 +163,7 @@ export function speciesTraitAcquisitionOptions(input: {
         ...buildPresetFamilyFlatOptions({
           family: lightSensitivityFamily,
           groupId,
-          genericDescription: template.description,
-          presetDescription: template.description,
           presetIds: ['light-sensitivity', 'sunlight-sensitivity', 'sunlight-weakness'],
-          searchTerms: getCreatureTraitSearchTerms(templateId),
-          aliases: getCreatureTraitAliases(templateId),
           availability,
         }),
       )

@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { CUSTOM_CONFIGURATION_LABEL, getRegisteredPresetFamilyHandle } from '@rpg/contracts'
+import * as contracts from '@rpg/contracts'
+import {
+  CUSTOM_CONFIGURATION_LABEL,
+  getRegisteredPresetFamilyHandle,
+  getRegisteredPresetFamilyRegistration,
+} from '@rpg/contracts'
 
 import {
   acquisitionSelectionFromItemId,
@@ -61,14 +66,19 @@ describe('buildPresetFamilyNestedOption', () => {
   it('requires a generic child on every family', () => {
     const lightSensitivityFamily = getRegisteredPresetFamilyHandle('light-sensitivity')
     if (!lightSensitivityFamily) throw new Error('expected light-sensitivity family')
+    const registration = getRegisteredPresetFamilyRegistration('light-sensitivity')
+    if (!registration) throw new Error('expected light-sensitivity registration')
     const family = buildPresetFamilyNestedOption({
       family: lightSensitivityFamily,
       groupId: 'templates',
-      genericDescription: 'Configure exposure.',
-      presetDescription: 'Configure exposure.',
       presetIds: ['sunlight-sensitivity'],
     })
     expect(family.children[0]?.label).toBe(CUSTOM_CONFIGURATION_LABEL)
+    expect(
+      family.children[0]?.description?.status === 'ready'
+        ? family.children[0].description.text
+        : undefined,
+    ).toBe(registration.generic.description)
   })
 })
 
@@ -79,8 +89,6 @@ describe('buildPresetFamilyFlatOptions', () => {
     const rows = buildPresetFamilyFlatOptions({
       family: lightSensitivityFamily,
       groupId: 'templates',
-      genericDescription: 'Configure light exposure.',
-      presetDescription: 'Configure light exposure.',
       presetIds: ['sunlight-sensitivity'],
     })
     expect(rows[0]).toMatchObject({
@@ -88,5 +96,34 @@ describe('buildPresetFamilyFlatOptions', () => {
       classification: lightSensitivityFamily.label,
     })
     expect(rows[1]?.label).toBe('Sunlight Sensitivity')
+    expect(rows[1]?.description?.status === 'ready' ? rows[1].description.text : undefined).toBe(
+      'Disadvantage on attacks and checks in sunlight.',
+    )
+  })
+
+  it('omits description when the preset registration has none', () => {
+    const lightSensitivityFamily = getRegisteredPresetFamilyHandle('light-sensitivity')
+    if (!lightSensitivityFamily) throw new Error('expected light-sensitivity family')
+    const registrationSpy = vi
+      .spyOn(contracts, 'getRegisteredPresetFamilyRegistration')
+      .mockReturnValue({
+        id: 'light-sensitivity',
+        label: 'Light Sensitivity',
+        generic: {
+          description: 'Generic copy.',
+          draftConfig: {},
+        },
+        presets: [{ id: 'bare', label: 'Bare Preset', publishConfig: {} }],
+      })
+    const rows = buildPresetFamilyFlatOptions({
+      family: lightSensitivityFamily,
+      groupId: 'templates',
+      presetIds: ['bare'],
+    })
+    expect(rows[1]).toMatchObject({
+      id: familyAcquisitionItemId('light-sensitivity', { presetId: 'bare' }),
+    })
+    expect(rows[1]).not.toHaveProperty('description')
+    registrationSpy.mockRestore()
   })
 })

@@ -1,6 +1,7 @@
 import {
   CUSTOM_CONFIGURATION_LABEL,
   getRegisteredPresetFamilyHandle,
+  getRegisteredPresetFamilyRegistration,
   type AcquisitionSelection,
   type PresetFamilyHandle,
 } from '@rpg/contracts'
@@ -65,11 +66,7 @@ export function acquisitionSelectionFromItemId(id: string): AcquisitionSelection
 export function buildPresetFamilyNestedOption(input: {
   family: PresetFamilyHandle<string>
   groupId: string
-  genericDescription: string
-  presetDescription: string
   presetIds: readonly string[]
-  searchTerms?: readonly string[]
-  aliases?: readonly string[]
   availability?: AcquisitionOption['availability']
 }): AcquisitionFamilyOption {
   return {
@@ -85,38 +82,46 @@ export function buildPresetFamilyNestedOption(input: {
 export function buildPresetFamilyFlatOptions(input: {
   family: PresetFamilyHandle<string>
   groupId: string
-  genericDescription: string
-  presetDescription: string
   presetIds: readonly string[]
-  searchTerms?: readonly string[]
-  aliases?: readonly string[]
   availability?: AcquisitionOption['availability']
 }): AcquisitionOption[] {
+  const registration = getRegisteredPresetFamilyRegistration(input.family.id)
+  if (!registration) return []
+
   const sharedAvailability = input.availability ?? { status: 'available' as const }
+  const genericSearchTerms = registration.generic.searchTerms ?? []
+
   const genericRow: AcquisitionOption = {
     id: familyAcquisitionItemId(input.family.id, 'generic'),
     label: CUSTOM_CONFIGURATION_LABEL,
     groupId: input.groupId,
-    description: { status: 'ready', text: input.genericDescription },
+    description: { status: 'ready', text: registration.generic.description },
     classification: input.family.label,
     search: { includeSupporting: false },
-    searchTerms: input.searchTerms ?? [],
-    aliases: input.aliases,
+    searchTerms: [...genericSearchTerms],
     availability: sharedAvailability,
   }
+
   const presetRows = input.presetIds.map((presetId) => {
-    const label = input.family.getPresetLabel(presetId) ?? presetId
+    const registrationPreset = registration.presets.find((row) => row.id === presetId)
+    const label = input.family.getPresetLabel(presetId) ?? registrationPreset?.label ?? presetId
+    const presetSearchTerms = registrationPreset?.searchTerms ?? []
+    const description =
+      registrationPreset?.description !== undefined
+        ? { status: 'ready' as const, text: registrationPreset.description }
+        : undefined
+
     return {
       id: familyAcquisitionItemId(input.family.id, { presetId }),
       label,
       groupId: input.groupId,
-      description: { status: 'ready' as const, text: input.presetDescription },
+      ...(description ? { description } : {}),
       search: { includeSupporting: false as const },
-      searchTerms: [...(input.searchTerms ?? []), presetId, label],
-      aliases: input.aliases,
+      searchTerms: [...presetSearchTerms, presetId, label],
       availability: sharedAvailability,
     }
   })
+
   return [genericRow, ...presetRows]
 }
 

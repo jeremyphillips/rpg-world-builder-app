@@ -4,7 +4,18 @@ import '../mechanical-definition-registrations'
 import {
   getRegisteredFlatPresetSelection,
   getRegisteredPresetFamilyHandle,
+  getRegisteredPresetFamilyRegistration,
 } from './preset-family-handle'
+
+describe('getRegisteredPresetFamilyRegistration', () => {
+  it('returns acquisition metadata for a registered family', () => {
+    const registration = getRegisteredPresetFamilyRegistration('natural-attack')
+    expect(registration?.generic.description).toBe('Configure reach and damage.')
+    expect(registration?.presets.find((row) => row.id === 'bite')?.description).toBe(
+      'Bite a target for piercing damage.',
+    )
+  })
+})
 
 describe('getRegisteredPresetFamilyHandle', () => {
   it('resolves production families by family id across namespaces', () => {

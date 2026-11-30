@@ -1,8 +1,6 @@
 import {
   AcquisitionSelection,
-  CUSTOM_CONFIGURATION_LABEL,
   DEFAULT_RESOLUTION_TARGET,
-  getActionVocabularyEntry,
   getActionVocabularySearchTerms,
   getDamageTypeLabel,
   getFlatRecognizedPreset,
@@ -11,6 +9,7 @@ import {
   getRegisteredFlatPresetSelection,
   getRegisteredMechanicalDefinition,
   getRegisteredPresetFamilyHandle,
+  getRegisteredPresetFamilyRegistration,
   isRegisteredFamily,
   LEAP_DISTANCE_DEFAULT,
   LEAP_MOVEMENT_DEFAULT,
@@ -52,7 +51,6 @@ import {
   buildPresetFamilyNestedOption,
   toAcquisitionDropdownItem,
   toAcquisitionDropdownItems,
-  familyAcquisitionItemId,
   parseFamilyAcquisitionItemId,
   resolvePresetFamilyAcquisitionSelection,
   resolveAcquisitionAvailability,
@@ -146,40 +144,25 @@ function naturalAttackPresetDamageType(publishConfig: Record<string, unknown>): 
 }
 
 function buildNaturalAttackFamilyOption(): AcquisitionFamilyOption | undefined {
-  const familyRegistration = getPresetFamily('monster-action', 'natural-weapon', 'natural-attack')
+  const familyRegistration = getRegisteredPresetFamilyRegistration('natural-attack')
   const familyHandle = getRegisteredPresetFamilyHandle('natural-attack')
   if (!familyRegistration || !familyHandle) return undefined
-  const children: AcquisitionOption[] = [
-    {
-      id: familyAcquisitionItemId('natural-attack', 'generic'),
-      label: CUSTOM_CONFIGURATION_LABEL,
-      groupId: 'natural',
-      classification: familyHandle.label,
-      description: { status: 'ready', text: kindDescription('natural-weapon') },
-      availability: { status: 'available' },
-    },
-    ...familyRegistration.presets.map((presetRow) => {
-      const vocabulary = getActionVocabularyEntry(presetRow.id)
-      const damageType = naturalAttackPresetDamageType(presetRow.publishConfig)
-      return {
-        id: familyAcquisitionItemId('natural-attack', { presetId: presetRow.id }),
-        label: vocabulary?.label ?? presetRow.label,
-        groupId: 'natural' as const,
-        description: { status: 'ready' as const, text: vocabulary?.description ?? '' },
-        classification: damageType ? getDamageTypeLabel(damageType) : undefined,
-        search: { includeSupporting: false as const },
-        searchTerms: getActionVocabularySearchTerms(presetRow.id),
-        availability: { status: 'available' as const },
-      }
-    }),
-  ]
-  return {
-    kind: 'family',
-    familyId: 'natural-attack',
-    label: familyHandle.label,
+  const family = buildPresetFamilyNestedOption({
+    family: familyHandle,
     groupId: 'natural',
-    availability: { status: 'available' },
-    children,
+    presetIds: familyRegistration.presets.map((row) => row.id),
+  })
+  return {
+    ...family,
+    children: family.children.map((child) => {
+      const parsed = parseFamilyAcquisitionItemId(child.id)
+      if (!parsed || parsed.generic) return child
+      const presetRow = familyRegistration.presets.find((row) => row.id === parsed.presetId)
+      const damageType = presetRow
+        ? naturalAttackPresetDamageType(presetRow.publishConfig)
+        : undefined
+      return damageType ? { ...child, classification: getDamageTypeLabel(damageType) } : child
+    }),
   }
 }
 
@@ -410,12 +393,13 @@ export function monsterActionAcquisitionItems(input: {
   }
   const constrict = getFlatRecognizedPreset('monster-action', 'save', 'constrict')
   if (constrict && monsterSectionAllowsPreset(input.section ?? 'actions', 'constrict')) {
-    const vocabulary = getActionVocabularyEntry('constrict')
     specialMenuRows.push({
       id: 'preset:constrict',
       label: constrict.label,
       groupId: 'special',
-      description: { status: 'ready', text: vocabulary?.description ?? '' },
+      description: constrict.description
+        ? { status: 'ready', text: constrict.description }
+        : undefined,
       search: { includeSupporting: false },
       searchTerms: getActionVocabularySearchTerms('constrict'),
       availability: { status: 'available' },
@@ -427,9 +411,8 @@ export function monsterActionAcquisitionItems(input: {
         specialMenuRank(right.id.slice('preset:'.length) as ActionPresetId) ||
       left.label.localeCompare(right.label),
   )
-  const breathFamilyRegistration = getPresetFamily('monster-action', 'save', 'breath-weapon')
+  const breathFamilyRegistration = getRegisteredPresetFamilyRegistration('breath-weapon')
   const breathFamilyHandle = getRegisteredPresetFamilyHandle('breath-weapon')
-  const breathGenericDescription = breathFamilyRegistration?.generic.description ?? ''
   const breathPresetIds = breathFamilyRegistration?.presets.map((row) => row.id) ?? []
   const breathFamilyOption =
     breathFamilyHandle &&
@@ -438,10 +421,7 @@ export function monsterActionAcquisitionItems(input: {
       ? buildPresetFamilyNestedOption({
           family: breathFamilyHandle,
           groupId: 'special',
-          genericDescription: breathGenericDescription,
-          presetDescription: breathGenericDescription,
           presetIds: breathPresetIds,
-          searchTerms: getActionVocabularySearchTerms('breath-weapon'),
         })
       : undefined
   const weaponsAllowed = input.section === undefined || input.section === 'actions'

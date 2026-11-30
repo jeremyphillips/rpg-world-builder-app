@@ -3,13 +3,12 @@ import {
   CREATURE_TRAIT_GROUPS,
   creatureTraitTemplateOccurrenceMessage,
   listRegisteredDefinitions,
-  getCreatureTraitAliases,
   getCreatureTraitGroupEntry,
   getCreatureTraitSearchTerms,
   getCreatureTraitTemplate,
   getCreatureTraitVocabularyEntry,
-  getPresetFamily,
   getRegisteredPresetFamilyHandle,
+  getRegisteredPresetFamilyRegistration,
   type CreatureTraitVocabularyId,
 } from '@rpg/contracts'
 
@@ -58,6 +57,11 @@ export function parseMonsterTraitAcquisitionId(
   return undefined
 }
 
+function templateAcquisitionDescription(templateId: string, fallback: string): string {
+  const vocabulary = getCreatureTraitVocabularyEntry(templateId as CreatureTraitVocabularyId)
+  return vocabulary?.description ?? fallback
+}
+
 function templateOccurrenceTaken(
   traits: readonly { templateId?: string; familyId?: string }[],
   templateId: string,
@@ -90,11 +94,7 @@ export function monsterTraitTemplateAcquisitionOptions(
         buildPresetFamilyNestedOption({
           family: lightSensitivityFamily,
           groupId: TEMPLATE_GROUP_ID,
-          genericDescription: template.description,
-          presetDescription: template.description,
           presetIds: ['light-sensitivity', 'sunlight-sensitivity', 'sunlight-weakness'],
-          searchTerms: getCreatureTraitSearchTerms(templateId),
-          aliases: getCreatureTraitAliases(templateId),
           availability,
         }),
       ]
@@ -104,10 +104,12 @@ export function monsterTraitTemplateAcquisitionOptions(
         id: `template:${templateId}`,
         label: template.label,
         groupId: TEMPLATE_GROUP_ID,
-        description: { status: 'ready', text: template.description },
+        description: {
+          status: 'ready',
+          text: templateAcquisitionDescription(templateId, template.description),
+        },
         search: { includeSupporting: false as const },
         searchTerms: getCreatureTraitSearchTerms(templateId),
-        aliases: getCreatureTraitAliases(templateId),
         availability,
       },
     ]
@@ -118,11 +120,7 @@ function monsterTraitFamilyAcquisitionOption(input: {
   definitionId: string
   traits: readonly { id: string; definitionId?: string; familyId?: string }[]
 }): AcquisitionFamilyOption | undefined {
-  const familyRegistration = getPresetFamily(
-    'creature-trait',
-    input.definitionId,
-    input.definitionId,
-  )
+  const familyRegistration = getRegisteredPresetFamilyRegistration(input.definitionId)
   const family = getRegisteredPresetFamilyHandle(input.definitionId)
   if (!familyRegistration || !family) return undefined
   const entry = getCreatureTraitVocabularyEntry(input.definitionId)
@@ -138,11 +136,7 @@ function monsterTraitFamilyAcquisitionOption(input: {
   return buildPresetFamilyNestedOption({
     family,
     groupId: entry?.group ?? 'combat',
-    genericDescription: entry?.description ?? label,
-    presetDescription: entry?.description ?? label,
     presetIds: familyRegistration.presets.map((row) => row.id),
-    searchTerms: getCreatureTraitSearchTerms(input.definitionId),
-    aliases: getCreatureTraitAliases(input.definitionId),
     availability,
   })
 }
@@ -184,7 +178,6 @@ export function monsterTraitPresetAcquisitionOptions(input: {
         },
         search: { includeSupporting: false as const },
         searchTerms: getCreatureTraitSearchTerms(presetId),
-        aliases: getCreatureTraitAliases(presetId),
         availability: resolveAcquisitionAvailability({
           occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
         }),

@@ -20,7 +20,6 @@ export function toAcquisitionDropdownItem(option: AcquisitionOption): ButtonDrop
     label: option.label,
     groupId: option.groupId,
     searchTerms: option.searchTerms,
-    aliases: option.aliases,
     search: option.search,
     classification: option.classification,
     metadata: unavailable ? readyDescriptionText(option) : supportingMetadata,
@@ -62,11 +61,12 @@ function toAcquisitionFamilyDropdownItem(option: AcquisitionFamilyOption): Butto
 }
 
 function readyDescriptionText(option: AcquisitionOption): string | undefined {
-  if (option.description.status !== 'ready') return undefined
+  if (!option.description || option.description.status !== 'ready') return undefined
   return option.description.text
 }
 
 function supportingLineMetadata(option: AcquisitionOption): string | undefined {
+  if (!option.description) return undefined
   if (option.description.status === 'ready') return option.description.text
   return formatFieldMessage(option.description.message)
 }
