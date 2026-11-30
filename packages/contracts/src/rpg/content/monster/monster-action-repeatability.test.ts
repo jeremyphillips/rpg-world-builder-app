@@ -92,8 +92,18 @@ describe('monster action repeatability', () => {
         BITE_ACTION,
         clawAttack,
         hookWeapon,
-        { id: 'br1', kind: 'save', preset: 'breath-weapon' },
-        { id: 'br2', kind: 'save', preset: 'breath-weapon' },
+        {
+          id: 'br1',
+          kind: 'save',
+          familyId: 'breath-weapon',
+          recognizedPresetId: 'fire-breath',
+        },
+        {
+          id: 'br2',
+          kind: 'save',
+          familyId: 'breath-weapon',
+          recognizedPresetId: 'fire-breath',
+        },
       ],
     })
     expect(violations).toEqual([])
@@ -129,9 +139,7 @@ describe('monster action repeatability', () => {
       acquisitionStateForItem('create:teleport', sections, { section: 'actions' }).disabled,
     ).toBe(undefined)
     expect(acquisitionStateForItem('reaction:parry', sections).disabled).toBe(true)
-    expect(
-      acquisitionStateForItem('family:natural-attack:preset:bite', sections),
-    ).toEqual({
+    expect(acquisitionStateForItem('family:natural-attack:preset:bite', sections)).toEqual({
       disabled: true,
       note: monsterActionOccurrenceMessages.naturalFormDuplicate(),
     })
