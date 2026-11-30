@@ -2,7 +2,6 @@ import {
   AcquisitionSelection,
   DEFAULT_RESOLUTION_TARGET,
   getActionVocabularySearchTerms,
-  getDamageTypeLabel,
   getFlatRecognizedPreset,
   getMonsterActionKindLabel,
   getPresetFamily,
@@ -138,32 +137,15 @@ function specialMenuRank(presetId: ActionPresetId): number {
   return index === -1 ? SPECIAL_MENU_ORDER.length : index
 }
 
-function naturalAttackPresetDamageType(publishConfig: Record<string, unknown>): string | undefined {
-  const damageType = publishConfig.damageType
-  return typeof damageType === 'string' ? damageType : undefined
-}
-
 function buildNaturalAttackFamilyOption(): AcquisitionFamilyOption | undefined {
   const familyRegistration = getRegisteredPresetFamilyRegistration('natural-attack')
   const familyHandle = getRegisteredPresetFamilyHandle('natural-attack')
   if (!familyRegistration || !familyHandle) return undefined
-  const family = buildPresetFamilyNestedOption({
+  return buildPresetFamilyNestedOption({
     family: familyHandle,
     groupId: 'natural',
     presetIds: familyRegistration.presets.map((row) => row.id),
   })
-  return {
-    ...family,
-    children: family.children.map((child) => {
-      const parsed = parseFamilyAcquisitionItemId(child.id)
-      if (!parsed || parsed.generic) return child
-      const presetRow = familyRegistration.presets.find((row) => row.id === parsed.presetId)
-      const damageType = presetRow
-        ? naturalAttackPresetDamageType(presetRow.publishConfig)
-        : undefined
-      return damageType ? { ...child, classification: getDamageTypeLabel(damageType) } : child
-    }),
-  }
 }
 
 const EXACT_ACQUISITION_CHOICES: Record<string, MonsterActionAcquisitionChoice> = {

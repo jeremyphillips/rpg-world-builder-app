@@ -49,28 +49,43 @@ function exactPresetMatches(
   const matches = pairs.filter(({ leaf }) => leaf.label.trim().toLowerCase() === normalized)
   if (matches.length !== 1) return undefined
   const only = matches[0]!
-  return [{ ...only.leaf, classification: only.family.label }]
+  return [{ ...only.leaf }]
 }
 
-function familyLabelMatches(
+function promoteExactChildLabel(
+  leaves: ButtonDropdownLeafItem[],
+  query: string,
+): ButtonDropdownLeafItem[] {
+  const normalized = normalizeQuery(query)
+  if (!normalized) return leaves
+  const matchIndex = leaves.findIndex((leaf) => leaf.label.trim().toLowerCase() === normalized)
+  if (matchIndex <= 0) return leaves
+  const reordered = [...leaves]
+  const [match] = reordered.splice(matchIndex, 1)
+  reordered.unshift(match!)
+  return reordered
+}
+
+function exactFamilyLabelMatches(
   pairs: Array<{ family: ButtonDropdownFamilyItem; leaf: ButtonDropdownLeafItem }>,
   query: string,
 ): ButtonDropdownLeafItem[] | undefined {
   const normalized = normalizeQuery(query)
   if (!normalized) return undefined
-  const matchingFamilies = new Set(
+  const matchingFamilyIds = new Set(
     pairs
-      .filter(({ family }) => family.label.trim().toLowerCase().includes(normalized))
+      .filter(({ family }) => family.label.trim().toLowerCase() === normalized)
       .map(({ family }) => family.id),
   )
-  if (matchingFamilies.size === 0) return undefined
-  return pairs
-    .filter(({ family }) => matchingFamilies.has(family.id))
+  if (matchingFamilyIds.size === 0) return undefined
+  const leaves = pairs
+    .filter(({ family }) => matchingFamilyIds.has(family.id))
     .map(({ family, leaf }) => ({
       ...leaf,
-      classification: family.label,
       groupId: `family-search:${family.id}`,
+      searchFamilyLabel: family.label,
     }))
+  return promoteExactChildLabel(leaves, query)
 }
 
 function rankSearchLeaves(
@@ -94,26 +109,16 @@ function searchProjectedLeaves(
   const pairs = leafFamilies(items)
   const flatLeaves: ButtonDropdownLeafItem[] = [
     ...items.filter((item): item is ButtonDropdownLeafItem => !isButtonDropdownFamilyItem(item)),
-    ...pairs.map(({ family, leaf }) => ({
-      ...leaf,
-      classification: leaf.classification ?? family.label,
-    })),
+    ...pairs.map(({ leaf }) => ({ ...leaf })),
   ]
+
+  const familyExact = exactFamilyLabelMatches(pairs, query)
+  if (familyExact) return familyExact
 
   const exact = exactPresetMatches(pairs, query)
   if (exact) return exact
 
-  const familyHits = familyLabelMatches(pairs, query)
-  if (familyHits) return familyHits
-
-  const ranked = rankSearchLeaves(flatLeaves, groups, query)
-  return ranked.map((leaf) => {
-    const family = pairs.find(({ leaf: candidate }) => candidate.id === leaf.id)?.family
-    if (!family) return leaf
-    const isGeneric = leaf.label.trim().toLowerCase() === 'custom configuration'
-    if (!isGeneric && leaf.classification) return leaf
-    return { ...leaf, classification: family.label }
-  })
+  return rankSearchLeaves(flatLeaves, groups, query)
 }
 
 export function browseRootItems(items: readonly ButtonDropdownItem[]): ButtonDropdownVisibleItem[] {
@@ -190,7 +195,7 @@ export function groupHeadingsForSearchFamilies(
     const list = byFamily.get(groupId) ?? []
     list.push(leaf)
     byFamily.set(groupId, list)
-    if (leaf.classification) familyLabels.set(groupId, leaf.classification)
+    if (leaf.searchFamilyLabel) familyLabels.set(groupId, leaf.searchFamilyLabel)
   }
   return [...byFamily.entries()]
     .sort(([left], [right]) => {

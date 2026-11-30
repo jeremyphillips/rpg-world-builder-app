@@ -22,6 +22,10 @@ import { NavigationChevron } from './navigation-chevron.client'
 import { useButtonDropdownControl } from './use-button-dropdown-control.client'
 import { joinInlineMetadata } from '@rpg/contracts/primitives'
 import { resolveFieldSearchPlaceholder } from '../../form/config/field-placeholder.lib'
+import {
+  BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL,
+  buttonDropdownFamilyOptionCountCopy,
+} from './button-dropdown.lib'
 import { groupHeadingsForSearchFamilies, orderBrowseRootItems } from './button-dropdown-tree.lib'
 import type {
   ButtonDropdownGroup,
@@ -70,10 +74,14 @@ function groupHeadingsForItems(
   return sections
 }
 
-function resolveButtonDropdownMetadata(item: ButtonDropdownLeafItem): React.ReactNode {
+function resolveButtonDropdownMetadata(
+  item: ButtonDropdownLeafItem,
+  showItemAliases: boolean,
+): React.ReactNode {
   if (item.disabled && item.disabledReason) return item.disabledReason
   const parts = [item.metadata, item.note].filter((part) => part && part.length > 0)
   const primary = parts.length > 0 ? joinInlineMetadata(parts) : undefined
+  if (!showItemAliases) return primary
   const aliases = item.aliases?.filter((alias) => alias.trim().length > 0) ?? []
   if (aliases.length === 0) return primary
   const aliasLine = `Also known as: ${aliases.join(', ')}`
@@ -91,6 +99,7 @@ function ButtonDropdownLeafRow({
   optionId,
   isHighlighted,
   supportingWrap,
+  showItemAliases,
   onHighlight,
   onSelect,
 }: {
@@ -98,6 +107,7 @@ function ButtonDropdownLeafRow({
   optionId: string
   isHighlighted: boolean
   supportingWrap?: boolean
+  showItemAliases: boolean
   onHighlight: () => void
   onSelect: () => void
 }) {
@@ -106,7 +116,7 @@ function ButtonDropdownLeafRow({
       <InteractiveListRow
         name={item.label}
         classification={item.classification}
-        metadata={resolveButtonDropdownMetadata(item)}
+        metadata={resolveButtonDropdownMetadata(item, showItemAliases)}
         supportingWrap={supportingWrap}
         highlighted={isHighlighted}
         disabled
@@ -127,7 +137,7 @@ function ButtonDropdownLeafRow({
     <InteractiveListRow
       name={item.label}
       classification={item.classification}
-      metadata={resolveButtonDropdownMetadata(item)}
+      metadata={resolveButtonDropdownMetadata(item, showItemAliases)}
       supportingWrap={supportingWrap}
       highlighted={isHighlighted}
       asChild
@@ -141,6 +151,16 @@ function ButtonDropdownLeafRow({
       />
     </InteractiveListRow>
   )
+}
+
+function familyRowAccessibleName(
+  label: string,
+  optionCount: number,
+  disabledReason?: string,
+): string {
+  const countCopy = buttonDropdownFamilyOptionCountCopy(optionCount)
+  const base = `${label}, ${countCopy}`
+  return disabledReason ? `${base}, ${disabledReason}` : base
 }
 
 function ButtonDropdownFamilyRow({
@@ -158,7 +178,9 @@ function ButtonDropdownFamilyRow({
   onHighlight: () => void
   onOpen: () => void
 }) {
-  const accessibleName = `${item.label}, opens choices`
+  const optionCount = item.children.length
+  const optionCountCopy = buttonDropdownFamilyOptionCountCopy(optionCount)
+  const accessibleName = familyRowAccessibleName(item.label, optionCount, item.disabledReason)
 
   if (item.disabled) {
     return (
@@ -168,7 +190,8 @@ function ButtonDropdownFamilyRow({
         supportingWrap={supportingWrap}
         highlighted={isHighlighted}
         disabled
-        endSlot={<NavigationChevron size="lg" />}
+        headingEnd={optionCountCopy}
+        endSlot={<NavigationChevron direction="right" size="lg" />}
         asChild
       >
         <div
@@ -188,7 +211,8 @@ function ButtonDropdownFamilyRow({
       name={item.label}
       supportingWrap={supportingWrap}
       highlighted={isHighlighted}
-      endSlot={<NavigationChevron size="lg" />}
+      headingEnd={optionCountCopy}
+      endSlot={<NavigationChevron direction="right" size="lg" />}
       asChild
     >
       <button
@@ -212,11 +236,13 @@ function ButtonDropdownItemRows({
   setActiveIndex,
   selectItem,
   openFamily,
+  showItemAliases,
   listProps,
 }: {
   items: readonly ButtonDropdownItem[]
   generatedId: string
   supportingWrap?: boolean
+  showItemAliases: boolean
   highlightedIndex: number
   highlightIndexForItem: (item: ButtonDropdownItem) => number
   setActiveIndex: (index: number) => void
@@ -253,6 +279,7 @@ function ButtonDropdownItemRows({
             optionId={optionId}
             isHighlighted={isHighlighted}
             supportingWrap={supportingWrap}
+            showItemAliases={showItemAliases}
             onHighlight={onHighlight}
             onSelect={() => selectItem(item.id)}
           />
@@ -263,24 +290,23 @@ function ButtonDropdownItemRows({
 }
 
 function ButtonDropdownFamilyHeader({
-  backLabel,
   familyLabel,
   onBack,
 }: {
-  backLabel: string
   familyLabel: string
   onBack: () => void
 }) {
   return (
-    <div className="ui-button-dropdown__family-header flex min-w-0 flex-col gap-1 border-b border-border px-3 py-2">
+    <div className="ui-button-dropdown__family-header border-b border-border px-3 py-2">
       <button
         type="button"
-        className="text-style-caption text-muted-foreground w-fit text-left hover:text-foreground"
+        className="text-style-label flex min-w-0 max-w-full items-center gap-1 text-left hover:text-foreground"
+        aria-label={BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL}
         onClick={onBack}
       >
-        {backLabel}
+        <NavigationChevron direction="left" size="md" className="shrink-0" />
+        <span className="min-w-0 truncate">{familyLabel}</span>
       </button>
-      <p className="text-style-label truncate">{familyLabel}</p>
     </div>
   )
 }
@@ -298,6 +324,7 @@ function ButtonDropdownMenuItems({
   setActiveIndex,
   selectItem,
   openFamily,
+  showItemAliases,
 }: {
   displayItems: readonly ButtonDropdownItem[]
   searchActive: boolean
@@ -306,6 +333,7 @@ function ButtonDropdownMenuItems({
   emptyMessage: string
   generatedId: string
   supportingWrap?: boolean
+  showItemAliases: boolean
   highlightedIndex: number
   highlightIndexForItem: (item: ButtonDropdownItem) => number
   setActiveIndex: (index: number) => void
@@ -342,6 +370,7 @@ function ButtonDropdownMenuItems({
               setActiveIndex={setActiveIndex}
               selectItem={selectItem}
               openFamily={openFamily}
+              showItemAliases={showItemAliases}
               listProps={{ role: 'group', 'aria-labelledby': groupHeadingId }}
             />
           </React.Fragment>
@@ -353,6 +382,7 @@ function ButtonDropdownMenuItems({
         items={displayItems}
         generatedId={generatedId}
         supportingWrap={supportingWrap}
+        showItemAliases={showItemAliases}
         highlightedIndex={highlightedIndex}
         highlightIndexForItem={highlightIndexForItem}
         setActiveIndex={setActiveIndex}
@@ -377,6 +407,7 @@ function ButtonDropdownMenuItems({
           setActiveIndex={setActiveIndex}
           selectItem={selectItem}
           openFamily={openFamily}
+          showItemAliases={showItemAliases}
           listProps={{ role: 'group', 'aria-labelledby': groupHeadingId }}
         />
       </React.Fragment>
@@ -398,9 +429,9 @@ export function ButtonDropdown({
   width = 'full',
   className,
   searchPlaceholder: searchPlaceholderProp,
-  browseBackLabel = 'All options',
   triggerPresentation = 'labeled',
   supportingWrap,
+  showItemAliases = true,
 }: ButtonDropdownProps) {
   const searchPlaceholder = resolveFieldSearchPlaceholder({ label }, searchPlaceholderProp)
   const addIconTrigger = triggerPresentation === 'addIcon'
@@ -427,6 +458,13 @@ export function ButtonDropdown({
     goBack,
     setActiveIndex,
   } = useButtonDropdownControl({ groups, items, enableSearch, onSelectItem })
+
+  const handleFamilyBack = React.useCallback(() => {
+    goBack()
+    if (enableSearch) {
+      requestAnimationFrame(() => searchInputRef.current?.focus())
+    }
+  }, [enableSearch, goBack, searchInputRef])
 
   const groupedSections = familyView
     ? [{ group: null, items: displayItems }]
@@ -505,9 +543,8 @@ export function ButtonDropdown({
 
           {familyView ? (
             <ButtonDropdownFamilyHeader
-              backLabel={browseBackLabel}
               familyLabel={familyView.familyLabel}
-              onBack={goBack}
+              onBack={handleFamilyBack}
             />
           ) : null}
 
@@ -534,6 +571,7 @@ export function ButtonDropdown({
                 setActiveIndex={setActiveIndex}
                 selectItem={selectItem}
                 openFamily={openFamily}
+                showItemAliases={showItemAliases}
               />
             </div>
           </InteractiveListViewport>

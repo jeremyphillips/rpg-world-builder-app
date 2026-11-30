@@ -23,6 +23,8 @@ export type ButtonDropdownLeafItem = {
   disabled?: boolean
   disabledReason?: string
   note?: string
+  /** Search-only family section heading when root search expands a matching family. */
+  searchFamilyLabel?: string
 }
 
 export type ButtonDropdownFamilyItem = {
@@ -58,8 +60,6 @@ export type ButtonDropdownProps = {
   label: string
   /** Open-panel search placeholder; defaults to `Search {plural}…` from the trigger label. */
   searchPlaceholder?: string
-  /** Back control copy in a family view — defaults to `All options`. */
-  browseBackLabel?: string
   groups: ButtonDropdownGroup[]
   items: ButtonDropdownItem[]
   enableSearch?: boolean
@@ -76,4 +76,6 @@ export type ButtonDropdownProps = {
   triggerPresentation?: ButtonDropdownTriggerPresentation
   /** When true, supporting metadata may wrap instead of truncating. */
   supportingWrap?: boolean
+  /** When false, suppress alias captions on leaf rows (acquisition menus). */
+  showItemAliases?: boolean
 }

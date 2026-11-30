@@ -46,15 +46,15 @@ describe('button-dropdown-tree.lib', () => {
     expect(displayItems).toHaveLength(1)
     expect(displayItems[0]).toMatchObject({
       id: 'family:light-sensitivity:preset:sunlight-sensitivity',
-      classification: 'Light Sensitivity',
     })
+    expect(displayItems[0]).not.toHaveProperty('classification', 'Light Sensitivity')
   })
 
-  it('includes every child when the query matches the family label', () => {
+  it('includes every child when the query exactly matches the family label', () => {
     const { displayItems, searchGroupedByFamily } = resolveButtonDropdownDisplayItems({
       items: familyMenu,
       groups,
-      query: 'light sens',
+      query: 'Light Sensitivity',
       familyNavId: undefined,
       searchActive: true,
     })
@@ -66,6 +66,32 @@ describe('button-dropdown-tree.lib', () => {
         'family:light-sensitivity:preset:sunlight-sensitivity',
       ]),
     )
+    expect(displayItems[0]?.id).toBe('family:light-sensitivity:preset:light-sensitivity')
+    expect(displayItems[0]?.searchFamilyLabel).toBe('Light Sensitivity')
+  })
+
+  it('does not collapse a partial family label match into all children', () => {
+    const { displayItems, searchGroupedByFamily } = resolveButtonDropdownDisplayItems({
+      items: familyMenu,
+      groups,
+      query: 'light sens',
+      familyNavId: undefined,
+      searchActive: true,
+    })
+    expect(searchGroupedByFamily).toBe(false)
+    expect(displayItems.length).toBeLessThan(3)
+  })
+
+  it('prefers exact family label over exact preset when both match', () => {
+    const { displayItems, searchGroupedByFamily } = resolveButtonDropdownDisplayItems({
+      items: familyMenu,
+      groups,
+      query: 'Light Sensitivity',
+      familyNavId: undefined,
+      searchActive: true,
+    })
+    expect(searchGroupedByFamily).toBe(true)
+    expect(displayItems.length).toBeGreaterThan(1)
   })
 
   it('scopes search to family children when started inside a family', () => {

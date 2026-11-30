@@ -254,7 +254,6 @@ describe('monster action acquisition presentation', () => {
         (item) => item.id === familyAcquisitionItemId('natural-attack', { presetId: 'bite' }),
       ),
     ).toMatchObject({
-      classification: 'Piercing',
       metadata: 'Bite a target for piercing damage.',
       search: { includeSupporting: false },
     })
@@ -262,7 +261,7 @@ describe('monster action acquisition presentation', () => {
       naturalFamily.children.find(
         (item) => item.id === familyAcquisitionItemId('natural-attack', { presetId: 'claw' }),
       ),
-    ).toMatchObject({ classification: 'Slashing' })
+    ).not.toMatchObject({ classification: expect.stringMatching(/Slashing|Piercing|Bludgeoning/) })
     const constrictPreset = items.find((item) => item.id === 'preset:constrict')
     expect(
       constrictPreset && isButtonDropdownLeafItem(constrictPreset)

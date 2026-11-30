@@ -159,7 +159,6 @@ function buildMonsterActionAcquisition({
   const groups = groupSource.filter((group) => items.some((item) => item.groupId === group.id))
   return {
     label: MONSTER_ADD_LABEL,
-    browseBackLabel: 'All actions',
     supportingWrap: true,
     groups,
     items,

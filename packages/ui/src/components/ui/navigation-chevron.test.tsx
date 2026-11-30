@@ -27,4 +27,9 @@ describe('NavigationChevron', () => {
       'ui-destination-item__chevron',
     )
   })
+
+  it('supports a left-pointing chevron', () => {
+    const { container } = render(<NavigationChevron direction="left" />)
+    expect(container.querySelector('[data-icon="chevron-left"]')).toBeInTheDocument()
+  })
 })

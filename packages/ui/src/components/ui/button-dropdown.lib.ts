@@ -17,6 +17,12 @@ import type {
 } from './button-dropdown.types'
 import { isButtonDropdownFamilyItem } from './button-dropdown.types'
 
+export const BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL = 'Back to all options'
+
+export function buttonDropdownFamilyOptionCountCopy(count: number): string {
+  return count === 1 ? '1 option' : `${count} options`
+}
+
 export type ButtonDropdownSearchableItem = ButtonDropdownLeafItem & {
   fields: WeightedSearchField[]
 }

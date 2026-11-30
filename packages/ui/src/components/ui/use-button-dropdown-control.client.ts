@@ -211,7 +211,6 @@ export function useButtonDropdownControl({
     listboxRef,
     familyNavId,
     familyView,
-    browseBackLabel: undefined as string | undefined,
     handleOpenChange,
     handleNavigationKeyDown,
     handleQueryChange,

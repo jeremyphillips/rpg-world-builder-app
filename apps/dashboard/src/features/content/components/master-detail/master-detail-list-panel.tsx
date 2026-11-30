@@ -39,13 +39,7 @@ export type { MasterDetailItemMeta, MasterDetailListItem }
 
 export type MasterDetailAcquisition = Pick<
   ButtonDropdownProps,
-  | 'label'
-  | 'groups'
-  | 'items'
-  | 'onSelectItem'
-  | 'searchPlaceholder'
-  | 'browseBackLabel'
-  | 'supportingWrap'
+  'label' | 'groups' | 'items' | 'onSelectItem' | 'searchPlaceholder' | 'supportingWrap'
 >
 
 export type MasterDetailListGroup = {
@@ -249,7 +243,11 @@ function MasterDetailListScroll({
                 {group.title}
               </Heading>
               {group.acquisition ? (
-                <ButtonDropdown {...group.acquisition} triggerPresentation="addIcon" />
+                <ButtonDropdown
+                  {...group.acquisition}
+                  showItemAliases={false}
+                  triggerPresentation="addIcon"
+                />
               ) : (
                 <MasterDetailListAddButton addLabel={addLabel} onAdd={group.onAdd} />
               )}
@@ -311,7 +309,7 @@ function MasterDetailCollectionHeader({
 >) {
   if (groups && listTitle == null) return null
   const addButton = groups ? null : acquisition ? (
-    <ButtonDropdown {...acquisition} triggerPresentation="addIcon" />
+    <ButtonDropdown {...acquisition} showItemAliases={false} triggerPresentation="addIcon" />
   ) : (
     <MasterDetailListAddButton addLabel={addLabel} onAdd={onAdd} />
   )
