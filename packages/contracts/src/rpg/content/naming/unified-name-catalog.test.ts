@@ -87,6 +87,13 @@ describe('unified name catalog preservation', () => {
     expect(resolveCreatureTraitAssignmentDisplayName({ definitionId: 'damage-aura' }).name).toBe(
       'Damage Aura',
     )
+    expect(
+      resolveCreatureTraitAssignmentDisplayName({
+        definitionId: 'damage-aura',
+        familyId: 'damage-aura',
+        recognizedPresetId: 'fire-aura',
+      }).name,
+    ).toBe('Fire Aura')
   })
 
   it('keeps a detached bite draft derived as Natural Attack after parse round-trip', () => {

@@ -22,7 +22,7 @@ function isAttackAcquisitionId(id: string): boolean {
   if (!choice) return false
   if (choice.type === 'add-weapon') return true
   if (choice.type === 'weapon-entry') return true
-  if (choice.type === 'natural') return true
+  if (choice.type === 'family' && choice.familyId === 'natural-attack') return true
   if (choice.type === 'create') {
     return choice.kind === 'attack'
   }

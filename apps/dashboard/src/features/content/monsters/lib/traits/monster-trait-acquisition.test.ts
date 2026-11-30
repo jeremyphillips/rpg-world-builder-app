@@ -5,7 +5,9 @@ import {
   CREATURE_TRAIT_VOCABULARY_ENTRIES,
   CREATURE_TRAIT_VOCABULARY_IDS,
   getCreatureTraitSearchTerms,
+  MONSTER_TRAIT_FAMILY_DEFINITION_IDS,
 } from '@rpg/contracts'
+import { familyAcquisitionItemId } from '../../../lib/acquisition'
 
 import { isButtonDropdownFamilyItem, isButtonDropdownLeafItem } from '@rpg/ui'
 
@@ -23,6 +25,13 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
   it('lists every registered monster preset under its vocabulary group, then custom', () => {
     for (const presetId of CREATURE_TRAIT_VOCABULARY_IDS.filter((id) => !templateOverlap.has(id))) {
       const entry = CREATURE_TRAIT_VOCABULARY_ENTRIES[presetId]
+      if (MONSTER_TRAIT_FAMILY_DEFINITION_IDS.has(presetId)) {
+        const family = items.find(
+          (item) => isButtonDropdownFamilyItem(item) && item.label === entry.label,
+        )
+        expect(family).toMatchObject({ kind: 'family', groupId: entry.group })
+        continue
+      }
       expect(items.find((item) => item.id === `preset:${presetId}`)).toMatchObject({
         label: entry.label,
         metadata: entry.description,
@@ -56,25 +65,28 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
     expect(parseMonsterTraitAcquisitionId('custom')).toEqual({ type: 'custom' })
   })
 
-  it('passes vocabulary aliases on acquisition rows', () => {
-    const damageAbsorption = items.find((item) => item.id === 'preset:damage-absorption')
-    expect(
-      damageAbsorption && isButtonDropdownLeafItem(damageAbsorption)
-        ? damageAbsorption.aliases
-        : undefined,
-    ).toEqual(
-      expect.arrayContaining(['Fire Absorption', 'Lightning Absorption', 'Acid Absorption']),
+  it('passes vocabulary aliases on family acquisition rows', () => {
+    const damageAbsorption = items.find(
+      (item) => isButtonDropdownFamilyItem(item) && item.label === 'Damage Absorption',
     )
+    if (!damageAbsorption || !isButtonDropdownFamilyItem(damageAbsorption)) {
+      throw new Error('expected Damage Absorption family')
+    }
+    const acid = damageAbsorption.children.find(
+      (item) =>
+        item.id === familyAcquisitionItemId('damage-absorption', { presetId: 'acid-absorption' }),
+    )
+    expect(acid?.searchTerms).toEqual(expect.arrayContaining(['acid absorption', 'acid']))
+    expect(
+      damageAbsorption.children.find((item) => item.id === 'preset:acid-absorption'),
+    ).toBeUndefined()
   })
 
-  it('finds damage absorption from Acid Absorption search terms', () => {
-    const damageAbsorption = items.find((item) => item.id === 'preset:damage-absorption')
-    expect(
-      damageAbsorption && isButtonDropdownLeafItem(damageAbsorption)
-        ? damageAbsorption.searchTerms
-        : undefined,
-    ).toEqual(expect.arrayContaining(['acid absorption', 'acid']))
-    expect(items.some((item) => item.id === 'preset:acid-absorption')).toBe(false)
+  it('creates fire aura draft from family preset selection', () => {
+    expect(parseMonsterTraitAcquisitionId('family:damage-aura:preset:fire-aura')).toEqual({
+      type: 'family',
+      acquisitionId: 'family:damage-aura:preset:fire-aura',
+    })
   })
 
   it('indexes template aliases on light sensitivity family rows', () => {

@@ -180,6 +180,9 @@ export function traitItemTitle(values: Record<string, unknown>, index: number): 
       id: row.id ?? `trait-${index}`,
       templateId: row.templateId,
       config: row.config,
+      ...(row.familyId ? { familyId: row.familyId } : {}),
+      ...(row.recognizedPresetId ? { recognizedPresetId: row.recognizedPresetId } : {}),
+      ...(row.nameOverride ? { nameOverride: row.nameOverride } : {}),
     }).name
   }
   if (row.kind === 'grant') {

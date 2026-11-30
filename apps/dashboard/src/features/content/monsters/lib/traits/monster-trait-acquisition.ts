@@ -9,14 +9,16 @@ import {
   getCreatureTraitTemplate,
   getCreatureTraitVocabularyEntry,
   lightSensitivityFamily,
+  MONSTER_TRAIT_FAMILY_BY_DEFINITION_ID,
+  MONSTER_TRAIT_FAMILY_PRESET_IDS,
   type CreatureTraitVocabularyId,
 } from '@rpg/contracts'
 
 import {
   buildPresetFamilyNestedOption,
   parseFamilyAcquisitionItemId,
+  type AcquisitionFamilyOption,
   type AcquisitionMenuOption,
-  type AcquisitionOption,
   resolveAcquisitionAvailability,
   toAcquisitionDropdownItems,
 } from '../../../lib/acquisition'
@@ -111,9 +113,38 @@ export function monsterTraitTemplateAcquisitionOptions(
   })
 }
 
+function monsterTraitFamilyAcquisitionOption(input: {
+  definitionId: string
+  traits: readonly { id: string; definitionId?: string; familyId?: string }[]
+}): AcquisitionFamilyOption | undefined {
+  const family = MONSTER_TRAIT_FAMILY_BY_DEFINITION_ID[input.definitionId]
+  const presetRows = MONSTER_TRAIT_FAMILY_PRESET_IDS[input.definitionId]
+  if (!family || !presetRows) return undefined
+  const entry = getCreatureTraitVocabularyEntry(input.definitionId)
+  const label = family.label
+  const occurrenceMessage = input.traits.some(
+    (trait) => trait.definitionId === input.definitionId || trait.familyId === input.definitionId,
+  )
+    ? creatureTraitTemplateOccurrenceMessage(label)
+    : undefined
+  const availability = resolveAcquisitionAvailability({
+    occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
+  })
+  return buildPresetFamilyNestedOption({
+    family,
+    groupId: entry?.group ?? 'combat',
+    genericDescription: entry?.description ?? label,
+    presetDescription: entry?.description ?? label,
+    presetIds: presetRows.map((row) => row.presetId),
+    searchTerms: getCreatureTraitSearchTerms(input.definitionId),
+    aliases: getCreatureTraitAliases(input.definitionId),
+    availability,
+  })
+}
+
 export function monsterTraitPresetAcquisitionOptions(input: {
-  traits: readonly { id: string; definitionId?: string }[]
-}): AcquisitionOption[] {
+  traits: readonly { id: string; definitionId?: string; familyId?: string }[]
+}): AcquisitionMenuOption[] {
   const existingByPreset = new Map<string, string>()
   for (const trait of input.traits) {
     if (trait.definitionId) existingByPreset.set(trait.definitionId, trait.id)
@@ -125,7 +156,13 @@ export function monsterTraitPresetAcquisitionOptions(input: {
   }).filter((definition) => definition.acquisitionTarget.definition === 'monster-trait')
 
   return definitions
-    .map((definition) => {
+    .map((definition): AcquisitionMenuOption => {
+      const familyOption = monsterTraitFamilyAcquisitionOption({
+        definitionId: definition.definitionId,
+        traits: input.traits,
+      })
+      if (familyOption) return familyOption
+
       const presetId = definition.definitionId
       const entry = getCreatureTraitVocabularyEntry(presetId)
       const label = definition.label
@@ -148,7 +185,11 @@ export function monsterTraitPresetAcquisitionOptions(input: {
         }),
       }
     })
-    .sort((left, right) => left.label.localeCompare(right.label))
+    .sort((left, right) => {
+      const leftLabel = 'kind' in left && left.kind === 'family' ? left.label : left.label
+      const rightLabel = 'kind' in right && right.kind === 'family' ? right.label : right.label
+      return leftLabel.localeCompare(rightLabel)
+    })
 }
 
 export function monsterTraitAcquisitionOptions(input: {

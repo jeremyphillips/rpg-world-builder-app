@@ -2,6 +2,7 @@ import {
   CUSTOM_CONFIGURATION_LABEL,
   breathWeaponFamily,
   lightSensitivityFamily,
+  MONSTER_TRAIT_FAMILY_BY_DEFINITION_ID,
   naturalAttackFamily,
   type AcquisitionSelection,
   type PresetFamilyHandle,
@@ -45,6 +46,7 @@ const FAMILY_BY_ID: Record<string, PresetFamilyHandle<string>> = {
   'natural-attack': naturalAttackFamily,
   'breath-weapon': breathWeaponFamily,
   'light-sensitivity': lightSensitivityFamily,
+  ...MONSTER_TRAIT_FAMILY_BY_DEFINITION_ID,
 }
 
 export function resolvePresetFamilyAcquisitionSelection(
