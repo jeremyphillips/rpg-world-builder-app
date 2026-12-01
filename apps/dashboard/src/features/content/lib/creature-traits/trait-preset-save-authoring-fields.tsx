@@ -1,4 +1,4 @@
-import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
+import { getResolutionOutcomeResultLabel, traitPresetSaveTargetingBinding } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
 import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome-effects-fields'
@@ -57,10 +57,8 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
         },
         ...structuredSaveTargetingFields({
           ctx,
-          areaMode: 'areaFromSelf',
-          resolutionPrefix: TRAIT_PRESET_SAVE_PATH,
+          binding: traitPresetSaveTargetingBinding(),
           headingScale: 'subsection',
-          shapeHint: 'Area measured from the creature.',
         }),
         {
           kind: 'group',

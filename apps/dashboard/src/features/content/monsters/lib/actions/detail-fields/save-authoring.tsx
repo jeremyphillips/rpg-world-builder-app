@@ -1,4 +1,4 @@
-import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
+import { getResolutionOutcomeResultLabel, monsterSaveTargetingBinding } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
@@ -10,10 +10,7 @@ import {
   SAVING_THROW_SECTION_LEGEND,
   SAVING_THROW_SPELLCASTING_HINT,
 } from '../../../../lib/forms/mechanics/saving-throw-field-copy'
-import {
-  monsterSaveAreaModeForAction,
-  structuredSaveTargetingFields,
-} from '../../../../lib/forms/mechanics/structured-save-targeting-fields'
+import { structuredSaveTargetingFields } from '../../../../lib/forms/mechanics/structured-save-targeting-fields'
 import {
   MONSTER_SAVE_DC_ABILITY_LABEL,
   MONSTER_SAVE_DC_PROFICIENCY_LABEL,
@@ -114,7 +111,6 @@ export function monsterActionSaveSection(
   currentActionId: string,
   input?: { familyId?: string },
 ): FormItem {
-  const areaMode = monsterSaveAreaModeForAction({ familyId: input?.familyId })
   return {
     kind: 'group',
     heading: { label: SAVING_THROW_SECTION_LEGEND },
@@ -131,10 +127,7 @@ export function monsterActionSaveSection(
       },
       ...structuredSaveTargetingFields({
         ctx,
-        areaMode,
-        resolutionPrefix: 'resolution',
-        includeOccupantRequirements: areaMode === 'areaFromSelf',
-        shapeHint: 'Area measured from the monster.',
+        binding: monsterSaveTargetingBinding({ familyId: input?.familyId }),
       }),
       monsterSaveFailedSubsection(ctx, namePrefix),
       monsterSaveSuccessfulSubsection(ctx, namePrefix),

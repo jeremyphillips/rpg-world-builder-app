@@ -1,3 +1,4 @@
+import type { SaveTargetingBinding } from '@rpg/contracts'
 import type { FieldVisibility, FormHeadingScale, FormItem } from '@rpg/ui/form'
 
 import { buildActiveCreatureTypeFieldOptions } from '@/features/vocabulary'
@@ -20,8 +21,6 @@ import {
   STRUCTURED_SAVE_TARGETING_MODE_LABEL,
   STRUCTURED_SAVE_TARGET_RESTRICTIONS_LABEL,
 } from './structured-save-targeting-copy'
-
-export type StructuredSaveAreaMode = 'segmented' | 'areaFromSelf'
 
 const STRUCTURED_SAVE_SECTION_SEPARATOR = 'subtle' as const
 
@@ -57,55 +56,37 @@ function whenFieldIsOneOf(field: string, allowed: readonly string[]): FieldVisib
   }
 }
 
-/** Targeting + area for structured saves — segmented (targets vs area) or fixed area-from-self. */
+/** Targeting + area for structured saves — pass a contract save targeting binding only. */
 export function structuredSaveTargetingFields(input: {
   ctx: ContentFormCtx
-  areaMode: StructuredSaveAreaMode
-  /** Form path prefix for resolution fields (`resolution` on actions, `save` on trait presets). */
-  resolutionPrefix?: string
+  binding: SaveTargetingBinding
   headingScale?: FormHeadingScale
-  includeOccupantRequirements?: boolean
-  areaHeadingLabel?: string
-  shapeHint?: string
 }): FormItem[] {
-  const resolutionPrefix = input.resolutionPrefix ?? 'resolution'
-  const areaHeadingLabel = input.areaHeadingLabel ?? STRUCTURED_SAVE_AREA_FROM_SELF_LABEL
-  const shapeHint = input.shapeHint ?? 'Area measured from the creature.'
-  const requirementsAuthoring = structuredSaveRequirementsAuthoring(
-    input.areaMode === 'areaFromSelf' && input.includeOccupantRequirements,
-  )
+  const resolutionPrefix = input.binding.prefix
+  const creatureTypeOptions = buildActiveCreatureTypeFieldOptions(input.ctx.creatureTypeVocabulary)
 
-  if (input.areaMode === 'areaFromSelf') {
-    const creatureTypeOptions = buildActiveCreatureTypeFieldOptions(
-      input.ctx.creatureTypeVocabulary,
-    )
+  if (input.binding.areaMode === 'areaFromSelf') {
     return [
       ...areaGeometryFormFields({
         fieldPrefix: `${resolutionPrefix}.areaOfEffect`,
-        headingLabel: areaHeadingLabel,
+        headingLabel: STRUCTURED_SAVE_AREA_FROM_SELF_LABEL,
         headingScale: input.headingScale,
-        shapeHint,
+        shapeHint: input.binding.areaShapeHint,
         includeExplicitNoneOption: false,
         shapeRequired: true,
-        separator: input.includeOccupantRequirements
-          ? undefined
-          : STRUCTURED_SAVE_SECTION_SEPARATOR,
       }),
-      ...(input.includeOccupantRequirements
-        ? resolutionOccupantRequirementsFields({
-            requirementsPath: `${resolutionPrefix}.occupantRequirements`,
-            creatureTypeOptions,
-            fieldsOnly: true,
-            requirementsAuthoring,
-          })
-        : []),
+      ...resolutionOccupantRequirementsFields({
+        requirementsPath: `${resolutionPrefix}.occupantRequirements`,
+        creatureTypeOptions,
+        fieldsOnly: true,
+        requirementsAuthoring: structuredSaveRequirementsAuthoring(true),
+      }),
     ]
   }
 
   const selectionModeField = `${resolutionPrefix}.selectionMode`
   const selfMode = whenFieldEquals(selectionModeField, 'self')
   const targetsMode = whenFieldEquals(selectionModeField, 'targets')
-  const creatureTypeOptions = buildActiveCreatureTypeFieldOptions(input.ctx.creatureTypeVocabulary)
 
   return [
     {
@@ -139,7 +120,7 @@ export function structuredSaveTargetingFields(input: {
                 fieldPrefix: `${resolutionPrefix}.areaOfEffect`,
                 headingLabel: 'Area',
                 legendVisibility: 'srOnly',
-                shapeHint: 'Area measured from the monster.',
+                shapeHint: input.binding.areaShapeHint,
                 visibility: selfMode,
                 includeExplicitNoneOption: false,
                 fieldsOnly: true,
@@ -164,8 +145,4 @@ export function structuredSaveTargetingFields(input: {
       ],
     },
   ]
-}
-
-export function monsterSaveAreaModeForAction(input: { familyId?: string }): StructuredSaveAreaMode {
-  return input.familyId === 'breath-weapon' ? 'areaFromSelf' : 'segmented'
 }

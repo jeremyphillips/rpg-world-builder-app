@@ -93,6 +93,7 @@ describe('monsterTraitDetailFields', () => {
     expect(names).toContain('save.saveAbility')
     expect(names).toContain('save.dc')
     expect(names).toContain('save.areaOfEffect.shape')
+    expect(names).toContain('save.occupantRequirements')
     expect(names).toContain('save.outcomes.0.effects')
     expect(names).toContain('save.outcomes.1.effects')
     expect(names).toContain('_traitPresetSaveSharedOutcomeAdd')
