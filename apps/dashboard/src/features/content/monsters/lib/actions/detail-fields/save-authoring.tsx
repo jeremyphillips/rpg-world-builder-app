@@ -80,30 +80,25 @@ function monsterActionSaveDcDependent(namePrefix: string, currentActionId: strin
     ),
     abilityFields: [
       {
-        kind: 'row',
-        fields: [
-          {
-            ...saveAbilityField({
-              name: 'dcSource.ability',
-              label: MONSTER_SAVE_DC_ABILITY_LABEL,
-              width: '1/2',
-              required: true,
-            }),
-            hint: {
-              resolve: {
-                dependsOn: ['dcSource.ability'],
-                hintWhen: monsterSaveDcAbilityHintWhen,
-              },
-            },
+        ...saveAbilityField({
+          name: 'dcSource.ability',
+          label: MONSTER_SAVE_DC_ABILITY_LABEL,
+          width: 'full',
+          required: true,
+        }),
+        hint: {
+          resolve: {
+            dependsOn: ['dcSource.ability'],
+            hintWhen: monsterSaveDcAbilityHintWhen,
           },
-          {
-            type: 'switch',
-            name: 'dcSource.proficient',
-            label: MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-            labelPosition: 'above',
-            width: '1/2',
-          },
-        ],
+        },
+      },
+      {
+        type: 'switch',
+        name: 'dcSource.proficient',
+        label: MONSTER_SAVE_DC_PROFICIENCY_LABEL,
+        labelPosition: 'inline',
+        width: 'full',
       },
     ],
   })

@@ -651,7 +651,26 @@ describe('monster action detail fields', () => {
       }
     })
     expect(dcSourceController).toMatchObject({ required: true })
-    expect(findSelectField(items, 'dcSource.ability')).toMatchObject({ required: true })
+    expect(findSelectField(items, 'dcSource.ability')).toMatchObject({
+      required: true,
+      width: 'full',
+    })
+    let proficiencySwitch: FormItem | undefined
+    walkFormItems(items, (item) => {
+      if (
+        !proficiencySwitch &&
+        'type' in item &&
+        item.type === 'switch' &&
+        item.name === 'dcSource.proficient'
+      ) {
+        proficiencySwitch = item
+      }
+    })
+    expect(proficiencySwitch).toMatchObject({
+      label: 'Include proficiency bonus',
+      labelPosition: 'inline',
+      width: 'full',
+    })
   })
 
   it('orders save subsection fields before supplemental prose and omits global turn limit', () => {
