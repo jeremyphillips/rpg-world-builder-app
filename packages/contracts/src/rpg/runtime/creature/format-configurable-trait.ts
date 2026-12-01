@@ -1,10 +1,7 @@
-import type { ResolutionEffect, ResolutionOutcome } from '../../content/lib/resolution/schema'
+import type { EffectResolution } from '../../content/lib/resolution/schema'
+import { resolveSaveDc } from './resolve-save-dc'
 import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/format-target-composition'
-import {
-  completeAreaGeometry,
-  formatAreaGeometry,
-  type AreaGeometry,
-} from '../../primitives/area-geometry'
+import { completeAreaGeometry, formatAreaGeometry } from '../../primitives/area-geometry'
 import { joinNaturalList } from '../../primitives/prose'
 import { ILLUMINATION_LEVEL_ENTRIES } from '../../primitives/light-exposure'
 import { type Distance } from '../../primitives/units'
@@ -37,7 +34,6 @@ import {
   statBlockSaveLead,
   type StatBlockProseSegment,
 } from '../prose/stat-block-prose'
-import type { Ability } from '../../vocab/ability'
 import { getAbilityLabel } from '../../vocab/ability'
 import type { RollValue } from '../../primitives/mechanics/roll'
 export type CreatureTraitFormatRow = {
@@ -86,14 +82,7 @@ export type CreatureTraitFormatRow = {
   relationships?: readonly GrappleDamageRelationship[]
   passageWidth?: Distance
   occupiedSpace?: 'any' | 'enemy'
-  save?: {
-    saveAbility?: Ability
-    dc?: number
-    areaOfEffect?: unknown
-    occupantRequirements?: readonly unknown[]
-    effects?: readonly ResolutionEffect[]
-    outcomes?: readonly ResolutionOutcome[]
-  }
+  save?: EffectResolution
 }
 
 type FormattedTrait = { sentence: string }
@@ -424,19 +413,12 @@ function formatAuraOfAuthority(
   }
 }
 
-function isTraitPresetSaveComplete(save: NonNullable<CreatureTraitFormatRow['save']>): save is {
-  saveAbility: Ability
-  dc: number
-  areaOfEffect: AreaGeometry
-  occupantRequirements?: readonly unknown[]
-  effects: readonly ResolutionEffect[]
-  outcomes: readonly ResolutionOutcome[]
-} {
-  if (!isPositiveInt(save.dc) || !save.saveAbility) {
-    return false
-  }
+function isDeathBurstSaveComplete(save: EffectResolution): boolean {
+  if (!save.method || save.method.kind !== 'saving-throw') return false
+  const dc = resolveSaveDc(save.method.dcSource, {})
+  if (!dc || dc.status !== 'resolved') return false
   const areaOfEffect = completeAreaGeometry(save.areaOfEffect)
-  if (!areaOfEffect) return false
+  if (!areaOfEffect || save.selectionMode !== 'self') return false
   return Boolean(save.effects?.length && save.outcomes?.length)
 }
 
@@ -446,11 +428,17 @@ function formatDeathBurst(
 ): FormattedTrait | undefined {
   const lead = `${capitalSubject(subject)} explodes when it dies.`
   const save = trait.save
-  if (!save || !isTraitPresetSaveComplete(save)) {
+  if (!save || !isDeathBurstSaveComplete(save)) {
     return { sentence: lead }
   }
 
-  const abilityLabel = getAbilityLabel(save.saveAbility)
+  const method = save.method
+  if (method.kind !== 'saving-throw') {
+    return { sentence: lead }
+  }
+  const resolvedDc = resolveSaveDc(method.dcSource, {})
+  const dc = resolvedDc?.status === 'resolved' ? resolvedDc.value : undefined
+  const abilityLabel = getAbilityLabel(method.ability)
   const areaOfEffect = completeAreaGeometry(save.areaOfEffect)!
   const occupant = formatAreaOccupantCreaturePhrase(save.occupantRequirements)
   const targets = `each ${occupant} in a ${formatAreaGeometry(areaOfEffect, 'stat-block')} originating from ${subject}`
@@ -462,7 +450,7 @@ function formatDeathBurst(
   const segments: StatBlockProseSegment[] = [
     { kind: 'text', value: lead },
     statBlockProseSpacing(),
-    ...statBlockSaveLead(abilityLabel, save.dc, targets),
+    ...statBlockSaveLead(abilityLabel, dc, targets),
   ]
   if (outcomeProse.length > 0) {
     segments.push(statBlockProseSpacing(), ...outcomeProse)

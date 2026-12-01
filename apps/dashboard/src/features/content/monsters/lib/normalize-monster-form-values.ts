@@ -667,9 +667,15 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
       }
     } else if (trait.save === undefined || trait.save === null) {
       delete trait.save
-    } else if (isRecord(trait.save) && trait.save.areaOfEffect !== undefined) {
-      const complete = completeAreaGeometry(trait.save.areaOfEffect)
-      if (complete) trait.save.areaOfEffect = complete
+    } else if (isRecord(trait.save)) {
+      trait.save = normalizeMonsterSaveResolutionForLifecycle(trait.save, 'death-burst') as Record<
+        string,
+        unknown
+      >
+      if (isRecord(trait.save) && trait.save.areaOfEffect !== undefined) {
+        const complete = completeAreaGeometry(trait.save.areaOfEffect)
+        if (complete) trait.save.areaOfEffect = complete
+      }
     }
   }
   return pruneMonsterTemplateTraitConfig(trait)

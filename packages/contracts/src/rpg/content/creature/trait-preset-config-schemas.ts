@@ -15,13 +15,11 @@ import { traitTurnTimingSchema } from '../../vocab/trait-turn-timing'
 import { entryProvenanceField } from '../../primitives/provenance'
 import { damageTypeIdSchema } from '../../vocab/damage/vocabulary'
 import { fixedSaveDcSchema } from '../lib/saving-throw/schema'
-import { refineSaveDamageLinkage } from '../lib/resolution/save-damage-linkage'
 import {
-  refineTraitPresetSaveBodyForPublish,
-  refineTraitPresetSaveDamageEffectsOnly,
-  traitPresetSaveBodyDraftSchema,
-  traitPresetSaveBodyPublishSchema,
-} from './trait-preset-save-body-schema'
+  deathBurstSaveDraftSchema,
+  deathBurstSavePublishSchema,
+  refineDeathBurstSaveForPublish,
+} from './death-burst-save-schema'
 import {
   CREATURE_TRAIT_DURATION_MINUTE_MAX,
   CREATURE_TRAIT_DURATION_UNITS,
@@ -375,33 +373,23 @@ export const deathBurstSchema = z
   .object({
     ...idField,
     definitionId: z.literal('death-burst'),
-    save: traitPresetSaveBodyPublishSchema.optional(),
+    save: deathBurstSavePublishSchema.optional(),
     ...traitPresetMechanicalIdentityFields,
     ...entryProvenanceField,
   })
   .superRefine((row, ctx) => {
     if (row.save !== undefined) {
-      refineTraitPresetSaveBodyForPublish(row.save, ctx, ['save'])
+      refineDeathBurstSaveForPublish(row.save, ctx, ['save'])
     }
   })
 
-export const deathBurstDraftSchema = z
-  .object({
-    ...idField,
-    definitionId: z.literal('death-burst'),
-    save: traitPresetSaveBodyDraftSchema.optional(),
-    ...traitPresetMechanicalIdentityFields,
-    ...entryProvenanceField,
-  })
-  .superRefine((row, ctx) => {
-    if (row.save === undefined) return
-    const effects = Array.isArray(row.save.effects) ? row.save.effects : []
-    const outcomes = Array.isArray(row.save.outcomes) ? row.save.outcomes : []
-    if (effects.length > 0) refineTraitPresetSaveDamageEffectsOnly(effects, ctx, ['save'])
-    if (effects.length > 0 && outcomes.length > 0) {
-      refineSaveDamageLinkage({ effects, outcomes }, ctx, ['save'])
-    }
-  })
+export const deathBurstDraftSchema = z.object({
+  ...idField,
+  definitionId: z.literal('death-burst'),
+  save: deathBurstSaveDraftSchema.optional(),
+  ...traitPresetMechanicalIdentityFields,
+  ...entryProvenanceField,
+})
 
 export function normalizeAmphibiousnessPreset(value: unknown): unknown {
   if (!value || typeof value !== 'object') return value

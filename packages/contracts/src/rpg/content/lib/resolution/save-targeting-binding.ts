@@ -1,10 +1,11 @@
-import type { z } from 'zod'
-
 import type { AreaGeometry } from '../../../primitives/area-geometry'
-import { traitPresetSaveBodyPublishSchema } from '../../creature/trait-preset-save-body-schema'
 import type { EffectResolution, ResolutionTarget } from './schema'
 import type { ResolutionTargetRequirement } from './target-requirements'
-import { isFixedAreaSaveFamily } from './fixed-area-save-family'
+import {
+  getSaveMechanicalDescriptor,
+  requireSaveMechanicalDescriptor,
+  type SaveMechanicalDescriptor,
+} from './save-mechanical-descriptor'
 
 const SAVE_TARGETING_BINDING = Symbol('SaveTargetingBinding')
 
@@ -12,24 +13,15 @@ type SaveTargetingAreaMode = 'segmented' | 'areaFromSelf'
 type SaveTargetingPrefix = 'resolution' | 'save'
 type SaveTargetingSubjectNoun = 'monster' | 'creature'
 
-type TraitSavePublish = z.infer<typeof traitPresetSaveBodyPublishSchema>
-type MonsterSavePublish = EffectResolution
+type EnvelopeSavePublish = EffectResolution
 
-type _TraitAreaPath = TraitSavePublish['areaOfEffect']
-type _TraitOccupantPath = TraitSavePublish['occupantRequirements']
-type _MonsterSelectionPath = MonsterSavePublish['selectionMode']
-type _MonsterAreaPath = MonsterSavePublish['areaOfEffect']
-type _MonsterTargetPath = MonsterSavePublish['target']
-type _MonsterOccupantPath = MonsterSavePublish['occupantRequirements']
+type _MonsterSelectionPath = EnvelopeSavePublish['selectionMode']
+type _MonsterAreaPath = EnvelopeSavePublish['areaOfEffect']
+type _MonsterTargetPath = EnvelopeSavePublish['target']
+type _MonsterOccupantPath = EnvelopeSavePublish['occupantRequirements']
 type _MonsterTargetRequirementsPath = ResolutionTarget['requirements']
 
-type _AssertTraitArea = _TraitAreaPath extends AreaGeometry ? true : ['trait area path mismatch']
-type _AssertTraitOccupant = _TraitOccupantPath extends
-  | readonly ResolutionTargetRequirement[]
-  | undefined
-  ? true
-  : ['trait occupant path mismatch']
-type _AssertMonsterPaths = [
+type _AssertEnvelopePaths = [
   _MonsterSelectionPath,
   _MonsterAreaPath,
   _MonsterTargetPath,
@@ -43,18 +35,12 @@ type _AssertMonsterPaths = [
   readonly ResolutionTargetRequirement[] | undefined,
 ]
   ? true
-  : ['monster save path mismatch']
+  : ['envelope save path mismatch']
 
-const _traitAreaGuard: _AssertTraitArea = true
-const _traitOccupantGuard: _AssertTraitOccupant = true
-const _monsterPathGuard: _AssertMonsterPaths = true
-void _traitAreaGuard
-void _traitOccupantGuard
-void _monsterPathGuard
+const _envelopePathGuard: _AssertEnvelopePaths = true
+void _envelopePathGuard
 
-const TRAIT_SAVE_SCHEMA_PATHS = ['areaOfEffect', 'occupantRequirements'] as const
-
-const MONSTER_SAVE_SCHEMA_PATHS = [
+const ENVELOPE_SAVE_SCHEMA_PATHS = [
   'selectionMode',
   'areaOfEffect',
   'target',
@@ -92,37 +78,32 @@ export class SaveTargetingBinding {
     void this.#nominal
   }
 
-  static createTraitAreaFromSelf(): SaveTargetingBinding {
-    return new SaveTargetingBinding({
-      prefix: 'save',
-      areaMode: 'areaFromSelf',
-      subjectNoun: 'creature',
-      schemaPaths: TRAIT_SAVE_SCHEMA_PATHS,
-      requirementPaths: ['save.occupantRequirements'],
-      areaShapeHint: 'Area measured from the creature.',
-    })
-  }
-
-  static createMonster({
-    areaMode,
-    prefix,
-  }: {
-    areaMode: SaveTargetingAreaMode
-    prefix: 'resolution'
-  }): SaveTargetingBinding {
+  static fromDescriptor(descriptor: SaveMechanicalDescriptor): SaveTargetingBinding {
+    const areaMode = descriptor.targeting === 'area-from-self' ? 'areaFromSelf' : 'segmented'
     const requirementPaths =
-      areaMode === 'areaFromSelf'
-        ? (['resolution.occupantRequirements'] as const)
-        : (['resolution.target.requirements', 'resolution.occupantRequirements'] as const)
+      descriptor.bindingPrefix === 'save'
+        ? (['save.occupantRequirements'] as const)
+        : areaMode === 'areaFromSelf'
+          ? (['resolution.occupantRequirements'] as const)
+          : (['resolution.target.requirements', 'resolution.occupantRequirements'] as const)
     return new SaveTargetingBinding({
-      prefix,
+      prefix: descriptor.bindingPrefix,
       areaMode,
-      subjectNoun: 'monster',
-      schemaPaths: MONSTER_SAVE_SCHEMA_PATHS,
+      subjectNoun: descriptor.subjectNoun,
+      schemaPaths: ENVELOPE_SAVE_SCHEMA_PATHS,
       requirementPaths,
-      areaShapeHint: 'Area measured from the monster.',
+      areaShapeHint:
+        descriptor.subjectNoun === 'creature'
+          ? 'Area measured from the creature.'
+          : 'Area measured from the monster.',
     })
   }
+}
+
+export function envelopeSaveTargetingBinding(
+  descriptor: SaveMechanicalDescriptor,
+): SaveTargetingBinding {
+  return SaveTargetingBinding.fromDescriptor(descriptor)
 }
 
 export function monsterSaveTargetingBinding({
@@ -130,10 +111,34 @@ export function monsterSaveTargetingBinding({
 }: {
   familyId: string | undefined
 }): SaveTargetingBinding {
-  const areaMode = isFixedAreaSaveFamily(familyId) ? 'areaFromSelf' : 'segmented'
-  return SaveTargetingBinding.createMonster({ areaMode, prefix: 'resolution' })
+  const descriptor = requireSaveMechanicalDescriptor({
+    namespace: 'monster-action',
+    definitionId: 'save',
+    familyId,
+  })
+  return envelopeSaveTargetingBinding(descriptor)
 }
 
+export function deathBurstSaveTargetingBinding(): SaveTargetingBinding {
+  const descriptor = requireSaveMechanicalDescriptor({
+    namespace: 'creature-trait',
+    definitionId: 'death-burst',
+    familyId: 'death-burst',
+  })
+  return envelopeSaveTargetingBinding(descriptor)
+}
+
+/** @deprecated Prefer descriptor lookup via `deathBurstSaveTargetingBinding`. */
 export function traitPresetSaveTargetingBinding(): SaveTargetingBinding {
-  return SaveTargetingBinding.createTraitAreaFromSelf()
+  return deathBurstSaveTargetingBinding()
+}
+
+export function resolveEnvelopeSaveTargetingBinding(input: {
+  namespace: 'monster-action' | 'creature-trait'
+  definitionId: string
+  familyId?: string
+}): SaveTargetingBinding | undefined {
+  const descriptor = getSaveMechanicalDescriptor(input)
+  if (!descriptor || descriptor.presentation !== 'envelope') return undefined
+  return envelopeSaveTargetingBinding(descriptor)
 }

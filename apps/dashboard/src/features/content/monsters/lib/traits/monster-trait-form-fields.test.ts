@@ -16,6 +16,36 @@ function namesOf(items: readonly FormItem[]): string[] {
       names.push(item.id)
     }
     if ('name' in item && typeof item.name === 'string') names.push(item.name)
+    if (
+      'kind' in item &&
+      item.kind === 'dependent' &&
+      'controller' in item &&
+      item.controller &&
+      typeof item.controller === 'object' &&
+      'name' in item.controller &&
+      typeof item.controller.name === 'string'
+    ) {
+      names.push(item.controller.name)
+    }
+    if (
+      'kind' in item &&
+      item.kind === 'dependent' &&
+      'dependents' in item &&
+      item.dependents &&
+      typeof item.dependents === 'object' &&
+      'fields' in item.dependents &&
+      Array.isArray(item.dependents.fields)
+    ) {
+      names.push(...namesOf(item.dependents.fields))
+    }
+    if (
+      'kind' in item &&
+      item.kind === 'slot' &&
+      'boundNames' in item &&
+      Array.isArray(item.boundNames)
+    ) {
+      names.push(...item.boundNames)
+    }
     if ('fields' in item && Array.isArray(item.fields)) names.push(...namesOf(item.fields))
     if ('start' in item && item.start && typeof item.start === 'object' && 'name' in item.start) {
       if (typeof item.start.name === 'string') names.push(item.start.name)
@@ -90,8 +120,8 @@ describe('monsterTraitDetailFields', () => {
   it('exposes death-burst save authoring fields', () => {
     const names = traitNames({ id: 'burst', definitionId: 'death-burst' })
     expect(names).toContain('save')
-    expect(names).toContain('save.saveAbility')
-    expect(names).toContain('save.dc')
+    expect(names).toContain('save.method.ability')
+    expect(names.some((name) => name.startsWith('save.method.dcSource'))).toBe(true)
     expect(names).toContain('save.areaOfEffect.shape')
     expect(names).toContain('save.occupantRequirements')
     expect(names).toContain('save.outcomes.0.effects')

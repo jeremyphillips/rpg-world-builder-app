@@ -101,8 +101,12 @@ describe('formatCreatureTrait', () => {
           definitionId: 'death-burst',
           nameOverride: 'Death Throes',
           save: {
-            saveAbility: 'dex',
-            dc: 20,
+            selectionMode: 'self',
+            method: {
+              kind: 'saving-throw',
+              ability: 'dex',
+              dcSource: { kind: 'fixed', dc: 20 },
+            },
             areaOfEffect: { shape: 'emanation', radius: { value: 30, unit: 'ft' } },
             effects: [
               {

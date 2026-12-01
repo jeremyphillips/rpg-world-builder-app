@@ -239,8 +239,12 @@ describe('monster trait refinements', () => {
       id: 'burst',
       definitionId: 'death-burst' as const,
       save: {
-        saveAbility: 'dex',
-        dc: 11,
+        selectionMode: 'self' as const,
+        method: {
+          kind: 'saving-throw' as const,
+          ability: 'dex' as const,
+          dcSource: { kind: 'fixed' as const, dc: 11 },
+        },
         areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
         effects: [
           {
@@ -317,8 +321,12 @@ describe('monster trait refinements', () => {
           id: 'burst',
           definitionId: 'death-burst',
           save: {
-            saveAbility: 'dex',
-            dc: 11,
+            selectionMode: 'self',
+            method: {
+              kind: 'saving-throw',
+              ability: 'dex',
+              dcSource: { kind: 'fixed', dc: 11 },
+            },
             areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
             effects: [
               {

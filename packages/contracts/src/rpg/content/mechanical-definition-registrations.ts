@@ -7,6 +7,7 @@ import './creature/monster-trait-preset-family-registrations'
 import './action/action-preset-family-registrations'
 import './action/action-mechanical-definition-registrations'
 import { registerFlatMonsterTraitMechanicals } from './creature/monster-trait-flat-mechanical-registrations'
+import { registerSaveMechanicalDescriptors } from './lib/resolution/save-mechanical-descriptors-registration'
 
 let registryLoaded = false
 
@@ -14,6 +15,7 @@ let registryLoaded = false
 export function loadMechanicalRegistry(): void {
   if (registryLoaded) return
   registerFlatMonsterTraitMechanicals()
+  registerSaveMechanicalDescriptors()
   registryLoaded = true
 }
 

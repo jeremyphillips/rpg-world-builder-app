@@ -2,20 +2,9 @@ import { getResolutionOutcomeResultLabel, monsterSaveTargetingBinding } from '@r
 import type { FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { saveAbilityField } from '../../../../lib/forms/mechanics/save-ability-field'
-import { abilitySourceKindDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
-import {
-  SAVING_THROW_CONFIGURATION_LEGEND,
-  SAVING_THROW_DC_SOURCE_LABEL,
-  SAVING_THROW_SECTION_LEGEND,
-  SAVING_THROW_SPELLCASTING_HINT,
-} from '../../../../lib/forms/mechanics/saving-throw-field-copy'
+import { envelopeSaveConfigurationFields } from '../../../../lib/forms/mechanics/envelope-save-configuration-fields'
+import { SAVING_THROW_SECTION_LEGEND } from '../../../../lib/forms/mechanics/saving-throw-field-copy'
 import { structuredSaveTargetingFields } from '../../../../lib/forms/mechanics/structured-save-targeting-fields'
-import {
-  MONSTER_SAVE_DC_ABILITY_LABEL,
-  MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-} from '../../monster-form-labels'
-import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
 import { failureOrSuccessSaveAuthoringFields } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-fields'
 import { structuredFailedSaveSubsectionFields } from '../../../../lib/forms/mechanics/repeat-save-authoring-fields'
 import { monsterSaveOutcomeEffectsFields } from '../save/monster-action-save-outcome-effects'
@@ -32,39 +21,6 @@ const PRECEDING_FAILED_EFFECTS_PATH = '../../../../effects'
 
 const SAVE_FAILED_LEGEND = getResolutionOutcomeResultLabel('failed-save')
 const SAVE_SUCCESSFUL_LEGEND = getResolutionOutcomeResultLabel('successful-save')
-
-function monsterActionSaveDcDependent(namePrefix: string, currentActionId: string): FormItem {
-  return abilitySourceKindDependent({
-    source: { prefix: 'resolution.method.dcSource', role: 'save-dc' },
-    context: { kind: 'challenge-rating' },
-    casting: { currentActionId, hint: SAVING_THROW_SPELLCASTING_HINT },
-    controllerLabel: SAVING_THROW_DC_SOURCE_LABEL,
-    required: { controller: true },
-    abilityField: {
-      label: MONSTER_SAVE_DC_ABILITY_LABEL,
-      width: 'full',
-      required: true,
-    },
-    abilityFields: [
-      {
-        type: 'switch',
-        name: 'resolution.method.dcSource.proficient',
-        label: MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-        labelPosition: 'inline',
-        width: 'full',
-      },
-    ],
-    renderCastingAbility: ({ casting, role }) => (
-      <MonsterActionCastingAbilityField
-        name={`${namePrefix}.resolution.method.dcSource.castingAbility`}
-        currentActionId={casting.currentActionId}
-        required
-        hint={casting.hint}
-        preview={role}
-      />
-    ),
-  })
-}
 
 function monsterSaveFailedSubsection(ctx: ContentFormCtx, namePrefix: string): FormItem {
   return {
@@ -115,16 +71,10 @@ export function monsterActionSaveSection(
     kind: 'group',
     heading: { label: SAVING_THROW_SECTION_LEGEND },
     fields: [
-      {
-        kind: 'group',
-        headingScale: 'subsection',
-        heading: { label: SAVING_THROW_CONFIGURATION_LEGEND },
-        separator: 'subtle',
-        fields: [
-          saveAbilityField({ name: 'resolution.method.ability', width: 'full' }),
-          monsterActionSaveDcDependent(namePrefix, currentActionId),
-        ],
-      },
+      envelopeSaveConfigurationFields({
+        methodPrefix: 'resolution.method',
+        currentActionId,
+      }),
       ...structuredSaveTargetingFields({
         ctx,
         binding: monsterSaveTargetingBinding({ familyId: input?.familyId }),

@@ -27,7 +27,11 @@ function coerceRollField(value: unknown): unknown {
 
 function coerceTraitPresetSaveDraft(save: Record<string, unknown>): Record<string, unknown> {
   const next = { ...save }
-  if (next.saveAbility === '') delete next.saveAbility
+  const method = next.method
+  if (isRecord(method) && method.ability === '') {
+    delete method.ability
+    next.method = method
+  }
   return next
 }
 

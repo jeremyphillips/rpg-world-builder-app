@@ -4,7 +4,6 @@ import {
   buildBreathPresetResolution,
   type BreathPresetId,
 } from './save-breath-initialization'
-import { registerFixedAreaSaveFamily } from '../lib/resolution/fixed-area-save-family'
 import { getActionVocabularyEntry } from '../../vocab/action/action-vocabulary'
 import {
   createMechanicalDefinition,
@@ -244,8 +243,6 @@ export const breathWeaponFamily = saveMechanicalDefinition.defineFamily({
   // Preset rows are validated by savePresetPublishSchema before registration.
   presets: buildBreathWeaponFamilyPresets() as never,
 })
-
-registerFixedAreaSaveFamily('breath-weapon')
 
 export const constrictRecognizedPreset = saveMechanicalDefinition.defineRecognizedPreset({
   id: 'constrict',

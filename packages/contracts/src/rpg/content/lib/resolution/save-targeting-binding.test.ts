@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { registerFixedAreaSaveFamily } from './fixed-area-save-family'
+import '../../action/action-preset-family-registrations'
+import '../../creature/monster-trait-preset-family-registrations'
+
+import { registerSaveMechanicalDescriptor } from './save-mechanical-descriptor'
 import {
   monsterSaveTargetingBinding,
   traitPresetSaveTargetingBinding,
@@ -14,7 +17,7 @@ describe('save targeting binding', () => {
       areaMode: 'areaFromSelf',
       subjectNoun: 'creature',
       requirementPaths: ['save.occupantRequirements'],
-      schemaPaths: ['areaOfEffect', 'occupantRequirements'],
+      schemaPaths: expect.arrayContaining(['areaOfEffect', 'occupantRequirements']),
     })
   })
 
@@ -29,7 +32,15 @@ describe('save targeting binding', () => {
   })
 
   it('returns area-from-self monster bindings for registered fixed-area families', () => {
-    registerFixedAreaSaveFamily('probe-fixed-area-family')
+    registerSaveMechanicalDescriptor({
+      namespace: 'monster-action',
+      definitionId: 'save',
+      familyId: 'probe-fixed-area-family',
+      presentation: 'envelope',
+      targeting: 'area-from-self',
+      bindingPrefix: 'resolution',
+      subjectNoun: 'monster',
+    })
     const binding = monsterSaveTargetingBinding({ familyId: 'probe-fixed-area-family' })
     expect(binding).toMatchObject({
       areaMode: 'areaFromSelf',

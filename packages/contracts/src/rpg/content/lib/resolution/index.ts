@@ -144,12 +144,20 @@ export {
   stripInactiveMonsterSaveResolutionBranches,
 } from './monster-save-selection-mode-cleanup'
 export {
-  isTraitPresetSaveTargetingDefinition,
-  registerTraitPresetSaveTargetingDefinition,
-} from './trait-preset-save-targeting-definition'
+  getSaveMechanicalDescriptor,
+  registerSaveMechanicalDescriptor,
+  requireSaveMechanicalDescriptor,
+  type SaveMechanicalDescriptor,
+  type SaveMechanicalPresentation,
+  type SaveMechanicalTargeting,
+} from './save-mechanical-descriptor'
+export { registerSaveMechanicalDescriptors } from './save-mechanical-descriptors-registration'
 export {
   SaveTargetingBinding,
+  deathBurstSaveTargetingBinding,
+  envelopeSaveTargetingBinding,
   monsterSaveTargetingBinding,
+  resolveEnvelopeSaveTargetingBinding,
   traitPresetSaveTargetingBinding,
 } from './save-targeting-binding'
 export {

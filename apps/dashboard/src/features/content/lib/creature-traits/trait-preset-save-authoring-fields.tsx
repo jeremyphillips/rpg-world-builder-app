@@ -1,12 +1,15 @@
-import { getResolutionOutcomeResultLabel, traitPresetSaveTargetingBinding } from '@rpg/contracts'
+import {
+  DEFAULT_FIXED_SAVE_DC,
+  deathBurstSaveTargetingBinding,
+  getResolutionOutcomeResultLabel,
+} from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
 import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome-effects-fields'
 import { failureOrSuccessSaveAuthoringFields } from '../forms/mechanics/failed-or-success-save-authoring-fields'
+import { envelopeSaveConfigurationFields } from '../forms/mechanics/envelope-save-configuration-fields'
 import { structuredFailedSaveSubsectionFields } from '../forms/mechanics/repeat-save-authoring-fields'
 import { structuredSaveTargetingFields } from '../forms/mechanics/structured-save-targeting-fields'
-import { fixedSaveDcField } from '../forms/mechanics/fixed-save-dc-field'
-import { saveAbilityField } from '../forms/mechanics/save-ability-field'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 import {
   TRAIT_PRESET_SAVE_EFFECTS_PATH,
@@ -23,7 +26,9 @@ const TRAIT_PRESET_PRECEDING_FAILED_EFFECTS_PATH = '../../../../effects'
 const SAVE_FAILED_LEGEND = getResolutionOutcomeResultLabel('failed-save')
 const SAVE_SUCCESSFUL_LEGEND = getResolutionOutcomeResultLabel('successful-save')
 
-/** Shared save body fields for trait presets (death burst). */
+const TRAIT_SAVE_METHOD_PREFIX = `${TRAIT_PRESET_SAVE_PATH}.method`
+
+/** Shared envelope save fields for creature trait presets (death burst). */
 export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] {
   return [
     {
@@ -36,7 +41,13 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
         expandWhenPresent: true,
         expandWhenPopulated: false,
         seedWhen: () => ({
+          selectionMode: 'self',
           areaOfEffect: { shape: 'emanation' },
+          method: {
+            kind: 'saving-throw',
+            ability: 'dex',
+            dcSource: { kind: 'fixed', dc: DEFAULT_FIXED_SAVE_DC },
+          },
           effects: [],
           outcomes: [
             { result: 'failed-save', effects: [] },
@@ -45,19 +56,13 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
         }),
       },
       fields: [
-        {
-          kind: 'group',
-          headingScale: 'subsection',
-          heading: { label: 'Save configuration' },
-          separator: 'subtle',
-          fields: [
-            saveAbilityField({ name: `${TRAIT_PRESET_SAVE_PATH}.saveAbility`, width: 'full' }),
-            fixedSaveDcField({ name: `${TRAIT_PRESET_SAVE_PATH}.dc`, required: true }),
-          ],
-        },
+        envelopeSaveConfigurationFields({
+          methodPrefix: TRAIT_SAVE_METHOD_PREFIX,
+          currentActionId: '',
+        }),
         ...structuredSaveTargetingFields({
           ctx,
-          binding: traitPresetSaveTargetingBinding(),
+          binding: deathBurstSaveTargetingBinding(),
           headingScale: 'subsection',
         }),
         {

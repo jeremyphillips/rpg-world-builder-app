@@ -11,6 +11,7 @@ import {
   getDistanceUnitAbbrev,
   getResolutionOutcomeResultLabel,
   getResolutionRepeatSaveFailureTierLabel,
+  registerSaveMechanicalDescriptors,
   resolutionEffectIdSchema,
 } from '@rpg/contracts'
 import { FormProvider, useFieldArray, useForm, type UseFormReturn } from 'react-hook-form'
@@ -55,6 +56,7 @@ import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form
 import { MonsterTraitsEditor } from './traits-editor'
 
 beforeAll(() => {
+  registerSaveMechanicalDescriptors()
   if (!HTMLElement.prototype.hasPointerCapture) {
     HTMLElement.prototype.hasPointerCapture = () => false
     HTMLElement.prototype.setPointerCapture = () => {}
@@ -180,6 +182,11 @@ describe('death burst trait save disclosure', () => {
     expect(formRef.current?.getValues('traits.0')).toMatchObject({
       definitionId: 'death-burst',
       save: {
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: { kind: 'fixed', dc: 10 },
+        },
         effects: [],
         outcomes: [
           { result: 'failed-save', effects: [] },
@@ -215,7 +222,9 @@ describe('death burst trait save disclosure', () => {
       expect(screen.getByRole('group', { name: /Saving throw/i })).toBeInTheDocument()
     })
     expect(formRef.current?.getValues('traits.0.save')).toMatchObject({
+      selectionMode: 'self',
       areaOfEffect: { shape: 'emanation' },
+      method: { kind: 'saving-throw' },
       effects: [],
       outcomes: [
         { result: 'failed-save', effects: [] },
@@ -295,8 +304,12 @@ describe('death burst trait save disclosure', () => {
         id: 'burst',
         definitionId: 'death-burst',
         save: {
-          saveAbility: 'dex',
-          dc: 11,
+          selectionMode: 'self',
+          method: {
+            kind: 'saving-throw',
+            ability: 'dex',
+            dcSource: { kind: 'fixed', dc: 11 },
+          },
           areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
           effects: [
             {
@@ -351,7 +364,9 @@ describe('death burst trait save disclosure', () => {
     expect(screen.queryByRole('button', { name: 'Add saving throw' })).not.toBeInTheDocument()
     expect(screen.getByRole('group', { name: /Saving throw/i })).toBeInTheDocument()
     expect(formRef.current?.getValues('traits.0.save')).toMatchObject({
+      selectionMode: 'self',
       areaOfEffect: { shape: 'emanation' },
+      method: { kind: 'saving-throw' },
       effects: [],
       outcomes: [
         { result: 'failed-save', effects: [] },

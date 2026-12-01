@@ -1,7 +1,4 @@
-import {
-  isTraitPresetSaveTargetingDefinition,
-  traitPresetSaveTargetingBinding,
-} from '@rpg/contracts'
+import { deathBurstSaveTargetingBinding, getSaveMechanicalDescriptor } from '@rpg/contracts'
 import type { FormValueSync } from '@rpg/ui/form'
 
 import { reconcileSaveTargetingBindingRequirementPaths } from '../../../lib/forms/fields/resolution-target-requirement-form-sync.lib'
@@ -16,8 +13,15 @@ function rowsEqual(left: unknown, right: unknown): boolean {
 
 function reconcileTraitRequirementPaths(trait: unknown): unknown {
   if (!isPlainRecord(trait)) return trait
-  if (!isTraitPresetSaveTargetingDefinition(trait.definitionId as string | undefined)) return trait
-  const binding = traitPresetSaveTargetingBinding()
+  const definitionId = trait.definitionId
+  if (typeof definitionId !== 'string') return trait
+  const descriptor = getSaveMechanicalDescriptor({
+    namespace: 'creature-trait',
+    definitionId,
+    familyId: definitionId,
+  })
+  if (!descriptor || descriptor.presentation !== 'envelope') return trait
+  const binding = deathBurstSaveTargetingBinding()
   const reconciled = reconcileSaveTargetingBindingRequirementPaths(trait, binding)
   return reconciled ?? trait
 }

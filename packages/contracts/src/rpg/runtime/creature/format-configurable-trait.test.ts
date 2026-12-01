@@ -1,10 +1,35 @@
 import { describe, expect, it } from 'vitest'
 
 import type { AuthoringRollPartial } from '../../primitives/mechanics/parse-authoring-roll'
+import type { EffectResolution } from '../../content/lib/resolution/schema'
 import type { CreatureTraitFormatRow } from './format-configurable-trait'
 import { formatConfigurableCreatureTrait } from './format-configurable-trait'
 
 const subject = 'the iron golem'
+
+function deathBurstEnvelopeSave(
+  dc: number,
+  areaFeet: number,
+  effects: unknown,
+  outcomes: unknown,
+  extras?: Pick<NonNullable<CreatureTraitFormatRow['save']>, 'occupantRequirements'>,
+): NonNullable<CreatureTraitFormatRow['save']> {
+  return {
+    selectionMode: 'self' as const,
+    method: {
+      kind: 'saving-throw' as const,
+      ability: 'dex' as const,
+      dcSource: { kind: 'fixed' as const, dc },
+    },
+    areaOfEffect: {
+      shape: 'emanation' as const,
+      radius: { value: areaFeet, unit: 'ft' as const },
+    },
+    effects,
+    outcomes,
+    ...extras,
+  } as NonNullable<CreatureTraitFormatRow['save']>
+}
 
 describe('formatConfigurableCreatureTrait', () => {
   it('formats amphibiousness without a submersion interval', () => {
@@ -146,20 +171,18 @@ describe('formatConfigurableCreatureTrait', () => {
   it('formats death burst occupant restrictions when present', () => {
     const result = formatConfigurableCreatureTrait('the balor', {
       definitionId: 'death-burst',
-      save: {
-        saveAbility: 'dex',
-        dc: 20,
-        areaOfEffect: { shape: 'emanation', radius: { value: 30, unit: 'ft' } },
-        occupantRequirements: [{ kind: 'creature-type', mode: 'exclude', ids: ['undead'] }],
-        effects: [
+      save: deathBurstEnvelopeSave(
+        20,
+        30,
+        [
           {
             id: 'fire',
             kind: 'damage',
             roll: { dice: { count: 9, faces: 6 } },
             damageType: 'fire',
           },
-        ],
-        outcomes: [
+        ] as unknown as EffectResolution['effects'],
+        [
           {
             result: 'failed-save',
             effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
@@ -169,8 +192,9 @@ describe('formatConfigurableCreatureTrait', () => {
             effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
           },
         ],
-      },
-    } as unknown as CreatureTraitFormatRow)
+        { occupantRequirements: [{ kind: 'creature-type', mode: 'exclude', ids: ['undead'] }] },
+      ),
+    })
     expect(result?.sentence).toContain("creature that isn't an Undead")
     expect(result?.sentence).toContain('originating from the balor')
   })
@@ -178,19 +202,18 @@ describe('formatConfigurableCreatureTrait', () => {
   it('formats a Magmin-style death burst', () => {
     const result = formatConfigurableCreatureTrait('the magmin', {
       definitionId: 'death-burst',
-      save: {
-        saveAbility: 'dex',
-        dc: 11,
-        areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
-        effects: [
+      save: deathBurstEnvelopeSave(
+        11,
+        10,
+        [
           {
             id: 'fire',
             kind: 'damage',
             roll: { dice: { count: 2, faces: 6 } },
             damageType: 'fire',
           },
-        ],
-        outcomes: [
+        ] as unknown as EffectResolution['effects'],
+        [
           {
             result: 'failed-save',
             effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
@@ -200,8 +223,8 @@ describe('formatConfigurableCreatureTrait', () => {
             effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
           },
         ],
-      },
-    } as unknown as CreatureTraitFormatRow)
+      ),
+    })
     expect(result?.sentence).toBe(
       'The magmin explodes when it dies. Dexterity Saving Throw: DC 11, each creature in a 10-foot Emanation originating from the magmin. Failure: 7 (2d6) Fire damage. Success: Half damage.',
     )
@@ -211,11 +234,10 @@ describe('formatConfigurableCreatureTrait', () => {
     const result = formatConfigurableCreatureTrait('the balor', {
       definitionId: 'death-burst',
       nameOverride: 'Death Throes',
-      save: {
-        saveAbility: 'dex',
-        dc: 20,
-        areaOfEffect: { shape: 'emanation', radius: { value: 30, unit: 'ft' } },
-        effects: [
+      save: deathBurstEnvelopeSave(
+        20,
+        30,
+        [
           {
             id: 'fire',
             kind: 'damage',
@@ -228,8 +250,8 @@ describe('formatConfigurableCreatureTrait', () => {
             roll: { dice: { count: 9, faces: 6 } },
             damageType: 'force',
           },
-        ],
-        outcomes: [
+        ] as unknown as EffectResolution['effects'],
+        [
           {
             result: 'failed-save',
             effects: [
@@ -255,8 +277,8 @@ describe('formatConfigurableCreatureTrait', () => {
             ],
           },
         ],
-      },
-    } as unknown as CreatureTraitFormatRow)
+      ),
+    })
     expect(result?.sentence).toContain('31 (9d6) Fire damage plus 31 (9d6) Force damage')
     expect(result?.sentence).toContain('Failure or Success: If it dies outside the Abyss')
   })

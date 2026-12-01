@@ -78,6 +78,11 @@ export function defaultCreatureTraitPresetConfig(
       return {
         save: {
           areaOfEffect: { shape: 'emanation' },
+          method: {
+            kind: 'saving-throw',
+            ability: 'dex',
+            dcSource: { kind: 'fixed', dc: DEFAULT_FIXED_SAVE_DC },
+          },
           effects: [],
           outcomes: [
             { result: 'failed-save', effects: [] },

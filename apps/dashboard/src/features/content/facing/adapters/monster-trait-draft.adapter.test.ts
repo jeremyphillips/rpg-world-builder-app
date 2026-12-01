@@ -36,8 +36,12 @@ const CONFIGURABLE_TRAIT_PREVIEW_FILLERS: Partial<Record<string, Record<string, 
   'difficult-terrain-aura': { emanationFeet: 10 },
   'death-burst': {
     save: {
-      saveAbility: 'dex',
-      dc: 11,
+      selectionMode: 'self',
+      method: {
+        kind: 'saving-throw',
+        ability: 'dex',
+        dcSource: { kind: 'fixed', dc: 11 },
+      },
       areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
       effects: [
         {
@@ -158,13 +162,17 @@ describe('adaptMonsterTraitDraftRow', () => {
       id: 'burst',
       definitionId: 'death-burst' as const,
       save: {
+        selectionMode: 'self',
         effects: [],
         outcomes: [
           { result: 'failed-save', effects: [] },
           { result: 'successful-save', effects: [] },
         ],
-        saveAbility: '',
-        dc: 15,
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: { kind: 'fixed', dc: 15 },
+        },
       },
     }
     expect(adaptMonsterTraitDraftRow(row).status).toBe('facing')
