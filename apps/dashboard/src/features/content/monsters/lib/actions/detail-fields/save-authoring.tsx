@@ -4,13 +4,13 @@ import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 import { buildActiveCreatureTypeFieldOptions } from '@/features/vocabulary'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
+import { saveAbilityField } from '../../../../lib/forms/mechanics/save-ability-field'
 import { areaGeometryFormFields } from '../../../../lib/forms/fields/area-geometry-form-fields'
 import {
   resolutionOccupantRequirementsFields,
   resolutionTargetAuthoringFields,
 } from '../../../../lib/forms/fields/resolution-target-authoring-fields'
 import { abilitySourceKindDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
-import { saveAbilityField } from '../../../../lib/forms/mechanics/save-ability-field'
 import {
   SAVING_THROW_ABILITY_LABEL,
   SAVING_THROW_DC_SOURCE_LABEL,
@@ -29,7 +29,6 @@ import {
   MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS,
 } from '../../monster-form-labels'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
-import { monsterSaveDcAbilityHintWhen } from '../save/monster-action-save-field-hints'
 import { failureOrSuccessSaveAuthoringFields } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-fields'
 import { structuredFailedSaveSubsectionFields } from '../../../../lib/forms/mechanics/repeat-save-authoring-fields'
 import { monsterSaveOutcomeEffectsFields } from '../save/monster-action-save-outcome-effects'
@@ -66,33 +65,17 @@ const SAVE_SUCCESSFUL_LEGEND = getResolutionOutcomeResultLabel('successful-save'
 
 function monsterActionSaveDcDependent(namePrefix: string, currentActionId: string): FormItem {
   return abilitySourceKindDependent({
-    sourceFieldPrefix: 'dcSource',
+    source: { prefix: 'dcSource', role: 'save-dc' },
+    context: { kind: 'challenge-rating' },
+    casting: { currentActionId, hint: SAVING_THROW_SPELLCASTING_HINT },
     controllerLabel: SAVING_THROW_DC_SOURCE_LABEL,
     required: { controller: true },
-    renderCastingAbility: () => (
-      <MonsterActionCastingAbilityField
-        name={`${namePrefix}.dcSource.castingAbility`}
-        currentActionId={currentActionId}
-        required
-        hint={SAVING_THROW_SPELLCASTING_HINT}
-        preview="save-dc"
-      />
-    ),
+    abilityField: {
+      label: MONSTER_SAVE_DC_ABILITY_LABEL,
+      width: 'full',
+      required: true,
+    },
     abilityFields: [
-      {
-        ...saveAbilityField({
-          name: 'dcSource.ability',
-          label: MONSTER_SAVE_DC_ABILITY_LABEL,
-          width: 'full',
-          required: true,
-        }),
-        hint: {
-          resolve: {
-            dependsOn: ['dcSource.ability'],
-            hintWhen: monsterSaveDcAbilityHintWhen,
-          },
-        },
-      },
       {
         type: 'switch',
         name: 'dcSource.proficient',
@@ -101,6 +84,15 @@ function monsterActionSaveDcDependent(namePrefix: string, currentActionId: strin
         width: 'full',
       },
     ],
+    renderCastingAbility: ({ casting, role }) => (
+      <MonsterActionCastingAbilityField
+        name={`${namePrefix}.dcSource.castingAbility`}
+        currentActionId={casting.currentActionId}
+        required
+        hint={casting.hint}
+        preview={role}
+      />
+    ),
   })
 }
 

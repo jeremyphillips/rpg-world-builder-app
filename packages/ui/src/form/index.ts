@@ -178,6 +178,7 @@ export {
   type FieldDerivedMetaConfig,
   type FieldDerivedMetaRow,
   type FormValueSync,
+  type FieldAssignOnValueChange,
   type TrailingFieldActionConfig,
   type TextFieldConfig,
   type TextSuggestionsFieldConfig,

@@ -372,4 +372,30 @@ describe('normalizeMonsterFormValues', () => {
     expect(action?.spells?.[2]?.limitedUse).toEqual(incomplete)
     expect(action?.spells?.[3]).toEqual({ spellId: 'srd:mage-hand' })
   })
+
+  it('defaults omitted ability-source proficiency on draft rows', () => {
+    const values = monsterFormTestValues({
+      actions: [
+        {
+          id: 'slash',
+          kind: 'attack',
+          name: 'Slash',
+          bonusSource: { kind: 'ability', ability: 'str' },
+        },
+        {
+          id: 'breath',
+          kind: 'save',
+          name: 'Breath',
+          dcSource: { kind: 'ability', ability: 'con', proficient: false },
+        },
+        { id: 'bite', kind: 'natural-weapon', name: 'Bite', mode: 'melee' },
+      ],
+    } as MonsterFormValues)
+
+    const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
+    expect(normalized.actions?.[0]?.bonusSource).toMatchObject({ proficient: true })
+    expect(normalized.actions?.[1]?.dcSource).toMatchObject({ proficient: false })
+    expect(normalized.actions?.[2]).not.toHaveProperty('bonusSource')
+    expect(normalized.actions?.[2]).not.toHaveProperty('dcSource')
+  })
 })

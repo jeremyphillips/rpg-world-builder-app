@@ -1,5 +1,6 @@
 import { normalizeRichTextHtml } from '@rpg/ui'
 import {
+  ABILITY_SOURCE_PROFICIENCY_DEFAULT,
   completeAreaGeometry,
   protectionFromArmorClass,
   creatureWeaponProficienciesSchema,
@@ -432,6 +433,15 @@ function draftSchemaForSection(
   return monsterActionDraftSchema
 }
 
+function applyAbilitySourceProficiencyDefault(cleaned: Record<string, unknown>): void {
+  for (const key of ['bonusSource', 'dcSource'] as const) {
+    const source = cleaned[key]
+    if (!isRecord(source) || source.kind !== 'ability') continue
+    if (typeof source.proficient === 'boolean') continue
+    source.proficient = ABILITY_SOURCE_PROFICIENCY_DEFAULT
+  }
+}
+
 function normalizeAction(
   action: unknown,
   section: 'actions' | 'bonusActions' | 'reactions' | 'legendaryActions',
@@ -461,6 +471,7 @@ function normalizeAction(
   applySaveTargetDraft(cleaned)
   applyCompleteSaveAreaDraft(cleaned)
   omitEmptySavingThrowField(cleaned)
+  applyAbilitySourceProficiencyDefault(cleaned)
   const keys =
     typeof cleaned.kind === 'string' ? monsterActionActiveKeys(cleaned.kind, section) : []
   const active = keys.length > 0 ? pickKeys(cleaned, keys) : cleaned

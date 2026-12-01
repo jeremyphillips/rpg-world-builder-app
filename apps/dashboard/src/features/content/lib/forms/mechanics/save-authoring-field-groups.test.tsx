@@ -1,13 +1,24 @@
-import { DEFAULT_FIXED_SAVE_DC, SAVE_DC_MAX, SAVE_DC_MIN } from '@rpg/contracts'
-import { Form, type DependentConfig } from '@rpg/ui/form'
+import {
+  ABILITY_SOURCE_PROFICIENCY_DEFAULT,
+  DEFAULT_FIXED_SAVE_DC,
+  SAVE_DC_MAX,
+  SAVE_DC_MIN,
+  SAVING_THROW_DC_SOURCE_KIND_IDS,
+  getSavingThrowDcSourceKindLabel,
+} from '@rpg/contracts'
+import { Form, FormItems, type DependentConfig } from '@rpg/ui/form'
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { useEffect } from 'react'
+import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { SAVING_THROW_DC_SOURCE_KIND_IDS, getSavingThrowDcSourceKindLabel } from '@rpg/contracts'
-
 import { abilitySourceKindDependent } from './ability-source-dependent-field'
-import { buildComputedAbilitySourceKindOptions } from './ability-source-kind-field'
+import {
+  abilitySourceKindField,
+  buildComputedAbilitySourceKindOptions,
+} from './ability-source-kind-field'
 import { buildAbilitySelectOptions } from './save-ability-field'
 import { fixedSaveDcField } from './fixed-save-dc-field'
 import { saveAbilityField } from './save-ability-field'
@@ -23,6 +34,62 @@ const hostSchema = z.object({
     dc: z.number().optional(),
   }),
 })
+
+const dcSourceProbeSchema = z.object({
+  dcSource: z
+    .object({
+      kind: z.enum(['ability', 'spellcasting']).optional(),
+      ability: z.string().optional(),
+      proficient: z.boolean().optional(),
+    })
+    .optional(),
+})
+
+type DcSourceProbeValues = z.infer<typeof dcSourceProbeSchema>
+
+beforeAll(() => {
+  if (!HTMLElement.prototype.hasPointerCapture) {
+    HTMLElement.prototype.hasPointerCapture = () => false
+    HTMLElement.prototype.setPointerCapture = () => {}
+    HTMLElement.prototype.releasePointerCapture = () => {}
+  }
+  if (!HTMLElement.prototype.scrollIntoView) {
+    HTMLElement.prototype.scrollIntoView = () => {}
+  }
+})
+
+function DcSourceKindProbe({
+  formRef,
+}: {
+  formRef: { current: UseFormReturn<DcSourceProbeValues> | null }
+}) {
+  const form = useForm<DcSourceProbeValues>({ defaultValues: {}, shouldUnregister: true })
+  useEffect(() => {
+    formRef.current = form
+  })
+  const items = [
+    abilitySourceKindDependent({
+      source: { prefix: 'dcSource', role: 'save-dc' },
+      context: { kind: 'challenge-rating' },
+      casting: { currentActionId: '' },
+      controllerLabel: 'DC source',
+      abilityField: { label: 'DC ability', required: true },
+      abilityFields: [
+        {
+          type: 'switch',
+          name: 'dcSource.proficient',
+          label: 'Include proficiency in DC',
+        },
+      ],
+      renderCastingAbility: () => null,
+    }),
+  ]
+  return (
+    <FormProvider {...form}>
+      <FormItems items={items} idPrefix="probe" />
+    </FormProvider>
+  )
+}
 
 describe('save authoring atomic field groups', () => {
   it('composes save ability and fixed DC with caller paths and shared copy', () => {
@@ -63,22 +130,48 @@ describe('save authoring atomic field groups', () => {
     ])
 
     const dependent = abilitySourceKindDependent({
-      sourceFieldPrefix: 'dcSource',
+      source: { prefix: 'dcSource', role: 'save-dc' },
+      context: { kind: 'challenge-rating' },
+      casting: { currentActionId: '' },
       controllerLabel: 'DC source',
       required: { controller: true },
+      abilityField: { label: 'DC ability', required: true },
       abilityFields: [
-        saveAbilityField({ name: 'dcSource.ability', label: 'DC ability', required: true }),
+        {
+          type: 'switch',
+          name: 'dcSource.proficient',
+          label: 'Include proficiency in DC',
+        },
       ],
       renderCastingAbility: () => null,
     }) as DependentConfig
 
     expect(dependent.kind).toBe('dependent')
     const controller = dependent.controller
-    expect(controller).toMatchObject({ type: 'select', name: 'dcSource.kind', label: 'DC source' })
+    expect(controller).toMatchObject({
+      type: 'select',
+      name: 'dcSource.kind',
+      label: 'DC source',
+      assignOnValueChange: {
+        siblingName: 'dcSource.proficient',
+        whenValue: 'ability',
+        assignValue: true,
+        skipWhenSiblingIsBoolean: true,
+      },
+    })
     if (!('options' in controller) || !Array.isArray(controller.options)) {
       throw new Error('expected select controller options')
     }
     expect(controller.options).toEqual(buildComputedAbilitySourceKindOptions())
+    const abilityPreviewSlot = dependent.dependents.fields.find(
+      (field) => field.kind === 'slot' && field.name === 'dcSource.ability',
+    )
+    expect(abilityPreviewSlot).toMatchObject({ boundNames: ['dcSource.ability'] })
+
+    const proficiencySwitch = dependent.dependents.fields.find(
+      (field) => field.kind === 'slot' && field.name === 'dcSource.proficient',
+    )
+    expect(proficiencySwitch).toMatchObject({ boundNames: ['dcSource.proficient'] })
 
     const abilityOptions = buildAbilitySelectOptions()
     expect(abilityOptions.length).toBeGreaterThan(0)
@@ -87,5 +180,51 @@ describe('save authoring atomic field groups', () => {
       'Fixed',
       'Spellcasting',
     ])
+  })
+
+  it('passes assignOnValueChange through segmented ability-source kind controls', () => {
+    expect(
+      abilitySourceKindField({
+        name: 'bonusSource.kind',
+        label: 'Attack bonus',
+        variant: 'segmentedControl',
+        assignOnValueChange: {
+          siblingName: 'bonusSource.proficient',
+          whenValue: 'ability',
+          assignValue: ABILITY_SOURCE_PROFICIENCY_DEFAULT,
+          skipWhenSiblingIsBoolean: true,
+        },
+      }),
+    ).toMatchObject({
+      type: 'segmentedControl',
+      assignOnValueChange: {
+        siblingName: 'bonusSource.proficient',
+        whenValue: 'ability',
+        assignValue: ABILITY_SOURCE_PROFICIENCY_DEFAULT,
+        skipWhenSiblingIsBoolean: true,
+      },
+    })
+  })
+
+  it('keeps explicit proficiency false across a spellcasting detour', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<DcSourceProbeValues> | null } = { current: null }
+    render(<DcSourceKindProbe formRef={formRef} />)
+
+    await user.click(screen.getByRole('combobox', { name: 'DC source' }))
+    await user.click(screen.getByRole('option', { name: 'Ability-based' }))
+    expect(formRef.current?.getValues('dcSource.proficient')).toBe(true)
+
+    await user.click(screen.getByRole('switch', { name: 'Include proficiency in DC' }))
+    expect(formRef.current?.getValues('dcSource.proficient')).toBe(false)
+
+    await user.click(screen.getByRole('combobox', { name: 'DC source' }))
+    await user.click(screen.getByRole('option', { name: 'Spellcasting-based' }))
+    expect(formRef.current?.getValues('dcSource.proficient')).toBe(false)
+
+    await user.click(screen.getByRole('combobox', { name: 'DC source' }))
+    await user.click(screen.getByRole('option', { name: 'Ability-based' }))
+    expect(formRef.current?.getValues('dcSource.proficient')).toBe(false)
+    expect(screen.getByRole('switch', { name: 'Include proficiency in DC' })).not.toBeChecked()
   })
 })

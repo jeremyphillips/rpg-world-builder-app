@@ -60,6 +60,90 @@ describe('formatMonsterSaveAction target requirements', () => {
   })
 })
 
+describe('formatMonsterSaveAction save DC parity', () => {
+  const scores = { str: 16, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }
+
+  it('derives non-proficient ability DC without proficiency bonus', () => {
+    const parsed = monsterActionSchema.parse({
+      id: 'shove',
+      kind: 'save',
+      name: 'Shove',
+      dcSource: { kind: 'ability', ability: 'str', proficient: false },
+      resolution: {
+        selectionMode: 'targets',
+        target: { count: 1, kind: 'creature', proximity: { kind: 'reach' } },
+        method: { kind: 'saving-throw', ability: 'str' },
+        effects: [
+          {
+            id: 'damage',
+            kind: 'damage',
+            roll: { dice: { count: 1, faces: 4 } },
+            damageType: 'bludgeoning',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'full' }],
+          },
+          {
+            result: 'successful-save',
+            effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'half' }],
+          },
+        ],
+      },
+    })
+    if (parsed.kind !== 'save') throw new Error('expected a save')
+    const formatted = formatMonsterSaveAction({
+      action: parsed,
+      name: 'Shove',
+      abilityScores: scores,
+      proficiencyBonus: undefined,
+    })
+    expect(formatted.body).toContain('Strength Saving Throw: DC 11,')
+  })
+
+  it('omits the DC number when proficiency is required but bonus is missing', () => {
+    const parsed = monsterActionSchema.parse({
+      id: 'breath',
+      kind: 'save',
+      name: 'Breath',
+      dcSource: { kind: 'ability', ability: 'str', proficient: true },
+      resolution: {
+        selectionMode: 'targets',
+        target: { count: 1, kind: 'creature', proximity: { kind: 'reach' } },
+        method: { kind: 'saving-throw', ability: 'dex' },
+        effects: [
+          {
+            id: 'damage',
+            kind: 'damage',
+            roll: { dice: { count: 1, faces: 6 } },
+            damageType: 'fire',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'full' }],
+          },
+          {
+            result: 'successful-save',
+            effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'half' }],
+          },
+        ],
+      },
+    })
+    if (parsed.kind !== 'save') throw new Error('expected a save')
+    const formatted = formatMonsterSaveAction({
+      action: parsed,
+      name: 'Breath',
+      abilityScores: scores,
+      proficiencyBonus: undefined,
+    })
+    expect(formatted.body).toContain('Dexterity Saving Throw: DC —,')
+  })
+})
+
 describe('formatMonsterSaveAction save outcome extensions', () => {
   const scores = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }
 

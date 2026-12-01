@@ -339,8 +339,7 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
   const derived = attackLine
     ? {
         attacks: [attackLine],
-        proficiencyBonus:
-          CHALLENGE_RATING_MECHANICS[normalized.challengeRating]?.proficiencyBonus ?? 0,
+        proficiencyBonus: CHALLENGE_RATING_MECHANICS[normalized.challengeRating]?.proficiencyBonus,
         spellcasting: [],
       }
     : null

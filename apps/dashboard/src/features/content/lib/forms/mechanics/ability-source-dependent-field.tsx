@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components -- form group builder exports helpers */
+import type { AbilityPreviewContextAdapter } from '@rpg/contracts'
 import { combineFieldVisibilityAll } from '@rpg/ui/form'
 import type {
   FieldConfig,
@@ -8,30 +9,60 @@ import type {
   FormHeadingScale,
   FormItem,
   SelectFieldConfig,
+  SwitchFieldConfig,
 } from '@rpg/ui/form'
 import type { ReactNode } from 'react'
+
+import { ABILITY_SOURCE_PROFICIENCY_DEFAULT } from '@rpg/contracts'
+import type { AbilitySourcePreviewRole } from '@/lib/forms/project-ability-preview'
 
 import {
   abilitySourceKindField,
   buildComputedAbilitySourceKindOptions,
 } from './ability-source-kind-field'
+import { AbilitySourcePreviewAbilityField } from './ability-preview-field'
+import { AbilitySourceProficiencyPersistField } from './ability-source-proficiency-persist-field'
+import { AbilitySourceProficiencySwitchField } from './ability-source-proficiency-switch-field'
+
+export type AbilitySourceCastingInput = {
+  currentActionId: string
+  onBlocked?: (message: string) => void
+  profile?: 'primary' | 'shared'
+  hint?: string
+}
+
+export type AbilitySourceDescriptor = {
+  prefix: string
+  role: AbilitySourcePreviewRole
+}
+
+export type AbilitySourceAbilityFieldConfig = {
+  label?: string
+  placeholder?: string
+  required?: boolean
+  width?: 'auto' | 'full' | '1/2' | '1/3' | '2/3'
+}
 
 export type AbilitySourceDependentInput = {
-  /** Qualified prefix for source fields, e.g. `dcSource` or `bonusSource`. */
-  sourceFieldPrefix: string
+  source: AbilitySourceDescriptor
+  context: AbilityPreviewContextAdapter
+  casting: AbilitySourceCastingInput
   controllerLabel: string
+  /** Proficiency switch and other ability-branch fields besides the shared preview select. */
   abilityFields: FormItem[]
+  abilityField?: AbilitySourceAbilityFieldConfig
   controllerVariant?: 'select' | 'segmentedControl'
   dependentsChrome?: 'none'
   required?: { controller?: boolean }
   sectionLegend?: { headingScale?: FormHeadingScale; separator?: FieldSeparator }
   sourceOptions?: FieldOption[]
   sourceHint?: SelectFieldConfig['hint']
-  /**
-   * Casting ability stays a host `slot` — action lists and shared entries resolve in
-   * monster `MonsterActionCastingAbilityField`; mechanics supplies paths and branch visibility only.
-   */
-  renderCastingAbility: (options: { sourceFieldPrefix: string }) => ReactNode
+  renderCastingAbility: (options: {
+    sourceFieldPrefix: string
+    namePrefix?: string
+    role: AbilitySourcePreviewRole
+    casting: AbilitySourceCastingInput
+  }) => ReactNode
 }
 
 function whenFieldEquals(field: string, value: string): FieldVisibility {
@@ -49,6 +80,44 @@ function whenFieldIsOneOf(field: string, allowed: readonly string[]): FieldVisib
       return typeof current === 'string' && allowed.includes(current)
     },
   }
+}
+
+function proficiencySwitchPresentationField(
+  field: SwitchFieldConfig,
+  branch: FieldVisibility,
+): FormItem {
+  return {
+    kind: 'slot',
+    name: field.name,
+    boundNames: [field.name],
+    visibility: branch,
+    render: ({ namePrefix }) => (
+      <AbilitySourceProficiencySwitchField
+        name={namePrefix ? `${namePrefix}.${field.name}` : field.name}
+        label={field.label}
+        hint={field.hint}
+        labelPosition={field.labelPosition}
+        labelVisibility={field.labelVisibility}
+        width={field.width}
+      />
+    ),
+  }
+}
+
+function mapAbilitySourceProficiencyFields(
+  item: FormItem,
+  abilityBranch: FieldVisibility,
+): FormItem {
+  if ('type' in item && item.type === 'switch' && item.name.endsWith('.proficient')) {
+    return proficiencySwitchPresentationField(item, abilityBranch)
+  }
+  if (item.kind === 'group') {
+    return {
+      ...item,
+      fields: item.fields.map((child) => mapAbilitySourceProficiencyFields(child, abilityBranch)),
+    }
+  }
+  return mergeFormItemVisibility(item, abilityBranch)
 }
 
 function mergeFormItemVisibility(item: FormItem, branch: FieldVisibility): FormItem {
@@ -79,7 +148,39 @@ function buildAbilitySourceController(
     labelVisibility: useSectionLegend ? 'srOnly' : undefined,
     hint: !useSectionLegend ? input.sourceHint : undefined,
     required: input.required?.controller,
+    assignOnValueChange: {
+      siblingName: `${input.source.prefix}.proficient`,
+      whenValue: 'ability',
+      assignValue: ABILITY_SOURCE_PROFICIENCY_DEFAULT,
+      skipWhenSiblingIsBoolean: true,
+    },
   })
+}
+
+function buildAbilityPreviewField(
+  input: AbilitySourceDependentInput,
+  abilityBranch: FieldVisibility,
+): FormItem {
+  const { prefix } = input.source
+  const abilityConfig = input.abilityField ?? {}
+  return {
+    kind: 'slot',
+    name: `${prefix}.ability`,
+    boundNames: [`${prefix}.ability`],
+    visibility: abilityBranch,
+    render: ({ namePrefix }) => (
+      <AbilitySourcePreviewAbilityField
+        name={namePrefix ? `${namePrefix}.${prefix}.ability` : `${prefix}.ability`}
+        proficientName={namePrefix ? `${namePrefix}.${prefix}.proficient` : `${prefix}.proficient`}
+        role={input.source.role}
+        context={input.context}
+        label={abilityConfig.label}
+        placeholder={abilityConfig.placeholder}
+        required={abilityConfig.required}
+        width={abilityConfig.width}
+      />
+    ),
+  }
 }
 
 function buildAbilitySourceDependent(
@@ -88,6 +189,7 @@ function buildAbilitySourceDependent(
   kindName: string,
   sourceOptions: FieldOption[],
 ): FormItem {
+  const sourceFieldPrefix = input.source.prefix
   const abilityBranch = whenFieldEquals(kindName, 'ability')
   const spellBranch = whenFieldEquals(kindName, 'spellcasting')
   const kindValues = sourceKindValues(sourceOptions)
@@ -98,14 +200,36 @@ function buildAbilitySourceDependent(
       ...(input.dependentsChrome ? { chrome: input.dependentsChrome } : {}),
       visibility: whenFieldIsOneOf(kindName, kindValues),
       fields: [
-        ...input.abilityFields.map((field) => mergeFormItemVisibility(field, abilityBranch)),
+        {
+          kind: 'slot',
+          name: `${sourceFieldPrefix}.__proficiencyPersist`,
+          boundNames: [`${sourceFieldPrefix}.proficient`],
+          render: ({ namePrefix }) => (
+            <AbilitySourceProficiencyPersistField
+              name={
+                namePrefix
+                  ? `${namePrefix}.${sourceFieldPrefix}.proficient`
+                  : `${sourceFieldPrefix}.proficient`
+              }
+            />
+          ),
+        },
+        buildAbilityPreviewField(input, abilityBranch),
+        ...input.abilityFields.map((field) =>
+          mapAbilitySourceProficiencyFields(field, abilityBranch),
+        ),
         mergeFormItemVisibility(
           {
             kind: 'slot',
-            name: `${input.sourceFieldPrefix}.castingAbility`,
-            boundNames: [`${input.sourceFieldPrefix}.castingAbility`],
-            render: () =>
-              input.renderCastingAbility({ sourceFieldPrefix: input.sourceFieldPrefix }),
+            name: `${sourceFieldPrefix}.castingAbility`,
+            boundNames: [`${sourceFieldPrefix}.castingAbility`],
+            render: ({ namePrefix }) =>
+              input.renderCastingAbility({
+                sourceFieldPrefix,
+                namePrefix,
+                role: input.source.role,
+                casting: input.casting,
+              }),
           },
           spellBranch,
         ),
@@ -133,11 +257,11 @@ function wrapAbilitySourceSectionLegend(
 }
 
 /**
- * Composes ability-source kind control with ability-branch fields and a host casting-ability slot.
+ * Composes ability-source kind control with a shared preview ability field, proficiency fields, and a host casting slot.
  * Custom `sourceOptions` must list the same `value` keys shown in ability and spellcasting branches.
  */
 export function abilitySourceKindDependent(input: AbilitySourceDependentInput): FormItem {
-  const kindName = `${input.sourceFieldPrefix}.kind`
+  const kindName = `${input.source.prefix}.kind`
   const sourceOptions = input.sourceOptions ?? buildComputedAbilitySourceKindOptions()
   const useSectionLegend = input.sectionLegend != null
   const controller = buildAbilitySourceController(input, kindName, sourceOptions, useSectionLegend)

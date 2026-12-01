@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
-import { useController } from 'react-hook-form'
+import { useController, useFormContext } from 'react-hook-form'
 
 import {
   applyArrayFilterSelectOptions,
@@ -45,10 +45,14 @@ export function useSelectFieldRendererState({
 }: SelectFieldResolvedStateInput) {
   const arrayContext = useArrayFieldContext()
   const renderConfig = config
+  const { getValues } = useFormContext()
 
+  const authoredDefault = fieldDefaultValue(config)
+  const retainedValue = config.shouldUnregister === false ? getValues(fullName) : undefined
   const { field } = useController({
     name: fullName,
-    defaultValue: fieldDefaultValue(config),
+    defaultValue: retainedValue !== undefined ? retainedValue : authoredDefault,
+    ...(config.shouldUnregister === undefined ? {} : { shouldUnregister: config.shouldUnregister }),
   })
   const validation = useFieldErrorPresentation(undefined, fullName)
 

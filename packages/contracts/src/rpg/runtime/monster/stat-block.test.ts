@@ -1163,4 +1163,26 @@ describe('resolveMonsterActionAttackProfile', () => {
     expect(supplied.value.primary.expression).toBe('2d6+4')
     expect(supplied.value.primary.damageTypeId).toBe('piercing')
   })
+
+  it('resolves a non-proficient authored attack without a proficiency bonus', () => {
+    const profile = resolveMonsterActionAttackProfile({
+      action: {
+        id: 'club',
+        kind: 'attack',
+        name: 'Club',
+        modes: ['melee'],
+        damageType: 'bludgeoning',
+        damage: { dice: { count: 1, faces: 4 } },
+        bonusSource: { kind: 'ability', ability: 'str', proficient: false },
+      },
+      monster: { abilityScores: { str: 16, dex: 10, con: 10, int: 8, wis: 10, cha: 8 } },
+      equipmentCatalog: new Map(),
+      proficiencyBonus: undefined,
+      magicPropertyProvider: EMPTY_MAGIC_PROVIDER,
+    } as ResolveMonsterActionAttackProfileInput)
+    expect(profile.status).toBe('resolved')
+    if (profile.status !== 'resolved') return
+    expect(profile.value.attackBonus).toBe(3)
+    expect(profile.value.proficiencyContribution).toBe(0)
+  })
 })

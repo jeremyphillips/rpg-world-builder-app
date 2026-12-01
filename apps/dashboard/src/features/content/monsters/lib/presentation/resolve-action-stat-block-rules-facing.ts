@@ -142,9 +142,9 @@ function actionDisplayIdentity(
 function proficiencyBonusForDisplay(
   monster: Monster,
   derived: ActionFacingStats | null | undefined,
-): number {
+): number | undefined {
   if (derived) return derived.proficiencyBonus
-  return CHALLENGE_RATING_MECHANICS[monster.challengeRating]?.proficiencyBonus ?? 0
+  return CHALLENGE_RATING_MECHANICS[monster.challengeRating]?.proficiencyBonus
 }
 
 function spellcastingAbilityScore(

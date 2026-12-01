@@ -24,7 +24,6 @@ import { monsterFormTestValues } from '../monster-form-test-values'
 import type { MonsterFormValues } from '../monster-form-values'
 import { monsterActionDetailFields } from './detail-fields/monster-action-detail-fields'
 import type { MonsterActionDraftRow } from './monster-action-presets'
-import { monsterSaveDcAbilityHintWhen } from './save/monster-action-save-field-hints'
 
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {
@@ -39,8 +38,6 @@ beforeAll(() => {
 
 const SPELLCASTING_ABILITY_LABEL = SPELLCASTING_ABILITY_FIELD_LABEL
 const SHARED_CASTING_LABEL = 'Shared Fire Breath'
-const CONSTITUTION_DC_HINT = monsterSaveDcAbilityHintWhen({ 'dcSource.ability': 'con' })
-
 const ctx = {
   damageTypeVocabulary: buildSeedDamageTypeVocabulary(),
 } as ContentFormCtx
@@ -126,6 +123,7 @@ describe('monster ability source fields', () => {
     ).not.toBeInTheDocument()
 
     await chooseAttackBonusSource(user, MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL)
+    expect(formRef.current?.getValues('actions.0.bonusSource.proficient')).toBe(true)
     expect(screen.getByText(MONSTER_ATTACK_BONUS_SOURCE_ABILITY_HINT)).toBeInTheDocument()
     expect(
       screen.getByRole('switch', { name: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL }),
@@ -133,7 +131,6 @@ describe('monster ability source fields', () => {
     expect(
       screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
     ).not.toBeInTheDocument()
-    expect(screen.queryByText(CONSTITUTION_DC_HINT)).not.toBeInTheDocument()
 
     await choose(user, 'Ability', 'Constitution')
     expect(
@@ -147,6 +144,8 @@ describe('monster ability source fields', () => {
     await user.click(
       screen.getByRole('switch', { name: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL }),
     )
+    expect(formRef.current?.getValues('actions.0.bonusSource.proficient')).toBe(false)
+    await choose(user, 'Ability', 'Strength')
     expect(formRef.current?.getValues('actions.0.bonusSource.proficient')).toBe(false)
 
     await chooseAttackBonusSource(user, MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL)
@@ -170,6 +169,10 @@ describe('monster ability source fields', () => {
     expect(
       screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
     ).not.toBeInTheDocument()
+    expect(formRef.current?.getValues('actions.0.bonusSource.proficient')).toBe(false)
+    expect(
+      screen.getByRole('switch', { name: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL }),
+    ).not.toBeChecked()
   })
 
   it('switches a save DC between ability and spellcasting', async () => {
@@ -190,6 +193,7 @@ describe('monster ability source fields', () => {
     ).not.toBeInTheDocument()
 
     await choose(user, SAVING_THROW_DC_SOURCE_LABEL, MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL)
+    expect(formRef.current?.getValues('actions.0.dcSource.proficient')).toBe(true)
     expect(
       screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }),
     ).toBeInTheDocument()
@@ -197,13 +201,12 @@ describe('monster ability source fields', () => {
       screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
     ).not.toBeInTheDocument()
 
-    await choose(user, 'DC ability', 'Constitution')
-    expect(screen.getByText(CONSTITUTION_DC_HINT)).toBeInTheDocument()
+    await choose(user, 'DC ability', /Constitution/)
     await user.click(screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }))
     expect(formRef.current?.getValues('actions.0.dcSource')).toEqual({
       kind: 'ability',
       ability: 'con',
-      proficient: true,
+      proficient: false,
     })
 
     await choose(user, SAVING_THROW_DC_SOURCE_LABEL, MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL)
@@ -225,6 +228,10 @@ describe('monster ability source fields', () => {
     expect(
       screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
     ).not.toBeInTheDocument()
+    expect(formRef.current?.getValues('actions.0.dcSource.proficient')).toBe(false)
+    expect(
+      screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }),
+    ).not.toBeChecked()
   })
 
   it('renders a spell action casting slot without a kind select', () => {

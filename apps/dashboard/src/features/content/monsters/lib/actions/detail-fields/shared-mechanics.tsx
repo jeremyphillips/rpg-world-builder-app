@@ -52,7 +52,6 @@ import {
 } from '../../monster-form-labels'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
-import { MonsterActionAttackAbilityField } from '../../../components/form/actions/shared/attack-ability.slot'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
 import { MonsterActionRechargeField } from '../../../components/form/actions/shared/recharge.slot'
 import { attackOnHitFormFields } from '../../../../lib/forms/mechanics/attack-on-hit-form-fields'
@@ -157,7 +156,9 @@ export function monsterReactionConditionField(action: MonsterActionDraftRow): Fo
 
 function monsterActionBonusSourceDependent(namePrefix: string, currentActionId: string): FormItem {
   return abilitySourceKindDependent({
-    sourceFieldPrefix: 'bonusSource',
+    source: { prefix: 'bonusSource', role: 'attack-bonus' },
+    context: { kind: 'challenge-rating' },
+    casting: { currentActionId },
     controllerLabel: MONSTER_ATTACK_BONUS_LABEL,
     controllerVariant: 'segmentedControl',
     sectionLegend: { headingScale: 'subsection', separator: 'subtle' },
@@ -180,19 +181,8 @@ function monsterActionBonusSourceDependent(namePrefix: string, currentActionId: 
       },
     },
     required: { controller: true },
+    abilityField: { label: 'Ability', required: true, width: 'full' },
     abilityFields: [
-      {
-        kind: 'slot',
-        name: 'bonusSource.ability',
-        boundNames: ['bonusSource.ability'],
-        sharedBindingNames: ['bonusSource.proficient'],
-        render: () => (
-          <MonsterActionAttackAbilityField
-            name={`${namePrefix}.bonusSource.ability`}
-            proficientName={`${namePrefix}.bonusSource.proficient`}
-          />
-        ),
-      },
       {
         kind: 'group',
         heading: { label: MONSTER_ATTACK_BONUS_ADVANCED_LEGEND },
@@ -204,17 +194,16 @@ function monsterActionBonusSourceDependent(namePrefix: string, currentActionId: 
             name: 'bonusSource.proficient',
             label: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL,
             hint: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_HINT,
-            defaultValue: true,
           },
         ],
       },
     ],
-    renderCastingAbility: () => (
+    renderCastingAbility: ({ casting, role }) => (
       <MonsterActionCastingAbilityField
         name={`${namePrefix}.bonusSource.castingAbility`}
-        currentActionId={currentActionId}
+        currentActionId={casting.currentActionId}
         required
-        preview="attack-bonus"
+        preview={role}
       />
     ),
   })

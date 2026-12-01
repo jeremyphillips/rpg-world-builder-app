@@ -7408,6 +7408,7 @@
               "description": "str | dex | con | int | wis | cha"
             },
             "proficient": {
+              "default": true,
               "type": "boolean"
             }
           },
@@ -8908,6 +8909,7 @@
               "description": "str | dex | con | int | wis | cha"
             },
             "proficient": {
+              "default": true,
               "type": "boolean"
             }
           },
@@ -9781,6 +9783,7 @@
                       "description": "str | dex | con | int | wis | cha"
                     },
                     "proficient": {
+                      "default": true,
                       "type": "boolean"
                     }
                   },

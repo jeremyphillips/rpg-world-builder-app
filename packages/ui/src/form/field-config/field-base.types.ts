@@ -86,6 +86,18 @@ export interface FieldDerivedMetaConfig {
 }
 
 /**
+ * Writes a sibling field in the same turn as this control's value change — not on mount.
+ * Paths are relative to the enclosing `namePrefix`, matching leaf field `name` paths.
+ */
+export interface FieldAssignOnValueChange {
+  siblingName: string
+  whenValue: unknown
+  assignValue: unknown
+  /** When true, skip the write when the sibling is already a boolean. */
+  skipWhenSiblingIsBoolean?: boolean
+}
+
+/**
  * Patches form values when watched driver fields change (after initial mount).
  * Used to remove dependent selections when a mode or category changes.
  */
@@ -136,6 +148,13 @@ export interface BaseFieldConfig {
   noun?: FieldNoun
   /** Informational metadata below the control — resolved from other field values. */
   derivedMeta?: FieldDerivedMetaConfig
+  /** Same-turn sibling write when this field's value changes (not a standing watch). */
+  assignOnValueChange?: FieldAssignOnValueChange
+  /**
+   * When false, keeps this field's value after conditional unmount. Defaults to the
+   * form's `shouldUnregister` policy when omitted.
+   */
+  shouldUnregister?: boolean
   /** Renders the label `[i]` InfoTooltip. */
   info?: ReactNode
   required?: boolean

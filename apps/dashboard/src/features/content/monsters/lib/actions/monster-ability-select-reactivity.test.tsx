@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { AbilitySourcePreviewAbilityField } from '../../../lib/forms/mechanics/ability-preview-field'
 import { monsterFormTestValues } from '../monster-form-test-values'
 import type { MonsterFormValues } from '../monster-form-values'
-import { MonsterActionAttackAbilityField } from '../../components/form/actions/shared/attack-ability.slot'
 import { MonsterActionCastingAbilityField } from '../../components/form/actions/shared/casting-ability.slot'
 
 beforeAll(() => {
@@ -43,9 +43,11 @@ describe('monster ability select reactivity', () => {
           <button type="button" onClick={() => form.setValue('abilityScores.str', 10)}>
             Lower strength
           </button>
-          <MonsterActionAttackAbilityField
+          <AbilitySourcePreviewAbilityField
             name="reactions.0.bonusSource.ability"
             proficientName="reactions.0.bonusSource.proficient"
+            role="attack-bonus"
+            context={{ kind: 'challenge-rating' }}
           />
         </FormProvider>
       )
@@ -61,7 +63,7 @@ describe('monster ability select reactivity', () => {
     expect(await screen.findByRole('option', { name: 'Strength +3 to hit' })).toBeInTheDocument()
   })
 
-  it('previews the default proficiency bonus before the switch is toggled', async () => {
+  it('omits trailing until proficiency is a boolean', async () => {
     const user = userEvent.setup()
     const defaultValues = monsterFormTestValues({
       name: 'Reaction proficiency preview',
@@ -81,9 +83,11 @@ describe('monster ability select reactivity', () => {
       const form = useForm<MonsterFormValues>({ defaultValues })
       return (
         <FormProvider {...form}>
-          <MonsterActionAttackAbilityField
+          <AbilitySourcePreviewAbilityField
             name="reactions.0.bonusSource.ability"
             proficientName="reactions.0.bonusSource.proficient"
+            role="attack-bonus"
+            context={{ kind: 'challenge-rating' }}
           />
         </FormProvider>
       )
@@ -91,7 +95,47 @@ describe('monster ability select reactivity', () => {
 
     render(<Host />)
     await user.click(screen.getByRole('combobox', { name: 'Ability' }))
-    expect(await screen.findByRole('option', { name: 'Strength +8 to hit' })).toBeInTheDocument()
+    const strength = await screen.findByRole('option', { name: /^Strength$/ })
+    expect(strength).not.toHaveTextContent('to hit')
+  })
+
+  it('does not write proficiency from the attack ability preview field', () => {
+    const defaultValues = monsterFormTestValues({
+      name: 'Reaction proficiency mount',
+      reactions: [
+        {
+          id: 'slash',
+          kind: 'attack',
+          name: 'Slash',
+          bonusSource: { kind: 'ability', ability: 'str' },
+        },
+      ] as unknown as MonsterFormValues['reactions'],
+    })
+    const setValueSpy = vi.fn()
+
+    function Host() {
+      const form = useForm<MonsterFormValues>({ defaultValues })
+      const originalSetValue = form.setValue.bind(form)
+      form.setValue = ((name, value, options) => {
+        setValueSpy(name, value, options)
+        return originalSetValue(name, value, options)
+      }) as typeof form.setValue
+      return (
+        <FormProvider {...form}>
+          <AbilitySourcePreviewAbilityField
+            name="reactions.0.bonusSource.ability"
+            proficientName="reactions.0.bonusSource.proficient"
+            role="attack-bonus"
+            context={{ kind: 'challenge-rating' }}
+          />
+        </FormProvider>
+      )
+    }
+
+    render(<Host />)
+    expect(
+      setValueSpy.mock.calls.some(([name]) => name === 'reactions.0.bonusSource.proficient'),
+    ).toBe(false)
   })
 
   it('updates a trait save dc when the referenced spellcasting ability changes', async () => {

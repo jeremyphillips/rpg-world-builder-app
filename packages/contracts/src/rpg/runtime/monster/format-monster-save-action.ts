@@ -5,7 +5,7 @@ import { formatAreaGeometry } from '../../primitives/area-geometry'
 import { limitedUseSchema } from '../../primitives/limited-use'
 import type { Ability } from '../../vocab/ability'
 import { getAbilityLabel } from '../../vocab/ability'
-import { abilityModifier } from '../creature/ability-modifier'
+import { abilitySaveDcValue } from '../creature/ability-save-dc-value'
 import { abilitySaveDc } from '../creature/spell-dc'
 import { formatStatBlockSaveOutcomesProse } from './format-stat-block-save-outcomes'
 import {
@@ -22,18 +22,26 @@ type SaveAction = Extract<MonsterAction, { kind: 'save' }>
 function saveDc(args: {
   action: SaveAction
   abilityScores: Record<Ability, number>
-  proficiencyBonus: number
+  proficiencyBonus: number | undefined
   spellcastingAbilityScore?: number
 }): number | undefined {
   const source = args.action.dcSource
   if (!source) return undefined
   if (source.kind === 'spellcasting') {
     if (args.spellcastingAbilityScore === undefined) return undefined
+    if (args.proficiencyBonus === undefined) return undefined
     return abilitySaveDc(args.spellcastingAbilityScore, args.proficiencyBonus)
   }
   const score = args.abilityScores[source.ability]
   if (score === undefined) return undefined
-  if (!source.proficient) return 8 + abilityModifier(score)
+  const proficient = source.proficient === true
+  if (!proficient) {
+    return abilitySaveDcValue({
+      abilityScore: score,
+      proficiency: { applies: false },
+    })
+  }
+  if (args.proficiencyBonus === undefined) return undefined
   return abilitySaveDc(score, args.proficiencyBonus)
 }
 
@@ -54,7 +62,7 @@ function selectionPhrase(action: SaveAction): string {
 function formatMonsterSaveActionProse(args: {
   action: SaveAction
   abilityScores: Record<Ability, number>
-  proficiencyBonus: number
+  proficiencyBonus: number | undefined
   spellcastingAbilityScore?: number
 }): StatBlockProse {
   const { action } = args
@@ -86,7 +94,7 @@ export function formatMonsterSaveAction(args: {
   /** Resolved display name. Limited-use suffix is applied here and nowhere else. */
   name: string
   abilityScores: Record<Ability, number>
-  proficiencyBonus: number
+  proficiencyBonus: number | undefined
   spellcastingAbilityScore?: number
 }): { heading: string; body: string; bodyProse: StatBlockProse } {
   const limitedUse = limitedUseSchema.safeParse(args.action.limitedUse).data

@@ -54,6 +54,9 @@ export function strict<T extends z.ZodType, M extends MonsterActionMode>(
   return (mode === 'draft' ? schema.optional() : schema) as M extends 'draft' ? z.ZodOptional<T> : T
 }
 
+/** Default proficiency flag when an ability-based bonus or save DC source omits `proficient`. */
+export const ABILITY_SOURCE_PROFICIENCY_DEFAULT = true as const
+
 export function multiattackStepsSchema<M extends MonsterActionMode>(mode: M) {
   const draft = overlayOrderedList(multiattackDraftStepSchema).default([])
   const published = overlayOrderedList(multiattackPublishedStepSchema).min(1)
@@ -105,12 +108,16 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
     mode === 'draft'
       ? overlaySlugList(z.string().min(1)).default([])
       : overlaySlugList(z.string().min(1)).min(1, ACTION_REFERENCE_CHOOSE_FROM_ACTIONS)
+  const abilitySourceProficientField =
+    mode === 'draft'
+      ? z.boolean().optional()
+      : z.boolean().default(ABILITY_SOURCE_PROFICIENCY_DEFAULT)
   const monsterAbilitySourceSchema = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('spellcasting'), castingAbility: castingAbilitySchema }),
     z.object({
       kind: z.literal('ability'),
       ability: abilitySchema,
-      proficient: z.boolean(),
+      proficient: abilitySourceProficientField,
     }),
   ])
 

@@ -1,20 +1,18 @@
 import {
-  SPELLCASTING_ABILITY_GROUP_LABELS,
-  abilityModifier,
-  abilitySaveDc,
-  buildGroupedSpellcastingAbilityOptions,
-  CHALLENGE_RATING_MECHANICS,
   findSpellCastingSource,
-  formatSignedModifier,
-  getAbilityLabel,
   mergeLegendaryActionsBlock,
-  spellAttackBonus,
-  weaponAttackBonus,
-  type Ability,
-  type ChallengeRating,
+  proficiencyBonusForChallengeRating,
   type SpellCastingSections,
 } from '@rpg/contracts'
-import type { FieldOption, SelectFieldOptionListItem, SelectOptionTrailing } from '@rpg/ui/form'
+import type { FieldOption, SelectFieldOptionListItem } from '@rpg/ui/form'
+
+import {
+  abilityPreviewPolicyForBranch,
+  projectAbilityPreviewOptions,
+  projectAbilityPreviewTrailing,
+  type AbilityPreviewProjectionFacts,
+  type AbilitySourcePreviewRole,
+} from '@/lib/forms/project-ability-preview'
 
 import type { MonsterFormValues } from '../../monster-form-values'
 import {
@@ -22,26 +20,13 @@ import {
   sharedCastingOptions,
 } from './monster-action-casting-summary'
 
-/** Conventional ability order for an authored attack bonus. Not an ability-vocabulary category. */
-const ATTACK_BONUS_COMMON_ABILITY_IDS = ['str', 'dex'] as const satisfies readonly Ability[]
-const ATTACK_BONUS_OTHER_ABILITY_IDS = [
-  'con',
-  'int',
-  'wis',
-  'cha',
-] as const satisfies readonly Ability[]
+export type MonsterCastingAbilityPreview = AbilitySourcePreviewRole
 
-export type MonsterCastingAbilityPreview = 'save-dc' | 'attack-bonus'
-
-function proficiencyBonus(challengeRating: unknown): number | undefined {
-  if (typeof challengeRating !== 'string') return undefined
-  if (!(challengeRating in CHALLENGE_RATING_MECHANICS)) return undefined
-  return CHALLENGE_RATING_MECHANICS[challengeRating as ChallengeRating].proficiencyBonus
-}
-
-function abilityScore(values: MonsterFormValues, ability: Ability): number | undefined {
-  const score = values.abilityScores?.[ability]
-  return typeof score === 'number' && Number.isFinite(score) ? score : undefined
+function projectionFacts(values: MonsterFormValues): AbilityPreviewProjectionFacts {
+  return {
+    abilityScores: values.abilityScores,
+    proficiencyBonus: proficiencyBonusForChallengeRating(values.challengeRating),
+  }
 }
 
 function spellCastingSections(values: MonsterFormValues): SpellCastingSections {
@@ -54,17 +39,9 @@ function spellCastingSections(values: MonsterFormValues): SpellCastingSections {
   }
 }
 
-function formatSaveDcTrailing(dc: number): SelectOptionTrailing {
-  return { text: `DC ${dc}`, variant: 'strong' }
-}
-
-function formatAttackBonusTrailing(bonus: number): SelectOptionTrailing {
-  return { text: `${formatSignedModifier(bonus)} to hit`, variant: 'strong' }
-}
-
 function withTrailing(
   options: readonly { value: string; label: string }[],
-  trailingFor: (value: string) => SelectOptionTrailing | undefined,
+  trailingFor: (value: string) => FieldOption['trailing'],
 ): FieldOption[] {
   return options.map((option) => {
     const trailing = trailingFor(option.value)
@@ -72,114 +49,69 @@ function withTrailing(
   })
 }
 
-function abilityGroup(
-  label: string,
-  ids: readonly Ability[],
-  trailingFor: (ability: Ability) => SelectOptionTrailing | undefined,
-): SelectFieldOptionListItem {
-  return {
-    kind: 'group',
-    label,
-    options: withTrailing(
-      ids.map((ability) => ({ value: ability, label: getAbilityLabel(ability) })),
-      (value) => trailingFor(value as Ability),
-    ),
-  }
-}
-
-export function spellSaveDcTrailingForAbility(
-  values: MonsterFormValues,
-  ability: Ability,
-): SelectOptionTrailing | undefined {
-  const prof = proficiencyBonus(values.challengeRating)
-  const score = abilityScore(values, ability)
-  if (prof === undefined || score === undefined) return undefined
-  return formatSaveDcTrailing(abilitySaveDc(score, prof))
-}
-
-/** Spellcasting attack bonus. Matches the authored profile, which always includes proficiency. */
-export function spellAttackTrailingForAbility(
-  values: MonsterFormValues,
-  ability: Ability,
-): SelectOptionTrailing | undefined {
-  const prof = proficiencyBonus(values.challengeRating)
-  const score = abilityScore(values, ability)
-  if (prof === undefined || score === undefined) return undefined
-  return formatAttackBonusTrailing(spellAttackBonus(score, prof))
-}
-
-/**
- * Ability-based attack bonus.
- * The modifier is always shown once the score and proficiency flag exist.
- * The challenge-rating proficiency bonus is added only when that rating is set.
- */
-export function abilityAttackTrailingForAbility(
-  values: MonsterFormValues,
-  ability: Ability,
-  proficient: boolean | undefined,
-): SelectOptionTrailing | undefined {
-  const score = abilityScore(values, ability)
-  if (score === undefined || typeof proficient !== 'boolean') return undefined
-  const prof = proficient ? proficiencyBonus(values.challengeRating) : undefined
-  return formatAttackBonusTrailing(
-    weaponAttackBonus(abilityModifier(score), prof !== undefined, prof ?? 0),
-  )
-}
-
-function castingTrailingForAbility(
-  values: MonsterFormValues,
-  ability: Ability,
-  preview: MonsterCastingAbilityPreview,
-): SelectOptionTrailing | undefined {
-  return preview === 'attack-bonus'
-    ? spellAttackTrailingForAbility(values, ability)
-    : spellSaveDcTrailingForAbility(values, ability)
-}
-
 export function monsterCastingAbilitySelectOptions(
   values: MonsterFormValues,
   currentActionId: string,
   preview: MonsterCastingAbilityPreview,
 ): SelectFieldOptionListItem[] {
+  const policy = abilityPreviewPolicyForBranch(preview, 'spell')
+  const facts = projectionFacts(values)
+  const abilityGroups = projectAbilityPreviewOptions(policy, facts)
   const shared = sharedCastingOptions(values, currentActionId)
-  const sections = spellCastingSections(values)
-  const trailingFor = (ability: Ability) => castingTrailingForAbility(values, ability, preview)
-  const abilityGroups = buildGroupedSpellcastingAbilityOptions().map((group) =>
-    abilityGroup(
-      group.label,
-      group.options.map((option) => option.value as Ability),
-      trailingFor,
-    ),
-  )
   if (shared.length === 0) return abilityGroups
 
+  const sections = spellCastingSections(values)
   const sharedGroup: SelectFieldOptionListItem = {
     kind: 'group',
     label: MONSTER_CASTING_SHARE_GROUP_LABEL,
     options: withTrailing(shared, (entryId) => {
       const source = findSpellCastingSource(sections, entryId)
-      return source ? trailingFor(source.ability) : undefined
+      return source ? projectAbilityPreviewTrailing(policy, facts, source.ability) : undefined
     }).map((option) => ({ ...option, value: `shared:${option.value}` })),
   }
   return [sharedGroup, ...abilityGroups]
 }
 
+/** @deprecated Attack ability rows use AbilitySourcePreviewAbilityField; remove in monster-adopt. */
 export function monsterAttackAbilitySelectOptions(
   values: MonsterFormValues,
   proficient: boolean | undefined,
 ): SelectFieldOptionListItem[] {
-  const trailingFor = (ability: Ability) =>
-    abilityAttackTrailingForAbility(values, ability, proficient)
-  return [
-    abilityGroup(
-      SPELLCASTING_ABILITY_GROUP_LABELS.common,
-      ATTACK_BONUS_COMMON_ABILITY_IDS,
-      trailingFor,
-    ),
-    abilityGroup(
-      SPELLCASTING_ABILITY_GROUP_LABELS.advanced,
-      ATTACK_BONUS_OTHER_ABILITY_IDS,
-      trailingFor,
-    ),
-  ]
+  return projectAbilityPreviewOptions('ability-attack', {
+    abilityScores: values.abilityScores,
+    proficiencyBonus: proficiencyBonusForChallengeRating(values.challengeRating),
+    proficient: typeof proficient === 'boolean' ? proficient : undefined,
+  })
+}
+
+/** @deprecated Use projectAbilityPreviewTrailing; remove in monster-adopt. */
+export function spellSaveDcTrailingForAbility(
+  values: MonsterFormValues,
+  ability: Parameters<typeof projectAbilityPreviewTrailing>[2],
+) {
+  return projectAbilityPreviewTrailing('spell-save-dc', projectionFacts(values), ability)
+}
+
+/** @deprecated Use projectAbilityPreviewTrailing; remove in monster-adopt. */
+export function spellAttackTrailingForAbility(
+  values: MonsterFormValues,
+  ability: Parameters<typeof projectAbilityPreviewTrailing>[2],
+) {
+  return projectAbilityPreviewTrailing('spell-attack', projectionFacts(values), ability)
+}
+
+/** @deprecated Use projectAbilityPreviewTrailing; remove in monster-adopt. */
+export function abilityAttackTrailingForAbility(
+  values: MonsterFormValues,
+  ability: Parameters<typeof projectAbilityPreviewTrailing>[2],
+  proficient: boolean | undefined,
+) {
+  return projectAbilityPreviewTrailing(
+    'ability-attack',
+    {
+      ...projectionFacts(values),
+      proficient: typeof proficient === 'boolean' ? proficient : undefined,
+    },
+    ability,
+  )
 }

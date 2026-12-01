@@ -773,6 +773,28 @@ const dashboardSystemRulesetLiteralGuard = {
   },
 }
 
+const dashboardAbilityPreviewImportGuard = {
+  files: [
+    'src/lib/forms/project-ability-preview.ts',
+    'src/features/content/lib/forms/mechanics/ability-preview-field.tsx',
+    'src/features/content/lib/forms/mechanics/use-ability-preview-context.ts',
+    'src/features/content/lib/forms/mechanics/ability-preview-incomplete-hint.ts',
+  ],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['**/features/content/monsters/**'],
+            message: 'Shared ability preview modules must not import the monsters feature.',
+          },
+        ],
+      },
+    ],
+  },
+}
+
 const dashboardAuthApiContractsImportGuard = {
   files: ['src/features/auth/api/**/*.{ts,tsx}'],
   rules: {
@@ -823,6 +845,7 @@ export default [
   dashboardCharacterBuilderPlayActorGuard,
   dashboardFastRefreshGuard,
   dashboardShellContractsImportGuard,
+  dashboardAbilityPreviewImportGuard,
   dashboardAuthApiContractsImportGuard,
   dashboardSystemRulesetLiteralGuard,
   dashboardResolvedDisplayNameConstructorGuard,

@@ -3,6 +3,11 @@
 import * as React from 'react'
 import { useController, useFormContext, useFormState } from 'react-hook-form'
 
+import {
+  applyFieldAssignOnValueChange,
+  resolveAssignOnValueChangeSiblingPath,
+} from '../config/field-assign-on-value-change.lib'
+
 import { useFieldErrorPresentation } from '../context/array-item-presentation.context'
 import { useFileFieldRemotePreview } from '../context/file-field-props.context'
 import { assertOptionalDisclosureFieldConfig } from '../config/optional-disclosure-config.lib'
@@ -29,10 +34,16 @@ import { OptionalDisclosureComboboxFieldRenderer } from './fields/optional-discl
  */
 export function StandardFieldRenderer({ resolved }: { resolved: ResolvedFieldRender }) {
   const renderConfig = resolved.config as StandardRegistryFieldConfig
-  const { getFieldState, trigger } = useFormContext()
+  const { getFieldState, getValues, setValue, trigger } = useFormContext()
+  const authoredDefault = fieldDefaultValue(resolved.authored)
+  const retainedValue =
+    renderConfig.shouldUnregister === false ? getValues(resolved.fullName) : undefined
   const { field } = useController({
     name: resolved.fullName,
-    defaultValue: fieldDefaultValue(resolved.authored),
+    defaultValue: retainedValue !== undefined ? retainedValue : authoredDefault,
+    ...(renderConfig.shouldUnregister === undefined
+      ? {}
+      : { shouldUnregister: renderConfig.shouldUnregister }),
   })
   const formState = useFormState({ name: resolved.fullName, exact: true })
   const boundPaths = React.useMemo(
@@ -52,7 +63,19 @@ export function StandardFieldRenderer({ resolved }: { resolved: ResolvedFieldRen
       runFieldTrigger()
     },
     onChange: (value: Parameters<typeof field.onChange>[0]) => {
+      const assign = renderConfig.assignOnValueChange
+      const siblingPath = assign
+        ? resolveAssignOnValueChangeSiblingPath(resolved.namePrefix, assign.siblingName)
+        : undefined
+      const siblingBeforeChange = siblingPath ? getValues(siblingPath) : undefined
       field.onChange(value)
+      applyFieldAssignOnValueChange(assign, {
+        namePrefix: resolved.namePrefix,
+        getValues,
+        setValue,
+        nextValue: value,
+        siblingBeforeChange,
+      })
       if (getFieldState(resolved.fullName, formState).isTouched) {
         runFieldTrigger()
       }

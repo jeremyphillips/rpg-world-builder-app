@@ -12,7 +12,10 @@ import { findSpellCastingSource } from '../../content/monster/spell-casting-sour
 import { getSkillName } from '../../content/skill-proficiency'
 import { NEUTRAL_ABILITY_SCORE } from '../../vocab/ability'
 import type { Sense } from '../../vocab/sense'
-import { CHALLENGE_RATING_MECHANICS } from '../../vocab/challenge-rating'
+import {
+  CHALLENGE_RATING_MECHANICS,
+  proficiencyBonusForChallengeRating,
+} from '../../vocab/challenge-rating'
 import { CREATURE_SIZE_HIT_DIE, resolveLargestCreatureSize } from '../../vocab/creature-size'
 import type { ArmorClassRules } from '../../vocab/mechanics/armor-class-scale'
 import { abilityModifier } from '../creature/ability-modifier'
@@ -200,7 +203,7 @@ export function deriveMonsterStatBlock({
   magicPropertyProvider,
 }: DeriveMonsterStatBlockInput): DerivedMonsterStatBlock {
   const dexScore = monster.abilityScores.dex
-  const proficiencyBonus = CHALLENGE_RATING_MECHANICS[monster.challengeRating].proficiencyBonus
+  const proficiencyBonus = proficiencyBonusForChallengeRating(monster.challengeRating)
 
   const armor = resolveMonsterArmorClass({
     monster,

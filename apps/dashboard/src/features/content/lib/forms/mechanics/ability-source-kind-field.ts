@@ -4,7 +4,12 @@ import {
   SAVING_THROW_DC_SOURCE_KIND_IDS,
   getSavingThrowDcSourceKindLabel,
 } from '@rpg/contracts'
-import type { FieldConfig, FieldOption, SelectFieldConfig } from '@rpg/ui/form'
+import type {
+  FieldAssignOnValueChange,
+  FieldConfig,
+  FieldOption,
+  SelectFieldConfig,
+} from '@rpg/ui/form'
 
 /** Default ability / spellcasting source kinds for computed DC and attack bonus. */
 export function buildComputedAbilitySourceKindOptions(): FieldOption[] {
@@ -33,6 +38,7 @@ export type AbilitySourceKindFieldOptions = {
   width?: FieldConfig['width']
   required?: boolean
   hint?: SelectFieldConfig['hint']
+  assignOnValueChange?: FieldAssignOnValueChange
 }
 
 export function abilitySourceKindField({
@@ -46,6 +52,7 @@ export function abilitySourceKindField({
   width,
   required,
   hint,
+  assignOnValueChange,
 }: AbilitySourceKindFieldOptions): FieldConfig {
   const requiredProps = required ? { required: true as const } : {}
   if (variant === 'segmentedControl') {
@@ -57,6 +64,7 @@ export function abilitySourceKindField({
       options,
       fullWidth: fullWidth ?? true,
       width,
+      ...(assignOnValueChange ? { assignOnValueChange } : {}),
       ...requiredProps,
     }
   }
@@ -68,6 +76,7 @@ export function abilitySourceKindField({
     options,
     width,
     ...(hint ? { hint } : {}),
+    ...(assignOnValueChange ? { assignOnValueChange } : {}),
     ...requiredProps,
   }
 }

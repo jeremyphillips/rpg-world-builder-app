@@ -1,5 +1,12 @@
 'use client'
 
+import * as React from 'react'
+import { useFormContext } from 'react-hook-form'
+
+import {
+  applyFieldAssignOnValueChange,
+  resolveAssignOnValueChangeSiblingPath,
+} from '../../../config/field-assign-on-value-change.lib'
 import type { SelectFieldConfig } from '../../../field-config'
 import { resolveFieldCopyContext } from '../../../config/field-copy-context.lib'
 import { assertOptionalDisclosureFieldConfig } from '../../../config/optional-disclosure-config.lib'
@@ -77,6 +84,7 @@ export function SelectFieldRenderer({ resolved }: SelectFieldRendererProps) {
 }
 
 function BoundSelectField({ resolved }: SelectFieldRendererProps) {
+  const { getValues, setValue } = useFormContext()
   const state = useSelectFieldRendererState(selectStateInput(resolved))
   const copyContext = resolveFieldCopyContext(state.renderConfig)
   const chrome = selectChrome(resolved, state)
@@ -88,6 +96,30 @@ function BoundSelectField({ resolved }: SelectFieldRendererProps) {
     flatOptions: state.flatOptions,
     onFieldBlur: state.field.onBlur,
   })
+  const handleValueChange = React.useCallback(
+    (next: string) => {
+      const assign = state.renderConfig.assignOnValueChange
+      const siblingPath = assign
+        ? resolveAssignOnValueChangeSiblingPath(resolved.namePrefix, assign.siblingName)
+        : undefined
+      const siblingBeforeChange = siblingPath ? getValues(siblingPath) : undefined
+      changePresentation.handleValueChange(next)
+      applyFieldAssignOnValueChange(assign, {
+        namePrefix: resolved.namePrefix,
+        getValues,
+        setValue,
+        nextValue: next,
+        siblingBeforeChange,
+      })
+    },
+    [
+      changePresentation,
+      getValues,
+      resolved.namePrefix,
+      setValue,
+      state.renderConfig.assignOnValueChange,
+    ],
+  )
 
   if (state.isReadOnly) {
     return (
@@ -122,7 +154,7 @@ function BoundSelectField({ resolved }: SelectFieldRendererProps) {
       field={state.field}
       onBlur={changePresentation.exitChangeOnBlur}
       onOpenChange={changePresentation.handleOpenChange}
-      onValueChange={changePresentation.handleValueChange}
+      onValueChange={handleValueChange}
       renderConfig={state.renderConfig}
       resolvedOptions={state.resolvedOptions}
       validation={state.validation}

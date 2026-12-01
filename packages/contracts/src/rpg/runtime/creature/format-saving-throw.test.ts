@@ -59,5 +59,12 @@ describe('resolveProseSavingThrowDc', () => {
         proficiencyBonus: 7,
       }),
     ).toBeUndefined()
+    expect(
+      resolveProseSavingThrowDc({
+        source: { kind: 'spellcasting', castingAbility: { kind: 'ability', ability: 'int' } },
+        spellcastingAbilityScore: 18,
+        proficiencyBonus: undefined,
+      }),
+    ).toBeUndefined()
   })
 })

@@ -20,10 +20,11 @@ function ensurePeriod(text: string): string {
 export function resolveProseSavingThrowDc(args: {
   source: SavingThrowDcSource
   spellcastingAbilityScore?: number
-  proficiencyBonus: number
+  proficiencyBonus: number | undefined
 }): number | undefined {
   if (args.source.kind === 'fixed') return args.source.dc
   if (args.spellcastingAbilityScore === undefined) return undefined
+  if (args.proficiencyBonus === undefined) return undefined
   return abilitySaveDc(args.spellcastingAbilityScore, args.proficiencyBonus)
 }
 

@@ -20,6 +20,7 @@ import { completeAuthoringRoll } from '../../primitives/mechanics/parse-authorin
 import { type RollValue } from '../../primitives/mechanics/roll'
 import type { Ability } from '../../vocab/ability'
 import type { WeaponProperty } from '../../vocab/weapon/property'
+import { abilityAttackBonus } from '../creature/ability-attack-bonus'
 import { abilityModifier } from '../creature/ability-modifier'
 import type { CreatureEquipmentCatalog } from '../creature/equipment'
 import { isWeaponProficient } from '../creature/proficiencies'
@@ -457,16 +458,23 @@ function resolveAuthoredProfile(
   action: Extract<ProfileAction, { kind: 'attack' }>,
   args: ResolveMonsterActionAttackProfileInput,
 ): DerivedField<MonsterActionAttackProfile> {
-  if (args.proficiencyBonus === undefined) return unavailableField('missing-input')
   if (!hasDamageRoll(action.damage)) return unavailableField('missing-input')
   const ability = resolveAuthoredAbility(action, args.monster)
   if (!ability) return unavailableField('missing-input')
   const score = args.monster.abilityScores?.[ability.ability]
   if (typeof score !== 'number') return unavailableField('missing-input')
+  if (ability.proficient && args.proficiencyBonus === undefined) {
+    return unavailableField('missing-input')
+  }
 
   const modifier = abilityModifier(score)
   const modes = action.modes ?? []
-  const attackBonus = weaponAttackBonus(modifier, ability.proficient, args.proficiencyBonus)
+  const attackBonus = abilityAttackBonus({
+    abilityScore: score,
+    proficiency: ability.proficient
+      ? { applies: true, bonus: args.proficiencyBonus as number }
+      : { applies: false },
+  })
   const primary = resolveStatBlockDamagePart(action.damage, modifier)
   return {
     status: 'resolved',

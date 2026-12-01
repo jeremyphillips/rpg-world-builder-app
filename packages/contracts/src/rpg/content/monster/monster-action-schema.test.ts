@@ -134,6 +134,32 @@ describe('monsterActionSchema', () => {
     expect(monsterActionDraftSchema.parse(published)).toMatchObject(published)
   })
 
+  it('defaults published ability-source proficiency when omitted', () => {
+    const attack = {
+      id: 'slash',
+      kind: 'attack' as const,
+      name: 'Slash',
+      bonusSource: { kind: 'ability' as const, ability: 'str' as const },
+      modes: ['melee' as const],
+      damage: { dice: { count: 1, faces: 8 } },
+      damageType: 'slashing',
+    }
+    const publishedAttack = monsterActionSchema.parse(attack)
+    expect(
+      publishedAttack.kind === 'attack' ? publishedAttack.bonusSource : undefined,
+    ).toMatchObject({ proficient: true })
+    const draftWithBonus = monsterActionDraftSchema.parse({
+      id: 'slash',
+      kind: 'attack',
+      bonusSource: { kind: 'ability', ability: 'str' },
+    })
+    expect(draftWithBonus.kind === 'attack' ? draftWithBonus.bonusSource : undefined).toMatchObject(
+      { kind: 'ability', ability: 'str' },
+    )
+    const draftNoBonus = monsterActionDraftSchema.parse({ id: 'slash', kind: 'attack' })
+    expect(draftNoBonus.kind === 'attack' ? draftNoBonus.bonusSource : undefined).toBeUndefined()
+  })
+
   it('requires published attack damage and allows drafts to omit it', () => {
     const attack = {
       id: 'slash',
