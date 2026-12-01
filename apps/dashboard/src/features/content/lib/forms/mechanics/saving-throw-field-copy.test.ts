@@ -4,8 +4,8 @@ import {
   DEFAULT_FIXED_SAVE_DC,
   SAVE_DC_MAX,
   SAVE_DC_MIN,
-  SAVING_THROW_DC_SOURCE_KIND_IDS,
-  getSavingThrowDcSourceKindLabel,
+  SAVE_METHOD_DC_SOURCE_KIND_IDS,
+  getSaveMethodDcSourceKindLabel,
 } from '@rpg/contracts'
 
 import {
@@ -14,7 +14,7 @@ import {
   SAVING_THROW_FIXED_DC_LABEL,
   SAVING_THROW_SECTION_LEGEND,
 } from './saving-throw-field-copy'
-import { buildSavingThrowDcSourceKindOptions } from './ability-source-kind-field'
+import { buildSaveMethodDcSourceKindOptions } from './ability-source-kind-field'
 import { savingThrowFieldGroup } from './saving-throw-field-group'
 describe('saving-throw-field-copy', () => {
   it('matches the optional saving-throw field group chrome', () => {
@@ -22,16 +22,11 @@ describe('saving-throw-field-copy', () => {
     expect(group.heading?.label).toBe(SAVING_THROW_SECTION_LEGEND)
   })
 
-  it('keeps legacy prose DC source options for narrow helpers', () => {
-    expect(SAVING_THROW_DC_SOURCE_KIND_IDS).toEqual(['fixed', 'spellcasting'])
-    expect(SAVING_THROW_DC_SOURCE_KIND_IDS.map(getSavingThrowDcSourceKindLabel)).toEqual([
-      'Fixed',
-      'Spellcasting',
-    ])
-    expect(buildSavingThrowDcSourceKindOptions()).toEqual([
-      { value: 'fixed', label: 'Fixed' },
-      { value: 'spellcasting', label: 'Spellcasting' },
-    ])
+  it('exposes canonical save method DC source options on the composer', () => {
+    expect(SAVE_METHOD_DC_SOURCE_KIND_IDS).toContain('caster')
+    expect(buildSaveMethodDcSourceKindOptions().map((option) => option.label)).toContain(
+      getSaveMethodDcSourceKindLabel('caster'),
+    )
   })
 
   it('wires prose save configuration under savingThrow.method', () => {

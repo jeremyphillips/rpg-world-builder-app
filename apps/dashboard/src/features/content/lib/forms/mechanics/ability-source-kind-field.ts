@@ -2,9 +2,7 @@ import {
   COMPUTED_ABILITY_SOURCE_KIND_IDS,
   getComputedAbilitySourceKindLabel,
   SAVE_METHOD_DC_SOURCE_KIND_IDS,
-  SAVING_THROW_DC_SOURCE_KIND_IDS,
   getSaveMethodDcSourceKindLabel,
-  getSavingThrowDcSourceKindLabel,
 } from '@rpg/contracts'
 import type {
   FieldAssignOnValueChange,
@@ -18,14 +16,6 @@ export function buildComputedAbilitySourceKindOptions(): FieldOption[] {
   return COMPUTED_ABILITY_SOURCE_KIND_IDS.map((kind) => ({
     value: kind,
     label: getComputedAbilitySourceKindLabel(kind),
-  }))
-}
-
-/** Prose saving-throw DC source kinds (`fixed` | `spellcasting`). */
-export function buildSavingThrowDcSourceKindOptions(): FieldOption[] {
-  return SAVING_THROW_DC_SOURCE_KIND_IDS.map((kind) => ({
-    value: kind,
-    label: getSavingThrowDcSourceKindLabel(kind),
   }))
 }
 

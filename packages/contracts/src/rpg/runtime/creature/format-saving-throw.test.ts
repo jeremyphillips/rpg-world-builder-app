@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { abilitySaveDc } from './spell-dc'
 import { joinStatBlockProsePlainText } from '../prose/stat-block-prose'
 import {
   formatProseSavingThrowClauses,
   formatSavingThrowClauses,
-  resolveProseSavingThrowDc,
   resolveProseSavingThrowDcFromMethod,
 } from './format-saving-throw'
 
@@ -69,39 +67,19 @@ describe('formatProseSavingThrowClauses', () => {
 })
 
 describe('resolveProseSavingThrowDcFromMethod', () => {
-  it('delegates fixed DC resolution', () => {
+  it('delegates fixed and caster DC resolution', () => {
     expect(resolveProseSavingThrowDcFromMethod({ kind: 'fixed', dc: 14 }, {})).toBe(14)
-  })
-})
-
-describe('resolveProseSavingThrowDc', () => {
-  it('returns a fixed DC and derives a spellcasting DC from abilitySaveDc', () => {
     expect(
-      resolveProseSavingThrowDc({
-        source: { kind: 'fixed', dc: 14 },
-        spellcastingAbilityScore: 18,
-        proficiencyBonus: 4,
-      }),
+      resolveProseSavingThrowDcFromMethod(
+        { kind: 'caster' },
+        { spellcastingAbilityScore: 16, proficiencyBonus: 3 },
+      ),
     ).toBe(14)
     expect(
-      resolveProseSavingThrowDc({
-        source: { kind: 'spellcasting', castingAbility: { kind: 'ability', ability: 'int' } },
-        spellcastingAbilityScore: 21,
-        proficiencyBonus: 7,
-      }),
-    ).toBe(abilitySaveDc(21, 7))
-    expect(
-      resolveProseSavingThrowDc({
-        source: { kind: 'spellcasting', castingAbility: { kind: 'shared', entryId: 'missing' } },
-        proficiencyBonus: 7,
-      }),
-    ).toBeUndefined()
-    expect(
-      resolveProseSavingThrowDc({
-        source: { kind: 'spellcasting', castingAbility: { kind: 'ability', ability: 'int' } },
-        spellcastingAbilityScore: 18,
-        proficiencyBonus: undefined,
-      }),
-    ).toBeUndefined()
+      resolveProseSavingThrowDcFromMethod(
+        { kind: 'spellcasting', castingAbility: { kind: 'ability', ability: 'int' } },
+        { spellcastingAbilityScore: 16, proficiencyBonus: 3 },
+      ),
+    ).toBe(14)
   })
 })

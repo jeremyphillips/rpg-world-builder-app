@@ -7,7 +7,10 @@ import {
   resolutionSavingThrowMethodDraftSchema,
   resolutionSavingThrowMethodSchema,
 } from './schema'
-import { spellResolutionMethodSchema } from '../../spell/resolution/schema'
+import {
+  SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
+  spellResolutionMethodSchema,
+} from '../../spell/resolution/schema'
 
 const COMPLETE_SAVE_METHOD = {
   kind: 'saving-throw',
@@ -55,5 +58,25 @@ describe('effect resolution method contract', () => {
     expect(resolutionSavingThrowMethodSchema.parse(COMPLETE_SAVE_METHOD)).toEqual(
       COMPLETE_SAVE_METHOD,
     )
+  })
+
+  it('rejects spell saving throws without a complete dcSource', () => {
+    expect(
+      spellResolutionMethodSchema.safeParse({ kind: 'saving-throw', ability: 'wis' }).success,
+    ).toBe(false)
+  })
+
+  it('accepts spell saving throws with caster dcSource', () => {
+    expect(
+      spellResolutionMethodSchema.parse({
+        kind: 'saving-throw',
+        ability: 'wis',
+        dcSource: SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
+      }),
+    ).toEqual({
+      kind: 'saving-throw',
+      ability: 'wis',
+      dcSource: SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
+    })
   })
 })

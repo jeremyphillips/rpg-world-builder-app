@@ -1,4 +1,4 @@
-import type { SpellResolution } from './schema'
+import { SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE, type SpellResolution } from './schema'
 import {
   resolutionEffectIdSchema,
   RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
@@ -87,7 +87,11 @@ export const INFlict_WOUNDS_RESOLUTION: SpellResolution = {
     kind: 'creature',
     proximity: { kind: 'touch' },
   },
-  method: { kind: 'saving-throw', ability: 'con' },
+  method: {
+    kind: 'saving-throw',
+    ability: 'con',
+    dcSource: SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
+  },
   effects: [
     {
       id: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
@@ -175,7 +179,11 @@ export const FIREBALL_RESOLUTION: SpellResolution = {
     proximity: { kind: 'distance', distance: { value: 150, unit: 'ft' } },
   },
   areaOfEffect: { shape: 'sphere', radius: { value: 20, unit: 'ft' } },
-  method: { kind: 'saving-throw', ability: 'dex' },
+  method: {
+    kind: 'saving-throw',
+    ability: 'dex',
+    dcSource: SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
+  },
   effects: [
     {
       id: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
@@ -204,7 +212,11 @@ export const FIREBALL_RESOLUTION: SpellResolution = {
 export const BURNING_HANDS_RESOLUTION: SpellResolution = {
   selectionMode: 'self',
   areaOfEffect: { shape: 'cone', length: { value: 15, unit: 'ft' } },
-  method: { kind: 'saving-throw', ability: 'dex' },
+  method: {
+    kind: 'saving-throw',
+    ability: 'dex',
+    dcSource: SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
+  },
   effects: [
     {
       id: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,

@@ -57,11 +57,9 @@ function sourceFiles(directory: string): string[] {
 }
 
 function importsSymbol(source: string, symbol: GuardedSymbol): boolean {
-  if (!source.includes(symbol)) return false
-  return (
-    new RegExp(`\\bimport\\b[^;]*\\b${symbol}\\b`).test(source) ||
-    new RegExp(`\\bimport\\b[^;]*\\btype\\b[^;]*\\b${symbol}\\b`).test(source)
-  )
+  return new RegExp(
+    `\\bimport\\s+(?:type\\s+)?(?:\\{[^}]*\\b${symbol}\\b[^}]*\\}|\\b${symbol}\\b)\\s+from`,
+  ).test(source)
 }
 
 describe('structured save targeting composition guard', () => {

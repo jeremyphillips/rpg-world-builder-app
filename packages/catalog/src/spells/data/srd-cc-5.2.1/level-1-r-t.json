@@ -54,10 +54,6 @@
           }
         }
       },
-      "method": {
-        "kind": "attack",
-        "attackType": "ranged-spell"
-      },
       "effects": [
         {
           "id": "damage",
@@ -86,7 +82,11 @@
             }
           ]
         }
-      ]
+      ],
+      "method": {
+        "kind": "attack",
+        "attackType": "ranged-spell"
+      }
     },
     "modeling": {
       "status": "sufficient-for-character-sheet",
@@ -522,10 +522,6 @@
           "unit": "ft"
         }
       },
-      "method": {
-        "kind": "saving-throw",
-        "ability": "con"
-      },
       "effects": [
         {
           "id": "damage",
@@ -560,7 +556,14 @@
             }
           ]
         }
-      ]
+      ],
+      "method": {
+        "kind": "saving-throw",
+        "ability": "con",
+        "dcSource": {
+          "kind": "caster"
+        }
+      }
     },
     "modeling": {
       "status": "meaningful-partial",

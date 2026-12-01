@@ -82,20 +82,6 @@ export const proseSavingThrowMethodDraftSchema = z
 export type ProseSavingThrowMethod = z.infer<typeof proseSavingThrowMethodPublishSchema>
 export type ProseSavingThrowMethodDraft = z.infer<typeof proseSavingThrowMethodDraftSchema>
 
-/**
- * @deprecated Prose hosts use `proseSavingThrowMethodPublishSchema` on `savingThrow.method`.
- * Removed in the save-model consolidation closure phase.
- */
-export const savingThrowDcSourceSchema = z.discriminatedUnion('kind', [
-  z.object({
-    kind: z.literal('fixed'),
-    dc: fixedSaveDcSchema.default(DEFAULT_FIXED_SAVE_DC),
-  }),
-  z.object({ kind: z.literal('spellcasting'), castingAbility: castingAbilitySchema }),
-])
-
-export type SavingThrowDcSource = z.infer<typeof savingThrowDcSourceSchema>
-
 function refinePublishedProseSavingThrow(
   row: {
     method: z.infer<typeof proseSavingThrowMethodPublishSchema>
@@ -148,8 +134,6 @@ export const savingThrowEffectSchema = z
   .superRefine(refinePublishedProseSavingThrow)
 
 export type SavingThrowEffect = z.infer<typeof savingThrowEffectSchema>
-
-const draftCastingAbilitySchema = draftCastingAbilityInnerSchema
 
 /** In-progress authoring. Fields stay optional until publish. */
 export const savingThrowEffectDraftSchema = z

@@ -11,8 +11,6 @@ import {
   type StatBlockProse,
   type StatBlockProseSegment,
 } from '../prose/stat-block-prose'
-import { abilitySaveDc } from './spell-dc'
-
 function ensurePeriod(text: string): string {
   const trimmed = text.trim()
   if (!trimmed) return ''
@@ -27,21 +25,6 @@ export function resolveProseSavingThrowDcFromMethod(
   if (!dcSource) return undefined
   const result = resolveSaveDc(dcSource, context)
   return result?.status === 'resolved' ? result.value : undefined
-}
-
-/**
- * @deprecated Use `resolveProseSavingThrowDcFromMethod` with `effect.method.dcSource`.
- * Legacy fixed/spellcasting-only helper kept until spell closure deletes it.
- */
-export function resolveProseSavingThrowDc(args: {
-  source: Extract<SaveMethodDcSource, { kind: 'fixed' | 'spellcasting' }>
-  spellcastingAbilityScore?: number
-  proficiencyBonus: number | undefined
-}): number | undefined {
-  if (args.source.kind === 'fixed') return args.source.dc
-  if (args.spellcastingAbilityScore === undefined) return undefined
-  if (args.proficiencyBonus === undefined) return undefined
-  return abilitySaveDc(args.spellcastingAbilityScore, args.proficiencyBonus)
 }
 
 export function formatProseSavingThrowClauses(

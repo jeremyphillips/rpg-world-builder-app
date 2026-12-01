@@ -3,8 +3,8 @@ import {
   DEFAULT_FIXED_SAVE_DC,
   SAVE_DC_MAX,
   SAVE_DC_MIN,
-  SAVING_THROW_DC_SOURCE_KIND_IDS,
-  getSavingThrowDcSourceKindLabel,
+  SAVE_METHOD_DC_SOURCE_KIND_IDS,
+  getSaveMethodDcSourceKindLabel,
 } from '@rpg/contracts'
 import {
   Form,
@@ -187,9 +187,11 @@ describe('save authoring atomic field groups', () => {
     const abilityOptions = buildAbilitySelectOptions()
     expect(abilityOptions.length).toBeGreaterThan(0)
     expect(new Set(abilityOptions.map((option) => option.value)).size).toBe(abilityOptions.length)
-    expect(SAVING_THROW_DC_SOURCE_KIND_IDS.map(getSavingThrowDcSourceKindLabel)).toEqual([
+    expect(SAVE_METHOD_DC_SOURCE_KIND_IDS.map(getSaveMethodDcSourceKindLabel)).toEqual([
       'Fixed',
+      'Ability-based',
       'Spellcasting',
+      'Caster',
     ])
   })
 

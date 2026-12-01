@@ -64,7 +64,11 @@ describe('resolution outcome slot adapters', () => {
   })
 
   it('round-trips save outcome effects, repeat save, and failure-or-success', () => {
-    const method = { kind: 'saving-throw' as const, ability: 'con' as const }
+    const method = {
+      kind: 'saving-throw' as const,
+      ability: 'con' as const,
+      dcSource: { kind: 'caster' as const },
+    }
     const stored = [
       {
         result: 'failed-save' as const,

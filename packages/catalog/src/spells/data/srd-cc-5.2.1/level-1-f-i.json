@@ -38,9 +38,6 @@
     "higherLevelSlotEffect": "<p>You gain 5 additional Temporary Hit Points for each spell slot level above 1.</p>",
     "resolution": {
       "selectionMode": "self",
-      "method": {
-        "kind": "automatic"
-      },
       "effects": [
         {
           "id": "temporary-hit-points",
@@ -65,7 +62,10 @@
             }
           ]
         }
-      ]
+      ],
+      "method": {
+        "kind": "automatic"
+      }
     },
     "modeling": {
       "status": "mechanics-ready"
@@ -393,10 +393,6 @@
           }
         }
       },
-      "method": {
-        "kind": "saving-throw",
-        "ability": "dex"
-      },
       "effects": [
         {
           "id": "damage",
@@ -431,7 +427,14 @@
             }
           ]
         }
-      ]
+      ],
+      "method": {
+        "kind": "saving-throw",
+        "ability": "dex",
+        "dcSource": {
+          "kind": "caster"
+        }
+      }
     },
     "modeling": {
       "status": "meaningful-partial",

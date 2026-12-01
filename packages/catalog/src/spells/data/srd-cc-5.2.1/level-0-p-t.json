@@ -49,10 +49,6 @@
           }
         }
       },
-      "method": {
-        "kind": "attack",
-        "attackType": "ranged-spell"
-      },
       "effects": [
         {
           "id": "damage",
@@ -78,58 +74,9 @@
           ]
         }
       ],
-      "progression": {
-        "basis": "character-level",
-        "tracks": [
-          {
-            "kind": "thresholds",
-            "reference": {
-              "subject": {
-                "kind": "effect",
-                "effectId": "damage"
-              },
-              "property": "roll"
-            },
-            "entries": [
-              {
-                "threshold": 5,
-                "value": {
-                  "kind": "roll",
-                  "roll": {
-                    "dice": {
-                      "count": 2,
-                      "faces": 12
-                    }
-                  }
-                }
-              },
-              {
-                "threshold": 11,
-                "value": {
-                  "kind": "roll",
-                  "roll": {
-                    "dice": {
-                      "count": 3,
-                      "faces": 12
-                    }
-                  }
-                }
-              },
-              {
-                "threshold": 17,
-                "value": {
-                  "kind": "roll",
-                  "roll": {
-                    "dice": {
-                      "count": 4,
-                      "faces": 12
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        ]
+      "method": {
+        "kind": "attack",
+        "attackType": "ranged-spell"
       }
     },
     "modeling": {
@@ -449,10 +396,6 @@
           }
         }
       },
-      "method": {
-        "kind": "saving-throw",
-        "ability": "dex"
-      },
       "effects": [
         {
           "id": "damage",
@@ -487,7 +430,14 @@
             }
           ]
         }
-      ]
+      ],
+      "method": {
+        "kind": "saving-throw",
+        "ability": "dex",
+        "dcSource": {
+          "kind": "caster"
+        }
+      }
     },
     "modeling": {
       "status": "meaningful-partial",

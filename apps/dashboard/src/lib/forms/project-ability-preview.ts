@@ -4,6 +4,7 @@ import {
   formatSignedModifier,
   getAbilityLabel,
   resolveAbilityPreview,
+  resolveSaveDc,
   SPELLCASTING_ABILITY_GROUP_LABELS,
   type Ability,
   type AbilityPreviewFacts,
@@ -67,6 +68,16 @@ export function projectAbilityPreviewTrailing(
   facts: AbilityPreviewProjectionFacts,
   ability: Ability,
 ): SelectOptionTrailing | undefined {
+  if (policy === 'spell-save-dc') {
+    const score = scoreForAbility(facts, ability)
+    if (score === undefined) return undefined
+    const resolved = resolveSaveDc(
+      { kind: 'caster' },
+      { spellcastingAbilityScore: score, proficiencyBonus: facts.proficiencyBonus },
+    )
+    if (!resolved || resolved.status !== 'resolved') return undefined
+    return trailingForResolvedPolicy(policy, resolved.value)
+  }
   const result = resolveAbilityPreview(policy, previewFactsForAbility(facts, ability))
   if (result.status !== 'resolved') return undefined
   return trailingForResolvedPolicy(policy, result.value)

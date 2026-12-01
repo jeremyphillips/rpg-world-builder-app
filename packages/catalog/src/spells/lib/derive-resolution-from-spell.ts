@@ -18,6 +18,7 @@ import {
   type SpellResolution,
   type ResolutionEffect,
   type ResolutionEffectId,
+  SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
   type SpellResolutionMethod,
   type ResolutionOrigin,
   type ResolutionSelectionMode,
@@ -160,14 +161,28 @@ function mapSpellRangeToTargetProximity(
   }
 }
 
+function spellSavingThrowMethod(ability: Ability): SpellResolutionMethod {
+  return {
+    kind: 'saving-throw',
+    ability,
+    dcSource: SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
+  }
+}
+
+function withSpellSaveDcSource(method: SpellResolutionMethod): SpellResolutionMethod {
+  if (method.kind !== 'saving-throw') return method
+  if (method.dcSource) return method
+  return { ...method, dcSource: SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE }
+}
+
 function defaultMethodForPrimaryEffect(
   primary: PrimaryResolutionEffect,
   spell: Pick<Spell, 'deliveryMethod'>,
   overrides: ResolutionDerivationOverrides,
 ): SpellResolutionMethod | undefined {
-  if (overrides.method) return overrides.method
+  if (overrides.method) return withSpellSaveDcSource(overrides.method)
   if (overrides.saveAbility) {
-    return { kind: 'saving-throw', ability: overrides.saveAbility }
+    return spellSavingThrowMethod(overrides.saveAbility)
   }
 
   if (primary.kind === 'healing' || primary.kind === 'temporary-hit-points') {
@@ -296,7 +311,10 @@ function buildOutcomes(
         outcome.result === 'hit'
           ? {
               ...outcome,
-              effects: [...(outcome.effects ?? []), { kind: 'note' as const, description: hitNote }],
+              effects: [
+                ...(outcome.effects ?? []),
+                { kind: 'note' as const, description: hitNote },
+              ],
             }
           : outcome,
       ),
@@ -337,10 +355,11 @@ export function deriveResolutionFromSpell(
   }
 
   const resolutionEffect = buildResolutionEffect(primaryEffect)
-  const method = buildMethod(spell, overrides, primaryEffect)
-  if (!method) {
+  const rawMethod = buildMethod(spell, overrides, primaryEffect)
+  if (!rawMethod) {
     throw new Error('Could not derive resolution method from spell metadata.')
   }
+  const method = withSpellSaveDcSource(rawMethod)
 
   const candidate = {
     ...buildSelectionEnvelope(spell, method, overrides),

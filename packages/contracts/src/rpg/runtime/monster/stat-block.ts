@@ -21,7 +21,8 @@ import type { ArmorClassRules } from '../../vocab/mechanics/armor-class-scale'
 import { abilityModifier } from '../creature/ability-modifier'
 import { resolveCreatureSenses } from '../creature/senses'
 import { resolveCreatureTraitGrants } from '../creature/traits'
-import { abilitySaveDc, spellAttackBonus } from '../creature/spell-dc'
+import { resolveSaveDc } from '../creature/resolve-save-dc'
+import { spellAttackBonus } from '../creature/spell-dc'
 import type { MagicPropertyDefinitionProvider } from '../../content/equipment/instance/magic-property'
 import { resolveMonsterArmorClass, type MonsterArmorClassResolution } from './armor-class'
 import { resolvePassivePerception, savingThrowBonus, skillModifier } from '../creature/checks'
@@ -310,10 +311,15 @@ export function deriveSpellcastingLines(
           : findSpellCastingSource(monster, action.castingAbility.entryId)?.ability
       if (!ability) continue
       const score = monster.abilityScores[ability]
+      const saveDcResult = resolveSaveDc(
+        { kind: 'caster' },
+        { spellcastingAbilityScore: score, proficiencyBonus },
+      )
+      if (saveDcResult?.status !== 'resolved') continue
       lines.push({
         id: action.id,
         section,
-        saveDc: abilitySaveDc(score, proficiencyBonus),
+        saveDc: saveDcResult.value,
         attackBonus: spellAttackBonus(score, proficiencyBonus),
       })
     }

@@ -1,4 +1,4 @@
-import type { SpellResolutionMethod } from '@rpg/contracts'
+import { SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE, type SpellResolutionMethod } from '@rpg/contracts'
 
 import type { ResolutionFormValues, ResolutionMethodKind } from './resolution-form-schema'
 
@@ -15,7 +15,11 @@ export function buildResolutionMethod(
   }
 
   if (!values.saveAbility) return undefined
-  return { kind: 'saving-throw', ability: values.saveAbility }
+  return {
+    kind: 'saving-throw',
+    ability: values.saveAbility,
+    dcSource: SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
+  }
 }
 
 export function buildMethodKind(method: SpellResolutionMethod): ResolutionMethodKind {

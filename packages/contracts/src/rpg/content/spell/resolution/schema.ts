@@ -16,12 +16,16 @@ import { SPELL_RESOLUTION_ATTACK_TYPES } from './vocab'
 import { spellResolutionProgressionSchema } from './progression/schema'
 import { validateSpellResolutionProgression } from './progression/validation'
 
+/** Spell saves always use the caster's spell save DC at publish time. */
+export const SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE = {
+  kind: 'caster',
+} as const satisfies z.infer<typeof saveMethodDcSourceSchema>
+
 const spellResolutionSavingThrowMethodSchema = z
   .object({
     kind: z.literal('saving-throw'),
     ability: abilitySchema,
-    /** Required once spell saves are seeded in the spells-remove slice. */
-    dcSource: saveMethodDcSourceSchema.optional(),
+    dcSource: saveMethodDcSourceSchema,
   })
   .strict()
 

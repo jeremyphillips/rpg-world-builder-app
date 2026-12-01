@@ -8,12 +8,10 @@ export {
   SAVE_METHOD_ABILITY_PROFICIENCY_DEFAULT,
   saveMethodDcSourceDraftSchema,
   saveMethodDcSourceSchema,
-  savingThrowDcSourceSchema,
   savingThrowEffectDraftSchema,
   savingThrowEffectSchema,
   type CastingAbility,
   type SaveMethodDcSource,
-  type SavingThrowDcSource,
   type SavingThrowEffect,
   type SavingThrowEffectDraft,
 } from './schema'

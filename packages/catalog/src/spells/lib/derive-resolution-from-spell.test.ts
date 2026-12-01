@@ -5,6 +5,7 @@ import {
   ICE_KNIFE_RESOLUTION,
   INFlict_WOUNDS_RESOLUTION,
   RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
+  SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
 } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
@@ -81,7 +82,11 @@ describe('deriveResolutionFromSpell (Tier A)', () => {
     const spell = spellBySlug('acid-splash')
     const resolution = deriveAndValidateSpellResolution(spell, { saveAbility: 'dex' })
 
-    expect(resolution.method).toEqual({ kind: 'saving-throw', ability: 'dex' })
+    expect(resolution.method).toEqual({
+      kind: 'saving-throw',
+      ability: 'dex',
+      dcSource: SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
+    })
     expect(resolution.outcomes.map((outcome) => outcome.result)).toEqual([
       'failed-save',
       'successful-save',
@@ -101,7 +106,11 @@ describe('deriveResolutionFromSpell (Tier A)', () => {
       length: { value: 15, unit: 'ft' },
     })
     expect(resolution.target).toBeUndefined()
-    expect(resolution.method).toEqual({ kind: 'saving-throw', ability: 'dex' })
+    expect(resolution.method).toEqual({
+      kind: 'saving-throw',
+      ability: 'dex',
+      dcSource: SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
+    })
   })
 
   it('derives automatic healing resolution for cure wounds', () => {

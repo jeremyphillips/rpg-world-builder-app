@@ -71,12 +71,46 @@ describe('spellResolutionSchema', () => {
     ])
   })
 
+  it('rejects a saving-throw resolution without dcSource', () => {
+    expect(
+      spellResolutionSchema.safeParse({
+        selectionMode: 'targets',
+        target: { count: 1, kind: 'creature', proximity: { kind: 'touch' } },
+        method: { kind: 'saving-throw', ability: 'wis' },
+        effects: [
+          {
+            id: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
+            kind: 'damage',
+            roll: { dice: { count: 1, faces: 6 } },
+            damageType: 'psychic',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [
+              {
+                kind: 'effect-reference',
+                effectId: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
+                amount: 'full',
+              },
+            ],
+          },
+        ],
+      }).success,
+    ).toBe(false)
+  })
+
   it('accepts a saving-throw resolution with only a failed-save outcome', () => {
     expect(
       spellResolutionSchema.parse({
         selectionMode: 'targets',
         target: { count: 1, kind: 'creature', proximity: { kind: 'touch' } },
-        method: { kind: 'saving-throw', ability: 'wis' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'wis',
+          dcSource: { kind: 'caster' },
+        },
         effects: [
           {
             id: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,

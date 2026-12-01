@@ -939,7 +939,9 @@ function refineTraitSpellcastingSources(
 ): void {
   body.traits.forEach((trait, index) => {
     if (!('savingThrow' in trait) || !trait.savingThrow) return
-    const source = trait.savingThrow.dcSource
+    const method = trait.savingThrow.method
+    if (method.kind !== 'saving-throw') return
+    const source = method.dcSource
     if (source.kind !== 'spellcasting' || source.castingAbility.kind !== 'shared') return
     if (findSpellCastingSource(body, source.castingAbility.entryId)) return
     addCustomRefinementIssue(
