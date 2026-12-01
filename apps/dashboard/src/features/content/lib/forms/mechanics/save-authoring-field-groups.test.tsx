@@ -6,7 +6,13 @@ import {
   SAVING_THROW_DC_SOURCE_KIND_IDS,
   getSavingThrowDcSourceKindLabel,
 } from '@rpg/contracts'
-import { Form, FormItems, type DependentConfig } from '@rpg/ui/form'
+import {
+  Form,
+  FormItems,
+  collectActiveFormItemBindings,
+  findFormItemBindingConflict,
+  type DependentConfig,
+} from '@rpg/ui/form'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect } from 'react'
@@ -168,10 +174,15 @@ describe('save authoring atomic field groups', () => {
     )
     expect(abilityPreviewSlot).toMatchObject({ boundNames: ['dcSource.ability'] })
 
+    const proficiencyPersist = dependent.dependents.fields.find(
+      (field) => field.kind === 'slot' && field.name === 'dcSource.__proficiencyPersist',
+    )
+    expect(proficiencyPersist).toMatchObject({ boundNames: ['dcSource.proficient'] })
+
     const proficiencySwitch = dependent.dependents.fields.find(
       (field) => field.kind === 'slot' && field.name === 'dcSource.proficient',
     )
-    expect(proficiencySwitch).toMatchObject({ boundNames: ['dcSource.proficient'] })
+    expect(proficiencySwitch?.boundNames).toBeUndefined()
 
     const abilityOptions = buildAbilitySelectOptions()
     expect(abilityOptions.length).toBeGreaterThan(0)
@@ -180,6 +191,31 @@ describe('save authoring atomic field groups', () => {
       'Fixed',
       'Spellcasting',
     ])
+  })
+
+  it('does not duplicate dcSource.proficient bindings when the ability branch is active', () => {
+    const dependent = abilitySourceKindDependent({
+      source: { prefix: 'dcSource', role: 'save-dc' },
+      context: { kind: 'challenge-rating' },
+      casting: { currentActionId: 'breath' },
+      controllerLabel: 'DC source',
+      abilityFields: [
+        {
+          type: 'switch',
+          name: 'dcSource.proficient',
+          label: 'Include proficiency in DC',
+        },
+      ],
+      renderCastingAbility: () => null,
+    })
+    const values = {
+      actions: [{}, {}, { dcSource: { kind: 'ability' } }],
+    }
+    const bindings = collectActiveFormItemBindings([dependent], values, 'actions.2')
+    expect(findFormItemBindingConflict(bindings)).toBeUndefined()
+    expect(
+      bindings.filter((binding) => binding.path === 'actions.2.dcSource.proficient'),
+    ).toHaveLength(1)
   })
 
   it('passes assignOnValueChange through segmented ability-source kind controls', () => {

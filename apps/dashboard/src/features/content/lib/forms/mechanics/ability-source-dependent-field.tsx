@@ -89,7 +89,6 @@ function proficiencySwitchPresentationField(
   return {
     kind: 'slot',
     name: field.name,
-    boundNames: [field.name],
     visibility: branch,
     render: ({ namePrefix }) => (
       <AbilitySourceProficiencySwitchField
