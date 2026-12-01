@@ -131,7 +131,7 @@ describe('monster action recharge editor', () => {
     expect(threshold()).toHaveValue(5)
     expect(screen.queryByRole('button', { name: 'Add recharge' })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Remove Recharges on' }))
+    await user.click(screen.getByRole('button', { name: 'Remove recharge' }))
     await waitFor(() => {
       expect(formRef.current!.getValues('actions.0.limitedUse')).toBeUndefined()
     })
@@ -209,7 +209,7 @@ describe('monster action recharge editor', () => {
     expect(formRef.current!.getValues('actions.1.limitedUse')).toBeUndefined()
 
     await user.click(rowButton('Bite'))
-    await user.click(screen.getByRole('button', { name: 'Remove Recharges on' }))
+    await user.click(screen.getByRole('button', { name: 'Remove recharge' }))
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Add recharge' })).toBeInTheDocument()
     })
