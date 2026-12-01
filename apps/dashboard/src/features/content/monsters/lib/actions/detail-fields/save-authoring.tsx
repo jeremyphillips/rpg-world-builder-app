@@ -1,15 +1,8 @@
 import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
-import type { FieldVisibility, FormItem } from '@rpg/ui/form'
-
-import { buildActiveCreatureTypeFieldOptions } from '@/features/vocabulary'
+import type { FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { saveAbilityField } from '../../../../lib/forms/mechanics/save-ability-field'
-import { areaGeometryFormFields } from '../../../../lib/forms/fields/area-geometry-form-fields'
-import {
-  resolutionOccupantRequirementsFields,
-  resolutionTargetAuthoringFields,
-} from '../../../../lib/forms/fields/resolution-target-authoring-fields'
 import { abilitySourceKindDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
 import {
   SAVING_THROW_CONFIGURATION_LEGEND,
@@ -18,14 +11,12 @@ import {
   SAVING_THROW_SPELLCASTING_HINT,
 } from '../../../../lib/forms/mechanics/saving-throw-field-copy'
 import {
+  monsterSaveAreaModeForAction,
+  structuredSaveTargetingFields,
+} from '../../../../lib/forms/mechanics/structured-save-targeting-fields'
+import {
   MONSTER_SAVE_DC_ABILITY_LABEL,
   MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-  MONSTER_SAVE_TARGETING_DESCRIPTION,
-  MONSTER_SAVE_TARGETING_LEGEND,
-  MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT,
-  MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF,
-  MONSTER_SAVE_TARGETING_MODE_LABEL,
-  MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS,
 } from '../../monster-form-labels'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
 import { failureOrSuccessSaveAuthoringFields } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-fields'
@@ -38,23 +29,6 @@ import {
   MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
   MONSTER_SAVE_SUCCESS_EFFECTS_PATH,
 } from '../save/monster-action-save-outcomes'
-
-function whenFieldEquals(field: string, value: string): FieldVisibility {
-  return {
-    dependsOn: [field],
-    visibleWhen: (values) => values[field] === value,
-  }
-}
-
-function whenFieldIsOneOf(field: string, allowed: readonly string[]): FieldVisibility {
-  return {
-    dependsOn: [field],
-    visibleWhen: (values) => {
-      const current = values[field]
-      return typeof current === 'string' && allowed.includes(current)
-    },
-  }
-}
 
 /** From a second-failure effect row, reach first-failure `effects`. */
 const PRECEDING_FAILED_EFFECTS_PATH = '../../../../effects'
@@ -93,68 +67,6 @@ function monsterActionSaveDcDependent(namePrefix: string, currentActionId: strin
       />
     ),
   })
-}
-
-function monsterActionSaveSelectionDependent(ctx: ContentFormCtx): FormItem {
-  const selfMode = whenFieldEquals('resolution.selectionMode', 'self')
-  const targetsMode = whenFieldEquals('resolution.selectionMode', 'targets')
-  const creatureTypeOptions = buildActiveCreatureTypeFieldOptions(ctx.creatureTypeVocabulary)
-  return {
-    kind: 'group',
-    heading: {
-      label: MONSTER_SAVE_TARGETING_LEGEND,
-      hint: MONSTER_SAVE_TARGETING_DESCRIPTION,
-    },
-    fieldChrome: { variant: 'panel', elevation: 'canvas' },
-    fields: [
-      {
-        kind: 'dependent',
-        controller: {
-          type: 'segmentedControl',
-          name: 'resolution.selectionMode',
-          label: MONSTER_SAVE_TARGETING_MODE_LABEL,
-          labelVisibility: 'srOnly',
-          fullWidth: true,
-          width: 'full',
-          options: [
-            { value: 'targets', label: MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS },
-            { value: 'self', label: MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF },
-          ],
-          defaultValue: 'targets',
-        },
-        dependents: {
-          chrome: 'none',
-          visibility: whenFieldIsOneOf('resolution.selectionMode', ['self', 'targets']),
-          fields: [
-            ...areaGeometryFormFields({
-              fieldPrefix: 'resolution.areaOfEffect',
-              headingLabel: 'Area',
-              legendVisibility: 'srOnly',
-              shapeHint: 'Area measured from the monster.',
-              visibility: selfMode,
-              includeExplicitNoneOption: false,
-              fieldsOnly: true,
-            }),
-            ...resolutionTargetAuthoringFields({
-              prefix: 'resolution.target',
-              visibility: targetsMode,
-              creatureTypeOptions,
-              includeProximityKindSelect: false,
-              requirementsFieldChrome: { variant: 'panel', emphasis: 'faint' },
-            }),
-            ...resolutionOccupantRequirementsFields({
-              requirementsPath: 'resolution.occupantRequirements',
-              creatureTypeOptions,
-              visibility: selfMode,
-              hint: MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT,
-              fieldsOnly: true,
-              requirementsFieldChrome: { variant: 'panel', emphasis: 'faint' },
-            }),
-          ],
-        },
-      },
-    ],
-  }
 }
 
 function monsterSaveFailedSubsection(ctx: ContentFormCtx, namePrefix: string): FormItem {
@@ -198,7 +110,9 @@ export function monsterActionSaveSection(
   ctx: ContentFormCtx,
   namePrefix: string,
   currentActionId: string,
+  input?: { familyId?: string },
 ): FormItem {
+  const areaMode = monsterSaveAreaModeForAction({ familyId: input?.familyId })
   return {
     kind: 'group',
     heading: { label: SAVING_THROW_SECTION_LEGEND },
@@ -212,7 +126,13 @@ export function monsterActionSaveSection(
           monsterActionSaveDcDependent(namePrefix, currentActionId),
         ],
       },
-      monsterActionSaveSelectionDependent(ctx),
+      ...structuredSaveTargetingFields({
+        ctx,
+        areaMode,
+        resolutionPrefix: 'resolution',
+        includeOccupantRequirements: areaMode === 'areaFromSelf',
+        shapeHint: 'Area measured from the monster.',
+      }),
       monsterSaveFailedSubsection(ctx, namePrefix),
       monsterSaveSuccessfulSubsection(ctx, namePrefix),
       ...failureOrSuccessSaveAuthoringFields({

@@ -39,6 +39,7 @@ import {
 import {
   MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT,
   MONSTER_SAVE_TARGETING_LEGEND,
+  MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF,
 } from '../monster-form-labels'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import {
@@ -684,11 +685,11 @@ describe('monster action detail fields', () => {
     const failedEffectsPath = names.find((name) => name.includes('resolution.outcomes.0.effects'))
     expect(names[0]).toBe('monster-row-advisories-actions-0')
     expect(names.indexOf('resolution.method.ability')).toBeLessThan(
-      names.indexOf('resolution.selectionMode'),
+      names.indexOf('resolution.areaOfEffect.shape'),
     )
     expect(failedEffectsPath).toBeDefined()
     expect(names.indexOf(failedEffectsPath!)).toBeGreaterThan(
-      names.indexOf('resolution.selectionMode'),
+      names.indexOf('resolution.areaOfEffect.shape'),
     )
     expect(names.indexOf('_saveSharedOutcomeAdd')).toBeLessThan(names.indexOf('_turnLimit'))
     expect(names).not.toContain('_saveSuccessAmount')
@@ -720,45 +721,8 @@ describe('monster action detail fields', () => {
       sharedCastingOptions: [],
       namePrefix: 'actions.0',
     })
-    let selectionModeControl: FormItem | undefined
-    walkFormItems(items, (item) => {
-      if (
-        !selectionModeControl &&
-        'type' in item &&
-        item.type === 'segmentedControl' &&
-        item.name === 'resolution.selectionMode'
-      ) {
-        selectionModeControl = item
-      }
-    })
-    expect(selectionModeControl).toMatchObject({
-      type: 'segmentedControl',
-      fullWidth: true,
-      width: 'full',
-      labelVisibility: 'srOnly',
-    })
-    let targetSentence: FormItem | undefined
-    walkFormItems(items, (item) => {
-      if (
-        !targetSentence &&
-        'type' in item &&
-        item.type === 'inlineSentence' &&
-        item.name === '_resolution_target_sentence'
-      ) {
-        targetSentence = item
-      }
-    })
-    expect(targetSentence).toMatchObject({
-      labelVisibility: 'srOnly',
-    })
-    const kindSegment = (
-      targetSentence as { segments: { name?: string; options?: { label: string }[] }[] }
-    ).segments.find((segment) => segment.name === 'resolution.target.kind')
-    expect(kindSegment?.options?.find((option) => option.label === 'creature')).toBeDefined()
-    const countSegment = (
-      targetSentence as { segments: { name?: string; options?: { label: string }[] }[] }
-    ).segments.find((segment) => segment.name === 'resolution.target.count')
-    expect(countSegment?.options?.find((option) => option.label === 'one')).toBeDefined()
+    expect(findSelectField(items, 'resolution.selectionMode')).toBeUndefined()
+    expect(findGroupByHeading(items, MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF)).toBeDefined()
     expect(findSelectField(items, 'resolution.target.proximity.kind')).toBeUndefined()
     const shape = findSelectField(items, 'resolution.areaOfEffect.shape')
     expect(
@@ -770,13 +734,10 @@ describe('monster action detail fields', () => {
     expect(shape?.placeholder).toBe('Choose a shape…')
     const occupants = findArrayField(items, 'resolution.occupantRequirements')
     expect(occupants?.heading?.hint).toBe(MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT)
-    expect(occupants?.visibility?.dependsOn).toEqual(['resolution.selectionMode'])
+    expect(occupants?.visibility).toBeUndefined()
     expect(occupants?.fieldChrome).toEqual({ variant: 'panel', emphasis: 'faint' })
-    const targetRequirements = findArrayField(items, 'resolution.target.requirements')
-    expect(targetRequirements?.fieldChrome).toEqual({ variant: 'panel', emphasis: 'faint' })
-    const targetingGroup = findGroupByHeading(items, MONSTER_SAVE_TARGETING_LEGEND)
-    expect(targetingGroup?.fieldChrome).toEqual({ variant: 'panel', elevation: 'canvas' })
-    expect(targetingGroup?.chrome).toBeUndefined()
+    expect(findArrayField(items, 'resolution.target.requirements')).toBeUndefined()
+    expect(findGroupByHeading(items, MONSTER_SAVE_TARGETING_LEGEND)).toBeUndefined()
   })
 
   it('keeps constrict reach proximity in preset data and stat-block copy', () => {

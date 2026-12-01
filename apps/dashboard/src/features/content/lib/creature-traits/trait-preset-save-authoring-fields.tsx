@@ -4,8 +4,7 @@ import type { FormItem } from '@rpg/ui/form'
 import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome-effects-fields'
 import { failureOrSuccessSaveAuthoringFields } from '../forms/mechanics/failed-or-success-save-authoring-fields'
 import { structuredFailedSaveSubsectionFields } from '../forms/mechanics/repeat-save-authoring-fields'
-import { areaGeometryFormFields } from '../forms/fields/area-geometry-form-fields'
-import { STRUCTURED_SAVE_AREA_FROM_SELF_LABEL } from '../forms/mechanics/structured-save-targeting-copy'
+import { structuredSaveTargetingFields } from '../forms/mechanics/structured-save-targeting-fields'
 import { fixedSaveDcField } from '../forms/mechanics/fixed-save-dc-field'
 import { saveAbilityField } from '../forms/mechanics/save-ability-field'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
@@ -48,14 +47,12 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
       fields: [
         saveAbilityField({ name: `${TRAIT_PRESET_SAVE_PATH}.saveAbility`, width: 'full' }),
         fixedSaveDcField({ name: `${TRAIT_PRESET_SAVE_PATH}.dc`, required: true }),
-        ...areaGeometryFormFields({
-          fieldPrefix: `${TRAIT_PRESET_SAVE_PATH}.areaOfEffect`,
-          // Implicit self+area (no selection-mode control) — visible mode subsection for context.
-          headingLabel: STRUCTURED_SAVE_AREA_FROM_SELF_LABEL,
+        ...structuredSaveTargetingFields({
+          ctx,
+          areaMode: 'areaFromSelf',
+          resolutionPrefix: TRAIT_PRESET_SAVE_PATH,
           headingScale: 'subsection',
           shapeHint: 'Area measured from the creature.',
-          includeExplicitNoneOption: false,
-          shapeRequired: true,
         }),
         {
           kind: 'group',

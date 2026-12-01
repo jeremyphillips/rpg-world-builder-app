@@ -527,7 +527,9 @@ export function monsterActionMechanicFields(input: {
     )
   }
   if (action.kind === 'save') {
-    kindFields.push(monsterActionSaveSection(ctx, namePrefix, action.id))
+    kindFields.push(
+      monsterActionSaveSection(ctx, namePrefix, action.id, { familyId: action.familyId }),
+    )
   }
   if (action.kind === 'multiattack') {
     kindFields.push(
