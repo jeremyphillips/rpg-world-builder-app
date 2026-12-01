@@ -46,6 +46,7 @@ describe('orderedEffectRowFields', () => {
       true,
     )
     expect(note.some((field) => 'name' in field && field.name === 'damageType')).toBe(false)
-    expect(note.some((field) => 'name' in field && field.name === 'description')).toBe(true)
+    const noteDescription = note.find((field) => 'name' in field && field.name === 'description')
+    expect(noteDescription).toMatchObject({ type: 'textarea', rows: 3 })
   })
 })
