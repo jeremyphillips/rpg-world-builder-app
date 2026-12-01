@@ -14,7 +14,10 @@ import { grappleDamageRelationshipSchema } from '../../vocab/grapple-damage-rela
 import { traitTurnTimingSchema } from '../../vocab/trait-turn-timing'
 import { entryProvenanceField } from '../../primitives/provenance'
 import { damageTypeIdSchema } from '../../vocab/damage/vocabulary'
-import { fixedSaveDcSchema } from '../lib/saving-throw/schema'
+import {
+  fearAuraLockedSaveMethodDraftSchema,
+  fearAuraLockedSaveMethodPublishSchema,
+} from '../lib/saving-throw/locked-sentence-save-method-schema'
 import {
   deathBurstSaveDraftSchema,
   deathBurstSavePublishSchema,
@@ -273,11 +276,17 @@ export const auraOfAuthorityDraftSchema = z.object({
   ...entryProvenanceField,
 })
 
+const fearAuraLockedSaveMethodDefault = {
+  kind: 'saving-throw',
+  ability: 'wis',
+  dcSource: { kind: 'fixed', dc: FEAR_AURA_DEFAULT_DC },
+} as const
+
 export const fearAuraSchema = z.object({
   ...idField,
   definitionId: z.literal('fear-aura'),
   emanationFeet: feetDistanceField('Emanation distance', 5, 120, FEAR_AURA_DEFAULT_EMANATION_FEET),
-  dc: fixedSaveDcSchema.default(FEAR_AURA_DEFAULT_DC),
+  method: fearAuraLockedSaveMethodPublishSchema.default(fearAuraLockedSaveMethodDefault),
   ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })
@@ -286,7 +295,7 @@ export const fearAuraDraftSchema = z.object({
   ...idField,
   definitionId: z.literal('fear-aura'),
   emanationFeet: z.number().optional(),
-  dc: z.number().optional(),
+  method: fearAuraLockedSaveMethodDraftSchema.optional(),
   ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })

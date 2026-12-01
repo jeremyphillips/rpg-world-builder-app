@@ -509,8 +509,11 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
             kind: 'special',
             name: 'Roar',
             savingThrow: {
-              ability: 'wis',
-              dcSource: { kind: 'fixed', dc: 14 },
+              method: {
+                kind: 'saving-throw',
+                ability: 'wis',
+                dcSource: { kind: 'fixed', dc: 14 },
+              },
               targets: 'each creature nearby',
               failure: 'The target is Frightened.',
             },

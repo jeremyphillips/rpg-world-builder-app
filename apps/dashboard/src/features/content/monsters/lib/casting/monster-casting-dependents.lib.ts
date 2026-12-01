@@ -22,9 +22,12 @@ type CastingRow = {
     }
   }
   savingThrow?: {
-    dcSource?: {
+    method?: {
       kind?: string
-      castingAbility?: { kind?: string; entryId?: string }
+      dcSource?: {
+        kind?: string
+        castingAbility?: { kind?: string; entryId?: string }
+      }
     }
   }
 }
@@ -54,8 +57,10 @@ function rowUsesCastingSource(row: CastingRow, sourceId: string): boolean {
   if (saveDcSource?.kind === 'spellcasting') {
     return sharedEntryId(saveDcSource.castingAbility) === sourceId
   }
-  if (row.savingThrow?.dcSource?.kind === 'spellcasting') {
-    return sharedEntryId(row.savingThrow.dcSource.castingAbility) === sourceId
+  const proseDcSource =
+    row.savingThrow?.method?.kind === 'saving-throw' ? row.savingThrow.method.dcSource : undefined
+  if (proseDcSource?.kind === 'spellcasting') {
+    return sharedEntryId(proseDcSource.castingAbility) === sourceId
   }
   return false
 }

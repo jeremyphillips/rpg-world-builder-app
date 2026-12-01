@@ -10,6 +10,10 @@ import {
 } from '../../vocab/creature/trait-vocabulary'
 import { damageTypeIdSchema } from '../../vocab/damage/vocabulary'
 import { DEFAULT_FIXED_SAVE_DC, fixedSaveDcSchema } from '../lib/saving-throw/schema'
+import {
+  stenchLockedSaveMethodDraftSchema,
+  stenchLockedSaveMethodPublishSchema,
+} from '../lib/saving-throw/locked-sentence-save-method-schema'
 import { CONFIGURABLE_CREATURE_TRAIT_PRESET_IDS } from './trait-presets'
 import {
   amphibiousnessDraftSchema,
@@ -91,7 +95,11 @@ function rangedNumber(label: string, min: number, max: number) {
 const brightRadiusField = rangedNumber('Bright radius', 5, 120)
 const emanationRadiusField = rangedNumber('Emanation radius', 5, 120)
 const insightDcField = rangedNumber('Insight DC', 1, 30)
-const stenchDcField = fixedSaveDcSchema.default(DEFAULT_FIXED_SAVE_DC)
+const stenchLockedSaveMethodDefault = {
+  kind: 'saving-throw',
+  ability: 'con',
+  dcSource: { kind: 'fixed', dc: DEFAULT_FIXED_SAVE_DC },
+} as const
 const attackScopeField = z.enum(['any', 'melee'])
 const etherealDirectionField = z.enum(['material-to-ethereal', 'both'])
 const mimicrySoundsField = z.enum(
@@ -274,7 +282,7 @@ const elementalRestorationSchema = z.object({
 const stenchSchema = z.object({
   ...idField,
   definitionId: z.literal('stench'),
-  dc: stenchDcField,
+  method: stenchLockedSaveMethodPublishSchema.default(stenchLockedSaveMethodDefault),
   radius: emanationRadiusField,
   successImmunity: z.boolean(),
   ...traitPresetMechanicalIdentityFields,
@@ -438,7 +446,7 @@ const elementalRestorationDraftSchema = z.object({
 const stenchDraftSchema = z.object({
   ...idField,
   definitionId: z.literal('stench'),
-  dc: fixedSaveDcSchema.optional(),
+  method: stenchLockedSaveMethodDraftSchema.optional(),
   radius: z.number().optional(),
   successImmunity: z.boolean().optional(),
   ...traitPresetMechanicalIdentityFields,

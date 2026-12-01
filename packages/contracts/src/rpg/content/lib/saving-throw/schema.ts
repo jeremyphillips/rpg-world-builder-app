@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 import { abilitySchema } from '../../../vocab/ability'
 
 export const SAVE_DC_MIN = 1
@@ -62,6 +63,29 @@ export const saveMethodDcSourceDraftSchema = z
   })
   .optional()
 
+export const proseSavingThrowMethodPublishSchema = z
+  .object({
+    kind: z.literal('saving-throw'),
+    ability: abilitySchema,
+    dcSource: saveMethodDcSourceSchema,
+  })
+  .strict()
+
+export const proseSavingThrowMethodDraftSchema = z
+  .object({
+    kind: z.literal('saving-throw').optional(),
+    ability: abilitySchema.optional(),
+    dcSource: saveMethodDcSourceDraftSchema,
+  })
+  .strict()
+
+export type ProseSavingThrowMethod = z.infer<typeof proseSavingThrowMethodPublishSchema>
+export type ProseSavingThrowMethodDraft = z.infer<typeof proseSavingThrowMethodDraftSchema>
+
+/**
+ * @deprecated Prose hosts use `proseSavingThrowMethodPublishSchema` on `savingThrow.method`.
+ * Removed in the save-model consolidation closure phase.
+ */
 export const savingThrowDcSourceSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('fixed'),
@@ -72,37 +96,70 @@ export const savingThrowDcSourceSchema = z.discriminatedUnion('kind', [
 
 export type SavingThrowDcSource = z.infer<typeof savingThrowDcSourceSchema>
 
+function refinePublishedProseSavingThrow(
+  row: {
+    method: z.infer<typeof proseSavingThrowMethodPublishSchema>
+    targets: string
+    failure: string
+    success?: string
+  },
+  ctx: z.RefinementCtx,
+): void {
+  if (row.method.kind !== 'saving-throw') {
+    addCustomRefinementIssue(ctx, 'Saving throw method must be a saving throw.', ['method', 'kind'])
+    return
+  }
+  if (!row.method.ability) {
+    addCustomRefinementIssue(ctx, 'Target ability is required.', ['method', 'ability'])
+  }
+  if (!row.method.dcSource?.kind) {
+    addCustomRefinementIssue(ctx, 'DC source is required.', ['method', 'dcSource', 'kind'])
+    return
+  }
+  const source = row.method.dcSource
+  if (source.kind === 'fixed' && source.dc == null) {
+    addCustomRefinementIssue(ctx, 'Save DC is required.', ['method', 'dcSource', 'dc'])
+  }
+  if (source.kind === 'ability' && !source.ability) {
+    addCustomRefinementIssue(ctx, 'DC ability is required.', ['method', 'dcSource', 'ability'])
+  }
+  if (source.kind === 'spellcasting' && !source.castingAbility?.kind) {
+    addCustomRefinementIssue(ctx, 'Spellcasting ability is required.', [
+      'method',
+      'dcSource',
+      'castingAbility',
+    ])
+  }
+}
+
 /** Published prose saving throw. Failure and success stay authored text. */
-export const savingThrowEffectSchema = z.object({
-  ability: abilitySchema,
-  dcSource: savingThrowDcSourceSchema,
-  targets: z.string().trim().min(1),
-  failure: z.string().trim().min(1),
-  success: z.preprocess((value) => {
-    if (typeof value !== 'string') return value
-    const trimmed = value.trim()
-    return trimmed.length > 0 ? trimmed : undefined
-  }, z.string().min(1).optional()),
-})
+export const savingThrowEffectSchema = z
+  .object({
+    method: proseSavingThrowMethodPublishSchema,
+    targets: z.string().trim().min(1),
+    failure: z.string().trim().min(1),
+    success: z.preprocess((value) => {
+      if (typeof value !== 'string') return value
+      const trimmed = value.trim()
+      return trimmed.length > 0 ? trimmed : undefined
+    }, z.string().min(1).optional()),
+  })
+  .strict()
+  .superRefine(refinePublishedProseSavingThrow)
 
 export type SavingThrowEffect = z.infer<typeof savingThrowEffectSchema>
 
 const draftCastingAbilitySchema = draftCastingAbilityInnerSchema
 
 /** In-progress authoring. Fields stay optional until publish. */
-export const savingThrowEffectDraftSchema = z.object({
-  ability: abilitySchema.optional(),
-  dcSource: z
-    .object({
-      kind: z.enum(['fixed', 'spellcasting']).optional(),
-      dc: fixedSaveDcSchema.optional(),
-      castingAbility: draftCastingAbilitySchema.optional(),
-    })
-    .optional(),
-  targets: z.string().optional(),
-  failure: z.string().optional(),
-  success: z.string().optional(),
-})
+export const savingThrowEffectDraftSchema = z
+  .object({
+    method: proseSavingThrowMethodDraftSchema.optional(),
+    targets: z.string().optional(),
+    failure: z.string().optional(),
+    success: z.string().optional(),
+  })
+  .strict()
 
 export type SavingThrowEffectDraft = z.infer<typeof savingThrowEffectDraftSchema>
 
@@ -116,6 +173,12 @@ function dcSourceStarted(value: unknown): boolean {
   return Boolean(source.kind || source.dc != null || source.castingAbility != null)
 }
 
+function methodStarted(value: unknown): boolean {
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) return false
+  const method = value as Record<string, unknown>
+  return Boolean(method.kind || method.ability || dcSourceStarted(method.dcSource))
+}
+
 /**
  * Drops a saving throw that has no authored content. A partial draft is kept.
  * Blank success is omitted.
@@ -127,8 +190,7 @@ export function omitEmptySavingThrow(value: unknown): unknown {
   if (success) record.success = success
   else delete record.success
   const hasContent =
-    Boolean(record.ability) ||
-    dcSourceStarted(record.dcSource) ||
+    methodStarted(record.method) ||
     Boolean(trimmedText(record.targets)) ||
     Boolean(trimmedText(record.failure)) ||
     Boolean(success)

@@ -282,4 +282,49 @@ describe('formatConfigurableCreatureTrait', () => {
     expect(result?.sentence).toContain('31 (9d6) Fire damage plus 31 (9d6) Force damage')
     expect(result?.sentence).toContain('Failure or Success: If it dies outside the Abyss')
   })
+
+  it('formats fear aura with method-derived wisdom DC', () => {
+    const result = formatConfigurableCreatureTrait(subject, {
+      definitionId: 'fear-aura',
+      emanationFeet: 20,
+      method: {
+        kind: 'saving-throw',
+        ability: 'wis',
+        dcSource: { kind: 'fixed', dc: 21 },
+      },
+    })
+    expect(result?.sentence).toBe(
+      "The iron golem emanates an aura in a 20-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC 21, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this creature's aura for 24 hours.",
+    )
+  })
+
+  it('formats stench with and without success immunity', () => {
+    const withImmunity = formatConfigurableCreatureTrait(subject, {
+      definitionId: 'stench',
+      radius: 5,
+      successImmunity: true,
+      method: {
+        kind: 'saving-throw',
+        ability: 'con',
+        dcSource: { kind: 'fixed', dc: 10 },
+      },
+    })
+    expect(withImmunity?.sentence).toBe(
+      "Constitution Saving Throw: DC 10, any creature that starts its turn in a 5-foot Emanation originating from the iron golem. Failure: The target has the Poisoned condition until the start of its next turn. Success: The target is immune to this creature's Stench for 24 hours.",
+    )
+
+    const withoutImmunity = formatConfigurableCreatureTrait(subject, {
+      definitionId: 'stench',
+      radius: 5,
+      successImmunity: false,
+      method: {
+        kind: 'saving-throw',
+        ability: 'con',
+        dcSource: { kind: 'fixed', dc: 10 },
+      },
+    })
+    expect(withoutImmunity?.sentence).toBe(
+      'Constitution Saving Throw: DC 10, any creature that starts its turn in a 5-foot Emanation originating from the iron golem. Failure: The target has the Poisoned condition until the start of its next turn.',
+    )
+  })
 })

@@ -1,13 +1,10 @@
 /* eslint-disable react-refresh/only-export-components -- group builder and shared copy share module */
+import { DEFAULT_FIXED_SAVE_DC } from '@rpg/contracts'
 import type { GroupConfig } from '@rpg/ui/form'
 import type { ReactNode } from 'react'
 
-import { buildSavingThrowDcSourceKindOptions } from './ability-source-kind-field'
-import { fixedSaveDcField, fixedSaveDcVisibleWhen } from './fixed-save-dc-field'
-import { saveAbilityField } from './save-ability-field'
-import { spellcastingDcSlotField } from './spellcasting-dc-slot-field'
+import { proseSaveConfigurationFields } from './prose-save-configuration-fields'
 import {
-  SAVING_THROW_DC_SOURCE_LABEL,
   SAVING_THROW_FAILURE_PLACEHOLDER,
   SAVING_THROW_SECTION_LEGEND,
   SAVING_THROW_SUCCESS_PLACEHOLDER,
@@ -25,11 +22,12 @@ export {
   SAVING_THROW_SECTION_LEGEND,
 } from './saving-throw-field-copy'
 
-const DC_SOURCE_KIND_FIELD = 'savingThrow.dcSource.kind'
+const PROSE_SAVE_METHOD_PREFIX = 'savingThrow.method'
 
 /** Shared optional saving-throw group. Callers pass the spellcasting ability control. */
 export function savingThrowFieldGroup(input: {
   renderCastingAbility: () => ReactNode
+  currentActionId?: string
 }): GroupConfig {
   return {
     kind: 'group',
@@ -43,31 +41,19 @@ export function savingThrowFieldGroup(input: {
         description: 'This will clear the saving throw you entered.',
         confirmLabel: 'Remove',
       },
+      seedWhen: () => ({
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: { kind: 'fixed', dc: DEFAULT_FIXED_SAVE_DC },
+        },
+      }),
     },
     fields: [
-      {
-        kind: 'row',
-        fields: [
-          saveAbilityField({ name: 'savingThrow.ability' }),
-          {
-            type: 'select',
-            name: DC_SOURCE_KIND_FIELD,
-            label: SAVING_THROW_DC_SOURCE_LABEL,
-            placeholder: 'Choose',
-            width: '1/2',
-            required: true,
-            options: buildSavingThrowDcSourceKindOptions(),
-          },
-        ],
-      },
-      fixedSaveDcField({
-        name: 'savingThrow.dcSource.dc',
-        visibility: fixedSaveDcVisibleWhen(DC_SOURCE_KIND_FIELD),
-      }),
-      spellcastingDcSlotField({
-        slotName: 'savingThrow.dcSource.castingAbility',
-        dcSourceKindFieldName: DC_SOURCE_KIND_FIELD,
-        render: input.renderCastingAbility,
+      proseSaveConfigurationFields({
+        methodPrefix: PROSE_SAVE_METHOD_PREFIX,
+        currentActionId: input.currentActionId ?? '',
+        renderCastingAbility: input.renderCastingAbility,
       }),
       {
         type: 'textarea',

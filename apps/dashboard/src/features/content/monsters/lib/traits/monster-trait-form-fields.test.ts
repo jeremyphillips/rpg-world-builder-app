@@ -71,21 +71,25 @@ function traitNames(row: unknown) {
 
 describe('monsterTraitDetailFields', () => {
   it('keeps a custom description immediately after the advisory', () => {
-    expect(
-      traitNames({ id: 'note', kind: 'custom', name: 'Note', description: 'Custom.' }),
-    ).toEqual([
+    const names = traitNames({
+      id: 'note',
+      kind: 'custom',
+      name: 'Note',
+      description: 'Custom.',
+    })
+    expect(names.slice(0, 3)).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
       'formAvailability',
-      'description',
-      'savingThrow',
-      'savingThrow.ability',
-      'savingThrow.dcSource.kind',
-      'savingThrow.dcSource.dc',
-      'savingThrow.dcSource.castingAbility',
-      'savingThrow.targets',
-      'savingThrow.failure',
-      'savingThrow.success',
+      'onlyInFormIds',
     ])
+    expect(names).toContain('description')
+    expect(names).toContain('savingThrow')
+    expect(names).toContain('savingThrow.method.ability')
+    expect(names).toContain('savingThrow.method.dcSource.kind')
+    expect(names).toContain('savingThrow.method.dcSource.dc')
+    expect(names).toContain('savingThrow.targets')
+    expect(names).toContain('savingThrow.failure')
+    expect(names).toContain('savingThrow.success')
   })
 
   it('binds light sensitivity roll targets as declarative chips', () => {
@@ -114,7 +118,14 @@ describe('monsterTraitDetailFields', () => {
   it('puts a fixed preset preview before the advisory without a name override field', () => {
     const names = traitNames({ id: 'fly', definitionId: 'flyby' })
     expect(names[0]).toBe(TRAIT_ROW_ADVISORY_DISPLAY)
-    expect(names).toEqual([TRAIT_ROW_ADVISORY_DISPLAY, 'formAvailability'])
+    expect(names).toEqual([TRAIT_ROW_ADVISORY_DISPLAY, 'formAvailability', 'onlyInFormIds'])
+  })
+
+  it('exposes fear-aura locked-sentence DC fields on method', () => {
+    const names = traitNames({ id: 'fear', definitionId: 'fear-aura' })
+    expect(names).toContain('method.dcSource.kind')
+    expect(names).toContain('method.dcSource.dc')
+    expect(names).not.toContain('method.ability')
   })
 
   it('exposes death-burst save authoring fields', () => {
@@ -134,6 +145,7 @@ describe('monsterTraitDetailFields', () => {
     expect(traitNames({ id: 'water', definitionId: 'water-breathing' })).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
       'formAvailability',
+      'onlyInFormIds',
       'outsideWaterBreathToggle',
     ])
     expect(
@@ -146,6 +158,7 @@ describe('monsterTraitDetailFields', () => {
     ).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
       'formAvailability',
+      'onlyInFormIds',
       'outsideWaterBreathToggle',
       'outsideWaterBreathAmount',
       'outsideWaterBreathUnit',

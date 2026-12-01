@@ -42,7 +42,7 @@ export const MONSTER_TRAIT_ITEM_NOUN = defineMasterDetailItemNoun({
 export function monsterTraitItemFields(input?: {
   sharedCastingOptions?: { value: string; label: string }[]
 }): FormItem[] {
-  const castingName = 'savingThrow.dcSource.castingAbility'
+  const castingName = 'savingThrow.method.dcSource.castingAbility'
   void input?.sharedCastingOptions
   return [
     {

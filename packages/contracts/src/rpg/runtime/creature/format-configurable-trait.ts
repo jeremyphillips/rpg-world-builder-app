@@ -1,4 +1,6 @@
 import type { EffectResolution } from '../../content/lib/resolution/schema'
+import { SAVE_DC_MAX } from '../../content/lib/saving-throw/schema'
+import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
 import { resolveSaveDc } from './resolve-save-dc'
 import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/format-target-composition'
 import { completeAreaGeometry, formatAreaGeometry } from '../../primitives/area-geometry'
@@ -63,7 +65,11 @@ export type CreatureTraitFormatRow = {
   creatorDistanceFeet?: number
   persuasionDc?: number
   element?: 'air' | 'fire'
-  dc?: number
+  method?: {
+    kind?: string
+    ability?: string
+    dcSource?: { kind?: string; dc?: number }
+  }
   successImmunity?: boolean
   submersionCount?: number
   submersionUnit?: CreatureTraitDurationUnit
@@ -459,13 +465,21 @@ function formatDeathBurst(
   return { sentence: joinStatBlockProseParagraph(segments) }
 }
 
+function resolveTraitLockedSentenceSaveDc(trait: CreatureTraitFormatRow): number | undefined {
+  const method = trait.method
+  if (method?.kind !== 'saving-throw' || !method.dcSource) return undefined
+  const resolved = resolveSaveDc(method.dcSource as SaveMethodDcSource, {})
+  return resolved?.status === 'resolved' ? resolved.value : undefined
+}
+
 function formatFearAura(
   subject: string,
   trait: CreatureTraitFormatRow,
 ): FormattedTrait | undefined {
-  if (!isPositiveInt(trait.emanationFeet) || !isPositiveInt(trait.dc)) return undefined
+  const dc = resolveTraitLockedSentenceSaveDc(trait)
+  if (!isPositiveInt(trait.emanationFeet) || dc === undefined) return undefined
   return {
-    sentence: `${capitalSubject(subject)} emanates an aura in a ${trait.emanationFeet}-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC ${trait.dc}, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this creature's aura for 24 hours.`,
+    sentence: `${capitalSubject(subject)} emanates an aura in a ${trait.emanationFeet}-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC ${dc}, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this creature's aura for 24 hours.`,
   }
 }
 
@@ -487,13 +501,14 @@ function formatElementalRestoration(
 }
 
 function formatStench(subject: string, trait: CreatureTraitFormatRow): FormattedTrait | undefined {
-  if (!isPositiveInt(trait.dc) || trait.dc > 30 || !isPositiveInt(trait.radius)) return undefined
+  const dc = resolveTraitLockedSentenceSaveDc(trait)
+  if (dc === undefined || dc > SAVE_DC_MAX || !isPositiveInt(trait.radius)) return undefined
   const immunity =
     trait.successImmunity === true
       ? " Success: The target is immune to this creature's Stench for 24 hours."
       : ''
   return {
-    sentence: `Constitution Saving Throw: DC ${trait.dc}, any creature that starts its turn in a ${trait.radius}-foot Emanation originating from ${subject}. Failure: The target has the Poisoned condition until the start of its next turn.${immunity}`,
+    sentence: `Constitution Saving Throw: DC ${dc}, any creature that starts its turn in a ${trait.radius}-foot Emanation originating from ${subject}. Failure: The target has the Poisoned condition until the start of its next turn.${immunity}`,
   }
 }
 

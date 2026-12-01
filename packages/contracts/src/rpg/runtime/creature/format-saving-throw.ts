@@ -1,5 +1,8 @@
-import type { SavingThrowDcSource } from '../../content/lib/saving-throw/schema'
+import type { SaveMethodDcSource, SavingThrowEffect } from '../../content/lib/saving-throw/schema'
+import type { Ability } from '../../vocab/ability'
+import { getAbilityLabel } from '../../vocab/ability'
 import { getResolutionOutcomeResultStatBlockLead } from '../../vocab/resolution'
+import { resolveSaveDc, type SaveDcContext } from './resolve-save-dc'
 import {
   joinStatBlockProsePlainText,
   statBlockOutcomeLead,
@@ -16,9 +19,22 @@ function ensurePeriod(text: string): string {
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`
 }
 
-/** Fixed number, or the spellcasting DC from `abilitySaveDc`. Does not store the result. */
+/** Resolves a published prose saving throw DC from the canonical method. */
+export function resolveProseSavingThrowDcFromMethod(
+  dcSource: SaveMethodDcSource | undefined,
+  context: SaveDcContext,
+): number | undefined {
+  if (!dcSource) return undefined
+  const result = resolveSaveDc(dcSource, context)
+  return result?.status === 'resolved' ? result.value : undefined
+}
+
+/**
+ * @deprecated Use `resolveProseSavingThrowDcFromMethod` with `effect.method.dcSource`.
+ * Legacy fixed/spellcasting-only helper kept until spell closure deletes it.
+ */
 export function resolveProseSavingThrowDc(args: {
-  source: SavingThrowDcSource
+  source: Extract<SaveMethodDcSource, { kind: 'fixed' | 'spellcasting' }>
   spellcastingAbilityScore?: number
   proficiencyBonus: number | undefined
 }): number | undefined {
@@ -26,6 +42,23 @@ export function resolveProseSavingThrowDc(args: {
   if (args.spellcastingAbilityScore === undefined) return undefined
   if (args.proficiencyBonus === undefined) return undefined
   return abilitySaveDc(args.spellcastingAbilityScore, args.proficiencyBonus)
+}
+
+export function formatProseSavingThrowClauses(
+  effect: SavingThrowEffect,
+  context: SaveDcContext,
+): StatBlockProse | undefined {
+  const method = effect.method
+  if (method.kind !== 'saving-throw' || !method.ability) return undefined
+  if (!effect.targets.trim() || !effect.failure.trim()) return undefined
+  const dc = resolveProseSavingThrowDcFromMethod(method.dcSource, context)
+  return formatSavingThrowClausesProse({
+    abilityLabel: getAbilityLabel(method.ability as Ability),
+    dc,
+    targets: effect.targets,
+    failure: effect.failure,
+    success: effect.success,
+  })
 }
 
 /** Structured stat-block saving throw paragraph for presentation. */

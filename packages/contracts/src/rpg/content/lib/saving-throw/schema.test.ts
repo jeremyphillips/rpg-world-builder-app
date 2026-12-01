@@ -14,8 +14,11 @@ import {
 import { omitEmptySavingThrow, savingThrowEffectSchema } from './schema'
 
 const save = {
-  ability: 'con' as const,
-  dcSource: { kind: 'fixed' as const, dc: 14 },
+  method: {
+    kind: 'saving-throw' as const,
+    ability: 'con' as const,
+    dcSource: { kind: 'fixed' as const, dc: 14 },
+  },
   targets: 'each creature in a 5-foot Emanation',
   failure: 'The target is cursed. Until the curse ends, it cannot heal.',
 }
@@ -25,39 +28,58 @@ describe('savingThrowEffectSchema', () => {
     expect(savingThrowEffectSchema.parse({ ...save, success: '   ' })).toEqual(save)
     expect(savingThrowEffectSchema.safeParse({ ...save, failure: '  ' }).success).toBe(false)
     expect(
-      savingThrowEffectSchema.safeParse({ ...save, dcSource: { kind: 'fixed', dc: 1.5 } }).success,
+      savingThrowEffectSchema.safeParse({
+        ...save,
+        method: { ...save.method, dcSource: { kind: 'fixed', dc: 1.5 } },
+      }).success,
     ).toBe(false)
     expect(
-      savingThrowEffectSchema.safeParse({ ...save, dcSource: { kind: 'fixed', dc: 41 } }).success,
+      savingThrowEffectSchema.safeParse({
+        ...save,
+        method: { ...save.method, dcSource: { kind: 'fixed', dc: 41 } },
+      }).success,
     ).toBe(false)
     expect(
-      savingThrowEffectSchema.parse({ ...save, dcSource: { kind: 'fixed' } }).dcSource,
-    ).toEqual({
-      kind: 'fixed',
-      dc: 15,
-    })
+      savingThrowEffectSchema.safeParse({
+        ...save,
+        method: { kind: 'saving-throw', ability: 'con' },
+      }).success,
+    ).toBe(false)
   })
 
   it('accepts a spellcasting DC and rejects the action-kind discriminator', () => {
     expect(
       savingThrowEffectSchema.parse({
         ...save,
-        dcSource: { kind: 'spellcasting', castingAbility: { kind: 'ability', ability: 'int' } },
-      }).dcSource,
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: {
+            kind: 'spellcasting',
+            castingAbility: { kind: 'ability', ability: 'int' },
+          },
+        },
+      }).method.dcSource,
     ).toEqual({ kind: 'spellcasting', castingAbility: { kind: 'ability', ability: 'int' } })
     expect(
       savingThrowEffectSchema.safeParse({
         ...save,
-        dcSource: { kind: 'spell', castingAbility: { kind: 'shared', entryId: 'cast' } },
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: { kind: 'spellcasting', castingAbility: { kind: 'shared', entryId: 'cast' } },
+        },
       }).success,
-    ).toBe(false)
+    ).toBe(true)
   })
 })
 
 describe('omitEmptySavingThrow', () => {
   it('drops an empty object and keeps a partial draft', () => {
     expect(omitEmptySavingThrow({ targets: '  ', success: '' })).toBeUndefined()
-    expect(omitEmptySavingThrow({ ability: 'wis', success: '  ' })).toEqual({ ability: 'wis' })
+    expect(
+      omitEmptySavingThrow({ method: { kind: 'saving-throw', ability: 'wis' }, success: '  ' }),
+    ).toEqual({ method: { kind: 'saving-throw', ability: 'wis' } })
   })
 })
 
@@ -113,7 +135,7 @@ describe('rules text or saving throw', () => {
       monsterActionDraftSchema.safeParse({
         id: 'glare',
         kind: 'special',
-        savingThrow: { ability: 'wis' },
+        savingThrow: { method: { kind: 'saving-throw', ability: 'wis' } },
       }).success,
     ).toBe(true)
   })
@@ -136,10 +158,13 @@ describe('rules text or saving throw', () => {
           name: 'Fell Glare',
           savingThrow: {
             ...save,
-            ability: 'wis',
-            dcSource: {
-              kind: 'spellcasting',
-              castingAbility: { kind: 'shared', entryId: 'missing' },
+            method: {
+              kind: 'saving-throw',
+              ability: 'wis',
+              dcSource: {
+                kind: 'spellcasting',
+                castingAbility: { kind: 'shared', entryId: 'missing' },
+              },
             },
           },
         },

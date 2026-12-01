@@ -34,7 +34,10 @@ type SpellEntryLike = {
     }
   }
   savingThrow?: {
-    dcSource?: { kind?: string; castingAbility?: { kind?: string; entryId?: string } }
+    method?: {
+      kind?: string
+      dcSource?: { kind?: string; castingAbility?: { kind?: string; entryId?: string } }
+    }
   }
   spells?: readonly { spellId?: string; castAtLevel?: number; limitedUse?: unknown }[]
 }
@@ -241,8 +244,8 @@ function refineNestedSpellSource(
           }
         : action.kind === 'special'
           ? {
-              path: ['savingThrow', 'dcSource'],
-              entryId: nestedSharedEntryId(action.savingThrow?.dcSource),
+              path: ['savingThrow', 'method', 'dcSource'],
+              entryId: nestedSharedEntryId(action.savingThrow?.method?.dcSource),
             }
           : undefined
   if (!nested?.entryId) return

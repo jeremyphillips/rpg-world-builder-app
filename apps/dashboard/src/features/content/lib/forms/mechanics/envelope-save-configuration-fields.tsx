@@ -1,7 +1,10 @@
 import type { FormItem } from '@rpg/ui/form'
+import type { ReactNode } from 'react'
 
 import { saveAbilityField } from './save-ability-field'
 import { abilitySourceKindDependent } from './ability-source-dependent-field'
+import { buildSaveMethodDcSourceKindOptions } from './ability-source-kind-field'
+import { fixedSaveDcField, fixedSaveDcVisibleWhen } from './fixed-save-dc-field'
 import {
   SAVING_THROW_CONFIGURATION_LEGEND,
   SAVING_THROW_DC_SOURCE_LABEL,
@@ -18,39 +21,55 @@ export function envelopeSaveDcDependent(input: {
   currentActionId: string
   abilityLabel?: string
   proficiencyLabel?: string
-}): FormItem {
+  renderCastingAbility?: (options: { currentActionId: string; name: string }) => ReactNode
+}): FormItem[] {
   const abilityLabel = input.abilityLabel ?? MONSTER_SAVE_DC_ABILITY_LABEL
   const proficiencyLabel = input.proficiencyLabel ?? MONSTER_SAVE_DC_PROFICIENCY_LABEL
-  return abilitySourceKindDependent({
-    source: { prefix: `${input.methodPrefix}.dcSource`, role: 'save-dc' },
-    context: { kind: 'challenge-rating' },
-    casting: { currentActionId: input.currentActionId, hint: SAVING_THROW_SPELLCASTING_HINT },
-    controllerLabel: SAVING_THROW_DC_SOURCE_LABEL,
-    required: { controller: true },
-    abilityField: {
-      label: abilityLabel,
-      width: 'full',
-      required: true,
-    },
-    abilityFields: [
-      {
-        type: 'switch',
-        name: `${input.methodPrefix}.dcSource.proficient`,
-        label: proficiencyLabel,
-        labelPosition: 'inline',
+  const dcSourceKindField = `${input.methodPrefix}.dcSource.kind`
+  return [
+    abilitySourceKindDependent({
+      source: { prefix: `${input.methodPrefix}.dcSource`, role: 'save-dc' },
+      context: { kind: 'challenge-rating' },
+      casting: { currentActionId: input.currentActionId, hint: SAVING_THROW_SPELLCASTING_HINT },
+      controllerLabel: SAVING_THROW_DC_SOURCE_LABEL,
+      required: { controller: true },
+      sourceOptions: buildSaveMethodDcSourceKindOptions(),
+      abilityField: {
+        label: abilityLabel,
         width: 'full',
+        required: true,
       },
-    ],
-    renderCastingAbility: ({ casting, role }) => (
-      <MonsterActionCastingAbilityField
-        name={`${input.methodPrefix}.dcSource.castingAbility`}
-        currentActionId={casting.currentActionId}
-        required
-        hint={casting.hint}
-        preview={role}
-      />
-    ),
-  })
+      abilityFields: [
+        {
+          type: 'switch',
+          name: `${input.methodPrefix}.dcSource.proficient`,
+          label: proficiencyLabel,
+          labelPosition: 'inline',
+          width: 'full',
+        },
+      ],
+      renderCastingAbility: ({ casting, role }) =>
+        input.renderCastingAbility ? (
+          input.renderCastingAbility({
+            currentActionId: casting.currentActionId,
+            name: `${input.methodPrefix}.dcSource.castingAbility`,
+          })
+        ) : (
+          <MonsterActionCastingAbilityField
+            name={`${input.methodPrefix}.dcSource.castingAbility`}
+            currentActionId={casting.currentActionId}
+            required
+            hint={casting.hint}
+            preview={role}
+          />
+        ),
+    }),
+    fixedSaveDcField({
+      name: `${input.methodPrefix}.dcSource.dc`,
+      visibility: fixedSaveDcVisibleWhen(dcSourceKindField),
+      required: true,
+    }),
+  ]
 }
 
 export function envelopeSaveConfigurationFields(input: {
@@ -64,7 +83,7 @@ export function envelopeSaveConfigurationFields(input: {
     separator: 'subtle',
     fields: [
       saveAbilityField({ name: `${input.methodPrefix}.ability`, width: 'full' }),
-      envelopeSaveDcDependent({
+      ...envelopeSaveDcDependent({
         methodPrefix: input.methodPrefix,
         currentActionId: input.currentActionId,
       }),

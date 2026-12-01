@@ -28,4 +28,20 @@ export function registerSaveMechanicalDescriptors(): void {
     bindingPrefix: 'save',
     subjectNoun: 'creature',
   })
+  registerSaveMechanicalDescriptor({
+    namespace: 'creature-trait',
+    definitionId: 'fear-aura',
+    presentation: 'locked-sentence',
+    targeting: 'segmented',
+    bindingPrefix: 'save',
+    subjectNoun: 'creature',
+  })
+  registerSaveMechanicalDescriptor({
+    namespace: 'creature-trait',
+    definitionId: 'stench',
+    presentation: 'locked-sentence',
+    targeting: 'segmented',
+    bindingPrefix: 'save',
+    subjectNoun: 'creature',
+  })
 }

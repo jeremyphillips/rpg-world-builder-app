@@ -22,6 +22,7 @@ import {
 import { rollValueFieldConfigs } from '../../../lib/forms/mechanics/roll-value-fields'
 
 import { traitPresetSaveAuthoringFields } from '@/features/content/lib/creature-traits/trait-preset-save-authoring-fields'
+import { lockedSentenceSaveDcFields } from '@/features/content/lib/forms/mechanics/locked-sentence-save-dc-fields'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import {
@@ -374,16 +375,7 @@ function waveTwoTraitFields(
       ]
     case 'stench':
       return [
-        {
-          type: 'number',
-          name: 'dc',
-          label: 'Save DC',
-          required: true,
-          min: SAVE_DC_MIN,
-          max: SAVE_DC_MAX,
-          defaultValue: DEFAULT_FIXED_SAVE_DC,
-          digits: 2,
-        },
+        ...lockedSentenceSaveDcFields({ methodPrefix: 'method' }),
         distanceJoinedPairField({
           amountName: 'radius',
           label: 'Emanation radius',
@@ -541,16 +533,7 @@ function waveTwoTraitFields(
           required: true,
           digits: 2,
         }),
-        {
-          type: 'number',
-          name: 'dc',
-          label: 'Save DC',
-          required: true,
-          min: SAVE_DC_MIN,
-          max: SAVE_DC_MAX,
-          defaultValue: 21,
-          digits: 2,
-        },
+        ...lockedSentenceSaveDcFields({ methodPrefix: 'method' }),
       ]
     default:
       return []

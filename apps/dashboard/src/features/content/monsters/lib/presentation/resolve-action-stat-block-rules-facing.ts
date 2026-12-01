@@ -15,7 +15,6 @@ import {
   formatMonsterTakeActions,
   formatMonsterTeleport,
   formatOnceUntilNextTurnSentence,
-  getAbilityLabel,
   isMonsterActionAttackKind,
   monsterActionSectionRows,
   monsterHasFormRestrictions,
@@ -23,7 +22,7 @@ import {
   monsterRichTextIsEmpty,
   resolveMonsterActionIdentity,
   resolveMonsterDraftAttackEntry,
-  resolveProseSavingThrowDc,
+  formatProseSavingThrowClauses,
   type CastingAbility,
   type DerivedMonsterAttackLine,
   type DerivedMonsterStatBlock,
@@ -38,7 +37,6 @@ import {
   type MonsterReferencedSpell,
   formatMonsterMultiattackResult,
   formatOnceUntilNextTurnProse,
-  formatSavingThrowClausesProse,
   joinStatBlockProsePlainText,
   monsterAttackActionPartsToProse,
   monsterAttackActionSentenceParts,
@@ -196,21 +194,16 @@ export function proseSavingThrowProse(
   effect: SavingThrowEffect | undefined,
   derived: ActionFacingStats | null | undefined,
 ): StatBlockProse | undefined {
-  if (!effect?.ability || !effect.targets.trim() || !effect.failure.trim()) return undefined
-  const dc = resolveProseSavingThrowDc({
-    source: effect.dcSource,
+  if (!effect?.method) return undefined
+  const method = effect.method
+  const dcSource = method.kind === 'saving-throw' ? method.dcSource : undefined
+  return formatProseSavingThrowClauses(effect, {
+    abilityScores: monster.abilityScores,
     proficiencyBonus: proficiencyBonusForDisplay(monster, derived),
     spellcastingAbilityScore:
-      effect.dcSource.kind === 'spellcasting'
-        ? spellcastingAbilityScore(monster, effect.dcSource.castingAbility)
+      dcSource?.kind === 'spellcasting'
+        ? spellcastingAbilityScore(monster, dcSource.castingAbility)
         : undefined,
-  })
-  return formatSavingThrowClausesProse({
-    abilityLabel: getAbilityLabel(effect.ability),
-    dc,
-    targets: effect.targets,
-    failure: effect.failure,
-    success: effect.success,
   })
 }
 

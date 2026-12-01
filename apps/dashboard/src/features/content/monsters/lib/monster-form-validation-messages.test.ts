@@ -313,7 +313,17 @@ describe('monster publish validation messages', () => {
       [
         { id: 'custom', kind: 'custom', name: 'Custom', description: '<p><br></p>' },
         { id: 'light', definitionId: 'illumination' },
-        { id: 'reek', definitionId: 'stench', dc: 0 },
+        {
+          id: 'reek',
+          definitionId: 'stench',
+          method: {
+            kind: 'saving-throw',
+            ability: 'con',
+            dcSource: { kind: 'fixed', dc: 0 },
+          },
+          radius: 5,
+          successImmunity: false,
+        },
         { id: 'mimic', definitionId: 'mimicry' },
         { id: 'elemental', definitionId: 'elemental-form' },
         {
@@ -326,8 +336,7 @@ describe('monster publish validation messages', () => {
     )
     expect(messageAt(traits, 'traits.0.description')).toBe('Enter rules text or a saving throw.')
     expect(messageAt(traits, 'traits.1.radius')).toBe('Bright radius is required.')
-    expect(messageAt(traits, 'traits.2.dc')).toBe('Save DC must be at least 1.')
-    expect(messageAt(traits, 'traits.2.radius')).toBe('Emanation radius is required.')
+    expect(messageAt(traits, 'traits.2.method.dcSource.dc')).toBe('Save DC must be at least 1.')
     expect(messageAt(traits, 'traits.3.sounds')).toBe('Choose which sounds it can mimic.')
     expect(messageAt(traits, 'traits.4.space')).toBe('Choose a space.')
     expect(messageAt(traits, 'traits.5.config.uses.normal')).toBe('Uses is required.')

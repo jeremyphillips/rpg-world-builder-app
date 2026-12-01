@@ -439,9 +439,10 @@ export function monsterActionMechanicFields(input: {
     action.kind === 'special'
       ? [
           savingThrowFieldGroup({
+            currentActionId: action.id,
             renderCastingAbility: () => (
               <MonsterActionCastingAbilityField
-                name={`${namePrefix}.savingThrow.dcSource.castingAbility`}
+                name={`${namePrefix}.savingThrow.method.dcSource.castingAbility`}
                 currentActionId={action.id}
                 required={false}
                 hint={SAVING_THROW_SPELLCASTING_HINT}

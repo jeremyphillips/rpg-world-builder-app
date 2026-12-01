@@ -1,7 +1,9 @@
 import {
   COMPUTED_ABILITY_SOURCE_KIND_IDS,
   getComputedAbilitySourceKindLabel,
+  SAVE_METHOD_DC_SOURCE_KIND_IDS,
   SAVING_THROW_DC_SOURCE_KIND_IDS,
+  getSaveMethodDcSourceKindLabel,
   getSavingThrowDcSourceKindLabel,
 } from '@rpg/contracts'
 import type {
@@ -24,6 +26,14 @@ export function buildSavingThrowDcSourceKindOptions(): FieldOption[] {
   return SAVING_THROW_DC_SOURCE_KIND_IDS.map((kind) => ({
     value: kind,
     label: getSavingThrowDcSourceKindLabel(kind),
+  }))
+}
+
+/** Canonical save method DC source kinds on `method.dcSource`. */
+export function buildSaveMethodDcSourceKindOptions(): FieldOption[] {
+  return SAVE_METHOD_DC_SOURCE_KIND_IDS.map((kind) => ({
+    value: kind,
+    label: getSaveMethodDcSourceKindLabel(kind),
   }))
 }
 

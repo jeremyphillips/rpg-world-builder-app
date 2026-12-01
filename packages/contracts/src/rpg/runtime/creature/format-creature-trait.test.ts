@@ -169,7 +169,15 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Pit Fiend'),
-        trait: { definitionId: 'fear-aura', emanationFeet: 20, dc: 21 },
+        trait: {
+          definitionId: 'fear-aura',
+          emanationFeet: 20,
+          method: {
+            kind: 'saving-throw',
+            ability: 'wis',
+            dcSource: { kind: 'fixed', dc: 21 },
+          },
+        },
       })?.sentence,
     ).toContain("this creature's aura for 24 hours")
   })
@@ -406,11 +414,30 @@ describe('formatCreatureTrait', () => {
     expect(
       formatCreatureTrait({
         subject: formatMonsterStatBlockSubject('Ghast'),
-        trait: { definitionId: 'stench', dc: 10, radius: 5, successImmunity: true },
+        trait: {
+          definitionId: 'stench',
+          method: {
+            kind: 'saving-throw',
+            ability: 'con',
+            dcSource: { kind: 'fixed', dc: 10 },
+          },
+          radius: 5,
+          successImmunity: true,
+        },
       })?.sentence,
     ).toContain("this creature's Stench for 24 hours")
     expect(
-      formatCreatureTrait({ subject: boar, trait: { definitionId: 'stench', dc: 10 } }),
+      formatCreatureTrait({
+        subject: boar,
+        trait: {
+          definitionId: 'stench',
+          method: {
+            kind: 'saving-throw',
+            ability: 'con',
+            dcSource: { kind: 'fixed', dc: 10 },
+          },
+        },
+      }),
     ).toBeUndefined()
   })
 })

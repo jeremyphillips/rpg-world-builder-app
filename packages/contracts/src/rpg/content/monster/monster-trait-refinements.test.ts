@@ -197,14 +197,36 @@ describe('monster trait refinements', () => {
       createMonsterInputSchema.safeParse({
         slug: 'dc',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'stench', definitionId: 'stench', dc: 41, radius: 5 }],
+        traits: [
+          {
+            id: 'stench',
+            definitionId: 'stench',
+            method: {
+              kind: 'saving-throw',
+              ability: 'con',
+              dcSource: { kind: 'fixed', dc: 41 },
+            },
+            radius: 5,
+          },
+        ],
       }).success,
     ).toBe(false)
     expect(
       createMonsterInputSchema.safeParse({
         slug: 'radius',
         ...MONSTER_TEST_BODY,
-        traits: [{ id: 'stench', definitionId: 'stench', dc: 10, radius: 4 }],
+        traits: [
+          {
+            id: 'stench',
+            definitionId: 'stench',
+            method: {
+              kind: 'saving-throw',
+              ability: 'con',
+              dcSource: { kind: 'fixed', dc: 10 },
+            },
+            radius: 4,
+          },
+        ],
       }).success,
     ).toBe(false)
   })
