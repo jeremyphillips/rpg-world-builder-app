@@ -33,10 +33,8 @@ export type CreatureTraitTemplateHost = 'species' | 'monster'
 // ---------------------------------------------------------------------------
 // Versioned creature trait templates. Assignments store `templateId` plus
 // config and display overrides. Mechanics are read from this registry.
-//
-// `formatName` is the human-facing feature label for lists and generic display
-// (no lair, no stat-block parenthetical). Monster stat-block headings for
-// Legendary Resistance use `formatLegendaryResistanceStatBlockTitle` instead.
+// Display names resolve through registered template identity and the
+// `resolveDerivedDisplayName` path; templates do not carry a `formatName` hook.
 // ---------------------------------------------------------------------------
 
 export const CREATURE_TRAIT_TEMPLATE_TERM = {

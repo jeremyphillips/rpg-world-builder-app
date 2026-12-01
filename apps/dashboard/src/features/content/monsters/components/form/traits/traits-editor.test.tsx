@@ -24,6 +24,40 @@ import { isAcquisitionFamilyOption } from '../../../../lib/acquisition'
 import { monsterTraitTemplateAcquisitionOptions } from '../../../lib/traits/monster-trait-acquisition'
 import { MonsterTraitsEditor } from './traits-editor'
 
+/** Mirrors `buttonDropdownFamilyOptionCountCopy` from `@rpg/ui` button-dropdown.lib. */
+function buttonDropdownFamilyOptionCountCopy(count: number): string {
+  return count === 1 ? '1 option' : `${count} options`
+}
+
+async function selectTraitFamilyChild(
+  user: ReturnType<typeof userEvent.setup>,
+  familyLabel: string,
+  optionCount: number,
+  childName: RegExp,
+) {
+  await user.click(
+    screen.getByRole('menuitem', {
+      name: `${familyLabel}, ${buttonDropdownFamilyOptionCountCopy(optionCount)}`,
+    }),
+  )
+  await user.click(screen.getByRole('menuitem', { name: childName }))
+}
+
+async function selectTraitFamilyCustomConfiguration(
+  user: ReturnType<typeof userEvent.setup>,
+  familyLabel: string,
+  optionCount: number,
+) {
+  await selectTraitFamilyChild(user, familyLabel, optionCount, /Custom configuration/i)
+}
+
+async function replaceDiceCount(user: ReturnType<typeof userEvent.setup>, count: string) {
+  const countField = await screen.findByLabelText('Number of dice')
+  await user.tripleClick(countField)
+  await user.keyboard(count)
+  await waitFor(() => expect(countField).toHaveValue(Number(count)))
+}
+
 function Host({
   values,
   formRef,
@@ -179,12 +213,13 @@ describe('MonsterTraitsEditor', () => {
     expect(screen.queryByRole('menuitem', { name: /^Truesight$/i })).not.toBeInTheDocument()
   })
 
-  it('finds damage absorption from the Fire Absorption alias', async () => {
+  it('finds the Fire Absorption preset from exact search terms', async () => {
     const user = userEvent.setup()
     render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
     await user.click(screen.getByRole('button', { name: 'Add' }))
     await user.type(screen.getByRole('searchbox', { name: 'Search traits…' }), 'Fire Absorption')
-    expect(screen.getByRole('menuitem', { name: /Damage Absorption/ })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Fire Absorption/i })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: /^Damage Absorption,/ })).not.toBeInTheDocument()
   })
 
   it('nests light-sensitivity presets under one family acquisition option', () => {
@@ -343,15 +378,13 @@ describe('MonsterTraitsEditor', () => {
     render(<Host formRef={formRef} />)
 
     await user.click(screen.getByRole('button', { name: 'Add' }))
-    await user.click(screen.getByRole('menuitem', { name: /Grapple Damage/ }))
+    await selectTraitFamilyCustomConfiguration(user, 'Grapple Damage', 2)
 
     let preview = screen.getByText('Preview').closest('.ui-panel')
     expect(preview).toBeInTheDocument()
     expect(preview).not.toHaveTextContent(/unsupported/i)
 
-    const countField = await screen.findByLabelText('Number of dice')
-    await user.clear(countField)
-    await user.type(countField, '2')
+    await replaceDiceCount(user, '2')
     await user.click(screen.getByRole('combobox', { name: 'Damage type' }))
     const damageTypeSearch = screen.getByRole('searchbox', { name: /search damage types/i })
     await user.type(damageTypeSearch, 'fire')
@@ -370,16 +403,10 @@ describe('MonsterTraitsEditor', () => {
     })
 
     await user.click(screen.getByRole('button', { name: 'Add' }))
-    await user.click(screen.getByRole('menuitem', { name: /Damage Absorption/ }))
+    await selectTraitFamilyChild(user, 'Damage Absorption', 4, /Fire Absorption/i)
 
     preview = screen.getByText('Preview').closest('.ui-panel')
     expect(preview).not.toHaveTextContent(/unsupported/i)
-
-    const damageTypeFields = screen.getAllByRole('combobox', { name: 'Damage type' })
-    await user.click(damageTypeFields.at(-1)!)
-    const fireSearch = screen.getByRole('searchbox', { name: /search damage types/i })
-    await user.type(fireSearch, 'fire')
-    await user.click(screen.getByRole('option', { name: 'Fire' }))
 
     await waitFor(() => {
       preview = screen.getByText('Preview').closest('.ui-panel')
@@ -603,7 +630,7 @@ describe('form value lifecycle (reproduce-mounted)', () => {
         definitionId: 'grapple-damage',
         relationships: ['grappling'],
         damageTypeId: 'fire',
-        damageRoll: { dice: { count: 2, faces: 8 as const } },
+        damageRoll: { dice: { count: 2 } },
       },
     ]
     const facing = resolveMonsterTraitDraftFacing({
@@ -633,11 +660,9 @@ describe('die size default commit (remediation)', () => {
     render(<Host formRef={formRef} formCtx={lifecycleFormCtx()} />)
 
     await user.click(screen.getByRole('button', { name: 'Add' }))
-    await user.click(screen.getByRole('menuitem', { name: /Grapple Damage/ }))
+    await selectTraitFamilyCustomConfiguration(user, 'Grapple Damage', 2)
 
-    const countField = await screen.findByLabelText('Number of dice')
-    await user.clear(countField)
-    await user.type(countField, '2')
+    await replaceDiceCount(user, '2')
     await user.click(screen.getByRole('combobox', { name: 'Damage type' }))
     await user.type(screen.getByRole('searchbox', { name: /search damage types/i }), 'fire')
     await user.click(screen.getByRole('option', { name: 'Fire' }))
