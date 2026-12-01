@@ -27,12 +27,29 @@ import {
   type ArrayConfig,
   type FieldChrome,
   type FieldOption,
+  type FieldSeparator,
   type FieldVisibility,
   type FormItem,
   type InlineSentenceFieldConfig,
+  type OptionalDisclosureConfig,
 } from '@rpg/ui/form'
 
 const REQUIREMENT_STAT_BLOCK_HINT = 'Optional restrictions on who can be targeted.'
+
+export type ResolutionRequirementsAuthoringOptions = {
+  label?: string
+  /** Pass `false` to omit the array legend hint. */
+  hint?: string | false
+  addRowLabel?: string
+  fieldChrome?: FieldChrome
+  /** Anonymous array inside an optional-disclosure group shell. */
+  anonymousArray?: boolean
+  optionalDisclosure?: Pick<
+    OptionalDisclosureConfig,
+    'addLabel' | 'removeLabel' | 'confirmBeforeClear'
+  >
+  trailingSeparator?: FieldSeparator
+}
 const TARGET_DEFAULT_COUNT = DEFAULT_RESOLUTION_TARGET.count
 const TARGET_DEFAULT_KIND = DEFAULT_RESOLUTION_TARGET.kind
 const TARGET_DEFAULT_DISTANCE_FT = DEFAULT_RESOLUTION_TARGET.proximity.distance.value
@@ -414,7 +431,7 @@ function targetSentenceField(
           label: getResolutionTargetKindNoun(kind),
         })),
         ariaLabel: 'Target kind',
-        width: 'lg',
+        width: 'auto',
         defaultValue: TARGET_DEFAULT_KIND,
         placeholder: TARGET_KIND_PLACEHOLDER,
       },
@@ -471,6 +488,41 @@ export function formatResolutionOccupantAuthoringPreview(
   return `Each ${phrase} in the area`
 }
 
+function requirementsDisclosureGateName(requirementsPath: string): string {
+  return `_requirementsDisclosure.${requirementsPath.replaceAll('.', '__')}`
+}
+
+function resolutionRequirementsShell(
+  requirementsPath: string,
+  requirementField: ArrayConfig,
+  presentation: ResolutionRequirementsAuthoringOptions,
+  visibility?: FieldVisibility,
+): FormItem {
+  const disclosure = presentation.optionalDisclosure
+  if (!disclosure) return requirementField
+
+  return {
+    kind: 'group',
+    name: requirementsDisclosureGateName(requirementsPath),
+    heading: { label: presentation.label ?? 'Target restrictions' },
+    headingScale: 'field',
+    visibility,
+    ...(presentation.trailingSeparator ? { separator: presentation.trailingSeparator } : {}),
+    optionalDisclosure: {
+      intent: 'add',
+      addLabel: disclosure.addLabel,
+      removeLabel: disclosure.removeLabel ?? 'Remove target restrictions',
+      watchPaths: [requirementsPath],
+      clearPaths: [requirementsPath],
+      expandWhenPopulated: true,
+      ...(disclosure.confirmBeforeClear
+        ? { confirmBeforeClear: disclosure.confirmBeforeClear }
+        : {}),
+    },
+    fields: [requirementField],
+  }
+}
+
 function requirementArray(
   requirementsPath: string,
   creatureTypeOptions: readonly FieldOption[],
@@ -478,10 +530,12 @@ function requirementArray(
   options?: {
     label?: string
     previewPath?: string
-    hint?: string
+    hint?: string | false
     fieldChrome?: FieldChrome
     watchTargetKind?: boolean
     fixedTargetKind?: ResolutionTargetKind
+    anonymousArray?: boolean
+    addRowLabel?: string
   },
 ): ArrayConfig {
   const labelFor = creatureTypeLabelFor(creatureTypeOptions)
@@ -493,14 +547,20 @@ function requirementArray(
   const field: ArrayConfig = {
     kind: 'array',
     name: requirementsPath,
-    heading: {
-      label: options?.label ?? 'Requirements',
-      hint: options?.hint ?? REQUIREMENT_STAT_BLOCK_HINT,
-    },
+    ...(options?.anonymousArray
+      ? {}
+      : {
+          heading: {
+            label: options?.label ?? 'Requirements',
+            ...(options?.hint === false
+              ? {}
+              : { hint: options?.hint ?? REQUIREMENT_STAT_BLOCK_HINT }),
+          },
+        }),
     ...(options?.fieldChrome ? { fieldChrome: options.fieldChrome } : {}),
     emptyState: 'none',
     addAction: {
-      label: 'Add a requirement',
+      label: options?.addRowLabel ?? 'Add a requirement',
       menu: attachRequirementMenuPresentation(buildResolutionRequirementAddMenu(), {
         watchTargetKind: options?.watchTargetKind,
         fixedTargetKind: options?.fixedTargetKind,
@@ -594,6 +654,31 @@ function requirementArray(
   return applyFieldVisibility(field, visibility)
 }
 
+function resolutionRequirementItems(
+  requirementsPath: string,
+  creatureTypeOptions: readonly FieldOption[],
+  visibility: FieldVisibility | undefined,
+  arrayOptions: {
+    watchTargetKind?: boolean
+    fixedTargetKind?: ResolutionTargetKind
+  },
+  presentation?: ResolutionRequirementsAuthoringOptions,
+): FormItem[] {
+  const requirementField = requirementArray(requirementsPath, creatureTypeOptions, visibility, {
+    label: presentation?.label,
+    hint: presentation?.hint,
+    fieldChrome: presentation?.fieldChrome,
+    addRowLabel: presentation?.addRowLabel,
+    anonymousArray: presentation?.optionalDisclosure ? true : presentation?.anonymousArray,
+    watchTargetKind: arrayOptions.watchTargetKind,
+    fixedTargetKind: arrayOptions.fixedTargetKind,
+  })
+  if (!presentation?.optionalDisclosure) {
+    return [requirementField]
+  }
+  return [resolutionRequirementsShell(requirementsPath, requirementField, presentation, visibility)]
+}
+
 /**
  * Shared target sentence and requirement list. `prefix` is the resolution target
  * path (`resolution.target`). Creature-specific rows stay on screen when the kind
@@ -609,6 +694,7 @@ export function resolutionTargetAuthoringFields(options: {
   includeProximityKindSelect?: boolean
   sentenceStyle?: 'monster' | 'spell'
   requirementsFieldChrome?: FieldChrome
+  requirementsAuthoring?: ResolutionRequirementsAuthoringOptions
 }): FormItem[] {
   const creatureTypeOptions = options.creatureTypeOptions ?? []
   const requirementsPath = `${options.prefix}.requirements`
@@ -631,10 +717,13 @@ export function resolutionTargetAuthoringFields(options: {
       visibility: options.visibility,
       sentenceStyle: options.sentenceStyle,
     }),
-    requirementArray(requirementsPath, creatureTypeOptions, options.visibility, {
-      fieldChrome: options.requirementsFieldChrome,
-      watchTargetKind: true,
-    }),
+    ...resolutionRequirementItems(
+      requirementsPath,
+      creatureTypeOptions,
+      options.visibility,
+      { watchTargetKind: true },
+      options.requirementsAuthoring ?? { fieldChrome: options.requirementsFieldChrome },
+    ),
   ]
 }
 
@@ -648,22 +737,25 @@ export function resolutionOccupantRequirementsFields(options: {
   /** Embed only the requirement array inside an existing group. */
   fieldsOnly?: boolean
   requirementsFieldChrome?: FieldChrome
+  requirementsAuthoring?: ResolutionRequirementsAuthoringOptions
 }): FormItem[] {
   const creatureTypeOptions = options.creatureTypeOptions ?? []
-  const requirementField = requirementArray(
+  const presentation: ResolutionRequirementsAuthoringOptions = options.requirementsAuthoring ?? {
+    label: options.legend ?? 'Creatures in the area',
+    hint: options.hint ?? options.description ?? REQUIREMENT_STAT_BLOCK_HINT,
+    fieldChrome: options.requirementsFieldChrome,
+  }
+  const items = resolutionRequirementItems(
     options.requirementsPath,
     creatureTypeOptions,
     options.visibility,
-    {
-      label: 'Requirements',
-      hint: options.hint,
-      fieldChrome: options.requirementsFieldChrome,
-      fixedTargetKind: 'creature',
-    },
+    { fixedTargetKind: 'creature' },
+    presentation,
   )
-  if (options.fieldsOnly) {
-    return [requirementField]
+  if (options.fieldsOnly || presentation.optionalDisclosure) {
+    return items
   }
+  const requirementField = items[0]
   return [
     {
       kind: 'group',

@@ -1,5 +1,5 @@
 import { AREA_GEOMETRY_SHAPES, AREA_GEOMETRY_SHAPE_ENTRIES } from '@rpg/contracts'
-import type { FieldVisibility, FormHeadingScale, FormItem } from '@rpg/ui/form'
+import type { FieldSeparator, FieldVisibility, FormHeadingScale, FormItem } from '@rpg/ui/form'
 import { toOptions } from '@rpg/ui/form'
 import { z } from 'zod'
 
@@ -79,6 +79,7 @@ export function areaGeometryFormFields(input: {
   shapeRequired?: boolean
   /** Return shape/dimension fields without the outer group wrapper. Default false. */
   fieldsOnly?: boolean
+  separator?: FieldSeparator
 }): FormItem[] {
   const { fieldPrefix, headingLabel, legendVisibility, shapeHint, visibility } = input
   const includeExplicitNone = input.includeExplicitNoneOption !== false
@@ -171,6 +172,7 @@ export function areaGeometryFormFields(input: {
       heading: { label: headingLabel, labelVisibility: legendVisibility ?? 'visible' },
       ...(input.headingScale ? { headingScale: input.headingScale } : {}),
       ...(visibility ? { visibility } : {}),
+      ...(input.separator ? { separator: input.separator } : {}),
       fields: innerFields,
     },
   ]

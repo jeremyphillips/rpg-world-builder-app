@@ -45,8 +45,16 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
         }),
       },
       fields: [
-        saveAbilityField({ name: `${TRAIT_PRESET_SAVE_PATH}.saveAbility`, width: 'full' }),
-        fixedSaveDcField({ name: `${TRAIT_PRESET_SAVE_PATH}.dc`, required: true }),
+        {
+          kind: 'group',
+          headingScale: 'subsection',
+          heading: { label: 'Save configuration' },
+          separator: 'subtle',
+          fields: [
+            saveAbilityField({ name: `${TRAIT_PRESET_SAVE_PATH}.saveAbility`, width: 'full' }),
+            fixedSaveDcField({ name: `${TRAIT_PRESET_SAVE_PATH}.dc`, required: true }),
+          ],
+        },
         ...structuredSaveTargetingFields({
           ctx,
           areaMode: 'areaFromSelf',
@@ -58,6 +66,7 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
           kind: 'group',
           heading: { label: SAVE_FAILED_LEGEND },
           headingScale: 'subsection',
+          separator: 'subtle',
           fields: structuredFailedSaveSubsectionFields({
             ctx,
             namePrefix: '',
@@ -85,6 +94,7 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
           kind: 'group',
           heading: { label: SAVE_SUCCESSFUL_LEGEND },
           headingScale: 'subsection',
+          separator: 'subtle',
           fields: savingThrowOutcomeEffectsFields({
             ctx,
             namePrefix: '',
@@ -101,7 +111,6 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
           controlIdPrefix: 'trait-preset',
         }),
       ],
-      separator: 'subtle',
     },
   ]
 }

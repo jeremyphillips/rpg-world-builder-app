@@ -74,6 +74,7 @@ function monsterSaveFailedSubsection(ctx: ContentFormCtx, namePrefix: string): F
     kind: 'group',
     heading: { label: SAVE_FAILED_LEGEND },
     headingScale: 'subsection',
+    separator: 'subtle',
     fields: structuredFailedSaveSubsectionFields({
       ctx,
       namePrefix,
@@ -96,6 +97,7 @@ function monsterSaveSuccessfulSubsection(ctx: ContentFormCtx, namePrefix: string
     kind: 'group',
     heading: { label: SAVE_SUCCESSFUL_LEGEND },
     headingScale: 'subsection',
+    separator: 'subtle',
     fields: [
       ...monsterSaveOutcomeEffectsFields({
         ctx,
@@ -121,6 +123,7 @@ export function monsterActionSaveSection(
         kind: 'group',
         headingScale: 'subsection',
         heading: { label: SAVING_THROW_CONFIGURATION_LEGEND },
+        separator: 'subtle',
         fields: [
           saveAbilityField({ name: 'resolution.method.ability', width: 'full' }),
           monsterActionSaveDcDependent(namePrefix, currentActionId),
@@ -142,6 +145,5 @@ export function monsterActionSaveSection(
         controlIdPrefix: namePrefix.replaceAll('.', '-'),
       }),
     ],
-    separator: 'subtle',
   }
 }

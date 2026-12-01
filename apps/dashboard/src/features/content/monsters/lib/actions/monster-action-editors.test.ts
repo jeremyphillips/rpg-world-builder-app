@@ -37,9 +37,11 @@ import {
   resolveMonsterActionSelectionAfterRemoval,
 } from './monster-action-selection'
 import {
-  MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT,
+  MONSTER_SAVE_ADD_RESTRICTION_LABEL,
+  MONSTER_SAVE_ADD_TARGET_RESTRICTIONS_LABEL,
   MONSTER_SAVE_TARGETING_LEGEND,
   MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF,
+  MONSTER_SAVE_TARGET_RESTRICTIONS_LABEL,
 } from '../monster-form-labels'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import {
@@ -733,9 +735,14 @@ describe('monster action detail fields', () => {
     expect(shape?.required).toBe(true)
     expect(shape?.placeholder).toBe('Choose a shape…')
     const occupants = findArrayField(items, 'resolution.occupantRequirements')
-    expect(occupants?.heading?.hint).toBe(MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT)
+    expect(occupants?.heading).toBeUndefined()
+    expect(occupants?.addAction).toMatchObject({ label: MONSTER_SAVE_ADD_RESTRICTION_LABEL })
     expect(occupants?.visibility).toBeUndefined()
-    expect(occupants?.fieldChrome).toEqual({ variant: 'panel', emphasis: 'faint' })
+    expect(occupants?.fieldChrome).toBeUndefined()
+    const restrictionsGroup = findGroupByHeading(items, MONSTER_SAVE_TARGET_RESTRICTIONS_LABEL)
+    expect(restrictionsGroup?.optionalDisclosure).toMatchObject({
+      addLabel: MONSTER_SAVE_ADD_TARGET_RESTRICTIONS_LABEL,
+    })
     expect(findArrayField(items, 'resolution.target.requirements')).toBeUndefined()
     expect(findGroupByHeading(items, MONSTER_SAVE_TARGETING_LEGEND)).toBeUndefined()
   })
