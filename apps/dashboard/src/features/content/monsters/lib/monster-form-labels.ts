@@ -598,8 +598,6 @@ export function formatMonsterActionMultiattackPreviewConfigureHint(fieldLabel: s
   const kindNoun = getTermSentenceForm(MONSTER_ACTION_KIND_ENTRIES.multiattack, 1)
   return `Configure ${fieldLabel} to preview this ${kindNoun}.`
 }
-export const MONSTER_SAVE_THROW_SECTION_DESCRIPTION =
-  'Set the saving throw target and how difficult it is to succeed.'
 export const MONSTER_SAVE_TARGETING_LEGEND = 'Targeting'
 export const MONSTER_SAVE_TARGETING_DESCRIPTION = 'Who makes the saving throw?'
 export const MONSTER_SAVE_TARGETING_MODE_LABEL = 'Targeting mode'

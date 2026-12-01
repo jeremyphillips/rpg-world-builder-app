@@ -12,7 +12,7 @@ import {
 } from '../../../../lib/forms/fields/resolution-target-authoring-fields'
 import { abilitySourceKindDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
 import {
-  SAVING_THROW_ABILITY_LABEL,
+  SAVING_THROW_CONFIGURATION_LEGEND,
   SAVING_THROW_DC_SOURCE_LABEL,
   SAVING_THROW_SECTION_LEGEND,
   SAVING_THROW_SPELLCASTING_HINT,
@@ -20,7 +20,6 @@ import {
 import {
   MONSTER_SAVE_DC_ABILITY_LABEL,
   MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-  MONSTER_SAVE_THROW_SECTION_DESCRIPTION,
   MONSTER_SAVE_TARGETING_DESCRIPTION,
   MONSTER_SAVE_TARGETING_LEGEND,
   MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT,
@@ -202,15 +201,12 @@ export function monsterActionSaveSection(
 ): FormItem {
   return {
     kind: 'group',
-    heading: {
-      label: SAVING_THROW_SECTION_LEGEND,
-      hint: MONSTER_SAVE_THROW_SECTION_DESCRIPTION,
-    },
+    heading: { label: SAVING_THROW_SECTION_LEGEND },
     fields: [
       {
         kind: 'group',
         headingScale: 'subsection',
-        heading: { label: SAVING_THROW_ABILITY_LABEL },
+        heading: { label: SAVING_THROW_CONFIGURATION_LEGEND },
         fields: [
           saveAbilityField({ name: 'resolution.method.ability', width: 'full' }),
           monsterActionSaveDcDependent(namePrefix, currentActionId),
