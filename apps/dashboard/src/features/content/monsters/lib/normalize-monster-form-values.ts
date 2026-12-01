@@ -2,6 +2,7 @@ import { normalizeRichTextHtml } from '@rpg/ui'
 import {
   ABILITY_SOURCE_PROFICIENCY_DEFAULT,
   completeAreaGeometry,
+  normalizeMonsterSaveResolutionForLifecycle,
   protectionFromArmorClass,
   creatureWeaponProficienciesSchema,
   creatureWeaponProficiencyTargetsFromGrantSet,
@@ -147,6 +148,12 @@ function applySaveTargetDraft(cleaned: Record<string, unknown>): void {
   const withTarget = withDefaultSaveResolutionTarget(cleaned)
   if (withTarget === cleaned || !isRecord(withTarget.resolution)) return
   cleaned.resolution = withTarget.resolution
+}
+
+function applySaveResolutionLifecycleDraft(cleaned: Record<string, unknown>): void {
+  if (cleaned.kind !== 'save' || !isRecord(cleaned.resolution)) return
+  const familyId = typeof cleaned.familyId === 'string' ? cleaned.familyId : undefined
+  cleaned.resolution = normalizeMonsterSaveResolutionForLifecycle(cleaned.resolution, familyId)
 }
 
 /** Replace a finished area with published geometry. Incomplete drafts stay for validation. */
@@ -469,6 +476,7 @@ function normalizeAction(
   normalizeWeaponActionDamage(cleaned)
   applySaveOutcomeDraft(cleaned)
   applySaveTargetDraft(cleaned)
+  applySaveResolutionLifecycleDraft(cleaned)
   applyCompleteSaveAreaDraft(cleaned)
   omitEmptySavingThrowField(cleaned)
   applyAbilitySourceProficiencyDefault(cleaned)

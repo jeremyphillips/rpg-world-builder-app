@@ -134,6 +134,17 @@ export {
   registerFixedAreaSaveFamily,
 } from './fixed-area-save-family'
 export {
+  inactiveMonsterSaveResolutionClearPaths,
+  inactiveMonsterSaveResolutionFields,
+  monsterSaveResolutionNeedsInactiveBranchClear,
+  normalizeMonsterSaveResolutionForLifecycle,
+  stripInactiveMonsterSaveResolutionBranches,
+} from './monster-save-selection-mode-cleanup'
+export {
+  isTraitPresetSaveTargetingDefinition,
+  registerTraitPresetSaveTargetingDefinition,
+} from './trait-preset-save-targeting-definition'
+export {
   SaveTargetingBinding,
   monsterSaveTargetingBinding,
   traitPresetSaveTargetingBinding,

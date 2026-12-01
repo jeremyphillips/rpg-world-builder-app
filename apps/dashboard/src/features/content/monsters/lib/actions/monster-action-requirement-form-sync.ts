@@ -1,6 +1,10 @@
+import { monsterSaveTargetingBinding } from '@rpg/contracts'
 import type { FormValueSync } from '@rpg/ui/form'
 
-import { reconcileResolutionTargetRequirementRows } from '../../../lib/forms/fields/resolution-target-requirement-form-sync.lib'
+import {
+  reconcileResolutionTargetRequirementRows,
+  reconcileSaveTargetingBindingRequirementPaths,
+} from '../../../lib/forms/fields/resolution-target-requirement-form-sync.lib'
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -39,22 +43,16 @@ function reconcileActionRequirementPaths(action: unknown): unknown {
     }
   }
 
-  const resolution = nextAction.resolution
-  if (!isPlainRecord(resolution)) return nextAction
-
-  let nextResolution = resolution
-  const occupantPatch = patchRequirementsOnRecord(resolution, 'occupantRequirements')
-  if (occupantPatch.changed) nextResolution = occupantPatch.next
-
-  if (isPlainRecord(nextResolution.target)) {
-    const targetPatch = patchRequirementsOnRecord(nextResolution.target, 'requirements')
-    if (targetPatch.changed) {
-      nextResolution = { ...nextResolution, target: targetPatch.next }
-    }
+  if (nextAction.kind === 'save' && isPlainRecord(nextAction.resolution)) {
+    const binding = monsterSaveTargetingBinding({
+      familyId: typeof nextAction.familyId === 'string' ? nextAction.familyId : undefined,
+    })
+    const reconciled = reconcileSaveTargetingBindingRequirementPaths(nextAction, binding)
+    if (reconciled) nextAction = reconciled
   }
 
-  if (nextResolution === resolution && nextAction === action) return action
-  return { ...nextAction, resolution: nextResolution }
+  if (nextAction === action) return action
+  return nextAction
 }
 
 /** Monster action arrays nest requirement lists; reconcile them when any action row changes. */

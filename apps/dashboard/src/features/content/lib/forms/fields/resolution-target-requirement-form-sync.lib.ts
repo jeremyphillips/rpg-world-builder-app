@@ -1,3 +1,4 @@
+import type { SaveTargetingBinding } from '@rpg/contracts'
 import type { FormValueSync } from '@rpg/ui/form'
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -11,6 +12,70 @@ function stringIds(value: unknown): string[] {
 
 function rowsEqual(left: unknown, right: unknown): boolean {
   return JSON.stringify(left) === JSON.stringify(right)
+}
+
+function getValueAtPath(values: Record<string, unknown>, path: string): unknown {
+  const segments = path.split('.')
+  let current: unknown = values
+  for (const segment of segments) {
+    if (!isPlainRecord(current)) return undefined
+    current = current[segment]
+  }
+  return current
+}
+
+function setValueAtPath(
+  values: Record<string, unknown>,
+  path: string,
+  value: unknown,
+): Record<string, unknown> {
+  const segments = path.split('.')
+  if (segments.length === 1) {
+    return { ...values, [path]: value }
+  }
+  const [head, ...tail] = segments
+  const child = isPlainRecord(values[head]) ? { ...(values[head] as Record<string, unknown>) } : {}
+  return {
+    ...values,
+    [head]: setValueAtPath(child, tail.join('.'), value),
+  }
+}
+
+function patchRequirementsAtPath(
+  carrier: Record<string, unknown>,
+  path: string,
+): { next: Record<string, unknown>; changed: boolean } {
+  const segments = path.split('.')
+  const fieldKey = segments.pop()
+  if (!fieldKey) return { next: carrier, changed: false }
+  const parentPath = segments.join('.')
+  const parent = parentPath ? getValueAtPath(carrier, parentPath) : carrier
+  if (!isPlainRecord(parent)) return { next: carrier, changed: false }
+
+  const requirements = reconcileResolutionTargetRequirementRows(parent[fieldKey])
+  if (!requirements || rowsEqual(parent[fieldKey], requirements)) {
+    return { next: carrier, changed: false }
+  }
+
+  const nextParent = { ...parent, [fieldKey]: requirements }
+  if (!parentPath) return { next: nextParent, changed: true }
+  return { next: setValueAtPath(carrier, parentPath, nextParent), changed: true }
+}
+
+/** Reconciles requirement arrays declared on a save targeting binding. */
+export function reconcileSaveTargetingBindingRequirementPaths(
+  carrier: Record<string, unknown>,
+  binding: SaveTargetingBinding,
+): Record<string, unknown> | undefined {
+  let next = carrier
+  let changed = false
+  for (const path of binding.requirementPaths) {
+    const patch = patchRequirementsAtPath(next, path)
+    if (!patch.changed) continue
+    next = patch.next
+    changed = true
+  }
+  return changed ? next : undefined
 }
 
 function reconcileConditionAuthoringRow(record: Record<string, unknown>): Record<string, unknown> {

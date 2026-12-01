@@ -9,6 +9,38 @@ import { buildMonsterPreviewSections } from './monster-form-preview'
 import { buildMonsterInput } from './monster-form-values'
 
 describe('normalizeMonsterFormValues', () => {
+  it('strips inactive save branches during normalize', () => {
+    const values = resolveMonsterCreateDefaultValues()
+    values.actions = [
+      {
+        id: 'breath',
+        kind: 'save',
+        name: 'Breath',
+        resolution: {
+          selectionMode: 'self',
+          target: { kind: 'creature' },
+          areaOfEffect: { shape: 'cone', length: 30, width: 5 },
+          method: { kind: 'saving-throw', ability: 'dex' },
+          effects: [],
+          outcomes: [
+            { result: 'failed-save', effects: [] },
+            { result: 'successful-save', effects: [] },
+          ],
+        },
+      },
+    ] as unknown as MonsterFormValues['actions']
+
+    const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
+    const action = (normalized.actions as Record<string, unknown>[])[0] as Record<string, unknown>
+    expect(action).toMatchObject({
+      resolution: {
+        selectionMode: 'self',
+        areaOfEffect: { shape: 'cone', length: 30, width: 5 },
+      },
+    })
+    expect(action.resolution as Record<string, unknown>).not.toHaveProperty('target')
+  })
+
   it('trims form names and notes', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.forms = {

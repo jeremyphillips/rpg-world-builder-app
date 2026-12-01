@@ -97,6 +97,35 @@ export interface FieldAssignOnValueChange {
   skipWhenSiblingIsBoolean?: boolean
 }
 
+export type FormValueSyncApplyResult =
+  | Partial<Record<string, unknown>>
+  | {
+      patch?: Partial<Record<string, unknown>>
+      clearPaths?: readonly string[]
+    }
+
+function isFormValueSyncPatchResult(
+  result: FormValueSyncApplyResult,
+): result is { patch?: Partial<Record<string, unknown>>; clearPaths?: readonly string[] } {
+  return (
+    typeof result === 'object' &&
+    result !== null &&
+    !Array.isArray(result) &&
+    ('patch' in result || 'clearPaths' in result)
+  )
+}
+
+/** Splits a value-sync apply result into a leaf patch and explicit unregister paths. */
+export function resolveFormValueSyncApplyResult(result: FormValueSyncApplyResult): {
+  patch: Partial<Record<string, unknown>>
+  clearPaths: readonly string[]
+} {
+  if (isFormValueSyncPatchResult(result)) {
+    return { patch: result.patch ?? {}, clearPaths: result.clearPaths ?? [] }
+  }
+  return { patch: result, clearPaths: [] }
+}
+
 /**
  * Patches form values when watched driver fields change (after initial mount).
  * Used to remove dependent selections when a mode or category changes.
@@ -106,7 +135,7 @@ export interface FormValueSync {
   apply: (
     values: Record<string, unknown>,
     changedKeys: string[],
-  ) => Partial<Record<string, unknown>> | undefined
+  ) => FormValueSyncApplyResult | undefined
 }
 
 /** Properties shared by every leaf field config. */

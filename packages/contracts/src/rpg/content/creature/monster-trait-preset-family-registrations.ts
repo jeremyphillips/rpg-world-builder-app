@@ -22,6 +22,7 @@ import {
   grappleDamageMechanicalDraft,
   grappleDamageMechanicalPublish,
 } from './trait-preset-initialization-schemas'
+import { registerTraitPresetSaveTargetingDefinition } from '../lib/resolution/trait-preset-save-targeting-definition'
 
 const DAMAGE_AURA_GENERIC = {
   emanationFeet: 10,
@@ -265,6 +266,8 @@ export const deathBurstFamily = registerFamily({
     ],
   },
 })
+
+registerTraitPresetSaveTargetingDefinition('death-burst')
 
 export const grappleDamageFamily = registerFamily({
   definitionId: 'grapple-damage',

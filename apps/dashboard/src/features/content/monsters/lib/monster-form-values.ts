@@ -43,6 +43,7 @@ import {
 import { hydrateOnHitInActionList } from '../../lib/forms/mechanics/hydrate-effect-end-authoring'
 import { mapWeaponActionDamageToForm } from './actions/weapon/monster-weapon-damage-form'
 import {
+  hydrateMonsterSaveResolutionInAction,
   withDefaultSaveResolutionTarget,
   withSaveOutcomeSlots,
 } from './actions/save/monster-save-resolution-target.lib'
@@ -207,7 +208,11 @@ function actionListFormValues<
   return hydrateOnHitInActionList(
     actions
       .map(mapWeaponActionDamageToForm)
-      .map((action) => withSaveOutcomeSlots(withDefaultSaveResolutionTarget(action))),
+      .map((action) =>
+        withSaveOutcomeSlots(
+          withDefaultSaveResolutionTarget(hydrateMonsterSaveResolutionInAction(action)),
+        ),
+      ),
   ) as T[]
 }
 
@@ -219,7 +224,11 @@ function legendaryActionFormValues(entity: Monster) {
       actions: hydrateOnHitInActionList(
         entity.legendaryActions.actions
           .map(mapWeaponActionDamageToForm)
-          .map((action) => withSaveOutcomeSlots(withDefaultSaveResolutionTarget(action))),
+          .map((action) =>
+            withSaveOutcomeSlots(
+              withDefaultSaveResolutionTarget(hydrateMonsterSaveResolutionInAction(action)),
+            ),
+          ),
       ),
     },
   }
