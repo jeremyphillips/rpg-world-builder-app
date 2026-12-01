@@ -68,7 +68,6 @@ function monsterActionSaveDcDependent(namePrefix: string, currentActionId: strin
   return abilitySourceKindDependent({
     sourceFieldPrefix: 'dcSource',
     controllerLabel: SAVING_THROW_DC_SOURCE_LABEL,
-    dependentsChrome: 'none',
     required: { controller: true },
     renderCastingAbility: () => (
       <MonsterActionCastingAbilityField
@@ -240,5 +239,6 @@ export function monsterActionSaveSection(
         controlIdPrefix: namePrefix.replaceAll('.', '-'),
       }),
     ],
+    separator: 'subtle',
   }
 }

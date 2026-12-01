@@ -102,4 +102,16 @@ describe('resolutionOutcomeEffectsArray owner linkage', () => {
 
     expect(successEffects).toEqual([{ kind: 'effect-reference', effectId, amount: 'none' }])
   })
+
+  it('uses sr-only damage amount label on linked successful-save reference rows', () => {
+    const config = resolutionOutcomeEffectsArray({
+      name: 'resolution.outcomes.1.effects',
+      listPath: 'resolution.outcomes.1.effects',
+      libraryPath: 'resolution.effects',
+      inlineKinds: ['condition', 'note'],
+      references: { role: 'linked', amounts: ['none', 'half', 'full'] },
+    })
+    const amountField = config.fields?.find((field) => 'name' in field && field.name === 'amount')
+    expect(amountField).toMatchObject({ labelVisibility: 'srOnly', type: 'select' })
+  })
 })

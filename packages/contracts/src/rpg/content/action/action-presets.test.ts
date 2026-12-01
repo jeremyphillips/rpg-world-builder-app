@@ -54,7 +54,7 @@ describe('action preset registry invariants', () => {
         'Taking damage ends the effect on a target. As an action, an ally within 5 feet of a target can wake the target.',
     })
     expect(sleepBreath?.description).toBe(
-      'Exhale soporific gas in a cone; Constitution save with repeat saves.',
+      'Exhale soporific gas in a cone; CON save with repeat saves.',
     )
     const coldBreath = family?.presets.find((row) => row.id === 'cold-breath')
     expect(coldBreath?.searchTerms).toEqual(expect.arrayContaining(['frost breath', 'frost']))

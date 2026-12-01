@@ -133,7 +133,7 @@ describe('buildPresetFamilyFlatOptions', () => {
     )
     expect(
       fireBreath?.description?.status === 'ready' ? fireBreath.description.text : undefined,
-    ).toBe('Exhale fire in a cone; Dexterity save for damage.')
+    ).toBe('Exhale fire in a cone; DEX save for damage.')
     expect(fireBreath?.description?.text).not.toBe(registration.generic.description)
   })
 

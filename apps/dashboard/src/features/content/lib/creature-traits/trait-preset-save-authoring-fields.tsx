@@ -104,6 +104,7 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
           controlIdPrefix: 'trait-preset',
         }),
       ],
+      separator: 'subtle',
     },
   ]
 }

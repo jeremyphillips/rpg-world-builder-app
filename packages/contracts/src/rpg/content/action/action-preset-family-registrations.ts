@@ -21,6 +21,11 @@ import {
   NATURAL_ATTACK_DAMAGE_TYPE,
   type NaturalAttackVocabularyPresetId,
 } from './natural-attack-preset-damage-types'
+import { getAbilityCompactLabel, type Ability } from '../../vocab/ability'
+
+function breathAcquisitionSavePhrase(ability: Ability, tail: string): string {
+  return `${getAbilityCompactLabel(ability)} save ${tail}`
+}
 
 const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
 const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: true } as const
@@ -39,22 +44,22 @@ const BREATH_WEAPON_PRESET_META: Record<
 > = {
   'fire-breath': {
     label: 'Fire Breath',
-    description: 'Exhale fire in a cone; Dexterity save for damage.',
+    description: `Exhale fire in a cone; ${breathAcquisitionSavePhrase('dex', 'for damage.')}`,
     searchTerms: ['fire breath', 'breath', 'cone', 'exhale', 'dragon', 'fire'],
   },
   'lightning-breath': {
     label: 'Lightning Breath',
-    description: 'Exhale lightning along a line; Dexterity save for damage.',
+    description: `Exhale lightning along a line; ${breathAcquisitionSavePhrase('dex', 'for damage.')}`,
     searchTerms: ['lightning breath', 'breath', 'line', 'exhale', 'dragon', 'lightning'],
   },
   'acid-breath': {
     label: 'Acid Breath',
-    description: 'Exhale acid along a line; Dexterity save for damage.',
+    description: `Exhale acid along a line; ${breathAcquisitionSavePhrase('dex', 'for damage.')}`,
     searchTerms: ['acid breath', 'breath', 'line', 'exhale', 'dragon', 'acid', 'black dragon'],
   },
   'cold-breath': {
     label: 'Cold Breath',
-    description: 'Exhale cold in a cone; Constitution save for damage.',
+    description: `Exhale cold in a cone; ${breathAcquisitionSavePhrase('con', 'for damage.')}`,
     searchTerms: [
       'cold breath',
       'frost breath',
@@ -68,48 +73,48 @@ const BREATH_WEAPON_PRESET_META: Record<
   },
   'poison-breath': {
     label: 'Poison Breath',
-    description: 'Exhale poison in a cone; Constitution save for damage.',
+    description: `Exhale poison in a cone; ${breathAcquisitionSavePhrase('con', 'for damage.')}`,
     searchTerms: ['poison breath', 'breath', 'cone', 'exhale', 'dragon', 'poison', 'green dragon'],
   },
   'steam-breath': {
     label: 'Steam Breath',
-    description: 'Exhale scalding steam in a cone; Constitution save for damage.',
+    description: `Exhale scalding steam in a cone; ${breathAcquisitionSavePhrase('con', 'for damage.')}`,
     searchTerms: ['steam breath', 'breath', 'cone', 'exhale', 'mephit', 'steam'],
   },
   'blinding-breath': {
     label: 'Blinding Breath',
-    description: 'Exhale blinding glare in a cone; Dexterity save or be blinded.',
+    description: `Exhale blinding glare in a cone; ${breathAcquisitionSavePhrase('dex', 'or be blinded.')}`,
     searchTerms: ['blinding breath', 'breath', 'cone', 'exhale', 'blinded', 'dust mephit'],
   },
   'petrifying-breath': {
     label: 'Petrifying Breath',
-    description: 'Exhale petrifying gas in a cone; Constitution save with repeat saves.',
+    description: `Exhale petrifying gas in a cone; ${breathAcquisitionSavePhrase('con', 'with repeat saves.')}`,
     searchTerms: ['petrifying breath', 'breath', 'cone', 'exhale', 'petrified', 'gorgon', 'medusa'],
   },
   'sleep-breath': {
     label: 'Sleep Breath',
-    description: 'Exhale soporific gas in a cone; Constitution save with repeat saves.',
+    description: `Exhale soporific gas in a cone; ${breathAcquisitionSavePhrase('con', 'with repeat saves.')}`,
     searchTerms: ['sleep breath', 'breath', 'cone', 'exhale', 'unconscious', 'dragon'],
     assignmentDescription: SLEEP_BREATH_ASSIGNMENT_DESCRIPTION,
   },
   'paralyzing-breath': {
     label: 'Paralyzing Breath',
-    description: 'Exhale paralytic gas in a cone; Constitution save with repeat saves.',
+    description: `Exhale paralytic gas in a cone; ${breathAcquisitionSavePhrase('con', 'with repeat saves.')}`,
     searchTerms: ['paralyzing breath', 'breath', 'cone', 'exhale', 'paralyzed', 'ghoul'],
   },
   'repulsion-breath': {
     label: 'Repulsion Breath',
-    description: 'Exhale repulsion energy in a cone; Strength save or pushed and prone.',
+    description: `Exhale repulsion energy in a cone; ${breathAcquisitionSavePhrase('str', 'or pushed and prone.')}`,
     searchTerms: ['repulsion breath', 'breath', 'cone', 'exhale', 'prone', 'bronze dragon', 'push'],
   },
   'slowing-breath': {
     label: 'Slowing Breath',
-    description: 'Exhale slowing gas in a cone; Constitution save or slowed reactions and speed.',
+    description: `Exhale slowing gas in a cone; ${breathAcquisitionSavePhrase('con', 'or slowed reactions and speed.')}`,
     searchTerms: ['slowing breath', 'breath', 'cone', 'exhale', 'copper dragon', 'slow'],
   },
   'weakening-breath': {
     label: 'Weakening Breath',
-    description: 'Exhale weakening gas in a cone; Strength save or Strength debuff.',
+    description: `Exhale weakening gas in a cone; ${breathAcquisitionSavePhrase('str', `or ${getAbilityCompactLabel('str')} debuff.`)}`,
     searchTerms: ['weakening breath', 'breath', 'cone', 'exhale', 'gold dragon', 'weak'],
   },
 }

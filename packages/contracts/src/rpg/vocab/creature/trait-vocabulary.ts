@@ -1,6 +1,7 @@
 import { LEGENDARY_RESISTANCE_LABEL } from './legendary-resistance-label'
 import { keysFromEntries } from '../enum-schema'
 import type { GameTermEntry, VocabularyTerm } from '../types'
+import { getAbilityCompactLabel } from '../ability'
 
 import { CREATURE_TRAIT_SEARCH_TERMS } from './trait-vocabulary-search-terms'
 
@@ -140,7 +141,7 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'undead-fortitude': {
     label: 'Undead Fortitude',
-    description: 'A Constitution save can leave it at 1 HP.',
+    description: `A ${getAbilityCompactLabel('con')} save can leave it at 1 HP.`,
     group: 'combat',
   },
   'immutable-form': {
@@ -205,7 +206,7 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   jumper: {
     label: 'Jumper',
-    description: 'Use Dexterity to determine jump distance.',
+    description: `Use ${getAbilityCompactLabel('dex')} to determine jump distance.`,
     group: 'movement',
   },
   ephemeral: {
@@ -235,7 +236,7 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   evasion: {
     label: 'Evasion',
-    description: 'Take no damage on a successful halving Dexterity save.',
+    description: `Take no damage on a successful halving ${getAbilityCompactLabel('dex')} save.`,
     group: 'combat',
   },
   'speak-with-beasts-and-plants': {
