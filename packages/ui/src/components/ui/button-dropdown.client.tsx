@@ -40,7 +40,9 @@ export type {
   ButtonDropdownGroup,
   ButtonDropdownItem,
   ButtonDropdownLeafItem,
+  ButtonDropdownNonSearchableProps,
   ButtonDropdownProps,
+  ButtonDropdownSearchableProps,
 } from './button-dropdown.types'
 
 function groupHeadingsForItems(
@@ -433,12 +435,19 @@ export function ButtonDropdown({
   leadingIcon,
   width = 'full',
   className,
-  searchPlaceholder: searchPlaceholderProp,
+  noun,
+  searchNoun,
   triggerPresentation = 'labeled',
   supportingWrap,
   showItemAliases = true,
 }: ButtonDropdownProps) {
-  const searchPlaceholder = resolveFieldSearchPlaceholder({ label }, searchPlaceholderProp)
+  const searchPlaceholder =
+    enableSearch === false
+      ? ''
+      : resolveFieldSearchPlaceholder({
+          label,
+          noun: searchNoun ?? noun,
+        })
   const addIconTrigger = triggerPresentation === 'addIcon'
   const {
     open,

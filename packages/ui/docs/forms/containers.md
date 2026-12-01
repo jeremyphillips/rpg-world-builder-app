@@ -606,8 +606,9 @@ rows.
 ```
 
 When `addActionMenu` is set, `ArrayFieldRenderer` renders `ButtonDropdown` instead of a plain add
-button. Selecting an item appends `appendDefaults`, expands the new row, and best-effort focuses
-the first eligible control inside it.
+button. Searchable menus must include `searchNoun` on the menu config (`ButtonDropdown` uses the
+same `noun` / `searchNoun` contract). Selecting an item appends `appendDefaults`, expands the new
+row, and best-effort focuses the first eligible control inside it.
 | `filterSelectDependsOn` | Root field names passed to `filterSelectOptions` as `watchedValues`. |
 | `filterSelectOptions` | Cross-row select filtering inside array items. |
 | `arrayPattern` | Domain hooks for array validation severity and focus navigation. |

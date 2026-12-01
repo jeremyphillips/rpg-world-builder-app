@@ -43,6 +43,7 @@ const meta = {
   parameters: { layout: 'padded' },
   args: {
     label: 'Add grant',
+    noun: { singular: 'grant', plural: 'grants' },
     groups,
     items,
     onSelectItem: action('onSelectItem'),

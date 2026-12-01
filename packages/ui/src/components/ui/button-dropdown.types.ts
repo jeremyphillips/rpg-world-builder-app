@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import type { FieldNoun } from '@rpg/contracts'
+
 import type { ButtonVariantProps } from './button.variants'
 import type { PickerSearchOptions } from '../../lib/picker-search.types'
 
@@ -55,14 +57,11 @@ export type ButtonDropdownGroup = {
   label: string
 }
 
-export type ButtonDropdownProps = {
+type ButtonDropdownSharedProps = {
   /** Trigger label — also used for listbox aria labels. */
   label: string
-  /** Open-panel search placeholder; defaults to `Search {plural}…` from the trigger label. */
-  searchPlaceholder?: string
   groups: ButtonDropdownGroup[]
   items: ButtonDropdownItem[]
-  enableSearch?: boolean
   emptyMessage?: string
   onSelectItem: (id: string) => void
   variant?: ButtonVariantProps['variant']
@@ -79,3 +78,20 @@ export type ButtonDropdownProps = {
   /** When false, suppress alias captions on leaf rows (acquisition menus). */
   showItemAliases?: boolean
 }
+
+/** Searchable menus derive panel copy from `noun` (or `searchNoun` when the subject differs). */
+export type ButtonDropdownSearchableProps = ButtonDropdownSharedProps & {
+  enableSearch?: true
+  /** Semantic search subject — not inferred from the trigger label. */
+  noun: FieldNoun
+  /** When the searchable subject differs from the primary collection noun. */
+  searchNoun?: FieldNoun
+}
+
+export type ButtonDropdownNonSearchableProps = ButtonDropdownSharedProps & {
+  enableSearch: false
+  noun?: never
+  searchNoun?: never
+}
+
+export type ButtonDropdownProps = ButtonDropdownSearchableProps | ButtonDropdownNonSearchableProps

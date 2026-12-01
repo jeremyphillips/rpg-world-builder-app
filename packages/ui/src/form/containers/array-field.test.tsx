@@ -619,6 +619,7 @@ describe('ArrayFieldRenderer', () => {
           label: 'Add grant',
           variant: 'default',
           menu: {
+            searchNoun: { singular: 'grant', plural: 'grants' },
             groups: [{ id: 'traits', label: 'Traits' }],
             items: [
               {
@@ -2522,6 +2523,7 @@ describe('ArrayFieldRenderer', () => {
         addAction: {
           label: 'Add grant',
           menu: {
+            searchNoun: { singular: 'grant', plural: 'grants' },
             groups: [{ id: 'traits', label: 'Traits' }],
             items: [
               {
@@ -2589,6 +2591,7 @@ describe('ArrayFieldRenderer', () => {
         addAction: {
           label: 'Add grant',
           menu: {
+            searchNoun: { singular: 'grant', plural: 'grants' },
             groups: [{ id: 'traits', label: 'Traits' }],
             items: [
               {

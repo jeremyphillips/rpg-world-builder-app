@@ -95,13 +95,17 @@ function ArrayFieldAddMenuControl({
     )
   }
 
+  const enableSearch = addActionMenu!.enableSearch !== false
+
   return (
     <ButtonDropdown
       label={addActionLabel}
       leadingIcon={leadingIcon}
       groups={addActionMenu!.groups as ButtonDropdownGroup[]}
       items={addActionMenuItems}
-      enableSearch={addActionMenu!.enableSearch}
+      {...(enableSearch
+        ? { enableSearch: true as const, noun: addActionMenu!.searchNoun }
+        : { enableSearch: false as const })}
       variant={addActionVariant}
       size={buttonSize}
       width={addActionLayout === 'inline' ? 'fit' : 'full'}

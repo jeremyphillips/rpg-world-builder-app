@@ -4,6 +4,8 @@
  * Evaluates duplicate-policy states against current row values and maps
  * configured menu items to `ButtonDropdown` item props at render time.
  */
+import type { FieldNoun } from '@rpg/contracts'
+
 import type { ButtonDropdownItem } from '../../../components/ui/button-dropdown.types'
 import type { PickerSearchOptions } from '../../../lib/picker-search.types'
 
@@ -42,10 +44,9 @@ export type ArrayAddMenuPresentationMap = Partial<
   Record<string, { disabled?: boolean; note?: string }>
 >
 
-export type ArrayAddMenuConfig = {
+type ArrayAddMenuConfigCore = {
   groups: { id: string; label: string }[]
   items: ArrayAddMenuItemConfig[]
-  enableSearch?: boolean
   /** Watched form paths used to refresh menu item presentation. */
   contextDependsOn?: readonly string[]
   presentationWhen?: (
@@ -58,6 +59,11 @@ export type ArrayAddMenuConfig = {
    */
   resolveItems?: (watched: Record<string, unknown>, rows: unknown[]) => ArrayAddMenuItemConfig[]
 }
+
+/** Searchable add menus require explicit search-subject metadata. */
+export type ArrayAddMenuConfig =
+  | (ArrayAddMenuConfigCore & { enableSearch?: true; searchNoun: FieldNoun })
+  | (ArrayAddMenuConfigCore & { enableSearch: false; searchNoun?: never })
 
 export function resolveArrayAddMenuAppendDefaults(
   appendDefaults: Record<string, unknown> | (() => Record<string, unknown>) | undefined,

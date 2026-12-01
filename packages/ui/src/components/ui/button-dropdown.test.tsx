@@ -9,6 +9,9 @@ import {
 } from './button-dropdown.lib'
 import { ButtonDropdown } from './button-dropdown.client'
 
+const grantSearchNoun = { singular: 'grant', plural: 'grants' } as const
+const traitSearchNoun = { singular: 'trait', plural: 'traits' } as const
+
 const groups = [
   { id: 'proficiencies', label: 'Proficiencies & training' },
   { id: 'combat-traits', label: 'Combat & traits' },
@@ -73,6 +76,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         groups={[]}
         items={[
           {
@@ -96,6 +100,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         groups={[]}
         items={[
           {
@@ -145,6 +150,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add trait"
+        noun={traitSearchNoun}
         groups={[]}
         items={[
           {
@@ -167,12 +173,18 @@ describe('ButtonDropdown', () => {
   it('renders grouped sections when closed and opens a searchable menu', async () => {
     const user = userEvent.setup()
     render(
-      <ButtonDropdown label="Add grant" groups={groups} items={items} onSelectItem={vi.fn()} />,
+      <ButtonDropdown
+        label="Add grant"
+        noun={grantSearchNoun}
+        groups={groups}
+        items={items}
+        onSelectItem={vi.fn()}
+      />,
     )
 
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
     expect(screen.getByText('Proficiencies & training')).toBeInTheDocument()
-    expect(screen.getByRole('searchbox', { name: 'Search add grant…' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search grants…' })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: /Skill proficiency/i })).toBeInTheDocument()
     expect(screen.getByText(/Already added/i)).toBeInTheDocument()
   })
@@ -183,6 +195,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         groups={groups}
         items={items}
         onSelectItem={onSelectItem}
@@ -192,17 +205,23 @@ describe('ButtonDropdown', () => {
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
     await user.click(screen.getByRole('menuitem', { name: /Movement bonus/i }))
     expect(onSelectItem).toHaveBeenCalledWith('movement-bonus')
-    expect(screen.queryByRole('searchbox', { name: 'Search add grant…' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('searchbox', { name: 'Search grants…' })).not.toBeInTheDocument()
   })
 
   it('filters to a ranked flat list while searching', async () => {
     const user = userEvent.setup()
     render(
-      <ButtonDropdown label="Add grant" groups={groups} items={items} onSelectItem={vi.fn()} />,
+      <ButtonDropdown
+        label="Add grant"
+        noun={grantSearchNoun}
+        groups={groups}
+        items={items}
+        onSelectItem={vi.fn()}
+      />,
     )
 
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
-    await user.type(screen.getByRole('searchbox', { name: 'Search add grant…' }), 'walking')
+    await user.type(screen.getByRole('searchbox', { name: 'Search grants…' }), 'walking')
 
     expect(screen.getByRole('menuitem', { name: /Movement bonus/i })).toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /Skill proficiency/i })).not.toBeInTheDocument()
@@ -215,6 +234,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         groups={groups}
         items={items}
         onSelectItem={onSelectItem}
@@ -222,7 +242,7 @@ describe('ButtonDropdown', () => {
     )
 
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
-    const search = screen.getByRole('searchbox', { name: 'Search add grant…' })
+    const search = screen.getByRole('searchbox', { name: 'Search grants…' })
     await user.type(search, 'skill')
     await user.keyboard('{Enter}')
     expect(onSelectItem).toHaveBeenCalledWith('skill-proficiency')
@@ -233,6 +253,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         size="default"
         groups={groups}
         items={items}
@@ -241,13 +262,19 @@ describe('ButtonDropdown', () => {
     )
 
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
-    const search = screen.getByRole('searchbox', { name: 'Search add grant…' })
+    const search = screen.getByRole('searchbox', { name: 'Search grants…' })
     expect(search.className).toContain('ui-search-bar__embedded-input--md')
   })
 
   itAxe('has no axe accessibility violations', async () => {
     const { container } = render(
-      <ButtonDropdown label="Add grant" groups={groups} items={items} onSelectItem={vi.fn()} />,
+      <ButtonDropdown
+        label="Add grant"
+        noun={grantSearchNoun}
+        groups={groups}
+        items={items}
+        onSelectItem={vi.fn()}
+      />,
     )
     await expectNoAxeViolations(container)
   })
@@ -256,6 +283,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         leadingIcon={<span data-testid="leading-icon" />}
         groups={groups}
         items={items}
@@ -271,6 +299,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         width="fit"
         groups={groups}
         items={items}
@@ -291,6 +320,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add trait"
+        noun={traitSearchNoun}
         triggerPresentation="addIcon"
         groups={groups}
         items={items}
@@ -304,12 +334,18 @@ describe('ButtonDropdown', () => {
     expect(trigger).not.toHaveTextContent('Add trait')
 
     await user.click(trigger)
-    expect(screen.getByRole('searchbox', { name: 'Search add trait…' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search traits…' })).toBeInTheDocument()
   })
 
   it('does not apply fit width classes by default', () => {
     render(
-      <ButtonDropdown label="Add grant" groups={groups} items={items} onSelectItem={vi.fn()} />,
+      <ButtonDropdown
+        label="Add grant"
+        noun={grantSearchNoun}
+        groups={groups}
+        items={items}
+        onSelectItem={vi.fn()}
+      />,
     )
 
     expect(screen.getByRole('button', { name: 'Add grant' })).not.toHaveClass('w-fit')
@@ -321,6 +357,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add trait"
+        noun={traitSearchNoun}
         groups={[{ id: 'templates', label: 'Templates' }]}
         items={[
           {
@@ -357,6 +394,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add trait"
+        noun={traitSearchNoun}
         groups={[{ id: 'templates', label: 'Templates' }]}
         items={[
           {
@@ -378,7 +416,7 @@ describe('ButtonDropdown', () => {
       />,
     )
     await user.click(screen.getByRole('button', { name: 'Add trait' }))
-    const search = screen.getByRole('searchbox', { name: 'Search add trait…' })
+    const search = screen.getByRole('searchbox', { name: 'Search traits…' })
     await user.click(
       screen.getByRole('menuitem', {
         name: `Light Sensitivity, ${buttonDropdownFamilyOptionCountCopy(1)}`,
@@ -394,6 +432,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add trait"
+        noun={traitSearchNoun}
         groups={[{ id: 'templates', label: 'Templates' }]}
         items={[
           {
@@ -416,7 +455,7 @@ describe('ButtonDropdown', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Add trait' }))
     await user.type(
-      screen.getByRole('searchbox', { name: 'Search add trait…' }),
+      screen.getByRole('searchbox', { name: 'Search traits…' }),
       'Sunlight Sensitivity',
     )
     await user.keyboard('{Enter}')
@@ -430,6 +469,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add trait"
+        noun={traitSearchNoun}
         groups={[]}
         items={[
           {
@@ -460,6 +500,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add trait"
+        noun={traitSearchNoun}
         groups={[{ id: 'templates', label: 'Templates' }]}
         items={[
           {
@@ -487,10 +528,7 @@ describe('ButtonDropdown', () => {
       />,
     )
     await user.click(screen.getByRole('button', { name: 'Add trait' }))
-    await user.type(
-      screen.getByRole('searchbox', { name: 'Search add trait…' }),
-      'Light Sensitivity',
-    )
+    await user.type(screen.getByRole('searchbox', { name: 'Search traits…' }), 'Light Sensitivity')
     expect(
       screen.getByText('Light Sensitivity', { selector: '.ui-list-group-heading__label' }),
     ).toBeInTheDocument()

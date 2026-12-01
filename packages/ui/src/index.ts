@@ -968,7 +968,9 @@ export {
   type ButtonDropdownGroup,
   type ButtonDropdownItem,
   type ButtonDropdownLeafItem,
+  type ButtonDropdownNonSearchableProps,
   type ButtonDropdownProps,
+  type ButtonDropdownSearchableProps,
 } from './components/ui/button-dropdown.client'
 export {
   isButtonDropdownFamilyItem,
