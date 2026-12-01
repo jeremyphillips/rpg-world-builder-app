@@ -19,7 +19,11 @@ describe('normalizeMonsterFormValues', () => {
         resolution: {
           selectionMode: 'self',
           target: { kind: 'creature' },
-          areaOfEffect: { shape: 'cone', length: 30, width: 5 },
+          areaOfEffect: {
+            shape: 'line',
+            length: { value: 30, unit: 'ft' },
+            width: { value: 5, unit: 'ft' },
+          },
           method: { kind: 'saving-throw', ability: 'dex' },
           effects: [],
           outcomes: [
@@ -35,7 +39,11 @@ describe('normalizeMonsterFormValues', () => {
     expect(action).toMatchObject({
       resolution: {
         selectionMode: 'self',
-        areaOfEffect: { shape: 'cone', length: 30, width: 5 },
+        areaOfEffect: {
+          shape: 'line',
+          length: { value: 30, unit: 'ft' },
+          width: { value: 5, unit: 'ft' },
+        },
       },
     })
     expect(action.resolution as Record<string, unknown>).not.toHaveProperty('target')
@@ -428,12 +436,19 @@ describe('normalizeMonsterFormValues', () => {
     } as MonsterFormValues)
 
     const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
-    expect(normalized.actions?.[0]?.bonusSource).toMatchObject({ proficient: true })
-    expect(normalized.actions?.[1]?.resolution?.method?.dcSource).toMatchObject({
+    const actions = normalized.actions as Record<string, unknown>[]
+    expect(actions[0]?.bonusSource).toMatchObject({ proficient: true })
+    expect(
+      (
+        (actions[1]?.resolution as Record<string, unknown> | undefined)?.method as
+          | Record<string, unknown>
+          | undefined
+      )?.dcSource,
+    ).toMatchObject({
       proficient: false,
     })
-    expect(normalized.actions?.[1]).not.toHaveProperty('dcSource')
-    expect(normalized.actions?.[2]).not.toHaveProperty('bonusSource')
-    expect(normalized.actions?.[2]).not.toHaveProperty('dcSource')
+    expect(actions[1]).not.toHaveProperty('dcSource')
+    expect(actions[2]).not.toHaveProperty('bonusSource')
+    expect(actions[2]).not.toHaveProperty('dcSource')
   })
 })

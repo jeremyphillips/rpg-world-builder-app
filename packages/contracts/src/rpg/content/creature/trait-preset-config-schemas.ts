@@ -18,11 +18,8 @@ import {
   fearAuraLockedSaveMethodDraftSchema,
   fearAuraLockedSaveMethodPublishSchema,
 } from '../lib/saving-throw/locked-sentence-save-method-schema'
-import {
-  deathBurstSaveDraftSchema,
-  deathBurstSavePublishSchema,
-  refineDeathBurstSaveForPublish,
-} from './death-burst-save-schema'
+import { refineSaveHostConstraints } from '../lib/resolution/save-host-constraints'
+import { deathBurstSaveDraftSchema, deathBurstSavePublishSchema } from './death-burst-save-schema'
 import {
   CREATURE_TRAIT_DURATION_MINUTE_MAX,
   CREATURE_TRAIT_DURATION_UNITS,
@@ -388,7 +385,16 @@ export const deathBurstSchema = z
   })
   .superRefine((row, ctx) => {
     if (row.save !== undefined) {
-      refineDeathBurstSaveForPublish(row.save, ctx, ['save'])
+      refineSaveHostConstraints(
+        {
+          namespace: 'creature-trait',
+          definitionId: 'death-burst',
+          familyId: 'death-burst',
+          resolution: row.save,
+        },
+        ctx,
+        ['save'],
+      )
     }
   })
 

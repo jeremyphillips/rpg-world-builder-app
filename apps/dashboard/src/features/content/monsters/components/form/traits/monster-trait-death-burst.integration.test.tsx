@@ -13,6 +13,7 @@ import {
   getResolutionRepeatSaveFailureTierLabel,
   registerSaveMechanicalDescriptors,
   resolutionEffectIdSchema,
+  savingThrowResolutionDraftSchema,
 } from '@rpg/contracts'
 import { FormProvider, useFieldArray, useForm, type UseFormReturn } from 'react-hook-form'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -311,7 +312,7 @@ describe('death burst trait save disclosure', () => {
       {
         id: 'burst',
         definitionId: 'death-burst',
-        save: {
+        save: savingThrowResolutionDraftSchema.parse({
           selectionMode: 'self',
           method: {
             kind: 'saving-throw',
@@ -337,9 +338,9 @@ describe('death burst trait save disclosure', () => {
               effects: [{ kind: 'effect-reference', effectId: fireEffectId, amount: 'half' }],
             },
           ],
-        },
+        }),
       },
-    ]
+    ] as unknown as MonsterFormValues['traits']
 
     render(<Host values={values} formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
 

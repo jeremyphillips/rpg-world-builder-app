@@ -3,6 +3,7 @@ import {
   joinStatBlockProseDocument,
   type Monster,
   monsterActionSectionRows,
+  savingThrowResolutionDraftSchema,
   systemDefaultArmorClassRules,
 } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
@@ -339,7 +340,9 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
 
   it('resolves a natural-attack multiattack during unrelated catalog failures', () => {
     const monster = pickMonster('hell-hound')
-    const values = baseValues({ actions: monster.actions })
+    const values = baseValues({
+      actions: monster.actions as unknown as MonsterFormValues['actions'],
+    })
     const ctx = baseCtx({ equipmentCatalogStatus: 'error', spellCatalogStatus: 'error' })
     const request = { actionId: 'multiattack', section: 'actions', ctx } as const
 
@@ -457,16 +460,16 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     if (!breath) throw new Error('Missing saving throw fixture')
     const action = {
       ...breath,
-      resolution: {
+      resolution: savingThrowResolutionDraftSchema.parse({
         ...breath.resolution,
         method: {
-          ...breath.resolution.method,
+          ...breath.resolution?.method,
           dcSource: {
             kind: 'spellcasting' as const,
             castingAbility: { kind: 'shared' as const, entryId: 'casting' },
           },
         },
-      },
+      }),
     }
     const values = baseValues({
       actions: [
@@ -478,7 +481,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
           castingAbility: { kind: 'ability', ability: 'dex' },
           spells: [],
         },
-      ],
+      ] as MonsterFormValues['actions'],
     })
     const request = {
       actionId: action.id,
@@ -803,7 +806,7 @@ function saveValues(areaOfEffect: unknown): MonsterFormValues {
         id: 'breath',
         kind: 'save',
         name: 'Fire Breath',
-        resolution: {
+        resolution: savingThrowResolutionDraftSchema.parse({
           selectionMode: 'self',
           method: {
             kind: 'saving-throw',
@@ -816,9 +819,9 @@ function saveValues(areaOfEffect: unknown): MonsterFormValues {
             { result: 'failed-save', effects: [] },
             { result: 'successful-save', effects: [] },
           ],
-        },
+        }),
       },
-    ] as MonsterFormValues['actions'],
+    ],
   })
 }
 

@@ -9,6 +9,9 @@ import {
   deathBurstSaveTargetingBinding,
   monsterSaveTargetingBinding,
 } from './save-targeting-binding'
+import { registerSaveMechanicalDescriptors } from './save-mechanical-descriptors-registration'
+
+registerSaveMechanicalDescriptors()
 
 describe('save targeting binding type fixtures', () => {
   it('anchors compile-time binding factories', () => {
@@ -16,7 +19,7 @@ describe('save targeting binding type fixtures', () => {
     expectTypeOf(trait).toMatchTypeOf<SaveTargetingBinding>()
     expectTypeOf(trait.prefix).toMatchTypeOf<'save' | 'resolution'>()
 
-    const segmented = monsterSaveTargetingBinding({ familyId: 'constrict-like' })
+    const segmented = monsterSaveTargetingBinding({ familyId: undefined })
     expectTypeOf(segmented.areaMode).toEqualTypeOf<'segmented' | 'areaFromSelf'>()
   })
 

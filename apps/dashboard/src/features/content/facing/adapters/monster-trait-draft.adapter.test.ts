@@ -191,6 +191,36 @@ describe('adaptMonsterTraitDraftRow', () => {
     expect(adaptMonsterTraitDraftRow(row).status).toBe('facing')
   })
 
+  it('classifies a form-realistic death burst row after family acquisition', () => {
+    const row = {
+      id: 'burst',
+      definitionId: 'death-burst' as const,
+      familyId: 'death-burst',
+      save: {
+        selectionMode: 'self',
+        areaOfEffect: {
+          shape: 'emanation',
+          radius: { unit: 'ft', value: undefined },
+          length: { unit: 'ft', value: undefined },
+        },
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: { kind: 'fixed', dc: 15 },
+        },
+        effects: [],
+        outcomes: [
+          { result: 'failed-save', effects: [] },
+          { result: 'successful-save', effects: [] },
+        ],
+      },
+    }
+    expect(adaptMonsterTraitDraftRow(row).status).toBe('facing')
+    expect(
+      resolveTraitStatBlockRulesFacingForFormRow({ row, monster: monsterHost })?.proseText,
+    ).toContain('explodes when it dies')
+  })
+
   it('classifies death burst with open save controls before ability is chosen', () => {
     const row = {
       id: 'burst',

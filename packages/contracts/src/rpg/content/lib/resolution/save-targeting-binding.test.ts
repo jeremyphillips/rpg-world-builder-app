@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest'
 import '../../action/action-preset-family-registrations'
 import '../../creature/monster-trait-preset-family-registrations'
 
+import { registerSaveMechanicalDescriptors } from './save-mechanical-descriptors-registration'
+
+registerSaveMechanicalDescriptors()
+
 import { registerSaveMechanicalDescriptor } from './save-mechanical-descriptor'
 import {
   deathBurstSaveTargetingBinding,
@@ -38,6 +42,7 @@ describe('save targeting binding', () => {
       familyId: 'probe-fixed-area-family',
       presentation: 'envelope',
       targeting: 'area-from-self',
+      effects: 'damage-only',
       bindingPrefix: 'resolution',
       subjectNoun: 'monster',
     })

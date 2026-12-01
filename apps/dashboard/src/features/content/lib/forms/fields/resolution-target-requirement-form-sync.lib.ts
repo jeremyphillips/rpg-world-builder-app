@@ -34,6 +34,9 @@ function setValueAtPath(
     return { ...values, [path]: value }
   }
   const [head, ...tail] = segments
+  if (head === undefined) {
+    return { ...values, [path]: value }
+  }
   const child = isPlainRecord(values[head]) ? { ...(values[head] as Record<string, unknown>) } : {}
   return {
     ...values,

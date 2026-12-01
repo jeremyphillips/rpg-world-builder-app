@@ -7,11 +7,8 @@ import type { MonsterAction, MonsterActionDraft } from './actions-schema'
 import type { MonsterBonusAction, MonsterBonusActionDraft } from './bonus-schema'
 import type { MonsterLegendaryAction, MonsterLegendaryActionDraft } from './legendary-schema'
 import type { MonsterReaction, MonsterReactionDraft } from './reaction-schema'
-import {
-  monsterRichTextIsEmpty,
-  refineMonsterSaveResolution,
-  RULES_OR_SAVING_THROW_MESSAGE,
-} from './save-refinements'
+import { refineSaveHostConstraints } from '../../lib/resolution/save-host-constraints'
+import { monsterRichTextIsEmpty, RULES_OR_SAVING_THROW_MESSAGE } from './save-refinements'
 
 function refineNaturalWeaponShape(
   action: Extract<MonsterAction | MonsterReaction, { kind: 'natural-weapon' }>,
@@ -99,5 +96,16 @@ export function refineMonsterActionShape(
   refineSpecialRulesText(action, ctx, path)
   if (action.kind === 'natural-weapon') refineNaturalWeaponShape(action, ctx, path)
   if (action.kind === 'attack') refineAuthoredAttackShape(action, ctx, path)
-  if (action.kind === 'save') refineMonsterSaveResolution(action, ctx, path)
+  if (action.kind === 'save' && action.resolution) {
+    refineSaveHostConstraints(
+      {
+        namespace: 'monster-action',
+        definitionId: 'save',
+        familyId: action.familyId,
+        resolution: action.resolution,
+      },
+      ctx,
+      [...path, 'resolution'],
+    )
+  }
 }

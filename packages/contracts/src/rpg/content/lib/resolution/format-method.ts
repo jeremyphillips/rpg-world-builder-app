@@ -1,15 +1,9 @@
-import type { Ability } from '../../../vocab/ability'
 import { getAbilityLabel } from '../../../vocab/ability'
-import type { EffectResolutionMethod } from './schema'
+import type { EffectResolutionMethod, SpellResolutionMethod } from './schema'
 
 export type ResolutionMethodFormatRegister = 'authoring' | 'resolution-preview'
 
-export type ResolutionMethodFormatInput = EffectResolutionMethod | SavingThrowMethodFormatInput
-
-type SavingThrowMethodFormatInput = {
-  kind: 'saving-throw'
-  ability: Ability
-}
+export type ResolutionMethodFormatInput = EffectResolutionMethod | SpellResolutionMethod
 
 /** e.g. "Constitution saving throw" / "Automatic" / "No check required". */
 export function formatEffectResolutionMethod(
@@ -26,6 +20,8 @@ export function formatEffectResolutionMethod(
       return `${getAbilityLabel(method.ability)} saving throw`
     case 'automatic':
       return 'Automatic'
+    case 'attack':
+      return 'Spell attack'
     default: {
       const _exhaustive: never = method
       return _exhaustive

@@ -2,9 +2,14 @@ import { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 import { overlayOrderedList, overlayRestoreIdRows } from '../system-overlay/overlay-presets'
-import { areaGeometrySchema } from '../../../primitives/area-geometry'
+import { areaGeometryDraftSchema, areaGeometrySchema } from '../../../primitives/area-geometry'
+import { spellApplicationPatternSchema } from '../../spell/resolution/application-pattern'
+import { spellResolutionProgressionSchema } from '../../spell/resolution/progression/schema'
+import { validateSpellResolutionProgression } from '../../spell/resolution/progression/validation'
+import type { SpellResolutionValidationInput } from '../../spell/resolution/validation-input'
+import { SPELL_RESOLUTION_ATTACK_TYPES } from '../../spell/resolution/vocab'
+import { refineSaveDamageLinkage } from './save-damage-linkage'
 import { rollSchema } from '../../../primitives/mechanics/roll'
-import { abilitySchema } from '../../../vocab/ability'
 import { damageTypeIdSchema } from '../../../vocab/damage/vocabulary'
 import {
   RESOLUTION_OUTCOME_RESULTS,
@@ -48,28 +53,21 @@ import {
   resolutionTargetRequirementsSchema,
 } from './target-requirements'
 import { spellResolutionValidationMessages } from './validation-messages'
-import { saveMethodDcSourceDraftSchema, saveMethodDcSourceSchema } from '../saving-throw/schema'
+import {
+  resolutionSavingThrowMethodDraftSchema,
+  resolutionSavingThrowMethodSchema,
+} from './save-method-schemas'
+
+export {
+  lockSavingThrowMethodAbility,
+  resolutionSavingThrowMethodDraftSchema,
+  resolutionSavingThrowMethodSchema,
+} from './save-method-schemas'
 
 const resolutionDistanceSchema = z.object({
   value: z.number().int().positive(),
   unit: z.literal('ft').default('ft'),
 })
-
-export const resolutionSavingThrowMethodSchema = z
-  .object({
-    kind: z.literal('saving-throw'),
-    ability: abilitySchema,
-    dcSource: saveMethodDcSourceSchema,
-  })
-  .strict()
-
-export const resolutionSavingThrowMethodDraftSchema = z
-  .object({
-    kind: z.literal('saving-throw'),
-    ability: abilitySchema.optional(),
-    dcSource: saveMethodDcSourceDraftSchema,
-  })
-  .strict()
 
 export const resolutionAutomaticMethodSchema = z
   .object({
@@ -146,7 +144,7 @@ export type ResolutionEffect = z.infer<typeof resolutionEffectSchema>
 /** In-progress effect library rows may omit roll and damage type until authoring completes. */
 export const resolutionDamageEffectDraftSchema = z
   .object({
-    id: resolutionEffectIdSchema,
+    id: resolutionEffectIdSchema.prefault('damage'),
     kind: z.literal('damage'),
     roll: z.unknown().optional(),
     damageType: damageTypeIdSchema.optional(),
@@ -219,14 +217,112 @@ export type ResolutionOrigin = z.infer<typeof resolutionOriginSchema>
 
 export const resolutionSelectionModeSchema = z.enum(RESOLUTION_SELECTION_MODES)
 
-export const effectResolutionFieldShape = {
-  selectionMode: resolutionSelectionModeSchema,
-  target: resolutionTargetSchema.optional(),
-  origin: resolutionOriginSchema.optional(),
-  areaOfEffect: areaGeometrySchema.optional(),
-  occupantRequirements: resolutionTargetRequirementsSchema.optional(),
-  effects: overlayRestoreIdRows(resolutionEffectSchema),
-  outcomes: overlayOrderedList(resolutionOutcomeSchema).min(1),
+const resolutionEffectsPublishField = overlayRestoreIdRows(resolutionEffectSchema)
+const resolutionEffectsDraftField = overlayRestoreIdRows(resolutionEffectDraftSchema)
+const resolutionOutcomesPublishField = overlayOrderedList(resolutionOutcomeSchema).min(1)
+const resolutionOutcomesDraftField = overlayOrderedList(resolutionOutcomeSchema).default([])
+
+const spellResolutionAttackMethodSchema = z
+  .object({
+    kind: z.literal('attack'),
+    attackType: z.enum(SPELL_RESOLUTION_ATTACK_TYPES),
+  })
+  .strict()
+
+export const spellResolutionMethodSchema = z.discriminatedUnion('kind', [
+  spellResolutionAttackMethodSchema,
+  resolutionSavingThrowMethodSchema,
+  resolutionAutomaticMethodSchema,
+])
+
+export type SpellResolutionMethod = z.infer<typeof spellResolutionMethodSchema>
+
+type ResolutionEnvelopePublishMethodSchema =
+  | typeof effectResolutionMethodSchema
+  | typeof spellResolutionMethodSchema
+  | typeof resolutionSavingThrowMethodSchema
+
+function resolutionEnvelopePublishFields(method: ResolutionEnvelopePublishMethodSchema) {
+  return {
+    selectionMode: resolutionSelectionModeSchema,
+    target: resolutionTargetSchema.optional(),
+    origin: resolutionOriginSchema.optional(),
+    areaOfEffect: areaGeometrySchema.optional(),
+    occupantRequirements: resolutionTargetRequirementsSchema.optional(),
+    effects: resolutionEffectsPublishField,
+    outcomes: resolutionOutcomesPublishField,
+    method,
+  } as const
+}
+
+function resolutionEnvelopeDraftFields() {
+  return {
+    selectionMode: resolutionSelectionModeSchema.optional(),
+    target: resolutionTargetSchema.optional(),
+    origin: resolutionOriginSchema.optional(),
+    areaOfEffect: areaGeometryDraftSchema.optional(),
+    occupantRequirements: resolutionTargetRequirementsSchema.optional(),
+    effects: resolutionEffectsDraftField,
+    outcomes: resolutionOutcomesDraftField,
+    method: resolutionSavingThrowMethodDraftSchema.optional(),
+  } as const
+}
+
+function attachEnvelopePublishRefines<T extends z.ZodObject<z.ZodRawShape>>(
+  schema: T,
+  options: { requireKnownEffectIds?: boolean; progression?: boolean },
+): T {
+  let current = schema.superRefine((value, ctx) => {
+    const resolution = value as EffectResolutionValidationInput
+    validateEffectResolution(resolution, ctx, {
+      requireKnownEffectIds: options.requireKnownEffectIds,
+    })
+    if (resolution.method.kind === 'saving-throw') {
+      refineRepeatSaveSecondFailureForPublish(resolution, ctx)
+      refineSaveDamageLinkage(resolution, ctx)
+    }
+  })
+  if (options.progression) {
+    current = current.superRefine((value, ctx) => {
+      const row = value as SpellResolutionValidationInput & {
+        progression?: SpellResolutionValidationInput['progression']
+      }
+      if (!row.progression) return
+      validateSpellResolutionProgression(row, row.progression, ctx)
+    }) as T
+  }
+  return current as T
+}
+
+const savingThrowResolutionDraftObjectSchema = z.object(resolutionEnvelopeDraftFields()).strict()
+
+function buildResolutionPublishEnvelope(method: ResolutionEnvelopePublishMethodSchema) {
+  return attachEnvelopePublishRefines(
+    z.object(resolutionEnvelopePublishFields(method)).strict(),
+    {},
+  )
+}
+
+const SAVING_THROW_DRAFT_FORBIDDEN_OUTCOME_RESULTS = new Set([
+  'hit',
+  'miss',
+  'critical-hit',
+  'applied',
+])
+
+function buildResolutionDraftEnvelope() {
+  return savingThrowResolutionDraftObjectSchema.superRefine((value, ctx) => {
+    value.outcomes.forEach((outcome, outcomeIndex) => {
+      if (!SAVING_THROW_DRAFT_FORBIDDEN_OUTCOME_RESULTS.has(outcome.result)) return
+      addCustomRefinementIssue(
+        ctx,
+        spellResolutionValidationMessages.outcomeResultNotAllowedForMethod({
+          result: outcome.result,
+        }),
+        ['outcomes', outcomeIndex, 'result'],
+      )
+    })
+  })
 }
 
 export type EffectResolutionValidationInput = {
@@ -462,23 +558,51 @@ export function refineRepeatSaveSecondFailureForPublish(
   })
 }
 
-export const effectResolutionSchema = z
-  .object({
-    ...effectResolutionFieldShape,
-    method: effectResolutionMethodSchema,
-  })
-  .strict()
-  .superRefine(validateEffectResolution)
-  .superRefine(refineRepeatSaveSecondFailureForPublish)
+export const effectResolutionSchema = buildResolutionPublishEnvelope(effectResolutionMethodSchema)
 
 export type EffectResolution = z.infer<typeof effectResolutionSchema>
+
+const savingThrowResolutionPublishSchema = buildResolutionPublishEnvelope(
+  resolutionSavingThrowMethodSchema,
+)
+
+export const savingThrowResolutionSchema = savingThrowResolutionPublishSchema.brand(
+  'SavingThrowResolutionPublish',
+)
+
+export type SavingThrowResolution = z.infer<typeof savingThrowResolutionPublishSchema>
+
+const savingThrowResolutionDraftObjectSchemaBranded = buildResolutionDraftEnvelope()
+
+export const savingThrowResolutionDraftSchema = savingThrowResolutionDraftObjectSchemaBranded.brand(
+  'SavingThrowResolutionDraft',
+)
+
+export type SavingThrowResolutionDraft = z.infer<
+  typeof savingThrowResolutionDraftObjectSchemaBranded
+>
+
+const spellResolutionPublishSchema = attachEnvelopePublishRefines(
+  z
+    .object({
+      ...resolutionEnvelopePublishFields(spellResolutionMethodSchema),
+      applicationPattern: spellApplicationPatternSchema.optional(),
+      progression: spellResolutionProgressionSchema.optional(),
+    })
+    .strict(),
+  { progression: true },
+)
+
+export const spellResolutionSchema = spellResolutionPublishSchema
+
+export type SpellResolution = z.infer<typeof spellResolutionPublishSchema>
 
 /** Envelope fields shared by spell resolution and monster saving-throw actions. */
 export type ResolutionEnvelopeBase = Omit<EffectResolution, 'method'>
 
 /** Formatter input. Attack methods are included so spell resolutions stay assignable. */
 export type ResolutionFormatInput = ResolutionEnvelopeBase & {
-  method: { kind: ResolutionMethodKind }
+  method: EffectResolutionMethod | SpellResolutionMethod
 }
 
 export const RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID = resolutionEffectIdSchema.parse('damage')

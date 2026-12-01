@@ -1,4 +1,4 @@
-import { monsterActionDraftSchema } from '@rpg/contracts'
+import { monsterActionDraftSchema, savingThrowResolutionDraftSchema } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 const DAMAGE_BREATH_PRESET_IDS = [
@@ -75,9 +75,14 @@ describe('monster save action round trip', () => {
       effect.kind === 'damage' ? { ...effect, damageType: 'psychic' as const } : effect,
     )
     const mutatedStored = storedAction({
-      ...firstStored,
-      resolution: { ...firstResolution, effects: mutatedEffects },
+      ...(firstStored as MonsterActionDraftRow),
+      kind: 'save',
+      resolution: savingThrowResolutionDraftSchema.parse({
+        ...firstResolution,
+        effects: mutatedEffects,
+      }),
     })
+    if (mutatedStored.kind !== 'save') throw new Error('expected save row')
     expect(secondStored.resolution).toEqual(firstResolution)
     expect(mutatedStored.resolution).not.toEqual(secondStored.resolution)
   })

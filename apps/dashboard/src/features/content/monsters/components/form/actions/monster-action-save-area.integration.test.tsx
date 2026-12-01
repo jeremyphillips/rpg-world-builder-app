@@ -10,6 +10,7 @@ import {
   AREA_GEOMETRY_DISTANCE_FEET,
   AREA_GEOMETRY_SHAPE_ENTRIES,
   AREA_GEOMETRY_SHAPES,
+  savingThrowResolutionDraftSchema,
 } from '@rpg/contracts'
 import { ZodError } from 'zod'
 
@@ -68,7 +69,7 @@ const saveAction = {
   id: 'breath',
   kind: 'save' as const,
   name: 'Fire Breath',
-  resolution: {
+  resolution: savingThrowResolutionDraftSchema.parse({
     selectionMode: 'targets' as const,
     method: {
       kind: 'saving-throw' as const,
@@ -80,7 +81,7 @@ const saveAction = {
       { result: 'failed-save' as const, effects: [] },
       { result: 'successful-save' as const, effects: [] },
     ],
-  },
+  }),
 }
 
 function Host({ formRef }: { formRef: { current: UseFormReturn<MonsterFormValues> | null } }) {
@@ -88,7 +89,7 @@ function Host({ formRef }: { formRef: { current: UseFormReturn<MonsterFormValues
     shouldUnregister: true,
     defaultValues: monsterFormTestValues({
       name: 'Dragon',
-      actions: [saveAction] as MonsterFormValues['actions'],
+      actions: [saveAction],
     }),
   })
   useEffect(() => {

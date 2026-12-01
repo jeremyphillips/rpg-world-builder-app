@@ -17,10 +17,7 @@ export function formatResolutionMethod(
     case 'attack':
       return getSpellResolutionAttackTypeLabel(method.attackType)
     case 'saving-throw':
-      return formatEffectResolutionMethod(
-        { method: { kind: 'saving-throw', ability: method.ability } },
-        register,
-      )
+      return formatEffectResolutionMethod({ method }, register)
     case 'automatic':
       return formatEffectResolutionMethod({ method }, register)
     default: {

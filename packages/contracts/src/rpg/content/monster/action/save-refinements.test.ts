@@ -4,7 +4,7 @@ import type { RefinementCtx, ZodIssue } from 'zod'
 import '../../mechanical-definition-registrations'
 import { buildBreathPresetResolution } from '../../action/save-breath-initialization'
 import { monsterActionSchema } from './index'
-import { refineMonsterSaveResolution } from './save-refinements'
+import { refineSaveHostConstraints } from '../../lib/resolution/save-host-constraints'
 
 function collectRefinementIssues(run: (ctx: RefinementCtx) => void): ZodIssue[] {
   const issues: ZodIssue[] = []
@@ -44,13 +44,15 @@ describe('monster save fixed-area family', () => {
   it('rejects breath-weapon saves that keep a creature target', () => {
     const resolution = buildBreathPresetResolution('fire-breath')
     const issues = collectRefinementIssues((ctx) =>
-      refineMonsterSaveResolution(
+      refineSaveHostConstraints(
         {
+          namespace: 'monster-action',
+          definitionId: 'save',
           familyId: 'breath-weapon',
           resolution: { ...resolution, target },
         },
         ctx,
-        [],
+        ['resolution'],
       ),
     )
     expect(issues.map((issue) => issue.message)).toContain(

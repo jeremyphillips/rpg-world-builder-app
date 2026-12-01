@@ -130,10 +130,20 @@ describe('spellResolutionSchema', () => {
               },
             ],
           },
+          {
+            result: 'successful-save',
+            effects: [
+              {
+                kind: 'effect-reference',
+                effectId: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
+                amount: 'none',
+              },
+            ],
+          },
         ],
       }),
     ).toMatchObject({
-      outcomes: [{ result: 'failed-save' }],
+      outcomes: [{ result: 'failed-save' }, { result: 'successful-save' }],
     })
   })
 

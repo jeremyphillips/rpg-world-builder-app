@@ -7,6 +7,7 @@ export function registerSaveMechanicalDescriptors(): void {
     definitionId: 'save',
     presentation: 'envelope',
     targeting: 'segmented',
+    effects: 'damage-only',
     bindingPrefix: 'resolution',
     subjectNoun: 'monster',
   })
@@ -16,6 +17,7 @@ export function registerSaveMechanicalDescriptors(): void {
     familyId: 'breath-weapon',
     presentation: 'envelope',
     targeting: 'area-from-self',
+    effects: 'damage-only',
     bindingPrefix: 'resolution',
     subjectNoun: 'monster',
   })
@@ -25,6 +27,7 @@ export function registerSaveMechanicalDescriptors(): void {
     familyId: 'death-burst',
     presentation: 'envelope',
     targeting: 'area-from-self',
+    effects: 'damage-only',
     bindingPrefix: 'save',
     subjectNoun: 'creature',
   })
@@ -33,6 +36,7 @@ export function registerSaveMechanicalDescriptors(): void {
     definitionId: 'fear-aura',
     presentation: 'locked-sentence',
     targeting: 'segmented',
+    effects: 'unrestricted',
     bindingPrefix: 'save',
     subjectNoun: 'creature',
   })
@@ -41,6 +45,7 @@ export function registerSaveMechanicalDescriptors(): void {
     definitionId: 'stench',
     presentation: 'locked-sentence',
     targeting: 'segmented',
+    effects: 'unrestricted',
     bindingPrefix: 'save',
     subjectNoun: 'creature',
   })

@@ -4,11 +4,14 @@ export type SaveMechanicalPresentation = 'envelope' | 'prose' | 'locked-sentence
 
 export type SaveMechanicalTargeting = 'segmented' | 'area-from-self'
 
+export type SaveMechanicalEffectsCapability = 'damage-only' | 'unrestricted'
+
 export type SaveMechanicalDescriptorNamespace = 'monster-action' | 'creature-trait'
 
 export type SaveMechanicalDescriptor = {
   readonly presentation: SaveMechanicalPresentation
   readonly targeting: SaveMechanicalTargeting
+  readonly effects: SaveMechanicalEffectsCapability
   readonly bindingPrefix: 'save' | 'resolution'
   readonly subjectNoun: 'monster' | 'creature'
 }
