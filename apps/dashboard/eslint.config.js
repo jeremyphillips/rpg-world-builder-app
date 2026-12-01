@@ -795,6 +795,61 @@ const dashboardAbilityPreviewImportGuard = {
   },
 }
 
+const dashboardMonsterAbilityPreviewDeprecationImportGuard = {
+  files: ['src/features/**/*.{ts,tsx}', 'src/lib/**/*.{ts,tsx}'],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/features/content/monsters/lib/actions/spell/monster-casting-ability-options.ts',
+  ],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['**/monster-casting-ability-options'],
+            importNames: [
+              'monsterAttackAbilitySelectOptions',
+              'abilityAttackTrailingForAbility',
+              'spellAttackTrailingForAbility',
+              'spellSaveDcTrailingForAbility',
+            ],
+            message:
+              'Use projectAbilityPreviewOptions and projectAbilityPreviewTrailing from @/lib/forms/project-ability-preview.',
+          },
+        ],
+      },
+    ],
+  },
+}
+
+const dashboardAbilityPreviewTrailingSyntaxGuard = {
+  files: [
+    'src/features/content/monsters/lib/actions/spell/**/*.{ts,tsx}',
+    'src/features/content/lib/forms/mechanics/save-ability-field.ts',
+    'src/features/content/lib/forms/mechanics/ability-preview-field.tsx',
+  ],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/lib/forms/project-ability-preview.ts',
+  ],
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: 'TemplateElement[value.raw=/ to hit$/]',
+        message:
+          'Build attack preview trailing via projectAbilityPreviewTrailing in project-ability-preview.ts.',
+      },
+      {
+        selector: 'TemplateElement[value.raw=/^DC /]',
+        message:
+          'Build save DC preview trailing via projectAbilityPreviewTrailing in project-ability-preview.ts.',
+      },
+    ],
+  },
+}
+
 const dashboardAuthApiContractsImportGuard = {
   files: ['src/features/auth/api/**/*.{ts,tsx}'],
   rules: {
@@ -846,6 +901,8 @@ export default [
   dashboardFastRefreshGuard,
   dashboardShellContractsImportGuard,
   dashboardAbilityPreviewImportGuard,
+  dashboardMonsterAbilityPreviewDeprecationImportGuard,
+  dashboardAbilityPreviewTrailingSyntaxGuard,
   dashboardAuthApiContractsImportGuard,
   dashboardSystemRulesetLiteralGuard,
   dashboardResolvedDisplayNameConstructorGuard,

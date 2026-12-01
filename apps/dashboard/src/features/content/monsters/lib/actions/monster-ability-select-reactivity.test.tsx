@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -97,6 +98,69 @@ describe('monster ability select reactivity', () => {
     await user.click(screen.getByRole('combobox', { name: 'Ability' }))
     const strength = await screen.findByRole('option', { name: /^Strength$/ })
     expect(strength).not.toHaveTextContent('to hit')
+  })
+
+  it('keeps the same row preview after reordering reaction indices', async () => {
+    const user = userEvent.setup()
+    const rowA = {
+      id: 'slash',
+      kind: 'attack',
+      name: 'Slash',
+      bonusSource: { kind: 'ability', ability: 'str', proficient: true },
+    }
+    const rowB = {
+      id: 'parry',
+      kind: 'attack',
+      name: 'Parry',
+      bonusSource: { kind: 'ability', ability: 'dex', proficient: false },
+    }
+    const defaultValues = monsterFormTestValues({
+      name: 'Reaction reorder test',
+      challengeRating: '5',
+      abilityScores: { str: 20, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      reactions: [rowA, rowB] as unknown as MonsterFormValues['reactions'],
+    })
+
+    function Host() {
+      const form = useForm<MonsterFormValues>({ defaultValues })
+      const [index, setIndex] = useState(0)
+      return (
+        <FormProvider {...form}>
+          <button
+            type="button"
+            onClick={() => {
+              const [first, second] = form.getValues('reactions')
+              form.setValue('reactions', [second!, first!])
+              setIndex(1)
+            }}
+          >
+            Reorder reactions
+          </button>
+          <button type="button" onClick={() => form.setValue('abilityScores.str', 10)}>
+            Lower strength
+          </button>
+          <AbilitySourcePreviewAbilityField
+            key={index}
+            name={`reactions.${index}.bonusSource.ability`}
+            proficientName={`reactions.${index}.bonusSource.proficient`}
+            role="attack-bonus"
+            context={{ kind: 'challenge-rating' }}
+          />
+        </FormProvider>
+      )
+    }
+
+    render(<Host />)
+    await user.click(screen.getByRole('combobox', { name: 'Ability' }))
+    expect(await screen.findByRole('option', { name: 'Strength +8 to hit' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Reorder reactions' }))
+    await user.click(screen.getByRole('combobox', { name: 'Ability' }))
+    expect(await screen.findByRole('option', { name: 'Strength +8 to hit' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Lower strength' }))
+    await user.click(screen.getByRole('combobox', { name: 'Ability' }))
+    expect(await screen.findByRole('option', { name: 'Strength +3 to hit' })).toBeInTheDocument()
   })
 
   it('does not write proficiency from the attack ability preview field', () => {
