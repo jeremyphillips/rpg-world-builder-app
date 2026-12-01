@@ -35,7 +35,7 @@ const SAVE_SUCCESSFUL_LEGEND = getResolutionOutcomeResultLabel('successful-save'
 
 function monsterActionSaveDcDependent(namePrefix: string, currentActionId: string): FormItem {
   return abilitySourceKindDependent({
-    source: { prefix: 'dcSource', role: 'save-dc' },
+    source: { prefix: 'resolution.method.dcSource', role: 'save-dc' },
     context: { kind: 'challenge-rating' },
     casting: { currentActionId, hint: SAVING_THROW_SPELLCASTING_HINT },
     controllerLabel: SAVING_THROW_DC_SOURCE_LABEL,
@@ -48,7 +48,7 @@ function monsterActionSaveDcDependent(namePrefix: string, currentActionId: strin
     abilityFields: [
       {
         type: 'switch',
-        name: 'dcSource.proficient',
+        name: 'resolution.method.dcSource.proficient',
         label: MONSTER_SAVE_DC_PROFICIENCY_LABEL,
         labelPosition: 'inline',
         width: 'full',
@@ -56,7 +56,7 @@ function monsterActionSaveDcDependent(namePrefix: string, currentActionId: strin
     ],
     renderCastingAbility: ({ casting, role }) => (
       <MonsterActionCastingAbilityField
-        name={`${namePrefix}.dcSource.castingAbility`}
+        name={`${namePrefix}.resolution.method.dcSource.castingAbility`}
         currentActionId={casting.currentActionId}
         required
         hint={casting.hint}

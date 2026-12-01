@@ -441,12 +441,39 @@ function draftSchemaForSection(
 }
 
 function applyAbilitySourceProficiencyDefault(cleaned: Record<string, unknown>): void {
-  for (const key of ['bonusSource', 'dcSource'] as const) {
-    const source = cleaned[key]
-    if (!isRecord(source) || source.kind !== 'ability') continue
-    if (typeof source.proficient === 'boolean') continue
-    source.proficient = ABILITY_SOURCE_PROFICIENCY_DEFAULT
+  const bonusSource = cleaned.bonusSource
+  if (
+    isRecord(bonusSource) &&
+    bonusSource.kind === 'ability' &&
+    typeof bonusSource.proficient !== 'boolean'
+  ) {
+    bonusSource.proficient = ABILITY_SOURCE_PROFICIENCY_DEFAULT
   }
+  applySaveMethodDcSourceProficiencyDefault(cleaned)
+}
+
+/** Moves legacy row-level save `dcSource` onto `resolution.method` for in-flight forms. */
+function migrateMonsterSaveDcSourceToMethod(cleaned: Record<string, unknown>): void {
+  if (cleaned.kind !== 'save' || !isRecord(cleaned.dcSource)) return
+  const legacy = cleaned.dcSource
+  delete cleaned.dcSource
+  if (!isRecord(cleaned.resolution)) return
+  const method = isRecord(cleaned.resolution.method) ? cleaned.resolution.method : {}
+  if (method.kind !== 'saving-throw' || method.dcSource != null) return
+  cleaned.resolution = {
+    ...cleaned.resolution,
+    method: { ...method, dcSource: legacy },
+  }
+}
+
+function applySaveMethodDcSourceProficiencyDefault(cleaned: Record<string, unknown>): void {
+  if (cleaned.kind !== 'save' || !isRecord(cleaned.resolution)) return
+  const method = cleaned.resolution.method
+  if (!isRecord(method) || method.kind !== 'saving-throw') return
+  const source = method.dcSource
+  if (!isRecord(source) || source.kind !== 'ability') return
+  if (typeof source.proficient === 'boolean') return
+  source.proficient = ABILITY_SOURCE_PROFICIENCY_DEFAULT
 }
 
 function normalizeAction(
@@ -478,6 +505,7 @@ function normalizeAction(
   applySaveTargetDraft(cleaned)
   applySaveResolutionLifecycleDraft(cleaned)
   applyCompleteSaveAreaDraft(cleaned)
+  migrateMonsterSaveDcSourceToMethod(cleaned)
   omitEmptySavingThrowField(cleaned)
   applyAbilitySourceProficiencyDefault(cleaned)
   const keys =

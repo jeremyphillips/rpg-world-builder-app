@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 import {
   effectResolutionFieldShape,
+  effectResolutionMethodDraftSchema,
   effectResolutionMethodSchema,
   refineRepeatSaveSecondFailureForPublish,
   validateEffectResolution,
@@ -37,7 +38,7 @@ export const monsterSaveResolutionDraftSchema = z
   .object({
     ...effectResolutionFieldShape,
     selectionMode: z.enum(RESOLUTION_SELECTION_MODES, monsterSaveSelectionMessage),
-    method: effectResolutionMethodSchema,
+    method: effectResolutionMethodDraftSchema,
   })
   .strict()
   .superRefine((value, ctx) =>

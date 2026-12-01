@@ -457,9 +457,15 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     if (!breath) throw new Error('Missing saving throw fixture')
     const action = {
       ...breath,
-      dcSource: {
-        kind: 'spellcasting' as const,
-        castingAbility: { kind: 'shared' as const, entryId: 'casting' },
+      resolution: {
+        ...breath.resolution,
+        method: {
+          ...breath.resolution.method,
+          dcSource: {
+            kind: 'spellcasting' as const,
+            castingAbility: { kind: 'shared' as const, entryId: 'casting' },
+          },
+        },
       },
     }
     const values = baseValues({
@@ -794,10 +800,13 @@ function saveValues(areaOfEffect: unknown): MonsterFormValues {
         id: 'breath',
         kind: 'save',
         name: 'Fire Breath',
-        dcSource: { kind: 'ability', ability: 'dex', proficient: true },
         resolution: {
           selectionMode: 'self',
-          method: { kind: 'saving-throw', ability: 'dex' },
+          method: {
+            kind: 'saving-throw',
+            ability: 'dex',
+            dcSource: { kind: 'ability', ability: 'dex', proficient: true },
+          },
           areaOfEffect,
           effects: [],
           outcomes: [

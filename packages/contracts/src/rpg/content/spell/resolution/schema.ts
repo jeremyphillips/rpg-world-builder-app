@@ -1,26 +1,38 @@
 import { z } from 'zod'
 
+import { abilitySchema } from '../../../vocab/ability'
 import {
   effectResolutionFieldShape,
   resolutionAutomaticMethodSchema,
-  resolutionSavingThrowMethodSchema,
   validateEffectResolution,
   type ResolutionEffect,
   type ResolutionOrigin,
   type ResolutionTarget,
 } from '../../lib/resolution/schema'
+import { saveMethodDcSourceSchema } from '../../lib/saving-throw/schema'
 import type { ResolutionOutcomeEffect } from '../../lib/resolution/resolution-outcome-effect'
 import type { ResolutionOutcomeResult, ResolutionSelectionMode } from '../../../vocab/resolution'
 import { SPELL_RESOLUTION_ATTACK_TYPES } from './vocab'
 import { spellResolutionProgressionSchema } from './progression/schema'
 import { validateSpellResolutionProgression } from './progression/validation'
 
+const spellResolutionSavingThrowMethodSchema = z
+  .object({
+    kind: z.literal('saving-throw'),
+    ability: abilitySchema,
+    /** Required once spell saves are seeded in the spells-remove slice. */
+    dcSource: saveMethodDcSourceSchema.optional(),
+  })
+  .strict()
+
 export const spellResolutionMethodSchema = z.discriminatedUnion('kind', [
-  z.object({
-    kind: z.literal('attack'),
-    attackType: z.enum(SPELL_RESOLUTION_ATTACK_TYPES),
-  }),
-  resolutionSavingThrowMethodSchema,
+  z
+    .object({
+      kind: z.literal('attack'),
+      attackType: z.enum(SPELL_RESOLUTION_ATTACK_TYPES),
+    })
+    .strict(),
+  spellResolutionSavingThrowMethodSchema,
   resolutionAutomaticMethodSchema,
 ])
 

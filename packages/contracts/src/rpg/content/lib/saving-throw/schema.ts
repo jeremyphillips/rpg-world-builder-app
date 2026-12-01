@@ -20,6 +20,48 @@ export const castingAbilitySchema = z.discriminatedUnion('kind', [
 
 export type CastingAbility = z.infer<typeof castingAbilitySchema>
 
+/** Default proficiency when an ability-based save DC source omits `proficient`. */
+export const SAVE_METHOD_ABILITY_PROFICIENCY_DEFAULT = true as const
+
+/** Authoring-time DC source on `EffectResolution.method` saving throws. */
+export const saveMethodDcSourceSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('fixed'),
+    dc: fixedSaveDcSchema,
+  }),
+  z.object({
+    kind: z.literal('ability'),
+    ability: abilitySchema,
+    proficient: z.boolean().default(SAVE_METHOD_ABILITY_PROFICIENCY_DEFAULT),
+  }),
+  z.object({
+    kind: z.literal('spellcasting'),
+    castingAbility: castingAbilitySchema,
+  }),
+  z.object({
+    kind: z.literal('caster'),
+  }),
+])
+
+export type SaveMethodDcSource = z.infer<typeof saveMethodDcSourceSchema>
+
+const draftCastingAbilityInnerSchema = z.object({
+  kind: z.enum(['ability', 'shared']).optional(),
+  ability: abilitySchema.optional(),
+  entryId: z.string().optional(),
+})
+
+/** In-progress save method DC source (partial until publish). */
+export const saveMethodDcSourceDraftSchema = z
+  .object({
+    kind: z.enum(['fixed', 'ability', 'spellcasting', 'caster']).optional(),
+    dc: fixedSaveDcSchema.optional(),
+    ability: abilitySchema.optional(),
+    proficient: z.boolean().optional(),
+    castingAbility: draftCastingAbilityInnerSchema.optional(),
+  })
+  .optional()
+
 export const savingThrowDcSourceSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('fixed'),
@@ -45,11 +87,7 @@ export const savingThrowEffectSchema = z.object({
 
 export type SavingThrowEffect = z.infer<typeof savingThrowEffectSchema>
 
-const draftCastingAbilitySchema = z.object({
-  kind: z.enum(['ability', 'shared']).optional(),
-  ability: abilitySchema.optional(),
-  entryId: z.string().optional(),
-})
+const draftCastingAbilitySchema = draftCastingAbilityInnerSchema
 
 /** In-progress authoring. Fields stay optional until publish. */
 export const savingThrowEffectDraftSchema = z.object({

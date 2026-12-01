@@ -419,6 +419,9 @@ describe('normalizeMonsterFormValues', () => {
           kind: 'save',
           name: 'Breath',
           dcSource: { kind: 'ability', ability: 'con', proficient: false },
+          resolution: {
+            method: { kind: 'saving-throw', ability: 'dex' },
+          },
         },
         { id: 'bite', kind: 'natural-weapon', name: 'Bite', mode: 'melee' },
       ],
@@ -426,7 +429,10 @@ describe('normalizeMonsterFormValues', () => {
 
     const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
     expect(normalized.actions?.[0]?.bonusSource).toMatchObject({ proficient: true })
-    expect(normalized.actions?.[1]?.dcSource).toMatchObject({ proficient: false })
+    expect(normalized.actions?.[1]?.resolution?.method?.dcSource).toMatchObject({
+      proficient: false,
+    })
+    expect(normalized.actions?.[1]).not.toHaveProperty('dcSource')
     expect(normalized.actions?.[2]).not.toHaveProperty('bonusSource')
     expect(normalized.actions?.[2]).not.toHaveProperty('dcSource')
   })

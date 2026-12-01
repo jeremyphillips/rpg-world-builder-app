@@ -5,8 +5,8 @@ import { formatAreaGeometry } from '../../primitives/area-geometry'
 import { limitedUseSchema } from '../../primitives/limited-use'
 import type { Ability } from '../../vocab/ability'
 import { getAbilityLabel } from '../../vocab/ability'
-import { abilitySaveDcValue } from '../creature/ability-save-dc-value'
-import { abilitySaveDc } from '../creature/spell-dc'
+import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
+import { resolveSaveDc } from '../creature/resolve-save-dc'
 import { formatStatBlockSaveOutcomesProse } from './format-stat-block-save-outcomes'
 import {
   joinStatBlockProseParagraph,
@@ -19,30 +19,21 @@ import { formatMonsterLimitedUseHeading } from './spell-entry-presentation'
 
 type SaveAction = Extract<MonsterAction, { kind: 'save' }>
 
-function saveDc(args: {
-  action: SaveAction
-  abilityScores: Record<Ability, number>
-  proficiencyBonus: number | undefined
-  spellcastingAbilityScore?: number
-}): number | undefined {
-  const source = args.action.dcSource
-  if (!source) return undefined
-  if (source.kind === 'spellcasting') {
-    if (args.spellcastingAbilityScore === undefined) return undefined
-    if (args.proficiencyBonus === undefined) return undefined
-    return abilitySaveDc(args.spellcastingAbilityScore, args.proficiencyBonus)
-  }
-  const score = args.abilityScores[source.ability]
-  if (score === undefined) return undefined
-  const proficient = source.proficient === true
-  if (!proficient) {
-    return abilitySaveDcValue({
-      abilityScore: score,
-      proficiency: { applies: false },
-    })
-  }
-  if (args.proficiencyBonus === undefined) return undefined
-  return abilitySaveDc(score, args.proficiencyBonus)
+function saveDcFromMethod(
+  dcSource: SaveMethodDcSource | undefined,
+  args: {
+    abilityScores: Record<Ability, number>
+    proficiencyBonus: number | undefined
+    spellcastingAbilityScore?: number
+  },
+): number | undefined {
+  const result = resolveSaveDc(dcSource, {
+    abilityScores: args.abilityScores,
+    proficiencyBonus: args.proficiencyBonus,
+    spellcastingAbilityScore: args.spellcastingAbilityScore,
+  })
+  if (!result || result.status !== 'resolved') return undefined
+  return result.value
 }
 
 function selectionPhrase(action: SaveAction): string {
@@ -67,7 +58,9 @@ function formatMonsterSaveActionProse(args: {
 }): StatBlockProse {
   const { action } = args
   const resolution = action.resolution
-  const dc = saveDc(args)
+  const dcSource =
+    resolution.method.kind === 'saving-throw' ? resolution.method.dcSource : undefined
+  const dc = saveDcFromMethod(dcSource, args)
   const ability =
     resolution.method.kind === 'saving-throw'
       ? getAbilityLabel(resolution.method.ability)

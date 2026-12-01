@@ -5,7 +5,7 @@ import { describe, expectTypeOf, it } from 'vitest'
 import type { z } from 'zod'
 
 import { saveMechanicalDefinition } from '../action/action-preset-family-registrations'
-import { buildDamageBreathResolution } from '../action/save-breath-initialization'
+import { buildBreathPresetResolution } from '../action/save-breath-initialization'
 import {
   naturalWeaponPresetPublishSchema,
   savePresetPublishSchema,
@@ -31,8 +31,7 @@ const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: t
 const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
 
 const fireBreathInitialConfig = {
-  dcSource: BREATH_WEAPON_DC_SOURCE,
-  resolution: buildDamageBreathResolution('fire'),
+  resolution: buildBreathPresetResolution('fire-breath', { dcSource: BREATH_WEAPON_DC_SOURCE }),
   limitedUse: BREATH_WEAPON_RECHARGE,
 } satisfies SavePresetPublishInput
 

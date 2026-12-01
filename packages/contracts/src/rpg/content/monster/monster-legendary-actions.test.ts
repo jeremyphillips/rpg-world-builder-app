@@ -76,11 +76,14 @@ describe('legendary actions', () => {
         kind: 'save',
         name: 'Disrupt Life',
         onceUntilNextTurn: true,
-        dcSource: { kind: 'ability', ability: 'con', proficient: true },
         resolution: {
           selectionMode: 'self',
           areaOfEffect: { shape: 'emanation', radius: { value: 20, unit: 'ft' } },
-          method: { kind: 'saving-throw', ability: 'con' },
+          method: {
+            kind: 'saving-throw',
+            ability: 'con',
+            dcSource: { kind: 'ability', ability: 'con', proficient: true },
+          },
           effects: [
             {
               id: 'damage',

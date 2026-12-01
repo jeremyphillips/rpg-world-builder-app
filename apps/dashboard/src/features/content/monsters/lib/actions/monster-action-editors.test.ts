@@ -174,7 +174,11 @@ describe('monster action acquisition', () => {
       kind: 'save',
       familyId: 'breath-weapon',
       recognizedPresetId: 'fire-breath',
-      dcSource: { kind: 'ability', ability: 'con', proficient: true },
+      resolution: expect.objectContaining({
+        method: expect.objectContaining({
+          dcSource: { kind: 'ability', ability: 'con', proficient: true },
+        }),
+      }),
       limitedUse: { kind: 'recharge', minRoll: 5 },
     })
     expect(
@@ -219,6 +223,46 @@ function findSelectField(items: readonly FormItem[], name: string): SelectFieldC
   let found: SelectFieldConfig | undefined
   walkFormItems(items, (item) => {
     if (!found && 'type' in item && item.type === 'select' && item.name === name) {
+      found = item
+    }
+  })
+  return found
+}
+
+function findDependentSelectController(
+  items: readonly FormItem[],
+  controllerName: string,
+): SelectFieldConfig | undefined {
+  let found: SelectFieldConfig | undefined
+  walkFormItems(items, (item) => {
+    if (
+      !found &&
+      'kind' in item &&
+      item.kind === 'dependent' &&
+      'controller' in item &&
+      item.controller &&
+      'name' in item.controller &&
+      item.controller.name === controllerName &&
+      'type' in item.controller &&
+      (item.controller.type === 'select' || item.controller.type === 'segmentedControl')
+    ) {
+      found = item.controller as SelectFieldConfig
+    }
+  })
+  return found
+}
+
+function findSlotByBoundName(items: readonly FormItem[], boundName: string): FormItem | undefined {
+  let found: FormItem | undefined
+  walkFormItems(items, (item) => {
+    if (
+      !found &&
+      'kind' in item &&
+      item.kind === 'slot' &&
+      'boundNames' in item &&
+      Array.isArray(item.boundNames) &&
+      item.boundNames.includes(boundName)
+    ) {
       found = item
     }
   })
@@ -640,40 +684,11 @@ describe('monster action detail fields', () => {
       namePrefix: 'actions.0',
     })
     expect(findSelectField(items, 'resolution.method.ability')).toMatchObject({ required: true })
-    let dcSourceController: SelectFieldConfig | undefined
-    walkFormItems(items, (item) => {
-      if (
-        !dcSourceController &&
-        'kind' in item &&
-        item.kind === 'dependent' &&
-        'controller' in item &&
-        'name' in item.controller &&
-        item.controller.name === 'dcSource.kind'
-      ) {
-        dcSourceController = item.controller as SelectFieldConfig
-      }
-    })
-    expect(dcSourceController).toMatchObject({ required: true })
-    expect(findSelectField(items, 'dcSource.ability')).toMatchObject({
+    expect(findDependentSelectController(items, 'resolution.method.dcSource.kind')).toMatchObject({
       required: true,
-      width: 'full',
     })
-    let proficiencySwitch: FormItem | undefined
-    walkFormItems(items, (item) => {
-      if (
-        !proficiencySwitch &&
-        'type' in item &&
-        item.type === 'switch' &&
-        item.name === 'dcSource.proficient'
-      ) {
-        proficiencySwitch = item
-      }
-    })
-    expect(proficiencySwitch).toMatchObject({
-      label: 'Include proficiency bonus',
-      labelPosition: 'inline',
-      width: 'full',
-    })
+    expect(findSlotByBoundName(items, 'resolution.method.dcSource.ability')).toBeDefined()
+    expect(findSlotByBoundName(items, 'resolution.method.dcSource.proficient')).toBeDefined()
   })
 
   it('orders save subsection fields before supplemental prose and omits global turn limit', () => {

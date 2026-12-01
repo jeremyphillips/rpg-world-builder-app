@@ -27,12 +27,15 @@ function parseSave(resolution: Record<string, unknown>) {
     id: 'save',
     kind: 'save',
     name: 'Breath',
-    dcSource: { kind: 'ability', ability: 'con', proficient: true },
     resolution: {
       selectionMode: 'targets',
       target,
-      method: { kind: 'saving-throw', ability: 'dex' },
       ...resolution,
+      method: {
+        kind: 'saving-throw',
+        ability: 'dex',
+        dcSource: { kind: 'ability', ability: 'con', proficient: true },
+      },
     },
   })
 }
@@ -62,7 +65,6 @@ describe('monster save fixed-area family', () => {
       kind: 'save',
       name: 'Breath',
       familyId: 'breath-weapon',
-      dcSource: { kind: 'ability', ability: 'con', proficient: true },
       resolution,
     })
     expect(result.success).toBe(true)

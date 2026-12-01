@@ -14,7 +14,11 @@ export const CONSTRICT_RESOLUTION: EffectResolution = effectResolutionSchema.par
     kind: 'creature',
     proximity: { kind: 'reach', distance: { value: 5, unit: 'ft' } },
   },
-  method: { kind: 'saving-throw', ability: 'str' },
+  method: {
+    kind: 'saving-throw',
+    ability: 'str',
+    dcSource: { kind: 'ability', ability: 'str', proficient: true },
+  },
   effects: [
     {
       id: CONSTRICT_EFFECT_ID,

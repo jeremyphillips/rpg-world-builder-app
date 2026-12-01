@@ -24,12 +24,18 @@ import {
 } from './natural-attack-preset-damage-types'
 import { getAbilityCompactLabel, type Ability } from '../../vocab/ability'
 
+type SavePresetPublishInput = z.input<typeof savePresetPublishSchema>
+
 function breathAcquisitionSavePhrase(ability: Ability, tail: string): string {
   return `${getAbilityCompactLabel(ability)} save ${tail}`
 }
 
 const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
-const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: true } as const
+export const BREATH_WEAPON_DC_SOURCE = {
+  kind: 'ability',
+  ability: 'con',
+  proficient: true,
+} as const
 
 const SLEEP_BREATH_ASSIGNMENT_DESCRIPTION =
   'Taking damage ends the effect on a target. As an action, an ally within 5 feet of a target can wake the target.'
@@ -129,11 +135,10 @@ function buildBreathWeaponFamilyPresets() {
       description: meta.description,
       searchTerms: meta.searchTerms,
       initialConfig: {
-        dcSource: BREATH_WEAPON_DC_SOURCE,
-        resolution: buildBreathPresetResolution(presetId),
+        resolution: buildBreathPresetResolution(presetId, { dcSource: BREATH_WEAPON_DC_SOURCE }),
         limitedUse: BREATH_WEAPON_RECHARGE,
         ...(meta.assignmentDescription ? { description: meta.assignmentDescription } : {}),
-      },
+      } satisfies SavePresetPublishInput,
     }
   })
 }
@@ -236,7 +241,8 @@ export const breathWeaponFamily = saveMechanicalDefinition.defineFamily({
     initialConfig: {},
     searchTerms: ['breath', 'cone', 'line', 'exhale'],
   },
-  presets: buildBreathWeaponFamilyPresets(),
+  // Preset rows are validated by savePresetPublishSchema before registration.
+  presets: buildBreathWeaponFamilyPresets() as never,
 })
 
 registerFixedAreaSaveFamily('breath-weapon')
@@ -246,7 +252,6 @@ export const constrictRecognizedPreset = saveMechanicalDefinition.defineRecogniz
   label: 'Constrict',
   description: 'Squeeze a creature and deal damage.',
   initialConfig: {
-    dcSource: { kind: 'ability', ability: 'str', proficient: true },
     resolution: CONSTRICT_RESOLUTION,
   },
 })

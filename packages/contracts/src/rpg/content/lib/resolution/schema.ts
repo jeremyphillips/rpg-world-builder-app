@@ -48,27 +48,49 @@ import {
   resolutionTargetRequirementsSchema,
 } from './target-requirements'
 import { spellResolutionValidationMessages } from './validation-messages'
+import { saveMethodDcSourceDraftSchema, saveMethodDcSourceSchema } from '../saving-throw/schema'
 
 const resolutionDistanceSchema = z.object({
   value: z.number().int().positive(),
   unit: z.literal('ft').default('ft'),
 })
 
-export const resolutionSavingThrowMethodSchema = z.object({
-  kind: z.literal('saving-throw'),
-  ability: abilitySchema,
-})
+export const resolutionSavingThrowMethodSchema = z
+  .object({
+    kind: z.literal('saving-throw'),
+    ability: abilitySchema,
+    dcSource: saveMethodDcSourceSchema,
+  })
+  .strict()
 
-export const resolutionAutomaticMethodSchema = z.object({
-  kind: z.literal('automatic'),
-})
+export const resolutionSavingThrowMethodDraftSchema = z
+  .object({
+    kind: z.literal('saving-throw'),
+    ability: abilitySchema.optional(),
+    dcSource: saveMethodDcSourceDraftSchema,
+  })
+  .strict()
+
+export const resolutionAutomaticMethodSchema = z
+  .object({
+    kind: z.literal('automatic'),
+  })
+  .strict()
+
+export const resolutionAutomaticMethodDraftSchema = resolutionAutomaticMethodSchema
 
 export const effectResolutionMethodSchema = z.discriminatedUnion('kind', [
   resolutionSavingThrowMethodSchema,
   resolutionAutomaticMethodSchema,
 ])
 
+export const effectResolutionMethodDraftSchema = z.discriminatedUnion('kind', [
+  resolutionSavingThrowMethodDraftSchema,
+  resolutionAutomaticMethodDraftSchema,
+])
+
 export type EffectResolutionMethod = z.infer<typeof effectResolutionMethodSchema>
+export type EffectResolutionMethodDraft = z.infer<typeof effectResolutionMethodDraftSchema>
 
 export { resolutionEffectIdSchema, type ResolutionEffectId } from './resolution-effect-id'
 

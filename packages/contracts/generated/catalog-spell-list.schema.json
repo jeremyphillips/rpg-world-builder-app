@@ -524,10 +524,10 @@
             "$ref": "#/definitions/__schema81"
           },
           "applicationPattern": {
-            "$ref": "#/definitions/__schema82"
+            "$ref": "#/definitions/__schema83"
           },
           "progression": {
-            "$ref": "#/definitions/__schema83"
+            "$ref": "#/definitions/__schema84"
           }
         },
         "required": [
@@ -542,7 +542,7 @@
         "type": "object",
         "properties": {
           "reviewedAt": {
-            "$ref": "#/definitions/__schema88"
+            "$ref": "#/definitions/__schema89"
           },
           "status": {
             "type": "string",
@@ -555,10 +555,10 @@
             "description": "meaningful-partial | sufficient-for-display | sufficient-for-character-sheet | mechanics-ready"
           },
           "blocker": {
-            "$ref": "#/definitions/__schema90"
+            "$ref": "#/definitions/__schema91"
           },
           "gaps": {
-            "$ref": "#/definitions/__schema92"
+            "$ref": "#/definitions/__schema93"
           }
         },
         "additionalProperties": false
@@ -2296,6 +2296,141 @@
                 "cha"
               ],
               "description": "str | dex | con | int | wis | cha"
+            },
+            "dcSource": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "fixed",
+                      "description": "fixed"
+                    },
+                    "dc": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 40
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "dc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "ability",
+                      "description": "ability"
+                    },
+                    "ability": {
+                      "type": "string",
+                      "enum": [
+                        "str",
+                        "dex",
+                        "con",
+                        "int",
+                        "wis",
+                        "cha"
+                      ],
+                      "description": "str | dex | con | int | wis | cha"
+                    },
+                    "proficient": {
+                      "default": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "ability",
+                    "proficient"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "spellcasting",
+                      "description": "spellcasting"
+                    },
+                    "castingAbility": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "ability",
+                              "description": "ability"
+                            },
+                            "ability": {
+                              "type": "string",
+                              "enum": [
+                                "str",
+                                "dex",
+                                "con",
+                                "int",
+                                "wis",
+                                "cha"
+                              ],
+                              "description": "str | dex | con | int | wis | cha"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "ability"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "shared",
+                              "description": "shared"
+                            },
+                            "entryId": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "entryId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "castingAbility"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "caster",
+                      "description": "caster"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
             }
           },
           "required": [
@@ -2321,6 +2456,18 @@
       ]
     },
     "__schema82": {
+      "type": "string",
+      "enum": [
+        "str",
+        "dex",
+        "con",
+        "int",
+        "wis",
+        "cha"
+      ],
+      "description": "str | dex | con | int | wis | cha"
+    },
+    "__schema83": {
       "oneOf": [
         {
           "type": "object",
@@ -2383,7 +2530,7 @@
         }
       ]
     },
-    "__schema83": {
+    "__schema84": {
       "type": "object",
       "properties": {
         "basis": {
@@ -2398,7 +2545,7 @@
           "minItems": 1,
           "type": "array",
           "items": {
-            "$ref": "#/definitions/__schema84"
+            "$ref": "#/definitions/__schema85"
           },
           "overlay": {
             "kind": "value-list",
@@ -2412,7 +2559,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema84": {
+    "__schema85": {
       "oneOf": [
         {
           "type": "object",
@@ -2423,13 +2570,13 @@
               "description": "thresholds"
             },
             "reference": {
-              "$ref": "#/definitions/__schema85"
+              "$ref": "#/definitions/__schema86"
             },
             "entries": {
               "minItems": 1,
               "type": "array",
               "items": {
-                "$ref": "#/definitions/__schema86"
+                "$ref": "#/definitions/__schema87"
               },
               "overlay": {
                 "kind": "value-list",
@@ -2453,10 +2600,10 @@
               "description": "linear"
             },
             "reference": {
-              "$ref": "#/definitions/__schema85"
+              "$ref": "#/definitions/__schema86"
             },
             "increment": {
-              "$ref": "#/definitions/__schema87"
+              "$ref": "#/definitions/__schema88"
             }
           },
           "required": [
@@ -2468,7 +2615,7 @@
         }
       ]
     },
-    "__schema85": {
+    "__schema86": {
       "type": "object",
       "properties": {
         "subject": {
@@ -2538,7 +2685,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema86": {
+    "__schema87": {
       "type": "object",
       "properties": {
         "threshold": {
@@ -2547,7 +2694,7 @@
           "maximum": 9007199254740991
         },
         "value": {
-          "$ref": "#/definitions/__schema87"
+          "$ref": "#/definitions/__schema88"
         }
       },
       "required": [
@@ -2556,7 +2703,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema87": {
+    "__schema88": {
       "oneOf": [
         {
           "type": "object",
@@ -2598,12 +2745,12 @@
         }
       ]
     },
-    "__schema88": {
+    "__schema89": {
       "type": "string",
       "format": "date-time",
       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
     },
-    "__schema89": {
+    "__schema90": {
       "type": "string",
       "enum": [
         "meaningful-partial",
@@ -2613,14 +2760,14 @@
       ],
       "description": "meaningful-partial | sufficient-for-display | sufficient-for-character-sheet | mechanics-ready"
     },
-    "__schema90": {
+    "__schema91": {
       "allOf": [
         {
-          "$ref": "#/definitions/__schema91"
+          "$ref": "#/definitions/__schema92"
         }
       ]
     },
-    "__schema91": {
+    "__schema92": {
       "type": "object",
       "properties": {
         "code": {
@@ -2639,10 +2786,10 @@
       ],
       "additionalProperties": false
     },
-    "__schema92": {
+    "__schema93": {
       "type": "array",
       "items": {
-        "$ref": "#/definitions/__schema91"
+        "$ref": "#/definitions/__schema92"
       },
       "overlay": {
         "kind": "value-list",

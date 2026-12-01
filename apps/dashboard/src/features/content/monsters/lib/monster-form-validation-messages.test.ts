@@ -146,9 +146,12 @@ describe('monster publish validation messages', () => {
         id: 'save',
         kind: 'save',
         name: 'Breath',
-        dcSource: { kind: 'ability', ability: 'con', proficient: false },
         resolution: {
-          method: { kind: 'saving-throw', ability: 'dex' },
+          method: {
+            kind: 'saving-throw',
+            ability: 'dex',
+            dcSource: { kind: 'ability', ability: 'con', proficient: false },
+          },
           effects: [
             {
               id: 'damage',

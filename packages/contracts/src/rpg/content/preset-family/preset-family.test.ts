@@ -165,8 +165,9 @@ describe('preset family registration', () => {
           label: 'Cold Breath Probe',
           description: acquisitionHint,
           initialConfig: {
-            dcSource: BREATH_WEAPON_DC_SOURCE,
-            resolution: buildBreathPresetResolution('cold-breath'),
+            resolution: buildBreathPresetResolution('cold-breath', {
+              dcSource: BREATH_WEAPON_DC_SOURCE,
+            }),
             limitedUse: BREATH_WEAPON_RECHARGE,
             description: assignmentDescription,
           },

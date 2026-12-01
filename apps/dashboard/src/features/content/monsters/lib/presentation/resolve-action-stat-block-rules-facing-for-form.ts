@@ -173,7 +173,12 @@ function savingThrowDependencyReason(
   action: Extract<PublishedAction, { kind: 'save' | 'special' }>,
   monster: Monster,
 ): FacingReason | undefined {
-  const source = action.kind === 'save' ? action.dcSource : action.savingThrow?.dcSource
+  const source =
+    action.kind === 'save'
+      ? action.resolution?.method?.kind === 'saving-throw'
+        ? action.resolution.method.dcSource
+        : undefined
+      : action.savingThrow?.dcSource
   return source?.kind === 'spellcasting'
     ? sharedCastingSourceReason(source.castingAbility, monster)
     : undefined

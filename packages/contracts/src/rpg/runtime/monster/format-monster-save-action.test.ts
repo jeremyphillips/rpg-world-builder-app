@@ -17,7 +17,6 @@ describe('formatMonsterSaveAction target requirements', () => {
       id: 'trample',
       kind: 'save',
       name: 'Trample',
-      dcSource: { kind: 'ability', ability: 'str', proficient: true },
       resolution: {
         selectionMode: 'targets',
         target: {
@@ -26,7 +25,11 @@ describe('formatMonsterSaveAction target requirements', () => {
           proximity: { kind: 'distance', distance: { value: 5, unit: 'ft' } },
           requirements: [{ kind: 'condition', presence: 'has', ids: ['prone'] }],
         },
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: { kind: 'ability', ability: 'str', proficient: true },
+        },
         effects: [
           {
             id: 'damage',
@@ -68,11 +71,14 @@ describe('formatMonsterSaveAction save DC parity', () => {
       id: 'shove',
       kind: 'save',
       name: 'Shove',
-      dcSource: { kind: 'ability', ability: 'str', proficient: false },
       resolution: {
         selectionMode: 'targets',
         target: { count: 1, kind: 'creature', proximity: { kind: 'reach' } },
-        method: { kind: 'saving-throw', ability: 'str' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'str',
+          dcSource: { kind: 'ability', ability: 'str', proficient: false },
+        },
         effects: [
           {
             id: 'damage',
@@ -108,11 +114,14 @@ describe('formatMonsterSaveAction save DC parity', () => {
       id: 'breath',
       kind: 'save',
       name: 'Breath',
-      dcSource: { kind: 'ability', ability: 'str', proficient: true },
       resolution: {
         selectionMode: 'targets',
         target: { count: 1, kind: 'creature', proximity: { kind: 'reach' } },
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: { kind: 'ability', ability: 'str', proficient: true },
+        },
         effects: [
           {
             id: 'damage',
@@ -152,11 +161,14 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       id: 'fire-breath',
       kind: 'save',
       name: 'Fire Breath',
-      dcSource: { kind: 'ability', ability: 'dex', proficient: true },
       resolution: {
         selectionMode: 'self',
         areaOfEffect: CONE_AREA,
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: { kind: 'ability', ability: 'dex', proficient: true },
+        },
         effects: [
           {
             id: 'damage',
@@ -194,11 +206,14 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       id: 'petrifying-breath',
       kind: 'save',
       name: 'Petrifying Breath',
-      dcSource: { kind: 'ability', ability: 'con', proficient: true },
       resolution: {
         selectionMode: 'self',
         areaOfEffect: { ...CONE_AREA, length: { value: 30, unit: 'ft' } },
-        method: { kind: 'saving-throw', ability: 'con' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: { kind: 'ability', ability: 'con', proficient: true },
+        },
         effects: [],
         outcomes: [
           {
@@ -241,11 +256,14 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       id: 'fire-breath-rider',
       kind: 'save',
       name: 'Fire Breath',
-      dcSource: { kind: 'ability', ability: 'dex', proficient: true },
       resolution: {
         selectionMode: 'self',
         areaOfEffect: CONE_AREA,
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: { kind: 'ability', ability: 'dex', proficient: true },
+        },
         effects: [
           {
             id: 'damage',
@@ -291,7 +309,6 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       id: 'constrict',
       kind: 'save',
       name: 'Constrict',
-      dcSource: { kind: 'ability', ability: 'str', proficient: true },
       resolution: {
         selectionMode: 'targets',
         target: {
@@ -299,7 +316,11 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
           kind: 'creature',
           proximity: { kind: 'reach', distance: { value: 5, unit: 'ft' } },
         },
-        method: { kind: 'saving-throw', ability: 'str' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'str',
+          dcSource: { kind: 'ability', ability: 'str', proficient: true },
+        },
         effects: [
           {
             id: 'bludgeoning',
@@ -361,7 +382,6 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       id: 'bite',
       kind: 'save',
       name: 'Bite',
-      dcSource: { kind: 'ability', ability: 'str', proficient: true },
       resolution: {
         selectionMode: 'targets',
         target: {
@@ -369,7 +389,11 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
           kind: 'creature',
           proximity: { kind: 'reach' },
         },
-        method: { kind: 'saving-throw', ability: 'con' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: { kind: 'ability', ability: 'str', proficient: true },
+        },
         effects: [
           {
             id: 'piercing',
@@ -456,6 +480,7 @@ describe('formatMonsterSaveAction registered breath presets', () => {
   it('appends sleep breath wake rules without duplicating mechanical save sentences', () => {
     const { mechanicalBody, action, supplementalText } =
       snapshotRegisteredBreathPresetFacing('sleep-breath')
+    if (action.kind !== 'save') throw new Error('expected save action')
     const combined = appendMonsterActionSupplementalText(mechanicalBody, action.description)
     expect(combined).toContain('wake the target')
     expect(combined.indexOf('First Failure:')).toBe(mechanicalBody.indexOf('First Failure:'))

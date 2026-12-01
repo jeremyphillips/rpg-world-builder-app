@@ -159,9 +159,15 @@ function spellcastingAbilityScore(
   return shared ? monster.abilityScores[shared.ability] : undefined
 }
 
-function spellcastingAbilityScoreForSave(
+function saveResolutionDcSource(action: Extract<MonsterAction, { kind: 'save' }>) {
+  const method = action.resolution?.method
+  if (!method || method.kind !== 'saving-throw') return undefined
+  return method.dcSource
+}
+
+function spellcastingAbilityScoreForSaveMethod(
   monster: Monster,
-  dcSource: Extract<MonsterAction, { kind: 'save' }>['dcSource'],
+  dcSource: ReturnType<typeof saveResolutionDcSource>,
 ): number | undefined {
   if (!dcSource || dcSource.kind !== 'spellcasting') return undefined
   return spellcastingAbilityScore(monster, dcSource.castingAbility)
@@ -268,14 +274,15 @@ function formatSaveActionContent(
   derived: ActionFacingStats | null | undefined,
   displayName: string,
 ): { rulesProse?: StatBlockProseDocument; fallbackBody?: string } {
-  if (!action.resolution || !action.dcSource) return {}
+  const dcSource = saveResolutionDcSource(action)
+  if (!action.resolution || !dcSource) return {}
   const resolution = resolutionWithCompleteArea(action.resolution)
   const formatted = formatMonsterSaveAction({
-    action: { ...action, resolution, dcSource: action.dcSource },
+    action: { ...action, resolution },
     name: displayName,
     abilityScores: monster.abilityScores,
     proficiencyBonus: proficiencyBonusForDisplay(monster, derived),
-    spellcastingAbilityScore: spellcastingAbilityScoreForSave(monster, action.dcSource),
+    spellcastingAbilityScore: spellcastingAbilityScoreForSaveMethod(monster, dcSource),
   })
   return {
     rulesProse: [formatted.bodyProse],

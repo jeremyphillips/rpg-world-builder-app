@@ -31,6 +31,7 @@ export {
 } from './ability-preview-policy'
 export * from './ability-preview-context'
 export * from './resolve-ability-preview'
+export * from './resolve-save-dc'
 export * from './format-saving-throw'
 export * from './resolve-class-spellcasting'
 export * from './resolve-equipment-row-summary'

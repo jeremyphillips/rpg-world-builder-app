@@ -68,10 +68,13 @@ const saveAction = {
   id: 'breath',
   kind: 'save' as const,
   name: 'Fire Breath',
-  dcSource: { kind: 'ability' as const, ability: 'dex' as const, proficient: true },
   resolution: {
     selectionMode: 'targets' as const,
-    method: { kind: 'saving-throw' as const, ability: 'dex' as const },
+    method: {
+      kind: 'saving-throw' as const,
+      ability: 'dex' as const,
+      dcSource: { kind: 'ability' as const, ability: 'dex' as const, proficient: true },
+    },
     effects: [],
     outcomes: [
       { result: 'failed-save' as const, effects: [] },

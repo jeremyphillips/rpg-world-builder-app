@@ -840,11 +840,6 @@
         "kind": "save",
         "familyId": "breath-weapon",
         "recognizedPresetId": "fire-breath",
-        "dcSource": {
-          "kind": "ability",
-          "ability": "con",
-          "proficient": true
-        },
         "resolution": {
           "selectionMode": "self",
           "areaOfEffect": {
@@ -856,7 +851,12 @@
           },
           "method": {
             "kind": "saving-throw",
-            "ability": "dex"
+            "ability": "dex",
+            "dcSource": {
+              "kind": "ability",
+              "ability": "con",
+              "proficient": true
+            }
           },
           "effects": [
             {
@@ -1256,13 +1256,6 @@
           "kind": "save",
           "name": "Disrupt Life",
           "onceUntilNextTurn": true,
-          "dcSource": {
-            "kind": "spellcasting",
-            "castingAbility": {
-              "kind": "shared",
-              "entryId": "spellcasting"
-            }
-          },
           "resolution": {
             "selectionMode": "self",
             "areaOfEffect": {
@@ -1281,7 +1274,14 @@
             ],
             "method": {
               "kind": "saving-throw",
-              "ability": "con"
+              "ability": "con",
+              "dcSource": {
+                "kind": "spellcasting",
+                "castingAbility": {
+                  "kind": "shared",
+                  "entryId": "spellcasting"
+                }
+              }
             },
             "effects": [
               {

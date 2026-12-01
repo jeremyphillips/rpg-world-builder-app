@@ -7,6 +7,7 @@ import type { Ability } from '../../vocab/ability'
 import type { DamageTypeId } from '../../vocab/damage/vocabulary'
 import type { EffectResolution, ResolutionEffectId } from '../lib/resolution/schema'
 import { effectResolutionSchema } from '../lib/resolution/schema'
+import type { SaveMethodDcSource } from '../lib/saving-throw/schema'
 import { nextResolutionEffectId } from '../lib/resolution/resolution-effect-id-alloc'
 import type { RepeatSave } from '../lib/resolution/repeat-save'
 import type { ResolutionOutcomeEffect } from '../lib/resolution/resolution-outcome-effect'
@@ -90,8 +91,14 @@ function breathLineArea(lengthFt: number, widthFt: number): AreaGeometry {
 // Internal resolution composables
 // ---------------------------------------------------------------------------
 
-function breathSavingThrowEnvelope(ability: Ability) {
-  return { kind: 'saving-throw' as const, ability }
+const DEFAULT_BREATH_DC_SOURCE: SaveMethodDcSource = {
+  kind: 'ability',
+  ability: 'con',
+  proficient: true,
+}
+
+function breathSavingThrowEnvelope(ability: Ability, dcSource: SaveMethodDcSource) {
+  return { kind: 'saving-throw' as const, ability, dcSource }
 }
 
 function breathDamageEffect(
@@ -126,7 +133,7 @@ function breathDamageEnvelope(
   roll: DamageRollStarter,
 ): Pick<EffectResolution, 'effects' | 'outcomes'> {
   return {
-    effects: [breathDamageEffect(effectId, damageType, roll)],
+    effects: [breathDamageEffect(effectId, damageType, roll)] as EffectResolution['effects'],
     outcomes: breathDamageReferenceOutcomes(effectId),
   }
 }
@@ -173,6 +180,7 @@ function breathConditionSaveOutcomes(
 function breathStandardRepeatSave(secondFailureEffects: ResolutionOutcomeEffect[]): RepeatSave {
   return {
     timing: STANDARD_REPEAT_SAVE_TIMING,
+    successOnRepeatEndsEffect: false,
     secondFailure: { effects: secondFailureEffects },
   }
 }
@@ -367,6 +375,7 @@ const BREATH_PRESET_CONFIG: Record<BreathPresetId, BreathPresetDeclarativeRow> =
       breathConditionSaveOutcomes([breathConditionOutcome('incapacitated')], {
         repeatSave: {
           timing: STANDARD_REPEAT_SAVE_TIMING,
+          successOnRepeatEndsEffect: false,
           secondFailure: {
             effects: [breathConditionOutcome('paralyzed')],
             note: 'The target can repeat the saving throw at the end of each of its turns, automatically succeeding after 1 minute',
@@ -405,6 +414,7 @@ const BREATH_PRESET_CONFIG: Record<BreathPresetId, BreathPresetDeclarativeRow> =
       breathConditionSaveOutcomes([{ kind: 'note', description: WEAKENING_DEBUFF_NOTE }], {
         repeatSave: {
           timing: STANDARD_REPEAT_SAVE_TIMING,
+          successOnRepeatEndsEffect: false,
           secondFailure: { note: WEAKENING_REPEAT_SAVE_NOTE },
         },
       }),
@@ -419,16 +429,17 @@ function resolveBreathPresetEffectId(presetId: BreathPresetId): ResolutionEffect
 
 function buildDeclarativeBreathResolution(
   row: BreathPresetDeclarativeRow,
-  effectIdOverride?: ResolutionEffectId,
+  options?: { effectIdOverride?: ResolutionEffectId; dcSource?: SaveMethodDcSource },
 ): EffectResolution {
+  const dcSource = options?.dcSource ?? DEFAULT_BREATH_DC_SOURCE
   const base = {
     selectionMode: DEFAULT_SELECTION_MODE,
     areaOfEffect: row.area,
-    method: breathSavingThrowEnvelope(row.saveAbility),
+    method: breathSavingThrowEnvelope(row.saveAbility, dcSource),
   }
 
   if (row.kind === 'damage-half') {
-    const effectId = effectIdOverride ?? resolveBreathPresetEffectId(row.id)!
+    const effectId = options?.effectIdOverride ?? resolveBreathPresetEffectId(row.id)!
     const envelope = breathDamageEnvelope(effectId, row.damageType, row.roll)
     const outcomes = row.failedOrSuccessfulSaveNote
       ? [
@@ -464,13 +475,16 @@ function buildDeclarativeBreathResolution(
 /** Build a publish-valid breath weapon resolution from declarative preset config. */
 export function buildBreathPresetResolution(
   presetId: BreathPresetId,
-  options?: { effectId?: ResolutionEffectId },
+  options?: { effectId?: ResolutionEffectId; dcSource?: SaveMethodDcSource },
 ): EffectResolution {
   const row = BREATH_PRESET_CONFIG[presetId]
   if (!row) {
     throw new Error(`Unknown breath preset id: ${presetId}`)
   }
-  return buildDeclarativeBreathResolution(row, options?.effectId)
+  return buildDeclarativeBreathResolution(row, {
+    effectIdOverride: options?.effectId,
+    dcSource: options?.dcSource,
+  })
 }
 
 /** Stable opaque ids for damage breath definitions (table tests). */

@@ -111,10 +111,13 @@ function tripleDamageSaveAction(): MonsterActionDraftRow {
     id: 'triple-damage',
     kind: 'save',
     name: 'Triple damage',
-    dcSource: { kind: 'ability', ability: 'con', proficient: true },
     resolution: {
       selectionMode: 'targets',
-      method: { kind: 'saving-throw', ability: 'dex' },
+      method: {
+        kind: 'saving-throw',
+        ability: 'dex',
+        dcSource: { kind: 'ability', ability: 'con', proficient: true },
+      },
       effects,
       outcomes: ensureSavingThrowOutcomeSlots([
         {
@@ -155,10 +158,13 @@ function dualDamageSaveAction(): MonsterActionDraftRow {
     id: 'dual-damage',
     kind: 'save',
     name: 'Dual damage',
-    dcSource: { kind: 'ability', ability: 'con', proficient: true },
     resolution: {
       selectionMode: 'targets',
-      method: { kind: 'saving-throw', ability: 'dex' },
+      method: {
+        kind: 'saving-throw',
+        ability: 'dex',
+        dcSource: { kind: 'ability', ability: 'con', proficient: true },
+      },
       effects,
       outcomes: ensureSavingThrowOutcomeSlots([
         {

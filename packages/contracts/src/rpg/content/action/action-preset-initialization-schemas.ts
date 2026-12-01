@@ -9,7 +9,6 @@ const naturalWeaponPresetFields = {
 } as const
 
 const savePresetFields = {
-  dcSource: true,
   resolution: true,
   limitedUse: true,
   description: true,

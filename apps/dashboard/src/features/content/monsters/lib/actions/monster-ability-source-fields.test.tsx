@@ -193,7 +193,7 @@ describe('monster ability source fields', () => {
     ).not.toBeInTheDocument()
 
     await choose(user, SAVING_THROW_DC_SOURCE_LABEL, MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL)
-    expect(formRef.current?.getValues('actions.0.dcSource.proficient')).toBe(true)
+    expect(formRef.current?.getValues('actions.0.resolution.method.dcSource.proficient')).toBe(true)
     expect(
       screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }),
     ).toBeInTheDocument()
@@ -203,7 +203,7 @@ describe('monster ability source fields', () => {
 
     await choose(user, 'DC ability', /Constitution/)
     await user.click(screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }))
-    expect(formRef.current?.getValues('actions.0.dcSource')).toEqual({
+    expect(formRef.current?.getValues('actions.0.resolution.method.dcSource')).toEqual({
       kind: 'ability',
       ability: 'con',
       proficient: false,
@@ -216,7 +216,9 @@ describe('monster ability source fields', () => {
     expect(screen.getByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL })).toBeInTheDocument()
 
     await choose(user, SPELLCASTING_ABILITY_LABEL, 'Intelligence')
-    expect(formRef.current?.getValues('actions.0.dcSource.castingAbility')).toEqual({
+    expect(
+      formRef.current?.getValues('actions.0.resolution.method.dcSource.castingAbility'),
+    ).toEqual({
       kind: 'ability',
       ability: 'int',
     })
@@ -228,7 +230,9 @@ describe('monster ability source fields', () => {
     expect(
       screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
     ).not.toBeInTheDocument()
-    expect(formRef.current?.getValues('actions.0.dcSource.proficient')).toBe(false)
+    expect(formRef.current?.getValues('actions.0.resolution.method.dcSource.proficient')).toBe(
+      false,
+    )
     expect(
       screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }),
     ).not.toBeChecked()

@@ -32,11 +32,14 @@ const HELL_HOUND_FIRE_BREATH = {
   kind: 'save' as const,
   familyId: 'breath-weapon',
   recognizedPresetId: 'fire-breath',
-  dcSource: { kind: 'ability' as const, ability: 'con' as const, proficient: true },
   resolution: {
     selectionMode: 'self' as const,
     areaOfEffect: { shape: 'cone' as const, length: { value: 15, unit: 'ft' as const } },
-    method: { kind: 'saving-throw' as const, ability: 'dex' as const },
+    method: {
+      kind: 'saving-throw' as const,
+      ability: 'dex' as const,
+      dcSource: { kind: 'ability' as const, ability: 'con' as const, proficient: true },
+    },
     effects: [
       {
         id: 'damage',

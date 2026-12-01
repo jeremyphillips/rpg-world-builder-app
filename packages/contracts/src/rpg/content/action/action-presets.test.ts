@@ -43,7 +43,10 @@ describe('action preset registry invariants', () => {
       'weakening-breath',
     ])
     const fireBreath = family?.presets.find((row) => row.id === 'fire-breath')
-    expect(fireBreath?.publishConfig.dcSource).toEqual({
+    const method = fireBreath?.publishConfig.resolution as {
+      method: { dcSource: { kind: string; ability: string; proficient: boolean } }
+    }
+    expect(method.method.dcSource).toEqual({
       kind: 'ability',
       ability: 'con',
       proficient: true,

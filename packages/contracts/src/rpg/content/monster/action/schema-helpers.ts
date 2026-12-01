@@ -205,7 +205,6 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
       ...identity,
       kind: z.literal('save'),
       name: z.string().min(1).optional(),
-      dcSource: strict(monsterAbilitySourceSchema, mode),
       resolution: saveResolutionSchema(mode),
     }),
     z.object({

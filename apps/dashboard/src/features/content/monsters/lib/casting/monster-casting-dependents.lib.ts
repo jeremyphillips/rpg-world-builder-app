@@ -12,9 +12,14 @@ type CastingRow = {
     kind?: string
     castingAbility?: { kind?: string; ability?: Ability; entryId?: string }
   }
-  dcSource?: {
-    kind?: string
-    castingAbility?: { kind?: string; ability?: Ability; entryId?: string }
+  resolution?: {
+    method?: {
+      kind?: string
+      dcSource?: {
+        kind?: string
+        castingAbility?: { kind?: string; ability?: Ability; entryId?: string }
+      }
+    }
   }
   savingThrow?: {
     dcSource?: {
@@ -42,8 +47,12 @@ function rowUsesCastingSource(row: CastingRow, sourceId: string): boolean {
   if (row.kind === 'attack' && row.bonusSource?.kind === 'spellcasting') {
     return sharedEntryId(row.bonusSource.castingAbility) === sourceId
   }
-  if (row.kind === 'save' && row.dcSource?.kind === 'spellcasting') {
-    return sharedEntryId(row.dcSource.castingAbility) === sourceId
+  const saveDcSource =
+    row.kind === 'save' && row.resolution?.method?.kind === 'saving-throw'
+      ? row.resolution.method.dcSource
+      : undefined
+  if (saveDcSource?.kind === 'spellcasting') {
+    return sharedEntryId(saveDcSource.castingAbility) === sourceId
   }
   if (row.savingThrow?.dcSource?.kind === 'spellcasting') {
     return sharedEntryId(row.savingThrow.dcSource.castingAbility) === sourceId

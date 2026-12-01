@@ -39,7 +39,6 @@ describe('save breath initialization', () => {
       parsePublishConfigForRegistration(
         savePresetPublishSchema,
         {
-          dcSource: BREATH_WEAPON_DC_SOURCE,
           resolution,
           limitedUse: BREATH_WEAPON_RECHARGE,
         },
@@ -65,7 +64,11 @@ describe('save breath initialization', () => {
 
   it('fire breath keeps dex save, 15-ft cone, and half damage on success', () => {
     const resolution = buildBreathPresetResolution('fire-breath')
-    expect(resolution.method).toEqual({ kind: 'saving-throw', ability: 'dex' })
+    expect(resolution.method).toEqual({
+      kind: 'saving-throw',
+      ability: 'dex',
+      dcSource: BREATH_WEAPON_DC_SOURCE,
+    })
     expect(resolution.areaOfEffect).toEqual({
       shape: 'cone',
       length: { value: 15, unit: 'ft' },
@@ -93,7 +96,11 @@ describe('save breath initialization', () => {
 
   it('lightning breath uses a 60×5 line and 1d10 lightning for new acquisitions', () => {
     const resolution = buildBreathPresetResolution('lightning-breath')
-    expect(resolution.method).toEqual({ kind: 'saving-throw', ability: 'dex' })
+    expect(resolution.method).toEqual({
+      kind: 'saving-throw',
+      ability: 'dex',
+      dcSource: BREATH_WEAPON_DC_SOURCE,
+    })
     expect(resolution.areaOfEffect).toEqual({
       shape: 'line',
       length: { value: 60, unit: 'ft' },
@@ -110,7 +117,6 @@ describe('save breath initialization', () => {
     parsePublishConfigForRegistration(
       savePresetPublishSchema,
       {
-        dcSource: BREATH_WEAPON_DC_SOURCE,
         resolution,
         limitedUse: BREATH_WEAPON_RECHARGE,
         description:
@@ -171,12 +177,13 @@ describe('registered breath preset verification matrix', () => {
   )('preset %s uses %s target save ability independent of Con dc source', (presetId, ability) => {
     const resolution = buildBreathPresetResolution(presetId)
     const registration = getRegisteredBreathPreset(presetId)
-    expect(resolution.method).toEqual({ kind: 'saving-throw', ability })
-    expect(registration.publishConfig.dcSource).toEqual({
-      kind: 'ability',
-      ability: 'con',
-      proficient: true,
+    expect(resolution.method).toEqual({
+      kind: 'saving-throw',
+      ability,
+      dcSource: BREATH_WEAPON_DC_SOURCE,
     })
+    const method = registration.publishConfig.resolution as { method: { dcSource: unknown } }
+    expect(method.method.dcSource).toEqual(BREATH_WEAPON_DC_SOURCE)
   })
 
   it('sleep breath keeps wake rules supplemental without duplicating mechanical clauses', () => {

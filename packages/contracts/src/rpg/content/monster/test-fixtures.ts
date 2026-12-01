@@ -200,12 +200,23 @@ export const FIRE_DAMAGE = {
 
 export const CONE_AREA = { shape: 'cone' as const, length: { value: 15, unit: 'ft' as const } }
 
+export const MONSTER_SAVE_DC_SOURCE = {
+  kind: 'ability',
+  ability: 'con',
+  proficient: true,
+} as const
+
+export function monsterSaveResolutionMethod(
+  ability: 'dex' | 'con' | 'str' | 'wis' | 'int' | 'cha' = 'dex',
+) {
+  return { kind: 'saving-throw' as const, ability, dcSource: { ...MONSTER_SAVE_DC_SOURCE } }
+}
+
 export function monsterSaveAction(resolution: Record<string, unknown>) {
   return {
     id: 'breath',
     kind: 'save' as const,
     name: 'Fire Breath',
-    dcSource: { kind: 'ability' as const, ability: 'con' as const, proficient: true },
     resolution,
   }
 }

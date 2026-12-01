@@ -27,7 +27,12 @@ type SpellEntryLike = {
   castingAbility?: { kind: string; entryId?: string; ability?: string }
   spellInvocation?: string
   bonusSource?: { kind?: string; castingAbility?: { kind?: string; entryId?: string } }
-  dcSource?: { kind?: string; castingAbility?: { kind?: string; entryId?: string } }
+  resolution?: {
+    method?: {
+      kind?: string
+      dcSource?: { kind?: string; castingAbility?: { kind?: string; entryId?: string } }
+    }
+  }
   savingThrow?: {
     dcSource?: { kind?: string; castingAbility?: { kind?: string; entryId?: string } }
   }
@@ -230,7 +235,10 @@ function refineNestedSpellSource(
     action.kind === 'attack'
       ? { path: ['bonusSource'], entryId: nestedSharedEntryId(action.bonusSource) }
       : action.kind === 'save'
-        ? { path: ['dcSource'], entryId: nestedSharedEntryId(action.dcSource) }
+        ? {
+            path: ['resolution', 'method', 'dcSource'],
+            entryId: nestedSharedEntryId(action.resolution?.method?.dcSource),
+          }
         : action.kind === 'special'
           ? {
               path: ['savingThrow', 'dcSource'],

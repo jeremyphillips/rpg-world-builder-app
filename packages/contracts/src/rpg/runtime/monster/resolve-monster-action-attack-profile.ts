@@ -483,7 +483,7 @@ function resolveAuthoredProfile(
       sourceLabel: action.name?.trim() || 'Custom attack',
       name: resolveMonsterActionIdentity({ action, equipmentCatalogStatus: 'ready' }).displayName,
       governingAbility: ability.ability,
-      proficiencyContribution: ability.proficient ? args.proficiencyBonus : 0,
+      proficiencyContribution: ability.proficient ? (args.proficiencyBonus ?? 0) : 0,
       attackBonus,
       modes: [...modes],
       ...(modes.includes('melee') ? { reach: action.reach ?? 5 } : {}),
