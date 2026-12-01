@@ -128,7 +128,6 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
       addLabel={MONSTER_ADD_LABEL}
       acquisition={{
         label: MONSTER_ADD_LABEL,
-        searchPlaceholder: 'Search traits…',
         groups: MONSTER_TRAIT_ACQUISITION_GROUPS,
         supportingWrap: true,
         items,

@@ -74,6 +74,7 @@ export function MonsterMultiattackEmptyAttacksSlot(input: {
       </Text>
       <ButtonDropdown
         label={MONSTER_MULTIATTACK_ADD_ATTACK_ACTION_LABEL}
+        noun={{ singular: 'attack action', plural: 'attack actions' }}
         leadingIcon={<ActionIcon action="add" size="sm" />}
         width="fit"
         size="sm"

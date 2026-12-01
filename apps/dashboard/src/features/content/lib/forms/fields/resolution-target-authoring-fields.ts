@@ -177,6 +177,7 @@ export function buildResolutionRequirementAddMenu(): ArrayAddMenuConfig {
   return {
     groups: [{ id: 'requirement', label: 'Requirement' }],
     enableSearch: true,
+    searchNoun: { singular: 'requirement', plural: 'requirements' },
     items: [
       menuItem(
         'sight-actor',

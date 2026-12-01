@@ -1,6 +1,13 @@
-import { getTermSentenceForm, withArticle } from '@rpg/contracts'
+import { getTermSentenceForm, withArticle, type FieldNoun } from '@rpg/contracts'
 
 import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
+
+export function masterDetailItemFieldNoun(itemNoun: MasterDetailItemNounTerm): FieldNoun {
+  return {
+    singular: getTermSentenceForm(itemNoun, 1),
+    plural: getTermSentenceForm(itemNoun, 2),
+  }
+}
 
 export function masterDetailItemNounLabel(itemNoun: MasterDetailItemNounTerm): string {
   return getTermSentenceForm(itemNoun, 1)

@@ -321,6 +321,7 @@ export function SpellResolutionProgression() {
           {menuItems.some((item) => !item.disabled) ? (
             <ButtonDropdown
               label={RESOLUTION_SECTION_LABELS.addProgressionTrack}
+              noun={{ singular: 'track', plural: 'tracks' }}
               leadingIcon={<ActionIcon action="add" size="lg" />}
               width="fit"
               size="sm"

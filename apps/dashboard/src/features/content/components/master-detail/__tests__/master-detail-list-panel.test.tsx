@@ -72,6 +72,24 @@ describe('MasterDetailListPanel', () => {
     expect(screen.queryByRole('button', { name: /Add feature/i })).not.toBeInTheDocument()
   })
 
+  it('derives acquisition search placeholder from itemNoun instead of the trigger label', async () => {
+    const user = userEvent.setup()
+    render(
+      <MasterDetailListPanel
+        {...baseProps()}
+        acquisition={{
+          label: 'Add',
+          groups: [],
+          items: [{ id: 'custom', label: 'Custom feature' }],
+          onSelectItem: vi.fn(),
+        }}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByRole('searchbox', { name: 'Search features…' })).toBeInTheDocument()
+  })
+
   it('calls onAdd when the add button is clicked', async () => {
     const user = userEvent.setup()
     const props = baseProps()

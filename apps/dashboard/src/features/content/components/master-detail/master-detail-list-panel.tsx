@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import {
   ButtonDropdown,
-  type ButtonDropdownProps,
+  type ButtonDropdownSearchableProps,
   ActionButton,
   cn,
   Heading,
@@ -24,6 +24,7 @@ import { MasterDetailSortableListRows } from './master-detail-sortable-list-rows
 import {
   masterDetailEmptyListLabel,
   masterDetailEmptySectionLabel,
+  masterDetailItemFieldNoun,
 } from '../../lib/master-detail/master-detail-constants'
 import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
 import {
@@ -39,8 +40,18 @@ export type { MasterDetailItemMeta, MasterDetailListItem }
 
 export type MasterDetailAcquisition = Pick<
   ButtonDropdownProps,
-  'label' | 'groups' | 'items' | 'onSelectItem' | 'searchPlaceholder' | 'supportingWrap'
+  'label' | 'groups' | 'items' | 'onSelectItem' | 'searchNoun' | 'supportingWrap'
 >
+
+function buttonDropdownAcquisitionProps(
+  itemNoun: MasterDetailItemNounTerm,
+  acquisition: MasterDetailAcquisition,
+): ButtonDropdownSearchableProps {
+  return {
+    ...acquisition,
+    noun: masterDetailItemFieldNoun(itemNoun),
+  }
+}
 
 export type MasterDetailListGroup = {
   id: string
@@ -214,6 +225,7 @@ function MasterDetailListScroll({
   scrollRef,
   onListMove,
   addLabel,
+  itemNoun,
 }: {
   groups?: MasterDetailListGroup[]
   items: readonly MasterDetailListItem[]
@@ -224,6 +236,7 @@ function MasterDetailListScroll({
   scrollRef: RefObject<HTMLDivElement | null>
   onListMove?: (from: number, to: number) => void
   addLabel?: string
+  itemNoun: MasterDetailItemNounTerm
 }) {
   if (groups) {
     return (
@@ -244,7 +257,7 @@ function MasterDetailListScroll({
               </Heading>
               {group.acquisition ? (
                 <ButtonDropdown
-                  {...group.acquisition}
+                  {...buttonDropdownAcquisitionProps(itemNoun, group.acquisition)}
                   showItemAliases={false}
                   triggerPresentation="addIcon"
                 />
@@ -303,13 +316,20 @@ function MasterDetailCollectionHeader({
   acquisition,
   addLabel,
   onAdd,
+  itemNoun,
 }: Pick<
   MasterDetailListPanelProps,
   'groups' | 'listTitle' | 'acquisition' | 'addLabel' | 'onAdd'
->) {
+> & {
+  itemNoun: MasterDetailItemNounTerm
+}) {
   if (groups && listTitle == null) return null
   const addButton = groups ? null : acquisition ? (
-    <ButtonDropdown {...acquisition} showItemAliases={false} triggerPresentation="addIcon" />
+    <ButtonDropdown
+      {...buttonDropdownAcquisitionProps(itemNoun, acquisition)}
+      showItemAliases={false}
+      triggerPresentation="addIcon"
+    />
   ) : (
     <MasterDetailListAddButton addLabel={addLabel} onAdd={onAdd} />
   )
@@ -373,6 +393,7 @@ export function MasterDetailListPanel(props: MasterDetailListPanelProps) {
         acquisition={props.acquisition}
         addLabel={props.addLabel}
         onAdd={props.onAdd}
+        itemNoun={itemNoun}
       />
       <MasterDetailCountRow
         countSupplement={props.countSupplement}
@@ -388,6 +409,7 @@ export function MasterDetailListPanel(props: MasterDetailListPanelProps) {
         scrollRef={scrollRef}
         onListMove={props.groups ? undefined : onListMove}
         addLabel={props.addLabel}
+        itemNoun={itemNoun}
       />
     </nav>
   )
