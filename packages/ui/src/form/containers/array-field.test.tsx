@@ -265,6 +265,8 @@ describe('ArrayFieldRenderer', () => {
 
     expect(screen.queryByText('No trait added.')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add trait' })).toBeInTheDocument()
+    const fieldset = screen.getByRole('group', { name: /Traits/ })
+    expect(fieldset.querySelector(':scope .flex.flex-col.gap-1\\.5')).toBeNull()
   })
 
   it('omits fieldset anatomy stack for sr-only labels without visible header chrome', () => {
