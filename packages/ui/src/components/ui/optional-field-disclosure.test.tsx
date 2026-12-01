@@ -96,6 +96,117 @@ describe('OptionalFieldDisclosure', () => {
     expect(onRemove).toHaveBeenCalledOnce()
   })
 
+  function renderLabeledOpenMessage(options: { inAnatomyRow?: boolean; message: string }) {
+    const disclosure = (
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open
+        labeled
+        message={<p>{options.message}</p>}
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>
+    )
+    if (options.inAnatomyRow) {
+      return render(<FieldRowAnatomyProvider>{disclosure}</FieldRowAnatomyProvider>)
+    }
+    return render(disclosure)
+  }
+
+  it.each([
+    { label: 'standalone stack', inAnatomyRow: false },
+    { label: 'anatomy row', inAnatomyRow: true },
+  ])('renders labeled open message once in the message region on $label', ({ inAnatomyRow }) => {
+    const message = 'Adds +3 to DC.'
+    const { container } = renderLabeledOpenMessage({ inAnatomyRow, message })
+
+    const hints = screen.getAllByText(message)
+    expect(hints).toHaveLength(1)
+    expect(hints[0]?.closest('[data-field-message-region]')).not.toBeNull()
+    expect(hints[0]?.closest('[data-field-control-region]')).toBeNull()
+
+    if (inAnatomyRow) {
+      expect(container.querySelector('[data-field-row-participant]')).not.toBeNull()
+    }
+  })
+
+  it('drops open message from the message region when disclosure closes', () => {
+    const { rerender } = renderLabeledOpenMessage({ message: 'Adds +3 to DC.' })
+    expect(screen.getByText('Adds +3 to DC.')).toBeInTheDocument()
+
+    rerender(
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open={false}
+        labeled
+        message="Adds +3 to DC."
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>,
+    )
+    expect(screen.queryByText('Adds +3 to DC.')).not.toBeInTheDocument()
+  })
+
+  it('updates open message content while disclosure stays open', () => {
+    const { rerender } = render(
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open
+        labeled
+        message="Adds +2 to DC."
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>,
+    )
+
+    rerender(
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open
+        labeled
+        message="Adds proficiency bonus once challenge rating is set."
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>,
+    )
+
+    expect(screen.queryByText('Adds +2 to DC.')).not.toBeInTheDocument()
+    const hint = screen.getByText('Adds proficiency bonus once challenge rating is set.')
+    expect(hint.closest('[data-field-message-region]')).not.toBeNull()
+  })
+
   it('renders hoisted message content in the row message region when open', () => {
     const { container } = render(
       <FieldRowAnatomyProvider>

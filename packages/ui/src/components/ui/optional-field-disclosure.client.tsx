@@ -48,7 +48,11 @@ export type OptionalFieldDisclosureProps = {
   summary?: string
   /** Disables the add action while the disclosure is collapsed. */
   addDisabled?: boolean
-  /** Hint, validation, or summary rendered in the anatomy-row message track when open. */
+  /**
+   * Hint, validation, or auxiliary copy rendered while open. Uses the field
+   * message region in an anatomy row and an equivalent message region in a
+   * standalone stack — content is the same; layout and alignment differ.
+   */
   message?: ReactNode
   /** Inherited source context shown only while open. */
   sourcePreview?: OptionalDisclosureSourcePreviewContent
@@ -287,6 +291,41 @@ function CollapsedOptionalFieldDisclosure({
   return <CollapsedDisclosureStack {...layoutProps} />
 }
 
+function openDisclosureMessageTrack(
+  labeled: boolean,
+  summaryNode: ReactNode,
+  message?: ReactNode,
+): ReactNode {
+  const showMessageTrack = message != null || labeled
+  if (!showMessageTrack) return null
+  return (
+    <>
+      {labeled ? summaryNode : null}
+      {message}
+    </>
+  )
+}
+
+function OpenDisclosureMessageRegion({
+  size,
+  labeled,
+  summaryNode,
+  message,
+}: {
+  size: FieldSize
+  labeled: boolean
+  summaryNode: ReactNode
+  message?: ReactNode
+}) {
+  const messageTrack = openDisclosureMessageTrack(labeled, summaryNode, message)
+  if (!messageTrack) return null
+  return (
+    <FieldMessageRegion size={size}>
+      <div className="min-w-0 max-w-full">{messageTrack}</div>
+    </FieldMessageRegion>
+  )
+}
+
 function DisclosureAddButton({
   controlId,
   addLabel,
@@ -388,16 +427,24 @@ function OpenOptionalFieldDisclosure({
     </div>
   )
 
-  if (inAnatomyRow) {
-    const showMessageTrack = message != null || labeled
-    const messageTrack = showMessageTrack ? (
-      <>
-        {labeled ? summaryNode : null}
-        {message}
-      </>
-    ) : null
+  const messageRegion = (
+    <OpenDisclosureMessageRegion
+      size={size}
+      labeled={labeled}
+      summaryNode={summaryNode}
+      message={message}
+    />
+  )
 
-    return <DisclosureAnatomy size={size} label={header} control={control} message={messageTrack} />
+  if (inAnatomyRow) {
+    return (
+      <DisclosureAnatomy
+        size={size}
+        label={header}
+        control={control}
+        message={openDisclosureMessageTrack(labeled, summaryNode, message)}
+      />
+    )
   }
 
   return (
@@ -405,7 +452,7 @@ function OpenOptionalFieldDisclosure({
       {header}
       {sourcePreviewNode}
       {children}
-      {labeled ? summaryNode : null}
+      {messageRegion}
     </div>
   )
 }
