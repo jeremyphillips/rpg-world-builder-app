@@ -154,7 +154,7 @@ export function ArrayFieldRendererFieldset({
           </>
         )}
         {!inlineAddInHeader && state.showAddControl ? (
-          <div className={state.addActionLayout === 'stacked' ? 'mt-4' : undefined}>
+          <div className={state.addActionLayout === 'stacked' ? 'mt-1' : undefined}>
             {addControl}
           </div>
         ) : null}

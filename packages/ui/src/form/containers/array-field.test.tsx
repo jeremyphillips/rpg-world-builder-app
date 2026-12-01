@@ -501,7 +501,7 @@ describe('ArrayFieldRenderer', () => {
     const legend = fieldset.querySelector('legend')
 
     expect(legend).not.toContainElement(addButton)
-    expect(addButton.closest('.mt-4')).toBeTruthy()
+    expect(addButton.closest('.mt-1')).toBeTruthy()
     expect(addButton.querySelector('svg')).toBeTruthy()
   })
 
@@ -527,7 +527,7 @@ describe('ArrayFieldRenderer', () => {
     )
 
     const fieldset = screen.getByRole('group', { name: /Traits/i })
-    expect(fieldset.querySelector('.mt-4')).toBeNull()
+    expect(fieldset.querySelector('.mt-1')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Add trait' })).toBeNull()
   })
 
