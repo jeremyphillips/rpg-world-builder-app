@@ -5,13 +5,13 @@ import '../../creature/monster-trait-preset-family-registrations'
 
 import { registerSaveMechanicalDescriptor } from './save-mechanical-descriptor'
 import {
+  deathBurstSaveTargetingBinding,
   monsterSaveTargetingBinding,
-  traitPresetSaveTargetingBinding,
 } from './save-targeting-binding'
 
 describe('save targeting binding', () => {
   it('returns trait area-from-self bindings with save prefix and creature subject', () => {
-    const binding = traitPresetSaveTargetingBinding()
+    const binding = deathBurstSaveTargetingBinding()
     expect(binding).toMatchObject({
       prefix: 'save',
       areaMode: 'areaFromSelf',

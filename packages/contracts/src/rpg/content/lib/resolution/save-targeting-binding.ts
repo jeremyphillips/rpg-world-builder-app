@@ -128,11 +128,6 @@ export function deathBurstSaveTargetingBinding(): SaveTargetingBinding {
   return envelopeSaveTargetingBinding(descriptor)
 }
 
-/** @deprecated Prefer descriptor lookup via `deathBurstSaveTargetingBinding`. */
-export function traitPresetSaveTargetingBinding(): SaveTargetingBinding {
-  return deathBurstSaveTargetingBinding()
-}
-
 export function resolveEnvelopeSaveTargetingBinding(input: {
   namespace: 'monster-action' | 'creature-trait'
   definitionId: string

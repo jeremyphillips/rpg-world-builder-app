@@ -117,7 +117,15 @@ function expectLeadPreview() {
 
 async function acquireDeathBurst(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Add' }))
-  await user.click(screen.getByRole('menuitem', { name: /Death Burst/ }))
+  await user.click(
+    screen.getByRole('menuitem', {
+      name: /Death Burst, 2 options/i,
+    }),
+  )
+  await user.click(screen.getByRole('menuitem', { name: /Custom configuration/i }))
+  await waitFor(() => {
+    expect(screen.getByRole('group', { name: /Saving throw/i })).toBeInTheDocument()
+  })
 }
 
 async function acquireFlyby(user: ReturnType<typeof userEvent.setup>) {
@@ -185,7 +193,7 @@ describe('death burst trait save disclosure', () => {
         method: {
           kind: 'saving-throw',
           ability: 'dex',
-          dcSource: { kind: 'fixed', dc: 10 },
+          dcSource: { kind: 'fixed', dc: 15 },
         },
         effects: [],
         outcomes: [
@@ -665,15 +673,14 @@ describe('death burst structured save mechanics (Phase 7)', () => {
       ])
     })
 
-    await user.click(
-      within(secondFailureGroup()).getByRole('button', { name: REPEAT_SAVE_REMOVE_LABEL }),
-    )
+    await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_REMOVE_LABEL }))
     const repeatConfirm = await screen.findByRole('alertdialog', { name: /Remove repeat save/i })
     await user.click(within(repeatConfirm).getByRole('button', { name: 'Remove' }))
 
     await waitFor(() => {
-      const outcomesPath = traitSavePath(0, TRAIT_PRESET_SAVE_OUTCOMES_PATH)
-      const outcomes = readSavingThrowOutcomes(formRef.current!.getValues(outcomesPath))
+      const outcomes = readSavingThrowOutcomes(
+        formRef.current!.getValues(traitSavePath(0, TRAIT_PRESET_SAVE_OUTCOMES_PATH)),
+      )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       expect(failed?.repeatSave).toBeUndefined()
       expect(

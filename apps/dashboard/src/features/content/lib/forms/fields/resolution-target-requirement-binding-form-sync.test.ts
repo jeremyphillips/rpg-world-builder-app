@@ -1,4 +1,4 @@
-import { monsterSaveTargetingBinding, traitPresetSaveTargetingBinding } from '@rpg/contracts'
+import { deathBurstSaveTargetingBinding, monsterSaveTargetingBinding } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { reconcileSaveTargetingBindingRequirementPaths } from './resolution-target-requirement-form-sync.lib'
@@ -28,7 +28,7 @@ describe('reconcileSaveTargetingBindingRequirementPaths', () => {
   })
 
   it('reconciles trait save occupant requirements from binding paths', () => {
-    const binding = traitPresetSaveTargetingBinding()
+    const binding = deathBurstSaveTargetingBinding()
     const trait = {
       definitionId: 'death-burst',
       save: {

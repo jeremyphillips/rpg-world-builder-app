@@ -25,12 +25,30 @@ function coerceRollField(value: unknown): unknown {
   return persisted
 }
 
+function coerceResolutionEffectDraftRow(effect: unknown): unknown {
+  if (!isRecord(effect)) return effect
+  const roll = effect.roll === undefined ? undefined : coerceRollField(effect.roll)
+  const damageType =
+    typeof effect.damageType === 'string' && effect.damageType.trim().length > 0
+      ? effect.damageType
+      : undefined
+  return {
+    id: effect.id,
+    kind: effect.kind,
+    ...(roll === undefined ? {} : { roll }),
+    ...(damageType === undefined ? {} : { damageType }),
+  }
+}
+
 function coerceTraitPresetSaveDraft(save: Record<string, unknown>): Record<string, unknown> {
   const next = { ...save }
   const method = next.method
   if (isRecord(method) && method.ability === '') {
     delete method.ability
     next.method = method
+  }
+  if (Array.isArray(next.effects)) {
+    next.effects = next.effects.map(coerceResolutionEffectDraftRow)
   }
   return next
 }

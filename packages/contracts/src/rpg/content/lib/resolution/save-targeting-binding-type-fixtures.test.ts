@@ -6,13 +6,13 @@ import { describe, expectTypeOf, it } from 'vitest'
 import type { SaveTargetingBinding } from './save-targeting-binding'
 import {
   SaveTargetingBinding as SaveTargetingBindingClass,
+  deathBurstSaveTargetingBinding,
   monsterSaveTargetingBinding,
-  traitPresetSaveTargetingBinding,
 } from './save-targeting-binding'
 
 describe('save targeting binding type fixtures', () => {
   it('anchors compile-time binding factories', () => {
-    const trait = traitPresetSaveTargetingBinding()
+    const trait = deathBurstSaveTargetingBinding()
     expectTypeOf(trait).toMatchTypeOf<SaveTargetingBinding>()
     expectTypeOf(trait.prefix).toMatchTypeOf<'save' | 'resolution'>()
 
@@ -37,8 +37,8 @@ describe('save targeting binding type fixtures', () => {
     // @ts-expect-error — mode is not a factory parameter
     monsterSaveTargetingBinding({ familyId: 'breath-weapon', mode: 'segmented' })
 
-    // @ts-expect-error — trait binding accepts no arguments
-    traitPresetSaveTargetingBinding({ prefix: 'resolution' })
+    // @ts-expect-error — death burst binding accepts no arguments
+    deathBurstSaveTargetingBinding({ prefix: 'resolution' })
   })
 
   it('rejects private constructor access', () => {

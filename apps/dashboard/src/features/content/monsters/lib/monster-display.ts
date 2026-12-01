@@ -88,6 +88,7 @@ export type MonsterAbilityRow = {
 export type MonsterActionItemViewModel = {
   id: string
   name: string
+  identityName?: string
   attackLine?: string
   derivedAttackLine?: DerivedMonsterAttackLine
   rulesProse?: StatBlockProseDocument
@@ -277,6 +278,7 @@ function mapActionItems(
     (facing) => ({
       id: facing.id,
       name: facing.heading,
+      identityName: facing.identityName,
       attackLine: facing.attackLine,
       descriptionHtml: facing.descriptionHtml,
       derivedAttackLine: derived?.attacks.find(
@@ -334,6 +336,7 @@ function mapReactionItems(
       {
         id: facing.id,
         name: facing.heading,
+        identityName: facing.identityName,
         attackLine: facing.attackLine,
         descriptionHtml: facing.descriptionHtml,
         derivedAttackLine: derived?.attacks.find(

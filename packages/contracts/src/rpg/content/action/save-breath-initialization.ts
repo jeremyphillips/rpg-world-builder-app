@@ -35,17 +35,6 @@ export const BREATH_PRESET_IDS = [
 
 export type BreathPresetId = (typeof BREATH_PRESET_IDS)[number]
 
-/** @deprecated Prefer `BreathPresetId` and `buildBreathPresetResolution`. */
-export const DAMAGE_BREATH_DAMAGE_TYPES = ['fire', 'lightning'] as const
-
-/** @deprecated Prefer `BreathPresetId` and `buildBreathPresetResolution`. */
-export type DamageBreathDamageType = (typeof DAMAGE_BREATH_DAMAGE_TYPES)[number]
-
-const DAMAGE_BREATH_PRESET_BY_DAMAGE_TYPE: Record<DamageBreathDamageType, BreathPresetId> = {
-  fire: 'fire-breath',
-  lightning: 'lightning-breath',
-}
-
 const DEFAULT_SELECTION_MODE = 'self' as const
 
 const STANDARD_REPEAT_SAVE_TIMING = {
@@ -492,14 +481,6 @@ export function getBreathPresetDamageEffectId(
   presetId: BreathPresetId,
 ): ResolutionEffectId | undefined {
   return resolveBreathPresetEffectId(presetId)
-}
-
-/** Convenience wrapper for damage-type breath preset resolution. */
-export function buildDamageBreathResolution(
-  damageType: DamageBreathDamageType,
-  effectId?: ResolutionEffectId,
-): EffectResolution {
-  return buildBreathPresetResolution(DAMAGE_BREATH_PRESET_BY_DAMAGE_TYPE[damageType], { effectId })
 }
 
 const GENERIC_FIXED_AREA_SAVE_EFFECT_ID = nextResolutionEffectId(

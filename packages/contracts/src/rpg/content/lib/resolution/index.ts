@@ -158,7 +158,6 @@ export {
   envelopeSaveTargetingBinding,
   monsterSaveTargetingBinding,
   resolveEnvelopeSaveTargetingBinding,
-  traitPresetSaveTargetingBinding,
 } from './save-targeting-binding'
 export {
   formatEffectResolutionSummary,

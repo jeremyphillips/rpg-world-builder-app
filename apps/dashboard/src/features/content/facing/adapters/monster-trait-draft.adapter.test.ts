@@ -157,6 +157,40 @@ describe('adaptMonsterTraitDraftRow', () => {
     ).toContain('Piercing')
   })
 
+  it('classifies death burst while failed-save damage is in progress', () => {
+    const row = {
+      id: 'burst',
+      definitionId: 'death-burst' as const,
+      save: {
+        selectionMode: 'self',
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: { kind: 'fixed', dc: 15 },
+        },
+        effects: [
+          {
+            id: 'fire',
+            kind: 'damage',
+            roll: { dice: { count: 1, faces: 6 } },
+            damageType: '',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
+          },
+          {
+            result: 'successful-save',
+            effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'none' }],
+          },
+        ],
+      },
+    }
+    expect(adaptMonsterTraitDraftRow(row).status).toBe('facing')
+  })
+
   it('classifies death burst with open save controls before ability is chosen', () => {
     const row = {
       id: 'burst',

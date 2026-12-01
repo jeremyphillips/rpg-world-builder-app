@@ -143,6 +143,40 @@ export const resolutionEffectSchema = z.discriminatedUnion('kind', [
 
 export type ResolutionEffect = z.infer<typeof resolutionEffectSchema>
 
+/** In-progress effect library rows may omit roll and damage type until authoring completes. */
+export const resolutionDamageEffectDraftSchema = z
+  .object({
+    id: resolutionEffectIdSchema,
+    kind: z.literal('damage'),
+    roll: z.unknown().optional(),
+    damageType: damageTypeIdSchema.optional(),
+  })
+  .strip()
+
+export const resolutionHealingEffectDraftSchema = z
+  .object({
+    id: resolutionEffectIdSchema,
+    kind: z.literal('healing'),
+    roll: z.unknown().optional(),
+  })
+  .strip()
+
+export const resolutionTemporaryHitPointsEffectDraftSchema = z
+  .object({
+    id: resolutionEffectIdSchema,
+    kind: z.literal('temporary-hit-points'),
+    roll: z.unknown().optional(),
+  })
+  .strip()
+
+export const resolutionEffectDraftSchema = z.discriminatedUnion('kind', [
+  resolutionDamageEffectDraftSchema,
+  resolutionHealingEffectDraftSchema,
+  resolutionTemporaryHitPointsEffectDraftSchema,
+])
+
+export type ResolutionEffectDraft = z.infer<typeof resolutionEffectDraftSchema>
+
 export const resolutionOutcomeSchema = z.object({
   result: z.enum(RESOLUTION_OUTCOME_RESULTS),
   effects: overlayOrderedList(resolutionOutcomeEffectSchema).default([]),

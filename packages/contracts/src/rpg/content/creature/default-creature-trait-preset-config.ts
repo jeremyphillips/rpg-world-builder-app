@@ -91,6 +91,7 @@ export function defaultCreatureTraitPresetConfig(
     case 'death-burst':
       return {
         save: {
+          selectionMode: 'self',
           areaOfEffect: { shape: 'emanation' },
           method: {
             kind: 'saving-throw',

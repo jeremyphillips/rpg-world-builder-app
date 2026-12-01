@@ -1,4 +1,4 @@
-import { monsterSaveTargetingBinding, traitPresetSaveTargetingBinding } from '@rpg/contracts'
+import { deathBurstSaveTargetingBinding, monsterSaveTargetingBinding } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import type { ContentFormCtx } from '../registry/content-form-registry'
@@ -12,13 +12,13 @@ const ctx = {
   creatureTypeVocabulary: { activeIds: [], labelById: {} },
 } as unknown as ContentFormCtx
 
-function fieldJson(binding: ReturnType<typeof traitPresetSaveTargetingBinding>) {
+function fieldJson(binding: ReturnType<typeof deathBurstSaveTargetingBinding>) {
   return JSON.stringify(structuredSaveTargetingFields({ ctx, binding }))
 }
 
 describe('structuredSaveTargetingFields', () => {
   it('omits selection mode controls for trait area-from-self binding', () => {
-    const names = fieldJson(traitPresetSaveTargetingBinding())
+    const names = fieldJson(deathBurstSaveTargetingBinding())
     expect(names).toContain('save.areaOfEffect.shape')
     expect(names).toContain('save.occupantRequirements')
     expect(names).not.toContain('save.selectionMode')
@@ -31,7 +31,7 @@ describe('structuredSaveTargetingFields', () => {
   it('places the subtle separator after occupant restrictions on area-from-self', () => {
     const fields = structuredSaveTargetingFields({
       ctx,
-      binding: traitPresetSaveTargetingBinding(),
+      binding: deathBurstSaveTargetingBinding(),
     })
     const serializedGroups = JSON.stringify(fields)
     expect(serializedGroups).not.toMatch(

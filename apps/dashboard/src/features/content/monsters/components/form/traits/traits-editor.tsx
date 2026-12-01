@@ -142,7 +142,19 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
           if (choice.type === 'family') {
             const row = createDraftRowFromAcquisitionId(choice.acquisitionId, createMonsterRowId())
             if (row) {
-              editor.appendRow(row)
+              const definitionId =
+                typeof row.definitionId === 'string'
+                  ? row.definitionId
+                  : typeof row.familyId === 'string'
+                    ? row.familyId
+                    : undefined
+              const presetDefaults = definitionId
+                ? defaultCreatureTraitPresetConfig(definitionId)
+                : undefined
+              editor.appendRow({
+                ...(presetDefaults ?? {}),
+                ...row,
+              })
             }
             return
           }

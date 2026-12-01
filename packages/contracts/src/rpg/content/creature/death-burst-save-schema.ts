@@ -1,9 +1,11 @@
 import { z } from 'zod'
 
+import { overlayRestoreIdRows } from '../lib/system-overlay/overlay-presets'
 import { refineSaveDamageLinkage } from '../lib/resolution/save-damage-linkage'
 import {
   effectResolutionFieldShape,
   effectResolutionMethodDraftSchema,
+  resolutionEffectDraftSchema,
   resolutionSelectionModeSchema,
 } from '../lib/resolution/schema'
 import {
@@ -22,11 +24,12 @@ const {
 export const deathBurstSaveDraftSchema = z
   .object({
     ...deathBurstSaveDraftFieldShape,
+    effects: overlayRestoreIdRows(resolutionEffectDraftSchema),
     selectionMode: resolutionSelectionModeSchema.optional(),
     areaOfEffect: z.unknown().optional(),
     method: effectResolutionMethodDraftSchema.optional(),
   })
-  .strict()
+  .strip()
   .superRefine((value, ctx) => refineSaveDamageLinkage(value, ctx))
 
 export function refineDeathBurstSaveForPublish(

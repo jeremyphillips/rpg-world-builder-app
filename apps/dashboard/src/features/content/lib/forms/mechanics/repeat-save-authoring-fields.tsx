@@ -106,19 +106,23 @@ export function structuredFailedSaveSubsectionFields(
       optionalDisclosure: { intent: 'add', actionSubject: 'eligibility note' },
     },
     {
+      kind: 'slot',
+      name: `${input.repeatSlotName ?? '_saveRepeatSave'}Remove`,
+      sharedBindingNames: [input.outcomesPath ?? ''],
+      visibility: repeatOpen,
+      render: ({ namePrefix: rowPrefix }) => (
+        <RepeatSaveRemoveControl
+          namePrefix={rowPrefix ?? input.namePrefix}
+          relativeOutcomesPath={input.outcomesPath}
+          relativeRepeatPath={input.repeatPath}
+          controlIdPrefix={controlIdPrefix}
+        />
+      ),
+    },
+    {
       kind: 'group',
       id: `${controlIdPrefix}-repeat-save-section`,
-      heading: {
-        label: secondFailureLegend,
-        action: (
-          <RepeatSaveRemoveControl
-            namePrefix={input.namePrefix}
-            relativeOutcomesPath={input.outcomesPath}
-            relativeRepeatPath={input.repeatPath}
-            controlIdPrefix={controlIdPrefix}
-          />
-        ),
-      },
+      heading: { label: secondFailureLegend },
       headingScale: 'field',
       visibility: repeatOpen,
       fields: secondFailureFields,

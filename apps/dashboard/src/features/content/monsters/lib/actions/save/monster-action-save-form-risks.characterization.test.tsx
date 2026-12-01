@@ -546,12 +546,7 @@ describe('structured save authoring (Phase 7)', () => {
       ])
     })
 
-    const secondFailureGroup = within(failedGroup).getByRole('group', {
-      name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('secondFailure')}`, 'i'),
-    })
-    await user.click(
-      within(secondFailureGroup).getByRole('button', { name: REPEAT_SAVE_REMOVE_LABEL }),
-    )
+    await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_REMOVE_LABEL }))
     const repeatConfirm = await screen.findByRole('alertdialog', { name: /Remove repeat save/i })
     await user.click(within(repeatConfirm).getByRole('button', { name: 'Remove' }))
 

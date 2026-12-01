@@ -75,7 +75,7 @@ export function RepeatSaveRemoveControl({
   repeatPath?: string
 }) {
   const controlSize = useFieldControlSize()
-  const { setValue, unregister } = useFormContext()
+  const { getValues, setValue, unregister } = useFormContext()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const outcomesPath =
     outcomesPathOverride ??
@@ -89,12 +89,14 @@ export function RepeatSaveRemoveControl({
   const repeatSave = outcomes.find((outcome) => outcome.result === 'failed-save')?.repeatSave
 
   const clear = () => {
+    const current = readSavingThrowOutcomes(getValues(outcomesPath))
     setValue(
       outcomesPath,
-      withSavingThrowRepeatSave(outcomes, undefined),
+      withSavingThrowRepeatSave(current, undefined),
       CONTENT_FORM_WRITE_OPTIONS,
     )
     unregister(repeatPath, { keepDefaultValue: false })
+    unregister(`${repeatPath}.secondFailure.effects`, { keepDefaultValue: false })
   }
 
   return (

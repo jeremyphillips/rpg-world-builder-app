@@ -14,7 +14,6 @@ import {
 import {
   BREATH_PRESET_IDS,
   buildBreathPresetResolution,
-  buildDamageBreathResolution,
   getBreathPresetDamageEffectId,
   type BreathPresetId,
 } from './save-breath-initialization'
@@ -54,13 +53,6 @@ describe('save breath initialization', () => {
       expect(buildBreathPresetResolution(presetId).effects[0]?.id).toBe(expectedId)
     },
   )
-
-  it('fire and lightning presets match legacy damage-type builders', () => {
-    expect(buildBreathPresetResolution('fire-breath')).toEqual(buildDamageBreathResolution('fire'))
-    expect(buildBreathPresetResolution('lightning-breath')).toEqual(
-      buildDamageBreathResolution('lightning'),
-    )
-  })
 
   it('fire breath keeps dex save, 15-ft cone, and half damage on success', () => {
     const resolution = buildBreathPresetResolution('fire-breath')
