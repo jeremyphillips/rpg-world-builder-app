@@ -144,7 +144,7 @@ export type ResolutionEffect = z.infer<typeof resolutionEffectSchema>
 /** In-progress effect library rows may omit roll and damage type until authoring completes. */
 export const resolutionDamageEffectDraftSchema = z
   .object({
-    id: resolutionEffectIdSchema.prefault('damage'),
+    id: resolutionEffectIdSchema,
     kind: z.literal('damage'),
     roll: z.unknown().optional(),
     damageType: damageTypeIdSchema.optional(),

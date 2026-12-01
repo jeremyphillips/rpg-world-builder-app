@@ -11,24 +11,24 @@ import {
   getRegisteredBreathPreset,
   snapshotRegisteredBreathPresetFacing,
 } from './save-breath-verification-fixtures'
+import { RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID } from '../lib/resolution/schema'
 import {
   BREATH_PRESET_IDS,
   buildBreathPresetResolution,
-  getBreathPresetDamageEffectId,
   type BreathPresetId,
 } from './save-breath-initialization'
 
 const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: true } as const
 const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
 
-const STABLE_DAMAGE_EFFECT_IDS: Partial<Record<BreathPresetId, string>> = {
-  'fire-breath': '6f1c0a2e-4b7d-4e1a-9c3f-8a2d5e7b1c04',
-  'lightning-breath': 'c4e8b2a1-9f3d-4e6c-8b1a-2d5f7e9c3b08',
-  'acid-breath': 'a3d7f1e2-8c4b-4a9f-9e2d-1b6c8f0a4d12',
-  'cold-breath': 'b2e6c0d1-7a3f-4b8e-8d1c-0a5b7e9c2f03',
-  'poison-breath': 'd4f8a2b3-6c1e-4d7a-9f0e-2c4d6a8b0e15',
-  'steam-breath': 'e5a9b3c4-7d2f-4e8b-0a1f-3d5e7b9c1f26',
-}
+const DAMAGE_HALF_BREATH_PRESET_IDS = [
+  'fire-breath',
+  'lightning-breath',
+  'acid-breath',
+  'cold-breath',
+  'poison-breath',
+  'steam-breath',
+] as const satisfies readonly BreathPresetId[]
 
 describe('save breath initialization', () => {
   it.each(BREATH_PRESET_IDS)(
@@ -46,11 +46,22 @@ describe('save breath initialization', () => {
     },
   )
 
-  it.each(Object.entries(STABLE_DAMAGE_EFFECT_IDS) as [BreathPresetId, string][])(
-    'preset %s keeps a stable damage effect id',
-    (presetId, expectedId) => {
-      expect(getBreathPresetDamageEffectId(presetId)).toBe(expectedId)
-      expect(buildBreathPresetResolution(presetId).effects[0]?.id).toBe(expectedId)
+  it.each(DAMAGE_HALF_BREATH_PRESET_IDS)(
+    'preset %s uses the primary damage effect id',
+    (presetId) => {
+      const resolution = buildBreathPresetResolution(presetId)
+      expect(resolution.effects[0]?.id).toBe(RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID)
+      expect(
+        resolution.outcomes.some(
+          (row) =>
+            row.result === 'successful-save' &&
+            row.effects.some(
+              (effect) =>
+                effect.kind === 'effect-reference' &&
+                effect.effectId === RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
+            ),
+        ),
+      ).toBe(true)
     },
   )
 
@@ -78,7 +89,7 @@ describe('save breath initialization', () => {
             expect.objectContaining({
               kind: 'effect-reference',
               amount: 'half',
-              effectId: STABLE_DAMAGE_EFFECT_IDS['fire-breath'],
+              effectId: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
             }),
           ],
         }),

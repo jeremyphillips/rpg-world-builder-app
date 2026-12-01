@@ -30,6 +30,7 @@ import {
   initializeOriginFromSpellRange,
   RESOLUTION_FIELD_NAME,
 } from '../lib/form/resolution-form-values'
+import { progressionTracksAfterReferenceRemoval } from '../lib/form/resolution-progression-presets.lib'
 import { readResolutionValues } from '../lib/form/resolution-change-form-read.lib'
 import {
   resolutionFormToSelectionContext,
@@ -185,12 +186,33 @@ function applyOutcomePlanPatch(
   }
 }
 
+function progressionTracksPatchAfterEffectRemoval(
+  resolution: ResolutionFormValues,
+  effectId: string,
+): Partial<ResolutionFormValues> {
+  if (!resolution.progressionTracks?.length) return {}
+
+  const removedReference = {
+    subject: { kind: 'effect' as const, effectId },
+    property: 'roll' as const,
+  }
+
+  const nextTracks = progressionTracksAfterReferenceRemoval(
+    resolution.progressionTracks,
+    removedReference,
+  )
+
+  return { progressionTracks: nextTracks.length > 0 ? nextTracks : undefined }
+}
+
 function removeEffectPatch(
   resolution: ResolutionFormValues,
   effectId: string,
 ): Partial<ResolutionFormValues> {
+  const effects = resolution.effects.filter((effect) => effect.id !== effectId)
   return {
-    effects: resolution.effects.filter((effect) => effect.id !== effectId),
+    effects,
+    ...progressionTracksPatchAfterEffectRemoval({ ...resolution, effects }, effectId),
   }
 }
 
@@ -385,6 +407,12 @@ function createController(
           ...incompatibleClear,
           ...applyOutcomePlanPatch(mergedResolution, plan),
           effects: nextEffects,
+          ...(pendingChange.field === 'removeEffect'
+            ? progressionTracksPatchAfterEffectRemoval(
+                { ...mergedResolution, effects: nextEffects },
+                pendingChange.effectId,
+              )
+            : {}),
         }),
       )
 

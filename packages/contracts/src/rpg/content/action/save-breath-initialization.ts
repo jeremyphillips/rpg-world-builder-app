@@ -6,9 +6,11 @@ import type { OrderedConditionEffect } from '../../primitives/mechanics/ordered-
 import type { Ability } from '../../vocab/ability'
 import type { DamageTypeId } from '../../vocab/damage/vocabulary'
 import type { EffectResolution, ResolutionEffectId } from '../lib/resolution/schema'
-import { effectResolutionSchema } from '../lib/resolution/schema'
+import {
+  RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
+  effectResolutionSchema,
+} from '../lib/resolution/schema'
 import type { SaveMethodDcSource } from '../lib/saving-throw/schema'
-import { nextResolutionEffectId } from '../lib/resolution/resolution-effect-id-alloc'
 import type { RepeatSave } from '../lib/resolution/repeat-save'
 import type { ResolutionOutcomeEffect } from '../lib/resolution/resolution-outcome-effect'
 import type { ResolutionTargetRequirement } from '../lib/resolution/target-requirements'
@@ -209,31 +211,6 @@ const WEAKENING_DEBUFF_NOTE =
 const WEAKENING_REPEAT_SAVE_NOTE =
   'The target repeats the saving throw at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.'
 
-// ---------------------------------------------------------------------------
-// Stable effect ids (fixed seed callbacks)
-// ---------------------------------------------------------------------------
-
-const BREATH_DAMAGE_EFFECT_ID_BY_PRESET: Record<
-  Extract<
-    BreathPresetId,
-    | 'fire-breath'
-    | 'lightning-breath'
-    | 'acid-breath'
-    | 'cold-breath'
-    | 'poison-breath'
-    | 'steam-breath'
-  >,
-  () => ResolutionEffectId
-> = {
-  'fire-breath': () => nextResolutionEffectId([], () => '6f1c0a2e-4b7d-4e1a-9c3f-8a2d5e7b1c04'),
-  'lightning-breath': () =>
-    nextResolutionEffectId([], () => 'c4e8b2a1-9f3d-4e6c-8b1a-2d5f7e9c3b08'),
-  'acid-breath': () => nextResolutionEffectId([], () => 'a3d7f1e2-8c4b-4a9f-9e2d-1b6c8f0a4d12'),
-  'cold-breath': () => nextResolutionEffectId([], () => 'b2e6c0d1-7a3f-4b8e-8d1c-0a5b7e9c2f03'),
-  'poison-breath': () => nextResolutionEffectId([], () => 'd4f8a2b3-6c1e-4d7a-9f0e-2c4d6a8b0e15'),
-  'steam-breath': () => nextResolutionEffectId([], () => 'e5a9b3c4-7d2f-4e8b-0a1f-3d5e7b9c1f26'),
-}
-
 type BreathPresetDeclarativeRow =
   | {
       readonly kind: 'damage-half'
@@ -410,15 +387,9 @@ const BREATH_PRESET_CONFIG: Record<BreathPresetId, BreathPresetDeclarativeRow> =
   },
 }
 
-function resolveBreathPresetEffectId(presetId: BreathPresetId): ResolutionEffectId | undefined {
-  const alloc =
-    BREATH_DAMAGE_EFFECT_ID_BY_PRESET[presetId as keyof typeof BREATH_DAMAGE_EFFECT_ID_BY_PRESET]
-  return alloc?.()
-}
-
 function buildDeclarativeBreathResolution(
   row: BreathPresetDeclarativeRow,
-  options?: { effectIdOverride?: ResolutionEffectId; dcSource?: SaveMethodDcSource },
+  options?: { dcSource?: SaveMethodDcSource },
 ): EffectResolution {
   const dcSource = options?.dcSource ?? DEFAULT_BREATH_DC_SOURCE
   const base = {
@@ -428,8 +399,11 @@ function buildDeclarativeBreathResolution(
   }
 
   if (row.kind === 'damage-half') {
-    const effectId = options?.effectIdOverride ?? resolveBreathPresetEffectId(row.id)!
-    const envelope = breathDamageEnvelope(effectId, row.damageType, row.roll)
+    const envelope = breathDamageEnvelope(
+      RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
+      row.damageType,
+      row.roll,
+    )
     const outcomes = row.failedOrSuccessfulSaveNote
       ? [
           ...envelope.outcomes,
@@ -464,29 +438,16 @@ function buildDeclarativeBreathResolution(
 /** Build a publish-valid breath weapon resolution from declarative preset config. */
 export function buildBreathPresetResolution(
   presetId: BreathPresetId,
-  options?: { effectId?: ResolutionEffectId; dcSource?: SaveMethodDcSource },
+  options?: { dcSource?: SaveMethodDcSource },
 ): EffectResolution {
   const row = BREATH_PRESET_CONFIG[presetId]
   if (!row) {
     throw new Error(`Unknown breath preset id: ${presetId}`)
   }
   return buildDeclarativeBreathResolution(row, {
-    effectIdOverride: options?.effectId,
     dcSource: options?.dcSource,
   })
 }
-
-/** Stable opaque ids for damage breath definitions (table tests). */
-export function getBreathPresetDamageEffectId(
-  presetId: BreathPresetId,
-): ResolutionEffectId | undefined {
-  return resolveBreathPresetEffectId(presetId)
-}
-
-const GENERIC_FIXED_AREA_SAVE_EFFECT_ID = nextResolutionEffectId(
-  [],
-  () => '8a7e2f9c-5d4b-4a1e-9c3f-2b6d8e1f4a07',
-)
 
 /** Draft shell for generic fixed-area save families (e.g. breath weapon) — `self` without a creature target. */
 export function buildGenericFixedAreaSaveDraftShell() {
@@ -497,7 +458,7 @@ export function buildGenericFixedAreaSaveDraftShell() {
   if (!areaOfEffect) {
     throw new Error('Generic fixed-area save draft requires a valid starter area.')
   }
-  const effectId = GENERIC_FIXED_AREA_SAVE_EFFECT_ID
+  const effectId = RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID
   const damageType: DamageTypeId = 'fire'
   return {
     selectionMode: DEFAULT_SELECTION_MODE,

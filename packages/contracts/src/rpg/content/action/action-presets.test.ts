@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import '../mechanical-definition-registrations'
 import { ACTION_VOCABULARY_ENTRIES } from '../../vocab/action/action-vocabulary'
-import { RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID } from '../lib/resolution/schema'
 import { getFlatRecognizedPreset } from '../preset-family/mechanical-definition-registry'
 import { getPresetFamily } from '../preset-family/mechanical-definition-registry'
 import { CONSTRICT_RESOLUTION } from './action-presets'
@@ -63,7 +62,7 @@ describe('action preset registry invariants', () => {
     expect(coldBreath?.searchTerms).toEqual(expect.arrayContaining(['frost breath', 'frost']))
   })
 
-  it('links registered damage resolutions with opaque ids and explicit success amounts', () => {
+  it('wires static preset damage resolutions with declared effect ids and success amounts', () => {
     const breathFamily = getPresetFamily('monster-action', 'save', 'breath-weapon')
     const fireBreath = breathFamily?.presets.find((row) => row.id === 'fire-breath')
     const breathResolution = fireBreath?.publishConfig.resolution as
@@ -74,8 +73,6 @@ describe('action preset registry invariants', () => {
     const constrictId = CONSTRICT_RESOLUTION.effects[0]?.id
     expect(breathId).toBeTruthy()
     expect(constrictId).toBeTruthy()
-    expect(breathId).not.toBe(RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID)
-    expect(constrictId).not.toBe(RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID)
     expect(breathResolution?.outcomes).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

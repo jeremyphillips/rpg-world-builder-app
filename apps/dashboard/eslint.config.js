@@ -850,6 +850,22 @@ const dashboardAbilityPreviewTrailingSyntaxGuard = {
   },
 }
 
+const dashboardResolutionEffectLibraryIdMintGuard = {
+  files: ['src/features/content/spells/resolution/lib/effects/**/*.{ts,tsx}'],
+  ignores: ['**/*.{test,integration.test,stories}.{ts,tsx}'],
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector:
+          "CallExpression[callee.type='MemberExpression'][callee.object.name='crypto'][callee.property.name='randomUUID']",
+        message:
+          'Use nextResolutionEffectId from @rpg/contracts for resolution effect library ids.',
+      },
+    ],
+  },
+}
+
 const dashboardAuthApiContractsImportGuard = {
   files: ['src/features/auth/api/**/*.{ts,tsx}'],
   rules: {
@@ -905,6 +921,7 @@ export default [
   dashboardAbilityPreviewTrailingSyntaxGuard,
   dashboardAuthApiContractsImportGuard,
   dashboardSystemRulesetLiteralGuard,
+  dashboardResolutionEffectLibraryIdMintGuard,
   dashboardResolvedDisplayNameConstructorGuard,
   {
     ...dashboardFormSlotGuards,

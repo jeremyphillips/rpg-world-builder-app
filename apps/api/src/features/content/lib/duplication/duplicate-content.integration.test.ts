@@ -112,7 +112,7 @@ describe('duplicate content routes', () => {
     })
   })
 
-  it('duplicates a spell and remaps resolution effect ids', async () => {
+  it('duplicates a spell and preserves resolution effect ids', async () => {
     const { agent, csrfToken } = await registerOwner()
     const campaignId = await createTestCampaign(agent, csrfToken)
 
@@ -130,10 +130,15 @@ describe('duplicate content routes', () => {
       .send({ name: 'Dup Source Spell Copy' })
       .expect(201)
 
+    const sourceResolution = source.resolution
     const resolution = res.body.spells.resolution
-    expect(resolution.effects[0]?.id).not.toBe(RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID)
-    expect(resolution.outcomes[0]?.effects?.[0]?.effectId).toBe(resolution.effects[0]?.id)
-    expect(resolution.effects[0]?.id).not.toBe(source.resolution.effects[0]?.id)
+
+    expect(resolution.effects).toEqual(sourceResolution.effects)
+    expect(resolution.effects[0]?.id).toBe(RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID)
+    expect(resolution.outcomes[0]?.effects?.[0]?.effectId).toBe(sourceResolution.effects[0]?.id)
+    if (sourceResolution.progression) {
+      expect(resolution.progression).toEqual(sourceResolution.progression)
+    }
   })
 
   it('duplicates equipment with nestedIdRegeneration none', async () => {

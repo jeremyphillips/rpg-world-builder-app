@@ -21,7 +21,6 @@ export type NestedContentIdRegenerationPath =
   | 'features'
   | 'traits'
   | 'heritage'
-  | 'resolution'
   | 'connections.locations'
   | 'members.titles'
   | 'characterCreation.startingEquipment'
@@ -52,7 +51,7 @@ export const CONTENT_TYPE_CAPABILITIES: Record<ContentTypeKey, ContentTypeCapabi
   },
   spells: {
     canDuplicate: true,
-    nestedIdRegeneration: { paths: ['resolution'] },
+    nestedIdRegeneration: noNestedRegenerationRequired,
     provenanceEntryHosts: noProvenanceHosts,
   },
   species: {

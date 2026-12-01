@@ -148,12 +148,12 @@ describe('saving throw resolution projections', () => {
     ).toBe(false)
   })
 
-  it('accepts id-less damage definitions on the draft projection', () => {
+  it('rejects id-less damage definitions on the draft projection', () => {
     expect(
       savingThrowResolutionDraftSchema.safeParse({
         effects: [{ kind: 'damage', roll: { dice: { count: 1, faces: 6 } } }],
         outcomes: [],
       }).success,
-    ).toBe(true)
+    ).toBe(false)
   })
 })

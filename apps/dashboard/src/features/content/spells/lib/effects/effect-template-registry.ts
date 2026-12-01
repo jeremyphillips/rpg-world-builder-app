@@ -15,6 +15,7 @@ export const EFFECT_TEMPLATE_GROUPS: readonly EffectTemplateGroup[] = [
   { id: 'effects', label: 'Spell effects' },
 ] as const
 
+/** Spell atomic effect templates (non-resolution spell fields). Resolution libraries mint ids via `nextResolutionEffectId`. */
 export type EffectTemplate = {
   id: string
   label: string

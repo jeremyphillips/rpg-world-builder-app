@@ -24,15 +24,17 @@ export type LinkedEffectAddPlan<T extends object> = {
   references: Array<{ result: ResolutionOutcomeResult; reference: LinkedEffectReference }>
 }
 
-/** One definition plus the owner reference and any automatically linked references. */
+/**
+ * Plans a new library row plus outcome references. Effect ids always come from
+ * {@link nextResolutionEffectId} (dynamic authoring path).
+ */
 export function planLinkedEffectAdd<T extends object>(args: {
   existingIds?: readonly string[]
   definition: T
   owner: LinkedEffectPlacement
   linked?: readonly LinkedEffectPlacement[]
-  createId?: () => string
 }): LinkedEffectAddPlan<T> {
-  const effectId = nextResolutionEffectId(args.existingIds ?? [], args.createId)
+  const effectId = nextResolutionEffectId(args.existingIds ?? [])
   const placements = [args.owner, ...(args.linked ?? [])]
   return {
     effectId,

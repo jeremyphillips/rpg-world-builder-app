@@ -147,7 +147,7 @@ describe('transformDuplicateSource', () => {
     expect((parsed.features as Array<{ id: string }>)[0]?.id).not.toBe('rage')
   })
 
-  it('remaps spell resolution effect ids atomically', () => {
+  it('preserves spell resolution effect ids on duplicate', () => {
     const parsed = transformDuplicateSource({
       source: {
         id: 'spell-1',
@@ -175,11 +175,12 @@ describe('transformDuplicateSource', () => {
     })
 
     const resolution = parsed.resolution as typeof ELDRITCH_BLAST_RESOLUTION
-    expect(resolution.effects[0]?.id).not.toBe(RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID)
+    expect(resolution.effects).toEqual(ELDRITCH_BLAST_RESOLUTION.effects)
+    expect(resolution.effects[0]?.id).toBe(RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID)
     const firstOutcomeEffect = resolution.outcomes[0]?.effects?.[0]
-    expect(firstOutcomeEffect?.kind === 'effect-reference' ? firstOutcomeEffect.effectId : undefined).toBe(
-      resolution.effects[0]?.id,
-    )
+    expect(
+      firstOutcomeEffect?.kind === 'effect-reference' ? firstOutcomeEffect.effectId : undefined,
+    ).toBe(RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID)
   })
 
   it('parses create input without modeling overlay', () => {
