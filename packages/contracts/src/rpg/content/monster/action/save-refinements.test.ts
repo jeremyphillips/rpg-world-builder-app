@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest'
+import type { RefinementCtx, ZodIssue } from 'zod'
 
+import '../../mechanical-definition-registrations'
+import { buildBreathPresetResolution } from '../../action/save-breath-initialization'
 import { monsterActionSchema } from './index'
+import { refineMonsterSaveResolution } from './save-refinements'
+
+function collectRefinementIssues(run: (ctx: RefinementCtx) => void): ZodIssue[] {
+  const issues: ZodIssue[] = []
+  run({
+    addIssue(issue: ZodIssue) {
+      issues.push(issue)
+    },
+  } as unknown as RefinementCtx)
+  return issues
+}
 
 const target = {
   count: 1,
@@ -22,6 +36,38 @@ function parseSave(resolution: Record<string, unknown>) {
     },
   })
 }
+
+describe('monster save fixed-area family', () => {
+  it('rejects breath-weapon saves that keep a creature target', () => {
+    const resolution = buildBreathPresetResolution('fire-breath')
+    const issues = collectRefinementIssues((ctx) =>
+      refineMonsterSaveResolution(
+        {
+          familyId: 'breath-weapon',
+          resolution: { ...resolution, target },
+        },
+        ctx,
+        [],
+      ),
+    )
+    expect(issues.map((issue) => issue.message)).toContain(
+      'Area-from-self saves cannot select a creature target.',
+    )
+  })
+
+  it('accepts breath-weapon saves with self selection and an area', () => {
+    const resolution = buildBreathPresetResolution('fire-breath')
+    const result = monsterActionSchema.safeParse({
+      id: 'breath',
+      kind: 'save',
+      name: 'Breath',
+      familyId: 'breath-weapon',
+      dcSource: { kind: 'ability', ability: 'con', proficient: true },
+      resolution,
+    })
+    expect(result.success).toBe(true)
+  })
+})
 
 describe('monster save damage linkage', () => {
   it('accepts a failed full reference paired with success none', () => {

@@ -1,6 +1,8 @@
 import {
   AcquisitionSelection,
+  buildGenericFixedAreaSaveDraftShell,
   DEFAULT_RESOLUTION_TARGET,
+  isFixedAreaSaveFamily,
   getActionVocabularySearchTerms,
   getFlatRecognizedPreset,
   getMonsterActionKindLabel,
@@ -667,7 +669,14 @@ export function createMonsterActionFromAcquisition(
     if (!selection) {
       throw new Error(`Unknown preset family acquisition: ${JSON.stringify(choice)}`)
     }
-    return selection.createDraft(id) as MonsterActionDraftRow
+    const draft = selection.createDraft(id) as MonsterActionDraftRow
+    if (choice.generic && isFixedAreaSaveFamily(choice.familyId) && draft.kind === 'save') {
+      return {
+        ...draft,
+        resolution: buildGenericFixedAreaSaveDraftShell(),
+      } as MonsterActionDraftRow
+    }
+    return draft
   }
   if (choice.type === 'preset') return draftFromPreset(choice.presetId)
   if (choice.type === 'create') {

@@ -36,7 +36,9 @@ A weapon magic-property preset may carry the same object when the rider always a
 ## `save` shape
 
 Published saves require an area from self, or one creature at reach or at a
-distance. Outcomes are `failed-save` and an optional `successful-save`.
+distance. Save families that call `registerFixedAreaSaveFamily` (for example
+Breath Weapon) are area-from-self only. Outcomes are `failed-save` and an
+optional `successful-save`.
 `automatic` methods, `point` selection, healing, and temporary hit points are
 rejected.
 
@@ -46,7 +48,9 @@ and. Listed creature types and conditions match any or none, as documented on
 The stat-block sentence comes from `formatResolutionTargetFromParts`. These
 requirements are authoring text. Play does not check them. Area occupants use
 `occupantRequirements` on the envelope (self or point with an area), with the
-same formatter composition helpers.
+same formatter composition helpers. Trait preset saves (for example Death Burst)
+use the same occupant requirement list on the flat `save` body, not on an
+`EffectResolution` envelope.
 
 A future no-check effect would be its own kind holding the same envelope with
 `method.kind: 'automatic'`. Do not widen `save` for that.

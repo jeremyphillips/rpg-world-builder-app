@@ -293,8 +293,13 @@ describe('monster action acquisition presentation', () => {
       familyId: 'breath-weapon',
       generic: true,
     })
-    expect(genericBreath).toMatchObject({ kind: 'save', familyId: 'breath-weapon' })
+    expect(genericBreath).toMatchObject({
+      kind: 'save',
+      familyId: 'breath-weapon',
+      resolution: expect.objectContaining({ selectionMode: 'self' }),
+    })
     expect(genericBreath).not.toHaveProperty('recognizedPresetId')
+    expect(genericBreath).not.toHaveProperty('target')
   })
 
   it('creates the same bite draft from family browse and acquisition ids', () => {

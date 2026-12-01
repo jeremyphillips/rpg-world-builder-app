@@ -1,4 +1,5 @@
 import type { ResolutionEffect, ResolutionOutcome } from '../../content/lib/resolution/schema'
+import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/format-target-composition'
 import {
   completeAreaGeometry,
   formatAreaGeometry,
@@ -89,6 +90,7 @@ export type CreatureTraitFormatRow = {
     saveAbility?: Ability
     dc?: number
     areaOfEffect?: unknown
+    occupantRequirements?: readonly unknown[]
     effects?: readonly ResolutionEffect[]
     outcomes?: readonly ResolutionOutcome[]
   }
@@ -426,6 +428,7 @@ function isTraitPresetSaveComplete(save: NonNullable<CreatureTraitFormatRow['sav
   saveAbility: Ability
   dc: number
   areaOfEffect: AreaGeometry
+  occupantRequirements?: readonly unknown[]
   effects: readonly ResolutionEffect[]
   outcomes: readonly ResolutionOutcome[]
 } {
@@ -449,7 +452,8 @@ function formatDeathBurst(
 
   const abilityLabel = getAbilityLabel(save.saveAbility)
   const areaOfEffect = completeAreaGeometry(save.areaOfEffect)!
-  const targets = `each creature in a ${formatAreaGeometry(areaOfEffect, 'stat-block')} originating from ${subject}`
+  const occupant = formatAreaOccupantCreaturePhrase(save.occupantRequirements)
+  const targets = `each ${occupant} in a ${formatAreaGeometry(areaOfEffect, 'stat-block')} originating from ${subject}`
   const outcomeProse = formatStatBlockSaveOutcomesProse({
     effects: save.effects,
     outcomes: save.outcomes,

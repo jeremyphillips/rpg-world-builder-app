@@ -1,0 +1,55 @@
+/**
+ * Compile-time probes for save targeting binding factories.
+ */
+import { describe, expectTypeOf, it } from 'vitest'
+
+import type { SaveTargetingBinding } from './save-targeting-binding'
+import {
+  SaveTargetingBinding as SaveTargetingBindingClass,
+  monsterSaveTargetingBinding,
+  traitPresetSaveTargetingBinding,
+} from './save-targeting-binding'
+
+describe('save targeting binding type fixtures', () => {
+  it('anchors compile-time binding factories', () => {
+    const trait = traitPresetSaveTargetingBinding()
+    expectTypeOf(trait).toMatchTypeOf<SaveTargetingBinding>()
+    expectTypeOf(trait.prefix).toMatchTypeOf<'save' | 'resolution'>()
+
+    const segmented = monsterSaveTargetingBinding({ familyId: 'constrict-like' })
+    expectTypeOf(segmented.areaMode).toEqualTypeOf<'segmented' | 'areaFromSelf'>()
+  })
+
+  it('rejects structural binding assembly at compile time', () => {
+    // @ts-expect-error — structural binding objects are not part of the API
+    const _structural: SaveTargetingBinding = {
+      prefix: 'resolution',
+      areaMode: 'segmented',
+      subjectNoun: 'monster',
+      schemaPaths: ['areaOfEffect'],
+      requirementPaths: [],
+      areaShapeHint: 'x',
+    }
+    void _structural
+  })
+
+  it('rejects extra factory arguments', () => {
+    // @ts-expect-error — mode is not a factory parameter
+    monsterSaveTargetingBinding({ familyId: 'breath-weapon', mode: 'segmented' })
+
+    // @ts-expect-error — trait binding accepts no arguments
+    traitPresetSaveTargetingBinding({ prefix: 'resolution' })
+  })
+
+  it('rejects private constructor access', () => {
+    // @ts-expect-error — private constructor is not callable
+    new SaveTargetingBindingClass({
+      prefix: 'save',
+      areaMode: 'areaFromSelf',
+      subjectNoun: 'creature',
+      schemaPaths: ['areaOfEffect'],
+      requirementPaths: [],
+      areaShapeHint: 'x',
+    })
+  })
+})

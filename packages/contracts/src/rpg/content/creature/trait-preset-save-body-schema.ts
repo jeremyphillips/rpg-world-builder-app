@@ -15,6 +15,10 @@ import { fixedSaveDcSchema } from '../lib/saving-throw/schema'
 import { abilitySchema } from '../../vocab/ability'
 import { hasMeaningfulOutcomeContent } from '../lib/resolution/outcome-slots'
 import { areaGeometrySchema, completeAreaGeometry } from '../../primitives/area-geometry'
+import {
+  refineRequirementsForTargetKind,
+  resolutionTargetRequirementsSchema,
+} from '../lib/resolution/target-requirements'
 
 /** Saving throw ability for trait save bodies — same field as monster save method. */
 export const traitPresetSaveAbilitySchema = resolutionSavingThrowMethodSchema.shape.ability
@@ -30,6 +34,7 @@ export const traitPresetSaveBodyPublishSchema = z.object({
   saveAbility: traitPresetSaveAbilitySchema,
   dc: traitPresetSaveDcSchema,
   areaOfEffect: areaGeometrySchema,
+  occupantRequirements: resolutionTargetRequirementsSchema.optional(),
   effects: traitPresetSaveDamageEffectsSchema.min(1),
   outcomes: traitPresetSaveOutcomesSchema.min(1),
 })
@@ -38,6 +43,7 @@ export const traitPresetSaveBodyDraftSchema = z.object({
   saveAbility: traitPresetSaveAbilitySchema.optional(),
   dc: z.number().optional(),
   areaOfEffect: z.unknown().optional(),
+  occupantRequirements: z.unknown().optional(),
   effects: z.unknown().optional(),
   outcomes: z.unknown().optional(),
 })
@@ -93,6 +99,7 @@ export function refineTraitPresetSaveBodyForPublish(
     saveAbility?: z.infer<typeof abilitySchema>
     dc?: number
     areaOfEffect?: unknown
+    occupantRequirements?: z.infer<typeof resolutionTargetRequirementsSchema>
     effects: readonly ResolutionEffect[]
     outcomes: readonly ResolutionOutcome[]
   },
@@ -124,4 +131,10 @@ export function refineTraitPresetSaveBodyForPublish(
     addCustomRefinementIssue(ctx, 'Failed save damage is required.', [...pathPrefix, 'outcomes'])
   }
   refineSaveDamageLinkage(body, ctx, pathPrefix)
+  if (body.occupantRequirements?.length) {
+    refineRequirementsForTargetKind('creature', body.occupantRequirements, ctx, [
+      ...pathPrefix,
+      'occupantRequirements',
+    ])
+  }
 }

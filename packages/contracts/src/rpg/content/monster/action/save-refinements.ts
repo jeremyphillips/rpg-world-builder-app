@@ -13,6 +13,8 @@ import {
   savingThrowEffectDraftSchema,
   savingThrowEffectSchema,
 } from '../../lib/saving-throw/schema'
+import { completeAreaGeometry } from '../../../primitives/area-geometry'
+import { isFixedAreaSaveFamily } from '../../lib/resolution/fixed-area-save-family'
 import type { MonsterActionMode } from './shared-fragments'
 
 const monsterSaveSelectionMessage =
@@ -77,6 +79,7 @@ export function monsterRichTextIsEmpty(value: string): boolean {
 }
 
 type MonsterSaveActionLike = {
+  familyId?: string
   resolution?: {
     method: { kind: string }
     selectionMode: string
@@ -105,18 +108,35 @@ export function refineMonsterSaveResolution(
       'kind',
     ])
   }
-  const creatureInReach =
-    resolution.selectionMode === 'targets' &&
-    resolution.target?.kind === 'creature' &&
-    (resolution.target.proximity.kind === 'reach' ||
-      resolution.target.proximity.kind === 'distance')
-  const areaFromSelf = resolution.selectionMode === 'self' && Boolean(resolution.areaOfEffect)
-  if (!creatureInReach && !areaFromSelf) {
-    addCustomRefinementIssue(
-      ctx,
-      'Saving throw actions select an area from self or creatures in reach or at a distance.',
-      [...path, 'resolution', 'selectionMode'],
-    )
+  if (isFixedAreaSaveFamily(action.familyId)) {
+    if (resolution.target !== undefined) {
+      addCustomRefinementIssue(ctx, 'Area-from-self saves cannot select a creature target.', [
+        ...path,
+        'resolution',
+        'target',
+      ])
+    }
+    if (resolution.selectionMode !== 'self' || !completeAreaGeometry(resolution.areaOfEffect)) {
+      addCustomRefinementIssue(
+        ctx,
+        'Saving throw actions select an area from self or creatures in reach or at a distance.',
+        [...path, 'resolution', 'selectionMode'],
+      )
+    }
+  } else {
+    const creatureInReach =
+      resolution.selectionMode === 'targets' &&
+      resolution.target?.kind === 'creature' &&
+      (resolution.target.proximity.kind === 'reach' ||
+        resolution.target.proximity.kind === 'distance')
+    const areaFromSelf = resolution.selectionMode === 'self' && Boolean(resolution.areaOfEffect)
+    if (!creatureInReach && !areaFromSelf) {
+      addCustomRefinementIssue(
+        ctx,
+        'Saving throw actions select an area from self or creatures in reach or at a distance.',
+        [...path, 'resolution', 'selectionMode'],
+      )
+    }
   }
   resolution.effects.forEach((effect, effectIndex) => {
     if (effect.kind === 'damage') return

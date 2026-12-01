@@ -129,6 +129,16 @@ export {
   type ResolutionTargetRequirement,
 } from './target-requirements'
 export {
+  coerceRegisteredFixedAreaSaveResolution,
+  isFixedAreaSaveFamily,
+  registerFixedAreaSaveFamily,
+} from './fixed-area-save-family'
+export {
+  SaveTargetingBinding,
+  monsterSaveTargetingBinding,
+  traitPresetSaveTargetingBinding,
+} from './save-targeting-binding'
+export {
   formatEffectResolutionSummary,
   formatEffectResolutionSummarySections,
   formatResolutionEffectSummarySections,

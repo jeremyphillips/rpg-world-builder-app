@@ -143,6 +143,38 @@ describe('formatConfigurableCreatureTrait', () => {
     expect(result?.sentence).toBe('The mephit explodes when it dies.')
   })
 
+  it('formats death burst occupant restrictions when present', () => {
+    const result = formatConfigurableCreatureTrait('the balor', {
+      definitionId: 'death-burst',
+      save: {
+        saveAbility: 'dex',
+        dc: 20,
+        areaOfEffect: { shape: 'emanation', radius: { value: 30, unit: 'ft' } },
+        occupantRequirements: [{ kind: 'creature-type', mode: 'exclude', ids: ['undead'] }],
+        effects: [
+          {
+            id: 'fire',
+            kind: 'damage',
+            roll: { dice: { count: 9, faces: 6 } },
+            damageType: 'fire',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
+          },
+          {
+            result: 'successful-save',
+            effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
+          },
+        ],
+      },
+    } as unknown as CreatureTraitFormatRow)
+    expect(result?.sentence).toContain("creature that isn't an Undead")
+    expect(result?.sentence).toContain('originating from the balor')
+  })
+
   it('formats a Magmin-style death burst', () => {
     const result = formatConfigurableCreatureTrait('the magmin', {
       definitionId: 'death-burst',

@@ -6,14 +6,30 @@ import {
   savePresetDraftSchema,
   savePresetPublishSchema,
 } from '../action/action-preset-family-schemas'
-import { buildBreathPresetResolution } from '../action/save-breath-initialization'
-import { naturalAttackFamily } from '../action/action-preset-family-registrations'
+import {
+  buildBreathPresetResolution,
+  buildGenericFixedAreaSaveDraftShell,
+} from '../action/save-breath-initialization'
+import {
+  breathWeaponFamily,
+  naturalAttackFamily,
+} from '../action/action-preset-family-registrations'
 import { lightSensitivityFamily } from '../creature/traits/creature-trait-template-mechanical-registrations'
 import { createMechanicalDefinition, CUSTOM_CONFIGURATION_LABEL } from './define-family'
 import { isAcquisitionSelection } from './acquisition-selection'
 import { getFlatRecognizedPreset, getPresetFamily } from './mechanical-definition-registry'
 
 describe('preset family registration', () => {
+  it('parses a generic fixed-area save draft shell for assignment', () => {
+    const shell = buildGenericFixedAreaSaveDraftShell()
+    expect(savePresetDraftSchema.safeParse({ resolution: shell }).success).toBe(true)
+    expect(shell).toMatchObject({ selectionMode: 'self' })
+    expect(shell).not.toHaveProperty('target')
+    const draft = breathWeaponFamily.generic().createDraft('generic-breath')
+    expect(draft).toMatchObject({ kind: 'save', familyId: 'breath-weapon' })
+    expect(draft).not.toHaveProperty('resolution')
+  })
+
   it('exposes a generic selection without recognizedPresetId', () => {
     const selection = naturalAttackFamily.generic()
     expect(isAcquisitionSelection(selection)).toBe(true)

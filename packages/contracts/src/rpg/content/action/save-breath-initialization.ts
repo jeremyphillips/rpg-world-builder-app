@@ -487,3 +487,44 @@ export function buildDamageBreathResolution(
 ): EffectResolution {
   return buildBreathPresetResolution(DAMAGE_BREATH_PRESET_BY_DAMAGE_TYPE[damageType], { effectId })
 }
+
+const GENERIC_FIXED_AREA_SAVE_EFFECT_ID = nextResolutionEffectId(
+  [],
+  () => '8a7e2f9c-5d4b-4a1e-9c3f-2b6d8e1f4a07',
+)
+
+/** Draft shell for generic fixed-area save families (e.g. breath weapon) — `self` without a creature target. */
+export function buildGenericFixedAreaSaveDraftShell() {
+  const areaOfEffect = completeAreaGeometry({
+    shape: 'cone',
+    length: ftDistance(15),
+  })
+  if (!areaOfEffect) {
+    throw new Error('Generic fixed-area save draft requires a valid starter area.')
+  }
+  const effectId = GENERIC_FIXED_AREA_SAVE_EFFECT_ID
+  const damageType: DamageTypeId = 'fire'
+  return {
+    selectionMode: DEFAULT_SELECTION_MODE,
+    areaOfEffect,
+    method: { kind: 'saving-throw' as const, ability: 'con' as const },
+    effects: [
+      {
+        id: effectId,
+        kind: 'damage' as const,
+        roll: { dice: { count: 1, faces: 6 as const } },
+        damageType,
+      },
+    ],
+    outcomes: [
+      {
+        result: 'failed-save' as const,
+        effects: [{ kind: 'effect-reference' as const, effectId, amount: 'full' as const }],
+      },
+      {
+        result: 'successful-save' as const,
+        effects: [{ kind: 'effect-reference' as const, effectId, amount: 'half' as const }],
+      },
+    ],
+  }
+}
