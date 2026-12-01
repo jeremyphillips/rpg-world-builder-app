@@ -6,16 +6,25 @@ import {
 } from './inline-sentence-row.variants'
 
 describe('inlineSentenceConnectorVariants', () => {
-  it('applies field size typography for prose tone', () => {
-    expect(inlineSentenceConnectorVariants({ size: 'sm', tone: 'prose' })).toContain('text-xs')
-    expect(inlineSentenceConnectorVariants({ size: 'md', tone: 'prose' })).toContain('text-md')
+  it('applies sentence connector typography for prose tone', () => {
+    expect(inlineSentenceConnectorVariants({ size: 'sm', tone: 'prose' })).toContain(
+      'text-style-field-sentence-connector-sm',
+    )
+    expect(inlineSentenceConnectorVariants({ size: 'md', tone: 'prose' })).toContain(
+      'text-style-field-sentence-connector-md',
+    )
+    expect(inlineSentenceConnectorVariants({ size: 'lg', tone: 'prose' })).toContain(
+      'text-style-field-sentence-connector-lg',
+    )
   })
 
-  it('applies field-label weight for label tone', () => {
+  it('matches label tone to prose connector typography', () => {
     expect(inlineSentenceConnectorVariants({ size: 'md', tone: 'label' })).toContain(
+      'text-style-field-sentence-connector-md',
+    )
+    expect(inlineSentenceConnectorVariants({ size: 'md', tone: 'label' })).not.toContain(
       'font-field-label',
     )
-    expect(inlineSentenceConnectorVariants({ size: 'md', tone: 'label' })).toContain('leading-none')
   })
 
   it('applies mono tone chrome for dice separators', () => {

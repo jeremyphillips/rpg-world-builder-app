@@ -238,6 +238,28 @@
   font-weight: var(--font-weight-field-label);
 }
 
+/** Glue between inline sentence controls — field size band, normal weight (400). */
+@utility text-style-field-sentence-connector-sm {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: var(--font-weight-normal);
+  color: var(--foreground);
+}
+
+@utility text-style-field-sentence-connector-md {
+  font-size: var(--text-md);
+  line-height: var(--text-md--line-height);
+  font-weight: var(--font-weight-normal);
+  color: var(--foreground);
+}
+
+@utility text-style-field-sentence-connector-lg {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: var(--font-weight-normal);
+  color: var(--foreground);
+}
+
 @utility text-style-field-legend {
   font-size: var(--text-field-section-legend);
   line-height: 1;

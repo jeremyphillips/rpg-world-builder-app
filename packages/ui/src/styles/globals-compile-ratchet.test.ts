@@ -33,6 +33,7 @@ const CANDIDATE_UTILITIES = [
   'text-style-supporting',
   'text-style-caption',
   'text-style-field-label-md',
+  'text-style-field-sentence-connector-md',
   'heading-style-dialog-title',
   'heading-style-page',
   'prose',

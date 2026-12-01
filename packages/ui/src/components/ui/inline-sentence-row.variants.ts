@@ -1,20 +1,51 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { fieldSizeTypographyClasses } from './field-sizing.variants'
+const sentenceConnectorProseClasses = {
+  xs: 'text-style-field-sentence-connector-sm',
+  sm: 'text-style-field-sentence-connector-sm',
+  md: 'text-style-field-sentence-connector-md',
+  lg: 'text-style-field-sentence-connector-lg',
+} as const
 
-/** Glue text between inline sentence controls — size follows `fieldSizeTypographyClasses`. */
-export const inlineSentenceConnectorVariants = cva('shrink-0 text-foreground', {
+const sentenceConnectorMonoSizeClasses = {
+  xs: 'text-xs',
+  sm: 'text-xs',
+  md: 'text-md',
+  lg: 'text-base',
+} as const
+
+/** Glue text between inline sentence controls — size follows field density. */
+export const inlineSentenceConnectorVariants = cva('shrink-0', {
   variants: {
-    size: fieldSizeTypographyClasses,
+    size: {
+      xs: '',
+      sm: '',
+      md: '',
+      lg: '',
+    },
     tone: {
-      /** Loose prose connectors (level range `through`, etc.). */
+      /** Sentence glue (for example `within`, `from`) — normal weight, field type scale. */
       prose: '',
-      /** Field-label weight for choose-count prefix/suffix — matches `fieldLabelVariants`. */
-      label: 'font-field-label leading-none',
+      /** Same presentation as `prose`; kept for choose-count and legacy configs. */
+      label: '',
       /** Grouped dice cluster separator (`d`, operators). */
-      mono: 'px-2 font-mono font-medium',
+      mono: 'px-2 font-mono font-medium text-foreground',
     },
   },
+  compoundVariants: [
+    ...(['prose', 'label'] as const).flatMap((tone) =>
+      (['xs', 'sm', 'md', 'lg'] as const).map((size) => ({
+        tone,
+        size,
+        class: sentenceConnectorProseClasses[size],
+      })),
+    ),
+    ...(['xs', 'sm', 'md', 'lg'] as const).map((size) => ({
+      tone: 'mono' as const,
+      size,
+      class: sentenceConnectorMonoSizeClasses[size],
+    })),
+  ],
   defaultVariants: {
     size: 'md',
     tone: 'prose',

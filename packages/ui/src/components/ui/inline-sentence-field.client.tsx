@@ -446,7 +446,7 @@ function renderInlineSentenceSegment(options: {
       <InlineSentenceConnector
         key={`${segment.value}-${index}`}
         size={size}
-        tone={segment.tone ?? 'label'}
+        tone={segment.tone ?? 'prose'}
       >
         {segment.value}
       </InlineSentenceConnector>
