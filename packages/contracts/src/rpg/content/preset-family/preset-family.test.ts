@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import '../mechanical-definition-registrations'
+import {
+  savePresetDraftSchema,
+  savePresetPublishSchema,
+} from '../action/action-preset-family-schemas'
+import { buildBreathPresetResolution } from '../action/save-breath-initialization'
 import { naturalAttackFamily } from '../action/action-preset-family-registrations'
 import { lightSensitivityFamily } from '../creature/traits/creature-trait-template-mechanical-registrations'
 import { createMechanicalDefinition, CUSTOM_CONFIGURATION_LABEL } from './define-family'
@@ -113,6 +118,63 @@ describe('preset family registration', () => {
     const preset = family?.presets[0]
     expect(preset?.description).toBeUndefined()
     expect(preset?.description).not.toBe(family?.generic.description)
+  })
+
+  it('keeps assignment description in publishConfig separate from registry acquisition description', () => {
+    const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: true } as const
+    const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
+    const acquisitionHint = 'Exhale cold for damage (acquisition menu).'
+    const assignmentDescription = 'Ancient dragons use a 90-foot cone.'
+    const definition = createMechanicalDefinition({
+      namespace: 'monster-action',
+      id: 'save-assignment-description-probe',
+      label: 'Save Assignment Description',
+      schemas: {
+        publishSchema: savePresetPublishSchema,
+        draftSchema: savePresetDraftSchema,
+      },
+      acquisitionTarget: { definition: 'monster-action', kind: 'save' },
+      hosts: ['monster'],
+    })
+    const handle = definition.defineFamily({
+      id: 'assignment-description',
+      label: 'Assignment Description',
+      generic: {
+        description: 'Configure area, saving throws, and effects.',
+        initialConfig: {},
+      },
+      presets: [
+        {
+          id: 'cold-breath-probe',
+          label: 'Cold Breath Probe',
+          description: acquisitionHint,
+          initialConfig: {
+            dcSource: BREATH_WEAPON_DC_SOURCE,
+            resolution: buildBreathPresetResolution('cold-breath'),
+            limitedUse: BREATH_WEAPON_RECHARGE,
+            description: assignmentDescription,
+          },
+        },
+      ],
+    })
+    const family = getPresetFamily(
+      'monster-action',
+      'save-assignment-description-probe',
+      'assignment-description',
+    )
+    const preset = family?.presets[0]
+    expect(preset?.description).toBe(acquisitionHint)
+    expect(preset?.publishConfig).toMatchObject({ description: assignmentDescription })
+    expect(preset?.publishConfig.description).not.toBe(preset?.description)
+
+    const draft = handle.preset('cold-breath-probe').createDraft('row-cold')
+    expect(draft).toMatchObject({
+      id: 'row-cold',
+      kind: 'save',
+      familyId: 'assignment-description',
+      recognizedPresetId: 'cold-breath-probe',
+      description: assignmentDescription,
+    })
   })
 
   it('persists preset and generic acquisition metadata on registered families', () => {

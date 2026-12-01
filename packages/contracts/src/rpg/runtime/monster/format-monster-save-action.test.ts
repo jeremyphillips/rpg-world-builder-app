@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { monsterActionSchema } from '../../content/monster/action/index'
 import { CONE_AREA } from '../../content/monster/test-fixtures'
+import { appendMonsterActionSupplementalText } from './monster-action-supplemental-prose'
+import {
+  BREATH_MECHANICAL_CLAUSE_MARKERS,
+  snapshotRegisteredBreathPresetFacing,
+} from '../../content/action/save-breath-verification-fixtures'
 import { formatMonsterSaveAction } from './format-monster-save-action'
 
 const scores = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }
@@ -309,5 +314,69 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       proficiencyBonus: 2,
     })
     expect(formatted.body).not.toContain('Success:')
+  })
+})
+
+describe('formatMonsterSaveAction registered breath presets', () => {
+  const scores = { str: 10, dex: 10, con: 14, int: 10, wis: 10, cha: 10 }
+
+  it('formats steam breath with underwater failure-or-success note', () => {
+    const { action, mechanicalBody } = snapshotRegisteredBreathPresetFacing('steam-breath')
+    if (action.kind !== 'save') throw new Error('expected save')
+    const formatted = formatMonsterSaveAction({
+      action,
+      name: 'Steam Breath',
+      abilityScores: scores,
+      proficiencyBonus: 2,
+    })
+    expect(formatted.body).toBe(mechanicalBody)
+    expect(formatted.body).toContain('Failure or Success:')
+    expect(formatted.body).toContain("Being underwater doesn't grant Resistance")
+    expect(formatted.body).toContain('Half damage.')
+  })
+
+  it('formats blinding breath with turn-bound blinded condition', () => {
+    const { mechanicalBody } = snapshotRegisteredBreathPresetFacing('blinding-breath')
+    expect(mechanicalBody).toContain('Dexterity Saving Throw:')
+    expect(mechanicalBody).toContain('Blinded condition')
+    expect(mechanicalBody).not.toContain('Half damage')
+  })
+
+  it('formats registered petrifying breath with repeat-save replacement', () => {
+    const { mechanicalBody } = snapshotRegisteredBreathPresetFacing('petrifying-breath')
+    expect(mechanicalBody).toContain('30-foot Cone')
+    expect(mechanicalBody).toContain('Restrained condition')
+    expect(mechanicalBody).toContain('Petrified condition instead of the Restrained condition')
+  })
+
+  it('formats repulsion breath with prone condition and push note', () => {
+    const { mechanicalBody } = snapshotRegisteredBreathPresetFacing('repulsion-breath')
+    expect(mechanicalBody).toContain('Strength Saving Throw:')
+    expect(mechanicalBody).toContain('Prone condition')
+    expect(mechanicalBody).toContain('pushed up to 40 feet')
+  })
+
+  it('formats slowing breath riders as a failure note', () => {
+    const { mechanicalBody } = snapshotRegisteredBreathPresetFacing('slowing-breath')
+    expect(mechanicalBody).toContain("can't take Reactions")
+    expect(mechanicalBody).toContain('end of its next turn')
+  })
+
+  it('formats weakening breath with occupant clause and repeat-save note', () => {
+    const { mechanicalBody } = snapshotRegisteredBreathPresetFacing('weakening-breath')
+    expect(mechanicalBody).toContain("isn't currently affected by this breath")
+    expect(mechanicalBody).toContain('Disadvantage on Strength-based D20 Tests')
+    expect(mechanicalBody).toContain('After 1 minute, it succeeds automatically')
+  })
+
+  it('appends sleep breath wake rules without duplicating mechanical save sentences', () => {
+    const { mechanicalBody, action, supplementalText } =
+      snapshotRegisteredBreathPresetFacing('sleep-breath')
+    const combined = appendMonsterActionSupplementalText(mechanicalBody, action.description)
+    expect(combined).toContain('wake the target')
+    expect(combined.indexOf('First Failure:')).toBe(mechanicalBody.indexOf('First Failure:'))
+    for (const marker of BREATH_MECHANICAL_CLAUSE_MARKERS) {
+      expect(supplementalText).not.toContain(marker)
+    }
   })
 })

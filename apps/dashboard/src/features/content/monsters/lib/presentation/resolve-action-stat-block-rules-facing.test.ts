@@ -1,4 +1,5 @@
 import {
+  appendMonsterActionSupplementalText,
   availableBodyRows,
   joinStatBlockProseDocument,
   MONSTER_ACTION_KIND_ENTRIES,
@@ -11,6 +12,7 @@ import { describe, expect, it } from 'vitest'
 
 import { pickMonster, pickSkillProficiency, pickSpell } from '@/test/fixtures/pick'
 
+import { createMonsterActionFromAcquisition } from '../actions/acquisition/monster-action-acquisition'
 import { buildMonsterDetailViewModel, tryDeriveMonsterStatBlock } from '../monster-display'
 
 import {
@@ -303,5 +305,80 @@ describe('mapSaveActionFacing', () => {
 
     expect(detail?.rulesProse).toEqual(facing.rulesProse)
     expect(detail?.descriptionHtml).toBe(facing.descriptionHtml)
+  })
+
+  it('faces acquired fire breath with damage save key strings', () => {
+    const monster = pickMonster('hell-hound')
+    const derived = tryDeriveMonsterStatBlock(monster, [], [], {
+      armorClassRules: systemDefaultArmorClassRules(),
+    })
+    const spellContext = buildSpellDisplayContext({
+      monster,
+      equipmentById: new Map(),
+      catalogState: 'ready',
+      magicPropertyProvider: () => undefined,
+    })
+    const acquired = monsterActionSchema.parse(
+      createMonsterActionFromAcquisition({
+        type: 'family',
+        familyId: 'breath-weapon',
+        generic: false,
+        presetId: 'fire-breath',
+      }),
+    )
+    const facing = resolveActionStatBlockRulesFacing(
+      acquired,
+      'actions',
+      derived,
+      'ready',
+      spellContext,
+      new Map(),
+    )
+    const plain = joinStatBlockProseDocument(facing.rulesProse ?? [])
+    expect(plain).toContain('Dexterity Saving Throw:')
+    expect(plain).toContain('15-foot Cone')
+    expect(plain).toContain('Fire damage')
+    expect(plain).toContain('Half damage')
+    expect(facing.descriptionHtml).toBeUndefined()
+  })
+
+  it('faces acquired sleep breath with mechanical rules and wake supplemental split', () => {
+    const monster = pickMonster('hell-hound')
+    const derived = tryDeriveMonsterStatBlock(monster, [], [], {
+      armorClassRules: systemDefaultArmorClassRules(),
+    })
+    const spellContext = buildSpellDisplayContext({
+      monster,
+      equipmentById: new Map(),
+      catalogState: 'ready',
+      magicPropertyProvider: () => undefined,
+    })
+    const acquired = monsterActionSchema.parse(
+      createMonsterActionFromAcquisition({
+        type: 'family',
+        familyId: 'breath-weapon',
+        generic: false,
+        presetId: 'sleep-breath',
+      }),
+    )
+    const facing = resolveActionStatBlockRulesFacing(
+      acquired,
+      'actions',
+      derived,
+      'ready',
+      spellContext,
+      new Map(),
+    )
+    const plain = joinStatBlockProseDocument(facing.rulesProse ?? [])
+    expect(plain).toContain('Constitution Saving Throw:')
+    expect(plain).toContain('First Failure:')
+    expect(plain).toContain('Second Failure:')
+    expect(plain).not.toContain('wake the target')
+    expect(facing.descriptionHtml).toContain('wake the target')
+    if (acquired.kind !== 'save') throw new Error('expected save')
+    const mechanical = plain
+    const combined = appendMonsterActionSupplementalText(mechanical, acquired.description)
+    expect(combined).toContain('wake the target')
+    expect(plain.match(/First Failure:/g)?.length).toBe(1)
   })
 })

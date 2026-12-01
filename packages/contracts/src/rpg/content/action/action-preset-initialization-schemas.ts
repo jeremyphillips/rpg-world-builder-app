@@ -12,6 +12,7 @@ const savePresetFields = {
   dcSource: true,
   resolution: true,
   limitedUse: true,
+  description: true,
 } as const
 
 const publishedIntrinsic = intrinsicActionSchemasByKind('published')

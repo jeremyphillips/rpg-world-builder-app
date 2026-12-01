@@ -98,7 +98,17 @@ mechanical-definition registry as creature traits — not legacy action preset i
 Family registrations live in
 [`action-preset-family-registrations.ts`](../src/rpg/content/action/action-preset-family-registrations.ts)
 (Natural Attack, Breath Weapon) and recognized flat presets such as Constrict and
-Multiattack. The add menu nests family rows under
+Multiattack.
+
+**Breath Weapon presets** — Thirteen SRD-aligned save presets (damage halves, conditions,
+repeat-save tiers, and note-backed rider breaths) register on the `breath-weapon` family
+([`srd-mechanical-coverage.md`](./srd-mechanical-coverage.md#breath-weapon-rider-presets-partial-structure)).
+`cold-breath` covers frost damage; **Frost Breath** is a display-name override on that
+preset, not a separate id. Acquisition `description` on each preset is menu copy only;
+supplemental stat-block rules belong in the save row’s optional assignment `description`
+after mechanical formatting.
+
+The add menu nests family rows under
 [`ButtonDropdown`](../../../packages/ui/src/components/ui/button-dropdown.client.tsx);
 selections are opaque [`AcquisitionSelection`](../src/rpg/content/preset-family/acquisition-selection.ts)
 values from `family.generic()` or `family.preset(id)`.

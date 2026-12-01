@@ -1,5 +1,9 @@
 import { CONSTRICT_RESOLUTION } from './action-presets'
-import { buildDamageBreathResolution } from './save-breath-initialization'
+import {
+  BREATH_PRESET_IDS,
+  buildBreathPresetResolution,
+  type BreathPresetId,
+} from './save-breath-initialization'
 import { getActionVocabularyEntry } from '../../vocab/action/action-vocabulary'
 import {
   createMechanicalDefinition,
@@ -20,6 +24,113 @@ import {
 
 const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
 const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: true } as const
+
+const SLEEP_BREATH_ASSIGNMENT_DESCRIPTION =
+  'Taking damage ends the effect on a target. As an action, an ally within 5 feet of a target can wake the target.'
+
+const BREATH_WEAPON_PRESET_META: Record<
+  BreathPresetId,
+  {
+    label: string
+    description: string
+    searchTerms: readonly string[]
+    assignmentDescription?: string
+  }
+> = {
+  'fire-breath': {
+    label: 'Fire Breath',
+    description: 'Exhale fire in a cone; Dexterity save for damage.',
+    searchTerms: ['fire breath', 'breath', 'cone', 'exhale', 'dragon', 'fire'],
+  },
+  'lightning-breath': {
+    label: 'Lightning Breath',
+    description: 'Exhale lightning along a line; Dexterity save for damage.',
+    searchTerms: ['lightning breath', 'breath', 'line', 'exhale', 'dragon', 'lightning'],
+  },
+  'acid-breath': {
+    label: 'Acid Breath',
+    description: 'Exhale acid along a line; Dexterity save for damage.',
+    searchTerms: ['acid breath', 'breath', 'line', 'exhale', 'dragon', 'acid', 'black dragon'],
+  },
+  'cold-breath': {
+    label: 'Cold Breath',
+    description: 'Exhale cold in a cone; Constitution save for damage.',
+    searchTerms: [
+      'cold breath',
+      'frost breath',
+      'frost',
+      'breath',
+      'cone',
+      'exhale',
+      'dragon',
+      'cold',
+    ],
+  },
+  'poison-breath': {
+    label: 'Poison Breath',
+    description: 'Exhale poison in a cone; Constitution save for damage.',
+    searchTerms: ['poison breath', 'breath', 'cone', 'exhale', 'dragon', 'poison', 'green dragon'],
+  },
+  'steam-breath': {
+    label: 'Steam Breath',
+    description: 'Exhale scalding steam in a cone; Constitution save for damage.',
+    searchTerms: ['steam breath', 'breath', 'cone', 'exhale', 'mephit', 'steam'],
+  },
+  'blinding-breath': {
+    label: 'Blinding Breath',
+    description: 'Exhale blinding glare in a cone; Dexterity save or be blinded.',
+    searchTerms: ['blinding breath', 'breath', 'cone', 'exhale', 'blinded', 'dust mephit'],
+  },
+  'petrifying-breath': {
+    label: 'Petrifying Breath',
+    description: 'Exhale petrifying gas in a cone; Constitution save with repeat saves.',
+    searchTerms: ['petrifying breath', 'breath', 'cone', 'exhale', 'petrified', 'gorgon', 'medusa'],
+  },
+  'sleep-breath': {
+    label: 'Sleep Breath',
+    description: 'Exhale soporific gas in a cone; Constitution save with repeat saves.',
+    searchTerms: ['sleep breath', 'breath', 'cone', 'exhale', 'unconscious', 'dragon'],
+    assignmentDescription: SLEEP_BREATH_ASSIGNMENT_DESCRIPTION,
+  },
+  'paralyzing-breath': {
+    label: 'Paralyzing Breath',
+    description: 'Exhale paralytic gas in a cone; Constitution save with repeat saves.',
+    searchTerms: ['paralyzing breath', 'breath', 'cone', 'exhale', 'paralyzed', 'ghoul'],
+  },
+  'repulsion-breath': {
+    label: 'Repulsion Breath',
+    description: 'Exhale repulsion energy in a cone; Strength save or pushed and prone.',
+    searchTerms: ['repulsion breath', 'breath', 'cone', 'exhale', 'prone', 'bronze dragon', 'push'],
+  },
+  'slowing-breath': {
+    label: 'Slowing Breath',
+    description: 'Exhale slowing gas in a cone; Constitution save or slowed reactions and speed.',
+    searchTerms: ['slowing breath', 'breath', 'cone', 'exhale', 'copper dragon', 'slow'],
+  },
+  'weakening-breath': {
+    label: 'Weakening Breath',
+    description: 'Exhale weakening gas in a cone; Strength save or Strength debuff.',
+    searchTerms: ['weakening breath', 'breath', 'cone', 'exhale', 'gold dragon', 'weak'],
+  },
+}
+
+function buildBreathWeaponFamilyPresets() {
+  return BREATH_PRESET_IDS.map((presetId) => {
+    const meta = BREATH_WEAPON_PRESET_META[presetId]
+    return {
+      id: presetId,
+      label: meta.label,
+      description: meta.description,
+      searchTerms: meta.searchTerms,
+      initialConfig: {
+        dcSource: BREATH_WEAPON_DC_SOURCE,
+        resolution: buildBreathPresetResolution(presetId),
+        limitedUse: BREATH_WEAPON_RECHARGE,
+        ...(meta.assignmentDescription ? { description: meta.assignmentDescription } : {}),
+      },
+    }
+  })
+}
 
 const DEFAULT_NATURAL_DAMAGE = { dice: { count: 1, faces: 6 } } as const
 
@@ -117,32 +228,9 @@ export const breathWeaponFamily = saveMechanicalDefinition.defineFamily({
   generic: {
     description: 'Configure area, saving throws, and effects.',
     initialConfig: {},
-    searchTerms: ['breath', 'cone', 'exhale'],
+    searchTerms: ['breath', 'cone', 'line', 'exhale'],
   },
-  presets: [
-    {
-      id: 'fire-breath',
-      label: 'Fire Breath',
-      description: 'Exhale fire to damage creatures.',
-      searchTerms: ['fire breath', 'breath', 'cone', 'exhale', 'dragon', 'fire'],
-      initialConfig: {
-        dcSource: BREATH_WEAPON_DC_SOURCE,
-        resolution: buildDamageBreathResolution('fire'),
-        limitedUse: BREATH_WEAPON_RECHARGE,
-      },
-    },
-    {
-      id: 'lightning-breath',
-      label: 'Lightning Breath',
-      description: 'Exhale lightning to damage creatures.',
-      searchTerms: ['lightning breath', 'breath', 'cone', 'exhale', 'dragon', 'lightning'],
-      initialConfig: {
-        dcSource: BREATH_WEAPON_DC_SOURCE,
-        resolution: buildDamageBreathResolution('lightning'),
-        limitedUse: BREATH_WEAPON_RECHARGE,
-      },
-    },
-  ],
+  presets: buildBreathWeaponFamilyPresets(),
 })
 
 export const constrictRecognizedPreset = saveMechanicalDefinition.defineRecognizedPreset({

@@ -106,17 +106,34 @@ describe('buildPresetFamilyFlatOptions', () => {
     if (!breathFamily) throw new Error('expected breath-weapon family')
     const registration = getRegisteredPresetFamilyRegistration('breath-weapon')
     if (!registration) throw new Error('expected breath-weapon registration')
+    const presetIds = registration.presets.map((row) => row.id)
+    expect(presetIds).toEqual([
+      'fire-breath',
+      'lightning-breath',
+      'acid-breath',
+      'cold-breath',
+      'poison-breath',
+      'steam-breath',
+      'blinding-breath',
+      'petrifying-breath',
+      'sleep-breath',
+      'paralyzing-breath',
+      'repulsion-breath',
+      'slowing-breath',
+      'weakening-breath',
+    ])
     const rows = buildPresetFamilyFlatOptions({
       family: breathFamily,
       groupId: 'special',
-      presetIds: ['fire-breath', 'lightning-breath'],
+      presetIds,
     })
+    expect(rows).toHaveLength(presetIds.length + 1)
     const fireBreath = rows.find(
       (row) => row.id === familyAcquisitionItemId('breath-weapon', { presetId: 'fire-breath' }),
     )
     expect(
       fireBreath?.description?.status === 'ready' ? fireBreath.description.text : undefined,
-    ).toBe('Exhale fire to damage creatures.')
+    ).toBe('Exhale fire in a cone; Dexterity save for damage.')
     expect(fireBreath?.description?.text).not.toBe(registration.generic.description)
   })
 

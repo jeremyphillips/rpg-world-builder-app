@@ -27,12 +27,37 @@ describe('action preset registry invariants', () => {
 
   it('stamps breath weapon family presets with a default dc source', () => {
     const family = getPresetFamily('monster-action', 'save', 'breath-weapon')
+    expect(family?.presets.map((row) => row.id)).toEqual([
+      'fire-breath',
+      'lightning-breath',
+      'acid-breath',
+      'cold-breath',
+      'poison-breath',
+      'steam-breath',
+      'blinding-breath',
+      'petrifying-breath',
+      'sleep-breath',
+      'paralyzing-breath',
+      'repulsion-breath',
+      'slowing-breath',
+      'weakening-breath',
+    ])
     const fireBreath = family?.presets.find((row) => row.id === 'fire-breath')
     expect(fireBreath?.publishConfig.dcSource).toEqual({
       kind: 'ability',
       ability: 'con',
       proficient: true,
     })
+    const sleepBreath = family?.presets.find((row) => row.id === 'sleep-breath')
+    expect(sleepBreath?.publishConfig).toMatchObject({
+      description:
+        'Taking damage ends the effect on a target. As an action, an ally within 5 feet of a target can wake the target.',
+    })
+    expect(sleepBreath?.description).toBe(
+      'Exhale soporific gas in a cone; Constitution save with repeat saves.',
+    )
+    const coldBreath = family?.presets.find((row) => row.id === 'cold-breath')
+    expect(coldBreath?.searchTerms).toEqual(expect.arrayContaining(['frost breath', 'frost']))
   })
 
   it('links registered damage resolutions with opaque ids and explicit success amounts', () => {

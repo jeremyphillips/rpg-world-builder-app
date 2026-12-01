@@ -8,6 +8,11 @@ import {
   resolveTraitDisplayName,
 } from './resolve-trait-display-name'
 import { naturalAttackFamily } from '../action/action-preset-family-registrations'
+import {
+  createRegisteredBreathSaveAction,
+  getRegisteredBreathPreset,
+  registeredBreathPresetIds,
+} from '../action/save-breath-verification-fixtures'
 import { isAcquisitionSelection } from '../preset-family/acquisition-selection'
 
 const HELL_HOUND_BITE = {
@@ -109,5 +114,23 @@ describe('unified name catalog preservation', () => {
     const draft = selection.createDraft('generic-bite')
     expect(draft).toMatchObject({ familyId: 'natural-attack', kind: 'natural-weapon' })
     expect(draft).not.toHaveProperty('recognizedPresetId')
+  })
+
+  it.each(registeredBreathPresetIds())(
+    'resolves registered breath preset %s display name from recognizedPresetId',
+    (presetId) => {
+      const registration = getRegisteredBreathPreset(presetId)
+      const action = createRegisteredBreathSaveAction(presetId)
+      expect(resolveActionDisplayName({ action }).name).toBe(registration.label)
+    },
+  )
+
+  it('honors frost breath name override while keeping cold-breath preset identity', () => {
+    const action = createRegisteredBreathSaveAction('cold-breath', { name: 'Frost Breath' })
+    expect(resolveActionDisplayName({ action }).name).toBe('Frost Breath')
+    expect(action).toMatchObject({
+      recognizedPresetId: 'cold-breath',
+      familyId: 'breath-weapon',
+    })
   })
 })
