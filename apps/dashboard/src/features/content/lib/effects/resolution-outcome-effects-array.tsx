@@ -2,7 +2,6 @@
 import { useController, useFormContext } from 'react-hook-form'
 import {
   CONDITION_TERM,
-  formatDamageValue,
   planLinkedEffectAdd,
   planLinkedEffectRemove,
   type ResolutionApplicationAmount,
@@ -18,6 +17,7 @@ import {
 
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 import { applicationAmountField } from './application-row-fields'
+import { formatDamageReferenceRowSummary } from './damage-reference-row-summary'
 import { damageDefinitionFields } from './damage-definition-fields'
 import { EFFECT_ADD_LABEL, EFFECT_DAMAGE_LABEL, EFFECT_NOTE_LABEL } from './effect-authoring-copy'
 import { orderedEffectRowFields } from './ordered-effect-row-fields'
@@ -59,20 +59,6 @@ function effectIds(library: unknown): string[] {
     entry && typeof entry === 'object' && typeof (entry as { id?: unknown }).id === 'string'
       ? [(entry as { id: string }).id]
       : [],
-  )
-}
-
-function damageSummary(effectId: unknown, library: unknown): string {
-  if (typeof effectId !== 'string' || !Array.isArray(library)) return EFFECT_DAMAGE_LABEL
-  const effect = library.find(
-    (entry) => entry && typeof entry === 'object' && (entry as { id?: unknown }).id === effectId,
-  ) as
-    | { roll?: { dice?: { count: number; faces: number }; flat?: number }; damageType?: string }
-    | undefined
-  if (!effect?.roll || !effect.damageType) return EFFECT_DAMAGE_LABEL
-  return formatDamageValue(
-    effect.roll as Parameters<typeof formatDamageValue>[0],
-    effect.damageType,
   )
 }
 
@@ -296,7 +282,11 @@ export function resolutionOutcomeEffectsArray(options: {
         },
         summary: (values, _index, watched) => {
           if (values.kind !== 'effect-reference') return ''
-          return damageSummary(values.effectId, watched?.[options.libraryPath])
+          return formatDamageReferenceRowSummary(
+            values.amount,
+            values.effectId,
+            watched?.[options.libraryPath],
+          )
         },
         summaryDependsOn: [options.libraryPath],
       },
