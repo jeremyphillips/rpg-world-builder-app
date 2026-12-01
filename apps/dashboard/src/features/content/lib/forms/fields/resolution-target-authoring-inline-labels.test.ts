@@ -42,5 +42,8 @@ describe('resolution target inline labels', () => {
         s.kind === 'joinedPair' && s.start?.name === 'resolution.target.proximity.distance.value',
     )
     expect(distance?.start?.placeholder).toBe('5')
+
+    const within = segments.find((s) => s.kind === 'text' && s.value === 'within')
+    expect(within).toMatchObject({ tone: 'prose' })
   })
 })

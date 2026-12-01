@@ -348,7 +348,7 @@ function targetSentenceField(
           {
             kind: 'text' as const,
             value: 'you touch',
-            tone: 'label' as const,
+            tone: 'prose' as const,
             visibility: whenTargetProximityKind(prefix, 'touch'),
           },
         ] as const)
@@ -359,7 +359,7 @@ function targetSentenceField(
           {
             kind: 'text' as const,
             value: 'within your reach',
-            tone: 'label' as const,
+            tone: 'prose' as const,
             visibility: whenTargetProximityKind(prefix, 'reach'),
           },
         ] as const)
@@ -369,10 +369,10 @@ function targetSentenceField(
       ? ({
           kind: 'text' as const,
           value: 'within',
-          tone: 'label' as const,
+          tone: 'prose' as const,
           visibility: whenTargetProximityKind(prefix, 'distance'),
         } as const)
-      : { kind: 'text' as const, value: 'within', tone: 'label' as const }
+      : { kind: 'text' as const, value: 'within', tone: 'prose' as const }
   const distancePairVisibility =
     sentenceStyle === 'spell' ? whenTargetProximityKind(prefix, 'distance') : options?.visibility
 
