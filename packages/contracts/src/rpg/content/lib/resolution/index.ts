@@ -149,6 +149,7 @@ export {
   stripInactiveMonsterSaveResolutionBranches,
 } from './monster-save-selection-mode-cleanup'
 export {
+  CREATURE_AUTHORING_DC_MODES,
   getSaveMechanicalDescriptor,
   registerSaveMechanicalDescriptor,
   requireSaveMechanicalDescriptor,

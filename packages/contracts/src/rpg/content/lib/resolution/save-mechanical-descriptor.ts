@@ -1,4 +1,10 @@
+import type { SaveMethodDcSourceKind } from '../../../vocab/mechanics/save-method-dc-source'
 import { registerFixedAreaSaveFamily } from './fixed-area-save-family'
+
+export const CREATURE_AUTHORING_DC_MODES = [
+  'fixed',
+  'ability',
+] as const satisfies readonly SaveMethodDcSourceKind[]
 
 export type SaveMechanicalPresentation = 'envelope' | 'prose' | 'locked-sentence'
 
@@ -14,6 +20,7 @@ export type SaveMechanicalDescriptor = {
   readonly effects: SaveMechanicalEffectsCapability
   readonly bindingPrefix: 'save' | 'resolution'
   readonly subjectNoun: 'monster' | 'creature'
+  readonly dcModes?: readonly SaveMethodDcSourceKind[]
 }
 
 type SaveMechanicalDescriptorRegistration = SaveMechanicalDescriptor & {

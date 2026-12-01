@@ -202,7 +202,7 @@ export const CONE_AREA = { shape: 'cone' as const, length: { value: 15, unit: 'f
 
 export const MONSTER_SAVE_DC_SOURCE = {
   kind: 'ability',
-  ability: 'con',
+  reference: { kind: 'ability', ability: 'con' },
   proficient: true,
 } as const
 

@@ -84,7 +84,7 @@ function breathLineArea(lengthFt: number, widthFt: number): AreaGeometry {
 
 const DEFAULT_BREATH_DC_SOURCE: SaveMethodDcSource = {
   kind: 'ability',
-  ability: 'con',
+  reference: { kind: 'ability', ability: 'con' },
   proficient: true,
 }
 

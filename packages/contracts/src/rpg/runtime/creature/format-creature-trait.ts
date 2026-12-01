@@ -7,6 +7,7 @@ import {
   formatConfigurableCreatureTrait,
   type CreatureTraitFormatRow,
 } from './format-configurable-trait'
+import type { SaveDcContext } from './resolve-save-dc'
 
 export type CreatureTraitPresetFormatRow = Omit<CreatureTraitFormatRow, 'preset'> & {
   definitionId: CreatureTraitPresetId
@@ -17,6 +18,8 @@ export type FormatCreatureTraitInput = {
   subject: string
   /** Preset row. Configurable fields are read from this object. */
   trait: CreatureTraitPresetFormatRow
+  /** Save DC resolution context for trait presets that derive a DC from abilities or spellcasting. */
+  context?: SaveDcContext
 }
 
 export type FormattedCreatureTrait = {
@@ -28,7 +31,11 @@ export function formatCreatureTrait(
   input: FormatCreatureTraitInput,
 ): FormattedCreatureTrait | undefined {
   if (isConfigurableCreatureTraitPreset(input.trait.definitionId)) {
-    const formatted = formatConfigurableCreatureTrait(input.subject, input.trait)
+    const formatted = formatConfigurableCreatureTrait(
+      input.subject,
+      input.trait,
+      input.context ?? {},
+    )
     return formatted ? { sentence: formatted.sentence } : undefined
   }
   const sentence = getCreatureTraitPresetSentence(input.trait.definitionId, input.subject)

@@ -23,7 +23,6 @@ import {
   resolveMonsterActionIdentity,
   resolveMonsterDraftAttackEntry,
   formatProseSavingThrowClauses,
-  type CastingAbility,
   type DerivedMonsterAttackLine,
   type DerivedMonsterStatBlock,
   type Equipment,
@@ -145,30 +144,19 @@ function proficiencyBonusForDisplay(
   return CHALLENGE_RATING_MECHANICS[monster.challengeRating]?.proficiencyBonus
 }
 
-function spellcastingAbilityScore(
-  monster: Monster,
-  source: CastingAbility | undefined,
-): number | undefined {
-  if (!source) return undefined
-  if (source.kind === 'ability') {
-    return monster.abilityScores[source.ability]
+function spellcastingSectionsForMonster(monster: Monster) {
+  return {
+    actions: monster.actions,
+    bonusActions: monster.bonusActions,
+    reactions: monster.reactions,
+    legendaryActions: monster.legendaryActions,
   }
-  const shared = findSpellCastingSource(monster, source.entryId)
-  return shared ? monster.abilityScores[shared.ability] : undefined
 }
 
 function saveResolutionDcSource(action: Extract<MonsterAction, { kind: 'save' }>) {
   const method = action.resolution?.method
   if (!method || method.kind !== 'saving-throw') return undefined
   return method.dcSource
-}
-
-function spellcastingAbilityScoreForSaveMethod(
-  monster: Monster,
-  dcSource: ReturnType<typeof saveResolutionDcSource>,
-): number | undefined {
-  if (!dcSource || dcSource.kind !== 'spellcasting') return undefined
-  return spellcastingAbilityScore(monster, dcSource.castingAbility)
 }
 
 function escapeTraitSentence(value: string): string {
@@ -195,15 +183,10 @@ export function proseSavingThrowProse(
   derived: ActionFacingStats | null | undefined,
 ): StatBlockProse | undefined {
   if (!effect?.method) return undefined
-  const method = effect.method
-  const dcSource = method.kind === 'saving-throw' ? method.dcSource : undefined
   return formatProseSavingThrowClauses(effect, {
     abilityScores: monster.abilityScores,
     proficiencyBonus: proficiencyBonusForDisplay(monster, derived),
-    spellcastingAbilityScore:
-      dcSource?.kind === 'spellcasting'
-        ? spellcastingAbilityScore(monster, dcSource.castingAbility)
-        : undefined,
+    spellcastingSections: spellcastingSectionsForMonster(monster),
   })
 }
 
@@ -275,7 +258,7 @@ function formatSaveActionContent(
     name: displayName,
     abilityScores: monster.abilityScores,
     proficiencyBonus: proficiencyBonusForDisplay(monster, derived),
-    spellcastingAbilityScore: spellcastingAbilityScoreForSaveMethod(monster, dcSource),
+    spellcastingSections: spellcastingSectionsForMonster(monster),
   })
   return {
     rulesProse: [formatted.bodyProse],

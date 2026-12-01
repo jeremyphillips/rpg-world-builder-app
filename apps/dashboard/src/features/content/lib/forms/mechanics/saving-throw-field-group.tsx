@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- group builder and shared copy share module */
 import { DEFAULT_FIXED_SAVE_DC } from '@rpg/contracts'
 import type { GroupConfig } from '@rpg/ui/form'
-import type { ReactNode } from 'react'
 
 import { proseSaveConfigurationFields } from './prose-save-configuration-fields'
 import {
@@ -24,11 +23,8 @@ export {
 
 const PROSE_SAVE_METHOD_PREFIX = 'savingThrow.method'
 
-/** Shared optional saving-throw group. Callers pass the spellcasting ability control. */
-export function savingThrowFieldGroup(input: {
-  renderCastingAbility: () => ReactNode
-  currentActionId?: string
-}): GroupConfig {
+/** Shared optional saving-throw group for prose creature traits. */
+export function savingThrowFieldGroup(input?: { currentActionId?: string }): GroupConfig {
   return {
     kind: 'group',
     name: 'savingThrow',
@@ -52,8 +48,7 @@ export function savingThrowFieldGroup(input: {
     fields: [
       proseSaveConfigurationFields({
         methodPrefix: PROSE_SAVE_METHOD_PREFIX,
-        currentActionId: input.currentActionId ?? '',
-        renderCastingAbility: input.renderCastingAbility,
+        currentActionId: input?.currentActionId ?? '',
       }),
       {
         type: 'textarea',

@@ -1,8 +1,4 @@
-import {
-  SAVING_THROW_SPELLCASTING_HINT,
-  savingThrowFieldGroup,
-} from '../../../lib/forms/mechanics/saving-throw-field-group'
-import { MonsterActionCastingAbilityField } from '../../components/form/actions/shared/casting-ability.slot'
+import { savingThrowFieldGroup } from '../../../lib/forms/mechanics/saving-throw-field-group'
 import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
@@ -39,11 +35,7 @@ export const MONSTER_TRAIT_ITEM_NOUN = defineMasterDetailItemNoun({
   plural: 'traits',
 })
 
-export function monsterTraitItemFields(input?: {
-  sharedCastingOptions?: { value: string; label: string }[]
-}): FormItem[] {
-  const castingName = 'savingThrow.method.dcSource.castingAbility'
-  void input?.sharedCastingOptions
+export function monsterTraitItemFields(): FormItem[] {
   return [
     {
       type: 'richtext',
@@ -52,16 +44,7 @@ export function monsterTraitItemFields(input?: {
       visibility: visibleForCustomTrait(),
     },
     {
-      ...savingThrowFieldGroup({
-        renderCastingAbility: () => (
-          <MonsterActionCastingAbilityField
-            name={castingName}
-            required
-            hint={SAVING_THROW_SPELLCASTING_HINT}
-            preview="save-dc"
-          />
-        ),
-      }),
+      ...savingThrowFieldGroup(),
       visibility: visibleForCustomTrait(),
     },
   ]

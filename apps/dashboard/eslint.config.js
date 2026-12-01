@@ -776,7 +776,8 @@ const dashboardSystemRulesetLiteralGuard = {
 const dashboardAbilityPreviewImportGuard = {
   files: [
     'src/lib/forms/project-ability-preview.ts',
-    'src/features/content/lib/forms/mechanics/ability-preview-field.tsx',
+    'src/features/content/lib/forms/mechanics/ability-reference-select-field.tsx',
+    'src/features/content/lib/forms/mechanics/ability-reference-select-options.ts',
     'src/features/content/lib/forms/mechanics/use-ability-preview-context.ts',
     'src/features/content/lib/forms/mechanics/ability-preview-incomplete-hint.ts',
   ],
@@ -799,7 +800,7 @@ const dashboardMonsterAbilityPreviewDeprecationImportGuard = {
   files: ['src/features/**/*.{ts,tsx}', 'src/lib/**/*.{ts,tsx}'],
   ignores: [
     '**/*.{test,integration.test,stories}.{ts,tsx}',
-    'src/features/content/monsters/lib/actions/spell/monster-casting-ability-options.ts',
+    'src/features/content/lib/forms/mechanics/ability-reference-select-options.ts',
   ],
   rules: {
     'no-restricted-imports': [
@@ -827,7 +828,8 @@ const dashboardAbilityPreviewTrailingSyntaxGuard = {
   files: [
     'src/features/content/monsters/lib/actions/spell/**/*.{ts,tsx}',
     'src/features/content/lib/forms/mechanics/save-ability-field.ts',
-    'src/features/content/lib/forms/mechanics/ability-preview-field.tsx',
+    'src/features/content/lib/forms/mechanics/ability-reference-select-field.tsx',
+    'src/features/content/lib/forms/mechanics/ability-reference-select-options.ts',
   ],
   ignores: [
     '**/*.{test,integration.test,stories}.{ts,tsx}',

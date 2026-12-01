@@ -34,7 +34,7 @@ import { OptionalDisclosureComboboxFieldRenderer } from './fields/optional-discl
  */
 export function StandardFieldRenderer({ resolved }: { resolved: ResolvedFieldRender }) {
   const renderConfig = resolved.config as StandardRegistryFieldConfig
-  const { getFieldState, getValues, setValue, trigger } = useFormContext()
+  const { getFieldState, getValues, setValue, trigger, unregister } = useFormContext()
   const authoredDefault = fieldDefaultValue(resolved.authored)
   const retainedValue =
     renderConfig.shouldUnregister === false ? getValues(resolved.fullName) : undefined
@@ -73,6 +73,7 @@ export function StandardFieldRenderer({ resolved }: { resolved: ResolvedFieldRen
         namePrefix: resolved.namePrefix,
         getValues,
         setValue,
+        unregister,
         nextValue: value,
         siblingBeforeChange,
       })

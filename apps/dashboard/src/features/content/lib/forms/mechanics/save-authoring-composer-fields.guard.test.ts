@@ -13,6 +13,7 @@ const ALLOWLIST: Record<GuardedSymbol, ReadonlySet<string>> = {
   fixedSaveDcField: new Set([
     'content/lib/forms/mechanics/fixed-save-dc-field.ts',
     'content/lib/forms/mechanics/envelope-save-configuration-fields.tsx',
+    'content/lib/forms/mechanics/save-dc-source-fields.ts',
     'content/lib/forms/mechanics/prose-save-configuration-fields.tsx',
     'content/lib/forms/mechanics/save-authoring-field-groups.test.tsx',
     'content/lib/forms/mechanics/save-authoring-composer-fields.guard.test.ts',
@@ -21,6 +22,7 @@ const ALLOWLIST: Record<GuardedSymbol, ReadonlySet<string>> = {
   saveAbilityField: new Set([
     'content/lib/forms/mechanics/save-ability-field.ts',
     'content/lib/forms/mechanics/envelope-save-configuration-fields.tsx',
+    'content/lib/forms/mechanics/save-dc-source-fields.ts',
     'content/lib/forms/mechanics/prose-save-configuration-fields.tsx',
     'content/lib/forms/mechanics/save-authoring-field-groups.test.tsx',
     'content/lib/forms/mechanics/save-authoring-composer-fields.guard.test.ts',

@@ -7,7 +7,6 @@ import {
   attackOnHitSchema,
 } from '../../../primitives/mechanics/attack-on-hit'
 import { limitedUseDraftSchema, limitedUseSchema } from '../../../primitives/limited-use'
-import { abilitySchema } from '../../../vocab/ability'
 import { damageTypeIdSchema } from '../../../vocab/damage'
 import { movementAllowanceSchema } from '../../../vocab/movement-allowance'
 import { spellComponentIdSchema } from '../../../vocab/spell/components'
@@ -15,9 +14,13 @@ import { reachFeetSchema } from '../../../vocab/attack/melee-reach'
 import { weaponModeSchema } from '../../../vocab/weapon'
 import { entryProvenanceField } from '../../../primitives/provenance'
 import {
-  castingAbilitySchema,
-  type savingThrowEffectDraftSchema,
-  type savingThrowEffectSchema,
+  abilityCalculationPublishSchema,
+  abilityCalculationDraftSchema,
+  abilityReferenceSchema,
+} from '../../lib/ability-reference'
+import type {
+  savingThrowEffectDraftSchema,
+  savingThrowEffectSchema,
 } from '../../lib/saving-throw/schema'
 import { naturalAttackFormSchema } from '../../../vocab/action/natural-attack-form'
 import { spellReferenceSchema } from '../../spell/spell-reference'
@@ -53,9 +56,6 @@ export function strict<T extends z.ZodType, M extends MonsterActionMode>(
 ): M extends 'draft' ? z.ZodOptional<T> : T {
   return (mode === 'draft' ? schema.optional() : schema) as M extends 'draft' ? z.ZodOptional<T> : T
 }
-
-/** Default proficiency flag when an ability-based bonus or save DC source omits `proficient`. */
-export const ABILITY_SOURCE_PROFICIENCY_DEFAULT = true as const
 
 export function multiattackStepsSchema<M extends MonsterActionMode>(mode: M) {
   const draft = overlayOrderedList(multiattackDraftStepSchema).default([])
@@ -108,18 +108,8 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
     mode === 'draft'
       ? overlaySlugList(z.string().min(1)).default([])
       : overlaySlugList(z.string().min(1)).min(1, ACTION_REFERENCE_CHOOSE_FROM_ACTIONS)
-  const abilitySourceProficientField =
-    mode === 'draft'
-      ? z.boolean().optional()
-      : z.boolean().default(ABILITY_SOURCE_PROFICIENCY_DEFAULT)
-  const monsterAbilitySourceSchema = z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('spellcasting'), castingAbility: castingAbilitySchema }),
-    z.object({
-      kind: z.literal('ability'),
-      ability: abilitySchema,
-      proficient: abilitySourceProficientField,
-    }),
-  ])
+  const bonusSourceSchema =
+    mode === 'draft' ? abilityCalculationDraftSchema : abilityCalculationPublishSchema
 
   return [
     z.object({
@@ -159,7 +149,7 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
       ...identity,
       kind: z.literal('attack'),
       name: strict(z.string().min(1), mode),
-      bonusSource: strict(monsterAbilitySourceSchema, mode),
+      bonusSource: strict(bonusSourceSchema, mode),
       modes:
         mode === 'draft'
           ? overlaySlugList(z.enum(attackModes)).min(1).optional()
@@ -195,7 +185,7 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
       kind: z.literal('spell'),
       name: strict(z.string().min(1), mode),
       profile: z.literal(PRIMARY_SPELLCASTING_PROFILE).optional(),
-      castingAbility: strict(castingAbilitySchema, mode),
+      castingAbility: strict(abilityReferenceSchema, mode),
       spellInvocation: z.literal('use-entry').optional(),
       omittedComponents: overlaySlugList(spellComponentIdSchema).optional(),
       spells: strict(spells, mode),

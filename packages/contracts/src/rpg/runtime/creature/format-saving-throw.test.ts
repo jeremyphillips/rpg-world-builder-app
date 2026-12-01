@@ -77,8 +77,12 @@ describe('resolveProseSavingThrowDcFromMethod', () => {
     ).toBe(14)
     expect(
       resolveProseSavingThrowDcFromMethod(
-        { kind: 'spellcasting', castingAbility: { kind: 'ability', ability: 'int' } },
-        { spellcastingAbilityScore: 16, proficiencyBonus: 3 },
+        {
+          kind: 'ability',
+          reference: { kind: 'ability', ability: 'int' },
+          proficient: true,
+        },
+        { abilityScores: { int: 16 }, proficiencyBonus: 3 },
       ),
     ).toBe(14)
   })

@@ -18,7 +18,7 @@ import { buildSaveMethodDcSourceKindOptions } from './ability-source-kind-field'
 import { savingThrowFieldGroup } from './saving-throw-field-group'
 describe('saving-throw-field-copy', () => {
   it('matches the optional saving-throw field group chrome', () => {
-    const group = savingThrowFieldGroup({ renderCastingAbility: () => null })
+    const group = savingThrowFieldGroup()
     expect(group.heading?.label).toBe(SAVING_THROW_SECTION_LEGEND)
   })
 
@@ -30,7 +30,7 @@ describe('saving-throw-field-copy', () => {
   })
 
   it('wires prose save configuration under savingThrow.method', () => {
-    const group = savingThrowFieldGroup({ renderCastingAbility: () => null })
+    const group = savingThrowFieldGroup()
     const configGroup = group.fields?.find(
       (field) =>
         'kind' in field &&

@@ -1173,7 +1173,10 @@ describe('resolveMonsterActionAttackProfile', () => {
         modes: ['melee'],
         damageType: 'bludgeoning',
         damage: { dice: { count: 1, faces: 4 } },
-        bonusSource: { kind: 'ability', ability: 'str', proficient: false },
+        bonusSource: {
+          reference: { kind: 'ability', ability: 'str' },
+          proficient: false,
+        },
       },
       monster: { abilityScores: { str: 16, dex: 10, con: 10, int: 8, wis: 10, cha: 8 } },
       equipmentCatalog: new Map(),

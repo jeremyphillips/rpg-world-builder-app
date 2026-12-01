@@ -1,4 +1,7 @@
-import { registerSaveMechanicalDescriptor } from './save-mechanical-descriptor'
+import {
+  CREATURE_AUTHORING_DC_MODES,
+  registerSaveMechanicalDescriptor,
+} from './save-mechanical-descriptor'
 
 /** Registers envelope save descriptors after mechanical families load (avoids import cycles). */
 export function registerSaveMechanicalDescriptors(): void {
@@ -10,6 +13,7 @@ export function registerSaveMechanicalDescriptors(): void {
     effects: 'damage-only',
     bindingPrefix: 'resolution',
     subjectNoun: 'monster',
+    dcModes: CREATURE_AUTHORING_DC_MODES,
   })
   registerSaveMechanicalDescriptor({
     namespace: 'monster-action',
@@ -20,6 +24,7 @@ export function registerSaveMechanicalDescriptors(): void {
     effects: 'damage-only',
     bindingPrefix: 'resolution',
     subjectNoun: 'monster',
+    dcModes: CREATURE_AUTHORING_DC_MODES,
   })
   registerSaveMechanicalDescriptor({
     namespace: 'creature-trait',
@@ -30,6 +35,7 @@ export function registerSaveMechanicalDescriptors(): void {
     effects: 'damage-only',
     bindingPrefix: 'save',
     subjectNoun: 'creature',
+    dcModes: CREATURE_AUTHORING_DC_MODES,
   })
   registerSaveMechanicalDescriptor({
     namespace: 'creature-trait',

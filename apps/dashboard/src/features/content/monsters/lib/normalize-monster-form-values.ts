@@ -1,6 +1,6 @@
 import { normalizeRichTextHtml } from '@rpg/ui'
 import {
-  ABILITY_SOURCE_PROFICIENCY_DEFAULT,
+  ABILITY_CALCULATION_PROFICIENCY_DEFAULT,
   completeAreaGeometry,
   normalizeMonsterSaveResolutionForLifecycle,
   protectionFromArmorClass,
@@ -440,16 +440,118 @@ function draftSchemaForSection(
   return monsterActionDraftSchema
 }
 
-function applyAbilitySourceProficiencyDefault(cleaned: Record<string, unknown>): void {
-  const bonusSource = cleaned.bonusSource
-  if (
-    isRecord(bonusSource) &&
-    bonusSource.kind === 'ability' &&
-    typeof bonusSource.proficient !== 'boolean'
-  ) {
-    bonusSource.proficient = ABILITY_SOURCE_PROFICIENCY_DEFAULT
+function coerceCastingAbilityToReference(
+  castingAbility: unknown,
+): Record<string, unknown> | undefined {
+  if (!isRecord(castingAbility)) return undefined
+  if (castingAbility.kind === 'ability' && typeof castingAbility.ability === 'string') {
+    return { kind: 'ability', ability: castingAbility.ability }
   }
-  applySaveMethodDcSourceProficiencyDefault(cleaned)
+  if (castingAbility.kind === 'shared' && typeof castingAbility.entryId === 'string') {
+    return { kind: 'shared', entryId: castingAbility.entryId }
+  }
+  return undefined
+}
+
+function normalizeBonusSourceDraft(bonusSource: Record<string, unknown>): Record<string, unknown> {
+  const next: Record<string, unknown> = { ...bonusSource }
+  if (typeof next.kind === 'string') {
+    if (next.kind === 'spellcasting') {
+      const reference = coerceCastingAbilityToReference(next.castingAbility)
+      if (reference) next.reference = reference
+      next.proficient = typeof next.proficient === 'boolean' ? next.proficient : true
+    } else if (next.kind === 'ability' && typeof next.ability === 'string') {
+      next.reference = { kind: 'ability', ability: next.ability }
+    }
+    delete next.kind
+    delete next.ability
+    delete next.castingAbility
+  }
+  if (isRecord(next.reference) && typeof next.proficient !== 'boolean') {
+    next.proficient = ABILITY_CALCULATION_PROFICIENCY_DEFAULT
+  }
+  return next
+}
+
+function pruneInactiveSaveDcSource(source: Record<string, unknown>): Record<string, unknown> {
+  const next: Record<string, unknown> = { ...source }
+  if (next.kind === 'fixed') {
+    delete next.reference
+    delete next.proficient
+    delete next.castingAbility
+    delete next.ability
+    return next
+  }
+  if (next.kind === 'ability') {
+    delete next.dc
+    delete next.castingAbility
+    delete next.ability
+    return next
+  }
+  delete next.reference
+  delete next.proficient
+  delete next.castingAbility
+  delete next.ability
+  return next
+}
+
+function normalizeSaveMethodDcSourceDraft(
+  source: Record<string, unknown>,
+): Record<string, unknown> {
+  const next = { ...source }
+  if (next.kind === 'spellcasting') {
+    next.kind = 'ability'
+    const reference = coerceCastingAbilityToReference(next.castingAbility)
+    if (reference) next.reference = reference
+    if (typeof next.proficient !== 'boolean') next.proficient = true
+    delete next.castingAbility
+    delete next.ability
+  } else if (next.kind === 'ability') {
+    if (!isRecord(next.reference) && typeof next.ability === 'string') {
+      next.reference = { kind: 'ability', ability: next.ability }
+      delete next.ability
+    }
+    if (isRecord(next.reference) && typeof next.proficient !== 'boolean') {
+      next.proficient = ABILITY_CALCULATION_PROFICIENCY_DEFAULT
+    }
+  }
+  return pruneInactiveSaveDcSource(next)
+}
+
+function normalizeSaveMethodDcSource(cleaned: Record<string, unknown>): void {
+  if (cleaned.kind !== 'save' || !isRecord(cleaned.resolution)) return
+  const method = cleaned.resolution.method
+  if (!isRecord(method) || method.kind !== 'saving-throw' || !isRecord(method.dcSource)) return
+  method.dcSource = normalizeSaveMethodDcSourceDraft(method.dcSource)
+}
+
+function normalizeTraitSaveDcSource(trait: Record<string, unknown>): void {
+  const save = trait.save
+  if (!isRecord(save) || !isRecord(save.method) || save.method.kind !== 'saving-throw') return
+  const dcSource = save.method.dcSource
+  if (!isRecord(dcSource)) return
+  save.method = {
+    ...save.method,
+    dcSource: normalizeSaveMethodDcSourceDraft(dcSource),
+  }
+}
+
+function applyAbilitySourceProficiencyDefault(cleaned: Record<string, unknown>): void {
+  if (isRecord(cleaned.bonusSource)) {
+    cleaned.bonusSource = normalizeBonusSourceDraft(cleaned.bonusSource)
+  }
+  const savingThrow = cleaned.savingThrow
+  if (
+    isRecord(savingThrow) &&
+    isRecord(savingThrow.method) &&
+    isRecord(savingThrow.method.dcSource)
+  ) {
+    savingThrow.method = {
+      ...savingThrow.method,
+      dcSource: normalizeSaveMethodDcSourceDraft(savingThrow.method.dcSource),
+    }
+  }
+  normalizeSaveMethodDcSource(cleaned)
 }
 
 /** Moves legacy row-level save `dcSource` onto `resolution.method` for in-flight forms. */
@@ -464,16 +566,6 @@ function migrateMonsterSaveDcSourceToMethod(cleaned: Record<string, unknown>): v
     ...cleaned.resolution,
     method: { ...method, dcSource: legacy },
   }
-}
-
-function applySaveMethodDcSourceProficiencyDefault(cleaned: Record<string, unknown>): void {
-  if (cleaned.kind !== 'save' || !isRecord(cleaned.resolution)) return
-  const method = cleaned.resolution.method
-  if (!isRecord(method) || method.kind !== 'saving-throw') return
-  const source = method.dcSource
-  if (!isRecord(source) || source.kind !== 'ability') return
-  if (typeof source.proficient === 'boolean') return
-  source.proficient = ABILITY_SOURCE_PROFICIENCY_DEFAULT
 }
 
 function normalizeAction(
@@ -672,6 +764,7 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
         string,
         unknown
       >
+      normalizeTraitSaveDcSource(trait)
       if (isRecord(trait.save) && trait.save.areaOfEffect !== undefined) {
         const complete = completeAreaGeometry(trait.save.areaOfEffect)
         if (complete) trait.save.areaOfEffect = complete

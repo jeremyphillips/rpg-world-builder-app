@@ -9,15 +9,14 @@ type CastingRow = {
   name?: string
   castingAbility?: { kind?: string; ability?: string; entryId?: string }
   bonusSource?: {
-    kind?: string
-    castingAbility?: { kind?: string; ability?: Ability; entryId?: string }
+    reference?: { kind?: string; ability?: Ability; entryId?: string }
   }
   resolution?: {
     method?: {
       kind?: string
       dcSource?: {
         kind?: string
-        castingAbility?: { kind?: string; ability?: Ability; entryId?: string }
+        reference?: { kind?: string; ability?: Ability; entryId?: string }
       }
     }
   }
@@ -25,8 +24,7 @@ type CastingRow = {
     method?: {
       kind?: string
       dcSource?: {
-        kind?: string
-        castingAbility?: { kind?: string; entryId?: string }
+        reference?: { kind?: string; entryId?: string }
       }
     }
   }
@@ -47,22 +45,19 @@ function sharedEntryId(
 
 function rowUsesCastingSource(row: CastingRow, sourceId: string): boolean {
   if (row.kind === 'spell') return sharedEntryId(row.castingAbility) === sourceId
-  if (row.kind === 'attack' && row.bonusSource?.kind === 'spellcasting') {
-    return sharedEntryId(row.bonusSource.castingAbility) === sourceId
+  if (row.kind === 'attack') {
+    return sharedEntryId(row.bonusSource?.reference) === sourceId
   }
   const saveDcSource =
     row.kind === 'save' && row.resolution?.method?.kind === 'saving-throw'
       ? row.resolution.method.dcSource
       : undefined
-  if (saveDcSource?.kind === 'spellcasting') {
-    return sharedEntryId(saveDcSource.castingAbility) === sourceId
+  if (saveDcSource?.kind === 'ability') {
+    return sharedEntryId(saveDcSource.reference) === sourceId
   }
   const proseDcSource =
     row.savingThrow?.method?.kind === 'saving-throw' ? row.savingThrow.method.dcSource : undefined
-  if (proseDcSource?.kind === 'spellcasting') {
-    return sharedEntryId(proseDcSource.castingAbility) === sourceId
-  }
-  return false
+  return sharedEntryId(proseDcSource?.reference) === sourceId
 }
 
 export function monsterCastingDependentLabels(

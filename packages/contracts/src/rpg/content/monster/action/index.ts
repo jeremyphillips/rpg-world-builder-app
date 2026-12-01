@@ -51,7 +51,6 @@ export {
   type MonsterActionRowLike,
   type MonsterActionSectionRows,
 } from './monster-action-repeatability'
-export { ABILITY_SOURCE_PROFICIENCY_DEFAULT } from './schema-helpers'
 export {
   ACTION_REFERENCE_CHOOSE_FROM_ACTIONS,
   ACTION_REFERENCE_DUPLICATE_MESSAGE,

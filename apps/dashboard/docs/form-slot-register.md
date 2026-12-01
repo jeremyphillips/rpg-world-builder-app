@@ -43,7 +43,6 @@ records the reason for each shared declaration.
 | `multiattackUseStepActionTransition`                                    | Clears `count` when switching away from a spell action invalidates the existing repetition.      |
 | `multiattackUseStepChoiceAcquisition`                                   | Converts the single-use fields into a choice sequence in one row update.                         |
 | `_saveRepeatSave`, `_saveSharedOutcomeAdd`, `_saveSharedOutcomeSection` | Update repeat save or shared outcome array lifecycle alongside effect editors.                   |
-| `bonusSource.ability`                                                   | Initializes the proficiency flag for the adjacent advanced control.                              |
 | `outsideWaterBreathToggle`                                              | Adds or removes the duration amount and unit together.                                           |
 
 See the [mounted array regression](../../../packages/ui/src/form/containers/array-field.test.tsx).

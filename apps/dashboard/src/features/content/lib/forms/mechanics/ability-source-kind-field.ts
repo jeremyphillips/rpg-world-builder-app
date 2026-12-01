@@ -1,8 +1,7 @@
 import {
-  COMPUTED_ABILITY_SOURCE_KIND_IDS,
-  getComputedAbilitySourceKindLabel,
   SAVE_METHOD_DC_SOURCE_KIND_IDS,
   getSaveMethodDcSourceKindLabel,
+  type SaveMethodDcSourceKind,
 } from '@rpg/contracts'
 import type {
   FieldAssignOnValueChange,
@@ -11,17 +10,11 @@ import type {
   SelectFieldConfig,
 } from '@rpg/ui/form'
 
-/** Default ability / spellcasting source kinds for computed DC and attack bonus. */
-export function buildComputedAbilitySourceKindOptions(): FieldOption[] {
-  return COMPUTED_ABILITY_SOURCE_KIND_IDS.map((kind) => ({
-    value: kind,
-    label: getComputedAbilitySourceKindLabel(kind),
-  }))
-}
-
 /** Canonical save method DC source kinds on `method.dcSource`. */
-export function buildSaveMethodDcSourceKindOptions(): FieldOption[] {
-  return SAVE_METHOD_DC_SOURCE_KIND_IDS.map((kind) => ({
+export function buildSaveMethodDcSourceKindOptions(
+  modes: readonly SaveMethodDcSourceKind[] = SAVE_METHOD_DC_SOURCE_KIND_IDS,
+): FieldOption[] {
+  return modes.map((kind) => ({
     value: kind,
     label: getSaveMethodDcSourceKindLabel(kind),
   }))
@@ -46,7 +39,7 @@ export function abilitySourceKindField({
   label,
   placeholder = 'Choose',
   variant = 'select',
-  options = buildComputedAbilitySourceKindOptions(),
+  options = buildSaveMethodDcSourceKindOptions(),
   labelVisibility,
   fullWidth,
   width,

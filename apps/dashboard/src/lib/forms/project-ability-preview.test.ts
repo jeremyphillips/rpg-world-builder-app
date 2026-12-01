@@ -84,8 +84,8 @@ describe('projectAbilityPreview', () => {
     })
     expect(groups).toHaveLength(2)
     const common = groups[0]
+    if (!common || !('options' in common)) throw new Error('expected group')
     expect(common).toMatchObject({ kind: 'group' })
-    if (common.kind !== 'group') throw new Error('expected group')
     expect(common.options[0]).toMatchObject({
       value: 'str',
       trailing: { text: '+3 to hit', variant: 'strong' },

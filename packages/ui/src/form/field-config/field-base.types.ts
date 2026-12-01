@@ -95,6 +95,11 @@ export interface FieldAssignOnValueChange {
   assignValue: unknown
   /** When true, skip the write when the sibling is already a boolean. */
   skipWhenSiblingIsBoolean?: boolean
+  /** Clears sibling paths (relative to `namePrefix`) when the control value matches each rule. */
+  clearSiblingNamesWhen?: ReadonlyArray<{
+    whenValue: unknown
+    names: readonly string[]
+  }>
 }
 
 export type FormValueSyncApplyResult =

@@ -204,7 +204,11 @@ describe('effectResolutionSchema', () => {
           method: {
             kind: 'saving-throw',
             ability: 'con',
-            dcSource: { kind: 'ability', ability: 'con', proficient: true },
+            dcSource: {
+              kind: 'ability',
+              reference: { kind: 'ability', ability: 'con' },
+              proficient: true,
+            },
           },
           effects: [],
           outcomes: [

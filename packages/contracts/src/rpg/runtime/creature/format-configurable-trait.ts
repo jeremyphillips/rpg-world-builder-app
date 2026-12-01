@@ -1,7 +1,7 @@
 import type { EffectResolution } from '../../content/lib/resolution/schema'
 import { SAVE_DC_MAX } from '../../content/lib/saving-throw/schema'
 import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
-import { resolveSaveDc } from './resolve-save-dc'
+import { resolveSaveDc, type SaveDcContext } from './resolve-save-dc'
 import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/format-target-composition'
 import { completeAreaGeometry, formatAreaGeometry } from '../../primitives/area-geometry'
 import { joinNaturalList } from '../../primitives/prose'
@@ -419,9 +419,9 @@ function formatAuraOfAuthority(
   }
 }
 
-function isDeathBurstSaveComplete(save: EffectResolution): boolean {
+function isDeathBurstSaveComplete(save: EffectResolution, context: SaveDcContext): boolean {
   if (!save.method || save.method.kind !== 'saving-throw') return false
-  const dc = resolveSaveDc(save.method.dcSource, {})
+  const dc = resolveSaveDc(save.method.dcSource, context)
   if (!dc || dc.status !== 'resolved') return false
   const areaOfEffect = completeAreaGeometry(save.areaOfEffect)
   if (!areaOfEffect || save.selectionMode !== 'self') return false
@@ -431,10 +431,11 @@ function isDeathBurstSaveComplete(save: EffectResolution): boolean {
 function formatDeathBurst(
   subject: string,
   trait: CreatureTraitFormatRow,
+  context: SaveDcContext,
 ): FormattedTrait | undefined {
   const lead = `${capitalSubject(subject)} explodes when it dies.`
   const save = trait.save
-  if (!save || !isDeathBurstSaveComplete(save)) {
+  if (!save || !isDeathBurstSaveComplete(save, context)) {
     return { sentence: lead }
   }
 
@@ -442,7 +443,7 @@ function formatDeathBurst(
   if (method.kind !== 'saving-throw') {
     return { sentence: lead }
   }
-  const resolvedDc = resolveSaveDc(method.dcSource, {})
+  const resolvedDc = resolveSaveDc(method.dcSource, context)
   const dc = resolvedDc?.status === 'resolved' ? resolvedDc.value : undefined
   const abilityLabel = getAbilityLabel(method.ability)
   const areaOfEffect = completeAreaGeometry(save.areaOfEffect)!
@@ -465,18 +466,22 @@ function formatDeathBurst(
   return { sentence: joinStatBlockProseParagraph(segments) }
 }
 
-function resolveTraitLockedSentenceSaveDc(trait: CreatureTraitFormatRow): number | undefined {
+function resolveTraitLockedSentenceSaveDc(
+  trait: CreatureTraitFormatRow,
+  context: SaveDcContext,
+): number | undefined {
   const method = trait.method
   if (method?.kind !== 'saving-throw' || !method.dcSource) return undefined
-  const resolved = resolveSaveDc(method.dcSource as SaveMethodDcSource, {})
+  const resolved = resolveSaveDc(method.dcSource as SaveMethodDcSource, context)
   return resolved?.status === 'resolved' ? resolved.value : undefined
 }
 
 function formatFearAura(
   subject: string,
   trait: CreatureTraitFormatRow,
+  context: SaveDcContext,
 ): FormattedTrait | undefined {
-  const dc = resolveTraitLockedSentenceSaveDc(trait)
+  const dc = resolveTraitLockedSentenceSaveDc(trait, context)
   if (!isPositiveInt(trait.emanationFeet) || dc === undefined) return undefined
   return {
     sentence: `${capitalSubject(subject)} emanates an aura in a ${trait.emanationFeet}-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC ${dc}, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this creature's aura for 24 hours.`,
@@ -500,8 +505,12 @@ function formatElementalRestoration(
   return undefined
 }
 
-function formatStench(subject: string, trait: CreatureTraitFormatRow): FormattedTrait | undefined {
-  const dc = resolveTraitLockedSentenceSaveDc(trait)
+function formatStench(
+  subject: string,
+  trait: CreatureTraitFormatRow,
+  context: SaveDcContext,
+): FormattedTrait | undefined {
+  const dc = resolveTraitLockedSentenceSaveDc(trait, context)
   if (dc === undefined || dc > SAVE_DC_MAX || !isPositiveInt(trait.radius)) return undefined
   const immunity =
     trait.successImmunity === true
@@ -543,11 +552,9 @@ const CONFIGURABLE_TRAIT_FORMATTERS: Record<
   berserk: formatBerserk,
   'damage-aura': formatDamageAura,
   'grapple-damage': formatGrappleDamage,
-  'death-burst': formatDeathBurst,
   'elemental-form': formatElementalForm,
   'flexible-form': formatFlexibleForm,
   'elemental-restoration': formatElementalRestoration,
-  stench: formatStench,
   amphibiousness: formatAmphibiousness,
   'difficult-terrain-aura': formatDifficultTerrainAura,
   'damage-absorption': formatDamageAbsorption,
@@ -557,13 +564,22 @@ const CONFIGURABLE_TRAIT_FORMATTERS: Record<
   'undead-fortitude': formatUndeadFortitude,
   freeze: formatFreeze,
   'aura-of-authority': formatAuraOfAuthority,
-  'fear-aura': formatFearAura,
 }
 
 /** Stat-block name and sentence for a configurable preset. Undefined when required fields are missing. */
 export function formatConfigurableCreatureTrait(
   subject: string,
   trait: CreatureTraitFormatRow,
+  context: SaveDcContext = {},
 ): FormattedTrait | undefined {
+  if (trait.definitionId === 'death-burst') {
+    return formatDeathBurst(subject, trait, context)
+  }
+  if (trait.definitionId === 'fear-aura') {
+    return formatFearAura(subject, trait, context)
+  }
+  if (trait.definitionId === 'stench') {
+    return formatStench(subject, trait, context)
+  }
   return CONFIGURABLE_TRAIT_FORMATTERS[trait.definitionId]?.(subject, trait)
 }

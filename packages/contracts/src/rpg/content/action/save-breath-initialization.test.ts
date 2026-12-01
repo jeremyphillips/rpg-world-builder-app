@@ -18,7 +18,11 @@ import {
   type BreathPresetId,
 } from './save-breath-initialization'
 
-const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: true } as const
+const BREATH_WEAPON_DC_SOURCE = {
+  kind: 'ability',
+  reference: { kind: 'ability', ability: 'con' },
+  proficient: true,
+} as const
 const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
 
 const DAMAGE_HALF_BREATH_PRESET_IDS = [

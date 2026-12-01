@@ -81,7 +81,10 @@ describe('resolveMonsterActionAttackProfile on-hit effects', () => {
         reach: 5,
         damage: { dice: { count: 3, faces: 6 } },
         damageType: 'cold',
-        bonusSource: { kind: 'ability', ability: 'int', proficient: true },
+        bonusSource: {
+          reference: { kind: 'ability', ability: 'int' },
+          proficient: true,
+        },
         onHit: {
           effects: [
             {

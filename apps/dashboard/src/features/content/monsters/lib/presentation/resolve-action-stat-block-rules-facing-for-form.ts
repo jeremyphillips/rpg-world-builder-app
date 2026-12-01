@@ -181,8 +181,8 @@ function savingThrowDependencyReason(
       : action.savingThrow?.method?.kind === 'saving-throw'
         ? action.savingThrow.method.dcSource
         : undefined
-  return source?.kind === 'spellcasting'
-    ? sharedCastingSourceReason(source.castingAbility, monster)
+  return source?.kind === 'ability' && source.reference?.kind === 'shared'
+    ? sharedCastingSourceReason(source.reference, monster)
     : undefined
 }
 

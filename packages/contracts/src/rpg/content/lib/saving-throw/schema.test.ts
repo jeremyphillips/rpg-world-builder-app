@@ -47,7 +47,7 @@ describe('savingThrowEffectSchema', () => {
     ).toBe(false)
   })
 
-  it('accepts a spellcasting DC and rejects the action-kind discriminator', () => {
+  it('accepts ability DC references and rejects legacy spellcasting sources', () => {
     expect(
       savingThrowEffectSchema.parse({
         ...save,
@@ -55,12 +55,30 @@ describe('savingThrowEffectSchema', () => {
           kind: 'saving-throw',
           ability: 'con',
           dcSource: {
-            kind: 'spellcasting',
-            castingAbility: { kind: 'ability', ability: 'int' },
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'int' },
+            proficient: true,
           },
         },
       }).method.dcSource,
-    ).toEqual({ kind: 'spellcasting', castingAbility: { kind: 'ability', ability: 'int' } })
+    ).toEqual({
+      kind: 'ability',
+      reference: { kind: 'ability', ability: 'int' },
+      proficient: true,
+    })
+    expect(
+      savingThrowEffectSchema.safeParse({
+        ...save,
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'shared', entryId: 'cast' },
+          },
+        },
+      }).success,
+    ).toBe(true)
     expect(
       savingThrowEffectSchema.safeParse({
         ...save,
@@ -70,7 +88,7 @@ describe('savingThrowEffectSchema', () => {
           dcSource: { kind: 'spellcasting', castingAbility: { kind: 'shared', entryId: 'cast' } },
         },
       }).success,
-    ).toBe(true)
+    ).toBe(false)
   })
 })
 
@@ -162,8 +180,9 @@ describe('rules text or saving throw', () => {
               kind: 'saving-throw',
               ability: 'wis',
               dcSource: {
-                kind: 'spellcasting',
-                castingAbility: { kind: 'shared', entryId: 'missing' },
+                kind: 'ability',
+                reference: { kind: 'shared', entryId: 'missing' },
+                proficient: true,
               },
             },
           },

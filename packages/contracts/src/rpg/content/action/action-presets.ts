@@ -17,7 +17,11 @@ export const CONSTRICT_RESOLUTION: EffectResolution = effectResolutionSchema.par
   method: {
     kind: 'saving-throw',
     ability: 'str',
-    dcSource: { kind: 'ability', ability: 'str', proficient: true },
+    dcSource: {
+      kind: 'ability',
+      reference: { kind: 'ability', ability: 'str' },
+      proficient: true,
+    },
   },
   effects: [
     {

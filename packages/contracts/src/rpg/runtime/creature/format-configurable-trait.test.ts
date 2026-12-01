@@ -327,4 +327,39 @@ describe('formatConfigurableCreatureTrait', () => {
       'Constitution Saving Throw: DC 10, any creature that starts its turn in a 5-foot Emanation originating from the iron golem. Failure: The target has the Poisoned condition until the start of its next turn.',
     )
   })
+
+  it('resolves stench DC from a shared spellcasting profile when sections are provided', () => {
+    const stenchTrait = {
+      definitionId: 'stench',
+      radius: 5,
+      method: {
+        kind: 'saving-throw',
+        ability: 'con',
+        dcSource: {
+          kind: 'ability',
+          reference: { kind: 'shared', entryId: 'spellcasting' },
+          proficient: true,
+        },
+      },
+    } as CreatureTraitFormatRow
+
+    const withoutSections = formatConfigurableCreatureTrait(subject, stenchTrait)
+    expect(withoutSections).toBeUndefined()
+
+    const withSections = formatConfigurableCreatureTrait(subject, stenchTrait, {
+      abilityScores: { int: 16 },
+      proficiencyBonus: 4,
+      spellcastingSections: {
+        actions: [
+          {
+            id: 'spellcasting',
+            kind: 'spell',
+            name: 'Spellcasting',
+            castingAbility: { kind: 'ability', ability: 'int' },
+          },
+        ],
+      },
+    })
+    expect(withSections?.sentence).toContain('Constitution Saving Throw: DC 15,')
+  })
 })

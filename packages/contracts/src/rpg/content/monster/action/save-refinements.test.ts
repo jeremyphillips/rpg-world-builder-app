@@ -34,7 +34,11 @@ function parseSave(resolution: Record<string, unknown>) {
       method: {
         kind: 'saving-throw',
         ability: 'dex',
-        dcSource: { kind: 'ability', ability: 'con', proficient: true },
+        dcSource: {
+          kind: 'ability',
+          reference: { kind: 'ability', ability: 'con' },
+          proficient: true,
+        },
       },
     },
   })

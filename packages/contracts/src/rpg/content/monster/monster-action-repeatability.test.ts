@@ -79,7 +79,10 @@ describe('monster action repeatability', () => {
       reach: 5,
       damage: { dice: { count: 1, faces: 6 } },
       damageType: 'slashing',
-      bonusSource: { kind: 'ability', ability: 'str', proficient: true },
+      bonusSource: {
+        reference: { kind: 'ability', ability: 'str' },
+        proficient: true,
+      },
     }
     const hookWeapon = {
       id: 'claw2',

@@ -1,14 +1,12 @@
 import type { FormItem } from '@rpg/ui/form'
-import type { ReactNode } from 'react'
 
 import { saveAbilityField } from './save-ability-field'
-import { envelopeSaveDcDependent } from './envelope-save-configuration-fields'
+import { saveDcSourceFields } from './save-dc-source-fields'
 import { SAVING_THROW_CONFIGURATION_LEGEND } from './saving-throw-field-copy'
 
 export function proseSaveConfigurationFields(input: {
   methodPrefix: string
   currentActionId: string
-  renderCastingAbility?: () => ReactNode
 }): FormItem {
   return {
     kind: 'group',
@@ -17,12 +15,9 @@ export function proseSaveConfigurationFields(input: {
     separator: 'subtle',
     fields: [
       saveAbilityField({ name: `${input.methodPrefix}.ability`, width: 'full' }),
-      ...envelopeSaveDcDependent({
+      ...saveDcSourceFields({
         methodPrefix: input.methodPrefix,
         currentActionId: input.currentActionId,
-        renderCastingAbility: input.renderCastingAbility
-          ? () => input.renderCastingAbility?.() ?? null
-          : undefined,
       }),
     ],
   }

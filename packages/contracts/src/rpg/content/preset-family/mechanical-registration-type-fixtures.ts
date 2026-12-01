@@ -27,7 +27,11 @@ type SaveFamilyRegistrationPreset = Parameters<
   typeof saveMechanicalDefinition.defineFamily
 >[0]['presets'][number]
 
-const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: true } as const
+const BREATH_WEAPON_DC_SOURCE = {
+  kind: 'ability',
+  reference: { kind: 'ability', ability: 'con' },
+  proficient: true,
+} as const
 const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
 
 const fireBreathInitialConfig = {

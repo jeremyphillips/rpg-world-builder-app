@@ -420,7 +420,7 @@ describe('normalizeMonsterFormValues', () => {
           id: 'slash',
           kind: 'attack',
           name: 'Slash',
-          bonusSource: { kind: 'ability', ability: 'str' },
+          bonusSource: { reference: { kind: 'ability', ability: 'str' } },
         },
         {
           id: 'breath',
@@ -437,7 +437,10 @@ describe('normalizeMonsterFormValues', () => {
 
     const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
     const actions = normalized.actions as Record<string, unknown>[]
-    expect(actions[0]?.bonusSource).toMatchObject({ proficient: true })
+    expect(actions[0]?.bonusSource).toMatchObject({
+      reference: { kind: 'ability', ability: 'str' },
+      proficient: true,
+    })
     expect(
       (
         (actions[1]?.resolution as Record<string, unknown> | undefined)?.method as
@@ -445,10 +448,41 @@ describe('normalizeMonsterFormValues', () => {
           | undefined
       )?.dcSource,
     ).toMatchObject({
+      kind: 'ability',
+      reference: { kind: 'ability', ability: 'con' },
       proficient: false,
     })
     expect(actions[1]).not.toHaveProperty('dcSource')
     expect(actions[2]).not.toHaveProperty('bonusSource')
     expect(actions[2]).not.toHaveProperty('dcSource')
+  })
+
+  it('drops inactive ability fragments when save DC source is fixed', () => {
+    const values = monsterFormTestValues({
+      actions: [
+        {
+          id: 'breath',
+          kind: 'save',
+          name: 'Breath',
+          resolution: {
+            method: {
+              kind: 'saving-throw',
+              ability: 'dex',
+              dcSource: {
+                kind: 'fixed',
+                dc: 12,
+                reference: { kind: 'ability', ability: 'con' },
+                proficient: true,
+              },
+            },
+          },
+        },
+      ],
+    } as MonsterFormValues)
+    const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
+    const dcSource = (
+      (normalized.actions as Record<string, unknown>[])[0]?.resolution as Record<string, unknown>
+    )?.method as Record<string, unknown> | undefined
+    expect(dcSource?.dcSource).toEqual({ kind: 'fixed', dc: 12 })
   })
 })

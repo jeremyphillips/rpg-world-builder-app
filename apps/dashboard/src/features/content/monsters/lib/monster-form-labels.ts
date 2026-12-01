@@ -30,7 +30,6 @@ import {
   SENSE_TERM,
   type CreatureArmorSlot,
   multiattackPositiveInt,
-  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES,
 } from '@rpg/contracts'
 
 export { formatEquipmentCustomizationRemovalSummary } from './equipment/equipment-entry-customization.lib'
@@ -609,20 +608,9 @@ export {
   STRUCTURED_SAVE_ADD_RESTRICTION_LABEL as MONSTER_SAVE_ADD_RESTRICTION_LABEL,
 } from '../../lib/forms/mechanics/structured-save-targeting-copy'
 
-export const MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL =
-  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES.ability.label
-export const MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL =
-  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES.spellcasting.label
-export const MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL = 'Use an ability score'
-export const MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL = 'Use a spellcasting ability'
-export const MONSTER_ATTACK_BONUS_SOURCE_ABILITY_HINT =
-  'Uses the selected ability modifier, with optional proficiency.'
-export const MONSTER_ATTACK_BONUS_SOURCE_SPELL_HINT =
-  'Uses the selected spellcasting ability and proficiency bonus.'
 export const MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL = 'Include proficiency bonus'
 export const MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_HINT =
   "Adds the creature's proficiency bonus to the attack roll. Normally enabled for custom attacks."
-export const MONSTER_ATTACK_BONUS_ADVANCED_LEGEND = 'Advanced options'
 export const MONSTER_SAVE_DC_ABILITY_LABEL = 'DC ability'
 export const MONSTER_SAVE_DC_PROFICIENCY_LABEL = 'Include proficiency bonus'
 export const MONSTER_LIMIT_RECHARGES_ON_LABEL = 'Recharges on'

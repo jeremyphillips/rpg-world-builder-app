@@ -139,7 +139,7 @@ describe('monsterActionSchema', () => {
       id: 'slash',
       kind: 'attack' as const,
       name: 'Slash',
-      bonusSource: { kind: 'ability' as const, ability: 'str' as const },
+      bonusSource: { reference: { kind: 'ability' as const, ability: 'str' as const } },
       modes: ['melee' as const],
       damage: { dice: { count: 1, faces: 8 } },
       damageType: 'slashing',
@@ -147,14 +147,14 @@ describe('monsterActionSchema', () => {
     const publishedAttack = monsterActionSchema.parse(attack)
     expect(
       publishedAttack.kind === 'attack' ? publishedAttack.bonusSource : undefined,
-    ).toMatchObject({ proficient: true })
+    ).toMatchObject({ proficient: true, reference: { kind: 'ability', ability: 'str' } })
     const draftWithBonus = monsterActionDraftSchema.parse({
       id: 'slash',
       kind: 'attack',
-      bonusSource: { kind: 'ability', ability: 'str' },
+      bonusSource: { reference: { kind: 'ability', ability: 'str' } },
     })
     expect(draftWithBonus.kind === 'attack' ? draftWithBonus.bonusSource : undefined).toMatchObject(
-      { kind: 'ability', ability: 'str' },
+      { reference: { kind: 'ability', ability: 'str' } },
     )
     const draftNoBonus = monsterActionDraftSchema.parse({ id: 'slash', kind: 'attack' })
     expect(draftNoBonus.kind === 'attack' ? draftNoBonus.bonusSource : undefined).toBeUndefined()
@@ -165,7 +165,10 @@ describe('monsterActionSchema', () => {
       id: 'slash',
       kind: 'attack' as const,
       name: 'Slash',
-      bonusSource: { kind: 'ability' as const, ability: 'str' as const, proficient: true },
+      bonusSource: {
+        reference: { kind: 'ability' as const, ability: 'str' as const },
+        proficient: true,
+      },
       modes: ['melee' as const],
       damage: { dice: { count: 1, faces: 8 } },
       damageType: 'slashing',

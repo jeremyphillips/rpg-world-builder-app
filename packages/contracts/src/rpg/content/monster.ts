@@ -942,12 +942,12 @@ function refineTraitSpellcastingSources(
     const method = trait.savingThrow.method
     if (method.kind !== 'saving-throw') return
     const source = method.dcSource
-    if (source.kind !== 'spellcasting' || source.castingAbility.kind !== 'shared') return
-    if (findSpellCastingSource(body, source.castingAbility.entryId)) return
+    if (source.kind !== 'ability' || source.reference.kind !== 'shared') return
+    if (findSpellCastingSource(body, source.reference.entryId)) return
     addCustomRefinementIssue(
       ctx,
       'Shared spellcasting must use another spell entry that has its own ability.',
-      [...prefix, 'traits', index, 'savingThrow', 'dcSource', 'castingAbility', 'entryId'],
+      [...prefix, 'traits', index, 'savingThrow', 'dcSource', 'reference', 'entryId'],
     )
   })
 }

@@ -300,7 +300,10 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
               ...attack,
               kind,
               modes: ['melee' as const],
-              bonusSource: { kind: 'ability', ability: 'str', proficient: true } as const,
+              bonusSource: {
+                reference: { kind: 'ability', ability: 'str' },
+                proficient: true,
+              } as const,
             }
           : { ...attack, kind, properties: [] }
       const section = action.kind === 'attack' ? 'bonusActions' : 'actions'
@@ -465,8 +468,9 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
         method: {
           ...breath.resolution?.method,
           dcSource: {
-            kind: 'spellcasting' as const,
-            castingAbility: { kind: 'shared' as const, entryId: 'casting' },
+            kind: 'ability' as const,
+            reference: { kind: 'shared' as const, entryId: 'casting' },
+            proficient: true,
           },
         },
       }),
@@ -737,7 +741,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
           kind: 'attack',
           name: 'Scratch',
           modes: ['melee'],
-          bonusSource: { kind: 'ability', ability: 'str', proficient: true },
+          bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: true },
           reach: 5,
         },
       ],
@@ -763,7 +767,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
             id: 'unfinished',
             kind: 'attack',
             name: 'Scratch',
-            bonusSource: { kind: 'ability', ability: 'str', proficient: true },
+            bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: true },
             modes: ['melee'],
             reach: 5,
           },

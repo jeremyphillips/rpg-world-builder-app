@@ -2327,39 +2327,7 @@
                       "const": "ability",
                       "description": "ability"
                     },
-                    "ability": {
-                      "type": "string",
-                      "enum": [
-                        "str",
-                        "dex",
-                        "con",
-                        "int",
-                        "wis",
-                        "cha"
-                      ],
-                      "description": "str | dex | con | int | wis | cha"
-                    },
-                    "proficient": {
-                      "default": true,
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "kind",
-                    "ability",
-                    "proficient"
-                  ],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "const": "spellcasting",
-                      "description": "spellcasting"
-                    },
-                    "castingAbility": {
+                    "reference": {
                       "oneOf": [
                         {
                           "type": "object",
@@ -2408,11 +2376,16 @@
                           "additionalProperties": false
                         }
                       ]
+                    },
+                    "proficient": {
+                      "default": true,
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "kind",
-                    "castingAbility"
+                    "reference",
+                    "proficient"
                   ],
                   "additionalProperties": false
                 },

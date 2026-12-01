@@ -91,8 +91,8 @@ describe('monster spell entries', () => {
       kind: 'attack' as const,
       name: 'Arcane Burst',
       bonusSource: {
-        kind: 'spellcasting' as const,
-        castingAbility: { kind: 'shared' as const, entryId: 'missing' },
+        reference: { kind: 'shared' as const, entryId: 'missing' },
+        proficient: true,
       },
       modes: ['ranged' as const],
       range: { normal: 120 },
@@ -122,8 +122,8 @@ describe('monster spell entries', () => {
           {
             ...attack,
             bonusSource: {
-              kind: 'spellcasting' as const,
-              castingAbility: { kind: 'shared' as const, entryId: 'spellcasting' },
+              reference: { kind: 'shared' as const, entryId: 'spellcasting' },
+              proficient: true,
             },
           },
         ],

@@ -26,17 +26,23 @@ type SpellEntryLike = {
   limitedUse?: unknown
   castingAbility?: { kind: string; entryId?: string; ability?: string }
   spellInvocation?: string
-  bonusSource?: { kind?: string; castingAbility?: { kind?: string; entryId?: string } }
+  bonusSource?: { reference?: { kind?: string; entryId?: string } }
   resolution?: {
     method?: {
       kind?: string
-      dcSource?: { kind?: string; castingAbility?: { kind?: string; entryId?: string } }
+      dcSource?: {
+        kind?: string
+        reference?: { kind?: string; entryId?: string }
+      }
     }
   }
   savingThrow?: {
     method?: {
       kind?: string
-      dcSource?: { kind?: string; castingAbility?: { kind?: string; entryId?: string } }
+      dcSource?: {
+        kind?: string
+        reference?: { kind?: string; entryId?: string }
+      }
     }
   }
   spells?: readonly { spellId?: string; castAtLevel?: number; limitedUse?: unknown }[]
@@ -220,11 +226,18 @@ function refineSpellOwnership(
 const DUPLICATE_CASTING_SOURCE_NAME =
   'Spellcasting sources that define an ability must have unique names.'
 
-function nestedSharedEntryId(
-  source: { kind?: string; castingAbility?: { kind?: string; entryId?: string } } | undefined,
+function nestedSharedEntryIdFromBonus(
+  source: { reference?: { kind?: string; entryId?: string } } | undefined,
 ): string | undefined {
-  if (source?.kind !== 'spellcasting' || source.castingAbility?.kind !== 'shared') return undefined
-  return source.castingAbility.entryId
+  if (source?.reference?.kind !== 'shared') return undefined
+  return source.reference.entryId
+}
+
+function nestedSharedEntryIdFromDc(
+  source: { kind?: string; reference?: { kind?: string; entryId?: string } } | undefined,
+): string | undefined {
+  if (source?.kind !== 'ability' || source.reference?.kind !== 'shared') return undefined
+  return source.reference.entryId
 }
 
 function refineNestedSpellSource(
@@ -236,16 +249,19 @@ function refineNestedSpellSource(
   const { section, index, action } = locatedEntry
   const nested =
     action.kind === 'attack'
-      ? { path: ['bonusSource'], entryId: nestedSharedEntryId(action.bonusSource) }
+      ? {
+          path: ['bonusSource', 'reference'],
+          entryId: nestedSharedEntryIdFromBonus(action.bonusSource),
+        }
       : action.kind === 'save'
         ? {
-            path: ['resolution', 'method', 'dcSource'],
-            entryId: nestedSharedEntryId(action.resolution?.method?.dcSource),
+            path: ['resolution', 'method', 'dcSource', 'reference'],
+            entryId: nestedSharedEntryIdFromDc(action.resolution?.method?.dcSource),
           }
         : action.kind === 'special'
           ? {
-              path: ['savingThrow', 'method', 'dcSource'],
-              entryId: nestedSharedEntryId(action.savingThrow?.method?.dcSource),
+              path: ['savingThrow', 'method', 'dcSource', 'reference'],
+              entryId: nestedSharedEntryIdFromDc(action.savingThrow?.method?.dcSource),
             }
           : undefined
   if (!nested?.entryId) return
@@ -253,14 +269,7 @@ function refineNestedSpellSource(
   addCustomRefinementIssue(
     ctx,
     'Shared spellcasting must use another spell entry that has its own ability.',
-    spellEntryPath(
-      prefix,
-      section as MonsterActionSection,
-      index,
-      ...nested.path,
-      'castingAbility',
-      'entryId',
-    ),
+    spellEntryPath(prefix, section as MonsterActionSection, index, ...nested.path, 'entryId'),
   )
 }
 

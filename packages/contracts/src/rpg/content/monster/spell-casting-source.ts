@@ -72,3 +72,10 @@ export function findSpellCastingSource(
 ): ResolvedSpellCastingSource | undefined {
   return listDirectSpellCastingSources(sections).find((source) => source.id === entryId)
 }
+
+/** Read-only map of direct spellcasting profiles keyed by action id. */
+export function spellcastingProfileIndex(
+  sections: SpellCastingSections,
+): ReadonlyMap<string, ResolvedSpellCastingSource> {
+  return new Map(listDirectSpellCastingSources(sections).map((source) => [source.id, source]))
+}

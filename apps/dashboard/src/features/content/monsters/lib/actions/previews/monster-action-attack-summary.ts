@@ -63,28 +63,18 @@ function attackBonusSourceIncomplete(
   action: Extract<MonsterActionDraft, { kind: 'attack' }>,
 ): boolean {
   const source = action.bonusSource
-  if (!source?.kind) return true
-  if (source.kind === 'ability') {
-    if (!source.ability) return true
-    return typeof source.proficient !== 'boolean'
-  }
-  const casting = source.castingAbility
-  if (!casting) return true
-  if (casting.kind === 'ability') return !casting.ability
-  if (casting.kind === 'shared') return !casting.entryId
+  const reference = source?.reference
+  if (!reference) return true
+  if (reference.kind === 'ability') return !reference.ability
+  if (reference.kind === 'shared') return !reference.entryId
   return true
 }
 
 function authoredAttackGoverningAbility(
   action: Extract<MonsterActionDraft, { kind: 'attack' }>,
 ): Ability | undefined {
-  const source = action.bonusSource
-  if (!source) return undefined
-  if (source.kind === 'ability' && source.ability) return source.ability
-  if (source.kind === 'spellcasting') {
-    const casting = source.castingAbility
-    if (casting?.kind === 'ability' && casting.ability) return casting.ability
-  }
+  const reference = action.bonusSource?.reference
+  if (reference?.kind === 'ability' && reference.ability) return reference.ability
   return undefined
 }
 
@@ -93,8 +83,7 @@ function authoredAttackUsesProficiencyBonus(
 ): boolean {
   const source = action.bonusSource
   if (!source) return true
-  if (source.kind === 'ability') return source.proficient === true
-  return true
+  return source.proficient === true
 }
 
 export type MonsterActionAttackPreviewGuidanceContext = {

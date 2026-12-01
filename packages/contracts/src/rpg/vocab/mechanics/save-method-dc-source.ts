@@ -14,10 +14,6 @@ export const SAVE_METHOD_DC_SOURCE_KIND_ENTRIES = {
     label: 'Ability-based',
     description: 'Uses an ability modifier, optionally with proficiency.',
   },
-  spellcasting: {
-    label: 'Spellcasting',
-    description: 'Save DC derived from a spellcasting ability or shared entry.',
-  },
   caster: {
     label: 'Caster',
     description: "Uses the caster's spell save DC.",

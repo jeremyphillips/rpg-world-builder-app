@@ -8,10 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import {
-  MONSTER_ATTACK_BONUS_SOURCE_SPELL_HINT,
-  MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL,
-} from '../../monster-form-labels'
+import { MONSTER_ATTACK_BONUS_LABEL } from '../../monster-form-labels'
 import {
   SPELLCASTING_ABILITY_PRIMARY_HINT,
   SPELLCASTING_ABILITY_SHARED_HINT,
@@ -118,8 +115,7 @@ describe('monsterActionSpellMechanics spellcasting hints', () => {
     expect(screen.getByText(SPELLCASTING_ABILITY_SHARED_HINT)).toBeInTheDocument()
   })
 
-  it('keeps attack spellcasting overrides separate from spell-action hints', async () => {
-    const user = userEvent.setup()
+  it('shows unified attack bonus fields without a source-kind control', async () => {
     renderActionDetail(
       {
         id: 'rays',
@@ -130,10 +126,8 @@ describe('monsterActionSpellMechanics spellcasting hints', () => {
       'actions',
     )
 
-    await user.click(screen.getByRole('button', { name: MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL }))
-
-    expect(screen.getByText(MONSTER_ATTACK_BONUS_SOURCE_SPELL_HINT)).toBeInTheDocument()
-    expect(screen.getByText(SPELLCASTING_ABILITY_SHARED_HINT)).toBeInTheDocument()
-    expect(screen.queryByText(SPELLCASTING_ABILITY_PRIMARY_HINT)).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Ability' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Include proficiency bonus' })).toBeInTheDocument()
+    expect(screen.queryByText(MONSTER_ATTACK_BONUS_LABEL)).toBeInTheDocument()
   })
 })

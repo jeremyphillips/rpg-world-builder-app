@@ -32,10 +32,11 @@ import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../../lib/forms/mechanics/saving-throw-field-copy'
-import {
-  MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL,
-  MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-} from '../../monster-form-labels'
+import { getSaveMethodDcSourceKindLabel } from '@rpg/contracts'
+
+import { MONSTER_SAVE_DC_PROFICIENCY_LABEL } from '../../monster-form-labels'
+
+const MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL = getSaveMethodDcSourceKindLabel('ability')
 import { SHARED_OUTCOME_RULES_TEXT_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
 import { monsterFormTestValues } from '../../monster-form-test-values'
 import type { MonsterFormValues } from '../../monster-form-values'
@@ -116,7 +117,11 @@ function tripleDamageSaveAction(): MonsterActionDraftRow {
       method: {
         kind: 'saving-throw',
         ability: 'dex',
-        dcSource: { kind: 'ability', ability: 'con', proficient: true },
+        dcSource: {
+          kind: 'ability',
+          reference: { kind: 'ability', ability: 'con' },
+          proficient: true,
+        },
       },
       effects,
       outcomes: ensureSavingThrowOutcomeSlots([
@@ -163,7 +168,11 @@ function dualDamageSaveAction(): MonsterActionDraftRow {
       method: {
         kind: 'saving-throw',
         ability: 'dex',
-        dcSource: { kind: 'ability', ability: 'con', proficient: true },
+        dcSource: {
+          kind: 'ability',
+          reference: { kind: 'ability', ability: 'con' },
+          proficient: true,
+        },
       },
       effects,
       outcomes: ensureSavingThrowOutcomeSlots([
@@ -232,17 +241,21 @@ function SaveActionFormHost({
 }
 
 async function configureSaveDcSource(user: ReturnType<typeof userEvent.setup>) {
-  const proficiency = screen.queryByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL })
-  if (proficiency) return
+  const removeProficiency = screen.queryByRole('button', { name: 'Remove proficiency bonus' })
+  if (removeProficiency) return
+  const includeProficiency = screen.queryByRole('button', {
+    name: MONSTER_SAVE_DC_PROFICIENCY_LABEL,
+  })
+  if (includeProficiency && screen.queryByRole('combobox', { name: 'DC ability' })) {
+    return
+  }
   await user.click(screen.getByRole('combobox', { name: SAVING_THROW_DC_SOURCE_LABEL }))
   await user.click(
     await screen.findByRole('option', { name: MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL }),
   )
   await user.click(screen.getByRole('combobox', { name: 'DC ability' }))
   await user.click(await screen.findByRole('option', { name: 'Constitution' }))
-  expect(
-    screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }),
-  ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Remove proficiency bonus' })).toBeInTheDocument()
 }
 
 async function waitForMountedDamageLibrary(

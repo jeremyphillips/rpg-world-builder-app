@@ -176,7 +176,12 @@ describe('monster action acquisition', () => {
       recognizedPresetId: 'fire-breath',
       resolution: expect.objectContaining({
         method: expect.objectContaining({
-          dcSource: { kind: 'ability', ability: 'con', proficient: true },
+          ability: 'dex',
+          dcSource: {
+            kind: 'ability',
+            proficient: true,
+            reference: { kind: 'ability', ability: 'con' },
+          },
         }),
       }),
       limitedUse: { kind: 'recharge', minRoll: 5 },
@@ -504,40 +509,20 @@ describe('monster action detail fields', () => {
       headingScale: 'subsection',
       separator: 'subtle',
     })
-    const attackBonus =
-      attackBonusSection && 'fields' in attackBonusSection
-        ? attackBonusSection.fields[0]
-        : undefined
+    const attackBonusFields =
+      attackBonusSection && 'fields' in attackBonusSection ? attackBonusSection.fields : []
     expect(
-      attackBonus && 'controller' in attackBonus ? attackBonus.controller : null,
-    ).toMatchObject({
-      type: 'segmentedControl',
-      required: true,
-      fullWidth: true,
-      labelVisibility: 'srOnly',
-    })
-    const attackBonusDependents =
-      attackBonus && 'dependents' in attackBonus ? attackBonus.dependents.fields : []
-    expect(
-      attackBonusDependents.find(
-        (field) => 'name' in field && field.name === 'bonusSource.ability',
+      attackBonusFields.find(
+        (field) =>
+          'kind' in field && field.kind === 'slot' && field.name === 'bonusSource.reference',
       ),
-    ).toMatchObject({ kind: 'slot' })
-    const advanced = attackBonusDependents.find(
-      (field) =>
-        'kind' in field && field.kind === 'group' && field.heading?.label === 'Advanced options',
-    )
-    const proficiency =
-      advanced && 'fields' in advanced
-        ? advanced.fields.find(
-            (field) => 'name' in field && field.name === 'bonusSource.proficient',
-          )
-        : undefined
-    expect(proficiency).toMatchObject({
-      label: 'Include proficiency bonus',
-      defaultValue: true,
-    })
-    expect(proficiency).not.toHaveProperty('required', true)
+    ).toMatchObject({ boundNames: ['bonusSource.reference'] })
+    expect(
+      attackBonusFields.find(
+        (field) =>
+          'kind' in field && field.kind === 'slot' && field.name === 'bonusSource.proficient',
+      ),
+    ).toMatchObject({ boundNames: ['bonusSource.proficient'] })
     expect(attackItems.find((item) => 'name' in item && item.name === 'modes')).toMatchObject({
       required: true,
     })
@@ -578,8 +563,8 @@ describe('monster action detail fields', () => {
       (field) => 'kind' in field && field.kind === 'slot' && field.name === 'attackRangeCluster',
     )
     expect(rangeClusterSlot).toMatchObject({ width: '2/3' })
-    expect(attack.indexOf('modes')).toBeLessThan(attack.indexOf('bonusSource.kind'))
-    expect(attack.indexOf('bonusSource.kind')).toBeLessThan(attack.indexOf('reach'))
+    expect(attack.indexOf('modes')).toBeLessThan(attack.indexOf('bonusSource.reference'))
+    expect(attack.indexOf('bonusSource.reference')).toBeLessThan(attack.indexOf('reach'))
     expect(attack.indexOf('reach')).toBeLessThan(attack.indexOf('range.normal'))
     expect(attack.indexOf('range.normal')).toBeLessThan(attack.indexOf('damageType'))
     expect(attack.indexOf('limitedUse')).toBeLessThan(attack.lastIndexOf('description'))
@@ -691,7 +676,7 @@ describe('monster action detail fields', () => {
     expect(findDependentSelectController(items, 'resolution.method.dcSource.kind')).toMatchObject({
       required: true,
     })
-    expect(findSlotByBoundName(items, 'resolution.method.dcSource.ability')).toBeDefined()
+    expect(findSlotByBoundName(items, 'resolution.method.dcSource.reference')).toBeDefined()
     expect(findSlotByBoundName(items, 'resolution.method.dcSource.proficient')).toBeDefined()
   })
 

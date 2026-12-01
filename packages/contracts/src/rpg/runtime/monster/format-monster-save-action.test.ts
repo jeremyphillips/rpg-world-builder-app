@@ -28,7 +28,11 @@ describe('formatMonsterSaveAction target requirements', () => {
         method: {
           kind: 'saving-throw',
           ability: 'dex',
-          dcSource: { kind: 'ability', ability: 'str', proficient: true },
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: true,
+          },
         },
         effects: [
           {
@@ -77,7 +81,11 @@ describe('formatMonsterSaveAction save DC parity', () => {
         method: {
           kind: 'saving-throw',
           ability: 'str',
-          dcSource: { kind: 'ability', ability: 'str', proficient: false },
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: false,
+          },
         },
         effects: [
           {
@@ -120,7 +128,11 @@ describe('formatMonsterSaveAction save DC parity', () => {
         method: {
           kind: 'saving-throw',
           ability: 'dex',
-          dcSource: { kind: 'ability', ability: 'str', proficient: true },
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: true,
+          },
         },
         effects: [
           {
@@ -167,7 +179,11 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
         method: {
           kind: 'saving-throw',
           ability: 'dex',
-          dcSource: { kind: 'ability', ability: 'dex', proficient: true },
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'dex' },
+            proficient: true,
+          },
         },
         effects: [
           {
@@ -212,7 +228,11 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
         method: {
           kind: 'saving-throw',
           ability: 'con',
-          dcSource: { kind: 'ability', ability: 'con', proficient: true },
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'con' },
+            proficient: true,
+          },
         },
         effects: [],
         outcomes: [
@@ -262,7 +282,11 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
         method: {
           kind: 'saving-throw',
           ability: 'dex',
-          dcSource: { kind: 'ability', ability: 'dex', proficient: true },
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'dex' },
+            proficient: true,
+          },
         },
         effects: [
           {
@@ -319,7 +343,11 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
         method: {
           kind: 'saving-throw',
           ability: 'str',
-          dcSource: { kind: 'ability', ability: 'str', proficient: true },
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: true,
+          },
         },
         effects: [
           {
@@ -392,7 +420,11 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
         method: {
           kind: 'saving-throw',
           ability: 'con',
-          dcSource: { kind: 'ability', ability: 'str', proficient: true },
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: true,
+          },
         },
         effects: [
           {

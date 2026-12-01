@@ -32,7 +32,7 @@ function breathAcquisitionSavePhrase(ability: Ability, tail: string): string {
 const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
 export const BREATH_WEAPON_DC_SOURCE = {
   kind: 'ability',
-  ability: 'con',
+  reference: { kind: 'ability', ability: 'con' },
   proficient: true,
 } as const
 

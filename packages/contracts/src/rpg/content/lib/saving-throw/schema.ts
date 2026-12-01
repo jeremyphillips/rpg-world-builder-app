@@ -10,11 +10,9 @@ export {
   SAVE_DC_MAX,
   DEFAULT_FIXED_SAVE_DC,
   fixedSaveDcSchema,
-  castingAbilitySchema,
-  SAVE_METHOD_ABILITY_PROFICIENCY_DEFAULT,
+  ABILITY_CALCULATION_PROFICIENCY_DEFAULT,
   saveMethodDcSourceSchema,
   saveMethodDcSourceDraftSchema,
-  type CastingAbility,
   type SaveMethodDcSource,
 } from './dc-source-schema'
 
@@ -59,7 +57,9 @@ function trimmedText(value: unknown): string {
 function dcSourceStarted(value: unknown): boolean {
   if (value == null || typeof value !== 'object' || Array.isArray(value)) return false
   const source = value as Record<string, unknown>
-  return Boolean(source.kind || source.dc != null || source.castingAbility != null)
+  return Boolean(
+    source.kind || source.dc != null || source.reference != null || source.proficient != null,
+  )
 }
 
 function methodStarted(value: unknown): boolean {

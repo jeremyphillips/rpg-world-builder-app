@@ -519,11 +519,11 @@
         "kind": "attack",
         "name": "Arcane Burst",
         "bonusSource": {
-          "kind": "spellcasting",
-          "castingAbility": {
+          "reference": {
             "kind": "shared",
             "entryId": "spellcasting"
-          }
+          },
+          "proficient": true
         },
         "modes": ["melee", "ranged"],
         "reach": 5,
@@ -854,7 +854,10 @@
             "ability": "dex",
             "dcSource": {
               "kind": "ability",
-              "ability": "con",
+              "reference": {
+                "kind": "ability",
+                "ability": "con"
+              },
               "proficient": true
             }
           },
@@ -1035,11 +1038,11 @@
         "kind": "attack",
         "name": "Eldritch Burst",
         "bonusSource": {
-          "kind": "spellcasting",
-          "castingAbility": {
+          "reference": {
             "kind": "shared",
             "entryId": "spellcasting"
-          }
+          },
+          "proficient": true
         },
         "modes": ["melee", "ranged"],
         "reach": 5,
@@ -1059,11 +1062,11 @@
         "kind": "attack",
         "name": "Paralyzing Touch",
         "bonusSource": {
-          "kind": "spellcasting",
-          "castingAbility": {
+          "reference": {
             "kind": "shared",
             "entryId": "spellcasting"
-          }
+          },
+          "proficient": true
         },
         "modes": ["melee"],
         "reach": 5,
@@ -1276,11 +1279,12 @@
               "kind": "saving-throw",
               "ability": "con",
               "dcSource": {
-                "kind": "spellcasting",
-                "castingAbility": {
+                "kind": "ability",
+                "reference": {
                   "kind": "shared",
                   "entryId": "spellcasting"
-                }
+                },
+                "proficient": true
               }
             },
             "effects": [

@@ -6,7 +6,8 @@ import { limitedUseSchema } from '../../primitives/limited-use'
 import type { Ability } from '../../vocab/ability'
 import { getAbilityLabel } from '../../vocab/ability'
 import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
-import { resolveSaveDc } from '../creature/resolve-save-dc'
+import type { SpellCastingSections } from '../../content/monster/spell-casting-source'
+import { resolveSaveDc, type SaveDcContext } from '../creature/resolve-save-dc'
 import { formatStatBlockSaveOutcomesProse } from './format-stat-block-save-outcomes'
 import {
   joinStatBlockProseParagraph,
@@ -21,17 +22,9 @@ type SaveAction = Extract<MonsterAction, { kind: 'save' }>
 
 function saveDcFromMethod(
   dcSource: SaveMethodDcSource | undefined,
-  args: {
-    abilityScores: Record<Ability, number>
-    proficiencyBonus: number | undefined
-    spellcastingAbilityScore?: number
-  },
+  context: SaveDcContext,
 ): number | undefined {
-  const result = resolveSaveDc(dcSource, {
-    abilityScores: args.abilityScores,
-    proficiencyBonus: args.proficiencyBonus,
-    spellcastingAbilityScore: args.spellcastingAbilityScore,
-  })
+  const result = resolveSaveDc(dcSource, context)
   if (!result || result.status !== 'resolved') return undefined
   return result.value
 }
@@ -55,12 +48,18 @@ function formatMonsterSaveActionProse(args: {
   abilityScores: Record<Ability, number>
   proficiencyBonus: number | undefined
   spellcastingAbilityScore?: number
+  spellcastingSections?: SpellCastingSections
 }): StatBlockProse {
   const { action } = args
   const resolution = action.resolution
   const dcSource =
     resolution.method.kind === 'saving-throw' ? resolution.method.dcSource : undefined
-  const dc = saveDcFromMethod(dcSource, args)
+  const dc = saveDcFromMethod(dcSource, {
+    abilityScores: args.abilityScores,
+    proficiencyBonus: args.proficiencyBonus,
+    spellcastingAbilityScore: args.spellcastingAbilityScore,
+    spellcastingSections: args.spellcastingSections,
+  })
   const ability =
     resolution.method.kind === 'saving-throw'
       ? getAbilityLabel(resolution.method.ability)
@@ -89,6 +88,7 @@ export function formatMonsterSaveAction(args: {
   abilityScores: Record<Ability, number>
   proficiencyBonus: number | undefined
   spellcastingAbilityScore?: number
+  spellcastingSections?: SpellCastingSections
 }): { heading: string; body: string; bodyProse: StatBlockProse } {
   const limitedUse = limitedUseSchema.safeParse(args.action.limitedUse).data
   const heading = formatMonsterLimitedUseHeading(args.name, limitedUse)

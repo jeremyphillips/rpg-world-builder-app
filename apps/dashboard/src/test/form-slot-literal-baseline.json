@@ -43,7 +43,6 @@
   "features/content/monsters/lib/actions/detail-fields/save-authoring.tsx::_saveRepeatSave": 1,
   "features/content/monsters/lib/actions/detail-fields/save-authoring.tsx::castingAbility": 1,
   "features/content/monsters/lib/actions/detail-fields/shared-mechanics.tsx::attackRangeCluster": 1,
-  "features/content/monsters/lib/actions/detail-fields/shared-mechanics.tsx::bonusSource.ability": 1,
   "features/content/monsters/lib/actions/detail-fields/shared-mechanics.tsx::castingAbility": 1,
   "features/content/monsters/lib/actions/detail-fields/shared-mechanics.tsx::frequency": 1,
   "features/content/monsters/lib/actions/detail-fields/shared-mechanics.tsx::limitedUse": 1,

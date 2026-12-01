@@ -508,7 +508,12 @@ describe('SRD 5.2.1 monster seed', () => {
           name: disruptName,
           abilityScores: lich.abilityScores,
           proficiencyBonus: CHALLENGE_RATING_MECHANICS[lich.challengeRating].proficiencyBonus,
-          spellcastingAbilityScore: lich.abilityScores.int,
+          spellcastingSections: {
+            actions: lich.actions,
+            bonusActions: lich.bonusActions,
+            reactions: lich.reactions,
+            legendaryActions: lich.legendaryActions,
+          },
         })
         expect(disruptSave.body).toBe(
           "Constitution Saving Throw: DC 20, each creature that isn't an Undead in a 20-foot Emanation. Failure: 31 (9d6) Necrotic damage. Success: Half damage.",

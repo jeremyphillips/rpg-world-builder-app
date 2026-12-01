@@ -137,7 +137,11 @@ describe('preset family registration', () => {
   })
 
   it('keeps assignment description in publishConfig separate from registry acquisition description', () => {
-    const BREATH_WEAPON_DC_SOURCE = { kind: 'ability', ability: 'con', proficient: true } as const
+    const BREATH_WEAPON_DC_SOURCE = {
+      kind: 'ability',
+      reference: { kind: 'ability', ability: 'con' },
+      proficient: true,
+    } as const
     const BREATH_WEAPON_RECHARGE = { kind: 'recharge', minRoll: 5 } as const
     const acquisitionHint = 'Exhale cold for damage (acquisition menu).'
     const assignmentDescription = 'Ancient dragons use a 90-foot cone.'

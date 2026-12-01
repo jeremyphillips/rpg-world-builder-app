@@ -84,7 +84,7 @@ export function SelectFieldRenderer({ resolved }: SelectFieldRendererProps) {
 }
 
 function BoundSelectField({ resolved }: SelectFieldRendererProps) {
-  const { getValues, setValue } = useFormContext()
+  const { getValues, setValue, unregister } = useFormContext()
   const state = useSelectFieldRendererState(selectStateInput(resolved))
   const copyContext = resolveFieldCopyContext(state.renderConfig)
   const chrome = selectChrome(resolved, state)
@@ -108,6 +108,7 @@ function BoundSelectField({ resolved }: SelectFieldRendererProps) {
         namePrefix: resolved.namePrefix,
         getValues,
         setValue,
+        unregister,
         nextValue: next,
         siblingBeforeChange,
       })
