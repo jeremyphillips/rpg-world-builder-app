@@ -38,6 +38,16 @@ const TARGET_DEFAULT_KIND = DEFAULT_RESOLUTION_TARGET.kind
 const TARGET_DEFAULT_DISTANCE_FT = DEFAULT_RESOLUTION_TARGET.proximity.distance.value
 const TARGET_DEFAULT_PROXIMITY_KIND = DEFAULT_RESOLUTION_TARGET.proximity.kind
 
+const TARGET_COUNT_KIND_PLACEHOLDER = getTermSentenceForm(
+  RESOLUTION_TARGET_COUNT_KIND_ENTRIES.exact,
+  1,
+)
+const TARGET_COUNT_PLACEHOLDER =
+  resolutionTargetCountInlineSelectOptions().find((option) => option.value === TARGET_DEFAULT_COUNT)
+    ?.label ?? 'one'
+const TARGET_KIND_PLACEHOLDER = getResolutionTargetKindNoun(TARGET_DEFAULT_KIND)
+const TARGET_DISTANCE_PLACEHOLDER = String(TARGET_DEFAULT_DISTANCE_FT)
+
 const RESOLUTION_REQUIREMENT_EDITABLE_KINDS = new Set([
   'size',
   'creature-type',
@@ -381,6 +391,7 @@ function targetSentenceField(
         ariaLabel: 'Count limit',
         width: 'sm',
         defaultValue: 'exact',
+        placeholder: TARGET_COUNT_KIND_PLACEHOLDER,
       },
       {
         kind: 'select',
@@ -392,6 +403,7 @@ function targetSentenceField(
         ariaLabel: 'Count',
         width: 'sm',
         defaultValue: String(TARGET_DEFAULT_COUNT),
+        placeholder: TARGET_COUNT_PLACEHOLDER,
       },
       {
         kind: 'select',
@@ -403,6 +415,7 @@ function targetSentenceField(
         ariaLabel: 'Target kind',
         width: 'lg',
         defaultValue: TARGET_DEFAULT_KIND,
+        placeholder: TARGET_KIND_PLACEHOLDER,
       },
       ...touchSegment,
       ...reachSegment,
@@ -419,6 +432,7 @@ function targetSentenceField(
           allowCustom: true,
           ariaLabel: 'Distance',
           defaultValue: TARGET_DEFAULT_DISTANCE_FT,
+          placeholder: TARGET_DISTANCE_PLACEHOLDER,
         },
         end: { kind: 'label', text: 'ft.', ariaLabel: 'Distance unit' },
       },

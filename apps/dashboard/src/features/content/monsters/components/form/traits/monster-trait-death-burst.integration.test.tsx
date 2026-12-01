@@ -23,7 +23,10 @@ import {
   SHARED_OUTCOME_REMOVE_LABEL,
   SHARED_OUTCOME_RULES_TEXT_LABEL,
 } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
-import { REPEAT_SAVE_ADD_LABEL } from '../../../../lib/forms/mechanics/repeat-save-authoring-copy'
+import {
+  REPEAT_SAVE_ADD_LABEL,
+  REPEAT_SAVE_REMOVE_LABEL,
+} from '../../../../lib/forms/mechanics/repeat-save-authoring-copy'
 import {
   defaultRepeatSaveShell,
   readSavingThrowOutcomes,
@@ -647,7 +650,9 @@ describe('death burst structured save mechanics (Phase 7)', () => {
       ])
     })
 
-    await user.click(within(failedGroup).getByRole('button', { name: /^Remove$/i }))
+    await user.click(
+      within(secondFailureGroup()).getByRole('button', { name: REPEAT_SAVE_REMOVE_LABEL }),
+    )
     const repeatConfirm = await screen.findByRole('alertdialog', { name: /Remove repeat save/i })
     await user.click(within(repeatConfirm).getByRole('button', { name: 'Remove' }))
 

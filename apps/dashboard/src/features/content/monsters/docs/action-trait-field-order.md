@@ -23,7 +23,7 @@ Repeat save is always available under **Failed save** on structured save surface
 
 When repeat is **off**: first-tier outcome effects, then **Repeat save** add.
 
-When repeat is **on**: **First failure** (field-scale group wrapping the same first-tier effects), repeat remove/eligibility, then **Second failure** (field-scale group with second-tier effects). Tier legends are omitted while repeat is off.
+When repeat is **on**: **First failure** (field-scale group wrapping the same first-tier effects), optional eligibility note, then **Second failure** (field-scale group with second-tier effects and **Remove repeat save** on the legend action). Tier legends are omitted while repeat is off.
 
 Opening repeat writes the fixed end-of-next-turn timing. Eligibility is an optional note on that shell. Recurring saves stay note effects.
 

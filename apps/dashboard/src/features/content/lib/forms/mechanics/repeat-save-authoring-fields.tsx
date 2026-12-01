@@ -4,6 +4,7 @@ import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 import { savingThrowOutcomeEffectsFields } from '../../effects/saving-throw-outcome-effects-fields'
 import type { ContentFormCtx } from '../registry/content-form-registry'
 import { RepeatSaveField } from '../slots/repeat-save-field.slot'
+import { RepeatSaveRemoveControl } from '../slots/repeat-save-controls'
 import { REPEAT_SAVE_ELIGIBILITY_LABEL } from './repeat-save-authoring-copy'
 import { repeatSaveShellIsOpen } from './saving-throw-outcomes'
 
@@ -12,7 +13,7 @@ import { repeatSaveShellIsOpen } from './saving-throw-outcomes'
  *
  * Compose order (repeat off → on):
  *   first-tier effects → repeat add
- *   first failure (field legend) → first-tier effects → repeat controls → eligibility → second failure → second-tier effects
+ *   first failure (field legend) → first-tier effects → eligibility → second failure (legend remove) → second-tier effects
  *
  * Hosts must use {@link structuredFailedSaveSubsectionFields} only — do not interleave first-tier arrays and repeat mechanics manually.
  */
@@ -38,6 +39,7 @@ export type StructuredFailedSaveSubsectionInput = {
   secondFailureEffectsPath: string
   precedingEffectsPath?: string
   repeatSlotName?: string
+  controlIdPrefix?: string
   libraryPath?: string
   outcomesPath?: string
   successEffectsPath?: string
@@ -54,6 +56,9 @@ export function structuredFailedSaveSubsectionFields(
   const repeatOpen = repeatSaveShellVisibility(input.repeatWatchPath)
   const repeatClosed = repeatSaveShellClosedVisibility(input.repeatWatchPath)
   const slotName = input.repeatSlotName ?? '_saveRepeatSave'
+  const controlIdPrefix =
+    input.controlIdPrefix ??
+    (input.repeatWatchPath.replaceAll(/[.[\]]/g, '-').replace(/^-+/, '') || 'repeat-save')
 
   const secondFailureFields =
     input.buildSecondTierEffectFields?.() ??
@@ -84,11 +89,12 @@ export function structuredFailedSaveSubsectionFields(
       kind: 'slot',
       name: slotName,
       sharedBindingNames: [input.repeatWatchPath],
+      visibility: repeatClosed,
       render: ({ namePrefix: rowPrefix }) => (
         <RepeatSaveField
           namePrefix={rowPrefix ?? input.namePrefix}
           outcomesPath={input.outcomesPath}
-          repeatPath={input.repeatPath}
+          controlIdPrefix={controlIdPrefix}
         />
       ),
     },
@@ -101,8 +107,17 @@ export function structuredFailedSaveSubsectionFields(
     },
     {
       kind: 'group',
+      id: `${controlIdPrefix}-repeat-save-section`,
       heading: {
         label: secondFailureLegend,
+        action: (
+          <RepeatSaveRemoveControl
+            namePrefix={input.namePrefix}
+            relativeOutcomesPath={input.outcomesPath}
+            relativeRepeatPath={input.repeatPath}
+            controlIdPrefix={controlIdPrefix}
+          />
+        ),
       },
       headingScale: 'field',
       visibility: repeatOpen,

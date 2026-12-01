@@ -14,7 +14,10 @@ import {
   resolutionEffectIdSchema,
 } from '@rpg/contracts'
 import { SHARED_OUTCOME_ADD_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
-import { REPEAT_SAVE_ADD_LABEL } from '../../../../lib/forms/mechanics/repeat-save-authoring-copy'
+import {
+  REPEAT_SAVE_ADD_LABEL,
+  REPEAT_SAVE_REMOVE_LABEL,
+} from '../../../../lib/forms/mechanics/repeat-save-authoring-copy'
 import { FormItems, getArrayFieldMutators } from '@rpg/ui/form'
 import {
   FormProvider,
@@ -537,7 +540,12 @@ describe('structured save authoring (Phase 7)', () => {
       ])
     })
 
-    await user.click(within(failedGroup).getByRole('button', { name: /^Remove$/i }))
+    const secondFailureGroup = within(failedGroup).getByRole('group', {
+      name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('secondFailure')}`, 'i'),
+    })
+    await user.click(
+      within(secondFailureGroup).getByRole('button', { name: REPEAT_SAVE_REMOVE_LABEL }),
+    )
     const repeatConfirm = await screen.findByRole('alertdialog', { name: /Remove repeat save/i })
     await user.click(within(repeatConfirm).getByRole('button', { name: 'Remove' }))
 

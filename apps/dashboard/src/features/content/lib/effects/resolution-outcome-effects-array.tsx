@@ -19,7 +19,12 @@ import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 import { applicationAmountField } from './application-row-fields'
 import { formatDamageReferenceRowSummary } from './damage-reference-row-summary'
 import { damageDefinitionFields } from './damage-definition-fields'
-import { EFFECT_ADD_LABEL, EFFECT_DAMAGE_LABEL, EFFECT_NOTE_LABEL } from './effect-authoring-copy'
+import {
+  EFFECT_ADD_LABEL,
+  EFFECT_DAMAGE_LABEL,
+  EFFECT_NOTE_LABEL,
+  EFFECT_ARRAY_EMPTY_STATE_PRIMARY,
+} from './effect-authoring-copy'
 import { orderedEffectRowFields } from './ordered-effect-row-fields'
 import { ResolutionEffectDefinitionSlot } from './resolution-effect-definition-slot'
 import { vocabularyFieldLabel } from '@/features/vocabulary'
@@ -94,6 +99,7 @@ function libraryOutcomeEffectsArray(
     kind: 'array',
     name: options.name,
     emptyState: 'none',
+    emptyStatePrimary: EFFECT_ARRAY_EMPTY_STATE_PRIMARY,
     heading: { label: references.headingLabel },
     addAction: {
       label: references.addActionLabel,
@@ -224,6 +230,7 @@ export function resolutionOutcomeEffectsArray(options: {
   return {
     kind: 'array',
     name: options.name,
+    emptyStatePrimary: EFFECT_ARRAY_EMPTY_STATE_PRIMARY,
     addAction: {
       label: EFFECT_ADD_LABEL,
       menu: {
