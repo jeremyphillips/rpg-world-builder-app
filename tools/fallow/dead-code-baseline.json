@@ -2141,7 +2141,6 @@
     "apps/dashboard/src/features/content/monsters/lib/monster-form-labels.ts:MONSTER_ARMOR_SLOT_REPLACEMENT_SCOPE",
     "apps/dashboard/src/features/content/monsters/lib/monster-form-view.ts:resolveMonsterFormViewForPath",
     "apps/dashboard/src/features/content/monsters/lib/normalize-monster-form-values.ts:omitEmptyStrings",
-    "apps/dashboard/src/features/content/monsters/lib/presentation/resolve-action-stat-block-rules-facing.ts:proseSavingThrowProse",
     "apps/dashboard/src/features/content/monsters/lib/presentation/resolve-trait-stat-block-rules-facing.ts:resolveTraitStatBlockRulesFacing",
     "apps/dashboard/src/features/content/monsters/lib/statistics/monster-hit-points-form.lib.ts:defaultHitPointsDiceForSize",
     "apps/dashboard/src/features/content/monsters/lib/statistics/monster-hit-points-form.lib.ts:resolveHitPointsPrefillAverage",

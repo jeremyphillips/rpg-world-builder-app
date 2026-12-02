@@ -1,10 +1,52 @@
+import { buildMonsterAuthoringSaveDcContext } from '@rpg/contracts'
 import { FormProvider, useForm } from 'react-hook-form'
-import { act, renderHook } from '@testing-library/react'
+import { act, render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
 
+import {
+  monsterTraitFacingHost,
+  resolveMonsterTraitDraftFacing,
+} from './domains/trait/resolve-trait-facing'
+import { StructuredFacingHostPanel } from './structured-facing-host-panel'
 import { useMonsterTraitFacingHost } from './use-monster-trait-facing-host'
+
+const deathBurstAbilityDcTraitRow = {
+  id: 'burst',
+  definitionId: 'death-burst' as const,
+  resolution: {
+    selectionMode: 'self' as const,
+    areaOfEffect: { shape: 'emanation' as const, radius: { value: 30, unit: 'ft' as const } },
+    method: {
+      kind: 'saving-throw' as const,
+      ability: 'dex' as const,
+      dcSource: {
+        kind: 'ability' as const,
+        reference: { kind: 'ability' as const, ability: 'dex' as const },
+        proficient: true,
+      },
+    },
+    effects: [
+      {
+        id: 'fire',
+        kind: 'damage' as const,
+        roll: { dice: { count: 9, faces: 6 } },
+        damageType: 'fire' as const,
+      },
+    ],
+    outcomes: [
+      {
+        result: 'failed-save' as const,
+        effects: [{ kind: 'effect-reference' as const, effectId: 'fire', amount: 'full' as const }],
+      },
+      {
+        result: 'successful-save' as const,
+        effects: [{ kind: 'effect-reference' as const, effectId: 'fire', amount: 'half' as const }],
+      },
+    ],
+  },
+}
 
 function wrapper(
   defaultValues: Partial<MonsterFormValues> & Pick<MonsterFormValues, 'name' | 'traits'>,
@@ -109,5 +151,84 @@ describe('useMonsterTraitFacingHost', () => {
       abilityScores: expect.objectContaining({ dex: 20 }),
       challengeRating: '10',
     })
+  })
+})
+
+function TraitFacingPreviewPanel() {
+  const facing = useMonsterTraitFacingHost({ fieldName: 'traits', selectedIndex: 0 })
+  return <StructuredFacingHostPanel facing={facing} />
+}
+
+describe('useMonsterTraitFacingHost mounted preview', () => {
+  it('updates death burst facing preview when save DC inputs change via setValue', () => {
+    const formRef: { current: ReturnType<typeof useForm<MonsterFormValues>> | null } = {
+      current: null,
+    }
+    function Host() {
+      const form = useForm<MonsterFormValues>({
+        defaultValues: {
+          name: 'Balor',
+          traits: [deathBurstAbilityDcTraitRow],
+          abilityScores: { dex: 10, con: 10, str: 10, int: 10, wis: 10, cha: 10 },
+          challengeRating: '0',
+          movement: [{ mode: 'walk', feet: 30 }],
+        } as MonsterFormValues,
+      })
+      formRef.current = form
+      return (
+        <FormProvider {...form}>
+          <TraitFacingPreviewPanel />
+        </FormProvider>
+      )
+    }
+
+    const { container } = render(<Host />)
+    const preview = () => screen.getByText('Preview').closest('.ui-panel')
+
+    const monsterSlice = {
+      name: 'Balor',
+      movement: [{ mode: 'walk' as const, feet: 30 as const }],
+      abilityScores: { dex: 10, con: 10, str: 10, int: 10, wis: 10, cha: 10 },
+      challengeRating: '0',
+    }
+    const initialResolution = resolveMonsterTraitDraftFacing({
+      row: deathBurstAbilityDcTraitRow,
+      monster: monsterSlice,
+    })
+    expect(initialResolution.status).toBe('ready')
+    if (initialResolution.status !== 'ready') return
+    expect(JSON.stringify(initialResolution.document.blocks)).toContain('DC 10')
+    expect(buildMonsterAuthoringSaveDcContext(monsterSlice)).toMatchObject({
+      abilityScores: expect.objectContaining({ dex: 10 }),
+      proficiencyBonus: 2,
+    })
+    expect(monsterTraitFacingHost({ monster: monsterSlice }).saveDcContext).toMatchObject({
+      proficiencyBonus: 2,
+    })
+
+    expect(preview()).toHaveTextContent(/DC 10/)
+    expect(preview()).not.toHaveTextContent(/DC 17/)
+
+    act(() => {
+      formRef.current?.setValue('abilityScores.dex', 20)
+      formRef.current?.setValue('challengeRating', '10')
+    })
+
+    const updatedMonsterSlice = {
+      ...monsterSlice,
+      abilityScores: { dex: 20, con: 10, str: 10, int: 10, wis: 10, cha: 10 },
+      challengeRating: '10',
+    }
+    const updatedResolution = resolveMonsterTraitDraftFacing({
+      row: deathBurstAbilityDcTraitRow,
+      monster: updatedMonsterSlice,
+    })
+    expect(updatedResolution.status).toBe('ready')
+    if (updatedResolution.status !== 'ready') return
+    expect(JSON.stringify(updatedResolution.document.blocks)).toContain('DC 17')
+
+    expect(preview()).toHaveTextContent(/DC 17/)
+    expect(preview()).not.toHaveTextContent(/DC 10/)
+    expect(container).toBeInTheDocument()
   })
 })

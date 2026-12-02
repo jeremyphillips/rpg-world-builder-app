@@ -8,6 +8,7 @@ import {
   AREA_GEOMETRY_DISTANCE_FEET,
   AREA_GEOMETRY_SHAPE_ENTRIES,
   AREA_GEOMETRY_SHAPES,
+  envelopeSaveAuthoringPaths,
   getDistanceUnitAbbrev,
   getResolutionOutcomeResultLabel,
   getResolutionRepeatSaveFailureTierLabel,
@@ -34,11 +35,6 @@ import {
   readSavingThrowOutcomes,
   withSavingThrowRepeatSave,
 } from '../../../../lib/forms/mechanics/saving-throw-outcomes'
-import {
-  TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH,
-  TRAIT_PRESET_RESOLUTION_REPEAT_PATH,
-  TRAIT_PRESET_RESOLUTION_SECOND_FAILURE_EFFECTS_PATH,
-} from '../../../../lib/creature-traits/trait-preset-save-outcomes'
 import {
   EFFECT_ADD_LABEL,
   EFFECT_DAMAGE_LABEL,
@@ -666,7 +662,8 @@ describe('death burst structured save mechanics (Phase 7)', () => {
     await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL }))
     expect(secondFailureGroup()).toBeInTheDocument()
 
-    const outcomesPath = traitResolutionPath(0, TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH)
+    const paths = envelopeSaveAuthoringPaths('')
+    const outcomesPath = traitResolutionPath(0, paths.outcomesPath)
     act(() => {
       const form = formRef.current!
       const outcomes = readSavingThrowOutcomes(form.getValues(outcomesPath))
@@ -677,7 +674,7 @@ describe('death burst structured save mechanics (Phase 7)', () => {
           secondFailure: { effects: [{ kind: 'note', description: 'Second failure note' }] },
         }),
       )
-      form.setValue(traitResolutionPath(0, TRAIT_PRESET_RESOLUTION_SECOND_FAILURE_EFFECTS_PATH), [
+      form.setValue(traitResolutionPath(0, paths.secondFailureEffectsPath), [
         { kind: 'note', description: 'Second failure note' },
       ])
     })
@@ -688,17 +685,13 @@ describe('death burst structured save mechanics (Phase 7)', () => {
 
     await waitFor(() => {
       const outcomes = readSavingThrowOutcomes(
-        formRef.current!.getValues(traitResolutionPath(0, TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH)),
+        formRef.current!.getValues(traitResolutionPath(0, paths.outcomesPath)),
       )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       expect(failed?.repeatSave).toBeUndefined()
+      expect(formRef.current?.getValues(traitResolutionPath(0, paths.repeatPath))).toBeUndefined()
       expect(
-        formRef.current?.getValues(traitResolutionPath(0, TRAIT_PRESET_RESOLUTION_REPEAT_PATH)),
-      ).toBeUndefined()
-      expect(
-        formRef.current?.getValues(
-          traitResolutionPath(0, TRAIT_PRESET_RESOLUTION_SECOND_FAILURE_EFFECTS_PATH),
-        ),
+        formRef.current?.getValues(traitResolutionPath(0, paths.secondFailureEffectsPath)),
       ).toBeUndefined()
 
       expect(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL })).toBeVisible()
