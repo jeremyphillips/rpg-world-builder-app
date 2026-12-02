@@ -12,7 +12,7 @@ import type { DraggableAttributes } from '@dnd-kit/core'
 import type { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
 import type { RefObject } from 'react'
 
-import { joinMasterDetailCaption } from '../../lib/master-detail/master-detail-item-meta'
+import { projectMasterDetailCaption } from '../../lib/master-detail/master-detail-item-meta'
 import { masterDetailRowValidationStateLabel } from '../../lib/master-detail/master-detail-row-validation'
 import type { MasterDetailListItem } from './master-detail-list-panel'
 
@@ -38,15 +38,17 @@ function MasterDetailListRowContent({
   item: MasterDetailListItem
   issueCount: number
 }) {
-  const caption = item.meta ? joinMasterDetailCaption(item.meta, 'list') : ''
+  const projected = item.meta ? projectMasterDetailCaption(item.meta) : undefined
 
   return (
     <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
-      {item.meta?.eyebrow ? (
-        <span className="min-w-0 truncate text-style-caption">{item.meta.eyebrow}</span>
+      {projected?.listEyebrow ? (
+        <span className="min-w-0 truncate text-style-caption">{projected.listEyebrow}</span>
       ) : null}
       <span className="min-w-0 truncate text-style-label text-foreground">{item.title}</span>
-      {caption ? <span className="min-w-0 truncate text-style-caption">{caption}</span> : null}
+      {projected?.listCaption ? (
+        <span className="min-w-0 truncate text-style-caption">{projected.listCaption}</span>
+      ) : null}
       {item.availabilityStatusLabel ? (
         <InlineInactiveStatus label={item.availabilityStatusLabel} className="min-w-0" />
       ) : null}

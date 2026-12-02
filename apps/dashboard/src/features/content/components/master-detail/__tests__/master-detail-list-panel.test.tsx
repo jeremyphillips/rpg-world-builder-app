@@ -20,20 +20,20 @@ const items: MasterDetailListItem[] = [
     id: 'a',
     title: 'Rage',
     meta: {
-      eyebrow: 'Level 1',
-      kindLabel: 'Feature',
       provenance: 'system',
       persistence: 'persisted',
+      captionContentKey: 'class-features',
+      captionFacts: { kind: 'custom', level: 1 },
     },
   },
   {
     id: 'b',
     title: 'Unarmored Defense',
     meta: {
-      eyebrow: 'Level 1',
-      kindLabel: 'Subclass choice',
       provenance: 'homebrew',
       persistence: 'persisted',
+      captionContentKey: 'class-features',
+      captionFacts: { kind: 'subclass-choice', level: 1 },
     },
   },
 ]
@@ -153,8 +153,8 @@ describe('MasterDetailListPanel', () => {
     render(<MasterDetailListPanel {...baseProps()} />)
 
     expect(screen.getAllByText('Level 1')).toHaveLength(2)
-    expect(screen.getByText('Feature')).toBeInTheDocument()
-    expect(screen.getByText('Subclass choice')).toBeInTheDocument()
+    expect(screen.getByText('Custom')).toBeInTheDocument()
+    expect(screen.getByText('Subclass')).toBeInTheDocument()
   })
 
   it('renders campaign-unavailable metadata below the title', () => {
@@ -165,7 +165,12 @@ describe('MasterDetailListPanel', () => {
           {
             id: 'a',
             title: 'Legacy Option',
-            meta: { eyebrow: 'Level 5', provenance: 'system', persistence: 'persisted' },
+            meta: {
+              provenance: 'system',
+              persistence: 'persisted',
+              captionContentKey: 'class-features',
+              captionFacts: { level: 5 },
+            },
             availabilityStatusLabel: 'Unavailable',
           },
         ]}
@@ -194,7 +199,12 @@ describe('MasterDetailListPanel', () => {
       {
         id: 'a',
         title: 'Rage',
-        meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+        meta: {
+          provenance: 'system',
+          persistence: 'persisted',
+          captionContentKey: 'class-features',
+          captionFacts: { level: 1 },
+        },
         issueCount: 2,
         hasError: true,
       },

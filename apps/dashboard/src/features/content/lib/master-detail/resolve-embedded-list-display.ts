@@ -6,7 +6,6 @@ import { resolveMonsterActionCaptionFacts } from '../../monsters/lib/actions/mon
 import { resolveTraitCaptionFacts } from '../../species/lib/species-trait-row-title'
 import type { MasterDetailListItem } from './master-detail-list-item.types'
 import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
-import type { MasterDetailListMetaInput } from './master-detail-row-title'
 import {
   resolveMasterDetailRowTitle,
   type MasterDetailRowTitleConfig,
@@ -15,10 +14,10 @@ import {
 import type { FormEmbeddedMasterDetailMapListItemContext } from './use-embedded-master-detail-rows'
 import { isEmbeddedFieldArrayRowReady } from './resolve-embedded-field-array-row'
 import type { MasterDetailCaptionFacts } from './master-detail-caption-facts'
-import { projectMasterDetailCaptionFacts } from './project-master-detail-caption-facts'
+import type { MasterDetailItemMeta } from './master-detail-item-meta'
 
 export type EmbeddedListDisplay = Pick<MasterDetailListItem, 'title'> &
-  MasterDetailListMetaInput & {
+  Pick<MasterDetailItemMeta, 'captionContentKey' | 'captionFacts'> & {
     /** Title is already display-ready from `resolveMasterDetailRowTitle`. */
     pipelineTitle: true
     resolution?: MasterDetailTitleResolution
@@ -70,9 +69,8 @@ export function resolveEmbeddedListDisplay<TRow>(input: {
   const captionFacts = rowReady
     ? resolveCaptionFactsForContentKey(input.rowTitle.contentKey, row, input.rowTitle.env)
     : undefined
-  const meta = projectMasterDetailCaptionFacts(input.rowTitle.contentKey, captionFacts)
   return {
-    ...meta,
+    ...(captionFacts ? { captionContentKey: input.rowTitle.contentKey, captionFacts } : {}),
     title: resolution.displayTitle,
     pipelineTitle: true,
     resolution,

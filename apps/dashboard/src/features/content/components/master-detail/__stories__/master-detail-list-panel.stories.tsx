@@ -30,17 +30,32 @@ const items: MasterDetailListItem[] = [
   {
     id: 'a',
     title: 'Rage',
-    meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+    meta: {
+      provenance: 'system',
+      persistence: 'persisted',
+      captionContentKey: 'class-features',
+      captionFacts: { level: 1 },
+    },
   },
   {
     id: 'b',
     title: 'Unarmored Defense',
-    meta: { eyebrow: 'Level 1', provenance: 'homebrew', persistence: 'persisted' },
+    meta: {
+      provenance: 'homebrew',
+      persistence: 'persisted',
+      captionContentKey: 'class-features',
+      captionFacts: { level: 1 },
+    },
   },
   {
     id: 'c',
     title: 'Reckless Attack',
-    meta: { eyebrow: 'Level 2', provenance: 'homebrew', persistence: 'persisted' },
+    meta: {
+      provenance: 'homebrew',
+      persistence: 'persisted',
+      captionContentKey: 'class-features',
+      captionFacts: { level: 2 },
+    },
   },
 ]
 
@@ -48,9 +63,10 @@ const longItems: MasterDetailListItem[] = Array.from({ length: 20 }, (_, index) 
   id: `feature-${index}`,
   title: `Feature ${index + 1}`,
   meta: {
-    eyebrow: `Level ${index + 1}`,
     provenance: 'homebrew',
     persistence: 'persisted',
+    captionContentKey: 'class-features',
+    captionFacts: { level: index + 1 },
   },
 }))
 
@@ -164,18 +180,33 @@ export const WithProtectedSystemRow: Story = {
       {
         id: 'a',
         title: 'Rage',
-        meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+        meta: {
+          provenance: 'system',
+          persistence: 'persisted',
+          captionContentKey: 'class-features',
+          captionFacts: { level: 1 },
+        },
         deletable: false,
       },
       {
         id: 'b',
         title: 'Custom Fury',
-        meta: { eyebrow: 'Level 3', provenance: 'homebrew', persistence: 'persisted' },
+        meta: {
+          provenance: 'homebrew',
+          persistence: 'persisted',
+          captionContentKey: 'class-features',
+          captionFacts: { level: 3 },
+        },
       },
       {
         id: 'c',
         title: 'Legacy Option',
-        meta: { eyebrow: 'Level 5', provenance: 'system', persistence: 'persisted' },
+        meta: {
+          provenance: 'system',
+          persistence: 'persisted',
+          captionContentKey: 'class-features',
+          captionFacts: { level: 5 },
+        },
         availabilityStatusLabel: 'Unavailable',
         deletable: false,
       },
@@ -209,14 +240,24 @@ export const WithValidationIssues: Story = {
       {
         id: 'a',
         title: 'Unnamed Trait',
-        meta: { eyebrow: 'Grant', provenance: 'homebrew', persistence: 'persisted' },
+        meta: {
+          provenance: 'homebrew',
+          persistence: 'persisted',
+          captionContentKey: 'species-traits',
+          captionFacts: { kind: 'grant' },
+        },
         issueCount: 2,
         hasError: true,
       },
       {
         id: 'b',
         title: 'Darkvision',
-        meta: { eyebrow: 'Grant', provenance: 'system', persistence: 'persisted' },
+        meta: {
+          provenance: 'system',
+          persistence: 'persisted',
+          captionContentKey: 'species-traits',
+          captionFacts: { kind: 'grant' },
+        },
       },
     ],
     selectedItemId: 'a',

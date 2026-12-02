@@ -1,16 +1,7 @@
-import {
-  CLASS_FEATURE_KIND_ENTRIES,
-  classSubclassChoiceAtOccurrenceLimit,
-  type ClassFeatureKind,
-} from '@rpg/contracts'
+import { classSubclassChoiceAtOccurrenceLimit, type ClassFeatureKind } from '@rpg/contracts'
 
 import type { FeatureRowForm } from './class-feature-form-fields'
 import { isSubclassChoiceFeatureRow } from './class-subclass-choice-features'
-
-export function classFeatureKindLabel(kind: ClassFeatureKind | undefined): string | undefined {
-  if (!kind || kind === 'custom') return undefined
-  return CLASS_FEATURE_KIND_ENTRIES[kind].label
-}
 
 export function countClassFeaturesByKind(
   rows: readonly Pick<FeatureRowForm, 'kind'>[] | undefined,

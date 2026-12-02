@@ -13,7 +13,6 @@ import {
   startingEquipmentItemFields,
   startingEquipmentItemTitle,
   startingEquipmentModifierFields,
-  startingEquipmentOptionCompactSummary,
   startingEquipmentOptionFormSchema,
 } from './class-starting-equipment-form-fields'
 import {
@@ -105,28 +104,6 @@ describe('startingEquipment round-trip', () => {
 
     const roundTripped = startingEquipmentFromFormValues(formValues, startingEquipment)
     expect(roundTripped).toEqual(startingEquipment)
-  })
-})
-
-describe('startingEquipmentOptionCompactSummary', () => {
-  it('formats package item count and wealth for master-detail previews', () => {
-    expect(
-      startingEquipmentOptionCompactSummary({
-        id: 'standard-equipment',
-        label: 'Standard Equipment',
-        items: [
-          {
-            id: 'spear',
-            itemKind: 'grant',
-            grantTargetSource: 'equipment',
-            equipmentSlug: 'spear',
-            quantity: 1,
-          },
-        ],
-        wealth: { amount: 11, currency: 'gp' },
-        available: true,
-      }),
-    ).toBe('1 item · 11 GP')
   })
 })
 

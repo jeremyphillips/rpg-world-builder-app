@@ -9,7 +9,7 @@ import {
   detailOverflowDuplicateAction,
   type DetailOverflowMenuEntry,
 } from '../../lib/detail/detail-overflow-actions'
-import { joinMasterDetailCaption } from '../../lib/master-detail/master-detail-item-meta'
+import { projectMasterDetailCaption } from '../../lib/master-detail/master-detail-item-meta'
 import { masterDetailItemNounLabel } from '../../lib/master-detail/master-detail-constants'
 import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
 import { MasterDetailEditorEmptyState } from './master-detail-editor-empty-state'
@@ -55,7 +55,7 @@ function MasterDetailEditorIdentityChrome({
   title: ReactNode
 }) {
   const metaLine = identity.meta
-    ? joinMasterDetailCaption(identity.meta, 'detail', identity.sourceName)
+    ? projectMasterDetailCaption(identity.meta, identity.sourceName).detailCaption
     : undefined
   const deletable = identity.deletable !== false && Boolean(onDelete)
   const itemNounLabel = masterDetailItemNounLabel(itemNoun)

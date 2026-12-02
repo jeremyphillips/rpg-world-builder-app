@@ -5,7 +5,6 @@ import {
 } from '@rpg/contracts'
 
 import type { MasterDetailInlineTitle } from './master-detail-inline-title.types'
-import type { MasterDetailItemMeta } from './master-detail-item-meta'
 import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
 import type { ContentRowIdentityBinding } from '../../facing/content-row-identity.types'
 import {
@@ -13,11 +12,6 @@ import {
   type ContentRowIdentityEnv,
 } from '../../facing/resolve-content-row-identity'
 import type { ContentRowIdentityKey } from '../../facing/content-row-identity.types'
-
-export type MasterDetailListMetaInput = Pick<
-  MasterDetailItemMeta,
-  'eyebrow' | 'kindLabel' | 'summary'
->
 
 export type MasterDetailRowTitleContext<TRow> = {
   row: TRow

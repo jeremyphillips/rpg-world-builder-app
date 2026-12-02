@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
-import { projectMasterDetailCaptionFacts } from '../../../lib/master-detail/project-master-detail-caption-facts'
+import { projectMasterDetailCaption } from '../../../lib/master-detail/master-detail-item-meta'
 import { resolveMonsterDefinedFormCaptionFacts } from './monster-defined-form-list-meta'
 import type { MonsterDefinedFormDraft } from './monster-forms-form-values'
 
-function listCaption(
-  forms: undefined,
-  form: MonsterDefinedFormDraft,
-): ReturnType<typeof projectMasterDetailCaptionFacts> {
-  return projectMasterDetailCaptionFacts(
-    'monster-defined-forms',
-    resolveMonsterDefinedFormCaptionFacts(forms, form),
-  )
+function listCaption(forms: undefined, form: MonsterDefinedFormDraft): string {
+  const facts = resolveMonsterDefinedFormCaptionFacts(forms, form)
+  return projectMasterDetailCaption({
+    provenance: 'system',
+    persistence: 'persisted',
+    captionContentKey: 'monster-defined-forms',
+    captionFacts: facts,
+  }).listCaption
 }
 
 describe('resolveMonsterDefinedFormCaptionFacts size overrides', () => {
@@ -21,7 +21,7 @@ describe('resolveMonsterDefinedFormCaptionFacts size overrides', () => {
       name: 'Wolf',
       overrides: {},
     }
-    expect(listCaption(undefined, form)).toEqual({})
+    expect(listCaption(undefined, form)).toBe('')
   })
 
   it('shows formatted sizes when overrides.sizes is authored', () => {
@@ -30,8 +30,6 @@ describe('resolveMonsterDefinedFormCaptionFacts size overrides', () => {
       name: 'Bear',
       overrides: { sizes: ['large', 'huge'] },
     }
-    expect(listCaption(undefined, form)).toEqual({
-      summary: 'Huge or Large',
-    })
+    expect(listCaption(undefined, form)).toBe('Huge or Large')
   })
 })

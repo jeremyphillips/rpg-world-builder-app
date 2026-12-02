@@ -688,6 +688,13 @@ export function resolveGrantGroupsFromContent(
 
 export const CONTENT_TRAIT_KINDS = ['custom', 'grant', 'save', 'template'] as const
 
+export const CONTENT_TRAIT_KIND_LABELS = {
+  custom: 'Custom',
+  grant: 'Grant',
+  save: 'Saving throw',
+  template: 'Template',
+} as const satisfies Record<(typeof CONTENT_TRAIT_KINDS)[number], string>
+
 export const contentTraitKindSchema = z.enum(CONTENT_TRAIT_KINDS)
 
 export type ContentTraitKind = z.infer<typeof contentTraitKindSchema>

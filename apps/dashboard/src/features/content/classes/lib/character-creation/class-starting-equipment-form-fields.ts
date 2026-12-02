@@ -6,7 +6,6 @@ import {
   addCustomRefinementIssue,
   choiceOptionTitle,
   defineMessage,
-  formatStartingEquipmentOptionCompactSummary,
   getSpellcastingGearKindLabel,
   spellcastingFocusGearKindSchema,
 } from '@rpg/contracts'
@@ -204,18 +203,6 @@ export function startingEquipmentOptionTitle(
 ): string {
   if (!row) return ''
   return choiceOptionTitle({ id: row.id ?? '', label: row.label })
-}
-
-/** Compact item count and baseline wealth for master-detail list and detail captions (`summary`). */
-export function startingEquipmentOptionCompactSummary(
-  row: StartingEquipmentOptionForm | undefined,
-): string | undefined {
-  if (!row) return undefined
-
-  return formatStartingEquipmentOptionCompactSummary({
-    itemCount: row.items?.length ?? 0,
-    wealth: wealthGrantMoneyFromForm(row.wealth),
-  })
 }
 
 /** Compact row detail for starting-equipment items (legacy helper name retained for callers). */

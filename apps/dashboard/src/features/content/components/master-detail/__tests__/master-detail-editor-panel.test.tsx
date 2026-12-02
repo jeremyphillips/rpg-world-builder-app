@@ -59,7 +59,12 @@ describe('MasterDetailEditorPanel', () => {
   const itemFields = [{ type: 'text' as const, name: 'name', label: 'Name' }]
   const selectedIdentity: MasterDetailEditorIdentity = {
     title: 'Rage',
-    meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+    meta: {
+      provenance: 'system',
+      persistence: 'persisted',
+      captionContentKey: 'class-features',
+      captionFacts: { level: 1 },
+    },
     deletable: true,
   }
 

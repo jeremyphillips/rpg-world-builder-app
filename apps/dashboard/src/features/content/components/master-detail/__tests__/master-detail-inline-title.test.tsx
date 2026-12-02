@@ -46,7 +46,8 @@ function Harness({
           meta: {
             provenance: 'homebrew',
             persistence: 'persisted',
-            kindLabel: 'Weapon',
+            captionContentKey: 'monster-actions',
+            captionFacts: { kind: 'weapon' },
             sectionLabel: 'Actions',
           },
           inlineTitle: {

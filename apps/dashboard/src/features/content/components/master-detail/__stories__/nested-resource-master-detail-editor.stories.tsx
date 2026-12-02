@@ -16,7 +16,7 @@ const stubItems: MasterDetailListItem[] = [
   {
     id: 'f2',
     title: 'Battle Master',
-    meta: { eyebrow: 'Modified', provenance: 'homebrew', persistence: 'persisted' },
+    meta: { provenance: 'homebrew', persistence: 'persisted' },
     deletable: true,
   },
 ]
