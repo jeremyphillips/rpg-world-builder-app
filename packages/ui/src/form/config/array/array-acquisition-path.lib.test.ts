@@ -5,7 +5,10 @@ import { deriveArrayScopePrefix, resolveArrayAcquisitionPath } from './array-acq
 describe('array acquisition path scoping', () => {
   it('derives trait-row scope from nested array full names', () => {
     expect(
-      deriveArrayScopePrefix('traits.0.save.outcomes.0.effects', 'save.outcomes.0.effects'),
+      deriveArrayScopePrefix(
+        'traits.0.resolution.outcomes.0.effects',
+        'resolution.outcomes.0.effects',
+      ),
     ).toBe('traits.0')
     expect(
       deriveArrayScopePrefix(
@@ -16,13 +19,13 @@ describe('array acquisition path scoping', () => {
   })
 
   it('qualifies row-relative paths without double-prefixing absolute paths', () => {
-    const fullName = 'traits.0.save.outcomes.0.effects'
-    const configName = 'save.outcomes.0.effects'
-    expect(resolveArrayAcquisitionPath('save.effects', fullName, configName)).toBe(
-      'traits.0.save.effects',
+    const fullName = 'traits.0.resolution.outcomes.0.effects'
+    const configName = 'resolution.outcomes.0.effects'
+    expect(resolveArrayAcquisitionPath('resolution.effects', fullName, configName)).toBe(
+      'traits.0.resolution.effects',
     )
-    expect(resolveArrayAcquisitionPath('save.outcomes.1.effects', fullName, configName)).toBe(
-      'traits.0.save.outcomes.1.effects',
+    expect(resolveArrayAcquisitionPath('resolution.outcomes.1.effects', fullName, configName)).toBe(
+      'traits.0.resolution.outcomes.1.effects',
     )
     expect(
       resolveArrayAcquisitionPath(

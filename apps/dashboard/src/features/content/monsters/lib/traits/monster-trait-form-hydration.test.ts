@@ -77,14 +77,14 @@ describe('hydrateMonsterTraitFormRows', () => {
     expect(hydrateMonsterTraitFormRow(row)).not.toHaveProperty('longJumpFeet')
   })
 
-  it('does not rehydrate death-burst save after publish without save', () => {
+  it('does not rehydrate death-burst resolution after publish without resolution', () => {
     expect(hydrateMonsterTraitFormRow({ id: 'burst', definitionId: 'death-burst' })).toMatchObject({
       id: 'burst',
       definitionId: 'death-burst',
     })
     expect(
       hydrateMonsterTraitFormRow({ id: 'burst', definitionId: 'death-burst' }),
-    ).not.toHaveProperty('save')
+    ).not.toHaveProperty('resolution')
   })
 
   it('hydrates water-breathing preset duration defaults when enabled in storage', () => {

@@ -5,7 +5,10 @@ import {
   createMonsterInputSchema,
   type CreateMonsterInput,
 } from '../monster'
+import { registerSaveMechanicalDescriptors } from '../lib/resolution/save-mechanical-descriptors-registration'
 import { MONSTER_TEST_BODY } from './test-fixtures'
+
+registerSaveMechanicalDescriptors()
 
 describe('monster trait refinements', () => {
   it('rejects a second copy of the same trait preset on publish and draft', () => {
@@ -256,11 +259,11 @@ describe('monster trait refinements', () => {
     ).toBe(true)
   })
 
-  it('rejects death-burst save linkage violations on publish', () => {
+  it('rejects death-burst resolution linkage violations on publish', () => {
     const burst = {
       id: 'burst',
       definitionId: 'death-burst' as const,
-      save: {
+      resolution: {
         selectionMode: 'self' as const,
         method: {
           kind: 'saving-throw' as const,
@@ -307,7 +310,7 @@ describe('monster trait refinements', () => {
     expect(messages).toContain('Successful save damage must match a failed-save damage definition.')
   })
 
-  it('accepts a death-burst preset without save on publish and rejects an incomplete save object', () => {
+  it('accepts a death-burst preset without resolution on publish and rejects an incomplete resolution object', () => {
     expect(
       createMonsterInputSchema.safeParse({
         slug: 'burst-lead-only',
@@ -330,7 +333,7 @@ describe('monster trait refinements', () => {
           {
             id: 'burst',
             definitionId: 'death-burst',
-            save: { effects: [], outcomes: [] },
+            resolution: { effects: [], outcomes: [] },
           },
         ],
       }).success,
@@ -342,7 +345,7 @@ describe('monster trait refinements', () => {
         {
           id: 'burst',
           definitionId: 'death-burst',
-          save: {
+          resolution: {
             selectionMode: 'self',
             method: {
               kind: 'saving-throw',

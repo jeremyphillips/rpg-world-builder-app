@@ -51,8 +51,10 @@ function coerceTraitPresetSaveAreaOfEffect(areaOfEffect: unknown): unknown {
   return parsed.success ? parsed.data : areaOfEffect
 }
 
-function coerceTraitPresetSaveDraft(save: Record<string, unknown>): Record<string, unknown> {
-  let next = normalizeMonsterSaveResolutionForLifecycle(save, 'death-burst') as Record<
+function coerceTraitPresetResolutionDraft(
+  resolution: Record<string, unknown>,
+): Record<string, unknown> {
+  let next = normalizeMonsterSaveResolutionForLifecycle(resolution, 'death-burst') as Record<
     string,
     unknown
   >
@@ -80,8 +82,8 @@ function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<stri
       next[name] = coerceRollField(next[name])
     }
   }
-  if (row.definitionId === 'death-burst' && isRecord(next.save)) {
-    next.save = coerceTraitPresetSaveDraft(next.save)
+  if (row.definitionId === 'death-burst' && isRecord(next.resolution)) {
+    next.resolution = coerceTraitPresetResolutionDraft(next.resolution)
   }
   return next
 }

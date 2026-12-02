@@ -1,4 +1,4 @@
-import { deathBurstSaveTargetingBinding, getSaveMechanicalDescriptor } from '@rpg/contracts'
+import { deathBurstResolutionTargetingBinding, getSaveMechanicalDescriptor } from '@rpg/contracts'
 import type { FormValueSync } from '@rpg/ui/form'
 
 import { reconcileSaveTargetingBindingRequirementPaths } from '../../../lib/forms/fields/resolution-target-requirement-form-sync.lib'
@@ -21,7 +21,7 @@ function reconcileTraitRequirementPaths(trait: unknown): unknown {
     familyId: definitionId,
   })
   if (!descriptor || descriptor.presentation !== 'envelope') return trait
-  const binding = deathBurstSaveTargetingBinding()
+  const binding = deathBurstResolutionTargetingBinding()
   const reconciled = reconcileSaveTargetingBindingRequirementPaths(trait, binding)
   return reconciled ?? trait
 }

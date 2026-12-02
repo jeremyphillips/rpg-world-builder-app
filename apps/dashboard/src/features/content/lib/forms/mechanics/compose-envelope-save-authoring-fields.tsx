@@ -1,6 +1,6 @@
 import type { EnvelopeSaveAuthoringBinding } from '@rpg/contracts'
 import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
-import type { FormItem } from '@rpg/ui/form'
+import type { FormHeading, FormItem } from '@rpg/ui/form'
 
 import type { AbilityPreviewContextAdapter } from '@rpg/contracts'
 
@@ -34,8 +34,11 @@ export type ComposeEnvelopeSaveAuthoringFieldsInput = {
   buildSuccessOutcomeEffects: () => FormItem[]
   failureOrSuccessControlIdPrefix: string
   repeatSlotName?: string
+  sharedOutcomeAddSlotName?: string
+  sharedOutcomeSectionSlotName?: string
   targetingHeadingScale?: 'subsection' | 'section'
   precedingFailedEffectsPath?: string
+  optionalDisclosureGroupHeading?: FormHeading
 }
 
 const PRECEDING_FAILED_EFFECTS_PATH = '../../../../effects'
@@ -93,8 +96,8 @@ function envelopeSaveInnerFields(input: ComposeEnvelopeSaveAuthoringFieldsInput)
     fields.push(
       ...failureOrSuccessSaveAuthoringFields({
         outcomesPath: paths.outcomesPath,
-        addSlotName: '_saveSharedOutcomeAdd',
-        sectionSlotName: '_saveSharedOutcomeSection',
+        addSlotName: input.sharedOutcomeAddSlotName ?? '_saveSharedOutcomeAdd',
+        sectionSlotName: input.sharedOutcomeSectionSlotName ?? '_saveSharedOutcomeSection',
         controlIdPrefix: input.failureOrSuccessControlIdPrefix,
       }),
     )
@@ -114,6 +117,9 @@ export function composeEnvelopeSaveAuthoringFields(
   return [
     {
       kind: 'group',
+      ...(input.optionalDisclosureGroupHeading
+        ? { heading: input.optionalDisclosureGroupHeading }
+        : {}),
       name: input.binding.fieldRoot,
       optionalDisclosure: {
         intent: disclosure.intent,

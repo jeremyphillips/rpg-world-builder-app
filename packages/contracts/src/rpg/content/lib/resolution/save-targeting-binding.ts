@@ -119,7 +119,7 @@ export function monsterSaveTargetingBinding({
   return envelopeSaveTargetingBinding(descriptor)
 }
 
-export function deathBurstSaveTargetingBinding(): SaveTargetingBinding {
+export function deathBurstResolutionTargetingBinding(): SaveTargetingBinding {
   const descriptor = requireSaveMechanicalDescriptor({
     namespace: 'creature-trait',
     definitionId: 'death-burst',

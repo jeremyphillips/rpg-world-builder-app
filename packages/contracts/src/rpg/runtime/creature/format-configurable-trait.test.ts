@@ -12,8 +12,8 @@ function deathBurstEnvelopeSave(
   areaFeet: number,
   effects: unknown,
   outcomes: unknown,
-  extras?: Pick<NonNullable<CreatureTraitFormatRow['save']>, 'occupantRequirements'>,
-): NonNullable<CreatureTraitFormatRow['save']> {
+  extras?: Pick<NonNullable<CreatureTraitFormatRow['resolution']>, 'occupantRequirements'>,
+): NonNullable<CreatureTraitFormatRow['resolution']> {
   return {
     selectionMode: 'self' as const,
     method: {
@@ -28,7 +28,7 @@ function deathBurstEnvelopeSave(
     effects,
     outcomes,
     ...extras,
-  } as NonNullable<CreatureTraitFormatRow['save']>
+  } as NonNullable<CreatureTraitFormatRow['resolution']>
 }
 
 describe('formatConfigurableCreatureTrait', () => {
@@ -163,7 +163,7 @@ describe('formatConfigurableCreatureTrait', () => {
   it('formats the death burst lead sentence when the save object is incomplete', () => {
     const result = formatConfigurableCreatureTrait('the mephit', {
       definitionId: 'death-burst',
-      save: { effects: [], outcomes: [] },
+      resolution: { effects: [], outcomes: [] },
     } as unknown as CreatureTraitFormatRow)
     expect(result?.sentence).toBe('The mephit explodes when it dies.')
   })
@@ -171,7 +171,7 @@ describe('formatConfigurableCreatureTrait', () => {
   it('formats death burst occupant restrictions when present', () => {
     const result = formatConfigurableCreatureTrait('the balor', {
       definitionId: 'death-burst',
-      save: deathBurstEnvelopeSave(
+      resolution: deathBurstEnvelopeSave(
         20,
         30,
         [
@@ -202,7 +202,7 @@ describe('formatConfigurableCreatureTrait', () => {
   it('formats a Magmin-style death burst', () => {
     const result = formatConfigurableCreatureTrait('the magmin', {
       definitionId: 'death-burst',
-      save: deathBurstEnvelopeSave(
+      resolution: deathBurstEnvelopeSave(
         11,
         10,
         [
@@ -234,7 +234,7 @@ describe('formatConfigurableCreatureTrait', () => {
     const result = formatConfigurableCreatureTrait('the balor', {
       definitionId: 'death-burst',
       nameOverride: 'Death Throes',
-      save: deathBurstEnvelopeSave(
+      resolution: deathBurstEnvelopeSave(
         20,
         30,
         [

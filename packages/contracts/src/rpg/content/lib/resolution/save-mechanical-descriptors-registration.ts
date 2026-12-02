@@ -33,7 +33,7 @@ export function registerSaveMechanicalDescriptors(): void {
     presentation: 'envelope',
     targeting: 'area-from-self',
     effects: 'damage-only',
-    bindingPrefix: 'save',
+    bindingPrefix: 'resolution',
     subjectNoun: 'creature',
     dcModes: CREATURE_AUTHORING_DC_MODES,
   })

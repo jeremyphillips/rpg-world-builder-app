@@ -90,7 +90,7 @@ export function defaultCreatureTraitPresetConfig(
       }
     case 'death-burst':
       return {
-        save: {
+        resolution: {
           selectionMode: 'self',
           areaOfEffect: { shape: 'emanation' },
           method: {
@@ -114,7 +114,7 @@ export function defaultCreatureTraitPresetConfig(
 
 /** Preset default keys that may be absent after intentional publish-time removal. */
 const OPTIONAL_PRESET_HYDRATION_KEYS: Readonly<Record<string, readonly string[]>> = {
-  'death-burst': ['save'],
+  'death-burst': ['resolution'],
 }
 
 /** True when a stored row omitted every acquisition default field (catalog strip), not a partial edit. */

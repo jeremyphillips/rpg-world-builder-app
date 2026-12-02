@@ -25,7 +25,7 @@ describe('defaultCreatureTraitPresetConfig', () => {
     ).toBe(false)
   })
 
-  it('does not rehydrate optional death-burst save after publish without save', () => {
+  it('does not rehydrate optional death-burst resolution after publish without resolution', () => {
     expect(
       creatureTraitPresetRowNeedsDefaultHydration(
         { id: 'burst', preset: 'death-burst' },

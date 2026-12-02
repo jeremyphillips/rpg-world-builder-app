@@ -88,7 +88,7 @@ export type CreatureTraitFormatRow = {
   relationships?: readonly GrappleDamageRelationship[]
   passageWidth?: Distance
   occupiedSpace?: 'any' | 'enemy'
-  save?: EffectResolution
+  resolution?: EffectResolution
 }
 
 type FormattedTrait = { sentence: string }
@@ -434,7 +434,7 @@ function formatDeathBurst(
   context: SaveDcContext,
 ): FormattedTrait | undefined {
   const lead = `${capitalSubject(subject)} explodes when it dies.`
-  const save = trait.save
+  const save = trait.resolution
   if (!save || !isDeathBurstSaveComplete(save, context)) {
     return { sentence: lead }
   }

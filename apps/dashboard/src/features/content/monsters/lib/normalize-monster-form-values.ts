@@ -518,13 +518,18 @@ function normalizeSaveMethodDcSource(cleaned: Record<string, unknown>): void {
   method.dcSource = normalizeSaveMethodDcSourceDraft(method.dcSource)
 }
 
-function normalizeTraitSaveDcSource(trait: Record<string, unknown>): void {
-  const save = trait.save
-  if (!isRecord(save) || !isRecord(save.method) || save.method.kind !== 'saving-throw') return
-  const dcSource = save.method.dcSource
+function normalizeTraitResolutionDcSource(trait: Record<string, unknown>): void {
+  const resolution = trait.resolution
+  if (
+    !isRecord(resolution) ||
+    !isRecord(resolution.method) ||
+    resolution.method.kind !== 'saving-throw'
+  )
+    return
+  const dcSource = resolution.method.dcSource
   if (!isRecord(dcSource)) return
-  save.method = {
-    ...save.method,
+  resolution.method = {
+    ...resolution.method,
     dcSource: normalizeSaveMethodDcSourceDraft(dcSource),
   }
 }
@@ -742,7 +747,7 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
     else trait.nameOverride = trimmed
   }
   if (trait.definitionId === 'death-burst') {
-    if (!Object.hasOwn(trait, 'save')) {
+    if (!Object.hasOwn(trait, 'resolution')) {
       for (const legacyKey of [
         'saveAbility',
         'dc',
@@ -750,20 +755,21 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
         'areaOfEffect',
         'effects',
         'outcomes',
+        'save',
       ] as const) {
         delete trait[legacyKey]
       }
-    } else if (trait.save === undefined || trait.save === null) {
-      delete trait.save
-    } else if (isRecord(trait.save)) {
-      trait.save = normalizeMonsterSaveResolutionForLifecycle(trait.save, 'death-burst') as Record<
-        string,
-        unknown
-      >
-      normalizeTraitSaveDcSource(trait)
-      if (isRecord(trait.save) && trait.save.areaOfEffect !== undefined) {
-        const complete = completeAreaGeometry(trait.save.areaOfEffect)
-        if (complete) trait.save.areaOfEffect = complete
+    } else if (trait.resolution === undefined || trait.resolution === null) {
+      delete trait.resolution
+    } else if (isRecord(trait.resolution)) {
+      trait.resolution = normalizeMonsterSaveResolutionForLifecycle(
+        trait.resolution,
+        'death-burst',
+      ) as Record<string, unknown>
+      normalizeTraitResolutionDcSource(trait)
+      if (isRecord(trait.resolution) && trait.resolution.areaOfEffect !== undefined) {
+        const complete = completeAreaGeometry(trait.resolution.areaOfEffect)
+        if (complete) trait.resolution.areaOfEffect = complete
       }
     }
   }

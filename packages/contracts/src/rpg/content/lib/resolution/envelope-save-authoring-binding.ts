@@ -9,7 +9,7 @@ import { envelopeSaveTargetingBinding, type SaveTargetingBinding } from './save-
 const SAVING_THROW_METHOD = { kind: 'saving-throw' } as const
 
 export type EnvelopeSaveAuthoringBindingPaths = {
-  readonly fieldRoot: 'save' | 'resolution'
+  readonly fieldRoot: 'resolution'
   readonly methodPrefix: string
   readonly effectsPath: string
   readonly outcomesPath: string
@@ -20,18 +20,16 @@ export type EnvelopeSaveAuthoringBindingPaths = {
 }
 
 export type EnvelopeSaveAuthoringBinding = {
-  readonly fieldRoot: 'save' | 'resolution'
+  readonly fieldRoot: 'resolution'
   readonly targeting: SaveTargetingBinding
   readonly dcModes: readonly SaveMethodDcSourceKind[]
   readonly effectsCapability: SaveMechanicalEffectsCapability
   readonly paths: EnvelopeSaveAuthoringBindingPaths
 }
 
-/** Derives stable form paths from a field root and optional name prefix. */
-export function envelopeSaveAuthoringPaths(
-  fieldRoot: 'save' | 'resolution',
-  namePrefix = '',
-): EnvelopeSaveAuthoringBindingPaths {
+/** Derives stable form paths from the resolution field root and optional name prefix. */
+export function envelopeSaveAuthoringPaths(namePrefix = ''): EnvelopeSaveAuthoringBindingPaths {
+  const fieldRoot = 'resolution' as const
   const root = namePrefix ? `${namePrefix}.${fieldRoot}` : fieldRoot
   const outcomesPath = `${root}.outcomes`
   const results = getOutcomeResultsForMethod(SAVING_THROW_METHOD)
@@ -55,12 +53,12 @@ export function deriveEnvelopeSaveAuthoringBinding(input: {
   descriptor: SaveMechanicalDescriptor
   namePrefix?: string
 }): EnvelopeSaveAuthoringBinding {
-  const fieldRoot = input.descriptor.bindingPrefix
+  const fieldRoot = 'resolution' as const
   return {
     fieldRoot,
     targeting: envelopeSaveTargetingBinding(input.descriptor),
     dcModes: input.descriptor.dcModes ?? [],
     effectsCapability: input.descriptor.effects,
-    paths: envelopeSaveAuthoringPaths(fieldRoot, input.namePrefix),
+    paths: envelopeSaveAuthoringPaths(input.namePrefix),
   }
 }

@@ -128,17 +128,17 @@ describe('monsterTraitDetailFields', () => {
     expect(names).not.toContain('method.ability')
   })
 
-  it('exposes death-burst save authoring fields', () => {
+  it('exposes death-burst resolution authoring fields', () => {
     const names = traitNames({ id: 'burst', definitionId: 'death-burst' })
-    expect(names).toContain('save')
-    expect(names).toContain('save.method.ability')
-    expect(names.some((name) => name.startsWith('save.method.dcSource'))).toBe(true)
-    expect(names).toContain('save.areaOfEffect.shape')
-    expect(names).toContain('save.occupantRequirements')
-    expect(names).toContain('save.outcomes.0.effects')
-    expect(names).toContain('save.outcomes.1.effects')
-    expect(names).toContain('_traitPresetSaveSharedOutcomeAdd')
-    expect(names).toContain('_traitPresetSaveSharedOutcomeSection')
+    expect(names).toContain('resolution')
+    expect(names).toContain('resolution.method.ability')
+    expect(names.some((name) => name.startsWith('resolution.method.dcSource'))).toBe(true)
+    expect(names).toContain('resolution.areaOfEffect.shape')
+    expect(names).toContain('resolution.occupantRequirements')
+    expect(names).toContain('resolution.outcomes.0.effects')
+    expect(names).toContain('resolution.outcomes.1.effects')
+    expect(names).toContain('_traitPresetResolutionSharedOutcomeAdd')
+    expect(names).toContain('_traitPresetResolutionSharedOutcomeSection')
   })
 
   it('keeps water-breathing duration behind the toggle until it is enabled', () => {

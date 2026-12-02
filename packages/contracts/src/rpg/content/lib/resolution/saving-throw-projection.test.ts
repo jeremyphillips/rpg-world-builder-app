@@ -10,12 +10,12 @@ import {
 describe('saving throw resolution projections', () => {
   it('parses death-burst acquisition defaults on the draft projection', () => {
     const defaults = defaultCreatureTraitPresetConfig('death-burst')
-    expect(savingThrowResolutionDraftSchema.safeParse(defaults?.save).success).toBe(true)
+    expect(savingThrowResolutionDraftSchema.safeParse(defaults?.resolution).success).toBe(true)
   })
 
   it('rejects the same shape on publish', () => {
     const defaults = defaultCreatureTraitPresetConfig('death-burst')
-    expect(savingThrowResolutionSchema.safeParse(defaults?.save).success).toBe(false)
+    expect(savingThrowResolutionSchema.safeParse(defaults?.resolution).success).toBe(false)
   })
 
   it('runs linkage on generic effect saving throws at publish', () => {

@@ -104,7 +104,7 @@ const elementalFormMechanicalFields = {
 } as const
 
 const deathBurstMechanicalFields = {
-  save: true,
+  resolution: true,
 } as const
 
 const grappleDamageMechanicalFields = {

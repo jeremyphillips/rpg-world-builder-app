@@ -167,7 +167,7 @@ export { refineSaveHostConstraints } from './save-host-constraints'
 export { registerSaveMechanicalDescriptors } from './save-mechanical-descriptors-registration'
 export {
   SaveTargetingBinding,
-  deathBurstSaveTargetingBinding,
+  deathBurstResolutionTargetingBinding,
   envelopeSaveTargetingBinding,
   monsterSaveTargetingBinding,
   resolveEnvelopeSaveTargetingBinding,

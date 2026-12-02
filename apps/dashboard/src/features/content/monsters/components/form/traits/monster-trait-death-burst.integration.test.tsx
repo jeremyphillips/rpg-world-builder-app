@@ -35,9 +35,9 @@ import {
   withSavingThrowRepeatSave,
 } from '../../../../lib/forms/mechanics/saving-throw-outcomes'
 import {
-  TRAIT_PRESET_SAVE_OUTCOMES_PATH,
-  TRAIT_PRESET_SAVE_REPEAT_PATH,
-  TRAIT_PRESET_SAVE_SECOND_FAILURE_EFFECTS_PATH,
+  TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH,
+  TRAIT_PRESET_RESOLUTION_REPEAT_PATH,
+  TRAIT_PRESET_RESOLUTION_SECOND_FAILURE_EFFECTS_PATH,
 } from '../../../../lib/creature-traits/trait-preset-save-outcomes'
 import {
   EFFECT_ADD_LABEL,
@@ -167,7 +167,7 @@ async function chooseAreaDistance(
   await user.click(within(document.body).getByRole('option', { name: String(feet) }))
 }
 
-function traitSavePath(traitIndex: number, suffix: string): string {
+function traitResolutionPath(traitIndex: number, suffix: string): string {
   return `traits.${traitIndex}.${suffix}`
 }
 
@@ -190,7 +190,7 @@ describe('death burst trait save disclosure', () => {
     expect(screen.getByRole('button', { name: 'Remove saving throw' })).toBeInTheDocument()
     expect(formRef.current?.getValues('traits.0')).toMatchObject({
       definitionId: 'death-burst',
-      save: {
+      resolution: {
         method: {
           kind: 'saving-throw',
           ability: 'dex',
@@ -207,7 +207,7 @@ describe('death burst trait save disclosure', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remove saving throw' }))
     await waitFor(() => {
-      expect(formRef.current?.getValues('traits.0.save')).toBeUndefined()
+      expect(formRef.current?.getValues('traits.0.resolution')).toBeUndefined()
     })
     expect(screen.getByRole('button', { name: 'Add saving throw' })).toBeInTheDocument()
     expectLeadPreview()
@@ -218,19 +218,19 @@ describe('death burst trait save disclosure', () => {
     })
     const traits = normalized.traits as Record<string, unknown>[] | undefined
     expect(traits?.[0]).toMatchObject({ id: expect.any(String), definitionId: 'death-burst' })
-    expect(traits?.[0]).not.toHaveProperty('save')
+    expect(traits?.[0]).not.toHaveProperty('resolution')
 
     const roundTrip = monsterFormTestValues({
       name: 'Magmin',
       traits: traits as MonsterFormValues['traits'],
     })
-    expect(roundTrip.traits?.[0]).not.toHaveProperty('save')
+    expect(roundTrip.traits?.[0]).not.toHaveProperty('resolution')
 
     await user.click(screen.getByRole('button', { name: 'Add saving throw' }))
     await waitFor(() => {
       expect(screen.getByRole('group', { name: /Saving throw/i })).toBeInTheDocument()
     })
-    expect(formRef.current?.getValues('traits.0.save')).toMatchObject({
+    expect(formRef.current?.getValues('traits.0.resolution')).toMatchObject({
       selectionMode: 'self',
       areaOfEffect: { shape: 'emanation' },
       method: { kind: 'saving-throw' },
@@ -268,7 +268,7 @@ describe('death burst trait save disclosure', () => {
     }
     const hydrated = hydrateMonsterTraitFormRow(published)
     expect(hydrated).toMatchObject(published)
-    expect(hydrated).not.toHaveProperty('save')
+    expect(hydrated).not.toHaveProperty('resolution')
   })
 
   it('atomically links failed-save damage on the trait row without root save writes', async () => {
@@ -286,12 +286,14 @@ describe('death burst trait save disclosure', () => {
 
     await waitFor(() => {
       expect(formRef.current?.getValues('save')).toBeUndefined()
-      const library = formRef.current?.getValues('traits.0.save.effects') as unknown[]
+      const library = formRef.current?.getValues('traits.0.resolution.effects') as unknown[]
       expect(library).toHaveLength(1)
       const effectId = (library[0] as { id?: string }).id
       expect(typeof effectId).toBe('string')
 
-      const outcomes = readSavingThrowOutcomes(formRef.current!.getValues('traits.0.save.outcomes'))
+      const outcomes = readSavingThrowOutcomes(
+        formRef.current!.getValues('traits.0.resolution.outcomes'),
+      )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       const success = outcomes.find((outcome) => outcome.result === 'successful-save')
       expect(failed?.effects).toEqual([{ kind: 'effect-reference', effectId, amount: 'full' }])
@@ -312,7 +314,7 @@ describe('death burst trait save disclosure', () => {
       {
         id: 'burst',
         definitionId: 'death-burst',
-        save: savingThrowResolutionDraftSchema.parse({
+        resolution: savingThrowResolutionDraftSchema.parse({
           selectionMode: 'self',
           method: {
             kind: 'saving-throw',
@@ -372,7 +374,7 @@ describe('death burst trait save disclosure', () => {
     })
     expect(screen.queryByRole('button', { name: 'Add saving throw' })).not.toBeInTheDocument()
     expect(screen.getByRole('group', { name: /Saving throw/i })).toBeInTheDocument()
-    expect(formRef.current?.getValues('traits.0.save')).toMatchObject({
+    expect(formRef.current?.getValues('traits.0.resolution')).toMatchObject({
       selectionMode: 'self',
       areaOfEffect: { shape: 'emanation' },
       method: { kind: 'saving-throw' },
@@ -385,7 +387,7 @@ describe('death burst trait save disclosure', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remove saving throw' }))
     await waitFor(() => {
-      expect(formRef.current?.getValues('traits.0.save')).toBeUndefined()
+      expect(formRef.current?.getValues('traits.0.resolution')).toBeUndefined()
     })
 
     const withoutSaveDefaults = formRef.current!.getValues()
@@ -394,7 +396,7 @@ describe('death burst trait save disclosure', () => {
     })
     expect(screen.getByRole('button', { name: 'Add saving throw' })).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: /Saving throw/i })).not.toBeInTheDocument()
-    expect(formRef.current?.getValues('traits.0.save')).toBeUndefined()
+    expect(formRef.current?.getValues('traits.0.resolution')).toBeUndefined()
   })
 
   it('scopes failed-save damage to the death burst row when another trait is present', async () => {
@@ -412,7 +414,9 @@ describe('death burst trait save disclosure', () => {
       expect(formRef.current?.getValues('save')).toBeUndefined()
       const burstIndex = deathBurstTraitIndex(formRef.current!)
       expect(burstIndex).toBeGreaterThanOrEqual(0)
-      const library = formRef.current?.getValues(`traits.${burstIndex}.save.effects`) as unknown[]
+      const library = formRef.current?.getValues(
+        `traits.${burstIndex}.resolution.effects`,
+      ) as unknown[]
       expect(library).toHaveLength(1)
       const effectId = (library[0] as { id?: string }).id
       expect(typeof effectId).toBe('string')
@@ -420,11 +424,11 @@ describe('death burst trait save disclosure', () => {
       const traits = formRef.current!.getValues('traits') ?? []
       const otherTraits = traits.filter((_, index) => index !== burstIndex)
       for (const row of otherTraits) {
-        expect(row).not.toHaveProperty('save')
+        expect(row).not.toHaveProperty('resolution')
       }
 
       const outcomes = readSavingThrowOutcomes(
-        formRef.current!.getValues(`traits.${burstIndex}.save.outcomes`),
+        formRef.current!.getValues(`traits.${burstIndex}.resolution.outcomes`),
       )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       const success = outcomes.find((outcome) => outcome.result === 'successful-save')
@@ -469,13 +473,15 @@ describe('death burst trait save disclosure', () => {
       const burstIndex = deathBurstTraitIndex(formRef.current!)
       expect(burstIndex).toBe(1)
 
-      const library = formRef.current?.getValues('traits.1.save.effects') as unknown[]
+      const library = formRef.current?.getValues('traits.1.resolution.effects') as unknown[]
       expect(library).toHaveLength(1)
       const effectId = (library[0] as { id?: string }).id
       expect(typeof effectId).toBe('string')
-      expect(formRef.current?.getValues('traits.0.save')).toBeUndefined()
+      expect(formRef.current?.getValues('traits.0.resolution')).toBeUndefined()
 
-      const outcomes = readSavingThrowOutcomes(formRef.current!.getValues('traits.1.save.outcomes'))
+      const outcomes = readSavingThrowOutcomes(
+        formRef.current!.getValues('traits.1.resolution.outcomes'),
+      )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       const success = outcomes.find((outcome) => outcome.result === 'successful-save')
       expect(failed?.effects).toEqual([{ kind: 'effect-reference', effectId, amount: 'full' }])
@@ -494,7 +500,7 @@ describe('death burst trait save disclosure', () => {
 
     let effectId: string | undefined
     await waitFor(() => {
-      const library = formRef.current?.getValues('traits.0.save.effects') as unknown[]
+      const library = formRef.current?.getValues('traits.0.resolution.effects') as unknown[]
       expect(library).toHaveLength(1)
       effectId = (library[0] as { id?: string }).id
       expect(typeof effectId).toBe('string')
@@ -506,10 +512,12 @@ describe('death burst trait save disclosure', () => {
     await user.click(within(failedGroup).getByRole('button', { name: /^Remove Damage/i }))
 
     await waitFor(() => {
-      const library = formRef.current?.getValues('traits.0.save.effects') as unknown[]
+      const library = formRef.current?.getValues('traits.0.resolution.effects') as unknown[]
       expect(library).toHaveLength(0)
 
-      const outcomes = readSavingThrowOutcomes(formRef.current!.getValues('traits.0.save.outcomes'))
+      const outcomes = readSavingThrowOutcomes(
+        formRef.current!.getValues('traits.0.resolution.outcomes'),
+      )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       const success = outcomes.find((outcome) => outcome.result === 'successful-save')
       expect(failed?.effects).toEqual([])
@@ -533,7 +541,7 @@ describe('death burst structured save mechanics (Phase 7)', () => {
     const areaFromSelfGroup = screen.getByRole('group', { name: /Area from self/i })
     expect(within(areaFromSelfGroup).getByRole('combobox', { name: 'Shape' })).toBeInTheDocument()
 
-    const area = formRef.current?.getValues('traits.0.save.areaOfEffect') as {
+    const area = formRef.current?.getValues('traits.0.resolution.areaOfEffect') as {
       shape?: string
       radius?: { value?: number; unit?: string }
     }
@@ -638,7 +646,7 @@ describe('death burst structured save mechanics (Phase 7)', () => {
 
     await chooseAreaDistance(user, 'Radius', AREA_GEOMETRY_DISTANCE_FEET[2]!)
     await waitFor(() => {
-      expect(formRef.current?.getValues('traits.0.save.areaOfEffect')).toMatchObject({
+      expect(formRef.current?.getValues('traits.0.resolution.areaOfEffect')).toMatchObject({
         shape: 'emanation',
         radius: { value: AREA_GEOMETRY_DISTANCE_FEET[2], unit: 'ft' },
       })
@@ -658,7 +666,7 @@ describe('death burst structured save mechanics (Phase 7)', () => {
     await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL }))
     expect(secondFailureGroup()).toBeInTheDocument()
 
-    const outcomesPath = traitSavePath(0, TRAIT_PRESET_SAVE_OUTCOMES_PATH)
+    const outcomesPath = traitResolutionPath(0, TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH)
     act(() => {
       const form = formRef.current!
       const outcomes = readSavingThrowOutcomes(form.getValues(outcomesPath))
@@ -669,7 +677,7 @@ describe('death burst structured save mechanics (Phase 7)', () => {
           secondFailure: { effects: [{ kind: 'note', description: 'Second failure note' }] },
         }),
       )
-      form.setValue(traitSavePath(0, TRAIT_PRESET_SAVE_SECOND_FAILURE_EFFECTS_PATH), [
+      form.setValue(traitResolutionPath(0, TRAIT_PRESET_RESOLUTION_SECOND_FAILURE_EFFECTS_PATH), [
         { kind: 'note', description: 'Second failure note' },
       ])
     })
@@ -680,15 +688,17 @@ describe('death burst structured save mechanics (Phase 7)', () => {
 
     await waitFor(() => {
       const outcomes = readSavingThrowOutcomes(
-        formRef.current!.getValues(traitSavePath(0, TRAIT_PRESET_SAVE_OUTCOMES_PATH)),
+        formRef.current!.getValues(traitResolutionPath(0, TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH)),
       )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       expect(failed?.repeatSave).toBeUndefined()
       expect(
-        formRef.current?.getValues(traitSavePath(0, TRAIT_PRESET_SAVE_REPEAT_PATH)),
+        formRef.current?.getValues(traitResolutionPath(0, TRAIT_PRESET_RESOLUTION_REPEAT_PATH)),
       ).toBeUndefined()
       expect(
-        formRef.current?.getValues(traitSavePath(0, TRAIT_PRESET_SAVE_SECOND_FAILURE_EFFECTS_PATH)),
+        formRef.current?.getValues(
+          traitResolutionPath(0, TRAIT_PRESET_RESOLUTION_SECOND_FAILURE_EFFECTS_PATH),
+        ),
       ).toBeUndefined()
 
       expect(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL })).toBeVisible()

@@ -9,18 +9,18 @@ registerSaveMechanicalDescriptors()
 
 import { registerSaveMechanicalDescriptor } from './save-mechanical-descriptor'
 import {
-  deathBurstSaveTargetingBinding,
+  deathBurstResolutionTargetingBinding,
   monsterSaveTargetingBinding,
 } from './save-targeting-binding'
 
 describe('save targeting binding', () => {
-  it('returns trait area-from-self bindings with save prefix and creature subject', () => {
-    const binding = deathBurstSaveTargetingBinding()
+  it('returns trait area-from-self bindings with resolution prefix and creature subject', () => {
+    const binding = deathBurstResolutionTargetingBinding()
     expect(binding).toMatchObject({
-      prefix: 'save',
+      prefix: 'resolution',
       areaMode: 'areaFromSelf',
       subjectNoun: 'creature',
-      requirementPaths: ['save.occupantRequirements'],
+      requirementPaths: ['resolution.occupantRequirements'],
       schemaPaths: expect.arrayContaining(['areaOfEffect', 'occupantRequirements']),
     })
   })

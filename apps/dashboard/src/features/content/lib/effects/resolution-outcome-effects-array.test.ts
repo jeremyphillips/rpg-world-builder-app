@@ -10,11 +10,11 @@ describe('scopedOutcomeLibraryPath', () => {
   it('prefixes row-relative libraries under embedded trait save rows', () => {
     expect(
       scopedOutcomeLibraryPath(
-        'traits.0.save.outcomes.0.effects.0',
-        'save.effects',
-        'save.outcomes.0.effects',
+        'traits.0.resolution.outcomes.0.effects.0',
+        'resolution.effects',
+        'resolution.outcomes.0.effects',
       ),
-    ).toBe('traits.0.save.effects')
+    ).toBe('traits.0.resolution.effects')
   })
 
   it('leaves absolute monster save library paths unchanged', () => {

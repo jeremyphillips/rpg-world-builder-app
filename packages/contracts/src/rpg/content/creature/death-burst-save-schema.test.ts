@@ -20,12 +20,12 @@ type DeathBurstPublish = z.infer<typeof deathBurstSchema>
 
 registerSaveMechanicalDescriptors()
 
-describe('death burst envelope save', () => {
-  it('rejects legacy bare dc save bodies at publish', () => {
+describe('death burst envelope resolution', () => {
+  it('rejects legacy bare dc resolution bodies at publish', () => {
     const legacy = {
       id: 'burst',
       definitionId: 'death-burst' as const,
-      save: {
+      resolution: {
         saveAbility: 'dex',
         dc: 11,
         areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
@@ -69,8 +69,8 @@ describe('death burst envelope save', () => {
       id: 'burst',
       definitionId: 'death-burst' as const,
       ...defaults,
-      save: {
-        ...(defaults && typeof defaults.save === 'object' ? defaults.save : {}),
+      resolution: {
+        ...(defaults && typeof defaults.resolution === 'object' ? defaults.resolution : {}),
         effects: [{ id: effectId, kind: 'damage', roll: { dice: { count: 1, faces: 6 } } }],
         outcomes: [
           {
@@ -89,7 +89,7 @@ describe('death burst envelope save', () => {
     expect(classifyMonsterTraitDraftRow(row).status).toBe('facing')
   })
 
-  it('reports death-burst targeting violations on save paths at publish', () => {
+  it('reports death-burst targeting violations on resolution paths at publish', () => {
     const parsed = createMonsterInputSchema.safeParse({
       slug: 'burst-targeting',
       ...MONSTER_TEST_BODY,
@@ -97,7 +97,7 @@ describe('death burst envelope save', () => {
         {
           id: 'burst',
           definitionId: 'death-burst' as const,
-          save: {
+          resolution: {
             selectionMode: 'targets' as const,
             target: {
               count: 1,
@@ -135,26 +135,28 @@ describe('death burst envelope save', () => {
     expect(parsed.success).toBe(false)
     if (parsed.success) return
     expect(
-      parsed.error.issues.some((issue) => issue.path.join('.') === 'traits.0.save.selectionMode'),
+      parsed.error.issues.some(
+        (issue) => issue.path.join('.') === 'traits.0.resolution.selectionMode',
+      ),
     ).toBe(true)
     expect(
-      parsed.error.issues.every((issue) => !issue.path.join('.').includes('save.resolution')),
+      parsed.error.issues.every((issue) => !issue.path.join('.').includes('resolution.resolution')),
     ).toBe(true)
   })
 
-  it('registers death-burst draft save effects for overlay identity edits', () => {
+  it('registers death-burst draft resolution effects for overlay identity edits', () => {
     const compiled = compileOverlayPolicy(monsterBodyDraftSchema)
     expect(compiled.ok).toBe(true)
     if (!compiled.ok) return
     const collections = collectSchemaCollections(monsterBodyDraftSchema)
     expect(collections.map((entry) => entry.path)).toContain(
-      'traits[]{definitionId=death-burst}.save.effects',
+      'traits[]{definitionId=death-burst}.resolution.effects',
     )
   })
 
   it('does not assign legacy bare dc shapes at the type level', () => {
     expectTypeOf<{ saveAbility: 'dex'; dc: number }>().not.toMatchTypeOf<
-      NonNullable<DeathBurstPublish['save']>
+      NonNullable<DeathBurstPublish['resolution']>
     >()
   })
 })

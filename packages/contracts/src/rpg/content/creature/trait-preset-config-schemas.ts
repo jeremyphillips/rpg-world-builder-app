@@ -19,7 +19,10 @@ import {
   fearAuraLockedSaveMethodPublishSchema,
 } from '../lib/saving-throw/locked-sentence-save-method-schema'
 import { refineSaveHostConstraints } from '../lib/resolution/save-host-constraints'
-import { deathBurstSaveDraftSchema, deathBurstSavePublishSchema } from './death-burst-save-schema'
+import {
+  savingThrowResolutionDraftSchema,
+  savingThrowResolutionSchema,
+} from '../lib/resolution/schema'
 import {
   CREATURE_TRAIT_DURATION_MINUTE_MAX,
   CREATURE_TRAIT_DURATION_UNITS,
@@ -379,21 +382,21 @@ export const deathBurstSchema = z
   .object({
     ...idField,
     definitionId: z.literal('death-burst'),
-    save: deathBurstSavePublishSchema.optional(),
+    resolution: savingThrowResolutionSchema.optional(),
     ...traitPresetMechanicalIdentityFields,
     ...entryProvenanceField,
   })
   .superRefine((row, ctx) => {
-    if (row.save !== undefined) {
+    if (row.resolution !== undefined) {
       refineSaveHostConstraints(
         {
           namespace: 'creature-trait',
           definitionId: 'death-burst',
           familyId: 'death-burst',
-          resolution: row.save,
+          resolution: row.resolution,
         },
         ctx,
-        ['save'],
+        ['resolution'],
       )
     }
   })
@@ -401,7 +404,7 @@ export const deathBurstSchema = z
 export const deathBurstDraftSchema = z.object({
   ...idField,
   definitionId: z.literal('death-burst'),
-  save: deathBurstSaveDraftSchema.optional(),
+  resolution: savingThrowResolutionDraftSchema.optional(),
   ...traitPresetMechanicalIdentityFields,
   ...entryProvenanceField,
 })

@@ -3454,7 +3454,7 @@
               "const": "death-burst",
               "description": "death-burst"
             },
-            "save": {
+            "resolution": {
               "$ref": "#/definitions/__schema167"
             },
             "familyId": {

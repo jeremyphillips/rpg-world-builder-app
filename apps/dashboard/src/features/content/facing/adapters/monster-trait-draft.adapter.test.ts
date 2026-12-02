@@ -35,7 +35,7 @@ const CONFIGURABLE_TRAIT_PREVIEW_FILLERS: Partial<Record<string, Record<string, 
   stench: { radius: 10 },
   'difficult-terrain-aura': { emanationFeet: 10 },
   'death-burst': {
-    save: {
+    resolution: {
       selectionMode: 'self',
       method: {
         kind: 'saving-throw',
@@ -161,7 +161,7 @@ describe('adaptMonsterTraitDraftRow', () => {
     const row = {
       id: 'burst',
       definitionId: 'death-burst' as const,
-      save: {
+      resolution: {
         selectionMode: 'self',
         method: {
           kind: 'saving-throw',
@@ -196,7 +196,7 @@ describe('adaptMonsterTraitDraftRow', () => {
       id: 'burst',
       definitionId: 'death-burst' as const,
       familyId: 'death-burst',
-      save: {
+      resolution: {
         selectionMode: 'self',
         areaOfEffect: {
           shape: 'emanation',
@@ -225,7 +225,7 @@ describe('adaptMonsterTraitDraftRow', () => {
     const row = {
       id: 'burst',
       definitionId: 'death-burst' as const,
-      save: {
+      resolution: {
         selectionMode: 'self',
         effects: [],
         outcomes: [

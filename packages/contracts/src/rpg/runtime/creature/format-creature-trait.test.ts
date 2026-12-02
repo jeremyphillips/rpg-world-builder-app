@@ -100,7 +100,7 @@ describe('formatCreatureTrait', () => {
         trait: {
           definitionId: 'death-burst',
           nameOverride: 'Death Throes',
-          save: {
+          resolution: {
             selectionMode: 'self',
             method: {
               kind: 'saving-throw',
