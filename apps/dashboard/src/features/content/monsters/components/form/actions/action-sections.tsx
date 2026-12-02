@@ -14,7 +14,10 @@ import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form
 import { MasterDetailDeleteDialog } from '../../../../components/master-detail/master-detail-delete-dialog'
 import { MasterDetailGrid } from '../../../../components/master-detail/master-detail-grid'
 import { MasterDetailListPanel } from '../../../../components/master-detail/master-detail-list-panel'
-import { masterDetailItemNounLabel } from '../../../../lib/master-detail/master-detail-constants'
+import {
+  masterDetailItemFieldNoun,
+  masterDetailItemNounLabel,
+} from '../../../../lib/master-detail/master-detail-constants'
 import { countMasterDetailRowsWithIssues } from '../../../../lib/master-detail/master-detail-row-validation'
 import { assignMasterDetailSectionLabels } from '../../../../lib/master-detail/assign-master-detail-section-labels'
 import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/build-embedded-master-detail-rows'
@@ -144,6 +147,7 @@ function buildMonsterActionAcquisition({
   return {
     label: MONSTER_ADD_LABEL,
     supportingWrap: true,
+    searchNoun: masterDetailItemFieldNoun(MONSTER_ACTION_ITEM_NOUN),
     groups,
     items,
     onSelectItem: (id: string) => {

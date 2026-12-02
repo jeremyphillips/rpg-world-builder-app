@@ -43,8 +43,6 @@ export interface MasterDetailItemMeta {
    * Detail caption only, and only when `groups.length > 1` for that panel.
    */
   sectionId?: string
-  /** @deprecated Set only by legacy paths; stripped by `assignMasterDetailSectionLabels`. */
-  sectionLabel?: string
   /** Content key that selects how `captionFacts` format (from embedded list dispatch). */
   captionContentKey?: ContentRowIdentityKey
   /** Structured caption payload — not preformatted strings. */
@@ -75,7 +73,7 @@ function resolveMasterDetailSectionCaption(meta: MasterDetailItemMeta): string |
   ) {
     return monsterActionSectionHeading(meta.sectionId)
   }
-  return meta.sectionLabel
+  return undefined
 }
 
 function classFeatureClassification(kind: ClassFeatureKind | undefined): string | undefined {

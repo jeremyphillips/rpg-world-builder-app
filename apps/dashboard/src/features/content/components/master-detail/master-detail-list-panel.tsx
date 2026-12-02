@@ -39,9 +39,10 @@ import {
 export type { MasterDetailItemMeta, MasterDetailListItem }
 
 export type MasterDetailAcquisition = Pick<
-  ButtonDropdownProps,
-  'label' | 'groups' | 'items' | 'onSelectItem' | 'searchNoun' | 'supportingWrap'
->
+  ButtonDropdownSearchableProps,
+  'label' | 'groups' | 'items' | 'onSelectItem' | 'supportingWrap'
+> &
+  Partial<Pick<ButtonDropdownSearchableProps, 'searchNoun'>>
 
 function buttonDropdownAcquisitionProps(
   itemNoun: MasterDetailItemNounTerm,

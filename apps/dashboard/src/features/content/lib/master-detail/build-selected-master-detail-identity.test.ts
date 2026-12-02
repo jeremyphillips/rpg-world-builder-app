@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { buildSelectedMasterDetailIdentity } from './build-selected-master-detail-identity'
-import { defineMasterDetailItemNoun } from './master-detail-item-noun'
-
-const itemNoun = defineMasterDetailItemNoun({
-  label: 'Trait',
-  singular: 'Trait',
-  plural: 'Traits',
-})
 
 describe('buildSelectedMasterDetailIdentity', () => {
   it('attaches acquisition initialEdit only for a newly added empty authored row', () => {

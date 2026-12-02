@@ -18,7 +18,6 @@ import {
   createHeritageOptionCampaignAccessDefaults,
   type TraitRowForm,
 } from './species-trait-form-schema'
-import { traitItemTitle } from './species-trait-form-fields'
 import type { HeritageOptionRowForm } from './species-heritage-form-fields'
 
 export function createTraitRowDefaultValues(): TraitRowForm {
@@ -186,13 +185,19 @@ export function traitFromFormRow(row: TraitRowForm & { id: string }): SpeciesBod
   return customTraitFromFormRow(row, available)
 }
 
+function traitRowIdSeed(row: TraitRowForm, index: number): string {
+  const stableId = row.id?.trim()
+  if (stableId) return stableId
+  return `trait-row-${index}`
+}
+
 /** Id-seed only for `applyStableIdsForTraitRows`; never surfaces as display title. */
 export function traitRowNameForIdAssignment(row: TraitRowForm, index: number): string {
   if (row.kind === 'save') {
     return row.name?.trim() ?? ''
   }
   if (row.kind === 'grant' || row.kind === 'template') {
-    return row.nameOverride?.trim() || traitItemTitle(row, index)
+    return row.nameOverride?.trim() || traitRowIdSeed(row, index)
   }
   return row.name?.trim() ?? ''
 }

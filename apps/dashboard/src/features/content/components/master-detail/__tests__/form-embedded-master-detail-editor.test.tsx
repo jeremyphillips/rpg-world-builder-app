@@ -124,7 +124,7 @@ describe('FormEmbeddedMasterDetailEditor', () => {
     }
 
     function DefaultsShell() {
-      const itemFields = [{ type: 'text', name: 'name', label: 'Name' }]
+      const itemFields = [{ type: 'text' as const, name: 'name', label: 'Name' }]
       return (
         <TestFormShell defaultValues={{ traits: [] }}>
           <FormEmbeddedMasterDetailEditor

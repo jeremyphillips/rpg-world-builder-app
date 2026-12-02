@@ -84,6 +84,7 @@ export function buildEmbeddedMasterDetailRows({
   systemOriginRowIds,
   resolveRowReasons,
 }: BuildEmbeddedMasterDetailRowsParams): EmbeddedMasterDetailRow[] {
+  void itemNoun
   return fields.map((field, formIndex) => {
     const row = rowsSnapshot[formIndex]
     const listDisplay = resolveListDisplay({

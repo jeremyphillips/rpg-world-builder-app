@@ -22,8 +22,6 @@ interface MasterDetailItemMeta {
   provenance: 'system' | 'homebrew'
   persistence: 'new' | 'persisted'
   sectionId?: string
-  /** @deprecated Legacy only; stripped when section labels are reassigned. */
-  sectionLabel?: string
   captionContentKey?: ContentRowIdentityKey
   captionFacts?: MasterDetailCaptionFacts
 }
@@ -67,7 +65,7 @@ projectMasterDetailCaption(meta, defaultName?: string): {
 
 `assignMasterDetailSectionLabels` copies the owning group's `id` onto `meta.sectionId` when the panel passes **more than one** configured group (empty groups still count). When `groups.length <= 1`, section fields are stripped.
 
-For `monster-actions`, `projectMasterDetailCaption` resolves `sectionId` through `monsterActionSectionHeading`. Other editors may still supply deprecated `sectionLabel` until migrated.
+For `monster-actions`, `projectMasterDetailCaption` resolves `sectionId` through `monsterActionSectionHeading`. Empty configured groups still count toward multi-section detail captions.
 
 Navigation captions never include section text.
 
@@ -85,13 +83,16 @@ Must not surface unresolved labels, pending empty defaults, System, Homebrew, or
 
 Display titles always flow through `resolveMasterDetailRowTitle` → `projectContentRowDisplayTitle`. List row `title` from `resolveEmbeddedListDisplay` is already display-ready (`pipelineTitle: true`).
 
-| `ResolvedDisplayName.source`                                        | Display title                                                 |
-| ------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `incomplete`                                                        | `Unnamed <itemNoun>`                                          |
-| `unresolved-reference`                                              | `MONSTER_ACTION_UNRESOLVED_REFERENCE`                         |
-| `unresolved-definition` / `unresolved-preset` / `unresolved-family` | Registry `defaultLabel`                                       |
-| `pending-reference`                                                 | `''`                                                          |
-| Resolved sources                                                    | Trimmed `name`, else `defaultName`, else `Unnamed <itemNoun>` |
+| `ResolvedDisplayName.source`                                        | Display title                                                                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `incomplete`                                                        | `Unnamed <itemNoun>`                                                                              |
+| `unresolved-reference`                                              | `MONSTER_ACTION_UNRESOLVED_REFERENCE`                                                             |
+| `unresolved-definition` / `unresolved-preset` / `unresolved-family` | Registry `defaultLabel`                                                                           |
+| `pending-reference`                                                 | `''`                                                                                              |
+| Resolved sources                                                    | Trimmed `name`, else `defaultName`, else `Unnamed <itemNoun>`                                     |
+| `override`                                                          | Trimmed `name`; detail `defaultName` via `resolveAuthoredOverrideDisplayName` in `@rpg/contracts` |
+
+Override rows bind stored names in the dashboard through `resolveContentRowIdentity` → `resolveAuthoredOverrideDisplayName` when the author keeps a derived default while storing a different name. Do not call `resolvedDisplayName()` outside contracts package boundaries (ESLint `dashboardResolvedDisplayNameConstructorGuard`).
 
 Ordinal fallbacks (`Trait N`, kind labels as stored names) are not used. Multiattack and reference selectors use the same `resolveMasterDetailRowTitle` path as the embedded editor.
 

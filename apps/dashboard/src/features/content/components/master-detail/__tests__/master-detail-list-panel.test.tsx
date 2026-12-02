@@ -74,7 +74,13 @@ describe('MasterDetailListPanel', () => {
     render(
       <MasterDetailListPanel
         {...baseProps()}
-        acquisition={{ label: 'Custom add', groups: [], items: [], onSelectItem: vi.fn() }}
+        acquisition={{
+          label: 'Custom add',
+          groups: [],
+          items: [],
+          supportingWrap: false,
+          onSelectItem: vi.fn(),
+        }}
       />,
     )
 
@@ -91,6 +97,7 @@ describe('MasterDetailListPanel', () => {
           label: 'Add',
           groups: [],
           items: [{ id: 'custom', label: 'Custom feature' }],
+          supportingWrap: false,
           onSelectItem: vi.fn(),
         }}
       />,

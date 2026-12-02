@@ -8,8 +8,8 @@ export type MasterDetailSectionGroup = {
 }
 
 function omitSectionFromMeta(item: MasterDetailListItem): MasterDetailListItem {
-  if (!item.meta?.sectionId && !item.meta?.sectionLabel) return item
-  const { sectionId: _sectionId, sectionLabel: _sectionLabel, ...meta } = item.meta
+  if (!item.meta?.sectionId) return item
+  const { sectionId: _sectionId, ...meta } = item.meta
   return { ...item, meta }
 }
 
@@ -36,7 +36,7 @@ export function assignMasterDetailSectionLabels(
     if (!sectionId) {
       return { ...row, item: omitSectionFromMeta(row.item) }
     }
-    if (row.item.meta?.sectionId === sectionId && !row.item.meta?.sectionLabel) return row
+    if (row.item.meta?.sectionId === sectionId) return row
     const baseMeta = omitSectionFromMeta(row.item).meta ?? {
       provenance: 'homebrew' as const,
       persistence: 'new' as const,

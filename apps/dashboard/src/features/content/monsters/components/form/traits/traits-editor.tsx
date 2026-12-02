@@ -8,6 +8,7 @@ import {
   creatureTraitTemplateRow,
 } from '../../../../lib/creature-traits/creature-trait-add-menu'
 import { FormEmbeddedMasterDetailEditor } from '../../../../components/master-detail/form-embedded-master-detail-editor'
+import { masterDetailItemFieldNoun } from '../../../../lib/master-detail/master-detail-constants'
 import { useMasterDetailArray } from '../../../../lib/master-detail/use-master-detail-array'
 import { createMonsterRowId } from '../../../lib/monster-row-id'
 import {
@@ -131,8 +132,9 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
         label: MONSTER_ADD_LABEL,
         groups: MONSTER_TRAIT_ACQUISITION_GROUPS,
         supportingWrap: true,
+        searchNoun: masterDetailItemFieldNoun(MONSTER_TRAIT_ITEM_NOUN),
         items,
-        onSelectItem: (id) => {
+        onSelectItem: (id: string) => {
           if (id.startsWith('template:')) {
             const templateId = id.slice('template:'.length)
             editor.appendRow(creatureTraitTemplateRow(templateId, createMonsterRowId()))

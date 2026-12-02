@@ -1,5 +1,7 @@
+import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
+import { resolveContentRowIdentity } from '../../../facing/resolve-content-row-identity'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { resolveMasterDetailRowTitle } from '../../../lib/master-detail/master-detail-row-title'
 import { MONSTER_ACTION_ITEM_NOUN } from '../monster-form-labels'
@@ -171,6 +173,60 @@ describe('monsterActionRowDisplayTitles', () => {
         resetLabel: 'Use default name',
       },
     })
+  })
+
+  it('projects unresolved reference for a weapon missing its equipment entry', () => {
+    const rows = [
+      { id: 'sword', kind: 'weapon', equipmentEntryId: 'missing-entry' },
+    ] as MonsterActionDraftRow[]
+    const values = { equipment: [] } as unknown as MonsterFormValues
+    expect(resolveActionTitle({ action: rows[0]!, sectionRows: rows, values }).displayTitle).toBe(
+      MONSTER_ACTION_UNRESOLVED_REFERENCE,
+    )
+    expect(
+      resolveActionTitle({ action: rows[0]!, sectionRows: rows, values }).displayTitle,
+    ).not.toBe('Unnamed Action')
+  })
+
+  it('binds pending-reference for a weapon row when equipment catalog is not ready', () => {
+    const pendingCtx = { equipmentCatalogStatus: 'pending' } as ContentFormCtx
+    const row = {
+      id: 'longsword',
+      kind: 'weapon',
+      equipmentEntryId: 'entry-1',
+    } as MonsterActionDraftRow
+    const binding = resolveContentRowIdentity({
+      contentKey: 'monster-actions',
+      row,
+      index: 0,
+      rows: [row],
+      itemNoun: MONSTER_ACTION_ITEM_NOUN,
+      env: {
+        ctx: pendingCtx,
+        values: {
+          equipment: [{ entryId: 'entry-1', equipmentId: 'srd:longsword' }],
+        } as MonsterFormValues,
+      },
+    })
+    expect(binding.identity.source).toBe('pending-reference')
+    const values = {
+      actions: [row],
+      equipment: [{ entryId: 'entry-1', equipmentId: 'srd:longsword' }],
+    } as MonsterFormValues
+    expect(
+      resolveMasterDetailRowTitle(
+        createMonsterActionRowTitleConfig({ section: 'actions', values, ctx: pendingCtx }),
+        {
+          row,
+          rows: [row],
+          index: 0,
+          fieldId: row.id,
+          lastAddedFieldId: null,
+          itemNoun: MONSTER_ACTION_ITEM_NOUN,
+          rowReady: true,
+        },
+      ).displayTitle,
+    ).not.toBe('Unnamed Action')
   })
 
   it('projects Unnamed Action for untitled standalone spell rows', () => {

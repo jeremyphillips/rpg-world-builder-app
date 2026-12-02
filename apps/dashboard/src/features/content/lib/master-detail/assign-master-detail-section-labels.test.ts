@@ -4,7 +4,7 @@ import type { EmbeddedMasterDetailRow } from './build-embedded-master-detail-row
 import { buildMasterDetailAvailabilityPresentation } from './master-detail-availability.types'
 import { assignMasterDetailSectionLabels } from './assign-master-detail-section-labels'
 
-function sampleRow(id: string, sectionId?: string, sectionLabel?: string): EmbeddedMasterDetailRow {
+function sampleRow(id: string, sectionId?: string): EmbeddedMasterDetailRow {
   return {
     fieldId: `field-${id}`,
     formIndex: 0,
@@ -17,7 +17,6 @@ function sampleRow(id: string, sectionId?: string, sectionLabel?: string): Embed
         captionContentKey: 'monster-actions',
         captionFacts: { kind: 'custom' },
         ...(sectionId ? { sectionId } : {}),
-        ...(sectionLabel ? { sectionLabel } : {}),
       },
       deletable: true,
       issueCount: 0,
@@ -35,16 +34,15 @@ describe('assignMasterDetailSectionLabels', () => {
 
   it('strips section ids when only one group is configured', () => {
     const [labeled] = assignMasterDetailSectionLabels(
-      [sampleRow('a', 'reactions', 'Reactions')],
+      [sampleRow('a', 'reactions')],
       [{ id: 'reactions', title: 'Reactions', items: [{ id: 'a' }] }],
     )
     expect(labeled?.item.meta?.sectionId).toBeUndefined()
-    expect(labeled?.item.meta?.sectionLabel).toBeUndefined()
   })
 
-  it('assigns section ids for multi-group panels and strips stale labels', () => {
+  it('assigns section ids for multi-group panels', () => {
     const [labeled] = assignMasterDetailSectionLabels(
-      [sampleRow('parry', 'actions', 'Actions')],
+      [sampleRow('parry', 'actions')],
       [
         { id: 'actions', title: 'Actions', items: [] },
         { id: 'reactions', title: 'Reactions', items: [{ id: 'parry' }] },
@@ -53,7 +51,19 @@ describe('assignMasterDetailSectionLabels', () => {
     expect(labeled?.item.meta).toMatchObject({
       sectionId: 'reactions',
     })
-    expect(labeled?.item.meta?.sectionLabel).toBeUndefined()
+  })
+
+  it('still assigns reaction section when the actions group is empty', () => {
+    const rows = assignMasterDetailSectionLabels(
+      [sampleRow('shield-bash')],
+      [
+        { id: 'actions', title: 'Actions', items: [] },
+        { id: 'bonusActions', title: 'Bonus Actions', items: [] },
+        { id: 'reactions', title: 'Reactions', items: [{ id: 'shield-bash' }] },
+        { id: 'legendaryActions', title: 'Legendary Actions', items: [] },
+      ],
+    )
+    expect(rows[0]?.item.meta?.sectionId).toBe('reactions')
   })
 
   it('keeps configured groups with no items so empty sections still apply', () => {

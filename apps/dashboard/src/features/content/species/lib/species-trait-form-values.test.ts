@@ -11,6 +11,7 @@ import {
   traitToFormRow,
   traitsFromFormValues,
 } from './species-trait-form-values'
+import type { TraitRowForm } from './species-trait-form-schema'
 
 describe('createTraitRowDefaultValues', () => {
   it('seeds a complete custom row', () => {
@@ -119,6 +120,38 @@ describe('save trait form round-trip', () => {
 
     const rehydrated = traitToFormRow(traitFromFormRow({ ...persisted, id: 'heat' }))
     expect(rehydrated.resolution).toEqual(persisted.resolution)
+  })
+})
+
+describe('traitRowNameForIdAssignment', () => {
+  it('keeps empty custom trait names in saved JSON', () => {
+    const rows: TraitRowForm[] = [
+      {
+        kind: 'custom',
+        name: '',
+        description: '',
+        grants: [],
+        overrideDisplay: false,
+        available: true,
+      },
+      {
+        kind: 'custom',
+        name: '',
+        description: '',
+        grants: [],
+        overrideDisplay: false,
+        available: true,
+      },
+    ]
+    const saved = traitsFromFormValues(rows)
+    expect(saved).toHaveLength(2)
+    for (const trait of saved) {
+      expect(trait.kind).toBe('custom')
+      if (trait.kind === 'custom') {
+        expect(trait.name).toBe('')
+      }
+    }
+    expect(JSON.stringify(saved)).not.toMatch(/Trait \d/)
   })
 })
 

@@ -8,6 +8,9 @@ import { describe, expect, it, vi } from 'vitest'
 import type * as CharacterFeature from '@/features/character'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
+import { SHARED_OUTCOME_ADD_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
+import { masterDetailItemTitle } from '../../../../lib/master-detail/master-detail-constants'
+import { MONSTER_ACTION_ITEM_NOUN } from '../../../lib/monster-form-labels'
 import { monsterFormTestValues } from '../../../lib/monster-form-test-values'
 import {
   resolveMonsterCreateDefaultValues,
@@ -113,7 +116,7 @@ describe('MonsterActionSections', () => {
     expect(screen.getByRole('button', { name: 'Add to sequence' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Disrupt Life/ }))
-    await user.click(screen.getByRole('button', { name: /Add save outcome/i }))
+    await user.click(screen.getByRole('button', { name: SHARED_OUTCOME_ADD_LABEL }))
     expect(screen.getByRole('textbox', { name: 'Rules text' })).toBeInTheDocument()
     expect(formRef.current?.getValues('actions.1')).toMatchObject({ steps })
   })
@@ -124,6 +127,7 @@ describe('MonsterActionSections', () => {
 
     const addButtons = screen.getAllByRole('button', { name: 'Add' })
     await user.click(addButtons[0]!)
+    await user.click(await screen.findByRole('menuitem', { name: /^Natural Attack\b/ }))
     await user.click(await screen.findByRole('menuitem', { name: /^Claw\b/ }))
 
     expect(screen.getByRole('button', { current: true, name: /Claw/i })).toBeInTheDocument()
@@ -154,7 +158,10 @@ describe('MonsterActionSections', () => {
     await user.click(await screen.findByRole('menuitem', { name: /Custom action/i }))
 
     expect(
-      screen.getByRole('button', { current: true, name: /Custom action/i }),
+      screen.getByRole('button', {
+        current: true,
+        name: new RegExp(masterDetailItemTitle(undefined, MONSTER_ACTION_ITEM_NOUN), 'i'),
+      }),
     ).toBeInTheDocument()
   })
 

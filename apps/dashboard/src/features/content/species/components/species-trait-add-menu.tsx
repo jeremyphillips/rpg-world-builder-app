@@ -1,5 +1,7 @@
 import { SENSE_SET_ID } from '@rpg/contracts'
 import type { MasterDetailAcquisition } from '../../components/master-detail/master-detail-list-panel'
+import { masterDetailItemFieldNoun } from '../../lib/master-detail/master-detail-constants'
+import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../lib/species-trait-form-labels'
 
 import { buildLabelDescriptionActiveVocabulary, useVocabularySet } from '@/features/vocabulary'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
@@ -43,9 +45,10 @@ export function useSpeciesTraitAcquisition({
   return {
     label,
     supportingWrap: true,
+    searchNoun: masterDetailItemFieldNoun(TRAIT_MASTER_DETAIL_ITEM_NOUN),
     groups: [...SPECIES_TRAIT_ACQUISITION_GROUPS],
     items,
-    onSelectItem: (id) => {
+    onSelectItem: (id: string) => {
       const choice = parseSpeciesTraitAcquisitionId(id)
       if (choice) onAcquire(choice)
     },
