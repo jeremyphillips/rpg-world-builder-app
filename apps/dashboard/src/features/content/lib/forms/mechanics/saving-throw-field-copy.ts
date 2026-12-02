@@ -11,6 +11,7 @@ export const SAVING_THROW_CONFIGURATION_LEGEND = 'Save configuration'
 export const SAVING_THROW_ABILITY_LABEL = 'Target ability'
 export const SAVING_THROW_FIXED_DC_LABEL = 'Save DC'
 export const SAVING_THROW_DC_SOURCE_LABEL = 'DC source'
+export const SAVING_THROW_DC_ABILITY_LABEL = 'Ability'
 export const SAVING_THROW_ABILITY_HINT = 'The ability the target uses for the save.'
 export const SAVING_THROW_SPELLCASTING_HINT = 'Ability used to calculate the DC.'
 /** Legacy copy for docs referencing referenced spellcasting profiles. */

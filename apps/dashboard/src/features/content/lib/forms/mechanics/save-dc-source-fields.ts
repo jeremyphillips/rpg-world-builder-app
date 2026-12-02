@@ -5,7 +5,6 @@ import {
 } from '@rpg/contracts'
 import { combineFieldVisibilityAll, type FieldVisibility, type FormItem } from '@rpg/ui/form'
 
-import { MONSTER_SAVE_DC_ABILITY_LABEL } from '../../../monsters/lib/monster-form-labels'
 import type { AbilityReferencePreviewContext } from './ability-reference-form-slice'
 import type { AbilityReferencePolicy } from './compose-envelope-save-authoring-fields'
 import { abilityCalculationFields } from './ability-calculation-fields'
@@ -14,7 +13,10 @@ import {
   buildSaveMethodDcSourceKindOptions,
 } from './ability-source-kind-field'
 import { fixedSaveDcField, fixedSaveDcVisibleWhen } from './fixed-save-dc-field'
-import { SAVING_THROW_DC_SOURCE_LABEL } from './saving-throw-field-copy'
+import {
+  SAVING_THROW_DC_ABILITY_LABEL,
+  SAVING_THROW_DC_SOURCE_LABEL,
+} from './saving-throw-field-copy'
 
 function whenKindEquals(kindField: string, kind: SaveMethodDcSourceKind): FieldVisibility {
   return {
@@ -42,7 +44,7 @@ export function saveDcSourceFields(input: {
   previewContext?: AbilityReferencePreviewContext
 }): FormItem[] {
   const modes = input.modes ?? CREATURE_AUTHORING_DC_MODES
-  const abilityLabel = input.abilityLabel ?? MONSTER_SAVE_DC_ABILITY_LABEL
+  const abilityLabel = input.abilityLabel ?? SAVING_THROW_DC_ABILITY_LABEL
   const previewContext = input.previewContext ?? { kind: 'challenge-rating' }
   const kindField = `${input.methodPrefix}.dcSource.kind`
 

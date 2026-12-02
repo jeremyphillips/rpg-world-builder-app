@@ -11,6 +11,7 @@ const forbiddenImportPatterns = [
   /from\s+['"].*\/spell\/resolution\/progression/,
   /from\s+['"].*\/spell\/resolution\/application-pattern/,
   /from\s+['"].*\/spell\/resolution\/validation-input/,
+  /from\s+['"].*\/spell\/resolution\/vocab/,
 ] as const
 
 function collectSourceFiles(dir: string): string[] {

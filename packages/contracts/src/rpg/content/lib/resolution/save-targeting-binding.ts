@@ -10,7 +10,7 @@ import {
 const SAVE_TARGETING_BINDING = Symbol('SaveTargetingBinding')
 
 type SaveTargetingAreaMode = 'segmented' | 'areaFromSelf'
-type SaveTargetingPrefix = 'resolution' | 'save'
+type SaveTargetingPrefix = 'resolution'
 type SaveTargetingSubjectNoun = 'monster' | 'creature'
 
 type EnvelopeSavePublish = EffectResolution
@@ -81,11 +81,9 @@ export class SaveTargetingBinding {
   static fromDescriptor(descriptor: SaveMechanicalDescriptor): SaveTargetingBinding {
     const areaMode = descriptor.targeting === 'area-from-self' ? 'areaFromSelf' : 'segmented'
     const requirementPaths =
-      descriptor.bindingPrefix === 'save'
-        ? (['save.occupantRequirements'] as const)
-        : areaMode === 'areaFromSelf'
-          ? (['resolution.occupantRequirements'] as const)
-          : (['resolution.target.requirements', 'resolution.occupantRequirements'] as const)
+      areaMode === 'areaFromSelf'
+        ? (['resolution.occupantRequirements'] as const)
+        : (['resolution.target.requirements', 'resolution.occupantRequirements'] as const)
     return new SaveTargetingBinding({
       prefix: descriptor.bindingPrefix,
       areaMode,

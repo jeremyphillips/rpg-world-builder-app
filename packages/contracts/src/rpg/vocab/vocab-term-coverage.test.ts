@@ -9,12 +9,10 @@ import {
 import { PERSONAL_NAME_COMPONENT_TERM } from './personal-name-component'
 import { NAME_REGION_TERM } from '../../name-generator/region'
 import { NAME_SUBJECT_KIND_TERM } from '../../name-generator/subject-kind'
-import {
-  SPELL_APPLICATION_PATTERN_TERM,
-  SPELL_RESOLUTION_ATTACK_TYPE_TERM,
-} from '../content/spell/resolution/vocab'
+import { SPELL_APPLICATION_PATTERN_TERM } from '../content/spell/resolution/vocab'
 import {
   RESOLUTION_APPLICATION_AMOUNT_TERM,
+  RESOLUTION_ATTACK_TYPE_TERM,
   RESOLUTION_METHOD_KIND_TERM,
   RESOLUTION_OUTCOME_RESULT_TERM,
   RESOLUTION_REPEAT_SAVE_FAILURE_TIER_TERM,
@@ -177,6 +175,7 @@ const RPG_VOCAB_CLOSED_TERMS = [
   CREATURE_TRAIT_VOCABULARY_TERM,
   NATURAL_ATTACK_FORM_TERM,
   RESOLUTION_APPLICATION_AMOUNT_TERM,
+  RESOLUTION_ATTACK_TYPE_TERM,
   RESOLUTION_METHOD_KIND_TERM,
   RESOLUTION_OUTCOME_RESULT_TERM,
   RESOLUTION_REPEAT_SAVE_FAILURE_TIER_TERM,
@@ -234,7 +233,6 @@ const CONCEPT_ONLY_TERMS = [
 ] as const satisfies readonly VocabularyTerm[]
 
 const SPELL_RESOLUTION_TERMS = [
-  SPELL_RESOLUTION_ATTACK_TYPE_TERM,
   SPELL_APPLICATION_PATTERN_TERM,
 ] as const satisfies readonly VocabularyTerm[]
 
@@ -247,7 +245,7 @@ function expectVocabularyTerm(term: VocabularyTerm): void {
 
 describe('rpg/vocab term coverage', () => {
   it('defines closed vocab terms for every *_ENTRIES map', () => {
-    expect(RPG_VOCAB_CLOSED_TERMS).toHaveLength(70)
+    expect(RPG_VOCAB_CLOSED_TERMS).toHaveLength(71)
     for (const term of RPG_VOCAB_CLOSED_TERMS) {
       expectVocabularyTerm(term)
     }
@@ -299,7 +297,7 @@ describe('concept-only term coverage', () => {
 
 describe('spell resolution term coverage', () => {
   it('defines vocab terms for every *_ENTRIES map', () => {
-    expect(SPELL_RESOLUTION_TERMS).toHaveLength(2)
+    expect(SPELL_RESOLUTION_TERMS).toHaveLength(1)
     for (const term of SPELL_RESOLUTION_TERMS) {
       expectVocabularyTerm(term)
     }

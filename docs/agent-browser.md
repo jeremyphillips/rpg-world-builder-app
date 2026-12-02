@@ -55,6 +55,18 @@ pnpm --filter @rpg/dashboard exec vitest run \
 
 The test seeds session cookies through `/api/auth/csrf` + `/api/auth/login`, then drives Swarm edit on the proxy origin.
 
+## Spell resolution save (proxy browser)
+
+With `pnpm dev` on `:8080` and root `.env.local` (`DEV_AGENT_*`), run:
+
+```bash
+pnpm --filter @rpg/dashboard exec vitest run \
+  src/features/content/spells/lib/statistics/spell-form-validation-proxy.browser.test.ts \
+  --testTimeout=180000 --hookTimeout=120000
+```
+
+The test opens Sacred Flame (`srd-cc-5.2.1:sacred-flame`) on the campaign spell edit route, asserts structured saving-throw authoring chrome on the Resolution tab, and polls live preview / player-facing copy for save and DC signals.
+
 ## Login flow (browser)
 
 1. Open `http://localhost:8080/login`.

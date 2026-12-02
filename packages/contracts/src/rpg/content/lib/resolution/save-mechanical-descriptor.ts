@@ -6,7 +6,7 @@ export const CREATURE_AUTHORING_DC_MODES = [
   'ability',
 ] as const satisfies readonly SaveMethodDcSourceKind[]
 
-export type SaveMechanicalPresentation = 'envelope' | 'prose' | 'locked-sentence'
+export type SaveMechanicalPresentation = 'envelope' | 'locked-sentence'
 
 export type SaveMechanicalTargeting = 'segmented' | 'area-from-self'
 
@@ -18,7 +18,7 @@ export type SaveMechanicalDescriptor = {
   readonly presentation: SaveMechanicalPresentation
   readonly targeting: SaveMechanicalTargeting
   readonly effects: SaveMechanicalEffectsCapability
-  readonly bindingPrefix: 'save' | 'resolution'
+  readonly bindingPrefix: 'resolution'
   readonly subjectNoun: 'monster' | 'creature'
   readonly dcModes?: readonly SaveMethodDcSourceKind[]
 }
