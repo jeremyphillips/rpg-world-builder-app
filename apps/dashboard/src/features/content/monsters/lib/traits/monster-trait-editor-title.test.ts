@@ -1,26 +1,19 @@
 import type { MonsterBodyDraft } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
-import { incompleteCustomTraitLabels } from '../../../facing/incomplete-custom-trait-labels'
 import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
 import { resolveMasterDetailRowTitle } from '../../../lib/master-detail/master-detail-row-title'
 import { monsterTraitPreviewBaseName } from './monster-trait-editor-title'
 import { resolveMonsterTraitRowTitleConfig } from './monster-trait-row-title'
 
 describe('monster trait editor titles', () => {
-  it('numbers only empty custom traits and leaves presets alone', () => {
+  it('projects unnamed custom traits via the display projector', () => {
     const rows: MonsterBodyDraft['traits'] = [
       { id: 'dark', definitionId: 'flyby' },
       { id: 'first', kind: 'custom', name: '' },
       { id: 'named', kind: 'custom', name: 'Trait 1' },
       { id: 'second', kind: 'custom', name: '   ' },
     ]
-    expect(incompleteCustomTraitLabels(rows)).toEqual(
-      new Map([
-        ['first', 'Trait 2'],
-        ['second', 'Trait 3'],
-      ]),
-    )
 
     const config = resolveMonsterTraitRowTitleConfig('Owl')
     expect(
@@ -33,7 +26,7 @@ describe('monster trait editor titles', () => {
         itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN,
         rowReady: true,
       }).displayTitle,
-    ).toBe('Trait 2')
+    ).toBe('Unnamed Trait')
     expect(
       resolveMasterDetailRowTitle(config, {
         row: rows[2]!,
@@ -45,14 +38,25 @@ describe('monster trait editor titles', () => {
         rowReady: true,
       }).displayTitle,
     ).toBe('Trait 1')
+    expect(
+      resolveMasterDetailRowTitle(config, {
+        row: rows[3]!,
+        rows,
+        index: 3,
+        fieldId: 'second',
+        lastAddedFieldId: null,
+        itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN,
+        rowReady: true,
+      }).displayTitle,
+    ).toBe('Unnamed Trait')
   })
 
-  it('uses the preset display name for a preview and the editor fallback for an empty custom trait', () => {
+  it('uses the preset display name for a preview and Unnamed Trait for an empty custom trait', () => {
     const preset = { id: 'pack', definitionId: 'pack-tactics' }
     const custom = { id: 'note', kind: 'custom', name: '' }
     const rows = [preset, custom]
     expect(monsterTraitPreviewBaseName(preset, 'Owl', rows)).toBe('Pack Tactics')
-    expect(monsterTraitPreviewBaseName(custom, 'Owl', rows)).toBe('Trait 1')
+    expect(monsterTraitPreviewBaseName(custom, 'Owl', rows)).toBe('Unnamed Trait')
   })
 
   it('keeps template titles readonly and does not attach acquisition initial edit to row titles', () => {
@@ -67,11 +71,12 @@ describe('monster trait editor titles', () => {
       itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN,
       rowReady: true,
     })
+    expect(custom.displayTitle).toBe('Unnamed Trait')
     expect(custom.inlineTitle).toMatchObject({
       field: 'name',
       mode: 'authored',
-      fallback: 'Trait 1',
-      placeholder: 'Trait 1',
+      fallback: 'Unnamed Trait',
+      placeholder: 'Unnamed Trait',
     })
     expect(custom.inlineTitle?.initialEdit).toBeFalsy()
 

@@ -70,6 +70,17 @@ export function resolveAuthoredDisplayName(value: string | undefined): ResolvedD
   return resolvedDisplayName({ source: 'incomplete' })
 }
 
+export function resolveAuthoredOverrideDisplayName(
+  name: string,
+  defaultName: string,
+): ResolvedDisplayName {
+  return resolvedDisplayName({
+    name: name.trim(),
+    defaultName: defaultName.trim(),
+    source: 'override',
+  })
+}
+
 export function resolveReferenceDisplayName(args: {
   status: 'resolved' | 'pending' | 'missing'
   name?: string

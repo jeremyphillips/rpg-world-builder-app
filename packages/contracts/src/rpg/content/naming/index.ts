@@ -5,6 +5,7 @@ loadMechanicalRegistry()
 export { resolveAuthoredName } from './resolve-authored-name'
 export {
   resolveAuthoredDisplayName,
+  resolveAuthoredOverrideDisplayName,
   resolveLabeledDefinitionDisplayName,
   publishAllowsIdentity,
 } from './resolve-definition-display-name'

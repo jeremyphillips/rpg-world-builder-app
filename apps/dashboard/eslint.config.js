@@ -725,7 +725,6 @@ const dashboardResolvedDisplayNameConstructorGuard = {
   files: ['src/features/**/*.{ts,tsx}'],
   ignores: [
     '**/*.{test,integration.test,stories}.{ts,tsx}',
-    'src/features/content/facing/resolve-content-row-identity.ts',
     'src/features/content/facing/content-row-identity.types.ts',
   ],
   rules: {

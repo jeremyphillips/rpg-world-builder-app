@@ -482,15 +482,6 @@ export const MONSTER_ACQUISITION_PARRY_DESCRIPTION = 'Increase AC against a mele
 export const MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION = 'Perform an existing action.'
 export const MONSTER_CAST_SPELL_LABEL = 'Cast a spell'
 
-/**
- * Master-detail list titles when a row has no authored name. `custom` and `save`
- * intentionally differ from `getMonsterActionKindLabel` presentation copy.
- */
-export const MONSTER_ACTION_EDITOR_FALLBACK_TITLES = {
-  custom: 'Special Ability',
-  save: 'Saving Throw',
-} as const
-
 export const LEGENDARY_REFERENCE_DISABLED_NOTE = 'No attacks or abilities in Actions'
 export const LEGENDARY_SPELLCASTING_DEFAULT_NAME = 'Use Spellcasting'
 export const LEGENDARY_SPELLCASTING_DESCRIPTION = 'Cast a spell from an existing spell list.'

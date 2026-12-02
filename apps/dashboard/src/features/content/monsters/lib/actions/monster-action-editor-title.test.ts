@@ -41,7 +41,7 @@ function resolveActionTitle(input: {
 }
 
 describe('monsterActionRowDisplayTitles', () => {
-  it('numbers empty authored actions in section order and skips stored names', () => {
+  it('projects unnamed authored actions and keeps stored names', () => {
     const rows = [
       { id: 'named', kind: 'attack', name: 'Attack' },
       { id: 'first', kind: 'attack' },
@@ -53,10 +53,10 @@ describe('monsterActionRowDisplayTitles', () => {
     expect(titles(rows)).toEqual(
       new Map([
         ['named', 'Attack'],
-        ['first', 'Attack 2'],
+        ['first', 'Unnamed Action'],
         ['special', 'Special Ability 2'],
-        ['empty-special', 'Special Ability'],
-        ['second', 'Attack 3'],
+        ['empty-special', 'Unnamed Action'],
+        ['second', 'Unnamed Action'],
       ]),
     )
   })
@@ -95,7 +95,7 @@ describe('monsterActionRowDisplayTitles', () => {
     ).toBeUndefined()
   })
 
-  it('uses Saving Throw for a general save and the preset name for breath', () => {
+  it('uses the preset name for breath and Unnamed Action for a blank save', () => {
     const rows = [
       {
         id: 'breath',
@@ -106,7 +106,7 @@ describe('monsterActionRowDisplayTitles', () => {
       { id: 'blank', kind: 'save' },
     ] as MonsterActionDraftRow[]
     expect(titles(rows).get('breath')).toBe('Fire Breath')
-    expect(titles(rows).get('blank')).toBe('Saving Throw')
+    expect(titles(rows).get('blank')).toBe('Unnamed Action')
   })
 
   it('names an action reference from its source without storing that title', () => {
@@ -173,13 +173,13 @@ describe('monsterActionRowDisplayTitles', () => {
     })
   })
 
-  it('uses Cast a spell for untitled standalone spell rows', () => {
+  it('projects Unnamed Action for untitled standalone spell rows', () => {
     const rows = [
       { id: 'primary', kind: 'spell', profile: 'primary', name: 'Spellcasting', spells: [] },
       { id: 'standalone', kind: 'spell', spells: [] },
     ] as MonsterActionDraftRow[]
     expect(titles(rows).get('primary')).toBe('Spellcasting')
-    expect(titles(rows).get('standalone')).toBe('Cast a spell')
+    expect(titles(rows).get('standalone')).toBe('Unnamed Action')
     const bonus = [{ id: 'bonus-spell', kind: 'spell', spells: [] }] as MonsterActionDraftRow[]
     expect(
       monsterActionRowDisplayTitles(
@@ -188,7 +188,7 @@ describe('monsterActionRowDisplayTitles', () => {
         ctx,
         'bonusActions',
       ).get('bonus-spell'),
-    ).toBe('Cast a spell')
+    ).toBe('Unnamed Action')
   })
 
   it('keeps the primary Spellcasting name immutable', () => {

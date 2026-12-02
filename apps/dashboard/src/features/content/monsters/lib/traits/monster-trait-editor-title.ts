@@ -1,12 +1,15 @@
 import {
   mergeCreatureTraitTemplateConfig,
+  projectContentRowDisplayTitle,
   resolvedDisplayNameName,
   resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,
   type ContentTrait,
 } from '@rpg/contracts'
 
-import { incompleteCustomTraitLabels } from '../../../facing/incomplete-custom-trait-labels'
+import { resolveContentRowIdentity } from '../../../facing/resolve-content-row-identity'
+import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
+import { resolveMonsterTraitRowTitleConfig } from './monster-trait-row-title'
 
 function isRecord(row: unknown): row is Record<string, unknown> {
   return typeof row === 'object' && row !== null
@@ -44,16 +47,28 @@ export function templateDerivedName(row: {
   return resolvedDisplayNameName(resolveTraitDisplayName(trait))
 }
 
-/** Preview base name: resolved trait identity, then the editor fallback for an empty custom trait. */
+/** Preview base name via shared row identity and the display projector. */
 export function monsterTraitPreviewBaseName(
   row: unknown,
-  _monsterName: string,
+  monsterName: string,
   rows: readonly unknown[],
 ): string {
-  const resolved = monsterTraitResolvedTitle(row)
-  if (resolved) return resolved
-  if (!isRecord(row) || typeof row.id !== 'string' || !row.id) return ''
-  return incompleteCustomTraitLabels(rows).get(row.id) ?? ''
+  const config = resolveMonsterTraitRowTitleConfig(monsterName)
+  const index = rows.findIndex(
+    (candidate) => isRecord(candidate) && isRecord(row) && candidate.id === row.id,
+  )
+  const binding = resolveContentRowIdentity({
+    contentKey: config.contentKey,
+    row,
+    index: index >= 0 ? index : 0,
+    rows,
+    itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN,
+    env: config.env,
+  })
+  return projectContentRowDisplayTitle({
+    identity: binding.identity,
+    itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN.label,
+  })
 }
 
 export function monsterTraitResolvedTitle(row: unknown): string {

@@ -4,10 +4,10 @@ import {
   isPrimarySpellcastingAction,
   mergeCreatureTraitTemplateConfig,
   monsterActionAuthoring,
-  resolvedDisplayName,
   resolveActionDisplayName,
   resolveAuthoredDisplayName,
   resolveAuthoredName,
+  resolveAuthoredOverrideDisplayName,
   resolveCreatureTraitAssignmentDisplayName,
   resolveLabeledDefinitionDisplayName,
   resolveTraitDisplayName,
@@ -29,12 +29,11 @@ import {
 import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
 import type { MonsterFormsDraft } from '../monsters/lib/forms/monster-forms-form-values'
 import type { MonsterActionDraftRow } from '../monsters/lib/actions/monster-action-presets'
-import { monsterActionIncompleteDisplayTitles } from '../monsters/lib/actions/monster-action-incomplete-display-titles'
+import { monsterActionRowDisplayTitles } from '../monsters/lib/actions/monster-action-row-display-titles'
 import { presentActionReference } from '../monsters/lib/actions/references/monster-action-reference-presentation'
 import type { MonsterActionSection } from '../monsters/lib/actions/references/monster-action-equipment-references'
 import { formRowsToGrantGroups } from '../lib/forms/grants/grant-form-values'
 import type { ContentRowIdentityBinding, ContentRowIdentityKey } from './content-row-identity.types'
-import { incompleteCustomTraitLabels } from './incomplete-custom-trait-labels'
 
 export type ContentRowIdentityEnv = {
   monsterName?: string
@@ -42,7 +41,6 @@ export type ContentRowIdentityEnv = {
   ctx?: ContentFormCtx
   section?: MonsterActionSection
   className?: string
-  actionIncompleteTitles?: ReadonlyMap<string, string>
   /** Parent `forms` snapshot for defined-form caption facts. */
   monsterForms?: MonsterFormsDraft
 }
@@ -68,13 +66,10 @@ function pilotFamilyDetachLabel(row: unknown): string | undefined {
 function monsterTraitBinding(
   row: unknown,
   env: {
-    rows: readonly unknown[]
-    index: number
     itemNoun: MasterDetailItemNounTerm
-    traitIncompleteLabels: ReadonlyMap<string, string>
   },
 ): ContentRowIdentityBinding {
-  void env.traitIncompleteLabels
+  void env.itemNoun
   if (isPresetRow(row)) {
     const identity = resolveCreatureTraitAssignmentDisplayName(row as never)
     return {
@@ -115,6 +110,22 @@ function monsterTraitBinding(
   }
 }
 
+function actionReferenceSourceTitles(env: {
+  values: MonsterFormValues | undefined
+  ctx: ContentFormCtx
+  section?: MonsterActionSection
+}): ReadonlyMap<string, string> {
+  if (env.section !== 'reactions' && env.section !== 'legendaryActions') {
+    return new Map()
+  }
+  return monsterActionRowDisplayTitles(
+    (env.values?.actions ?? []) as MonsterActionDraftRow[],
+    env.values,
+    env.ctx,
+    'actions',
+  )
+}
+
 function monsterActionBinding(
   row: MonsterActionDraftRow,
   env: {
@@ -122,10 +133,8 @@ function monsterActionBinding(
     ctx: ContentFormCtx
     section?: MonsterActionSection
     itemNoun: MasterDetailItemNounTerm
-    incompleteTitles: ReadonlyMap<string, string>
   },
 ): ContentRowIdentityBinding {
-  void env.incompleteTitles
   void env.itemNoun
   if (!row?.id || typeof row.kind !== 'string') {
     return { identity: resolveAuthoredDisplayName(undefined), editField: null }
@@ -137,6 +146,36 @@ function monsterActionBinding(
       editField: null,
     }
   }
+  if (monsterActionAuthoring(row).name === 'authored') {
+    const stored = row.name?.trim()
+    if (row.kind === 'action-reference') {
+      const presentation = presentActionReference({
+        name: row.name,
+        actionIds: row.actionIds,
+        sourceTitles: actionReferenceSourceTitles(env),
+      })
+      if (stored) {
+        return {
+          identity: resolveAuthoredOverrideDisplayName(stored, presentation.fallbackTitle),
+          editField: 'name',
+          resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
+        }
+      }
+      const derivedTitle = presentation.title.trim()
+      return {
+        identity: derivedTitle
+          ? resolveAuthoredName(derivedTitle)
+          : resolveAuthoredDisplayName(undefined),
+        editField: 'name',
+        allowInitialEditOnAdd: true,
+      }
+    }
+    return {
+      identity: stored ? resolveAuthoredName(stored) : resolveAuthoredDisplayName(undefined),
+      editField: 'name',
+      allowInitialEditOnAdd: true,
+    }
+  }
   const identity = resolveActionDisplayName({
     action: row,
     equipment: env.values?.equipment,
@@ -144,38 +183,6 @@ function monsterActionBinding(
     magicPropertyProvider: monsterMagicPropertyProvider(env.ctx),
     equipmentCatalogStatus: env.ctx.equipmentCatalogStatus ?? 'pending',
   })
-  if (monsterActionAuthoring(row).name === 'authored') {
-    const stored = row.name?.trim()
-    if (stored && row.kind === 'action-reference') {
-      const sourceTitles =
-        env.section === 'reactions' || env.section === 'legendaryActions'
-          ? monsterActionIncompleteDisplayTitles(
-              (env.values?.actions ?? []) as MonsterActionDraftRow[],
-              env.values,
-              env.ctx,
-              'actions',
-            )
-          : new Map<string, string>()
-      const fallback = presentActionReference({
-        actionIds: row.actionIds,
-        sourceTitles,
-      }).fallbackTitle
-      return {
-        identity: resolvedDisplayName({
-          name: stored,
-          defaultName: fallback,
-          source: 'override',
-        }),
-        editField: 'name',
-        resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
-      }
-    }
-    return {
-      identity: stored ? resolveAuthoredName(stored) : resolveAuthoredDisplayName(undefined),
-      editField: 'name',
-      allowInitialEditOnAdd: row.kind !== 'action-reference',
-    }
-  }
   return {
     identity,
     editField: 'name',
@@ -275,28 +282,15 @@ export function resolveContentRowIdentity(input: {
   switch (input.contentKey) {
     case 'monster-traits':
       return monsterTraitBinding(input.row, {
-        rows: input.rows,
-        index: input.index,
         itemNoun: input.itemNoun,
-        traitIncompleteLabels: incompleteCustomTraitLabels(input.rows),
       })
-    case 'monster-actions': {
-      const incompleteTitles =
-        input.env.actionIncompleteTitles ??
-        monsterActionIncompleteDisplayTitles(
-          input.rows as MonsterActionDraftRow[],
-          input.env.values,
-          input.env.ctx!,
-          input.env.section,
-        )
+    case 'monster-actions':
       return monsterActionBinding(input.row as MonsterActionDraftRow, {
         values: input.env.values,
         ctx: input.env.ctx!,
         section: input.env.section,
         itemNoun: input.itemNoun,
-        incompleteTitles,
       })
-    }
     case 'species-traits':
       return speciesTraitBinding(input.row)
     case 'species-heritage-options': {
