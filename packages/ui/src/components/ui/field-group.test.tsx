@@ -16,20 +16,22 @@ function fieldStack(fieldset: HTMLElement): HTMLElement | null {
   return fieldset.querySelector('div.flex.flex-col.gap-6, div.flex.flex-col.gap-4')
 }
 
+const LEGEND_TITLE_TYPOGRAPHY_SELECTOR =
+  '.text-style-field-legend--section, .text-style-field-legend--subsection, .text-style-field-legend--section--compact, .text-style-field-legend--subsection--compact, .text-style-field-label--sm, .text-style-field-label--md, .text-style-field-label--lg'
+
 function legendTitleTypographyNode(labelText: string): HTMLElement {
   const label = screen.getByText(labelText)
   const titled =
     label.classList.contains('text-style-field-legend') ||
-    label.classList.contains('text-style-field-legend-sub') ||
-    label.classList.contains('text-style-field-legend-compact') ||
-    label.classList.contains('text-style-field-legend-sub-compact') ||
+    label.classList.contains('text-style-field-legend--section') ||
+    label.classList.contains('text-style-field-legend--subsection') ||
+    label.classList.contains('text-style-field-legend--section--compact') ||
+    label.classList.contains('text-style-field-legend--subsection--compact') ||
     label.classList.contains('text-style-field-label--sm') ||
     label.classList.contains('text-style-field-label--md') ||
     label.classList.contains('text-style-field-label--lg')
       ? label
-      : label.closest(
-          '.text-style-field-legend, .text-style-field-legend-sub, .text-style-field-legend-compact, .text-style-field-legend-sub-compact, .text-style-field-label--sm, .text-style-field-label--md, .text-style-field-label--lg',
-        )
+      : label.closest(LEGEND_TITLE_TYPOGRAPHY_SELECTOR)
   expect(titled).toBeTruthy()
   return titled as HTMLElement
 }
@@ -59,7 +61,10 @@ describe('FieldGroup', () => {
       </FieldGroup>,
     )
     expect(screen.getByRole('group', { name: /Character basics/ })).toBeInTheDocument()
-    expect(legendTitleTypographyNode('Character basics')).toHaveClass('text-style-field-legend')
+    expect(legendTitleTypographyNode('Character basics')).toHaveClass(
+      'text-style-field-legend',
+      'text-style-field-legend--section',
+    )
     expect(screen.getByText('Character basics').closest('legend')).not.toHaveClass(
       'text-style-field-legend',
     )
@@ -91,7 +96,10 @@ describe('FieldGroup', () => {
     expect(legend).not.toHaveClass('text-style-field-legend')
     expect(legend).not.toContainElement(hint)
     expect(fieldset).toHaveAttribute('aria-describedby', hint.id)
-    expect(legendTitleTypographyNode('Character basics')).toHaveClass('text-style-field-legend')
+    expect(legendTitleTypographyNode('Character basics')).toHaveClass(
+      'text-style-field-legend',
+      'text-style-field-legend--section',
+    )
     expect(legend?.firstElementChild).not.toHaveClass('mb-5')
     expect(bodyRelationshipWrapper(fieldset)).toHaveClass('mt-5')
     expect(screen.getByText('Shown on your sheet.')).toHaveClass(
@@ -148,13 +156,15 @@ describe('FieldGroup', () => {
 
     const fieldset = screen.getByRole('group', { name: /Basics/ })
     const legend = screen.getByText('Basics').closest('legend')
-    expect(legend).not.toHaveClass('text-style-field-legend-compact')
-    expect(legendTitleTypographyNode('Basics')).toHaveClass('text-style-field-legend-compact')
+    expect(legend).not.toHaveClass('text-style-field-legend--section--compact')
+    expect(legendTitleTypographyNode('Basics')).toHaveClass(
+      'text-style-field-legend--section--compact',
+    )
     const hint = screen.getByText('Help copy.')
     expect(hint.closest('legend')).toBeNull()
     expect(fieldset).toHaveAttribute('aria-describedby', hint.id)
     expect(bodyRelationshipWrapper(fieldset)).toHaveClass('mt-3')
-    expect(hint).toHaveClass('text-style-field-section-description-compact')
+    expect(hint).toHaveClass('text-style-field-section-description')
 
     const stack = fieldStack(fieldset)
     expect(stack).toHaveClass('flex', 'flex-col', 'gap-4')
@@ -173,7 +183,9 @@ describe('FieldGroup', () => {
     )
 
     const fieldset = screen.getByRole('group', { name: /Flat section/ })
-    expect(legendTitleTypographyNode('Flat section')).toHaveClass('text-style-field-legend-sub')
+    expect(legendTitleTypographyNode('Flat section')).toHaveClass(
+      'text-style-field-legend--subsection',
+    )
     expect(screen.getByText('Presentation-only subsection.')).toHaveClass(
       'text-style-field-subsection-description',
     )
@@ -186,9 +198,9 @@ describe('FieldGroup', () => {
         <TextField id="damage-dice" label="Dice" />
       </FieldGroup>,
     )
-    expect(legendTitleTypographyNode('Damage')).toHaveClass('text-style-field-legend-sub')
+    expect(legendTitleTypographyNode('Damage')).toHaveClass('text-style-field-legend--subsection')
     expect(screen.getByText('Damage').closest('legend')).not.toHaveClass(
-      'text-style-field-legend-sub',
+      'text-style-field-legend--subsection',
     )
   })
 
@@ -212,7 +224,7 @@ describe('FieldGroup', () => {
     expect(description).toHaveClass('text-style-field-hint')
     expect(description).not.toHaveClass(
       'text-style-field-subsection-description',
-      'text-style-field-subsection-description-compact',
+      'text-style-field-subsection-description--compact',
       'text-style-body',
     )
     expect(description.closest('legend')).toBeNull()
@@ -242,7 +254,7 @@ describe('FieldGroup', () => {
     expect(title.className).not.toMatch(/text-style-field-legend/)
     const description = screen.getByText('Optional tuning.')
     expect(description).toHaveClass('text-style-field-hint--sm')
-    expect(description).not.toHaveClass('text-style-field-subsection-description-compact')
+    expect(description).not.toHaveClass('text-style-field-subsection-description--compact')
     expect(description.closest('legend')).toBeNull()
     const fieldset = screen.getByRole('group', { name: 'Advanced options' })
     expect(fieldset).toHaveAttribute('aria-describedby', description.id)
@@ -429,9 +441,9 @@ describe('FieldGroup', () => {
 
     const fieldset = screen.getByRole('group', { name: /Optional details/ })
     const legend = screen.getByText('Optional details').closest('legend')
-    expect(legend).not.toHaveClass('text-style-field-legend-compact')
+    expect(legend).not.toHaveClass('text-style-field-legend--section--compact')
     expect(legendTitleTypographyNode('Optional details')).toHaveClass(
-      'text-style-field-legend-compact',
+      'text-style-field-legend--section--compact',
     )
     expect(screen.getByText('Member affinities and description').closest('button')).toBeNull()
     const trigger = screen.getByRole('button', { name: /Optional details/i })

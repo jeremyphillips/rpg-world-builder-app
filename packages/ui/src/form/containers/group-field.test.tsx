@@ -264,8 +264,11 @@ describe('group field container', () => {
       )
 
       const parentTitle = screen.getByText('Armor')
+      expect(parentTitle).toHaveClass('text-style-field-legend')
       expect(parentTitle).toHaveClass(
-        density === 'compact' ? 'text-style-field-legend-compact' : 'text-style-field-legend',
+        density === 'compact'
+          ? 'text-style-field-legend--section--compact'
+          : 'text-style-field-legend--section',
       )
       const childTitle = screen
         .getByText('Advanced options')
@@ -282,7 +285,7 @@ describe('group field container', () => {
       )
       expect(description).not.toHaveClass(
         'text-style-field-subsection-description',
-        'text-style-field-subsection-description-compact',
+        'text-style-field-subsection-description--compact',
       )
     },
   )

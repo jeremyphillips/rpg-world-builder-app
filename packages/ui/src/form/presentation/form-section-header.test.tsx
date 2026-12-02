@@ -68,7 +68,7 @@ describe('FormSectionHeader', () => {
       />,
     )
 
-    expect(screen.getByText('Preview')).toHaveClass('text-style-field-legend-sub')
+    expect(screen.getByText('Preview')).toHaveClass('text-style-field-legend--subsection')
     expect(screen.getByText('Rendered values for this table.')).toHaveClass(
       'text-style-field-subsection-description',
     )

@@ -42,7 +42,10 @@ describe('Form section rendering', () => {
   it('renders group and array legends with expected typography', () => {
     render(<Form schema={schema} fields={fields} onSubmit={vi.fn()} />)
 
-    expect(screen.getByText('Identity')).toHaveClass('text-style-field-legend')
+    expect(screen.getByText('Identity')).toHaveClass(
+      'text-style-field-legend',
+      'text-style-field-legend--section',
+    )
     const tagsLegend = screen.getByRole('group', { name: /Tags/ }).querySelector('legend')
     expect(tagsLegend).toHaveClass('contents')
     expect(tagsLegend).not.toHaveClass('text-style-field-label--md')
@@ -96,8 +99,11 @@ describe('Form section rendering', () => {
 
     render(<Form schema={schema} fields={anonymousWrapperFields} onSubmit={vi.fn()} />)
 
-    expect(screen.getByText('Weapon')).toHaveClass('text-style-field-legend')
-    expect(screen.getByText('Damage')).toHaveClass('text-style-field-legend-sub')
+    expect(screen.getByText('Weapon')).toHaveClass(
+      'text-style-field-legend',
+      'text-style-field-legend--section',
+    )
+    expect(screen.getByText('Damage')).toHaveClass('text-style-field-legend--subsection')
   })
 
   it('omits section bottom margin on top-level arrays spaced by form rhythm', () => {

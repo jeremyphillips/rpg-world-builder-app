@@ -276,15 +276,15 @@ Do not use `Text` `caption` or `supporting` for field message-track guidance —
 
 ### Compact form heading pairs (`rhythm: compact` or `size` sm / xs)
 
-| Role                              | Utility                                           | px  | Weight   | Color      |
-| --------------------------------- | ------------------------------------------------- | --- | -------- | ---------- |
-| Field label (`size` sm / xs)      | `text-style-field-label` + `--sm`                 | 13  | semibold | foreground |
-| Field supporting (`size` sm / xs) | `text-style-field-supporting` + `--sm`            | 13  | normal   | foreground |
-| Field hint (`size` sm / xs)       | `text-style-field-hint` + `--sm`                  | 12  | normal   | muted      |
-| Section legend                    | `text-style-field-legend-compact`                 | 18  | heading  | foreground |
-| Section hint                      | `text-style-field-section-description-compact`    | 15  | normal   | muted      |
-| Subsection legend                 | `text-style-field-legend-sub-compact`             | 15  | heading  | foreground |
-| Subsection hint                   | `text-style-field-subsection-description-compact` | 13  | normal   | muted      |
+| Role                              | Utility                                                 | px  | Weight   | Color      |
+| --------------------------------- | ------------------------------------------------------- | --- | -------- | ---------- |
+| Field label (`size` sm / xs)      | `text-style-field-label` + `--sm`                       | 13  | semibold | foreground |
+| Field supporting (`size` sm / xs) | `text-style-field-supporting` + `--sm`                  | 13  | normal   | foreground |
+| Field hint (`size` sm / xs)       | `text-style-field-hint` + `--sm`                        | 12  | normal   | muted      |
+| Section legend                    | `text-style-field-legend` + `--section--compact`        | 18  | heading  | foreground |
+| Section hint                      | `text-style-field-section-description`                  | 15  | normal   | muted      |
+| Subsection legend                 | `text-style-field-legend` + `--subsection--compact`     | 15  | heading  | foreground |
+| Subsection hint                   | `text-style-field-subsection-description` + `--compact` | 13  | normal   | muted      |
 
 ## Heading size tokens
 

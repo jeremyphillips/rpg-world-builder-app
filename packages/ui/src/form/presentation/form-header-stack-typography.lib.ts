@@ -1,6 +1,8 @@
 import type { FieldSizeToken } from '../../components/ui/field-sizing.variants'
+import { cn } from '../../lib/utils'
 import {
   fieldGroupLegendHeaderStackVariants,
+  fieldGroupLegendVariants,
   fieldHintTypographyVariants,
   fieldLabelHintStackClasses,
   fieldLabelTypographyVariants,
@@ -34,12 +36,7 @@ function resolveStructuralLegendClass(
   scale: 'section' | 'subsection',
   rhythm: FieldRhythm,
 ): string {
-  if (scale === 'section') {
-    return rhythm === 'compact' ? 'text-style-field-legend-compact' : 'text-style-field-legend'
-  }
-  return rhythm === 'compact'
-    ? 'text-style-field-legend-sub-compact'
-    : 'text-style-field-legend-sub'
+  return fieldGroupLegendVariants({ size: scale, rhythm })
 }
 
 function resolveStructuralDescriptionClass(
@@ -47,13 +44,12 @@ function resolveStructuralDescriptionClass(
   rhythm: FieldRhythm,
 ): string {
   if (scale === 'section') {
-    return rhythm === 'compact'
-      ? 'text-style-field-section-description-compact'
-      : 'text-style-field-section-description'
+    return 'text-style-field-section-description'
   }
-  return rhythm === 'compact'
-    ? 'text-style-field-subsection-description-compact'
-    : 'text-style-field-subsection-description'
+  return cn(
+    'text-style-field-subsection-description',
+    rhythm === 'compact' && 'text-style-field-subsection-description--compact',
+  )
 }
 
 export function resolveFormHeaderStackTypography(options: {

@@ -282,32 +282,31 @@
   color: var(--foreground);
 }
 
+/* Field group legend. Base owns weight and color; presentation and rhythm modifiers own size and leading. */
 @utility text-style-field-legend {
+  font-weight: var(--font-weight-heading);
+  color: var(--foreground);
+}
+
+@utility text-style-field-legend--section {
   font-size: var(--text-field-section-legend);
   line-height: 1;
-  font-weight: var(--font-weight-heading);
-  color: var(--foreground);
 }
 
-@utility text-style-field-legend-sub {
+@utility text-style-field-legend--subsection {
   font-size: var(--text-field-subsection-legend);
   line-height: 1;
-  font-weight: var(--font-weight-heading);
-  color: var(--foreground);
 }
 
-@utility text-style-field-legend-compact {
+/* Compact rhythm uses scale-specific sizes — independent --compact cannot encode both section and subsection bands. */
+@utility text-style-field-legend--section--compact {
   font-size: var(--text-lg);
   line-height: var(--text-lg--line-height);
-  font-weight: var(--font-weight-heading);
-  color: var(--foreground);
 }
 
-@utility text-style-field-legend-sub-compact {
+@utility text-style-field-legend--subsection--compact {
   font-size: var(--text-md);
   line-height: var(--text-md--line-height);
-  font-weight: var(--font-weight-heading);
-  color: var(--foreground);
 }
 
 /* Field hint. Base owns weight and color; size modifiers own font-size and line-height. */
@@ -326,6 +325,7 @@
   line-height: var(--text-sm--line-height);
 }
 
+/* Structural group legend hints — section scale; comfortable and compact share the same copy band. */
 @utility text-style-field-section-description {
   font-size: var(--text-md);
   line-height: var(--text-md--line-height);
@@ -333,13 +333,7 @@
   color: var(--muted-foreground);
 }
 
-@utility text-style-field-section-description-compact {
-  font-size: var(--text-md);
-  line-height: var(--text-md--line-height);
-  font-weight: var(--font-weight-normal);
-  color: var(--muted-foreground);
-}
-
+/* Subsection hint. Base owns comfortable rhythm; --compact tightens the size ladder. */
 @utility text-style-field-subsection-description {
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
@@ -347,11 +341,9 @@
   color: var(--muted-foreground);
 }
 
-@utility text-style-field-subsection-description-compact {
+@utility text-style-field-subsection-description--compact {
   font-size: var(--text-fine-md);
   line-height: var(--leading-normal);
-  font-weight: var(--font-weight-normal);
-  color: var(--muted-foreground);
 }
 
 @utility text-style-field-error {

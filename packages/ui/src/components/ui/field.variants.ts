@@ -559,7 +559,7 @@ export const fieldGroupLegendDisclosureTriggerVariants = cva(
 export const fieldGroupLegendDisclosureContentVariants =
   'overflow-hidden data-[state=open]:overflow-visible data-[state=closed]:h-0 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down data-[state=closed]:pointer-events-none data-[state=closed]:inert'
 
-export const fieldGroupLegendVariants = cva('', {
+export const fieldGroupLegendVariants = cva('text-style-field-legend', {
   variants: {
     size: {
       section: '',
@@ -575,10 +575,22 @@ export const fieldGroupLegendVariants = cva('', {
     },
   },
   compoundVariants: [
-    { size: 'section', rhythm: 'comfortable', class: 'text-style-field-legend' },
-    { size: 'subsection', rhythm: 'comfortable', class: 'text-style-field-legend-sub' },
-    { size: 'section', rhythm: 'compact', class: 'text-style-field-legend-compact' },
-    { size: 'subsection', rhythm: 'compact', class: 'text-style-field-legend-sub-compact' },
+    { size: 'section', rhythm: 'comfortable', class: 'text-style-field-legend--section' },
+    {
+      size: 'subsection',
+      rhythm: 'comfortable',
+      class: 'text-style-field-legend--subsection',
+    },
+    {
+      size: 'section',
+      rhythm: 'compact',
+      class: 'text-style-field-legend--section--compact',
+    },
+    {
+      size: 'subsection',
+      rhythm: 'compact',
+      class: 'text-style-field-legend--subsection--compact',
+    },
   ],
   defaultVariants: {
     size: 'section',

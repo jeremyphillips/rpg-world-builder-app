@@ -109,6 +109,32 @@ describe('cn', () => {
     expect(cn('text-sm', 'text-style-option--md')).toBe('text-style-option--md')
   })
 
+  it('keeps field legend base beside presentation modifiers and replaces siblings', () => {
+    expect(cn('text-style-field-legend', 'text-style-field-legend--section')).toBe(
+      'text-style-field-legend text-style-field-legend--section',
+    )
+    expect(
+      cn(
+        'text-style-field-legend text-style-field-legend--section',
+        'text-style-field-legend--subsection',
+      ),
+    ).toBe('text-style-field-legend text-style-field-legend--subsection')
+    expect(
+      cn(
+        'text-style-field-legend text-style-field-legend--section',
+        'text-style-field-legend--section--compact',
+      ),
+    ).toBe('text-style-field-legend text-style-field-legend--section--compact')
+    expect(
+      cn(
+        'text-style-field-subsection-description',
+        'text-style-field-subsection-description--compact',
+      ),
+    ).toBe(
+      'text-style-field-subsection-description text-style-field-subsection-description--compact',
+    )
+  })
+
   it('keeps field label, hint, and supporting bases beside size modifiers', () => {
     expect(cn('text-style-field-label', 'text-style-field-label--md')).toBe(
       'text-style-field-label text-style-field-label--md',

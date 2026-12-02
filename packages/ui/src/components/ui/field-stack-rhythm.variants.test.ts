@@ -141,7 +141,7 @@ describe('field group legend helpers', () => {
     )
     expect(resolveFieldGroupLegendClassName({ size: 'subsection' })).toContain('mb-4')
     expect(resolveFieldGroupLegendClassName({ size: 'subsection' })).toContain(
-      'text-style-field-legend-sub',
+      'text-style-field-legend--subsection',
     )
   })
 })
