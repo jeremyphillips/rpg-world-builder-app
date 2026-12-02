@@ -53,26 +53,32 @@ See [validation-messages.md § Display boundaries](./validation-messages.md#disp
 Each row is a `*ValidationMessages` module using `defineMessage`. **Disposition: keep catalog**
 unless a dedicated migration row exists above.
 
-| Module                                                   | Scope prefix                                    | Primary consumers                      |
-| -------------------------------------------------------- | ----------------------------------------------- | -------------------------------------- |
-| `fieldValidationMessages`                                | `validation.field.*`                            | Tier-1 form error map (`@rpg/ui/form`) |
-| `levelValidationMessages`                                | `validation.level.*`                            | Level primitives, campaign max         |
-| `multiattackValidationMessages`                          | `validation.multiattack.*`                      | Multiattack publish refine             |
-| `classValidationMessages`                                | `validation.class.*`                            | Class body publish                     |
-| `spellcastingValidationMessages`                         | `validation.spellcasting.*`                     | Class spellcasting shapes              |
-| `featValidationMessages`                                 | `validation.feat.*`                             | Feat publish                           |
-| `characterValidationMessages`                            | `validation.character.*`                        | Character persist rules                |
-| `speciesCharacterCreationValidationMessages`             | `validation.speciesCharacterCreation.*`         | Species creation domain                |
-| `spellResolutionValidationMessages`                      | `validation.spellResolution.*`                  | Spell resolution editor                |
-| `grantValidationMessages`                                | `validation.grant.*`                            | Grant graphs                           |
-| `equipmentVariantValidationMessages`                     | `validation.equipmentVariant.*`                 | Equipment variants                     |
-| `xpProgressionValidationMessages`                        | `validation.xpProgression.*`                    | XP tables                              |
-| `characterBuilderValidationMessages`                     | `validation.characterBuilder.*`                 | Builder workflow                       |
-| `characterBuilderAdvisoryMessages`                       | `validation.characterBuilderAdvisory.*`         | Non-blocking advisories                |
-| `characterBuilderDependentChoiceMessages`                | `validation.characterBuilder.dependentChoice.*` | Heritage / subclass steps              |
-| Remaining `*-messages.ts` under `packages/contracts/src` | per scope                                       | Co-located refine / runtime            |
+| Module                                                                                   | Scope prefix                                    | Primary consumers                                                                                                       |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `fieldValidationMessages`                                                                | `validation.field.*`                            | Tier-1 form error map (`@rpg/ui/form`)                                                                                  |
+| `levelValidationMessages`                                                                | `validation.level.*`                            | Level primitives, campaign max                                                                                          |
+| `multiattackValidationMessages`                                                          | `validation.multiattack.*`                      | Multiattack publish refine                                                                                              |
+| `classValidationMessages`                                                                | `validation.class.*`                            | Class body publish                                                                                                      |
+| `spellcastingValidationMessages`                                                         | `validation.spellcasting.*`                     | Class spellcasting shapes                                                                                               |
+| `featValidationMessages`                                                                 | `validation.feat.*`                             | Feat publish                                                                                                            |
+| `characterValidationMessages`                                                            | `validation.character.*`                        | Character persist rules                                                                                                 |
+| `speciesCharacterCreationValidationMessages`                                             | `validation.speciesCharacterCreation.*`         | Species creation domain                                                                                                 |
+| `resolutionValidationMessages`                                                           | `validation.resolution.*`                       | Shared `effectResolutionSchema` publish refine (monster save, trait save, Death Burst, spell envelope cross-host rules) |
+| Target requirement messages (`target-requirements.ts`, `requirement-target-messages.ts`) | `validation.resolutionTarget.*`                 | Target / occupant requirement refine                                                                                    |
+| `spellResolutionProgressionValidationMessages`                                           | `validation.spellResolutionProgression.*`       | Spell progression tracks (spell adapter only)                                                                           |
+| `resolutionFormValidationMessages` (dashboard)                                           | `validation.spellResolutionForm.*`              | Spell resolution **form** refine — distinct from shared `validation.resolution.*`                                       |
+| `grantValidationMessages`                                                                | `validation.grant.*`                            | Grant graphs                                                                                                            |
+| `equipmentVariantValidationMessages`                                                     | `validation.equipmentVariant.*`                 | Equipment variants                                                                                                      |
+| `xpProgressionValidationMessages`                                                        | `validation.xpProgression.*`                    | XP tables                                                                                                               |
+| `characterBuilderValidationMessages`                                                     | `validation.characterBuilder.*`                 | Builder workflow                                                                                                        |
+| `characterBuilderAdvisoryMessages`                                                       | `validation.characterBuilderAdvisory.*`         | Non-blocking advisories                                                                                                 |
+| `characterBuilderDependentChoiceMessages`                                                | `validation.characterBuilder.dependentChoice.*` | Heritage / subclass steps                                                                                               |
+| Remaining `*-messages.ts` under `packages/contracts/src`                                 | per scope                                       | Co-located refine / runtime                                                                                             |
 
 New domain rules in these areas **must** use `defineMessage` — do not add parallel plain exports.
+
+**Shared resolution publish ids** (`resolutionValidationMessages` in `lib/resolution/validation-messages.ts`):  
+`duplicateEffectId`, `duplicateOutcomeResult`, `unknownEffectReference`, `outcomeResultNotAllowedForMethod`, `resolutionRequiresMeaningfulOutcome`, `duplicateOutcomeApplicationEffectId`, `halfNotSupportedForEffectKind`, `effectKindIncompatibleWithTarget`, selection-mode target/origin/area pairing, `occupantRequirementsRequireArea`, `repeatSaveOnlyOnFailedSave`, `repeatSaveRequiresSecondFailure`, `invalidConditionReplacementReference`, `methodIncompatibleWithSelectionMode`. Prefer extending this catalog over new `validation.spellResolution.*` ids on shared refine paths.
 
 ---
 

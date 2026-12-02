@@ -169,6 +169,16 @@ Automatic effects (a no-check aura, for example) are not `save` actions. A later
 kind can attach the same `effectResolutionSchema` with `method.kind: 'automatic'`.
 That kind is not implemented.
 
+## Content trait `save`
+
+[`saveContentTraitSchema`](../src/rpg/content/lib/grants/grants.ts) attaches the
+same `resolution` envelope as monster save actions (damage-only library,
+full outcome stack). It is not an action row — availability, provenance, and
+facing voice follow trait rules. Species heritage options cannot publish
+`kind: 'save'`. Authoring uses the shared dashboard composer
+(`composeEnvelopeSaveAuthoringFields`). Disposition table →
+[effect-resolution/README.md](./effect-resolution/README.md#saving-throw-host-dispositions).
+
 ## `multiattack`
 
 Published `steps` are attack groups (`count` + `actionIds`), use clauses (`kind: 'use'`
