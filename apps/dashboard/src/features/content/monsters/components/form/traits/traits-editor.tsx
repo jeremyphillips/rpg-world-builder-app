@@ -12,7 +12,6 @@ import { createMonsterRowId } from '../../../lib/monster-row-id'
 import {
   MONSTER_TRAIT_ACQUISITION_GROUPS,
   monsterTraitAcquisitionDropdownItems,
-  parseMonsterTraitAcquisitionId,
 } from '../../../lib/traits/monster-trait-acquisition'
 import { collectMonsterFormAdvisories } from '../../../lib/monster-form-advisories'
 import { MONSTER_ADD_LABEL, MONSTER_TRAITS_HEADING } from '../../../lib/monster-form-labels'
@@ -23,8 +22,14 @@ import {
 import { monsterTraitRowResolveFields } from '../../../lib/monster-master-detail-validation-fields'
 import { resolveMonsterTraitRowTitleConfig } from '../../../lib/traits/monster-trait-row-title'
 import { useMonsterTraitFacingHost } from '../../../../facing/use-monster-trait-facing-host'
-import { defaultCreatureTraitPresetConfig } from '@rpg/contracts'
-import { createDraftRowFromAcquisitionId } from '../../../../lib/acquisition'
+import {
+  CREATURE_TRAIT_CUSTOM_ITEM_ID,
+  CREATURE_TRAIT_SAVE_ITEM_ID,
+} from '../../../../lib/creature-traits/creature-trait-add-menu'
+import {
+  presetDefaultsForAcquisitionDraft,
+  resolveCreatureTraitAcquisitionSelection,
+} from '../../../../lib/acquisition'
 import type { MonsterFormValues } from '../../../lib/monster-form-values'
 
 export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
@@ -129,39 +134,21 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
             editor.appendRow(creatureTraitTemplateRow(templateId, createMonsterRowId()))
             return
           }
-          const choice = parseMonsterTraitAcquisitionId(id)
-          if (!choice) return
-          if (choice.type === 'family') {
-            const row = createDraftRowFromAcquisitionId(choice.acquisitionId, createMonsterRowId())
-            if (row) {
-              const definitionId =
-                typeof row.definitionId === 'string'
-                  ? row.definitionId
-                  : typeof row.familyId === 'string'
-                    ? row.familyId
-                    : undefined
-              const presetDefaults = definitionId
-                ? defaultCreatureTraitPresetConfig(definitionId)
-                : undefined
-              editor.appendRow({
-                ...(presetDefaults ?? {}),
-                ...row,
-              })
-            }
-            return
-          }
-          if (choice.type === 'custom') {
+          if (id === CREATURE_TRAIT_CUSTOM_ITEM_ID) {
             editor.appendRow(makeItemDefaults())
             return
           }
-          if (choice.type === 'save') {
+          if (id === CREATURE_TRAIT_SAVE_ITEM_ID) {
             editor.appendRow(createSaveTraitRow(createMonsterRowId()))
             return
           }
+          const selection = resolveCreatureTraitAcquisitionSelection(id)
+          if (!selection) return
+          const row = selection.createDraft(createMonsterRowId())
+          const presetDefaults = presetDefaultsForAcquisitionDraft(row)
           editor.appendRow({
-            id: createMonsterRowId(),
-            definitionId: choice.presetId,
-            ...(defaultCreatureTraitPresetConfig(choice.presetId) ?? {}),
+            ...(presetDefaults ?? {}),
+            ...row,
           })
         },
       }}

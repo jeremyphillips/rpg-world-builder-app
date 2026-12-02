@@ -26,6 +26,11 @@ export {
   type CreatureTraitAcquisitionProjection,
 } from './project-creature-trait-acquisition'
 export {
+  presetDefaultsForAcquisitionDraft,
+  resolveCreatureTraitAcquisitionSelection,
+  speciesHostRowIdForAcquisitionSelection,
+} from './creature-trait-acquisition-selection'
+export {
   acquisitionSelectionFromItemId,
   buildPresetFamilyNestedOption,
   buildPresetFamilyZeroPresetLeaf,

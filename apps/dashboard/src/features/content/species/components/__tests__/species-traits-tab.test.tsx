@@ -95,6 +95,24 @@ async function deleteViaOverflow(user: ReturnType<typeof userEvent.setup>, title
   await user.click(screen.getByRole('menuitem', { name: /Delete trait/i }))
 }
 
+function buttonDropdownFamilyOptionCountCopy(count: number): string {
+  return count === 1 ? '1 option' : `${count} options`
+}
+
+async function selectTraitFamilyChild(
+  user: ReturnType<typeof userEvent.setup>,
+  familyLabel: string,
+  optionCount: number,
+  childName: RegExp,
+) {
+  await user.click(
+    screen.getByRole('menuitem', {
+      name: `${familyLabel}, ${buttonDropdownFamilyOptionCountCopy(optionCount)}`,
+    }),
+  )
+  await user.click(screen.getByRole('menuitem', { name: childName }))
+}
+
 describe('SpeciesTraitsTab', () => {
   it('shows the flat-list empty state when there are no traits', () => {
     render(<TabShell />)
@@ -235,6 +253,22 @@ describe('SpeciesTraitsTab', () => {
     await waitFor(() => {
       expect(screen.getByText(/No traits added\./i)).toBeInTheDocument()
     })
+  })
+
+  it('acquires sunlight sensitivity from family selection without restamping templateId', async () => {
+    const user = userEvent.setup()
+    render(<TabShell />)
+    await user.click(screen.getByRole('button', { name: /Add trait/i }))
+    await selectTraitFamilyChild(user, 'Light Sensitivity', 4, /Sunlight Sensitivity/i)
+    const traits = JSON.parse(screen.getByTestId('traits-values').textContent ?? '[]') as Trait[]
+    expect(traits[0]).toMatchObject({
+      kind: 'template',
+      templateId: 'light-sensitivity',
+      familyId: 'light-sensitivity',
+      recognizedPresetId: 'sunlight-sensitivity',
+      config: { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] },
+    })
+    expect(traits[0]?.id).toBe('light-sensitivity')
   })
 
   it('adds a sense template from the acquisition menu and selects the new row', async () => {

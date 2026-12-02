@@ -238,6 +238,21 @@ describe('MonsterTraitsEditor', () => {
     )
   })
 
+  it('adds sunlight sensitivity from the shared family acquisition selection', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(<Host formRef={formRef} formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await selectTraitFamilyChild(user, 'Light Sensitivity', 4, /Sunlight Sensitivity/i)
+    expect(formRef.current?.getValues('traits.0')).toMatchObject({
+      kind: 'template',
+      templateId: 'light-sensitivity',
+      familyId: 'light-sensitivity',
+      recognizedPresetId: 'sunlight-sensitivity',
+      config: { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] },
+    })
+  })
+
   it('finds Flyby from its discovery description', async () => {
     const user = userEvent.setup()
     render(<Host />)

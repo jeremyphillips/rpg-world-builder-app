@@ -1,4 +1,5 @@
 import type { ButtonDropdownItem } from '@rpg/ui'
+import type { AcquisitionSelection } from '@rpg/contracts'
 
 import type { LabelDescriptionActiveVocabulary } from '@/features/vocabulary'
 import {
@@ -25,6 +26,12 @@ export {
 }
 
 export type SpeciesTraitAcquisitionChoice =
+  | { type: 'template'; templateId: string }
+  | { type: 'family'; selection: AcquisitionSelection }
+  | { type: 'custom' }
+  | { type: 'save' }
+
+export type ParsedSpeciesTraitAcquisitionId =
   | { type: 'template'; templateId: string }
   | { type: 'family'; acquisitionId: string }
   | { type: 'custom' }
@@ -53,7 +60,7 @@ export function speciesTraitAcquisitionDropdownItems(
 
 export function parseSpeciesTraitAcquisitionId(
   id: string,
-): SpeciesTraitAcquisitionChoice | undefined {
+): ParsedSpeciesTraitAcquisitionId | undefined {
   if (id === CREATURE_TRAIT_CUSTOM_ITEM_ID) return { type: 'custom' }
   if (id === CREATURE_TRAIT_SAVE_ITEM_ID) return { type: 'save' }
   if (parseFamilyAcquisitionItemId(id)) return { type: 'family', acquisitionId: id }
