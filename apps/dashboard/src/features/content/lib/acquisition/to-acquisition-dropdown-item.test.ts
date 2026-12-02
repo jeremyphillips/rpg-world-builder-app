@@ -157,6 +157,21 @@ describe('toAcquisitionDropdownItem', () => {
     ).toBe(formatFieldMessage(MALFORMED_TRANSPORT))
   })
 
+  it('maps externalLabel for generic rows shown outside their family', () => {
+    expect(
+      toAcquisitionDropdownItem({
+        id: 'family:light-sensitivity:generic',
+        label: 'Custom configuration',
+        externalLabel: 'Light Sensitivity',
+        description: { status: 'ready', text: 'Configure exposure.' },
+        availability: { status: 'available' },
+      }),
+    ).toMatchObject({
+      label: 'Custom configuration',
+      externalLabel: 'Light Sensitivity',
+    })
+  })
+
   it('preserves non-display fields', () => {
     expect(
       toAcquisitionDropdownItem({

@@ -1,5 +1,4 @@
 import {
-  CUSTOM_CONFIGURATION_LABEL,
   getRegisteredPresetFamilyHandle,
   getRegisteredPresetFamilyRegistration,
   type AcquisitionSelection,
@@ -7,6 +6,7 @@ import {
 } from '@rpg/contracts'
 
 import type { AcquisitionFamilyOption, AcquisitionOption } from './acquisition.types'
+import { presentAcquisitionLabel } from './present-acquisition-label'
 
 const FAMILY_ID_PREFIX = 'family:'
 const FAMILY_NAV_PREFIX = 'family-nav:'
@@ -89,15 +89,21 @@ export function buildPresetFamilyFlatOptions(input: {
   if (!registration) return []
 
   const sharedAvailability = input.availability ?? { status: 'available' as const }
-  const genericSearchTerms = registration.generic.searchTerms ?? []
+  const genericPresentation = presentAcquisitionLabel({
+    familyLabel: input.family.label,
+    genericDescription: registration.generic.description,
+    genericSearchTerms: registration.generic.searchTerms,
+    viewContext: 'insideDrillDown',
+  })
 
   const genericRow: AcquisitionOption = {
     id: familyAcquisitionItemId(input.family.id, 'generic'),
-    label: CUSTOM_CONFIGURATION_LABEL,
+    label: genericPresentation.label,
+    externalLabel: genericPresentation.externalLabel,
     groupId: input.groupId,
-    description: { status: 'ready', text: registration.generic.description },
+    description: { status: 'ready', text: genericPresentation.supportingDescription },
     search: { includeSupporting: false },
-    searchTerms: [...genericSearchTerms],
+    searchTerms: [...genericPresentation.searchTerms],
     availability: sharedAvailability,
   }
 

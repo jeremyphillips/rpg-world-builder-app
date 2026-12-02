@@ -93,6 +93,8 @@ describe('buildPresetFamilyFlatOptions', () => {
     })
     expect(rows[0]).toMatchObject({
       label: CUSTOM_CONFIGURATION_LABEL,
+      externalLabel: lightSensitivityFamily.label,
+      searchTerms: expect.arrayContaining([CUSTOM_CONFIGURATION_LABEL]),
     })
     expect(rows[0]).not.toHaveProperty('classification')
     expect(rows[1]?.label).toBe('Sunlight Sensitivity')

@@ -27,6 +27,16 @@ export type ButtonDropdownSearchableItem = ButtonDropdownLeafItem & {
   fields: WeightedSearchField[]
 }
 
+export type ButtonDropdownLeafDisplayContext = 'drillDown' | 'external'
+
+export function buttonDropdownLeafDisplayName(
+  item: ButtonDropdownLeafItem,
+  context: ButtonDropdownLeafDisplayContext,
+): string {
+  if (context === 'drillDown') return item.label
+  return item.externalLabel ?? item.label
+}
+
 export function buildButtonDropdownSearchFields(
   item: ButtonDropdownLeafItem,
   groupLabelById: ReadonlyMap<string, string>,

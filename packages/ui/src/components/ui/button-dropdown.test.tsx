@@ -513,6 +513,8 @@ describe('ButtonDropdown', () => {
                 kind: 'leaf',
                 id: 'family:light-sensitivity:generic',
                 label: 'Custom configuration',
+                externalLabel: 'Light Sensitivity',
+                searchTerms: ['Custom configuration'],
                 groupId: 'templates',
               },
               {
@@ -532,7 +534,58 @@ describe('ButtonDropdown', () => {
     expect(
       screen.getByText('Light Sensitivity', { selector: '.ui-list-group-heading__label' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('menuitem', { name: /^Light Sensitivity$/i })).toBeInTheDocument()
+    expect(
+      screen.getAllByRole('menuitem', { name: /^Light Sensitivity$/i }).length,
+    ).toBeGreaterThanOrEqual(2)
+    expect(
+      screen.queryByRole('menuitem', { name: /Custom configuration/i }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows custom configuration inside a family and the family label when search matches it', async () => {
+    const user = userEvent.setup()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        noun={traitSearchNoun}
+        groups={[{ id: 'templates', label: 'Templates' }]}
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            groupId: 'templates',
+            children: [
+              {
+                kind: 'leaf',
+                id: 'family:light-sensitivity:generic',
+                label: 'Custom configuration',
+                externalLabel: 'Light Sensitivity',
+                searchTerms: ['Custom configuration'],
+                groupId: 'templates',
+              },
+            ],
+          },
+        ]}
+        onSelectItem={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    await user.click(
+      screen.getByRole('menuitem', {
+        name: `Light Sensitivity, ${buttonDropdownFamilyOptionCountCopy(1)}`,
+      }),
+    )
     expect(screen.getByRole('menuitem', { name: /Custom configuration/i })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL }))
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search traits…' }),
+      'Custom configuration',
+    )
+    expect(screen.getByRole('menuitem', { name: /^Light Sensitivity$/i })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('menuitem', { name: /Custom configuration/i }),
+    ).not.toBeInTheDocument()
   })
 })

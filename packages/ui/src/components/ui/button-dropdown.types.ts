@@ -16,6 +16,8 @@ export type ButtonDropdownLeafItem = {
   kind?: 'leaf'
   id: string
   label: string
+  /** Visible name when the leaf is shown outside its preset family (search, root). */
+  externalLabel?: string
   metadata?: string
   groupId?: string
   classification?: string

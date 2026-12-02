@@ -71,24 +71,48 @@ describe('preset family registration', () => {
     ).toThrow(/unknown key/i)
   })
 
-  it('throws when defining an empty preset tuple', () => {
+  it('registers a family with an empty preset list', () => {
     const definition = createMechanicalDefinition({
       namespace: 'creature-trait',
-      id: 'empty-family',
-      label: 'Empty',
+      id: 'empty-family-probe',
+      label: 'Empty Family Probe',
       schemas: { publishSchema: z.object({}).strict(), draftSchema: z.object({}).strict() },
-      acquisitionTarget: { definition: 'trait-template', templateId: 'empty-family' },
+      acquisitionTarget: { definition: 'trait-template', templateId: 'empty-family-probe' },
       hosts: ['species'],
     })
-    expect(() =>
-      definition.defineFamily({
-        id: 'empty',
-        label: 'Empty',
-        // @ts-expect-error — empty preset tuple must fail
-        presets: [],
-        generic: { description: 'x', initialConfig: {} },
-      }),
-    ).toThrow()
+    const emptyHandle = definition.defineFamily({
+      id: 'empty-only',
+      label: 'Empty Only',
+      presets: [],
+      generic: { description: 'Configure without named presets.', initialConfig: {} },
+    })
+    const registered = getPresetFamily('creature-trait', 'empty-family-probe', 'empty-only')
+    expect(registered?.presets).toEqual([])
+
+    const emptyDraft = emptyHandle.generic().createDraft('empty-row')
+    expect(emptyDraft).toMatchObject({
+      id: 'empty-row',
+      templateId: 'empty-family-probe',
+      familyId: 'empty-only',
+    })
+    expect(emptyDraft).not.toHaveProperty('recognizedPresetId')
+
+    const siblingHandle = definition.defineFamily({
+      id: 'with-preset',
+      label: 'With Preset',
+      generic: { description: 'Configure without named presets.', initialConfig: {} },
+      presets: [{ id: 'named', label: 'Named', initialConfig: {} }],
+    })
+    const siblingDraft = siblingHandle.generic().createDraft('sibling-row')
+    expect(siblingDraft).toMatchObject({
+      id: 'sibling-row',
+      templateId: 'empty-family-probe',
+      familyId: 'with-preset',
+    })
+    expect(siblingDraft).not.toHaveProperty('recognizedPresetId')
+    expect(emptyDraft).toMatchObject({
+      kind: (siblingDraft as { kind: string }).kind,
+    })
   })
 
   it('throws when the same namespace and definition id registers twice', () => {

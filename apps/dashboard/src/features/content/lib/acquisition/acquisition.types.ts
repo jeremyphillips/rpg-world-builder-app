@@ -25,6 +25,8 @@ export type AcquisitionAvailability = { status: 'available' } | AcquisitionUnava
 export type AcquisitionOption = {
   id: string
   label: string
+  /** Visible title when the row appears outside its preset family (search, zero-preset root). */
+  externalLabel?: string
   description?: AcquisitionDescription
   availability: AcquisitionAvailability
   groupId?: string

@@ -26,6 +26,8 @@ import { resolveFieldSearchPlaceholder } from '../../form/config/field-placehold
 import {
   BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL,
   buttonDropdownFamilyOptionCountCopy,
+  buttonDropdownLeafDisplayName,
+  type ButtonDropdownLeafDisplayContext,
 } from './button-dropdown.lib'
 import { groupHeadingsForSearchFamilies, orderBrowseRootItems } from './button-dropdown-tree.lib'
 import type {
@@ -103,6 +105,7 @@ function ButtonDropdownLeafRow({
   isHighlighted,
   supportingWrap,
   showItemAliases,
+  leafDisplayContext,
   onHighlight,
   onSelect,
 }: {
@@ -111,13 +114,15 @@ function ButtonDropdownLeafRow({
   isHighlighted: boolean
   supportingWrap?: boolean
   showItemAliases: boolean
+  leafDisplayContext: ButtonDropdownLeafDisplayContext
   onHighlight: () => void
   onSelect: () => void
 }) {
+  const displayName = buttonDropdownLeafDisplayName(item, leafDisplayContext)
   if (item.disabled) {
     return (
       <InteractiveListRow
-        name={item.label}
+        name={displayName}
         classification={item.classification}
         metadata={resolveButtonDropdownMetadata(item, showItemAliases)}
         supportingWrap={supportingWrap}
@@ -138,7 +143,7 @@ function ButtonDropdownLeafRow({
 
   return (
     <InteractiveListRow
-      name={item.label}
+      name={displayName}
       classification={item.classification}
       metadata={resolveButtonDropdownMetadata(item, showItemAliases)}
       supportingWrap={supportingWrap}
@@ -240,12 +245,14 @@ function ButtonDropdownItemRows({
   selectItem,
   openFamily,
   showItemAliases,
+  leafDisplayContext,
   listProps,
 }: {
   items: readonly ButtonDropdownItem[]
   generatedId: string
   supportingWrap?: boolean
   showItemAliases: boolean
+  leafDisplayContext: ButtonDropdownLeafDisplayContext
   highlightedIndex: number
   highlightIndexForItem: (item: ButtonDropdownItem) => number
   setActiveIndex: (index: number) => void
@@ -283,6 +290,7 @@ function ButtonDropdownItemRows({
             isHighlighted={isHighlighted}
             supportingWrap={supportingWrap}
             showItemAliases={showItemAliases}
+            leafDisplayContext={leafDisplayContext}
             onHighlight={onHighlight}
             onSelect={() => selectItem(item.id)}
           />
@@ -328,6 +336,7 @@ function ButtonDropdownMenuItems({
   selectItem,
   openFamily,
   showItemAliases,
+  leafDisplayContext,
 }: {
   displayItems: readonly ButtonDropdownItem[]
   searchActive: boolean
@@ -337,6 +346,7 @@ function ButtonDropdownMenuItems({
   generatedId: string
   supportingWrap?: boolean
   showItemAliases: boolean
+  leafDisplayContext: ButtonDropdownLeafDisplayContext
   highlightedIndex: number
   highlightIndexForItem: (item: ButtonDropdownItem) => number
   setActiveIndex: (index: number) => void
@@ -376,6 +386,7 @@ function ButtonDropdownMenuItems({
               selectItem={selectItem}
               openFamily={openFamily}
               showItemAliases={showItemAliases}
+              leafDisplayContext={leafDisplayContext}
               listProps={{ role: 'group', 'aria-labelledby': groupHeadingId }}
             />
           </React.Fragment>
@@ -388,6 +399,7 @@ function ButtonDropdownMenuItems({
         generatedId={generatedId}
         supportingWrap={supportingWrap}
         showItemAliases={showItemAliases}
+        leafDisplayContext={leafDisplayContext}
         highlightedIndex={highlightedIndex}
         highlightIndexForItem={highlightIndexForItem}
         setActiveIndex={setActiveIndex}
@@ -415,6 +427,7 @@ function ButtonDropdownMenuItems({
           selectItem={selectItem}
           openFamily={openFamily}
           showItemAliases={showItemAliases}
+          leafDisplayContext={leafDisplayContext}
           listProps={{ role: 'group', 'aria-labelledby': groupHeadingId }}
         />
       </React.Fragment>
@@ -576,6 +589,7 @@ export function ButtonDropdown({
                 selectItem={selectItem}
                 openFamily={openFamily}
                 showItemAliases={showItemAliases}
+                leafDisplayContext={familyView ? 'drillDown' : 'external'}
               />
             </div>
           </InteractiveListViewport>

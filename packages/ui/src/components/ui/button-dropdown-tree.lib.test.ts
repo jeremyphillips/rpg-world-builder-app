@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import { buttonDropdownLeafDisplayName } from './button-dropdown.lib'
 import { resolveButtonDropdownDisplayItems } from './button-dropdown-tree.lib'
 import type { ButtonDropdownItem } from './button-dropdown.types'
+import { isButtonDropdownFamilyItem } from './button-dropdown.types'
 
 const groups = [{ id: 'templates', label: 'Templates' }]
 
@@ -74,6 +76,8 @@ const familyMenu: ButtonDropdownItem[] = [
         kind: 'leaf',
         id: 'family:light-sensitivity:generic',
         label: 'Custom configuration',
+        externalLabel: 'Light Sensitivity',
+        searchTerms: ['Custom configuration'],
         groupId: 'templates',
       },
       {
@@ -156,8 +160,11 @@ describe('button-dropdown-tree.lib', () => {
         'family:light-sensitivity:preset:sunlight-sensitivity',
       ]),
     )
-    expect(displayItems[0]?.id).toBe('family:light-sensitivity:preset:light-sensitivity')
-    expect(displayItems[0]?.searchFamilyLabel).toBe('Light Sensitivity')
+    const firstHit = displayItems[0]
+    expect(firstHit?.id).toBe('family:light-sensitivity:preset:light-sensitivity')
+    expect(
+      !firstHit || isButtonDropdownFamilyItem(firstHit) ? undefined : firstHit.searchFamilyLabel,
+    ).toBe('Light Sensitivity')
   })
 
   it('does not collapse a partial family label match into all children', () => {
@@ -182,6 +189,29 @@ describe('button-dropdown-tree.lib', () => {
     })
     expect(searchGroupedByFamily).toBe(true)
     expect(displayItems.length).toBeGreaterThan(1)
+  })
+
+  it('finds the generic child by custom configuration search terms', () => {
+    const { displayItems } = resolveButtonDropdownDisplayItems({
+      items: familyMenu,
+      groups,
+      query: 'Custom configuration',
+      familyNavId: undefined,
+      searchActive: true,
+    })
+    expect(displayItems.some((item) => item.id === 'family:light-sensitivity:generic')).toBe(true)
+    const genericHit = displayItems.find(
+      (item) => !isButtonDropdownFamilyItem(item) && item.id === 'family:light-sensitivity:generic',
+    )
+    expect(genericHit).toMatchObject({
+      label: 'Custom configuration',
+      externalLabel: 'Light Sensitivity',
+    })
+    if (!genericHit || isButtonDropdownFamilyItem(genericHit)) {
+      throw new Error('expected generic leaf hit')
+    }
+    expect(buttonDropdownLeafDisplayName(genericHit, 'external')).toBe('Light Sensitivity')
+    expect(buttonDropdownLeafDisplayName(genericHit, 'drillDown')).toBe('Custom configuration')
   })
 
   it('scopes search to family children when started inside a family', () => {

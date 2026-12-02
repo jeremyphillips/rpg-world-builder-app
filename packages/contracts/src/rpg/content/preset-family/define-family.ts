@@ -49,10 +49,7 @@ export type DefineFamilyInput<
     initialConfig: TDraftInput
     searchTerms?: readonly string[]
   }
-  presets: readonly [
-    DefineFamilyPresetInput<TPresetId, TPublishInput>,
-    ...DefineFamilyPresetInput<TPresetId, TPublishInput>[],
-  ]
+  presets: readonly DefineFamilyPresetInput<TPresetId, TPublishInput>[]
 }
 
 export type PresetFamilyHandle<TPresetId extends string> = {
@@ -170,9 +167,6 @@ function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
       const schemas = requireMechanicalDefinitionSchemas(definition.schemas, definition.id)
       if (families.has(input.id)) {
         throw new Error(`Family "${input.id}" is already registered on "${definition.id}".`)
-      }
-      if (input.presets.length === 0) {
-        throw new Error(`Family "${input.id}" requires at least one preset.`)
       }
       const presetIds = new Set<string>()
       const presets: PresetFamilyPreset<TPresetId>[] = input.presets.map((preset) => {

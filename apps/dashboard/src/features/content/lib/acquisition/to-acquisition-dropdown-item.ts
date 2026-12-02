@@ -18,6 +18,7 @@ export function toAcquisitionDropdownItem(option: AcquisitionOption): ButtonDrop
     kind: 'leaf',
     id: option.id,
     label: option.label,
+    ...(option.externalLabel !== undefined ? { externalLabel: option.externalLabel } : {}),
     groupId: option.groupId,
     searchTerms: option.searchTerms,
     search: option.search,

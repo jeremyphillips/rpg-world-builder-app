@@ -9,6 +9,11 @@ export type {
   AcquisitionUnavailableCode,
 } from './acquisition.types'
 export { isAcquisitionFamilyOption } from './acquisition.types'
+export {
+  presentAcquisitionLabel,
+  type AcquisitionLabelViewContext,
+  type PresentedAcquisitionLabel,
+} from './present-acquisition-label'
 export { resolveAcquisitionAvailability } from './resolve-acquisition-availability'
 export {
   toAcquisitionDropdownItem,
