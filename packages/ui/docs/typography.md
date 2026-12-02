@@ -266,10 +266,12 @@ weight and **foreground** color. It is not a third size tier between label and h
 | Supporting | **same px ladder**                   | normal (400)    | foreground     |
 | Hint       | **smaller** (14px md / 12px compact) | normal          | **muted**      |
 
-`OptionalDisclosureInheritedLine` composes supporting scale for the line; split summaries use
-`text-muted-foreground` on the leading span only and `text-foreground` on the value — both at
-label size, normal weight. Field guidance while a disclosure is open stays on `FieldHintText` /
-`text-style-field-hint*`, not supporting utilities.
+`OptionalDisclosureInheritedLine` composes `ui-field-supporting` with
+`fieldSupportingTypographyVariants({ size })`. Split summaries use
+`ui-field-supporting__leading` and `ui-field-supporting__value` for muted vs emphasized tone — not
+raw `text-muted-foreground` / `text-foreground` on spans. Field guidance while a disclosure is open
+stays on `FieldHintText` / `text-style-field-hint*`, not supporting utilities. BEM ownership →
+[semantic-control-css.md#text-style-bem-field-label-hint-supporting](./semantic-control-css.md#text-style-bem-field-label-hint-supporting).
 
 Do not use `Text` `caption` or `supporting` for field message-track guidance — see
 [forms.md](./forms.md#message-track-semantics).

@@ -44,7 +44,16 @@ function expectGroupName(
   const label = document.getElementById(labelId!)
   expect(label?.tagName).toBe('SPAN')
   expect(label?.closest('legend')).toBeNull()
-  expect(label).toHaveClass(...fieldLabelVariants({ size }).split(/\s+/))
+  const labelClasses = fieldLabelVariants({ size }).split(/\s+/)
+  expect(label).toHaveClass(...labelClasses)
+  expect(label).toHaveClass('ui-field-label', 'text-style-field-label')
+  const sizeUtility =
+    size === 'lg'
+      ? 'text-style-field-label--lg'
+      : size === 'md'
+        ? 'text-style-field-label--md'
+        : 'text-style-field-label--sm'
+  expect(label).toHaveClass(sizeUtility)
   if (visibility === 'srOnly') expect(label).toHaveClass('sr-only')
   else expect(label).not.toHaveClass('sr-only')
   return label
@@ -164,6 +173,9 @@ describe('field label computed type', () => {
     css = compiler.build([
       ...labelMd.split(/\s+/),
       ...labelSm.split(/\s+/),
+      'ui-field-label',
+      'ui-field-label--md',
+      'ui-field-label--sm',
       'text-style-field-label',
       'text-style-field-label--md',
       'text-style-field-label--sm',
@@ -196,6 +208,7 @@ describe('field label computed type', () => {
           fontWeight: style.fontWeight,
           lineHeight: style.lineHeight,
           color: style.color,
+          display: style.display,
         }
       }
       return {
@@ -211,7 +224,10 @@ describe('field label computed type', () => {
     expect(type.chipsMd).toEqual(type.radioMd)
     expect(type.chipsSm).toEqual(type.radioSm)
     expect(type.chipsMd.fontSize).not.toBe(type.chipsSm.fontSize)
+    expect(type.chipsMd.fontWeight).toBe('600')
+    expect(type.chipsSm.fontWeight).toBe('600')
     expect(type.chipsMd.fontWeight).not.toBe(type.legend.fontWeight)
+    expect(type.chipsMd.display).toBe('flex')
   })
 })
 

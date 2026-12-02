@@ -152,6 +152,48 @@ describe('cn', () => {
       ),
     ).toBe('text-style-field-supporting text-style-field-supporting--md')
     expect(cn('text-sm', 'text-style-field-label--md')).toBe('text-style-field-label--md')
+    expect(cn('text-style-field-hint', 'text-style-field-supporting')).toBe(
+      'text-style-field-hint text-style-field-supporting',
+    )
+    expect(cn('text-style-field-label', 'text-style-field-hint--md')).toBe(
+      'text-style-field-label text-style-field-hint--md',
+    )
+    expect(cn('ui-field-label', 'text-style-field-label--md')).toBe(
+      'ui-field-label text-style-field-label--md',
+    )
+  })
+
+  it('keeps field section and subsection description utilities composable', () => {
+    expect(cn('text-style-field-section-description', 'text-destructive')).toBe('text-destructive')
+    expect(cn('text-destructive', 'text-style-field-section-description')).toBe(
+      'text-style-field-section-description',
+    )
+    expect(
+      cn(
+        'text-style-field-subsection-description',
+        'text-style-field-subsection-description--compact',
+      ),
+    ).toBe(
+      'text-style-field-subsection-description text-style-field-subsection-description--compact',
+    )
+    expect(
+      cn(
+        'text-style-field-subsection-description text-style-field-subsection-description--compact',
+        'text-style-field-section-description',
+      ),
+    ).toBe(
+      'text-style-field-subsection-description text-style-field-subsection-description--compact text-style-field-section-description',
+    )
+    expect(cn('text-style-field-legend--section', 'text-style-field-section-description')).toBe(
+      'text-style-field-legend--section text-style-field-section-description',
+    )
+    expect(
+      cn(
+        'text-style-field-subsection-description',
+        'text-style-field-subsection-description--compact',
+        'text-sm',
+      ),
+    ).toBe('text-sm')
   })
 
   it('keeps a score base beside its size modifier and replaces a sibling size', () => {

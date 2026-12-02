@@ -185,14 +185,18 @@ Centralized in `Field.Root` context:
 
 **Hint vs error.** Hints are guidance; errors are validation. Never encode required-ness as a hint.
 
-**Typography ownership.** Field labels use `fieldLabelVariants` / `fieldLabelTypographyVariants`.
+**Typography ownership.** Field labels use `fieldLabelVariants` / `fieldLabelTypographyVariants`
+(semantic `size` → `ui-field-label*` + `text-style-field-label*` — see
+[semantic-control-css.md#text-style-bem-field-label-hint-supporting](./semantic-control-css.md#text-style-bem-field-label-hint-supporting)).
 Field hints use `fieldHintTypographyVariants` (`xs`/`sm` → compact, `md`/`lg` → standard) on
 `Field.Hint` and `FieldHintText` — not generic `Text` caption. Label-scale message copy (optional
-disclosure summaries, custom message tracks) uses `fieldSupportingTypographyVariants` on
-`FieldSupportingText` — same px ladder as labels, normal weight. Field errors use
-`fieldErrorTextVariants`. Group descriptions (section/subsection) stay on structural description
-utilities and rhythm. General page copy outside the field message track still uses `Text`
-supporting/caption.
+disclosure summaries via `ui-field-supporting`, custom message tracks) uses
+`fieldSupportingTypographyVariants` on `FieldSupportingText` — same px ladder as labels, normal
+weight. Field errors use `fieldErrorTextVariants`. Group descriptions (section/subsection) stay on
+`text-style-field-section-description` / `text-style-field-subsection-description*` and rhythm
+(`resolveFormHeaderStackTypography`). Size tables →
+[typography.md#comfortable-field-label--hint-size-md--lg](./typography.md#comfortable-field-label--hint-size-md--lg).
+General page copy outside the field message track still uses `Text` supporting/caption.
 
 A primitive rendered inside a schema **slot** does not inherit section presentation `size` unless
 that slot passes `size` into the primitive.
