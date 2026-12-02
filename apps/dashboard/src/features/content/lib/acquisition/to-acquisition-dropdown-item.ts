@@ -3,11 +3,13 @@ import type { ButtonDropdownItem, ButtonDropdownLeafItem } from '@rpg/ui'
 
 import {
   isAcquisitionFamilyOption,
+  isAcquisitionNavigationGroupOption,
   type AcquisitionFamilyOption,
   type AcquisitionMenuOption,
+  type AcquisitionNavigationGroupOption,
   type AcquisitionOption,
 } from './acquisition.types'
-import { familyNavigationItemId } from './preset-family-acquisition.lib'
+import { familyNavigationItemId, groupNavigationItemId } from './preset-family-acquisition.lib'
 
 /** Maps acquisition options to dropdown rows; decodes validation message transport for UI copy. */
 export function toAcquisitionDropdownItem(option: AcquisitionOption): ButtonDropdownLeafItem {
@@ -40,6 +42,9 @@ export function toAcquisitionDropdownItems(
     if (isAcquisitionFamilyOption(option)) {
       return toAcquisitionFamilyDropdownItem(option)
     }
+    if (isAcquisitionNavigationGroupOption(option)) {
+      return toAcquisitionNavigationGroupDropdownItem(option)
+    }
     return toAcquisitionDropdownItem(option)
   })
 }
@@ -49,6 +54,25 @@ function toAcquisitionFamilyDropdownItem(option: AcquisitionFamilyOption): Butto
   return {
     kind: 'family',
     id: familyNavigationItemId(option.familyId),
+    label: option.label,
+    groupId: option.groupId,
+    ...(unavailable
+      ? {
+          disabled: true as const,
+          disabledReason: formatFieldMessage(unavailable.message),
+        }
+      : {}),
+    children: option.children.map((child) => toAcquisitionDropdownItem(child)),
+  }
+}
+
+function toAcquisitionNavigationGroupDropdownItem(
+  option: AcquisitionNavigationGroupOption,
+): ButtonDropdownItem {
+  const unavailable = option.availability.status === 'unavailable' ? option.availability : undefined
+  return {
+    kind: 'family',
+    id: groupNavigationItemId(option.navigationGroupId),
     label: option.label,
     groupId: option.groupId,
     ...(unavailable

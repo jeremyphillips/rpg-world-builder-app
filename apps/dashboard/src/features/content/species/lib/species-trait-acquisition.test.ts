@@ -1,4 +1,4 @@
-import { isButtonDropdownLeafItem } from '@rpg/ui'
+import { isButtonDropdownFamilyItem, isButtonDropdownLeafItem } from '@rpg/ui'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -21,6 +21,15 @@ const seedSenseVocabulary = buildVocabularyFromSeedSet(
   buildLabelDescriptionActiveVocabulary,
 )
 
+function senseDropdownLeaf(
+  items: ReturnType<typeof speciesTraitAcquisitionDropdownItems>,
+  label: string,
+) {
+  const senses = items.find((item) => isButtonDropdownFamilyItem(item) && item.label === 'Senses')
+  if (!senses || !isButtonDropdownFamilyItem(senses)) return undefined
+  return senses.children.find((child) => child.label === label)
+}
+
 describe('speciesTraitAcquisitionDropdownItems', () => {
   it('disables a duplicate sense with the occurrence message', () => {
     const traits: TraitRowForm[] = [
@@ -40,7 +49,7 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
       senseVocabulary: seedSenseVocabulary,
       senseVocabularyStatus: 'ready',
     })
-    const darkvision = items.find((item) => item.label === 'Darkvision')
+    const darkvision = senseDropdownLeaf(items, 'Darkvision')
     expect(darkvision?.id).toBe('template:sense-darkvision')
     expect(darkvision?.disabled).toBe(true)
     expect(darkvision?.disabledReason).toBe(DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE)
@@ -90,7 +99,7 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
       traits: [],
       senseVocabularyStatus: 'pending',
     })
-    const darkvision = items.find((item) => item.label === 'Darkvision')
+    const darkvision = senseDropdownLeaf(items, 'Darkvision')
     expect(darkvision?.disabled).toBe(true)
     expect(darkvision?.disabledReason).toBe(SPECIES_SENSE_VOCABULARY_READINESS_MESSAGE)
   })

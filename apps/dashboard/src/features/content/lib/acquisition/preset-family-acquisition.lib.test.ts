@@ -9,7 +9,6 @@ import {
 
 import {
   acquisitionSelectionFromItemId,
-  buildPresetFamilyFlatOptions,
   buildPresetFamilyNestedOption,
   createDraftRowFromAcquisitionId,
   familyAcquisitionItemId,
@@ -71,8 +70,8 @@ describe('buildPresetFamilyNestedOption', () => {
     const family = buildPresetFamilyNestedOption({
       family: lightSensitivityFamily,
       groupId: 'templates',
-      presetIds: ['sunlight-sensitivity'],
     })
+    if (!family) throw new Error('expected light sensitivity family option')
     expect(family.children[0]?.label).toBe(CUSTOM_CONFIGURATION_LABEL)
     expect(
       family.children[0]?.description?.status === 'ready'
@@ -82,61 +81,53 @@ describe('buildPresetFamilyNestedOption', () => {
   })
 })
 
-describe('buildPresetFamilyFlatOptions', () => {
+describe('buildPresetFamilyNestedOption preset children', () => {
   it('labels the generic leaf consistently', () => {
     const lightSensitivityFamily = getRegisteredPresetFamilyHandle('light-sensitivity')
     if (!lightSensitivityFamily) throw new Error('expected light-sensitivity family')
-    const rows = buildPresetFamilyFlatOptions({
+    const family = buildPresetFamilyNestedOption({
       family: lightSensitivityFamily,
       groupId: 'templates',
-      presetIds: ['sunlight-sensitivity'],
     })
-    expect(rows[0]).toMatchObject({
+    if (!family) throw new Error('expected family option')
+    expect(family.children[0]).toMatchObject({
       label: CUSTOM_CONFIGURATION_LABEL,
       externalLabel: lightSensitivityFamily.label,
       searchTerms: expect.arrayContaining([CUSTOM_CONFIGURATION_LABEL]),
     })
-    expect(rows[0]).not.toHaveProperty('classification')
-    expect(rows[1]?.label).toBe('Sunlight Sensitivity')
-    expect(rows[1]?.description?.status === 'ready' ? rows[1].description.text : undefined).toBe(
+    expect(family.children[0]).not.toHaveProperty('classification')
+    const sunlight = family.children.find(
+      (row) =>
+        row.id ===
+        familyAcquisitionItemId('light-sensitivity', { presetId: 'sunlight-sensitivity' }),
+    )
+    expect(sunlight?.label).toBe('Sunlight Sensitivity')
+    expect(sunlight?.description?.status === 'ready' ? sunlight.description.text : undefined).toBe(
       'Disadvantage on attacks and checks in sunlight.',
     )
   })
 
-  it('projects preset descriptions without inheriting the family generic sentence', () => {
+  it('projects every registered preset without a caller subset', () => {
     const breathFamily = getRegisteredPresetFamilyHandle('breath-weapon')
     if (!breathFamily) throw new Error('expected breath-weapon family')
     const registration = getRegisteredPresetFamilyRegistration('breath-weapon')
     if (!registration) throw new Error('expected breath-weapon registration')
     const presetIds = registration.presets.map((row) => row.id)
-    expect(presetIds).toEqual([
-      'fire-breath',
-      'lightning-breath',
-      'acid-breath',
-      'cold-breath',
-      'poison-breath',
-      'steam-breath',
-      'blinding-breath',
-      'petrifying-breath',
-      'sleep-breath',
-      'paralyzing-breath',
-      'repulsion-breath',
-      'slowing-breath',
-      'weakening-breath',
-    ])
-    const rows = buildPresetFamilyFlatOptions({
+    const family = buildPresetFamilyNestedOption({
       family: breathFamily,
       groupId: 'structured',
-      presetIds,
     })
-    expect(rows).toHaveLength(presetIds.length + 1)
-    const fireBreath = rows.find(
+    if (!family) throw new Error('expected family option')
+    expect(family.children).toHaveLength(presetIds.length + 1)
+    const fireBreath = family.children.find(
       (row) => row.id === familyAcquisitionItemId('breath-weapon', { presetId: 'fire-breath' }),
     )
     expect(
       fireBreath?.description?.status === 'ready' ? fireBreath.description.text : undefined,
     ).toBe('Exhale fire in a cone; DEX save for damage.')
-    expect(fireBreath?.description?.text).not.toBe(registration.generic.description)
+    expect(
+      fireBreath?.description?.status === 'ready' ? fireBreath.description.text : undefined,
+    ).not.toBe(registration.generic.description)
   })
 
   it('omits description when the preset registration has none', () => {
@@ -153,15 +144,15 @@ describe('buildPresetFamilyFlatOptions', () => {
         },
         presets: [{ id: 'bare', label: 'Bare Preset', publishConfig: {} }],
       })
-    const rows = buildPresetFamilyFlatOptions({
+    const family = buildPresetFamilyNestedOption({
       family: lightSensitivityFamily,
       groupId: 'templates',
-      presetIds: ['bare'],
     })
-    expect(rows[1]).toMatchObject({
+    if (!family) throw new Error('expected family option')
+    expect(family.children[1]).toMatchObject({
       id: familyAcquisitionItemId('light-sensitivity', { presetId: 'bare' }),
     })
-    expect(rows[1]).not.toHaveProperty('description')
+    expect(family.children[1]).not.toHaveProperty('description')
     registrationSpy.mockRestore()
   })
 })

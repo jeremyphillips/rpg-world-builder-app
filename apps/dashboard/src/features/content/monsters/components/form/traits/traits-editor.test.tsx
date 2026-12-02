@@ -223,7 +223,7 @@ describe('MonsterTraitsEditor', () => {
   })
 
   it('nests light-sensitivity presets under one family acquisition option', () => {
-    const options = monsterTraitTemplateAcquisitionOptions(['light-sensitivity'], [])
+    const options = monsterTraitTemplateAcquisitionOptions('srd-cc-5.2.1', [])
     const family = options.find(isAcquisitionFamilyOption)
     expect(family?.kind).toBe('family')
     if (!family) return

@@ -251,7 +251,7 @@ describe('monster action acquisition presentation', () => {
     expect(fireBreath).toBeDefined()
     expect(
       fireBreath && isButtonDropdownLeafItem(fireBreath) ? fireBreath.metadata : undefined,
-    ).toBe('Exhale fire to damage creatures.')
+    ).toBe('Exhale fire in a cone; DEX save for damage.')
     expect(
       fireBreath && isButtonDropdownLeafItem(fireBreath) ? fireBreath.metadata : undefined,
     ).not.toBe('Configure area, saving throws, and effects.')

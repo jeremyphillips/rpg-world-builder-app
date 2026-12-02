@@ -57,6 +57,7 @@ import type { ButtonDropdownItem } from '@rpg/ui'
 import {
   type AcquisitionAvailabilityFacts,
   isAcquisitionFamilyOption,
+  isAcquisitionNavigationGroupOption,
   type AcquisitionFamilyOption,
   type AcquisitionMenuOption,
   type AcquisitionOption,
@@ -153,7 +154,6 @@ function buildNaturalAttackFamilyOption(): AcquisitionFamilyOption | undefined {
   return buildPresetFamilyNestedOption({
     family: familyHandle,
     groupId: 'natural',
-    presetIds: familyRegistration.presets.map((row) => row.id),
   })
 }
 
@@ -282,7 +282,7 @@ function applyAcquisitionPoliciesToMenu(
   shapeShiftDisabledReason?: string,
 ): AcquisitionMenuOption[] {
   return items.map((item) => {
-    if (isAcquisitionFamilyOption(item)) {
+    if (isAcquisitionFamilyOption(item) || isAcquisitionNavigationGroupOption(item)) {
       return {
         ...item,
         children: applyAcquisitionPolicies(
@@ -404,15 +404,14 @@ export function monsterActionAcquisitionItems(input: {
   )
   const breathFamilyRegistration = getRegisteredPresetFamilyRegistration('breath-weapon')
   const breathFamilyHandle = getRegisteredPresetFamilyHandle('breath-weapon')
-  const breathPresetIds = breathFamilyRegistration?.presets.map((row) => row.id) ?? []
   const breathFamilyOption =
     breathFamilyHandle &&
     breathFamilyRegistration &&
+    breathFamilyRegistration.presets.length > 0 &&
     monsterSectionAllowsPreset(input.section ?? 'actions', 'breath-weapon')
       ? buildPresetFamilyNestedOption({
           family: breathFamilyHandle,
           groupId: 'structured',
-          presetIds: breathPresetIds,
         })
       : undefined
   const weaponsAllowed = input.section === undefined || input.section === 'actions'

@@ -45,14 +45,32 @@ export type AcquisitionFamilyOption = {
   children: AcquisitionOption[]
 }
 
+export type AcquisitionNavigationGroupOption = {
+  kind: 'navigationGroup'
+  navigationGroupId: string
+  label: string
+  groupId: string
+  availability: AcquisitionAvailability
+  children: AcquisitionOption[]
+}
+
 export type AcquisitionLeafOption = AcquisitionOption
 
-export type AcquisitionMenuOption = AcquisitionLeafOption | AcquisitionFamilyOption
+export type AcquisitionMenuOption =
+  | AcquisitionLeafOption
+  | AcquisitionFamilyOption
+  | AcquisitionNavigationGroupOption
 
 export function isAcquisitionFamilyOption(
   option: AcquisitionMenuOption,
 ): option is AcquisitionFamilyOption {
   return 'kind' in option && option.kind === 'family'
+}
+
+export function isAcquisitionNavigationGroupOption(
+  option: AcquisitionMenuOption,
+): option is AcquisitionNavigationGroupOption {
+  return 'kind' in option && option.kind === 'navigationGroup'
 }
 
 export type AcquisitionAvailabilityFacts = {

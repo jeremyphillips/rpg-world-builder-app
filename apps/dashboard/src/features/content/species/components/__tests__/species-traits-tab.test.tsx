@@ -131,7 +131,7 @@ describe('SpeciesTraitsTab', () => {
     const user = userEvent.setup()
     render(<TabShell />)
     await user.click(screen.getByRole('button', { name: /Add trait/i }))
-    expect(await screen.findByRole('menuitem', { name: /Darkvision/i })).toBeInTheDocument()
+    expect(await screen.findByRole('menuitem', { name: /Senses,/i })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: /Custom trait/i })).toBeInTheDocument()
   })
 
@@ -241,6 +241,7 @@ describe('SpeciesTraitsTab', () => {
     const user = userEvent.setup()
     render(<TabShell />)
     await user.click(screen.getByRole('button', { name: /Add trait/i }))
+    await user.click(await screen.findByRole('menuitem', { name: /Senses,/i }))
     await user.click(await screen.findByRole('menuitem', { name: /^Darkvision\b/i }))
     const traits = JSON.parse(screen.getByTestId('traits-values').textContent ?? '[]') as Trait[]
     expect(traits[0]).toMatchObject({

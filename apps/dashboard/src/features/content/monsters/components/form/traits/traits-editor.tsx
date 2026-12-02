@@ -50,14 +50,14 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
   const items = useMemo(
     () =>
       monsterTraitAcquisitionDropdownItems({
+        rulesetId: ctx.rulesetId ?? '',
         traits: traits ?? [],
-        templateIds,
       }).filter((item) => {
         if (item.kind === 'family') return true
         if (!item.id.startsWith('preset:')) return true
         return !templateIdSet.has(item.id.slice('preset:'.length))
       }),
-    [templateIdSet, templateIds, traits],
+    [ctx.rulesetId, templateIdSet, traits],
   )
   const advisories = useMemo(
     () => (values ? collectMonsterFormAdvisories(values, new Map()) : []),

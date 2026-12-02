@@ -19,7 +19,10 @@ import { CREATURE_TRAIT_SAVE_ITEM_ID } from '../../../lib/creature-traits/creatu
 import { CREATURE_TRAIT_CUSTOM_DESCRIPTION } from '../../../lib/creature-traits/creature-trait-custom-description'
 
 describe('monsterTraitAcquisitionDropdownItems', () => {
-  const items = monsterTraitAcquisitionDropdownItems({ traits: [], templateIds: [] })
+  const items = monsterTraitAcquisitionDropdownItems({
+    rulesetId: 'srd-cc-5.2.1',
+    traits: [],
+  })
 
   const templateOverlap = new Set<string>(CREATURE_TRAIT_TEMPLATE_IDS)
 
@@ -64,8 +67,8 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
 
   it('disables a preset that is already on the monster', () => {
     const taken = monsterTraitAcquisitionDropdownItems({
+      rulesetId: 'srd-cc-5.2.1',
       traits: [{ id: 'fly-1', definitionId: 'flyby' }],
-      templateIds: [],
     })
     expect(taken.find((item) => item.id === 'preset:flyby')).toMatchObject({
       disabled: true,
@@ -106,8 +109,8 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
 
   it('projects registration copy on light sensitivity family rows', () => {
     const templateItems = monsterTraitAcquisitionDropdownItems({
+      rulesetId: 'srd-cc-5.2.1',
       traits: [],
-      templateIds: ['light-sensitivity'],
     })
     expect(templateItems.find((item) => item.id === 'template:light-sensitivity')).toBeUndefined()
     const family = templateItems.find(
@@ -131,8 +134,8 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
 
   it('uses vocabulary descriptions for overlapping template rows', () => {
     const templateItems = monsterTraitAcquisitionDropdownItems({
+      rulesetId: 'srd-cc-5.2.1',
       traits: [],
-      templateIds: ['magic-resistance', 'pack-tactics'],
     })
     const magicResistance = templateItems.find((item) => item.id === 'template:magic-resistance')
     const packTactics = templateItems.find((item) => item.id === 'template:pack-tactics')

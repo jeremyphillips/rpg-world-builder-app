@@ -8,7 +8,7 @@ export type {
   AcquisitionUnavailable,
   AcquisitionUnavailableCode,
 } from './acquisition.types'
-export { isAcquisitionFamilyOption } from './acquisition.types'
+export { isAcquisitionFamilyOption, isAcquisitionNavigationGroupOption } from './acquisition.types'
 export {
   presentAcquisitionLabel,
   type AcquisitionLabelViewContext,
@@ -20,12 +20,20 @@ export {
   toAcquisitionDropdownItems,
 } from './to-acquisition-dropdown-item'
 export {
+  projectCreatureTraitAcquisition,
+  type CreatureTraitAcquisitionExistingRow,
+  type CreatureTraitAcquisitionHost,
+  type CreatureTraitAcquisitionProjection,
+} from './project-creature-trait-acquisition'
+export {
   acquisitionSelectionFromItemId,
-  buildPresetFamilyFlatOptions,
   buildPresetFamilyNestedOption,
+  buildPresetFamilyZeroPresetLeaf,
   createDraftRowFromAcquisitionId,
   familyAcquisitionItemId,
   familyNavigationItemId,
+  groupNavigationItemId,
   parseFamilyAcquisitionItemId,
   resolvePresetFamilyAcquisitionSelection,
+  rollupPresetFamilyParentAvailability,
 } from './preset-family-acquisition.lib'
