@@ -1,7 +1,6 @@
 import {
   CLASS_FEATURE_KIND_ENTRIES,
   classSubclassChoiceAtOccurrenceLimit,
-  resolveClassFeatureName,
   type ClassFeatureKind,
 } from '@rpg/contracts'
 
@@ -22,21 +21,6 @@ export function countClassFeaturesByKind(
 
 export function canAddSubclassChoiceFeature(rows: readonly FeatureRowForm[] | undefined): boolean {
   return !classSubclassChoiceAtOccurrenceLimit(rows ?? [])
-}
-
-export function resolveClassFeatureRowTitle(
-  row: FeatureRowForm | undefined,
-  className: string,
-): string {
-  if (!row) return ''
-  if (row.kind === 'subclass-choice') {
-    const authored = row.name?.trim()
-    return resolveClassFeatureName(
-      { kind: 'subclass-choice', name: authored || undefined },
-      className,
-    )
-  }
-  return row.name?.trim() ?? ''
 }
 
 export function isSpellcastingFeatureRow(row: Pick<FeatureRowForm, 'kind'> | undefined): boolean {

@@ -8,7 +8,10 @@ import {
 } from '@rpg/contracts'
 import { buildItemDefaultValues } from '@rpg/ui/form'
 
-import { applyStableIdsForUpdate } from '../../lib/forms/registry/content-form-key-helpers'
+import {
+  applyStableIdsForTraitRows,
+  applyStableIdsForUpdate,
+} from '../../lib/forms/registry/content-form-key-helpers'
 import {
   isDefaultCampaignAccessPatch,
   toCampaignAccessPatch,
@@ -101,13 +104,11 @@ export function heritageFromFormRow(
   row: HeritageForm & { id: string },
   existing?: SpeciesHeritage,
 ): SpeciesHeritage {
-  const namedOptions = row.options.map((option, index) => ({
-    ...option,
-    name: traitRowNameForIdAssignment(option as unknown as TraitRowForm, index),
-  }))
-  const options = applyStableIdsForUpdate(namedOptions, existing?.options).map(
-    heritageOptionFromFormRow,
-  )
+  const options = applyStableIdsForTraitRows(
+    row.options,
+    (option, index) => traitRowNameForIdAssignment(option as unknown as TraitRowForm, index),
+    existing?.options,
+  ).map(heritageOptionFromFormRow)
   return {
     id: row.id,
     name: row.name,

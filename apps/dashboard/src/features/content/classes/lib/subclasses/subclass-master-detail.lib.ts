@@ -6,7 +6,7 @@ import type { MasterDetailAvailabilityPresentation } from '../../../lib/master-d
 import {
   isDraftSubclassId,
   isSubclassDeletable,
-  UNTITLED_SUBCLASS_LABEL,
+  UNNAMED_SUBCLASS_LABEL,
 } from './subclass-editor-constants'
 import type { SubclassFormValues } from './subclass-form-fields'
 import type { SubclassListItem } from './subclass-editor-state'
@@ -37,8 +37,9 @@ function resolveSubclassDisplayName(
 ): string {
   const trimmedName = selectedValues.name?.trim()
   if (trimmedName) return trimmedName
-  if (selectedListItem.name) return selectedListItem.name
-  return UNTITLED_SUBCLASS_LABEL
+  const listName = selectedListItem.name?.trim()
+  if (listName && listName !== UNNAMED_SUBCLASS_LABEL) return listName
+  return UNNAMED_SUBCLASS_LABEL
 }
 
 export function buildSubclassSelectedIdentity({

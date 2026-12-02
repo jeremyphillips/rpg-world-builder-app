@@ -24,19 +24,24 @@ import type { MonsterFormValues } from '../monster-form-values'
 import type { MonsterActionDraftRow } from './monster-action-presets'
 import { resolveMonsterFormActionIdentity } from './monster-action-identity'
 
-/** Editor-only list titles; not published stat-block names. */
-const AUTHORED_FALLBACK_BASE = {
-  attack: getMonsterActionKindLabel('attack'),
-  custom: MONSTER_ACTION_EDITOR_FALLBACK_TITLES.custom,
-  leap: getMonsterActionKindLabel('leap'),
-  teleport: getMonsterActionKindLabel('teleport'),
-  'take-actions': getMonsterActionKindLabel('take-actions'),
-  save: MONSTER_ACTION_EDITOR_FALLBACK_TITLES.save,
-  'natural-weapon': getMonsterActionKindLabel('natural-weapon'),
-  'spell-primary': MONSTER_SPELLCASTING_ACTION_NAME,
-  'spell-standalone': MONSTER_CAST_SPELL_LABEL,
-  multiattack: getMonsterActionKindLabel('multiattack'),
-} as const
+function authoredFallbackBase(kind: string, section?: MonsterActionSection): string {
+  const bases: Record<string, string> = {
+    attack: getMonsterActionKindLabel('attack'),
+    custom: MONSTER_ACTION_EDITOR_FALLBACK_TITLES.custom,
+    leap: getMonsterActionKindLabel('leap'),
+    teleport: getMonsterActionKindLabel('teleport'),
+    'take-actions': getMonsterActionKindLabel('take-actions'),
+    save: MONSTER_ACTION_EDITOR_FALLBACK_TITLES.save,
+    'natural-weapon': getMonsterActionKindLabel('natural-weapon'),
+    'spell-primary': MONSTER_SPELLCASTING_ACTION_NAME,
+    'spell-standalone': MONSTER_CAST_SPELL_LABEL,
+    multiattack: getMonsterActionKindLabel('multiattack'),
+  }
+  const categoryLabel =
+    LEGENDARY_ACTION_DEFAULT_NAMES[kind as keyof typeof LEGENDARY_ACTION_DEFAULT_NAMES]
+  if (section === 'legendaryActions' && categoryLabel) return categoryLabel
+  return bases[kind] ?? masterDetailItemTitle(undefined, MONSTER_ACTION_ITEM_NOUN)
+}
 
 function actionOrdinalLabel(base: string, ordinal: number): string {
   return ordinal === 1 ? base : `${base} ${ordinal}`
@@ -70,16 +75,6 @@ function queueUntitledAction(
   pendingByKind.set(group, ids)
 }
 
-function fallbackTitleBase(kind: string, section?: MonsterActionSection): string {
-  const categoryLabel =
-    LEGENDARY_ACTION_DEFAULT_NAMES[kind as keyof typeof LEGENDARY_ACTION_DEFAULT_NAMES]
-  if (section === 'legendaryActions' && categoryLabel) return categoryLabel
-  return (
-    AUTHORED_FALLBACK_BASE[kind as keyof typeof AUTHORED_FALLBACK_BASE] ??
-    masterDetailItemTitle(undefined, MONSTER_ACTION_ITEM_NOUN)
-  )
-}
-
 function assignFallbackTitles(
   titles: Map<string, string>,
   taken: Set<string>,
@@ -87,7 +82,7 @@ function assignFallbackTitles(
   section?: MonsterActionSection,
 ): void {
   for (const [kind, ids] of pendingByKind) {
-    const base = fallbackTitleBase(kind, section)
+    const base = authoredFallbackBase(kind, section)
     let ordinal = 1
     for (const id of ids) {
       let label = actionOrdinalLabel(base, ordinal)
@@ -108,7 +103,7 @@ function referenceSourceTitles(
   section?: MonsterActionSection,
 ): ReadonlyMap<string, string> | undefined {
   if (section !== 'reactions' && section !== 'legendaryActions') return undefined
-  return monsterActionEditorTitles(
+  return monsterActionIncompleteDisplayTitles(
     (values?.actions ?? []) as MonsterActionDraftRow[],
     values,
     ctx,
@@ -116,8 +111,8 @@ function referenceSourceTitles(
   )
 }
 
-/** Display titles for one action section. Empty authored rows get numbered fallbacks. */
-export function monsterActionEditorTitles(
+/** Numbered editor fallbacks for authored rows with no resolved display name. */
+export function monsterActionIncompleteDisplayTitles(
   rows: readonly MonsterActionDraftRow[],
   values: MonsterFormValues | undefined,
   ctx: ContentFormCtx,

@@ -6,7 +6,7 @@ import { subclassFormDef } from './subclass-form-values'
 import {
   createDraftSubclassId,
   isDraftSubclassId,
-  UNTITLED_SUBCLASS_LABEL,
+  UNNAMED_SUBCLASS_LABEL,
 } from './subclass-editor-constants'
 
 export type SubclassDraft = {
@@ -37,7 +37,7 @@ export function draftToListItem(
 ): SubclassListItem {
   return {
     id: draft.id,
-    name: edits.name?.trim() || UNTITLED_SUBCLASS_LABEL,
+    name: edits.name?.trim() || UNNAMED_SUBCLASS_LABEL,
     catalogLayer: 'unsaved',
     classId: draft.classId,
   }

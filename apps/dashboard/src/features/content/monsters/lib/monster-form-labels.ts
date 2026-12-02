@@ -306,8 +306,6 @@ export const MONSTER_SHAPE_SHIFTING_HEADING = 'Shape-shifting'
 export const MONSTER_SHAPE_SHIFTING_DESCRIPTION =
   "Define the creature's forms and identify its true form."
 export const MONSTER_DEFINED_FORMS_LIST_HEADING = 'Defined forms'
-/** Display-only label for an unnamed defined form row or selector option — not persisted. */
-export const MONSTER_DEFINED_FORM_DISPLAY_FALLBACK = 'New form'
 export const MONSTER_TRUE_FORM_HEADING = 'True form'
 export const MONSTER_TRUE_FORM_KIND_PROFILE_LABEL = 'Creature profile'
 export const MONSTER_TRUE_FORM_KIND_DEFINED_LABEL = 'Defined form'

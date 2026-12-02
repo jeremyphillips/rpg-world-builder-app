@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   applyStableIdsForChoiceOptions,
+  applyStableIdsForTraitRows,
   applyStableIdsForUpdate,
   deriveSlugForCreate,
   envelopeSlugFields,
@@ -25,6 +26,21 @@ describe('applyStableIdsForUpdate', () => {
     expect(applyStableIdsForUpdate(rows, existing)).toEqual([
       { id: 'darkvision', name: 'Superior Darkvision' },
       { id: 'keen-senses', name: 'Keen Senses' },
+    ])
+  })
+})
+
+describe('applyStableIdsForTraitRows', () => {
+  it('derives ids from a seed name without keeping name on the row', () => {
+    const existing = [{ id: 'trait-1' }]
+    const rows = [
+      { id: 'trait-1', kind: 'custom' as const, name: '' },
+      { kind: 'custom' as const, name: '' },
+    ]
+
+    expect(applyStableIdsForTraitRows(rows, (_, index) => `Trait ${index + 1}`, existing)).toEqual([
+      { id: 'trait-1', kind: 'custom', name: '' },
+      { id: 'trait-2', kind: 'custom', name: '' },
     ])
   })
 })

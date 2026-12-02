@@ -1,10 +1,10 @@
+import { contentRowUnnamedTitle } from '@rpg/contracts'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
 import {
-  MONSTER_DEFINED_FORM_DISPLAY_FALLBACK,
   MONSTER_TRUE_FORM_DEFINED_EMPTY_HINT,
   MONSTER_TRUE_FORM_PROFILE_HINT,
   MONSTER_TRUE_FORM_SELECT_HINT,
@@ -41,7 +41,7 @@ describe('MonsterTrueFormDesignation', () => {
 
     const group = screen.getByRole('radiogroup', { name: 'True form' })
     const profileHint = screen.getByText(MONSTER_TRUE_FORM_PROFILE_HINT)
-    expect(profileHint).toHaveClass('text-style-field-hint')
+    expect(profileHint).toHaveClass('ui-field-hint')
     expect(group.getAttribute('aria-describedby')?.split(' ')).toContain(profileHint.id)
     expect(screen.queryByText(MONSTER_TRUE_FORM_DEFINED_EMPTY_HINT)).not.toBeInTheDocument()
   })
@@ -113,7 +113,7 @@ describe('MonsterTrueFormDesignation', () => {
       />,
     )
 
-    expect(screen.getByText(MONSTER_DEFINED_FORM_DISPLAY_FALLBACK)).toBeInTheDocument()
+    expect(screen.getByText(contentRowUnnamedTitle('Form'))).toBeInTheDocument()
   })
 
   it('does not crash on a superseded persisted forms shape', () => {

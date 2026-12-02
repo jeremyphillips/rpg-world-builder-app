@@ -4,19 +4,19 @@ import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-re
 import { resolveMasterDetailRowTitle } from '../../../lib/master-detail/master-detail-row-title'
 import { MONSTER_ACTION_ITEM_NOUN } from '../monster-form-labels'
 import type { MonsterFormValues } from '../monster-form-values'
-import { monsterActionEditorTitles } from './monster-action-editor-title'
+import { monsterActionRowDisplayTitles } from './monster-action-row-display-titles'
 import { createMonsterActionRowTitleConfig } from './monster-action-row-title'
 import type { MonsterActionDraftRow } from './monster-action-presets'
 
 const ctx = { equipmentCatalogStatus: 'ready' } as ContentFormCtx
 
 function titles(rows: MonsterActionDraftRow[]) {
-  return monsterActionEditorTitles(rows, { actions: rows } as MonsterFormValues, ctx)
+  return monsterActionRowDisplayTitles(rows, { actions: rows } as MonsterFormValues, ctx)
 }
 
 function titlesFor(section: 'reactions' | 'legendaryActions', values: MonsterFormValues) {
   const rows = (values[section] ?? []) as MonsterActionDraftRow[]
-  return monsterActionEditorTitles(rows, values, ctx, section)
+  return monsterActionRowDisplayTitles(rows, values, ctx, section)
 }
 
 function resolveActionTitle(input: {
@@ -40,7 +40,7 @@ function resolveActionTitle(input: {
   )
 }
 
-describe('monsterActionEditorTitles', () => {
+describe('monsterActionRowDisplayTitles', () => {
   it('numbers empty authored actions in section order and skips stored names', () => {
     const rows = [
       { id: 'named', kind: 'attack', name: 'Attack' },
@@ -182,7 +182,7 @@ describe('monsterActionEditorTitles', () => {
     expect(titles(rows).get('standalone')).toBe('Cast a spell')
     const bonus = [{ id: 'bonus-spell', kind: 'spell', spells: [] }] as MonsterActionDraftRow[]
     expect(
-      monsterActionEditorTitles(
+      monsterActionRowDisplayTitles(
         bonus,
         { bonusActions: bonus } as MonsterFormValues,
         ctx,

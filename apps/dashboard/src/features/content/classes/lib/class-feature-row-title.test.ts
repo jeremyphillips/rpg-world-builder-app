@@ -28,6 +28,26 @@ describe('createClassFeatureRowTitleConfig', () => {
     expect(resolution.displayTitle).toBe('Second Wind')
   })
 
+  it('projects empty custom features to Unnamed Feature', () => {
+    const resolution = resolveMasterDetailRowTitle(config, {
+      row: {
+        kind: 'custom',
+        name: '',
+        level: 1,
+        grants: [],
+        available: true,
+        tables: [],
+      },
+      index: 0,
+      fieldId: 'f0',
+      rows: [],
+      itemNoun: CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN,
+      lastAddedFieldId: null,
+      rowReady: true,
+    })
+    expect(resolution.displayTitle).toBe('Unnamed Feature')
+  })
+
   it('uses override titles for subclass-choice rows', () => {
     const resolution = resolveMasterDetailRowTitle(config, {
       row: {
@@ -45,7 +65,7 @@ describe('createClassFeatureRowTitleConfig', () => {
       lastAddedFieldId: null,
       rowReady: true,
     })
-    expect(resolution.inlineTitle).toMatchObject({ mode: 'override', field: 'name' })
+    expect(resolution.inlineTitle).toBeUndefined()
     expect(resolution.displayTitle).toContain('Subclass')
   })
 })

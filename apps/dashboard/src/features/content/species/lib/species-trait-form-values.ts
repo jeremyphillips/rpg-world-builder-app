@@ -5,7 +5,10 @@ import {
 } from '@rpg/contracts'
 import { buildItemDefaultValues, type FormItem } from '@rpg/ui/form'
 
-import { applyStableIdsForUpdate } from '../../lib/forms/registry/content-form-key-helpers'
+import {
+  applyStableIdsForTraitRows,
+  applyStableIdsForUpdate,
+} from '../../lib/forms/registry/content-form-key-helpers'
 import {
   mapBodyRowAvailableFromForm,
   mapBodyRowAvailableToForm,
@@ -196,20 +199,11 @@ export function traitRowNameForIdAssignment(row: TraitRowForm, index: number): s
   return row.name?.trim() || `Trait ${index + 1}`
 }
 
-export function traitRowsWithNamesForIdAssignment(
-  rows: TraitRowForm[],
-): Array<TraitRowForm & { name: string }> {
-  return rows.map((row, index) => ({
-    ...row,
-    name: traitRowNameForIdAssignment(row, index),
-  }))
-}
-
 export function traitsFromFormValues(
   rows: TraitRowForm[],
   existing?: readonly SpeciesBodyTrait[],
 ): SpeciesBodyTrait[] {
-  return applyStableIdsForUpdate(traitRowsWithNamesForIdAssignment(rows), existing).map(
+  return applyStableIdsForTraitRows(rows, traitRowNameForIdAssignment, existing).map(
     traitFromFormRow,
   )
 }

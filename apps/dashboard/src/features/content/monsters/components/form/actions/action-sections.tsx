@@ -29,7 +29,7 @@ import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
 } from '../../../lib/actions/references/monster-action-equipment-references'
-import { monsterActionEditorTitles } from '../../../lib/actions/monster-action-editor-title'
+import { monsterActionRowDisplayTitles } from '../../../lib/actions/monster-action-row-display-titles'
 import { createMonsterActionRowTitleConfig } from '../../../lib/actions/monster-action-row-title'
 import { presentActionReference } from '../../../lib/actions/references/monster-action-reference-presentation'
 import { isActionReferenceAcquisitionTarget } from '../../../lib/actions/reference/action-reference-acquisition'
@@ -219,7 +219,12 @@ function sectionTitles(
   ctx: ContentFormCtx,
   section: MonsterActionSection,
 ) {
-  return monsterActionEditorTitles(monsterFormSectionRows(values, section), values, ctx, section)
+  return monsterActionRowDisplayTitles(
+    monsterFormSectionRows(values, section),
+    values,
+    ctx,
+    section,
+  )
 }
 
 function weaponActionReferences(values: MonsterFormValues) {

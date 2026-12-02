@@ -25,7 +25,7 @@ import {
   multiattackUseOneOfActionsLabel,
 } from '../../monster-form-labels'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
-import { monsterActionEditorTitles } from '../monster-action-editor-title'
+import { monsterActionRowDisplayTitles } from '../monster-action-row-display-titles'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
 import type { MonsterFormValues } from '../../monster-form-values'
 import { multiattackRowsWithFallback } from './monster-multiattack-form-options'
@@ -226,7 +226,7 @@ export function multiattackStepHeaderPrimary(
   if (!isMultiattackUseClause(step)) return MONSTER_MULTIATTACK_ATTACK_GROUP_LABEL
   const useStep = step
   const rows = sectionRowsFromWatched(watched, input.section, input.fallbackRows)
-  const titles = monsterActionEditorTitles(
+  const titles = monsterActionRowDisplayTitles(
     rows,
     formValuesFromWatched(watched),
     input.ctx,
@@ -250,7 +250,7 @@ export function multiattackStepHeaderSummary(
 ): string | undefined {
   if (isMultiattackAttackGroup(step)) {
     const rows = sectionRowsFromWatched(watched, input.section, input.fallbackRows)
-    const titles = monsterActionEditorTitles(
+    const titles = monsterActionRowDisplayTitles(
       rows,
       formValuesFromWatched(watched),
       input.ctx,
@@ -261,7 +261,7 @@ export function multiattackStepHeaderSummary(
   if (!isMultiattackUseClause(step)) return undefined
   const useStep = step
   const rows = sectionRowsFromWatched(watched, input.section, input.fallbackRows)
-  const titles = monsterActionEditorTitles(
+  const titles = monsterActionRowDisplayTitles(
     rows,
     formValuesFromWatched(watched),
     input.ctx,

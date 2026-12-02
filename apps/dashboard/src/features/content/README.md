@@ -146,7 +146,7 @@ Legacy `mapListItem` title + `resolveHeaderIdentity` remain for unmigrated array
 
 **Removed after Milestone A (monster pipeline adopters):** `MONSTER_FORM_UNTITLED_TITLE`,
 `resolveMonsterTraitHeaderIdentity`, `monsterTraitListTitle`, `monsterActionHeaderName`.
-List fallbacks for actions stay in `monsterActionEditorTitles` (strategy `resolveFallback` input only).
+Action list titles use `monsterActionRowDisplayTitles` (`resolveMasterDetailRowTitle` + `projectContentRowDisplayTitle`).
 
 `FormEmbeddedMasterDetailEditor` is presentation-only over the parent form, so
 global save and validation are unchanged. Use it for the standard traits/features

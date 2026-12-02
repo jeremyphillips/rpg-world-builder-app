@@ -4,6 +4,33 @@ import type { MasterDetailAvailabilityPresentation } from './master-detail-avail
 import type { EmbeddedListDisplay } from './resolve-embedded-list-display'
 import { masterDetailAcquisitionAwaitingTitleResolution } from './master-detail-acquisition-awaiting-title'
 import { isEmbeddedFieldArrayRowReady } from './resolve-embedded-field-array-row'
+import type { MasterDetailInlineTitle } from './master-detail-inline-title.types'
+
+function storedTrim(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+function readStoredField(row: unknown, field: string): unknown {
+  if (row == null || typeof row !== 'object') return undefined
+  return (row as Record<string, unknown>)[field]
+}
+
+function withAcquisitionInitialEdit(
+  inlineTitle: MasterDetailInlineTitle | undefined,
+  input: {
+    row: unknown
+    lastAddedFieldId: string | null
+    selectedFieldId: string
+    rowReady: boolean
+  },
+): MasterDetailInlineTitle | undefined {
+  if (!inlineTitle || inlineTitle.mode !== 'authored') return inlineTitle
+  if (input.lastAddedFieldId !== input.selectedFieldId) return inlineTitle
+  if (!input.rowReady) return inlineTitle
+  const stored = storedTrim(readStoredField(input.row, inlineTitle.field))
+  if (stored) return inlineTitle
+  return { ...inlineTitle, initialEdit: true }
+}
 
 export function buildSelectedMasterDetailIdentity(input: {
   selectedRow: EmbeddedMasterDetailRow
@@ -16,8 +43,13 @@ export function buildSelectedMasterDetailIdentity(input: {
   lastAddedFieldId: string | null
 }): MasterDetailEditorIdentity {
   const { resolution } = input.listDisplay
-  const inlineTitle = resolution?.inlineTitle
   const rowReady = isEmbeddedFieldArrayRowReady(input.row)
+  const inlineTitle = withAcquisitionInitialEdit(resolution?.inlineTitle, {
+    row: input.row,
+    lastAddedFieldId: input.lastAddedFieldId,
+    selectedFieldId: input.selectedRow.fieldId,
+    rowReady,
+  })
   const acquisitionAwaitingTitleResolution = masterDetailAcquisitionAwaitingTitleResolution({
     lastAddedFieldId: input.lastAddedFieldId,
     selectedFieldId: input.selectedRow.fieldId,

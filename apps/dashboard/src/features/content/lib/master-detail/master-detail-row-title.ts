@@ -1,3 +1,5 @@
+import { projectContentRowDisplayTitle } from '@rpg/contracts'
+
 import type { MasterDetailInlineTitle } from './master-detail-inline-title.types'
 import type { MasterDetailItemMeta } from './master-detail-item-meta'
 import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
@@ -60,51 +62,61 @@ function bindingForRow<TRow>(
   })
 }
 
+function projectRowDisplayTitle(
+  binding: ContentRowIdentityBinding,
+  itemNoun: MasterDetailItemNounTerm,
+): string {
+  return projectContentRowDisplayTitle({
+    identity: binding.identity,
+    itemNoun: itemNoun.label,
+  })
+}
+
 /** Authoritative title + inline header binding for one master-detail row. */
 export function resolveMasterDetailRowTitle<TRow>(
   config: MasterDetailRowTitleConfig,
   ctx: MasterDetailRowTitleContext<TRow>,
 ): MasterDetailTitleResolution {
   const binding = bindingForRow(config, ctx)
-  const displayTitle = binding.identity.name
+  const displayTitle = projectRowDisplayTitle(binding, ctx.itemNoun)
 
   if (!binding.editField) {
     return { displayTitle }
   }
 
   const trimmed = storedTrim(readStoredField(ctx.row, binding.editField))
-  const derived = binding.identity.defaultName || binding.identity.name
-  const resolvedTitle = trimmed || derived
+  const derived = (binding.identity.defaultName || binding.identity.name).trim()
+  const derivedFallback = derived || displayTitle
 
   if (binding.editField === 'name' && binding.identity.source === 'authored') {
-    const allowInitial =
-      ctx.rowReady &&
-      binding.allowInitialEditOnAdd !== false &&
-      ctx.lastAddedFieldId === ctx.fieldId &&
-      !trimmed
     return {
-      displayTitle: resolvedTitle,
+      displayTitle,
       inlineTitle: {
         field: 'name',
         mode: 'authored',
-        fallback: derived,
-        placeholder: derived,
-        ...(allowInitial ? { initialEdit: true } : {}),
+        fallback: derivedFallback,
+        placeholder: derivedFallback,
         ...(trimmed && binding.resetLabel ? { resetLabel: binding.resetLabel } : {}),
         ...(binding.detachLabel ? { detachLabel: binding.detachLabel } : {}),
       },
     }
   }
 
-  const sourceName = trimmed && trimmed !== derived ? derived : undefined
+  const defaultName = binding.identity.defaultName.trim()
+  const sourceName = trimmed && defaultName && trimmed !== defaultName ? defaultName : undefined
   return {
-    displayTitle: resolvedTitle,
+    displayTitle,
     ...(sourceName ? { sourceName } : {}),
     inlineTitle: {
       field: binding.editField,
-      mode: binding.identity.source === 'override' ? 'override' : 'authored',
-      fallback: derived,
-      placeholder: derived,
+      mode:
+        binding.editField === 'nameOverride' && binding.identity.source !== 'authored'
+          ? 'override'
+          : binding.identity.source === 'override'
+            ? 'override'
+            : 'authored',
+      fallback: derivedFallback,
+      placeholder: derivedFallback,
       ...(trimmed && binding.resetLabel ? { resetLabel: binding.resetLabel } : {}),
       ...(binding.detachLabel ? { detachLabel: binding.detachLabel } : {}),
     },
