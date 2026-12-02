@@ -47,8 +47,8 @@ describe('CompositeGroup', () => {
 
     const labelLine = screen
       .getByText('Suggested ability scores')
-      .closest('.text-style-field-label--md')
-    expect(labelLine).toHaveClass(...fieldLabelVariants({ size: 'md' }).split(/\s+/))
+      .closest('[data-field-presentation-size]')
+    expect(labelLine).toHaveClass(...fieldLabelVariants().split(/\s+/))
   })
 
   it('places a trailing action beside a leaf label and hint', () => {

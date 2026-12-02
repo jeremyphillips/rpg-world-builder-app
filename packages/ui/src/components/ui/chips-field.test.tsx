@@ -63,7 +63,7 @@ describe('ChipsField', () => {
       const intro = screen.getByText('Characters receive these languages:')
       expect(intro).toBeVisible()
       expect(intro).toHaveAttribute('aria-hidden', 'true')
-      expect(intro).toHaveClass(...fieldLabelVariants({ size: 'md' }).split(/\s+/))
+      expect(intro).toHaveClass(...fieldLabelVariants().split(/\s+/))
     })
 
     it('keeps below-label hint anatomy when introText is present', () => {
@@ -428,7 +428,10 @@ describe('ChipsField', () => {
         value={[]}
       />,
     )
-    expect(document.getElementById('play-style-label')).toHaveClass('text-style-field-label--md')
+    expect(document.getElementById('play-style-label')).toHaveClass(
+      'ui-field-label',
+      'ui-field-label--copy',
+    )
   })
 
   it('keeps below-label hint visible when invalid', () => {
@@ -463,7 +466,7 @@ describe('ChipsField', () => {
     const group = screen.getByRole('group', { name: 'Primary abilities' })
 
     expect(container.querySelector('legend')).toBeNull()
-    expect(name).toHaveClass('text-style-field-label--md')
+    expect(name).toHaveClass('ui-field-label', 'ui-field-label--copy')
     expect(name?.closest('[data-field-label-region]')).toBeTruthy()
     expect(group).toHaveAttribute('aria-labelledby', 'abilities-label')
     expect(group.querySelector('.flex.flex-wrap.gap-2')).toBeTruthy()
@@ -483,7 +486,7 @@ describe('ChipsField', () => {
     )
 
     const cluster = document.getElementById('progression-label')
-    expect(cluster).toHaveClass('text-style-field-label--md')
+    expect(cluster).toHaveClass('ui-field-label', 'ui-field-label--copy')
     expect(cluster).toContainElement(screen.getByText('*'))
     expect(cluster).not.toContainElement(
       screen.getByText('Choose how this class gains spell slots.'),

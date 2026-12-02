@@ -7,20 +7,20 @@ import { FieldRowAnatomyProvider } from './field-row-anatomy.context'
 import { SwitchField } from './switch-field'
 
 describe('SwitchField', () => {
-  it('applies field size to the label', () => {
+  it('applies field size to the label via the root presentation host', () => {
     render(<SwitchField id="notify" label="Email reminders" size="sm" />)
-    expect(screen.getByText('Email reminders').closest('label')).toHaveClass(
-      'text-style-field-label',
-      'text-style-field-label--sm',
-    )
+    const label = screen.getByText('Email reminders').closest('label')
+    expect(label).toHaveClass('ui-field-label', 'ui-field-label--placement-inlineSwitch')
+    const root = label?.closest('[data-field-presentation-size]')
+    expect(root).toHaveAttribute('data-field-presentation-size', 'sm')
   })
 
-  it('keeps inline label typography on fieldLabelVariants', () => {
+  it('keeps inline label on ui-field-label only', () => {
     render(<SwitchField id="notify" label="Email reminders" />)
     const label = screen.getByText('Email reminders').closest('label')
     expect(label).not.toBeNull()
-    expect(label).toHaveClass('text-style-field-label', 'text-style-field-label--md')
     expect(label).toHaveClass('ui-field-label', 'ui-field-label--placement-inlineSwitch')
+    expect(label).not.toHaveClass('text-style-field-label')
     expect(label).not.toHaveClass('font-normal')
   })
 

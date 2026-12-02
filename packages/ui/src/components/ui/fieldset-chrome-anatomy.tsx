@@ -1,6 +1,7 @@
 import { cloneElement, isValidElement, type ComponentProps, type ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
+import { fieldPresentationSizeProps } from './field-presentation.lib'
 import { FieldMessageRegion } from './field-anatomy-regions'
 import { FieldErrorText, FieldHintBelowLabel, FieldHintText, type FieldSize } from './field.client'
 import { FieldsetDerivedMetaRegion } from './fieldset-derived-meta-region.client'
@@ -77,7 +78,11 @@ function wrapLegendCluster(
     )
   }
 
-  const labelLine = <div className={fieldLabelVariants({ size: options.size })}>{labelContent}</div>
+  const labelLine = (
+    <div {...fieldPresentationSizeProps(options.size)} className={fieldLabelVariants()}>
+      {labelContent}
+    </div>
+  )
 
   return (
     <>

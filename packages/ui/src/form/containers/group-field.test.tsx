@@ -270,18 +270,18 @@ describe('group field container', () => {
           ? 'text-style-field-legend--section--compact'
           : 'text-style-field-legend--section',
       )
-      const childTitle = screen
-        .getByText('Advanced options')
-        .closest('span.text-style-field-label--sm, span.text-style-field-label--md')
-      expect(childTitle).toHaveClass('text-style-field-label')
-      expect(childTitle).toHaveClass(
-        density === 'compact' ? 'text-style-field-label--sm' : 'text-style-field-label--md',
+      const childTitle = screen.getByText('Advanced options').closest('.ui-field-label')
+      expect(childTitle).toHaveClass('ui-field-label', 'ui-field-label--copy')
+      expect(childTitle).toHaveAttribute(
+        'data-field-presentation-size',
+        density === 'compact' ? 'sm' : 'md',
       )
       expect(childTitle?.className).not.toMatch(/text-style-field-legend/)
       const description = screen.getByText('Optional tuning.')
-      expect(description).toHaveClass('text-style-field-hint')
-      expect(description).toHaveClass(
-        density === 'compact' ? 'text-style-field-hint--sm' : 'text-style-field-hint--md',
+      expect(description).toHaveClass('ui-field-hint')
+      expect(description).toHaveAttribute(
+        'data-field-presentation-size',
+        density === 'compact' ? 'sm' : 'md',
       )
       expect(description).not.toHaveClass(
         'text-style-field-subsection-description',

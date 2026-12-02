@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   fieldAnatomyHeaderBodyGapClasses,
   fieldAnatomyStackVariants,
+  fieldLabelVariants,
   fieldSetInFlowLegendClasses,
   resolveFieldScaleLegendBodyMargin,
 } from './field.variants'
@@ -19,34 +20,35 @@ const globalsPath = join(dirname(fileURLToPath(import.meta.url)), '../../styles/
 const STACK_MD = fieldAnatomyStackVariants({ size: 'md' })
 const STACK_SM = fieldAnatomyStackVariants({ size: 'sm' })
 const LEGEND_CONTENTS = fieldSetInFlowLegendClasses
+const LABEL_COPY = fieldLabelVariants({ copy: true })
 
 const PROBE_HTML = `<!doctype html>
 <html>
   <body>
     <fieldset id="array-labeled-md" class="border-0 p-0 m-0 ${STACK_MD}">
       <legend class="${LEGEND_CONTENTS} w-full min-w-0">
-        <div class="text-style-field-label text-style-field-label--md"><span>Traits</span></div>
+        <span data-field-presentation-size="md" class="${LABEL_COPY}"><span>Traits</span></span>
       </legend>
       <div id="array-labeled-md-body" class="flex flex-col gap-3">body</div>
     </fieldset>
 
     <fieldset id="array-labeled-sm" class="border-0 p-0 m-0 ${STACK_SM}">
       <legend class="${LEGEND_CONTENTS} w-full min-w-0">
-        <div class="text-style-field-label text-style-field-label--sm"><span>Traits</span></div>
+        <span data-field-presentation-size="sm" class="${LABEL_COPY}"><span>Traits</span></span>
       </legend>
       <div id="array-labeled-sm-body" class="flex flex-col gap-3">body</div>
     </fieldset>
 
     <fieldset id="composite-md" class="border-0 p-0 ${STACK_MD} min-w-0">
       <legend class="${LEGEND_CONTENTS}">
-        <div class="text-style-field-label text-style-field-label--md"><span>Block</span></div>
+        <span data-field-presentation-size="md" class="${LABEL_COPY}"><span>Block</span></span>
       </legend>
       <div id="composite-md-body">content</div>
     </fieldset>
 
     <fieldset id="fieldgroup-array-md" class="border-0 p-0 m-0 min-w-0 ${STACK_MD}">
       <legend class="w-full min-w-0">
-        <span class="text-style-field-label text-style-field-label--md">Grants</span>
+        <span data-field-presentation-size="md" class="${LABEL_COPY}">Grants</span>
       </legend>
       <div id="fieldgroup-array-md-body" class="${resolveFieldScaleLegendBodyMargin('md')} flex flex-col gap-6">field</div>
     </fieldset>
@@ -105,9 +107,8 @@ describe('field anatomy header→body spacing', () => {
       ...STACK_SM.split(' '),
       ...LEGEND_CONTENTS.split(' '),
       'sr-only',
-      'text-style-field-label',
-      'text-style-field-label--md',
-      'text-style-field-label--sm',
+      ...LABEL_COPY.split(/\s+/),
+      'data-field-presentation-size',
       'text-style-field-legend',
       'text-style-field-legend--section',
       'text-style-caption',
@@ -168,9 +169,18 @@ describe('field anatomy header→body spacing', () => {
         return body.getBoundingClientRect().top - header.getBoundingClientRect().bottom
       }
       return {
-        arrayMd: distance('#array-labeled-md .text-style-field-label--md', 'array-labeled-md-body'),
-        arraySm: distance('#array-labeled-sm .text-style-field-label--sm', 'array-labeled-sm-body'),
-        compositeMd: distance('#composite-md .text-style-field-label--md', 'composite-md-body'),
+        arrayMd: distance(
+          '#array-labeled-md [data-field-presentation-size="md"]',
+          'array-labeled-md-body',
+        ),
+        arraySm: distance(
+          '#array-labeled-sm [data-field-presentation-size="sm"]',
+          'array-labeled-sm-body',
+        ),
+        compositeMd: distance(
+          '#composite-md [data-field-presentation-size="md"]',
+          'composite-md-body',
+        ),
         fieldGroupSection: distance('#fieldgroup-section-md legend', 'fieldgroup-section-md-body'),
         fieldGroupArray: distance('#fieldgroup-array-md legend', 'fieldgroup-array-md-body'),
         sronlyOnly: distance('#array-sronly-only legend', 'array-sronly-only-body'),

@@ -168,7 +168,6 @@ export interface ChipsFieldProps extends SelectFieldValueProps, FieldLabelPresen
  */
 function ChipsFieldIntroText({
   introText,
-  size,
   hideFromAccessibility,
 }: {
   introText: React.ReactNode
@@ -177,7 +176,7 @@ function ChipsFieldIntroText({
 }) {
   return (
     <div
-      className={fieldLabelVariants({ size })}
+      className={fieldLabelVariants()}
       {...(hideFromAccessibility ? { 'aria-hidden': true } : {})}
     >
       {introText}

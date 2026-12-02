@@ -10,6 +10,7 @@ import {
 } from '../../components/ui/wizard.client'
 import { cn } from '../../lib/utils'
 import { Text } from '../../components/ui/text'
+import { fieldPresentationSizeProps } from '../../components/ui/field-presentation.lib'
 import { fieldLabelVariants } from '../../components/ui/field.variants'
 import { WizardStepForm } from './wizard-step-form.client'
 import type { FormItem } from '../field-config'
@@ -69,7 +70,8 @@ function ReviewStep() {
         {Object.entries(accumulatedValues).map(([key, val]) => (
           <div key={key} className="flex gap-2">
             <dt
-              className={cn(fieldLabelVariants({ size: 'md' }), 'capitalize text-muted-foreground')}
+              {...fieldPresentationSizeProps('md')}
+              className={cn(fieldLabelVariants({ copy: true }), 'capitalize text-muted-foreground')}
             >
               {key}:
             </dt>

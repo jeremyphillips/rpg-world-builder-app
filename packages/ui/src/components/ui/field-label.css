@@ -28,25 +28,6 @@
     gap: calc(var(--spacing) * 1.5);
   }
 
-  /* Detached / legacy spike path until slice F removes size modifiers from fieldLabelVariants. */
-  .ui-field-label--sm {
-    --field-present-label-size: var(--text-fine-md);
-    --field-present-label-line-height: 1;
-    --field-present-label-min-height: 1rem;
-  }
-
-  .ui-field-label--md {
-    --field-present-label-size: var(--text-md);
-    --field-present-label-line-height: 1;
-    --field-present-label-min-height: 1.375rem;
-  }
-
-  .ui-field-label--lg {
-    --field-present-label-size: var(--text-base);
-    --field-present-label-line-height: var(--text-base--line-height);
-    --field-present-label-min-height: 1.375rem;
-  }
-
   .ui-field-label--placement-inlineSwitch {
     min-height: 1.25rem;
   }

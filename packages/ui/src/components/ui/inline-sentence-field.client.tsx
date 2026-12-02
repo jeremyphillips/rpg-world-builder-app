@@ -14,6 +14,7 @@ import type { FieldSize } from './field.client'
 import { fieldHasValidationError } from './field-validation-props'
 import { FieldLabelContent } from './field-label-content'
 import { useFieldRowParticipation } from './field-row-anatomy.context'
+import { fieldPresentationSizeProps } from './field-presentation.lib'
 import {
   fieldInlineSentenceClasses,
   fieldInlineSentenceRowClasses,
@@ -170,11 +171,11 @@ function InlineSentenceStackedSegment({
   namingId?: string
   children: React.ReactNode
 }) {
-  const labelClassName = cn(fieldLabelVariants({ size }), labelVisibility === 'srOnly' && 'sr-only')
+  const labelClassName = cn(fieldLabelVariants(), labelVisibility === 'srOnly' && 'sr-only')
   const labelContent = <FieldLabelContent label={label} />
 
   return (
-    <div className={cn('flex w-fit flex-col gap-1.5')}>
+    <div {...fieldPresentationSizeProps(size)} className={cn('flex w-fit flex-col gap-1.5')}>
       {controlId ? (
         <label htmlFor={controlId} className={labelClassName}>
           {labelContent}

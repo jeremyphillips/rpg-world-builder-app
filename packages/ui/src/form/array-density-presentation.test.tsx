@@ -35,8 +35,11 @@ describe('array density presentation', () => {
       />,
     )
 
-    expect(screen.getByText('Traits')).toHaveClass('text-style-field-label--md')
-    expect(screen.getByText('Trait name')).toHaveClass('text-style-field-label--sm')
+    expect(screen.getByText('Traits')).toHaveClass('ui-field-label', 'ui-field-label--copy')
+    expect(screen.getByText('Traits')).toHaveAttribute('data-field-presentation-size', 'md')
+    expect(
+      screen.getByText('Trait name').closest('[data-field-presentation-size]'),
+    ).toHaveAttribute('data-field-presentation-size', 'sm')
     expect(screen.getByRole('textbox', { name: 'Trait name' })).toHaveClass('ui-field-control--sm')
     expect(screen.getByRole('button', { name: 'Add trait' })).toHaveClass('ui-button--md')
 

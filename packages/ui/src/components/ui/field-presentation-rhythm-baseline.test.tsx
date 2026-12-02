@@ -20,7 +20,6 @@ import {
   fieldInlineToggleRowClasses,
   fieldLabelHintStackClasses,
   fieldLabelRegionVariants,
-  fieldLabelTypographyVariants,
   fieldLabelVariants,
   fieldMessageRegionVariants,
   fieldStackRhythmVariants,
@@ -54,13 +53,9 @@ const TOLERANCE_PX = 1
 const stackSm = fieldAnatomyStackVariants({ size: 'sm' })
 const stackMd = fieldAnatomyStackVariants({ size: 'md' })
 const stackLg = fieldAnatomyStackVariants({ size: 'lg' })
-const labelSm = fieldLabelVariants({ size: 'sm' })
-const labelMd = fieldLabelVariants({ size: 'md' })
-const labelLg = fieldLabelVariants({ size: 'lg' })
-const labelInlineSwitch = fieldLabelVariants({ size: 'md', placement: 'inlineSwitch' })
-const labelTypoSm = fieldLabelTypographyVariants({ size: 'sm' })
-const labelTypoMd = fieldLabelTypographyVariants({ size: 'md' })
-const labelTypoLg = fieldLabelTypographyVariants({ size: 'lg' })
+const labelBase = fieldLabelVariants()
+const labelCopy = fieldLabelVariants({ copy: true })
+const labelInlineSwitch = fieldLabelVariants({ placement: 'inlineSwitch' })
 const hintSm = fieldHintTypographyVariants({ size: 'sm' })
 const hintMd = fieldHintTypographyVariants({ size: 'md' })
 const supportingMd = fieldSupportingTypographyVariants({ size: 'md' })
@@ -111,13 +106,9 @@ describe('field presentation rhythm baseline (E4)', () => {
       ...stackSm.split(/\s+/),
       ...stackMd.split(/\s+/),
       ...stackLg.split(/\s+/),
-      ...labelSm.split(/\s+/),
-      ...labelMd.split(/\s+/),
-      ...labelLg.split(/\s+/),
+      ...labelBase.split(/\s+/),
+      ...labelCopy.split(/\s+/),
       ...labelInlineSwitch.split(/\s+/),
-      ...labelTypoSm.split(/\s+/),
-      ...labelTypoMd.split(/\s+/),
-      ...labelTypoLg.split(/\s+/),
       ...hintSm.split(/\s+/),
       ...hintMd.split(/\s+/),
       ...supportingSm.split(/\s+/),
@@ -149,10 +140,6 @@ describe('field presentation rhythm baseline (E4)', () => {
       'text-style-field-hint',
       'text-style-field-hint--sm',
       'text-style-field-hint--md',
-      'text-style-field-label',
-      'text-style-field-label--sm',
-      'text-style-field-label--md',
-      'text-style-field-label--lg',
       'text-style-field-supporting',
       'text-style-field-supporting--sm',
       'text-style-field-supporting--md',
@@ -201,10 +188,10 @@ describe('field presentation rhythm baseline (E4)', () => {
   it('records label min-height band on ui-field-label tiers', async () => {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html><body>
-      <label id="label-sm" class="${labelSm}"><span>Sm</span></label>
-      <label id="label-md" class="${labelMd}"><span>Md</span></label>
-      <label id="label-lg" class="${labelLg}"><span>Lg</span></label>
-      <label id="label-switch" class="${labelInlineSwitch}"><span>Switch</span></label>
+      <div data-field-presentation-size="sm"><label id="label-sm" class="${labelBase}"><span>Sm</span></label></div>
+      <div data-field-presentation-size="md"><label id="label-md" class="${labelBase}"><span>Md</span></label></div>
+      <div data-field-presentation-size="lg"><label id="label-lg" class="${labelBase}"><span>Lg</span></label></div>
+      <div data-field-presentation-size="md"><label id="label-switch" class="${labelInlineSwitch}"><span>Switch</span></label></div>
     </body>`)
     await page.addStyleTag({ content: css })
 
@@ -229,9 +216,9 @@ describe('field presentation rhythm baseline (E4)', () => {
   it('records hint and summary (supporting) font-size ladder', async () => {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html><body>
-      <span id="label-sm" class="${labelTypoSm}">Label</span>
-      <span id="label-md" class="${labelTypoMd}">Label</span>
-      <span id="label-lg" class="${labelTypoLg}">Label</span>
+      <span id="label-sm" data-field-presentation-size="sm" class="${labelCopy}">Label</span>
+      <span id="label-md" data-field-presentation-size="md" class="${labelCopy}">Label</span>
+      <span id="label-lg" data-field-presentation-size="lg" class="${labelCopy}">Label</span>
       <span id="hint-sm" class="${hintSm}">Hint</span>
       <span id="hint-md" class="${hintMd}">Hint</span>
       <span id="support-sm" class="${supportingSm}">Summary</span>
@@ -276,7 +263,7 @@ describe('field presentation rhythm baseline (E4)', () => {
       </div>
       <div class="${stackMd}" id="flat-md">
         <div class="${labelRegionMd}" id="flat-label-region">
-          <label class="${labelMd}">Name</label>
+          <label data-field-presentation-size="md" class="${labelBase}">Name</label>
         </div>
         <div id="flat-control"><input style="height:32px;width:120px" /></div>
         <div class="${messageRegionMd}" id="flat-message">
@@ -317,7 +304,7 @@ describe('field presentation rhythm baseline (E4)', () => {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html><body>
       <div id="label-hint-wrap" class="${fieldLabelHintStackClasses}">
-        <label class="${labelMd}">Label</label>
+        <label data-field-presentation-size="md" class="${labelBase}">Label</label>
         <p class="${hintMd}">Hint below label</p>
       </div>
       <div id="sibling-stack-compact" class="flex flex-col ${stackRhythmCompact}">
@@ -386,7 +373,7 @@ describe('field presentation rhythm baseline (E4)', () => {
       `<!doctype html><body>
       <fieldset class="border-0 p-0 m-0 min-w-0">
         <legend class="w-full min-w-0 ${fieldGroupSectionLegend}">
-          <span class="${labelTypoMd}">Character basics</span>
+          <span data-field-presentation-size="md" class="${labelCopy}">Character basics</span>
         </legend>
         <div id="section-body" class="${fieldGroupSectionBody} flex flex-col gap-6">
           <motion-div>field</motion-div>
@@ -433,7 +420,9 @@ describe('field presentation rhythm baseline (E4)', () => {
     const { container: emptyMessage } = render(
       <div className={stackMd}>
         <FieldLabelRegion size="md">
-          <label className={labelMd}>Name</label>
+          <label data-field-presentation-size="md" className={labelBase}>
+            Name
+          </label>
         </FieldLabelRegion>
         <FieldMessageRegion size="md" spacing="anatomy" />
       </div>,

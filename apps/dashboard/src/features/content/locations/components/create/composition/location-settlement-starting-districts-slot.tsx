@@ -42,7 +42,11 @@ export function LocationSettlementStartingDistrictsSlot() {
                 className={cn(fieldArrayItemVariants({ variant: 'detailed' }), 'items-end gap-2')}
               >
                 <div className="min-w-0 flex-1 space-y-1">
-                  <label htmlFor={inputId} className={fieldLabelVariants()}>
+                  <label
+                    htmlFor={inputId}
+                    data-field-presentation-size="md"
+                    className={fieldLabelVariants()}
+                  >
                     District name
                   </label>
                   <Input

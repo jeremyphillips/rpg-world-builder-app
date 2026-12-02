@@ -135,13 +135,7 @@ describe('cn', () => {
     )
   })
 
-  it('keeps field label, hint, and supporting bases beside size modifiers', () => {
-    expect(cn('text-style-field-label', 'text-style-field-label--md')).toBe(
-      'text-style-field-label text-style-field-label--md',
-    )
-    expect(
-      cn('text-style-field-label text-style-field-label--md', 'text-style-field-label--sm'),
-    ).toBe('text-style-field-label text-style-field-label--sm')
+  it('keeps field hint and supporting bases beside size modifiers', () => {
     expect(cn('text-style-field-hint text-style-field-hint--md', 'text-style-field-hint--sm')).toBe(
       'text-style-field-hint text-style-field-hint--sm',
     )
@@ -151,15 +145,8 @@ describe('cn', () => {
         'text-style-field-supporting--md',
       ),
     ).toBe('text-style-field-supporting text-style-field-supporting--md')
-    expect(cn('text-sm', 'text-style-field-label--md')).toBe('text-style-field-label--md')
     expect(cn('text-style-field-hint', 'text-style-field-supporting')).toBe(
       'text-style-field-hint text-style-field-supporting',
-    )
-    expect(cn('text-style-field-label', 'text-style-field-hint--md')).toBe(
-      'text-style-field-label text-style-field-hint--md',
-    )
-    expect(cn('ui-field-label', 'text-style-field-label--md')).toBe(
-      'ui-field-label text-style-field-label--md',
     )
   })
 

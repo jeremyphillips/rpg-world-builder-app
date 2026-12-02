@@ -32,8 +32,6 @@ const CANDIDATE_UTILITIES = [
   'text-style-body',
   'text-style-supporting',
   'text-style-caption',
-  'text-style-field-label',
-  'text-style-field-label--md',
   'text-style-field-legend',
   'text-style-field-legend--section',
   'text-style-field-section-description',

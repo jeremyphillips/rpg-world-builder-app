@@ -18,8 +18,6 @@ import { useFieldDerivedMetaContext } from './field-derived-meta-context.client'
 import {
   fieldErrorTextVariants,
   fieldHintPresentationVariants,
-  fieldHintTypographyVariants,
-  fieldLabelHostVariants,
   fieldSupportingTypographyVariants,
   fieldLabelVariants,
   type FieldHintPosition,
@@ -280,7 +278,7 @@ export type FieldLabelProps = FieldLabelAssociationProps & {
 const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
   ({ className, placement, ...props }, ref) => {
     const insideFloatingLabel = useFloatingLabelFieldState()
-    const { size } = useFieldContext('Field.Label')
+    useFieldContext('Field.Label')
     if (insideFloatingLabel) {
       throw new Error(
         'Field.Label cannot be rendered inside FloatingLabelField. The composite already labels the control.',
@@ -289,7 +287,7 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
     return (
       <FieldLabelAssociation
         ref={ref}
-        className={cn(fieldLabelHostVariants({ placement }), className)}
+        className={cn(fieldLabelVariants({ placement }), className)}
         {...props}
       />
     )
@@ -438,8 +436,7 @@ export function FieldHintErrorBelowControl({
 export type FieldHintProps = React.HTMLAttributes<HTMLParagraphElement>
 
 function FieldHint({ className, children, ...props }: FieldHintProps) {
-  const { hintId, hasError, hasHint, hint, hintPosition, hintIcon, size } =
-    useFieldContext('Field.Hint')
+  const { hintId, hasError, hasHint, hint, hintPosition, hintIcon } = useFieldContext('Field.Hint')
   if (!hasHint) return null
   if (hasError && hintPosition === 'below-control') return null
   return (

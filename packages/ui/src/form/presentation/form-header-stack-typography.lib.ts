@@ -5,7 +5,7 @@ import {
   fieldGroupLegendVariants,
   fieldHintTypographyVariants,
   fieldLabelHintStackClasses,
-  fieldLabelTypographyVariants,
+  fieldLabelVariants,
   type FieldGroupLegendSize,
   type FieldRhythm,
   type FormHeadingScale,
@@ -66,7 +66,7 @@ export function resolveFormHeaderStackTypography(options: {
 
   if (options.headingScale === 'field') {
     return {
-      labelClass: fieldLabelTypographyVariants({ size }),
+      labelClass: fieldLabelVariants({ copy: true }),
       hintClass: fieldHintTypographyVariants({ size }),
       labelHintStackClass: fieldLabelHintStackClasses,
     }

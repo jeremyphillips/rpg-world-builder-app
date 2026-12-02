@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { FieldLabelContent } from './field-label-content'
-import { fieldLabelVariants, fieldSetInFlowLegendClasses } from './field.variants'
+import { fieldSetInFlowLegendClasses } from './field.variants'
 import { FieldsetChromeAnatomy, FieldsetChromeFrame } from './fieldset-chrome-anatomy'
 import { TextField } from './text-field'
 
@@ -23,9 +23,7 @@ export const ContainerChrome: Story = {
       <FieldsetChromeAnatomy
         hintId="demo-fieldset-hint"
         legend={
-          <legend
-            className={`${fieldSetInFlowLegendClasses} ${fieldLabelVariants({ size: 'md' })}`}
-          >
+          <legend className={fieldSetInFlowLegendClasses}>
             <FieldLabelContent label="Ability scores" />
           </legend>
         }

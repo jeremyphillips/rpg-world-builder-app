@@ -91,7 +91,7 @@ describe('resolveFormHeaderStackTypography', () => {
       rhythm: 'comfortable',
       size: 'md',
     })
-    expect(comfortable.labelClass).toBe('text-style-field-label text-style-field-label--md')
+    expect(comfortable.labelClass).toBe('ui-field-label ui-field-label--copy')
     expect(comfortable.hintClass).toBe('text-style-field-hint text-style-field-hint--md')
 
     const compact = resolveFormHeaderStackTypography({
@@ -99,7 +99,7 @@ describe('resolveFormHeaderStackTypography', () => {
       rhythm: 'compact',
       size: 'sm',
     })
-    expect(compact.labelClass).toBe('text-style-field-label text-style-field-label--sm')
+    expect(compact.labelClass).toBe('ui-field-label ui-field-label--copy')
     expect(compact.hintClass).toBe('text-style-field-hint text-style-field-hint--sm')
   })
 
@@ -109,7 +109,7 @@ describe('resolveFormHeaderStackTypography', () => {
       rhythm: 'compact',
       size: 'lg',
     })
-    expect(stack.labelClass).toBe('text-style-field-label text-style-field-label--lg')
+    expect(stack.labelClass).toBe('ui-field-label ui-field-label--copy')
     expect(stack.hintClass).toBe('text-style-field-hint text-style-field-hint--md')
     expect(stack.labelHintStackClass).toBe('flex flex-col gap-0.5')
   })

@@ -4,7 +4,7 @@ import {
   fieldLabelVariants,
   fieldSupportingTypographyVariants,
 } from '../components/ui/field.variants'
-import type { FieldSizeToken } from '../components/ui/field-root.lib'
+import type { FieldSizeToken } from '../components/ui/field-sizing.variants'
 
 /** Layout utilities belong on `ui-field-label` CSS — not in `fieldLabelVariants` CVA output. */
 export const BANNED_FIELD_LABEL_VARIANT_OUTPUT_PATTERNS: readonly RegExp[] = [
@@ -28,6 +28,7 @@ const FIELD_LABEL_PLACEMENTS = [
   'inlineSwitch',
   'inlineCheckbox',
 ] as const satisfies readonly FieldLabelPlacement[]
+const FIELD_LABEL_COPY = [false, true] as const
 
 function splitClassTokens(className: string): string[] {
   return className.split(/\s+/).filter(Boolean)
@@ -48,7 +49,7 @@ export function findBannedClassTokens(className: string, patterns: readonly RegE
 export function findUnownedFieldLabelVariantTokens(className: string): string[] {
   const violations: string[] = []
   for (const token of splitClassTokens(className)) {
-    if (!token.startsWith('ui-field-label') && !token.startsWith('text-style-field-label')) {
+    if (!token.startsWith('ui-field-label')) {
       violations.push(token)
     }
   }
@@ -77,9 +78,9 @@ export function findUnownedFieldSupportingTypographyTokens(className: string): s
 
 export function collectFieldLabelVariantOutputs(): string[] {
   const outputs: string[] = []
-  for (const size of FIELD_SIZES) {
+  for (const copy of FIELD_LABEL_COPY) {
     for (const placement of FIELD_LABEL_PLACEMENTS) {
-      outputs.push(fieldLabelVariants({ size, placement }))
+      outputs.push(fieldLabelVariants({ placement, copy }))
     }
   }
   return outputs

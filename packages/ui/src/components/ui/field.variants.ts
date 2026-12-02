@@ -225,21 +225,6 @@ export const fieldGroupLegendHeaderStackVariants = cva('flex flex-col', {
 export const fieldGroupLegendHeaderStackClasses = fieldGroupLegendHeaderStackVariants({
   rhythm: 'comfortable',
 })
-/** Repeatable array section legend — matches leaf field label typography. */
-export const fieldLabelTypographyVariants = cva('text-style-field-label', {
-  variants: {
-    size: {
-      xs: 'text-style-field-label--sm',
-      sm: 'text-style-field-label--sm',
-      md: 'text-style-field-label--md',
-      lg: 'text-style-field-label--lg',
-    },
-  },
-  defaultVariants: {
-    size: 'md',
-  },
-})
-
 /** Field guidance copy — size-aware; not generic `text-style-caption`. */
 export const fieldHintTypographyVariants = cva('text-style-field-hint', {
   variants: {
@@ -481,8 +466,11 @@ export type FieldHintPosition = 'below-label' | 'below-control'
 /** Label and control arrangement for standard field wrappers. */
 export type FieldLabelPosition = 'above' | 'settings'
 
-/** Label inside Field.Root — host `data-field-presentation-size` owns copy scale (spike E3+). */
-export const fieldLabelHostVariants = cva('ui-field-label', {
+/**
+ * Field label block — presentation size inherits from nearest
+ * `data-field-presentation-size` host (typically `Field.Root`).
+ */
+export const fieldLabelVariants = cva('ui-field-label', {
   variants: {
     /** First-line min-height for inline toggles — overrides host label band when needed. */
     placement: {
@@ -490,35 +478,15 @@ export const fieldLabelHostVariants = cva('ui-field-label', {
       inlineSwitch: 'ui-field-label--placement-inlineSwitch',
       inlineCheckbox: 'ui-field-label--placement-inlineCheckbox',
     },
-  },
-  defaultVariants: {
-    placement: 'default',
-  },
-})
-
-export type FieldLabelHostPlacement = NonNullable<
-  VariantProps<typeof fieldLabelHostVariants>['placement']
->
-
-/** Detached labels — slice F removes dual text-style stack; until then size modifiers publish local --field-present-*. */
-export const fieldLabelVariants = cva(['ui-field-label', 'text-style-field-label'], {
-  variants: {
-    size: {
-      xs: 'ui-field-label--sm text-style-field-label--sm',
-      sm: 'ui-field-label--sm text-style-field-label--sm',
-      md: 'ui-field-label--md text-style-field-label--md',
-      lg: 'ui-field-label--lg text-style-field-label--lg',
-    },
-    /** First-line min-height for inline toggles — type stays on the size utility. */
-    placement: {
-      default: '',
-      inlineSwitch: 'ui-field-label--placement-inlineSwitch',
-      inlineCheckbox: 'ui-field-label--placement-inlineCheckbox',
+    /** Typography-only copy — same vars, no label-row layout band. */
+    copy: {
+      true: 'ui-field-label--copy',
+      false: '',
     },
   },
   defaultVariants: {
-    size: 'md',
     placement: 'default',
+    copy: false,
   },
 })
 

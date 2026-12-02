@@ -62,10 +62,12 @@ describe('fieldAnatomyStackVariants', () => {
     expect(fieldChipWrapGapClasses).not.toContain('pt-')
   })
 
-  it('maps default label placement to the type-scale line box', () => {
-    expect(fieldLabelVariants({ size: 'sm' })).toContain('ui-field-label--sm')
-    expect(fieldLabelVariants({ size: 'md' })).toContain('ui-field-label--md')
-    expect(fieldLabelVariants({ size: 'lg' })).toContain('ui-field-label--lg')
+  it('maps label placement without size modifiers on the CVA', () => {
+    expect(fieldLabelVariants()).toBe('ui-field-label')
+    expect(fieldLabelVariants({ placement: 'inlineSwitch' })).toContain(
+      'ui-field-label--placement-inlineSwitch',
+    )
+    expect(fieldLabelVariants({ copy: true })).toContain('ui-field-label--copy')
   })
 })
 

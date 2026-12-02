@@ -215,9 +215,10 @@ describe('TextSuggestionsField', () => {
       />,
     )
 
-    expect(screen.getByText('Specialization').closest('label')).toHaveClass(
-      'text-style-field-label--md',
-    )
+    expect(screen.getByText('Specialization').closest('label')).toHaveClass('ui-field-label')
+    expect(
+      screen.getByText('Specialization').closest('[data-field-presentation-size]'),
+    ).toHaveAttribute('data-field-presentation-size', 'md')
     expect(screen.getByRole('textbox', { name: 'Specialization' })).toHaveClass(
       'ui-field-control--sm',
     )

@@ -15,7 +15,6 @@ import { ChooseCountFieldShell } from './choose-count-field-shell.client'
 import { FieldSupportingText } from './field.client'
 import {
   fieldHintTypographyVariants,
-  fieldLabelTypographyVariants,
   fieldLabelVariants,
   fieldSupportingTypographyVariants,
 } from './field.variants'
@@ -44,16 +43,11 @@ function expectGroupName(
   const label = document.getElementById(labelId!)
   expect(label?.tagName).toBe('SPAN')
   expect(label?.closest('legend')).toBeNull()
-  const labelClasses = fieldLabelVariants({ size }).split(/\s+/)
+  const labelClasses = fieldLabelVariants({ copy: true }).split(/\s+/)
   expect(label).toHaveClass(...labelClasses)
-  expect(label).toHaveClass('ui-field-label', 'text-style-field-label')
-  const sizeUtility =
-    size === 'lg'
-      ? 'text-style-field-label--lg'
-      : size === 'md'
-        ? 'text-style-field-label--md'
-        : 'text-style-field-label--sm'
-  expect(label).toHaveClass(sizeUtility)
+  expect(label).toHaveClass('ui-field-label')
+  expect(label).not.toHaveClass('text-style-field-label')
+  expect(label).toHaveAttribute('data-field-presentation-size', size)
   if (visibility === 'srOnly') expect(label).toHaveClass('sr-only')
   else expect(label).not.toHaveClass('sr-only')
   return label
@@ -155,8 +149,8 @@ function loadTailwindNode(): TailwindNode {
   return createRequire(vitePackage)('@tailwindcss/node') as TailwindNode
 }
 
-const labelMd = fieldLabelVariants({ size: 'md' })
-const labelSm = fieldLabelVariants({ size: 'sm' })
+const labelBase = fieldLabelVariants()
+const labelCopy = fieldLabelVariants({ copy: true })
 
 describe('field label computed type', () => {
   let browser: Browser
@@ -171,14 +165,10 @@ describe('field label computed type', () => {
       onDependency() {},
     })
     css = compiler.build([
-      ...labelMd.split(/\s+/),
-      ...labelSm.split(/\s+/),
+      ...labelBase.split(/\s+/),
+      ...labelCopy.split(/\s+/),
       'ui-field-label',
-      'ui-field-label--md',
-      'ui-field-label--sm',
-      'text-style-field-label',
-      'text-style-field-label--md',
-      'text-style-field-label--sm',
+      'ui-field-label--copy',
     ])
     browser = await launchHeadlessChromium()
   }, 180_000)
@@ -191,10 +181,10 @@ describe('field label computed type', () => {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html>
       <body>
-        <span id="radio-md" class="${labelMd}">Form availability</span>
-        <span id="chips-md" class="${labelMd}">Forms</span>
-        <span id="radio-sm" class="${labelSm}">Form availability</span>
-        <span id="chips-sm" class="${labelSm}">Forms</span>
+        <span id="radio-md" data-field-presentation-size="md" class="${labelCopy}">Form availability</span>
+        <span id="chips-md" data-field-presentation-size="md" class="${labelCopy}">Forms</span>
+        <span id="radio-sm" data-field-presentation-size="sm" class="${labelCopy}">Form availability</span>
+        <span id="chips-sm" data-field-presentation-size="sm" class="${labelCopy}">Forms</span>
         <legend id="ua-legend">Forms</legend>
       </body>`)
     await page.addStyleTag({ content: css })
@@ -227,7 +217,7 @@ describe('field label computed type', () => {
     expect(type.chipsMd.fontWeight).toBe('600')
     expect(type.chipsSm.fontWeight).toBe('600')
     expect(type.chipsMd.fontWeight).not.toBe(type.legend.fontWeight)
-    expect(type.chipsMd.display).toBe('flex')
+    expect(type.chipsMd.display).toBe('inline')
   })
 })
 
@@ -333,9 +323,6 @@ describe('field hint computed type', () => {
 
 const supportingMd = fieldSupportingTypographyVariants({ size: 'md' })
 const supportingSm = fieldSupportingTypographyVariants({ size: 'sm' })
-const labelMdTypography = fieldLabelTypographyVariants({ size: 'md' })
-const labelSmTypography = fieldLabelTypographyVariants({ size: 'sm' })
-
 describe('field supporting computed type', () => {
   let browser: Browser
   let css: string
@@ -349,14 +336,10 @@ describe('field supporting computed type', () => {
       onDependency() {},
     })
     css = compiler.build([
-      ...labelMdTypography.split(/\s+/),
-      ...labelSmTypography.split(/\s+/),
+      ...labelCopy.split(/\s+/),
       ...supportingMd.split(/\s+/),
       ...hintMd.split(/\s+/),
       ...supportingSm.split(/\s+/),
-      'text-style-field-label',
-      'text-style-field-label--md',
-      'text-style-field-label--sm',
       'text-style-field-supporting',
       'text-style-field-supporting--md',
       'text-style-field-supporting--sm',
@@ -374,7 +357,7 @@ describe('field supporting computed type', () => {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html>
       <body>
-        <span id="label-md" class="${labelMdTypography}">Label</span>
+        <span id="label-md" data-field-presentation-size="md" class="${labelCopy}">Label</span>
         <span id="supporting-md" class="${supportingMd}">Supporting</span>
         <span id="hint-md" class="${hintMd}">Hint</span>
       </body>`)
@@ -407,7 +390,7 @@ describe('field supporting computed type', () => {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html>
       <body>
-        <span id="label-sm" class="${labelSmTypography}">Label</span>
+        <span id="label-sm" data-field-presentation-size="sm" class="${labelCopy}">Label</span>
         <span id="supporting-sm" class="${supportingSm}">Supporting</span>
       </body>`)
     await page.addStyleTag({ content: css })

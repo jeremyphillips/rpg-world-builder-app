@@ -14,6 +14,7 @@ import { FieldErrorText, FieldHintText, type FieldSize } from './field.client'
 import { fieldRowParticipationClasses } from './field-root.lib'
 import { FieldControlRegion, FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
 import { FieldLabelContent } from './field-label-content'
+import { fieldPresentationSizeProps } from './field-presentation.lib'
 import { fieldAnatomyStackVariants, fieldLabelVariants } from './field.variants'
 import { splitOptionalDisclosureSummary } from './optional-disclosure-inherited.lib'
 import { OptionalDisclosureInheritedLine } from './optional-disclosure-inherited-line.client'
@@ -127,8 +128,8 @@ function DisclosureSummary({
 }
 
 /** `fieldLabelVariants` pins `self-start`, which lifts the label above the action. */
-function disclosureLabelClass(size: FieldSize): string {
-  return cn(fieldLabelVariants({ size }), 'self-center')
+function disclosureLabelClass(): string {
+  return cn(fieldLabelVariants(), 'self-center')
 }
 
 function DisclosureHeaderRow({ label, action }: { label: ReactNode; action: ReactNode }) {
@@ -213,7 +214,7 @@ function CollapsedLabeledAddHeader({
   return (
     <DisclosureHeaderRow
       label={
-        <span className={disclosureLabelClass(size)}>
+        <span {...fieldPresentationSizeProps(size)} className={disclosureLabelClass()}>
           <FieldLabelContent label={fieldLabel} />
         </span>
       }
@@ -505,7 +506,11 @@ function OpenOptionalFieldDisclosure({
     </OptionalDisclosureAction>
   )
   const fieldLabelNode = (
-    <span aria-hidden className={disclosureLabelClass(presentationSize)}>
+    <span
+      aria-hidden
+      {...fieldPresentationSizeProps(presentationSize)}
+      className={disclosureLabelClass()}
+    >
       <FieldLabelContent label={fieldLabel} />
     </span>
   )

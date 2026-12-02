@@ -11,7 +11,7 @@ import { FIELD_PRESENTATION_SIZE_ATTR } from './field-presentation.lib'
 import { Field } from './field.client'
 import { TextField } from './text-field'
 import { resolveFieldControlSizeClass } from './field-control.styles'
-import { fieldLabelHostVariants } from './field.variants'
+import { fieldLabelVariants } from './field.variants'
 import { launchHeadlessChromium } from '../../test-utils/launch-headless-chromium.lib'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -51,7 +51,7 @@ describe('field presentation size spike (E3)', () => {
     expect(label).toHaveClass('ui-field-label')
     expect(label).not.toHaveClass('text-style-field-label')
     expect(label).not.toHaveClass('text-style-field-label--md')
-    expect(label.className).toBe(fieldLabelHostVariants())
+    expect(label.className).toBe(fieldLabelVariants())
   })
 
   it('Field.Hint uses ui-field-hint without text-style utilities under host', () => {

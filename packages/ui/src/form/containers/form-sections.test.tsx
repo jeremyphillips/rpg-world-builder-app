@@ -48,8 +48,9 @@ describe('Form section rendering', () => {
     )
     const tagsLegend = screen.getByRole('group', { name: /Tags/ }).querySelector('legend')
     expect(tagsLegend).toHaveClass('contents')
-    expect(tagsLegend).not.toHaveClass('text-style-field-label--md')
-    expect(screen.getByText('Tags')).toHaveClass('text-style-field-label--md')
+    expect(tagsLegend).not.toHaveAttribute('data-field-presentation-size')
+    expect(screen.getByText('Tags')).toHaveClass('ui-field-label', 'ui-field-label--copy')
+    expect(screen.getByText('Tags')).toHaveAttribute('data-field-presentation-size', 'md')
     expect(tagsLegend).not.toHaveClass('text-field-array-legend')
   })
 

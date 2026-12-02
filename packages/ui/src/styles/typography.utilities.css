@@ -220,25 +220,6 @@
   color: var(--destructive);
 }
 
-/* Field label. Base owns weight and default line-height; size modifiers own font-size. */
-@utility text-style-field-label {
-  line-height: 1;
-  font-weight: var(--font-weight-field-label);
-}
-
-@utility text-style-field-label--sm {
-  font-size: var(--text-fine-md);
-}
-
-@utility text-style-field-label--md {
-  font-size: var(--text-md);
-}
-
-@utility text-style-field-label--lg {
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-}
-
 /** Label-scale message copy — same size ladder as field labels, normal weight. */
 @utility text-style-field-supporting {
   font-weight: var(--font-weight-normal);
