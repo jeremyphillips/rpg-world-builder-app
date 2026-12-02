@@ -1,5 +1,6 @@
 import {
   mergeCreatureTraitTemplateConfig,
+  resolvedDisplayNameName,
   resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,
   type ContentTrait,
@@ -45,12 +46,12 @@ function monsterTraitResolvedTitle(row: unknown): string {
       ),
       nameOverride: typeof row.nameOverride === 'string' ? row.nameOverride : undefined,
     } satisfies ContentTrait
-    return resolveTraitDisplayName(trait).name
+    return resolvedDisplayNameName(resolveTraitDisplayName(trait))
   }
   if (isPresetRow(row)) {
     const override = storedText(row.nameOverride)
     if (override) return override
-    return resolveCreatureTraitAssignmentDisplayName(row as never).name
+    return resolvedDisplayNameName(resolveCreatureTraitAssignmentDisplayName(row as never))
   }
   return storedText(isRecord(row) ? row.name : undefined)
 }

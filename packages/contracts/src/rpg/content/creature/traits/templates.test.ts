@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
 
 import { contentTraitSchema } from '../../lib/grants/grants'
 import { renderTraitFacingBlocksHtml, resolveTraitFacing } from '../../lib/grants/trait-display'
@@ -79,7 +80,7 @@ describe('creature trait templates', () => {
       templateId: 'legendary-resistance',
       config: { uses: { normal: 3 } },
     })
-    expect(resolveTraitDisplayName(trait).name).toBe('Legendary Resistance')
+    expect(resolvedDisplayNameName(resolveTraitDisplayName(trait))).toBe('Legendary Resistance')
     const facing = resolveTraitFacing(trait, { host: 'species' })
     expect(facing.status).toBe('ready')
     if (facing.status !== 'ready') return
@@ -109,17 +110,19 @@ describe('creature trait templates', () => {
   it('aligns default light sensitivity grants and rules with attack rolls and ability checks', () => {
     const template = getCreatureTraitTemplate('light-sensitivity')
     expect(
-      resolveTraitDisplayName({
-        kind: 'template',
-        id: 'ls',
-        templateId: 'light-sensitivity',
-        familyId: 'light-sensitivity',
-        recognizedPresetId: 'sunlight-sensitivity',
-        config: {
-          exposureKind: 'sunlight',
-          rollTargets: ['attack', 'ability-check'],
-        },
-      }).name,
+      resolvedDisplayNameName(
+        resolveTraitDisplayName({
+          kind: 'template',
+          id: 'ls',
+          templateId: 'light-sensitivity',
+          familyId: 'light-sensitivity',
+          recognizedPresetId: 'sunlight-sensitivity',
+          config: {
+            exposureKind: 'sunlight',
+            rollTargets: ['attack', 'ability-check'],
+          },
+        }),
+      ),
     ).toBe('Sunlight Sensitivity')
     const rules = template?.formatRules({}, { agreement: 'stat-block', subject: 'the kobold' })
     expect(rules).toContain('attack rolls and ability checks')
@@ -142,14 +145,16 @@ describe('creature trait templates', () => {
       rollTargets: ['attack', 'ability-check', 'saving-throw'],
     }
     expect(
-      resolveTraitDisplayName({
-        kind: 'template',
-        id: 'ls',
-        templateId: 'light-sensitivity',
-        familyId: 'light-sensitivity',
-        recognizedPresetId: 'sunlight-weakness',
-        config,
-      }).name,
+      resolvedDisplayNameName(
+        resolveTraitDisplayName({
+          kind: 'template',
+          id: 'ls',
+          templateId: 'light-sensitivity',
+          familyId: 'light-sensitivity',
+          recognizedPresetId: 'sunlight-weakness',
+          config,
+        }),
+      ),
     ).toBe('Sunlight Weakness')
     const rules = template?.formatRules(config, { agreement: 'stat-block', subject: 'the shadow' })
     expect(rules).toContain('D20 Tests')

@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import '../../mechanical-definition-registrations'
 import { resolutionEffectIdSchema } from '../resolution/schema'
+import {
+  resolvedDisplayNameDefaultName,
+  resolvedDisplayNameName,
+} from '../../../primitives/identity/resolved-display-name'
 import { contentTraitSchema, grantContentTraitSchema } from './grants'
 import { renderTraitFacingBlocksHtml, resolveTraitFacing } from './trait-display'
 import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
@@ -11,12 +15,14 @@ const speciesHost = { host: 'species' as const }
 describe('resolveTraitDisplayName', () => {
   it('returns stored name for custom traits', () => {
     expect(
-      resolveTraitDisplayName({
-        kind: 'custom',
-        id: 'fey-ancestry',
-        name: 'Fey Ancestry',
-        description: '<p>Advantage on Charm saves.</p>',
-      }).name,
+      resolvedDisplayNameName(
+        resolveTraitDisplayName({
+          kind: 'custom',
+          id: 'fey-ancestry',
+          name: 'Fey Ancestry',
+          description: '<p>Advantage on Charm saves.</p>',
+        }),
+      ),
     ).toBe('Fey Ancestry')
   })
 })
@@ -34,7 +40,7 @@ describe('resolveTraitFacing (species host)', () => {
     )
     expect(facing.status).toBe('ready')
     if (facing.status !== 'ready') return
-    expect(facing.document.identity.name).toBe('Fey Ancestry')
+    expect(resolvedDisplayNameName(facing.document.identity)).toBe('Fey Ancestry')
     expect(facing.document.heading).toBe('Fey Ancestry')
   })
 
@@ -51,7 +57,7 @@ describe('resolveTraitFacing (species host)', () => {
     )
     expect(facing.status).toBe('ready')
     if (facing.status !== 'ready') return
-    expect(facing.document.identity.name).toBe('Damage Resistance')
+    expect(resolvedDisplayNameName(facing.document.identity)).toBe('Damage Resistance')
     expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toBe(
       '<p>You have Resistance to poison damage.</p>',
     )
@@ -65,7 +71,7 @@ describe('resolveTraitFacing (species host)', () => {
         { grants: [{ id: 'resistances-1', kind: 'resistances', damageTypes: ['poison'] }] },
       ],
     })
-    expect(resolveTraitDisplayName(base).name).toBe('Damage Resistance')
+    expect(resolvedDisplayNameName(resolveTraitDisplayName(base))).toBe('Damage Resistance')
     expect(resolveTraitDisplayName(base).source).toBe('definition')
 
     const overridden = grantContentTraitSchema.parse({
@@ -73,14 +79,14 @@ describe('resolveTraitFacing (species host)', () => {
       nameOverride: 'Poison Resilience',
     })
     const identity = resolveTraitDisplayName(overridden)
-    expect(identity.name).toBe('Poison Resilience')
-    expect(identity.defaultName).toBe('Damage Resistance')
+    expect(resolvedDisplayNameName(identity)).toBe('Poison Resilience')
+    expect(resolvedDisplayNameDefaultName(identity)).toBe('Damage Resistance')
     expect(identity.source).toBe('override')
 
     const facing = resolveTraitFacing(overridden, speciesHost)
     expect(facing.status).toBe('ready')
     if (facing.status !== 'ready') return
-    expect(facing.document.identity.name).toBe('Poison Resilience')
+    expect(resolvedDisplayNameName(facing.document.identity)).toBe('Poison Resilience')
     expect(facing.document.heading).toBe('Poison Resilience')
   })
 
@@ -144,7 +150,7 @@ describe('resolveTraitFacing (species host)', () => {
     )
     expect(facing.status).toBe('ready')
     if (facing.status !== 'ready') return
-    expect(facing.document.identity.name).toBe('Legendary Resistance')
+    expect(resolvedDisplayNameName(facing.document.identity)).toBe('Legendary Resistance')
     expect(facing.document.heading).toBe('Legendary Resistance (3/Day)')
   })
 })

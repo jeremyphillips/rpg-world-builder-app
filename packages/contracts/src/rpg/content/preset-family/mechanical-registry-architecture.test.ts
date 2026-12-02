@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { resolvedDisplayNameName } from '../../primitives/identity/resolved-display-name'
 import { z } from 'zod'
 
 import {
@@ -86,6 +87,8 @@ describe('mechanical registry architecture', () => {
 
 describe('mechanical registry naming load path', () => {
   it('resolves Multiattack via naming barrel without direct registration imports', () => {
-    expect(resolveActionDisplayName({ action: { kind: 'multiattack' } }).name).toBe('Multiattack')
+    expect(
+      resolvedDisplayNameName(resolveActionDisplayName({ action: { kind: 'multiattack' } })),
+    ).toBe('Multiattack')
   })
 })

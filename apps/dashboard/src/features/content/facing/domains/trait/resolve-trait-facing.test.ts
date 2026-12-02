@@ -1,4 +1,4 @@
-import { contentTraitSchema, defineSenseTemplate } from '@rpg/contracts'
+import { contentTraitSchema, defineSenseTemplate, resolvedDisplayNameName } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { traitToFormRow } from '../../../species/lib/species-trait-form-values'
@@ -21,7 +21,7 @@ describe('resolveTraitPersistedFacing', () => {
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
     expect(resolution.document.heading).toBe('Rage')
-    expect(resolution.document.identity.name).toBe('Rage')
+    expect(resolvedDisplayNameName(resolution.document.identity)).toBe('Rage')
     expect(resolution.document.blocks).toEqual([
       { kind: 'richText', html: '<p>Enter a frenzy.</p>' },
     ])
@@ -173,7 +173,7 @@ describe('legendary resistance heading parity', () => {
     if (species.status !== 'ready' || monster.status !== 'ready') return
     expect(species.document.heading).toBe(monster.document.heading)
     expect(species.document.heading).toBe('Legendary Resistance (3/Day)')
-    expect(species.document.identity.name).toBe('Legendary Resistance')
+    expect(resolvedDisplayNameName(species.document.identity)).toBe('Legendary Resistance')
   })
 })
 

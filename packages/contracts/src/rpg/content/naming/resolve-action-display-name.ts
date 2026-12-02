@@ -7,8 +7,13 @@ import {
   type MonsterActionNameAuthority,
 } from '../monster/monster-action-authoring'
 import { isPrimarySpellcastingAction } from '../monster/spell-casting-source'
-import type { ResolvedDisplayName } from '../../primitives/identity/resolved-display-name'
-import { resolvedDisplayName } from '../../primitives/identity/resolved-display-name'
+import {
+  resolvedDisplayName,
+  resolvedDisplayNameDefaultName,
+  resolvedDisplayNameName,
+  type ResolvedDisplayName,
+} from '../../primitives/identity/resolved-display-name'
+import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '../../runtime/monster/resolve-monster-action-identity'
 import {
   resolveAuthoredDisplayName,
   resolveReferenceDisplayName,
@@ -35,6 +40,15 @@ export type ResolveActionDisplayNameInput = {
 function explicitName(name: string | undefined): string | undefined {
   const trimmed = name?.trim()
   return trimmed ? trimmed : undefined
+}
+
+function referenceDefaultName(reference: ResolvedDisplayName): string {
+  if (reference.source === 'unresolved-reference') {
+    return MONSTER_ACTION_UNRESOLVED_REFERENCE
+  }
+  const defaultName = resolvedDisplayNameDefaultName(reference)
+  if (defaultName) return defaultName
+  return resolvedDisplayNameName(reference)
 }
 
 function weaponReferenceDisplay(input: ResolveActionDisplayNameInput): ResolvedDisplayName {
@@ -104,12 +118,15 @@ export function resolveActionDisplayName(
   if (authoring.source === 'equipment') {
     const reference = weaponReferenceDisplay(input)
     if (stored) {
-      return resolvedDisplayName({
-        name: stored,
-        defaultName: reference.defaultName,
-        source: 'override',
-        identityStatus: reference.identityStatus,
-      })
+      const defaultName = referenceDefaultName(reference)
+      if (defaultName) {
+        return resolvedDisplayName({
+          name: stored,
+          defaultName,
+          source: 'override',
+        })
+      }
+      return resolveAuthoredDisplayName(stored)
     }
     return reference
   }

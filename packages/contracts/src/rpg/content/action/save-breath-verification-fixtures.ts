@@ -2,6 +2,7 @@ import { appendMonsterActionSupplementalText } from '../../runtime/monster/monst
 import { formatMonsterSaveAction } from '../../runtime/monster/format-monster-save-action'
 import { monsterActionSchema } from '../monster/action/index'
 import { resolveActionDisplayName } from '../naming/resolve-action-display-name'
+import { resolvedDisplayNameName } from '../../primitives/identity/resolved-display-name'
 import { getPresetFamily } from '../preset-family/mechanical-definition-registry'
 
 import type { BreathPresetId } from './save-breath-initialization'
@@ -83,7 +84,10 @@ export function snapshotRegisteredBreathPresetFacing(
   if (action.kind !== 'save') {
     throw new Error(`Expected save action for breath preset ${presetId}`)
   }
-  const displayName = options?.name?.trim() || resolveActionDisplayName({ action }).name || presetId
+  const displayName =
+    options?.name?.trim() ||
+    resolvedDisplayNameName(resolveActionDisplayName({ action })) ||
+    presetId
   const formatted = formatMonsterSaveAction({
     action,
     name: displayName,

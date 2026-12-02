@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 
+import { publishAllowsIdentity } from '../../primitives/facing/resolved-display-name'
 import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
-import { publishAllowsIdentity } from '../naming/resolve-definition-display-name'
 import type { MechanicalDefinitionNamespace } from './mechanical-definition-registry'
 import { getFlatRecognizedPreset, getPresetFamily } from './mechanical-definition-registry'
 import { readRegisteredIdentity } from './read-registered-identity'
@@ -23,14 +23,13 @@ export function refineMechanicalIdentityFields(
   if (!carrier.familyId && !carrier.recognizedPresetId) return
 
   const resolved = readRegisteredIdentity({ namespace, definitionId }, carrier)
-  if (publishAllowsIdentity(resolved.identityStatus)) return
+  if (publishAllowsIdentity(resolved)) return
 
-  const { status } = resolved.identityStatus
-  if (status === 'unresolved-family') {
+  if (resolved.source === 'unresolved-family') {
     addCustomRefinementIssue(ctx, 'Unknown action family.', [...path, 'familyId'])
     return
   }
-  if (status !== 'unresolved-preset') return
+  if (resolved.source !== 'unresolved-preset') return
 
   if (carrier.familyId && carrier.recognizedPresetId) {
     const family = getPresetFamily(namespace, definitionId, carrier.familyId)

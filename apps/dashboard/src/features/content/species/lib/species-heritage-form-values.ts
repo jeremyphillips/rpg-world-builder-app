@@ -1,4 +1,5 @@
 import {
+  resolvedDisplayNameName,
   resolveContentCampaignAccess,
   renderTraitFacingBlocksHtml,
   resolveTraitFacing,
@@ -41,7 +42,9 @@ export function heritageGrantOptionToCustomFormRow(
 ): HeritageOptionRowForm {
   const facing = resolveTraitFacing(option, { host: 'species' })
   const name =
-    facing.status === 'ready' ? facing.document.identity.name : (option.nameOverride ?? option.id)
+    facing.status === 'ready'
+      ? resolvedDisplayNameName(facing.document.identity)
+      : (option.nameOverride ?? option.id)
   return {
     id: option.id,
     kind: 'custom',

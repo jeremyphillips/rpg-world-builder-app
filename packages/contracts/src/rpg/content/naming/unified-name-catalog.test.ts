@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { resolvedDisplayNameName } from '../../primitives/identity/resolved-display-name'
 
 import '../mechanical-definition-registrations'
 import { monsterActionSchema } from '../monster/action/actions-schema'
@@ -77,30 +78,42 @@ const KOBOLD_SUNLIGHT = {
 
 describe('unified name catalog preservation', () => {
   it('resolves hell hound fire breath and bite display names', () => {
-    expect(resolveActionDisplayName({ action: HELL_HOUND_FIRE_BREATH }).name).toBe('Fire Breath')
-    expect(resolveActionDisplayName({ action: HELL_HOUND_BITE }).name).toBe('Bite')
+    expect(
+      resolvedDisplayNameName(resolveActionDisplayName({ action: HELL_HOUND_FIRE_BREATH })),
+    ).toBe('Fire Breath')
+    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: HELL_HOUND_BITE }))).toBe(
+      'Bite',
+    )
   })
 
   it('resolves kobold sunlight sensitivity from stored identity fields', () => {
-    expect(resolveTraitDisplayName(KOBOLD_SUNLIGHT).name).toBe('Sunlight Sensitivity')
+    expect(resolvedDisplayNameName(resolveTraitDisplayName(KOBOLD_SUNLIGHT))).toBe(
+      'Sunlight Sensitivity',
+    )
   })
 
   it('resolves constrict and damage aura from stored identity fields', () => {
     expect(
-      resolveActionDisplayName({
-        action: { kind: 'save', recognizedPresetId: 'constrict' },
-      }).name,
+      resolvedDisplayNameName(
+        resolveActionDisplayName({
+          action: { kind: 'save', recognizedPresetId: 'constrict' },
+        }),
+      ),
     ).toBe('Constrict')
 
-    expect(resolveCreatureTraitAssignmentDisplayName({ definitionId: 'damage-aura' }).name).toBe(
-      'Damage Aura',
-    )
     expect(
-      resolveCreatureTraitAssignmentDisplayName({
-        definitionId: 'damage-aura',
-        familyId: 'damage-aura',
-        recognizedPresetId: 'fire-aura',
-      }).name,
+      resolvedDisplayNameName(
+        resolveCreatureTraitAssignmentDisplayName({ definitionId: 'damage-aura' }),
+      ),
+    ).toBe('Damage Aura')
+    expect(
+      resolvedDisplayNameName(
+        resolveCreatureTraitAssignmentDisplayName({
+          definitionId: 'damage-aura',
+          familyId: 'damage-aura',
+          recognizedPresetId: 'fire-aura',
+        }),
+      ),
     ).toBe('Fire Aura')
   })
 
@@ -108,7 +121,9 @@ describe('unified name catalog preservation', () => {
     const detached = { ...HELL_HOUND_BITE }
     delete (detached as { recognizedPresetId?: string }).recognizedPresetId
     const parsed = monsterActionSchema.parse(detached)
-    expect(resolveActionDisplayName({ action: parsed }).name).toBe('Natural Attack')
+    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: parsed }))).toBe(
+      'Natural Attack',
+    )
   })
 
   it('builds generic natural attack drafts from the family constructor', () => {
@@ -124,13 +139,13 @@ describe('unified name catalog preservation', () => {
     (presetId) => {
       const registration = getRegisteredBreathPreset(presetId)
       const action = createRegisteredBreathSaveAction(presetId)
-      expect(resolveActionDisplayName({ action }).name).toBe(registration.label)
+      expect(resolvedDisplayNameName(resolveActionDisplayName({ action }))).toBe(registration.label)
     },
   )
 
   it('honors frost breath name override while keeping cold-breath preset identity', () => {
     const action = createRegisteredBreathSaveAction('cold-breath', { name: 'Frost Breath' })
-    expect(resolveActionDisplayName({ action }).name).toBe('Frost Breath')
+    expect(resolvedDisplayNameName(resolveActionDisplayName({ action }))).toBe('Frost Breath')
     expect(action).toMatchObject({
       recognizedPresetId: 'cold-breath',
       familyId: 'breath-weapon',

@@ -1,5 +1,6 @@
 import {
   isGrantGroupsEligible,
+  resolvedDisplayNameName,
   resolveTraitDisplayName,
   type ContentTraitKind,
   type GrantGroups,
@@ -186,15 +187,17 @@ export function heritageOptionItemFields(ctx: ContentFormCtx): FormItem[] {
 export function traitItemTitle(values: Record<string, unknown>, index: number): string {
   const row = values as TraitRowForm
   if (row.kind === 'template' && row.templateId) {
-    return resolveTraitDisplayName({
-      kind: 'template',
-      id: row.id ?? `trait-${index}`,
-      templateId: row.templateId,
-      config: row.config,
-      ...(row.familyId ? { familyId: row.familyId } : {}),
-      ...(row.recognizedPresetId ? { recognizedPresetId: row.recognizedPresetId } : {}),
-      ...(row.nameOverride ? { nameOverride: row.nameOverride } : {}),
-    }).name
+    return resolvedDisplayNameName(
+      resolveTraitDisplayName({
+        kind: 'template',
+        id: row.id ?? `trait-${index}`,
+        templateId: row.templateId,
+        config: row.config,
+        ...(row.familyId ? { familyId: row.familyId } : {}),
+        ...(row.recognizedPresetId ? { recognizedPresetId: row.recognizedPresetId } : {}),
+        ...(row.nameOverride ? { nameOverride: row.nameOverride } : {}),
+      }),
+    )
   }
   if (row.kind === 'save') {
     return row.name?.trim() || ''
@@ -202,12 +205,14 @@ export function traitItemTitle(values: Record<string, unknown>, index: number): 
   if (row.kind === 'grant') {
     const grantGroups: GrantGroups = formRowsToGrantGroups(row.grants)
     if (isGrantGroupsEligible(grantGroups)) {
-      return resolveTraitDisplayName({
-        kind: 'grant',
-        id: row.id ?? `trait-${index}`,
-        grantGroups,
-        nameOverride: row.nameOverride,
-      }).name
+      return resolvedDisplayNameName(
+        resolveTraitDisplayName({
+          kind: 'grant',
+          id: row.id ?? `trait-${index}`,
+          grantGroups,
+          nameOverride: row.nameOverride,
+        }),
+      )
     }
   }
   return row.name?.trim() || ''

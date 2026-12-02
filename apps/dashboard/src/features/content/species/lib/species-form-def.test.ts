@@ -13,6 +13,7 @@ import { loadSeedSpecies } from '@rpg/catalog/species'
 import {
   createSpeciesInputSchema,
   deriveContentKey,
+  resolvedDisplayNameName,
   resolveTraitDisplayName,
   type CreateSpeciesInput,
 } from '@rpg/contracts'
@@ -69,8 +70,8 @@ describe('speciesFormDef round-trips', () => {
       const input = speciesFormDef.toInput(formValues, { entity: species })
       for (let i = 0; i < species.traits.length; i++) {
         expect(input.traits[i]?.id).toBe(species.traits[i]?.id)
-        expect(resolveTraitDisplayName(input.traits[i]!).name).toBe(
-          resolveTraitDisplayName(species.traits[i]!).name,
+        expect(resolvedDisplayNameName(resolveTraitDisplayName(input.traits[i]!))).toBe(
+          resolvedDisplayNameName(resolveTraitDisplayName(species.traits[i]!)),
         )
       }
     })

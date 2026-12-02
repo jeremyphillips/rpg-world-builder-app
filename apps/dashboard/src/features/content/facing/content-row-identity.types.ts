@@ -12,7 +12,7 @@ export const CONTENT_ROW_IDENTITY_KEYS = [
 
 export type ContentRowIdentityKey = (typeof CONTENT_ROW_IDENTITY_KEYS)[number]
 
-export type ContentRowEditField = 'name' | 'nameOverride'
+export type ContentRowEditField = 'name' | 'nameOverride' | 'label'
 
 export type ContentRowIdentityBinding = {
   identity: ResolvedDisplayName

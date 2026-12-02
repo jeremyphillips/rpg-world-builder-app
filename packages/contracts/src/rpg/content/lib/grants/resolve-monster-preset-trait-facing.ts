@@ -3,6 +3,7 @@ import type { CreatureMovementDefinition } from '../../../vocab/movement-mode'
 import type { CreatureFormsDraft } from '../../creature/forms'
 import type { MonsterPresetTraitForFormat } from '../../creature/trait-preset-schema'
 import { resolveCreatureTraitAssignmentDisplayName } from '../../naming/resolve-trait-display-name'
+import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
 import { FacingDocument } from '../../../primitives/facing/facing-document'
 import type { FacingBlock, FacingResolution } from '../../../primitives/facing/facing-document'
 import type { HeadingNotation } from '../../../primitives/facing/heading-notation'
@@ -92,7 +93,10 @@ export function resolveMonsterPresetTraitFacing(input: {
   if (blocks.length === 0) {
     return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
   }
-  const notations = presetTraitHeadingNotations(input.presentation ?? {}, identity.name)
+  const notations = presetTraitHeadingNotations(
+    input.presentation ?? {},
+    resolvedDisplayNameName(identity),
+  )
   return {
     status: 'ready',
     document: FacingDocument.create(identity, notations, blocks),

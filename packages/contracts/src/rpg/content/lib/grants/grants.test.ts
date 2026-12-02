@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
 
 import { createSpellCatalogContext } from '../../spell/spell-catalog-context'
 import { resolveSpellReferenceOutcomes } from '../../spell/spell-reference'
@@ -371,7 +372,7 @@ describe('trait facing (species host)', () => {
     const facing = resolveTraitFacing(trait, speciesHost)
     expect(facing.status).toBe('ready')
     if (facing.status !== 'ready') return
-    expect(facing.document.identity.name).toBe('Darkvision')
+    expect(resolvedDisplayNameName(facing.document.identity)).toBe('Darkvision')
     expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toBe(
       '<p>You have Darkvision with a range of 60 feet.</p>',
     )
@@ -390,7 +391,7 @@ describe('trait facing (species host)', () => {
     const facing = resolveTraitFacing(trait, speciesHost)
     expect(facing.status).toBe('ready')
     if (facing.status !== 'ready') return
-    expect(facing.document.identity.name).toBe('Superior Darkvision')
+    expect(resolvedDisplayNameName(facing.document.identity)).toBe('Superior Darkvision')
     expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toBe(
       '<p>You have Darkvision with a range of 120 feet.</p><p>Custom homebrew wording.</p>',
     )

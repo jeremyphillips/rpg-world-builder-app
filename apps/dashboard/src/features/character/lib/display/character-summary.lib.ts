@@ -5,6 +5,7 @@ import type {
 } from '@rpg/contracts'
 import {
   formatCharacterSummary,
+  resolvedDisplayNameName,
   resolveCharacterSummaryParts,
   resolveTraitDisplayName,
   type CharacterSummaryLabelLookup,
@@ -24,7 +25,7 @@ function createDashboardSummaryLabelLookup(
       const species = catalogIndex.species.get(speciesId)
       const heritageOption = species?.heritage?.options.find((option) => option.id === heritageId)
       return heritageOption
-        ? resolveTraitDisplayName(heritageOption).name
+        ? resolvedDisplayNameName(resolveTraitDisplayName(heritageOption))
         : formatContentReferenceLabel(heritageId)
     },
     className: (classId) =>

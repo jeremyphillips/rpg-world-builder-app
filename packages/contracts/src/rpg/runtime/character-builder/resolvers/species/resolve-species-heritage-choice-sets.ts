@@ -4,6 +4,7 @@ import {
   resolveEffectiveCampaignAccess,
 } from '../../../../content/lib/campaign-access'
 import { resolveTraitDisplayName } from '../../../../content/lib/grants/trait-display'
+import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
 import type { Species, SpeciesHeritageOption } from '../../../../content/species'
 import { isContentPlayableFor } from '../../../campaign/content-resolution-policy'
 import { buildChoiceSetId, type ChoiceSet } from '../../choice-set'
@@ -64,7 +65,7 @@ export function resolveSpeciesHeritageChoiceSets(
       max: species.heritage.choose,
       options: visibleOptions.map((option) => ({
         id: option.id,
-        label: resolveTraitDisplayName(option).name,
+        label: resolvedDisplayNameName(resolveTraitDisplayName(option)),
       })),
       required: false,
     },

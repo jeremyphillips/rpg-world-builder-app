@@ -3,7 +3,7 @@ import type { ContentTable } from '../../content/tables/content-table'
 import type { StatBlockProseDocument } from '../../runtime/prose/stat-block-prose'
 
 import type { FacingReason } from './facing-reason'
-import type { ResolvedDisplayName } from './resolved-display-name'
+import { resolvedDisplayNameName, type ResolvedDisplayName } from './resolved-display-name'
 import { interpretHeadingNotations, type HeadingNotation } from './heading-notation'
 
 function composeRulesHeading(identityName: string, notationParts: readonly string[]): string {
@@ -50,8 +50,9 @@ export class FacingDocument {
     notation: readonly HeadingNotation[],
     blocks: readonly FacingBlock[],
   ): FacingDocument {
-    const notationParts = interpretHeadingNotations(identity.name, notation)
-    const heading = composeRulesHeading(identity.name, notationParts)
+    const identityName = resolvedDisplayNameName(identity)
+    const notationParts = interpretHeadingNotations(identityName, notation)
+    const heading = composeRulesHeading(identityName, notationParts)
     return new FacingDocument(identity, heading, blocks)
   }
 }

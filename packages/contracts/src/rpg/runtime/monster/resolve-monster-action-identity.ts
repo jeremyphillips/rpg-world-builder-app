@@ -3,6 +3,10 @@ import {
   type ResolveActionDisplayNameInput,
 } from '../../content/naming/resolve-action-display-name'
 import {
+  resolvedDisplayNameDefaultName,
+  resolvedDisplayNameName,
+} from '../../primitives/identity/resolved-display-name'
+import {
   monsterActionAuthoring,
   type MonsterActionNameAuthority,
 } from '../../content/monster/monster-action-authoring'
@@ -51,18 +55,14 @@ function sourceStateFromResolved(
   action: MonsterActionIdentitySubject,
   input: ResolveMonsterActionIdentityInput,
 ): MonsterActionIdentitySourceState {
-  const status = resolved.identityStatus?.status
-  if (status === 'pending-reference') return 'pending'
-  if (status === 'unresolved-reference') return 'missing'
+  if (resolved.source === 'pending-reference') return 'pending'
+  if (resolved.source === 'unresolved-reference') return 'missing'
   if (
-    status === 'unresolved-preset' ||
-    status === 'unresolved-family' ||
-    status === 'unresolved-definition'
+    resolved.source === 'unresolved-preset' ||
+    resolved.source === 'unresolved-family' ||
+    resolved.source === 'unresolved-definition'
   ) {
     return resolved.name.length > 0 ? 'resolved' : 'missing'
-  }
-  if (resolved.source === 'reference' && resolved.name === MONSTER_ACTION_UNRESOLVED_REFERENCE) {
-    return 'missing'
   }
   if (resolved.source === 'incomplete' && action.kind === 'weapon') {
     const entry = (input.equipment ?? []).find((row) => row.entryId === action.equipmentEntryId)
@@ -70,7 +70,7 @@ function sourceStateFromResolved(
       return 'pending'
     }
   }
-  if (resolved.name.length > 0) return 'resolved'
+  if (resolvedDisplayNameName(resolved).length > 0) return 'resolved'
   return 'missing'
 }
 
@@ -100,14 +100,16 @@ export function resolveMonsterActionIdentity(
     return { authority, sourceState: 'none', displayName: stored ?? '' }
   }
   const sourceState = sourceStateFromResolved(resolved, action, input)
+  const resolvedName = resolvedDisplayNameName(resolved)
+  const resolvedDefault = resolvedDisplayNameDefaultName(resolved)
   const defaultName = stored
-    ? resolved.defaultName || undefined
-    : resolved.name || resolved.defaultName || undefined
+    ? resolvedDefault || undefined
+    : resolvedName || resolvedDefault || undefined
   return {
     authority,
     sourceState,
     ...(defaultName ? { defaultName } : {}),
     ...(stored ? { customName: stored } : {}),
-    displayName: stored ?? resolved.name,
+    displayName: stored ?? resolvedName,
   }
 }

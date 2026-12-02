@@ -1,4 +1,4 @@
-import { resolveActionDisplayName } from '@rpg/contracts'
+import { resolvedDisplayNameName, resolveActionDisplayName } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
@@ -61,7 +61,9 @@ describe('unified name pilots', () => {
     expect(speciesResolution.status).toBe('ready')
     if (speciesResolution.status !== 'ready') return
     expect(speciesResolution.document.heading).toBe('Sunlight Sensitivity')
-    expect(speciesResolution.document.identity.name).toBe('Sunlight Sensitivity')
+    expect(resolvedDisplayNameName(speciesResolution.document.identity)).toBe(
+      'Sunlight Sensitivity',
+    )
   })
 
   it('shifts legendary resistance heading when lair is enabled', () => {
@@ -102,14 +104,16 @@ describe('unified name pilots', () => {
       familyId: 'breath-weapon',
       recognizedPresetId: 'fire-breath',
     })
-    expect(resolveActionDisplayName({ action: fire }).name).toBe('Fire Breath')
+    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: fire }))).toBe('Fire Breath')
 
     const generic = createMonsterActionFromAcquisition({
       type: 'family',
       familyId: 'breath-weapon',
       generic: true,
     })
-    expect(resolveActionDisplayName({ action: generic }).name).toBe('Breath Weapon')
+    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: generic }))).toBe(
+      'Breath Weapon',
+    )
   })
 
   it('resolves equipped dagger display name without heading notation', () => {
@@ -120,8 +124,8 @@ describe('unified name pilots', () => {
       equipmentCatalog: new Map([[dagger.id, dagger as never]]),
       equipmentCatalogStatus: 'ready',
     })
-    expect(identity.name).toBe('Dagger')
-    expect(identity.name).not.toMatch(/Recharge|\/Day/)
+    expect(resolvedDisplayNameName(identity)).toBe('Dagger')
+    expect(resolvedDisplayNameName(identity)).not.toMatch(/Recharge|\/Day/)
   })
 
   it('detaches bite to natural attack while preserving mechanics', () => {
@@ -133,8 +137,10 @@ describe('unified name pilots', () => {
     })
     const detached = { ...bite }
     delete (detached as { recognizedPresetId?: string }).recognizedPresetId
-    expect(resolveActionDisplayName({ action: bite }).name).toBe('Bite')
-    expect(resolveActionDisplayName({ action: detached }).name).toBe('Natural Attack')
+    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: bite }))).toBe('Bite')
+    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: detached }))).toBe(
+      'Natural Attack',
+    )
     expect(detached).toMatchObject({
       familyId: 'natural-attack',
       form: 'bite',

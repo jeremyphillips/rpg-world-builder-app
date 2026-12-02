@@ -1,5 +1,6 @@
 import {
   mergeCreatureTraitTemplateConfig,
+  resolvedDisplayNameName,
   resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,
   type ContentTrait,
@@ -40,7 +41,7 @@ export function templateDerivedName(row: {
     config: mergeCreatureTraitTemplateConfig(row.templateId, row.config),
     ...(row.nameOverride?.trim() ? { nameOverride: row.nameOverride.trim() } : {}),
   } satisfies ContentTrait
-  return resolveTraitDisplayName(trait).name
+  return resolvedDisplayNameName(resolveTraitDisplayName(trait))
 }
 
 /** Preview base name: resolved trait identity, then the editor fallback for an empty custom trait. */
@@ -62,7 +63,7 @@ export function monsterTraitResolvedTitle(row: unknown): string {
   if (isPresetRow(row)) {
     const override = storedText(row.nameOverride)
     if (override) return override
-    return resolveCreatureTraitAssignmentDisplayName(row as never).name
+    return resolvedDisplayNameName(resolveCreatureTraitAssignmentDisplayName(row as never))
   }
   return storedText(isRecord(row) ? row.name : undefined)
 }

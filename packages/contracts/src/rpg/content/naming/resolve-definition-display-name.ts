@@ -1,9 +1,9 @@
 import {
   resolvedDisplayName,
   type ResolvedDisplayName,
-} from '../../primitives/identity/resolved-display-name'
-import { identityResolved } from '../../primitives/identity/identity-resolution'
-import type { IdentityResolution } from '../../primitives/identity/identity-resolution'
+} from '../../primitives/facing/resolved-display-name'
+
+export { publishAllowsIdentity } from '../../primitives/facing/resolved-display-name'
 import {
   readRegisteredIdentity,
   type RegisteredIdentityResolution,
@@ -17,6 +17,28 @@ export type OverrideNameFields = {
   nameOverride?: string
 }
 
+function registeredIdentityDisplay(resolved: RegisteredIdentityResolution): ResolvedDisplayName {
+  const label = resolved.defaultLabel
+  switch (resolved.source) {
+    case 'unresolved-definition':
+      return resolvedDisplayName({ source: 'unresolved-definition', name: label })
+    case 'unresolved-preset':
+      return resolvedDisplayName({ source: 'unresolved-preset', name: label })
+    case 'unresolved-family':
+      return resolvedDisplayName({ source: 'unresolved-family', name: label })
+    case 'definition':
+      return resolvedDisplayName({ source: 'definition', name: label })
+    case 'family':
+      return resolvedDisplayName({ source: 'family', name: label })
+    case 'recognized-preset':
+      return resolvedDisplayName({ source: 'recognized-preset', name: label })
+    default: {
+      const _exhaustive: never = resolved.source
+      return _exhaustive
+    }
+  }
+}
+
 function applyOverride(
   resolved: RegisteredIdentityResolution,
   override: string | undefined,
@@ -26,15 +48,9 @@ function applyOverride(
       name: override,
       defaultName: resolved.defaultLabel,
       source: 'override',
-      identityStatus: resolved.identityStatus,
     })
   }
-  return resolvedDisplayName({
-    name: resolved.defaultLabel,
-    defaultName: resolved.defaultLabel,
-    source: resolved.source,
-    identityStatus: resolved.identityStatus,
-  })
+  return registeredIdentityDisplay(resolved)
 }
 
 export function resolveRegisteredDefinitionDisplayName(
@@ -49,17 +65,9 @@ export function resolveRegisteredDefinitionDisplayName(
 export function resolveAuthoredDisplayName(value: string | undefined): ResolvedDisplayName {
   const trimmed = value?.trim()
   if (trimmed) {
-    return resolvedDisplayName({
-      name: trimmed,
-      source: 'authored',
-      identityStatus: identityResolved('authored'),
-    })
+    return resolvedDisplayName({ name: trimmed, source: 'authored' })
   }
-  return resolvedDisplayName({
-    name: '',
-    source: 'incomplete',
-    identityStatus: { status: 'incomplete' },
-  })
+  return resolvedDisplayName({ source: 'incomplete' })
 }
 
 export function resolveReferenceDisplayName(args: {
@@ -67,56 +75,28 @@ export function resolveReferenceDisplayName(args: {
   name?: string
 }): ResolvedDisplayName {
   if (args.status === 'resolved' && args.name) {
-    return resolvedDisplayName({
-      name: args.name,
-      source: 'reference',
-      identityStatus: identityResolved('reference'),
-    })
+    return resolvedDisplayName({ name: args.name, source: 'reference' })
   }
   if (args.status === 'pending') {
-    return resolvedDisplayName({
-      name: '',
-      source: 'incomplete',
-      identityStatus: { status: 'pending-reference' },
-    })
+    return resolvedDisplayName({ source: 'pending-reference' })
   }
-  return resolvedDisplayName({
-    name: 'Unresolved reference',
-    defaultName: 'Unresolved reference',
-    source: 'unresolved-reference',
-    identityStatus: { status: 'unresolved-reference' },
-  })
+  return resolvedDisplayName({ source: 'unresolved-reference' })
 }
 
 export function resolveLabeledDefinitionDisplayName(label: string): ResolvedDisplayName {
-  const trimmed = label.trim()
-  return resolvedDisplayName({
-    name: trimmed,
-    source: 'definition',
-    identityStatus: identityResolved('definition'),
-  })
+  return resolvedDisplayName({ name: label.trim(), source: 'definition' })
 }
 
 export function resolveGrantDefinitionDisplayName(
   grantLabel: string,
   override?: string,
 ): ResolvedDisplayName {
-  const basis = identityResolved('grant')
   if (override?.trim()) {
     return resolvedDisplayName({
       name: override.trim(),
       defaultName: grantLabel,
       source: 'override',
-      identityStatus: basis,
     })
   }
-  return resolvedDisplayName({
-    name: grantLabel,
-    source: 'definition',
-    identityStatus: basis,
-  })
-}
-
-export function publishAllowsIdentity(identityStatus: IdentityResolution): boolean {
-  return identityStatus.status === 'resolved'
+  return resolvedDisplayName({ name: grantLabel, source: 'definition' })
 }

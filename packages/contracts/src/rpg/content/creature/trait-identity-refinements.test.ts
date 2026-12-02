@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { resolvedDisplayNameName } from '../../primitives/identity/resolved-display-name'
 
 import '../mechanical-definition-registrations'
 import { contentTraitSchema } from '../lib/grants/grants'
@@ -56,11 +57,13 @@ describe('trait and preset identity validation', () => {
 
   it('still resolves override display names for invalid stored identity fields', () => {
     expect(
-      resolveCreatureTraitAssignmentDisplayName({
-        definitionId: 'pack-tactics',
-        familyId: 'missing-family',
-        nameOverride: 'Custom Pack',
-      }).name,
+      resolvedDisplayNameName(
+        resolveCreatureTraitAssignmentDisplayName({
+          definitionId: 'pack-tactics',
+          familyId: 'missing-family',
+          nameOverride: 'Custom Pack',
+        }),
+      ),
     ).toBe('Custom Pack')
   })
 })
@@ -78,43 +81,53 @@ describe('identity round-trip', () => {
       definitionId: 'hold-breath',
       nameOverride: 'Deep Breath',
     })
-    expect(resolveCreatureTraitAssignmentDisplayName(parsed).name).toBe('Deep Breath')
+    expect(resolvedDisplayNameName(resolveCreatureTraitAssignmentDisplayName(parsed))).toBe(
+      'Deep Breath',
+    )
   })
 
   it('resolves monster preset, template, and action names from stored fields', () => {
-    expect(resolveCreatureTraitAssignmentDisplayName({ definitionId: 'pack-tactics' }).name).toBe(
-      'Pack Tactics',
-    )
+    expect(
+      resolvedDisplayNameName(
+        resolveCreatureTraitAssignmentDisplayName({ definitionId: 'pack-tactics' }),
+      ),
+    ).toBe('Pack Tactics')
 
     expect(
-      resolveTraitDisplayName({
-        kind: 'template',
-        id: 'lr',
-        templateId: 'legendary-resistance',
-        config: { uses: { normal: 3 } },
-      }).name,
+      resolvedDisplayNameName(
+        resolveTraitDisplayName({
+          kind: 'template',
+          id: 'lr',
+          templateId: 'legendary-resistance',
+          config: { uses: { normal: 3 } },
+        }),
+      ),
     ).toBe('Legendary Resistance')
 
     expect(
-      resolveActionDisplayName({
-        action: {
-          kind: 'natural-weapon',
-          familyId: 'natural-attack',
-          recognizedPresetId: 'bite',
-        },
-      }).name,
+      resolvedDisplayNameName(
+        resolveActionDisplayName({
+          action: {
+            kind: 'natural-weapon',
+            familyId: 'natural-attack',
+            recognizedPresetId: 'bite',
+          },
+        }),
+      ),
     ).toBe('Bite')
   })
 
   it('resolves grant trait display names from grant vocabulary', () => {
     expect(
-      resolveTraitDisplayName({
-        kind: 'grant',
-        id: 'darkvision',
-        grantGroups: [
-          { grants: [{ id: 'sense-1', kind: 'sense', type: 'darkvision', range: 60 }] },
-        ],
-      }).name,
+      resolvedDisplayNameName(
+        resolveTraitDisplayName({
+          kind: 'grant',
+          id: 'darkvision',
+          grantGroups: [
+            { grants: [{ id: 'sense-1', kind: 'sense', type: 'darkvision', range: 60 }] },
+          ],
+        }),
+      ),
     ).toBe('Darkvision')
   })
 })

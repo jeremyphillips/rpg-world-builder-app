@@ -1,4 +1,8 @@
-import { projectContentRowDisplayTitle } from '@rpg/contracts'
+import {
+  projectContentRowDisplayTitle,
+  resolvedDisplayNameDefaultName,
+  resolvedDisplayNameName,
+} from '@rpg/contracts'
 
 import type { MasterDetailInlineTitle } from './master-detail-inline-title.types'
 import type { MasterDetailItemMeta } from './master-detail-item-meta'
@@ -42,7 +46,7 @@ function storedTrim(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-function readStoredField(row: unknown, field: 'name' | 'nameOverride'): unknown {
+function readStoredField(row: unknown, field: 'name' | 'nameOverride' | 'label'): unknown {
   if (row == null || typeof row !== 'object') return undefined
   return (row as Record<string, unknown>)[field]
 }
@@ -85,7 +89,9 @@ export function resolveMasterDetailRowTitle<TRow>(
   }
 
   const trimmed = storedTrim(readStoredField(ctx.row, binding.editField))
-  const derived = (binding.identity.defaultName || binding.identity.name).trim()
+  const derived = (
+    resolvedDisplayNameDefaultName(binding.identity) || resolvedDisplayNameName(binding.identity)
+  ).trim()
   const derivedFallback = derived || displayTitle
 
   if (binding.editField === 'name' && binding.identity.source === 'authored') {
@@ -102,7 +108,7 @@ export function resolveMasterDetailRowTitle<TRow>(
     }
   }
 
-  const defaultName = binding.identity.defaultName.trim()
+  const defaultName = resolvedDisplayNameDefaultName(binding.identity).trim()
   const sourceName = trimmed && defaultName && trimmed !== defaultName ? defaultName : undefined
   return {
     displayTitle,

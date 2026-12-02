@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { resolvedDisplayNameName } from '../../primitives/identity/resolved-display-name'
 
 import { savePresetPublishSchema } from './action-preset-family-schemas'
 import { parsePublishConfigForRegistration } from '../preset-family/strict-registration-parse'
@@ -172,7 +173,7 @@ describe('registered breath preset verification matrix', () => {
     (presetId) => {
       const registration = getRegisteredBreathPreset(presetId)
       const action = createRegisteredBreathSaveAction(presetId)
-      expect(resolveActionDisplayName({ action }).name).toBe(registration.label)
+      expect(resolvedDisplayNameName(resolveActionDisplayName({ action }))).toBe(registration.label)
       expect(snapshotRegisteredBreathPresetFacing(presetId).heading).toBe(
         `${registration.label} (Recharge 5–6)`,
       )
@@ -218,8 +219,12 @@ describe('registered breath preset verification matrix', () => {
     const frost = createRegisteredBreathSaveAction('cold-breath', { name: 'Frost Breath' })
     const baseline = createRegisteredBreathSaveAction('cold-breath')
     expect(frost.name).toBe('Frost Breath')
-    expect(resolveActionDisplayName({ action: frost }).name).toBe('Frost Breath')
-    expect(resolveActionDisplayName({ action: baseline }).name).toBe('Cold Breath')
+    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: frost }))).toBe(
+      'Frost Breath',
+    )
+    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: baseline }))).toBe(
+      'Cold Breath',
+    )
     if (frost.kind !== 'save' || baseline.kind !== 'save') throw new Error('expected save')
     expect(frost.resolution).toEqual(baseline.resolution)
     expect(frost.recognizedPresetId).toBe('cold-breath')
