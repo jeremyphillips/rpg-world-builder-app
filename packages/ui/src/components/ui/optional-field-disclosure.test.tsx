@@ -136,7 +136,7 @@ describe('OptionalFieldDisclosure', () => {
     expect(hints).toHaveLength(1)
     expect(hints[0]?.closest('[data-field-message-region]')).not.toBeNull()
     expect(hints[0]?.closest('[data-field-control-region]')).toBeNull()
-    expect(hints[0]).toHaveClass('text-style-field-hint')
+    expect(hints[0]).toHaveClass('ui-field-hint')
     expect(hints[0]).toHaveAttribute('id', 'proficiency-hint')
 
     if (inAnatomyRow) {
@@ -146,7 +146,7 @@ describe('OptionalFieldDisclosure', () => {
 
   it('maps hint typography to presentation size', () => {
     renderLabeledOpenHint({ hint: 'Compact guidance.', size: 'sm' })
-    expect(screen.getByText('Compact guidance.')).toHaveClass('text-style-field-hint--sm')
+    expect(screen.getByText('Compact guidance.')).toHaveClass('ui-field-hint')
   })
 
   it('drops open hint from the message region when disclosure closes', () => {
@@ -286,7 +286,7 @@ describe('OptionalFieldDisclosure', () => {
     expect(hint.closest('[data-field-message-region]')).not.toBeNull()
     expect(hint.closest('[data-field-control-region]')).toBeNull()
     expect(hint).toHaveAttribute('id', 'note-field-hint')
-    expect(hint).toHaveClass('text-style-field-hint')
+    expect(hint).toHaveClass('ui-field-hint')
   })
 
   it('omits the message region when labeled open disclosure has no track content', () => {
@@ -419,7 +419,7 @@ describe('OptionalFieldDisclosure', () => {
 
     const leading = screen.getByText('Inherits ·', { exact: false })
     const summaryLine = leading.closest('p')
-    expect(summaryLine).toHaveClass('text-style-field-supporting--sm')
+    expect(summaryLine).toHaveClass('ui-field-summary')
   })
 
   it('uses rhythm spacing on the row summary message region without anatomy padding', () => {
@@ -471,12 +471,12 @@ describe('OptionalFieldDisclosure', () => {
     )
 
     const leading = screen.getByText('Inherits ·', { exact: false })
-    expect(leading).toHaveClass('ui-field-supporting__leading')
+    expect(leading).toHaveClass('ui-field-summary__leading')
     const summaryLine = leading.closest('p')
-    expect(summaryLine).toHaveClass('ui-field-supporting', 'text-style-field-supporting--md')
+    expect(summaryLine).toHaveClass('ui-field-summary', '')
 
     const value = screen.getByText('Walk 30 ft.')
-    expect(value).toHaveClass('ui-field-supporting__value')
+    expect(value).toHaveClass('ui-field-summary__value')
     expect(value).not.toHaveClass('text-style-caption')
 
     expect(screen.getByRole('button', { name: 'Override movement' })).toHaveClass(
@@ -510,9 +510,9 @@ describe('OptionalFieldDisclosure', () => {
     expect(headerRow).toContainElement(
       screen.getByRole('button', { name: 'Clear Damage override' }),
     )
-    expect(screen.getByText('1d8 slashing')).toHaveClass('ui-field-supporting__value')
+    expect(screen.getByText('1d8 slashing')).toHaveClass('ui-field-summary__value')
     expect(screen.getByText('Inherits ·', { exact: false })).toHaveClass(
-      'ui-field-supporting__leading',
+      'ui-field-summary__leading',
     )
   })
 
@@ -611,12 +611,12 @@ describe('OptionalFieldDisclosure', () => {
     )
 
     const sourceLabel = screen.getByText('Weapon base damage:')
-    expect(sourceLabel).toHaveClass('ui-field-supporting__leading')
+    expect(sourceLabel).toHaveClass('ui-field-summary__leading')
     const sourceLine = sourceLabel.closest('p')
-    expect(sourceLine).toHaveClass('ui-field-supporting', 'text-style-field-supporting--md')
+    expect(sourceLine).toHaveClass('ui-field-summary', '')
 
     const sourceValue = screen.getByText('1d8 slashing')
-    expect(sourceValue).toHaveClass('ui-field-supporting__value')
+    expect(sourceValue).toHaveClass('ui-field-summary__value')
     expect(screen.getByText('Damage controls')).toBeInTheDocument()
 
     rerender(

@@ -13,11 +13,7 @@ import { launchHeadlessChromium } from '../../test-utils/launch-headless-chromiu
 import { ChipsField } from './chips-field.client'
 import { ChooseCountFieldShell } from './choose-count-field-shell.client'
 import { FieldSupportingText } from './field.client'
-import {
-  fieldHintTypographyVariants,
-  fieldLabelVariants,
-  fieldSupportingTypographyVariants,
-} from './field.variants'
+import { fieldLabelVariants } from './field.variants'
 import { TextField } from './text-field'
 import { FieldRow } from './field-row'
 import { FieldRowAnatomyProvider } from './field-row-anatomy.context'
@@ -221,8 +217,7 @@ describe('field label computed type', () => {
   })
 })
 
-const hintMd = fieldHintTypographyVariants({ size: 'md' })
-const hintSm = fieldHintTypographyVariants({ size: 'sm' })
+const hintBlockClass = 'ui-field-hint'
 
 describe('field hint computed type', () => {
   let browser: Browser
@@ -236,14 +231,7 @@ describe('field hint computed type', () => {
       from: globalsPath,
       onDependency() {},
     })
-    css = compiler.build([
-      ...hintMd.split(/\s+/),
-      ...hintSm.split(/\s+/),
-      'text-style-field-hint',
-      'text-style-field-hint--md',
-      'text-style-field-hint--sm',
-      'text-style-caption',
-    ])
+    css = compiler.build([hintBlockClass, 'ui-field-summary', 'text-style-caption'])
     browser = await launchHeadlessChromium()
   }, 180_000)
 
@@ -276,9 +264,9 @@ describe('field hint computed type', () => {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html>
       <body>
-        <span id="hint-md" class="${hintMd}">Field hint</span>
+        <span id="hint-md" data-field-presentation-size="md" class="${hintBlockClass}">Field hint</span>
         <span id="caption" class="text-style-caption">Caption</span>
-        <span id="hint-sm" class="${hintSm}">Compact hint</span>
+        <span id="hint-sm" data-field-presentation-size="sm" class="${hintBlockClass}">Compact hint</span>
       </body>`)
     await page.addStyleTag({ content: css })
 
@@ -321,9 +309,8 @@ describe('field hint computed type', () => {
   })
 })
 
-const supportingMd = fieldSupportingTypographyVariants({ size: 'md' })
-const supportingSm = fieldSupportingTypographyVariants({ size: 'sm' })
-describe('field supporting computed type', () => {
+const summaryBlockClass = 'ui-field-summary'
+describe('field summary computed type', () => {
   let browser: Browser
   let css: string
 
@@ -335,17 +322,7 @@ describe('field supporting computed type', () => {
       from: globalsPath,
       onDependency() {},
     })
-    css = compiler.build([
-      ...labelCopy.split(/\s+/),
-      ...supportingMd.split(/\s+/),
-      ...hintMd.split(/\s+/),
-      ...supportingSm.split(/\s+/),
-      'text-style-field-supporting',
-      'text-style-field-supporting--md',
-      'text-style-field-supporting--sm',
-      'text-style-field-hint',
-      'text-style-field-hint--md',
-    ])
+    css = compiler.build([...labelCopy.split(/\s+/), summaryBlockClass, hintBlockClass])
     browser = await launchHeadlessChromium()
   }, 180_000)
 
@@ -358,8 +335,8 @@ describe('field supporting computed type', () => {
     await page.setContent(`<!doctype html>
       <body>
         <span id="label-md" data-field-presentation-size="md" class="${labelCopy}">Label</span>
-        <span id="supporting-md" class="${supportingMd}">Supporting</span>
-        <span id="hint-md" class="${hintMd}">Hint</span>
+        <span id="supporting-md" data-field-presentation-size="md" class="${summaryBlockClass}">Supporting</span>
+        <span id="hint-md" data-field-presentation-size="md" class="${hintBlockClass}">Hint</span>
       </body>`)
     await page.addStyleTag({ content: css })
 
@@ -391,7 +368,7 @@ describe('field supporting computed type', () => {
     await page.setContent(`<!doctype html>
       <body>
         <span id="label-sm" data-field-presentation-size="sm" class="${labelCopy}">Label</span>
-        <span id="supporting-sm" class="${supportingSm}">Supporting</span>
+        <span id="supporting-sm" data-field-presentation-size="sm" class="${summaryBlockClass}">Supporting</span>
       </body>`)
     await page.addStyleTag({ content: css })
 
@@ -420,13 +397,21 @@ describe('field supporting computed type', () => {
         Compact summary
       </FieldSupportingText>,
     )
-    expect(screen.getByText('Compact summary')).toHaveClass('text-style-field-supporting--sm')
+    expect(screen.getByText('Compact summary')).toHaveClass('ui-field-summary')
+    expect(screen.getByText('Compact summary')).toHaveAttribute(
+      'data-field-presentation-size',
+      'sm',
+    )
 
     rerender(
       <FieldSupportingText id="summary-md" size="md">
         Standard summary
       </FieldSupportingText>,
     )
-    expect(screen.getByText('Standard summary')).toHaveClass('text-style-field-supporting--md')
+    expect(screen.getByText('Standard summary')).toHaveClass('ui-field-summary')
+    expect(screen.getByText('Standard summary')).toHaveAttribute(
+      'data-field-presentation-size',
+      'md',
+    )
   })
 })

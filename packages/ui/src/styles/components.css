@@ -10,8 +10,11 @@
 @import '../components/ui/field-control.css';
 @import '../components/ui/field-presentation.css';
 @import '../components/ui/field-label.css';
-@import '../components/ui/field-supporting.css';
+@import '../components/ui/field-summary.css';
 @import '../components/ui/field-hint.css';
+@import '../components/ui/field-error.css';
+@import '../components/ui/field-legend.css';
+@import '../components/ui/field-description.css';
 @import '../components/ui/select-option-item.css';
 @import '../components/ui/label-sizer.css';
 @import '../components/ui/field-group.css';

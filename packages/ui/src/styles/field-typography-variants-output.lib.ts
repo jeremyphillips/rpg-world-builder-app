@@ -1,9 +1,5 @@
 import type { FieldLabelPlacement } from '../components/ui/field.variants'
-import {
-  fieldHintTypographyVariants,
-  fieldLabelVariants,
-  fieldSupportingTypographyVariants,
-} from '../components/ui/field.variants'
+import { fieldHintPresentationVariants, fieldLabelVariants } from '../components/ui/field.variants'
 import type { FieldSizeToken } from '../components/ui/field-sizing.variants'
 
 /** Layout utilities belong on `ui-field-label` CSS — not in `fieldLabelVariants` CVA output. */
@@ -16,13 +12,12 @@ export const BANNED_FIELD_LABEL_VARIANT_OUTPUT_PATTERNS: readonly RegExp[] = [
   /^items-/,
 ]
 
-/** Supporting typography CVAs must not reintroduce raw tone utilities. */
-export const BANNED_FIELD_SUPPORTING_TYPOGRAPHY_OUTPUT_PATTERNS: readonly RegExp[] = [
+/** Summary line elements must not reintroduce raw tone utilities. */
+export const BANNED_FIELD_SUMMARY_TYPOGRAPHY_OUTPUT_PATTERNS: readonly RegExp[] = [
   /^text-muted-foreground$/,
   /^text-foreground$/,
 ]
 
-const FIELD_SIZES = ['xs', 'sm', 'md', 'lg'] as const satisfies readonly FieldSizeToken[]
 const FIELD_LABEL_PLACEMENTS = [
   'default',
   'inlineSwitch',
@@ -56,20 +51,20 @@ export function findUnownedFieldLabelVariantTokens(className: string): string[] 
   return violations
 }
 
-export function findUnownedFieldHintTypographyTokens(className: string): string[] {
+export function findUnownedFieldHintPresentationTokens(className: string): string[] {
   const violations: string[] = []
   for (const token of splitClassTokens(className)) {
-    if (!token.startsWith('text-style-field-hint')) {
+    if (!token.startsWith('ui-field-hint')) {
       violations.push(token)
     }
   }
   return violations
 }
 
-export function findUnownedFieldSupportingTypographyTokens(className: string): string[] {
+export function findUnownedFieldSummaryTokens(className: string): string[] {
   const violations: string[] = []
   for (const token of splitClassTokens(className)) {
-    if (!token.startsWith('text-style-field-supporting')) {
+    if (!token.startsWith('ui-field-summary')) {
       violations.push(token)
     }
   }
@@ -86,15 +81,13 @@ export function collectFieldLabelVariantOutputs(): string[] {
   return outputs
 }
 
-export function collectFieldHintTypographyOutputs(): string[] {
-  return FIELD_SIZES.map((size) => fieldHintTypographyVariants({ size }))
+export function collectFieldHintPresentationOutputs(): string[] {
+  return [false, true].map((withIcon) =>
+    fieldHintPresentationVariants({ withIcon: withIcon ? true : false }),
+  )
 }
 
-export function collectFieldSupportingTypographyOutputs(): string[] {
-  return FIELD_SIZES.map((size) => fieldSupportingTypographyVariants({ size }))
-}
-
-/** Matches OptionalDisclosureInheritedLine `lineClass` composition. */
-export function resolveOptionalDisclosureSupportingLineClass(size: FieldSizeToken = 'md'): string {
-  return `ui-field-supporting ${fieldSupportingTypographyVariants({ size })}`.trim()
+/** Matches OptionalDisclosureInheritedLine block class (presentation size on the element). */
+export function resolveOptionalDisclosureSupportingLineClass(_size: FieldSizeToken = 'md'): string {
+  return 'ui-field-summary'
 }

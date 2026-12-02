@@ -54,7 +54,7 @@ const PROBE_HTML = `<!doctype html>
     </fieldset>
 
     <fieldset id="fieldgroup-section-md" class="border-0 p-0 m-0 min-w-0">
-      <legend class="w-full min-w-0 text-style-field-legend text-style-field-legend--section">Section</legend>
+      <legend class="w-full min-w-0 ui-field-legend ui-field-legend--section">Section</legend>
       <div id="fieldgroup-section-md-body" class="mt-5 flex flex-col gap-6">field</div>
     </fieldset>
 
@@ -109,8 +109,8 @@ describe('field anatomy header→body spacing', () => {
       'sr-only',
       ...LABEL_COPY.split(/\s+/),
       'data-field-presentation-size',
-      'text-style-field-legend',
-      'text-style-field-legend--section',
+      'ui-field-legend',
+      'ui-field-legend--section',
       'text-style-caption',
       'gap-3',
       'gap-6',

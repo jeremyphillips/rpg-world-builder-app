@@ -135,7 +135,11 @@ function renderHeadingBlock({
 
   if (hintNode) {
     return (
-      <div id={id} className={cn(stackTypography.labelHintStackClass, 'min-w-0')}>
+      <div
+        id={id}
+        {...(headingScale === 'field' ? fieldPresentationSizeProps(size) : {})}
+        className={cn(stackTypography.labelHintStackClass, 'min-w-0')}
+      >
         {labelLine}
         {hintNode}
       </div>

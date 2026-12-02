@@ -151,7 +151,7 @@ describe('group optionalDisclosure', () => {
     const movementLabel = screen.getByText('Movement').closest('.ui-field-label')
     expect(movementLabel).toHaveClass('ui-field-label', 'ui-field-label--copy')
     expect(movementLabel).toHaveAttribute('data-field-presentation-size', 'md')
-    expect(movementLabel?.className).not.toMatch(/text-style-field-legend/)
+    expect(movementLabel?.className).not.toMatch(/ui-field-legend/)
   })
 
   it('keeps open and closed optional groups free of fieldset trailing margin in rhythm stacks', async () => {

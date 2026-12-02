@@ -2,7 +2,7 @@
 
 import { cn } from '../../lib/utils'
 import type { FieldSize } from './field-root.lib'
-import { fieldSupportingTypographyVariants } from './field.variants'
+import { fieldPresentationSizeProps } from './field-presentation.lib'
 import { optionalDisclosureInheritedSourceLeading } from './optional-disclosure-inherited.lib'
 
 export type OptionalDisclosureInheritedLineProps = {
@@ -27,20 +27,21 @@ export function OptionalDisclosureInheritedLine({
     ? optionalDisclosureInheritedSourceLeading(leading)
     : leading
 
-  const lineClass = cn('ui-field-supporting', fieldSupportingTypographyVariants({ size }))
+  const lineClass = 'ui-field-summary'
+  const presentationProps = fieldPresentationSizeProps(size)
 
   if (!value) {
     return (
-      <p id={id} className={cn(lineClass, 'ui-field-supporting--leading-only')}>
+      <p id={id} {...presentationProps} className={cn(lineClass, 'ui-field-summary--leading-only')}>
         {resolvedLeading}
       </p>
     )
   }
 
   return (
-    <p id={id} className={lineClass}>
-      <span className="ui-field-supporting__leading">{resolvedLeading} </span>
-      <span className="ui-field-supporting__value">{value}</span>
+    <p id={id} {...presentationProps} className={lineClass}>
+      <span className="ui-field-summary__leading">{resolvedLeading} </span>
+      <span className="ui-field-summary__value">{value}</span>
     </p>
   )
 }

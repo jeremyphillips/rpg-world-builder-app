@@ -16,9 +16,7 @@ import { resolveFieldAutoRowIntrinsicSizing } from './field-intrinsic-row.lib'
 import { FieldDerivedMeta } from './field-derived-meta.client'
 import { useFieldDerivedMetaContext } from './field-derived-meta-context.client'
 import {
-  fieldErrorTextVariants,
   fieldHintPresentationVariants,
-  fieldSupportingTypographyVariants,
   fieldLabelVariants,
   type FieldHintPosition,
   type FieldLabelPlacement,
@@ -365,8 +363,13 @@ export function FieldSupportingText({
 }) {
   const context = React.useContext(FieldContext)
   const size = sizeProp ?? context?.size ?? 'md'
+  const hostSized = Boolean(context) && !sizeProp
   return (
-    <span id={id} className={cn(fieldSupportingTypographyVariants({ size }), className)}>
+    <span
+      id={id}
+      className={cn('ui-field-summary', className)}
+      {...(hostSized ? {} : fieldPresentationSizeProps(size))}
+    >
       {children}
     </span>
   )
@@ -390,7 +393,7 @@ export function FieldErrorText({
       id={id}
       role="alert"
       aria-live="polite"
-      className={cn(fieldErrorTextVariants({ size }), className)}
+      className={cn('ui-field-error', className)}
       {...props}
     >
       {children}

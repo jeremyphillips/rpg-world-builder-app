@@ -25,7 +25,7 @@ export const accordionTriggerVariants = cva(
         default: 'py-4 font-medium hover:underline',
         section: cn(
           'w-full py-2 hover:text-foreground/80',
-          'text-style-field-legend text-style-field-legend--section',
+          'ui-field-legend ui-field-legend--section',
         ),
       },
     },

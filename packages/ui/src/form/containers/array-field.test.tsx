@@ -236,7 +236,7 @@ describe('ArrayFieldRenderer', () => {
     expect(screen.getByText('Traits')).toHaveClass('ui-field-label', 'ui-field-label--copy')
     expect(screen.getByText('Traits')).toHaveAttribute('data-field-presentation-size', 'md')
     expect(legend).not.toHaveClass('text-field-array-legend')
-    expect(legend).not.toHaveClass('text-style-field-legend')
+    expect(legend).not.toHaveClass('ui-field-legend')
     expect(fieldset.querySelector(':scope > div')).toHaveClass('gap-3')
     expect(screen.getByRole('button', { name: 'Add trait' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add trait' })).toHaveClass('ui-button--md')

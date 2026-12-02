@@ -138,12 +138,10 @@ describe('field group legend helpers', () => {
 
   it('composes legend class names with header margin for structural tiers', () => {
     expect(resolveFieldGroupLegendClassName({ size: 'section' })).toContain('mb-5')
-    expect(resolveFieldGroupLegendClassName({ size: 'section' })).toContain(
-      'text-style-field-legend',
-    )
+    expect(resolveFieldGroupLegendClassName({ size: 'section' })).toContain('ui-field-legend')
     expect(resolveFieldGroupLegendClassName({ size: 'subsection' })).toContain('mb-4')
     expect(resolveFieldGroupLegendClassName({ size: 'subsection' })).toContain(
-      'text-style-field-legend--subsection',
+      'ui-field-legend--subsection',
     )
   })
 })

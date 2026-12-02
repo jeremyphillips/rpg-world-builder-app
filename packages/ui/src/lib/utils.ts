@@ -77,7 +77,6 @@ const TEXT_STYLE_UTILITIES = [
   'text-style-label',
   'text-style-emphasis',
   'text-style-lead',
-  'text-style-field-error',
 ] as const
 
 /** Color-only roles. Conflicts with text color in both directions. */
@@ -106,50 +105,6 @@ const TEXT_STYLE_OPTION_UTILITIES = ['text-style-option'] as const
 
 /** Option copy size modifiers. Mutually exclusive; compose with `text-style-option`. */
 const TEXT_STYLE_OPTION_SIZE_UTILITIES = ['text-style-option--sm', 'text-style-option--md'] as const
-
-/** Field hint base. Weight and color; composes with a size modifier. */
-const TEXT_STYLE_FIELD_HINT_UTILITIES = ['text-style-field-hint'] as const
-
-/** Field hint size modifiers. Mutually exclusive; compose with `text-style-field-hint`. */
-const TEXT_STYLE_FIELD_HINT_SIZE_UTILITIES = [
-  'text-style-field-hint--sm',
-  'text-style-field-hint--md',
-] as const
-
-/** Field supporting copy base. Weight and color; composes with a size modifier. */
-const TEXT_STYLE_FIELD_SUPPORTING_UTILITIES = ['text-style-field-supporting'] as const
-
-/** Field supporting size modifiers. Mutually exclusive; compose with `text-style-field-supporting`. */
-const TEXT_STYLE_FIELD_SUPPORTING_SIZE_UTILITIES = [
-  'text-style-field-supporting--sm',
-  'text-style-field-supporting--md',
-  'text-style-field-supporting--lg',
-] as const
-
-/** Field group legend base. Weight and color; composes with presentation and rhythm modifiers. */
-const TEXT_STYLE_FIELD_LEGEND_UTILITIES = ['text-style-field-legend'] as const
-
-/** Legend presentation and rhythm modifiers. Mutually exclusive per axis; compose with `text-style-field-legend`. */
-const TEXT_STYLE_FIELD_LEGEND_MODIFIER_UTILITIES = [
-  'text-style-field-legend--section',
-  'text-style-field-legend--subsection',
-  'text-style-field-legend--section--compact',
-  'text-style-field-legend--subsection--compact',
-] as const
-
-/** Section-scale structural hint. Full typography; compact rhythm matches comfortable band. */
-const TEXT_STYLE_FIELD_SECTION_DESCRIPTION_UTILITIES = [
-  'text-style-field-section-description',
-] as const
-
-/** Subsection structural hint base. Composes with `--compact` for tighter rhythm. */
-const TEXT_STYLE_FIELD_SUBSECTION_DESCRIPTION_UTILITIES = [
-  'text-style-field-subsection-description',
-] as const
-
-const TEXT_STYLE_FIELD_SUBSECTION_DESCRIPTION_RHYTHM_UTILITIES = [
-  'text-style-field-subsection-description--compact',
-] as const
 
 const EYEBROW_STYLE_CONFLICT_GROUPS = [
   'font-size',
@@ -186,15 +141,6 @@ type TypographyClassGroupIds =
   | 'text-style-score-size'
   | 'text-style-option'
   | 'text-style-option-size'
-  | 'text-style-field-hint'
-  | 'text-style-field-hint-size'
-  | 'text-style-field-supporting'
-  | 'text-style-field-supporting-size'
-  | 'text-style-field-legend'
-  | 'text-style-field-legend-modifier'
-  | 'text-style-field-section-description'
-  | 'text-style-field-subsection-description'
-  | 'text-style-field-subsection-description-rhythm'
   | 'text-action'
   | 'ui-button-size'
   | 'ui-button-appearance'
@@ -282,19 +228,6 @@ const twMerge = extendTailwindMerge<TypographyClassGroupIds>({
       'text-style-score-size': [...TEXT_STYLE_SCORE_SIZE_UTILITIES],
       'text-style-option': [...TEXT_STYLE_OPTION_UTILITIES],
       'text-style-option-size': [...TEXT_STYLE_OPTION_SIZE_UTILITIES],
-      'text-style-field-hint': [...TEXT_STYLE_FIELD_HINT_UTILITIES],
-      'text-style-field-hint-size': [...TEXT_STYLE_FIELD_HINT_SIZE_UTILITIES],
-      'text-style-field-supporting': [...TEXT_STYLE_FIELD_SUPPORTING_UTILITIES],
-      'text-style-field-supporting-size': [...TEXT_STYLE_FIELD_SUPPORTING_SIZE_UTILITIES],
-      'text-style-field-legend': [...TEXT_STYLE_FIELD_LEGEND_UTILITIES],
-      'text-style-field-legend-modifier': [...TEXT_STYLE_FIELD_LEGEND_MODIFIER_UTILITIES],
-      'text-style-field-section-description': [...TEXT_STYLE_FIELD_SECTION_DESCRIPTION_UTILITIES],
-      'text-style-field-subsection-description': [
-        ...TEXT_STYLE_FIELD_SUBSECTION_DESCRIPTION_UTILITIES,
-      ],
-      'text-style-field-subsection-description-rhythm': [
-        ...TEXT_STYLE_FIELD_SUBSECTION_DESCRIPTION_RHYTHM_UTILITIES,
-      ],
       'text-action': [...TEXT_ACTION_UTILITIES],
       'ui-button-size': [...UI_BUTTON_SIZE_CLASSES],
       'ui-button-appearance': [...UI_BUTTON_APPEARANCE_CLASSES],
@@ -345,20 +278,6 @@ const twMerge = extendTailwindMerge<TypographyClassGroupIds>({
       'text-style-score-size': ['font-size', 'leading'],
       'text-style-option': ['font-weight', 'leading'],
       'text-style-option-size': ['font-size'],
-      'text-style-field-hint': ['font-weight', 'text-color'],
-      'text-style-field-hint-size': ['font-size', 'leading'],
-      'text-style-field-supporting': ['font-weight', 'text-color'],
-      'text-style-field-supporting-size': ['font-size', 'leading'],
-      'text-style-field-legend': ['font-weight', 'text-color'],
-      'text-style-field-legend-modifier': ['font-size', 'leading'],
-      'text-style-field-section-description': ['font-size', 'font-weight', 'leading', 'text-color'],
-      'text-style-field-subsection-description': [
-        'font-size',
-        'font-weight',
-        'leading',
-        'text-color',
-      ],
-      'text-style-field-subsection-description-rhythm': ['font-size', 'leading'],
       'text-action': ['text-action'],
       'ui-button-size': ['ui-button-size'],
       'ui-button-appearance': ['ui-button-appearance'],
@@ -407,12 +326,6 @@ const twMerge = extendTailwindMerge<TypographyClassGroupIds>({
         'text-style',
         'text-style-score-size',
         'text-style-option-size',
-        'text-style-field-hint-size',
-        'text-style-field-supporting-size',
-        'text-style-field-legend-modifier',
-        'text-style-field-section-description',
-        'text-style-field-subsection-description',
-        'text-style-field-subsection-description-rhythm',
       ],
       'font-weight': [
         'heading-style',
@@ -420,33 +333,10 @@ const twMerge = extendTailwindMerge<TypographyClassGroupIds>({
         'text-style',
         'text-style-score',
         'text-style-option',
-        'text-style-field-hint',
-        'text-style-field-supporting',
-        'text-style-field-legend',
-        'text-style-field-section-description',
-        'text-style-field-subsection-description',
       ],
       tracking: ['heading-style', 'eyebrow-style'],
-      leading: [
-        'heading-style',
-        'text-style',
-        'text-style-score-size',
-        'text-style-option',
-        'text-style-field-hint-size',
-        'text-style-field-supporting-size',
-        'text-style-field-legend-modifier',
-        'text-style-field-section-description',
-        'text-style-field-subsection-description',
-        'text-style-field-subsection-description-rhythm',
-      ],
-      'text-color': [
-        'text-style-color',
-        'text-style-field-hint',
-        'text-style-field-supporting',
-        'text-style-field-legend',
-        'text-style-field-section-description',
-        'text-style-field-subsection-description',
-      ],
+      leading: ['heading-style', 'text-style', 'text-style-score-size', 'text-style-option'],
+      'text-color': ['text-style-color'],
       'font-family': ['heading-style'],
       'text-transform': ['heading-style', 'eyebrow-style'],
     },

@@ -11,6 +11,8 @@
     --field-present-label-min-height: 1rem;
     --field-present-hint-size: var(--text-xs);
     --field-present-hint-line-height: var(--text-xs--line-height);
+    --field-present-summary-size: var(--text-fine-md);
+    --field-present-summary-line-height: 1;
     --field-present-anatomy-stack-gap: calc(var(--spacing) * 1);
   }
 
@@ -20,6 +22,8 @@
     --field-present-label-min-height: 1.375rem;
     --field-present-hint-size: var(--text-sm);
     --field-present-hint-line-height: var(--text-sm--line-height);
+    --field-present-summary-size: var(--text-md);
+    --field-present-summary-line-height: 1;
     --field-present-anatomy-stack-gap: calc(var(--spacing) * 1.5);
   }
 
@@ -29,6 +33,8 @@
     --field-present-label-min-height: 1.375rem;
     --field-present-hint-size: var(--text-sm);
     --field-present-hint-line-height: var(--text-sm--line-height);
+    --field-present-summary-size: var(--text-base);
+    --field-present-summary-line-height: var(--text-base--line-height);
     --field-present-anatomy-stack-gap: calc(var(--spacing) * 1.5);
   }
 }

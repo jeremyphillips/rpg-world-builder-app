@@ -16,14 +16,12 @@ import { SwitchField } from './switch-field'
 import { TextField } from './text-field'
 import {
   fieldAnatomyStackVariants,
-  fieldHintTypographyVariants,
   fieldInlineToggleRowClasses,
   fieldLabelHintStackClasses,
   fieldLabelRegionVariants,
   fieldLabelVariants,
   fieldMessageRegionVariants,
   fieldStackRhythmVariants,
-  fieldSupportingTypographyVariants,
   resolveFieldGroupBodyGap,
   resolveFieldGroupLegendClassName,
 } from './field.variants'
@@ -56,10 +54,8 @@ const stackLg = fieldAnatomyStackVariants({ size: 'lg' })
 const labelBase = fieldLabelVariants()
 const labelCopy = fieldLabelVariants({ copy: true })
 const labelInlineSwitch = fieldLabelVariants({ placement: 'inlineSwitch' })
-const hintSm = fieldHintTypographyVariants({ size: 'sm' })
-const hintMd = fieldHintTypographyVariants({ size: 'md' })
-const supportingMd = fieldSupportingTypographyVariants({ size: 'md' })
-const supportingSm = fieldSupportingTypographyVariants({ size: 'sm' })
+const hintBlock = 'ui-field-hint'
+const summaryBlock = 'ui-field-summary'
 const labelRegionMd = fieldLabelRegionVariants({ size: 'md' })
 const labelRegionSm = fieldLabelRegionVariants({ size: 'sm' })
 const messageRegionMd = fieldMessageRegionVariants({ size: 'md' })
@@ -109,10 +105,12 @@ describe('field presentation rhythm baseline (E4)', () => {
       ...labelBase.split(/\s+/),
       ...labelCopy.split(/\s+/),
       ...labelInlineSwitch.split(/\s+/),
-      ...hintSm.split(/\s+/),
-      ...hintMd.split(/\s+/),
-      ...supportingSm.split(/\s+/),
-      ...supportingMd.split(/\s+/),
+      hintBlock,
+      summaryBlock,
+      'ui-field-description',
+      'ui-field-description--section',
+      'ui-field-legend',
+      'ui-field-legend--section',
       ...labelRegionMd.split(/\s+/),
       ...labelRegionSm.split(/\s+/),
       ...messageRegionMd.split(/\s+/),
@@ -136,15 +134,6 @@ describe('field presentation rhythm baseline (E4)', () => {
       'ui-field-hint',
       'ui-field-label',
       'ui-field-label--placement-inlineSwitch',
-      'text-style-field-section-description',
-      'text-style-field-hint',
-      'text-style-field-hint--sm',
-      'text-style-field-hint--md',
-      'text-style-field-supporting',
-      'text-style-field-supporting--sm',
-      'text-style-field-supporting--md',
-      'text-style-field-legend',
-      'text-style-field-legend--section',
       'mb-5',
       'mt-4',
       'mt-5',
@@ -219,10 +208,10 @@ describe('field presentation rhythm baseline (E4)', () => {
       <span id="label-sm" data-field-presentation-size="sm" class="${labelCopy}">Label</span>
       <span id="label-md" data-field-presentation-size="md" class="${labelCopy}">Label</span>
       <span id="label-lg" data-field-presentation-size="lg" class="${labelCopy}">Label</span>
-      <span id="hint-sm" class="${hintSm}">Hint</span>
-      <span id="hint-md" class="${hintMd}">Hint</span>
-      <span id="support-sm" class="${supportingSm}">Summary</span>
-      <span id="support-md" class="${supportingMd}">Summary</span>
+      <span id="hint-sm" data-field-presentation-size="sm" class="${hintBlock}">Hint</span>
+      <span id="hint-md" data-field-presentation-size="md" class="${hintBlock}">Hint</span>
+      <span id="support-sm" data-field-presentation-size="sm" class="${summaryBlock}">Summary</span>
+      <span id="support-md" data-field-presentation-size="md" class="${summaryBlock}">Summary</span>
     </body>`)
     await page.addStyleTag({ content: css })
 
@@ -256,10 +245,10 @@ describe('field presentation rhythm baseline (E4)', () => {
     await page.setContent(`<!doctype html><body>
       <div id="anatomy-empty" class="${messageRegionMd.split(/\s+/).join(' ')}"></div>
       <div id="anatomy-filled" class="${messageRegionMd.split(/\s+/).join(' ')}">
-        <p class="${hintMd}">Below control</p>
+        <p data-field-presentation-size="md" class="${hintBlock}">Below control</p>
       </div>
       <div id="rhythm-filled" class="min-w-0">
-        <p class="${hintMd}">Rhythm track</p>
+        <p data-field-presentation-size="md" class="${hintBlock}">Rhythm track</p>
       </div>
       <div class="${stackMd}" id="flat-md">
         <div class="${labelRegionMd}" id="flat-label-region">
@@ -267,7 +256,7 @@ describe('field presentation rhythm baseline (E4)', () => {
         </div>
         <div id="flat-control"><input style="height:32px;width:120px" /></div>
         <div class="${messageRegionMd}" id="flat-message">
-          <p class="${hintMd}">Helper</p>
+          <p data-field-presentation-size="md" class="${hintBlock}">Helper</p>
         </div>
       </div>
     </body>`)
@@ -305,7 +294,7 @@ describe('field presentation rhythm baseline (E4)', () => {
     await page.setContent(`<!doctype html><body>
       <div id="label-hint-wrap" class="${fieldLabelHintStackClasses}">
         <label data-field-presentation-size="md" class="${labelBase}">Label</label>
-        <p class="${hintMd}">Hint below label</p>
+        <p data-field-presentation-size="md" class="${hintBlock}">Hint below label</p>
       </div>
       <div id="sibling-stack-compact" class="flex flex-col ${stackRhythmCompact}">
         <div>a</div><div>b</div>
@@ -413,7 +402,10 @@ describe('field presentation rhythm baseline (E4)', () => {
     )
     const groupFieldset = screen.getByRole('group', { name: /Defenses/ })
     expect(groupFieldset.querySelector(`[class~="${fieldGroupSectionBody}"]`)).toBeTruthy()
-    expect(screen.getByText('Armor and saves.')).toHaveClass('text-style-field-section-description')
+    expect(screen.getByText('Armor and saves.')).toHaveClass(
+      'ui-field-description',
+      'ui-field-description--section',
+    )
   })
 
   it('keeps empty message tracks and optional disclosure on rhythm spacing', () => {

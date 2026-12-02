@@ -3,7 +3,6 @@ import { cn } from '../../lib/utils'
 import {
   fieldGroupLegendHeaderStackVariants,
   fieldGroupLegendVariants,
-  fieldHintTypographyVariants,
   fieldLabelHintStackClasses,
   fieldLabelVariants,
   type FieldGroupLegendSize,
@@ -44,11 +43,12 @@ function resolveStructuralDescriptionClass(
   rhythm: FieldRhythm,
 ): string {
   if (scale === 'section') {
-    return 'text-style-field-section-description'
+    return cn('ui-field-description', 'ui-field-description--section')
   }
   return cn(
-    'text-style-field-subsection-description',
-    rhythm === 'compact' && 'text-style-field-subsection-description--compact',
+    'ui-field-description',
+    'ui-field-description--subsection',
+    rhythm === 'compact' && 'ui-field-description--compact',
   )
 }
 
@@ -62,12 +62,11 @@ export function resolveFormHeaderStackTypography(options: {
   labelHintStackClass: string
 } {
   const rhythm = options.rhythm ?? 'comfortable'
-  const size = options.size ?? 'md'
 
   if (options.headingScale === 'field') {
     return {
       labelClass: fieldLabelVariants({ copy: true }),
-      hintClass: fieldHintTypographyVariants({ size }),
+      hintClass: 'ui-field-hint',
       labelHintStackClass: fieldLabelHintStackClasses,
     }
   }

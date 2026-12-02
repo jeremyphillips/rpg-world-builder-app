@@ -6,14 +6,13 @@ import { describe, expect, it } from 'vitest'
 
 import {
   BANNED_FIELD_LABEL_VARIANT_OUTPUT_PATTERNS,
-  BANNED_FIELD_SUPPORTING_TYPOGRAPHY_OUTPUT_PATTERNS,
-  collectFieldHintTypographyOutputs,
+  BANNED_FIELD_SUMMARY_TYPOGRAPHY_OUTPUT_PATTERNS,
+  collectFieldHintPresentationOutputs,
   collectFieldLabelVariantOutputs,
-  collectFieldSupportingTypographyOutputs,
   findBannedClassTokens,
-  findUnownedFieldHintTypographyTokens,
+  findUnownedFieldHintPresentationTokens,
   findUnownedFieldLabelVariantTokens,
-  findUnownedFieldSupportingTypographyTokens,
+  findUnownedFieldSummaryTokens,
   resolveOptionalDisclosureSupportingLineClass,
 } from './field-typography-variants-output.lib'
 
@@ -37,10 +36,10 @@ describe('field typography variant outputs', () => {
     expect(failures).toEqual([])
   })
 
-  it('emits owned hint typography classes only', () => {
+  it('emits owned hint presentation classes only', () => {
     const failures: string[] = []
-    for (const output of collectFieldHintTypographyOutputs()) {
-      const unowned = findUnownedFieldHintTypographyTokens(output)
+    for (const output of collectFieldHintPresentationOutputs()) {
+      const unowned = findUnownedFieldHintPresentationTokens(output)
       if (unowned.length > 0) {
         failures.push(`${output}: ${unowned.join(',')}`)
       }
@@ -48,31 +47,17 @@ describe('field typography variant outputs', () => {
     expect(failures).toEqual([])
   })
 
-  it('keeps raw tone utilities out of supporting typography output', () => {
-    const failures: string[] = []
-    for (const output of collectFieldSupportingTypographyOutputs()) {
-      const banned = findBannedClassTokens(
-        output,
-        BANNED_FIELD_SUPPORTING_TYPOGRAPHY_OUTPUT_PATTERNS,
-      )
-      const unowned = findUnownedFieldSupportingTypographyTokens(output)
-      if (banned.length > 0 || unowned.length > 0) {
-        failures.push(`${output}: banned=${banned.join(',')} unowned=${unowned.join(',')}`)
-      }
-    }
-    expect(failures).toEqual([])
-  })
-
-  it('keeps optional disclosure supporting line on owned block + typography', () => {
+  it('keeps optional disclosure summary line on owned block only', () => {
     for (const size of ['sm', 'md', 'lg'] as const) {
       const output = resolveOptionalDisclosureSupportingLineClass(size)
-      expect(output).toMatch(/^ui-field-supporting text-style-field-supporting/)
+      expect(output).toBe('ui-field-summary')
+      expect(findUnownedFieldSummaryTokens(output)).toEqual([])
       expect(
-        findBannedClassTokens(output, BANNED_FIELD_SUPPORTING_TYPOGRAPHY_OUTPUT_PATTERNS),
+        findBannedClassTokens(output, BANNED_FIELD_SUMMARY_TYPOGRAPHY_OUTPUT_PATTERNS),
       ).toEqual([])
     }
-    expect(inheritedLineSource).toContain('ui-field-supporting__leading')
-    expect(inheritedLineSource).toContain('ui-field-supporting__value')
+    expect(inheritedLineSource).toContain('ui-field-summary__leading')
+    expect(inheritedLineSource).toContain('ui-field-summary__value')
     expect(inheritedLineSource).not.toContain('text-muted-foreground')
     expect(inheritedLineSource).not.toContain('text-foreground')
   })
@@ -87,12 +72,10 @@ describe('field typography variant outputs', () => {
     expect(labelBlock).not.toMatch(/\bgap-/)
   })
 
-  it('does not reintroduce raw tone utilities in supporting typography CVA maps', () => {
-    const supportingBlock = fieldVariantsSource.slice(
-      fieldVariantsSource.indexOf('export const fieldSupportingTypographyVariants'),
-      fieldVariantsSource.indexOf('export type FieldArrayItemLayoutVariant'),
-    )
-    expect(supportingBlock).not.toContain('text-muted-foreground')
-    expect(supportingBlock).not.toContain('text-foreground')
+  it('does not reintroduce text-style-field copy utilities in variant maps', () => {
+    expect(fieldVariantsSource).not.toMatch(/text-style-field-hint/)
+    expect(fieldVariantsSource).not.toMatch(/text-style-field-supporting/)
+    expect(fieldVariantsSource).not.toMatch(/text-style-field-error/)
+    expect(fieldVariantsSource).not.toMatch(/text-style-field-legend/)
   })
 })

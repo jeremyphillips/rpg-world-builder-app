@@ -26,7 +26,7 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `fieldSetInFlowLegendClasses` — structural contents legends (not leaf field labels)
  * - `formSectionStackClasses` — vertical gap between top-level form sections
  * - `fieldChipWrapGapClasses` — chip pill row gap only (no vertical pad) inside `ChipsField`
- * - structural section hints use `text-style-field-section-description*` / `text-style-field-subsection-description*`
+ * - structural section hints use `ui-field-description` modifiers
  * - `fieldGroupLegendHeaderStackClasses` — vertical gap between a group legend and its hint
  * - `fieldGroupLegendHeaderMarginVariants` — legacy legend bottom margin (editable-grid — not FieldGroup body spacing)
  * - `fieldGroupBodyGapVariants` / `resolveFieldGroupBodyGap` — legend→body spacing scale for FieldGroup (applied on the body relationship)
@@ -225,36 +225,6 @@ export const fieldGroupLegendHeaderStackVariants = cva('flex flex-col', {
 export const fieldGroupLegendHeaderStackClasses = fieldGroupLegendHeaderStackVariants({
   rhythm: 'comfortable',
 })
-/** Field guidance copy — size-aware; not generic `text-style-caption`. */
-export const fieldHintTypographyVariants = cva('text-style-field-hint', {
-  variants: {
-    size: {
-      xs: 'text-style-field-hint--sm',
-      sm: 'text-style-field-hint--sm',
-      md: 'text-style-field-hint--md',
-      lg: 'text-style-field-hint--md',
-    },
-  },
-  defaultVariants: {
-    size: 'md',
-  },
-})
-
-/** Label-scale supporting copy — same px ladder as labels, normal weight and foreground. */
-export const fieldSupportingTypographyVariants = cva('text-style-field-supporting', {
-  variants: {
-    size: {
-      xs: 'text-style-field-supporting--sm',
-      sm: 'text-style-field-supporting--sm',
-      md: 'text-style-field-supporting--md',
-      lg: 'text-style-field-supporting--lg',
-    },
-  },
-  defaultVariants: {
-    size: 'md',
-  },
-})
-
 export type FieldArrayItemLayoutVariant = 'compact' | 'detailed'
 
 /**
@@ -505,20 +475,6 @@ export const fieldHintPresentationVariants = cva('ui-field-hint', {
 
 export type FieldLabelPlacement = NonNullable<VariantProps<typeof fieldLabelVariants>['placement']>
 
-export const fieldErrorTextVariants = cva('', {
-  variants: {
-    size: {
-      xs: 'text-style-field-error',
-      sm: 'text-style-field-error',
-      md: 'text-style-field-error',
-      lg: 'text-style-field-error',
-    },
-  },
-  defaultVariants: {
-    size: 'md',
-  },
-})
-
 /** Layout preset for controller + dependent field stacks. */
 export type FieldStackLayout = 'default' | 'dependent'
 
@@ -551,7 +507,7 @@ export const fieldGroupLegendDisclosureTriggerVariants = cva(
 export const fieldGroupLegendDisclosureContentVariants =
   'overflow-hidden data-[state=open]:overflow-visible data-[state=closed]:h-0 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down data-[state=closed]:pointer-events-none data-[state=closed]:inert'
 
-export const fieldGroupLegendVariants = cva('text-style-field-legend', {
+export const fieldGroupLegendVariants = cva('ui-field-legend', {
   variants: {
     size: {
       section: '',
@@ -567,21 +523,21 @@ export const fieldGroupLegendVariants = cva('text-style-field-legend', {
     },
   },
   compoundVariants: [
-    { size: 'section', rhythm: 'comfortable', class: 'text-style-field-legend--section' },
+    { size: 'section', rhythm: 'comfortable', class: 'ui-field-legend--section' },
     {
       size: 'subsection',
       rhythm: 'comfortable',
-      class: 'text-style-field-legend--subsection',
+      class: 'ui-field-legend--subsection',
     },
     {
       size: 'section',
       rhythm: 'compact',
-      class: 'text-style-field-legend--section--compact',
+      class: 'ui-field-legend--section--compact',
     },
     {
       size: 'subsection',
       rhythm: 'compact',
-      class: 'text-style-field-legend--subsection--compact',
+      class: 'ui-field-legend--subsection--compact',
     },
   ],
   defaultVariants: {

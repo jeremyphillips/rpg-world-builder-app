@@ -1,0 +1,10 @@
+/*
+ * Field validation error copy — fixed error band (not presentation-size ladder).
+ */
+@layer components {
+  .ui-field-error {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--semantic-destructive);
+  }
+}

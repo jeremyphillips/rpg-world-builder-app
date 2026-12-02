@@ -1,27 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { fieldHintTypographyVariants } from './field.variants'
+import { fieldHintPresentationVariants } from './field.variants'
 
-describe('fieldHintTypographyVariants', () => {
-  it('maps xs and sm to compact field-hint utilities', () => {
-    expect(fieldHintTypographyVariants({ size: 'xs' })).toBe(
-      'text-style-field-hint text-style-field-hint--sm',
-    )
-    expect(fieldHintTypographyVariants({ size: 'sm' })).toBe(
-      'text-style-field-hint text-style-field-hint--sm',
-    )
+describe('fieldHintPresentationVariants', () => {
+  it('emits ui-field-hint without typography utilities', () => {
+    expect(fieldHintPresentationVariants()).toBe('ui-field-hint')
+    expect(fieldHintPresentationVariants({ withIcon: false })).toBe('ui-field-hint')
   })
 
-  it('maps md and lg to standard field-hint utilities', () => {
-    expect(fieldHintTypographyVariants({ size: 'md' })).toBe(
-      'text-style-field-hint text-style-field-hint--md',
+  it('adds with-icon modifier when hintIcon is info', () => {
+    expect(fieldHintPresentationVariants({ withIcon: true })).toBe(
+      'ui-field-hint ui-field-hint--with-icon',
     )
-    expect(fieldHintTypographyVariants({ size: 'lg' })).toBe(
-      'text-style-field-hint text-style-field-hint--md',
-    )
-  })
-
-  it('defaults to md', () => {
-    expect(fieldHintTypographyVariants()).toBe('text-style-field-hint text-style-field-hint--md')
   })
 })

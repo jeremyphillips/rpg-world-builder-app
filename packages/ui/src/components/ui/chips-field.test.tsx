@@ -342,7 +342,7 @@ describe('ChipsField', () => {
         size="sm"
       />,
     )
-    expect(screen.getByRole('alert')).toHaveClass('text-style-field-error')
+    expect(screen.getByRole('alert')).toHaveClass('ui-field-error')
   })
 
   it('renders hint when no error', () => {

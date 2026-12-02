@@ -264,11 +264,9 @@ describe('group field container', () => {
       )
 
       const parentTitle = screen.getByText('Armor')
-      expect(parentTitle).toHaveClass('text-style-field-legend')
+      expect(parentTitle).toHaveClass('ui-field-legend')
       expect(parentTitle).toHaveClass(
-        density === 'compact'
-          ? 'text-style-field-legend--section--compact'
-          : 'text-style-field-legend--section',
+        density === 'compact' ? 'ui-field-legend--section--compact' : 'ui-field-legend--section',
       )
       const childTitle = screen.getByText('Advanced options').closest('.ui-field-label')
       expect(childTitle).toHaveClass('ui-field-label', 'ui-field-label--copy')
@@ -276,7 +274,7 @@ describe('group field container', () => {
         'data-field-presentation-size',
         density === 'compact' ? 'sm' : 'md',
       )
-      expect(childTitle?.className).not.toMatch(/text-style-field-legend/)
+      expect(childTitle?.className).not.toMatch(/ui-field-legend/)
       const description = screen.getByText('Optional tuning.')
       expect(description).toHaveClass('ui-field-hint')
       expect(description).toHaveAttribute(
@@ -284,8 +282,8 @@ describe('group field container', () => {
         density === 'compact' ? 'sm' : 'md',
       )
       expect(description).not.toHaveClass(
-        'text-style-field-subsection-description',
-        'text-style-field-subsection-description--compact',
+        'ui-field-description--subsection',
+        'ui-field-description--compact',
       )
     },
   )

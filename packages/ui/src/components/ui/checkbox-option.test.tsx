@@ -84,7 +84,7 @@ describe('CheckboxOption', () => {
     expect(stack).toHaveClass('flex', 'flex-col', 'gap-0.5')
     expect(stack?.querySelector('.ui-checkbox-option')).toBeTruthy()
     expect(checkbox.getAttribute('aria-describedby')).toContain(hint.id)
-    expect(hint).toHaveClass('text-style-field-hint')
+    expect(hint).toHaveClass('ui-field-hint')
   })
 
   it('mirrors checked, disabled, and invalid state on the outlined container', () => {

@@ -1,0 +1,24 @@
+/*
+ * Structural section / subsection descriptions under group legends.
+ */
+@layer components {
+  .ui-field-description {
+    font-weight: var(--font-weight-normal);
+    color: var(--muted-foreground);
+  }
+
+  .ui-field-description--section {
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+  }
+
+  .ui-field-description--subsection {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .ui-field-description--compact {
+    font-size: var(--text-fine-md);
+    line-height: var(--leading-normal);
+  }
+}
