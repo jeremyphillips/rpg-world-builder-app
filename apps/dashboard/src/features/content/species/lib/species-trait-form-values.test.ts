@@ -153,6 +153,51 @@ describe('traitRowNameForIdAssignment', () => {
     }
     expect(JSON.stringify(saved)).not.toMatch(/Trait \d/)
   })
+
+  it('keeps stable ids and empty custom names after rename and reorder', () => {
+    const rows: TraitRowForm[] = [
+      {
+        kind: 'custom',
+        name: '',
+        description: '',
+        grants: [],
+        overrideDisplay: false,
+        available: true,
+      },
+      {
+        kind: 'custom',
+        name: '',
+        description: '',
+        grants: [],
+        overrideDisplay: false,
+        available: true,
+      },
+    ]
+    const firstPass = traitsFromFormValues(rows)
+    expect(firstPass).toHaveLength(2)
+    const [firstId, secondId] = firstPass.map((trait) => trait.id)
+    expect(firstId).toBeTruthy()
+    expect(secondId).toBeTruthy()
+    expect(firstId).not.toBe(secondId)
+
+    const reordered: TraitRowForm[] = [
+      {
+        ...rows[1]!,
+        id: secondId,
+        name: 'Keen Hearing',
+      },
+      {
+        ...rows[0]!,
+        id: firstId,
+        name: '',
+      },
+    ]
+    const saved = traitsFromFormValues(reordered, firstPass)
+    expect(saved.map((trait) => trait.id)).toEqual([secondId, firstId])
+    expect(saved[0]).toMatchObject({ kind: 'custom', name: 'Keen Hearing' })
+    expect(saved[1]).toMatchObject({ kind: 'custom', name: '' })
+    expect(JSON.stringify(saved)).not.toMatch(/Trait \d/)
+  })
 })
 
 describe('template trait form round-trip', () => {

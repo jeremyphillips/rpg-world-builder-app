@@ -13,6 +13,8 @@ import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-re
 import type { HeritageForm } from '../../../species/lib/species-heritage-form-fields'
 import type * as SpeciesApi from '../../../species/api/species-api'
 import { fetchSpeciesHeritageRemovalAvailability } from '../../../species/api/species-api'
+import { masterDetailUnnamedItemTitle } from '../../../lib/master-detail/master-detail-constants'
+import { HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN } from '../../lib/species-heritage-form-labels'
 import { SpeciesHeritageTab } from '../species-heritage-tab'
 
 vi.mock('@rpg/ui/form', async (importOriginal) => {
@@ -173,7 +175,10 @@ describe('SpeciesHeritageTab', () => {
 
     await user.click(screen.getByRole('button', { name: /Add option/i }))
 
-    expect(screen.getByRole('button', { name: /Actions for Trait 2/i })).toBeInTheDocument()
+    const unnamedOptionTitle = masterDetailUnnamedItemTitle(HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN)
+    expect(
+      screen.getByRole('button', { name: new RegExp(`Actions for ${unnamedOptionTitle}`, 'i') }),
+    ).toBeInTheDocument()
   })
 
   it('allows removing heritage on homebrew species after availability check', async () => {
@@ -228,5 +233,23 @@ describe('SpeciesHeritageTab', () => {
     expect(
       JSON.parse(screen.getByTestId('heritage-values').textContent ?? '{}').options[1],
     ).toMatchObject({ kind: 'custom' })
+  })
+
+  it('lists Unnamed heritage option and keeps an empty name after Add option', async () => {
+    const user = userEvent.setup()
+    render(<TabShell heritage={draconicHeritageForm} />)
+
+    await user.click(screen.getByRole('button', { name: /Add option/i }))
+
+    const unnamedOptionTitle = masterDetailUnnamedItemTitle(HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN)
+    await waitFor(() => {
+      expect(
+        screen.getAllByText(unnamedOptionTitle, { selector: '.text-style-label' }).length,
+      ).toBeGreaterThan(0)
+    })
+    const addedOption = JSON.parse(
+      screen.getByTestId('heritage-values').textContent ?? '{}',
+    ).options?.at(-1)
+    expect(addedOption?.name ?? '').toBe('')
   })
 })

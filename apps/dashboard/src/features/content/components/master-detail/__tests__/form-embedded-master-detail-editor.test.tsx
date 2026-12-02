@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useWatch } from 'react-hook-form'
@@ -24,11 +25,13 @@ function EditorShell({
   entityCatalogLayer,
   persistedIdentityRowIdsByPath,
   embeddedSystemOriginRowIds,
+  children,
 }: {
   traits?: TraitRow[]
   entityCatalogLayer?: 'system' | 'homebrew'
   persistedIdentityRowIdsByPath?: Record<string, readonly string[]>
   embeddedSystemOriginRowIds?: Record<string, readonly string[]>
+  children?: ReactNode
 }) {
   const itemFields = [{ type: 'text' as const, name: 'name', label: 'Name' }]
   const rowTitle = createSpeciesTraitRowTitleConfig()
@@ -47,8 +50,14 @@ function EditorShell({
         rowTitle={rowTitle}
         resolveFieldSections={() => ({ primary: itemFields })}
       />
+      {children}
     </TestFormShell>
   )
+}
+
+function TraitsValuesProbe() {
+  const traits = useWatch({ name: 'traits' }) as TraitRow[] | undefined
+  return <pre data-testid="traits-values">{JSON.stringify(traits)}</pre>
 }
 
 describe('FormEmbeddedMasterDetailEditor', () => {
@@ -65,7 +74,11 @@ describe('FormEmbeddedMasterDetailEditor', () => {
 
   it('adds a row and shows the detail form for the selection', async () => {
     const user = userEvent.setup()
-    render(<EditorShell />)
+    render(
+      <EditorShell>
+        <TraitsValuesProbe />
+      </EditorShell>,
+    )
 
     await user.click(screen.getByRole('button', { name: /Add trait/i }))
 
@@ -73,6 +86,12 @@ describe('FormEmbeddedMasterDetailEditor', () => {
       expect(screen.getAllByText('Unnamed Trait').length).toBeGreaterThan(0)
     })
     expect(screen.getByRole('button', { name: /Actions for Unnamed Trait/i })).toBeInTheDocument()
+    await waitFor(() => {
+      const traits = JSON.parse(
+        screen.getByTestId('traits-values').textContent ?? '[]',
+      ) as TraitRow[]
+      expect(traits[0]?.name ?? '').toBe('')
+    })
   })
 
   it('confirms deletion through the detail overflow menu', async () => {
@@ -184,5 +203,30 @@ describe('FormEmbeddedMasterDetailEditor', () => {
     expect(screen.getAllByLabelText('Name')).toHaveLength(1)
     expect(screen.queryByTestId('detail-traits-0')).not.toBeInTheDocument()
     expect(screen.getAllByText('Unnamed Trait').length).toBeGreaterThan(0)
+  })
+
+  it('opens initial edit only for the last row after adding two custom traits in sequence', async () => {
+    const user = userEvent.setup()
+    render(<EditorShell />)
+
+    await user.click(screen.getByRole('button', { name: /Add trait/i }))
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+    })
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('button', { name: /Actions for Unnamed Trait/i })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /Add trait/i }))
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+    })
+    const listTitles = screen.getAllByText('Unnamed Trait', { selector: '.text-style-label' })
+    expect(listTitles).toHaveLength(2)
+
+    const firstRow = listTitles[0]!.closest('button')
+    expect(firstRow).toBeTruthy()
+    await user.click(firstRow!)
+    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit name' })).toBeInTheDocument()
   })
 })

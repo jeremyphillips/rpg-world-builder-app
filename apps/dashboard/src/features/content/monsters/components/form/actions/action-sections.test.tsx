@@ -151,7 +151,8 @@ describe('MonsterActionSections', () => {
 
   it('adds a custom legendary ability from the legendary menu and selects it', async () => {
     const user = userEvent.setup()
-    render(<Host ctx={readyCtx} />)
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(<Host ctx={readyCtx} formRef={formRef} />)
 
     const addButtons = screen.getAllByRole('button', { name: 'Add' })
     await user.click(addButtons[3]!)
@@ -163,6 +164,11 @@ describe('MonsterActionSections', () => {
         name: new RegExp(masterDetailItemTitle(undefined, MONSTER_ACTION_ITEM_NOUN), 'i'),
       }),
     ).toBeInTheDocument()
+    await waitFor(() => {
+      const actions = formRef.current?.getValues('legendaryActions.actions')
+      const added = Array.isArray(actions) ? actions.at(-1) : undefined
+      expect(added?.name ?? '').toBe('')
+    })
   })
 
   it('shows stored legendary names with action-kind captions, not acquisition labels', () => {
@@ -236,5 +242,30 @@ describe('MonsterActionSections', () => {
     })
     expect(getPath('legendaryActions.actions.0.name')).toBe('Soul Step')
     expect(getPath('legendaryActions.0.name')).toBeUndefined()
+  })
+
+  it('does not show Unnamed Action for a weapon row when the equipment catalog is pending', async () => {
+    const user = userEvent.setup()
+    const pendingCtx: ContentFormCtx = {
+      ...readyCtx,
+      equipmentCatalogStatus: 'pending',
+      equipmentCatalogById: new Map(),
+    }
+    const values = monsterFormTestValues({
+      name: 'Pending arms',
+      actions: [{ id: 'longsword', kind: 'weapon', equipmentEntryId: 'entry-1' }],
+      equipment: [{ entryId: 'entry-1', equipmentId: 'srd:longsword' }],
+    })
+    render(<Host ctx={pendingCtx} values={values} />)
+
+    expect(screen.queryByText('Unnamed Action')).not.toBeInTheDocument()
+
+    const listRow = screen.getByRole('button', { current: true })
+    await user.click(listRow)
+
+    await waitFor(() => {
+      expect(detailTitleRow()).toBeTruthy()
+    })
+    expect(detailTitleRow()?.textContent).not.toMatch(/Unnamed Action/)
   })
 })

@@ -31,6 +31,7 @@ describe('projectContentRowDisplayTitle', () => {
     expect(projectContentRowDisplayTitle({ identity, itemNoun: 'Action' })).toBe('My Bite')
   })
 
+  // Registry unresolved-family mounted proof is expensive; contracts boundary covers the label arm.
   it('uses unresolved-family registry label', () => {
     const identity = resolvedDisplayName({
       source: 'unresolved-family',

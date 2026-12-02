@@ -182,6 +182,65 @@ describe('master detail inline title', () => {
     expect(screen.getByText('Bite')).toBeInTheDocument()
   })
 
+  it('does not auto-reopen initial edit after remount once acquisition was acknowledged', async () => {
+    const user = userEvent.setup()
+    const onAcquisitionEditApplied = vi.fn()
+    function RemountHarness() {
+      const form = useForm<{ actions: { name?: string }[] }>({
+        defaultValues: { actions: [{ name: '' }] },
+      })
+      const [mounted, setMounted] = useState(true)
+      const [initialEditConsumed, setInitialEditConsumed] = useState(false)
+      const handleAcquisitionEditApplied = (fieldId: string) => {
+        onAcquisitionEditApplied(fieldId)
+        setInitialEditConsumed(true)
+      }
+      if (!mounted) {
+        return (
+          <button type="button" onClick={() => setMounted(true)}>
+            Remount harness
+          </button>
+        )
+      }
+      return (
+        <FormProvider {...form}>
+          <button type="button" onClick={() => setMounted(false)}>
+            Unmount harness
+          </button>
+          <MasterDetailEditorShell
+            itemNoun={itemNoun}
+            namePrefix="actions.0"
+            selectedFieldId="field-1"
+            selectedIdentity={{
+              title: 'Unnamed Action',
+              rowKey: 'field-1',
+              meta: { provenance: 'homebrew', persistence: 'new' },
+              inlineTitle: {
+                field: 'name',
+                mode: 'authored',
+                fallback: 'Attack',
+                placeholder: 'Attack',
+                ...(!initialEditConsumed ? { initialEdit: true } : {}),
+              },
+            }}
+            onAcquisitionEditApplied={handleAcquisitionEditApplied}
+          />
+        </FormProvider>
+      )
+    }
+    render(<RemountHarness />)
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+    })
+    expect(onAcquisitionEditApplied).toHaveBeenCalledWith('field-1')
+
+    await user.click(screen.getByRole('button', { name: 'Unmount harness' }))
+    await user.click(screen.getByRole('button', { name: 'Remount harness' }))
+
+    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit name' })).toBeInTheDocument()
+  })
+
   it('does not auto-reopen initial edit after reselecting another row and returning', async () => {
     const user = userEvent.setup()
     function ReselectHarness() {
