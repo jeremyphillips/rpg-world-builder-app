@@ -31,16 +31,3 @@ export function envelopeSaveConfigurationFields(input: {
     ],
   }
 }
-
-/** @deprecated Import `saveDcSourceFields` directly. */
-export function envelopeSaveDcDependent(input: {
-  methodPrefix: string
-  currentActionId: string
-  abilityReferencePolicy?: AbilityReferencePolicy
-  abilityLabel?: string
-}): FormItem[] {
-  return saveDcSourceFields({
-    ...input,
-    abilityReferencePolicy: input.abilityReferencePolicy ?? 'ability-and-shared-casting',
-  })
-}

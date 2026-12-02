@@ -193,59 +193,64 @@ function facingBlocksFromBody(body: TraitBody): FacingBlock[] {
 export function resolveTraitFacing(trait: ContentTrait, host: TraitFacingHost): FacingResolution {
   const voice = rulesVoiceFromHost(host)
 
-  if (trait.kind === 'custom') {
-    const identity = resolveTraitDisplayName(trait)
-    const blocks = facingBlocksFromBody(resolveCustomTraitBody(trait))
-    if (blocks.length === 0) {
-      return { status: 'ready', document: FacingDocument.create(identity, [], []) }
+  switch (trait.kind) {
+    case 'custom': {
+      const identity = resolveTraitDisplayName(trait)
+      const blocks = facingBlocksFromBody(resolveCustomTraitBody(trait))
+      if (blocks.length === 0) {
+        return { status: 'ready', document: FacingDocument.create(identity, [], []) }
+      }
+      return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
     }
-    return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
-  }
-
-  if (trait.kind === 'grant') {
-    const identity = resolveGrantTraitDisplayName(trait)
-    const blocks = facingBlocksFromBody(resolveGrantTraitBody(trait, voice))
-    if (blocks.length === 0) {
-      return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+    case 'grant': {
+      const identity = resolveGrantTraitDisplayName(trait)
+      const blocks = facingBlocksFromBody(resolveGrantTraitBody(trait, voice))
+      if (blocks.length === 0) {
+        return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+      }
+      return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
     }
-    return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
-  }
-
-  if (trait.kind === 'save') {
-    const identity = resolveTraitDisplayName(trait)
-    const body = resolveSaveTraitBody(trait, host)
-    const blocks = facingBlocksFromBody(body)
-    if (!body.rulesProse?.trim() && !body.supplementalHtml?.trim()) {
-      return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+    case 'save': {
+      const identity = resolveTraitDisplayName(trait)
+      const body = resolveSaveTraitBody(trait, host)
+      const blocks = facingBlocksFromBody(body)
+      if (!body.rulesProse?.trim() && !body.supplementalHtml?.trim()) {
+        return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+      }
+      return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
     }
-    return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
-  }
+    case 'template': {
+      const { body, notations } = resolveTemplateTraitBody(trait, host, voice)
+      const identity = resolveTraitDisplayName(trait)
+      const blocks = facingBlocksFromBody(body)
 
-  const { body, notations } = resolveTemplateTraitBody(trait, host, voice)
-  const identity = resolveTraitDisplayName(trait)
-  const blocks = facingBlocksFromBody(body)
+      if (trait.templateId === 'legendary-resistance') {
+        const usesRaw = (trait.config as { uses?: unknown } | undefined)?.uses
+        const parsed = contextualCountSchema.safeParse(usesRaw)
+        if (!parsed.success) {
+          return { status: 'invalid', reason: { code: 'unresolvable-record' } }
+        }
+      }
 
-  if (trait.templateId === 'legendary-resistance') {
-    const usesRaw = (trait.config as { uses?: unknown } | undefined)?.uses
-    const parsed = contextualCountSchema.safeParse(usesRaw)
-    if (!parsed.success) {
-      return { status: 'invalid', reason: { code: 'unresolvable-record' } }
+      if (!body.rulesProse?.trim() && !body.supplementalHtml?.trim()) {
+        if (
+          !readCreatureTraitTemplateConfig(
+            trait.templateId,
+            mergeCreatureTraitTemplateConfig(trait.templateId, trait.config),
+          )
+        ) {
+          return { status: 'invalid', reason: { code: 'unresolvable-record' } }
+        }
+        return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+      }
+
+      return { status: 'ready', document: FacingDocument.create(identity, notations, blocks) }
+    }
+    default: {
+      const unsupported: never = trait
+      throw new Error('Unsupported content trait kind', { cause: unsupported })
     }
   }
-
-  if (!body.rulesProse?.trim() && !body.supplementalHtml?.trim()) {
-    if (
-      !readCreatureTraitTemplateConfig(
-        trait.templateId,
-        mergeCreatureTraitTemplateConfig(trait.templateId, trait.config),
-      )
-    ) {
-      return { status: 'invalid', reason: { code: 'unresolvable-record' } }
-    }
-    return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
-  }
-
-  return { status: 'ready', document: FacingDocument.create(identity, notations, blocks) }
 }
 
 /** Joins rules prose and supplemental rich text for legacy HTML consumers during migration. */

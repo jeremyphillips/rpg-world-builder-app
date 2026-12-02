@@ -22,7 +22,6 @@ import {
   monsterRichTextIsEmpty,
   resolveMonsterActionIdentity,
   resolveMonsterDraftAttackEntry,
-  formatProseSavingThrowClauses,
   type DerivedMonsterAttackLine,
   type DerivedMonsterStatBlock,
   type Equipment,
@@ -36,14 +35,11 @@ import {
   type MonsterReferencedSpell,
   formatMonsterMultiattackResult,
   formatOnceUntilNextTurnProse,
-  joinStatBlockProsePlainText,
   monsterAttackActionPartsToProse,
   monsterAttackActionSentenceParts,
   statBlockProseSpacing,
   type MonsterActionKind,
-  type StatBlockProse,
   type StatBlockProseDocument,
-  type SavingThrowEffect,
 } from '@rpg/contracts'
 
 import {
@@ -161,29 +157,6 @@ function saveResolutionDcSource(action: Extract<MonsterAction, { kind: 'save' }>
 
 function escapeStatBlockText(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
-export function proseSavingThrowParagraph(
-  monster: Monster,
-  effect: SavingThrowEffect | undefined,
-  derived: ActionFacingStats | null | undefined,
-): string | undefined {
-  const prose = proseSavingThrowProse(monster, effect, derived)
-  if (!prose) return undefined
-  return joinStatBlockProsePlainText(prose)
-}
-
-export function proseSavingThrowProse(
-  monster: Monster,
-  effect: SavingThrowEffect | undefined,
-  derived: ActionFacingStats | null | undefined,
-): StatBlockProse | undefined {
-  if (!effect?.method) return undefined
-  return formatProseSavingThrowClauses(effect, {
-    abilityScores: monster.abilityScores,
-    proficiencyBonus: proficiencyBonusForDisplay(monster, derived),
-    spellcastingSections: spellcastingSectionsForMonster(monster),
-  })
 }
 
 function appendTurnLimitToDocument(

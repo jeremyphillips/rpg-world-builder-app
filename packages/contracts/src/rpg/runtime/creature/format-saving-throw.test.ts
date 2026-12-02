@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { joinStatBlockProsePlainText } from '../prose/stat-block-prose'
-import {
-  formatProseSavingThrowClauses,
-  formatSavingThrowClauses,
-  resolveProseSavingThrowDcFromMethod,
-} from './format-saving-throw'
+import { formatSavingThrowClauses } from './format-saving-throw'
 
 const MUCUS_FAILURE =
   "The target is cursed. Until the curse ends, the target's skin becomes slimy, the target can breathe air and water, and it can't regain Hit Points unless it is underwater."
@@ -38,52 +33,5 @@ describe('formatSavingThrowClauses', () => {
     ).toBe(
       "Constitution Saving Throw: DC 20, each creature that isn't an Undead in a 20-foot Emanation originating from the lich. Failure: 31 (9d6) Necrotic damage. Success: Half damage.",
     )
-  })
-})
-
-describe('formatProseSavingThrowClauses', () => {
-  it('reads target ability and fixed DC from the canonical method', () => {
-    const prose = formatProseSavingThrowClauses(
-      {
-        method: {
-          kind: 'saving-throw',
-          ability: 'wis',
-          dcSource: { kind: 'fixed', dc: 14 },
-        },
-        targets: 'each creature nearby',
-        failure: 'The target is Frightened.',
-      },
-      {},
-    )
-    expect(
-      formatSavingThrowClauses({
-        abilityLabel: 'Wisdom',
-        dc: 14,
-        targets: 'each creature nearby',
-        failure: 'The target is Frightened.',
-      }),
-    ).toBe(joinStatBlockProsePlainText(prose ?? []))
-  })
-})
-
-describe('resolveProseSavingThrowDcFromMethod', () => {
-  it('delegates fixed and caster DC resolution', () => {
-    expect(resolveProseSavingThrowDcFromMethod({ kind: 'fixed', dc: 14 }, {})).toBe(14)
-    expect(
-      resolveProseSavingThrowDcFromMethod(
-        { kind: 'caster' },
-        { spellcastingAbilityScore: 16, proficiencyBonus: 3 },
-      ),
-    ).toBe(14)
-    expect(
-      resolveProseSavingThrowDcFromMethod(
-        {
-          kind: 'ability',
-          reference: { kind: 'ability', ability: 'int' },
-          proficient: true,
-        },
-        { abilityScores: { int: 16 }, proficiencyBonus: 3 },
-      ),
-    ).toBe(14)
   })
 })

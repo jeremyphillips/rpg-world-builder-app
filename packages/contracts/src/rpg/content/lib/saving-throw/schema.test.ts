@@ -149,6 +149,11 @@ describe('save throw consolidation deletion sweep', () => {
     'savingThrowEffect',
     'proseSaveConfigurationFields',
     'savingThrowFieldSchema',
+    'formatProseSavingThrowClauses',
+    'resolveProseSavingThrowDcFromMethod',
+    'proseSavingThrowParagraph',
+    'proseSavingThrowProse',
+    'envelopeSaveDcDependent',
   ] as const
 
   function collectViolations(root: string, label: string): string[] {

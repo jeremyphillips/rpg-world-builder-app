@@ -24,6 +24,8 @@ describe('@rpg/contracts export surface', () => {
       'savingThrowFieldSchema',
       'ProseSavingThrow',
       'RULES_OR_SAVING_THROW_MESSAGE',
+      'formatProseSavingThrowClauses',
+      'resolveProseSavingThrowDcFromMethod',
     ] as const
 
     const exported = new Set([...snapshot.root, ...snapshot.content])
