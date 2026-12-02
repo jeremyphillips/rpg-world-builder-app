@@ -1,6 +1,7 @@
 import {
   DEFAULT_FIXED_SAVE_DC,
   deriveEnvelopeSaveAuthoringBinding,
+  qualifyEnvelopeSaveAuthoringRowPath,
   requireSaveMechanicalDescriptor,
 } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
@@ -8,6 +9,8 @@ import type { FormItem } from '@rpg/ui/form'
 import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome-effects-fields'
 import { composeEnvelopeSaveAuthoringFields } from '../forms/mechanics/compose-envelope-save-authoring-fields'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
+
+const ROW_SCOPE_PREFIX = ''
 
 /** Shared envelope save fields for creature trait presets (death burst). */
 export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] {
@@ -17,6 +20,7 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
     familyId: 'death-burst',
   })
   const binding = deriveEnvelopeSaveAuthoringBinding({ descriptor })
+  const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(ROW_SCOPE_PREFIX, path)
 
   return composeEnvelopeSaveAuthoringFields({
     ctx,
@@ -47,7 +51,7 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
         }),
       },
     },
-    namePrefix: '',
+    rowScopePrefix: ROW_SCOPE_PREFIX,
     failureOrSuccessControlIdPrefix: 'trait-preset',
     repeatSlotName: '_traitPresetResolutionRepeatSave',
     sharedOutcomeAddSlotName: '_traitPresetResolutionSharedOutcomeAdd',
@@ -56,20 +60,21 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
     buildFailedOutcomeEffects: () =>
       savingThrowOutcomeEffectsFields({
         ctx,
-        namePrefix: '',
         arrayName: binding.paths.failedEffectsPath,
-        libraryPath: binding.paths.effectsPath,
-        outcomesPath: binding.paths.outcomesPath,
-        successEffectsPath: binding.paths.successEffectsPath,
+        listPath: qualify(binding.paths.failedEffectsPath),
+        libraryPath: qualify(binding.paths.effectsPath),
+        outcomesPath: qualify(binding.paths.outcomesPath),
+        successEffectsPath: qualify(binding.paths.successEffectsPath),
         outcomeRole: 'failed',
       }),
     buildSuccessOutcomeEffects: () =>
       savingThrowOutcomeEffectsFields({
         ctx,
-        namePrefix: '',
         arrayName: binding.paths.successEffectsPath,
-        libraryPath: binding.paths.effectsPath,
-        successEffectsPath: binding.paths.successEffectsPath,
+        listPath: qualify(binding.paths.successEffectsPath),
+        libraryPath: qualify(binding.paths.effectsPath),
+        successEffectsPath: qualify(binding.paths.successEffectsPath),
+        outcomesPath: qualify(binding.paths.outcomesPath),
         outcomeRole: 'success',
       }),
   })

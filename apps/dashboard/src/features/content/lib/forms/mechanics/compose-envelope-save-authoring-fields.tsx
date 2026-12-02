@@ -1,5 +1,8 @@
 import type { EnvelopeSaveAuthoringBinding } from '@rpg/contracts'
-import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
+import {
+  getResolutionOutcomeResultLabel,
+  qualifyEnvelopeSaveAuthoringRowPath,
+} from '@rpg/contracts'
 import type { FormHeading, FormItem } from '@rpg/ui/form'
 
 import type { AbilityPreviewContextAdapter } from '@rpg/contracts'
@@ -29,7 +32,8 @@ export type ComposeEnvelopeSaveAuthoringFieldsInput = {
   ctx: ContentFormCtx
   binding: EnvelopeSaveAuthoringBinding
   eligibility: EnvelopeSaveAuthoringEligibility
-  namePrefix: string
+  /** Row scope only (`actions.0`, `traits.2`, or `''` when the walker supplies row prefix). */
+  rowScopePrefix: string
   buildFailedOutcomeEffects: () => FormItem[]
   buildSuccessOutcomeEffects: () => FormItem[]
   failureOrSuccessControlIdPrefix: string
@@ -49,6 +53,7 @@ function envelopeSaveInnerFields(input: ComposeEnvelopeSaveAuthoringFieldsInput)
     eligibility: input.eligibility,
     paths: input.binding.paths,
   }
+  const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(input.rowScopePrefix, path)
   const failedLegend = getResolutionOutcomeResultLabel('failed-save')
   const successLegend = getResolutionOutcomeResultLabel('successful-save')
 
@@ -71,9 +76,9 @@ function envelopeSaveInnerFields(input: ComposeEnvelopeSaveAuthoringFieldsInput)
       separator: 'subtle',
       fields: structuredFailedSaveSubsectionFields({
         ctx: input.ctx,
-        namePrefix: input.namePrefix,
+        rowScopePrefix: input.rowScopePrefix,
         repeatPath: paths.repeatPath,
-        repeatWatchPath: paths.repeatPath,
+        repeatWatchPath: qualify(paths.repeatPath),
         secondFailureEffectsPath: paths.secondFailureEffectsPath,
         precedingEffectsPath: input.precedingFailedEffectsPath ?? PRECEDING_FAILED_EFFECTS_PATH,
         repeatSlotName: input.repeatSlotName,

@@ -27,10 +27,31 @@ export type EnvelopeSaveAuthoringBinding = {
   readonly paths: EnvelopeSaveAuthoringBindingPaths
 }
 
-/** Derives stable form paths from the resolution field root and optional name prefix. */
-export function envelopeSaveAuthoringPaths(namePrefix = ''): EnvelopeSaveAuthoringBindingPaths {
+/**
+ * Row scope qualifies envelope paths for nested hosts (`actions.0`, `traits.2`, …).
+ * Use `''` when the Form walker already supplies the row prefix on field names.
+ * Never pass `resolution`, `resolution.*`, or a value derived from `fieldRoot`.
+ */
+export function assertEnvelopeSaveRowScopePrefix(rowScopePrefix: string): void {
+  if (!rowScopePrefix) return
+  if (rowScopePrefix.split('.').includes('resolution')) {
+    throw new Error(
+      `Envelope save row scope must not include "resolution" (received "${rowScopePrefix}")`,
+    )
+  }
+}
+
+/** Prepends row scope for fully qualified RHF mutate/watch paths. */
+export function qualifyEnvelopeSaveAuthoringRowPath(rowScopePrefix: string, path: string): string {
+  assertEnvelopeSaveRowScopePrefix(rowScopePrefix)
+  return rowScopePrefix ? `${rowScopePrefix}.${path}` : path
+}
+
+/** Derives stable form paths from the resolution field root and optional row scope prefix. */
+export function envelopeSaveAuthoringPaths(rowScopePrefix = ''): EnvelopeSaveAuthoringBindingPaths {
+  assertEnvelopeSaveRowScopePrefix(rowScopePrefix)
   const fieldRoot = 'resolution' as const
-  const root = namePrefix ? `${namePrefix}.${fieldRoot}` : fieldRoot
+  const root = rowScopePrefix ? `${rowScopePrefix}.${fieldRoot}` : fieldRoot
   const outcomesPath = `${root}.outcomes`
   const results = getOutcomeResultsForMethod(SAVING_THROW_METHOD)
   const failedIndex = results.indexOf('failed-save')
@@ -51,7 +72,7 @@ export function envelopeSaveAuthoringPaths(namePrefix = ''): EnvelopeSaveAuthori
 /** Builds envelope save authoring binding from a registered mechanical descriptor. */
 export function deriveEnvelopeSaveAuthoringBinding(input: {
   descriptor: SaveMechanicalDescriptor
-  namePrefix?: string
+  rowScopePrefix?: string
 }): EnvelopeSaveAuthoringBinding {
   const fieldRoot = 'resolution' as const
   return {
@@ -59,6 +80,6 @@ export function deriveEnvelopeSaveAuthoringBinding(input: {
     targeting: envelopeSaveTargetingBinding(input.descriptor),
     dcModes: input.descriptor.dcModes ?? [],
     effectsCapability: input.descriptor.effects,
-    paths: envelopeSaveAuthoringPaths(input.namePrefix),
+    paths: envelopeSaveAuthoringPaths(input.rowScopePrefix),
   }
 }

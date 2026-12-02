@@ -1,3 +1,4 @@
+import { envelopeSaveAuthoringPaths } from '@rpg/contracts'
 import { ConfirmDialog, OptionalDisclosureAction } from '@rpg/ui'
 import { useFieldControlSize } from '@rpg/ui/form'
 import { useState } from 'react'
@@ -10,13 +11,14 @@ import {
 } from '../mechanics/repeat-save-authoring-copy'
 import {
   defaultRepeatSaveShell,
-  MONSTER_SAVE_REPEAT_PATH,
   readSavingThrowOutcomes,
   repeatSaveRemovalNeedsConfirm,
   saveOutcomesPath,
   saveWatchPath,
   withSavingThrowRepeatSave,
 } from '../mechanics/saving-throw-outcomes'
+
+const DEFAULT_ROW_RELATIVE_REPEAT_PATH = envelopeSaveAuthoringPaths('').repeatPath
 
 export function RepeatSaveAddControl({
   namePrefix,
@@ -84,7 +86,7 @@ export function RepeatSaveRemoveControl({
       : saveOutcomesPath(namePrefix ?? ''))
   const repeatPath =
     repeatPathOverride ??
-    saveWatchPath(namePrefix ?? '', relativeRepeatPath ?? MONSTER_SAVE_REPEAT_PATH)
+    saveWatchPath(namePrefix ?? '', relativeRepeatPath ?? DEFAULT_ROW_RELATIVE_REPEAT_PATH)
   const outcomes = readSavingThrowOutcomes(useWatch({ name: outcomesPath }))
   const repeatSave = outcomes.find((outcome) => outcome.result === 'failed-save')?.repeatSave
 

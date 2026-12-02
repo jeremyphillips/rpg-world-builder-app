@@ -264,8 +264,10 @@ export type {
 } from './selection-types'
 export { resolutionValidationMessages } from './validation-messages'
 export {
+  assertEnvelopeSaveRowScopePrefix,
   deriveEnvelopeSaveAuthoringBinding,
   envelopeSaveAuthoringPaths,
+  qualifyEnvelopeSaveAuthoringRowPath,
   type EnvelopeSaveAuthoringBinding,
   type EnvelopeSaveAuthoringBindingPaths,
 } from './envelope-save-authoring-binding'

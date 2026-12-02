@@ -8,6 +8,7 @@ import { useEffect } from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
+  envelopeSaveAuthoringPaths,
   getResolutionOutcomeResultLabel,
   getResolutionRepeatSaveFailureTierLabel,
   planLinkedEffectRemove,
@@ -48,10 +49,6 @@ import { createMonsterActionFromAcquisition } from '../acquisition/monster-actio
 import { monsterActionDetailFields } from '../detail-fields/monster-action-detail-fields'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
 import {
-  MONSTER_SAVE_FAILED_EFFECTS_PATH,
-  MONSTER_SAVE_OUTCOMES_PATH,
-  MONSTER_SAVE_REPEAT_PATH,
-  MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
   defaultRepeatSaveShell,
   ensureSavingThrowOutcomeSlots,
   readSavingThrowOutcomes,
@@ -298,11 +295,11 @@ describe('monster save form risks (Phase 2 characterization)', () => {
       await waitForMountedDamageLibrary(formRef, 3)
       await expandFailedSaveDamageRows(user)
 
-      const namePrefix = 'actions.0'
-      const failedPath = `${namePrefix}.${MONSTER_SAVE_FAILED_EFFECTS_PATH}`
-      // Widened so `setValue` accepts the plan output without per-path typing.
-      const libraryPath: string = `${namePrefix}.resolution.effects`
-      const outcomesPath: string = `${namePrefix}.resolution.outcomes`
+      const rowScopePrefix = 'actions.0'
+      const paths = envelopeSaveAuthoringPaths(rowScopePrefix)
+      const failedPath = paths.failedEffectsPath
+      const libraryPath: string = paths.effectsPath
+      const outcomesPath: string = paths.outcomesPath
 
       await act(async () => {
         const form = formRef.current!
@@ -391,8 +388,8 @@ describe('monster save form risks (Phase 2 characterization)', () => {
   describe('R5 — reference row path fallback', () => {
     it('binds every slot without array context to outcome effects index 0', () => {
       expect(
-        referenceRowPathWithoutArrayContext('actions.0', MONSTER_SAVE_FAILED_EFFECTS_PATH),
-      ).toBe(`actions.0.${MONSTER_SAVE_FAILED_EFFECTS_PATH}.0`)
+        referenceRowPathWithoutArrayContext('actions.0', 'resolution.outcomes.0.effects'),
+      ).toBe('actions.0.resolution.outcomes.0.effects.0')
     })
 
     it('registers the second failed-save damage editor on its definition, not index 0', async () => {
@@ -531,10 +528,10 @@ describe('structured save authoring (Phase 7)', () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
-    const namePrefix = 'actions.0'
-    const outcomesPath = `${namePrefix}.${MONSTER_SAVE_OUTCOMES_PATH}`
-    const repeatPath = `${namePrefix}.${MONSTER_SAVE_REPEAT_PATH}`
-    const secondFailureEffectsPath = `${namePrefix}.${MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH}`
+    const paths = envelopeSaveAuthoringPaths('actions.0')
+    const outcomesPath = paths.outcomesPath
+    const repeatPath = paths.repeatPath
+    const secondFailureEffectsPath = paths.secondFailureEffectsPath
 
     render(<SaveActionFormHost action={{ ...created, name: 'Burst' }} formRef={formRef} />)
     await configureSaveDcSource(user)

@@ -1,4 +1,7 @@
-import { getResolutionRepeatSaveFailureTierLabel } from '@rpg/contracts'
+import {
+  getResolutionRepeatSaveFailureTierLabel,
+  qualifyEnvelopeSaveAuthoringRowPath,
+} from '@rpg/contracts'
 import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import { savingThrowOutcomeEffectsFields } from '../../effects/saving-throw-outcome-effects-fields'
@@ -33,16 +36,16 @@ export function repeatSaveShellClosedVisibility(repeatWatchPath: string): FieldV
 
 export type StructuredFailedSaveSubsectionInput = {
   ctx: ContentFormCtx
-  namePrefix: string
+  rowScopePrefix: string
   repeatPath: string
   repeatWatchPath: string
   secondFailureEffectsPath: string
   precedingEffectsPath?: string
   repeatSlotName?: string
   controlIdPrefix?: string
-  libraryPath?: string
-  outcomesPath?: string
-  successEffectsPath?: string
+  libraryPath: string
+  outcomesPath: string
+  successEffectsPath: string
   /** First-tier failed-save outcome effects (invoked once per visibility branch). */
   buildFirstTierEffectFields: () => FormItem[]
   buildSecondTierEffectFields?: () => FormItem[]
@@ -59,17 +62,19 @@ export function structuredFailedSaveSubsectionFields(
   const controlIdPrefix =
     input.controlIdPrefix ??
     (input.repeatWatchPath.replaceAll(/[.[\]]/g, '-').replace(/^-+/, '') || 'repeat-save')
+  const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(input.rowScopePrefix, path)
 
   const secondFailureFields =
     input.buildSecondTierEffectFields?.() ??
     savingThrowOutcomeEffectsFields({
       ctx: input.ctx,
-      namePrefix: input.namePrefix,
       arrayName: input.secondFailureEffectsPath,
+      listPath: qualify(input.secondFailureEffectsPath),
+      libraryPath: qualify(input.libraryPath),
+      outcomesPath: qualify(input.outcomesPath),
+      successEffectsPath: qualify(input.successEffectsPath),
       precedingEffectsPath: input.precedingEffectsPath,
-      libraryPath: input.libraryPath,
-      outcomesPath: input.outcomesPath,
-      successEffectsPath: input.successEffectsPath,
+      outcomeRole: 'none',
     })
 
   return [
@@ -92,7 +97,7 @@ export function structuredFailedSaveSubsectionFields(
       visibility: repeatClosed,
       render: ({ namePrefix: rowPrefix }) => (
         <RepeatSaveField
-          namePrefix={rowPrefix ?? input.namePrefix}
+          namePrefix={rowPrefix ?? input.rowScopePrefix}
           outcomesPath={input.outcomesPath}
           controlIdPrefix={controlIdPrefix}
         />
@@ -112,7 +117,7 @@ export function structuredFailedSaveSubsectionFields(
       visibility: repeatOpen,
       render: ({ namePrefix: rowPrefix }) => (
         <RepeatSaveRemoveControl
-          namePrefix={rowPrefix ?? input.namePrefix}
+          namePrefix={rowPrefix ?? input.rowScopePrefix}
           relativeOutcomesPath={input.outcomesPath}
           relativeRepeatPath={input.repeatPath}
           controlIdPrefix={controlIdPrefix}

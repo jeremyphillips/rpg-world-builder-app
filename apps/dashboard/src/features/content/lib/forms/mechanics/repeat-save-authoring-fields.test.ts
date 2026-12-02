@@ -19,10 +19,13 @@ describe('structuredFailedSaveSubsectionFields', () => {
     const marker: FormItem = { type: 'text', name: 'first-tier-marker', label: 'Marker' }
     const fields = structuredFailedSaveSubsectionFields({
       ctx: {} as never,
-      namePrefix: 'actions.0',
-      repeatPath: 'actions.0.resolution.outcomes.0.repeatSave',
+      rowScopePrefix: 'actions.0',
+      repeatPath: 'resolution.outcomes.0.repeatSave',
       repeatWatchPath: 'actions.0.resolution.outcomes.0.repeatSave',
-      secondFailureEffectsPath: 'repeatSave.secondFailure.effects',
+      secondFailureEffectsPath: 'resolution.outcomes.0.repeatSave.secondFailure.effects',
+      libraryPath: 'resolution.effects',
+      outcomesPath: 'resolution.outcomes',
+      successEffectsPath: 'resolution.outcomes.1.effects',
       buildFirstTierEffectFields: () => [marker],
       buildSecondTierEffectFields: () => [
         { type: 'text', name: 'second-tier-marker', label: 'Second' },

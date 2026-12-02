@@ -1,5 +1,6 @@
 import {
   ensureOutcomeSlotsForMethod,
+  envelopeSaveAuthoringPaths,
   findOutcomeByResult,
   getOutcomeResultsForMethod,
   hasMeaningfulOutcomeContent,
@@ -30,30 +31,19 @@ const SAVING_THROW_METHOD = { kind: 'saving-throw' } as const
 const SAVING_THROW_RESULTS = getOutcomeResultsForMethod(SAVING_THROW_METHOD)
 
 /** Stable only because `ensureOutcomeSlotsForMethod` rebuilds this order. */
-export const MONSTER_SAVE_FAILED_OUTCOME_INDEX = SAVING_THROW_RESULTS.indexOf('failed-save')
-export const MONSTER_SAVE_SUCCESS_OUTCOME_INDEX = SAVING_THROW_RESULTS.indexOf('successful-save')
+export const SAVING_THROW_FAILED_OUTCOME_INDEX = SAVING_THROW_RESULTS.indexOf('failed-save')
+export const SAVING_THROW_SUCCESS_OUTCOME_INDEX = SAVING_THROW_RESULTS.indexOf('successful-save')
 
-export const MONSTER_SAVE_OUTCOMES_PATH = 'resolution.outcomes'
+const ROW_RELATIVE_ENVELOPE_PATHS = envelopeSaveAuthoringPaths('')
 
-export function monsterSaveOutcomeEffectsPath(outcomeIndex: number): string {
-  return `${MONSTER_SAVE_OUTCOMES_PATH}.${outcomeIndex}.effects`
+export function saveOutcomesPath(rowScopePrefix: string): string {
+  return rowScopePrefix
+    ? `${rowScopePrefix}.${ROW_RELATIVE_ENVELOPE_PATHS.outcomesPath}`
+    : ROW_RELATIVE_ENVELOPE_PATHS.outcomesPath
 }
 
-export const MONSTER_SAVE_FAILED_EFFECTS_PATH = monsterSaveOutcomeEffectsPath(
-  MONSTER_SAVE_FAILED_OUTCOME_INDEX,
-)
-export const MONSTER_SAVE_SUCCESS_EFFECTS_PATH = monsterSaveOutcomeEffectsPath(
-  MONSTER_SAVE_SUCCESS_OUTCOME_INDEX,
-)
-export const MONSTER_SAVE_REPEAT_PATH = `${MONSTER_SAVE_OUTCOMES_PATH}.${MONSTER_SAVE_FAILED_OUTCOME_INDEX}.repeatSave`
-export const MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH = `${MONSTER_SAVE_REPEAT_PATH}.secondFailure.effects`
-
-export function saveOutcomesPath(namePrefix: string): string {
-  return namePrefix ? `${namePrefix}.${MONSTER_SAVE_OUTCOMES_PATH}` : MONSTER_SAVE_OUTCOMES_PATH
-}
-
-export function saveWatchPath(namePrefix: string, suffix: string): string {
-  return namePrefix ? `${namePrefix}.${suffix}` : suffix
+export function saveWatchPath(rowScopePrefix: string, suffix: string): string {
+  return rowScopePrefix ? `${rowScopePrefix}.${suffix}` : suffix
 }
 
 function isSaveOutcome(value: unknown): value is SavingThrowOutcome {

@@ -1,4 +1,8 @@
-import { deriveEnvelopeSaveAuthoringBinding, requireSaveMechanicalDescriptor } from '@rpg/contracts'
+import {
+  deriveEnvelopeSaveAuthoringBinding,
+  qualifyEnvelopeSaveAuthoringRowPath,
+  requireSaveMechanicalDescriptor,
+} from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
 import { composeEnvelopeSaveAuthoringFields } from '../../../../lib/forms/mechanics/compose-envelope-save-authoring-fields'
@@ -8,7 +12,7 @@ import { monsterSaveOutcomeEffectsFields } from '../save/monster-action-save-out
 
 export function monsterActionSaveSection(
   ctx: ContentFormCtx,
-  namePrefix: string,
+  rowScopePrefix: string,
   currentActionId: string,
   input?: { familyId?: string },
 ): FormItem {
@@ -18,6 +22,7 @@ export function monsterActionSaveSection(
     familyId: input?.familyId,
   })
   const binding = deriveEnvelopeSaveAuthoringBinding({ descriptor })
+  const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(rowScopePrefix, path)
 
   return {
     kind: 'group',
@@ -32,19 +37,27 @@ export function monsterActionSaveSection(
         allowFailureOrSuccessOutcome: true,
         previewContext: { kind: 'challenge-rating' },
       },
-      namePrefix,
-      failureOrSuccessControlIdPrefix: namePrefix.replaceAll('.', '-'),
+      rowScopePrefix,
+      failureOrSuccessControlIdPrefix: rowScopePrefix.replaceAll('.', '-'),
       buildFailedOutcomeEffects: () =>
         monsterSaveOutcomeEffectsFields({
           ctx,
-          namePrefix,
           arrayName: binding.paths.failedEffectsPath,
+          listPath: qualify(binding.paths.failedEffectsPath),
+          libraryPath: qualify(binding.paths.effectsPath),
+          outcomesPath: qualify(binding.paths.outcomesPath),
+          successEffectsPath: qualify(binding.paths.successEffectsPath),
+          outcomeRole: 'failed',
         }),
       buildSuccessOutcomeEffects: () =>
         monsterSaveOutcomeEffectsFields({
           ctx,
-          namePrefix,
           arrayName: binding.paths.successEffectsPath,
+          listPath: qualify(binding.paths.successEffectsPath),
+          libraryPath: qualify(binding.paths.effectsPath),
+          successEffectsPath: qualify(binding.paths.successEffectsPath),
+          outcomesPath: qualify(binding.paths.outcomesPath),
+          outcomeRole: 'success',
         }),
     }),
   }

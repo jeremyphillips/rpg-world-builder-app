@@ -5,13 +5,13 @@ import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form
 
 export function monsterSaveOutcomeEffectsFields(options: {
   ctx: ContentFormCtx
-  namePrefix: string
   arrayName: string
+  listPath: string
+  libraryPath: string
+  outcomesPath: string
+  successEffectsPath: string
   precedingEffectsPath?: string
-  libraryPath?: string
-  outcomesPath?: string
-  successEffectsPath?: string
-  outcomeRole?: 'failed' | 'success'
+  outcomeRole: 'failed' | 'success' | 'none'
 }): FormItem[] {
   return savingThrowOutcomeEffectsFields(options)
 }
