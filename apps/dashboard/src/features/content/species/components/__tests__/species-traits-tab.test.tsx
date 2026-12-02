@@ -144,7 +144,7 @@ describe('SpeciesTraitsTab', () => {
 
     expect(
       within(screen.getByRole('navigation', { name: 'Traits' })).getByRole('button', {
-        name: /Trait 1/i,
+        name: /Unnamed Trait/i,
       }),
     ).toBeInTheDocument()
     expect(
@@ -155,12 +155,12 @@ describe('SpeciesTraitsTab', () => {
     })
   })
 
-  it('omits provenance and kind captions on traits without kind labels', () => {
+  it('omits provenance in captions while showing trait kind classification', () => {
     render(<TabShell traits={[darkvision]} persistedIdentityRowIdsByPath={{ traits: ['t1'] }} />)
     const list = screen.getByRole('navigation', { name: 'Traits' })
     expect(within(list).queryByText(/Homebrew/)).not.toBeInTheDocument()
     expect(within(list).queryByText(/System/)).not.toBeInTheDocument()
-    expect(within(list).queryByText(/Custom/)).not.toBeInTheDocument()
+    expect(within(list).getByText(/Custom/)).toBeInTheDocument()
     expect(within(list).queryByText(/Grant/)).not.toBeInTheDocument()
     expect(within(list).queryByText(/Derived/)).not.toBeInTheDocument()
   })
@@ -277,6 +277,6 @@ describe('SpeciesTraitsTab', () => {
     await user.click(screen.getByRole('button', { name: /Add trait/i }))
     await user.click(await screen.findByRole('menuitem', { name: /Custom trait/i }))
 
-    expect(screen.getByRole('button', { name: /Actions for Trait 2/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Actions for Unnamed Trait/i })).toBeInTheDocument()
   })
 })

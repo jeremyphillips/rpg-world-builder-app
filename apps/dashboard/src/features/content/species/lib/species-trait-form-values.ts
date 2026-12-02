@@ -186,14 +186,15 @@ export function traitFromFormRow(row: TraitRowForm & { id: string }): SpeciesBod
   return customTraitFromFormRow(row, available)
 }
 
+/** Id-seed only for `applyStableIdsForTraitRows`; never surfaces as display title. */
 export function traitRowNameForIdAssignment(row: TraitRowForm, index: number): string {
   if (row.kind === 'save') {
-    return row.name?.trim() || `Trait ${index + 1}`
+    return row.name?.trim() ?? ''
   }
   if (row.kind === 'grant' || row.kind === 'template') {
     return row.nameOverride?.trim() || traitItemTitle(row, index)
   }
-  return row.name?.trim() || `Trait ${index + 1}`
+  return row.name?.trim() ?? ''
 }
 
 export function traitsFromFormValues(
