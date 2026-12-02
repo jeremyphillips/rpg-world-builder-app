@@ -15,7 +15,10 @@ import {
 import { optionalDisclosureLeafFieldConfig } from '../../../config/optional-disclosure-config.lib'
 import { useConfirmBeforeClear } from '../../../config/use-confirm-before-clear.client'
 import { JoinedPairFieldRenderer } from './joined-pair-field-renderer.client'
-import { JoinedPairDisclosureRowMessage } from './joined-pair-disclosure-row-message.client'
+import { resolveOptionalDisclosureHoistedFeedback } from '../../../../components/ui/optional-disclosure-open-feedback.lib'
+import { resolveFormDensity } from '../../../form-density'
+import { useFormSectionContext } from '../../../context/form-section.context'
+import { useJoinedPairFieldRendererState } from './joined-pair-field-renderer-state.client'
 import { resolveJoinedPairBoundPaths } from './joined-pair-field-renderer.lib'
 
 function hasAmount(value: unknown): boolean {
@@ -44,10 +47,21 @@ export function OptionalDisclosureJoinedPairFieldRenderer({
   const open = manualOpen || (expandWhenPopulated && hasAmount(watchedAmount))
   const controlSize = useFieldControlSize(config.controlSizeOverride)
   const disclosureConfig = useMemo(() => optionalDisclosureLeafFieldConfig(config), [config])
+  const { density } = useFormSectionContext()
+  const { size: presentationSize } = resolveFormDensity(density)
   const hoistRowMessage = inAnatomyRow && open
-  const rowMessage = hoistRowMessage ? (
-    <JoinedPairDisclosureRowMessage config={disclosureConfig} id={id} namePrefix={namePrefix} />
-  ) : undefined
+  const { validation, hintPresentation } = useJoinedPairFieldRendererState(
+    disclosureConfig,
+    id,
+    namePrefix,
+    { rowAwareHints: hoistRowMessage },
+  )
+  const hoistedFeedback = resolveOptionalDisclosureHoistedFeedback({
+    hoist: hoistRowMessage,
+    error: validation.error,
+    hint: hintPresentation.text,
+    hintPosition: hintPresentation.position,
+  })
   const clearValue = () => {
     setManualOpen(false)
     field.onChange(undefined)
@@ -86,11 +100,13 @@ export function OptionalDisclosureJoinedPairFieldRenderer({
         open={open}
         onOpenChange={handleOpenChange}
         onRemove={attemptClear}
-        size={controlSize}
+        size={presentationSize}
+        controlSize={controlSize}
         labeled={disclosure.labeled}
         addDisabled={addDisabled}
         summary={collapsedSummary}
-        message={rowMessage}
+        hint={hoistedFeedback.hint}
+        error={hoistedFeedback.error}
       >
         <JoinedPairFieldRenderer
           config={disclosureConfig}

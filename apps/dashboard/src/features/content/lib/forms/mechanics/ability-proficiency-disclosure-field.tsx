@@ -1,6 +1,6 @@
 import { formatSignedModifier } from '@rpg/contracts'
 import { OptionalFieldDisclosure } from '@rpg/ui'
-import { useFieldControlSize } from '@rpg/ui/form'
+import { useFieldControlSize, useFieldPresentationSize } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import type { AbilitySourcePreviewRole } from '@/lib/forms/project-ability-preview'
@@ -56,6 +56,7 @@ export function AbilityProficiencyDisclosureField({
   role,
   context,
 }: AbilityProficiencyDisclosureFieldProps) {
+  const presentationSize = useFieldPresentationSize()
   const controlSize = useFieldControlSize()
   const { setValue } = useFormContext()
   const proficient = useWatch({ name })
@@ -83,14 +84,15 @@ export function AbilityProficiencyDisclosureField({
       removeLabel="Remove proficiency bonus"
       open={open}
       labeled={open}
-      message={open ? copy.message : undefined}
+      hint={open ? copy.message : undefined}
       onOpenChange={(next) =>
         setValue(name, next, { shouldDirty: true, shouldValidate: true, shouldTouch: true })
       }
       onRemove={() =>
         setValue(name, false, { shouldDirty: true, shouldValidate: true, shouldTouch: true })
       }
-      size={controlSize}
+      size={presentationSize}
+      controlSize={controlSize}
     >
       {null}
     </OptionalFieldDisclosure>

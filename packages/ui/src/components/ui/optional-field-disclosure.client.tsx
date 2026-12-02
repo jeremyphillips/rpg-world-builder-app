@@ -10,7 +10,7 @@ import type { ComponentProps } from 'react'
 
 import { Button } from './button.client'
 import { ActionIcon } from './action-icon.client'
-import type { FieldSize } from './field.client'
+import { FieldErrorText, FieldHintText, type FieldSize } from './field.client'
 import { fieldRowParticipationClasses } from './field-root.lib'
 import { FieldControlRegion, FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
 import { FieldLabelContent } from './field-label-content'
@@ -27,6 +27,10 @@ import {
   OptionalDisclosureSourcePreview,
   type OptionalDisclosureSourcePreviewContent,
 } from './optional-disclosure-source-preview.client'
+import {
+  optionalDisclosureErrorId,
+  optionalDisclosureHintId,
+} from './optional-disclosure-open-feedback.lib'
 
 export type OptionalFieldDisclosureProps = {
   controlId: string
@@ -40,18 +44,33 @@ export type OptionalFieldDisclosureProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onRemove: () => void
+  /**
+   * Presentation scale — disclosure label, open guidance (`hint`), errors, and
+   * message-region spacing. Matches leaf field presentation, not control geometry.
+   */
   size?: FieldSize
+  /** Action button scale; defaults to `size` when omitted. */
+  controlSize?: FieldSize
   children: ReactNode
   /** Persistent label row instead of an add-only button. */
   labeled?: boolean
-  /** Supporting line under the label row, or under the control when open. */
+  /**
+   * Collapsed inherited summary (source context, gate copy). Uses
+   * {@link OptionalDisclosureInheritedLine} typography — not field-hint scale.
+   */
   summary?: string
   /** Disables the add action while the disclosure is collapsed. */
   addDisabled?: boolean
   /**
-   * Hint, validation, or auxiliary copy rendered while open. Uses the field
-   * message region in an anatomy row and an equivalent message region in a
-   * standalone stack — content is the same; layout and alignment differ.
+   * Field guidance while open — {@link FieldHintText} in the message track.
+   * Suppressed when `error` is set (below-control hint convention).
+   */
+  hint?: string
+  /** Validation error while open — {@link FieldErrorText}; takes precedence over `hint`. */
+  error?: string
+  /**
+   * Non-hint message track content (custom nodes). Do not pass guidance copy here —
+   * use `hint`. Not duplicated when `hint` is also set.
    */
   message?: ReactNode
   /** Inherited source context shown only while open. */
@@ -291,36 +310,75 @@ function CollapsedOptionalFieldDisclosure({
   return <CollapsedDisclosureStack {...layoutProps} />
 }
 
-function openDisclosureMessageTrack(
-  labeled: boolean,
-  summaryNode: ReactNode,
-  message?: ReactNode,
+function optionalDisclosureGuidanceNodes(
+  controlId: string,
+  presentationSize: FieldSize,
+  hint?: string,
+  error?: string,
 ): ReactNode {
-  const showMessageTrack = message != null || labeled
+  if (error) {
+    return (
+      <FieldErrorText id={optionalDisclosureErrorId(controlId)} size={presentationSize}>
+        {error}
+      </FieldErrorText>
+    )
+  }
+  if (!hint) return null
+  return (
+    <FieldHintText
+      id={optionalDisclosureHintId(controlId)}
+      size={presentationSize}
+      className="min-w-0 max-w-full break-words"
+    >
+      {hint}
+    </FieldHintText>
+  )
+}
+
+function composeOptionalDisclosureOpenMessageTrack({
+  labeled,
+  summaryNode,
+  guidanceNode,
+  message,
+}: {
+  labeled: boolean
+  summaryNode: ReactNode
+  guidanceNode: ReactNode
+  message?: ReactNode
+}): ReactNode | null {
+  const showMessageTrack = labeled || guidanceNode != null || message != null
   if (!showMessageTrack) return null
   return (
     <>
       {labeled ? summaryNode : null}
+      {guidanceNode}
       {message}
     </>
   )
 }
 
 function OpenDisclosureMessageRegion({
-  size,
+  presentationSize,
   labeled,
   summaryNode,
+  guidanceNode,
   message,
 }: {
-  size: FieldSize
+  presentationSize: FieldSize
   labeled: boolean
   summaryNode: ReactNode
+  guidanceNode: ReactNode
   message?: ReactNode
 }) {
-  const messageTrack = openDisclosureMessageTrack(labeled, summaryNode, message)
+  const messageTrack = composeOptionalDisclosureOpenMessageTrack({
+    labeled,
+    summaryNode,
+    guidanceNode,
+    message,
+  })
   if (!messageTrack) return null
   return (
-    <FieldMessageRegion size={size}>
+    <FieldMessageRegion size={presentationSize}>
       <div className="min-w-0 max-w-full">{messageTrack}</div>
     </FieldMessageRegion>
   )
@@ -369,7 +427,8 @@ function DisclosureAddButton({
 }
 
 function OpenOptionalFieldDisclosure({
-  size,
+  presentationSize,
+  actionSize,
   controlId,
   fieldLabel,
   removeLabel,
@@ -377,13 +436,16 @@ function OpenOptionalFieldDisclosure({
   removeAction,
   inAnatomyRow,
   labeled,
+  hint,
+  error,
   message,
   summaryNode,
   sourcePreview,
   onRemove,
   children,
 }: {
-  size: FieldSize
+  presentationSize: FieldSize
+  actionSize: FieldSize
   controlId: string
   fieldLabel: string
   removeLabel: string
@@ -391,25 +453,29 @@ function OpenOptionalFieldDisclosure({
   removeAction: 'clear'
   inAnatomyRow: boolean
   labeled: boolean
+  hint?: string
+  error?: string
   message?: ReactNode
   summaryNode: ReactNode
   sourcePreview?: OptionalDisclosureSourcePreviewContent
   onRemove: () => void
   children: ReactNode
 }) {
+  const hintId = hint && !error ? optionalDisclosureHintId(controlId) : undefined
   const removeButton = (
     <OptionalDisclosureAction
       action={removeAction}
       placement="inlineWithLabel"
-      fieldSize={size}
+      fieldSize={actionSize}
       aria-label={removeAccessibleName}
+      aria-describedby={hintId}
       onClick={onRemove}
     >
       {removeLabel}
     </OptionalDisclosureAction>
   )
   const fieldLabelNode = (
-    <span aria-hidden className={disclosureLabelClass(size)}>
+    <span aria-hidden className={disclosureLabelClass(presentationSize)}>
       <FieldLabelContent label={fieldLabel} />
     </span>
   )
@@ -421,17 +487,19 @@ function OpenOptionalFieldDisclosure({
     />
   )
   const control = (
-    <div className={fieldAnatomyStackVariants({ size })}>
+    <div className={fieldAnatomyStackVariants({ size: presentationSize })}>
       {sourcePreviewNode}
       {children}
     </div>
   )
+  const guidanceNode = optionalDisclosureGuidanceNodes(controlId, presentationSize, hint, error)
 
   const messageRegion = (
     <OpenDisclosureMessageRegion
-      size={size}
+      presentationSize={presentationSize}
       labeled={labeled}
       summaryNode={summaryNode}
+      guidanceNode={guidanceNode}
       message={message}
     />
   )
@@ -439,16 +507,21 @@ function OpenOptionalFieldDisclosure({
   if (inAnatomyRow) {
     return (
       <DisclosureAnatomy
-        size={size}
+        size={presentationSize}
         label={header}
         control={control}
-        message={openDisclosureMessageTrack(labeled, summaryNode, message)}
+        message={composeOptionalDisclosureOpenMessageTrack({
+          labeled,
+          summaryNode,
+          guidanceNode,
+          message,
+        })}
       />
     )
   }
 
   return (
-    <div className={fieldAnatomyStackVariants({ size })}>
+    <div className={fieldAnatomyStackVariants({ size: presentationSize })}>
       {header}
       {sourcePreviewNode}
       {children}
@@ -470,13 +543,18 @@ export function OptionalFieldDisclosure({
   onOpenChange,
   onRemove,
   size = 'md',
+  controlSize,
   children,
   labeled = false,
   summary,
   addDisabled = false,
+  hint,
+  error,
   message,
   sourcePreview,
 }: OptionalFieldDisclosureProps) {
+  const presentationSize = size
+  const actionSize = controlSize ?? size
   const summaryId = `${controlId}-summary`
   const inAnatomyRow = useFieldRowParticipation()
   const summaryNode = <DisclosureSummary id={summaryId} summary={summary} />
@@ -487,7 +565,7 @@ export function OptionalFieldDisclosure({
       addAccessibleName={addAccessibleName}
       addAction={addAction}
       labeled={labeled}
-      fieldSize={size}
+      fieldSize={actionSize}
       summaryId={summary ? summaryId : undefined}
       addDisabled={addDisabled}
       onOpenChange={onOpenChange}
@@ -497,7 +575,7 @@ export function OptionalFieldDisclosure({
   if (!open) {
     return (
       <CollapsedOptionalFieldDisclosure
-        size={size}
+        size={presentationSize}
         fieldLabel={fieldLabel}
         labeled={labeled}
         inAnatomyRow={inAnatomyRow}
@@ -511,7 +589,8 @@ export function OptionalFieldDisclosure({
 
   return (
     <OpenOptionalFieldDisclosure
-      size={size}
+      presentationSize={presentationSize}
+      actionSize={actionSize}
       controlId={controlId}
       fieldLabel={fieldLabel}
       removeLabel={removeLabel}
@@ -519,6 +598,8 @@ export function OptionalFieldDisclosure({
       removeAction={removeAction}
       inAnatomyRow={inAnatomyRow}
       labeled={labeled}
+      hint={hint}
+      error={error}
       message={message}
       summaryNode={summaryNode}
       sourcePreview={sourcePreview}

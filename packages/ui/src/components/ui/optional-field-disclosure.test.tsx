@@ -96,7 +96,11 @@ describe('OptionalFieldDisclosure', () => {
     expect(onRemove).toHaveBeenCalledOnce()
   })
 
-  function renderLabeledOpenMessage(options: { inAnatomyRow?: boolean; message: string }) {
+  function renderLabeledOpenHint(options: {
+    inAnatomyRow?: boolean
+    hint: string
+    size?: 'md' | 'sm'
+  }) {
     const disclosure = (
       <OptionalFieldDisclosure
         controlId="proficiency"
@@ -107,10 +111,10 @@ describe('OptionalFieldDisclosure', () => {
         removeAccessibleName="Remove proficiency bonus"
         open
         labeled
-        message={<p>{options.message}</p>}
+        hint={options.hint}
         onOpenChange={vi.fn()}
         onRemove={vi.fn()}
-        size="md"
+        size={options.size ?? 'md'}
       >
         {null}
       </OptionalFieldDisclosure>
@@ -124,22 +128,29 @@ describe('OptionalFieldDisclosure', () => {
   it.each([
     { label: 'standalone stack', inAnatomyRow: false },
     { label: 'anatomy row', inAnatomyRow: true },
-  ])('renders labeled open message once in the message region on $label', ({ inAnatomyRow }) => {
-    const message = 'Adds +3 to DC.'
-    const { container } = renderLabeledOpenMessage({ inAnatomyRow, message })
+  ])('renders labeled open hint once in the message region on $label', ({ inAnatomyRow }) => {
+    const hint = 'Adds +3 to DC.'
+    const { container } = renderLabeledOpenHint({ inAnatomyRow, hint })
 
-    const hints = screen.getAllByText(message)
+    const hints = screen.getAllByText(hint)
     expect(hints).toHaveLength(1)
     expect(hints[0]?.closest('[data-field-message-region]')).not.toBeNull()
     expect(hints[0]?.closest('[data-field-control-region]')).toBeNull()
+    expect(hints[0]).toHaveClass('text-style-field-hint')
+    expect(hints[0]).toHaveAttribute('id', 'proficiency-hint')
 
     if (inAnatomyRow) {
       expect(container.querySelector('[data-field-row-participant]')).not.toBeNull()
     }
   })
 
-  it('drops open message from the message region when disclosure closes', () => {
-    const { rerender } = renderLabeledOpenMessage({ message: 'Adds +3 to DC.' })
+  it('maps hint typography to presentation size', () => {
+    renderLabeledOpenHint({ hint: 'Compact guidance.', size: 'sm' })
+    expect(screen.getByText('Compact guidance.')).toHaveClass('text-style-field-hint-compact')
+  })
+
+  it('drops open hint from the message region when disclosure closes', () => {
+    const { rerender } = renderLabeledOpenHint({ hint: 'Adds +3 to DC.' })
     expect(screen.getByText('Adds +3 to DC.')).toBeInTheDocument()
 
     rerender(
@@ -152,7 +163,7 @@ describe('OptionalFieldDisclosure', () => {
         removeAccessibleName="Remove proficiency bonus"
         open={false}
         labeled
-        message="Adds +3 to DC."
+        hint="Adds +3 to DC."
         onOpenChange={vi.fn()}
         onRemove={vi.fn()}
         size="md"
@@ -163,7 +174,7 @@ describe('OptionalFieldDisclosure', () => {
     expect(screen.queryByText('Adds +3 to DC.')).not.toBeInTheDocument()
   })
 
-  it('updates open message content while disclosure stays open', () => {
+  it('updates open hint content while disclosure stays open', () => {
     const { rerender } = render(
       <OptionalFieldDisclosure
         controlId="proficiency"
@@ -174,7 +185,7 @@ describe('OptionalFieldDisclosure', () => {
         removeAccessibleName="Remove proficiency bonus"
         open
         labeled
-        message="Adds +2 to DC."
+        hint="Adds +2 to DC."
         onOpenChange={vi.fn()}
         onRemove={vi.fn()}
         size="md"
@@ -193,7 +204,7 @@ describe('OptionalFieldDisclosure', () => {
         removeAccessibleName="Remove proficiency bonus"
         open
         labeled
-        message="Adds proficiency bonus once challenge rating is set."
+        hint="Adds proficiency bonus once challenge rating is set."
         onOpenChange={vi.fn()}
         onRemove={vi.fn()}
         size="md"
@@ -205,6 +216,38 @@ describe('OptionalFieldDisclosure', () => {
     expect(screen.queryByText('Adds +2 to DC.')).not.toBeInTheDocument()
     const hint = screen.getByText('Adds proficiency bonus once challenge rating is set.')
     expect(hint.closest('[data-field-message-region]')).not.toBeNull()
+  })
+
+  it('prefers error over hint in the message track', () => {
+    render(
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open
+        labeled
+        hint="Adds +2 to DC."
+        error="Required."
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>,
+    )
+    expect(screen.getByText('Required.')).toBeInTheDocument()
+    expect(screen.queryByText('Adds +2 to DC.')).not.toBeInTheDocument()
+  })
+
+  it('links control-less remove action to the hint id', () => {
+    renderLabeledOpenHint({ hint: 'Adds +3 to DC.' })
+    expect(screen.getByRole('button', { name: 'Remove proficiency bonus' })).toHaveAttribute(
+      'aria-describedby',
+      'proficiency-hint',
+    )
   })
 
   it('renders hoisted message content in the row message region when open', () => {

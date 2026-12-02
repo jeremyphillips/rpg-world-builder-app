@@ -3,7 +3,6 @@ import { action } from 'storybook/actions'
 import { useState } from 'react'
 
 import { FieldRowAnatomyProvider } from './field-row-anatomy.context'
-import { Text } from './text'
 import { TextareaField } from './textarea-field'
 import { OptionalFieldDisclosure } from './optional-field-disclosure.client'
 
@@ -92,11 +91,7 @@ export const OpenInAnatomyRowWithMessage: Story = {
           onOpenChange={action('onOpenChange')}
           onRemove={action('onRemove')}
           size="md"
-          message={
-            <Text id="story-long-range-hint" variant="caption" className="min-w-0">
-              Disadvantage beyond normal range.
-            </Text>
-          }
+          hint="Disadvantage beyond normal range."
         >
           <TextareaField
             id="story-long-range"

@@ -102,7 +102,8 @@ export function OptionalDisclosureTextareaFieldRenderer({
         open={open}
         onOpenChange={setManualOpen}
         onRemove={attemptClear}
-        size={controlSize}
+        size={presentationSize}
+        controlSize={controlSize}
         labeled={disclosure.labeled}
       >
         <TextareaField
@@ -199,7 +200,8 @@ export function OptionalDisclosureTextFieldRenderer({
         open={open}
         onOpenChange={setManualOpen}
         onRemove={attemptClear}
-        size={controlSize}
+        size={presentationSize}
+        controlSize={controlSize}
         labeled={disclosure.labeled}
       >
         <TextField
@@ -320,7 +322,8 @@ export function OptionalDisclosureSelectFieldRenderer({
         open={open}
         onOpenChange={setManualOpen}
         onRemove={attemptClear}
-        size={state.controlSize}
+        size={state.presentationSize}
+        controlSize={state.controlSize}
         labeled={disclosure.labeled}
       >
         <SelectField
@@ -413,7 +416,8 @@ export function OptionalDisclosureTextSuggestionsFieldRenderer({
         open={open}
         onOpenChange={handleOpenChange}
         onRemove={attemptClear}
-        size={resolved.controlSize}
+        size={resolved.presentationSize}
+        controlSize={resolved.controlSize}
         labeled={disclosure.labeled}
       >
         <TextSuggestionsField
@@ -508,7 +512,8 @@ export function OptionalDisclosureRichTextFieldRenderer({
         open={open}
         onOpenChange={setOpen}
         onRemove={attemptClear}
-        size={controlSize}
+        size={presentationSize}
+        controlSize={controlSize}
         labeled={disclosure.labeled}
       >
         <LazyFieldSuspense>

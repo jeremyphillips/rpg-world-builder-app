@@ -6,7 +6,7 @@ import type { ControllerRenderProps } from 'react-hook-form'
 import type { FieldHintPosition } from '../../../../components/ui/field.variants'
 import type { FieldSize } from '../../../../components/ui/field.client'
 import { OptionalFieldDisclosure } from '../../../../components/ui/optional-field-disclosure.client'
-import { OptionalDisclosureRowMessage } from '../../../../components/ui/optional-disclosure-row-message.client'
+import { resolveOptionalDisclosureHoistedFeedback } from '../../../../components/ui/optional-disclosure-open-feedback.lib'
 import { useFieldRowParticipation } from '../../../../components/ui/field-row-anatomy.context'
 import type { ComboboxFieldConfig, OptionalDisclosureConfig } from '../../../field-config'
 import type { FieldValidationProps } from '../../../../components/ui/field-validation-props'
@@ -57,15 +57,12 @@ export function OptionalDisclosureComboboxFieldRenderer({
   const open = manualOpen || (expandWhenPopulated && hasValue)
   const leafConfig = optionalDisclosureLeafFieldConfig(config)
   const hoistRowMessage = inAnatomyRow && open
-  const rowMessage = hoistRowMessage ? (
-    <OptionalDisclosureRowMessage
-      controlId={id}
-      size={presentationSize}
-      error={validation.error}
-      hint={hint}
-      hintPosition={hintPosition}
-    />
-  ) : undefined
+  const hoistedFeedback = resolveOptionalDisclosureHoistedFeedback({
+    hoist: hoistRowMessage,
+    error: validation.error,
+    hint,
+    hintPosition,
+  })
 
   const clearValue = () => {
     field.onChange(config.multiple ? [] : '')
@@ -90,8 +87,10 @@ export function OptionalDisclosureComboboxFieldRenderer({
         addDisabled={disclosure.addDisabled}
         onOpenChange={setManualOpen}
         onRemove={attemptClear}
-        size={controlSize}
-        message={rowMessage}
+        size={presentationSize}
+        controlSize={controlSize}
+        hint={hoistedFeedback.hint}
+        error={hoistedFeedback.error}
       >
         <ComboboxFieldRenderer
           config={leafConfig}

@@ -377,6 +377,17 @@ section rhythm bucket. It is display-only and never serializes.
 **Deferred:** Merging open groups into the same structural component as leaf open disclosures is
 not planned — `OpenOptionalFieldDisclosure` does not own fieldset legend or group body spacing.
 
+**Open guidance contract.** `OptionalFieldDisclosure` separates three message-track roles:
+
+- `summary` — collapsed inherited context (`OptionalDisclosureInheritedLine`); not field-hint typography.
+- `hint` — field guidance while open; rendered with `FieldHintText` / `fieldHintTypographyVariants` using presentation `size` (not `controlSize`).
+- `error` — validation while open; `FieldErrorText`. Suppresses `hint` (below-control convention).
+- `message` — optional custom `ReactNode` only; do not pass guidance strings here.
+
+Set `size` to presentation scale and `controlSize` when action buttons need a different geometry.
+Anatomy-row schema renderers hoist below-control hints/errors via `resolveOptionalDisclosureHoistedFeedback`
+instead of duplicating hint markup in `message`.
+
 ## Renderer ownership
 
 `FieldRenderer` resolves chrome, options, hints, sizes, and text-suggestion strings once.
