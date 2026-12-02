@@ -1,5 +1,6 @@
 import type { ResolutionOutcomeEffect } from './resolution-outcome-effect'
 import type {
+  ResolutionAttackType,
   ResolutionMethodKind,
   ResolutionOutcomeResult,
   ResolutionProximityKind,
@@ -8,7 +9,6 @@ import type {
   ResolutionTargetKind,
 } from '../../../vocab/resolution'
 import type { RepeatSave } from './repeat-save'
-import type { SpellResolutionAttackType } from '../../spell/resolution/vocab'
 
 import type { SelectionMethodCompatibilityReasonCode } from './selection-method-compatibility'
 
@@ -18,7 +18,7 @@ import type { SelectionMethodCompatibilityReasonCode } from './selection-method-
  */
 export type ResolutionMethodOption =
   | Extract<ResolutionMethodKind, 'saving-throw' | 'automatic'>
-  | SpellResolutionAttackType
+  | ResolutionAttackType
 
 export type ResolutionApplicationPatternFormKind = 'none' | 'projectiles'
 
@@ -50,7 +50,7 @@ export type ResolutionSelectionState = {
   targetKind?: string
   targetCount?: number
   methodKind?: 'attack' | 'saving-throw' | 'automatic'
-  attackType?: SpellResolutionAttackType
+  attackType?: ResolutionAttackType
   saveAbility?: string
   applicationPatternKind?: ResolutionApplicationPatternFormKind
   projectileCount?: number

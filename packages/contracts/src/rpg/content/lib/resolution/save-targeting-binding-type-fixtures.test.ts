@@ -17,7 +17,7 @@ describe('save targeting binding type fixtures', () => {
   it('anchors compile-time binding factories', () => {
     const trait = deathBurstResolutionTargetingBinding()
     expectTypeOf(trait).toMatchTypeOf<SaveTargetingBinding>()
-    expectTypeOf(trait.prefix).toMatchTypeOf<'save' | 'resolution'>()
+    expectTypeOf(trait.prefix).toEqualTypeOf<'resolution'>()
 
     const segmented = monsterSaveTargetingBinding({ familyId: undefined })
     expectTypeOf(segmented.areaMode).toEqualTypeOf<'segmented' | 'areaFromSelf'>()
@@ -47,7 +47,7 @@ describe('save targeting binding type fixtures', () => {
   it('rejects private constructor access', () => {
     // @ts-expect-error — private constructor is not callable
     new SaveTargetingBindingClass({
-      prefix: 'save',
+      prefix: 'resolution',
       areaMode: 'areaFromSelf',
       subjectNoun: 'creature',
       schemaPaths: ['areaOfEffect'],

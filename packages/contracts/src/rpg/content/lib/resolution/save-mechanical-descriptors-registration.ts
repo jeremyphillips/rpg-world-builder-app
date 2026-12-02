@@ -53,7 +53,7 @@ export function registerSaveMechanicalDescriptors(): void {
     presentation: 'locked-sentence',
     targeting: 'segmented',
     effects: 'unrestricted',
-    bindingPrefix: 'save',
+    bindingPrefix: 'resolution',
     subjectNoun: 'creature',
   })
   registerSaveMechanicalDescriptor({
@@ -62,7 +62,7 @@ export function registerSaveMechanicalDescriptors(): void {
     presentation: 'locked-sentence',
     targeting: 'segmented',
     effects: 'unrestricted',
-    bindingPrefix: 'save',
+    bindingPrefix: 'resolution',
     subjectNoun: 'creature',
   })
 }

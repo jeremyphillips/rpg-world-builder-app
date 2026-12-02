@@ -20,6 +20,8 @@ export type AbilityReferencePolicy = 'ability-only' | 'ability-and-shared-castin
 export type EnvelopeSaveAuthoringEligibility = {
   currentActionId: string
   abilityReferencePolicy: AbilityReferencePolicy
+  /** Overrides shared save DC ability-reference label (monsters use monster copy). */
+  saveDcSourceAbilityLabel?: string
   allowFailureOrSuccessOutcome: boolean
   optionalDisclosure?: {
     intent: 'add'
@@ -65,6 +67,7 @@ function envelopeSaveInnerFields(input: ComposeEnvelopeSaveAuthoringFieldsInput)
       abilityReferencePolicy: eligibility.abilityReferencePolicy,
       dcModes: binding.dcModes,
       previewContext: eligibility.previewContext,
+      saveDcSourceAbilityLabel: eligibility.saveDcSourceAbilityLabel,
     }),
     ...structuredSaveTargetingFields({
       ctx: input.ctx,

@@ -1,5 +1,5 @@
 import type { Ability } from '../../../vocab/ability'
-import type { SpellResolutionAttackType } from '../../spell/resolution/vocab'
+import type { ResolutionAttackType, ResolutionOutcomeResult } from '../../../vocab/resolution'
 import {
   ensureOutcomeSlotsForMethod,
   getOutcomeResultsForMethod,
@@ -7,7 +7,6 @@ import {
   type OutcomeLike,
 } from './outcome-slots'
 import { mapOutcomeResultBetweenMethodKinds } from './outcome-method-map'
-import type { ResolutionOutcomeResult } from '../../../vocab/resolution'
 import { applyMethodOptionPatch, stateAfterPatch, toMethodOption } from './selection-availability'
 import type {
   ResolutionMethodOption,
@@ -25,7 +24,7 @@ export type OutcomeMethodChangePlan = {
 type OutcomePlanResolutionMethod =
   | { kind: 'automatic' }
   | { kind: 'saving-throw'; ability: Ability }
-  | { kind: 'attack'; attackType: SpellResolutionAttackType }
+  | { kind: 'attack'; attackType: ResolutionAttackType }
 
 function methodOptionToMethod(
   state: ResolutionSelectionState,

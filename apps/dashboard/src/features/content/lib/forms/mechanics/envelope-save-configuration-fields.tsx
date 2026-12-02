@@ -13,6 +13,7 @@ export function envelopeSaveConfigurationFields(input: {
   abilityReferencePolicy: AbilityReferencePolicy
   dcModes?: readonly SaveMethodDcSourceKind[]
   previewContext?: AbilityReferencePreviewContext
+  saveDcSourceAbilityLabel?: string
 }): FormItem {
   return {
     kind: 'group',
@@ -27,6 +28,7 @@ export function envelopeSaveConfigurationFields(input: {
         abilityReferencePolicy: input.abilityReferencePolicy,
         modes: input.dcModes,
         previewContext: input.previewContext,
+        abilityLabel: input.saveDcSourceAbilityLabel,
       }),
     ],
   }
