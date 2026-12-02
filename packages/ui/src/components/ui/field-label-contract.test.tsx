@@ -12,7 +12,13 @@ import { Form } from '../../form/shells/form.client'
 import { launchHeadlessChromium } from '../../test-utils/launch-headless-chromium.lib'
 import { ChipsField } from './chips-field.client'
 import { ChooseCountFieldShell } from './choose-count-field-shell.client'
-import { fieldHintTypographyVariants, fieldLabelVariants } from './field.variants'
+import { FieldSupportingText } from './field.client'
+import {
+  fieldHintTypographyVariants,
+  fieldLabelTypographyVariants,
+  fieldLabelVariants,
+  fieldSupportingTypographyVariants,
+} from './field.variants'
 import { TextField } from './text-field'
 import { FieldRow } from './field-row'
 import { FieldRowAnatomyProvider } from './field-row-anatomy.context'
@@ -304,5 +310,119 @@ describe('field hint computed type', () => {
       />,
     )
     expect(screen.getByText('Profile guidance.')).toHaveClass('text-style-field-hint')
+  })
+})
+
+const supportingMd = fieldSupportingTypographyVariants({ size: 'md' })
+const supportingSm = fieldSupportingTypographyVariants({ size: 'sm' })
+const labelMdTypography = fieldLabelTypographyVariants({ size: 'md' })
+const labelSmTypography = fieldLabelTypographyVariants({ size: 'sm' })
+
+describe('field supporting computed type', () => {
+  let browser: Browser
+  let css: string
+
+  beforeAll(async () => {
+    const tailwind = loadTailwindNode()
+    const globalsPath = join(here, '../../styles/globals.css')
+    const compiler = await tailwind.compile(readFileSync(globalsPath, 'utf8'), {
+      base: dirname(globalsPath),
+      from: globalsPath,
+      onDependency() {},
+    })
+    css = compiler.build([
+      ...labelMdTypography.split(/\s+/),
+      ...labelSmTypography.split(/\s+/),
+      ...supportingMd.split(/\s+/),
+      ...hintMd.split(/\s+/),
+      ...supportingSm.split(/\s+/),
+      'text-style-field-label-md',
+      'text-style-field-label-sm',
+      'text-style-field-supporting-md',
+      'text-style-field-supporting-sm',
+      'text-style-field-hint',
+    ])
+    browser = await launchHeadlessChromium()
+  }, 180_000)
+
+  afterAll(async () => {
+    await browser?.close()
+  })
+
+  it('matches label md size with normal weight and differs from hint md', async () => {
+    const page = await browser.newPage()
+    await page.setContent(`<!doctype html>
+      <body>
+        <span id="label-md" class="${labelMdTypography}">Label</span>
+        <span id="supporting-md" class="${supportingMd}">Supporting</span>
+        <span id="hint-md" class="${hintMd}">Hint</span>
+      </body>`)
+    await page.addStyleTag({ content: css })
+
+    const type = await page.evaluate(() => {
+      const read = (id: string) => {
+        const style = getComputedStyle(document.getElementById(id)!)
+        return {
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+          lineHeight: style.lineHeight,
+        }
+      }
+      return {
+        labelMd: read('label-md'),
+        supportingMd: read('supporting-md'),
+        hintMd: read('hint-md'),
+      }
+    })
+    await page.close()
+
+    expect(type.supportingMd.fontSize).toBe(type.labelMd.fontSize)
+    expect(type.supportingMd.fontWeight).toBe('400')
+    expect(type.labelMd.fontWeight).not.toBe(type.supportingMd.fontWeight)
+    expect(type.supportingMd.fontSize).not.toBe(type.hintMd.fontSize)
+  })
+
+  it('matches label sm size with normal weight', async () => {
+    const page = await browser.newPage()
+    await page.setContent(`<!doctype html>
+      <body>
+        <span id="label-sm" class="${labelSmTypography}">Label</span>
+        <span id="supporting-sm" class="${supportingSm}">Supporting</span>
+      </body>`)
+    await page.addStyleTag({ content: css })
+
+    const type = await page.evaluate(() => {
+      const read = (id: string) => {
+        const style = getComputedStyle(document.getElementById(id)!)
+        return {
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+        }
+      }
+      return {
+        labelSm: read('label-sm'),
+        supportingSm: read('supporting-sm'),
+      }
+    })
+    await page.close()
+
+    expect(type.supportingSm.fontSize).toBe(type.labelSm.fontSize)
+    expect(type.supportingSm.fontWeight).toBe('400')
+  })
+
+  it('renders FieldSupportingText with compact and standard utilities', () => {
+    const { rerender } = render(
+      <FieldSupportingText id="summary-sm" size="sm">
+        Compact summary
+      </FieldSupportingText>,
+    )
+    expect(screen.getByText('Compact summary')).toHaveClass('text-style-field-supporting-sm')
+
+    rerender(
+      <FieldSupportingText id="summary-md" size="md">
+        Standard summary
+      </FieldSupportingText>,
+    )
+    expect(screen.getByText('Standard summary')).toHaveClass('text-style-field-supporting-md')
   })
 })

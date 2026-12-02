@@ -69,8 +69,9 @@ export type OptionalFieldDisclosureProps = {
   /** Validation error while open — {@link FieldErrorText}; takes precedence over `hint`. */
   error?: string
   /**
-   * Non-hint message track content (custom nodes). Do not pass guidance copy here —
-   * use `hint`. Not duplicated when `hint` is also set.
+   * Custom message-track content only — pass a `ReactNode` you own (e.g. a composed layout).
+   * Do not pass plain strings: label-scale copy belongs in `FieldSupportingText`
+   * inside this node; field guidance strings belong on `hint`.
    */
   message?: ReactNode
   /** Inherited source context shown only while open. */
@@ -106,9 +107,23 @@ export function OptionalDisclosureAction({
 }
 
 /** Collapses an optional field behind a compact add control until opened or populated. */
-function DisclosureSummary({ id, summary }: { id: string; summary?: string }) {
+function DisclosureSummary({
+  id,
+  summary,
+  size,
+}: {
+  id: string
+  summary?: string
+  size: FieldSize
+}) {
   if (!summary) return null
-  return <OptionalDisclosureInheritedLine id={id} {...splitOptionalDisclosureSummary(summary)} />
+  return (
+    <OptionalDisclosureInheritedLine
+      id={id}
+      size={size}
+      {...splitOptionalDisclosureSummary(summary)}
+    />
+  )
 }
 
 /** `fieldLabelVariants` pins `self-start`, which lifts the label above the action. */
@@ -149,8 +164,12 @@ function DisclosureAnatomy({
           {control}
         </FieldRowParticipationProvider>
       </FieldControlRegion>
-      <FieldMessageRegion size={size}>
-        {message ? <div className="min-w-0 max-w-full">{message}</div> : null}
+      <FieldMessageRegion size={size} spacing="rhythm">
+        {message ? (
+          <div className={cn('min-w-0 max-w-full', fieldAnatomyStackVariants({ size }))}>
+            {message}
+          </div>
+        ) : null}
       </FieldMessageRegion>
     </div>
   )
@@ -337,20 +356,22 @@ function optionalDisclosureGuidanceNodes(
 
 function composeOptionalDisclosureOpenMessageTrack({
   labeled,
+  summary,
   summaryNode,
   guidanceNode,
   message,
 }: {
   labeled: boolean
+  summary?: string
   summaryNode: ReactNode
   guidanceNode: ReactNode
   message?: ReactNode
 }): ReactNode | null {
-  const showMessageTrack = labeled || guidanceNode != null || message != null
-  if (!showMessageTrack) return null
+  const summaryInTrack = labeled && Boolean(summary)
+  if (!summaryInTrack && guidanceNode == null && message == null) return null
   return (
     <>
-      {labeled ? summaryNode : null}
+      {summaryInTrack ? summaryNode : null}
       {guidanceNode}
       {message}
     </>
@@ -360,26 +381,33 @@ function composeOptionalDisclosureOpenMessageTrack({
 function OpenDisclosureMessageRegion({
   presentationSize,
   labeled,
+  summary,
   summaryNode,
   guidanceNode,
   message,
 }: {
   presentationSize: FieldSize
   labeled: boolean
+  summary?: string
   summaryNode: ReactNode
   guidanceNode: ReactNode
   message?: ReactNode
 }) {
   const messageTrack = composeOptionalDisclosureOpenMessageTrack({
     labeled,
+    summary,
     summaryNode,
     guidanceNode,
     message,
   })
   if (!messageTrack) return null
   return (
-    <FieldMessageRegion size={presentationSize}>
-      <div className="min-w-0 max-w-full">{messageTrack}</div>
+    <FieldMessageRegion size={presentationSize} spacing="rhythm">
+      <div
+        className={cn('min-w-0 max-w-full', fieldAnatomyStackVariants({ size: presentationSize }))}
+      >
+        {messageTrack}
+      </div>
     </FieldMessageRegion>
   )
 }
@@ -436,6 +464,7 @@ function OpenOptionalFieldDisclosure({
   removeAction,
   inAnatomyRow,
   labeled,
+  summary,
   hint,
   error,
   message,
@@ -453,6 +482,7 @@ function OpenOptionalFieldDisclosure({
   removeAction: 'clear'
   inAnatomyRow: boolean
   labeled: boolean
+  summary?: string
   hint?: string
   error?: string
   message?: ReactNode
@@ -484,6 +514,7 @@ function OpenOptionalFieldDisclosure({
     <OptionalDisclosureSourcePreview
       id={sourcePreview ? `${controlId}-source-preview` : undefined}
       preview={sourcePreview}
+      size={presentationSize}
     />
   )
   const control = (
@@ -498,6 +529,7 @@ function OpenOptionalFieldDisclosure({
     <OpenDisclosureMessageRegion
       presentationSize={presentationSize}
       labeled={labeled}
+      summary={summary}
       summaryNode={summaryNode}
       guidanceNode={guidanceNode}
       message={message}
@@ -512,6 +544,7 @@ function OpenOptionalFieldDisclosure({
         control={control}
         message={composeOptionalDisclosureOpenMessageTrack({
           labeled,
+          summary,
           summaryNode,
           guidanceNode,
           message,
@@ -557,7 +590,7 @@ export function OptionalFieldDisclosure({
   const actionSize = controlSize ?? size
   const summaryId = `${controlId}-summary`
   const inAnatomyRow = useFieldRowParticipation()
-  const summaryNode = <DisclosureSummary id={summaryId} summary={summary} />
+  const summaryNode = <DisclosureSummary id={summaryId} summary={summary} size={presentationSize} />
   const addButton = (
     <DisclosureAddButton
       controlId={controlId}
@@ -598,6 +631,7 @@ export function OptionalFieldDisclosure({
       removeAction={removeAction}
       inAnatomyRow={inAnatomyRow}
       labeled={labeled}
+      summary={summary}
       hint={hint}
       error={error}
       message={message}

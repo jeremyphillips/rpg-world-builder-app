@@ -5,11 +5,17 @@ import type { FieldSize } from './field.client'
 import {
   fieldControlRegionClasses,
   fieldLabelRegionVariants,
+  fieldMessageRegionRhythmClasses,
   fieldMessageRegionVariants,
 } from './field.variants'
 
 export interface FieldAnatomyRegionProps extends HTMLAttributes<HTMLDivElement> {
   size?: FieldSize
+  /**
+   * `anatomy` — region-owned control→message padding (`has-[*]:pt-*`).
+   * `rhythm` — no region padding; parent stack or row rhythm supplies spacing.
+   */
+  spacing?: 'anatomy' | 'rhythm'
   children?: ReactNode
 }
 
@@ -58,10 +64,11 @@ export function FieldControlRegion({
 /**
  * Message region of the flat three-region field anatomy.
  * Hosts derived meta, below-control hints, and validation errors.
- * Top padding applies only when the region has element children (`has-[*]`).
+ * With `spacing="anatomy"`, top padding applies when the region has element children (`has-[*]`).
  */
 export function FieldMessageRegion({
   size = 'md',
+  spacing = 'anatomy',
   className,
   children,
   ...props
@@ -69,7 +76,12 @@ export function FieldMessageRegion({
   return (
     <div
       data-field-message-region=""
-      className={cn(fieldMessageRegionVariants({ size }), className)}
+      className={cn(
+        spacing === 'rhythm'
+          ? fieldMessageRegionRhythmClasses
+          : fieldMessageRegionVariants({ size }),
+        className,
+      )}
       {...props}
     >
       {children}

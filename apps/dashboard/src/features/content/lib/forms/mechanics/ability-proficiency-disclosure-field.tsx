@@ -20,22 +20,22 @@ function contributionPhrase(input: {
   role: AbilitySourcePreviewRole
   bonusResolved: boolean
   bonus?: number
-}): { addLabel: string; addAccessibleName: string; message?: string } {
+}): { addLabel: string; addAccessibleName: string; hint?: string } {
   if (input.included) {
     if (input.bonusResolved && input.bonus !== undefined) {
       const signed = formatSignedModifier(input.bonus)
-      const message =
+      const hint =
         input.role === 'attack-bonus' ? `Adds ${signed} to attack rolls.` : `Adds ${signed} to DC.`
       return {
         addLabel: 'Proficiency bonus',
         addAccessibleName: 'Proficiency bonus',
-        message,
+        hint,
       }
     }
     return {
       addLabel: 'Proficiency bonus',
       addAccessibleName: 'Proficiency bonus',
-      message: 'Adds proficiency bonus once challenge rating is set.',
+      hint: 'Adds proficiency bonus once challenge rating is set.',
     }
   }
   if (input.bonusResolved && input.bonus !== undefined) {
@@ -84,7 +84,7 @@ export function AbilityProficiencyDisclosureField({
       removeLabel="Remove proficiency bonus"
       open={open}
       labeled={open}
-      hint={open ? copy.message : undefined}
+      hint={open ? copy.hint : undefined}
       onOpenChange={(next) =>
         setValue(name, next, { shouldDirty: true, shouldValidate: true, shouldTouch: true })
       }

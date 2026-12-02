@@ -17,6 +17,7 @@ import { useFieldDerivedMetaContext } from './field-derived-meta-context.client'
 import {
   fieldErrorTextVariants,
   fieldHintTypographyVariants,
+  fieldSupportingTypographyVariants,
   fieldLabelVariants,
   type FieldHintPosition,
   type FieldLabelPlacement,
@@ -339,6 +340,26 @@ export function FieldHintText({
   const size = sizeProp ?? context?.size ?? 'md'
   return (
     <span id={id} className={cn(fieldHintTypographyVariants({ size }), className)}>
+      {children}
+    </span>
+  )
+}
+
+export function FieldSupportingText({
+  id,
+  children,
+  size: sizeProp,
+  className,
+}: {
+  id: string
+  children: string
+  size?: FieldSize
+  className?: string
+}) {
+  const context = React.useContext(FieldContext)
+  const size = sizeProp ?? context?.size ?? 'md'
+  return (
+    <span id={id} className={cn(fieldSupportingTypographyVariants({ size }), className)}>
       {children}
     </span>
   )

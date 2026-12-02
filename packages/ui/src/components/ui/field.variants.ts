@@ -160,6 +160,16 @@ export const fieldMessageRegionVariants = cva(
   },
 )
 
+/**
+ * Message-region shell without control→message padding — parent
+ * {@link fieldAnatomyStackVariants} or anatomy-row rhythm owns vertical spacing
+ * (optional disclosure summaries, hoisted guidance stacks).
+ */
+export const fieldMessageRegionRhythmClasses = cn(
+  'min-w-0',
+  fieldAnatomyMessageRegionRowTrackClasses,
+)
+
 /** Control region — no intrinsic spacing; band sizing lives on the control band. */
 export const fieldControlRegionClasses = cn('min-w-0', fieldAnatomyControlRegionRowTrackClasses)
 
@@ -238,6 +248,21 @@ export const fieldHintTypographyVariants = cva('', {
       sm: 'text-style-field-hint-compact',
       md: 'text-style-field-hint',
       lg: 'text-style-field-hint',
+    },
+  },
+  defaultVariants: {
+    size: 'md',
+  },
+})
+
+/** Label-scale supporting copy — same px ladder as labels, normal weight and foreground. */
+export const fieldSupportingTypographyVariants = cva('', {
+  variants: {
+    size: {
+      xs: 'text-style-field-supporting-sm',
+      sm: 'text-style-field-supporting-sm',
+      md: 'text-style-field-supporting-md',
+      lg: 'text-style-field-supporting-lg',
     },
   },
   defaultVariants: {

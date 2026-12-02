@@ -238,6 +238,28 @@
   font-weight: var(--font-weight-field-label);
 }
 
+/** Label-scale message copy — same size ladder as field labels, normal weight. */
+@utility text-style-field-supporting-sm {
+  font-size: var(--text-fine-md);
+  line-height: 1;
+  font-weight: var(--font-weight-normal);
+  color: var(--foreground);
+}
+
+@utility text-style-field-supporting-md {
+  font-size: var(--text-md);
+  line-height: 1;
+  font-weight: var(--font-weight-normal);
+  color: var(--foreground);
+}
+
+@utility text-style-field-supporting-lg {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: var(--font-weight-normal);
+  color: var(--foreground);
+}
+
 /** Glue between inline sentence controls — field size band, normal weight (400). */
 @utility text-style-field-sentence-connector-sm {
   font-size: var(--text-xs);

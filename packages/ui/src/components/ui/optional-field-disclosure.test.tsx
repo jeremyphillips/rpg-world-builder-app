@@ -250,7 +250,7 @@ describe('OptionalFieldDisclosure', () => {
     )
   })
 
-  it('renders hoisted message content in the row message region when open', () => {
+  it('renders hoisted hint in the row message region when open', () => {
     const { container } = render(
       <FieldRowAnatomyProvider>
         <OptionalFieldDisclosure
@@ -264,7 +264,7 @@ describe('OptionalFieldDisclosure', () => {
           onOpenChange={vi.fn()}
           onRemove={vi.fn()}
           size="md"
-          message={<p id="note-field-hint">Disadvantage beyond normal range.</p>}
+          hint="Disadvantage beyond normal range."
         >
           <TextareaField
             id="note-field"
@@ -285,6 +285,29 @@ describe('OptionalFieldDisclosure', () => {
     const hint = screen.getByText('Disadvantage beyond normal range.')
     expect(hint.closest('[data-field-message-region]')).not.toBeNull()
     expect(hint.closest('[data-field-control-region]')).toBeNull()
+    expect(hint).toHaveAttribute('id', 'note-field-hint')
+    expect(hint).toHaveClass('text-style-field-hint')
+  })
+
+  it('omits the message region when labeled open disclosure has no track content', () => {
+    const { container } = render(
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open
+        labeled
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>,
+    )
+    expect(container.querySelector('[data-field-message-region]')).toBeNull()
   })
 
   it('uses comfortable default geometry for standalone collapsed add actions', () => {
@@ -371,6 +394,62 @@ describe('OptionalFieldDisclosure', () => {
     }
   })
 
+  it.each([
+    { label: 'collapsed', open: false },
+    { label: 'open', open: true },
+  ])('renders labeled summary at sm scale when $label', ({ open }) => {
+    render(
+      <OptionalFieldDisclosure
+        controlId="movement"
+        fieldLabel="Movement"
+        addLabel="Override movement"
+        addAccessibleName="Override movement"
+        removeLabel="Clear override"
+        removeAccessibleName="Clear override"
+        open={open}
+        labeled
+        summary="Inherits · Walk 20 ft."
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="sm"
+      >
+        {open ? <p>Movement controls</p> : null}
+      </OptionalFieldDisclosure>,
+    )
+
+    const leading = screen.getByText('Inherits ·', { exact: false })
+    const summaryLine = leading.closest('p')
+    expect(summaryLine).toHaveClass('text-style-field-supporting-sm')
+  })
+
+  it('uses rhythm spacing on the row summary message region without anatomy padding', () => {
+    const { container } = render(
+      <FieldRowAnatomyProvider>
+        <OptionalFieldDisclosure
+          controlId="movement"
+          fieldLabel="Movement"
+          addLabel="Override movement"
+          addAccessibleName="Override movement"
+          removeLabel="Clear override"
+          removeAccessibleName="Clear override"
+          open={false}
+          labeled
+          summary="Inherits · Walk 30 ft."
+          onOpenChange={vi.fn()}
+          onRemove={vi.fn()}
+          size="md"
+        >
+          {null}
+        </OptionalFieldDisclosure>
+      </FieldRowAnatomyProvider>,
+    )
+
+    const messageRegion = container.querySelector('[data-field-message-region]')
+    expect(messageRegion).not.toBeNull()
+    expect(messageRegion).not.toHaveClass('has-[*]:pt-1.5')
+    expect(messageRegion).toHaveClass('in-data-[field-row-participant]:row-start-3')
+  })
+
   it('renders labeled summary segments at md scale instead of caption', () => {
     render(
       <OptionalFieldDisclosure
@@ -392,12 +471,12 @@ describe('OptionalFieldDisclosure', () => {
     )
 
     const leading = screen.getByText('Inherits ·', { exact: false })
-    expect(leading).toHaveClass('text-muted-foreground', 'font-normal')
-    expect(leading.className).toMatch(/text-\[length:var\(--text-md\)\]/)
+    expect(leading).toHaveClass('text-muted-foreground')
+    const summaryLine = leading.closest('p')
+    expect(summaryLine).toHaveClass('text-style-field-supporting-md')
 
     const value = screen.getByText('Walk 30 ft.')
-    expect(value).toHaveClass('text-foreground', 'font-normal')
-    expect(value.className).toMatch(/text-\[length:var\(--text-md\)\]/)
+    expect(value).toHaveClass('text-foreground')
     expect(value).not.toHaveClass('text-style-caption')
 
     expect(screen.getByRole('button', { name: 'Override movement' })).toHaveClass(
@@ -431,7 +510,7 @@ describe('OptionalFieldDisclosure', () => {
     expect(headerRow).toContainElement(
       screen.getByRole('button', { name: 'Clear Damage override' }),
     )
-    expect(screen.getByText('1d8 slashing')).toHaveClass('font-normal')
+    expect(screen.getByText('1d8 slashing')).toHaveClass('text-foreground')
     expect(screen.getByText('Inherits ·', { exact: false })).toHaveClass('text-muted-foreground')
   })
 
@@ -531,11 +610,11 @@ describe('OptionalFieldDisclosure', () => {
 
     const sourceLabel = screen.getByText('Weapon base damage:')
     expect(sourceLabel).toHaveClass('text-muted-foreground')
-    expect(sourceLabel.className).toMatch(/text-\[length:var\(--text-md\)\]/)
+    const sourceLine = sourceLabel.closest('p')
+    expect(sourceLine).toHaveClass('text-style-field-supporting-md')
 
     const sourceValue = screen.getByText('1d8 slashing')
-    expect(sourceValue).toHaveClass('text-foreground', 'font-normal')
-    expect(sourceValue.className).toMatch(/text-\[length:var\(--text-md\)\]/)
+    expect(sourceValue).toHaveClass('text-foreground')
     expect(screen.getByText('Damage controls')).toBeInTheDocument()
 
     rerender(

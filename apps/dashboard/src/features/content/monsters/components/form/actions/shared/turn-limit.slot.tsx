@@ -3,6 +3,7 @@ import {
   optionalDisclosureShellProps,
   resolveOptionalDisclosureActions,
   useFieldControlSize,
+  useFieldPresentationSize,
 } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
@@ -13,6 +14,7 @@ import {
 import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/monster-form-write-options'
 
 export function MonsterActionTurnLimitControl({ name }: { name: string }) {
+  const presentationSize = useFieldPresentationSize()
   const controlSize = useFieldControlSize()
   const { setValue } = useFormContext()
   const enabled = useWatch({ name }) === true
@@ -32,7 +34,8 @@ export function MonsterActionTurnLimitControl({ name }: { name: string }) {
         if (next) setValue(name as never, true as never, MONSTER_FORM_WRITE_OPTIONS)
       }}
       onRemove={() => setValue(name as never, undefined as never, MONSTER_FORM_WRITE_OPTIONS)}
-      size={controlSize}
+      size={presentationSize}
+      controlSize={controlSize}
     >
       <Text as="p" variant="caption">
         {MONSTER_TURN_LIMIT_OPTION_LABEL}

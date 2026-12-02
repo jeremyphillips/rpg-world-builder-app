@@ -232,25 +232,56 @@ Named `kind: 'array'` section headers default to **field** presentation (`text-s
 
 ### Comfortable field label + hint (`size` md / lg)
 
-| Role                        | Utility                     | px  |
-| --------------------------- | --------------------------- | --- |
-| Field label (`size` md)     | `text-style-field-label-md` | 15  |
-| Field label (`size` lg)     | `text-style-field-label-lg` | 16  |
-| Field hint (`size` md / lg) | `text-style-field-hint`     | 14  |
+| Role                         | Utility                          | px  | Weight   | Color      |
+| ---------------------------- | -------------------------------- | --- | -------- | ---------- |
+| Field label (`size` md)      | `text-style-field-label-md`      | 15  | semibold | foreground |
+| Field label (`size` lg)      | `text-style-field-label-lg`      | 16  | semibold | foreground |
+| Field hint (`size` md / lg)  | `text-style-field-hint`          | 14  | normal   | muted      |
+| Field supporting (`size` md) | `text-style-field-supporting-md` | 15  | normal   | foreground |
+| Field supporting (`size` lg) | `text-style-field-supporting-lg` | 16  | normal   | foreground |
 
 Field-scale header hints resolve through `fieldHintTypographyVariants({ size })`, not section
 `rhythm`.
 
+### Field supporting copy (`text-style-field-supporting-*`)
+
+Label-scale **message** copy — summaries, optional-disclosure inherited lines, and custom
+`message` track content — uses the **same font-size ladder as field labels** with **normal**
+weight and **foreground** color. It is not a third size tier between label and hint.
+
+| `FieldSize` | Utility                          | px  | Weight | Color      | Component                                                  |
+| ----------- | -------------------------------- | --- | ------ | ---------- | ---------------------------------------------------------- |
+| `xs` / `sm` | `text-style-field-supporting-sm` | 13  | normal | foreground | `FieldSupportingText`, `fieldSupportingTypographyVariants` |
+| `md`        | `text-style-field-supporting-md` | 15  | normal | foreground | same                                                       |
+| `lg`        | `text-style-field-supporting-lg` | 16  | normal | foreground | same                                                       |
+
+**Contrast:**
+
+| Role       | Size vs label                        | Weight vs label | Color vs label |
+| ---------- | ------------------------------------ | --------------- | -------------- |
+| Label      | (baseline)                           | semibold (600)  | foreground     |
+| Supporting | **same px ladder**                   | normal (400)    | foreground     |
+| Hint       | **smaller** (14px md / 12px compact) | normal          | **muted**      |
+
+`OptionalDisclosureInheritedLine` composes supporting scale for the line; split summaries use
+`text-muted-foreground` on the leading span only and `text-foreground` on the value — both at
+label size, normal weight. Field guidance while a disclosure is open stays on `FieldHintText` /
+`text-style-field-hint*`, not supporting utilities.
+
+Do not use `Text` `caption` or `supporting` for field message-track guidance — see
+[forms.md](./forms.md#message-track-semantics).
+
 ### Compact form heading pairs (`rhythm: compact` or `size` sm / xs)
 
-| Role                         | Utility                                           | px  |
-| ---------------------------- | ------------------------------------------------- | --- |
-| Field label (`size` sm / xs) | `text-style-field-label-sm`                       | 13  |
-| Field hint (`size` sm / xs)  | `text-style-field-hint-compact`                   | 12  |
-| Section legend               | `text-style-field-legend-compact`                 | 18  |
-| Section hint                 | `text-style-field-section-description-compact`    | 15  |
-| Subsection legend            | `text-style-field-legend-sub-compact`             | 15  |
-| Subsection hint              | `text-style-field-subsection-description-compact` | 13  |
+| Role                              | Utility                                           | px  | Weight   | Color      |
+| --------------------------------- | ------------------------------------------------- | --- | -------- | ---------- |
+| Field label (`size` sm / xs)      | `text-style-field-label-sm`                       | 13  | semibold | foreground |
+| Field supporting (`size` sm / xs) | `text-style-field-supporting-sm`                  | 13  | normal   | foreground |
+| Field hint (`size` sm / xs)       | `text-style-field-hint-compact`                   | 12  | normal   | muted      |
+| Section legend                    | `text-style-field-legend-compact`                 | 18  | heading  | foreground |
+| Section hint                      | `text-style-field-section-description-compact`    | 15  | normal   | muted      |
+| Subsection legend                 | `text-style-field-legend-sub-compact`             | 15  | heading  | foreground |
+| Subsection hint                   | `text-style-field-subsection-description-compact` | 13  | normal   | muted      |
 
 ## Heading size tokens
 

@@ -122,7 +122,11 @@ function OptionalDisclosureOpenGroupBody({
 
   return (
     <div className={fieldAnatomyStackVariants({ size: groupSize })}>
-      <OptionalDisclosureSourcePreview id={`${controlId}-source-preview`} preview={sourcePreview} />
+      <OptionalDisclosureSourcePreview
+        id={`${controlId}-source-preview`}
+        preview={sourcePreview}
+        size={groupSize}
+      />
       <div className={cn(fieldStackRhythmVariants({ rhythm: groupRhythm }), 'min-w-0')}>
         {children}
       </div>
