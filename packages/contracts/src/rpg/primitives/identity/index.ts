@@ -8,8 +8,3 @@ export {
   type ResolvedDisplayNameInput,
   ResolvedDisplayNameInputError,
 } from './resolved-display-name'
-export {
-  identityResolved,
-  isResolvedIdentity,
-  type IdentityResolution,
-} from './identity-resolution'
