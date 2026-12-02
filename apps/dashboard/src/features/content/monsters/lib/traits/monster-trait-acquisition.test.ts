@@ -15,6 +15,7 @@ import {
   monsterTraitAcquisitionDropdownItems,
   parseMonsterTraitAcquisitionId,
 } from './monster-trait-acquisition'
+import { CREATURE_TRAIT_SAVE_ITEM_ID } from '../../../lib/creature-traits/creature-trait-add-menu'
 import { CREATURE_TRAIT_CUSTOM_DESCRIPTION } from '../../../lib/creature-traits/creature-trait-custom-description'
 
 describe('monsterTraitAcquisitionDropdownItems', () => {
@@ -38,14 +39,27 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
         groupId: entry.group,
       })
     }
-    expect(items.at(-1)).toMatchObject({
+    expect(items.at(-2)).toMatchObject({
       id: 'custom',
       label: 'Custom trait',
       groupId: 'general',
       metadata: CREATURE_TRAIT_CUSTOM_DESCRIPTION,
     })
+    expect(items.at(-1)).toMatchObject({
+      id: CREATURE_TRAIT_SAVE_ITEM_ID,
+      label: 'Saving throw',
+      groupId: 'general',
+    })
     const labels = items.filter((item) => item.groupId === 'movement').map((item) => item.label)
     expect(labels).toEqual([...labels].sort((left, right) => left.localeCompare(right)))
+  })
+
+  it('exposes create:save acquisition and parses it', () => {
+    expect(items.find((item) => item.id === CREATURE_TRAIT_SAVE_ITEM_ID)).toMatchObject({
+      label: 'Saving throw',
+      groupId: 'general',
+    })
+    expect(parseMonsterTraitAcquisitionId(CREATURE_TRAIT_SAVE_ITEM_ID)).toEqual({ type: 'save' })
   })
 
   it('disables a preset that is already on the monster', () => {

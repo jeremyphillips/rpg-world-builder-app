@@ -13,7 +13,10 @@ import {
 import { MONSTER_TEST_INPUT } from '../../monster/test-fixtures'
 import { SPECIAL_ACTION_RULES_TEXT_MESSAGE } from '../../monster/action/save-refinements'
 import { CONTENT_TRAIT_KINDS, contentTraitKindSchema } from '../grants/grants'
-import { HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE } from '../grants/save-content-trait-refinements'
+import {
+  HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE,
+  SPECIES_SAVE_DC_REFERENCE_MESSAGE,
+} from '../grants/save-content-trait-refinements'
 import { createSpeciesInputSchema } from '../../species'
 
 const save = {
@@ -133,6 +136,56 @@ describe('contentTraitSchema save kind', () => {
     })
     expect(speciesWithHeritageSave.success).toBe(false)
     expect(issueMessages(speciesWithHeritageSave)).toContain(HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE)
+  })
+
+  it('rejects species save traits with shared or caster dc references', () => {
+    const baseResolution = {
+      selectionMode: 'targets' as const,
+      target: { count: 1, kind: 'creature' as const, proximity: { kind: 'reach' as const } },
+      method: {
+        kind: 'saving-throw' as const,
+        ability: 'wis' as const,
+        dcSource: {
+          kind: 'ability' as const,
+          reference: { kind: 'shared' as const, entryId: 'spellcasting' },
+          proficient: true,
+        },
+      },
+      effects: [],
+      outcomes: [
+        { result: 'failed-save' as const, effects: [] },
+        { result: 'successful-save' as const, effects: [] },
+      ],
+    }
+    const shared = createSpeciesInputSchema.safeParse({
+      slug: 'test-folk',
+      name: 'Test Folk',
+      creatureType: 'humanoid',
+      sizes: ['medium'],
+      movement: { walk: 30 },
+      traits: [{ kind: 'save', id: 'glare', name: 'Glare', resolution: baseResolution }],
+    })
+    expect(shared.success).toBe(false)
+    expect(issueMessages(shared)).toContain(SPECIES_SAVE_DC_REFERENCE_MESSAGE)
+
+    expect(
+      contentTraitSchema.safeParse({
+        kind: 'save',
+        id: 'glare',
+        name: 'Glare',
+        resolution: {
+          ...baseResolution,
+          method: {
+            ...baseResolution.method,
+            dcSource: {
+              kind: 'ability' as const,
+              reference: { kind: 'caster' as const },
+              proficient: true,
+            },
+          },
+        },
+      }).success,
+    ).toBe(false)
   })
 
   it('accepts every CONTENT_TRAIT_KINDS member', () => {

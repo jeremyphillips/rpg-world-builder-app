@@ -6,10 +6,7 @@ import {
   saveMethodDcSourceSchema,
   type SaveMethodDcSource,
 } from '../../content/lib/saving-throw/schema'
-import {
-  spellcastingProfileIndex,
-  type SpellCastingSections,
-} from '../../content/monster/spell-casting-source'
+import { spellcastingProfileIndex } from '../../content/monster/spell-casting-source'
 import type { Ability } from '../../vocab/ability'
 import { getAbilityCompactLabel } from '../../vocab/ability'
 import { getTermCompactLabel } from '../../vocab/types'

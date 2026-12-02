@@ -111,6 +111,37 @@ describe.runIf(Boolean(creds))('monster form validation proxy browser', () => {
       { timeout: FORM_VALIDATION_FOCUS_BUDGET_MS },
     )
   }, 180_000)
+
+  /**
+   * Save-trait smoke: traits acquisition still exposes Death Burst on a live monster edit route.
+   * Deeper save authoring/preview is covered by jsdom integration tests (death burst + kind:save).
+   */
+  it('monster edit traits menu lists death burst acquisition', async () => {
+    await seedAgentSession()
+
+    const meResponse = await page.request.get(`${PROXY_ORIGIN}/api/auth/me`)
+    expect(meResponse.ok()).toBe(true)
+    const meBody = (await meResponse.json()) as {
+      user?: { lastSelectedCampaignId?: string }
+    }
+    const campaignId = meBody.user?.lastSelectedCampaignId
+    expect(campaignId, 'agent user needs lastSelectedCampaignId').toBeTruthy()
+
+    const editUrl = `${PROXY_ORIGIN}/app/campaigns/${campaignId}/monsters/${encodeURIComponent(SWARM_MONSTER_ID)}/edit`
+    await page.goto(editUrl, { waitUntil: 'networkidle', timeout: 90_000 })
+
+    const traitsTab = page.getByRole('tab', { name: /traits/i })
+    await traitsTab.waitFor({ state: 'visible', timeout: 60_000 })
+    await traitsTab.click()
+
+    const addButton = page.getByRole('button', { name: /^add$/i })
+    await addButton.waitFor({ state: 'visible', timeout: 30_000 })
+    await addButton.click()
+
+    const deathBurst = page.getByRole('menuitem', { name: /death burst/i })
+    await deathBurst.waitFor({ state: 'visible', timeout: 30_000 })
+    expect(await deathBurst.count()).toBeGreaterThan(0)
+  }, 180_000)
 })
 
 /** Matches UI pilot reveal budget used in route integration tests. */

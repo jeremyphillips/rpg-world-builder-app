@@ -2,6 +2,7 @@ import type { ParsedDraftConfig } from './preset-family-types'
 
 export type AcquisitionDraftTarget =
   | { definition: 'monster-action'; kind: string }
+  | { definition: 'content-trait'; kind: string }
   | { definition: 'trait-template'; templateId: string }
   | { definition: 'monster-trait'; definitionId: string }
 
@@ -26,6 +27,9 @@ export class AcquisitionSelection {
       base.recognizedPresetId = this.payload.recognizedPresetId
     }
     if (this.payload.target.definition === 'monster-action') {
+      return { ...base, kind: this.payload.target.kind, ...this.payload.draftConfig }
+    }
+    if (this.payload.target.definition === 'content-trait') {
       return { ...base, kind: this.payload.target.kind, ...this.payload.draftConfig }
     }
     if (this.payload.target.definition === 'trait-template') {

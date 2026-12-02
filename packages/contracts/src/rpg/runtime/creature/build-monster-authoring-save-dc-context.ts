@@ -1,4 +1,4 @@
-import type { MonsterAction } from '../../content/monster/action'
+import type { MonsterActionSectionBody } from '../../content/monster/action-section-access'
 import type { Ability } from '../../vocab/ability'
 import { proficiencyBonusForChallengeRating } from '../../vocab/challenge-rating'
 import type { SaveDcContext } from './resolve-save-dc'
@@ -7,10 +7,10 @@ import type { SaveDcContext } from './resolve-save-dc'
 export function buildMonsterAuthoringSaveDcContext(input: {
   abilityScores?: Readonly<Partial<Record<Ability, number>>>
   challengeRating?: unknown
-  actions?: readonly MonsterAction[]
-  bonusActions?: readonly MonsterAction[]
-  reactions?: readonly MonsterAction[]
-  legendaryActions?: readonly MonsterAction[]
+  actions?: MonsterActionSectionBody['actions']
+  bonusActions?: MonsterActionSectionBody['bonusActions']
+  reactions?: MonsterActionSectionBody['reactions']
+  legendaryActions?: MonsterActionSectionBody['legendaryActions']
 }): SaveDcContext {
   return {
     abilityScores: input.abilityScores,

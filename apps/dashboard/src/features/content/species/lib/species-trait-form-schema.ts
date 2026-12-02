@@ -51,7 +51,6 @@ function traitRowObjectSchema<Kind extends z.ZodType>(kindSchema: Kind) {
       })
       .optional(),
     resolution: z.record(z.string(), z.unknown()).optional(),
-    details: z.string().optional(),
     grants: z.array(grantRowFormSchema),
   })
 }

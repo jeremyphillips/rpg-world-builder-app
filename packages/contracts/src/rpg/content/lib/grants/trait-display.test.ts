@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import '../../mechanical-definition-registrations'
+import { resolutionEffectIdSchema } from '../resolution/schema'
 import { contentTraitSchema, grantContentTraitSchema } from './grants'
 import { renderTraitFacingBlocksHtml, resolveTraitFacing } from './trait-display'
 import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
@@ -84,6 +85,7 @@ describe('resolveTraitFacing (species host)', () => {
   })
 
   it('previews save traits with symbolic DC on the species host', () => {
+    const effectId = resolutionEffectIdSchema.parse('d1')
     const resolution = {
       selectionMode: 'targets' as const,
       target: { count: 1, kind: 'creature' as const, proximity: { kind: 'reach' as const } },
@@ -98,7 +100,7 @@ describe('resolveTraitFacing (species host)', () => {
       },
       effects: [
         {
-          id: 'd1',
+          id: effectId,
           kind: 'damage' as const,
           roll: { dice: { count: 1, faces: 6 } },
           damageType: 'fire' as const,
@@ -107,21 +109,21 @@ describe('resolveTraitFacing (species host)', () => {
       outcomes: [
         {
           result: 'failed-save' as const,
-          effects: [{ kind: 'effect-reference' as const, effectId: 'd1', amount: 'full' as const }],
+          effects: [{ kind: 'effect-reference' as const, effectId, amount: 'full' as const }],
         },
         {
           result: 'successful-save' as const,
-          effects: [{ kind: 'effect-reference' as const, effectId: 'd1', amount: 'half' as const }],
+          effects: [{ kind: 'effect-reference' as const, effectId, amount: 'half' as const }],
         },
       ],
     }
     const facing = resolveTraitFacing(
-      {
+      contentTraitSchema.parse({
         kind: 'save',
         id: 'breath',
         name: 'Breath',
         resolution,
-      },
+      }),
       speciesHost,
     )
     expect(facing.status).toBe('ready')

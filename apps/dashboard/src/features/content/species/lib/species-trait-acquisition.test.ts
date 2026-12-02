@@ -7,6 +7,7 @@ import {
 } from '@/features/vocabulary'
 import { DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE, SENSE_SET_ID } from '@rpg/contracts'
 
+import { CREATURE_TRAIT_SAVE_ITEM_ID } from '../../lib/creature-traits/creature-trait-add-menu'
 import {
   parseSpeciesTraitAcquisitionId,
   SPECIES_SENSE_MISSING_DESCRIPTION_MESSAGE,
@@ -44,6 +45,20 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
     expect(darkvision?.disabled).toBe(true)
     expect(darkvision?.disabledReason).toBe(DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE)
     expect(darkvision?.groupId).toBe('senses')
+  })
+
+  it('exposes create:save acquisition and parses it', () => {
+    const items = speciesTraitAcquisitionDropdownItems({
+      rulesetId: 'srd-cc-5.2.1',
+      traits: [],
+      senseVocabulary: seedSenseVocabulary,
+      senseVocabularyStatus: 'ready',
+    })
+    expect(items.find((item) => item.id === CREATURE_TRAIT_SAVE_ITEM_ID)).toMatchObject({
+      label: 'Saving throw',
+      groupId: 'custom',
+    })
+    expect(parseSpeciesTraitAcquisitionId(CREATURE_TRAIT_SAVE_ITEM_ID)).toEqual({ type: 'save' })
   })
 
   it('exposes template and custom descriptions', () => {

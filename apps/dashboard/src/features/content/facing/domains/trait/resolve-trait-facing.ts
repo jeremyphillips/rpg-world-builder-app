@@ -1,6 +1,7 @@
 import {
   buildMonsterAuthoringSaveDcContext,
   formatMonsterStatBlockSubject,
+  type MonsterActionSectionBody,
   mergeCreatureTraitTemplateConfig,
   parseMonsterPresetTraitDraftForFormat,
   parseMonsterPresetTraitForFormat,
@@ -27,20 +28,20 @@ function speciesTraitFacingHost(): TraitFacingHost {
   return { host: 'species' }
 }
 
+type MonsterTraitFacingSaveDcSlice = {
+  abilityScores?: MonsterFormValues['abilityScores']
+  challengeRating?: MonsterFormValues['challengeRating']
+  actions?: MonsterActionSectionBody['actions']
+  bonusActions?: MonsterActionSectionBody['bonusActions']
+  reactions?: MonsterActionSectionBody['reactions']
+  legendaryActions?: MonsterActionSectionBody['legendaryActions']
+}
+
 export type MonsterTraitFacingValues = Pick<
   MonsterFormValues,
-  | 'name'
-  | 'lair'
-  | 'forms'
-  | 'movement'
-  | 'movementAlternative'
-  | 'abilityScores'
-  | 'challengeRating'
-  | 'actions'
-  | 'bonusActions'
-  | 'reactions'
-  | 'legendaryActions'
->
+  'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'
+> &
+  MonsterTraitFacingSaveDcSlice
 
 /** Monster body fields required for trait facing and save DC context. */
 export function monsterTraitFacingValuesFromMonster(monster: Monster): MonsterTraitFacingValues {
@@ -94,7 +95,7 @@ function resolveMonsterSaveTraitDraftFacing(input: {
     name: input.row.name ?? '',
     resolution: input.row.resolution,
     details: input.row.details,
-  } satisfies ContentTrait
+  } as ContentTrait
   return resolveTraitFacing(trait, monsterTraitFacingHost(input))
 }
 

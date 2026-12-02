@@ -91,7 +91,7 @@ describe('speciesFormDef round-trips', () => {
     const input = speciesFormDef.toInput(formValues)
     const firstOption = input.heritage?.options[0]
     const defaultGrants =
-      firstOption && firstOption.kind !== 'template'
+      firstOption && (firstOption.kind === 'grant' || firstOption.kind === 'custom')
         ? (firstOption.grantGroups?.[0]?.grants ?? [])
         : []
     expect(

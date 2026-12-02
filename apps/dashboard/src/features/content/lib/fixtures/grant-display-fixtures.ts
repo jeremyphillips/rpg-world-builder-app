@@ -17,7 +17,7 @@ import { STORY_RULESET_ID } from './constants'
 /** Catalog Wood Elf heritage option grant groups from the Elf species seed. */
 export function getCatalogWoodElfHeritageGrantGroups(): GrantGroup[] {
   const woodElf = getCatalogWoodElfHeritageOption()
-  if (woodElf.kind === 'template') return []
+  if (woodElf.kind === 'template' || woodElf.kind === 'save') return []
   return woodElf.grantGroups ?? []
 }
 
@@ -50,14 +50,14 @@ export function getCatalogDruidDruidicFeature() {
 /** Catalog Drow heritage option grant groups from the Elf species seed. */
 export function getCatalogDrowHeritageGrantGroups(): GrantGroup[] {
   const drow = getCatalogDrowHeritageOption()
-  if (drow.kind === 'template') return []
+  if (drow.kind === 'template' || drow.kind === 'save') return []
   return drow.grantGroups ?? []
 }
 
 /** Catalog Black Dragon heritage option grant groups from the Dragonborn species seed. */
 export function getCatalogBlackDragonHeritageGrantGroups(): GrantGroup[] {
   const blackDragon = getCatalogBlackDragonHeritageOption()
-  if (blackDragon.kind === 'template') return []
+  if (blackDragon.kind === 'template' || blackDragon.kind === 'save') return []
   return blackDragon.grantGroups ?? []
 }
 

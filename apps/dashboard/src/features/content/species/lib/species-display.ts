@@ -160,7 +160,7 @@ function mapHeritageOptionToDetailItem(
 ): SpeciesDetailItem {
   const { title, bodyHtml } = facingTitleAndBody(trait)
   const summaryModel = buildGrantSummaryModel(
-    trait.kind === 'template' ? undefined : trait.grantGroups,
+    trait.kind === 'grant' || trait.kind === 'custom' ? trait.grantGroups : undefined,
     vocabulary,
     {
       parentLevel: 1,

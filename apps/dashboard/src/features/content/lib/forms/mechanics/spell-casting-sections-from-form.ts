@@ -13,6 +13,13 @@ export function spellCastingSectionsFromFormValues(
     actions: values.actions,
     bonusActions: values.bonusActions,
     reactions: values.reactions,
-    ...(block ? { legendaryActions: mergeLegendaryActionsBlock(block, block.actions ?? []) } : {}),
+    ...(block
+      ? {
+          legendaryActions: mergeLegendaryActionsBlock(
+            block,
+            (block.actions ?? []) as Parameters<typeof mergeLegendaryActionsBlock>[1],
+          ) as SpellCastingSections['legendaryActions'],
+        }
+      : {}),
   }
 }

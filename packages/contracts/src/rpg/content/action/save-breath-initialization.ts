@@ -5,10 +5,14 @@ import type { EffectEnd } from '../../primitives/mechanics/effect-end'
 import type { OrderedConditionEffect } from '../../primitives/mechanics/ordered-effect'
 import type { Ability } from '../../vocab/ability'
 import type { DamageTypeId } from '../../vocab/damage/vocabulary'
-import type { EffectResolution, ResolutionEffectId } from '../lib/resolution/schema'
+import type {
+  EffectResolution,
+  ResolutionEffectId,
+  SavingThrowResolution,
+} from '../lib/resolution/schema'
 import {
   RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
-  effectResolutionSchema,
+  savingThrowResolutionSchema,
 } from '../lib/resolution/schema'
 import type { SaveMethodDcSource } from '../lib/saving-throw/schema'
 import type { RepeatSave } from '../lib/resolution/repeat-save'
@@ -390,7 +394,7 @@ const BREATH_PRESET_CONFIG: Record<BreathPresetId, BreathPresetDeclarativeRow> =
 function buildDeclarativeBreathResolution(
   row: BreathPresetDeclarativeRow,
   options?: { dcSource?: SaveMethodDcSource },
-): EffectResolution {
+): SavingThrowResolution {
   const dcSource = options?.dcSource ?? DEFAULT_BREATH_DC_SOURCE
   const base = {
     selectionMode: DEFAULT_SELECTION_MODE,
@@ -418,7 +422,7 @@ function buildDeclarativeBreathResolution(
           },
         ]
       : envelope.outcomes
-    return effectResolutionSchema.parse({
+    return savingThrowResolutionSchema.parse({
       ...base,
       effects: envelope.effects,
       outcomes,
@@ -427,7 +431,7 @@ function buildDeclarativeBreathResolution(
 
   const occupantRequirements = row.kind === 'rider' ? row.occupantRequirements : undefined
 
-  return effectResolutionSchema.parse({
+  return savingThrowResolutionSchema.parse({
     ...base,
     ...(occupantRequirements?.length ? { occupantRequirements } : {}),
     effects: [],
@@ -439,7 +443,7 @@ function buildDeclarativeBreathResolution(
 export function buildBreathPresetResolution(
   presetId: BreathPresetId,
   options?: { dcSource?: SaveMethodDcSource },
-): EffectResolution {
+): SavingThrowResolution {
   const row = BREATH_PRESET_CONFIG[presetId]
   if (!row) {
     throw new Error(`Unknown breath preset id: ${presetId}`)

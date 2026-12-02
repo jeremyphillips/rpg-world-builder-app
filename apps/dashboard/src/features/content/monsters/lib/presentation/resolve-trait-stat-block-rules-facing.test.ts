@@ -9,6 +9,9 @@ const monsterHost = {
   movement: [{ mode: 'walk' as const, feet: 30 as const }],
   abilityScores: { con: 20, str: 10, dex: 20, int: 10, wis: 10, cha: 10 },
   challengeRating: '10' as const,
+  actions: [],
+  bonusActions: [],
+  reactions: [],
 }
 
 describe('resolveTraitStatBlockRulesFacingForFormRow', () => {

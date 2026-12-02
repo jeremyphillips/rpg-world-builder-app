@@ -45,7 +45,7 @@ function selectionPhrase(resolution: SavingThrowResolution): string {
 
 export function formatSaveContentTraitRulesProse(input: {
   resolution: SavingThrowResolution
-  abilityScores: Record<Ability, number>
+  abilityScores: Readonly<Partial<Record<Ability, number>>>
   proficiencyBonus: number | undefined
   spellcastingAbilityScore?: number
   spellcastingSections?: SpellCastingSections
@@ -86,7 +86,7 @@ export function formatSaveContentTraitRulesText(input: {
   return joinStatBlockProseParagraph(
     formatSaveContentTraitRulesProse({
       resolution: input.resolution,
-      abilityScores: input.context.abilityScores,
+      abilityScores: input.context.abilityScores ?? {},
       proficiencyBonus: input.context.proficiencyBonus,
       spellcastingAbilityScore: input.context.spellcastingAbilityScore,
       spellcastingSections: input.context.spellcastingSections,

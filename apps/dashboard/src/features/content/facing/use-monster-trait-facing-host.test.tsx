@@ -69,7 +69,9 @@ describe('useMonsterTraitFacingHost', () => {
       () => useMonsterTraitFacingHost({ fieldName: 'traits', selectedIndex: 0 }),
       { wrapper: wrapperWithHost },
     )
-    expect(result.current?.monster).toMatchObject({
+    expect(result.current?.domain).toBe('trait')
+    if (result.current?.domain !== 'trait' || result.current.hostId !== 'monster-traits') return
+    expect(result.current.monster).toMatchObject({
       abilityScores: { dex: 20, con: 10, str: 10, int: 10, wis: 10, cha: 10 },
       challengeRating: '10',
     })
@@ -95,13 +97,15 @@ describe('useMonsterTraitFacingHost', () => {
       () => useMonsterTraitFacingHost({ fieldName: 'traits', selectedIndex: 0 }),
       { wrapper: ReactiveWrapper },
     )
-    expect(result.current?.monster?.abilityScores?.dex).toBe(10)
-    expect(result.current?.monster?.challengeRating).toBe('0')
+    expect(result.current?.domain).toBe('trait')
+    if (result.current?.domain !== 'trait' || result.current.hostId !== 'monster-traits') return
+    expect(result.current.monster.abilityScores?.dex).toBe(10)
+    expect(result.current.monster.challengeRating).toBe('0')
     act(() => {
       setValue?.('abilityScores.dex', 20)
       setValue?.('challengeRating', '10')
     })
-    expect(result.current?.monster).toMatchObject({
+    expect(result.current.monster).toMatchObject({
       abilityScores: expect.objectContaining({ dex: 20 }),
       challengeRating: '10',
     })

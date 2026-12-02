@@ -32,6 +32,12 @@ function cleanupRowDcSource(
     return { next: row, clearPaths: [], changed: false }
   }
 
+  const resolution = isPlainRecord(row.resolution) ? row.resolution : undefined
+  const method = resolution && isPlainRecord(resolution.method) ? resolution.method : undefined
+  if (!resolution || !method) {
+    return { next: row, clearPaths: [], changed: false }
+  }
+
   const prefix = `${rowPath}.resolution.method.dcSource`
   const clearPaths = inactiveSaveDcSourceClearPaths(source).map((key) => `${prefix}.${key}`)
   const hasInactive =
@@ -52,9 +58,9 @@ function cleanupRowDcSource(
     next: {
       ...row,
       resolution: {
-        ...row.resolution,
+        ...resolution,
         method: {
-          ...(row.resolution as Record<string, unknown>).method,
+          ...method,
           dcSource: nextSource,
         },
       },

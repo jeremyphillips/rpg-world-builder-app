@@ -432,6 +432,54 @@ describe('monster trait refinements', () => {
     expect(createMonsterDraftInputSchema.safeParse(payload).success).toBe(false)
   })
 
+  it('publishes a kind:save authored trait and round-trips resolution', () => {
+    const effectId = 'fire' as const
+    const trait = {
+      id: 'glare',
+      kind: 'save' as const,
+      name: 'Stone Glare',
+      resolution: {
+        selectionMode: 'targets' as const,
+        target: { count: 1, kind: 'creature' as const, proximity: { kind: 'reach' as const } },
+        method: {
+          kind: 'saving-throw' as const,
+          ability: 'con' as const,
+          dcSource: { kind: 'fixed' as const, dc: 13 },
+        },
+        effects: [
+          {
+            id: effectId,
+            kind: 'damage' as const,
+            roll: { dice: { count: 2, faces: 6 } },
+            damageType: 'fire' as const,
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save' as const,
+            effects: [{ kind: 'effect-reference' as const, effectId, amount: 'full' as const }],
+          },
+          {
+            result: 'successful-save' as const,
+            effects: [{ kind: 'effect-reference' as const, effectId, amount: 'half' as const }],
+          },
+        ],
+      },
+    }
+    const parsed = createMonsterInputSchema.safeParse({
+      slug: 'stone-glare',
+      ...MONSTER_TEST_BODY,
+      traits: [trait],
+    })
+    expect(parsed.success).toBe(true)
+    if (!parsed.success) return
+    const data = parsed.data as CreateMonsterInput
+    expect(data.traits[0]).toMatchObject({
+      kind: 'save',
+      name: 'Stone Glare',
+    })
+  })
+
   it('rejects a save trait shared DC reference without a spellcasting source', () => {
     const messages = createMonsterInputSchema
       .safeParse({

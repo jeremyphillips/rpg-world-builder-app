@@ -1,13 +1,13 @@
-import type { EffectResolution } from '../lib/resolution/schema'
+import type { SavingThrowResolution } from '../lib/resolution/schema'
 import {
   RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
-  effectResolutionSchema,
+  savingThrowResolutionSchema,
 } from '../lib/resolution/schema'
 import type { NaturalAttackVocabularyPresetId } from './natural-attack-preset-damage-types'
 
 export type ActionPresetId = NaturalAttackVocabularyPresetId | 'constrict' | 'multiattack'
 
-export const CONSTRICT_RESOLUTION: EffectResolution = effectResolutionSchema.parse({
+export const CONSTRICT_RESOLUTION: SavingThrowResolution = savingThrowResolutionSchema.parse({
   selectionMode: 'targets',
   target: {
     count: 1,

@@ -8,6 +8,7 @@ describe('resolveMonsterPresetTraitFacing', () => {
   it('formats preset save DC from the monster host save dc context', () => {
     const subject = formatMonsterStatBlockSubject('Balor')
     const trait = {
+      id: 'burst',
       definitionId: 'death-burst' as const,
       resolution: {
         selectionMode: 'self' as const,
@@ -48,7 +49,7 @@ describe('resolveMonsterPresetTraitFacing', () => {
     const withoutScores = resolveMonsterPresetTraitFacing({
       subject,
       trait,
-      movement: { walk: 30 },
+      movement: { movement: { walk: 30 } },
       host: {
         host: 'monster',
         subject,
@@ -59,7 +60,7 @@ describe('resolveMonsterPresetTraitFacing', () => {
     const withScores = resolveMonsterPresetTraitFacing({
       subject,
       trait,
-      movement: { walk: 30 },
+      movement: { movement: { walk: 30 } },
       host: {
         host: 'monster',
         subject,

@@ -13,6 +13,7 @@ import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { abilityReferenceSelectOptions } from './ability-reference-select-options'
 import { buildSaveMethodDcSourceKindOptions } from './ability-source-kind-field'
 import { buildAbilitySelectOptions } from './save-ability-field'
 import { fixedSaveDcField } from './fixed-save-dc-field'
@@ -94,6 +95,19 @@ describe('save authoring atomic field groups', () => {
       dependent.dependents.fields as Array<{ kind: string; name: string }>
     ).find((field) => field.kind === 'slot' && field.name === 'method.dcSource.proficient')
     expect(proficientSlot).toMatchObject({ boundNames: ['method.dcSource.proficient'] })
+  })
+
+  it('omits shared casting groups for ability-only save DC policy', () => {
+    const options = abilityReferenceSelectOptions({
+      layout: 'save-dc',
+      policy: 'ability-save-dc',
+      referencePolicy: 'ability-only',
+      facts: { abilityScores: { con: 14, str: 10, dex: 10, int: 10, wis: 10, cha: 10 } },
+      formValues: { actions: [], bonusActions: [], reactions: [] },
+      currentActionId: '',
+    })
+    const share = options.find((group) => 'label' in group && group.label.includes('another'))
+    expect(share).toBeUndefined()
   })
 
   it('writes proficiency through disclosure controls', async () => {

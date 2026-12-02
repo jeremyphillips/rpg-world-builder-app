@@ -175,7 +175,7 @@ function saveTraitFromFormRow(
       : {}),
     details: row.details || undefined,
     ...unavailableFlag(available),
-  }
+  } as unknown as SpeciesBodyTrait
 }
 
 export function traitFromFormRow(row: TraitRowForm & { id: string }): SpeciesBodyTrait {
