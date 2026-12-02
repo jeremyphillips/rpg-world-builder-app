@@ -37,8 +37,35 @@ export function resolveTraitPersistedFacing(
   return resolveTraitFacing(trait, host)
 }
 
+function resolveMonsterSaveTraitDraftFacing(input: {
+  row: {
+    id: string
+    name?: string
+    resolution?: unknown
+    details?: string
+  }
+  monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
+}): FacingResolution {
+  const trait = {
+    kind: 'save' as const,
+    id: input.row.id,
+    name: input.row.name ?? '',
+    resolution: input.row.resolution,
+    details: input.row.details,
+  } satisfies ContentTrait
+  return resolveTraitFacing(trait, monsterTraitFacingHost(input))
+}
+
 export function resolveSpeciesTraitDraftFacing(row: TraitRowForm): FacingResolution {
   if (row.kind === 'custom') return { status: 'inapplicable' }
+  if (row.kind === 'save') {
+    try {
+      const trait = traitFromFormRow({ ...row, id: row.id ?? 'preview', name: row.name ?? '' })
+      return resolveTraitPersistedFacing(trait, speciesTraitFacingHost())
+    } catch {
+      return { status: 'invalid', reason: { code: 'unresolvable-record' } }
+    }
+  }
   try {
     const trait = traitFromFormRow(row as never)
     return resolveTraitPersistedFacing(trait, speciesTraitFacingHost())
@@ -122,6 +149,10 @@ export function resolveMonsterTraitDraftFacing(input: {
       row: classified.row as Record<string, unknown>,
       monster: input.monster,
     })
+  }
+
+  if (classified.branch === 'save') {
+    return resolveMonsterSaveTraitDraftFacing({ row: classified.row, monster: input.monster })
   }
 
   try {

@@ -17,8 +17,8 @@ export function saveResolutionSchema<M extends MonsterActionMode>(mode: M) {
 /** Rich-text shells such as `<p></p>` are not authored rules text. */
 export const SPECIAL_ACTION_RULES_TEXT_MESSAGE = 'Enter rules text.'
 
-/** Custom monster traits (Phase 3 removal) still accept prose saves alongside rules text. */
-export const RULES_OR_SAVING_THROW_MESSAGE = 'Enter rules text or a saving throw.'
+/** Custom monster traits require authored rules text (prose saves removed in Phase 3). */
+export const CUSTOM_TRAIT_RULES_TEXT_MESSAGE = 'Enter rules text.'
 
 export function monsterRichTextIsEmpty(value: string): boolean {
   return (

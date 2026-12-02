@@ -21,7 +21,10 @@ import {
   toAcquisitionDropdownItems,
 } from '../../../lib/acquisition'
 import { CREATURE_TRAIT_CUSTOM_DESCRIPTION } from '../../../lib/creature-traits/creature-trait-custom-description'
-import { CREATURE_TRAIT_CUSTOM_ITEM_ID } from '../../../lib/creature-traits/creature-trait-add-menu'
+import {
+  CREATURE_TRAIT_CUSTOM_ITEM_ID,
+  CREATURE_TRAIT_SAVE_ITEM_ID,
+} from '../../../lib/creature-traits/creature-trait-add-menu'
 
 export const MONSTER_TRAIT_CUSTOM_ID = CREATURE_TRAIT_CUSTOM_ITEM_ID
 
@@ -43,11 +46,13 @@ export type MonsterTraitAcquisitionChoice =
   | { type: 'preset'; presetId: CreatureTraitVocabularyId }
   | { type: 'family'; acquisitionId: string }
   | { type: 'custom' }
+  | { type: 'save' }
 
 export function parseMonsterTraitAcquisitionId(
   id: string,
 ): MonsterTraitAcquisitionChoice | undefined {
   if (id === MONSTER_TRAIT_CUSTOM_ID) return { type: 'custom' }
+  if (id === CREATURE_TRAIT_SAVE_ITEM_ID) return { type: 'save' }
   if (parseFamilyAcquisitionItemId(id)) return { type: 'family', acquisitionId: id }
   if (id.startsWith('preset:')) {
     const presetId = id.slice('preset:'.length)
@@ -202,6 +207,16 @@ export function monsterTraitAcquisitionOptions(input: {
       label: 'Custom trait',
       groupId: 'general',
       description: { status: 'ready', text: CREATURE_TRAIT_CUSTOM_DESCRIPTION },
+      availability: { status: 'available' },
+    },
+    {
+      id: CREATURE_TRAIT_SAVE_ITEM_ID,
+      label: 'Saving throw',
+      groupId: 'general',
+      description: {
+        status: 'ready',
+        text: 'Structured saving throw with damage, conditions, and repeat saves.',
+      },
       availability: { status: 'available' },
     },
   ]

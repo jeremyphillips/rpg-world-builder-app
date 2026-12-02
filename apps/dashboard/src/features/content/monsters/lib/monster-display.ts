@@ -13,6 +13,10 @@ import {
   joinInlineMetadata,
   formatMovementDisplay,
   formatCreatureCommunication,
+  formatMonsterStatBlockSubject,
+  renderTraitFacingBlocksHtml,
+  resolveTraitFacing,
+  type ContentTrait,
   formatCrStatRow as formatMonsterCrStatRow,
   resolveMonsterInLairExperiencePoints,
   formatPassivePerceptionStatPhrase,
@@ -63,7 +67,6 @@ import { applyMonsterEntryHeadingQualifiers } from './presentation/monster-entry
 import {
   buildSpellDisplayContext,
   MONSTER_UNRESOLVED_CATALOG_REFERENCE,
-  proseSavingThrowParagraph,
   resolveActionStatBlockRulesFacing,
   resolveActionStatBlockRulesFacingList,
   actionReferenceHeadings,
@@ -527,20 +530,6 @@ function buildDetailsLeaves(
   ].filter((leaf): leaf is MonsterDetailsLeafViewModel => leaf != null)
 }
 
-function escapeTraitSentence(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
-function joinRulesAndSavingThrow(
-  rules: string | undefined,
-  paragraph: string | undefined,
-): string | undefined {
-  const rulesHtml = rules && !monsterRichTextIsEmpty(rules) ? rules : ''
-  const saveHtml = paragraph ? `<p>${escapeTraitSentence(paragraph)}</p>` : ''
-  const body = `${rulesHtml}${saveHtml}`
-  return body || undefined
-}
-
 function traitRecord(trait: Monster['traits'][number]): Record<string, unknown> {
   return trait as Record<string, unknown>
 }
@@ -593,23 +582,35 @@ function mapTemplateMonsterTrait(
   }
 }
 
-function mapNamedMonsterTrait(
+function mapSaveMonsterTrait(
   trait: Monster['traits'][number],
   record: Record<string, unknown>,
   monster: Monster,
-  derived: DerivedMonsterStatBlock | null | undefined,
+): MonsterTraitItemViewModel | undefined {
+  if (record.kind !== 'save') return undefined
+  const facing = resolveTraitFacing(trait as ContentTrait, {
+    host: 'monster',
+    subject: formatMonsterStatBlockSubject(monster.name),
+    lairEnabled: monster.lair?.enabled === true,
+  })
+  if (facing.status !== 'ready') return undefined
+  return {
+    id: trait.id,
+    name: facing.document.heading,
+    descriptionHtml: renderTraitFacingBlocksHtml(facing.document.blocks) ?? '',
+  }
+}
+
+function mapNamedMonsterTrait(
+  trait: Monster['traits'][number],
+  record: Record<string, unknown>,
 ): MonsterTraitItemViewModel {
   const name = typeof record.name === 'string' ? record.name : trait.id
   const description = typeof record.description === 'string' ? record.description : ''
-  const paragraph = proseSavingThrowParagraph(
-    monster,
-    'savingThrow' in trait ? trait.savingThrow : undefined,
-    derived,
-  )
   return {
     id: trait.id,
     name,
-    descriptionHtml: joinRulesAndSavingThrow(description, paragraph) ?? '',
+    descriptionHtml: description && !monsterRichTextIsEmpty(description) ? description : '',
   }
 }
 
@@ -622,7 +623,8 @@ function mapMonsterTrait(
   const mapped =
     mapPresetMonsterTrait(trait, record, monster) ??
     mapTemplateMonsterTrait(trait, record, monster) ??
-    mapNamedMonsterTrait(trait, record, monster, derived)
+    mapSaveMonsterTrait(trait, record, monster) ??
+    mapNamedMonsterTrait(trait, record)
   const ids = 'onlyInFormIds' in trait ? trait.onlyInFormIds : undefined
   return {
     ...mapped,

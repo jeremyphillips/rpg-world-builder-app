@@ -43,7 +43,7 @@ export function resolveCreatureTraitAssignmentDisplayName(
   if (!isContentTrait(assignment)) {
     return resolveMonsterPresetTraitAssignment(assignment)
   }
-  if (assignment.kind === 'custom') {
+  if (assignment.kind === 'custom' || assignment.kind === 'save') {
     return resolveAuthoredDisplayName(assignment.name)
   }
   if (assignment.kind === 'grant') {

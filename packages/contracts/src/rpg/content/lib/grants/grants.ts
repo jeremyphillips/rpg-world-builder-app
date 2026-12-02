@@ -45,6 +45,8 @@ import {
 import { equipmentGrantSchema } from './equipment-grant'
 import { grantRowIdSchema } from './grant-row-id'
 import { grantValidationMessages } from './grant-messages'
+import { savingThrowResolutionDraftSchema, savingThrowResolutionSchema } from '../resolution/schema'
+import { refineContentTraitSave } from './save-content-trait-refinements'
 import {
   armorTrainingGrantSchema,
   skillProficiencyGrantSchema,
@@ -684,7 +686,7 @@ export function resolveGrantGroupsFromContent(
 
 // --- Trait building block ---------------------------------------------------
 
-export const CONTENT_TRAIT_KINDS = ['custom', 'grant', 'template'] as const
+export const CONTENT_TRAIT_KINDS = ['custom', 'grant', 'save', 'template'] as const
 
 export const contentTraitKindSchema = z.enum(CONTENT_TRAIT_KINDS)
 
@@ -749,9 +751,34 @@ export const templateContentTraitSchema = z.object({
 
 export type TemplateContentTrait = z.infer<typeof templateContentTraitSchema>
 
+/** Structured saving throw trait: name + shared resolution envelope + optional details. */
+export const saveContentTraitSchema = z.object({
+  kind: z.literal('save'),
+  id: z.string().min(1),
+  name: z.string().min(1),
+  resolution: savingThrowResolutionSchema,
+  details: z.string().optional(),
+})
+
+export type SaveContentTrait = z.infer<typeof saveContentTraitSchema>
+
+export const saveContentTraitDraftSchema = z.object({
+  kind: z.literal('save'),
+  id: z.string().min(1),
+  name: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().min(1).optional(),
+  ),
+  resolution: savingThrowResolutionDraftSchema.optional(),
+  details: z.string().optional(),
+})
+
+export type SaveContentTraitDraft = z.infer<typeof saveContentTraitDraftSchema>
+
 const contentTraitUnionSchema = z.discriminatedUnion('kind', [
   customContentTraitSchema,
   grantContentTraitSchema,
+  saveContentTraitSchema,
   templateContentTraitSchema,
 ])
 
@@ -774,6 +801,9 @@ export function normalizeContentTrait(input: unknown): unknown {
 export const contentTraitSchema = z
   .preprocess(normalizeContentTrait, contentTraitUnionSchema)
   .superRefine((trait, ctx) => {
+    if (trait.kind === 'save') {
+      refineContentTraitSave(trait, ctx, { host: 'species' })
+    }
     if (trait.kind === 'template') {
       refineCreatureTraitTemplate(trait, ctx)
       refineTemplateTraitIdentityFields(trait, ctx, [])

@@ -9,7 +9,6 @@ import {
   defaultCreatureTraitTemplateConfig,
   monsterActionDraftSchema,
   monsterBonusActionDraftSchema,
-  omitEmptySavingThrow,
   monsterLegendaryActionDraftSchema,
   monsterReactionDraftSchema,
   isMultiattackUseClause,
@@ -724,22 +723,14 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
   for (const field of MONSTER_TRAIT_ROLL_FIELD_NAMES) {
     applyPersistedAuthoringRollField(trait, field)
   }
-  if ('savingThrow' in trait) {
-    const savingThrow = omitEmptySavingThrow(trait.savingThrow)
-    if (savingThrow === undefined) delete trait.savingThrow
-    else {
-      trait.savingThrow = savingThrow
-      if (
-        isRecord(savingThrow) &&
-        isRecord(savingThrow.method) &&
-        isRecord(savingThrow.method.dcSource)
-      ) {
-        savingThrow.method = {
-          ...savingThrow.method,
-          dcSource: normalizeSaveMethodDcSourceDraft(savingThrow.method.dcSource),
-        }
-      }
-    }
+  if ('savingThrow' in trait) delete trait.savingThrow
+  if (trait.kind === 'save') {
+    applySaveOutcomeDraft(trait)
+    applySaveTargetDraft(trait)
+    applySaveResolutionLifecycleDraft(trait)
+    applyCompleteSaveAreaDraft(trait)
+    migrateMonsterSaveDcSourceToMethod(trait)
+    normalizeTraitResolutionDcSource(trait)
   }
   if (typeof trait.nameOverride === 'string') {
     const trimmed = trait.nameOverride.trim()

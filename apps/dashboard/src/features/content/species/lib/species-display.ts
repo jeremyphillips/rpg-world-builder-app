@@ -142,7 +142,7 @@ function facingTitleAndBody(trait: SpeciesBodyTrait): { title: string; bodyHtml?
     const bodyHtml = renderTraitFacingBlocksHtml(facing.document.blocks)
     return { title: facing.document.heading, bodyHtml }
   }
-  return { title: trait.kind === 'custom' ? trait.name : trait.id }
+  return { title: trait.kind === 'custom' || trait.kind === 'save' ? trait.name : trait.id }
 }
 
 function mapTraitToDetailItem(trait: SpeciesBodyTrait): SpeciesDetailItem {

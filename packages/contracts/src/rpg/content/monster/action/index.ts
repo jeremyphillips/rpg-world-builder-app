@@ -40,7 +40,7 @@ export {
 } from './shared-fragments'
 export { refineMonsterSpellEntries } from './spell-refinements'
 export {
-  RULES_OR_SAVING_THROW_MESSAGE,
+  CUSTOM_TRAIT_RULES_TEXT_MESSAGE,
   SPECIAL_ACTION_RULES_TEXT_MESSAGE,
   monsterRichTextIsEmpty,
 } from './save-refinements'

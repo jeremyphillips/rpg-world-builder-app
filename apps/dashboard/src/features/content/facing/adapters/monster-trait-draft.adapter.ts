@@ -82,7 +82,7 @@ function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<stri
       next[name] = coerceRollField(next[name])
     }
   }
-  if (row.definitionId === 'death-burst' && isRecord(next.resolution)) {
+  if ((row.definitionId === 'death-burst' || row.kind === 'save') && isRecord(next.resolution)) {
     next.resolution = coerceTraitPresetResolutionDraft(next.resolution)
   }
   return next

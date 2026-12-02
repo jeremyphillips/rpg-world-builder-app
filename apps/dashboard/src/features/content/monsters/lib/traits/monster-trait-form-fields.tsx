@@ -1,4 +1,3 @@
-import { savingThrowFieldGroup } from '../../../lib/forms/mechanics/saving-throw-field-group'
 import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
@@ -19,13 +18,14 @@ import {
 } from '@/features/content/lib/creature-traits/outside-water-breath.lib'
 
 import { assembleCreatureTraitTemplateFields } from '@/features/content/lib/creature-traits/creature-trait-template-field-assembler'
+import { traitSaveAuthoringFields } from '@/features/content/lib/creature-traits/trait-save-authoring-fields'
 
 import { monsterTraitPresetFields } from './monster-trait-preset-fields'
 
-function visibleForCustomTrait(): FieldVisibility {
+function visibleForTraitKind(kind: 'custom' | 'save'): FieldVisibility {
   return {
     dependsOn: ['kind'],
-    visibleWhen: (watched) => watched['kind'] !== 'template',
+    visibleWhen: (watched) => watched['kind'] === kind,
   }
 }
 
@@ -41,11 +41,7 @@ export function monsterTraitItemFields(): FormItem[] {
       type: 'richtext',
       name: 'description',
       label: MONSTER_RULES_TEXT_LABEL,
-      visibility: visibleForCustomTrait(),
-    },
-    {
-      ...savingThrowFieldGroup(),
-      visibility: visibleForCustomTrait(),
+      visibility: visibleForTraitKind('custom'),
     },
   ]
 }
@@ -97,6 +93,10 @@ function isTemplateRow(row: unknown): row is { templateId: string; config?: unkn
   )
 }
 
+function isSaveAuthoredRow(row: unknown): row is { kind: 'save' } & Record<string, unknown> {
+  return typeof row === 'object' && row !== null && 'kind' in row && row.kind === 'save'
+}
+
 function presetParameterFields(
   row: { definitionId: string } & Record<string, unknown>,
   ctx: Pick<ContentFormCtx, 'damageTypeVocabulary'>,
@@ -136,13 +136,16 @@ export function monsterTraitDetailFields(input: {
       ...monsterTraitTemplateFields(input.row.templateId),
     ])
   }
-  if (!isPresetRow(input.row)) {
+  if (isSaveAuthoredRow(input.row)) {
     return insertMonsterFormAvailabilityField([
       advisoryItem,
-      ...monsterTraitItemFields({
-        sharedCastingOptions: input.sharedCastingOptions,
+      ...traitSaveAuthoringFields(input.ctx as ContentFormCtx, {
+        previewContext: { kind: 'challenge-rating' },
       }),
     ])
+  }
+  if (!isPresetRow(input.row)) {
+    return insertMonsterFormAvailabilityField([advisoryItem, ...monsterTraitItemFields()])
   }
   return insertMonsterFormAvailabilityField([
     advisoryItem,

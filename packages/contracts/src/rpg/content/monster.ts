@@ -76,7 +76,7 @@ import {
   monsterReactionDraftSchema,
   monsterReactionSchema,
   monsterRichTextIsEmpty,
-  RULES_OR_SAVING_THROW_MESSAGE,
+  CUSTOM_TRAIT_RULES_TEXT_MESSAGE,
   refineMonsterActionShape,
   refineMonsterSpellEntries,
   ACTION_REFERENCE_CHOOSE_FROM_ACTIONS,
@@ -88,7 +88,8 @@ import {
 } from './monster/action'
 import { refinePublishedMultiattack } from './monster/action/multiattack-refinements'
 import { findSpellCastingSource } from './monster/spell-casting-source'
-import { savingThrowEffectDraftSchema, savingThrowEffectSchema } from './lib/saving-throw/schema'
+import { saveContentTraitDraftSchema, saveContentTraitSchema } from './lib/grants/grants'
+import { refineContentTraitSave } from './lib/grants/save-content-trait-refinements'
 import { entryProvenanceField } from '../primitives/provenance'
 import {
   monsterActionSectionRowPath,
@@ -201,16 +202,25 @@ const monsterCustomTraitSchema = customContentTraitSchema
   .extend({
     name: z.string('Name is required.').min(1),
     description: z.string().optional(),
-    savingThrow: savingThrowEffectSchema.optional(),
     /** Present only on preset rows. An empty allowance keeps those rows off this branch. */
     definitionId: z.string().max(0).optional(),
     ...monsterTraitAvailabilityFields,
   })
   .superRefine((trait, ctx) => {
     const text = typeof trait.description === 'string' ? trait.description : ''
-    if ((text.length === 0 || monsterRichTextIsEmpty(text)) && !trait.savingThrow) {
-      addCustomRefinementIssue(ctx, RULES_OR_SAVING_THROW_MESSAGE, ['description'])
+    if (text.length === 0 || monsterRichTextIsEmpty(text)) {
+      addCustomRefinementIssue(ctx, CUSTOM_TRAIT_RULES_TEXT_MESSAGE, ['description'])
     }
+  })
+
+const monsterSaveTraitSchema = saveContentTraitSchema
+  .extend({
+    /** Present only on preset rows. An empty allowance keeps those rows off this branch. */
+    definitionId: z.string().max(0).optional(),
+    ...monsterTraitAvailabilityFields,
+  })
+  .superRefine((trait, ctx) => {
+    refineContentTraitSave(trait, ctx, { host: 'monster' })
   })
 
 const monsterTemplateTraitSchema = templateContentTraitSchema.extend(monsterTraitAvailabilityFields)
@@ -243,7 +253,11 @@ function refineMonsterTemplateTrait(
 const monsterAuthoredTraitSchema = z
   .preprocess(
     normalizeContentTrait,
-    z.discriminatedUnion('kind', [monsterCustomTraitSchema, monsterTemplateTraitSchema]),
+    z.discriminatedUnion('kind', [
+      monsterCustomTraitSchema,
+      monsterSaveTraitSchema,
+      monsterTemplateTraitSchema,
+    ]),
   )
   .superRefine(refineMonsterTemplateTrait)
 
@@ -319,10 +333,13 @@ const monsterCustomTraitDraftMemberSchema = z.object({
     z.string().min(1).optional(),
   ),
   description: z.string().optional(),
-  savingThrow: savingThrowEffectDraftSchema.optional(),
   grantGroups: customContentTraitSchema.shape.grantGroups,
   ...monsterTraitAvailabilityFields,
 })
+
+const monsterSaveTraitDraftMemberSchema = saveContentTraitDraftSchema.extend(
+  monsterTraitAvailabilityFields,
+)
 
 const monsterTemplateTraitDraftMemberSchema = z.object({
   kind: z.literal('template'),
@@ -341,6 +358,7 @@ const monsterTemplateTraitDraftMemberSchema = z.object({
 
 const monsterAuthoredTraitDraftMemberSchema = z.discriminatedUnion('kind', [
   monsterCustomTraitDraftMemberSchema,
+  monsterSaveTraitDraftMemberSchema,
   monsterTemplateTraitDraftMemberSchema,
 ])
 
@@ -373,6 +391,11 @@ export type ClassifiedMonsterTraitDraftRow =
       branch: 'template'
       row: z.infer<typeof monsterTemplateTraitDraftMemberSchema>
     }
+  | {
+      status: 'facing'
+      branch: 'save'
+      row: z.infer<typeof monsterSaveTraitDraftMemberSchema>
+    }
   | { status: 'invalid' }
 
 /** Classify watched trait rows without `normalizeContentTrait` so malformed drafts stay invalid. */
@@ -386,6 +409,9 @@ export function classifyMonsterTraitDraftRow(row: unknown): ClassifiedMonsterTra
   if (authored.success) {
     if (authored.data.kind === 'custom') {
       return { status: 'inapplicable', row: authored.data }
+    }
+    if (authored.data.kind === 'save') {
+      return { status: 'facing', branch: 'save', row: authored.data }
     }
     return { status: 'facing', branch: 'template', row: authored.data }
   }

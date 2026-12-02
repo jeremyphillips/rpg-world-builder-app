@@ -50,6 +50,8 @@ function traitRowObjectSchema<Kind extends z.ZodType>(kindSchema: Kind) {
         range: z.coerce.number().int().min(0).optional(),
       })
       .optional(),
+    resolution: z.record(z.string(), z.unknown()).optional(),
+    details: z.string().optional(),
     grants: z.array(grantRowFormSchema),
   })
 }
@@ -67,7 +69,7 @@ export function refinePublishedTraitRow(
   },
   ctx: z.RefinementCtx,
 ): void {
-  if (row.kind === 'custom' && !row.name?.trim()) {
+  if ((row.kind === 'custom' || row.kind === 'save') && !row.name?.trim()) {
     addCustomRefinementIssue(ctx, fieldValidationMessages.requiredText({ label: 'Name' }), ['name'])
   }
   if (row.kind === 'template') {

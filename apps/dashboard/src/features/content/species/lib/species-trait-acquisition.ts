@@ -20,7 +20,10 @@ import {
   toAcquisitionDropdownItem,
 } from '../../lib/acquisition'
 import { CREATURE_TRAIT_CUSTOM_DESCRIPTION } from '../../lib/creature-traits/creature-trait-custom-description'
-import { CREATURE_TRAIT_CUSTOM_ITEM_ID } from '../../lib/creature-traits/creature-trait-add-menu'
+import {
+  CREATURE_TRAIT_CUSTOM_ITEM_ID,
+  CREATURE_TRAIT_SAVE_ITEM_ID,
+} from '../../lib/creature-traits/creature-trait-add-menu'
 import type { TraitRowForm } from './species-trait-form-schema'
 
 const CUSTOM_GROUP_ID = 'custom'
@@ -35,6 +38,7 @@ export type SpeciesTraitAcquisitionChoice =
   | { type: 'template'; templateId: string }
   | { type: 'family'; acquisitionId: string }
   | { type: 'custom' }
+  | { type: 'save' }
 
 function senseIdInTraitRow(trait: TraitRowForm): string | undefined {
   if (trait.kind === 'template' && trait.templateId) {
@@ -195,6 +199,16 @@ export function speciesTraitAcquisitionOptions(input: {
     description: { status: 'ready', text: CREATURE_TRAIT_CUSTOM_DESCRIPTION },
     availability: { status: 'available' },
   })
+  items.push({
+    id: CREATURE_TRAIT_SAVE_ITEM_ID,
+    label: 'Saving throw',
+    groupId: CUSTOM_GROUP_ID,
+    description: {
+      status: 'ready',
+      text: 'Structured saving throw with damage, conditions, and repeat saves.',
+    },
+    availability: { status: 'available' },
+  })
 
   return items
 }
@@ -209,6 +223,7 @@ export function parseSpeciesTraitAcquisitionId(
   id: string,
 ): SpeciesTraitAcquisitionChoice | undefined {
   if (id === CREATURE_TRAIT_CUSTOM_ITEM_ID) return { type: 'custom' }
+  if (id === CREATURE_TRAIT_SAVE_ITEM_ID) return { type: 'save' }
   if (parseFamilyAcquisitionItemId(id)) return { type: 'family', acquisitionId: id }
   if (id.startsWith('template:')) {
     const templateId = id.slice('template:'.length)

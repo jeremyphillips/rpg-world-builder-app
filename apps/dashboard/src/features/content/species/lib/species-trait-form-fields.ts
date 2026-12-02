@@ -12,6 +12,7 @@ import {
 } from '@rpg/ui/form'
 
 import { creatureTraitTemplateFields } from '../../lib/creature-traits/creature-trait-template-fields'
+import { traitSaveAuthoringFields } from '../../lib/creature-traits/trait-save-authoring-fields'
 import type { TraitRowForm } from './species-trait-form-schema'
 import { grantArrayFields } from '../../lib/forms/grants/grant-form-fields'
 import { GRANT_TYPES, GRANT_TYPE_LABELS } from '../../lib/forms/grants/grant-form-schema'
@@ -103,11 +104,16 @@ function traitTemplateBranchFields(_ctx: ContentFormCtx): FormItem[] {
   ]
 }
 
+function traitSaveBranchFields(ctx: ContentFormCtx): FormItem[] {
+  return traitSaveAuthoringFields(ctx, { previewContext: { kind: 'character' } })
+}
+
 export function buildSpeciesTraitRowVariantTopology(ctx: ContentFormCtx): ArrayRowVariantTopology {
   return {
     variants: {
       custom: traitCustomBranchFields(ctx),
       grant: traitGrantBranchFields(ctx),
+      save: traitSaveBranchFields(ctx),
       template: traitTemplateBranchFields(ctx),
     },
     fallback: traitCustomBranchFields(ctx),
@@ -157,11 +163,16 @@ export function traitItemFields(ctx: ContentFormCtx): FormItem[] {
       ],
     },
     ...creatureTraitTemplateFields(),
+    ...traitSaveAuthoringFields(ctx, { previewContext: { kind: 'character' } }).map((field) => ({
+      ...field,
+      visibility: visibleForTraitKind('save'),
+    })),
     ...grantArrayFields(GRANT_TYPES, GRANT_TYPE_LABELS, ctx).map((field) => ({
       ...field,
       visibility: {
         dependsOn: ['kind'],
-        visibleWhen: (watched: Record<string, unknown>) => watched['kind'] !== 'template',
+        visibleWhen: (watched: Record<string, unknown>) =>
+          watched['kind'] !== 'template' && watched['kind'] !== 'save',
       },
     })),
   ]
@@ -184,6 +195,9 @@ export function traitItemTitle(values: Record<string, unknown>, index: number): 
       ...(row.recognizedPresetId ? { recognizedPresetId: row.recognizedPresetId } : {}),
       ...(row.nameOverride ? { nameOverride: row.nameOverride } : {}),
     }).name
+  }
+  if (row.kind === 'save') {
+    return row.name?.trim() || ''
   }
   if (row.kind === 'grant') {
     const grantGroups: GrantGroups = formRowsToGrantGroups(row.grants)

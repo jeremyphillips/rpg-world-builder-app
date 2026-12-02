@@ -80,6 +80,21 @@ export function traitToFormRow(trait: SpeciesBodyTrait): TraitRowForm {
       available,
     }
   }
+  if (trait.kind === 'save') {
+    return {
+      id: trait.id,
+      kind: 'save',
+      name: trait.name,
+      resolution:
+        trait.resolution && typeof trait.resolution === 'object'
+          ? (trait.resolution as TraitRowForm['resolution'])
+          : undefined,
+      details: trait.details,
+      overrideDisplay: false,
+      grants: [],
+      available,
+    }
+  }
   const grants = grantGroupsToFormRows(resolveGrantGroupsFromContent(trait))
   return {
     id: trait.id,
@@ -147,14 +162,34 @@ function customTraitFromFormRow(
   }
 }
 
+function saveTraitFromFormRow(
+  row: TraitRowForm & { id: string },
+  available: boolean | undefined,
+): SpeciesBodyTrait {
+  return {
+    kind: 'save',
+    id: row.id,
+    name: row.name!,
+    ...(row.resolution && typeof row.resolution === 'object'
+      ? { resolution: row.resolution as never }
+      : {}),
+    details: row.details || undefined,
+    ...unavailableFlag(available),
+  }
+}
+
 export function traitFromFormRow(row: TraitRowForm & { id: string }): SpeciesBodyTrait {
   const available = mapBodyRowAvailableFromForm(row.available)
   if (row.kind === 'grant') return grantTraitFromFormRow(row, available)
   if (row.kind === 'template') return templateTraitFromFormRow(row, available)
+  if (row.kind === 'save') return saveTraitFromFormRow(row, available)
   return customTraitFromFormRow(row, available)
 }
 
 export function traitRowNameForIdAssignment(row: TraitRowForm, index: number): string {
+  if (row.kind === 'save') {
+    return row.name?.trim() || `Trait ${index + 1}`
+  }
   if (row.kind === 'grant' || row.kind === 'template') {
     return row.nameOverride?.trim() || traitItemTitle(row, index)
   }

@@ -3,7 +3,10 @@ import { useWatch } from 'react-hook-form'
 
 import { creatureTraitTemplateSenseId } from '@rpg/contracts'
 
-import { creatureTraitTemplateRow } from '../../lib/creature-traits/creature-trait-add-menu'
+import {
+  createSaveTraitRow,
+  creatureTraitTemplateRow,
+} from '../../lib/creature-traits/creature-trait-add-menu'
 import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail/form-embedded-master-detail-editor'
 import { useMasterDetailArray } from '../../lib/master-detail/use-master-detail-array'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
@@ -59,6 +62,14 @@ export function SpeciesTraitsTab({ formCtx }: SpeciesTraitsTabProps) {
     onAcquire: (choice) => {
       if (choice.type === 'custom') {
         editor.appendRow(makeItemDefaults())
+        return
+      }
+      if (choice.type === 'save') {
+        editor.appendRow({
+          ...makeItemDefaults(),
+          ...createSaveTraitRow(defaultTemplateTraitId('save-trait')),
+          kind: 'save',
+        })
         return
       }
       if (choice.type === 'family') {

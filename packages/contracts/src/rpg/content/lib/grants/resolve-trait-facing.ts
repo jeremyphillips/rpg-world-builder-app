@@ -20,8 +20,11 @@ import type {
   CustomContentTrait,
   GrantContentTrait,
   GrantGroups,
+  SaveContentTrait,
   TemplateContentTrait,
 } from './grants'
+import { savingThrowResolutionSchema } from '../resolution/schema'
+import { formatSaveContentTraitRulesText } from '../../../runtime/creature/format-save-content-trait'
 import type { TraitRulesVoice } from '../../creature/traits/trait-rules-voice'
 import { traitHasForVoice, traitSubjectCap } from '../../creature/traits/trait-rules-voice'
 import type { TraitFacingHost } from './trait-facing-host'
@@ -122,6 +125,26 @@ function resolveCustomTraitBody(trait: CustomContentTrait): TraitBody {
   }
 }
 
+function resolveSaveTraitBody(trait: SaveContentTrait, host: TraitFacingHost): TraitBody {
+  const parsed = savingThrowResolutionSchema.safeParse(trait.resolution)
+  const rulesProse = parsed.success
+    ? formatSaveContentTraitRulesText({
+        resolution: parsed.data,
+        context: {
+          abilityScores:
+            host.host === 'monster'
+              ? { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }
+              : { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+          proficiencyBonus: host.host === 'monster' ? 2 : undefined,
+        },
+      })
+    : undefined
+  return {
+    rulesProse,
+    supplementalHtml: normalizeSupplemental(trait.details),
+  }
+}
+
 function resolveGrantTraitBody(trait: GrantContentTrait, voice: TraitRulesVoice): TraitBody {
   const details = normalizeSupplemental(trait.details)
   const grant = trait.grantGroups[0]?.grants[0]
@@ -189,6 +212,16 @@ export function resolveTraitFacing(trait: ContentTrait, host: TraitFacingHost): 
     const identity = resolveGrantTraitDisplayName(trait)
     const blocks = facingBlocksFromBody(resolveGrantTraitBody(trait, voice))
     if (blocks.length === 0) {
+      return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+    }
+    return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
+  }
+
+  if (trait.kind === 'save') {
+    const identity = resolveTraitDisplayName(trait)
+    const body = resolveSaveTraitBody(trait, host)
+    const blocks = facingBlocksFromBody(body)
+    if (!body.rulesProse?.trim() && !body.supplementalHtml?.trim()) {
       return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
     }
     return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }

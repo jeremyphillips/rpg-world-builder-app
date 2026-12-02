@@ -83,13 +83,19 @@ describe('monsterTraitDetailFields', () => {
       'onlyInFormIds',
     ])
     expect(names).toContain('description')
-    expect(names).toContain('savingThrow')
-    expect(names).toContain('savingThrow.method.ability')
-    expect(names).toContain('savingThrow.method.dcSource.kind')
-    expect(names).toContain('savingThrow.method.dcSource.dc')
-    expect(names).toContain('savingThrow.targets')
-    expect(names).toContain('savingThrow.failure')
-    expect(names).toContain('savingThrow.success')
+    expect(names).not.toContain('savingThrow')
+  })
+
+  it('exposes save trait resolution authoring fields', () => {
+    const names = traitNames({
+      id: 'glare',
+      kind: 'save',
+      name: 'Fell Glare',
+      resolution: { method: { kind: 'saving-throw', ability: 'wis' } },
+    })
+    expect(names).toContain('name')
+    expect(names).toContain('resolution.method.ability')
+    expect(names).toContain('details')
   })
 
   it('binds light sensitivity roll targets as declarative chips', () => {

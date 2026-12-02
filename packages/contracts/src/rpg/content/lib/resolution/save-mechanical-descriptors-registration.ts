@@ -28,6 +28,16 @@ export function registerSaveMechanicalDescriptors(): void {
   })
   registerSaveMechanicalDescriptor({
     namespace: 'creature-trait',
+    definitionId: 'save',
+    presentation: 'envelope',
+    targeting: 'segmented',
+    effects: 'damage-only',
+    bindingPrefix: 'resolution',
+    subjectNoun: 'creature',
+    dcModes: CREATURE_AUTHORING_DC_MODES,
+  })
+  registerSaveMechanicalDescriptor({
+    namespace: 'creature-trait',
     definitionId: 'death-burst',
     familyId: 'death-burst',
     presentation: 'envelope',
