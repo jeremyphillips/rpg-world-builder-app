@@ -45,8 +45,8 @@ describe('monsterActionEditorTitles', () => {
     const rows = [
       { id: 'named', kind: 'attack', name: 'Attack' },
       { id: 'first', kind: 'attack' },
-      { id: 'special', kind: 'special', name: 'Special Ability 2' },
-      { id: 'empty-special', kind: 'special' },
+      { id: 'special', kind: 'custom', name: 'Special Ability 2' },
+      { id: 'empty-special', kind: 'custom' },
       { id: 'second', kind: 'attack' },
     ] as MonsterActionDraftRow[]
 

@@ -470,7 +470,7 @@ export function formatMonsterDefinedFormRemovalSummary(summary: {
 export const MONSTER_ACQUISITION_SPELL_PRIMARY_DESCRIPTION = 'Cast spells from a shared spell list.'
 export const MONSTER_ACQUISITION_SPELL_STANDALONE_DESCRIPTION = 'Cast spells independently.'
 export const MONSTER_ACQUISITION_ATTACK_DESCRIPTION = 'Make an attack against a target.'
-export const MONSTER_ACQUISITION_SPECIAL_DESCRIPTION = 'Add a special action with its own rules.'
+export { CONTENT_CUSTOM_ACQUISITION_DESCRIPTION as MONSTER_ACQUISITION_SPECIAL_DESCRIPTION } from '@rpg/contracts'
 export const MONSTER_ACQUISITION_MULTIATTACK_DESCRIPTION = 'Perform a combination of actions.'
 export const MONSTER_ACQUISITION_SAVE_DESCRIPTION = 'Subject targets to a saving throw.'
 export const MONSTER_ACQUISITION_LEAP_DESCRIPTION = 'Jump by spending movement.'
@@ -485,11 +485,11 @@ export const MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION = 'Perform an exis
 export const MONSTER_CAST_SPELL_LABEL = 'Cast a spell'
 
 /**
- * Master-detail list titles when a row has no authored name. `special` and `save`
+ * Master-detail list titles when a row has no authored name. `custom` and `save`
  * intentionally differ from `getMonsterActionKindLabel` presentation copy.
  */
 export const MONSTER_ACTION_EDITOR_FALLBACK_TITLES = {
-  special: 'Special Ability',
+  custom: 'Special Ability',
   save: 'Saving Throw',
 } as const
 

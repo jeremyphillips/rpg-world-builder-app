@@ -132,7 +132,7 @@ describe('monster publish validation messages', () => {
   it('names the missing control instead of the actions slot', () => {
     const result = publish([
       { id: 'spell', kind: 'spell', spells: [] },
-      { id: 'special', kind: 'special', name: 'Parry', description: '<p></p>' },
+      { id: 'special', kind: 'custom', name: 'Parry', description: '<p></p>' },
       { id: 'attack', kind: 'attack', name: 'Slash' },
       { id: 'weapon', kind: 'weapon', onHit: { effects: [] } },
       { id: 'multi', kind: 'multiattack', steps: [] },
@@ -289,14 +289,14 @@ describe('monster publish validation messages', () => {
     }
 
     const special = publish([
-      { id: 'note', kind: 'special', name: 'Note', description: '<p>A real trick.</p>' },
+      { id: 'note', kind: 'custom', name: 'Note', description: '<p>A real trick.</p>' },
     ])
     expect(special.success).toBe(true)
 
     const recharge = publish([
       {
         id: 'note',
-        kind: 'special',
+        kind: 'custom',
         name: 'Note',
         description: '<p>A real trick.</p>',
         limitedUse: { kind: 'recharge', minRoll: 1 },

@@ -61,7 +61,7 @@ const MONSTER_ACTION_AUTHORING_BY_KIND = {
   teleport: AUTHORED_GENERATED,
   'take-actions': AUTHORED_GENERATED,
   'shape-shift': AUTHORED_GENERATED,
-  special: AUTHORED_FULL,
+  custom: AUTHORED_FULL,
   spell: AUTHORED_NAME,
 } as const satisfies Record<MonsterActionKind, MonsterActionAuthoring>
 
@@ -129,7 +129,7 @@ const MONSTER_ACTION_USAGE_CAPABILITY_BY_KIND = {
   teleport: OPTIONAL_FULL_LIMIT,
   'take-actions': OPTIONAL_FULL_LIMIT,
   'shape-shift': NO_USAGE,
-  special: OPTIONAL_FULL_LIMIT,
+  custom: OPTIONAL_FULL_LIMIT,
   spell: OPTIONAL_FULL_LIMIT,
 } as const satisfies Record<MonsterActionKind, MonsterActionUsageCapability>
 

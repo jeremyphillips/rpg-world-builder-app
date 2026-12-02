@@ -27,7 +27,7 @@ import { resolveMonsterFormActionIdentity } from './monster-action-identity'
 /** Editor-only list titles; not published stat-block names. */
 const AUTHORED_FALLBACK_BASE = {
   attack: getMonsterActionKindLabel('attack'),
-  special: MONSTER_ACTION_EDITOR_FALLBACK_TITLES.special,
+  custom: MONSTER_ACTION_EDITOR_FALLBACK_TITLES.custom,
   leap: getMonsterActionKindLabel('leap'),
   teleport: getMonsterActionKindLabel('teleport'),
   'take-actions': getMonsterActionKindLabel('take-actions'),

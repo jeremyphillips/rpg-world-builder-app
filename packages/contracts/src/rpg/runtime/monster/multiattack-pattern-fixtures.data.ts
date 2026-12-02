@@ -80,7 +80,7 @@ function sp(
 ): MonsterAction {
   return {
     id,
-    kind: 'special',
+    kind: 'custom',
     name,
     description: '<p>Special rules.</p>',
     ...extra,

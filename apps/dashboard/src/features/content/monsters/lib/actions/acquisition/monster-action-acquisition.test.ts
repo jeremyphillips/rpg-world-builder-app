@@ -113,7 +113,7 @@ describe('monster action acquisition presentation', () => {
     expect(MONSTER_ACTION_ACQUISITION_GROUPS.map((group) => group.label)).toEqual([
       'Equipped weapons',
       'Natural attacks',
-      'Special actions',
+      'Structured actions',
       'Movement',
       'General',
     ])
@@ -140,12 +140,12 @@ describe('monster action acquisition presentation', () => {
       kind: 'spell',
       spellAcquisition: 'standalone',
     })
-    expect(items.find((item) => item.id === 'create:special')).toMatchObject({
-      label: 'Custom ability',
+    expect(items.find((item) => item.id === 'create:custom')).toMatchObject({
+      label: 'Custom action',
       metadata: MONSTER_ACQUISITION_SPECIAL_DESCRIPTION,
     })
-    expect(items.find((item) => item.id === 'create:special')?.label).not.toBe(
-      getMonsterActionKindLabel('special'),
+    expect(items.find((item) => item.id === 'create:custom')?.label).not.toBe(
+      getMonsterActionKindLabel('custom'),
     )
     expect(items.find((item) => item.id === 'create:save')).toBeUndefined()
     expect(parseMonsterActionAcquisitionId('create:save')).toEqual({ type: 'create', kind: 'save' })
@@ -165,7 +165,7 @@ describe('monster action acquisition presentation', () => {
       'create:leap',
       'create:take-actions',
       'create:attack',
-      'create:special',
+      'create:custom',
       'create:save',
       'create:shape-shift',
       'create:spell-standalone',
@@ -231,7 +231,7 @@ describe('monster action acquisition presentation', () => {
   })
 
   it('lists Multiattack first and keeps natural-attack damage types', () => {
-    const special = items.filter((item) => item.groupId === 'special').map((item) => item.label)
+    const special = items.filter((item) => item.groupId === 'structured').map((item) => item.label)
     expect(special.slice(0, 3)).toEqual(['Multiattack', 'Constrict', 'Breath Weapon'])
     expect(items.find((item) => item.id === 'preset:multiattack')).toMatchObject({
       metadata: MONSTER_ACQUISITION_MULTIATTACK_DESCRIPTION,

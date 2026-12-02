@@ -88,7 +88,7 @@ describe('attack default ownership', () => {
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'attack' })
     const attack = { ...created, name: 'Slash' }
-    const note = { id: 'note', kind: 'special' as const, name: 'Note' }
+    const note = { id: 'note', kind: 'custom' as const, name: 'Note' }
 
     render(<Host values={valuesWith([note, attack])} formRef={formRef} />)
 

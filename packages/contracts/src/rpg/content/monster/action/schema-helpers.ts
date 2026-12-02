@@ -159,7 +159,7 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
     z
       .object({
         ...identity,
-        kind: z.literal('special'),
+        kind: z.literal('custom'),
         name: strict(z.string().min(1), mode),
         description: z.string().optional(),
       })
@@ -233,7 +233,7 @@ export function intrinsicActionSchemasByKind<M extends MonsterActionMode>(mode: 
     weapon,
     naturalWeapon,
     attack,
-    special,
+    custom,
     spell,
     save,
     multiattack,
@@ -244,7 +244,7 @@ export function intrinsicActionSchemasByKind<M extends MonsterActionMode>(mode: 
     weapon,
     'natural-weapon': naturalWeapon,
     attack,
-    special,
+    custom,
     spell,
     save,
     multiattack,

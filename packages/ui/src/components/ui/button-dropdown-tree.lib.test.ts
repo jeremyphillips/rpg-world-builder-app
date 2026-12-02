@@ -39,25 +39,25 @@ const breathWeaponFamilyMenu: ButtonDropdownItem[] = [
     kind: 'family',
     id: 'family-nav:breath-weapon',
     label: 'Breath Weapon',
-    groupId: 'special',
+    groupId: 'structured',
     children: [
       {
         kind: 'leaf',
         id: 'family:breath-weapon:generic',
         label: 'Custom configuration',
-        groupId: 'special',
+        groupId: 'structured',
       },
       {
         kind: 'leaf',
         id: 'family:breath-weapon:preset:fire-breath',
         label: 'Fire Breath',
-        groupId: 'special',
+        groupId: 'structured',
       },
       {
         kind: 'leaf',
         id: 'family:breath-weapon:preset:lightning-breath',
         label: 'Lightning Breath',
-        groupId: 'special',
+        groupId: 'structured',
       },
     ],
   },
@@ -109,7 +109,7 @@ describe('button-dropdown-tree.lib', () => {
   it('returns every breath weapon child for an exact family label query', () => {
     const { displayItems, searchGroupedByFamily } = resolveButtonDropdownDisplayItems({
       items: breathWeaponFamilyMenu,
-      groups: [{ id: 'special', label: 'Special actions' }],
+      groups: [{ id: 'structured', label: 'Structured actions' }],
       query: 'Breath Weapon',
       familyNavId: undefined,
       searchActive: true,

@@ -5,6 +5,8 @@ import {
   isFixedAreaSaveFamily,
   getActionVocabularySearchTerms,
   getFlatRecognizedPreset,
+  CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE,
+  CONTENT_CUSTOM_ACQUISITION_DESCRIPTION,
   getMonsterActionKindLabel,
   getPresetFamily,
   getRegisteredFlatPresetSelection,
@@ -35,7 +37,6 @@ import {
   MONSTER_ACQUISITION_MULTIATTACK_DESCRIPTION,
   MONSTER_ACQUISITION_PARRY_DESCRIPTION,
   MONSTER_ACQUISITION_SAVE_DESCRIPTION,
-  MONSTER_ACQUISITION_SPECIAL_DESCRIPTION,
   MONSTER_ACQUISITION_SPELL_PRIMARY_DESCRIPTION,
   MONSTER_ACQUISITION_SPELL_STANDALONE_DESCRIPTION,
   MONSTER_ACQUISITION_TAKE_ACTIONS_DESCRIPTION,
@@ -76,7 +77,7 @@ import type { MonsterActionDraftRow } from '../monster-action-presets'
 export const MONSTER_ACTION_ACQUISITION_GROUPS = [
   { id: 'equipped', label: 'Equipped weapons' },
   { id: 'natural', label: 'Natural attacks' },
-  { id: 'special', label: 'Special actions' },
+  { id: 'structured', label: 'Structured actions' },
   { id: 'movement', label: 'Movement' },
   { id: 'other', label: 'General' },
 ] as const
@@ -93,7 +94,7 @@ export type MonsterActionAcquisitionChoice =
   | { type: 'family'; familyId: string; generic: boolean; presetId?: string }
   | {
       type: 'create'
-      kind: 'attack' | 'special' | 'save' | 'shape-shift' | 'leap' | 'teleport' | 'take-actions'
+      kind: 'attack' | 'custom' | 'save' | 'shape-shift' | 'leap' | 'teleport' | 'take-actions'
     }
   | { type: 'create'; kind: 'spell'; spellAcquisition: 'primary' | 'standalone' }
   | { type: 'legendary'; category: LegendaryAcquisitionCategory }
@@ -124,10 +125,10 @@ const OTHER_ITEMS: readonly AcquisitionOption[] = [
     availability: { status: 'available' },
   },
   {
-    id: 'create:special',
-    label: 'Custom ability',
+    id: 'create:custom',
+    label: CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE,
     groupId: 'other',
-    description: { status: 'ready', text: MONSTER_ACQUISITION_SPECIAL_DESCRIPTION },
+    description: { status: 'ready', text: CONTENT_CUSTOM_ACQUISITION_DESCRIPTION },
     availability: { status: 'available' },
   },
 ]
@@ -161,7 +162,7 @@ const EXACT_ACQUISITION_CHOICES: Record<string, MonsterActionAcquisitionChoice> 
   'create:attack': { type: 'create', kind: 'attack' },
   'create:spell': { type: 'create', kind: 'spell', spellAcquisition: 'primary' },
   'create:spell-standalone': { type: 'create', kind: 'spell', spellAcquisition: 'standalone' },
-  'create:special': { type: 'create', kind: 'special' },
+  'create:custom': { type: 'create', kind: 'custom' },
   'create:save': { type: 'create', kind: 'save' },
   'create:shape-shift': { type: 'create', kind: 'shape-shift' },
   'reaction:reference': { type: 'reaction', category: 'reference' },
@@ -375,7 +376,7 @@ export function monsterActionAcquisitionItems(input: {
     specialMenuRows.push({
       id: 'preset:multiattack',
       label: multiattack.label,
-      groupId: 'special',
+      groupId: 'structured',
       description: { status: 'ready', text: MONSTER_ACQUISITION_MULTIATTACK_DESCRIPTION },
       search: { includeSupporting: false },
       availability: { status: 'available' },
@@ -386,7 +387,7 @@ export function monsterActionAcquisitionItems(input: {
     specialMenuRows.push({
       id: 'preset:constrict',
       label: constrict.label,
-      groupId: 'special',
+      groupId: 'structured',
       description: constrict.description
         ? { status: 'ready', text: constrict.description }
         : undefined,
@@ -410,7 +411,7 @@ export function monsterActionAcquisitionItems(input: {
     monsterSectionAllowsPreset(input.section ?? 'actions', 'breath-weapon')
       ? buildPresetFamilyNestedOption({
           family: breathFamilyHandle,
-          groupId: 'special',
+          groupId: 'structured',
           presetIds: breathPresetIds,
         })
       : undefined
@@ -606,7 +607,7 @@ export function createReactionActionDraft(
     if (cast.kind !== 'spell') return cast
     return { ...cast, name: MONSTER_CAST_SPELL_LABEL }
   }
-  return { id: createMonsterRowId(), kind: 'special' }
+  return { id: createMonsterRowId(), kind: 'custom' }
 }
 
 function createSaveActionDraft(id: string): MonsterActionDraftRow {
@@ -634,7 +635,7 @@ function createActionKindDraft(
   >,
   id: string,
 ): MonsterActionDraftRow {
-  if (kind === 'special') return { id, kind: 'special' } as MonsterActionDraftRow
+  if (kind === 'custom') return { id, kind: 'custom' } as MonsterActionDraftRow
   if (kind === 'shape-shift') {
     return {
       id,

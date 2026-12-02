@@ -182,7 +182,7 @@ describe('excerpt access', () => {
     expect(() => assertStoreTextPermitted(false)).toThrow(SourceExcerptStoreError)
     expect(entryProvenanceSchema.safeParse({ excerpt: [ref, ref] }).success).toBe(false)
     const action = {
-      kind: 'special' as const,
+      kind: 'custom' as const,
       name: 'One',
       description: 'One.',
       provenance: { excerpt: ref },

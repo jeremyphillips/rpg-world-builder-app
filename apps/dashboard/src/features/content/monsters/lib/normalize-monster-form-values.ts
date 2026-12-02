@@ -584,7 +584,7 @@ function normalizeAction(
   applySaveResolutionLifecycleDraft(cleaned)
   applyCompleteSaveAreaDraft(cleaned)
   migrateMonsterSaveDcSourceToMethod(cleaned)
-  if (cleaned.kind === 'special' && 'savingThrow' in cleaned) {
+  if (cleaned.kind === 'custom' && 'savingThrow' in cleaned) {
     delete cleaned.savingThrow
   }
   applyAbilitySourceProficiencyDefault(cleaned)

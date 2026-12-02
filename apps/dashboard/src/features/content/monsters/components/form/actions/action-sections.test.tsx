@@ -68,7 +68,7 @@ const lichLegendaryValues = monsterFormTestValues({
     actions: [
       {
         id: 'deathly-teleport',
-        kind: 'special',
+        kind: 'custom',
         name: 'Deathly Teleport',
         description: '<p>Teleport and necrotic damage.</p>',
       },
@@ -151,10 +151,10 @@ describe('MonsterActionSections', () => {
 
     const addButtons = screen.getAllByRole('button', { name: 'Add' })
     await user.click(addButtons[3]!)
-    await user.click(await screen.findByRole('menuitem', { name: /Custom ability/i }))
+    await user.click(await screen.findByRole('menuitem', { name: /Custom action/i }))
 
     expect(
-      screen.getByRole('button', { current: true, name: /Custom ability/i }),
+      screen.getByRole('button', { current: true, name: /Custom action/i }),
     ).toBeInTheDocument()
   })
 
@@ -172,8 +172,8 @@ describe('MonsterActionSections', () => {
     const deathlyRow = deathlyTitle.closest('button')
     expect(deathlyRow).toBeTruthy()
     const deathlyCaption = deathlyRow!.querySelector('.text-style-caption')
-    expect(deathlyCaption).toHaveTextContent(getMonsterActionKindLabel('special'))
-    expect(deathlyCaption?.textContent).not.toMatch(/Custom ability/)
+    expect(deathlyCaption).toHaveTextContent(getMonsterActionKindLabel('custom'))
+    expect(deathlyCaption?.textContent).not.toMatch(/Custom action/)
 
     const disruptCaption = screen
       .getByText('Disrupt Life', { selector: '.text-style-label' })
@@ -211,7 +211,7 @@ describe('MonsterActionSections', () => {
       expect(titleRow).toBeTruthy()
       expect(titleRow).toHaveTextContent('Deathly Teleport')
     })
-    expect(detailTitleRow()?.textContent).not.toMatch(/^Custom ability$/)
+    expect(detailTitleRow()?.textContent).not.toMatch(/^Custom action$/)
 
     const getPath = (path: string) =>
       (formRef.current?.getValues as (name: string) => unknown)(path)

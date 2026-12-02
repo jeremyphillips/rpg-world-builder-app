@@ -51,7 +51,7 @@ describe('preset family registration', () => {
         publishSchema: z.object({ a: z.number() }).strict(),
         draftSchema: z.object({}).strict(),
       },
-      acquisitionTarget: { definition: 'monster-action', kind: 'special' },
+      acquisitionTarget: { definition: 'monster-action', kind: 'custom' },
       hosts: ['monster'],
     })
     expect(() =>
@@ -113,7 +113,7 @@ describe('preset family registration', () => {
         publishSchema: z.object({ value: z.number() }).strict(),
         draftSchema: z.object({}).strict(),
       },
-      acquisitionTarget: { definition: 'monster-action', kind: 'special' },
+      acquisitionTarget: { definition: 'monster-action', kind: 'custom' },
       hosts: ['monster'],
     })
     definition.defineFamily({

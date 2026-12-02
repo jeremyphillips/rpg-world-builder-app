@@ -18,7 +18,7 @@ import {
 
 const validAction = {
   id: 'action',
-  kind: 'special',
+  kind: 'custom',
   name: 'Roar',
   description: '<p>The creature roars.</p>',
 }

@@ -1250,7 +1250,7 @@
       "actions": [
         {
           "id": "deathly-teleport",
-          "kind": "special",
+          "kind": "custom",
           "name": "Deathly Teleport",
           "description": "<p>The lich teleports up to 60 feet to an unoccupied space it can see, and each creature within 10 feet of the space it left takes 11 (2d10) Necrotic damage.</p>"
         },

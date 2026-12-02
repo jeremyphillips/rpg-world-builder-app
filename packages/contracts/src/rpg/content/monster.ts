@@ -622,7 +622,7 @@ function refineUniqueIds(
 }
 
 const MULTIATTACK_ATTACK_KINDS = new Set(['weapon', 'natural-weapon', 'attack'])
-const LEGENDARY_REFERENCE_KINDS = new Set(['weapon', 'natural-weapon', 'attack', 'save', 'special'])
+const LEGENDARY_REFERENCE_KINDS = new Set(['weapon', 'natural-weapon', 'attack', 'save', 'custom'])
 
 type ActionReferenceRow = {
   id?: string
@@ -934,7 +934,7 @@ function refinePublishedReactionTrigger(
   ctx: z.RefinementCtx,
 ): void {
   if (section !== 'reactions') return
-  if (action.kind !== 'special' && action.kind !== 'action-reference') return
+  if (action.kind !== 'custom' && action.kind !== 'action-reference') return
   if (action.trigger?.text?.trim()) return
   addCustomRefinementIssue(ctx, 'Trigger is required.', [...path, 'trigger'])
 }

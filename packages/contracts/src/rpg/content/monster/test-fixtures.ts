@@ -72,7 +72,7 @@ const longRestUses = (value: number) =>
 
 export const PROTECTION_REACTION = {
   id: 'protection',
-  kind: 'special',
+  kind: 'custom',
   name: 'Protection',
   trigger: { text: 'An attack hits the wearer of the amulet while within range.' },
   description: '<p>The wearer gains a +2 bonus to AC, potentially causing the attack to miss.</p>',
@@ -80,7 +80,7 @@ export const PROTECTION_REACTION = {
 
 export const RECHARGE_ACTIONS = [4, 5, 6].map((minRoll) => ({
   id: `recharge-${minRoll}`,
-  kind: 'special' as const,
+  kind: 'custom' as const,
   name: 'Breath Weapon',
   description: '<p>Exhales.</p>',
   limitedUse: { kind: 'recharge' as const, minRoll },
@@ -88,7 +88,7 @@ export const RECHARGE_ACTIONS = [4, 5, 6].map((minRoll) => ({
 
 export const SHORT_REST_ACTION = {
   id: 'short-rest',
-  kind: 'special' as const,
+  kind: 'custom' as const,
   name: 'Recovery',
   description: '<p>Recovers.</p>',
   limitedUse: {
@@ -100,7 +100,7 @@ export const SHORT_REST_ACTION = {
 
 export const PROFICIENCY_BONUS_ACTION = {
   id: 'pb',
-  kind: 'special' as const,
+  kind: 'custom' as const,
   name: 'Relentless',
   description: '<p>Succeeds instead.</p>',
   limitedUse: {

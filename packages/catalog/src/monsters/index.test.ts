@@ -324,7 +324,7 @@ describe('SRD 5.2.1 monster seed', () => {
     const mage = monsters.find((monster) => monster.slug === 'mage')
     const hound = monsters.find((monster) => monster.slug === 'hell-hound')
     expect(
-      knight?.actions.find((action) => action.id === 'parry' || action.kind === 'special'),
+      knight?.actions.find((action) => action.id === 'parry' || action.kind === 'custom'),
     ).toBeUndefined()
     const parry = knight?.reactions.find((action) => action.id === 'parry')
     expect(parry).toMatchObject({ kind: 'parry', acBonus: 2 })

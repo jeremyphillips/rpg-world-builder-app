@@ -114,6 +114,6 @@ describe('resolveMonsterActionIdentity', () => {
         action: { kind: 'attack', name: 'Arcane Burst' },
       }).displayName,
     ).toBe('Arcane Burst')
-    expect(resolveMonsterActionIdentity({ action: { kind: 'special' } }).customName).toBeUndefined()
+    expect(resolveMonsterActionIdentity({ action: { kind: 'custom' } }).customName).toBeUndefined()
   })
 })

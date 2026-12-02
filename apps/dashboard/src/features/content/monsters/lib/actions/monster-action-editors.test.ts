@@ -126,8 +126,8 @@ describe('monster action acquisition', () => {
       kind: 'spell',
       spells: [],
     })
-    expect(createMonsterActionFromAcquisition({ type: 'create', kind: 'special' }).kind).toBe(
-      'special',
+    expect(createMonsterActionFromAcquisition({ type: 'create', kind: 'custom' }).kind).toBe(
+      'custom',
     )
     expect(createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })).toMatchObject({
       kind: 'save',
@@ -396,7 +396,7 @@ describe('monster action detail fields', () => {
     }
 
     const reaction = detailFields(
-      { id: 'gaze', kind: 'special', name: 'Gaze', description: '<p>Looks.</p>' },
+      { id: 'gaze', kind: 'custom', name: 'Gaze', description: '<p>Looks.</p>' },
       'reactions',
     )
     expect(reaction.indexOf('description')).toBeLessThan(reaction.indexOf('trigger.text'))
@@ -622,7 +622,7 @@ describe('monster action detail fields', () => {
     expect(multiattack.at(-1)).toBe('description')
     expect(multiattack).not.toContain('trigger.text')
 
-    const special = detailFields({ id: 'parry', kind: 'special', name: 'Parry' })
+    const special = detailFields({ id: 'parry', kind: 'custom', name: 'Parry' })
     expect(special[0]).toBe('monster-row-advisories-actions-0')
     expect(special[1]).toBe('formAvailability')
     expect(special[2]).toBe('description')
@@ -641,15 +641,15 @@ describe('monster action detail fields', () => {
       type: 'richtext',
       optionalDisclosure: { intent: 'add', actionSubject: 'details' },
     })
-    expect(descriptionFieldConfig({ id: 'parry', kind: 'special', name: 'Parry' })).toMatchObject({
+    expect(descriptionFieldConfig({ id: 'parry', kind: 'custom', name: 'Parry' })).toMatchObject({
       type: 'richtext',
       label: 'Rules text',
     })
     expect(
-      descriptionFieldConfig({ id: 'parry', kind: 'special', name: 'Parry' }),
+      descriptionFieldConfig({ id: 'parry', kind: 'custom', name: 'Parry' }),
     ).not.toHaveProperty('required')
     expect(
-      descriptionFieldConfig({ id: 'parry', kind: 'special', name: 'Parry' }),
+      descriptionFieldConfig({ id: 'parry', kind: 'custom', name: 'Parry' }),
     ).not.toHaveProperty('optionalDisclosure')
   })
 
@@ -772,14 +772,14 @@ describe('monster action section moves', () => {
   it('confirms dropping a trigger when leaving reactions and keeps ids', () => {
     const action = {
       id: 'parry',
-      kind: 'special' as const,
+      kind: 'custom' as const,
       name: 'Parry',
       trigger: { text: 'When hit' },
     }
     expect(actionMoveDropsTrigger(action, 'reactions', 'actions')).toBe(true)
     expect(actionAfterSectionMove(action, 'actions')).toEqual({
       id: 'parry',
-      kind: 'special',
+      kind: 'custom',
       name: 'Parry',
     })
     expect(action.id).toBe('parry')
@@ -793,7 +793,7 @@ describe('monster action section moves', () => {
     expect(monsterActionActiveKeys('weapon', 'actions')).toContain('equipmentEntryId')
     expect(monsterActionActiveKeys('weapon', 'actions')).not.toContain('trigger')
     expect(monsterActionActiveKeys('weapon', 'reactions')).toEqual([])
-    expect(monsterActionActiveKeys('special', 'reactions')).toContain('trigger')
+    expect(monsterActionActiveKeys('custom', 'reactions')).toContain('trigger')
     expect(monsterActionActiveKeys('leap', 'bonusActions')).toContain('distanceFeet')
     expect(monsterActionActiveKeys('leap', 'actions')).toEqual([])
     expect(monsterActionActiveKeys('teleport', 'actions')).toContain('distanceFeet')
@@ -844,9 +844,9 @@ describe('monster action section moves', () => {
 describe('resolveFirstInvalidActionPath', () => {
   it('scans actions, then bonus actions, then reactions and selects by domain id', () => {
     const values = resolveMonsterCreateDefaultValues()
-    values.actions = [{ id: 'ok', kind: 'special', name: 'Ok' }]
-    values.bonusActions = [{ id: 'bonus', kind: 'special', name: '' }]
-    values.reactions = [{ id: 'react', kind: 'special' }]
+    values.actions = [{ id: 'ok', kind: 'custom', name: 'Ok' }]
+    values.bonusActions = [{ id: 'bonus', kind: 'custom', name: '' }]
+    values.reactions = [{ id: 'react', kind: 'custom' }]
     const errors = {
       bonusActions: [{ name: { message: 'Required', type: 'required' } }],
       reactions: [{ name: { message: 'Required', type: 'required' } }],
@@ -863,14 +863,14 @@ describe('resolveMonsterActionSelectionAfterRemoval', () => {
   it('selects the next sibling, then the nearest section', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.actions = [
-      { id: 'a', kind: 'special', name: 'A' },
-      { id: 'b', kind: 'special', name: 'B' },
-      { id: 'c', kind: 'special', name: 'C' },
+      { id: 'a', kind: 'custom', name: 'A' },
+      { id: 'b', kind: 'custom', name: 'B' },
+      { id: 'c', kind: 'custom', name: 'C' },
     ]
-    values.bonusActions = [{ id: 'd', kind: 'special', name: 'D' }]
+    values.bonusActions = [{ id: 'd', kind: 'custom', name: 'D' }]
     expect(resolveMonsterActionSelectionAfterRemoval(values, 'actions', 'b')).toBe('c')
     expect(resolveMonsterActionSelectionAfterRemoval(values, 'actions', 'c')).toBe('b')
-    values.actions = [{ id: 'only', kind: 'special', name: 'Only' }]
+    values.actions = [{ id: 'only', kind: 'custom', name: 'Only' }]
     expect(resolveMonsterActionSelectionAfterRemoval(values, 'actions', 'only')).toBe('d')
   })
 })
@@ -959,11 +959,11 @@ describe('monster action draft round trip', () => {
         equipmentEntryId: 'stale',
       },
     ] as unknown as MonsterFormValues['actions']
-    values.bonusActions = [{ id: 'note', kind: 'special', name: 'N' }]
+    values.bonusActions = [{ id: 'note', kind: 'custom', name: 'N' }]
     values.reactions = [
-      { id: 'parry', kind: 'special', trigger: { text: 'When' } },
-      { id: 'legacy', kind: 'special', trigger: { text: 'Still' } },
-      { id: 'blank', kind: 'special', trigger: { text: '   ' } },
+      { id: 'parry', kind: 'custom', trigger: { text: 'When' } },
+      { id: 'legacy', kind: 'custom', trigger: { text: 'Still' } },
+      { id: 'blank', kind: 'custom', trigger: { text: '   ' } },
     ]
     const input = buildMonsterInput(values, undefined, 'draft')
     const actions = input.actions as Array<Record<string, unknown>>
@@ -1013,7 +1013,7 @@ describe('monster action draft round trip', () => {
         kind: 'spell',
         spellAcquisition: 'standalone',
       }),
-      createMonsterActionFromAcquisition({ type: 'create', kind: 'special' }),
+      createMonsterActionFromAcquisition({ type: 'create', kind: 'custom' }),
     ] as MonsterFormValues['actions']
     const input = buildMonsterInput(values, undefined, 'draft')
     const reloaded = monsterToFormValues({
@@ -1029,7 +1029,7 @@ describe('monster action draft round trip', () => {
       'natural-weapon',
       'attack',
       'spell',
-      'special',
+      'custom',
     ])
     expect(reloaded.actions[0]).toMatchObject({ equipmentEntryId: 'greatsword' })
     expect(reloaded.actions[1]).toMatchObject({

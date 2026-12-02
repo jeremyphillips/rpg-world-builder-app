@@ -7,7 +7,7 @@ export function isActionReferenceAcquisitionTarget(row: MonsterActionDraftRow): 
     row.kind === 'natural-weapon' ||
     row.kind === 'attack' ||
     row.kind === 'save' ||
-    row.kind === 'special'
+    row.kind === 'custom'
   )
 }
 

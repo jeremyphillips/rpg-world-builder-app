@@ -58,7 +58,7 @@ describe('monsterActionUsageCapability', () => {
     expect(monsterActionUsageCapability({ kind: 'save', recognizedPresetId: 'other' })).toEqual(
       full,
     )
-    expect(monsterActionUsageCapability({ kind: 'special' })).toEqual(full)
+    expect(monsterActionUsageCapability({ kind: 'custom' })).toEqual(full)
     expect(monsterActionUsageCapability({ kind: 'spell' })).toEqual(full)
     expect(monsterActionUsageCapability({ kind: 'leap' })).toEqual(full)
     expect(monsterActionUsageCapability({ kind: 'teleport' })).toEqual(full)

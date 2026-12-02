@@ -76,9 +76,9 @@ describe('legendary action acquisition', () => {
       type: 'legendary',
       category: 'cast-spell',
     })
-    expect(parseMonsterActionAcquisitionId('create:special')).toEqual({
+    expect(parseMonsterActionAcquisitionId('create:custom')).toEqual({
       type: 'create',
-      kind: 'special',
+      kind: 'custom',
     })
   })
 
@@ -154,7 +154,7 @@ describe('legendary action fields', () => {
     ...resolveMonsterCreateDefaultValues(),
     actions: [
       { id: 'rend', kind: 'natural-weapon', name: 'Rend' },
-      { id: 'glare', kind: 'special', name: 'Dreadful Glare', description: '<p>Gaze.</p>' },
+      { id: 'glare', kind: 'custom', name: 'Dreadful Glare', description: '<p>Gaze.</p>' },
       {
         id: 'spellcasting',
         kind: 'spell',
@@ -237,7 +237,7 @@ describe('legendary action fields', () => {
 
     const customFields = monsterActionDetailFields({
       ctx,
-      action: { id: 'note', kind: 'special', name: 'Teleport' },
+      action: { id: 'note', kind: 'custom', name: 'Teleport' },
       section: 'legendaryActions',
       namePrefix: 'legendaryActions.actions.0',
       equipmentOptions: [],

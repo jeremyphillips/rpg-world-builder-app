@@ -102,16 +102,16 @@ describe('monsterActionSchema', () => {
   it('parses reaction triggers on reactions only', () => {
     const reaction = monsterReactionSchema.parse({
       id: 'parry',
-      kind: 'special',
+      kind: 'custom',
       name: 'Parry',
       description: '<p>Adds 2 to AC.</p>',
       trigger: { text: 'When hit' },
     })
-    expect(reaction.kind === 'special' ? reaction.trigger : undefined).toEqual({ text: 'When hit' })
+    expect(reaction.kind === 'custom' ? reaction.trigger : undefined).toEqual({ text: 'When hit' })
   })
 
   it('keeps special reaction rules text optional when a saving throw can stand alone', () => {
-    expectTypeOf<Extract<MonsterReaction, { kind: 'special' }>['description']>().toEqualTypeOf<
+    expectTypeOf<Extract<MonsterReaction, { kind: 'custom' }>['description']>().toEqualTypeOf<
       string | undefined
     >()
   })
@@ -119,14 +119,14 @@ describe('monsterActionSchema', () => {
   it('keeps partial limited use on drafts and accepts published values', () => {
     const partial = {
       id: 'breath',
-      kind: 'special' as const,
+      kind: 'custom' as const,
       limitedUse: { kind: 'recharge' as const },
     }
     expect(monsterActionDraftSchema.safeParse(partial).success).toBe(true)
     expect(monsterActionSchema.safeParse(partial).success).toBe(false)
     const published = monsterActionSchema.parse({
       id: 'breath',
-      kind: 'special',
+      kind: 'custom',
       name: 'Breath',
       description: '<p>Exhales.</p>',
       limitedUse: { kind: 'recharge', minRoll: 5 },

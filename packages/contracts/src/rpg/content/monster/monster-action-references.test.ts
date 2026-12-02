@@ -84,7 +84,7 @@ describe('monster action references', () => {
         castingAbility: { kind: 'ability', ability: 'int' },
         spells: [{ spellId: 'srd:fire-bolt' }],
       },
-      { id: 'special', kind: 'special', name: 'Special', description: 'A trick.' },
+      { id: 'special', kind: 'custom', name: 'Special', description: 'A trick.' },
       multiattack([{ count: 1, actionIds: ['other-multi'] }], 'other-multi'),
     ]) {
       const parsed = createMonsterInputSchema.safeParse({
@@ -99,7 +99,7 @@ describe('monster action references', () => {
         createMonsterInputSchema.safeParse({
           ...MONSTER_TEST_INPUT,
           actions: [multiattack([{ count: 1, actionIds: ['bite'] }])],
-          bonusActions: [{ id: 'bite', kind: 'special', name: 'Bite', description: 'A bite.' }],
+          bonusActions: [{ id: 'bite', kind: 'custom', name: 'Bite', description: 'A bite.' }],
         }),
       ),
     ).toContain('This attack is no longer available. Select another.')
@@ -141,7 +141,7 @@ describe('monster action references', () => {
         },
       ],
     })
-    const special = { id: 'glare', kind: 'special', name: 'Dreadful Glare', description: 'A gaze.' }
+    const special = { id: 'glare', kind: 'custom', name: 'Dreadful Glare', description: 'A gaze.' }
     const withPool = (actions: unknown[], legendaryActions: unknown[], bonusActions?: unknown[]) =>
       createMonsterInputSchema.safeParse({
         ...MONSTER_TEST_INPUT,
@@ -163,7 +163,7 @@ describe('monster action references', () => {
         withPool(
           [],
           [reference(['bite'])],
-          [{ id: 'bite', kind: 'special', name: 'Bite', description: 'A bite.' }],
+          [{ id: 'bite', kind: 'custom', name: 'Bite', description: 'A bite.' }],
         ),
       ),
     ).toContain('Choose an attack or ability from Actions.')
@@ -250,7 +250,7 @@ describe('monster action references', () => {
     expect(
       createMonsterInputSchema.safeParse({
         ...MONSTER_TEST_INPUT,
-        actions: [{ id: 'notes', kind: 'special' }],
+        actions: [{ id: 'notes', kind: 'custom' }],
       }).success,
     ).toBe(false)
     expect(

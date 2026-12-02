@@ -52,7 +52,7 @@ describe('legendary actions', () => {
     expect(
       monsterLegendaryActionSchema.safeParse({
         id: 'note',
-        kind: 'special',
+        kind: 'custom',
         name: 'Deathly Teleport',
         description: '<p>The lich teleports.</p>',
       }).success,
@@ -338,7 +338,7 @@ describe('legendary actions', () => {
             [
               {
                 id: 'bite',
-                kind: 'special',
+                kind: 'custom',
                 name: 'Bite',
                 description: '<p>The creature bites.</p>',
               },

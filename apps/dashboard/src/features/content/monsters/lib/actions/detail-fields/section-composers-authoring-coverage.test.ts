@@ -85,7 +85,7 @@ function minimalDraftForSectionKind(
     case 'teleport':
     case 'take-actions':
       return { id, kind, name: 'Movement' } as MonsterActionDraftRow
-    case 'special':
+    case 'custom':
       return { id, kind, description: '<p>Test</p>' }
     default: {
       const exhaustive: never = kind

@@ -44,7 +44,7 @@ describe('form availability advisories', () => {
       name: 'Shape Example',
       forms: werebearForms,
       actions: [
-        { id: 'roar', name: 'Roar', kind: 'special', onlyInFormIds: ['bear'] },
+        { id: 'roar', name: 'Roar', kind: 'custom', onlyInFormIds: ['bear'] },
         {
           id: 'multi',
           kind: 'multiattack',

@@ -25,7 +25,7 @@ function natural(id: string, name: string): MonsterAction {
 function special(id: string, name: string): MonsterAction {
   return {
     id,
-    kind: 'special',
+    kind: 'custom',
     name,
     description: '<p>Rules.</p>',
   }
@@ -173,7 +173,7 @@ describe('formatMonsterActionReference', () => {
         equipmentCatalog: catalog,
       }),
     ).toBe('The mummy lord uses Dreadful Glare.')
-    expect(formatOnceUntilNextTurnSentence({ monsterName: 'Mummy Lord', kind: 'special' })).toBe(
+    expect(formatOnceUntilNextTurnSentence({ monsterName: 'Mummy Lord', kind: 'custom' })).toBe(
       "The mummy lord can't take this action again until the start of its next turn.",
     )
 

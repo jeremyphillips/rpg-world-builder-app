@@ -28,7 +28,7 @@ const values = monsterFormTestValues({
   actions: [
     {
       id: 'rend',
-      kind: 'special',
+      kind: 'custom',
       name: 'Rend',
       description: '<p>Claws.</p>',
       onlyInFormIds: ['bear', 'hybrid'],

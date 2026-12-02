@@ -18,7 +18,7 @@ const MONSTER_ACTION_KIND_DETAIL_COMPOSER_ROUTES = {
   teleport: 'portable',
   'take-actions': 'portable',
   'shape-shift': 'shared',
-  special: 'shared',
+  custom: 'shared',
   spell: 'legendary-or-shared',
 } as const satisfies Record<MonsterActionKind, MonsterActionDetailComposerRoute>
 

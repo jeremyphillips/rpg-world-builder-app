@@ -1,4 +1,6 @@
 import {
+  CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE,
+  CONTENT_CUSTOM_ACQUISITION_DESCRIPTION,
   formatSpellCastAtLevelName,
   getMonsterActionKindLabel,
   listDirectSpellCastingSources,
@@ -13,8 +15,6 @@ import {
   LEGENDARY_CAST_SPELL_DESCRIPTION,
   LEGENDARY_CAST_SPELL_DISABLED_NOTE,
   LEGENDARY_CAST_SPELL_LABEL,
-  LEGENDARY_CUSTOM_DESCRIPTION,
-  LEGENDARY_CUSTOM_LABEL,
   LEGENDARY_ACTION_CATEGORY_LABELS,
   MONSTER_ACQUISITION_SAVE_DESCRIPTION,
   MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
@@ -129,10 +129,10 @@ export function legendaryActionAcquisitionItems(
       availability: { status: 'available' },
     },
     {
-      id: 'create:special',
-      label: LEGENDARY_CUSTOM_LABEL,
+      id: 'create:custom',
+      label: CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE,
       groupId: 'new',
-      description: { status: 'ready', text: LEGENDARY_CUSTOM_DESCRIPTION },
+      description: { status: 'ready', text: CONTENT_CUSTOM_ACQUISITION_DESCRIPTION },
       availability: { status: 'available' },
     },
   ]

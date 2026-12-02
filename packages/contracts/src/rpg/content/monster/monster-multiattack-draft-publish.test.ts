@@ -6,7 +6,7 @@ import { BITE_ACTION, issueMessages, MONSTER_TEST_BODY } from './test-fixtures'
 
 const HOLY_BURST = {
   id: 'holy-burst',
-  kind: 'special' as const,
+  kind: 'custom' as const,
   name: 'Holy Burst',
   description: 'A burst of radiance.',
 }

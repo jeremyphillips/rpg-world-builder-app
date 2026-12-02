@@ -2,7 +2,7 @@ import { MONSTER_ACTION_ATTACK_KINDS } from './attack-roll-kinds'
 
 const EXECUTABLE_ATTACK_KINDS = MONSTER_ACTION_ATTACK_KINDS
 
-const EXECUTABLE_USE_KINDS = ['save', 'special', 'spell'] as const
+const EXECUTABLE_USE_KINDS = ['save', 'custom', 'spell'] as const
 
 const REPLACEMENT_CHOICE_KINDS = [...EXECUTABLE_ATTACK_KINDS, ...EXECUTABLE_USE_KINDS] as const
 

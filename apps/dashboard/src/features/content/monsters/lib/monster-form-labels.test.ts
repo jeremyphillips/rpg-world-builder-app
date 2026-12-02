@@ -68,11 +68,11 @@ describe('monster-form-labels', () => {
   })
 
   it('keeps editor fallback titles distinct from kind vocabulary labels', () => {
-    expect(MONSTER_ACTION_EDITOR_FALLBACK_TITLES.special).not.toBe(
-      getMonsterActionKindLabel('special'),
+    expect(MONSTER_ACTION_EDITOR_FALLBACK_TITLES.custom).not.toBe(
+      getMonsterActionKindLabel('custom'),
     )
     expect(MONSTER_ACTION_EDITOR_FALLBACK_TITLES.save).not.toBe(getMonsterActionKindLabel('save'))
-    expect(MONSTER_ACTION_EDITOR_FALLBACK_TITLES.special).toBe('Special Ability')
+    expect(MONSTER_ACTION_EDITOR_FALLBACK_TITLES.custom).toBe('Special Ability')
     expect(MONSTER_ACTION_EDITOR_FALLBACK_TITLES.save).toBe('Saving Throw')
   })
 

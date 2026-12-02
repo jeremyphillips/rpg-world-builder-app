@@ -7580,8 +7580,8 @@
             },
             "kind": {
               "type": "string",
-              "const": "special",
-              "description": "special"
+              "const": "custom",
+              "description": "custom"
             },
             "name": {
               "$ref": "#/definitions/__schema339"
@@ -8083,8 +8083,8 @@
     },
     "__schema338": {
       "type": "string",
-      "const": "special",
-      "description": "special"
+      "const": "custom",
+      "description": "custom"
     },
     "__schema339": {
       "type": "string",
@@ -8587,8 +8587,8 @@
             },
             "kind": {
               "type": "string",
-              "const": "special",
-              "description": "special"
+              "const": "custom",
+              "description": "custom"
             },
             "name": {
               "$ref": "#/definitions/__schema371"
@@ -8859,8 +8859,8 @@
     },
     "__schema370": {
       "type": "string",
-      "const": "special",
-      "description": "special"
+      "const": "custom",
+      "description": "custom"
     },
     "__schema371": {
       "type": "string",
@@ -9134,8 +9134,8 @@
             },
             "kind": {
               "type": "string",
-              "const": "special",
-              "description": "special"
+              "const": "custom",
+              "description": "custom"
             },
             "name": {
               "type": "string",
@@ -9572,8 +9572,8 @@
             },
             "kind": {
               "type": "string",
-              "const": "special",
-              "description": "special"
+              "const": "custom",
+              "description": "custom"
             },
             "name": {
               "$ref": "#/definitions/__schema422"
@@ -9711,8 +9711,8 @@
     },
     "__schema421": {
       "type": "string",
-      "const": "special",
-      "description": "special"
+      "const": "custom",
+      "description": "custom"
     },
     "__schema422": {
       "type": "string",

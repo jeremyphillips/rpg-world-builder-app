@@ -39,7 +39,7 @@ describe('special action rules text', () => {
     expect(
       monsterActionSchema.safeParse({
         id: 'note',
-        kind: 'special',
+        kind: 'custom',
         name: 'Note',
         description: '<p>It watches.</p>',
       }).success,
@@ -47,7 +47,7 @@ describe('special action rules text', () => {
     expect(
       monsterActionSchema.safeParse({
         id: 'disrupt',
-        kind: 'special',
+        kind: 'custom',
         name: 'Disrupt Life',
         description: '<p></p>',
         savingThrow: { ...save, success: 'Half damage' },
@@ -56,7 +56,7 @@ describe('special action rules text', () => {
 
     const empty = createMonsterInputSchema.safeParse({
       ...MONSTER_TEST_INPUT,
-      actions: [{ id: 'blank', kind: 'special', name: 'Blank', description: '<p><br></p>' }],
+      actions: [{ id: 'blank', kind: 'custom', name: 'Blank', description: '<p><br></p>' }],
     })
     expect(issueMessages(empty)).toContain(SPECIAL_ACTION_RULES_TEXT_MESSAGE)
 
@@ -64,7 +64,7 @@ describe('special action rules text', () => {
       issueMessages(
         createMonsterInputSchema.safeParse({
           ...MONSTER_TEST_INPUT,
-          actions: [{ id: 'blank', kind: 'special', name: 'Blank' }],
+          actions: [{ id: 'blank', kind: 'custom', name: 'Blank' }],
         }),
       ),
     ).toContain(SPECIAL_ACTION_RULES_TEXT_MESSAGE)
@@ -74,7 +74,7 @@ describe('special action rules text', () => {
     expect(
       monsterActionDraftSchema.safeParse({
         id: 'glare',
-        kind: 'special',
+        kind: 'custom',
         savingThrow: { method: { kind: 'saving-throw', ability: 'wis' } },
       }).success,
     ).toBe(false)

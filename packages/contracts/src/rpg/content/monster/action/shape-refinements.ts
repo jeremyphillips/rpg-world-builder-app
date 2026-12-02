@@ -78,7 +78,7 @@ function refineSpecialRulesText(
   ctx: z.RefinementCtx,
   path: (string | number)[],
 ): void {
-  if (action.kind !== 'special') return
+  if (action.kind !== 'custom') return
   const text = typeof action.description === 'string' ? action.description : ''
   if (text.length === 0 || monsterRichTextIsEmpty(text)) {
     addCustomRefinementIssue(ctx, SPECIAL_ACTION_RULES_TEXT_MESSAGE, [...path, 'description'])

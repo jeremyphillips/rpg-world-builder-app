@@ -97,12 +97,12 @@ describe('resolveMonsterReactionTrigger', () => {
   it('treats a non-spell reaction trigger as authored or unspecified', () => {
     expect(
       resolveMonsterReactionTrigger({
-        action: { kind: 'special', trigger: { text: 'When hit' } },
+        action: { kind: 'custom', trigger: { text: 'When hit' } },
         catalogStatus: 'ready',
       }),
     ).toEqual({ kind: 'authored', text: 'When hit' })
     expect(
-      resolveMonsterReactionTrigger({ action: { kind: 'special' }, catalogStatus: 'ready' }),
+      resolveMonsterReactionTrigger({ action: { kind: 'custom' }, catalogStatus: 'ready' }),
     ).toEqual({ kind: 'unspecified' })
   })
 })

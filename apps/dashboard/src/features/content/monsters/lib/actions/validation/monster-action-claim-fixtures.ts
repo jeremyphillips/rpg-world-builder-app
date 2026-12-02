@@ -59,7 +59,7 @@ type CreatableMonsterActionChoice = Parameters<typeof createMonsterActionFromAcq
 
 const CREATE_CHOICES: CreatableMonsterActionChoice[] = [
   { type: 'create', kind: 'attack' },
-  { type: 'create', kind: 'special' },
+  { type: 'create', kind: 'custom' },
   { type: 'create', kind: 'save' },
   { type: 'create', kind: 'spell', spellAcquisition: 'primary' },
   { type: 'create', kind: 'spell', spellAcquisition: 'standalone' },

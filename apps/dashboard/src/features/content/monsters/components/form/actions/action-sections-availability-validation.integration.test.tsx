@@ -75,14 +75,14 @@ describe('MonsterActionSections availability and validation', () => {
       actions: [
         {
           id: 'visible',
-          kind: 'special',
+          kind: 'custom',
           name: 'Visible Strike',
           available: true,
           description: '<p>Ready</p>',
         },
         {
           id: 'hidden',
-          kind: 'special',
+          kind: 'custom',
           name: 'Hidden Strike',
           available: false,
           description: '',

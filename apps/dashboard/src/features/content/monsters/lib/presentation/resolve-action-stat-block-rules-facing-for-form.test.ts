@@ -86,7 +86,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     const description = '<p>The creature roars.</p>'
     const outcome = resolveActionStatBlockRulesFacingForForm({
       values: baseValues({
-        actions: [{ id: 'roar', kind: 'special', name: 'Roar', description }],
+        actions: [{ id: 'roar', kind: 'custom', name: 'Roar', description }],
       }),
       ctx: baseCtx({
         armorClassRules: undefined,
@@ -513,7 +513,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
         actions: [
           {
             id: 'roar',
-            kind: 'special',
+            kind: 'custom',
             name: 'Roar',
             description: '<p>Each creature nearby must save or become Frightened.</p>',
           },
@@ -727,7 +727,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
   it('reports missing damage from the selected section when another section shares its id', () => {
     const actionId = 'shared-id'
     const values = baseValues({
-      actions: [{ id: actionId, kind: 'special', name: 'Roar', description: '<p>Roar.</p>' }],
+      actions: [{ id: actionId, kind: 'custom', name: 'Roar', description: '<p>Roar.</p>' }],
       bonusActions: [
         {
           id: actionId,

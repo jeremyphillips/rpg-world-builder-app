@@ -124,7 +124,7 @@ describe('buildPresetFamilyFlatOptions', () => {
     ])
     const rows = buildPresetFamilyFlatOptions({
       family: breathFamily,
-      groupId: 'special',
+      groupId: 'structured',
       presetIds,
     })
     expect(rows).toHaveLength(presetIds.length + 1)

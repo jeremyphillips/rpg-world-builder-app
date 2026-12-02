@@ -12,7 +12,7 @@ describe('collectMonsterFormAdvisories', () => {
   it('warns when a use-step multiattack targets an unavailable action', () => {
     const values = {
       actions: [
-        { id: 'roar', kind: 'special', name: 'Roar', available: false },
+        { id: 'roar', kind: 'custom', name: 'Roar', available: false },
         {
           id: 'multi',
           kind: 'multiattack',

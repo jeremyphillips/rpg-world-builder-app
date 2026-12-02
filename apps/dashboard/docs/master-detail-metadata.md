@@ -60,7 +60,7 @@ Current implementation may still differ until summary-0 lands; this document is 
 
 ### Examples
 
-A new Bite is `Natural weapon · Unsaved` in the list and `Natural weapon · Actions · Unsaved` in the detail (when multi-section). After it is renamed, the detail can lead with the derived name: `Bite · Natural weapon · Actions · Unsaved`. Monster **custom** actions (schema kind `special` until terminology-0): acquisition **Custom action**; incomplete title **Unnamed Action**; nav caption `Custom · Unsaved`; detail `Custom · Actions · Unsaved`.
+A new Bite is `Natural weapon · Unsaved` in the list and `Natural weapon · Actions · Unsaved` in the detail (when multi-section). After it is renamed, the detail can lead with the derived name: `Bite · Natural weapon · Actions · Unsaved`. Monster **custom** actions (schema kind `custom`): acquisition **Custom action**; incomplete title **Unnamed Action**; nav caption `Custom · Unsaved`; detail `Custom · Actions · Unsaved`.
 
 For a new row kind, supply its title policy and classify the row with
 `resolveListMeta`. Keep persisted domain ids for saved-row metadata and use the live

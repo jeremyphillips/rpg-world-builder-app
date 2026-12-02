@@ -523,7 +523,7 @@ function mapGeneratedBonusActionFacing(
 }
 
 function mapSpecialActionFacing(
-  action: Extract<MonsterAction | MonsterReaction, { kind: 'special' }>,
+  action: Extract<MonsterAction | MonsterReaction, { kind: 'custom' }>,
   name: string,
   _derived: ActionFacingStats | null | undefined,
   spells: SpellDisplayContext,
@@ -664,9 +664,9 @@ function resolveActionFacingBody(
         name,
         spells,
       )
-    case 'special':
+    case 'custom':
       return mapSpecialActionFacing(
-        action as Extract<MonsterAction | MonsterReaction, { kind: 'special' }>,
+        action as Extract<MonsterAction | MonsterReaction, { kind: 'custom' }>,
         name,
         derived,
         spells,

@@ -7,7 +7,7 @@ Regions, in order. An empty region renders nothing.
 1. **Source** — a concrete reference. Today this is only a weapon's equipment select.
 2. **Preview** — read-only attack summary, multiattack stat-block sentence, spellcasting stat-block sentence, or trait sentence.
 3. **Advisory** — `monsterFormAdvisoryDisplay()` for the selected row.
-4. **Primary prose** — Rules text on `kind: 'special'` and `kind: 'custom'` rows. Save mechanics use a dedicated row (`kind: 'save'` on actions; `kind: 'save'` traits on monsters).
+4. **Primary prose** — Rules text on `kind: 'custom'` rows. Save mechanics use a dedicated row (`kind: 'save'` on actions; `kind: 'save'` traits on monsters).
 5. **Mechanics** — trigger, usage, configuration, saving-throw envelope (save actions, Death Burst, `kind: 'save'` traits), primary damage, and secondary effects. Shape-Shift puts equipment and the prerequisite in this region. Spellcasting keeps its action-level limit after omitted components. Per-spell limits stay inside each spell row.
 6. **Supplemental prose** — optional Additional details. The editor stays in this position when the disclosure is open.
 
