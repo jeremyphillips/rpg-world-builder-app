@@ -1,3 +1,5 @@
+import { envelopeSaveAuthoringPaths } from '@rpg/contracts'
+
 export {
   readSavingThrowOutcomes as readTraitPresetSaveOutcomes,
   ensureSavingThrowOutcomeSlots as ensureTraitPresetSaveOutcomeSlots,
@@ -6,11 +8,14 @@ export {
   failureOrSuccessRemovalNeedsConfirm as traitPresetSaveFailureOrSuccessRemovalNeedsConfirm,
 } from '../forms/mechanics/saving-throw-outcomes'
 
-export const TRAIT_PRESET_RESOLUTION_PATH = 'resolution'
+const presetSavePaths = envelopeSaveAuthoringPaths('')
 
-export const TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH = `${TRAIT_PRESET_RESOLUTION_PATH}.outcomes`
-export const TRAIT_PRESET_RESOLUTION_EFFECTS_PATH = `${TRAIT_PRESET_RESOLUTION_PATH}.effects`
-export const TRAIT_PRESET_RESOLUTION_FAILED_EFFECTS_PATH = `${TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH}.0.effects`
-export const TRAIT_PRESET_RESOLUTION_SUCCESS_EFFECTS_PATH = `${TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH}.1.effects`
-export const TRAIT_PRESET_RESOLUTION_REPEAT_PATH = `${TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH}.0.repeatSave`
-export const TRAIT_PRESET_RESOLUTION_SECOND_FAILURE_EFFECTS_PATH = `${TRAIT_PRESET_RESOLUTION_REPEAT_PATH}.secondFailure.effects`
+/** Row-relative preset paths (trait row prefix applied by callers). */
+export const TRAIT_PRESET_RESOLUTION_PATH = presetSavePaths.fieldRoot
+export const TRAIT_PRESET_RESOLUTION_OUTCOMES_PATH = presetSavePaths.outcomesPath
+export const TRAIT_PRESET_RESOLUTION_EFFECTS_PATH = presetSavePaths.effectsPath
+export const TRAIT_PRESET_RESOLUTION_FAILED_EFFECTS_PATH = presetSavePaths.failedEffectsPath
+export const TRAIT_PRESET_RESOLUTION_SUCCESS_EFFECTS_PATH = presetSavePaths.successEffectsPath
+export const TRAIT_PRESET_RESOLUTION_REPEAT_PATH = presetSavePaths.repeatPath
+export const TRAIT_PRESET_RESOLUTION_SECOND_FAILURE_EFFECTS_PATH =
+  presetSavePaths.secondFailureEffectsPath
