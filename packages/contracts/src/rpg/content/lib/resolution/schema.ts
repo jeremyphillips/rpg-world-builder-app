@@ -3,11 +3,6 @@ import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 import { overlayOrderedList, overlayRestoreIdRows } from '../system-overlay/overlay-presets'
 import { areaGeometryDraftSchema, areaGeometrySchema } from '../../../primitives/area-geometry'
-import { spellApplicationPatternSchema } from '../../spell/resolution/application-pattern'
-import { spellResolutionProgressionSchema } from '../../spell/resolution/progression/schema'
-import { validateSpellResolutionProgression } from '../../spell/resolution/progression/validation'
-import type { SpellResolutionValidationInput } from '../../spell/resolution/validation-input'
-import { SPELL_RESOLUTION_ATTACK_TYPES } from '../../spell/resolution/vocab'
 import { refineSaveDamageLinkage } from './save-damage-linkage'
 import { rollSchema } from '../../../primitives/mechanics/roll'
 import { damageTypeIdSchema } from '../../../vocab/damage/vocabulary'
@@ -52,7 +47,7 @@ import {
   refineRequirementsForTargetKind,
   resolutionTargetRequirementsSchema,
 } from './target-requirements'
-import { spellResolutionValidationMessages } from './validation-messages'
+import { resolutionValidationMessages } from './validation-messages'
 import {
   resolutionSavingThrowMethodDraftSchema,
   resolutionSavingThrowMethodSchema,
@@ -222,27 +217,9 @@ const resolutionEffectsDraftField = overlayRestoreIdRows(resolutionEffectDraftSc
 const resolutionOutcomesPublishField = overlayOrderedList(resolutionOutcomeSchema).min(1)
 const resolutionOutcomesDraftField = overlayOrderedList(resolutionOutcomeSchema).default([])
 
-const spellResolutionAttackMethodSchema = z
-  .object({
-    kind: z.literal('attack'),
-    attackType: z.enum(SPELL_RESOLUTION_ATTACK_TYPES),
-  })
-  .strict()
+export type ResolutionEnvelopePublishMethodSchema = z.ZodTypeAny
 
-export const spellResolutionMethodSchema = z.discriminatedUnion('kind', [
-  spellResolutionAttackMethodSchema,
-  resolutionSavingThrowMethodSchema,
-  resolutionAutomaticMethodSchema,
-])
-
-export type SpellResolutionMethod = z.infer<typeof spellResolutionMethodSchema>
-
-type ResolutionEnvelopePublishMethodSchema =
-  | typeof effectResolutionMethodSchema
-  | typeof spellResolutionMethodSchema
-  | typeof resolutionSavingThrowMethodSchema
-
-function resolutionEnvelopePublishFields(method: ResolutionEnvelopePublishMethodSchema) {
+export function resolutionEnvelopePublishFields<M extends z.ZodTypeAny>(method: M) {
   return {
     selectionMode: resolutionSelectionModeSchema,
     target: resolutionTargetSchema.optional(),
@@ -255,7 +232,7 @@ function resolutionEnvelopePublishFields(method: ResolutionEnvelopePublishMethod
   } as const
 }
 
-function resolutionEnvelopeDraftFields() {
+export function resolutionEnvelopeDraftFields() {
   return {
     selectionMode: resolutionSelectionModeSchema.optional(),
     target: resolutionTargetSchema.optional(),
@@ -268,11 +245,11 @@ function resolutionEnvelopeDraftFields() {
   } as const
 }
 
-function attachEnvelopePublishRefines<T extends z.ZodObject<z.ZodRawShape>>(
+export function attachEnvelopePublishRefines<T extends z.ZodObject<z.ZodRawShape>>(
   schema: T,
-  options: { requireKnownEffectIds?: boolean; progression?: boolean },
+  options: { requireKnownEffectIds?: boolean } = {},
 ): T {
-  let current = schema.superRefine((value, ctx) => {
+  return schema.superRefine((value, ctx) => {
     const resolution = value as EffectResolutionValidationInput
     validateEffectResolution(resolution, ctx, {
       requireKnownEffectIds: options.requireKnownEffectIds,
@@ -281,22 +258,12 @@ function attachEnvelopePublishRefines<T extends z.ZodObject<z.ZodRawShape>>(
       refineRepeatSaveSecondFailureForPublish(resolution, ctx)
       refineSaveDamageLinkage(resolution, ctx)
     }
-  })
-  if (options.progression) {
-    current = current.superRefine((value, ctx) => {
-      const row = value as SpellResolutionValidationInput & {
-        progression?: SpellResolutionValidationInput['progression']
-      }
-      if (!row.progression) return
-      validateSpellResolutionProgression(row, row.progression, ctx)
-    }) as T
-  }
-  return current as T
+  }) as T
 }
 
 const savingThrowResolutionDraftObjectSchema = z.object(resolutionEnvelopeDraftFields()).strict()
 
-function buildResolutionPublishEnvelope(method: ResolutionEnvelopePublishMethodSchema) {
+export function buildResolutionPublishEnvelope<M extends z.ZodTypeAny>(method: M) {
   return attachEnvelopePublishRefines(
     z.object(resolutionEnvelopePublishFields(method)).strict(),
     {},
@@ -316,7 +283,7 @@ function buildResolutionDraftEnvelope() {
       if (!SAVING_THROW_DRAFT_FORBIDDEN_OUTCOME_RESULTS.has(outcome.result)) return
       addCustomRefinementIssue(
         ctx,
-        spellResolutionValidationMessages.outcomeResultNotAllowedForMethod({
+        resolutionValidationMessages.outcomeResultNotAllowedForMethod({
           result: outcome.result,
         }),
         ['outcomes', outcomeIndex, 'result'],
@@ -350,11 +317,9 @@ function refineOccupantRequirementsFields(
   const hasArea = Boolean(resolution.areaOfEffect)
   const areaAllowed = resolution.selectionMode === 'self' || resolution.selectionMode === 'point'
   if (!hasArea || !areaAllowed) {
-    addCustomRefinementIssue(
-      ctx,
-      spellResolutionValidationMessages.occupantRequirementsRequireArea(),
-      ['occupantRequirements'],
-    )
+    addCustomRefinementIssue(ctx, resolutionValidationMessages.occupantRequirementsRequireArea(), [
+      'occupantRequirements',
+    ])
     return
   }
 
@@ -393,7 +358,7 @@ function validateOutcomeEffectList(
     if (seenReferenceIds.has(effect.effectId)) {
       addCustomRefinementIssue(
         ctx,
-        spellResolutionValidationMessages.duplicateOutcomeApplicationEffectId(),
+        resolutionValidationMessages.duplicateOutcomeApplicationEffectId(),
         ['outcomes', outcomeIndex, ...path],
       )
     }
@@ -404,7 +369,7 @@ function validateOutcomeEffectList(
       if (options.requireKnownEffectIds === false) return
       addCustomRefinementIssue(
         ctx,
-        spellResolutionValidationMessages.unknownEffectReference({
+        resolutionValidationMessages.unknownEffectReference({
           effectId: effect.effectId,
         }),
         ['outcomes', outcomeIndex, ...path, effectIndex, 'effectId'],
@@ -415,7 +380,7 @@ function validateOutcomeEffectList(
     if (effect.amount === 'half' && !supportsPartialApplicationForEffectKind(definition.kind)) {
       addCustomRefinementIssue(
         ctx,
-        spellResolutionValidationMessages.halfNotSupportedForEffectKind({
+        resolutionValidationMessages.halfNotSupportedForEffectKind({
           kind: definition.kind,
         }),
         ['outcomes', outcomeIndex, ...path, effectIndex, 'amount'],
@@ -444,9 +409,7 @@ export function validateEffectResolution(
   const effectIds = resolution.effects.map((effect) => effect.id)
   const uniqueEffectIds = new Set(effectIds)
   if (uniqueEffectIds.size !== effectIds.length) {
-    addCustomRefinementIssue(ctx, spellResolutionValidationMessages.duplicateEffectId(), [
-      'effects',
-    ])
+    addCustomRefinementIssue(ctx, resolutionValidationMessages.duplicateEffectId(), ['effects'])
   }
 
   const targetCompatibilityContext = {
@@ -461,7 +424,7 @@ export function validateEffectResolution(
 
     addCustomRefinementIssue(
       ctx,
-      spellResolutionValidationMessages.effectKindIncompatibleWithTarget({
+      resolutionValidationMessages.effectKindIncompatibleWithTarget({
         kind: effect.kind,
         targetKind: resolution.target?.kind ?? 'creature',
       }),
@@ -472,7 +435,7 @@ export function validateEffectResolution(
   if (!resolution.outcomes.some(hasMeaningfulOutcomeContent)) {
     addCustomRefinementIssue(
       ctx,
-      spellResolutionValidationMessages.resolutionRequiresMeaningfulOutcome(),
+      resolutionValidationMessages.resolutionRequiresMeaningfulOutcome(),
       ['outcomes'],
     )
   }
@@ -480,7 +443,7 @@ export function validateEffectResolution(
   const outcomeResults = resolution.outcomes.map((outcome) => outcome.result)
   const uniqueOutcomeResults = new Set(outcomeResults)
   if (uniqueOutcomeResults.size !== outcomeResults.length) {
-    addCustomRefinementIssue(ctx, spellResolutionValidationMessages.duplicateOutcomeResult(), [
+    addCustomRefinementIssue(ctx, resolutionValidationMessages.duplicateOutcomeResult(), [
       'outcomes',
     ])
   }
@@ -497,7 +460,7 @@ export function validateEffectResolution(
     if (!allowedResults.includes(outcome.result)) {
       addCustomRefinementIssue(
         ctx,
-        spellResolutionValidationMessages.outcomeResultNotAllowedForMethod({
+        resolutionValidationMessages.outcomeResultNotAllowedForMethod({
           result: outcome.result,
         }),
         ['outcomes', outcomeIndex, 'result'],
@@ -509,11 +472,11 @@ export function validateEffectResolution(
     }
 
     if (outcome.repeatSave && outcome.result !== 'failed-save') {
-      addCustomRefinementIssue(
-        ctx,
-        spellResolutionValidationMessages.repeatSaveOnlyOnFailedSave(),
-        ['outcomes', outcomeIndex, 'repeatSave'],
-      )
+      addCustomRefinementIssue(ctx, resolutionValidationMessages.repeatSaveOnlyOnFailedSave(), [
+        'outcomes',
+        outcomeIndex,
+        'repeatSave',
+      ])
     }
 
     outcome.repeatSave?.secondFailure.effects?.forEach((effect, effectIndex) => {
@@ -521,7 +484,7 @@ export function validateEffectResolution(
       if (!firstFailureConditionIds.has(effect.replacesConditionId)) {
         addCustomRefinementIssue(
           ctx,
-          spellResolutionValidationMessages.invalidConditionReplacementReference({
+          resolutionValidationMessages.invalidConditionReplacementReference({
             conditionId: effect.replacesConditionId,
           }),
           [
@@ -551,7 +514,7 @@ export function refineRepeatSaveSecondFailureForPublish(
     ) {
       addCustomRefinementIssue(
         ctx,
-        spellResolutionValidationMessages.repeatSaveRequiresSecondFailure(),
+        resolutionValidationMessages.repeatSaveRequiresSecondFailure(),
         ['outcomes', outcomeIndex, 'repeatSave', 'secondFailure'],
       )
     }
@@ -582,27 +545,14 @@ export type SavingThrowResolutionDraft = z.infer<
   typeof savingThrowResolutionDraftObjectSchemaBranded
 >
 
-const spellResolutionPublishSchema = attachEnvelopePublishRefines(
-  z
-    .object({
-      ...resolutionEnvelopePublishFields(spellResolutionMethodSchema),
-      applicationPattern: spellApplicationPatternSchema.optional(),
-      progression: spellResolutionProgressionSchema.optional(),
-    })
-    .strict(),
-  { progression: true },
-)
-
-export const spellResolutionSchema = spellResolutionPublishSchema
-
-export type SpellResolution = z.infer<typeof spellResolutionPublishSchema>
-
 /** Envelope fields shared by spell resolution and monster saving-throw actions. */
 export type ResolutionEnvelopeBase = Omit<EffectResolution, 'method'>
 
-/** Formatter input. Attack methods are included so spell resolutions stay assignable. */
+type ResolutionAttackMethod = { kind: 'attack'; attackType: string }
+
+/** Formatter input. Attack methods use the spell adapter vocabulary at format time. */
 export type ResolutionFormatInput = ResolutionEnvelopeBase & {
-  method: EffectResolutionMethod | SpellResolutionMethod
+  method: EffectResolutionMethod | ResolutionAttackMethod
 }
 
 export const RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID = resolutionEffectIdSchema.parse('damage')

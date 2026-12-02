@@ -14,7 +14,7 @@ import { equipmentVariantValidationMessages } from '../rpg/content/equipment/equ
 import { featValidationMessages } from '../rpg/content/feat-messages'
 import { abilityScoreRequirementMessages } from '../rpg/content/lib/ability-score-requirements'
 import { grantValidationMessages } from '../rpg/content/lib/grants/grant-messages'
-import { spellResolutionValidationMessages } from '../rpg/content/lib/resolution/validation-messages'
+import { resolutionValidationMessages } from '../rpg/content/lib/resolution/validation-messages'
 import { resolutionTargetRequirementValidationMessages } from '../rpg/content/lib/resolution/target-requirements'
 import { monsterActionOccurrenceMessages } from '../rpg/content/monster/action/monster-action-occurrence-messages'
 import { multiattackValidationMessages } from '../rpg/content/monster/action/multiattack-validation-messages'
@@ -68,7 +68,7 @@ const TIERED_MESSAGE_CATALOGS = {
   featValidationMessages,
   equipmentVariantValidationMessages,
   grantValidationMessages,
-  spellResolutionValidationMessages,
+  resolutionValidationMessages,
   resolutionTargetRequirementValidationMessages,
   spellResolutionProgressionValidationMessages,
   speciesCharacterCreationValidationMessages,

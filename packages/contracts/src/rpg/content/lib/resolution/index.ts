@@ -18,9 +18,11 @@ export {
   resolutionSavingThrowMethodDraftSchema,
   savingThrowResolutionSchema,
   savingThrowResolutionDraftSchema,
-  spellResolutionSchema,
-  spellResolutionMethodSchema,
   resolutionSelectionModeSchema,
+  buildResolutionPublishEnvelope,
+  resolutionEnvelopePublishFields,
+  resolutionEnvelopeDraftFields,
+  attachEnvelopePublishRefines,
   resolutionTargetProximitySchema,
   DEFAULT_RESOLUTION_TARGET,
   resolutionTargetSchema,
@@ -28,9 +30,8 @@ export {
   type EffectResolution,
   type SavingThrowResolution,
   type SavingThrowResolutionDraft,
-  type SpellResolution,
-  type SpellResolutionMethod,
   type EffectResolutionMethod,
+  type ResolutionEnvelopePublishMethodSchema,
   type EffectResolutionMethodDraft,
   type EffectResolutionValidationInput,
   type ResolutionEffectReference,
@@ -60,7 +61,11 @@ export {
   type CreatureOnlyResolutionEffectKind,
   type EffectTargetCompatibilityContext,
 } from './effect-target-compatibility'
-export { formatEffectResolutionMethod, type ResolutionMethodFormatRegister } from './format-method'
+export {
+  formatEffectResolutionMethod,
+  type ResolutionMethodFormatAdapter,
+  type ResolutionMethodFormatRegister,
+} from './format-method'
 export {
   findResolutionDamageEffects,
   findResolutionHealingEffects,
@@ -174,9 +179,9 @@ export {
   type ResolutionSummarySection,
 } from './format-summary'
 export {
-  getSpellResolutionOutcomeAuthoringLabel,
-  SPELL_RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME,
-  SPELL_RESOLUTION_OUTCOME_AUTHORING_LABELS,
+  getResolutionOutcomeAuthoringLabel,
+  RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME,
+  RESOLUTION_OUTCOME_AUTHORING_LABELS,
 } from './outcome-display'
 export {
   buildDefaultOutcomeSlots,
@@ -257,4 +262,10 @@ export type {
   ResolutionWarning,
   ResolutionWarningCode,
 } from './selection-types'
-export { spellResolutionValidationMessages } from './validation-messages'
+export { resolutionValidationMessages } from './validation-messages'
+export {
+  deriveEnvelopeSaveAuthoringBinding,
+  envelopeSaveAuthoringPaths,
+  type EnvelopeSaveAuthoringBinding,
+  type EnvelopeSaveAuthoringBindingPaths,
+} from './envelope-save-authoring-binding'

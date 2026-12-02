@@ -1,0 +1,128 @@
+import type { EnvelopeSaveAuthoringBinding } from '@rpg/contracts'
+import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
+import type { FormItem } from '@rpg/ui/form'
+
+import type { AbilityPreviewContextAdapter } from '@rpg/contracts'
+
+import type { ContentFormCtx } from '../registry/content-form-registry'
+import { envelopeSaveConfigurationFields } from './envelope-save-configuration-fields'
+import { failureOrSuccessSaveAuthoringFields } from './failed-or-success-save-authoring-fields'
+import { structuredFailedSaveSubsectionFields } from './repeat-save-authoring-fields'
+import { structuredSaveTargetingFields } from './structured-save-targeting-fields'
+
+export type EnvelopeSaveAuthoringPreviewContext = AbilityPreviewContextAdapter
+
+export type EnvelopeSaveAuthoringEligibility = {
+  currentActionId: string
+  abilityReferencePolicy: 'ability-only' | 'ability-and-shared-casting'
+  allowRepeatSave: boolean
+  allowFailureOrSuccessOutcome: boolean
+  optionalDisclosure?: {
+    intent: 'add'
+    actionSubject: string
+    seedWhen: () => unknown
+  }
+  previewContext: EnvelopeSaveAuthoringPreviewContext
+}
+
+export type ComposeEnvelopeSaveAuthoringFieldsInput = {
+  ctx: ContentFormCtx
+  binding: EnvelopeSaveAuthoringBinding
+  eligibility: EnvelopeSaveAuthoringEligibility
+  namePrefix: string
+  buildFailedOutcomeEffects: () => FormItem[]
+  buildSuccessOutcomeEffects: () => FormItem[]
+  failureOrSuccessControlIdPrefix: string
+  repeatSlotName?: string
+  targetingHeadingScale?: 'subsection' | 'section'
+  precedingFailedEffectsPath?: string
+}
+
+const PRECEDING_FAILED_EFFECTS_PATH = '../../../../effects'
+
+function envelopeSaveInnerFields(input: ComposeEnvelopeSaveAuthoringFieldsInput): FormItem[] {
+  const { binding, eligibility, paths } = {
+    binding: input.binding,
+    eligibility: input.eligibility,
+    paths: input.binding.paths,
+  }
+  const failedLegend = getResolutionOutcomeResultLabel('failed-save')
+  const successLegend = getResolutionOutcomeResultLabel('successful-save')
+
+  const fields: FormItem[] = [
+    envelopeSaveConfigurationFields({
+      methodPrefix: paths.methodPrefix,
+      currentActionId: eligibility.currentActionId,
+      dcModes: binding.dcModes,
+      previewContext: eligibility.previewContext,
+    }),
+    ...structuredSaveTargetingFields({
+      ctx: input.ctx,
+      binding: binding.targeting,
+      headingScale: input.targetingHeadingScale,
+    }),
+    {
+      kind: 'group',
+      heading: { label: failedLegend },
+      headingScale: 'subsection',
+      separator: 'subtle',
+      fields: structuredFailedSaveSubsectionFields({
+        ctx: input.ctx,
+        namePrefix: input.namePrefix,
+        repeatPath: paths.repeatPath,
+        repeatWatchPath: paths.repeatPath,
+        secondFailureEffectsPath: paths.secondFailureEffectsPath,
+        precedingEffectsPath: input.precedingFailedEffectsPath ?? PRECEDING_FAILED_EFFECTS_PATH,
+        repeatSlotName: input.repeatSlotName,
+        libraryPath: paths.effectsPath,
+        outcomesPath: paths.outcomesPath,
+        successEffectsPath: paths.successEffectsPath,
+        buildFirstTierEffectFields: input.buildFailedOutcomeEffects,
+      }),
+    },
+    {
+      kind: 'group',
+      heading: { label: successLegend },
+      headingScale: 'subsection',
+      separator: 'subtle',
+      fields: input.buildSuccessOutcomeEffects(),
+    },
+  ]
+
+  if (eligibility.allowFailureOrSuccessOutcome) {
+    fields.push(
+      ...failureOrSuccessSaveAuthoringFields({
+        outcomesPath: paths.outcomesPath,
+        addSlotName: '_saveSharedOutcomeAdd',
+        sectionSlotName: '_saveSharedOutcomeSection',
+        controlIdPrefix: input.failureOrSuccessControlIdPrefix,
+      }),
+    )
+  }
+
+  return fields
+}
+
+/** Shared envelope save field composition derived from mechanical binding + host eligibility. */
+export function composeEnvelopeSaveAuthoringFields(
+  input: ComposeEnvelopeSaveAuthoringFieldsInput,
+): FormItem[] {
+  const inner = envelopeSaveInnerFields(input)
+  const disclosure = input.eligibility.optionalDisclosure
+  if (!disclosure) return inner
+
+  return [
+    {
+      kind: 'group',
+      name: input.binding.fieldRoot,
+      optionalDisclosure: {
+        intent: disclosure.intent,
+        actionSubject: disclosure.actionSubject,
+        expandWhenPresent: true,
+        expandWhenPopulated: false,
+        seedWhen: disclosure.seedWhen,
+      },
+      fields: inner,
+    },
+  ]
+}

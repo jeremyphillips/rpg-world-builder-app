@@ -10,7 +10,7 @@ import {
   governingAbilityForReference,
   type AbilityReferenceSelectGroupLayout,
 } from './ability-reference-select-options'
-import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
+import type { AbilityReferenceFormSlice } from './ability-reference-form-slice'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 export type AbilityCalculationFieldsInput = {
@@ -86,7 +86,7 @@ function AbilityCalculationProficiencySlot({
   role: AbilitySourcePreviewRole
   context: AbilityPreviewContextAdapter
 }) {
-  const { getValues } = useFormContext<MonsterFormValues>()
+  const { getValues } = useFormContext<AbilityReferenceFormSlice>()
   const reference = useWatch({ name: referenceName })
   const formSlice = getValues()
   const governingAbility = governingAbilityForReference(reference, formSlice)?.toString()

@@ -1,7 +1,7 @@
 import {
   hasMeaningfulOutcomeContent,
   isOutcomeEmpty,
-  SPELL_RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME,
+  RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME,
   type ResolutionOutcomeResult,
 } from '@rpg/contracts'
 import { Alert, Text } from '@rpg/ui'
@@ -15,8 +15,8 @@ import { SpellResolutionOutcomeGroup } from './spell-resolution-outcome-group'
 
 function shouldWarnPrimaryOutcomeEmpty(resolution: ResolutionFormValues): boolean {
   const primaryResult =
-    SPELL_RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME[
-      resolution.methodKind as keyof typeof SPELL_RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME
+    RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME[
+      resolution.methodKind as keyof typeof RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME
     ]
   if (!primaryResult) return false
 

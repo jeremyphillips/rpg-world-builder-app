@@ -1,4 +1,1 @@
-export {
-  spellResolutionMethodSchema,
-  type SpellResolutionMethod,
-} from '../../lib/resolution/schema'
+export { spellResolutionMethodSchema, type SpellResolutionMethod } from './schema'

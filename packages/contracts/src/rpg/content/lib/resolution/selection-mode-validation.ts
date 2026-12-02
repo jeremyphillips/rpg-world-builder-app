@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import { spellResolutionValidationMessages } from './validation-messages'
+import { resolutionValidationMessages } from './validation-messages'
 import type { ResolutionSelectionMode } from '../../../vocab/resolution'
 
 type ResolutionModeField = 'target' | 'origin' | 'areaOfEffect'
@@ -26,17 +26,17 @@ const MODE_FIELD_RULES: Record<
     required: [
       {
         field: 'target',
-        message: () => spellResolutionValidationMessages.targetRequiredForTargetsMode(),
+        message: () => resolutionValidationMessages.targetRequiredForTargetsMode(),
       },
     ],
     forbidden: [
       {
         field: 'origin',
-        message: (mode) => spellResolutionValidationMessages.originForbiddenForMode({ mode }),
+        message: (mode) => resolutionValidationMessages.originForbiddenForMode({ mode }),
       },
       {
         field: 'areaOfEffect',
-        message: (mode) => spellResolutionValidationMessages.areaForbiddenForMode({ mode }),
+        message: (mode) => resolutionValidationMessages.areaForbiddenForMode({ mode }),
       },
     ],
   },
@@ -44,13 +44,13 @@ const MODE_FIELD_RULES: Record<
     required: [
       {
         field: 'origin',
-        message: () => spellResolutionValidationMessages.originRequiredForPointMode(),
+        message: () => resolutionValidationMessages.originRequiredForPointMode(),
       },
     ],
     forbidden: [
       {
         field: 'target',
-        message: (mode) => spellResolutionValidationMessages.targetForbiddenForMode({ mode }),
+        message: (mode) => resolutionValidationMessages.targetForbiddenForMode({ mode }),
       },
     ],
   },
@@ -58,11 +58,11 @@ const MODE_FIELD_RULES: Record<
     forbidden: [
       {
         field: 'target',
-        message: (mode) => spellResolutionValidationMessages.targetForbiddenForMode({ mode }),
+        message: (mode) => resolutionValidationMessages.targetForbiddenForMode({ mode }),
       },
       {
         field: 'origin',
-        message: (mode) => spellResolutionValidationMessages.originForbiddenForMode({ mode }),
+        message: (mode) => resolutionValidationMessages.originForbiddenForMode({ mode }),
       },
     ],
   },
@@ -70,15 +70,15 @@ const MODE_FIELD_RULES: Record<
     forbidden: [
       {
         field: 'target',
-        message: (mode) => spellResolutionValidationMessages.targetForbiddenForMode({ mode }),
+        message: (mode) => resolutionValidationMessages.targetForbiddenForMode({ mode }),
       },
       {
         field: 'origin',
-        message: (mode) => spellResolutionValidationMessages.originForbiddenForMode({ mode }),
+        message: (mode) => resolutionValidationMessages.originForbiddenForMode({ mode }),
       },
       {
         field: 'areaOfEffect',
-        message: (mode) => spellResolutionValidationMessages.areaForbiddenForMode({ mode }),
+        message: (mode) => resolutionValidationMessages.areaForbiddenForMode({ mode }),
       },
     ],
   },

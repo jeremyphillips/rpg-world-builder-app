@@ -10,7 +10,7 @@ import type { ResolutionOutcomeResult, ResolutionSelectionMode } from '../../../
 import type { AreaGeometry } from '../../../primitives/area-geometry'
 
 import type { SpellApplicationPattern } from './application-pattern'
-import type { SpellResolutionMethod } from '../../lib/resolution/schema'
+import type { SpellResolutionMethod } from './schema'
 import type { spellResolutionProgressionSchema } from './progression/schema'
 
 export type SpellResolutionValidationInput = {

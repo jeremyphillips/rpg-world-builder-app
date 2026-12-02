@@ -1,7 +1,7 @@
 import {
   getSpellApplicationPatternKindLabel,
   getSpellResolutionAttackTypeLabel,
-  getSpellResolutionOutcomeAuthoringLabel,
+  getResolutionOutcomeAuthoringLabel,
   getResolutionProximityKindLabel,
   getResolutionSelectionModeLabel,
   type ResolutionChangePlan,
@@ -52,7 +52,7 @@ export function formatChangePlanForDialog(
     ...plan.incompatibleSelections.map((selection) => formatIncompatibleSelectionLine(selection)),
     ...plan.effectsToRemove.map((effect) => `remove ${describeEffectForConfirm(effect)}`),
     ...plan.discardedOutcomeBranches.map(
-      (result) => `discard authored content for ${getSpellResolutionOutcomeAuthoringLabel(result)}`,
+      (result) => `discard authored content for ${getResolutionOutcomeAuthoringLabel(result)}`,
     ),
   ]
 

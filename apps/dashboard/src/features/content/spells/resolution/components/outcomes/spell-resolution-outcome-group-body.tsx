@@ -1,4 +1,4 @@
-import { getSpellResolutionOutcomeAuthoringLabel } from '@rpg/contracts'
+import { getResolutionOutcomeAuthoringLabel } from '@rpg/contracts'
 import { Heading, Panel } from '@rpg/ui'
 import { FormItems } from '@rpg/ui/form'
 
@@ -7,7 +7,7 @@ import { RESOLUTION_FIELD_NAME } from '../../lib/form/resolution-form-values'
 
 export type SpellResolutionOutcomeGroupBodyProps = {
   headingId: string
-  result: Parameters<typeof getSpellResolutionOutcomeAuthoringLabel>[0]
+  result: Parameters<typeof getResolutionOutcomeAuthoringLabel>[0]
   outcomeIndex: number
 }
 
@@ -25,7 +25,7 @@ export function SpellResolutionOutcomeGroupBody({
       aria-labelledby={headingId}
     >
       <Heading variant="group" as="h3" id={headingId}>
-        {getSpellResolutionOutcomeAuthoringLabel(result)}
+        {getResolutionOutcomeAuthoringLabel(result)}
       </Heading>
 
       <FormItems

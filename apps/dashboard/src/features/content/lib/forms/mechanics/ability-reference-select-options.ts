@@ -19,7 +19,7 @@ import {
   MONSTER_CASTING_SHARE_GROUP_LABEL,
   sharedCastingOptions,
 } from '../../../monsters/lib/casting/spellcasting-sources.lib'
-import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
+import type { AbilityReferenceFormSlice } from './ability-reference-form-slice'
 import { spellCastingSectionsFromFormValues } from './spell-casting-sections-from-form'
 
 export type AbilityReferenceSelectGroupLayout = 'save-dc' | 'attack-bonus' | 'spellcasting'
@@ -100,7 +100,10 @@ function explicitAbilityGroups(
 }
 
 function sharedGroupOptions(
-  values: Pick<MonsterFormValues, 'actions' | 'bonusActions' | 'reactions' | 'legendaryActions'>,
+  values: Pick<
+    AbilityReferenceFormSlice,
+    'actions' | 'bonusActions' | 'reactions' | 'legendaryActions'
+  >,
   currentActionId: string,
   policy: AbilityPreviewPolicyId,
   facts: AbilityPreviewProjectionFacts,
@@ -128,7 +131,10 @@ export function abilityReferenceSelectOptions(input: {
   layout: AbilityReferenceSelectGroupLayout
   policy: AbilityPreviewPolicyId
   facts: AbilityPreviewProjectionFacts
-  formValues: Pick<MonsterFormValues, 'actions' | 'bonusActions' | 'reactions' | 'legendaryActions'>
+  formValues: Pick<
+    AbilityReferenceFormSlice,
+    'actions' | 'bonusActions' | 'reactions' | 'legendaryActions'
+  >
   currentActionId: string
 }): SelectFieldOptionListItem[] {
   const abilityGroups = explicitAbilityGroups(input.layout, input.policy, input.facts)
@@ -147,7 +153,7 @@ export function abilityReferenceSelectOptions(input: {
 export function governingAbilityForReference(
   reference: { kind?: string; ability?: Ability; entryId?: string } | undefined,
   formValues: Pick<
-    MonsterFormValues,
+    AbilityReferenceFormSlice,
     'actions' | 'bonusActions' | 'reactions' | 'legendaryActions'
   >,
 ): Ability | undefined {

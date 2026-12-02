@@ -26,7 +26,7 @@ import {
 } from './ability-reference-select-options'
 import { abilityPreviewIncompleteHint } from './ability-preview-incomplete-hint'
 import { useAbilityPreviewContext } from './use-ability-preview-context'
-import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
+import type { AbilityReferenceFormSlice } from './ability-reference-form-slice'
 
 const WATCHED_SECTION_FIELDS = [
   'abilityScores',
@@ -99,7 +99,7 @@ export function AbilityReferenceSelectField({
   beforeValueChange,
 }: AbilityReferenceSelectFieldProps) {
   const controlSize = useFieldControlSize()
-  const { getValues, setValue, formState } = useFormContext<MonsterFormValues>()
+  const { getValues, setValue, formState } = useFormContext<AbilityReferenceFormSlice>()
   const contextSnapshot = useAbilityPreviewContext(context)
   const proficient = useWatch({ name: proficientName ?? '__absent' })
   const current = useWatch({ name })
@@ -128,7 +128,10 @@ export function AbilityReferenceSelectField({
       bonusActions,
       reactions,
       legendaryActions: getValues('legendaryActions'),
-    } as Pick<MonsterFormValues, 'actions' | 'bonusActions' | 'reactions' | 'legendaryActions'>
+    } as Pick<
+      AbilityReferenceFormSlice,
+      'actions' | 'bonusActions' | 'reactions' | 'legendaryActions'
+    >
   }, [getValues, watched])
 
   const options = useMemo(

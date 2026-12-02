@@ -6,6 +6,7 @@ import {
 import { combineFieldVisibilityAll, type FieldVisibility, type FormItem } from '@rpg/ui/form'
 
 import { MONSTER_SAVE_DC_ABILITY_LABEL } from '../../../monsters/lib/monster-form-labels'
+import type { AbilityReferencePreviewContext } from './ability-reference-form-slice'
 import { abilityCalculationFields } from './ability-calculation-fields'
 import {
   abilitySourceKindField,
@@ -36,9 +37,11 @@ export function saveDcSourceFields(input: {
   methodPrefix: string
   currentActionId: string
   abilityLabel?: string
+  previewContext?: AbilityReferencePreviewContext
 }): FormItem[] {
   const modes = input.modes ?? CREATURE_AUTHORING_DC_MODES
   const abilityLabel = input.abilityLabel ?? MONSTER_SAVE_DC_ABILITY_LABEL
+  const previewContext = input.previewContext ?? { kind: 'challenge-rating' }
   const kindField = `${input.methodPrefix}.dcSource.kind`
 
   const calculationFields = abilityCalculationFields({
@@ -47,7 +50,7 @@ export function saveDcSourceFields(input: {
     layout: 'save-dc',
     currentActionId: input.currentActionId,
     abilityLabel,
-    context: { kind: 'challenge-rating' },
+    context: previewContext,
   }).map((field) => withVisibility(field, whenKindEquals(kindField, 'ability')))
 
   const fixedField = fixedSaveDcField({
@@ -65,7 +68,7 @@ export function saveDcSourceFields(input: {
         layout: 'save-dc',
         currentActionId: input.currentActionId,
         abilityLabel,
-        context: { kind: 'challenge-rating' },
+        context: previewContext,
       })
     }
     if (only === 'fixed') return [fixedField]

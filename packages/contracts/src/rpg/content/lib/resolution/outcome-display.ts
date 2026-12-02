@@ -4,7 +4,7 @@ import type { ResolutionOutcomeResult } from '../../../vocab/resolution'
 // Authoring UI labels for method-derived outcome groups.
 // ---------------------------------------------------------------------------
 
-export const SPELL_RESOLUTION_OUTCOME_AUTHORING_LABELS = {
+export const RESOLUTION_OUTCOME_AUTHORING_LABELS = {
   applied: 'Applied automatically',
   hit: 'On hit',
   miss: 'On miss',
@@ -14,12 +14,12 @@ export const SPELL_RESOLUTION_OUTCOME_AUTHORING_LABELS = {
 } as const satisfies Record<ResolutionOutcomeResult, string>
 
 /** Visible label for an outcome group in the resolution authoring UI. */
-export function getSpellResolutionOutcomeAuthoringLabel(result: string): string {
-  return SPELL_RESOLUTION_OUTCOME_AUTHORING_LABELS[result as ResolutionOutcomeResult] ?? result
+export function getResolutionOutcomeAuthoringLabel(result: string): string {
+  return RESOLUTION_OUTCOME_AUTHORING_LABELS[result as ResolutionOutcomeResult] ?? result
 }
 
 /** Conventional primary branch per method — used for non-blocking authoring warnings. */
-export const SPELL_RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME = {
+export const RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME = {
   automatic: 'applied',
   attack: 'hit',
   'saving-throw': 'failed-save',

@@ -1,9 +1,12 @@
 import { mergeLegendaryActionsBlock, type SpellCastingSections } from '@rpg/contracts'
 
-import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
+import type { AbilityReferenceFormSlice } from './ability-reference-form-slice'
 
 export function spellCastingSectionsFromFormValues(
-  values: Pick<MonsterFormValues, 'actions' | 'bonusActions' | 'reactions' | 'legendaryActions'>,
+  values: Pick<
+    AbilityReferenceFormSlice,
+    'actions' | 'bonusActions' | 'reactions' | 'legendaryActions'
+  >,
 ): SpellCastingSections {
   const block = values.legendaryActions
   return {
