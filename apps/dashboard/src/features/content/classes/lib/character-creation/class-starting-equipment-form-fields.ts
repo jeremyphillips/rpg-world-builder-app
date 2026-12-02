@@ -206,7 +206,7 @@ export function startingEquipmentOptionTitle(
   return choiceOptionTitle({ id: row.id ?? '', label: row.label })
 }
 
-/** Master-detail eyebrow — compact item count and baseline wealth for list and detail headers. */
+/** Compact item count and baseline wealth for master-detail list and detail captions (`summary`). */
 export function startingEquipmentOptionCompactSummary(
   row: StartingEquipmentOptionForm | undefined,
 ): string | undefined {

@@ -14,8 +14,6 @@ Each property is a **domain fact** or **derived presentation token**, never a co
 | `sectionLabel`               | Action (or analogous) **section** when the editor is multi-section                                                                              | Architecture from list `groups`, not free consumer copy | **Never**                    | **Only if** the panel renders multiple groups |
 | `provenance` / `persistence` | Resolver facts                                                                                                                                  | Shared row meta                                         | Persistence → `Unsaved` only | Same                                          |
 
-`mapListItem` cannot set provenance or persistence.
-
 ### `sourceName` (detail-only, not on `MasterDetailItemMeta`)
 
 Prior derived/default name while an **override** is stored. Passed into `joinMasterDetailCaption` at render time. Set only when `identity.source === 'override'`, `identityStatus.status === 'resolved'`, and the string is the resolved `defaultName`. Must **not** surface unresolved labels, pending empty defaults, System, Homebrew, or Unsaved. Unresolved/pending belong to identity status / validation chrome, not caption provenance.
@@ -55,8 +53,6 @@ Reload limitation: a homebrew row saved onto a system creature in an earlier ses
 - **Detail caption:** `sourceName?`, `eyebrow?`, `kindLabel?`, `summary?`, `sectionLabel?`, `Unsaved?`
 
 When `summary` is present it follows `kindLabel` on **both** surfaces; list does not substitute `summary` for kind. Omit empty segments and omit the caption region when no segments remain.
-
-Current implementation may still differ until summary-0 lands; this document is the locked contract.
 
 ### Examples
 

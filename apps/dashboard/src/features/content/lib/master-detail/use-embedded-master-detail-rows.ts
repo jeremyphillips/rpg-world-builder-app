@@ -22,8 +22,7 @@ import { useMasterDetailRowValidation } from './master-detail-row-validation'
 import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
 import type { UseMasterDetailArrayResult } from './use-master-detail-array'
 import type { MasterDetailEditorIdentity } from './master-detail-editor-identity.types'
-import type { MasterDetailListItem } from './master-detail-list-item.types'
-import { embeddedListItemTitle, resolveEmbeddedListDisplay } from './resolve-embedded-list-display'
+import { resolveEmbeddedListDisplay } from './resolve-embedded-list-display'
 import type {
   MasterDetailListMetaInput,
   MasterDetailRowTitleConfig,
@@ -36,10 +35,6 @@ export interface FormEmbeddedMasterDetailMapListItemContext {
   entityCatalogLayer: ContentFormCtx['entityCatalogLayer']
   getRowIssueCount: (index: number) => number
 }
-
-type MapListItemFn = (
-  ctx: FormEmbeddedMasterDetailMapListItemContext,
-) => Pick<MasterDetailListItem, 'title'> & MasterDetailListMetaInput
 
 interface UseEmbeddedMasterDetailRowsBase {
   formCtx: ContentFormCtx
@@ -66,21 +61,10 @@ interface UseEmbeddedMasterDetailRowsBase {
 }
 
 export type UseEmbeddedMasterDetailRowsParams<TRow = Record<string, unknown>> =
-  UseEmbeddedMasterDetailRowsBase &
-    (
-      | {
-          rowTitle: MasterDetailRowTitleConfig<TRow>
-          resolveListMeta?: (
-            ctx: FormEmbeddedMasterDetailMapListItemContext,
-          ) => MasterDetailListMetaInput
-          mapListItem?: never
-        }
-      | {
-          rowTitle?: never
-          resolveListMeta?: never
-          mapListItem: MapListItemFn
-        }
-    )
+  UseEmbeddedMasterDetailRowsBase & {
+    rowTitle: MasterDetailRowTitleConfig<TRow>
+    resolveListMeta?: (ctx: FormEmbeddedMasterDetailMapListItemContext) => MasterDetailListMetaInput
+  }
 
 export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
   formCtx,
@@ -88,7 +72,6 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
   editor,
   itemFields,
   itemNoun,
-  mapListItem,
   rowTitle,
   resolveListMeta,
   access,
@@ -130,14 +113,13 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     (mapCtx: FormEmbeddedMasterDetailMapListItemContext) =>
       resolveEmbeddedListDisplay({
         rowTitle,
-        mapListItem,
         resolveListMeta,
         mapCtx,
         rows: rowsSnapshot,
         itemNoun,
         lastAddedFieldId: editor.lastAddedFieldId,
       }),
-    [editor.lastAddedFieldId, itemNoun, mapListItem, resolveListMeta, rowTitle, rowsSnapshot],
+    [editor.lastAddedFieldId, itemNoun, resolveListMeta, rowTitle, rowsSnapshot],
   )
 
   const allRows = useMemo(
@@ -251,7 +233,7 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       getRowIssueCount,
     }
     const listDisplay = resolveListDisplay(mapCtx)
-    return embeddedListItemTitle(listDisplay, itemNoun)
+    return listDisplay.title
   }, [
     editor.deleteIndex,
     editor.fields,

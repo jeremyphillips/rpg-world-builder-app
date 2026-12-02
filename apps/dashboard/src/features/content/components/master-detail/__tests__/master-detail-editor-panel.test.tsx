@@ -76,7 +76,7 @@ describe('MasterDetailEditorPanel', () => {
     )
 
     expect(screen.getByText('Rage')).toBeInTheDocument()
-    expect(screen.getByText('Level 1 · System')).toBeInTheDocument()
+    expect(screen.getByText('Level 1')).toBeInTheDocument()
     expect(screen.getByTestId('detail-form')).toHaveTextContent('traits.0')
   })
 

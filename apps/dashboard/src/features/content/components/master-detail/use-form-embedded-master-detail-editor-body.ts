@@ -4,11 +4,11 @@ import type { FormItem } from '@rpg/ui/form'
 import { duplicateMasterDetailRow } from '../../lib/master-detail/duplicate-master-detail-row'
 import { countMasterDetailRowsWithIssues } from '../../lib/master-detail/master-detail-row-validation'
 import type { EmbeddedMasterDetailRow } from '../../lib/master-detail/build-embedded-master-detail-rows'
+import type { MasterDetailListItem } from '../../lib/master-detail/master-detail-list-item.types'
 import { useEmbeddedMasterDetailRows } from '../../lib/master-detail/use-embedded-master-detail-rows'
 import { useMasterDetailCollectionAvailability } from '../../lib/master-detail/use-master-detail-collection-availability'
 import type { UseMasterDetailArrayResult } from '../../lib/master-detail/use-master-detail-array'
 import type { MasterDetailListGroup } from './master-detail-list-panel'
-import type { MasterDetailEditorIdentity } from './master-detail-editor-shell'
 import type { MasterDetailItemFieldSections } from './master-detail-detail-body'
 import type { FormEmbeddedMasterDetailEditorProps } from './form-embedded-master-detail-editor'
 
@@ -31,48 +31,40 @@ function resolveEmbeddedDetailFields(
   return selectedRow ? resolveItemFields(rowAt(selectedRow.formIndex)) : []
 }
 
-function embeddedMasterDetailRowsArgs<TRow>(input: EditorBodyInput<TRow>) {
-  const shared = {
-    formCtx: input.formCtx,
-    fieldName: input.fieldName,
-    editor: input.editor,
-    itemFields: input.itemFields,
-    itemNoun: input.itemNoun,
-    access: input.access,
-    resolveRowReasons: input.resolveRowReasons,
-    resolveAvailabilityFormItems: input.resolveAvailabilityFormItems,
-    showDelete: input.showDelete,
-  }
-  if (input.rowTitle) {
-    return {
-      ...shared,
-      rowTitle: input.rowTitle,
-      resolveListMeta: input.resolveListMeta,
-    }
-  }
-  return {
-    ...shared,
-    mapListItem: input.mapListItem!,
-  }
+function omitSectionLabel(item: MasterDetailListItem): MasterDetailListItem {
+  if (!item.meta?.sectionLabel) return item
+  const { sectionLabel: _sectionLabel, ...meta } = item.meta
+  return { ...item, meta }
 }
 
-function resolveEmbeddedSelectedIdentity<TRow>(
-  input: EditorBodyInput<TRow>,
-  rows: ReturnType<typeof useEmbeddedMasterDetailRows<TRow>>,
-): MasterDetailEditorIdentity | undefined {
-  if (
-    input.rowTitle ||
-    !rows.selectedIdentity ||
-    !input.resolveHeaderIdentity ||
-    !rows.selectedRow
-  ) {
-    return rows.selectedIdentity
+function applyGroupedSectionLabels(
+  rows: readonly EmbeddedMasterDetailRow[],
+  listGroups: MasterDetailListGroup[] | undefined,
+): readonly EmbeddedMasterDetailRow[] {
+  if (!listGroups) return rows
+  if (listGroups.length <= 1) {
+    return rows.map((row) => ({
+      ...row,
+      item: omitSectionLabel(row.item),
+    }))
   }
-  return input.resolveHeaderIdentity({
-    row: rows.rowAt(rows.selectedRow.formIndex),
-    index: rows.selectedRow.formIndex,
-    fieldId: rows.selectedRow.fieldId,
-    identity: rows.selectedIdentity,
+  const sectionByItemId = new Map<string, string>()
+  for (const group of listGroups) {
+    for (const item of group.items) {
+      sectionByItemId.set(item.id, group.title)
+    }
+  }
+  return rows.map((row) => {
+    const sectionLabel = sectionByItemId.get(row.item.id)
+    if (!sectionLabel) return { ...row, item: omitSectionLabel(row.item) }
+    if (row.item.meta?.sectionLabel === sectionLabel) return row
+    return {
+      ...row,
+      item: {
+        ...row.item,
+        meta: { ...row.item.meta!, sectionLabel },
+      },
+    }
   })
 }
 
@@ -92,11 +84,23 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
     access,
     listReorder = false,
     resolveListGroups,
+    rowTitle,
+    resolveListMeta,
   } = input
 
-  const rows = useEmbeddedMasterDetailRows<TRow>(
-    embeddedMasterDetailRowsArgs(input) as Parameters<typeof useEmbeddedMasterDetailRows<TRow>>[0],
-  )
+  const rows = useEmbeddedMasterDetailRows<TRow>({
+    formCtx,
+    fieldName,
+    editor,
+    itemFields,
+    itemNoun,
+    access,
+    resolveRowReasons: input.resolveRowReasons,
+    resolveAvailabilityFormItems: input.resolveAvailabilityFormItems,
+    showDelete: input.showDelete,
+    rowTitle,
+    resolveListMeta,
+  })
 
   const availabilityItems = useMemo(
     () => (access ? rows.allRows.map((row) => row.availability) : []),
@@ -123,7 +127,31 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
     return rows.allRows.filter((row) => visibleIds.has(row.item.id))
   }, [access, collection.visibleItems, rows.allRows])
 
-  const listItems = useMemo(() => visibleRows.map((row) => row.item), [visibleRows])
+  const listGroups = useMemo((): MasterDetailListGroup[] | undefined => {
+    if (!resolveListGroups) return undefined
+    return resolveListGroups({
+      visibleRows: visibleRows.map((row) => ({
+        item: row.item,
+        row: rows.rowAt(row.formIndex),
+        formIndex: row.formIndex,
+      })),
+      acquisition: acquisitionProp,
+    })
+  }, [acquisitionProp, resolveListGroups, rows, visibleRows])
+
+  const captionRows = useMemo(
+    () => applyGroupedSectionLabels(visibleRows, listGroups),
+    [listGroups, visibleRows],
+  )
+
+  const listItems = useMemo(() => captionRows.map((row) => row.item), [captionRows])
+
+  const selectedIdentity = useMemo(() => {
+    if (!rows.selectedIdentity || !rows.selectedRow) return rows.selectedIdentity
+    const captionRow = captionRows.find((row) => row.fieldId === rows.selectedRow!.fieldId)
+    if (!captionRow) return rows.selectedIdentity
+    return { ...rows.selectedIdentity, meta: captionRow.item.meta }
+  }, [captionRows, rows.selectedIdentity, rows.selectedRow])
 
   const invalidItemCount = useMemo(
     () => countMasterDetailRowsWithIssues(rows.allRows, rows.showRowBadges),
@@ -136,10 +164,10 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
 
   const handleSelectItem = useCallback(
     (id: string) => {
-      const row = visibleRows.find((entry) => entry.item.id === id)
+      const row = captionRows.find((entry) => entry.item.id === id)
       if (row) editor.select(row.formIndex)
     },
-    [editor, visibleRows],
+    [captionRows, editor],
   )
 
   const handleListMove = useCallback(
@@ -154,8 +182,6 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
     const copy = duplicateMasterDetailRow(rows.rowAt(rows.selectedRow.formIndex))
     if (copy) editor.appendRow(copy)
   }, [editor, rows])
-
-  const selectedIdentity = resolveEmbeddedSelectedIdentity(input, rows)
 
   const detailFields = resolveEmbeddedDetailFields(
     itemFields,
@@ -181,18 +207,6 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
   }, [resolveFieldSections, rows])
 
   const acquisition = acquisitionProp
-
-  const listGroups = useMemo((): MasterDetailListGroup[] | undefined => {
-    if (!resolveListGroups) return undefined
-    return resolveListGroups({
-      visibleRows: visibleRows.map((row) => ({
-        item: row.item,
-        row: rows.rowAt(row.formIndex),
-        formIndex: row.formIndex,
-      })),
-      acquisition,
-    })
-  }, [acquisition, resolveListGroups, rows, visibleRows])
 
   return {
     rows,

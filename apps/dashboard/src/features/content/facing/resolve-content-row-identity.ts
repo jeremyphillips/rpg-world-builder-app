@@ -1,4 +1,5 @@
 import {
+  choiceOptionTitle,
   contentRowUnnamedTitle,
   isGrantGroupsEligible,
   isPrimarySpellcastingAction,
@@ -335,6 +336,17 @@ export function resolveContentRowIdentity(input: {
     }
     case 'class-features':
       return classFeatureBinding(input.row, input.env.className, input.itemNoun)
+    case 'class-starting-equipment-options': {
+      const label =
+        isRecord(input.row) && typeof input.row.label === 'string' ? input.row.label.trim() : ''
+      const id = isRecord(input.row) && typeof input.row.id === 'string' ? input.row.id : ''
+      return {
+        identity: label
+          ? resolveAuthoredName(choiceOptionTitle({ id, label }))
+          : incompleteIdentity(contentRowUnnamedTitle(input.itemNoun.label)),
+        editField: 'label',
+      }
+    }
     case 'monster-defined-forms': {
       const stored =
         isRecord(input.row) && typeof input.row.name === 'string' ? input.row.name.trim() : ''

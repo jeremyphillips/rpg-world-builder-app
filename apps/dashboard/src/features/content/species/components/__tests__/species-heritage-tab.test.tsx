@@ -156,7 +156,7 @@ describe('SpeciesHeritageTab', () => {
       />,
     )
 
-    expect(screen.getAllByText(/System/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/^System$/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Actions for Breath Weapon/i }))
     expect(screen.getByRole('menuitem', { name: /Duplicate heritage option/i })).toBeInTheDocument()
     expect(
@@ -173,9 +173,7 @@ describe('SpeciesHeritageTab', () => {
 
     await user.click(screen.getByRole('button', { name: /Add option/i }))
 
-    expect(
-      screen.getByRole('button', { name: /Actions for Unnamed heritage option/i }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Actions for Trait 2/i })).toBeInTheDocument()
   })
 
   it('allows removing heritage on homebrew species after availability check', async () => {

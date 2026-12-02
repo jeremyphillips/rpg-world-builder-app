@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { TestFormShell } from '@/test/form-shell'
 import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
+import { createSpeciesTraitRowTitleConfig } from '../../../species/lib/species-trait-row-title'
 import {
   masterDetailEmptyListLabel,
   masterDetailEmptySelectionHeading,
@@ -30,6 +31,7 @@ function EditorShell({
   embeddedSystemOriginRowIds?: Record<string, readonly string[]>
 }) {
   const itemFields = [{ type: 'text' as const, name: 'name', label: 'Name' }]
+  const rowTitle = createSpeciesTraitRowTitleConfig()
 
   return (
     <TestFormShell defaultValues={{ traits }}>
@@ -42,10 +44,14 @@ function EditorShell({
         ariaLabel="Traits"
         addLabel="Add trait"
         idPrefix="species-trait"
-        mapListItem={({ row }) => ({
-          title: (row as TraitRow | undefined)?.name ?? '',
-          eyebrow: (row as TraitRow | undefined)?.kind === 'grant' ? 'Grant' : 'Custom',
-        })}
+        rowTitle={rowTitle}
+        resolveFieldSections={() => ({ primary: itemFields })}
+        resolveListMeta={({ row }) => {
+          const trait = row as TraitRow | undefined
+          if (trait?.kind === 'grant') return { kindLabel: 'Grant' }
+          if (trait?.kind === 'custom') return { kindLabel: 'Custom' }
+          return {}
+        }}
       />
     </TestFormShell>
   )
@@ -70,10 +76,9 @@ describe('FormEmbeddedMasterDetailEditor', () => {
     await user.click(screen.getByRole('button', { name: /Add trait/i }))
 
     await waitFor(() => {
-      expect(screen.getByTestId('detail-traits-0')).toHaveTextContent('traits.0')
+      expect(screen.getAllByText('Trait 1').length).toBeGreaterThan(0)
     })
-    expect(screen.getAllByText('Unnamed Trait').length).toBeGreaterThan(0)
-    expect(screen.getByRole('button', { name: /Actions for Unnamed Trait/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Actions for Trait 1/i })).toBeInTheDocument()
   })
 
   it('confirms deletion through the detail overflow menu', async () => {
@@ -98,7 +103,7 @@ describe('FormEmbeddedMasterDetailEditor', () => {
     })
   })
 
-  it('renders structured meta in the list and hides overflow delete for system seed rows', async () => {
+  it('renders kind meta in the list and omits provenance captions', async () => {
     const user = userEvent.setup()
     render(
       <EditorShell
@@ -110,7 +115,7 @@ describe('FormEmbeddedMasterDetailEditor', () => {
     )
 
     expect(screen.getAllByText('Custom').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('System').length).toBeGreaterThan(0)
+    expect(screen.queryByText('System')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Actions for Darkvision/i }))
     expect(screen.getByRole('menuitem', { name: /Duplicate trait/i })).toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /Delete trait/i })).not.toBeInTheDocument()
@@ -125,19 +130,21 @@ describe('FormEmbeddedMasterDetailEditor', () => {
     }
 
     function DefaultsShell() {
+      const itemFields = [{ type: 'text', name: 'name', label: 'Name' }]
       return (
         <TestFormShell defaultValues={{ traits: [] }}>
           <FormEmbeddedMasterDetailEditor
             formCtx={{}}
             fieldName="traits"
-            itemFields={[{ type: 'text', name: 'name', label: 'Name' }]}
+            itemFields={itemFields}
             itemNoun={TRAIT_MASTER_DETAIL_ITEM_NOUN}
             listTitle="Traits"
             ariaLabel="Traits"
             addLabel="Add trait"
             idPrefix="species-trait"
             makeItemDefaults={() => ({ kind: 'custom', name: '', grants: [] })}
-            mapListItem={() => ({ title: '' })}
+            rowTitle={createSpeciesTraitRowTitleConfig()}
+            resolveFieldSections={() => ({ primary: itemFields })}
           />
           <TraitsValuesProbe />
         </TestFormShell>

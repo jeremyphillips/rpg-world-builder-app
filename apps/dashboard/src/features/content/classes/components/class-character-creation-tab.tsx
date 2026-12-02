@@ -14,11 +14,11 @@ import {
   STARTING_EQUIPMENT_OPTIONS_FIELD_NAME,
   startingEquipmentOptionItemFields,
   startingEquipmentOptionCompactSummary,
-  startingEquipmentOptionTitle,
   startingEquipmentSectionIntroFields,
   type StartingEquipmentForm,
   type StartingEquipmentOptionForm,
 } from '../lib/character-creation/class-starting-equipment-form-fields'
+import { STARTING_EQUIPMENT_OPTION_ROW_TITLE } from '../lib/character-creation/class-starting-equipment-row-title'
 import { characterCreationProficienciesFields } from '../lib/character-creation/class-character-creation-proficiencies-form-fields'
 import type { CharacterCreationProficienciesForm } from '../lib/character-creation/class-character-creation-proficiencies-form-fields'
 import { buildProficiencyChoiceTargetOptions } from '../lib/character-creation/class-starting-equipment-proficiency-targets.lib'
@@ -66,6 +66,12 @@ function StartingEquipmentEditor({ formCtx }: { formCtx: ContentFormCtx }) {
     [optionFields],
   )
   const editor = useMasterDetailArray(STARTING_EQUIPMENT_OPTIONS_FIELD_NAME, makeOptionDefaults)
+  const resolveFieldSections = useCallback(
+    () => ({
+      primary: optionFields,
+    }),
+    [optionFields],
+  )
 
   return (
     <FormEmbeddedMasterDetailEditor
@@ -78,12 +84,13 @@ function StartingEquipmentEditor({ formCtx }: { formCtx: ContentFormCtx }) {
       addLabel={ADD_STARTING_EQUIPMENT_OPTION_LABEL}
       idPrefix="class-starting-equipment-option"
       editor={editor}
-      mapListItem={({ row }) => {
-        const option = row as StartingEquipmentOptionForm | undefined
-        return {
-          title: startingEquipmentOptionTitle(option),
-          eyebrow: startingEquipmentOptionCompactSummary(option),
-        }
+      rowTitle={STARTING_EQUIPMENT_OPTION_ROW_TITLE}
+      resolveFieldSections={resolveFieldSections}
+      resolveListMeta={({ row }) => {
+        const summary = startingEquipmentOptionCompactSummary(
+          row as StartingEquipmentOptionForm | undefined,
+        )
+        return summary ? { summary } : {}
       }}
       access={{ kind: 'availability', fieldName: 'available' }}
     />

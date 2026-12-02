@@ -19,12 +19,22 @@ const items: MasterDetailListItem[] = [
   {
     id: 'a',
     title: 'Rage',
-    meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+    meta: {
+      eyebrow: 'Level 1',
+      kindLabel: 'Feature',
+      provenance: 'system',
+      persistence: 'persisted',
+    },
   },
   {
     id: 'b',
     title: 'Unarmored Defense',
-    meta: { eyebrow: 'Level 1', provenance: 'homebrew', persistence: 'persisted' },
+    meta: {
+      eyebrow: 'Level 1',
+      kindLabel: 'Subclass choice',
+      provenance: 'homebrew',
+      persistence: 'persisted',
+    },
   },
 ]
 
@@ -139,12 +149,12 @@ describe('MasterDetailListPanel', () => {
     expect(props.onSelectItem).toHaveBeenCalledWith('b')
   })
 
-  it('renders structured meta in separate eyebrow and source regions', () => {
+  it('renders eyebrow above the title and kind labels in captions', () => {
     render(<MasterDetailListPanel {...baseProps()} />)
 
     expect(screen.getAllByText('Level 1')).toHaveLength(2)
-    expect(screen.getByText('System')).toBeInTheDocument()
-    expect(screen.getByText('Homebrew')).toBeInTheDocument()
+    expect(screen.getByText('Feature')).toBeInTheDocument()
+    expect(screen.getByText('Subclass choice')).toBeInTheDocument()
   })
 
   it('renders campaign-unavailable metadata below the title', () => {

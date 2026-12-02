@@ -144,7 +144,7 @@ describe('SpeciesTraitsTab', () => {
 
     expect(
       within(screen.getByRole('navigation', { name: 'Traits' })).getByRole('button', {
-        name: /Unnamed Trait/i,
+        name: /Trait 1/i,
       }),
     ).toBeInTheDocument()
     expect(
@@ -155,10 +155,11 @@ describe('SpeciesTraitsTab', () => {
     })
   })
 
-  it('renders source meta without a Custom or Grant eyebrow', () => {
+  it('omits provenance and kind captions on traits without kind labels', () => {
     render(<TabShell traits={[darkvision]} persistedIdentityRowIdsByPath={{ traits: ['t1'] }} />)
     const list = screen.getByRole('navigation', { name: 'Traits' })
-    expect(within(list).getByText('Homebrew')).toBeInTheDocument()
+    expect(within(list).queryByText(/Homebrew/)).not.toBeInTheDocument()
+    expect(within(list).queryByText(/System/)).not.toBeInTheDocument()
     expect(within(list).queryByText(/Custom/)).not.toBeInTheDocument()
     expect(within(list).queryByText(/Grant/)).not.toBeInTheDocument()
     expect(within(list).queryByText(/Derived/)).not.toBeInTheDocument()
@@ -263,7 +264,7 @@ describe('SpeciesTraitsTab', () => {
       />,
     )
 
-    expect(screen.getAllByText(/System/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/^System$/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Actions for Darkvision/i }))
     expect(screen.getByRole('menuitem', { name: /Duplicate trait/i })).toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /Delete trait/i })).not.toBeInTheDocument()
@@ -276,6 +277,6 @@ describe('SpeciesTraitsTab', () => {
     await user.click(screen.getByRole('button', { name: /Add trait/i }))
     await user.click(await screen.findByRole('menuitem', { name: /Custom trait/i }))
 
-    expect(screen.getByRole('button', { name: /Actions for Unnamed Trait/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Actions for Trait 2/i })).toBeInTheDocument()
   })
 })

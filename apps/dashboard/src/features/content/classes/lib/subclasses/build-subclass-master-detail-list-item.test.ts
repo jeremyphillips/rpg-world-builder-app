@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { buildSubclassMasterDetailListItem } from './build-subclass-master-detail-list-item'
 
 describe('buildSubclassMasterDetailListItem', () => {
-  it('maps name, source, modified eyebrow, and availability', () => {
+  it('maps name, source meta, and availability', () => {
     const item = buildSubclassMasterDetailListItem({
       item: {
         id: 'sub_a',
@@ -18,7 +18,7 @@ describe('buildSubclassMasterDetailListItem', () => {
     expect(item).toMatchObject({
       id: 'sub_a',
       title: 'Champion',
-      meta: { eyebrow: 'Modified', provenance: 'system', persistence: 'persisted' },
+      meta: { provenance: 'system', persistence: 'persisted' },
       availabilityStatusLabel: 'Unavailable',
       deletable: false,
     })
@@ -37,7 +37,6 @@ describe('buildSubclassMasterDetailListItem', () => {
     })
 
     expect(item.meta).toMatchObject({
-      eyebrow: 'Modified',
       provenance: 'homebrew',
       persistence: 'persisted',
     })

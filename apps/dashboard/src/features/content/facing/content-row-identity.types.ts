@@ -6,6 +6,7 @@ export const CONTENT_ROW_IDENTITY_KEYS = [
   'species-traits',
   'species-heritage-options',
   'class-features',
+  'class-starting-equipment-options',
   'monster-defined-forms',
 ] as const
 

@@ -11,6 +11,7 @@ import { monsterFormTestValues } from '../../../lib/monster-form-test-values'
 import type { MonsterFormValues } from '../../../lib/monster-form-values'
 import { MONSTER_ACTION_ITEM_NOUN } from '../../../lib/monster-form-labels'
 import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/use-embedded-master-detail-rows'
+import { createMonsterActionRowTitleConfig } from '../../../lib/actions/monster-action-row-title'
 import { MonsterActionDetail } from './action-detail'
 
 const meta = {
@@ -71,15 +72,15 @@ function Host({
 function Detail({ actionId }: { actionId: string }) {
   const sections = useMonsterActionSections()
   const located = sections.locate(actionId)
+  const section = located?.section ?? 'actions'
+  const values = sections.values as MonsterFormValues | undefined
   const rows = useEmbeddedMasterDetailRows({
     formCtx: ctx,
-    fieldName: located?.section ?? 'actions',
-    editor: sections.editors[located?.section ?? 'actions'],
+    fieldName: section,
+    editor: sections.editors[section],
     itemFields: [],
     itemNoun: MONSTER_ACTION_ITEM_NOUN,
-    mapListItem: ({ row, index }) => ({
-      title: (row as { name?: string } | undefined)?.name?.trim() || `Action ${index + 1}`,
-    }),
+    rowTitle: createMonsterActionRowTitleConfig({ section, values, ctx }),
   })
   return (
     <MonsterActionDetail

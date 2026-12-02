@@ -22,7 +22,6 @@ import { useFormEmbeddedMasterDetailEditorBody } from './use-form-embedded-maste
 import { MasterDetailBodyCampaignAccessDialogFields } from './master-detail-body-campaign-access-dialog-fields'
 import { MasterDetailDeleteDialog } from './master-detail-delete-dialog'
 import { MasterDetailEditorPanel } from './master-detail-editor-panel'
-import type { MasterDetailEditorIdentity } from './master-detail-editor-shell'
 import { MasterDetailGrid } from './master-detail-grid'
 import {
   MasterDetailListPanel,
@@ -97,36 +96,14 @@ type FormEmbeddedMasterDetailEditorBase = {
 }
 
 export type FormEmbeddedMasterDetailEditorProps<TRow = Record<string, unknown>> =
-  FormEmbeddedMasterDetailEditorBase &
-    (
-      | {
-          rowTitle: MasterDetailRowTitleConfig<TRow>
-          /** Primary (and optional leading) regions for the shell-owned detail body. */
-          resolveFieldSections: (row: unknown) => MasterDetailItemFieldSections
-          /** Canonical player-facing preview — requires `rowTitle` on structured facing hosts. */
-          facing?: FacingHostConfig
-          resolveListMeta?: (
-            ctx: FormEmbeddedMasterDetailMapListItemContext,
-          ) => MasterDetailListMetaInput
-          mapListItem?: never
-          resolveHeaderIdentity?: never
-        }
-      | {
-          rowTitle?: never
-          facing?: never
-          resolveListMeta?: never
-          mapListItem: (
-            ctx: FormEmbeddedMasterDetailMapListItemContext,
-          ) => Pick<MasterDetailListItem, 'title'> & MasterDetailListMetaInput
-          /** Adjusts the selected detail header without a title render prop. */
-          resolveHeaderIdentity?: (ctx: {
-            row: unknown
-            index: number
-            fieldId: string
-            identity: MasterDetailEditorIdentity
-          }) => MasterDetailEditorIdentity
-        }
-    )
+  FormEmbeddedMasterDetailEditorBase & {
+    rowTitle: MasterDetailRowTitleConfig<TRow>
+    /** Primary (and optional leading) regions for the shell-owned detail body. */
+    resolveFieldSections: (row: unknown) => MasterDetailItemFieldSections
+    /** Canonical player-facing preview — requires `rowTitle` on structured facing hosts. */
+    facing?: FacingHostConfig
+    resolveListMeta?: (ctx: FormEmbeddedMasterDetailMapListItemContext) => MasterDetailListMetaInput
+  }
 
 interface FormEmbeddedMasterDetailEditorBodyProps<TRow = Record<string, unknown>> extends Omit<
   FormEmbeddedMasterDetailEditorProps<TRow>,

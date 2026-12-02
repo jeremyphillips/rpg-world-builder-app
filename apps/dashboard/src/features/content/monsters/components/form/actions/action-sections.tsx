@@ -81,6 +81,8 @@ const SECTION_HEADINGS = {
   legendaryActions: MONSTER_LEGENDARY_ACTIONS_HEADING,
 } as const satisfies Record<MonsterActionSection, string>
 
+const ACTION_MULTI_SECTION_CAPTIONS = MONSTER_ACTION_SECTIONS.length > 1
+
 function resolveActionListMeta(row: unknown, sourceTitles?: ReadonlyMap<string, string>) {
   const action = row as MonsterActionDraftRow | undefined
   const reference =
@@ -277,7 +279,7 @@ function useMonsterActionDetailRows(
     itemFields: { resolveItemFields: makeActionResolver('actions') },
     fieldName: 'actions',
     editor: sections.editors.actions,
-    sectionLabel: SECTION_HEADINGS.actions,
+    sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.actions : undefined,
     rowTitle: actionRowTitle,
     resolveListMeta: ({ row }) => resolveActionListMeta(row),
   })
@@ -286,7 +288,7 @@ function useMonsterActionDetailRows(
     itemFields: { resolveItemFields: makeActionResolver('bonusActions') },
     fieldName: 'bonusActions',
     editor: sections.editors.bonusActions,
-    sectionLabel: SECTION_HEADINGS.bonusActions,
+    sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.bonusActions : undefined,
     rowTitle: bonusRowTitle,
     resolveListMeta: ({ row }) => resolveActionListMeta(row),
   })
@@ -295,7 +297,7 @@ function useMonsterActionDetailRows(
     itemFields: { resolveItemFields: makeActionResolver('reactions') },
     fieldName: 'reactions',
     editor: sections.editors.reactions,
-    sectionLabel: SECTION_HEADINGS.reactions,
+    sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.reactions : undefined,
     rowTitle: reactionRowTitle,
     resolveListMeta: ({ row }) => resolveActionListMeta(row, actionTitles),
   })
@@ -304,7 +306,7 @@ function useMonsterActionDetailRows(
     itemFields: { resolveItemFields: makeActionResolver('legendaryActions') },
     fieldName: 'legendaryActions.actions',
     editor: sections.editors.legendaryActions,
-    sectionLabel: SECTION_HEADINGS.legendaryActions,
+    sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.legendaryActions : undefined,
     rowTitle: legendaryRowTitle,
     resolveListMeta: ({ row }) => resolveActionListMeta(row, actionTitles),
   })

@@ -113,7 +113,8 @@ describe('ClassFeaturesTab', () => {
     render(<TabShell features={[rage]} persistedIdentityRowIdsByPath={{ features: ['f1'] }} />)
     const list = within(screen.getByRole('navigation', { name: 'Features' }))
     expect(list.getByText('Level 1')).toBeInTheDocument()
-    expect(list.getByText('Homebrew')).toBeInTheDocument()
+    expect(list.queryByText(/Homebrew/)).not.toBeInTheDocument()
+    expect(list.queryByText(/System/)).not.toBeInTheDocument()
   })
 
   it('selects another feature when its row is clicked', async () => {
@@ -142,7 +143,7 @@ describe('ClassFeaturesTab', () => {
     })
   })
 
-  it('locks system features on a system class (no overflow delete, System meta)', async () => {
+  it('locks system features on a system class without provenance captions', async () => {
     const user = userEvent.setup()
     render(
       <TabShell
@@ -153,7 +154,7 @@ describe('ClassFeaturesTab', () => {
       />,
     )
 
-    expect(screen.getAllByText(/System/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/^System$/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Actions for Rage/i }))
     expect(screen.getByRole('menuitem', { name: /Duplicate feature/i })).toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /Delete feature/i })).not.toBeInTheDocument()

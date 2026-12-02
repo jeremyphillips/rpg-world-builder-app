@@ -38,7 +38,7 @@ export interface MasterDetailItemMeta {
 }
 
 /**
- * Chooses which resolved facts a surface shows. Target join order (see master-detail-metadata.md):
+ * Chooses which resolved facts a surface shows. Join order (see master-detail-metadata.md):
  * list — `kindLabel`, `summary?`, `Unsaved?`; detail — `sourceName?`, `eyebrow?`, `kindLabel?`,
  * `summary?`, `sectionLabel?`, `Unsaved?`. `sourceName` is override-only resolved `defaultName`.
  * Provenance never appears in captions.
@@ -48,18 +48,18 @@ export function joinMasterDetailCaption(
   surface: MasterDetailCaptionSurface,
   sourceName?: string,
 ): string {
-  const state =
-    meta.persistence === 'new'
-      ? resolveMasterDetailSourceLabel('unsaved')
-      : meta.kindLabel
-        ? undefined
-        : resolveMasterDetailSourceLabel(meta.provenance)
+  const unsaved = meta.persistence === 'new' ? resolveMasterDetailSourceLabel('unsaved') : undefined
+
+  if (surface === 'list') {
+    return joinInlineMetadata([meta.kindLabel, meta.summary, unsaved])
+  }
 
   return joinInlineMetadata([
-    surface === 'detail' ? sourceName : undefined,
-    surface === 'detail' ? meta.eyebrow : undefined,
-    surface === 'list' ? (meta.summary ?? meta.kindLabel) : meta.kindLabel,
-    surface === 'detail' ? meta.sectionLabel : undefined,
-    state,
+    sourceName,
+    meta.eyebrow,
+    meta.kindLabel,
+    meta.summary,
+    meta.sectionLabel,
+    unsaved,
   ])
 }

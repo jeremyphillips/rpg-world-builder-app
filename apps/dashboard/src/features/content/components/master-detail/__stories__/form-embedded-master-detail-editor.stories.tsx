@@ -14,6 +14,9 @@ import {
 } from '@rpg/ui/form'
 
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/class-feature-form-labels'
+import { createClassFeatureRowTitleConfig } from '../../../classes/lib/class-feature-row-title'
+import { featureItemEyebrow } from '../../../classes/lib/class-feature-form-fields'
+import { classFeatureKindLabel } from '../../../classes/lib/class-feature-authoring'
 import { FACING_UNEXPECTED_MESSAGE } from '../../../facing/facing-reason-message'
 import { monsterFormTestValues } from '../../../monsters/lib/monster-form-test-values'
 import { MasterDetailDetailBody } from '../master-detail-detail-body'
@@ -71,12 +74,13 @@ function EditorStory({
             ariaLabel="Features"
             addLabel="Add feature"
             idPrefix="class-feature"
-            mapListItem={({ row }) => {
+            rowTitle={createClassFeatureRowTitleConfig()}
+            resolveFieldSections={() => ({ primary: fields })}
+            resolveListMeta={({ row }) => {
               const feature = row as FeatureRow | undefined
-              const name = typeof feature?.name === 'string' ? feature.name.trim() : ''
               return {
-                title: name,
-                eyebrow: feature?.level !== undefined ? `Level ${feature.level}` : undefined,
+                eyebrow: featureItemEyebrow(feature),
+                kindLabel: classFeatureKindLabel(feature?.kind),
               }
             }}
           />

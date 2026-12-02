@@ -14,12 +14,11 @@ import type { SubclassListItem } from './subclass-editor-state'
 export function subclassMasterDetailMeta(
   subclassId: string,
   source: CatalogLayer | 'unsaved',
-  modified: boolean,
+  _modified: boolean,
 ): MasterDetailItemMeta {
   return {
     provenance: source === 'system' ? 'system' : 'homebrew',
     persistence: source === 'unsaved' || isDraftSubclassId(subclassId) ? 'new' : 'persisted',
-    ...(modified ? { eyebrow: 'Modified' as const } : {}),
   }
 }
 

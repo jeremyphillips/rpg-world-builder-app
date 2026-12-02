@@ -13,7 +13,7 @@ import { buildMasterDetailAvailabilityPresentation } from './master-detail-avail
 import type { MasterDetailAvailabilityPresentation } from './master-detail-availability.types'
 import type { FormEmbeddedMasterDetailAccessConfig } from './master-detail-access.types'
 import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
-import { embeddedListItemTitle, type EmbeddedListDisplay } from './resolve-embedded-list-display'
+import type { EmbeddedListDisplay } from './resolve-embedded-list-display'
 import { readRowLocalCampaignAccess } from './master-detail-effective-access.lib'
 
 export type EmbeddedMasterDetailRow = {
@@ -109,7 +109,7 @@ export function buildEmbeddedMasterDetailRows({
       persistedRowIds,
       systemOriginRowIds,
       getRowIssueCount,
-      title: embeddedListItemTitle(listDisplay, itemNoun),
+      title: listDisplay.title,
       eyebrow: listDisplay.eyebrow,
       kindLabel: listDisplay.kindLabel,
       summary: listDisplay.summary,
