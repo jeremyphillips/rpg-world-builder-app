@@ -37,6 +37,26 @@ describe('classifyMonsterTraitDraftRow', () => {
     ).toMatchObject({ status: 'facing', branch: 'template' })
   })
 
+  it('classifies authored save traits for facing', () => {
+    expect(
+      classifyMonsterTraitDraftRow({
+        id: 'stench',
+        kind: 'save',
+        name: 'Stench',
+        resolution: {
+          selectionMode: 'self',
+          method: { kind: 'saving-throw', ability: 'con' },
+          effects: [],
+          outcomes: [],
+        },
+      }),
+    ).toEqual({
+      status: 'facing',
+      branch: 'save',
+      row: expect.objectContaining({ id: 'stench', kind: 'save' }),
+    })
+  })
+
   it('rejects rows that only match after normalizeContentTrait', () => {
     expect(
       classifyMonsterTraitDraftRow({ id: 'orphan', name: 'Mystery', description: '<p>Text</p>' }),
