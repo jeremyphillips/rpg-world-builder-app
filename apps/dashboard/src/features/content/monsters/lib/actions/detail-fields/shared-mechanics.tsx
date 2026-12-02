@@ -20,7 +20,6 @@ import {
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { damageFieldGroup } from '../../../../lib/forms/mechanics/damage-field-group'
-import { savingThrowFieldGroup } from '../../../../lib/forms/mechanics/saving-throw-field-group'
 import {
   ATTACK_RANGE_LONG_FIELD_LABEL,
   ATTACK_RANGE_NORMAL_FIELD_LABEL,
@@ -389,8 +388,6 @@ export function monsterActionMechanicFields(input: {
   }
 
   const usage = monsterActionUsageEditor(action, namePrefix)
-  const saveGroup =
-    action.kind === 'special' ? [savingThrowFieldGroup({ currentActionId: action.id })] : []
   const kindFields: FormItem[] = []
   if (action.kind === 'shape-shift') {
     kindFields.push(
@@ -488,5 +485,5 @@ export function monsterActionMechanicFields(input: {
       }),
     )
   }
-  return [...trigger, ...saveGroup, ...kindFields, ...usage]
+  return [...trigger, ...kindFields, ...usage]
 }

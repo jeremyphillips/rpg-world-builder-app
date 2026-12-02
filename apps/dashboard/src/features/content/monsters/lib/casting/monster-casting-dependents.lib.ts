@@ -20,14 +20,6 @@ type CastingRow = {
       }
     }
   }
-  savingThrow?: {
-    method?: {
-      kind?: string
-      dcSource?: {
-        reference?: { kind?: string; entryId?: string }
-      }
-    }
-  }
 }
 
 import {
@@ -55,9 +47,7 @@ function rowUsesCastingSource(row: CastingRow, sourceId: string): boolean {
   if (saveDcSource?.kind === 'ability') {
     return sharedEntryId(saveDcSource.reference) === sourceId
   }
-  const proseDcSource =
-    row.savingThrow?.method?.kind === 'saving-throw' ? row.savingThrow.method.dcSource : undefined
-  return sharedEntryId(proseDcSource?.reference) === sourceId
+  return false
 }
 
 export function monsterCastingDependentLabels(

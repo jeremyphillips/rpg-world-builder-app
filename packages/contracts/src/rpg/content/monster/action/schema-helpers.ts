@@ -18,10 +18,6 @@ import {
   abilityCalculationDraftSchema,
   abilityReferenceSchema,
 } from '../../lib/ability-reference'
-import type {
-  savingThrowEffectDraftSchema,
-  savingThrowEffectSchema,
-} from '../../lib/saving-throw/schema'
 import { naturalAttackFormSchema } from '../../../vocab/action/natural-attack-form'
 import { spellReferenceSchema } from '../../spell/spell-reference'
 import {
@@ -45,9 +41,8 @@ import {
 import { ACTION_REFERENCE_CHOOSE_FROM_ACTIONS } from './reference-messages'
 import {
   monsterRichTextIsEmpty,
-  RULES_OR_SAVING_THROW_MESSAGE,
   saveResolutionSchema,
-  savingThrowFieldSchema,
+  SPECIAL_ACTION_RULES_TEXT_MESSAGE,
 } from './save-refinements'
 
 export function strict<T extends z.ZodType, M extends MonsterActionMode>(
@@ -80,9 +75,6 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
     mode === 'draft'
       ? overlaySlugList(spellEntrySchema).default([])
       : overlaySlugList(spellEntrySchema).min(1)
-  const savingThrow = savingThrowFieldSchema(mode) as M extends 'draft'
-    ? z.ZodOptional<typeof savingThrowEffectDraftSchema>
-    : z.ZodOptional<typeof savingThrowEffectSchema>
   const identity = {
     id: z.string().min(1),
     familyId: z.string().min(1).optional(),
@@ -170,14 +162,13 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
         kind: z.literal('special'),
         name: strict(z.string().min(1), mode),
         description: z.string().optional(),
-        savingThrow,
       })
+      .strict()
       .superRefine((action, ctx) => {
         if (mode === 'draft') return
-        const row = action as { description?: string; savingThrow?: unknown }
-        const text = typeof row.description === 'string' ? row.description : ''
-        if ((text.length === 0 || monsterRichTextIsEmpty(text)) && row.savingThrow == null) {
-          addCustomRefinementIssue(ctx, RULES_OR_SAVING_THROW_MESSAGE, ['description'])
+        const text = typeof action.description === 'string' ? action.description : ''
+        if (text.length === 0 || monsterRichTextIsEmpty(text)) {
+          addCustomRefinementIssue(ctx, SPECIAL_ACTION_RULES_TEXT_MESSAGE, ['description'])
         }
       }),
     z.object({

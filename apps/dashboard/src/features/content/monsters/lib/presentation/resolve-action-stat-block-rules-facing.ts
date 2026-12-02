@@ -159,10 +159,6 @@ function saveResolutionDcSource(action: Extract<MonsterAction, { kind: 'save' }>
   return method.dcSource
 }
 
-function escapeTraitSentence(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
 function escapeStatBlockText(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
@@ -206,16 +202,6 @@ function appendTurnLimitToDocument(
   const last = document[document.length - 1]
   if (!last || last.length === 0) return [...document, tail]
   return [...document.slice(0, -1), [...last, statBlockProseSpacing(), ...tail]]
-}
-
-function joinRulesAndSavingThrow(
-  rules: string | undefined,
-  paragraph: string | undefined,
-): string | undefined {
-  const rulesHtml = rules && !monsterRichTextIsEmpty(rules) ? rules : ''
-  const saveHtml = paragraph ? `<p>${escapeTraitSentence(paragraph)}</p>` : ''
-  const body = `${rulesHtml}${saveHtml}`
-  return body || undefined
 }
 
 function withTurnLimit(
@@ -566,18 +552,9 @@ function mapGeneratedBonusActionFacing(
 function mapSpecialActionFacing(
   action: Extract<MonsterAction | MonsterReaction, { kind: 'special' }>,
   name: string,
-  derived: ActionFacingStats | null | undefined,
+  _derived: ActionFacingStats | null | undefined,
   spells: SpellDisplayContext,
 ): MonsterActionRulesFacing {
-  const saveProse = proseSavingThrowProse(spells.monster, action.savingThrow, derived)
-  const rulesProse = appendTurnLimitToDocument(
-    saveProse ? [saveProse] : undefined,
-    action,
-    spells.monsterName,
-    Boolean(saveProse),
-  )
-  const paragraph = proseSavingThrowParagraph(spells.monster, action.savingThrow, derived)
-  const hasRules = Boolean(rulesProse && rulesProse.length > 0)
   const supplemental =
     action.description && !monsterRichTextIsEmpty(action.description)
       ? action.description
@@ -586,16 +563,7 @@ function mapSpecialActionFacing(
     id: action.id,
     identityName: name,
     heading: name,
-    rulesProse: hasRules ? rulesProse : undefined,
-    descriptionHtml: hasRules
-      ? supplemental
-      : withTurnLimit(
-          joinRulesAndSavingThrow(action.description, paragraph),
-          action,
-          spells.monsterName,
-          true,
-          Boolean(paragraph),
-        ),
+    descriptionHtml: withTurnLimit(supplemental, action, spells.monsterName, true, false),
   }
 }
 

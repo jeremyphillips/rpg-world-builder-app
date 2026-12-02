@@ -424,13 +424,6 @@ function normalizeWeaponActionDamage(cleaned: Record<string, unknown>): void {
   }
 }
 
-function omitEmptySavingThrowField(cleaned: Record<string, unknown>): void {
-  if (!('savingThrow' in cleaned)) return
-  const savingThrow = omitEmptySavingThrow(cleaned.savingThrow)
-  if (savingThrow === undefined) delete cleaned.savingThrow
-  else cleaned.savingThrow = savingThrow
-}
-
 function draftSchemaForSection(
   section: 'actions' | 'bonusActions' | 'reactions' | 'legendaryActions',
 ) {
@@ -540,17 +533,6 @@ function applyAbilitySourceProficiencyDefault(cleaned: Record<string, unknown>):
   if (isRecord(cleaned.bonusSource)) {
     cleaned.bonusSource = normalizeBonusSourceDraft(cleaned.bonusSource)
   }
-  const savingThrow = cleaned.savingThrow
-  if (
-    isRecord(savingThrow) &&
-    isRecord(savingThrow.method) &&
-    isRecord(savingThrow.method.dcSource)
-  ) {
-    savingThrow.method = {
-      ...savingThrow.method,
-      dcSource: normalizeSaveMethodDcSourceDraft(savingThrow.method.dcSource),
-    }
-  }
   normalizeSaveMethodDcSource(cleaned)
 }
 
@@ -598,7 +580,9 @@ function normalizeAction(
   applySaveResolutionLifecycleDraft(cleaned)
   applyCompleteSaveAreaDraft(cleaned)
   migrateMonsterSaveDcSourceToMethod(cleaned)
-  omitEmptySavingThrowField(cleaned)
+  if (cleaned.kind === 'special' && 'savingThrow' in cleaned) {
+    delete cleaned.savingThrow
+  }
   applyAbilitySourceProficiencyDefault(cleaned)
   const keys =
     typeof cleaned.kind === 'string' ? monsterActionActiveKeys(cleaned.kind, section) : []
@@ -738,7 +722,19 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
   if ('savingThrow' in trait) {
     const savingThrow = omitEmptySavingThrow(trait.savingThrow)
     if (savingThrow === undefined) delete trait.savingThrow
-    else trait.savingThrow = savingThrow
+    else {
+      trait.savingThrow = savingThrow
+      if (
+        isRecord(savingThrow) &&
+        isRecord(savingThrow.method) &&
+        isRecord(savingThrow.method.dcSource)
+      ) {
+        savingThrow.method = {
+          ...savingThrow.method,
+          dcSource: normalizeSaveMethodDcSourceDraft(savingThrow.method.dcSource),
+        }
+      }
+    }
   }
   if (typeof trait.nameOverride === 'string') {
     const trimmed = trait.nameOverride.trim()

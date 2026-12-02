@@ -626,12 +626,8 @@ describe('monster action detail fields', () => {
     expect(special[0]).toBe('monster-row-advisories-actions-0')
     expect(special[1]).toBe('formAvailability')
     expect(special[2]).toBe('description')
-    expect(special.indexOf('description')).toBeLessThan(
-      special.indexOf('savingThrow.method.ability'),
-    )
-    expect(special.indexOf('savingThrow.method.ability')).toBeLessThan(
-      special.indexOf('limitedUse.kind'),
-    )
+    expect(special).not.toContain('savingThrow.method.ability')
+    expect(special.indexOf('description')).toBeLessThan(special.indexOf('limitedUse.kind'))
   })
 
   it('uses optional disclosure for preset action descriptions and required richtext for custom', () => {

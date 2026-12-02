@@ -21,28 +21,18 @@ function cleanupRowDcSource(
   row: Record<string, unknown>,
   rowPath: string,
 ): { next: Record<string, unknown>; clearPaths: string[]; changed: boolean } {
-  const saveDcSource =
+  const source =
     row.kind === 'save' &&
     isPlainRecord(row.resolution) &&
     isPlainRecord(row.resolution.method) &&
     isPlainRecord(row.resolution.method.dcSource)
       ? row.resolution.method.dcSource
       : undefined
-  const proseDcSource =
-    isPlainRecord(row.savingThrow) &&
-    isPlainRecord(row.savingThrow.method) &&
-    isPlainRecord(row.savingThrow.method.dcSource)
-      ? row.savingThrow.method.dcSource
-      : undefined
-  const source = saveDcSource ?? proseDcSource
   if (!source || typeof source.kind !== 'string') {
     return { next: row, clearPaths: [], changed: false }
   }
 
-  const prefix =
-    saveDcSource != null
-      ? `${rowPath}.resolution.method.dcSource`
-      : `${rowPath}.savingThrow.method.dcSource`
+  const prefix = `${rowPath}.resolution.method.dcSource`
   const clearPaths = inactiveSaveDcSourceClearPaths(source).map((key) => `${prefix}.${key}`)
   const hasInactive =
     clearPaths.length > 0 &&
@@ -58,30 +48,13 @@ function cleanupRowDcSource(
     if (key) delete nextSource[key]
   }
 
-  if (saveDcSource != null) {
-    return {
-      next: {
-        ...row,
-        resolution: {
-          ...row.resolution,
-          method: {
-            ...(row.resolution as Record<string, unknown>).method,
-            dcSource: nextSource,
-          },
-        },
-      },
-      clearPaths,
-      changed: true,
-    }
-  }
-
   return {
     next: {
       ...row,
-      savingThrow: {
-        ...row.savingThrow,
+      resolution: {
+        ...row.resolution,
         method: {
-          ...(row.savingThrow as Record<string, unknown>).method,
+          ...(row.resolution as Record<string, unknown>).method,
           dcSource: nextSource,
         },
       },

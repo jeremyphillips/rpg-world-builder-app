@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
+import '../../mechanical-definition-registrations'
 import { createMonsterInputSchema, monsterBodySchema } from '../../monster'
 import {
   monsterActionDraftSchema,
   monsterActionSchema,
-  RULES_OR_SAVING_THROW_MESSAGE,
+  SPECIAL_ACTION_RULES_TEXT_MESSAGE,
 } from '../../monster/action/index'
 import {
   MONSTER_FIXTURE_SPELLS,
@@ -101,43 +102,32 @@ describe('omitEmptySavingThrow', () => {
   })
 })
 
-describe('rules text or saving throw', () => {
-  it('publishes rules text, a save, or both, and rejects empty rich text alone', () => {
-    const textOnly = monsterActionSchema.safeParse({
-      id: 'note',
-      kind: 'special',
-      name: 'Note',
-      description: '<p>It watches.</p>',
-    })
-    const saveOnly = monsterActionSchema.safeParse({
-      id: 'disrupt',
-      kind: 'special',
-      name: 'Disrupt Life',
-      description: '<p></p>',
-      savingThrow: { ...save, success: 'Half damage' },
-    })
-    expect(textOnly.success).toBe(true)
-    expect(saveOnly.success).toBe(true)
+describe('special action rules text', () => {
+  it('requires authored rules text when published and rejects legacy prose saves', () => {
+    expect(
+      monsterActionSchema.safeParse({
+        id: 'note',
+        kind: 'special',
+        name: 'Note',
+        description: '<p>It watches.</p>',
+      }).success,
+    ).toBe(true)
+    expect(
+      monsterActionSchema.safeParse({
+        id: 'disrupt',
+        kind: 'special',
+        name: 'Disrupt Life',
+        description: '<p></p>',
+        savingThrow: { ...save, success: 'Half damage' },
+      }).success,
+    ).toBe(false)
 
     const empty = createMonsterInputSchema.safeParse({
       ...MONSTER_TEST_INPUT,
       actions: [{ id: 'blank', kind: 'special', name: 'Blank', description: '<p><br></p>' }],
     })
-    expect(issueMessages(empty)).toContain(RULES_OR_SAVING_THROW_MESSAGE)
+    expect(issueMessages(empty)).toContain(SPECIAL_ACTION_RULES_TEXT_MESSAGE)
 
-    const publishedSave = createMonsterInputSchema.safeParse({
-      ...MONSTER_TEST_INPUT,
-      actions: [
-        {
-          id: 'disrupt',
-          kind: 'special',
-          name: 'Disrupt Life',
-          description: '<p></p>',
-          savingThrow: save,
-        },
-      ],
-    })
-    expect(issueMessages(publishedSave)).not.toContain(RULES_OR_SAVING_THROW_MESSAGE)
     expect(
       issueMessages(
         monsterBodySchema.safeParse({
@@ -145,20 +135,20 @@ describe('rules text or saving throw', () => {
           actions: [{ id: 'blank', kind: 'special', name: 'Blank' }],
         }),
       ),
-    ).toContain(RULES_OR_SAVING_THROW_MESSAGE)
+    ).toContain(SPECIAL_ACTION_RULES_TEXT_MESSAGE)
   })
 
-  it('keeps a partial save on the draft and does not require rules text', () => {
+  it('rejects prose savingThrow on draft special rows', () => {
     expect(
       monsterActionDraftSchema.safeParse({
         id: 'glare',
         kind: 'special',
         savingThrow: { method: { kind: 'saving-throw', ability: 'wis' } },
       }).success,
-    ).toBe(true)
+    ).toBe(false)
   })
 
-  it('reuses the shared spellcasting message for a dangling entry', () => {
+  it('reuses the shared spellcasting message for a dangling entry on save actions', () => {
     const result = createMonsterInputSchema.safeParse({
       ...MONSTER_TEST_INPUT,
       actions: [
@@ -172,10 +162,11 @@ describe('rules text or saving throw', () => {
         },
         {
           id: 'glare',
-          kind: 'special',
+          kind: 'save',
           name: 'Fell Glare',
-          savingThrow: {
-            ...save,
+          resolution: {
+            selectionMode: 'targets',
+            target: { count: 1, kind: 'creature', proximity: { kind: 'reach' } },
             method: {
               kind: 'saving-throw',
               ability: 'wis',
@@ -185,6 +176,24 @@ describe('rules text or saving throw', () => {
                 proficient: true,
               },
             },
+            effects: [
+              {
+                id: 'fear',
+                kind: 'damage',
+                roll: { dice: { count: 1, faces: 6 } },
+                damageType: 'psychic',
+              },
+            ],
+            outcomes: [
+              {
+                result: 'failed-save',
+                effects: [{ kind: 'effect-reference', effectId: 'fear', amount: 'full' }],
+              },
+              {
+                result: 'successful-save',
+                effects: [{ kind: 'effect-reference', effectId: 'fear', amount: 'none' }],
+              },
+            ],
           },
         },
       ],

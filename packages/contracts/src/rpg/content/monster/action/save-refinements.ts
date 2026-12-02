@@ -4,10 +4,6 @@ import {
   savingThrowResolutionDraftSchema,
   savingThrowResolutionSchema,
 } from '../../lib/resolution/schema'
-import {
-  savingThrowEffectDraftSchema,
-  savingThrowEffectSchema,
-} from '../../lib/saving-throw/schema'
 import type { MonsterActionMode } from './shared-fragments'
 
 export function saveResolutionSchema<M extends MonsterActionMode>(mode: M) {
@@ -18,13 +14,10 @@ export function saveResolutionSchema<M extends MonsterActionMode>(mode: M) {
     : typeof published
 }
 
-export function savingThrowFieldSchema(mode: MonsterActionMode) {
-  return mode === 'draft'
-    ? savingThrowEffectDraftSchema.optional()
-    : savingThrowEffectSchema.optional()
-}
-
 /** Rich-text shells such as `<p></p>` are not authored rules text. */
+export const SPECIAL_ACTION_RULES_TEXT_MESSAGE = 'Enter rules text.'
+
+/** Custom monster traits (Phase 3 removal) still accept prose saves alongside rules text. */
 export const RULES_OR_SAVING_THROW_MESSAGE = 'Enter rules text or a saving throw.'
 
 export function monsterRichTextIsEmpty(value: string): boolean {
@@ -36,8 +29,3 @@ export function monsterRichTextIsEmpty(value: string): boolean {
       .trim().length === 0
   )
 }
-
-type ProseSavingThrowPublishRow = z.infer<typeof savingThrowEffectSchema>
-type ProseSavingThrowDraftRow = z.infer<typeof savingThrowEffectDraftSchema>
-
-export type { ProseSavingThrowPublishRow, ProseSavingThrowDraftRow }

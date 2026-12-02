@@ -507,7 +507,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     ).toEqual({ status: 'unavailable', reason: { code: 'missing-action-reference' } })
   })
 
-  it('shows authored saving-throw prose with a fixed DC during catalog failures', () => {
+  it('shows special rules text without prose saving throws during catalog failures', () => {
     const outcome = resolveActionStatBlockRulesFacingForForm({
       values: baseValues({
         actions: [
@@ -515,15 +515,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
             id: 'roar',
             kind: 'special',
             name: 'Roar',
-            savingThrow: {
-              method: {
-                kind: 'saving-throw',
-                ability: 'wis',
-                dcSource: { kind: 'fixed', dc: 14 },
-              },
-              targets: 'each creature nearby',
-              failure: 'The target is Frightened.',
-            },
+            description: '<p>Each creature nearby must save or become Frightened.</p>',
           },
         ],
       }),
@@ -533,7 +525,8 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     })
     expect(outcome.status).toBe('ready')
     if (outcome.status === 'ready') {
-      expect(joinStatBlockProseDocument(outcome.facing.rulesProse ?? [])).toContain('DC 14')
+      expect(outcome.facing.descriptionHtml).toContain('Frightened')
+      expect(outcome.facing.rulesProse).toBeUndefined()
     }
   })
 

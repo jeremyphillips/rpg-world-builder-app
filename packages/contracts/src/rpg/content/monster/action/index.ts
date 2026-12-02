@@ -39,7 +39,11 @@ export {
   NATURAL_WEAPON_PROPERTIES,
 } from './shared-fragments'
 export { refineMonsterSpellEntries } from './spell-refinements'
-export { RULES_OR_SAVING_THROW_MESSAGE, monsterRichTextIsEmpty } from './save-refinements'
+export {
+  RULES_OR_SAVING_THROW_MESSAGE,
+  SPECIAL_ACTION_RULES_TEXT_MESSAGE,
+  monsterRichTextIsEmpty,
+} from './save-refinements'
 export { refineMonsterActionShape } from './shape-refinements'
 export {
   acquisitionStateForItem,

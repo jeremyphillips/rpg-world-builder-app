@@ -8,7 +8,7 @@ import type { MonsterBonusAction, MonsterBonusActionDraft } from './bonus-schema
 import type { MonsterLegendaryAction, MonsterLegendaryActionDraft } from './legendary-schema'
 import type { MonsterReaction, MonsterReactionDraft } from './reaction-schema'
 import { refineSaveHostConstraints } from '../../lib/resolution/save-host-constraints'
-import { monsterRichTextIsEmpty, RULES_OR_SAVING_THROW_MESSAGE } from './save-refinements'
+import { monsterRichTextIsEmpty, SPECIAL_ACTION_RULES_TEXT_MESSAGE } from './save-refinements'
 
 function refineNaturalWeaponShape(
   action: Extract<MonsterAction | MonsterReaction, { kind: 'natural-weapon' }>,
@@ -80,9 +80,8 @@ function refineSpecialRulesText(
 ): void {
   if (action.kind !== 'special') return
   const text = typeof action.description === 'string' ? action.description : ''
-  const hasSave = action.savingThrow != null
-  if ((text.length === 0 || monsterRichTextIsEmpty(text)) && !hasSave) {
-    addCustomRefinementIssue(ctx, RULES_OR_SAVING_THROW_MESSAGE, [...path, 'description'])
+  if (text.length === 0 || monsterRichTextIsEmpty(text)) {
+    addCustomRefinementIssue(ctx, SPECIAL_ACTION_RULES_TEXT_MESSAGE, [...path, 'description'])
   }
 }
 
