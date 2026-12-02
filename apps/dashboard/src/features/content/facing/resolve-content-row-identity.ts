@@ -27,6 +27,7 @@ import {
   monsterMagicPropertyProvider,
 } from '../monsters/lib/monster-form-derivation'
 import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
+import type { MonsterFormsDraft } from '../monsters/lib/forms/monster-forms-form-values'
 import type { MonsterActionDraftRow } from '../monsters/lib/actions/monster-action-presets'
 import { monsterActionIncompleteDisplayTitles } from '../monsters/lib/actions/monster-action-incomplete-display-titles'
 import { presentActionReference } from '../monsters/lib/actions/references/monster-action-reference-presentation'
@@ -42,6 +43,8 @@ export type ContentRowIdentityEnv = {
   section?: MonsterActionSection
   className?: string
   actionIncompleteTitles?: ReadonlyMap<string, string>
+  /** Parent `forms` snapshot for defined-form caption facts. */
+  monsterForms?: MonsterFormsDraft
 }
 
 function isRecord(row: unknown): row is Record<string, unknown> {

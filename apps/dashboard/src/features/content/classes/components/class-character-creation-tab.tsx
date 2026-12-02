@@ -13,10 +13,8 @@ import {
   STARTING_EQUIPMENT_FIELD_NAME,
   STARTING_EQUIPMENT_OPTIONS_FIELD_NAME,
   startingEquipmentOptionItemFields,
-  startingEquipmentOptionCompactSummary,
   startingEquipmentSectionIntroFields,
   type StartingEquipmentForm,
-  type StartingEquipmentOptionForm,
 } from '../lib/character-creation/class-starting-equipment-form-fields'
 import { STARTING_EQUIPMENT_OPTION_ROW_TITLE } from '../lib/character-creation/class-starting-equipment-row-title'
 import { characterCreationProficienciesFields } from '../lib/character-creation/class-character-creation-proficiencies-form-fields'
@@ -86,12 +84,6 @@ function StartingEquipmentEditor({ formCtx }: { formCtx: ContentFormCtx }) {
       editor={editor}
       rowTitle={STARTING_EQUIPMENT_OPTION_ROW_TITLE}
       resolveFieldSections={resolveFieldSections}
-      resolveListMeta={({ row }) => {
-        const summary = startingEquipmentOptionCompactSummary(
-          row as StartingEquipmentOptionForm | undefined,
-        )
-        return summary ? { summary } : {}
-      }}
       access={{ kind: 'availability', fieldName: 'available' }}
     />
   )

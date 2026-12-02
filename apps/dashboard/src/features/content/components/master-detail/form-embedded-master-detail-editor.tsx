@@ -9,10 +9,7 @@ import type { FormEmbeddedMasterDetailAccessConfig } from '../../lib/master-deta
 import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
 import { masterDetailItemNounLabel } from '../../lib/master-detail/master-detail-constants'
 import type { EmbeddedMasterDetailRow } from '../../lib/master-detail/build-embedded-master-detail-rows'
-import type {
-  MasterDetailListMetaInput,
-  MasterDetailRowTitleConfig,
-} from '../../lib/master-detail/master-detail-row-title'
+import type { MasterDetailRowTitleConfig } from '../../lib/master-detail/master-detail-row-title'
 import type { FormEmbeddedMasterDetailMapListItemContext } from '../../lib/master-detail/use-embedded-master-detail-rows'
 import {
   useMasterDetailArray,
@@ -102,7 +99,6 @@ export type FormEmbeddedMasterDetailEditorProps<TRow = Record<string, unknown>> 
     resolveFieldSections: (row: unknown) => MasterDetailItemFieldSections
     /** Canonical player-facing preview — requires `rowTitle` on structured facing hosts. */
     facing?: FacingHostConfig
-    resolveListMeta?: (ctx: FormEmbeddedMasterDetailMapListItemContext) => MasterDetailListMetaInput
   }
 
 interface FormEmbeddedMasterDetailEditorBodyProps<TRow = Record<string, unknown>> extends Omit<

@@ -23,10 +23,7 @@ import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
 import type { UseMasterDetailArrayResult } from './use-master-detail-array'
 import type { MasterDetailEditorIdentity } from './master-detail-editor-identity.types'
 import { resolveEmbeddedListDisplay } from './resolve-embedded-list-display'
-import type {
-  MasterDetailListMetaInput,
-  MasterDetailRowTitleConfig,
-} from './master-detail-row-title'
+import type { MasterDetailRowTitleConfig } from './master-detail-row-title'
 
 export interface FormEmbeddedMasterDetailMapListItemContext {
   field: { id: string }
@@ -63,7 +60,6 @@ interface UseEmbeddedMasterDetailRowsBase {
 export type UseEmbeddedMasterDetailRowsParams<TRow = Record<string, unknown>> =
   UseEmbeddedMasterDetailRowsBase & {
     rowTitle: MasterDetailRowTitleConfig<TRow>
-    resolveListMeta?: (ctx: FormEmbeddedMasterDetailMapListItemContext) => MasterDetailListMetaInput
   }
 
 export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
@@ -73,7 +69,6 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
   itemFields,
   itemNoun,
   rowTitle,
-  resolveListMeta,
   access,
   resolveRowReasons,
   resolveAvailabilityFormItems,
@@ -113,13 +108,12 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     (mapCtx: FormEmbeddedMasterDetailMapListItemContext) =>
       resolveEmbeddedListDisplay({
         rowTitle,
-        resolveListMeta,
         mapCtx,
         rows: rowsSnapshot,
         itemNoun,
         lastAddedFieldId: editor.lastAddedFieldId,
       }),
-    [editor.lastAddedFieldId, itemNoun, resolveListMeta, rowTitle, rowsSnapshot],
+    [editor.lastAddedFieldId, itemNoun, rowTitle, rowsSnapshot],
   )
 
   const allRows = useMemo(

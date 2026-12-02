@@ -85,7 +85,6 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
     listReorder = false,
     resolveListGroups,
     rowTitle,
-    resolveListMeta,
   } = input
 
   const rows = useEmbeddedMasterDetailRows<TRow>({
@@ -99,7 +98,6 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
     resolveAvailabilityFormItems: input.resolveAvailabilityFormItems,
     showDelete: input.showDelete,
     rowTitle,
-    resolveListMeta,
   })
 
   const availabilityItems = useMemo(

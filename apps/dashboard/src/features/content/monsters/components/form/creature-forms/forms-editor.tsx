@@ -17,7 +17,6 @@ import {
   MONSTER_FORMS_REMOVE_LABEL,
 } from '../../../lib/monster-form-labels'
 import type { MonsterFormValues } from '../../../lib/monster-form-values'
-import { monsterDefinedFormListMeta } from '../../../lib/forms/monster-defined-form-list-meta'
 import { monsterDefinedFormDetailFields } from '../../../lib/forms/monster-forms-form-fields'
 import type {
   MonsterDefinedFormDraft,
@@ -138,9 +137,8 @@ function MonsterFormsDefinedFormsEditor({
         makeItemDefaults={makeDefaults}
         rowTitle={{
           contentKey: 'monster-defined-forms',
-          env: {},
+          env: { monsterForms: forms },
         }}
-        resolveListMeta={(mapCtx) => monsterDefinedFormListMeta(forms, mapCtx)}
         resolveFieldSections={resolveFieldSections}
         listReorder
       />

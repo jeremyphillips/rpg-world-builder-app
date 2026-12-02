@@ -1,4 +1,14 @@
+import { contentTraitKindSchema, type ContentTraitKind } from '@rpg/contracts'
+
 import type { MasterDetailRowTitleConfig } from '../../lib/master-detail/master-detail-row-title'
+import type { TraitCaptionFacts } from '../../lib/master-detail/master-detail-caption-facts'
+
+export function resolveTraitCaptionFacts(row: unknown): TraitCaptionFacts | undefined {
+  if (row == null || typeof row !== 'object') return undefined
+  const kindParse = contentTraitKindSchema.safeParse((row as { kind?: unknown }).kind)
+  if (!kindParse.success) return undefined
+  return { kind: kindParse.data as ContentTraitKind }
+}
 
 export const speciesTraitRowTitleConfig: MasterDetailRowTitleConfig = {
   contentKey: 'species-traits',

@@ -15,8 +15,6 @@ import {
 
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/class-feature-form-labels'
 import { createClassFeatureRowTitleConfig } from '../../../classes/lib/class-feature-row-title'
-import { featureItemEyebrow } from '../../../classes/lib/class-feature-form-fields'
-import { classFeatureKindLabel } from '../../../classes/lib/class-feature-authoring'
 import { FACING_UNEXPECTED_MESSAGE } from '../../../facing/facing-reason-message'
 import { monsterFormTestValues } from '../../../monsters/lib/monster-form-test-values'
 import { MasterDetailDetailBody } from '../master-detail-detail-body'
@@ -76,13 +74,6 @@ function EditorStory({
             idPrefix="class-feature"
             rowTitle={createClassFeatureRowTitleConfig()}
             resolveFieldSections={() => ({ primary: fields })}
-            resolveListMeta={({ row }) => {
-              const feature = row as FeatureRow | undefined
-              return {
-                eyebrow: featureItemEyebrow(feature),
-                kindLabel: classFeatureKindLabel(feature?.kind),
-              }
-            }}
           />
           {fieldError ? (
             <Button

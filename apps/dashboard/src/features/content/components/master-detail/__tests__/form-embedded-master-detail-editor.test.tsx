@@ -46,12 +46,6 @@ function EditorShell({
         idPrefix="species-trait"
         rowTitle={rowTitle}
         resolveFieldSections={() => ({ primary: itemFields })}
-        resolveListMeta={({ row }) => {
-          const trait = row as TraitRow | undefined
-          if (trait?.kind === 'grant') return { kindLabel: 'Grant' }
-          if (trait?.kind === 'custom') return { kindLabel: 'Custom' }
-          return {}
-        }}
       />
     </TestFormShell>
   )
@@ -76,9 +70,9 @@ describe('FormEmbeddedMasterDetailEditor', () => {
     await user.click(screen.getByRole('button', { name: /Add trait/i }))
 
     await waitFor(() => {
-      expect(screen.getAllByText('Trait 1').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('Unnamed Trait').length).toBeGreaterThan(0)
     })
-    expect(screen.getByRole('button', { name: /Actions for Trait 1/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Actions for Unnamed Trait/i })).toBeInTheDocument()
   })
 
   it('confirms deletion through the detail overflow menu', async () => {

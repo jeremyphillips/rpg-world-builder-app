@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import {
   actionsReferencingAction,
-  getMonsterActionKindLabel,
   isWeaponEquipment,
   resolveCreatureFormsContext,
   resolveEquipmentInstanceReferenceLabel,
@@ -31,7 +30,6 @@ import {
 } from '../../../lib/actions/references/monster-action-equipment-references'
 import { monsterActionRowDisplayTitles } from '../../../lib/actions/monster-action-row-display-titles'
 import { createMonsterActionRowTitleConfig } from '../../../lib/actions/monster-action-row-title'
-import { presentActionReference } from '../../../lib/actions/references/monster-action-reference-presentation'
 import { isActionReferenceAcquisitionTarget } from '../../../lib/actions/reference/action-reference-acquisition'
 import {
   LEGENDARY_ACTION_ACQUISITION_GROUPS,
@@ -82,22 +80,6 @@ const SECTION_HEADINGS = {
 } as const satisfies Record<MonsterActionSection, string>
 
 const ACTION_MULTI_SECTION_CAPTIONS = MONSTER_ACTION_SECTIONS.length > 1
-
-function resolveActionListMeta(row: unknown, sourceTitles?: ReadonlyMap<string, string>) {
-  const action = row as MonsterActionDraftRow | undefined
-  const reference =
-    action?.kind === 'action-reference' && sourceTitles
-      ? presentActionReference({
-          name: action.name,
-          actionIds: action.actionIds,
-          sourceTitles,
-        })
-      : undefined
-  return {
-    kindLabel: action ? getMonsterActionKindLabel(action.kind) : undefined,
-    ...(reference?.summary ? { summary: reference.summary } : {}),
-  }
-}
 
 function shapeShiftDisabledReason(values: MonsterFormValues): string | undefined {
   const formsContext = values.forms
@@ -281,7 +263,6 @@ function useMonsterActionDetailRows(
     editor: sections.editors.actions,
     sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.actions : undefined,
     rowTitle: actionRowTitle,
-    resolveListMeta: ({ row }) => resolveActionListMeta(row),
   })
   const bonusRows = useEmbeddedMasterDetailRows({
     ...shared,
@@ -290,7 +271,6 @@ function useMonsterActionDetailRows(
     editor: sections.editors.bonusActions,
     sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.bonusActions : undefined,
     rowTitle: bonusRowTitle,
-    resolveListMeta: ({ row }) => resolveActionListMeta(row),
   })
   const reactionRows = useEmbeddedMasterDetailRows({
     ...shared,
@@ -299,7 +279,6 @@ function useMonsterActionDetailRows(
     editor: sections.editors.reactions,
     sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.reactions : undefined,
     rowTitle: reactionRowTitle,
-    resolveListMeta: ({ row }) => resolveActionListMeta(row, actionTitles),
   })
   const legendaryRows = useEmbeddedMasterDetailRows({
     ...shared,
@@ -308,7 +287,6 @@ function useMonsterActionDetailRows(
     editor: sections.editors.legendaryActions,
     sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.legendaryActions : undefined,
     rowTitle: legendaryRowTitle,
-    resolveListMeta: ({ row }) => resolveActionListMeta(row, actionTitles),
   })
   return {
     titlesBySection: {

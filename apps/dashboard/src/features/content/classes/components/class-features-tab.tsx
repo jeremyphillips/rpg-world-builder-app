@@ -10,7 +10,6 @@ import { useMasterDetailArray } from '../../lib/master-detail/use-master-detail-
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../lib/class-feature-form-labels'
 import {
   classFeatureItemFields,
-  featureItemEyebrow,
   resolveClassFeatureFieldSections,
   resolveClassFeatureItemFields,
   type FeatureRowForm,
@@ -19,7 +18,6 @@ import { createClassFeatureRowTitleConfig } from '../lib/class-feature-row-title
 import { isSubclassChoiceFeatureRow } from '../lib/class-subclass-choice-features'
 import type { ClassFormValues } from '../lib/class-form-fields'
 import { CLASS_SPELLCASTING_REMOVE_CONFIRM } from '../lib/class-spellcasting-confirm-copy'
-import { classFeatureKindLabel } from '../lib/class-feature-authoring'
 import {
   isSpellcastingGrantingFeatureRow,
   removeSpellcastingFromFormValues,
@@ -197,13 +195,6 @@ export function ClassFeaturesTab({ formCtx }: ClassFeaturesTabProps) {
           onAddRows: handleAddFeatureRows,
         })}
         rowTitle={rowTitle}
-        resolveListMeta={({ row }) => {
-          const featureRow = row as FeatureRowForm | undefined
-          return {
-            eyebrow: featureItemEyebrow(featureRow),
-            kindLabel: classFeatureKindLabel(featureRow?.kind),
-          }
-        }}
         resolveRowReasons={resolveRowReasons}
         resolveAvailabilityFormItems={resolveAvailabilityFormItems}
         access={{ kind: 'availability', fieldName: 'available' }}
