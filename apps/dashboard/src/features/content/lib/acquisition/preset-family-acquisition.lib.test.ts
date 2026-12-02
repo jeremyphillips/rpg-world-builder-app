@@ -62,6 +62,68 @@ describe('preset family acquisition ids', () => {
   })
 })
 
+describe('empty and nested presentations for one family id', () => {
+  it('keeps generic leaf id and draft across zero-preset and nested shapes', () => {
+    const probeFamilyId = 'breath-weapon'
+    const breathFamily = getRegisteredPresetFamilyHandle(probeFamilyId)
+    if (!breathFamily) throw new Error('expected breath-weapon family')
+    const registration = getRegisteredPresetFamilyRegistration(probeFamilyId)
+    if (!registration) throw new Error('expected breath-weapon registration')
+
+    const emptyRegistration = {
+      ...registration,
+      presets: [] as typeof registration.presets,
+    }
+    const withPresetRegistration = {
+      ...registration,
+      presets: [
+        {
+          id: 'probe-preset',
+          label: 'Probe Preset',
+          publishConfig: {},
+        },
+      ],
+    }
+
+    const genericId = familyAcquisitionItemId(probeFamilyId, 'generic')
+    const emptySpy = vi
+      .spyOn(contracts, 'getRegisteredPresetFamilyRegistration')
+      .mockReturnValue(emptyRegistration)
+    const emptyLeaf = buildPresetFamilyZeroPresetLeaf({
+      family: breathFamily,
+      groupId: 'structured',
+    })
+    expect(emptyLeaf?.id).toBe(genericId)
+    const emptyDraft = acquisitionSelectionFromItemId(genericId)?.createDraft('probe-row')
+    emptySpy.mockRestore()
+
+    const nestedSpy = vi
+      .spyOn(contracts, 'getRegisteredPresetFamilyRegistration')
+      .mockReturnValue(withPresetRegistration)
+    const nested = buildPresetFamilyNestedOption({
+      family: breathFamily,
+      groupId: 'structured',
+    })
+    const nestedGeneric = nested?.children.find((child) => child.id === genericId)
+    expect(nestedGeneric?.id).toBe(genericId)
+    const nestedDraft = acquisitionSelectionFromItemId(genericId)?.createDraft('probe-row')
+    nestedSpy.mockRestore()
+
+    const restoredSpy = vi
+      .spyOn(contracts, 'getRegisteredPresetFamilyRegistration')
+      .mockReturnValue(emptyRegistration)
+    const restoredLeaf = buildPresetFamilyZeroPresetLeaf({
+      family: breathFamily,
+      groupId: 'structured',
+    })
+    restoredSpy.mockRestore()
+
+    expect(nestedDraft).toEqual(emptyDraft)
+    expect(restoredLeaf?.id).toBe(genericId)
+    expect(restoredLeaf?.id).toBe(emptyLeaf?.id)
+  })
+})
+
 describe('buildPresetFamilyZeroPresetLeaf', () => {
   it('emits a root leaf when a family registers no presets', () => {
     const breathFamily = getRegisteredPresetFamilyHandle('breath-weapon')

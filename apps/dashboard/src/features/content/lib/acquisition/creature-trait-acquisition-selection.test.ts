@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { CREATURE_TRAIT_SAVE_ITEM_ID } from '../creature-traits/creature-trait-add-menu'
 import { familyAcquisitionItemId } from './preset-family-acquisition.lib'
 import {
   resolveCreatureTraitAcquisitionSelection,
@@ -47,5 +48,17 @@ describe('resolveCreatureTraitAcquisitionSelection', () => {
     const selection = resolveCreatureTraitAcquisitionSelection('template:sense-darkvision')
     if (!selection) throw new Error('expected selection')
     expect(speciesHostRowIdForAcquisitionSelection(selection)).toBe('darkvision')
+  })
+
+  it('returns undefined for host-handled custom and save ids', () => {
+    expect(resolveCreatureTraitAcquisitionSelection('custom')).toBeUndefined()
+    expect(resolveCreatureTraitAcquisitionSelection(CREATURE_TRAIT_SAVE_ITEM_ID)).toBeUndefined()
+  })
+
+  it('resolves monster family preset ids', () => {
+    expect(
+      resolveCreatureTraitAcquisitionSelection('family:damage-aura:preset:fire-aura')?.payload
+        .familyId,
+    ).toBe('damage-aura')
   })
 })

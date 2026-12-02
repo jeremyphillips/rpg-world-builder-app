@@ -71,48 +71,40 @@ describe('preset family registration', () => {
     ).toThrow(/unknown key/i)
   })
 
-  it('registers a family with an empty preset list', () => {
+  it('registers a family with an empty preset list when family id matches the definition id', () => {
+    const familyProbeId = 'empty-family-probe'
     const definition = createMechanicalDefinition({
       namespace: 'creature-trait',
-      id: 'empty-family-probe',
+      id: familyProbeId,
       label: 'Empty Family Probe',
       schemas: { publishSchema: z.object({}).strict(), draftSchema: z.object({}).strict() },
-      acquisitionTarget: { definition: 'trait-template', templateId: 'empty-family-probe' },
+      acquisitionTarget: { definition: 'trait-template', templateId: familyProbeId },
       hosts: ['species'],
     })
     const emptyHandle = definition.defineFamily({
-      id: 'empty-only',
-      label: 'Empty Only',
+      id: familyProbeId,
+      label: 'Empty Family Probe',
       presets: [],
       generic: { description: 'Configure without named presets.', initialConfig: {} },
     })
-    const registered = getPresetFamily('creature-trait', 'empty-family-probe', 'empty-only')
+    const registered = getPresetFamily('creature-trait', familyProbeId, familyProbeId)
     expect(registered?.presets).toEqual([])
 
     const emptyDraft = emptyHandle.generic().createDraft('empty-row')
     expect(emptyDraft).toMatchObject({
       id: 'empty-row',
-      templateId: 'empty-family-probe',
-      familyId: 'empty-only',
+      templateId: familyProbeId,
+      familyId: familyProbeId,
     })
     expect(emptyDraft).not.toHaveProperty('recognizedPresetId')
 
-    const siblingHandle = definition.defineFamily({
-      id: 'with-preset',
-      label: 'With Preset',
-      generic: { description: 'Configure without named presets.', initialConfig: {} },
-      presets: [{ id: 'named', label: 'Named', initialConfig: {} }],
+    const lightGeneric = lightSensitivityFamily.generic().createDraft('ls-generic')
+    expect(lightGeneric).toMatchObject({
+      templateId: 'light-sensitivity',
+      familyId: 'light-sensitivity',
     })
-    const siblingDraft = siblingHandle.generic().createDraft('sibling-row')
-    expect(siblingDraft).toMatchObject({
-      id: 'sibling-row',
-      templateId: 'empty-family-probe',
-      familyId: 'with-preset',
-    })
-    expect(siblingDraft).not.toHaveProperty('recognizedPresetId')
-    expect(emptyDraft).toMatchObject({
-      kind: (siblingDraft as { kind: string }).kind,
-    })
+    expect(lightGeneric).not.toHaveProperty('recognizedPresetId')
+    expect(emptyDraft).toMatchObject({ kind: (lightGeneric as { kind: string }).kind })
   })
 
   it('throws when the same namespace and definition id registers twice', () => {

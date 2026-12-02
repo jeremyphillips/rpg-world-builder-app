@@ -211,6 +211,39 @@ describe('MonsterTraitsEditor', () => {
     expect(screen.queryByRole('menuitem', { name: /^Blindsight$/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /^Tremorsense$/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /^Truesight$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: /Senses,/i })).not.toBeInTheDocument()
+  })
+
+  it('titles custom configuration search hits with the family label', async () => {
+    const user = userEvent.setup()
+    render(<Host formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search traits…' }),
+      'Custom configuration',
+    )
+    const genericHit = screen.getByRole('menuitem', { name: /Light Sensitivity/i })
+    expect(genericHit).toBeInTheDocument()
+    expect(
+      screen.queryByRole('menuitem', { name: /^Custom configuration$/i }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('keeps damage absorption drill-down available when fire is already taken', async () => {
+    const user = userEvent.setup()
+    const values = resolveMonsterCreateDefaultValues()
+    values.name = 'Ember'
+    values.traits = [{ id: 'absorb', definitionId: 'damage-absorption', damageTypeId: 'fire' }]
+    render(<Host values={values} formCtx={makeContentFormCtx({ rulesetId: 'srd-cc-5.2.1' })} />)
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(
+      screen.getByRole('menuitem', { name: /Damage Absorption, 4 options/i }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('menuitem', { name: /Damage Absorption, 4 options/i }))
+    expect(screen.getByRole('menuitem', { name: /Lightning Absorption/i })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Custom configuration/i })).toBeInTheDocument()
+    const fireChild = screen.getByRole('menuitem', { name: /Fire Absorption/i })
+    expect(fireChild).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('finds the Fire Absorption preset from exact search terms', async () => {

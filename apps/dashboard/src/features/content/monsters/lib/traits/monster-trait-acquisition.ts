@@ -1,12 +1,7 @@
 import type { ButtonDropdownItem } from '@rpg/ui'
-import {
-  CREATURE_TRAIT_GROUPS,
-  getCreatureTraitVocabularyEntry,
-  type CreatureTraitVocabularyId,
-} from '@rpg/contracts'
+import { CREATURE_TRAIT_GROUPS, type CreatureTraitVocabularyId } from '@rpg/contracts'
 
 import {
-  parseFamilyAcquisitionItemId,
   toAcquisitionDropdownItems,
   type AcquisitionFamilyOption,
   type AcquisitionMenuOption,
@@ -16,10 +11,7 @@ import {
   MONSTER_TRAIT_TEMPLATE_GROUP,
   projectCreatureTraitAcquisition,
 } from '../../../lib/acquisition/project-creature-trait-acquisition'
-import {
-  CREATURE_TRAIT_CUSTOM_ITEM_ID,
-  CREATURE_TRAIT_SAVE_ITEM_ID,
-} from '../../../lib/creature-traits/creature-trait-add-menu'
+import { CREATURE_TRAIT_CUSTOM_ITEM_ID } from '../../../lib/creature-traits/creature-trait-add-menu'
 
 export { MONSTER_TRAIT_ACQUISITION_GROUPS }
 
@@ -36,20 +28,6 @@ export type MonsterTraitAcquisitionChoice =
   | { type: 'family'; acquisitionId: string }
   | { type: 'custom' }
   | { type: 'save' }
-
-export function parseMonsterTraitAcquisitionId(
-  id: string,
-): MonsterTraitAcquisitionChoice | undefined {
-  if (id === MONSTER_TRAIT_CUSTOM_ID) return { type: 'custom' }
-  if (id === CREATURE_TRAIT_SAVE_ITEM_ID) return { type: 'save' }
-  if (parseFamilyAcquisitionItemId(id)) return { type: 'family', acquisitionId: id }
-  if (id.startsWith('preset:')) {
-    const presetId = id.slice('preset:'.length)
-    if (!getCreatureTraitVocabularyEntry(presetId)) return undefined
-    return { type: 'preset', presetId: presetId as CreatureTraitVocabularyId }
-  }
-  return undefined
-}
 
 export function monsterTraitTemplateAcquisitionOptions(
   rulesetId: string,

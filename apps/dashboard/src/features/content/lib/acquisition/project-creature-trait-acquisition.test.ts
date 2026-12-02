@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import * as contracts from '@rpg/contracts'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   buildLabelDescriptionActiveVocabulary,
@@ -8,6 +9,7 @@ import {
   CUSTOM_CONFIGURATION_LABEL,
   DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE,
   SENSE_SET_ID,
+  creatureTraitTemplateOccurrenceMessage,
 } from '@rpg/contracts'
 
 import {
@@ -16,7 +18,9 @@ import {
   isAcquisitionFamilyOption,
   isAcquisitionNavigationGroupOption,
   projectCreatureTraitAcquisition,
+  toAcquisitionDropdownItems,
 } from './index'
+import { SPECIES_SENSE_VOCABULARY_READINESS_MESSAGE } from './project-creature-trait-acquisition'
 
 const seedSenseVocabulary = buildVocabularyFromSeedSet(
   SENSE_SET_ID,
@@ -111,8 +115,30 @@ describe('projectCreatureTraitAcquisition', () => {
     expect(senses.availability.status).toBe('available')
   })
 
-  it('disables the whole light sensitivity family when any variant exists', () => {
-    const traits = [{ templateId: 'light-sensitivity', familyId: 'light-sensitivity' }]
+  it.each([
+    {
+      label: 'named preset row',
+      traits: [
+        {
+          templateId: 'light-sensitivity',
+          familyId: 'light-sensitivity',
+          recognizedPresetId: 'sunlight-sensitivity',
+        },
+      ],
+    },
+    {
+      label: 'nameOverride row',
+      traits: [
+        { templateId: 'light-sensitivity', nameOverride: 'Dim light glare' } as {
+          templateId: string
+        },
+      ],
+    },
+    {
+      label: 'hydrated templateId without family metadata',
+      traits: [{ templateId: 'light-sensitivity' }],
+    },
+  ])('disables the whole light sensitivity family for $label', ({ traits }) => {
     for (const host of ['species', 'monster'] as const) {
       const { items } = projectCreatureTraitAcquisition({
         host,
@@ -133,6 +159,89 @@ describe('projectCreatureTraitAcquisition', () => {
         expect(child.availability.status).toBe('unavailable')
       }
     }
+  })
+
+  it('does not treat familyId alone as a second light sensitivity slot', () => {
+    const { items } = projectCreatureTraitAcquisition({
+      host: 'monster',
+      rulesetId: 'srd-cc-5.2.1',
+      traits: [{ familyId: 'light-sensitivity' }],
+    })
+    const family = items.find(
+      (item) => isAcquisitionFamilyOption(item) && item.familyId === 'light-sensitivity',
+    )
+    expect(family && isAcquisitionFamilyOption(family) ? family.availability.status : '').toBe(
+      'available',
+    )
+  })
+
+  it('disables sense children with vocabulary readiness and rolls the parent when every child shares it', () => {
+    const { items } = projectCreatureTraitAcquisition({
+      host: 'species',
+      rulesetId: 'srd-cc-5.2.1',
+      traits: [],
+      senseVocabularyStatus: 'pending',
+    })
+    const senses = items.find(isAcquisitionNavigationGroupOption)
+    if (!senses || !isAcquisitionNavigationGroupOption(senses)) throw new Error('expected senses')
+    expect(senses.availability.status).toBe('unavailable')
+    expect(senses.availability.status === 'unavailable' ? senses.availability.message : '').toBe(
+      SPECIES_SENSE_VOCABULARY_READINESS_MESSAGE,
+    )
+    for (const child of senses.children) {
+      expect(child.availability.status).toBe('unavailable')
+      expect(child.availability.status === 'unavailable' ? child.availability.message : '').toBe(
+        SPECIES_SENSE_VOCABULARY_READINESS_MESSAGE,
+      )
+    }
+  })
+
+  it('keeps a single eligible sense as a navigation drill-down', async () => {
+    const actual = await vi.importActual<typeof contracts>('@rpg/contracts')
+    const listForRuleset = actual.listCreatureTraitTemplatesForRuleset
+    const listSpy = vi.spyOn(contracts, 'listCreatureTraitTemplatesForRuleset')
+    listSpy.mockImplementation((rulesetId, host) => {
+      if (host === 'species' && rulesetId === 'srd-cc-5.2.1') return ['sense-darkvision']
+      return listForRuleset(rulesetId, host)
+    })
+    try {
+      const { items } = projectCreatureTraitAcquisition({
+        host: 'species',
+        rulesetId: 'srd-cc-5.2.1',
+        traits: [],
+        senseVocabulary: seedSenseVocabulary,
+        senseVocabularyStatus: 'ready',
+      })
+      const senses = items.find(isAcquisitionNavigationGroupOption)
+      expect(senses).toMatchObject({ kind: 'navigationGroup', label: 'Senses' })
+      expect(
+        senses && isAcquisitionNavigationGroupOption(senses) ? senses.children.length : 0,
+      ).toBe(1)
+      expect(items.some((item) => 'id' in item && item.id === 'template:sense-darkvision')).toBe(
+        false,
+      )
+    } finally {
+      listSpy.mockRestore()
+    }
+  })
+
+  it('maps disabled dropdown rows with the same reason as the projected leaf', () => {
+    const occurrenceMessage = creatureTraitTemplateOccurrenceMessage('Flyby')
+    const { items } = projectCreatureTraitAcquisition({
+      host: 'monster',
+      rulesetId: 'srd-cc-5.2.1',
+      traits: [{ definitionId: 'flyby' }],
+    })
+    const flybyOption = items.find((item) => 'id' in item && item.id === 'preset:flyby')
+    if (!flybyOption || !('availability' in flybyOption)) throw new Error('expected flyby leaf')
+    expect(flybyOption.availability).toMatchObject({
+      status: 'unavailable',
+      message: occurrenceMessage,
+    })
+    const dropdownFlyby = toAcquisitionDropdownItems(items).find(
+      (item) => item.id === 'preset:flyby',
+    )
+    expect(dropdownFlyby).toMatchObject({ disabled: true, disabledReason: occurrenceMessage })
   })
 
   it('keeps damage absorption generic and siblings available when fire is taken', () => {

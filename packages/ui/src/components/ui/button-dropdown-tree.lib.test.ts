@@ -214,6 +214,31 @@ describe('button-dropdown-tree.lib', () => {
     expect(buttonDropdownLeafDisplayName(genericHit, 'drillDown')).toBe('Custom configuration')
   })
 
+  it('keeps disabled search hits disabled with the drill-down reason', () => {
+    const disabledMenu: ButtonDropdownItem[] = [
+      {
+        kind: 'leaf',
+        id: 'preset:flyby',
+        label: 'Flyby',
+        groupId: 'combat',
+        disabled: true,
+        disabledReason: 'Only one Flyby is allowed.',
+      },
+    ]
+    const { displayItems } = resolveButtonDropdownDisplayItems({
+      items: disabledMenu,
+      groups: [{ id: 'combat', label: 'Combat' }],
+      query: 'flyby',
+      familyNavId: undefined,
+      searchActive: true,
+    })
+    expect(displayItems[0]).toMatchObject({
+      id: 'preset:flyby',
+      disabled: true,
+      disabledReason: 'Only one Flyby is allowed.',
+    })
+  })
+
   it('scopes search to family children when started inside a family', () => {
     const scoped = resolveButtonDropdownDisplayItems({
       items: familyMenu,

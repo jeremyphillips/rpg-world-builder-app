@@ -8,8 +8,8 @@ import {
 import { DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE, SENSE_SET_ID } from '@rpg/contracts'
 
 import { CREATURE_TRAIT_SAVE_ITEM_ID } from '../../lib/creature-traits/creature-trait-add-menu'
+import { resolveCreatureTraitAcquisitionSelection } from '../../lib/acquisition'
 import {
-  parseSpeciesTraitAcquisitionId,
   SPECIES_SENSE_MISSING_DESCRIPTION_MESSAGE,
   SPECIES_SENSE_VOCABULARY_READINESS_MESSAGE,
   speciesTraitAcquisitionDropdownItems,
@@ -56,7 +56,7 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
     expect(darkvision?.groupId).toBe('senses')
   })
 
-  it('exposes create:save acquisition and parses it', () => {
+  it('exposes create:save acquisition without a selection resolver', () => {
     const items = speciesTraitAcquisitionDropdownItems({
       rulesetId: 'srd-cc-5.2.1',
       traits: [],
@@ -67,7 +67,7 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
       label: 'Saving throw',
       groupId: 'custom',
     })
-    expect(parseSpeciesTraitAcquisitionId(CREATURE_TRAIT_SAVE_ITEM_ID)).toEqual({ type: 'save' })
+    expect(resolveCreatureTraitAcquisitionSelection(CREATURE_TRAIT_SAVE_ITEM_ID)).toBeUndefined()
   })
 
   it('exposes template and custom descriptions', () => {
@@ -77,10 +77,11 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
       senseVocabulary: seedSenseVocabulary,
       senseVocabularyStatus: 'ready',
     })
-    expect(parseSpeciesTraitAcquisitionId('template:sense-blindsight')).toEqual({
-      type: 'template',
-      templateId: 'sense-blindsight',
-    })
+    expect(resolveCreatureTraitAcquisitionSelection('template:sense-blindsight')?.payload).toEqual(
+      expect.objectContaining({
+        target: { definition: 'trait-template', templateId: 'sense-blindsight' },
+      }),
+    )
     const magicResistance = items.find((item) => item.id === 'template:magic-resistance')
     expect(
       magicResistance && isButtonDropdownLeafItem(magicResistance)

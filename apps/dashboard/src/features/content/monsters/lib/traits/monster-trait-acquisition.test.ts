@@ -8,13 +8,11 @@ import {
   listPresetFamilies,
 } from '@rpg/contracts'
 import { familyAcquisitionItemId } from '../../../lib/acquisition'
+import { resolveCreatureTraitAcquisitionSelection } from '../../../lib/acquisition/creature-trait-acquisition-selection'
 
 import { isButtonDropdownFamilyItem, isButtonDropdownLeafItem } from '@rpg/ui'
 
-import {
-  monsterTraitAcquisitionDropdownItems,
-  parseMonsterTraitAcquisitionId,
-} from './monster-trait-acquisition'
+import { monsterTraitAcquisitionDropdownItems } from './monster-trait-acquisition'
 import { CREATURE_TRAIT_SAVE_ITEM_ID } from '../../../lib/creature-traits/creature-trait-add-menu'
 import { CREATURE_TRAIT_CUSTOM_DESCRIPTION } from '../../../lib/creature-traits/creature-trait-custom-description'
 
@@ -57,12 +55,12 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
     expect(labels).toEqual([...labels].sort((left, right) => left.localeCompare(right)))
   })
 
-  it('exposes create:save acquisition and parses it', () => {
+  it('exposes create:save acquisition without a selection resolver', () => {
     expect(items.find((item) => item.id === CREATURE_TRAIT_SAVE_ITEM_ID)).toMatchObject({
       label: 'Saving throw',
       groupId: 'general',
     })
-    expect(parseMonsterTraitAcquisitionId(CREATURE_TRAIT_SAVE_ITEM_ID)).toEqual({ type: 'save' })
+    expect(resolveCreatureTraitAcquisitionSelection(CREATURE_TRAIT_SAVE_ITEM_ID)).toBeUndefined()
   })
 
   it('disables a preset that is already on the monster', () => {
@@ -75,11 +73,11 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
       disabledReason: 'Only one Flyby is allowed.',
       metadata: CREATURE_TRAIT_VOCABULARY_ENTRIES.flyby.description,
     })
-    expect(parseMonsterTraitAcquisitionId('preset:flyby')).toEqual({
-      type: 'preset',
-      presetId: 'flyby',
+    expect(resolveCreatureTraitAcquisitionSelection('preset:flyby')?.payload.target).toEqual({
+      definition: 'monster-trait',
+      definitionId: 'flyby',
     })
-    expect(parseMonsterTraitAcquisitionId('custom')).toEqual({ type: 'custom' })
+    expect(resolveCreatureTraitAcquisitionSelection('custom')).toBeUndefined()
   })
 
   it('indexes registration search terms on family acquisition rows', () => {
@@ -100,11 +98,11 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
     ).toBeUndefined()
   })
 
-  it('creates fire aura draft from family preset selection', () => {
-    expect(parseMonsterTraitAcquisitionId('family:damage-aura:preset:fire-aura')).toEqual({
-      type: 'family',
-      acquisitionId: 'family:damage-aura:preset:fire-aura',
-    })
+  it('resolves fire aura from family preset selection', () => {
+    expect(
+      resolveCreatureTraitAcquisitionSelection('family:damage-aura:preset:fire-aura')?.payload
+        .familyId,
+    ).toBe('damage-aura')
   })
 
   it('projects registration copy on light sensitivity family rows', () => {
@@ -125,11 +123,10 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
       expect.arrayContaining(['sunlight sensitivity', 'sunlight']),
     )
     expect(
-      parseMonsterTraitAcquisitionId('family:light-sensitivity:preset:sunlight-sensitivity'),
-    ).toEqual({
-      type: 'family',
-      acquisitionId: 'family:light-sensitivity:preset:sunlight-sensitivity',
-    })
+      resolveCreatureTraitAcquisitionSelection(
+        'family:light-sensitivity:preset:sunlight-sensitivity',
+      )?.payload.recognizedPresetId,
+    ).toBe('sunlight-sensitivity')
   })
 
   it('uses vocabulary descriptions for overlapping template rows', () => {

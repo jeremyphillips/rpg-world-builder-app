@@ -87,16 +87,7 @@ function existingTraitIndexForSenseTemplate(
 function templateOccurrenceTaken(
   traits: readonly CreatureTraitAcquisitionExistingRow[],
   templateId: string,
-  host: CreatureTraitAcquisitionHost,
 ): boolean {
-  if (templateId === 'light-sensitivity') {
-    return traits.some(
-      (trait) => trait.templateId === 'light-sensitivity' || trait.familyId === 'light-sensitivity',
-    )
-  }
-  if (host === 'species') {
-    return traits.some((trait) => trait.templateId === templateId)
-  }
   return traits.some((trait) => trait.templateId === templateId)
 }
 
@@ -185,7 +176,6 @@ function senseTemplateParts(
 function templateOccurrenceMessage(
   templateId: string,
   traits: readonly CreatureTraitAcquisitionExistingRow[],
-  host: CreatureTraitAcquisitionHost,
   isSense: boolean,
 ): string | undefined {
   if (isSense) {
@@ -193,21 +183,9 @@ function templateOccurrenceMessage(
       ? DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE
       : undefined
   }
-  if (!templateOccurrenceTaken(traits, templateId, host)) return undefined
+  if (!templateOccurrenceTaken(traits, templateId)) return undefined
   const template = getCreatureTraitTemplate(templateId)
   return creatureTraitTemplateOccurrenceMessage(template?.label ?? templateId)
-}
-
-function lightSensitivityFamilyAvailability(
-  traits: readonly CreatureTraitAcquisitionExistingRow[],
-  templateLabel: string,
-): AcquisitionOption['availability'] {
-  if (!templateOccurrenceTaken(traits, 'light-sensitivity', 'species')) {
-    return { status: 'available' }
-  }
-  return resolveAcquisitionAvailability({
-    occurrence: { message: creatureTraitTemplateOccurrenceMessage(templateLabel) },
-  })
 }
 
 function buildTemplateFamilyMenuOption(input: {
@@ -248,7 +226,7 @@ function buildSenseNavigationGroup(input: {
     const template = getCreatureTraitTemplate(templateId)
     if (!template) continue
     const base = senseTemplateParts(templateId, input.senseVocabulary, input.senseVocabularyStatus)
-    const occurrenceMessage = templateOccurrenceMessage(templateId, input.traits, 'species', true)
+    const occurrenceMessage = templateOccurrenceMessage(templateId, input.traits, true)
     const readiness =
       base.availability.status === 'unavailable' && base.availability.code === 'readiness'
         ? { message: base.availability.message }
@@ -290,7 +268,7 @@ function projectSpeciesTemplates(
     const template = getCreatureTraitTemplate(templateId)
     if (!template) continue
 
-    const occurrenceMessage = templateOccurrenceMessage(templateId, input.traits, 'species', false)
+    const occurrenceMessage = templateOccurrenceMessage(templateId, input.traits, false)
     const availability = resolveAcquisitionAvailability({
       occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
     })
@@ -300,10 +278,7 @@ function projectSpeciesTemplates(
         familyId: templateId,
         groupId: TEMPLATES_GROUP_ID,
         traits: input.traits,
-        sharedTemplateAvailability:
-          templateId === 'light-sensitivity'
-            ? lightSensitivityFamilyAvailability(input.traits, template.label)
-            : availability,
+        sharedTemplateAvailability: availability,
       })
       if (familyOption) items.push(familyOption)
       continue
@@ -331,7 +306,7 @@ function projectMonsterTemplates(
   return templateIds.flatMap((templateId): AcquisitionMenuOption[] => {
     const template = getCreatureTraitTemplate(templateId)
     if (!template) return []
-    const occurrenceMessage = templateOccurrenceTaken(input.traits, templateId, 'monster')
+    const occurrenceMessage = templateOccurrenceTaken(input.traits, templateId)
       ? creatureTraitTemplateOccurrenceMessage(template.label)
       : undefined
     const availability = resolveAcquisitionAvailability({
@@ -343,10 +318,7 @@ function projectMonsterTemplates(
         familyId: templateId,
         groupId: TEMPLATES_GROUP_ID,
         traits: input.traits,
-        sharedTemplateAvailability:
-          templateId === 'light-sensitivity'
-            ? lightSensitivityFamilyAvailability(input.traits, template.label)
-            : availability,
+        sharedTemplateAvailability: availability,
       })
       return familyOption ? [familyOption] : []
     }
