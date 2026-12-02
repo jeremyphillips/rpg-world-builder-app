@@ -16,6 +16,7 @@ import { FieldDerivedMeta } from './field-derived-meta.client'
 import { useFieldDerivedMetaContext } from './field-derived-meta-context.client'
 import {
   fieldErrorTextVariants,
+  fieldHintPresentationVariants,
   fieldHintTypographyVariants,
   fieldSupportingTypographyVariants,
   fieldLabelVariants,
@@ -438,7 +439,7 @@ function FieldHint({ className, children, ...props }: FieldHintProps) {
       id={hintId}
       className={cn(
         fieldHintTypographyVariants({ size }),
-        hintIcon ? 'inline-flex items-center gap-1' : undefined,
+        fieldHintPresentationVariants({ withIcon: hintIcon === 'info' }),
         className,
       )}
       {...props}

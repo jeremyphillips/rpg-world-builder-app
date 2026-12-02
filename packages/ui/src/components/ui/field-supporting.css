@@ -1,0 +1,16 @@
+/*
+ * Supporting / inherited summary lines — tone on elements; typography on text-style-field-supporting.
+ */
+@layer components {
+  .ui-field-supporting--leading-only {
+    color: var(--muted-foreground);
+  }
+
+  .ui-field-supporting__leading {
+    color: var(--muted-foreground);
+  }
+
+  .ui-field-supporting__value {
+    color: var(--foreground);
+  }
+}

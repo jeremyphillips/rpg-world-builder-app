@@ -1,0 +1,38 @@
+/*
+ * Field label row — layout band and inline label cluster (typography on text-style-field-label).
+ */
+@layer components {
+  .ui-field-label {
+    display: flex;
+    width: fit-content;
+    align-self: flex-start;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+  }
+
+  .ui-field-label__cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+  }
+
+  .ui-field-label--sm {
+    min-height: 1rem;
+  }
+
+  .ui-field-label--md {
+    min-height: 1.375rem;
+  }
+
+  .ui-field-label--lg {
+    min-height: 1.375rem;
+  }
+
+  .ui-field-label--placement-inlineSwitch {
+    min-height: 1.25rem;
+  }
+
+  .ui-field-label--placement-inlineCheckbox {
+    min-height: 1rem;
+  }
+}

@@ -16,7 +16,7 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `fieldAnatomyStackVariants` — fieldset / composite column stack (reads header→body map)
  * - `fieldLabelRegionVariants` / `fieldMessageRegionVariants` — region-owned padding for flat three-region anatomy
  * - `fieldControlRegionClasses` — control region shell (no intrinsic spacing)
- * - `fieldLabelContentClusterClasses` — label + required marker + info on one line
+ * - `fieldLabelContentClusterClasses` — `ui-field-label__cluster` (label + required + info)
  * - `fieldLabelHintStackClasses` — label cluster + hint when hint sits below the label (2px)
  * - `fieldGroupStackClasses` — sibling fields within a group or form column (gap-based; avoids margin collapse with fieldsets)
  * - `fieldGroupBottomMarginClasses` — optional opt-in trailing margin when a parent does not own sibling rhythm (stories / legacy layouts)
@@ -176,7 +176,7 @@ export const fieldControlRegionClasses = cn('min-w-0', fieldAnatomyControlRegion
 /** Comfortable default — prefer {@link fieldAnatomyStackVariants} when `size` is known. */
 export const fieldAnatomyStackClasses = fieldAnatomyStackVariants({ size: 'md' })
 /** Label + required marker + info — one inline cluster so hint stacks cannot split the asterisk. */
-export const fieldLabelContentClusterClasses = 'inline-flex items-center gap-1.5'
+export const fieldLabelContentClusterClasses = 'ui-field-label__cluster'
 /** Label + below-label hint — 2px; cluster → control gap is the anatomy token. */
 export const fieldLabelHintStackClasses = 'flex flex-col gap-0.5'
 /** Inline recommendation row below the label/hint stack — supporting text + text action. */
@@ -481,35 +481,39 @@ export type FieldHintPosition = 'below-label' | 'below-control'
 /** Label and control arrangement for standard field wrappers. */
 export type FieldLabelPosition = 'above' | 'settings'
 
-export const fieldLabelVariants = cva(
-  ['flex w-fit self-start items-center gap-1.5', 'text-style-field-label'],
-  {
-    variants: {
-      size: {
-        xs: 'text-style-field-label--sm',
-        sm: 'text-style-field-label--sm',
-        md: 'text-style-field-label--md',
-        lg: 'text-style-field-label--lg',
-      },
-      /** First-line min-height for inline toggles — type stays on the size utility. */
-      placement: {
-        default: '',
-        inlineSwitch: 'min-h-5',
-        inlineCheckbox: 'min-h-4',
-      },
+export const fieldLabelVariants = cva(['ui-field-label', 'text-style-field-label'], {
+  variants: {
+    size: {
+      xs: 'ui-field-label--sm text-style-field-label--sm',
+      sm: 'ui-field-label--sm text-style-field-label--sm',
+      md: 'ui-field-label--md text-style-field-label--md',
+      lg: 'ui-field-label--lg text-style-field-label--lg',
     },
-    compoundVariants: [
-      { placement: 'default', size: 'xs', class: 'min-h-4' },
-      { placement: 'default', size: 'sm', class: 'min-h-4' },
-      { placement: 'default', size: 'md', class: 'min-h-[1.375rem]' },
-      { placement: 'default', size: 'lg', class: 'min-h-[1.375rem]' },
-    ],
-    defaultVariants: {
-      size: 'md',
-      placement: 'default',
+    /** First-line min-height for inline toggles — type stays on the size utility. */
+    placement: {
+      default: '',
+      inlineSwitch: 'ui-field-label--placement-inlineSwitch',
+      inlineCheckbox: 'ui-field-label--placement-inlineCheckbox',
     },
   },
-)
+  defaultVariants: {
+    size: 'md',
+    placement: 'default',
+  },
+})
+
+/** Hint row layout when a leading info icon is rendered. */
+export const fieldHintPresentationVariants = cva('', {
+  variants: {
+    withIcon: {
+      true: 'ui-field-hint ui-field-hint--with-icon',
+      false: '',
+    },
+  },
+  defaultVariants: {
+    withIcon: false,
+  },
+})
 
 export type FieldLabelPlacement = NonNullable<VariantProps<typeof fieldLabelVariants>['placement']>
 

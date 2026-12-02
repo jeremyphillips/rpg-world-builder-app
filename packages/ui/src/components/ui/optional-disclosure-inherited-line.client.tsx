@@ -27,11 +27,11 @@ export function OptionalDisclosureInheritedLine({
     ? optionalDisclosureInheritedSourceLeading(leading)
     : leading
 
-  const lineClass = fieldSupportingTypographyVariants({ size })
+  const lineClass = cn('ui-field-supporting', fieldSupportingTypographyVariants({ size }))
 
   if (!value) {
     return (
-      <p id={id} className={cn(lineClass, 'text-muted-foreground')}>
+      <p id={id} className={cn(lineClass, 'ui-field-supporting--leading-only')}>
         {resolvedLeading}
       </p>
     )
@@ -39,8 +39,8 @@ export function OptionalDisclosureInheritedLine({
 
   return (
     <p id={id} className={lineClass}>
-      <span className="text-muted-foreground">{resolvedLeading} </span>
-      <span className="text-foreground">{value}</span>
+      <span className="ui-field-supporting__leading">{resolvedLeading} </span>
+      <span className="ui-field-supporting__value">{value}</span>
     </p>
   )
 }

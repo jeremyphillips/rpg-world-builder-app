@@ -471,12 +471,12 @@ describe('OptionalFieldDisclosure', () => {
     )
 
     const leading = screen.getByText('Inherits ·', { exact: false })
-    expect(leading).toHaveClass('text-muted-foreground')
+    expect(leading).toHaveClass('ui-field-supporting__leading')
     const summaryLine = leading.closest('p')
-    expect(summaryLine).toHaveClass('text-style-field-supporting--md')
+    expect(summaryLine).toHaveClass('ui-field-supporting', 'text-style-field-supporting--md')
 
     const value = screen.getByText('Walk 30 ft.')
-    expect(value).toHaveClass('text-foreground')
+    expect(value).toHaveClass('ui-field-supporting__value')
     expect(value).not.toHaveClass('text-style-caption')
 
     expect(screen.getByRole('button', { name: 'Override movement' })).toHaveClass(
@@ -510,8 +510,10 @@ describe('OptionalFieldDisclosure', () => {
     expect(headerRow).toContainElement(
       screen.getByRole('button', { name: 'Clear Damage override' }),
     )
-    expect(screen.getByText('1d8 slashing')).toHaveClass('text-foreground')
-    expect(screen.getByText('Inherits ·', { exact: false })).toHaveClass('text-muted-foreground')
+    expect(screen.getByText('1d8 slashing')).toHaveClass('ui-field-supporting__value')
+    expect(screen.getByText('Inherits ·', { exact: false })).toHaveClass(
+      'ui-field-supporting__leading',
+    )
   })
 
   it('uses the edit glyph and a full accessible name for a compact override action', () => {
@@ -609,12 +611,12 @@ describe('OptionalFieldDisclosure', () => {
     )
 
     const sourceLabel = screen.getByText('Weapon base damage:')
-    expect(sourceLabel).toHaveClass('text-muted-foreground')
+    expect(sourceLabel).toHaveClass('ui-field-supporting__leading')
     const sourceLine = sourceLabel.closest('p')
-    expect(sourceLine).toHaveClass('text-style-field-supporting--md')
+    expect(sourceLine).toHaveClass('ui-field-supporting', 'text-style-field-supporting--md')
 
     const sourceValue = screen.getByText('1d8 slashing')
-    expect(sourceValue).toHaveClass('text-foreground')
+    expect(sourceValue).toHaveClass('ui-field-supporting__value')
     expect(screen.getByText('Damage controls')).toBeInTheDocument()
 
     rerender(

@@ -63,9 +63,9 @@ describe('fieldAnatomyStackVariants', () => {
   })
 
   it('maps default label placement to the type-scale line box', () => {
-    expect(fieldLabelVariants({ size: 'sm' })).toContain('min-h-4')
-    expect(fieldLabelVariants({ size: 'md' })).toContain('min-h-[1.375rem]')
-    expect(fieldLabelVariants({ size: 'lg' })).toContain('min-h-[1.375rem]')
+    expect(fieldLabelVariants({ size: 'sm' })).toContain('ui-field-label--sm')
+    expect(fieldLabelVariants({ size: 'md' })).toContain('ui-field-label--md')
+    expect(fieldLabelVariants({ size: 'lg' })).toContain('ui-field-label--lg')
   })
 })
 

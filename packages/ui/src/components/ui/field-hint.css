@@ -1,0 +1,10 @@
+/*
+ * Field hint row — icon alignment when a leading info icon is present.
+ */
+@layer components {
+  .ui-field-hint--with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+  }
+}

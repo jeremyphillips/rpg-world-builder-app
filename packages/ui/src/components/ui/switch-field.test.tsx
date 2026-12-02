@@ -20,8 +20,7 @@ describe('SwitchField', () => {
     const label = screen.getByText('Email reminders').closest('label')
     expect(label).not.toBeNull()
     expect(label).toHaveClass('text-style-field-label', 'text-style-field-label--md')
-    expect(label).toHaveClass('min-h-5')
-    expect(label).toHaveClass('w-fit', 'self-start')
+    expect(label).toHaveClass('ui-field-label', 'ui-field-label--placement-inlineSwitch')
     expect(label).not.toHaveClass('font-normal')
   })
 
