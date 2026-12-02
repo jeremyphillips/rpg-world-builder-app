@@ -290,7 +290,7 @@ describe('ArrayFieldRenderer', () => {
 
     const fieldset = screen.getByRole('group', { name: /Traits/ })
     expect(fieldset.querySelector('legend.sr-only')).toHaveTextContent('Traits')
-    expect(fieldset).not.toHaveClass('gap-y-1', 'gap-y-1.5')
+    expect(fieldset).not.toHaveClass('gap-y-1', 'gap-y-1.5', 'ui-field-anatomy')
   })
 
   it('omits section bottom margin and empty legends for nested arrays in dependent stacks', async () => {

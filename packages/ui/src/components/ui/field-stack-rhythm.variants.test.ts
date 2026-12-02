@@ -20,27 +20,29 @@ import {
 
 describe('fieldAnatomyStackVariants', () => {
   it('maps sm to 4px label-to-control gap', () => {
-    expect(fieldAnatomyStackVariants({ size: 'sm' })).toContain('gap-y-1')
+    expect(fieldAnatomyStackVariants({ size: 'sm' })).toContain('ui-field-anatomy--sm')
+    expect(fieldAnatomyStackVariants({ size: 'sm' })).toContain('ui-field-anatomy')
   })
 
   it('maps md and lg to 6px label-to-control gap', () => {
-    expect(fieldAnatomyStackVariants({ size: 'md' })).toContain('gap-y-1.5')
-    expect(fieldAnatomyStackVariants({ size: 'lg' })).toContain('gap-y-1.5')
+    expect(fieldAnatomyStackVariants({ size: 'md' })).toContain('ui-field-anatomy--md')
+    expect(fieldAnatomyStackVariants({ size: 'lg' })).toContain('ui-field-anatomy--lg')
   })
 
-  it('keeps stacked alignment on the same size map via gap-y', () => {
-    expect(fieldAnatomyAlignVariants({ size: 'sm' })).toContain('gap-y-1')
-    expect(fieldAnatomyAlignVariants({ size: 'md' })).toContain('gap-y-1.5')
-    expect(fieldAnatomyAlignVariants({ size: 'lg' })).toContain('gap-y-1.5')
+  it('keeps stacked alignment on the same size map as anatomy stack', () => {
+    expect(fieldAnatomyAlignVariants({ size: 'sm' })).toContain('ui-field-anatomy--sm')
+    expect(fieldAnatomyAlignVariants({ size: 'md' })).toContain('ui-field-anatomy--md')
+    expect(fieldAnatomyAlignVariants({ size: 'lg' })).toContain('ui-field-anatomy--lg')
   })
 
   it('uses 2px between a label cluster and its below-label hint', () => {
     expect(fieldLabelHintStackClasses).toContain('gap-0.5')
   })
 
-  it('keeps three-region padding on the same size map via has-*', () => {
-    expect(fieldLabelRegionVariants({ size: 'sm' })).toContain('has-[*]:pb-1')
-    expect(fieldLabelRegionVariants({ size: 'md' })).toContain('has-[*]:pb-1.5')
+  it('keeps three-region padding on the same size map via label-region modifiers', () => {
+    expect(fieldLabelRegionVariants({ size: 'sm' })).toContain('ui-field-label-region--sm')
+    expect(fieldLabelRegionVariants({ size: 'md' })).toContain('ui-field-label-region--md')
+    expect(fieldLabelRegionVariants({ size: 'md' })).toContain('ui-field-label-region')
     expect(fieldMessageRegionVariants({ size: 'sm' })).toContain('has-[*]:pt-1.5')
     expect(fieldMessageRegionVariants({ size: 'md' })).toContain('has-[*]:pt-1.5')
   })

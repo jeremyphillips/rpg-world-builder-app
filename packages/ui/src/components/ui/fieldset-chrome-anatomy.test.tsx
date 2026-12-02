@@ -116,7 +116,7 @@ describe('FieldsetChromeFrame', () => {
     expect(shell).toContainElement(fieldset)
     expect(shell).toContainElement(error)
     expect(fieldset?.parentElement).toHaveClass('flex', 'flex-col')
-    expect(fieldset).toHaveClass('gap-y-1.5')
+    expect(fieldset).toHaveClass('ui-field-anatomy--md')
   })
 
   it('keeps sr-only legends out of the fieldset flex flow', () => {

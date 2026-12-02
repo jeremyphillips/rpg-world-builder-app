@@ -115,8 +115,11 @@ describe('field anatomy header→body spacing', () => {
       'gap-3',
       'gap-6',
       'mt-5',
-      'mt-1.5',
-      'mt-1',
+      'ui-field-anatomy',
+      'ui-field-anatomy--md',
+      'ui-field-anatomy--sm',
+      'ui-field-legend-body-gap--md',
+      'ui-field-legend-body-gap',
       'flex',
       'flex-col',
       'border-0',
@@ -203,11 +206,11 @@ describe('field anatomy header→body spacing', () => {
   })
 
   it('keeps stack and label-region tokens on fieldAnatomyHeaderBodyGapClasses', () => {
-    expect(fieldAnatomyHeaderBodyGapClasses.md.stack).toBe('gap-y-1.5')
-    expect(fieldAnatomyHeaderBodyGapClasses.sm.stack).toBe('gap-y-1')
-    expect(fieldAnatomyHeaderBodyGapClasses.md.labelRegionBottom).toBe('has-[*]:pb-1.5')
-    expect(fieldAnatomyHeaderBodyGapClasses.sm.labelRegionBottom).toBe('has-[*]:pb-1')
-    expect(fieldAnatomyHeaderBodyGapClasses.md.bodyMarginTop).toBe('mt-1.5')
-    expect(fieldAnatomyHeaderBodyGapClasses.sm.bodyMarginTop).toBe('mt-1')
+    expect(fieldAnatomyHeaderBodyGapClasses.md.stack).toBe('ui-field-anatomy--md')
+    expect(fieldAnatomyHeaderBodyGapClasses.sm.stack).toBe('ui-field-anatomy--sm')
+    expect(fieldAnatomyHeaderBodyGapClasses.md.labelRegionBottom).toBe('ui-field-label-region--md')
+    expect(fieldAnatomyHeaderBodyGapClasses.sm.labelRegionBottom).toBe('ui-field-label-region--sm')
+    expect(fieldAnatomyHeaderBodyGapClasses.md.bodyMarginTop).toBe('ui-field-legend-body-gap--md')
+    expect(fieldAnatomyHeaderBodyGapClasses.sm.bodyMarginTop).toBe('ui-field-legend-body-gap--sm')
   })
 })

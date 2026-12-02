@@ -142,8 +142,13 @@ describe('field presentation rhythm baseline (E4)', () => {
       'gap-3',
       'gap-4',
       'gap-6',
-      'pb-1',
-      'pb-1.5',
+      'ui-field-anatomy',
+      'ui-field-anatomy--sm',
+      'ui-field-anatomy--md',
+      'ui-field-anatomy--lg',
+      'ui-field-label-region',
+      'ui-field-label-region--sm',
+      'ui-field-label-region--md',
       'pt-1.5',
     ])
     browser = await launchHeadlessChromium()

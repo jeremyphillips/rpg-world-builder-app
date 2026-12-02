@@ -51,10 +51,26 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * Fieldset stacks use `stack`; flat three-region anatomy uses `labelRegionBottom`.
  */
 export const fieldAnatomyHeaderBodyGapClasses = {
-  xs: { stack: 'gap-y-1', labelRegionBottom: 'has-[*]:pb-1', bodyMarginTop: 'mt-1' },
-  sm: { stack: 'gap-y-1', labelRegionBottom: 'has-[*]:pb-1', bodyMarginTop: 'mt-1' },
-  md: { stack: 'gap-y-1.5', labelRegionBottom: 'has-[*]:pb-1.5', bodyMarginTop: 'mt-1.5' },
-  lg: { stack: 'gap-y-1.5', labelRegionBottom: 'has-[*]:pb-1.5', bodyMarginTop: 'mt-1.5' },
+  xs: {
+    stack: 'ui-field-anatomy--xs',
+    labelRegionBottom: 'ui-field-label-region--xs',
+    bodyMarginTop: 'ui-field-legend-body-gap--xs',
+  },
+  sm: {
+    stack: 'ui-field-anatomy--sm',
+    labelRegionBottom: 'ui-field-label-region--sm',
+    bodyMarginTop: 'ui-field-legend-body-gap--sm',
+  },
+  md: {
+    stack: 'ui-field-anatomy--md',
+    labelRegionBottom: 'ui-field-label-region--md',
+    bodyMarginTop: 'ui-field-legend-body-gap--md',
+  },
+  lg: {
+    stack: 'ui-field-anatomy--lg',
+    labelRegionBottom: 'ui-field-label-region--lg',
+    bodyMarginTop: 'ui-field-legend-body-gap--lg',
+  },
 } as const satisfies Record<
   FieldSizeToken,
   { stack: string; labelRegionBottom: string; bodyMarginTop: string }
@@ -66,7 +82,7 @@ export const fieldAnatomyHeaderBodyGapClasses = {
  * {@link fieldAnatomyAlignVariants} in lockstep. Both use `gap-y` so fieldset
  * `m-0` cannot collapse the control → validation sibling.
  */
-export const fieldAnatomyStackVariants = cva('flex flex-col', {
+export const fieldAnatomyStackVariants = cva('ui-field-anatomy', {
   variants: {
     size: {
       xs: fieldAnatomyHeaderBodyGapClasses.xs.stack,
@@ -81,7 +97,7 @@ export const fieldAnatomyStackVariants = cva('flex flex-col', {
 })
 
 /** Stacked label→control alignment gap — same size map as {@link fieldAnatomyStackVariants}. */
-export const fieldAnatomyAlignVariants = cva('flex flex-col', {
+export const fieldAnatomyAlignVariants = cva('ui-field-anatomy', {
   variants: {
     size: {
       xs: fieldAnatomyHeaderBodyGapClasses.xs.stack,
@@ -102,7 +118,7 @@ export function resolveFieldAnatomyHeaderBodyStackClassName(size: FieldSizeToken
 
 /** Legend→body margin for `headingScale: 'field'` FieldGroups (legend is not a flex gap item). */
 export function resolveFieldScaleLegendBodyMargin(size: FieldSizeToken = 'md'): string {
-  return fieldAnatomyHeaderBodyGapClasses[size].bodyMarginTop
+  return cn('ui-field-legend-body-gap', fieldAnatomyHeaderBodyGapClasses[size].bodyMarginTop)
 }
 
 /** Subgrid row track for label regions inside {@link fieldRowParticipationClasses} columns. */
@@ -123,7 +139,10 @@ export const fieldAnatomyMessageRegionRowTrackClasses =
  * contribute no height. Lockstep with {@link fieldAnatomyStackVariants}.
  */
 export const fieldLabelRegionVariants = cva(
-  cn('min-w-0 in-data-[field-row-participant]:self-end', fieldAnatomyLabelRegionRowTrackClasses),
+  cn(
+    'ui-field-label-region min-w-0 in-data-[field-row-participant]:self-end',
+    fieldAnatomyLabelRegionRowTrackClasses,
+  ),
   {
     variants: {
       size: {

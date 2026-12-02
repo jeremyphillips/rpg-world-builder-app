@@ -244,7 +244,11 @@ describe('group optionalDisclosure', () => {
     expect(group).toHaveTextContent('Walk 30 ft.')
     expect(state()).toEqual({ dirty: false, savingThrow: null })
 
-    expect(group.querySelector(':scope > div.mt-1\\.5, :scope > div.mt-1')).toBeTruthy()
+    expect(
+      group.querySelector(
+        ':scope > div.ui-field-legend-body-gap--md, :scope > div.ui-field-legend-body-gap--sm',
+      ),
+    ).toBeTruthy()
     const previewLine = document.getElementById('preview-movementOverride-source-preview')
     expect(previewLine).toBeInTheDocument()
     const anatomyStack = previewLine?.parentElement
