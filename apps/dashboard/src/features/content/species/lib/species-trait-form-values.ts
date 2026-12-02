@@ -5,10 +5,7 @@ import {
 } from '@rpg/contracts'
 import { buildItemDefaultValues, type FormItem } from '@rpg/ui/form'
 
-import {
-  applyStableIdsForTraitRows,
-  applyStableIdsForUpdate,
-} from '../../lib/forms/registry/content-form-key-helpers'
+import { applyStableIdsForTraitRows } from '../../lib/forms/registry/content-form-key-helpers'
 import {
   mapBodyRowAvailableFromForm,
   mapBodyRowAvailableToForm,
