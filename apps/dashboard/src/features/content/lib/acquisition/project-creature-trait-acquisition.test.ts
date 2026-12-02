@@ -172,4 +172,23 @@ describe('projectCreatureTraitAcquisition', () => {
     const flyby = items.find((item) => 'id' in item && item.id === 'preset:flyby')
     expect(flyby && 'availability' in flyby ? flyby.availability.status : '').toBe('unavailable')
   })
+
+  it('disables legendary resistance template when already present', () => {
+    for (const host of ['species', 'monster'] as const) {
+      const { items } = projectCreatureTraitAcquisition({
+        host,
+        rulesetId: 'srd-cc-5.2.1',
+        traits: [{ templateId: 'legendary-resistance' }],
+        ...(host === 'species'
+          ? { senseVocabulary: seedSenseVocabulary, senseVocabularyStatus: 'ready' as const }
+          : {}),
+      })
+      const legendary = items.find(
+        (item) => 'id' in item && item.id === 'template:legendary-resistance',
+      )
+      expect(legendary && 'availability' in legendary ? legendary.availability.status : '').toBe(
+        'unavailable',
+      )
+    }
+  })
 })

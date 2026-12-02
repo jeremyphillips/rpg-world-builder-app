@@ -85,6 +85,41 @@ family menu; they are not separate preset ids. Registration:
 Inventory disposition rows above still describe the underlying mechanic; families
 only affect naming and add-menu drill-down.
 
+### Acquisition menus (eligibility, navigation, projection)
+
+Dashboard monster and species trait add menus share one projector:
+[`projectCreatureTraitAcquisition`](../../../apps/dashboard/src/features/content/lib/acquisition/project-creature-trait-acquisition.ts).
+Species wraps it in [`species-trait-acquisition.ts`](../../../apps/dashboard/src/features/content/species/lib/species-trait-acquisition.ts);
+monsters in [`monster-trait-acquisition.ts`](../../../apps/dashboard/src/features/content/monsters/lib/traits/monster-trait-acquisition.ts).
+Hosts must not rebuild template or preset rows locally (`buildPresetFamilyFlatOptions`,
+vocabulary overlap filters, or per-host preset-id subsets).
+
+**Host eligibility** comes from [`CREATURE_TRAIT_TEMPLATE_ENTRIES`](../src/rpg/content/creature/traits/templates.ts)
+(`hosts`, `rulesetIds`) and mechanical-definition registration (`listRegisteredDefinitions` with
+`host: 'monster' | 'species'`). Sense grant templates are **species-only**
+([`SPECIES_ONLY_SENSE_TEMPLATE_HOSTS`](../src/rpg/content/creature/traits/sense-templates.ts));
+monsters author senses on Creature Details, not as trait templates.
+
+**Navigation groups** are browse-only. [`SENSES_ACQUISITION_NAVIGATION_GROUP`](../src/rpg/content/creature/traits/senses-navigation-group.ts)
+nests sense template leaves under a **Senses** drill-down on **species** only. It does not
+declare hosts and is not a preset family — its id must stay disjoint from family ids (catalog invariant).
+
+**Preset families** may register **zero** recognized presets. The projector emits a single
+root leaf via `buildPresetFamilyZeroPresetLeaf` (generic configuration) instead of a nested family.
+Families with presets always include a **Custom configuration** generic child plus registered variants.
+
+**Catalog invariants** — [`assertCreatureTraitAcquisitionCatalogInvariants`](../src/rpg/content/creature/creature-trait-acquisition-catalog-invariants.ts)
+enforces one acquisition target per vocabulary id, template ids that are not monster-trait definitions,
+sense templates excluded from vocabulary ids, at most one family per definition with
+`family.id === definitionId`, no flat preset lists on definitions, and navigation group ids disjoint
+from family ids. Vitest: [`creature-trait-acquisition-catalog-invariants.test.ts`](../src/rpg/content/creature/creature-trait-acquisition-catalog-invariants.test.ts).
+
+**Selection** — Menu ids (`family:…`, `template:…`, `preset:…`) resolve through
+[`resolveCreatureTraitAcquisitionSelection`](../../../apps/dashboard/src/features/content/lib/acquisition/creature-trait-acquisition-selection.ts)
+and `AcquisitionSelection.createDraft`. Species row ids use [`speciesHostRowIdForAcquisitionSelection`](../../../apps/dashboard/src/features/content/lib/acquisition/creature-trait-acquisition-selection.ts)
+from the resolved target (sense templates map to sense ids). Do not restamp `templateId` after family
+selection (for example forcing `light-sensitivity` onto a sunlight variant row).
+
 ## Movement alternative (shipped)
 
 **Status: implemented** on published monster bodies only (optional `movementAlternative` beside fixed `movement` in [movement-mode.ts](../src/rpg/vocab/movement-mode.ts)).

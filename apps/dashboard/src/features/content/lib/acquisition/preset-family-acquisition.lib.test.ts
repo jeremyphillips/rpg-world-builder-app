@@ -10,6 +10,7 @@ import {
 import {
   acquisitionSelectionFromItemId,
   buildPresetFamilyNestedOption,
+  buildPresetFamilyZeroPresetLeaf,
   createDraftRowFromAcquisitionId,
   familyAcquisitionItemId,
   parseFamilyAcquisitionItemId,
@@ -58,6 +59,32 @@ describe('preset family acquisition ids', () => {
     )
     expect(detached).toMatchObject({ id: 'generic-row', familyId: 'natural-attack' })
     expect(detached).not.toHaveProperty('recognizedPresetId')
+  })
+})
+
+describe('buildPresetFamilyZeroPresetLeaf', () => {
+  it('emits a root leaf when a family registers no presets', () => {
+    const breathFamily = getRegisteredPresetFamilyHandle('breath-weapon')
+    if (!breathFamily) throw new Error('expected breath-weapon family')
+    const registrationSpy = vi
+      .spyOn(contracts, 'getRegisteredPresetFamilyRegistration')
+      .mockReturnValue({
+        id: 'breath-weapon',
+        label: 'Breath Weapon',
+        generic: {
+          description: 'Choose damage and shape.',
+          draftConfig: {},
+        },
+        presets: [],
+      })
+
+    const leaf = buildPresetFamilyZeroPresetLeaf({ family: breathFamily, groupId: 'structured' })
+    expect(leaf?.id).toBe(familyAcquisitionItemId('breath-weapon', 'generic'))
+    expect(
+      buildPresetFamilyNestedOption({ family: breathFamily, groupId: 'structured' }),
+    ).toBeUndefined()
+
+    registrationSpy.mockRestore()
   })
 })
 

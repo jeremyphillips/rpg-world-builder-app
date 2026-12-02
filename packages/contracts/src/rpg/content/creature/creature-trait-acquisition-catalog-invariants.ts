@@ -1,4 +1,4 @@
-import { CREATURE_TRAIT_TEMPLATE_IDS, type CreatureTraitTemplateId } from './traits/templates'
+import { CREATURE_TRAIT_TEMPLATE_IDS } from './traits/templates'
 import { SENSES_ACQUISITION_NAVIGATION_GROUP } from './traits/senses-navigation-group'
 import {
   CREATURE_TRAIT_VOCABULARY_IDS,
@@ -199,8 +199,8 @@ function assertNoDuplicateDefinitionAcquisitionTargets(): void {
     targetByDefinitionId.set(definition.definitionId, targetKey)
   }
 
-  const vocabularyTemplateIds = CREATURE_TRAIT_VOCABULARY_IDS.filter(
-    (id): id is CreatureTraitTemplateId => TEMPLATE_VOCABULARY_IDS.has(id),
+  const vocabularyTemplateIds = CREATURE_TRAIT_VOCABULARY_IDS.filter((id) =>
+    TEMPLATE_VOCABULARY_IDS.has(id),
   )
   for (const templateId of vocabularyTemplateIds) {
     const definition = listRegisteredDefinitions({ namespace: 'creature-trait' }).find(

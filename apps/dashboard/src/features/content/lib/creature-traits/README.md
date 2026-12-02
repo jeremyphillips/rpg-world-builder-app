@@ -24,7 +24,7 @@ Species, class, and feat traits: [content-types.md](../../../../../../../docs/co
 | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | [`creature-trait-template-field-assembler.ts`](./creature-trait-template-field-assembler.ts) | Registry contributions + host-specific config fields + `details` |
 | [`creature-trait-template-fields.ts`](./creature-trait-template-fields.ts)                   | Species template field groups wired through the assembler        |
-| [`creature-trait-add-menu.tsx`](./creature-trait-add-menu.tsx)                               | Add menu for template and custom trait rows                      |
+| [`creature-trait-add-menu.tsx`](./creature-trait-add-menu.tsx)                               | Row factory helpers for template, custom, and save traits        |
 | [`outside-water-breath-toggle.tsx`](./outside-water-breath-toggle.tsx)                       | Controlled hold-breath-outside-water checkbox (preset parameter) |
 | [`outside-water-breath.lib.ts`](./outside-water-breath.lib.ts)                               | Duration-present predicate for those optional fields             |
 
@@ -33,17 +33,31 @@ import `resolveTraitFacingParts` or `formatLegendaryResistanceStatBlockTitle` (E
 guards + `src/test/trait-eslint-guard.test.ts`). A module outside the form-field glob
 can still hand-build `FormItem[]` literals — that bypass is residual.
 
-Each host’s add menu calls `listCreatureTraitTemplatesForRuleset(rulesetId, host)`.
-Registry entries declare eligible hosts. The dashboard field matrix requires a
-configurable, fieldless, or unsupported policy for every registered template
-and host. Configurable entries supply at least one field. The assembler checks
-bound control paths against the registered config schema and appends Details
-once for eligible hosts.
+Trait add menus are **not** owned here. Shared acquisition projection lives under
+[`content/lib/acquisition/`](../acquisition/):
 
-Species sense templates use a fixed feet label and store the range in
-`config.range`. Monsters author their senses under Creature Details. Legendary
-Resistance exposes normal uses on both hosts and adds in-lair uses when the
-monster’s lair is enabled.
+- [`projectCreatureTraitAcquisition`](../acquisition/project-creature-trait-acquisition.ts) builds menu
+  options (templates, preset families, monster vocabulary presets, custom/save) from contracts registration.
+- Species: [`species-trait-acquisition.ts`](../../species/lib/species-trait-acquisition.ts) → projector with
+  sense vocabulary inputs; **Senses** is a species-only navigation drill-down (sense templates are not monster
+  trait rows).
+- Monsters: [`monster-trait-acquisition.ts`](../../monsters/lib/traits/monster-trait-acquisition.ts) → projector
+  only (no senses group).
+
+Selection resolves through [`resolveCreatureTraitAcquisitionSelection`](../acquisition/creature-trait-acquisition-selection.ts);
+draft rows come from `AcquisitionSelection.createDraft` / [`speciesHostRowIdForAcquisitionSelection`](../acquisition/creature-trait-acquisition-selection.ts),
+not host-specific preset-id allowlists or post-select `templateId` restamps.
+
+Registry entries declare eligible hosts on templates in `@rpg/contracts`. The dashboard field matrix
+requires a configurable, fieldless, or unsupported policy for every registered template and host.
+Configurable entries supply at least one field. The assembler checks bound control paths against the
+registered config schema and appends Details once for eligible hosts.
+
+Species sense templates use a fixed feet label and store the range in `config.range`. Monsters author
+their senses under Creature Details. Legendary Resistance exposes normal uses on both hosts and adds
+in-lair uses when the monster’s lair is enabled.
+
+Contracts catalog rules: [`creature-trait-inventory.md`](../../../../../../../packages/contracts/docs/creature-trait-inventory.md#acquisition-menus-eligibility-navigation-projection).
 
 ## What is not here
 
