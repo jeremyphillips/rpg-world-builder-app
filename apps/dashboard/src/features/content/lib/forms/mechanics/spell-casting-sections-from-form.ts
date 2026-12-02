@@ -1,4 +1,8 @@
-import { mergeLegendaryActionsBlock, type SpellCastingSections } from '@rpg/contracts'
+import {
+  mergeLegendaryActionsBlock,
+  type MonsterLegendaryActionsBlockDraft,
+  type SpellCastingSections,
+} from '@rpg/contracts'
 
 import type { AbilityReferenceFormSlice } from './ability-reference-form-slice'
 
@@ -17,7 +21,7 @@ export function spellCastingSectionsFromFormValues(
       ? {
           legendaryActions: mergeLegendaryActionsBlock(
             block,
-            (block.actions ?? []) as Parameters<typeof mergeLegendaryActionsBlock>[1],
+            (block.actions ?? []) as MonsterLegendaryActionsBlockDraft['actions'],
           ) as SpellCastingSections['legendaryActions'],
         }
       : {}),
