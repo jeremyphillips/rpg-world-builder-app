@@ -28,12 +28,26 @@ describe('abilityReferenceSelectOptions', () => {
     const options = abilityReferenceSelectOptions({
       layout: 'save-dc',
       policy: 'ability-save-dc',
+      referencePolicy: 'ability-and-shared-casting',
       facts: { abilityScores: baseValues().abilityScores, proficiencyBonus: 3, proficient: true },
       formValues: baseValues(),
       currentActionId: 'step',
     })
     const share = options.find((group) => 'label' in group && group.label.includes('another'))
     expect(share).toBeDefined()
+  })
+
+  it('omits shared casting groups when referencePolicy is ability-only', () => {
+    const options = abilityReferenceSelectOptions({
+      layout: 'save-dc',
+      policy: 'ability-save-dc',
+      referencePolicy: 'ability-only',
+      facts: { abilityScores: baseValues().abilityScores, proficiencyBonus: 3, proficient: true },
+      formValues: baseValues(),
+      currentActionId: 'step',
+    })
+    const share = options.find((group) => 'label' in group && group.label.includes('another'))
+    expect(share).toBeUndefined()
   })
 
   it('omits share group when no other profiles exist', () => {

@@ -21,6 +21,7 @@ import {
 } from '../../../monsters/lib/casting/spellcasting-sources.lib'
 import type { AbilityReferenceFormSlice } from './ability-reference-form-slice'
 import { spellCastingSectionsFromFormValues } from './spell-casting-sections-from-form'
+import type { AbilityReferencePolicy } from './compose-envelope-save-authoring-fields'
 
 export type AbilityReferenceSelectGroupLayout = 'save-dc' | 'attack-bonus' | 'spellcasting'
 
@@ -130,6 +131,7 @@ function sharedGroupOptions(
 export function abilityReferenceSelectOptions(input: {
   layout: AbilityReferenceSelectGroupLayout
   policy: AbilityPreviewPolicyId
+  referencePolicy?: AbilityReferencePolicy
   facts: AbilityPreviewProjectionFacts
   formValues: Pick<
     AbilityReferenceFormSlice,
@@ -138,12 +140,10 @@ export function abilityReferenceSelectOptions(input: {
   currentActionId: string
 }): SelectFieldOptionListItem[] {
   const abilityGroups = explicitAbilityGroups(input.layout, input.policy, input.facts)
-  const sharedGroup = sharedGroupOptions(
-    input.formValues,
-    input.currentActionId,
-    input.policy,
-    input.facts,
-  )
+  const sharedGroup =
+    input.referencePolicy === 'ability-only'
+      ? undefined
+      : sharedGroupOptions(input.formValues, input.currentActionId, input.policy, input.facts)
   if (input.layout === 'spellcasting') {
     return sharedGroup ? [sharedGroup, ...abilityGroups] : abilityGroups
   }

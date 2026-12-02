@@ -6,7 +6,7 @@ import {
   type CreateMonsterInput,
 } from '../monster'
 import { registerSaveMechanicalDescriptors } from '../lib/resolution/save-mechanical-descriptors-registration'
-import { MONSTER_TEST_BODY } from './test-fixtures'
+import { MONSTER_TEST_BODY, SPELLCASTING_ACTION } from './test-fixtures'
 
 registerSaveMechanicalDescriptors()
 
@@ -430,6 +430,72 @@ describe('monster trait refinements', () => {
     const payload = { slug: 'dup-absorption', ...MONSTER_TEST_BODY, traits }
     expect(createMonsterInputSchema.safeParse(payload).success).toBe(false)
     expect(createMonsterDraftInputSchema.safeParse(payload).success).toBe(false)
+  })
+
+  it('rejects a save trait shared DC reference without a spellcasting source', () => {
+    const messages = createMonsterInputSchema
+      .safeParse({
+        slug: 'save-trait-shared',
+        ...MONSTER_TEST_BODY,
+        traits: [
+          {
+            id: 'glare',
+            kind: 'save',
+            name: 'Fell Glare',
+            resolution: {
+              selectionMode: 'self',
+              method: {
+                kind: 'saving-throw',
+                ability: 'wis',
+                dcSource: {
+                  kind: 'ability',
+                  reference: { kind: 'shared', entryId: 'spellcasting' },
+                  proficient: true,
+                },
+              },
+              effects: [],
+              outcomes: [
+                { result: 'failed-save', effects: [] },
+                { result: 'successful-save', effects: [] },
+              ],
+            },
+          },
+        ],
+      })
+      .error?.issues.map((issue) => issue.message)
+    expect(messages).toContain(
+      'Shared spellcasting must use another spell entry that has its own ability.',
+    )
+  })
+
+  it('does not reject stench shared DC when the spellcasting source exists', () => {
+    const result = createMonsterInputSchema.safeParse({
+      slug: 'stench-shared-ok',
+      ...MONSTER_TEST_BODY,
+      actions: [SPELLCASTING_ACTION],
+      traits: [
+        {
+          id: 'stench',
+          definitionId: 'stench',
+          radius: 5,
+          successImmunity: false,
+          method: {
+            kind: 'saving-throw',
+            ability: 'con',
+            dcSource: {
+              kind: 'ability',
+              reference: { kind: 'shared', entryId: 'spellcasting' },
+              proficient: true,
+            },
+          },
+        },
+      ],
+    })
+    const messages = result.success ? [] : result.error.issues.map((issue) => issue.message)
+    expect(messages).not.toContain(
+      'Shared spellcasting must use another spell entry that has its own ability.',
+    )
+    expect(result.success).toBe(true)
   })
 
   it('rejects duplicate trait ids on publish and draft', () => {

@@ -33,7 +33,6 @@ export function monsterActionSaveSection(
       eligibility: {
         currentActionId,
         abilityReferencePolicy: 'ability-and-shared-casting',
-        allowRepeatSave: true,
         allowFailureOrSuccessOutcome: true,
         previewContext: { kind: 'challenge-rating' },
       },

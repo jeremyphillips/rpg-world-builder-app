@@ -74,7 +74,7 @@ export function monsterTraitRowResolveFields(
   return (row, index) => {
     const values = readValues?.()
     if (row === undefined || row === null) {
-      return monsterTraitItemFields({ sharedCastingOptions: [] })
+      return monsterTraitItemFields()
     }
     return monsterTraitDetailFields({
       row,
@@ -82,7 +82,6 @@ export function monsterTraitRowResolveFields(
       rowPath: `traits.${index}`,
       monsterName: values?.name ?? '',
       advisories: values ? collectMonsterFormAdvisories(values, monsterEquipmentCatalog(ctx)) : [],
-      sharedCastingOptions: values ? sharedCastingOptions(values, '') : [],
     })
   }
 }

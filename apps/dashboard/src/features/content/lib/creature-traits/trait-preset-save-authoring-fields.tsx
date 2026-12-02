@@ -29,7 +29,6 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
     eligibility: {
       currentActionId: '',
       abilityReferencePolicy: 'ability-only',
-      allowRepeatSave: true,
       allowFailureOrSuccessOutcome: true,
       previewContext: { kind: 'challenge-rating' },
       optionalDisclosure: {

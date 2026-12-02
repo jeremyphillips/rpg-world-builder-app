@@ -40,7 +40,6 @@ export function traitSaveAuthoringFields(
         eligibility: {
           currentActionId: '',
           abilityReferencePolicy: 'ability-only',
-          allowRepeatSave: true,
           allowFailureOrSuccessOutcome: true,
           previewContext: input?.previewContext ?? { kind: 'none' },
         },

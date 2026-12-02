@@ -7,6 +7,7 @@ import { combineFieldVisibilityAll, type FieldVisibility, type FormItem } from '
 
 import { MONSTER_SAVE_DC_ABILITY_LABEL } from '../../../monsters/lib/monster-form-labels'
 import type { AbilityReferencePreviewContext } from './ability-reference-form-slice'
+import type { AbilityReferencePolicy } from './compose-envelope-save-authoring-fields'
 import { abilityCalculationFields } from './ability-calculation-fields'
 import {
   abilitySourceKindField,
@@ -36,6 +37,7 @@ export function saveDcSourceFields(input: {
   modes?: readonly SaveMethodDcSourceKind[]
   methodPrefix: string
   currentActionId: string
+  abilityReferencePolicy: AbilityReferencePolicy
   abilityLabel?: string
   previewContext?: AbilityReferencePreviewContext
 }): FormItem[] {
@@ -49,6 +51,7 @@ export function saveDcSourceFields(input: {
     role: 'save-dc',
     layout: 'save-dc',
     currentActionId: input.currentActionId,
+    referencePolicy: input.abilityReferencePolicy,
     abilityLabel,
     context: previewContext,
   }).map((field) => withVisibility(field, whenKindEquals(kindField, 'ability')))
@@ -67,6 +70,7 @@ export function saveDcSourceFields(input: {
         role: 'save-dc',
         layout: 'save-dc',
         currentActionId: input.currentActionId,
+        referencePolicy: input.abilityReferencePolicy,
         abilityLabel,
         context: previewContext,
       })

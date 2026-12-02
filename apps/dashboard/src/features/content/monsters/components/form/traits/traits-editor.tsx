@@ -15,7 +15,6 @@ import {
   monsterTraitAcquisitionDropdownItems,
   parseMonsterTraitAcquisitionId,
 } from '../../../lib/traits/monster-trait-acquisition'
-import { sharedCastingOptions } from '../../../lib/actions/spell/monster-action-casting-summary'
 import { collectMonsterFormAdvisories } from '../../../lib/monster-form-advisories'
 import { MONSTER_ADD_LABEL, MONSTER_TRAITS_HEADING } from '../../../lib/monster-form-labels'
 import {
@@ -77,9 +76,8 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
         rowPath: `traits.${index}`,
         monsterName: monsterName ?? '',
         ctx,
-        sharedCastingOptions: values ? sharedCastingOptions(values, '') : [],
       }),
-    [advisories, ctx, monsterName, values],
+    [advisories, ctx, monsterName],
   )
 
   const resolveTraitRowIndex = useCallback(

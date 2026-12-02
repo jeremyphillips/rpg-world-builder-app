@@ -127,7 +127,6 @@ export function monsterTraitDetailFields(input: {
   rowPath: string
   monsterName: string
   ctx: Pick<ContentFormCtx, 'damageTypeVocabulary'>
-  sharedCastingOptions?: { value: string; label: string }[]
 }): FormItem[] {
   const advisoryItem = monsterFormAdvisoryDisplay(input.advisories, input.rowPath)
   if (isTemplateRow(input.row)) {

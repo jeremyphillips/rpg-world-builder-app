@@ -10,6 +10,7 @@ export function lockedSentenceSaveDcFields(input: {
   return saveDcSourceFields({
     methodPrefix: input.methodPrefix,
     currentActionId: input.currentActionId ?? '',
+    abilityReferencePolicy: 'ability-only',
     abilityLabel: 'DC ability',
   })
 }

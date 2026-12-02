@@ -10,6 +10,7 @@ import {
   governingAbilityForReference,
   type AbilityReferenceSelectGroupLayout,
 } from './ability-reference-select-options'
+import type { AbilityReferencePolicy } from './compose-envelope-save-authoring-fields'
 import type { AbilityReferenceFormSlice } from './ability-reference-form-slice'
 import { useFormContext, useWatch } from 'react-hook-form'
 
@@ -19,6 +20,7 @@ export type AbilityCalculationFieldsInput = {
   layout: AbilityReferenceSelectGroupLayout
   context: AbilityPreviewContextAdapter
   currentActionId?: string
+  referencePolicy?: AbilityReferencePolicy
   abilityLabel?: string
   abilityRequired?: boolean
   referenceSlotName?: string
@@ -50,6 +52,7 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
           layout={input.layout}
           context={input.context}
           currentActionId={input.currentActionId}
+          referencePolicy={input.referencePolicy}
           label={input.abilityLabel}
           required={input.abilityRequired ?? true}
         />

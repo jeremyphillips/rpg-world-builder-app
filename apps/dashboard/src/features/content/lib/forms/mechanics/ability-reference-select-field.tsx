@@ -27,6 +27,7 @@ import {
 import { abilityPreviewIncompleteHint } from './ability-preview-incomplete-hint'
 import { useAbilityPreviewContext } from './use-ability-preview-context'
 import type { AbilityReferenceFormSlice } from './ability-reference-form-slice'
+import type { AbilityReferencePolicy } from './compose-envelope-save-authoring-fields'
 
 const WATCHED_SECTION_FIELDS = [
   'abilityScores',
@@ -43,6 +44,7 @@ export type AbilityReferenceSelectFieldProps = {
   layout: AbilityReferenceSelectGroupLayout
   context: AbilityPreviewContextAdapter
   currentActionId?: string
+  referencePolicy?: AbilityReferencePolicy
   label?: string
   placeholder?: string
   required?: boolean
@@ -89,6 +91,7 @@ export function AbilityReferenceSelectField({
   layout,
   context,
   currentActionId = '',
+  referencePolicy = 'ability-and-shared-casting',
   label = 'Ability',
   placeholder = 'Choose',
   required = true,
@@ -139,11 +142,12 @@ export function AbilityReferenceSelectField({
       abilityReferenceSelectOptions({
         layout,
         policy,
+        referencePolicy,
         facts: projectionFacts,
         formValues: formSlice,
         currentActionId,
       }),
-    [layout, policy, projectionFacts, formSlice, currentActionId],
+    [layout, policy, referencePolicy, projectionFacts, formSlice, currentActionId],
   )
 
   const governingAbility = useMemo(

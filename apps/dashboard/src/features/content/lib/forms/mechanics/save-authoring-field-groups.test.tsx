@@ -68,7 +68,11 @@ describe('save authoring atomic field groups', () => {
   })
 
   it('composes save DC source fields with reference and proficiency slots', () => {
-    const fields = saveDcSourceFields({ methodPrefix: 'method', currentActionId: 'breath' })
+    const fields = saveDcSourceFields({
+      methodPrefix: 'method',
+      currentActionId: 'breath',
+      abilityReferencePolicy: 'ability-and-shared-casting',
+    })
     const dependent = fields[0] as DependentConfig
     expect(dependent.kind).toBe('dependent')
     const controller = dependent.controller
@@ -101,7 +105,11 @@ describe('save authoring atomic field groups', () => {
       return (
         <FormProvider {...form}>
           <FormItems
-            items={saveDcSourceFields({ methodPrefix: 'method', currentActionId: '' })}
+            items={saveDcSourceFields({
+              methodPrefix: 'method',
+              currentActionId: '',
+              abilityReferencePolicy: 'ability-and-shared-casting',
+            })}
             idPrefix="probe"
           />
         </FormProvider>

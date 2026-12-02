@@ -15,10 +15,11 @@ import { structuredSaveTargetingFields } from './structured-save-targeting-field
 
 export type EnvelopeSaveAuthoringPreviewContext = AbilityPreviewContextAdapter
 
+export type AbilityReferencePolicy = 'ability-only' | 'ability-and-shared-casting'
+
 export type EnvelopeSaveAuthoringEligibility = {
   currentActionId: string
-  abilityReferencePolicy: 'ability-only' | 'ability-and-shared-casting'
-  allowRepeatSave: boolean
+  abilityReferencePolicy: AbilityReferencePolicy
   allowFailureOrSuccessOutcome: boolean
   optionalDisclosure?: {
     intent: 'add'
@@ -61,6 +62,7 @@ function envelopeSaveInnerFields(input: ComposeEnvelopeSaveAuthoringFieldsInput)
     envelopeSaveConfigurationFields({
       methodPrefix: paths.methodPrefix,
       currentActionId: eligibility.currentActionId,
+      abilityReferencePolicy: eligibility.abilityReferencePolicy,
       dcModes: binding.dcModes,
       previewContext: eligibility.previewContext,
     }),
