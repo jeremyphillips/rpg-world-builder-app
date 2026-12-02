@@ -8,10 +8,16 @@ import {
   resolveTraitFacing,
   type ContentTrait,
   type FacingResolution,
+  type Monster,
   type TraitFacingHost,
 } from '@rpg/contracts'
 
 import { adaptMonsterTraitDraftRow } from '../../adapters/monster-trait-draft.adapter'
+
+import {
+  movementAlternativeRecordToForm,
+  movementRecordToRows,
+} from '../../../lib/forms/fields/content-movement-form-fields'
 import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
 import { monsterMovementDefinitionFromForm } from '../../../monsters/lib/monster-movement-definition'
 import type { TraitRowForm } from '../../../species/lib/species-trait-form-schema'
@@ -21,7 +27,7 @@ function speciesTraitFacingHost(): TraitFacingHost {
   return { host: 'species' }
 }
 
-type MonsterTraitFacingValues = Pick<
+export type MonsterTraitFacingValues = Pick<
   MonsterFormValues,
   | 'name'
   | 'lair'
@@ -35,6 +41,25 @@ type MonsterTraitFacingValues = Pick<
   | 'reactions'
   | 'legendaryActions'
 >
+
+/** Monster body fields required for trait facing and save DC context. */
+export function monsterTraitFacingValuesFromMonster(monster: Monster): MonsterTraitFacingValues {
+  return {
+    name: monster.name,
+    lair: monster.lair,
+    forms: monster.forms,
+    movement: movementRecordToRows(monster.movement),
+    movementAlternative: monster.movementAlternative
+      ? movementAlternativeRecordToForm(monster.movementAlternative)
+      : undefined,
+    abilityScores: monster.abilityScores,
+    challengeRating: monster.challengeRating,
+    actions: monster.actions,
+    bonusActions: monster.bonusActions,
+    reactions: monster.reactions,
+    legendaryActions: monster.legendaryActions,
+  }
+}
 
 export function monsterTraitFacingHost(input: {
   monster: MonsterTraitFacingValues

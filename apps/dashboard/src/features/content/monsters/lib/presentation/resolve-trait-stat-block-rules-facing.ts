@@ -1,7 +1,9 @@
 import { renderTraitFacingBlocksHtml, type FacingDocument } from '@rpg/contracts'
 
-import { resolveMonsterTraitDraftFacing } from '../../../facing/domains/trait/resolve-trait-facing'
-import type { MonsterFormValues } from '../monster-form-values'
+import {
+  resolveMonsterTraitDraftFacing,
+  type MonsterTraitFacingValues,
+} from '../../../facing/domains/trait/resolve-trait-facing'
 
 type StatBlockTraitProjection = {
   heading: string
@@ -35,7 +37,7 @@ function projectFacingDocument(document: FacingDocument): StatBlockTraitProjecti
 
 export function resolveTraitStatBlockRulesFacingForFormRow(input: {
   row: Record<string, unknown>
-  monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
+  monster: MonsterTraitFacingValues
 }): StatBlockTraitProjection | undefined {
   const resolution = resolveMonsterTraitDraftFacing({ row: input.row, monster: input.monster })
   if (resolution.status !== 'ready') return undefined

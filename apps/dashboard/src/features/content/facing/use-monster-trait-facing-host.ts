@@ -18,6 +18,16 @@ export function useMonsterTraitFacingHost(input: {
   const movementAlternative = useWatch<MonsterFormValues, 'movementAlternative'>({
     name: 'movementAlternative',
   })
+  const abilityScores = useWatch<MonsterFormValues, 'abilityScores'>({ name: 'abilityScores' })
+  const challengeRating = useWatch<MonsterFormValues, 'challengeRating'>({
+    name: 'challengeRating',
+  })
+  const actions = useWatch<MonsterFormValues, 'actions'>({ name: 'actions' })
+  const bonusActions = useWatch<MonsterFormValues, 'bonusActions'>({ name: 'bonusActions' })
+  const reactions = useWatch<MonsterFormValues, 'reactions'>({ name: 'reactions' })
+  const legendaryActions = useWatch<MonsterFormValues, 'legendaryActions'>({
+    name: 'legendaryActions',
+  })
 
   const selectedRow: unknown = useWatch({
     name: rowPrefix as 'traits.0',
@@ -38,6 +48,18 @@ export function useMonsterTraitFacingHost(input: {
     source: 'draft',
     hostId: 'monster-traits',
     row: selectedRow,
-    monster: { name: name ?? '', lair, forms, movement, movementAlternative },
+    monster: {
+      name: name ?? '',
+      lair,
+      forms,
+      movement,
+      movementAlternative,
+      abilityScores,
+      challengeRating,
+      actions,
+      bonusActions,
+      reactions,
+      legendaryActions,
+    },
   }
 }

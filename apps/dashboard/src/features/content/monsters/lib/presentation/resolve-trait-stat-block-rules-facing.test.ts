@@ -7,6 +7,8 @@ const monsterHost = {
   lair: { enabled: true, experience: { mode: 'suggested' as const } },
   forms: { profileFormId: 'true', trueForm: { kind: 'profile' as const }, definedForms: [] },
   movement: [{ mode: 'walk' as const, feet: 30 as const }],
+  abilityScores: { con: 20, str: 10, dex: 20, int: 10, wis: 10, cha: 10 },
+  challengeRating: '10' as const,
 }
 
 describe('resolveTraitStatBlockRulesFacingForFormRow', () => {
@@ -35,5 +37,47 @@ describe('resolveTraitStatBlockRulesFacingForFormRow', () => {
       monster: { ...monsterHost, lair: { enabled: false } },
     })
     expect(facing?.heading).toBe('Legendary Resistance (4/Day)')
+  })
+
+  it('resolves death burst DC from monster ability scores and challenge rating', () => {
+    const facing = resolveTraitStatBlockRulesFacingForFormRow({
+      row: {
+        id: 'burst',
+        definitionId: 'death-burst',
+        resolution: {
+          selectionMode: 'self',
+          areaOfEffect: { shape: 'emanation', radius: { value: 30, unit: 'ft' } },
+          method: {
+            kind: 'saving-throw',
+            ability: 'dex',
+            dcSource: {
+              kind: 'ability',
+              reference: { kind: 'ability', ability: 'dex' },
+              proficient: true,
+            },
+          },
+          effects: [
+            {
+              id: 'fire',
+              kind: 'damage',
+              roll: { dice: { count: 9, faces: 6 } },
+              damageType: 'fire',
+            },
+          ],
+          outcomes: [
+            {
+              result: 'failed-save',
+              effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'full' }],
+            },
+            {
+              result: 'successful-save',
+              effects: [{ kind: 'effect-reference', effectId: 'fire', amount: 'half' }],
+            },
+          ],
+        },
+      },
+      monster: monsterHost,
+    })
+    expect(facing?.proseText).toContain('DC 17')
   })
 })

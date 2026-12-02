@@ -8,7 +8,6 @@ import type { FacingBlock, FacingResolution } from '../../../primitives/facing/f
 import type { HeadingNotation } from '../../../primitives/facing/heading-notation'
 import { resolveMonsterEntryHeading } from '../../../runtime/monster/resolve-monster-entry-heading'
 import { formatMonsterPresetTrait } from '../../../runtime/monster/format-monster-preset-trait'
-import type { SaveDcContext } from '../../../runtime/creature/resolve-save-dc'
 import type { TraitFacingHost } from './trait-facing-host'
 
 export type MonsterPresetTraitFacingPresentation = {
@@ -77,14 +76,13 @@ export function resolveMonsterPresetTraitFacing(input: {
   movement: CreatureMovementDefinition
   host: TraitFacingHost
   presentation?: MonsterPresetTraitFacingPresentation
-  saveDcContext?: SaveDcContext
 }): FacingResolution {
-  void input.host
+  const saveDcContext = input.host.host === 'monster' ? (input.host.saveDcContext ?? {}) : {}
   const formatted = formatMonsterPresetTrait(
     input.subject,
     input.trait,
     input.movement,
-    input.saveDcContext ?? {},
+    saveDcContext,
   )
   if (!formatted) {
     return { status: 'incomplete', reason: { code: 'incomplete-trait' } }

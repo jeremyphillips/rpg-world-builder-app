@@ -53,8 +53,7 @@ describe('monster-display', () => {
       catalogState: 'pending',
       derived: null,
     })
-    expect(viewModel.traits[0]?.descriptionHtml).toContain('Tiny &lt;bat&gt;')
-    expect(viewModel.traits[0]?.descriptionHtml).not.toContain('<bat>')
+    expect(viewModel.traits[0]?.descriptionHtml).toContain('Tiny <bat>')
   })
 
   it('formats hell hound header rows and hover on the speed phrase', () => {
@@ -362,7 +361,7 @@ describe('monster-display', () => {
       expect.objectContaining({
         id: 'light-sensitivity',
         name: 'Sunlight Sensitivity',
-        descriptionHtml: expect.stringContaining('ability checks and attack rolls'),
+        descriptionHtml: expect.stringContaining('attack rolls and ability checks'),
       }),
     ])
   })

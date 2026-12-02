@@ -13,7 +13,6 @@ import {
   joinInlineMetadata,
   formatMovementDisplay,
   formatCreatureCommunication,
-  formatMonsterStatBlockSubject,
   renderTraitFacingBlocksHtml,
   resolveTraitFacing,
   type ContentTrait,
@@ -73,6 +72,10 @@ import {
   type MonsterCatalogLoadState,
 } from './presentation/resolve-action-stat-block-rules-facing'
 import type { MonsterFormValues } from './monster-form-values'
+import {
+  monsterTraitFacingHost,
+  monsterTraitFacingValuesFromMonster,
+} from '../../facing/domains/trait/resolve-trait-facing'
 import { resolveTraitStatBlockRulesFacingForFormRow } from './presentation/resolve-trait-stat-block-rules-facing'
 import { MONSTER_HP_MINIMUM_NOTE } from './monster-form-labels'
 
@@ -542,13 +545,7 @@ function mapPresetMonsterTrait(
   if (typeof record.definitionId !== 'string') return undefined
   const facing = resolveTraitStatBlockRulesFacingForFormRow({
     row: { ...record, id: trait.id },
-    monster: {
-      name: monster.name,
-      lair: monster.lair,
-      forms: monster.forms,
-      movement: monster.movement as MonsterFormValues['movement'],
-      movementAlternative: monster.movementAlternative,
-    },
+    monster: monsterTraitFacingValuesFromMonster(monster),
   })
   if (!facing) return undefined
   return {
@@ -566,13 +563,7 @@ function mapTemplateMonsterTrait(
   if (record.kind !== 'template' || typeof record.templateId !== 'string') return undefined
   const facing = resolveTraitStatBlockRulesFacingForFormRow({
     row: { ...record, id: trait.id },
-    monster: {
-      name: monster.name,
-      lair: monster.lair,
-      forms: monster.forms,
-      movement: monster.movement as MonsterFormValues['movement'],
-      movementAlternative: monster.movementAlternative,
-    },
+    monster: monsterTraitFacingValuesFromMonster(monster),
   })
   if (!facing) return undefined
   return {
@@ -588,11 +579,10 @@ function mapSaveMonsterTrait(
   monster: Monster,
 ): MonsterTraitItemViewModel | undefined {
   if (record.kind !== 'save') return undefined
-  const facing = resolveTraitFacing(trait as ContentTrait, {
-    host: 'monster',
-    subject: formatMonsterStatBlockSubject(monster.name),
-    lairEnabled: monster.lair?.enabled === true,
-  })
+  const facing = resolveTraitFacing(
+    trait as ContentTrait,
+    monsterTraitFacingHost({ monster: monsterTraitFacingValuesFromMonster(monster) }),
+  )
   if (facing.status !== 'ready') return undefined
   return {
     id: trait.id,

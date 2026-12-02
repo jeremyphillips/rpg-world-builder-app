@@ -1,12 +1,14 @@
 import { FormProvider, useForm } from 'react-hook-form'
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
 
 import { useMonsterTraitFacingHost } from './use-monster-trait-facing-host'
 
-function wrapper(defaultValues: Pick<MonsterFormValues, 'name' | 'traits'>) {
+function wrapper(
+  defaultValues: Partial<MonsterFormValues> & Pick<MonsterFormValues, 'name' | 'traits'>,
+) {
   return function HostWrapper({ children }: { children: React.ReactNode }) {
     const form = useForm<MonsterFormValues>({ defaultValues: defaultValues as MonsterFormValues })
     return <FormProvider {...form}>{children}</FormProvider>
@@ -52,5 +54,56 @@ describe('useMonsterTraitFacingHost', () => {
     expect(result.current?.domain).toBe('trait')
     if (result.current?.domain !== 'trait' || result.current.hostId !== 'monster-traits') return
     expect(result.current.row).toStrictEqual(traitRow)
+  })
+
+  it('includes ability scores and challenge rating for save DC context', () => {
+    const traitRow = { id: 'burst', definitionId: 'death-burst' as const }
+    const wrapperWithHost = wrapper({
+      name: 'Balor',
+      traits: [traitRow],
+      abilityScores: { dex: 20, con: 10, str: 10, int: 10, wis: 10, cha: 10 },
+      challengeRating: '10',
+      movement: [{ mode: 'walk', feet: 30 }],
+    })
+    const { result } = renderHook(
+      () => useMonsterTraitFacingHost({ fieldName: 'traits', selectedIndex: 0 }),
+      { wrapper: wrapperWithHost },
+    )
+    expect(result.current?.monster).toMatchObject({
+      abilityScores: { dex: 20, con: 10, str: 10, int: 10, wis: 10, cha: 10 },
+      challengeRating: '10',
+    })
+  })
+
+  it('updates monster save dc inputs when form values change', () => {
+    const traitRow = { id: 'burst', definitionId: 'death-burst' as const }
+    let setValue: ReturnType<typeof useForm<MonsterFormValues>>['setValue'] | undefined
+    function ReactiveWrapper({ children }: { children: React.ReactNode }) {
+      const form = useForm<MonsterFormValues>({
+        defaultValues: {
+          name: 'Balor',
+          traits: [traitRow],
+          abilityScores: { dex: 10, con: 10, str: 10, int: 10, wis: 10, cha: 10 },
+          challengeRating: '0',
+          movement: [{ mode: 'walk', feet: 30 }],
+        } as MonsterFormValues,
+      })
+      setValue = form.setValue
+      return <FormProvider {...form}>{children}</FormProvider>
+    }
+    const { result } = renderHook(
+      () => useMonsterTraitFacingHost({ fieldName: 'traits', selectedIndex: 0 }),
+      { wrapper: ReactiveWrapper },
+    )
+    expect(result.current?.monster?.abilityScores?.dex).toBe(10)
+    expect(result.current?.monster?.challengeRating).toBe('0')
+    act(() => {
+      setValue?.('abilityScores.dex', 20)
+      setValue?.('challengeRating', '10')
+    })
+    expect(result.current?.monster).toMatchObject({
+      abilityScores: expect.objectContaining({ dex: 20 }),
+      challengeRating: '10',
+    })
   })
 })
