@@ -11,6 +11,7 @@ import {
   resolveFieldRootClassName,
   type FieldSize,
 } from './field-root.lib'
+import { fieldPresentationSizeProps } from './field-presentation.lib'
 import { resolveFieldAutoRowIntrinsicSizing } from './field-intrinsic-row.lib'
 import { FieldDerivedMeta } from './field-derived-meta.client'
 import { useFieldDerivedMetaContext } from './field-derived-meta-context.client'
@@ -18,6 +19,7 @@ import {
   fieldErrorTextVariants,
   fieldHintPresentationVariants,
   fieldHintTypographyVariants,
+  fieldLabelHostVariants,
   fieldSupportingTypographyVariants,
   fieldLabelVariants,
   type FieldHintPosition,
@@ -207,6 +209,7 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
           data-field-width={width}
           data-field-anatomy={useAnatomy ? '' : undefined}
           data-field-row-participant={effectiveRowParticipation ? '' : undefined}
+          {...fieldPresentationSizeProps(size)}
           className={resolveFieldRootClassName({
             size,
             width,
@@ -286,7 +289,7 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
     return (
       <FieldLabelAssociation
         ref={ref}
-        className={cn(fieldLabelVariants({ size, placement }), className)}
+        className={cn(fieldLabelHostVariants({ placement }), className)}
         {...props}
       />
     )
@@ -339,8 +342,13 @@ export function FieldHintText({
 }) {
   const context = React.useContext(FieldContext)
   const size = sizeProp ?? context?.size ?? 'md'
+  const hostSized = Boolean(context) && !sizeProp
   return (
-    <span id={id} className={cn(fieldHintTypographyVariants({ size }), className)}>
+    <span
+      id={id}
+      className={cn('ui-field-hint', className)}
+      {...(hostSized ? {} : fieldPresentationSizeProps(size))}
+    >
       {children}
     </span>
   )
@@ -437,11 +445,7 @@ function FieldHint({ className, children, ...props }: FieldHintProps) {
   return (
     <p
       id={hintId}
-      className={cn(
-        fieldHintTypographyVariants({ size }),
-        fieldHintPresentationVariants({ withIcon: hintIcon === 'info' }),
-        className,
-      )}
+      className={cn(fieldHintPresentationVariants({ withIcon: hintIcon === 'info' }), className)}
       {...props}
     >
       {hintIcon === 'info' ? <Icon name="info" size="xs" /> : null}

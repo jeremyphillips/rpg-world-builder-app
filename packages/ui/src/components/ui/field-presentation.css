@@ -1,0 +1,34 @@
+/*
+ * Field presentation size — single authoritative map for copy + anatomy gap tokens.
+ * Host: [data-field-presentation-size] on Field.Root or detached nodes. Descendants
+ * consume --field-present-* via ui-field-label / ui-field-hint (no ancestor typography selectors).
+ */
+@layer components {
+  [data-field-presentation-size='xs'],
+  [data-field-presentation-size='sm'] {
+    --field-present-label-size: var(--text-fine-md);
+    --field-present-label-line-height: 1;
+    --field-present-label-min-height: 1rem;
+    --field-present-hint-size: var(--text-xs);
+    --field-present-hint-line-height: var(--text-xs--line-height);
+    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1);
+  }
+
+  [data-field-presentation-size='md'] {
+    --field-present-label-size: var(--text-md);
+    --field-present-label-line-height: 1;
+    --field-present-label-min-height: 1.375rem;
+    --field-present-hint-size: var(--text-sm);
+    --field-present-hint-line-height: var(--text-sm--line-height);
+    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1.5);
+  }
+
+  [data-field-presentation-size='lg'] {
+    --field-present-label-size: var(--text-base);
+    --field-present-label-line-height: var(--text-base--line-height);
+    --field-present-label-min-height: 1.375rem;
+    --field-present-hint-size: var(--text-sm);
+    --field-present-hint-line-height: var(--text-sm--line-height);
+    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1.5);
+  }
+}

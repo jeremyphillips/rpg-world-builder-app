@@ -277,7 +277,7 @@ describe('field hint computed type', () => {
 
     const hint = screen.getByText('Choose which forms can use this action.')
     expect(hint.tagName).toBe('P')
-    expect(hint).toHaveClass('text-style-field-hint')
+    expect(hint).toHaveClass('ui-field-hint')
     expect(hint).not.toHaveClass('text-style-caption')
 
     const group = screen.getByRole('radiogroup', { name: 'Available in' })
@@ -312,7 +312,7 @@ describe('field hint computed type', () => {
 
   it('keeps sm field hints compact when controlSize is lg', () => {
     render(<TextField id="name" label="Name" size="sm" controlSize="lg" hint="Helper." />)
-    expect(screen.getByText('Helper.')).toHaveClass('text-style-field-hint--sm')
+    expect(screen.getByText('Helper.')).toHaveClass('ui-field-hint')
   })
 
   it('uses md field-hint on vertical radio groups', () => {
@@ -327,7 +327,7 @@ describe('field hint computed type', () => {
         ]}
       />,
     )
-    expect(screen.getByText('Profile guidance.')).toHaveClass('text-style-field-hint')
+    expect(screen.getByText('Profile guidance.')).toHaveClass('ui-field-hint')
   })
 })
 

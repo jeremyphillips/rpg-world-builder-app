@@ -481,6 +481,26 @@ export type FieldHintPosition = 'below-label' | 'below-control'
 /** Label and control arrangement for standard field wrappers. */
 export type FieldLabelPosition = 'above' | 'settings'
 
+/** Label inside Field.Root — host `data-field-presentation-size` owns copy scale (spike E3+). */
+export const fieldLabelHostVariants = cva('ui-field-label', {
+  variants: {
+    /** First-line min-height for inline toggles — overrides host label band when needed. */
+    placement: {
+      default: '',
+      inlineSwitch: 'ui-field-label--placement-inlineSwitch',
+      inlineCheckbox: 'ui-field-label--placement-inlineCheckbox',
+    },
+  },
+  defaultVariants: {
+    placement: 'default',
+  },
+})
+
+export type FieldLabelHostPlacement = NonNullable<
+  VariantProps<typeof fieldLabelHostVariants>['placement']
+>
+
+/** Detached labels — slice F removes dual text-style stack; until then size modifiers publish local --field-present-*. */
 export const fieldLabelVariants = cva(['ui-field-label', 'text-style-field-label'], {
   variants: {
     size: {
@@ -502,11 +522,11 @@ export const fieldLabelVariants = cva(['ui-field-label', 'text-style-field-label
   },
 })
 
-/** Hint row layout when a leading info icon is rendered. */
-export const fieldHintPresentationVariants = cva('', {
+/** Hint row layout when a leading info icon is rendered (base `ui-field-hint` on host-sized hints). */
+export const fieldHintPresentationVariants = cva('ui-field-hint', {
   variants: {
     withIcon: {
-      true: 'ui-field-hint ui-field-hint--with-icon',
+      true: 'ui-field-hint--with-icon',
       false: '',
     },
   },

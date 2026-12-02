@@ -1,5 +1,5 @@
 /*
- * Field label row — layout band and inline label cluster (typography on text-style-field-label).
+ * Field label row — layout, copy, and label band (presentation size via --field-present-* on host).
  */
 @layer components {
   .ui-field-label {
@@ -8,6 +8,18 @@
     align-self: flex-start;
     align-items: center;
     gap: calc(var(--spacing) * 1.5);
+    font-size: var(--field-present-label-size, var(--text-md));
+    line-height: var(--field-present-label-line-height, 1);
+    font-weight: var(--font-weight-field-label);
+    min-height: var(--field-present-label-min-height, 1.375rem);
+  }
+
+  /* Typography-only copy — same vars, no label row layout band. */
+  .ui-field-label--copy {
+    display: inline;
+    width: auto;
+    align-self: auto;
+    min-height: 0;
   }
 
   .ui-field-label__cluster {
@@ -16,16 +28,23 @@
     gap: calc(var(--spacing) * 1.5);
   }
 
+  /* Detached / legacy spike path until slice F removes size modifiers from fieldLabelVariants. */
   .ui-field-label--sm {
-    min-height: 1rem;
+    --field-present-label-size: var(--text-fine-md);
+    --field-present-label-line-height: 1;
+    --field-present-label-min-height: 1rem;
   }
 
   .ui-field-label--md {
-    min-height: 1.375rem;
+    --field-present-label-size: var(--text-md);
+    --field-present-label-line-height: 1;
+    --field-present-label-min-height: 1.375rem;
   }
 
   .ui-field-label--lg {
-    min-height: 1.375rem;
+    --field-present-label-size: var(--text-base);
+    --field-present-label-line-height: var(--text-base--line-height);
+    --field-present-label-min-height: 1.375rem;
   }
 
   .ui-field-label--placement-inlineSwitch {

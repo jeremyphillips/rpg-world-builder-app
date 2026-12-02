@@ -39,7 +39,7 @@ describe('Field', () => {
     expect(input).not.toHaveAttribute('aria-invalid')
     const hint = screen.getByText('Your display name.')
     expect(hint.tagName).toBe('P')
-    expect(hint).toHaveClass('text-style-field-hint')
+    expect(hint).toHaveClass('ui-field-hint')
     expect(hint).not.toHaveClass('text-style-caption')
     expect(hint).toHaveAttribute('id', 'name-hint')
   })
@@ -54,7 +54,9 @@ describe('Field', () => {
         <Field.Hint />
       </Field.Root>,
     )
-    expect(screen.getByText('Lowercase only.')).toHaveClass('text-style-field-hint--sm')
+    const hint = screen.getByText('Lowercase only.')
+    expect(hint).toHaveClass('ui-field-hint')
+    expect(hint).not.toHaveClass('text-style-field-hint--sm')
   })
 
   it('renders no hint node when hint is absent', () => {

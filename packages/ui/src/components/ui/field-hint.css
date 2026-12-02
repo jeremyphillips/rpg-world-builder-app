@@ -1,7 +1,14 @@
 /*
- * Field hint row — icon alignment when a leading info icon is present.
+ * Field hint — copy from host --field-present-*; optional icon row layout.
  */
 @layer components {
+  .ui-field-hint {
+    font-size: var(--field-present-hint-size, var(--text-sm));
+    line-height: var(--field-present-hint-line-height, var(--text-sm--line-height));
+    font-weight: var(--font-weight-normal);
+    color: var(--muted-foreground);
+  }
+
   .ui-field-hint--with-icon {
     display: inline-flex;
     align-items: center;
