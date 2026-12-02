@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import '../../mechanical-definition-registrations'
@@ -9,6 +12,7 @@ import {
 } from '../../monster'
 import { MONSTER_TEST_INPUT } from '../../monster/test-fixtures'
 import { SPECIAL_ACTION_RULES_TEXT_MESSAGE } from '../../monster/action/save-refinements'
+import { CONTENT_TRAIT_KINDS, contentTraitKindSchema } from '../grants/grants'
 import { HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE } from '../grants/save-content-trait-refinements'
 import { createSpeciesInputSchema } from '../../species'
 
@@ -129,5 +133,55 @@ describe('contentTraitSchema save kind', () => {
     })
     expect(speciesWithHeritageSave.success).toBe(false)
     expect(issueMessages(speciesWithHeritageSave)).toContain(HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE)
+  })
+
+  it('accepts every CONTENT_TRAIT_KINDS member', () => {
+    expect([...CONTENT_TRAIT_KINDS]).toContain('save')
+    for (const kind of CONTENT_TRAIT_KINDS) {
+      expect(contentTraitKindSchema.safeParse(kind).success, `kind ${kind}`).toBe(true)
+    }
+  })
+})
+
+describe('save throw consolidation deletion sweep', () => {
+  const forbiddenIdentifiers = [
+    'savingThrowFieldGroup',
+    'savingThrowEffect',
+    'proseSaveConfigurationFields',
+    'savingThrowFieldSchema',
+  ] as const
+
+  function collectViolations(root: string, label: string): string[] {
+    const violations: string[] = []
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir)) {
+        const full = join(dir, entry)
+        if (statSync(full).isDirectory()) {
+          if (entry === 'node_modules' || entry === 'dist' || entry === 'generated') continue
+          walk(full)
+          continue
+        }
+        if (!entry.endsWith('.ts') && !entry.endsWith('.tsx')) continue
+        if (entry.endsWith('.test.ts') || entry.endsWith('.test.tsx')) continue
+        const content = readFileSync(full, 'utf8')
+        for (const id of forbiddenIdentifiers) {
+          if (content.includes(id)) {
+            violations.push(`${label}/${entry}: ${id}`)
+          }
+        }
+      }
+    }
+    walk(root)
+    return violations
+  }
+
+  it('leaves no legacy prose save composer identifiers in contracts and dashboard sources', () => {
+    const packageRoot = join(import.meta.dirname, '../../../../..')
+    const dashboardSrc = join(packageRoot, '../../apps/dashboard/src')
+    const violations = [
+      ...collectViolations(join(packageRoot, 'src'), 'contracts'),
+      ...collectViolations(dashboardSrc, 'dashboard'),
+    ]
+    expect(violations).toEqual([])
   })
 })

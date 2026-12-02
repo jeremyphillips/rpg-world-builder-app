@@ -36,7 +36,7 @@ describe('projectAbilityPreview', () => {
     ).toEqual({ text: '+3 to hit', variant: 'strong' })
   })
 
-  it('omits trailing when proficiency bonus is missing while proficiency applies', () => {
+  it('shows symbolic save DC when proficiency bonus is missing', () => {
     expect(
       projectAbilityPreviewTrailing(
         'ability-save-dc',
@@ -46,10 +46,10 @@ describe('projectAbilityPreview', () => {
         },
         'con',
       ),
-    ).toBeUndefined()
+    ).toEqual({ text: 'DC 8 + CON mod + PB', variant: 'strong' })
   })
 
-  it('omits trailing when the score is missing', () => {
+  it('shows symbolic save DC when the score is missing', () => {
     expect(
       projectAbilityPreviewTrailing(
         'ability-save-dc',
@@ -60,7 +60,7 @@ describe('projectAbilityPreview', () => {
         },
         'con',
       ),
-    ).toBeUndefined()
+    ).toEqual({ text: 'DC 8 + CON mod + PB', variant: 'strong' })
   })
 
   it('resolves when proficiency is false and the bonus is empty', () => {

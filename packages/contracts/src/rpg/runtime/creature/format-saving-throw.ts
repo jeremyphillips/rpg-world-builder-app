@@ -2,7 +2,8 @@ import type { SaveMethodDcSource, SavingThrowEffect } from '../../content/lib/sa
 import type { Ability } from '../../vocab/ability'
 import { getAbilityLabel } from '../../vocab/ability'
 import { getResolutionOutcomeResultStatBlockLead } from '../../vocab/resolution'
-import { resolveSaveDc, type SaveDcContext } from './resolve-save-dc'
+import { formatSaveDcDisplay, saveDcStatBlockLeadFragment } from './format-save-dc-display'
+import type { SaveDcContext } from './resolve-save-dc'
 import {
   joinStatBlockProsePlainText,
   statBlockOutcomeLead,
@@ -22,9 +23,19 @@ export function resolveProseSavingThrowDcFromMethod(
   dcSource: SaveMethodDcSource | undefined,
   context: SaveDcContext,
 ): number | undefined {
-  if (!dcSource) return undefined
-  const result = resolveSaveDc(dcSource, context)
-  return result?.status === 'resolved' ? result.value : undefined
+  const display = formatSaveDcDisplay(dcSource, context)
+  return display.kind === 'resolved' ? display.value : undefined
+}
+
+function proseSaveDcLeadParts(
+  dcSource: SaveMethodDcSource | undefined,
+  context: SaveDcContext,
+): { dc?: number; dcText?: string } {
+  const display = formatSaveDcDisplay(dcSource, context)
+  if (display.kind === 'resolved') return { dc: display.value }
+  const dcText = saveDcStatBlockLeadFragment(display)
+  if (dcText) return { dcText }
+  return {}
 }
 
 export function formatProseSavingThrowClauses(
@@ -34,10 +45,11 @@ export function formatProseSavingThrowClauses(
   const method = effect.method
   if (method.kind !== 'saving-throw' || !method.ability) return undefined
   if (!effect.targets.trim() || !effect.failure.trim()) return undefined
-  const dc = resolveProseSavingThrowDcFromMethod(method.dcSource, context)
+  const { dc, dcText } = proseSaveDcLeadParts(method.dcSource, context)
   return formatSavingThrowClausesProse({
     abilityLabel: getAbilityLabel(method.ability as Ability),
     dc,
+    dcText,
     targets: effect.targets,
     failure: effect.failure,
     success: effect.success,
@@ -48,12 +60,13 @@ export function formatProseSavingThrowClauses(
 export function formatSavingThrowClausesProse(args: {
   abilityLabel: string
   dc: number | undefined
+  dcText?: string
   targets: string
   failure: string
   success?: string
 }): StatBlockProse {
   const prose: StatBlockProseSegment[] = [
-    ...statBlockSaveLead(args.abilityLabel, args.dc, args.targets),
+    ...statBlockSaveLead(args.abilityLabel, args.dc, args.targets, args.dcText),
   ]
   prose.push(
     statBlockProseSpacing(),
@@ -81,6 +94,7 @@ export function formatSavingThrowClausesProse(args: {
 export function formatSavingThrowClauses(args: {
   abilityLabel: string
   dc: number | undefined
+  dcText?: string
   targets: string
   failure: string
   success?: string

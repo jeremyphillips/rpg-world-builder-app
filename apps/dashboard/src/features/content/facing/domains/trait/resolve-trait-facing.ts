@@ -1,4 +1,5 @@
 import {
+  buildMonsterAuthoringSaveDcContext,
   formatMonsterStatBlockSubject,
   mergeCreatureTraitTemplateConfig,
   parseMonsterPresetTraitDraftForFormat,
@@ -20,13 +21,29 @@ function speciesTraitFacingHost(): TraitFacingHost {
   return { host: 'species' }
 }
 
+type MonsterTraitFacingValues = Pick<
+  MonsterFormValues,
+  | 'name'
+  | 'lair'
+  | 'forms'
+  | 'movement'
+  | 'movementAlternative'
+  | 'abilityScores'
+  | 'challengeRating'
+  | 'actions'
+  | 'bonusActions'
+  | 'reactions'
+  | 'legendaryActions'
+>
+
 export function monsterTraitFacingHost(input: {
-  monster: Pick<MonsterFormValues, 'name' | 'lair'>
+  monster: MonsterTraitFacingValues
 }): TraitFacingHost {
   return {
     host: 'monster',
     subject: formatMonsterStatBlockSubject(input.monster.name),
     lairEnabled: input.monster.lair?.enabled === true,
+    saveDcContext: buildMonsterAuthoringSaveDcContext(input.monster),
   }
 }
 
@@ -44,7 +61,7 @@ function resolveMonsterSaveTraitDraftFacing(input: {
     resolution?: unknown
     details?: string
   }
-  monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
+  monster: MonsterTraitFacingValues
 }): FacingResolution {
   const trait = {
     kind: 'save' as const,
@@ -84,7 +101,7 @@ function resolveMonsterTemplateTraitDraftFacing(input: {
     recognizedPresetId?: string
     nameOverride?: string
   }
-  monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
+  monster: MonsterTraitFacingValues
 }): FacingResolution {
   const templateId = input.row.templateId === undefined ? '' : input.row.templateId
   const trait = {
@@ -102,7 +119,7 @@ function resolveMonsterTemplateTraitDraftFacing(input: {
 
 function resolveMonsterPresetTraitDraftFacing(input: {
   row: Record<string, unknown>
-  monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
+  monster: MonsterTraitFacingValues
 }): FacingResolution {
   const id = typeof input.row.id === 'string' ? input.row.id : 'preview'
   const traitRecord = { ...input.row, id } as never
@@ -136,7 +153,7 @@ function resolveMonsterPresetTraitDraftFacing(input: {
 
 export function resolveMonsterTraitDraftFacing(input: {
   row: unknown
-  monster: Pick<MonsterFormValues, 'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'>
+  monster: MonsterTraitFacingValues
 }): FacingResolution {
   const classified = adaptMonsterTraitDraftRow(input.row)
   if (classified.status === 'inapplicable') return { status: 'inapplicable' }

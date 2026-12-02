@@ -1,10 +1,10 @@
 import {
   abilityPreviewEligibilityForPolicy,
   buildGroupedSpellcastingAbilityOptions,
+  formatSaveDcDisplay,
   formatSignedModifier,
   getAbilityLabel,
   resolveAbilityPreview,
-  resolveSaveDc,
   SPELLCASTING_ABILITY_GROUP_LABELS,
   type Ability,
   type AbilityPreviewFacts,
@@ -63,6 +63,20 @@ function trailingForResolvedPolicy(
   return { text: `DC ${value}`, variant: 'strong' }
 }
 
+function trailingFromSaveDcDisplay(
+  policy: AbilityPreviewPolicyId,
+  display: ReturnType<typeof formatSaveDcDisplay>,
+): SelectOptionTrailing | undefined {
+  if (!display) return undefined
+  if (display.kind === 'resolved') {
+    return trailingForResolvedPolicy(policy, display.value)
+  }
+  if (display.kind === 'symbolic') {
+    return { text: display.text, variant: 'strong' }
+  }
+  return undefined
+}
+
 export function projectAbilityPreviewTrailing(
   policy: AbilityPreviewPolicyId,
   facts: AbilityPreviewProjectionFacts,
@@ -70,14 +84,30 @@ export function projectAbilityPreviewTrailing(
 ): SelectOptionTrailing | undefined {
   if (policy === 'spell-save-dc') {
     const score = scoreForAbility(facts, ability)
-    if (score === undefined) return undefined
-    const resolved = resolveSaveDc(
-      { kind: 'caster' },
-      { spellcastingAbilityScore: score, proficiencyBonus: facts.proficiencyBonus },
+    return trailingFromSaveDcDisplay(
+      policy,
+      formatSaveDcDisplay(
+        { kind: 'caster' },
+        { spellcastingAbilityScore: score, proficiencyBonus: facts.proficiencyBonus },
+      ),
     )
-    if (!resolved || resolved.status !== 'resolved') return undefined
-    return trailingForResolvedPolicy(policy, resolved.value)
   }
+
+  if (policy === 'ability-save-dc') {
+    const proficient = facts.proficient
+    return trailingFromSaveDcDisplay(
+      policy,
+      formatSaveDcDisplay(
+        {
+          kind: 'ability',
+          reference: { kind: 'ability', ability },
+          ...(typeof proficient === 'boolean' ? { proficient } : {}),
+        },
+        { abilityScores: facts.abilityScores, proficiencyBonus: facts.proficiencyBonus },
+      ),
+    )
+  }
+
   const result = resolveAbilityPreview(policy, previewFactsForAbility(facts, ability))
   if (result.status !== 'resolved') return undefined
   return trailingForResolvedPolicy(policy, result.value)

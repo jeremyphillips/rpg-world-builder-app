@@ -1,6 +1,7 @@
 import type { EffectResolution } from '../../content/lib/resolution/schema'
 import { SAVE_DC_MAX } from '../../content/lib/saving-throw/schema'
 import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
+import { formatSaveDcDisplay, saveDcStatBlockLeadFragment } from './format-save-dc-display'
 import { resolveSaveDc, type SaveDcContext } from './resolve-save-dc'
 import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/format-target-composition'
 import { completeAreaGeometry, formatAreaGeometry } from '../../primitives/area-geometry'
@@ -443,8 +444,9 @@ function formatDeathBurst(
   if (method.kind !== 'saving-throw') {
     return { sentence: lead }
   }
-  const resolvedDc = resolveSaveDc(method.dcSource, context)
-  const dc = resolvedDc?.status === 'resolved' ? resolvedDc.value : undefined
+  const dcDisplay = formatSaveDcDisplay(method.dcSource, context)
+  const dc = dcDisplay.kind === 'resolved' ? dcDisplay.value : undefined
+  const dcText = saveDcStatBlockLeadFragment(dcDisplay)
   const abilityLabel = getAbilityLabel(method.ability)
   const areaOfEffect = completeAreaGeometry(save.areaOfEffect)!
   const occupant = formatAreaOccupantCreaturePhrase(save.occupantRequirements)
@@ -457,7 +459,7 @@ function formatDeathBurst(
   const segments: StatBlockProseSegment[] = [
     { kind: 'text', value: lead },
     statBlockProseSpacing(),
-    ...statBlockSaveLead(abilityLabel, dc, targets),
+    ...statBlockSaveLead(abilityLabel, dc, targets, dcText),
   ]
   if (outcomeProse.length > 0) {
     segments.push(statBlockProseSpacing(), ...outcomeProse)

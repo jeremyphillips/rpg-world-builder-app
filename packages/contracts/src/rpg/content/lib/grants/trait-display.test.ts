@@ -83,6 +83,53 @@ describe('resolveTraitFacing (species host)', () => {
     expect(facing.document.heading).toBe('Poison Resilience')
   })
 
+  it('previews save traits with symbolic DC on the species host', () => {
+    const resolution = {
+      selectionMode: 'targets' as const,
+      target: { count: 1, kind: 'creature' as const, proximity: { kind: 'reach' as const } },
+      method: {
+        kind: 'saving-throw' as const,
+        ability: 'con' as const,
+        dcSource: {
+          kind: 'ability' as const,
+          reference: { kind: 'ability' as const, ability: 'con' as const },
+          proficient: true,
+        },
+      },
+      effects: [
+        {
+          id: 'd1',
+          kind: 'damage' as const,
+          roll: { dice: { count: 1, faces: 6 } },
+          damageType: 'fire' as const,
+        },
+      ],
+      outcomes: [
+        {
+          result: 'failed-save' as const,
+          effects: [{ kind: 'effect-reference' as const, effectId: 'd1', amount: 'full' as const }],
+        },
+        {
+          result: 'successful-save' as const,
+          effects: [{ kind: 'effect-reference' as const, effectId: 'd1', amount: 'half' as const }],
+        },
+      ],
+    }
+    const facing = resolveTraitFacing(
+      {
+        kind: 'save',
+        id: 'breath',
+        name: 'Breath',
+        resolution,
+      },
+      speciesHost,
+    )
+    expect(facing.status).toBe('ready')
+    if (facing.status !== 'ready') return
+    const prose = renderTraitFacingBlocksHtml(facing.document.blocks)
+    expect(prose).toContain('8 + CON mod + PB')
+  })
+
   it('composes legendary resistance heading notation on rules surfaces', () => {
     const facing = resolveTraitFacing(
       contentTraitSchema.parse({

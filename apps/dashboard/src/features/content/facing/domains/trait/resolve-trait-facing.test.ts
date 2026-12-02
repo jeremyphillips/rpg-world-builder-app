@@ -84,6 +84,52 @@ describe('sense facing parity', () => {
 })
 
 describe('resolveSpeciesTraitDraftFacing', () => {
+  it('previews save traits with symbolic DC formulas', () => {
+    const resolution = resolveSpeciesTraitDraftFacing({
+      id: 'breath',
+      kind: 'save',
+      name: 'Breath',
+      grants: [],
+      overrideDisplay: false,
+      available: true,
+      resolution: {
+        selectionMode: 'targets',
+        target: { count: 1, kind: 'creature', proximity: { kind: 'reach' } },
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'con' },
+            proficient: true,
+          },
+        },
+        effects: [
+          {
+            id: 'd1',
+            kind: 'damage',
+            roll: { dice: { count: 1, faces: 6 } },
+            damageType: 'fire',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [{ kind: 'effect-reference', effectId: 'd1', amount: 'full' }],
+          },
+          {
+            result: 'successful-save',
+            effects: [{ kind: 'effect-reference', effectId: 'd1', amount: 'half' }],
+          },
+        ],
+      },
+    })
+    expect(resolution.status).toBe('ready')
+    if (resolution.status !== 'ready') return
+    const rules = resolution.document.blocks.find((block) => block.kind === 'rules')
+    expect(JSON.stringify(rules)).toContain('8 + CON mod + PB')
+  })
+
   it('returns inapplicable for custom rows', () => {
     expect(
       resolveSpeciesTraitDraftFacing({

@@ -1,4 +1,8 @@
-import { deriveEnvelopeSaveAuthoringBinding, requireSaveMechanicalDescriptor } from '@rpg/contracts'
+import {
+  deriveEnvelopeSaveAuthoringBinding,
+  requireSaveMechanicalDescriptor,
+  type AbilityPreviewContextAdapter,
+} from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
 import { composeEnvelopeSaveAuthoringFields } from '../forms/mechanics/compose-envelope-save-authoring-fields'
@@ -8,7 +12,7 @@ import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome
 
 export function traitSaveAuthoringFields(
   ctx: ContentFormCtx,
-  input?: { previewContext?: { kind: 'challenge-rating' | 'character' | 'none' } },
+  input?: { previewContext?: AbilityPreviewContextAdapter },
 ): FormItem[] {
   const descriptor = requireSaveMechanicalDescriptor({
     namespace: 'creature-trait',

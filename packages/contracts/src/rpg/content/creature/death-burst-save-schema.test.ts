@@ -62,6 +62,16 @@ describe('death burst envelope resolution', () => {
     expect(monsterPresetTraitDraftSchema.safeParse(row).success).toBe(true)
   })
 
+  it('preserves catalog-facing death burst defaults on resolution, not legacy save', () => {
+    const defaults = defaultCreatureTraitPresetConfig('death-burst')
+    expect(defaults).not.toHaveProperty('save')
+    expect(defaults).toHaveProperty('resolution')
+    expect(
+      deathBurstDraftSchema.safeParse({ id: 'burst', definitionId: 'death-burst', ...defaults })
+        .success,
+    ).toBe(true)
+  })
+
   it('classifies death burst while failed-save damage is in progress', () => {
     const defaults = defaultCreatureTraitPresetConfig('death-burst')
     const effectId = 'opaque-damage'

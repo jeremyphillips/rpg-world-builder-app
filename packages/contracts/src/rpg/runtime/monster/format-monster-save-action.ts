@@ -7,7 +7,11 @@ import type { Ability } from '../../vocab/ability'
 import { getAbilityLabel } from '../../vocab/ability'
 import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
 import type { SpellCastingSections } from '../../content/monster/spell-casting-source'
-import { resolveSaveDc, type SaveDcContext } from '../creature/resolve-save-dc'
+import {
+  formatSaveDcDisplay,
+  saveDcStatBlockLeadFragment,
+} from '../creature/format-save-dc-display'
+import type { SaveDcContext } from '../creature/resolve-save-dc'
 import { formatStatBlockSaveOutcomesProse } from './format-stat-block-save-outcomes'
 import {
   joinStatBlockProseParagraph,
@@ -20,13 +24,15 @@ import { formatMonsterLimitedUseHeading } from './spell-entry-presentation'
 
 type SaveAction = Extract<MonsterAction, { kind: 'save' }>
 
-function saveDcFromMethod(
+function saveDcLeadParts(
   dcSource: SaveMethodDcSource | undefined,
   context: SaveDcContext,
-): number | undefined {
-  const result = resolveSaveDc(dcSource, context)
-  if (!result || result.status !== 'resolved') return undefined
-  return result.value
+): { dc?: number; dcText?: string } {
+  const display = formatSaveDcDisplay(dcSource, context)
+  if (display.kind === 'resolved') return { dc: display.value }
+  const dcText = saveDcStatBlockLeadFragment(display)
+  if (dcText) return { dcText }
+  return {}
 }
 
 function selectionPhrase(action: SaveAction): string {
@@ -54,7 +60,7 @@ function formatMonsterSaveActionProse(args: {
   const resolution = action.resolution
   const dcSource =
     resolution.method.kind === 'saving-throw' ? resolution.method.dcSource : undefined
-  const dc = saveDcFromMethod(dcSource, {
+  const { dc, dcText } = saveDcLeadParts(dcSource, {
     abilityScores: args.abilityScores,
     proficiencyBonus: args.proficiencyBonus,
     spellcastingAbilityScore: args.spellcastingAbilityScore,
@@ -66,7 +72,7 @@ function formatMonsterSaveActionProse(args: {
       : 'Saving throw'
 
   const segments: StatBlockProseSegment[] = [
-    ...statBlockSaveLead(ability, dc, selectionPhrase(action)),
+    ...statBlockSaveLead(ability, dc, selectionPhrase(action), dcText),
   ]
 
   const outcomeSegments = formatStatBlockSaveOutcomesProse({

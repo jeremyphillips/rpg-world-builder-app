@@ -1,4 +1,5 @@
 import {
+  playableCharacterAuthoringSaveDcContext,
   proficiencyBonusForChallengeRating,
   type Ability,
   type AbilityPreviewContextAdapter,
@@ -13,6 +14,18 @@ export type AbilityPreviewContextSnapshot = {
 export function useAbilityPreviewContext(
   adapter: AbilityPreviewContextAdapter,
 ): AbilityPreviewContextSnapshot {
+  if (adapter.kind === 'none') {
+    return {}
+  }
+
+  if (adapter.kind === 'character') {
+    const preview = playableCharacterAuthoringSaveDcContext()
+    return {
+      abilityScores: preview.abilityScores,
+      proficiencyBonus: preview.proficiencyBonus,
+    }
+  }
+
   if (adapter.kind === 'challenge-rating') {
     const abilityScores = useWatch({ name: 'abilityScores' }) as
       | Partial<Record<Ability, number>>

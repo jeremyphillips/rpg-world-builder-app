@@ -130,13 +130,7 @@ function resolveSaveTraitBody(trait: SaveContentTrait, host: TraitFacingHost): T
   const rulesProse = parsed.success
     ? formatSaveContentTraitRulesText({
         resolution: parsed.data,
-        context: {
-          abilityScores:
-            host.host === 'monster'
-              ? { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }
-              : { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
-          proficiencyBonus: host.host === 'monster' ? 2 : undefined,
-        },
+        context: host.host === 'monster' ? (host.saveDcContext ?? {}) : {},
       })
     : undefined
   return {

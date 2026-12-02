@@ -25,6 +25,7 @@ import { speciesCharacterCreationSchema } from './species-character-creation'
 import { speciesCultureConfigSchema } from './species-culture'
 import { SPECIES_CONTENT_TYPE_TERM } from './lib/content-type-terms'
 import { createDraftInputSchema, draftStoredSchema } from './lib/content-input-schemas'
+import { refineHeritageOptionsRejectSave } from './lib/grants/save-content-trait-refinements'
 import { refineSpeciesTraits } from './species-trait-refinements'
 
 // ---------------------------------------------------------------------------
@@ -131,10 +132,13 @@ export type SpeciesDraft = z.infer<typeof speciesDraftStoredSchema>
 
 // Homebrew authoring DTOs (forms). Server sets id/source/campaignId/timestamps.
 const speciesPublishTraitRefinement = (
-  input: { traits?: SpeciesBodyTrait[] },
+  input: { traits?: SpeciesBodyTrait[]; heritage?: { options?: Array<{ kind?: string }> } },
   ctx: Parameters<typeof refineSpeciesTraits>[1],
 ): void => {
   refineSpeciesTraits(input.traits ?? [], ctx, { publish: true })
+  if (input.heritage?.options) {
+    refineHeritageOptionsRejectSave(input.heritage.options, ctx, ['heritage', 'options'])
+  }
 }
 
 export const createSpeciesInputSchema = speciesBodySchema
