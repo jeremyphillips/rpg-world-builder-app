@@ -17,7 +17,6 @@ export interface BuildEmbeddedMasterDetailListItemParams {
   title: string
   captionContentKey?: ContentRowIdentityKey
   captionFacts?: MasterDetailCaptionFacts
-  sectionLabel?: string
   showDelete?: boolean
   extraReasons?: readonly AvailabilityReason[]
 }
@@ -34,7 +33,6 @@ export function buildEmbeddedMasterDetailListItem({
   title,
   captionContentKey,
   captionFacts,
-  sectionLabel,
   showDelete = true,
   extraReasons = [],
 }: BuildEmbeddedMasterDetailListItemParams): MasterDetailListItem {
@@ -54,7 +52,6 @@ export function buildEmbeddedMasterDetailListItem({
       provenance: rowMeta.provenance,
       persistence: rowMeta.persistence,
       ...(captionContentKey && captionFacts ? { captionContentKey, captionFacts } : {}),
-      ...(sectionLabel ? { sectionLabel } : {}),
     },
     deletable: showDelete && rowMeta.deletable,
     issueCount,

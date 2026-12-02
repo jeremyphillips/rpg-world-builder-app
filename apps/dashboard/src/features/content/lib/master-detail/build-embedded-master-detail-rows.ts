@@ -41,7 +41,6 @@ export type BuildEmbeddedMasterDetailRowsParams = {
   getRowIssueCount: (index: number) => number
   persistedRowIds?: ReadonlySet<string>
   systemOriginRowIds?: ReadonlySet<string>
-  sectionLabel?: string
   resolveRowReasons?: (ctx: {
     row: unknown
     rowKey: string
@@ -83,7 +82,6 @@ export function buildEmbeddedMasterDetailRows({
   getRowIssueCount,
   persistedRowIds,
   systemOriginRowIds,
-  sectionLabel,
   resolveRowReasons,
 }: BuildEmbeddedMasterDetailRowsParams): EmbeddedMasterDetailRow[] {
   return fields.map((field, formIndex) => {
@@ -112,7 +110,6 @@ export function buildEmbeddedMasterDetailRows({
       title: listDisplay.title,
       captionContentKey: listDisplay.captionContentKey,
       captionFacts: listDisplay.captionFacts,
-      sectionLabel,
       showDelete,
       extraReasons,
     })

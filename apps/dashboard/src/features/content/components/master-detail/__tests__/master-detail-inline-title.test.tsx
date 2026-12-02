@@ -48,7 +48,7 @@ function Harness({
             persistence: 'persisted',
             captionContentKey: 'monster-actions',
             captionFacts: { kind: 'weapon' },
-            sectionLabel: 'Actions',
+            sectionId: 'actions',
           },
           inlineTitle: {
             field: 'name',

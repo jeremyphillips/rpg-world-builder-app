@@ -7,7 +7,7 @@ const naturalWeapon: MasterDetailItemMeta = {
   persistence: 'new',
   captionContentKey: 'monster-actions',
   captionFacts: { kind: 'natural-weapon' },
-  sectionLabel: 'Actions',
+  sectionId: 'actions',
 }
 
 describe('projectMasterDetailCaption', () => {
@@ -94,6 +94,18 @@ describe('projectMasterDetailCaption', () => {
     expect(projectMasterDetailCaption(trueForm).listCaption).not.toContain('Base statistics')
   })
 
+  it('resolves monster action section ids through configured headings', () => {
+    expect(
+      projectMasterDetailCaption({
+        provenance: 'homebrew',
+        persistence: 'new',
+        captionContentKey: 'monster-actions',
+        captionFacts: { kind: 'custom' },
+        sectionId: 'reactions',
+      }).detailCaption,
+    ).toBe('Custom · Reactions · Unsaved')
+  })
+
   it('detail-only section and source segments stay off the list', () => {
     expect(
       projectMasterDetailCaption({
@@ -101,7 +113,7 @@ describe('projectMasterDetailCaption', () => {
         persistence: 'persisted',
         captionContentKey: 'monster-traits',
         captionFacts: { kind: 'custom' },
-        sectionLabel: 'Actions',
+        sectionId: 'actions',
       }).listCaption,
     ).toBe('Custom')
     expect(

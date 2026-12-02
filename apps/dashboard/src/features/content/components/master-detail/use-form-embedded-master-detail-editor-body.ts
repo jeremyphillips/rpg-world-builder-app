@@ -4,10 +4,10 @@ import type { FormItem } from '@rpg/ui/form'
 import { duplicateMasterDetailRow } from '../../lib/master-detail/duplicate-master-detail-row'
 import { countMasterDetailRowsWithIssues } from '../../lib/master-detail/master-detail-row-validation'
 import type { EmbeddedMasterDetailRow } from '../../lib/master-detail/build-embedded-master-detail-rows'
-import type { MasterDetailListItem } from '../../lib/master-detail/master-detail-list-item.types'
 import { useEmbeddedMasterDetailRows } from '../../lib/master-detail/use-embedded-master-detail-rows'
 import { useMasterDetailCollectionAvailability } from '../../lib/master-detail/use-master-detail-collection-availability'
 import type { UseMasterDetailArrayResult } from '../../lib/master-detail/use-master-detail-array'
+import { assignMasterDetailSectionLabels } from '../../lib/master-detail/assign-master-detail-section-labels'
 import type { MasterDetailListGroup } from './master-detail-list-panel'
 import type { MasterDetailItemFieldSections } from './master-detail-detail-body'
 import type { FormEmbeddedMasterDetailEditorProps } from './form-embedded-master-detail-editor'
@@ -29,43 +29,6 @@ function resolveEmbeddedDetailFields(
     return Array.isArray(itemFields) ? itemFields : []
   }
   return selectedRow ? resolveItemFields(rowAt(selectedRow.formIndex)) : []
-}
-
-function omitSectionLabel(item: MasterDetailListItem): MasterDetailListItem {
-  if (!item.meta?.sectionLabel) return item
-  const { sectionLabel: _sectionLabel, ...meta } = item.meta
-  return { ...item, meta }
-}
-
-function applyGroupedSectionLabels(
-  rows: readonly EmbeddedMasterDetailRow[],
-  listGroups: MasterDetailListGroup[] | undefined,
-): readonly EmbeddedMasterDetailRow[] {
-  if (!listGroups) return rows
-  if (listGroups.length <= 1) {
-    return rows.map((row) => ({
-      ...row,
-      item: omitSectionLabel(row.item),
-    }))
-  }
-  const sectionByItemId = new Map<string, string>()
-  for (const group of listGroups) {
-    for (const item of group.items) {
-      sectionByItemId.set(item.id, group.title)
-    }
-  }
-  return rows.map((row) => {
-    const sectionLabel = sectionByItemId.get(row.item.id)
-    if (!sectionLabel) return { ...row, item: omitSectionLabel(row.item) }
-    if (row.item.meta?.sectionLabel === sectionLabel) return row
-    return {
-      ...row,
-      item: {
-        ...row.item,
-        meta: { ...row.item.meta!, sectionLabel },
-      },
-    }
-  })
 }
 
 export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unknown>>(
@@ -138,7 +101,7 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
   }, [acquisitionProp, resolveListGroups, rows, visibleRows])
 
   const captionRows = useMemo(
-    () => applyGroupedSectionLabels(visibleRows, listGroups),
+    () => assignMasterDetailSectionLabels(visibleRows, listGroups),
     [listGroups, visibleRows],
   )
 

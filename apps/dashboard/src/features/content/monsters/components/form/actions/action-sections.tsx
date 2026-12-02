@@ -16,6 +16,8 @@ import { MasterDetailGrid } from '../../../../components/master-detail/master-de
 import { MasterDetailListPanel } from '../../../../components/master-detail/master-detail-list-panel'
 import { masterDetailItemNounLabel } from '../../../../lib/master-detail/master-detail-constants'
 import { countMasterDetailRowsWithIssues } from '../../../../lib/master-detail/master-detail-row-validation'
+import { assignMasterDetailSectionLabels } from '../../../../lib/master-detail/assign-master-detail-section-labels'
+import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/build-embedded-master-detail-rows'
 import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/use-embedded-master-detail-rows'
 import { useMasterDetailCollectionAvailability } from '../../../../lib/master-detail/use-master-detail-collection-availability'
 import {
@@ -78,8 +80,6 @@ const SECTION_HEADINGS = {
   reactions: MONSTER_REACTIONS_HEADING,
   legendaryActions: MONSTER_LEGENDARY_ACTIONS_HEADING,
 } as const satisfies Record<MonsterActionSection, string>
-
-const ACTION_MULTI_SECTION_CAPTIONS = MONSTER_ACTION_SECTIONS.length > 1
 
 function shapeShiftDisabledReason(values: MonsterFormValues): string | undefined {
   const formsContext = values.forms
@@ -261,7 +261,6 @@ function useMonsterActionDetailRows(
     itemFields: { resolveItemFields: makeActionResolver('actions') },
     fieldName: 'actions',
     editor: sections.editors.actions,
-    sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.actions : undefined,
     rowTitle: actionRowTitle,
   })
   const bonusRows = useEmbeddedMasterDetailRows({
@@ -269,7 +268,6 @@ function useMonsterActionDetailRows(
     itemFields: { resolveItemFields: makeActionResolver('bonusActions') },
     fieldName: 'bonusActions',
     editor: sections.editors.bonusActions,
-    sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.bonusActions : undefined,
     rowTitle: bonusRowTitle,
   })
   const reactionRows = useEmbeddedMasterDetailRows({
@@ -277,7 +275,6 @@ function useMonsterActionDetailRows(
     itemFields: { resolveItemFields: makeActionResolver('reactions') },
     fieldName: 'reactions',
     editor: sections.editors.reactions,
-    sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.reactions : undefined,
     rowTitle: reactionRowTitle,
   })
   const legendaryRows = useEmbeddedMasterDetailRows({
@@ -285,7 +282,6 @@ function useMonsterActionDetailRows(
     itemFields: { resolveItemFields: makeActionResolver('legendaryActions') },
     fieldName: 'legendaryActions.actions',
     editor: sections.editors.legendaryActions,
-    sectionLabel: ACTION_MULTI_SECTION_CAPTIONS ? SECTION_HEADINGS.legendaryActions : undefined,
     rowTitle: legendaryRowTitle,
   })
   return {
@@ -303,6 +299,32 @@ function useMonsterActionDetailRows(
     },
     actionRows,
   }
+}
+
+function mergeLabeledRowMeta(
+  rows: ReturnType<typeof useEmbeddedMasterDetailRows>,
+  labeledByFieldId: ReadonlyMap<string, EmbeddedMasterDetailRow>,
+): ReturnType<typeof useEmbeddedMasterDetailRows> {
+  if (!rows.selectedRow || !rows.selectedIdentity) return rows
+  const labeled = labeledByFieldId.get(rows.selectedRow.fieldId)
+  if (!labeled) return rows
+  return {
+    ...rows,
+    selectedIdentity: { ...rows.selectedIdentity, meta: labeled.item.meta },
+  }
+}
+
+function buildActionSectionGroups(
+  rowsBySection: ReturnType<typeof useMonsterActionDetailRows>['rowsBySection'],
+  visibleIds: ReadonlySet<string>,
+) {
+  return MONSTER_ACTION_SECTIONS.map((section) => ({
+    id: section,
+    title: SECTION_HEADINGS[section],
+    items: rowsBySection[section].allRows
+      .filter((row) => visibleIds.has(row.item.id))
+      .map((row) => row.item),
+  }))
 }
 
 function resolveWeaponPickerItems(
@@ -356,6 +378,29 @@ export function MonsterActionSections({ ctx }: { ctx: ContentFormCtx }) {
   const visibleIds = useMemo(
     () => new Set(collection.visibleItems.map((item) => item.rowId)),
     [collection.visibleItems],
+  )
+  const sectionGroups = useMemo(
+    () => buildActionSectionGroups(rowsBySection, visibleIds),
+    [rowsBySection, visibleIds],
+  )
+  const visibleFlatRows = useMemo(
+    () =>
+      MONSTER_ACTION_SECTIONS.flatMap((section) =>
+        rowsBySection[section].allRows.filter((row) => visibleIds.has(row.item.id)),
+      ),
+    [rowsBySection, visibleIds],
+  )
+  const labeledFlatRows = useMemo(
+    () => assignMasterDetailSectionLabels(visibleFlatRows, sectionGroups),
+    [sectionGroups, visibleFlatRows],
+  )
+  const labeledItemById = useMemo(
+    () => new Map(labeledFlatRows.map((row) => [row.item.id, row.item])),
+    [labeledFlatRows],
+  )
+  const labeledRowByFieldId = useMemo(
+    () => new Map(labeledFlatRows.map((row) => [row.fieldId, row])),
+    [labeledFlatRows],
   )
   const invalidItemCount = MONSTER_ACTION_SECTIONS.reduce(
     (count, section) => count + countMasterDetailRowsWithIssues(rowsBySection[section].allRows),
@@ -415,14 +460,17 @@ export function MonsterActionSections({ ctx }: { ctx: ContentFormCtx }) {
             }),
             items: rowsBySection[section].allRows
               .filter((row) => visibleIds.has(row.item.id))
-              .map((row) => row.item),
+              .map((row) => labeledItemById.get(row.item.id) ?? row.item),
           }))}
         />
         <MonsterActionDetail
           ctx={ctx}
           sections={sections}
           located={collection.isSelectedVisible ? located : null}
-          rows={located ? rowsBySection[located.section] : actionRows}
+          rows={mergeLabeledRowMeta(
+            located ? rowsBySection[located.section] : actionRows,
+            labeledRowByFieldId,
+          )}
           weapons={weapons}
           weaponActions={weaponActionReferences(values)}
           allowAddWeapon={allowAddWeapon}

@@ -53,8 +53,6 @@ interface UseEmbeddedMasterDetailRowsBase {
   /** When set, replaces presentation-path issue counts for heterogeneous rows. */
   resolveRowIssueCount?: (index: number) => number
   showDelete?: boolean
-  /** Detail caption placement for every row in this array, such as "Actions". */
-  sectionLabel?: string
 }
 
 export type UseEmbeddedMasterDetailRowsParams<TRow = Record<string, unknown>> =
@@ -74,7 +72,6 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
   resolveAvailabilityFormItems,
   resolveRowIssueCount,
   showDelete = true,
-  sectionLabel,
 }: UseEmbeddedMasterDetailRowsParams<TRow>) {
   const { getValues } = useFormContext()
   const watched = useWatch({ name: fieldName }) as unknown[] | undefined
@@ -129,7 +126,6 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
         getRowIssueCount,
         persistedRowIds,
         systemOriginRowIds,
-        sectionLabel,
         resolveRowReasons,
       }),
     [
@@ -142,7 +138,6 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       resolveRowReasons,
       persistedRowIds,
       systemOriginRowIds,
-      sectionLabel,
       showDelete,
       rowsSnapshot,
     ],

@@ -5,12 +5,17 @@ import {
   formatCreatureSizeList,
   formatStartingEquipmentOptionCompactSummary,
   getMonsterActionKindLabel,
+  MONSTER_ACTION_SECTIONS,
   type ClassFeatureKind,
 } from '@rpg/contracts'
 import { joinInlineMetadata } from '@rpg/contracts/primitives'
 
 import type { ContentRowIdentityKey } from '../../facing/content-row-identity.types'
-import { MONSTER_TRUE_FORM_HEADING } from '../../monsters/lib/monster-form-labels'
+import type { MonsterActionSection } from '../../monsters/lib/actions/references/monster-action-equipment-references'
+import {
+  monsterActionSectionHeading,
+  MONSTER_TRUE_FORM_HEADING,
+} from '../../monsters/lib/monster-form-labels'
 import type {
   ClassFeatureCaptionFacts,
   MasterDetailCaptionFacts,
@@ -34,9 +39,11 @@ export interface MasterDetailItemMeta {
   /** Shared resolver. Persisted when the id is on the latest saved entity. `new` drives `Unsaved` in captions only. */
   persistence: MasterDetailPersistence
   /**
-   * Section placement when the editor renders multiple groups (for example `Actions`).
+   * Section group id when the editor renders multiple list groups (for example `reactions`).
    * Detail caption only, and only when `groups.length > 1` for that panel.
    */
+  sectionId?: string
+  /** @deprecated Set only by legacy paths; stripped by `assignMasterDetailSectionLabels`. */
   sectionLabel?: string
   /** Content key that selects how `captionFacts` format (from embedded list dispatch). */
   captionContentKey?: ContentRowIdentityKey
@@ -54,6 +61,21 @@ type CaptionSegments = {
   classification?: string
   measure?: string
   level?: number
+}
+
+function isMonsterActionSection(id: string): id is MonsterActionSection {
+  return (MONSTER_ACTION_SECTIONS as readonly string[]).includes(id)
+}
+
+function resolveMasterDetailSectionCaption(meta: MasterDetailItemMeta): string | undefined {
+  if (
+    meta.sectionId &&
+    meta.captionContentKey === 'monster-actions' &&
+    isMonsterActionSection(meta.sectionId)
+  ) {
+    return monsterActionSectionHeading(meta.sectionId)
+  }
+  return meta.sectionLabel
 }
 
 function classFeatureClassification(kind: ClassFeatureKind | undefined): string | undefined {
@@ -126,13 +148,15 @@ export function projectMasterDetailCaption(
 
   const levelLabel = segments.level != null ? formatCharacterLevelLabel(segments.level) : undefined
 
+  const sectionCaption = resolveMasterDetailSectionCaption(meta)
+
   const listCaption = joinInlineMetadata([segments.classification, segments.measure, unsaved])
   const detailCaption = joinInlineMetadata([
     defaultName,
     levelLabel,
     segments.classification,
     segments.measure,
-    meta.sectionLabel,
+    sectionCaption,
     unsaved,
   ])
 
