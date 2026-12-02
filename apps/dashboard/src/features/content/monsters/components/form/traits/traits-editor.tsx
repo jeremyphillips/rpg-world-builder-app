@@ -1,7 +1,5 @@
 import { useCallback, useMemo } from 'react'
 import { useWatch } from 'react-hook-form'
-import { listCreatureTraitTemplatesForRuleset } from '@rpg/contracts'
-
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import {
   createSaveTraitRow,
@@ -42,22 +40,13 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
   const editor = useMasterDetailArray('traits', makeItemDefaults)
   const traits = values?.traits
   const monsterName = values?.name
-  const templateIds = useMemo(
-    () => (ctx.rulesetId ? listCreatureTraitTemplatesForRuleset(ctx.rulesetId, 'monster') : []),
-    [ctx.rulesetId],
-  )
-  const templateIdSet = useMemo(() => new Set<string>(templateIds), [templateIds])
   const items = useMemo(
     () =>
       monsterTraitAcquisitionDropdownItems({
         rulesetId: ctx.rulesetId ?? '',
         traits: traits ?? [],
-      }).filter((item) => {
-        if (item.kind === 'family') return true
-        if (!item.id.startsWith('preset:')) return true
-        return !templateIdSet.has(item.id.slice('preset:'.length))
       }),
-    [ctx.rulesetId, templateIdSet, traits],
+    [ctx.rulesetId, traits],
   )
   const advisories = useMemo(
     () => (values ? collectMonsterFormAdvisories(values, new Map()) : []),
