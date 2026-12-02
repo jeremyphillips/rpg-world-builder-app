@@ -100,7 +100,7 @@ Do not hand-roll stacks that duplicate a role (`text-sm text-muted-foreground` �
 (`supporting-error`, `caption-success`).
 
 `Text variant="label"` is a visual descriptor on a `p`. Form labels, legends, hints,
-and errors use `text-style-field-*` and field components — not `Text` `label`.
+and errors use `ui-field-*` copy blocks and field components — not `Text` `label`.
 
 ### Role versus tone
 
@@ -219,74 +219,74 @@ Fine (10–13px) and standard (`text-xs` through `text-4xl`) are one scale. Noth
 
 ## Form legend tokens
 
-Legend sizes live on `:root` and are read by `text-style-field-legend` composites. They do not emit `text-field-*` utilities.
+Legend sizes live on `:root` and are read by `ui-field-legend` modifiers. They do not emit hyphen-sized field utilities.
 
 | Token                            | px @ 16px root | Typical use                                                                        |
 | -------------------------------- | -------------- | ---------------------------------------------------------------------------------- |
 | `--text-field-section-legend`    | 20             | Top-level named group / section headers (`headingScale: 'section'`)                |
 | `--text-field-subsection-legend` | 18             | Nested named group headers (`headingScale: 'subsection'` or depth-derived default) |
 
-Named `kind: 'array'` section headers default to **field** presentation (`text-style-field-label` +
-`text-style-field-label--*` / `text-style-field-hint` + `text-style-field-hint--*`) via
-`FormSectionHeader` — not a separate array legend scale. BEM conventions →
-[semantic-control-css.md#text-style-bem-field-label-hint-supporting](./semantic-control-css.md#text-style-bem-field-label-hint-supporting).
+Named `kind: 'array'` section headers default to **field** presentation (`ui-field-label` /
+`ui-field-hint` under a field-scale presentation host) via `FormSectionHeader` — not a separate array
+legend scale. Ownership →
+[semantic-control-css.md#field-copy-blocks-phase-e](./semantic-control-css.md#field-copy-blocks-phase-e).
 Optional
 `headingScale` on the array config can opt into structural section/subsection typography when needed.
 
-### Comfortable field label + hint (`size` md / lg)
+### Field copy presentation (`size` md / lg)
 
-| Role                         | Utility                                | px  | Weight   | Color      |
-| ---------------------------- | -------------------------------------- | --- | -------- | ---------- |
-| Field label (`size` md)      | `text-style-field-label` + `--md`      | 15  | semibold | foreground |
-| Field label (`size` lg)      | `text-style-field-label` + `--lg`      | 16  | semibold | foreground |
-| Field hint (`size` md / lg)  | `text-style-field-hint` + `--md`       | 14  | normal   | muted      |
-| Field supporting (`size` md) | `text-style-field-supporting` + `--md` | 15  | normal   | foreground |
-| Field supporting (`size` lg) | `text-style-field-supporting` + `--lg` | 16  | normal   | foreground |
+Computed px bands come from `field-presentation.css` (`--field-present-*` on
+`data-field-presentation-size`). Canonical nodes carry **one** block class each — no
+`text-style-field-*` on field copy.
 
-Field-scale header hints resolve through `fieldHintTypographyVariants({ size })`, not section
-`rhythm`.
+| Role                         | Block              | px (md / lg) | Weight   | Color      |
+| ---------------------------- | ------------------ | ------------ | -------- | ---------- |
+| Field label                  | `ui-field-label`   | 15 / 16      | semibold | foreground |
+| Field hint (`size` md / lg)  | `ui-field-hint`    | 14 / 14      | normal   | muted      |
+| Field summary (`size` md/lg) | `ui-field-summary` | 15 / 16      | normal   | foreground |
 
-### Field supporting copy (`text-style-field-supporting` + `--*`)
+Field-scale header hints under `FormSectionHeader` use `ui-field-hint` with the same presentation
+host — not section `rhythm` utilities.
+
+### Field summary copy (`ui-field-summary`)
 
 Label-scale **message** copy — summaries, optional-disclosure inherited lines, and custom
 `message` track content — uses the **same font-size ladder as field labels** with **normal**
 weight and **foreground** color. It is not a third size tier between label and hint.
 
-| `FieldSize` | Utility       | px  | Weight | Color      | Component                                                  |
-| ----------- | ------------- | --- | ------ | ---------- | ---------------------------------------------------------- |
-| `xs` / `sm` | base + `--sm` | 13  | normal | foreground | `FieldSupportingText`, `fieldSupportingTypographyVariants` |
-| `md`        | base + `--md` | 15  | normal | foreground | same                                                       |
-| `lg`        | base + `--lg` | 16  | normal | foreground | same                                                       |
+| `FieldSize` | px (label band) | Weight | Color      | Component             |
+| ----------- | --------------- | ------ | ---------- | --------------------- |
+| `xs` / `sm` | 13              | normal | foreground | `FieldSupportingText` |
+| `md`        | 15              | normal | foreground | same                  |
+| `lg`        | 16              | normal | foreground | same                  |
 
 **Contrast:**
 
-| Role       | Size vs label                        | Weight vs label | Color vs label |
-| ---------- | ------------------------------------ | --------------- | -------------- |
-| Label      | (baseline)                           | semibold (600)  | foreground     |
-| Supporting | **same px ladder**                   | normal (400)    | foreground     |
-| Hint       | **smaller** (14px md / 12px compact) | normal          | **muted**      |
+| Role    | Size vs label                        | Weight vs label | Color vs label |
+| ------- | ------------------------------------ | --------------- | -------------- |
+| Label   | (baseline)                           | semibold (600)  | foreground     |
+| Summary | **same px ladder**                   | normal (400)    | foreground     |
+| Hint    | **smaller** (14px md / 12px compact) | normal          | **muted**      |
 
-`OptionalDisclosureInheritedLine` composes `ui-field-supporting` with
-`fieldSupportingTypographyVariants({ size })`. Split summaries use
-`ui-field-supporting__leading` and `ui-field-supporting__value` for muted vs emphasized tone — not
-raw `text-muted-foreground` / `text-foreground` on spans. Field guidance while a disclosure is open
-stays on `FieldHintText` / `text-style-field-hint*`, not supporting utilities. BEM ownership →
-[semantic-control-css.md#text-style-bem-field-label-hint-supporting](./semantic-control-css.md#text-style-bem-field-label-hint-supporting).
+`OptionalDisclosureInheritedLine` uses `ui-field-summary` with `__leading` / `__value` for muted vs
+emphasized tone — not raw `text-muted-foreground` / `text-foreground` on spans. Field guidance while
+a disclosure is open stays on `FieldHintText` / `ui-field-hint`, not summary copy. Ownership →
+[semantic-control-css.md#field-copy-blocks-phase-e](./semantic-control-css.md#field-copy-blocks-phase-e).
 
 Do not use `Text` `caption` or `supporting` for field message-track guidance — see
 [forms.md](./forms.md#message-track-semantics).
 
 ### Compact form heading pairs (`rhythm: compact` or `size` sm / xs)
 
-| Role                              | Utility                                                 | px  | Weight   | Color      |
-| --------------------------------- | ------------------------------------------------------- | --- | -------- | ---------- |
-| Field label (`size` sm / xs)      | `text-style-field-label` + `--sm`                       | 13  | semibold | foreground |
-| Field supporting (`size` sm / xs) | `text-style-field-supporting` + `--sm`                  | 13  | normal   | foreground |
-| Field hint (`size` sm / xs)       | `text-style-field-hint` + `--sm`                        | 12  | normal   | muted      |
-| Section legend                    | `text-style-field-legend` + `--section--compact`        | 18  | heading  | foreground |
-| Section hint                      | `text-style-field-section-description`                  | 15  | normal   | muted      |
-| Subsection legend                 | `text-style-field-legend` + `--subsection--compact`     | 15  | heading  | foreground |
-| Subsection hint                   | `text-style-field-subsection-description` + `--compact` | 13  | normal   | muted      |
+| Role                           | Block / modifier                                      | px  | Weight   | Color      |
+| ------------------------------ | ----------------------------------------------------- | --- | -------- | ---------- |
+| Field label (`size` sm / xs)   | `ui-field-label` + host `sm`                          | 13  | semibold | foreground |
+| Field summary (`size` sm / xs) | `ui-field-summary` + host `sm`                        | 13  | normal   | foreground |
+| Field hint (`size` sm / xs)    | `ui-field-hint` + host `sm`                           | 12  | normal   | muted      |
+| Section legend                 | `ui-field-legend` + `--section--compact`              | 18  | heading  | foreground |
+| Section hint                   | `ui-field-description` + `--section`                  | 15  | normal   | muted      |
+| Subsection legend              | `ui-field-legend` + `--subsection--compact`           | 15  | heading  | foreground |
+| Subsection hint                | `ui-field-description` + `--subsection` + `--compact` | 13  | normal   | muted      |
 
 ## Heading size tokens
 

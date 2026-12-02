@@ -185,17 +185,16 @@ Centralized in `Field.Root` context:
 
 **Hint vs error.** Hints are guidance; errors are validation. Never encode required-ness as a hint.
 
-**Typography ownership.** Field labels use `fieldLabelVariants` / `fieldLabelTypographyVariants`
-(semantic `size` → `ui-field-label*` + `text-style-field-label*` — see
-[semantic-control-css.md#text-style-bem-field-label-hint-supporting](./semantic-control-css.md#text-style-bem-field-label-hint-supporting)).
-Field hints use `fieldHintTypographyVariants` (`xs`/`sm` → compact, `md`/`lg` → standard) on
-`Field.Hint` and `FieldHintText` — not generic `Text` caption. Label-scale message copy (optional
-disclosure summaries via `ui-field-supporting`, custom message tracks) uses
-`fieldSupportingTypographyVariants` on `FieldSupportingText` — same px ladder as labels, normal
-weight. Field errors use `fieldErrorTextVariants`. Group descriptions (section/subsection) stay on
-`text-style-field-section-description` / `text-style-field-subsection-description*` and rhythm
-(`resolveFormHeaderStackTypography`). Size tables →
-[typography.md#comfortable-field-label--hint-size-md--lg](./typography.md#comfortable-field-label--hint-size-md--lg).
+**Typography ownership.** Presentation `size` flows from `Field.Root` (`data-field-presentation-size`)
+or an explicit attribute on detached primitives — not per-node `text-style-field-*` modifiers. Field
+labels use `fieldLabelVariants` (`ui-field-label`, optional `--copy` / `--placement-*`). Hints use
+`fieldHintPresentationVariants` (`ui-field-hint`) on `Field.Hint` and `FieldHintText` — not generic
+`Text` caption. Label-scale message copy uses `ui-field-summary` on `FieldSupportingText` and
+`OptionalDisclosureInheritedLine` (`__leading` / `__value` for tone). Errors use `ui-field-error`.
+Structural group chrome uses `ui-field-legend` and `ui-field-description` via
+`resolveFormHeaderStackTypography`. See
+[semantic-control-css.md#field-copy-blocks-phase-e](./semantic-control-css.md#field-copy-blocks-phase-e).
+Size tables → [typography.md#field-copy-presentation-size-md--lg](./typography.md#field-copy-presentation-size-md--lg).
 General page copy outside the field message track still uses `Text` supporting/caption.
 
 A primitive rendered inside a schema **slot** does not inherit section presentation `size` unless
@@ -393,7 +392,7 @@ strings.
 
 | Anatomy region       | Message-track role              | Primitive / API                                                       | Notes                                                                                                                                                                     |
 | -------------------- | ------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FieldLabelRegion`   | Label                           | `Field.Label`, `fieldLabelTypographyVariants`                         | Semibold; pairs with `htmlFor`                                                                                                                                            |
+| `FieldLabelRegion`   | Label                           | `Field.Label`, `fieldLabelVariants`                                   | Semibold; pairs with `htmlFor`                                                                                                                                            |
 | `FieldMessageRegion` | Hint (guidance)                 | `Field.Hint`, `FieldHintText`, `hint` on `OptionalFieldDisclosure`    | Smaller, muted; below-label or below-control per `hintPosition`                                                                                                           |
 | `FieldMessageRegion` | Error (validation)              | `Field.Error`, `FieldErrorText`, `error` on `OptionalFieldDisclosure` | Destructive; open disclosure: suppresses `hint`                                                                                                                           |
 | `FieldMessageRegion` | Supporting / summary copy       | `FieldSupportingText`, `summary` → `OptionalDisclosureInheritedLine`  | **Label px ladder**, normal weight, foreground (leading muted when split); optional disclosure uses `spacing="rhythm"` — no region `has-[*]:pt-*`, stack gap owns spacing |
@@ -441,8 +440,8 @@ leaf field. Do not duplicate hoisted copy in `message`.
 | Guidance strings on `summary`                                                   | `summary` for inherited context only; guidance on `hint`                             |
 | `size={controlSize}` without presentation `size`                                | `size={useFieldPresentationSize()}`, `controlSize={useFieldControlSize()}` in slots  |
 
-Typography detail for `text-style-field-supporting` BEM vs label and hint →
-[typography.md](./typography.md#field-supporting-copy-text-style-field-supporting---).
+Typography detail for summary vs label and hint →
+[typography.md](./typography.md#field-summary-copy-ui-field-summary).
 
 ## Renderer ownership
 

@@ -73,6 +73,7 @@ describe('field typography variant outputs', () => {
   })
 
   it('does not reintroduce text-style-field copy utilities in variant maps', () => {
+    expect(fieldVariantsSource).not.toMatch(/text-style-field-label/)
     expect(fieldVariantsSource).not.toMatch(/text-style-field-hint/)
     expect(fieldVariantsSource).not.toMatch(/text-style-field-supporting/)
     expect(fieldVariantsSource).not.toMatch(/text-style-field-error/)

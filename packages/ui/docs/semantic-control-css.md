@@ -154,31 +154,32 @@ Overlay notification counts use `ui-notification-unread-badge` (not pill geometr
 
 `ui-semantic-text` is inline status copy, not a Text role. The block owns xs type and `--icon-inline`. `--{neutral|info|success|warning|destructive}` set `color` only. Neutral uses the muted foreground mix. `--emphasis-{low|medium|high}` set `font-weight` only. `info` plus `emphasis-low` sets `--semantic-info-muted` and is not its own tone. `--with-icon` is a conditional class for alignment and gap. `__icon > svg` reads `--icon-inline`. A `text-sm` utility on the element overrides font size and the icon variable. `shrink-0` on a preview-rail status line stays local layout.
 
-## Text-style BEM (field label, hint, supporting)
+## Field copy blocks (Phase E+)
 
-| Layer                                           | Owns                                                        | Does not own                                           |
-| ----------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------ |
-| `text-style-field-{label,hint,supporting}` base | Shared weight, color, and default line-height for that role | Flex, gap, min-height                                  |
-| `text-style-field-*--{sm,md,lg}` modifiers      | Full font-size / line-height ladder for that size           | Layout stacks on label rows (`ui-field-label` — below) |
-| `ui-field-label`                                | Label-row flex, gap, min-height band, placement modifiers   | Font-size ladder (`text-style-field-label--*`)         |
-| `ui-field-supporting`                           | Supporting / inherited line tone on `__leading` / `__value` | Typography size (`text-style-field-supporting--*`)     |
+Field anatomy copy uses **one `ui-field-*` block per role**. Presentation **size** is not repeated as typography modifiers on each node — the nearest presentation host publishes `--field-present-*` custom properties (see `field-presentation.css`).
 
-Compose **base + one size modifier** on the element (for example `text-style-field-label text-style-field-label--md`). CVAs such as `fieldLabelTypographyVariants`, `fieldHintTypographyVariants`, and `fieldSupportingTypographyVariants` emit both classes — consumers pass `size`, not hyphen-sized utility names. Hint uses `--sm` and `--md` only (`xs`/`sm` → `--sm`; `md`/`lg` → `--md`). twMerge registers each field role like `text-style-option`: a base group plus a size-modifier group. No backward-compatible aliases for deleted hyphen utilities (`text-style-field-label-md`, `text-style-field-hint-compact`, etc.).
+| Layer                                                       | Owns                                                                                            | Does not own                                           |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `ui-field-label`                                            | Label-row layout, placement modifiers, full label typography via `var(--field-present-label-*)` | Per-node `text-style-field-*` stacks; control geometry |
+| `ui-field-hint`                                             | Hint type, color, icon layout (`--with-icon`)                                                   | Size class names on the hint node                      |
+| `ui-field-summary`                                          | Summary / inherited line tone on `__leading` / `__value`                                        | Raw `text-muted-foreground` on spans                   |
+| `ui-field-error`, `ui-field-legend`, `ui-field-description` | Role-owned presentation                                                                         | Duplicate `text-style-field-*` on the same node        |
+| Presentation host (`data-field-presentation-size`)          | Full `--field-present-*` map per `FieldSizeToken`                                               | Descendant size modifiers                              |
 
-**DX (label).** Prefer semantic props over hand-built class soup:
+**DX (label).** Pass `size` on `Field.Root` (or set `data-field-presentation-size` on a detached host). Layout + typography resolve from the block + inherited vars:
 
 ```tsx
-// Before
-<label className="flex w-fit self-start items-center gap-1.5 text-style-field-label-md min-h-[1.375rem]">…</label>
-
-// After
-<label className={fieldLabelVariants({ size: 'md' })}>…</label>
-// DOM: ui-field-label ui-field-label--md text-style-field-label text-style-field-label--md
+<Field.Root size="md" name="dc">
+  <Field.Label>DC ability</Field.Label>
+</Field.Root>
+// DOM: <label class="ui-field-label">…</label> under root data-field-presentation-size="md"
 ```
 
-`fieldLabelVariants` owns layout (`ui-field-label*`) and typography (`text-style-field-label*`). Use `fieldLabelTypographyVariants` when the node is typography-only (legends, array headers). Structural enforcement: `field-typography-variants-output.test.ts`.
+Detached copy-only titles: `fieldLabelVariants({ copy: true })` → `ui-field-label ui-field-label--copy` plus optional `data-field-presentation-size` on the same element. Placement uses `fieldLabelVariants({ placement })` only — not hand-built flex/gap stacks.
 
-Detail tables → [typography.md](./typography.md#comfortable-field-label--hint-size-md--lg). Form wiring → [forms.md](./forms.md#typography-ownership).
+`fieldHintPresentationVariants` emits `ui-field-hint` (+ `--with-icon` when needed). Structural enforcement: `field-typography-variants-output.test.ts`, `field-label-contract.test.tsx` (`presentation size inheritance`).
+
+Detail tables → [typography.md](./typography.md#field-copy-presentation-size-md--lg). Form wiring → [forms.md](./forms.md#typography-ownership).
 
 ## Text roles
 
