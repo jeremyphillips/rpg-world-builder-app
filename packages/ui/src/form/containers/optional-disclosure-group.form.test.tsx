@@ -150,8 +150,8 @@ describe('group optionalDisclosure', () => {
     expect(screen.getByRole('button', { name: 'Remove' })).toHaveClass('ui-button__text--xs')
     const movementLabel = screen
       .getByText('Movement')
-      .closest('span.text-style-field-label-sm, span.text-style-field-label-md')
-    expect(movementLabel).toHaveClass('text-style-field-label-md')
+      .closest('span.text-style-field-label--sm, span.text-style-field-label--md')
+    expect(movementLabel).toHaveClass('text-style-field-label--md')
     expect(movementLabel?.className).not.toMatch(/text-style-field-legend/)
   })
 

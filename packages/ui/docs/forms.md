@@ -437,8 +437,8 @@ leaf field. Do not duplicate hoisted copy in `message`.
 | Guidance strings on `summary`                                                   | `summary` for inherited context only; guidance on `hint`                             |
 | `size={controlSize}` without presentation `size`                                | `size={useFieldPresentationSize()}`, `controlSize={useFieldControlSize()}` in slots  |
 
-Typography detail for `text-style-field-supporting-*` vs label and hint →
-[typography.md](./typography.md#field-supporting-copy-text-style-field-supporting-).
+Typography detail for `text-style-field-supporting` BEM vs label and hint →
+[typography.md](./typography.md#field-supporting-copy-text-style-field-supporting---).
 
 ## Renderer ownership
 

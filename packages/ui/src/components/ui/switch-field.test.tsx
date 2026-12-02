@@ -10,7 +10,8 @@ describe('SwitchField', () => {
   it('applies field size to the label', () => {
     render(<SwitchField id="notify" label="Email reminders" size="sm" />)
     expect(screen.getByText('Email reminders').closest('label')).toHaveClass(
-      'text-style-field-label-sm',
+      'text-style-field-label',
+      'text-style-field-label--sm',
     )
   })
 
@@ -18,7 +19,7 @@ describe('SwitchField', () => {
     render(<SwitchField id="notify" label="Email reminders" />)
     const label = screen.getByText('Email reminders').closest('label')
     expect(label).not.toBeNull()
-    expect(label).toHaveClass('text-style-field-label-md')
+    expect(label).toHaveClass('text-style-field-label', 'text-style-field-label--md')
     expect(label).toHaveClass('min-h-5')
     expect(label).toHaveClass('w-fit', 'self-start')
     expect(label).not.toHaveClass('font-normal')

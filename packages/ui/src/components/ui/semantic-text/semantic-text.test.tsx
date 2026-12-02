@@ -37,7 +37,7 @@ const INHERITANCE_TEST_CSS = `
     line-height: 20px;
     --icon-inline: 12px;
   }
-  .text-style-field-hint-compact {
+  .text-style-field-hint--sm {
     font-size: 12px;
     line-height: 16px;
   }
@@ -168,10 +168,10 @@ describe('SemanticText', () => {
       },
     )
 
-    it('inherits scale from an independent text-style-field-hint-compact parent', () => {
+    it('inherits scale from an independent text-style-field-hint--sm parent', () => {
       styleEl = installInheritanceStyles()
       render(
-        <div className="text-style-field-hint-compact" data-testid="owner">
+        <div className="text-style-field-hint--sm" data-testid="owner">
           <SemanticText tone="neutral" emphasis="low">
             Hint status
           </SemanticText>

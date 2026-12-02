@@ -226,13 +226,13 @@ export const fieldGroupLegendHeaderStackClasses = fieldGroupLegendHeaderStackVar
   rhythm: 'comfortable',
 })
 /** Repeatable array section legend — matches leaf field label typography. */
-export const fieldLabelTypographyVariants = cva('', {
+export const fieldLabelTypographyVariants = cva('text-style-field-label', {
   variants: {
     size: {
-      xs: 'text-style-field-label-sm',
-      sm: 'text-style-field-label-sm',
-      md: 'text-style-field-label-md',
-      lg: 'text-style-field-label-lg',
+      xs: 'text-style-field-label--sm',
+      sm: 'text-style-field-label--sm',
+      md: 'text-style-field-label--md',
+      lg: 'text-style-field-label--lg',
     },
   },
   defaultVariants: {
@@ -241,13 +241,13 @@ export const fieldLabelTypographyVariants = cva('', {
 })
 
 /** Field guidance copy — size-aware; not generic `text-style-caption`. */
-export const fieldHintTypographyVariants = cva('', {
+export const fieldHintTypographyVariants = cva('text-style-field-hint', {
   variants: {
     size: {
-      xs: 'text-style-field-hint-compact',
-      sm: 'text-style-field-hint-compact',
-      md: 'text-style-field-hint',
-      lg: 'text-style-field-hint',
+      xs: 'text-style-field-hint--sm',
+      sm: 'text-style-field-hint--sm',
+      md: 'text-style-field-hint--md',
+      lg: 'text-style-field-hint--md',
     },
   },
   defaultVariants: {
@@ -256,13 +256,13 @@ export const fieldHintTypographyVariants = cva('', {
 })
 
 /** Label-scale supporting copy — same px ladder as labels, normal weight and foreground. */
-export const fieldSupportingTypographyVariants = cva('', {
+export const fieldSupportingTypographyVariants = cva('text-style-field-supporting', {
   variants: {
     size: {
-      xs: 'text-style-field-supporting-sm',
-      sm: 'text-style-field-supporting-sm',
-      md: 'text-style-field-supporting-md',
-      lg: 'text-style-field-supporting-lg',
+      xs: 'text-style-field-supporting--sm',
+      sm: 'text-style-field-supporting--sm',
+      md: 'text-style-field-supporting--md',
+      lg: 'text-style-field-supporting--lg',
     },
   },
   defaultVariants: {
@@ -481,32 +481,35 @@ export type FieldHintPosition = 'below-label' | 'below-control'
 /** Label and control arrangement for standard field wrappers. */
 export type FieldLabelPosition = 'above' | 'settings'
 
-export const fieldLabelVariants = cva(['flex w-fit self-start items-center gap-1.5'], {
-  variants: {
-    size: {
-      xs: 'text-style-field-label-sm',
-      sm: 'text-style-field-label-sm',
-      md: 'text-style-field-label-md',
-      lg: 'text-style-field-label-lg',
+export const fieldLabelVariants = cva(
+  ['flex w-fit self-start items-center gap-1.5', 'text-style-field-label'],
+  {
+    variants: {
+      size: {
+        xs: 'text-style-field-label--sm',
+        sm: 'text-style-field-label--sm',
+        md: 'text-style-field-label--md',
+        lg: 'text-style-field-label--lg',
+      },
+      /** First-line min-height for inline toggles — type stays on the size utility. */
+      placement: {
+        default: '',
+        inlineSwitch: 'min-h-5',
+        inlineCheckbox: 'min-h-4',
+      },
     },
-    /** First-line min-height for inline toggles — type stays on the size utility. */
-    placement: {
-      default: '',
-      inlineSwitch: 'min-h-5',
-      inlineCheckbox: 'min-h-4',
+    compoundVariants: [
+      { placement: 'default', size: 'xs', class: 'min-h-4' },
+      { placement: 'default', size: 'sm', class: 'min-h-4' },
+      { placement: 'default', size: 'md', class: 'min-h-[1.375rem]' },
+      { placement: 'default', size: 'lg', class: 'min-h-[1.375rem]' },
+    ],
+    defaultVariants: {
+      size: 'md',
+      placement: 'default',
     },
   },
-  compoundVariants: [
-    { placement: 'default', size: 'xs', class: 'min-h-4' },
-    { placement: 'default', size: 'sm', class: 'min-h-4' },
-    { placement: 'default', size: 'md', class: 'min-h-[1.375rem]' },
-    { placement: 'default', size: 'lg', class: 'min-h-[1.375rem]' },
-  ],
-  defaultVariants: {
-    size: 'md',
-    placement: 'default',
-  },
-})
+)
 
 export type FieldLabelPlacement = NonNullable<VariantProps<typeof fieldLabelVariants>['placement']>
 

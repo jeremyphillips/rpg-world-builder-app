@@ -77,18 +77,10 @@ const TEXT_STYLE_UTILITIES = [
   'text-style-label',
   'text-style-emphasis',
   'text-style-lead',
-  'text-style-field-label-sm',
-  'text-style-field-label-md',
-  'text-style-field-label-lg',
   'text-style-field-legend',
   'text-style-field-legend-sub',
   'text-style-field-legend-compact',
   'text-style-field-legend-sub-compact',
-  'text-style-field-hint',
-  'text-style-field-hint-compact',
-  'text-style-field-supporting-sm',
-  'text-style-field-supporting-md',
-  'text-style-field-supporting-lg',
   'text-style-field-section-description',
   'text-style-field-section-description-compact',
   'text-style-field-subsection-description',
@@ -122,6 +114,35 @@ const TEXT_STYLE_OPTION_UTILITIES = ['text-style-option'] as const
 
 /** Option copy size modifiers. Mutually exclusive; compose with `text-style-option`. */
 const TEXT_STYLE_OPTION_SIZE_UTILITIES = ['text-style-option--sm', 'text-style-option--md'] as const
+
+/** Field label base. Weight and default line-height; composes with a size modifier. */
+const TEXT_STYLE_FIELD_LABEL_UTILITIES = ['text-style-field-label'] as const
+
+/** Field label size modifiers. Mutually exclusive; compose with `text-style-field-label`. */
+const TEXT_STYLE_FIELD_LABEL_SIZE_UTILITIES = [
+  'text-style-field-label--sm',
+  'text-style-field-label--md',
+  'text-style-field-label--lg',
+] as const
+
+/** Field hint base. Weight and color; composes with a size modifier. */
+const TEXT_STYLE_FIELD_HINT_UTILITIES = ['text-style-field-hint'] as const
+
+/** Field hint size modifiers. Mutually exclusive; compose with `text-style-field-hint`. */
+const TEXT_STYLE_FIELD_HINT_SIZE_UTILITIES = [
+  'text-style-field-hint--sm',
+  'text-style-field-hint--md',
+] as const
+
+/** Field supporting copy base. Weight and color; composes with a size modifier. */
+const TEXT_STYLE_FIELD_SUPPORTING_UTILITIES = ['text-style-field-supporting'] as const
+
+/** Field supporting size modifiers. Mutually exclusive; compose with `text-style-field-supporting`. */
+const TEXT_STYLE_FIELD_SUPPORTING_SIZE_UTILITIES = [
+  'text-style-field-supporting--sm',
+  'text-style-field-supporting--md',
+  'text-style-field-supporting--lg',
+] as const
 
 const EYEBROW_STYLE_CONFLICT_GROUPS = [
   'font-size',
@@ -158,6 +179,12 @@ type TypographyClassGroupIds =
   | 'text-style-score-size'
   | 'text-style-option'
   | 'text-style-option-size'
+  | 'text-style-field-label'
+  | 'text-style-field-label-size'
+  | 'text-style-field-hint'
+  | 'text-style-field-hint-size'
+  | 'text-style-field-supporting'
+  | 'text-style-field-supporting-size'
   | 'text-action'
   | 'ui-button-size'
   | 'ui-button-appearance'
@@ -245,6 +272,12 @@ const twMerge = extendTailwindMerge<TypographyClassGroupIds>({
       'text-style-score-size': [...TEXT_STYLE_SCORE_SIZE_UTILITIES],
       'text-style-option': [...TEXT_STYLE_OPTION_UTILITIES],
       'text-style-option-size': [...TEXT_STYLE_OPTION_SIZE_UTILITIES],
+      'text-style-field-label': [...TEXT_STYLE_FIELD_LABEL_UTILITIES],
+      'text-style-field-label-size': [...TEXT_STYLE_FIELD_LABEL_SIZE_UTILITIES],
+      'text-style-field-hint': [...TEXT_STYLE_FIELD_HINT_UTILITIES],
+      'text-style-field-hint-size': [...TEXT_STYLE_FIELD_HINT_SIZE_UTILITIES],
+      'text-style-field-supporting': [...TEXT_STYLE_FIELD_SUPPORTING_UTILITIES],
+      'text-style-field-supporting-size': [...TEXT_STYLE_FIELD_SUPPORTING_SIZE_UTILITIES],
       'text-action': [...TEXT_ACTION_UTILITIES],
       'ui-button-size': [...UI_BUTTON_SIZE_CLASSES],
       'ui-button-appearance': [...UI_BUTTON_APPEARANCE_CLASSES],
@@ -295,6 +328,12 @@ const twMerge = extendTailwindMerge<TypographyClassGroupIds>({
       'text-style-score-size': ['font-size', 'leading'],
       'text-style-option': ['font-weight', 'leading'],
       'text-style-option-size': ['font-size'],
+      'text-style-field-label': ['font-weight', 'leading'],
+      'text-style-field-label-size': ['font-size', 'leading'],
+      'text-style-field-hint': ['font-weight', 'text-color'],
+      'text-style-field-hint-size': ['font-size', 'leading'],
+      'text-style-field-supporting': ['font-weight', 'text-color'],
+      'text-style-field-supporting-size': ['font-size', 'leading'],
       'text-action': ['text-action'],
       'ui-button-size': ['ui-button-size'],
       'ui-button-appearance': ['ui-button-appearance'],
@@ -343,6 +382,9 @@ const twMerge = extendTailwindMerge<TypographyClassGroupIds>({
         'text-style',
         'text-style-score-size',
         'text-style-option-size',
+        'text-style-field-label-size',
+        'text-style-field-hint-size',
+        'text-style-field-supporting-size',
       ],
       'font-weight': [
         'heading-style',
@@ -350,10 +392,22 @@ const twMerge = extendTailwindMerge<TypographyClassGroupIds>({
         'text-style',
         'text-style-score',
         'text-style-option',
+        'text-style-field-label',
+        'text-style-field-hint',
+        'text-style-field-supporting',
       ],
       tracking: ['heading-style', 'eyebrow-style'],
-      leading: ['heading-style', 'text-style', 'text-style-score-size', 'text-style-option'],
-      'text-color': ['text-style-color'],
+      leading: [
+        'heading-style',
+        'text-style',
+        'text-style-score-size',
+        'text-style-option',
+        'text-style-field-label',
+        'text-style-field-label-size',
+        'text-style-field-hint-size',
+        'text-style-field-supporting-size',
+      ],
+      'text-color': ['text-style-color', 'text-style-field-hint', 'text-style-field-supporting'],
       'font-family': ['heading-style'],
       'text-transform': ['heading-style', 'eyebrow-style'],
     },

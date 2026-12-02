@@ -21,7 +21,7 @@ describe('DiceFormulaField', () => {
       />,
     )
 
-    expect(screen.getByText('Roll').closest('label')).toHaveClass('text-style-field-label-md')
+    expect(screen.getByText('Roll').closest('label')).toHaveClass('text-style-field-label--md')
     expect(container.querySelector('.ui-field-group--sm')).toBeInTheDocument()
     expect(container.querySelector('.ui-field-group--md')).not.toBeInTheDocument()
   })

@@ -220,44 +220,44 @@
   color: var(--destructive);
 }
 
-@utility text-style-field-label-sm {
+/* Field label. Base owns weight and default line-height; size modifiers own font-size. */
+@utility text-style-field-label {
+  line-height: 1;
+  font-weight: var(--font-weight-field-label);
+}
+
+@utility text-style-field-label--sm {
   font-size: var(--text-fine-md);
-  line-height: 1;
-  font-weight: var(--font-weight-field-label);
 }
 
-@utility text-style-field-label-md {
+@utility text-style-field-label--md {
   font-size: var(--text-md);
-  line-height: 1;
-  font-weight: var(--font-weight-field-label);
 }
 
-@utility text-style-field-label-lg {
+@utility text-style-field-label--lg {
   font-size: var(--text-base);
   line-height: var(--text-base--line-height);
-  font-weight: var(--font-weight-field-label);
 }
 
 /** Label-scale message copy — same size ladder as field labels, normal weight. */
-@utility text-style-field-supporting-sm {
+@utility text-style-field-supporting {
+  font-weight: var(--font-weight-normal);
+  color: var(--foreground);
+}
+
+@utility text-style-field-supporting--sm {
   font-size: var(--text-fine-md);
   line-height: 1;
-  font-weight: var(--font-weight-normal);
-  color: var(--foreground);
 }
 
-@utility text-style-field-supporting-md {
+@utility text-style-field-supporting--md {
   font-size: var(--text-md);
   line-height: 1;
-  font-weight: var(--font-weight-normal);
-  color: var(--foreground);
 }
 
-@utility text-style-field-supporting-lg {
+@utility text-style-field-supporting--lg {
   font-size: var(--text-base);
   line-height: var(--text-base--line-height);
-  font-weight: var(--font-weight-normal);
-  color: var(--foreground);
 }
 
 /** Glue between inline sentence controls — field size band, normal weight (400). */
@@ -310,18 +310,20 @@
   color: var(--foreground);
 }
 
+/* Field hint. Base owns weight and color; size modifiers own font-size and line-height. */
 @utility text-style-field-hint {
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
   font-weight: var(--font-weight-normal);
   color: var(--muted-foreground);
 }
 
-@utility text-style-field-hint-compact {
+@utility text-style-field-hint--sm {
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
-  font-weight: var(--font-weight-normal);
-  color: var(--muted-foreground);
+}
+
+@utility text-style-field-hint--md {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
 }
 
 @utility text-style-field-section-description {

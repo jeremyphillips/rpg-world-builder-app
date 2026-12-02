@@ -164,8 +164,9 @@ describe('field label computed type', () => {
     css = compiler.build([
       ...labelMd.split(/\s+/),
       ...labelSm.split(/\s+/),
-      'text-style-field-label-md',
-      'text-style-field-label-sm',
+      'text-style-field-label',
+      'text-style-field-label--md',
+      'text-style-field-label--sm',
     ])
     browser = await launchHeadlessChromium()
   }, 180_000)
@@ -233,7 +234,8 @@ describe('field hint computed type', () => {
       ...hintMd.split(/\s+/),
       ...hintSm.split(/\s+/),
       'text-style-field-hint',
-      'text-style-field-hint-compact',
+      'text-style-field-hint--md',
+      'text-style-field-hint--sm',
       'text-style-caption',
     ])
     browser = await launchHeadlessChromium()
@@ -294,7 +296,7 @@ describe('field hint computed type', () => {
 
   it('keeps sm field hints compact when controlSize is lg', () => {
     render(<TextField id="name" label="Name" size="sm" controlSize="lg" hint="Helper." />)
-    expect(screen.getByText('Helper.')).toHaveClass('text-style-field-hint-compact')
+    expect(screen.getByText('Helper.')).toHaveClass('text-style-field-hint--sm')
   })
 
   it('uses md field-hint on vertical radio groups', () => {
@@ -336,11 +338,14 @@ describe('field supporting computed type', () => {
       ...supportingMd.split(/\s+/),
       ...hintMd.split(/\s+/),
       ...supportingSm.split(/\s+/),
-      'text-style-field-label-md',
-      'text-style-field-label-sm',
-      'text-style-field-supporting-md',
-      'text-style-field-supporting-sm',
+      'text-style-field-label',
+      'text-style-field-label--md',
+      'text-style-field-label--sm',
+      'text-style-field-supporting',
+      'text-style-field-supporting--md',
+      'text-style-field-supporting--sm',
       'text-style-field-hint',
+      'text-style-field-hint--md',
     ])
     browser = await launchHeadlessChromium()
   }, 180_000)
@@ -416,13 +421,13 @@ describe('field supporting computed type', () => {
         Compact summary
       </FieldSupportingText>,
     )
-    expect(screen.getByText('Compact summary')).toHaveClass('text-style-field-supporting-sm')
+    expect(screen.getByText('Compact summary')).toHaveClass('text-style-field-supporting--sm')
 
     rerender(
       <FieldSupportingText id="summary-md" size="md">
         Standard summary
       </FieldSupportingText>,
     )
-    expect(screen.getByText('Standard summary')).toHaveClass('text-style-field-supporting-md')
+    expect(screen.getByText('Standard summary')).toHaveClass('text-style-field-supporting--md')
   })
 })

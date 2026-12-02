@@ -269,14 +269,16 @@ describe('group field container', () => {
       )
       const childTitle = screen
         .getByText('Advanced options')
-        .closest('span.text-style-field-label-sm, span.text-style-field-label-md')
+        .closest('span.text-style-field-label--sm, span.text-style-field-label--md')
+      expect(childTitle).toHaveClass('text-style-field-label')
       expect(childTitle).toHaveClass(
-        density === 'compact' ? 'text-style-field-label-sm' : 'text-style-field-label-md',
+        density === 'compact' ? 'text-style-field-label--sm' : 'text-style-field-label--md',
       )
       expect(childTitle?.className).not.toMatch(/text-style-field-legend/)
       const description = screen.getByText('Optional tuning.')
+      expect(description).toHaveClass('text-style-field-hint')
       expect(description).toHaveClass(
-        density === 'compact' ? 'text-style-field-hint-compact' : 'text-style-field-hint',
+        density === 'compact' ? 'text-style-field-hint--sm' : 'text-style-field-hint--md',
       )
       expect(description).not.toHaveClass(
         'text-style-field-subsection-description',

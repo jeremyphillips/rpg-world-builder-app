@@ -233,7 +233,7 @@ describe('ArrayFieldRenderer', () => {
     expect(legend).toHaveClass('contents')
     expect(legend).not.toHaveClass('mb-1.5')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
-    expect(screen.getByText('Traits')).toHaveClass('text-style-field-label-md')
+    expect(screen.getByText('Traits')).toHaveClass('text-style-field-label--md')
     expect(legend).not.toHaveClass('text-field-array-legend')
     expect(legend).not.toHaveClass('text-style-field-legend')
     expect(fieldset.querySelector(':scope > div')).toHaveClass('gap-3')

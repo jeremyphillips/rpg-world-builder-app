@@ -146,7 +146,7 @@ describe('OptionalFieldDisclosure', () => {
 
   it('maps hint typography to presentation size', () => {
     renderLabeledOpenHint({ hint: 'Compact guidance.', size: 'sm' })
-    expect(screen.getByText('Compact guidance.')).toHaveClass('text-style-field-hint-compact')
+    expect(screen.getByText('Compact guidance.')).toHaveClass('text-style-field-hint--sm')
   })
 
   it('drops open hint from the message region when disclosure closes', () => {
@@ -419,7 +419,7 @@ describe('OptionalFieldDisclosure', () => {
 
     const leading = screen.getByText('Inherits ·', { exact: false })
     const summaryLine = leading.closest('p')
-    expect(summaryLine).toHaveClass('text-style-field-supporting-sm')
+    expect(summaryLine).toHaveClass('text-style-field-supporting--sm')
   })
 
   it('uses rhythm spacing on the row summary message region without anatomy padding', () => {
@@ -473,7 +473,7 @@ describe('OptionalFieldDisclosure', () => {
     const leading = screen.getByText('Inherits ·', { exact: false })
     expect(leading).toHaveClass('text-muted-foreground')
     const summaryLine = leading.closest('p')
-    expect(summaryLine).toHaveClass('text-style-field-supporting-md')
+    expect(summaryLine).toHaveClass('text-style-field-supporting--md')
 
     const value = screen.getByText('Walk 30 ft.')
     expect(value).toHaveClass('text-foreground')
@@ -611,7 +611,7 @@ describe('OptionalFieldDisclosure', () => {
     const sourceLabel = screen.getByText('Weapon base damage:')
     expect(sourceLabel).toHaveClass('text-muted-foreground')
     const sourceLine = sourceLabel.closest('p')
-    expect(sourceLine).toHaveClass('text-style-field-supporting-md')
+    expect(sourceLine).toHaveClass('text-style-field-supporting--md')
 
     const sourceValue = screen.getByText('1d8 slashing')
     expect(sourceValue).toHaveClass('text-foreground')

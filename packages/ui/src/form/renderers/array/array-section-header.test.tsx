@@ -28,7 +28,7 @@ describe('ArraySectionHeader', () => {
     const hint = screen.getByText('Add mechanical effects.')
     expect(legend).toBeTruthy()
     expect(screen.getByRole('group', { name: 'Grants' })).toBeInTheDocument()
-    expect(screen.getByText('Grants').closest('.text-style-field-label-md')).toBeTruthy()
+    expect(screen.getByText('Grants').closest('.text-style-field-label--md')).toBeTruthy()
     expect(hint).toHaveClass('text-style-field-hint')
     expect(hint).toHaveAttribute('id', 'grants-hint')
     expect(legend).not.toContainElement(hint)

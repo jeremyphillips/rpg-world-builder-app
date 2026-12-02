@@ -54,7 +54,7 @@ describe('Field', () => {
         <Field.Hint />
       </Field.Root>,
     )
-    expect(screen.getByText('Lowercase only.')).toHaveClass('text-style-field-hint-compact')
+    expect(screen.getByText('Lowercase only.')).toHaveClass('text-style-field-hint--sm')
   })
 
   it('renders no hint node when hint is absent', () => {

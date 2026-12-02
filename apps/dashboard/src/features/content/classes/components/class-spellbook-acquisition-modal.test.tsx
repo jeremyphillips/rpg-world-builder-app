@@ -69,7 +69,7 @@ describe('ClassSpellbookAcquisitionModal', () => {
     const gainModeHint = screen.getByText(
       'Choose whether this class gains the same number of spells each level or a variable amount by level.',
     )
-    expect(gainModeHint).toHaveClass('text-style-field-hint-compact')
+    expect(gainModeHint).toHaveClass('text-style-field-hint', 'text-style-field-hint--sm')
   })
 
   it('switches to the variable pane when varies by level is selected', async () => {

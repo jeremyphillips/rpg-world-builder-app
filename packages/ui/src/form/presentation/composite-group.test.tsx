@@ -47,7 +47,7 @@ describe('CompositeGroup', () => {
 
     const labelLine = screen
       .getByText('Suggested ability scores')
-      .closest('.text-style-field-label-md')
+      .closest('.text-style-field-label--md')
     expect(labelLine).toHaveClass(...fieldLabelVariants({ size: 'md' }).split(/\s+/))
   })
 

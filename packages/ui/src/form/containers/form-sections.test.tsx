@@ -45,8 +45,8 @@ describe('Form section rendering', () => {
     expect(screen.getByText('Identity')).toHaveClass('text-style-field-legend')
     const tagsLegend = screen.getByRole('group', { name: /Tags/ }).querySelector('legend')
     expect(tagsLegend).toHaveClass('contents')
-    expect(tagsLegend).not.toHaveClass('text-style-field-label-md')
-    expect(screen.getByText('Tags')).toHaveClass('text-style-field-label-md')
+    expect(tagsLegend).not.toHaveClass('text-style-field-label--md')
+    expect(screen.getByText('Tags')).toHaveClass('text-style-field-label--md')
     expect(tagsLegend).not.toHaveClass('text-field-array-legend')
   })
 

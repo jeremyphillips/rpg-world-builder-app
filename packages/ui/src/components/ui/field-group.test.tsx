@@ -23,12 +23,12 @@ function legendTitleTypographyNode(labelText: string): HTMLElement {
     label.classList.contains('text-style-field-legend-sub') ||
     label.classList.contains('text-style-field-legend-compact') ||
     label.classList.contains('text-style-field-legend-sub-compact') ||
-    label.classList.contains('text-style-field-label-sm') ||
-    label.classList.contains('text-style-field-label-md') ||
-    label.classList.contains('text-style-field-label-lg')
+    label.classList.contains('text-style-field-label--sm') ||
+    label.classList.contains('text-style-field-label--md') ||
+    label.classList.contains('text-style-field-label--lg')
       ? label
       : label.closest(
-          '.text-style-field-legend, .text-style-field-legend-sub, .text-style-field-legend-compact, .text-style-field-legend-sub-compact, .text-style-field-label-sm, .text-style-field-label-md, .text-style-field-label-lg',
+          '.text-style-field-legend, .text-style-field-legend-sub, .text-style-field-legend-compact, .text-style-field-legend-sub-compact, .text-style-field-label--sm, .text-style-field-label--md, .text-style-field-label--lg',
         )
   expect(titled).toBeTruthy()
   return titled as HTMLElement
@@ -206,7 +206,7 @@ describe('FieldGroup', () => {
     )
 
     const title = legendTitleTypographyNode('Advanced options')
-    expect(title).toHaveClass('text-style-field-label-md')
+    expect(title).toHaveClass('text-style-field-label--md')
     expect(title.className).not.toMatch(/text-style-field-legend/)
     const description = screen.getByText('Optional tuning.')
     expect(description).toHaveClass('text-style-field-hint')
@@ -238,10 +238,10 @@ describe('FieldGroup', () => {
     )
 
     const title = legendTitleTypographyNode('Advanced options')
-    expect(title).toHaveClass('text-style-field-label-sm')
+    expect(title).toHaveClass('text-style-field-label--sm')
     expect(title.className).not.toMatch(/text-style-field-legend/)
     const description = screen.getByText('Optional tuning.')
-    expect(description).toHaveClass('text-style-field-hint-compact')
+    expect(description).toHaveClass('text-style-field-hint--sm')
     expect(description).not.toHaveClass('text-style-field-subsection-description-compact')
     expect(description.closest('legend')).toBeNull()
     const fieldset = screen.getByRole('group', { name: 'Advanced options' })
@@ -267,7 +267,7 @@ describe('FieldGroup', () => {
     )
 
     const title = legendTitleTypographyNode('Advanced options')
-    expect(title).toHaveClass('text-style-field-label-md')
+    expect(title).toHaveClass('text-style-field-label--md')
     expect(title.className).not.toMatch(/text-style-field-legend/)
     expect(screen.getByText('Optional tuning.')).toHaveClass('text-style-field-hint')
     const trigger = screen.getByRole('button', { name: /Advanced options/i })
@@ -322,9 +322,9 @@ describe('FieldGroup', () => {
       </FieldGroup>,
     )
     const fieldset = screen.getByRole('group', { name: /Grants/ })
-    expect(legendTitleTypographyNode('Grants')).toHaveClass('text-style-field-label-md')
+    expect(legendTitleTypographyNode('Grants')).toHaveClass('text-style-field-label--md')
     expect(screen.getByText('Grants').closest('legend')).not.toHaveClass(
-      'text-style-field-label-md',
+      'text-style-field-label--md',
     )
     expect(screen.getByText('Grants').closest('legend')).not.toHaveClass('mb-1.5')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
@@ -337,7 +337,7 @@ describe('FieldGroup', () => {
         <TextField id="grant-type" label="Grant type" />
       </FieldGroup>,
     )
-    expect(legendTitleTypographyNode('Grants')).toHaveClass('text-style-field-label-sm')
+    expect(legendTitleTypographyNode('Grants')).toHaveClass('text-style-field-label--sm')
   })
 
   it('does not apply body gap when the group has no legend', () => {

@@ -88,7 +88,9 @@ describe('Form textSuggestions field', () => {
       />,
     )
 
-    expect(screen.getByText('Refinement').closest('label')).toHaveClass('text-style-field-label-sm')
+    expect(screen.getByText('Refinement').closest('label')).toHaveClass(
+      'text-style-field-label--sm',
+    )
     expect(screen.getByRole('textbox', { name: 'Refinement' })).toHaveClass('ui-field-control--sm')
   })
 
@@ -108,7 +110,9 @@ describe('Form textSuggestions field', () => {
       />,
     )
 
-    expect(screen.getByText('Refinement').closest('label')).toHaveClass('text-style-field-label-md')
+    expect(screen.getByText('Refinement').closest('label')).toHaveClass(
+      'text-style-field-label--md',
+    )
     expect(screen.getByRole('textbox', { name: 'Refinement' })).toHaveClass('ui-field-control--lg')
   })
 })

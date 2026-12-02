@@ -109,6 +109,25 @@ describe('cn', () => {
     expect(cn('text-sm', 'text-style-option--md')).toBe('text-style-option--md')
   })
 
+  it('keeps field label, hint, and supporting bases beside size modifiers', () => {
+    expect(cn('text-style-field-label', 'text-style-field-label--md')).toBe(
+      'text-style-field-label text-style-field-label--md',
+    )
+    expect(
+      cn('text-style-field-label text-style-field-label--md', 'text-style-field-label--sm'),
+    ).toBe('text-style-field-label text-style-field-label--sm')
+    expect(cn('text-style-field-hint text-style-field-hint--md', 'text-style-field-hint--sm')).toBe(
+      'text-style-field-hint text-style-field-hint--sm',
+    )
+    expect(
+      cn(
+        'text-style-field-supporting text-style-field-supporting--lg',
+        'text-style-field-supporting--md',
+      ),
+    ).toBe('text-style-field-supporting text-style-field-supporting--md')
+    expect(cn('text-sm', 'text-style-field-label--md')).toBe('text-style-field-label--md')
+  })
+
   it('keeps a score base beside its size modifier and replaces a sibling size', () => {
     expect(cn('text-style-score', 'text-style-score--sm')).toBe(
       'text-style-score text-style-score--sm',

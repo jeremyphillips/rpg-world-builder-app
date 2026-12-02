@@ -154,9 +154,20 @@ Overlay notification counts use `ui-notification-unread-badge` (not pill geometr
 
 `ui-semantic-text` is inline status copy, not a Text role. The block owns xs type and `--icon-inline`. `--{neutral|info|success|warning|destructive}` set `color` only. Neutral uses the muted foreground mix. `--emphasis-{low|medium|high}` set `font-weight` only. `info` plus `emphasis-low` sets `--semantic-info-muted` and is not its own tone. `--with-icon` is a conditional class for alignment and gap. `__icon > svg` reads `--icon-inline`. A `text-sm` utility on the element overrides font size and the icon variable. `shrink-0` on a preview-rail status line stays local layout.
 
+## Text-style BEM (field label, hint, supporting)
+
+| Layer                                           | Owns                                                        | Does not own                                                            |
+| ----------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `text-style-field-{label,hint,supporting}` base | Shared weight, color, and default line-height for that role | Flex, gap, min-height                                                   |
+| `text-style-field-*--{sm,md,lg}` modifiers      | Full font-size / line-height ladder for that size           | Layout stacks on label rows (`ui-field-label` — see initiative Phase C) |
+
+Compose **base + one size modifier** on the element (for example `text-style-field-label text-style-field-label--md`). CVAs such as `fieldLabelTypographyVariants`, `fieldHintTypographyVariants`, and `fieldSupportingTypographyVariants` emit both classes — consumers pass `size`, not hyphen-sized utility names. Hint uses `--sm` and `--md` only (`xs`/`sm` → `--sm`; `md`/`lg` → `--md`). twMerge registers each field role like `text-style-option`: a base group plus a size-modifier group. No backward-compatible aliases for deleted hyphen utilities (`text-style-field-label-md`, `text-style-field-hint-compact`, etc.).
+
+Detail tables → [typography.md](./typography.md#comfortable-field-label--hint-size-md--lg).
+
 ## Text roles
 
-`text-style-*` utilities are the Text role ladder and the field label, legend, hint, and error maps. Self-contained roles are one `@utility` each, same as `heading-style-*`. A role with a shared contract and modifiers uses BEM: `text-style-score` plus `text-style-score--{sm|md|lg}`, and `text-style-score--muted` for color; `text-style-option` plus `text-style-option--{sm|md}` for checkbox and radio group rows. Size-setting roles share the `text-style` twMerge group and conflict with font size, weight, and leading. Color-only roles (`text-style-body`, `text-style-muted`, the status tones, and `text-style-score--muted`) share `text-style-color`, which conflicts with text color only. Score and option size modifiers are their own groups so they compose with the base and replace one another. SemanticText is not a Text role: it owns emphasis weight, the icon slot, and the `--semantic-*` readability palette.
+`text-style-*` utilities are the Text role ladder and the field label, legend, hint, and error maps. Self-contained roles are one `@utility` each, same as `heading-style-*`. A role with a shared contract and modifiers uses BEM: `text-style-score` plus `text-style-score--{sm|md|lg}`, and `text-style-score--muted` for color; `text-style-option` plus `text-style-option--{sm|md}` for checkbox and radio group rows; field label, hint, and supporting use the same base + `--size` pattern (see above). Size-setting roles share the `text-style` twMerge group and conflict with font size, weight, and leading. Color-only roles (`text-style-body`, `text-style-muted`, the status tones, and `text-style-score--muted`) share `text-style-color`, which conflicts with text color only. Score, option, and field-role size modifiers are their own groups so they compose with the base and replace one another. SemanticText is not a Text role: it owns emphasis weight, the icon slot, and the `--semantic-*` readability palette.
 
 ## Popover content
 

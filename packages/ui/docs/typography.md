@@ -226,34 +226,37 @@ Legend sizes live on `:root` and are read by `text-style-field-legend` composite
 | `--text-field-section-legend`    | 20             | Top-level named group / section headers (`headingScale: 'section'`)                |
 | `--text-field-subsection-legend` | 18             | Nested named group headers (`headingScale: 'subsection'` or depth-derived default) |
 
-Named `kind: 'array'` section headers default to **field** presentation (`text-style-field-label-*` +
-`text-style-field-hint*`) via `FormSectionHeader` — not a separate array legend scale. Optional
+Named `kind: 'array'` section headers default to **field** presentation (`text-style-field-label` +
+`text-style-field-label--*` / `text-style-field-hint` + `text-style-field-hint--*`) via
+`FormSectionHeader` — not a separate array legend scale. BEM conventions →
+[semantic-control-css.md#text-style-bem-field-label-hint-supporting](./semantic-control-css.md#text-style-bem-field-label-hint-supporting).
+Optional
 `headingScale` on the array config can opt into structural section/subsection typography when needed.
 
 ### Comfortable field label + hint (`size` md / lg)
 
-| Role                         | Utility                          | px  | Weight   | Color      |
-| ---------------------------- | -------------------------------- | --- | -------- | ---------- |
-| Field label (`size` md)      | `text-style-field-label-md`      | 15  | semibold | foreground |
-| Field label (`size` lg)      | `text-style-field-label-lg`      | 16  | semibold | foreground |
-| Field hint (`size` md / lg)  | `text-style-field-hint`          | 14  | normal   | muted      |
-| Field supporting (`size` md) | `text-style-field-supporting-md` | 15  | normal   | foreground |
-| Field supporting (`size` lg) | `text-style-field-supporting-lg` | 16  | normal   | foreground |
+| Role                         | Utility                                | px  | Weight   | Color      |
+| ---------------------------- | -------------------------------------- | --- | -------- | ---------- |
+| Field label (`size` md)      | `text-style-field-label` + `--md`      | 15  | semibold | foreground |
+| Field label (`size` lg)      | `text-style-field-label` + `--lg`      | 16  | semibold | foreground |
+| Field hint (`size` md / lg)  | `text-style-field-hint` + `--md`       | 14  | normal   | muted      |
+| Field supporting (`size` md) | `text-style-field-supporting` + `--md` | 15  | normal   | foreground |
+| Field supporting (`size` lg) | `text-style-field-supporting` + `--lg` | 16  | normal   | foreground |
 
 Field-scale header hints resolve through `fieldHintTypographyVariants({ size })`, not section
 `rhythm`.
 
-### Field supporting copy (`text-style-field-supporting-*`)
+### Field supporting copy (`text-style-field-supporting` + `--*`)
 
 Label-scale **message** copy — summaries, optional-disclosure inherited lines, and custom
 `message` track content — uses the **same font-size ladder as field labels** with **normal**
 weight and **foreground** color. It is not a third size tier between label and hint.
 
-| `FieldSize` | Utility                          | px  | Weight | Color      | Component                                                  |
-| ----------- | -------------------------------- | --- | ------ | ---------- | ---------------------------------------------------------- |
-| `xs` / `sm` | `text-style-field-supporting-sm` | 13  | normal | foreground | `FieldSupportingText`, `fieldSupportingTypographyVariants` |
-| `md`        | `text-style-field-supporting-md` | 15  | normal | foreground | same                                                       |
-| `lg`        | `text-style-field-supporting-lg` | 16  | normal | foreground | same                                                       |
+| `FieldSize` | Utility       | px  | Weight | Color      | Component                                                  |
+| ----------- | ------------- | --- | ------ | ---------- | ---------------------------------------------------------- |
+| `xs` / `sm` | base + `--sm` | 13  | normal | foreground | `FieldSupportingText`, `fieldSupportingTypographyVariants` |
+| `md`        | base + `--md` | 15  | normal | foreground | same                                                       |
+| `lg`        | base + `--lg` | 16  | normal | foreground | same                                                       |
 
 **Contrast:**
 
@@ -275,9 +278,9 @@ Do not use `Text` `caption` or `supporting` for field message-track guidance —
 
 | Role                              | Utility                                           | px  | Weight   | Color      |
 | --------------------------------- | ------------------------------------------------- | --- | -------- | ---------- |
-| Field label (`size` sm / xs)      | `text-style-field-label-sm`                       | 13  | semibold | foreground |
-| Field supporting (`size` sm / xs) | `text-style-field-supporting-sm`                  | 13  | normal   | foreground |
-| Field hint (`size` sm / xs)       | `text-style-field-hint-compact`                   | 12  | normal   | muted      |
+| Field label (`size` sm / xs)      | `text-style-field-label` + `--sm`                 | 13  | semibold | foreground |
+| Field supporting (`size` sm / xs) | `text-style-field-supporting` + `--sm`            | 13  | normal   | foreground |
+| Field hint (`size` sm / xs)       | `text-style-field-hint` + `--sm`                  | 12  | normal   | muted      |
 | Section legend                    | `text-style-field-legend-compact`                 | 18  | heading  | foreground |
 | Section hint                      | `text-style-field-section-description-compact`    | 15  | normal   | muted      |
 | Subsection legend                 | `text-style-field-legend-sub-compact`             | 15  | heading  | foreground |
