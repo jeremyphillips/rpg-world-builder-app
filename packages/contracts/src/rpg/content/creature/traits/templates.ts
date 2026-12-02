@@ -58,7 +58,6 @@ export type CreatureTraitTemplate = {
   hosts: readonly CreatureTraitTemplateHost[]
   occurrence?: 'one'
   sourcePolicy?: CreatureTraitTemplateSourcePolicy
-  acquisitionGroup?: string
   senseId?: string
   configSchema: z.ZodTypeAny
   formatRules: (config: unknown, voice: TraitRulesVoice) => string
@@ -153,7 +152,6 @@ export const CREATURE_TRAIT_TEMPLATE_ENTRIES = {
     rulesetIds: [DEFAULT_SYSTEM_RULESET_ID],
     hosts: SPECIES_AND_MONSTER_HOSTS,
     occurrence: 'one',
-    acquisitionGroup: 'environment',
     configSchema: lightSensitivityConfigSchema,
     formatRules: (config, voice) =>
       formatLightSensitivityRules(lightSensitivityConfigSchema.parse(config), voice),

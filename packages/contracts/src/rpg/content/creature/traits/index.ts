@@ -1,6 +1,7 @@
 export * from './format-legendary-resistance'
 export * from './legendary-resistance.constants'
 export * from './sense-templates'
+export * from './senses-navigation-group'
 export * from './templates'
 export {
   lightSensitivityFamily,

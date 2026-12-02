@@ -8,10 +8,19 @@ import {
   standardSenseRangeValidationMessage,
 } from '../../../vocab/sense'
 import type { SenseId } from '../../../vocab/sense'
-import type { CreatureTraitGrantBody, CreatureTraitTemplate } from './templates'
+import type {
+  CreatureTraitGrantBody,
+  CreatureTraitTemplate,
+  CreatureTraitTemplateHost,
+} from './templates'
 import { traitHasForVoice, traitSubjectCap, type TraitRulesVoice } from './trait-rules-voice'
 
 export type CreatureTraitTemplateSourcePolicy = 'collapse-first' | 'emit-each'
+
+/** Shared host eligibility for every species sense trait template. */
+export const SPECIES_ONLY_SENSE_TEMPLATE_HOSTS = [
+  'species',
+] as const satisfies readonly CreatureTraitTemplateHost[]
 
 const senseTemplateConfigSchema = z.object({
   range: z
@@ -29,8 +38,7 @@ function senseTemplateEntry(senseId: SenseId): CreatureTraitTemplate & { senseId
     label,
     description: '',
     rulesetIds: [DEFAULT_SYSTEM_RULESET_ID],
-    hosts: ['species'],
-    acquisitionGroup: 'senses',
+    hosts: SPECIES_ONLY_SENSE_TEMPLATE_HOSTS,
     sourcePolicy: 'emit-each',
     senseId,
     configSchema: senseTemplateConfigSchema,

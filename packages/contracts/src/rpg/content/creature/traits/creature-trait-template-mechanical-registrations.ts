@@ -8,11 +8,13 @@ import { CREATURE_TRAIT_TEMPLATE_ENTRIES, type CreatureTraitTemplateId } from '.
 const lightSensitivityDraftSchema = lightSensitivityConfigSchema
 const lightSensitivityPublishSchema = lightSensitivityConfigSchema
 
+const lightSensitivityTemplate = CREATURE_TRAIT_TEMPLATE_ENTRIES['light-sensitivity']
+
 export const lightSensitivityTemplateDefinition = createMechanicalDefinition({
   namespace: 'creature-trait',
   id: 'light-sensitivity',
   label: 'Light Sensitivity',
-  hosts: ['species', 'monster'],
+  hosts: lightSensitivityTemplate.hosts,
   schemas: {
     publishSchema: lightSensitivityPublishSchema,
     draftSchema: lightSensitivityDraftSchema,
