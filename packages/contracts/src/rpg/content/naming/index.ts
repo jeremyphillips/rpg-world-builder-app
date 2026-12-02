@@ -31,3 +31,8 @@ export {
   readRegisteredIdentity,
   type RegisteredIdentityResolution,
 } from '../preset-family/read-registered-identity'
+export {
+  contentRowUnnamedTitle,
+  projectContentRowDisplayTitle,
+  type ProjectContentRowDisplayTitleInput,
+} from './project-content-row-display-title'

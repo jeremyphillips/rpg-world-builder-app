@@ -44,6 +44,13 @@ export {
   SPECIAL_ACTION_RULES_TEXT_MESSAGE,
   monsterRichTextIsEmpty,
 } from './save-refinements'
+export {
+  CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE,
+  CONTENT_CUSTOM_ACQUISITION_DESCRIPTION,
+  CONTENT_CUSTOM_ACQUISITION_FEATURE_TITLE,
+  CONTENT_CUSTOM_ACQUISITION_TRAIT_TITLE,
+  MONSTER_SPECIAL_KIND_ACQUISITION_TITLE,
+} from './custom-acquisition-copy'
 export { refineMonsterActionShape } from './shape-refinements'
 export {
   acquisitionStateForItem,

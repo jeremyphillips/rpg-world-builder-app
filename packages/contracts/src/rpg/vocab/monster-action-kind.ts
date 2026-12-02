@@ -63,6 +63,7 @@ export const MONSTER_ACTION_KIND_ENTRIES = {
     description: 'Changes among the creature’s alternate forms. The description is generated.',
   },
   special: {
+    // terminology-0: user-facing kind label becomes Custom; schema key renames to `custom`.
     label: 'Special',
     description: 'A named special action described in prose.',
   },

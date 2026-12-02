@@ -2,28 +2,38 @@
 
 List rows and detail headers share one resolved object. Domain editors supply classification. They do not assemble the caption.
 
-## Facts
+## Slot semantics (locked)
 
-| Property       | Owner                                            | Meaning                                                                                                                                       |
-| -------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `provenance`   | Shared resolver                                  | `system` only when the row id was on a system entity at editor open. Otherwise `homebrew`.                                                    |
-| `persistence`  | Shared resolver                                  | `persisted` when the row id is on the latest saved entity. Otherwise `new`.                                                                   |
-| `kindLabel`    | Domain `resolveListMeta` or legacy `mapListItem` | What the row is, such as "Natural weapon". Monster legendary rows use action kind (`getMonsterActionKindLabel`), not acquisition-menu labels. |
-| `summary`      | Domain `mapListItem`                             | Optional list phrase when it differs from the kind. Detail still uses `kindLabel`.                                                            |
-| `sectionLabel` | The editor for that array                        | Where it sits, such as "Actions". Shown on the detail caption only.                                                                           |
-| `eyebrow`      | Domain `mapListItem`                             | Leading list label, such as "Level 1". It stays above the title.                                                                              |
-| `sourceName`   | Derived at render                                | Original name while a custom name is stored. It is not saved again and is not a kind label.                                                   |
+Each property is a **domain fact** or **derived presentation token**, never a consumer-built full caption.
+
+| Property                     | Semantic purpose                                                                                                                                | Who sets                                                | List                         | Detail                                        |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------- | --------------------------------------------- |
+| `kindLabel`                  | Domain kind classification (`Custom`, `Natural weapon`, `ASI`, …)                                                                               | Domain `resolveListMeta` via vocab getters              | Yes                          | Yes                                           |
+| `eyebrow`                    | Leading **placement/progression** label only (e.g. `Level N`). Not package stats, not dirty cues.                                               | Domain                                                  | Own line above title         | Caption segment                               |
+| `summary`                    | Optional **secondary domain fact** that is not a kind (package compact stats, form size list). **Appends after `kindLabel`**; never replaces it | Domain                                                  | Yes                          | Yes                                           |
+| `sectionLabel`               | Action (or analogous) **section** when the editor is multi-section                                                                              | Architecture from list `groups`, not free consumer copy | **Never**                    | **Only if** the panel renders multiple groups |
+| `provenance` / `persistence` | Resolver facts                                                                                                                                  | Shared row meta                                         | Persistence → `Unsaved` only | Same                                          |
 
 `mapListItem` cannot set provenance or persistence.
 
+### `sourceName` (detail-only, not on `MasterDetailItemMeta`)
+
+Prior derived/default name while an **override** is stored. Passed into `joinMasterDetailCaption` at render time. Set only when `identity.source === 'override'`, `identityStatus.status === 'resolved'`, and the string is the resolved `defaultName`. Must **not** surface unresolved labels, pending empty defaults, System, Homebrew, or Unsaved. Unresolved/pending belong to identity status / validation chrome, not caption provenance.
+
+### Precomposed fragments
+
+Consumers may format **one** atomic domain fact (e.g. `joinInlineMetadata(['3 items', '10 gp'])` as the package `summary` value). They must not assemble kind + section + unsaved. The joiner owns separators and ordering.
+
 Structured facing hosts (`facing` on `FormEmbeddedMasterDetailEditor`) require `rowTitle` plus
 optional `resolveListMeta` for eyebrows and kind labels. Row display titles come from
-`resolveMasterDetailRowTitle`, not `mapListItem`. See
-[feature-authoring-architecture.md](../../../docs/feature-authoring-architecture.md).
+`resolveMasterDetailRowTitle`, migrating to `projectContentRowDisplayTitle` in `@rpg/contracts`.
+See [feature-authoring-architecture.md](../../../docs/feature-authoring-architecture.md).
 
 ## Unsaved
 
 `Unsaved` means the row has not been persisted. It is not form dirtiness and not an unpublished draft. A saved homebrew draft stays `persisted`. A local subclass id (`draft-…`) is `new`. Editing, reordering, or selecting a row does not change persistence. Duplicating a row creates a new id, so the copy is `new` until save.
+
+**Provenance is hidden in captions.** System and Homebrew never appear in list or detail captions. `Unsaved` is the only persistence token shown, and only when `persistence: 'new'`.
 
 ## Baselines
 
@@ -39,11 +49,18 @@ Reload limitation: a homebrew row saved onto a system creature in an earlier ses
 
 `joinMasterDetailCaption` chooses what to show. Omitting a fact does not change it. Separators are omitted for empty parts. Typography stays the caption style. Badges are not used.
 
-- List: `summary` when the domain set one, otherwise kind, then `Unsaved` when new. With no kind: `Unsaved` when new, otherwise System or Homebrew.
-- Detail: derived source name, eyebrow, kind, section, then the same token. The eyebrow stays a separate line in the list.
-- Provenance is hidden when a kind label or `Unsaved` is already shown.
+### Join order (target contract — summary-0 implements behavior)
 
-A new Bite is `Natural weapon · Unsaved` in the list and `Natural weapon · Actions · Unsaved` in the detail. After it is renamed, the detail can lead with the derived name: `Bite · Natural weapon · Actions · Unsaved`. A saved custom trait is `Homebrew`. A system-origin trait is `System`.
+- **List caption:** `kindLabel`, `summary?`, `Unsaved?`
+- **Detail caption:** `sourceName?`, `eyebrow?`, `kindLabel?`, `summary?`, `sectionLabel?`, `Unsaved?`
+
+When `summary` is present it follows `kindLabel` on **both** surfaces; list does not substitute `summary` for kind. Omit empty segments and omit the caption region when no segments remain.
+
+Current implementation may still differ until summary-0 lands; this document is the locked contract.
+
+### Examples
+
+A new Bite is `Natural weapon · Unsaved` in the list and `Natural weapon · Actions · Unsaved` in the detail (when multi-section). After it is renamed, the detail can lead with the derived name: `Bite · Natural weapon · Actions · Unsaved`. Monster **custom** actions (schema kind `special` until terminology-0): acquisition **Custom action**; incomplete title **Unnamed Action**; nav caption `Custom · Unsaved`; detail `Custom · Actions · Unsaved`.
 
 For a new row kind, supply its title policy and classify the row with
 `resolveListMeta`. Keep persisted domain ids for saved-row metadata and use the live
