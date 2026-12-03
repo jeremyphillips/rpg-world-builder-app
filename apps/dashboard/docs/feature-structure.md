@@ -4,6 +4,11 @@ Canonical layout for every top-level folder under `src/features/`. This doc is
 the agent entry point for **all** feature dirs; deep dives live in linked docs
 below.
 
+Cross-cutting placement principles (decision model, move vs extract, crowding) →
+[directory-organization.md](../../../docs/directory-organization.md).
+Verification companions →
+[verification-artifacts.md](../../../docs/verification-artifacts.md).
+
 ## Feature root
 
 Each feature owns its UI, state, and data access in one ESLint boundary
@@ -30,14 +35,14 @@ enforcement and shared `src/` imports →
 
 ## Folder responsibilities
 
-| Folder        | Responsibility                                                  |
-| ------------- | --------------------------------------------------------------- |
-| `routes/`     | Route-level screens mounted in the app router                   |
-| `components/` | Feature UI — co-located `*.stories.tsx` / `*.test.tsx`          |
-| `hooks/`      | React hooks; TanStack Query pairs with `api/`                   |
-| `api/`        | Same-origin API wrappers (`fetch('/api/...')`); no UI           |
-| `domain/`     | Optional pure logic, framework-agnostic                         |
-| `lib/`        | Non-route helpers — see [lib concern index](#lib-concern-index) |
+| Folder        | Responsibility                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| `routes/`     | Route-level screens mounted in the app router                                                       |
+| `components/` | Feature UI — stories/tests per [verification-artifacts.md](../../../docs/verification-artifacts.md) |
+| `hooks/`      | React hooks; TanStack Query pairs with `api/`                                                       |
+| `api/`        | Same-origin API wrappers (`fetch('/api/...')`); no UI                                               |
+| `domain/`     | Optional pure logic, framework-agnostic                                                             |
+| `lib/`        | Non-route helpers — see [lib concern index](#lib-concern-index)                                     |
 
 ### `routes/`
 
@@ -68,8 +73,11 @@ boundary here.
 Optional `*.variants.ts` / `*.css` for shared feature chrome — when and how →
 [feature-conventions § Styling](./feature-conventions.md#styling).
 
-Every component gets co-located `*.stories.tsx` (CSF3); logic-bearing or
-interactive components also get `*.test.tsx`.
+Every component gets a `*.stories.tsx` (CSF3); logic-bearing or interactive
+components also get a `*.test.tsx`. Default placement is nested `__tests__/` /
+`__stories__/` beside the production owner — see
+[verification-artifacts.md](../../../docs/verification-artifacts.md). Basenames
+still match the production module.
 
 A dashboard `.tsx` file that exports a component exports only components.
 Hooks and helpers belong in a sibling `.ts` file. Fast Refresh cannot update
@@ -99,13 +107,13 @@ components only (see above).
 has **3+ related files** (e.g. `classes/lib/subclasses/`,
 `campaign/lib/rules/character-configuration/`).
 
-| Concern                   | Pattern                                                                                 | Deep dive                                                                           |
-| ------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Schema-driven forms       | `*-form-def`, `*-form-fields`, `*-form-values`, `*-form-labels`                         | [form-lib-conventions.md](./form-lib-conventions.md)                                |
-| Detail/list UI data       | `*-stat-rows.ts`, `*-display.ts`, `*-overview-columns.tsx` (co-located `*.stories.tsx`) | [feature-conventions.md](./feature-conventions.md#content-catalog-ui)               |
-| Navigation / storage keys | Plain names (`*-routes.ts`, `*-storage.ts`)                                             | Feature README; AppShell sidebar → [sidebar-navigation.md](./sidebar-navigation.md) |
-| Registries                | `*-registry.ts`                                                                         | `homebrew/lib/hub/*-registry.ts`; see [vocabulary.md](../../../docs/vocabulary.md)  |
-| Cross-type shared helpers | Parent `content/lib/` — concern subfolders below                                        | [content/README.md § `lib/`](../src/features/content/README.md)                     |
+| Concern                   | Pattern                                                                                                                                                 | Deep dive                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Schema-driven forms       | `*-form-def`, `*-form-fields`, `*-form-values`, `*-form-labels`                                                                                         | [form-lib-conventions.md](./form-lib-conventions.md)                                |
+| Detail/list UI data       | `*-stat-rows.ts`, `*-display.ts`, `*-overview-columns.tsx` (+ `*.stories.tsx` per [verification-artifacts.md](../../../docs/verification-artifacts.md)) | [feature-conventions.md](./feature-conventions.md#content-catalog-ui)               |
+| Navigation / storage keys | Plain names (`*-routes.ts`, `*-storage.ts`)                                                                                                             | Feature README; AppShell sidebar → [sidebar-navigation.md](./sidebar-navigation.md) |
+| Registries                | `*-registry.ts`                                                                                                                                         | `homebrew/lib/hub/*-registry.ts`; see [vocabulary.md](../../../docs/vocabulary.md)  |
+| Cross-type shared helpers | Parent `content/lib/` — concern subfolders below                                                                                                        | [content/README.md § `lib/`](../src/features/content/README.md)                     |
 
 **Display registry rule:** when an entity appears on multiple display surfaces (detail route, builder sheet, overview table, etc.), labels and formatted display view models should originate from that entity's `*-display.ts` module. Avoid defining stat labels, summary labels, or repeated metadata formatting inside routes, cards, sheets, or preview components.
 

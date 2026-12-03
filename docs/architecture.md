@@ -10,7 +10,7 @@ README and `docs/`.
 apps/
   public/      # Next.js (App Router): landing + login/signup   -> served at /
   dashboard/   # Vite + React SPA: authenticated DM workspace    -> served at /app
-               # Storybook (:6007) for co-located composition stories
+               # Storybook (:6007) for composition stories (see verification-artifacts.md)
   bench/       # Vite + React SPA: Dev Bench workbench            -> served at /bench
   api/         # Express 5 + Mongoose: auth + domain API          -> served at /api
 packages/
@@ -203,9 +203,12 @@ Package layout → [apps/api/src/realtime/README.md](../apps/api/src/realtime/RE
 Each app organizes code under `src/features/<feature>/` with a public `index.ts`
 barrel. An ESLint boundary rule (`@rpg/config/eslint/base`) forbids importing
 another feature's internals — cross-feature imports must go through its
-`index.ts`. The dashboard's domain feature slots are documented in
-[apps/dashboard/docs/feature-conventions.md](../apps/dashboard/docs/feature-conventions.md).
-Card, row, and entity surface selection starts at
+`index.ts`. Cross-cutting directory principles →
+[directory-organization.md](./directory-organization.md). The dashboard's domain
+feature slots are documented in
+[apps/dashboard/docs/feature-conventions.md](../apps/dashboard/docs/feature-conventions.md)
+and [feature-structure.md](../apps/dashboard/docs/feature-structure.md). Card,
+row, and entity surface selection starts at
 [apps/dashboard/docs/card-guide.md](../apps/dashboard/docs/card-guide.md).
 
 ## Build & tooling

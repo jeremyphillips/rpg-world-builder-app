@@ -5,6 +5,11 @@ five layers with **downward** imports (see dependency rules below). The root
 barrel (`src/index.ts`) re-exports `shared/` plus everything under `rpg/` so
 existing `import { … } from '@rpg/contracts'` usage stays unchanged.
 
+Cross-cutting directory principles →
+[directory-organization.md](../../../docs/directory-organization.md).
+Test placement →
+[verification-artifacts.md](../../../docs/verification-artifacts.md).
+
 **Dev Bench** (`dev-bench/`) is isolated for the local workbench product — import
 `@rpg/contracts/dev-bench` explicitly. **Name generator** (`name-generator/`) is
 isolated experimental naming contracts — import `@rpg/contracts/name-generator`
@@ -158,7 +163,7 @@ primitives/
     level-messages.ts
     level-range-table.ts
     level-range-table-authoring.ts
-    (+ co-located *.test.ts)
+    (+ *.test.ts — nested __tests__/ by default; see docs/verification-artifacts.md)
 
   usage/                         # mini-package
     catalog-usage-reference.ts
@@ -183,7 +188,7 @@ primitives/
   standard-array.ts  standard-array-messages.ts
   authored-content.ts  versioned-template.ts  ruleset.ts
   prose.ts  number-format.ts  format-slug.ts  same-string-set.ts
-  (+ co-located *.test.ts for root modules)
+  (+ *.test.ts for root modules — nested __tests__/ by default; see docs/verification-artifacts.md)
 ```
 
 #### System ruleset identity (`primitives/ruleset.ts`)
@@ -670,6 +675,7 @@ Effect resolution documentation (shared framework + spell adapter):
 1. Pick the layer (table above).
 2. Add a focused module with Zod schemas; derive types with `z.infer`.
 3. Re-export from the layer's `index.ts` (root barrel picks it up automatically).
-4. Add a co-located `*.test.ts` for validation behavior.
+4. Add a `*.test.ts` for validation behavior (nested `__tests__/` by default —
+   [verification-artifacts.md](../../../docs/verification-artifacts.md)).
 
 For catalog content types, follow [docs/content-types.md](../../../docs/content-types.md).

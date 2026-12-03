@@ -128,15 +128,14 @@ detail/
   metadata/   # stat rows — not collection grammar
 ```
 
-### Artifact subfolder pilot (DetailCollection only)
+### Verification companions
 
-`DetailCollection` is piloting artifact subfolders under `collection/{panel,group,row-list}/`.
-Runtime companions (`*.tsx`, `*.variants.ts`, …) stay directly visible beside their
-semantic owner. Tests and stories move into `__tests__/` and `__stories__/` so the production
-hierarchy is easier to scan at a glance.
+Under `collection/{panel,group,row-list}/`, runtime companions (`*.tsx`,
+`*.variants.ts`, …) stay beside their semantic owner. Tests and stories live in
+`__tests__/` and `__stories__/` so the production hierarchy stays scannable.
 
-This is currently a **DetailCollection-local** convention. Do not copy it elsewhere without
-evaluating the pilot — global feature-structure docs are unchanged.
+This matches the repository convention —
+[verification-artifacts.md](../../../../../../../docs/verification-artifacts.md).
 
 ## Admission
 

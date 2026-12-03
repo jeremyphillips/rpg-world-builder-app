@@ -297,9 +297,9 @@ That layout is in place. The identity inventory in this register does not
 move with those files. The file map is the
 [creature form-slot plan](../../../.cursor/plans/creature_form_slot_architecture_f1b1d1f5.plan.md).
 
-Co-located stories and component tests move with the module
-(`attack-preview.slot.stories.tsx` beside `attack-preview.slot.tsx`). Dashboard
-modules do not use a `.client` suffix or `'use client'`.
+Stories and component tests move with the module under nested `__stories__/` /
+`__tests__/` by default ([verification-artifacts.md](../../../docs/verification-artifacts.md)).
+Dashboard modules do not use a `.client` suffix or `'use client'`.
 
 ## Ownership
 

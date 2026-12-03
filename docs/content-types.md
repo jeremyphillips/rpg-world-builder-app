@@ -464,7 +464,8 @@ re-exports the content layer automatically):
 export * from './<type>'
 ```
 
-Add a co-located `<type>.test.ts` covering:
+Add a `<type>.test.ts` covering (nested `__tests__/` by default —
+[verification-artifacts.md](./verification-artifacts.md)):
 
 - A well-formed system record parses correctly.
 - A homebrew record (with `campaignId`) parses correctly.
@@ -618,8 +619,9 @@ Rules:
 - **Descriptions** are reference vocabulary, not fields on catalog records. Per-item
   prose that varies (e.g. a weapon's `specialRules` for the `special` property)
   stays on the entity schema.
-- Add a co-located test asserting every enum member has a non-empty `label` and
-  `description`, and that `Object.keys(ENTRIES)` matches the derived id tuple.
+- Add a companion test asserting every enum member has a non-empty `label` and
+  `description`, and that `Object.keys(ENTRIES)` matches the derived id tuple
+  (placement → [verification-artifacts.md](./verification-artifacts.md)).
 
 #### Display names only (`NAME_MAP`)
 
@@ -890,7 +892,8 @@ export function <camelPlural>Columns(campaignId: string) {
 export const <camelPlural>Filters = buildContentFilters(TYPE_SPECIFIC_FILTERS)
 ```
 
-Add co-located `*.stories.tsx` (CSF3, `title: 'Content/<TypeName>s/<TypeName>sOverviewColumns'`).
+Add `*.stories.tsx` (CSF3, `title: 'Content/<TypeName>s/<TypeName>sOverviewColumns'`) —
+nested `__stories__/` by default ([verification-artifacts.md](./verification-artifacts.md)).
 
 ### 11. Overview route (`routes/<kebab-plural>-overview.tsx`)
 
@@ -909,7 +912,8 @@ Follow the `ClassDetail` pattern:
 - Use `ContentDetailLayout` (`statRows` or `metadata`, `descriptionContent`, `children`) — it renders `PageShell width="wide"` by default. Wide tables and sections belong in the layout body as `ContentDetailSection` panels. See [feature-conventions.md](../apps/dashboard/docs/feature-conventions.md).
 - Edit link targets `ROUTES.content.<camelPlural>.edit(campaignId, itemId)`.
 
-Add co-located `*.stories.tsx` (CSF3, `title: 'Content/<TypeName>Detail'`).
+Add `*.stories.tsx` (CSF3, `title: 'Content/<TypeName>Detail'`) — nested
+`__stories__/` by default ([verification-artifacts.md](./verification-artifacts.md)).
 
 ### 13. Sub-area barrel (`index.ts`)
 

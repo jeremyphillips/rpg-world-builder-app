@@ -350,8 +350,10 @@ index.ts            # barrel re-export
    `<name>.client.tsx` and add `'use client'` at the top so Next.js RSC works; a
    non-interactive (server) component is `<name>.tsx` with no directive.
 3. Re-export it from `src/index.ts`.
-4. Add a co-located `<name>.stories.tsx` for **every** component (CSF3), and a
-   co-located `<name>.test.tsx` for logic-bearing or interactive components. Every
+4. Add a `<name>.stories.tsx` for **every** component (CSF3), and a
+   `<name>.test.tsx` for logic-bearing or interactive components. Default
+   placement is nested `__tests__/` / `__stories__/` — see
+   [verification-artifacts.md](../../docs/verification-artifacts.md). Every
    UI/interactive component must pass Vitest axe (CI-only via `itAxe` /
    `expectNoAxeViolations`; local `FORCE_AXE=1` to opt in), Storybook
    axe-playwright on PRs, and no `eslint-plugin-jsx-a11y` violations (target

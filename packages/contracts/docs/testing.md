@@ -47,10 +47,10 @@ Keep matrices in dedicated `*-validation.test.ts` files only — not mixed into 
 
 ## File naming
 
-| Pattern                       | Use                                      |
-| ----------------------------- | ---------------------------------------- |
-| `{module}.test.ts`            | Default co-located schema/resolver tests |
-| `{module}-validation.test.ts` | Cross-field `it.each` matrices only      |
+| Pattern                       | Use                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `{module}.test.ts`            | Default schema/resolver tests (nested `__tests__/` by default — [verification-artifacts.md](../../../docs/verification-artifacts.md)) |
+| `{module}-validation.test.ts` | Cross-field `it.each` matrices only                                                                                                   |
 
 ## Scripts
 
