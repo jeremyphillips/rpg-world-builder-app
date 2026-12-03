@@ -10,7 +10,7 @@ import {
   monsterActionDraftSchema,
   monsterActionSchema,
 } from '../../monster'
-import { MONSTER_TEST_INPUT } from '../../monster/test-fixtures'
+import { MONSTER_TEST_INPUT } from '../../monster/__tests__/fixtures/test-fixtures'
 import { SPECIAL_ACTION_RULES_TEXT_MESSAGE } from '../../monster/action/refinements/save-refinements'
 import { CONTENT_TRAIT_KINDS, contentTraitKindSchema } from '../grants/grants'
 import {

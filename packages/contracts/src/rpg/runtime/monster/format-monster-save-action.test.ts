@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { monsterActionSchema } from '../../content/monster/action/index'
-import { CONE_AREA } from '../../content/monster/test-fixtures'
+import { CONE_AREA } from '../../content/monster/__tests__/fixtures/test-fixtures'
 import { appendMonsterActionSupplementalText } from './monster-action-supplemental-prose'
 import {
   BREATH_MECHANICAL_CLAUSE_MARKERS,

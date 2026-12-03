@@ -5,7 +5,7 @@ import {
   PROTECTIVE_MAGIC_REACTION,
   SHIELD_CONDITION_REACTION,
   monsterFixtureSpellLookup,
-} from '../../content/monster/test-fixtures'
+} from '../../content/monster/__tests__/fixtures/test-fixtures'
 import { resolveMonsterReactionTrigger } from './reaction-trigger'
 
 const spellsById = monsterFixtureSpellLookup()

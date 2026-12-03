@@ -87,8 +87,8 @@
       "default": "./src/name-generator/test-fixtures.ts"
     },
     "./monster/test-fixtures": {
-      "types": "./src/rpg/content/monster/test-fixtures.ts",
-      "default": "./src/rpg/content/monster/test-fixtures.ts"
+      "types": "./src/rpg/content/monster/__tests__/fixtures/test-fixtures.ts",
+      "default": "./src/rpg/content/monster/__tests__/fixtures/test-fixtures.ts"
     }
   },
   "scripts": {

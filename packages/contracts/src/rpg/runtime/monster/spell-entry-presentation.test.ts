@@ -8,7 +8,7 @@ import {
   SHORT_REST_ACTION,
   SPELLCASTING_ACTION,
   monsterFixtureSpellLookup,
-} from '../../content/monster/test-fixtures'
+} from '../../content/monster/__tests__/fixtures/test-fixtures'
 import {
   formatMonsterLimitedUseHeading,
   formatMonsterSpellEntry,

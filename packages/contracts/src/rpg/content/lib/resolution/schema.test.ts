@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { monsterActionDraftSchema, monsterActionSchema } from '../../monster/action/index'
 import { BURNING_HANDS_RESOLUTION, CURE_WOUNDS_RESOLUTION } from '../../spell/resolution/fixtures'
-import { CONE_AREA } from '../../monster/test-fixtures'
+import { CONE_AREA } from '../../monster/__tests__/fixtures/test-fixtures'
 import { RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID, effectResolutionSchema } from './schema'
 
 const PUBLISH_SAVE_METHOD_DC = { kind: 'fixed', dc: 15 } as const

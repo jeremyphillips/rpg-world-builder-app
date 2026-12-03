@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import type { MonsterAction, MonsterBonusAction } from '../../content/monster/action/index'
 import { createMonsterInputSchema } from '../../content/monster'
-import { MONSTER_TEST_BODY, issueMessages } from '../../content/monster/test-fixtures'
+import {
+  MONSTER_TEST_BODY,
+  issueMessages,
+} from '../../content/monster/__tests__/fixtures/test-fixtures'
 
 import { formatMonsterMultiattackResult } from './format-monster-multiattack'
 import {

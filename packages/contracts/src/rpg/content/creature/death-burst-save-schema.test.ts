@@ -10,7 +10,7 @@ import {
 import { compileOverlayPolicy } from '../lib/system-overlay/compile-policy'
 import { collectSchemaCollections } from '../lib/system-overlay/schema-tree'
 import { registerSaveMechanicalDescriptors } from '../lib/resolution/save-mechanical-descriptors-registration'
-import { MONSTER_TEST_BODY } from '../monster/test-fixtures'
+import { MONSTER_TEST_BODY } from '../monster/__tests__/fixtures/test-fixtures'
 
 import { defaultCreatureTraitPresetConfig } from './default-creature-trait-preset-config'
 import { deathBurstDraftSchema, deathBurstSchema } from './trait-preset-config-schemas'

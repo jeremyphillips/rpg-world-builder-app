@@ -5,7 +5,7 @@ import '../mechanical-definition-registrations'
 import { contentTraitSchema } from '../lib/grants/grants'
 import { monsterPresetTraitSchema } from './trait-preset-schema'
 import { createMonsterInputSchema } from '../monster'
-import { MONSTER_TEST_BODY } from '../monster/test-fixtures'
+import { MONSTER_TEST_BODY } from '../monster/__tests__/fixtures/test-fixtures'
 import {
   resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,
