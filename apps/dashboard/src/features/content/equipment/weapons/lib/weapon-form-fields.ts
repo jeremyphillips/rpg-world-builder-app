@@ -27,7 +27,7 @@ import { buildActiveWeaponPropertyFieldOptions, vocabularyFieldLabel } from '@/f
 
 import { labelsFromEntries } from '../../lib/equipment-form-field-helpers'
 import { weaponAttackRangeGroup } from '../../../lib/forms/fields/weapon-attack-range-form-fields'
-import { damageFieldGroup } from '../../../lib/forms/mechanics/damage-field-group'
+import { damageFieldGroup } from '../../../lib/forms/mechanics/effects/damage-field-group'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 
 const weaponCategoryOptions = toOptions(

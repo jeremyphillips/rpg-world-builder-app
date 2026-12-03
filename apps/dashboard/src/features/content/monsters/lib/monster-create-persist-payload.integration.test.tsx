@@ -13,7 +13,7 @@ import { TabbedForm, collectTabbedFormResolverItems, FormUiProvider } from '@rpg
 import { makeContentFormCtx, TEST_CAMPAIGN_ID } from '../../lib/fixtures/content-form-ctx'
 import { augmentTabsWithHoistedName } from '../../lib/forms/shells/layout/content-schema-form-tabs.lib'
 import { ContentFormWriteGateProvider } from '../../lib/forms/shells/layout/content-form-write-gate'
-import { prepareSerializedContentFormWrite } from '../../lib/forms/submit/prepare-serialized-content-form-write.lib'
+import { prepareSerializedContentFormWrite } from '../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
 import { useContentFormSubmit } from '../../lib/forms/shells/submit/content-form-submit'
 import { buildMonsterTabs } from './monster-form-fields'
 import { monsterFormDef } from './monster-form-def'

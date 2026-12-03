@@ -14,7 +14,7 @@ import {
 } from '@rpg/ui/form'
 import { describe, expect, it } from 'vitest'
 
-import { AREA_GEOMETRY_FORM_NONE } from '../../../lib/forms/fields/area-geometry-form-fields'
+import { AREA_GEOMETRY_FORM_NONE } from '../../../lib/forms/fields/resolution/area-geometry-form-fields'
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 import { pickEquipment, pickMonster } from '@/test/fixtures/pick'
 
@@ -29,7 +29,7 @@ import {
   monsterActionSectionMoveAllowed,
 } from './monster-action-kind'
 import { monsterActionDetailFields } from './detail-fields/monster-action-detail-fields'
-import { attackOnHitFormFields } from '../../../lib/forms/mechanics/attack-on-hit-form-fields'
+import { attackOnHitFormFields } from '../../../lib/forms/mechanics/effects/attack-on-hit-form-fields'
 import type { MonsterActionDraftRow } from './monster-action-presets'
 import { createMonsterRowId } from '../monster-row-id'
 import {

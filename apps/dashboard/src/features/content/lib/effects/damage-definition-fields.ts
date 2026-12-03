@@ -1,7 +1,7 @@
 import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
-import { damageFieldGroup } from '../forms/mechanics/damage-field-group'
+import { damageFieldGroup } from '../forms/mechanics/effects/damage-field-group'
 
 /**
  * Canonical damage definition editor. On-hit rows and save owner rows share this group.

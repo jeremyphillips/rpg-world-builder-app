@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildIdentityPreparedWrite } from '../../lib/forms/submit/content-prepared-write.types'
-import { mapWireIssuesToAuthoring } from '../../lib/forms/submit/map-wire-issues-to-authoring.lib'
+import { buildIdentityPreparedWrite } from '../../lib/forms/shells/submit/pipeline/content-prepared-write.types'
+import { mapWireIssuesToAuthoring } from '../../lib/forms/shells/submit/pipeline/map-wire-issues-to-authoring.lib'
 
 /**
  * System overlay updates serialize an intent envelope, not a full monster input shape.

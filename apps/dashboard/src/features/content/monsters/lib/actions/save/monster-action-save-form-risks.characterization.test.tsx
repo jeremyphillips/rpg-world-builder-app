@@ -14,11 +14,11 @@ import {
   planLinkedEffectRemove,
   resolutionEffectIdSchema,
 } from '@rpg/contracts'
-import { SHARED_OUTCOME_ADD_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
+import { SHARED_OUTCOME_ADD_LABEL } from '../../../../lib/forms/mechanics/save-authoring/failed-or-success-save-authoring-copy'
 import {
   REPEAT_SAVE_ADD_LABEL,
   REPEAT_SAVE_REMOVE_LABEL,
-} from '../../../../lib/forms/mechanics/repeat-save-authoring-copy'
+} from '../../../../lib/forms/mechanics/save-authoring/repeat-save-authoring-copy'
 import { FormItems, getArrayFieldMutators } from '@rpg/ui/form'
 import {
   FormProvider,
@@ -32,13 +32,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../../lib/forms/mechanics/saving-throw-field-copy'
+import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../../lib/forms/mechanics/save-authoring/saving-throw-field-copy'
 import { getSaveMethodDcSourceKindLabel } from '@rpg/contracts'
 
 import { MONSTER_SAVE_DC_PROFICIENCY_LABEL } from '../../monster-form-labels'
 
 const MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL = getSaveMethodDcSourceKindLabel('ability')
-import { SHARED_OUTCOME_RULES_TEXT_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
+import { SHARED_OUTCOME_RULES_TEXT_LABEL } from '../../../../lib/forms/mechanics/save-authoring/failed-or-success-save-authoring-copy'
 import { monsterFormTestValues } from '../../monster-form-test-values'
 import type { MonsterFormValues } from '../../monster-form-values'
 import {

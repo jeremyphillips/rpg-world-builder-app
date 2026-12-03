@@ -38,7 +38,7 @@ import {
 } from '@rpg/contracts'
 import { INLINE_METADATA_SEPARATOR } from '@rpg/contracts/primitives'
 
-import { limitedUseFromForm } from '../limited-use/limited-use-form.lib'
+import { limitedUseFromForm } from '../mechanics/effects/limited-use/limited-use-form.lib'
 
 import { formatCompactMetadataList } from './grant-compact-metadata.lib'
 import { equipmentGrantSummary } from './equipment/equipment-grant-form-values'

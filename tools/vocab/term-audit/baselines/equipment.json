@@ -10953,7 +10953,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "apps/dashboard/src/features/content/lib/forms/mechanics/roll-form-values.ts",
+      "path": "apps/dashboard/src/features/content/lib/forms/mechanics/effects/roll-form-values.ts",
       "line": 8,
       "column": 1,
       "context": "comment",

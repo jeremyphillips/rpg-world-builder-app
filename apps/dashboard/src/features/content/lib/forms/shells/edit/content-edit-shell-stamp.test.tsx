@@ -112,7 +112,7 @@ const prepareWriteMock = vi.hoisted(() =>
   ),
 )
 
-vi.mock('../../submit/prepare-serialized-content-form-write.lib', () => ({
+vi.mock('../submit/pipeline/prepare-serialized-content-form-write.lib', () => ({
   prepareSerializedContentFormWrite: (input: unknown) => prepareWriteMock(input),
 }))
 

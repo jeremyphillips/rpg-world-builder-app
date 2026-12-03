@@ -19,7 +19,7 @@ import {
 } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { damageFieldGroup } from '../../../../lib/forms/mechanics/damage-field-group'
+import { damageFieldGroup } from '../../../../lib/forms/mechanics/effects/damage-field-group'
 import {
   ATTACK_RANGE_LONG_FIELD_LABEL,
   ATTACK_RANGE_NORMAL_FIELD_LABEL,
@@ -44,9 +44,9 @@ import {
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
-import { abilityCalculationFields } from '../../../../lib/forms/mechanics/ability-calculation-fields'
+import { abilityCalculationFields } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/ability-calculation-fields'
 import { MonsterActionRechargeField } from '../../../components/form/actions/shared/recharge.slot'
-import { attackOnHitFormFields } from '../../../../lib/forms/mechanics/attack-on-hit-form-fields'
+import { attackOnHitFormFields } from '../../../../lib/forms/mechanics/effects/attack-on-hit-form-fields'
 import { monsterActionLimitedUseFields } from '../monster-action-limited-use-fields'
 import { monsterSpellComponentRequirementsField } from '../spell/monster-spell-component-form-fields'
 import { monsterWeaponDamageOverrideField } from '../weapon/monster-weapon-damage-override'

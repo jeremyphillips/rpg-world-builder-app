@@ -8,8 +8,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
-import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../lib/forms/mechanics/saving-throw-field-copy'
-import { SPELLCASTING_ABILITY_FIELD_LABEL } from '../../../lib/forms/mechanics/spellcasting-ability-field-copy'
+import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../lib/forms/mechanics/save-authoring/saving-throw-field-copy'
+import { SPELLCASTING_ABILITY_FIELD_LABEL } from '../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
 import { getSaveMethodDcSourceKindLabel } from '@rpg/contracts'
 
 import { MONSTER_ATTACK_BONUS_LABEL, MONSTER_SAVE_DC_ABILITY_LABEL } from '../monster-form-labels'

@@ -6,7 +6,7 @@ import {
   type ClassifiedMonsterTraitDraftRow,
 } from '@rpg/contracts'
 
-import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/roll-form-values'
+import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/effects/roll-form-values'
 import { MONSTER_FORM_AVAILABILITY_FIELD } from '../../monsters/lib/forms/monster-form-availability-fields'
 const MONSTER_TRAIT_FORM_ONLY_KEYS = [MONSTER_FORM_AVAILABILITY_FIELD] as const
 

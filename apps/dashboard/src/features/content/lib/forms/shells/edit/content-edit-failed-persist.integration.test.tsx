@@ -12,7 +12,7 @@ import { persistContentEditUpdate } from './content-edit-persist.lib'
 import { StampEditProbeLayout } from './content-edit-stamp.probe'
 import { useContentFormSubmit } from '../submit/content-form-submit'
 import type { AnyContentFormDef, ContentFormCtx } from '../../registry/content-form-registry'
-import type { ContentPreparedWrite } from '../../submit/content-prepared-write.types'
+import type { ContentPreparedWrite } from '../submit/pipeline/content-prepared-write.types'
 
 const prepareWriteMock = vi.hoisted(() =>
   vi.fn(
@@ -23,7 +23,7 @@ const prepareWriteMock = vi.hoisted(() =>
   ),
 )
 
-vi.mock('../../submit/prepare-serialized-content-form-write.lib', () => ({
+vi.mock('../submit/pipeline/prepare-serialized-content-form-write.lib', () => ({
   prepareSerializedContentFormWrite: (input: unknown) => prepareWriteMock(input),
 }))
 

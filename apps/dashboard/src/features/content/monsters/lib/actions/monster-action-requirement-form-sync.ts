@@ -4,7 +4,7 @@ import type { FormValueSync } from '@rpg/ui/form'
 import {
   reconcileResolutionTargetRequirementRows,
   reconcileSaveTargetingBindingRequirementPaths,
-} from '../../../lib/forms/fields/resolution-target-requirement-form-sync.lib'
+} from '../../../lib/forms/fields/resolution/resolution-target-requirement-form-sync.lib'
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)

@@ -5,8 +5,8 @@ import {
   type SpellResolution,
 } from '@rpg/contracts'
 
-import type { ProvenanceAccumulator } from '../../../../lib/forms/submit/accumulate-prepared-write-provenance.lib'
-import { recordArrayCompaction } from '../../../../lib/forms/submit/accumulate-prepared-write-provenance.lib'
+import type { ProvenanceAccumulator } from '../../../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
+import { recordArrayCompaction } from '../../../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
 import { applicationPatternFromForm } from '../application-pattern/resolution-application-pattern.lib'
 import { EMPTY_RESOLUTION_AREA_OF_EFFECT, resolutionAreaFromForm } from './resolution-area-values'
 import { effectToStored } from './resolution-effect-values'

@@ -4295,7 +4295,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "apps/dashboard/src/features/content/lib/forms/mechanics/damage-type-field.ts",
+      "path": "apps/dashboard/src/features/content/lib/forms/mechanics/effects/damage-type-field.ts",
       "line": 24,
       "column": 3,
       "context": "comment",
@@ -4304,7 +4304,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "apps/dashboard/src/features/content/lib/forms/mechanics/damage-type-field.ts",
+      "path": "apps/dashboard/src/features/content/lib/forms/mechanics/effects/damage-type-field.ts",
       "line": 49,
       "column": 1,
       "context": "comment",
@@ -4313,7 +4313,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "apps/dashboard/src/features/content/lib/forms/mechanics/roll-form-values.ts",
+      "path": "apps/dashboard/src/features/content/lib/forms/mechanics/effects/roll-form-values.ts",
       "line": 8,
       "column": 1,
       "context": "comment",

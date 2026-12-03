@@ -24,7 +24,7 @@ import {
   useContentFormSubmitProducerBinding,
 } from '../../lib/forms/shells/submit/content-form-submit'
 import { CampaignAccessFormProvider } from '../../lib/campaign-access/campaign-access-form-context'
-import { prepareSerializedContentFormWrite } from '../../lib/forms/submit/prepare-serialized-content-form-write.lib'
+import { prepareSerializedContentFormWrite } from '../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
 import { pickSpell } from '@/test/fixtures/pick'
 import { makeSpell } from '@/test/fixtures/factories/spell'
 

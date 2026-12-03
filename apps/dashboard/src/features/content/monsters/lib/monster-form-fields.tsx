@@ -11,7 +11,7 @@ import { toOptions, type FormItem, type TabbedFormTab } from '@rpg/ui/form'
 import { buildActiveSizeFieldOptions, vocabularySelectFieldForTerm } from '@/features/vocabulary'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { withContentFormTabIcon } from '../../lib/forms/content-form-tab-icons'
+import { withContentFormTabIcon } from '../../lib/forms/registry/content-form-tab-icons'
 import { descriptionField } from '../../lib/forms/fields/content-identity-form-fields'
 import {
   createCreatureSizesFieldConfig,

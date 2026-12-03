@@ -27,7 +27,7 @@ import {
   MONSTER_LOADING_SPELLS,
   MONSTER_SPELL_CATALOG_ERROR,
 } from '../../monster-form-labels'
-import { SPELLCASTING_ABILITY_FIELD_LABEL } from '../../../../lib/forms/mechanics/spellcasting-ability-field-copy'
+import { SPELLCASTING_ABILITY_FIELD_LABEL } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
 import type { MonsterFormValues } from '../../monster-form-values'
 import { normalizeMonsterDraftForPreview } from '../../normalize-monster-form-values'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'

@@ -29,7 +29,7 @@ import {
   SPELL_MINIMUM_REST_OPTIONS,
   SPELL_USE_COUNT_KIND_OPTIONS,
   SPELL_USE_LIMIT_OPTIONS,
-} from '../limited-use/limited-use-form.lib'
+} from '../mechanics/effects/limited-use/limited-use-form.lib'
 import {
   toOptions,
   type FieldOption,

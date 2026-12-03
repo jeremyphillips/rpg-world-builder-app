@@ -40,20 +40,20 @@ import {
   finalizeContentInput,
   slugForInputParse,
 } from '../../lib/forms/registry/content-form-key-helpers'
-import { hydrateOnHitInActionList } from '../../lib/forms/mechanics/hydrate-effect-end-authoring'
+import { hydrateOnHitInActionList } from '../../lib/forms/mechanics/effects/hydrate-effect-end-authoring'
 import { mapWeaponActionDamageToForm } from './actions/weapon/monster-weapon-damage-form'
 import {
   hydrateMonsterSaveResolutionInAction,
   withDefaultSaveResolutionTarget,
   withSaveOutcomeSlots,
 } from './actions/save/monster-save-resolution-target.lib'
-import type { ContentPreparedWrite } from '../../lib/forms/submit/content-prepared-write.types'
+import type { ContentPreparedWrite } from '../../lib/forms/shells/submit/pipeline/content-prepared-write.types'
 import {
   createProvenanceAccumulator,
   finishProvenanceAccumulator,
   mergeProvenancePart,
   type ProvenanceAccumulator,
-} from '../../lib/forms/submit/accumulate-prepared-write-provenance.lib'
+} from '../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
 import {
   normalizeMonsterFormValues,
   type MonsterNormalizeBaseline,

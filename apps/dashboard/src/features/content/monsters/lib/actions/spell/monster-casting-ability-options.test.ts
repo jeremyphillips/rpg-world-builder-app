@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { abilityReferenceSelectOptions } from '../../../../lib/forms/mechanics/ability-reference-select-options'
+import { abilityReferenceSelectOptions } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/ability-reference-select-options'
 import type { MonsterFormValues } from '../../monster-form-values'
 
 function baseValues(overrides?: Partial<MonsterFormValues>): MonsterFormValues {

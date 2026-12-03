@@ -8,7 +8,7 @@ import {
   type ResolutionTargetKind,
 } from '@rpg/contracts'
 
-import type { RollFormShape } from '../../../lib/forms/mechanics/roll-form-values'
+import type { RollFormShape } from '../../../lib/forms/mechanics/effects/roll-form-values'
 import { normalizeSpellEffects } from './effect-form-values'
 import type { EffectFormRow } from './effect-form-schema'
 

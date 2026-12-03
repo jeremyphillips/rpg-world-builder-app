@@ -6,4 +6,4 @@ export {
   readSavingThrowOutcomes,
   shouldShowSaveRepeatSaveAuthoring,
   withSavingThrowRepeatSave,
-} from '../../../../lib/forms/mechanics/saving-throw-outcomes'
+} from '../../../../lib/forms/mechanics/save-authoring/saving-throw-outcomes'

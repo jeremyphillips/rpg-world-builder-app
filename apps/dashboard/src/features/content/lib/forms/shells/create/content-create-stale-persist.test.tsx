@@ -64,9 +64,9 @@ vi.mock('../../registry/content-form-serialize-input.lib', async () => {
   }
 })
 
-vi.mock('../../submit/content-form-commit-pipeline.lib', async (importOriginal) => {
+vi.mock('../submit/pipeline/content-form-commit-pipeline.lib', async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import('../../submit/content-form-commit-pipeline.lib')>()
+    await importOriginal<typeof import('../submit/pipeline/content-form-commit-pipeline.lib')>()
   return {
     ...actual,
     runContentFormCommitPipeline: vi.fn(async (input, options) => {

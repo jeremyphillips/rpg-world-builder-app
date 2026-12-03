@@ -28,7 +28,7 @@ import {
   ProducerApiSlotIssueProbe,
 } from '../../lib/forms/shells/edit/content-edit-stamp.probe'
 import { persistContentEditUpdate } from '../../lib/forms/shells/edit/content-edit-persist.lib'
-import { prepareSerializedContentFormWrite } from '../../lib/forms/submit/prepare-serialized-content-form-write.lib'
+import { prepareSerializedContentFormWrite } from '../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
 import { useContentFormSubmit } from '../../lib/forms/shells/submit/content-form-submit'
 import { formatContentUpdateErrorMessage } from '../../lib/content-type-labels'
 import { buildMonsterTabs } from './monster-form-fields'

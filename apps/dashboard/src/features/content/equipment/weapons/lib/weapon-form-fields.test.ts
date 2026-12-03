@@ -7,7 +7,7 @@ import {
   seedEquipmentOfKind,
   toEquipmentFormValues,
 } from '../../lib/test-utils/equipment-form-test-utils'
-import { rollToFormShape } from '../../../lib/forms/mechanics/roll-form-values'
+import { rollToFormShape } from '../../../lib/forms/mechanics/effects/roll-form-values'
 import { weaponFormFieldGroup } from './weapon-form-fields'
 import { damageToForm } from './weapon-form-values'
 

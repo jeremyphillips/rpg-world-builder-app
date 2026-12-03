@@ -36,7 +36,7 @@ import { ContentFormOptionsGate, ContentFormLayout } from '../layout/content-for
 import { type AnyContentFormDef, type ContentFormCtx } from '../../registry/content-form-registry'
 import { resolveContentPostCreateEditHref } from '../layout/content-form-navigation'
 
-import { prepareSerializedContentFormWrite } from '../../submit/prepare-serialized-content-form-write.lib'
+import { prepareSerializedContentFormWrite } from '../submit/pipeline/prepare-serialized-content-form-write.lib'
 import { resolveContentFormSchema } from '../edit/content-edit-load'
 import { createWithDeferredCampaignAccess } from '../../../campaign-access/create-with-deferred-campaign-access'
 import { CAMPAIGN_ACCESS_CREATE_DEFERRED_ERROR } from '../../../campaign-access/campaign-access-labels'

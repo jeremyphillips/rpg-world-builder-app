@@ -15,7 +15,7 @@ import { buildActiveCreatureTypeFieldOptions } from '@/features/vocabulary'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { distanceJoinedPairField } from '../../../../lib/forms/fields/content-distance-form-fields'
-import { resolutionOccupantRequirementsFields } from '../../../../lib/forms/fields/resolution-target-authoring-fields'
+import { resolutionOccupantRequirementsFields } from '../../../../lib/forms/fields/resolution/resolution-target-authoring-fields'
 import { monsterActionTurnLimitField } from '../monster-action-turn-limit-fields'
 import {
   MONSTER_RULES_TEXT_LABEL,

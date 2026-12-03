@@ -11,7 +11,7 @@ import { RICH_TEXT_TABLE_EMBED_ATTR } from '@rpg/ui'
 import { createEmptyFormValidationProducerSession, type FormIssue } from '@rpg/ui/form'
 
 import { presentPersistValidationFailure } from '../../lib/forms/shells/submit/content-form-submit-presentation.lib'
-import { mapWireIssuesToAuthoring } from '../../lib/forms/submit/map-wire-issues-to-authoring.lib'
+import { mapWireIssuesToAuthoring } from '../../lib/forms/shells/submit/pipeline/map-wire-issues-to-authoring.lib'
 import type { SpellFormValues } from './spell-form-fields'
 import {
   buildSpellPreparedWrite,

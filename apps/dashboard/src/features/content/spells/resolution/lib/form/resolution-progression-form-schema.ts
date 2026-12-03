@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { rollFormObjectSchema } from '../../../../lib/forms/mechanics/roll-form-values'
+import { rollFormObjectSchema } from '../../../../lib/forms/mechanics/effects/roll-form-values'
 
 export const PROGRESSION_TRACK_KINDS = ['thresholds', 'linear'] as const
 

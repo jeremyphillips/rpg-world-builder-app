@@ -19,10 +19,10 @@ import {
   buildActiveDamageTypeFieldOptions,
   vocabularyComboboxFieldForTerm,
 } from '@/features/vocabulary'
-import { rollValueFieldConfigs } from '../../../lib/forms/mechanics/roll-value-fields'
+import { rollValueFieldConfigs } from '../../../lib/forms/mechanics/effects/roll-value-fields'
 
 import { traitPresetSaveAuthoringFields } from '@/features/content/lib/creature-traits/trait-preset-save-authoring-fields'
-import { lockedSentenceSaveDcFields } from '@/features/content/lib/forms/mechanics/locked-sentence-save-dc-fields'
+import { lockedSentenceSaveDcFields } from '@/features/content/lib/forms/mechanics/save-authoring/locked-sentence-save-dc-fields'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import {

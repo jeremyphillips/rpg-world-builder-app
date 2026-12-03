@@ -25,16 +25,16 @@ import {
   SHARED_OUTCOME_ADD_LABEL,
   SHARED_OUTCOME_REMOVE_LABEL,
   SHARED_OUTCOME_RULES_TEXT_LABEL,
-} from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
+} from '../../../../lib/forms/mechanics/save-authoring/failed-or-success-save-authoring-copy'
 import {
   REPEAT_SAVE_ADD_LABEL,
   REPEAT_SAVE_REMOVE_LABEL,
-} from '../../../../lib/forms/mechanics/repeat-save-authoring-copy'
+} from '../../../../lib/forms/mechanics/save-authoring/repeat-save-authoring-copy'
 import {
   defaultRepeatSaveShell,
   readSavingThrowOutcomes,
   withSavingThrowRepeatSave,
-} from '../../../../lib/forms/mechanics/saving-throw-outcomes'
+} from '../../../../lib/forms/mechanics/save-authoring/saving-throw-outcomes'
 import {
   EFFECT_ADD_LABEL,
   EFFECT_DAMAGE_LABEL,

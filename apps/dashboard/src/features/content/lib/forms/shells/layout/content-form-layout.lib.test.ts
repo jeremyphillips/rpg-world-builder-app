@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { hasContentFormPreview } from '../../preview/content-form-preview.types'
 import type { AnyContentFormDef } from '../../registry/content-form-registry'
 import { resolveContentFormLayout } from './content-form-layout.lib'
-import { contentFormRegistry } from '../../registry/content-form-test-registry'
+import { contentFormRegistry } from '../../validation/content-form-test-registry'
 
 describe('resolveContentFormLayout', () => {
   const registryDefs = Object.values(contentFormRegistry) as AnyContentFormDef[]

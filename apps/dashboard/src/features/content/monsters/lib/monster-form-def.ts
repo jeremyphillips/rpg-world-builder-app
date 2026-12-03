@@ -25,8 +25,8 @@ import { buildMonsterLairFormValueSyncs } from './statistics/monster-lair-form-v
 import { resolveMonsterFormSchema } from './monster-form-schema'
 import { normalizeMonsterFormValues } from './normalize-monster-form-values'
 import { serializeContentFormInput } from '../../lib/forms/registry/content-form-serialize-input.lib'
-import { buildIdentityPreparedWrite } from '../../lib/forms/submit/content-prepared-write.types'
-import type { PrepareSerializedContentFormWriteInput } from '../../lib/forms/submit/prepare-serialized-content-form-write.lib'
+import { buildIdentityPreparedWrite } from '../../lib/forms/shells/submit/pipeline/content-prepared-write.types'
+import type { PrepareSerializedContentFormWriteInput } from '../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
 import {
   baselineFromEntity,
   buildMonsterInput,

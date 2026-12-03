@@ -6,9 +6,9 @@ import {
 } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
-import { composeEnvelopeSaveAuthoringFields } from '../forms/mechanics/compose-envelope-save-authoring-fields'
+import { composeEnvelopeSaveAuthoringFields } from '../forms/mechanics/save-authoring/compose-envelope-save-authoring-fields'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
-import { SAVING_THROW_SECTION_LEGEND } from '../forms/mechanics/saving-throw-field-copy'
+import { SAVING_THROW_SECTION_LEGEND } from '../forms/mechanics/save-authoring/saving-throw-field-copy'
 import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome-effects-fields'
 
 const ROW_SCOPE_PREFIX = ''

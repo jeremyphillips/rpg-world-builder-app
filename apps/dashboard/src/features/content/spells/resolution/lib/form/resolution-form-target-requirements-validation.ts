@@ -6,7 +6,7 @@ import {
   refineRequirementRowsForTargetKind,
 } from '@rpg/contracts'
 
-import { reconcileResolutionTargetRequirementRow } from '../../../../lib/forms/fields/resolution-target-requirement-form-sync.lib'
+import { reconcileResolutionTargetRequirementRow } from '../../../../lib/forms/fields/resolution/resolution-target-requirement-form-sync.lib'
 
 import type { ResolutionFormValues } from './resolution-form-schema'
 

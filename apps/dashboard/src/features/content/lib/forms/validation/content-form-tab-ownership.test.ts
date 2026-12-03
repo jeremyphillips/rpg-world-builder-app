@@ -7,7 +7,7 @@ import { collectTabPathPrefixes, pathOwnsIssue } from '@rpg/ui/form'
 
 import type { AnyContentFormDef } from '../registry/content-form-registry'
 import type { ContentTypeKey } from '@rpg/contracts'
-import { contentFormRegistry } from '../registry/content-form-test-registry'
+import { contentFormRegistry } from './content-form-test-registry'
 import { augmentTabsWithHoistedName } from '../shells/layout/content-schema-form-tabs.lib'
 import { resolveContentPublishSchema } from '../shells/edit/content-edit-load'
 import { assertHeaderOnlyTabsHaveValidationWiring } from './tabbed-form-validation-test-utils'

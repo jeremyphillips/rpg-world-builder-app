@@ -6,7 +6,7 @@ import { z } from 'zod'
 
 import type { DamageTypeVocabulary } from '@/features/vocabulary'
 
-import { attackOnHitFormFields } from '../../../lib/forms/mechanics/attack-on-hit-form-fields'
+import { attackOnHitFormFields } from '../../../lib/forms/mechanics/effects/attack-on-hit-form-fields'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import type {
   EquipmentEditorAction,

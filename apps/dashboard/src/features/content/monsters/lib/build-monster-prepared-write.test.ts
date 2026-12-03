@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { mapWireIssuesToAuthoring } from '../../lib/forms/submit/map-wire-issues-to-authoring.lib'
+import { mapWireIssuesToAuthoring } from '../../lib/forms/shells/submit/pipeline/map-wire-issues-to-authoring.lib'
 import { apiValidationIssuesToFormIssues } from '../../lib/forms/validation/normalize-content-form-issues.lib'
 import type { FormIssue } from '@rpg/ui/form'
 
 import {
   createProvenanceAccumulator,
   finishProvenanceAccumulator,
-} from '../../lib/forms/submit/accumulate-prepared-write-provenance.lib'
+} from '../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
 import { buildMonsterPreparedWrite, resolveMonsterCreateDefaultValues } from './monster-form-values'
 import type { MonsterFormValues } from './monster-form-values'
 import { normalizeMonsterFormValues } from './normalize-monster-form-values'

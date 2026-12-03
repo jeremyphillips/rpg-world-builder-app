@@ -9,7 +9,7 @@ import {
 } from '@rpg/contracts'
 import type { FieldConfig } from '@rpg/ui/form'
 
-import { rollToFormShape } from '../../../../lib/forms/mechanics/roll-form-values'
+import { rollToFormShape } from '../../../../lib/forms/mechanics/effects/roll-form-values'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { monsterEquipmentCatalog } from '../../monster-form-derivation'
 import {

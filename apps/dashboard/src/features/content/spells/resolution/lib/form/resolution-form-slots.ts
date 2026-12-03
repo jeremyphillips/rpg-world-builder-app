@@ -20,7 +20,7 @@ import { buildActiveCreatureTypeFieldOptions } from '@/features/vocabulary'
 import {
   resolutionOccupantRequirementsFields,
   resolutionTargetAuthoringFields,
-} from '../../../../lib/forms/fields/resolution-target-authoring-fields'
+} from '../../../../lib/forms/fields/resolution/resolution-target-authoring-fields'
 import { formatEffectRowPrimary, formatEffectRowSummary } from '../../../lib/effects/effect-display'
 import { buildResolutionEffectArrayAddMenu } from '../effects/resolution-effect-add-menu.lib'
 import { resolutionEffectItemFields } from '../effects/resolution-effect-form-fields'
@@ -40,7 +40,7 @@ import {
 import type { ResolutionFormValues } from './resolution-form-schema'
 import { RESOLUTION_FIELD_NAME } from './resolution-form-values'
 import { visibleWhenApplicationPatternKind } from './resolution-target-form-fields'
-import { areaGeometryFormFields } from '../../../../lib/forms/fields/area-geometry-form-fields'
+import { areaGeometryFormFields } from '../../../../lib/forms/fields/resolution/area-geometry-form-fields'
 
 const RESOLUTION_PREFIX = RESOLUTION_FIELD_NAME
 

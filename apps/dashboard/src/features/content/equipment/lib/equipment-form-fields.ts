@@ -49,7 +49,7 @@ import {
   isCompleteAuthoringRoll,
   rollFormObjectSchema,
   type RollFormShape,
-} from '../../lib/forms/mechanics/roll-form-values'
+} from '../../lib/forms/mechanics/effects/roll-form-values'
 import {
   allRegisteredKindFieldGroups,
   fieldGroupsForEquipmentKind,

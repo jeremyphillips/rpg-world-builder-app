@@ -20,13 +20,13 @@ import {
   type MovementSpeeds,
 } from '@rpg/contracts'
 
-import { normalizeLimitedUse } from '../../lib/forms/limited-use/normalize-limited-use'
+import { normalizeLimitedUse } from '../../lib/forms/mechanics/effects/limited-use/normalize-limited-use'
 import { monsterActionActiveKeys, monsterActionTriggerText } from './actions/monster-action-kind'
 import { normalizeSavingThrowOutcomes } from './actions/save/monster-action-save-outcomes'
 import { withDefaultSaveResolutionTarget } from './actions/save/monster-save-resolution-target.lib'
-import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/roll-form-values'
+import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/effects/roll-form-values'
 
-import { applyNormalizedAttackOnHitDraft } from '../../lib/forms/mechanics/normalize-attack-on-hit'
+import { applyNormalizedAttackOnHitDraft } from '../../lib/forms/mechanics/effects/normalize-attack-on-hit'
 import {
   movementAlternativeFormToSchema,
   movementRecordToRows,
@@ -39,8 +39,8 @@ import {
   coerceCreatureWeaponProficienciesForForm,
   MONSTER_DEFAULT_WEAPON_PROFICIENCY_MODE,
 } from './creature-details/monster-weapon-proficiencies-form.lib'
-import type { ProvenanceAccumulator } from '../../lib/forms/submit/accumulate-prepared-write-provenance.lib'
-import { recordArrayCompaction } from '../../lib/forms/submit/accumulate-prepared-write-provenance.lib'
+import type { ProvenanceAccumulator } from '../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
+import { recordArrayCompaction } from '../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
 import type { MonsterFormValues } from './monster-form-values'
 
 export type MonsterNormalizeBaseline = {

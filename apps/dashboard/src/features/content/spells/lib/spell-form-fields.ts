@@ -34,7 +34,7 @@ import {
   vocabularyFieldLabel,
 } from '@/features/vocabulary'
 
-import { withContentFormTabIcon } from '../../lib/forms/content-form-tab-icons'
+import { withContentFormTabIcon } from '../../lib/forms/registry/content-form-tab-icons'
 import { descriptionField } from '../../lib/forms/fields/content-identity-form-fields'
 import {
   DISTANCE_FEET_UNIT_LABEL,
@@ -46,7 +46,7 @@ import { getContentTypeCollectionLabel, nounFromContentType } from '../../lib/co
 import {
   areaGeometryFormFields,
   areaGeometryFormSchema,
-} from '../../lib/forms/fields/area-geometry-form-fields'
+} from '../../lib/forms/fields/resolution/area-geometry-form-fields'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import { referenceSpellcastingClassFieldOptions } from '../../lib/form-options/content-field-option.lib'
 import { draftOptionalSelect } from '../../lib/forms/validation/draft-form-schema-helpers'

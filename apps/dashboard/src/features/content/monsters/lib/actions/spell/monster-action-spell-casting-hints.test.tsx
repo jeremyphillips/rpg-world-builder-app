@@ -12,7 +12,7 @@ import { MONSTER_ATTACK_BONUS_LABEL } from '../../monster-form-labels'
 import {
   SPELLCASTING_ABILITY_PRIMARY_HINT,
   SPELLCASTING_ABILITY_SHARED_HINT,
-} from '../../../../lib/forms/mechanics/spellcasting-ability-field-copy'
+} from '../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
 import { monsterFormTestValues } from '../../monster-form-test-values'
 import type { MonsterFormValues } from '../../monster-form-values'
 import { monsterActionDetailFields } from '../detail-fields/monster-action-detail-fields'

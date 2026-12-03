@@ -6,7 +6,7 @@ import {
 } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
-import { AbilityReferenceSelectField } from '../../../../../lib/forms/mechanics/ability-reference-select-field'
+import { AbilityReferenceSelectField } from '../../../../../lib/forms/mechanics/save-authoring/ability-reference/ability-reference-select-field'
 import {
   formatCastingSourceChangeNotice,
   MONSTER_LEGENDARY_SPELLCASTING_FIELD_HINT,
@@ -20,7 +20,7 @@ import {
   SPELLCASTING_ABILITY_FIELD_LABEL,
   SPELLCASTING_ABILITY_PRIMARY_HINT,
   SPELLCASTING_ABILITY_SHARED_HINT,
-} from '../../../../../lib/forms/mechanics/spellcasting-ability-field-copy'
+} from '../../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
 import type { MonsterFormValues } from '../../../../lib/monster-form-values'
 import { SelectField } from '@rpg/ui'
 

@@ -31,13 +31,13 @@ import {
   slugForInputParse,
 } from '../../lib/forms/registry/content-form-key-helpers'
 import type { ContentFormInputCtx } from '../../lib/forms/registry/content-form-registry'
-import type { ContentPreparedWrite } from '../../lib/forms/submit/content-prepared-write.types'
+import type { ContentPreparedWrite } from '../../lib/forms/shells/submit/pipeline/content-prepared-write.types'
 import {
   createProvenanceAccumulator,
   finishProvenanceAccumulator,
   mergeProvenancePart,
   type ProvenanceAccumulator,
-} from '../../lib/forms/submit/accumulate-prepared-write-provenance.lib'
+} from '../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
 import { SPELL_AREA_GEOMETRY_NONE, SPELL_DELIVERY_METHOD_NONE } from './spell-form-labels'
 import type { SpellFormValues } from './spell-form-fields'
 import { resolutionToForm, resolutionToStored } from '../resolution/lib/form/resolution-form-values'

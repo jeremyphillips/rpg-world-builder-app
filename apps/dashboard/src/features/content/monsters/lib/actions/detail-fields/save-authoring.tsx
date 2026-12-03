@@ -5,9 +5,9 @@ import {
 } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
-import { composeEnvelopeSaveAuthoringFields } from '../../../../lib/forms/mechanics/compose-envelope-save-authoring-fields'
+import { composeEnvelopeSaveAuthoringFields } from '../../../../lib/forms/mechanics/save-authoring/compose-envelope-save-authoring-fields'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { SAVING_THROW_SECTION_LEGEND } from '../../../../lib/forms/mechanics/saving-throw-field-copy'
+import { SAVING_THROW_SECTION_LEGEND } from '../../../../lib/forms/mechanics/save-authoring/saving-throw-field-copy'
 import { MONSTER_SAVE_DC_ABILITY_LABEL } from '../../monster-form-labels'
 import { monsterSaveOutcomeEffectsFields } from '../save/monster-action-save-outcome-effects'
 

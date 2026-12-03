@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type * as CharacterFeature from '@/features/character'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { SHARED_OUTCOME_ADD_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
+import { SHARED_OUTCOME_ADD_LABEL } from '../../../../lib/forms/mechanics/save-authoring/failed-or-success-save-authoring-copy'
 import { masterDetailItemTitle } from '../../../../lib/master-detail/master-detail-constants'
 import { MONSTER_ACTION_ITEM_NOUN } from '../../../lib/monster-form-labels'
 import { monsterFormTestValues } from '../../../lib/monster-form-test-values'

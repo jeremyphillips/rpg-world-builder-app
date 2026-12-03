@@ -15,8 +15,8 @@ import {
 } from '@rpg/contracts'
 import { z } from 'zod'
 
-import { areaGeometryFormSchema } from '../../../../lib/forms/fields/area-geometry-form-fields'
-import { rollFormObjectSchema } from '../../../../lib/forms/mechanics/roll-form-values'
+import { areaGeometryFormSchema } from '../../../../lib/forms/fields/resolution/area-geometry-form-fields'
+import { rollFormObjectSchema } from '../../../../lib/forms/mechanics/effects/roll-form-values'
 import { RESOLUTION_APPLICATION_PATTERN_FORM_KINDS } from '../application-pattern/resolution-application-pattern.lib'
 import { validateResolutionFormSelection } from './resolution-form-selection-validation'
 import {

@@ -20,7 +20,7 @@ import { toOptions, type FieldOption } from '@rpg/ui/form'
 import {
   AREA_GEOMETRY_FORM_NONE,
   areaGeometryShapeOptions,
-} from '../../lib/forms/fields/area-geometry-form-fields'
+} from '../../lib/forms/fields/resolution/area-geometry-form-fields'
 
 import { buildActiveConditionFieldOptions } from '@/features/vocabulary'
 

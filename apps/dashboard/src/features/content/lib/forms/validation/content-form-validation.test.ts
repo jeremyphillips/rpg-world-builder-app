@@ -17,7 +17,7 @@ import {
 } from '../registry/content-form-registry'
 import type { ContentTypeKey } from '@rpg/contracts'
 
-import { contentFormRegistry } from '../registry/content-form-test-registry'
+import { contentFormRegistry } from './content-form-test-registry'
 
 import { createClassFormSchema } from '../../../classes/lib/class-form-fields'
 import {

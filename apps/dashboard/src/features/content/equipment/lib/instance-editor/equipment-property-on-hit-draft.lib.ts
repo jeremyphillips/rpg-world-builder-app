@@ -4,7 +4,7 @@ import type {
   EquipmentMagicPropertyEntry,
 } from '@rpg/contracts'
 
-import { hydrateOnHitEffects } from '../../../lib/forms/mechanics/hydrate-effect-end-authoring'
+import { hydrateOnHitEffects } from '../../../lib/forms/mechanics/effects/hydrate-effect-end-authoring'
 
 export type PropertyOnHitFormValues = {
   onHit?: AttackOnHitDraft
