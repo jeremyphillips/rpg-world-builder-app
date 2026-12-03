@@ -20,7 +20,7 @@ import type { FormEmbeddedMasterDetailAccessConfig } from './master-detail-acces
 import { buildMasterDetailAvailabilityFormFields } from './master-detail-availability-form-fields'
 import { useMasterDetailRowValidation } from '../master-detail-row-validation'
 import type { MasterDetailItemNounTerm } from '../master-detail-item-noun'
-import type { UseMasterDetailArrayResult } from '../use-master-detail-array'
+import type { UseMasterDetailArrayResult } from '../field-array/use-master-detail-array'
 import type { MasterDetailEditorIdentity } from '../metadata/master-detail-editor-identity.types'
 import { resolveEmbeddedListDisplay } from './resolve-embedded-list-display'
 import type { MasterDetailRowTitleConfig } from '../metadata/master-detail-row-title'

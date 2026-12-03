@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isEmbeddedRowSystemLocked } from './is-embedded-row-system-locked'
+import { isEmbeddedRowSystemLocked } from '../is-embedded-row-system-locked'
 
 const origin = new Set(['rage'])
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import type { EmbeddedMasterDetailRow } from '../embedded/build-embedded-master-detail-rows'
-import { buildMasterDetailAvailabilityPresentation } from '../collection-availability/master-detail-availability.types'
-import { assignMasterDetailSectionLabels } from './assign-master-detail-section-labels'
+import type { EmbeddedMasterDetailRow } from '../../embedded/build-embedded-master-detail-rows'
+import { buildMasterDetailAvailabilityPresentation } from '../../collection-availability/master-detail-availability.types'
+import { assignMasterDetailSectionLabels } from '../assign-master-detail-section-labels'
 
 function sampleRow(id: string, sectionId?: string): EmbeddedMasterDetailRow {
   return {

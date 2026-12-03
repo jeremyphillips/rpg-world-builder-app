@@ -10,7 +10,7 @@ import {
   masterDetailEmptySelectionHeading,
   masterDetailEmptySelectionSubhead,
 } from '../../../lib/master-detail/master-detail-constants'
-import type { UseMasterDetailArrayResult } from '../../../lib/master-detail/use-master-detail-array'
+import type { UseMasterDetailArrayResult } from '../../../lib/master-detail/field-array/use-master-detail-array'
 import type { MasterDetailEditorIdentity } from '../master-detail-editor-shell'
 import { MasterDetailEditorPanel } from '../master-detail-editor-panel'
 

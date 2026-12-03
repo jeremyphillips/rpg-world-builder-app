@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { projectMasterDetailCaption, type MasterDetailItemMeta } from './master-detail-item-meta'
+import { projectMasterDetailCaption, type MasterDetailItemMeta } from '../master-detail-item-meta'
 
 const naturalWeapon: MasterDetailItemMeta = {
   provenance: 'homebrew',

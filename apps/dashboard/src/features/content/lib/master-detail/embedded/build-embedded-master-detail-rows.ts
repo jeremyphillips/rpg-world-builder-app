@@ -7,7 +7,7 @@ import {
   type MasterDetailListItem,
 } from '../master-detail-list-item.types'
 import type { ContentFormCtx } from '../../forms/registry/content-form-registry'
-import { resolveMasterDetailRowKey } from '../resolve-master-detail-row-key'
+import { resolveMasterDetailRowKey } from './resolve-master-detail-row-key'
 import { buildEmbeddedMasterDetailListItem } from './build-embedded-master-detail-list-item'
 import { buildMasterDetailAvailabilityPresentation } from '../collection-availability/master-detail-availability.types'
 import type { MasterDetailAvailabilityPresentation } from '../collection-availability/master-detail-availability.types'

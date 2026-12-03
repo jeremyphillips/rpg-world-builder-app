@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildSelectedMasterDetailIdentity } from './build-selected-master-detail-identity'
+import { buildSelectedMasterDetailIdentity } from '../build-selected-master-detail-identity'
 
 describe('buildSelectedMasterDetailIdentity', () => {
   it('attaches acquisition initialEdit only for a newly added empty authored row', () => {

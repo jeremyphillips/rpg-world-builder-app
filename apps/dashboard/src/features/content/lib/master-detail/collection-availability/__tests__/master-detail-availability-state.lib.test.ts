@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildMasterDetailAvailabilityPresentation } from './master-detail-availability.types'
+import { buildMasterDetailAvailabilityPresentation } from '../master-detail-availability.types'
 import {
   deriveHiddenUnavailableCount,
   deriveMasterDetailAvailabilityState,
   isMasterDetailRowVisible,
   resolveMasterDetailSelectionAfterHide,
   resolveNextAvailableMasterDetailRowId,
-} from './master-detail-availability-state.lib'
+} from '../master-detail-availability-state.lib'
 
 const items = [
   buildMasterDetailAvailabilityPresentation('a', true),

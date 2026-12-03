@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FormProvider, useForm } from 'react-hook-form'
 
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/class-feature-form-labels'
-import type { UseMasterDetailArrayResult } from '../../../lib/master-detail/use-master-detail-array'
+import type { UseMasterDetailArrayResult } from '../../../lib/master-detail/field-array/use-master-detail-array'
 import {
   MasterDetailEditorPanel,
   type MasterDetailEditorIdentity,

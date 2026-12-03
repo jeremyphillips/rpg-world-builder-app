@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { wrapMasterDetailDetailFields } from './wrap-master-detail-detail-fields'
+import { wrapMasterDetailDetailFields } from '../wrap-master-detail-detail-fields'
 
 describe('wrapMasterDetailDetailFields', () => {
   it('wraps fields in a single group that opts out of field container chrome', () => {

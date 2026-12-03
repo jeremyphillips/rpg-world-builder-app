@@ -13,7 +13,7 @@ import {
   resolveSelectedIndex,
   resolveSelectionAfterRemoval,
   rowHasError,
-} from './master-detail-selection'
+} from '../master-detail-selection'
 
 export interface UseMasterDetailArrayResult {
   /** Field-array rows from RHF; each carries a stable `id` for React keys. */

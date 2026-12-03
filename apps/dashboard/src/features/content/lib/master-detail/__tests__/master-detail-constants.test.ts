@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../classes/lib/class-feature-form-labels'
-import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../species/lib/species-trait-form-labels'
+import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/class-feature-form-labels'
+import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
 import {
   masterDetailEmptyListLabel,
   masterDetailEmptySectionLabel,
@@ -11,7 +11,7 @@ import {
   masterDetailItemNounLabel,
   masterDetailItemTitle,
   masterDetailUnnamedItemTitle,
-} from './master-detail-constants'
+} from '../master-detail-constants'
 
 describe('masterDetail empty-state copy', () => {
   it('formats list empty copy from vocabulary terms', () => {

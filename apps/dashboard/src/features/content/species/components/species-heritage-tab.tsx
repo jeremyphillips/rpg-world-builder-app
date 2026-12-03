@@ -15,7 +15,7 @@ import { DetailOverflowMenu } from '../../lib/detail/detail-overflow-menu'
 import { detailOverflowDeleteAction } from '../../lib/detail/detail-overflow-actions'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import { isEmbeddedRowSystemLocked } from '../../lib/master-detail/embedded/is-embedded-row-system-locked'
-import { useMasterDetailArray } from '../../lib/master-detail/use-master-detail-array'
+import { useMasterDetailArray } from '../../lib/master-detail/field-array/use-master-detail-array'
 import { useHeritageRemovalFlow } from '../hooks/use-heritage-removal-flow'
 import {
   ADD_HERITAGE_OPTION_LABEL,

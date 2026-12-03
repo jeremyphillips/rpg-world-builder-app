@@ -4,7 +4,7 @@ import {
   buildEmbeddedFieldArrayRowSnapshot,
   isEmbeddedFieldArrayRowReady,
   readEmbeddedFieldArrayRow,
-} from './resolve-embedded-field-array-row'
+} from '../resolve-embedded-field-array-row'
 
 describe('resolve embedded field array row', () => {
   it('treats only plain row objects as ready', () => {

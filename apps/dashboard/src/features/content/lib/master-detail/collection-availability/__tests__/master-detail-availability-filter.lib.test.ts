@@ -4,8 +4,8 @@ import {
   deriveMasterDetailAvailabilityScope,
   filterMasterDetailItems,
   resolveMasterDetailPinnedRowId,
-} from './master-detail-availability-filter.lib'
-import { buildMasterDetailAvailabilityPresentation } from './master-detail-availability.types'
+} from '../master-detail-availability-filter.lib'
+import { buildMasterDetailAvailabilityPresentation } from '../master-detail-availability.types'
 
 const items = [
   buildMasterDetailAvailabilityPresentation('a', true),

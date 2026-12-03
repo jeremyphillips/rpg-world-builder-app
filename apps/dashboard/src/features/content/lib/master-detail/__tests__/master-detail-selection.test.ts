@@ -8,7 +8,7 @@ import {
   resolveSelectedIndex,
   resolveSelectionAfterRemoval,
   rowHasError,
-} from './master-detail-selection'
+} from '../master-detail-selection'
 
 describe('resolveSelectedIndex', () => {
   it('returns null for an empty array', () => {

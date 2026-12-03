@@ -8,9 +8,9 @@ import {
 import { useFormContext, useWatch, type UseFormSetValue } from 'react-hook-form'
 
 import { masterDetailItemTitle } from '../../lib/master-detail/master-detail-constants'
-import { duplicateMasterDetailRow } from '../../lib/master-detail/duplicate-master-detail-row'
+import { duplicateMasterDetailRow } from '../../lib/master-detail/field-array/duplicate-master-detail-row'
 import { MONSTER_ACTION_ITEM_NOUN } from '../lib/monster-form-labels'
-import { useMasterDetailArray } from '../../lib/master-detail/use-master-detail-array'
+import { useMasterDetailArray } from '../../lib/master-detail/field-array/use-master-detail-array'
 import {
   createEquippedWeaponAcquisition,
   createMonsterActionFromAcquisition,

@@ -14,7 +14,7 @@ import type { FormEmbeddedMasterDetailMapListItemContext } from '../../lib/maste
 import {
   useMasterDetailArray,
   type UseMasterDetailArrayResult,
-} from '../../lib/master-detail/use-master-detail-array'
+} from '../../lib/master-detail/field-array/use-master-detail-array'
 import { useFormEmbeddedMasterDetailEditorBody } from './use-form-embedded-master-detail-editor-body'
 import { MasterDetailBodyCampaignAccessDialogFields } from './master-detail-body-campaign-access-dialog-fields'
 import { MasterDetailDeleteDialog } from './master-detail-delete-dialog'

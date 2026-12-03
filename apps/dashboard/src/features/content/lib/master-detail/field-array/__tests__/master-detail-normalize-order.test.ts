@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   applyFieldIndexPermutation,
   computeNormalizedFieldOrder,
-} from './master-detail-normalize-order'
+} from '../master-detail-normalize-order'
 
 describe('computeNormalizedFieldOrder', () => {
   const levels = [1, 3, 1, 1]

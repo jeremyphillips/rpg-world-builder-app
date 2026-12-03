@@ -4,7 +4,7 @@ import {
   isValidFieldArrayMove,
   resolveSelectedIndexAfterMove,
   resolveSelectedIndexAfterRemove,
-} from './master-detail-reorder'
+} from '../master-detail-reorder'
 
 describe('resolveSelectedIndexAfterMove', () => {
   it('follows the moved row', () => {

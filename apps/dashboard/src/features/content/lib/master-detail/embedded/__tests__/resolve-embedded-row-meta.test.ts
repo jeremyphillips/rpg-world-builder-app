@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveEmbeddedRowMeta } from './resolve-embedded-row-meta'
+import { resolveEmbeddedRowMeta } from '../resolve-embedded-row-meta'
 
 describe('resolveEmbeddedRowMeta', () => {
   it('keeps a loaded system row system and persisted', () => {

@@ -10,7 +10,7 @@ import {
 } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
-import { useMasterDetailArray } from './use-master-detail-array'
+import { useMasterDetailArray } from '../use-master-detail-array'
 
 type FeatureRow = { name: string; level?: number }
 

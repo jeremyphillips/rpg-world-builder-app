@@ -4,10 +4,10 @@ import {
   buildEmbeddedMasterDetailRows,
   findEmbeddedMasterDetailRowByFieldId,
   type BuildEmbeddedMasterDetailRowsParams,
-} from './build-embedded-master-detail-rows'
-import { defineMasterDetailItemNoun } from '../master-detail-item-noun'
+} from '../build-embedded-master-detail-rows'
+import { defineMasterDetailItemNoun } from '../../master-detail-item-noun'
 
-import { buildEmbeddedMasterDetailListItem } from './build-embedded-master-detail-list-item'
+import { buildEmbeddedMasterDetailListItem } from '../build-embedded-master-detail-list-item'
 
 describe('buildEmbeddedMasterDetailListItem', () => {
   const field = { id: 'rhf-1' }

@@ -6,9 +6,9 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { DEFAULT_FORM_DENSITY, FormItems, FormSectionContext, type FormItem } from '@rpg/ui/form'
 import { describe, expect, it } from 'vitest'
 
-import { damageFieldGroup } from '../../forms/mechanics/damage-field-group'
-import { MasterDetailDetailFormScope } from './master-detail-detail-form-scope'
-import { wrapMasterDetailDetailFields } from './wrap-master-detail-detail-fields'
+import { damageFieldGroup } from '../../../forms/mechanics/damage-field-group'
+import { MasterDetailDetailFormScope } from '../master-detail-detail-form-scope'
+import { wrapMasterDetailDetailFields } from '../wrap-master-detail-detail-fields'
 
 function legendTitleNode(label: string): HTMLElement {
   const labelEl = screen.getByText(label)

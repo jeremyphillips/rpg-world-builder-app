@@ -13,12 +13,12 @@ import { z } from 'zod'
 import { traitItemFields } from '@/features/content/species/lib/species-trait-form-fields'
 import { makeContentFormCtx } from '@/features/content/lib/fixtures/content-form-ctx'
 
-import { grantRowFormSchema } from '../forms/grants/grant-form-schema'
+import { grantRowFormSchema } from '../../forms/grants/grant-form-schema'
 import {
   countMasterDetailRowsWithIssues,
   masterDetailRowValidationStateLabel,
   useMasterDetailRowValidation,
-} from './master-detail-row-validation'
+} from '../master-detail-row-validation'
 
 const ctx = makeContentFormCtx()
 
