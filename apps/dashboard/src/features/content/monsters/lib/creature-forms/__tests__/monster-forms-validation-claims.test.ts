@@ -14,7 +14,7 @@ import {
   monsterClaimFields,
   monsterClaimSchema,
   monsterClaimValues,
-} from '../../actions/validation/__tests__/monster-action-claim-fixtures'
+} from '../../actions/claim-harness/__tests__/monster-action-claim-fixtures'
 
 const validAction = {
   id: 'action',

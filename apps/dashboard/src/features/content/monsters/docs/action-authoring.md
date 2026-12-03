@@ -41,7 +41,7 @@ Cross-tab spellcasting source resolution lives under **`monsters/lib/casting/`**
 | Acquisition                  | `lib/actions/acquisition/`   | Draft rows when adding kinds/presets                                      |
 | Previews                     | `lib/actions/previews/`      | Stat-block sentences and attack summaries (lib builders)                  |
 | References                   | `lib/actions/references/`    | Equipment links, multiattack graph, list titles                           |
-| Validation fixtures          | `lib/actions/validation/`    | Claim coverage and issue-routing harness                                  |
+| Claim harness                | `lib/actions/claim-harness/` | Claim coverage and issue-routing harness                                  |
 | Detail composition           | `lib/actions/detail-fields/` | `monsterActionDetailFields`, leap/limited-use fields, composers           |
 | Edit-time advisories         | `lib/advisories/`            | Cross-tab validation messages and presentation                            |
 | Published read model         | `lib/read-model/`            | Detail route and stat-block SSOT (`monster-display`, sections, stat rows) |
@@ -68,7 +68,7 @@ removed when a rule is violated.
 Focused Vitest entry points after structural changes:
 
 - `lib/actions/__tests__/monster-action-field-matrix.test.ts` — field matrix and visibility
-- `lib/actions/validation/monster-action-*-routing.test.ts` / `claim-coverage.test.ts`
+- `lib/actions/claim-harness/__tests__/monster-action-*-routing.test.ts` / `claim-coverage.test.ts`
 - `lib/actions/list/__tests__/monster-action-editor-title.test.ts`
 - `lib/actions/save/monster-action-save-round-trip.test.ts`
 - `lib/normalize-monster-form-values.test.ts`
