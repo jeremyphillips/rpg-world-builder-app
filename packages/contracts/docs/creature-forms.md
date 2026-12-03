@@ -1,7 +1,7 @@
 # Creature forms
 
 Forms live on the monster body as `forms`. The shared value object is
-`content/creature/forms.ts`; the monster host is `content/monster/forms.ts`.
+`content/creature/forms.ts`; the monster host is `content/monster/forms/forms.ts`.
 
 `profileFormId` is a stable identity independent of designation. `trueForm` designates
 either the creature profile or one row in `definedForms`. The profile and designated

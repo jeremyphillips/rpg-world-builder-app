@@ -59,7 +59,7 @@ Section move **eligibility** and data-loss flags are pure helpers in `@rpg/contr
 
 **Action repeatability:** publish rules and add-menu disable/focus states both read
 `collectRepeatabilityViolations` / `acquisitionStateForItem` from
-[`packages/contracts/src/rpg/content/monster/action/monster-action-repeatability.ts`](../../../../../packages/contracts/src/rpg/content/monster/action/monster-action-repeatability.ts).
+[`packages/contracts/src/rpg/content/monster/action/authoring/action-repeatability.ts`](../../../../../packages/contracts/src/rpg/content/monster/action/authoring/action-repeatability.ts).
 A disabled add item uses the same message as publish validation; existing rows are never
 removed when a rule is violated.
 

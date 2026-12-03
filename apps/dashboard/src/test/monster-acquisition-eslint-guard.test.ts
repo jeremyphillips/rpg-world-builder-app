@@ -37,7 +37,30 @@ describe('monster acquisition ESLint import guards', () => {
     })
 
     const results = await eslint.lintText(
-      "import { monsterActionSchema } from '@rpg/contracts/src/rpg/content/monster/action/section-tuples'\n",
+      "import { MONSTER_SECTION_KINDS } from '@rpg/contracts/src/rpg/content/monster/action/section-tuples'\n",
+      {
+        filePath: path.join(
+          dashboardRoot,
+          'src/features/content/monsters/lib/actions/acquisition/fixture.ts',
+        ),
+      },
+    )
+
+    expect(
+      results[0]?.messages.some(
+        (message) => message.ruleId === 'no-restricted-imports' && message.severity === 2,
+      ),
+    ).toBe(true)
+  })
+
+  it('blocks deep authoring imports from acquisition modules', async () => {
+    const eslint = new ESLint({
+      cwd: dashboardRoot,
+      overrideConfigFile: path.join(dashboardRoot, 'eslint.config.js'),
+    })
+
+    const results = await eslint.lintText(
+      "import { PORTABLE_CREATE_KINDS } from '@rpg/contracts/src/rpg/content/monster/action/authoring/action-repeatability'\n",
       {
         filePath: path.join(
           dashboardRoot,

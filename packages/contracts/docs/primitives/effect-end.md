@@ -4,11 +4,11 @@ Structured **when an effect ends**, shared across monster on-hit conditions and 
 
 ## Distinct from
 
-| Model                                                                         | Role                                                        |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| [`onceUntilNextTurn`](../../src/rpg/content/monster/action/schema-helpers.ts) | Action cannot be taken again until the creature's next turn |
-| [`limitedUse`](../../src/rpg/primitives/limited-use/)                         | Uses, recharge, rest recovery                               |
-| [`spellDurationSchema`](../../src/rpg/vocab/spell/duration.ts)                | Spell concentration, up to, instantaneous                   |
+| Model                                                                                 | Role                                                        |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [`onceUntilNextTurn`](../../src/rpg/content/monster/action/schemas/schema-helpers.ts) | Action cannot be taken again until the creature's next turn |
+| [`limitedUse`](../../src/rpg/primitives/limited-use/)                                 | Uses, recharge, rest recovery                               |
+| [`spellDurationSchema`](../../src/rpg/vocab/spell/duration.ts)                        | Spell concentration, up to, instantaneous                   |
 
 ## Persisted shape
 

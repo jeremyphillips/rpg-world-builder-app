@@ -54,13 +54,13 @@ New reusable domain-rule copy: [validation-messages.md § Agent checklist](../pa
 
 ### Domain-message enforcement (Phases 8–11)
 
-| Mechanism                                                             | Where                                                                                     | Prevents                                                             |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Acquisition adapter decode                                            | `to-acquisition-dropdown-item.ts` + `to-acquisition-dropdown-item.test.ts`                | Transport leak to dropdown copy                                      |
-| `expectPlainDisplayCopy` / `expectAcquisitionDropdownItemDisplayCopy` | `apps/dashboard/src/test/expect-plain-display-copy.ts`; class + monster acquisition tests | `\x00` prefix on UI-facing acquisition strings                       |
-| Agent checklist + pr-review skill                                     | `validation-messages.md`, `.cursor/skills/pr-review`                                      | New ad hoc cross-pipeline rule literals                              |
-| Pilot display asserts                                                 | `monster-action-repeatability.test.ts`, `monster-action-occurrence-messages.test.ts`      | `formatFieldMessage` wording for occurrence family                   |
-| Per-catalog id uniqueness + collision inventory                       | `validation-message-catalog-ids.test.ts`                                                  | Duplicate ids inside a catalog; ratchet on known cross-catalog reuse |
+| Mechanism                                                             | Where                                                                                                                      | Prevents                                                             |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Acquisition adapter decode                                            | `to-acquisition-dropdown-item.ts` + `to-acquisition-dropdown-item.test.ts`                                                 | Transport leak to dropdown copy                                      |
+| `expectPlainDisplayCopy` / `expectAcquisitionDropdownItemDisplayCopy` | `apps/dashboard/src/test/expect-plain-display-copy.ts`; class + monster acquisition tests                                  | `\x00` prefix on UI-facing acquisition strings                       |
+| Agent checklist + pr-review skill                                     | `validation-messages.md`, `.cursor/skills/pr-review`                                                                       | New ad hoc cross-pipeline rule literals                              |
+| Pilot display asserts                                                 | `action/authoring/__tests__/action-repeatability.test.ts`, `action/authoring/__tests__/action-occurrence-messages.test.ts` | `formatFieldMessage` wording for occurrence family                   |
+| Per-catalog id uniqueness + collision inventory                       | `validation-message-catalog-ids.test.ts`                                                                                   | Duplicate ids inside a catalog; ratchet on known cross-catalog reuse |
 
 Inline refine literals and legacy plain exports are tracked in [domain-message-inventory.md § Inline refine literals](../packages/contracts/docs/domain-message-inventory.md#inline-refine-literals-backlog--phase-12) — migrate module-by-module, not bulk.
 

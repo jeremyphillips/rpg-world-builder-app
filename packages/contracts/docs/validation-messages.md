@@ -158,7 +158,7 @@ choices, eligibility, or `afterUsingActionId` resolution. Those rules live in
 `{ published: true }`. Incomplete or inconsistent Multiattack graphs may persist on draft
 autosave until the author repairs them or publish fails.
 
-Regression coverage: `content/monster/monster-multiattack-draft-publish.test.ts`.
+Regression coverage: `content/monster/action/multiattack/__tests__/draft-publish.test.ts`.
 Authoring UX relies on dashboard preview, advisories, and publish errors keyed by Zod
 paths (for example `actions.{n}.steps.{m}.actionId`).
 

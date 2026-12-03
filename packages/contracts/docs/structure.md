@@ -659,6 +659,44 @@ Spell catalog content lives under `rpg/content/spell/` (`body.ts`, `levels.ts`,
 Class spellcasting (`rpg/content/classes/spellcasting/`) holds the class
 `spellcasting` block schema and SRD slot tables (`slots.ts`).
 
+### Monster catalog layout (`rpg/content/monster/`)
+
+[`rpg/content/monster.ts`](../src/rpg/content/monster.ts) is a **re-export-only** facade
+for the monster content type. Implementation lives under `monster/` by facet; Vitest
+artifacts sit in nested `__tests__/` (no colocated `*.test.ts` beside production
+modules — see [verification-artifacts.md](../../../docs/verification-artifacts.md)).
+
+```text
+monster/
+  body.ts                    # body Zod, DTOs, draft/publish/stored/update schemas
+  traits.ts                  # trait unions, draft classification
+  stat-block.ts              # armor class + hit points fragments
+  sections/                  # action section tuples vs body accessors, eligibility
+  forms/                     # defined forms, plan, availability
+  lair/                      # lair schema + refinements + XP messages
+  catalog/                   # classification, armor ownership, catalog issues
+  spellcasting/              # spell-casting source resolution, primary profile row rules
+  body-refinements/          # refineMonsterBody / draft orchestration + publish slices
+  action/
+    index.ts                 # public action barrel (export list stable across moves)
+    section-tuples.ts        # per-section kind tuples (derive MONSTER_SECTION_KINDS)
+    section-placement.ts
+    schemas/                 # per-kind Zod, portable kinds, attack-roll vocabulary
+    refinements/             # per-row shape, save, spell, identity publish rules
+    authoring/               # acquisition copy, repeatability, occurrence messages
+    references/              # ID graph utilities + reference publish refinements
+    multiattack/             # multiattack schemas, eligibility, replacement budget
+    __tests__/               # section-tuples and cross-facet action tests
+  __tests__/
+    fixtures/test-fixtures.ts  # cross-package publish/draft harness (package export)
+```
+
+**Dependency edges (monster contracts):** `spellcasting` may import `action/authoring` for
+duplicate primary-profile messages only — not `action/refinements`. `action/schemas` does
+not import `action/authoring`. Body-refinements import facet modules directly, never through
+the public `monster.ts` facade. Action architecture detail →
+[action-architecture.md](action-architecture.md).
+
 The neutral effect envelope is `rpg/content/lib/resolution/`
 (`effectResolutionSchema`). Closed sets are `rpg/vocab/resolution/`. Spell
 resolution (`rpg/content/spell/resolution/`) composes that envelope and adds

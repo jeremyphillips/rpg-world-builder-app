@@ -14,7 +14,7 @@ Pattern-level SRD inventory (natural forms, Pounce, Swallow, legendary saves) â†
 | Closed sets     | `rpg/vocab/resolution/`         | Selection modes, target kinds, proximity, outcomes, application amounts, method kinds                                                                                                                              |
 | Envelope        | `rpg/content/lib/resolution/`   | `effectResolutionSchema` â€” selection, method (`saving-throw` \| `automatic`), damage/healing/temporary hit points, outcomes                                                                                        |
 | Spell adapter   | `rpg/content/spell/resolution/` | Spell attack methods, projectile pattern, progression. `spellResolutionSchema` spreads the envelope                                                                                                                |
-| Monster actions | `rpg/content/monster/action.ts` | Kind union, section eligibility, `dcSource`, multiattack steps, `action-reference`, reaction `parry`, bonus `leap`, `teleport`, and `take-actions`, optional `familyId` / `recognizedPresetId`, and natural `form` |
+| Monster actions | `rpg/content/monster/action/`   | Kind union, section eligibility, `dcSource`, multiattack steps, `action-reference`, reaction `parry`, bonus `leap`, `teleport`, and `take-actions`, optional `familyId` / `recognizedPresetId`, and natural `form` |
 | Stat block      | `rpg/runtime/monster/`          | Attack lines, save, multiattack, action reference, parry, leap, teleport, and take-actions sentences                                                                                                               |
 
 Save DC is `abilitySaveDc` in `rpg/runtime/creature/spell-dc.ts` (8 + proficiency
@@ -43,7 +43,7 @@ shared; reaction `trigger` overlays and separate reaction versus legendary
 Actions-only. `teleport` is eligible in both Actions and Bonus Actions; adding
 another portable kind is primarily a tuple edit plus dashboard offer registration.
 Primary Spellcasting profile rules live in
-[`primary-spellcasting-profile.ts`](../src/rpg/content/monster/primary-spellcasting-profile.ts).
+[`primary-spellcasting-profile.ts`](../src/rpg/content/monster/spellcasting/primary-spellcasting-profile.ts).
 Acquisition uses `create:{kind}` offers that follow eligibility (`monsterSectionAllowsKind`);
 repeatability locks are section-scoped where a Bonus Actions singleton must not
 block the same kind in Actions. Breath Weapon families and the Constrict flat recognized preset are Actions-menu
@@ -122,7 +122,7 @@ publish; repeat strikes belong in `multiattack` steps, not duplicate rows.
 
 ## Action repeatability
 
-[`monster-action-repeatability.ts`](../src/rpg/content/monster/action/monster-action-repeatability.ts)
+[`action-repeatability.ts`](../src/rpg/content/monster/action/authoring/action-repeatability.ts)
 is the contract SSOT shared with dashboard acquisition. Publish validation and
 the add menu read the same rules.
 

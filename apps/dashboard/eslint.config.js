@@ -663,6 +663,11 @@ const dashboardMonsterAcquisitionSectionKindsGuard = {
         ],
         patterns: [
           {
+            group: ['@rpg/contracts/src/rpg/content/monster/**'],
+            message:
+              'Acquisition modules must import monster contracts through @rpg/contracts, not deep package paths.',
+          },
+          {
             group: ['**/section-tuples', '**/section-tuples.ts', '**/action/section-tuples*'],
             message:
               'Acquisition modules must use monsterSectionAllowsKind and eligibility helpers, not section schema tuples.',
