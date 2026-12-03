@@ -21,7 +21,7 @@ const seedMonsters = JSON.parse(
   readFileSync(
     join(
       dirname(fileURLToPath(import.meta.url)),
-      '../../../../../catalog/src/monsters/data/srd-cc-5.2.1/monsters.json',
+      '../../../../../../../../catalog/src/monsters/data/srd-cc-5.2.1/monsters.json',
     ),
     'utf8',
   ),
