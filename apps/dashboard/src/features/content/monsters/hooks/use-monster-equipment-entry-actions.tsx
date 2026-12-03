@@ -9,9 +9,9 @@ import {
 } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { commitEquipmentEntryRemoval } from '../lib/equipment/commit-equipment-entry-removal.lib'
-import { resolveMonsterFormWeaponGrants } from '../lib/equipment/monster-loadout-picker.lib'
-import { resolveEquipmentRemovalDecision } from '../lib/equipment/resolve-equipment-removal-decision.lib'
+import { commitEquipmentEntryRemoval } from '../lib/equipment/loadout/commit-equipment-entry-removal.lib'
+import { resolveMonsterFormWeaponGrants } from '../lib/equipment/loadout/monster-loadout-picker.lib'
+import { resolveEquipmentRemovalDecision } from '../lib/equipment/loadout/resolve-equipment-removal-decision.lib'
 import {
   MONSTER_EQUIPMENT_REMOVAL_FALLBACK_NAME,
   formatEquipmentCustomizationRemovalSummary,

@@ -8,7 +8,7 @@ import { buildEquipmentCompactSummary } from '@rpg/contracts'
 import { pickEquipment } from '@/test/fixtures/pick'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { createPlainMonsterEquipmentEntry } from '../../../../lib/equipment/monster-equipment-loadout.lib'
+import { createPlainMonsterEquipmentEntry } from '../../../../lib/equipment/loadout/monster-equipment-loadout.lib'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,

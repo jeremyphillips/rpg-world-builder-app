@@ -8,9 +8,9 @@ import {
   type Equipment,
 } from '@rpg/contracts'
 
-import { EQUIPMENT_INVENTORY_GROUP_LABELS } from '../../../equipment/lib/inventory/equipment-inventory-group-labels.lib'
+import { EQUIPMENT_INVENTORY_GROUP_LABELS } from '../../../../equipment/lib/inventory/equipment-inventory-group-labels.lib'
 
-import type { MonsterEquipmentFormEntry } from '../monster-form-values'
+import type { MonsterEquipmentFormEntry } from '../../monster-form-values'
 
 export type MonsterPlainStackCreateOptions = {
   /** Applied only when a new plain stack is created. Defaults to equipped. */

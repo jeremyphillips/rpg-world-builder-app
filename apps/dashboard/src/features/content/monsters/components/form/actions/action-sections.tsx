@@ -52,7 +52,7 @@ import type { MonsterActionPending } from '../../../hooks/use-monster-action-sec
 import {
   buildMonsterLoadoutPickerItems,
   resolveMonsterFormWeaponGrants,
-} from '../../../lib/equipment/monster-loadout-picker.lib'
+} from '../../../lib/equipment/loadout/monster-loadout-picker.lib'
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,

@@ -17,12 +17,12 @@ import {
 import {
   commitMonsterArmorSlotReplacement,
   planArmorSlotReplacement,
-} from '../../../lib/equipment/armor-slot-replacement.lib'
+} from '../../../lib/equipment/loadout/armor-slot-replacement.lib'
 import {
   buildMonsterLoadoutPickerItems,
   resolveMonsterFormWeaponGrants,
-} from '../../../lib/equipment/monster-loadout-picker.lib'
-import { resolveEquipmentRemovalDecision } from '../../../lib/equipment/resolve-equipment-removal-decision.lib'
+} from '../../../lib/equipment/loadout/monster-loadout-picker.lib'
+import { resolveEquipmentRemovalDecision } from '../../../lib/equipment/loadout/resolve-equipment-removal-decision.lib'
 import {
   formatArmorSlotReplacementConfirmCopy,
   formatEquipmentCustomizationRemovalSummary,

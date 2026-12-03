@@ -9,8 +9,8 @@ import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-f
 import {
   nextMonsterArmorSlotValues,
   planArmorSlotReplacement,
-} from '../../../../lib/equipment/armor-slot-replacement.lib'
-import { createPlainMonsterEquipmentEntry } from '../../../../lib/equipment/monster-equipment-loadout.lib'
+} from '../../../../lib/equipment/loadout/armor-slot-replacement.lib'
+import { createPlainMonsterEquipmentEntry } from '../../../../lib/equipment/loadout/monster-equipment-loadout.lib'
 import {
   formatArmorSlotReplacementConfirmCopy,
   getMonsterArmorSlotUiCopy,
@@ -22,7 +22,7 @@ import {
   type MonsterEquipmentFormEntry,
   type MonsterFormValues,
 } from '../../../../lib/monster-form-values'
-import type { EquipmentRemovalDecision } from '../../../../lib/equipment/resolve-equipment-removal-decision.lib'
+import type { EquipmentRemovalDecision } from '../../../../lib/equipment/loadout/resolve-equipment-removal-decision.lib'
 import { MonsterArmorSlotAction } from '../armor-slot'
 
 const leather = pickEquipment('leather-armor')

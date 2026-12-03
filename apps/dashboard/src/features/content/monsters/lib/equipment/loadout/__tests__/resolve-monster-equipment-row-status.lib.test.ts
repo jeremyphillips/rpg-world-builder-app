@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { pickEquipment } from '@/test/fixtures/pick'
 import { resolveEquipmentInstanceSummary } from '@rpg/contracts'
 
-import { EQUIPMENT_CATALOG_REFERENCE_UNAVAILABLE_MESSAGE } from '../../../../equipment/lib/inventory/equipment-catalog-reference-status.lib'
+import { EQUIPMENT_CATALOG_REFERENCE_UNAVAILABLE_MESSAGE } from '../../../../../equipment/lib/inventory/equipment-catalog-reference-status.lib'
 
 import { resolveMonsterEquipmentRowStatus } from '../resolve-monster-equipment-row-status.lib'
 

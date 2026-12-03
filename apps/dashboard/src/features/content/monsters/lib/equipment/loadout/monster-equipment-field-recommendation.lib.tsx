@@ -4,13 +4,13 @@ import {
   formatMonsterEquipmentBulkAddAriaLabel,
   MONSTER_EQUIPMENT_PROFICIENCY_RECOMMENDATIONS_SOURCE,
   MONSTER_EQUIPMENT_RECOMMENDATION_ADD_LABEL,
-} from '../monster-form-labels'
+} from '../../monster-form-labels'
 
 import {
   resolveMonsterEquipmentWeaponRecommendations,
   type MonsterEquipmentRecommendationCandidate,
 } from './resolve-monster-equipment-recommendations.lib'
-import type { MonsterEquipmentFormEntry } from '../monster-form-values'
+import type { MonsterEquipmentFormEntry } from '../../monster-form-values'
 import type { Equipment, SystemRulesetId } from '@rpg/contracts'
 
 export function buildMonsterEquipmentRecommendationGroup(input: {

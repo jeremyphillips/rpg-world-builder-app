@@ -42,7 +42,7 @@ Related: [magic-properties.md](./magic-properties.md) (stacks and editor), [runt
 - Plain: no custom text, not `magical`, no magic properties, adjustments, or modifiers.
 - Cosmetic-only (`customName` / `customDescription`) → **configured**, not plain.
 
-Dashboard [`equipmentEntryHasMeaningfulCustomization`](../../apps/dashboard/src/features/content/monsters/lib/equipment/equipment-entry-customization.lib.ts) is for **removal confirmation copy only** — do not use it for variant or Unmodified logic.
+Dashboard [`equipmentEntryHasMeaningfulCustomization`](../../apps/dashboard/src/features/content/monsters/lib/equipment/catalog/equipment-entry-customization.lib.ts) is for **removal confirmation copy only** — do not use it for variant or Unmodified logic.
 
 ### Stacks, picker, and editor
 
@@ -51,13 +51,13 @@ Dashboard [`equipmentEntryHasMeaningfulCustomization`](../../apps/dashboard/src/
 | Canonical plain stack for picker/stepper              | `findCanonicalPlainEntry` — prefers equipped plain stack ([`equipment-stack.ts`](../src/rpg/runtime/creature/equipment-stack.ts))                                                     |
 | Stack quantity summaries                              | `summarizeEquipmentStacks`                                                                                                                                                            |
 | Split one copy when customizing qty > 1               | `splitEquipmentEntry` + [`commitEquipmentEditorSession`](../../apps/dashboard/src/features/content/equipment/lib/instance-editor/commit-equipment-editor-session.ts) (`scope: 'one'`) |
-| Loadout picker plain-stack increments                 | [`monster-equipment-loadout.lib.ts`](../../apps/dashboard/src/features/content/monsters/lib/equipment/monster-equipment-loadout.lib.ts)                                               |
+| Loadout picker plain-stack increments                 | [`monster-equipment-loadout.lib.ts`](../../apps/dashboard/src/features/content/monsters/lib/equipment/loadout/monster-equipment-loadout.lib.ts)                                       |
 | Loadout weapon-proficiency match stamping (dashboard) | [`applyLoadoutWeaponMatchSignals`](../../apps/dashboard/src/features/content/equipment/lib/loadout/equipment-loadout-picker.lib.ts) only                                              |
 
 ### Equipped state (today)
 
 - **Stored:** optional `equipped: boolean` on each instance row.
-- **Monster UI:** inline equip toggle per row; equipped badge omitted from status lane ([`resolveMonsterEquipmentRowStatus`](../../apps/dashboard/src/features/content/monsters/lib/equipment/resolve-monster-equipment-row-status.lib.ts) → shared status helper).
+- **Monster UI:** inline equip toggle per row; equipped badge omitted from status lane ([`resolveMonsterEquipmentRowStatus`](../../apps/dashboard/src/features/content/monsters/lib/equipment/loadout/resolve-monster-equipment-row-status.lib.ts) → shared status helper).
 - **Not implemented:** equipped quantity (e.g. 2 of 3), hand/slot assignment, worn vs wielded distinction.
 
 ### Derived statistics (display)
@@ -150,4 +150,4 @@ When assignment mechanics land, expect touch points:
 - [`equipment-inventory-unmodified-context.test.ts`](../src/rpg/runtime/creature/equipment-inventory-unmodified-context.test.ts)
 - [`resolve-equipment-row-summary.test.ts`](../src/rpg/runtime/creature/resolve-equipment-row-summary.test.ts)
 - [`equipment-panel.test.tsx`](../../apps/dashboard/src/features/content/monsters/components/form/equipment/equipment-panel.test.tsx)
-- [`monster-equipment-loadout.lib.test.ts`](../../apps/dashboard/src/features/content/monsters/lib/equipment/monster-equipment-loadout.lib.test.ts)
+- [`monster-equipment-loadout.lib.test.ts`](../../apps/dashboard/src/features/content/monsters/lib/equipment/loadout/__tests__/monster-equipment-loadout.lib.test.ts)

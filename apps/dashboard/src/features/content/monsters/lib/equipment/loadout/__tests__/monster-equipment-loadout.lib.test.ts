@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { pickEquipment } from '@/test/fixtures/pick'
 
-import { EQUIPMENT_INVENTORY_GROUP_LABELS } from '../../../../equipment/lib/inventory/equipment-inventory-group-labels.lib'
+import { EQUIPMENT_INVENTORY_GROUP_LABELS } from '../../../../../equipment/lib/inventory/equipment-inventory-group-labels.lib'
 
 import {
   createPlainMonsterEquipmentEntry,

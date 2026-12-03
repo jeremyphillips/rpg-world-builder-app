@@ -8,7 +8,7 @@ import {
   type MagicPropertyDefinitionProvider,
 } from '@rpg/contracts'
 
-import { resolveCreatureEquipmentRowProjection } from '../../../equipment/lib/inventory/resolve-creature-equipment-row-projection.lib'
+import { resolveCreatureEquipmentRowProjection } from '../../../../equipment/lib/inventory/resolve-creature-equipment-row-projection.lib'
 
 export function resolveMonsterEquipmentRowProjection(args: {
   entry: EquipmentInstance

@@ -32,9 +32,9 @@ import {
   multiattackPositiveInt,
 } from '@rpg/contracts'
 
-export { formatEquipmentCustomizationRemovalSummary } from './equipment/equipment-entry-customization.lib'
+export { formatEquipmentCustomizationRemovalSummary } from './equipment/catalog/equipment-entry-customization.lib'
 
-import { formatEquipmentRemovalInlineCount } from './equipment/equipment-entry-customization.lib'
+import { formatEquipmentRemovalInlineCount } from './equipment/catalog/equipment-entry-customization.lib'
 import { masterDetailEmptySectionLabel } from '../../lib/master-detail/master-detail-constants'
 import { defineMasterDetailItemNoun } from '../../lib/master-detail/master-detail-item-noun'
 

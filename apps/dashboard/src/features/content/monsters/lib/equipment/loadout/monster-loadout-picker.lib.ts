@@ -8,14 +8,14 @@ import {
   buildLoadoutEquipmentPickerItems,
 } from '@/features/content'
 import { enrichEquipmentPickerItemsWithSearchDocument } from '@/features/character'
-import { resolveLoadoutEquipmentIsProficient } from '../../../equipment/lib/loadout/equipment-loadout-picker.lib'
+import { resolveLoadoutEquipmentIsProficient } from '../../../../equipment/lib/loadout/equipment-loadout-picker.lib'
 import { weaponProficiencyGrantSetFromMode } from '@/lib/forms/grant-sets/weapon-proficiency-grant-mode.lib'
 
 import {
   coerceCreatureWeaponProficienciesForForm,
   MONSTER_DEFAULT_WEAPON_PROFICIENCY_MODE,
-} from '../creature-details/monster-weapon-proficiencies-form.lib'
-import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../monster-form-values'
+} from '../../creature-details/monster-weapon-proficiencies-form.lib'
+import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../../monster-form-values'
 
 type LoadoutReferenceOptions = Parameters<typeof buildLoadoutEquipmentPickerItems>[0]
 

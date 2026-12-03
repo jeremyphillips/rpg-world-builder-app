@@ -5,8 +5,8 @@ import {
   type EquipmentInstanceSummary,
 } from '@rpg/contracts'
 
-import { resolveCreatureEquipmentInventoryRowStatus } from '../../../equipment/lib/inventory/resolve-creature-equipment-inventory-row-status.lib'
-import type { EntitySummaryStatusItem } from '../../../lib/entity/summary/entity-summary-status.types'
+import { resolveCreatureEquipmentInventoryRowStatus } from '../../../../equipment/lib/inventory/resolve-creature-equipment-inventory-row-status.lib'
+import type { EntitySummaryStatusItem } from '../../../../lib/entity/summary/entity-summary-status.types'
 
 /**
  * Monster equipment row status — equipped state is shown via the inline equip toggle,
