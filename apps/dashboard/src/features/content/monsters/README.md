@@ -32,6 +32,54 @@ Monsters / stat block entries. Part of the [`content`](../README.md) feature; se
 Routes side-effect-import `monster-form-def.ts` in create/edit chunks — see
 [code-splitting.md](../../../../docs/code-splitting.md).
 
+## Verification
+
+### Routes
+
+| Route module                                                     | Companion                                                                            |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`routes/monsters-overview.tsx`](./routes/monsters-overview.tsx) | [`routes/__tests__/monsters-overview.test.tsx`](./routes/monsters-overview.test.tsx) |
+| [`routes/monster-detail.tsx`](./routes/monster-detail.tsx)       | [`routes/__tests__/monster-detail.test.tsx`](./routes/monster-detail.test.tsx)       |
+| [`routes/monster-create.tsx`](./routes/monster-create.tsx)       | lib integration (below) — thin `ContentCreateShell` delegate                         |
+| [`routes/monster-edit.tsx`](./routes/monster-edit.tsx)           | lib integration (below) — thin `ContentEditShell` delegate                           |
+
+Create/edit routes do not have dedicated `routes/__tests__` smoke files. Overlay,
+TabbedForm shell, and persist behavior are covered at the same production boundary
+in `lib/__tests__/`:
+
+| Integration                                                                                                                  | Covers                                      |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| [`monster-create-persist-payload.integration.test.tsx`](./lib/__tests__/monster-create-persist-payload.integration.test.tsx) | Create TabbedForm + persist payload         |
+| [`monster-edit-failed-persist.integration.test.tsx`](./lib/__tests__/monster-edit-failed-persist.integration.test.tsx)       | Edit load, overlay baseline, failed persist |
+| [`monster-system-overlay-intent.integration.test.ts`](./lib/__tests__/monster-system-overlay-intent.integration.test.ts)     | System overlay intent envelope              |
+
+[`monster-form.integration.test.tsx`](./lib/__tests__/monster-form.integration.test.tsx)
+is registry round-trip only (traits/actions wire) — not a substitute for create/edit
+route or overlay coverage.
+
+### Spells dual tree
+
+Spell UX and Form slot registration are intentionally split:
+
+| Tree               | Path                                                               | Role                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Picker / field UX  | [`components/form/spells/`](./components/form/spells/)             | Drawer host, entry card actions, frequency field primitives, picker context — tests in `spells/__tests__/`, stories in `spells/__stories__/` |
+| Form registrations | [`components/form/slots/spells/`](./components/form/slots/spells/) | `frequency.slot.tsx`, `component-requirements.slot.tsx` — thin `kind: 'slot'` wrappers that bind array paths to the UX tree                  |
+
+Action spell editors compose the UX tree directly; spell **frequency** and
+**component requirements** register through `slots/spells/*.slot.tsx` from
+`lib/actions/detail-fields/`.
+
+### Hooks (companion coverage)
+
+| Hook / module                                                                                                                                                                      | Dedicated test                                                                                                   | Indirect coverage                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`use-monster-equipment-entry-actions.tsx`](./hooks/use-monster-equipment-entry-actions.tsx)                                                                                       | —                                                                                                                | [`components/form/equipment/__tests__/equipment-panel.test.tsx`](./components/form/equipment/__tests__/equipment-panel.test.tsx), armor slot sync/replacement tests |
+| [`use-monster-creature-details-skills-slot.ts`](./hooks/use-monster-creature-details-skills-slot.ts)                                                                               | —                                                                                                                | [`components/form/slots/creature-details/__tests__/skills.slot.test.tsx`](./components/form/slots/creature-details/__tests__/skills.slot.test.tsx)                  |
+| [`use-monster-skill-catalog-slot-data.ts`](./hooks/use-monster-skill-catalog-slot-data.ts)                                                                                         | —                                                                                                                | skills slot test + parent skills hook                                                                                                                               |
+| [`use-monster-forms-lifecycle.tsx`](./hooks/use-monster-forms-lifecycle.tsx)                                                                                                       | [`hooks/__tests__/use-monster-forms-lifecycle.test.tsx`](./hooks/__tests__/use-monster-forms-lifecycle.test.tsx) | —                                                                                                                                                                   |
+| [`monster-forms-lifecycle-provider.tsx`](./hooks/monster-forms-lifecycle-provider.tsx), [`use-monster-forms-lifecycle-context.ts`](./hooks/use-monster-forms-lifecycle-context.ts) | —                                                                                                                | forms editor / true-form designation tests mount `MonsterFormsLifecycleProvider`; context guard is a thin `useContext` throw                                        |
+
 ## Form slots
 
 Registration (`kind: 'slot'` objects) stays in `lib/**`. Identities and the
