@@ -1,9 +1,10 @@
 import type { FieldSizeToken } from '../../components/ui/field-sizing.variants'
+import { cn } from '../../lib/utils'
 import {
   fieldGroupLegendHeaderStackVariants,
-  fieldHintTypographyVariants,
+  fieldGroupLegendVariants,
   fieldLabelHintStackClasses,
-  fieldLabelTypographyVariants,
+  fieldLabelVariants,
   type FieldGroupLegendSize,
   type FieldRhythm,
   type FormHeadingScale,
@@ -34,12 +35,7 @@ function resolveStructuralLegendClass(
   scale: 'section' | 'subsection',
   rhythm: FieldRhythm,
 ): string {
-  if (scale === 'section') {
-    return rhythm === 'compact' ? 'text-style-field-legend-compact' : 'text-style-field-legend'
-  }
-  return rhythm === 'compact'
-    ? 'text-style-field-legend-sub-compact'
-    : 'text-style-field-legend-sub'
+  return fieldGroupLegendVariants({ size: scale, rhythm })
 }
 
 function resolveStructuralDescriptionClass(
@@ -47,13 +43,13 @@ function resolveStructuralDescriptionClass(
   rhythm: FieldRhythm,
 ): string {
   if (scale === 'section') {
-    return rhythm === 'compact'
-      ? 'text-style-field-section-description-compact'
-      : 'text-style-field-section-description'
+    return cn('ui-field-description', 'ui-field-description--section')
   }
-  return rhythm === 'compact'
-    ? 'text-style-field-subsection-description-compact'
-    : 'text-style-field-subsection-description'
+  return cn(
+    'ui-field-description',
+    'ui-field-description--subsection',
+    rhythm === 'compact' && 'ui-field-description--compact',
+  )
 }
 
 export function resolveFormHeaderStackTypography(options: {
@@ -66,12 +62,11 @@ export function resolveFormHeaderStackTypography(options: {
   labelHintStackClass: string
 } {
   const rhythm = options.rhythm ?? 'comfortable'
-  const size = options.size ?? 'md'
 
   if (options.headingScale === 'field') {
     return {
-      labelClass: fieldLabelTypographyVariants({ size }),
-      hintClass: fieldHintTypographyVariants({ size }),
+      labelClass: fieldLabelVariants({ copy: true }),
+      hintClass: 'ui-field-hint',
       labelHintStackClass: fieldLabelHintStackClasses,
     }
   }

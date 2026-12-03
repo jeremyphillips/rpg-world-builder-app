@@ -626,8 +626,9 @@ const dashboardTraitComposerFormFieldImportGuard = {
             name: '@rpg/contracts',
             importNames: [
               'formatLegendaryResistanceStatBlockTitle',
-              'resolveTraitFacingParts',
-              'renderTraitFacingBodyHtml',
+              'resolveTraitDisplayName',
+              'resolveTraitFacing',
+              'renderTraitFacingBlocksHtml',
             ],
             message:
               'Trait form modules use the field assembler and facing host — not the composer or heading helper.',
@@ -720,6 +721,37 @@ const dashboardMonsterAcquisitionImportGuards = [
   },
 ]
 
+const dashboardResolvedDisplayNameConstructorGuard = {
+  files: ['src/features/**/*.{ts,tsx}'],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/features/content/facing/content-row-identity.types.ts',
+  ],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            name: '@rpg/contracts',
+            importNames: ['resolvedDisplayName'],
+            message:
+              'Construct display identity through content-row-identity adapters or contracts naming helpers — not resolvedDisplayName() in feature code.',
+          },
+        ],
+      },
+    ],
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: "CallExpression[callee.name='resolvedDisplayName']",
+        message:
+          'Construct display identity through content-row-identity adapters or contracts naming helpers — not resolvedDisplayName() in feature code.',
+      },
+    ],
+  },
+}
+
 const dashboardSystemRulesetLiteralGuard = {
   files: ['src/**/*.{ts,tsx}'],
   ignores: [
@@ -735,6 +767,101 @@ const dashboardSystemRulesetLiteralGuard = {
         selector: "Literal[value='srd-cc-5.2.1']",
         message:
           'Import DEFAULT_SYSTEM_RULESET_ID from @rpg/contracts for the system default identity — do not inline the ruleset literal in production code.',
+      },
+    ],
+  },
+}
+
+const dashboardAbilityPreviewImportGuard = {
+  files: [
+    'src/lib/forms/project-ability-preview.ts',
+    'src/features/content/lib/forms/mechanics/ability-reference-select-field.tsx',
+    'src/features/content/lib/forms/mechanics/ability-reference-select-options.ts',
+    'src/features/content/lib/forms/mechanics/use-ability-preview-context.ts',
+    'src/features/content/lib/forms/mechanics/ability-preview-incomplete-hint.ts',
+  ],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['**/features/content/monsters/**'],
+            message: 'Shared ability preview modules must not import the monsters feature.',
+          },
+        ],
+      },
+    ],
+  },
+}
+
+const dashboardMonsterAbilityPreviewDeprecationImportGuard = {
+  files: ['src/features/**/*.{ts,tsx}', 'src/lib/**/*.{ts,tsx}'],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/features/content/lib/forms/mechanics/ability-reference-select-options.ts',
+  ],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['**/monster-casting-ability-options'],
+            importNames: [
+              'monsterAttackAbilitySelectOptions',
+              'abilityAttackTrailingForAbility',
+              'spellAttackTrailingForAbility',
+              'spellSaveDcTrailingForAbility',
+            ],
+            message:
+              'Use projectAbilityPreviewOptions and projectAbilityPreviewTrailing from @/lib/forms/project-ability-preview.',
+          },
+        ],
+      },
+    ],
+  },
+}
+
+const dashboardAbilityPreviewTrailingSyntaxGuard = {
+  files: [
+    'src/features/content/monsters/lib/actions/spell/**/*.{ts,tsx}',
+    'src/features/content/lib/forms/mechanics/save-ability-field.ts',
+    'src/features/content/lib/forms/mechanics/ability-reference-select-field.tsx',
+    'src/features/content/lib/forms/mechanics/ability-reference-select-options.ts',
+  ],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/lib/forms/project-ability-preview.ts',
+  ],
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: 'TemplateElement[value.raw=/ to hit$/]',
+        message:
+          'Build attack preview trailing via projectAbilityPreviewTrailing in project-ability-preview.ts.',
+      },
+      {
+        selector: 'TemplateElement[value.raw=/^DC /]',
+        message:
+          'Build save DC preview trailing via projectAbilityPreviewTrailing in project-ability-preview.ts.',
+      },
+    ],
+  },
+}
+
+const dashboardResolutionEffectLibraryIdMintGuard = {
+  files: ['src/features/content/spells/resolution/lib/effects/**/*.{ts,tsx}'],
+  ignores: ['**/*.{test,integration.test,stories}.{ts,tsx}'],
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector:
+          "CallExpression[callee.type='MemberExpression'][callee.object.name='crypto'][callee.property.name='randomUUID']",
+        message:
+          'Use nextResolutionEffectId from @rpg/contracts for resolution effect library ids.',
       },
     ],
   },
@@ -790,8 +917,13 @@ export default [
   dashboardCharacterBuilderPlayActorGuard,
   dashboardFastRefreshGuard,
   dashboardShellContractsImportGuard,
+  dashboardAbilityPreviewImportGuard,
+  dashboardMonsterAbilityPreviewDeprecationImportGuard,
+  dashboardAbilityPreviewTrailingSyntaxGuard,
   dashboardAuthApiContractsImportGuard,
   dashboardSystemRulesetLiteralGuard,
+  dashboardResolutionEffectLibraryIdMintGuard,
+  dashboardResolvedDisplayNameConstructorGuard,
   {
     ...dashboardFormSlotGuards,
     rules: {

@@ -5,8 +5,13 @@ import { formatAreaGeometry } from '../../primitives/area-geometry'
 import { limitedUseSchema } from '../../primitives/limited-use'
 import type { Ability } from '../../vocab/ability'
 import { getAbilityLabel } from '../../vocab/ability'
-import { abilityModifier } from '../creature/ability-modifier'
-import { abilitySaveDc } from '../creature/spell-dc'
+import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
+import type { SpellCastingSections } from '../../content/monster/spell-casting-source'
+import {
+  formatSaveDcDisplay,
+  saveDcStatBlockLeadFragment,
+} from '../creature/format-save-dc-display'
+import type { SaveDcContext } from '../creature/resolve-save-dc'
 import { formatStatBlockSaveOutcomesProse } from './format-stat-block-save-outcomes'
 import {
   joinStatBlockProseParagraph,
@@ -19,22 +24,15 @@ import { formatMonsterLimitedUseHeading } from './spell-entry-presentation'
 
 type SaveAction = Extract<MonsterAction, { kind: 'save' }>
 
-function saveDc(args: {
-  action: SaveAction
-  abilityScores: Record<Ability, number>
-  proficiencyBonus: number
-  spellcastingAbilityScore?: number
-}): number | undefined {
-  const source = args.action.dcSource
-  if (!source) return undefined
-  if (source.kind === 'spellcasting') {
-    if (args.spellcastingAbilityScore === undefined) return undefined
-    return abilitySaveDc(args.spellcastingAbilityScore, args.proficiencyBonus)
-  }
-  const score = args.abilityScores[source.ability]
-  if (score === undefined) return undefined
-  if (!source.proficient) return 8 + abilityModifier(score)
-  return abilitySaveDc(score, args.proficiencyBonus)
+function saveDcLeadParts(
+  dcSource: SaveMethodDcSource | undefined,
+  context: SaveDcContext,
+): { dc?: number; dcText?: string } {
+  const display = formatSaveDcDisplay(dcSource, context)
+  if (display.kind === 'resolved') return { dc: display.value }
+  const dcText = saveDcStatBlockLeadFragment(display)
+  if (dcText) return { dcText }
+  return {}
 }
 
 function selectionPhrase(action: SaveAction): string {
@@ -54,19 +52,27 @@ function selectionPhrase(action: SaveAction): string {
 function formatMonsterSaveActionProse(args: {
   action: SaveAction
   abilityScores: Record<Ability, number>
-  proficiencyBonus: number
+  proficiencyBonus: number | undefined
   spellcastingAbilityScore?: number
+  spellcastingSections?: SpellCastingSections
 }): StatBlockProse {
   const { action } = args
   const resolution = action.resolution
-  const dc = saveDc(args)
+  const dcSource =
+    resolution.method.kind === 'saving-throw' ? resolution.method.dcSource : undefined
+  const { dc, dcText } = saveDcLeadParts(dcSource, {
+    abilityScores: args.abilityScores,
+    proficiencyBonus: args.proficiencyBonus,
+    spellcastingAbilityScore: args.spellcastingAbilityScore,
+    spellcastingSections: args.spellcastingSections,
+  })
   const ability =
     resolution.method.kind === 'saving-throw'
       ? getAbilityLabel(resolution.method.ability)
       : 'Saving throw'
 
   const segments: StatBlockProseSegment[] = [
-    ...statBlockSaveLead(ability, dc, selectionPhrase(action)),
+    ...statBlockSaveLead(ability, dc, selectionPhrase(action), dcText),
   ]
 
   const outcomeSegments = formatStatBlockSaveOutcomesProse({
@@ -86,8 +92,9 @@ export function formatMonsterSaveAction(args: {
   /** Resolved display name. Limited-use suffix is applied here and nowhere else. */
   name: string
   abilityScores: Record<Ability, number>
-  proficiencyBonus: number
+  proficiencyBonus: number | undefined
   spellcastingAbilityScore?: number
+  spellcastingSections?: SpellCastingSections
 }): { heading: string; body: string; bodyProse: StatBlockProse } {
   const limitedUse = limitedUseSchema.safeParse(args.action.limitedUse).data
   const heading = formatMonsterLimitedUseHeading(args.name, limitedUse)

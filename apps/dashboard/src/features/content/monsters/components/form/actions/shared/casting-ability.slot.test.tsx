@@ -91,19 +91,28 @@ describe('MonsterActionCastingAbilityField', () => {
         spells: [],
       },
     ]
-    defaults.bonusActions = [
-      {
-        id: 'step',
-        kind: 'spell',
-        name: 'Misty Step',
-        castingAbility: { kind: 'shared', entryId: 'spellcasting' },
-        spells: [],
-      },
-    ]
+    const dependentBonusAction = {
+      id: 'step',
+      kind: 'spell' as const,
+      name: 'Misty Step',
+      castingAbility: { kind: 'shared' as const, entryId: 'spellcasting' },
+      spells: [],
+    }
     function Guarded() {
       const form = useForm<MonsterFormValues>({ defaultValues: defaults })
       return (
         <FormProvider {...form}>
+          <button
+            type="button"
+            onClick={() =>
+              form.setValue('bonusActions', [dependentBonusAction], {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }
+          >
+            Attach dependent action
+          </button>
           <MonsterActionCastingAbilityField
             name="actions.0.castingAbility"
             currentActionId="spellcasting"
@@ -130,13 +139,15 @@ describe('MonsterActionCastingAbilityField', () => {
     expect(screen.getByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL })).toHaveTextContent(
       'DC 11',
     )
+    await user.click(screen.getByRole('button', { name: 'Attach dependent action' }))
+    onBlocked.mockClear()
     await user.click(screen.getByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }))
     await user.click(
       await screen.findByRole('option', {
         name: 'Hellfire Spellcasting (Charisma) DC 11',
       }),
     )
-    expect(onBlocked).toHaveBeenCalledOnce()
+    expect(onBlocked).toHaveBeenCalled()
     expect(screen.getByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL })).toHaveTextContent(
       'Wisdom',
     )

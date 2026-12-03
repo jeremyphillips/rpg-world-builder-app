@@ -5,7 +5,9 @@ import { spellOutcomeEffectsArray } from './spell-outcome-effects-array'
 describe('spellOutcomeEffectsArray library role', () => {
   it('does not expose owner damage menu items that auto-link successful-save references', () => {
     const config = spellOutcomeEffectsArray(0)
-    const menu = config.addAction?.menu
+    if (config.addAction === false) return
+    expect(config.addAction).toBeDefined()
+    const menu = config.addAction!.menu
     expect(menu?.items).toEqual([])
     expect(menu?.resolveItems).toBeTypeOf('function')
 
@@ -32,22 +34,24 @@ describe('spellOutcomeEffectsArray library role', () => {
       [],
     )
 
-    expect(resolved.some((item) => item.id === 'damage')).toBe(false)
-    const createDamage = resolved.find((item) => item.id === 'create:damage')
+    expect(resolved.some((item: { id: string }) => item.id === 'damage')).toBe(false)
+    const createDamage = resolved.find((item: { id: string }) => item.id === 'create:damage')
     expect(createDamage).toBeDefined()
     expect(createDamage && 'select' in createDamage && typeof createDamage.select).toBe('function')
 
     const appended: string[] = []
     const row = (
-      createDamage as {
+      createDamage as unknown as {
         select: (ctx: {
           getValues: (path: string) => unknown
           append: (path: string, row: Record<string, unknown>) => void
+          rows: unknown[]
         }) => unknown
       }
     ).select({
       getValues: () => [],
       append: (path) => appended.push(path),
+      rows: [],
     })
 
     expect(appended).toEqual(['resolution.effects'])

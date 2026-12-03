@@ -61,10 +61,11 @@ describe('shell density parity', () => {
 
     render(<Harness />)
     expect(screen.getByLabelText('Name').closest('.gap-4')).toBeInTheDocument()
-    // Compact anatomy uses region-owned 4px padding (has-[*]:pb-1), not Root gap-y.
+    // Compact anatomy uses region-owned 4px padding (ui-field-label-region--sm), not Root stack gap.
     const fieldRoot = screen.getByLabelText('Name').closest('[data-field-anatomy]')
     expect(fieldRoot?.querySelector('[data-field-label-region]')?.className).toContain(
-      'has-[*]:pb-1',
+      'ui-field-label-region--sm',
+      'ui-field-label-region',
     )
   })
 
@@ -227,7 +228,10 @@ describe('controlSizeOverride escape hatch', () => {
     expect(screen.getByRole('textbox', { name: 'Title' })).toHaveClass('ui-field-control--lg')
     expect(screen.getByRole('textbox', { name: 'Subtitle' })).toHaveClass('ui-field-control--md')
     expect(screen.getByLabelText('Subtitle').closest('.gap-6')).toBeInTheDocument()
-    expect(screen.getByText('Title')).toHaveClass('text-style-field-label-md')
+    expect(screen.getByText('Title').closest('[data-field-presentation-size]')).toHaveAttribute(
+      'data-field-presentation-size',
+      'md',
+    )
   })
 })
 

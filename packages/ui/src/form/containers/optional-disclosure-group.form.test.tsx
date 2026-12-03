@@ -148,11 +148,10 @@ describe('group optionalDisclosure', () => {
     await user.click(addButton)
     expect(screen.getByRole('group', { name: /Movement/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remove' })).toHaveClass('ui-button__text--xs')
-    const movementLabel = screen
-      .getByText('Movement')
-      .closest('span.text-style-field-label-sm, span.text-style-field-label-md')
-    expect(movementLabel).toHaveClass('text-style-field-label-md')
-    expect(movementLabel?.className).not.toMatch(/text-style-field-legend/)
+    const movementLabel = screen.getByText('Movement').closest('.ui-field-label')
+    expect(movementLabel).toHaveClass('ui-field-label', 'ui-field-label--copy')
+    expect(movementLabel).toHaveAttribute('data-field-presentation-size', 'md')
+    expect(movementLabel?.className).not.toMatch(/ui-field-legend/)
   })
 
   it('keeps open and closed optional groups free of fieldset trailing margin in rhythm stacks', async () => {
@@ -245,7 +244,11 @@ describe('group optionalDisclosure', () => {
     expect(group).toHaveTextContent('Walk 30 ft.')
     expect(state()).toEqual({ dirty: false, savingThrow: null })
 
-    expect(group.querySelector(':scope > div.mt-1\\.5, :scope > div.mt-1')).toBeTruthy()
+    expect(
+      group.querySelector(
+        ':scope > div.ui-field-legend-body-gap--md, :scope > div.ui-field-legend-body-gap--sm',
+      ),
+    ).toBeTruthy()
     const previewLine = document.getElementById('preview-movementOverride-source-preview')
     expect(previewLine).toBeInTheDocument()
     const anatomyStack = previewLine?.parentElement

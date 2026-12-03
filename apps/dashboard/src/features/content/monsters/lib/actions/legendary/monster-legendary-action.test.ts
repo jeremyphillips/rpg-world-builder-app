@@ -1,16 +1,18 @@
+import { isButtonDropdownLeafItem } from '@rpg/ui'
 import { describe, expect, it } from 'vitest'
-import {
-  formatSpellCastAtLevelName,
-  getMonsterActionKindLabel,
-  MONSTER_ACTION_KIND_ENTRIES,
-} from '@rpg/contracts'
+import { formatSpellCastAtLevelName, getMonsterActionKindLabel } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import {
   LEGENDARY_ACTION_CATEGORY_LABELS,
+  LEGENDARY_CAST_SPELL_DESCRIPTION,
   LEGENDARY_CAST_SPELL_DISABLED_NOTE,
+  LEGENDARY_CUSTOM_DESCRIPTION,
   LEGENDARY_REFERENCE_DISABLED_NOTE,
+  LEGENDARY_SPELLCASTING_DESCRIPTION,
   LEGENDARY_SPELLCASTING_DISABLED_NOTE,
+  MONSTER_ACQUISITION_SAVE_DESCRIPTION,
+  MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
 } from '../../monster-form-labels'
 import type { MonsterFormValues } from '../../monster-form-values'
 import { monsterActionDetailFields } from '../detail-fields/monster-action-detail-fields'
@@ -44,20 +46,18 @@ describe('legendary action acquisition', () => {
   it('groups legendary choices and explains each disabled item', () => {
     const values = resolveMonsterCreateDefaultValues()
     const items = legendaryActionAcquisitionItems(values, ctx)
-    expect(items.map((item) => [item.groupId, item.label, item.metadata])).toEqual([
-      [
-        'existing',
-        'Use existing action',
-        MONSTER_ACTION_KIND_ENTRIES['action-reference'].description,
-      ],
-      [
-        'existing',
-        'Use Spellcasting',
-        'Cast a spell from an existing action that already lists spells.',
-      ],
-      ['new', 'Cast a spell', 'Choose a spell from the catalog.'],
-      ['new', 'Saving throw', MONSTER_ACTION_KIND_ENTRIES.save.description],
-      ['new', 'Custom ability', 'Write a standalone legendary ability.'],
+    expect(
+      items.map((item) => [
+        item.groupId,
+        item.label,
+        isButtonDropdownLeafItem(item) ? item.metadata : undefined,
+      ]),
+    ).toEqual([
+      ['existing', 'Use existing action', MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION],
+      ['existing', 'Use Spellcasting', LEGENDARY_SPELLCASTING_DESCRIPTION],
+      ['new', 'Cast a spell', LEGENDARY_CAST_SPELL_DESCRIPTION],
+      ['new', 'Saving throw', MONSTER_ACQUISITION_SAVE_DESCRIPTION],
+      ['new', 'Custom ability', LEGENDARY_CUSTOM_DESCRIPTION],
     ])
     expect(items.find((item) => item.id === 'legendary:reference')?.disabledReason).toBe(
       LEGENDARY_REFERENCE_DISABLED_NOTE,
@@ -76,9 +76,9 @@ describe('legendary action acquisition', () => {
       type: 'legendary',
       category: 'cast-spell',
     })
-    expect(parseMonsterActionAcquisitionId('create:special')).toEqual({
+    expect(parseMonsterActionAcquisitionId('create:custom')).toEqual({
       type: 'create',
-      kind: 'special',
+      kind: 'custom',
     })
   })
 
@@ -154,7 +154,7 @@ describe('legendary action fields', () => {
     ...resolveMonsterCreateDefaultValues(),
     actions: [
       { id: 'rend', kind: 'natural-weapon', name: 'Rend' },
-      { id: 'glare', kind: 'special', name: 'Dreadful Glare', description: '<p>Gaze.</p>' },
+      { id: 'glare', kind: 'custom', name: 'Dreadful Glare', description: '<p>Gaze.</p>' },
       {
         id: 'spellcasting',
         kind: 'spell',
@@ -237,7 +237,7 @@ describe('legendary action fields', () => {
 
     const customFields = monsterActionDetailFields({
       ctx,
-      action: { id: 'note', kind: 'special', name: 'Teleport' },
+      action: { id: 'note', kind: 'custom', name: 'Teleport' },
       section: 'legendaryActions',
       namePrefix: 'legendaryActions.actions.0',
       equipmentOptions: [],

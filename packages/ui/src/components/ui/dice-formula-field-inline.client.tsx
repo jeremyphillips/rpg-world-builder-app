@@ -12,6 +12,7 @@ import type { FieldLabelVisibility } from '../../form/form-heading.lib'
 import { showOwnedLabelSlot } from './owned-label-visibility.lib'
 import { FieldLabelContent, FieldLabelLine } from './field-label-content'
 import { resolveOwnedLabelPolicy } from './field-required.lib'
+import { fieldPresentationSizeProps } from './field-presentation.lib'
 import {
   fieldAnatomyStackVariants,
   fieldInlineControlRowClasses,
@@ -60,7 +61,8 @@ function DiceFormulaInlineLabel({
     <FieldLabelLine label={label} info={info}>
       <span
         id={inlineLabelId}
-        className={cn(fieldLabelVariants({ size }), nameClassName ?? 'shrink-0')}
+        {...fieldPresentationSizeProps(size ?? 'md')}
+        className={cn(fieldLabelVariants({ copy: true }), nameClassName ?? 'shrink-0')}
       >
         <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
       </span>
@@ -182,6 +184,7 @@ export function DiceFormulaInlineField({
       id={id}
       aria-describedby={describedBy}
       aria-invalid={hasError || undefined}
+      {...fieldPresentationSizeProps(size)}
       className={cn(fieldAnatomyStackVariants({ size }), fieldWidthVariants({ width }))}
       onBlur={onBlur}
     >

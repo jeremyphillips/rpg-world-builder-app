@@ -13,23 +13,27 @@ describe('resolveGroupSectionDescription', () => {
           label: 'Attack bonus',
           hint: {
             resolve: {
-              dependsOn: ['bonusSource.kind'],
+              dependsOn: ['bonusSource.proficient'],
               hintWhen: (values) =>
-                values['bonusSource.kind'] === 'ability' ? 'Ability hint' : 'Spell hint',
+                values['bonusSource.proficient'] === true
+                  ? 'Includes proficiency bonus'
+                  : 'No proficiency bonus',
             },
           },
         },
-        { 'bonusSource.kind': 'spellcasting' },
+        { 'bonusSource.proficient': false },
       ),
-    ).toBe('Spell hint')
+    ).toBe('No proficiency bonus')
   })
 
   it('collects dependsOn paths from dynamic group hints', () => {
     expect(
       resolveGroupHeadingHintDependsOn({
         label: 'Attack bonus',
-        hint: { resolve: { dependsOn: ['bonusSource.kind'], hintWhen: () => undefined } },
+        hint: {
+          resolve: { dependsOn: ['bonusSource.proficient'], hintWhen: () => undefined },
+        },
       }),
-    ).toEqual(['bonusSource.kind'])
+    ).toEqual(['bonusSource.proficient'])
   })
 })

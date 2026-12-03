@@ -1,40 +1,25 @@
-import { resolveTraitName, type ContentTrait } from '@rpg/contracts'
+import { contentTraitKindSchema, type ContentTraitKind } from '@rpg/contracts'
 
 import type { MasterDetailRowTitleConfig } from '../../lib/master-detail/master-detail-row-title'
-import { type TraitRowForm } from './species-trait-form-schema'
-import { traitItemTitle } from './species-trait-form-fields'
+import type { TraitCaptionFacts } from '../../lib/master-detail/master-detail-caption-facts'
 
-/** Inline title policy for species traits and heritage options. */
-export function createSpeciesTraitRowTitleConfig(): MasterDetailRowTitleConfig<TraitRowForm> {
-  return {
-    resolveRowTitle: (ctx) => {
-      const kind = ctx.row?.kind
-      if (!kind || kind === 'custom') {
-        return { strategy: 'authored', field: 'name' }
-      }
-      if (kind === 'template' && ctx.row.templateId) {
-        return {
-          strategy: 'readonly',
-          resolveTitle: () =>
-            resolveTraitName({
-              kind: 'template',
-              id: ctx.row.id ?? `trait-${ctx.index}`,
-              templateId: ctx.row.templateId,
-              config: ctx.row.config,
-            } as ContentTrait),
-        }
-      }
-      return {
-        strategy: 'override',
-        field: 'nameOverride',
-        resolveDerived: () => traitItemTitle(ctx.row, ctx.index),
-      }
-    },
-  }
+export function resolveTraitCaptionFacts(row: unknown): TraitCaptionFacts | undefined {
+  if (row == null || typeof row !== 'object') return undefined
+  const kindParse = contentTraitKindSchema.safeParse((row as { kind?: unknown }).kind)
+  if (!kindParse.success) return undefined
+  return { kind: kindParse.data as ContentTraitKind }
 }
 
-/** Heritage options are always custom traits with an authored name. */
-export const HERITAGE_OPTION_ROW_TITLE: MasterDetailRowTitleConfig<TraitRowForm> = {
-  strategy: 'authored',
-  field: 'name',
+export const speciesTraitRowTitleConfig: MasterDetailRowTitleConfig = {
+  contentKey: 'species-traits',
+  env: {},
+}
+
+export function createSpeciesTraitRowTitleConfig(): MasterDetailRowTitleConfig {
+  return speciesTraitRowTitleConfig
+}
+
+export const HERITAGE_OPTION_ROW_TITLE: MasterDetailRowTitleConfig = {
+  contentKey: 'species-heritage-options',
+  env: {},
 }

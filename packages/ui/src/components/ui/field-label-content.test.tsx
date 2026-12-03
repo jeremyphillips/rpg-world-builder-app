@@ -29,7 +29,7 @@ describe('FieldLabelLine', () => {
     const name = screen.getByTestId('name')
     const info = screen.getByRole('button', { name: 'About Limit' })
     const cluster = name.parentElement
-    expect(cluster).toHaveClass('inline-flex', 'items-center', 'gap-1.5')
+    expect(cluster).toHaveClass('ui-field-label__cluster')
     expect(cluster).toContainElement(info)
     expect(name).not.toContainElement(info)
   })

@@ -1,5 +1,5 @@
 export type MasterDetailInlineTitle = {
-  field: 'name' | 'nameOverride'
+  field: 'name' | 'nameOverride' | 'label'
   /** Heading shown when the stored value is empty. Never written to the form. */
   fallback: string
   /** Empty-input hint. Never written to the form. */
@@ -9,4 +9,6 @@ export type MasterDetailInlineTitle = {
   initialEdit?: boolean
   /** Overflow label while an override is stored. */
   resetLabel?: string
+  /** Clears recognizedPresetId on pilot preset families. */
+  detachLabel?: string
 }

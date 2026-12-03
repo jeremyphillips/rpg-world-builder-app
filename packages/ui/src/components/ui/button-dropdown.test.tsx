@@ -3,7 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
+import {
+  BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL,
+  buttonDropdownFamilyOptionCountCopy,
+} from './button-dropdown.lib'
 import { ButtonDropdown } from './button-dropdown.client'
+
+const grantSearchNoun = { singular: 'grant', plural: 'grants' } as const
+const traitSearchNoun = { singular: 'trait', plural: 'traits' } as const
 
 const groups = [
   { id: 'proficiencies', label: 'Proficiencies & training' },
@@ -69,6 +76,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         groups={[]}
         items={[
           {
@@ -92,6 +100,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         groups={[]}
         items={[
           {
@@ -141,6 +150,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add trait"
+        noun={traitSearchNoun}
         groups={[]}
         items={[
           {
@@ -163,12 +173,18 @@ describe('ButtonDropdown', () => {
   it('renders grouped sections when closed and opens a searchable menu', async () => {
     const user = userEvent.setup()
     render(
-      <ButtonDropdown label="Add grant" groups={groups} items={items} onSelectItem={vi.fn()} />,
+      <ButtonDropdown
+        label="Add grant"
+        noun={grantSearchNoun}
+        groups={groups}
+        items={items}
+        onSelectItem={vi.fn()}
+      />,
     )
 
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
     expect(screen.getByText('Proficiencies & training')).toBeInTheDocument()
-    expect(screen.getByRole('searchbox', { name: 'Search add grant…' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search grants…' })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: /Skill proficiency/i })).toBeInTheDocument()
     expect(screen.getByText(/Already added/i)).toBeInTheDocument()
   })
@@ -179,6 +195,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         groups={groups}
         items={items}
         onSelectItem={onSelectItem}
@@ -188,17 +205,23 @@ describe('ButtonDropdown', () => {
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
     await user.click(screen.getByRole('menuitem', { name: /Movement bonus/i }))
     expect(onSelectItem).toHaveBeenCalledWith('movement-bonus')
-    expect(screen.queryByRole('searchbox', { name: 'Search add grant…' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('searchbox', { name: 'Search grants…' })).not.toBeInTheDocument()
   })
 
   it('filters to a ranked flat list while searching', async () => {
     const user = userEvent.setup()
     render(
-      <ButtonDropdown label="Add grant" groups={groups} items={items} onSelectItem={vi.fn()} />,
+      <ButtonDropdown
+        label="Add grant"
+        noun={grantSearchNoun}
+        groups={groups}
+        items={items}
+        onSelectItem={vi.fn()}
+      />,
     )
 
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
-    await user.type(screen.getByRole('searchbox', { name: 'Search add grant…' }), 'walking')
+    await user.type(screen.getByRole('searchbox', { name: 'Search grants…' }), 'walking')
 
     expect(screen.getByRole('menuitem', { name: /Movement bonus/i })).toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /Skill proficiency/i })).not.toBeInTheDocument()
@@ -211,6 +234,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         groups={groups}
         items={items}
         onSelectItem={onSelectItem}
@@ -218,7 +242,7 @@ describe('ButtonDropdown', () => {
     )
 
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
-    const search = screen.getByRole('searchbox', { name: 'Search add grant…' })
+    const search = screen.getByRole('searchbox', { name: 'Search grants…' })
     await user.type(search, 'skill')
     await user.keyboard('{Enter}')
     expect(onSelectItem).toHaveBeenCalledWith('skill-proficiency')
@@ -229,6 +253,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         size="default"
         groups={groups}
         items={items}
@@ -237,13 +262,19 @@ describe('ButtonDropdown', () => {
     )
 
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
-    const search = screen.getByRole('searchbox', { name: 'Search add grant…' })
+    const search = screen.getByRole('searchbox', { name: 'Search grants…' })
     expect(search.className).toContain('ui-search-bar__embedded-input--md')
   })
 
   itAxe('has no axe accessibility violations', async () => {
     const { container } = render(
-      <ButtonDropdown label="Add grant" groups={groups} items={items} onSelectItem={vi.fn()} />,
+      <ButtonDropdown
+        label="Add grant"
+        noun={grantSearchNoun}
+        groups={groups}
+        items={items}
+        onSelectItem={vi.fn()}
+      />,
     )
     await expectNoAxeViolations(container)
   })
@@ -252,6 +283,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         leadingIcon={<span data-testid="leading-icon" />}
         groups={groups}
         items={items}
@@ -267,6 +299,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add grant"
+        noun={grantSearchNoun}
         width="fit"
         groups={groups}
         items={items}
@@ -287,6 +320,7 @@ describe('ButtonDropdown', () => {
     render(
       <ButtonDropdown
         label="Add trait"
+        noun={traitSearchNoun}
         triggerPresentation="addIcon"
         groups={groups}
         items={items}
@@ -300,14 +334,258 @@ describe('ButtonDropdown', () => {
     expect(trigger).not.toHaveTextContent('Add trait')
 
     await user.click(trigger)
-    expect(screen.getByRole('searchbox', { name: 'Search add trait…' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search traits…' })).toBeInTheDocument()
   })
 
   it('does not apply fit width classes by default', () => {
     render(
-      <ButtonDropdown label="Add grant" groups={groups} items={items} onSelectItem={vi.fn()} />,
+      <ButtonDropdown
+        label="Add grant"
+        noun={grantSearchNoun}
+        groups={groups}
+        items={items}
+        onSelectItem={vi.fn()}
+      />,
     )
 
     expect(screen.getByRole('button', { name: 'Add grant' })).not.toHaveClass('w-fit')
+  })
+
+  it('opens a family row without selecting and shows nested leaves', async () => {
+    const user = userEvent.setup()
+    const onSelectItem = vi.fn()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        noun={traitSearchNoun}
+        groups={[{ id: 'templates', label: 'Templates' }]}
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            groupId: 'templates',
+            children: [
+              {
+                kind: 'leaf',
+                id: 'family:light-sensitivity:preset:sunlight-sensitivity',
+                label: 'Sunlight Sensitivity',
+                groupId: 'templates',
+                metadata: 'Disadvantage on attack rolls and ability checks in sunlight.',
+              },
+            ],
+          },
+        ]}
+        onSelectItem={onSelectItem}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    const countCopy = buttonDropdownFamilyOptionCountCopy(1)
+    await user.click(screen.getByRole('menuitem', { name: `Light Sensitivity, ${countCopy}` }))
+    expect(onSelectItem).not.toHaveBeenCalled()
+    expect(
+      screen.getByRole('button', { name: BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: /Sunlight Sensitivity/i })).toBeInTheDocument()
+  })
+
+  it('returns focus to search when backing out of a family view', async () => {
+    const user = userEvent.setup()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        noun={traitSearchNoun}
+        groups={[{ id: 'templates', label: 'Templates' }]}
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            groupId: 'templates',
+            children: [
+              {
+                kind: 'leaf',
+                id: 'family:light-sensitivity:preset:sunlight-sensitivity',
+                label: 'Sunlight Sensitivity',
+                groupId: 'templates',
+              },
+            ],
+          },
+        ]}
+        onSelectItem={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    const search = screen.getByRole('searchbox', { name: 'Search traits…' })
+    await user.click(
+      screen.getByRole('menuitem', {
+        name: `Light Sensitivity, ${buttonDropdownFamilyOptionCountCopy(1)}`,
+      }),
+    )
+    await user.click(screen.getByRole('button', { name: BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL }))
+    expect(search).toHaveFocus()
+  })
+
+  it('selects a nested leaf from search without opening the family', async () => {
+    const user = userEvent.setup()
+    const onSelectItem = vi.fn()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        noun={traitSearchNoun}
+        groups={[{ id: 'templates', label: 'Templates' }]}
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            groupId: 'templates',
+            children: [
+              {
+                kind: 'leaf',
+                id: 'family:light-sensitivity:preset:sunlight-sensitivity',
+                label: 'Sunlight Sensitivity',
+                groupId: 'templates',
+              },
+            ],
+          },
+        ]}
+        onSelectItem={onSelectItem}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search traits…' }),
+      'Sunlight Sensitivity',
+    )
+    await user.keyboard('{Enter}')
+    expect(onSelectItem).toHaveBeenCalledWith(
+      'family:light-sensitivity:preset:sunlight-sensitivity',
+    )
+  })
+
+  it('does not open a disabled family row', async () => {
+    const user = userEvent.setup()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        noun={traitSearchNoun}
+        groups={[]}
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            disabled: true,
+            disabledReason: 'Only one Light Sensitivity is allowed.',
+            children: [],
+          },
+        ]}
+        onSelectItem={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    await user.click(
+      screen.getByRole('menuitem', {
+        name: `Light Sensitivity, ${buttonDropdownFamilyOptionCountCopy(0)}, Only one Light Sensitivity is allowed.`,
+      }),
+    )
+    expect(
+      screen.queryByRole('button', { name: BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('expands an exact family label search into grouped children', async () => {
+    const user = userEvent.setup()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        noun={traitSearchNoun}
+        groups={[{ id: 'templates', label: 'Templates' }]}
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            groupId: 'templates',
+            children: [
+              {
+                kind: 'leaf',
+                id: 'family:light-sensitivity:generic',
+                label: 'Custom configuration',
+                externalLabel: 'Light Sensitivity',
+                searchTerms: ['Custom configuration'],
+                groupId: 'templates',
+              },
+              {
+                kind: 'leaf',
+                id: 'family:light-sensitivity:preset:light-sensitivity',
+                label: 'Light Sensitivity',
+                groupId: 'templates',
+              },
+            ],
+          },
+        ]}
+        onSelectItem={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    await user.type(screen.getByRole('searchbox', { name: 'Search traits…' }), 'Light Sensitivity')
+    expect(
+      screen.getByText('Light Sensitivity', { selector: '.ui-list-group-heading__label' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getAllByRole('menuitem', { name: /^Light Sensitivity$/i }).length,
+    ).toBeGreaterThanOrEqual(2)
+    expect(
+      screen.queryByRole('menuitem', { name: /Custom configuration/i }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows custom configuration inside a family and the family label when search matches it', async () => {
+    const user = userEvent.setup()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        noun={traitSearchNoun}
+        groups={[{ id: 'templates', label: 'Templates' }]}
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            groupId: 'templates',
+            children: [
+              {
+                kind: 'leaf',
+                id: 'family:light-sensitivity:generic',
+                label: 'Custom configuration',
+                externalLabel: 'Light Sensitivity',
+                searchTerms: ['Custom configuration'],
+                groupId: 'templates',
+              },
+            ],
+          },
+        ]}
+        onSelectItem={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    await user.click(
+      screen.getByRole('menuitem', {
+        name: `Light Sensitivity, ${buttonDropdownFamilyOptionCountCopy(1)}`,
+      }),
+    )
+    expect(screen.getByRole('menuitem', { name: /Custom configuration/i })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL }))
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search traits…' }),
+      'Custom configuration',
+    )
+    expect(screen.getByRole('menuitem', { name: /^Light Sensitivity$/i })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('menuitem', { name: /Custom configuration/i }),
+    ).not.toBeInTheDocument()
   })
 })

@@ -46,8 +46,9 @@ function Harness({
           meta: {
             provenance: 'homebrew',
             persistence: 'persisted',
-            kindLabel: 'Weapon',
-            sectionLabel: 'Actions',
+            captionContentKey: 'monster-actions',
+            captionFacts: { kind: 'weapon' },
+            sectionId: 'actions',
           },
           inlineTitle: {
             field: 'name',
@@ -179,6 +180,126 @@ describe('master detail inline title', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Use default name' }))
     expect(formRef.current?.getValues('actions.0.name')).toBeUndefined()
     expect(screen.getByText('Bite')).toBeInTheDocument()
+  })
+
+  it('does not auto-reopen initial edit after remount once acquisition was acknowledged', async () => {
+    const user = userEvent.setup()
+    const onAcquisitionEditApplied = vi.fn()
+    function RemountHarness() {
+      const form = useForm<{ actions: { name?: string }[] }>({
+        defaultValues: { actions: [{ name: '' }] },
+      })
+      const [mounted, setMounted] = useState(true)
+      const [initialEditConsumed, setInitialEditConsumed] = useState(false)
+      const handleAcquisitionEditApplied = (fieldId: string) => {
+        onAcquisitionEditApplied(fieldId)
+        setInitialEditConsumed(true)
+      }
+      if (!mounted) {
+        return (
+          <button type="button" onClick={() => setMounted(true)}>
+            Remount harness
+          </button>
+        )
+      }
+      return (
+        <FormProvider {...form}>
+          <button type="button" onClick={() => setMounted(false)}>
+            Unmount harness
+          </button>
+          <MasterDetailEditorShell
+            itemNoun={itemNoun}
+            namePrefix="actions.0"
+            selectedFieldId="field-1"
+            selectedIdentity={{
+              title: 'Unnamed Action',
+              rowKey: 'field-1',
+              meta: { provenance: 'homebrew', persistence: 'new' },
+              inlineTitle: {
+                field: 'name',
+                mode: 'authored',
+                fallback: 'Attack',
+                placeholder: 'Attack',
+                ...(!initialEditConsumed ? { initialEdit: true } : {}),
+              },
+            }}
+            onAcquisitionEditApplied={handleAcquisitionEditApplied}
+          />
+        </FormProvider>
+      )
+    }
+    render(<RemountHarness />)
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+    })
+    expect(onAcquisitionEditApplied).toHaveBeenCalledWith('field-1')
+
+    await user.click(screen.getByRole('button', { name: 'Unmount harness' }))
+    await user.click(screen.getByRole('button', { name: 'Remount harness' }))
+
+    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit name' })).toBeInTheDocument()
+  })
+
+  it('does not auto-reopen initial edit after reselecting another row and returning', async () => {
+    const user = userEvent.setup()
+    function ReselectHarness() {
+      const form = useForm<{ actions: { name?: string }[] }>({
+        defaultValues: { actions: [{ name: '' }, { name: 'Two' }] },
+      })
+      const [index, setIndex] = useState(0)
+      const [initialEditConsumed, setInitialEditConsumed] = useState(false)
+      const onAcquisitionEditApplied = vi.fn(() => setInitialEditConsumed(true))
+      return (
+        <FormProvider {...form}>
+          <button type="button" onClick={() => setIndex((value) => (value === 0 ? 1 : 0))}>
+            Toggle row
+          </button>
+          <MasterDetailEditorShell
+            itemNoun={itemNoun}
+            namePrefix={`actions.${index}`}
+            selectedFieldId={`field-${index}`}
+            selectedIdentity={{
+              title: index === 0 ? 'Unnamed Action' : 'Two',
+              rowKey: `field-${index}`,
+              meta: { provenance: 'homebrew', persistence: 'new' },
+              inlineTitle: {
+                field: 'name',
+                mode: 'authored',
+                fallback: 'Attack',
+                placeholder: 'Attack',
+                ...(index === 0 && !initialEditConsumed ? { initialEdit: true } : {}),
+              },
+            }}
+            onAcquisitionEditApplied={index === 0 ? onAcquisitionEditApplied : undefined}
+          />
+        </FormProvider>
+      )
+    }
+    render(<ReselectHarness />)
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+    })
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Toggle row' }))
+    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Toggle row' }))
+    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit name' })).toBeInTheDocument()
+  })
+
+  it('shows Unnamed Action after clearing a name without reopening edit', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<{ actions: { name?: string }[] }> | null } = {
+      current: null,
+    }
+    render(<Harness formRef={formRef} name="Named" fallback="Attack" />)
+    await user.click(screen.getByRole('button', { name: 'Edit name' }))
+    await user.clear(screen.getByRole('textbox', { name: 'Name' }))
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Attack')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument()
+    expect(formRef.current?.getValues('actions.0.name')).toBeUndefined()
   })
 
   it('commits the open edit when the selected row changes', async () => {

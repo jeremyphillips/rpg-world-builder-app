@@ -169,10 +169,6 @@
           "unit": "ft"
         }
       },
-      "method": {
-        "kind": "saving-throw",
-        "ability": "dex"
-      },
       "effects": [
         {
           "id": "damage",
@@ -211,7 +207,14 @@
             }
           ]
         }
-      ]
+      ],
+      "method": {
+        "kind": "saving-throw",
+        "ability": "dex",
+        "dcSource": {
+          "kind": "caster"
+        }
+      }
     },
     "modeling": {
       "status": "sufficient-for-character-sheet",
@@ -434,9 +437,6 @@
           "kind": "touch"
         }
       },
-      "method": {
-        "kind": "automatic"
-      },
       "effects": [
         {
           "id": "healing",
@@ -460,7 +460,10 @@
             }
           ]
         }
-      ]
+      ],
+      "method": {
+        "kind": "automatic"
+      }
     },
     "modeling": {
       "status": "meaningful-partial",

@@ -1,47 +1,26 @@
 import type { FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
-import {
-  MONSTER_SAVE_FAILED_EFFECTS_PATH,
-  MONSTER_SAVE_OUTCOMES_PATH,
-  MONSTER_SAVE_SUCCESS_EFFECTS_PATH,
-} from '../forms/mechanics/saving-throw-outcomes'
 import { resolutionOutcomeEffectsArray } from './resolution-outcome-effects-array'
 
 export function savingThrowOutcomeEffectsFields(options: {
   ctx: ContentFormCtx
-  namePrefix: string
+  /** Row-relative array field name (binding `paths.*.effects`). */
   arrayName: string
+  listPath: string
+  libraryPath: string
+  outcomesPath: string
+  successEffectsPath: string
   precedingEffectsPath?: string
-  libraryPath?: string
-  outcomesPath?: string
-  successEffectsPath?: string
-  outcomeRole?: 'failed' | 'success'
+  outcomeRole: 'failed' | 'success' | 'none'
 }): FormItem[] {
-  const libraryPath =
-    options.libraryPath ??
-    (options.namePrefix ? `${options.namePrefix}.resolution.effects` : 'resolution.effects')
-  const listPath = options.namePrefix
-    ? `${options.namePrefix}.${options.arrayName}`
-    : options.arrayName
-  const successPath =
-    options.successEffectsPath ??
-    (options.namePrefix
-      ? `${options.namePrefix}.${MONSTER_SAVE_SUCCESS_EFFECTS_PATH}`
-      : MONSTER_SAVE_SUCCESS_EFFECTS_PATH)
-  const outcomesPath =
-    options.outcomesPath ??
-    (options.namePrefix
-      ? `${options.namePrefix}.${MONSTER_SAVE_OUTCOMES_PATH}`
-      : 'resolution.outcomes')
-  const failedEffects =
-    options.outcomeRole === 'failed' ||
-    (options.outcomeRole === undefined && options.arrayName === MONSTER_SAVE_FAILED_EFFECTS_PATH)
-  const successEffects =
-    options.outcomeRole === 'success' ||
-    (options.outcomeRole === undefined && options.arrayName === MONSTER_SAVE_SUCCESS_EFFECTS_PATH)
+  const failedEffects = options.outcomeRole === 'failed'
+  const successEffects = options.outcomeRole === 'success'
   const references = failedEffects
-    ? { role: 'owner' as const, linked: [{ path: successPath, amount: 'none' as const }] }
+    ? {
+        role: 'owner' as const,
+        linked: [{ path: options.successEffectsPath, amount: 'none' as const }],
+      }
     : successEffects
       ? { role: 'linked' as const, amounts: ['none', 'half', 'full'] as const }
       : { role: 'none' as const }
@@ -50,9 +29,9 @@ export function savingThrowOutcomeEffectsFields(options: {
     resolutionOutcomeEffectsArray({
       ctx: options.ctx,
       name: options.arrayName,
-      listPath,
-      libraryPath,
-      outcomesPath: failedEffects ? outcomesPath : undefined,
+      listPath: options.listPath,
+      libraryPath: options.libraryPath,
+      outcomesPath: failedEffects ? options.outcomesPath : undefined,
       inlineKinds: ['condition', 'note'],
       references,
       precedingEffectsPath: options.precedingEffectsPath,

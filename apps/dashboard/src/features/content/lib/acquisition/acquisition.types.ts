@@ -25,13 +25,52 @@ export type AcquisitionAvailability = { status: 'available' } | AcquisitionUnava
 export type AcquisitionOption = {
   id: string
   label: string
-  description: AcquisitionDescription
+  /** Visible title when the row appears outside its preset family (search, zero-preset root). */
+  externalLabel?: string
+  description?: AcquisitionDescription
   availability: AcquisitionAvailability
   groupId?: string
   classification?: string
   searchTerms?: readonly string[]
   aliases?: readonly string[]
   search?: { includeSupporting?: boolean }
+}
+
+export type AcquisitionFamilyOption = {
+  kind: 'family'
+  familyId: string
+  label: string
+  groupId: string
+  availability: AcquisitionAvailability
+  children: AcquisitionOption[]
+}
+
+export type AcquisitionNavigationGroupOption = {
+  kind: 'navigationGroup'
+  navigationGroupId: string
+  label: string
+  groupId: string
+  availability: AcquisitionAvailability
+  children: AcquisitionOption[]
+}
+
+export type AcquisitionLeafOption = AcquisitionOption
+
+export type AcquisitionMenuOption =
+  | AcquisitionLeafOption
+  | AcquisitionFamilyOption
+  | AcquisitionNavigationGroupOption
+
+export function isAcquisitionFamilyOption(
+  option: AcquisitionMenuOption,
+): option is AcquisitionFamilyOption {
+  return 'kind' in option && option.kind === 'family'
+}
+
+export function isAcquisitionNavigationGroupOption(
+  option: AcquisitionMenuOption,
+): option is AcquisitionNavigationGroupOption {
+  return 'kind' in option && option.kind === 'navigationGroup'
 }
 
 export type AcquisitionAvailabilityFacts = {

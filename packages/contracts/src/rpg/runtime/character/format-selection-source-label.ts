@@ -2,7 +2,8 @@ import {
   getContentTypeSentenceForm,
   getContentTypeTerm,
 } from '../../content/lib/content-type-terms'
-import { resolveTraitName } from '../../content/lib/grants/trait-display'
+import { resolveTraitDisplayName } from '../../content/lib/grants/trait-display'
+import { resolvedDisplayNameName } from '../../primitives/identity/resolved-display-name'
 import { resolveClassFeatureName, type CharacterClass } from '../../content/classes/class'
 import type { Species } from '../../content/species'
 import {
@@ -191,7 +192,7 @@ function resolveSpeciesTraitProvenance(
   return {
     sourceKind: 'speciesTrait',
     ownerKind: 'species',
-    primaryLabel: trait ? resolveTraitName(trait) : ownerLabel,
+    primaryLabel: trait ? resolvedDisplayNameName(resolveTraitDisplayName(trait)) : ownerLabel,
     ownerLabel,
     parentContext: trait ? `${ownerLabel} trait` : undefined,
   }
@@ -209,7 +210,7 @@ function resolveHeritageOptionProvenance(
   return {
     sourceKind: 'heritageOption',
     ownerKind: 'heritage',
-    primaryLabel: option ? resolveTraitName(option) : ownerLabel,
+    primaryLabel: option ? resolvedDisplayNameName(resolveTraitDisplayName(option)) : ownerLabel,
     ownerLabel,
     parentContext: heritageName,
   }

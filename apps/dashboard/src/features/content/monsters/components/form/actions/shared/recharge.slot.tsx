@@ -4,6 +4,7 @@ import {
   optionalDisclosureShellProps,
   resolveOptionalDisclosureActions,
   useFieldControlSize,
+  useFieldPresentationSize,
 } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
@@ -25,6 +26,7 @@ export function MonsterActionRechargeField({
   name: string
   presentation: 'included' | 'optional'
 }) {
+  const presentationSize = useFieldPresentationSize()
   const controlSize = useFieldControlSize()
   const form = useFormContext()
   const { setValue } = form
@@ -38,7 +40,6 @@ export function MonsterActionRechargeField({
   const actions = resolveOptionalDisclosureActions({
     intent: 'add',
     subject: 'recharge',
-    removeLabel: `Remove ${MONSTER_LIMIT_RECHARGES_ON_LABEL}`,
   })
 
   const write = (next: ReturnType<typeof rechargeValueFromRaw>) => {
@@ -60,7 +61,8 @@ export function MonsterActionRechargeField({
         if (next && !recharge) write(MONSTER_RECHARGE_SEED)
       }}
       onRemove={() => write(undefined)}
-      size={controlSize}
+      size={presentationSize}
+      controlSize={controlSize}
     >
       <NumberField
         id={fieldId}

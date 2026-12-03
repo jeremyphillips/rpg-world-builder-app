@@ -7,6 +7,8 @@ import { ChipsField, OptionalFieldDisclosure } from '@rpg/ui'
 import {
   optionalDisclosureShellProps,
   resolveOptionalDisclosureActions,
+  useFieldControlSize,
+  useFieldPresentationSize,
   type FieldOption,
 } from '@rpg/ui/form'
 import { useId, useState } from 'react'
@@ -32,6 +34,8 @@ export function SpeciesPersonalNameComponentsField({
   disabled = false,
 }: SpeciesPersonalNameComponentsFieldProps) {
   const controlId = useId()
+  const presentationSize = useFieldPresentationSize()
+  const controlSize = useFieldControlSize()
   const { control } = useFormContext()
   const { field } = useController({
     control,
@@ -56,6 +60,8 @@ export function SpeciesPersonalNameComponentsField({
         field.onChange([])
         setOpen(false)
       }}
+      size={presentationSize}
+      controlSize={controlSize}
     >
       <ChipsField
         id={controlId}

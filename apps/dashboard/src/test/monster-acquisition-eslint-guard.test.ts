@@ -55,7 +55,7 @@ describe('monster acquisition ESLint import guards', () => {
 
   it.each([
     ['fixture.ts', 'formatLegendaryResistanceStatBlockTitle', true],
-    ['fixture-form-fields.ts', 'resolveTraitFacingParts', true],
+    ['fixture-form-fields.ts', 'resolveTraitFacing', true],
     ['fixture-form-fields.ts', 'MONSTER_SECTION_KINDS', true],
     ['fixture.ts', 'monsterSectionAllowsKind', false],
   ])('preserves effective import policy in %s for %s', async (file, name, restricted) => {

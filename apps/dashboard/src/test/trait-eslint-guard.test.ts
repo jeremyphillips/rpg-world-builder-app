@@ -106,14 +106,14 @@ describe('facing presentation import guard', () => {
 })
 
 describe('trait ESLint import guards', () => {
-  it('blocks resolveTraitFacingParts from trait form-field modules', async () => {
+  it('blocks resolveTraitDisplayName from trait form-field modules', async () => {
     const eslint = new ESLint({
       cwd: dashboardRoot,
       overrideConfigFile: path.join(dashboardRoot, 'eslint.config.js'),
     })
 
-    const results = await eslint.lintText(
-      "import { resolveTraitFacingParts } from '@rpg/contracts'\n",
+    const [result] = await eslint.lintText(
+      "import { resolveTraitDisplayName } from '@rpg/contracts'\n",
       {
         filePath: path.join(
           dashboardRoot,
@@ -121,6 +121,25 @@ describe('trait ESLint import guards', () => {
         ),
       },
     )
+    expect(
+      result?.messages.some(
+        (message) => message.ruleId === 'no-restricted-imports' && message.severity === 2,
+      ),
+    ).toBe(true)
+  })
+
+  it('blocks resolveTraitFacing from trait form-field modules', async () => {
+    const eslint = new ESLint({
+      cwd: dashboardRoot,
+      overrideConfigFile: path.join(dashboardRoot, 'eslint.config.js'),
+    })
+
+    const results = await eslint.lintText("import { resolveTraitFacing } from '@rpg/contracts'\n", {
+      filePath: path.join(
+        dashboardRoot,
+        'src/features/content/species/lib/species-trait-form-fields.ts',
+      ),
+    })
 
     expect(
       results[0]?.messages.some(
@@ -149,21 +168,41 @@ describe('trait ESLint import guards', () => {
     ).toBe(true)
   })
 
-  it('allows resolveTraitFacingParts in trait facing adapters', async () => {
+  it('blocks resolvedDisplayName outside row-identity adapters', async () => {
     const eslint = new ESLint({
       cwd: dashboardRoot,
       overrideConfigFile: path.join(dashboardRoot, 'eslint.config.js'),
     })
 
-    const results = await eslint.lintText(
-      "import { resolveTraitFacingParts } from '@rpg/contracts'\n",
+    const [result] = await eslint.lintText(
+      "import { resolvedDisplayName } from '@rpg/contracts'\nresolvedDisplayName('X', 'authored')\n",
       {
-        filePath: path.join(
-          dashboardRoot,
-          'src/features/content/facing/domains/trait/resolve-trait-facing.ts',
-        ),
+        filePath: path.join(dashboardRoot, 'src/features/content/monsters/lib/monster-display.ts'),
       },
     )
+
+    expect(
+      result?.messages.some(
+        (message) =>
+          (message.ruleId === 'no-restricted-imports' ||
+            message.ruleId === 'no-restricted-syntax') &&
+          message.severity === 2,
+      ),
+    ).toBe(true)
+  })
+
+  it('allows resolveTraitFacing in trait facing adapters', async () => {
+    const eslint = new ESLint({
+      cwd: dashboardRoot,
+      overrideConfigFile: path.join(dashboardRoot, 'eslint.config.js'),
+    })
+
+    const results = await eslint.lintText("import { resolveTraitFacing } from '@rpg/contracts'\n", {
+      filePath: path.join(
+        dashboardRoot,
+        'src/features/content/facing/domains/trait/resolve-trait-facing.ts',
+      ),
+    })
 
     expect(
       results[0]?.messages.some(

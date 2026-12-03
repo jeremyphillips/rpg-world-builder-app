@@ -18,6 +18,19 @@ export function applyStableIdsForUpdate<T extends { id?: string; name: string }>
   return assignStableContentIds(rows, existing)
 }
 
+/** Assigns stable ids using a seed name without persisting it on the row shape. */
+export function applyStableIdsForTraitRows<T extends { id?: string }>(
+  rows: readonly T[],
+  seedName: (row: T, index: number) => string,
+  existing?: ReadonlyArray<{ id: string }>,
+): Array<T & { id: string }> {
+  const withNames = rows.map((row, index) => ({ ...row, name: seedName(row, index) }))
+  return applyStableIdsForUpdate(withNames, existing).map((assigned, index) => {
+    const { name: _seed, ...rest } = assigned
+    return { ...rows[index], ...rest, id: rest.id } as T & { id: string }
+  })
+}
+
 /** Assigns stable ids to choice options that use `label` instead of `name`. */
 export function applyStableIdsForChoiceOptions<T extends { id?: string; label: string }>(
   rows: readonly T[],

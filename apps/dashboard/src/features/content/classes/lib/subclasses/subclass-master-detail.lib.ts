@@ -6,7 +6,7 @@ import type { MasterDetailAvailabilityPresentation } from '../../../lib/master-d
 import {
   isDraftSubclassId,
   isSubclassDeletable,
-  UNTITLED_SUBCLASS_LABEL,
+  UNNAMED_SUBCLASS_LABEL,
 } from './subclass-editor-constants'
 import type { SubclassFormValues } from './subclass-form-fields'
 import type { SubclassListItem } from './subclass-editor-state'
@@ -14,12 +14,11 @@ import type { SubclassListItem } from './subclass-editor-state'
 export function subclassMasterDetailMeta(
   subclassId: string,
   source: CatalogLayer | 'unsaved',
-  modified: boolean,
+  _modified: boolean,
 ): MasterDetailItemMeta {
   return {
     provenance: source === 'system' ? 'system' : 'homebrew',
     persistence: source === 'unsaved' || isDraftSubclassId(subclassId) ? 'new' : 'persisted',
-    ...(modified ? { eyebrow: 'Modified' as const } : {}),
   }
 }
 
@@ -37,8 +36,9 @@ function resolveSubclassDisplayName(
 ): string {
   const trimmedName = selectedValues.name?.trim()
   if (trimmedName) return trimmedName
-  if (selectedListItem.name) return selectedListItem.name
-  return UNTITLED_SUBCLASS_LABEL
+  const listName = selectedListItem.name?.trim()
+  if (listName && listName !== UNNAMED_SUBCLASS_LABEL) return listName
+  return UNNAMED_SUBCLASS_LABEL
 }
 
 export function buildSubclassSelectedIdentity({

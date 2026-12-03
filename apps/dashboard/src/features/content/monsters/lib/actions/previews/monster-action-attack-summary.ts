@@ -2,8 +2,8 @@ import {
   ABILITY_ENTRIES,
   abilityModifier,
   derivedFieldReasonLabel,
-  CHALLENGE_RATING_MECHANICS,
   formatProficiencyBonus,
+  proficiencyBonusForChallengeRating,
   formatEffectEnd,
   formatSignedModifier,
   type EffectEnd,
@@ -20,7 +20,6 @@ import {
   resolveMonsterActionAttackProfile,
   unavailableField,
   type Ability,
-  type ChallengeRating,
   type DerivedField,
   type FacingReason,
   type MonsterActionAttackProfile,
@@ -60,38 +59,22 @@ function actionHasStoredDamageRoll(damage: unknown): boolean {
   return parseAuthoringRoll(damage).outcome === 'complete'
 }
 
-function proficiencyBonus(challengeRating: unknown): number | undefined {
-  if (typeof challengeRating !== 'string') return undefined
-  if (!(challengeRating in CHALLENGE_RATING_MECHANICS)) return undefined
-  return CHALLENGE_RATING_MECHANICS[challengeRating as ChallengeRating].proficiencyBonus
-}
-
 function attackBonusSourceIncomplete(
   action: Extract<MonsterActionDraft, { kind: 'attack' }>,
 ): boolean {
   const source = action.bonusSource
-  if (!source?.kind) return true
-  if (source.kind === 'ability') {
-    if (!source.ability) return true
-    return typeof source.proficient !== 'boolean'
-  }
-  const casting = source.castingAbility
-  if (!casting) return true
-  if (casting.kind === 'ability') return !casting.ability
-  if (casting.kind === 'shared') return !casting.entryId
+  const reference = source?.reference
+  if (!reference) return true
+  if (reference.kind === 'ability') return !reference.ability
+  if (reference.kind === 'shared') return !reference.entryId
   return true
 }
 
 function authoredAttackGoverningAbility(
   action: Extract<MonsterActionDraft, { kind: 'attack' }>,
 ): Ability | undefined {
-  const source = action.bonusSource
-  if (!source) return undefined
-  if (source.kind === 'ability' && source.ability) return source.ability
-  if (source.kind === 'spellcasting') {
-    const casting = source.castingAbility
-    if (casting?.kind === 'ability' && casting.ability) return casting.ability
-  }
+  const reference = action.bonusSource?.reference
+  if (reference?.kind === 'ability' && reference.ability) return reference.ability
   return undefined
 }
 
@@ -100,8 +83,7 @@ function authoredAttackUsesProficiencyBonus(
 ): boolean {
   const source = action.bonusSource
   if (!source) return true
-  if (source.kind === 'ability') return source.proficient !== false
-  return true
+  return source.proficient === true
 }
 
 export type MonsterActionAttackPreviewGuidanceContext = {
@@ -159,7 +141,7 @@ export function resolveMonsterActionAttackPreviewGuidance({
   if (ctx.equipmentCatalogStatus === 'error') return MONSTER_EQUIPMENT_CATALOG_ERROR
   if (ctx.equipmentCatalogStatus !== 'ready') return MONSTER_LOADING_EQUIPMENT
 
-  const challengeBonus = proficiencyBonus(values.challengeRating)
+  const challengeBonus = proficiencyBonusForChallengeRating(values.challengeRating)
   if (action.kind === 'weapon') return weaponPreviewGuidance(action, challengeBonus)
   if (action.kind === 'natural-weapon') return naturalWeaponPreviewGuidance(action, challengeBonus)
   if (action.kind === 'attack') return attackPreviewGuidance(action, values, challengeBonus)
@@ -230,7 +212,7 @@ export function resolveMonsterActionAttackPreviewReason({
     return { code: 'catalog-pending', catalog: 'equipment' }
   }
 
-  const challengeBonus = proficiencyBonus(values.challengeRating)
+  const challengeBonus = proficiencyBonusForChallengeRating(values.challengeRating)
   if (action.kind === 'weapon') return weaponPreviewReason(action, challengeBonus)
   if (action.kind === 'natural-weapon') return naturalWeaponPreviewReason(action, challengeBonus)
   if (action.kind === 'attack') return attackPreviewReason(action, values, challengeBonus)
@@ -254,7 +236,7 @@ export function resolveMonsterFormActionAttackProfile(
     action,
     monster: normalized as ResolveMonsterActionAttackProfileInput['monster'],
     equipmentCatalog: monsterEquipmentCatalog(ctx),
-    proficiencyBonus: proficiencyBonus(normalized.challengeRating),
+    proficiencyBonus: proficiencyBonusForChallengeRating(normalized.challengeRating),
     magicPropertyProvider: monsterMagicPropertyProvider(ctx),
   })
 }

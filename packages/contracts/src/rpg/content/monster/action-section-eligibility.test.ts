@@ -9,7 +9,7 @@ import {
 describe('monsterActionSectionMoveEligibility', () => {
   it('rejects legendary and primary spellcasting destinations', () => {
     expect(
-      monsterActionSectionMoveEligibility({ kind: 'special' }, 'actions', 'legendaryActions'),
+      monsterActionSectionMoveEligibility({ kind: 'custom' }, 'actions', 'legendaryActions'),
     ).toEqual({ allowed: false, reason: 'legendary' })
     expect(
       monsterActionSectionMoveEligibility(

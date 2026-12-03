@@ -5,7 +5,6 @@ import { formatLightExposureInPhrase } from '../../primitives/light-exposure'
 import {
   creatureRollTargetListSchema,
   formatCreatureRollTargetList,
-  isUnrestrictedD20TestRollSet,
   refineUniqueCreatureRollTargets,
   sortCreatureRollTargetsByVocabulary,
   type CreatureRollTarget,
@@ -48,18 +47,6 @@ function rollsFromConfig(config: LightSensitivityConfig): CreatureRollTarget[] {
   return sortCreatureRollTargetsByVocabulary(
     config.rollTargets.map((kind) => ({ kind })) as CreatureRollTarget[],
   )
-}
-
-export function formatLightSensitivityName(config: LightSensitivityConfig): string {
-  const rolls = rollsFromConfig(config)
-  const exposure = lightSensitivityExposure(config)
-  if (exposure.kind === 'illumination') return 'Light Sensitivity'
-  if (isUnrestrictedD20TestRollSet(rolls)) return 'Sunlight Weakness'
-  const hasAttack = rolls.some((row) => row.kind === 'attack')
-  const hasAbility = rolls.some((row) => row.kind === 'ability-check')
-  const hasSave = rolls.some((row) => row.kind === 'saving-throw')
-  if (hasAttack && hasAbility && !hasSave) return 'Sunlight Sensitivity'
-  return 'Sunlight Sensitivity'
 }
 
 export function formatLightSensitivityRules(

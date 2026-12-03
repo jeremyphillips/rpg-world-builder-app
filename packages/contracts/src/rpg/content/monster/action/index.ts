@@ -39,7 +39,18 @@ export {
   NATURAL_WEAPON_PROPERTIES,
 } from './shared-fragments'
 export { refineMonsterSpellEntries } from './spell-refinements'
-export { RULES_OR_SAVING_THROW_MESSAGE, monsterRichTextIsEmpty } from './save-refinements'
+export {
+  CUSTOM_TRAIT_RULES_TEXT_MESSAGE,
+  SPECIAL_ACTION_RULES_TEXT_MESSAGE,
+  monsterRichTextIsEmpty,
+} from './save-refinements'
+export {
+  CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE,
+  CONTENT_CUSTOM_ACQUISITION_DESCRIPTION,
+  CONTENT_CUSTOM_ACQUISITION_FEATURE_TITLE,
+  CONTENT_CUSTOM_ACQUISITION_TRAIT_TITLE,
+  MONSTER_CUSTOM_KIND_ACQUISITION_TITLE,
+} from './custom-acquisition-copy'
 export { refineMonsterActionShape } from './shape-refinements'
 export {
   acquisitionStateForItem,

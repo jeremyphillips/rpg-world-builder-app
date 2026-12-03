@@ -365,8 +365,8 @@ function sharedAuthoringFields(
   const { ctx, action, section, namePrefix } = input
   const source =
     action.kind === 'weapon' ? [monsterActionEquipmentField(input.equipmentOptions)] : []
-  const primaryProse = action.kind === 'special' ? [monsterActionDescriptionField(action)] : []
-  const supplemental = action.kind === 'special' ? [] : [monsterActionDescriptionField(action)]
+  const primaryProse = action.kind === 'custom' ? [monsterActionDescriptionField(action)] : []
+  const supplemental = action.kind === 'custom' ? [] : [monsterActionDescriptionField(action)]
   return [
     ...source,
     monsterFormAdvisoryDisplay(input.advisories ?? [], namePrefix),

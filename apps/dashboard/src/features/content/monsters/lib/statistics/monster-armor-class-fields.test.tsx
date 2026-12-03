@@ -50,7 +50,10 @@ describe('monster armor class fields', () => {
     expect(
       screen.queryByText('Adds to Armor Class whether or not the creature wears armor.'),
     ).not.toBeInTheDocument()
-    expect(screen.getByText('Armor Class')).toHaveClass('text-style-field-legend')
+    expect(screen.getByText('Armor Class')).toHaveClass(
+      'ui-field-legend',
+      'ui-field-legend--section',
+    )
     expect(
       screen.getByText("Configure the creature's defenses and Armor Class."),
     ).toBeInTheDocument()

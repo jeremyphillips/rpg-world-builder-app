@@ -1,14 +1,18 @@
 import {
+  resolvedDisplayNameName,
   resolveContentCampaignAccess,
-  renderTraitFacingBodyHtml,
-  resolveTraitFacingParts,
+  renderTraitFacingBlocksHtml,
+  resolveTraitFacing,
   type GrantContentTrait,
   type SpeciesHeritage,
   type SpeciesHeritageOption,
 } from '@rpg/contracts'
 import { buildItemDefaultValues } from '@rpg/ui/form'
 
-import { applyStableIdsForUpdate } from '../../lib/forms/registry/content-form-key-helpers'
+import {
+  applyStableIdsForTraitRows,
+  applyStableIdsForUpdate,
+} from '../../lib/forms/registry/content-form-key-helpers'
 import {
   isDefaultCampaignAccessPatch,
   toCampaignAccessPatch,
@@ -36,13 +40,18 @@ import {
 export function heritageGrantOptionToCustomFormRow(
   option: GrantContentTrait,
 ): HeritageOptionRowForm {
-  const parts = resolveTraitFacingParts(option, { host: 'species' })
+  const facing = resolveTraitFacing(option, { host: 'species' })
+  const name =
+    facing.status === 'ready'
+      ? resolvedDisplayNameName(facing.document.identity)
+      : (option.nameOverride ?? option.id)
   return {
     id: option.id,
     kind: 'custom',
     overrideDisplay: false,
-    name: parts.title,
-    description: renderTraitFacingBodyHtml(parts),
+    name,
+    description:
+      facing.status === 'ready' ? renderTraitFacingBlocksHtml(facing.document.blocks) : undefined,
     grants: grantGroupsToFormRows(option.grantGroups),
     campaignAccess: heritageCampaignAccessToForm(option),
   }
@@ -98,13 +107,11 @@ export function heritageFromFormRow(
   row: HeritageForm & { id: string },
   existing?: SpeciesHeritage,
 ): SpeciesHeritage {
-  const namedOptions = row.options.map((option, index) => ({
-    ...option,
-    name: traitRowNameForIdAssignment(option as unknown as TraitRowForm, index),
-  }))
-  const options = applyStableIdsForUpdate(namedOptions, existing?.options).map(
-    heritageOptionFromFormRow,
-  )
+  const options = applyStableIdsForTraitRows(
+    row.options,
+    (option, index) => traitRowNameForIdAssignment(option as unknown as TraitRowForm, index),
+    existing?.options,
+  ).map(heritageOptionFromFormRow)
   return {
     id: row.id,
     name: row.name,

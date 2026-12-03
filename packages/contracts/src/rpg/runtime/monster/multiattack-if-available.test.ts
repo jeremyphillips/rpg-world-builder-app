@@ -11,7 +11,7 @@ describe('multiattackReferenceHasUsageRestriction', () => {
   it('detects action-level limited use', () => {
     const action = {
       id: 'roar',
-      kind: 'special',
+      kind: 'custom',
       name: 'Roar',
       limitedUse: {
         kind: 'uses',
@@ -56,12 +56,12 @@ describe('multiattackIfAvailableSuffix', () => {
       'recharge',
       {
         id: 'recharge',
-        kind: 'special',
+        kind: 'custom',
         name: 'Breath',
         limitedUse: { kind: 'recharge', minRoll: 5 },
       } as MonsterAction,
     ],
-    ['free', { id: 'free', kind: 'special', name: 'Free' } as MonsterAction],
+    ['free', { id: 'free', kind: 'custom', name: 'Free' } as MonsterAction],
   ])
 
   it('returns a suffix when any referenced action is limited', () => {

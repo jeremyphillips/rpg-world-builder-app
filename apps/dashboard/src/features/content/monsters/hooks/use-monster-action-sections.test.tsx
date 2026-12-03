@@ -28,7 +28,7 @@ describe('useMonsterActionSections', () => {
         reactions: [
           {
             id: 'parry',
-            kind: 'special',
+            kind: 'custom',
             name: 'Parry',
             trigger: { text: 'When hit' },
           },
@@ -130,11 +130,11 @@ describe('useMonsterActionSections', () => {
   it('initializes legendary uses on the first row and clears them when the last row leaves', () => {
     const { result } = renderHook(() => useMonsterActionSections(), { wrapper: wrapper() })
     act(() => {
-      result.current.addAcquisition('legendaryActions', { type: 'create', kind: 'special' })
+      result.current.addAcquisition('legendaryActions', { type: 'create', kind: 'custom' })
     })
     expect(result.current.values?.legendaryActions?.uses).toEqual({ normal: 3 })
     act(() => {
-      result.current.addAcquisition('legendaryActions', { type: 'create', kind: 'special' })
+      result.current.addAcquisition('legendaryActions', { type: 'create', kind: 'custom' })
     })
     expect(result.current.values?.legendaryActions?.uses).toEqual({ normal: 3 })
     const ids = (result.current.values?.legendaryActions?.actions ?? []).flatMap((action) =>
@@ -151,7 +151,7 @@ describe('useMonsterActionSections', () => {
   it('does not move a row into Legendary Actions', () => {
     const { result } = renderHook(() => useMonsterActionSections(), {
       wrapper: wrapper({
-        actions: [{ id: 'bite', kind: 'special', name: 'Bite', description: '<p>Bites.</p>' }],
+        actions: [{ id: 'bite', kind: 'custom', name: 'Bite', description: '<p>Bites.</p>' }],
       }),
     })
     act(() => {
@@ -165,7 +165,7 @@ describe('useMonsterActionSections', () => {
   it('lists a legendary reference when its Actions target is removed or moved', () => {
     const { result } = renderHook(() => useMonsterActionSections(), {
       wrapper: wrapper({
-        actions: [{ id: 'bite', kind: 'special', name: 'Bite', description: '<p>Bites.</p>' }],
+        actions: [{ id: 'bite', kind: 'custom', name: 'Bite', description: '<p>Bites.</p>' }],
         legendaryActions: {
           uses: { normal: 3 },
           actions: [
@@ -188,7 +188,7 @@ describe('useMonsterActionSections', () => {
 
     const move = renderHook(() => useMonsterActionSections(), {
       wrapper: wrapper({
-        actions: [{ id: 'bite', kind: 'special', name: 'Bite', description: '<p>Bites.</p>' }],
+        actions: [{ id: 'bite', kind: 'custom', name: 'Bite', description: '<p>Bites.</p>' }],
         legendaryActions: {
           uses: { normal: 3 },
           actions: [

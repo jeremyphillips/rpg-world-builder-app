@@ -2,6 +2,8 @@ import {
   reincarnateSpeciesTableFixture,
   DEFAULT_SYSTEM_RULESET_ID,
   systemDefaultArmorClassRules,
+  FacingDocument,
+  resolveAuthoredName,
   type FacingBlock,
 } from '@rpg/contracts'
 import { render, screen } from '@testing-library/react'
@@ -51,10 +53,11 @@ describe('dashboard facing tables', () => {
         resolution={{
           status: 'incomplete',
           reason: { code: 'incomplete-spellcasting' },
-          document: {
-            title: 'Incomplete feature',
-            blocks: [{ kind: 'table', table: reincarnateSpeciesTableFixture }],
-          },
+          document: FacingDocument.create(
+            resolveAuthoredName('Incomplete feature'),
+            [],
+            [{ kind: 'table', table: reincarnateSpeciesTableFixture }],
+          ),
         }}
       />,
     )
@@ -70,7 +73,11 @@ describe('dashboard facing tables', () => {
         <FacingDetailBody
           resolution={{
             status: 'ready',
-            document: { title: 'Unsupported feature', blocks: [block as unknown as FacingBlock] },
+            document: FacingDocument.create(
+              resolveAuthoredName('Unsupported feature'),
+              [],
+              [block as unknown as FacingBlock],
+            ),
           }}
         />,
       ),

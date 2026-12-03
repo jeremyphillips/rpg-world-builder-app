@@ -1,6 +1,8 @@
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 import type { AvailabilityReason } from '@/lib/availability'
 import type { MasterDetailListItem } from './master-detail-list-item.types'
+import type { MasterDetailCaptionFacts } from './master-detail-caption-facts'
+import type { ContentRowIdentityKey } from '../../facing/content-row-identity.types'
 import { resolveMasterDetailRowKey } from './content-campaign-availability'
 import { resolveEmbeddedRowMeta } from './resolve-embedded-row-meta'
 
@@ -13,10 +15,8 @@ export interface BuildEmbeddedMasterDetailListItemParams {
   systemOriginRowIds?: ReadonlySet<string>
   getRowIssueCount: (index: number) => number
   title: string
-  eyebrow?: string
-  kindLabel?: string
-  summary?: string
-  sectionLabel?: string
+  captionContentKey?: ContentRowIdentityKey
+  captionFacts?: MasterDetailCaptionFacts
   showDelete?: boolean
   extraReasons?: readonly AvailabilityReason[]
 }
@@ -31,10 +31,8 @@ export function buildEmbeddedMasterDetailListItem({
   systemOriginRowIds,
   getRowIssueCount,
   title,
-  eyebrow,
-  kindLabel,
-  summary,
-  sectionLabel,
+  captionContentKey,
+  captionFacts,
   showDelete = true,
   extraReasons = [],
 }: BuildEmbeddedMasterDetailListItemParams): MasterDetailListItem {
@@ -53,10 +51,7 @@ export function buildEmbeddedMasterDetailListItem({
     meta: {
       provenance: rowMeta.provenance,
       persistence: rowMeta.persistence,
-      ...(eyebrow !== undefined ? { eyebrow } : {}),
-      ...(kindLabel ? { kindLabel } : {}),
-      ...(summary ? { summary } : {}),
-      ...(sectionLabel ? { sectionLabel } : {}),
+      ...(captionContentKey && captionFacts ? { captionContentKey, captionFacts } : {}),
     },
     deletable: showDelete && rowMeta.deletable,
     issueCount,

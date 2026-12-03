@@ -43,6 +43,7 @@ import {
 import { hydrateOnHitInActionList } from '../../lib/forms/mechanics/hydrate-effect-end-authoring'
 import { mapWeaponActionDamageToForm } from './actions/weapon/monster-weapon-damage-form'
 import {
+  hydrateMonsterSaveResolutionInAction,
   withDefaultSaveResolutionTarget,
   withSaveOutcomeSlots,
 } from './actions/save/monster-save-resolution-target.lib'
@@ -201,14 +202,25 @@ function armorClassFormValue(entity: Monster, rules?: ArmorClassRules) {
   }
 }
 
-function actionListFormValues<
-  T extends MonsterActionDraft | MonsterBonusActionDraft | MonsterReactionDraft,
->(actions: T[]): T[] {
+function hydrateEntityActionListForForm(actions: readonly Record<string, unknown>[]) {
   return hydrateOnHitInActionList(
     actions
       .map(mapWeaponActionDamageToForm)
-      .map((action) => withSaveOutcomeSlots(withDefaultSaveResolutionTarget(action))),
-  ) as T[]
+      .map((action) =>
+        withSaveOutcomeSlots(
+          withDefaultSaveResolutionTarget(hydrateMonsterSaveResolutionInAction(action)),
+        ),
+      ),
+  )
+}
+
+function actionListFormValues(actions: Monster['actions']): MonsterActionDraft[]
+function actionListFormValues(actions: Monster['bonusActions']): MonsterBonusActionDraft[]
+function actionListFormValues(actions: Monster['reactions']): MonsterReactionDraft[]
+function actionListFormValues(
+  actions: Monster['actions'] | Monster['bonusActions'] | Monster['reactions'],
+): MonsterActionDraft[] | MonsterBonusActionDraft[] | MonsterReactionDraft[] {
+  return hydrateEntityActionListForForm(actions) as MonsterActionDraft[]
 }
 
 function legendaryActionFormValues(entity: Monster) {
@@ -216,11 +228,9 @@ function legendaryActionFormValues(entity: Monster) {
   return {
     legendaryActions: {
       ...(entity.legendaryActions.uses !== undefined ? { uses: entity.legendaryActions.uses } : {}),
-      actions: hydrateOnHitInActionList(
-        entity.legendaryActions.actions
-          .map(mapWeaponActionDamageToForm)
-          .map((action) => withSaveOutcomeSlots(withDefaultSaveResolutionTarget(action))),
-      ),
+      actions: hydrateEntityActionListForForm(
+        entity.legendaryActions.actions,
+      ) as MonsterLegendaryActionDraft[],
     },
   }
 }

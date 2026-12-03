@@ -23,6 +23,7 @@ describe('toAcquisitionDropdownItem', () => {
         availability: { status: 'available' },
       }),
     ).toEqual({
+      kind: 'leaf',
       id: 'template:magic-resistance',
       label: 'Magic Resistance',
       metadata: 'Advantage on saving throws against spells and other magical effects.',
@@ -41,6 +42,7 @@ describe('toAcquisitionDropdownItem', () => {
       },
     })
     expect(item).toEqual({
+      kind: 'leaf',
       id: 'template:darkvision',
       label: 'Darkvision',
       metadata: 'See in dim light and darkness.',
@@ -153,6 +155,21 @@ describe('toAcquisitionDropdownItem', () => {
         },
       }).disabledReason,
     ).toBe(formatFieldMessage(MALFORMED_TRANSPORT))
+  })
+
+  it('maps externalLabel for generic rows shown outside their family', () => {
+    expect(
+      toAcquisitionDropdownItem({
+        id: 'family:light-sensitivity:generic',
+        label: 'Custom configuration',
+        externalLabel: 'Light Sensitivity',
+        description: { status: 'ready', text: 'Configure exposure.' },
+        availability: { status: 'available' },
+      }),
+    ).toMatchObject({
+      label: 'Custom configuration',
+      externalLabel: 'Light Sensitivity',
+    })
   })
 
   it('preserves non-display fields', () => {

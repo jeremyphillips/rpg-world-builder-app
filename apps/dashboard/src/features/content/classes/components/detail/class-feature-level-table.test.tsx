@@ -1,4 +1,4 @@
-import { reincarnateSpeciesTableFixture } from '@rpg/contracts'
+import { FacingDocument, reincarnateSpeciesTableFixture, resolveAuthoredName } from '@rpg/contracts'
 import { render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -18,13 +18,14 @@ const items: ClassFeatureDetailItem[] = [
     title: 'Fighting Style',
     facing: {
       status: 'ready',
-      document: {
-        title: 'Fighting Style',
-        blocks: [
+      document: FacingDocument.create(
+        resolveAuthoredName('Fighting Style'),
+        [],
+        [
           { kind: 'richText', html: '<p>Choose a style.</p>' },
           { kind: 'table', table: reincarnateSpeciesTableFixture },
         ],
-      },
+      ),
     },
   },
   {
@@ -33,10 +34,11 @@ const items: ClassFeatureDetailItem[] = [
     title: 'Second Wind',
     facing: {
       status: 'ready',
-      document: {
-        title: 'Second Wind',
-        blocks: [{ kind: 'richText', html: '<p>Regain hit points.</p>' }],
-      },
+      document: FacingDocument.create(
+        resolveAuthoredName('Second Wind'),
+        [],
+        [{ kind: 'richText', html: '<p>Regain hit points.</p>' }],
+      ),
     },
   },
   {
@@ -45,10 +47,11 @@ const items: ClassFeatureDetailItem[] = [
     title: 'Action Surge',
     facing: {
       status: 'ready',
-      document: {
-        title: 'Action Surge',
-        blocks: [{ kind: 'richText', html: '<p>Take an extra action.</p>' }],
-      },
+      document: FacingDocument.create(
+        resolveAuthoredName('Action Surge'),
+        [],
+        [{ kind: 'richText', html: '<p>Take an extra action.</p>' }],
+      ),
     },
   },
 ]

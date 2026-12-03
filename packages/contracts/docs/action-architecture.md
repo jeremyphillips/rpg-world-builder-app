@@ -8,14 +8,14 @@ Pattern-level SRD inventory (natural forms, Pounce, Swallow, legendary saves) �
 
 ## Layers
 
-| Layer           | Home                            | Owns                                                                                                                                                                                     |
-| --------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Primitives      | `rpg/primitives/`               | Rolls, area geometry, limited use                                                                                                                                                        |
-| Closed sets     | `rpg/vocab/resolution/`         | Selection modes, target kinds, proximity, outcomes, application amounts, method kinds                                                                                                    |
-| Envelope        | `rpg/content/lib/resolution/`   | `effectResolutionSchema` — selection, method (`saving-throw` \| `automatic`), damage/healing/temporary hit points, outcomes                                                              |
-| Spell adapter   | `rpg/content/spell/resolution/` | Spell attack methods, projectile pattern, progression. `spellResolutionSchema` spreads the envelope                                                                                      |
-| Monster actions | `rpg/content/monster/action.ts` | Kind union, section eligibility, `dcSource`, multiattack steps, `action-reference`, reaction `parry`, bonus `leap`, `teleport`, and `take-actions`, optional `preset` and natural `form` |
-| Stat block      | `rpg/runtime/monster/`          | Attack lines, save, multiattack, action reference, parry, leap, teleport, and take-actions sentences                                                                                     |
+| Layer           | Home                            | Owns                                                                                                                                                                                                               |
+| --------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Primitives      | `rpg/primitives/`               | Rolls, area geometry, limited use                                                                                                                                                                                  |
+| Closed sets     | `rpg/vocab/resolution/`         | Selection modes, target kinds, proximity, outcomes, application amounts, method kinds                                                                                                                              |
+| Envelope        | `rpg/content/lib/resolution/`   | `effectResolutionSchema` — selection, method (`saving-throw` \| `automatic`), damage/healing/temporary hit points, outcomes                                                                                        |
+| Spell adapter   | `rpg/content/spell/resolution/` | Spell attack methods, projectile pattern, progression. `spellResolutionSchema` spreads the envelope                                                                                                                |
+| Monster actions | `rpg/content/monster/action.ts` | Kind union, section eligibility, `dcSource`, multiattack steps, `action-reference`, reaction `parry`, bonus `leap`, `teleport`, and `take-actions`, optional `familyId` / `recognizedPresetId`, and natural `form` |
+| Stat block      | `rpg/runtime/monster/`          | Attack lines, save, multiattack, action reference, parry, leap, teleport, and take-actions sentences                                                                                                               |
 
 Save DC is `abilitySaveDc` in `rpg/runtime/creature/spell-dc.ts` (8 + proficiency
 bonus + ability modifier). Area sentences for stat blocks use
@@ -46,8 +46,8 @@ Primary Spellcasting profile rules live in
 [`primary-spellcasting-profile.ts`](../src/rpg/content/monster/primary-spellcasting-profile.ts).
 Acquisition uses `create:{kind}` offers that follow eligibility (`monsterSectionAllowsKind`);
 repeatability locks are section-scoped where a Bonus Actions singleton must not
-block the same kind in Actions. Breath Weapon and Constrict presets are Actions
-presets even though they store `kind: 'save'`. Rows do not move into or out of
+block the same kind in Actions. Breath Weapon families and the Constrict flat recognized preset are Actions-menu
+entries even though they store `kind: 'save'`. Rows do not move into or out of
 Legendary Actions, and a row cannot move into a section that does not allow its kind.
 
 `action-reference` points at Actions rows by id. A legendary reference may list
@@ -74,11 +74,46 @@ that action's ability, and the spell does not have to be on a list. A legendary
 spell row has exactly one spell. This remains authoring and display. It does
 not track spent uses.
 
-`preset` is an optional string stored on the action. It records which preset
-created the row and remains the live source of that row's default name.
-Parsing requires a known preset id on publish. Copied mechanics (damage, form,
-reach, resolution, and the rest) are not reapplied after creation. `form` is
-anatomy, not a name.
+**Mechanical identity** (`familyId`, `recognizedPresetId`) is optional on actions
+and template traits. It records which preset family and which recognized variant
+the row came from. Display names resolve through
+[`readRegisteredIdentity`](../src/rpg/content/preset-family/read-registered-identity.ts)
+— not from a stored `preset` string. Copied mechanics (damage, form, reach,
+resolution, and the rest) are not reapplied after creation. Detaching clears
+only `recognizedPresetId` while keeping `familyId` and mechanics.
+
+### Mechanical registry (single load surface)
+
+Monster-action preset families and flat recognized presets register through the same
+mechanical-definition registry as creature traits — not legacy action preset id maps
+(`ACTION_PRESET_ENTRIES` and similar parallel name tables were removed).
+
+| Concern                     | Owner                                                                                                                                                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Load order                  | [`loadMechanicalRegistry()`](../src/rpg/content/mechanical-definition-registrations.ts) — idempotent side-effect import of all `*-mechanical-registrations` / `*-preset-family-registrations` modules                  |
+| Naming import               | [`naming/index.ts`](../src/rpg/content/naming/index.ts) calls `loadMechanicalRegistry()` before exporting resolvers so display names always read populated registry state                                              |
+| Family handle by `familyId` | [`getRegisteredPresetFamilyHandle`](../src/rpg/content/preset-family/preset-family-handle.ts) — dashboard acquisition and preset menus use this instead of hard-coded family exports                                   |
+| Action registrations        | [`action-preset-family-registrations.ts`](../src/rpg/content/action/action-preset-family-registrations.ts) (`saveMechanicalDefinition`, `naturalWeaponMechanicalDefinition`, Breath Weapon, Natural Attack, Constrict) |
+
+Family registrations live in
+[`action-preset-family-registrations.ts`](../src/rpg/content/action/action-preset-family-registrations.ts)
+(Natural Attack, Breath Weapon) and recognized flat presets such as Constrict and
+Multiattack.
+
+**Breath Weapon presets** — Thirteen SRD-aligned save presets (damage halves, conditions,
+repeat-save tiers, and note-backed rider breaths) register on the `breath-weapon` family
+([`srd-mechanical-coverage.md`](./srd-mechanical-coverage.md#breath-weapon-rider-presets-partial-structure)).
+`cold-breath` covers frost damage; **Frost Breath** is a display-name override on that
+preset, not a separate id. Acquisition `description` on each preset is menu copy only;
+supplemental stat-block rules belong in the save row’s optional assignment `description`
+after mechanical formatting.
+
+The add menu nests family rows under
+[`ButtonDropdown`](../../../packages/ui/src/components/ui/button-dropdown.client.tsx);
+selections are opaque [`AcquisitionSelection`](../src/rpg/content/preset-family/acquisition-selection.ts)
+values from `family.generic()` or `family.preset(id)`.
+
+`form` is anatomy, not a name.
 
 `form` on a natural weapon is anatomy (`bite`, `claw`, `slam`, `gore`, `ram`,
 `sting`, `tail`, `tentacle`, `talons`). It is optional and independent of
@@ -91,20 +126,23 @@ publish; repeat strikes belong in `multiattack` steps, not duplicate rows.
 is the contract SSOT shared with dashboard acquisition. Publish validation and
 the add menu read the same rules.
 
-| Constraint                                       | Basis                    | Notes                                                                                     |
-| ------------------------------------------------ | ------------------------ | ----------------------------------------------------------------------------------------- |
-| Weapon                                           | `equipmentEntryId`       | One action per equipped entry                                                             |
-| Natural weapon                                   | `form` when set          | Rows without `form` may repeat                                                            |
-| Multiattack, Leap, Teleport, Take Actions, Parry | `kind` (per section)     | Authoring singleton; Teleport repeatable across Actions once Bonus Actions lock is lifted |
-| Constrict                                        | `preset === 'constrict'` | Breath Weapon preset is repeatable                                                        |
-| Primary Spellcasting                             | `profile: 'primary'`     | Existing spell refinements                                                                |
-| Attack, Special, Spell, references               | —                        | Repeatable                                                                                |
+| Constraint                                       | Basis                                | Notes                                                                                     |
+| ------------------------------------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Weapon                                           | `equipmentEntryId`                   | One action per equipped entry                                                             |
+| Natural weapon                                   | `form` when set                      | Rows without `form` may repeat                                                            |
+| Multiattack, Leap, Teleport, Take Actions, Parry | `kind` (per section)                 | Authoring singleton; Teleport repeatable across Actions once Bonus Actions lock is lifted |
+| Constrict                                        | `recognizedPresetId === 'constrict'` | Breath Weapon family rows are repeatable                                                  |
+| Primary Spellcasting                             | `profile: 'primary'`                 | Existing spell refinements                                                                |
+| Attack, Special, Spell, references               | —                                    | Repeatable                                                                                |
 
 Reaction and legendary `action-reference` rows are repeatable; within-row
 reference rules and global action `id` uniqueness are unchanged.
 
-Action identity and add-menu defaults live in
-`vocab/action/action-vocabulary.ts` and `content/action/action-presets.ts`.
+Action identity and add-menu defaults live in the mechanical-definition registry
+(see **Mechanical registry** above), with vocabulary search copy in
+`vocab/action/action-vocabulary.ts` and resolution defaults in
+`content/action/action-presets.ts` (config source for family registration — not a
+parallel display-name API).
 Core action names (Attack, Grapple, Dash, and the rest) are not rules. Adding a
 vocabulary entry must not imply a mechanic.
 
@@ -131,6 +169,16 @@ Automatic effects (a no-check aura, for example) are not `save` actions. A later
 kind can attach the same `effectResolutionSchema` with `method.kind: 'automatic'`.
 That kind is not implemented.
 
+## Content trait `save`
+
+[`saveContentTraitSchema`](../src/rpg/content/lib/grants/grants.ts) attaches the
+same `resolution` envelope as monster save actions (damage-only library,
+full outcome stack). It is not an action row — availability, provenance, and
+facing voice follow trait rules. Species heritage options cannot publish
+`kind: 'save'`. Authoring uses the shared dashboard composer
+(`composeEnvelopeSaveAuthoringFields`). Disposition table →
+[effect-resolution/README.md](./effect-resolution/README.md#saving-throw-host-dispositions).
+
 ## `multiattack`
 
 Published `steps` are attack groups (`count` + `actionIds`), use clauses (`kind: 'use'`
@@ -153,12 +201,17 @@ names come from the equipment catalog. Pattern coverage lives in
 
 Trait mechanics are not action presets. `content/creature/traits` keeps a
 versioned registry (`CREATURE_TRAIT_TEMPLATE_ENTRIES`). A species or monster
-row stores `templateId`, optional config, and display overrides. Reading the
-row resolves grants from the registry. Nothing copies those mechanics into the
-row, and a later edit of config does not rewrite the registry.
+row stores `templateId`, optional `familyId` / `recognizedPresetId`, optional
+config, and display overrides. Reading the row resolves grants from the registry.
+Nothing copies those mechanics into the row, and a later edit of config does not
+rewrite the registry.
 
-Action `preset` stays authoring provenance only. It still does not reapply
-defaults after creation.
+Monster descriptive traits use `definitionId` (mechanic) plus the same optional
+family fields. Configurable traits with named variants (Damage Aura, Amphibious,
+and the rest) register preset families in
+[`monster-trait-preset-family-registrations.ts`](../src/rpg/content/creature/monster-trait-preset-family-registrations.ts).
+Acquisition aliases on vocabulary entries are search copy for those families, not
+separate preset ids.
 
 ## Not in this model
 

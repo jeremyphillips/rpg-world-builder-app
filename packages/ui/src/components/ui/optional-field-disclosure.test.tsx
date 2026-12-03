@@ -96,7 +96,161 @@ describe('OptionalFieldDisclosure', () => {
     expect(onRemove).toHaveBeenCalledOnce()
   })
 
-  it('renders hoisted message content in the row message region when open', () => {
+  function renderLabeledOpenHint(options: {
+    inAnatomyRow?: boolean
+    hint: string
+    size?: 'md' | 'sm'
+  }) {
+    const disclosure = (
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open
+        labeled
+        hint={options.hint}
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size={options.size ?? 'md'}
+      >
+        {null}
+      </OptionalFieldDisclosure>
+    )
+    if (options.inAnatomyRow) {
+      return render(<FieldRowAnatomyProvider>{disclosure}</FieldRowAnatomyProvider>)
+    }
+    return render(disclosure)
+  }
+
+  it.each([
+    { label: 'standalone stack', inAnatomyRow: false },
+    { label: 'anatomy row', inAnatomyRow: true },
+  ])('renders labeled open hint once in the message region on $label', ({ inAnatomyRow }) => {
+    const hint = 'Adds +3 to DC.'
+    const { container } = renderLabeledOpenHint({ inAnatomyRow, hint })
+
+    const hints = screen.getAllByText(hint)
+    expect(hints).toHaveLength(1)
+    expect(hints[0]?.closest('[data-field-message-region]')).not.toBeNull()
+    expect(hints[0]?.closest('[data-field-control-region]')).toBeNull()
+    expect(hints[0]).toHaveClass('ui-field-hint')
+    expect(hints[0]).toHaveAttribute('id', 'proficiency-hint')
+
+    if (inAnatomyRow) {
+      expect(container.querySelector('[data-field-row-participant]')).not.toBeNull()
+    }
+  })
+
+  it('maps hint typography to presentation size', () => {
+    renderLabeledOpenHint({ hint: 'Compact guidance.', size: 'sm' })
+    expect(screen.getByText('Compact guidance.')).toHaveClass('ui-field-hint')
+  })
+
+  it('drops open hint from the message region when disclosure closes', () => {
+    const { rerender } = renderLabeledOpenHint({ hint: 'Adds +3 to DC.' })
+    expect(screen.getByText('Adds +3 to DC.')).toBeInTheDocument()
+
+    rerender(
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open={false}
+        labeled
+        hint="Adds +3 to DC."
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>,
+    )
+    expect(screen.queryByText('Adds +3 to DC.')).not.toBeInTheDocument()
+  })
+
+  it('updates open hint content while disclosure stays open', () => {
+    const { rerender } = render(
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open
+        labeled
+        hint="Adds +2 to DC."
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>,
+    )
+
+    rerender(
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open
+        labeled
+        hint="Adds proficiency bonus once challenge rating is set."
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>,
+    )
+
+    expect(screen.queryByText('Adds +2 to DC.')).not.toBeInTheDocument()
+    const hint = screen.getByText('Adds proficiency bonus once challenge rating is set.')
+    expect(hint.closest('[data-field-message-region]')).not.toBeNull()
+  })
+
+  it('prefers error over hint in the message track', () => {
+    render(
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open
+        labeled
+        hint="Adds +2 to DC."
+        error="Required."
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>,
+    )
+    expect(screen.getByText('Required.')).toBeInTheDocument()
+    expect(screen.queryByText('Adds +2 to DC.')).not.toBeInTheDocument()
+  })
+
+  it('links control-less remove action to the hint id', () => {
+    renderLabeledOpenHint({ hint: 'Adds +3 to DC.' })
+    expect(screen.getByRole('button', { name: 'Remove proficiency bonus' })).toHaveAttribute(
+      'aria-describedby',
+      'proficiency-hint',
+    )
+  })
+
+  it('renders hoisted hint in the row message region when open', () => {
     const { container } = render(
       <FieldRowAnatomyProvider>
         <OptionalFieldDisclosure
@@ -110,7 +264,7 @@ describe('OptionalFieldDisclosure', () => {
           onOpenChange={vi.fn()}
           onRemove={vi.fn()}
           size="md"
-          message={<p id="note-field-hint">Disadvantage beyond normal range.</p>}
+          hint="Disadvantage beyond normal range."
         >
           <TextareaField
             id="note-field"
@@ -131,6 +285,29 @@ describe('OptionalFieldDisclosure', () => {
     const hint = screen.getByText('Disadvantage beyond normal range.')
     expect(hint.closest('[data-field-message-region]')).not.toBeNull()
     expect(hint.closest('[data-field-control-region]')).toBeNull()
+    expect(hint).toHaveAttribute('id', 'note-field-hint')
+    expect(hint).toHaveClass('ui-field-hint')
+  })
+
+  it('omits the message region when labeled open disclosure has no track content', () => {
+    const { container } = render(
+      <OptionalFieldDisclosure
+        controlId="proficiency"
+        fieldLabel="Proficiency bonus"
+        addLabel="Proficiency bonus"
+        addAccessibleName="Proficiency bonus"
+        removeLabel="Remove proficiency bonus"
+        removeAccessibleName="Remove proficiency bonus"
+        open
+        labeled
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="md"
+      >
+        {null}
+      </OptionalFieldDisclosure>,
+    )
+    expect(container.querySelector('[data-field-message-region]')).toBeNull()
   })
 
   it('uses comfortable default geometry for standalone collapsed add actions', () => {
@@ -217,6 +394,62 @@ describe('OptionalFieldDisclosure', () => {
     }
   })
 
+  it.each([
+    { label: 'collapsed', open: false },
+    { label: 'open', open: true },
+  ])('renders labeled summary at sm scale when $label', ({ open }) => {
+    render(
+      <OptionalFieldDisclosure
+        controlId="movement"
+        fieldLabel="Movement"
+        addLabel="Override movement"
+        addAccessibleName="Override movement"
+        removeLabel="Clear override"
+        removeAccessibleName="Clear override"
+        open={open}
+        labeled
+        summary="Inherits · Walk 20 ft."
+        onOpenChange={vi.fn()}
+        onRemove={vi.fn()}
+        size="sm"
+      >
+        {open ? <p>Movement controls</p> : null}
+      </OptionalFieldDisclosure>,
+    )
+
+    const leading = screen.getByText('Inherits ·', { exact: false })
+    const summaryLine = leading.closest('p')
+    expect(summaryLine).toHaveClass('ui-field-summary')
+  })
+
+  it('uses rhythm spacing on the row summary message region without anatomy padding', () => {
+    const { container } = render(
+      <FieldRowAnatomyProvider>
+        <OptionalFieldDisclosure
+          controlId="movement"
+          fieldLabel="Movement"
+          addLabel="Override movement"
+          addAccessibleName="Override movement"
+          removeLabel="Clear override"
+          removeAccessibleName="Clear override"
+          open={false}
+          labeled
+          summary="Inherits · Walk 30 ft."
+          onOpenChange={vi.fn()}
+          onRemove={vi.fn()}
+          size="md"
+        >
+          {null}
+        </OptionalFieldDisclosure>
+      </FieldRowAnatomyProvider>,
+    )
+
+    const messageRegion = container.querySelector('[data-field-message-region]')
+    expect(messageRegion).not.toBeNull()
+    expect(messageRegion).not.toHaveClass('has-[*]:pt-1.5')
+    expect(messageRegion).toHaveClass('in-data-[field-row-participant]:row-start-3')
+  })
+
   it('renders labeled summary segments at md scale instead of caption', () => {
     render(
       <OptionalFieldDisclosure
@@ -238,12 +471,12 @@ describe('OptionalFieldDisclosure', () => {
     )
 
     const leading = screen.getByText('Inherits ·', { exact: false })
-    expect(leading).toHaveClass('text-muted-foreground', 'font-normal')
-    expect(leading.className).toMatch(/text-\[length:var\(--text-md\)\]/)
+    expect(leading).toHaveClass('ui-field-summary__leading')
+    const summaryLine = leading.closest('p')
+    expect(summaryLine).toHaveClass('ui-field-summary', '')
 
     const value = screen.getByText('Walk 30 ft.')
-    expect(value).toHaveClass('text-foreground', 'font-normal')
-    expect(value.className).toMatch(/text-\[length:var\(--text-md\)\]/)
+    expect(value).toHaveClass('ui-field-summary__value')
     expect(value).not.toHaveClass('text-style-caption')
 
     expect(screen.getByRole('button', { name: 'Override movement' })).toHaveClass(
@@ -277,8 +510,10 @@ describe('OptionalFieldDisclosure', () => {
     expect(headerRow).toContainElement(
       screen.getByRole('button', { name: 'Clear Damage override' }),
     )
-    expect(screen.getByText('1d8 slashing')).toHaveClass('font-normal')
-    expect(screen.getByText('Inherits ·', { exact: false })).toHaveClass('text-muted-foreground')
+    expect(screen.getByText('1d8 slashing')).toHaveClass('ui-field-summary__value')
+    expect(screen.getByText('Inherits ·', { exact: false })).toHaveClass(
+      'ui-field-summary__leading',
+    )
   })
 
   it('uses the edit glyph and a full accessible name for a compact override action', () => {
@@ -376,12 +611,12 @@ describe('OptionalFieldDisclosure', () => {
     )
 
     const sourceLabel = screen.getByText('Weapon base damage:')
-    expect(sourceLabel).toHaveClass('text-muted-foreground')
-    expect(sourceLabel.className).toMatch(/text-\[length:var\(--text-md\)\]/)
+    expect(sourceLabel).toHaveClass('ui-field-summary__leading')
+    const sourceLine = sourceLabel.closest('p')
+    expect(sourceLine).toHaveClass('ui-field-summary', '')
 
     const sourceValue = screen.getByText('1d8 slashing')
-    expect(sourceValue).toHaveClass('text-foreground', 'font-normal')
-    expect(sourceValue.className).toMatch(/text-\[length:var\(--text-md\)\]/)
+    expect(sourceValue).toHaveClass('ui-field-summary__value')
     expect(screen.getByText('Damage controls')).toBeInTheDocument()
 
     rerender(

@@ -87,7 +87,7 @@ describe('MonsterDetailBody reactions', () => {
       reactions: [
         {
           id: 'parry',
-          kind: 'special' as const,
+          kind: 'custom' as const,
           name: 'Parry',
           description: '<p>Adds 2 to AC.</p>',
           trigger: { text: 'When hit by a melee attack' },

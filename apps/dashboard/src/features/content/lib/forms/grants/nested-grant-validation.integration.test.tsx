@@ -300,7 +300,7 @@ describe('nested grant validation integration', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add feature' }))
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
-    const grantSearch = await screen.findByRole('searchbox', { name: 'Search add grant…' })
+    const grantSearch = await screen.findByRole('searchbox', { name: 'Search grants…' })
     await user.type(grantSearch, 'proficiency')
     const weaponGrantItem = await screen.findByRole('menuitem', {
       name: new RegExp(GRANT_TYPE_LABELS.weaponProficiency, 'i'),

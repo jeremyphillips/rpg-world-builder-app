@@ -19,12 +19,22 @@ const items: MasterDetailListItem[] = [
   {
     id: 'a',
     title: 'Rage',
-    meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+    meta: {
+      provenance: 'system',
+      persistence: 'persisted',
+      captionContentKey: 'class-features',
+      captionFacts: { kind: 'custom', level: 1 },
+    },
   },
   {
     id: 'b',
     title: 'Unarmored Defense',
-    meta: { eyebrow: 'Level 1', provenance: 'homebrew', persistence: 'persisted' },
+    meta: {
+      provenance: 'homebrew',
+      persistence: 'persisted',
+      captionContentKey: 'class-features',
+      captionFacts: { kind: 'subclass-choice', level: 1 },
+    },
   },
 ]
 
@@ -64,12 +74,37 @@ describe('MasterDetailListPanel', () => {
     render(
       <MasterDetailListPanel
         {...baseProps()}
-        acquisition={{ label: 'Custom add', groups: [], items: [], onSelectItem: vi.fn() }}
+        acquisition={{
+          label: 'Custom add',
+          groups: [],
+          items: [],
+          supportingWrap: false,
+          onSelectItem: vi.fn(),
+        }}
       />,
     )
 
     expect(screen.getByRole('button', { name: 'Custom add' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Add feature/i })).not.toBeInTheDocument()
+  })
+
+  it('derives acquisition search placeholder from itemNoun instead of the trigger label', async () => {
+    const user = userEvent.setup()
+    render(
+      <MasterDetailListPanel
+        {...baseProps()}
+        acquisition={{
+          label: 'Add',
+          groups: [],
+          items: [{ id: 'custom', label: 'Custom feature' }],
+          supportingWrap: false,
+          onSelectItem: vi.fn(),
+        }}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByRole('searchbox', { name: 'Search features…' })).toBeInTheDocument()
   })
 
   it('calls onAdd when the add button is clicked', async () => {
@@ -121,12 +156,12 @@ describe('MasterDetailListPanel', () => {
     expect(props.onSelectItem).toHaveBeenCalledWith('b')
   })
 
-  it('renders structured meta in separate eyebrow and source regions', () => {
+  it('renders eyebrow above the title and kind labels in captions', () => {
     render(<MasterDetailListPanel {...baseProps()} />)
 
     expect(screen.getAllByText('Level 1')).toHaveLength(2)
-    expect(screen.getByText('System')).toBeInTheDocument()
-    expect(screen.getByText('Homebrew')).toBeInTheDocument()
+    expect(screen.getByText('Custom')).toBeInTheDocument()
+    expect(screen.getByText('Subclass')).toBeInTheDocument()
   })
 
   it('renders campaign-unavailable metadata below the title', () => {
@@ -137,7 +172,12 @@ describe('MasterDetailListPanel', () => {
           {
             id: 'a',
             title: 'Legacy Option',
-            meta: { eyebrow: 'Level 5', provenance: 'system', persistence: 'persisted' },
+            meta: {
+              provenance: 'system',
+              persistence: 'persisted',
+              captionContentKey: 'class-features',
+              captionFacts: { level: 5 },
+            },
             availabilityStatusLabel: 'Unavailable',
           },
         ]}
@@ -166,7 +206,12 @@ describe('MasterDetailListPanel', () => {
       {
         id: 'a',
         title: 'Rage',
-        meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+        meta: {
+          provenance: 'system',
+          persistence: 'persisted',
+          captionContentKey: 'class-features',
+          captionFacts: { level: 1 },
+        },
         issueCount: 2,
         hasError: true,
       },

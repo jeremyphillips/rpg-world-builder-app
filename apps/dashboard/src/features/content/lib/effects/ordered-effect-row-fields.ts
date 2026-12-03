@@ -110,9 +110,10 @@ export function orderedEffectRowFields(options: {
   }
   if (kinds.has('note')) {
     fields.push({
-      type: 'text',
+      type: 'textarea',
       name: 'description',
       label: EFFECT_DETAILS_LABEL,
+      rows: 3,
       visibility: kindVisible('note'),
       required: true,
     })

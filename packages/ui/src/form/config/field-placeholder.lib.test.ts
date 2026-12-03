@@ -110,13 +110,12 @@ describe('resolveFieldSearchPlaceholder', () => {
     )
   })
 
-  it('documents the incorrect fallback when action labels omit noun metadata', () => {
-    expect(resolveFieldSearchPlaceholder({ label: 'Add skill' })).toBe('Search add skill…')
-  })
-
-  it('honors explicit search placeholder overrides', () => {
-    expect(resolveFieldSearchPlaceholder({ label: 'Add skill' }, 'Search custom…')).toBe(
-      'Search custom…',
-    )
+  it('uses explicit noun metadata instead of action-label inference', () => {
+    expect(
+      resolveFieldSearchPlaceholder({
+        label: 'Add skill',
+        noun: { singular: 'skill', plural: 'skills' },
+      }),
+    ).toBe('Search skills…')
   })
 })

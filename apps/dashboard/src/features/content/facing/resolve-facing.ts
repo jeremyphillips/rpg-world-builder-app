@@ -19,6 +19,7 @@ import {
   resolveMonsterTraitDraftFacing,
   resolveSpeciesTraitDraftFacing,
   resolveTraitPersistedFacing,
+  type MonsterTraitFacingValues,
 } from './domains/trait/resolve-trait-facing'
 import type { TraitRowForm } from '../species/lib/species-trait-form-schema'
 
@@ -59,10 +60,7 @@ export type ResolveFacingRequest =
       source: 'draft'
       hostId: 'monster-traits'
       row: unknown
-      monster: Pick<
-        MonsterFormValues,
-        'name' | 'lair' | 'forms' | 'movement' | 'movementAlternative'
-      >
+      monster: MonsterTraitFacingValues
     }
 
 export function resolveFacing(request: ResolveFacingRequest): FacingResolution {

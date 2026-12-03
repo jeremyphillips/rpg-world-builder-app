@@ -1,9 +1,9 @@
+import { contentRowUnnamedTitle } from '@rpg/contracts'
 import { RadioGroupField, SelectField } from '@rpg/ui'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import { useMonsterFormsLifecycleContext } from '../../../hooks/use-monster-forms-lifecycle-context'
 import {
-  MONSTER_DEFINED_FORM_DISPLAY_FALLBACK,
   MONSTER_TRUE_FORM_DEFINED_EMPTY_HINT,
   MONSTER_TRUE_FORM_HEADING,
   MONSTER_TRUE_FORM_KIND_DEFINED_LABEL,
@@ -25,7 +25,7 @@ function trueFormKindRadioHint(
 }
 
 function definedFormDisplayName(name: string | undefined): string {
-  return name?.trim() || MONSTER_DEFINED_FORM_DISPLAY_FALLBACK
+  return name?.trim() || contentRowUnnamedTitle('Form')
 }
 
 export function MonsterTrueFormDesignation() {

@@ -11,7 +11,7 @@ import { creatureRuntimeHitPointsSchema } from '../../../content/creature'
 // ---------------------------------------------------------------------------
 
 export {
-  CHARACTER_TYPES,
+  CHARACTER_PC_NPC_IDS,
   CHARACTER_TYPE_IDS,
   type CharacterType,
   characterTypeSchema,

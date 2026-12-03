@@ -180,16 +180,16 @@ export function useMonsterActionSections(
     if (!previous || !lostDefinedKeys(previous, live)) rowSnapshot.current = live
   })
   const actions = useMasterDetailArray('actions', () =>
-    createMonsterActionFromAcquisition({ type: 'create', kind: 'special' }),
+    createMonsterActionFromAcquisition({ type: 'create', kind: 'custom' }),
   )
   const bonusActions = useMasterDetailArray('bonusActions', () =>
-    createMonsterActionFromAcquisition({ type: 'create', kind: 'special' }),
+    createMonsterActionFromAcquisition({ type: 'create', kind: 'custom' }),
   )
   const reactions = useMasterDetailArray('reactions', () =>
-    createMonsterActionFromAcquisition({ type: 'create', kind: 'special' }),
+    createMonsterActionFromAcquisition({ type: 'create', kind: 'custom' }),
   )
   const legendaryActions = useMasterDetailArray('legendaryActions.actions', () =>
-    createMonsterActionFromAcquisition({ type: 'create', kind: 'special' }),
+    createMonsterActionFromAcquisition({ type: 'create', kind: 'custom' }),
   )
   const editors = useMemo(
     () => ({

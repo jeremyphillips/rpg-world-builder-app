@@ -1,8 +1,3 @@
-import {
-  SAVING_THROW_SPELLCASTING_HINT,
-  savingThrowFieldGroup,
-} from '../../../lib/forms/mechanics/saving-throw-field-group'
-import { MonsterActionCastingAbilityField } from '../../components/form/actions/shared/casting-ability.slot'
 import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
@@ -23,13 +18,14 @@ import {
 } from '@/features/content/lib/creature-traits/outside-water-breath.lib'
 
 import { assembleCreatureTraitTemplateFields } from '@/features/content/lib/creature-traits/creature-trait-template-field-assembler'
+import { traitSaveAuthoringFields } from '@/features/content/lib/creature-traits/trait-save-authoring-fields'
 
 import { monsterTraitPresetFields } from './monster-trait-preset-fields'
 
-function visibleForCustomTrait(): FieldVisibility {
+function visibleForTraitKind(kind: 'custom' | 'save'): FieldVisibility {
   return {
     dependsOn: ['kind'],
-    visibleWhen: (watched) => watched['kind'] !== 'template',
+    visibleWhen: (watched) => watched['kind'] === kind,
   }
 }
 
@@ -39,30 +35,13 @@ export const MONSTER_TRAIT_ITEM_NOUN = defineMasterDetailItemNoun({
   plural: 'traits',
 })
 
-export function monsterTraitItemFields(input?: {
-  sharedCastingOptions?: { value: string; label: string }[]
-}): FormItem[] {
-  const castingName = 'savingThrow.dcSource.castingAbility'
-  void input?.sharedCastingOptions
+export function monsterTraitItemFields(): FormItem[] {
   return [
     {
       type: 'richtext',
       name: 'description',
       label: MONSTER_RULES_TEXT_LABEL,
-      visibility: visibleForCustomTrait(),
-    },
-    {
-      ...savingThrowFieldGroup({
-        renderCastingAbility: () => (
-          <MonsterActionCastingAbilityField
-            name={castingName}
-            required
-            hint={SAVING_THROW_SPELLCASTING_HINT}
-            preview="save-dc"
-          />
-        ),
-      }),
-      visibility: visibleForCustomTrait(),
+      visibility: visibleForTraitKind('custom'),
     },
   ]
 }
@@ -95,12 +74,12 @@ export function monsterTraitTemplateFields(templateId?: string): FormItem[] {
   })
 }
 
-function isPresetRow(row: unknown): row is { preset: string } & Record<string, unknown> {
+function isPresetRow(row: unknown): row is { definitionId: string } & Record<string, unknown> {
   return (
     typeof row === 'object' &&
     row !== null &&
-    'preset' in row &&
-    typeof row.preset === 'string' &&
+    'definitionId' in row &&
+    typeof row.definitionId === 'string' &&
     !('templateId' in row)
   )
 }
@@ -114,11 +93,17 @@ function isTemplateRow(row: unknown): row is { templateId: string; config?: unkn
   )
 }
 
+function isSaveAuthoredRow(row: unknown): row is { kind: 'save' } & Record<string, unknown> {
+  return typeof row === 'object' && row !== null && 'kind' in row && row.kind === 'save'
+}
+
 function presetParameterFields(
-  row: { preset: string } & Record<string, unknown>,
+  row: { definitionId: string } & Record<string, unknown>,
   ctx: Pick<ContentFormCtx, 'damageTypeVocabulary'>,
 ): FormItem[] {
-  if (row.preset !== 'water-breathing') return monsterTraitPresetFields(row.preset, ctx)
+  if (row.definitionId !== 'water-breathing') {
+    return monsterTraitPresetFields(row.definitionId, ctx)
+  }
   return [
     {
       kind: 'slot',
@@ -127,7 +112,7 @@ function presetParameterFields(
       render: () => <OutsideWaterBreathSlot />,
     },
     ...(outsideWaterBreathDurationEnabled(row as OutsideWaterBreathDurationFields)
-      ? monsterTraitPresetFields(row.preset, ctx)
+      ? monsterTraitPresetFields(row.definitionId, ctx)
       : []),
   ]
 }
@@ -142,7 +127,6 @@ export function monsterTraitDetailFields(input: {
   rowPath: string
   monsterName: string
   ctx: Pick<ContentFormCtx, 'damageTypeVocabulary'>
-  sharedCastingOptions?: { value: string; label: string }[]
 }): FormItem[] {
   const advisoryItem = monsterFormAdvisoryDisplay(input.advisories, input.rowPath)
   if (isTemplateRow(input.row)) {
@@ -151,13 +135,16 @@ export function monsterTraitDetailFields(input: {
       ...monsterTraitTemplateFields(input.row.templateId),
     ])
   }
-  if (!isPresetRow(input.row)) {
+  if (isSaveAuthoredRow(input.row)) {
     return insertMonsterFormAvailabilityField([
       advisoryItem,
-      ...monsterTraitItemFields({
-        sharedCastingOptions: input.sharedCastingOptions,
+      ...traitSaveAuthoringFields(input.ctx as ContentFormCtx, {
+        previewContext: { kind: 'challenge-rating' },
       }),
     ])
+  }
+  if (!isPresetRow(input.row)) {
+    return insertMonsterFormAvailabilityField([advisoryItem, ...monsterTraitItemFields()])
   }
   return insertMonsterFormAvailabilityField([
     advisoryItem,

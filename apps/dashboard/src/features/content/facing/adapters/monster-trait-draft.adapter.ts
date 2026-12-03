@@ -1,4 +1,10 @@
-import { classifyMonsterTraitDraftRow, type ClassifiedMonsterTraitDraftRow } from '@rpg/contracts'
+import {
+  areaGeometryDraftSchema,
+  classifyMonsterTraitDraftRow,
+  normalizeMonsterSaveResolutionForLifecycle,
+  savingThrowResolutionDraftSchema,
+  type ClassifiedMonsterTraitDraftRow,
+} from '@rpg/contracts'
 
 import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/roll-form-values'
 import { MONSTER_FORM_AVAILABILITY_FIELD } from '../../monsters/lib/forms/monster-form-availability-fields'
@@ -25,10 +31,48 @@ function coerceRollField(value: unknown): unknown {
   return persisted
 }
 
-function coerceTraitPresetSaveDraft(save: Record<string, unknown>): Record<string, unknown> {
-  const next = { ...save }
-  if (next.saveAbility === '') delete next.saveAbility
-  return next
+function coerceResolutionEffectDraftRow(effect: unknown): unknown {
+  if (!isRecord(effect)) return effect
+  const roll = effect.roll === undefined ? undefined : coerceRollField(effect.roll)
+  const damageType =
+    typeof effect.damageType === 'string' && effect.damageType.trim().length > 0
+      ? effect.damageType
+      : undefined
+  return {
+    id: effect.id,
+    kind: effect.kind,
+    ...(roll === undefined ? {} : { roll }),
+    ...(damageType === undefined ? {} : { damageType }),
+  }
+}
+
+function coerceTraitPresetSaveAreaOfEffect(areaOfEffect: unknown): unknown {
+  const parsed = areaGeometryDraftSchema.safeParse(areaOfEffect)
+  return parsed.success ? parsed.data : areaOfEffect
+}
+
+function coerceTraitPresetResolutionDraft(
+  resolution: Record<string, unknown>,
+): Record<string, unknown> {
+  let next = normalizeMonsterSaveResolutionForLifecycle(resolution, 'death-burst') as Record<
+    string,
+    unknown
+  >
+  if (next.areaOfEffect !== undefined) {
+    next = { ...next, areaOfEffect: coerceTraitPresetSaveAreaOfEffect(next.areaOfEffect) }
+  }
+  const method = next.method
+  if (isRecord(method) && method.ability === '') {
+    const methodNext = { ...method }
+    delete methodNext.ability
+    next = { ...next, method: methodNext }
+  }
+  if (Array.isArray(next.effects)) {
+    next = { ...next, effects: next.effects.map(coerceResolutionEffectDraftRow) }
+  }
+
+  const projected = savingThrowResolutionDraftSchema.safeParse(next)
+  return projected.success ? (projected.data as Record<string, unknown>) : next
 }
 
 function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<string, unknown> {
@@ -38,8 +82,8 @@ function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<stri
       next[name] = coerceRollField(next[name])
     }
   }
-  if (row.preset === 'death-burst' && isRecord(next.save)) {
-    next.save = coerceTraitPresetSaveDraft(next.save)
+  if ((row.definitionId === 'death-burst' || row.kind === 'save') && isRecord(next.resolution)) {
+    next.resolution = coerceTraitPresetResolutionDraft(next.resolution)
   }
   return next
 }

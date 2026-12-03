@@ -2,8 +2,8 @@ export {
   RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
   RESOLUTION_PRIMARY_HEALING_EFFECT_ID,
   RESOLUTION_PRIMARY_TEMPORARY_HIT_POINTS_EFFECT_ID,
-  effectResolutionFieldShape,
   effectResolutionMethodSchema,
+  effectResolutionMethodDraftSchema,
   effectResolutionSchema,
   resolutionEffectReferenceSchema,
   resolutionOutcomeEffectSchema,
@@ -15,15 +15,24 @@ export {
   resolutionOriginSchema,
   resolutionOutcomeSchema,
   resolutionSavingThrowMethodSchema,
+  resolutionSavingThrowMethodDraftSchema,
+  savingThrowResolutionSchema,
+  savingThrowResolutionDraftSchema,
   resolutionSelectionModeSchema,
+  buildResolutionPublishEnvelope,
+  resolutionEnvelopePublishFields,
+  resolutionEnvelopeDraftFields,
+  attachEnvelopePublishRefines,
   resolutionTargetProximitySchema,
   DEFAULT_RESOLUTION_TARGET,
   resolutionTargetSchema,
   resolutionTemporaryHitPointsEffectSchema,
-  refineRepeatSaveSecondFailureForPublish,
-  validateEffectResolution,
   type EffectResolution,
+  type SavingThrowResolution,
+  type SavingThrowResolutionDraft,
   type EffectResolutionMethod,
+  type ResolutionEnvelopePublishMethodSchema,
+  type EffectResolutionMethodDraft,
   type EffectResolutionValidationInput,
   type ResolutionEffectReference,
   type ResolutionOutcomeEffect,
@@ -52,7 +61,11 @@ export {
   type CreatureOnlyResolutionEffectKind,
   type EffectTargetCompatibilityContext,
 } from './effect-target-compatibility'
-export { formatEffectResolutionMethod, type ResolutionMethodFormatRegister } from './format-method'
+export {
+  formatEffectResolutionMethod,
+  type ResolutionMethodFormatAdapter,
+  type ResolutionMethodFormatRegister,
+} from './format-method'
 export {
   findResolutionDamageEffects,
   findResolutionHealingEffects,
@@ -129,15 +142,46 @@ export {
   type ResolutionTargetRequirement,
 } from './target-requirements'
 export {
+  coerceRegisteredFixedAreaSaveResolution,
+  isFixedAreaSaveFamily,
+  registerFixedAreaSaveFamily,
+} from './fixed-area-save-family'
+export {
+  inactiveMonsterSaveResolutionClearPaths,
+  inactiveMonsterSaveResolutionFields,
+  monsterSaveResolutionNeedsInactiveBranchClear,
+  normalizeMonsterSaveResolutionForLifecycle,
+  stripInactiveMonsterSaveResolutionBranches,
+} from './monster-save-selection-mode-cleanup'
+export {
+  CREATURE_AUTHORING_DC_MODES,
+  getSaveMechanicalDescriptor,
+  registerSaveMechanicalDescriptor,
+  requireSaveMechanicalDescriptor,
+  type SaveMechanicalDescriptor,
+  type SaveMechanicalEffectsCapability,
+  type SaveMechanicalPresentation,
+  type SaveMechanicalTargeting,
+} from './save-mechanical-descriptor'
+export { refineSaveHostConstraints } from './save-host-constraints'
+export { registerSaveMechanicalDescriptors } from './save-mechanical-descriptors-registration'
+export {
+  SaveTargetingBinding,
+  deathBurstResolutionTargetingBinding,
+  envelopeSaveTargetingBinding,
+  monsterSaveTargetingBinding,
+  resolveEnvelopeSaveTargetingBinding,
+} from './save-targeting-binding'
+export {
   formatEffectResolutionSummary,
   formatEffectResolutionSummarySections,
   formatResolutionEffectSummarySections,
   type ResolutionSummarySection,
 } from './format-summary'
 export {
-  getSpellResolutionOutcomeAuthoringLabel,
-  SPELL_RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME,
-  SPELL_RESOLUTION_OUTCOME_AUTHORING_LABELS,
+  getResolutionOutcomeAuthoringLabel,
+  RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME,
+  RESOLUTION_OUTCOME_AUTHORING_LABELS,
 } from './outcome-display'
 export {
   buildDefaultOutcomeSlots,
@@ -218,4 +262,12 @@ export type {
   ResolutionWarning,
   ResolutionWarningCode,
 } from './selection-types'
-export { spellResolutionValidationMessages } from './validation-messages'
+export { resolutionValidationMessages } from './validation-messages'
+export {
+  assertEnvelopeSaveRowScopePrefix,
+  deriveEnvelopeSaveAuthoringBinding,
+  envelopeSaveAuthoringPaths,
+  qualifyEnvelopeSaveAuthoringRowPath,
+  type EnvelopeSaveAuthoringBinding,
+  type EnvelopeSaveAuthoringBindingPaths,
+} from './envelope-save-authoring-binding'

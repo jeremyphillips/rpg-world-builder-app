@@ -32,7 +32,7 @@ function AcquisitionEditor() {
         addLabel="Add form"
         idPrefix="creature-form"
         makeItemDefaults={() => ({ id: DOMAIN_ROW_ID, name: '' })}
-        rowTitle={{ strategy: 'authored', field: 'name' }}
+        rowTitle={{ contentKey: 'monster-defined-forms', env: {} }}
         resolveFieldSections={() => ({
           primary: [{ type: 'text', name: 'description', label: 'Description' }],
         })}

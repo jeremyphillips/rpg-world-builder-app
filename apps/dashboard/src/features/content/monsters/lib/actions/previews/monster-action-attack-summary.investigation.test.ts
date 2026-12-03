@@ -70,15 +70,23 @@ describe('attack summary investigation (authored attack guards)', () => {
     expect(profileStatus(formWithAction(authoredAttack()))).toBe('unavailable')
   })
 
-  it('fails when ability branch lacks proficient boolean', () => {
+  it('fails when ability branch lacks proficient boolean on the raw resolver', () => {
     expect(
-      profileStatus(
-        formWithAction(
-          authoredAttack({
-            bonusSource: { kind: 'ability', ability: 'str' },
-          }),
-        ),
-      ),
+      resolveMonsterActionAttackProfile({
+        action: {
+          id: 'slash',
+          kind: 'attack',
+          name: 'Slash',
+          modes: ['melee'],
+          damageType: 'slashing',
+          damage: { dice: { count: 1, faces: 6 } },
+          bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: true },
+        },
+        monster: { abilityScores: { str: 16, dex: 14, con: 13, int: 8, wis: 11, cha: 8 } },
+        equipmentCatalog: new Map(),
+        proficiencyBonus: 2,
+        magicPropertyProvider: () => undefined,
+      }).status,
     ).toBe('unavailable')
   })
 
@@ -87,7 +95,7 @@ describe('attack summary investigation (authored attack guards)', () => {
       profileStatus(
         formWithAction(
           authoredAttack({
-            bonusSource: { kind: 'ability', ability: 'str', proficient: false },
+            bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: false },
           }),
         ),
       ),
@@ -99,7 +107,7 @@ describe('attack summary investigation (authored attack guards)', () => {
       profileStatus(
         formWithAction(
           authoredAttack({
-            bonusSource: { kind: 'ability', ability: 'str', proficient: true },
+            bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: true },
             damage: { dice: { count: 1 } },
           }),
         ),
@@ -110,22 +118,35 @@ describe('attack summary investigation (authored attack guards)', () => {
   it('fails when challenge rating is missing on the form', () => {
     const values = formWithAction(
       authoredAttack({
-        bonusSource: { kind: 'ability', ability: 'str', proficient: true },
+        bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: true },
       }),
     )
     delete values.challengeRating
     expect(profileStatus(values)).toBe('unavailable')
   })
 
+  it('resolves a non-proficient authored attack when challenge rating is missing', () => {
+    const values = formWithAction(
+      authoredAttack({
+        bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: false },
+      }),
+    )
+    delete values.challengeRating
+    expect(profileStatus(values)).toBe('resolved')
+  })
+
   it('normalization does not drop a valid bonusSource for preview', () => {
     const values = formWithAction(
       authoredAttack({
-        bonusSource: { kind: 'ability', ability: 'str', proficient: false },
+        bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: false },
       }),
     )
     const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
     const row = (normalized.actions as Array<{ bonusSource?: unknown }>)?.[0]
-    expect(row?.bonusSource).toEqual({ kind: 'ability', ability: 'str', proficient: false })
+    expect(row?.bonusSource).toEqual({
+      reference: { kind: 'ability', ability: 'str' },
+      proficient: false,
+    })
     expect(profileStatus(values)).toBe('resolved')
   })
 

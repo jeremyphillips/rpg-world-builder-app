@@ -1,9 +1,10 @@
-import type { ResolutionEffect, ResolutionOutcome } from '../../content/lib/resolution/schema'
-import {
-  completeAreaGeometry,
-  formatAreaGeometry,
-  type AreaGeometry,
-} from '../../primitives/area-geometry'
+import type { EffectResolution } from '../../content/lib/resolution/schema'
+import { SAVE_DC_MAX } from '../../content/lib/saving-throw/schema'
+import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
+import { formatSaveDcDisplay, saveDcStatBlockLeadFragment } from './format-save-dc-display'
+import { resolveSaveDc, type SaveDcContext } from './resolve-save-dc'
+import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/format-target-composition'
+import { completeAreaGeometry, formatAreaGeometry } from '../../primitives/area-geometry'
 import { joinNaturalList } from '../../primitives/prose'
 import { ILLUMINATION_LEVEL_ENTRIES } from '../../primitives/light-exposure'
 import { type Distance } from '../../primitives/units'
@@ -22,7 +23,6 @@ import {
   formatCreatureTraitDuration,
   type CreatureTraitDurationUnit,
 } from '../../content/creature/trait-duration'
-import { getCreatureTraitVocabularyEntry } from '../../vocab/creature/trait-vocabulary'
 import { getDamageTypeLabel } from '../../vocab/damage/vocabulary'
 import {
   completeAuthoringRoll,
@@ -37,16 +37,10 @@ import {
   statBlockSaveLead,
   type StatBlockProseSegment,
 } from '../prose/stat-block-prose'
-import type { Ability } from '../../vocab/ability'
 import { getAbilityLabel } from '../../vocab/ability'
 import type { RollValue } from '../../primitives/mechanics/roll'
-import {
-  formatConfigurableCreatureTraitName,
-  resolveConfigurableCreatureTraitTitle,
-} from './format-configurable-trait-name'
-
 export type CreatureTraitFormatRow = {
-  preset: string
+  definitionId: string
   nameOverride?: string
   uses?: number
   lair?: boolean
@@ -72,7 +66,11 @@ export type CreatureTraitFormatRow = {
   creatorDistanceFeet?: number
   persuasionDc?: number
   element?: 'air' | 'fire'
-  dc?: number
+  method?: {
+    kind?: string
+    ability?: string
+    dcSource?: { kind?: string; dc?: number }
+  }
   successImmunity?: boolean
   submersionCount?: number
   submersionUnit?: CreatureTraitDurationUnit
@@ -91,16 +89,10 @@ export type CreatureTraitFormatRow = {
   relationships?: readonly GrappleDamageRelationship[]
   passageWidth?: Distance
   occupiedSpace?: 'any' | 'enemy'
-  save?: {
-    saveAbility?: Ability
-    dc?: number
-    areaOfEffect?: unknown
-    effects?: readonly ResolutionEffect[]
-    outcomes?: readonly ResolutionOutcome[]
-  }
+  resolution?: EffectResolution
 }
 
-type FormattedTrait = { name: string; sentence: string }
+type FormattedTrait = { sentence: string }
 
 function capitalSubject(subject: string): string {
   if (!subject) return subject
@@ -120,17 +112,6 @@ function formatJumpFeet(feet: number): string {
   return String(Math.round(feet * 10) / 10)
 }
 
-function presetLabel(preset: string, fallback: string): string {
-  return getCreatureTraitVocabularyEntry(preset)?.label ?? fallback
-}
-
-function titled(trait: CreatureTraitFormatRow, fallback: string, sentence: string): FormattedTrait {
-  return {
-    name: resolveConfigurableCreatureTraitTitle(trait, presetLabel(trait.preset, fallback)),
-    sentence,
-  }
-}
-
 function formatHoldBreath(
   subject: string,
   trait: CreatureTraitFormatRow,
@@ -138,7 +119,6 @@ function formatHoldBreath(
   const unit = durationUnit(trait.unit)
   if (!isPositiveInt(trait.count) || !unit) return undefined
   return {
-    name: presetLabel(trait.preset, 'Hold Breath'),
     sentence: `${capitalSubject(subject)} can hold its breath for ${formatCreatureTraitDuration(trait.count, unit)}.`,
   }
 }
@@ -149,7 +129,6 @@ function formatIllumination(
 ): FormattedTrait | undefined {
   if (!isPositiveInt(trait.radius)) return undefined
   return {
-    name: presetLabel(trait.preset, 'Illumination'),
     sentence: `${capitalSubject(subject)} sheds ${ILLUMINATION_LEVEL_ENTRIES.bright.sentence.singular} in a ${trait.radius}-foot radius and ${ILLUMINATION_LEVEL_ENTRIES.dim.sentence.singular} for an additional ${trait.radius} feet.`,
   }
 }
@@ -161,7 +140,6 @@ function formatStandingLeap(
   if (!isPositiveInt(trait.longJump)) return undefined
   const high = trait.longJump / 2
   return {
-    name: presetLabel(trait.preset, 'Standing Leap'),
     sentence: `With or without a running start, ${subject} can Long Jump up to ${formatJumpFeet(trait.longJump)} feet and High Jump up to ${formatJumpFeet(high)} feet.`,
   }
 }
@@ -170,7 +148,6 @@ function formatSwarm(subject: string, trait: CreatureTraitFormatRow): FormattedT
   const noun = trait.noun?.trim()
   if (!noun) return undefined
   return {
-    name: presetLabel(trait.preset, 'Swarm'),
     sentence: `${capitalSubject(subject)} can occupy another creature's space and vice versa, and it can move through any opening large enough for a Tiny ${noun}. It can't regain Hit Points or gain Temporary Hit Points.`,
   }
 }
@@ -202,7 +179,6 @@ function formatRegeneration(
     ? `${capital} dies only if it starts its turn with 0 Hit Points and doesn't regenerate.`
     : ''
   return {
-    name: presetLabel(trait.preset, 'Regeneration'),
     sentence: [regain, interruption, death].filter((clause) => clause.length > 0).join(' '),
   }
 }
@@ -214,7 +190,6 @@ function formatBloodiedFury(
   if (trait.attackScope !== 'any' && trait.attackScope !== 'melee') return undefined
   const rolls = trait.attackScope === 'melee' ? 'melee attack rolls' : 'attack rolls'
   return {
-    name: presetLabel(trait.preset, 'Bloodied Fury'),
     sentence: `While Bloodied, ${subject} has Advantage on ${rolls}.`,
   }
 }
@@ -230,7 +205,7 @@ function formatEtherealSight(
     trait.direction === 'both'
       ? `${capitalSubject(subject)} can see ${range} feet into the Ethereal Plane while on the Material Plane and vice versa.`
       : `${capitalSubject(subject)} can see ${range} feet into the Ethereal Plane when it is on the Material Plane.`
-  return titled(trait, 'Ethereal Sight', sentence)
+  return { sentence: sentence }
 }
 
 function formatMimicry(subject: string, trait: CreatureTraitFormatRow): FormattedTrait | undefined {
@@ -238,13 +213,11 @@ function formatMimicry(subject: string, trait: CreatureTraitFormatRow): Formatte
   const capital = capitalSubject(subject)
   if (trait.sounds === 'animal-and-humanoid') {
     return {
-      name: presetLabel(trait.preset, 'Mimicry'),
       sentence: `${capital} can mimic animal sounds and humanoid voices. A creature that hears the sounds can tell they are imitations only with a successful DC ${trait.insightDc} Wisdom (Insight) check.`,
     }
   }
   if (trait.sounds === 'simple-heard') {
     return {
-      name: presetLabel(trait.preset, 'Mimicry'),
       sentence: `${capital} can mimic simple sounds it has heard, such as a whisper or chitter. A hearer can discern the sounds are imitations with a successful DC ${trait.insightDc} Wisdom (Insight) check.`,
     }
   }
@@ -286,11 +259,9 @@ function formatDamageAura(
     trait.affected === 'choice'
       ? `each creature of ${possessive} choice`
       : DAMAGE_AURA_AFFECTED_ENTRIES.each.sentence.singular
-  return titled(
-    trait,
-    'Damage Aura',
-    `${timing.replace('its', possessive)}, ${affected} in a ${trait.emanationFeet}-foot Emanation originating from ${subject} takes ${damage} ${typeLabel} damage.`,
-  )
+  return {
+    sentence: `${timing.replace('its', possessive)}, ${affected} in a ${trait.emanationFeet}-foot Emanation originating from ${subject} takes ${damage} ${typeLabel} damage.`,
+  }
 }
 
 function formatGrappleDamage(
@@ -308,11 +279,9 @@ function formatGrappleDamage(
     (id) => GRAPPLE_DAMAGE_RELATIONSHIP_ENTRIES[id].sentence.singular,
   )
   const target = clauses.length === 1 ? clauses[0] : joinNaturalList(clauses, { conjunction: 'or' })
-  return titled(
-    trait,
-    'Grapple Damage',
-    `At the start of each of its turns, ${subject} deals ${damage} ${typeLabel} damage to ${target}.`,
-  )
+  return {
+    sentence: `At the start of each of its turns, ${subject} deals ${damage} ${typeLabel} damage to ${target}.`,
+  }
 }
 
 function formatElementalForm(
@@ -322,11 +291,9 @@ function formatElementalForm(
   const width = trait.passageWidth
   if (!width || !trait.occupiedSpace) return undefined
   const space = ELEMENTAL_FORM_SPACE_ENTRIES[trait.occupiedSpace].sentence.singular
-  return titled(
-    trait,
-    'Elemental Form',
-    `${capitalSubject(subject)} can enter ${space} and stop there. It can ${formatTraitPresetPassageWidthClause(width)}.`,
-  )
+  return {
+    sentence: `${capitalSubject(subject)} can enter ${space} and stop there. It can ${formatTraitPresetPassageWidthClause(width)}.`,
+  }
 }
 
 function formatFlexibleForm(
@@ -335,11 +302,7 @@ function formatFlexibleForm(
 ): FormattedTrait | undefined {
   const width = trait.passageWidth
   if (!width) return undefined
-  return titled(
-    trait,
-    'Flexible Form',
-    formatTraitPresetPassageWidthSentence(subject, width, capitalSubject),
-  )
+  return { sentence: formatTraitPresetPassageWidthSentence(subject, width, capitalSubject) }
 }
 
 function formatBerserk(subject: string, trait: CreatureTraitFormatRow): FormattedTrait | undefined {
@@ -356,7 +319,7 @@ function formatBerserk(subject: string, trait: CreatureTraitFormatRow): Formatte
     if (!isPositiveInt(distance) || !isPositiveInt(dc)) return undefined
     ending = `Once it goes berserk, it remains so until it is destroyed or it is no longer Bloodied. Its creator, if within ${distance} feet of it, can try to calm it by taking an action to make a DC ${dc} Charisma (Persuasion) check; it must be able to hear its creator. If this check succeeds, it ceases being berserk until the start of its next turn, at which point it resumes rolling for the Berserk trait again if it is still Bloodied.`
   }
-  return titled(trait, 'Berserk', `${opening} ${ending}`)
+  return { sentence: `${opening} ${ending}` }
 }
 
 function formatAmphibiousness(
@@ -369,7 +332,7 @@ function formatAmphibiousness(
   const sentence = hasInterval
     ? `${base}, but it must be submerged at least once every ${formatCreatureTraitDuration(trait.submersionCount!, unit!)} to avoid suffocating outside water.`
     : `${base}.`
-  return titled(trait, 'Amphibiousness', sentence)
+  return { sentence: sentence }
 }
 
 function formatDifficultTerrainAura(
@@ -377,11 +340,9 @@ function formatDifficultTerrainAura(
   trait: CreatureTraitFormatRow,
 ): FormattedTrait | undefined {
   if (!isPositiveInt(trait.emanationFeet)) return undefined
-  return titled(
-    trait,
-    'Difficult Terrain Aura',
-    `The ground in a ${trait.emanationFeet}-foot Emanation originating from ${subject} is Difficult Terrain.`,
-  )
+  return {
+    sentence: `The ground in a ${trait.emanationFeet}-foot Emanation originating from ${subject} is Difficult Terrain.`,
+  }
 }
 
 function formatDamageAbsorption(
@@ -394,7 +355,7 @@ function formatDamageAbsorption(
   const sentence = trait.negateTriggeringDamage
     ? `Whenever ${subject} is subjected to ${typeLabel} damage, it takes no damage and instead regains a number of Hit Points equal to the ${typeLabel} damage dealt.`
     : `Whenever ${subject} is subjected to ${typeLabel} damage, it regains a number of Hit Points equal to the ${typeLabel} damage dealt.`
-  return titled(trait, 'Damage Absorption', sentence)
+  return { sentence: sentence }
 }
 
 function formatRunningLeap(
@@ -402,11 +363,9 @@ function formatRunningLeap(
   trait: CreatureTraitFormatRow,
 ): FormattedTrait | undefined {
   if (!isPositiveInt(trait.runningStartFeet) || !isPositiveInt(trait.longJumpFeet)) return undefined
-  return titled(
-    trait,
-    'Running Leap',
-    `With a ${trait.runningStartFeet}-foot running start, ${subject} can Long Jump up to ${trait.longJumpFeet} feet.`,
-  )
+  return {
+    sentence: `With a ${trait.runningStartFeet}-foot running start, ${subject} can Long Jump up to ${trait.longJumpFeet} feet.`,
+  }
 }
 
 function formatTunneler(
@@ -414,11 +373,9 @@ function formatTunneler(
   trait: CreatureTraitFormatRow,
 ): FormattedTrait | undefined {
   if (!isPositiveInt(trait.tunnelDiameterFeet)) return undefined
-  return titled(
-    trait,
-    'Tunneler',
-    `${capitalSubject(subject)} can burrow through solid rock at half its Burrow Speed and leaves a ${trait.tunnelDiameterFeet}-foot-diameter tunnel in its wake.`,
-  )
+  return {
+    sentence: `${capitalSubject(subject)} can burrow through solid rock at half its Burrow Speed and leaves a ${trait.tunnelDiameterFeet}-foot-diameter tunnel in its wake.`,
+  }
 }
 
 function formatIncorporealMovement(
@@ -429,11 +386,9 @@ function formatIncorporealMovement(
   if (!roll) return undefined
   const part = resolveStatBlockDamagePart(roll, 0)
   const damage = formatStatBlockDamageComponent({ ...part, damageTypeId: 'force' })
-  return titled(
-    trait,
-    'Incorporeal Movement',
-    `${capitalSubject(subject)} can move through other creatures and objects as if they were Difficult Terrain. It takes ${damage} if it ends its turn inside an object.`,
-  )
+  return {
+    sentence: `${capitalSubject(subject)} can move through other creatures and objects as if they were Difficult Terrain. It takes ${damage} if it ends its turn inside an object.`,
+  }
 }
 
 function formatUndeadFortitude(
@@ -443,20 +398,16 @@ function formatUndeadFortitude(
   if (trait.dcBonus === undefined || !Number.isInteger(trait.dcBonus) || trait.dcBonus < 0) {
     return undefined
   }
-  return titled(
-    trait,
-    'Undead Fortitude',
-    `If damage reduces ${subject} to 0 Hit Points, it makes a Constitution saving throw (DC ${trait.dcBonus} plus the damage taken) unless the damage is Radiant or from a Critical Hit. On a successful save, it drops to 1 Hit Point instead.`,
-  )
+  return {
+    sentence: `If damage reduces ${subject} to 0 Hit Points, it makes a Constitution saving throw (DC ${trait.dcBonus} plus the damage taken) unless the damage is Radiant or from a Critical Hit. On a successful save, it drops to 1 Hit Point instead.`,
+  }
 }
 
 function formatFreeze(subject: string, trait: CreatureTraitFormatRow): FormattedTrait | undefined {
   if (!isPositiveInt(trait.speedReductionFeet)) return undefined
-  return titled(
-    trait,
-    'Freeze',
-    `If ${subject} takes Cold damage, its Speed decreases by ${trait.speedReductionFeet} feet until the end of its next turn.`,
-  )
+  return {
+    sentence: `If ${subject} takes Cold damage, its Speed decreases by ${trait.speedReductionFeet} feet until the end of its next turn.`,
+  }
 }
 
 function formatAuraOfAuthority(
@@ -464,41 +415,42 @@ function formatAuraOfAuthority(
   trait: CreatureTraitFormatRow,
 ): FormattedTrait | undefined {
   if (!isPositiveInt(trait.emanationFeet)) return undefined
-  return titled(
-    trait,
-    'Aura of Authority',
-    `While in a ${trait.emanationFeet}-foot Emanation originating from ${subject}, it and its allies have Advantage on attack rolls and saving throws, provided it doesn't have the Incapacitated condition.`,
-  )
+  return {
+    sentence: `While in a ${trait.emanationFeet}-foot Emanation originating from ${subject}, it and its allies have Advantage on attack rolls and saving throws, provided it doesn't have the Incapacitated condition.`,
+  }
 }
 
-function isTraitPresetSaveComplete(save: NonNullable<CreatureTraitFormatRow['save']>): save is {
-  saveAbility: Ability
-  dc: number
-  areaOfEffect: AreaGeometry
-  effects: readonly ResolutionEffect[]
-  outcomes: readonly ResolutionOutcome[]
-} {
-  if (!isPositiveInt(save.dc) || !save.saveAbility) {
-    return false
-  }
+function isDeathBurstSaveComplete(save: EffectResolution, context: SaveDcContext): boolean {
+  if (!save.method || save.method.kind !== 'saving-throw') return false
+  const dc = resolveSaveDc(save.method.dcSource, context)
+  if (!dc || dc.status !== 'resolved') return false
   const areaOfEffect = completeAreaGeometry(save.areaOfEffect)
-  if (!areaOfEffect) return false
+  if (!areaOfEffect || save.selectionMode !== 'self') return false
   return Boolean(save.effects?.length && save.outcomes?.length)
 }
 
 function formatDeathBurst(
   subject: string,
   trait: CreatureTraitFormatRow,
+  context: SaveDcContext,
 ): FormattedTrait | undefined {
   const lead = `${capitalSubject(subject)} explodes when it dies.`
-  const save = trait.save
-  if (!save || !isTraitPresetSaveComplete(save)) {
-    return titled(trait, 'Death Burst', lead)
+  const save = trait.resolution
+  if (!save || !isDeathBurstSaveComplete(save, context)) {
+    return { sentence: lead }
   }
 
-  const abilityLabel = getAbilityLabel(save.saveAbility)
+  const method = save.method
+  if (method.kind !== 'saving-throw') {
+    return { sentence: lead }
+  }
+  const dcDisplay = formatSaveDcDisplay(method.dcSource, context)
+  const dc = dcDisplay.kind === 'resolved' ? dcDisplay.value : undefined
+  const dcText = saveDcStatBlockLeadFragment(dcDisplay)
+  const abilityLabel = getAbilityLabel(method.ability)
   const areaOfEffect = completeAreaGeometry(save.areaOfEffect)!
-  const targets = `each creature in a ${formatAreaGeometry(areaOfEffect, 'stat-block')} originating from ${subject}`
+  const occupant = formatAreaOccupantCreaturePhrase(save.occupantRequirements)
+  const targets = `each ${occupant} in a ${formatAreaGeometry(areaOfEffect, 'stat-block')} originating from ${subject}`
   const outcomeProse = formatStatBlockSaveOutcomesProse({
     effects: save.effects,
     outcomes: save.outcomes,
@@ -507,25 +459,35 @@ function formatDeathBurst(
   const segments: StatBlockProseSegment[] = [
     { kind: 'text', value: lead },
     statBlockProseSpacing(),
-    ...statBlockSaveLead(abilityLabel, save.dc, targets),
+    ...statBlockSaveLead(abilityLabel, dc, targets, dcText),
   ]
   if (outcomeProse.length > 0) {
     segments.push(statBlockProseSpacing(), ...outcomeProse)
   }
 
-  return titled(trait, 'Death Burst', joinStatBlockProseParagraph(segments))
+  return { sentence: joinStatBlockProseParagraph(segments) }
+}
+
+function resolveTraitLockedSentenceSaveDc(
+  trait: CreatureTraitFormatRow,
+  context: SaveDcContext,
+): number | undefined {
+  const method = trait.method
+  if (method?.kind !== 'saving-throw' || !method.dcSource) return undefined
+  const resolved = resolveSaveDc(method.dcSource as SaveMethodDcSource, context)
+  return resolved?.status === 'resolved' ? resolved.value : undefined
 }
 
 function formatFearAura(
   subject: string,
   trait: CreatureTraitFormatRow,
+  context: SaveDcContext,
 ): FormattedTrait | undefined {
-  if (!isPositiveInt(trait.emanationFeet) || !isPositiveInt(trait.dc)) return undefined
-  return titled(
-    trait,
-    'Fear Aura',
-    `${capitalSubject(subject)} emanates an aura in a ${trait.emanationFeet}-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC ${trait.dc}, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this creature's aura for 24 hours.`,
-  )
+  const dc = resolveTraitLockedSentenceSaveDc(trait, context)
+  if (!isPositiveInt(trait.emanationFeet) || dc === undefined) return undefined
+  return {
+    sentence: `${capitalSubject(subject)} emanates an aura in a ${trait.emanationFeet}-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC ${dc}, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this creature's aura for 24 hours.`,
+  }
 }
 
 function formatElementalRestoration(
@@ -534,28 +496,30 @@ function formatElementalRestoration(
 ): FormattedTrait | undefined {
   if (trait.element === 'air') {
     return {
-      name: presetLabel(trait.preset, 'Elemental Restoration'),
       sentence: `If ${subject} dies outside the Elemental Plane of Air, its body dissolves into mist, and it gains a new body in 1d4 days, reviving with all its Hit Points somewhere on the Plane of Air.`,
     }
   }
   if (trait.element === 'fire') {
     return {
-      name: presetLabel(trait.preset, 'Elemental Restoration'),
       sentence: `If ${subject} dies outside the Elemental Plane of Fire, its body dissolves into ash, and it gains a new body in 1d4 days, reviving with all its Hit Points somewhere on the Plane of Fire.`,
     }
   }
   return undefined
 }
 
-function formatStench(subject: string, trait: CreatureTraitFormatRow): FormattedTrait | undefined {
-  if (!isPositiveInt(trait.dc) || trait.dc > 30 || !isPositiveInt(trait.radius)) return undefined
+function formatStench(
+  subject: string,
+  trait: CreatureTraitFormatRow,
+  context: SaveDcContext,
+): FormattedTrait | undefined {
+  const dc = resolveTraitLockedSentenceSaveDc(trait, context)
+  if (dc === undefined || dc > SAVE_DC_MAX || !isPositiveInt(trait.radius)) return undefined
   const immunity =
     trait.successImmunity === true
       ? " Success: The target is immune to this creature's Stench for 24 hours."
       : ''
   return {
-    name: presetLabel(trait.preset, 'Stench'),
-    sentence: `Constitution Saving Throw: DC ${trait.dc}, any creature that starts its turn in a ${trait.radius}-foot Emanation originating from ${subject}. Failure: The target has the Poisoned condition until the start of its next turn.${immunity}`,
+    sentence: `Constitution Saving Throw: DC ${dc}, any creature that starts its turn in a ${trait.radius}-foot Emanation originating from ${subject}. Failure: The target has the Poisoned condition until the start of its next turn.${immunity}`,
   }
 }
 
@@ -570,7 +534,6 @@ function formatWaterBreathing(
       ? ` It can hold its breath for ${formatCreatureTraitDuration(amount, unit)} outside water.`
       : ''
   return {
-    name: presetLabel(trait.preset, 'Water Breathing'),
     sentence: `${capitalSubject(subject)} can breathe only underwater.${outside}`,
   }
 }
@@ -591,11 +554,9 @@ const CONFIGURABLE_TRAIT_FORMATTERS: Record<
   berserk: formatBerserk,
   'damage-aura': formatDamageAura,
   'grapple-damage': formatGrappleDamage,
-  'death-burst': formatDeathBurst,
   'elemental-form': formatElementalForm,
   'flexible-form': formatFlexibleForm,
   'elemental-restoration': formatElementalRestoration,
-  stench: formatStench,
   amphibiousness: formatAmphibiousness,
   'difficult-terrain-aura': formatDifficultTerrainAura,
   'damage-absorption': formatDamageAbsorption,
@@ -605,15 +566,22 @@ const CONFIGURABLE_TRAIT_FORMATTERS: Record<
   'undead-fortitude': formatUndeadFortitude,
   freeze: formatFreeze,
   'aura-of-authority': formatAuraOfAuthority,
-  'fear-aura': formatFearAura,
 }
-
-export { formatConfigurableCreatureTraitName }
 
 /** Stat-block name and sentence for a configurable preset. Undefined when required fields are missing. */
 export function formatConfigurableCreatureTrait(
   subject: string,
   trait: CreatureTraitFormatRow,
+  context: SaveDcContext = {},
 ): FormattedTrait | undefined {
-  return CONFIGURABLE_TRAIT_FORMATTERS[trait.preset]?.(subject, trait)
+  if (trait.definitionId === 'death-burst') {
+    return formatDeathBurst(subject, trait, context)
+  }
+  if (trait.definitionId === 'fear-aura') {
+    return formatFearAura(subject, trait, context)
+  }
+  if (trait.definitionId === 'stench') {
+    return formatStench(subject, trait, context)
+  }
+  return CONFIGURABLE_TRAIT_FORMATTERS[trait.definitionId]?.(subject, trait)
 }

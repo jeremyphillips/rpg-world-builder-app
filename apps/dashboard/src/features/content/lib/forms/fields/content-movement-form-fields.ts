@@ -107,8 +107,8 @@ function monsterHasSpiderClimbTrait(traits: unknown): boolean {
     (row) =>
       row !== null &&
       typeof row === 'object' &&
-      'preset' in row &&
-      (row as { preset?: string }).preset === 'spider-climb',
+      'definitionId' in row &&
+      (row as { definitionId?: string }).definitionId === 'spider-climb',
   )
 }
 

@@ -1,6 +1,7 @@
 import { LEGENDARY_RESISTANCE_LABEL } from './legendary-resistance-label'
 import { keysFromEntries } from '../enum-schema'
 import type { GameTermEntry, VocabularyTerm } from '../types'
+import { getAbilityCompactLabel } from '../ability'
 
 import { CREATURE_TRAIT_SEARCH_TERMS } from './trait-vocabulary-search-terms'
 
@@ -66,23 +67,21 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
     label: 'Amphibiousness',
     description: 'Breathe air and water, with an optional submersion requirement.',
     group: 'environment',
-    aliases: ['Amphibious', 'Limited Amphibiousness'],
   },
   'ice-walk': {
     label: 'Ice Walk',
-    description: 'Climbs ice; no extra cost on ice or snow.',
+    description: 'Climb ice and snow at no extra cost.',
     group: 'environment',
   },
   agile: {
     label: 'Agile',
-    description: 'Leaves reach without Opportunity Attacks.',
+    description: 'Leave reach without Opportunity Attacks.',
     group: 'movement',
   },
   'flexible-form': {
     label: 'Flexible Form',
     description: 'Moves through narrow spaces without expending extra movement to do so.',
     group: 'movement',
-    aliases: ['Amorphous', 'Compression'],
   },
   'earth-glide': {
     label: 'Earth Glide',
@@ -91,7 +90,7 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   flyby: {
     label: 'Flyby',
-    description: 'Flying out of reach avoids Opportunity Attacks.',
+    description: 'Fly out of reach without Opportunity Attacks.',
     group: 'movement',
   },
   'incorporeal-movement': {
@@ -101,7 +100,7 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'running-leap': {
     label: 'Running Leap',
-    description: "Extend the creature's Long Jump distance with a running start.",
+    description: 'Extend a Long Jump after a running start.',
     group: 'movement',
   },
   'spider-climb': {
@@ -111,12 +110,12 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   tunneler: {
     label: 'Tunneler',
-    description: 'Burrow through solid rock and leave a tunnel.',
+    description: 'Burrow through rock and leave a tunnel.',
     group: 'movement',
   },
   'web-walker': {
     label: 'Web Walker',
-    description: 'Ignores webs; senses creatures on the same web.',
+    description: 'Ignore webs and sense creatures on them.',
     group: 'movement',
   },
   'damage-absorption': {
@@ -124,7 +123,6 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
     description:
       'Regain Hit Points when subjected to a selected damage type, optionally negating the damage.',
     group: 'combat',
-    aliases: ['Fire Absorption', 'Lightning Absorption', 'Acid Absorption'],
   },
   'magic-resistance': {
     label: 'Magic Resistance',
@@ -133,7 +131,7 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'pack-tactics': {
     label: 'Pack Tactics',
-    description: 'Advantage when an ally is beside the target.',
+    description: 'Gain Advantage on attacks near allies.',
     group: 'combat',
   },
   'siege-monster': {
@@ -143,7 +141,7 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'undead-fortitude': {
     label: 'Undead Fortitude',
-    description: 'Con save can leave it at 1 HP instead of 0.',
+    description: `A ${getAbilityCompactLabel('con')} save can leave it at 1 HP.`,
     group: 'combat',
   },
   'immutable-form': {
@@ -158,12 +156,12 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'divine-awareness': {
     label: 'Divine Awareness',
-    description: 'Knows when it hears a lie.',
+    description: 'Detect spoken lies.',
     group: 'general',
   },
   inscrutable: {
     label: 'Inscrutable',
-    description: 'Blocks remote observation; Insight is harder.',
+    description: 'Block remote observation; Insight checks have Disadvantage.',
     group: 'general',
   },
   'demonic-restoration': {
@@ -193,12 +191,12 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'blood-frenzy': {
     label: 'Blood Frenzy',
-    description: 'Advantage against wounded creatures.',
+    description: 'Gain Advantage on attacks against wounded foes.',
     group: 'combat',
   },
   'bloodied-frenzy': {
     label: 'Bloodied Frenzy',
-    description: 'Advantage on attacks and saves if Bloodied.',
+    description: 'Advantage on attacks and saves while Bloodied.',
     group: 'combat',
   },
   'beast-of-burden': {
@@ -208,7 +206,7 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   jumper: {
     label: 'Jumper',
-    description: 'Jump distance uses Dexterity.',
+    description: `Use ${getAbilityCompactLabel('dex')} to determine jump distance.`,
     group: 'movement',
   },
   ephemeral: {
@@ -218,18 +216,17 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   invisibility: {
     label: 'Invisibility',
-    description: 'Has the Invisible condition.',
+    description: 'Remain Invisible.',
     group: 'form',
   },
   'light-sensitivity': {
     label: 'Light Sensitivity',
     description: 'Impose Disadvantage on selected rolls under specified light exposure.',
     group: 'environment',
-    aliases: ['Sunlight Sensitivity', 'Sunlight Weakness'],
   },
   'blurred-form': {
     label: 'Blurred Form',
-    description: 'Attacks against it have Disadvantage.',
+    description: 'Impose Disadvantage on incoming attacks.',
     group: 'form',
   },
   reactive: {
@@ -239,42 +236,38 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   evasion: {
     label: 'Evasion',
-    description: 'Avoids damage when a Dex save halves it.',
+    description: `Take no damage on a successful halving ${getAbilityCompactLabel('dex')} save.`,
     group: 'combat',
   },
   'speak-with-beasts-and-plants': {
     label: 'Speak with Beasts and Plants',
-    description: 'Talks with Beasts and Plants.',
+    description: 'Talk with Beasts and Plants.',
     group: 'form',
   },
   freeze: {
     label: 'Freeze',
-    description: 'Cold damage temporarily reduces its Speed.',
+    description: 'Cold damage temporarily reduces Speed.',
     group: 'combat',
   },
   'damage-aura': {
     label: 'Damage Aura',
     description: 'Deal damage to nearby creatures at a specified time.',
     group: 'combat',
-    aliases: ['Heat Aura', 'Fire Aura'],
   },
   'grapple-damage': {
     label: 'Grapple Damage',
     description: 'Deal damage to creatures involved in grappling.',
     group: 'combat',
-    aliases: ['Barbed Hide'],
   },
   'elemental-form': {
     label: 'Elemental Form',
     description: 'Move through narrow spaces and occupy the spaces of other creatures.',
     group: 'form',
-    aliases: ['Air Form', 'Water Form', 'Fire Form'],
   },
   'death-burst': {
     label: 'Death Burst',
     description: 'Produce a damaging effect when the creature dies.',
     group: 'combat',
-    aliases: ['Death Throes'],
   },
   'difficult-terrain-aura': {
     label: 'Difficult Terrain Aura',
@@ -284,12 +277,12 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'aura-of-authority': {
     label: 'Aura of Authority',
-    description: 'Gives itself and allies Advantage on attacks and saves.',
+    description: 'Grant Advantage to itself and nearby allies.',
     group: 'combat',
   },
   'fear-aura': {
     label: 'Fear Aura',
-    description: 'Frightens enemies that start their turn nearby.',
+    description: 'Frighten enemies that start nearby.',
     group: 'combat',
   },
   'bloodied-fury': {
@@ -319,12 +312,12 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   stench: {
     label: 'Stench',
-    description: 'Sickens creatures that start their turn nearby.',
+    description: 'Apply the Poisoned condition to creatures that start nearby.',
     group: 'combat',
   },
   'hold-breath': {
     label: 'Hold Breath',
-    description: 'Holds its breath for a set time.',
+    description: 'Hold breath for a set duration.',
     group: 'environment',
   },
   illumination: {
@@ -339,22 +332,22 @@ export const CREATURE_TRAIT_VOCABULARY_ENTRIES = {
   },
   'standing-leap': {
     label: 'Standing Leap',
-    description: 'Long- and high-jumps without a run.',
+    description: 'Jump without a running start.',
     group: 'movement',
   },
   'legendary-resistance': {
     label: LEGENDARY_RESISTANCE_LABEL,
-    description: 'Can succeed on a failed save.',
+    description: 'Turn a failed saving throw into a success.',
     group: 'combat',
   },
   regeneration: {
     label: 'Regeneration',
-    description: 'Regains Hit Points at the start of its turn.',
+    description: 'Regain Hit Points at the start of its turn.',
     group: 'combat',
   },
   swarm: {
     label: 'Swarm',
-    description: 'Occupies spaces; passes through tiny gaps.',
+    description: 'Occupy spaces and pass through tiny gaps.',
     group: 'form',
   },
 } as const satisfies Record<string, CreatureTraitVocabularyEntry>

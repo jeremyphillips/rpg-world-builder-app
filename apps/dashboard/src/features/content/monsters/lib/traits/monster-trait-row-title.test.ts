@@ -30,7 +30,7 @@ describe('monster trait row title', () => {
       itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN,
       rowReady: true,
     })
-    expect(resolved.displayTitle).toBe('Legendary Resistance (4/Day)')
+    expect(resolved.displayTitle).toBe('Legendary Resistance')
     expect(resolved.inlineTitle).toMatchObject({ field: 'nameOverride', mode: 'override' })
   })
 
@@ -54,7 +54,7 @@ describe('monster trait row title', () => {
       itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN,
       rowReady: true,
     })
-    expect(resolved.displayTitle).toBe('Sunlight Sensitivity')
+    expect(resolved.displayTitle).toBe('Light Sensitivity')
     expect(resolved.displayTitle).not.toBe('light-sensitivity')
   })
 })

@@ -18,7 +18,7 @@ const EXPECTED_SECTION_KINDS = {
     'attack',
     'save',
     'spell',
-    'special',
+    'custom',
     'multiattack',
     'shape-shift',
     'teleport',
@@ -27,14 +27,14 @@ const EXPECTED_SECTION_KINDS = {
     'attack',
     'save',
     'spell',
-    'special',
+    'custom',
     'leap',
     'teleport',
     'take-actions',
     'shape-shift',
   ],
-  reactions: ['spell', 'special', 'action-reference', 'parry'],
-  legendaryActions: ['action-reference', 'spell', 'special', 'save'],
+  reactions: ['spell', 'custom', 'action-reference', 'parry'],
+  legendaryActions: ['action-reference', 'spell', 'custom', 'save'],
 } as const
 
 describe('MONSTER_SECTION_KINDS', () => {

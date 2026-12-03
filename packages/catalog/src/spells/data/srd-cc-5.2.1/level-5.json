@@ -340,9 +340,6 @@
           }
         }
       },
-      "method": {
-        "kind": "automatic"
-      },
       "effects": [
         {
           "id": "healing",
@@ -366,7 +363,10 @@
             }
           ]
         }
-      ]
+      ],
+      "method": {
+        "kind": "automatic"
+      }
     },
     "modeling": {
       "status": "meaningful-partial",

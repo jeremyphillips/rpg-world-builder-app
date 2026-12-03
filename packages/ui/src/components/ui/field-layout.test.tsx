@@ -178,8 +178,8 @@ describe('field anatomy region row tracks', () => {
 
 describe('field anatomy region spacing tokens', () => {
   it('uses has-* padding so empty regions contribute no intrinsic height', () => {
-    expect(fieldLabelRegionVariants({ size: 'md' })).toContain('has-[*]:pb-1.5')
+    expect(fieldLabelRegionVariants({ size: 'md' })).toContain('ui-field-label-region--md')
     expect(fieldMessageRegionVariants({ size: 'md' })).toContain('has-[*]:pt-1.5')
-    expect(fieldLabelRegionVariants({ size: 'sm' })).toContain('has-[*]:pb-1')
+    expect(fieldLabelRegionVariants({ size: 'sm' })).toContain('ui-field-label-region--sm')
   })
 })

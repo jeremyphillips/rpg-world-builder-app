@@ -1,7 +1,6 @@
 import {
-  CHALLENGE_RATING_MECHANICS,
+  proficiencyBonusForChallengeRating,
   type Ability,
-  type ChallengeRating,
   type CreatureWeaponProficiencies,
   type Equipment,
   type EquipmentInstance,
@@ -10,13 +9,6 @@ import {
 } from '@rpg/contracts'
 
 import { resolveCreatureEquipmentRowProjection } from '../../../equipment/lib/inventory/resolve-creature-equipment-row-projection.lib'
-
-function proficiencyBonusForChallengeRating(
-  challengeRating: string | undefined,
-): number | undefined {
-  if (!challengeRating) return undefined
-  return CHALLENGE_RATING_MECHANICS[challengeRating as ChallengeRating]?.proficiencyBonus
-}
 
 export function resolveMonsterEquipmentRowProjection(args: {
   entry: EquipmentInstance

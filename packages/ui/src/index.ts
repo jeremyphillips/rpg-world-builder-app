@@ -967,8 +967,15 @@ export {
   ButtonDropdown,
   type ButtonDropdownGroup,
   type ButtonDropdownItem,
+  type ButtonDropdownLeafItem,
+  type ButtonDropdownNonSearchableProps,
   type ButtonDropdownProps,
+  type ButtonDropdownSearchableProps,
 } from './components/ui/button-dropdown.client'
+export {
+  isButtonDropdownFamilyItem,
+  isButtonDropdownLeafItem,
+} from './components/ui/button-dropdown.types'
 export {
   SortMenu,
   SORT_MENU_DEFAULT_LABEL,

@@ -132,7 +132,7 @@ describe('monster publish validation messages', () => {
   it('names the missing control instead of the actions slot', () => {
     const result = publish([
       { id: 'spell', kind: 'spell', spells: [] },
-      { id: 'special', kind: 'special', name: 'Parry', description: '<p></p>' },
+      { id: 'special', kind: 'custom', name: 'Parry', description: '<p></p>' },
       { id: 'attack', kind: 'attack', name: 'Slash' },
       { id: 'weapon', kind: 'weapon', onHit: { effects: [] } },
       { id: 'multi', kind: 'multiattack', steps: [] },
@@ -146,9 +146,12 @@ describe('monster publish validation messages', () => {
         id: 'save',
         kind: 'save',
         name: 'Breath',
-        dcSource: { kind: 'ability', ability: 'con', proficient: false },
         resolution: {
-          method: { kind: 'saving-throw', ability: 'dex' },
+          method: {
+            kind: 'saving-throw',
+            ability: 'dex',
+            dcSource: { kind: 'ability', ability: 'con', proficient: false },
+          },
           effects: [
             {
               id: 'damage',
@@ -286,14 +289,14 @@ describe('monster publish validation messages', () => {
     }
 
     const special = publish([
-      { id: 'note', kind: 'special', name: 'Note', description: '<p>A real trick.</p>' },
+      { id: 'note', kind: 'custom', name: 'Note', description: '<p>A real trick.</p>' },
     ])
     expect(special.success).toBe(true)
 
     const recharge = publish([
       {
         id: 'note',
-        kind: 'special',
+        kind: 'custom',
         name: 'Note',
         description: '<p>A real trick.</p>',
         limitedUse: { kind: 'recharge', minRoll: 1 },
@@ -309,10 +312,20 @@ describe('monster publish validation messages', () => {
       [],
       [
         { id: 'custom', kind: 'custom', name: 'Custom', description: '<p><br></p>' },
-        { id: 'light', preset: 'illumination' },
-        { id: 'reek', preset: 'stench', dc: 0 },
-        { id: 'mimic', preset: 'mimicry' },
-        { id: 'elemental', preset: 'elemental-form' },
+        { id: 'light', definitionId: 'illumination' },
+        {
+          id: 'reek',
+          definitionId: 'stench',
+          method: {
+            kind: 'saving-throw',
+            ability: 'con',
+            dcSource: { kind: 'fixed', dc: 0 },
+          },
+          radius: 5,
+          successImmunity: false,
+        },
+        { id: 'mimic', definitionId: 'mimicry' },
+        { id: 'elemental', definitionId: 'elemental-form' },
         {
           id: 'template',
           kind: 'template',
@@ -323,8 +336,7 @@ describe('monster publish validation messages', () => {
     )
     expect(messageAt(traits, 'traits.0.description')).toBe('Enter rules text or a saving throw.')
     expect(messageAt(traits, 'traits.1.radius')).toBe('Bright radius is required.')
-    expect(messageAt(traits, 'traits.2.dc')).toBe('Save DC must be at least 1.')
-    expect(messageAt(traits, 'traits.2.radius')).toBe('Emanation radius is required.')
+    expect(messageAt(traits, 'traits.2.method.dcSource.dc')).toBe('Save DC must be at least 1.')
     expect(messageAt(traits, 'traits.3.sounds')).toBe('Choose which sounds it can mimic.')
     expect(messageAt(traits, 'traits.4.space')).toBe('Choose a space.')
     expect(messageAt(traits, 'traits.5.config.uses.normal')).toBe('Uses is required.')

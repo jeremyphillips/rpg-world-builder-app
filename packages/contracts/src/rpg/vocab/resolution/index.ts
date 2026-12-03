@@ -2,7 +2,7 @@ import type { GameTermEntry, VocabularyTerm } from '../types'
 import { getTermSentenceForm, getTermStatBlockLead } from '../types'
 
 // Closed sets for the content-neutral resolution envelope.
-// Spell attack deliveries and projectile patterns stay in the spell resolution module.
+// Projectile application patterns stay in the spell resolution module.
 
 export const RESOLUTION_TARGET_KIND_TERM = {
   label: 'Resolution Target',
@@ -331,4 +331,33 @@ export type ResolutionMethodKind = keyof typeof RESOLUTION_METHOD_KIND_ENTRIES
 export const RESOLUTION_METHOD_KINDS = Object.keys(RESOLUTION_METHOD_KIND_ENTRIES) as [
   ResolutionMethodKind,
   ...ResolutionMethodKind[],
+]
+
+export const RESOLUTION_ATTACK_TYPE_TERM = {
+  label: 'Resolution Attack Type',
+  description: 'How an attack roll under the resolution envelope is resolved against a target.',
+  sentence: {
+    singular: 'resolution attack type',
+    plural: 'resolution attack types',
+  },
+} as const satisfies VocabularyTerm
+
+export const RESOLUTION_ATTACK_TYPE_ENTRIES = {
+  'melee-spell': {
+    label: 'Melee spell attack',
+    compactLabel: 'Melee attack',
+    description: 'Resolved with a melee spell attack roll against a target within reach.',
+  },
+  'ranged-spell': {
+    label: 'Ranged spell attack',
+    compactLabel: 'Ranged attack',
+    description: 'Resolved with a ranged spell attack roll against a target within range.',
+  },
+} as const satisfies Record<string, GameTermEntry>
+
+export type ResolutionAttackType = keyof typeof RESOLUTION_ATTACK_TYPE_ENTRIES
+
+export const RESOLUTION_ATTACK_TYPES = Object.keys(RESOLUTION_ATTACK_TYPE_ENTRIES) as [
+  ResolutionAttackType,
+  ...ResolutionAttackType[],
 ]

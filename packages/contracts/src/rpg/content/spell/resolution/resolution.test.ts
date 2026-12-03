@@ -28,7 +28,7 @@ import {
   resolutionEffectIdSchema,
 } from '../../lib/resolution/schema'
 import { spellResolutionSchema } from './schema'
-import { spellResolutionValidationMessages } from '../../lib/resolution/validation-messages'
+import { resolutionValidationMessages } from '../../lib/resolution/validation-messages'
 
 describe('spellResolutionSchema', () => {
   it('accepts the scoped spell fixtures', () => {
@@ -71,9 +71,9 @@ describe('spellResolutionSchema', () => {
     ])
   })
 
-  it('accepts a saving-throw resolution with only a failed-save outcome', () => {
+  it('rejects a saving-throw resolution without dcSource', () => {
     expect(
-      spellResolutionSchema.parse({
+      spellResolutionSchema.safeParse({
         selectionMode: 'targets',
         target: { count: 1, kind: 'creature', proximity: { kind: 'touch' } },
         method: { kind: 'saving-throw', ability: 'wis' },
@@ -97,9 +97,53 @@ describe('spellResolutionSchema', () => {
             ],
           },
         ],
+      }).success,
+    ).toBe(false)
+  })
+
+  it('accepts a saving-throw resolution with only a failed-save outcome', () => {
+    expect(
+      spellResolutionSchema.parse({
+        selectionMode: 'targets',
+        target: { count: 1, kind: 'creature', proximity: { kind: 'touch' } },
+        method: {
+          kind: 'saving-throw',
+          ability: 'wis',
+          dcSource: { kind: 'caster' },
+        },
+        effects: [
+          {
+            id: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
+            kind: 'damage',
+            roll: { dice: { count: 1, faces: 6 } },
+            damageType: 'psychic',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [
+              {
+                kind: 'effect-reference',
+                effectId: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
+                amount: 'full',
+              },
+            ],
+          },
+          {
+            result: 'successful-save',
+            effects: [
+              {
+                kind: 'effect-reference',
+                effectId: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
+                amount: 'none',
+              },
+            ],
+          },
+        ],
       }),
     ).toMatchObject({
-      outcomes: [{ result: 'failed-save' }],
+      outcomes: [{ result: 'failed-save' }, { result: 'successful-save' }],
     })
   })
 
@@ -157,7 +201,7 @@ describe('spellResolutionSchema', () => {
     expect(result.error.issues).toContainEqual(
       expect.objectContaining({
         path: ['effects'],
-        message: spellResolutionValidationMessages.duplicateEffectId(),
+        message: resolutionValidationMessages.duplicateEffectId(),
       }),
     )
   })
@@ -195,7 +239,7 @@ describe('spellResolutionSchema', () => {
     expect(result.error.issues).toContainEqual(
       expect.objectContaining({
         path: ['outcomes'],
-        message: spellResolutionValidationMessages.duplicateOutcomeResult(),
+        message: resolutionValidationMessages.duplicateOutcomeResult(),
       }),
     )
   })
@@ -218,7 +262,7 @@ describe('spellResolutionSchema', () => {
     expect(result.error.issues).toContainEqual(
       expect.objectContaining({
         path: ['outcomes', 0, 'effects', 0, 'effectId'],
-        message: spellResolutionValidationMessages.unknownEffectReference({
+        message: resolutionValidationMessages.unknownEffectReference({
           effectId: unknownId,
         }),
       }),
@@ -248,7 +292,7 @@ describe('spellResolutionSchema', () => {
     expect(result.error.issues).toContainEqual(
       expect.objectContaining({
         path: ['outcomes', 0, 'result'],
-        message: spellResolutionValidationMessages.outcomeResultNotAllowedForMethod({
+        message: resolutionValidationMessages.outcomeResultNotAllowedForMethod({
           result: 'failed-save',
         }),
       }),
@@ -287,7 +331,7 @@ describe('spellResolutionSchema', () => {
     expect(result.error.issues).toContainEqual(
       expect.objectContaining({
         path: ['effects', 0, 'kind'],
-        message: spellResolutionValidationMessages.effectKindIncompatibleWithTarget({
+        message: resolutionValidationMessages.effectKindIncompatibleWithTarget({
           kind: 'healing',
           targetKind: 'object',
         }),

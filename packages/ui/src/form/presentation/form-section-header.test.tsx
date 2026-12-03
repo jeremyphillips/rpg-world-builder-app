@@ -54,8 +54,9 @@ describe('FormSectionHeader', () => {
     )
 
     const label = screen.getByText('Columns')
-    expect(label).toHaveClass('text-style-field-label-md')
-    expect(screen.getByText('Add the columns for this table.')).toHaveClass('text-style-field-hint')
+    expect(label).toHaveClass('ui-field-label', 'ui-field-label--copy')
+    expect(label).toHaveAttribute('data-field-presentation-size', 'md')
+    expect(screen.getByText('Add the columns for this table.')).toHaveClass('ui-field-hint')
   })
 
   it('applies structural subsection typography with an explicit headingScale', () => {
@@ -68,9 +69,10 @@ describe('FormSectionHeader', () => {
       />,
     )
 
-    expect(screen.getByText('Preview')).toHaveClass('text-style-field-legend-sub')
+    expect(screen.getByText('Preview')).toHaveClass('ui-field-legend--subsection')
     expect(screen.getByText('Rendered values for this table.')).toHaveClass(
-      'text-style-field-subsection-description',
+      'ui-field-description',
+      'ui-field-description--subsection',
     )
   })
 
@@ -86,10 +88,9 @@ describe('FormSectionHeader', () => {
       </FormSectionProvider>,
     )
 
-    expect(screen.getByText('Columns')).toHaveClass('text-style-field-label-sm')
-    expect(screen.getByText('Add the columns for this table.')).toHaveClass(
-      'text-style-field-hint-compact',
-    )
+    expect(screen.getByText('Columns')).toHaveClass('ui-field-label', 'ui-field-label--copy')
+    expect(screen.getByText('Columns')).toHaveAttribute('data-field-presentation-size', 'sm')
+    expect(screen.getByText('Add the columns for this table.')).toHaveClass('ui-field-hint')
   })
 
   it('composes an in-flow legend for field-scale array headers', () => {
@@ -109,10 +110,10 @@ describe('FormSectionHeader', () => {
 
     const legend = container.querySelector('legend')
     expect(legend).toHaveClass(...fieldSetInFlowLegendClasses.split(/\s+/))
-    expect(legend).not.toHaveClass('text-style-field-label-md')
-    expect(screen.getByText('Grants')).toHaveClass('text-style-field-label-md')
+    expect(legend).not.toHaveClass('ui-field-label')
+    expect(screen.getByText('Grants')).toHaveClass('ui-field-label', 'ui-field-label--copy')
     expect(screen.getByText('Add the mechanical effects this feature provides.')).toHaveClass(
-      'text-style-field-hint',
+      'ui-field-hint',
     )
     expect(screen.getByRole('button', { name: 'Add grant' })).toBeInTheDocument()
   })

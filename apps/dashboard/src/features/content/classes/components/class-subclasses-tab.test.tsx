@@ -39,7 +39,7 @@ vi.mock('../hooks/use-subclasses', async (importOriginal) => {
 
 vi.mock('../hooks/use-subclass-mutations', () => ({
   useCreateSubclass: () => ({
-    mutateAsync: vi.fn().mockResolvedValue({ id: 'sub_new', name: 'Untitled subclass' }),
+    mutateAsync: vi.fn().mockResolvedValue({ id: 'sub_new', name: 'Unnamed Subclass' }),
     isPending: false,
   }),
   useUpdateSubclass: () => ({
@@ -111,10 +111,10 @@ describe('ClassSubclassesTab', () => {
 
     await user.click(screen.getByRole('button', { name: /Add subclass/i }))
 
-    expect(screen.getAllByText('Untitled subclass').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Unnamed Subclass').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Unsaved').length).toBeGreaterThan(0)
     expect(
-      screen.getByRole('button', { name: /Actions for Untitled subclass/i }),
+      screen.getByRole('button', { name: /Actions for Unnamed Subclass/i }),
     ).toBeInTheDocument()
   })
 
@@ -123,7 +123,7 @@ describe('ClassSubclassesTab', () => {
     render(<ClassFormShell />)
 
     await user.click(screen.getByRole('button', { name: /Add subclass/i }))
-    await user.click(screen.getByRole('button', { name: /Actions for Untitled subclass/i }))
+    await user.click(screen.getByRole('button', { name: /Actions for Unnamed Subclass/i }))
     await user.click(screen.getByRole('menuitem', { name: /Delete subclass/i }))
 
     const confirmDialog = screen.getByRole('alertdialog')
@@ -132,7 +132,7 @@ describe('ClassSubclassesTab', () => {
     await user.click(within(confirmDialog).getByRole('button', { name: /^Delete$/ }))
 
     await waitFor(() => {
-      expect(screen.queryByText('Untitled subclass')).not.toBeInTheDocument()
+      expect(screen.queryByText('Unnamed Subclass')).not.toBeInTheDocument()
     })
   }, 15_000)
 

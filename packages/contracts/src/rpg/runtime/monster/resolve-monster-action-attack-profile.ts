@@ -1,5 +1,9 @@
 import { isWeaponEquipment, type Equipment } from '../../content/equipment'
-import { findSpellCastingSource } from '../../content/monster/spell-casting-source'
+import {
+  abilityReferenceSchema,
+  resolveAbilityReference,
+} from '../../content/lib/ability-reference'
+import { spellcastingProfileIndex } from '../../content/monster/spell-casting-source'
 import type {
   MonsterAction,
   MonsterActionDraft,
@@ -20,6 +24,7 @@ import { completeAuthoringRoll } from '../../primitives/mechanics/parse-authorin
 import { type RollValue } from '../../primitives/mechanics/roll'
 import type { Ability } from '../../vocab/ability'
 import type { WeaponProperty } from '../../vocab/weapon/property'
+import { abilityAttackBonus } from '../creature/ability-attack-bonus'
 import { abilityModifier } from '../creature/ability-modifier'
 import type { CreatureEquipmentCatalog } from '../creature/equipment'
 import { isWeaponProficient } from '../creature/proficiencies'
@@ -403,30 +408,13 @@ function resolveNaturalProfile(
   }
 }
 
-function abilityFromAttackEntry(entry: ProfileAction, entryId: string): Ability | undefined {
-  if (
-    entry.id !== entryId ||
-    entry.kind !== 'attack' ||
-    entry.bonusSource?.kind !== 'spellcasting'
-  ) {
-    return undefined
+function monsterSpellcastingSections(monster: ProfileMonster) {
+  return {
+    actions: monster.actions,
+    bonusActions: monster.bonusActions,
+    reactions: monster.reactions,
+    legendaryActions: undefined,
   }
-  const nested = entry.bonusSource.castingAbility
-  if (nested?.kind === 'ability' && nested.ability) return nested.ability
-  return undefined
-}
-
-function resolveSharedAbility(monster: ProfileMonster, entryId: string): Ability | undefined {
-  const spell = findSpellCastingSource(monster, entryId)
-  if (spell) return spell.ability
-  const sections = [monster.actions, monster.bonusActions, monster.reactions] as const
-  for (const section of sections) {
-    for (const entry of section ?? []) {
-      const ability = abilityFromAttackEntry(entry, entryId)
-      if (ability) return ability
-    }
-  }
-  return undefined
 }
 
 function resolveAuthoredAbility(
@@ -434,22 +422,13 @@ function resolveAuthoredAbility(
   monster: ProfileMonster,
 ): { ability: Ability; proficient: boolean } | undefined {
   const source = action.bonusSource
-  if (!source) return undefined
-  if (source.kind === 'ability') {
-    if (!source.ability || typeof source.proficient !== 'boolean') return undefined
-    return { ability: source.ability, proficient: source.proficient }
-  }
-  const casting = source.castingAbility
-  if (!casting) return undefined
-  if (casting.kind === 'ability' && casting.ability) {
-    return { ability: casting.ability, proficient: true }
-  }
-  if (casting.kind === 'shared' && casting.entryId) {
-    const ability = resolveSharedAbility(monster, casting.entryId)
-    if (!ability) return undefined
-    return { ability, proficient: true }
-  }
-  return undefined
+  if (!source?.reference || typeof source.proficient !== 'boolean') return undefined
+  const parsedReference = abilityReferenceSchema.safeParse(source.reference)
+  if (!parsedReference.success) return undefined
+  const index = spellcastingProfileIndex(monsterSpellcastingSections(monster))
+  const ability = resolveAbilityReference(parsedReference.data, index)
+  if (!ability) return undefined
+  return { ability, proficient: source.proficient }
 }
 
 // fallow-ignore-next-line complexity
@@ -457,16 +436,23 @@ function resolveAuthoredProfile(
   action: Extract<ProfileAction, { kind: 'attack' }>,
   args: ResolveMonsterActionAttackProfileInput,
 ): DerivedField<MonsterActionAttackProfile> {
-  if (args.proficiencyBonus === undefined) return unavailableField('missing-input')
   if (!hasDamageRoll(action.damage)) return unavailableField('missing-input')
   const ability = resolveAuthoredAbility(action, args.monster)
   if (!ability) return unavailableField('missing-input')
   const score = args.monster.abilityScores?.[ability.ability]
   if (typeof score !== 'number') return unavailableField('missing-input')
+  if (ability.proficient && args.proficiencyBonus === undefined) {
+    return unavailableField('missing-input')
+  }
 
   const modifier = abilityModifier(score)
   const modes = action.modes ?? []
-  const attackBonus = weaponAttackBonus(modifier, ability.proficient, args.proficiencyBonus)
+  const attackBonus = abilityAttackBonus({
+    abilityScore: score,
+    proficiency: ability.proficient
+      ? { applies: true, bonus: args.proficiencyBonus as number }
+      : { applies: false },
+  })
   const primary = resolveStatBlockDamagePart(action.damage, modifier)
   return {
     status: 'resolved',
@@ -475,7 +461,7 @@ function resolveAuthoredProfile(
       sourceLabel: action.name?.trim() || 'Custom attack',
       name: resolveMonsterActionIdentity({ action, equipmentCatalogStatus: 'ready' }).displayName,
       governingAbility: ability.ability,
-      proficiencyContribution: ability.proficient ? args.proficiencyBonus : 0,
+      proficiencyContribution: ability.proficient ? (args.proficiencyBonus ?? 0) : 0,
       attackBonus,
       modes: [...modes],
       ...(modes.includes('melee') ? { reach: action.reach ?? 5 } : {}),

@@ -1,13 +1,14 @@
 import { normalizeRichTextHtml } from '@rpg/ui'
 import {
+  ABILITY_CALCULATION_PROFICIENCY_DEFAULT,
   completeAreaGeometry,
+  normalizeMonsterSaveResolutionForLifecycle,
   protectionFromArmorClass,
   creatureWeaponProficienciesSchema,
   creatureWeaponProficiencyTargetsFromGrantSet,
   defaultCreatureTraitTemplateConfig,
   monsterActionDraftSchema,
   monsterBonusActionDraftSchema,
-  omitEmptySavingThrow,
   monsterLegendaryActionDraftSchema,
   monsterReactionDraftSchema,
   isMultiattackUseClause,
@@ -21,7 +22,7 @@ import {
 
 import { normalizeLimitedUse } from '../../lib/forms/limited-use/normalize-limited-use'
 import { monsterActionActiveKeys, monsterActionTriggerText } from './actions/monster-action-kind'
-import { normalizeMonsterSaveOutcomes } from './actions/save/monster-action-save-outcomes'
+import { normalizeSavingThrowOutcomes } from './actions/save/monster-action-save-outcomes'
 import { withDefaultSaveResolutionTarget } from './actions/save/monster-save-resolution-target.lib'
 import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/roll-form-values'
 
@@ -136,7 +137,7 @@ function applySaveOutcomeDraft(cleaned: Record<string, unknown>): void {
   if (cleaned.kind !== 'save' || !isRecord(cleaned.resolution)) return
   const resolution = cleaned.resolution
   if (!Array.isArray(resolution.outcomes)) return
-  const outcomes = normalizeMonsterSaveOutcomes(resolution.outcomes)
+  const outcomes = normalizeSavingThrowOutcomes(resolution.outcomes)
   resolution.outcomes = outcomes
   if (!Array.isArray(resolution.effects)) return
   resolution.effects = pruneUnreferencedDamage(resolution.effects, referencedEffectIds(outcomes))
@@ -146,6 +147,12 @@ function applySaveTargetDraft(cleaned: Record<string, unknown>): void {
   const withTarget = withDefaultSaveResolutionTarget(cleaned)
   if (withTarget === cleaned || !isRecord(withTarget.resolution)) return
   cleaned.resolution = withTarget.resolution
+}
+
+function applySaveResolutionLifecycleDraft(cleaned: Record<string, unknown>): void {
+  if (cleaned.kind !== 'save' || !isRecord(cleaned.resolution)) return
+  const familyId = typeof cleaned.familyId === 'string' ? cleaned.familyId : undefined
+  cleaned.resolution = normalizeMonsterSaveResolutionForLifecycle(cleaned.resolution, familyId)
 }
 
 /** Replace a finished area with published geometry. Incomplete drafts stay for validation. */
@@ -416,13 +423,6 @@ function normalizeWeaponActionDamage(cleaned: Record<string, unknown>): void {
   }
 }
 
-function omitEmptySavingThrowField(cleaned: Record<string, unknown>): void {
-  if (!('savingThrow' in cleaned)) return
-  const savingThrow = omitEmptySavingThrow(cleaned.savingThrow)
-  if (savingThrow === undefined) delete cleaned.savingThrow
-  else cleaned.savingThrow = savingThrow
-}
-
 function draftSchemaForSection(
   section: 'actions' | 'bonusActions' | 'reactions' | 'legendaryActions',
 ) {
@@ -430,6 +430,128 @@ function draftSchemaForSection(
   if (section === 'legendaryActions') return monsterLegendaryActionDraftSchema
   if (section === 'bonusActions') return monsterBonusActionDraftSchema
   return monsterActionDraftSchema
+}
+
+function coerceCastingAbilityToReference(
+  castingAbility: unknown,
+): Record<string, unknown> | undefined {
+  if (!isRecord(castingAbility)) return undefined
+  if (castingAbility.kind === 'ability' && typeof castingAbility.ability === 'string') {
+    return { kind: 'ability', ability: castingAbility.ability }
+  }
+  if (castingAbility.kind === 'shared' && typeof castingAbility.entryId === 'string') {
+    return { kind: 'shared', entryId: castingAbility.entryId }
+  }
+  return undefined
+}
+
+function normalizeBonusSourceDraft(bonusSource: Record<string, unknown>): Record<string, unknown> {
+  const next: Record<string, unknown> = { ...bonusSource }
+  if (typeof next.kind === 'string') {
+    if (next.kind === 'spellcasting') {
+      const reference = coerceCastingAbilityToReference(next.castingAbility)
+      if (reference) next.reference = reference
+      next.proficient = typeof next.proficient === 'boolean' ? next.proficient : true
+    } else if (next.kind === 'ability' && typeof next.ability === 'string') {
+      next.reference = { kind: 'ability', ability: next.ability }
+    }
+    delete next.kind
+    delete next.ability
+    delete next.castingAbility
+  }
+  if (isRecord(next.reference) && typeof next.proficient !== 'boolean') {
+    next.proficient = ABILITY_CALCULATION_PROFICIENCY_DEFAULT
+  }
+  return next
+}
+
+function pruneInactiveSaveDcSource(source: Record<string, unknown>): Record<string, unknown> {
+  const next: Record<string, unknown> = { ...source }
+  if (next.kind === 'fixed') {
+    delete next.reference
+    delete next.proficient
+    delete next.castingAbility
+    delete next.ability
+    return next
+  }
+  if (next.kind === 'ability') {
+    delete next.dc
+    delete next.castingAbility
+    delete next.ability
+    return next
+  }
+  delete next.reference
+  delete next.proficient
+  delete next.castingAbility
+  delete next.ability
+  return next
+}
+
+function normalizeSaveMethodDcSourceDraft(
+  source: Record<string, unknown>,
+): Record<string, unknown> {
+  const next = { ...source }
+  if (next.kind === 'spellcasting') {
+    next.kind = 'ability'
+    const reference = coerceCastingAbilityToReference(next.castingAbility)
+    if (reference) next.reference = reference
+    if (typeof next.proficient !== 'boolean') next.proficient = true
+    delete next.castingAbility
+    delete next.ability
+  } else if (next.kind === 'ability') {
+    if (!isRecord(next.reference) && typeof next.ability === 'string') {
+      next.reference = { kind: 'ability', ability: next.ability }
+      delete next.ability
+    }
+    if (isRecord(next.reference) && typeof next.proficient !== 'boolean') {
+      next.proficient = ABILITY_CALCULATION_PROFICIENCY_DEFAULT
+    }
+  }
+  return pruneInactiveSaveDcSource(next)
+}
+
+function normalizeSaveMethodDcSource(cleaned: Record<string, unknown>): void {
+  if (cleaned.kind !== 'save' || !isRecord(cleaned.resolution)) return
+  const method = cleaned.resolution.method
+  if (!isRecord(method) || method.kind !== 'saving-throw' || !isRecord(method.dcSource)) return
+  method.dcSource = normalizeSaveMethodDcSourceDraft(method.dcSource)
+}
+
+function normalizeTraitResolutionDcSource(trait: Record<string, unknown>): void {
+  const resolution = trait.resolution
+  if (
+    !isRecord(resolution) ||
+    !isRecord(resolution.method) ||
+    resolution.method.kind !== 'saving-throw'
+  )
+    return
+  const dcSource = resolution.method.dcSource
+  if (!isRecord(dcSource)) return
+  resolution.method = {
+    ...resolution.method,
+    dcSource: normalizeSaveMethodDcSourceDraft(dcSource),
+  }
+}
+
+function applyAbilitySourceProficiencyDefault(cleaned: Record<string, unknown>): void {
+  if (isRecord(cleaned.bonusSource)) {
+    cleaned.bonusSource = normalizeBonusSourceDraft(cleaned.bonusSource)
+  }
+  normalizeSaveMethodDcSource(cleaned)
+}
+
+/** Moves legacy row-level save `dcSource` onto `resolution.method` for in-flight forms. */
+function migrateMonsterSaveDcSourceToMethod(cleaned: Record<string, unknown>): void {
+  if (cleaned.kind !== 'save' || !isRecord(cleaned.dcSource)) return
+  const legacy = cleaned.dcSource
+  delete cleaned.dcSource
+  if (!isRecord(cleaned.resolution)) return
+  const method = isRecord(cleaned.resolution.method) ? cleaned.resolution.method : {}
+  if (method.kind !== 'saving-throw' || method.dcSource != null) return
+  cleaned.resolution = {
+    ...cleaned.resolution,
+    method: { ...method, dcSource: legacy },
+  }
 }
 
 function normalizeAction(
@@ -459,8 +581,13 @@ function normalizeAction(
   normalizeWeaponActionDamage(cleaned)
   applySaveOutcomeDraft(cleaned)
   applySaveTargetDraft(cleaned)
+  applySaveResolutionLifecycleDraft(cleaned)
   applyCompleteSaveAreaDraft(cleaned)
-  omitEmptySavingThrowField(cleaned)
+  migrateMonsterSaveDcSourceToMethod(cleaned)
+  if (cleaned.kind === 'custom' && 'savingThrow' in cleaned) {
+    delete cleaned.savingThrow
+  }
+  applyAbilitySourceProficiencyDefault(cleaned)
   const keys =
     typeof cleaned.kind === 'string' ? monsterActionActiveKeys(cleaned.kind, section) : []
   const active = keys.length > 0 ? pickKeys(cleaned, keys) : cleaned
@@ -596,18 +723,22 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
   for (const field of MONSTER_TRAIT_ROLL_FIELD_NAMES) {
     applyPersistedAuthoringRollField(trait, field)
   }
-  if ('savingThrow' in trait) {
-    const savingThrow = omitEmptySavingThrow(trait.savingThrow)
-    if (savingThrow === undefined) delete trait.savingThrow
-    else trait.savingThrow = savingThrow
+  if ('savingThrow' in trait) delete trait.savingThrow
+  if (trait.kind === 'save') {
+    applySaveOutcomeDraft(trait)
+    applySaveTargetDraft(trait)
+    applySaveResolutionLifecycleDraft(trait)
+    applyCompleteSaveAreaDraft(trait)
+    migrateMonsterSaveDcSourceToMethod(trait)
+    normalizeTraitResolutionDcSource(trait)
   }
   if (typeof trait.nameOverride === 'string') {
     const trimmed = trait.nameOverride.trim()
     if (trimmed.length === 0) delete trait.nameOverride
     else trait.nameOverride = trimmed
   }
-  if (trait.preset === 'death-burst') {
-    if (!Object.hasOwn(trait, 'save')) {
+  if (trait.definitionId === 'death-burst') {
+    if (!Object.hasOwn(trait, 'resolution')) {
       for (const legacyKey of [
         'saveAbility',
         'dc',
@@ -615,14 +746,22 @@ function normalizeMonsterTraitDraftRow(trait: Record<string, unknown>): Record<s
         'areaOfEffect',
         'effects',
         'outcomes',
+        'save',
       ] as const) {
         delete trait[legacyKey]
       }
-    } else if (trait.save === undefined || trait.save === null) {
-      delete trait.save
-    } else if (isRecord(trait.save) && trait.save.areaOfEffect !== undefined) {
-      const complete = completeAreaGeometry(trait.save.areaOfEffect)
-      if (complete) trait.save.areaOfEffect = complete
+    } else if (trait.resolution === undefined || trait.resolution === null) {
+      delete trait.resolution
+    } else if (isRecord(trait.resolution)) {
+      trait.resolution = normalizeMonsterSaveResolutionForLifecycle(
+        trait.resolution,
+        'death-burst',
+      ) as Record<string, unknown>
+      normalizeTraitResolutionDcSource(trait)
+      if (isRecord(trait.resolution) && trait.resolution.areaOfEffect !== undefined) {
+        const complete = completeAreaGeometry(trait.resolution.areaOfEffect)
+        if (complete) trait.resolution.areaOfEffect = complete
+      }
     }
   }
   return pruneMonsterTemplateTraitConfig(trait)

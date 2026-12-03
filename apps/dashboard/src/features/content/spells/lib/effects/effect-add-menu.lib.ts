@@ -13,6 +13,7 @@ export function buildEffectArrayAddMenu(
   const groupIds = new Set(templates.map((template) => template.groupId))
 
   return {
+    searchNoun: { singular: 'effect', plural: 'effects' },
     groups: EFFECT_TEMPLATE_GROUPS.filter((group) => groupIds.has(group.id)).map((group) => ({
       id: group.id,
       label: group.label,

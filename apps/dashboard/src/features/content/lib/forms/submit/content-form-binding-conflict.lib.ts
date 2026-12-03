@@ -23,7 +23,7 @@ function rowHasInlineTitleCandidate(row: unknown, rowFields: FormItem[]): string
   if (leafNames.has('nameOverride') && (record.kind === 'grant' || record.kind === 'template')) {
     return 'nameOverride'
   }
-  if (leafNames.has('name') && record.kind !== 'preset' && typeof record.preset !== 'string') {
+  if (leafNames.has('name') && typeof record.definitionId !== 'string') {
     return 'name'
   }
   return undefined

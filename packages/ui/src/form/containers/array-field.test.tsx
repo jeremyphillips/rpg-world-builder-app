@@ -233,9 +233,10 @@ describe('ArrayFieldRenderer', () => {
     expect(legend).toHaveClass('contents')
     expect(legend).not.toHaveClass('mb-1.5')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
-    expect(screen.getByText('Traits')).toHaveClass('text-style-field-label-md')
+    expect(screen.getByText('Traits')).toHaveClass('ui-field-label', 'ui-field-label--copy')
+    expect(screen.getByText('Traits')).toHaveAttribute('data-field-presentation-size', 'md')
     expect(legend).not.toHaveClass('text-field-array-legend')
-    expect(legend).not.toHaveClass('text-style-field-legend')
+    expect(legend).not.toHaveClass('ui-field-legend')
     expect(fieldset.querySelector(':scope > div')).toHaveClass('gap-3')
     expect(screen.getByRole('button', { name: 'Add trait' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add trait' })).toHaveClass('ui-button--md')
@@ -265,6 +266,8 @@ describe('ArrayFieldRenderer', () => {
 
     expect(screen.queryByText('No trait added.')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add trait' })).toBeInTheDocument()
+    const fieldset = screen.getByRole('group', { name: /Traits/ })
+    expect(fieldset.querySelector(':scope .flex.flex-col.gap-1\\.5')).toBeNull()
   })
 
   it('omits fieldset anatomy stack for sr-only labels without visible header chrome', () => {
@@ -287,7 +290,7 @@ describe('ArrayFieldRenderer', () => {
 
     const fieldset = screen.getByRole('group', { name: /Traits/ })
     expect(fieldset.querySelector('legend.sr-only')).toHaveTextContent('Traits')
-    expect(fieldset).not.toHaveClass('gap-y-1', 'gap-y-1.5')
+    expect(fieldset).not.toHaveClass('gap-y-1', 'gap-y-1.5', 'ui-field-anatomy')
   })
 
   it('omits section bottom margin and empty legends for nested arrays in dependent stacks', async () => {
@@ -499,7 +502,7 @@ describe('ArrayFieldRenderer', () => {
     const legend = fieldset.querySelector('legend')
 
     expect(legend).not.toContainElement(addButton)
-    expect(addButton.closest('.mt-4')).toBeTruthy()
+    expect(addButton.closest('.mt-1')).toBeTruthy()
     expect(addButton.querySelector('svg')).toBeTruthy()
   })
 
@@ -525,7 +528,7 @@ describe('ArrayFieldRenderer', () => {
     )
 
     const fieldset = screen.getByRole('group', { name: /Traits/i })
-    expect(fieldset.querySelector('.mt-4')).toBeNull()
+    expect(fieldset.querySelector('.mt-1')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Add trait' })).toBeNull()
   })
 
@@ -617,6 +620,7 @@ describe('ArrayFieldRenderer', () => {
           label: 'Add grant',
           variant: 'default',
           menu: {
+            searchNoun: { singular: 'grant', plural: 'grants' },
             groups: [{ id: 'traits', label: 'Traits' }],
             items: [
               {
@@ -2520,6 +2524,7 @@ describe('ArrayFieldRenderer', () => {
         addAction: {
           label: 'Add grant',
           menu: {
+            searchNoun: { singular: 'grant', plural: 'grants' },
             groups: [{ id: 'traits', label: 'Traits' }],
             items: [
               {
@@ -2587,6 +2592,7 @@ describe('ArrayFieldRenderer', () => {
         addAction: {
           label: 'Add grant',
           menu: {
+            searchNoun: { singular: 'grant', plural: 'grants' },
             groups: [{ id: 'traits', label: 'Traits' }],
             items: [
               {

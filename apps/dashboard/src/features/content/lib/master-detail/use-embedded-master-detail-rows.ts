@@ -22,12 +22,8 @@ import { useMasterDetailRowValidation } from './master-detail-row-validation'
 import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
 import type { UseMasterDetailArrayResult } from './use-master-detail-array'
 import type { MasterDetailEditorIdentity } from './master-detail-editor-identity.types'
-import type { MasterDetailListItem } from './master-detail-list-item.types'
-import { embeddedListItemTitle, resolveEmbeddedListDisplay } from './resolve-embedded-list-display'
-import type {
-  MasterDetailListMetaInput,
-  MasterDetailRowTitleConfig,
-} from './master-detail-row-title'
+import { resolveEmbeddedListDisplay } from './resolve-embedded-list-display'
+import type { MasterDetailRowTitleConfig } from './master-detail-row-title'
 
 export interface FormEmbeddedMasterDetailMapListItemContext {
   field: { id: string }
@@ -36,10 +32,6 @@ export interface FormEmbeddedMasterDetailMapListItemContext {
   entityCatalogLayer: ContentFormCtx['entityCatalogLayer']
   getRowIssueCount: (index: number) => number
 }
-
-type MapListItemFn = (
-  ctx: FormEmbeddedMasterDetailMapListItemContext,
-) => Pick<MasterDetailListItem, 'title'> & MasterDetailListMetaInput
 
 interface UseEmbeddedMasterDetailRowsBase {
   formCtx: ContentFormCtx
@@ -61,26 +53,12 @@ interface UseEmbeddedMasterDetailRowsBase {
   /** When set, replaces presentation-path issue counts for heterogeneous rows. */
   resolveRowIssueCount?: (index: number) => number
   showDelete?: boolean
-  /** Detail caption placement for every row in this array, such as "Actions". */
-  sectionLabel?: string
 }
 
 export type UseEmbeddedMasterDetailRowsParams<TRow = Record<string, unknown>> =
-  UseEmbeddedMasterDetailRowsBase &
-    (
-      | {
-          rowTitle: MasterDetailRowTitleConfig<TRow>
-          resolveListMeta?: (
-            ctx: FormEmbeddedMasterDetailMapListItemContext,
-          ) => MasterDetailListMetaInput
-          mapListItem?: never
-        }
-      | {
-          rowTitle?: never
-          resolveListMeta?: never
-          mapListItem: MapListItemFn
-        }
-    )
+  UseEmbeddedMasterDetailRowsBase & {
+    rowTitle: MasterDetailRowTitleConfig<TRow>
+  }
 
 export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
   formCtx,
@@ -88,15 +66,12 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
   editor,
   itemFields,
   itemNoun,
-  mapListItem,
   rowTitle,
-  resolveListMeta,
   access,
   resolveRowReasons,
   resolveAvailabilityFormItems,
   resolveRowIssueCount,
   showDelete = true,
-  sectionLabel,
 }: UseEmbeddedMasterDetailRowsParams<TRow>) {
   const { getValues } = useFormContext()
   const watched = useWatch({ name: fieldName }) as unknown[] | undefined
@@ -130,14 +105,12 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     (mapCtx: FormEmbeddedMasterDetailMapListItemContext) =>
       resolveEmbeddedListDisplay({
         rowTitle,
-        mapListItem,
-        resolveListMeta,
         mapCtx,
         rows: rowsSnapshot,
         itemNoun,
         lastAddedFieldId: editor.lastAddedFieldId,
       }),
-    [editor.lastAddedFieldId, itemNoun, mapListItem, resolveListMeta, rowTitle, rowsSnapshot],
+    [editor.lastAddedFieldId, itemNoun, rowTitle, rowsSnapshot],
   )
 
   const allRows = useMemo(
@@ -153,7 +126,6 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
         getRowIssueCount,
         persistedRowIds,
         systemOriginRowIds,
-        sectionLabel,
         resolveRowReasons,
       }),
     [
@@ -166,7 +138,6 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       resolveRowReasons,
       persistedRowIds,
       systemOriginRowIds,
-      sectionLabel,
       showDelete,
       rowsSnapshot,
     ],
@@ -251,7 +222,7 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       getRowIssueCount,
     }
     const listDisplay = resolveListDisplay(mapCtx)
-    return embeddedListItemTitle(listDisplay, itemNoun)
+    return listDisplay.title
   }, [
     editor.deleteIndex,
     editor.fields,

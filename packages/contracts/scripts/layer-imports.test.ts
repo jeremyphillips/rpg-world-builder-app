@@ -43,6 +43,11 @@ const forbiddenPatterns: Array<{ label: string; roots: string[]; pattern: RegExp
     roots: ['rpg/runtime'],
     pattern: /from ['"]@rpg\/search['"]/,
   },
+  {
+    label: 'creature/lib → monster',
+    roots: ['rpg/content/creature', 'rpg/content/lib'],
+    pattern: /from ['"][^'"]*rpg\/content\/monster/,
+  },
 ]
 
 function collectFiles(dir: string): string[] {

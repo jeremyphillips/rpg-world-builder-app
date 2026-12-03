@@ -3,6 +3,7 @@ import {
   optionalDisclosureShellProps,
   resolveOptionalDisclosureActions,
   useFieldControlSize,
+  useFieldPresentationSize,
 } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
@@ -47,6 +48,7 @@ function MonsterMultiattackUseStepRepetitionSlotBound({
   namePrefix: string
   fallbackActionRows?: readonly MonsterActionDraftRow[]
 }) {
+  const presentationSize = useFieldPresentationSize()
   const controlSize = useFieldControlSize()
   const { setValue } = useFormContext()
 
@@ -91,7 +93,8 @@ function MonsterMultiattackUseStepRepetitionSlotBound({
             }
           }}
           onRemove={() => setValue(countName, undefined, MONSTER_FORM_WRITE_OPTIONS)}
-          size={controlSize}
+          size={presentationSize}
+          controlSize={controlSize}
           addDisabled={repetitionOpen || !addVisible}
         >
           <NumberStepper

@@ -37,16 +37,88 @@ Phase 1 is 17 preset ids. `spider-climb` stays field-free; Swarm of Insects now 
 
 Shared creature pieces already live in [creature.ts](../src/rpg/content/creature.ts): size, movement, senses, communication. Monsters compose those pieces. Species does not.
 
-Two trait systems exist, and they stay separate.
+Three trait shapes exist on [contentTraitSchema](../src/rpg/content/lib/grants/grants.ts) (`custom`, `grant`, `save`, `template`). Grant traits stay separate from descriptive and save rows.
 
-- **Descriptive traits.** A monster trait is custom prose (`id`, `name`, `description`) or a preset row. Shipped presets are the phase 1 field-free ids, the wave 1 field-free ids, and the configurable ids from phase 2 and wave 2. Custom HTML is stored. Preset sentences are generated. Display is [monster-display.ts](../../../apps/dashboard/src/features/content/monsters/lib/monster-display.ts).
-- **Grant traits.** [contentTraitSchema](../src/rpg/content/lib/grants/grants.ts) is `custom`, `grant`, or registry-backed `template`. Stored grant traits keep one unlocked group with one atomic grant. [resolveTraitFacingParts](../src/rpg/content/lib/grants/trait-facing.ts) (with a [TraitFacingHost](../src/rpg/content/lib/grants/trait-facing-host.ts)) composes rules blocks plus optional `details`; [renderTraitFacingBodyHtml](../src/rpg/content/lib/grants/trait-facing.ts) joins them once. Species passive senses use `sense-*` templates (`config.range`, optional `details`). Legacy `descriptionOverride` is stripped on parse.
+- **Descriptive traits.** `custom` prose or a preset row (`template` assignment). Shipped presets are the phase 1 field-free ids, the wave 1 field-free ids, and the configurable ids from phase 2 and wave 2. Custom HTML is stored. Preset sentences are generated. Display is [monster-display.ts](../../../apps/dashboard/src/features/content/monsters/lib/monster-display.ts).
+- **Save traits.** `kind: 'save'` stores `resolution` (saving-throw envelope) plus optional `details`. Monster authored and species **body** traits may author saves; heritage options **reject** `kind: 'save'`. Species save DCs may show symbolic preview text until character scores exist (`formatSaveDcDisplay`). Facing uses the same save formatters as monster save actions. Descriptor: `creature-trait` / `definitionId: 'save'`, `bindingPrefix: 'resolution'`, damage-only library with full outcome capabilities — see [effect-resolution/README.md](./effect-resolution/README.md#saving-throw-host-dispositions).
+- **Grant traits.** `grant` or registry-backed `template`. Stored grant traits keep one unlocked group with one atomic grant. [resolveTraitFacingParts](../src/rpg/content/lib/grants/trait-facing.ts) (with a [TraitFacingHost](../src/rpg/content/lib/grants/trait-facing-host.ts)) composes rules blocks plus optional `details`; [renderTraitFacingBodyHtml](../src/rpg/content/lib/grants/trait-facing.ts) joins them once. Species passive senses use `sense-*` templates (`config.range`, optional `details`). Legacy `descriptionOverride` is stripped on parse.
+
+Prose nested `savingThrow` on custom traits was removed; use `kind: 'save'` instead.
 
 Preset definitions belong next to the other creature value objects: stable id, label, menu group, and the stat-block sentence template. The formatter that fills the subject belongs in `runtime/creature/`, because [runtime-resolution-boundaries.md](./runtime-resolution-boundaries.md) puts reusable creature presentation there and keeps monster assembly in `runtime/monster/`.
 
 `formatMonsterStatBlockSubject` stays a monster adapter. It returns `the ${name.toLowerCase()}` (`the hell hound`). The shared formatter receives that phrase. It does not know monster records, and it does not grow a species voice. Species sentences are second person and often come from grants. Sharing those templates would need a second voice. This phase does not add one.
 
 Monster authoring and the stat block call the shared formatter. They own the combobox, duplicate checks, HTML wrapping, and provenance. Phase 1 does not add a preset field to species, and it does not change grant overrides.
+
+## Preset families (named variants)
+
+**Status: shipped** for the unified name architecture.
+
+Several configurable traits expose **preset families** — one mechanical `definitionId`
+with a generic “Custom configuration” row plus recognized variants (for example
+Fire Aura under `damage-aura`, Sunlight Sensitivity under the Light Sensitivity
+template). Stored rows carry `familyId` and optional `recognizedPresetId`; display
+names resolve from the mechanical-definition registry, not from vocabulary aliases
+copied into `nameOverride` and not from removed parallel preset-id maps.
+
+Trait and action families share one registry surface:
+
+- **`loadMechanicalRegistry()`** in [`mechanical-definition-registrations.ts`](../src/rpg/content/mechanical-definition-registrations.ts) imports trait and action registration modules in a fixed order (naming calls it on barrel load).
+- **`getRegisteredPresetFamilyHandle(familyId)`** returns the acquisition handle for a family id across namespaces (for example `light-sensitivity`, `damage-aura`, `natural-attack`).
+- **`CREATURE_TRAIT_TEMPLATE_ENTRIES`** remains the grant/config SSOT for shipped templates; it is not a second display-name or preset-family registry — families and recognized preset labels live on mechanical definitions registered beside those templates.
+
+| Family host   | Definition or template | Example recognized presets                                 |
+| ------------- | ---------------------- | ---------------------------------------------------------- |
+| Template      | `light-sensitivity`    | Light Sensitivity, Sunlight Sensitivity, Sunlight Weakness |
+| Monster trait | `amphibiousness`       | Amphibious, Limited Amphibiousness                         |
+| Monster trait | `damage-absorption`    | Fire, Lightning, Acid absorption                           |
+| Monster trait | `damage-aura`          | Fire Aura, Heat Aura                                       |
+| Monster trait | `flexible-form`        | Amorphous, Compression                                     |
+| Monster trait | `elemental-form`       | Air, Water, Fire form                                      |
+| Monster trait | `death-burst`          | Death Throes                                               |
+| Monster trait | `grapple-damage`       | Barbed Hide                                                |
+
+Vocabulary `aliases` on those entries remain **acquisition search terms** for the
+family menu; they are not separate preset ids. Registration:
+[`monster-trait-preset-family-registrations.ts`](../src/rpg/content/creature/monster-trait-preset-family-registrations.ts).
+Inventory disposition rows above still describe the underlying mechanic; families
+only affect naming and add-menu drill-down.
+
+### Acquisition menus (eligibility, navigation, projection)
+
+Dashboard monster and species trait add menus share one projector:
+[`projectCreatureTraitAcquisition`](../../../apps/dashboard/src/features/content/lib/acquisition/project-creature-trait-acquisition.ts).
+Species wraps it in [`species-trait-acquisition.ts`](../../../apps/dashboard/src/features/content/species/lib/species-trait-acquisition.ts);
+monsters in [`monster-trait-acquisition.ts`](../../../apps/dashboard/src/features/content/monsters/lib/traits/monster-trait-acquisition.ts).
+Hosts must not rebuild template or preset rows locally (`buildPresetFamilyFlatOptions`,
+vocabulary overlap filters, or per-host preset-id subsets).
+
+**Host eligibility** comes from [`CREATURE_TRAIT_TEMPLATE_ENTRIES`](../src/rpg/content/creature/traits/templates.ts)
+(`hosts`, `rulesetIds`) and mechanical-definition registration (`listRegisteredDefinitions` with
+`host: 'monster' | 'species'`). Sense grant templates are **species-only**
+([`SPECIES_ONLY_SENSE_TEMPLATE_HOSTS`](../src/rpg/content/creature/traits/sense-templates.ts));
+monsters author senses on Creature Details, not as trait templates.
+
+**Navigation groups** are browse-only. [`SENSES_ACQUISITION_NAVIGATION_GROUP`](../src/rpg/content/creature/traits/senses-navigation-group.ts)
+nests sense template leaves under a **Senses** drill-down on **species** only. It does not
+declare hosts and is not a preset family — its id must stay disjoint from family ids (catalog invariant).
+
+**Preset families** may register **zero** recognized presets. The projector emits a single
+root leaf via `buildPresetFamilyZeroPresetLeaf` (generic configuration) instead of a nested family.
+Families with presets always include a **Custom configuration** generic child plus registered variants.
+
+**Catalog invariants** — [`assertCreatureTraitAcquisitionCatalogInvariants`](../src/rpg/content/creature/creature-trait-acquisition-catalog-invariants.ts)
+enforces one acquisition target per vocabulary id, template ids that are not monster-trait definitions,
+sense templates excluded from vocabulary ids, at most one family per definition with
+`family.id === definitionId`, no flat preset lists on definitions, and navigation group ids disjoint
+from family ids. Vitest: [`creature-trait-acquisition-catalog-invariants.test.ts`](../src/rpg/content/creature/creature-trait-acquisition-catalog-invariants.test.ts).
+
+**Selection** — Menu ids (`family:…`, `template:…`, `preset:…`) resolve through
+[`resolveCreatureTraitAcquisitionSelection`](../../../apps/dashboard/src/features/content/lib/acquisition/creature-trait-acquisition-selection.ts)
+and `AcquisitionSelection.createDraft`. Species row ids use [`speciesHostRowIdForAcquisitionSelection`](../../../apps/dashboard/src/features/content/lib/acquisition/creature-trait-acquisition-selection.ts)
+from the resolved target (sense templates map to sense ids). Do not restamp `templateId` after family
+selection (for example forcing `light-sensitivity` onto a sunlight variant row).
 
 ## Movement alternative (shipped)
 
@@ -184,7 +256,7 @@ Shipped. The description is the add-menu line. These traits store no fields. The
 - **Grapple Damage** (`grapple-damage`, configurable, Combat). Damages creatures involved in grappling at the start of each of its turns. Replaces `barbed-hide` (alias Barbed Hide).
 - **Flexible Form** (`flexible-form`, configurable, Movement). Minimum passage width in inches or feet (default 1 inch). Replaces `amorphous` and `compression` (aliases Amorphous, Compression via `nameOverride`).
 - **Elemental Form** (`elemental-form`, configurable, Form). Narrow passage width and occupied-space behavior. Replaces configurable `air-form` and fixed `water-form` (aliases Air Form, Water Form, Fire Form via `nameOverride`).
-- **Death Burst** (`death-burst`, configurable, Combat). Explodes on death with a saving throw and emanation damage (alias Death Throes). Replaces fixed `death-throes`.
+- **Death Burst** (`death-burst`, configurable, Combat). Explodes on death with a saving throw and emanation damage (alias Death Throes). Config stores the shared envelope on `config.resolution` (not legacy `config.save`). Replaces fixed `death-throes`.
 - **Difficult Terrain Aura** (`difficult-terrain-aura`, configurable, Environment). Nearby ground is Difficult Terrain. Replaces `aberrant-ground`. Emanation distance is a required field.
 - **Aura of Authority** (`aura-of-authority`, Combat, 1). Gives itself and allies Advantage on attacks and saves. Hobgoblin Captain. The 10-foot Emanation and the Incapacitated exception stay in the sentence.
 - **Fear Aura** (`fear-aura`, Combat, 1). Frightens enemies that start their turn nearby. Pit Fiend. Wisdom DC 21, 20 feet, Frightened until the target’s next turn, unless the fiend is Incapacitated. Success: “The target is immune to this creature's aura for 24 hours.”

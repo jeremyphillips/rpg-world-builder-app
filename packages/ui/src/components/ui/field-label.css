@@ -1,0 +1,38 @@
+/*
+ * Field label row — layout, copy, and label band (presentation size via --field-present-* on host).
+ */
+@layer components {
+  .ui-field-label {
+    display: flex;
+    width: fit-content;
+    align-self: flex-start;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    font-size: var(--field-present-label-size, var(--text-md));
+    line-height: var(--field-present-label-line-height, 1);
+    font-weight: var(--font-weight-field-label);
+    min-height: var(--field-present-label-min-height, 1.375rem);
+  }
+
+  /* Typography-only copy — same vars, no label row layout band. */
+  .ui-field-label--copy {
+    display: inline;
+    width: auto;
+    align-self: auto;
+    min-height: 0;
+  }
+
+  .ui-field-label__cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+  }
+
+  .ui-field-label--placement-inlineSwitch {
+    min-height: 1.25rem;
+  }
+
+  .ui-field-label--placement-inlineCheckbox {
+    min-height: 1rem;
+  }
+}

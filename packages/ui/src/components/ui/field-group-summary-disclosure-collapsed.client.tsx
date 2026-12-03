@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { FieldSize } from './field.client'
 import type { FieldGroupSummary } from './field-group-disclosure.types'
 import { FieldGroupSummaryTrigger } from './field-group-summary-trigger.client'
+import { fieldPresentationSizeProps } from './field-presentation.lib'
 import { fieldLabelVariants } from './field.variants'
 
 export type FieldGroupSummaryDisclosureCollapsedProps = {
@@ -32,7 +33,11 @@ export function FieldGroupSummaryDisclosureCollapsed({
 }: FieldGroupSummaryDisclosureCollapsedProps) {
   return (
     <>
-      <span id={legendId} className={fieldLabelVariants({ size })}>
+      <span
+        id={legendId}
+        {...fieldPresentationSizeProps(size)}
+        className={fieldLabelVariants({ copy: true })}
+      >
         {legend}
       </span>
       <FieldGroupSummaryTrigger

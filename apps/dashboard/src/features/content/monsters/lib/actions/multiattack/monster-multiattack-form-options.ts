@@ -25,7 +25,7 @@ import {
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import { monsterFormSectionRowsFieldName } from '../monster-action-section-access'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
-import { monsterActionEditorTitles } from '../monster-action-editor-title'
+import { monsterActionRowDisplayTitles } from '../monster-action-row-display-titles'
 import type { MonsterFormValues } from '../../monster-form-values'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 
@@ -263,7 +263,7 @@ export function multiattackExecutableAttackOptions(
   values: MonsterFormValues,
   ctx: ContentFormCtx,
 ): Option[] {
-  const titles = monsterActionEditorTitles(rows, values, ctx, 'actions')
+  const titles = monsterActionRowDisplayTitles(rows, values, ctx, 'actions')
   return rows
     .filter((row) => multiattackRowEligibleForPurpose(row, 'executable-attack', { multiattackId }))
     .map((row) => ({
@@ -338,7 +338,7 @@ export function multiattackExecutableUseOptions(
   values: MonsterFormValues,
   ctx: ContentFormCtx,
 ): Option[] {
-  const titles = monsterActionEditorTitles(rows, values, ctx, 'actions')
+  const titles = monsterActionRowDisplayTitles(rows, values, ctx, 'actions')
   return rows
     .filter((row) => multiattackRowEligibleForPurpose(row, 'executable-use', { multiattackId }))
     .map((row) => ({
@@ -371,7 +371,7 @@ export function multiattackReplacementChoiceSelectOptions(input: {
   siblingChoices: readonly MultiattackReplacementChoiceRef[]
   storedChoice?: MultiattackReplacementChoiceRef
 }): Option[] {
-  const titles = monsterActionEditorTitles(input.rows, input.values, input.ctx, 'actions')
+  const titles = monsterActionRowDisplayTitles(input.rows, input.values, input.ctx, 'actions')
   const replacement = input.replacement ?? {}
   const current = input.storedChoice ?? {}
   const taken = siblingMultiattackReplacementChoiceKeys(input.siblingChoices, current)
@@ -481,8 +481,8 @@ export function multiattackPrerequisiteOptions(
 ): Option[] {
   const combined = [...actionRows, ...bonusRows]
   const titles = new Map([
-    ...monsterActionEditorTitles(actionRows, values, ctx, 'actions'),
-    ...monsterActionEditorTitles(bonusRows, values, ctx, 'bonusActions'),
+    ...monsterActionRowDisplayTitles(actionRows, values, ctx, 'actions'),
+    ...monsterActionRowDisplayTitles(bonusRows, values, ctx, 'bonusActions'),
   ])
   return combined
     .filter((row) => multiattackRowEligibleForPurpose(row, 'prerequisite', { multiattackId }))
@@ -500,7 +500,7 @@ export function multiattackTargetAttackOptions(
   values: MonsterFormValues,
   ctx: ContentFormCtx,
 ): Option[] {
-  const titles = monsterActionEditorTitles(rows, values, ctx, 'actions')
+  const titles = monsterActionRowDisplayTitles(rows, values, ctx, 'actions')
   const ids = new Set<string>()
   for (const step of steps ?? []) {
     if (!isMultiattackAttackGroup(step)) continue
@@ -521,7 +521,7 @@ export function multiattackTargetAttackOptionsForReplacement(
   ctx: ContentFormCtx,
   replacement: MultiattackReplacement | undefined,
 ): Option[] {
-  const titles = monsterActionEditorTitles(rows, values, ctx, 'actions')
+  const titles = monsterActionRowDisplayTitles(rows, values, ctx, 'actions')
   const meaningful = new Set(meaningfulMultiattackTargetActionIds(steps ?? []))
   const stored = replacement?.replacesActionId
   const singleIdOptions = multiattackTargetAttackOptions(steps, rows, values, ctx)

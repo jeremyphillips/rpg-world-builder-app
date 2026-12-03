@@ -10,11 +10,11 @@ describe('scopedOutcomeLibraryPath', () => {
   it('prefixes row-relative libraries under embedded trait save rows', () => {
     expect(
       scopedOutcomeLibraryPath(
-        'traits.0.save.outcomes.0.effects.0',
-        'save.effects',
-        'save.outcomes.0.effects',
+        'traits.0.resolution.outcomes.0.effects.0',
+        'resolution.effects',
+        'resolution.outcomes.0.effects',
       ),
-    ).toBe('traits.0.save.effects')
+    ).toBe('traits.0.resolution.effects')
   })
 
   it('leaves absolute monster save library paths unchanged', () => {
@@ -47,8 +47,12 @@ describe('resolutionOutcomeEffectsArray owner linkage', () => {
       },
     })
 
-    const damageItem = config.addAction?.menu?.items?.find(
-      (item) => item.id === 'damage' && item.label === EFFECT_DAMAGE_LABEL,
+    if (config.addAction === false) return
+    expect(config.addAction).toBeDefined()
+    const addAction = config.addAction!
+    const damageItem = addAction.menu?.items?.find(
+      (item: { id: string; label: string }) =>
+        item.id === 'damage' && item.label === EFFECT_DAMAGE_LABEL,
     )
     expect(damageItem).toBeDefined()
     expect(damageItem && 'select' in damageItem && typeof damageItem.select).toBe('function')
@@ -58,10 +62,11 @@ describe('resolutionOutcomeEffectsArray owner linkage', () => {
     const failedEffects: Record<string, unknown>[] = []
 
     const ownerReference = (
-      damageItem as {
+      damageItem as unknown as {
         select: (ctx: {
           getValues: (path: string) => unknown
           append: (path: string, row: Record<string, unknown>) => void
+          rows: unknown[]
         }) => unknown
       }
     ).select({
@@ -81,6 +86,7 @@ describe('resolutionOutcomeEffectsArray owner linkage', () => {
         else if (path === successPath) successEffects.push(row)
         else if (path === failedPath) failedEffects.push(row)
       },
+      rows: [],
     })
 
     expect(library).toHaveLength(1)
@@ -95,5 +101,17 @@ describe('resolutionOutcomeEffectsArray owner linkage', () => {
     })
 
     expect(successEffects).toEqual([{ kind: 'effect-reference', effectId, amount: 'none' }])
+  })
+
+  it('uses sr-only damage amount label on linked successful-save reference rows', () => {
+    const config = resolutionOutcomeEffectsArray({
+      name: 'resolution.outcomes.1.effects',
+      listPath: 'resolution.outcomes.1.effects',
+      libraryPath: 'resolution.effects',
+      inlineKinds: ['condition', 'note'],
+      references: { role: 'linked', amounts: ['none', 'half', 'full'] },
+    })
+    const amountField = config.fields?.find((field) => 'name' in field && field.name === 'amount')
+    expect(amountField).toMatchObject({ labelVisibility: 'srOnly', type: 'select' })
   })
 })

@@ -1,4 +1,4 @@
 export {
-  RepeatSaveAdd as MonsterActionSaveRepeatAdd,
-  RepeatSaveRemove as MonsterActionSaveRepeatRemove,
+  RepeatSaveAddControl as MonsterActionSaveRepeatAddControl,
+  RepeatSaveRemoveControl as MonsterActionSaveRepeatRemoveControl,
 } from '../../../../lib/forms/slots/repeat-save-controls'

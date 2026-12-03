@@ -1,4 +1,4 @@
-import { contentTraitSchema, defineSenseTemplate } from '@rpg/contracts'
+import { contentTraitSchema, defineSenseTemplate, resolvedDisplayNameName } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { traitToFormRow } from '../../../species/lib/species-trait-form-values'
@@ -20,7 +20,8 @@ describe('resolveTraitPersistedFacing', () => {
     })
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
-    expect(resolution.document.title).toBe('Rage')
+    expect(resolution.document.heading).toBe('Rage')
+    expect(resolvedDisplayNameName(resolution.document.identity)).toBe('Rage')
     expect(resolution.document.blocks).toEqual([
       { kind: 'richText', html: '<p>Enter a frenzy.</p>' },
     ])
@@ -39,7 +40,7 @@ describe('resolveTraitPersistedFacing', () => {
     } as never)
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
-    expect(resolution.document.title).toMatch(/Darkvision/i)
+    expect(resolution.document.heading).toMatch(/Darkvision/i)
     expect(resolution.document.blocks).toEqual([
       {
         kind: 'rules',
@@ -83,6 +84,52 @@ describe('sense facing parity', () => {
 })
 
 describe('resolveSpeciesTraitDraftFacing', () => {
+  it('previews save traits with symbolic DC formulas', () => {
+    const resolution = resolveSpeciesTraitDraftFacing({
+      id: 'breath',
+      kind: 'save',
+      name: 'Breath',
+      grants: [],
+      overrideDisplay: false,
+      available: true,
+      resolution: {
+        selectionMode: 'targets',
+        target: { count: 1, kind: 'creature', proximity: { kind: 'reach' } },
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'con' },
+            proficient: true,
+          },
+        },
+        effects: [
+          {
+            id: 'd1',
+            kind: 'damage',
+            roll: { dice: { count: 1, faces: 6 } },
+            damageType: 'fire',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [{ kind: 'effect-reference', effectId: 'd1', amount: 'full' }],
+          },
+          {
+            result: 'successful-save',
+            effects: [{ kind: 'effect-reference', effectId: 'd1', amount: 'half' }],
+          },
+        ],
+      },
+    })
+    expect(resolution.status).toBe('ready')
+    if (resolution.status !== 'ready') return
+    const rules = resolution.document.blocks.find((block) => block.kind === 'rules')
+    expect(JSON.stringify(rules)).toContain('8 + CON mod + PB')
+  })
+
   it('returns inapplicable for custom rows', () => {
     expect(
       resolveSpeciesTraitDraftFacing({
@@ -124,8 +171,9 @@ describe('legendary resistance heading parity', () => {
     expect(species.status).toBe('ready')
     expect(monster.status).toBe('ready')
     if (species.status !== 'ready' || monster.status !== 'ready') return
-    expect(species.document.title).toBe(monster.document.title)
-    expect(species.document.title).toBe('Legendary Resistance (3/Day)')
+    expect(species.document.heading).toBe(monster.document.heading)
+    expect(species.document.heading).toBe('Legendary Resistance (3/Day)')
+    expect(resolvedDisplayNameName(species.document.identity)).toBe('Legendary Resistance')
   })
 })
 
@@ -140,12 +188,12 @@ const monsterFacingHost: Pick<
 describe('resolveMonsterTraitDraftFacing', () => {
   it('previews preset sentences in the shell panel', () => {
     const resolution = resolveMonsterTraitDraftFacing({
-      row: { id: 'fly', preset: 'flyby' },
+      row: { id: 'fly', definitionId: 'flyby' },
       monster: monsterFacingHost,
     })
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
-    expect(resolution.document.title).toBe('Flyby')
+    expect(resolution.document.heading).toBe('Flyby')
     expect(resolution.document.blocks.some((block) => block.kind === 'rules')).toBe(true)
   })
 
@@ -188,7 +236,7 @@ describe('resolveMonsterTraitDraftFacing', () => {
   it('previews grapple damage when required fields are filled', () => {
     const row = {
       id: 'barbs',
-      preset: 'grapple-damage',
+      definitionId: 'grapple-damage',
       relationships: ['grappling', 'grappled-by'],
       damageRoll: { dice: { count: 2, faces: 6 } },
       damageTypeId: 'piercing',
@@ -206,7 +254,7 @@ describe('resolveMonsterTraitDraftFacing', () => {
     const resolution = resolveMonsterTraitDraftFacing({
       row: {
         id: 'barbs',
-        preset: 'grapple-damage',
+        definitionId: 'grapple-damage',
         relationships: ['grappling', 'grappled-by'],
       },
       monster: monsterFacingHost,
@@ -214,11 +262,72 @@ describe('resolveMonsterTraitDraftFacing', () => {
     expect(resolution).toEqual({ status: 'incomplete', reason: { code: 'incomplete-trait' } })
   })
 
+  it('resolves numeric death burst DC from monster scores and challenge rating', () => {
+    const row = {
+      id: 'burst',
+      definitionId: 'death-burst' as const,
+      resolution: {
+        selectionMode: 'self' as const,
+        areaOfEffect: { shape: 'emanation' as const, radius: { value: 30, unit: 'ft' as const } },
+        method: {
+          kind: 'saving-throw' as const,
+          ability: 'dex' as const,
+          dcSource: {
+            kind: 'ability' as const,
+            reference: { kind: 'ability' as const, ability: 'dex' as const },
+            proficient: true,
+          },
+        },
+        effects: [
+          {
+            id: 'fire',
+            kind: 'damage' as const,
+            roll: { dice: { count: 9, faces: 6 } },
+            damageType: 'fire' as const,
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save' as const,
+            effects: [
+              { kind: 'effect-reference' as const, effectId: 'fire', amount: 'full' as const },
+            ],
+          },
+          {
+            result: 'successful-save' as const,
+            effects: [
+              { kind: 'effect-reference' as const, effectId: 'fire', amount: 'half' as const },
+            ],
+          },
+        ],
+      },
+    }
+    const withoutScores = resolveMonsterTraitDraftFacing({
+      row,
+      monster: { ...monsterFacingHost, challengeRating: '10' },
+    })
+    const withScores = resolveMonsterTraitDraftFacing({
+      row,
+      monster: {
+        ...monsterFacingHost,
+        abilityScores: { con: 10, dex: 20, str: 10, int: 10, wis: 10, cha: 10 },
+        challengeRating: '10',
+      },
+    })
+    expect(withoutScores.status).toBe('ready')
+    expect(withScores.status).toBe('ready')
+    if (withoutScores.status !== 'ready' || withScores.status !== 'ready') return
+    const withoutProse = JSON.stringify(withoutScores.document.blocks)
+    const withProse = JSON.stringify(withScores.document.blocks)
+    expect(withProse).toContain('DC 17')
+    expect(withProse).not.toBe(withoutProse)
+  })
+
   it('rejects grapple rows when damage type is not a scalar string', () => {
     const resolution = resolveMonsterTraitDraftFacing({
       row: {
         id: 'barbs',
-        preset: 'grapple-damage',
+        definitionId: 'grapple-damage',
         relationships: ['grappling'],
         damageRoll: { dice: { count: 1, faces: 6 } },
         damageTypeId: ['piercing'],

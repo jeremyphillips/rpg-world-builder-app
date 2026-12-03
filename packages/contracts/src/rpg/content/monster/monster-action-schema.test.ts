@@ -102,16 +102,16 @@ describe('monsterActionSchema', () => {
   it('parses reaction triggers on reactions only', () => {
     const reaction = monsterReactionSchema.parse({
       id: 'parry',
-      kind: 'special',
+      kind: 'custom',
       name: 'Parry',
       description: '<p>Adds 2 to AC.</p>',
       trigger: { text: 'When hit' },
     })
-    expect(reaction.kind === 'special' ? reaction.trigger : undefined).toEqual({ text: 'When hit' })
+    expect(reaction.kind === 'custom' ? reaction.trigger : undefined).toEqual({ text: 'When hit' })
   })
 
   it('keeps special reaction rules text optional when a saving throw can stand alone', () => {
-    expectTypeOf<Extract<MonsterReaction, { kind: 'special' }>['description']>().toEqualTypeOf<
+    expectTypeOf<Extract<MonsterReaction, { kind: 'custom' }>['description']>().toEqualTypeOf<
       string | undefined
     >()
   })
@@ -119,14 +119,14 @@ describe('monsterActionSchema', () => {
   it('keeps partial limited use on drafts and accepts published values', () => {
     const partial = {
       id: 'breath',
-      kind: 'special' as const,
+      kind: 'custom' as const,
       limitedUse: { kind: 'recharge' as const },
     }
     expect(monsterActionDraftSchema.safeParse(partial).success).toBe(true)
     expect(monsterActionSchema.safeParse(partial).success).toBe(false)
     const published = monsterActionSchema.parse({
       id: 'breath',
-      kind: 'special',
+      kind: 'custom',
       name: 'Breath',
       description: '<p>Exhales.</p>',
       limitedUse: { kind: 'recharge', minRoll: 5 },
@@ -134,12 +134,41 @@ describe('monsterActionSchema', () => {
     expect(monsterActionDraftSchema.parse(published)).toMatchObject(published)
   })
 
+  it('defaults published ability-source proficiency when omitted', () => {
+    const attack = {
+      id: 'slash',
+      kind: 'attack' as const,
+      name: 'Slash',
+      bonusSource: { reference: { kind: 'ability' as const, ability: 'str' as const } },
+      modes: ['melee' as const],
+      damage: { dice: { count: 1, faces: 8 } },
+      damageType: 'slashing',
+    }
+    const publishedAttack = monsterActionSchema.parse(attack)
+    expect(
+      publishedAttack.kind === 'attack' ? publishedAttack.bonusSource : undefined,
+    ).toMatchObject({ proficient: true, reference: { kind: 'ability', ability: 'str' } })
+    const draftWithBonus = monsterActionDraftSchema.parse({
+      id: 'slash',
+      kind: 'attack',
+      bonusSource: { reference: { kind: 'ability', ability: 'str' } },
+    })
+    expect(draftWithBonus.kind === 'attack' ? draftWithBonus.bonusSource : undefined).toMatchObject(
+      { reference: { kind: 'ability', ability: 'str' } },
+    )
+    const draftNoBonus = monsterActionDraftSchema.parse({ id: 'slash', kind: 'attack' })
+    expect(draftNoBonus.kind === 'attack' ? draftNoBonus.bonusSource : undefined).toBeUndefined()
+  })
+
   it('requires published attack damage and allows drafts to omit it', () => {
     const attack = {
       id: 'slash',
       kind: 'attack' as const,
       name: 'Slash',
-      bonusSource: { kind: 'ability' as const, ability: 'str' as const, proficient: true },
+      bonusSource: {
+        reference: { kind: 'ability' as const, ability: 'str' as const },
+        proficient: true,
+      },
       modes: ['melee' as const],
       damage: { dice: { count: 1, faces: 8 } },
       damageType: 'slashing',

@@ -1,0 +1,30 @@
+/*
+ * Structural group legend titles — full typography on the legend element.
+ */
+@layer components {
+  .ui-field-legend {
+    font-weight: var(--font-weight-heading);
+    color: var(--foreground);
+  }
+
+  .ui-field-legend--section {
+    font-size: var(--text-field-section-legend);
+    line-height: 1;
+  }
+
+  .ui-field-legend--subsection {
+    font-size: var(--text-field-subsection-legend);
+    line-height: 1;
+  }
+
+  /* Compact rhythm — scale-specific sizes; compound modifiers encode joint bands. */
+  .ui-field-legend--section--compact {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
+
+  .ui-field-legend--subsection--compact {
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+  }
+}

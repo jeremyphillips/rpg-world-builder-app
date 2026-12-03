@@ -1,10 +1,17 @@
+import {
+  createSpeciesInputSchema,
+  resolutionEffectIdSchema,
+  savingThrowResolutionSchema,
+} from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import {
   createTraitRowDefaultValues,
+  traitFromFormRow,
   traitToFormRow,
   traitsFromFormValues,
 } from './species-trait-form-values'
+import type { TraitRowForm } from './species-trait-form-schema'
 
 describe('createTraitRowDefaultValues', () => {
   it('seeds a complete custom row', () => {
@@ -57,6 +64,139 @@ describe('trait form row hydration', () => {
           (grant) => grant.kind === 'sense' && grant.type === 'darkvision' && grant.range === 120,
         ),
     ).toBe(true)
+  })
+})
+
+describe('save trait form round-trip', () => {
+  const effectId = resolutionEffectIdSchema.parse('pulse')
+
+  it('round-trips resolution through form values and publish input', () => {
+    const persisted = traitToFormRow({
+      kind: 'save',
+      id: 'heat',
+      name: 'Heat Pulse',
+      resolution: savingThrowResolutionSchema.parse({
+        selectionMode: 'targets',
+        target: { count: 1, kind: 'creature', proximity: { kind: 'reach' } },
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: { kind: 'fixed', dc: 13 },
+        },
+        effects: [
+          {
+            id: effectId,
+            kind: 'damage',
+            roll: { dice: { count: 2, faces: 6 } },
+            damageType: 'fire',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [{ kind: 'effect-reference', effectId, amount: 'full' }],
+          },
+          {
+            result: 'successful-save',
+            effects: [{ kind: 'effect-reference', effectId, amount: 'half' }],
+          },
+        ],
+      }),
+    })
+    expect(persisted.kind).toBe('save')
+
+    const saved = traitsFromFormValues([{ ...persisted, id: 'heat' }])
+    expect(saved[0]).toMatchObject({ kind: 'save', name: 'Heat Pulse' })
+
+    const publishCheck = createSpeciesInputSchema.safeParse({
+      slug: 'test-folk',
+      name: 'Test Folk',
+      creatureType: 'humanoid',
+      sizes: ['medium'],
+      movement: { walk: 30 },
+      traits: saved,
+    })
+    expect(publishCheck.success).toBe(true)
+
+    const rehydrated = traitToFormRow(traitFromFormRow({ ...persisted, id: 'heat' }))
+    expect(rehydrated.resolution).toEqual(persisted.resolution)
+  })
+})
+
+describe('traitRowNameForIdAssignment', () => {
+  it('keeps empty custom trait names in saved JSON', () => {
+    const rows: TraitRowForm[] = [
+      {
+        kind: 'custom',
+        name: '',
+        description: '',
+        grants: [],
+        overrideDisplay: false,
+        available: true,
+      },
+      {
+        kind: 'custom',
+        name: '',
+        description: '',
+        grants: [],
+        overrideDisplay: false,
+        available: true,
+      },
+    ]
+    const saved = traitsFromFormValues(rows)
+    expect(saved).toHaveLength(2)
+    for (const trait of saved) {
+      expect(trait.kind).toBe('custom')
+      if (trait.kind === 'custom') {
+        expect(trait.name).toBe('')
+      }
+    }
+    expect(JSON.stringify(saved)).not.toMatch(/Trait \d/)
+  })
+
+  it('keeps stable ids and empty custom names after rename and reorder', () => {
+    const rows: TraitRowForm[] = [
+      {
+        kind: 'custom',
+        name: '',
+        description: '',
+        grants: [],
+        overrideDisplay: false,
+        available: true,
+      },
+      {
+        kind: 'custom',
+        name: '',
+        description: '',
+        grants: [],
+        overrideDisplay: false,
+        available: true,
+      },
+    ]
+    const firstPass = traitsFromFormValues(rows)
+    expect(firstPass).toHaveLength(2)
+    const [firstId, secondId] = firstPass.map((trait) => trait.id)
+    expect(firstId).toBeTruthy()
+    expect(secondId).toBeTruthy()
+    expect(firstId).not.toBe(secondId)
+
+    const reordered: TraitRowForm[] = [
+      {
+        ...rows[1]!,
+        id: secondId,
+        name: 'Keen Hearing',
+      },
+      {
+        ...rows[0]!,
+        id: firstId,
+        name: '',
+      },
+    ]
+    const saved = traitsFromFormValues(reordered, firstPass)
+    expect(saved.map((trait) => trait.id)).toEqual([secondId, firstId])
+    expect(saved[0]).toMatchObject({ kind: 'custom', name: 'Keen Hearing' })
+    expect(saved[1]).toMatchObject({ kind: 'custom', name: '' })
+    expect(JSON.stringify(saved)).not.toMatch(/Trait \d/)
   })
 })
 

@@ -77,20 +77,6 @@ const TEXT_STYLE_UTILITIES = [
   'text-style-label',
   'text-style-emphasis',
   'text-style-lead',
-  'text-style-field-label-sm',
-  'text-style-field-label-md',
-  'text-style-field-label-lg',
-  'text-style-field-legend',
-  'text-style-field-legend-sub',
-  'text-style-field-legend-compact',
-  'text-style-field-legend-sub-compact',
-  'text-style-field-hint',
-  'text-style-field-hint-compact',
-  'text-style-field-section-description',
-  'text-style-field-section-description-compact',
-  'text-style-field-subsection-description',
-  'text-style-field-subsection-description-compact',
-  'text-style-field-error',
 ] as const
 
 /** Color-only roles. Conflicts with text color in both directions. */

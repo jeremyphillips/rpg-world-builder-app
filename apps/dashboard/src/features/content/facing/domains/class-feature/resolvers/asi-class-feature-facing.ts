@@ -1,5 +1,7 @@
 import {
+  FacingDocument,
   monsterRichTextIsEmpty,
+  resolveAuthoredName,
   type ClassBodyFeature,
   type FacingResolution,
 } from '@rpg/contracts'
@@ -9,14 +11,16 @@ import { type FeatureRowForm } from '../../../../classes/lib/class-feature-form-
 export function resolveAsiClassFeatureFacing(
   row: FeatureRowForm & { id: string },
 ): FacingResolution {
-  const title = String(row.name ?? '').trim()
   const description = row.description?.trim()
   const blocks =
     description && !monsterRichTextIsEmpty(description)
       ? [{ kind: 'richText' as const, html: description }]
       : []
 
-  return { status: 'ready', document: { title, blocks } }
+  return {
+    status: 'ready',
+    document: FacingDocument.create(resolveAuthoredName(row.name), [], blocks),
+  }
 }
 
 export function resolvePersistedAsiClassFeatureFacing(

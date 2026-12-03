@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { monsterActionEditorTitles } from '../monster-action-editor-title'
+import { monsterActionRowDisplayTitles } from '../monster-action-row-display-titles'
 import { presentActionReference } from './monster-action-reference-presentation'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
 import type { MonsterFormValues } from '../../monster-form-values'
@@ -98,7 +98,7 @@ describe('action reference editor titles', () => {
       { id: 'two', kind: 'action-reference', actionIds: [] },
     ] as MonsterActionDraftRow[]
     expect(
-      monsterActionEditorTitles(
+      monsterActionRowDisplayTitles(
         rows,
         { actions, reactions: rows } as MonsterFormValues,
         ctx,

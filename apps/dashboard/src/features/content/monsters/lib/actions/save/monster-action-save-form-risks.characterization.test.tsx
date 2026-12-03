@@ -8,13 +8,17 @@ import { useEffect } from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
+  envelopeSaveAuthoringPaths,
   getResolutionOutcomeResultLabel,
   getResolutionRepeatSaveFailureTierLabel,
   planLinkedEffectRemove,
   resolutionEffectIdSchema,
 } from '@rpg/contracts'
 import { SHARED_OUTCOME_ADD_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
-import { REPEAT_SAVE_ADD_LABEL } from '../../../../lib/forms/mechanics/repeat-save-authoring-copy'
+import {
+  REPEAT_SAVE_ADD_LABEL,
+  REPEAT_SAVE_REMOVE_LABEL,
+} from '../../../../lib/forms/mechanics/repeat-save-authoring-copy'
 import { FormItems, getArrayFieldMutators } from '@rpg/ui/form'
 import {
   FormProvider,
@@ -29,10 +33,11 @@ import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../../lib/forms/mechanics/saving-throw-field-copy'
-import {
-  MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL,
-  MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-} from '../../monster-form-labels'
+import { getSaveMethodDcSourceKindLabel } from '@rpg/contracts'
+
+import { MONSTER_SAVE_DC_PROFICIENCY_LABEL } from '../../monster-form-labels'
+
+const MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL = getSaveMethodDcSourceKindLabel('ability')
 import { SHARED_OUTCOME_RULES_TEXT_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
 import { monsterFormTestValues } from '../../monster-form-test-values'
 import type { MonsterFormValues } from '../../monster-form-values'
@@ -44,13 +49,9 @@ import { createMonsterActionFromAcquisition } from '../acquisition/monster-actio
 import { monsterActionDetailFields } from '../detail-fields/monster-action-detail-fields'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
 import {
-  MONSTER_SAVE_FAILED_EFFECTS_PATH,
-  MONSTER_SAVE_OUTCOMES_PATH,
-  MONSTER_SAVE_REPEAT_PATH,
-  MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
   defaultRepeatSaveShell,
-  ensureMonsterSaveOutcomeSlots,
-  readMonsterSaveOutcomes,
+  ensureSavingThrowOutcomeSlots,
+  readSavingThrowOutcomes,
   readResolutionEffects,
   withSavingThrowRepeatSave,
 } from './monster-action-save-outcomes'
@@ -108,12 +109,19 @@ function tripleDamageSaveAction(): MonsterActionDraftRow {
     id: 'triple-damage',
     kind: 'save',
     name: 'Triple damage',
-    dcSource: { kind: 'ability', ability: 'con', proficient: true },
     resolution: {
       selectionMode: 'targets',
-      method: { kind: 'saving-throw', ability: 'dex' },
+      method: {
+        kind: 'saving-throw',
+        ability: 'dex',
+        dcSource: {
+          kind: 'ability',
+          reference: { kind: 'ability', ability: 'con' },
+          proficient: true,
+        },
+      },
       effects,
-      outcomes: ensureMonsterSaveOutcomeSlots([
+      outcomes: ensureSavingThrowOutcomeSlots([
         {
           result: 'failed-save',
           effects: [
@@ -152,12 +160,19 @@ function dualDamageSaveAction(): MonsterActionDraftRow {
     id: 'dual-damage',
     kind: 'save',
     name: 'Dual damage',
-    dcSource: { kind: 'ability', ability: 'con', proficient: true },
     resolution: {
       selectionMode: 'targets',
-      method: { kind: 'saving-throw', ability: 'dex' },
+      method: {
+        kind: 'saving-throw',
+        ability: 'dex',
+        dcSource: {
+          kind: 'ability',
+          reference: { kind: 'ability', ability: 'con' },
+          proficient: true,
+        },
+      },
       effects,
-      outcomes: ensureMonsterSaveOutcomeSlots([
+      outcomes: ensureSavingThrowOutcomeSlots([
         {
           result: 'failed-save',
           effects: [effectReference(DAMAGE_A), effectReference(DAMAGE_B)],
@@ -223,17 +238,21 @@ function SaveActionFormHost({
 }
 
 async function configureSaveDcSource(user: ReturnType<typeof userEvent.setup>) {
-  const proficiency = screen.queryByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL })
-  if (proficiency) return
+  const removeProficiency = screen.queryByRole('button', { name: 'Remove proficiency bonus' })
+  if (removeProficiency) return
+  const includeProficiency = screen.queryByRole('button', {
+    name: MONSTER_SAVE_DC_PROFICIENCY_LABEL,
+  })
+  if (includeProficiency && screen.queryByRole('combobox', { name: 'DC ability' })) {
+    return
+  }
   await user.click(screen.getByRole('combobox', { name: SAVING_THROW_DC_SOURCE_LABEL }))
   await user.click(
     await screen.findByRole('option', { name: MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL }),
   )
   await user.click(screen.getByRole('combobox', { name: 'DC ability' }))
   await user.click(await screen.findByRole('option', { name: 'Constitution' }))
-  expect(
-    screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }),
-  ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Remove proficiency bonus' })).toBeInTheDocument()
 }
 
 async function waitForMountedDamageLibrary(
@@ -276,11 +295,11 @@ describe('monster save form risks (Phase 2 characterization)', () => {
       await waitForMountedDamageLibrary(formRef, 3)
       await expandFailedSaveDamageRows(user)
 
-      const namePrefix = 'actions.0'
-      const failedPath = `${namePrefix}.${MONSTER_SAVE_FAILED_EFFECTS_PATH}`
-      // Widened so `setValue` accepts the plan output without per-path typing.
-      const libraryPath: string = `${namePrefix}.resolution.effects`
-      const outcomesPath: string = `${namePrefix}.resolution.outcomes`
+      const rowScopePrefix = 'actions.0'
+      const paths = envelopeSaveAuthoringPaths(rowScopePrefix)
+      const failedPath = paths.failedEffectsPath
+      const libraryPath: string = paths.effectsPath
+      const outcomesPath: string = paths.outcomesPath
 
       await act(async () => {
         const form = formRef.current!
@@ -289,7 +308,7 @@ describe('monster save form risks (Phase 2 characterization)', () => {
           library: readResolutionEffects(
             form.getValues(libraryPath),
           ) as LinkedEffectRemoveInput['library'],
-          outcomes: readMonsterSaveOutcomes(
+          outcomes: readSavingThrowOutcomes(
             form.getValues(outcomesPath),
           ) as LinkedEffectRemoveInput['outcomes'],
           effectId: DAMAGE_A,
@@ -324,7 +343,7 @@ describe('monster save form risks (Phase 2 characterization)', () => {
         formRef.current!.getValues(resolutionPath),
       ) as SaveResolutionSlice
       const failedEffectsBefore =
-        readMonsterSaveOutcomes(snapshotBefore.outcomes).find(
+        readSavingThrowOutcomes(snapshotBefore.outcomes).find(
           (outcome) => outcome.result === 'failed-save',
         )?.effects ?? []
 
@@ -335,7 +354,7 @@ describe('monster save form risks (Phase 2 characterization)', () => {
       await waitFor(() => {
         const resolution = formRef.current!.getValues(resolutionPath) as SaveResolutionSlice
         const failedEffectsAfter =
-          readMonsterSaveOutcomes(resolution.outcomes).find(
+          readSavingThrowOutcomes(resolution.outcomes).find(
             (outcome) => outcome.result === 'failed-save',
           )?.effects ?? []
         expect(failedEffectsAfter).toEqual(failedEffectsBefore)
@@ -355,7 +374,7 @@ describe('monster save form risks (Phase 2 characterization)', () => {
       await waitForMountedDamageLibrary(formRef, 3)
 
       await waitFor(() => {
-        const outcomes = readMonsterSaveOutcomes(
+        const outcomes = readSavingThrowOutcomes(
           formRef.current!.getValues('actions.0.resolution.outcomes'),
         )
         expect(outcomes.some((outcome) => outcome.result === 'failed-save')).toBe(true)
@@ -369,8 +388,8 @@ describe('monster save form risks (Phase 2 characterization)', () => {
   describe('R5 — reference row path fallback', () => {
     it('binds every slot without array context to outcome effects index 0', () => {
       expect(
-        referenceRowPathWithoutArrayContext('actions.0', MONSTER_SAVE_FAILED_EFFECTS_PATH),
-      ).toBe(`actions.0.${MONSTER_SAVE_FAILED_EFFECTS_PATH}.0`)
+        referenceRowPathWithoutArrayContext('actions.0', 'resolution.outcomes.0.effects'),
+      ).toBe('actions.0.resolution.outcomes.0.effects.0')
     })
 
     it('registers the second failed-save damage editor on its definition, not index 0', async () => {
@@ -427,7 +446,7 @@ describe('owner damage add linkage', () => {
       const effectId = library[0]?.id
       expect(typeof effectId).toBe('string')
 
-      const outcomes = readMonsterSaveOutcomes(
+      const outcomes = readSavingThrowOutcomes(
         formRef.current!.getValues('actions.0.resolution.outcomes'),
       )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
@@ -509,10 +528,10 @@ describe('structured save authoring (Phase 7)', () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
-    const namePrefix = 'actions.0'
-    const outcomesPath = `${namePrefix}.${MONSTER_SAVE_OUTCOMES_PATH}`
-    const repeatPath = `${namePrefix}.${MONSTER_SAVE_REPEAT_PATH}`
-    const secondFailureEffectsPath = `${namePrefix}.${MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH}`
+    const paths = envelopeSaveAuthoringPaths('actions.0')
+    const outcomesPath = paths.outcomesPath
+    const repeatPath = paths.repeatPath
+    const secondFailureEffectsPath = paths.secondFailureEffectsPath
 
     render(<SaveActionFormHost action={{ ...created, name: 'Burst' }} formRef={formRef} />)
     await configureSaveDcSource(user)
@@ -524,25 +543,25 @@ describe('structured save authoring (Phase 7)', () => {
 
     act(() => {
       const form = formRef.current!
-      const outcomes = readMonsterSaveOutcomes(form.getValues(outcomesPath))
+      const outcomes = readSavingThrowOutcomes(form.getValues(outcomesPath))
       form.setValue(
         outcomesPath,
         withSavingThrowRepeatSave(outcomes, {
           ...defaultRepeatSaveShell(),
           secondFailure: { effects: [{ kind: 'note', description: 'Second failure note' }] },
-        }),
+        }) as MonsterFormValues[typeof outcomesPath],
       )
       form.setValue(secondFailureEffectsPath, [
         { kind: 'note', description: 'Second failure note' },
       ])
     })
 
-    await user.click(within(failedGroup).getByRole('button', { name: /^Remove$/i }))
+    await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_REMOVE_LABEL }))
     const repeatConfirm = await screen.findByRole('alertdialog', { name: /Remove repeat save/i })
     await user.click(within(repeatConfirm).getByRole('button', { name: 'Remove' }))
 
     await waitFor(() => {
-      const outcomes = readMonsterSaveOutcomes(formRef.current!.getValues(outcomesPath))
+      const outcomes = readSavingThrowOutcomes(formRef.current!.getValues(outcomesPath))
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
       expect(failed?.repeatSave).toBeUndefined()
       expect(formRef.current?.getValues(repeatPath)).toBeUndefined()
@@ -574,7 +593,7 @@ describe('owner damage row remove (Phase 7)', () => {
       expect(library).toHaveLength(1)
       expect(library[0]?.id).toBe(DAMAGE_B)
 
-      const outcomes = readMonsterSaveOutcomes(
+      const outcomes = readSavingThrowOutcomes(
         formRef.current!.getValues('actions.0.resolution.outcomes'),
       )
       const failed = outcomes.find((outcome) => outcome.result === 'failed-save')

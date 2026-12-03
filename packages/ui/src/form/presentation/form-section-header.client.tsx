@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 
 import type { FieldSize } from '../../components/ui/field.client'
+import { fieldPresentationSizeProps } from '../../components/ui/field-presentation.lib'
 import { FieldLabelContent } from '../../components/ui/field-label-content'
 import { resolveOwnedLabelPolicy } from '../../components/ui/field-required.lib'
 import {
@@ -94,7 +95,10 @@ function renderHeadingBlock({
     if (showVisibleLabel) {
       labelLine = (
         <div className={formSectionHeaderLabelRowClasses}>
-          <span className={fieldLabelVariants({ size })}>
+          <span
+            {...fieldPresentationSizeProps(size)}
+            className={fieldLabelVariants({ copy: true })}
+          >
             <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
           </span>
           {labelAccessory}
@@ -102,7 +106,10 @@ function renderHeadingBlock({
       )
     } else {
       const srOnlyLabel = (
-        <span className={cn(fieldLabelVariants({ size }), nameClassName)}>
+        <span
+          {...fieldPresentationSizeProps(size)}
+          className={cn(fieldLabelVariants({ copy: true }), nameClassName)}
+        >
           <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
         </span>
       )
@@ -128,7 +135,11 @@ function renderHeadingBlock({
 
   if (hintNode) {
     return (
-      <div id={id} className={cn(stackTypography.labelHintStackClass, 'min-w-0')}>
+      <div
+        id={id}
+        {...(headingScale === 'field' ? fieldPresentationSizeProps(size) : {})}
+        className={cn(stackTypography.labelHintStackClass, 'min-w-0')}
+      >
         {labelLine}
         {hintNode}
       </div>

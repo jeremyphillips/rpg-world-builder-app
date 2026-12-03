@@ -43,7 +43,7 @@ function renderControl(overrides: Partial<MonsterFormValues> & Pick<MonsterFormV
   return render(
     <AvailabilityHost
       values={monsterFormTestValues({
-        actions: [{ id: 'rend', kind: 'special', name: 'Rend' }] as MonsterFormValues['actions'],
+        actions: [{ id: 'rend', kind: 'custom', name: 'Rend' }] as MonsterFormValues['actions'],
         ...overrides,
       })}
     />,
@@ -183,7 +183,7 @@ describe('MonsterFormAvailabilityControl', () => {
     renderControl({
       name: 'Werebear',
       actions: [
-        { id: 'rend', kind: 'special', name: 'Rend', onlyInFormIds: [] },
+        { id: 'rend', kind: 'custom', name: 'Rend', onlyInFormIds: [] },
       ] as MonsterFormValues['actions'],
     })
     expectFormAvailabilityVisible(true)
@@ -195,7 +195,7 @@ describe('MonsterFormAvailabilityControl', () => {
       name: 'Werebear',
       forms: makeEmptyMonsterForms(),
       actions: [
-        { id: 'rend', kind: 'special', name: 'Rend', onlyInFormIds: ['stale-id'] },
+        { id: 'rend', kind: 'custom', name: 'Rend', onlyInFormIds: ['stale-id'] },
       ] as MonsterFormValues['actions'],
     })
     expectFormAvailabilityVisible(true)
@@ -207,7 +207,7 @@ describe('MonsterFormAvailabilityControl', () => {
     renderControl({
       name: 'Werebear',
       actions: [
-        { id: 'rend', kind: 'special', name: 'Rend', onlyInFormIds: ['bear'] },
+        { id: 'rend', kind: 'custom', name: 'Rend', onlyInFormIds: ['bear'] },
       ] as MonsterFormValues['actions'],
     })
     expectFormAvailabilityVisible(true)
@@ -252,7 +252,7 @@ describe('MonsterFormAvailabilityControl', () => {
             trueForm: { kind: 'profile' },
             definedForms: [],
           },
-          actions: [{ id: 'rend', kind: 'special', name: 'Rend' }] as MonsterFormValues['actions'],
+          actions: [{ id: 'rend', kind: 'custom', name: 'Rend' }] as MonsterFormValues['actions'],
         })}
         onMount={(form) => {
           formRef.current = form
@@ -289,7 +289,7 @@ describe('MonsterFormAvailabilityControl', () => {
     })
     const rend = monsterActionDetailFields({
       ...shared,
-      action: { id: 'rend', kind: 'special', name: 'Rend' },
+      action: { id: 'rend', kind: 'custom', name: 'Rend' },
     })
     expect(shapeShift.some((item) => 'name' in item && item.name === 'formAvailability')).toBe(
       false,

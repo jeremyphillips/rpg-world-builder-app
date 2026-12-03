@@ -1,51 +1,26 @@
 import { getSpellDeliveryMethodLabel } from '../../../vocab/spell/delivery-method'
 import type { GameTermEntry, VocabularyTerm } from '../../../vocab/types'
+import {
+  RESOLUTION_ATTACK_TYPE_ENTRIES,
+  type ResolutionAttackType,
+} from '../../../vocab/resolution'
 
-// Spell-owned resolution vocabulary. Shared selection, outcome, and method
-// kinds live in `rpg/vocab/resolution`.
-
-export const SPELL_RESOLUTION_ATTACK_TYPE_TERM = {
-  label: 'Resolution Attack Type',
-  description: 'How a spell attack roll is resolved against a target.',
-  sentence: {
-    singular: 'resolution attack type',
-    plural: 'resolution attack types',
-  },
-} as const satisfies VocabularyTerm
-
-export const SPELL_RESOLUTION_ATTACK_TYPE_ENTRIES = {
-  'melee-spell': {
-    label: 'Melee spell attack',
-    compactLabel: 'Melee attack',
-    description: 'Resolved with a melee spell attack roll against a target within reach.',
-  },
-  'ranged-spell': {
-    label: 'Ranged spell attack',
-    compactLabel: 'Ranged attack',
-    description: 'Resolved with a ranged spell attack roll against a target within range.',
-  },
-} as const satisfies Record<string, GameTermEntry>
-
-export type SpellResolutionAttackType = keyof typeof SPELL_RESOLUTION_ATTACK_TYPE_ENTRIES
-
-export const SPELL_RESOLUTION_ATTACK_TYPES = Object.keys(SPELL_RESOLUTION_ATTACK_TYPE_ENTRIES) as [
-  SpellResolutionAttackType,
-  ...SpellResolutionAttackType[],
-]
+export {
+  RESOLUTION_ATTACK_TYPE_TERM as SPELL_RESOLUTION_ATTACK_TYPE_TERM,
+  RESOLUTION_ATTACK_TYPE_ENTRIES as SPELL_RESOLUTION_ATTACK_TYPE_ENTRIES,
+  RESOLUTION_ATTACK_TYPES as SPELL_RESOLUTION_ATTACK_TYPES,
+  type ResolutionAttackType as SpellResolutionAttackType,
+} from '../../../vocab/resolution'
 
 const SPELL_RESOLUTION_ATTACK_TYPE_TO_DELIVERY = {
   'melee-spell': 'melee-spell-attack',
   'ranged-spell': 'ranged-spell-attack',
-} as const satisfies Record<SpellResolutionAttackType, string>
+} as const satisfies Record<ResolutionAttackType, string>
 
 export function getSpellResolutionAttackTypeLabel(attackType: string): string {
-  const deliveryId =
-    SPELL_RESOLUTION_ATTACK_TYPE_TO_DELIVERY[attackType as SpellResolutionAttackType]
+  const deliveryId = SPELL_RESOLUTION_ATTACK_TYPE_TO_DELIVERY[attackType as ResolutionAttackType]
   if (deliveryId) return getSpellDeliveryMethodLabel(deliveryId)
-  return (
-    SPELL_RESOLUTION_ATTACK_TYPE_ENTRIES[attackType as SpellResolutionAttackType]?.label ??
-    attackType
-  )
+  return RESOLUTION_ATTACK_TYPE_ENTRIES[attackType as ResolutionAttackType]?.label ?? attackType
 }
 
 export const SPELL_APPLICATION_PATTERN_TERM = {

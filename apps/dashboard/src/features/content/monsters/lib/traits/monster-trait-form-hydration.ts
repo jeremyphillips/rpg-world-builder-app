@@ -19,9 +19,9 @@ export function hydrateMonsterTraitFormRow(row: unknown): unknown {
     }
     return { ...row }
   }
-  if (typeof row.preset === 'string' && row.kind !== 'template') {
-    const defaults = defaultCreatureTraitPresetConfig(row.preset)
-    if (defaults && creatureTraitPresetRowNeedsDefaultHydration(row, row.preset)) {
+  if (typeof row.definitionId === 'string' && row.kind !== 'template') {
+    const defaults = defaultCreatureTraitPresetConfig(row.definitionId)
+    if (defaults && creatureTraitPresetRowNeedsDefaultHydration(row, row.definitionId)) {
       return { ...defaults, ...row }
     }
     return { ...row }

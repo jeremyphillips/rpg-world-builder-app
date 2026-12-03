@@ -2,7 +2,6 @@
 import { useController, useFormContext } from 'react-hook-form'
 import {
   CONDITION_TERM,
-  formatDamageValue,
   planLinkedEffectAdd,
   planLinkedEffectRemove,
   type ResolutionApplicationAmount,
@@ -18,8 +17,14 @@ import {
 
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 import { applicationAmountField } from './application-row-fields'
+import { formatDamageReferenceRowSummary } from './damage-reference-row-summary'
 import { damageDefinitionFields } from './damage-definition-fields'
-import { EFFECT_ADD_LABEL, EFFECT_DAMAGE_LABEL, EFFECT_NOTE_LABEL } from './effect-authoring-copy'
+import {
+  EFFECT_ADD_LABEL,
+  EFFECT_DAMAGE_LABEL,
+  EFFECT_NOTE_LABEL,
+  EFFECT_ARRAY_EMPTY_STATE_PRIMARY,
+} from './effect-authoring-copy'
 import { orderedEffectRowFields } from './ordered-effect-row-fields'
 import { ResolutionEffectDefinitionSlot } from './resolution-effect-definition-slot'
 import { vocabularyFieldLabel } from '@/features/vocabulary'
@@ -62,20 +67,6 @@ function effectIds(library: unknown): string[] {
   )
 }
 
-function damageSummary(effectId: unknown, library: unknown): string {
-  if (typeof effectId !== 'string' || !Array.isArray(library)) return EFFECT_DAMAGE_LABEL
-  const effect = library.find(
-    (entry) => entry && typeof entry === 'object' && (entry as { id?: unknown }).id === effectId,
-  ) as
-    | { roll?: { dice?: { count: number; faces: number }; flat?: number }; damageType?: string }
-    | undefined
-  if (!effect?.roll || !effect.damageType) return EFFECT_DAMAGE_LABEL
-  return formatDamageValue(
-    effect.roll as Parameters<typeof formatDamageValue>[0],
-    effect.damageType,
-  )
-}
-
 function rowPath(slotPath: string): string {
   return slotPath.replace(/\._(definition|effectId)$/, '')
 }
@@ -108,6 +99,7 @@ function libraryOutcomeEffectsArray(
     kind: 'array',
     name: options.name,
     emptyState: 'none',
+    emptyStatePrimary: EFFECT_ARRAY_EMPTY_STATE_PRIMARY,
     heading: { label: references.headingLabel },
     addAction: {
       label: references.addActionLabel,
@@ -220,6 +212,7 @@ export function resolutionOutcomeEffectsArray(options: {
       ? [
           {
             ...applicationAmountField(references.amounts),
+            labelVisibility: 'srOnly',
             visibility: {
               dependsOn: ['kind'],
               visibleWhen: (values: Record<string, unknown>) => values.kind === 'effect-reference',
@@ -237,6 +230,7 @@ export function resolutionOutcomeEffectsArray(options: {
   return {
     kind: 'array',
     name: options.name,
+    emptyStatePrimary: EFFECT_ARRAY_EMPTY_STATE_PRIMARY,
     addAction: {
       label: EFFECT_ADD_LABEL,
       menu: {
@@ -296,7 +290,11 @@ export function resolutionOutcomeEffectsArray(options: {
         },
         summary: (values, _index, watched) => {
           if (values.kind !== 'effect-reference') return ''
-          return damageSummary(values.effectId, watched?.[options.libraryPath])
+          return formatDamageReferenceRowSummary(
+            values.amount,
+            values.effectId,
+            watched?.[options.libraryPath],
+          )
         },
         summaryDependsOn: [options.libraryPath],
       },

@@ -155,7 +155,7 @@ describe('ClassCharacterCreationTab', () => {
     expect(packageList.queryByText(/Class equipment and baseline wealth/i)).not.toBeInTheDocument()
 
     await user.click(packageListRow(/Standard Equipment/))
-    expect(screen.getByText('4 items · 11 GP · System')).toBeInTheDocument()
+    expect(screen.getAllByText('4 items · 11 GP').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByRole('textbox', { name: /Description/i })).toHaveValue(
       'Class equipment and baseline wealth',
     )
@@ -199,7 +199,7 @@ describe('ClassCharacterCreationTab', () => {
       />,
     )
 
-    expect(screen.getAllByText(/System/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.queryByText(/^System$/)).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: /Actions for Starting Gold/i }),
     ).not.toBeInTheDocument()

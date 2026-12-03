@@ -18,7 +18,7 @@ import {
   savingThrowBonus,
   skillModifier,
   spellAttackBonus,
-  abilitySaveDc,
+  resolveSaveDc,
 } from './index'
 import { resolveMaxHpAtLevel } from './hit-points-at-level'
 import { resolvedField, unavailableField, type DerivedField } from '../../creature/derived-field'
@@ -176,7 +176,13 @@ export function deriveSpellcastingStats(
     ability: spellcasting.ability,
     saveDc:
       typeof abilityScore === 'number' && typeof profBonus === 'number'
-        ? abilitySaveDc(abilityScore, profBonus)
+        ? (() => {
+            const result = resolveSaveDc(
+              { kind: 'caster' },
+              { spellcastingAbilityScore: abilityScore, proficiencyBonus: profBonus },
+            )
+            return result?.status === 'resolved' ? result.value : undefined
+          })()
         : undefined,
     attackBonus:
       typeof abilityScore === 'number' && typeof profBonus === 'number'

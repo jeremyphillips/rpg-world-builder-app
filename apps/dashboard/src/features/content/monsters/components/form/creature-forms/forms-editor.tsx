@@ -11,14 +11,12 @@ import { useMonsterFormsLifecycleContext } from '../../../hooks/use-monster-form
 import {
   MONSTER_FORM_ITEM_NOUN_LABEL,
   MONSTER_FORM_ITEM_NOUN_PLURAL,
-  MONSTER_DEFINED_FORM_DISPLAY_FALLBACK,
   MONSTER_DEFINED_FORMS_LIST_HEADING,
   MONSTER_FORMS_ADD_FORM_LABEL,
   MONSTER_FORMS_ADD_LABEL,
   MONSTER_FORMS_REMOVE_LABEL,
 } from '../../../lib/monster-form-labels'
 import type { MonsterFormValues } from '../../../lib/monster-form-values'
-import { monsterDefinedFormListMeta } from '../../../lib/forms/monster-defined-form-list-meta'
 import { monsterDefinedFormDetailFields } from '../../../lib/forms/monster-forms-form-fields'
 import type {
   MonsterDefinedFormDraft,
@@ -138,11 +136,9 @@ function MonsterFormsDefinedFormsEditor({
         idPrefix="monster-defined-form"
         makeItemDefaults={makeDefaults}
         rowTitle={{
-          strategy: 'authored',
-          field: 'name',
-          resolveFallback: () => MONSTER_DEFINED_FORM_DISPLAY_FALLBACK,
+          contentKey: 'monster-defined-forms',
+          env: { monsterForms: forms },
         }}
-        resolveListMeta={(mapCtx) => monsterDefinedFormListMeta(forms, mapCtx)}
         resolveFieldSections={resolveFieldSections}
         listReorder
       />

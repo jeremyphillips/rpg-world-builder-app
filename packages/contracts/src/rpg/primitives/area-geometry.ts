@@ -164,6 +164,76 @@ export const areaGeometrySchema = overlayAtomic(
 
 export type AreaGeometry = z.infer<typeof areaGeometrySchema>
 
+const areaGeometrySphereDraftSchema = z
+  .object({
+    shape: z.literal('sphere'),
+    radius: positiveDistanceSchema.optional(),
+  })
+  .strict()
+
+const areaGeometryEmanationDraftSchema = z
+  .object({
+    shape: z.literal('emanation'),
+    radius: positiveDistanceSchema.optional(),
+  })
+  .strict()
+
+const areaGeometryConeDraftSchema = z
+  .object({
+    shape: z.literal('cone'),
+    length: positiveDistanceSchema.optional(),
+  })
+  .strict()
+
+const areaGeometryCubeDraftSchema = z
+  .object({
+    shape: z.literal('cube'),
+    size: positiveDistanceSchema.optional(),
+  })
+  .strict()
+
+const areaGeometryLineDraftSchema = z
+  .object({
+    shape: z.literal('line'),
+    length: positiveDistanceSchema.optional(),
+    width: positiveDistanceSchema.optional(),
+  })
+  .strict()
+
+const areaGeometryCylinderDraftSchema = z
+  .object({
+    shape: z.literal('cylinder'),
+    radius: positiveDistanceSchema.optional(),
+    height: positiveDistanceSchema.optional(),
+  })
+  .strict()
+
+const areaGeometrySpecialDraftSchema = z
+  .object({
+    shape: z.literal('special'),
+    description: z.string().trim().min(1).optional(),
+  })
+  .strict()
+
+/** In-progress area geometry. Shape without dimensions is valid until publish. */
+export const areaGeometryDraftSchema = overlayAtomic(
+  z.preprocess(
+    areaGeometryDraftCandidate,
+    z.discriminatedUnion('shape', [
+      areaGeometrySphereDraftSchema,
+      areaGeometryEmanationDraftSchema,
+      areaGeometryConeDraftSchema,
+      areaGeometryCubeDraftSchema,
+      areaGeometryLineDraftSchema,
+      areaGeometryCylinderDraftSchema,
+      areaGeometrySpecialDraftSchema,
+    ]),
+  ),
+  'area geometry draft replaces wholesale',
+)
+
+export type AreaGeometryDraft = z.infer<typeof areaGeometryDraftSchema>
+
 /** Dimension keys each shape publishes. Draft forms may also hold inactive siblings. */
 const AREA_GEOMETRY_DIMENSION_KEYS = {
   sphere: ['radius'],
@@ -183,13 +253,27 @@ function isAreaGeometryShape(value: unknown): value is AreaGeometryShape {
  * Authoring forms keep every dimension field that has been visited. Published
  * geometry is only the active shape's keys, checked by `areaGeometrySchema`.
  */
+function areaGeometryDraftDescription(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : undefined
+}
+
 function areaGeometryDraftCandidate(value: unknown): unknown {
   if (value == null || typeof value !== 'object' || Array.isArray(value)) return value
   const record = Object.fromEntries(Object.entries(value))
   if (!isAreaGeometryShape(record.shape)) return value
   const candidate: Record<string, unknown> = { shape: record.shape }
   for (const key of AREA_GEOMETRY_DIMENSION_KEYS[record.shape]) {
-    if (record[key] !== undefined) candidate[key] = record[key]
+    const dim = record[key]
+    if (dim === undefined) continue
+    if (key === 'description') {
+      const description = areaGeometryDraftDescription(dim)
+      if (description !== undefined) candidate[key] = description
+      continue
+    }
+    const distance = positiveDistanceSchema.safeParse(dim)
+    if (distance.success) candidate[key] = distance.data
   }
   return candidate
 }

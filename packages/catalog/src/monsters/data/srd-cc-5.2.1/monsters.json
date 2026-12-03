@@ -94,6 +94,12 @@
         "kind": "template",
         "id": "light-sensitivity",
         "templateId": "light-sensitivity",
+        "familyId": "light-sensitivity",
+        "recognizedPresetId": "sunlight-sensitivity",
+        "config": {
+          "exposureKind": "sunlight",
+          "rollTargets": ["attack", "ability-check"]
+        },
         "provenance": {
           "excerpt": {
             "documentId": "srd-5.2.1",
@@ -322,7 +328,6 @@
       {
         "id": "multiattack",
         "kind": "multiattack",
-        "preset": "multiattack",
         "steps": [
           {
             "count": 2,
@@ -496,7 +501,6 @@
       {
         "id": "multiattack",
         "kind": "multiattack",
-        "preset": "multiattack",
         "steps": [
           {
             "count": 3,
@@ -515,11 +519,11 @@
         "kind": "attack",
         "name": "Arcane Burst",
         "bonusSource": {
-          "kind": "spellcasting",
-          "castingAbility": {
+          "reference": {
             "kind": "shared",
             "entryId": "spellcasting"
-          }
+          },
+          "proficient": true
         },
         "modes": ["melee", "ranged"],
         "reach": 5,
@@ -783,7 +787,6 @@
       {
         "id": "multiattack",
         "kind": "multiattack",
-        "preset": "multiattack",
         "steps": [
           {
             "count": 2,
@@ -800,7 +803,8 @@
       {
         "id": "bite",
         "kind": "natural-weapon",
-        "preset": "bite",
+        "familyId": "natural-attack",
+        "recognizedPresetId": "bite",
         "form": "bite",
         "mode": "melee",
         "damage": {
@@ -834,12 +838,8 @@
       {
         "id": "fire-breath",
         "kind": "save",
-        "preset": "breath-weapon",
-        "dcSource": {
-          "kind": "ability",
-          "ability": "con",
-          "proficient": true
-        },
+        "familyId": "breath-weapon",
+        "recognizedPresetId": "fire-breath",
         "resolution": {
           "selectionMode": "self",
           "areaOfEffect": {
@@ -851,7 +851,15 @@
           },
           "method": {
             "kind": "saving-throw",
-            "ability": "dex"
+            "ability": "dex",
+            "dcSource": {
+              "kind": "ability",
+              "reference": {
+                "kind": "ability",
+                "ability": "con"
+              },
+              "proficient": true
+            }
           },
           "effects": [
             {
@@ -1017,7 +1025,6 @@
       {
         "id": "multiattack",
         "kind": "multiattack",
-        "preset": "multiattack",
         "name": "Multiattack",
         "steps": [
           {
@@ -1031,11 +1038,11 @@
         "kind": "attack",
         "name": "Eldritch Burst",
         "bonusSource": {
-          "kind": "spellcasting",
-          "castingAbility": {
+          "reference": {
             "kind": "shared",
             "entryId": "spellcasting"
-          }
+          },
+          "proficient": true
         },
         "modes": ["melee", "ranged"],
         "reach": 5,
@@ -1055,11 +1062,11 @@
         "kind": "attack",
         "name": "Paralyzing Touch",
         "bonusSource": {
-          "kind": "spellcasting",
-          "castingAbility": {
+          "reference": {
             "kind": "shared",
             "entryId": "spellcasting"
-          }
+          },
+          "proficient": true
         },
         "modes": ["melee"],
         "reach": 5,
@@ -1243,7 +1250,7 @@
       "actions": [
         {
           "id": "deathly-teleport",
-          "kind": "special",
+          "kind": "custom",
           "name": "Deathly Teleport",
           "description": "<p>The lich teleports up to 60 feet to an unoccupied space it can see, and each creature within 10 feet of the space it left takes 11 (2d10) Necrotic damage.</p>"
         },
@@ -1252,13 +1259,6 @@
           "kind": "save",
           "name": "Disrupt Life",
           "onceUntilNextTurn": true,
-          "dcSource": {
-            "kind": "spellcasting",
-            "castingAbility": {
-              "kind": "shared",
-              "entryId": "spellcasting"
-            }
-          },
           "resolution": {
             "selectionMode": "self",
             "areaOfEffect": {
@@ -1277,7 +1277,15 @@
             ],
             "method": {
               "kind": "saving-throw",
-              "ability": "con"
+              "ability": "con",
+              "dcSource": {
+                "kind": "ability",
+                "reference": {
+                  "kind": "shared",
+                  "entryId": "spellcasting"
+                },
+                "proficient": true
+              }
             },
             "effects": [
               {
@@ -1399,7 +1407,7 @@
     "traits": [
       {
         "id": "swarm",
-        "preset": "swarm",
+        "definitionId": "swarm",
         "noun": "insect",
         "provenance": {
           "excerpt": {
@@ -1410,7 +1418,7 @@
       },
       {
         "id": "spider-climb",
-        "preset": "spider-climb",
+        "definitionId": "spider-climb",
         "provenance": {
           "excerpt": {
             "documentId": "srd-5.2.1",

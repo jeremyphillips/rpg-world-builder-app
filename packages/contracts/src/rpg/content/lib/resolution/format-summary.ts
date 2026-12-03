@@ -47,7 +47,7 @@ export function formatResolutionEffectSummarySections(
 
 /** Selection, check, effects, and outcomes for a content-neutral envelope. */
 export function formatEffectResolutionSummarySections(
-  resolution: EffectResolution,
+  resolution: ResolutionFormatInput,
 ): ResolutionSummarySection[] {
   return [
     ...formatResolutionSelectionSections(resolution),

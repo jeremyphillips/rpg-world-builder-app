@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { fieldSettingsRowClasses } from './field.variants'
+import { fieldAnatomyHeaderBodyGapClasses, fieldSettingsRowClasses } from './field.variants'
 import {
   mapFormLabelPositionToLayout,
   resolveFieldActionBandClassName,
@@ -61,7 +61,7 @@ describe('resolveFieldPresentation', () => {
     if (labelLayout === 'stacked') {
       expect(presentation.groupClassName).toContain('flex-col')
       expect(resolveFieldLabelAlignClassName(labelLayout, size)).toContain(
-        size === 'sm' || size === 'xs' ? 'gap-y-1' : 'gap-y-1.5',
+        fieldAnatomyHeaderBodyGapClasses[size].stack,
       )
     }
     if (labelLayout === 'inline') {

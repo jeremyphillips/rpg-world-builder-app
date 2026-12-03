@@ -1,244 +1,65 @@
-import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
-import type { FieldVisibility, FormItem } from '@rpg/ui/form'
+import {
+  deriveEnvelopeSaveAuthoringBinding,
+  qualifyEnvelopeSaveAuthoringRowPath,
+  requireSaveMechanicalDescriptor,
+} from '@rpg/contracts'
+import type { FormItem } from '@rpg/ui/form'
 
-import { buildActiveCreatureTypeFieldOptions } from '@/features/vocabulary'
-
+import { composeEnvelopeSaveAuthoringFields } from '../../../../lib/forms/mechanics/compose-envelope-save-authoring-fields'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { areaGeometryFormFields } from '../../../../lib/forms/fields/area-geometry-form-fields'
-import {
-  resolutionOccupantRequirementsFields,
-  resolutionTargetAuthoringFields,
-} from '../../../../lib/forms/fields/resolution-target-authoring-fields'
-import { abilitySourceKindDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
-import { saveAbilityField } from '../../../../lib/forms/mechanics/save-ability-field'
-import {
-  SAVING_THROW_ABILITY_LABEL,
-  SAVING_THROW_DC_SOURCE_LABEL,
-  SAVING_THROW_SECTION_LEGEND,
-  SAVING_THROW_SPELLCASTING_HINT,
-} from '../../../../lib/forms/mechanics/saving-throw-field-copy'
-import {
-  MONSTER_SAVE_DC_ABILITY_LABEL,
-  MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-  MONSTER_SAVE_THROW_SECTION_DESCRIPTION,
-  MONSTER_SAVE_TARGETING_DESCRIPTION,
-  MONSTER_SAVE_TARGETING_LEGEND,
-  MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT,
-  MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF,
-  MONSTER_SAVE_TARGETING_MODE_LABEL,
-  MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS,
-} from '../../monster-form-labels'
-import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
-import { monsterSaveDcAbilityHintWhen } from '../save/monster-action-save-field-hints'
-import { failureOrSuccessSaveAuthoringFields } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-fields'
-import { structuredFailedSaveSubsectionFields } from '../../../../lib/forms/mechanics/repeat-save-authoring-fields'
+import { SAVING_THROW_SECTION_LEGEND } from '../../../../lib/forms/mechanics/saving-throw-field-copy'
+import { MONSTER_SAVE_DC_ABILITY_LABEL } from '../../monster-form-labels'
 import { monsterSaveOutcomeEffectsFields } from '../save/monster-action-save-outcome-effects'
-import {
-  MONSTER_SAVE_FAILED_EFFECTS_PATH,
-  MONSTER_SAVE_OUTCOMES_PATH,
-  MONSTER_SAVE_REPEAT_PATH,
-  MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
-  MONSTER_SAVE_SUCCESS_EFFECTS_PATH,
-} from '../save/monster-action-save-outcomes'
-
-function whenFieldEquals(field: string, value: string): FieldVisibility {
-  return {
-    dependsOn: [field],
-    visibleWhen: (values) => values[field] === value,
-  }
-}
-
-function whenFieldIsOneOf(field: string, allowed: readonly string[]): FieldVisibility {
-  return {
-    dependsOn: [field],
-    visibleWhen: (values) => {
-      const current = values[field]
-      return typeof current === 'string' && allowed.includes(current)
-    },
-  }
-}
-
-/** From a second-failure effect row, reach first-failure `effects`. */
-const PRECEDING_FAILED_EFFECTS_PATH = '../../../../effects'
-
-const SAVE_FAILED_LEGEND = getResolutionOutcomeResultLabel('failed-save')
-const SAVE_SUCCESSFUL_LEGEND = getResolutionOutcomeResultLabel('successful-save')
-
-function monsterActionSaveDcDependent(namePrefix: string, currentActionId: string): FormItem {
-  return abilitySourceKindDependent({
-    sourceFieldPrefix: 'dcSource',
-    controllerLabel: SAVING_THROW_DC_SOURCE_LABEL,
-    dependentsChrome: 'none',
-    required: { controller: true },
-    renderCastingAbility: () => (
-      <MonsterActionCastingAbilityField
-        name={`${namePrefix}.dcSource.castingAbility`}
-        currentActionId={currentActionId}
-        required
-        hint={SAVING_THROW_SPELLCASTING_HINT}
-        preview="save-dc"
-      />
-    ),
-    abilityFields: [
-      {
-        kind: 'row',
-        fields: [
-          {
-            ...saveAbilityField({
-              name: 'dcSource.ability',
-              label: MONSTER_SAVE_DC_ABILITY_LABEL,
-              width: '1/2',
-              required: true,
-            }),
-            hint: {
-              resolve: {
-                dependsOn: ['dcSource.ability'],
-                hintWhen: monsterSaveDcAbilityHintWhen,
-              },
-            },
-          },
-          {
-            type: 'switch',
-            name: 'dcSource.proficient',
-            label: MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-            labelPosition: 'above',
-            width: '1/2',
-          },
-        ],
-      },
-    ],
-  })
-}
-
-function monsterActionSaveSelectionDependent(ctx: ContentFormCtx): FormItem {
-  const selfMode = whenFieldEquals('resolution.selectionMode', 'self')
-  const targetsMode = whenFieldEquals('resolution.selectionMode', 'targets')
-  const creatureTypeOptions = buildActiveCreatureTypeFieldOptions(ctx.creatureTypeVocabulary)
-  return {
-    kind: 'group',
-    heading: {
-      label: MONSTER_SAVE_TARGETING_LEGEND,
-      hint: MONSTER_SAVE_TARGETING_DESCRIPTION,
-    },
-    fieldChrome: { variant: 'panel', elevation: 'canvas' },
-    fields: [
-      {
-        kind: 'dependent',
-        controller: {
-          type: 'segmentedControl',
-          name: 'resolution.selectionMode',
-          label: MONSTER_SAVE_TARGETING_MODE_LABEL,
-          labelVisibility: 'srOnly',
-          fullWidth: true,
-          width: 'full',
-          options: [
-            { value: 'targets', label: MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS },
-            { value: 'self', label: MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF },
-          ],
-          defaultValue: 'targets',
-        },
-        dependents: {
-          chrome: 'none',
-          visibility: whenFieldIsOneOf('resolution.selectionMode', ['self', 'targets']),
-          fields: [
-            ...areaGeometryFormFields({
-              fieldPrefix: 'resolution.areaOfEffect',
-              headingLabel: 'Area',
-              legendVisibility: 'srOnly',
-              shapeHint: 'Area measured from the monster.',
-              visibility: selfMode,
-              includeExplicitNoneOption: false,
-              fieldsOnly: true,
-            }),
-            ...resolutionTargetAuthoringFields({
-              prefix: 'resolution.target',
-              visibility: targetsMode,
-              creatureTypeOptions,
-              includeProximityKindSelect: false,
-              requirementsFieldChrome: { variant: 'panel', emphasis: 'faint' },
-            }),
-            ...resolutionOccupantRequirementsFields({
-              requirementsPath: 'resolution.occupantRequirements',
-              creatureTypeOptions,
-              visibility: selfMode,
-              hint: MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT,
-              fieldsOnly: true,
-              requirementsFieldChrome: { variant: 'panel', emphasis: 'faint' },
-            }),
-          ],
-        },
-      },
-    ],
-  }
-}
-
-function monsterSaveFailedSubsection(ctx: ContentFormCtx, namePrefix: string): FormItem {
-  return {
-    kind: 'group',
-    heading: { label: SAVE_FAILED_LEGEND },
-    headingScale: 'subsection',
-    fields: structuredFailedSaveSubsectionFields({
-      ctx,
-      namePrefix,
-      repeatPath: MONSTER_SAVE_REPEAT_PATH,
-      repeatWatchPath: MONSTER_SAVE_REPEAT_PATH,
-      secondFailureEffectsPath: MONSTER_SAVE_SECOND_FAILURE_EFFECTS_PATH,
-      precedingEffectsPath: PRECEDING_FAILED_EFFECTS_PATH,
-      buildFirstTierEffectFields: () =>
-        monsterSaveOutcomeEffectsFields({
-          ctx,
-          namePrefix,
-          arrayName: MONSTER_SAVE_FAILED_EFFECTS_PATH,
-        }),
-    }),
-  }
-}
-
-function monsterSaveSuccessfulSubsection(ctx: ContentFormCtx, namePrefix: string): FormItem {
-  return {
-    kind: 'group',
-    heading: { label: SAVE_SUCCESSFUL_LEGEND },
-    headingScale: 'subsection',
-    fields: [
-      ...monsterSaveOutcomeEffectsFields({
-        ctx,
-        namePrefix,
-        arrayName: MONSTER_SAVE_SUCCESS_EFFECTS_PATH,
-      }),
-    ],
-  }
-}
 
 export function monsterActionSaveSection(
   ctx: ContentFormCtx,
-  namePrefix: string,
+  rowScopePrefix: string,
   currentActionId: string,
+  input?: { familyId?: string },
 ): FormItem {
+  const descriptor = requireSaveMechanicalDescriptor({
+    namespace: 'monster-action',
+    definitionId: 'save',
+    familyId: input?.familyId,
+  })
+  const binding = deriveEnvelopeSaveAuthoringBinding({ descriptor })
+  const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(rowScopePrefix, path)
+
   return {
     kind: 'group',
-    heading: {
-      label: SAVING_THROW_SECTION_LEGEND,
-      hint: MONSTER_SAVE_THROW_SECTION_DESCRIPTION,
-    },
-    fields: [
-      {
-        kind: 'group',
-        headingScale: 'subsection',
-        heading: { label: SAVING_THROW_ABILITY_LABEL },
-        fields: [
-          saveAbilityField({ name: 'resolution.method.ability', width: 'full' }),
-          monsterActionSaveDcDependent(namePrefix, currentActionId),
-        ],
+    heading: { label: SAVING_THROW_SECTION_LEGEND },
+    fields: composeEnvelopeSaveAuthoringFields({
+      ctx,
+      binding,
+      eligibility: {
+        currentActionId,
+        abilityReferencePolicy: 'ability-and-shared-casting',
+        saveDcSourceAbilityLabel: MONSTER_SAVE_DC_ABILITY_LABEL,
+        allowFailureOrSuccessOutcome: true,
+        previewContext: { kind: 'challenge-rating' },
       },
-      monsterActionSaveSelectionDependent(ctx),
-      monsterSaveFailedSubsection(ctx, namePrefix),
-      monsterSaveSuccessfulSubsection(ctx, namePrefix),
-      ...failureOrSuccessSaveAuthoringFields({
-        outcomesPath: MONSTER_SAVE_OUTCOMES_PATH,
-        addSlotName: '_saveSharedOutcomeAdd',
-        sectionSlotName: '_saveSharedOutcomeSection',
-        controlIdPrefix: namePrefix.replaceAll('.', '-'),
-      }),
-    ],
+      rowScopePrefix,
+      failureOrSuccessControlIdPrefix: rowScopePrefix.replaceAll('.', '-'),
+      buildFailedOutcomeEffects: () =>
+        monsterSaveOutcomeEffectsFields({
+          ctx,
+          arrayName: binding.paths.failedEffectsPath,
+          listPath: qualify(binding.paths.failedEffectsPath),
+          libraryPath: qualify(binding.paths.effectsPath),
+          outcomesPath: qualify(binding.paths.outcomesPath),
+          successEffectsPath: qualify(binding.paths.successEffectsPath),
+          outcomeRole: 'failed',
+        }),
+      buildSuccessOutcomeEffects: () =>
+        monsterSaveOutcomeEffectsFields({
+          ctx,
+          arrayName: binding.paths.successEffectsPath,
+          listPath: qualify(binding.paths.successEffectsPath),
+          libraryPath: qualify(binding.paths.effectsPath),
+          successEffectsPath: qualify(binding.paths.successEffectsPath),
+          outcomesPath: qualify(binding.paths.outcomesPath),
+          outcomeRole: 'success',
+        }),
+    }),
   }
 }

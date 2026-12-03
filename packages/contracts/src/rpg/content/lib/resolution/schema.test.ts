@@ -5,6 +5,16 @@ import { BURNING_HANDS_RESOLUTION, CURE_WOUNDS_RESOLUTION } from '../../spell/re
 import { CONE_AREA } from '../../monster/test-fixtures'
 import { RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID, effectResolutionSchema } from './schema'
 
+const PUBLISH_SAVE_METHOD_DC = { kind: 'fixed', dc: 15 } as const
+
+function withPublishSaveMethodDc<T extends { method: { kind: string } }>(value: T): T {
+  if (value.method.kind !== 'saving-throw') return value
+  return {
+    ...value,
+    method: { ...value.method, dcSource: PUBLISH_SAVE_METHOD_DC },
+  }
+}
+
 describe('effectResolutionSchema', () => {
   it('accepts a saving-throw area resolution without spell progression', () => {
     const {
@@ -12,7 +22,8 @@ describe('effectResolutionSchema', () => {
       progression: _progression,
       ...envelope
     } = BURNING_HANDS_RESOLUTION
-    expect(effectResolutionSchema.parse(envelope)).toEqual(envelope)
+    const publishEnvelope = withPublishSaveMethodDc(envelope)
+    expect(effectResolutionSchema.parse(publishEnvelope)).toEqual(publishEnvelope)
   })
 
   it('defaults omitted target count kind from the count', () => {
@@ -66,7 +77,11 @@ describe('effectResolutionSchema', () => {
         kind: 'creature',
         proximity: { kind: 'distance', distance: { value: 60, unit: 'ft' } },
       },
-      method: { kind: 'saving-throw', ability: 'wis' },
+      method: {
+        kind: 'saving-throw',
+        ability: 'wis',
+        dcSource: { kind: 'fixed', dc: 13 },
+      },
       effects: [],
       outcomes: [
         {
@@ -92,10 +107,11 @@ describe('effectResolutionSchema', () => {
       progression: _progression,
       ...envelope
     } = BURNING_HANDS_RESOLUTION
-    expect(effectResolutionSchema.safeParse(envelope).success).toBe(true)
+    const publishEnvelope = withPublishSaveMethodDc(envelope)
+    expect(effectResolutionSchema.safeParse(publishEnvelope).success).toBe(true)
     expect(
       effectResolutionSchema.safeParse({
-        ...envelope,
+        ...publishEnvelope,
         outcomes: [
           {
             result: 'failed-save',
@@ -157,7 +173,7 @@ describe('effectResolutionSchema', () => {
       ...envelope
     } = BURNING_HANDS_RESOLUTION
     const parsed = effectResolutionSchema.parse({
-      ...envelope,
+      ...withPublishSaveMethodDc(envelope),
       outcomes: [
         ...envelope.outcomes,
         {
@@ -182,11 +198,18 @@ describe('effectResolutionSchema', () => {
         id: 'sleep-breath',
         kind: 'save',
         name: 'Sleep Breath',
-        dcSource: { kind: 'ability', ability: 'con', proficient: true },
         resolution: {
           selectionMode: 'self',
           areaOfEffect: CONE_AREA,
-          method: { kind: 'saving-throw', ability: 'con' },
+          method: {
+            kind: 'saving-throw',
+            ability: 'con',
+            dcSource: {
+              kind: 'ability',
+              reference: { kind: 'ability', ability: 'con' },
+              proficient: true,
+            },
+          },
           effects: [],
           outcomes: [
             {
@@ -209,7 +232,6 @@ describe('effectResolutionSchema', () => {
       id: 'sleep-breath',
       kind: 'save',
       name: 'Sleep Breath',
-      dcSource: { kind: 'ability', ability: 'con', proficient: true },
       resolution: {
         selectionMode: 'self',
         areaOfEffect: CONE_AREA,

@@ -56,10 +56,6 @@
           "unit": "ft"
         }
       },
-      "method": {
-        "kind": "saving-throw",
-        "ability": "dex"
-      },
       "effects": [
         {
           "id": "damage",
@@ -94,7 +90,14 @@
             }
           ]
         }
-      ]
+      ],
+      "method": {
+        "kind": "saving-throw",
+        "ability": "dex",
+        "dcSource": {
+          "kind": "caster"
+        }
+      }
     },
     "modeling": {
       "status": "mechanics-ready"
@@ -178,60 +181,7 @@
             }
           ]
         }
-      ],
-      "progression": {
-        "basis": "character-level",
-        "tracks": [
-          {
-            "kind": "thresholds",
-            "reference": {
-              "subject": {
-                "kind": "effect",
-                "effectId": "damage"
-              },
-              "property": "roll"
-            },
-            "entries": [
-              {
-                "threshold": 5,
-                "value": {
-                  "kind": "roll",
-                  "roll": {
-                    "dice": {
-                      "count": 2,
-                      "faces": 10
-                    }
-                  }
-                }
-              },
-              {
-                "threshold": 11,
-                "value": {
-                  "kind": "roll",
-                  "roll": {
-                    "dice": {
-                      "count": 3,
-                      "faces": 10
-                    }
-                  }
-                }
-              },
-              {
-                "threshold": 17,
-                "value": {
-                  "kind": "roll",
-                  "roll": {
-                    "dice": {
-                      "count": 4,
-                      "faces": 10
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        ]
-      }
+      ]
     },
     "modeling": {
       "status": "mechanics-ready",
@@ -456,44 +406,7 @@
             }
           ]
         }
-      ],
-      "progression": {
-        "basis": "character-level",
-        "tracks": [
-          {
-            "kind": "thresholds",
-            "reference": {
-              "subject": {
-                "kind": "application-pattern"
-              },
-              "property": "projectile-count"
-            },
-            "entries": [
-              {
-                "threshold": 5,
-                "value": {
-                  "kind": "count",
-                  "count": 2
-                }
-              },
-              {
-                "threshold": 11,
-                "value": {
-                  "kind": "count",
-                  "count": 3
-                }
-              },
-              {
-                "threshold": 17,
-                "value": {
-                  "kind": "count",
-                  "count": 4
-                }
-              }
-            ]
-          }
-        ]
-      }
+      ]
     },
     "modeling": {
       "status": "meaningful-partial",
@@ -608,10 +521,6 @@
           }
         }
       },
-      "method": {
-        "kind": "attack",
-        "attackType": "ranged-spell"
-      },
       "effects": [
         {
           "id": "damage",
@@ -641,58 +550,9 @@
           ]
         }
       ],
-      "progression": {
-        "basis": "character-level",
-        "tracks": [
-          {
-            "kind": "thresholds",
-            "reference": {
-              "subject": {
-                "kind": "effect",
-                "effectId": "damage"
-              },
-              "property": "roll"
-            },
-            "entries": [
-              {
-                "threshold": 5,
-                "value": {
-                  "kind": "roll",
-                  "roll": {
-                    "dice": {
-                      "count": 2,
-                      "faces": 10
-                    }
-                  }
-                }
-              },
-              {
-                "threshold": 11,
-                "value": {
-                  "kind": "roll",
-                  "roll": {
-                    "dice": {
-                      "count": 3,
-                      "faces": 10
-                    }
-                  }
-                }
-              },
-              {
-                "threshold": 17,
-                "value": {
-                  "kind": "roll",
-                  "roll": {
-                    "dice": {
-                      "count": 4,
-                      "faces": 10
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        ]
+      "method": {
+        "kind": "attack",
+        "attackType": "ranged-spell"
       }
     },
     "modeling": {

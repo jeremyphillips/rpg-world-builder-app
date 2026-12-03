@@ -31,6 +31,8 @@ A free-cast entitlement has one `source` from `grantDerivedSelectionSourceSchema
 
 `activationTriggerSchema` is authored eligibility prose: `{ text }`. A future machine-readable event can sit beside `text`.
 
+Do **not** introduce `activation.circumstance` or a shared firing engine in this initiative. Trait and save timing reuses existing primitives only: `repeatSave.timing`, `effectEnd`, `traitTurnTimingSchema`, and host-specific presentation (for example Death Burst on death, Fear Aura at turn start). Freeform save traits use envelope targeting plus optional `details` for “when/who” prose — not a new activation vocabulary.
+
 Spell casting time stores that object on `normal.trigger`. It is required when the unit is `reaction` and rejected for every other unit.
 
 Custom reactions and reaction references store the same object. It is required when those rows are published. An authored trigger renders as `Trigger:` followed by `Response:`. On a spell reaction, that field is an additional condition and may be absent. Each referenced reaction spell keeps its own trigger. A parry does not store this object. Its trigger is generated.

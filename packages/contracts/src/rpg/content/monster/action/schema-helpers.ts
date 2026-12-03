@@ -7,7 +7,6 @@ import {
   attackOnHitSchema,
 } from '../../../primitives/mechanics/attack-on-hit'
 import { limitedUseDraftSchema, limitedUseSchema } from '../../../primitives/limited-use'
-import { abilitySchema } from '../../../vocab/ability'
 import { damageTypeIdSchema } from '../../../vocab/damage'
 import { movementAllowanceSchema } from '../../../vocab/movement-allowance'
 import { spellComponentIdSchema } from '../../../vocab/spell/components'
@@ -15,10 +14,10 @@ import { reachFeetSchema } from '../../../vocab/attack/melee-reach'
 import { weaponModeSchema } from '../../../vocab/weapon'
 import { entryProvenanceField } from '../../../primitives/provenance'
 import {
-  castingAbilitySchema,
-  type savingThrowEffectDraftSchema,
-  type savingThrowEffectSchema,
-} from '../../lib/saving-throw/schema'
+  abilityCalculationPublishSchema,
+  abilityCalculationDraftSchema,
+  abilityReferenceSchema,
+} from '../../lib/ability-reference'
 import { naturalAttackFormSchema } from '../../../vocab/action/natural-attack-form'
 import { spellReferenceSchema } from '../../spell/spell-reference'
 import {
@@ -42,9 +41,8 @@ import {
 import { ACTION_REFERENCE_CHOOSE_FROM_ACTIONS } from './reference-messages'
 import {
   monsterRichTextIsEmpty,
-  RULES_OR_SAVING_THROW_MESSAGE,
   saveResolutionSchema,
-  savingThrowFieldSchema,
+  SPECIAL_ACTION_RULES_TEXT_MESSAGE,
 } from './save-refinements'
 
 export function strict<T extends z.ZodType, M extends MonsterActionMode>(
@@ -77,12 +75,10 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
     mode === 'draft'
       ? overlaySlugList(spellEntrySchema).default([])
       : overlaySlugList(spellEntrySchema).min(1)
-  const savingThrow = savingThrowFieldSchema(mode) as M extends 'draft'
-    ? z.ZodOptional<typeof savingThrowEffectDraftSchema>
-    : z.ZodOptional<typeof savingThrowEffectSchema>
   const identity = {
     id: z.string().min(1),
-    preset: z.string().min(1).optional(),
+    familyId: z.string().min(1).optional(),
+    recognizedPresetId: z.string().min(1).optional(),
     description: z.string().optional(),
     limitedUse: limitedUse.optional(),
     onceUntilNextTurn: z.literal(true).optional(),
@@ -104,14 +100,8 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
     mode === 'draft'
       ? overlaySlugList(z.string().min(1)).default([])
       : overlaySlugList(z.string().min(1)).min(1, ACTION_REFERENCE_CHOOSE_FROM_ACTIONS)
-  const monsterAbilitySourceSchema = z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('spellcasting'), castingAbility: castingAbilitySchema }),
-    z.object({
-      kind: z.literal('ability'),
-      ability: abilitySchema,
-      proficient: z.boolean(),
-    }),
-  ])
+  const bonusSourceSchema =
+    mode === 'draft' ? abilityCalculationDraftSchema : abilityCalculationPublishSchema
 
   return [
     z.object({
@@ -151,7 +141,7 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
       ...identity,
       kind: z.literal('attack'),
       name: strict(z.string().min(1), mode),
-      bonusSource: strict(monsterAbilitySourceSchema, mode),
+      bonusSource: strict(bonusSourceSchema, mode),
       modes:
         mode === 'draft'
           ? overlaySlugList(z.enum(attackModes)).min(1).optional()
@@ -169,17 +159,16 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
     z
       .object({
         ...identity,
-        kind: z.literal('special'),
+        kind: z.literal('custom'),
         name: strict(z.string().min(1), mode),
         description: z.string().optional(),
-        savingThrow,
       })
+      .strict()
       .superRefine((action, ctx) => {
         if (mode === 'draft') return
-        const row = action as { description?: string; savingThrow?: unknown }
-        const text = typeof row.description === 'string' ? row.description : ''
-        if ((text.length === 0 || monsterRichTextIsEmpty(text)) && row.savingThrow == null) {
-          addCustomRefinementIssue(ctx, RULES_OR_SAVING_THROW_MESSAGE, ['description'])
+        const text = typeof action.description === 'string' ? action.description : ''
+        if (text.length === 0 || monsterRichTextIsEmpty(text)) {
+          addCustomRefinementIssue(ctx, SPECIAL_ACTION_RULES_TEXT_MESSAGE, ['description'])
         }
       }),
     z.object({
@@ -187,7 +176,7 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
       kind: z.literal('spell'),
       name: strict(z.string().min(1), mode),
       profile: z.literal(PRIMARY_SPELLCASTING_PROFILE).optional(),
-      castingAbility: strict(castingAbilitySchema, mode),
+      castingAbility: strict(abilityReferenceSchema, mode),
       spellInvocation: z.literal('use-entry').optional(),
       omittedComponents: overlaySlugList(spellComponentIdSchema).optional(),
       spells: strict(spells, mode),
@@ -197,7 +186,6 @@ export function monsterActionFields<M extends MonsterActionMode>(mode: M) {
       ...identity,
       kind: z.literal('save'),
       name: z.string().min(1).optional(),
-      dcSource: strict(monsterAbilitySourceSchema, mode),
       resolution: saveResolutionSchema(mode),
     }),
     z.object({
@@ -245,7 +233,7 @@ export function intrinsicActionSchemasByKind<M extends MonsterActionMode>(mode: 
     weapon,
     naturalWeapon,
     attack,
-    special,
+    custom,
     spell,
     save,
     multiattack,
@@ -256,7 +244,7 @@ export function intrinsicActionSchemasByKind<M extends MonsterActionMode>(mode: 
     weapon,
     'natural-weapon': naturalWeapon,
     attack,
-    special,
+    custom,
     spell,
     save,
     multiattack,

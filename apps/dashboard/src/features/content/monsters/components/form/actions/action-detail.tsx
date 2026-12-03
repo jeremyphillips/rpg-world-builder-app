@@ -12,7 +12,7 @@ import { isActionReferenceAcquisitionTarget } from '../../../lib/actions/referen
 import { legendarySourceSpellOptions } from '../../../lib/actions/acquisition/monster-legendary-action-acquisition'
 import { monsterActionDetailFields } from '../../../lib/actions/detail-fields/monster-action-detail-fields'
 import { monsterActionSectionMoveAllowed } from '../../../lib/actions/monster-action-kind'
-import { monsterActionEditorTitles } from '../../../lib/actions/monster-action-editor-title'
+import { monsterActionRowDisplayTitles } from '../../../lib/actions/monster-action-row-display-titles'
 import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
@@ -36,7 +36,7 @@ import type { useMonsterActionSections } from '../../../hooks/use-monster-action
 
 function referenceOptionLabels(values: MonsterFormValues, ctx: ContentFormCtx) {
   const actionRows = (values.actions ?? []) as MonsterActionDraftRow[]
-  const titles = monsterActionEditorTitles(actionRows, values, ctx, 'actions')
+  const titles = monsterActionRowDisplayTitles(actionRows, values, ctx, 'actions')
   const unnamed = masterDetailItemTitle(undefined, MONSTER_ACTION_ITEM_NOUN)
   return actionRows.filter(isActionReferenceAcquisitionTarget).map((row) => ({
     value: row.id,
@@ -70,7 +70,7 @@ function attackChipOptions(
   ctx: ContentFormCtx,
   section?: MonsterActionSection,
 ): { value: string; label: string }[] {
-  const titles = monsterActionEditorTitles(rows, values, ctx, section)
+  const titles = monsterActionRowDisplayTitles(rows, values, ctx, section)
   return rows
     .filter(
       (row) =>

@@ -18,17 +18,32 @@ describe('resolution target inline labels', () => {
 
     const segments = (sentence as { segments: { name?: string; options?: { label: string }[] }[] })
       .segments
-    expect(segments.find((s) => s.name === 'resolution.target.countKind')?.options).toEqual(
+    const countKind = segments.find((s) => s.name === 'resolution.target.countKind')
+    expect(countKind?.options).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ value: 'exact', label: 'exactly' }),
         expect.objectContaining({ value: 'up-to', label: 'up to' }),
       ]),
     )
-    expect(segments.find((s) => s.name === 'resolution.target.count')?.options?.[0]).toEqual(
-      expect.objectContaining({ value: '1', label: 'one' }),
-    )
-    expect(segments.find((s) => s.name === 'resolution.target.kind')?.options).toEqual(
+    expect(countKind?.placeholder).toBe('exactly')
+
+    const count = segments.find((s) => s.name === 'resolution.target.count')
+    expect(count?.options?.[0]).toEqual(expect.objectContaining({ value: '1', label: 'one' }))
+    expect(count?.placeholder).toBe('one')
+
+    const kind = segments.find((s) => s.name === 'resolution.target.kind')
+    expect(kind?.options).toEqual(
       expect.arrayContaining([expect.objectContaining({ value: 'creature', label: 'creature' })]),
     )
+    expect(kind?.placeholder).toBe('creature')
+
+    const distance = segments.find(
+      (s) =>
+        s.kind === 'joinedPair' && s.start?.name === 'resolution.target.proximity.distance.value',
+    )
+    expect(distance?.start?.placeholder).toBe('5')
+
+    const within = segments.find((s) => s.kind === 'text' && s.value === 'within')
+    expect(within).toMatchObject({ tone: 'prose' })
   })
 })

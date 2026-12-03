@@ -46,6 +46,7 @@ import { refineMonsterSenseOccurrence } from './creature/traits/sense-occurrence
 import { movementAlternativeSchema, refineMovementAlternativeOverlap } from '../vocab/movement-mode'
 import { getCreatureTraitVocabularyEntry } from '../vocab/creature/trait-vocabulary'
 import { getDamageTypeLabel } from '../vocab/damage/vocabulary'
+import { refineTemplateTraitIdentityFields } from './creature/trait-identity-refinements'
 import { refineCreatureTraitTemplate } from './creature/traits/validate'
 import {
   customContentTraitSchema,
@@ -75,7 +76,7 @@ import {
   monsterReactionDraftSchema,
   monsterReactionSchema,
   monsterRichTextIsEmpty,
-  RULES_OR_SAVING_THROW_MESSAGE,
+  CUSTOM_TRAIT_RULES_TEXT_MESSAGE,
   refineMonsterActionShape,
   refineMonsterSpellEntries,
   ACTION_REFERENCE_CHOOSE_FROM_ACTIONS,
@@ -87,7 +88,8 @@ import {
 } from './monster/action'
 import { refinePublishedMultiattack } from './monster/action/multiattack-refinements'
 import { findSpellCastingSource } from './monster/spell-casting-source'
-import { savingThrowEffectDraftSchema, savingThrowEffectSchema } from './lib/saving-throw/schema'
+import { saveContentTraitDraftSchema, saveContentTraitSchema } from './lib/grants/grants'
+import { refineContentTraitSave } from './lib/grants/save-content-trait-refinements'
 import { entryProvenanceField } from '../primitives/provenance'
 import {
   monsterActionSectionRowPath,
@@ -200,31 +202,62 @@ const monsterCustomTraitSchema = customContentTraitSchema
   .extend({
     name: z.string('Name is required.').min(1),
     description: z.string().optional(),
-    savingThrow: savingThrowEffectSchema.optional(),
     /** Present only on preset rows. An empty allowance keeps those rows off this branch. */
-    preset: z.string().max(0).optional(),
+    definitionId: z.string().max(0).optional(),
     ...monsterTraitAvailabilityFields,
   })
   .superRefine((trait, ctx) => {
     const text = typeof trait.description === 'string' ? trait.description : ''
-    if ((text.length === 0 || monsterRichTextIsEmpty(text)) && !trait.savingThrow) {
-      addCustomRefinementIssue(ctx, RULES_OR_SAVING_THROW_MESSAGE, ['description'])
+    if (text.length === 0 || monsterRichTextIsEmpty(text)) {
+      addCustomRefinementIssue(ctx, CUSTOM_TRAIT_RULES_TEXT_MESSAGE, ['description'])
     }
+  })
+
+const monsterSaveTraitSchema = saveContentTraitSchema
+  .extend({
+    /** Present only on preset rows. An empty allowance keeps those rows off this branch. */
+    definitionId: z.string().max(0).optional(),
+    ...monsterTraitAvailabilityFields,
+  })
+  .superRefine((trait, ctx) => {
+    refineContentTraitSave(trait, ctx, { host: 'monster' })
   })
 
 const monsterTemplateTraitSchema = templateContentTraitSchema.extend(monsterTraitAvailabilityFields)
 
 function refineMonsterTemplateTrait(
-  trait: { kind?: string; templateId?: unknown; config?: unknown },
+  trait: {
+    kind?: string
+    templateId?: unknown
+    config?: unknown
+    familyId?: string
+    recognizedPresetId?: string
+  },
   ctx: z.RefinementCtx,
 ): void {
-  if (trait.kind === 'template') refineCreatureTraitTemplate(trait, ctx, { host: 'monster' })
+  if (trait.kind !== 'template') return
+  refineCreatureTraitTemplate(trait, ctx, { host: 'monster' })
+  if (typeof trait.templateId === 'string') {
+    refineTemplateTraitIdentityFields(
+      {
+        templateId: trait.templateId,
+        familyId: trait.familyId,
+        recognizedPresetId: trait.recognizedPresetId,
+      },
+      ctx,
+      [],
+    )
+  }
 }
 
 const monsterAuthoredTraitSchema = z
   .preprocess(
     normalizeContentTrait,
-    z.discriminatedUnion('kind', [monsterCustomTraitSchema, monsterTemplateTraitSchema]),
+    z.discriminatedUnion('kind', [
+      monsterCustomTraitSchema,
+      monsterSaveTraitSchema,
+      monsterTemplateTraitSchema,
+    ]),
   )
   .superRefine(refineMonsterTemplateTrait)
 
@@ -243,7 +276,7 @@ function traitIssuePath(issue: TraitUnionIssue): PropertyKey[] {
 
 function traitIssuePenalty(issue: TraitUnionIssue): number {
   const key = traitIssuePath(issue)[0]
-  if (key === 'preset') return 10
+  if (key === 'preset' || key === 'definitionId') return 10
   if (key === 'kind' && issue.code === 'invalid_value') return 10
   if (issue.code === 'invalid_union' && issue.errors?.length) {
     return Math.min(...issue.errors.map(traitBranchPenalty))
@@ -300,15 +333,20 @@ const monsterCustomTraitDraftMemberSchema = z.object({
     z.string().min(1).optional(),
   ),
   description: z.string().optional(),
-  savingThrow: savingThrowEffectDraftSchema.optional(),
   grantGroups: customContentTraitSchema.shape.grantGroups,
   ...monsterTraitAvailabilityFields,
 })
+
+const monsterSaveTraitDraftMemberSchema = saveContentTraitDraftSchema.extend(
+  monsterTraitAvailabilityFields,
+)
 
 const monsterTemplateTraitDraftMemberSchema = z.object({
   kind: z.literal('template'),
   id: z.string().min(1),
   templateId: z.string().min(1).optional(),
+  familyId: z.string().min(1).optional(),
+  recognizedPresetId: z.string().min(1).optional(),
   config: z.unknown().optional(),
   nameOverride: z.preprocess(
     (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
@@ -320,6 +358,7 @@ const monsterTemplateTraitDraftMemberSchema = z.object({
 
 const monsterAuthoredTraitDraftMemberSchema = z.discriminatedUnion('kind', [
   monsterCustomTraitDraftMemberSchema,
+  monsterSaveTraitDraftMemberSchema,
   monsterTemplateTraitDraftMemberSchema,
 ])
 
@@ -352,6 +391,11 @@ export type ClassifiedMonsterTraitDraftRow =
       branch: 'template'
       row: z.infer<typeof monsterTemplateTraitDraftMemberSchema>
     }
+  | {
+      status: 'facing'
+      branch: 'save'
+      row: z.infer<typeof monsterSaveTraitDraftMemberSchema>
+    }
   | { status: 'invalid' }
 
 /** Classify watched trait rows without `normalizeContentTrait` so malformed drafts stay invalid. */
@@ -365,6 +409,9 @@ export function classifyMonsterTraitDraftRow(row: unknown): ClassifiedMonsterTra
   if (authored.success) {
     if (authored.data.kind === 'custom') {
       return { status: 'inapplicable', row: authored.data }
+    }
+    if (authored.data.kind === 'save') {
+      return { status: 'facing', branch: 'save', row: authored.data }
     }
     return { status: 'facing', branch: 'template', row: authored.data }
   }
@@ -515,7 +562,10 @@ function refineUniqueTraitPresets(
   const seenPresets = new Set<string>()
   const seenDamageAbsorptionTypes = new Set<string>()
   traits.forEach((trait, index) => {
-    const preset = 'preset' in trait && typeof trait.preset === 'string' ? trait.preset : undefined
+    const preset =
+      'definitionId' in trait && typeof trait.definitionId === 'string'
+        ? trait.definitionId
+        : undefined
     const templateId =
       'templateId' in trait && typeof trait.templateId === 'string' ? trait.templateId : undefined
     if (templateId) {
@@ -538,7 +588,7 @@ function refineUniqueTraitPresets(
         addCustomRefinementIssue(ctx, creatureTraitTemplateOccurrenceMessage(label), [
           ...path,
           index,
-          'preset',
+          'definitionId',
         ])
       }
       seenDamageAbsorptionTypes.add(damageTypeId)
@@ -549,7 +599,7 @@ function refineUniqueTraitPresets(
       addCustomRefinementIssue(ctx, creatureTraitTemplateOccurrenceMessage(label), [
         ...path,
         index,
-        'preset',
+        'definitionId',
       ])
     }
     seenPresets.add(preset)
@@ -572,7 +622,7 @@ function refineUniqueIds(
 }
 
 const MULTIATTACK_ATTACK_KINDS = new Set(['weapon', 'natural-weapon', 'attack'])
-const LEGENDARY_REFERENCE_KINDS = new Set(['weapon', 'natural-weapon', 'attack', 'save', 'special'])
+const LEGENDARY_REFERENCE_KINDS = new Set(['weapon', 'natural-weapon', 'attack', 'save', 'custom'])
 
 type ActionReferenceRow = {
   id?: string
@@ -884,7 +934,7 @@ function refinePublishedReactionTrigger(
   ctx: z.RefinementCtx,
 ): void {
   if (section !== 'reactions') return
-  if (action.kind !== 'special' && action.kind !== 'action-reference') return
+  if (action.kind !== 'custom' && action.kind !== 'action-reference') return
   if (action.trigger?.text?.trim()) return
   addCustomRefinementIssue(ctx, 'Trigger is required.', [...path, 'trigger'])
 }
@@ -908,21 +958,64 @@ function refinePublishedActionRows(
   }
 }
 
+type TraitSpellcastingDcSourcePath = {
+  dcSource: unknown
+  pathSuffix: (string | number)[]
+}
+
+function traitSpellcastingDcSourcePaths(
+  trait: Record<string, unknown>,
+): TraitSpellcastingDcSourcePath[] {
+  const paths: TraitSpellcastingDcSourcePath[] = []
+
+  if (trait.kind === 'save' && trait.resolution && typeof trait.resolution === 'object') {
+    const resolution = trait.resolution as { method?: { kind?: string; dcSource?: unknown } }
+    const method = resolution.method
+    if (method?.kind === 'saving-throw' && method.dcSource) {
+      paths.push({
+        dcSource: method.dcSource,
+        pathSuffix: ['resolution', 'method', 'dcSource'],
+      })
+    }
+  }
+
+  const presetMethod = trait.method
+  if (presetMethod && typeof presetMethod === 'object') {
+    const method = presetMethod as { kind?: string; dcSource?: unknown }
+    if (method.kind === 'saving-throw' && method.dcSource) {
+      paths.push({
+        dcSource: method.dcSource,
+        pathSuffix: ['method', 'dcSource'],
+      })
+    }
+  }
+
+  return paths
+}
+
 function refineTraitSpellcastingSources(
   body: MonsterBody,
   ctx: z.RefinementCtx,
   prefix: (string | number)[],
 ): void {
   body.traits.forEach((trait, index) => {
-    if (!('savingThrow' in trait) || !trait.savingThrow) return
-    const source = trait.savingThrow.dcSource
-    if (source.kind !== 'spellcasting' || source.castingAbility.kind !== 'shared') return
-    if (findSpellCastingSource(body, source.castingAbility.entryId)) return
-    addCustomRefinementIssue(
-      ctx,
-      'Shared spellcasting must use another spell entry that has its own ability.',
-      [...prefix, 'traits', index, 'savingThrow', 'dcSource', 'castingAbility', 'entryId'],
-    )
+    for (const { dcSource, pathSuffix } of traitSpellcastingDcSourcePaths(
+      trait as Record<string, unknown>,
+    )) {
+      if (!dcSource || typeof dcSource !== 'object') continue
+      const source = dcSource as {
+        kind?: string
+        reference?: { kind?: string; entryId?: string }
+      }
+      if (source.kind !== 'ability' || source.reference?.kind !== 'shared') continue
+      const entryId = source.reference.entryId
+      if (!entryId || findSpellCastingSource(body, entryId)) continue
+      addCustomRefinementIssue(
+        ctx,
+        'Shared spellcasting must use another spell entry that has its own ability.',
+        [...prefix, 'traits', index, ...pathSuffix, 'reference', 'entryId'],
+      )
+    }
   })
 }
 

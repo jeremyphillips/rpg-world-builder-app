@@ -1,22 +1,19 @@
-import { formatCreatureSizeList, joinInlineMetadata } from '@rpg/contracts'
+import type { CreatureSize } from '@rpg/contracts'
 
-import type { FormEmbeddedMasterDetailMapListItemContext } from '../../../lib/master-detail/use-embedded-master-detail-rows'
-import type { MasterDetailListMetaInput } from '../../../lib/master-detail/master-detail-row-title'
+import type { MonsterDefinedFormCaptionFacts } from '../../../lib/master-detail/master-detail-caption-facts'
 import type { MonsterDefinedFormDraft, MonsterFormsDraft } from './monster-forms-form-values'
 
-export function monsterDefinedFormListMeta(
+export function resolveMonsterDefinedFormCaptionFacts(
   forms: MonsterFormsDraft | undefined,
-  ctx: FormEmbeddedMasterDetailMapListItemContext,
-): MasterDetailListMetaInput {
-  const form = ctx.row as MonsterDefinedFormDraft | undefined
-  const designated = forms?.trueForm.kind === 'defined' && forms.trueForm.formId === form?.id
-  const sizeIds = form?.overrides?.sizes
-  const sizeLabel = sizeIds && sizeIds.length > 0 ? formatCreatureSizeList(sizeIds) : undefined
-
-  if (designated) {
-    const parts = ['True form', 'Base statistics', ...(sizeLabel ? [sizeLabel] : [])]
-    return { summary: joinInlineMetadata(parts) }
+  form: MonsterDefinedFormDraft | undefined,
+): MonsterDefinedFormCaptionFacts | undefined {
+  if (!form) return undefined
+  const designated = forms?.trueForm.kind === 'defined' && forms.trueForm.formId === form.id
+  const sizeIds = form.overrides?.sizes
+  const sizes = sizeIds && sizeIds.length > 0 ? (sizeIds as readonly CreatureSize[]) : undefined
+  if (!designated && !sizes) return undefined
+  return {
+    designatedTrueForm: designated,
+    ...(sizes ? { sizes } : {}),
   }
-  if (sizeLabel) return { summary: sizeLabel }
-  return {}
 }

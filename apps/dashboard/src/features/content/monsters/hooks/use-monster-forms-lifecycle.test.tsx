@@ -94,7 +94,7 @@ describe('useMonsterFormsLifecycle', () => {
             definedForms: [{ id: 'bear', name: 'Bear' }],
           },
           actions: [
-            { id: 'slam', kind: 'special', name: 'Slam', onlyInFormIds: ['profile'] },
+            { id: 'slam', kind: 'custom', name: 'Slam', onlyInFormIds: ['profile'] },
             {
               id: 'multi',
               kind: 'multiattack',
@@ -143,8 +143,8 @@ describe('useMonsterFormsLifecycle', () => {
             ],
           },
           actions: [
-            { id: 'rend', kind: 'special', name: 'Rend', onlyInFormIds: ['bear', 'hybrid'] },
-            { id: 'bite', kind: 'special', name: 'Bite', onlyInFormIds: ['bear'] },
+            { id: 'rend', kind: 'custom', name: 'Rend', onlyInFormIds: ['bear', 'hybrid'] },
+            { id: 'bite', kind: 'custom', name: 'Bite', onlyInFormIds: ['bear'] },
             {
               id: 'multi',
               kind: 'multiattack',

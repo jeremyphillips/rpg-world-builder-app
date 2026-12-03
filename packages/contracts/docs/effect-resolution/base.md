@@ -152,10 +152,28 @@ are not extra targets.
 Method determines allowed outcome results (`hit`/`miss`, `failed-save`/`successful-save`,
 `applied`). Outcomes reference effects by id with `full` | `half` application amounts.
 
+Saving-throw hosts (monster `save` actions, Death Burst, content traits with
+`kind: 'save'`) share the same outcome union: ordered `effect-reference` |
+`condition` | `note` rows, optional `repeatSave` on `failed-save`, and optional
+`failed-or-successful-save`. Host disposition table → [README § Saving-throw host dispositions](./README.md#saving-throw-host-dispositions).
+
+Publish validation for the shared envelope uses `resolutionValidationMessages`
+(`validation.resolution.*`) and `validation.resolutionTarget.*` for targeting
+requirements — catalogued in [domain-message-inventory.md](../domain-message-inventory.md).
+
 ## Atomic effects
 
 Damage, healing, and temporary hit points. Display copy is recipient-aware via
 [`deriveEffectRecipientFromResolution`](../../src/rpg/content/spell/resolution/effect-context.ts).
+
+### Effect library identity
+
+Effect `id` values are envelope-local (unique within one resolution’s
+`effects[]`). Catalog seeds and static templates use explicit semantic ids;
+every dynamically authored library row uses `nextResolutionEffectId`. Parse,
+hydrate, and normalize paths must not invent ids — draft damage rows require an
+explicit `id` like other effect kinds. Full policy table:
+[`spell/resolution/README.md`](../../src/rpg/content/spell/resolution/README.md#effect-library-identity).
 
 ## Selection policy
 

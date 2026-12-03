@@ -1,27 +1,27 @@
 import { describe, expect, it } from 'vitest'
 
-import type { FormEmbeddedMasterDetailMapListItemContext } from '../../../lib/master-detail/use-embedded-master-detail-rows'
-import { monsterDefinedFormListMeta } from './monster-defined-form-list-meta'
+import { projectMasterDetailCaption } from '../../../lib/master-detail/master-detail-item-meta'
+import { resolveMonsterDefinedFormCaptionFacts } from './monster-defined-form-list-meta'
 import type { MonsterDefinedFormDraft } from './monster-forms-form-values'
 
-function listCtx(row: MonsterDefinedFormDraft): FormEmbeddedMasterDetailMapListItemContext {
-  return {
-    row,
-    index: 0,
-    field: { id: 'forms-definedForms-0' },
-    entityCatalogLayer: undefined,
-    getRowIssueCount: () => 0,
-  }
+function listCaption(forms: undefined, form: MonsterDefinedFormDraft): string {
+  const facts = resolveMonsterDefinedFormCaptionFacts(forms, form)
+  return projectMasterDetailCaption({
+    provenance: 'system',
+    persistence: 'persisted',
+    captionContentKey: 'monster-defined-forms',
+    captionFacts: facts,
+  }).listCaption
 }
 
-describe('monsterDefinedFormListMeta size overrides', () => {
+describe('resolveMonsterDefinedFormCaptionFacts size overrides', () => {
   it('omits sizes from the list summary when overrides are empty', () => {
     const form: MonsterDefinedFormDraft = {
       id: 'wolf',
       name: 'Wolf',
       overrides: {},
     }
-    expect(monsterDefinedFormListMeta(undefined, listCtx(form))).toEqual({})
+    expect(listCaption(undefined, form)).toBe('')
   })
 
   it('shows formatted sizes when overrides.sizes is authored', () => {
@@ -30,8 +30,6 @@ describe('monsterDefinedFormListMeta size overrides', () => {
       name: 'Bear',
       overrides: { sizes: ['large', 'huge'] },
     }
-    expect(monsterDefinedFormListMeta(undefined, listCtx(form))).toEqual({
-      summary: 'Huge or Large',
-    })
+    expect(listCaption(undefined, form)).toBe('Huge or Large')
   })
 })

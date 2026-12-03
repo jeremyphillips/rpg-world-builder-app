@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 
-import { spellResolutionValidationMessages } from './validation-messages'
+import { resolutionValidationMessages } from './validation-messages'
 import type { ResolutionMethodOption, ResolutionSelectionState } from './selection-types'
 import type { ResolutionMethodKind, ResolutionSelectionMode } from '../../../vocab/resolution'
 
@@ -198,7 +198,7 @@ export function validateResolutionMethodCompatibility(
 
   addCustomRefinementIssue(
     ctx,
-    spellResolutionValidationMessages.methodIncompatibleWithSelectionMode({
+    resolutionValidationMessages.methodIncompatibleWithSelectionMode({
       compatibility,
       reasonCode,
       methodKind: resolution.method.kind,

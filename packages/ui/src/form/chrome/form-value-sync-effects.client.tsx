@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useFormContext, useWatch, type UseFormReturn } from 'react-hook-form'
 
 import { getArrayFieldMutators } from '../context/array-field-mutators.registry'
-import type { FormValueSync } from '../field-config'
+import { resolveFormValueSyncApplyResult, type FormValueSync } from '../field-config'
 import {
   flattenPatchToLeafSetValues,
   VALUE_SYNC_SET_VALUE_OPTIONS,
@@ -87,8 +87,21 @@ export function FormValueSyncEffects({ valueSyncs }: FormValueSyncEffectsProps) 
     let formValues = resolveFormValuesForSync(form)
     for (const sync of valueSyncs) {
       if (!sync.dependsOn.some((name) => changedKeys.includes(name))) continue
-      const patch = sync.apply(formValues, changedKeys)
-      if (!patch) continue
+      const applyResult = sync.apply(formValues, changedKeys)
+      if (!applyResult) continue
+      const { patch, clearPaths } = resolveFormValueSyncApplyResult(applyResult)
+      for (const path of clearPaths) {
+        form.unregister(path, { keepDefaultValue: false, keepDirty: false })
+        form.setValue(path, undefined, {
+          shouldDirty: true,
+          shouldTouch: true,
+          shouldValidate: true,
+        })
+      }
+      if (Object.keys(patch).length === 0) {
+        formValues = resolveFormValuesForSync(form)
+        continue
+      }
       for (const [key, value] of Object.entries(patch)) {
         applyValueSyncPatchEntry(form, key, value)
       }

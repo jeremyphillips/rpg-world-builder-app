@@ -52,7 +52,7 @@ describe('legendary actions', () => {
     expect(
       monsterLegendaryActionSchema.safeParse({
         id: 'note',
-        kind: 'special',
+        kind: 'custom',
         name: 'Deathly Teleport',
         description: '<p>The lich teleports.</p>',
       }).success,
@@ -76,11 +76,18 @@ describe('legendary actions', () => {
         kind: 'save',
         name: 'Disrupt Life',
         onceUntilNextTurn: true,
-        dcSource: { kind: 'ability', ability: 'con', proficient: true },
         resolution: {
           selectionMode: 'self',
           areaOfEffect: { shape: 'emanation', radius: { value: 20, unit: 'ft' } },
-          method: { kind: 'saving-throw', ability: 'con' },
+          method: {
+            kind: 'saving-throw',
+            ability: 'con',
+            dcSource: {
+              kind: 'ability',
+              reference: { kind: 'ability', ability: 'con' },
+              proficient: true,
+            },
+          },
           effects: [
             {
               id: 'damage',
@@ -331,7 +338,7 @@ describe('legendary actions', () => {
             [
               {
                 id: 'bite',
-                kind: 'special',
+                kind: 'custom',
                 name: 'Bite',
                 description: '<p>The creature bites.</p>',
               },

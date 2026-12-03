@@ -1,8 +1,9 @@
 import {
+  CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE,
+  CONTENT_CUSTOM_ACQUISITION_DESCRIPTION,
   formatSpellCastAtLevelName,
   getMonsterActionKindLabel,
   listDirectSpellCastingSources,
-  MONSTER_ACTION_KIND_ENTRIES,
   type ResolvedSpellCastingSource,
   type SpellCastingSections,
 } from '@rpg/contracts'
@@ -14,9 +15,9 @@ import {
   LEGENDARY_CAST_SPELL_DESCRIPTION,
   LEGENDARY_CAST_SPELL_DISABLED_NOTE,
   LEGENDARY_CAST_SPELL_LABEL,
-  LEGENDARY_CUSTOM_DESCRIPTION,
-  LEGENDARY_CUSTOM_LABEL,
   LEGENDARY_ACTION_CATEGORY_LABELS,
+  MONSTER_ACQUISITION_SAVE_DESCRIPTION,
+  MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
   MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL,
   LEGENDARY_REFERENCE_DISABLED_NOTE,
   LEGENDARY_SPELLCASTING_DEFAULT_NAME,
@@ -95,10 +96,7 @@ export function legendaryActionAcquisitionItems(
       id: LEGENDARY_ACQUISITION_OPTION_ID.reference,
       label: MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL,
       groupId: 'existing',
-      description: {
-        status: 'ready',
-        text: MONSTER_ACTION_KIND_ENTRIES['action-reference'].description,
-      },
+      description: { status: 'ready', text: MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION },
       availability: resolveAcquisitionAvailability({
         prerequisite:
           targets.length === 0 ? { message: LEGENDARY_REFERENCE_DISABLED_NOTE } : undefined,
@@ -127,14 +125,14 @@ export function legendaryActionAcquisitionItems(
       id: 'create:save',
       label: getMonsterActionKindLabel('save'),
       groupId: 'new',
-      description: { status: 'ready', text: MONSTER_ACTION_KIND_ENTRIES.save.description },
+      description: { status: 'ready', text: MONSTER_ACQUISITION_SAVE_DESCRIPTION },
       availability: { status: 'available' },
     },
     {
-      id: 'create:special',
-      label: LEGENDARY_CUSTOM_LABEL,
+      id: 'create:custom',
+      label: CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE,
       groupId: 'new',
-      description: { status: 'ready', text: LEGENDARY_CUSTOM_DESCRIPTION },
+      description: { status: 'ready', text: CONTENT_CUSTOM_ACQUISITION_DESCRIPTION },
       availability: { status: 'available' },
     },
   ]

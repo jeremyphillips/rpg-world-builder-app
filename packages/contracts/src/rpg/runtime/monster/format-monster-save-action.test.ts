@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { monsterActionSchema } from '../../content/monster/action/index'
 import { CONE_AREA } from '../../content/monster/test-fixtures'
+import { appendMonsterActionSupplementalText } from './monster-action-supplemental-prose'
+import {
+  BREATH_MECHANICAL_CLAUSE_MARKERS,
+  snapshotRegisteredBreathPresetFacing,
+} from '../../content/action/save-breath-verification-fixtures'
 import { formatMonsterSaveAction } from './format-monster-save-action'
 
 const scores = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }
@@ -12,7 +17,6 @@ describe('formatMonsterSaveAction target requirements', () => {
       id: 'trample',
       kind: 'save',
       name: 'Trample',
-      dcSource: { kind: 'ability', ability: 'str', proficient: true },
       resolution: {
         selectionMode: 'targets',
         target: {
@@ -21,7 +25,15 @@ describe('formatMonsterSaveAction target requirements', () => {
           proximity: { kind: 'distance', distance: { value: 5, unit: 'ft' } },
           requirements: [{ kind: 'condition', presence: 'has', ids: ['prone'] }],
         },
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: true,
+          },
+        },
         effects: [
           {
             id: 'damage',
@@ -55,6 +67,104 @@ describe('formatMonsterSaveAction target requirements', () => {
   })
 })
 
+describe('formatMonsterSaveAction save DC parity', () => {
+  const scores = { str: 16, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }
+
+  it('derives non-proficient ability DC without proficiency bonus', () => {
+    const parsed = monsterActionSchema.parse({
+      id: 'shove',
+      kind: 'save',
+      name: 'Shove',
+      resolution: {
+        selectionMode: 'targets',
+        target: { count: 1, kind: 'creature', proximity: { kind: 'reach' } },
+        method: {
+          kind: 'saving-throw',
+          ability: 'str',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: false,
+          },
+        },
+        effects: [
+          {
+            id: 'damage',
+            kind: 'damage',
+            roll: { dice: { count: 1, faces: 4 } },
+            damageType: 'bludgeoning',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'full' }],
+          },
+          {
+            result: 'successful-save',
+            effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'half' }],
+          },
+        ],
+      },
+    })
+    if (parsed.kind !== 'save') throw new Error('expected a save')
+    const formatted = formatMonsterSaveAction({
+      action: parsed,
+      name: 'Shove',
+      abilityScores: scores,
+      proficiencyBonus: undefined,
+    })
+    expect(formatted.body).toContain('Strength Saving Throw: DC 11,')
+  })
+
+  it('omits the DC number when proficiency is required but bonus is missing', () => {
+    const parsed = monsterActionSchema.parse({
+      id: 'breath',
+      kind: 'save',
+      name: 'Breath',
+      resolution: {
+        selectionMode: 'targets',
+        target: { count: 1, kind: 'creature', proximity: { kind: 'reach' } },
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: true,
+          },
+        },
+        effects: [
+          {
+            id: 'damage',
+            kind: 'damage',
+            roll: { dice: { count: 1, faces: 6 } },
+            damageType: 'fire',
+          },
+        ],
+        outcomes: [
+          {
+            result: 'failed-save',
+            effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'full' }],
+          },
+          {
+            result: 'successful-save',
+            effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'half' }],
+          },
+        ],
+      },
+    })
+    if (parsed.kind !== 'save') throw new Error('expected a save')
+    const formatted = formatMonsterSaveAction({
+      action: parsed,
+      name: 'Breath',
+      abilityScores: scores,
+      proficiencyBonus: undefined,
+    })
+    expect(formatted.body).toContain('Dexterity Saving Throw: DC —,')
+  })
+})
+
 describe('formatMonsterSaveAction save outcome extensions', () => {
   const scores = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }
 
@@ -63,11 +173,18 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       id: 'fire-breath',
       kind: 'save',
       name: 'Fire Breath',
-      dcSource: { kind: 'ability', ability: 'dex', proficient: true },
       resolution: {
         selectionMode: 'self',
         areaOfEffect: CONE_AREA,
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'dex' },
+            proficient: true,
+          },
+        },
         effects: [
           {
             id: 'damage',
@@ -105,11 +222,18 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       id: 'petrifying-breath',
       kind: 'save',
       name: 'Petrifying Breath',
-      dcSource: { kind: 'ability', ability: 'con', proficient: true },
       resolution: {
         selectionMode: 'self',
         areaOfEffect: { ...CONE_AREA, length: { value: 30, unit: 'ft' } },
-        method: { kind: 'saving-throw', ability: 'con' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'con' },
+            proficient: true,
+          },
+        },
         effects: [],
         outcomes: [
           {
@@ -152,11 +276,18 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       id: 'fire-breath-rider',
       kind: 'save',
       name: 'Fire Breath',
-      dcSource: { kind: 'ability', ability: 'dex', proficient: true },
       resolution: {
         selectionMode: 'self',
         areaOfEffect: CONE_AREA,
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'dex',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'dex' },
+            proficient: true,
+          },
+        },
         effects: [
           {
             id: 'damage',
@@ -202,7 +333,6 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       id: 'constrict',
       kind: 'save',
       name: 'Constrict',
-      dcSource: { kind: 'ability', ability: 'str', proficient: true },
       resolution: {
         selectionMode: 'targets',
         target: {
@@ -210,7 +340,15 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
           kind: 'creature',
           proximity: { kind: 'reach', distance: { value: 5, unit: 'ft' } },
         },
-        method: { kind: 'saving-throw', ability: 'str' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'str',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: true,
+          },
+        },
         effects: [
           {
             id: 'bludgeoning',
@@ -272,7 +410,6 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       id: 'bite',
       kind: 'save',
       name: 'Bite',
-      dcSource: { kind: 'ability', ability: 'str', proficient: true },
       resolution: {
         selectionMode: 'targets',
         target: {
@@ -280,7 +417,15 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
           kind: 'creature',
           proximity: { kind: 'reach' },
         },
-        method: { kind: 'saving-throw', ability: 'con' },
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: true,
+          },
+        },
         effects: [
           {
             id: 'piercing',
@@ -309,5 +454,70 @@ describe('formatMonsterSaveAction save outcome extensions', () => {
       proficiencyBonus: 2,
     })
     expect(formatted.body).not.toContain('Success:')
+  })
+})
+
+describe('formatMonsterSaveAction registered breath presets', () => {
+  const scores = { str: 10, dex: 10, con: 14, int: 10, wis: 10, cha: 10 }
+
+  it('formats steam breath with underwater failure-or-success note', () => {
+    const { action, mechanicalBody } = snapshotRegisteredBreathPresetFacing('steam-breath')
+    if (action.kind !== 'save') throw new Error('expected save')
+    const formatted = formatMonsterSaveAction({
+      action,
+      name: 'Steam Breath',
+      abilityScores: scores,
+      proficiencyBonus: 2,
+    })
+    expect(formatted.body).toBe(mechanicalBody)
+    expect(formatted.body).toContain('Failure or Success:')
+    expect(formatted.body).toContain("Being underwater doesn't grant Resistance")
+    expect(formatted.body).toContain('Half damage.')
+  })
+
+  it('formats blinding breath with turn-bound blinded condition', () => {
+    const { mechanicalBody } = snapshotRegisteredBreathPresetFacing('blinding-breath')
+    expect(mechanicalBody).toContain('Dexterity Saving Throw:')
+    expect(mechanicalBody).toContain('Blinded condition')
+    expect(mechanicalBody).not.toContain('Half damage')
+  })
+
+  it('formats registered petrifying breath with repeat-save replacement', () => {
+    const { mechanicalBody } = snapshotRegisteredBreathPresetFacing('petrifying-breath')
+    expect(mechanicalBody).toContain('30-foot Cone')
+    expect(mechanicalBody).toContain('Restrained condition')
+    expect(mechanicalBody).toContain('Petrified condition instead of the Restrained condition')
+  })
+
+  it('formats repulsion breath with prone condition and push note', () => {
+    const { mechanicalBody } = snapshotRegisteredBreathPresetFacing('repulsion-breath')
+    expect(mechanicalBody).toContain('Strength Saving Throw:')
+    expect(mechanicalBody).toContain('Prone condition')
+    expect(mechanicalBody).toContain('pushed up to 40 feet')
+  })
+
+  it('formats slowing breath riders as a failure note', () => {
+    const { mechanicalBody } = snapshotRegisteredBreathPresetFacing('slowing-breath')
+    expect(mechanicalBody).toContain("can't take Reactions")
+    expect(mechanicalBody).toContain('end of its next turn')
+  })
+
+  it('formats weakening breath with occupant clause and repeat-save note', () => {
+    const { mechanicalBody } = snapshotRegisteredBreathPresetFacing('weakening-breath')
+    expect(mechanicalBody).toContain("isn't currently affected by this breath")
+    expect(mechanicalBody).toContain('Disadvantage on Strength-based D20 Tests')
+    expect(mechanicalBody).toContain('After 1 minute, it succeeds automatically')
+  })
+
+  it('appends sleep breath wake rules without duplicating mechanical save sentences', () => {
+    const { mechanicalBody, action, supplementalText } =
+      snapshotRegisteredBreathPresetFacing('sleep-breath')
+    if (action.kind !== 'save') throw new Error('expected save action')
+    const combined = appendMonsterActionSupplementalText(mechanicalBody, action.description)
+    expect(combined).toContain('wake the target')
+    expect(combined.indexOf('First Failure:')).toBe(mechanicalBody.indexOf('First Failure:'))
+    for (const marker of BREATH_MECHANICAL_CLAUSE_MARKERS) {
+      expect(supplementalText).not.toContain(marker)
+    }
   })
 })

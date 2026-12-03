@@ -4,7 +4,8 @@ import {
   resolveEffectiveCampaignAccess,
   resolveEffectiveSpeciesTraitAccess,
 } from '../../../../content/lib/campaign-access'
-import { resolveTraitName } from '../../../../content/lib/grants/trait-display'
+import { resolveTraitDisplayName } from '../../../../content/lib/grants/trait-display'
+import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
 import type { ContentTrait } from '../../../../content/lib/grants'
 import type { Species } from '../../../../content/species'
 import { isContentPlayableFor } from '../../../campaign/content-resolution-policy'
@@ -21,7 +22,7 @@ function traitGrantChoiceSets(
   traitKey: string,
   ownerKind: Extract<ChoiceSetOwnerKind, 'species' | 'heritage'>,
 ): ChoiceSet[] {
-  const traitName = resolveTraitName(trait)
+  const traitName = resolvedDisplayNameName(resolveTraitDisplayName(trait))
 
   return unlockedGrantChoiceSets(
     trait,

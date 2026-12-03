@@ -142,6 +142,16 @@ export type MonsterBaseExperienceInput = {
   experiencePointsOverride?: number
 }
 
+export function proficiencyBonusForChallengeRating(rating: ChallengeRating): number
+export function proficiencyBonusForChallengeRating(rating: unknown): number | undefined
+export function proficiencyBonusForChallengeRating(rating: unknown): number | undefined {
+  if (typeof rating !== 'string') {
+    return undefined
+  }
+  const mechanics = CHALLENGE_RATING_MECHANICS[rating as ChallengeRating]
+  return mechanics?.proficiencyBonus
+}
+
 /** Normal XP reward for a monster — table XP unless `experiencePointsOverride` is set. */
 export function resolveMonsterBaseExperiencePoints(input: MonsterBaseExperienceInput): number {
   const derived = CHALLENGE_RATING_MECHANICS[input.challengeRating].xp

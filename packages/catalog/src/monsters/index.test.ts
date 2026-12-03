@@ -21,8 +21,8 @@ import {
   multiattackStepReferencedActionIds,
   resolveCreatureTraitGrants,
   resolveMonsterActionIdentity,
-  renderTraitFacingBodyHtml,
-  resolveTraitFacingParts,
+  renderTraitFacingBlocksHtml,
+  resolveTraitFacing,
   systemDefaultArmorClassRules,
   type ContentTrait,
   type CreatureTraitRow,
@@ -86,8 +86,8 @@ describe('SRD 5.2.1 monster seed', () => {
     expect(swarm?.actions).toEqual([])
     expect(swarm?.traits).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ id: 'swarm', preset: 'swarm', noun: 'insect' }),
-        expect.objectContaining({ id: 'spider-climb', preset: 'spider-climb' }),
+        expect.objectContaining({ id: 'swarm', definitionId: 'swarm', noun: 'insect' }),
+        expect.objectContaining({ id: 'spider-climb', definitionId: 'spider-climb' }),
       ]),
     )
 
@@ -113,20 +113,22 @@ describe('SRD 5.2.1 monster seed', () => {
 
     const swarmTrait = swarm!.traits.find((row) => row.id === 'swarm')
     const spiderClimbTrait = swarm!.traits.find((row) => row.id === 'spider-climb')
-    expect(swarmTrait && 'preset' in swarmTrait && swarmTrait.preset === 'swarm').toBe(true)
+    expect(swarmTrait && 'definitionId' in swarmTrait && swarmTrait.definitionId === 'swarm').toBe(
+      true,
+    )
     expect(
       spiderClimbTrait &&
-        'preset' in spiderClimbTrait &&
-        spiderClimbTrait.preset === 'spider-climb',
+        'definitionId' in spiderClimbTrait &&
+        spiderClimbTrait.definitionId === 'spider-climb',
     ).toBe(true)
 
     const swarmSentence = formatCreatureTrait({
       subject,
-      trait: { preset: 'swarm', noun: 'insect' },
+      trait: { definitionId: 'swarm', noun: 'insect' },
     })?.sentence
     const spiderClimbSentence = formatMonsterPresetTrait(
       subject,
-      spiderClimbTrait as { id: string; preset: 'spider-climb' },
+      spiderClimbTrait as { id: string; definitionId: 'spider-climb' },
       movementContext,
     )?.sentence
 
@@ -139,7 +141,7 @@ describe('SRD 5.2.1 monster seed', () => {
 
     const spiderClimbReplay = formatMonsterPresetTrait(
       subject,
-      spiderClimbTrait as { id: string; preset: 'spider-climb' },
+      spiderClimbTrait as { id: string; definitionId: 'spider-climb' },
       movementContext,
     )?.sentence
     expect(spiderClimbReplay).toBe(spiderClimbSentence)
@@ -158,6 +160,8 @@ describe('SRD 5.2.1 monster seed', () => {
         id: 'light-sensitivity',
         kind: 'template',
         templateId: 'light-sensitivity',
+        familyId: 'light-sensitivity',
+        recognizedPresetId: 'sunlight-sensitivity',
       }),
     ])
     expect(hound?.traits).toEqual([
@@ -206,10 +210,14 @@ describe('SRD 5.2.1 monster seed', () => {
       subject: 'this creature',
       lairEnabled: false,
     }
-    const koboldTraitBody = (index: number) =>
-      renderTraitFacingBodyHtml(
-        resolveTraitFacingParts(monsterTraitAsContentTrait(koboldTraits[index]!), monsterTraitHost),
+    const koboldTraitBody = (index: number) => {
+      const facing = resolveTraitFacing(
+        monsterTraitAsContentTrait(koboldTraits[index]!),
+        monsterTraitHost,
       )
+      if (facing.status !== 'ready') return undefined
+      return renderTraitFacingBlocksHtml(facing.document.blocks)
+    }
     expect(koboldTraitBody(0)).toContain('This creature has Advantage')
     expect(koboldTraitBody(1)).toContain('This creature has Disadvantage')
     const grants = resolveCreatureTraitGrants(
@@ -316,7 +324,7 @@ describe('SRD 5.2.1 monster seed', () => {
     const mage = monsters.find((monster) => monster.slug === 'mage')
     const hound = monsters.find((monster) => monster.slug === 'hell-hound')
     expect(
-      knight?.actions.find((action) => action.id === 'parry' || action.kind === 'special'),
+      knight?.actions.find((action) => action.id === 'parry' || action.kind === 'custom'),
     ).toBeUndefined()
     const parry = knight?.reactions.find((action) => action.id === 'parry')
     expect(parry).toMatchObject({ kind: 'parry', acBonus: 2 })
@@ -500,7 +508,12 @@ describe('SRD 5.2.1 monster seed', () => {
           name: disruptName,
           abilityScores: lich.abilityScores,
           proficiencyBonus: CHALLENGE_RATING_MECHANICS[lich.challengeRating].proficiencyBonus,
-          spellcastingAbilityScore: lich.abilityScores.int,
+          spellcastingSections: {
+            actions: lich.actions,
+            bonusActions: lich.bonusActions,
+            reactions: lich.reactions,
+            legendaryActions: lich.legendaryActions,
+          },
         })
         expect(disruptSave.body).toBe(
           "Constitution Saving Throw: DC 20, each creature that isn't an Undead in a 20-foot Emanation. Failure: 31 (9d6) Necrotic damage. Success: Half damage.",

@@ -18,11 +18,11 @@ export const monsterReactionDraftSchema =
 type ReactionTrigger = { trigger?: { text: string } }
 
 export type MonsterReaction =
-  | (Extract<MonsterAction, { kind: 'spell' | 'special' }> & ReactionTrigger)
+  | (Extract<MonsterAction, { kind: 'spell' | 'custom' }> & ReactionTrigger)
   | z.infer<typeof publishedReactionReferenceSchema>
   | z.infer<typeof publishedParrySchema>
 export type MonsterReactionDraft =
-  | (Extract<MonsterActionDraft, { kind: 'spell' | 'special' }> & ReactionTrigger)
+  | (Extract<MonsterActionDraft, { kind: 'spell' | 'custom' }> & ReactionTrigger)
   | z.infer<typeof draftReactionReferenceSchema>
   | z.infer<typeof draftParrySchema>
 /** Authoring input before parse defaults; use on monster form reaction rows. */

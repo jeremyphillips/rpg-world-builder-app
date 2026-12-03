@@ -12,7 +12,10 @@ import { Form } from '../../form/shells/form.client'
 import { launchHeadlessChromium } from '../../test-utils/launch-headless-chromium.lib'
 import { ChipsField } from './chips-field.client'
 import { ChooseCountFieldShell } from './choose-count-field-shell.client'
-import { fieldHintTypographyVariants, fieldLabelVariants } from './field.variants'
+import { Field, FieldSupportingText } from './field.client'
+import { FIELD_PRESENTATION_SIZE_ATTR } from './field-presentation.lib'
+import { resolveFieldControlSizeClass } from './field-control.styles'
+import { fieldLabelVariants } from './field.variants'
 import { TextField } from './text-field'
 import { FieldRow } from './field-row'
 import { FieldRowAnatomyProvider } from './field-row-anatomy.context'
@@ -38,7 +41,11 @@ function expectGroupName(
   const label = document.getElementById(labelId!)
   expect(label?.tagName).toBe('SPAN')
   expect(label?.closest('legend')).toBeNull()
-  expect(label).toHaveClass(...fieldLabelVariants({ size }).split(/\s+/))
+  const labelClasses = fieldLabelVariants({ copy: true }).split(/\s+/)
+  expect(label).toHaveClass(...labelClasses)
+  expect(label).toHaveClass('ui-field-label')
+  expect(label).not.toHaveClass('text-style-field-label')
+  expect(label).toHaveAttribute('data-field-presentation-size', size)
   if (visibility === 'srOnly') expect(label).toHaveClass('sr-only')
   else expect(label).not.toHaveClass('sr-only')
   return label
@@ -140,8 +147,8 @@ function loadTailwindNode(): TailwindNode {
   return createRequire(vitePackage)('@tailwindcss/node') as TailwindNode
 }
 
-const labelMd = fieldLabelVariants({ size: 'md' })
-const labelSm = fieldLabelVariants({ size: 'sm' })
+const labelBase = fieldLabelVariants()
+const labelCopy = fieldLabelVariants({ copy: true })
 
 describe('field label computed type', () => {
   let browser: Browser
@@ -156,10 +163,10 @@ describe('field label computed type', () => {
       onDependency() {},
     })
     css = compiler.build([
-      ...labelMd.split(/\s+/),
-      ...labelSm.split(/\s+/),
-      'text-style-field-label-md',
-      'text-style-field-label-sm',
+      ...labelBase.split(/\s+/),
+      ...labelCopy.split(/\s+/),
+      'ui-field-label',
+      'ui-field-label--copy',
     ])
     browser = await launchHeadlessChromium()
   }, 180_000)
@@ -172,10 +179,10 @@ describe('field label computed type', () => {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html>
       <body>
-        <span id="radio-md" class="${labelMd}">Form availability</span>
-        <span id="chips-md" class="${labelMd}">Forms</span>
-        <span id="radio-sm" class="${labelSm}">Form availability</span>
-        <span id="chips-sm" class="${labelSm}">Forms</span>
+        <span id="radio-md" data-field-presentation-size="md" class="${labelCopy}">Form availability</span>
+        <span id="chips-md" data-field-presentation-size="md" class="${labelCopy}">Forms</span>
+        <span id="radio-sm" data-field-presentation-size="sm" class="${labelCopy}">Form availability</span>
+        <span id="chips-sm" data-field-presentation-size="sm" class="${labelCopy}">Forms</span>
         <legend id="ua-legend">Forms</legend>
       </body>`)
     await page.addStyleTag({ content: css })
@@ -189,6 +196,7 @@ describe('field label computed type', () => {
           fontWeight: style.fontWeight,
           lineHeight: style.lineHeight,
           color: style.color,
+          display: style.display,
         }
       }
       return {
@@ -204,12 +212,14 @@ describe('field label computed type', () => {
     expect(type.chipsMd).toEqual(type.radioMd)
     expect(type.chipsSm).toEqual(type.radioSm)
     expect(type.chipsMd.fontSize).not.toBe(type.chipsSm.fontSize)
+    expect(type.chipsMd.fontWeight).toBe('600')
+    expect(type.chipsSm.fontWeight).toBe('600')
     expect(type.chipsMd.fontWeight).not.toBe(type.legend.fontWeight)
+    expect(type.chipsMd.display).toBe('inline')
   })
 })
 
-const hintMd = fieldHintTypographyVariants({ size: 'md' })
-const hintSm = fieldHintTypographyVariants({ size: 'sm' })
+const hintBlockClass = 'ui-field-hint'
 
 describe('field hint computed type', () => {
   let browser: Browser
@@ -223,13 +233,7 @@ describe('field hint computed type', () => {
       from: globalsPath,
       onDependency() {},
     })
-    css = compiler.build([
-      ...hintMd.split(/\s+/),
-      ...hintSm.split(/\s+/),
-      'text-style-field-hint',
-      'text-style-field-hint-compact',
-      'text-style-caption',
-    ])
+    css = compiler.build([hintBlockClass, 'ui-field-summary', 'text-style-caption'])
     browser = await launchHeadlessChromium()
   }, 180_000)
 
@@ -253,7 +257,7 @@ describe('field hint computed type', () => {
 
     const hint = screen.getByText('Choose which forms can use this action.')
     expect(hint.tagName).toBe('P')
-    expect(hint).toHaveClass('text-style-field-hint')
+    expect(hint).toHaveClass('ui-field-hint')
     expect(hint).not.toHaveClass('text-style-caption')
 
     const group = screen.getByRole('radiogroup', { name: 'Available in' })
@@ -262,9 +266,9 @@ describe('field hint computed type', () => {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html>
       <body>
-        <span id="hint-md" class="${hintMd}">Field hint</span>
+        <span id="hint-md" data-field-presentation-size="md" class="${hintBlockClass}">Field hint</span>
         <span id="caption" class="text-style-caption">Caption</span>
-        <span id="hint-sm" class="${hintSm}">Compact hint</span>
+        <span id="hint-sm" data-field-presentation-size="sm" class="${hintBlockClass}">Compact hint</span>
       </body>`)
     await page.addStyleTag({ content: css })
 
@@ -286,11 +290,6 @@ describe('field hint computed type', () => {
     expect(type.hintSm.fontSize).not.toBe(type.hintMd.fontSize)
   })
 
-  it('keeps sm field hints compact when controlSize is lg', () => {
-    render(<TextField id="name" label="Name" size="sm" controlSize="lg" hint="Helper." />)
-    expect(screen.getByText('Helper.')).toHaveClass('text-style-field-hint-compact')
-  })
-
   it('uses md field-hint on vertical radio groups', () => {
     render(
       <RadioGroupField
@@ -303,6 +302,256 @@ describe('field hint computed type', () => {
         ]}
       />,
     )
-    expect(screen.getByText('Profile guidance.')).toHaveClass('text-style-field-hint')
+    expect(screen.getByText('Profile guidance.')).toHaveClass('ui-field-hint')
+  })
+})
+
+const summaryBlockClass = 'ui-field-summary'
+describe('field summary computed type', () => {
+  let browser: Browser
+  let css: string
+
+  beforeAll(async () => {
+    const tailwind = loadTailwindNode()
+    const globalsPath = join(here, '../../styles/globals.css')
+    const compiler = await tailwind.compile(readFileSync(globalsPath, 'utf8'), {
+      base: dirname(globalsPath),
+      from: globalsPath,
+      onDependency() {},
+    })
+    css = compiler.build([...labelCopy.split(/\s+/), summaryBlockClass, hintBlockClass])
+    browser = await launchHeadlessChromium()
+  }, 180_000)
+
+  afterAll(async () => {
+    await browser?.close()
+  })
+
+  it('matches label md size with normal weight and differs from hint md', async () => {
+    const page = await browser.newPage()
+    await page.setContent(`<!doctype html>
+      <body>
+        <span id="label-md" data-field-presentation-size="md" class="${labelCopy}">Label</span>
+        <span id="supporting-md" data-field-presentation-size="md" class="${summaryBlockClass}">Supporting</span>
+        <span id="hint-md" data-field-presentation-size="md" class="${hintBlockClass}">Hint</span>
+      </body>`)
+    await page.addStyleTag({ content: css })
+
+    const type = await page.evaluate(() => {
+      const read = (id: string) => {
+        const style = getComputedStyle(document.getElementById(id)!)
+        return {
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+          lineHeight: style.lineHeight,
+        }
+      }
+      return {
+        labelMd: read('label-md'),
+        supportingMd: read('supporting-md'),
+        hintMd: read('hint-md'),
+      }
+    })
+    await page.close()
+
+    expect(type.supportingMd.fontSize).toBe(type.labelMd.fontSize)
+    expect(type.supportingMd.fontWeight).toBe('400')
+    expect(type.labelMd.fontWeight).not.toBe(type.supportingMd.fontWeight)
+    expect(type.supportingMd.fontSize).not.toBe(type.hintMd.fontSize)
+  })
+
+  it('matches label sm size with normal weight', async () => {
+    const page = await browser.newPage()
+    await page.setContent(`<!doctype html>
+      <body>
+        <span id="label-sm" data-field-presentation-size="sm" class="${labelCopy}">Label</span>
+        <span id="supporting-sm" data-field-presentation-size="sm" class="${summaryBlockClass}">Supporting</span>
+      </body>`)
+    await page.addStyleTag({ content: css })
+
+    const type = await page.evaluate(() => {
+      const read = (id: string) => {
+        const style = getComputedStyle(document.getElementById(id)!)
+        return {
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+        }
+      }
+      return {
+        labelSm: read('label-sm'),
+        supportingSm: read('supporting-sm'),
+      }
+    })
+    await page.close()
+
+    expect(type.supportingSm.fontSize).toBe(type.labelSm.fontSize)
+    expect(type.supportingSm.fontWeight).toBe('400')
+  })
+
+  it('renders FieldSupportingText with compact and standard utilities', () => {
+    const { rerender } = render(
+      <FieldSupportingText id="summary-sm" size="sm">
+        Compact summary
+      </FieldSupportingText>,
+    )
+    expect(screen.getByText('Compact summary')).toHaveClass('ui-field-summary')
+    expect(screen.getByText('Compact summary')).toHaveAttribute(
+      'data-field-presentation-size',
+      'sm',
+    )
+
+    rerender(
+      <FieldSupportingText id="summary-md" size="md">
+        Standard summary
+      </FieldSupportingText>,
+    )
+    expect(screen.getByText('Standard summary')).toHaveClass('ui-field-summary')
+    expect(screen.getByText('Standard summary')).toHaveAttribute(
+      'data-field-presentation-size',
+      'md',
+    )
+  })
+})
+
+describe('presentation size inheritance', () => {
+  it('publishes data-field-presentation-size on Field.Root', () => {
+    render(
+      <Field.Root size="sm" name="demo">
+        <Field.Label>Label</Field.Label>
+      </Field.Root>,
+    )
+    const root = screen.getByText('Label').closest(`[${FIELD_PRESENTATION_SIZE_ATTR}]`)
+    expect(root).toHaveAttribute(FIELD_PRESENTATION_SIZE_ATTR, 'sm')
+  })
+
+  it('Field.Label uses host-sized label stack without text-style utilities', () => {
+    render(
+      <Field.Root size="md" name="demo">
+        <Field.Label>Label</Field.Label>
+      </Field.Root>,
+    )
+    const label = screen.getByText('Label')
+    expect(label).toHaveClass('ui-field-label')
+    expect(label).not.toHaveClass('text-style-field-label')
+    expect(label).not.toHaveClass('text-style-field-label--md')
+    expect(label.className).toBe(fieldLabelVariants())
+  })
+
+  it('Field.Hint uses ui-field-hint without text-style utilities under host', () => {
+    render(
+      <Field.Root size="md" hint="Helper copy." name="demo">
+        <Field.Label>Label</Field.Label>
+        <Field.Hint />
+      </Field.Root>,
+    )
+    const hint = screen.getByText('Helper copy.')
+    expect(hint).toHaveClass('ui-field-hint')
+    expect(hint).not.toHaveClass('text-style-field-hint')
+  })
+
+  it('nested roots isolate presentation size per host', () => {
+    render(
+      <Field.Root size="sm" name="outer">
+        <Field.Label>Outer</Field.Label>
+        <Field.Root size="lg" name="inner">
+          <Field.Label>Inner</Field.Label>
+        </Field.Root>
+      </Field.Root>,
+    )
+    const outer = screen.getByText('Outer').closest(`[${FIELD_PRESENTATION_SIZE_ATTR}="sm"]`)
+    const inner = screen.getByText('Inner').closest(`[${FIELD_PRESENTATION_SIZE_ATTR}="lg"]`)
+    expect(outer).toBeTruthy()
+    expect(inner).toBeTruthy()
+    expect(outer).not.toEqual(inner)
+  })
+
+  it('keeps presentation size on label when controlSize differs', () => {
+    render(<TextField id="name" label="Name" size="sm" controlSize="lg" hint="Helper." />)
+    const root = screen.getByText('Name').closest(`[${FIELD_PRESENTATION_SIZE_ATTR}="sm"]`)
+    expect(root).toBeTruthy()
+    const control = document.getElementById('name')
+    expect(control).toHaveClass(resolveFieldControlSizeClass('lg'))
+    const hint = screen.getByText('Helper.')
+    expect(hint).toHaveClass('ui-field-hint')
+    expect(hint).not.toHaveClass('text-style-field-hint--sm')
+  })
+})
+
+describe('presentation size inheritance computed', () => {
+  let browser: Browser
+  let css: string
+
+  beforeAll(async () => {
+    const tailwind = loadTailwindNode()
+    const globalsPath = join(here, '../../styles/globals.css')
+    const compiler = await tailwind.compile(readFileSync(globalsPath, 'utf8'), {
+      base: dirname(globalsPath),
+      from: globalsPath,
+      onDependency() {},
+    })
+    css = compiler.build([
+      'ui-field-label',
+      'ui-field-hint',
+      'ui-field-label--copy',
+      'data-field-presentation-size',
+    ])
+    browser = await launchHeadlessChromium()
+  }, 180_000)
+
+  afterAll(async () => {
+    await browser?.close()
+  })
+
+  it('inherits label and hint font-size from host attribute without child size classes', async () => {
+    const page = await browser.newPage()
+    await page.setContent(`<!doctype html>
+      <body>
+        <div data-field-presentation-size="sm">
+          <label id="label" class="ui-field-label">Sm</label>
+          <p id="hint" class="ui-field-hint">Hint</p>
+        </div>
+        <div data-field-presentation-size="md">
+          <label id="label-md" class="ui-field-label">Md</label>
+        </div>
+        <span data-field-presentation-size="sm" id="detached" class="ui-field-label ui-field-label--copy">Detached</span>
+      </body>`)
+    await page.addStyleTag({ content: css })
+
+    const sizes = await page.evaluate(() => {
+      const read = (id: string) => getComputedStyle(document.getElementById(id)!).fontSize
+      return {
+        labelSm: read('label'),
+        hintSm: read('hint'),
+        labelMd: read('label-md'),
+        detachedSm: read('detached'),
+      }
+    })
+    await page.close()
+
+    expect(sizes.labelSm).toBe(sizes.detachedSm)
+    expect(sizes.labelSm).not.toBe(sizes.labelMd)
+    expect(sizes.hintSm).not.toBe(sizes.labelMd)
+  })
+
+  it('nested hosts reset vars for inner label', async () => {
+    const page = await browser.newPage()
+    await page.setContent(`<!doctype html>
+      <body>
+        <div data-field-presentation-size="sm">
+          <label id="outer" class="ui-field-label">Outer</label>
+          <div data-field-presentation-size="lg">
+            <label id="inner" class="ui-field-label">Inner</label>
+          </div>
+        </div>
+      </body>`)
+    await page.addStyleTag({ content: css })
+
+    const sizes = await page.evaluate(() => ({
+      outer: getComputedStyle(document.getElementById('outer')!).fontSize,
+      inner: getComputedStyle(document.getElementById('inner')!).fontSize,
+    }))
+    await page.close()
+
+    expect(sizes.outer).not.toBe(sizes.inner)
   })
 })

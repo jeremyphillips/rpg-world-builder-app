@@ -36,6 +36,7 @@ describe('ClassFeatureAddMenu', () => {
           features: [subclassChoiceRow],
           onAddRows: vi.fn(),
         })}
+        noun={{ singular: 'feature', plural: 'features' }}
         triggerPresentation="addIcon"
       />,
     )

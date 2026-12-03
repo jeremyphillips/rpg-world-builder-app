@@ -1,10 +1,5 @@
-import type { SpellAtomicEffectKind } from '@rpg/contracts'
+import { nextResolutionEffectId, type SpellAtomicEffectKind } from '@rpg/contracts'
 import type { ArrayAddActionConfig } from '@rpg/ui/form'
-import {
-  RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
-  RESOLUTION_PRIMARY_HEALING_EFFECT_ID,
-  RESOLUTION_PRIMARY_TEMPORARY_HIT_POINTS_EFFECT_ID,
-} from '@rpg/contracts'
 
 import { buildEffectArrayAddMenu } from '../../../lib/effects/effect-add-menu.lib'
 
@@ -16,20 +11,21 @@ export const RESOLUTION_EFFECT_KINDS = [
 
 export type ResolutionEffectKind = (typeof RESOLUTION_EFFECT_KINDS)[number]
 
-const PRIMARY_EFFECT_ID_BY_KIND: Record<ResolutionEffectKind, string> = {
-  damage: RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
-  healing: RESOLUTION_PRIMARY_HEALING_EFFECT_ID,
-  'temporary-hit-points': RESOLUTION_PRIMARY_TEMPORARY_HIT_POINTS_EFFECT_ID,
-}
-
-function createEffectId(): string {
-  return crypto.randomUUID()
+function resolutionLibraryIdsFromRows(rows: unknown[]): readonly string[] {
+  const ids: string[] = []
+  for (const row of rows) {
+    if (typeof row !== 'object' || row === null) continue
+    const id = Reflect.get(row, 'id')
+    if (typeof id === 'string' && id.length > 0) ids.push(id)
+  }
+  return ids
 }
 
 export function createResolutionEffectAppendDefaults(
   kind: ResolutionEffectKind,
+  existingIds: readonly string[] = [],
 ): Record<string, unknown> {
-  const id = createEffectId()
+  const id = nextResolutionEffectId(existingIds)
 
   switch (kind) {
     case 'damage':
@@ -64,13 +60,16 @@ export type ResolutionEffectArrayAddMenuConfig = NonNullable<ArrayAddActionConfi
 export function buildResolutionEffectArrayAddMenu(): ResolutionEffectArrayAddMenuConfig {
   const baseMenu = buildEffectArrayAddMenu(RESOLUTION_EFFECT_KINDS)
 
+  const mapItems = (existingIds: readonly string[]): ResolutionEffectArrayAddMenuConfig['items'] =>
+    baseMenu.items.map((item) => ({
+      ...item,
+      appendDefaults: () =>
+        createResolutionEffectAppendDefaults(item.id as ResolutionEffectKind, existingIds),
+    }))
+
   return {
     ...baseMenu,
-    items: baseMenu.items.map((item) => ({
-      ...item,
-      appendDefaults: () => createResolutionEffectAppendDefaults(item.id as ResolutionEffectKind),
-    })),
+    items: mapItems([]),
+    resolveItems: (_watched, rows) => mapItems(resolutionLibraryIdsFromRows(rows)),
   }
 }
-
-export { PRIMARY_EFFECT_ID_BY_KIND }

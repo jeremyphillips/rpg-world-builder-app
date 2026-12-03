@@ -94,15 +94,23 @@ describe('CampaignAvailabilityField', () => {
       />,
     )
 
-    expect(screen.getByText('Campaign availability').closest('span,legend,h3')).toHaveClass(
-      'text-style-field-label-sm',
+    expect(screen.getByText('Campaign availability')).toHaveClass(
+      'ui-field-label',
+      'ui-field-label--copy',
+    )
+    expect(screen.getByText('Campaign availability')).toHaveAttribute(
+      'data-field-presentation-size',
+      'sm',
     )
 
     await expandInlineAvailability(user)
 
     expect(screen.getByText('Available in this campaign').closest('label')).toHaveClass(
-      'text-style-field-label-sm',
+      'ui-field-label',
     )
+    expect(
+      screen.getByText('Available in this campaign').closest('[data-field-presentation-size]'),
+    ).toHaveAttribute('data-field-presentation-size', 'sm')
     expect(screen.getByRole('combobox', { name: 'Player access' })).toHaveClass(
       'ui-field-control--sm',
     )

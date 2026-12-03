@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest'
+import '../../mechanical-definition-registrations'
+import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
 
 import { contentTraitSchema } from '../../lib/grants/grants'
+import { renderTraitFacingBlocksHtml, resolveTraitFacing } from '../../lib/grants/trait-display'
+import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
 import {
-  renderTraitFacingBodyHtml,
-  resolveTraitFacingParts,
-  resolveTraitName,
-} from '../../lib/grants/trait-display'
-import { defineSenseTemplate } from './sense-templates'
+  defineSenseTemplate,
+  SENSE_CREATURE_TRAIT_TEMPLATE_ENTRIES,
+  SPECIES_ONLY_SENSE_TEMPLATE_HOSTS,
+} from './sense-templates'
+import { SENSES_ACQUISITION_NAVIGATION_GROUP } from './senses-navigation-group'
+import { getRegisteredMechanicalDefinition } from '../../preset-family/mechanical-definition-registry'
 import {
   CREATURE_TRAIT_TEMPLATE_ENTRIES,
   CREATURE_TRAIT_TEMPLATE_IDS,
@@ -38,6 +43,37 @@ describe('creature trait templates', () => {
     )
     expect(listCreatureTraitTemplatesForRuleset('other-ruleset', 'monster')).toEqual([])
     expect(CREATURE_TRAIT_TEMPLATE_IDS).toHaveLength(8)
+  })
+
+  it('separates sense navigation grouping from template host eligibility', () => {
+    expect(SENSES_ACQUISITION_NAVIGATION_GROUP).toEqual({
+      id: 'senses',
+      label: 'Senses',
+      members: Object.keys(SENSE_CREATURE_TRAIT_TEMPLATE_ENTRIES),
+    })
+    expect(SENSES_ACQUISITION_NAVIGATION_GROUP).not.toHaveProperty('hosts')
+
+    for (const senseTemplateId of SENSES_ACQUISITION_NAVIGATION_GROUP.members) {
+      const entry = CREATURE_TRAIT_TEMPLATE_ENTRIES[senseTemplateId]
+      expect(entry.hosts).toEqual(SPECIES_ONLY_SENSE_TEMPLATE_HOSTS)
+      expect(isCreatureTraitTemplateEligibleForHost(senseTemplateId, 'species')).toBe(true)
+      expect(isCreatureTraitTemplateEligibleForHost(senseTemplateId, 'monster')).toBe(false)
+    }
+  })
+
+  it('does not carry acquisitionGroup on registry template entries', () => {
+    for (const templateId of CREATURE_TRAIT_TEMPLATE_IDS) {
+      const entry = CREATURE_TRAIT_TEMPLATE_ENTRIES[templateId]
+      expect(entry).not.toHaveProperty('acquisitionGroup')
+    }
+  })
+
+  it('aligns light sensitivity mechanical definition hosts with the published template', () => {
+    const templateHosts = CREATURE_TRAIT_TEMPLATE_ENTRIES['light-sensitivity'].hosts
+    expect(templateHosts).toEqual(['species', 'monster'])
+    expect(getRegisteredMechanicalDefinition('creature-trait', 'light-sensitivity')?.hosts).toEqual(
+      templateHosts,
+    )
   })
 
   it('declares explicit hosts on every registry entry', () => {
@@ -76,17 +112,18 @@ describe('creature trait templates', () => {
   })
 
   it('decorates legendary resistance list titles from configured uses', () => {
-    const template = getCreatureTraitTemplate('legendary-resistance')
-    expect(template?.formatName?.({ uses: { normal: 3 } })).toBe('Legendary Resistance')
     const trait = contentTraitSchema.parse({
       kind: 'template',
       id: 'legendary-resistance',
       templateId: 'legendary-resistance',
       config: { uses: { normal: 3 } },
     })
-    expect(resolveTraitName(trait)).toBe('Legendary Resistance (3/Day)')
-    const parts = resolveTraitFacingParts(trait, { host: 'species' })
-    expect(renderTraitFacingBodyHtml(parts)).toContain(
+    expect(resolvedDisplayNameName(resolveTraitDisplayName(trait))).toBe('Legendary Resistance')
+    const facing = resolveTraitFacing(trait, { host: 'species' })
+    expect(facing.status).toBe('ready')
+    if (facing.status !== 'ready') return
+    expect(facing.document.heading).toBe('Legendary Resistance (3/Day)')
+    expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toContain(
       'If you fail a saving throw, you can choose to succeed instead.',
     )
   })
@@ -110,7 +147,21 @@ describe('creature trait templates', () => {
 
   it('aligns default light sensitivity grants and rules with attack rolls and ability checks', () => {
     const template = getCreatureTraitTemplate('light-sensitivity')
-    expect(template?.formatName?.({})).toBe('Sunlight Sensitivity')
+    expect(
+      resolvedDisplayNameName(
+        resolveTraitDisplayName({
+          kind: 'template',
+          id: 'ls',
+          templateId: 'light-sensitivity',
+          familyId: 'light-sensitivity',
+          recognizedPresetId: 'sunlight-sensitivity',
+          config: {
+            exposureKind: 'sunlight',
+            rollTargets: ['attack', 'ability-check'],
+          },
+        }),
+      ),
+    ).toBe('Sunlight Sensitivity')
     const rules = template?.formatRules({}, { agreement: 'stat-block', subject: 'the kobold' })
     expect(rules).toContain('attack rolls and ability checks')
     const [grant] = template?.resolveGrants({}) ?? []
@@ -131,7 +182,18 @@ describe('creature trait templates', () => {
       exposureKind: 'sunlight' as const,
       rollTargets: ['attack', 'ability-check', 'saving-throw'],
     }
-    expect(template?.formatName?.(config)).toBe('Sunlight Weakness')
+    expect(
+      resolvedDisplayNameName(
+        resolveTraitDisplayName({
+          kind: 'template',
+          id: 'ls',
+          templateId: 'light-sensitivity',
+          familyId: 'light-sensitivity',
+          recognizedPresetId: 'sunlight-weakness',
+          config,
+        }),
+      ),
+    ).toBe('Sunlight Weakness')
     const rules = template?.formatRules(config, { agreement: 'stat-block', subject: 'the shadow' })
     expect(rules).toContain('D20 Tests')
     const grant = creatureRollAdjustmentSchema.parse(template?.resolveGrants(config)[0])

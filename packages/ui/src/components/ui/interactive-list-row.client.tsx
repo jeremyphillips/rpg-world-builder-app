@@ -27,6 +27,7 @@ export type InteractiveListRowProps = {
   startSlot?: React.ReactNode
   /** Decorative trailing chrome only — must not contain interactive controls. */
   endSlot?: React.ReactNode
+  headingEnd?: React.ReactNode
   /** Interactive trailing control rendered as a sibling outside the main hit area. */
   trailingAction?: React.ReactNode
   className?: string
@@ -47,6 +48,7 @@ export function InteractiveListRow({
   supportingWrap,
   startSlot,
   endSlot,
+  headingEnd,
   trailingAction,
   className,
   asChild = false,
@@ -58,6 +60,7 @@ export function InteractiveListRow({
       classification={classification}
       supporting={metadata}
       supportingWrap={supportingWrap}
+      headingEnd={headingEnd}
     />
   )
 

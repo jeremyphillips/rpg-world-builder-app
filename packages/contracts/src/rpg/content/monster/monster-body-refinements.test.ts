@@ -9,9 +9,9 @@ describe('monsterBodySchema refinements', () => {
       createMonsterInputSchema.safeParse({
         slug: 'dup-actions',
         ...MONSTER_TEST_BODY,
-        actions: [{ id: 'shared', kind: 'special', name: 'A', description: 'a' }],
+        actions: [{ id: 'shared', kind: 'custom', name: 'A', description: 'a' }],
         reactions: [
-          { id: 'shared', kind: 'special', name: 'B', description: 'b', trigger: { text: 't' } },
+          { id: 'shared', kind: 'custom', name: 'B', description: 'b', trigger: { text: 't' } },
         ],
       }).success,
     ).toBe(false)

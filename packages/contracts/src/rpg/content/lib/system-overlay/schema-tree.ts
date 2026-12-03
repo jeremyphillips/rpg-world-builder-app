@@ -93,18 +93,34 @@ function presenceFor(optional: boolean, nullable: boolean): SchemaPresence {
   return 'required'
 }
 
-function unwrap(schema: ZodLike): { presence: SchemaPresence; core: ZodLike } {
+type UnwrappedSchema = {
+  presence: SchemaPresence
+  core: ZodLike
+  overlayAnnotation?: OverlaySchemaMeta
+}
+
+/** Peel optional/nullable/pipe/transform wrappers; retain overlay meta from annotated wrappers. */
+function unwrap(schema: ZodLike): UnwrappedSchema {
   let optional = false
   let nullable = false
+  let overlayAnnotation: OverlaySchemaMeta | undefined
   let current = schema
   for (let guard = 0; guard < 12; guard += 1) {
+    const layerMeta = readOverlaySchemaMeta(current as unknown as z.ZodType)
+    if (layerMeta && overlayAnnotation === undefined) {
+      overlayAnnotation = layerMeta
+    }
     const peeled = nextWrapper(current)
     if (!peeled) break
     optional = optional || peeled.optional
     nullable = nullable || peeled.nullable
     current = peeled.next
   }
-  return { presence: presenceFor(optional, nullable), core: current }
+  return {
+    presence: presenceFor(optional, nullable),
+    core: current,
+    ...(overlayAnnotation ? { overlayAnnotation } : {}),
+  }
 }
 
 function objectShape(schema: ZodLike): Record<string, ZodLike> | undefined {
@@ -135,19 +151,35 @@ function idKeyForFact(schema: ZodLike, fact: SchemaFact): 'id' | 'entryId' | und
   return keys.every((key) => key === 'entryId') ? 'entryId' : 'id'
 }
 
-function branchesFromOption(core: ZodLike): SchemaUnionBranch[] | undefined {
+function branchesFromOption(
+  core: ZodLike,
+  inheritedOverlayAnnotation?: OverlaySchemaMeta,
+): SchemaUnionBranch[] | undefined {
   if (core.def.type === 'union') return unionBranches(core)
   const shape = objectShape(core)
   if (!shape) return undefined
-  const discriminatorField = ['kind', 'preset', 'operation', 'model', 'source', 'valueType'].find(
-    (key) => shape[key],
-  )
+  const discriminatorField = [
+    'kind',
+    'preset',
+    'definitionId',
+    'operation',
+    'model',
+    'source',
+    'valueType',
+  ].find((key) => shape[key])
   if (!discriminatorField) return undefined
   const discriminatorSchema = shape[discriminatorField]
   if (!discriminatorSchema) return undefined
-  const literal = branchValue(unwrap(discriminatorSchema).core)
+  const discriminatorUnwrapped = unwrap(discriminatorSchema)
+  const literal = branchValue(discriminatorUnwrapped.core)
   if (!literal) return undefined
-  return [{ discriminator: discriminatorField, value: literal, fact: describeCore(core) }]
+  return [
+    {
+      discriminator: discriminatorField,
+      value: literal,
+      fact: describeCore(core, inheritedOverlayAnnotation),
+    },
+  ]
 }
 
 function mergeFacts(left: SchemaFact, right: SchemaFact): SchemaFact {
@@ -170,21 +202,32 @@ function mergeFacts(left: SchemaFact, right: SchemaFact): SchemaFact {
 function collectOptionBranches(options: readonly ZodLike[]): SchemaUnionBranch[] | undefined {
   const branches: SchemaUnionBranch[] = []
   for (const option of options) {
-    const nested = branchesFromOption(unwrap(option).core)
+    const unwrapped = unwrap(option)
+    const nested = branchesFromOption(unwrapped.core, unwrapped.overlayAnnotation)
     if (!nested) return undefined
     branches.push(...nested)
   }
   return branches
 }
 
-function plainUnionBranch(core: ZodLike): SchemaUnionBranch | undefined {
+function plainUnionBranch(
+  core: ZodLike,
+  inheritedOverlayAnnotation?: OverlaySchemaMeta,
+): SchemaUnionBranch | undefined {
   const shape = objectShape(core)
-  const discriminatorField = shape ? ['kind', 'preset'].find((key) => shape[key]) : undefined
+  const discriminatorField = shape
+    ? ['kind', 'preset', 'definitionId'].find((key) => shape[key])
+    : undefined
   const discriminatorSchema = discriminatorField ? shape?.[discriminatorField] : undefined
   if (!discriminatorField || !discriminatorSchema) return undefined
-  const literal = branchValue(unwrap(discriminatorSchema).core)
+  const discriminatorUnwrapped = unwrap(discriminatorSchema)
+  const literal = branchValue(discriminatorUnwrapped.core)
   if (!literal) return undefined
-  return { discriminator: discriminatorField, value: literal, fact: describeCore(core) }
+  return {
+    discriminator: discriminatorField,
+    value: literal,
+    fact: describeCore(core, inheritedOverlayAnnotation),
+  }
 }
 
 function unionBranches(schema: ZodLike): SchemaUnionBranch[] | undefined {
@@ -193,14 +236,15 @@ function unionBranches(schema: ZodLike): SchemaUnionBranch[] | undefined {
   if (schema.def.discriminator) return collectOptionBranches(options)
   const branches: SchemaUnionBranch[] = []
   for (const option of options) {
-    const core = unwrap(option).core
+    const unwrapped = unwrap(option)
+    const core = unwrapped.core
     if (core.def.type === 'union' && core.def.options) {
       const nested = unionBranches(core)
       if (!nested) return undefined
       branches.push(...nested)
       continue
     }
-    const branch = plainUnionBranch(core)
+    const branch = plainUnionBranch(core, unwrapped.overlayAnnotation)
     if (!branch) return undefined
     branches.push(branch)
   }
@@ -225,9 +269,11 @@ const OPAQUE_TYPES = new Set(['lazy', 'tuple', 'record', 'map'])
 
 function describeIntersection(schema: ZodLike): SchemaFact | undefined {
   if (schema.def.type !== 'intersection' || !schema.def.left || !schema.def.right) return undefined
+  const left = unwrap(schema.def.left)
+  const right = unwrap(schema.def.right)
   return mergeFacts(
-    describeCore(unwrap(schema.def.left).core),
-    describeCore(unwrap(schema.def.right).core),
+    describeCore(left.core, left.overlayAnnotation),
+    describeCore(right.core, right.overlayAnnotation),
   )
 }
 
@@ -240,7 +286,10 @@ function describeObject(schema: ZodLike, annotation?: OverlaySchemaMeta): Schema
   const fields: Record<string, SchemaField> = {}
   for (const [key, field] of Object.entries(shape)) {
     const unwrapped = unwrap(field)
-    fields[key] = { presence: unwrapped.presence, fact: describeCore(unwrapped.core) }
+    fields[key] = {
+      presence: unwrapped.presence,
+      fact: describeCore(unwrapped.core, unwrapped.overlayAnnotation),
+    }
   }
   return { type: 'object', fields, ...(annotation ? { annotation } : {}) }
 }
@@ -249,7 +298,7 @@ function describeArray(schema: ZodLike, annotation?: OverlaySchemaMeta): SchemaF
   if (schema.def.type !== 'array' || !schema.def.element) return undefined
   const elementWrapped = unwrap(schema.def.element)
   const element = elementWrapped.core
-  const elementFact = describeCore(element)
+  const elementFact = describeCore(element, elementWrapped.overlayAnnotation)
   const idKey = idKeyForFact(element, elementFact)
   return {
     type: 'array',
@@ -281,8 +330,9 @@ function describeOpaque(
   return { type: 'unsupported', wrapper: type, ...(annotation ? { annotation } : {}) }
 }
 
-function describeCore(schema: ZodLike): SchemaFact {
-  const annotation = readOverlaySchemaMeta(schema as unknown as z.ZodType)
+function describeCore(schema: ZodLike, inheritedOverlayAnnotation?: OverlaySchemaMeta): SchemaFact {
+  const annotation =
+    readOverlaySchemaMeta(schema as unknown as z.ZodType) ?? inheritedOverlayAnnotation
   const type = schema.def.type
   if (annotation && isOverlayAtomicMeta(annotation))
     return describeAtomicAnnotated(schema, annotation)
@@ -299,7 +349,8 @@ function describeCore(schema: ZodLike): SchemaFact {
 
 /** Describe a Zod body schema as the tree an overlay policy must cover. */
 export function describeOverlaySchema(schema: z.ZodType): SchemaFact {
-  return describeCore(unwrap(asZod(schema)).core)
+  const unwrapped = unwrap(asZod(schema))
+  return describeCore(unwrapped.core, unwrapped.overlayAnnotation)
 }
 
 export type CollectionPath = {

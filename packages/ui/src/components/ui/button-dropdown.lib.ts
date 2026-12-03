@@ -10,14 +10,35 @@ import {
   nextHighlightedIndex,
   resolveSearchKeyAction,
 } from './combobox-field.lib'
-import type { ButtonDropdownGroup, ButtonDropdownItem } from './button-dropdown.types'
+import type {
+  ButtonDropdownGroup,
+  ButtonDropdownItem,
+  ButtonDropdownLeafItem,
+} from './button-dropdown.types'
+import { isButtonDropdownFamilyItem } from './button-dropdown.types'
 
-export type ButtonDropdownSearchableItem = ButtonDropdownItem & {
+export const BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL = 'Back to all options'
+
+export function buttonDropdownFamilyOptionCountCopy(count: number): string {
+  return count === 1 ? '1 option' : `${count} options`
+}
+
+export type ButtonDropdownSearchableItem = ButtonDropdownLeafItem & {
   fields: WeightedSearchField[]
 }
 
+export type ButtonDropdownLeafDisplayContext = 'drillDown' | 'external'
+
+export function buttonDropdownLeafDisplayName(
+  item: ButtonDropdownLeafItem,
+  context: ButtonDropdownLeafDisplayContext,
+): string {
+  if (context === 'drillDown') return item.label
+  return item.externalLabel ?? item.label
+}
+
 export function buildButtonDropdownSearchFields(
-  item: ButtonDropdownItem,
+  item: ButtonDropdownLeafItem,
   groupLabelById: ReadonlyMap<string, string>,
 ): WeightedSearchField[] {
   const groupLabel = item.groupId ? groupLabelById.get(item.groupId) : undefined
@@ -34,11 +55,11 @@ export function buildButtonDropdownSearchFields(
 }
 
 export function orderButtonDropdownItemsGrouped(
-  items: readonly ButtonDropdownItem[],
+  items: readonly ButtonDropdownLeafItem[],
   groups: readonly ButtonDropdownGroup[],
-): ButtonDropdownItem[] {
-  const byGroup = new Map<string, ButtonDropdownItem[]>()
-  const ungrouped: ButtonDropdownItem[] = []
+): ButtonDropdownLeafItem[] {
+  const byGroup = new Map<string, ButtonDropdownLeafItem[]>()
+  const ungrouped: ButtonDropdownLeafItem[] = []
   const knownGroupIds = new Set(groups.map((group) => group.id))
 
   for (const item of items) {
@@ -51,7 +72,7 @@ export function orderButtonDropdownItemsGrouped(
     ungrouped.push(item)
   }
 
-  const ordered: ButtonDropdownItem[] = []
+  const ordered: ButtonDropdownLeafItem[] = []
   for (const group of groups) {
     ordered.push(...(byGroup.get(group.id) ?? []))
   }
@@ -59,16 +80,28 @@ export function orderButtonDropdownItemsGrouped(
   return ordered
 }
 
+function flattenButtonDropdownLeaves(
+  items: readonly ButtonDropdownItem[],
+): ButtonDropdownLeafItem[] {
+  return items.flatMap((item) => {
+    if (isButtonDropdownFamilyItem(item)) {
+      return item.children.map((child) => ({ ...child, kind: 'leaf' as const }))
+    }
+    return [{ ...item, kind: 'leaf' as const }]
+  })
+}
+
 export function rankButtonDropdownItems(
   items: readonly ButtonDropdownItem[],
   groups: readonly ButtonDropdownGroup[],
   query: string,
-): ButtonDropdownItem[] {
+): ButtonDropdownLeafItem[] {
+  const leaves = flattenButtonDropdownLeaves(items)
   const normalized = query.trim()
-  if (!normalized) return orderButtonDropdownItemsGrouped(items, groups)
+  if (!normalized) return orderButtonDropdownItemsGrouped(leaves, groups)
 
   const groupLabelById = new Map(groups.map((group) => [group.id, group.label]))
-  const searchable: ButtonDropdownSearchableItem[] = items.map((item) => ({
+  const searchable: ButtonDropdownSearchableItem[] = leaves.map((item) => ({
     ...item,
     fields: buildButtonDropdownSearchFields(item, groupLabelById),
   }))
@@ -80,8 +113,8 @@ export function isButtonDropdownSearchActive(query: string): boolean {
 }
 
 export function selectableButtonDropdownItems(
-  items: readonly ButtonDropdownItem[],
-): ButtonDropdownItem[] {
+  items: readonly ButtonDropdownLeafItem[],
+): ButtonDropdownLeafItem[] {
   return items.filter((item) => !item.disabled)
 }
 

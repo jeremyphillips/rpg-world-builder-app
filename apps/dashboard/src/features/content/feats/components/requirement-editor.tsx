@@ -323,7 +323,8 @@ function ConditionSentenceRow({
       <label
         id={`${typeControlId}-label`}
         htmlFor={typeControlId}
-        className={fieldLabelVariants({ size })}
+        data-field-presentation-size={size}
+        className={fieldLabelVariants()}
         data-required
       >
         {CONDITION_TYPE_LABEL}

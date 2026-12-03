@@ -14,13 +14,17 @@ function createDefaultResolutionEffectUuid(): string {
   return cryptoApi.randomUUID()
 }
 
-/** Opaque id, stable for the life of the definition. Not a reusable `${kind}-n` alias. */
-export function nextResolutionEffectId(
-  existingIds: readonly string[] = [],
-  createId: () => string = createDefaultResolutionEffectUuid,
-): ResolutionEffectId {
+/**
+ * Single authoritative path for **dynamically authored** resolution effect ids.
+ *
+ * Always mints an opaque UUID (collision loop against `existingIds` only). Static
+ * catalog seeds and preset templates must declare semantic ids and must not call
+ * this function. Do not branch on library contents (for example “first damage uses
+ * primary”). Tests should mock `crypto.randomUUID` for deterministic ids.
+ */
+export function nextResolutionEffectId(existingIds: readonly string[] = []): ResolutionEffectId {
   const taken = new Set(existingIds)
-  let id = createId()
-  while (taken.has(id)) id = createId()
+  let id = createDefaultResolutionEffectUuid()
+  while (taken.has(id)) id = createDefaultResolutionEffectUuid()
   return resolutionEffectIdSchema.parse(id)
 }

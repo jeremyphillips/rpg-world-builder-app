@@ -4,6 +4,7 @@ import {
   findSpellCastingSource,
   listDirectSpellCastingSources,
   MONSTER_SPELLCASTING_ACTION_NAME,
+  spellcastingProfileIndex,
 } from './spell-casting-source'
 
 describe('findSpellCastingSource', () => {
@@ -70,5 +71,23 @@ describe('findSpellCastingSource', () => {
         },
       }).map((source) => source.id),
     ).toEqual(['spellcasting', 'charm'])
+  })
+})
+
+describe('spellcastingProfileIndex', () => {
+  it('indexes direct spell sources by action id', () => {
+    const sections = {
+      actions: [
+        {
+          id: 'spellcasting',
+          kind: 'spell',
+          name: MONSTER_SPELLCASTING_ACTION_NAME,
+          castingAbility: { kind: 'ability', ability: 'int' },
+        },
+      ],
+    }
+    const index = spellcastingProfileIndex(sections)
+    expect(index.get('spellcasting')).toMatchObject({ ability: 'int', section: 'actions' })
+    expect(index.has('missing')).toBe(false)
   })
 })

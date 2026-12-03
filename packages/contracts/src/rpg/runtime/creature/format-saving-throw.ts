@@ -1,4 +1,3 @@
-import type { SavingThrowDcSource } from '../../content/lib/saving-throw/schema'
 import { getResolutionOutcomeResultStatBlockLead } from '../../vocab/resolution'
 import {
   joinStatBlockProsePlainText,
@@ -8,35 +7,23 @@ import {
   type StatBlockProse,
   type StatBlockProseSegment,
 } from '../prose/stat-block-prose'
-import { abilitySaveDc } from './spell-dc'
-
 function ensurePeriod(text: string): string {
   const trimmed = text.trim()
   if (!trimmed) return ''
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`
 }
 
-/** Fixed number, or the spellcasting DC from `abilitySaveDc`. Does not store the result. */
-export function resolveProseSavingThrowDc(args: {
-  source: SavingThrowDcSource
-  spellcastingAbilityScore?: number
-  proficiencyBonus: number
-}): number | undefined {
-  if (args.source.kind === 'fixed') return args.source.dc
-  if (args.spellcastingAbilityScore === undefined) return undefined
-  return abilitySaveDc(args.spellcastingAbilityScore, args.proficiencyBonus)
-}
-
 /** Structured stat-block saving throw paragraph for presentation. */
 export function formatSavingThrowClausesProse(args: {
   abilityLabel: string
   dc: number | undefined
+  dcText?: string
   targets: string
   failure: string
   success?: string
 }): StatBlockProse {
   const prose: StatBlockProseSegment[] = [
-    ...statBlockSaveLead(args.abilityLabel, args.dc, args.targets),
+    ...statBlockSaveLead(args.abilityLabel, args.dc, args.targets, args.dcText),
   ]
   prose.push(
     statBlockProseSpacing(),
@@ -64,6 +51,7 @@ export function formatSavingThrowClausesProse(args: {
 export function formatSavingThrowClauses(args: {
   abilityLabel: string
   dc: number | undefined
+  dcText?: string
   targets: string
   failure: string
   success?: string

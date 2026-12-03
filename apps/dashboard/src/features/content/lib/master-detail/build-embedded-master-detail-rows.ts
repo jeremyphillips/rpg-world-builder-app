@@ -13,7 +13,7 @@ import { buildMasterDetailAvailabilityPresentation } from './master-detail-avail
 import type { MasterDetailAvailabilityPresentation } from './master-detail-availability.types'
 import type { FormEmbeddedMasterDetailAccessConfig } from './master-detail-access.types'
 import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
-import { embeddedListItemTitle, type EmbeddedListDisplay } from './resolve-embedded-list-display'
+import type { EmbeddedListDisplay } from './resolve-embedded-list-display'
 import { readRowLocalCampaignAccess } from './master-detail-effective-access.lib'
 
 export type EmbeddedMasterDetailRow = {
@@ -41,7 +41,6 @@ export type BuildEmbeddedMasterDetailRowsParams = {
   getRowIssueCount: (index: number) => number
   persistedRowIds?: ReadonlySet<string>
   systemOriginRowIds?: ReadonlySet<string>
-  sectionLabel?: string
   resolveRowReasons?: (ctx: {
     row: unknown
     rowKey: string
@@ -83,9 +82,9 @@ export function buildEmbeddedMasterDetailRows({
   getRowIssueCount,
   persistedRowIds,
   systemOriginRowIds,
-  sectionLabel,
   resolveRowReasons,
 }: BuildEmbeddedMasterDetailRowsParams): EmbeddedMasterDetailRow[] {
+  void itemNoun
   return fields.map((field, formIndex) => {
     const row = rowsSnapshot[formIndex]
     const listDisplay = resolveListDisplay({
@@ -109,11 +108,9 @@ export function buildEmbeddedMasterDetailRows({
       persistedRowIds,
       systemOriginRowIds,
       getRowIssueCount,
-      title: embeddedListItemTitle(listDisplay, itemNoun),
-      eyebrow: listDisplay.eyebrow,
-      kindLabel: listDisplay.kindLabel,
-      summary: listDisplay.summary,
-      sectionLabel,
+      title: listDisplay.title,
+      captionContentKey: listDisplay.captionContentKey,
+      captionFacts: listDisplay.captionFacts,
       showDelete,
       extraReasons,
     })

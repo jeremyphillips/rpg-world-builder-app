@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import { contentTraitSchema } from '../../lib/grants/grants'
-import { resolveTraitFacingParts } from '../../lib/grants/trait-facing'
+import { resolveTraitFacing } from '../../lib/grants/trait-display'
+import type { TraitFacingHost } from '../../lib/grants/trait-facing-host'
+import type { ContentTrait } from '../../lib/grants/grants'
 import {
   CREATURE_TRAIT_TEMPLATE_IDS,
   defaultCreatureTraitTemplateConfig,
@@ -14,6 +16,23 @@ const STAT_BLOCK_TEMPLATES = [
   'light-sensitivity',
   'legendary-resistance',
 ] as const
+
+function rulesProseFromFacing(trait: ContentTrait, host: TraitFacingHost): string | undefined {
+  const facing = resolveTraitFacing(trait, host)
+  if (facing.status !== 'ready') return undefined
+  for (const block of facing.document.blocks) {
+    if (block.kind !== 'rules') continue
+    return block.document
+      .flatMap((paragraph) =>
+        paragraph
+          .filter((segment) => segment.kind === 'text')
+          .map((segment) => (segment.kind === 'text' ? segment.value : '')),
+      )
+      .join('')
+      .trim()
+  }
+  return undefined
+}
 
 describe('trait template facing separation', () => {
   it('exposes formatRules on every registry template and not formatDescription', () => {
@@ -33,12 +52,12 @@ describe('trait template facing separation', () => {
         templateId,
         config,
       })
-      const species = resolveTraitFacingParts(trait, { host: 'species' }).rulesProse
-      const monster = resolveTraitFacingParts(trait, {
+      const species = rulesProseFromFacing(trait, { host: 'species' })
+      const monster = rulesProseFromFacing(trait, {
         host: 'monster',
         subject: 'the lich',
         lairEnabled: false,
-      }).rulesProse
+      })
       expect(species).not.toBe(monster)
       expect(species).toMatch(/\byou\b/i)
       expect(monster).toMatch(/\bthe lich\b/i)

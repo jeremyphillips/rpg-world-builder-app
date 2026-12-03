@@ -18,7 +18,7 @@ describe('buildSubclassSelectedIdentity', () => {
     ).toBeUndefined()
   })
 
-  it('builds identity with modified eyebrow and availability callback', () => {
+  it('builds identity without modified eyebrow and with availability callback', () => {
     const onAvailabilityChange = vi.fn()
 
     const identity = buildSubclassSelectedIdentity({
@@ -38,7 +38,7 @@ describe('buildSubclassSelectedIdentity', () => {
 
     expect(identity).toMatchObject({
       title: 'Champion',
-      meta: { eyebrow: 'Modified', provenance: 'system', persistence: 'persisted' },
+      meta: { provenance: 'system', persistence: 'persisted' },
       deletable: false,
     })
     identity?.onAvailabilityChange?.()

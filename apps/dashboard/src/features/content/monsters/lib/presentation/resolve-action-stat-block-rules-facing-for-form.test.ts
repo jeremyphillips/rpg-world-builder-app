@@ -3,6 +3,7 @@ import {
   joinStatBlockProseDocument,
   type Monster,
   monsterActionSectionRows,
+  savingThrowResolutionDraftSchema,
   systemDefaultArmorClassRules,
 } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
@@ -73,7 +74,7 @@ function expectPublishedParity(
 
   if (!published) throw new Error('Missing published action')
   expect(published).toMatchObject({
-    name: preview.facing.name,
+    identityName: preview.facing.identityName,
     descriptionHtml: preview.facing.descriptionHtml,
     rulesProse: preview.facing.rulesProse,
   })
@@ -85,7 +86,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     const description = '<p>The creature roars.</p>'
     const outcome = resolveActionStatBlockRulesFacingForForm({
       values: baseValues({
-        actions: [{ id: 'roar', kind: 'special', name: 'Roar', description }],
+        actions: [{ id: 'roar', kind: 'custom', name: 'Roar', description }],
       }),
       ctx: baseCtx({
         armorClassRules: undefined,
@@ -299,7 +300,10 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
               ...attack,
               kind,
               modes: ['melee' as const],
-              bonusSource: { kind: 'ability', ability: 'str', proficient: true } as const,
+              bonusSource: {
+                reference: { kind: 'ability', ability: 'str' },
+                proficient: true,
+              } as const,
             }
           : { ...attack, kind, properties: [] }
       const section = action.kind === 'attack' ? 'bonusActions' : 'actions'
@@ -339,7 +343,9 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
 
   it('resolves a natural-attack multiattack during unrelated catalog failures', () => {
     const monster = pickMonster('hell-hound')
-    const values = baseValues({ actions: monster.actions })
+    const values = baseValues({
+      actions: monster.actions as unknown as MonsterFormValues['actions'],
+    })
     const ctx = baseCtx({ equipmentCatalogStatus: 'error', spellCatalogStatus: 'error' })
     const request = { actionId: 'multiattack', section: 'actions', ctx } as const
 
@@ -457,10 +463,17 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     if (!breath) throw new Error('Missing saving throw fixture')
     const action = {
       ...breath,
-      dcSource: {
-        kind: 'spellcasting' as const,
-        castingAbility: { kind: 'shared' as const, entryId: 'casting' },
-      },
+      resolution: savingThrowResolutionDraftSchema.parse({
+        ...breath.resolution,
+        method: {
+          ...breath.resolution?.method,
+          dcSource: {
+            kind: 'ability' as const,
+            reference: { kind: 'shared' as const, entryId: 'casting' },
+            proficient: true,
+          },
+        },
+      }),
     }
     const values = baseValues({
       actions: [
@@ -472,7 +485,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
           castingAbility: { kind: 'ability', ability: 'dex' },
           spells: [],
         },
-      ],
+      ] as MonsterFormValues['actions'],
     })
     const request = {
       actionId: action.id,
@@ -494,20 +507,15 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     ).toEqual({ status: 'unavailable', reason: { code: 'missing-action-reference' } })
   })
 
-  it('shows authored saving-throw prose with a fixed DC during catalog failures', () => {
+  it('shows special rules text without prose saving throws during catalog failures', () => {
     const outcome = resolveActionStatBlockRulesFacingForForm({
       values: baseValues({
         actions: [
           {
             id: 'roar',
-            kind: 'special',
+            kind: 'custom',
             name: 'Roar',
-            savingThrow: {
-              ability: 'wis',
-              dcSource: { kind: 'fixed', dc: 14 },
-              targets: 'each creature nearby',
-              failure: 'The target is Frightened.',
-            },
+            description: '<p>Each creature nearby must save or become Frightened.</p>',
           },
         ],
       }),
@@ -517,7 +525,8 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     })
     expect(outcome.status).toBe('ready')
     if (outcome.status === 'ready') {
-      expect(joinStatBlockProseDocument(outcome.facing.rulesProse ?? [])).toContain('DC 14')
+      expect(outcome.facing.descriptionHtml).toContain('Frightened')
+      expect(outcome.facing.rulesProse).toBeUndefined()
     }
   })
 
@@ -718,14 +727,14 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
   it('reports missing damage from the selected section when another section shares its id', () => {
     const actionId = 'shared-id'
     const values = baseValues({
-      actions: [{ id: actionId, kind: 'special', name: 'Roar', description: '<p>Roar.</p>' }],
+      actions: [{ id: actionId, kind: 'custom', name: 'Roar', description: '<p>Roar.</p>' }],
       bonusActions: [
         {
           id: actionId,
           kind: 'attack',
           name: 'Scratch',
           modes: ['melee'],
-          bonusSource: { kind: 'ability', ability: 'str', proficient: true },
+          bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: true },
           reach: 5,
         },
       ],
@@ -751,7 +760,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
             id: 'unfinished',
             kind: 'attack',
             name: 'Scratch',
-            bonusSource: { kind: 'ability', ability: 'str', proficient: true },
+            bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: true },
             modes: ['melee'],
             reach: 5,
           },
@@ -794,19 +803,22 @@ function saveValues(areaOfEffect: unknown): MonsterFormValues {
         id: 'breath',
         kind: 'save',
         name: 'Fire Breath',
-        dcSource: { kind: 'ability', ability: 'dex', proficient: true },
-        resolution: {
+        resolution: savingThrowResolutionDraftSchema.parse({
           selectionMode: 'self',
-          method: { kind: 'saving-throw', ability: 'dex' },
+          method: {
+            kind: 'saving-throw',
+            ability: 'dex',
+            dcSource: { kind: 'ability', ability: 'dex', proficient: true },
+          },
           areaOfEffect,
           effects: [],
           outcomes: [
             { result: 'failed-save', effects: [] },
             { result: 'successful-save', effects: [] },
           ],
-        },
+        }),
       },
-    ] as MonsterFormValues['actions'],
+    ],
   })
 }
 

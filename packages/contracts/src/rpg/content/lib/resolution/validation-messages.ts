@@ -1,77 +1,77 @@
 import { defineMessage } from '../../../../validation/define-message'
 
 // ---------------------------------------------------------------------------
-// Spell resolution validation messages (tier 2).
+// Effect resolution validation messages (tier 2).
 // ---------------------------------------------------------------------------
 
-export const spellResolutionValidationMessages = {
+export const resolutionValidationMessages = {
   duplicateEffectId: defineMessage(
-    'validation.spellResolution.duplicateEffectId',
+    'validation.resolution.duplicateEffectId',
     () => 'Each resolution effect must have a unique id.',
   ),
   duplicateOutcomeResult: defineMessage(
-    'validation.spellResolution.duplicateOutcomeResult',
+    'validation.resolution.duplicateOutcomeResult',
     () => 'Each outcome must have a unique result.',
   ),
   unknownEffectReference: defineMessage<{ effectId: string }>(
-    'validation.spellResolution.unknownEffectReference',
+    'validation.resolution.unknownEffectReference',
     ({ effectId }) => `Outcome references unknown effect "${effectId}".`,
   ),
   outcomeResultNotAllowedForMethod: defineMessage<{ result: string }>(
-    'validation.spellResolution.outcomeResultNotAllowedForMethod',
+    'validation.resolution.outcomeResultNotAllowedForMethod',
     ({ result }) => `Outcome result "${result}" is not allowed for this resolution method.`,
   ),
   resolutionRequiresMeaningfulOutcome: defineMessage(
-    'validation.spellResolution.resolutionRequiresMeaningfulOutcome',
+    'validation.resolution.resolutionRequiresMeaningfulOutcome',
     () => 'Add at least one outcome with an effect.',
   ),
   duplicateOutcomeApplicationEffectId: defineMessage(
-    'validation.spellResolution.duplicateOutcomeApplicationEffectId',
+    'validation.resolution.duplicateOutcomeApplicationEffectId',
     () => 'Each effect can only be applied once per outcome.',
   ),
   halfNotSupportedForEffectKind: defineMessage<{ kind: string }>(
-    'validation.spellResolution.halfNotSupportedForEffectKind',
+    'validation.resolution.halfNotSupportedForEffectKind',
     ({ kind }) => `Half application is not supported for "${kind}" effects in this version.`,
   ),
   effectKindIncompatibleWithTarget: defineMessage<{ kind: string; targetKind: string }>(
-    'validation.spellResolution.effectKindIncompatibleWithTarget',
+    'validation.resolution.effectKindIncompatibleWithTarget',
     ({ kind, targetKind }) =>
       `"${kind}" effects cannot target ${targetKind === 'object' ? 'objects' : 'creatures or objects'}.`,
   ),
   targetRequiredForTargetsMode: defineMessage(
-    'validation.spellResolution.targetRequiredForTargetsMode',
+    'validation.resolution.targetRequiredForTargetsMode',
     () => 'Add a target when selection mode is Targets.',
   ),
   originRequiredForPointMode: defineMessage(
-    'validation.spellResolution.originRequiredForPointMode',
+    'validation.resolution.originRequiredForPointMode',
     () => 'Add an origin distance when selection mode is Point.',
   ),
   targetForbiddenForMode: defineMessage<{ mode: string }>(
-    'validation.spellResolution.targetForbiddenForMode',
+    'validation.resolution.targetForbiddenForMode',
     ({ mode }) => `Target is not allowed when selection mode is "${mode}".`,
   ),
   originForbiddenForMode: defineMessage<{ mode: string }>(
-    'validation.spellResolution.originForbiddenForMode',
+    'validation.resolution.originForbiddenForMode',
     ({ mode }) => `Origin is not allowed when selection mode is "${mode}".`,
   ),
   areaForbiddenForMode: defineMessage<{ mode: string }>(
-    'validation.spellResolution.areaForbiddenForMode',
+    'validation.resolution.areaForbiddenForMode',
     ({ mode }) => `Area of effect is not allowed when selection mode is "${mode}".`,
   ),
   occupantRequirementsRequireArea: defineMessage(
-    'validation.spellResolution.occupantRequirementsRequireArea',
+    'validation.resolution.occupantRequirementsRequireArea',
     () => 'Area occupant requirements are only allowed when an area of effect is present.',
   ),
   repeatSaveOnlyOnFailedSave: defineMessage(
-    'validation.spellResolution.repeatSaveOnlyOnFailedSave',
+    'validation.resolution.repeatSaveOnlyOnFailedSave',
     () => 'Repeat save is only allowed on a failed save outcome.',
   ),
   repeatSaveRequiresSecondFailure: defineMessage(
-    'validation.spellResolution.repeatSaveRequiresSecondFailure',
+    'validation.resolution.repeatSaveRequiresSecondFailure',
     () => 'Add a second failure effect or note when repeat save is authored.',
   ),
   invalidConditionReplacementReference: defineMessage<{ conditionId: string }>(
-    'validation.spellResolution.invalidConditionReplacementReference',
+    'validation.resolution.invalidConditionReplacementReference',
     ({ conditionId }) =>
       `Condition replacement must reference an earlier condition on the first failure ("${conditionId}" was not found).`,
   ),
@@ -81,7 +81,7 @@ export const spellResolutionValidationMessages = {
     methodKind: string
     selectionContext: string
   }>(
-    'validation.spellResolution.methodIncompatibleWithSelectionMode',
+    'validation.resolution.methodIncompatibleWithSelectionMode',
     ({ compatibility, methodKind, selectionContext }) => {
       const modeLabel =
         selectionContext === 'self-with-area'

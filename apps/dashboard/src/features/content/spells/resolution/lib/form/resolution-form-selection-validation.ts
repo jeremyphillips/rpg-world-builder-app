@@ -5,7 +5,7 @@ import {
   getSelectionMethodCompatibility,
   getSelectionMethodCompatibilityReasonCode,
   resolveSelectionMethodContextKey,
-  spellResolutionValidationMessages,
+  resolutionValidationMessages,
 } from '@rpg/contracts'
 
 import { SPELL_AREA_GEOMETRY_NONE } from '../../../lib/spell-form-labels'
@@ -89,7 +89,7 @@ function validateResolutionFormMethodSelectionCompatibility(
 
   addCustomRefinementIssue(
     ctx,
-    spellResolutionValidationMessages.methodIncompatibleWithSelectionMode({
+    resolutionValidationMessages.methodIncompatibleWithSelectionMode({
       compatibility,
       reasonCode,
       methodKind: values.methodKind,

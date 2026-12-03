@@ -25,7 +25,7 @@ Response: same envelope as ordinary create (`{ [responseKey]: entity }`).
 5. Parse through create-input schema
 6. Insert via `createHomebrewContent` with duplicate creation defaults (draft homebrew, default campaign access)
 
-Spell duplication remaps resolution effect ids atomically. Subclass duplication is deferred.
+Spell duplication preserves nested resolution effect ids and progression references. Subclass duplication is deferred.
 
 ## Idempotency
 

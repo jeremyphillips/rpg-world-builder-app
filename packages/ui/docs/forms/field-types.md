@@ -406,12 +406,12 @@ feetInputUnitField('speed.walk', 'Walk speed')
 
 Segment kinds:
 
-| Kind         | RHF value | Notes                                                  |
-| ------------ | --------- | ------------------------------------------------------ |
-| `text`       | —         | Prose fragment; `tone`: `label` / `prose`              |
-| `number`     | `number`  | `min`, `max`, `digits`, `defaultValue`                 |
-| `select`     | `string`  | Flat or grouped `options`; `digits` or segment `width` |
-| `joinedPair` | varies    | Two-segment joined chrome — see below                  |
+| Kind         | RHF value | Notes                                                              |
+| ------------ | --------- | ------------------------------------------------------------------ |
+| `text`       | —         | Prose fragment; `tone`: `prose` (default) or `label` (same weight) |
+| `number`     | `number`  | `min`, `max`, `digits`, `defaultValue`                             |
+| `select`     | `string`  | Flat or grouped `options`; `digits` or segment `width`             |
+| `joinedPair` | varies    | Two-segment joined chrome — see below                              |
 
 Optional `below.kind: 'chips'` renders a chip row under the sentence (same fieldset).
 

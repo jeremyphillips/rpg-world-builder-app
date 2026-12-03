@@ -24,6 +24,14 @@ describe('ListGroupHeading', () => {
     )
   })
 
+  it('omits top border on first band and applies it on following bands', () => {
+    const { container: firstBand } = render(<ListGroupHeading label="Equipped weapons" first />)
+    const { container: followingBand } = render(<ListGroupHeading label="Natural attacks" />)
+
+    expect(firstBand.firstElementChild).toHaveClass('ui-list-group-heading--first')
+    expect(followingBand.firstElementChild).not.toHaveClass('ui-list-group-heading--first')
+  })
+
   it('uses compact eyebrow typography', () => {
     render(<ListGroupHeading label="Features" />)
 

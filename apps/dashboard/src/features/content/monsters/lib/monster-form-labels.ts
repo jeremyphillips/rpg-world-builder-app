@@ -30,7 +30,6 @@ import {
   SENSE_TERM,
   type CreatureArmorSlot,
   multiattackPositiveInt,
-  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES,
 } from '@rpg/contracts'
 
 export { formatEquipmentCustomizationRemovalSummary } from './equipment/equipment-entry-customization.lib'
@@ -124,6 +123,8 @@ export function formatMonsterEquipmentEquippedAriaLabel(displayName: string): st
 }
 
 export const MONSTER_USE_DEFAULT_NAME_LABEL = 'Use default name'
+
+export const MONSTER_USE_FAMILY_NAME_LABEL = 'Use family name'
 export const MONSTER_CUSTOM_DESCRIPTION_LABEL = 'Additional details'
 export const MONSTER_CUSTOM_DESCRIPTION_HINT =
   'Narrative detail shown with the generated rules. It does not change them.'
@@ -305,8 +306,6 @@ export const MONSTER_SHAPE_SHIFTING_HEADING = 'Shape-shifting'
 export const MONSTER_SHAPE_SHIFTING_DESCRIPTION =
   "Define the creature's forms and identify its true form."
 export const MONSTER_DEFINED_FORMS_LIST_HEADING = 'Defined forms'
-/** Display-only label for an unnamed defined form row or selector option — not persisted. */
-export const MONSTER_DEFINED_FORM_DISPLAY_FALLBACK = 'New form'
 export const MONSTER_TRUE_FORM_HEADING = 'True form'
 export const MONSTER_TRUE_FORM_KIND_PROFILE_LABEL = 'Creature profile'
 export const MONSTER_TRUE_FORM_KIND_DEFINED_LABEL = 'Defined form'
@@ -398,8 +397,7 @@ export const MONSTER_SHAPE_SHIFT_PREREQUISITE_LABEL = 'Prerequisite'
 export const MONSTER_SHAPE_SHIFT_PREREQUISITE_HINT =
   'Completes the sentence: If …, it shape-shifts.'
 export const MONSTER_SHAPE_SHIFT_DESTINATIONS_LABEL = 'Destinations'
-export const MONSTER_SHAPE_SHIFT_ACQUISITION_DESCRIPTION =
-  'Changes among this creature’s alternate forms.'
+export const MONSTER_SHAPE_SHIFT_ACQUISITION_DESCRIPTION = 'Change into an alternate form.'
 export const MONSTER_SHAPE_SHIFT_REQUIRES_ALTERNATE_FORM_NOTE =
   'Add a form other than the true form before adding Shape-Shift.'
 
@@ -467,32 +465,33 @@ export function formatMonsterDefinedFormRemovalSummary(summary: {
   return sentences.join(' ') || 'This removes the defined form.'
 }
 
-export const MONSTER_ACQUISITION_SPELL_PRIMARY_DESCRIPTION =
-  'Create a spell list whose casting ability other actions can reuse.'
-export const MONSTER_ACQUISITION_SPELL_STANDALONE_DESCRIPTION =
-  'Create a separate spell action with its own spell choices.'
+export const MONSTER_ACQUISITION_SPELL_PRIMARY_DESCRIPTION = 'Cast spells from a shared spell list.'
+export const MONSTER_ACQUISITION_SPELL_STANDALONE_DESCRIPTION = 'Cast spells independently.'
+export const MONSTER_ACQUISITION_ATTACK_DESCRIPTION = 'Make an attack against a target.'
+export { CONTENT_CUSTOM_ACQUISITION_DESCRIPTION as MONSTER_ACQUISITION_SPECIAL_DESCRIPTION } from '@rpg/contracts'
+export const MONSTER_ACQUISITION_MULTIATTACK_DESCRIPTION = 'Perform a combination of actions.'
+export const MONSTER_ACQUISITION_SAVE_DESCRIPTION = 'Subject targets to a saving throw.'
+export const MONSTER_ACQUISITION_LEAP_DESCRIPTION = 'Jump by spending movement.'
+export const MONSTER_ACQUISITION_TELEPORT_DESCRIPTION = 'Move instantly to another location.'
+export const MONSTER_ACQUISITION_TAKE_ACTIONS_DESCRIPTION =
+  'Take the Dash, Disengage, or Hide action.'
+export const MONSTER_ACQUISITION_WEAPON_DESCRIPTION = 'Attack with an equipped weapon.'
+export const MONSTER_ACQUISITION_ADD_WEAPON_DESCRIPTION =
+  'Add a weapon to this creature’s equipment.'
+export const MONSTER_ACQUISITION_PARRY_DESCRIPTION = 'Increase AC against a melee attack.'
+export const MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION = 'Perform an existing action.'
 export const MONSTER_CAST_SPELL_LABEL = 'Cast a spell'
-
-/**
- * Master-detail list titles when a row has no authored name. `special` and `save`
- * intentionally differ from `getMonsterActionKindLabel` presentation copy.
- */
-export const MONSTER_ACTION_EDITOR_FALLBACK_TITLES = {
-  special: 'Special Ability',
-  save: 'Saving Throw',
-} as const
 
 export const LEGENDARY_REFERENCE_DISABLED_NOTE = 'No attacks or abilities in Actions'
 export const LEGENDARY_SPELLCASTING_DEFAULT_NAME = 'Use Spellcasting'
-export const LEGENDARY_SPELLCASTING_DESCRIPTION =
-  'Cast a spell from an existing action that already lists spells.'
+export const LEGENDARY_SPELLCASTING_DESCRIPTION = 'Cast a spell from an existing spell list.'
 export const LEGENDARY_SPELLCASTING_DISABLED_NOTE = 'No Spellcasting action with spells'
 export const LEGENDARY_CAST_SPELL_LABEL = 'Cast a spell'
 export const LEGENDARY_CAST_SPELL_DEFAULT_NAME = 'Cast a spell'
 export const LEGENDARY_CAST_SPELL_DESCRIPTION = 'Choose a spell from the catalog.'
 export const LEGENDARY_CAST_SPELL_DISABLED_NOTE = 'Spell catalog is not ready'
 export const LEGENDARY_CUSTOM_LABEL = 'Custom ability'
-export const LEGENDARY_CUSTOM_DESCRIPTION = 'Write a standalone legendary ability.'
+export const LEGENDARY_CUSTOM_DESCRIPTION = 'Add a legendary action with its own rules.'
 
 export const LEGENDARY_ACTION_CATEGORY_LABELS = {
   reference: getMonsterActionKindLabel('action-reference'),
@@ -587,32 +586,20 @@ export function formatMonsterActionMultiattackPreviewConfigureHint(fieldLabel: s
   const kindNoun = getTermSentenceForm(MONSTER_ACTION_KIND_ENTRIES.multiattack, 1)
   return `Configure ${fieldLabel} to preview this ${kindNoun}.`
 }
-export const MONSTER_SAVE_THROW_SECTION_DESCRIPTION =
-  'Set the saving throw target and how difficult it is to succeed.'
-export const MONSTER_SAVE_TARGETING_LEGEND = 'Targeting'
-export const MONSTER_SAVE_TARGETING_DESCRIPTION = 'Who makes the saving throw?'
-export const MONSTER_SAVE_TARGETING_MODE_LABEL = 'Targeting mode'
 export {
+  STRUCTURED_SAVE_TARGETING_LEGEND as MONSTER_SAVE_TARGETING_LEGEND,
+  STRUCTURED_SAVE_TARGETING_DESCRIPTION as MONSTER_SAVE_TARGETING_DESCRIPTION,
+  STRUCTURED_SAVE_TARGETING_MODE_LABEL as MONSTER_SAVE_TARGETING_MODE_LABEL,
   STRUCTURED_SAVE_SELECTED_TARGETS_LABEL as MONSTER_SAVE_TARGETING_MODE_SELECTED_TARGETS,
   STRUCTURED_SAVE_AREA_FROM_SELF_LABEL as MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF,
+  STRUCTURED_SAVE_TARGET_RESTRICTIONS_LABEL as MONSTER_SAVE_TARGET_RESTRICTIONS_LABEL,
+  STRUCTURED_SAVE_ADD_TARGET_RESTRICTIONS_LABEL as MONSTER_SAVE_ADD_TARGET_RESTRICTIONS_LABEL,
+  STRUCTURED_SAVE_ADD_RESTRICTION_LABEL as MONSTER_SAVE_ADD_RESTRICTION_LABEL,
 } from '../../lib/forms/mechanics/structured-save-targeting-copy'
-export const MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT =
-  'Optional restrictions on which creatures in the area are affected.'
 
-export const MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL =
-  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES.ability.label
-export const MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL =
-  COMPUTED_ABILITY_SOURCE_KIND_ENTRIES.spellcasting.label
-export const MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL = 'Use an ability score'
-export const MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL = 'Use a spellcasting ability'
-export const MONSTER_ATTACK_BONUS_SOURCE_ABILITY_HINT =
-  'Uses the selected ability modifier, with optional proficiency.'
-export const MONSTER_ATTACK_BONUS_SOURCE_SPELL_HINT =
-  'Uses the selected spellcasting ability and proficiency bonus.'
 export const MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL = 'Include proficiency bonus'
 export const MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_HINT =
   "Adds the creature's proficiency bonus to the attack roll. Normally enabled for custom attacks."
-export const MONSTER_ATTACK_BONUS_ADVANCED_LEGEND = 'Advanced options'
 export const MONSTER_SAVE_DC_ABILITY_LABEL = 'DC ability'
 export const MONSTER_SAVE_DC_PROFICIENCY_LABEL = 'Include proficiency bonus'
 export const MONSTER_LIMIT_RECHARGES_ON_LABEL = 'Recharges on'
@@ -682,10 +669,9 @@ export const MONSTER_REACTION_REFERENCE_HINT =
 export const MONSTER_REACTION_ADDITIONAL_RULES_LABEL = 'Additional rules'
 export const MONSTER_REACTION_ADDITIONAL_RULES_HINT =
   'Additional restrictions or effects when using the referenced action.'
-export const MONSTER_REACTION_CAST_SPELL_DESCRIPTION =
-  'Cast one or more spells in response to their triggers.'
+export const MONSTER_REACTION_CAST_SPELL_DESCRIPTION = 'Cast a spell in response to a trigger.'
 export const MONSTER_REACTION_CUSTOM_LABEL = 'Custom reaction'
-export const MONSTER_REACTION_CUSTOM_DESCRIPTION = 'Write the trigger and the response.'
+export const MONSTER_REACTION_CUSTOM_DESCRIPTION = 'Add a reaction with its own trigger.'
 export const MONSTER_ADDITIONAL_CONDITION_LABEL =
   getMonsterReactionFieldLabel('additionalCondition')
 export const MONSTER_ADDITIONAL_CONDITION_HINT = "Each spell's own trigger always applies."

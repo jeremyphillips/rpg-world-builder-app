@@ -1,11 +1,18 @@
-import { abilityModifier } from './ability-modifier'
+import { abilityAttackBonus } from './ability-attack-bonus'
+import { abilitySaveDcValue } from './ability-save-dc-value'
 
 /** Save DC: 8 + proficiency bonus + ability modifier. */
 export function abilitySaveDc(abilityScore: number, profBonus: number): number {
-  return 8 + profBonus + abilityModifier(abilityScore)
+  return abilitySaveDcValue({
+    abilityScore,
+    proficiency: { applies: true, bonus: profBonus },
+  })
 }
 
 /** Spell attack bonus: proficiency bonus + spellcasting ability modifier. */
 export function spellAttackBonus(spellcastingAbilityScore: number, profBonus: number): number {
-  return profBonus + abilityModifier(spellcastingAbilityScore)
+  return abilityAttackBonus({
+    abilityScore: spellcastingAbilityScore,
+    proficiency: { applies: true, bonus: profBonus },
+  })
 }

@@ -25,14 +25,16 @@ describe('buildEmbeddedMasterDetailListItem', () => {
       systemOriginRowIds: origin,
       getRowIssueCount,
       title: 'Rage',
-      eyebrow: 'Level 1',
+      captionContentKey: 'class-features',
+      captionFacts: { level: 1 },
     })
 
     expect(item).toMatchObject({
       id: 'rage',
       title: 'Rage',
       meta: {
-        eyebrow: 'Level 1',
+        captionContentKey: 'class-features',
+        captionFacts: { level: 1 },
         provenance: 'system',
         persistence: 'persisted',
       },
@@ -51,14 +53,16 @@ describe('buildEmbeddedMasterDetailListItem', () => {
       systemOriginRowIds: origin,
       getRowIssueCount,
       title: 'Custom Feature',
-      kindLabel: 'Feature',
+      captionContentKey: 'class-features',
+      captionFacts: { kind: 'custom' },
     })
 
     expect(item).toMatchObject({
       id: 'custom-feature',
       title: 'Custom Feature',
       meta: {
-        kindLabel: 'Feature',
+        captionContentKey: 'class-features',
+        captionFacts: { kind: 'custom' },
         provenance: 'homebrew',
         persistence: 'persisted',
       },
@@ -66,7 +70,7 @@ describe('buildEmbeddedMasterDetailListItem', () => {
     })
   })
 
-  it('does not let a kind label replace provenance or persistence', () => {
+  it('does not let caption facts replace provenance or persistence', () => {
     const item = buildEmbeddedMasterDetailListItem({
       field,
       index: 1,
@@ -76,7 +80,8 @@ describe('buildEmbeddedMasterDetailListItem', () => {
       systemOriginRowIds: origin,
       getRowIssueCount,
       title: 'Custom Feature',
-      kindLabel: 'System',
+      captionContentKey: 'class-features',
+      captionFacts: { kind: 'asi' },
     })
 
     expect(item.meta?.provenance).toBe('homebrew')
@@ -112,7 +117,6 @@ describe('buildEmbeddedMasterDetailRows', () => {
     showDelete: true,
     resolveListDisplay: ({ index }) => ({
       title: index === 0 ? 'Saved action' : 'New action',
-      eyebrow: 'Action',
       pipelineTitle: true,
     }),
     getRowIssueCount: (index) => (index === 1 ? 2 : 0),

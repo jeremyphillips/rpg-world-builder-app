@@ -24,7 +24,8 @@ import {
   resolveCreatureMovement,
   createDefaultCharacterVitalState,
   resolveEquippedArmorFromInventory,
-  resolveTraitName,
+  resolvedDisplayNameName,
+  resolveTraitDisplayName,
   resolveEquipmentInstanceSummary,
   getWeaponCategoryLabel,
   getArmorCategoryLabel,
@@ -349,7 +350,7 @@ function buildSpeciesTraitsSection(
   if (heritageOption) traits.push(heritageOption)
 
   const items = traits.map((trait) => {
-    const label = resolveTraitName(trait)
+    const label = resolvedDisplayNameName(resolveTraitDisplayName(trait))
     return {
       id: trait.id,
       label,

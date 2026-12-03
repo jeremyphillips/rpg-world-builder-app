@@ -5,7 +5,7 @@ import {
   DEFAULT_CANTrip_SCALING_THRESHOLDS,
   type CantripScalingThreshold,
 } from '../../../../vocab/mechanics/cantrip-scaling-thresholds'
-import type { SpellResolutionValidationInput } from '../schema'
+import type { SpellResolutionValidationInput } from '../validation-input'
 import {
   findResolutionEffectById,
   isRollBearingResolutionEffect,

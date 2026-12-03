@@ -21,7 +21,11 @@ describe('DiceFormulaField', () => {
       />,
     )
 
-    expect(screen.getByText('Roll').closest('label')).toHaveClass('text-style-field-label-md')
+    expect(screen.getByText('Roll').closest('label')).toHaveClass('ui-field-label')
+    expect(screen.getByText('Roll').closest('[data-field-presentation-size]')).toHaveAttribute(
+      'data-field-presentation-size',
+      'md',
+    )
     expect(container.querySelector('.ui-field-group--sm')).toBeInTheDocument()
     expect(container.querySelector('.ui-field-group--md')).not.toBeInTheDocument()
   })

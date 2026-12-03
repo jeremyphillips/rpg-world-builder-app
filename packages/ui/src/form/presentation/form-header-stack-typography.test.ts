@@ -46,8 +46,8 @@ describe('resolveFormHeaderStackTypography', () => {
       headingScale: 'section',
       rhythm: 'comfortable',
     })
-    expect(stack.labelClass).toBe('text-style-field-legend')
-    expect(stack.hintClass).toBe('text-style-field-section-description')
+    expect(stack.labelClass).toBe('ui-field-legend ui-field-legend--section')
+    expect(stack.hintClass).toBe('ui-field-description ui-field-description--section')
     expect(stack.labelHintStackClass).toContain('gap-2')
   })
 
@@ -56,8 +56,8 @@ describe('resolveFormHeaderStackTypography', () => {
       headingScale: 'section',
       rhythm: 'compact',
     })
-    expect(stack.labelClass).toBe('text-style-field-legend-compact')
-    expect(stack.hintClass).toBe('text-style-field-section-description-compact')
+    expect(stack.labelClass).toBe('ui-field-legend ui-field-legend--section--compact')
+    expect(stack.hintClass).toBe('ui-field-description ui-field-description--section')
     expect(stack.labelHintStackClass).toContain('gap-1')
   })
 
@@ -66,8 +66,8 @@ describe('resolveFormHeaderStackTypography', () => {
       headingScale: 'subsection',
       rhythm: 'comfortable',
     })
-    expect(stack.labelClass).toBe('text-style-field-legend-sub')
-    expect(stack.hintClass).toBe('text-style-field-subsection-description')
+    expect(stack.labelClass).toBe('ui-field-legend ui-field-legend--subsection')
+    expect(stack.hintClass).toBe('ui-field-description ui-field-description--subsection')
   })
 
   it('pairs subsection compact legend and description', () => {
@@ -75,8 +75,10 @@ describe('resolveFormHeaderStackTypography', () => {
       headingScale: 'subsection',
       rhythm: 'compact',
     })
-    expect(stack.labelClass).toBe('text-style-field-legend-sub-compact')
-    expect(stack.hintClass).toBe('text-style-field-subsection-description-compact')
+    expect(stack.labelClass).toBe('ui-field-legend ui-field-legend--subsection--compact')
+    expect(stack.hintClass).toBe(
+      'ui-field-description ui-field-description--subsection ui-field-description--compact',
+    )
   })
 
   it('uses field label and hint for field scale', () => {
@@ -85,16 +87,16 @@ describe('resolveFormHeaderStackTypography', () => {
       rhythm: 'comfortable',
       size: 'md',
     })
-    expect(comfortable.labelClass).toBe('text-style-field-label-md')
-    expect(comfortable.hintClass).toBe('text-style-field-hint')
+    expect(comfortable.labelClass).toBe('ui-field-label ui-field-label--copy')
+    expect(comfortable.hintClass).toBe('ui-field-hint')
 
     const compact = resolveFormHeaderStackTypography({
       headingScale: 'field',
       rhythm: 'compact',
       size: 'sm',
     })
-    expect(compact.labelClass).toBe('text-style-field-label-sm')
-    expect(compact.hintClass).toBe('text-style-field-hint-compact')
+    expect(compact.labelClass).toBe('ui-field-label ui-field-label--copy')
+    expect(compact.hintClass).toBe('ui-field-hint')
   })
 
   it('supports large label with compact rhythm on field scale', () => {
@@ -103,8 +105,8 @@ describe('resolveFormHeaderStackTypography', () => {
       rhythm: 'compact',
       size: 'lg',
     })
-    expect(stack.labelClass).toBe('text-style-field-label-lg')
-    expect(stack.hintClass).toBe('text-style-field-hint')
+    expect(stack.labelClass).toBe('ui-field-label ui-field-label--copy')
+    expect(stack.hintClass).toBe('ui-field-hint')
     expect(stack.labelHintStackClass).toBe('flex flex-col gap-0.5')
   })
 })

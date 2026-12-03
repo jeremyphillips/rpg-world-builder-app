@@ -54,7 +54,7 @@ function actionsSectionTuple<M extends MonsterActionMode>(mode: M) {
     intrinsic.attack,
     intrinsic.save,
     intrinsic.spell,
-    intrinsic.special,
+    intrinsic.custom,
     intrinsic.multiattack,
     intrinsic['shape-shift'],
     teleportActionSchema(mode),
@@ -67,7 +67,7 @@ function bonusActionsSectionTuple<M extends MonsterActionMode>(mode: M) {
     intrinsic.attack,
     intrinsic.save,
     intrinsic.spell,
-    intrinsic.special,
+    intrinsic.custom,
     leapActionSchema(mode),
     teleportActionSchema(mode),
     takeActionsSchema(mode),
@@ -79,7 +79,7 @@ function reactionsSectionTuple<M extends MonsterActionMode>(mode: M) {
   const intrinsic = intrinsicActionSchemasByKind(mode)
   return [
     withReactionTrigger(intrinsic.spell),
-    withReactionTrigger(intrinsic.special),
+    withReactionTrigger(intrinsic.custom),
     reactionReferenceSchema(mode),
     parrySchema(mode),
   ] as const
@@ -87,12 +87,7 @@ function reactionsSectionTuple<M extends MonsterActionMode>(mode: M) {
 
 function legendaryActionsSectionTuple<M extends MonsterActionMode>(mode: M) {
   const intrinsic = intrinsicActionSchemasByKind(mode)
-  return [
-    intrinsic['action-reference'],
-    intrinsic.spell,
-    intrinsic.special,
-    intrinsic.save,
-  ] as const
+  return [intrinsic['action-reference'], intrinsic.spell, intrinsic.custom, intrinsic.save] as const
 }
 
 const ACTIONS_PUBLISHED_TUPLE = actionsSectionTuple('published')

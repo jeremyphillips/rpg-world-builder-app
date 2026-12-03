@@ -240,7 +240,7 @@
             "minItems": 1,
             "type": "array",
             "items": {
-              "$ref": "#/definitions/__schema120"
+              "$ref": "#/definitions/__schema172"
             },
             "overlay": {
               "kind": "identity",
@@ -298,7 +298,7 @@
                     "description": "all | only | all_except"
                   },
                   "classIds": {
-                    "$ref": "#/definitions/__schema123"
+                    "$ref": "#/definitions/__schema175"
                   }
                 },
                 "required": [
@@ -318,10 +318,10 @@
             "type": "object",
             "properties": {
               "maxCharacterLevel": {
-                "$ref": "#/definitions/__schema125"
+                "$ref": "#/definitions/__schema177"
               },
               "classLevelCaps": {
-                "$ref": "#/definitions/__schema126"
+                "$ref": "#/definitions/__schema178"
               }
             },
             "required": [
@@ -979,22 +979,93 @@
               "description": "grant"
             },
             "id": {
-              "$ref": "#/definitions/__schema117"
+              "$ref": "#/definitions/__schema118"
             },
             "grantGroups": {
               "$ref": "#/definitions/__schema31"
             },
             "nameOverride": {
-              "$ref": "#/definitions/__schema118"
+              "$ref": "#/definitions/__schema119"
             },
             "details": {
-              "$ref": "#/definitions/__schema119"
+              "$ref": "#/definitions/__schema120"
             }
           },
           "required": [
             "kind",
             "id",
             "grantGroups"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "save",
+              "description": "save"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "resolution": {
+              "type": "object",
+              "properties": {
+                "selectionMode": {
+                  "type": "string",
+                  "enum": [
+                    "self",
+                    "targets",
+                    "point",
+                    "none"
+                  ],
+                  "description": "self | targets | point | none"
+                },
+                "target": {
+                  "$ref": "#/definitions/__schema122"
+                },
+                "origin": {
+                  "$ref": "#/definitions/__schema142"
+                },
+                "areaOfEffect": {
+                  "$ref": "#/definitions/__schema143"
+                },
+                "occupantRequirements": {
+                  "$ref": "#/definitions/__schema152"
+                },
+                "effects": {
+                  "$ref": "#/definitions/__schema153"
+                },
+                "outcomes": {
+                  "$ref": "#/definitions/__schema168"
+                },
+                "method": {
+                  "$ref": "#/definitions/__schema171"
+                }
+              },
+              "required": [
+                "selectionMode",
+                "effects",
+                "outcomes",
+                "method"
+              ],
+              "additionalProperties": false
+            },
+            "details": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "name",
+            "resolution"
           ],
           "additionalProperties": false
         },
@@ -1011,6 +1082,14 @@
               "minLength": 1
             },
             "templateId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "familyId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "recognizedPresetId": {
               "type": "string",
               "minLength": 1
             },
@@ -3226,21 +3305,1360 @@
     },
     "__schema116": {
       "type": "string",
-      "const": "grant",
-      "description": "grant"
+      "enum": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "exhaustion",
+        "frightened",
+        "grappled",
+        "incapacitated",
+        "invisible",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "stunned",
+        "unconscious"
+      ],
+      "description": "blinded | charmed | deafened | exhaustion | frightened | grappled | incapacitated | invisible | paralyzed | petrified | poisoned | prone | restrained | stunned | unconscious"
     },
     "__schema117": {
       "type": "string",
-      "minLength": 1
+      "const": "grant",
+      "description": "grant"
     },
     "__schema118": {
       "type": "string",
       "minLength": 1
     },
     "__schema119": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "__schema120": {
+      "type": "string"
+    },
+    "__schema121": {
+      "type": "string",
+      "enum": [
+        "self",
+        "targets",
+        "point",
+        "none"
+      ],
+      "description": "self | targets | point | none"
+    },
+    "__schema122": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "$ref": "#/definitions/__schema123"
+        },
+        "countKind": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "up-to"
+          ],
+          "description": "exact | up-to"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "creature",
+            "object",
+            "creature-or-object"
+          ],
+          "description": "creature | object | creature-or-object"
+        },
+        "proximity": {
+          "$ref": "#/definitions/__schema126"
+        },
+        "requirements": {
+          "$ref": "#/definitions/__schema128"
+        }
+      },
+      "required": [
+        "count",
+        "kind",
+        "proximity"
+      ],
+      "additionalProperties": false
+    },
+    "__schema123": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "__schema124": {
+      "type": "string",
+      "enum": [
+        "exact",
+        "up-to"
+      ],
+      "description": "exact | up-to"
+    },
+    "__schema125": {
+      "type": "string",
+      "enum": [
+        "creature",
+        "object",
+        "creature-or-object"
+      ],
+      "description": "creature | object | creature-or-object"
+    },
+    "__schema126": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "touch",
+              "description": "touch"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "reach",
+              "description": "reach"
+            },
+            "distance": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/__schema127"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "distance",
+              "description": "distance"
+            },
+            "distance": {
+              "$ref": "#/definitions/__schema127"
+            }
+          },
+          "required": [
+            "kind",
+            "distance"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema127": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "unit": {
+          "default": "ft",
+          "type": "string",
+          "const": "ft",
+          "description": "ft"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "__schema128": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/__schema129"
+        }
+      ]
+    },
+    "__schema129": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/__schema130"
+      },
+      "overlay": {
+        "kind": "value-list",
+        "ordered": false
+      }
+    },
+    "__schema130": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "sight",
+              "description": "sight"
+            },
+            "who": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "target",
+                "both"
+              ],
+              "description": "actor | target | both"
+            }
+          },
+          "required": [
+            "kind",
+            "who"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "size",
+              "description": "size"
+            },
+            "bound": {
+              "type": "string",
+              "enum": [
+                "tiny",
+                "small",
+                "medium",
+                "large",
+                "huge",
+                "gargantuan"
+              ],
+              "description": "tiny | small | medium | large | huge | gargantuan"
+            },
+            "comparison": {
+              "type": "string",
+              "enum": [
+                "or-smaller",
+                "or-larger",
+                "only"
+              ],
+              "description": "or-smaller | or-larger | only"
+            }
+          },
+          "required": [
+            "kind",
+            "bound",
+            "comparison"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "creature-type",
+              "description": "creature-type"
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "include",
+                "exclude"
+              ],
+              "description": "include | exclude"
+            },
+            "ids": {
+              "$ref": "#/definitions/__schema133"
+            }
+          },
+          "required": [
+            "kind",
+            "mode",
+            "ids"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "condition",
+              "description": "condition"
+            },
+            "presence": {
+              "type": "string",
+              "enum": [
+                "has",
+                "lacks"
+              ],
+              "description": "has | lacks"
+            },
+            "ids": {
+              "$ref": "#/definitions/__schema136"
+            }
+          },
+          "required": [
+            "kind",
+            "presence",
+            "ids"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "willing",
+              "description": "willing"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "any-of",
+              "description": "any-of"
+            },
+            "willing": {
+              "$ref": "#/definitions/__schema138"
+            },
+            "conditionIds": {
+              "$ref": "#/definitions/__schema139"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "written",
+              "description": "written"
+            },
+            "text": {
+              "$ref": "#/definitions/__schema141"
+            }
+          },
+          "required": [
+            "kind",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema131": {
+      "type": "string",
+      "const": "creature-type",
+      "description": "creature-type"
+    },
+    "__schema132": {
+      "type": "string",
+      "enum": [
+        "include",
+        "exclude"
+      ],
+      "description": "include | exclude"
+    },
+    "__schema133": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/__schema18"
+      },
+      "overlay": {
+        "kind": "value-list",
+        "ordered": false
+      }
+    },
+    "__schema134": {
+      "type": "string",
+      "const": "condition",
+      "description": "condition"
+    },
+    "__schema135": {
+      "type": "string",
+      "enum": [
+        "has",
+        "lacks"
+      ],
+      "description": "has | lacks"
+    },
+    "__schema136": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "blinded",
+          "charmed",
+          "deafened",
+          "exhaustion",
+          "frightened",
+          "grappled",
+          "incapacitated",
+          "invisible",
+          "paralyzed",
+          "petrified",
+          "poisoned",
+          "prone",
+          "restrained",
+          "stunned",
+          "unconscious"
+        ],
+        "description": "blinded | charmed | deafened | exhaustion | frightened | grappled | incapacitated | invisible | paralyzed | petrified | poisoned | prone | restrained | stunned | unconscious"
+      },
+      "overlay": {
+        "kind": "value-list",
+        "ordered": false
+      }
+    },
+    "__schema137": {
+      "type": "string",
+      "const": "any-of",
+      "description": "any-of"
+    },
+    "__schema138": {
+      "type": "boolean"
+    },
+    "__schema139": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "blinded",
+          "charmed",
+          "deafened",
+          "exhaustion",
+          "frightened",
+          "grappled",
+          "incapacitated",
+          "invisible",
+          "paralyzed",
+          "petrified",
+          "poisoned",
+          "prone",
+          "restrained",
+          "stunned",
+          "unconscious"
+        ],
+        "description": "blinded | charmed | deafened | exhaustion | frightened | grappled | incapacitated | invisible | paralyzed | petrified | poisoned | prone | restrained | stunned | unconscious"
+      },
+      "overlay": {
+        "kind": "value-list",
+        "ordered": false
+      }
+    },
+    "__schema140": {
+      "type": "string",
+      "const": "written",
+      "description": "written"
+    },
+    "__schema141": {
+      "type": "string"
+    },
+    "__schema142": {
+      "type": "object",
+      "properties": {
+        "proximity": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "distance",
+              "description": "distance"
+            },
+            "distance": {
+              "$ref": "#/definitions/__schema127"
+            }
+          },
+          "required": [
+            "kind",
+            "distance"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "proximity"
+      ],
+      "additionalProperties": false
+    },
+    "__schema143": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/__schema144"
+        },
+        {
+          "$ref": "#/definitions/__schema146"
+        },
+        {
+          "$ref": "#/definitions/__schema147"
+        },
+        {
+          "$ref": "#/definitions/__schema148"
+        },
+        {
+          "$ref": "#/definitions/__schema149"
+        },
+        {
+          "$ref": "#/definitions/__schema150"
+        },
+        {
+          "$ref": "#/definitions/__schema151"
+        }
+      ],
+      "overlay": {
+        "kind": "atomic",
+        "reason": "area geometry replaces wholesale"
+      }
+    },
+    "__schema144": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "const": "sphere",
+          "description": "sphere"
+        },
+        "radius": {
+          "$ref": "#/definitions/__schema145"
+        }
+      },
+      "required": [
+        "shape",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "__schema145": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "const": "ft",
+          "description": "ft"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "__schema146": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "const": "emanation",
+          "description": "emanation"
+        },
+        "radius": {
+          "$ref": "#/definitions/__schema145"
+        }
+      },
+      "required": [
+        "shape",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "__schema147": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "const": "cone",
+          "description": "cone"
+        },
+        "length": {
+          "$ref": "#/definitions/__schema145"
+        }
+      },
+      "required": [
+        "shape",
+        "length"
+      ],
+      "additionalProperties": false
+    },
+    "__schema148": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "const": "cube",
+          "description": "cube"
+        },
+        "size": {
+          "$ref": "#/definitions/__schema145"
+        }
+      },
+      "required": [
+        "shape",
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "__schema149": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "const": "line",
+          "description": "line"
+        },
+        "length": {
+          "$ref": "#/definitions/__schema145"
+        },
+        "width": {
+          "$ref": "#/definitions/__schema145"
+        }
+      },
+      "required": [
+        "shape",
+        "length",
+        "width"
+      ],
+      "additionalProperties": false
+    },
+    "__schema150": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "const": "cylinder",
+          "description": "cylinder"
+        },
+        "radius": {
+          "$ref": "#/definitions/__schema145"
+        },
+        "height": {
+          "$ref": "#/definitions/__schema145"
+        }
+      },
+      "required": [
+        "shape",
+        "radius",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "__schema151": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "const": "special",
+          "description": "special"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "shape",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "__schema152": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/__schema129"
+        }
+      ]
+    },
+    "__schema153": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/__schema154"
+      },
+      "overlay": {
+        "kind": "identity",
+        "idKey": "id",
+        "missingSeedRow": "restore",
+        "order": "authored"
+      }
+    },
+    "__schema154": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/definitions/__schema155"
+            },
+            "kind": {
+              "type": "string",
+              "const": "damage",
+              "description": "damage"
+            },
+            "roll": {
+              "$ref": "#/definitions/__schema156"
+            },
+            "damageType": {
+              "$ref": "#/definitions/__schema18"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "roll",
+            "damageType"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/definitions/__schema155"
+            },
+            "kind": {
+              "type": "string",
+              "const": "healing",
+              "description": "healing"
+            },
+            "roll": {
+              "$ref": "#/definitions/__schema156"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "roll"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/definitions/__schema155"
+            },
+            "kind": {
+              "type": "string",
+              "const": "temporary-hit-points",
+              "description": "temporary-hit-points"
+            },
+            "roll": {
+              "$ref": "#/definitions/__schema156"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "roll"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema155": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema156": {
+      "type": "object",
+      "properties": {
+        "dice": {
+          "$ref": "#/definitions/__schema157"
+        },
+        "flat": {
+          "$ref": "#/definitions/__schema167"
+        }
+      },
+      "additionalProperties": false,
+      "overlay": {
+        "kind": "atomic",
+        "reason": "roll value replaces wholesale"
+      }
+    },
+    "__schema157": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "$ref": "#/definitions/__schema158"
+        },
+        "faces": {
+          "$ref": "#/definitions/__schema159"
+        }
+      },
+      "required": [
+        "count",
+        "faces"
+      ],
+      "additionalProperties": false,
+      "overlay": {
+        "kind": "atomic",
+        "reason": "dice expression replaces wholesale"
+      }
+    },
+    "__schema158": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "__schema159": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/__schema160"
+        },
+        {
+          "$ref": "#/definitions/__schema161"
+        },
+        {
+          "$ref": "#/definitions/__schema162"
+        },
+        {
+          "$ref": "#/definitions/__schema163"
+        },
+        {
+          "$ref": "#/definitions/__schema164"
+        },
+        {
+          "$ref": "#/definitions/__schema165"
+        },
+        {
+          "$ref": "#/definitions/__schema166"
+        }
+      ],
+      "overlay": {
+        "kind": "atomic",
+        "reason": "die face literal"
+      }
+    },
+    "__schema160": {
+      "type": "number",
+      "const": 4
+    },
+    "__schema161": {
+      "type": "number",
+      "const": 6
+    },
+    "__schema162": {
+      "type": "number",
+      "const": 8
+    },
+    "__schema163": {
+      "type": "number",
+      "const": 10
+    },
+    "__schema164": {
+      "type": "number",
+      "const": 12
+    },
+    "__schema165": {
+      "type": "number",
+      "const": 20
+    },
+    "__schema166": {
+      "type": "number",
+      "const": 100
+    },
+    "__schema167": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "__schema168": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/__schema169"
+      },
+      "overlay": {
+        "kind": "value-list",
+        "ordered": true
+      }
+    },
+    "__schema169": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": [
+            "hit",
+            "miss",
+            "failed-save",
+            "successful-save",
+            "failed-or-successful-save",
+            "applied"
+          ],
+          "description": "hit | miss | failed-save | successful-save | failed-or-successful-save | applied"
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/__schema170"
+          },
+          "overlay": {
+            "kind": "value-list",
+            "ordered": true
+          }
+        },
+        "repeatSave": {
+          "type": "object",
+          "properties": {
+            "timing": {
+              "type": "object",
+              "properties": {
+                "participant": {
+                  "type": "string",
+                  "enum": [
+                    "source",
+                    "target"
+                  ],
+                  "description": "source | target"
+                },
+                "boundary": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "end"
+                  ],
+                  "description": "start | end"
+                },
+                "which": {
+                  "type": "string",
+                  "enum": [
+                    "next",
+                    "current"
+                  ],
+                  "description": "next | current"
+                }
+              },
+              "required": [
+                "participant",
+                "boundary",
+                "which"
+              ],
+              "additionalProperties": false
+            },
+            "successOnRepeatEndsEffect": {
+              "default": true,
+              "type": "boolean"
+            },
+            "eligibilityNote": {
+              "type": "string"
+            },
+            "secondFailure": {
+              "type": "object",
+              "properties": {
+                "effects": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/__schema170"
+                  },
+                  "overlay": {
+                    "kind": "value-list",
+                    "ordered": true
+                  }
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "timing",
+            "successOnRepeatEndsEffect",
+            "secondFailure"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "result",
+        "effects"
+      ],
+      "additionalProperties": false
+    },
+    "__schema170": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "effect-reference",
+              "description": "effect-reference"
+            },
+            "effectId": {
+              "$ref": "#/definitions/__schema155"
+            },
+            "amount": {
+              "type": "string",
+              "enum": [
+                "full",
+                "half",
+                "none"
+              ],
+              "description": "full | half | none"
+            }
+          },
+          "required": [
+            "kind",
+            "effectId",
+            "amount"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "condition",
+              "description": "condition"
+            },
+            "conditionId": {
+              "type": "string",
+              "enum": [
+                "blinded",
+                "charmed",
+                "deafened",
+                "exhaustion",
+                "frightened",
+                "grappled",
+                "incapacitated",
+                "invisible",
+                "paralyzed",
+                "petrified",
+                "poisoned",
+                "prone",
+                "restrained",
+                "stunned",
+                "unconscious"
+              ],
+              "description": "blinded | charmed | deafened | exhaustion | frightened | grappled | incapacitated | invisible | paralyzed | petrified | poisoned | prone | restrained | stunned | unconscious"
+            },
+            "end": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "turn-bound",
+                      "description": "turn-bound"
+                    },
+                    "participant": {
+                      "type": "string",
+                      "enum": [
+                        "source",
+                        "target"
+                      ],
+                      "description": "source | target"
+                    },
+                    "boundary": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end"
+                      ],
+                      "description": "start | end"
+                    },
+                    "which": {
+                      "type": "string",
+                      "enum": [
+                        "next",
+                        "current"
+                      ],
+                      "description": "next | current"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "participant",
+                    "boundary",
+                    "which"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "timed",
+                      "description": "timed"
+                    },
+                    "value": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "round",
+                        "minute",
+                        "hour",
+                        "day"
+                      ],
+                      "description": "round | minute | hour | day"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "custom",
+                      "description": "custom"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "replacesConditionId": {
+              "allOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "blinded",
+                    "charmed",
+                    "deafened",
+                    "exhaustion",
+                    "frightened",
+                    "grappled",
+                    "incapacitated",
+                    "invisible",
+                    "paralyzed",
+                    "petrified",
+                    "poisoned",
+                    "prone",
+                    "restrained",
+                    "stunned",
+                    "unconscious"
+                  ],
+                  "description": "blinded | charmed | deafened | exhaustion | frightened | grappled | incapacitated | invisible | paralyzed | petrified | poisoned | prone | restrained | stunned | unconscious"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "conditionId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "note",
+              "description": "note"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "description"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema171": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "saving-throw",
+          "description": "saving-throw"
+        },
+        "ability": {
+          "type": "string",
+          "enum": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ],
+          "description": "str | dex | con | int | wis | cha"
+        },
+        "dcSource": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "fixed",
+                  "description": "fixed"
+                },
+                "dc": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 40
+                }
+              },
+              "required": [
+                "kind",
+                "dc"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "ability",
+                  "description": "ability"
+                },
+                "reference": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "ability",
+                          "description": "ability"
+                        },
+                        "ability": {
+                          "type": "string",
+                          "enum": [
+                            "str",
+                            "dex",
+                            "con",
+                            "int",
+                            "wis",
+                            "cha"
+                          ],
+                          "description": "str | dex | con | int | wis | cha"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "ability"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "shared",
+                          "description": "shared"
+                        },
+                        "entryId": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "entryId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "proficient": {
+                  "default": true,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind",
+                "reference",
+                "proficient"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "caster",
+                  "description": "caster"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "ability",
+        "dcSource"
+      ],
+      "additionalProperties": false
+    },
+    "__schema172": {
       "allOf": [
         {
           "$ref": "#/definitions/__schema29"
@@ -3266,7 +4684,7 @@
                 "participantIds": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/definitions/__schema121"
+                    "$ref": "#/definitions/__schema173"
                   },
                   "overlay": {
                     "kind": "value-list",
@@ -3281,10 +4699,10 @@
         }
       ]
     },
-    "__schema121": {
+    "__schema173": {
       "type": "string"
     },
-    "__schema122": {
+    "__schema174": {
       "type": "string",
       "enum": [
         "all",
@@ -3293,21 +4711,21 @@
       ],
       "description": "all | only | all_except"
     },
-    "__schema123": {
+    "__schema175": {
       "type": "array",
       "items": {
-        "$ref": "#/definitions/__schema124"
+        "$ref": "#/definitions/__schema176"
       },
       "overlay": {
         "kind": "value-list",
         "ordered": false
       }
     },
-    "__schema124": {
+    "__schema176": {
       "type": "string",
       "minLength": 1
     },
-    "__schema125": {
+    "__schema177": {
       "anyOf": [
         {
           "$ref": "#/definitions/__schema34"
@@ -3317,21 +4735,21 @@
         }
       ]
     },
-    "__schema126": {
+    "__schema178": {
       "type": "array",
       "items": {
-        "$ref": "#/definitions/__schema127"
+        "$ref": "#/definitions/__schema179"
       },
       "overlay": {
         "kind": "value-list",
         "ordered": false
       }
     },
-    "__schema127": {
+    "__schema179": {
       "type": "object",
       "properties": {
         "classId": {
-          "$ref": "#/definitions/__schema124"
+          "$ref": "#/definitions/__schema176"
         },
         "maxLevel": {
           "$ref": "#/definitions/__schema34"

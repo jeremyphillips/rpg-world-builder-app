@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { pickSpecies } from '../../lib/fixtures/pick'
-import { resolveTraitName } from '@rpg/contracts'
+import { resolvedDisplayNameName, resolveTraitDisplayName } from '@rpg/contracts'
 import { resolveSpeciesTraitSummaryItems } from './species-overview-summary-items'
 
 describe('resolveSpeciesTraitSummaryItems', () => {
@@ -11,7 +11,7 @@ describe('resolveSpeciesTraitSummaryItems', () => {
     expect(resolveSpeciesTraitSummaryItems(species)).toEqual(
       species.traits.map((trait) => ({
         id: trait.id,
-        label: resolveTraitName(trait),
+        label: resolvedDisplayNameName(resolveTraitDisplayName(trait)),
       })),
     )
   })

@@ -3,7 +3,10 @@ import { useWatch } from 'react-hook-form'
 
 import { creatureTraitTemplateSenseId } from '@rpg/contracts'
 
-import { creatureTraitTemplateRow } from '../../lib/creature-traits/creature-trait-add-menu'
+import {
+  createSaveTraitRow,
+  creatureTraitTemplateRow,
+} from '../../lib/creature-traits/creature-trait-add-menu'
 import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail/form-embedded-master-detail-editor'
 import { useMasterDetailArray } from '../../lib/master-detail/use-master-detail-array'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
@@ -13,6 +16,7 @@ import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../lib/species-trait-form-labels'
 import { createSpeciesTraitRowTitleConfig } from '../lib/species-trait-row-title'
 import { traitItemDefaultValues } from '../lib/species-trait-form-values'
 import { useSpeciesTraitFacingHost } from '../../facing/use-species-trait-facing-host'
+import { speciesHostRowIdForAcquisitionSelection } from '../../lib/acquisition'
 import { useSpeciesTraitAcquisition } from './species-trait-add-menu'
 
 const TRAITS_FIELD_NAME = 'traits'
@@ -58,6 +62,23 @@ export function SpeciesTraitsTab({ formCtx }: SpeciesTraitsTabProps) {
     onAcquire: (choice) => {
       if (choice.type === 'custom') {
         editor.appendRow(makeItemDefaults())
+        return
+      }
+      if (choice.type === 'save') {
+        editor.appendRow({
+          ...makeItemDefaults(),
+          ...createSaveTraitRow(defaultTemplateTraitId('save-trait')),
+          kind: 'save',
+        })
+        return
+      }
+      if (choice.type === 'family') {
+        const hostRowId = speciesHostRowIdForAcquisitionSelection(choice.selection)
+        const row = choice.selection.createDraft(hostRowId)
+        editor.appendRow({
+          ...makeItemDefaults(),
+          ...row,
+        })
         return
       }
       const traitId = defaultTemplateTraitId(choice.templateId)

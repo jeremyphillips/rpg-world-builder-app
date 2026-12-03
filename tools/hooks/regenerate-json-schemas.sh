@@ -7,8 +7,11 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
 json_schema_inputs_staged() {
-  git diff --cached --name-only | grep -qE \
-    '^packages/contracts/(src/|scripts/(generate-json-schemas|json-schema-post-process|catalog-schema-manifest)\.ts)'
+  # Test files under packages/contracts/src do not feed Zod → JSON schema generation.
+  git diff --cached --name-only |
+    grep -E '^packages/contracts/(src/|scripts/(generate-json-schemas|json-schema-post-process|catalog-schema-manifest)\.ts)' |
+    grep -Ev '\.(test|spec)\.(ts|tsx)$' |
+    grep -q .
 }
 
 if ! json_schema_inputs_staged; then

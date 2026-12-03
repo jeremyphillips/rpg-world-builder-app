@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
 import type { FieldSize } from './field.client'
+import { fieldPresentationSizeProps } from './field-presentation.lib'
 import { fieldLabelContentClusterClasses, fieldLabelVariants } from './field.variants'
 import { InfoTooltip } from './tooltip.client'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
@@ -77,7 +78,11 @@ export function FieldRadiogroupLabel({
 
   return (
     <FieldLabelLine label={label} info={info}>
-      <span id={id} className={cn(fieldLabelVariants({ size }), nameClassName, className)}>
+      <span
+        id={id}
+        {...fieldPresentationSizeProps(size)}
+        className={cn(fieldLabelVariants({ copy: true }), nameClassName, className)}
+      >
         <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
       </span>
     </FieldLabelLine>

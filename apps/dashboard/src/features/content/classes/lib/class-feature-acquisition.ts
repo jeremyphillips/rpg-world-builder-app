@@ -12,6 +12,8 @@ import { createSubclassChoiceFeature } from './class-subclass-choice-features'
 import { featureToFormRow } from './class-feature-form-fields'
 import { featureRowShowsInAddMenu } from './class-feature-authoring'
 import type { MasterDetailAcquisition } from '../../components/master-detail/master-detail-list-panel'
+import { masterDetailItemFieldNoun } from '../../lib/master-detail/master-detail-constants'
+import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from './class-feature-form-labels'
 import { toAcquisitionDropdownItem } from '../../lib/acquisition'
 
 const ADD_MENU_KINDS = CLASS_FEATURE_KINDS.filter(featureRowShowsInAddMenu)
@@ -49,9 +51,10 @@ export function buildClassFeatureAcquisition({
   return {
     label: 'Add feature',
     supportingWrap: true,
+    searchNoun: masterDetailItemFieldNoun(CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN),
     groups: [],
     items,
-    onSelectItem: (itemId) => {
+    onSelectItem: (itemId: string) => {
       if (!isClassFeatureKind(itemId) || !featureRowShowsInAddMenu(itemId)) return
       const kind = itemId
       if (kind === 'custom') {

@@ -1,22 +1,38 @@
-import { subclassChoiceFeatureLabel } from '@rpg/contracts'
+import { classFeatureKindSchema, type ClassFeatureKind } from '@rpg/contracts'
 
 import type { MasterDetailRowTitleConfig } from '../../lib/master-detail/master-detail-row-title'
-import type { FeatureRowForm } from './class-feature-form-fields'
+import type { ClassFeatureCaptionFacts } from '../../lib/master-detail/master-detail-caption-facts'
 
-/** Inline title policy for class features in the master-detail shell. */
-export function createClassFeatureRowTitleConfig(
-  className: string,
-): MasterDetailRowTitleConfig<FeatureRowForm> {
-  return {
-    resolveRowTitle: (ctx) => {
-      if (ctx.row?.kind === 'subclass-choice') {
-        return {
-          strategy: 'override',
-          field: 'name',
-          resolveDerived: () => subclassChoiceFeatureLabel(className),
-        }
-      }
-      return { strategy: 'authored', field: 'name' }
-    },
+function readFeatureLevel(value: unknown): number | undefined {
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'string') {
+    const parsed = Number(value.trim())
+    if (Number.isFinite(parsed)) return parsed
   }
+  return undefined
+}
+
+export function resolveClassFeatureCaptionFacts(
+  row: unknown,
+): ClassFeatureCaptionFacts | undefined {
+  if (row == null || typeof row !== 'object') return undefined
+  const record = row as { kind?: unknown; level?: unknown }
+  const kindParse = classFeatureKindSchema.safeParse(record.kind)
+  const level = readFeatureLevel(record.level)
+  if (!kindParse.success && level == null) return undefined
+  return {
+    ...(kindParse.success ? { kind: kindParse.data as ClassFeatureKind } : {}),
+    ...(level != null ? { level } : {}),
+  }
+}
+
+export function classFeatureRowTitleConfig(className?: string): MasterDetailRowTitleConfig {
+  return {
+    contentKey: 'class-features',
+    env: { className },
+  }
+}
+
+export function createClassFeatureRowTitleConfig(className?: string): MasterDetailRowTitleConfig {
+  return classFeatureRowTitleConfig(className)
 }

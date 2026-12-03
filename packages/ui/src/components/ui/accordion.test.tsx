@@ -91,7 +91,8 @@ describe('Accordion', () => {
     )
 
     expect(screen.getByRole('button', { name: 'Section one' })).toHaveClass(
-      'text-style-field-legend',
+      'ui-field-legend',
+      'ui-field-legend--section',
     )
   })
 

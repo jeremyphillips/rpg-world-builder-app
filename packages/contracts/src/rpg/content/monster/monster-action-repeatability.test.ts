@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
+import '../mechanical-definition-registrations'
 import { formatFieldMessage } from '../../../validation/define-message'
 import {
   acquisitionStateForItem,
@@ -36,8 +37,8 @@ describe('monster action repeatability', () => {
         { id: 'w2', kind: 'weapon', equipmentEntryId: 'sword' },
         { id: 'n1', kind: 'natural-weapon', form: 'bite' },
         { id: 'n2', kind: 'natural-weapon', form: 'bite' },
-        { id: 'c1', kind: 'save', preset: 'constrict' },
-        { id: 'c2', kind: 'save', preset: 'constrict' },
+        { id: 'c1', kind: 'save', recognizedPresetId: 'constrict' },
+        { id: 'c2', kind: 'save', recognizedPresetId: 'constrict' },
       ],
       bonusActions: [
         { id: 'l1', kind: 'leap' },
@@ -78,7 +79,10 @@ describe('monster action repeatability', () => {
       reach: 5,
       damage: { dice: { count: 1, faces: 6 } },
       damageType: 'slashing',
-      bonusSource: { kind: 'ability', ability: 'str', proficient: true },
+      bonusSource: {
+        reference: { kind: 'ability', ability: 'str' },
+        proficient: true,
+      },
     }
     const hookWeapon = {
       id: 'claw2',
@@ -92,8 +96,18 @@ describe('monster action repeatability', () => {
         BITE_ACTION,
         clawAttack,
         hookWeapon,
-        { id: 'br1', kind: 'save', preset: 'breath-weapon' },
-        { id: 'br2', kind: 'save', preset: 'breath-weapon' },
+        {
+          id: 'br1',
+          kind: 'save',
+          familyId: 'breath-weapon',
+          recognizedPresetId: 'fire-breath',
+        },
+        {
+          id: 'br2',
+          kind: 'save',
+          familyId: 'breath-weapon',
+          recognizedPresetId: 'fire-breath',
+        },
       ],
     })
     expect(violations).toEqual([])
@@ -129,7 +143,7 @@ describe('monster action repeatability', () => {
       acquisitionStateForItem('create:teleport', sections, { section: 'actions' }).disabled,
     ).toBe(undefined)
     expect(acquisitionStateForItem('reaction:parry', sections).disabled).toBe(true)
-    expect(acquisitionStateForItem('natural:bite', sections)).toEqual({
+    expect(acquisitionStateForItem('family:natural-attack:preset:bite', sections)).toEqual({
       disabled: true,
       note: monsterActionOccurrenceMessages.naturalFormDuplicate(),
     })

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { ListGroupHeading } from './list-group-heading.client'
+import { listGroupHeadingVariants } from './list-group-heading.variants'
+import { NavigationChevron } from './navigation-chevron.client'
 import { InteractiveList } from './interactive-list.client'
 import { InteractiveListRow } from './interactive-list-row.client'
 import { POPOVER_INTERACTIVE_LIST_DENSITY } from './list-density.lib'
@@ -35,6 +37,23 @@ export const WithCount: Story = {
     count: 14,
     first: true,
   },
+}
+
+export const FamilyBackBand: Story = {
+  render: () => (
+    <>
+      <ListGroupHeading label="Templates" first />
+      <div className={listGroupHeadingVariants({ familyBack: true, follows: 'complete' })}>
+        <button type="button" className="ui-list-group-heading__family-back">
+          <NavigationChevron direction="left" size="md" className="shrink-0" />
+          <span className="ui-list-group-heading__label">Light Sensitivity</span>
+        </button>
+      </div>
+      <InteractiveList density={POPOVER_INTERACTIVE_LIST_DENSITY}>
+        <InteractiveListRow name="Sunlight Sensitivity" />
+      </InteractiveList>
+    </>
+  ),
 }
 
 export const FollowsCompleteGroup: Story = {

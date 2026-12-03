@@ -15,7 +15,6 @@ import {
   formatMonsterTakeActions,
   formatMonsterTeleport,
   formatOnceUntilNextTurnSentence,
-  getAbilityLabel,
   isMonsterActionAttackKind,
   monsterActionSectionRows,
   monsterHasFormRestrictions,
@@ -23,8 +22,6 @@ import {
   monsterRichTextIsEmpty,
   resolveMonsterActionIdentity,
   resolveMonsterDraftAttackEntry,
-  resolveProseSavingThrowDc,
-  type CastingAbility,
   type DerivedMonsterAttackLine,
   type DerivedMonsterStatBlock,
   type Equipment,
@@ -38,15 +35,11 @@ import {
   type MonsterReferencedSpell,
   formatMonsterMultiattackResult,
   formatOnceUntilNextTurnProse,
-  formatSavingThrowClausesProse,
-  joinStatBlockProsePlainText,
   monsterAttackActionPartsToProse,
   monsterAttackActionSentenceParts,
   statBlockProseSpacing,
   type MonsterActionKind,
-  type StatBlockProse,
   type StatBlockProseDocument,
-  type SavingThrowEffect,
 } from '@rpg/contracts'
 
 import {
@@ -62,7 +55,8 @@ export type MonsterCatalogLoadState = 'pending' | 'ready' | 'error'
 
 export type MonsterActionRulesFacing = {
   id: string
-  name: string
+  identityName: string
+  heading: string
   attackLine?: string
   descriptionHtml?: string
   /** Mechanical rules text with typed colon lead-ins — preferred over plain `descriptionHtml`. */
@@ -141,70 +135,28 @@ function actionDisplayIdentity(
 function proficiencyBonusForDisplay(
   monster: Monster,
   derived: ActionFacingStats | null | undefined,
-): number {
+): number | undefined {
   if (derived) return derived.proficiencyBonus
-  return CHALLENGE_RATING_MECHANICS[monster.challengeRating]?.proficiencyBonus ?? 0
+  return CHALLENGE_RATING_MECHANICS[monster.challengeRating]?.proficiencyBonus
 }
 
-function spellcastingAbilityScore(
-  monster: Monster,
-  source: CastingAbility | undefined,
-): number | undefined {
-  if (!source) return undefined
-  if (source.kind === 'ability') {
-    return monster.abilityScores[source.ability]
+function spellcastingSectionsForMonster(monster: Monster) {
+  return {
+    actions: monster.actions,
+    bonusActions: monster.bonusActions,
+    reactions: monster.reactions,
+    legendaryActions: monster.legendaryActions,
   }
-  const shared = findSpellCastingSource(monster, source.entryId)
-  return shared ? monster.abilityScores[shared.ability] : undefined
 }
 
-function spellcastingAbilityScoreForSave(
-  monster: Monster,
-  dcSource: Extract<MonsterAction, { kind: 'save' }>['dcSource'],
-): number | undefined {
-  if (!dcSource || dcSource.kind !== 'spellcasting') return undefined
-  return spellcastingAbilityScore(monster, dcSource.castingAbility)
-}
-
-function escapeTraitSentence(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+function saveResolutionDcSource(action: Extract<MonsterAction, { kind: 'save' }>) {
+  const method = action.resolution?.method
+  if (!method || method.kind !== 'saving-throw') return undefined
+  return method.dcSource
 }
 
 function escapeStatBlockText(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
-export function proseSavingThrowParagraph(
-  monster: Monster,
-  effect: SavingThrowEffect | undefined,
-  derived: ActionFacingStats | null | undefined,
-): string | undefined {
-  const prose = proseSavingThrowProse(monster, effect, derived)
-  if (!prose) return undefined
-  return joinStatBlockProsePlainText(prose)
-}
-
-export function proseSavingThrowProse(
-  monster: Monster,
-  effect: SavingThrowEffect | undefined,
-  derived: ActionFacingStats | null | undefined,
-): StatBlockProse | undefined {
-  if (!effect?.ability || !effect.targets.trim() || !effect.failure.trim()) return undefined
-  const dc = resolveProseSavingThrowDc({
-    source: effect.dcSource,
-    proficiencyBonus: proficiencyBonusForDisplay(monster, derived),
-    spellcastingAbilityScore:
-      effect.dcSource.kind === 'spellcasting'
-        ? spellcastingAbilityScore(monster, effect.dcSource.castingAbility)
-        : undefined,
-  })
-  return formatSavingThrowClausesProse({
-    abilityLabel: getAbilityLabel(effect.ability),
-    dc,
-    targets: effect.targets,
-    failure: effect.failure,
-    success: effect.success,
-  })
 }
 
 function appendTurnLimitToDocument(
@@ -223,16 +175,6 @@ function appendTurnLimitToDocument(
   const last = document[document.length - 1]
   if (!last || last.length === 0) return [...document, tail]
   return [...document.slice(0, -1), [...last, statBlockProseSpacing(), ...tail]]
-}
-
-function joinRulesAndSavingThrow(
-  rules: string | undefined,
-  paragraph: string | undefined,
-): string | undefined {
-  const rulesHtml = rules && !monsterRichTextIsEmpty(rules) ? rules : ''
-  const saveHtml = paragraph ? `<p>${escapeTraitSentence(paragraph)}</p>` : ''
-  const body = `${rulesHtml}${saveHtml}`
-  return body || undefined
 }
 
 function withTurnLimit(
@@ -267,14 +209,15 @@ function formatSaveActionContent(
   derived: ActionFacingStats | null | undefined,
   displayName: string,
 ): { rulesProse?: StatBlockProseDocument; fallbackBody?: string } {
-  if (!action.resolution || !action.dcSource) return {}
+  const dcSource = saveResolutionDcSource(action)
+  if (!action.resolution || !dcSource) return {}
   const resolution = resolutionWithCompleteArea(action.resolution)
   const formatted = formatMonsterSaveAction({
-    action: { ...action, resolution, dcSource: action.dcSource },
+    action: { ...action, resolution },
     name: displayName,
     abilityScores: monster.abilityScores,
     proficiencyBonus: proficiencyBonusForDisplay(monster, derived),
-    spellcastingAbilityScore: spellcastingAbilityScoreForSave(monster, action.dcSource),
+    spellcastingSections: spellcastingSectionsForMonster(monster),
   })
   return {
     rulesProse: [formatted.bodyProse],
@@ -391,7 +334,8 @@ function mapSpellActionFacing(
       : undefined
   return {
     id: action.id,
-    name: rendered.heading,
+    identityName,
+    heading: rendered.heading,
     rulesProse,
     descriptionHtml: supplemental,
   }
@@ -421,7 +365,8 @@ function mapSaveActionFacing(
   const hasStructuredRules = Boolean(rulesWithTurn && rulesWithTurn.length > 0)
   return {
     id: action.id,
-    name,
+    identityName,
+    heading: name,
     rulesProse: hasStructuredRules ? rulesWithTurn : undefined,
     descriptionHtml: hasStructuredRules
       ? supplemental
@@ -450,7 +395,7 @@ function mapActionReferenceFacing(
   const descriptionHtml = text
     ? `<p>${escapeStatBlockText(text)}</p>${supplemental ?? ''}`
     : supplemental
-  return { id: action.id, name, descriptionHtml }
+  return { id: action.id, identityName: name, heading: name, descriptionHtml }
 }
 
 function mapMultiattackActionFacing(
@@ -470,7 +415,8 @@ function mapMultiattackActionFacing(
   )
   return {
     id: action.id,
-    name,
+    identityName: name,
+    heading: name,
     descriptionHtml: body
       ? `<p>${withTurnLimit(body, action, spells.monsterName, false)}</p>`
       : action.description,
@@ -570,43 +516,27 @@ function mapGeneratedBonusActionFacing(
   const descriptionHtml = body ? `<p>${escapeStatBlockText(body)}</p>` : undefined
   return {
     id: action.id,
-    name,
+    identityName: name,
+    heading: name,
     descriptionHtml,
   }
 }
 
 function mapSpecialActionFacing(
-  action: Extract<MonsterAction | MonsterReaction, { kind: 'special' }>,
+  action: Extract<MonsterAction | MonsterReaction, { kind: 'custom' }>,
   name: string,
-  derived: ActionFacingStats | null | undefined,
+  _derived: ActionFacingStats | null | undefined,
   spells: SpellDisplayContext,
 ): MonsterActionRulesFacing {
-  const saveProse = proseSavingThrowProse(spells.monster, action.savingThrow, derived)
-  const rulesProse = appendTurnLimitToDocument(
-    saveProse ? [saveProse] : undefined,
-    action,
-    spells.monsterName,
-    Boolean(saveProse),
-  )
-  const paragraph = proseSavingThrowParagraph(spells.monster, action.savingThrow, derived)
-  const hasRules = Boolean(rulesProse && rulesProse.length > 0)
   const supplemental =
     action.description && !monsterRichTextIsEmpty(action.description)
       ? action.description
       : undefined
   return {
     id: action.id,
-    name,
-    rulesProse: hasRules ? rulesProse : undefined,
-    descriptionHtml: hasRules
-      ? supplemental
-      : withTurnLimit(
-          joinRulesAndSavingThrow(action.description, paragraph),
-          action,
-          spells.monsterName,
-          true,
-          Boolean(paragraph),
-        ),
+    identityName: name,
+    heading: name,
+    descriptionHtml: withTurnLimit(supplemental, action, spells.monsterName, true, false),
   }
 }
 
@@ -623,7 +553,8 @@ function mapParryActionFacing(
   const descriptionHtml = response ? `<p>${escapeStatBlockText(response)}</p>` : undefined
   return {
     id: action.id,
-    name,
+    identityName: name,
+    heading: name,
     descriptionHtml,
   }
 }
@@ -666,7 +597,8 @@ function mapAttackActionFacing(
       : undefined
   return {
     id: action.id,
-    name,
+    identityName: name,
+    heading: name,
     attackLine: rulesProse ? undefined : attackLine,
     rulesProse,
     descriptionHtml:
@@ -698,7 +630,12 @@ function mapShapeShiftActionFacing(
       })
     : ''
   const description = [generated, action.description].filter(Boolean).join(' ')
-  return { id: action.id, name, descriptionHtml: `<p>${escapeStatBlockText(description)}</p>` }
+  return {
+    id: action.id,
+    identityName: name,
+    heading: name,
+    descriptionHtml: `<p>${escapeStatBlockText(description)}</p>`,
+  }
 }
 
 // fallow-ignore-next-line complexity
@@ -727,9 +664,9 @@ function resolveActionFacingBody(
         name,
         spells,
       )
-    case 'special':
+    case 'custom':
       return mapSpecialActionFacing(
-        action as Extract<MonsterAction | MonsterReaction, { kind: 'special' }>,
+        action as Extract<MonsterAction | MonsterReaction, { kind: 'custom' }>,
         name,
         derived,
         spells,
@@ -806,20 +743,21 @@ export function resolveActionStatBlockRulesFacing(
     spells.catalogState,
     spells.magicPropertyProvider,
   )
-  const heading =
+  const baseHeading =
     action.kind === 'action-reference'
       ? (referenceHeadings.get(action.id) ?? identity.displayName)
       : identity.displayName
-  const name = applyMonsterEntryHeadingQualifiers(spells.monster, heading, action)
-  return resolveActionFacingBody(
+  const qualifiedHeading = applyMonsterEntryHeadingQualifiers(spells.monster, baseHeading, action)
+  const facing = resolveActionFacingBody(
     action,
     section,
-    name,
+    qualifiedHeading,
     identity.displayName,
     derived,
     catalogState,
     spells,
   )
+  return { ...facing, identityName: identity.displayName, heading: qualifiedHeading }
 }
 
 export function resolveActionStatBlockRulesFacingList(

@@ -21,22 +21,28 @@ describe('hydrateMonsterTraitFormRows', () => {
   })
 
   it('merges preset defaults onto sparse configurable trait rows', () => {
-    expect(hydrateMonsterTraitFormRow({ id: 'tunnel', preset: 'tunneler' })).toMatchObject({
-      preset: 'tunneler',
+    expect(hydrateMonsterTraitFormRow({ id: 'tunnel', definitionId: 'tunneler' })).toMatchObject({
+      definitionId: 'tunneler',
       tunnelDiameterFeet: 10,
     })
-    expect(hydrateMonsterTraitFormRow({ id: 'leap', preset: 'running-leap' })).toMatchObject({
+    expect(hydrateMonsterTraitFormRow({ id: 'leap', definitionId: 'running-leap' })).toMatchObject({
       runningStartFeet: 10,
       longJumpFeet: 25,
     })
-    expect(hydrateMonsterTraitFormRow({ id: 'form', preset: 'elemental-form' })).toMatchObject({
+    expect(
+      hydrateMonsterTraitFormRow({ id: 'form', definitionId: 'elemental-form' }),
+    ).toMatchObject({
       passageWidth: { value: 1, unit: 'in' },
       occupiedSpace: 'any',
     })
-    expect(hydrateMonsterTraitFormRow({ id: 'barbs', preset: 'grapple-damage' })).toMatchObject({
+    expect(
+      hydrateMonsterTraitFormRow({ id: 'barbs', definitionId: 'grapple-damage' }),
+    ).toMatchObject({
       relationships: ['grappling', 'grappled-by'],
     })
-    expect(hydrateMonsterTraitFormRow({ id: 'morph', preset: 'flexible-form' })).toMatchObject({
+    expect(
+      hydrateMonsterTraitFormRow({ id: 'morph', definitionId: 'flexible-form' }),
+    ).toMatchObject({
       passageWidth: { value: 1, unit: 'in' },
     })
   })
@@ -66,19 +72,19 @@ describe('hydrateMonsterTraitFormRows', () => {
   })
 
   it('does not refill cleared preset distance when another field was authored', () => {
-    const row = { id: 'leap', preset: 'running-leap', runningStartFeet: 15 }
+    const row = { id: 'leap', definitionId: 'running-leap', runningStartFeet: 15 }
     expect(hydrateMonsterTraitFormRow(row)).toEqual(row)
     expect(hydrateMonsterTraitFormRow(row)).not.toHaveProperty('longJumpFeet')
   })
 
-  it('does not rehydrate death-burst save after publish without save', () => {
-    expect(hydrateMonsterTraitFormRow({ id: 'burst', preset: 'death-burst' })).toMatchObject({
+  it('does not rehydrate death-burst resolution after publish without resolution', () => {
+    expect(hydrateMonsterTraitFormRow({ id: 'burst', definitionId: 'death-burst' })).toMatchObject({
       id: 'burst',
-      preset: 'death-burst',
+      definitionId: 'death-burst',
     })
-    expect(hydrateMonsterTraitFormRow({ id: 'burst', preset: 'death-burst' })).not.toHaveProperty(
-      'save',
-    )
+    expect(
+      hydrateMonsterTraitFormRow({ id: 'burst', definitionId: 'death-burst' }),
+    ).not.toHaveProperty('resolution')
   })
 
   it('hydrates water-breathing preset duration defaults when enabled in storage', () => {
@@ -87,14 +93,14 @@ describe('hydrateMonsterTraitFormRows', () => {
       traits: [
         {
           id: 'water',
-          preset: 'water-breathing',
+          definitionId: 'water-breathing',
           outsideWaterBreathAmount: 1,
           outsideWaterBreathUnit: 'hour',
         },
       ],
     })
     expect(values.traits?.[0]).toMatchObject({
-      preset: 'water-breathing',
+      definitionId: 'water-breathing',
       outsideWaterBreathAmount: 1,
       outsideWaterBreathUnit: 'hour',
     })

@@ -9,6 +9,46 @@ import { buildMonsterPreviewSections } from './monster-form-preview'
 import { buildMonsterInput } from './monster-form-values'
 
 describe('normalizeMonsterFormValues', () => {
+  it('strips inactive save branches during normalize', () => {
+    const values = resolveMonsterCreateDefaultValues()
+    values.actions = [
+      {
+        id: 'breath',
+        kind: 'save',
+        name: 'Breath',
+        resolution: {
+          selectionMode: 'self',
+          target: { kind: 'creature' },
+          areaOfEffect: {
+            shape: 'line',
+            length: { value: 30, unit: 'ft' },
+            width: { value: 5, unit: 'ft' },
+          },
+          method: { kind: 'saving-throw', ability: 'dex' },
+          effects: [],
+          outcomes: [
+            { result: 'failed-save', effects: [] },
+            { result: 'successful-save', effects: [] },
+          ],
+        },
+      },
+    ] as unknown as MonsterFormValues['actions']
+
+    const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
+    const action = (normalized.actions as Record<string, unknown>[])[0] as Record<string, unknown>
+    expect(action).toMatchObject({
+      resolution: {
+        selectionMode: 'self',
+        areaOfEffect: {
+          shape: 'line',
+          length: { value: 30, unit: 'ft' },
+          width: { value: 5, unit: 'ft' },
+        },
+      },
+    })
+    expect(action.resolution as Record<string, unknown>).not.toHaveProperty('target')
+  })
+
   it('trims form names and notes', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.forms = {
@@ -139,7 +179,7 @@ describe('normalizeMonsterFormValues', () => {
       traits: [
         {
           id: 'barbs',
-          preset: 'grapple-damage',
+          definitionId: 'grapple-damage',
           damageRoll: { dice: { count: 2 } } satisfies AuthoringRollPartial,
           damageTypeId: 'fire',
         },
@@ -371,5 +411,78 @@ describe('normalizeMonsterFormValues', () => {
     expect(action?.spells?.[1]?.limitedUse).toEqual(recharge)
     expect(action?.spells?.[2]?.limitedUse).toEqual(incomplete)
     expect(action?.spells?.[3]).toEqual({ spellId: 'srd:mage-hand' })
+  })
+
+  it('defaults omitted ability-source proficiency on draft rows', () => {
+    const values = monsterFormTestValues({
+      actions: [
+        {
+          id: 'slash',
+          kind: 'attack',
+          name: 'Slash',
+          bonusSource: { reference: { kind: 'ability', ability: 'str' } },
+        },
+        {
+          id: 'breath',
+          kind: 'save',
+          name: 'Breath',
+          dcSource: { kind: 'ability', ability: 'con', proficient: false },
+          resolution: {
+            method: { kind: 'saving-throw', ability: 'dex' },
+          },
+        },
+        { id: 'bite', kind: 'natural-weapon', name: 'Bite', mode: 'melee' },
+      ],
+    } as MonsterFormValues)
+
+    const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
+    const actions = normalized.actions as Record<string, unknown>[]
+    expect(actions[0]?.bonusSource).toMatchObject({
+      reference: { kind: 'ability', ability: 'str' },
+      proficient: true,
+    })
+    expect(
+      (
+        (actions[1]?.resolution as Record<string, unknown> | undefined)?.method as
+          | Record<string, unknown>
+          | undefined
+      )?.dcSource,
+    ).toMatchObject({
+      kind: 'ability',
+      reference: { kind: 'ability', ability: 'con' },
+      proficient: false,
+    })
+    expect(actions[1]).not.toHaveProperty('dcSource')
+    expect(actions[2]).not.toHaveProperty('bonusSource')
+    expect(actions[2]).not.toHaveProperty('dcSource')
+  })
+
+  it('drops inactive ability fragments when save DC source is fixed', () => {
+    const values = monsterFormTestValues({
+      actions: [
+        {
+          id: 'breath',
+          kind: 'save',
+          name: 'Breath',
+          resolution: {
+            method: {
+              kind: 'saving-throw',
+              ability: 'dex',
+              dcSource: {
+                kind: 'fixed',
+                dc: 12,
+                reference: { kind: 'ability', ability: 'con' },
+                proficient: true,
+              },
+            },
+          },
+        },
+      ],
+    } as MonsterFormValues)
+    const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
+    const dcSource = (
+      (normalized.actions as Record<string, unknown>[])[0]?.resolution as Record<string, unknown>
+    )?.method as Record<string, unknown> | undefined
+    expect(dcSource?.dcSource).toEqual({ kind: 'fixed', dc: 12 })
   })
 })

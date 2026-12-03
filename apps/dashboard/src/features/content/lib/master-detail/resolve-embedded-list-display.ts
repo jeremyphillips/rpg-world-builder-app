@@ -1,7 +1,11 @@
+import { resolveClassFeatureCaptionFacts } from '../../classes/lib/class-feature-row-title'
+import { resolveStartingEquipmentCaptionFacts } from '../../classes/lib/character-creation/class-starting-equipment-row-title'
+import { resolveMonsterDefinedFormCaptionFacts } from '../../monsters/lib/forms/monster-defined-form-list-meta'
+import type { MonsterDefinedFormDraft } from '../../monsters/lib/forms/monster-forms-form-values'
+import { resolveMonsterActionCaptionFacts } from '../../monsters/lib/actions/monster-action-row-title'
+import { resolveTraitCaptionFacts } from '../../species/lib/species-trait-row-title'
 import type { MasterDetailListItem } from './master-detail-list-item.types'
-import { masterDetailItemTitle } from './master-detail-constants'
 import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
-import type { MasterDetailListMetaInput } from './master-detail-row-title'
 import {
   resolveMasterDetailRowTitle,
   type MasterDetailRowTitleConfig,
@@ -9,59 +13,66 @@ import {
 } from './master-detail-row-title'
 import type { FormEmbeddedMasterDetailMapListItemContext } from './use-embedded-master-detail-rows'
 import { isEmbeddedFieldArrayRowReady } from './resolve-embedded-field-array-row'
+import type { MasterDetailCaptionFacts } from './master-detail-caption-facts'
+import type { MasterDetailItemMeta } from './master-detail-item-meta'
 
 export type EmbeddedListDisplay = Pick<MasterDetailListItem, 'title'> &
-  MasterDetailListMetaInput & {
-    /** When set, `title` is already display-ready (no second unnamed pass). */
-    pipelineTitle: boolean
+  Pick<MasterDetailItemMeta, 'captionContentKey' | 'captionFacts'> & {
+    /** Title is already display-ready from `resolveMasterDetailRowTitle`. */
+    pipelineTitle: true
     resolution?: MasterDetailTitleResolution
   }
 
+function resolveCaptionFactsForContentKey(
+  contentKey: MasterDetailRowTitleConfig['contentKey'],
+  row: unknown,
+  env: MasterDetailRowTitleConfig['env'],
+): MasterDetailCaptionFacts | undefined {
+  switch (contentKey) {
+    case 'class-features':
+      return resolveClassFeatureCaptionFacts(row)
+    case 'class-starting-equipment-options':
+      return resolveStartingEquipmentCaptionFacts(row)
+    case 'species-traits':
+    case 'species-heritage-options':
+    case 'monster-traits':
+      return resolveTraitCaptionFacts(row)
+    case 'monster-actions':
+      return resolveMonsterActionCaptionFacts(row)
+    case 'monster-defined-forms':
+      return resolveMonsterDefinedFormCaptionFacts(env.monsterForms, row as MonsterDefinedFormDraft)
+    default: {
+      const _exhaustive: never = contentKey
+      return _exhaustive
+    }
+  }
+}
+
 export function resolveEmbeddedListDisplay<TRow>(input: {
-  rowTitle?: MasterDetailRowTitleConfig<TRow>
-  mapListItem?: (
-    ctx: FormEmbeddedMasterDetailMapListItemContext,
-  ) => Pick<MasterDetailListItem, 'title'> & MasterDetailListMetaInput
-  resolveListMeta?: (ctx: FormEmbeddedMasterDetailMapListItemContext) => MasterDetailListMetaInput
+  rowTitle: MasterDetailRowTitleConfig<TRow>
   mapCtx: FormEmbeddedMasterDetailMapListItemContext
   rows: readonly TRow[]
   itemNoun: MasterDetailItemNounTerm
   lastAddedFieldId: string | null
 }): EmbeddedListDisplay {
-  if (input.rowTitle) {
-    const rowReady = isEmbeddedFieldArrayRowReady(input.mapCtx.row)
-    const row = (rowReady ? input.mapCtx.row : {}) as TRow
-    const resolution = resolveMasterDetailRowTitle(input.rowTitle, {
-      row,
-      index: input.mapCtx.index,
-      fieldId: input.mapCtx.field.id,
-      rows: input.rows,
-      itemNoun: input.itemNoun,
-      lastAddedFieldId: input.lastAddedFieldId,
-      rowReady,
-    })
-    const meta = input.resolveListMeta?.(input.mapCtx) ?? {}
-    return {
-      ...meta,
-      title: resolution.displayTitle,
-      pipelineTitle: true,
-      resolution,
-    }
-  }
-
-  const legacy = input.mapListItem!(input.mapCtx)
+  const rowReady = isEmbeddedFieldArrayRowReady(input.mapCtx.row)
+  const row = (rowReady ? input.mapCtx.row : {}) as TRow
+  const resolution = resolveMasterDetailRowTitle(input.rowTitle, {
+    row,
+    index: input.mapCtx.index,
+    fieldId: input.mapCtx.field.id,
+    rows: input.rows,
+    itemNoun: input.itemNoun,
+    lastAddedFieldId: input.lastAddedFieldId,
+    rowReady,
+  })
+  const captionFacts = rowReady
+    ? resolveCaptionFactsForContentKey(input.rowTitle.contentKey, row, input.rowTitle.env)
+    : undefined
   return {
-    eyebrow: legacy.eyebrow,
-    kindLabel: legacy.kindLabel,
-    summary: legacy.summary,
-    title: legacy.title,
-    pipelineTitle: false,
+    ...(captionFacts ? { captionContentKey: input.rowTitle.contentKey, captionFacts } : {}),
+    title: resolution.displayTitle,
+    pipelineTitle: true,
+    resolution,
   }
-}
-
-export function embeddedListItemTitle(
-  display: EmbeddedListDisplay,
-  itemNoun: MasterDetailItemNounTerm,
-): string {
-  return display.pipelineTitle ? display.title : masterDetailItemTitle(display.title, itemNoun)
 }

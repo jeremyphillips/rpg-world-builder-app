@@ -86,6 +86,52 @@ export interface FieldDerivedMetaConfig {
 }
 
 /**
+ * Writes a sibling field in the same turn as this control's value change — not on mount.
+ * Paths are relative to the enclosing `namePrefix`, matching leaf field `name` paths.
+ */
+export interface FieldAssignOnValueChange {
+  siblingName: string
+  whenValue: unknown
+  assignValue: unknown
+  /** When true, skip the write when the sibling is already a boolean. */
+  skipWhenSiblingIsBoolean?: boolean
+  /** Clears sibling paths (relative to `namePrefix`) when the control value matches each rule. */
+  clearSiblingNamesWhen?: ReadonlyArray<{
+    whenValue: unknown
+    names: readonly string[]
+  }>
+}
+
+export type FormValueSyncApplyResult =
+  | Partial<Record<string, unknown>>
+  | {
+      patch?: Partial<Record<string, unknown>>
+      clearPaths?: readonly string[]
+    }
+
+function isFormValueSyncPatchResult(
+  result: FormValueSyncApplyResult,
+): result is { patch?: Partial<Record<string, unknown>>; clearPaths?: readonly string[] } {
+  return (
+    typeof result === 'object' &&
+    result !== null &&
+    !Array.isArray(result) &&
+    ('patch' in result || 'clearPaths' in result)
+  )
+}
+
+/** Splits a value-sync apply result into a leaf patch and explicit unregister paths. */
+export function resolveFormValueSyncApplyResult(result: FormValueSyncApplyResult): {
+  patch: Partial<Record<string, unknown>>
+  clearPaths: readonly string[]
+} {
+  if (isFormValueSyncPatchResult(result)) {
+    return { patch: result.patch ?? {}, clearPaths: result.clearPaths ?? [] }
+  }
+  return { patch: result, clearPaths: [] }
+}
+
+/**
  * Patches form values when watched driver fields change (after initial mount).
  * Used to remove dependent selections when a mode or category changes.
  */
@@ -94,7 +140,7 @@ export interface FormValueSync {
   apply: (
     values: Record<string, unknown>,
     changedKeys: string[],
-  ) => Partial<Record<string, unknown>> | undefined
+  ) => FormValueSyncApplyResult | undefined
 }
 
 /** Properties shared by every leaf field config. */
@@ -136,6 +182,13 @@ export interface BaseFieldConfig {
   noun?: FieldNoun
   /** Informational metadata below the control — resolved from other field values. */
   derivedMeta?: FieldDerivedMetaConfig
+  /** Same-turn sibling write when this field's value changes (not a standing watch). */
+  assignOnValueChange?: FieldAssignOnValueChange
+  /**
+   * When false, keeps this field's value after conditional unmount. Defaults to the
+   * form's `shouldUnregister` policy when omitted.
+   */
+  shouldUnregister?: boolean
   /** Renders the label `[i]` InfoTooltip. */
   info?: ReactNode
   required?: boolean

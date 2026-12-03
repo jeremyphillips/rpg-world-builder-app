@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import type { FieldNoun } from '@rpg/contracts'
+
 import type { ButtonVariantProps } from './button.variants'
 import type { PickerSearchOptions } from '../../lib/picker-search.types'
 
@@ -10,9 +12,12 @@ export type ButtonDropdownWidth = 'full' | 'fit'
 /** `addIcon` — ghost icon-sm add trigger (master-detail list header). */
 export type ButtonDropdownTriggerPresentation = 'labeled' | 'addIcon'
 
-export type ButtonDropdownItem = {
+export type ButtonDropdownLeafItem = {
+  kind?: 'leaf'
   id: string
   label: string
+  /** Visible name when the leaf is shown outside its preset family (search, root). */
+  externalLabel?: string
   metadata?: string
   groupId?: string
   classification?: string
@@ -22,6 +27,31 @@ export type ButtonDropdownItem = {
   disabled?: boolean
   disabledReason?: string
   note?: string
+  /** Search-only family section heading when root search expands a matching family. */
+  searchFamilyLabel?: string
+}
+
+export type ButtonDropdownFamilyItem = {
+  kind: 'family'
+  /** Navigation id — not passed to `onSelectItem`. */
+  id: string
+  label: string
+  groupId?: string
+  disabled?: boolean
+  disabledReason?: string
+  children: ButtonDropdownLeafItem[]
+}
+
+export type ButtonDropdownItem = ButtonDropdownLeafItem | ButtonDropdownFamilyItem
+
+export function isButtonDropdownFamilyItem(
+  item: ButtonDropdownItem,
+): item is ButtonDropdownFamilyItem {
+  return item.kind === 'family'
+}
+
+export function isButtonDropdownLeafItem(item: ButtonDropdownItem): item is ButtonDropdownLeafItem {
+  return !isButtonDropdownFamilyItem(item)
 }
 
 export type ButtonDropdownGroup = {
@@ -29,14 +59,11 @@ export type ButtonDropdownGroup = {
   label: string
 }
 
-export type ButtonDropdownProps = {
+type ButtonDropdownSharedProps = {
   /** Trigger label — also used for listbox aria labels. */
   label: string
-  /** Open-panel search placeholder; defaults to `Search {plural}…` from the trigger label. */
-  searchPlaceholder?: string
   groups: ButtonDropdownGroup[]
   items: ButtonDropdownItem[]
-  enableSearch?: boolean
   emptyMessage?: string
   onSelectItem: (id: string) => void
   variant?: ButtonVariantProps['variant']
@@ -50,4 +77,23 @@ export type ButtonDropdownProps = {
   triggerPresentation?: ButtonDropdownTriggerPresentation
   /** When true, supporting metadata may wrap instead of truncating. */
   supportingWrap?: boolean
+  /** When false, suppress alias captions on leaf rows (acquisition menus). */
+  showItemAliases?: boolean
 }
+
+/** Searchable menus derive panel copy from `noun` (or `searchNoun` when the subject differs). */
+export type ButtonDropdownSearchableProps = ButtonDropdownSharedProps & {
+  enableSearch?: true
+  /** Semantic search subject — not inferred from the trigger label. */
+  noun: FieldNoun
+  /** When the searchable subject differs from the primary collection noun. */
+  searchNoun?: FieldNoun
+}
+
+export type ButtonDropdownNonSearchableProps = ButtonDropdownSharedProps & {
+  enableSearch: false
+  noun?: never
+  searchNoun?: never
+}
+
+export type ButtonDropdownProps = ButtonDropdownSearchableProps | ButtonDropdownNonSearchableProps

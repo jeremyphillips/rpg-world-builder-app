@@ -13,7 +13,8 @@ export type MonsterActionAuthoring = {
 
 type AuthoringSubject = {
   kind: string
-  preset?: string
+  familyId?: string
+  recognizedPresetId?: string
   profile?: string
 }
 
@@ -60,7 +61,7 @@ const MONSTER_ACTION_AUTHORING_BY_KIND = {
   teleport: AUTHORED_GENERATED,
   'take-actions': AUTHORED_GENERATED,
   'shape-shift': AUTHORED_GENERATED,
-  special: AUTHORED_FULL,
+  custom: AUTHORED_FULL,
   spell: AUTHORED_NAME,
 } as const satisfies Record<MonsterActionKind, MonsterActionAuthoring>
 
@@ -77,7 +78,10 @@ export function monsterActionAuthoring(action: AuthoringSubject): MonsterActionA
   if (action.kind === 'spell' && action.profile === 'primary') {
     return { name: 'derived', description: 'generated', source: 'none' }
   }
-  if (action.preset && PRESET_DERIVED_VOCABULARY_KINDS.has(action.kind as MonsterActionKind)) {
+  if (
+    (action.familyId || action.recognizedPresetId) &&
+    PRESET_DERIVED_VOCABULARY_KINDS.has(action.kind as MonsterActionKind)
+  ) {
     return DERIVED_VOCABULARY
   }
   if (action.kind in MONSTER_ACTION_AUTHORING_BY_KIND) {
@@ -125,7 +129,7 @@ const MONSTER_ACTION_USAGE_CAPABILITY_BY_KIND = {
   teleport: OPTIONAL_FULL_LIMIT,
   'take-actions': OPTIONAL_FULL_LIMIT,
   'shape-shift': NO_USAGE,
-  special: OPTIONAL_FULL_LIMIT,
+  custom: OPTIONAL_FULL_LIMIT,
   spell: OPTIONAL_FULL_LIMIT,
 } as const satisfies Record<MonsterActionKind, MonsterActionUsageCapability>
 
@@ -137,8 +141,8 @@ export function monsterActionUsageCapability(
   action: AuthoringSubject,
 ): MonsterActionUsageCapability {
   if (action.kind === 'save') {
-    if (action.preset === 'breath-weapon') return INCLUDED_RECHARGE
-    if (action.preset === 'constrict') return NO_USAGE
+    if (action.familyId === 'breath-weapon') return INCLUDED_RECHARGE
+    if (action.recognizedPresetId === 'constrict') return NO_USAGE
     return MONSTER_ACTION_USAGE_CAPABILITY_BY_KIND.save
   }
   if (action.kind in MONSTER_ACTION_USAGE_CAPABILITY_BY_KIND) {

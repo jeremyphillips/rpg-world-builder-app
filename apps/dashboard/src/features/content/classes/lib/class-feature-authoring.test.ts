@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { FeatureRowForm } from './class-feature-form-fields'
-import {
-  canDuplicateClassFeatureRow,
-  countClassFeaturesByKind,
-  resolveClassFeatureRowTitle,
-} from './class-feature-authoring'
+import { canDuplicateClassFeatureRow, countClassFeaturesByKind } from './class-feature-authoring'
 
 const baseRow = {
   name: 'Second Wind',
@@ -27,26 +23,6 @@ describe('countClassFeaturesByKind', () => {
 
   it('does not treat a missing kind as custom', () => {
     expect(countClassFeaturesByKind([{ kind: undefined }], 'custom')).toBe(0)
-  })
-})
-
-describe('resolveClassFeatureRowTitle', () => {
-  it('uses the authored name when kind is absent', () => {
-    expect(resolveClassFeatureRowTitle({ ...baseRow, kind: undefined }, 'Fighter')).toBe(
-      'Second Wind',
-    )
-  })
-
-  it('uses the subclass-choice derived title only when kind is subclass-choice', () => {
-    expect(
-      resolveClassFeatureRowTitle({ ...baseRow, kind: 'subclass-choice', name: '' }, 'Fighter'),
-    ).toContain('Subclass')
-  })
-
-  it('keeps the authored name for custom rows', () => {
-    expect(resolveClassFeatureRowTitle({ ...baseRow, kind: 'custom' }, 'Fighter')).toBe(
-      'Second Wind',
-    )
   })
 })
 

@@ -255,7 +255,14 @@ describe('FieldGroup inline disclosure', () => {
   it('uses compact field label scale for summary chrome when size is sm', () => {
     render(<CompactSummaryDisclosureHarness />)
 
-    expect(screen.getByText('Campaign availability')).toHaveClass('text-style-field-label-sm')
+    expect(screen.getByText('Campaign availability')).toHaveClass(
+      'ui-field-label',
+      'ui-field-label--copy',
+    )
+    expect(screen.getByText('Campaign availability')).toHaveAttribute(
+      'data-field-presentation-size',
+      'sm',
+    )
     expect(screen.getByText('Available').closest('.text-xs')).toBeTruthy()
   })
 })

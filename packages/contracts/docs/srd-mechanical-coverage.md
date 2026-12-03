@@ -88,10 +88,16 @@ Keep the evidence when a gap is verified. Deficiency types are not interchangeab
 - Concept: a legendary action that is its own saving-throw effect, not a reference to an action in Actions.
 - **Implementation: partial.** Legendary Actions accept `kind: 'save'` and reuse the shared Save editor and `formatMonsterSaveAction`. End-to-end coverage is **`full`** for damage-area saves that fit the envelope (e.g. Lich Disrupt Life DC, emanation, half on success, `onceUntilNextTurn`) and **`partial`** when SRD qualifiers or condition-primary outcomes still need `description` or `save-conditions` work (e.g. Solar Blinding Gaze, compound teleport + save).
 - Evidence: Lich Disrupt Life, Solar Blinding Gaze, Kraken Toxic Ink, Adult Black Dragon Cloud of Insects, Sphinx Weight of Years, and Adult Gold Dragon Banish (Open5e `srd-2024`). Inventory and exemplar matrix → [srd-action-inventory.md](./srd-action-inventory.md).
-- Remaining fallback: `special` with prose `savingThrow` only when structured `save` cannot model the effect yet; do not duplicate envelope fields in prose.
+- Remaining fallback when the envelope is insufficient: `description` on the save or `special` row, or outcome `note` effects — not a parallel prose saving-throw object (removed from special actions and custom traits).
 - Importance: common in 5.2.1 legendary sections.
 - Owner: the shared `save` kind and the monster legendary union. Condition-primary cases also depend on `save-conditions`.
 - Approval: open for remaining exemplars. Implementation: section eligibility + dashboard acquisition; reference inlining (Approach A) not required when saves live in the legendary section.
+
+### Breath Weapon rider presets (partial structure)
+
+**Repulsion**, **Slowing**, and **Weakening** breath register as presets with honest partial envelopes: structured fields where the save model allows them, outcome **notes** for push distance, action-economy riders, and Strength debuff text, plus `occupantRequirements` written clause on weakening for targets not already affected. Push, speed halving, and damage penalties remain play-time until dedicated outcome kinds exist.
+
+Registered presets live in [`action-preset-family-registrations.ts`](../src/rpg/content/action/action-preset-family-registrations.ts). **Frost Breath** is not a second preset: acquire `cold-breath` and set `name: 'Frost Breath'` when the stat block prints that label. Registry `description` is the short acquisition hint; optional assignment `description` on the save row holds supplemental rules only (wake rules, sizing riders) after [`formatMonsterSaveAction`](../src/rpg/runtime/monster/format-monster-save-action.ts) — do not duplicate generated save prose there.
 
 ### `save-conditions`
 

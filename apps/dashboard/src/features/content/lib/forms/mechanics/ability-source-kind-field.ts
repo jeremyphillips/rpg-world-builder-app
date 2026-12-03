@@ -1,24 +1,22 @@
 import {
-  COMPUTED_ABILITY_SOURCE_KIND_IDS,
-  getComputedAbilitySourceKindLabel,
-  SAVING_THROW_DC_SOURCE_KIND_IDS,
-  getSavingThrowDcSourceKindLabel,
+  SAVE_METHOD_DC_SOURCE_KIND_IDS,
+  getSaveMethodDcSourceKindLabel,
+  type SaveMethodDcSourceKind,
 } from '@rpg/contracts'
-import type { FieldConfig, FieldOption, SelectFieldConfig } from '@rpg/ui/form'
+import type {
+  FieldAssignOnValueChange,
+  FieldConfig,
+  FieldOption,
+  SelectFieldConfig,
+} from '@rpg/ui/form'
 
-/** Default ability / spellcasting source kinds for computed DC and attack bonus. */
-export function buildComputedAbilitySourceKindOptions(): FieldOption[] {
-  return COMPUTED_ABILITY_SOURCE_KIND_IDS.map((kind) => ({
+/** Canonical save method DC source kinds on `method.dcSource`. */
+export function buildSaveMethodDcSourceKindOptions(
+  modes: readonly SaveMethodDcSourceKind[] = SAVE_METHOD_DC_SOURCE_KIND_IDS,
+): FieldOption[] {
+  return modes.map((kind) => ({
     value: kind,
-    label: getComputedAbilitySourceKindLabel(kind),
-  }))
-}
-
-/** Prose saving-throw DC source kinds (`fixed` | `spellcasting`). */
-export function buildSavingThrowDcSourceKindOptions(): FieldOption[] {
-  return SAVING_THROW_DC_SOURCE_KIND_IDS.map((kind) => ({
-    value: kind,
-    label: getSavingThrowDcSourceKindLabel(kind),
+    label: getSaveMethodDcSourceKindLabel(kind),
   }))
 }
 
@@ -33,6 +31,7 @@ export type AbilitySourceKindFieldOptions = {
   width?: FieldConfig['width']
   required?: boolean
   hint?: SelectFieldConfig['hint']
+  assignOnValueChange?: FieldAssignOnValueChange
 }
 
 export function abilitySourceKindField({
@@ -40,12 +39,13 @@ export function abilitySourceKindField({
   label,
   placeholder = 'Choose',
   variant = 'select',
-  options = buildComputedAbilitySourceKindOptions(),
+  options = buildSaveMethodDcSourceKindOptions(),
   labelVisibility,
   fullWidth,
   width,
   required,
   hint,
+  assignOnValueChange,
 }: AbilitySourceKindFieldOptions): FieldConfig {
   const requiredProps = required ? { required: true as const } : {}
   if (variant === 'segmentedControl') {
@@ -57,6 +57,7 @@ export function abilitySourceKindField({
       options,
       fullWidth: fullWidth ?? true,
       width,
+      ...(assignOnValueChange ? { assignOnValueChange } : {}),
       ...requiredProps,
     }
   }
@@ -68,6 +69,7 @@ export function abilitySourceKindField({
     options,
     width,
     ...(hint ? { hint } : {}),
+    ...(assignOnValueChange ? { assignOnValueChange } : {}),
     ...requiredProps,
   }
 }

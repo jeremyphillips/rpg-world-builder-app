@@ -4,10 +4,10 @@ import { expectRichTextHtml } from '../lib/expect-rich-text-html'
 import type { ContentTrait, GrantGroups } from '@rpg/contracts'
 import {
   normalizeGrantGroups,
-  renderTraitFacingBodyHtml,
+  renderTraitFacingBlocksHtml,
   resolveCreatureSenses,
   resolveCreatureTraitGrants,
-  resolveTraitFacingParts,
+  resolveTraitFacing,
 } from '@rpg/contracts'
 import { listLanguageSeedOptions } from '../vocabulary'
 import { loadSeedSpecies, seedSpeciesSlugs } from './index'
@@ -26,7 +26,9 @@ function grantGroupsOf(trait: {
 const speciesTraitHost = { host: 'species' as const }
 
 function traitDescriptionHtml(trait: ContentTrait): string | undefined {
-  return renderTraitFacingBodyHtml(resolveTraitFacingParts(trait, speciesTraitHost))
+  const facing = resolveTraitFacing(trait, speciesTraitHost)
+  if (facing.status !== 'ready') return undefined
+  return renderTraitFacingBlocksHtml(facing.document.blocks)
 }
 
 function expectSpeciesRichTextDescriptions(entry: SeedSpecies): void {
@@ -133,9 +135,11 @@ describe('SRD 5.2.1 species seed', () => {
       templateId: 'sense-darkvision',
       config: { range: 60 },
     })
-    const parts = resolveTraitFacingParts(darkvision, speciesTraitHost)
-    expect(parts.title).toBe('Darkvision')
-    expect(renderTraitFacingBodyHtml(parts)).toBe(
+    const facing = resolveTraitFacing(darkvision, speciesTraitHost)
+    expect(facing.status).toBe('ready')
+    if (facing.status !== 'ready') return
+    expect(facing.document.identity.name).toBe('Darkvision')
+    expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toBe(
       '<p>You have Darkvision with a range of 60 feet.</p>',
     )
   })

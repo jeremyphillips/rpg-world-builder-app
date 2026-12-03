@@ -1,0 +1,50 @@
+/*
+ * Field anatomy stack spacing — row gap, label-region pad, legend→body margin.
+ * Size tiers set --field-present-anatomy-stack-gap locally or inherit from
+ * [data-field-presentation-size] on the same node or an ancestor host.
+ */
+@layer components {
+  .ui-field-anatomy {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--field-present-anatomy-stack-gap, calc(var(--spacing) * 1.5));
+  }
+
+  .ui-field-anatomy--xs,
+  .ui-field-anatomy--sm {
+    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1);
+  }
+
+  .ui-field-anatomy--md,
+  .ui-field-anatomy--lg {
+    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1.5);
+  }
+
+  .ui-field-label-region:has(*) {
+    padding-bottom: var(--field-present-anatomy-stack-gap, calc(var(--spacing) * 1.5));
+  }
+
+  .ui-field-label-region--xs,
+  .ui-field-label-region--sm {
+    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1);
+  }
+
+  .ui-field-label-region--md,
+  .ui-field-label-region--lg {
+    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1.5);
+  }
+
+  .ui-field-legend-body-gap {
+    margin-top: var(--field-present-anatomy-stack-gap, calc(var(--spacing) * 1.5));
+  }
+
+  .ui-field-legend-body-gap--xs,
+  .ui-field-legend-body-gap--sm {
+    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1);
+  }
+
+  .ui-field-legend-body-gap--md,
+  .ui-field-legend-body-gap--lg {
+    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1.5);
+  }
+}

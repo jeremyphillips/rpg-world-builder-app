@@ -22,7 +22,11 @@ describe('RichTextField', () => {
 
   it('applies field size to the label and matching prose scale', () => {
     render(<RichTextField id="bio" label="Biography" size="sm" />)
-    expect(screen.getByText('Biography').closest('label')).toHaveClass('text-style-field-label-sm')
+    expect(screen.getByText('Biography').closest('label')).toHaveClass('ui-field-label')
+    expect(screen.getByText('Biography').closest('[data-field-presentation-size]')).toHaveAttribute(
+      'data-field-presentation-size',
+      'sm',
+    )
     expect(screen.getByRole('textbox', { name: 'Biography' })).toHaveClass('prose-sm')
   })
 

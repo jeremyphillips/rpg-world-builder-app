@@ -61,7 +61,7 @@ function Host({ formRef }: { formRef: { current: UseFormReturn<MonsterFormValues
       equipment: [{ entryId: 'bow', equipmentId: shortbow.id, quantity: 1, equipped: true }],
       actions: [
         weapon,
-        { id: 'parry', kind: 'special', name: 'Parry', description: '<p>Block</p>' },
+        { id: 'parry', kind: 'custom', name: 'Parry', description: '<p>Block</p>' },
       ] as MonsterFormValues['actions'],
     }),
   })

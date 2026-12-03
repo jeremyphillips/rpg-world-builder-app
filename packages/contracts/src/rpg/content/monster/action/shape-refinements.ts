@@ -1,17 +1,14 @@
 import { type z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import { getActionPreset } from '../../action/action-presets'
 import { monsterActionAuthoring } from '../monster-action-authoring'
+import { refineActionIdentityFields } from './action-identity-refinements'
 import type { MonsterAction, MonsterActionDraft } from './actions-schema'
 import type { MonsterBonusAction, MonsterBonusActionDraft } from './bonus-schema'
 import type { MonsterLegendaryAction, MonsterLegendaryActionDraft } from './legendary-schema'
 import type { MonsterReaction, MonsterReactionDraft } from './reaction-schema'
-import {
-  monsterRichTextIsEmpty,
-  refineMonsterSaveResolution,
-  RULES_OR_SAVING_THROW_MESSAGE,
-} from './save-refinements'
+import { refineSaveHostConstraints } from '../../lib/resolution/save-host-constraints'
+import { monsterRichTextIsEmpty, SPECIAL_ACTION_RULES_TEXT_MESSAGE } from './save-refinements'
 
 function refineNaturalWeaponShape(
   action: Extract<MonsterAction | MonsterReaction, { kind: 'natural-weapon' }>,
@@ -49,16 +46,6 @@ function refineAuthoredAttackShape(
   }
 }
 
-function refineUnknownPreset(
-  action: { preset?: string },
-  ctx: z.RefinementCtx,
-  path: (string | number)[],
-): void {
-  if (action.preset && !getActionPreset(action.preset)) {
-    addCustomRefinementIssue(ctx, 'Unknown action preset.', [...path, 'preset'])
-  }
-}
-
 function refineAuthoredActionName(
   action:
     | MonsterAction
@@ -91,11 +78,10 @@ function refineSpecialRulesText(
   ctx: z.RefinementCtx,
   path: (string | number)[],
 ): void {
-  if (action.kind !== 'special') return
+  if (action.kind !== 'custom') return
   const text = typeof action.description === 'string' ? action.description : ''
-  const hasSave = action.savingThrow != null
-  if ((text.length === 0 || monsterRichTextIsEmpty(text)) && !hasSave) {
-    addCustomRefinementIssue(ctx, RULES_OR_SAVING_THROW_MESSAGE, [...path, 'description'])
+  if (text.length === 0 || monsterRichTextIsEmpty(text)) {
+    addCustomRefinementIssue(ctx, SPECIAL_ACTION_RULES_TEXT_MESSAGE, [...path, 'description'])
   }
 }
 
@@ -104,10 +90,21 @@ export function refineMonsterActionShape(
   ctx: z.RefinementCtx,
   path: (string | number)[],
 ): void {
-  refineUnknownPreset(action as { preset?: string }, ctx, path)
+  refineActionIdentityFields(action, ctx, path)
   refineAuthoredActionName(action, ctx, path)
   refineSpecialRulesText(action, ctx, path)
   if (action.kind === 'natural-weapon') refineNaturalWeaponShape(action, ctx, path)
   if (action.kind === 'attack') refineAuthoredAttackShape(action, ctx, path)
-  if (action.kind === 'save') refineMonsterSaveResolution(action, ctx, path)
+  if (action.kind === 'save' && action.resolution) {
+    refineSaveHostConstraints(
+      {
+        namespace: 'monster-action',
+        definitionId: 'save',
+        familyId: action.familyId,
+        resolution: action.resolution,
+      },
+      ctx,
+      [...path, 'resolution'],
+    )
+  }
 }

@@ -181,3 +181,9 @@ export function useFieldControlSize(controlSizeOverride?: FieldSize): FieldSize 
     override: controlSizeOverride,
   })
 }
+
+/** Resolves presentation scale (labels, hints, message regions) from section density. */
+export function useFieldPresentationSize(): FieldSize {
+  const { density } = useFormSectionContext()
+  return resolveFormDensity(density).size
+}

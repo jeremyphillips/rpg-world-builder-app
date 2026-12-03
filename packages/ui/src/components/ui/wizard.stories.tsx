@@ -6,6 +6,7 @@ import { Wizard, WizardFooter, useWizard, type WizardStepDef } from './wizard.cl
 import { WIZARD_CLASS_SPECS } from './wizard.styles'
 import { cn } from '../../lib/utils'
 import { Text } from './text'
+import { fieldPresentationSizeProps } from './field-presentation.lib'
 import { fieldLabelVariants } from './field.variants'
 
 const meta = {
@@ -37,7 +38,11 @@ function NameStep() {
         completeStep({ name: value })
       }}
     >
-      <label htmlFor="wiz-name" className={fieldLabelVariants({ size: 'md' })}>
+      <label
+        htmlFor="wiz-name"
+        {...fieldPresentationSizeProps('md')}
+        className={fieldLabelVariants()}
+      >
         Your name
       </label>
       <input
@@ -62,7 +67,11 @@ function RoleStep() {
         completeStep({ role: value })
       }}
     >
-      <label htmlFor="wiz-role" className={fieldLabelVariants({ size: 'md' })}>
+      <label
+        htmlFor="wiz-role"
+        {...fieldPresentationSizeProps('md')}
+        className={fieldLabelVariants()}
+      >
         Your role
       </label>
       <input
@@ -90,7 +99,8 @@ function ReviewStep() {
         {Object.entries(accumulatedValues).map(([key, val]) => (
           <div key={key} className="flex gap-2">
             <dt
-              className={cn(fieldLabelVariants({ size: 'md' }), 'capitalize text-muted-foreground')}
+              className={cn(fieldLabelVariants({ copy: true }), 'capitalize text-muted-foreground')}
+              {...fieldPresentationSizeProps('md')}
             >
               {key}:
             </dt>

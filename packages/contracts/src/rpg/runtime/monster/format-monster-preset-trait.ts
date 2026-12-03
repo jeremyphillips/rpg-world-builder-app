@@ -14,6 +14,7 @@ import {
   type CreatureTraitPresetFormatRow,
   type FormattedCreatureTrait,
 } from '../creature/format-creature-trait'
+import type { SaveDcContext } from '../creature/resolve-save-dc'
 
 function formatMonsterSpiderClimbTrait(
   subject: string,
@@ -26,7 +27,8 @@ function formatMonsterSpiderClimbTrait(
       ? `If ${subject} has a Climb Speed, ${formatSpiderClimbRuleClause(subject)}`
       : getCreatureTraitPresetSentence('spider-climb', subject)
   if (!sentence) return undefined
-  return { name: entry.label, sentence }
+  void entry
+  return { sentence }
 }
 
 /** Preset trait prose with movement-dependent Spider Climb applicability. */
@@ -34,10 +36,11 @@ export function formatMonsterPresetTrait(
   subject: string,
   trait: MonsterPresetTraitForFormat,
   movement: CreatureMovementDefinition,
+  context: SaveDcContext = {},
 ): FormattedCreatureTrait | undefined {
-  if (trait.preset === 'spider-climb') {
+  if (trait.definitionId === 'spider-climb') {
     return formatMonsterSpiderClimbTrait(subject, movementModeAvailability(movement, 'climb'))
   }
   // Draft publish output can widen duration `unit` to string; runtime formatter accepts the parsed row as-is.
-  return formatCreatureTrait({ subject, trait: trait as CreatureTraitPresetFormatRow })
+  return formatCreatureTrait({ subject, trait: trait as CreatureTraitPresetFormatRow, context })
 }

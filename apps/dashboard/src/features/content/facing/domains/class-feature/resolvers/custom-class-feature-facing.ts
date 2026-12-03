@@ -1,5 +1,7 @@
 import {
+  FacingDocument,
   monsterRichTextIsEmpty,
+  resolveAuthoredName,
   type ClassBodyFeature,
   type FacingBlock,
   type FacingResolution,
@@ -22,12 +24,12 @@ function blocksFromCustomRow(row: FeatureRowForm): FacingBlock[] {
 export function resolveCustomClassFeatureFacing(
   row: FeatureRowForm & { kind: 'custom' },
 ): FacingResolution {
-  const title = String(row.name ?? '').trim()
   const blocks = blocksFromCustomRow(row)
   if (blocks.length === 0) {
     return { status: 'incomplete', reason: { code: 'missing-rules-text' } }
   }
-  return { status: 'ready', document: { title, blocks } }
+  const identity = resolveAuthoredName(row.name)
+  return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
 }
 
 export function resolvePersistedCustomClassFeatureFacing(

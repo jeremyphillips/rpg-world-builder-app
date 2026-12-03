@@ -60,7 +60,12 @@ function PanelStory({
         selectedIdentity={
           selectedIdentity ?? {
             title: 'Rage',
-            meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+            meta: {
+              provenance: 'system',
+              persistence: 'persisted',
+              captionContentKey: 'class-features',
+              captionFacts: { level: 1 },
+            },
             deletable: true,
           }
         }
@@ -88,7 +93,12 @@ export const InlineTitle: Story = {
       selectedIdentity={{
         title: 'Rage',
         rowKey: 'field-a',
-        meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+        meta: {
+          provenance: 'system',
+          persistence: 'persisted',
+          captionContentKey: 'class-features',
+          captionFacts: { level: 1 },
+        },
         inlineTitle: {
           field: 'name',
           mode: 'authored',
@@ -106,7 +116,12 @@ export const SelectedRowWithIssues: Story = {
       editor={selectedEditor}
       selectedIdentity={{
         title: 'Rage',
-        meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+        meta: {
+          provenance: 'system',
+          persistence: 'persisted',
+          captionContentKey: 'class-features',
+          captionFacts: { level: 1 },
+        },
         deletable: true,
         issueCount: 2,
       }}

@@ -1,4 +1,8 @@
-import { ACTION_PRESET_IDS, formatResolutionTargetFromParts, getActionPreset } from '@rpg/contracts'
+import {
+  formatResolutionTargetFromParts,
+  getPresetFamily,
+  NATURAL_ATTACK_PRESET_IDS,
+} from '@rpg/contracts'
 import {
   flattenSelectFieldOptions,
   resolveFieldConfigPrimaryName,
@@ -33,8 +37,11 @@ import {
   resolveMonsterActionSelectionAfterRemoval,
 } from './monster-action-selection'
 import {
-  MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT,
+  MONSTER_SAVE_ADD_RESTRICTION_LABEL,
+  MONSTER_SAVE_ADD_TARGET_RESTRICTIONS_LABEL,
   MONSTER_SAVE_TARGETING_LEGEND,
+  MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF,
+  MONSTER_SAVE_TARGET_RESTRICTIONS_LABEL,
 } from '../monster-form-labels'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import {
@@ -48,10 +55,16 @@ import type { FieldErrors } from 'react-hook-form'
 
 describe('monster action acquisition', () => {
   it('stamps a natural attack with its preset and form', () => {
-    const action = createMonsterActionFromAcquisition({ type: 'natural', presetId: 'claw' })
+    const action = createMonsterActionFromAcquisition({
+      type: 'family',
+      familyId: 'natural-attack',
+      generic: false,
+      presetId: 'claw',
+    })
     expect(action).toMatchObject({
       kind: 'natural-weapon',
-      preset: 'claw',
+      familyId: 'natural-attack',
+      recognizedPresetId: 'claw',
       form: 'claw',
       damageType: 'slashing',
       mode: 'melee',
@@ -62,16 +75,23 @@ describe('monster action acquisition', () => {
   })
 
   it('seeds every attack-roll preset without properties or a limit', () => {
-    for (const presetId of ACTION_PRESET_IDS) {
-      const preset = getActionPreset(presetId)
-      if (preset?.mechanics !== 'attack-roll') continue
-      const action = createMonsterActionFromAcquisition({ type: 'natural', presetId })
+    const family = getPresetFamily('monster-action', 'natural-weapon', 'natural-attack')
+    for (const presetId of NATURAL_ATTACK_PRESET_IDS) {
+      const presetRow = family?.presets.find((row) => row.id === presetId)
+      expect(presetRow).toBeDefined()
+      const action = createMonsterActionFromAcquisition({
+        type: 'family',
+        familyId: 'natural-attack',
+        generic: false,
+        presetId,
+      })
       expect(action).toMatchObject({
         kind: 'natural-weapon',
-        preset: presetId,
-        form: preset.defaults.naturalForm,
-        damageType: preset.defaults.damageType,
-        mode: preset.defaults.mode,
+        familyId: 'natural-attack',
+        recognizedPresetId: presetId,
+        form: presetRow?.publishConfig.form,
+        damageType: presetRow?.publishConfig.damageType,
+        mode: presetRow?.publishConfig.mode,
         reach: 5,
         damage: { dice: { count: 1, faces: 6 } },
       })
@@ -106,8 +126,8 @@ describe('monster action acquisition', () => {
       kind: 'spell',
       spells: [],
     })
-    expect(createMonsterActionFromAcquisition({ type: 'create', kind: 'special' }).kind).toBe(
-      'special',
+    expect(createMonsterActionFromAcquisition({ type: 'create', kind: 'custom' }).kind).toBe(
+      'custom',
     )
     expect(createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })).toMatchObject({
       kind: 'save',
@@ -126,31 +146,57 @@ describe('monster action acquisition', () => {
         }),
       },
     })
-    const customNatural = createMonsterActionFromAcquisition({ type: 'other-natural' })
+    const customNatural = createMonsterActionFromAcquisition({
+      type: 'family',
+      familyId: 'natural-attack',
+      generic: true,
+    })
     expect(customNatural).toMatchObject({
       kind: 'natural-weapon',
+      familyId: 'natural-attack',
       mode: 'melee',
+      reach: 5,
       damage: { dice: { count: 1, faces: 6 } },
+      damageType: 'bludgeoning',
     })
-    expect(customNatural).not.toHaveProperty('reach')
+    expect(customNatural).not.toHaveProperty('recognizedPresetId')
     if (customNatural.kind === 'natural-weapon') {
-      expect(customNatural.damageType).toBeUndefined()
       expect(customNatural.form).toBeUndefined()
     }
     expect(
-      createMonsterActionFromAcquisition({ type: 'preset', presetId: 'breath-weapon' }),
+      createMonsterActionFromAcquisition({
+        type: 'family',
+        familyId: 'breath-weapon',
+        generic: false,
+        presetId: 'fire-breath',
+      }),
     ).toMatchObject({
       kind: 'save',
-      preset: 'breath-weapon',
-      dcSource: { kind: 'ability', ability: 'con', proficient: true },
+      familyId: 'breath-weapon',
+      recognizedPresetId: 'fire-breath',
+      resolution: expect.objectContaining({
+        method: expect.objectContaining({
+          ability: 'dex',
+          dcSource: {
+            kind: 'ability',
+            proficient: true,
+            reference: { kind: 'ability', ability: 'con' },
+          },
+        }),
+      }),
       limitedUse: { kind: 'recharge', minRoll: 5 },
     })
     expect(
-      createMonsterActionFromAcquisition({ type: 'preset', presetId: 'breath-weapon' }).name,
+      createMonsterActionFromAcquisition({
+        type: 'family',
+        familyId: 'breath-weapon',
+        generic: false,
+        presetId: 'fire-breath',
+      }).name,
     ).toBeUndefined()
     expect(
       createMonsterActionFromAcquisition({ type: 'preset', presetId: 'multiattack' }),
-    ).toMatchObject({ kind: 'multiattack', preset: 'multiattack', steps: [] })
+    ).toMatchObject({ kind: 'multiattack', steps: [] })
     expect(
       createMonsterActionFromAcquisition({ type: 'weapon-entry', entryId: 'greatsword' }),
     ).toMatchObject({ kind: 'weapon', equipmentEntryId: 'greatsword' })
@@ -182,6 +228,46 @@ function findSelectField(items: readonly FormItem[], name: string): SelectFieldC
   let found: SelectFieldConfig | undefined
   walkFormItems(items, (item) => {
     if (!found && 'type' in item && item.type === 'select' && item.name === name) {
+      found = item
+    }
+  })
+  return found
+}
+
+function findDependentSelectController(
+  items: readonly FormItem[],
+  controllerName: string,
+): SelectFieldConfig | undefined {
+  let found: SelectFieldConfig | undefined
+  walkFormItems(items, (item) => {
+    if (
+      !found &&
+      'kind' in item &&
+      item.kind === 'dependent' &&
+      'controller' in item &&
+      item.controller &&
+      'name' in item.controller &&
+      item.controller.name === controllerName &&
+      'type' in item.controller &&
+      (item.controller.type === 'select' || item.controller.type === 'segmentedControl')
+    ) {
+      found = item.controller as SelectFieldConfig
+    }
+  })
+  return found
+}
+
+function findSlotByBoundName(items: readonly FormItem[], boundName: string): FormItem | undefined {
+  let found: FormItem | undefined
+  walkFormItems(items, (item) => {
+    if (
+      !found &&
+      'kind' in item &&
+      item.kind === 'slot' &&
+      'boundNames' in item &&
+      Array.isArray(item.boundNames) &&
+      item.boundNames.includes(boundName)
+    ) {
       found = item
     }
   })
@@ -310,7 +396,7 @@ describe('monster action detail fields', () => {
     }
 
     const reaction = detailFields(
-      { id: 'gaze', kind: 'special', name: 'Gaze', description: '<p>Looks.</p>' },
+      { id: 'gaze', kind: 'custom', name: 'Gaze', description: '<p>Looks.</p>' },
       'reactions',
     )
     expect(reaction.indexOf('description')).toBeLessThan(reaction.indexOf('trigger.text'))
@@ -423,40 +509,20 @@ describe('monster action detail fields', () => {
       headingScale: 'subsection',
       separator: 'subtle',
     })
-    const attackBonus =
-      attackBonusSection && 'fields' in attackBonusSection
-        ? attackBonusSection.fields[0]
-        : undefined
+    const attackBonusFields =
+      attackBonusSection && 'fields' in attackBonusSection ? attackBonusSection.fields : []
     expect(
-      attackBonus && 'controller' in attackBonus ? attackBonus.controller : null,
-    ).toMatchObject({
-      type: 'segmentedControl',
-      required: true,
-      fullWidth: true,
-      labelVisibility: 'srOnly',
-    })
-    const attackBonusDependents =
-      attackBonus && 'dependents' in attackBonus ? attackBonus.dependents.fields : []
-    expect(
-      attackBonusDependents.find(
-        (field) => 'name' in field && field.name === 'bonusSource.ability',
+      attackBonusFields.find(
+        (field) =>
+          'kind' in field && field.kind === 'slot' && field.name === 'bonusSource.reference',
       ),
-    ).toMatchObject({ kind: 'slot' })
-    const advanced = attackBonusDependents.find(
-      (field) =>
-        'kind' in field && field.kind === 'group' && field.heading?.label === 'Advanced options',
-    )
-    const proficiency =
-      advanced && 'fields' in advanced
-        ? advanced.fields.find(
-            (field) => 'name' in field && field.name === 'bonusSource.proficient',
-          )
-        : undefined
-    expect(proficiency).toMatchObject({
-      label: 'Include proficiency bonus',
-      defaultValue: true,
-    })
-    expect(proficiency).not.toHaveProperty('required', true)
+    ).toMatchObject({ boundNames: ['bonusSource.reference'] })
+    expect(
+      attackBonusFields.find(
+        (field) =>
+          'kind' in field && field.kind === 'slot' && field.name === 'bonusSource.proficient',
+      ),
+    ).toMatchObject({ boundNames: ['bonusSource.proficient'] })
     expect(attackItems.find((item) => 'name' in item && item.name === 'modes')).toMatchObject({
       required: true,
     })
@@ -497,8 +563,8 @@ describe('monster action detail fields', () => {
       (field) => 'kind' in field && field.kind === 'slot' && field.name === 'attackRangeCluster',
     )
     expect(rangeClusterSlot).toMatchObject({ width: '2/3' })
-    expect(attack.indexOf('modes')).toBeLessThan(attack.indexOf('bonusSource.kind'))
-    expect(attack.indexOf('bonusSource.kind')).toBeLessThan(attack.indexOf('reach'))
+    expect(attack.indexOf('modes')).toBeLessThan(attack.indexOf('bonusSource.reference'))
+    expect(attack.indexOf('bonusSource.reference')).toBeLessThan(attack.indexOf('reach'))
     expect(attack.indexOf('reach')).toBeLessThan(attack.indexOf('range.normal'))
     expect(attack.indexOf('range.normal')).toBeLessThan(attack.indexOf('damageType'))
     expect(attack.indexOf('limitedUse')).toBeLessThan(attack.lastIndexOf('description'))
@@ -556,12 +622,12 @@ describe('monster action detail fields', () => {
     expect(multiattack.at(-1)).toBe('description')
     expect(multiattack).not.toContain('trigger.text')
 
-    const special = detailFields({ id: 'parry', kind: 'special', name: 'Parry' })
+    const special = detailFields({ id: 'parry', kind: 'custom', name: 'Parry' })
     expect(special[0]).toBe('monster-row-advisories-actions-0')
     expect(special[1]).toBe('formAvailability')
     expect(special[2]).toBe('description')
-    expect(special.indexOf('description')).toBeLessThan(special.indexOf('savingThrow.ability'))
-    expect(special.indexOf('savingThrow.ability')).toBeLessThan(special.indexOf('limitedUse.kind'))
+    expect(special).not.toContain('savingThrow.method.ability')
+    expect(special.indexOf('description')).toBeLessThan(special.indexOf('limitedUse.kind'))
   })
 
   it('uses optional disclosure for preset action descriptions and required richtext for custom', () => {
@@ -575,15 +641,15 @@ describe('monster action detail fields', () => {
       type: 'richtext',
       optionalDisclosure: { intent: 'add', actionSubject: 'details' },
     })
-    expect(descriptionFieldConfig({ id: 'parry', kind: 'special', name: 'Parry' })).toMatchObject({
+    expect(descriptionFieldConfig({ id: 'parry', kind: 'custom', name: 'Parry' })).toMatchObject({
       type: 'richtext',
       label: 'Rules text',
     })
     expect(
-      descriptionFieldConfig({ id: 'parry', kind: 'special', name: 'Parry' }),
+      descriptionFieldConfig({ id: 'parry', kind: 'custom', name: 'Parry' }),
     ).not.toHaveProperty('required')
     expect(
-      descriptionFieldConfig({ id: 'parry', kind: 'special', name: 'Parry' }),
+      descriptionFieldConfig({ id: 'parry', kind: 'custom', name: 'Parry' }),
     ).not.toHaveProperty('optionalDisclosure')
   })
 
@@ -594,7 +660,8 @@ describe('monster action detail fields', () => {
         id: 'breath',
         kind: 'save',
         name: 'Fire Breath',
-        preset: 'breath-weapon',
+        familyId: 'breath-weapon',
+        recognizedPresetId: 'fire-breath',
       },
       section: 'actions',
       equipmentOptions: [],
@@ -602,21 +669,11 @@ describe('monster action detail fields', () => {
       namePrefix: 'actions.0',
     })
     expect(findSelectField(items, 'resolution.method.ability')).toMatchObject({ required: true })
-    let dcSourceController: SelectFieldConfig | undefined
-    walkFormItems(items, (item) => {
-      if (
-        !dcSourceController &&
-        'kind' in item &&
-        item.kind === 'dependent' &&
-        'controller' in item &&
-        'name' in item.controller &&
-        item.controller.name === 'dcSource.kind'
-      ) {
-        dcSourceController = item.controller as SelectFieldConfig
-      }
+    expect(findDependentSelectController(items, 'resolution.method.dcSource.kind')).toMatchObject({
+      required: true,
     })
-    expect(dcSourceController).toMatchObject({ required: true })
-    expect(findSelectField(items, 'dcSource.ability')).toMatchObject({ required: true })
+    expect(findSlotByBoundName(items, 'resolution.method.dcSource.reference')).toBeDefined()
+    expect(findSlotByBoundName(items, 'resolution.method.dcSource.proficient')).toBeDefined()
   })
 
   it('orders save subsection fields before supplemental prose and omits global turn limit', () => {
@@ -624,16 +681,17 @@ describe('monster action detail fields', () => {
       id: 'breath',
       kind: 'save',
       name: 'Fire Breath',
-      preset: 'breath-weapon',
+      familyId: 'breath-weapon',
+      recognizedPresetId: 'fire-breath',
     })
     const failedEffectsPath = names.find((name) => name.includes('resolution.outcomes.0.effects'))
     expect(names[0]).toBe('monster-row-advisories-actions-0')
     expect(names.indexOf('resolution.method.ability')).toBeLessThan(
-      names.indexOf('resolution.selectionMode'),
+      names.indexOf('resolution.areaOfEffect.shape'),
     )
     expect(failedEffectsPath).toBeDefined()
     expect(names.indexOf(failedEffectsPath!)).toBeGreaterThan(
-      names.indexOf('resolution.selectionMode'),
+      names.indexOf('resolution.areaOfEffect.shape'),
     )
     expect(names.indexOf('_saveSharedOutcomeAdd')).toBeLessThan(names.indexOf('_turnLimit'))
     expect(names).not.toContain('_saveSuccessAmount')
@@ -644,7 +702,7 @@ describe('monster action detail fields', () => {
       id: 'squeeze',
       kind: 'save',
       name: 'Constrict',
-      preset: 'constrict',
+      recognizedPresetId: 'constrict',
     })
     expect(constrict).not.toContain('limitedUse')
     expect(constrict).not.toContain('limitedUse.kind')
@@ -657,52 +715,16 @@ describe('monster action detail fields', () => {
         id: 'breath',
         kind: 'save',
         name: 'Fire Breath',
-        preset: 'breath-weapon',
+        familyId: 'breath-weapon',
+        recognizedPresetId: 'fire-breath',
       },
       section: 'actions',
       equipmentOptions: [],
       sharedCastingOptions: [],
       namePrefix: 'actions.0',
     })
-    let selectionModeControl: FormItem | undefined
-    walkFormItems(items, (item) => {
-      if (
-        !selectionModeControl &&
-        'type' in item &&
-        item.type === 'segmentedControl' &&
-        item.name === 'resolution.selectionMode'
-      ) {
-        selectionModeControl = item
-      }
-    })
-    expect(selectionModeControl).toMatchObject({
-      type: 'segmentedControl',
-      fullWidth: true,
-      width: 'full',
-      labelVisibility: 'srOnly',
-    })
-    let targetSentence: FormItem | undefined
-    walkFormItems(items, (item) => {
-      if (
-        !targetSentence &&
-        'type' in item &&
-        item.type === 'inlineSentence' &&
-        item.name === '_resolution_target_sentence'
-      ) {
-        targetSentence = item
-      }
-    })
-    expect(targetSentence).toMatchObject({
-      labelVisibility: 'srOnly',
-    })
-    const kindSegment = (
-      targetSentence as { segments: { name?: string; options?: { label: string }[] }[] }
-    ).segments.find((segment) => segment.name === 'resolution.target.kind')
-    expect(kindSegment?.options?.find((option) => option.label === 'creature')).toBeDefined()
-    const countSegment = (
-      targetSentence as { segments: { name?: string; options?: { label: string }[] }[] }
-    ).segments.find((segment) => segment.name === 'resolution.target.count')
-    expect(countSegment?.options?.find((option) => option.label === 'one')).toBeDefined()
+    expect(findSelectField(items, 'resolution.selectionMode')).toBeUndefined()
+    expect(findGroupByHeading(items, MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF)).toBeDefined()
     expect(findSelectField(items, 'resolution.target.proximity.kind')).toBeUndefined()
     const shape = findSelectField(items, 'resolution.areaOfEffect.shape')
     expect(
@@ -713,14 +735,16 @@ describe('monster action detail fields', () => {
     expect(shape?.required).toBe(true)
     expect(shape?.placeholder).toBe('Choose a shape…')
     const occupants = findArrayField(items, 'resolution.occupantRequirements')
-    expect(occupants?.heading?.hint).toBe(MONSTER_SAVE_AREA_OCCUPANT_REQUIREMENTS_HINT)
-    expect(occupants?.visibility?.dependsOn).toEqual(['resolution.selectionMode'])
-    expect(occupants?.fieldChrome).toEqual({ variant: 'panel', emphasis: 'faint' })
-    const targetRequirements = findArrayField(items, 'resolution.target.requirements')
-    expect(targetRequirements?.fieldChrome).toEqual({ variant: 'panel', emphasis: 'faint' })
-    const targetingGroup = findGroupByHeading(items, MONSTER_SAVE_TARGETING_LEGEND)
-    expect(targetingGroup?.fieldChrome).toEqual({ variant: 'panel', elevation: 'canvas' })
-    expect(targetingGroup?.chrome).toBeUndefined()
+    expect(occupants?.heading).toBeUndefined()
+    expect(occupants?.addAction).toMatchObject({ label: MONSTER_SAVE_ADD_RESTRICTION_LABEL })
+    expect(occupants?.visibility).toBeUndefined()
+    expect(occupants?.fieldChrome).toBeUndefined()
+    const restrictionsGroup = findGroupByHeading(items, MONSTER_SAVE_TARGET_RESTRICTIONS_LABEL)
+    expect(restrictionsGroup?.optionalDisclosure).toMatchObject({
+      addLabel: MONSTER_SAVE_ADD_TARGET_RESTRICTIONS_LABEL,
+    })
+    expect(findArrayField(items, 'resolution.target.requirements')).toBeUndefined()
+    expect(findGroupByHeading(items, MONSTER_SAVE_TARGETING_LEGEND)).toBeUndefined()
   })
 
   it('keeps constrict reach proximity in preset data and stat-block copy', () => {
@@ -748,14 +772,14 @@ describe('monster action section moves', () => {
   it('confirms dropping a trigger when leaving reactions and keeps ids', () => {
     const action = {
       id: 'parry',
-      kind: 'special' as const,
+      kind: 'custom' as const,
       name: 'Parry',
       trigger: { text: 'When hit' },
     }
     expect(actionMoveDropsTrigger(action, 'reactions', 'actions')).toBe(true)
     expect(actionAfterSectionMove(action, 'actions')).toEqual({
       id: 'parry',
-      kind: 'special',
+      kind: 'custom',
       name: 'Parry',
     })
     expect(action.id).toBe('parry')
@@ -769,7 +793,7 @@ describe('monster action section moves', () => {
     expect(monsterActionActiveKeys('weapon', 'actions')).toContain('equipmentEntryId')
     expect(monsterActionActiveKeys('weapon', 'actions')).not.toContain('trigger')
     expect(monsterActionActiveKeys('weapon', 'reactions')).toEqual([])
-    expect(monsterActionActiveKeys('special', 'reactions')).toContain('trigger')
+    expect(monsterActionActiveKeys('custom', 'reactions')).toContain('trigger')
     expect(monsterActionActiveKeys('leap', 'bonusActions')).toContain('distanceFeet')
     expect(monsterActionActiveKeys('leap', 'actions')).toEqual([])
     expect(monsterActionActiveKeys('teleport', 'actions')).toContain('distanceFeet')
@@ -820,9 +844,9 @@ describe('monster action section moves', () => {
 describe('resolveFirstInvalidActionPath', () => {
   it('scans actions, then bonus actions, then reactions and selects by domain id', () => {
     const values = resolveMonsterCreateDefaultValues()
-    values.actions = [{ id: 'ok', kind: 'special', name: 'Ok' }]
-    values.bonusActions = [{ id: 'bonus', kind: 'special', name: '' }]
-    values.reactions = [{ id: 'react', kind: 'special' }]
+    values.actions = [{ id: 'ok', kind: 'custom', name: 'Ok' }]
+    values.bonusActions = [{ id: 'bonus', kind: 'custom', name: '' }]
+    values.reactions = [{ id: 'react', kind: 'custom' }]
     const errors = {
       bonusActions: [{ name: { message: 'Required', type: 'required' } }],
       reactions: [{ name: { message: 'Required', type: 'required' } }],
@@ -839,14 +863,14 @@ describe('resolveMonsterActionSelectionAfterRemoval', () => {
   it('selects the next sibling, then the nearest section', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.actions = [
-      { id: 'a', kind: 'special', name: 'A' },
-      { id: 'b', kind: 'special', name: 'B' },
-      { id: 'c', kind: 'special', name: 'C' },
+      { id: 'a', kind: 'custom', name: 'A' },
+      { id: 'b', kind: 'custom', name: 'B' },
+      { id: 'c', kind: 'custom', name: 'C' },
     ]
-    values.bonusActions = [{ id: 'd', kind: 'special', name: 'D' }]
+    values.bonusActions = [{ id: 'd', kind: 'custom', name: 'D' }]
     expect(resolveMonsterActionSelectionAfterRemoval(values, 'actions', 'b')).toBe('c')
     expect(resolveMonsterActionSelectionAfterRemoval(values, 'actions', 'c')).toBe('b')
-    values.actions = [{ id: 'only', kind: 'special', name: 'Only' }]
+    values.actions = [{ id: 'only', kind: 'custom', name: 'Only' }]
     expect(resolveMonsterActionSelectionAfterRemoval(values, 'actions', 'only')).toBe('d')
   })
 })
@@ -870,9 +894,9 @@ describe('monster form advisories', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.movement = [{ mode: 'walk', feet: 30 }]
     values.traits = [
-      { id: 'tunnel', preset: 'tunneler' },
-      { id: 'glide', preset: 'flyby' },
-      { id: 'leap', preset: 'running-leap' },
+      { id: 'tunnel', definitionId: 'tunneler' },
+      { id: 'glide', definitionId: 'flyby' },
+      { id: 'leap', definitionId: 'running-leap' },
     ]
     const before = structuredClone(values.traits)
 
@@ -914,10 +938,10 @@ describe('monster form advisories', () => {
     ]
     expect(collectMonsterFormAdvisories(values, new Map())).toEqual([])
 
-    values.traits = [{ id: 'leap', preset: 'running-leap' }]
+    values.traits = [{ id: 'leap', definitionId: 'running-leap' }]
     values.movement = [{ mode: 'walk', feet: 5 }]
     expect(collectMonsterFormAdvisories(values, new Map())).toEqual([])
-    expect(values.traits).toEqual([{ id: 'leap', preset: 'running-leap' }])
+    expect(values.traits).toEqual([{ id: 'leap', definitionId: 'running-leap' }])
   })
 })
 
@@ -935,11 +959,11 @@ describe('monster action draft round trip', () => {
         equipmentEntryId: 'stale',
       },
     ] as unknown as MonsterFormValues['actions']
-    values.bonusActions = [{ id: 'note', kind: 'special', name: 'N' }]
+    values.bonusActions = [{ id: 'note', kind: 'custom', name: 'N' }]
     values.reactions = [
-      { id: 'parry', kind: 'special', trigger: { text: 'When' } },
-      { id: 'legacy', kind: 'special', trigger: { text: 'Still' } },
-      { id: 'blank', kind: 'special', trigger: { text: '   ' } },
+      { id: 'parry', kind: 'custom', trigger: { text: 'When' } },
+      { id: 'legacy', kind: 'custom', trigger: { text: 'Still' } },
+      { id: 'blank', kind: 'custom', trigger: { text: '   ' } },
     ]
     const input = buildMonsterInput(values, undefined, 'draft')
     const actions = input.actions as Array<Record<string, unknown>>
@@ -977,14 +1001,19 @@ describe('monster action draft round trip', () => {
     ]
     values.actions = [
       createMonsterActionFromAcquisition({ type: 'weapon-entry', entryId: 'greatsword' }),
-      createMonsterActionFromAcquisition({ type: 'natural', presetId: 'bite' }),
+      createMonsterActionFromAcquisition({
+        type: 'family',
+        familyId: 'natural-attack',
+        generic: false,
+        presetId: 'bite',
+      }),
       createMonsterActionFromAcquisition({ type: 'create', kind: 'attack' }),
       createMonsterActionFromAcquisition({
         type: 'create',
         kind: 'spell',
         spellAcquisition: 'standalone',
       }),
-      createMonsterActionFromAcquisition({ type: 'create', kind: 'special' }),
+      createMonsterActionFromAcquisition({ type: 'create', kind: 'custom' }),
     ] as MonsterFormValues['actions']
     const input = buildMonsterInput(values, undefined, 'draft')
     const reloaded = monsterToFormValues({
@@ -1000,11 +1029,12 @@ describe('monster action draft round trip', () => {
       'natural-weapon',
       'attack',
       'spell',
-      'special',
+      'custom',
     ])
     expect(reloaded.actions[0]).toMatchObject({ equipmentEntryId: 'greatsword' })
     expect(reloaded.actions[1]).toMatchObject({
-      preset: 'bite',
+      familyId: 'natural-attack',
+      recognizedPresetId: 'bite',
       damageType: 'piercing',
       mode: 'melee',
     })

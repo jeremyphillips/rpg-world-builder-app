@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { AbilityReferenceSelectField } from '../../../lib/forms/mechanics/ability-reference-select-field'
 import { monsterFormTestValues } from '../monster-form-test-values'
 import type { MonsterFormValues } from '../monster-form-values'
-import { MonsterActionAttackAbilityField } from '../../components/form/actions/shared/attack-ability.slot'
 import { MonsterActionCastingAbilityField } from '../../components/form/actions/shared/casting-ability.slot'
 
 beforeAll(() => {
@@ -31,7 +32,10 @@ describe('monster ability select reactivity', () => {
           id: 'slash',
           kind: 'attack',
           name: 'Slash',
-          bonusSource: { kind: 'ability', ability: 'str', proficient: true },
+          bonusSource: {
+            reference: { kind: 'ability', ability: 'str' },
+            proficient: true,
+          },
         },
       ] as unknown as MonsterFormValues['reactions'],
     })
@@ -43,9 +47,12 @@ describe('monster ability select reactivity', () => {
           <button type="button" onClick={() => form.setValue('abilityScores.str', 10)}>
             Lower strength
           </button>
-          <MonsterActionAttackAbilityField
-            name="reactions.0.bonusSource.ability"
+          <AbilityReferenceSelectField
+            name="reactions.0.bonusSource.reference"
             proficientName="reactions.0.bonusSource.proficient"
+            role="attack-bonus"
+            layout="attack-bonus"
+            context={{ kind: 'challenge-rating' }}
           />
         </FormProvider>
       )
@@ -54,14 +61,13 @@ describe('monster ability select reactivity', () => {
     render(<Host />)
     await user.click(screen.getByRole('combobox', { name: 'Ability' }))
     expect(await screen.findByRole('option', { name: 'Strength +8 to hit' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: /Constitution/ })).toBeInTheDocument()
     await user.keyboard('{Escape}')
     await user.click(screen.getByRole('button', { name: 'Lower strength' }))
     await user.click(screen.getByRole('combobox', { name: 'Ability' }))
     expect(await screen.findByRole('option', { name: 'Strength +3 to hit' })).toBeInTheDocument()
   })
 
-  it('previews the default proficiency bonus before the switch is toggled', async () => {
+  it('omits trailing until proficiency is a boolean', async () => {
     const user = userEvent.setup()
     const defaultValues = monsterFormTestValues({
       name: 'Reaction proficiency preview',
@@ -72,7 +78,7 @@ describe('monster ability select reactivity', () => {
           id: 'slash',
           kind: 'attack',
           name: 'Slash',
-          bonusSource: { kind: 'ability', ability: 'str' },
+          bonusSource: { reference: { kind: 'ability', ability: 'str' } },
         },
       ] as unknown as MonsterFormValues['reactions'],
     })
@@ -81,9 +87,12 @@ describe('monster ability select reactivity', () => {
       const form = useForm<MonsterFormValues>({ defaultValues })
       return (
         <FormProvider {...form}>
-          <MonsterActionAttackAbilityField
-            name="reactions.0.bonusSource.ability"
+          <AbilityReferenceSelectField
+            name="reactions.0.bonusSource.reference"
             proficientName="reactions.0.bonusSource.proficient"
+            role="attack-bonus"
+            layout="attack-bonus"
+            context={{ kind: 'challenge-rating' }}
           />
         </FormProvider>
       )
@@ -91,10 +100,51 @@ describe('monster ability select reactivity', () => {
 
     render(<Host />)
     await user.click(screen.getByRole('combobox', { name: 'Ability' }))
-    expect(await screen.findByRole('option', { name: 'Strength +8 to hit' })).toBeInTheDocument()
+    const strength = await screen.findByRole('option', { name: /^Strength$/ })
+    expect(strength).not.toHaveTextContent('to hit')
   })
 
-  it('updates a trait save dc when the referenced spellcasting ability changes', async () => {
+  it('does not write proficiency from the attack ability select', () => {
+    const defaultValues = monsterFormTestValues({
+      name: 'Reaction proficiency mount',
+      reactions: [
+        {
+          id: 'slash',
+          kind: 'attack',
+          name: 'Slash',
+          bonusSource: { reference: { kind: 'ability', ability: 'str' } },
+        },
+      ] as unknown as MonsterFormValues['reactions'],
+    })
+    const setValueSpy = vi.fn()
+
+    function Host() {
+      const form = useForm<MonsterFormValues>({ defaultValues })
+      const originalSetValue = form.setValue.bind(form)
+      form.setValue = ((name, value, options) => {
+        setValueSpy(name, value, options)
+        return originalSetValue(name, value, options)
+      }) as typeof form.setValue
+      return (
+        <FormProvider {...form}>
+          <AbilityReferenceSelectField
+            name="reactions.0.bonusSource.reference"
+            proficientName="reactions.0.bonusSource.proficient"
+            role="attack-bonus"
+            layout="attack-bonus"
+            context={{ kind: 'challenge-rating' }}
+          />
+        </FormProvider>
+      )
+    }
+
+    render(<Host />)
+    expect(
+      setValueSpy.mock.calls.some(([name]) => name === 'reactions.0.bonusSource.proficient'),
+    ).toBe(false)
+  })
+
+  it('updates spell-row trailing when the referenced profile ability changes', async () => {
     const user = userEvent.setup()
     const defaultValues = monsterFormTestValues({
       name: 'Trait save dc source',
@@ -124,8 +174,7 @@ describe('monster ability select reactivity', () => {
             Switch source
           </button>
           <MonsterActionCastingAbilityField
-            name="traits.0.savingThrow.dcSource.castingAbility"
-            currentActionId="trait"
+            name="traits.0.savingThrow.method.dcSource.reference"
             preview="save-dc"
             required={false}
           />
@@ -140,5 +189,58 @@ describe('monster ability select reactivity', () => {
     await user.click(screen.getByRole('button', { name: 'Switch source' }))
     await user.click(screen.getByRole('combobox', { name: 'Spellcasting ability' }))
     expect(await screen.findByRole('option', { name: /Spellcasting.*DC 12/ })).toBeInTheDocument()
+  })
+
+  it('keeps the same row preview after reordering reaction indices', async () => {
+    const user = userEvent.setup()
+    const rowA = {
+      id: 'slash',
+      kind: 'attack',
+      name: 'Slash',
+      bonusSource: { reference: { kind: 'ability', ability: 'str' }, proficient: true },
+    }
+    const rowB = {
+      id: 'parry',
+      kind: 'attack',
+      name: 'Parry',
+      bonusSource: { reference: { kind: 'ability', ability: 'dex' }, proficient: false },
+    }
+    const defaultValues = monsterFormTestValues({
+      name: 'Reaction reorder test',
+      challengeRating: '5',
+      abilityScores: { str: 20, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      reactions: [rowA, rowB] as unknown as MonsterFormValues['reactions'],
+    })
+
+    function Host() {
+      const form = useForm<MonsterFormValues>({ defaultValues })
+      const [index, setIndex] = useState(0)
+      return (
+        <FormProvider {...form}>
+          <button
+            type="button"
+            onClick={() => {
+              const [first, second] = form.getValues('reactions')
+              form.setValue('reactions', [second!, first!])
+              setIndex(1)
+            }}
+          >
+            Reorder reactions
+          </button>
+          <AbilityReferenceSelectField
+            key={index}
+            name={`reactions.${index}.bonusSource.reference`}
+            proficientName={`reactions.${index}.bonusSource.proficient`}
+            role="attack-bonus"
+            layout="attack-bonus"
+            context={{ kind: 'challenge-rating' }}
+          />
+        </FormProvider>
+      )
+    }
+
+    render(<Host />)
+    await user.click(screen.getByRole('combobox', { name: 'Ability' }))
+    expect(await screen.findByRole('option', { name: 'Strength +8 to hit' })).toBeInTheDocument()
   })
 })

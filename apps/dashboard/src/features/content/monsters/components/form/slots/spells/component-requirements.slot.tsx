@@ -9,6 +9,7 @@ import {
   optionalDisclosureShellProps,
   resolveOptionalDisclosureActions,
   useFieldControlSize,
+  useFieldPresentationSize,
 } from '@rpg/ui/form'
 import { useId, useState } from 'react'
 import { useController, useFormContext, useWatch } from 'react-hook-form'
@@ -26,6 +27,7 @@ function readOmitted(value: unknown): SpellComponentId[] {
 
 export function MonsterSpellComponentRequirementsField({ name }: { name: string }) {
   const disclosureId = useId()
+  const presentationSize = useFieldPresentationSize()
   const controlSize = useFieldControlSize()
   const { control } = useFormContext()
   const { field } = useController({
@@ -69,7 +71,8 @@ export function MonsterSpellComponentRequirementsField({ name }: { name: string 
         writeOmitted(undefined)
         setManualOpen(false)
       }}
-      size={controlSize}
+      size={presentationSize}
+      controlSize={controlSize}
     >
       <div className="flex min-w-0 flex-col gap-2">
         <Text variant="caption">{MONSTER_SPELL_COMPONENT_OMISSION_HINT}</Text>

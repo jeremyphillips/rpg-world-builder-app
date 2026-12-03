@@ -353,10 +353,6 @@
           "unit": "ft"
         }
       },
-      "method": {
-        "kind": "saving-throw",
-        "ability": "dex"
-      },
       "effects": [
         {
           "id": "damage",
@@ -396,29 +392,12 @@
           ]
         }
       ],
-      "progression": {
-        "basis": "spell-slot-level",
-        "tracks": [
-          {
-            "kind": "linear",
-            "reference": {
-              "subject": {
-                "kind": "effect",
-                "effectId": "damage"
-              },
-              "property": "roll"
-            },
-            "increment": {
-              "kind": "roll",
-              "roll": {
-                "dice": {
-                  "count": 1,
-                  "faces": 6
-                }
-              }
-            }
-          }
-        ]
+      "method": {
+        "kind": "saving-throw",
+        "ability": "dex",
+        "dcSource": {
+          "kind": "caster"
+        }
       }
     },
     "modeling": {
@@ -651,31 +630,10 @@
       ],
       "method": {
         "kind": "saving-throw",
-        "ability": "dex"
-      },
-      "progression": {
-        "basis": "spell-slot-level",
-        "tracks": [
-          {
-            "kind": "linear",
-            "reference": {
-              "subject": {
-                "kind": "effect",
-                "effectId": "damage"
-              },
-              "property": "roll"
-            },
-            "increment": {
-              "kind": "roll",
-              "roll": {
-                "dice": {
-                  "count": 1,
-                  "faces": 6
-                }
-              }
-            }
-          }
-        ]
+        "ability": "dex",
+        "dcSource": {
+          "kind": "caster"
+        }
       }
     }
   },
@@ -730,9 +688,6 @@
           }
         }
       },
-      "method": {
-        "kind": "automatic"
-      },
       "effects": [
         {
           "id": "healing",
@@ -756,7 +711,10 @@
             }
           ]
         }
-      ]
+      ],
+      "method": {
+        "kind": "automatic"
+      }
     },
     "modeling": {
       "status": "meaningful-partial",

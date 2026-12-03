@@ -1,9 +1,13 @@
-import { getResolutionRepeatSaveFailureTierLabel } from '@rpg/contracts'
+import {
+  getResolutionRepeatSaveFailureTierLabel,
+  qualifyEnvelopeSaveAuthoringRowPath,
+} from '@rpg/contracts'
 import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import { savingThrowOutcomeEffectsFields } from '../../effects/saving-throw-outcome-effects-fields'
 import type { ContentFormCtx } from '../registry/content-form-registry'
 import { RepeatSaveField } from '../slots/repeat-save-field.slot'
+import { RepeatSaveRemoveControl } from '../slots/repeat-save-controls'
 import { REPEAT_SAVE_ELIGIBILITY_LABEL } from './repeat-save-authoring-copy'
 import { repeatSaveShellIsOpen } from './saving-throw-outcomes'
 
@@ -12,7 +16,7 @@ import { repeatSaveShellIsOpen } from './saving-throw-outcomes'
  *
  * Compose order (repeat off → on):
  *   first-tier effects → repeat add
- *   first failure (field legend) → first-tier effects → repeat controls → eligibility → second failure → second-tier effects
+ *   first failure (field legend) → first-tier effects → eligibility → second failure (legend remove) → second-tier effects
  *
  * Hosts must use {@link structuredFailedSaveSubsectionFields} only — do not interleave first-tier arrays and repeat mechanics manually.
  */
@@ -32,15 +36,16 @@ export function repeatSaveShellClosedVisibility(repeatWatchPath: string): FieldV
 
 export type StructuredFailedSaveSubsectionInput = {
   ctx: ContentFormCtx
-  namePrefix: string
+  rowScopePrefix: string
   repeatPath: string
   repeatWatchPath: string
   secondFailureEffectsPath: string
   precedingEffectsPath?: string
   repeatSlotName?: string
-  libraryPath?: string
-  outcomesPath?: string
-  successEffectsPath?: string
+  controlIdPrefix?: string
+  libraryPath: string
+  outcomesPath: string
+  successEffectsPath: string
   /** First-tier failed-save outcome effects (invoked once per visibility branch). */
   buildFirstTierEffectFields: () => FormItem[]
   buildSecondTierEffectFields?: () => FormItem[]
@@ -54,17 +59,22 @@ export function structuredFailedSaveSubsectionFields(
   const repeatOpen = repeatSaveShellVisibility(input.repeatWatchPath)
   const repeatClosed = repeatSaveShellClosedVisibility(input.repeatWatchPath)
   const slotName = input.repeatSlotName ?? '_saveRepeatSave'
+  const controlIdPrefix =
+    input.controlIdPrefix ??
+    (input.repeatWatchPath.replaceAll(/[.[\]]/g, '-').replace(/^-+/, '') || 'repeat-save')
+  const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(input.rowScopePrefix, path)
 
   const secondFailureFields =
     input.buildSecondTierEffectFields?.() ??
     savingThrowOutcomeEffectsFields({
       ctx: input.ctx,
-      namePrefix: input.namePrefix,
       arrayName: input.secondFailureEffectsPath,
+      listPath: qualify(input.secondFailureEffectsPath),
+      libraryPath: qualify(input.libraryPath),
+      outcomesPath: qualify(input.outcomesPath),
+      successEffectsPath: qualify(input.successEffectsPath),
       precedingEffectsPath: input.precedingEffectsPath,
-      libraryPath: input.libraryPath,
-      outcomesPath: input.outcomesPath,
-      successEffectsPath: input.successEffectsPath,
+      outcomeRole: 'none',
     })
 
   return [
@@ -84,11 +94,12 @@ export function structuredFailedSaveSubsectionFields(
       kind: 'slot',
       name: slotName,
       sharedBindingNames: [input.repeatWatchPath],
+      visibility: repeatClosed,
       render: ({ namePrefix: rowPrefix }) => (
         <RepeatSaveField
-          namePrefix={rowPrefix ?? input.namePrefix}
+          namePrefix={rowPrefix ?? input.rowScopePrefix}
           outcomesPath={input.outcomesPath}
-          repeatPath={input.repeatPath}
+          controlIdPrefix={controlIdPrefix}
         />
       ),
     },
@@ -100,10 +111,23 @@ export function structuredFailedSaveSubsectionFields(
       optionalDisclosure: { intent: 'add', actionSubject: 'eligibility note' },
     },
     {
+      kind: 'slot',
+      name: `${input.repeatSlotName ?? '_saveRepeatSave'}Remove`,
+      sharedBindingNames: [input.outcomesPath ?? ''],
+      visibility: repeatOpen,
+      render: ({ namePrefix: rowPrefix }) => (
+        <RepeatSaveRemoveControl
+          namePrefix={rowPrefix ?? input.rowScopePrefix}
+          relativeOutcomesPath={input.outcomesPath}
+          relativeRepeatPath={input.repeatPath}
+          controlIdPrefix={controlIdPrefix}
+        />
+      ),
+    },
+    {
       kind: 'group',
-      heading: {
-        label: secondFailureLegend,
-      },
+      id: `${controlIdPrefix}-repeat-save-section`,
+      heading: { label: secondFailureLegend },
       headingScale: 'field',
       visibility: repeatOpen,
       fields: secondFailureFields,

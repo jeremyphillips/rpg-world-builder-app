@@ -111,12 +111,17 @@ function spellOutcomeAddMenu(): ArrayAddMenuConfig {
             getValues: (path: string) => unknown
             append: (path: string, row: Record<string, unknown>) => void
           }) => {
-            const definition = createResolutionEffectAppendDefaults(item.kind)
             const library = ctx.getValues(LIBRARY_PATH)
-            const nextLibrary = [
-              ...(Array.isArray(library) ? library : []),
-              definition,
-            ] as ResolutionEffectFormItem[]
+            const libraryRows = Array.isArray(library) ? library : []
+            const existingIds = libraryRows
+              .map((row) =>
+                typeof row === 'object' && row !== null && 'id' in row
+                  ? String((row as { id: unknown }).id)
+                  : '',
+              )
+              .filter((id) => id.length > 0)
+            const definition = createResolutionEffectAppendDefaults(item.kind, existingIds)
+            const nextLibrary = [...libraryRows, definition] as ResolutionEffectFormItem[]
             ctx.append(LIBRARY_PATH, definition)
             return createOutcomeApplicationAppendValue(String(definition.id), result, nextLibrary)
           },
@@ -151,7 +156,7 @@ function spellOutcomeAddMenu(): ArrayAddMenuConfig {
           ? availability.unavailable.map((item) => ({
               id: item.id,
               label: item.label,
-              description: item.metadata,
+              description: 'metadata' in item ? item.metadata : undefined,
               groupId: 'unavailable',
               disabled: true,
             }))

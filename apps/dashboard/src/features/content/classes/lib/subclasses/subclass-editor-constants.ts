@@ -1,4 +1,4 @@
-export const UNTITLED_SUBCLASS_LABEL = 'Untitled subclass'
+export const UNNAMED_SUBCLASS_LABEL = 'Unnamed Subclass'
 
 export const DRAFT_SUBCLASS_ID_PREFIX = 'draft-'
 

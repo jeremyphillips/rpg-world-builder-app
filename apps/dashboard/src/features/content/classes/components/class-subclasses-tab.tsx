@@ -295,7 +295,7 @@ function ClassSubclassesTabBody({
             isDraftSubclassId(editor.deleteTargetId))
         }
         itemNoun={masterDetailItemNounLabel(SUBCLASS_MASTER_DETAIL_ITEM_NOUN)}
-        itemName={editor.deleteTargetItem?.name ?? 'Untitled subclass'}
+        itemName={editor.deleteTargetItem?.name ?? 'Unnamed Subclass'}
         onOpenChange={(open) => {
           if (!open) editor.handleDeleteDismiss()
         }}

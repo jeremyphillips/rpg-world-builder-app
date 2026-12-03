@@ -90,7 +90,7 @@ export function resolveFieldPresentation(config: FieldPresentationConfig): Field
   return {
     groupClassName: resolveGroupClassName(labelLayout),
     controlBandClassName: fieldControlBandVariants({ size: controlSize, band: controlBand }),
-    labelClassName: fieldLabelVariants({ size }),
+    labelClassName: fieldLabelVariants(),
     controlSize,
   }
 }

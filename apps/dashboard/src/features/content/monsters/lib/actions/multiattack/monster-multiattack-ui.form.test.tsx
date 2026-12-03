@@ -358,7 +358,7 @@ describe('multiattack editor UI cleanup', () => {
         }}
       />,
     )
-    const presence = { id: 'presence', kind: 'special', name: 'Frightful Presence' }
+    const presence = { id: 'presence', kind: 'custom', name: 'Frightful Presence' }
     form?.setValue('actions', [action, bite, presence])
     const addButtons = screen.getAllByRole('button', {
       name: MONSTER_MULTIATTACK_ADD_TO_SEQUENCE_LABEL,

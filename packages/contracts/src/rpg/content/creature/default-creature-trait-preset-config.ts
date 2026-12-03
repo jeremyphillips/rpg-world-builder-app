@@ -54,7 +54,14 @@ export function defaultCreatureTraitPresetConfig(
         persuasionDc: BERSERK_DEFAULT_PERSUASION_DC,
       }
     case 'stench':
-      return { dc: DEFAULT_FIXED_SAVE_DC, successImmunity: false }
+      return {
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: { kind: 'fixed', dc: DEFAULT_FIXED_SAVE_DC },
+        },
+        successImmunity: false,
+      }
     case 'ethereal-sight':
       return { sightRangeFeet: ETHEREAL_SIGHT_DEFAULT_SIGHT_RANGE_FEET }
     case 'running-leap':
@@ -73,11 +80,24 @@ export function defaultCreatureTraitPresetConfig(
     case 'aura-of-authority':
       return { emanationFeet: AURA_OF_AUTHORITY_DEFAULT_EMANATION_FEET }
     case 'fear-aura':
-      return { emanationFeet: FEAR_AURA_DEFAULT_EMANATION_FEET, dc: FEAR_AURA_DEFAULT_DC }
+      return {
+        emanationFeet: FEAR_AURA_DEFAULT_EMANATION_FEET,
+        method: {
+          kind: 'saving-throw',
+          ability: 'wis',
+          dcSource: { kind: 'fixed', dc: FEAR_AURA_DEFAULT_DC },
+        },
+      }
     case 'death-burst':
       return {
-        save: {
+        resolution: {
+          selectionMode: 'self',
           areaOfEffect: { shape: 'emanation' },
+          method: {
+            kind: 'saving-throw',
+            ability: 'dex',
+            dcSource: { kind: 'fixed', dc: DEFAULT_FIXED_SAVE_DC },
+          },
           effects: [],
           outcomes: [
             { result: 'failed-save', effects: [] },
@@ -94,7 +114,7 @@ export function defaultCreatureTraitPresetConfig(
 
 /** Preset default keys that may be absent after intentional publish-time removal. */
 const OPTIONAL_PRESET_HYDRATION_KEYS: Readonly<Record<string, readonly string[]>> = {
-  'death-burst': ['save'],
+  'death-burst': ['resolution'],
 }
 
 /** True when a stored row omitted every acquisition default field (catalog strip), not a partial edit. */

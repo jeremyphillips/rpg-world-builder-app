@@ -39,6 +39,7 @@ export function buildGrantArrayAddMenu(grantTypes: readonly GrantType[]): GrantA
   const groupIds = new Set(templates.map((template) => template.groupId))
 
   return {
+    searchNoun: { singular: 'grant', plural: 'grants' },
     groups: GRANT_TEMPLATE_GROUPS.filter((group) => groupIds.has(group.id)).map((group) => ({
       id: group.id,
       label: group.label,

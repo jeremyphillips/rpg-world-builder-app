@@ -115,19 +115,25 @@ export function ArrayFieldRendererFieldset({
       ) : null}
       <div className={state.itemListClasses}>
         {fields.length === 0 ? (
-          <div className="flex flex-col gap-1.5">
-            {config.emptyState === 'none' ? null : (
-              <ArrayFieldEmptyState
-                itemLabel={state.emptyItemLabel}
-                primaryMessage={state.emptyStatePrimary}
-              />
-            )}
+          config.emptyState === 'none' ? (
             <ArrayFieldContainerError
               fullName={state.fullName}
               errorId={containerErrorId}
               size={state.legendFieldSize}
             />
-          </div>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <ArrayFieldEmptyState
+                itemLabel={state.emptyItemLabel}
+                primaryMessage={state.emptyStatePrimary}
+              />
+              <ArrayFieldContainerError
+                fullName={state.fullName}
+                errorId={containerErrorId}
+                size={state.legendFieldSize}
+              />
+            </div>
+          )
         ) : (
           <>
             <ArrayFieldItemList
@@ -148,7 +154,7 @@ export function ArrayFieldRendererFieldset({
           </>
         )}
         {!inlineAddInHeader && state.showAddControl ? (
-          <div className={state.addActionLayout === 'stacked' ? 'mt-4' : undefined}>
+          <div className={state.addActionLayout === 'stacked' ? 'mt-1' : undefined}>
             {addControl}
           </div>
         ) : null}

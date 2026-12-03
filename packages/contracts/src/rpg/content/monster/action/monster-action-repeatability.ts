@@ -1,4 +1,5 @@
-import { getActionPreset, type ActionPresetId } from '../../action/action-presets'
+import type { ActionPresetId } from '../../action/action-presets'
+import { getPresetFamily } from '../../preset-family/mechanical-definition-registry'
 import { isPrimarySpellcastingAction } from '../spell-casting-source'
 import { monsterActionOccurrenceMessages } from './monster-action-occurrence-messages'
 import {
@@ -21,7 +22,8 @@ export const MONSTER_SINGLETON_PRESET_IDS = [
 export type MonsterActionRowLike = {
   id?: string
   kind?: string
-  preset?: string
+  familyId?: string
+  recognizedPresetId?: string
   form?: string
   equipmentEntryId?: string
   profile?: string
@@ -73,11 +75,13 @@ function pushConstrictViolations(
   violations: RepeatabilityViolation[],
 ): void {
   const rows = sectionRows(sections, 'actions')
-  const matches = rows.flatMap((row, index) => (row.preset === 'constrict' ? [index] : []))
+  const matches = rows.flatMap((row, index) =>
+    row.recognizedPresetId === 'constrict' ? [index] : [],
+  )
   for (const index of matches.slice(1)) {
     violations.push({
       message: monsterActionOccurrenceMessages.constrictPresetDuplicate(),
-      path: [...prefix, 'actions', index, 'preset'],
+      path: [...prefix, 'actions', index, 'recognizedPresetId'],
     })
   }
 }
@@ -168,7 +172,7 @@ function hasSingletonKindInSection(
 }
 
 function hasConstrictPreset(sections: MonsterActionSectionRows): boolean {
-  return sectionRows(sections, 'actions').some((row) => row.preset === 'constrict')
+  return sectionRows(sections, 'actions').some((row) => row.recognizedPresetId === 'constrict')
 }
 
 function findNaturalByForm(
@@ -267,15 +271,25 @@ function acquisitionStateForPortableCreateItem(
   return disabledWhenSingleton(sections, lockSection, kind)
 }
 
+function naturalAttackPresetIdFromItemId(itemId: string): ActionPresetId | undefined {
+  const prefix = 'family:natural-attack:preset:'
+  if (!itemId.startsWith(prefix)) return undefined
+  const presetId = itemId.slice(prefix.length)
+  return presetId.length > 0 ? (presetId as ActionPresetId) : undefined
+}
+
 function acquisitionStateForNaturalPreset(
   itemId: string,
   sections: MonsterActionSectionRows,
 ): AcquisitionItemState {
-  if (!itemId.startsWith('natural:')) return {}
-  const presetId = itemId.slice('natural:'.length) as ActionPresetId
-  const preset = getActionPreset(presetId)
-  if (preset?.mechanics !== 'attack-roll') return {}
-  const existing = findNaturalByForm(sections, preset.defaults.naturalForm)
+  const presetId = naturalAttackPresetIdFromItemId(itemId)
+  if (!presetId) return {}
+  const family = getPresetFamily('monster-action', 'natural-weapon', 'natural-attack')
+  const presetRow = family?.presets.find((row) => row.id === presetId)
+  if (!presetRow) return {}
+  const form = presetRow.publishConfig.form
+  if (typeof form !== 'string') return {}
+  const existing = findNaturalByForm(sections, form)
   return existing?.id
     ? { disabled: true, note: monsterActionOccurrenceMessages.naturalFormDuplicate() }
     : {}

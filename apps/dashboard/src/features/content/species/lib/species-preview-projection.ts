@@ -7,6 +7,7 @@ import {
   createEquipmentCatalogContext,
   type ContentMedia,
   type Species,
+  projectContentRowDisplayTitle,
   type SystemRulesetId,
 } from '@rpg/contracts'
 import { formatPreviewRailOverflowList, type PreviewRailFact } from '@rpg/ui'
@@ -14,6 +15,7 @@ import { formatPreviewRailOverflowList, type PreviewRailFact } from '@rpg/ui'
 import { findVocabularyLabel } from '@/features/vocabulary'
 
 import { equipmentReferenceScopeFromContentFormCtx } from '@/lib/content-form-equipment-reference-scope.lib'
+import { resolveContentRowIdentity } from '../../facing/resolve-content-row-identity'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import {
   CONTENT_PREVIEW_DESCRIPTION_PLACEHOLDER,
@@ -48,7 +50,8 @@ import {
   mergeMulticlassingFormDefaults,
   resolveSpeciesClassLabel,
 } from './species-rules-form-values'
-import { traitRowNameForIdAssignment, traitsFromFormValues } from './species-trait-form-values'
+import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from './species-trait-form-labels'
+import { traitsFromFormValues } from './species-trait-form-values'
 import { speciesCreateDefaultValues } from './species-form-values'
 
 const PREVIEW_SPECIES_ENVELOPE = {
@@ -114,7 +117,21 @@ function speciesPreviewVocabulary(ctx: ContentFormCtx): SpeciesDisplayVocabulary
 }
 
 function traitPreviewNames(values: SpeciesFormValues): string[] {
-  return (values.traits ?? []).map((row, index) => traitRowNameForIdAssignment(row, index))
+  const rows = values.traits ?? []
+  return rows.map((row, index) => {
+    const { identity } = resolveContentRowIdentity({
+      contentKey: 'species-traits',
+      row,
+      index,
+      rows,
+      itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN,
+      env: {},
+    })
+    return projectContentRowDisplayTitle({
+      identity,
+      itemNoun: TRAIT_MASTER_DETAIL_ITEM_NOUN.label,
+    })
+  })
 }
 
 function hasHeritage(values: SpeciesFormValues): boolean {

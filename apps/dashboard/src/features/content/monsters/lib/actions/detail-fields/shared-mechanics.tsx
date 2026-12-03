@@ -20,8 +20,6 @@ import {
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { damageFieldGroup } from '../../../../lib/forms/mechanics/damage-field-group'
-import { SAVING_THROW_SPELLCASTING_HINT } from '../../../../lib/forms/mechanics/saving-throw-field-copy'
-import { savingThrowFieldGroup } from '../../../../lib/forms/mechanics/saving-throw-field-group'
 import {
   ATTACK_RANGE_LONG_FIELD_LABEL,
   ATTACK_RANGE_NORMAL_FIELD_LABEL,
@@ -36,13 +34,6 @@ import {
   MONSTER_ACTION_DISTANCE_SECTION_LEGEND,
   MONSTER_ACTION_REACH_FIELD_LABEL,
   MONSTER_NATURAL_WEAPON_DAMAGE_HINT,
-  MONSTER_ATTACK_BONUS_SOURCE_ABILITY_HINT,
-  MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL,
-  MONSTER_ATTACK_BONUS_SOURCE_SPELL_HINT,
-  MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL,
-  MONSTER_ATTACK_BONUS_ADVANCED_LEGEND,
-  MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_HINT,
-  MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL,
   MONSTER_ATTACK_BONUS_LABEL,
   MONSTER_TRIGGER_LABEL,
   MONSTER_TRIGGER_PLACEHOLDER,
@@ -52,8 +43,8 @@ import {
 } from '../../monster-form-labels'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../monster-action-presets'
-import { MonsterActionAttackAbilityField } from '../../../components/form/actions/shared/attack-ability.slot'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
+import { abilityCalculationFields } from '../../../../lib/forms/mechanics/ability-calculation-fields'
 import { MonsterActionRechargeField } from '../../../components/form/actions/shared/recharge.slot'
 import { attackOnHitFormFields } from '../../../../lib/forms/mechanics/attack-on-hit-form-fields'
 import { monsterActionLimitedUseFields } from '../monster-action-limited-use-fields'
@@ -69,7 +60,6 @@ import {
   MonsterSpellEntryCard,
 } from '../../../components/form/spells/spell-entry-card'
 import { MonsterSpellFrequencySlot } from '../../../components/form/slots/spells/frequency.slot'
-import { abilitySourceKindDependent } from '../../../../lib/forms/mechanics/ability-source-dependent-field'
 import { monsterActionSaveSection } from './save-authoring'
 
 function meleeVisibility(name: 'mode' | 'modes'): FieldVisibility {
@@ -155,69 +145,21 @@ export function monsterReactionConditionField(action: MonsterActionDraftRow): Fo
   }
 }
 
-function monsterActionBonusSourceDependent(namePrefix: string, currentActionId: string): FormItem {
-  return abilitySourceKindDependent({
-    sourceFieldPrefix: 'bonusSource',
-    controllerLabel: MONSTER_ATTACK_BONUS_LABEL,
-    controllerVariant: 'segmentedControl',
-    sectionLegend: { headingScale: 'subsection', separator: 'subtle' },
-    dependentsChrome: 'none',
-    sourceOptions: [
-      { value: 'ability', label: MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL },
-      { value: 'spellcasting', label: MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL },
-    ],
-    sourceHint: {
-      resolve: {
-        dependsOn: ['bonusSource.kind'],
-        hintWhen: (values) => {
-          if (values['bonusSource.kind'] === 'ability')
-            return MONSTER_ATTACK_BONUS_SOURCE_ABILITY_HINT
-          if (values['bonusSource.kind'] === 'spellcasting') {
-            return MONSTER_ATTACK_BONUS_SOURCE_SPELL_HINT
-          }
-          return undefined
-        },
-      },
-    },
-    required: { controller: true },
-    abilityFields: [
-      {
-        kind: 'slot',
-        name: 'bonusSource.ability',
-        boundNames: ['bonusSource.ability'],
-        sharedBindingNames: ['bonusSource.proficient'],
-        render: () => (
-          <MonsterActionAttackAbilityField
-            name={`${namePrefix}.bonusSource.ability`}
-            proficientName={`${namePrefix}.bonusSource.proficient`}
-          />
-        ),
-      },
-      {
-        kind: 'group',
-        heading: { label: MONSTER_ATTACK_BONUS_ADVANCED_LEGEND },
-        headingScale: 'field',
-        disclosure: { variant: 'legend', defaultOpen: false, persistOpen: false },
-        fields: [
-          {
-            type: 'switch',
-            name: 'bonusSource.proficient',
-            label: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL,
-            hint: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_HINT,
-            defaultValue: true,
-          },
-        ],
-      },
-    ],
-    renderCastingAbility: () => (
-      <MonsterActionCastingAbilityField
-        name={`${namePrefix}.bonusSource.castingAbility`}
-        currentActionId={currentActionId}
-        required
-        preview="attack-bonus"
-      />
-    ),
-  })
+function monsterActionBonusSourceFields(currentActionId: string): FormItem {
+  return {
+    kind: 'group',
+    heading: { label: MONSTER_ATTACK_BONUS_LABEL },
+    headingScale: 'subsection',
+    separator: 'subtle',
+    fields: abilityCalculationFields({
+      prefix: 'bonusSource',
+      role: 'attack-bonus',
+      layout: 'attack-bonus',
+      context: { kind: 'challenge-rating' },
+      currentActionId,
+      abilityLabel: 'Ability',
+    }),
+  }
 }
 
 function modeOptions() {
@@ -446,22 +388,6 @@ export function monsterActionMechanicFields(input: {
   }
 
   const usage = monsterActionUsageEditor(action, namePrefix)
-  const saveGroup =
-    action.kind === 'special'
-      ? [
-          savingThrowFieldGroup({
-            renderCastingAbility: () => (
-              <MonsterActionCastingAbilityField
-                name={`${namePrefix}.savingThrow.dcSource.castingAbility`}
-                currentActionId={action.id}
-                required={false}
-                hint={SAVING_THROW_SPELLCASTING_HINT}
-                preview="save-dc"
-              />
-            ),
-          }),
-        ]
-      : []
   const kindFields: FormItem[] = []
   if (action.kind === 'shape-shift') {
     kindFields.push(
@@ -521,7 +447,7 @@ export function monsterActionMechanicFields(input: {
         options: modeOptions(),
         required: true,
       },
-      monsterActionBonusSourceDependent(namePrefix, action.id),
+      monsterActionBonusSourceFields(action.id),
       monsterAttackDistanceFields('modes', {
         idPrefix: `monster-action-${action.id}`,
         namePrefix,
@@ -538,7 +464,9 @@ export function monsterActionMechanicFields(input: {
     )
   }
   if (action.kind === 'save') {
-    kindFields.push(monsterActionSaveSection(ctx, namePrefix, action.id))
+    kindFields.push(
+      monsterActionSaveSection(ctx, namePrefix, action.id, { familyId: action.familyId }),
+    )
   }
   if (action.kind === 'multiattack') {
     kindFields.push(
@@ -557,5 +485,5 @@ export function monsterActionMechanicFields(input: {
       }),
     )
   }
-  return [...trigger, ...saveGroup, ...kindFields, ...usage]
+  return [...trigger, ...kindFields, ...usage]
 }

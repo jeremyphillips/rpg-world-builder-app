@@ -11,12 +11,12 @@ import {
   resolveFieldRootClassName,
   type FieldSize,
 } from './field-root.lib'
+import { fieldPresentationSizeProps } from './field-presentation.lib'
 import { resolveFieldAutoRowIntrinsicSizing } from './field-intrinsic-row.lib'
 import { FieldDerivedMeta } from './field-derived-meta.client'
 import { useFieldDerivedMetaContext } from './field-derived-meta-context.client'
 import {
-  fieldErrorTextVariants,
-  fieldHintTypographyVariants,
+  fieldHintPresentationVariants,
   fieldLabelVariants,
   type FieldHintPosition,
   type FieldLabelPlacement,
@@ -205,6 +205,7 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
           data-field-width={width}
           data-field-anatomy={useAnatomy ? '' : undefined}
           data-field-row-participant={effectiveRowParticipation ? '' : undefined}
+          {...fieldPresentationSizeProps(size)}
           className={resolveFieldRootClassName({
             size,
             width,
@@ -275,7 +276,7 @@ export type FieldLabelProps = FieldLabelAssociationProps & {
 const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
   ({ className, placement, ...props }, ref) => {
     const insideFloatingLabel = useFloatingLabelFieldState()
-    const { size } = useFieldContext('Field.Label')
+    useFieldContext('Field.Label')
     if (insideFloatingLabel) {
       throw new Error(
         'Field.Label cannot be rendered inside FloatingLabelField. The composite already labels the control.',
@@ -284,7 +285,7 @@ const FieldLabel = React.forwardRef<HTMLLabelElement, FieldLabelProps>(
     return (
       <FieldLabelAssociation
         ref={ref}
-        className={cn(fieldLabelVariants({ size, placement }), className)}
+        className={cn(fieldLabelVariants({ placement }), className)}
         {...props}
       />
     )
@@ -337,8 +338,38 @@ export function FieldHintText({
 }) {
   const context = React.useContext(FieldContext)
   const size = sizeProp ?? context?.size ?? 'md'
+  const hostSized = Boolean(context) && !sizeProp
   return (
-    <span id={id} className={cn(fieldHintTypographyVariants({ size }), className)}>
+    <span
+      id={id}
+      className={cn('ui-field-hint', className)}
+      {...(hostSized ? {} : fieldPresentationSizeProps(size))}
+    >
+      {children}
+    </span>
+  )
+}
+
+export function FieldSupportingText({
+  id,
+  children,
+  size: sizeProp,
+  className,
+}: {
+  id: string
+  children: string
+  size?: FieldSize
+  className?: string
+}) {
+  const context = React.useContext(FieldContext)
+  const size = sizeProp ?? context?.size ?? 'md'
+  const hostSized = Boolean(context) && !sizeProp
+  return (
+    <span
+      id={id}
+      className={cn('ui-field-summary', className)}
+      {...(hostSized ? {} : fieldPresentationSizeProps(size))}
+    >
       {children}
     </span>
   )
@@ -362,7 +393,7 @@ export function FieldErrorText({
       id={id}
       role="alert"
       aria-live="polite"
-      className={cn(fieldErrorTextVariants({ size }), className)}
+      className={cn('ui-field-error', className)}
       {...props}
     >
       {children}
@@ -408,18 +439,13 @@ export function FieldHintErrorBelowControl({
 export type FieldHintProps = React.HTMLAttributes<HTMLParagraphElement>
 
 function FieldHint({ className, children, ...props }: FieldHintProps) {
-  const { hintId, hasError, hasHint, hint, hintPosition, hintIcon, size } =
-    useFieldContext('Field.Hint')
+  const { hintId, hasError, hasHint, hint, hintPosition, hintIcon } = useFieldContext('Field.Hint')
   if (!hasHint) return null
   if (hasError && hintPosition === 'below-control') return null
   return (
     <p
       id={hintId}
-      className={cn(
-        fieldHintTypographyVariants({ size }),
-        hintIcon ? 'inline-flex items-center gap-1' : undefined,
-        className,
-      )}
+      className={cn(fieldHintPresentationVariants({ withIcon: hintIcon === 'info' }), className)}
       {...props}
     >
       {hintIcon === 'info' ? <Icon name="info" size="xs" /> : null}

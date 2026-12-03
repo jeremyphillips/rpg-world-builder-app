@@ -3,14 +3,14 @@ import {
   getCreatureTraitPresetSentence,
   isConfigurableCreatureTraitPreset,
 } from '../../content/creature/trait-presets'
-import { getCreatureTraitVocabularyEntry } from '../../vocab/creature/trait-vocabulary'
 import {
   formatConfigurableCreatureTrait,
   type CreatureTraitFormatRow,
 } from './format-configurable-trait'
+import type { SaveDcContext } from './resolve-save-dc'
 
 export type CreatureTraitPresetFormatRow = Omit<CreatureTraitFormatRow, 'preset'> & {
-  preset: CreatureTraitPresetId
+  definitionId: CreatureTraitPresetId
 }
 
 export type FormatCreatureTraitInput = {
@@ -18,22 +18,27 @@ export type FormatCreatureTraitInput = {
   subject: string
   /** Preset row. Configurable fields are read from this object. */
   trait: CreatureTraitPresetFormatRow
+  /** Save DC resolution context for trait presets that derive a DC from abilities or spellcasting. */
+  context?: SaveDcContext
 }
 
 export type FormattedCreatureTrait = {
-  name: string
   sentence: string
 }
 
-/** Printed name and stat-block sentence for a creature trait preset. */
+/** Stat-block sentence for a creature trait preset. */
 export function formatCreatureTrait(
   input: FormatCreatureTraitInput,
 ): FormattedCreatureTrait | undefined {
-  if (isConfigurableCreatureTraitPreset(input.trait.preset)) {
-    return formatConfigurableCreatureTrait(input.subject, input.trait)
+  if (isConfigurableCreatureTraitPreset(input.trait.definitionId)) {
+    const formatted = formatConfigurableCreatureTrait(
+      input.subject,
+      input.trait,
+      input.context ?? {},
+    )
+    return formatted ? { sentence: formatted.sentence } : undefined
   }
-  const entry = getCreatureTraitVocabularyEntry(input.trait.preset)
-  const sentence = getCreatureTraitPresetSentence(input.trait.preset, input.subject)
-  if (!entry || sentence === undefined || sentence === '') return undefined
-  return { name: entry.label, sentence }
+  const sentence = getCreatureTraitPresetSentence(input.trait.definitionId, input.subject)
+  if (sentence === undefined || sentence === '') return undefined
+  return { sentence }
 }

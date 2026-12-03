@@ -39,6 +39,6 @@ export function legendaryActionCategory(
   if (row.kind === 'action-reference') return 'reference'
   if (row.kind === 'spell' && row.spellInvocation === 'use-entry') return 'spellcasting'
   if (row.kind === 'spell') return 'cast-spell'
-  if (row.kind === 'special') return 'custom'
+  if (row.kind === 'custom') return 'custom'
   return undefined
 }

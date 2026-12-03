@@ -95,6 +95,24 @@ async function deleteViaOverflow(user: ReturnType<typeof userEvent.setup>, title
   await user.click(screen.getByRole('menuitem', { name: /Delete trait/i }))
 }
 
+function buttonDropdownFamilyOptionCountCopy(count: number): string {
+  return count === 1 ? '1 option' : `${count} options`
+}
+
+async function selectTraitFamilyChild(
+  user: ReturnType<typeof userEvent.setup>,
+  familyLabel: string,
+  optionCount: number,
+  childName: RegExp,
+) {
+  await user.click(
+    screen.getByRole('menuitem', {
+      name: `${familyLabel}, ${buttonDropdownFamilyOptionCountCopy(optionCount)}`,
+    }),
+  )
+  await user.click(screen.getByRole('menuitem', { name: childName }))
+}
+
 describe('SpeciesTraitsTab', () => {
   it('shows the flat-list empty state when there are no traits', () => {
     render(<TabShell />)
@@ -131,7 +149,7 @@ describe('SpeciesTraitsTab', () => {
     const user = userEvent.setup()
     render(<TabShell />)
     await user.click(screen.getByRole('button', { name: /Add trait/i }))
-    expect(await screen.findByRole('menuitem', { name: /Darkvision/i })).toBeInTheDocument()
+    expect(await screen.findByRole('menuitem', { name: /Senses,/i })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: /Custom trait/i })).toBeInTheDocument()
   })
 
@@ -155,11 +173,12 @@ describe('SpeciesTraitsTab', () => {
     })
   })
 
-  it('renders source meta without a Custom or Grant eyebrow', () => {
+  it('omits provenance in captions while showing trait kind classification', () => {
     render(<TabShell traits={[darkvision]} persistedIdentityRowIdsByPath={{ traits: ['t1'] }} />)
     const list = screen.getByRole('navigation', { name: 'Traits' })
-    expect(within(list).getByText('Homebrew')).toBeInTheDocument()
-    expect(within(list).queryByText(/Custom/)).not.toBeInTheDocument()
+    expect(within(list).queryByText(/Homebrew/)).not.toBeInTheDocument()
+    expect(within(list).queryByText(/System/)).not.toBeInTheDocument()
+    expect(within(list).getByText(/Custom/)).toBeInTheDocument()
     expect(within(list).queryByText(/Grant/)).not.toBeInTheDocument()
     expect(within(list).queryByText(/Derived/)).not.toBeInTheDocument()
   })
@@ -236,10 +255,27 @@ describe('SpeciesTraitsTab', () => {
     })
   })
 
+  it('acquires sunlight sensitivity from family selection without restamping templateId', async () => {
+    const user = userEvent.setup()
+    render(<TabShell />)
+    await user.click(screen.getByRole('button', { name: /Add trait/i }))
+    await selectTraitFamilyChild(user, 'Light Sensitivity', 4, /Sunlight Sensitivity/i)
+    const traits = JSON.parse(screen.getByTestId('traits-values').textContent ?? '[]') as Trait[]
+    expect(traits[0]).toMatchObject({
+      kind: 'template',
+      templateId: 'light-sensitivity',
+      familyId: 'light-sensitivity',
+      recognizedPresetId: 'sunlight-sensitivity',
+      config: { exposureKind: 'sunlight', rollTargets: ['attack', 'ability-check'] },
+    })
+    expect(traits[0]?.id).toBe('light-sensitivity')
+  })
+
   it('adds a sense template from the acquisition menu and selects the new row', async () => {
     const user = userEvent.setup()
     render(<TabShell />)
     await user.click(screen.getByRole('button', { name: /Add trait/i }))
+    await user.click(await screen.findByRole('menuitem', { name: /Senses,/i }))
     await user.click(await screen.findByRole('menuitem', { name: /^Darkvision\b/i }))
     const traits = JSON.parse(screen.getByTestId('traits-values').textContent ?? '[]') as Trait[]
     expect(traits[0]).toMatchObject({
@@ -263,7 +299,7 @@ describe('SpeciesTraitsTab', () => {
       />,
     )
 
-    expect(screen.getAllByText(/System/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/^System$/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Actions for Darkvision/i }))
     expect(screen.getByRole('menuitem', { name: /Duplicate trait/i })).toBeInTheDocument()
     expect(screen.queryByRole('menuitem', { name: /Delete trait/i })).not.toBeInTheDocument()

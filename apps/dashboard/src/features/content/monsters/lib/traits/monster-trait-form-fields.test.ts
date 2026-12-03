@@ -16,6 +16,36 @@ function namesOf(items: readonly FormItem[]): string[] {
       names.push(item.id)
     }
     if ('name' in item && typeof item.name === 'string') names.push(item.name)
+    if (
+      'kind' in item &&
+      item.kind === 'dependent' &&
+      'controller' in item &&
+      item.controller &&
+      typeof item.controller === 'object' &&
+      'name' in item.controller &&
+      typeof item.controller.name === 'string'
+    ) {
+      names.push(item.controller.name)
+    }
+    if (
+      'kind' in item &&
+      item.kind === 'dependent' &&
+      'dependents' in item &&
+      item.dependents &&
+      typeof item.dependents === 'object' &&
+      'fields' in item.dependents &&
+      Array.isArray(item.dependents.fields)
+    ) {
+      names.push(...namesOf(item.dependents.fields))
+    }
+    if (
+      'kind' in item &&
+      item.kind === 'slot' &&
+      'boundNames' in item &&
+      Array.isArray(item.boundNames)
+    ) {
+      names.push(...item.boundNames)
+    }
     if ('fields' in item && Array.isArray(item.fields)) names.push(...namesOf(item.fields))
     if ('start' in item && item.start && typeof item.start === 'object' && 'name' in item.start) {
       if (typeof item.start.name === 'string') names.push(item.start.name)
@@ -41,21 +71,31 @@ function traitNames(row: unknown) {
 
 describe('monsterTraitDetailFields', () => {
   it('keeps a custom description immediately after the advisory', () => {
-    expect(
-      traitNames({ id: 'note', kind: 'custom', name: 'Note', description: 'Custom.' }),
-    ).toEqual([
+    const names = traitNames({
+      id: 'note',
+      kind: 'custom',
+      name: 'Note',
+      description: 'Custom.',
+    })
+    expect(names.slice(0, 3)).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
       'formAvailability',
-      'description',
-      'savingThrow',
-      'savingThrow.ability',
-      'savingThrow.dcSource.kind',
-      'savingThrow.dcSource.dc',
-      'savingThrow.dcSource.castingAbility',
-      'savingThrow.targets',
-      'savingThrow.failure',
-      'savingThrow.success',
+      'onlyInFormIds',
     ])
+    expect(names).toContain('description')
+    expect(names).not.toContain('savingThrow')
+  })
+
+  it('exposes save trait resolution authoring fields', () => {
+    const names = traitNames({
+      id: 'glare',
+      kind: 'save',
+      name: 'Fell Glare',
+      resolution: { method: { kind: 'saving-throw', ability: 'wis' } },
+    })
+    expect(names).toContain('name')
+    expect(names).toContain('resolution.method.ability')
+    expect(names).toContain('details')
   })
 
   it('binds light sensitivity roll targets as declarative chips', () => {
@@ -82,39 +122,49 @@ describe('monsterTraitDetailFields', () => {
   })
 
   it('puts a fixed preset preview before the advisory without a name override field', () => {
-    const names = traitNames({ id: 'fly', preset: 'flyby' })
+    const names = traitNames({ id: 'fly', definitionId: 'flyby' })
     expect(names[0]).toBe(TRAIT_ROW_ADVISORY_DISPLAY)
-    expect(names).toEqual([TRAIT_ROW_ADVISORY_DISPLAY, 'formAvailability'])
+    expect(names).toEqual([TRAIT_ROW_ADVISORY_DISPLAY, 'formAvailability', 'onlyInFormIds'])
   })
 
-  it('exposes death-burst save authoring fields', () => {
-    const names = traitNames({ id: 'burst', preset: 'death-burst' })
-    expect(names).toContain('save')
-    expect(names).toContain('save.saveAbility')
-    expect(names).toContain('save.dc')
-    expect(names).toContain('save.areaOfEffect.shape')
-    expect(names).toContain('save.outcomes.0.effects')
-    expect(names).toContain('save.outcomes.1.effects')
-    expect(names).toContain('_traitPresetSaveSharedOutcomeAdd')
-    expect(names).toContain('_traitPresetSaveSharedOutcomeSection')
+  it('exposes fear-aura locked-sentence DC fields on method', () => {
+    const names = traitNames({ id: 'fear', definitionId: 'fear-aura' })
+    expect(names).toContain('method.dcSource.kind')
+    expect(names).toContain('method.dcSource.dc')
+    expect(names).not.toContain('method.ability')
+  })
+
+  it('exposes death-burst resolution authoring fields', () => {
+    const names = traitNames({ id: 'burst', definitionId: 'death-burst' })
+    expect(names).toContain('resolution')
+    expect(names).toContain('resolution.method.ability')
+    expect(names.some((name) => name.startsWith('resolution.method.dcSource'))).toBe(true)
+    expect(names).toContain('resolution.areaOfEffect.shape')
+    expect(names).toContain('resolution.occupantRequirements')
+    expect(names).toContain('resolution.outcomes.0.effects')
+    expect(names).toContain('resolution.outcomes.1.effects')
+    expect(names).toContain('_traitPresetResolutionSharedOutcomeAdd')
+    expect(names).toContain('_traitPresetResolutionSharedOutcomeSection')
   })
 
   it('keeps water-breathing duration behind the toggle until it is enabled', () => {
-    expect(traitNames({ id: 'water', preset: 'water-breathing' })).toEqual([
+    expect(traitNames({ id: 'water', definitionId: 'water-breathing' })).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
       'formAvailability',
+      'onlyInFormIds',
       'outsideWaterBreathToggle',
     ])
     expect(
       traitNames({
         id: 'water',
-        preset: 'water-breathing',
+        definitionId: 'water-breathing',
         outsideWaterBreathAmount: 1,
         outsideWaterBreathUnit: 'hour',
       }),
     ).toEqual([
       TRAIT_ROW_ADVISORY_DISPLAY,
       'formAvailability',
+      'onlyInFormIds',
       'outsideWaterBreathToggle',
       'outsideWaterBreathAmount',
       'outsideWaterBreathUnit',

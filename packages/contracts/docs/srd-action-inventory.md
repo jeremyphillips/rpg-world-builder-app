@@ -184,7 +184,7 @@ When coverage is **partial**:
 1. Use structured fields for everything the Save (or attack/reference) model supports.
 2. Prefer `description` on the action row (appended after mechanical body via `appendMonsterActionSupplementalText` for saves).
 3. Legendary `action-reference`: supplemental text on the reference row after the “uses …” line.
-4. `special`: use `description` and optional prose `savingThrow` only when structured `save` is not used — do not duplicate envelope fields.
+4. `special`: `description` only — add a separate `kind: 'save'` row when a saving throw is required; do not nest prose saves.
 5. Outcome `note` for qualifications the envelope already supports.
 
 Do not add `unmodeledMechanics` or legendary-only prose-save platforms.

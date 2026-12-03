@@ -1,18 +1,18 @@
 import { useCallback, useMemo } from 'react'
 import { useWatch } from 'react-hook-form'
-import { listCreatureTraitTemplatesForRuleset } from '@rpg/contracts'
-
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { creatureTraitTemplateRow } from '../../../../lib/creature-traits/creature-trait-add-menu'
+import {
+  createSaveTraitRow,
+  creatureTraitTemplateRow,
+} from '../../../../lib/creature-traits/creature-trait-add-menu'
 import { FormEmbeddedMasterDetailEditor } from '../../../../components/master-detail/form-embedded-master-detail-editor'
+import { masterDetailItemFieldNoun } from '../../../../lib/master-detail/master-detail-constants'
 import { useMasterDetailArray } from '../../../../lib/master-detail/use-master-detail-array'
 import { createMonsterRowId } from '../../../lib/monster-row-id'
 import {
   MONSTER_TRAIT_ACQUISITION_GROUPS,
   monsterTraitAcquisitionDropdownItems,
-  parseMonsterTraitAcquisitionId,
 } from '../../../lib/traits/monster-trait-acquisition'
-import { sharedCastingOptions } from '../../../lib/actions/spell/monster-action-casting-summary'
 import { collectMonsterFormAdvisories } from '../../../lib/monster-form-advisories'
 import { MONSTER_ADD_LABEL, MONSTER_TRAITS_HEADING } from '../../../lib/monster-form-labels'
 import {
@@ -22,7 +22,14 @@ import {
 import { monsterTraitRowResolveFields } from '../../../lib/monster-master-detail-validation-fields'
 import { resolveMonsterTraitRowTitleConfig } from '../../../lib/traits/monster-trait-row-title'
 import { useMonsterTraitFacingHost } from '../../../../facing/use-monster-trait-facing-host'
-import { defaultCreatureTraitPresetConfig } from '@rpg/contracts'
+import {
+  CREATURE_TRAIT_CUSTOM_ITEM_ID,
+  CREATURE_TRAIT_SAVE_ITEM_ID,
+} from '../../../../lib/creature-traits/creature-trait-add-menu'
+import {
+  presetDefaultsForAcquisitionDraft,
+  resolveCreatureTraitAcquisitionSelection,
+} from '../../../../lib/acquisition'
 import type { MonsterFormValues } from '../../../lib/monster-form-values'
 
 export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
@@ -38,21 +45,13 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
   const editor = useMasterDetailArray('traits', makeItemDefaults)
   const traits = values?.traits
   const monsterName = values?.name
-  const templateIds = useMemo(
-    () => (ctx.rulesetId ? listCreatureTraitTemplatesForRuleset(ctx.rulesetId, 'monster') : []),
-    [ctx.rulesetId],
-  )
-  const templateIdSet = useMemo(() => new Set<string>(templateIds), [templateIds])
   const items = useMemo(
     () =>
       monsterTraitAcquisitionDropdownItems({
+        rulesetId: ctx.rulesetId ?? '',
         traits: traits ?? [],
-        templateIds,
-      }).filter((item) => {
-        if (!item.id.startsWith('preset:')) return true
-        return !templateIdSet.has(item.id.slice('preset:'.length))
       }),
-    [templateIdSet, templateIds, traits],
+    [ctx.rulesetId, traits],
   )
   const advisories = useMemo(
     () => (values ? collectMonsterFormAdvisories(values, new Map()) : []),
@@ -72,9 +71,8 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
         rowPath: `traits.${index}`,
         monsterName: monsterName ?? '',
         ctx,
-        sharedCastingOptions: values ? sharedCastingOptions(values, '') : [],
       }),
-    [advisories, ctx, monsterName, values],
+    [advisories, ctx, monsterName],
   )
 
   const resolveTraitRowIndex = useCallback(
@@ -126,26 +124,31 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
       addLabel={MONSTER_ADD_LABEL}
       acquisition={{
         label: MONSTER_ADD_LABEL,
-        searchPlaceholder: 'Search traits…',
         groups: MONSTER_TRAIT_ACQUISITION_GROUPS,
         supportingWrap: true,
+        searchNoun: masterDetailItemFieldNoun(MONSTER_TRAIT_ITEM_NOUN),
         items,
-        onSelectItem: (id) => {
+        onSelectItem: (id: string) => {
           if (id.startsWith('template:')) {
             const templateId = id.slice('template:'.length)
             editor.appendRow(creatureTraitTemplateRow(templateId, createMonsterRowId()))
             return
           }
-          const choice = parseMonsterTraitAcquisitionId(id)
-          if (!choice) return
-          if (choice.type === 'custom') {
+          if (id === CREATURE_TRAIT_CUSTOM_ITEM_ID) {
             editor.appendRow(makeItemDefaults())
             return
           }
+          if (id === CREATURE_TRAIT_SAVE_ITEM_ID) {
+            editor.appendRow(createSaveTraitRow(createMonsterRowId()))
+            return
+          }
+          const selection = resolveCreatureTraitAcquisitionSelection(id)
+          if (!selection) return
+          const row = selection.createDraft(createMonsterRowId())
+          const presetDefaults = presetDefaultsForAcquisitionDraft(row)
           editor.appendRow({
-            id: createMonsterRowId(),
-            preset: choice.presetId,
-            ...(defaultCreatureTraitPresetConfig(choice.presetId) ?? {}),
+            ...(presetDefaults ?? {}),
+            ...row,
           })
         },
       }}

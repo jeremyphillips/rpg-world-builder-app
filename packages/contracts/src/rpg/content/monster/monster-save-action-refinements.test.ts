@@ -8,10 +8,11 @@ import {
   MONSTER_TEST_INPUT,
   issueMessages,
   monsterSaveAction,
+  monsterSaveResolutionMethod,
 } from './test-fixtures'
 
 describe('monster save refinements', () => {
-  it('accepts a multi-damage save and rejects an unknown preset id', () => {
+  it('accepts a multi-damage save with an unrecognized recognizedPresetId string', () => {
     const cold = { ...FIRE_DAMAGE, id: 'cold', damageType: 'cold' }
     const parsed = createMonsterInputSchema.safeParse({
       ...MONSTER_TEST_INPUT,
@@ -19,7 +20,7 @@ describe('monster save refinements', () => {
         monsterSaveAction({
           selectionMode: 'self',
           areaOfEffect: CONE_AREA,
-          method: { kind: 'saving-throw', ability: 'dex' },
+          method: monsterSaveResolutionMethod('dex'),
           effects: [FIRE_DAMAGE, cold],
           outcomes: [
             {
@@ -29,12 +30,22 @@ describe('monster save refinements', () => {
                 { kind: 'effect-reference', effectId: 'cold', amount: 'full' },
               ],
             },
+            {
+              result: 'successful-save',
+              effects: [
+                { kind: 'effect-reference', effectId: 'damage', amount: 'half' },
+                { kind: 'effect-reference', effectId: 'cold', amount: 'half' },
+              ],
+            },
           ],
         }),
-        { ...BITE_ACTION, preset: 'not-in-the-registry' },
+        { ...BITE_ACTION, recognizedPresetId: 'not-in-the-registry' },
       ],
     })
-    expect(issueMessages(parsed)).toContain('Unknown action preset.')
+    expect(parsed.success).toBe(true)
+    if (!parsed.success) return
+    const actions = parsed.data.actions as Array<{ recognizedPresetId?: string }>
+    expect(actions[1]).toMatchObject({ recognizedPresetId: 'not-in-the-registry' })
   })
 
   it('rejects unsupported save shapes', () => {
@@ -43,7 +54,7 @@ describe('monster save refinements', () => {
         selectionMode: 'point',
         origin: { proximity: { kind: 'distance', distance: { value: 30, unit: 'ft' } } },
         areaOfEffect: CONE_AREA,
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: monsterSaveResolutionMethod('dex'),
         effects: [FIRE_DAMAGE],
         outcomes: [
           {
@@ -54,7 +65,7 @@ describe('monster save refinements', () => {
       }),
       monsterSaveAction({
         selectionMode: 'none',
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: monsterSaveResolutionMethod('dex'),
         effects: [FIRE_DAMAGE],
         outcomes: [
           {
@@ -66,7 +77,7 @@ describe('monster save refinements', () => {
       monsterSaveAction({
         selectionMode: 'self',
         areaOfEffect: CONE_AREA,
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: monsterSaveResolutionMethod('dex'),
         effects: [{ id: 'healing', kind: 'healing', roll: { dice: { count: 1, faces: 8 } } }],
         outcomes: [
           {
@@ -78,7 +89,7 @@ describe('monster save refinements', () => {
       monsterSaveAction({
         selectionMode: 'self',
         areaOfEffect: CONE_AREA,
-        method: { kind: 'saving-throw', ability: 'dex' },
+        method: monsterSaveResolutionMethod('dex'),
         effects: [
           {
             id: 'temporary-hit-points',

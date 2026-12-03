@@ -119,62 +119,6 @@ function forceRegenerateHeritageObject(
   return regenerated?.[0] ?? incoming
 }
 
-type SpellResolutionEffect = { id: string; kind: string }
-type SpellResolutionOutcomeEffect = { kind?: string; effectId?: string; [key: string]: unknown }
-type SpellResolutionOutcome = {
-  effects?: SpellResolutionOutcomeEffect[]
-  repeatSave?: {
-    secondFailure?: { effects?: SpellResolutionOutcomeEffect[] }
-    [key: string]: unknown
-  }
-  [key: string]: unknown
-}
-type SpellResolutionBody = {
-  effects?: SpellResolutionEffect[]
-  outcomes?: SpellResolutionOutcome[]
-  [key: string]: unknown
-}
-
-function regenerateSpellResolution(
-  resolution: unknown,
-  destinationSlug: string,
-): SpellResolutionBody | undefined {
-  if (typeof resolution !== 'object' || resolution === null) return undefined
-
-  const body = resolution as SpellResolutionBody
-  const effectIdMap = new Map<string, string>()
-
-  const effects = (body.effects ?? []).map((effect, index) => {
-    const newId = deriveContentKey(`${destinationSlug}-${effect.kind}-${index + 1}`)
-    effectIdMap.set(effect.id, newId)
-    return { ...effect, id: newId }
-  })
-
-  const remapEffects = (effects: SpellResolutionOutcomeEffect[] | undefined) =>
-    (effects ?? []).map((effect) => {
-      if (effect.kind !== 'effect-reference' || typeof effect.effectId !== 'string') return effect
-      return { ...effect, effectId: effectIdMap.get(effect.effectId) ?? effect.effectId }
-    })
-
-  const outcomes = (body.outcomes ?? []).map((outcome) => ({
-    ...outcome,
-    effects: remapEffects(outcome.effects),
-    ...(outcome.repeatSave
-      ? {
-          repeatSave: {
-            ...outcome.repeatSave,
-            secondFailure: {
-              ...outcome.repeatSave.secondFailure,
-              effects: remapEffects(outcome.repeatSave.secondFailure?.effects),
-            },
-          },
-        }
-      : {}),
-  }))
-
-  return { ...body, effects, outcomes }
-}
-
 /**
  * Derives and assigns envelope slugs and nested trait/feature ids on create,
  * or preserves them on update. Only keys present in `body` are processed.
@@ -369,14 +313,6 @@ function regenerateHeritagePathForDuplicate(
   result.heritage = forceRegenerateHeritageObject(result.heritage, destinationSlug)
 }
 
-function regenerateResolutionPathForDuplicate(
-  result: Record<string, unknown>,
-  destinationSlug: string,
-): void {
-  if (!('resolution' in result)) return
-  result.resolution = regenerateSpellResolution(result.resolution, destinationSlug)
-}
-
 type OrganizationLocationConnectionRow = {
   id: string
   locationId: string
@@ -464,9 +400,6 @@ function regenerateNestedPathForDuplicate(
       return
     case 'heritage':
       regenerateHeritagePathForDuplicate(result, destinationSlug)
-      return
-    case 'resolution':
-      regenerateResolutionPathForDuplicate(result, destinationSlug)
       return
     case 'connections.locations':
       regenerateConnectionsLocationsPathForDuplicate(result)

@@ -8,6 +8,9 @@ import { describe, expect, it, vi } from 'vitest'
 import type * as CharacterFeature from '@/features/character'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
+import { SHARED_OUTCOME_ADD_LABEL } from '../../../../lib/forms/mechanics/failed-or-success-save-authoring-copy'
+import { masterDetailItemTitle } from '../../../../lib/master-detail/master-detail-constants'
+import { MONSTER_ACTION_ITEM_NOUN } from '../../../lib/monster-form-labels'
 import { monsterFormTestValues } from '../../../lib/monster-form-test-values'
 import {
   resolveMonsterCreateDefaultValues,
@@ -68,7 +71,7 @@ const lichLegendaryValues = monsterFormTestValues({
     actions: [
       {
         id: 'deathly-teleport',
-        kind: 'special',
+        kind: 'custom',
         name: 'Deathly Teleport',
         description: '<p>Teleport and necrotic damage.</p>',
       },
@@ -113,7 +116,7 @@ describe('MonsterActionSections', () => {
     expect(screen.getByRole('button', { name: 'Add to sequence' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Disrupt Life/ }))
-    await user.click(screen.getByRole('button', { name: /Add save outcome/i }))
+    await user.click(screen.getByRole('button', { name: SHARED_OUTCOME_ADD_LABEL }))
     expect(screen.getByRole('textbox', { name: 'Rules text' })).toBeInTheDocument()
     expect(formRef.current?.getValues('actions.1')).toMatchObject({ steps })
   })
@@ -124,6 +127,7 @@ describe('MonsterActionSections', () => {
 
     const addButtons = screen.getAllByRole('button', { name: 'Add' })
     await user.click(addButtons[0]!)
+    await user.click(await screen.findByRole('menuitem', { name: /^Natural Attack\b/ }))
     await user.click(await screen.findByRole('menuitem', { name: /^Claw\b/ }))
 
     expect(screen.getByRole('button', { current: true, name: /Claw/i })).toBeInTheDocument()
@@ -147,15 +151,24 @@ describe('MonsterActionSections', () => {
 
   it('adds a custom legendary ability from the legendary menu and selects it', async () => {
     const user = userEvent.setup()
-    render(<Host ctx={readyCtx} />)
+    const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
+    render(<Host ctx={readyCtx} formRef={formRef} />)
 
     const addButtons = screen.getAllByRole('button', { name: 'Add' })
     await user.click(addButtons[3]!)
-    await user.click(await screen.findByRole('menuitem', { name: /Custom ability/i }))
+    await user.click(await screen.findByRole('menuitem', { name: /Custom action/i }))
 
     expect(
-      screen.getByRole('button', { current: true, name: /Custom ability/i }),
+      screen.getByRole('button', {
+        current: true,
+        name: new RegExp(masterDetailItemTitle(undefined, MONSTER_ACTION_ITEM_NOUN), 'i'),
+      }),
     ).toBeInTheDocument()
+    await waitFor(() => {
+      const actions = formRef.current?.getValues('legendaryActions.actions')
+      const added = Array.isArray(actions) ? actions.at(-1) : undefined
+      expect(added?.name ?? '').toBe('')
+    })
   })
 
   it('shows stored legendary names with action-kind captions, not acquisition labels', () => {
@@ -172,8 +185,8 @@ describe('MonsterActionSections', () => {
     const deathlyRow = deathlyTitle.closest('button')
     expect(deathlyRow).toBeTruthy()
     const deathlyCaption = deathlyRow!.querySelector('.text-style-caption')
-    expect(deathlyCaption).toHaveTextContent(getMonsterActionKindLabel('special'))
-    expect(deathlyCaption?.textContent).not.toMatch(/Custom ability/)
+    expect(deathlyCaption).toHaveTextContent(getMonsterActionKindLabel('custom'))
+    expect(deathlyCaption?.textContent).not.toMatch(/Custom action/)
 
     const disruptCaption = screen
       .getByText('Disrupt Life', { selector: '.text-style-label' })
@@ -211,7 +224,7 @@ describe('MonsterActionSections', () => {
       expect(titleRow).toBeTruthy()
       expect(titleRow).toHaveTextContent('Deathly Teleport')
     })
-    expect(detailTitleRow()?.textContent).not.toMatch(/^Custom ability$/)
+    expect(detailTitleRow()?.textContent).not.toMatch(/^Custom action$/)
 
     const getPath = (path: string) =>
       (formRef.current?.getValues as (name: string) => unknown)(path)
@@ -229,5 +242,30 @@ describe('MonsterActionSections', () => {
     })
     expect(getPath('legendaryActions.actions.0.name')).toBe('Soul Step')
     expect(getPath('legendaryActions.0.name')).toBeUndefined()
+  })
+
+  it('does not show Unnamed Action for a weapon row when the equipment catalog is pending', async () => {
+    const user = userEvent.setup()
+    const pendingCtx: ContentFormCtx = {
+      ...readyCtx,
+      equipmentCatalogStatus: 'pending',
+      equipmentCatalogById: new Map(),
+    }
+    const values = monsterFormTestValues({
+      name: 'Pending arms',
+      actions: [{ id: 'longsword', kind: 'weapon', equipmentEntryId: 'entry-1' }],
+      equipment: [{ entryId: 'entry-1', equipmentId: 'srd:longsword' }],
+    })
+    render(<Host ctx={pendingCtx} values={values} />)
+
+    expect(screen.queryByText('Unnamed Action')).not.toBeInTheDocument()
+
+    const listRow = screen.getByRole('button', { current: true })
+    await user.click(listRow)
+
+    await waitFor(() => {
+      expect(detailTitleRow()).toBeTruthy()
+    })
+    expect(detailTitleRow()?.textContent).not.toMatch(/Unnamed Action/)
   })
 })

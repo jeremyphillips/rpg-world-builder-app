@@ -1,4 +1,4 @@
-import { getSpellResolutionOutcomeAuthoringLabel } from '@rpg/contracts'
+import { getResolutionOutcomeAuthoringLabel } from '@rpg/contracts'
 import {
   Button,
   Heading,
@@ -12,7 +12,7 @@ import { RESOLUTION_SECTION_LABELS } from '../../lib/form/resolution-form-labels
 
 export type SpellResolutionOutcomeCollapsedMissProps = {
   headingId: string
-  result: Parameters<typeof getSpellResolutionOutcomeAuthoringLabel>[0]
+  result: Parameters<typeof getResolutionOutcomeAuthoringLabel>[0]
   onExpand: () => void
 }
 
@@ -25,7 +25,7 @@ export function SpellResolutionOutcomeCollapsedMiss({
   return (
     <InsetPanel size="md" className="flex flex-col gap-2" aria-labelledby={headingId}>
       <Heading variant="group" as="h3" id={headingId} className={emptyStateWellTitleClasses}>
-        {getSpellResolutionOutcomeAuthoringLabel(result)}
+        {getResolutionOutcomeAuthoringLabel(result)}
       </Heading>
       <Text as="p" className={emptyStateWellSupportingClasses}>
         {RESOLUTION_SECTION_LABELS.outcomeEmptySummary}

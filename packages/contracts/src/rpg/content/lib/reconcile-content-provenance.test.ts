@@ -158,7 +158,7 @@ describe('reconcileContentProvenance (entries)', () => {
         reactions: [{ id: 'protective-magic', kind: 'spell', name: 'Renamed' }],
       },
       existing: {
-        reactions: [storedReaction, { id: 'gone', kind: 'special', provenance: { excerpt } }],
+        reactions: [storedReaction, { id: 'gone', kind: 'custom', provenance: { excerpt } }],
       },
     })
     expect(result.reactions).toEqual([
@@ -192,7 +192,7 @@ describe('reconcileContentProvenance (entries)', () => {
     expect(() =>
       reconcileContentProvenance({
         ...base,
-        normalized: { reactions: [{ id: 'new', kind: 'special', provenance: { excerpt } }] },
+        normalized: { reactions: [{ id: 'new', kind: 'custom', provenance: { excerpt } }] },
         existing: { reactions: [] },
       }),
     ).toThrow(ContentProvenanceWriteError)

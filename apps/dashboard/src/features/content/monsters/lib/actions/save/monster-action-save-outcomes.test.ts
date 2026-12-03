@@ -2,7 +2,7 @@ import { precedingConditionIdsFromEffects } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import {
-  normalizeMonsterSaveOutcomes,
+  normalizeSavingThrowOutcomes,
   shouldShowSaveRepeatSaveAuthoring,
 } from './monster-action-save-outcomes'
 
@@ -38,8 +38,8 @@ describe('monster save outcomes', () => {
         },
       },
     ]
-    expect(normalizeMonsterSaveOutcomes(dangling)).toEqual(dangling)
-    expect(normalizeMonsterSaveOutcomes(constrictOutcomes)).toEqual(constrictOutcomes)
+    expect(normalizeSavingThrowOutcomes(dangling)).toEqual(dangling)
+    expect(normalizeSavingThrowOutcomes(constrictOutcomes)).toEqual(constrictOutcomes)
   })
 
   it('always surfaces repeat save authoring when the host includes repeat mechanics', () => {

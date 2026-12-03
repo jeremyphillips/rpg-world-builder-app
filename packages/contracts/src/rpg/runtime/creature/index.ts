@@ -21,6 +21,20 @@ export * from './proficiencies'
 export * from './weapon-cross-recommendation'
 export * from './spellcasting'
 export * from './spell-dc'
+export * from './ability-preview-proficiency'
+export * from './ability-attack-bonus'
+export * from './ability-save-dc-value'
+export {
+  ABILITY_PREVIEW_POLICY_IDS,
+  type AbilityPreviewPolicyId,
+  abilityPreviewEligibilityForPolicy,
+} from './ability-preview-policy'
+export * from './ability-preview-context'
+export * from './resolve-ability-preview'
+export * from './resolve-save-dc'
+export * from './format-save-dc-display'
+export * from './playable-character-authoring-preview'
+export * from './build-monster-authoring-save-dc-context'
 export * from './format-saving-throw'
 export * from './resolve-class-spellcasting'
 export * from './resolve-equipment-row-summary'

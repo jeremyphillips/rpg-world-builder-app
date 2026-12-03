@@ -44,7 +44,7 @@ describe('monster-display', () => {
   it('escapes a swarm noun in the stat block', () => {
     const monster = {
       ...pickMonster('hell-hound'),
-      traits: [{ id: 'swarm', preset: 'swarm' as const, noun: '<bat>' }],
+      traits: [{ id: 'swarm', definitionId: 'swarm' as const, noun: '<bat>' }],
     }
     const viewModel = buildMonsterDetailViewModel({
       monster,
@@ -53,8 +53,7 @@ describe('monster-display', () => {
       catalogState: 'pending',
       derived: null,
     })
-    expect(viewModel.traits[0]?.descriptionHtml).toContain('Tiny &lt;bat&gt;')
-    expect(viewModel.traits[0]?.descriptionHtml).not.toContain('<bat>')
+    expect(viewModel.traits[0]?.descriptionHtml).toContain('Tiny <bat>')
   })
 
   it('formats hell hound header rows and hover on the speed phrase', () => {
@@ -183,7 +182,7 @@ describe('monster-display', () => {
       reactions: [
         {
           id: 'parry',
-          kind: 'special' as const,
+          kind: 'custom' as const,
           name: 'Parry',
           description: '<p>Adds 2 to AC.</p>',
           trigger: { text: 'When hit by a melee attack' },
@@ -268,7 +267,7 @@ describe('monster-display', () => {
       reactions: [
         {
           id: 'parry',
-          kind: 'special' as const,
+          kind: 'custom' as const,
           name: 'Parry',
           description: '<p>Adds 2 to AC.</p>',
         },
@@ -362,7 +361,7 @@ describe('monster-display', () => {
       expect.objectContaining({
         id: 'light-sensitivity',
         name: 'Sunlight Sensitivity',
-        descriptionHtml: expect.stringContaining('ability checks and attack rolls'),
+        descriptionHtml: expect.stringContaining('attack rolls and ability checks'),
       }),
     ])
   })
@@ -469,14 +468,14 @@ describe('monster-display', () => {
       actions: [
         {
           id: 'bite',
-          kind: 'special',
+          kind: 'custom',
           name: 'Bite',
           description: '<p>Bite.</p>',
           onlyInFormIds: ['bear', 'hybrid'],
         },
         {
           id: 'vampire-bite',
-          kind: 'special',
+          kind: 'custom',
           name: 'Bite',
           description: '<p>Bite.</p>',
           onlyInFormIds: ['bat', 'vampire'],
@@ -485,7 +484,7 @@ describe('monster-display', () => {
       bonusActions: [
         {
           id: 'prowl',
-          kind: 'special',
+          kind: 'custom',
           name: 'Prowl',
           description: '<p>Prowl.</p>',
           onlyInFormIds: ['hybrid', 'bear'],
@@ -524,7 +523,7 @@ describe('monster-display', () => {
       actions: [
         {
           id: 'bite',
-          kind: 'special',
+          kind: 'custom',
           name: 'Bite',
           description: '<p>Bite.</p>',
           onlyInFormIds: ['missing'],

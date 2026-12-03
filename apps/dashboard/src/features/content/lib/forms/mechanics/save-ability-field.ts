@@ -8,9 +8,6 @@ export function buildAbilitySelectOptions(): FieldOption[] {
   return ABILITY_IDS.map((id) => ({ value: id, label: getAbilityLabel(id) }))
 }
 
-/** @deprecated Use `buildAbilitySelectOptions`. */
-export const buildSaveAbilityFieldOptions = buildAbilitySelectOptions
-
 export type SaveAbilityFieldOptions = {
   name: string
   label?: string

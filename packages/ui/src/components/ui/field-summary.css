@@ -1,0 +1,23 @@
+/*
+ * Field summary / inherited lines — copy from host --field-present-*; tone on elements.
+ */
+@layer components {
+  .ui-field-summary {
+    font-size: var(--field-present-summary-size, var(--text-md));
+    line-height: var(--field-present-summary-line-height, 1);
+    font-weight: var(--font-weight-normal);
+    color: var(--foreground);
+  }
+
+  .ui-field-summary--leading-only {
+    color: var(--muted-foreground);
+  }
+
+  .ui-field-summary__leading {
+    color: var(--muted-foreground);
+  }
+
+  .ui-field-summary__value {
+    color: var(--foreground);
+  }
+}

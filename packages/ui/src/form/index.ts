@@ -2,6 +2,7 @@
 // form layer — the `<Form>` renderer plus the config types + pure helpers.
 
 export { Form, type FormProps } from './shells/form.client'
+export { FormValueSyncEffects } from './chrome/form-value-sync-effects.client'
 export {
   useSchemaFormSubmit,
   type SchemaFormSubmitHandler,
@@ -31,6 +32,7 @@ export {
   buildFormSectionChildContext,
   useFormSectionContext,
   useFieldControlSize,
+  useFieldPresentationSize,
   type FormSectionContextOverrides,
   type FormSectionContextValue,
   type FormRhythmStackProps,
@@ -178,6 +180,9 @@ export {
   type FieldDerivedMetaConfig,
   type FieldDerivedMetaRow,
   type FormValueSync,
+  type FormValueSyncApplyResult,
+  resolveFormValueSyncApplyResult,
+  type FieldAssignOnValueChange,
   type TrailingFieldActionConfig,
   type TextFieldConfig,
   type TextSuggestionsFieldConfig,

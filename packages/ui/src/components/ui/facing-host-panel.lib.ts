@@ -4,8 +4,8 @@ import type { ContentTable } from '@rpg/contracts'
 import type { FacingHostPanelModel } from './facing-host-panel-model'
 
 export function facingPanelTitle(model: FacingHostPanelModel): string | undefined {
-  if (model.status === 'ready' && model.document) return model.document.title
-  if (model.status === 'incomplete' && model.document) return model.document.title
+  if (model.status === 'ready' && model.document) return model.document.heading
+  if (model.status === 'incomplete' && model.document) return model.document.heading
   return undefined
 }
 

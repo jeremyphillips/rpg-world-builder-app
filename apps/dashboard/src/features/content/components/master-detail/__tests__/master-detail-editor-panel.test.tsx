@@ -59,7 +59,12 @@ describe('MasterDetailEditorPanel', () => {
   const itemFields = [{ type: 'text' as const, name: 'name', label: 'Name' }]
   const selectedIdentity: MasterDetailEditorIdentity = {
     title: 'Rage',
-    meta: { eyebrow: 'Level 1', provenance: 'system', persistence: 'persisted' },
+    meta: {
+      provenance: 'system',
+      persistence: 'persisted',
+      captionContentKey: 'class-features',
+      captionFacts: { level: 1 },
+    },
     deletable: true,
   }
 
@@ -76,7 +81,7 @@ describe('MasterDetailEditorPanel', () => {
     )
 
     expect(screen.getByText('Rage')).toBeInTheDocument()
-    expect(screen.getByText('Level 1 · System')).toBeInTheDocument()
+    expect(screen.getByText('Level 1')).toBeInTheDocument()
     expect(screen.getByTestId('detail-form')).toHaveTextContent('traits.0')
   })
 

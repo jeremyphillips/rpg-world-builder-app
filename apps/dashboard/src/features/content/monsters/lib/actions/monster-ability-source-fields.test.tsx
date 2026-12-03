@@ -10,21 +10,14 @@ import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../lib/forms/mechanics/saving-throw-field-copy'
 import { SPELLCASTING_ABILITY_FIELD_LABEL } from '../../../lib/forms/mechanics/spellcasting-ability-field-copy'
-import {
-  MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL,
-  MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL,
-  MONSTER_ATTACK_BONUS_SOURCE_ABILITY_HINT,
-  MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL,
-  MONSTER_ATTACK_BONUS_SOURCE_SPELL_HINT,
-  MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL,
-  MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL,
-  MONSTER_SAVE_DC_PROFICIENCY_LABEL,
-} from '../monster-form-labels'
+import { getSaveMethodDcSourceKindLabel } from '@rpg/contracts'
+
+import { MONSTER_ATTACK_BONUS_LABEL, MONSTER_SAVE_DC_ABILITY_LABEL } from '../monster-form-labels'
+
 import { monsterFormTestValues } from '../monster-form-test-values'
 import type { MonsterFormValues } from '../monster-form-values'
 import { monsterActionDetailFields } from './detail-fields/monster-action-detail-fields'
 import type { MonsterActionDraftRow } from './monster-action-presets'
-import { monsterSaveDcAbilityHintWhen } from './save/monster-action-save-field-hints'
 
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {
@@ -39,8 +32,8 @@ beforeAll(() => {
 
 const SPELLCASTING_ABILITY_LABEL = SPELLCASTING_ABILITY_FIELD_LABEL
 const SHARED_CASTING_LABEL = 'Shared Fire Breath'
-const CONSTITUTION_DC_HINT = monsterSaveDcAbilityHintWhen({ 'dcSource.ability': 'con' })
-
+const FIXED_DC_LABEL = getSaveMethodDcSourceKindLabel('fixed')
+const ABILITY_DC_LABEL = getSaveMethodDcSourceKindLabel('ability')
 const ctx = {
   damageTypeVocabulary: buildSeedDamageTypeVocabulary(),
 } as ContentFormCtx
@@ -66,6 +59,7 @@ function Host({
   const form = useForm<MonsterFormValues>({
     defaultValues: monsterFormTestValues({
       name: 'Ability source test',
+      challengeRating: '5',
       actions: [action] as MonsterFormValues['actions'],
     }),
     shouldUnregister: true,
@@ -94,21 +88,14 @@ function Host({
 async function choose(
   user: ReturnType<typeof userEvent.setup>,
   comboboxName: string,
-  optionName: string,
+  optionName: string | RegExp,
 ) {
   await user.click(screen.getByRole('combobox', { name: comboboxName }))
   await user.click(await screen.findByRole('option', { name: optionName }))
 }
 
-async function chooseAttackBonusSource(
-  user: ReturnType<typeof userEvent.setup>,
-  optionName: string,
-) {
-  await user.click(screen.getByRole('button', { name: optionName }))
-}
-
-describe('monster ability source fields', () => {
-  it('switches an attack bonus between ability and spellcasting', async () => {
+describe('monster ability calculation fields', () => {
+  it('toggles attack proficiency without changing reference', async () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     render(
@@ -118,61 +105,21 @@ describe('monster ability source fields', () => {
       />,
     )
 
-    expect(
-      screen.queryByRole('switch', { name: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL }),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
-    ).not.toBeInTheDocument()
-
-    await chooseAttackBonusSource(user, MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL)
-    expect(screen.getByText(MONSTER_ATTACK_BONUS_SOURCE_ABILITY_HINT)).toBeInTheDocument()
-    expect(
-      screen.getByRole('switch', { name: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
-    ).not.toBeInTheDocument()
-    expect(screen.queryByText(CONSTITUTION_DC_HINT)).not.toBeInTheDocument()
-
-    await choose(user, 'Ability', 'Constitution')
-    expect(
-      screen.getByRole('switch', { name: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL }),
-    ).toBeChecked()
-    expect(formRef.current?.getValues('actions.0.bonusSource')).toEqual({
+    expect(screen.getByRole('combobox', { name: 'Ability' })).toBeInTheDocument()
+    await choose(user, 'Ability', 'Strength')
+    await user.click(screen.getByRole('button', { name: 'Include proficiency bonus' }))
+    expect(formRef.current?.getValues('actions.0.bonusSource.proficient')).toBe(true)
+    await user.click(screen.getByRole('button', { name: 'Remove proficiency bonus' }))
+    expect(formRef.current?.getValues('actions.0.bonusSource.proficient')).toBe(false)
+    await choose(user, 'Ability', /Constitution/)
+    expect(formRef.current?.getValues('actions.0.bonusSource.reference')).toEqual({
       kind: 'ability',
       ability: 'con',
-      proficient: true,
     })
-    await user.click(
-      screen.getByRole('switch', { name: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL }),
-    )
     expect(formRef.current?.getValues('actions.0.bonusSource.proficient')).toBe(false)
-
-    await chooseAttackBonusSource(user, MONSTER_ATTACK_BONUS_SOURCE_SPELL_LABEL)
-    expect(screen.getByText(MONSTER_ATTACK_BONUS_SOURCE_SPELL_HINT)).toBeInTheDocument()
-    expect(
-      screen.queryByRole('switch', { name: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL }),
-    ).not.toBeInTheDocument()
-    expect(screen.getByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL })).toBeInTheDocument()
-
-    await choose(user, SPELLCASTING_ABILITY_LABEL, 'Intelligence')
-    expect(formRef.current?.getValues('actions.0.bonusSource.castingAbility')).toEqual({
-      kind: 'ability',
-      ability: 'int',
-    })
-
-    await chooseAttackBonusSource(user, MONSTER_ATTACK_BONUS_SOURCE_ABILITY_LABEL)
-    expect(screen.getByText(MONSTER_ATTACK_BONUS_SOURCE_ABILITY_HINT)).toBeInTheDocument()
-    expect(
-      screen.getByRole('switch', { name: MONSTER_ATTACK_BONUS_INCLUDE_PROFICIENCY_LABEL }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
-    ).not.toBeInTheDocument()
   })
 
-  it('switches a save DC between ability and spellcasting', async () => {
+  it('switches save DC between fixed and ability-based', async () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     render(
@@ -182,52 +129,33 @@ describe('monster ability source fields', () => {
       />,
     )
 
-    expect(
-      screen.queryByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
-    ).not.toBeInTheDocument()
-
-    await choose(user, SAVING_THROW_DC_SOURCE_LABEL, MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL)
-    expect(
-      screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
-    ).not.toBeInTheDocument()
-
-    await choose(user, 'DC ability', 'Constitution')
-    expect(screen.getByText(CONSTITUTION_DC_HINT)).toBeInTheDocument()
-    await user.click(screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }))
-    expect(formRef.current?.getValues('actions.0.dcSource')).toEqual({
+    await choose(user, SAVING_THROW_DC_SOURCE_LABEL, ABILITY_DC_LABEL)
+    expect(formRef.current?.getValues('actions.0.resolution.method.dcSource.proficient')).toBe(true)
+    await choose(user, MONSTER_SAVE_DC_ABILITY_LABEL, /Constitution/)
+    await user.click(screen.getByRole('button', { name: 'Remove proficiency bonus' }))
+    expect(formRef.current?.getValues('actions.0.resolution.method.dcSource')).toMatchObject({
       kind: 'ability',
-      ability: 'con',
-      proficient: true,
+      reference: { kind: 'ability', ability: 'con' },
+      proficient: false,
     })
 
-    await choose(user, SAVING_THROW_DC_SOURCE_LABEL, MONSTER_ABILITY_SOURCE_KIND_SPELL_LABEL)
+    await choose(user, SAVING_THROW_DC_SOURCE_LABEL, FIXED_DC_LABEL)
     expect(
-      screen.queryByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }),
+      screen.queryByRole('combobox', { name: MONSTER_SAVE_DC_ABILITY_LABEL }),
     ).not.toBeInTheDocument()
-    expect(screen.getByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL })).toBeInTheDocument()
-
-    await choose(user, SPELLCASTING_ABILITY_LABEL, 'Intelligence')
-    expect(formRef.current?.getValues('actions.0.dcSource.castingAbility')).toEqual({
-      kind: 'ability',
-      ability: 'int',
+    expect(formRef.current?.getValues('actions.0.resolution.method.dcSource')).toMatchObject({
+      kind: 'fixed',
     })
+    expect(
+      formRef.current?.getValues('actions.0.resolution.method.dcSource.reference'),
+    ).toBeUndefined()
 
-    await choose(user, SAVING_THROW_DC_SOURCE_LABEL, MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL)
-    expect(
-      screen.getByRole('switch', { name: MONSTER_SAVE_DC_PROFICIENCY_LABEL }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL }),
-    ).not.toBeInTheDocument()
+    await choose(user, SAVING_THROW_DC_SOURCE_LABEL, ABILITY_DC_LABEL)
+    expect(screen.getByRole('button', { name: 'Remove proficiency bonus' })).toBeInTheDocument()
+    expect(formRef.current?.getValues('actions.0.resolution.method.dcSource.proficient')).toBe(true)
   })
 
-  it('renders a spell action casting slot without a kind select', () => {
+  it('renders a spell action casting slot without save DC mode select', () => {
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     render(
       <Host
@@ -237,10 +165,12 @@ describe('monster ability source fields', () => {
     )
 
     expect(screen.getByRole('combobox', { name: SPELLCASTING_ABILITY_LABEL })).toBeInTheDocument()
-    expect(screen.queryByRole('combobox', { name: 'Attack bonus' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('combobox', { name: MONSTER_ATTACK_BONUS_LABEL }),
+    ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('combobox', { name: SAVING_THROW_DC_SOURCE_LABEL }),
     ).not.toBeInTheDocument()
-    expect(screen.queryByText(MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL)).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: ABILITY_DC_LABEL })).not.toBeInTheDocument()
   })
 })

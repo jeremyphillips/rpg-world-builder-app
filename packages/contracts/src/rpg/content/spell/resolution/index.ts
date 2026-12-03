@@ -26,6 +26,7 @@ export {
   spellApplicationPatternProjectilesSchema,
   spellApplicationPatternSchema,
   spellApplicationPatternUnitLabelSchema,
+  SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE,
   spellResolutionMethodSchema,
   spellResolutionSchema,
   validateSpellResolutionReferences,

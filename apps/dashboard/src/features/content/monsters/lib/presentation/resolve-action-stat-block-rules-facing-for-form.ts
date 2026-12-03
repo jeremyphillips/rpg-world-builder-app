@@ -170,12 +170,15 @@ function multiattackDependencyReason(
 }
 
 function savingThrowDependencyReason(
-  action: Extract<PublishedAction, { kind: 'save' | 'special' }>,
+  action: Extract<PublishedAction, { kind: 'save' }>,
   monster: Monster,
 ): FacingReason | undefined {
-  const source = action.kind === 'save' ? action.dcSource : action.savingThrow?.dcSource
-  return source?.kind === 'spellcasting'
-    ? sharedCastingSourceReason(source.castingAbility, monster)
+  const source =
+    action.resolution?.method?.kind === 'saving-throw'
+      ? action.resolution.method.dcSource
+      : undefined
+  return source?.kind === 'ability' && source.reference?.kind === 'shared'
+    ? sharedCastingSourceReason(source.reference, monster)
     : undefined
 }
 
@@ -191,7 +194,6 @@ function selectedActionDependencyReason(
     case 'parry':
       return referencedActionReason(action, monster, ctx)
     case 'save':
-    case 'special':
       return savingThrowDependencyReason(action, monster)
     case 'weapon':
       return attackCatalogReason(action, monster, ctx)
@@ -339,8 +341,7 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
   const derived = attackLine
     ? {
         attacks: [attackLine],
-        proficiencyBonus:
-          CHALLENGE_RATING_MECHANICS[normalized.challengeRating]?.proficiencyBonus ?? 0,
+        proficiencyBonus: CHALLENGE_RATING_MECHANICS[normalized.challengeRating]?.proficiencyBonus,
         spellcasting: [],
       }
     : null

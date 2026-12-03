@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { abilitySaveDc } from './spell-dc'
-import { formatSavingThrowClauses, resolveProseSavingThrowDc } from './format-saving-throw'
+import { formatSavingThrowClauses } from './format-saving-throw'
 
 const MUCUS_FAILURE =
   "The target is cursed. Until the curse ends, the target's skin becomes slimy, the target can breathe air and water, and it can't regain Hit Points unless it is underwater."
@@ -34,30 +33,5 @@ describe('formatSavingThrowClauses', () => {
     ).toBe(
       "Constitution Saving Throw: DC 20, each creature that isn't an Undead in a 20-foot Emanation originating from the lich. Failure: 31 (9d6) Necrotic damage. Success: Half damage.",
     )
-  })
-})
-
-describe('resolveProseSavingThrowDc', () => {
-  it('returns a fixed DC and derives a spellcasting DC from abilitySaveDc', () => {
-    expect(
-      resolveProseSavingThrowDc({
-        source: { kind: 'fixed', dc: 14 },
-        spellcastingAbilityScore: 18,
-        proficiencyBonus: 4,
-      }),
-    ).toBe(14)
-    expect(
-      resolveProseSavingThrowDc({
-        source: { kind: 'spellcasting', castingAbility: { kind: 'ability', ability: 'int' } },
-        spellcastingAbilityScore: 21,
-        proficiencyBonus: 7,
-      }),
-    ).toBe(abilitySaveDc(21, 7))
-    expect(
-      resolveProseSavingThrowDc({
-        source: { kind: 'spellcasting', castingAbility: { kind: 'shared', entryId: 'missing' } },
-        proficiencyBonus: 7,
-      }),
-    ).toBeUndefined()
   })
 })

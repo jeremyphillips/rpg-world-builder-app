@@ -9,7 +9,7 @@ import {
   detailOverflowDuplicateAction,
   type DetailOverflowMenuEntry,
 } from '../../lib/detail/detail-overflow-actions'
-import { joinMasterDetailCaption } from '../../lib/master-detail/master-detail-item-meta'
+import { projectMasterDetailCaption } from '../../lib/master-detail/master-detail-item-meta'
 import { masterDetailItemNounLabel } from '../../lib/master-detail/master-detail-constants'
 import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
 import { MasterDetailEditorEmptyState } from './master-detail-editor-empty-state'
@@ -43,7 +43,7 @@ function MasterDetailEditorIdentityChrome({
   onDelete,
   onDuplicate,
   overflowActions,
-  resetAction,
+  nameActions,
   title,
 }: {
   identity: MasterDetailEditorIdentity
@@ -51,16 +51,16 @@ function MasterDetailEditorIdentityChrome({
   onDelete?: () => void
   onDuplicate?: () => void
   overflowActions?: readonly DetailOverflowMenuEntry[]
-  resetAction?: DetailOverflowMenuEntry
+  nameActions?: readonly DetailOverflowMenuEntry[]
   title: ReactNode
 }) {
   const metaLine = identity.meta
-    ? joinMasterDetailCaption(identity.meta, 'detail', identity.sourceName)
+    ? projectMasterDetailCaption(identity.meta, identity.sourceName).detailCaption
     : undefined
   const deletable = identity.deletable !== false && Boolean(onDelete)
   const itemNounLabel = masterDetailItemNounLabel(itemNoun)
   const leadingActions: DetailOverflowMenuEntry[] = [
-    ...(resetAction ? [resetAction] : []),
+    ...(nameActions ?? []),
     ...(identity.onAvailabilityChange
       ? [detailOverflowAvailabilityAction(identity.onAvailabilityChange)]
       : []),
@@ -122,18 +122,19 @@ function MasterDetailEditableIdentityHeader({
   overflowActions?: readonly DetailOverflowMenuEntry[]
 }) {
   const { getValues, setValue } = useFormContext()
+  const parentPath = namePrefix
   const resetAction = inlineTitle.resetLabel
     ? {
         id: 'use-default-name',
         label: inlineTitle.resetLabel,
         onSelect: () => {
           const path = `${namePrefix}.${inlineTitle.field}`
-          const parentPath = path.slice(0, path.lastIndexOf('.'))
-          const parent = getValues(parentPath)
+          const fieldParentPath = path.slice(0, path.lastIndexOf('.'))
+          const parent = getValues(fieldParentPath)
           if (parent && typeof parent === 'object' && !Array.isArray(parent)) {
             const copy = { ...(parent as Record<string, unknown>) }
             delete copy[inlineTitle.field]
-            setValue(parentPath, copy, {
+            setValue(fieldParentPath, copy, {
               shouldDirty: true,
               shouldTouch: true,
               shouldValidate: true,
@@ -148,6 +149,27 @@ function MasterDetailEditableIdentityHeader({
         },
       }
     : undefined
+  const detachAction = inlineTitle.detachLabel
+    ? {
+        id: 'use-family-name',
+        label: inlineTitle.detachLabel,
+        onSelect: () => {
+          const parent = getValues(parentPath)
+          if (parent && typeof parent === 'object' && !Array.isArray(parent)) {
+            const copy = { ...(parent as Record<string, unknown>) }
+            delete copy.recognizedPresetId
+            setValue(parentPath, copy, {
+              shouldDirty: true,
+              shouldTouch: true,
+              shouldValidate: true,
+            })
+          }
+        },
+      }
+    : undefined
+  const nameActions: DetailOverflowMenuEntry[] = [detachAction, resetAction].filter(
+    (action): action is NonNullable<typeof detachAction> => action !== undefined,
+  )
 
   return (
     <MasterDetailEditorIdentityChrome
@@ -156,7 +178,7 @@ function MasterDetailEditableIdentityHeader({
       onDelete={onDelete}
       onDuplicate={onDuplicate}
       overflowActions={overflowActions}
-      resetAction={resetAction}
+      nameActions={nameActions}
       title={
         <MasterDetailInlineTitleEditor
           key={selectedFieldId}

@@ -1,10 +1,13 @@
+import * as React from 'react'
 import { z } from 'zod'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { FormProvider, useForm, type FieldValues, type UseFormReturn } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { FormItem } from '../field-config'
 import { flattenPatchToLeafSetValues } from './form-value-sync-patch.lib'
+import { FormValueSyncEffects } from './form-value-sync-effects.client'
 import { Form as FormShell } from '../shells/form.client'
 
 const schema = z.object({
@@ -69,6 +72,59 @@ describe('FormValueSyncEffects', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('switch', { name: 'Enabled' })).toBeChecked()
+    })
+  })
+
+  it('applies explicit clearPaths without restoring defaultValues on return', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<FieldValues> | null } = { current: null }
+
+    function Host() {
+      const form = useForm({
+        defaultValues: {
+          mode: 'targets',
+          stash: 'retained',
+        },
+      })
+      React.useEffect(() => {
+        formRef.current = form as unknown as UseFormReturn<FieldValues>
+      })
+
+      return (
+        <FormProvider {...form}>
+          <FormValueSyncEffects
+            valueSyncs={[
+              {
+                dependsOn: ['mode'],
+                apply: (values, changedKeys) => {
+                  if (!changedKeys.includes('mode')) return undefined
+                  if (values.mode !== 'self') return undefined
+                  return { patch: { stash: undefined }, clearPaths: ['stash'] }
+                },
+              },
+            ]}
+          />
+          <button type="button" onClick={() => form.setValue('mode', 'self')}>
+            Use self
+          </button>
+          <button type="button" onClick={() => form.setValue('mode', 'targets')}>
+            Use targets
+          </button>
+        </FormProvider>
+      )
+    }
+
+    render(<Host />)
+    await user.click(screen.getByRole('button', { name: 'Use self' }))
+
+    await waitFor(() => {
+      expect(formRef.current?.getValues('stash')).toBeUndefined()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Use targets' }))
+
+    await waitFor(() => {
+      expect(formRef.current?.getValues('stash')).toBeUndefined()
     })
   })
 })

@@ -1,4 +1,8 @@
-import type { ResolutionEffect, ResolutionOutcome } from '../../content/lib/resolution/schema'
+import type {
+  ResolutionEffect,
+  ResolutionEffectId,
+  ResolutionOutcome,
+} from '../../content/lib/resolution/schema'
 import { describe, expect, it } from 'vitest'
 
 import { statBlockSaveOutcomeEffectClauses } from './format-stat-block-save-outcomes'
@@ -13,7 +17,7 @@ describe('statBlockSaveOutcomeEffectClauses', () => {
       },
     ] as ResolutionEffect[]
     const outcomes: ResolutionOutcome['effects'] = [
-      { kind: 'effect-reference', effectId: 'draft-damage', amount: 'full' },
+      { kind: 'effect-reference', effectId: 'draft-damage' as ResolutionEffectId, amount: 'full' },
       { kind: 'note', description: 'The target is Grappled.' },
     ]
 

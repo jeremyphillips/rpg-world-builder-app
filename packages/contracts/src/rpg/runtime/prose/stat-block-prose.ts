@@ -72,9 +72,12 @@ export function statBlockSaveLead(
   abilityLabel: string,
   dc: number | undefined,
   targets: string,
+  /** Preformatted DC value or formula when context is incomplete (e.g. `8 + CON mod + PB`). */
+  dcText?: string,
 ): StatBlockProseSegment[] {
   const targetText = targets.trim()
-  const leadTail = ` DC ${dc ?? '—'}, ${targetText}`
+  const dcFragment = dcText ?? (dc !== undefined ? String(dc) : '—')
+  const leadTail = ` DC ${dcFragment}, ${targetText}`
   const period = /[.!?]$/.test(leadTail.trim()) ? '' : '.'
   return [
     { kind: 'lead', treatment: 'inline', label: `${abilityLabel} Saving Throw` },

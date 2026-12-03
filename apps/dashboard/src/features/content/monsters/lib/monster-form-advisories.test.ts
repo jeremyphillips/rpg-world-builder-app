@@ -12,7 +12,7 @@ describe('collectMonsterFormAdvisories', () => {
   it('warns when a use-step multiattack targets an unavailable action', () => {
     const values = {
       actions: [
-        { id: 'roar', kind: 'special', name: 'Roar', available: false },
+        { id: 'roar', kind: 'custom', name: 'Roar', available: false },
         {
           id: 'multi',
           kind: 'multiattack',
@@ -129,7 +129,7 @@ describe('collectMonsterFormAdvisories', () => {
 
   it('does not advisory spider climb when climb is an alternative mode', () => {
     const values = {
-      traits: [{ id: 'climb', preset: 'spider-climb' }],
+      traits: [{ id: 'climb', definitionId: 'spider-climb' }],
       movement: [{ mode: 'walk', feet: 20 }],
       movementAlternative: { modes: ['climb', 'fly'], feet: 20 },
     } as unknown as MonsterFormValues

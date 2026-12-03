@@ -1,13 +1,20 @@
 import { SENSE_SET_ID } from '@rpg/contracts'
 import type { MasterDetailAcquisition } from '../../components/master-detail/master-detail-list-panel'
+import { masterDetailItemFieldNoun } from '../../lib/master-detail/master-detail-constants'
+import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../lib/species-trait-form-labels'
 
 import { buildLabelDescriptionActiveVocabulary, useVocabularySet } from '@/features/vocabulary'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import type { TraitRowForm } from '../lib/species-trait-form-schema'
+import { resolveCreatureTraitAcquisitionSelection } from '../../lib/acquisition'
 import {
-  parseSpeciesTraitAcquisitionId,
+  CREATURE_TRAIT_CUSTOM_ITEM_ID,
+  CREATURE_TRAIT_SAVE_ITEM_ID,
+} from '../../lib/creature-traits/creature-trait-add-menu'
+import {
   SPECIES_TRAIT_ACQUISITION_GROUPS,
   speciesTraitAcquisitionDropdownItems,
+  type SpeciesTraitAcquisitionChoice,
 } from '../lib/species-trait-acquisition'
 
 export function useSpeciesTraitAcquisition({
@@ -19,7 +26,7 @@ export function useSpeciesTraitAcquisition({
   label: string
   formCtx: ContentFormCtx
   traits: readonly TraitRowForm[]
-  onAcquire: (choice: NonNullable<ReturnType<typeof parseSpeciesTraitAcquisitionId>>) => void
+  onAcquire: (choice: SpeciesTraitAcquisitionChoice) => void
 }): MasterDetailAcquisition {
   const senseSetQuery = useVocabularySet(formCtx.campaignId, SENSE_SET_ID)
   const senseVocabulary = senseSetQuery.data
@@ -43,11 +50,25 @@ export function useSpeciesTraitAcquisition({
   return {
     label,
     supportingWrap: true,
+    searchNoun: masterDetailItemFieldNoun(TRAIT_MASTER_DETAIL_ITEM_NOUN),
     groups: [...SPECIES_TRAIT_ACQUISITION_GROUPS],
     items,
-    onSelectItem: (id) => {
-      const choice = parseSpeciesTraitAcquisitionId(id)
-      if (choice) onAcquire(choice)
+    onSelectItem: (id: string) => {
+      if (id === CREATURE_TRAIT_CUSTOM_ITEM_ID) {
+        onAcquire({ type: 'custom' })
+        return
+      }
+      if (id === CREATURE_TRAIT_SAVE_ITEM_ID) {
+        onAcquire({ type: 'save' })
+        return
+      }
+      if (id.startsWith('template:')) {
+        const templateId = id.slice('template:'.length)
+        if (templateId) onAcquire({ type: 'template', templateId })
+        return
+      }
+      const selection = resolveCreatureTraitAcquisitionSelection(id)
+      if (selection) onAcquire({ type: 'family', selection })
     },
   }
 }

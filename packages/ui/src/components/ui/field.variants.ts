@@ -16,7 +16,7 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `fieldAnatomyStackVariants` — fieldset / composite column stack (reads header→body map)
  * - `fieldLabelRegionVariants` / `fieldMessageRegionVariants` — region-owned padding for flat three-region anatomy
  * - `fieldControlRegionClasses` — control region shell (no intrinsic spacing)
- * - `fieldLabelContentClusterClasses` — label + required marker + info on one line
+ * - `fieldLabelContentClusterClasses` — `ui-field-label__cluster` (label + required + info)
  * - `fieldLabelHintStackClasses` — label cluster + hint when hint sits below the label (2px)
  * - `fieldGroupStackClasses` — sibling fields within a group or form column (gap-based; avoids margin collapse with fieldsets)
  * - `fieldGroupBottomMarginClasses` — optional opt-in trailing margin when a parent does not own sibling rhythm (stories / legacy layouts)
@@ -26,7 +26,7 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `fieldSetInFlowLegendClasses` — structural contents legends (not leaf field labels)
  * - `formSectionStackClasses` — vertical gap between top-level form sections
  * - `fieldChipWrapGapClasses` — chip pill row gap only (no vertical pad) inside `ChipsField`
- * - structural section hints use `text-style-field-section-description*` / `text-style-field-subsection-description*`
+ * - structural section hints use `ui-field-description` modifiers
  * - `fieldGroupLegendHeaderStackClasses` — vertical gap between a group legend and its hint
  * - `fieldGroupLegendHeaderMarginVariants` — legacy legend bottom margin (editable-grid — not FieldGroup body spacing)
  * - `fieldGroupBodyGapVariants` / `resolveFieldGroupBodyGap` — legend→body spacing scale for FieldGroup (applied on the body relationship)
@@ -51,10 +51,26 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * Fieldset stacks use `stack`; flat three-region anatomy uses `labelRegionBottom`.
  */
 export const fieldAnatomyHeaderBodyGapClasses = {
-  xs: { stack: 'gap-y-1', labelRegionBottom: 'has-[*]:pb-1', bodyMarginTop: 'mt-1' },
-  sm: { stack: 'gap-y-1', labelRegionBottom: 'has-[*]:pb-1', bodyMarginTop: 'mt-1' },
-  md: { stack: 'gap-y-1.5', labelRegionBottom: 'has-[*]:pb-1.5', bodyMarginTop: 'mt-1.5' },
-  lg: { stack: 'gap-y-1.5', labelRegionBottom: 'has-[*]:pb-1.5', bodyMarginTop: 'mt-1.5' },
+  xs: {
+    stack: 'ui-field-anatomy--xs',
+    labelRegionBottom: 'ui-field-label-region--xs',
+    bodyMarginTop: 'ui-field-legend-body-gap--xs',
+  },
+  sm: {
+    stack: 'ui-field-anatomy--sm',
+    labelRegionBottom: 'ui-field-label-region--sm',
+    bodyMarginTop: 'ui-field-legend-body-gap--sm',
+  },
+  md: {
+    stack: 'ui-field-anatomy--md',
+    labelRegionBottom: 'ui-field-label-region--md',
+    bodyMarginTop: 'ui-field-legend-body-gap--md',
+  },
+  lg: {
+    stack: 'ui-field-anatomy--lg',
+    labelRegionBottom: 'ui-field-label-region--lg',
+    bodyMarginTop: 'ui-field-legend-body-gap--lg',
+  },
 } as const satisfies Record<
   FieldSizeToken,
   { stack: string; labelRegionBottom: string; bodyMarginTop: string }
@@ -66,7 +82,7 @@ export const fieldAnatomyHeaderBodyGapClasses = {
  * {@link fieldAnatomyAlignVariants} in lockstep. Both use `gap-y` so fieldset
  * `m-0` cannot collapse the control → validation sibling.
  */
-export const fieldAnatomyStackVariants = cva('flex flex-col', {
+export const fieldAnatomyStackVariants = cva('ui-field-anatomy', {
   variants: {
     size: {
       xs: fieldAnatomyHeaderBodyGapClasses.xs.stack,
@@ -81,7 +97,7 @@ export const fieldAnatomyStackVariants = cva('flex flex-col', {
 })
 
 /** Stacked label→control alignment gap — same size map as {@link fieldAnatomyStackVariants}. */
-export const fieldAnatomyAlignVariants = cva('flex flex-col', {
+export const fieldAnatomyAlignVariants = cva('ui-field-anatomy', {
   variants: {
     size: {
       xs: fieldAnatomyHeaderBodyGapClasses.xs.stack,
@@ -102,7 +118,7 @@ export function resolveFieldAnatomyHeaderBodyStackClassName(size: FieldSizeToken
 
 /** Legend→body margin for `headingScale: 'field'` FieldGroups (legend is not a flex gap item). */
 export function resolveFieldScaleLegendBodyMargin(size: FieldSizeToken = 'md'): string {
-  return fieldAnatomyHeaderBodyGapClasses[size].bodyMarginTop
+  return cn('ui-field-legend-body-gap', fieldAnatomyHeaderBodyGapClasses[size].bodyMarginTop)
 }
 
 /** Subgrid row track for label regions inside {@link fieldRowParticipationClasses} columns. */
@@ -123,7 +139,10 @@ export const fieldAnatomyMessageRegionRowTrackClasses =
  * contribute no height. Lockstep with {@link fieldAnatomyStackVariants}.
  */
 export const fieldLabelRegionVariants = cva(
-  cn('min-w-0 in-data-[field-row-participant]:self-end', fieldAnatomyLabelRegionRowTrackClasses),
+  cn(
+    'ui-field-label-region min-w-0 in-data-[field-row-participant]:self-end',
+    fieldAnatomyLabelRegionRowTrackClasses,
+  ),
   {
     variants: {
       size: {
@@ -160,13 +179,23 @@ export const fieldMessageRegionVariants = cva(
   },
 )
 
+/**
+ * Message-region shell without control→message padding — parent
+ * {@link fieldAnatomyStackVariants} or anatomy-row rhythm owns vertical spacing
+ * (optional disclosure summaries, hoisted guidance stacks).
+ */
+export const fieldMessageRegionRhythmClasses = cn(
+  'min-w-0',
+  fieldAnatomyMessageRegionRowTrackClasses,
+)
+
 /** Control region — no intrinsic spacing; band sizing lives on the control band. */
 export const fieldControlRegionClasses = cn('min-w-0', fieldAnatomyControlRegionRowTrackClasses)
 
 /** Comfortable default — prefer {@link fieldAnatomyStackVariants} when `size` is known. */
 export const fieldAnatomyStackClasses = fieldAnatomyStackVariants({ size: 'md' })
 /** Label + required marker + info — one inline cluster so hint stacks cannot split the asterisk. */
-export const fieldLabelContentClusterClasses = 'inline-flex items-center gap-1.5'
+export const fieldLabelContentClusterClasses = 'ui-field-label__cluster'
 /** Label + below-label hint — 2px; cluster → control gap is the anatomy token. */
 export const fieldLabelHintStackClasses = 'flex flex-col gap-0.5'
 /** Inline recommendation row below the label/hint stack — supporting text + text action. */
@@ -215,36 +244,6 @@ export const fieldGroupLegendHeaderStackVariants = cva('flex flex-col', {
 export const fieldGroupLegendHeaderStackClasses = fieldGroupLegendHeaderStackVariants({
   rhythm: 'comfortable',
 })
-/** Repeatable array section legend — matches leaf field label typography. */
-export const fieldLabelTypographyVariants = cva('', {
-  variants: {
-    size: {
-      xs: 'text-style-field-label-sm',
-      sm: 'text-style-field-label-sm',
-      md: 'text-style-field-label-md',
-      lg: 'text-style-field-label-lg',
-    },
-  },
-  defaultVariants: {
-    size: 'md',
-  },
-})
-
-/** Field guidance copy — size-aware; not generic `text-style-caption`. */
-export const fieldHintTypographyVariants = cva('', {
-  variants: {
-    size: {
-      xs: 'text-style-field-hint-compact',
-      sm: 'text-style-field-hint-compact',
-      md: 'text-style-field-hint',
-      lg: 'text-style-field-hint',
-    },
-  },
-  defaultVariants: {
-    size: 'md',
-  },
-})
-
 export type FieldArrayItemLayoutVariant = 'compact' | 'detailed'
 
 /**
@@ -456,48 +455,44 @@ export type FieldHintPosition = 'below-label' | 'below-control'
 /** Label and control arrangement for standard field wrappers. */
 export type FieldLabelPosition = 'above' | 'settings'
 
-export const fieldLabelVariants = cva(['flex w-fit self-start items-center gap-1.5'], {
+/**
+ * Field label block — presentation size inherits from nearest
+ * `data-field-presentation-size` host (typically `Field.Root`).
+ */
+export const fieldLabelVariants = cva('ui-field-label', {
   variants: {
-    size: {
-      xs: 'text-style-field-label-sm',
-      sm: 'text-style-field-label-sm',
-      md: 'text-style-field-label-md',
-      lg: 'text-style-field-label-lg',
-    },
-    /** First-line min-height for inline toggles — type stays on the size utility. */
+    /** First-line min-height for inline toggles — overrides host label band when needed. */
     placement: {
       default: '',
-      inlineSwitch: 'min-h-5',
-      inlineCheckbox: 'min-h-4',
+      inlineSwitch: 'ui-field-label--placement-inlineSwitch',
+      inlineCheckbox: 'ui-field-label--placement-inlineCheckbox',
+    },
+    /** Typography-only copy — same vars, no label-row layout band. */
+    copy: {
+      true: 'ui-field-label--copy',
+      false: '',
     },
   },
-  compoundVariants: [
-    { placement: 'default', size: 'xs', class: 'min-h-4' },
-    { placement: 'default', size: 'sm', class: 'min-h-4' },
-    { placement: 'default', size: 'md', class: 'min-h-[1.375rem]' },
-    { placement: 'default', size: 'lg', class: 'min-h-[1.375rem]' },
-  ],
   defaultVariants: {
-    size: 'md',
     placement: 'default',
+    copy: false,
+  },
+})
+
+/** Hint row layout when a leading info icon is rendered (base `ui-field-hint` on host-sized hints). */
+export const fieldHintPresentationVariants = cva('ui-field-hint', {
+  variants: {
+    withIcon: {
+      true: 'ui-field-hint--with-icon',
+      false: '',
+    },
+  },
+  defaultVariants: {
+    withIcon: false,
   },
 })
 
 export type FieldLabelPlacement = NonNullable<VariantProps<typeof fieldLabelVariants>['placement']>
-
-export const fieldErrorTextVariants = cva('', {
-  variants: {
-    size: {
-      xs: 'text-style-field-error',
-      sm: 'text-style-field-error',
-      md: 'text-style-field-error',
-      lg: 'text-style-field-error',
-    },
-  },
-  defaultVariants: {
-    size: 'md',
-  },
-})
 
 /** Layout preset for controller + dependent field stacks. */
 export type FieldStackLayout = 'default' | 'dependent'
@@ -531,7 +526,7 @@ export const fieldGroupLegendDisclosureTriggerVariants = cva(
 export const fieldGroupLegendDisclosureContentVariants =
   'overflow-hidden data-[state=open]:overflow-visible data-[state=closed]:h-0 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down data-[state=closed]:pointer-events-none data-[state=closed]:inert'
 
-export const fieldGroupLegendVariants = cva('', {
+export const fieldGroupLegendVariants = cva('ui-field-legend', {
   variants: {
     size: {
       section: '',
@@ -547,10 +542,22 @@ export const fieldGroupLegendVariants = cva('', {
     },
   },
   compoundVariants: [
-    { size: 'section', rhythm: 'comfortable', class: 'text-style-field-legend' },
-    { size: 'subsection', rhythm: 'comfortable', class: 'text-style-field-legend-sub' },
-    { size: 'section', rhythm: 'compact', class: 'text-style-field-legend-compact' },
-    { size: 'subsection', rhythm: 'compact', class: 'text-style-field-legend-sub-compact' },
+    { size: 'section', rhythm: 'comfortable', class: 'ui-field-legend--section' },
+    {
+      size: 'subsection',
+      rhythm: 'comfortable',
+      class: 'ui-field-legend--subsection',
+    },
+    {
+      size: 'section',
+      rhythm: 'compact',
+      class: 'ui-field-legend--section--compact',
+    },
+    {
+      size: 'subsection',
+      rhythm: 'compact',
+      class: 'ui-field-legend--subsection--compact',
+    },
   ],
   defaultVariants: {
     size: 'section',

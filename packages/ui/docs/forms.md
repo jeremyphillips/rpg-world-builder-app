@@ -185,11 +185,17 @@ Centralized in `Field.Root` context:
 
 **Hint vs error.** Hints are guidance; errors are validation. Never encode required-ness as a hint.
 
-**Typography ownership.** Field labels use `fieldLabelVariants` / `fieldLabelTypographyVariants`.
-Field hints use `fieldHintTypographyVariants` (`xs`/`sm` → compact, `md`/`lg` → standard) on
-`Field.Hint` and `FieldHintText` — not generic `Text` caption. Field errors use
-`fieldErrorTextVariants`. Group descriptions (section/subsection) stay on structural description
-utilities and rhythm. Source previews and general supporting copy use `Text` supporting/caption.
+**Typography ownership.** Presentation `size` flows from `Field.Root` (`data-field-presentation-size`)
+or an explicit attribute on detached primitives — not per-node `text-style-field-*` modifiers. Field
+labels use `fieldLabelVariants` (`ui-field-label`, optional `--copy` / `--placement-*`). Hints use
+`fieldHintPresentationVariants` (`ui-field-hint`) on `Field.Hint` and `FieldHintText` — not generic
+`Text` caption. Label-scale message copy uses `ui-field-summary` on `FieldSupportingText` and
+`OptionalDisclosureInheritedLine` (`__leading` / `__value` for tone). Errors use `ui-field-error`.
+Structural group chrome uses `ui-field-legend` and `ui-field-description` via
+`resolveFormHeaderStackTypography`. See
+[semantic-control-css.md#field-copy-blocks-phase-e](./semantic-control-css.md#field-copy-blocks-phase-e).
+Size tables → [typography.md#field-copy-presentation-size-md--lg](./typography.md#field-copy-presentation-size-md--lg).
+General page copy outside the field message track still uses `Text` supporting/caption.
 
 A primitive rendered inside a schema **slot** does not inherit section presentation `size` unless
 that slot passes `size` into the primitive.
@@ -376,6 +382,66 @@ section rhythm bucket. It is display-only and never serializes.
 
 **Deferred:** Merging open groups into the same structural component as leaf open disclosures is
 not planned — `OpenOptionalFieldDisclosure` does not own fieldset legend or group body spacing.
+
+### Message-track semantics
+
+Field anatomy splits **layout regions** from **message-track roles**. Regions live in
+[`field-anatomy-regions.tsx`](../src/components/ui/field-anatomy-regions.tsx); copy inside the
+message region must use the semantic primitives below — not ad-hoc `Text`, raw `<p>`, or unstyled
+strings.
+
+| Anatomy region       | Message-track role              | Primitive / API                                                       | Notes                                                                                                                                                                     |
+| -------------------- | ------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FieldLabelRegion`   | Label                           | `Field.Label`, `fieldLabelVariants`                                   | Semibold; pairs with `htmlFor`                                                                                                                                            |
+| `FieldMessageRegion` | Hint (guidance)                 | `Field.Hint`, `FieldHintText`, `hint` on `OptionalFieldDisclosure`    | Smaller, muted; below-label or below-control per `hintPosition`                                                                                                           |
+| `FieldMessageRegion` | Error (validation)              | `Field.Error`, `FieldErrorText`, `error` on `OptionalFieldDisclosure` | Destructive; open disclosure: suppresses `hint`                                                                                                                           |
+| `FieldMessageRegion` | Supporting / summary copy       | `FieldSupportingText`, `summary` → `OptionalDisclosureInheritedLine`  | **Label px ladder**, normal weight, foreground (leading muted when split); optional disclosure uses `spacing="rhythm"` — no region `has-[*]:pt-*`, stack gap owns spacing |
+| `FieldMessageRegion` | Custom composition              | `message` on `OptionalFieldDisclosure`                                | `ReactNode` only — wrap label-scale strings in `FieldSupportingText`                                                                                                      |
+| `FieldControlRegion` | (control chrome, not copy role) | inputs, add/clear actions                                             | Uses `controlSize`, not presentation `size`                                                                                                                               |
+
+**`OptionalFieldDisclosure` props** map to the same contract:
+
+| Prop      | Role                                                         | Renderer                                                 |
+| --------- | ------------------------------------------------------------ | -------------------------------------------------------- |
+| `summary` | Collapsed inherited context (and open `sourcePreview` lines) | `OptionalDisclosureInheritedLine` at presentation `size` |
+| `hint`    | Field guidance while open                                    | `FieldHintText`                                          |
+| `error`   | Validation while open                                        | `FieldErrorText`; takes precedence over `hint`           |
+| `message` | Rare custom message-track layout                             | Your `ReactNode`; strings must not be passed bare        |
+
+Do not pass the same copy on `hint` and `message`. Precedence while open: `error` suppresses
+`hint` (same below-control convention as leaf `Field.Root`).
+
+#### Presentation `size` vs `controlSize`
+
+On `OptionalFieldDisclosure` (and leaf `Field.Root` / `FormField`):
+
+- **`size`** — presentation scale for label, `hint`, `error`, supporting/summary copy, and
+  message-region rhythm. In dashboard slots, resolve with
+  [`useFieldPresentationSize`](../src/form/context/form-section.context.tsx) from section density.
+- **`controlSize`** — add/edit/clear action geometry only; defaults to `size` when omitted. Resolve
+  with `useFieldControlSize()` when `controlSizeOverride` on a field config diverges from density.
+
+Passing only `size={controlSize}` mis-scales labels and hints when control height is overridden.
+
+#### Hoisting (anatomy rows)
+
+When an optional field is **open inside a `FieldRow`**, below-control hints and errors on the
+nested leaf would sit under the inner control, not the disclosure header. Schema renderers call
+[`resolveOptionalDisclosureHoistedFeedback`](../src/components/ui/optional-disclosure-open-feedback.lib.ts)
+so `hint` / `error` render on the disclosure message track instead. Below-label hints stay on the
+leaf field. Do not duplicate hoisted copy in `message`.
+
+#### Anti-patterns
+
+| Avoid                                                                           | Prefer                                                                               |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Plain string or unstyled text in `message`                                      | `hint="…"` for guidance; `FieldSupportingText` inside `message` for label-scale copy |
+| `Text variant="caption"` (or `supporting`) as field guidance under a disclosure | `hint` → `FieldHintText`                                                             |
+| Guidance strings on `summary`                                                   | `summary` for inherited context only; guidance on `hint`                             |
+| `size={controlSize}` without presentation `size`                                | `size={useFieldPresentationSize()}`, `controlSize={useFieldControlSize()}` in slots  |
+
+Typography detail for summary vs label and hint →
+[typography.md](./typography.md#field-summary-copy-ui-field-summary).
 
 ## Renderer ownership
 
