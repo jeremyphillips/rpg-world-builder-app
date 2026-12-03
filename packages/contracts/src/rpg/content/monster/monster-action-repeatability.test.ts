@@ -14,7 +14,7 @@ import { createMonsterDraftInputSchema, createMonsterInputSchema } from '../mons
 import {
   MONSTER_SPELLCASTING_ACTION_NAME,
   PRIMARY_SPELLCASTING_PROFILE,
-} from './spell-casting-source'
+} from './spellcasting/spell-casting-source'
 import { BITE_ACTION, MONSTER_TEST_INPUT } from './test-fixtures'
 
 const seedMonsters = JSON.parse(

@@ -1,13 +1,13 @@
-import type { CharacterClass } from '../classes/class'
-import type { MonsterBodyDraft } from '../monster'
-import type { ContentValidationIssue } from '../lib/content-validation-issue'
-import type { ContentValidationIntent } from '../lib/content-validation-intent'
-import { collectCatalogReferenceIssues, monsterClassEdge } from '../lib/catalog-reference-issues'
+import type { CharacterClass } from '../../classes/class'
+import type { MonsterBodyDraft } from '../../monster'
+import type { ContentValidationIssue } from '../../lib/content-validation-issue'
+import type { ContentValidationIntent } from '../../lib/content-validation-intent'
+import { collectCatalogReferenceIssues, monsterClassEdge } from '../../lib/catalog-reference-issues'
 import {
   isCreatureFamilyCompatible,
   type CreatureFamilyDefinition,
-} from '../../vocab/creature-family'
-import { joinInlineMetadata } from '../../primitives/inline-metadata'
+} from '../../../vocab/creature-family'
+import { joinInlineMetadata } from '../../../primitives/inline-metadata'
 
 export const MONSTER_CLASSIFICATION_UNRESOLVED = 'Unresolved reference'
 export const MONSTER_CLASSIFICATION_DISABLED = 'Disabled'

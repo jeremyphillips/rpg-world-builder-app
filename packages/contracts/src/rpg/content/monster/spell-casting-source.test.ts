@@ -5,7 +5,7 @@ import {
   listDirectSpellCastingSources,
   MONSTER_SPELLCASTING_ACTION_NAME,
   spellcastingProfileIndex,
-} from './spell-casting-source'
+} from './spellcasting/spell-casting-source'
 
 describe('findSpellCastingSource', () => {
   const sections = {

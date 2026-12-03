@@ -2,8 +2,8 @@ import type { ContentTypeKey } from '../../primitives/content/content-type-keys'
 import {
   mergeLegendaryActionsBlock,
   readLegendaryActionsBlockFromUnknown,
-} from '../monster/action-section-access'
-import { MONSTER_ACTION_SECTIONS } from '../monster/action-sections'
+} from '../monster/sections/action-section-access'
+import { MONSTER_ACTION_SECTIONS } from '../monster/sections/action-sections'
 
 /** Nested entry arrays (keyed by stable `id`) that may carry entry provenance. */
 export type ProvenanceEntryHostPath =

@@ -7,7 +7,7 @@ import {
   FORM_RESTRICTION_EMPTY_MESSAGE,
   FORM_RESTRICTION_REQUIRES_FORMS_MESSAGE,
   FORM_RESTRICTION_UNRESOLVED_MESSAGE,
-} from './form-availability'
+} from './forms/form-availability'
 import { BITE_ACTION, MONSTER_TEST_BODY } from './test-fixtures'
 
 const forms = {

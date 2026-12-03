@@ -3,7 +3,7 @@ import {
   abilityReferenceSchema,
   resolveAbilityReference,
 } from '../../content/lib/ability-reference'
-import { spellcastingProfileIndex } from '../../content/monster/spell-casting-source'
+import { spellcastingProfileIndex } from '../../content/monster/spellcasting/spell-casting-source'
 import type {
   MonsterAction,
   MonsterActionDraft,

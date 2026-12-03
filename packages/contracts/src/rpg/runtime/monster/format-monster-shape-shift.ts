@@ -1,5 +1,5 @@
 import { joinNaturalList, withIndefiniteArticle } from '../../primitives/prose'
-import type { MonsterForms } from '../../content/monster/forms'
+import type { MonsterForms } from '../../content/monster/forms/forms'
 import type { CreatureSize } from '../../vocab/creature-size'
 import type { MovementSpeeds } from '../../vocab/movement-mode'
 import { getCreatureSizeLabel, sortCreatureSizes } from '../../vocab/creature-size'

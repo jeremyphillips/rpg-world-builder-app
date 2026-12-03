@@ -1,13 +1,13 @@
-import type { MonsterActionSection } from './action-sections'
+import type { MonsterActionSection } from '../sections/action-sections'
 import {
   actionsReferencingAction,
   type ReferencedActionRow,
-} from './action/references/action-references'
+} from '../action/references/action-references'
 import {
   planMonsterActionRemoval,
   shapeShiftRows,
   type MonsterActionPlanBody,
-} from './action/references/action-removal-plan'
+} from '../action/references/action-removal-plan'
 
 export type FormRestrictedRow = ReferencedActionRow & {
   onlyInFormIds?: readonly string[]

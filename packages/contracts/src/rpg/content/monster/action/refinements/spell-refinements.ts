@@ -5,18 +5,18 @@ import {
   monsterActionSectionRowPath,
   monsterActionSectionRows,
   type MonsterActionSectionBody,
-} from '../../action-section-access'
-import { MONSTER_ACTION_SECTIONS, type MonsterActionSection } from '../../action-sections'
+} from '../../sections/action-section-access'
+import { MONSTER_ACTION_SECTIONS, type MonsterActionSection } from '../../sections/action-sections'
 import {
   refinePrimarySpellcastingDuplicate,
   refinePrimarySpellcastingProfileRow,
   refineReservedSpellcastingName,
-} from '../../primary-spellcasting-profile'
+} from '../../spellcasting/primary-spellcasting-profile'
 import {
   findSpellCastingSource,
   isPrimarySpellcastingAction,
   listDirectSpellCastingSources,
-} from '../../spell-casting-source'
+} from '../../spellcasting/spell-casting-source'
 
 type SpellEntryLike = {
   id: string

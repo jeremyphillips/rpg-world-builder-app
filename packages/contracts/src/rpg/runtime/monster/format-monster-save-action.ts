@@ -6,7 +6,7 @@ import { limitedUseSchema } from '../../primitives/limited-use'
 import type { Ability } from '../../vocab/ability'
 import { getAbilityLabel } from '../../vocab/ability'
 import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
-import type { SpellCastingSections } from '../../content/monster/spell-casting-source'
+import type { SpellCastingSections } from '../../content/monster/spellcasting/spell-casting-source'
 import {
   formatSaveDcDisplay,
   saveDcStatBlockLeadFragment,

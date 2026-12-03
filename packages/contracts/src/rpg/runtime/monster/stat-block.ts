@@ -1,5 +1,5 @@
 import { availableBodyRows } from '../../content/lib/campaign-access/body-row-availability'
-import { monsterActionSectionRows } from '../../content/monster/action-section-access'
+import { monsterActionSectionRows } from '../../content/monster/sections/action-section-access'
 import type {
   MonsterAction,
   MonsterActionSection,
@@ -8,7 +8,7 @@ import type {
   MonsterLegendaryAction,
   MonsterReaction,
 } from '../../content/monster'
-import { findSpellCastingSource } from '../../content/monster/spell-casting-source'
+import { findSpellCastingSource } from '../../content/monster/spellcasting/spell-casting-source'
 import { getSkillName } from '../../content/skill-proficiency'
 import { NEUTRAL_ABILITY_SCORE } from '../../vocab/ability'
 import type { Sense } from '../../vocab/sense'

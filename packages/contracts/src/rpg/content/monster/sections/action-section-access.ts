@@ -1,7 +1,7 @@
 import type {
   MonsterLegendaryActionsBlock,
   MonsterLegendaryActionsBlockDraft,
-} from './action/schemas/legendary-schema'
+} from '../action/schemas/legendary-schema'
 import { MONSTER_ACTION_SECTIONS, type MonsterActionSection } from './action-sections'
 
 type ActionRow = { id?: string; kind?: string; [key: string]: unknown }

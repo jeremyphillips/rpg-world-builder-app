@@ -1,6 +1,9 @@
-import { abilitySchema, type Ability } from '../../vocab/ability'
-import { monsterActionSectionRows, type MonsterActionSectionBody } from './action-section-access'
-import { MONSTER_ACTION_SECTIONS, type MonsterActionSection } from './action-sections'
+import { abilitySchema, type Ability } from '../../../vocab/ability'
+import {
+  monsterActionSectionRows,
+  type MonsterActionSectionBody,
+} from '../sections/action-section-access'
+import { MONSTER_ACTION_SECTIONS, type MonsterActionSection } from '../sections/action-sections'
 
 /** Conventional Actions-block name. The primary profile stores this exact name. */
 export const MONSTER_SPELLCASTING_ACTION_NAME = 'Spellcasting'

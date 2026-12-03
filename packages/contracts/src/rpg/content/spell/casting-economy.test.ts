@@ -7,7 +7,7 @@ import {
   isSpellCastingTimeCompatibleWithEconomy,
   MONSTER_SECTION_INVOCATION_ECONOMY,
 } from './casting-economy'
-import { MONSTER_ACTION_SECTIONS } from '../monster/action-sections'
+import { MONSTER_ACTION_SECTIONS } from '../monster/sections/action-sections'
 
 function castingTime(unit: SpellCastingTime['normal']['unit']): SpellCastingTime {
   return {

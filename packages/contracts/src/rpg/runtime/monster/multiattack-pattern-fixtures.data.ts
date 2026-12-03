@@ -1,4 +1,4 @@
-import { MONSTER_SPELLCASTING_ACTION_NAME } from '../../content/monster/spell-casting-source'
+import { MONSTER_SPELLCASTING_ACTION_NAME } from '../../content/monster/spellcasting/spell-casting-source'
 import type { MonsterAction, MonsterBonusAction } from '../../content/monster/action/index'
 import type { LimitedUse } from '../../primitives/limited-use'
 import type { MonsterReferencedSpell } from './reaction-trigger'

@@ -6,7 +6,7 @@ import {
   monsterFormRestrictionLabelMap,
   readMonsterRowFormRestrictionIds,
   sortMonsterFormRestrictionIds,
-} from './form-availability'
+} from './forms/form-availability'
 
 describe('monsterFormRestrictionEligibleIds', () => {
   it('includes the profile id only while the profile is the true form', () => {

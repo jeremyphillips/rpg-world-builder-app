@@ -1,4 +1,4 @@
-import { resolveCreatureArmorSlot, type CreatureArmorSlot } from '../equipment/armor-slot'
+import { resolveCreatureArmorSlot, type CreatureArmorSlot } from '../../equipment/armor-slot'
 
 export const MONSTER_ARMOR_OWNERSHIP_VIOLATION_ID = {
   duplicateBodyArmor: 'duplicate-body-armor',

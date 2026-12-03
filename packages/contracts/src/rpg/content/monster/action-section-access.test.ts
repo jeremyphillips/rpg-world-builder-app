@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   mergeLegendaryActionsBlock,
   readLegendaryActionsBlockFromUnknown,
-} from './action-section-access'
+} from './sections/action-section-access'
 
 describe('readLegendaryActionsBlockFromUnknown', () => {
   it('returns undefined for legacy flat action arrays', () => {

@@ -3,36 +3,36 @@ import {
   type MonsterClassification,
   type MonsterClassificationCatalogs,
 } from './monster-classification'
-import type { ContentValidationIntent } from '../lib/content-validation-intent'
-import type { ContentValidationIssue } from '../lib/content-validation-issue'
+import type { ContentValidationIntent } from '../../lib/content-validation-intent'
+import type { ContentValidationIssue } from '../../lib/content-validation-issue'
 import {
   CATALOG_REFERENCE_ISSUE_CODE,
   collectCatalogReferenceIssues,
   monsterEquipmentEdge,
   monsterSkillProficienciesEdge,
-} from '../lib/catalog-reference-issues'
-import type { Equipment, EquipmentInstance } from '../equipment'
-import { isArmorEquipment, isWeaponEquipment } from '../equipment'
+} from '../../lib/catalog-reference-issues'
+import type { Equipment, EquipmentInstance } from '../../equipment'
+import { isArmorEquipment, isWeaponEquipment } from '../../equipment'
 import {
   monsterArmorOwnershipViolations,
   MONSTER_ARMOR_OWNERSHIP_VIOLATION_ID,
 } from './monster-armor-ownership'
-import type { MagicPropertyDefinitionProvider } from '../equipment/instance/magic-property'
-import { normalizeEquipmentInstance } from '../equipment/instance/normalize-equipment-instance'
-import { validateEquipmentMagicProperties } from '../equipment/instance/validate-equipment-magic-properties'
-import type { SkillProficiency } from '../skill-proficiency'
-import type { Spell } from '../spell/body'
+import type { MagicPropertyDefinitionProvider } from '../../equipment/instance/magic-property'
+import { normalizeEquipmentInstance } from '../../equipment/instance/normalize-equipment-instance'
+import { validateEquipmentMagicProperties } from '../../equipment/instance/validate-equipment-magic-properties'
+import type { SkillProficiency } from '../../skill-proficiency'
+import type { Spell } from '../../spell/body'
 import {
   isSpellCastingTimeCompatibleWithEconomy,
   MONSTER_SECTION_INVOCATION_ECONOMY,
-} from '../spell/casting-economy'
-import { collectSpellReferenceIssues } from '../spell/spell-reference'
+} from '../../spell/casting-economy'
+import { collectSpellReferenceIssues } from '../../spell/spell-reference'
 import {
   monsterActionSectionRowPath,
   monsterActionSectionRows,
   type MonsterActionSectionBody,
-} from './action-section-access'
-import { MONSTER_ACTION_SECTIONS, type MonsterActionSection } from './action-sections'
+} from '../sections/action-section-access'
+import { MONSTER_ACTION_SECTIONS, type MonsterActionSection } from '../sections/action-sections'
 export const MONSTER_CATALOG_ISSUE_CODE = {
   unknownEquipment: CATALOG_REFERENCE_ISSUE_CODE.equipment.unknown,
   weaponActionNotWeapon: 'weapon_action_not_weapon',

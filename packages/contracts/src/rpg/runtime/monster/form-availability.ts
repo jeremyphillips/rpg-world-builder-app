@@ -3,7 +3,7 @@ import type { CreatureFormsDraft } from '../../content/creature/forms'
 import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
-} from '../../content/monster/action-sections'
+} from '../../content/monster/sections/action-sections'
 import { resolveCreatureFormsContext } from '../creature/forms'
 
 type FormAvailabilityRow = {

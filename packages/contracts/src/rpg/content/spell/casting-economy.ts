@@ -1,6 +1,6 @@
 import type { SpellCastingTime } from '../../vocab/spell/casting-time'
 import { ACTION_ECONOMY_IDS, type ActionEconomyId } from '../../vocab/action-economy'
-import type { MonsterActionSection } from '../monster/action-sections'
+import type { MonsterActionSection } from '../monster/sections/action-sections'
 
 export const MONSTER_SECTION_ECONOMY = {
   actions: 'action',

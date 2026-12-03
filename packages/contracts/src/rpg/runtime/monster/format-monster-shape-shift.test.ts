@@ -6,7 +6,7 @@ import {
   planMonsterDefinedFormRemoval,
   planMonsterFormsRemoval,
   planMonsterTrueFormDesignation,
-} from '../../content/monster/forms-plan'
+} from '../../content/monster/forms/forms-plan'
 import { analyzeCreatureFormDifferences } from '../creature/form-differences'
 import { formatMonsterFormQualifier } from './format-monster-form-qualifier'
 import { formatMonsterForms, formatMonsterShapeShift } from './format-monster-shape-shift'

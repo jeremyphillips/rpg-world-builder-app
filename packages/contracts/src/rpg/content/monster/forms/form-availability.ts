@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 
-import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
-import type { CreatureFormsDraft } from '../creature/forms'
+import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
+import type { CreatureFormsDraft } from '../../creature/forms'
 
 const MONSTER_UNTITLED_FORM_LABEL = 'Untitled form'
 
@@ -32,8 +32,8 @@ import {
   monsterActionSectionRowPath,
   monsterActionSectionRows,
   type MonsterActionSectionBody,
-} from './action-section-access'
-import { MONSTER_ACTION_SECTIONS } from './action-sections'
+} from '../sections/action-section-access'
+import { MONSTER_ACTION_SECTIONS } from '../sections/action-sections'
 
 export const FORM_RESTRICTION_EMPTY_MESSAGE = 'No forms selected.'
 export const FORM_RESTRICTION_UNRESOLVED_MESSAGE = 'Select an existing form.'

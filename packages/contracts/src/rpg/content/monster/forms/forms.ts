@@ -1,6 +1,6 @@
 import { type z } from 'zod'
 
-import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
+import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 import {
   creatureFormsDraftSchema,
   creatureFormsSchema,
@@ -9,9 +9,9 @@ import {
   FORM_TRUE_OVERRIDES_MESSAGE,
   FORM_TRUE_REQUIRED_MESSAGE,
   type CreatureFormsDraft,
-} from '../creature/forms'
+} from '../../creature/forms'
 
-import { formDifferencesPresentationSchema } from '../../vocab/form-differences-presentation'
+import { formDifferencesPresentationSchema } from '../../../vocab/form-differences-presentation'
 
 /**
  * Monster stat-block host for defined forms and transformation destinations.

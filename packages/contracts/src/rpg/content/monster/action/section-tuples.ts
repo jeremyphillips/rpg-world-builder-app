@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { overlaySlugList } from '../../lib/system-overlay/overlay-presets'
 import { activationTriggerSchema } from '../../../primitives/activation-trigger'
 import { entryProvenanceField } from '../../../primitives/provenance'
-import type { MonsterActionSection } from '../action-sections'
+import type { MonsterActionSection } from '../sections/action-sections'
 import { ACTION_REFERENCE_CHOOSE_FROM_ACTIONS } from './references/reference-messages'
 import {
   leapActionSchema,

@@ -6,7 +6,7 @@ import {
   monsterActionAuthoring,
   type MonsterActionNameAuthority,
 } from '../monster/action/authoring/action-authoring'
-import { isPrimarySpellcastingAction } from '../monster/spell-casting-source'
+import { isPrimarySpellcastingAction } from '../monster/spellcasting/spell-casting-source'
 import {
   resolvedDisplayName,
   resolvedDisplayNameDefaultName,

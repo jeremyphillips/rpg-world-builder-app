@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { equipmentSchema } from '../equipment'
 import type { Spell } from '../spell/body'
 import { skillProficiencySchema } from '../skill-proficiency'
-import { collectMonsterCatalogIssues, MONSTER_CATALOG_ISSUE_CODE } from './monster-catalog-issues'
-import type { MonsterCatalogs } from './monster-catalog-issues'
-import { MONSTER_ACTION_SECTIONS } from './action-sections'
+import {
+  collectMonsterCatalogIssues,
+  MONSTER_CATALOG_ISSUE_CODE,
+} from './catalog/monster-catalog-issues'
+import type { MonsterCatalogs } from './catalog/monster-catalog-issues'
+import { MONSTER_ACTION_SECTIONS } from './sections/action-sections'
 import { CASTING_TIME_UNITS } from '../../vocab/spell/casting-time'
 import type { SpellCastingTime } from '../../vocab/spell/casting-time'
 

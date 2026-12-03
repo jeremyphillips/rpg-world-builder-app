@@ -7,7 +7,7 @@ import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
 import {
   spellcastingProfileIndex,
   type SpellCastingSections,
-} from '../../content/monster/spell-casting-source'
+} from '../../content/monster/spellcasting/spell-casting-source'
 import {
   resolveAbilityPreview,
   type AbilityPreviewMissing,

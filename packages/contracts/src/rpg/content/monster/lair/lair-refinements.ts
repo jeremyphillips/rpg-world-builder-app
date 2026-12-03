@@ -1,12 +1,12 @@
 import type { z } from 'zod'
 
-import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
+import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 import {
   CHALLENGE_RATING_MECHANICS,
   resolveMonsterBaseExperiencePoints,
   suggestInLairExperience,
   type ChallengeRating,
-} from '../../vocab/challenge-rating'
+} from '../../../vocab/challenge-rating'
 import { monsterLairInLairXpMustExceedBaseMessage } from './lair-experience-messages'
 import type { MonsterLair } from './lair-schema'
 

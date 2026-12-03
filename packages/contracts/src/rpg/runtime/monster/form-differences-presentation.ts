@@ -1,6 +1,6 @@
 import type { FormDifferencesPresentation } from '../../vocab/form-differences-presentation'
 import type { CreatureFormsDraft } from '../../content/creature/forms'
-import type { MonsterForms } from '../../content/monster/forms'
+import type { MonsterForms } from '../../content/monster/forms/forms'
 
 const STAT_ROWS: FormDifferencesPresentation = 'stat-rows'
 

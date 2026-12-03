@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   MONSTER_ARMOR_OWNERSHIP_VIOLATION_ID,
   monsterArmorOwnershipViolations,
-} from './monster-armor-ownership'
+} from './catalog/monster-armor-ownership'
 
 const leather = { kind: 'armor', category: 'light' }
 const chain = { kind: 'armor', category: 'heavy' }

@@ -26,7 +26,7 @@ import {
   weaponRangeSchema,
 } from '../../../equipment/weapon-variant'
 import { shapeShiftEquipmentSchema } from '../../../../vocab/shape-shift-equipment'
-import { PRIMARY_SPELLCASTING_PROFILE } from '../../spell-casting-source'
+import { PRIMARY_SPELLCASTING_PROFILE } from '../../spellcasting/spell-casting-source'
 import {
   attackModes,
   multiattackAlternativeDraftSchema,

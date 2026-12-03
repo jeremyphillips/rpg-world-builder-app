@@ -1,4 +1,4 @@
-import type { MonsterForms } from '../../content/monster/forms'
+import type { MonsterForms } from '../../content/monster/forms/forms'
 import type { CreatureSize } from '../../vocab/creature-size'
 import { MOVEMENT_MODES, type MovementMode, type MovementSpeeds } from '../../vocab/movement-mode'
 import {

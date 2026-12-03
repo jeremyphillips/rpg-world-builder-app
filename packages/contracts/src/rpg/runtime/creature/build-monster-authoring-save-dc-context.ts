@@ -1,4 +1,4 @@
-import type { MonsterActionSectionBody } from '../../content/monster/action-section-access'
+import type { MonsterActionSectionBody } from '../../content/monster/sections/action-section-access'
 import type { Ability } from '../../vocab/ability'
 import { proficiencyBonusForChallengeRating } from '../../vocab/challenge-rating'
 import type { SaveDcContext } from './resolve-save-dc'

@@ -1,5 +1,5 @@
 import { isArmorEquipment, type Equipment } from '../../content/equipment'
-import { monsterArmorOwnershipViolations } from '../../content/monster/monster-armor-ownership'
+import { monsterArmorOwnershipViolations } from '../../content/monster/catalog/monster-armor-ownership'
 import type { EquipmentInstance } from '../../content/equipment/instance/instance'
 import type { MagicPropertyDefinitionProvider } from '../../content/equipment/instance/magic-property'
 import { resolveEquipmentEntryEffects } from '../../content/equipment/instance/equipment-effect-totals'

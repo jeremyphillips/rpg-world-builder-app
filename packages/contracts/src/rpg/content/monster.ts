@@ -87,7 +87,7 @@ import {
   LEGENDARY_REFERENCE_ATTACK_CHOICE_MESSAGE,
 } from './monster/action'
 import { refinePublishedMultiattack } from './monster/action/multiattack/multiattack-refinements'
-import { findSpellCastingSource } from './monster/spell-casting-source'
+import { findSpellCastingSource } from './monster/spellcasting/spell-casting-source'
 import { saveContentTraitDraftSchema, saveContentTraitSchema } from './lib/grants/grants'
 import { refineContentTraitSave } from './lib/grants/save-content-trait-refinements'
 import { entryProvenanceField } from '../primitives/provenance'
@@ -95,20 +95,20 @@ import {
   monsterActionSectionRowPath,
   monsterActionSectionRows,
   type MonsterActionSectionBody,
-} from './monster/action-section-access'
-import { MONSTER_ACTION_SECTIONS } from './monster/action-sections'
+} from './monster/sections/action-section-access'
+import { MONSTER_ACTION_SECTIONS } from './monster/sections/action-sections'
 import {
   monsterFormsDraftSchema,
   monsterFormsSchema,
   refineMonsterFormIdentity,
-} from './monster/forms'
+} from './monster/forms/forms'
 import { shapeShiftRows } from './monster/action/references/action-removal-plan'
-import { refineMonsterFormAvailability } from './monster/form-availability'
-import { monsterLairDraftSchema, monsterLairSchema } from './monster/lair-schema'
-import { refineMonsterLair } from './monster/lair-refinements'
+import { refineMonsterFormAvailability } from './monster/forms/form-availability'
+import { monsterLairDraftSchema, monsterLairSchema } from './monster/lair/lair-schema'
+import { refineMonsterLair } from './monster/lair/lair-refinements'
 
 export { MONSTER_ACTION_SECTIONS }
-export type { MonsterActionSection } from './monster/action-sections'
+export type { MonsterActionSection } from './monster/sections/action-sections'
 export {
   mergeLegendaryActionsBlock,
   monsterActionSectionRowPath,
@@ -116,7 +116,7 @@ export {
   readLegendaryActionsBlockFromUnknown,
   type LegendaryActionsPoolScalars,
   type MonsterActionSectionBody,
-} from './monster/action-section-access'
+} from './monster/sections/action-section-access'
 
 export {
   monsterActionSchema,
@@ -168,7 +168,7 @@ export {
   type MonsterActionSectionMoveDataLoss,
   type MonsterActionSectionMoveEligibility,
   type MonsterActionSectionMoveEligibilityReason,
-} from './monster/action-section-eligibility'
+} from './monster/sections/action-section-eligibility'
 import type { EquipmentInstance } from './equipment/instance/instance'
 import { normalizeEquipmentInstance } from './equipment/instance/normalize-equipment-instance'
 import { refineEquipmentInstanceInvariants } from './equipment/instance/instance-invariants'
@@ -1260,18 +1260,18 @@ export {
   monsterLairSchema,
   type MonsterLair,
   type MonsterLairDraft,
-} from './monster/lair-schema'
+} from './monster/lair/lair-schema'
 export {
   MONSTER_LAIR_CUSTOM_XP_MESSAGE,
   MONSTER_LAIR_SUGGESTED_UNAVAILABLE_MESSAGE,
   isMonsterLairExperienceActive,
   refineMonsterLair,
   resolveMonsterInLairExperiencePoints,
-} from './monster/lair-refinements'
+} from './monster/lair/lair-refinements'
 export {
   monsterLairCustomXpMinimumHint,
   monsterLairInLairXpMustExceedBaseMessage,
-} from './monster/lair-experience-messages'
+} from './monster/lair/lair-experience-messages'
 export {
   resolveMonsterBaseExperiencePoints,
   type MonsterBaseExperienceInput,
@@ -1279,12 +1279,12 @@ export {
 export {
   collectMonsterCatalogIssues,
   MONSTER_CATALOG_ISSUE_CODE,
-} from './monster/monster-catalog-issues'
+} from './monster/catalog/monster-catalog-issues'
 export type {
   MonsterCatalogIssueBody,
   MonsterCatalogIssueCode,
   MonsterCatalogs,
-} from './monster/monster-catalog-issues'
+} from './monster/catalog/monster-catalog-issues'
 
 export type UpdateMonsterDraftInput = z.infer<typeof updateMonsterDraftInputSchema>
 
@@ -1292,4 +1292,4 @@ export const monsterPatchSchema = contentStoredOverlayPatchSchema
 
 export type MonsterPatch = z.infer<typeof monsterPatchSchema>
 
-export * from './monster/monster-classification'
+export * from './monster/catalog/monster-classification'

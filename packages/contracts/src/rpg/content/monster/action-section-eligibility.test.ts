@@ -4,7 +4,7 @@ import {
   monsterActionMoveDataLoss,
   monsterActionSectionMoveEligibility,
   monsterSectionAllowsKind,
-} from './action-section-eligibility'
+} from './sections/action-section-eligibility'
 
 describe('monsterActionSectionMoveEligibility', () => {
   it('rejects legendary and primary spellcasting destinations', () => {

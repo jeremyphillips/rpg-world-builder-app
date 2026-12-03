@@ -1,4 +1,4 @@
-import { formatGroupedNumber } from '../../primitives/number-format'
+import { formatGroupedNumber } from '../../../primitives/number-format'
 
 export function monsterLairInLairXpMustExceedBaseMessage(baseXp: number): string {
   return `In-lair XP must exceed the normal XP of ${formatGroupedNumber(baseXp)}.`

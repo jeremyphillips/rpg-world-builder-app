@@ -1,6 +1,6 @@
-import { getPresetFamily } from '../preset-family/mechanical-definition-registry'
-import { MONSTER_SECTION_KINDS } from './action/section-tuples'
-import { isPrimarySpellcastingAction } from './spell-casting-source'
+import { getPresetFamily } from '../../preset-family/mechanical-definition-registry'
+import { MONSTER_SECTION_KINDS } from '../action/section-tuples'
+import { isPrimarySpellcastingAction } from '../spellcasting/spell-casting-source'
 import type { MonsterActionSection } from './action-sections'
 
 export { MONSTER_SECTION_KINDS }

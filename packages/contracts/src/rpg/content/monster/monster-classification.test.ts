@@ -7,7 +7,7 @@ import {
 import {
   collectMonsterClassificationIssues,
   formatMonsterClassification,
-} from './monster-classification'
+} from './catalog/monster-classification'
 import { MONSTER_TEST_BODY } from './test-fixtures'
 
 const creatureFamilies = new Map([
