@@ -12,7 +12,7 @@ import {
 } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { monsterFormSectionRows } from '../monster-action-section-access'
+import { monsterFormSectionRows } from '../sections/monster-action-section-access'
 import {
   monsterArmorClassRules,
   monsterEquipmentCatalog,

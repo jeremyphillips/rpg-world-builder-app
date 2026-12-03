@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/monster-form-write-options'
-import type { MonsterActionDraftRow } from '../../../../lib/actions/monster-action-presets'
+import type { MonsterActionDraftRow } from '../../../../lib/actions/draft/monster-action-presets'
 import {
   multiattackActionKindById,
   multiattackSectionRowsPathFromStepPrefix,

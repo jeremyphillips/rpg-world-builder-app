@@ -26,13 +26,13 @@ import {
   actionAfterSectionMove,
   actionMoveDropsTrigger,
   monsterActionSectionMoveAllowed,
-} from '../lib/actions/monster-action-kind'
-import type { MonsterActionDraftRow } from '../lib/actions/monster-action-presets'
+} from '../lib/actions/sections/monster-action-kind'
+import type { MonsterActionDraftRow } from '../lib/actions/draft/monster-action-presets'
 import {
   firstMonsterActionId,
   resolveFirstInvalidActionPath,
   resolveMonsterActionSelectionAfterRemoval,
-} from '../lib/actions/monster-action-selection'
+} from '../lib/actions/list/monster-action-selection'
 import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
@@ -44,14 +44,14 @@ import {
 import {
   collectMonsterActionSnapshotMissing,
   lostDefinedKeys,
-} from '../lib/actions/monster-action-row-snapshot.lib'
+} from '../lib/actions/list/monster-action-row-snapshot.lib'
 import type { MonsterLegendaryActionDraft } from '@rpg/contracts'
 
 import type { MonsterFormValues } from '../lib/monster-form-values'
 import {
   monsterFormSectionRows,
   monsterFormSectionRowsFieldName,
-} from '../lib/actions/monster-action-section-access'
+} from '../lib/actions/sections/monster-action-section-access'
 
 type UseMonsterActionSectionsOptions = {
   equipmentCatalogStatus?: ContentFormCtx['equipmentCatalogStatus']

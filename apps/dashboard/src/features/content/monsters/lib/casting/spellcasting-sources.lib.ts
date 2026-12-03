@@ -13,12 +13,12 @@ import {
   formatSharedCastingOptionLabel,
   formatSpellcastingActionOptionLabel,
 } from './spellcasting-source-labels.lib'
-import type { MonsterActionDraftRow } from '../actions/monster-action-presets'
+import type { MonsterActionDraftRow } from '../actions/draft/monster-action-presets'
 import type { MonsterFormValues } from '../monster-form-values'
 import {
   monsterFormSectionRows,
   type MonsterFormActionSectionBody,
-} from '../actions/monster-action-section-access'
+} from '../actions/sections/monster-action-section-access'
 
 export const MONSTER_CASTING_SHARE_GROUP_LABEL = "Use another action's ability"
 

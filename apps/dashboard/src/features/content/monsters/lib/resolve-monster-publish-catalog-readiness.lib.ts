@@ -10,7 +10,7 @@ import {
   MONSTER_SPELL_CATALOG_ERROR,
 } from './monster-form-labels'
 import type { MonsterFormValues } from './monster-form-values'
-import { monsterFormSectionRows } from './actions/monster-action-section-access'
+import { monsterFormSectionRows } from './actions/sections/monster-action-section-access'
 
 const MONSTER_ACTION_SECTION_KEYS = [
   'actions',

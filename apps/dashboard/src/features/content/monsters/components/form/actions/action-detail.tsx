@@ -8,20 +8,20 @@ import { masterDetailItemTitle } from '../../../../lib/master-detail/master-deta
 import type { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/embedded/use-embedded-master-detail-rows'
 import { useMonsterActionFacingHost } from '../../../../facing/use-monster-action-facing-host'
 import { sharedCastingOptions } from '../../../lib/actions/spell/monster-action-casting-summary'
-import { isActionReferenceAcquisitionTarget } from '../../../lib/actions/reference/action-reference-acquisition'
+import { isActionReferenceAcquisitionTarget } from '../../../lib/actions/references/action-reference-acquisition'
 import { legendarySourceSpellOptions } from '../../../lib/actions/acquisition/monster-legendary-action-acquisition'
 import { monsterActionDetailFields } from '../../../lib/actions/detail-fields/monster-action-detail-fields'
-import { monsterActionSectionMoveAllowed } from '../../../lib/actions/monster-action-kind'
-import { monsterActionRowDisplayTitles } from '../../../lib/actions/monster-action-row-display-titles'
+import { monsterActionSectionMoveAllowed } from '../../../lib/actions/sections/monster-action-kind'
+import { monsterActionRowDisplayTitles } from '../../../lib/actions/list/monster-action-row-display-titles'
 import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
 } from '../../../lib/actions/references/monster-action-equipment-references'
 import { MONSTER_MOVE_TO_LABEL } from '../../../lib/monster-form-labels'
-import type { MonsterActionDraftRow } from '../../../lib/actions/monster-action-presets'
-import { monsterActionSectionHeading } from '../../../lib/actions/monster-action-presets'
+import type { MonsterActionDraftRow } from '../../../lib/actions/draft/monster-action-presets'
+import { monsterActionSectionHeading } from '../../../lib/actions/draft/monster-action-presets'
 import { MONSTER_ACTION_ITEM_NOUN } from '../../../lib/monster-form-labels'
-import { collectMonsterFormAdvisories } from '../../../lib/monster-form-advisories'
+import { collectMonsterFormAdvisories } from '../../../lib/advisories/monster-form-advisories'
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
@@ -31,7 +31,7 @@ import {
   monsterFormSectionRowNamePrefix,
   monsterFormSectionRows,
   monsterFormSectionRowsFieldName,
-} from '../../../lib/actions/monster-action-section-access'
+} from '../../../lib/actions/sections/monster-action-section-access'
 import type { useMonsterActionSections } from '../../../hooks/use-monster-action-sections'
 
 function referenceOptionLabels(values: MonsterFormValues, ctx: ContentFormCtx) {

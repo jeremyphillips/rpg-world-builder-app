@@ -1,11 +1,11 @@
 import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
-import { monsterFormAdvisoryDisplay } from '../monster-form-advisory-presentation'
+import { monsterFormAdvisoryDisplay } from '../advisories/monster-form-advisory-presentation'
 import { defineMasterDetailItemNoun } from '../../../lib/master-detail/master-detail-item-noun'
-import { insertMonsterFormAvailabilityField } from '../forms/monster-form-availability-fields'
+import { insertMonsterFormAvailabilityField } from '../creature-forms/monster-form-availability-fields'
 import { OutsideWaterBreathSlot } from '../../components/form/slots/traits/outside-water-breath.slot'
-import type { MonsterFormAdvisory } from '../monster-form-advisories'
+import type { MonsterFormAdvisory } from '../advisories/monster-form-advisories'
 import {
   MONSTER_CUSTOM_DESCRIPTION_LABEL,
   MONSTER_CUSTOM_DESCRIPTION_HINT,

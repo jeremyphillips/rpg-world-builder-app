@@ -16,7 +16,7 @@ import { buildActiveCreatureTypeFieldOptions } from '@/features/vocabulary'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { distanceJoinedPairField } from '../../../../lib/forms/fields/content-distance-form-fields'
 import { resolutionOccupantRequirementsFields } from '../../../../lib/forms/fields/resolution/resolution-target-authoring-fields'
-import { monsterActionTurnLimitField } from '../monster-action-turn-limit-fields'
+import { monsterActionTurnLimitField } from './monster-action-turn-limit-fields'
 import {
   MONSTER_RULES_TEXT_LABEL,
   MONSTER_CUSTOM_DESCRIPTION_HINT,
@@ -45,13 +45,13 @@ import {
   MONSTER_PARRY_FOLLOW_UP_LABEL,
 } from '../../monster-form-labels'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
-import { monsterActionActiveKeys } from '../monster-action-kind'
-import { insertMonsterFormAvailabilityField } from '../../forms/monster-form-availability-fields'
-import type { MonsterFormAdvisory } from '../../monster-form-advisories'
-import { monsterFormAdvisoryDisplay } from '../../monster-form-advisory-presentation'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
+import { monsterActionActiveKeys } from '../sections/monster-action-kind'
+import { insertMonsterFormAvailabilityField } from '../../creature-forms/monster-form-availability-fields'
+import type { MonsterFormAdvisory } from '../../advisories/monster-form-advisories'
+import { monsterFormAdvisoryDisplay } from '../../advisories/monster-form-advisory-presentation'
 import { legendaryActionCategory } from '../legendary/legendary-action-category'
-import { leapDistanceFields } from '../leap-distance-options'
+import { leapDistanceFields } from './leap-distance-options'
 import { legendaryActionDetailFields } from '../legendary/monster-legendary-action-fields'
 import type { MonsterActionAcquisitionChoice } from '../acquisition/monster-action-acquisition'
 import type { MonsterFormValues } from '../../monster-form-values'

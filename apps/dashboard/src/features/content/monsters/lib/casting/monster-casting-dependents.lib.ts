@@ -25,7 +25,7 @@ type CastingRow = {
 import {
   monsterFormSectionRows,
   type MonsterFormActionSectionBody,
-} from '../actions/monster-action-section-access'
+} from '../actions/sections/monster-action-section-access'
 import type { FormCastingSections } from './spellcasting-sources.lib'
 
 function sharedEntryId(

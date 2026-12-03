@@ -23,9 +23,9 @@ import {
   MONSTER_MULTIATTACK_SEQUENCE_LABEL,
 } from '../../monster-form-labels'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
-import { monsterFormSectionRowsFieldName } from '../monster-action-section-access'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
-import { monsterActionRowDisplayTitles } from '../monster-action-row-display-titles'
+import { monsterFormSectionRowsFieldName } from '../sections/monster-action-section-access'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
+import { monsterActionRowDisplayTitles } from '../list/monster-action-row-display-titles'
 import type { MonsterFormValues } from '../../monster-form-values'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 

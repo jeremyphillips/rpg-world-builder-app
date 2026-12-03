@@ -17,14 +17,14 @@ import {
   MONSTER_FORMS_REMOVE_LABEL,
 } from '../../../lib/monster-form-labels'
 import type { MonsterFormValues } from '../../../lib/monster-form-values'
-import { monsterDefinedFormDetailFields } from '../../../lib/forms/monster-forms-form-fields'
+import { monsterDefinedFormDetailFields } from '../../../lib/creature-forms/monster-forms-form-fields'
 import type {
   MonsterDefinedFormDraft,
   MonsterFormsDraft,
-} from '../../../lib/forms/monster-forms-form-values'
-import { makeEmptyMonsterDefinedForm } from '../../../lib/forms/monster-forms-form-values'
+} from '../../../lib/creature-forms/monster-forms-form-values'
+import { makeEmptyMonsterDefinedForm } from '../../../lib/creature-forms/monster-forms-form-values'
 import { resortMonsterFormRestrictionIds } from '../../../lib/resort-monster-form-restriction-ids'
-import { monsterDefinedFormRowResolveFields } from '../../../lib/forms/monster-forms-validation-fields'
+import { monsterDefinedFormRowResolveFields } from '../../../lib/creature-forms/monster-forms-validation-fields'
 
 const MONSTER_FORM_ITEM_NOUN = defineMasterDetailItemNoun({
   label: MONSTER_FORM_ITEM_NOUN_LABEL,

@@ -60,7 +60,7 @@ import {
 } from './normalize-monster-form-values'
 import { hydrateMonsterTraitFormRows } from './traits/monster-trait-form-hydration'
 import { primeMultiattackReplacementActionsSnapshot } from './actions/multiattack/monster-multiattack-replacement-form-sync'
-import type { MonsterActionDraftRow } from './actions/monster-action-presets'
+import type { MonsterActionDraftRow } from './actions/draft/monster-action-presets'
 import {
   EMPTY_CREATURE_WEAPON_PROFICIENCIES,
   createMonsterDraftInputSchema,

@@ -8,13 +8,13 @@ import { resolveEmbeddedListDisplay } from '../lib/master-detail/embedded/resolv
 import { MONSTER_ACTION_ITEM_NOUN } from '../monsters/lib/monster-form-labels'
 import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
 import { resolveMonsterTraitRowTitleConfig } from '../monsters/lib/traits/monster-trait-row-title'
-import { createMonsterActionRowTitleConfig } from '../monsters/lib/actions/monster-action-row-title'
+import { createMonsterActionRowTitleConfig } from '../monsters/lib/actions/list/monster-action-row-title'
 import {
   createSpeciesTraitRowTitleConfig,
   HERITAGE_OPTION_ROW_TITLE,
 } from '../species/lib/species-trait-row-title'
 import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../species/lib/species-trait-form-labels'
-import type { MonsterActionDraftRow } from '../monsters/lib/actions/monster-action-presets'
+import type { MonsterActionDraftRow } from '../monsters/lib/actions/draft/monster-action-presets'
 
 const ctx = { equipmentCatalogStatus: 'ready' } as ContentFormCtx
 

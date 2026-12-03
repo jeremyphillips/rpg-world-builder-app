@@ -5,7 +5,7 @@ import type { MonsterArmorClassResolution } from '@rpg/contracts'
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 
 import { deriveMonsterFormDraft } from '../../../../lib/monster-form-derivation'
-import { monsterUnavailableReasonCopy } from '../../../../lib/monster-display'
+import { monsterUnavailableReasonCopy } from '../../../../lib/read-model/monster-display'
 import {
   MONSTER_EQUIPMENT_CATALOG_ERROR,
   MONSTER_LOADING_EQUIPMENT,

@@ -53,7 +53,7 @@ import {
   embeddedArrayResolverField,
   embeddedMasterDetailTabValidation,
 } from '../../lib/forms/validation/tabbed-form-resolver-fields'
-import { monsterDefinedFormRowResolveFields } from './forms/monster-forms-validation-fields'
+import { monsterDefinedFormRowResolveFields } from './creature-forms/monster-forms-validation-fields'
 
 const alignmentOptions = toOptions(
   Object.keys(ALIGNMENT_ENTRIES),

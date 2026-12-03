@@ -16,7 +16,7 @@ import {
 } from '../../../../lib/monster-form-labels'
 import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/monster-form-write-options'
 import { multiattackRepetitionDisclosureOpen } from '../../../../lib/actions/multiattack/monster-multiattack-repetition.lib'
-import type { MonsterActionDraftRow } from '../../../../lib/actions/monster-action-presets'
+import type { MonsterActionDraftRow } from '../../../../lib/actions/draft/monster-action-presets'
 import {
   multiattackActionKindById,
   multiattackSectionRowsPathFromStepPrefix,

@@ -1,13 +1,13 @@
 import type { ArrayResolveFieldsFn } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { collectMonsterFormAdvisories } from './monster-form-advisories'
+import { collectMonsterFormAdvisories } from './advisories/monster-form-advisories'
 import { monsterEquipmentCatalog } from './monster-form-derivation'
 import type { MonsterFormValues } from './monster-form-values'
 import { monsterActionDetailFields } from './actions/detail-fields/monster-action-detail-fields'
 import type { MonsterActionSection } from './actions/references/monster-action-equipment-references'
-import { monsterFormSectionRowNamePrefix } from './actions/monster-action-section-access'
-import type { MonsterActionDraftRow } from './actions/monster-action-presets'
+import { monsterFormSectionRowNamePrefix } from './actions/sections/monster-action-section-access'
+import type { MonsterActionDraftRow } from './actions/draft/monster-action-presets'
 import { sharedCastingOptions } from './actions/spell/monster-action-casting-summary'
 import {
   monsterTraitDetailFields,

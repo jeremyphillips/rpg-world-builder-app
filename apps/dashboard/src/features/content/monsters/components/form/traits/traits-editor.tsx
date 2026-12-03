@@ -13,7 +13,7 @@ import {
   MONSTER_TRAIT_ACQUISITION_GROUPS,
   monsterTraitAcquisitionDropdownItems,
 } from '../../../lib/traits/monster-trait-acquisition'
-import { collectMonsterFormAdvisories } from '../../../lib/monster-form-advisories'
+import { collectMonsterFormAdvisories } from '../../../lib/advisories/monster-form-advisories'
 import { MONSTER_ADD_LABEL, MONSTER_TRAITS_HEADING } from '../../../lib/monster-form-labels'
 import {
   MONSTER_TRAIT_ITEM_NOUN,

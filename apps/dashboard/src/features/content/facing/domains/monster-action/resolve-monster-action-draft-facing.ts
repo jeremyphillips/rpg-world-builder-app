@@ -13,7 +13,7 @@ import {
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import type { MonsterActionSection } from '../../../monsters/lib/actions/references/monster-action-equipment-references'
-import { monsterFormSectionRows } from '../../../monsters/lib/actions/monster-action-section-access'
+import { monsterFormSectionRows } from '../../../monsters/lib/actions/sections/monster-action-section-access'
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,

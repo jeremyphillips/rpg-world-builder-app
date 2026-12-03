@@ -26,7 +26,7 @@ import {
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { resolveMonsterActionAttackPreviewReason } from '../actions/previews/monster-action-attack-summary'
-import { monsterFormSectionRows } from '../actions/monster-action-section-access'
+import { monsterFormSectionRows } from '../actions/sections/monster-action-section-access'
 import type { MonsterActionSection } from '../actions/references/monster-action-equipment-references'
 import {
   monsterArmorClassRules,

@@ -3,7 +3,7 @@ import { resolveMonsterActionIdentity, type ResolvedMonsterActionIdentity } from
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { monsterEquipmentCatalog, monsterMagicPropertyProvider } from '../monster-form-derivation'
 import type { MonsterFormValues } from '../monster-form-values'
-import type { MonsterActionDraftRow } from './monster-action-presets'
+import type { MonsterActionDraftRow } from './draft/monster-action-presets'
 
 export function resolveMonsterFormActionIdentity(
   action: MonsterActionDraftRow,

@@ -1,14 +1,14 @@
 {
   "violations": [
     {
-      "file": "features/content/monsters/lib/actions/monster-action-editors.test.ts",
+      "file": "features/content/monsters/lib/actions/__tests__/monster-action-field-matrix.test.ts",
       "kind": "type-assertion",
       "type": "Equipment",
       "line": 152,
       "fingerprint": "70a1cc1355a762de"
     },
     {
-      "file": "features/content/monsters/lib/actions/monster-action-editors.test.ts",
+      "file": "features/content/monsters/lib/actions/__tests__/monster-action-field-matrix.test.ts",
       "kind": "type-assertion",
       "type": "Equipment",
       "line": 158,

@@ -25,8 +25,8 @@ import {
   multiattackUseOneOfActionsLabel,
 } from '../../monster-form-labels'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
-import { monsterActionRowDisplayTitles } from '../monster-action-row-display-titles'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import { monsterActionRowDisplayTitles } from '../list/monster-action-row-display-titles'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import type { MonsterFormValues } from '../../monster-form-values'
 import { multiattackRowsWithFallback } from './monster-multiattack-form-options'
 import { multiattackStepScopeSectionRowsDependsOn } from './monster-multiattack-form-options'

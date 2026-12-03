@@ -1,7 +1,7 @@
 import { multiattackUseClauseHasRepetition, type MultiattackDraftStep } from '@rpg/contracts'
 import type { FormValueSync } from '@rpg/ui/form'
 
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import { multiattackActionsBeforeEdit } from './monster-multiattack-replacement-form-sync'
 import { multiattackUseStepShouldClearRepetitionOnActionChange } from './monster-multiattack-use-action-transition.lib'
 

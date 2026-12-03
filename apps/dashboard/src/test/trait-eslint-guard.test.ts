@@ -157,7 +157,10 @@ describe('trait ESLint import guards', () => {
     const results = await eslint.lintText(
       "import { formatLegendaryResistanceStatBlockTitle } from '@rpg/contracts'\n",
       {
-        filePath: path.join(dashboardRoot, 'src/features/content/monsters/lib/monster-display.ts'),
+        filePath: path.join(
+          dashboardRoot,
+          'src/features/content/monsters/lib/read-model/monster-display.ts',
+        ),
       },
     )
 
@@ -177,7 +180,10 @@ describe('trait ESLint import guards', () => {
     const [result] = await eslint.lintText(
       "import { resolvedDisplayName } from '@rpg/contracts'\nresolvedDisplayName('X', 'authored')\n",
       {
-        filePath: path.join(dashboardRoot, 'src/features/content/monsters/lib/monster-display.ts'),
+        filePath: path.join(
+          dashboardRoot,
+          'src/features/content/monsters/lib/read-model/monster-display.ts',
+        ),
       },
     )
 

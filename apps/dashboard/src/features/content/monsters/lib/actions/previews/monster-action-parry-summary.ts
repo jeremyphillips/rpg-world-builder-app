@@ -11,7 +11,7 @@ import {
   monsterMagicPropertyProvider,
 } from '../../monster-form-derivation'
 import type { MonsterFormValues } from '../../monster-form-values'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 
 function escapePreviewText(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')

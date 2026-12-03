@@ -21,7 +21,10 @@ import {
 } from '@rpg/contracts'
 
 import { normalizeLimitedUse } from '../../lib/forms/mechanics/effects/limited-use/normalize-limited-use'
-import { monsterActionActiveKeys, monsterActionTriggerText } from './actions/monster-action-kind'
+import {
+  monsterActionActiveKeys,
+  monsterActionTriggerText,
+} from './actions/sections/monster-action-kind'
 import { normalizeSavingThrowOutcomes } from './actions/save/monster-action-save-outcomes'
 import { withDefaultSaveResolutionTarget } from './actions/save/monster-save-resolution-target.lib'
 import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/effects/roll-form-values'

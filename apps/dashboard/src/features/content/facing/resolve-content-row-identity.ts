@@ -27,9 +27,9 @@ import {
   monsterMagicPropertyProvider,
 } from '../monsters/lib/monster-form-derivation'
 import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
-import type { MonsterFormsDraft } from '../monsters/lib/forms/monster-forms-form-values'
-import type { MonsterActionDraftRow } from '../monsters/lib/actions/monster-action-presets'
-import { monsterActionRowDisplayTitles } from '../monsters/lib/actions/monster-action-row-display-titles'
+import type { MonsterFormsDraft } from '../monsters/lib/creature-forms/monster-forms-form-values'
+import type { MonsterActionDraftRow } from '../monsters/lib/actions/draft/monster-action-presets'
+import { monsterActionRowDisplayTitles } from '../monsters/lib/actions/list/monster-action-row-display-titles'
 import { presentActionReference } from '../monsters/lib/actions/references/monster-action-reference-presentation'
 import type { MonsterActionSection } from '../monsters/lib/actions/references/monster-action-equipment-references'
 import { formRowsToGrantGroups } from '../lib/forms/grants/grant-form-values'

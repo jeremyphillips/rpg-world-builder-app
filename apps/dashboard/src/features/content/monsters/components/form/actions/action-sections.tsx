@@ -33,9 +33,9 @@ import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
 } from '../../../lib/actions/references/monster-action-equipment-references'
-import { monsterActionRowDisplayTitles } from '../../../lib/actions/monster-action-row-display-titles'
-import { createMonsterActionRowTitleConfig } from '../../../lib/actions/monster-action-row-title'
-import { isActionReferenceAcquisitionTarget } from '../../../lib/actions/reference/action-reference-acquisition'
+import { monsterActionRowDisplayTitles } from '../../../lib/actions/list/monster-action-row-display-titles'
+import { createMonsterActionRowTitleConfig } from '../../../lib/actions/list/monster-action-row-title'
+import { isActionReferenceAcquisitionTarget } from '../../../lib/actions/references/action-reference-acquisition'
 import {
   LEGENDARY_ACTION_ACQUISITION_GROUPS,
   legendaryActionAcquisitionItems,
@@ -46,8 +46,8 @@ import {
   MONSTER_MOVE_REFERENCED_ACTION_HEADLINE,
   MONSTER_REMOVE_REFERENCED_ACTION_HEADLINE,
 } from '../../../lib/monster-form-labels'
-import type { MonsterActionDraftRow } from '../../../lib/actions/monster-action-presets'
-import { monsterFormSectionRows } from '../../../lib/actions/monster-action-section-access'
+import type { MonsterActionDraftRow } from '../../../lib/actions/draft/monster-action-presets'
+import { monsterFormSectionRows } from '../../../lib/actions/sections/monster-action-section-access'
 import type { MonsterActionPending } from '../../../hooks/use-monster-action-sections'
 import {
   buildMonsterLoadoutPickerItems,

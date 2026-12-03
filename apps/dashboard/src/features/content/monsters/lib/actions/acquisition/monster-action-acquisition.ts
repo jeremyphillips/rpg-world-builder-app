@@ -73,7 +73,7 @@ import {
   isLegendaryAcquisitionCategory,
   type LegendaryAcquisitionCategory,
 } from '../legendary/legendary-action-category'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 
 export const MONSTER_ACTION_ACQUISITION_GROUPS = [
   { id: 'equipped', label: 'Equipped weapons' },

@@ -31,8 +31,8 @@ import {
   LEGENDARY_ACQUISITION_OPTION_ID,
   type LegendaryAcquisitionCategory,
 } from '../legendary/legendary-action-category'
-import { listActionReferenceAcquisitionTargets } from '../reference/action-reference-acquisition'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import { listActionReferenceAcquisitionTargets } from '../references/action-reference-acquisition'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import {
   type AcquisitionOption,
   resolveAcquisitionAvailability,

@@ -15,7 +15,7 @@ import {
   formatMonsterDefinedFormRemovalSummary,
   formatMonsterFormsRemovalSummary,
 } from '../lib/monster-form-labels'
-import { makeEmptyMonsterForms } from '../lib/forms/monster-forms-form-values'
+import { makeEmptyMonsterForms } from '../lib/creature-forms/monster-forms-form-values'
 
 export type MonsterFormsLifecycleApi = {
   addForms: () => void

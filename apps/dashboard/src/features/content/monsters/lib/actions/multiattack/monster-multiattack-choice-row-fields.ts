@@ -3,7 +3,7 @@ import type { DependentChrome, FieldConfig, FieldVisibility, FormItem } from '@r
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import {
   multiattackExecutableUseOptionsFromWatched,
   multiattackReplacementChoiceOptionsFromWatched,
