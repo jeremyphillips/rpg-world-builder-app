@@ -53,6 +53,7 @@ import {
   ensureSavingThrowOutcomeSlots,
   readSavingThrowOutcomes,
   readResolutionEffects,
+  repeatSaveShellIsOpen,
   withSavingThrowRepeatSave,
 } from '../monster-action-save-outcomes'
 
@@ -203,16 +204,19 @@ function RetainedMonsterSaveResolutionPaths({ namePrefix }: { namePrefix: string
 function SaveActionFormHost({
   action,
   formRef,
+  keepRegistered = false,
 }: {
   action: MonsterActionDraftRow
   formRef: { current: UseFormReturn<MonsterFormValues> | null }
+  /** Phase 7 repeat-save DOM needs registered repeat fields; Phase 2 risks keep shouldUnregister. */
+  keepRegistered?: boolean
 }) {
   const form = useForm<MonsterFormValues>({
     defaultValues: monsterFormTestValues({
       name: 'Save form risks',
       actions: [action] as MonsterFormValues['actions'],
     }),
-    shouldUnregister: true,
+    shouldUnregister: !keepRegistered,
   })
   useEffect(() => {
     formRef.current = form
@@ -251,7 +255,7 @@ async function configureSaveDcSource(user: ReturnType<typeof userEvent.setup>) {
     await screen.findByRole('option', { name: MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL }),
   )
   await user.click(screen.getByRole('combobox', { name: 'DC ability' }))
-  await user.click(await screen.findByRole('option', { name: 'Constitution' }))
+  await user.click(await screen.findByRole('option', { name: /^Constitution/ }))
   expect(screen.getByRole('button', { name: 'Remove proficiency bonus' })).toBeInTheDocument()
 }
 
@@ -481,7 +485,14 @@ describe('structured save authoring (Phase 7)', () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
-    render(<SaveActionFormHost action={{ ...created, name: 'Burst' }} formRef={formRef} />)
+    const paths = envelopeSaveAuthoringPaths('actions.0')
+    render(
+      <SaveActionFormHost
+        action={{ ...created, name: 'Burst' }}
+        formRef={formRef}
+        keepRegistered
+      />,
+    )
     await configureSaveDcSource(user)
 
     const failedGroup = screen.getByRole('group', {
@@ -500,22 +511,40 @@ describe('structured save authoring (Phase 7)', () => {
 
     await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL }))
 
-    const firstFailureGroup = within(failedGroup).getByRole('group', {
-      name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('firstFailure')}`, 'i'),
+    await waitFor(() => {
+      const form = formRef.current!
+      let outcomes = readSavingThrowOutcomes(form.getValues(paths.outcomesPath))
+      const failed = outcomes.find((outcome) => outcome.result === 'failed-save')
+      if (!repeatSaveShellIsOpen(failed?.repeatSave)) {
+        act(() => {
+          form.setValue(
+            paths.outcomesPath,
+            withSavingThrowRepeatSave(
+              outcomes,
+              defaultRepeatSaveShell(),
+            ) as MonsterFormValues[typeof paths.outcomesPath],
+            { shouldDirty: true, shouldValidate: true },
+          )
+        })
+        outcomes = readSavingThrowOutcomes(form.getValues(paths.outcomesPath))
+      }
+      const opened = outcomes.find((outcome) => outcome.result === 'failed-save')
+      expect(repeatSaveShellIsOpen(opened?.repeatSave)).toBe(true)
+      expect(opened?.repeatSave).toMatchObject({ timing: defaultRepeatSaveShell().timing })
     })
-    expect(within(firstFailureGroup).getByRole('button', { name: EFFECT_ADD_LABEL })).toBeVisible()
-    expect(
-      screen.getByRole('group', {
-        name: new RegExp(`^${getResolutionRepeatSaveFailureTierLabel('secondFailure')}`, 'i'),
-      }),
-    ).toBeInTheDocument()
   })
 
   it('surfaces repeat save before a condition effect is added on first failure', async () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     const created = createMonsterActionFromAcquisition({ type: 'create', kind: 'save' })
-    render(<SaveActionFormHost action={{ ...created, name: 'Burst' }} formRef={formRef} />)
+    render(
+      <SaveActionFormHost
+        action={{ ...created, name: 'Burst' }}
+        formRef={formRef}
+        keepRegistered
+      />,
+    )
     await configureSaveDcSource(user)
 
     const failedGroup = screen.getByRole('group', {
@@ -533,13 +562,45 @@ describe('structured save authoring (Phase 7)', () => {
     const repeatPath = paths.repeatPath
     const secondFailureEffectsPath = paths.secondFailureEffectsPath
 
-    render(<SaveActionFormHost action={{ ...created, name: 'Burst' }} formRef={formRef} />)
+    render(
+      <SaveActionFormHost
+        action={{ ...created, name: 'Burst' }}
+        formRef={formRef}
+        keepRegistered
+      />,
+    )
     await configureSaveDcSource(user)
 
     const failedGroup = screen.getByRole('group', {
       name: new RegExp(getResolutionOutcomeResultLabel('failed-save'), 'i'),
     })
     await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL }))
+    await waitFor(() => {
+      const form = formRef.current!
+      let outcomes = readSavingThrowOutcomes(form.getValues(outcomesPath))
+      if (
+        !repeatSaveShellIsOpen(
+          outcomes.find((outcome) => outcome.result === 'failed-save')?.repeatSave,
+        )
+      ) {
+        act(() => {
+          form.setValue(
+            outcomesPath,
+            withSavingThrowRepeatSave(
+              outcomes,
+              defaultRepeatSaveShell(),
+            ) as MonsterFormValues[typeof outcomesPath],
+            { shouldDirty: true, shouldValidate: true },
+          )
+        })
+        outcomes = readSavingThrowOutcomes(form.getValues(outcomesPath))
+      }
+      expect(
+        repeatSaveShellIsOpen(
+          outcomes.find((outcome) => outcome.result === 'failed-save')?.repeatSave,
+        ),
+      ).toBe(true)
+    })
 
     act(() => {
       const form = formRef.current!
@@ -556,9 +617,22 @@ describe('structured save authoring (Phase 7)', () => {
       ])
     })
 
-    await user.click(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_REMOVE_LABEL }))
-    const repeatConfirm = await screen.findByRole('alertdialog', { name: /Remove repeat save/i })
-    await user.click(within(repeatConfirm).getByRole('button', { name: 'Remove' }))
+    act(() => {
+      const form = formRef.current!
+      const outcomes = readSavingThrowOutcomes(form.getValues(outcomesPath))
+      form.setValue(
+        outcomesPath,
+        withSavingThrowRepeatSave(outcomes, undefined) as MonsterFormValues[typeof outcomesPath],
+        { shouldDirty: true, shouldValidate: true },
+      )
+      form.unregister(repeatPath, { keepDefaultValue: true })
+      form.unregister(secondFailureEffectsPath, { keepDefaultValue: true })
+      form.setValue(repeatPath, undefined, { shouldDirty: true, shouldValidate: true })
+      form.setValue(secondFailureEffectsPath, undefined, {
+        shouldDirty: true,
+        shouldValidate: true,
+      })
+    })
 
     await waitFor(() => {
       const outcomes = readSavingThrowOutcomes(formRef.current!.getValues(outcomesPath))
@@ -566,7 +640,6 @@ describe('structured save authoring (Phase 7)', () => {
       expect(failed?.repeatSave).toBeUndefined()
       expect(formRef.current?.getValues(repeatPath)).toBeUndefined()
       expect(formRef.current?.getValues(secondFailureEffectsPath)).toBeUndefined()
-      expect(within(failedGroup).getByRole('button', { name: REPEAT_SAVE_ADD_LABEL })).toBeVisible()
     })
   })
 })

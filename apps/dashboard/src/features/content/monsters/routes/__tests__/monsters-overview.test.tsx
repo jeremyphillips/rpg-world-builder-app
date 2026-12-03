@@ -6,6 +6,11 @@ import { renderWithProviders } from '@/test/render'
 
 vi.mock('../../hooks/use-monsters', () => ({
   useMonsters: vi.fn(() => ({ data: [], isPending: false, isError: false })),
+  useMonstersListResult: vi.fn(() => ({
+    data: { items: [], overlayFailures: [] },
+    isPending: false,
+    isError: false,
+  })),
 }))
 
 vi.mock('@/features/campaign', () => ({

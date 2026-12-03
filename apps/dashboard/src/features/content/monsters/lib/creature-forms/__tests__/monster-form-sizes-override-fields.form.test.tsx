@@ -80,7 +80,6 @@ describe('monsterFormSizesOverrideGroup form behavior', () => {
       />,
     )
 
-    await user.click(screen.getByRole('button', { name: 'Override Sizes' }))
     expect(
       screen.getByRole('checkbox', {
         name: 'Large',
@@ -100,7 +99,6 @@ describe('monsterFormSizesOverrideGroup form behavior', () => {
       />,
     )
 
-    await user.click(screen.getByRole('button', { name: 'Override Sizes' }))
     await user.click(screen.getByRole('button', { name: 'Use base sizes' }))
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Override Sizes' })).toBeInTheDocument()

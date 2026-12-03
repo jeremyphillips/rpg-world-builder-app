@@ -57,8 +57,8 @@ describe('monsterActionRowDisplayTitles', () => {
         ['named', 'Attack'],
         ['first', 'Unnamed Action'],
         ['special', 'Special Ability 2'],
-        ['empty-special', 'Unnamed Action'],
-        ['second', 'Unnamed Action'],
+        ['empty-special', 'Unnamed Action 2'],
+        ['second', 'Unnamed Action 3'],
       ]),
     )
   })

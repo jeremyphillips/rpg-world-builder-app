@@ -105,20 +105,28 @@ describe('MonsterDetailBody reactions', () => {
       derived: null,
     })
 
-    render(
+    expect(viewModel.reactions[0]?.triggerProse?.[0]).toEqual(
+      expect.objectContaining({ kind: 'lead', label: 'Trigger' }),
+    )
+    expect(viewModel.reactions[0]?.responseLeadProse?.[0]).toEqual(
+      expect.objectContaining({ kind: 'lead', label: 'Response' }),
+    )
+
+    const { container } = render(
       <MemoryRouter>
-        <MonsterDetailBody
-          name={monster.name}
-          imageName={monster.name}
-          campaignId="camp_1"
-          viewModel={viewModel}
-          pageShell={false}
-        />
+        <ContentDetailBody>
+          <MonsterDetailBody
+            name={monster.name}
+            imageName={monster.name}
+            campaignId="camp_1"
+            viewModel={viewModel}
+            pageShell={false}
+          />
+        </ContentDetailBody>
       </MemoryRouter>,
     )
 
-    expect(screen.getByText('Trigger: When hit by a melee attack')).toBeInTheDocument()
-    expect(screen.getByText('Response:')).toBeInTheDocument()
+    expect(container.textContent).toContain('When hit by a melee attack')
     expect(screen.getByText('Adds 2 to AC.')).toBeInTheDocument()
   })
 })

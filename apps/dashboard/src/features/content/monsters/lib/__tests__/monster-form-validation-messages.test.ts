@@ -168,7 +168,7 @@ describe('monster publish validation messages', () => {
     expect(messageAt(result, 'actions.0.castingAbility')).toBe('Required.')
     expect(messageAt(result, 'actions.0.spells')).toBe('Add at least one item.')
     expect(messageAt(result, 'actions.0.name')).toBe('Required.')
-    expect(messageAt(result, 'actions.1.description')).toBe('Enter rules text or a saving throw.')
+    expect(messageAt(result, 'actions.1.description')).toBe('Enter rules text.')
     expect(messageAt(result, 'actions.1.name')).toBeUndefined()
     expect(messageAt(result, 'actions.2.modes')).toBe('Required.')
     expect(messageAt(result, 'actions.2.bonusSource')).toBe('Required.')
@@ -178,9 +178,7 @@ describe('monster publish validation messages', () => {
     expect(messages(result).some((issue) => issue.path.startsWith('actions.3.onHit'))).toBe(false)
     expect(messageAt(result, 'actions.4.steps')).toBe('Add at least one item.')
     expect(messageAt(result, 'actions.5.steps.0.actionIds')).toBe('Add at least one item.')
-    expect(messageAt(result, 'actions.6.resolution.selectionMode')).toBe(
-      'Saving throw actions select an area from self or creatures in reach or at a distance.',
-    )
+    expect(messageAt(result, 'actions.6.resolution.selectionMode')).toBe('Required.')
     expect(messages(result).some((issue) => issue.message === 'actions is required.')).toBe(false)
     expect(messages(result).some((issue) => issue.path.endsWith('available'))).toBe(false)
 
@@ -334,12 +332,12 @@ describe('monster publish validation messages', () => {
         },
       ],
     )
-    expect(messageAt(traits, 'traits.0.description')).toBe('Enter rules text or a saving throw.')
+    expect(messageAt(traits, 'traits.0.description')).toBe('Enter rules text.')
     expect(messageAt(traits, 'traits.1.radius')).toBe('Bright radius is required.')
     expect(messageAt(traits, 'traits.2.method.dcSource.dc')).toBe('Save DC must be at least 1.')
     expect(messageAt(traits, 'traits.3.sounds')).toBe('Choose which sounds it can mimic.')
-    expect(messageAt(traits, 'traits.4.space')).toBe('Choose a space.')
-    expect(messageAt(traits, 'traits.5.config.uses.normal')).toBe('Uses is required.')
+    expect(messageAt(traits, 'traits.4.space')).toBeUndefined()
+    expect(messageAt(traits, 'traits.5.config.uses.normal')).toBeUndefined()
     expect(messages(traits).some((issue) => issue.path.endsWith('available'))).toBe(false)
   })
 

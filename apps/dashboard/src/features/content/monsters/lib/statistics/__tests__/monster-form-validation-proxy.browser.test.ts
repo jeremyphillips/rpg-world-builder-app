@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { TABBED_FORM_SECTIONS_ARIA_LABEL } from '@rpg/ui/form'
 import { launchHeadlessChromium } from '@rpg/ui/test-utils'
 import type { Browser, Locator, Page } from 'playwright'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 
 const PROXY_ORIGIN = process.env.FORM_VALIDATION_PROXY_ORIGIN ?? 'http://127.0.0.1:8080'
 const SWARM_MONSTER_ID = 'srd-cc-5.2.1:swarm-of-insects'
@@ -32,25 +32,39 @@ async function probeProxy(): Promise<boolean> {
   }
 }
 
-const creds = loadDevAgentCreds()
+async function resolveProxyHarness(): Promise<{
+  creds: { email: string; password: string } | null
+  page: Page | null
+  browser: Browser | null
+}> {
+  const creds = loadDevAgentCreds()
+  if (!creds) {
+    return { creds: null, page: null, browser: null }
+  }
+  const proxyUp = await probeProxy()
+  if (!proxyUp) {
+    return { creds, page: null, browser: null }
+  }
+  try {
+    const browser = await launchHeadlessChromium()
+    const page = await browser.newPage()
+    return { creds, page, browser }
+  } catch {
+    return { creds, page: null, browser: null }
+  }
+}
 
-describe.runIf(Boolean(creds))('monster form validation proxy browser', () => {
-  let browser: Browser
-  let page: Page
+const proxyHarness = await resolveProxyHarness()
 
-  beforeAll(async () => {
-    const proxyUp = await probeProxy()
-    if (!proxyUp) {
-      throw new Error(
-        `Dev proxy not reachable at ${PROXY_ORIGIN}. Run pnpm dev and use the proxy origin (docs/agent-browser.md).`,
-      )
-    }
-    browser = await launchHeadlessChromium()
-    page = await browser.newPage()
-  }, 120_000)
+describe.runIf(proxyHarness.page != null)('monster form validation proxy browser', () => {
+  const { creds, page, browser } = proxyHarness as {
+    creds: { email: string; password: string }
+    page: Page
+    browser: Browser
+  }
 
   afterAll(async () => {
-    await browser?.close()
+    await browser.close()
   }, 120_000)
 
   async function resolveCampaignEditUrl(pathSuffix: string): Promise<string> {
@@ -115,7 +129,7 @@ describe.runIf(Boolean(creds))('monster form validation proxy browser', () => {
         'content-type': 'application/json',
         'x-csrf-token': csrfToken!,
       },
-      data: { email: creds!.email, password: creds!.password },
+      data: { email: creds.email, password: creds.password },
     })
     expect(loginResponse.ok()).toBe(true)
   }

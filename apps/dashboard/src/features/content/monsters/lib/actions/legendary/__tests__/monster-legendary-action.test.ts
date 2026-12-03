@@ -1,13 +1,17 @@
 import { isButtonDropdownLeafItem } from '@rpg/ui'
 import { describe, expect, it } from 'vitest'
-import { formatSpellCastAtLevelName, getMonsterActionKindLabel } from '@rpg/contracts'
+import {
+  CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE,
+  CONTENT_CUSTOM_ACQUISITION_DESCRIPTION,
+  formatSpellCastAtLevelName,
+  getMonsterActionKindLabel,
+} from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 import {
   LEGENDARY_ACTION_CATEGORY_LABELS,
   LEGENDARY_CAST_SPELL_DESCRIPTION,
   LEGENDARY_CAST_SPELL_DISABLED_NOTE,
-  LEGENDARY_CUSTOM_DESCRIPTION,
   LEGENDARY_REFERENCE_DISABLED_NOTE,
   LEGENDARY_SPELLCASTING_DESCRIPTION,
   LEGENDARY_SPELLCASTING_DISABLED_NOTE,
@@ -57,7 +61,7 @@ describe('legendary action acquisition', () => {
       ['existing', 'Use Spellcasting', LEGENDARY_SPELLCASTING_DESCRIPTION],
       ['new', 'Cast a spell', LEGENDARY_CAST_SPELL_DESCRIPTION],
       ['new', 'Saving throw', MONSTER_ACQUISITION_SAVE_DESCRIPTION],
-      ['new', 'Custom ability', LEGENDARY_CUSTOM_DESCRIPTION],
+      ['new', CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE, CONTENT_CUSTOM_ACQUISITION_DESCRIPTION],
     ])
     expect(items.find((item) => item.id === 'legendary:reference')?.disabledReason).toBe(
       LEGENDARY_REFERENCE_DISABLED_NOTE,

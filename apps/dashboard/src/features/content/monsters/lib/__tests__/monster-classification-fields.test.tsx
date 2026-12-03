@@ -68,12 +68,12 @@ describe('monster classification authoring', () => {
     expect(
       screen.queryByRole('combobox', { name: /class classifications/i }),
     ).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Add creature families' }))
+    await user.click(screen.getByRole('button', { name: 'Add families' }))
     expect(screen.getByRole('combobox', { name: /creature famil/i })).toBeInTheDocument()
     expect(
       screen.queryByRole('combobox', { name: /class classifications/i }),
     ).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Add class classifications' }))
+    await user.click(screen.getByRole('button', { name: 'Add classifications' }))
     expect(screen.getByRole('combobox', { name: /class classifications/i })).toBeInTheDocument()
   })
 

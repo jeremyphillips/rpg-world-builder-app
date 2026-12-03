@@ -32,5 +32,23 @@ export function monsterActionRowDisplayTitles(
     })
     titles.set(row.id, resolution.displayTitle)
   })
-  return titles
+  return disambiguateMonsterActionRowTitles(titles)
+}
+
+function disambiguateMonsterActionRowTitles(titles: Map<string, string>): Map<string, string> {
+  const idsByTitle = new Map<string, string[]>()
+  for (const [id, title] of titles) {
+    const bucket = idsByTitle.get(title) ?? []
+    bucket.push(id)
+    idsByTitle.set(title, bucket)
+  }
+  const result = new Map(titles)
+  for (const [title, ids] of idsByTitle) {
+    if (ids.length < 2) continue
+    ids.forEach((id, index) => {
+      if (index === 0) return
+      result.set(id, `${title} ${index + 1}`)
+    })
+  }
+  return result
 }

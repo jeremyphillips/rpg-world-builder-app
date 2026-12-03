@@ -135,7 +135,7 @@ describe('monster system overlay intent integration', () => {
 
     expect(loaded.entity.seedRowIdsByPath?.traits).not.toContain(HOMEBREW_TRAIT_ID)
     expect(payload[SYSTEM_OVERLAY_INTENT_FIELD]).toEqual({
-      collections: { traits: { reset: true } },
+      collections: { traits: { removedIds: [HOMEBREW_TRAIT_ID] } },
     })
   })
 

@@ -101,8 +101,7 @@ describe('useMonsterActionSections', () => {
             kind: 'attack',
             name: 'Arcane Burst',
             bonusSource: {
-              kind: 'spellcasting',
-              castingAbility: { kind: 'shared', entryId: 'spellcasting' },
+              reference: { kind: 'shared', entryId: 'spellcasting' },
             },
           },
         ] as MonsterFormValues['bonusActions'],

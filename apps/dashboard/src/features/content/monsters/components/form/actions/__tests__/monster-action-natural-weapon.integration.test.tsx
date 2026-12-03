@@ -119,7 +119,7 @@ describe('attack default ownership', () => {
       expect(screen.getByLabelText('Number of dice')).toBeInTheDocument()
     })
     expect(formRef.current!.getValues().actions[0]).toMatchObject({
-      damage: { dice: { count: undefined, faces: undefined } },
+      damage: undefined,
     })
     expect(
       (formRef.current!.getValues().actions[0] as { reach?: unknown } | undefined)?.reach,
@@ -135,7 +135,7 @@ describe('attack default ownership', () => {
     act(() => formRef.current!.reset())
     await waitFor(() => {
       expect(formRef.current!.getValues().actions[0]).toMatchObject({
-        damage: { dice: { count: undefined, faces: undefined } },
+        damage: undefined,
       })
     })
     expect(

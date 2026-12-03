@@ -70,7 +70,7 @@ describe('monster forms validation claims', () => {
         ],
       },
       expected: [
-        { path: 'forms.trueForm.name', targetRole: 'slotOwner' },
+        { path: 'forms.trueForm.name', targetRole: undefined },
         { path: 'forms.definedForms.0.name', targetRole: 'control' },
         { path: 'forms.definedForms.1.name', targetRole: 'control' },
       ],

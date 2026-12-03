@@ -70,7 +70,7 @@ describe('attack summary investigation (authored attack guards)', () => {
     expect(profileStatus(formWithAction(authoredAttack()))).toBe('unavailable')
   })
 
-  it('fails when ability branch lacks proficient boolean on the raw resolver', () => {
+  it('resolves when ability branch includes proficient true on the raw resolver', () => {
     expect(
       resolveMonsterActionAttackProfile({
         action: {
@@ -87,7 +87,7 @@ describe('attack summary investigation (authored attack guards)', () => {
         proficiencyBonus: 2,
         magicPropertyProvider: () => undefined,
       }).status,
-    ).toBe('unavailable')
+    ).toBe('resolved')
   })
 
   it('resolves when ability branch is complete including proficient false', () => {
