@@ -80,6 +80,34 @@ Action spell editors compose the UX tree directly; spell **frequency** and
 | [`use-monster-forms-lifecycle.tsx`](./hooks/use-monster-forms-lifecycle.tsx)                                                                                                       | [`hooks/__tests__/use-monster-forms-lifecycle.test.tsx`](./hooks/__tests__/use-monster-forms-lifecycle.test.tsx) | —                                                                                                                                                                   |
 | [`monster-forms-lifecycle-provider.tsx`](./hooks/monster-forms-lifecycle-provider.tsx), [`use-monster-forms-lifecycle-context.ts`](./hooks/use-monster-forms-lifecycle-context.ts) | —                                                                                                                | forms editor / true-form designation tests mount `MonsterFormsLifecycleProvider`; context guard is a thin `useContext` throw                                        |
 
+### Suite regression
+
+Run from `apps/dashboard`:
+
+```bash
+pnpm exec vitest run --bail=0 --config vitest.node.config.ts src/features/content/monsters
+pnpm exec vitest run --bail=0 --config vitest.jsdom.config.ts src/features/content/monsters
+```
+
+**Proxy browser** (node project): [`lib/statistics/__tests__/monster-form-validation-proxy.browser.test.ts`](./lib/statistics/__tests__/monster-form-validation-proxy.browser.test.ts) runs only with `pnpm dev` on `:8080` and root `.env.local` (`DEV_AGENT_*`); otherwise those two tests are skipped. See [agent-browser.md](../../../../../docs/agent-browser.md#monster-route-validation-proxy-browser).
+
+**Stale paths** after directory moves (expect no hits):
+
+```bash
+rg 'monsters/lib/forms/' apps/dashboard packages tools docs
+rg 'monsters/lib/actions/validation/' apps/dashboard packages tools docs
+```
+
+**Monster path guards** (repo root):
+
+```bash
+pnpm --filter @rpg/dashboard exec vitest run --bail=0 \
+  src/test/trait-eslint-guard.test.ts \
+  src/test/monster-acquisition-eslint-guard.test.ts
+```
+
+Verification companions live under nested `__tests__/` / `__stories__/` per [verification-artifacts.md](../../../../../docs/verification-artifacts.md).
+
 ## Form slots
 
 Registration (`kind: 'slot'` objects) stays in `lib/**`. Identities and the
