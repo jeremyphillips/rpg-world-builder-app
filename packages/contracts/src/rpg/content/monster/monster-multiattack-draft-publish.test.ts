@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { createMonsterDraftInputSchema, createMonsterInputSchema } from '../monster'
-import { multiattackValidationMessages } from './action/multiattack-validation-messages'
+import { multiattackValidationMessages } from './action/multiattack/multiattack-validation-messages'
 import { BITE_ACTION, issueMessages, MONSTER_TEST_BODY } from './test-fixtures'
 
 const HOLY_BURST = {

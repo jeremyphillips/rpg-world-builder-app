@@ -1,4 +1,4 @@
-import { intrinsicActionSchemasByKind } from '../monster/action/schema-helpers'
+import { intrinsicActionSchemasByKind } from '../monster/action/schemas/schema-helpers'
 
 const naturalWeaponPresetFields = {
   form: true,

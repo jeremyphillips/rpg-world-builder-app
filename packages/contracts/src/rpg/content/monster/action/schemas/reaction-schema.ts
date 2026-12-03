@@ -8,7 +8,7 @@ import {
   monsterReactionSchema as monsterReactionSchemaBase,
   type publishedParrySchema,
   type publishedReactionReferenceSchema,
-} from './section-tuples'
+} from '../section-tuples'
 
 export const monsterReactionSchema =
   monsterReactionSchemaBase as unknown as z.ZodType<MonsterReaction>

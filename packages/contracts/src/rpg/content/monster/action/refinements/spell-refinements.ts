@@ -1,22 +1,22 @@
 import { type z } from 'zod'
 
-import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
+import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refinement-issue'
 import {
   monsterActionSectionRowPath,
   monsterActionSectionRows,
   type MonsterActionSectionBody,
-} from '../action-section-access'
-import { MONSTER_ACTION_SECTIONS, type MonsterActionSection } from '../action-sections'
+} from '../../action-section-access'
+import { MONSTER_ACTION_SECTIONS, type MonsterActionSection } from '../../action-sections'
 import {
   refinePrimarySpellcastingDuplicate,
   refinePrimarySpellcastingProfileRow,
   refineReservedSpellcastingName,
-} from '../primary-spellcasting-profile'
+} from '../../primary-spellcasting-profile'
 import {
   findSpellCastingSource,
   isPrimarySpellcastingAction,
   listDirectSpellCastingSources,
-} from '../spell-casting-source'
+} from '../../spell-casting-source'
 
 type SpellEntryLike = {
   id: string

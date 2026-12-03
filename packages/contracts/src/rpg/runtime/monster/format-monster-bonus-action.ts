@@ -2,7 +2,7 @@ import type { BonusTeleportPassenger } from '../../content/monster/action/index'
 import {
   BONUS_STANDARD_ACTION_IDS,
   type BonusActionCombination,
-} from '../../content/monster/bonus-standard-actions'
+} from '../../content/monster/action/schemas/bonus-standard-actions'
 import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/format-target-composition'
 import { joinNaturalList } from '../../primitives/prose'
 import { getActionVocabularyEntry } from '../../vocab/action/action-vocabulary'

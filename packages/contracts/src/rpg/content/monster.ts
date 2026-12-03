@@ -86,7 +86,7 @@ import {
   collectRepeatabilityViolations,
   LEGENDARY_REFERENCE_ATTACK_CHOICE_MESSAGE,
 } from './monster/action'
-import { refinePublishedMultiattack } from './monster/action/multiattack-refinements'
+import { refinePublishedMultiattack } from './monster/action/multiattack/multiattack-refinements'
 import { findSpellCastingSource } from './monster/spell-casting-source'
 import { saveContentTraitDraftSchema, saveContentTraitSchema } from './lib/grants/grants'
 import { refineContentTraitSave } from './lib/grants/save-content-trait-refinements'
@@ -102,7 +102,7 @@ import {
   monsterFormsSchema,
   refineMonsterFormIdentity,
 } from './monster/forms'
-import { shapeShiftRows } from './monster/action/action-removal-plan'
+import { shapeShiftRows } from './monster/action/references/action-removal-plan'
 import { refineMonsterFormAvailability } from './monster/form-availability'
 import { monsterLairDraftSchema, monsterLairSchema } from './monster/lair-schema'
 import { refineMonsterLair } from './monster/lair-refinements'
@@ -139,11 +139,11 @@ export {
   LEAP_MOVEMENT_DEFAULT,
   LEAP_MOVEMENT_MAX,
   TELEPORT_WITHIN_DEFAULT,
-} from './monster/bonus-standard-actions'
+} from './monster/action/schemas/bonus-standard-actions'
 export type {
   BonusActionCombination,
   BonusStandardActionId,
-} from './monster/bonus-standard-actions'
+} from './monster/action/schemas/bonus-standard-actions'
 export type {
   MonsterAction,
   MonsterActionDraft,

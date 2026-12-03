@@ -8,7 +8,7 @@ import {
   mergeCreatureTraitTemplateConfig,
   readCreatureTraitTemplateConfig,
 } from '../../creature/traits/templates'
-import { monsterRichTextIsEmpty } from '../../monster/action/save-refinements'
+import { monsterRichTextIsEmpty } from '../../monster/action/refinements/save-refinements'
 import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
 import { resolveGrantTraitDisplayName } from './resolve-grant-display-name'
 import { FacingDocument } from '../../../primitives/facing/facing-document'

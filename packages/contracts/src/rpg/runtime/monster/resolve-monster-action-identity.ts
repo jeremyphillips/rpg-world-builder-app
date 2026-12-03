@@ -9,7 +9,7 @@ import {
 import {
   monsterActionAuthoring,
   type MonsterActionNameAuthority,
-} from '../../content/monster/monster-action-authoring'
+} from '../../content/monster/action/authoring/action-authoring'
 import type { CreatureEquipmentCatalog } from '../creature/equipment'
 import type { EquipmentInstance } from '../../content/equipment/instance/instance'
 import type { MagicPropertyDefinitionProvider } from '../../content/equipment/instance/magic-property'

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { resolutionTargetRequirementsSchema } from '../../lib/resolution/target-requirements'
+import { resolutionTargetRequirementsSchema } from '../../../lib/resolution/target-requirements'
 
 export type MonsterActionMode = 'published' | 'draft'
 
@@ -38,7 +38,7 @@ export {
   type MultiattackDraftStep,
   type MultiattackReplacement,
   type MultiattackAlternative,
-} from './multiattack-schemas'
+} from '../multiattack/multiattack-schemas'
 
 export const positiveWholeFeetSchema = z.number().int().min(1)
 

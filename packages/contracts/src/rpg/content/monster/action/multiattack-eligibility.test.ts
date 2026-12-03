@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { MONSTER_ACTION_ATTACK_KINDS } from '../../../runtime/monster/resolve-monster-action-attack-profile'
-import { multiattackEligibilityKinds } from './multiattack-eligibility'
+import { multiattackEligibilityKinds } from './multiattack/multiattack-eligibility'
 
 /**
  * Attack-roll resolution (`MONSTER_ACTION_ATTACK_KINDS`) and multiattack

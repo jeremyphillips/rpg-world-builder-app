@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { type z } from 'zod'
 
-import { multiattackValidationMessages } from './multiattack-validation-messages'
-import { refinePublishedMultiattack } from './multiattack-refinements'
+import { multiattackValidationMessages } from './multiattack/multiattack-validation-messages'
+import { refinePublishedMultiattack } from './multiattack/multiattack-refinements'
 
 function collectIssues(
   action: Record<string, unknown>,

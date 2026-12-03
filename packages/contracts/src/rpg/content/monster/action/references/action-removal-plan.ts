@@ -1,4 +1,4 @@
-import type { MonsterActionSection } from '../action-sections'
+import type { MonsterActionSection } from '../../action-sections'
 import { stripReferencedActionId, type ReferencedActionRow } from './action-references'
 
 export type MonsterActionPlanBody<T extends ReferencedActionRow> = {

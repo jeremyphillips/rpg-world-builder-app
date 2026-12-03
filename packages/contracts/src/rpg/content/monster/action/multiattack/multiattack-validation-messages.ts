@@ -1,4 +1,4 @@
-import { defineMessage } from '../../../../validation/define-message'
+import { defineMessage } from '../../../../../validation/define-message'
 
 export const multiattackValidationMessages = {
   addAttackGroup: defineMessage(

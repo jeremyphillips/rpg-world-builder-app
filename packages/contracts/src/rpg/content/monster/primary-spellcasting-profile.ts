@@ -2,7 +2,7 @@ import type { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
 import type { MonsterActionSection } from './action-sections'
-import { monsterActionOccurrenceMessages } from './action/monster-action-occurrence-messages'
+import { monsterActionOccurrenceMessages } from './action/authoring/action-occurrence-messages'
 import {
   isPrimarySpellcastingAction,
   MONSTER_SPELLCASTING_ACTION_NAME,

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { overlayAtomic } from '../../lib/system-overlay/annotate'
-import { overlayOrderedList, overlaySlugList } from '../../lib/system-overlay/overlay-presets'
+import { overlayAtomic } from '../../../lib/system-overlay/annotate'
+import { overlayOrderedList, overlaySlugList } from '../../../lib/system-overlay/overlay-presets'
 
 const multiattackReplacementChoiceSchema = z.object({
   actionId: z.string().min(1),

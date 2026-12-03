@@ -1,4 +1,4 @@
-import type { MonsterActionKind } from '../../vocab/monster-action-kind'
+import type { MonsterActionKind } from '../../../../vocab/monster-action-kind'
 
 export type MonsterActionNameAuthority = 'derived' | 'authored'
 export type MonsterActionDescriptionAuthority = 'generated' | 'authored'

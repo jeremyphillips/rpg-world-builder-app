@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { monsterActionOccurrenceMessages } from './action/monster-action-occurrence-messages'
+import { monsterActionOccurrenceMessages } from './action/authoring/action-occurrence-messages'
 import { PRIMARY_SPELLCASTING_SECTION_MESSAGE } from './spell-casting-source'
 import { createMonsterDraftInputSchema, createMonsterInputSchema } from '../monster'
 import { MONSTER_TEST_BODY } from './test-fixtures'

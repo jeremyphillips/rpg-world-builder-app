@@ -1,14 +1,14 @@
-import type { ActionPresetId } from '../../action/action-presets'
-import { getPresetFamily } from '../../preset-family/mechanical-definition-registry'
-import { isPrimarySpellcastingAction } from '../spell-casting-source'
-import { monsterActionOccurrenceMessages } from './monster-action-occurrence-messages'
+import type { ActionPresetId } from '../../../action/action-presets'
+import { getPresetFamily } from '../../../preset-family/mechanical-definition-registry'
+import { isPrimarySpellcastingAction } from '../../spell-casting-source'
+import { monsterActionOccurrenceMessages } from './action-occurrence-messages'
 import {
   monsterActionSectionRowPath,
   monsterActionSectionRows,
   type MonsterActionSectionBody,
-} from '../action-section-access'
-import type { MonsterActionSection } from '../action-sections'
-import { MONSTER_ACTION_SECTIONS } from '../action-sections'
+} from '../../action-section-access'
+import type { MonsterActionSection } from '../../action-sections'
+import { MONSTER_ACTION_SECTIONS } from '../../action-sections'
 export const MONSTER_SINGLETON_KINDS = {
   actions: ['multiattack'] as const,
   bonusActions: ['leap', 'teleport', 'take-actions'] as const,

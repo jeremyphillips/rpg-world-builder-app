@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import { MONSTER_ACTION_KINDS } from '../../vocab/monster-action-kind'
-import { monsterActionAuthoring, type MonsterActionAuthoring } from './monster-action-authoring'
+import {
+  monsterActionAuthoring,
+  type MonsterActionAuthoring,
+} from './action/authoring/action-authoring'
 
 const DERIVED_VOCABULARY: MonsterActionAuthoring = {
   name: 'derived',

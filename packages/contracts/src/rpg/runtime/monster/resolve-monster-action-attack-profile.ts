@@ -38,14 +38,14 @@ import {
 } from '../creature/weapon-attack'
 import { unavailableField, type DerivedField, type DerivedFieldReason } from './derived-field'
 import { resolveMonsterActionIdentity } from './resolve-monster-action-identity'
-import { isMonsterActionAttackKind } from '../../content/monster/action/attack-roll-kinds'
+import { isMonsterActionAttackKind } from '../../content/monster/action/schemas/attack-roll-kinds'
 
 export {
   isMonsterActionAttackKind,
   MONSTER_ACTION_ATTACK_KINDS,
   MONSTER_ACTION_ATTACK_KIND_SET,
   type MonsterActionAttackKind,
-} from '../../content/monster/action/attack-roll-kinds'
+} from '../../content/monster/action/schemas/attack-roll-kinds'
 
 export type MonsterActionAttackRoll = {
   expression: string

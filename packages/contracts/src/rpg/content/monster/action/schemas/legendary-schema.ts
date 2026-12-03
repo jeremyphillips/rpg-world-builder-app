@@ -1,11 +1,11 @@
 import { z } from 'zod'
 
-import { overlayRestoreIdRows } from '../../lib/system-overlay/overlay-presets'
+import { overlayRestoreIdRows } from '../../../lib/system-overlay/overlay-presets'
 import {
   contextualCountDraftSchema,
   contextualCountSchema,
-} from '../../../primitives/contextual-count'
-import { monsterLegendaryActionDraftSchema, monsterLegendaryActionSchema } from './section-tuples'
+} from '../../../../primitives/contextual-count'
+import { monsterLegendaryActionDraftSchema, monsterLegendaryActionSchema } from '../section-tuples'
 
 export { monsterLegendaryActionSchema, monsterLegendaryActionDraftSchema }
 

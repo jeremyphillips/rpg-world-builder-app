@@ -11,7 +11,7 @@ import {
   monsterActionSchema,
 } from '../../monster'
 import { MONSTER_TEST_INPUT } from '../../monster/test-fixtures'
-import { SPECIAL_ACTION_RULES_TEXT_MESSAGE } from '../../monster/action/save-refinements'
+import { SPECIAL_ACTION_RULES_TEXT_MESSAGE } from '../../monster/action/refinements/save-refinements'
 import { CONTENT_TRAIT_KINDS, contentTraitKindSchema } from '../grants/grants'
 import {
   HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE,

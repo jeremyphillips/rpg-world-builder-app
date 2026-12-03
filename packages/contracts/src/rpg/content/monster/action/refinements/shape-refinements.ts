@@ -1,13 +1,16 @@
 import { type z } from 'zod'
 
-import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import { monsterActionAuthoring } from '../monster-action-authoring'
+import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refinement-issue'
+import { monsterActionAuthoring } from '../authoring/action-authoring'
 import { refineActionIdentityFields } from './action-identity-refinements'
-import type { MonsterAction, MonsterActionDraft } from './actions-schema'
-import type { MonsterBonusAction, MonsterBonusActionDraft } from './bonus-schema'
-import type { MonsterLegendaryAction, MonsterLegendaryActionDraft } from './legendary-schema'
-import type { MonsterReaction, MonsterReactionDraft } from './reaction-schema'
-import { refineSaveHostConstraints } from '../../lib/resolution/save-host-constraints'
+import type { MonsterAction, MonsterActionDraft } from '../schemas/actions-schema'
+import type { MonsterBonusAction, MonsterBonusActionDraft } from '../schemas/bonus-schema'
+import type {
+  MonsterLegendaryAction,
+  MonsterLegendaryActionDraft,
+} from '../schemas/legendary-schema'
+import type { MonsterReaction, MonsterReactionDraft } from '../schemas/reaction-schema'
+import { refineSaveHostConstraints } from '../../../lib/resolution/save-host-constraints'
 import { monsterRichTextIsEmpty, SPECIAL_ACTION_RULES_TEXT_MESSAGE } from './save-refinements'
 
 function refineNaturalWeaponShape(

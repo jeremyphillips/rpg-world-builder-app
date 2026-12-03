@@ -9,7 +9,7 @@ import {
   type MultiattackAlternative,
   type MultiattackPublishedStep,
   type MultiattackReplacement,
-} from '../../content/monster/action/multiattack-schemas'
+} from '../../content/monster/action/multiattack/multiattack-schemas'
 import { formatSpellCastAtLevelName } from '../../content/spell/format-spell-cast-level'
 import { formatCardinalWord, joinNaturalList } from '../../primitives/prose'
 import { MOVEMENT_ALLOWANCE_ENTRIES, type MovementAllowance } from '../../vocab/movement-allowance'

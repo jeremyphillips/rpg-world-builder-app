@@ -1,17 +1,17 @@
 import { z } from 'zod'
 
-import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import { overlaySlugList } from '../../lib/system-overlay/overlay-presets'
-import { limitedUseDraftSchema, limitedUseSchema } from '../../../primitives/limited-use'
-import { entryProvenanceField } from '../../../primitives/provenance'
-import { refineRequirementsForTargetKind } from '../../lib/resolution/target-requirements'
+import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refinement-issue'
+import { overlaySlugList } from '../../../lib/system-overlay/overlay-presets'
+import { limitedUseDraftSchema, limitedUseSchema } from '../../../../primitives/limited-use'
+import { entryProvenanceField } from '../../../../primitives/provenance'
+import { refineRequirementsForTargetKind } from '../../../lib/resolution/target-requirements'
 import {
   BONUS_ACTION_COMBINATIONS,
   BONUS_STANDARD_ACTION_IDS,
   LEAP_DISTANCE_EXCEEDS_MOVEMENT_MESSAGE,
   LEAP_DISTANCE_MAX,
   LEAP_MOVEMENT_MAX,
-} from '../bonus-standard-actions'
+} from './bonus-standard-actions'
 import { strict } from './schema-helpers'
 import {
   bonusTeleportPassengerSchema,

@@ -4,7 +4,7 @@ import {
   classifyMultiattackReplacementChoice,
   multiattackReplacementChoiceKey,
   siblingMultiattackReplacementChoiceKeys,
-} from './multiattack-replacement-choice-eligibility'
+} from './multiattack/multiattack-replacement-choice-eligibility'
 
 describe('multiattack replacement choice eligibility', () => {
   const werebearSteps = [{ count: 2, actionIds: ['handaxe', 'rend'] }]

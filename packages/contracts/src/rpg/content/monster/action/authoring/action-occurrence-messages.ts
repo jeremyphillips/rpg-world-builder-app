@@ -1,5 +1,5 @@
-import { defineMessage } from '../../../../validation/define-message'
-import { getMonsterActionKindLabel } from '../../../vocab/monster-action-kind'
+import { defineMessage } from '../../../../../validation/define-message'
+import { getMonsterActionKindLabel } from '../../../../vocab/monster-action-kind'
 
 // ---------------------------------------------------------------------------
 // Monster action occurrence / repeatability (tier 2).

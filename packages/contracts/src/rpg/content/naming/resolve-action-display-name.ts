@@ -5,7 +5,7 @@ import { resolveEquipmentInstanceSummary } from '../equipment/instance/resolve-e
 import {
   monsterActionAuthoring,
   type MonsterActionNameAuthority,
-} from '../monster/monster-action-authoring'
+} from '../monster/action/authoring/action-authoring'
 import { isPrimarySpellcastingAction } from '../monster/spell-casting-source'
 import {
   resolvedDisplayName,

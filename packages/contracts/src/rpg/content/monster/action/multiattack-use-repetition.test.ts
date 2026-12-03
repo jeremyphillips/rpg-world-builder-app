@@ -5,7 +5,7 @@ import {
   multiattackUseClauseRepetitionEligible,
   multiattackUseClauseRepetitionInvalid,
   multiattackUseClauseRepetitionRepairRequired,
-} from './multiattack-use-repetition'
+} from './multiattack/multiattack-use-repetition'
 
 describe('multiattackUseClauseRepetitionEligible', () => {
   it('allows repetition for non-spell actions', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import '../../content/mechanical-definition-registrations'
 import type { Equipment } from '../../content/equipment'
-import { monsterActionAuthoring } from '../../content/monster/monster-action-authoring'
+import { monsterActionAuthoring } from '../../content/monster/action/authoring/action-authoring'
 import {
   MONSTER_ACTION_UNRESOLVED_REFERENCE,
   resolveMonsterActionIdentity,

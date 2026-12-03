@@ -1,6 +1,6 @@
 import { type z } from 'zod'
 
-import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
+import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refinement-issue'
 import {
   isMultiattackAttackGroup,
   isMultiattackUseClause,
@@ -14,11 +14,11 @@ import { multiattackValidationMessages } from './multiattack-validation-messages
 import {
   MULTIATTACK_REFERENCE_SELF_MESSAGE,
   MULTIATTACK_SECTION_MESSAGE,
-} from './reference-messages'
+} from '../references/reference-messages'
 import { isMultiattackReplacementChoiceRedundant } from './multiattack-replacement-choice-eligibility'
 import { primaryAttackSlotTotal, targetedAttackSlotTotal } from './multiattack-replacement-budget'
 import { multiattackUseClauseRepetitionInvalid } from './multiattack-use-repetition'
-import { getMonsterActionKindLabel } from '../../../vocab/monster-action-kind'
+import { getMonsterActionKindLabel } from '../../../../vocab/monster-action-kind'
 
 export const MULTIATTACK_PUBLISH_NAME_MESSAGE =
   'This action must be named Multiattack. Choose Use Multiattack.'

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { formatFieldMessage } from '../../../../validation/define-message'
 
-import { monsterActionOccurrenceMessages } from './monster-action-occurrence-messages'
+import { monsterActionOccurrenceMessages } from './authoring/action-occurrence-messages'
 
 describe('monsterActionOccurrenceMessages', () => {
   it('assigns stable unique ids under validation.monsterActionOccurrence.*', () => {

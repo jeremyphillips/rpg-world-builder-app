@@ -7,7 +7,7 @@ import {
   primaryAttackSlotTotal,
   replacementCountMax,
   targetedAttackSlotTotal,
-} from './multiattack-replacement-budget'
+} from './multiattack/multiattack-replacement-budget'
 
 describe('multiattack replacement budget', () => {
   it('sums primary attack group counts only', () => {

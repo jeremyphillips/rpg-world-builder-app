@@ -1,4 +1,4 @@
-import { MONSTER_ACTION_ATTACK_KINDS } from './attack-roll-kinds'
+import { MONSTER_ACTION_ATTACK_KINDS } from '../schemas/attack-roll-kinds'
 
 const EXECUTABLE_ATTACK_KINDS = MONSTER_ACTION_ATTACK_KINDS
 

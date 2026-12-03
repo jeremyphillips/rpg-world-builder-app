@@ -1,8 +1,8 @@
 import {
   savingThrowResolutionDraftSchema,
   savingThrowResolutionSchema,
-} from '../../lib/resolution/schema'
-import type { MonsterActionMode } from './shared-fragments'
+} from '../../../lib/resolution/schema'
+import type { MonsterActionMode } from '../schemas/shared-fragments'
 
 export function saveResolutionSchema<M extends MonsterActionMode>(mode: M) {
   const published = savingThrowResolutionSchema

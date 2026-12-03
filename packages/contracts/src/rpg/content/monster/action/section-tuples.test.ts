@@ -9,7 +9,7 @@ import {
   monsterLegendaryActionSchema,
   monsterReactionSchema,
 } from './section-tuples'
-import type { MonsterAction } from './actions-schema'
+import type { MonsterAction } from './schemas/actions-schema'
 
 const EXPECTED_SECTION_KINDS = {
   actions: [

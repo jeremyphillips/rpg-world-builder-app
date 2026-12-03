@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { MONSTER_ACTION_KINDS } from '../../vocab/monster-action-kind'
-import { monsterActionUsageCapability } from './monster-action-authoring'
+import { monsterActionUsageCapability } from './action/authoring/action-authoring'
 
 describe('monsterActionUsageCapability', () => {
   it('gives every natural weapon and authored attack the same optional recharge', () => {

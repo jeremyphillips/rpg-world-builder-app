@@ -5,7 +5,7 @@ import {
   isMultiattackUseClause,
   multiattackDraftStepSchema,
   multiattackPositiveInt,
-} from './multiattack-schemas'
+} from './multiattack/multiattack-schemas'
 
 describe('multiattack step discrimination', () => {
   it('treats actionId-only rows as use clauses', () => {

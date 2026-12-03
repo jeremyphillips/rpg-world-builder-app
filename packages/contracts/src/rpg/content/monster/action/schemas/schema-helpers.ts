@@ -1,32 +1,32 @@
 import { z } from 'zod'
 
-import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import { overlayOrderedList, overlaySlugList } from '../../lib/system-overlay/overlay-presets'
+import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refinement-issue'
+import { overlayOrderedList, overlaySlugList } from '../../../lib/system-overlay/overlay-presets'
 import {
   attackOnHitDraftSchema,
   attackOnHitSchema,
-} from '../../../primitives/mechanics/attack-on-hit'
-import { limitedUseDraftSchema, limitedUseSchema } from '../../../primitives/limited-use'
-import { damageTypeIdSchema } from '../../../vocab/damage'
-import { movementAllowanceSchema } from '../../../vocab/movement-allowance'
-import { spellComponentIdSchema } from '../../../vocab/spell/components'
-import { reachFeetSchema } from '../../../vocab/attack/melee-reach'
-import { weaponModeSchema } from '../../../vocab/weapon'
-import { entryProvenanceField } from '../../../primitives/provenance'
+} from '../../../../primitives/mechanics/attack-on-hit'
+import { limitedUseDraftSchema, limitedUseSchema } from '../../../../primitives/limited-use'
+import { damageTypeIdSchema } from '../../../../vocab/damage'
+import { movementAllowanceSchema } from '../../../../vocab/movement-allowance'
+import { spellComponentIdSchema } from '../../../../vocab/spell/components'
+import { reachFeetSchema } from '../../../../vocab/attack/melee-reach'
+import { weaponModeSchema } from '../../../../vocab/weapon'
+import { entryProvenanceField } from '../../../../primitives/provenance'
 import {
   abilityCalculationPublishSchema,
   abilityCalculationDraftSchema,
   abilityReferenceSchema,
-} from '../../lib/ability-reference'
-import { naturalAttackFormSchema } from '../../../vocab/action/natural-attack-form'
-import { spellReferenceSchema } from '../../spell/spell-reference'
+} from '../../../lib/ability-reference'
+import { naturalAttackFormSchema } from '../../../../vocab/action/natural-attack-form'
+import { spellReferenceSchema } from '../../../spell/spell-reference'
 import {
   weaponDamageDraftSchema,
   weaponDamageSchema,
   weaponRangeSchema,
-} from '../../equipment/weapon-variant'
-import { shapeShiftEquipmentSchema } from '../../../vocab/shape-shift-equipment'
-import { PRIMARY_SPELLCASTING_PROFILE } from '../spell-casting-source'
+} from '../../../equipment/weapon-variant'
+import { shapeShiftEquipmentSchema } from '../../../../vocab/shape-shift-equipment'
+import { PRIMARY_SPELLCASTING_PROFILE } from '../../spell-casting-source'
 import {
   attackModes,
   multiattackAlternativeDraftSchema,
@@ -38,12 +38,12 @@ import {
   naturalWeaponPropertySchema,
   type MonsterActionMode,
 } from './shared-fragments'
-import { ACTION_REFERENCE_CHOOSE_FROM_ACTIONS } from './reference-messages'
+import { ACTION_REFERENCE_CHOOSE_FROM_ACTIONS } from '../references/reference-messages'
 import {
   monsterRichTextIsEmpty,
   saveResolutionSchema,
   SPECIAL_ACTION_RULES_TEXT_MESSAGE,
-} from './save-refinements'
+} from '../refinements/save-refinements'
 
 export function strict<T extends z.ZodType, M extends MonsterActionMode>(
   schema: T,
