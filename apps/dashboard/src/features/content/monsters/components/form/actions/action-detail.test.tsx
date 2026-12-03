@@ -9,7 +9,7 @@ import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 import { pickEquipment } from '@/test/fixtures/pick'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/use-embedded-master-detail-rows'
+import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/embedded/use-embedded-master-detail-rows'
 import { useMonsterActionSections } from '../../../hooks/use-monster-action-sections'
 import { MONSTER_ACTION_ITEM_NOUN } from '../../../lib/monster-form-labels'
 import type { MonsterActionDraftRow } from '../../../lib/actions/monster-action-presets'

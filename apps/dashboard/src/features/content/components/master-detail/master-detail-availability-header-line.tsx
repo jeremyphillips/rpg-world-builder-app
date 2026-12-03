@@ -1,7 +1,7 @@
 import { ActionIcon, Button, InlineInactiveStatus } from '@rpg/ui'
 
 import { CAMPAIGN_ACCESS_CHANGE_LABEL } from '../../lib/campaign-access/campaign-access-labels'
-import type { MasterDetailAvailabilityPresentation } from '../../lib/master-detail/master-detail-availability.types'
+import type { MasterDetailAvailabilityPresentation } from '../../lib/master-detail/collection-availability/master-detail-availability.types'
 
 export interface MasterDetailAvailabilityHeaderLineProps {
   availability: MasterDetailAvailabilityPresentation

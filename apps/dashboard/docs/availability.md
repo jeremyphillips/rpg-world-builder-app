@@ -156,7 +156,7 @@ Embedded editors combine optional `resolveRowReasons` on
 [`FormEmbeddedMasterDetailEditor`](../src/features/content/components/master-detail/form-embedded-master-detail-editor.tsx):
 
 1. `resolveRowReasons({ row, rowKey, index })` → `AvailabilityReason[]`
-2. [`resolveEmbeddedRowMeta`](../src/features/content/lib/master-detail/resolve-embedded-row-meta.ts) calls `combineAvailabilityReasons`
+2. [`resolveEmbeddedRowMeta`](../src/features/content/lib/master-detail/embedded/resolve-embedded-row-meta.ts) calls `combineAvailabilityReasons`
 3. Inactive badge on the rail; [`MasterDetailEditorPanel`](../src/features/content/components/master-detail/master-detail-editor-panel.tsx) renders `AvailabilityAlert` above the row form
 
 `AvailabilityReason` codes (`subclasses-disabled`, …) explain **rules-derived**
@@ -166,7 +166,8 @@ broad availability on nested content that supports per-row campaign access.
 ### Persisted campaign access (nested master-detail)
 
 Shared presentation lives under [`campaign-access/`](../src/features/content/lib/campaign-access/)
-and [`master-detail/`](../src/features/content/lib/master-detail/):
+and [`master-detail/`](../src/features/content/lib/master-detail/)
+(`collection-availability/` for Show/Hide rails, `embedded/` for FormEmbedded access adapters):
 
 | Piece                                                                       | Role                                                                                                                                                                                                                                                                                         |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

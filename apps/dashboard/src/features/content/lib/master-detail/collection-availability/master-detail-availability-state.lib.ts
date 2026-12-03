@@ -5,7 +5,7 @@ import {
   filterMasterDetailItems,
   resolveMasterDetailPinnedRowId,
 } from './master-detail-availability-filter.lib'
-import { resolveAdjacentIndex } from './master-detail-selection'
+import { resolveAdjacentIndex } from '../master-detail-selection'
 import type { MasterDetailAvailabilityPresentation } from './master-detail-availability.types'
 
 export type MasterDetailAvailabilityDerivedState<T extends MasterDetailAvailabilityPresentation> = {

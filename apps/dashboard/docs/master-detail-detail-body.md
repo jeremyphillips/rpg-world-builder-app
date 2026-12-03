@@ -5,6 +5,11 @@ actions, monster traits) share one detail-body composition path. The embedded
 row builder owns list identity, provenance, persistence, issue counts, and
 availability for editors with and without availability controls.
 
+Form-section depth for detail columns is floored in
+`lib/master-detail/detail-body/master-detail-detail-form-scope.tsx`; row-prefix
+wiring lives in the same folder (`use-master-detail-row-prefix.ts`,
+`master-detail-row-prefix.context.tsx`).
+
 ## Ownership
 
 | Region                               | Owner                                            | Notes                                                             |

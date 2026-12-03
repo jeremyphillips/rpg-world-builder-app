@@ -5,7 +5,7 @@ import {
   findEmbeddedMasterDetailRowByFieldId,
   type BuildEmbeddedMasterDetailRowsParams,
 } from './build-embedded-master-detail-rows'
-import { defineMasterDetailItemNoun } from './master-detail-item-noun'
+import { defineMasterDetailItemNoun } from '../master-detail-item-noun'
 
 import { buildEmbeddedMasterDetailListItem } from './build-embedded-master-detail-list-item'
 

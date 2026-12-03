@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { buildMasterDetailAvailabilityPresentation } from '../../../lib/master-detail/master-detail-availability.types'
+import { buildMasterDetailAvailabilityPresentation } from '../../../lib/master-detail/collection-availability/master-detail-availability.types'
 import { buildSubclassSelectedIdentity } from './subclass-master-detail.lib'
 
 describe('buildSubclassSelectedIdentity', () => {

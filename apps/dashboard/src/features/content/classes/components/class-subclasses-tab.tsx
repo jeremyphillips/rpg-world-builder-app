@@ -11,7 +11,7 @@ import { openCampaignAvailabilityDialog } from '../../lib/campaign-access/open-c
 import { NestedResourceMasterDetailEditor } from '../../components/master-detail/nested-resource-master-detail-editor'
 import { MasterDetailDeleteDialog } from '../../components/master-detail/master-detail-delete-dialog'
 import { masterDetailItemNounLabel } from '../../lib/master-detail/master-detail-constants'
-import { useMasterDetailCollectionAvailability } from '../../lib/master-detail/use-master-detail-collection-availability'
+import { useMasterDetailCollectionAvailability } from '../../lib/master-detail/collection-availability/use-master-detail-collection-availability'
 import { useClassSubclassesTabState, useSubclassTabSave } from '../hooks/use-class-subclasses-tab'
 import { useReportSubclassUnsavedEdits } from '../hooks/use-subclass-unsaved-edits'
 import { useSubclassDeleteFlow } from '../hooks/use-subclass-delete-flow'

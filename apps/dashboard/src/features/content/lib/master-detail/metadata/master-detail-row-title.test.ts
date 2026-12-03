@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveMonsterTraitRowTitleConfig } from '../../monsters/lib/traits/monster-trait-row-title'
+import { resolveMonsterTraitRowTitleConfig } from '../../../monsters/lib/traits/monster-trait-row-title'
 
-import { defineMasterDetailItemNoun } from './master-detail-item-noun'
+import { defineMasterDetailItemNoun } from '../master-detail-item-noun'
 import { resolveMasterDetailRowTitle } from './master-detail-row-title'
 
 const ctx = {

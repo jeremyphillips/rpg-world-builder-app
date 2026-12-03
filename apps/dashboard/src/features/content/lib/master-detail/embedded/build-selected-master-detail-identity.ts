@@ -1,10 +1,10 @@
-import type { MasterDetailEditorIdentity } from './master-detail-editor-identity.types'
+import type { MasterDetailEditorIdentity } from '../metadata/master-detail-editor-identity.types'
 import type { EmbeddedMasterDetailRow } from './build-embedded-master-detail-rows'
-import type { MasterDetailAvailabilityPresentation } from './master-detail-availability.types'
+import type { MasterDetailAvailabilityPresentation } from '../collection-availability/master-detail-availability.types'
 import type { EmbeddedListDisplay } from './resolve-embedded-list-display'
 import { masterDetailAcquisitionAwaitingTitleResolution } from './master-detail-acquisition-awaiting-title'
 import { isEmbeddedFieldArrayRowReady } from './resolve-embedded-field-array-row'
-import type { MasterDetailInlineTitle } from './master-detail-inline-title.types'
+import type { MasterDetailInlineTitle } from '../metadata/master-detail-inline-title.types'
 
 function storedTrim(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''

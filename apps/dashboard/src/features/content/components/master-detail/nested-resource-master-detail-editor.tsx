@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { DetailOverflowMenuEntry } from '../../lib/detail/detail-overflow-actions'
-import { MasterDetailDetailFormScope } from '../../lib/master-detail/master-detail-detail-form-scope'
+import { MasterDetailDetailFormScope } from '../../lib/master-detail/detail-body/master-detail-detail-form-scope'
 import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
 import {
   MasterDetailEditorShell,

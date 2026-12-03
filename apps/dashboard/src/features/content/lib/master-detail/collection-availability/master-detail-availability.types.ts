@@ -1,4 +1,4 @@
-import { resolveBroadAvailabilityPresentation } from '../campaign-access/broad-availability-summary.lib'
+import { resolveBroadAvailabilityPresentation } from '../../campaign-access/broad-availability-summary.lib'
 
 export type MasterDetailAvailabilityPresentation = {
   /** Stable identity for filter/pin — domain id or RHF field id. */

@@ -1,6 +1,6 @@
 import type { CreatureSize } from '@rpg/contracts'
 
-import type { MonsterDefinedFormCaptionFacts } from '../../../lib/master-detail/master-detail-caption-facts'
+import type { MonsterDefinedFormCaptionFacts } from '../../../lib/master-detail/metadata/master-detail-caption-facts'
 import type { MonsterDefinedFormDraft, MonsterFormsDraft } from './monster-forms-form-values'
 
 export function resolveMonsterDefinedFormCaptionFacts(

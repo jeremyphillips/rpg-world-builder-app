@@ -5,14 +5,14 @@ import type { AvailabilityReason } from '@/lib/availability'
 import {
   MASTER_DETAIL_UNAVAILABLE_STATUS_LABEL,
   type MasterDetailListItem,
-} from './master-detail-list-item.types'
-import type { ContentFormCtx } from '../forms/registry/content-form-registry'
-import { resolveMasterDetailRowKey } from './content-campaign-availability'
+} from '../master-detail-list-item.types'
+import type { ContentFormCtx } from '../../forms/registry/content-form-registry'
+import { resolveMasterDetailRowKey } from '../resolve-master-detail-row-key'
 import { buildEmbeddedMasterDetailListItem } from './build-embedded-master-detail-list-item'
-import { buildMasterDetailAvailabilityPresentation } from './master-detail-availability.types'
-import type { MasterDetailAvailabilityPresentation } from './master-detail-availability.types'
+import { buildMasterDetailAvailabilityPresentation } from '../collection-availability/master-detail-availability.types'
+import type { MasterDetailAvailabilityPresentation } from '../collection-availability/master-detail-availability.types'
 import type { FormEmbeddedMasterDetailAccessConfig } from './master-detail-access.types'
-import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
+import type { MasterDetailItemNounTerm } from '../master-detail-item-noun'
 import type { EmbeddedListDisplay } from './resolve-embedded-list-display'
 import { readRowLocalCampaignAccess } from './master-detail-effective-access.lib'
 

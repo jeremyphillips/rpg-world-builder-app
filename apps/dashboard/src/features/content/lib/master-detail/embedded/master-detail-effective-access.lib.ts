@@ -5,7 +5,7 @@ import {
   type ResolvedContentCampaignAccess,
 } from '@rpg/contracts'
 
-import { resolveParentCampaignAccessSummary } from '../campaign-access/campaign-access-parent-narrowing.lib'
+import { resolveParentCampaignAccessSummary } from '../../campaign-access/campaign-access-parent-narrowing.lib'
 
 export function readRowLocalCampaignAccess(
   row: unknown,

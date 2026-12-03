@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveMasterDetailRowTitle } from '../lib/master-detail/master-detail-row-title'
+import { resolveMasterDetailRowTitle } from '../lib/master-detail/metadata/master-detail-row-title'
 import { MONSTER_ACTION_ITEM_NOUN } from '../monsters/lib/monster-form-labels'
 import { createMonsterActionRowTitleConfig } from '../monsters/lib/actions/monster-action-row-title'
 import type { MonsterFormValues } from '../monsters/lib/monster-form-values'

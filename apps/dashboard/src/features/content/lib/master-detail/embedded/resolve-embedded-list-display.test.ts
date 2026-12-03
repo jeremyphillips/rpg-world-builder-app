@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../species/lib/species-trait-form-labels'
-import { createSpeciesTraitRowTitleConfig } from '../../species/lib/species-trait-row-title'
-import { projectMasterDetailCaption } from './master-detail-item-meta'
+import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
+import { createSpeciesTraitRowTitleConfig } from '../../../species/lib/species-trait-row-title'
+import { projectMasterDetailCaption } from '../metadata/master-detail-item-meta'
 import { resolveEmbeddedListDisplay } from './resolve-embedded-list-display'
 
 describe('resolveEmbeddedListDisplay caption dispatch', () => {

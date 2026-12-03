@@ -2,7 +2,7 @@ import type { MonsterBodyDraft } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
-import { resolveMasterDetailRowTitle } from '../../../lib/master-detail/master-detail-row-title'
+import { resolveMasterDetailRowTitle } from '../../../lib/master-detail/metadata/master-detail-row-title'
 import { monsterTraitPreviewBaseName } from './monster-trait-editor-title'
 import { resolveMonsterTraitRowTitleConfig } from './monster-trait-row-title'
 

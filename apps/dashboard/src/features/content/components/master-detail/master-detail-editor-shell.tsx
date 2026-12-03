@@ -9,13 +9,13 @@ import {
   detailOverflowDuplicateAction,
   type DetailOverflowMenuEntry,
 } from '../../lib/detail/detail-overflow-actions'
-import { projectMasterDetailCaption } from '../../lib/master-detail/master-detail-item-meta'
+import { projectMasterDetailCaption } from '../../lib/master-detail/metadata/master-detail-item-meta'
 import { masterDetailItemNounLabel } from '../../lib/master-detail/master-detail-constants'
 import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
 import { MasterDetailEditorEmptyState } from './master-detail-editor-empty-state'
 import { MasterDetailEditorStatusRow } from './master-detail-editor-status-row'
-import type { MasterDetailEditorIdentity } from '../../lib/master-detail/master-detail-editor-identity.types'
-import type { MasterDetailInlineTitle } from '../../lib/master-detail/master-detail-inline-title.types'
+import type { MasterDetailEditorIdentity } from '../../lib/master-detail/metadata/master-detail-editor-identity.types'
+import type { MasterDetailInlineTitle } from '../../lib/master-detail/metadata/master-detail-inline-title.types'
 import { MasterDetailInlineTitleEditor } from './master-detail-inline-title'
 
 export type { MasterDetailEditorIdentity, MasterDetailInlineTitle }

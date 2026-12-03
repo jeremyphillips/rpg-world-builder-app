@@ -1,4 +1,4 @@
-import type { ContentFormCtx } from '../forms/registry/content-form-registry'
+import type { ContentFormCtx } from '../../forms/registry/content-form-registry'
 import { resolveEmbeddedRowProvenance } from './resolve-embedded-row-meta'
 
 /**

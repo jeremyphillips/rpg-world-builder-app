@@ -1,9 +1,9 @@
-import type { ContentFormCtx } from '../forms/registry/content-form-registry'
+import type { ContentFormCtx } from '../../forms/registry/content-form-registry'
 import type { AvailabilityReason } from '@/lib/availability'
-import type { MasterDetailListItem } from './master-detail-list-item.types'
-import type { MasterDetailCaptionFacts } from './master-detail-caption-facts'
-import type { ContentRowIdentityKey } from '../../facing/content-row-identity.types'
-import { resolveMasterDetailRowKey } from './content-campaign-availability'
+import type { MasterDetailListItem } from '../master-detail-list-item.types'
+import type { MasterDetailCaptionFacts } from '../metadata/master-detail-caption-facts'
+import type { ContentRowIdentityKey } from '../../../facing/content-row-identity.types'
+import { resolveMasterDetailRowKey } from '../resolve-master-detail-row-key'
 import { resolveEmbeddedRowMeta } from './resolve-embedded-row-meta'
 
 export interface BuildEmbeddedMasterDetailListItemParams {

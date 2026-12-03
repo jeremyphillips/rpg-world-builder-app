@@ -10,7 +10,7 @@ import type { MonsterActionDraftRow } from '../../../lib/actions/monster-action-
 import { monsterFormTestValues } from '../../../lib/monster-form-test-values'
 import type { MonsterFormValues } from '../../../lib/monster-form-values'
 import { MONSTER_ACTION_ITEM_NOUN } from '../../../lib/monster-form-labels'
-import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/use-embedded-master-detail-rows'
+import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/embedded/use-embedded-master-detail-rows'
 import { createMonsterActionRowTitleConfig } from '../../../lib/actions/monster-action-row-title'
 import { MonsterActionDetail } from './action-detail'
 

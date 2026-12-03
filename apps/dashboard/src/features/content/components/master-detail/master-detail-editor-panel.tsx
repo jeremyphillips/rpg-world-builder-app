@@ -6,7 +6,7 @@ import { AvailabilityAlert, type Availability } from '@/lib/availability'
 import type { FacingHostConfig } from '../../facing/facing-host-config.types'
 import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
 import type { UseMasterDetailArrayResult } from '../../lib/master-detail/use-master-detail-array'
-import { MasterDetailRowPrefixProvider } from '../../lib/master-detail/master-detail-row-prefix.context'
+import { MasterDetailRowPrefixProvider } from '../../lib/master-detail/detail-body/master-detail-row-prefix.context'
 import type { DetailOverflowMenuEntry } from '../../lib/detail/detail-overflow-actions'
 import {
   MasterDetailEditorShell,

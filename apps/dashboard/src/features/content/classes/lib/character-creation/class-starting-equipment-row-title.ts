@@ -1,5 +1,5 @@
-import type { MasterDetailRowTitleConfig } from '../../../lib/master-detail/master-detail-row-title'
-import type { StartingEquipmentCaptionFacts } from '../../../lib/master-detail/master-detail-caption-facts'
+import type { MasterDetailRowTitleConfig } from '../../../lib/master-detail/metadata/master-detail-row-title'
+import type { StartingEquipmentCaptionFacts } from '../../../lib/master-detail/metadata/master-detail-caption-facts'
 import type { StartingEquipmentOptionForm } from './class-starting-equipment-form-fields'
 import { wealthGrantMoneyFromForm } from '@/lib/forms/wealth-grant-form-fields'
 

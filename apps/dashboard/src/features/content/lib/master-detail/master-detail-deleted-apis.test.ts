@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import * as embeddedRowMeta from './resolve-embedded-row-meta'
-import * as itemMeta from './master-detail-item-meta'
-import * as listDisplay from './resolve-embedded-list-display'
+import * as embeddedRowMeta from './embedded/resolve-embedded-row-meta'
+import * as itemMeta from './metadata/master-detail-item-meta'
+import * as listDisplay from './embedded/resolve-embedded-list-display'
 
 const removedSymbols = [
   'joinMasterDetailCaption',

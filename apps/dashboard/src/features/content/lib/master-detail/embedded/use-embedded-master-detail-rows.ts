@@ -2,11 +2,11 @@ import { useCallback, useMemo, useRef } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import type { FormItem } from '@rpg/ui/form'
 
-import type { EmbeddedArrayResolverFieldInput } from '../forms/validation/tabbed-form-resolver-fields'
+import type { EmbeddedArrayResolverFieldInput } from '../../forms/validation/tabbed-form-resolver-fields'
 
 import type { Availability, AvailabilityReason } from '@/lib/availability'
-import { openCampaignAvailabilityDialog } from '../campaign-access/open-campaign-availability-dialog.lib'
-import type { ContentFormCtx } from '../forms/registry/content-form-registry'
+import { openCampaignAvailabilityDialog } from '../../campaign-access/open-campaign-availability-dialog.lib'
+import type { ContentFormCtx } from '../../forms/registry/content-form-registry'
 import {
   buildEmbeddedMasterDetailRows,
   findEmbeddedMasterDetailRowByFieldId,
@@ -18,12 +18,12 @@ import {
 } from './resolve-embedded-field-array-row'
 import type { FormEmbeddedMasterDetailAccessConfig } from './master-detail-access.types'
 import { buildMasterDetailAvailabilityFormFields } from './master-detail-availability-form-fields'
-import { useMasterDetailRowValidation } from './master-detail-row-validation'
-import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
-import type { UseMasterDetailArrayResult } from './use-master-detail-array'
-import type { MasterDetailEditorIdentity } from './master-detail-editor-identity.types'
+import { useMasterDetailRowValidation } from '../master-detail-row-validation'
+import type { MasterDetailItemNounTerm } from '../master-detail-item-noun'
+import type { UseMasterDetailArrayResult } from '../use-master-detail-array'
+import type { MasterDetailEditorIdentity } from '../metadata/master-detail-editor-identity.types'
 import { resolveEmbeddedListDisplay } from './resolve-embedded-list-display'
-import type { MasterDetailRowTitleConfig } from './master-detail-row-title'
+import type { MasterDetailRowTitleConfig } from '../metadata/master-detail-row-title'
 
 export interface FormEmbeddedMasterDetailMapListItemContext {
   field: { id: string }

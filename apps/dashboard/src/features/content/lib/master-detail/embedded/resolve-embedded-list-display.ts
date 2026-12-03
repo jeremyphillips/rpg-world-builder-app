@@ -1,20 +1,20 @@
-import { resolveClassFeatureCaptionFacts } from '../../classes/lib/class-feature-row-title'
-import { resolveStartingEquipmentCaptionFacts } from '../../classes/lib/character-creation/class-starting-equipment-row-title'
-import { resolveMonsterDefinedFormCaptionFacts } from '../../monsters/lib/forms/monster-defined-form-list-meta'
-import type { MonsterDefinedFormDraft } from '../../monsters/lib/forms/monster-forms-form-values'
-import { resolveMonsterActionCaptionFacts } from '../../monsters/lib/actions/monster-action-row-title'
-import { resolveTraitCaptionFacts } from '../../species/lib/species-trait-row-title'
-import type { MasterDetailListItem } from './master-detail-list-item.types'
-import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
+import { resolveClassFeatureCaptionFacts } from '../../../classes/lib/class-feature-row-title'
+import { resolveStartingEquipmentCaptionFacts } from '../../../classes/lib/character-creation/class-starting-equipment-row-title'
+import { resolveMonsterDefinedFormCaptionFacts } from '../../../monsters/lib/forms/monster-defined-form-list-meta'
+import type { MonsterDefinedFormDraft } from '../../../monsters/lib/forms/monster-forms-form-values'
+import { resolveMonsterActionCaptionFacts } from '../../../monsters/lib/actions/monster-action-row-title'
+import { resolveTraitCaptionFacts } from '../../../species/lib/species-trait-row-title'
+import type { MasterDetailListItem } from '../master-detail-list-item.types'
+import type { MasterDetailItemNounTerm } from '../master-detail-item-noun'
 import {
   resolveMasterDetailRowTitle,
   type MasterDetailRowTitleConfig,
   type MasterDetailTitleResolution,
-} from './master-detail-row-title'
+} from '../metadata/master-detail-row-title'
 import type { FormEmbeddedMasterDetailMapListItemContext } from './use-embedded-master-detail-rows'
 import { isEmbeddedFieldArrayRowReady } from './resolve-embedded-field-array-row'
-import type { MasterDetailCaptionFacts } from './master-detail-caption-facts'
-import type { MasterDetailItemMeta } from './master-detail-item-meta'
+import type { MasterDetailCaptionFacts } from '../metadata/master-detail-caption-facts'
+import type { MasterDetailItemMeta } from '../metadata/master-detail-item-meta'
 
 export type EmbeddedListDisplay = Pick<MasterDetailListItem, 'title'> &
   Pick<MasterDetailItemMeta, 'captionContentKey' | 'captionFacts'> & {

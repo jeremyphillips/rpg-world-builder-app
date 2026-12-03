@@ -1,8 +1,11 @@
 import type { CatalogLayer } from '@rpg/contracts'
 
 import { resolveAvailability, type Availability, type AvailabilityReason } from '@/lib/availability'
-import type { ContentFormCtx } from '../forms/registry/content-form-registry'
-import type { MasterDetailPersistence, MasterDetailProvenance } from './master-detail-item-meta'
+import type { ContentFormCtx } from '../../forms/registry/content-form-registry'
+import type {
+  MasterDetailPersistence,
+  MasterDetailProvenance,
+} from '../metadata/master-detail-item-meta'
 
 export type EmbeddedRowSource = MasterDetailProvenance
 

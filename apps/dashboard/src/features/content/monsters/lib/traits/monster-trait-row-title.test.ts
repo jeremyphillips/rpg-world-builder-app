@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
-import { resolveMasterDetailRowTitle } from '../../../lib/master-detail/master-detail-row-title'
+import { resolveMasterDetailRowTitle } from '../../../lib/master-detail/metadata/master-detail-row-title'
 
 import { resolveMonsterTraitRowTitleConfig } from './monster-trait-row-title'
 

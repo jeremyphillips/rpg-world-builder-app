@@ -1,5 +1,5 @@
-import type { MasterDetailListItem } from './master-detail-list-item.types'
-import type { EmbeddedMasterDetailRow } from './build-embedded-master-detail-rows'
+import type { MasterDetailListItem } from '../master-detail-list-item.types'
+import type { EmbeddedMasterDetailRow } from '../embedded/build-embedded-master-detail-rows'
 
 export type MasterDetailSectionGroup = {
   id: string

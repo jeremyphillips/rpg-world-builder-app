@@ -16,9 +16,9 @@ import {
   buildAvailabilityCountSupplement,
   type BuildAvailabilityCountSupplementOptions,
 } from '../../lib/campaign-access/availability-count-supplement'
-import { isElementOutsideScrollport } from '../../lib/master-detail/is-element-outside-scrollport'
+import { isElementOutsideScrollport } from './is-element-outside-scrollport'
 import type { MasterDetailListItem } from '../../lib/master-detail/master-detail-list-item.types'
-import type { MasterDetailItemMeta } from '../../lib/master-detail/master-detail-item-meta'
+import type { MasterDetailItemMeta } from '../../lib/master-detail/metadata/master-detail-item-meta'
 import { MasterDetailListRow } from './master-detail-list-row'
 import { MasterDetailSortableListRows } from './master-detail-sortable-list-rows.client'
 import {

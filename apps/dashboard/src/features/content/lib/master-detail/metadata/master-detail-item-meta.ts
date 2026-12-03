@@ -10,12 +10,12 @@ import {
 } from '@rpg/contracts'
 import { joinInlineMetadata } from '@rpg/contracts/primitives'
 
-import type { ContentRowIdentityKey } from '../../facing/content-row-identity.types'
-import type { MonsterActionSection } from '../../monsters/lib/actions/references/monster-action-equipment-references'
+import type { ContentRowIdentityKey } from '../../../facing/content-row-identity.types'
+import type { MonsterActionSection } from '../../../monsters/lib/actions/references/monster-action-equipment-references'
 import {
   monsterActionSectionHeading,
   MONSTER_TRUE_FORM_HEADING,
-} from '../../monsters/lib/monster-form-labels'
+} from '../../../monsters/lib/monster-form-labels'
 import type {
   ClassFeatureCaptionFacts,
   MasterDetailCaptionFacts,

@@ -1,4 +1,4 @@
-import type { MasterDetailAvailabilityPresentation } from './master-detail-availability.types'
+import type { MasterDetailAvailabilityPresentation } from '../collection-availability/master-detail-availability.types'
 import type { MasterDetailItemMeta } from './master-detail-item-meta'
 import type { MasterDetailInlineTitle } from './master-detail-inline-title.types'
 

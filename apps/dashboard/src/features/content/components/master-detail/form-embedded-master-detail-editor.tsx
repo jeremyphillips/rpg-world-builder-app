@@ -5,12 +5,12 @@ import { buildItemDefaultValues, type FormItem } from '@rpg/ui/form'
 import type { Availability, AvailabilityReason } from '@/lib/availability'
 import type { EmbeddedArrayResolverFieldInput } from '../../lib/forms/validation/tabbed-form-resolver-fields'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import type { FormEmbeddedMasterDetailAccessConfig } from '../../lib/master-detail/master-detail-access.types'
+import type { FormEmbeddedMasterDetailAccessConfig } from '../../lib/master-detail/embedded/master-detail-access.types'
 import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
 import { masterDetailItemNounLabel } from '../../lib/master-detail/master-detail-constants'
-import type { EmbeddedMasterDetailRow } from '../../lib/master-detail/build-embedded-master-detail-rows'
-import type { MasterDetailRowTitleConfig } from '../../lib/master-detail/master-detail-row-title'
-import type { FormEmbeddedMasterDetailMapListItemContext } from '../../lib/master-detail/use-embedded-master-detail-rows'
+import type { EmbeddedMasterDetailRow } from '../../lib/master-detail/embedded/build-embedded-master-detail-rows'
+import type { MasterDetailRowTitleConfig } from '../../lib/master-detail/metadata/master-detail-row-title'
+import type { FormEmbeddedMasterDetailMapListItemContext } from '../../lib/master-detail/embedded/use-embedded-master-detail-rows'
 import {
   useMasterDetailArray,
   type UseMasterDetailArrayResult,
@@ -29,7 +29,7 @@ import {
 } from './master-detail-list-panel'
 import type { FacingHostConfig } from '../../facing/facing-host-config.types'
 import type { MasterDetailItemFieldSections } from './master-detail-detail-body'
-import type { MasterDetailEditorIdentity } from '../../lib/master-detail/master-detail-editor-identity.types'
+import type { MasterDetailEditorIdentity } from '../../lib/master-detail/metadata/master-detail-editor-identity.types'
 
 export type { FormEmbeddedMasterDetailMapListItemContext }
 

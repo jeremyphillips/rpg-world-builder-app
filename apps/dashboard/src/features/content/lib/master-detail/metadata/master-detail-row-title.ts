@@ -5,13 +5,13 @@ import {
 } from '@rpg/contracts'
 
 import type { MasterDetailInlineTitle } from './master-detail-inline-title.types'
-import type { MasterDetailItemNounTerm } from './master-detail-item-noun'
-import type { ContentRowIdentityBinding } from '../../facing/content-row-identity.types'
+import type { MasterDetailItemNounTerm } from '../master-detail-item-noun'
+import type { ContentRowIdentityBinding } from '../../../facing/content-row-identity.types'
 import {
   resolveContentRowIdentity,
   type ContentRowIdentityEnv,
-} from '../../facing/resolve-content-row-identity'
-import type { ContentRowIdentityKey } from '../../facing/content-row-identity.types'
+} from '../../../facing/resolve-content-row-identity'
+import type { ContentRowIdentityKey } from '../../../facing/content-row-identity.types'
 
 export type MasterDetailRowTitleContext<TRow> = {
   row: TRow

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { resolveContentRowIdentity } from '../../../facing/resolve-content-row-identity'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
-import { resolveMasterDetailRowTitle } from '../../../lib/master-detail/master-detail-row-title'
+import { resolveMasterDetailRowTitle } from '../../../lib/master-detail/metadata/master-detail-row-title'
 import { MONSTER_ACTION_ITEM_NOUN } from '../monster-form-labels'
 import type { MonsterFormValues } from '../monster-form-values'
 import { monsterActionRowDisplayTitles } from './monster-action-row-display-titles'

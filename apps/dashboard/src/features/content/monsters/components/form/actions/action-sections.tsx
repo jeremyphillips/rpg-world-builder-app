@@ -19,10 +19,10 @@ import {
   masterDetailItemNounLabel,
 } from '../../../../lib/master-detail/master-detail-constants'
 import { countMasterDetailRowsWithIssues } from '../../../../lib/master-detail/master-detail-row-validation'
-import { assignMasterDetailSectionLabels } from '../../../../lib/master-detail/assign-master-detail-section-labels'
-import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/build-embedded-master-detail-rows'
-import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/use-embedded-master-detail-rows'
-import { useMasterDetailCollectionAvailability } from '../../../../lib/master-detail/use-master-detail-collection-availability'
+import { assignMasterDetailSectionLabels } from '../../../../lib/master-detail/metadata/assign-master-detail-section-labels'
+import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/embedded/build-embedded-master-detail-rows'
+import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/embedded/use-embedded-master-detail-rows'
+import { useMasterDetailCollectionAvailability } from '../../../../lib/master-detail/collection-availability/use-master-detail-collection-availability'
 import {
   MONSTER_ACTION_ACQUISITION_GROUPS,
   monsterActionAcquisitionItems,

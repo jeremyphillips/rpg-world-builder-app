@@ -12,7 +12,7 @@ import type { DraggableAttributes } from '@dnd-kit/core'
 import type { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
 import type { RefObject } from 'react'
 
-import { projectMasterDetailCaption } from '../../lib/master-detail/master-detail-item-meta'
+import { projectMasterDetailCaption } from '../../lib/master-detail/metadata/master-detail-item-meta'
 import { masterDetailRowValidationStateLabel } from '../../lib/master-detail/master-detail-row-validation'
 import type { MasterDetailListItem } from './master-detail-list-panel'
 

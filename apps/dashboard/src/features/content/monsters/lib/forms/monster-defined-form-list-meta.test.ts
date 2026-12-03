@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { projectMasterDetailCaption } from '../../../lib/master-detail/master-detail-item-meta'
+import { projectMasterDetailCaption } from '../../../lib/master-detail/metadata/master-detail-item-meta'
 import { resolveMonsterDefinedFormCaptionFacts } from './monster-defined-form-list-meta'
 import type { MonsterDefinedFormDraft } from './monster-forms-form-values'
 

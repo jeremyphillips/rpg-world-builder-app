@@ -1,4 +1,4 @@
-import type { MasterDetailAvailabilityPresentation } from '../../lib/master-detail/master-detail-availability.types'
+import type { MasterDetailAvailabilityPresentation } from '../../lib/master-detail/collection-availability/master-detail-availability.types'
 import { MasterDetailAvailabilityHeaderLine } from './master-detail-availability-header-line'
 import { MasterDetailEditorIssueSummary } from './master-detail-editor-issue-summary'
 

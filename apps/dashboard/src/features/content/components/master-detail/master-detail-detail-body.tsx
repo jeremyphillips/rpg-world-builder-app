@@ -14,9 +14,9 @@ import { useWatch } from 'react-hook-form'
 import type { FacingHostConfig } from '../../facing/facing-host-config.types'
 import { StructuredFacingHostPanel } from '../../facing/structured-facing-host-panel'
 import { MonsterSpellPickerHost } from '../../monsters/components/form/spells/spell-picker-host'
-import { MasterDetailDetailFormScope } from '../../lib/master-detail/master-detail-detail-form-scope'
-import type { MasterDetailInlineTitle } from '../../lib/master-detail/master-detail-inline-title.types'
-import { wrapMasterDetailDetailFields } from '../../lib/master-detail/wrap-master-detail-detail-fields'
+import { MasterDetailDetailFormScope } from '../../lib/master-detail/detail-body/master-detail-detail-form-scope'
+import type { MasterDetailInlineTitle } from '../../lib/master-detail/metadata/master-detail-inline-title.types'
+import { wrapMasterDetailDetailFields } from '../../lib/master-detail/detail-body/wrap-master-detail-detail-fields'
 
 export type MasterDetailItemFieldSections = {
   leading?: readonly FormItem[]
