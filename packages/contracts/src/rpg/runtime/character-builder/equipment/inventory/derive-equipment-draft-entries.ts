@@ -19,7 +19,7 @@ import { normalizeEquipmentPurchase } from '../../equipment/inventory/equipment-
 import {
   resolveStartingEquipmentOption,
   type ResolvedStartingEquipmentItem,
-} from '../../assembly/assemble-starting-equipment'
+} from '../starting/resolve-starting-equipment-option'
 import { findAvailableStartingEquipmentOption } from '../../../../content/classes/character-creation/starting-equipment-availability'
 import {
   isStartingGoldOption,

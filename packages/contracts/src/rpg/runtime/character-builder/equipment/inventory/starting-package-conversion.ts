@@ -20,7 +20,7 @@ import {
 import {
   resolveStartingEquipmentOption,
   type ResolvedStartingEquipmentItem,
-} from '../../assembly/assemble-starting-equipment'
+} from '../starting/resolve-starting-equipment-option'
 import {
   readSelectedStartingEquipmentOptionId,
   startingEquipmentChoiceSetId,
