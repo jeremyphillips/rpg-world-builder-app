@@ -16,12 +16,10 @@ import { StructuredFacingHostPanel } from '../../facing/structured-facing-host-p
 import { MonsterSpellPickerHost } from '../../monsters/components/form/spells/spell-picker-host'
 import { MasterDetailDetailFormScope } from '../../lib/master-detail/detail-body/master-detail-detail-form-scope'
 import type { MasterDetailInlineTitle } from '../../lib/master-detail/metadata/master-detail-inline-title.types'
+import type { MasterDetailItemFieldSections } from '../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
 import { wrapMasterDetailDetailFields } from '../../lib/master-detail/detail-body/wrap-master-detail-detail-fields'
 
-export type MasterDetailItemFieldSections = {
-  leading?: readonly FormItem[]
-  primary: readonly FormItem[]
-}
+export type { MasterDetailItemFieldSections }
 
 export type MasterDetailSpellPicker = {
   enabled: boolean

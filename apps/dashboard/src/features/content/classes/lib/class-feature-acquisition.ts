@@ -11,7 +11,7 @@ import { createAsiFeature } from './class-asi-features'
 import { createSubclassChoiceFeature } from './class-subclass-choice-features'
 import { featureToFormRow } from './class-feature-form-fields'
 import { featureRowShowsInAddMenu } from './class-feature-authoring'
-import type { MasterDetailAcquisition } from '../../components/master-detail/master-detail-list-panel'
+import type { MasterDetailAcquisitionConfig } from '../../lib/master-detail/master-detail-acquisition-config.types'
 import { masterDetailItemFieldNoun } from '../../lib/master-detail/master-detail-constants'
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from './class-feature-form-labels'
 import { toAcquisitionDropdownItem } from '../../lib/acquisition'
@@ -28,7 +28,7 @@ export function buildClassFeatureAcquisition({
   className: string
   classSlug: string
   onAddRows: (rows: FeatureRowForm[]) => void
-}): MasterDetailAcquisition {
+}): MasterDetailAcquisitionConfig {
   const items = ADD_MENU_KINDS.map((kind) =>
     toAcquisitionDropdownItem({
       id: kind,

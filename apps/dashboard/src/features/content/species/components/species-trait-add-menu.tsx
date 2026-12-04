@@ -1,5 +1,5 @@
 import { SENSE_SET_ID } from '@rpg/contracts'
-import type { MasterDetailAcquisition } from '../../components/master-detail/master-detail-list-panel'
+import type { MasterDetailAcquisitionConfig } from '../../lib/master-detail/master-detail-acquisition-config.types'
 import { masterDetailItemFieldNoun } from '../../lib/master-detail/master-detail-constants'
 import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../lib/species-trait-form-labels'
 
@@ -27,7 +27,7 @@ export function useSpeciesTraitAcquisition({
   formCtx: ContentFormCtx
   traits: readonly TraitRowForm[]
   onAcquire: (choice: SpeciesTraitAcquisitionChoice) => void
-}): MasterDetailAcquisition {
+}): MasterDetailAcquisitionConfig {
   const senseSetQuery = useVocabularySet(formCtx.campaignId, SENSE_SET_ID)
   const senseVocabulary = senseSetQuery.data
     ? buildLabelDescriptionActiveVocabulary(senseSetQuery.data)

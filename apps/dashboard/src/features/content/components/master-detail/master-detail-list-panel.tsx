@@ -17,6 +17,7 @@ import {
   type BuildAvailabilityCountSupplementOptions,
 } from '../../lib/campaign-access/availability-count-supplement'
 import { isElementOutsideScrollport } from './is-element-outside-scrollport'
+import type { MasterDetailAcquisitionConfig } from '../../lib/master-detail/master-detail-acquisition-config.types'
 import type { MasterDetailListItem } from '../../lib/master-detail/master-detail-list-item.types'
 import type { MasterDetailItemMeta } from '../../lib/master-detail/metadata/master-detail-item-meta'
 import { MasterDetailListRow } from './master-detail-list-row'
@@ -38,11 +39,8 @@ import {
 
 export type { MasterDetailItemMeta, MasterDetailListItem }
 
-export type MasterDetailAcquisition = Pick<
-  ButtonDropdownSearchableProps,
-  'label' | 'groups' | 'items' | 'onSelectItem' | 'supportingWrap'
-> &
-  Partial<Pick<ButtonDropdownSearchableProps, 'searchNoun'>>
+/** Presentation acquisition props (ButtonDropdown-shaped); domain builds {@link MasterDetailAcquisitionConfig}. */
+export type MasterDetailAcquisition = MasterDetailAcquisitionConfig
 
 function buttonDropdownAcquisitionProps(
   itemNoun: MasterDetailItemNounTerm,

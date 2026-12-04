@@ -20,7 +20,7 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { CSS } from '@dnd-kit/utilities'
 
 import { resolveSortableArrayMove } from '../../lib/utils/sortable-array-move.lib'
-import type { MasterDetailListItem } from './master-detail-list-panel'
+import type { MasterDetailListItem } from '../../lib/master-detail/master-detail-list-item.types'
 import { MasterDetailListRow } from './master-detail-list-row'
 
 type MasterDetailSortableListRowProps = {

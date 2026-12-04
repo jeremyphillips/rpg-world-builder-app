@@ -1,4 +1,4 @@
-import type { MasterDetailListBadge } from '@/features/content/components/master-detail/master-detail-row-badges'
+import type { MasterDetailListBadge } from './master-detail-list-badge.types'
 
 import {
   AVAILABILITY_REASON_CODES,

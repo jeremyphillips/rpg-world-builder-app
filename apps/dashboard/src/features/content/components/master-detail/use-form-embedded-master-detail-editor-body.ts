@@ -9,7 +9,7 @@ import { useMasterDetailCollectionAvailability } from '../../lib/master-detail/c
 import type { UseMasterDetailArrayResult } from '../../lib/master-detail/field-array/use-master-detail-array'
 import { assignMasterDetailSectionLabels } from '../../lib/master-detail/metadata/assign-master-detail-section-labels'
 import type { MasterDetailListGroup } from './master-detail-list-panel'
-import type { MasterDetailItemFieldSections } from './master-detail-detail-body'
+import type { MasterDetailItemFieldSections } from '../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
 import type { FormEmbeddedMasterDetailEditorProps } from './form-embedded-master-detail-editor'
 
 type EditorBodyInput<TRow> = Omit<

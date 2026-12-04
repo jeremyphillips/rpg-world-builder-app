@@ -14,7 +14,7 @@ import type { RefObject } from 'react'
 
 import { projectMasterDetailCaption } from '../../lib/master-detail/metadata/master-detail-item-meta'
 import { masterDetailRowValidationStateLabel } from '../../lib/master-detail/master-detail-row-validation'
-import type { MasterDetailListItem } from './master-detail-list-panel'
+import type { MasterDetailListItem } from '../../lib/master-detail/master-detail-list-item.types'
 
 export type MasterDetailListRowDragHandleProps = {
   attributes: DraggableAttributes

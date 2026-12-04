@@ -9,7 +9,8 @@ import {
   masterDetailEmptyListLabel,
   masterDetailEmptySectionLabel,
 } from '../../../lib/master-detail/master-detail-constants'
-import { MasterDetailListPanel, type MasterDetailListItem } from '../master-detail-list-panel'
+import type { MasterDetailListItem } from '../../../lib/master-detail/master-detail-list-item.types'
+import { MasterDetailListPanel } from '../master-detail-list-panel'
 
 vi.mock('../is-element-outside-scrollport', () => ({
   isElementOutsideScrollport: vi.fn(() => false),

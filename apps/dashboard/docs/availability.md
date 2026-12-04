@@ -21,8 +21,8 @@ type Availability = { status: 'active' | 'inactive'; reasons?: AvailabilityReaso
   `campaignAccess` — see content README.) The authoring control is
   `CampaignAvailabilityField` (`dialog` on full routes, in-place `disclosure` in
   overlays) — [campaign-access README](../src/features/content/lib/campaign-access/README.md).
-- **`resolveAvailabilityBadge(availability)`** — rail-card `Inactive` badge data
-  (`MasterDetailListBadge`-compatible).
+- **`resolveAvailabilityBadge(availability)`** — master-detail rail inactive status
+  badge data (`MasterDetailListBadge`, owned in this package).
 - **`resolveAvailabilityAlertVariant(availability)`** — maps primary reason
   severity to `@rpg/ui` `Alert` variant.
 

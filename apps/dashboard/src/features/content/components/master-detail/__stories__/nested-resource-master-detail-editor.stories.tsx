@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Text } from '@rpg/ui'
 
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/class-feature-form-labels'
-import type { MasterDetailListItem } from '../master-detail-list-panel'
+import type { MasterDetailListItem } from '../../../lib/master-detail/master-detail-list-item.types'
 import { NestedResourceMasterDetailEditor } from '../nested-resource-master-detail-editor'
 
 const stubItems: MasterDetailListItem[] = [

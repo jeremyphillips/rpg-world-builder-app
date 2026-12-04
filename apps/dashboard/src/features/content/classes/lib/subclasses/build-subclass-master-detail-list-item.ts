@@ -1,4 +1,4 @@
-import type { MasterDetailListItem } from '../../../components/master-detail/master-detail-list-panel'
+import type { MasterDetailListItem } from '../../../lib/master-detail/master-detail-list-item.types'
 import { CONTENT_OVERLAY_UNRESOLVED_STATUS_LABEL } from '../../../lib/list/content-overlay-overview.lib'
 import { MASTER_DETAIL_UNAVAILABLE_STATUS_LABEL } from '../../../lib/master-detail/master-detail-list-item.types'
 import { masterDetailItemTitle } from '../../../lib/master-detail/master-detail-constants'

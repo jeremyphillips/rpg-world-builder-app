@@ -28,7 +28,7 @@ import {
   type MasterDetailListPanelProps,
 } from './master-detail-list-panel'
 import type { FacingHostConfig } from '../../facing/facing-host-config.types'
-import type { MasterDetailItemFieldSections } from './master-detail-detail-body'
+import type { MasterDetailItemFieldSections } from '../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
 import type { MasterDetailEditorIdentity } from '../../lib/master-detail/metadata/master-detail-editor-identity.types'
 
 export type { FormEmbeddedMasterDetailMapListItemContext }

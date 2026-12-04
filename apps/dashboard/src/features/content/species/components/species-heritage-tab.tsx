@@ -34,7 +34,7 @@ import { HERITAGE_OPTION_ROW_TITLE } from '../lib/species-trait-row-title'
 import { useCampaignAccessForm } from '../../lib/campaign-access/campaign-access-form-state'
 import { resolveSpeciesParentCampaignAccess } from '../lib/resolve-species-parent-campaign-access'
 import { heritageOptionItemDefaultValues } from '../lib/species-trait-form-values'
-import type { MasterDetailItemFieldSections } from '../../components/master-detail/master-detail-detail-body'
+import type { MasterDetailItemFieldSections } from '../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
 
 const HERITAGE_FIELD_NAME = 'heritage'
 const OPTIONS_FIELD_NAME = 'heritage.options'
