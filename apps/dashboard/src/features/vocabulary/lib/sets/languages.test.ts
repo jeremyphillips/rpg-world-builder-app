@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  buildActiveLanguageCategoryFieldOptions,
-  buildLanguageVocabulary,
-} from './grants/languages'
+import { buildActiveLanguageCategoryFieldOptions, buildLanguageVocabulary } from './languages'
 
 describe('buildActiveLanguageCategoryFieldOptions', () => {
   it('derives category chips from active language vocabulary rows', () => {

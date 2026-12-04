@@ -10,7 +10,7 @@ import { EquipmentPurchasedInventorySection } from '../../../../equipment/invent
 import {
   PACKAGE_SWITCH_MODAL_CURRENT_PURCHASES_TITLE,
   type buildPackageSwitchDraftPurchasedGroups,
-} from '../../../../../lib/equipment/inventory/equipment-package-switch-resolution.lib'
+} from '../../../../../lib/equipment/equipment-package-switch-resolution.lib'
 import { PackageSwitchBudgetSummary } from './equipment-package-switch-resolution-modal-summary'
 
 /** Scrollport for purchased inventory inside the package-switch modal. */

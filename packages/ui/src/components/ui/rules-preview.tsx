@@ -10,7 +10,7 @@ import { Panel } from './panel'
 import { SemanticText } from './semantic-text/semantic-text'
 import { RulesPreviewShellContext } from './rules-preview-shell-context'
 import { RulesPreviewShellTitle } from './rules-preview-shell-title'
-import { StatBlockProseView } from './presentation/stat-block-prose'
+import { StatBlockProseView } from './stat-block-prose'
 import { Text } from './text'
 
 export type RulesPreviewMetadataRow = {

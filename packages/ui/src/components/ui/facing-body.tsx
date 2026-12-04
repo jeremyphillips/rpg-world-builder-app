@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react'
 import type { ContentTable, FacingBlock } from '@rpg/contracts'
 
 import { RichTextContent } from './rich-text-content'
-import { StatBlockProseView } from './presentation/stat-block-prose'
+import { StatBlockProseView } from './stat-block-prose'
 
 export type FacingBodyProps = {
   blocks: readonly FacingBlock[]

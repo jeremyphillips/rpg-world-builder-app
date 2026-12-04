@@ -435,7 +435,11 @@ function ContentEditFormBody({
     if (entity.catalogLayer !== 'system' || !def.normalizeOverlayBody) return null
     return def.normalizeOverlayBody(
       loaded.defaultValues as never,
-      { entity, armorClassRules: layoutCtx.armorClassRules },
+      {
+        entity,
+        armorClassRules: layoutCtx.armorClassRules,
+        equipmentKind: layoutCtx.equipmentKind,
+      },
       loaded.validationIntent,
     )
   })

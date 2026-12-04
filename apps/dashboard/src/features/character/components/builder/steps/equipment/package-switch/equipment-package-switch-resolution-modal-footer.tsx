@@ -1,6 +1,6 @@
 import { Button, Text } from '@rpg/ui'
 
-import { PACKAGE_SWITCH_CANCEL_LABEL } from '../../../../../lib/equipment/inventory/equipment-package-switch-resolution.lib'
+import { PACKAGE_SWITCH_CANCEL_LABEL } from '../../../../../lib/equipment/equipment-package-switch-resolution.lib'
 
 export function EquipmentPackageSwitchResolutionModalFooter({
   isBlocked,
