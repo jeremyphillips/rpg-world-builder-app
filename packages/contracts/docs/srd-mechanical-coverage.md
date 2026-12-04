@@ -97,7 +97,7 @@ Keep the evidence when a gap is verified. Deficiency types are not interchangeab
 
 **Repulsion**, **Slowing**, and **Weakening** breath register as presets with honest partial envelopes: structured fields where the save model allows them, outcome **notes** for push distance, action-economy riders, and Strength debuff text, plus `occupantRequirements` written clause on weakening for targets not already affected. Push, speed halving, and damage penalties remain play-time until dedicated outcome kinds exist.
 
-Registered presets live in [`action-preset-family-registrations.ts`](../src/rpg/content/action/action-preset-family-registrations.ts). **Frost Breath** is not a second preset: acquire `cold-breath` and set `name: 'Frost Breath'` when the stat block prints that label. Registry `description` is the short acquisition hint; optional assignment `description` on the save row holds supplemental rules only (wake rules, sizing riders) after [`formatMonsterSaveAction`](../src/rpg/runtime/monster/format-monster-save-action.ts) — do not duplicate generated save prose there.
+Registered presets live in [`action-preset-family-registrations.ts`](../src/rpg/content/monster/action/presets/action-preset-family-registrations.ts). **Frost Breath** is not a second preset: acquire `cold-breath` and set `name: 'Frost Breath'` when the stat block prints that label. Registry `description` is the short acquisition hint; optional assignment `description` on the save row holds supplemental rules only (wake rules, sizing riders) after [`formatMonsterSaveAction`](../src/rpg/runtime/monster/format-monster-save-action.ts) — do not duplicate generated save prose there.
 
 ### `save-conditions`
 

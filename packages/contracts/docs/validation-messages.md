@@ -454,13 +454,13 @@ bound to a `<Form>` / `WizardStepForm` / `TabbedForm` field config. Most issues
 are developer- or server-facing; migrate to `defineMessage` catalogs when a
 user-facing surface appears.
 
-| Module                                           | Inline / hardcoded copy                                                      | When to catalog                      |
-| ------------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------ |
-| `rpg/content/lib/multiclassing-validation.ts`    | Six eligibility strings (ability floor, species/class caps, campaign toggle) | Multiclass step in character builder |
-| `dev-bench/code-ref.ts`                          | `lineEnd` ≥ `lineStart`                                                      | Dev Bench ticket editor              |
-| `dev-bench/hex-color.ts`                         | Hex format (`#RRGGBB`)                                                       | Dev Bench epic badge color           |
-| `apps/api/src/env.ts`                            | `JWT_SECRET` min length (startup)                                            | Never — server config only           |
-| `apps/api/src/features/dev-bench/bench-query.ts` | `bucket` / `status` mutual exclusion                                         | Dev Bench query validation (API)     |
+| Module                                                      | Inline / hardcoded copy                                                      | When to catalog                      |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------ |
+| `rpg/runtime/character-builder/multiclassing-validation.ts` | Six eligibility strings (ability floor, species/class caps, campaign toggle) | Multiclass step in character builder |
+| `dev-bench/code-ref.ts`                                     | `lineEnd` ≥ `lineStart`                                                      | Dev Bench ticket editor              |
+| `dev-bench/hex-color.ts`                                    | Hex format (`#RRGGBB`)                                                       | Dev Bench epic badge color           |
+| `apps/api/src/env.ts`                                       | `JWT_SECRET` min length (startup)                                            | Never — server config only           |
+| `apps/api/src/features/dev-bench/bench-query.ts`            | `bucket` / `status` mutual exclusion                                         | Dev Bench query validation (API)     |
 
 ### Equipment unified schema
 

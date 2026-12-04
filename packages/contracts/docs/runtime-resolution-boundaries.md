@@ -119,9 +119,26 @@ lookup when assembling derivation input from a persisted sheet — not draft sem
 
 ---
 
+### `runtime/facing/`
+
+**Audience:** Structured rules documents and trait-facing composition for catalog
+preview, published detail, and builder projection.
+
+**Owns:** `FacingDocument` and block unions, `FacingReason` codes, heading notation,
+`resolveTraitFacing` / `renderTraitFacingBlocksHtml`, and monster preset trait facing.
+
+**May import:** `rpg/content/`, `rpg/primitives/identity/`, and shared runtime prose
+helpers. Dashboard maps `FacingReason` to sentences in `facingReasonMessage` — see
+[facing-guidance-audit.md](../../../apps/dashboard/docs/facing-guidance-audit.md).
+
+Neutral effect-resolution **preview** formatters stay in `content/lib/resolution/facing/`;
+this folder is document assembly and domain-facing resolution, not the envelope schema.
+
+---
+
 ### `runtime/monster/`
 
-**Audience:** Monster catalog stat blocks (`content/monster.ts`).
+**Audience:** Monster catalog stat blocks (`content/monster/index.ts`).
 
 **Responsibilities:** Derive printed-style values from authored monster bodies — AC,
 HP, saves, skills, passive Perception, attack lines, spellcasting DC and attack

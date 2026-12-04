@@ -88,15 +88,15 @@ Monster-action preset families and flat recognized presets register through the 
 mechanical-definition registry as creature traits — not legacy action preset id maps
 (`ACTION_PRESET_ENTRIES` and similar parallel name tables were removed).
 
-| Concern                     | Owner                                                                                                                                                                                                                  |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Load order                  | [`loadMechanicalRegistry()`](../src/rpg/content/mechanical-definition-registrations.ts) — idempotent side-effect import of all `*-mechanical-registrations` / `*-preset-family-registrations` modules                  |
-| Naming import               | [`naming/index.ts`](../src/rpg/content/naming/index.ts) calls `loadMechanicalRegistry()` before exporting resolvers so display names always read populated registry state                                              |
-| Family handle by `familyId` | [`getRegisteredPresetFamilyHandle`](../src/rpg/content/preset-family/preset-family-handle.ts) — dashboard acquisition and preset menus use this instead of hard-coded family exports                                   |
-| Action registrations        | [`action-preset-family-registrations.ts`](../src/rpg/content/action/action-preset-family-registrations.ts) (`saveMechanicalDefinition`, `naturalWeaponMechanicalDefinition`, Breath Weapon, Natural Attack, Constrict) |
+| Concern                     | Owner                                                                                                                                                                                                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Load order                  | [`loadMechanicalRegistry()`](../src/rpg/content/mechanical-definition-registrations.ts) — idempotent side-effect import of all `*-mechanical-registrations` / `*-preset-family-registrations` modules                                  |
+| Naming import               | [`naming/index.ts`](../src/rpg/content/naming/index.ts) calls `loadMechanicalRegistry()` before exporting resolvers so display names always read populated registry state                                                              |
+| Family handle by `familyId` | [`getRegisteredPresetFamilyHandle`](../src/rpg/content/preset-family/preset-family-handle.ts) — dashboard acquisition and preset menus use this instead of hard-coded family exports                                                   |
+| Action registrations        | [`action-preset-family-registrations.ts`](../src/rpg/content/monster/action/presets/action-preset-family-registrations.ts) (`saveMechanicalDefinition`, `naturalWeaponMechanicalDefinition`, Breath Weapon, Natural Attack, Constrict) |
 
 Family registrations live in
-[`action-preset-family-registrations.ts`](../src/rpg/content/action/action-preset-family-registrations.ts)
+[`action-preset-family-registrations.ts`](../src/rpg/content/monster/action/presets/action-preset-family-registrations.ts)
 (Natural Attack, Breath Weapon) and recognized flat presets such as Constrict and
 Multiattack.
 
@@ -141,7 +141,7 @@ reference rules and global action `id` uniqueness are unchanged.
 Action identity and add-menu defaults live in the mechanical-definition registry
 (see **Mechanical registry** above), with vocabulary search copy in
 `vocab/action/action-vocabulary.ts` and resolution defaults in
-`content/action/action-presets.ts` (config source for family registration — not a
+`content/monster/action/presets/action-presets.ts` (config source for family registration — not a
 parallel display-name API).
 Core action names (Attack, Grapple, Dash, and the rest) are not rules. Adding a
 vocabulary entry must not imply a mechanic.

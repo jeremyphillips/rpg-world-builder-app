@@ -16,7 +16,7 @@ Add a new content type when the domain entity:
 
 If the entity is always embedded inside another (e.g. class features, spell components), model it as a nested schema on the parent type instead.
 
-When sub-choices are small, fixed sets owned by one catalog record (lineages, ancestries), embed them as optional **heritage** on the parent body rather than a separate content type. See `content/species.ts` — `{ id, name, description?, options }` where `name` carries lineage/ancestry wording (e.g. "Draconic Ancestry", "Elven Lineage") and `options` are `contentTraitSchema` rows with optional `grantGroups`.
+When sub-choices are small, fixed sets owned by one catalog record (lineages, ancestries), embed them as optional **heritage** on the parent body rather than a separate content type. See `content/species/` — `{ id, name, description?, options }` where `name` carries lineage/ancestry wording (e.g. "Draconic Ancestry", "Elven Lineage") and `options` are `contentTraitSchema` rows with optional `grantGroups`.
 
 **Not a content type:** starting wealth (higher-level character creation tier tables) lives in `rpg/campaign/rules/starting-wealth.ts` and is patched via `CampaignRulesetPatch.characterCreation.startingWealth` — not the content API registry. SRD defaults ship from `@rpg/catalog/starting-wealth`.
 
@@ -64,7 +64,7 @@ Legacy records without `kind` normalize to `custom` on parse (`normalizeContentT
   Update the [assembly tests](../apps/dashboard/src/features/content/lib/creature-traits/creature-trait-template-field-assembler.test.ts)
   for both hosts, including the missing-contributor case when configurable.
 - When adding a grant kind, declare its authoring, compact summary, published
-  display, and runtime participation in the [grant policy](../packages/contracts/src/rpg/content/lib/grants/trait-facing.ts).
+  display, and runtime participation in [trait facing resolvers](../packages/contracts/src/rpg/runtime/facing/resolve-trait-facing.ts).
   Exercise supported behavior in the [authoring](../apps/dashboard/src/features/content/lib/forms/grants/grant-form-helpers.test.ts)
   and [display](../apps/dashboard/src/features/content/lib/forms/grants/grant-display.test.ts) tests.
 
@@ -147,7 +147,7 @@ Paladin/Ranger Blessed Warrior and Druidic Warrior alternatives stay in feature
 ## Requirement expressions
 
 Composable eligibility trees (`RequirementExpression` in
-`packages/contracts/src/rpg/content/lib/requirement-expression.ts`) model prerequisites
+`packages/contracts/src/rpg/content/feat/requirement-expression.ts`) model prerequisites
 and similar rules as explicit **AND** / **OR** structure. Feats are the first
 consumer; the same module will back invocations, multiclass rules, and the
 character builder.
@@ -282,11 +282,11 @@ Catalog records carry three distinct identifier layers. Authors edit **display n
 | Envelope **`slug`** | `fighter`, `wood-elf`                   | `deriveContentKey(name)` on first POST | **No** — homebrew and system patches  |
 | Nested **`id`**     | `rage`, `darkvision` on traits/features | Same helper, scoped to parent          | **No** — rename display `name` freely |
 
-Shared helpers: `packages/contracts/src/rpg/content/lib/content-key.ts` (`deriveContentKey`, `assignStableContentIds`, `assertStableContentIds`). Dashboard forms use `apps/dashboard/src/features/content/lib/forms/registry/content-form-key-helpers.ts`; the API normalizes writes in `apps/api/src/features/content/lib/apply-content-keys.ts` before Zod validation.
+Shared helpers: `packages/contracts/src/rpg/content/lib/envelope/content-key.ts` (`deriveContentKey`, `assignStableContentIds`, `assertStableContentIds`). Dashboard forms use `apps/dashboard/src/features/content/lib/forms/registry/content-form-key-helpers.ts`; the API normalizes writes in `apps/api/src/features/content/lib/apply-content-keys.ts` before Zod validation.
 
 **Today:** homebrew records carry `status: 'draft' | 'published'` on the content envelope. Campaign managers (`owner`/`co-owner`) create with **Save draft** or **Publish**, promote drafts from the edit shell, and demote published homebrew when no active characters reference it. Non-managers receive only published records from list endpoints; slug assignment still happens on first POST (draft included).
 
-**Validation intent:** authoring uses a wire-level `ContentValidationIntent` (`draft` | `publish`) that is distinct from persisted `ContentStatus`. Save Draft and edit-save on draft entities validate against relaxed `*Draft*` schema families in `@rpg/contracts`; Publish, edit-save on published entities, and promote re-validate against the publish-complete schemas. Types without registered draft schemas fall back to today's publish schemas for both intents until their phase lands. Shared helpers live in `packages/contracts/src/rpg/content/lib/content-validation-intent.ts`, `draft-authored-content.ts`, and `content-input-schemas.ts`; the API selects input/stored schemas via `resolveWriteInputSchema` / `resolveStoredSchema` in `content-write-config.ts`.
+**Validation intent:** authoring uses a wire-level `ContentValidationIntent` (`draft` | `publish`) that is distinct from persisted `ContentStatus`. Save Draft and edit-save on draft entities validate against relaxed `*Draft*` schema families in `@rpg/contracts`; Publish, edit-save on published entities, and promote re-validate against the publish-complete schemas. Types without registered draft schemas fall back to today's publish schemas for both intents until their phase lands. Shared helpers live in `packages/contracts/src/rpg/content/lib/validation/content-validation-intent.ts`, `envelope/draft-authored-content.ts`, and `envelope/content-input-schemas.ts`; the API selects input/stored schemas via `resolveWriteInputSchema` / `resolveStoredSchema` in `content-write-config.ts`.
 
 ### Known gaps (revisit later)
 
@@ -648,7 +648,7 @@ Most content types are a single object shape and use the one-liner DTOs above
 sub-kinds whose fields genuinely differ (only a few fields are universal). Model
 those as a Zod **discriminated union** on a `kind` field — one content type, one
 registry entry, scales by adding a union variant instead of a new content type.
-`content/equipment.ts` (weapon, armor, adventuring_gear, tool, mount, vehicle,
+`content/equipment/` (weapon, armor, adventuring_gear, tool, mount, vehicle,
 service, magic_item) is the reference implementation.
 
 **Dashboard routing:** Equipment uses one API list (`GET …/equipment`) and
@@ -1061,7 +1061,7 @@ When the type appears in the campaign sidebar, add a row to
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mongoose models now or stub?** | Stub (`return []`) if no homebrew/patch UX exists yet. Models take ~1 hour to add later.                                                                                                                                                                                                            |
 | **Managed images?**              | Opt in via `CONTENT_TYPE_MEDIA_DOMAIN` + `mediaBearingAuthoredContentBodySchema`; dashboard/API follow `CONTENT_TYPE_MEDIA_ENABLED_KEYS`. Non-media types use identity fallback icons only — see [`apps/dashboard/docs/content-managed-media.md`](../apps/dashboard/docs/content-managed-media.md). |
-| **Nested resources?**            | Use a separate schema + `GET /<parent>/:id/<child>` if the child is too large to embed (e.g. subclasses). Otherwise embed — e.g. `species` lineages/ancestries as optional `heritage` on the species body (`content/species.ts`).                                                                   |
+| **Nested resources?**            | Use a separate schema + `GET /<parent>/:id/<child>` if the child is too large to embed (e.g. subclasses). Otherwise embed — e.g. `species` lineages/ancestries as optional `heritage` on the species body (`content/species/`).                                                                     |
 | **Write endpoints?**             | Defer. Add `create*InputSchema` / `update*InputSchema` / `*PatchSchema` to contracts now (they cost nothing), wire API endpoints when authoring UX is built.                                                                                                                                        |
 | **Per-id GET?**                  | Not needed — detail pages resolve client-side from the full list query. Add only if list size makes this impractical.                                                                                                                                                                               |
 | **Dual-ownership fields?**       | One authoritative owner per relationship; derive inverse views at read time. See [cross-content-relationships.md](./cross-content-relationships.md) and [Skill ↔ class association](#skill-class-association). Never mirror reciprocal arrays on both types.                                        |

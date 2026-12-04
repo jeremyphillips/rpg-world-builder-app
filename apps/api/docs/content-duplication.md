@@ -50,5 +50,5 @@ with the source. See
 ## Related
 
 - Dashboard dialog: `apps/dashboard/src/features/content/lib/duplication/`
-- Capability registry: `packages/contracts/src/rpg/content/lib/content-type-capabilities.ts`
+- Capability registry: `packages/contracts/src/rpg/content/lib/capabilities/content-type-capabilities.ts`
 - Campaign access defaults: `resolveContentCreationDefaults({ mode: 'duplicate' })`

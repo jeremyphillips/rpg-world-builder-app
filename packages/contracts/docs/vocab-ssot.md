@@ -30,7 +30,7 @@ Use when the entries map defines **persisted or API identity** plus required met
 | Location kinds                | `rpg/vocab/location/region/kind.ts`                                      |
 | Equipment kinds               | `rpg/vocab/equipment/kind.ts`                                            |
 | Table kinds                   | `rpg/content/tables/progression-table.ts`, `general-table.ts`            |
-| Creature damage-defense lists | `rpg/content/creature.ts` (`CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES`)       |
+| Creature damage-defense lists | `rpg/content/creature/index.ts` (`CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES`) |
 | Slot progression kinds        | `rpg/vocab/spell/slot-progression-kind.ts`                               |
 | REST kinds                    | `rpg/vocab/rest.ts` (ordered rank: entry insertion order = `REST_KINDS`) |
 

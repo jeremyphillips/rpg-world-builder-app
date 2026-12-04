@@ -246,11 +246,11 @@ segments via domain mappers under `apps/dashboard/.../<domain>/picker/` and rend
 with content `CatalogMetadataRenderer` (presentation only — badge tone, segment
 layout). Do not rebuild summaries from raw catalog entities in UI.
 
-| Domain    | Builder                               | Resolver field    | Contracts module                                                                 |
-| --------- | ------------------------------------- | ----------------- | -------------------------------------------------------------------------------- |
-| Equipment | `buildEquipmentCompactSummary`        | (view model)      | `content/lib/equipment-compact-display.ts` — `comparisonGroups`                  |
-| Spells    | `resolveSpellPickerMetadata`          | `compactSummary`  | `resolvers/spellcasting/resolve-spell-picker-metadata.ts`                        |
-| Skills    | `buildSkillProficiencyCompactSummary` | `compactSummary?` | `content/lib/skill-proficiency-compact-display.ts` (skill proficiency rows only) |
+| Domain    | Builder                               | Resolver field    | Contracts module                                                                               |
+| --------- | ------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| Equipment | `buildEquipmentCompactSummary`        | (view model)      | `content/equipment/equipment-compact-display.ts` — `comparisonGroups`                          |
+| Spells    | `resolveSpellPickerMetadata`          | `compactSummary`  | `resolvers/spellcasting/resolve-spell-picker-metadata.ts`                                      |
+| Skills    | `buildSkillProficiencyCompactSummary` | `compactSummary?` | `content/skill-proficiency/skill-proficiency-compact-display.ts` (skill proficiency rows only) |
 
 Picker metadata is intentionally curated for decision value. It has a fixed
 semantic budget and must not become an exhaustive dump of entity attributes.
@@ -522,15 +522,15 @@ Nested pool ChoiceSets are still `starting-equipment:{optionId}:{itemIndex}`. A 
 
 ## Related helpers
 
-| Helper                                | Location                                                   | Purpose                                                                                                                                         |
-| ------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `contentGrantToChoiceSets`            | `resolvers/grants/grant-choice-sets.ts`                    | Maps atomic `ContentGrant` choice shapes to `ChoiceSet`.                                                                                        |
-| `unlockedGrantChoiceSets`             | `resolvers/grants/unlocked-grant-choice-sets.ts`           | Shared grant-group walk for traits and features.                                                                                                |
-| `resolveEquipmentPoolChoiceOptions`   | `resolvers/equipment/equipment-pool-choice-options.ts`     | Maps creature pool rows to `ChoiceSetOption[]`.                                                                                                 |
-| `indexCharacterBuildCatalog`          | `context.ts`                                               | Builds by-id lookup maps for resolver consumption.                                                                                              |
-| `indexPlayableBuilderCatalog`         | `preview/index-playable-builder-catalog.ts`                | Indexes `resolvePlayableBuilderContent` for validation only.                                                                                    |
-| `buildEquipmentCompactSummary`        | `content/lib/equipment-compact-display.ts`                 | Equipment `comparisonGroups` + `kindLabel`. `standard` is the builder layout. `compact-row` emits one kind-specific fact and never uses weight. |
-| `projectEquipmentSelection`           | `resolvers/equipment/project-equipment-selection.ts`       | Live quantity, add-more, and supply sources on a resolved option.                                                                               |
-| `resolveEquipmentAdditionPolicy`      | `resolvers/equipment/resolve-equipment-addition-policy.ts` | `single` or `quantity` for grant, inventory, acquisition, and requirement context.                                                              |
-| `resolveSpellPickerMetadata`          | `resolvers/spellcasting/resolve-spell-picker-metadata.ts`  | Curated spell picker groups. At most four. `buildSpellPickerCompactSummary` stores them on `compactSummary.groups`.                             |
-| `buildSkillProficiencyCompactSummary` | `content/lib/skill-proficiency-compact-display.ts`         | Skill proficiency ability label + catalog `exampleUses`.                                                                                        |
+| Helper                                | Location                                                         | Purpose                                                                                                                                         |
+| ------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contentGrantToChoiceSets`            | `resolvers/grants/grant-choice-sets.ts`                          | Maps atomic `ContentGrant` choice shapes to `ChoiceSet`.                                                                                        |
+| `unlockedGrantChoiceSets`             | `resolvers/grants/unlocked-grant-choice-sets.ts`                 | Shared grant-group walk for traits and features.                                                                                                |
+| `resolveEquipmentPoolChoiceOptions`   | `resolvers/equipment/equipment-pool-choice-options.ts`           | Maps creature pool rows to `ChoiceSetOption[]`.                                                                                                 |
+| `indexCharacterBuildCatalog`          | `context.ts`                                                     | Builds by-id lookup maps for resolver consumption.                                                                                              |
+| `indexPlayableBuilderCatalog`         | `preview/index-playable-builder-catalog.ts`                      | Indexes `resolvePlayableBuilderContent` for validation only.                                                                                    |
+| `buildEquipmentCompactSummary`        | `content/equipment/equipment-compact-display.ts`                 | Equipment `comparisonGroups` + `kindLabel`. `standard` is the builder layout. `compact-row` emits one kind-specific fact and never uses weight. |
+| `projectEquipmentSelection`           | `resolvers/equipment/project-equipment-selection.ts`             | Live quantity, add-more, and supply sources on a resolved option.                                                                               |
+| `resolveEquipmentAdditionPolicy`      | `resolvers/equipment/resolve-equipment-addition-policy.ts`       | `single` or `quantity` for grant, inventory, acquisition, and requirement context.                                                              |
+| `resolveSpellPickerMetadata`          | `resolvers/spellcasting/resolve-spell-picker-metadata.ts`        | Curated spell picker groups. At most four. `buildSpellPickerCompactSummary` stores them on `compactSummary.groups`.                             |
+| `buildSkillProficiencyCompactSummary` | `content/skill-proficiency/skill-proficiency-compact-display.ts` | Skill proficiency ability label + catalog `exampleUses`.                                                                                        |

@@ -20,7 +20,7 @@ Recipient-aware copy must use **both** fields. Never infer recipients from
 | `targets`       | absent         | `target`                         |
 | `none`          | absent         | `generic`                        |
 
-Implementation: [`deriveEffectRecipientFromResolution`](../../src/rpg/content/spell/resolution/effect-context.ts).
+Implementation: [`deriveEffectRecipientFromResolution`](../../src/rpg/content/lib/resolution/envelope/effect-context.ts).
 
 ## Selection modes
 
@@ -49,7 +49,7 @@ and sight from the target’s perspective) fail validation when the target is
 be valid for **both** creatures and objects (for example actor sight and written
 clauses). Area `occupantRequirements` and teleport passenger lists always use
 effective kind `creature`. See
-[`requirement-target-compatibility.ts`](../../src/rpg/content/lib/resolution/requirement-target-compatibility.ts).
+[`requirement-target-compatibility.ts`](../../src/rpg/content/lib/resolution/requirements/requirement-target-compatibility.ts).
 
 ## Validation (per mode)
 
@@ -62,7 +62,7 @@ effective kind `creature`. See
 
 `areaOfEffect` is allowed only for `self` and `point`.
 
-Schema: [`effectResolutionSchema`](../../src/rpg/content/lib/resolution/schema.ts).
+Schema: [`effectResolutionSchema`](../../src/rpg/content/lib/resolution/envelope/schema.ts).
 Spells compose it as [`spellResolutionSchema`](../../src/rpg/content/spell/resolution/schema.ts).
 
 ## Preview sections
@@ -75,21 +75,21 @@ Spells compose it as [`spellResolutionSchema`](../../src/rpg/content/spell/resol
 | `point`   | yes  | Origin, Area, Affected  |
 | `none`    | —    | _(omit selection rows)_ |
 
-Formatter: [`formatResolutionSelectionSections`](../../src/rpg/content/lib/resolution/format-target.ts).
+Formatter: [`formatResolutionSelectionSections`](../../src/rpg/content/lib/resolution/facing/format-target.ts).
 
 ## Module index
 
 Neutral envelope and closed sets:
 
-| Module                                                                               | Responsibility                                                       |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| [`content/lib/resolution/schema.ts`](../../src/rpg/content/lib/resolution/schema.ts) | `effectResolutionSchema`, field shape, reference validation          |
-| [`vocab/resolution/`](../../src/rpg/vocab/resolution/index.ts)                       | Selection modes, targets, proximity, outcomes, amounts, method kinds |
-| `content/lib/resolution/effect-context.ts`                                           | Recipient derivation                                                 |
-| `content/lib/resolution/effect-target-compatibility.ts`                              | Creature-only effect rules                                           |
-| `content/lib/resolution/selection-*.ts`                                              | Authoring policy, mode cleanup, method compatibility                 |
-| `content/lib/resolution/format-target.ts`                                            | Selection preview sections                                           |
-| `content/lib/resolution/format-summary.ts`                                           | Neutral summary: selection, check, effects, outcomes                 |
+| Module                                                                                                 | Responsibility                                                       |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| [`content/lib/resolution/envelope/schema.ts`](../../src/rpg/content/lib/resolution/envelope/schema.ts) | `effectResolutionSchema`, field shape, reference validation          |
+| [`vocab/resolution/`](../../src/rpg/vocab/resolution/index.ts)                                         | Selection modes, targets, proximity, outcomes, amounts, method kinds |
+| `content/lib/resolution/envelope/effect-context.ts`                                                    | Recipient derivation                                                 |
+| `content/lib/resolution/requirements/effect-target-compatibility.ts`                                   | Creature-only effect rules                                           |
+| `content/lib/resolution/selection/*.ts`                                                                | Authoring policy, mode cleanup, method compatibility                 |
+| `content/lib/resolution/facing/format-target.ts`                                                       | Selection preview sections                                           |
+| `content/lib/resolution/facing/format-summary.ts`                                                      | Neutral summary: selection, check, effects, outcomes                 |
 
 Spell adapter (`content/spell/resolution/`):
 
@@ -108,7 +108,7 @@ Fields forbidden for the selected mode are rejected.
 
 ### Selection × method compatibility
 
-Authoritative matrix: [`selection-method-compatibility.ts`](../../src/rpg/content/lib/resolution/selection-method-compatibility.ts).
+Authoritative matrix: [`selection-method-compatibility.ts`](../../src/rpg/content/lib/resolution/selection/selection-method-compatibility.ts).
 
 Three states per cell:
 
@@ -164,7 +164,7 @@ requirements — catalogued in [domain-message-inventory.md](../domain-message-i
 ## Atomic effects
 
 Damage, healing, and temporary hit points. Display copy is recipient-aware via
-[`deriveEffectRecipientFromResolution`](../../src/rpg/content/spell/resolution/effect-context.ts).
+[`deriveEffectRecipientFromResolution`](../../src/rpg/content/lib/resolution/envelope/effect-context.ts).
 
 ### Effect library identity
 

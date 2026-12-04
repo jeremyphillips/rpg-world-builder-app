@@ -37,7 +37,7 @@ Consolidation policy for every surface that attaches `savingThrowResolution` on 
 | Spell `resolution`                                            | Unrestricted (`damage`, healing, temp HP) | Schema allows conditions; spell UI lag is out of scope |
 | Fear Aura / Stench / Undead Fortitude                         | N/A (formatter-locked sentences)          | Not envelope-editable                                  |
 
-Descriptor policy is enforced in [`refineSaveHostConstraints`](../../src/rpg/content/lib/resolution/save-host-constraints.ts). `damage-only` applies to the **library** only; outcome conditions and notes remain allowed.
+Descriptor policy is enforced in [`refineSaveHostConstraints`](../../src/rpg/content/lib/resolution/envelope-save/save-host-constraints.ts). `damage-only` applies to the **library** only; outcome conditions and notes remain allowed.
 
 ### Locked-sentence and specialized presets
 
@@ -52,14 +52,14 @@ Descriptor policy is enforced in [`refineSaveHostConstraints`](../../src/rpg/con
 
 ### Ownership (shared lib)
 
-| Concern                                                       | Owner                                                                     |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Envelope, outcomes, targeting, requirements, repeat           | `lib/resolution/`                                                         |
-| Validation ids `validation.resolution.*`                      | `resolutionValidationMessages` in `lib/resolution/validation-messages.ts` |
-| Target requirement ids `validation.resolutionTarget.*`        | `target-requirements.ts` + `requirement-target-messages.ts`               |
-| Spell-form-only field copy `validation.spellResolutionForm.*` | Dashboard `resolution-form-messages.ts` — unchanged by consolidation      |
-| Spell envelope composition                                    | `spell/resolution/schema.ts` only                                         |
+| Concern                                                       | Owner                                                                                 |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Envelope, outcomes, targeting, requirements, repeat           | `lib/resolution/`                                                                     |
+| Validation ids `validation.resolution.*`                      | `resolutionValidationMessages` in `lib/resolution/validation-messages.ts`             |
+| Target requirement ids `validation.resolutionTarget.*`        | `requirements/target-requirements.ts` + `requirements/requirement-target-messages.ts` |
+| Spell-form-only field copy `validation.spellResolutionForm.*` | Dashboard `resolution-form-messages.ts` — unchanged by consolidation                  |
+| Spell envelope composition                                    | `spell/resolution/schema.ts` only                                                     |
 
 ### Authoring composition (dashboard)
 
-Hosts pass [`deriveEnvelopeSaveAuthoringBinding`](../../src/rpg/content/lib/resolution/envelope-save-authoring-binding.ts) + eligibility into `composeEnvelopeSaveAuthoringFields` — see [form-lib-conventions.md](../../../../apps/dashboard/docs/form-lib-conventions.md#structured-trait-and-monster-save-mechanics).
+Hosts pass [`deriveEnvelopeSaveAuthoringBinding`](../../src/rpg/content/lib/resolution/envelope-save/envelope-save-authoring-binding.ts) + eligibility into `composeEnvelopeSaveAuthoringFields` — see [form-lib-conventions.md](../../../../apps/dashboard/docs/form-lib-conventions.md#structured-trait-and-monster-save-mechanics).

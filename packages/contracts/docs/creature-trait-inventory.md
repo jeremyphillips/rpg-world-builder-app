@@ -35,13 +35,13 @@ Phase 1 is 17 preset ids. `spider-climb` stays field-free; Swarm of Insects now 
 
 ## Ownership
 
-Shared creature pieces already live in [creature.ts](../src/rpg/content/creature.ts): size, movement, senses, communication. Monsters compose those pieces. Species does not.
+Shared creature pieces live under [creature/](../src/rpg/content/creature/) (`profile/` for size, movement, senses, communication). Monsters compose those pieces. Species does not.
 
 Three trait shapes exist on [contentTraitSchema](../src/rpg/content/lib/grants/grants.ts) (`custom`, `grant`, `save`, `template`). Grant traits stay separate from descriptive and save rows.
 
 - **Descriptive traits.** `custom` prose or a preset row (`template` assignment). Shipped presets are the phase 1 field-free ids, the wave 1 field-free ids, and the configurable ids from phase 2 and wave 2. Custom HTML is stored. Preset sentences are generated. Display is [monster-display.ts](../../../apps/dashboard/src/features/content/monsters/lib/read-model/monster-display.ts).
 - **Save traits.** `kind: 'save'` stores `resolution` (saving-throw envelope) plus optional `details`. Monster authored and species **body** traits may author saves; heritage options **reject** `kind: 'save'`. Species save DCs may show symbolic preview text until character scores exist (`formatSaveDcDisplay`). Facing uses the same save formatters as monster save actions. Descriptor: `creature-trait` / `definitionId: 'save'`, `bindingPrefix: 'resolution'`, damage-only library with full outcome capabilities — see [effect-resolution/README.md](./effect-resolution/README.md#saving-throw-host-dispositions).
-- **Grant traits.** `grant` or registry-backed `template`. Stored grant traits keep one unlocked group with one atomic grant. [resolveTraitFacingParts](../src/rpg/content/lib/grants/trait-facing.ts) (with a [TraitFacingHost](../src/rpg/content/lib/grants/trait-facing-host.ts)) composes rules blocks plus optional `details`; [renderTraitFacingBodyHtml](../src/rpg/content/lib/grants/trait-facing.ts) joins them once. Species passive senses use `sense-*` templates (`config.range`, optional `details`). Legacy `descriptionOverride` is stripped on parse.
+- **Grant traits.** `grant` or registry-backed `template`. Stored grant traits keep one unlocked group with one atomic grant. [resolveTraitFacing](../src/rpg/runtime/facing/resolve-trait-facing.ts) (with a [TraitFacingHost](../src/rpg/runtime/facing/trait-facing-host.ts)) composes rules blocks plus optional `details`; [renderTraitFacingBlocksHtml](../src/rpg/runtime/facing/resolve-trait-facing.ts) joins them once. Species passive senses use `sense-*` templates (`config.range`, optional `details`). Legacy `descriptionOverride` is stripped on parse.
 
 Prose nested `savingThrow` on custom traits was removed; use `kind: 'save'` instead.
 
