@@ -51,6 +51,12 @@ concern/
   `foo.stories.tsx`).
 - Do not mix colocated and nested companions under the same ownership directory.
 
+Component-owned companions and nesting beside `internal/` modules follow the
+same ownership rules as production code. Whether a boundary is leaf, family,
+subsystem-public, subsystem-internal, or family-private is defined in
+[directory-organization.md § Complex component organization](./directory-organization.md#complex-component-organization)
+— do not duplicate organization policy in this doc.
+
 ## Cross-cutting and shared owners
 
 - Place cross-cutting tests at the **architectural boundary they verify**, still

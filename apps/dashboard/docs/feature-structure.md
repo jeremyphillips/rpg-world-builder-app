@@ -57,6 +57,11 @@ Full splitting map → [code-splitting.md](./code-splitting.md).
 **Naming SSOT** for dashboard modules — also summarized in
 [feature-conventions.md § Component naming](./feature-conventions.md#component-naming).
 
+Crowded or multi-family UI clusters (complex components, component subsystems,
+`internal/` privacy, deliberate subsystem barrels, three consumption tiers) →
+[directory-organization.md § Complex component organization](../../../docs/directory-organization.md#complex-component-organization).
+Do not duplicate that policy here.
+
 Components and hooks use `<name>.tsx` / `<name>.ts` — no `.client` suffix and no
 `'use client'` directive. The dashboard is a client-rendered Vite SPA; unlike
 Next.js apps in this monorepo, filename suffixes do not mark a server/client
