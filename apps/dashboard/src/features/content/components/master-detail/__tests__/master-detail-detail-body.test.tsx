@@ -26,9 +26,9 @@ function Shell({ children }: { children: ReactNode }) {
   return <FormProvider {...methods}>{children}</FormProvider>
 }
 
-vi.mock('../../../monsters/components/form/spells/spell-picker-host', () => ({
-  MonsterSpellPickerHost: ({ children }: { children: ReactNode }) => (
-    <div data-testid="spell-scope">{children}</div>
+vi.mock('../../../primary-fields-host/structured-primary-fields-host-panel', () => ({
+  StructuredPrimaryFieldsHostPanel: ({ children }: { children: ReactNode }) => (
+    <div data-testid="primary-fields-host">{children}</div>
   ),
 }))
 
@@ -72,7 +72,7 @@ describe('MasterDetailDetailBody', () => {
     expect(facing.compareDocumentPosition(primary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('renders shell-owned primary FormItems inside the spell picker provider', () => {
+  it('renders shell-owned primary FormItems inside the primary fields host', () => {
     render(
       <Shell>
         <MasterDetailDetailBody
@@ -85,8 +85,8 @@ describe('MasterDetailDetailBody', () => {
       </Shell>,
     )
 
-    const scope = screen.getByTestId('spell-scope')
-    expect(scope).toContainElement(screen.getByTestId('form-monster-action-row-1-primary'))
+    const host = screen.getByTestId('primary-fields-host')
+    expect(host).toContainElement(screen.getByTestId('form-monster-action-row-1-primary'))
   })
 
   it('reports a duplicate effective field path across regions without mounting fields', () => {

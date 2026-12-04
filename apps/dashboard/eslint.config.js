@@ -479,12 +479,17 @@ const dashboardSourceExcerptImportGuard = {
 }
 
 const structuredFacingMountMessage = 'Mount structured previews through StructuredFacingHostPanel.'
+const structuredPrimaryFieldsMountMessage =
+  'Mount spell picker providers through StructuredPrimaryFieldsHostPanel.'
+const masterDetailDomainNeutralityMessage =
+  'Master–detail shell modules mount domain UI through facing/ or primary-fields-host/ adapters — do not import domain feature trees directly.'
 
 const dashboardFacingPresentationImportGuard = {
   files: ['src/**/*.{ts,tsx}'],
   ignores: [
     '**/*.{test,integration.test,stories}.{ts,tsx}',
     'src/features/content/facing/structured-facing-host-panel.tsx',
+    'src/features/content/primary-fields-host/structured-primary-fields-host-panel.tsx',
   ],
   rules: {
     '@typescript-eslint/no-restricted-imports': [
@@ -515,6 +520,15 @@ const dashboardFacingPresentationImportGuard = {
             ],
             importNames: ['FacingHostPanel'],
             message: structuredFacingMountMessage,
+          },
+          {
+            group: [
+              '**/spell-picker-host',
+              '**/spell-picker-host.*',
+              '**/monsters/components/form/spells/spell-picker-host',
+              '**/monsters/components/form/spells/spell-picker-host.*',
+            ],
+            message: structuredPrimaryFieldsMountMessage,
           },
         ],
       },
@@ -573,6 +587,36 @@ const dashboardNestedResourceEditorImportGuard = {
               '**/nested-resource-master-detail-editor.*',
             ],
             message: 'The subclass route owns independently persisted master–detail editing.',
+          },
+        ],
+      },
+    ],
+  },
+}
+
+const dashboardMasterDetailDomainImportGuard = {
+  files: ['src/features/content/components/master-detail/**/*.{ts,tsx}'],
+  ignores: ['**/*.{test,integration.test,stories}.{ts,tsx}'],
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      {
+        paths: masterDetailShellImportOptions.paths,
+        patterns: [
+          ...masterDetailShellImportOptions.patterns,
+          {
+            group: [
+              '**/monsters/**',
+              '**/classes/**',
+              '**/equipment/**',
+              '**/feats/**',
+              '**/locations/**',
+              '**/organizations/**',
+              '**/skill-proficiencies/**',
+              '**/species/**',
+              '**/spells/**',
+            ],
+            message: masterDetailDomainNeutralityMessage,
           },
         ],
       },
@@ -941,6 +985,7 @@ export default [
   dashboardFacingPresentationImportGuard,
   dashboardMasterDetailShellImportGuard,
   dashboardNestedResourceEditorImportGuard,
+  dashboardMasterDetailDomainImportGuard,
   dashboardTraitPipelineImportGuard,
   dashboardTraitComposerFormFieldImportGuard,
   ...dashboardMonsterAcquisitionImportGuards,

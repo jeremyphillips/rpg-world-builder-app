@@ -20,7 +20,8 @@ wiring lives in the same folder (`use-master-detail-row-prefix.ts`,
 | Leading fields                       | Domain `resolveFieldSections` / `fieldSections`  | Optional; rendered before facing                                  |
 | Facing                               | `facing` + `StructuredFacingHostPanel`           | Shell-mounted only                                                |
 | Primary fields                       | `FormItems` inside `MasterDetailDetailFormScope` | Kind field lists                                                  |
-| Primary host                         | `spellPicker`                                    | Spell picker and similar — wraps shell `FormItems` only           |
+| Primary host                         | `StructuredPrimaryFieldsHostPanel`               | Stable mount for spell picker and similar domain providers        |
+| Primary host data                    | `spellPicker` on detail body                     | Data-only spell picker config — no component injection            |
 
 The structured editor panel and the independently persisted resource adapter own
 raw shell imports. The subclass tab owns the independent resource adapter. The
@@ -41,7 +42,7 @@ MasterDetailEditorPanel
         └── FormRhythmStack
             ├── leading FormItems
             ├── StructuredFacingHostPanel
-            └── spellPicker provider → primary FormItems
+            └── StructuredPrimaryFieldsHostPanel → primary FormItems
 ```
 
 ## Consumers
@@ -66,6 +67,8 @@ the [detail-body tests](../src/features/content/components/master-detail/__tests
 ## Prohibitions
 
 - Do not mount `StructuredFacingHostPanel` from feature components.
+- Do not mount `MonsterSpellPickerHost` (or other domain primary providers) from master–detail shell modules — use `StructuredPrimaryFieldsHostPanel`.
+- Do not import domain feature trees from `components/master-detail/**` production modules; mount through `facing/` or `primary-fields-host/` adapters.
 - Do not wrap preview + fields in a domain-owned outer `FormRhythmStack`.
 - Do not add margin utilities between facing and fields.
 
