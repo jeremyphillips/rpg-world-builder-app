@@ -153,11 +153,11 @@ Per-code presentation: title, description, severity, badge label, optional
 ### Campaign rules inactive (orthogonal)
 
 Embedded editors combine optional `resolveRowReasons` on
-[`FormEmbeddedMasterDetailEditor`](../src/features/content/components/master-detail/form-embedded-master-detail-editor.tsx):
+[`FormEmbeddedMasterDetailEditor`](../src/features/content/components/master-detail/form-embedded/form-embedded-master-detail-editor.tsx):
 
 1. `resolveRowReasons({ row, rowKey, index })` → `AvailabilityReason[]`
 2. [`resolveEmbeddedRowMeta`](../src/features/content/lib/master-detail/embedded/resolve-embedded-row-meta.ts) calls `combineAvailabilityReasons`
-3. Inactive badge on the rail; [`MasterDetailEditorPanel`](../src/features/content/components/master-detail/master-detail-editor-panel.tsx) renders `AvailabilityAlert` above the row form
+3. Inactive badge on the rail; [`MasterDetailEditorPanel`](../src/features/content/components/master-detail/editor/master-detail-editor-panel.tsx) renders `AvailabilityAlert` above the row form
 
 `AvailabilityReason` codes (`subclasses-disabled`, …) explain **rules-derived**
 inactive state. They are separate from persisted **`campaignAccess.available`**
@@ -177,9 +177,9 @@ and [`master-detail/`](../src/features/content/lib/master-detail/)
 | `deriveMasterDetailAvailabilityState` + `useMasterDetailAvailabilityFilter` | Default-hide unavailable rows; pin the selected row when it becomes unavailable (expires on another selection); Show/Hide from `hiddenUnavailableCount` (no Show when only the pinned row is hidden); explicit Hide moves selection next/previous available or empty detail when none remain |
 | `MasterDetailAvailabilityHeaderLine`                                        | Editor line 3: `● Available` / inactive unavailable + **Change** (consumer opens dialog)                                                                                                                                                                                                     |
 
-**Nested API consumer:** subclasses via [`NestedResourceMasterDetailEditor`](../src/features/content/components/master-detail/nested-resource-master-detail-editor.tsx) on [`ClassSubclassesTab`](../src/features/content/classes/components/class-subclasses-tab.tsx).
+**Nested API consumer:** subclasses via [`NestedResourceMasterDetailEditor`](../src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx) (subsystem barrel; restricted to this tab) on [`ClassSubclassesTab`](../src/features/content/classes/components/class-subclasses-tab.tsx).
 
-**Form-embedded consumers** use [`FormEmbeddedMasterDetailEditor`](../src/features/content/components/master-detail/form-embedded-master-detail-editor.tsx) with `access={{ kind: 'availability', fieldName: 'available' }}` — broad header + availability-only dialog:
+**Form-embedded consumers** use [`FormEmbeddedMasterDetailEditor`](../src/features/content/components/master-detail/form-embedded/form-embedded-master-detail-editor.tsx) with `access={{ kind: 'availability', fieldName: 'available' }}` — broad header + availability-only dialog:
 
 - class **Features** (`classBodyFeatureSchema.available`)
 - class **Character creation** starting choices

@@ -232,21 +232,51 @@ verification companions so production responsibilities stay obvious — see
 
 ### Mandatory, optional, and enforced
 
-| Convention                                                              | Status                                                                 |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Subsystem `index.ts` for sealed clusters that opt in                    | **Mandatory** when adopting the component subsystem archetype          |
-| Family `internal/` when private implementation modules exist            | **Mandatory**                                                          |
-| Three-tier consumption semantics documented                             | **Mandatory** in docs; empty tiers may be absent on disk               |
-| Contextual rename under `internal/`                                     | **Optional**                                                           |
-| Nested component families under a subsystem                             | **Supported**; shallow nesting is enough unless ownership demands more |
-| External consumers → subsystem barrel only                              | **Enforced** (ESLint boundaries) when the subsystem is sealed          |
-| Cross-family import of another family’s `internal/**`                   | **Enforced**                                                           |
-| Restricted-consumer named exports on the barrel (allowlisted importers) | **Enforced** where documented (e.g. `importNames`)                     |
-| Domain neutrality for shared UI kits                                    | **Enforced** where documented for that subsystem                       |
-| CSS `@import` of family-private styles                                  | **Documented** per subsystem; not always ESLint-visible                |
+| Convention                                                              | Status                                                                                   |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Subsystem `index.ts` for sealed clusters that opt in                    | **Mandatory** when adopting the component subsystem archetype                            |
+| Family `internal/` when private implementation modules exist            | **Mandatory**                                                                            |
+| Three-tier consumption semantics documented                             | **Mandatory** in docs; empty tiers may be absent on disk                                 |
+| Contextual rename under `internal/`                                     | **Optional**                                                                             |
+| Nested component families under a subsystem                             | **Supported**; shallow nesting is enough unless ownership demands more                   |
+| External consumers → subsystem barrel only                              | **Enforced** (ESLint; hand-wired per subsystem until shared fragment exists) when sealed |
+| Cross-family import of another family’s `internal/**`                   | **Enforced**                                                                             |
+| Restricted-consumer named exports on the barrel (allowlisted importers) | **Enforced** where documented (e.g. `importNames`)                                       |
+| Domain neutrality for shared UI kits                                    | **Enforced** where documented for that subsystem                                         |
+| CSS `@import` of family-private styles                                  | **Documented** per subsystem; not always ESLint-visible                                  |
 
-Enforcement rolls out per initiative; until boundaries land, treat the table as
-the target contract.
+**Master-detail (PoC):** the rows marked **Enforced** above are implemented for
+`components/master-detail` via hand-wired rules in
+[`apps/dashboard/eslint.config.js`](../apps/dashboard/eslint.config.js)
+(external → barrel, cross-family `internal/**`, self-barrel ban, domain
+neutrality, `NestedResource` `importNames` on the barrel, shell path allowlist).
+Vitest `lintText` cases prove the import matrix. A reusable opt-in boundaries
+fragment in `@rpg/config` remains **future** for other subsystems; do not assume
+it exists because master-detail is sealed.
+
+Enforcement rolls out per initiative; until boundaries land for other trees,
+treat the table as the contract and cite what is actually wired per subsystem
+README.
+
+### Proof-of-concept limitations (master-detail)
+
+The convention above is **proven** on
+[`components/master-detail`](../apps/dashboard/src/features/content/components/master-detail/)
+with paired lib pipelines in
+[`lib/master-detail`](../apps/dashboard/src/features/content/lib/master-detail/).
+Application detail → that components README. Recorded gaps and deliberate
+choices — not universal mandates for every future subsystem:
+
+| Topic                            | PoC behavior                                                                                                                                                                                                                     | Implication                                                                                                                                           |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Restricted barrel export**     | `NestedResourceMasterDetailEditor` is re-exported from subsystem `index.ts` but **not** a general public API — dashboard ESLint `importNames` allowlists `class-subclasses-tab` (plus subsystem index re-exports).               | Prefer allowlisted named exports on one barrel over a second entry file unless lint cannot express the restriction.                                   |
+| **Subsystem-internal placement** | `MasterDetailEditorShell` lives at `editor/master-detail-editor-shell.tsx` (family root), **not** in `index.ts` and **not** under `editor/internal/`. Peer family `nested-resource/` relative-imports it.                        | Do not add `_shared/` or `editor/internal/` solely to hide one cross-family shell; tier semantics matter more than folder theatrics.                  |
+| **Family-private CSS**           | List chrome ships through root `index.css` `@import` of `list/internal/*.css`.                                                                                                                                                   | Document global style wiring; ESLint import rules do not see CSS graphs.                                                                              |
+| **Primary host**                 | Detail body mounts [`StructuredPrimaryFieldsHostPanel`](../apps/dashboard/src/features/content/primary-fields-host/) (facing-parallel); domains pass **data-only** `spellPicker` config — no parent `ComponentType` injection.   | Lifecycle-safe hosts stay outside domain-neutral MD modules; see [master-detail-detail-body.md](../apps/dashboard/docs/master-detail-detail-body.md). |
+| **Types vs UI**                  | `MasterDetailListItem`, `MasterDetailEditorIdentity`, and detail-body field sections are owned in **lib**, not re-defined for external consumers; presentation `Pick`s such as `MasterDetailAcquisition` stay on the list panel. | Pipelines and DTOs remain authoritative in `lib/`; the barrel exports only supported UI entrypoints (+ restricted composite).                         |
+| **Insider imports**              | Production modules inside the subsystem use **relative** paths; importing the subsystem barrel from inside the tree is **banned**.                                                                                               | No automatic per-directory barrels; insiders never treat `index.ts` as a local convenience re-export.                                                 |
+| **Verification**                 | Tests, stories, and snapshots nest under each **family** (`list/`, `editor/`, …) with subsystem-root companions only for cross-family contracts.                                                                                 | Production-first scan per [verification-artifacts.md](./verification-artifacts.md); do not duplicate tier policy in the verification doc.             |
+| **Scope**                        | Other crowded dashboard trees (table-builder, character builder shell, …) are **follow-ups** only — see plan §14 inventory; do not migrate them while refining this PoC.                                                         | Adopting the archetype elsewhere is a separate initiative with its own enforcement rollout.                                                           |
 
 ### Deliberate barrels
 

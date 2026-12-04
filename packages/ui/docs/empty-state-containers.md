@@ -83,10 +83,10 @@ Do **not** pass `surface={{}}` to suppress fill on empty wells — that escape h
 
 ### B. Master-detail placeholders
 
-| Location                                                                                                                                     | Pattern                                       |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| [`MasterDetailEditorEmptyState`](../../apps/dashboard/src/features/content/components/master-detail/master-detail-editor-empty-state.tsx)    | Dashed `InsetPanel`, title lg + supporting lg |
-| Species heritage empty ([`species-heritage-tab.tsx`](../../apps/dashboard/src/features/content/species/components/species-heritage-tab.tsx)) | Dashed `InsetPanel`, title lg + supporting    |
+| Location                                                                                                                                     | Pattern                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [`MasterDetailEditorEmptyState`](../../apps/dashboard/src/features/content/components/master-detail/editor/internal/empty-state.tsx)         | Dashed `InsetPanel`, title lg + supporting lg (family-private; not barrel-exported) |
+| Species heritage empty ([`species-heritage-tab.tsx`](../../apps/dashboard/src/features/content/species/components/species-heritage-tab.tsx)) | Dashed `InsetPanel`, title lg + supporting                                          |
 
 ### Out of scope (copy-only / inline)
 

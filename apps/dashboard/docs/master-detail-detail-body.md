@@ -62,7 +62,7 @@ The detail body rejects duplicate effective RHF paths across its leading and pri
 read-only UI, or declare `sharedBindingNames` for a companion to fields in its
 own region. The guard also checks slots in instantiated array rows. See the
 [slot register](./form-slot-register.md#structured-row-binding-declarations) and
-the [detail-body tests](../src/features/content/components/master-detail/__tests__/master-detail-detail-body.test.tsx).
+the [detail-body tests](../src/features/content/components/master-detail/editor/__tests__/master-detail-detail-body.test.tsx).
 
 ## Prohibitions
 
@@ -78,7 +78,7 @@ See [feature-authoring-architecture.md](../../../docs/feature-authoring-architec
 
 ## Browser regression
 
-The embedded editor [field-error story](../src/features/content/components/master-detail/__stories__/form-embedded-master-detail-editor.stories.tsx)
+The embedded editor [field-error story](../src/features/content/components/master-detail/form-embedded/__stories__/form-embedded-master-detail-editor.stories.tsx)
 exercises a routed validation issue and verifies focus, `aria-invalid`, and the
 field’s accessible description through the form validation producer. The same
 story file includes a failed preview fixture that exercises the canonical
