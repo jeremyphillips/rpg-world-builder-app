@@ -1,7 +1,7 @@
 import type {
   EquipmentRecommendationReason,
   EquipmentRecommendationTier,
-} from '../../../../content/equipment-recommendation'
+} from '../../../../content/classes/character-creation/equipment-recommendation'
 import type {
   RecommendationScope,
   RecommendationSignalBasis,

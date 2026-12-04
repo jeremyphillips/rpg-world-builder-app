@@ -2,7 +2,7 @@ import type { StartingWealthRules } from '../../../../campaign/rules/starting-we
 import {
   isStartingGoldOption,
   type StartingEquipmentOption,
-} from '../../../../content/starting-equipment'
+} from '../../../../content/classes/character-creation/starting-equipment'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
 import type {

@@ -1,4 +1,4 @@
-import { availableClassFeatures } from '../class-feature-availability'
+import { availableClassFeatures } from '../features/class-feature-availability'
 import type { ClassBodyFeature } from '../class'
 import type { Spellcasting } from './spellcasting'
 

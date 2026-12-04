@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { AuthoringRollPartial } from '../../primitives/mechanics/parse-authoring-roll'
-import type { EffectResolution } from '../../content/lib/resolution/schema'
+import type { EffectResolution } from '../../content/lib/resolution/envelope/schema'
 import type { CreatureTraitFormatRow } from './format-configurable-trait'
 import { formatConfigurableCreatureTrait } from './format-configurable-trait'
 

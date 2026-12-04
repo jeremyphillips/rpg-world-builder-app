@@ -1,4 +1,4 @@
-import type { EquipmentRecommendationEvidence } from '../../../../content/equipment-recommendation'
+import type { EquipmentRecommendationEvidence } from '../../../../content/classes/character-creation/equipment-recommendation'
 import type {
   RecommendationScope,
   RecommendationSignalBasis,

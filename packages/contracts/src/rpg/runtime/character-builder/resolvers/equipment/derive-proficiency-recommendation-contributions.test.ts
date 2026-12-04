@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { ClassStored } from '../../../../content/classes/class'
 import { equipmentSchema } from '../../../../content/equipment'
-import type { StartingEquipmentOption } from '../../../../content/starting-equipment'
+import type { StartingEquipmentOption } from '../../../../content/classes/character-creation/starting-equipment'
 import { createEmptyCharacterBuilderDraft } from '../../draft/draft'
 import { indexCharacterBuildCatalog } from '../../context'
 import { bardClass, luteTool, proficiencyTestCatalog } from '../../proficiency-test-fixtures'

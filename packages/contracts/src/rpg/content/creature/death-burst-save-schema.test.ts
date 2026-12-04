@@ -9,12 +9,15 @@ import {
 } from '../monster'
 import { compileOverlayPolicy } from '../lib/system-overlay/compile-policy'
 import { collectSchemaCollections } from '../lib/system-overlay/schema-tree'
-import { registerSaveMechanicalDescriptors } from '../lib/resolution/save-mechanical-descriptors-registration'
+import { registerSaveMechanicalDescriptors } from '../lib/resolution/envelope-save/save-mechanical-descriptors-registration'
 import { MONSTER_TEST_BODY } from '../monster/__tests__/fixtures/test-fixtures'
 
-import { defaultCreatureTraitPresetConfig } from './default-creature-trait-preset-config'
-import { deathBurstDraftSchema, deathBurstSchema } from './trait-preset-config-schemas'
-import { monsterPresetTraitDraftSchema } from './trait-preset-schema'
+import { defaultCreatureTraitPresetConfig } from './trait-presets/default-creature-trait-preset-config'
+import {
+  deathBurstDraftSchema,
+  deathBurstSchema,
+} from './trait-presets/trait-preset-config-schemas'
+import { monsterPresetTraitDraftSchema } from './trait-presets/trait-preset-schema'
 
 type DeathBurstPublish = z.infer<typeof deathBurstSchema>
 

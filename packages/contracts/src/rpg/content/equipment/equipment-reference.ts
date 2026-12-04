@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import type { Equipment } from '../equipment'
+import type { Equipment } from './body'
 import {
   createEquipmentCatalogContext,
   equipmentCatalogLifecycleUnresolvedReason,

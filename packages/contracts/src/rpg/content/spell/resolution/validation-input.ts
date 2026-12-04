@@ -4,8 +4,8 @@ import type {
   ResolutionEffect,
   ResolutionOrigin,
   ResolutionTarget,
-} from '../../lib/resolution/schema'
-import type { ResolutionOutcomeEffect } from '../../lib/resolution/resolution-outcome-effect'
+} from '../../lib/resolution/envelope/schema'
+import type { ResolutionOutcomeEffect } from '../../lib/resolution/envelope/resolution-outcome-effect'
 import type { ResolutionOutcomeResult, ResolutionSelectionMode } from '../../../vocab/resolution'
 import type { AreaGeometry } from '../../../primitives/area-geometry'
 

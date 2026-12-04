@@ -1,7 +1,7 @@
 import {
   getContentTypeSentenceForm,
   getContentTypeTerm,
-} from '../../content/lib/content-type-terms'
+} from '../../primitives/content/content-type-terms'
 import { resolveTraitDisplayName } from '../../content/lib/grants/trait-display'
 import { resolvedDisplayNameName } from '../../primitives/identity/resolved-display-name'
 import { resolveClassFeatureName, type CharacterClass } from '../../content/classes/class'

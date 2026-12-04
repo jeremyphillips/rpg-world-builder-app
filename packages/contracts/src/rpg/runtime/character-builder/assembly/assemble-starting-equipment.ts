@@ -7,13 +7,13 @@ import type { CharacterWealthGrant } from '../../../content/lib/grants/wealth-gr
 import type {
   StartingEquipmentGrantedItem,
   StartingEquipmentOption,
-} from '../../../content/starting-equipment'
-import { findAvailableStartingEquipmentOption } from '../../../content/starting-equipment-availability'
+} from '../../../content/classes/character-creation/starting-equipment'
+import { findAvailableStartingEquipmentOption } from '../../../content/classes/character-creation/starting-equipment-availability'
 import {
   isProficiencyLinkedStartingEquipmentGrant,
   startingEquipmentGrantEquipmentSlug,
   startingEquipmentGrantProficiencyChoiceId,
-} from '../../../content/starting-equipment'
+} from '../../../content/classes/character-creation/starting-equipment'
 import type { CharacterClass } from '../../../content/classes/class'
 import { toEquipmentContentId } from '../../creature/equipment'
 import {

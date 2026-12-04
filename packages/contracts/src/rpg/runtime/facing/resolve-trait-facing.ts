@@ -23,7 +23,7 @@ import type {
   SaveContentTrait,
   TemplateContentTrait,
 } from '../../content/lib/grants/grants'
-import { savingThrowResolutionSchema } from '../../content/lib/resolution/schema'
+import { savingThrowResolutionSchema } from '../../content/lib/resolution/envelope/schema'
 import { formatSaveContentTraitRulesText } from '../creature/format-save-content-trait'
 import type { TraitRulesVoice } from '../../content/creature/traits/trait-rules-voice'
 import { traitHasForVoice, traitSubjectCap } from '../../content/creature/traits/trait-rules-voice'

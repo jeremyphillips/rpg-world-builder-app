@@ -1,4 +1,4 @@
-import { getContentTypeSentenceForm } from '../../content/lib/content-type-terms'
+import { getContentTypeSentenceForm } from '../../primitives/content/content-type-terms'
 import { getSpellCollectionKindSentenceForm } from '../../vocab/spell/spell-collection-kind'
 import { getLanguageProficiencySentenceForm } from '../../vocab/language'
 import { getProficiencyDomainSentenceForm } from '../../vocab/proficiency'

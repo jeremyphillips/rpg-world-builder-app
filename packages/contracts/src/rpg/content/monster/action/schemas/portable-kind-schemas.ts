@@ -4,7 +4,7 @@ import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refineme
 import { overlaySlugList } from '../../../lib/system-overlay/overlay-presets'
 import { limitedUseDraftSchema, limitedUseSchema } from '../../../../primitives/limited-use'
 import { entryProvenanceField } from '../../../../primitives/provenance'
-import { refineRequirementsForTargetKind } from '../../../lib/resolution/target-requirements'
+import { refineRequirementsForTargetKind } from '../../../lib/resolution/requirements/target-requirements'
 import {
   BONUS_ACTION_COMBINATIONS,
   BONUS_STANDARD_ACTION_IDS,

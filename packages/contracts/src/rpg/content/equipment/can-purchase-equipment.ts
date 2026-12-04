@@ -1,4 +1,4 @@
-import type { Equipment } from '../equipment'
+import type { Equipment } from './body'
 import type { Money } from '../../primitives/money'
 
 /** Returns true when equipment has a stored market price suitable for purchase flows. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { RESOLUTION_PRIMARY_HEALING_EFFECT_ID } from '../../lib/resolution/schema'
+import { RESOLUTION_PRIMARY_HEALING_EFFECT_ID } from '../../lib/resolution/envelope/schema'
 import { spellResolutionSchema } from './schema'
 import { BURNING_HANDS_RESOLUTION } from './fixtures'
 import { SPELL_RESOLUTION_CASTER_SAVE_DC_SOURCE } from './schema'

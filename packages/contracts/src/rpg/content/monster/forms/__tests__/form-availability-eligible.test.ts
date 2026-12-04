@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CreatureFormsDraft } from '../../../creature/forms'
+import type { CreatureFormsDraft } from '../../../creature/profile/forms'
 import {
   monsterFormRestrictionEligibleIds,
   monsterFormRestrictionLabelMap,

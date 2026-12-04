@@ -7,7 +7,7 @@ import {
   type EquipmentRecommendationReason,
   type EquipmentRecommendationSpecificity,
   type EquipmentRecommendationTier,
-} from '../../../../content/equipment-recommendation'
+} from '../../../../content/classes/character-creation/equipment-recommendation'
 import {
   classRecommendationScope,
   GLOBAL_RECOMMENDATION_SCOPE,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { equipmentSchema } from '../equipment'
+import { equipmentSchema } from './body'
 import { canPurchaseEquipment } from './can-purchase-equipment'
 
 const RULESET = 'srd-cc-5.2.1' as const

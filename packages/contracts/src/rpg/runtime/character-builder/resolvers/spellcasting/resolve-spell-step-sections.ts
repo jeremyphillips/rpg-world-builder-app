@@ -1,4 +1,4 @@
-import { getContentTypeSentenceForm } from '../../../../content/lib/content-type-terms'
+import { getContentTypeSentenceForm } from '../../../../primitives/content/content-type-terms'
 import { formatSpellLevel } from '../../../../content/spell/levels'
 import { getSpellCollectionKindLabel } from '../../../../vocab/spell/spell-collection-kind'
 import type {

@@ -12,9 +12,9 @@ import {
   organizationMembershipTitlesSchema,
   type OrganizationMembershipTitleDefinition,
 } from './membership-titles'
-import { createDraftInputSchema } from '../lib/content-input-schemas'
+import { createDraftInputSchema } from '../lib/envelope/content-input-schemas'
 import { contentMetaSchema, slugSchema } from '../lib/envelope'
-import { ORGANIZATION_CONTENT_TYPE_TERM } from '../lib/content-type-terms'
+import { ORGANIZATION_CONTENT_TYPE_TERM } from '../../primitives/content/content-type-terms'
 import {
   mediaBearingAuthoredContentBodySchema,
   mediaBearingDraftAuthoredContentBodySchema,

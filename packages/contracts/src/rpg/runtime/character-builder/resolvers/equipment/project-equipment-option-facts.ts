@@ -1,5 +1,5 @@
 import type { Equipment } from '../../../../content/equipment'
-import type { EquipmentRecommendationSpecificity } from '../../../../content/equipment-recommendation'
+import type { EquipmentRecommendationSpecificity } from '../../../../content/classes/character-creation/equipment-recommendation'
 import { getEquipmentAbilityScoreRequirements } from '../../../../content/equipment/equipment-ability-score-requirements'
 import { resolveUnmetAbilityScoreRequirements } from '../../../../content/lib/ability-score-requirements'
 import type { Ability } from '../../../../vocab/ability'
@@ -30,7 +30,7 @@ import {
   nestedStartingEquipmentChoiceSetId,
   readSelectedStartingEquipmentOptionId,
 } from './resolve-starting-equipment-choice-sets'
-import { findAvailableStartingEquipmentOption } from '../../../../content/starting-equipment-availability'
+import { findAvailableStartingEquipmentOption } from '../../../../content/classes/character-creation/starting-equipment-availability'
 
 export type ResolvedEquipmentOption = {
   requirements: readonly OptionRequirement[]

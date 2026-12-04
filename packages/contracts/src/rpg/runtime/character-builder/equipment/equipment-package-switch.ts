@@ -1,5 +1,5 @@
 import { isEquipmentStackable } from '../../../content/equipment/stackable'
-import { resolveEquipmentModeFromOption } from '../../../content/starting-equipment'
+import { resolveEquipmentModeFromOption } from '../../../content/classes/character-creation/starting-equipment'
 import type { CharacterBuildCatalogIndex } from '../context'
 import type {
   CharacterBuilderDraft,

@@ -4,8 +4,8 @@ import { getEquipmentSpellcastingGearKind } from '../../../../content/equipment/
 import {
   isWealthOnlyStartingEquipmentOption,
   startingEquipmentGrantEquipmentSlug,
-} from '../../../../content/starting-equipment'
-import { availableStartingEquipmentOptions } from '../../../../content/starting-equipment-availability'
+} from '../../../../content/classes/character-creation/starting-equipment'
+import { availableStartingEquipmentOptions } from '../../../../content/classes/character-creation/starting-equipment-availability'
 import {
   isSpellcastingFocusGearKind,
   type SpellcastingGearKind,
@@ -19,7 +19,7 @@ import {
   NEUTRAL_EQUIPMENT_RECOMMENDATION,
   type EquipmentRecommendationRule,
   type EquipmentRecommendationTier,
-} from '../../../../content/equipment-recommendation'
+} from '../../../../content/classes/character-creation/equipment-recommendation'
 import { listEquipmentMatchingPool, toEquipmentContentId } from '../../../creature/equipment'
 import type { CharacterProficiencies } from '../../../character/sheet/proficiencies'
 import type { CharacterBuildCatalogIndex } from '../../context'

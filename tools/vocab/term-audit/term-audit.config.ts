@@ -12,7 +12,7 @@ export const VOCAB_TERM_AUDIT_CONFIG = {
   contextual: [
     {
       target: 'content-type:classes',
-      path: 'packages/contracts/src/rpg/content/lib/content-type-terms.ts',
+      path: 'packages/contracts/src/rpg/primitives/content/content-type-terms.ts',
       reason: 'Canonical catalog content-type term registry',
       owner: 'contracts',
     },
@@ -66,7 +66,7 @@ export const VOCAB_TERM_AUDIT_CONFIG = {
     },
     {
       target: 'content-type:spells',
-      path: 'packages/contracts/src/rpg/content/lib/content-type-terms.ts',
+      path: 'packages/contracts/src/rpg/primitives/content/content-type-terms.ts',
       reason: 'Canonical catalog content-type term registry',
       owner: 'contracts',
     },
@@ -126,7 +126,7 @@ export const VOCAB_TERM_AUDIT_CONFIG = {
     },
     {
       target: 'content-type:feats',
-      path: 'packages/contracts/src/rpg/content/lib/content-type-terms.ts',
+      path: 'packages/contracts/src/rpg/primitives/content/content-type-terms.ts',
       reason: 'Canonical catalog content-type term registry',
       owner: 'contracts',
     },
@@ -150,7 +150,7 @@ export const VOCAB_TERM_AUDIT_CONFIG = {
     },
     {
       target: 'content-type:equipment',
-      path: 'packages/contracts/src/rpg/content/lib/content-type-terms.ts',
+      path: 'packages/contracts/src/rpg/primitives/content/content-type-terms.ts',
       reason: 'Canonical catalog content-type term registry',
       owner: 'contracts',
     },

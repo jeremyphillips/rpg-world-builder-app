@@ -20,11 +20,11 @@ import {
   resolveStartingEquipmentOption,
   type ResolvedStartingEquipmentItem,
 } from '../../assembly/assemble-starting-equipment'
-import { findAvailableStartingEquipmentOption } from '../../../../content/starting-equipment-availability'
+import { findAvailableStartingEquipmentOption } from '../../../../content/classes/character-creation/starting-equipment-availability'
 import {
   isStartingGoldOption,
   type StartingEquipmentOption,
-} from '../../../../content/starting-equipment'
+} from '../../../../content/classes/character-creation/starting-equipment'
 import { readClassPackageChoice, resolvePackageEntryQuantity } from './class-package-choice'
 import { readSelectedStartingEquipmentOptionId } from './resolve-starting-equipment-choice-sets'
 import { readMagicItemSelections } from './resolve-magic-item-grant-progress'

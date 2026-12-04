@@ -1,11 +1,11 @@
 import type { CharacterClass } from '../../../../content/classes/class'
-import { getContentTypeCapitalizedSentenceLabel } from '../../../../content/lib/content-type-terms'
+import { getContentTypeCapitalizedSentenceLabel } from '../../../../primitives/content/content-type-terms'
 import { formatEquipmentPoolLabel } from '../../../../content/lib/grants/equipment-grant'
-import type { StartingEquipmentItem } from '../../../../content/starting-equipment'
+import type { StartingEquipmentItem } from '../../../../content/classes/character-creation/starting-equipment'
 import {
   availableStartingEquipmentOptions,
   findAvailableStartingEquipmentOption,
-} from '../../../../content/starting-equipment-availability'
+} from '../../../../content/classes/character-creation/starting-equipment-availability'
 import { buildChoiceSetId, type ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'

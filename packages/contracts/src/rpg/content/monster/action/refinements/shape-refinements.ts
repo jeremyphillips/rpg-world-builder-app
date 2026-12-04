@@ -10,7 +10,7 @@ import type {
   MonsterLegendaryActionDraft,
 } from '../schemas/legendary-schema'
 import type { MonsterReaction, MonsterReactionDraft } from '../schemas/reaction-schema'
-import { refineSaveHostConstraints } from '../../../lib/resolution/save-host-constraints'
+import { refineSaveHostConstraints } from '../../../lib/resolution/envelope-save/save-host-constraints'
 import { monsterRichTextIsEmpty, SPECIAL_ACTION_RULES_TEXT_MESSAGE } from './save-refinements'
 
 function refineNaturalWeaponShape(

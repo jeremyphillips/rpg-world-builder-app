@@ -7,7 +7,7 @@ import { indexCharacterBuildCatalog } from '../../context'
 import { createEmptyCharacterBuilderDraft } from '../../draft/draft'
 import { startingEquipmentChoiceSetId } from './resolve-starting-equipment-choice-sets'
 import { deriveEquipmentBudgetSummary, fitsStartingEquipmentBudget } from './equipment-budget'
-import { NEUTRAL_EQUIPMENT_RECOMMENDATION } from '../../../../content/equipment-recommendation'
+import { NEUTRAL_EQUIPMENT_RECOMMENDATION } from '../../../../content/classes/character-creation/equipment-recommendation'
 import { resolveEquipmentPickerItems } from './resolve-equipment-picker-items'
 
 const RULESET = 'srd-cc-5.2.1' as const

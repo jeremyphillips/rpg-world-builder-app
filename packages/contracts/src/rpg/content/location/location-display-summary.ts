@@ -13,7 +13,7 @@ import { getSettlementTypeLabel } from '../../vocab/location/region/settlement-t
 import { getSiteTypeLabel } from '../../vocab/location/region/site-type'
 import { getStructureTypeLabel } from '../../vocab/location/building/structure-type'
 import { joinInlineMetadata } from '../../primitives/inline-metadata'
-import type { BuildingClassification } from './building-classification'
+import type { BuildingClassification } from './classification/building-classification'
 import type { Location } from './location'
 
 export type LocationDisplaySummary = {

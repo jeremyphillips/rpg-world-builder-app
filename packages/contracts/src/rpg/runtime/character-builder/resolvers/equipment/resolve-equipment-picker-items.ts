@@ -3,7 +3,7 @@ import {
   isRecommendedEquipmentTier,
   NEUTRAL_EQUIPMENT_RECOMMENDATION,
   type EquipmentRecommendation,
-} from '../../../../content/equipment-recommendation'
+} from '../../../../content/classes/character-creation/equipment-recommendation'
 import type { CharacterProficiencies } from '../../../character/sheet/proficiencies'
 import type { SourcedEquipmentRecommendationEvidence } from './equipment-recommendation-evidence'
 import type { ResolvedEquipmentOption } from './project-equipment-option-facts'

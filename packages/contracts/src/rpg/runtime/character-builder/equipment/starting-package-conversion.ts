@@ -3,8 +3,8 @@ import { isEquipmentStackable } from '../../../content/equipment/stackable'
 import {
   isStartingGoldOption,
   type StartingEquipmentOption,
-} from '../../../content/starting-equipment'
-import { availableStartingEquipmentOptions } from '../../../content/starting-equipment-availability'
+} from '../../../content/classes/character-creation/starting-equipment'
+import { availableStartingEquipmentOptions } from '../../../content/classes/character-creation/starting-equipment-availability'
 import type { CharacterBuildCatalogIndex } from '../context'
 import type {
   CharacterBuilderDraft,

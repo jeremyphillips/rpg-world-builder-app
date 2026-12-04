@@ -24,19 +24,19 @@ import {
   toolProficiencyGrantSetSchema,
   weaponProficiencyGrantSetSchema,
 } from '../lib/grants/proficiency-grant-set'
-import { CLASS_CONTENT_TYPE_TERM } from '../lib/content-type-terms'
-import { createDraftInputSchema, draftStoredSchema } from '../lib/content-input-schemas'
+import { CLASS_CONTENT_TYPE_TERM } from '../../primitives/content/content-type-terms'
+import { createDraftInputSchema, draftStoredSchema } from '../lib/envelope/content-input-schemas'
 
 import {
   classCharacterCreationDraftSchema,
   classCharacterCreationSchema,
-} from '../starting-equipment'
+} from './character-creation/starting-equipment'
 import { spellcastingDraftSchema, spellcastingSchema } from './spellcasting/spellcasting'
 import { isSpellcastingClassFeature } from './spellcasting/class-spellcasting-ownership'
 import { classValidationMessages } from './class-messages'
-import { contentSummaryRefSchema } from '../lib/content-summary-ref'
+import { contentSummaryRefSchema } from '../lib/envelope/content-summary-ref'
 import { contentTableSchema } from '../tables'
-import { refineFeatureTablesOnFeature } from './class-feature-table'
+import { refineFeatureTablesOnFeature } from './features/class-feature-table'
 import { keysFromEntries } from '../../vocab/enum-schema'
 import type { GameTermEntry } from '../../vocab/types'
 

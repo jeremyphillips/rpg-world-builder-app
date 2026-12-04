@@ -1,4 +1,4 @@
-import { getContentTypeSentenceForm } from '../../content/lib/content-type-terms'
+import { getContentTypeSentenceForm } from '../../primitives/content/content-type-terms'
 import { joinNaturalList } from '../../primitives/prose'
 import type { ChoiceCounterVerb } from './format-spell-acquisition-copy'
 import type { ChoiceSet } from './choice-set'

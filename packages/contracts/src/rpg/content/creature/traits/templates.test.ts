@@ -20,8 +20,8 @@ import {
   listCreatureTraitTemplatesForRuleset,
   mergeCreatureTraitTemplateConfig,
 } from './templates'
-import { formatCreatureRollAdjustmentSentence } from '../effects'
-import { creatureRollAdjustmentSchema } from '../effects'
+import { formatCreatureRollAdjustmentSentence } from './effects'
+import { creatureRollAdjustmentSchema } from './effects'
 import { collectCreatureTraitTemplateIssues } from './validate'
 
 describe('creature trait templates', () => {

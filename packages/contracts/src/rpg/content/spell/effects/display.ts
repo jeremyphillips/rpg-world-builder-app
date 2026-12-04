@@ -1,4 +1,4 @@
-import { formatDamageValue } from '../../lib/resolution/effect-sentence'
+import { formatDamageValue } from '../../lib/resolution/envelope/effect-sentence'
 import { formatRollValue } from '../../../primitives/mechanics/roll'
 import { HIT_POINTS_TERM } from '../../../vocab/mechanics/hit-points'
 import { vocabularyTermLabel } from '../../../vocab/types'

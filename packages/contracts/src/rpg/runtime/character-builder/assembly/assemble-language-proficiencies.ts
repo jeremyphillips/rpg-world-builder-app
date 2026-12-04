@@ -1,8 +1,8 @@
 import type { LanguageSeedOption } from '../../../vocab/language'
-import { classFeaturesUnlockedAtLevel } from '../../../content/classes/class-feature-availability'
+import { classFeaturesUnlockedAtLevel } from '../../../content/classes/features/class-feature-availability'
 import type { CharacterClass } from '../../../content/classes/class'
 import { getUnlockedGrantsAtLevel } from '../../../content/lib/grants'
-import { resolveClassFeatureGrantGroups } from '../../../content/classes/resolve-class-feature-grant-groups'
+import { resolveClassFeatureGrantGroups } from '../../../content/classes/features/resolve-class-feature-grant-groups'
 import { resolveLanguageIdsFromGrantSet } from '../../creature/languages'
 import {
   assembleLanguageProficiencyIds,

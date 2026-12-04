@@ -1,7 +1,7 @@
 import {
   getContentTypeCapitalizedSentenceLabel,
   getContentTypeTerm,
-} from '../../../../content/lib/content-type-terms'
+} from '../../../../primitives/content/content-type-terms'
 import { getSpellCollectionKindLabel } from '../../../../vocab/spell/spell-collection-kind'
 import { vocabularyTermLabel } from '../../../../vocab/types'
 import { formatChoiceSetProvenanceParentContext } from '../../../character/format-selection-source-label'

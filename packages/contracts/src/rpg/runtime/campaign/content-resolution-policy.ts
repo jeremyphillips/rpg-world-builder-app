@@ -6,7 +6,7 @@ import {
 import {
   isContentCampaignEligible,
   type ContentResolutionRow,
-} from '../../content/lib/content-resolution-policy'
+} from '../../content/lib/validation/content-resolution-policy'
 
 import type { ContentPlayActor } from './content-play-actor'
 import { isContentDiscoverableForViewer } from './content-viewer-discovery'
@@ -15,7 +15,7 @@ export {
   isContentCampaignEligible,
   isContentReferenceable,
   type ContentResolutionRow,
-} from '../../content/lib/content-resolution-policy'
+} from '../../content/lib/validation/content-resolution-policy'
 
 function resolveCampaignAccess(row: ContentResolutionRow): ResolvedContentCampaignAccess {
   return row.campaignAccess ?? DEFAULT_CONTENT_CAMPAIGN_ACCESS

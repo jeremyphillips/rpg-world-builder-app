@@ -1,4 +1,4 @@
-import type { CreatureFormsDraft } from '../../content/creature/forms'
+import type { CreatureFormsDraft } from '../../content/creature/profile/forms'
 import { monsterFormLabelById } from '../creature/form-labels'
 import { formatMonsterFormQualifier } from './format-monster-form-qualifier'
 

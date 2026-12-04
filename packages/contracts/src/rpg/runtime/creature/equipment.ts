@@ -2,7 +2,7 @@ import type { Equipment } from '../../content/equipment'
 import { isArmorEquipment } from '../../content/equipment'
 import { getEquipmentSpellcastingGearKind } from '../../content/equipment/adventuring-gear-variant'
 import type { EquipmentPool } from '../../content/lib/grants/equipment-grant'
-import { resolveEquipmentContentId } from '../../content/starting-equipment'
+import { resolveEquipmentContentId } from '../../content/classes/character-creation/starting-equipment'
 import { equipmentIdMatchesReference } from './equipment-id-match'
 
 // ---------------------------------------------------------------------------

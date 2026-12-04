@@ -5,8 +5,8 @@ import {
   resolutionAutomaticMethodSchema,
   resolutionEnvelopePublishFields,
   resolutionSavingThrowMethodSchema,
-} from '../../lib/resolution/schema'
-import { saveMethodDcSourceSchema } from '../../lib/saving-throw/schema'
+} from '../../lib/resolution/envelope/schema'
+import { type saveMethodDcSourceSchema } from '../../lib/saving-throw/schema'
 import { spellApplicationPatternSchema } from './application-pattern'
 import { spellResolutionProgressionSchema } from './progression/schema'
 import { validateSpellResolutionProgression } from './progression/validation'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import '../../mechanical-definition-registrations'
-import { resolutionEffectIdSchema } from '../resolution/schema'
+import { resolutionEffectIdSchema } from '../resolution/envelope/schema'
 import {
   resolvedDisplayNameDefaultName,
   resolvedDisplayNameName,

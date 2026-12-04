@@ -1,5 +1,5 @@
-import { classFeaturesUnlockedAtLevel } from '../../../../content/classes/class-feature-availability'
-import { resolveClassFeatureGrantGroups } from '../../../../content/classes/resolve-class-feature-grant-groups'
+import { classFeaturesUnlockedAtLevel } from '../../../../content/classes/features/class-feature-availability'
+import { resolveClassFeatureGrantGroups } from '../../../../content/classes/features/resolve-class-feature-grant-groups'
 import type { ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'

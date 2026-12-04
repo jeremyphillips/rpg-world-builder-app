@@ -1,5 +1,8 @@
 import type { CreatureSize } from '../../vocab/creature-size'
-import type { CreatureFormOverrides, CreatureFormsDraft } from '../../content/creature/forms'
+import type {
+  CreatureFormOverrides,
+  CreatureFormsDraft,
+} from '../../content/creature/profile/forms'
 import type { MovementSpeeds } from '../../vocab/movement-mode'
 
 export type CreatureFormStatisticsSource = {

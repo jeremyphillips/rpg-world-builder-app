@@ -4,7 +4,7 @@ import {
   RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
   RESOLUTION_PRIMARY_HEALING_EFFECT_ID,
   RESOLUTION_PRIMARY_TEMPORARY_HIT_POINTS_EFFECT_ID,
-} from '../../lib/resolution/schema'
+} from '../../lib/resolution/envelope/schema'
 
 const CHILL_TOUCH_NO_HEAL_NOTE =
   "The target can't regain Hit Points until the end of your next turn."

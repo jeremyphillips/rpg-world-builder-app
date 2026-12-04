@@ -1,6 +1,6 @@
 import type { CharacterProficiencies } from '../../../character/sheet/proficiencies'
-import type { SkillProficiencyCompactSummary } from '../../../../content/lib/skill-proficiency-compact-display'
-import { buildSkillProficiencyCompactSummary } from '../../../../content/lib/skill-proficiency-compact-display'
+import type { SkillProficiencyCompactSummary } from '../../../../content/skill-proficiency/skill-proficiency-compact-display'
+import { buildSkillProficiencyCompactSummary } from '../../../../content/skill-proficiency/skill-proficiency-compact-display'
 import type { ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../../context'
 import { indexCharacterBuildCatalog } from '../../context'

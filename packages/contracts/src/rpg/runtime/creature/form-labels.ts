@@ -1,4 +1,4 @@
-import type { CreatureFormsDraft } from '../../content/creature/forms'
+import type { CreatureFormsDraft } from '../../content/creature/profile/forms'
 
 import { resolveCreatureFormsContext } from './forms'
 import { MONSTER_UNTITLED_FORM_LABEL } from '../monster/resolve-monster-entry-heading'

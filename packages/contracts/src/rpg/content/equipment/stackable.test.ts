@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_SYSTEM_RULESET_ID } from '../../primitives/ruleset'
-import type { Equipment } from '../equipment'
+import type { Equipment } from './body'
 
 import { isEquipmentStackable } from './stackable'
 

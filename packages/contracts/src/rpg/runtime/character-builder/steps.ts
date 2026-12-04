@@ -4,7 +4,7 @@ import {
   getContentTypeCapitalizedSentenceLabel,
   getContentTypeSentenceForm,
   getContentTypeTerm,
-} from '../../content/lib/content-type-terms'
+} from '../../primitives/content/content-type-terms'
 import { DEFAULT_STANDARD_ARRAY } from '../../primitives/standard-array'
 import { isStandardArrayAssignment } from './ability/ability-generation'
 import { areRequiredChoiceSetsSatisfied } from './choice-set'

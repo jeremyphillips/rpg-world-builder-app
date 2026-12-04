@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { PROFICIENCY_DOMAIN_ENTRIES } from '../../vocab/proficiency'
 import { SKILL_PROFICIENCY_SENTENCE } from '../../vocab/proficiency-sentence'
 import { getVocabularyTermLabel } from '../../vocab/types'
-import { CONTENT_TYPE_CAPABILITIES } from './content-type-capabilities'
+import { CONTENT_TYPE_CAPABILITIES } from './capabilities/content-type-capabilities'
 import { CONTENT_TYPE_KEYS } from '../../primitives/content/content-type-keys'
 import {
   CONTENT_TYPE_TERMS,
   getContentTypeCapitalizedSentenceLabel,
   getContentTypeSentenceForm,
   getContentTypeTerm,
-} from './content-type-terms'
+} from '../../primitives/content/content-type-terms'
 
 describe('content type terms', () => {
   it('maps every admitted content type key to a non-empty term', () => {

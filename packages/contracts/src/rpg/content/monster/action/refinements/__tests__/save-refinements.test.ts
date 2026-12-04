@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { RefinementCtx, ZodIssue } from 'zod'
 
 import '../../../../mechanical-definition-registrations'
-import { buildBreathPresetResolution } from '../../../../action/save-breath-initialization'
+import { buildBreathPresetResolution } from '../../../action/presets/save-breath-initialization'
 import { monsterActionSchema } from '../../index'
-import { refineSaveHostConstraints } from '../../../../lib/resolution/save-host-constraints'
+import { refineSaveHostConstraints } from '../../../../lib/resolution/envelope-save/save-host-constraints'
 
 function collectRefinementIssues(run: (ctx: RefinementCtx) => void): ZodIssue[] {
   const issues: ZodIssue[] = []

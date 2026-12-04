@@ -1,9 +1,9 @@
 import type { CharacterClass } from '../../../../content/classes/class'
-import type { StartingEquipmentOption } from '../../../../content/starting-equipment'
+import type { StartingEquipmentOption } from '../../../../content/classes/character-creation/starting-equipment'
 import {
   isProficiencyLinkedStartingEquipmentGrant,
   startingEquipmentGrantProficiencyChoiceId,
-} from '../../../../content/starting-equipment'
+} from '../../../../content/classes/character-creation/starting-equipment'
 import { buildChoiceSetId } from '../../choice-set'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'

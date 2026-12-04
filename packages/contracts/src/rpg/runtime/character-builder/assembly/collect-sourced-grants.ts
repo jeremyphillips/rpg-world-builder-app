@@ -1,4 +1,4 @@
-import { classFeaturesUnlockedAtLevel } from '../../../content/classes/class-feature-availability'
+import { classFeaturesUnlockedAtLevel } from '../../../content/classes/features/class-feature-availability'
 import type { CharacterClass } from '../../../content/classes/class'
 import {
   isEffectiveAvailable,

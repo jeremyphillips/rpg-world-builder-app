@@ -47,25 +47,25 @@ export {
   type ResolutionEnvelopeBase,
   type ResolutionFormatInput,
   type ResolutionTemporaryHitPointsEffect,
-} from './schema'
+} from './envelope/schema'
 export {
   deriveDefaultEffectRecipient,
   deriveEffectRecipientFromResolution,
   isResolutionTargetConfigured,
   resolutionEffectFormatOptions,
-} from './effect-context'
+} from './envelope/effect-context'
 export {
   getEffectTargetAvailability,
   isCreatureOnlyResolutionEffectKind,
   isEffectKindAllowedForTarget,
   type CreatureOnlyResolutionEffectKind,
   type EffectTargetCompatibilityContext,
-} from './effect-target-compatibility'
+} from './requirements/effect-target-compatibility'
 export {
   formatEffectResolutionMethod,
   type ResolutionMethodFormatAdapter,
   type ResolutionMethodFormatRegister,
-} from './format-method'
+} from './facing/format-method'
 export {
   findResolutionDamageEffects,
   findResolutionHealingEffects,
@@ -76,13 +76,13 @@ export {
   formatResolutionHealing,
   formatResolutionTemporaryHitPoints,
   formatResolutionApplicationSentence,
-} from './format-effect-lines'
-export { formatResolutionOutcomeLine, formatResolutionOutcomes } from './format-outcomes'
+} from './facing/format-effect-lines'
+export { formatResolutionOutcomeLine, formatResolutionOutcomes } from './outcomes/format-outcomes'
 export {
   formatConditionReplacementSentence,
   formatOrderedOutcomeEffects,
   formatRepeatSaveTransition,
-} from './format-ordered-outcome-effects'
+} from './outcomes/format-ordered-outcome-effects'
 export {
   hasMeaningfulRepeatSave,
   hasMeaningfulRepeatSaveSecondFailure,
@@ -92,7 +92,7 @@ export {
   type RepeatSave,
   type RepeatSaveSecondFailure,
   type RepeatSaveTiming,
-} from './repeat-save'
+} from './outcomes/repeat-save'
 export {
   formatResolutionAffectedAreaCopy,
   formatResolutionSelectionSections,
@@ -103,17 +103,17 @@ export {
   resolutionTargetCountInlineSelectOptions,
   RESOLUTION_AFFECTED_AREA_COPY,
   type ResolutionSelectionSection,
-} from './format-target'
+} from './facing/format-target'
 export {
   formatAreaOccupantCreaturePhrase,
   formatTargetHeadNoun,
   formatTargetQualifyingClauses,
   formatTargetSightPhrase,
-} from './format-target-composition'
+} from './facing/format-target-composition'
 export {
   formatResolutionRequirementRowTitle,
   type ResolutionRequirementRowTitleOptions,
-} from './format-requirement-row-title'
+} from './requirements/format-requirement-row-title'
 export {
   collectRequirementListIssues,
   formatRequirementTargetMenuNote,
@@ -128,31 +128,31 @@ export {
   type RequirementListIssueCode,
   type RequirementPopulation,
   type RequirementTargetIncompatibilityReason,
-} from './requirement-target-compatibility'
+} from './requirements/requirement-target-compatibility'
 export {
   formatRequirementTargetIncompatibilityMessage,
   RESOLUTION_REQUIREMENT_CREATURE_ONLY_VALIDATION,
   type RequirementTargetMessageTone,
-} from './requirement-target-messages'
+} from './requirements/requirement-target-messages'
 export {
   refineRequirementsForTargetKind,
   resolutionTargetRequirementSchema,
   resolutionTargetRequirementsSchema,
   resolutionTargetRequirementValidationMessages,
   type ResolutionTargetRequirement,
-} from './target-requirements'
+} from './requirements/target-requirements'
 export {
   coerceRegisteredFixedAreaSaveResolution,
   isFixedAreaSaveFamily,
   registerFixedAreaSaveFamily,
-} from './fixed-area-save-family'
+} from './envelope-save/fixed-area-save-family'
 export {
   inactiveMonsterSaveResolutionClearPaths,
   inactiveMonsterSaveResolutionFields,
   monsterSaveResolutionNeedsInactiveBranchClear,
   normalizeMonsterSaveResolutionForLifecycle,
   stripInactiveMonsterSaveResolutionBranches,
-} from './monster-save-selection-mode-cleanup'
+} from './selection/monster-save-selection-mode-cleanup'
 export {
   CREATURE_AUTHORING_DC_MODES,
   getSaveMechanicalDescriptor,
@@ -162,27 +162,27 @@ export {
   type SaveMechanicalEffectsCapability,
   type SaveMechanicalPresentation,
   type SaveMechanicalTargeting,
-} from './save-mechanical-descriptor'
-export { refineSaveHostConstraints } from './save-host-constraints'
-export { registerSaveMechanicalDescriptors } from './save-mechanical-descriptors-registration'
+} from './envelope-save/save-mechanical-descriptor'
+export { refineSaveHostConstraints } from './envelope-save/save-host-constraints'
+export { registerSaveMechanicalDescriptors } from './envelope-save/save-mechanical-descriptors-registration'
 export {
   SaveTargetingBinding,
   deathBurstResolutionTargetingBinding,
   envelopeSaveTargetingBinding,
   monsterSaveTargetingBinding,
   resolveEnvelopeSaveTargetingBinding,
-} from './save-targeting-binding'
+} from './envelope-save/save-targeting-binding'
 export {
   formatEffectResolutionSummary,
   formatEffectResolutionSummarySections,
   formatResolutionEffectSummarySections,
   type ResolutionSummarySection,
-} from './format-summary'
+} from './facing/format-summary'
 export {
   getResolutionOutcomeAuthoringLabel,
   RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME,
   RESOLUTION_OUTCOME_AUTHORING_LABELS,
-} from './outcome-display'
+} from './outcomes/outcome-display'
 export {
   buildDefaultOutcomeSlots,
   effectKindsSupportingPartialApplication,
@@ -197,14 +197,14 @@ export {
   stripEmptyOutcomeSlots,
   supportsPartialApplicationForEffectKind,
   type OutcomeLike,
-} from './outcome-slots'
+} from './outcomes/outcome-slots'
 export {
   outcomeReferencesEffect,
   planOutcomeMethodChange,
   stripEffectFromOutcomes,
   type OutcomeMethodChangePlan,
-} from './outcome-change-plan'
-export { DAMAGE_APPLICATION_AMOUNT_PRESENTATION } from './damage-application-labels'
+} from './outcomes/outcome-change-plan'
+export { DAMAGE_APPLICATION_AMOUNT_PRESENTATION } from './envelope/damage-application-labels'
 export {
   planLinkedEffectAdd,
   planLinkedEffectRemove,
@@ -212,9 +212,9 @@ export {
   type LinkedEffectPlacement,
   type LinkedEffectReference,
   type LinkedEffectRemovePlan,
-} from './linked-effect-plan'
-export { nextResolutionEffectId } from './resolution-effect-id-alloc'
-export { mapOutcomeResultBetweenMethodKinds } from './outcome-method-map'
+} from './envelope/linked-effect-plan'
+export { nextResolutionEffectId } from './envelope/resolution-effect-id-alloc'
+export { mapOutcomeResultBetweenMethodKinds } from './outcomes/outcome-method-map'
 export {
   getSelectionMethodCapabilityRequired,
   getSelectionMethodCompatibility,
@@ -230,7 +230,7 @@ export {
   type SelectionMethodCompatibility,
   type SelectionMethodCompatibilityReasonCode,
   type SelectionMethodContextKey,
-} from './selection-method-compatibility'
+} from './selection/selection-method-compatibility'
 export {
   applyMethodOptionPatch,
   applyResolutionStructuralCleanup,
@@ -244,7 +244,7 @@ export {
   resolutionChangeRequiresConfirm,
   RESOLUTION_METHOD_OPTIONS,
   toMethodOption,
-} from './selection-policy'
+} from './selection/selection-policy'
 export type {
   IncompatibleSelection,
   OptionAvailability,
@@ -261,7 +261,7 @@ export type {
   ResolutionSelectionState,
   ResolutionWarning,
   ResolutionWarningCode,
-} from './selection-types'
+} from './selection/selection-types'
 export { resolutionValidationMessages } from './validation-messages'
 export {
   assertEnvelopeSaveRowScopePrefix,
@@ -270,4 +270,4 @@ export {
   qualifyEnvelopeSaveAuthoringRowPath,
   type EnvelopeSaveAuthoringBinding,
   type EnvelopeSaveAuthoringBindingPaths,
-} from './envelope-save-authoring-binding'
+} from './envelope-save/envelope-save-authoring-binding'

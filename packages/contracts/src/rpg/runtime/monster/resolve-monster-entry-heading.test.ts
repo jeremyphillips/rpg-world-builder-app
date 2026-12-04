@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CreatureFormsDraft } from '../../content/creature/forms'
+import type { CreatureFormsDraft } from '../../content/creature/profile/forms'
 import { formatMonsterQualifiedHeading } from './spell-entry-presentation'
 import {
   formatMonsterMissingFormLabel,

@@ -1,7 +1,7 @@
 import {
   formatEffectResolutionMethod,
   type ResolutionMethodFormatRegister,
-} from '../../lib/resolution/format-method'
+} from '../../lib/resolution/facing/format-method'
 import type { SpellResolution } from './schema'
 import { getSpellResolutionAttackTypeLabel } from './vocab'
 

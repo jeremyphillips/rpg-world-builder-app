@@ -5,8 +5,8 @@ import { entryProvenanceField } from '../../primitives/provenance'
 import {
   monsterPresetTraitDraftSchema,
   monsterPresetTraitSchema,
-} from '../creature/trait-preset-schema'
-import { refineTemplateTraitIdentityFields } from '../creature/trait-identity-refinements'
+} from '../creature/trait-presets/trait-preset-schema'
+import { refineTemplateTraitIdentityFields } from '../creature/traits/trait-identity-refinements'
 import { refineCreatureTraitTemplate } from '../creature/traits/validate'
 import {
   customContentTraitSchema,

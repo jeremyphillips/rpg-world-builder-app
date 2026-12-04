@@ -9,7 +9,7 @@ import {
   FORM_TRUE_OVERRIDES_MESSAGE,
   FORM_TRUE_REQUIRED_MESSAGE,
   type CreatureFormsDraft,
-} from '../../creature/forms'
+} from '../../creature/profile/forms'
 
 import { formDifferencesPresentationSchema } from '../../../vocab/form-differences-presentation'
 

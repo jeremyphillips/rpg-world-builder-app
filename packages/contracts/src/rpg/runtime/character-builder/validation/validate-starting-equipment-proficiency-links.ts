@@ -2,11 +2,11 @@ import type { CharacterClass } from '../../../content/classes/class'
 import type {
   StartingEquipmentGrantedItem,
   StartingEquipmentOption,
-} from '../../../content/starting-equipment'
+} from '../../../content/classes/character-creation/starting-equipment'
 import {
   isProficiencyLinkedStartingEquipmentGrant,
   startingEquipmentGrantProficiencyChoiceId,
-} from '../../../content/starting-equipment'
+} from '../../../content/classes/character-creation/starting-equipment'
 import type { CharacterBuildCatalogIndex } from '../context'
 import { eligibleProficiencyChoiceTargetIds } from './resolve-eligible-proficiency-choice-targets'
 

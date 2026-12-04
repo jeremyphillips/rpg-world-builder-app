@@ -2,12 +2,12 @@ import type { CharacterClass } from '../../../../content/classes/class'
 import type { EquipmentPool } from '../../../../content/lib/grants/equipment-grant'
 import type { ToolProficiencyPool } from '../../../../content/lib/grants/proficiency-grant'
 import { isMeaningfulToolProficiencyChoice } from '../../../../content/lib/grants/proficiency-grant-set'
-import type { StartingEquipmentOption } from '../../../../content/starting-equipment'
+import type { StartingEquipmentOption } from '../../../../content/classes/character-creation/starting-equipment'
 import {
   isProficiencyLinkedStartingEquipmentGrant,
   isWealthOnlyStartingEquipmentOption,
   startingEquipmentGrantEquipmentSlug,
-} from '../../../../content/starting-equipment'
+} from '../../../../content/classes/character-creation/starting-equipment'
 import type { ToolCategory } from '../../../../vocab/equipment/tool-category'
 import { toEquipmentContentId } from '../../../creature/equipment'
 import { buildChoiceSetId } from '../../choice-set'

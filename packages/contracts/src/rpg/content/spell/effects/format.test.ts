@@ -5,7 +5,7 @@ import {
   FALSE_LIFE_RESOLUTION,
   FIREBALL_RESOLUTION,
 } from '../resolution/fixtures'
-import { deriveEffectRecipientFromResolution } from '../../lib/resolution/effect-context'
+import { deriveEffectRecipientFromResolution } from '../../lib/resolution/envelope/effect-context'
 import { formatEffectRowSentenceFromParts } from './format'
 
 describe('formatEffectRowSentenceFromParts', () => {

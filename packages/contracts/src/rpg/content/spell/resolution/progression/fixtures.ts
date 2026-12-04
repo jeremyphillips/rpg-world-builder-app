@@ -6,7 +6,7 @@ import {
 import {
   RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
   resolutionEffectIdSchema,
-} from '../../../lib/resolution/schema'
+} from '../../../lib/resolution/envelope/schema'
 import type { SpellResolution } from '../schema'
 import type { SpellResolutionProgression } from './schema'
 

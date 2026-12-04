@@ -5,15 +5,15 @@ import '../mechanical-definition-registrations'
 import {
   savePresetDraftSchema,
   savePresetPublishSchema,
-} from '../action/action-preset-family-schemas'
+} from '../monster/action/presets/action-preset-family-schemas'
 import {
   buildBreathPresetResolution,
   buildGenericFixedAreaSaveDraftShell,
-} from '../action/save-breath-initialization'
+} from '../monster/action/presets/save-breath-initialization'
 import {
   breathWeaponFamily,
   naturalAttackFamily,
-} from '../action/action-preset-family-registrations'
+} from '../monster/action/presets/action-preset-family-registrations'
 import { lightSensitivityFamily } from '../creature/traits/creature-trait-template-mechanical-registrations'
 import { createMechanicalDefinition, CUSTOM_CONFIGURATION_LABEL } from './define-family'
 import { isAcquisitionSelection } from './acquisition-selection'

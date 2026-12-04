@@ -2,31 +2,31 @@ import { z } from 'zod'
 
 import { LOCATION_KIND_IDS } from '../../vocab/location/region/kind'
 import { formatUnionBranchDescription } from '../../vocab/enum-schema'
-import { createDraftInputSchema } from '../lib/content-input-schemas'
-import { LOCATION_CONTENT_TYPE_TERM } from '../lib/content-type-terms'
+import { createDraftInputSchema } from '../lib/envelope/content-input-schemas'
+import { LOCATION_CONTENT_TYPE_TERM } from '../../primitives/content/content-type-terms'
 import { contentMetaSchema, slugSchema } from '../lib/envelope'
 import { locationBaseSchema } from './base'
-import { districtLocationKindFields } from './district-variant'
+import { districtLocationKindFields } from './kinds/district-variant'
 import {
   interiorBodySchema,
   interiorLocationKindFields,
   refineInteriorBodyClassification,
-} from './interior-body'
-import { planeLocationKindFields } from './plane-variant'
-import { regionLocationKindFields } from './region-variant'
+} from './kinds/interior-body'
+import { planeLocationKindFields } from './kinds/plane-variant'
+import { regionLocationKindFields } from './kinds/region-variant'
 import {
   refineStructureBodyClassification,
   structureBodySchema,
   structureLocationKindFields,
-} from './structure-body'
-import { settlementLocationKindFields } from './settlement-variant'
-import { siteLocationKindFields } from './site-variant'
-import { worldLocationKindFields } from './world-variant'
+} from './kinds/structure-body'
+import { settlementLocationKindFields } from './kinds/settlement-variant'
+import { siteLocationKindFields } from './kinds/site-variant'
+import { worldLocationKindFields } from './kinds/world-variant'
 import { interiorTypeSchema } from '../../vocab/location/building/interior-type'
 import { planeTypeSchema } from '../../vocab/location/region/plane-type'
-import { regionClassificationSchema } from './region-classification'
-import { buildingClassificationSchema } from './building-classification'
-import { interiorClassificationSchema } from './interior-classification'
+import { regionClassificationSchema } from './classification/region-classification'
+import { buildingClassificationSchema } from './classification/building-classification'
+import { interiorClassificationSchema } from './classification/interior-classification'
 import { settlementTypeSchema } from '../../vocab/location/region/settlement-type'
 import { siteTypeSchema } from '../../vocab/location/region/site-type'
 import { structureTypeSchema } from '../../vocab/location/building/structure-type'
@@ -56,8 +56,8 @@ export const siteBodySchema = siteLocationBodyFields
 const structureLocationBodySchema = structureLocationBodyFields
 const interiorLocationBodySchema = interiorLocationBodyFields
 
-export { structureBodySchema } from './structure-body'
-export { interiorBodySchema } from './interior-body'
+export { structureBodySchema } from './kinds/structure-body'
+export { interiorBodySchema } from './kinds/interior-body'
 
 const locationBodyVariants = [
   planeBodySchema,

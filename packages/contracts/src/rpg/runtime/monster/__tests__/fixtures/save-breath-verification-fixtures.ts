@@ -5,8 +5,8 @@ import { resolveActionDisplayName } from '../../../../content/naming/resolve-act
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
 import { getPresetFamily } from '../../../../content/preset-family/mechanical-definition-registry'
 
-import type { BreathPresetId } from '../../../../content/action/save-breath-initialization'
-import { BREATH_PRESET_IDS } from '../../../../content/action/save-breath-initialization'
+import type { BreathPresetId } from '../../../../content/monster/action/presets/save-breath-initialization'
+import { BREATH_PRESET_IDS } from '../../../../content/monster/action/presets/save-breath-initialization'
 
 import '../../../../content/mechanical-definition-registrations'
 

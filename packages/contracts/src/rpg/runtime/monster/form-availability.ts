@@ -1,5 +1,5 @@
 import { joinNaturalList } from '../../primitives/prose'
-import type { CreatureFormsDraft } from '../../content/creature/forms'
+import type { CreatureFormsDraft } from '../../content/creature/profile/forms'
 import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,

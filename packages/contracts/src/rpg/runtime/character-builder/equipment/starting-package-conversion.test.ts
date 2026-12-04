@@ -16,7 +16,7 @@ import {
   nestedStartingEquipmentChoiceSetId,
   startingEquipmentChoiceSetId,
 } from '../resolvers/equipment/resolve-starting-equipment-choice-sets'
-import { isStartingGoldOption } from '../../../content/starting-equipment'
+import { isStartingGoldOption } from '../../../content/classes/character-creation/starting-equipment'
 import { resolveStartingEquipmentFundingOptions } from '../resolvers/equipment/resolve-starting-equipment-funding'
 import type { CharacterBuilderDraft } from '../draft/draft'
 

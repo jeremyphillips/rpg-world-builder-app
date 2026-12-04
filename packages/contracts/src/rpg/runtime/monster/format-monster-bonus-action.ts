@@ -3,7 +3,7 @@ import {
   BONUS_STANDARD_ACTION_IDS,
   type BonusActionCombination,
 } from '../../content/monster/action/schemas/bonus-standard-actions'
-import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/format-target-composition'
+import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/facing/format-target-composition'
 import { joinNaturalList } from '../../primitives/prose'
 import { getActionVocabularyEntry } from '../../vocab/action/action-vocabulary'
 import { formatMonsterStatBlockSubject } from './spell-entry-presentation'

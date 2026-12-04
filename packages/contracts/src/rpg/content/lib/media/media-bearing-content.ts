@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { authoredContentBodySchema } from '../../../primitives/authored-content'
 import { contentMediaSchema } from '../../../primitives/media/content-media'
-import { formatUntitledContentName } from '../draft-authored-content'
+import { formatUntitledContentName } from '../envelope/draft-authored-content'
 
 /** Authored content body variant for media-enabled catalog domains (optional `ContentMedia`). */
 export const mediaBearingAuthoredContentBodySchema = authoredContentBodySchema.extend({

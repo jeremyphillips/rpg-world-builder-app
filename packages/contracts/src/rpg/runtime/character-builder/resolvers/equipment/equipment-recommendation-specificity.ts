@@ -1,4 +1,4 @@
-import type { EquipmentRecommendationSpecificity } from '../../../../content/equipment-recommendation'
+import type { EquipmentRecommendationSpecificity } from '../../../../content/classes/character-creation/equipment-recommendation'
 import type { EquipmentRecommendationSelector } from './equipment-recommendation-selector'
 
 /** Maps pool expansion size to browse specificity (exact / narrow / broad). */

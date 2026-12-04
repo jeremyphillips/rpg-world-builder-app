@@ -1,9 +1,9 @@
-import type { EffectResolution } from '../../content/lib/resolution/schema'
+import type { EffectResolution } from '../../content/lib/resolution/envelope/schema'
 import { SAVE_DC_MAX } from '../../content/lib/saving-throw/schema'
 import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
 import { formatSaveDcDisplay, saveDcStatBlockLeadFragment } from './format-save-dc-display'
 import { resolveSaveDc, type SaveDcContext } from './resolve-save-dc'
-import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/format-target-composition'
+import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/facing/format-target-composition'
 import { completeAreaGeometry, formatAreaGeometry } from '../../primitives/area-geometry'
 import { joinNaturalList } from '../../primitives/prose'
 import { ILLUMINATION_LEVEL_ENTRIES } from '../../primitives/light-exposure'
@@ -22,7 +22,7 @@ import { TRAIT_TURN_TIMING_ENTRIES } from '../../vocab/trait-turn-timing'
 import {
   formatCreatureTraitDuration,
   type CreatureTraitDurationUnit,
-} from '../../content/creature/trait-duration'
+} from '../../content/creature/traits/trait-duration'
 import { getDamageTypeLabel } from '../../vocab/damage/vocabulary'
 import {
   completeAuthoringRoll,

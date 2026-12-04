@@ -1,12 +1,12 @@
 import type { Equipment } from '../../../content/equipment'
 import type { CharacterClass } from '../../../content/classes/class'
-import type { StartingEquipmentOption } from '../../../content/starting-equipment'
+import type { StartingEquipmentOption } from '../../../content/classes/character-creation/starting-equipment'
 import {
   isProficiencyLinkedStartingEquipmentGrant,
   isStartingGoldOption,
   startingEquipmentGrantEquipmentSlug,
   startingEquipmentGrantProficiencyChoiceId,
-} from '../../../content/starting-equipment'
+} from '../../../content/classes/character-creation/starting-equipment'
 import { toEquipmentContentId } from '../../creature/equipment'
 import type { CharacterBuildCatalogIndex } from '../context'
 import { resolveEquipmentPoolChoiceOptions } from '../resolvers/equipment/equipment-pool-choice-options'

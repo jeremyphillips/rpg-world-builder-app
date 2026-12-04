@@ -1,5 +1,5 @@
-import { formatTelepathyRange } from '../../content/creature/communication'
-import type { CreatureLanguageProficiencyEntry } from '../../content/creature/proficiencies'
+import { formatTelepathyRange } from '../../content/creature/profile/communication'
+import type { CreatureLanguageProficiencyEntry } from '../../content/creature/proficiencies/proficiencies'
 import { getTermSentenceForm, vocabularyTermLabel } from '../../vocab/types'
 import { EXPERIENCE_POINTS_TERM } from '../../vocab/mechanics/experience-points'
 import { PASSIVE_PERCEPTION_TERM } from '../../vocab/mechanics/passive-perception'
@@ -9,7 +9,7 @@ import { getTermCompactLabel } from '../../vocab/types'
 import { formatGroupedNumber } from '../../primitives/number-format'
 import { formatSignedModifier } from './weapon-attack'
 
-export { formatTelepathyRange } from '../../content/creature/communication'
+export { formatTelepathyRange } from '../../content/creature/profile/communication'
 
 export function formatExperiencePoints(value: number): string {
   return `${getTermCompactLabel(EXPERIENCE_POINTS_TERM)} ${formatGroupedNumber(value)}`

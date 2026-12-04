@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { type Equipment } from '../../../../content/equipment'
 import { DEFAULT_SYSTEM_RULESET_ID } from '../../../../primitives/ruleset'
-import { type EquipmentRecommendation } from '../../../../content/equipment-recommendation'
+import { type EquipmentRecommendation } from '../../../../content/classes/character-creation/equipment-recommendation'
 import {
   compareEquipmentPickerItemsByRecommendation,
   type EquipmentPickerItem,

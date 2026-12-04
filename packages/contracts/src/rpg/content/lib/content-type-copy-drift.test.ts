@@ -6,7 +6,10 @@ import { describe, expect, it } from 'vitest'
 
 import { CONTENT_TYPE_KEYS } from '../../primitives/content/content-type-keys'
 import { getTermCollectionLabel } from '../../vocab/types'
-import { CONTENT_TYPE_TERMS, getContentTypeSentenceForm } from './content-type-terms'
+import {
+  CONTENT_TYPE_TERMS,
+  getContentTypeSentenceForm,
+} from '../../primitives/content/content-type-terms'
 
 /**
  * Is centrally owned content-type copy being redefined in a copy-bearing location?
@@ -889,7 +892,7 @@ describe('content type copy drift', () => {
     expect(scannedFiles.length).toBeGreaterThan(100)
     expect(
       scannedFiles.some((file) =>
-        file.endsWith(`${join('content', 'lib', 'content-type-terms.ts')}`),
+        file.endsWith(`${join('primitives', 'content', 'content-type-terms.ts')}`),
       ),
     ).toBe(false)
 

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { resolutionTargetRequirementsSchema } from '../../../lib/resolution/target-requirements'
+import { resolutionTargetRequirementsSchema } from '../../../lib/resolution/requirements/target-requirements'
 
 export type MonsterActionMode = 'published' | 'draft'
 

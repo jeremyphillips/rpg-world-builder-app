@@ -5,7 +5,7 @@ import {
   createMonsterInputSchema,
   type CreateMonsterInput,
 } from '../../../monster'
-import { registerSaveMechanicalDescriptors } from '../../../lib/resolution/save-mechanical-descriptors-registration'
+import { registerSaveMechanicalDescriptors } from '../../../lib/resolution/envelope-save/save-mechanical-descriptors-registration'
 import { MONSTER_TEST_BODY, SPELLCASTING_ACTION } from '../../__tests__/fixtures/test-fixtures'
 
 registerSaveMechanicalDescriptors()

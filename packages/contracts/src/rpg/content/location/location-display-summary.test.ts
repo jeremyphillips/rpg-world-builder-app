@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildingClassificationSchema } from './building-classification'
+import { buildingClassificationSchema } from './classification/building-classification'
 import {
   compareLocationClassificationParts,
   resolveLocationClassificationDisplay,

@@ -2,14 +2,14 @@ import type { Equipment } from '../../../../content/equipment'
 import type { CharacterClass } from '../../../../content/classes/class'
 import type { CharacterWealthGrant } from '../../../../content/lib/grants/wealth-grant'
 import type { EquipmentPool } from '../../../../content/lib/grants/equipment-grant'
-import type { StartingEquipmentOption } from '../../../../content/starting-equipment'
+import type { StartingEquipmentOption } from '../../../../content/classes/character-creation/starting-equipment'
 import {
   isProficiencyLinkedStartingEquipmentGrant,
   isWealthOnlyStartingEquipmentOption,
   startingEquipmentGrantEquipmentSlug,
   startingEquipmentGrantProficiencyChoiceId,
-} from '../../../../content/starting-equipment'
-import { availableStartingEquipmentOptions } from '../../../../content/starting-equipment-availability'
+} from '../../../../content/classes/character-creation/starting-equipment'
+import { availableStartingEquipmentOptions } from '../../../../content/classes/character-creation/starting-equipment-availability'
 import { eligibleProficiencyChoiceTargetIds } from '../../validation/resolve-eligible-proficiency-choice-targets'
 import { formatEquipmentPoolLabel } from '../../../../content/lib/grants/equipment-grant'
 import {

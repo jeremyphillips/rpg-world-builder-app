@@ -1,4 +1,4 @@
-import type { StartingEquipmentOption } from '../../../../content/starting-equipment'
+import type { StartingEquipmentOption } from '../../../../content/classes/character-creation/starting-equipment'
 import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refinement-issue'
 import { z } from 'zod'
 

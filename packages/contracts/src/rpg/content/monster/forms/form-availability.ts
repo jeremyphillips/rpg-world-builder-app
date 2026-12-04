@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import type { CreatureFormsDraft } from '../../creature/forms'
+import type { CreatureFormsDraft } from '../../creature/profile/forms'
 
 const MONSTER_UNTITLED_FORM_LABEL = 'Untitled form'
 

@@ -1,8 +1,11 @@
 import type { CharacterClass } from '../../classes/class'
 import type { MonsterBodyDraft } from '../../monster'
-import type { ContentValidationIssue } from '../../lib/content-validation-issue'
-import type { ContentValidationIntent } from '../../lib/content-validation-intent'
-import { collectCatalogReferenceIssues, monsterClassEdge } from '../../lib/catalog-reference-issues'
+import type { ContentValidationIssue } from '../../lib/validation/content-validation-issue'
+import type { ContentValidationIntent } from '../../lib/validation/content-validation-intent'
+import {
+  collectCatalogReferenceIssues,
+  monsterClassEdge,
+} from '../../lib/validation/catalog-reference-issues'
 import {
   isCreatureFamilyCompatible,
   type CreatureFamilyDefinition,

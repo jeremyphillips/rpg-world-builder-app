@@ -11,7 +11,7 @@ import {
   type SpellcastingGearKind,
 } from '../../vocab/equipment/spellcasting-gear-kind'
 import { slugSchema } from '../lib/envelope'
-import type { Equipment } from '../equipment'
+import type { Equipment } from './body'
 import type { EquipmentBaseFields } from './base'
 import { equipmentVariantValidationMessages } from './equipment-variant-messages'
 

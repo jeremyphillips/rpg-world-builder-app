@@ -1,4 +1,4 @@
-import { isWeaponEquipment, type Equipment } from '../equipment'
+import { isWeaponEquipment, type Equipment } from '../equipment/body'
 import type { EquipmentInstance } from '../equipment/instance/instance'
 import type { MagicPropertyDefinitionProvider } from '../equipment/instance/magic-property'
 import { resolveEquipmentInstanceSummary } from '../equipment/instance/resolve-equipment-instance-summary'

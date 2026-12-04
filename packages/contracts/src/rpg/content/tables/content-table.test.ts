@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import { describe, expect, it } from 'vitest'
 
-import { refineFeatureTablesOnFeature } from '../classes/class-feature-table'
+import { refineFeatureTablesOnFeature } from '../classes/features/class-feature-table'
 import { reincarnateSpeciesTableFixture } from './general-table-fixtures'
 import {
   contentTableSchema,

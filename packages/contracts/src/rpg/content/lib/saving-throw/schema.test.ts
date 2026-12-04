@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import '../../mechanical-definition-registrations'
-import { contentTraitSchema } from '../../species'
+import { contentTraitSchema } from '../../lib/grants'
 import {
   createMonsterInputSchema,
   monsterActionDraftSchema,

@@ -1,5 +1,5 @@
 import { defineMessage } from '../../../../validation/define-message'
-import { getContentTypeSentenceForm } from '../../../content/lib/content-type-terms'
+import { getContentTypeSentenceForm } from '../../../primitives/content/content-type-terms'
 
 /** Cross-step builder option-sheet selection affordances (species, class, …). */
 export const characterBuilderStepSelectionMessages = {

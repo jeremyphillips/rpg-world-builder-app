@@ -1,4 +1,4 @@
-import { isStartingEquipmentRecommendationReason } from '../../../content/equipment-recommendation'
+import { isStartingEquipmentRecommendationReason } from '../../../content/classes/character-creation/equipment-recommendation'
 import {
   MATCHES_EQUIPPED_WEAPON_LABEL,
   MATCHES_OWNED_WEAPON_LABEL,

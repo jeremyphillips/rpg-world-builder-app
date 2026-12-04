@@ -2,7 +2,7 @@ import { ABILITY_IDS } from '../../../vocab/ability'
 import {
   getContentTypeCapitalizedSentenceLabel,
   getContentTypeTerm,
-} from '../../../content/lib/content-type-terms'
+} from '../../../primitives/content/content-type-terms'
 import type { ChoiceSet } from '../choice-set'
 import type { CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'

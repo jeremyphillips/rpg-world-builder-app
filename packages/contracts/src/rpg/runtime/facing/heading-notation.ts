@@ -2,7 +2,7 @@ import { contextualCountSchema } from '../../primitives/contextual-count'
 import type { LimitedUse } from '../../primitives/limited-use'
 import { formatLimitedUseNotation } from '../../primitives/limited-use'
 import { LAIR_TERM } from '../../vocab/mechanics/lair'
-import type { CreatureFormsDraft } from '../../content/creature/forms'
+import type { CreatureFormsDraft } from '../../content/creature/profile/forms'
 import { legendaryResistanceLimitedUse } from '../../content/creature/traits/legendary-resistance-limited-use'
 import {
   resolveMonsterEntryHeading,

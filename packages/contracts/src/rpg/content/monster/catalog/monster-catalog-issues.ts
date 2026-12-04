@@ -3,14 +3,14 @@ import {
   type MonsterClassification,
   type MonsterClassificationCatalogs,
 } from './monster-classification'
-import type { ContentValidationIntent } from '../../lib/content-validation-intent'
-import type { ContentValidationIssue } from '../../lib/content-validation-issue'
+import type { ContentValidationIntent } from '../../lib/validation/content-validation-intent'
+import type { ContentValidationIssue } from '../../lib/validation/content-validation-issue'
 import {
   CATALOG_REFERENCE_ISSUE_CODE,
   collectCatalogReferenceIssues,
   monsterEquipmentEdge,
   monsterSkillProficienciesEdge,
-} from '../../lib/catalog-reference-issues'
+} from '../../lib/validation/catalog-reference-issues'
 import type { Equipment, EquipmentInstance } from '../../equipment'
 import { isArmorEquipment, isWeaponEquipment } from '../../equipment'
 import {

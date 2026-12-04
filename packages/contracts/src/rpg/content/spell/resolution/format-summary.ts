@@ -1,7 +1,7 @@
-import { formatResolutionEffectSummarySections } from '../../lib/resolution/format-summary'
+import { formatResolutionEffectSummarySections } from '../../lib/resolution/facing/format-summary'
 import { formatResolutionProjectilesPreview } from './format-application-pattern'
 import { formatResolutionMethod } from './format-method'
-import { formatResolutionSelectionSections } from '../../lib/resolution/format-target'
+import { formatResolutionSelectionSections } from '../../lib/resolution/facing/format-target'
 import { formatResolutionProgressionSummary } from './progression/format'
 import type { SpellResolution } from './schema'
 

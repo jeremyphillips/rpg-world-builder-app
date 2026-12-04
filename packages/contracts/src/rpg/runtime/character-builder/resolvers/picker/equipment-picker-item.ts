@@ -1,5 +1,5 @@
 import type { Equipment } from '../../../../content/equipment'
-import type { EquipmentRecommendation } from '../../../../content/equipment-recommendation'
+import type { EquipmentRecommendation } from '../../../../content/classes/character-creation/equipment-recommendation'
 import type { EquipmentPickerBrowseSortContext } from './equipment-picker-browse-sort-context'
 import { compareIntentionalEquipmentRanking } from '../equipment/equipment-ranking-policy'
 import type { SourcedEquipmentRecommendationEvidence } from '../equipment/equipment-recommendation-evidence'

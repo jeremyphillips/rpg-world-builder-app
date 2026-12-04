@@ -8,7 +8,7 @@ import {
   resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,
 } from './resolve-trait-display-name'
-import { naturalAttackFamily } from '../action/action-preset-family-registrations'
+import { naturalAttackFamily } from '../monster/action/presets/action-preset-family-registrations'
 import {
   createRegisteredBreathSaveAction,
   getRegisteredBreathPreset,

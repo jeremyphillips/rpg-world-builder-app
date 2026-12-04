@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CreatureFormsDraft } from '../../content/creature/forms'
+import type { CreatureFormsDraft } from '../../content/creature/profile/forms'
 import { collectFormAvailabilityAdvisories, isMonsterRowAvailableInForm } from './form-availability'
 
 const werebearForms: CreatureFormsDraft = {

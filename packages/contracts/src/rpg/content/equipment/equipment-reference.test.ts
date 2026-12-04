@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Equipment } from '../equipment'
+import type { Equipment } from './body'
 import {
   createEquipmentCatalogContext,
   EQUIPMENT_REFERENCE_DISPLAY_MESSAGES,

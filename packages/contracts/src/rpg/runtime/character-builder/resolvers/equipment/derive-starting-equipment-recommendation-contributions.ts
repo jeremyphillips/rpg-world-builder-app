@@ -3,21 +3,21 @@ import type { Equipment } from '../../../../content/equipment'
 import type {
   StartingEquipmentOption,
   StartingEquipmentItem,
-} from '../../../../content/starting-equipment'
+} from '../../../../content/classes/character-creation/starting-equipment'
 import {
   isProficiencyLinkedStartingEquipmentGrant,
   isWealthOnlyStartingEquipmentOption,
   startingEquipmentGrantEquipmentSlug,
-} from '../../../../content/starting-equipment'
+} from '../../../../content/classes/character-creation/starting-equipment'
 import {
   availableStartingEquipmentOptions,
   findAvailableStartingEquipmentOption,
-} from '../../../../content/starting-equipment-availability'
+} from '../../../../content/classes/character-creation/starting-equipment-availability'
 import {
   compareEquipmentRecommendationSpecificity,
   type EquipmentRecommendationSpecificity,
   type EquipmentRecommendationTier,
-} from '../../../../content/equipment-recommendation'
+} from '../../../../content/classes/character-creation/equipment-recommendation'
 import { toEquipmentContentId } from '../../../creature/equipment'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'

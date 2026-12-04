@@ -27,7 +27,7 @@ import {
   createPublishInputSchema,
   draftStoredSchema,
   publishStoredSchema,
-} from '../lib/content-input-schemas'
+} from '../lib/envelope/content-input-schemas'
 import { type ContentMeta, type Slug } from '../lib/envelope'
 import { contentStoredOverlayPatchSchema } from '../lib/system-overlay/patch-document'
 import { mergeSystemOverlayUpdateEnvelope } from '../lib/system-overlay/system-overlay-update'

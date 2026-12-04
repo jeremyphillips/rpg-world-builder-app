@@ -4,12 +4,12 @@
 import { describe, expectTypeOf, it } from 'vitest'
 import type { z } from 'zod'
 
-import { saveMechanicalDefinition } from '../action/action-preset-family-registrations'
-import { buildBreathPresetResolution } from '../action/save-breath-initialization'
+import { type saveMechanicalDefinition } from '../monster/action/presets/action-preset-family-registrations'
+import { buildBreathPresetResolution } from '../monster/action/presets/save-breath-initialization'
 import {
-  naturalWeaponPresetPublishSchema,
-  savePresetPublishSchema,
-} from '../action/action-preset-family-schemas'
+  type naturalWeaponPresetPublishSchema,
+  type savePresetPublishSchema,
+} from '../monster/action/presets/action-preset-family-schemas'
 import type { DefineFamilyPresetInput } from './define-family'
 
 type SavePresetPublishInput = z.input<typeof savePresetPublishSchema>

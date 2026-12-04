@@ -1,6 +1,6 @@
 import { resolveAddPlaceholder, resolveSearchPlaceholder } from '../../../form-copy/messages'
 import type { ContentTypeKey } from '../../primitives/content/content-type-keys'
-import { getContentTypeTerm } from '../../content/lib/content-type-terms'
+import { getContentTypeTerm } from '../../primitives/content/content-type-terms'
 import { getTermSentenceForm, type VocabularyTerm } from '../../vocab/types'
 
 /** Noun forms shared by catalog picker chrome templates. */

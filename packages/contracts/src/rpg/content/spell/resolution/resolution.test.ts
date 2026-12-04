@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatResolutionOutcomes } from '../../lib/resolution/format-outcomes'
+import { formatResolutionOutcomes } from '../../lib/resolution/outcomes/format-outcomes'
 import {
   formatResolutionTarget,
   formatResolutionTargetProximityPhrase,
-} from '../../lib/resolution/format-target'
+} from '../../lib/resolution/facing/format-target'
 import {
   formatResolutionEffectsApplicationLabel,
   formatResolutionMethod,
@@ -26,7 +26,7 @@ import {
   RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID,
   RESOLUTION_PRIMARY_HEALING_EFFECT_ID,
   resolutionEffectIdSchema,
-} from '../../lib/resolution/schema'
+} from '../../lib/resolution/envelope/schema'
 import { spellResolutionSchema } from './schema'
 import { resolutionValidationMessages } from '../../lib/resolution/validation-messages'
 

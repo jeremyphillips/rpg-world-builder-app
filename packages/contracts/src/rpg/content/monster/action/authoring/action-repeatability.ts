@@ -1,4 +1,4 @@
-import type { ActionPresetId } from '../../../action/action-presets'
+import type { ActionPresetId } from '../presets/action-presets'
 import { getPresetFamily } from '../../../preset-family/mechanical-definition-registry'
 import { isPrimarySpellcastingAction } from '../../spellcasting/spell-casting-source'
 import { monsterActionOccurrenceMessages } from './action-occurrence-messages'

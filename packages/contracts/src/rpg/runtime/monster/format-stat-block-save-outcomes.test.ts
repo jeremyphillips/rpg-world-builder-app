@@ -2,7 +2,7 @@ import type {
   ResolutionEffect,
   ResolutionEffectId,
   ResolutionOutcome,
-} from '../../content/lib/resolution/schema'
+} from '../../content/lib/resolution/envelope/schema'
 import { describe, expect, it } from 'vitest'
 
 import { statBlockSaveOutcomeEffectClauses } from './format-stat-block-save-outcomes'

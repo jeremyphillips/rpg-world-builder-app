@@ -1,10 +1,13 @@
-import { DAMAGE_APPLICATION_AMOUNT_PRESENTATION } from '../../content/lib/resolution/damage-application-labels'
+import { DAMAGE_APPLICATION_AMOUNT_PRESENTATION } from '../../content/lib/resolution/envelope/damage-application-labels'
 import {
   formatOrderedOutcomeEffects,
   formatRepeatSaveTransition,
-} from '../../content/lib/resolution/format-ordered-outcome-effects'
-import type { ResolutionEffect, ResolutionOutcome } from '../../content/lib/resolution/schema'
-import type { ResolutionOutcomeEffect } from '../../content/lib/resolution/resolution-outcome-effect'
+} from '../../content/lib/resolution/outcomes/format-ordered-outcome-effects'
+import type {
+  ResolutionEffect,
+  ResolutionOutcome,
+} from '../../content/lib/resolution/envelope/schema'
+import type { ResolutionOutcomeEffect } from '../../content/lib/resolution/envelope/resolution-outcome-effect'
 import {
   getResolutionOutcomeResultStatBlockLead,
   getResolutionRepeatSaveFailureTierStatBlockLead,

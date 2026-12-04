@@ -1,6 +1,6 @@
 import type { Equipment } from '../../../../content/equipment'
 import type { StartingWealthRules } from '../../../../campaign/rules/starting-wealth'
-import { resolveEquipmentModeFromOption } from '../../../../content/starting-equipment'
+import { resolveEquipmentModeFromOption } from '../../../../content/classes/character-creation/starting-equipment'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
 import type {

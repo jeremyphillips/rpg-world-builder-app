@@ -1,11 +1,11 @@
 import { formatSlugAsLabel } from '../../primitives/format-slug'
 import { getAbilityLabel, type Ability } from '../../vocab/ability'
-import { getContentTypeSentenceForm } from '../../content/lib/content-type-terms'
+import { getContentTypeSentenceForm } from '../../primitives/content/content-type-terms'
 import {
   DEFAULT_SPECIES_MULTICLASS_POLICY,
   type SpeciesLevelLimits,
   type SpeciesMulticlassing,
-} from '../../content/species-character-creation'
+} from '../../content/species/character-creation'
 
 // ---------------------------------------------------------------------------
 // Multiclassing validation — character-builder eligibility over species/class

@@ -4,7 +4,7 @@ import {
   CREATURE_TRAIT_PRESET_IDS,
   getCreatureTraitPresetSentence,
   isConfigurableCreatureTraitPreset,
-} from '../../content/creature/trait-presets'
+} from '../../content/creature/trait-presets/trait-presets'
 import { formatMonsterStatBlockSubject } from '../monster/spell-entry-presentation'
 import {
   CREATURE_TRAIT_VOCABULARY_ENTRIES,

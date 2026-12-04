@@ -6,7 +6,7 @@ import {
   SRD_CANTrip_SCALING_THRESHOLDS,
 } from '../../../../vocab/mechanics/cantrip-scaling-thresholds'
 import { ELDRITCH_BLAST_RESOLUTION } from '../fixtures'
-import { RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID } from '../../../lib/resolution/schema'
+import { RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID } from '../../../lib/resolution/envelope/schema'
 import { spellResolutionSchema } from '../schema'
 import {
   BLESS_PROGRESSION_FIXTURE_RESOLUTION,

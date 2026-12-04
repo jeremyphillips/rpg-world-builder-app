@@ -7,8 +7,8 @@ import { canPurchaseEquipment } from '../../../../content/equipment/can-purchase
 import {
   isStartingGoldOption,
   type StartingEquipmentOption,
-} from '../../../../content/starting-equipment'
-import { availableStartingEquipmentOptions } from '../../../../content/starting-equipment-availability'
+} from '../../../../content/classes/character-creation/starting-equipment'
+import { availableStartingEquipmentOptions } from '../../../../content/classes/character-creation/starting-equipment-availability'
 import { averageTierBonusGold, type TierBonusGold } from '../../../../primitives/currency-formula'
 import {
   copperToWealth,

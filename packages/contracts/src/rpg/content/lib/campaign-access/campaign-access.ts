@@ -5,7 +5,7 @@ import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-
 
 import { fieldValidationMessages } from '../../../../validation/messages'
 import { contentVisibilityModeSchema } from '../../../vocab/content-visibility'
-import { contentUsageBlockerSchema } from '../content-usage-blocker'
+import { usageBlockerSchema as contentUsageBlockerSchema } from '../../../primitives/usage/usage-blocker'
 
 /** Write shape for campaign access — `participantIds` are PC character document ids. */
 export const contentCampaignAccessSchema = z.object({
