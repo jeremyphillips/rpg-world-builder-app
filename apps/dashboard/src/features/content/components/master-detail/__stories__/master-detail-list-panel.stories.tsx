@@ -5,7 +5,7 @@ import { FormStickyScrollBody, formStickyScrollShellWithDockedFooterClasses } fr
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/class-feature-form-labels'
 import { MasterDetailGrid } from '../master-detail-grid'
 import type { MasterDetailListItem } from '../../../lib/master-detail/master-detail-list-item.types'
-import { MasterDetailListPanel } from '../master-detail-list-panel'
+import { MasterDetailListPanel } from '../list/master-detail-list-panel'
 
 const meta = {
   title: 'Content/MasterDetailListPanel',

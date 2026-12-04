@@ -15,19 +15,19 @@ import {
 import {
   buildAvailabilityCountSupplement,
   type BuildAvailabilityCountSupplementOptions,
-} from '../../lib/campaign-access/availability-count-supplement'
-import { isElementOutsideScrollport } from './is-element-outside-scrollport'
-import type { MasterDetailAcquisitionConfig } from '../../lib/master-detail/master-detail-acquisition-config.types'
-import type { MasterDetailListItem } from '../../lib/master-detail/master-detail-list-item.types'
-import type { MasterDetailItemMeta } from '../../lib/master-detail/metadata/master-detail-item-meta'
-import { MasterDetailListRow } from './master-detail-list-row'
-import { MasterDetailSortableListRows } from './master-detail-sortable-list-rows.client'
+} from '../../../lib/campaign-access/availability-count-supplement'
+import { isElementOutsideScrollport } from './internal/is-element-outside-scrollport'
+import type { MasterDetailAcquisitionConfig } from '../../../lib/master-detail/master-detail-acquisition-config.types'
+import type { MasterDetailListItem } from '../../../lib/master-detail/master-detail-list-item.types'
+import type { MasterDetailItemMeta } from '../../../lib/master-detail/metadata/master-detail-item-meta'
+import { MasterDetailListRow } from './internal/list-row'
+import { MasterDetailSortableListRows } from './internal/sortable-list-rows'
 import {
   masterDetailEmptyListLabel,
   masterDetailEmptySectionLabel,
   masterDetailItemFieldNoun,
-} from '../../lib/master-detail/master-detail-constants'
-import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
+} from '../../../lib/master-detail/master-detail-constants'
+import type { MasterDetailItemNounTerm } from '../../../lib/master-detail/master-detail-item-noun'
 import {
   masterDetailListBodyClasses,
   masterDetailListHeaderClasses,
@@ -35,7 +35,7 @@ import {
   masterDetailListSectionHeaderClasses,
   masterDetailListShellClasses,
   masterDetailListSupplementClasses,
-} from './master-detail-list-panel.layout'
+} from './internal/list-panel.layout'
 
 export type { MasterDetailItemMeta, MasterDetailListItem }
 

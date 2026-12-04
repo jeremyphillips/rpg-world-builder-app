@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react'
 
-import type { DetailOverflowMenuEntry } from '../../lib/detail/detail-overflow-actions'
-import { MasterDetailDetailFormScope } from '../../lib/master-detail/detail-body/master-detail-detail-form-scope'
-import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
+import type { DetailOverflowMenuEntry } from '../../../lib/detail/detail-overflow-actions'
+import { MasterDetailDetailFormScope } from '../../../lib/master-detail/detail-body/master-detail-detail-form-scope'
+import type { MasterDetailItemNounTerm } from '../../../lib/master-detail/master-detail-item-noun'
 import {
   MasterDetailEditorShell,
   type MasterDetailEditorIdentity,
-} from './master-detail-editor-shell'
-import { MasterDetailGrid } from './master-detail-grid'
+} from '../editor/master-detail-editor-shell'
+import { MasterDetailGrid } from '../master-detail-grid'
 import {
   MasterDetailListPanel,
   type MasterDetailListItem,
   type MasterDetailListPanelProps,
-} from './master-detail-list-panel'
+} from '../list/master-detail-list-panel'
 
 export type { MasterDetailEditorIdentity }
 

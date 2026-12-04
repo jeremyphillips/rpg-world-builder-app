@@ -17,8 +17,8 @@ import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/clas
 import { createClassFeatureRowTitleConfig } from '../../../classes/lib/class-feature-row-title'
 import { FACING_UNEXPECTED_MESSAGE } from '../../../facing/facing-reason-message'
 import { monsterFormTestValues } from '../../../monsters/lib/form/__tests__/fixtures/monster-form-test-values'
-import { MasterDetailDetailBody } from '../master-detail-detail-body'
-import { FormEmbeddedMasterDetailEditor } from '../form-embedded-master-detail-editor'
+import { MasterDetailDetailBody } from '../editor/internal/detail-body'
+import { FormEmbeddedMasterDetailEditor } from '../form-embedded/form-embedded-master-detail-editor'
 
 const NAME_PATH = 'features.0.name'
 const NAME_ERROR = 'Enter a feature name.'

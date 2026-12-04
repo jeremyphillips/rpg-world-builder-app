@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { buildMasterDetailAvailabilityPresentation } from '../../lib/master-detail/collection-availability/master-detail-availability.types'
-import { MasterDetailAvailabilityHeaderLine } from './master-detail-availability-header-line'
+import { buildMasterDetailAvailabilityPresentation } from '../../../../lib/master-detail/collection-availability/master-detail-availability.types'
+import { MasterDetailAvailabilityHeaderLine } from './availability-header-line'
 
 const meta = {
   title: 'Content/MasterDetail/MasterDetailAvailabilityHeaderLine',

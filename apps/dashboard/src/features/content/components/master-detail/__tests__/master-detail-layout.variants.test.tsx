@@ -2,14 +2,14 @@ import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { defineMasterDetailItemNoun } from '../../../lib/master-detail/master-detail-item-noun'
-import { MasterDetailEditorShell } from '../master-detail-editor-shell'
+import { MasterDetailEditorShell } from '../editor/master-detail-editor-shell'
 import { MasterDetailGrid } from '../master-detail-grid'
 import {
   masterDetailListBodyClasses,
   masterDetailListScrollRegionClasses,
   masterDetailListScrollViewportClasses,
   masterDetailListShellClasses,
-} from '../master-detail-list-panel.layout'
+} from '../list/internal/list-panel.layout'
 
 const itemNoun = defineMasterDetailItemNoun({ label: 'Trait', singular: 'trait' })
 

@@ -3,7 +3,7 @@ import { isWeaponEquipment, resolveEquipmentInstanceReferenceLabel } from '@rpg/
 import { useWatch } from 'react-hook-form'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { MasterDetailEditorPanel } from '../../../../components/master-detail/master-detail-editor-panel'
+import { MasterDetailEditorPanel } from '../../../../components/master-detail'
 import { masterDetailItemTitle } from '../../../../lib/master-detail/master-detail-constants'
 import type { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/embedded/use-embedded-master-detail-rows'
 import { useMonsterActionFacingHost } from '../../../../facing/use-monster-action-facing-host'

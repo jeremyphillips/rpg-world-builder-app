@@ -8,7 +8,7 @@ const dashboardRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 const ruleId = '@typescript-eslint/no-restricted-imports'
 const masterDetailBodyPath = path.join(
   dashboardRoot,
-  'src/features/content/components/master-detail/master-detail-detail-body.tsx',
+  'src/features/content/components/master-detail/editor/internal/detail-body.tsx',
 )
 const primaryHostPath = path.join(
   dashboardRoot,
@@ -27,7 +27,7 @@ describe('master–detail domain ESLint import guards', () => {
     })
 
     const [result] = await eslint.lintText(
-      "import { MonsterSpellPickerHost } from '../../monsters/components/form/spells/spell-picker-host'\n",
+      "import { MonsterSpellPickerHost } from '../../../../monsters/components/form/spells/spell-picker-host'\n",
       { filePath: masterDetailBodyPath },
     )
 
@@ -41,7 +41,7 @@ describe('master–detail domain ESLint import guards', () => {
     })
 
     const [result] = await eslint.lintText(
-      "import { StructuredPrimaryFieldsHostPanel } from '../../primary-fields-host/structured-primary-fields-host-panel'\n",
+      "import { StructuredPrimaryFieldsHostPanel } from '../../../../primary-fields-host/structured-primary-fields-host-panel'\n",
       { filePath: masterDetailBodyPath },
     )
 

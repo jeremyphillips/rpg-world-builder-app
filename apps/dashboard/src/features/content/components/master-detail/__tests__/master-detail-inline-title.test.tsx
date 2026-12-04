@@ -5,7 +5,7 @@ import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import { defineMasterDetailItemNoun } from '../../../lib/master-detail/master-detail-item-noun'
-import { MasterDetailEditorShell } from '../master-detail-editor-shell'
+import { MasterDetailEditorShell } from '../editor/master-detail-editor-shell'
 
 const itemNoun = defineMasterDetailItemNoun({ label: 'Action', singular: 'action' })
 

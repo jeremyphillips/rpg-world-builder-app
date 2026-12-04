@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { defineMasterDetailItemNoun } from '../../lib/master-detail/master-detail-item-noun'
-import { MasterDetailEditorEmptyState } from './master-detail-editor-empty-state'
+import { defineMasterDetailItemNoun } from '../../../../lib/master-detail/master-detail-item-noun'
+import { MasterDetailEditorEmptyState } from './empty-state'
 
 const itemNoun = defineMasterDetailItemNoun({
   label: 'Trait',

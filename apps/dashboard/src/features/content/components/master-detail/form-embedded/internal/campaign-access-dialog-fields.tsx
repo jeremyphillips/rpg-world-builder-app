@@ -1,13 +1,13 @@
 import { useMemo, type RefObject } from 'react'
 import { FormItems } from '@rpg/ui/form'
 
-import { buildBodyCampaignAccessFormFields } from '../../lib/campaign-access/body-campaign-access-form-fields'
-import { formatCampaignAccessParticipantOptionLabel } from '../../lib/campaign-access/campaign-access-labels'
-import { useCampaignAccessParticipantRoster } from '../../lib/campaign-access/use-campaign-access-participant-roster'
-import type { FormEmbeddedMasterDetailAccessConfig } from '../../lib/master-detail/embedded/master-detail-access.types'
-import { resolveMasterDetailInheritedRestrictionHint } from '../../lib/master-detail/embedded/master-detail-effective-access.lib'
-import type { EmbeddedMasterDetailRow } from '../../lib/master-detail/embedded/build-embedded-master-detail-rows'
-import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
+import { buildBodyCampaignAccessFormFields } from '../../../../lib/campaign-access/body-campaign-access-form-fields'
+import { formatCampaignAccessParticipantOptionLabel } from '../../../../lib/campaign-access/campaign-access-labels'
+import { useCampaignAccessParticipantRoster } from '../../../../lib/campaign-access/use-campaign-access-participant-roster'
+import type { FormEmbeddedMasterDetailAccessConfig } from '../../../../lib/master-detail/embedded/master-detail-access.types'
+import { resolveMasterDetailInheritedRestrictionHint } from '../../../../lib/master-detail/embedded/master-detail-effective-access.lib'
+import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/embedded/build-embedded-master-detail-rows'
+import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 
 type MasterDetailBodyCampaignAccessDialogFieldsProps = {
   access: Extract<FormEmbeddedMasterDetailAccessConfig, { kind: 'campaignAccess' }>

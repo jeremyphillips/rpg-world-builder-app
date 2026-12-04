@@ -6,7 +6,7 @@ import type { UseMasterDetailArrayResult } from '../../../lib/master-detail/fiel
 import {
   MasterDetailEditorPanel,
   type MasterDetailEditorIdentity,
-} from '../master-detail-editor-panel'
+} from '../editor/master-detail-editor-panel'
 
 const itemFields = [{ type: 'text' as const, name: 'name', label: 'Name', required: true }]
 

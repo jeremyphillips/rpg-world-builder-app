@@ -11,9 +11,11 @@ import { useFormContext } from 'react-hook-form'
 import { EquipmentPickerDrawer } from '@/features/character'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { MasterDetailDeleteDialog } from '../../../../components/master-detail/master-detail-delete-dialog'
-import { MasterDetailGrid } from '../../../../components/master-detail/master-detail-grid'
-import { MasterDetailListPanel } from '../../../../components/master-detail/master-detail-list-panel'
+import {
+  MasterDetailDeleteDialog,
+  MasterDetailGrid,
+  MasterDetailListPanel,
+} from '../../../../components/master-detail'
 import {
   masterDetailItemFieldNoun,
   masterDetailItemNounLabel,

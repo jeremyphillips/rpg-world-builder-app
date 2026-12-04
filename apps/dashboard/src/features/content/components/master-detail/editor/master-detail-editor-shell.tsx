@@ -2,21 +2,21 @@ import type { ReactNode, RefObject } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { cn, panelVariants } from '@rpg/ui'
 
-import { DetailOverflowMenu } from '../../lib/detail/detail-overflow-menu'
+import { DetailOverflowMenu } from '../../../lib/detail/detail-overflow-menu'
 import {
   detailOverflowAvailabilityAction,
   detailOverflowDeleteAction,
   detailOverflowDuplicateAction,
   type DetailOverflowMenuEntry,
-} from '../../lib/detail/detail-overflow-actions'
-import { projectMasterDetailCaption } from '../../lib/master-detail/metadata/master-detail-item-meta'
-import { masterDetailItemNounLabel } from '../../lib/master-detail/master-detail-constants'
-import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
-import { MasterDetailEditorEmptyState } from './master-detail-editor-empty-state'
-import { MasterDetailEditorStatusRow } from './master-detail-editor-status-row'
-import type { MasterDetailEditorIdentity } from '../../lib/master-detail/metadata/master-detail-editor-identity.types'
-import type { MasterDetailInlineTitle } from '../../lib/master-detail/metadata/master-detail-inline-title.types'
-import { MasterDetailInlineTitleEditor } from './master-detail-inline-title'
+} from '../../../lib/detail/detail-overflow-actions'
+import { projectMasterDetailCaption } from '../../../lib/master-detail/metadata/master-detail-item-meta'
+import { masterDetailItemNounLabel } from '../../../lib/master-detail/master-detail-constants'
+import type { MasterDetailItemNounTerm } from '../../../lib/master-detail/master-detail-item-noun'
+import { MasterDetailEditorEmptyState } from './internal/empty-state'
+import { MasterDetailEditorStatusRow } from './internal/status-row'
+import type { MasterDetailEditorIdentity } from '../../../lib/master-detail/metadata/master-detail-editor-identity.types'
+import type { MasterDetailInlineTitle } from '../../../lib/master-detail/metadata/master-detail-inline-title.types'
+import { MasterDetailInlineTitleEditor } from './internal/inline-title'
 
 export type { MasterDetailEditorIdentity, MasterDetailInlineTitle }
 

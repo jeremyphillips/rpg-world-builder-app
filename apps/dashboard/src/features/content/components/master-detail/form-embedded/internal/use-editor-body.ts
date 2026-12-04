@@ -1,16 +1,16 @@
 import { useCallback, useMemo } from 'react'
 import type { FormItem } from '@rpg/ui/form'
 
-import { duplicateMasterDetailRow } from '../../lib/master-detail/field-array/duplicate-master-detail-row'
-import { countMasterDetailRowsWithIssues } from '../../lib/master-detail/master-detail-row-validation'
-import type { EmbeddedMasterDetailRow } from '../../lib/master-detail/embedded/build-embedded-master-detail-rows'
-import { useEmbeddedMasterDetailRows } from '../../lib/master-detail/embedded/use-embedded-master-detail-rows'
-import { useMasterDetailCollectionAvailability } from '../../lib/master-detail/collection-availability/use-master-detail-collection-availability'
-import type { UseMasterDetailArrayResult } from '../../lib/master-detail/field-array/use-master-detail-array'
-import { assignMasterDetailSectionLabels } from '../../lib/master-detail/metadata/assign-master-detail-section-labels'
-import type { MasterDetailListGroup } from './master-detail-list-panel'
-import type { MasterDetailItemFieldSections } from '../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
-import type { FormEmbeddedMasterDetailEditorProps } from './form-embedded-master-detail-editor'
+import { duplicateMasterDetailRow } from '../../../../lib/master-detail/field-array/duplicate-master-detail-row'
+import { countMasterDetailRowsWithIssues } from '../../../../lib/master-detail/master-detail-row-validation'
+import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/embedded/build-embedded-master-detail-rows'
+import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/embedded/use-embedded-master-detail-rows'
+import { useMasterDetailCollectionAvailability } from '../../../../lib/master-detail/collection-availability/use-master-detail-collection-availability'
+import type { UseMasterDetailArrayResult } from '../../../../lib/master-detail/field-array/use-master-detail-array'
+import { assignMasterDetailSectionLabels } from '../../../../lib/master-detail/metadata/assign-master-detail-section-labels'
+import type { MasterDetailListGroup } from '../../list/master-detail-list-panel'
+import type { MasterDetailItemFieldSections } from '../../../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
+import type { FormEmbeddedMasterDetailEditorProps } from '../form-embedded-master-detail-editor'
 
 type EditorBodyInput<TRow> = Omit<
   FormEmbeddedMasterDetailEditorProps<TRow>,

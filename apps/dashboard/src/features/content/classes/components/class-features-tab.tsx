@@ -3,7 +3,7 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { ConfirmDialog } from '@rpg/ui'
 import { buildItemDefaultValues } from '@rpg/ui/form'
 
-import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail/form-embedded-master-detail-editor'
+import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail'
 import { campaignRulesFromCtx } from '../../lib/form-options/content-campaign-rules'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import { useMasterDetailArray } from '../../lib/master-detail/field-array/use-master-detail-array'

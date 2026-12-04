@@ -11,7 +11,7 @@ import {
   masterDetailEmptyListLabel,
   masterDetailEmptySelectionHeading,
 } from '../../../lib/master-detail/master-detail-constants'
-import { FormEmbeddedMasterDetailEditor } from '../form-embedded-master-detail-editor'
+import { FormEmbeddedMasterDetailEditor } from '../form-embedded/form-embedded-master-detail-editor'
 
 vi.mock('@rpg/ui/form', async (importOriginal) => {
   const { stubUiFormItems } = await import('@/test/mocks/ui-form')

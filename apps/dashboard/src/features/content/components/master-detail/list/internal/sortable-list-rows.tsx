@@ -1,5 +1,3 @@
-'use client'
-
 import type { CSSProperties, RefObject } from 'react'
 import type { DragEndEvent } from '@dnd-kit/core'
 import {
@@ -19,9 +17,9 @@ import {
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { CSS } from '@dnd-kit/utilities'
 
-import { resolveSortableArrayMove } from '../../lib/utils/sortable-array-move.lib'
-import type { MasterDetailListItem } from '../../lib/master-detail/master-detail-list-item.types'
-import { MasterDetailListRow } from './master-detail-list-row'
+import { resolveSortableArrayMove } from '../../../../lib/utils/sortable-array-move.lib'
+import type { MasterDetailListItem } from '../../../../lib/master-detail/master-detail-list-item.types'
+import { MasterDetailListRow } from './list-row'
 
 type MasterDetailSortableListRowProps = {
   item: MasterDetailListItem

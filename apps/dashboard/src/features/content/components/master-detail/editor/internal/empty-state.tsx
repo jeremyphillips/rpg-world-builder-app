@@ -9,8 +9,8 @@ import {
 import {
   masterDetailEmptySelectionHeading,
   masterDetailEmptySelectionSubhead,
-} from '../../lib/master-detail/master-detail-constants'
-import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
+} from '../../../../lib/master-detail/master-detail-constants'
+import type { MasterDetailItemNounTerm } from '../../../../lib/master-detail/master-detail-item-noun'
 
 export interface MasterDetailEditorEmptyStateProps {
   itemNoun: MasterDetailItemNounTerm

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { fieldStackRhythmVariants } from '@rpg/ui'
 
 import { resolveFormDensity } from '@rpg/ui/form'
-import { MasterDetailDetailBody } from '../master-detail-detail-body'
+import { MasterDetailDetailBody } from '../editor/internal/detail-body'
 
 vi.mock('../../../facing/structured-facing-host-panel', () => ({
   StructuredFacingHostPanel: () => <div data-testid="facing-panel">Facing</div>,

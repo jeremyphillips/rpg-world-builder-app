@@ -4,7 +4,7 @@ import type { DisplayConfig } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { FormEmbeddedMasterDetailEditor } from '../../../../components/master-detail/form-embedded-master-detail-editor'
+import { FormEmbeddedMasterDetailEditor } from '../../../../components/master-detail'
 import { useMasterDetailArray } from '../../../../lib/master-detail/field-array/use-master-detail-array'
 import { defineMasterDetailItemNoun } from '../../../../lib/master-detail/master-detail-item-noun'
 import { useMonsterFormsLifecycleContext } from '../../../hooks/use-monster-forms-lifecycle-context'

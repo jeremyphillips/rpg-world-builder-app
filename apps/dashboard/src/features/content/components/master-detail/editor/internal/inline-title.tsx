@@ -3,7 +3,7 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { cn, InlineTitleEditActionButton, Input, Text } from '@rpg/ui'
 import { useFieldIssue } from '@rpg/ui/form'
 
-import type { MasterDetailInlineTitle } from '../../lib/master-detail/metadata/master-detail-inline-title.types'
+import type { MasterDetailInlineTitle } from '../../../../lib/master-detail/metadata/master-detail-inline-title.types'
 
 export type { MasterDetailInlineTitle }
 

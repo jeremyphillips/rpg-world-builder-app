@@ -543,8 +543,8 @@ const dashboardMasterDetailShellImportGuard = {
   files: dashboardFacingPresentationImportGuard.files,
   ignores: [
     ...dashboardFacingPresentationImportGuard.ignores,
-    'src/features/content/components/master-detail/master-detail-editor-panel.tsx',
-    'src/features/content/components/master-detail/nested-resource-master-detail-editor.tsx',
+    'src/features/content/components/master-detail/editor/master-detail-editor-panel.tsx',
+    'src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx',
   ],
   rules: {
     '@typescript-eslint/no-restricted-imports': [
@@ -596,7 +596,11 @@ const dashboardNestedResourceEditorImportGuard = {
 
 const dashboardMasterDetailDomainImportGuard = {
   files: ['src/features/content/components/master-detail/**/*.{ts,tsx}'],
-  ignores: ['**/*.{test,integration.test,stories}.{ts,tsx}'],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/features/content/components/master-detail/editor/master-detail-editor-panel.tsx',
+    'src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx',
+  ],
   rules: {
     '@typescript-eslint/no-restricted-imports': [
       'error',

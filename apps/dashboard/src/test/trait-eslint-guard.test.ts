@@ -57,14 +57,14 @@ describe('facing presentation import guard', () => {
 
   it.each([
     ['src/features/content/monsters/components/form/actions/action-detail.tsx', true],
-    ['src/features/content/components/master-detail/master-detail-editor-panel.tsx', false],
+    ['src/features/content/components/master-detail/editor/master-detail-editor-panel.tsx', false],
     [
-      'src/features/content/components/master-detail/nested-resource-master-detail-editor.tsx',
+      'src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx',
       false,
     ],
   ])('restricts raw master–detail shell access from %s', async (filePath, restricted) => {
     const [result] = await eslint.lintText(
-      "import { MasterDetailEditorShell } from '@/features/content/components/master-detail/master-detail-editor-shell'",
+      "import { MasterDetailEditorShell } from '@/features/content/components/master-detail/editor/master-detail-editor-shell'",
       { filePath: path.join(dashboardRoot, filePath) },
     )
     expect(result?.messages.some((message) => message.ruleId === ruleId)).toBe(restricted)
@@ -72,11 +72,11 @@ describe('facing presentation import guard', () => {
 
   it('allows an embedded editor to reference the shell identity type', async () => {
     const [result] = await eslint.lintText(
-      "import type { MasterDetailEditorIdentity } from './master-detail-editor-shell'",
+      "import type { MasterDetailEditorIdentity } from '../editor/master-detail-editor-shell'",
       {
         filePath: path.join(
           dashboardRoot,
-          'src/features/content/components/master-detail/form-embedded-master-detail-editor.tsx',
+          'src/features/content/components/master-detail/form-embedded/form-embedded-master-detail-editor.tsx',
         ),
       },
     )
@@ -88,7 +88,7 @@ describe('facing presentation import guard', () => {
     ['src/features/content/classes/components/class-subclasses-tab.tsx', false],
   ])('scopes the independent resource adapter from %s', async (filePath, restricted) => {
     const [result] = await eslint.lintText(
-      "import { NestedResourceMasterDetailEditor } from '@/features/content/components/master-detail/nested-resource-master-detail-editor'",
+      "import { NestedResourceMasterDetailEditor } from '@/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor'",
       { filePath: path.join(dashboardRoot, filePath) },
     )
     expect(result?.messages.some((message) => message.ruleId === ruleId)).toBe(restricted)

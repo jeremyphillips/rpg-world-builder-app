@@ -8,7 +8,7 @@ import {
   masterDetailEmptyListLabel,
   masterDetailEmptySelectionHeading,
 } from '../../../lib/master-detail/master-detail-constants'
-import { NestedResourceMasterDetailEditor } from '../nested-resource-master-detail-editor'
+import { NestedResourceMasterDetailEditor } from '../nested-resource/nested-resource-master-detail-editor'
 import type { MasterDetailEditorIdentity } from '../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 import type { MasterDetailListItem } from '../../../lib/master-detail/master-detail-list-item.types'
 

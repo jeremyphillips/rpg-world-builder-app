@@ -10,7 +10,7 @@ import {
 } from '@rpg/ui'
 import { FormItems } from '@rpg/ui/form'
 
-import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail/form-embedded-master-detail-editor'
+import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail'
 import { DetailOverflowMenu } from '../../lib/detail/detail-overflow-menu'
 import { detailOverflowDeleteAction } from '../../lib/detail/detail-overflow-actions'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'

@@ -12,7 +12,7 @@ import {
 } from '../../../lib/master-detail/master-detail-constants'
 import type { UseMasterDetailArrayResult } from '../../../lib/master-detail/field-array/use-master-detail-array'
 import type { MasterDetailEditorIdentity } from '../../../lib/master-detail/metadata/master-detail-editor-identity.types'
-import { MasterDetailEditorPanel } from '../master-detail-editor-panel'
+import { MasterDetailEditorPanel } from '../editor/master-detail-editor-panel'
 
 vi.mock('@rpg/ui/form', async (importOriginal) => {
   const { stubUiFormItems } = await import('@/test/mocks/ui-form')

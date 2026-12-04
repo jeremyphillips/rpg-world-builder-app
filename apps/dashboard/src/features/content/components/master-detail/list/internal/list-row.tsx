@@ -12,9 +12,9 @@ import type { DraggableAttributes } from '@dnd-kit/core'
 import type { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
 import type { RefObject } from 'react'
 
-import { projectMasterDetailCaption } from '../../lib/master-detail/metadata/master-detail-item-meta'
-import { masterDetailRowValidationStateLabel } from '../../lib/master-detail/master-detail-row-validation'
-import type { MasterDetailListItem } from '../../lib/master-detail/master-detail-list-item.types'
+import { projectMasterDetailCaption } from '../../../../lib/master-detail/metadata/master-detail-item-meta'
+import { masterDetailRowValidationStateLabel } from '../../../../lib/master-detail/master-detail-row-validation'
+import type { MasterDetailListItem } from '../../../../lib/master-detail/master-detail-list-item.types'
 
 export type MasterDetailListRowDragHandleProps = {
   attributes: DraggableAttributes

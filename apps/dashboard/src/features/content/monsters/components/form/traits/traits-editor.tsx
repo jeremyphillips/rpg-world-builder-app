@@ -5,7 +5,7 @@ import {
   createSaveTraitRow,
   creatureTraitTemplateRow,
 } from '../../../../lib/creature-traits/creature-trait-add-menu'
-import { FormEmbeddedMasterDetailEditor } from '../../../../components/master-detail/form-embedded-master-detail-editor'
+import { FormEmbeddedMasterDetailEditor } from '../../../../components/master-detail'
 import { masterDetailItemFieldNoun } from '../../../../lib/master-detail/master-detail-constants'
 import { useMasterDetailArray } from '../../../../lib/master-detail/field-array/use-master-detail-array'
 import { createMonsterRowId } from '../../../lib/master-detail/monster-row-id'

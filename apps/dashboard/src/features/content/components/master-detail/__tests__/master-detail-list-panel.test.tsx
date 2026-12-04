@@ -4,15 +4,15 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/class-feature-form-labels'
-import { isElementOutsideScrollport } from '../is-element-outside-scrollport'
+import { isElementOutsideScrollport } from '../list/internal/is-element-outside-scrollport'
 import {
   masterDetailEmptyListLabel,
   masterDetailEmptySectionLabel,
 } from '../../../lib/master-detail/master-detail-constants'
 import type { MasterDetailListItem } from '../../../lib/master-detail/master-detail-list-item.types'
-import { MasterDetailListPanel } from '../master-detail-list-panel'
+import { MasterDetailListPanel } from '../list/master-detail-list-panel'
 
-vi.mock('../is-element-outside-scrollport', () => ({
+vi.mock('../list/internal/is-element-outside-scrollport', () => ({
   isElementOutsideScrollport: vi.fn(() => false),
 }))
 

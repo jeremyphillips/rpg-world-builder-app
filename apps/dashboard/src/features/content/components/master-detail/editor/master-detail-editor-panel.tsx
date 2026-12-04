@@ -3,11 +3,11 @@ import { SemanticText, Text } from '@rpg/ui'
 import { FormItems, type FormItem } from '@rpg/ui/form'
 
 import { AvailabilityAlert, type Availability } from '@/lib/availability'
-import type { FacingHostConfig } from '../../facing/facing-host-config.types'
-import type { MasterDetailItemNounTerm } from '../../lib/master-detail/master-detail-item-noun'
-import type { UseMasterDetailArrayResult } from '../../lib/master-detail/field-array/use-master-detail-array'
-import { MasterDetailRowPrefixProvider } from '../../lib/master-detail/detail-body/master-detail-row-prefix.context'
-import type { DetailOverflowMenuEntry } from '../../lib/detail/detail-overflow-actions'
+import type { FacingHostConfig } from '../../../facing/facing-host-config.types'
+import type { MasterDetailItemNounTerm } from '../../../lib/master-detail/master-detail-item-noun'
+import type { UseMasterDetailArrayResult } from '../../../lib/master-detail/field-array/use-master-detail-array'
+import { MasterDetailRowPrefixProvider } from '../../../lib/master-detail/detail-body/master-detail-row-prefix.context'
+import type { DetailOverflowMenuEntry } from '../../../lib/detail/detail-overflow-actions'
 import {
   MasterDetailEditorShell,
   type MasterDetailEditorIdentity,
@@ -17,7 +17,7 @@ import {
   MasterDetailDetailBody,
   type MasterDetailItemFieldSections,
   type MasterDetailSpellPicker,
-} from './master-detail-detail-body'
+} from './internal/detail-body'
 
 export type { MasterDetailEditorIdentity, MasterDetailInlineTitle }
 

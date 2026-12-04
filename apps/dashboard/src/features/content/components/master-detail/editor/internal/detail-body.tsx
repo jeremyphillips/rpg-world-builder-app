@@ -11,13 +11,13 @@ import {
 } from '@rpg/ui/form'
 import { useWatch } from 'react-hook-form'
 
-import type { FacingHostConfig } from '../../facing/facing-host-config.types'
-import { StructuredFacingHostPanel } from '../../facing/structured-facing-host-panel'
-import { StructuredPrimaryFieldsHostPanel } from '../../primary-fields-host/structured-primary-fields-host-panel'
-import { MasterDetailDetailFormScope } from '../../lib/master-detail/detail-body/master-detail-detail-form-scope'
-import type { MasterDetailInlineTitle } from '../../lib/master-detail/metadata/master-detail-inline-title.types'
-import type { MasterDetailItemFieldSections } from '../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
-import { wrapMasterDetailDetailFields } from '../../lib/master-detail/detail-body/wrap-master-detail-detail-fields'
+import type { FacingHostConfig } from '../../../../facing/facing-host-config.types'
+import { StructuredFacingHostPanel } from '../../../../facing/structured-facing-host-panel'
+import { StructuredPrimaryFieldsHostPanel } from '../../../../primary-fields-host/structured-primary-fields-host-panel'
+import { MasterDetailDetailFormScope } from '../../../../lib/master-detail/detail-body/master-detail-detail-form-scope'
+import type { MasterDetailInlineTitle } from '../../../../lib/master-detail/metadata/master-detail-inline-title.types'
+import type { MasterDetailItemFieldSections } from '../../../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
+import { wrapMasterDetailDetailFields } from '../../../../lib/master-detail/detail-body/wrap-master-detail-detail-fields'
 
 export type { MasterDetailItemFieldSections }
 

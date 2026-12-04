@@ -6,7 +6,7 @@ import {
   masterDetailEmptySelectionHeading,
   masterDetailEmptySelectionSubhead,
 } from '../../../lib/master-detail/master-detail-constants'
-import { MasterDetailEditorEmptyState } from '../master-detail-editor-empty-state'
+import { MasterDetailEditorEmptyState } from '../editor/internal/empty-state'
 
 describe('MasterDetailEditorEmptyState', () => {
   it('renders centered empty-selection guidance from vocabulary terms', () => {
