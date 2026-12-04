@@ -2,7 +2,11 @@
 
 Shared hooks, DTOs, and pipelines for embedded array editors and nested resource
 master–detail rails. Interactive chrome lives in
-[`components/master-detail`](../../components/master-detail).
+[`components/master-detail`](../../components/master-detail/index.ts) — external
+consumers import that barrel only; ESLint blocks deep family/`internal/**` paths,
+cross-family `internal` imports, in-subsystem barrel use, and scopes
+`NestedResourceMasterDetailEditor` to the subclass tab (plus subsystem index
+re-exports).
 
 ## Dependency direction
 

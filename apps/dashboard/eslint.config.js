@@ -484,6 +484,63 @@ const structuredPrimaryFieldsMountMessage =
 const masterDetailDomainNeutralityMessage =
   'Master–detail shell modules mount domain UI through facing/ or primary-fields-host/ adapters — do not import domain feature trees directly.'
 
+const masterDetailTestStoryIgnores = ['**/*.{test,integration.test,stories}.{ts,tsx}']
+
+const masterDetailSubsystemIndex = 'src/features/content/components/master-detail/index.ts'
+
+const masterDetailExternalDeepImportMessage =
+  'Import master–detail components through the subsystem index (components/master-detail), not family or internal modules.'
+
+const masterDetailInternalBarrelMessage =
+  'Master–detail family modules import siblings through relative paths — do not import the subsystem barrel from inside the subsystem.'
+
+const masterDetailFamilyInternalMessage =
+  "Master–detail families do not import another family's internal modules — use public family entrypoints."
+
+const masterDetailNestedResourceBarrelMessage =
+  'The subclass route owns independently persisted master–detail editing.'
+
+const masterDetailNestedResourceBarrelImportNames = [
+  'NestedResourceMasterDetailEditor',
+  'NestedResourceMasterDetailEditorProps',
+]
+
+const masterDetailExternalDeepImportPatterns = [
+  {
+    group: [
+      '**/components/master-detail/**/internal/**',
+      '**/components/master-detail/editor/**',
+      '**/components/master-detail/list/**',
+      '**/components/master-detail/form-embedded/**',
+      '**/components/master-detail/nested-resource/**',
+      '**/components/master-detail/master-detail-grid',
+      '**/components/master-detail/master-detail-grid.*',
+    ],
+    message: masterDetailExternalDeepImportMessage,
+  },
+]
+
+const masterDetailBarrelAliasPatterns = [
+  '@/features/content/components/master-detail',
+  '@/features/content/components/master-detail/index',
+  '@/features/content/components/master-detail/index.ts',
+]
+
+const masterDetailCrossFamilyInternalPatterns = [
+  'editor',
+  'list',
+  'form-embedded',
+  'nested-resource',
+].map((family) => ({
+  group: [
+    `**/components/master-detail/${family}/internal/**`,
+    `../${family}/internal/**`,
+    `../../${family}/internal/**`,
+    `../../../${family}/internal/**`,
+  ],
+  message: masterDetailFamilyInternalMessage,
+}))
+
 const dashboardFacingPresentationImportGuard = {
   files: ['src/**/*.{ts,tsx}'],
   ignores: [
@@ -568,17 +625,25 @@ const dashboardMasterDetailShellImportGuard = {
 const masterDetailShellImportOptions =
   dashboardMasterDetailShellImportGuard.rules['@typescript-eslint/no-restricted-imports'][1]
 
-const dashboardNestedResourceEditorImportGuard = {
+const dashboardMasterDetailConsumerImportGuard = {
   ...dashboardMasterDetailShellImportGuard,
   ignores: [
     ...dashboardMasterDetailShellImportGuard.ignores,
     'src/features/content/classes/components/class-subclasses-tab.tsx',
+    'src/features/content/components/master-detail/**',
   ],
   rules: {
     '@typescript-eslint/no-restricted-imports': [
       'error',
       {
-        ...masterDetailShellImportOptions,
+        paths: [
+          ...masterDetailShellImportOptions.paths,
+          {
+            name: '@/features/content/components/master-detail',
+            importNames: masterDetailNestedResourceBarrelImportNames,
+            message: masterDetailNestedResourceBarrelMessage,
+          },
+        ],
         patterns: [
           ...masterDetailShellImportOptions.patterns,
           {
@@ -586,7 +651,18 @@ const dashboardNestedResourceEditorImportGuard = {
               '**/nested-resource-master-detail-editor',
               '**/nested-resource-master-detail-editor.*',
             ],
-            message: 'The subclass route owns independently persisted master–detail editing.',
+            message: masterDetailNestedResourceBarrelMessage,
+          },
+          ...masterDetailExternalDeepImportPatterns,
+          {
+            group: [
+              ...masterDetailBarrelAliasPatterns,
+              '**/components/master-detail',
+              '**/components/master-detail/index',
+              '**/components/master-detail/index.ts',
+            ],
+            importNames: masterDetailNestedResourceBarrelImportNames,
+            message: masterDetailNestedResourceBarrelMessage,
           },
         ],
       },
@@ -597,7 +673,8 @@ const dashboardNestedResourceEditorImportGuard = {
 const dashboardMasterDetailDomainImportGuard = {
   files: ['src/features/content/components/master-detail/**/*.{ts,tsx}'],
   ignores: [
-    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    ...masterDetailTestStoryIgnores,
+    masterDetailSubsystemIndex,
     'src/features/content/components/master-detail/editor/master-detail-editor-panel.tsx',
     'src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx',
   ],
@@ -605,7 +682,13 @@ const dashboardMasterDetailDomainImportGuard = {
     '@typescript-eslint/no-restricted-imports': [
       'error',
       {
-        paths: masterDetailShellImportOptions.paths,
+        paths: [
+          ...masterDetailShellImportOptions.paths,
+          {
+            name: '@/features/content/components/master-detail',
+            message: masterDetailInternalBarrelMessage,
+          },
+        ],
         patterns: [
           ...masterDetailShellImportOptions.patterns,
           {
@@ -622,6 +705,15 @@ const dashboardMasterDetailDomainImportGuard = {
             ],
             message: masterDetailDomainNeutralityMessage,
           },
+          {
+            group: [
+              ...masterDetailBarrelAliasPatterns,
+              '**/components/master-detail/index',
+              '**/components/master-detail/index.ts',
+            ],
+            message: masterDetailInternalBarrelMessage,
+          },
+          ...masterDetailCrossFamilyInternalPatterns,
         ],
       },
     ],
@@ -988,7 +1080,7 @@ export default [
   },
   dashboardFacingPresentationImportGuard,
   dashboardMasterDetailShellImportGuard,
-  dashboardNestedResourceEditorImportGuard,
+  dashboardMasterDetailConsumerImportGuard,
   dashboardMasterDetailDomainImportGuard,
   dashboardTraitPipelineImportGuard,
   dashboardTraitComposerFormFieldImportGuard,
