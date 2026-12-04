@@ -14,7 +14,7 @@ import type { CreatureEquipmentCatalog } from '../creature/equipment'
 import type { EquipmentInstance } from '../../content/equipment/instance/instance'
 import type { MagicPropertyDefinitionProvider } from '../../content/equipment/instance/magic-property'
 
-export const MONSTER_ACTION_UNRESOLVED_REFERENCE = 'Unresolved reference'
+export { UNRESOLVED_REFERENCE_LABEL as MONSTER_ACTION_UNRESOLVED_REFERENCE } from '../../primitives/identity/resolved-display-name'
 
 export type MonsterActionIdentitySourceState = 'resolved' | 'pending' | 'missing' | 'none'
 

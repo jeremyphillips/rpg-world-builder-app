@@ -24,8 +24,12 @@ import { skillSchema } from './skill-proficiency'
 import { proficiencyRankSchema } from '../vocab/proficiency'
 import { weaponProficiencyGrantSetSchema } from '../primitives/proficiency/typed-proficiency-grant-set'
 import { weaponCategorySchema } from '../vocab/weapon/category'
-import { keysFromEntries } from '../vocab/enum-schema'
-import type { GameTermEntry } from '../vocab/types'
+import {
+  CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES,
+  CREATURE_DAMAGE_DEFENSE_LIST_NOUNS,
+  CREATURE_DAMAGE_DEFENSE_LISTS,
+  type CreatureDamageDefenseList,
+} from '../vocab/creature/damage-defense-list'
 import { equipmentInstanceSchema, equipmentInstanceSchemaBase } from './equipment/instance/instance'
 
 /**
@@ -109,25 +113,6 @@ export type CreatureAbilityScores = z.infer<typeof creatureAbilityScoresSchema>
 // ---------------------------------------------------------------------------
 
 /**
- * Runtime hit points for owned sheets or encounter state.
- *
- * This represents mutable creature state, not monster catalog stat-block text.
- */
-export const creatureRuntimeHitPointsSchema = z
-  .object({
-    base: z.number().int().min(0),
-    current: z.number().int().min(0),
-    temporary: z.number().int().min(0),
-  })
-  .superRefine((hitPoints, ctx) => {
-    if (hitPoints.current > hitPoints.base) {
-      addCustomRefinementIssue(ctx, 'Current hit points cannot exceed the maximum.', ['current'])
-    }
-  })
-
-export type CreatureRuntimeHitPoints = z.infer<typeof creatureRuntimeHitPointsSchema>
-
-/**
  * Monster stat-block hit points.
  *
  * `average` stores the rendered average value. `formula` can hold SRD-style
@@ -190,37 +175,6 @@ export const creatureDefensesSchema = z.object({
 
 export type CreatureDefenses = z.infer<typeof creatureDefensesSchema>
 
-type CreatureDamageDefenseListEntry = GameTermEntry & { readonly noun: string }
-
-export const CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES = {
-  vulnerabilities: {
-    label: 'Vulnerabilities',
-    description: 'Damage types the creature takes extra damage from.',
-    noun: 'vulnerability',
-  },
-  resistances: {
-    label: 'Resistances',
-    description: 'Damage types the creature takes reduced damage from.',
-    noun: 'resistance',
-  },
-  immunities: {
-    label: 'Immunities',
-    description: 'Damage types the creature ignores.',
-    noun: 'immunity',
-  },
-} as const satisfies Record<string, CreatureDamageDefenseListEntry>
-
-export type CreatureDamageDefenseList = keyof typeof CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES
-
-/** Cross-list iteration order (vulnerability → resistance → immunity). */
-export const CREATURE_DAMAGE_DEFENSE_LISTS = keysFromEntries(CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES)
-
-const DAMAGE_DEFENSE_NOUN = {
-  vulnerabilities: CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES.vulnerabilities.noun,
-  resistances: CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES.resistances.noun,
-  immunities: CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES.immunities.noun,
-} as const
-
 /** Per-option disabled state for damage-defense comboboxes (cross-list exclusion). */
 export function resolveDamageDefenseOptionState(
   damageTypeId: string,
@@ -260,7 +214,7 @@ export function refineCreatureDamageDefenses(
       if (prior) {
         addCustomRefinementIssue(
           ctx,
-          `${getDamageTypeLabel(damageType)} is already a ${DAMAGE_DEFENSE_NOUN[prior]}.`,
+          `${getDamageTypeLabel(damageType)} is already a ${CREATURE_DAMAGE_DEFENSE_LIST_NOUNS[prior]}.`,
           [...prefix, list, index],
         )
       } else {

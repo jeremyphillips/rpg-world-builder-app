@@ -7,7 +7,7 @@ import { legendaryResistanceLimitedUse } from '../../content/creature/traits/leg
 import {
   resolveMonsterEntryHeading,
   type ResolveMonsterEntryHeadingInput,
-} from '../../runtime/monster/resolve-monster-entry-heading'
+} from '../monster/resolve-monster-entry-heading'
 
 export type HeadingNotation =
   | { kind: 'limited-use'; limitedUse: LimitedUse }

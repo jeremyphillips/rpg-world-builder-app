@@ -25,7 +25,7 @@ import type { Spell } from '../../spell/body'
 import {
   isSpellCastingTimeCompatibleWithEconomy,
   MONSTER_SECTION_INVOCATION_ECONOMY,
-} from '../../spell/casting-economy'
+} from '../spellcasting/casting-economy'
 import { collectSpellReferenceIssues } from '../../spell/spell-reference'
 import {
   monsterActionSectionRowPath,

@@ -1,14 +1,14 @@
-import { appendMonsterActionSupplementalText } from '../../runtime/monster/monster-action-supplemental-prose'
-import { formatMonsterSaveAction } from '../../runtime/monster/format-monster-save-action'
-import { monsterActionSchema } from '../monster/action/index'
-import { resolveActionDisplayName } from '../naming/resolve-action-display-name'
-import { resolvedDisplayNameName } from '../../primitives/identity/resolved-display-name'
-import { getPresetFamily } from '../preset-family/mechanical-definition-registry'
+import { appendMonsterActionSupplementalText } from '../../monster-action-supplemental-prose'
+import { formatMonsterSaveAction } from '../../format-monster-save-action'
+import { monsterActionSchema } from '../../../../content/monster/action/index'
+import { resolveActionDisplayName } from '../../../../content/naming/resolve-action-display-name'
+import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
+import { getPresetFamily } from '../../../../content/preset-family/mechanical-definition-registry'
 
-import type { BreathPresetId } from './save-breath-initialization'
-import { BREATH_PRESET_IDS } from './save-breath-initialization'
+import type { BreathPresetId } from '../../../../content/action/save-breath-initialization'
+import { BREATH_PRESET_IDS } from '../../../../content/action/save-breath-initialization'
 
-import '../mechanical-definition-registrations'
+import '../../../../content/mechanical-definition-registrations'
 
 const BREATH_FACING_SCORES = {
   str: 10,

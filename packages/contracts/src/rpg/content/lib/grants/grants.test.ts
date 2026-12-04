@@ -30,7 +30,7 @@ import {
   normalizeGrantGroups,
   resolveGrantGroupsFromContent,
 } from './grants'
-import { renderTraitFacingBlocksHtml, resolveTraitFacing } from './trait-display'
+import { renderTraitFacingBlocksHtml, resolveTraitFacing } from '../../../runtime/facing'
 
 describe('featChoiceGrantSchema', () => {
   it('parses a fighting-style feat choice', () => {

@@ -19,6 +19,29 @@ export const DISPLAY_NAME_SOURCES = [
 
 export type DisplayNameSource = (typeof DISPLAY_NAME_SOURCES)[number]
 
+/** User-visible label when a reference-backed display name cannot be resolved. */
+export const UNRESOLVED_REFERENCE_LABEL = 'Unresolved reference'
+
+const PUBLISH_ALLOWS_IDENTITY_BY_SOURCE: Record<DisplayNameSource, boolean> = {
+  authored: true,
+  override: true,
+  definition: true,
+  reference: true,
+  family: true,
+  'recognized-preset': true,
+  incomplete: false,
+  'pending-reference': false,
+  'unresolved-reference': false,
+  'unresolved-preset': false,
+  'unresolved-definition': false,
+  'unresolved-family': false,
+}
+
+/** Whether stored identity is complete enough to publish. */
+export function publishAllowsIdentity(identity: { source: DisplayNameSource }): boolean {
+  return PUBLISH_ALLOWS_IDENTITY_BY_SOURCE[identity.source]
+}
+
 type NamedDisplayNameFields = {
   readonly name: string
   readonly defaultName: string

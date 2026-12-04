@@ -1,3 +1,4 @@
+export * from './creature-runtime-hit-points'
 export * from './ability-modifier'
 export * from './armor-class'
 export * from './checks'

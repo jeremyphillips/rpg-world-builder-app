@@ -13,7 +13,7 @@ import {
   createRegisteredBreathSaveAction,
   getRegisteredBreathPreset,
   registeredBreathPresetIds,
-} from '../action/save-breath-verification-fixtures'
+} from '../../runtime/monster/__tests__/fixtures/save-breath-verification-fixtures'
 import { isAcquisitionSelection } from '../preset-family/acquisition-selection'
 
 const HELL_HOUND_BITE = {

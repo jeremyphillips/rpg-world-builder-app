@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '../../runtime/monster/resolve-monster-action-identity'
-import { resolvedDisplayName } from '../../primitives/identity/resolved-display-name'
+import {
+  resolvedDisplayName,
+  UNRESOLVED_REFERENCE_LABEL,
+} from '../../primitives/identity/resolved-display-name'
 import { projectContentRowDisplayTitle } from './project-content-row-display-title'
 
 describe('projectContentRowDisplayTitle', () => {
@@ -10,10 +12,10 @@ describe('projectContentRowDisplayTitle', () => {
     expect(projectContentRowDisplayTitle({ identity, itemNoun: 'Action' })).toBe('Unnamed Action')
   })
 
-  it('projects unresolved reference from monster runtime constant', () => {
+  it('projects unresolved reference from identity label', () => {
     const identity = resolvedDisplayName({ source: 'unresolved-reference' })
     expect(projectContentRowDisplayTitle({ identity, itemNoun: 'Action' })).toBe(
-      MONSTER_ACTION_UNRESOLVED_REFERENCE,
+      UNRESOLVED_REFERENCE_LABEL,
     )
   })
 

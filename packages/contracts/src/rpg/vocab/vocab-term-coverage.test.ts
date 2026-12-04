@@ -81,6 +81,7 @@ import {
   CREATURE_TRAIT_GROUP_TERM,
   CREATURE_TRAIT_VOCABULARY_TERM,
 } from './creature/trait-vocabulary'
+import { CREATURE_DAMAGE_DEFENSE_LIST_TERM } from './creature/damage-defense-list'
 import { NATURAL_ATTACK_FORM_TERM } from './action/natural-attack-form'
 import { PROFICIENCY_TERM } from './proficiency'
 import { SENSE_TERM } from './sense'
@@ -173,6 +174,7 @@ const RPG_VOCAB_CLOSED_TERMS = [
   ACTION_VOCABULARY_TERM,
   CREATURE_TRAIT_GROUP_TERM,
   CREATURE_TRAIT_VOCABULARY_TERM,
+  CREATURE_DAMAGE_DEFENSE_LIST_TERM,
   NATURAL_ATTACK_FORM_TERM,
   RESOLUTION_APPLICATION_AMOUNT_TERM,
   RESOLUTION_ATTACK_TYPE_TERM,
@@ -245,7 +247,7 @@ function expectVocabularyTerm(term: VocabularyTerm): void {
 
 describe('rpg/vocab term coverage', () => {
   it('defines closed vocab terms for every *_ENTRIES map', () => {
-    expect(RPG_VOCAB_CLOSED_TERMS).toHaveLength(71)
+    expect(RPG_VOCAB_CLOSED_TERMS).toHaveLength(72)
     for (const term of RPG_VOCAB_CLOSED_TERMS) {
       expectVocabularyTerm(term)
     }

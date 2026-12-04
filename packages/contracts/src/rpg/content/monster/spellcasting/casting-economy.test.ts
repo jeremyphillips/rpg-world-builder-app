@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import type { SpellCastingTime } from '../../vocab/spell/casting-time'
-import { ACTION_ECONOMY_IDS } from '../../vocab/action-economy'
-import { CASTING_TIME_UNITS } from '../../vocab/spell/casting-time'
+import type { SpellCastingTime } from '../../../vocab/spell/casting-time'
+import { ACTION_ECONOMY_IDS } from '../../../vocab/action-economy'
+import { CASTING_TIME_UNITS } from '../../../vocab/spell/casting-time'
 import {
   isSpellCastingTimeCompatibleWithEconomy,
   MONSTER_SECTION_INVOCATION_ECONOMY,
 } from './casting-economy'
-import { MONSTER_ACTION_SECTIONS } from '../monster/sections/action-sections'
+import { MONSTER_ACTION_SECTIONS } from '../sections/action-sections'
 
 function castingTime(unit: SpellCastingTime['normal']['unit']): SpellCastingTime {
   return {

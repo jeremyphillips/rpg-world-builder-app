@@ -3,16 +3,16 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import '../../mechanical-definition-registrations'
+import '../../content/mechanical-definition-registrations'
 import {
   CONTENT_TRAIT_KINDS,
   contentTraitSchema,
   grantContentTraitSchema,
   type ContentTraitKind,
-} from './grants'
+} from '../../content/lib/grants/grants'
 import { resolveTraitFacing } from './resolve-trait-facing'
 import type { TraitFacingHost } from './trait-facing-host'
-import { defineSenseTemplate } from '../../creature/traits/sense-templates'
+import { defineSenseTemplate } from '../../content/creature/traits/sense-templates'
 
 const speciesHost: TraitFacingHost = { host: 'species' }
 

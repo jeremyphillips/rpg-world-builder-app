@@ -1,5 +1,5 @@
-import { proficiencyBonusForChallengeRating } from '../../../vocab/challenge-rating'
-import { formatMonsterStatBlockSubject } from '../../../runtime/monster/spell-entry-presentation'
+import { proficiencyBonusForChallengeRating } from '../../vocab/challenge-rating'
+import { formatMonsterStatBlockSubject } from '../monster/spell-entry-presentation'
 import { describe, expect, it } from 'vitest'
 
 import { resolveMonsterPresetTraitFacing } from './resolve-monster-preset-trait-facing'

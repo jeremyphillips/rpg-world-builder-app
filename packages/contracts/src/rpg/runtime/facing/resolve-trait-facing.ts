@@ -1,19 +1,19 @@
-import { getDamageTypeSentenceForm } from '../../../vocab/damage/vocabulary'
-import { getLanguageSentenceForm } from '../../../vocab/language'
-import { formatMovementGrantSentence } from '../../../vocab/movement-mode'
-import { getSenseLabel, getSenseSentenceForm } from '../../../vocab/sense'
-import { isSenseCreatureTraitTemplateId } from '../../creature/traits/sense-templates'
-import { contextualCountSchema } from '../../../primitives/contextual-count'
+import { getDamageTypeSentenceForm } from '../../vocab/damage/vocabulary'
+import { getLanguageSentenceForm } from '../../vocab/language'
+import { formatMovementGrantSentence } from '../../vocab/movement-mode'
+import { getSenseLabel, getSenseSentenceForm } from '../../vocab/sense'
+import { isSenseCreatureTraitTemplateId } from '../../content/creature/traits/sense-templates'
+import { contextualCountSchema } from '../../primitives/contextual-count'
 import {
   mergeCreatureTraitTemplateConfig,
   readCreatureTraitTemplateConfig,
-} from '../../creature/traits/templates'
-import { monsterRichTextIsEmpty } from '../../monster/action/refinements/save-refinements'
-import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
-import { resolveGrantTraitDisplayName } from './resolve-grant-display-name'
-import { FacingDocument } from '../../../primitives/facing/facing-document'
-import type { FacingBlock, FacingResolution } from '../../../primitives/facing/facing-document'
-import type { HeadingNotation } from '../../../primitives/facing/heading-notation'
+} from '../../content/creature/traits/templates'
+import { monsterRichTextIsEmpty } from '../../content/monster/action/refinements/save-refinements'
+import { resolveTraitDisplayName } from '../../content/naming/resolve-trait-display-name'
+import { resolveGrantTraitDisplayName } from '../../content/lib/grants/resolve-grant-display-name'
+import { FacingDocument } from './facing-document'
+import type { FacingBlock, FacingResolution } from './facing-document'
+import type { HeadingNotation } from './heading-notation'
 import type {
   ContentGrant,
   ContentTrait,
@@ -22,11 +22,11 @@ import type {
   GrantGroups,
   SaveContentTrait,
   TemplateContentTrait,
-} from './grants'
-import { savingThrowResolutionSchema } from '../resolution/schema'
-import { formatSaveContentTraitRulesText } from '../../../runtime/creature/format-save-content-trait'
-import type { TraitRulesVoice } from '../../creature/traits/trait-rules-voice'
-import { traitHasForVoice, traitSubjectCap } from '../../creature/traits/trait-rules-voice'
+} from '../../content/lib/grants/grants'
+import { savingThrowResolutionSchema } from '../../content/lib/resolution/schema'
+import { formatSaveContentTraitRulesText } from '../creature/format-save-content-trait'
+import type { TraitRulesVoice } from '../../content/creature/traits/trait-rules-voice'
+import { traitHasForVoice, traitSubjectCap } from '../../content/creature/traits/trait-rules-voice'
 import type { TraitFacingHost } from './trait-facing-host'
 
 function rulesVoiceFromHost(host: TraitFacingHost): TraitRulesVoice {

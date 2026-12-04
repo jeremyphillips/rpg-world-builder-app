@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 
-import { publishAllowsIdentity } from '../../primitives/facing/resolved-display-name'
+import { publishAllowsIdentity } from '../../primitives/identity/resolved-display-name'
 import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
 import type { MechanicalDefinitionNamespace } from './mechanical-definition-registry'
 import { getFlatRecognizedPreset, getPresetFamily } from './mechanical-definition-registry'

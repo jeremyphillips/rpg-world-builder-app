@@ -3,7 +3,7 @@ import '../../mechanical-definition-registrations'
 import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
 
 import { contentTraitSchema } from '../../lib/grants/grants'
-import { renderTraitFacingBlocksHtml, resolveTraitFacing } from '../../lib/grants/trait-display'
+import { renderTraitFacingBlocksHtml, resolveTraitFacing } from '../../../runtime/facing'
 import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
 import {
   defineSenseTemplate,

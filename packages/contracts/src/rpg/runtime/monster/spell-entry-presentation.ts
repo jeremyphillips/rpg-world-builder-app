@@ -12,7 +12,7 @@ import {
   joinMonsterSpellCastingIntroSegments,
 } from './spell-component-omission'
 import type { MonsterReferencedSpell } from './reaction-trigger'
-import { type MonsterActionSectionId } from '../../content/spell/casting-economy'
+import { type MonsterActionSectionId } from '../../content/monster/spellcasting/casting-economy'
 import { formatSpellCastAtLevelName } from '../../content/spell/format-spell-cast-level'
 import {
   presentSpellReferenceDisplayName,

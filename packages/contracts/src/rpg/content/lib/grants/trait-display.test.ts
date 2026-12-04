@@ -7,7 +7,7 @@ import {
   resolvedDisplayNameName,
 } from '../../../primitives/identity/resolved-display-name'
 import { contentTraitSchema, grantContentTraitSchema } from './grants'
-import { renderTraitFacingBlocksHtml, resolveTraitFacing } from './trait-display'
+import { renderTraitFacingBlocksHtml, resolveTraitFacing } from '../../../runtime/facing'
 import { resolveTraitDisplayName } from '../../naming/resolve-trait-display-name'
 
 const speciesHost = { host: 'species' as const }

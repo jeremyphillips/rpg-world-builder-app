@@ -12,8 +12,8 @@ import {
   resolvedDisplayNameDefaultName,
   resolvedDisplayNameName,
   type ResolvedDisplayName,
+  UNRESOLVED_REFERENCE_LABEL,
 } from '../../primitives/identity/resolved-display-name'
-import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '../../runtime/monster/resolve-monster-action-identity'
 import {
   resolveAuthoredDisplayName,
   resolveReferenceDisplayName,
@@ -44,7 +44,7 @@ function explicitName(name: string | undefined): string | undefined {
 
 function referenceDefaultName(reference: ResolvedDisplayName): string {
   if (reference.source === 'unresolved-reference') {
-    return MONSTER_ACTION_UNRESOLVED_REFERENCE
+    return UNRESOLVED_REFERENCE_LABEL
   }
   const defaultName = resolvedDisplayNameDefaultName(reference)
   if (defaultName) return defaultName

@@ -2,8 +2,8 @@ import type { ResolvedDisplayName } from '../../primitives/identity/resolved-dis
 import {
   resolvedDisplayNameDefaultName,
   resolvedDisplayNameName,
+  UNRESOLVED_REFERENCE_LABEL,
 } from '../../primitives/identity/resolved-display-name'
-import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '../../runtime/monster/resolve-monster-action-identity'
 
 export function contentRowUnnamedTitle(itemNoun: string): string {
   return `Unnamed ${itemNoun}`
@@ -29,7 +29,7 @@ export function projectContentRowDisplayTitle(input: ProjectContentRowDisplayTit
   const { identity, itemNoun } = input
 
   if (identity.source === 'unresolved-reference') {
-    return MONSTER_ACTION_UNRESOLVED_REFERENCE
+    return UNRESOLVED_REFERENCE_LABEL
   }
 
   if (UNRESOLVED_LABEL_SOURCES.has(identity.source)) {

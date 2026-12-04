@@ -1,9 +1,11 @@
-/* eslint-disable boundaries/dependencies -- Facing blocks carry content table and stat-block prose shapes at integration boundaries. */
 import type { ContentTable } from '../../content/tables/content-table'
 import type { StatBlockProseDocument } from '../../runtime/prose/stat-block-prose'
 
 import type { FacingReason } from './facing-reason'
-import { resolvedDisplayNameName, type ResolvedDisplayName } from './resolved-display-name'
+import {
+  resolvedDisplayNameName,
+  type ResolvedDisplayName,
+} from '../../primitives/identity/resolved-display-name'
 import { interpretHeadingNotations, type HeadingNotation } from './heading-notation'
 
 function composeRulesHeading(identityName: string, notationParts: readonly string[]): string {

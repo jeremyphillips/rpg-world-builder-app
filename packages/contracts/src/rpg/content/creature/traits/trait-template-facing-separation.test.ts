@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { contentTraitSchema } from '../../lib/grants/grants'
-import { resolveTraitFacing } from '../../lib/grants/trait-display'
-import type { TraitFacingHost } from '../../lib/grants/trait-facing-host'
+import { resolveTraitFacing, type TraitFacingHost } from '../../../runtime/facing'
 import type { ContentTrait } from '../../lib/grants/grants'
 import {
   CREATURE_TRAIT_TEMPLATE_IDS,

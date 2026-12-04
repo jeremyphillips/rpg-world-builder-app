@@ -6,7 +6,7 @@ import { appendMonsterActionSupplementalText } from './monster-action-supplement
 import {
   BREATH_MECHANICAL_CLAUSE_MARKERS,
   snapshotRegisteredBreathPresetFacing,
-} from '../../content/action/save-breath-verification-fixtures'
+} from './__tests__/fixtures/save-breath-verification-fixtures'
 import { formatMonsterSaveAction } from './format-monster-save-action'
 
 const scores = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }

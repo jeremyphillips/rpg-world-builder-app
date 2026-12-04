@@ -11,7 +11,7 @@ import {
   createRegisteredBreathSaveAction,
   getRegisteredBreathPreset,
   snapshotRegisteredBreathPresetFacing,
-} from './save-breath-verification-fixtures'
+} from '../../runtime/monster/__tests__/fixtures/save-breath-verification-fixtures'
 import { RESOLUTION_PRIMARY_DAMAGE_EFFECT_ID } from '../lib/resolution/schema'
 import {
   BREATH_PRESET_IDS,

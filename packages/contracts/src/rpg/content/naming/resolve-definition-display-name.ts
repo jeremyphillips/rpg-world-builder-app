@@ -1,9 +1,10 @@
 import {
+  publishAllowsIdentity,
   resolvedDisplayName,
   type ResolvedDisplayName,
-} from '../../primitives/facing/resolved-display-name'
+} from '../../primitives/identity/resolved-display-name'
 
-export { publishAllowsIdentity } from '../../primitives/facing/resolved-display-name'
+export { publishAllowsIdentity }
 import {
   readRegisteredIdentity,
   type RegisteredIdentityResolution,

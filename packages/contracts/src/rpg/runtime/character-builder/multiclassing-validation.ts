@@ -1,18 +1,16 @@
 import { formatSlugAsLabel } from '../../primitives/format-slug'
 import { getAbilityLabel, type Ability } from '../../vocab/ability'
-import { getContentTypeSentenceForm } from './content-type-terms'
+import { getContentTypeSentenceForm } from '../../content/lib/content-type-terms'
 import {
   DEFAULT_SPECIES_MULTICLASS_POLICY,
   type SpeciesLevelLimits,
   type SpeciesMulticlassing,
-} from '../species-character-creation'
+} from '../../content/species-character-creation'
 
 // ---------------------------------------------------------------------------
-// Multiclassing validation — a pure eligibility check shared by the future
-// character builder. Lives in `content/` alongside requirement-expression
-// because it reasons about species/class content; the campaign rules are passed
-// in structurally so this stays decoupled from the `platform/` layer (which the
-// boundary lint forbids content from importing).
+// Multiclassing validation — character-builder eligibility over species/class
+// content. Campaign rules are passed in structurally so this stays decoupled
+// from the `platform/` layer.
 // ---------------------------------------------------------------------------
 
 /**

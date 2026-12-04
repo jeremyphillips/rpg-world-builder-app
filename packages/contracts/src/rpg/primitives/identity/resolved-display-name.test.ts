@@ -1,13 +1,39 @@
 import { describe, expect, it } from 'vitest'
 
-import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '../../runtime/monster/resolve-monster-action-identity'
-import { publishAllowsIdentity } from '../facing/resolved-display-name'
 import {
+  DISPLAY_NAME_SOURCES,
+  type DisplayNameSource,
+  publishAllowsIdentity,
   ResolvedDisplayNameInputError,
   resolvedDisplayName,
   resolvedDisplayNameDefaultName,
   resolvedDisplayNameName,
+  type ResolvedDisplayNameInput,
+  UNRESOLVED_REFERENCE_LABEL,
 } from './resolved-display-name'
+
+const PUBLISH_ALLOWED_SOURCES = new Set<DisplayNameSource>([
+  'authored',
+  'override',
+  'definition',
+  'reference',
+  'family',
+  'recognized-preset',
+])
+
+function minimalIdentity(source: DisplayNameSource) {
+  switch (source) {
+    case 'incomplete':
+      return resolvedDisplayName({ source: 'incomplete' })
+    case 'pending-reference':
+    case 'unresolved-reference':
+      return resolvedDisplayName({ source })
+    case 'override':
+      return resolvedDisplayName({ source, name: 'A', defaultName: 'B' })
+    default:
+      return resolvedDisplayName({ source, name: 'X' } as ResolvedDisplayNameInput)
+  }
+}
 
 describe('resolvedDisplayName', () => {
   it('rejects a name on incomplete', () => {
@@ -67,8 +93,7 @@ describe('resolvedDisplayName', () => {
     expect(reference.source).toBe('reference')
 
     expect(
-      resolvedDisplayName({ name: MONSTER_ACTION_UNRESOLVED_REFERENCE, source: 'definition' })
-        .source,
+      resolvedDisplayName({ name: UNRESOLVED_REFERENCE_LABEL, source: 'definition' }).source,
     ).toBe('definition')
   })
 
@@ -80,6 +105,14 @@ describe('resolvedDisplayName', () => {
       publishAllowsIdentity(resolvedDisplayName({ source: 'unresolved-family', name: 'X' })),
     ).toBe(false)
     expect(publishAllowsIdentity(resolvedDisplayName({ source: 'incomplete' }))).toBe(false)
+  })
+
+  it('publishAllowsIdentity covers every DISPLAY_NAME_SOURCES member', () => {
+    for (const source of DISPLAY_NAME_SOURCES) {
+      expect(publishAllowsIdentity(minimalIdentity(source))).toBe(
+        PUBLISH_ALLOWED_SOURCES.has(source),
+      )
+    }
   })
 
   it('rejects override without defaultName', () => {

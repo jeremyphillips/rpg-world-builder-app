@@ -4,7 +4,7 @@ import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-
 import { absoluteLevelSchema } from '../../../primitives/level'
 import { characterValidationMessages } from '../character-messages'
 import { characterAbilityScoreSchema } from '../../../vocab/ability'
-import { creatureRuntimeHitPointsSchema } from '../../../content/creature'
+import { creatureRuntimeHitPointsSchema } from '../../creature/creature-runtime-hit-points'
 
 // ---------------------------------------------------------------------------
 // Core identity and progression
