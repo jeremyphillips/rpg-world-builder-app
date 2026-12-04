@@ -4,7 +4,7 @@ import type { ClassStored } from '../../../content/classes/class'
 import type { Equipment } from '../../../content/equipment'
 import type { SkillProficiency } from '../../../content/skill-proficiency'
 import type { Species } from '../../../content/species'
-import { toEquipmentContentId } from '../../creature/equipment'
+import { toEquipmentContentId } from '../../creature/equipment/equipment'
 import { assembleCharacterProficiencies } from '../assembly/assemble-proficiencies'
 import { resolveAutomaticNpcBuild } from '../automatic/resolve-automatic-npc-build'
 import { buildChoiceSetId, type ChoiceSet } from '../choice-set'
@@ -20,7 +20,7 @@ import {
   stealthSkill,
 } from '../proficiency-test-fixtures'
 import { resolveProficiencyPickerItems } from '../resolvers/proficiency/resolve-proficiency-picker-items'
-import { npcTemplateToolChoiceSetId } from '../resolvers/npc-template/resolve-npc-template-role-choices'
+import { npcTemplateToolChoiceSetId } from '../npc/resolve-npc-template-role-choices'
 import { athleticsSkill, createCharacterBuildContext, dwarfSpecies } from '../test-fixtures'
 
 import {

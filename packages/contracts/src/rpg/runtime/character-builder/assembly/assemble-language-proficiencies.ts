@@ -3,7 +3,7 @@ import { classFeaturesUnlockedAtLevel } from '../../../content/classes/features/
 import type { CharacterClass } from '../../../content/classes/class'
 import { getUnlockedGrantsAtLevel } from '../../../content/lib/grants'
 import { resolveClassFeatureGrantGroups } from '../../../content/classes/features/resolve-class-feature-grant-groups'
-import { resolveLanguageIdsFromGrantSet } from '../../creature/languages'
+import { resolveLanguageIdsFromGrantSet } from '../../creature/grants/languages'
 import {
   assembleLanguageProficiencyIds,
   LANGUAGE_GRANTS_SOURCE_ID,

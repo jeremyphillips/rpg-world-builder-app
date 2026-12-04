@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { resolveLevelZeroNpcWealthTiers } from '../../../campaign/patches/campaign-level-zero-npcs-patch'
 import type { Equipment } from '../../../content/equipment'
-import { toEquipmentContentId } from '../../creature/equipment'
+import { toEquipmentContentId } from '../../creature/equipment/equipment'
 import { fillChoiceSetWithConstraintAwareSelection } from '../automatic/automatic-npc-build-constraint-selection'
 import type { CharacterBuildCatalogIndex } from '../context'
 import { createCharacterBuildContext } from '../test-fixtures'

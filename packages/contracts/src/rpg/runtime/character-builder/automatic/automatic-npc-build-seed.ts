@@ -12,7 +12,7 @@ import { resolvePlayableBuilderContent } from '../preview/resolve-playable-build
 import { validateBuilderCharacterLevel } from '../progression/builder-level'
 import type { NpcEquipmentPreferenceEntry } from './equipment-preference-stream'
 import type { RecommendationSourceIdentity } from '../recommendation'
-import type { SourcedRecommendation } from '../sourced-recommendation'
+import type { SourcedRecommendation } from '../recommendation/sourced-recommendation'
 import { validationIssue } from '../validate/issue'
 import type { CharacterBuildValidationIssue } from '../validate/types'
 

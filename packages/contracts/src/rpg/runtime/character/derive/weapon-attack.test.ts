@@ -6,7 +6,7 @@ import {
   resolveWeaponAttackAbility,
   resolveWeaponAttackAbilityModifier,
   weaponAttackBonus,
-} from './weapon-attack'
+} from '../../creature/combat/weapon-attack'
 
 describe('resolveWeaponAttackAbilityModifier', () => {
   it('uses DEX for ranged weapons', () => {

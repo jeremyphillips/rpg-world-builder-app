@@ -297,7 +297,7 @@ conflict resolution, not a new customization signal).
 | NumberStepper                 | `packages/ui/src/components/ui/number-stepper.client.tsx`                                       |
 | Step wiring                   | `hooks/use-equipment-step.ts`                                                                   |
 | Package-switch modal          | `components/builder/steps/equipment/package-switch/equipment-package-switch-resolution-modal.*` |
-| Package-switch resolution lib | `lib/equipment/equipment-package-switch-resolution.lib.ts`                                      |
+| Package-switch resolution lib | `lib/equipment/inventory/equipment-package-switch-resolution.lib.ts`                            |
 | Row selection facts           | `lib/equipment/equipment-selection-facts.lib.ts`                                                |
 | Conversion contracts          | `packages/contracts/.../starting-package-conversion.ts`                                         |
 | Package-switch contracts      | `packages/contracts/.../equipment-package-switch.ts`                                            |

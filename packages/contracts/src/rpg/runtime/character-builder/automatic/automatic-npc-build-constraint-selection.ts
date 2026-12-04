@@ -10,14 +10,17 @@ import { resolvePlayableBuilderContent } from '../preview/resolve-playable-build
 import { getChoiceSetStepId } from '../steps'
 import { validationIssue } from '../validate/issue'
 import type { CharacterBuildValidationIssue } from '../validate/types'
-import { startingEquipmentChoiceSetId } from '../resolvers/equipment/resolve-starting-equipment-choice-sets'
+import { startingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
 import {
   deriveEquipmentDraftEntries,
   inventoryContainsEquipmentId,
-} from '../resolvers/equipment/derive-equipment-draft-entries'
-import { ensureEquipmentGrant } from '../resolvers/equipment/ensure-equipment-grant'
-import { optionIdentityKeys, optionIsHeld } from '../option-identity'
-import type { NpcRecommendationSource, SourcedRecommendation } from '../sourced-recommendation'
+} from '../equipment/inventory/derive-equipment-draft-entries'
+import { ensureEquipmentGrant } from '../equipment/starting/ensure-equipment-grant'
+import { optionIdentityKeys, optionIsHeld } from './option-identity'
+import type {
+  NpcRecommendationSource,
+  SourcedRecommendation,
+} from '../recommendation/sourced-recommendation'
 import {
   recommendationSourceRefsFromNpcSources,
   type RecommendationSourceIdentity,

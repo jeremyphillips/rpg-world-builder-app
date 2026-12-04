@@ -1,7 +1,7 @@
 import type { CharacterKind } from '../../vocab/character-type'
 import type { CharacterRulesScope } from '../character-acquisition/scope'
 
-import type { MagicItemAllowanceRequirement } from './equipment/magic-item-selection'
+import type { MagicItemAllowanceRequirement } from './equipment/inventory/magic-item-selection'
 
 // ---------------------------------------------------------------------------
 // Character kind policy — the only module that maps character kind to rules.

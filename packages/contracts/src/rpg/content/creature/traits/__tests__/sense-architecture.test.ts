@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { contentTraitSchema } from '../../../lib/grants'
 import { createSpeciesInputSchema, type Species, type SpeciesBodyTrait } from '../../../species'
-import { resolveCreatureSenses } from '../../../../runtime/creature/senses'
-import { resolveCreatureTraitGrants } from '../../../../runtime/creature/traits'
+import { resolveCreatureSenses } from '../../../../runtime/creature/grants/senses'
+import { resolveCreatureTraitGrants } from '../../../../runtime/creature/grants/traits'
 import { collectSourcedGrants } from '../../../../runtime/character-builder/assembly/collect-sourced-grants'
 import { createEmptyCharacterBuilderDraft } from '../../../../runtime/character-builder/draft/draft'
 import {
@@ -12,7 +12,7 @@ import {
 } from '../../../../runtime/character-builder/context'
 import { proficiencyTestCatalog } from '../../../../runtime/character-builder/proficiency-test-fixtures'
 import { unlockedGrantChoiceSets } from '../../../../runtime/character-builder/resolvers/grants/unlocked-grant-choice-sets'
-import { resolveMechanicalGrantsFromContent } from '../../../../runtime/creature/mechanical-grants'
+import { resolveMechanicalGrantsFromContent } from '../../../../runtime/creature/grants/mechanical-grants'
 import { createMonsterDraftInputSchema, createMonsterInputSchema } from '../../../monster'
 import {
   formatCreatureSenseCompactLine,

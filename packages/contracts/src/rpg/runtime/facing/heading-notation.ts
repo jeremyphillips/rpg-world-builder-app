@@ -5,9 +5,9 @@ import { LAIR_TERM } from '../../vocab/mechanics/lair'
 import type { CreatureFormsDraft } from '../../content/creature/profile/forms'
 import { legendaryResistanceLimitedUse } from '../../content/creature/traits/legendary-resistance-limited-use'
 import {
-  resolveMonsterEntryHeading,
+  formatMonsterEntryHeading,
   type ResolveMonsterEntryHeadingInput,
-} from '../monster/resolve-monster-entry-heading'
+} from '../monster/presentation/format-monster-entry-heading'
 
 export type HeadingNotation =
   | { kind: 'limited-use'; limitedUse: LimitedUse }
@@ -39,7 +39,7 @@ function interpretFormQualifier(
   descriptor: Extract<HeadingNotation, { kind: 'form-qualifier' }>,
   identityName: string,
 ): string | undefined {
-  const resolved = resolveMonsterEntryHeading({
+  const resolved = formatMonsterEntryHeading({
     name: identityName,
     ...descriptor.input,
   })

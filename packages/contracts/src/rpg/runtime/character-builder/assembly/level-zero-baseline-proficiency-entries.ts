@@ -3,7 +3,7 @@ import type { ArmorCategory } from '../../../vocab/armor/category'
 import { getNpcTemplateEntry } from '../../../vocab/npc/npc-template'
 import type { CharacterBuilderDraft } from '../draft/draft'
 import type { Species } from '../../../content/species'
-import { resolveLanguageIdsFromGrantSet } from '../../creature/languages'
+import { resolveLanguageIdsFromGrantSet } from '../../creature/grants/languages'
 import type { LanguageSeedOption } from '../../../vocab/language'
 import type {
   CharacterArmorProficiencyEntry,

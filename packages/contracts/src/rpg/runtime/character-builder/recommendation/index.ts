@@ -112,5 +112,5 @@ export type {
   RecommendationSourceName,
 } from './resolve-option-presentation-facts'
 
-export { resolveEquipmentPresentationFacts } from './resolve-equipment-presentation-facts'
-export type { EquipmentOpenPoolKind } from './resolve-equipment-presentation-facts'
+export { resolveEquipmentPresentationFacts } from '../equipment/picker/resolve-equipment-presentation-facts'
+export type { EquipmentOpenPoolKind } from '../equipment/picker/resolve-equipment-presentation-facts'

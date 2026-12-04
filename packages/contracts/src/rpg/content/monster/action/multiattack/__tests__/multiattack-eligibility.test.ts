@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { MONSTER_ACTION_ATTACK_KINDS } from '../../../../../runtime/monster/resolve-monster-action-attack-profile'
+import { MONSTER_ACTION_ATTACK_KINDS } from '../../../../../runtime/monster/action/resolve-monster-action-attack-profile'
 import { multiattackEligibilityKinds } from '../multiattack-eligibility'
 
 /**

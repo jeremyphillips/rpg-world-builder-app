@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import type { MonsterAction } from '../../content/monster'
-import { formatMonsterActionReference } from './format-monster-multiattack'
+import { formatMonsterActionReference } from './presentation/format-monster-multiattack'
 import {
   formatMonsterStatBlockSubject,
   formatOnceUntilNextTurnSentence,
-} from './spell-entry-presentation'
+} from './presentation/spell-entry-presentation'
 
 const equipment = [] as const
 const catalog = new Map()

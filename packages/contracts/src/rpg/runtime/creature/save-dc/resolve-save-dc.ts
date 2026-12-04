@@ -6,7 +6,7 @@ import {
   resolveAbilityPreview,
   type AbilityPreviewMissing,
   type AbilityPreviewResult,
-} from '../resolve-ability-preview'
+} from '../ability/resolve-ability-preview'
 import { governingAbilityForSaveDcSource } from './spellcasting-profile-index'
 
 export type SaveDcContext = {

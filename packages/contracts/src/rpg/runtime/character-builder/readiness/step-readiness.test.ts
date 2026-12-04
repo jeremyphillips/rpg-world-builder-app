@@ -9,7 +9,7 @@ import type { CharacterBuilderDraft } from '../draft/draft'
 import { indexCharacterBuildCatalog, type CharacterBuildCatalog } from '../context'
 import { resolveAvailableChoices } from '../resolvers/registry/resolve-choices'
 import { buildChoiceSetId } from '../choice-set'
-import { startingEquipmentChoiceSetId } from '../resolvers/equipment/resolve-starting-equipment-choice-sets'
+import { startingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
 import {
   proficiencyTestContext,
   rogueClass,

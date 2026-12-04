@@ -258,7 +258,7 @@ independently testable view-model seam.
 | `lib/relationship/*.lib.ts`                | Shared Connections catalogs, row view-models, API sync, sheet save |
 
 Package-switch resolution state lives in
-`character/lib/equipment/equipment-package-switch-resolution.lib.ts` (pure logic,
+`character/lib/equipment/inventory/equipment-package-switch-resolution.lib.ts` (pure logic,
 no presentation). Modal UI lives in
 `character/components/builder/steps/equipment/package-switch/`.
 

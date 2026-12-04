@@ -4,7 +4,7 @@ import { createDefaultCharacterVitalState, normalizeCharacterVital } from './cha
 import {
   applyCharacterVitalTransitionMetadata,
   mergeCharacterVitalPatch,
-} from '../update-character-vital'
+} from '../input/update-character-vital'
 import { createDefaultCampaignRosterState } from '../../../campaign/character/participation'
 import { applyCampaignRosterTransitionMetadata } from '../../../campaign/character/update-roster'
 

@@ -1,11 +1,11 @@
 import type { ToolProficiencyPool } from '../../../../content/lib/grants/proficiency-grant'
 import type { ToolProficiencyChoice } from '../../../../content/lib/grants/proficiency-grant-set'
-import type { CreatureEquipmentCatalog } from '../../../creature/equipment'
+import type { CreatureEquipmentCatalog } from '../../../creature/equipment/equipment'
 import {
   listToolsMatchingPool,
   toolPoolChoiceOptions,
   type CreatureProficiencyPoolOption,
-} from '../../../creature/proficiencies'
+} from '../../../creature/proficiency/proficiencies'
 
 /** Expands a tool proficiency pool into sorted ChoiceSet options (catalog ids + labels). */
 export function resolveToolPoolChoiceOptions(

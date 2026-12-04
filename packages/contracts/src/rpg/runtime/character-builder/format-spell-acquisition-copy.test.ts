@@ -4,7 +4,7 @@ import {
   formatCantripAcquisitionCopy,
   formatSpellAcquisitionCopy,
   spellAcquisitionCopyLines,
-} from './format-spell-acquisition-copy'
+} from './resolvers/spellcasting/format-spell-acquisition-copy'
 
 describe('formatSpellAcquisitionCopy', () => {
   it('formats full-list prepared copy with long-rest replacement', () => {

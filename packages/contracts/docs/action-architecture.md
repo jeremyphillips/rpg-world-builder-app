@@ -195,7 +195,7 @@ autosave does not discard in-progress edits; see
 `formatMonsterMultiattackResult` builds the sentence from the monster name, resolved
 action and spell names, and optional `bonusActions` for `afterUsingActionId`. Weapon
 names come from the equipment catalog. Pattern coverage lives in
-`runtime/monster/multiattack-pattern-fixtures.data.ts`.
+`runtime/monster/__tests__/fixtures/multiattack-pattern-fixtures.data.ts`.
 
 ## Creature trait templates
 

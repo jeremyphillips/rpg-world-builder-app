@@ -1,10 +1,10 @@
 import type { Equipment } from '../../../../content/equipment'
 import type { CharacterBuilderDraft } from '../../draft/draft'
-import type { EquipmentAcquisitionBuilderContext } from '../equipment/equipment-acquisition-types'
-import { resolveEquipmentAcquisitionQuantityBounds } from '../equipment/resolve-equipment-acquisition-quantity-bounds'
-import { resolveEquipmentPickerRowCapabilities } from '../equipment/resolve-equipment-picker-row-capabilities'
-import { resolveMagicItemGrantEligibility } from '../equipment/resolve-magic-item-grant-eligibility'
-import type { EquipmentPickerItem } from './equipment-picker-item'
+import type { EquipmentAcquisitionBuilderContext } from '../../equipment/inventory/equipment-acquisition-types'
+import { resolveEquipmentAcquisitionQuantityBounds } from '../../equipment/inventory/resolve-equipment-acquisition-quantity-bounds'
+import { resolveEquipmentPickerRowCapabilities } from '../../equipment/picker/resolve-equipment-picker-row-capabilities'
+import { resolveMagicItemGrantEligibility } from '../../equipment/inventory/resolve-magic-item-grant-eligibility'
+import type { EquipmentPickerItem } from '../../equipment/inventory/equipment-picker-item'
 
 export type MagicItemActionReason =
   | 'grant_available'

@@ -7,7 +7,7 @@ import { createEmptyCharacterBuilderDraft } from '../draft/draft'
 import { builderTestContext } from '../test-fixtures'
 import { minimalStartingWealthSeedCoveringStandardMax } from '../../../../test/fixtures/starting-wealth-minimal'
 import { resolveCharacterCreationPatch } from '../../../campaign/patches/campaign-character-creation-patch'
-import { magicItemGrantIncompleteIssueCode } from '../resolvers/equipment/resolve-equipment-magic-item-grant-step-issues'
+import { magicItemGrantIncompleteIssueCode } from '../equipment/step/resolve-equipment-magic-item-grant-step-issues'
 import { validateEquipment } from './validate-equipment'
 
 const commonPotion = equipmentSchema.parse({

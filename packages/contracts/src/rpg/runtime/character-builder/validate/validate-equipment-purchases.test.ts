@@ -6,7 +6,7 @@ import { characterBuilderValidationMessages } from '../messages/character-builde
 import { createEmptyCharacterBuilderDraft } from '../draft/draft'
 import { builderTestContext } from '../test-fixtures'
 import { validateCharacterBuild } from './validate-character-build'
-import { startingEquipmentChoiceSetId } from '../resolvers/equipment/resolve-starting-equipment-choice-sets'
+import { startingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
 import {
   EQUIPMENT_PURCHASE_INVALID_ITEM_CODE,
   EQUIPMENT_PURCHASE_INVALID_QUANTITY_CODE,

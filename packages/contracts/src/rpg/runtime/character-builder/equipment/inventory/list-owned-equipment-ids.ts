@@ -6,7 +6,7 @@ import { listSelectedStartingEquipmentGrantIds } from '../starting/resolve-start
 import {
   nestedStartingEquipmentChoiceSetId,
   readSelectedStartingEquipmentOptionId,
-} from '../../resolvers/equipment/resolve-starting-equipment-choice-sets'
+} from '../starting/resolve-starting-equipment-choice-sets'
 
 export function listOwnedEquipmentIds(args: {
   characterClass: CharacterClass

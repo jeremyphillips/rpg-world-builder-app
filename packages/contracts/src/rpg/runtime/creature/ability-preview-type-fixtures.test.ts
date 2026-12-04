@@ -3,9 +3,9 @@
  */
 import { describe, expectTypeOf, it } from 'vitest'
 
-import type { AbilityPreviewContextAdapter } from './ability-preview-context'
-import type { AbilityPreviewPolicyId } from './ability-preview-policy'
-import type { AbilityPreviewResolved } from './resolve-ability-preview'
+import type { AbilityPreviewContextAdapter } from './ability/ability-preview-context'
+import type { AbilityPreviewPolicyId } from './ability/ability-preview-policy'
+import type { AbilityPreviewResolved } from './ability/resolve-ability-preview'
 
 describe('ability preview type fixtures', () => {
   it('anchors branded resolved and closed adapter shapes', () => {

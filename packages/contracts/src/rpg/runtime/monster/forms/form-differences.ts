@@ -10,7 +10,7 @@ import {
   resolveCreatureFormsContext,
   resolveCreatureFormStatistics,
   type ResolvedCreatureFormIdentity,
-} from '../../creature/forms'
+} from '../../creature/forms/forms'
 
 export type ResolvedFormMovementLabel = {
   readonly formId: string

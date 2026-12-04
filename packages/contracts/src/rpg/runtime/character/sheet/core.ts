@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 
 import { absoluteLevelSchema } from '../../../primitives/level'
-import { characterValidationMessages } from '../character-messages'
+import { characterValidationMessages } from './character-messages'
 import { characterAbilityScoreSchema } from '../../../vocab/ability'
 import { creatureRuntimeHitPointsSchema } from './creature-runtime-hit-points'
 

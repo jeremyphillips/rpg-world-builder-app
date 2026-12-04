@@ -6,7 +6,7 @@ import {
 import { resolveTraitDisplayName } from '../../../../content/lib/grants/trait-display'
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
 import type { Species, SpeciesHeritageOption } from '../../../../content/species'
-import { isContentPlayableFor } from '../../../campaign/content-resolution-policy'
+import { isContentPlayableFor } from '../../../content-access/content-resolution-policy'
 import { buildChoiceSetId, type ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'

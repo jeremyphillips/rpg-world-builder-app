@@ -2,7 +2,7 @@ import { monsterAttackActionPartsToProse } from '@rpg/contracts'
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { StatBlockProseView } from './stat-block-prose'
+import { StatBlockProseView } from './presentation/stat-block-prose'
 
 describe('StatBlockProseView', () => {
   it('renders lead segments with stat-block-lead', () => {

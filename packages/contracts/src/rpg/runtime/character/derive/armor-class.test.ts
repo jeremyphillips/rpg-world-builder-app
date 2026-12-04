@@ -8,8 +8,8 @@ import {
   resolveCreatureArmorClass,
   shieldProtection,
   toEquippedArmorPiece,
-} from '../../creature/armor-class'
-import { dexModifierForArmor, resolveArmorDexContribution } from './armor-class'
+} from '../../creature/combat/armor-class'
+import { dexModifierForArmor, resolveArmorDexContribution } from '../../creature/combat/armor-class'
 
 const rules = systemDefaultArmorClassRules()
 

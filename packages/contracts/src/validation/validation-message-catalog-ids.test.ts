@@ -28,7 +28,7 @@ import { levelValidationMessages } from '../rpg/primitives/level/level-messages'
 import { rollValidationMessages } from '../rpg/primitives/mechanics/roll-messages'
 import { standardArrayValidationMessages } from '../rpg/primitives/standard-array-messages'
 import { xpProgressionValidationMessages } from '../rpg/primitives/xp-progression-messages'
-import { characterValidationMessages } from '../rpg/runtime/character/character-messages'
+import { characterValidationMessages } from '../rpg/runtime/character/sheet/character-messages'
 import { characterBuilderAbilityRecommendationMessages } from '../rpg/runtime/character-builder/ability/ability-score-recommendation-messages'
 import { characterBuilderAdvisoryMessages } from '../rpg/runtime/character-builder/messages/character-builder-advisory-messages'
 import {

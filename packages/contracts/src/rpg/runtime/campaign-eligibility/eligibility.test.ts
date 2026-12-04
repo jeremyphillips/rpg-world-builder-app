@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_CONTENT_CAMPAIGN_ACCESS } from '../../content/lib/campaign-access'
-import type { Character } from '../character/sheet'
+import type { Character } from '../character/sheet/sheet'
 import {
   createCampaignContentEligibilityIndex,
   projectCharacterEligibilitySubjectFromCharacter,

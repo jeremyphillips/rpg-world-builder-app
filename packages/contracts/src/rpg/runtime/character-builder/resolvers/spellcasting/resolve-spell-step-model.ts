@@ -1,7 +1,7 @@
 import type { CharacterClass } from '../../../../content/classes/class'
 import { formatSpellLevel } from '../../../../content/spell/levels'
 import { CLASS_SPELLCASTING_CHOICE_SUFFIXES } from '../../../../content/classes/spellcasting'
-import { formatGrantCardSelectionSourceLabel } from '../../../character/format-selection-source-label'
+import { formatGrantCardSelectionSourceLabel } from '../../../character/sheet/format-selection-source-label'
 import type { CharacterBuildPreview } from '../../preview/preview'
 import type { ChoiceSet } from '../../choice-set'
 import type { CharacterBuildContext } from '../../context'
@@ -13,9 +13,9 @@ import type {
   BuilderChoiceGrantedRow,
   BuilderChoiceSectionModel,
   BuilderFactSummaryRow,
-} from '../../builder-choice-section-model'
+} from '../../choice-presentation/builder-choice-section-model'
 import { assembleGrantedSpells } from '../../assembly/assemble-granted-spells'
-import type { ChoiceCounterVerb } from '../../format-spell-acquisition-copy'
+import type { ChoiceCounterVerb } from './format-spell-acquisition-copy'
 import { isChoiceSetBuilderComplete } from '../../resolve-choice-set-availability'
 import { getAbilityLabel } from '../../../../vocab/ability'
 import type { BuilderSpellcastingProfile } from './builder-spellcasting'

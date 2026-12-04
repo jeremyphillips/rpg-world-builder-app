@@ -1,5 +1,5 @@
-import { appendMonsterActionSupplementalText } from '../../monster-action-supplemental-prose'
-import { formatMonsterSaveAction } from '../../format-monster-save-action'
+import { appendMonsterActionSupplementalText } from '../../action/monster-action-supplemental-prose'
+import { formatMonsterSaveAction } from '../../presentation/format-monster-save-action'
 import { monsterActionSchema } from '../../../../content/monster/action/index'
 import { resolveActionDisplayName } from '../../../../content/naming/resolve-action-display-name'
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'

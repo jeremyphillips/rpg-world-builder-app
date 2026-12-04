@@ -13,7 +13,7 @@ import { builderTestCatalog, createCharacterBuildContext, storedFighter } from '
 import { luteTool } from '../proficiency-test-fixtures'
 import { resolveCharacterBuildLoadout } from '../assembly/resolve-character-build-loadout'
 import { reconcileEquipmentForClassChange } from '../draft/apply-selected-class-change'
-import { deriveEquipmentDraftEntries } from '../resolvers/equipment/derive-equipment-draft-entries'
+import { deriveEquipmentDraftEntries } from '../equipment/inventory/derive-equipment-draft-entries'
 import {
   resolveCharacterBuildAdvisories,
   resolveCharacterBuildAdvisoriesForDraft,

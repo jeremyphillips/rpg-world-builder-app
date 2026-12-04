@@ -11,7 +11,7 @@ import { createCharacterBuildContext, dwarfSpecies, athleticsSkill } from '../te
 import {
   nestedStartingEquipmentChoiceSetId,
   startingEquipmentChoiceSetId,
-} from '../resolvers/equipment/resolve-starting-equipment-choice-sets'
+} from '../equipment/starting/resolve-starting-equipment-choice-sets'
 
 import type { AutomaticNpcBuildSeed } from './automatic-npc-build-seed'
 import { listReachableSpellOptions } from './list-reachable-spell-options'

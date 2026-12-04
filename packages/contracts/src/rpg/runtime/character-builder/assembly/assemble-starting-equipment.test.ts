@@ -9,8 +9,8 @@ import { createEmptyCharacterBuilderDraft } from '../draft/draft'
 import { indexCharacterBuildCatalog } from '../context'
 import { buildChoiceSetId } from '../choice-set'
 import { resolveAvailableChoices } from '../resolvers/registry/resolve-choices'
-import { startingEquipmentChoiceSetId } from '../resolvers/equipment/resolve-starting-equipment-choice-sets'
-import { buildMagicItemAllowanceId } from '../equipment/magic-item-selection'
+import { startingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
+import { buildMagicItemAllowanceId } from '../equipment/inventory/magic-item-selection'
 import {
   fluteTool,
   luteTool,

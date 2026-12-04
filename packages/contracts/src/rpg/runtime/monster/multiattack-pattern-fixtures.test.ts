@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import '../../content/mechanical-definition-registrations'
 import type { MonsterAction, MonsterBonusAction } from '../../content/monster/action/index'
 import { createMonsterInputSchema } from '../../content/monster'
 import {
@@ -7,11 +8,11 @@ import {
   issueMessages,
 } from '../../content/monster/__tests__/fixtures/test-fixtures'
 
-import { formatMonsterMultiattackResult } from './format-monster-multiattack'
+import { formatMonsterMultiattackResult } from './presentation/format-monster-multiattack'
 import {
   MULTIATTACK_PATTERN_CLASSES,
   MULTIATTACK_PATTERN_FIXTURES,
-} from './multiattack-pattern-fixtures.data'
+} from './__tests__/fixtures/multiattack-pattern-fixtures.data'
 
 const emptyEquipmentCatalog = new Map() as never
 

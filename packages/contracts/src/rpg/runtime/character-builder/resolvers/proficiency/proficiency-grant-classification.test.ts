@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { CharacterSelectionSource } from '../../../character/sheet/selection-sources'
-import { startingEquipmentChoiceSetId } from '../equipment/resolve-starting-equipment-choice-sets'
+import { startingEquipmentChoiceSetId } from '../../equipment/starting/resolve-starting-equipment-choice-sets'
 import {
   isChoiceDerivedProficiencyGrant,
   isFixedProficiencyGrant,

@@ -8,7 +8,7 @@ import {
   type ResolvedContentCampaignAccess,
 } from '../../../content/lib/campaign-access'
 import type { ContentGrant } from '../../../content/lib/grants'
-import { resolveCreatureTraitGrants } from '../../creature/traits'
+import { resolveCreatureTraitGrants } from '../../creature/grants/traits'
 import type { Species } from '../../../content/species'
 import type { CharacterSelectionSource } from '../../character/sheet/selection-sources'
 import type { CharacterBuildCatalogIndex } from '../context'

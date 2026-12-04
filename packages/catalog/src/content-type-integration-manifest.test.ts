@@ -3,7 +3,7 @@ import { contentTypeKeysWithCatalogPackage } from '@rpg/content-types'
 
 const CATALOG_EXPORTS = [
   './classes',
-  './equipment',
+  './equipment/equipment',
   './feats',
   './monsters',
   './skill-proficiencies',

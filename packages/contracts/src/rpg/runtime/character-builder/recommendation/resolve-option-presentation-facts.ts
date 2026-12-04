@@ -3,7 +3,7 @@ import {
   MATCHES_EQUIPPED_WEAPON_LABEL,
   MATCHES_OWNED_WEAPON_LABEL,
   MATCHES_WEAPON_PROFICIENCY_LABEL,
-} from '../../creature/weapon-cross-recommendation'
+} from '../../creature/proficiency/weapon-cross-recommendation'
 import type { Ability } from '../../../vocab/ability'
 import {
   ABILITY_FIT_RECOMMENDATION_REASON,

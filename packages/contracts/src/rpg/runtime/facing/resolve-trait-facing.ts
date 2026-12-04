@@ -24,7 +24,7 @@ import type {
   TemplateContentTrait,
 } from '../../content/lib/grants/grants'
 import { savingThrowResolutionSchema } from '../../content/lib/resolution/envelope/schema'
-import { formatSaveContentTraitRulesText } from '../creature/format-save-content-trait'
+import { formatSaveContentTraitRulesText } from '../creature/stat-block-text/format-save-content-trait'
 import type { TraitRulesVoice } from '../../content/creature/traits/trait-rules-voice'
 import { traitHasForVoice, traitSubjectCap } from '../../content/creature/traits/trait-rules-voice'
 import type { TraitFacingHost } from './trait-facing-host'

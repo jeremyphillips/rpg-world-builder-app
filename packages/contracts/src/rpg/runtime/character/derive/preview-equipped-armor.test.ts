@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { systemDefaultArmorClassRules } from '../../../campaign/patches/campaign-mechanics-patch'
 
-import { toEquippedArmorPiece } from '../../creature/armor-class'
+import { toEquippedArmorPiece } from '../../creature/combat/armor-class'
 
 import { resolveArmorClassIfEquipped } from './preview-equipped-armor'
 

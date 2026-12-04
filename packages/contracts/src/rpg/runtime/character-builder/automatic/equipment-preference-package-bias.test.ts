@@ -7,8 +7,8 @@ import type { ClassStored } from '../../../content/classes/class'
 import { createCharacterBuildContext, dwarfSpecies, athleticsSkill } from '../test-fixtures'
 import { applySelectedClassChange } from '../draft/apply-selected-class-change'
 import { indexCharacterBuildCatalog } from '../context'
-import { startingEquipmentChoiceSetId } from '../resolvers/equipment/resolve-starting-equipment-choice-sets'
-import { deriveEquipmentDraftEntries } from '../resolvers/equipment/derive-equipment-draft-entries'
+import { startingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
+import { deriveEquipmentDraftEntries } from '../equipment/inventory/derive-equipment-draft-entries'
 import {
   resolveNpcTemplateRecommendations,
   toAutomaticNpcBuildPreferences,
@@ -17,7 +17,7 @@ import type { AutomaticNpcBuildPreferences } from './automatic-npc-build-seed'
 import type { AutomaticNpcBuildSeed } from './automatic-npc-build-seed'
 import { resolveAutomaticChoiceSelections } from './resolve-automatic-choice-selections'
 import { resolveAutomaticNpcBuild } from './resolve-automatic-npc-build'
-import { nestedStartingEquipmentChoiceSetId } from '../resolvers/equipment/resolve-starting-equipment-choice-sets'
+import { nestedStartingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
 
 const RULESET = 'srd-cc-5.2.1' as const
 

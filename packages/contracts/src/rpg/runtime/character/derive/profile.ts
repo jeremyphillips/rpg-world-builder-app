@@ -1,4 +1,7 @@
-import { resolveCreatureArmorClass, type EquippedArmorPiece } from '../../creature/armor-class'
+import {
+  resolveCreatureArmorClass,
+  type EquippedArmorPiece,
+} from '../../creature/combat/armor-class'
 import type { CharacterClass } from '../../../content/classes/class'
 import { isSpellcastingActiveAtLevel } from '../../../content/classes/spellcasting/class-spellcasting-ownership'
 import type { ResolvedSpellcastingProgressionConfig } from '../../../campaign/rules/spellcasting-progression'

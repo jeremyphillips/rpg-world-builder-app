@@ -1,6 +1,6 @@
 import { CLASS_SPELLCASTING_CHOICE_SUFFIXES } from '../../../../content/classes/spellcasting'
 import type { ChoiceSet } from '../../choice-set'
-import type { ChoiceCounterVerb } from '../../format-spell-acquisition-copy'
+import type { ChoiceCounterVerb } from './format-spell-acquisition-copy'
 import type { BuilderSpellcastingProfile } from './builder-spellcasting'
 import { spellcastingChoiceSetId } from './resolve-spellcasting-choice-sets'
 

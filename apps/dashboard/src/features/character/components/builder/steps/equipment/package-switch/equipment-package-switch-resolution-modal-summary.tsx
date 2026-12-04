@@ -8,7 +8,7 @@ import {
   formatPackageSwitchWealth,
   packageSwitchDraftHasEdits,
   resolvePackageSwitchBudgetStatusLabel,
-} from '../../../../../lib/equipment/equipment-package-switch-resolution.lib'
+} from '../../../../../lib/equipment/inventory/equipment-package-switch-resolution.lib'
 
 const packageSwitchBudgetStatusValueVariants = cva('shrink-0 tabular-nums font-medium', {
   variants: {

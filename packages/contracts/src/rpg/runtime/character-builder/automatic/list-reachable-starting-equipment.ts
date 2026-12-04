@@ -7,10 +7,10 @@ import {
   startingEquipmentGrantEquipmentSlug,
   startingEquipmentGrantProficiencyChoiceId,
 } from '../../../content/classes/character-creation/starting-equipment'
-import { toEquipmentContentId } from '../../creature/equipment'
+import { toEquipmentContentId } from '../../creature/equipment/equipment'
 import type { CharacterBuildCatalogIndex } from '../context'
-import { resolveEquipmentPoolChoiceOptions } from '../resolvers/equipment/equipment-pool-choice-options'
-import { resolveClassToolProficiencyChoice } from '../resolvers/equipment/resolve-proficiency-linked-equipment-grant'
+import { resolveEquipmentPoolChoiceOptions } from '../equipment/starting/equipment-pool-choice-options'
+import { resolveClassToolProficiencyChoice } from '../equipment/starting/resolve-proficiency-linked-equipment-grant'
 export type ReachableStartingEquipmentItem = {
   id: string
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   formatMonsterAttackAction,
   monsterAttackActionSentenceParts,
-} from './format-monster-attack-action'
+} from './presentation/format-monster-attack-action'
 
 const mixedLine = {
   attackBonusLabel: '+4',

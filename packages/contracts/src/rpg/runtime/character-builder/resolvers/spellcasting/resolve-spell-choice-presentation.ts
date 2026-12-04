@@ -4,7 +4,7 @@ import {
 } from '../../../../primitives/content/content-type-terms'
 import { getSpellCollectionKindLabel } from '../../../../vocab/spell/spell-collection-kind'
 import { vocabularyTermLabel } from '../../../../vocab/types'
-import { formatChoiceSetProvenanceParentContext } from '../../../character/format-selection-source-label'
+import { formatChoiceSetProvenanceParentContext } from '../../../character/sheet/format-selection-source-label'
 import type { ChoiceSet, ChoiceSetProvenance } from '../../choice-set'
 
 export const SPELL_CHOICE_SOURCE_PRIORITY = {

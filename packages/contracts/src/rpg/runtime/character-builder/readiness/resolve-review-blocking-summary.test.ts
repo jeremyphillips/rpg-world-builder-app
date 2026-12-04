@@ -7,10 +7,10 @@ import {
   minimalStartingWealthSeedCoveringStandardMax,
 } from '../../../../test/fixtures/starting-wealth-minimal'
 import { createEmptyCharacterBuilderDraft } from '../draft/draft'
-import { buildMagicItemAllowanceId } from '../equipment/magic-item-selection'
+import { buildMagicItemAllowanceId } from '../equipment/inventory/magic-item-selection'
 import { resolveReviewBlockingSummary } from './resolve-review-blocking-summary'
 import { builderTestContext } from '../test-fixtures'
-import { magicItemGrantIncompleteIssueCode } from '../resolvers/equipment/resolve-equipment-magic-item-grant-step-issues'
+import { magicItemGrantIncompleteIssueCode } from '../equipment/step/resolve-equipment-magic-item-grant-step-issues'
 
 describe('resolveReviewBlockingSummary', () => {
   it('maps submit-blocking field issues and unresolved choice sets to required items', () => {

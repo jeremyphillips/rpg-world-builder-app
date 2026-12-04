@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createNpcRequestInputSchema } from '../../character/create-npc-input'
+import { createNpcRequestInputSchema } from '../../character/input/create-npc-input'
 import { createEmptyCharacterBuilderDraft } from '../draft/draft'
 import { finalizeNpcCharacterBuild } from './finalize-npc'
 import type { CampaignNpcBuildContext } from '../context'

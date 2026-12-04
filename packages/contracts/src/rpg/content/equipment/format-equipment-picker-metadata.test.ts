@@ -6,7 +6,7 @@ import {
   fitsStartingEquipmentBudget,
   isEquipmentWithinRemainingBudget,
   wealthToCopper,
-} from '../../runtime/character-builder/resolvers/equipment/equipment-budget'
+} from '../../runtime/character-builder/equipment/starting/equipment-budget'
 
 const RULESET = 'srd-cc-5.2.1' as const
 

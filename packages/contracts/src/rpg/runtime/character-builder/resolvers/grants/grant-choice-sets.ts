@@ -3,7 +3,7 @@ import { getFeatCategoryLabel } from '../../../../vocab/feat'
 import { getLanguageLabel } from '../../../../vocab/language'
 import { formatEquipmentPoolLabel } from '../../../../content/lib/grants/equipment-grant'
 import type { EquipmentGrant } from '../../../../content/lib/grants/equipment-grant'
-import { resolveLanguagesFromChoiceSource } from '../../../creature/languages'
+import { resolveLanguagesFromChoiceSource } from '../../../creature/grants/languages'
 import {
   armorPoolChoiceOptions,
   listArmorMatchingPool,
@@ -11,7 +11,7 @@ import {
   listWeaponsMatchingPool,
   skillPoolChoiceOptions,
   weaponPoolChoiceOptions,
-} from '../../../creature/proficiencies'
+} from '../../../creature/proficiency/proficiencies'
 import { resolveToolPoolChoiceOptions } from '../proficiency/resolve-tool-pool-choice-options'
 import { resolveProficiencyChoicePresentation } from '../proficiency/resolve-proficiency-choice-presentation'
 import type {

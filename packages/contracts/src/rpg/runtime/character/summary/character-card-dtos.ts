@@ -4,7 +4,7 @@ import {
   contentDisplayImagesByRoleSchema,
   type ContentDisplayImagesByRole,
 } from '../../../primitives/media/content-display-image-dto'
-import { characterRouteContextSchema } from '../../campaign/character-route-context'
+import { characterRouteContextSchema } from '../../character/summary/character-route-context'
 import { characterTypeSchema } from '../../../vocab/character-type'
 
 // ---------------------------------------------------------------------------

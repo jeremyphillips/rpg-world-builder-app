@@ -7,7 +7,7 @@ import { formatRestRecoveryClause } from '../../../primitives/rest-recovery'
 import { formatCardinalWord } from '../../../primitives/prose'
 import { getAbilityLabel } from '../../../vocab/ability'
 import type { SpellMutationPolicy } from '../../../vocab/spell/spell-mutation-policy'
-import { formatCantripAcquisitionCopy } from '../format-spell-acquisition-copy'
+import { formatCantripAcquisitionCopy } from '../resolvers/spellcasting/format-spell-acquisition-copy'
 import {
   alwaysPreparedSpellsRuleSentence,
   classSpellListReferenceSentence,

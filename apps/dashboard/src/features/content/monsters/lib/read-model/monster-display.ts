@@ -35,7 +35,7 @@ import {
   formatMonsterParryTrigger,
   formatMonsterSpeedStatRow,
   monsterHasFormRestrictions,
-  resolveFormDifferencesPresentation,
+  formatFormDifferencesPresentation,
   shapeShiftRows,
   monsterActionSectionRows,
   formatLegendaryActionUsesIntro,
@@ -403,7 +403,7 @@ function formatLanguageLines(monster: Monster): string | undefined {
   const hasShapeShift = shapeShiftRows(monster).length > 0
   const speechQualifier = (() => {
     if (!monster.forms) return undefined
-    const presentation = resolveFormDifferencesPresentation(monster.forms, hasShapeShift)
+    const presentation = formatFormDifferencesPresentation(monster.forms, hasShapeShift)
     if (presentation !== 'stat-rows') return undefined
     const analysis = analyzeCreatureFormDifferences({
       sizes: monster.sizes,

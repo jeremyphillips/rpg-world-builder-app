@@ -6,7 +6,7 @@ import type {
   BuilderChoiceBlock,
   BuilderChoiceGrantedRow,
   BuilderChoiceSelectedRow,
-} from '../../builder-choice-section-model'
+} from '../../choice-presentation/builder-choice-section-model'
 import { resolveChoiceSetRequiredToComplete, type ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
@@ -14,7 +14,7 @@ import {
   formatCantripAcquisitionCopy,
   formatSpellAcquisitionCopy,
   spellAcquisitionCopyLines,
-} from '../../format-spell-acquisition-copy'
+} from './format-spell-acquisition-copy'
 import {
   formatChoiceBlockCompactAddLabel,
   formatChoiceCategorySubhead,
@@ -24,7 +24,7 @@ import {
   formatChoiceSingleSetSupportingCopy,
   resolveChoiceBlockAvailabilityMessage,
   resolveChoiceAggregateCount,
-} from '../../format-choice-step-copy'
+} from '../../choice-presentation/format-choice-step-copy'
 import { resolveChoiceSetAvailability } from '../../resolve-choice-set-availability'
 import { CLASS_SPELLCASTING_CHOICE_SUFFIXES } from '../../../../content/classes/spellcasting'
 import { findCompiledChoiceProgressionBySuffix } from '../../../class-spellcasting/resolve-class-spellcasting'

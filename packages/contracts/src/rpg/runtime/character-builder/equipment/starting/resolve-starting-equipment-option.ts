@@ -11,14 +11,14 @@ import {
 } from '../../../../content/classes/character-creation/starting-equipment'
 import type { CharacterClass } from '../../../../content/classes/class'
 import type { Equipment } from '../../../../content/equipment'
-import { toEquipmentContentId } from '../../../creature/equipment'
+import { toEquipmentContentId } from '../../../creature/equipment/equipment'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
-import { resolveProficiencyLinkedEquipmentGrant } from '../../resolvers/equipment/resolve-proficiency-linked-equipment-grant'
+import { resolveProficiencyLinkedEquipmentGrant } from './resolve-proficiency-linked-equipment-grant'
 import {
   nestedStartingEquipmentChoiceSetId,
   readSelectedStartingEquipmentOptionId,
-} from '../../resolvers/equipment/resolve-starting-equipment-choice-sets'
+} from './resolve-starting-equipment-choice-sets'
 import { findAvailableStartingEquipmentOption } from '../../../../content/classes/character-creation/starting-equipment-availability'
 
 export type ResolvedStartingEquipmentGrantedItem = {

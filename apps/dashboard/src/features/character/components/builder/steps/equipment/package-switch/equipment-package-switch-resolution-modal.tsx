@@ -19,7 +19,7 @@ import {
   buildPackageSwitchDraftPurchasedGroups,
   resolvePackageSwitchModalState,
   resolvePackageSwitchSelectionFacts,
-} from '../../../../../lib/equipment/equipment-package-switch-resolution.lib'
+} from '../../../../../lib/equipment/inventory/equipment-package-switch-resolution.lib'
 import { EquipmentPackageSwitchResolutionModalBody } from './equipment-package-switch-resolution-modal-body'
 import { EquipmentPackageSwitchResolutionModalFooter } from './equipment-package-switch-resolution-modal-footer'
 export type EquipmentPackageSwitchResolutionModalProps = {

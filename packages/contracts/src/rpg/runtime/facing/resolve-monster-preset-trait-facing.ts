@@ -7,8 +7,8 @@ import { resolvedDisplayNameName } from '../../primitives/identity/resolved-disp
 import { FacingDocument } from './facing-document'
 import type { FacingBlock, FacingResolution } from './facing-document'
 import type { HeadingNotation } from './heading-notation'
-import { resolveMonsterEntryHeading } from '../monster/resolve-monster-entry-heading'
-import { formatMonsterPresetTrait } from '../monster/format-monster-preset-trait'
+import { formatMonsterEntryHeading } from '../monster/presentation/format-monster-entry-heading'
+import { formatMonsterPresetTrait } from '../monster/presentation/format-monster-preset-trait'
 import type { TraitFacingHost } from './trait-facing-host'
 
 export type MonsterPresetTraitFacingPresentation = {
@@ -40,7 +40,7 @@ function presetTraitHeadingNotations(
   }
   if (notations.length > 0) return notations
 
-  const heading = resolveMonsterEntryHeading({
+  const heading = formatMonsterEntryHeading({
     name: identityName,
     onlyInFormIds,
     forms: presentation.forms,

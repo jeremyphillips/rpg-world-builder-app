@@ -6,7 +6,7 @@ import { getNpcTemplateEntry } from '../../../vocab/npc/npc-template'
 import { buildChoiceSetId } from '../choice-set'
 import type { CharacterBuildContext } from '../context'
 import { athleticsSkill, createCharacterBuildContext, dwarfSpecies } from '../test-fixtures'
-import { npcTemplateSkillChoiceSetId } from '../resolvers/npc-template/resolve-npc-template-role-choices'
+import { npcTemplateSkillChoiceSetId } from '../npc/resolve-npc-template-role-choices'
 
 import {
   resolveNpcStartingChoiceIssues,

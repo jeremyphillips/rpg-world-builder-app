@@ -101,14 +101,14 @@ Phase **12** executes module-scoped migrations when a file is already under chan
 
 Representative modules with `addCustomRefinementIssue(ctx, '…literal…')` and **no** catalog id:
 
-| Module area                                                 | Example rules             | Disposition                               |
-| ----------------------------------------------------------- | ------------------------- | ----------------------------------------- |
-| `monster/action/refinements/shape-refinements.ts`           | Range, reach, preset      | **migrate (backlog)**                     |
-| `monster/action/refinements/spell-refinements.ts`           | Spellcasting row coupling | **migrate (backlog)**                     |
-| `monster/action/schemas/portable-kind-schemas.ts`           | Portable action shape     | **migrate (backlog)**                     |
-| `monster/forms/forms.ts`                                    | Form name uniqueness      | **migrate (backlog)**                     |
-| `rpg/runtime/character-builder/multiclassing-validation.ts` | Multiclass eligibility    | **investigate** — builder surface         |
-| Broader `monster` refine graph                              | Long-tail publish rules   | **migrate (backlog)** — one module per PR |
+| Module area                                                             | Example rules             | Disposition                               |
+| ----------------------------------------------------------------------- | ------------------------- | ----------------------------------------- |
+| `monster/action/refinements/shape-refinements.ts`                       | Range, reach, preset      | **migrate (backlog)**                     |
+| `monster/action/refinements/spell-refinements.ts`                       | Spellcasting row coupling | **migrate (backlog)**                     |
+| `monster/action/schemas/portable-kind-schemas.ts`                       | Portable action shape     | **migrate (backlog)**                     |
+| `monster/forms/forms.ts`                                                | Form name uniqueness      | **migrate (backlog)**                     |
+| `rpg/runtime/character-builder/progression/multiclassing-validation.ts` | Multiclass eligibility    | **investigate** — builder surface         |
+| Broader `monster` refine graph                                          | Long-tail publish rules   | **migrate (backlog)** — one module per PR |
 
 Do **not** bulk-convert inline literals for cosmetic id coverage. Migrate when a module is
 already touched or when acquisition needs shared transport with validation.

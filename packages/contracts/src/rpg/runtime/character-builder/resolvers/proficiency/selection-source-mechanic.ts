@@ -1,5 +1,5 @@
 import type { CharacterSelectionSource } from '../../../character/sheet/selection-sources'
-import { startingEquipmentChoiceSetId } from '../equipment/resolve-starting-equipment-choice-sets'
+import { startingEquipmentChoiceSetId } from '../../equipment/starting/resolve-starting-equipment-choice-sets'
 
 export const SELECTION_SOURCE_MECHANICS = [
   'fixed-grant',

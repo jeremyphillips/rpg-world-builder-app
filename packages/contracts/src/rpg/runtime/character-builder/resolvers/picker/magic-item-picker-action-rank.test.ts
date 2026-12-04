@@ -8,14 +8,14 @@ import { createEmptyCharacterBuilderDraft } from '../../draft/draft'
 import {
   applyMagicItemAcquisitionIntent,
   resolveEquipmentAcquisitionBuilderContext,
-} from '../equipment/apply-equipment-intents'
-import { startingEquipmentChoiceSetId } from '../equipment/resolve-starting-equipment-choice-sets'
+} from '../../equipment/step/apply-equipment-intents'
+import { startingEquipmentChoiceSetId } from '../../equipment/starting/resolve-starting-equipment-choice-sets'
 import {
   compareMagicItemBestMatch,
   getMagicItemPickerActionRank,
   type MagicItemActionState,
 } from './magic-item-picker-action-rank'
-import type { EquipmentPickerItem } from './equipment-picker-item'
+import type { EquipmentPickerItem } from '../../equipment/inventory/equipment-picker-item'
 
 const RULESET = 'srd-cc-5.2.1' as const
 const TABLE_ID = standardStartingWealthTableId(RULESET)

@@ -1,7 +1,7 @@
 import {
   createNpcRequestInputSchema,
   type CreateNpcRequestInput,
-} from '../rpg/runtime/character/create-npc-input'
+} from '../rpg/runtime/character/input/create-npc-input'
 import type { CharacterImportResult } from './adapter/character-import-result.schema'
 import {
   assembleImportCreateCharacterInput,

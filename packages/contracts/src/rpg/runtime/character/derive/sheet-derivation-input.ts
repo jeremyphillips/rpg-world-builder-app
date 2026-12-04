@@ -3,8 +3,8 @@ import type {
   ResolvedCharacterCreationRules,
 } from '../../character-builder/context'
 import { resolveEquippedArmorFromInventory } from '../sheet/equipment-inventory'
-import type { Character } from '../sheet'
-import { getCharacterTotalLevel } from '../sheet'
+import type { Character } from '../sheet/sheet'
+import { getCharacterTotalLevel } from '../sheet/sheet'
 import type { CharacterDerivationInput } from './profile'
 
 /**

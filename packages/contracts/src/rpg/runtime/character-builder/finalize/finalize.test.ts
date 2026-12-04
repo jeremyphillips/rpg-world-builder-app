@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createCharacterInputSchema } from '../../character/create-input'
+import { createCharacterInputSchema } from '../../character/input/create-input'
 import { equipmentSchema } from '../../../content/equipment'
 import { resolveCharacterBuildAdvisoriesForDraft } from '../advisories/resolve-character-build-advisories'
 import { createEmptyCharacterBuilderDraft } from '../draft/draft'

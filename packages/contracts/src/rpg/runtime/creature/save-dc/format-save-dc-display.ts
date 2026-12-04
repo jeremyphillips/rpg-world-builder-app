@@ -6,7 +6,7 @@ import type { Ability } from '../../../vocab/ability'
 import { getAbilityCompactLabel } from '../../../vocab/ability'
 import { getTermCompactLabel } from '../../../vocab/types'
 import { PROFICIENCY_BONUS_TERM } from '../../../vocab/mechanics/proficiency-bonus'
-import type { AbilityPreviewMissing } from '../resolve-ability-preview'
+import type { AbilityPreviewMissing } from '../ability/resolve-ability-preview'
 import { resolveSaveDc, type SaveDcContext } from './resolve-save-dc'
 import { governingAbilityForSaveDcSource } from './spellcasting-profile-index'
 

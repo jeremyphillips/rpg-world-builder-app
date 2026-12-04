@@ -5,7 +5,7 @@ import {
   formatMagicItemGrantIncompleteLabel,
   magicItemGrantIncompleteIssueCode,
   resolveUnresolvedMagicItemGrantIssues,
-} from '../resolvers/equipment/resolve-equipment-magic-item-grant-step-issues'
+} from '../equipment/step/resolve-equipment-magic-item-grant-step-issues'
 
 import { validationIssue } from './issue'
 import type { CharacterBuildValidationIssue } from './types'

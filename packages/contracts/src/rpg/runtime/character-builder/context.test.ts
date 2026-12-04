@@ -14,7 +14,7 @@ import {
   type CampaignPcBuildContext,
   type CharacterBuildCatalog,
 } from './context'
-import { resolveCharacterBuilderChromeVariant } from './character-builder-chrome-variant'
+import { resolveCharacterBuilderChromeVariant } from './messages/character-builder-chrome-variant'
 import { spellcastingProgressionTestConfig } from '../../campaign/rules/spellcasting-progression/fixtures'
 import { builderTestCatalog, builderTestRules } from './test-fixtures'
 

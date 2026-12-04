@@ -200,7 +200,7 @@ Future `validation.requirement.*` holds persisted requirement-expression rules w
 ### Character validation catalogs
 
 **Base catalog (tier 2):** `characterValidationMessages` in
-`rpg/runtime/character/character-messages.ts` — rules describing valid character data,
+`rpg/runtime/character/sheet/character-messages.ts` — rules describing valid character data,
 not a specific UI surface. First consumers live under `runtime/character/`, but ids use
 `validation.character.*` so builder, sheet, level-up, and import flows can reuse the copy.
 
@@ -454,13 +454,13 @@ bound to a `<Form>` / `WizardStepForm` / `TabbedForm` field config. Most issues
 are developer- or server-facing; migrate to `defineMessage` catalogs when a
 user-facing surface appears.
 
-| Module                                                      | Inline / hardcoded copy                                                      | When to catalog                      |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------ |
-| `rpg/runtime/character-builder/multiclassing-validation.ts` | Six eligibility strings (ability floor, species/class caps, campaign toggle) | Multiclass step in character builder |
-| `dev-bench/code-ref.ts`                                     | `lineEnd` ≥ `lineStart`                                                      | Dev Bench ticket editor              |
-| `dev-bench/hex-color.ts`                                    | Hex format (`#RRGGBB`)                                                       | Dev Bench epic badge color           |
-| `apps/api/src/env.ts`                                       | `JWT_SECRET` min length (startup)                                            | Never — server config only           |
-| `apps/api/src/features/dev-bench/bench-query.ts`            | `bucket` / `status` mutual exclusion                                         | Dev Bench query validation (API)     |
+| Module                                                                  | Inline / hardcoded copy                                                      | When to catalog                      |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------ |
+| `rpg/runtime/character-builder/progression/multiclassing-validation.ts` | Six eligibility strings (ability floor, species/class caps, campaign toggle) | Multiclass step in character builder |
+| `dev-bench/code-ref.ts`                                                 | `lineEnd` ≥ `lineStart`                                                      | Dev Bench ticket editor              |
+| `dev-bench/hex-color.ts`                                                | Hex format (`#RRGGBB`)                                                       | Dev Bench epic badge color           |
+| `apps/api/src/env.ts`                                                   | `JWT_SECRET` min length (startup)                                            | Never — server config only           |
+| `apps/api/src/features/dev-bench/bench-query.ts`                        | `bucket` / `status` mutual exclusion                                         | Dev Bench query validation (API)     |
 
 ### Equipment unified schema
 

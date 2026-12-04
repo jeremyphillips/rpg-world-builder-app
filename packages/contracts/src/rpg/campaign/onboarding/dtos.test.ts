@@ -4,7 +4,7 @@ import { finalizePcCharacterBuild } from '../../runtime/character-builder/finali
 import { createEmptyCharacterBuilderDraft } from '../../runtime/character-builder/draft/draft'
 import { builderTestContext } from '../../runtime/character-builder/test-fixtures'
 import { campaignOnboardingContextSchema } from './dtos'
-import { completeCampaignOnboardingInputSchema } from '../../runtime/campaign-onboarding-completion-input'
+import { completeCampaignOnboardingInputSchema } from '../../runtime/campaign-character'
 
 function makeCompleteDraft() {
   return {

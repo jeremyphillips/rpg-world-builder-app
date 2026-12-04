@@ -1,5 +1,5 @@
 import type { StartingWealthRules } from '../../../campaign/rules/starting-wealth'
-import type { MagicItemAllowanceRequirement } from '../equipment/magic-item-selection'
+import type { MagicItemAllowanceRequirement } from '../equipment/inventory/magic-item-selection'
 import type { SystemRulesetId } from '../../../primitives/ruleset'
 import { findAvailableStartingEquipmentOption } from '../../../content/classes/character-creation/starting-equipment-availability'
 import type { StartingEquipmentGrantedItem } from '../../../content/classes/character-creation/starting-equipment'
@@ -14,11 +14,11 @@ import {
 import type { CharacterSelectionSource } from '../../character/sheet/selection-sources'
 import type { CharacterBuildCatalogIndex } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import { deriveEquipmentBudgetSummary } from '../resolvers/equipment/equipment-budget'
-import { deriveEquipmentBudgetSummaryFromFunding } from '../resolvers/equipment/resolve-starting-equipment-funding'
-import type { ResolvedStartingEquipmentFunding } from '../resolvers/equipment/resolve-starting-equipment-funding'
-import { deriveEquipmentDraftEntries } from '../resolvers/equipment/derive-equipment-draft-entries'
-import { readSelectedStartingEquipmentOptionId } from '../resolvers/equipment/resolve-starting-equipment-choice-sets'
+import { deriveEquipmentBudgetSummary } from '../equipment/starting/equipment-budget'
+import { deriveEquipmentBudgetSummaryFromFunding } from '../equipment/starting/resolve-starting-equipment-funding'
+import type { ResolvedStartingEquipmentFunding } from '../equipment/starting/resolve-starting-equipment-funding'
+import { deriveEquipmentDraftEntries } from '../equipment/inventory/derive-equipment-draft-entries'
+import { readSelectedStartingEquipmentOptionId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
 import {
   resolveStartingEquipmentOption,
   type ResolvedStartingEquipmentItem,

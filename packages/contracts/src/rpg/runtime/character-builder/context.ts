@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 
 import type { SystemRulesetId } from '../../primitives/ruleset'
-import type { ContentPlayActor } from '../campaign/content-play-actor'
+import type { ContentPlayActor } from '../content-access/content-play-actor'
 import type { CharacterClass } from '../../content/classes/class'
 import type { Equipment } from '../../content/equipment'
 import type { Feat } from '../../content/feat'
@@ -172,4 +172,14 @@ export function resolveCampaignIdFromContext(
   context: Pick<CharacterBuildContext, 'rulesScope'>,
 ): string | undefined {
   return context.rulesScope.type === 'campaign' ? context.rulesScope.campaignId : undefined
+}
+
+/** Campaign managers authoring NPCs may write character relationship edges. */
+export function canWriteCharacterRelationships(context: CharacterBuildContext): boolean {
+  return isCampaignBuildContext(context) && context.acquisition.kind === 'campaign_npc'
+}
+
+/** Connections step is available only for authorized campaign relationship authoring. */
+export function isCharacterConnectionsStepApplicable(context: CharacterBuildContext): boolean {
+  return canWriteCharacterRelationships(context)
 }

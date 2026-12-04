@@ -50,7 +50,7 @@ const COPY_DERIVATION_BASELINE = [
   '2 packages/contracts/src/rpg/content/lib/resolution/envelope/effect-sentence.ts label-getter',
   '1 packages/contracts/src/rpg/content/lib/resolution/preview/format-target-composition.ts naive-plural',
   '1 packages/contracts/src/rpg/content/spell/format-spell-metadata-core.ts label-identifier',
-  '1 packages/contracts/src/rpg/runtime/character-builder/format-choice-step-copy.ts label-member',
+  '1 packages/contracts/src/rpg/runtime/character-builder/choice-presentation/format-choice-step-copy.ts label-member',
   '2 packages/contracts/src/rpg/runtime/character-builder/messages/character-builder-messages.ts label-getter',
   '1 packages/contracts/src/rpg/vocab/damage/vocabulary.ts label-identifier',
   '1 packages/contracts/src/rpg/vocab/mechanics/saving-throw.ts naive-plural',

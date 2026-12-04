@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 
 import { grantRowIdSchema } from '../../../content/lib/grants/grant-row-id'
-import { characterValidationMessages } from '../character-messages'
+import { characterValidationMessages } from './character-messages'
 
 const GRANT_DERIVED_SELECTION_SOURCE_KINDS = [
   'speciesTrait',

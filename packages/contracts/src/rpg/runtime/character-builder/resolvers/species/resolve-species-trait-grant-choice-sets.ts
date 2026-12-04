@@ -8,7 +8,7 @@ import { resolveTraitDisplayName } from '../../../../content/lib/grants/trait-di
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
 import type { ContentTrait } from '../../../../content/lib/grants'
 import type { Species } from '../../../../content/species'
-import { isContentPlayableFor } from '../../../campaign/content-resolution-policy'
+import { isContentPlayableFor } from '../../../content-access/content-resolution-policy'
 import type { ChoiceSet, ChoiceSetOwnerKind } from '../../choice-set'
 import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'

@@ -13,23 +13,23 @@ import { characterBuilderValidationMessages } from '../messages/character-builde
 import {
   seedDraftClassPackage,
   type ClassPackageChoice,
-} from '../resolvers/equipment/class-package-choice'
-import { cloneEquipmentDraftChannel } from '../resolvers/equipment/equipment-draft-base'
+} from '../equipment/starting/class-package-choice'
+import { cloneEquipmentDraftChannel } from '../equipment/starting/equipment-draft-base'
 import {
   formatMagicItemGrantIncompleteLabel,
   magicItemGrantIncompleteIssueCode,
-} from '../resolvers/equipment/resolve-equipment-magic-item-grant-step-issues'
-import { resolveMagicItemAcquisitionState } from '../resolvers/equipment/resolve-magic-item-acquisition-state'
+} from '../equipment/step/resolve-equipment-magic-item-grant-step-issues'
+import { resolveMagicItemAcquisitionState } from '../equipment/inventory/resolve-magic-item-acquisition-state'
 import { resolveAvailableChoices } from '../resolvers/registry/resolve-choices'
 import {
   readMagicItemSelections,
   resolveMagicItemAllowanceEligibility,
   resolveMagicItemGrantProgress,
   wouldViolateDuplicatePolicy,
-} from '../resolvers/equipment/resolve-magic-item-grant-progress'
+} from '../equipment/inventory/resolve-magic-item-grant-progress'
 import { validationIssue } from '../validate/issue'
 import type { CharacterBuildValidationIssue } from '../validate/types'
-import type { MagicItemGrantSelection } from '../equipment/magic-item-selection'
+import type { MagicItemGrantSelection } from '../equipment/inventory/magic-item-selection'
 
 import {
   applyRequiredWeaponEquipmentGrants,

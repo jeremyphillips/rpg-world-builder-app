@@ -333,7 +333,7 @@ flat `lib/*.ts` files (except `ability-score-requirements.ts`, a cross-equipment
 until a dedicated home is admitted). Catalog type terms re-export from
 `rpg/primitives/content/content-type-terms.ts`. Requirement expressions live in
 `rpg/content/feat/requirement-expression.ts`; multiclass eligibility validation in
-`rpg/runtime/character-builder/multiclassing-validation.ts`. Equipment and skill
+`rpg/runtime/character-builder/progression/multiclassing-validation.ts`. Equipment and skill
 proficiency compact display lives under `rpg/content/equipment/` and
 `rpg/content/skill-proficiency/`.
 
