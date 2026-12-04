@@ -33,8 +33,9 @@ const WIRE_CODES = [
 
 const PREDICATE_CALL_EXCEPTIONS = new Set([
   'packages/contracts/src/rpg/content/lib/validation/content-resolution-policy.ts',
-  'packages/contracts/src/rpg/runtime/campaign/content-resolution-policy.ts',
-  'packages/contracts/src/rpg/runtime/campaign/content-purpose-selectors.ts',
+  'packages/contracts/src/rpg/content/lib/validation/content-resolution-policy.ts',
+  'packages/contracts/src/rpg/runtime/content-access/content-resolution-policy.ts',
+  'packages/contracts/src/rpg/runtime/content-access/content-purpose-selectors.ts',
   'packages/contracts/src/rpg/content/lib/validation/catalog-reference-issues.ts',
   'apps/dashboard/src/features/content/lib/form-options/content-form-options.ts',
   'apps/dashboard/src/features/content/lib/form-options/content-reference-catalog.lib.ts',

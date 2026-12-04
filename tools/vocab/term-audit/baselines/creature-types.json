@@ -1383,7 +1383,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Select options for species creature type — filtered to campaign-allowed character types. */",
+      "value": "/** Select options for species creature type \u2014 filtered to campaign-allowed character types. */",
       "variantForms": ["singular"]
     },
     {
@@ -1824,7 +1824,7 @@
       "column": 20,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "Choose a creature type…",
+      "value": "Choose a creature type\u2026",
       "variantForms": ["singular"]
     },
     {
@@ -1833,7 +1833,7 @@
       "column": 20,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "Choose creature types…",
+      "value": "Choose creature types\u2026",
       "variantForms": ["plural"]
     },
     {
@@ -2242,7 +2242,7 @@
       "variantForms": []
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choice-sets.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-choice-sets.ts",
       "line": 65,
       "column": 33,
       "context": "canonical_usage",
@@ -2427,7 +2427,7 @@
       "column": 20,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "Choose a creature type…",
+      "value": "Choose a creature type\u2026",
       "variantForms": ["singular"]
     },
     {
@@ -2454,7 +2454,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Campaign vocabulary — reusable option sets (creature types, damage types, …)",
+      "value": "// Campaign vocabulary \u2014 reusable option sets (creature types, damage types, \u2026)",
       "variantForms": ["plural"]
     },
     {

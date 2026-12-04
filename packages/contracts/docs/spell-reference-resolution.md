@@ -100,4 +100,4 @@ Equipment, skills, and slug-keyed content types use different reference keys. Re
 - **Phase C** — `GrantSpellReferencePresentation`; grant row header/detail/summary share one resolution pass.
 - **Phase D** — Grant-display vocabulary, monster stat block spell names, multiattack cast lines, character sheet spell cards.
 - **Phase E** — Export surface, fallow baseline, regression tests; removed `resolveSpellGrantName` / grant `spellOptions` presentation.
-- **Phase F** — Vitest paths in `spell-reference.test.ts`, grant row presentation, `spell-entry-presentation.test.ts`.
+- **Phase F** — Vitest paths in `spell-reference.test.ts`, grant row presentation, `monster/presentation/__tests__/spell-entry-presentation.test.ts`.

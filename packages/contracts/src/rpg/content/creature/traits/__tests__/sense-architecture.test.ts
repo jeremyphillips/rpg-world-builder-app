@@ -10,7 +10,7 @@ import {
   indexCharacterBuildCatalog,
   type CharacterBuildCatalog,
 } from '../../../../runtime/character-builder/context'
-import { proficiencyTestCatalog } from '../../../../runtime/character-builder/proficiency-test-fixtures'
+import { proficiencyTestCatalog } from '../../../../runtime/character-builder/__tests__/fixtures/proficiency-test-fixtures'
 import { unlockedGrantChoiceSets } from '../../../../runtime/character-builder/resolvers/grants/unlocked-grant-choice-sets'
 import { resolveMechanicalGrantsFromContent } from '../../../../runtime/creature/grants/mechanical-grants'
 import { createMonsterDraftInputSchema, createMonsterInputSchema } from '../../../monster'

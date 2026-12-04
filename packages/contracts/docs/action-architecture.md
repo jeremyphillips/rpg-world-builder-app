@@ -17,7 +17,7 @@ Pattern-level SRD inventory (natural forms, Pounce, Swallow, legendary saves) â†
 | Monster actions | `rpg/content/monster/action/`   | Kind union, section eligibility, `dcSource`, multiattack steps, `action-reference`, reaction `parry`, bonus `leap`, `teleport`, and `take-actions`, optional `familyId` / `recognizedPresetId`, and natural `form` |
 | Stat block      | `rpg/runtime/monster/`          | Attack lines, save, multiattack, action reference, parry, leap, teleport, and take-actions sentences                                                                                                               |
 
-Save DC is `abilitySaveDc` in `rpg/runtime/creature/spell-dc.ts` (8 + proficiency
+Save DC is `abilitySaveDc` in `rpg/runtime/creature/ability/spell-dc.ts` (8 + proficiency
 bonus + ability modifier). Area sentences for stat blocks use
 `formatAreaGeometry(area, 'stat-block')`.
 

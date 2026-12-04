@@ -105,11 +105,12 @@ flowchart BT
 | Campaign-specific max-level override / resolved level cap (policy)                        | `rpg/campaign/`                        | Campaign rules and patches — **consumes** Level primitives from `rpg/primitives/level/`                                                               |
 | Vocabulary disable/result availability                                                    | `rpg/vocab/`                           | `vocab/vocabulary-disable-availability.ts`                                                                                                            |
 | Equipment family URL path segments                                                        | `rpg/vocab/equipment/`                 | `vocab/equipment/family-path.ts`                                                                                                                      |
-| Creature-like runtime primitives (PC, NPC, monster)                                       | `rpg/runtime/creature/`                | `languages.ts`, `equipment.ts`, `spellcasting.ts` — see [runtime-resolution-boundaries.md](runtime-resolution-boundaries.md)                          |
+| Creature-like runtime primitives (PC, NPC, monster)                                       | `rpg/runtime/creature/`                | Family modules (`ability/`, `equipment/`, `proficiency/`, …) — see [runtime-resolution-boundaries.md](runtime-resolution-boundaries.md)               |
 | A stored character sheet or builder runtime contract                                      | `rpg/runtime/`                         | `rpg/runtime/character/sheet.ts` — see [runtime-resolution-boundaries.md](runtime-resolution-boundaries.md)                                           |
 | Campaign-scoped character relationship edges (envelope, kind registry, draft, projection) | `rpg/runtime/character-relationships/` | `relationship.ts`, `definitions.ts`, `draft.ts`, `projection.ts`, `commands.ts` — vocabulary in `rpg/vocab/character-relationship/`                   |
 | Character narrative generator contracts (tokens, fragments, facts, composition plan)      | `character-narrative/`                 | `vocabulary.ts`, `relationship-facts.ts`, `schemas.ts` — import via `@rpg/contracts/character-narrative`                                              |
-| Composed campaign-character wire DTOs (not campaign rules)                                | `rpg/runtime/campaign/`                | `npc-dtos.ts`, `pc-list-item-dto.ts`, `party-pc-list-item-dto.ts`                                                                                     |
+| Composed campaign-character wire DTOs (not campaign rules)                                | `rpg/runtime/campaign-character/`      | `npc-dtos.ts`, `pc-list-item-dto.ts`, `party-pc-list-item-dto.ts`                                                                                     |
+| Campaign content resolution, play-actor scope, discovery                                  | `rpg/runtime/content-access/`          | `content-resolution-policy.ts`, `content-play-actor.ts`, `content-viewer-discovery.ts`                                                                |
 | Campaign eligibility resolver orchestration                                               | `rpg/runtime/campaign-eligibility/`    | `resolve-character-campaign-eligibility.ts`                                                                                                           |
 | RPG character list-card view models                                                       | `rpg/runtime/character/`               | `character-card-dtos.ts`                                                                                                                              |
 | Campaign content viewer authorization model                                               | `rpg/campaign/`                        | `campaign-content-viewer.ts`                                                                                                                          |
@@ -414,6 +415,14 @@ layers consume them — use the appropriate `rpg/primitives/` or layer module in
 Serializable character-builder identifiers and transport-safe shapes shared
 across feature boundaries. Orchestration, validation functions, and draft
 mutation live in `rpg/runtime/character-builder/`.
+
+**Runtime verification layout:** under `rpg/runtime/`, every `*.test.ts` lives in
+owner-local `__tests__/` beside its production module (not colocated at the same
+depth). Cross-cutting character-builder fixtures live in
+`character-builder/__tests__/fixtures/`. Monster breath and multiattack fixtures
+live in `monster/__tests__/fixtures/`. Cross-boundary regressions sit at the
+boundary they verify (for example play-actor builder matrix tests under
+`character-builder/__tests__/`).
 
 **Ownership:**
 

@@ -8,16 +8,16 @@ Related: [magic-properties.md](./magic-properties.md) (stacks and editor), [runt
 
 ## Terminology
 
-| Term                   | Meaning                                                                                                                                   |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Catalog equipment**  | A row in the campaign equipment catalog (`Equipment`), keyed by `equipmentId`.                                                            |
-| **Equipment instance** | A persisted inventory row (`EquipmentInstance`): `equipmentId`, `quantity`, optional `equipped`, optional customization fields.           |
-| **Stack**              | One instance row representing one or more **identically configured** copies (`quantity`).                                                 |
-| **Plain stack**        | Instance with no configuration — SSOT: `isPlainEquipmentEntry` in [`equipment-stack.ts`](../src/rpg/runtime/creature/equipment-stack.ts). |
-| **Configured stack**   | Any instance where `!isPlainEquipmentEntry` (custom text, `magical`, magic properties, adjustments, modifiers).                           |
-| **Loadout**            | The set of owned instance rows plus which stacks are marked equipped for authoring/display.                                               |
-| **Ownership**          | Which instance rows exist and their quantities (inventory).                                                                               |
-| **Activation**         | Which owned copies are treated as equipped for today’s boolean semantics — **not** full slot assignment.                                  |
+| Term                   | Meaning                                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Catalog equipment**  | A row in the campaign equipment catalog (`Equipment`), keyed by `equipmentId`.                                                                      |
+| **Equipment instance** | A persisted inventory row (`EquipmentInstance`): `equipmentId`, `quantity`, optional `equipped`, optional customization fields.                     |
+| **Stack**              | One instance row representing one or more **identically configured** copies (`quantity`).                                                           |
+| **Plain stack**        | Instance with no configuration — SSOT: `isPlainEquipmentEntry` in [`equipment-stack.ts`](../src/rpg/runtime/creature/equipment/equipment-stack.ts). |
+| **Configured stack**   | Any instance where `!isPlainEquipmentEntry` (custom text, `magical`, magic properties, adjustments, modifiers).                                     |
+| **Loadout**            | The set of owned instance rows plus which stacks are marked equipped for authoring/display.                                                         |
+| **Ownership**          | Which instance rows exist and their quantities (inventory).                                                                                         |
+| **Activation**         | Which owned copies are treated as equipped for today’s boolean semantics — **not** full slot assignment.                                            |
 
 **UI label `Unmodified`:** Shown on a **plain** stack when another **configured** stack shares the same catalog `equipmentId`. Not the same as API `ContentCreationMode: 'ordinary'` (non-duplicate content create — see [resolve-content-creation-defaults.ts](../../apps/api/src/features/content/lib/resolve-content-creation-defaults.ts)).
 
@@ -37,7 +37,7 @@ Related: [magic-properties.md](./magic-properties.md) (stacks and editor), [runt
 
 ### Plain vs configured classification
 
-**SSOT:** [`isPlainEquipmentEntry`](../src/rpg/runtime/creature/equipment-stack.ts) / [`equipment-stack.test.ts`](../src/rpg/runtime/creature/equipment-stack.test.ts).
+**SSOT:** [`isPlainEquipmentEntry`](../src/rpg/runtime/creature/equipment/equipment-stack.ts) / [`equipment-stack.test.ts`](../src/rpg/runtime/creature/equipment/__tests__/equipment-stack.test.ts).
 
 - Plain: no custom text, not `magical`, no magic properties, adjustments, or modifiers.
 - Cosmetic-only (`customName` / `customDescription`) → **configured**, not plain.
@@ -48,7 +48,7 @@ Dashboard [`equipmentEntryHasMeaningfulCustomization`](../../apps/dashboard/src/
 
 | Behavior                                              | Owner                                                                                                                                                                                 |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Canonical plain stack for picker/stepper              | `findCanonicalPlainEntry` — prefers equipped plain stack ([`equipment-stack.ts`](../src/rpg/runtime/creature/equipment-stack.ts))                                                     |
+| Canonical plain stack for picker/stepper              | `findCanonicalPlainEntry` — prefers equipped plain stack ([`equipment-stack.ts`](../src/rpg/runtime/creature/equipment/equipment-stack.ts))                                           |
 | Stack quantity summaries                              | `summarizeEquipmentStacks`                                                                                                                                                            |
 | Split one copy when customizing qty > 1               | `splitEquipmentEntry` + [`commitEquipmentEditorSession`](../../apps/dashboard/src/features/content/equipment/lib/instance-editor/commit-equipment-editor-session.ts) (`scope: 'one'`) |
 | Loadout picker plain-stack increments                 | [`monster-equipment-loadout.lib.ts`](../../apps/dashboard/src/features/content/monsters/lib/equipment/loadout/monster-equipment-loadout.lib.ts)                                       |
@@ -74,7 +74,7 @@ Character detail **action rows** use the same row summary path via `resolveChara
 
 | Piece                                        | Location                                                                                                                                                                                                                 |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Inventory context (O(n), same `equipmentId`) | `buildEquipmentInventoryUnmodifiedContext` — [`equipment-inventory-unmodified-context.ts`](../src/rpg/runtime/creature/equipment-inventory-unmodified-context.ts)                                                        |
+| Inventory context (O(n), same `equipmentId`) | `buildEquipmentInventoryUnmodifiedContext` — [`equipment-inventory-unmodified-context.ts`](../src/rpg/runtime/creature/equipment/equipment-inventory-unmodified-context.ts)                                              |
 | Per-row boolean                              | `shouldShowUnmodifiedEquipmentQualifier`                                                                                                                                                                                 |
 | Leading segment merge                        | `buildCreatureEquipmentRowSupportingMetadata` — [`resolve-creature-equipment-row-projection.lib.ts`](../../apps/dashboard/src/features/content/equipment/lib/inventory/resolve-creature-equipment-row-projection.lib.ts) |
 | **Consumer (today)**                         | Monster equipment panel only                                                                                                                                                                                             |
@@ -146,8 +146,8 @@ When assignment mechanics land, expect touch points:
 
 ## Test anchors
 
-- [`equipment-stack.test.ts`](../src/rpg/runtime/creature/equipment-stack.test.ts)
-- [`equipment-inventory-unmodified-context.test.ts`](../src/rpg/runtime/creature/equipment-inventory-unmodified-context.test.ts)
-- [`resolve-equipment-row-summary.test.ts`](../src/rpg/runtime/creature/resolve-equipment-row-summary.test.ts)
+- [`equipment-stack.test.ts`](../src/rpg/runtime/creature/equipment/__tests__/equipment-stack.test.ts)
+- [`equipment-inventory-unmodified-context.test.ts`](../src/rpg/runtime/creature/equipment/__tests__/equipment-inventory-unmodified-context.test.ts)
+- [`resolve-equipment-row-summary.test.ts`](../src/rpg/runtime/creature/combat/__tests__/resolve-equipment-row-summary.test.ts)
 - [`equipment-panel.test.tsx`](../../apps/dashboard/src/features/content/monsters/components/form/equipment/equipment-panel.test.tsx)
 - [`monster-equipment-loadout.lib.test.ts`](../../apps/dashboard/src/features/content/monsters/lib/equipment/loadout/__tests__/monster-equipment-loadout.lib.test.ts)

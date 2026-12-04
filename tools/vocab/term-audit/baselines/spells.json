@@ -325,7 +325,7 @@
       "column": 3,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n   * A one-off entity label registered by the active detail page via\n   * `useSetBreadcrumbLabel`. Covers class name, spell name, etc. — anything\n   * that isn't derivable from URL params alone.\n   */",
+      "value": "/**\n   * A one-off entity label registered by the active detail page via\n   * `useSetBreadcrumbLabel`. Covers class name, spell name, etc. \u2014 anything\n   * that isn't derivable from URL params alone.\n   */",
       "variantForms": ["singular"]
     },
     {
@@ -883,7 +883,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Lower sheet tabs — spells, equipment, features and traits, narrative. */",
+      "value": "/** Lower sheet tabs \u2014 spells, equipment, features and traits, narrative. */",
       "variantForms": ["plural"]
     },
     {
@@ -1181,7 +1181,7 @@
       "column": 7,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "Wizard spells · 1st level",
+      "value": "Wizard spells \u00b7 1st level",
       "variantForms": ["plural"]
     },
     {
@@ -1523,7 +1523,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Spellcasting facts for the Spells step — profile counts plus preview-derived DC/attack/slots. */",
+      "value": "/** Spellcasting facts for the Spells step \u2014 profile counts plus preview-derived DC/attack/slots. */",
       "variantForms": ["derived_collection_label"]
     },
     {
@@ -2147,7 +2147,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Character sheet catalog cards — resolved/missing view models for equipment and spells.\n *\n * Growth direction:\n * - Add new catalog-backed detail tabs by defining a `CharacterSheetCatalogCard<…>` alias\n *   with a domain-specific entity key (`equipment`, `spell`, …) and extra fields.\n * - Register unavailable copy in `CHARACTER_SHEET_CATALOG_UNAVAILABLE_MESSAGES` before wiring\n *   a `to*CatalogHeaderModel` mapper.\n * - Keep domain-specific builders, metadata mappers, and filter dimensions in per-content\n *   modules; only lift logic here when a second consumer needs the same primitive.\n *\n * Watch for:\n * - Occurrence identity: equipment rows need stable `id` values across duplicate references\n *   (see `resolveEquipmentOccurrenceId`); spells currently key on `spellId` or index fallback.\n * - Missing cards still carry the character `entry` so editors can repair broken references.\n * - Structured filters should exclude `status: 'missing'` cards (they lack catalog metadata).\n * - Header mappers own presentation-only fields; card types own sheet/builder data.\n */",
+      "value": "/**\n * Character sheet catalog cards \u2014 resolved/missing view models for equipment and spells.\n *\n * Growth direction:\n * - Add new catalog-backed detail tabs by defining a `CharacterSheetCatalogCard<\u2026>` alias\n *   with a domain-specific entity key (`equipment`, `spell`, \u2026) and extra fields.\n * - Register unavailable copy in `CHARACTER_SHEET_CATALOG_UNAVAILABLE_MESSAGES` before wiring\n *   a `to*CatalogHeaderModel` mapper.\n * - Keep domain-specific builders, metadata mappers, and filter dimensions in per-content\n *   modules; only lift logic here when a second consumer needs the same primitive.\n *\n * Watch for:\n * - Occurrence identity: equipment rows need stable `id` values across duplicate references\n *   (see `resolveEquipmentOccurrenceId`); spells currently key on `spellId` or index fallback.\n * - Missing cards still carry the character `entry` so editors can repair broken references.\n * - Structured filters should exclude `status: 'missing'` cards (they lack catalog metadata).\n * - Header mappers own presentation-only fields; card types own sheet/builder data.\n */",
       "variantForms": ["plural", "singular"]
     },
     {
@@ -2291,7 +2291,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * \"Selection full\" complements proficiencies when the drawer is in Manage mode.\n * Hide for spells/cantrips — Manage remains the primary swap action there.\n */",
+      "value": "/**\n * \"Selection full\" complements proficiencies when the drawer is in Manage mode.\n * Hide for spells/cantrips \u2014 Manage remains the primary swap action there.\n */",
       "variantForms": ["plural"]
     },
     {
@@ -3372,7 +3372,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Collection availability caption — e.g. \"Spells available in this campaign\". */",
+      "value": "/** Collection availability caption \u2014 e.g. \"Spells available in this campaign\". */",
       "variantForms": ["derived_collection_label"]
     },
     {
@@ -3390,7 +3390,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Rich-text internal link overview row title — e.g. \"Spell Overview\". */",
+      "value": "/** Rich-text internal link overview row title \u2014 e.g. \"Spell Overview\". */",
       "variantForms": ["label"]
     },
     {
@@ -3525,7 +3525,7 @@
       "column": 3,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n   * Classes with a `spellcasting` block on the campaign-resolved catalog. Used by\n   * the spell form class combobox. On edit, stale selected slugs that no longer\n   * qualify are not merged here — see spells feature README (orphan union gap).\n   */",
+      "value": "/**\n   * Classes with a `spellcasting` block on the campaign-resolved catalog. Used by\n   * the spell form class combobox. On edit, stale selected slugs that no longer\n   * qualify are not merged here \u2014 see spells feature README (orphan union gap).\n   */",
       "variantForms": ["plural", "singular"]
     },
     {
@@ -3714,7 +3714,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Context passed to `buildFields` / `buildTabs`. Carries campaign-scoped catalog\n * options for combobox fields (weapons, equipment, spells, tools, magic-item base equipment).\n * valid in drift tests — combobox fields should fall back to `ctx.options?.weapons ?? []`.\n */",
+      "value": "/**\n * Context passed to `buildFields` / `buildTabs`. Carries campaign-scoped catalog\n * options for combobox fields (weapons, equipment, spells, tools, magic-item base equipment).\n * valid in drift tests \u2014 combobox fields should fall back to `ctx.options?.weapons ?? []`.\n */",
       "variantForms": ["plural"]
     },
     {
@@ -3777,7 +3777,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Grouped scalar number + `ft.` label — walk speed, weapon range, spell distance, etc. */",
+      "value": "/** Grouped scalar number + `ft.` label \u2014 walk speed, weapon range, spell distance, etc. */",
       "variantForms": ["singular"]
     },
     {
@@ -4309,7 +4309,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Searchable damage-type select — physical (weapons) or campaign vocabulary (spells). */",
+      "value": "/** Searchable damage-type select \u2014 physical (weapons) or campaign vocabulary (spells). */",
       "variantForms": ["plural"]
     },
     {
@@ -4444,7 +4444,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Compact grant summary display — translates `grantGroups` into inline and\n * grouped-by-level summaries for builder sheets, cards, and detail surfaces.\n *\n * Contracts authoring prose (`formatSenseGrantSentence`, `formatSpellsGrantSentence`, …)\n * is too verbose for compact UI; this module owns short labels. A grant kind without\n * a compact renderer here is not a model gap — only display work pending per the\n * support matrix below.\n *\n * Traversal: always use `resolveGrantGroupsFromContent` and\n * `getGrantGroupEffectiveUnlock` from `@rpg/contracts` (groups without `unlock` are\n * the default group at `parentLevel`, typically 1 for species/heritage).\n *\n * ## Ad hoc replacement inventory\n *\n * Sites that format grants outside this module — replace incrementally, not all at once.\n *\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` — `collectSenses`:\n *   sense stat row → sense summary items (Phase 4, pending)\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` —\n *   `mapHeritageOptionToDetailItem`: grant summary lines via this helper (Phase 2, done)\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` — card\n *   `summaryItems`: trait names only → `formatGrantSummaryInline` (Phase 4, pending)\n * - `packages/contracts/src/rpg/content/lib/trait-display.ts` — `deriveGrantGroupDisplay`:\n *   partial grant → prose HTML; eventually delegate compact labels (Phase 4+, pending)\n * - `apps/dashboard/src/features/content/classes/lib/class-display.ts` —\n *   `mapFeatureToDetailItem`: prose only → grouped grant summaries (Phase 4, pending)\n * - `apps/dashboard/src/features/content/classes/lib/class-display.ts` — proficiencies:\n *   parallel category formatters (out of grant-summary scope)\n * - `apps/dashboard/src/features/content/lib/forms/grants/grant-form-fields.ts`:\n *   per-type authoring row headers; spells has title but no row summary (Phase 4, optional)\n * - `packages/contracts/src/rpg/runtime/character-builder/resolvers/species/resolve-species-heritage-choice-sets.ts`:\n *   option label = trait name only → inline grant summary on picker cards (Phase 4, pending)\n * - `apps/dashboard/src/features/character/lib/builder-species-option-display.lib.ts`:\n *   maps `summaryLines`, omits `body` when grants exist (Phase 2, done)\n *\n * Related shared grant layer (not replacement targets): `grant-form-*` authoring,\n * `collect-sourced-grants.ts` runtime assembly, `GrantGroupSource` in contracts.\n *\n * ## Compact renderer support matrix\n *\n * | Grant kind | Model | Renderer | Notes |\n * |------------|-------|----------|-------|\n * | `sense` | yes | yes | e.g. `Darkvision 120 ft` |\n * | `spells` | yes | yes | e.g. `Dancing Lights cantrip` |\n * | `movement` | yes | yes | e.g. `Walk speed +5 ft` |\n * | `damageType` | yes | yes | e.g. `Acid damage type` |\n * | `resistances` | yes | yes | e.g. `Acid resistance` |\n * | `languages` | yes | yes | e.g. `Common language`, `Common, Elvish languages` |\n * | `skillProficiency` | yes | yes | e.g. `Athletics proficiency` |\n * | `toolProficiency` | yes | yes | e.g. `Thieves' Tools proficiency` |\n * | `weaponProficiency` | yes | yes | e.g. `Simple weapons proficiency` |\n * | `armorTraining` | yes | yes | e.g. `Light armor training` |\n * | `equipment` | yes | yes | name only; services use `{Name} service` / `{A}, {B} services` |\n * | `featChoice` | yes | no | follow-up |\n * | unrecognized kind | — | fallback | `Additional benefit` when sole unsummarized item |\n *\n * Terminology:\n * - **Unrecognized** — `ContentGrant` kind not in schema / unknown at runtime (`kind: 'unrecognized'`).\n * - **Not rendered yet** — known valid kind recognized by `KNOWN_CONTENT_GRANT_KINDS` but no compact\n *   label builder yet (`kind: 'notRenderedYet'`). Formatters collapse these to `N more benefit(s)`.\n */",
+      "value": "/**\n * Compact grant summary display \u2014 translates `grantGroups` into inline and\n * grouped-by-level summaries for builder sheets, cards, and detail surfaces.\n *\n * Contracts authoring prose (`formatSenseGrantSentence`, `formatSpellsGrantSentence`, \u2026)\n * is too verbose for compact UI; this module owns short labels. A grant kind without\n * a compact renderer here is not a model gap \u2014 only display work pending per the\n * support matrix below.\n *\n * Traversal: always use `resolveGrantGroupsFromContent` and\n * `getGrantGroupEffectiveUnlock` from `@rpg/contracts` (groups without `unlock` are\n * the default group at `parentLevel`, typically 1 for species/heritage).\n *\n * ## Ad hoc replacement inventory\n *\n * Sites that format grants outside this module \u2014 replace incrementally, not all at once.\n *\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` \u2014 `collectSenses`:\n *   sense stat row \u2192 sense summary items (Phase 4, pending)\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` \u2014\n *   `mapHeritageOptionToDetailItem`: grant summary lines via this helper (Phase 2, done)\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` \u2014 card\n *   `summaryItems`: trait names only \u2192 `formatGrantSummaryInline` (Phase 4, pending)\n * - `packages/contracts/src/rpg/content/lib/trait-display.ts` \u2014 `deriveGrantGroupDisplay`:\n *   partial grant \u2192 prose HTML; eventually delegate compact labels (Phase 4+, pending)\n * - `apps/dashboard/src/features/content/classes/lib/class-display.ts` \u2014\n *   `mapFeatureToDetailItem`: prose only \u2192 grouped grant summaries (Phase 4, pending)\n * - `apps/dashboard/src/features/content/classes/lib/class-display.ts` \u2014 proficiencies:\n *   parallel category formatters (out of grant-summary scope)\n * - `apps/dashboard/src/features/content/lib/forms/grants/grant-form-fields.ts`:\n *   per-type authoring row headers; spells has title but no row summary (Phase 4, optional)\n * - `packages/contracts/src/rpg/runtime/character-builder/resolvers/species/resolve-species-heritage-choice-sets.ts`:\n *   option label = trait name only \u2192 inline grant summary on picker cards (Phase 4, pending)\n * - `apps/dashboard/src/features/character/lib/builder-species-option-display.lib.ts`:\n *   maps `summaryLines`, omits `body` when grants exist (Phase 2, done)\n *\n * Related shared grant layer (not replacement targets): `grant-form-*` authoring,\n * `collect-sourced-grants.ts` runtime assembly, `GrantGroupSource` in contracts.\n *\n * ## Compact renderer support matrix\n *\n * | Grant kind | Model | Renderer | Notes |\n * |------------|-------|----------|-------|\n * | `sense` | yes | yes | e.g. `Darkvision 120 ft` |\n * | `spells` | yes | yes | e.g. `Dancing Lights cantrip` |\n * | `movement` | yes | yes | e.g. `Walk speed +5 ft` |\n * | `damageType` | yes | yes | e.g. `Acid damage type` |\n * | `resistances` | yes | yes | e.g. `Acid resistance` |\n * | `languages` | yes | yes | e.g. `Common language`, `Common, Elvish languages` |\n * | `skillProficiency` | yes | yes | e.g. `Athletics proficiency` |\n * | `toolProficiency` | yes | yes | e.g. `Thieves' Tools proficiency` |\n * | `weaponProficiency` | yes | yes | e.g. `Simple weapons proficiency` |\n * | `armorTraining` | yes | yes | e.g. `Light armor training` |\n * | `equipment` | yes | yes | name only; services use `{Name} service` / `{A}, {B} services` |\n * | `featChoice` | yes | no | follow-up |\n * | unrecognized kind | \u2014 | fallback | `Additional benefit` when sole unsummarized item |\n *\n * Terminology:\n * - **Unrecognized** \u2014 `ContentGrant` kind not in schema / unknown at runtime (`kind: 'unrecognized'`).\n * - **Not rendered yet** \u2014 known valid kind recognized by `KNOWN_CONTENT_GRANT_KINDS` but no compact\n *   label builder yet (`kind: 'notRenderedYet'`). Formatters collapse these to `N more benefit(s)`.\n */",
       "variantForms": ["plural"]
     },
     {
@@ -6210,7 +6210,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Pass to `<Form valueSyncs={…}>` on spell create/edit routes. */",
+      "value": "/** Pass to `<Form valueSyncs={\u2026}>` on spell create/edit routes. */",
       "variantForms": ["singular"]
     },
     {
@@ -6570,7 +6570,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Sub-components (markup only — labels and formatting live in spell-display)",
+      "value": "// Sub-components (markup only \u2014 labels and formatting live in spell-display)",
       "variantForms": ["singular"]
     },
     {
@@ -7587,7 +7587,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** System spell slugs for a ruleset — used by the homebrew slug guard. */",
+      "value": "/** System spell slugs for a ruleset \u2014 used by the homebrew slug guard. */",
       "variantForms": ["singular"]
     },
     {
@@ -8055,7 +8055,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Spell modeling audit — operational inventory from seed `modeling` metadata.\n *\n * Replaces ad-hoc coverage inventories and slug maps. Reports effective status,\n * review state, blockers, gaps, and consistency violations for CI and generated docs.\n */",
+      "value": "/**\n * Spell modeling audit \u2014 operational inventory from seed `modeling` metadata.\n *\n * Replaces ad-hoc coverage inventories and slug maps. Reports effective status,\n * review state, blockers, gaps, and consistency violations for CI and generated docs.\n */",
       "variantForms": ["label"]
     },
     {
@@ -8154,7 +8154,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Human-reviewed spell modeling manifest for SRD 5.2.1 catalog seeds.\n *\n * Source of truth for `modeling` metadata on seed JSON — apply via\n * `packages/catalog/scripts/apply-spell-modeling-metadata.mjs`.\n *\n * Promotion rules:\n * - Resolution seeds with editor round-trip support → `meaningful-partial` (+ gaps when prose riders remain)\n * - Spells with complete declared resolution scope → `mechanics-ready` (+ residual gaps when automation limits remain)\n * - Prose-only spells → `blocker` (+ residual `gaps` when applicable)\n */",
+      "value": "/**\n * Human-reviewed spell modeling manifest for SRD 5.2.1 catalog seeds.\n *\n * Source of truth for `modeling` metadata on seed JSON \u2014 apply via\n * `packages/catalog/scripts/apply-spell-modeling-metadata.mjs`.\n *\n * Promotion rules:\n * - Resolution seeds with editor round-trip support \u2192 `meaningful-partial` (+ gaps when prose riders remain)\n * - Spells with complete declared resolution scope \u2192 `mechanics-ready` (+ residual gaps when automation limits remain)\n * - Prose-only spells \u2192 `blocker` (+ residual `gaps` when applicable)\n */",
       "variantForms": ["derived_collection_label", "plural", "singular"]
     },
     {
@@ -8172,7 +8172,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Editor-eligible resolution spells — form round-trip verified in dashboard tests. */",
+      "value": "/** Editor-eligible resolution spells \u2014 form round-trip verified in dashboard tests. */",
       "variantForms": ["plural"]
     },
     {
@@ -8181,7 +8181,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Prose-only spells — blocked from editor promotion until blocker capability ships. */",
+      "value": "/** Prose-only spells \u2014 blocked from editor promotion until blocker capability ships. */",
       "variantForms": ["plural"]
     },
     {
@@ -8451,7 +8451,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Resolution seed manifest for SRD 5.2.1 catalog spells.\n *\n * Declares which slugs receive a `spell.resolution` envelope on the read model and\n * how that envelope is produced. Materialize into `level-*.json` via\n * `packages/catalog/scripts/apply-spell-seed-resolution.mjs`.\n *\n * Each manifest row is one of:\n * - `full` — hand-authored `SpellResolution` (contract fixtures)\n * - `derived` — built by `deriveResolutionFromSpell()` from derivation snapshots plus overrides\n * - `defer` — intentionally no resolution yet; documented defer reason codes below\n */",
+      "value": "/**\n * Resolution seed manifest for SRD 5.2.1 catalog spells.\n *\n * Declares which slugs receive a `spell.resolution` envelope on the read model and\n * how that envelope is produced. Materialize into `level-*.json` via\n * `packages/catalog/scripts/apply-spell-seed-resolution.mjs`.\n *\n * Each manifest row is one of:\n * - `full` \u2014 hand-authored `SpellResolution` (contract fixtures)\n * - `derived` \u2014 built by `deriveResolutionFromSpell()` from derivation snapshots plus overrides\n * - `defer` \u2014 intentionally no resolution yet; documented defer reason codes below\n */",
       "variantForms": ["plural", "singular"]
     },
     {
@@ -8478,7 +8478,7 @@
       "column": 3,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Tier C — multi-damage spells",
+      "value": "// Tier C \u2014 multi-damage spells",
       "variantForms": ["plural"]
     },
     {
@@ -8523,7 +8523,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell schools — open vocabulary set",
+      "value": "// Spell schools \u2014 open vocabulary set",
       "variantForms": ["label"]
     },
     {
@@ -8748,7 +8748,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// D&D Beyond spell names → local catalog spell slug/id.",
+      "value": "// D&D Beyond spell names \u2192 local catalog spell slug/id.",
       "variantForms": ["singular"]
     },
     {
@@ -8811,7 +8811,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell slot tables — one row per character level.",
+      "value": "// Spell slot tables \u2014 one row per character level.",
       "variantForms": ["label"]
     },
     {
@@ -8820,7 +8820,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Pact Magic progression (Warlock).\n * All slots are at the highest unlocked spell level; zeros render as \"—\".\n * L21–L30 repeat L20 pact slot row.\n */",
+      "value": "/**\n * Pact Magic progression (Warlock).\n * All slots are at the highest unlocked spell level; zeros render as \"\u2014\".\n * L21\u2013L30 repeat L20 pact slot row.\n */",
       "variantForms": ["singular"]
     },
     {
@@ -9010,7 +9010,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Shared editable base for every content type body. Each content type's body\n * schema extends this so that fields like `imageKey` are uniformly available\n * across classes, spells, monsters, etc. without being part of the ownership\n * envelope (`contentMetaSchema`).\n *\n * Add new cross-type body fields here — they propagate automatically to every\n * content type's patch schema via `<typeBodySchema>.partial()`.\n */",
+      "value": "/**\n * Shared editable base for every content type body. Each content type's body\n * schema extends this so that fields like `imageKey` are uniformly available\n * across classes, spells, monsters, etc. without being part of the ownership\n * envelope (`contentMetaSchema`).\n *\n * Add new cross-type body fields here \u2014 they propagate automatically to every\n * content type's patch schema via `<typeBodySchema>.partial()`.\n */",
       "variantForms": ["plural"]
     },
     {
@@ -9100,7 +9100,7 @@
       "column": 10,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "contentGrantSchema — spells",
+      "value": "contentGrantSchema \u2014 spells",
       "variantForms": ["plural"]
     },
     {
@@ -9298,7 +9298,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Spells granted by a trait or feature at a given unlock level.\n *\n * - `availability` — always on the prepared list; cast with normal slots.\n * - `casting` — slotless casting via `frequency` (species lineage pattern).\n */",
+      "value": "/**\n * Spells granted by a trait or feature at a given unlock level.\n *\n * - `availability` \u2014 always on the prepared list; cast with normal slots.\n * - `casting` \u2014 slotless casting via `frequency` (species lineage pattern).\n */",
       "variantForms": ["derived_collection_label"]
     },
     {
@@ -9586,7 +9586,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell level — 0 (cantrip) through 9. Distinct from `spellLevelSchema` in",
+      "value": "// Spell level \u2014 0 (cantrip) through 9. Distinct from `spellLevelSchema` in",
       "variantForms": ["label"]
     },
     {
@@ -9595,7 +9595,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell — prose-first catalog content. Structured fields are reference metadata",
+      "value": "// Spell \u2014 prose-first catalog content. Structured fields are reference metadata",
       "variantForms": ["label"]
     },
     {
@@ -9613,7 +9613,7 @@
       "column": 3,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Rich-text HTML (TipTap). Upcast body prose — no \"Using a Higher-Level Spell Slot\" heading. */",
+      "value": "/** Rich-text HTML (TipTap). Upcast body prose \u2014 no \"Using a Higher-Level Spell Slot\" heading. */",
       "variantForms": ["label"]
     },
     {
@@ -9685,7 +9685,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell atomic effects — spell-owned union; not a global mechanics union.",
+      "value": "// Spell atomic effects \u2014 spell-owned union; not a global mechanics union.",
       "variantForms": ["label", "singular"]
     },
     {
@@ -9712,7 +9712,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell level — closed 1–9 range for slot columns and spell metadata.",
+      "value": "// Spell level \u2014 closed 1\u20139 range for slot columns and spell metadata.",
       "variantForms": ["label", "singular"]
     },
     {
@@ -9721,7 +9721,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Returns the ordinal label for a spell level (1 → \"1st\", 2 → \"2nd\", …). */",
+      "value": "/** Returns the ordinal label for a spell level (1 \u2192 \"1st\", 2 \u2192 \"2nd\", \u2026). */",
       "variantForms": ["singular"]
     },
     {
@@ -9775,7 +9775,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Spell-domain modeling capability IDs — extensible without touching primitive schema. */",
+      "value": "/** Spell-domain modeling capability IDs \u2014 extensible without touching primitive schema. */",
       "variantForms": ["label"]
     },
     {
@@ -9829,7 +9829,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Unified spell modeling gap vocabulary — domain-neutral codes plus spell-resolution codes. */",
+      "value": "/** Unified spell modeling gap vocabulary \u2014 domain-neutral codes plus spell-resolution codes. */",
       "variantForms": ["singular"]
     },
     {
@@ -9847,7 +9847,7 @@
       "column": 5,
       "context": "sentence",
       "disposition": "contextual",
-      "value": "Weapon attack modified by spell or feature — alternate ability, damage replacement, or riders.",
+      "value": "Weapon attack modified by spell or feature \u2014 alternate ability, damage replacement, or riders.",
       "variantForms": ["singular"]
     },
     {
@@ -10009,7 +10009,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Catalog migration helper — infers point selection from spell metadata.\n * Not used by preview formatters (resolution fields are authoritative).\n */",
+      "value": "/**\n * Catalog migration helper \u2014 infers point selection from spell metadata.\n * Not used by preview formatters (resolution fields are authoritative).\n */",
       "variantForms": ["singular"]
     },
     {
@@ -10162,7 +10162,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell resolution progression — nested on resolution; models scaling of",
+      "value": "// Spell resolution progression \u2014 nested on resolution; models scaling of",
       "variantForms": ["label"]
     },
     {
@@ -10189,7 +10189,7 @@
       "column": 11,
       "context": "message",
       "disposition": "contextual",
-      "value": "Spell-slot-level progression is only allowed on leveled spells (level 1–9).",
+      "value": "Spell-slot-level progression is only allowed on leveled spells (level 1\u20139).",
       "variantForms": ["label", "plural"]
     },
     {
@@ -10270,7 +10270,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * @todo Enum/vocab follow-up — migrate spell resolution closed sets (attack types,\n *   target kinds, selection modes, outcome results, application amounts, etc.)\n *   to `rpg/vocab` using the closed-set ownership rule. See\n *   `packages/contracts/docs/enum-inventory.md` (defer section).\n */",
+      "value": "/**\n * @todo Enum/vocab follow-up \u2014 migrate spell resolution closed sets (attack types,\n *   target kinds, selection modes, outcome results, application amounts, etc.)\n *   to `rpg/vocab` using the closed-set ownership rule. See\n *   `packages/contracts/docs/enum-inventory.md` (defer section).\n */",
       "variantForms": ["singular"]
     },
     {
@@ -10279,7 +10279,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell resolution — contextual envelope for targets (with proximity), method,",
+      "value": "// Spell resolution \u2014 contextual envelope for targets (with proximity), method,",
       "variantForms": ["label"]
     },
     {
@@ -10369,7 +10369,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Structural resolution method kind — attack covers melee and ranged spell options. */",
+      "value": "/** Structural resolution method kind \u2014 attack covers melee and ranged spell options. */",
       "variantForms": ["singular"]
     },
     {
@@ -10531,7 +10531,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell resolution vocabulary — closed sets for the resolution envelope MVP.",
+      "value": "// Spell resolution vocabulary \u2014 closed sets for the resolution envelope MVP.",
       "variantForms": ["label"]
     },
     {
@@ -10632,7 +10632,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Roll value — shared dice ± flat primitive for weapons, spell effects, and",
+      "value": "// Roll value \u2014 shared dice \u00b1 flat primitive for weapons, spell effects, and",
       "variantForms": ["singular"]
     },
     {
@@ -10641,7 +10641,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Domain-neutral modeling gap entry — spell and future content types share this shape. */",
+      "value": "/** Domain-neutral modeling gap entry \u2014 spell and future content types share this shape. */",
       "variantForms": ["singular"]
     },
     {
@@ -10740,7 +10740,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Granted spell assembly — merges trait/feature spell grants by spellId.",
+      "value": "// Granted spell assembly \u2014 merges trait/feature spell grants by spellId.",
       "variantForms": ["singular"]
     },
     {
@@ -11082,7 +11082,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * A pending choice the builder UI must collect from the player.\n *\n * IDs are deterministic — keyed by source so the same ChoiceSet is stable\n * across re-derives. Examples:\n *   - `class:srd-cc-5.2.1:wizard:skills`\n *   - `species:srd-cc-5.2.1:elf:heritage`\n *   - `class:srd-cc-5.2.1:fighter:starting-equipment`\n *   - `ruleset:srd-cc-5.2.1:origin-languages`\n *   - `spellcasting:srd-cc-5.2.1:wizard:spells`\n *\n * Options carry display metadata resolved from the catalog.\n * `selectedIds` stays in the draft (CharacterBuilderDraft.choiceSelections),\n * not on the ChoiceSet — ChoiceSets are re-derived on every render.\n */",
+      "value": "/**\n * A pending choice the builder UI must collect from the player.\n *\n * IDs are deterministic \u2014 keyed by source so the same ChoiceSet is stable\n * across re-derives. Examples:\n *   - `class:srd-cc-5.2.1:wizard:skills`\n *   - `species:srd-cc-5.2.1:elf:heritage`\n *   - `class:srd-cc-5.2.1:fighter:starting-equipment`\n *   - `ruleset:srd-cc-5.2.1:origin-languages`\n *   - `spellcasting:srd-cc-5.2.1:wizard:spells`\n *\n * Options carry display metadata resolved from the catalog.\n * `selectedIds` stays in the draft (CharacterBuilderDraft.choiceSelections),\n * not on the ChoiceSet \u2014 ChoiceSets are re-derived on every render.\n */",
       "variantForms": ["plural"]
     },
     {
@@ -11257,7 +11257,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choice-sets.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-choice-sets.ts",
       "line": 65,
       "column": 33,
       "context": "canonical_usage",
@@ -11284,7 +11284,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/format-spell-picker-metadata.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/format-spell-picker-metadata.test.ts",
       "line": 3,
       "column": 28,
       "context": "test_expectation",
@@ -11293,7 +11293,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/format-spell-picker-metadata.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/format-spell-picker-metadata.test.ts",
       "line": 15,
       "column": 8,
       "context": "test_expectation",
@@ -11302,7 +11302,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/format-spell-picker-metadata.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/format-spell-picker-metadata.test.ts",
       "line": 61,
       "column": 6,
       "context": "test_expectation",
@@ -11311,7 +11311,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/format-spell-picker-metadata.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/format-spell-picker-metadata.test.ts",
       "line": 118,
       "column": 6,
       "context": "test_expectation",
@@ -11320,7 +11320,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/format-spell-picker-metadata.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/format-spell-picker-metadata.test.ts",
       "line": 132,
       "column": 6,
       "context": "test_expectation",
@@ -11329,7 +11329,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/format-spell-picker-metadata.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/format-spell-picker-metadata.test.ts",
       "line": 158,
       "column": 25,
       "context": "test_expectation",
@@ -11478,11 +11478,11 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Search text for spell picker ranking — name, school, level, tags, and plain description. */",
+      "value": "/** Search text for spell picker ranking \u2014 name, school, level, tags, and plain description. */",
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spell-picker-items.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spell-picker-items.test.ts",
       "line": 15,
       "column": 41,
       "context": "test_expectation",
@@ -11491,7 +11491,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spell-picker-items.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spell-picker-items.test.ts",
       "line": 93,
       "column": 22,
       "context": "test_expectation",
@@ -11527,7 +11527,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spell-step-applicability.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spell-step-applicability.test.ts",
       "line": 10,
       "column": 47,
       "context": "test_expectation",
@@ -11599,7 +11599,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spellcasting-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spellcasting-choices.test.ts",
       "line": 31,
       "column": 6,
       "context": "test_expectation",
@@ -11608,7 +11608,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spellcasting-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spellcasting-choices.test.ts",
       "line": 48,
       "column": 41,
       "context": "test_expectation",
@@ -11617,7 +11617,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spellcasting-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spellcasting-choices.test.ts",
       "line": 49,
       "column": 19,
       "context": "test_expectation",
@@ -11626,7 +11626,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spellcasting-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spellcasting-choices.test.ts",
       "line": 56,
       "column": 6,
       "context": "test_expectation",
@@ -11635,7 +11635,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spellcasting-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spellcasting-choices.test.ts",
       "line": 73,
       "column": 6,
       "context": "test_expectation",
@@ -11644,7 +11644,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spellcasting-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spellcasting-choices.test.ts",
       "line": 81,
       "column": 44,
       "context": "test_expectation",
@@ -11653,7 +11653,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spellcasting-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spellcasting-choices.test.ts",
       "line": 93,
       "column": 85,
       "context": "test_expectation",
@@ -11662,7 +11662,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spellcasting-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spellcasting-choices.test.ts",
       "line": 102,
       "column": 6,
       "context": "test_expectation",
@@ -11712,7 +11712,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spellcasting profile — structural facts for the Spells step and choice sources.",
+      "value": "// Spellcasting profile \u2014 structural facts for the Spells step and choice sources.",
       "variantForms": ["derived_collection_label"]
     },
     {
@@ -11892,7 +11892,7 @@
       "column": 10,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "getBuilderStepStatus — spells",
+      "value": "getBuilderStepStatus \u2014 spells",
       "variantForms": ["plural"]
     },
     {
@@ -11946,7 +11946,7 @@
       "column": 5,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// null → proficiencies/equipment/spells are 'deferred' (non-blocking)",
+      "value": "// null \u2192 proficiencies/equipment/spells are 'deferred' (non-blocking)",
       "variantForms": ["plural"]
     },
     {
@@ -11955,7 +11955,7 @@
       "column": 3,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n   * Choice-dependent step (proficiencies, equipment, spells) where\n   * `resolvedChoiceSets` has not been provided (null). Used in MVP-A before\n   * choice resolvers are implemented — the shell renders these steps as\n   * stubbed placeholders.\n   */",
+      "value": "/**\n   * Choice-dependent step (proficiencies, equipment, spells) where\n   * `resolvedChoiceSets` has not been provided (null). Used in MVP-A before\n   * choice resolvers are implemented \u2014 the shell renders these steps as\n   * stubbed placeholders.\n   */",
       "variantForms": ["plural"]
     },
     {
@@ -12072,7 +12072,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Computes the display status of a builder step.\n *\n * @param stepId             - The step to evaluate.\n * @param draft              - The current draft state.\n * @param resolvedChoiceSets - All ChoiceSets resolved for the current draft.\n *\n *   Pass `null`  → resolvers have not run yet. Choice-dependent steps\n *                  (proficiencies, equipment, spells) return `'deferred'`.\n *\n *   Pass `[]`    → resolvers ran but found no ChoiceSets for this step\n *                  (e.g. a class with only granted starting equipment). The step is\n *                  treated as complete — no choices are needed.\n *\n *   Pass a non-empty array → resolvers ran; required ChoiceSets are checked\n *                  against `draft.choiceSelections`.\n */",
+      "value": "/**\n * Computes the display status of a builder step.\n *\n * @param stepId             - The step to evaluate.\n * @param draft              - The current draft state.\n * @param resolvedChoiceSets - All ChoiceSets resolved for the current draft.\n *\n *   Pass `null`  \u2192 resolvers have not run yet. Choice-dependent steps\n *                  (proficiencies, equipment, spells) return `'deferred'`.\n *\n *   Pass `[]`    \u2192 resolvers ran but found no ChoiceSets for this step\n *                  (e.g. a class with only granted starting equipment). The step is\n *                  treated as complete \u2014 no choices are needed.\n *\n *   Pass a non-empty array \u2192 resolvers ran; required ChoiceSets are checked\n *                  against `draft.choiceSelections`.\n */",
       "variantForms": ["plural"]
     },
     {
@@ -12261,7 +12261,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Provenance for a selected or granted character entry.\n *\n * `sourceId` points at the granting content record when there is one. For\n * class/subclass features, `grantId` can hold the feature id that is unique\n * within that parent content record.\n *\n * Starting equipment and wealth tier kinds:\n * - `classStartingEquipment` — `sourceId` = class content id, `grantId` = starting option id\n * - `startingGold` — `sourceId` = class content id, `grantId` = starting gold option id\n * - `classSpellcasting` — `sourceId` = class content id, `grantId` = `cantrips` or `spells`\n * - `backgroundStartingEquipment` — reserved for future background content; same shape as class\n * - `startingWealthTier` — `sourceId` = starting wealth table id, `grantId` = tier id\n * - `characterCreation` — `sourceId` = ruleset id, `grantId` = proficiency choice/grant id\n */",
+      "value": "/**\n * Provenance for a selected or granted character entry.\n *\n * `sourceId` points at the granting content record when there is one. For\n * class/subclass features, `grantId` can hold the feature id that is unique\n * within that parent content record.\n *\n * Starting equipment and wealth tier kinds:\n * - `classStartingEquipment` \u2014 `sourceId` = class content id, `grantId` = starting option id\n * - `startingGold` \u2014 `sourceId` = class content id, `grantId` = starting gold option id\n * - `classSpellcasting` \u2014 `sourceId` = class content id, `grantId` = `cantrips` or `spells`\n * - `backgroundStartingEquipment` \u2014 reserved for future background content; same shape as class\n * - `startingWealthTier` \u2014 `sourceId` = starting wealth table id, `grantId` = tier id\n * - `characterCreation` \u2014 `sourceId` = ruleset id, `grantId` = proficiency choice/grant id\n */",
       "variantForms": ["plural"]
     },
     {
@@ -12333,7 +12333,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Effect conditions — the closed SRD 5.2.1 condition set. Used by spell tags",
+      "value": "// Effect conditions \u2014 the closed SRD 5.2.1 condition set. Used by spell tags",
       "variantForms": ["singular"]
     },
     {
@@ -12432,7 +12432,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell atomic effect kinds — labels for authoring UI and array item headers.",
+      "value": "// Spell atomic effect kinds \u2014 labels for authoring UI and array item headers.",
       "variantForms": ["label"]
     },
     {
@@ -12478,7 +12478,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Casting time units — closed SRD set for spell metadata.",
+      "value": "// Casting time units \u2014 closed SRD set for spell metadata.",
       "variantForms": ["singular"]
     },
     {
@@ -12505,7 +12505,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell delivery methods — display metadata for attack-roll cantrips/spells.",
+      "value": "// Spell delivery methods \u2014 display metadata for attack-roll cantrips/spells.",
       "variantForms": ["label", "plural"]
     },
     {
@@ -12625,7 +12625,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Duration units — closed SRD set for timed spell durations.",
+      "value": "// Duration units \u2014 closed SRD set for timed spell durations.",
       "variantForms": ["singular"]
     },
     {
@@ -12643,7 +12643,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell function tags — closed browse/filter vocabulary for spell discovery.",
+      "value": "// Spell function tags \u2014 closed browse/filter vocabulary for spell discovery.",
       "variantForms": ["label", "singular"]
     },
     {
@@ -12698,7 +12698,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell grant availability — per-spell access granted by traits and features.",
+      "value": "// Spell grant availability \u2014 per-spell access granted by traits and features.",
       "variantForms": ["label", "singular"]
     },
     {
@@ -12771,7 +12771,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell grant casting entitlement — slotless casting via usage frequency.",
+      "value": "// Spell grant casting entitlement \u2014 slotless casting via usage frequency.",
       "variantForms": ["label"]
     },
     {
@@ -12798,7 +12798,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell preparation mode — how a class prepares or knows spells (SRD class block).",
+      "value": "// Spell preparation mode \u2014 how a class prepares or knows spells (SRD class block).",
       "variantForms": ["label", "plural"]
     },
     {
@@ -12916,7 +12916,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell range kinds — closed SRD set for spell metadata.",
+      "value": "// Spell range kinds \u2014 closed SRD set for spell metadata.",
       "variantForms": ["label", "singular"]
     },
     {
@@ -13025,7 +13025,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell role tags — closed browse/filter vocabulary for spell discovery.",
+      "value": "// Spell role tags \u2014 closed browse/filter vocabulary for spell discovery.",
       "variantForms": ["label", "singular"]
     },
     {
@@ -13107,7 +13107,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Schools of magic — open vocabulary set for spell metadata.",
+      "value": "// Schools of magic \u2014 open vocabulary set for spell metadata.",
       "variantForms": ["singular"]
     },
     {
@@ -13206,7 +13206,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Cadence phrase for generated spell and ability prose. Count is ignored — cadence is not counted. */",
+      "value": "/** Cadence phrase for generated spell and ability prose. Count is ignored \u2014 cadence is not counted. */",
       "variantForms": ["singular"]
     },
     {
@@ -13476,7 +13476,7 @@
       "column": 18,
       "context": "story_fixture",
       "disposition": "unknown",
-      "value": "Choose spells…",
+      "value": "Choose spells\u2026",
       "variantForms": ["plural"]
     },
     {
@@ -13809,7 +13809,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Select + inputSelect + switch — label baselines should align (spell Duration row). */",
+      "value": "/** Select + inputSelect + switch \u2014 label baselines should align (spell Duration row). */",
       "variantForms": ["singular"]
     },
     {
@@ -14827,7 +14827,7 @@
       "column": 47,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "Choose spells…",
+      "value": "Choose spells\u2026",
       "variantForms": ["plural"]
     },
     {
@@ -14836,7 +14836,7 @@
       "column": 71,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "Choose spells…",
+      "value": "Choose spells\u2026",
       "variantForms": ["plural"]
     },
     {
@@ -14944,7 +14944,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Scalar number + fixed unit label (walk speed, weapon range, spell distance, …).\n *\n * @deprecated Prefer `inlineSentence` with a number segment and trailing text.\n */",
+      "value": "/**\n * Scalar number + fixed unit label (walk speed, weapon range, spell distance, \u2026).\n *\n * @deprecated Prefer `inlineSentence` with a number segment and trailing text.\n */",
       "variantForms": ["singular"]
     },
     {
