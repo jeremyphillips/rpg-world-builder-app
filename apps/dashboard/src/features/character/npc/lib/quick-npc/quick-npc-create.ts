@@ -8,14 +8,16 @@ import {
   type AutomaticNpcBuildConstraints,
   type AutomaticNpcBuildPreferences,
   type AutomaticNpcBuildSeed,
-  type CharacterBuildAdvisory,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
-  type CharacterBuildValidationIssue,
   type ChoiceSet,
   type ClassPackageChoice,
   type CreateNpcRequestInput,
 } from '@rpg/contracts'
+import type {
+  CharacterBuildAdvisory,
+  CharacterBuildValidationIssue,
+} from '@rpg/contracts/rpg/character-builder'
 
 // ---------------------------------------------------------------------------
 // Quick NPC assembly — automatic build resolution, contextual membership

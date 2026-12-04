@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 
-import type { CharacterBuildAdvisory } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
 import { indexBuildAdvisoriesByEquipmentId } from '../../lib/build-advisories/build-advisory-presentation.lib'
 import { CharacterBuildAdvisoriesContext } from './character-build-advisories-context'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveCharacterBuildStepForIssuePath } from './resolve-character-build-step-for-issue-path'
+import { resolveCharacterBuildStepForIssuePath } from '../resolve-character-build-step-for-issue-path'
 
 describe('resolveCharacterBuildStepForIssuePath', () => {
   it('maps known API paths to builder steps', () => {

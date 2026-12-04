@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CharacterBuildAdvisory } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
 import {
   formatBuildAdvisoryLabel,

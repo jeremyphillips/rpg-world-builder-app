@@ -3,7 +3,8 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
-import type { CharacterBuildAdvisory, CharacterKind } from '@rpg/contracts'
+import type { CharacterKind } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
 import { useCharacterBuildAdvisoryConfirm } from '../../hooks/use-character-build-advisory-confirm'
 

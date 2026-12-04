@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { characterBuildAcquisitionSchema } from './acquisition'
+import { characterBuildAcquisitionSchema } from '../acquisition'
 
 describe('characterBuildAcquisitionSchema', () => {
   it('parses standalone acquisition', () => {

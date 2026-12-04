@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { action } from 'storybook/actions'
 
-import type { CharacterBuildAdvisory } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
 import { CharacterBuildAdvisoryConfirmDialog } from './character-build-advisory-confirm-dialog'
 

@@ -38,7 +38,7 @@ packages/contracts/src/
     runtime/            # stored character sheets + builder runtime (not catalog content)
       character/        # sheet schema, provenance, proficiencies, inventory
       character-builder/ # builder draft, context, choice/step orchestration
-    character-builder/  # boundary-neutral builder wire contracts (step ids, validation issues)
+    character-builder/  # boundary-neutral builder wire contracts (step ids, issues, advisories, acquisition)
     campaign/           # campaign identity, templates, rules, selection, patches/
   platform/             # backward-compat shim → shared + rpg/campaign
   public/               # scaffold (marketing/CMS — future)
@@ -118,7 +118,8 @@ flowchart BT
 | Campaign onboarding wire DTOs and access gate                                             | `rpg/campaign/onboarding/`             | `dtos.ts`, `resolve-access.ts`                                                                                                                        |
 | Viewer participation/state resolvers (recovery classification)                            | `rpg/campaign/viewer/`                 | `resolve-participation.ts`, `resolve-state.ts`                                                                                                        |
 | Character participation, roster, assignment, eligibility                                  | `rpg/campaign/character/`              | `participation.ts`, `roster-state.ts`, `assignment-dtos.ts`, …                                                                                        |
-| Serializable character-builder wire contracts (step ids, validation issues, acquisition)  | `rpg/character-builder/`               | `rpg/character-builder/step-ids.ts` — import via `@rpg/contracts/rpg/character-builder`                                                               |
+| Serializable character-builder wire contracts (step ids, issues, advisories, acquisition) | `rpg/character-builder/`               | `step-ids.ts`, `validation-issue.ts`, `build-advisory.ts`, `acquisition.ts`, path→step helper — import via `@rpg/contracts/rpg/character-builder`     |
+| Character acquisition channel/kind/ownership/scope (not builder entry wire)               | `rpg/runtime/character-acquisition/`   | Distinct from `rpg/character-builder/acquisition.ts` (builder entry discriminant)                                                                     |
 | Campaign identity, templates, membership, ruleset patches                                 | `rpg/campaign/`                        | `rpg/campaign/campaign.ts`, `rpg/campaign/campaign-template.ts`, `rpg/campaign/patches/`                                                              |
 | Campaign rule bodies (not catalog content types)                                          | `rpg/campaign/rules/`                  | `rpg/campaign/rules/starting-wealth.ts`                                                                                                               |
 | Auth, session, upload, or API error shapes                                                | `shared/`                              | `shared/auth.ts`, `shared/errors.ts` — product-neutral only; do not park RPG view models here                                                         |
@@ -429,10 +430,17 @@ mutation live in `rpg/runtime/character-builder/`.
   (`build_invalid` composes builder validation issues).
 
 **Dependency leaf:** `rpg/character-builder/` must not import `rpg/runtime/`,
-`rpg/campaign/`, `rpg/content/`, or `shared/`. Allowed: `validation/` and
-internal `rpg/character-builder/` only.
+`rpg/campaign/`, `rpg/content/`, `shared/`, or `src/lib/`. Allowed: `validation/`
+and internal `rpg/character-builder/` only. Do not re-export leaf symbols from
+`rpg/runtime/character-builder/` onto the root barrel — app code imports
+`@rpg/contracts/rpg/character-builder`.
 
-**Current modules:** `step-ids.ts`, `validation-issue.ts`, `acquisition.ts`.
+**Current modules:** `step-ids.ts`, `validation-issue.ts`, `acquisition.ts`,
+`build-advisory.ts`, `resolve-character-build-step-for-issue-path.ts`.
+
+**Not this folder:** `rpg/runtime/character-acquisition/` owns acquisition
+channel/kind/ownership/scope — different concept from builder entry
+`acquisition.ts` here.
 
 **Migration test** — before moving a type here, all three must be yes:
 

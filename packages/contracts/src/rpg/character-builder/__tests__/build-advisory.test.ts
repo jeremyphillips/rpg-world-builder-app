@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
-import { ABILITY_IDS, type Ability } from '../vocab/ability'
-import { BUILD_ADVISORY_ABILITY_IDS, characterBuildAdvisorySchema } from './build-advisory'
+import { ABILITY_IDS, type Ability } from '../../vocab/ability'
+import { BUILD_ADVISORY_ABILITY_IDS, characterBuildAdvisorySchema } from '../build-advisory'
 
 describe('BUILD_ADVISORY_ABILITY_IDS', () => {
   it('mirrors the ability vocabulary', () => {

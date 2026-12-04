@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 
-import type { CharacterBuildAdvisory } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
 import type { indexBuildAdvisoriesByEquipmentId } from '../../lib/build-advisories/build-advisory-presentation.lib'
 

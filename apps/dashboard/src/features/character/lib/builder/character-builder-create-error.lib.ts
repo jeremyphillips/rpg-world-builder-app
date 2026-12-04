@@ -7,7 +7,6 @@ import {
   isCharacterBuildFinalizationError,
   resolveCampaignCharacterAssignmentError,
   resolveCharacterBuilderChromeVariant,
-  resolveCharacterBuildStepForIssuePath,
   type ApiValidationIssue,
   type CampaignInviteUnavailableReason,
   type CharacterBuildContext,
@@ -15,9 +14,10 @@ import {
   type CharacterCampaignBlockingIssue,
   type CharacterCampaignWarning,
 } from '@rpg/contracts'
-import type {
-  CharacterBuilderStepId,
-  CharacterBuildValidationIssue,
+import {
+  resolveCharacterBuildStepForIssuePath,
+  type CharacterBuilderStepId,
+  type CharacterBuildValidationIssue,
 } from '@rpg/contracts/rpg/character-builder'
 
 export type BuilderCreateFailureOutcome =

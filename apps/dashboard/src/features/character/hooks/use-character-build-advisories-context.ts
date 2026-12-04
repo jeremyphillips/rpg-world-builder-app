@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 
-import type { CharacterBuildAdvisory } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
 import { CharacterBuildAdvisoriesContext } from '../components/build-advisories/character-build-advisories-context'
 

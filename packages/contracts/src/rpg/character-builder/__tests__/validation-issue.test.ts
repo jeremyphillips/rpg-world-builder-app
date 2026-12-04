@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { characterBuildValidationIssueSchema } from './validation-issue'
+import { characterBuildValidationIssueSchema } from '../validation-issue'
 
 describe('characterBuildValidationIssueSchema', () => {
   it('parses an issue with no reference target', () => {
