@@ -5,13 +5,13 @@ import { useWatch } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import { TestFormShell } from '@/test/form-shell'
-import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
-import { createSpeciesTraitRowTitleConfig } from '../../../species/lib/species-trait-row-title'
+import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../../species/lib/species-trait-form-labels'
+import { createSpeciesTraitRowTitleConfig } from '../../../../species/lib/species-trait-row-title'
 import {
   masterDetailEmptyListLabel,
   masterDetailEmptySelectionHeading,
-} from '../../../lib/master-detail/master-detail-constants'
-import { FormEmbeddedMasterDetailEditor } from '../form-embedded/form-embedded-master-detail-editor'
+} from '../../../../lib/master-detail/master-detail-constants'
+import { FormEmbeddedMasterDetailEditor } from '../form-embedded-master-detail-editor'
 
 vi.mock('@rpg/ui/form', async (importOriginal) => {
   const { stubUiFormItems } = await import('@/test/mocks/ui-form')

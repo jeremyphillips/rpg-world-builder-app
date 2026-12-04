@@ -5,14 +5,14 @@ import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { TestFormShell } from '@/test/form-shell'
-import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
+import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../../species/lib/species-trait-form-labels'
 import {
   masterDetailEmptySelectionHeading,
   masterDetailEmptySelectionSubhead,
-} from '../../../lib/master-detail/master-detail-constants'
-import type { UseMasterDetailArrayResult } from '../../../lib/master-detail/field-array/use-master-detail-array'
-import type { MasterDetailEditorIdentity } from '../../../lib/master-detail/metadata/master-detail-editor-identity.types'
-import { MasterDetailEditorPanel } from '../editor/master-detail-editor-panel'
+} from '../../../../lib/master-detail/master-detail-constants'
+import type { UseMasterDetailArrayResult } from '../../../../lib/master-detail/field-array/use-master-detail-array'
+import type { MasterDetailEditorIdentity } from '../../../../lib/master-detail/metadata/master-detail-editor-identity.types'
+import { MasterDetailEditorPanel } from '../master-detail-editor-panel'
 
 vi.mock('@rpg/ui/form', async (importOriginal) => {
   const { stubUiFormItems } = await import('@/test/mocks/ui-form')

@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FormProvider, useForm } from 'react-hook-form'
 
-import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/class-feature-form-labels'
-import type { UseMasterDetailArrayResult } from '../../../lib/master-detail/field-array/use-master-detail-array'
+import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../../classes/lib/class-feature-form-labels'
+import type { UseMasterDetailArrayResult } from '../../../../lib/master-detail/field-array/use-master-detail-array'
 import {
   MasterDetailEditorPanel,
   type MasterDetailEditorIdentity,
-} from '../editor/master-detail-editor-panel'
+} from '../master-detail-editor-panel'
 
 const itemFields = [{ type: 'text' as const, name: 'name', label: 'Name', required: true }]
 

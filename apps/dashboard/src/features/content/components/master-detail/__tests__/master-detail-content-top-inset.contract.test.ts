@@ -7,7 +7,7 @@ import type { Browser, Page } from 'playwright'
 import { launchHeadlessChromium } from '@rpg/ui/test-utils'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../..')
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../../..')
 const dashboardCss = join(repoRoot, 'apps/dashboard/src/index.css')
 
 const CONTENT_CAP_PX = 536

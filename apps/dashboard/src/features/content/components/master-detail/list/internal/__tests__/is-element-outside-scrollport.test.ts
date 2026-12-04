@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isElementOutsideScrollport } from './is-element-outside-scrollport'
+import { isElementOutsideScrollport } from '../is-element-outside-scrollport'
 
 describe('isElementOutsideScrollport', () => {
   it('returns false when the element is fully inside the scrollport', () => {

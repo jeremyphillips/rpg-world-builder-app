@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
+import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../../species/lib/species-trait-form-labels'
 import {
   masterDetailEmptySelectionHeading,
   masterDetailEmptySelectionSubhead,
-} from '../../../lib/master-detail/master-detail-constants'
-import { MasterDetailEditorEmptyState } from '../editor/internal/empty-state'
+} from '../../../../lib/master-detail/master-detail-constants'
+import { MasterDetailEditorEmptyState } from '../internal/empty-state'
 
 describe('MasterDetailEditorEmptyState', () => {
   it('renders centered empty-selection guidance from vocabulary terms', () => {

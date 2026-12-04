@@ -3,14 +3,14 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../species/lib/species-trait-form-labels'
+import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../../species/lib/species-trait-form-labels'
 import {
   masterDetailEmptyListLabel,
   masterDetailEmptySelectionHeading,
-} from '../../../lib/master-detail/master-detail-constants'
-import { NestedResourceMasterDetailEditor } from '../nested-resource/nested-resource-master-detail-editor'
-import type { MasterDetailEditorIdentity } from '../../../lib/master-detail/metadata/master-detail-editor-identity.types'
-import type { MasterDetailListItem } from '../../../lib/master-detail/master-detail-list-item.types'
+} from '../../../../lib/master-detail/master-detail-constants'
+import { NestedResourceMasterDetailEditor } from '../nested-resource-master-detail-editor'
+import type { MasterDetailEditorIdentity } from '../../../../lib/master-detail/metadata/master-detail-editor-identity.types'
+import type { MasterDetailListItem } from '../../../../lib/master-detail/master-detail-list-item.types'
 
 const itemNoun = TRAIT_MASTER_DETAIL_ITEM_NOUN
 

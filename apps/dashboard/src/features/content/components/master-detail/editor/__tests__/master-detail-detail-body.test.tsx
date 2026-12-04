@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { fieldStackRhythmVariants } from '@rpg/ui'
 
 import { resolveFormDensity } from '@rpg/ui/form'
-import { MasterDetailDetailBody } from '../editor/internal/detail-body'
+import { MasterDetailDetailBody } from '../internal/detail-body'
 
-vi.mock('../../../facing/structured-facing-host-panel', () => ({
+vi.mock('../../../../facing/structured-facing-host-panel', () => ({
   StructuredFacingHostPanel: () => <div data-testid="facing-panel">Facing</div>,
 }))
 
@@ -26,7 +26,7 @@ function Shell({ children }: { children: ReactNode }) {
   return <FormProvider {...methods}>{children}</FormProvider>
 }
 
-vi.mock('../../../primary-fields-host/structured-primary-fields-host-panel', () => ({
+vi.mock('../../../../primary-fields-host/structured-primary-fields-host-panel', () => ({
   StructuredPrimaryFieldsHostPanel: ({ children }: { children: ReactNode }) => (
     <div data-testid="primary-fields-host">{children}</div>
   ),

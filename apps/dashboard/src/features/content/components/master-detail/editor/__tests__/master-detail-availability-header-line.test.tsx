@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { buildMasterDetailAvailabilityPresentation } from '../../../../lib/master-detail/collection-availability/master-detail-availability.types'
-import { MasterDetailAvailabilityHeaderLine } from './availability-header-line'
+import { MasterDetailAvailabilityHeaderLine } from '../internal/availability-header-line'
 
 describe('MasterDetailAvailabilityHeaderLine', () => {
   it('renders broad available copy without player-access detail', () => {

@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { buildMasterDetailAvailabilityPresentation } from '../../../lib/master-detail/collection-availability/master-detail-availability.types'
-import { MasterDetailEditorStatusRow } from '../editor/internal/status-row'
+import { buildMasterDetailAvailabilityPresentation } from '../../../../lib/master-detail/collection-availability/master-detail-availability.types'
+import { MasterDetailEditorStatusRow } from '../internal/status-row'
 
 describe('MasterDetailEditorStatusRow', () => {
   it('renders availability and issue count on one row', () => {

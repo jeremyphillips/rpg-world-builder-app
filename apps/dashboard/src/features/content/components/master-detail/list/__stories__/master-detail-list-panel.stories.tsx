@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '@rpg/ui'
 import { FormStickyScrollBody, formStickyScrollShellWithDockedFooterClasses } from '@rpg/ui/form'
 
-import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../classes/lib/class-feature-form-labels'
-import { MasterDetailGrid } from '../master-detail-grid'
-import type { MasterDetailListItem } from '../../../lib/master-detail/master-detail-list-item.types'
-import { MasterDetailListPanel } from '../list/master-detail-list-panel'
+import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../../classes/lib/class-feature-form-labels'
+import { MasterDetailGrid } from '../../master-detail-grid'
+import type { MasterDetailListItem } from '../../../../lib/master-detail/master-detail-list-item.types'
+import { MasterDetailListPanel } from '../master-detail-list-panel'
 
 const meta = {
   title: 'Content/MasterDetailListPanel',
