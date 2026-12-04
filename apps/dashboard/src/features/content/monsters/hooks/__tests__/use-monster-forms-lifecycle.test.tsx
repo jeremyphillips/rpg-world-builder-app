@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
-import type { MonsterFormValues } from '../../lib/monster-form-values'
-import { monsterFormTestValues } from '../../lib/monster-form-test-values'
+import type { MonsterFormValues } from '../../lib/form/monster-form-values'
+import { monsterFormTestValues } from '../../lib/form/__tests__/fixtures/monster-form-test-values'
 import { useMonsterFormsLifecycle } from '../use-monster-forms-lifecycle'
 
 function LifecycleHost({ values }: { values: MonsterFormValues }) {

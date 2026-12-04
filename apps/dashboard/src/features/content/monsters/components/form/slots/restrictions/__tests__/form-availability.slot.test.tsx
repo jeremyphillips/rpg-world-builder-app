@@ -9,8 +9,8 @@ import { monsterFormRestrictionEligibleIds } from '@rpg/contracts'
 import { monsterActionDetailFields } from '../../../../../lib/actions/detail-fields/monster-action-detail-fields'
 import type { ContentFormCtx } from '../../../../../../lib/forms/registry/content-form-registry'
 import { makeEmptyMonsterForms } from '../../../../../lib/creature-forms/monster-forms-form-values'
-import { monsterFormTestValues } from '../../../../../lib/monster-form-test-values'
-import type { MonsterFormValues } from '../../../../../lib/monster-form-values'
+import { monsterFormTestValues } from '../../../../../lib/form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../../../lib/form/monster-form-values'
 import { MonsterFormAvailabilityControl } from '../form-availability.slot'
 
 const ctx = {} as ContentFormCtx

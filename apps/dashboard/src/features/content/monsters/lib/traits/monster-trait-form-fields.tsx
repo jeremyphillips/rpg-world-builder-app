@@ -10,8 +10,7 @@ import {
   MONSTER_CUSTOM_DESCRIPTION_LABEL,
   MONSTER_CUSTOM_DESCRIPTION_HINT,
   MONSTER_RULES_TEXT_LABEL,
-} from '../monster-form-labels'
-
+} from '../form/monster-identity-form-labels'
 import {
   outsideWaterBreathDurationEnabled,
   type OutsideWaterBreathDurationFields,

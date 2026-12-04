@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../monster-form-values'
+} from '../../../form/monster-form-values'
 import { commitEquipmentEntryRemoval } from '../commit-equipment-entry-removal.lib'
 
 describe('commitEquipmentEntryRemoval', () => {

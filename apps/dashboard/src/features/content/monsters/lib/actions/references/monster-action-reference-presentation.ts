@@ -7,8 +7,7 @@ import {
   MONSTER_ACTION_REFERENCE_CHOOSE_SOURCE,
   MONSTER_ACTION_REFERENCE_SOURCE_UNAVAILABLE,
   MONSTER_ACTION_REFERENCE_UNNAMED_TITLE,
-} from '../../monster-form-labels'
-
+} from '../detail-fields/monster-action-mechanic-labels'
 export type ActionReferenceSourceState = 'none' | 'resolved' | 'missing'
 
 export interface ActionReferencePresentation {

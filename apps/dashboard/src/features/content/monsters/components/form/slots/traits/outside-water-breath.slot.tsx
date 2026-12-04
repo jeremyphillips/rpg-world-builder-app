@@ -6,7 +6,7 @@ import { OutsideWaterBreathToggle } from '@/features/content/lib/creature-traits
 import { outsideWaterBreathDurationEnabled } from '@/features/content/lib/creature-traits/outside-water-breath.lib'
 
 import { MasterDetailRowPrefixContext } from '../../../../../lib/master-detail/detail-body/use-master-detail-row-prefix'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 export function OutsideWaterBreathSlot({ namePrefix: namePrefixProp }: { namePrefix?: string }) {
   const rowPrefix = useContext(MasterDetailRowPrefixContext)

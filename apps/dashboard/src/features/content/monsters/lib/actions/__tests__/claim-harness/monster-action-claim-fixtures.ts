@@ -10,9 +10,9 @@ import type { ZodType } from 'zod'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 import { evaluateContentPublishFormIssues } from '../../../../../lib/forms/validation/content-publish-validation.lib'
-import { buildMonsterTabs } from '../../../monster-form-fields'
-import { resolveMonsterFormSchema } from '../../../monster-form-schema'
-import { monsterActionRowResolveFields } from '../../../monster-master-detail-validation-fields'
+import { buildMonsterTabs } from '../../../form/monster-form-fields'
+import { resolveMonsterFormSchema } from '../../../form/monster-form-schema'
+import { monsterActionRowResolveFields } from '../../../master-detail/monster-embedded-validation-fields'
 import { createMonsterActionFromAcquisition } from '../../acquisition/monster-action-acquisition'
 import type { MonsterActionSection } from '../../references/monster-action-equipment-references'
 

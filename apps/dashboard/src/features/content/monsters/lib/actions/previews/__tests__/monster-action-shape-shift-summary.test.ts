@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { monsterFormTestValues } from '../../../monster-form-test-values'
-import { MONSTER_SHAPE_SHIFT_REQUIRES_ALTERNATE_FORM_NOTE } from '../../../monster-form-labels'
+import { monsterFormTestValues } from '../../../form/__tests__/fixtures/monster-form-test-values'
+import { MONSTER_SHAPE_SHIFT_REQUIRES_ALTERNATE_FORM_NOTE } from '../../acquisition/monster-action-acquisition-labels'
 import { buildMonsterActionShapeShiftPreview } from '../monster-action-shape-shift-summary'
 
 const ctx = {

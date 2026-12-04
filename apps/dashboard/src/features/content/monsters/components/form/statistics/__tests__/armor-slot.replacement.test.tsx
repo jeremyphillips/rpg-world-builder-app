@@ -11,17 +11,17 @@ import {
   planArmorSlotReplacement,
 } from '../../../../lib/equipment/loadout/armor-slot-replacement.lib'
 import { createPlainMonsterEquipmentEntry } from '../../../../lib/equipment/loadout/monster-equipment-loadout.lib'
+import { formatArmorSlotReplacementConfirmCopy } from '../../../../lib/equipment/loadout/monster-equipment-confirm-copy'
+import { getMonsterArmorSlotUiCopy } from '../../../../lib/statistics/monster-statistics-form-labels'
 import {
-  formatArmorSlotReplacementConfirmCopy,
-  getMonsterArmorSlotUiCopy,
   MONSTER_ARMOR_SLOT_REPLACEMENT_SCOPE,
   MONSTER_REMOVE_EQUIPMENT_CONFIRM_LABEL,
-} from '../../../../lib/monster-form-labels'
+} from '../../../../lib/equipment/monster-equipment-form-labels'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterEquipmentFormEntry,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
+} from '../../../../lib/form/monster-form-values'
 import type { EquipmentRemovalDecision } from '../../../../lib/equipment/loadout/resolve-equipment-removal-decision.lib'
 import { MonsterArmorSlotAction } from '../armor-slot'
 

@@ -18,11 +18,11 @@ import {
   MONSTER_EQUIPMENT_EMPTY_MESSAGE,
   MONSTER_EQUIPMENT_PROFICIENCY_RECOMMENDATIONS_SOURCE,
   MONSTER_REMOVE_EQUIPMENT_CONFIRM_LABEL,
-} from '../../../../lib/monster-form-labels'
+} from '../../../../lib/equipment/monster-equipment-form-labels'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
+} from '../../../../lib/form/monster-form-values'
 import { MonsterEquipmentPanel } from '../../equipment/equipment-panel'
 
 function Host({

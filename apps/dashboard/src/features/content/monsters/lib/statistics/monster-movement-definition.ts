@@ -5,7 +5,7 @@ import {
   movementRowsToRecordForPreview,
   type MovementAlternativeFormValues,
   type MovementRowDraftFormValues,
-} from '../../lib/forms/fields/content-movement-form-fields'
+} from '../../../lib/forms/fields/content-movement-form-fields'
 
 export function monsterMovementDefinitionFromForm(
   movement: MovementRowDraftFormValues[] | undefined,

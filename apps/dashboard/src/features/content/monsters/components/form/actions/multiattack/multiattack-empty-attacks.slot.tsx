@@ -14,8 +14,8 @@ import {
   MONSTER_MULTIATTACK_ADD_ATTACK_ACTION_LABEL,
   MONSTER_MULTIATTACK_EMPTY_ATTACKS_BODY,
   MONSTER_MULTIATTACK_EMPTY_ATTACKS_HEADING,
-} from '../../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+} from '../../../../lib/actions/multiattack/monster-multiattack-form-labels'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 function isAttackAcquisitionId(id: string): boolean {
   const choice = parseMonsterActionAcquisitionId(id)

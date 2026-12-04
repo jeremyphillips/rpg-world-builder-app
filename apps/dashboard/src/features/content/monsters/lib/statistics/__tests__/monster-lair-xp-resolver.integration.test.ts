@@ -13,13 +13,13 @@ import {
   evaluateContentPublishFormIssues,
   evaluateContentPublishValidation,
 } from '../../../../lib/forms/validation/content-publish-validation.lib'
-import { monsterFormDef } from '../../monster-form-def'
-import { buildMonsterTabs } from '../../monster-form-fields'
-import { resolveMonsterFormSchema } from '../../monster-form-schema'
-import { resolveMonsterCreateDefaultValues } from '../../monster-form-values'
+import { monsterFormDef } from '../../form/monster-form-def'
+import { buildMonsterTabs } from '../../form/monster-form-fields'
+import { resolveMonsterFormSchema } from '../../form/monster-form-schema'
+import { resolveMonsterCreateDefaultValues } from '../../form/monster-form-values'
 import { makeEmptyMonsterForms } from '../../creature-forms/monster-forms-form-values'
-import { monsterToFormValues, type MonsterFormValues } from '../../monster-form-values'
-import { monsterFormTestValues } from '../../monster-form-test-values'
+import { monsterToFormValues, type MonsterFormValues } from '../../form/monster-form-values'
+import { monsterFormTestValues } from '../../form/__tests__/fixtures/monster-form-test-values'
 
 const ctx = makeContentFormCtx({
   equipmentCatalogStatus: 'ready',

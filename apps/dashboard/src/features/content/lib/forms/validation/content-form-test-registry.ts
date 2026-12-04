@@ -1,4 +1,4 @@
-import { monsterFormDef } from '../../../monsters/lib/monster-form-def'
+import { monsterFormDef } from '../../../monsters/lib/form/monster-form-def'
 import { equipmentFormDef } from '../../../equipment/lib/equipment-form-def'
 import { spellFormDef } from '../../../spells/lib/spell-form-def'
 import { locationFormDef } from '../../../locations/lib/forms/location-form-def'

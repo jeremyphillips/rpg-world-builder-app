@@ -7,7 +7,7 @@ import {
   removeEquipmentEntryWithDependents,
 } from '../../../actions/references/monster-action-equipment-references'
 import { resolveEquipmentInstanceReferenceLabel } from '@rpg/contracts'
-import { resolveMonsterCreateDefaultValues } from '../../../monster-form-values'
+import { resolveMonsterCreateDefaultValues } from '../../../form/monster-form-values'
 
 const dagger = { id: 'dagger', kind: 'weapon', name: 'Dagger' } as Equipment
 const bow = { id: 'bow', kind: 'weapon', name: 'Shortbow' } as Equipment

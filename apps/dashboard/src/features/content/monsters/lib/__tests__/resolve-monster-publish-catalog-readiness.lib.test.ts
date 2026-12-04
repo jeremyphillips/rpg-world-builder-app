@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { makeContentFormCtx } from '../../../lib/fixtures/content-form-ctx'
-import { resolveMonsterCreateDefaultValues, type MonsterFormValues } from '../monster-form-values'
-import { resolveMonsterPublishCatalogReadiness } from '../resolve-monster-publish-catalog-readiness.lib'
+import {
+  resolveMonsterCreateDefaultValues,
+  type MonsterFormValues,
+} from '../form/monster-form-values'
+import { resolveMonsterPublishCatalogReadiness } from '../form/resolve-monster-publish-catalog-readiness.lib'
 
 describe('resolveMonsterPublishCatalogReadiness', () => {
   const base = resolveMonsterCreateDefaultValues()

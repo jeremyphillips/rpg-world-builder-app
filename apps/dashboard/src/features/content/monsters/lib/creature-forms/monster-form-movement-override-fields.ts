@@ -10,12 +10,8 @@ import {
   movementRowsToRecordForPreview,
   type MovementRowDraftFormValues,
 } from '../../../lib/forms/fields/content-movement-form-fields'
-import {
-  MONSTER_FORM_BASE_MOVEMENT_PREVIEW_LABEL,
-  MONSTER_FORM_USE_BASE_MOVEMENT_LABEL,
-} from '../monster-form-labels'
-
-/** Defined-form row prefix is `forms.definedForms.{index}` — three hops to root movement/hover. */
+import { MONSTER_FORM_BASE_MOVEMENT_PREVIEW_LABEL } from '../form/monster-identity-form-labels'
+import { MONSTER_FORM_USE_BASE_MOVEMENT_LABEL } from './monster-forms-form-labels' /** Defined-form row prefix is `forms.definedForms.{index}` — three hops to root movement/hover. */
 const FORM_BASE_MOVEMENT_DEPENDS = ['../../../movement', '../../../hover'] as const
 
 function readBaseMovementRows(values: Record<string, unknown>): MovementRowDraftFormValues[] {

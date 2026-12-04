@@ -30,17 +30,23 @@ import { MonsterAttackRangeClusterSlot } from '../../../components/form/actions/
 import {
   MONSTER_ADDITIONAL_CONDITION_HINT,
   MONSTER_ADDITIONAL_CONDITION_LABEL,
-  MONSTER_DAMAGE_TYPE_CHANGE_LABEL,
-  MONSTER_ACTION_DISTANCE_SECTION_LEGEND,
-  MONSTER_ACTION_REACH_FIELD_LABEL,
-  MONSTER_NATURAL_WEAPON_DAMAGE_HINT,
-  MONSTER_ATTACK_BONUS_LABEL,
   MONSTER_TRIGGER_LABEL,
   MONSTER_TRIGGER_PLACEHOLDER,
+} from './monster-action-mechanic-labels'
+import {
+  MONSTER_DAMAGE_TYPE_CHANGE_LABEL,
+  MONSTER_NATURAL_WEAPON_DAMAGE_HINT,
+} from '../weapon/monster-weapon-damage-labels'
+import {
   MONSTER_SHAPE_SHIFT_EQUIPMENT_LABEL,
   MONSTER_SHAPE_SHIFT_PREREQUISITE_HINT,
   MONSTER_SHAPE_SHIFT_PREREQUISITE_LABEL,
-} from '../../monster-form-labels'
+} from '../../creature-forms/monster-forms-form-labels'
+import {
+  MONSTER_ACTION_DISTANCE_SECTION_LEGEND,
+  MONSTER_ACTION_REACH_FIELD_LABEL,
+  MONSTER_ATTACK_BONUS_LABEL,
+} from './monster-action-mechanic-labels'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
@@ -50,7 +56,7 @@ import { attackOnHitFormFields } from '../../../../lib/forms/mechanics/effects/a
 import { monsterActionLimitedUseFields } from './monster-action-limited-use-fields'
 import { monsterSpellComponentRequirementsField } from '../spell/monster-spell-component-form-fields'
 import { monsterWeaponDamageOverrideField } from '../weapon/monster-weapon-damage-override'
-import type { MonsterFormValues } from '../../monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import { monsterMultiattackMechanicFields } from '../multiattack/monster-multiattack-mechanic-fields'
 import type { MonsterActionAcquisitionChoice } from '../acquisition/monster-action-acquisition'
 import { monsterSpellCastAtLevelField } from '../spell/monster-spell-cast-at-level-form-fields'

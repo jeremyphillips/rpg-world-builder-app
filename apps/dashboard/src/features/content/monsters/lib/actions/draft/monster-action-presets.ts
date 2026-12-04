@@ -12,4 +12,4 @@ export type MonsterActionDraftRow =
   | MonsterReactionDraft
   | MonsterLegendaryActionDraft
 
-export { monsterActionSectionHeading } from '../../monster-form-labels'
+export { monsterActionSectionHeading } from '../list/monster-action-list-labels'

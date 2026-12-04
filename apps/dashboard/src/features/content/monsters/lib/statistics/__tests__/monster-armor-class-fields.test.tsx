@@ -9,7 +9,7 @@ import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../monster-form-values'
+} from '../../form/monster-form-values'
 import { monsterArmorClassFields } from '../monster-armor-class-fields'
 
 const ctx = {

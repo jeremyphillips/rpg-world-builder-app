@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { monsterLimitRechargesOnHint } from '../../../monster-form-labels'
-
+import { monsterLimitRechargesOnHint } from '../../detail-fields/monster-action-mechanic-labels'
 describe('monsterLimitRechargesOnHint', () => {
   it('reflects the recharge threshold in the recharges-on clause', () => {
     expect(monsterLimitRechargesOnHint(5)).toBe(

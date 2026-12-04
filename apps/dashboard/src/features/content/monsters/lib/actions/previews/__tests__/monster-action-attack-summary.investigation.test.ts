@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest'
 import { resolveMonsterActionAttackProfile } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { monsterFormTestValues } from '../../../monster-form-test-values'
-import type { MonsterFormValues } from '../../../monster-form-values'
-import { normalizeMonsterFormValues } from '../../../normalize-monster-form-values'
+import { monsterFormTestValues } from '../../../form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
+import { normalizeMonsterFormValues } from '../../../form/normalize-monster-form-values'
 import { resolveMonsterFormActionAttackProfile } from '../monster-action-attack-summary'
 
 type AttackProfileAction = Parameters<typeof resolveMonsterActionAttackProfile>[0]['action']

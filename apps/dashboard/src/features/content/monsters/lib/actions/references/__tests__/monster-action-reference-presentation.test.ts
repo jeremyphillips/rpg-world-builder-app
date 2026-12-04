@@ -6,7 +6,7 @@ import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-f
 import { monsterActionRowDisplayTitles } from '../../list/monster-action-row-display-titles'
 import { presentActionReference } from '../monster-action-reference-presentation'
 import type { MonsterActionDraftRow } from '../../draft/monster-action-presets'
-import type { MonsterFormValues } from '../../../monster-form-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
 
 const ctx = { equipmentCatalogStatus: 'ready' } as ContentFormCtx
 const sources = new Map([

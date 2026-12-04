@@ -8,8 +8,8 @@ import type { ContentFormCtx } from '../../../../../../lib/forms/registry/conten
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../../lib/monster-form-values'
-import { MONSTER_SKILL_MODIFIER_UNAVAILABLE_TOOLTIP } from '../../../../../lib/monster-form-labels'
+} from '../../../../../lib/form/monster-form-values'
+import { MONSTER_SKILL_MODIFIER_UNAVAILABLE_TOOLTIP } from '../../../../../lib/statistics/monster-statistics-form-labels'
 import { MonsterCreatureDetailsSkillsSlot } from '../skills.slot'
 
 const mockCtx: ContentFormCtx = {

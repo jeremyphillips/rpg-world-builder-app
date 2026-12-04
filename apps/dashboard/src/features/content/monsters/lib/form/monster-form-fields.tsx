@@ -10,50 +10,52 @@ import { toOptions, type FormItem, type TabbedFormTab } from '@rpg/ui/form'
 
 import { buildActiveSizeFieldOptions, vocabularySelectFieldForTerm } from '@/features/vocabulary'
 
-import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { withContentFormTabIcon } from '../../lib/forms/registry/content-form-tab-icons'
-import { descriptionField } from '../../lib/forms/fields/content-identity-form-fields'
+import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
+import { withContentFormTabIcon } from '../../../lib/forms/registry/content-form-tab-icons'
+import { descriptionField } from '../../../lib/forms/fields/content-identity-form-fields'
 import {
   createCreatureSizesFieldConfig,
   MONSTER_SIZES_FIELD_HINT,
-} from '../../lib/forms/fields/creature-sizes-form-fields'
-import { movementWithHoverGroup } from '../../lib/forms/fields/content-movement-form-fields'
-import { MonsterChallengeRatingZeroXpField } from '../components/form/slots/statistics/challenge-rating-zero-xp.slot'
-import { monsterChallengeRatingMetadataDisplay } from './statistics/monster-challenge-rating-display.lib'
-import { creatureDetailsFields } from './creature-details/monster-creature-details-form-fields'
-import { ActionsSlot } from '../components/form/slots/tabs/actions.slot'
-import { AbilityScoresSlot } from '../components/form/slots/tabs/ability-scores.slot'
-import { EquipmentSlot } from '../components/form/slots/tabs/equipment.slot'
-import { TraitsSlot } from '../components/form/slots/tabs/traits.slot'
-import { MonsterPublishCatalogWriteGate } from '../components/form/slots/shell/publish-catalog-write-gate.slot'
-import { monsterArmorClassFields } from './statistics/monster-armor-class-fields'
-import { monsterHitPointsFields } from './statistics/monster-hit-points-form-fields'
+} from '../../../lib/forms/fields/creature-sizes-form-fields'
+import { movementWithHoverGroup } from '../../../lib/forms/fields/content-movement-form-fields'
+import { MonsterChallengeRatingZeroXpField } from '../../components/form/slots/statistics/challenge-rating-zero-xp.slot'
+import { monsterChallengeRatingMetadataDisplay } from '../statistics/monster-challenge-rating-display.lib'
+import { creatureDetailsFields } from '../creature-details/monster-creature-details-form-fields'
+import { ActionsSlot } from '../../components/form/slots/tabs/actions.slot'
+import { AbilityScoresSlot } from '../../components/form/slots/tabs/ability-scores.slot'
+import { EquipmentSlot } from '../../components/form/slots/tabs/equipment.slot'
+import { TraitsSlot } from '../../components/form/slots/tabs/traits.slot'
+import { MonsterPublishCatalogWriteGate } from '../../components/form/slots/shell/publish-catalog-write-gate.slot'
+import { monsterArmorClassFields } from '../statistics/monster-armor-class-fields'
+import { monsterHitPointsFields } from '../statistics/monster-hit-points-form-fields'
 import {
   MONSTER_CHALLENGE_HEADING,
   MONSTER_CHALLENGE_SECTION_HEADING,
   MONSTER_CHALLENGE_SECTION_HINT,
-  MONSTER_FORM_NAME_LABEL,
-  MONSTER_LEGENDARY_ACTIONS_HEADING,
   MONSTER_LEGENDARY_LAIR_USES_HINT,
+} from '../statistics/monster-statistics-form-labels'
+import { MONSTER_FORM_NAME_LABEL } from '../creature-forms/monster-forms-form-labels'
+import {
+  MONSTER_LEGENDARY_ACTIONS_HEADING,
   MONSTER_LEGENDARY_LAIR_USES_LABEL,
   MONSTER_LEGENDARY_USES_LABEL,
-  monsterEquipmentSectionLabel,
-} from './monster-form-labels'
+} from '../actions/list/monster-action-list-labels'
+import { monsterEquipmentSectionLabel } from '../equipment/monster-equipment-form-labels'
 import {
   monsterLairEnabledVisibility,
   monsterLairFormFields,
-} from './statistics/monster-lair-form-fields'
+} from '../statistics/monster-lair-form-fields'
 import { monsterClassificationFields } from './monster-classification-fields'
 import { MONSTER_FORM_TAB } from './monster-form-view'
 import {
   monsterActionRowResolveFields,
   monsterTraitRowResolveFields,
-} from './monster-master-detail-validation-fields'
+} from '../master-detail/monster-embedded-validation-fields'
 import {
   embeddedArrayResolverField,
   embeddedMasterDetailTabValidation,
-} from '../../lib/forms/validation/tabbed-form-resolver-fields'
-import { monsterDefinedFormRowResolveFields } from './creature-forms/monster-forms-validation-fields'
+} from '../../../lib/forms/validation/tabbed-form-resolver-fields'
+import { monsterDefinedFormRowResolveFields } from '../creature-forms/monster-forms-validation-fields'
 
 const alignmentOptions = toOptions(
   Object.keys(ALIGNMENT_ENTRIES),

@@ -7,15 +7,15 @@ import { describe, expect, it } from 'vitest'
 import { contentRowUnnamedTitle } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { buildMonsterTabs } from '../../../../lib/monster-form-fields'
+import { buildMonsterTabs } from '../../../../lib/form/monster-form-fields'
 import {
   MONSTER_SHAPE_SHIFTING_DESCRIPTION,
   MONSTER_SHAPE_SHIFTING_HEADING,
-} from '../../../../lib/monster-form-labels'
+} from '../../../../lib/creature-forms/monster-forms-form-labels'
 import { monsterFormsSectionFields } from '../../../../lib/creature-forms/monster-forms-form-fields'
 import { makeEmptyMonsterDefinedForm } from '../../../../lib/creature-forms/monster-forms-form-values'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
-import { monsterFormTestValues } from '../../../../lib/monster-form-test-values'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
+import { monsterFormTestValues } from '../../../../lib/form/__tests__/fixtures/monster-form-test-values'
 import { MonsterFormsLifecycleProvider } from '../../../../hooks/monster-forms-lifecycle-provider'
 import { MonsterFormsEditor } from '../forms-editor'
 

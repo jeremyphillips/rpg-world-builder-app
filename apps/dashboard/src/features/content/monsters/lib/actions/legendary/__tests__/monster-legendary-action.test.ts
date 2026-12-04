@@ -17,8 +17,8 @@ import {
   LEGENDARY_SPELLCASTING_DISABLED_NOTE,
   MONSTER_ACQUISITION_SAVE_DESCRIPTION,
   MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
-} from '../../../monster-form-labels'
-import type { MonsterFormValues } from '../../../monster-form-values'
+} from '../../acquisition/monster-action-acquisition-labels'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
 import { monsterActionDetailFields } from '../../detail-fields/monster-action-detail-fields'
 import {
   createLegendaryActionDraft,
@@ -26,7 +26,7 @@ import {
   legendarySourceSpellOptions,
 } from '../../acquisition/monster-legendary-action-acquisition'
 import { parseMonsterActionAcquisitionId } from '../../acquisition/monster-action-acquisition'
-import { resolveMonsterCreateDefaultValues } from '../../../monster-form-values'
+import { resolveMonsterCreateDefaultValues } from '../../../form/monster-form-values'
 
 const ctx = {
   spellCatalogStatus: 'pending',

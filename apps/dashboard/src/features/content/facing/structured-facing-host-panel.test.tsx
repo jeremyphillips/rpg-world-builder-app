@@ -87,7 +87,7 @@ describe('dashboard facing tables', () => {
 
 describe('structured preview guidance', () => {
   it('announces a resolver failure once with sanitized guidance', async () => {
-    const normalization = await import('../monsters/lib/normalize-monster-form-values')
+    const normalization = await import('../monsters/lib/form/normalize-monster-form-values')
     const internalMessage = 'private preview normalization failure'
     using normalize = vi
       .spyOn(normalization, 'normalizeMonsterDraftForPreview')

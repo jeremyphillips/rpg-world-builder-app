@@ -1,7 +1,6 @@
 import { ActionIcon, iconGhostControlVariants } from '@rpg/ui'
 
-import { MONSTER_REMOVE_LABEL } from '../../../lib/monster-form-labels'
-
+import { MONSTER_REMOVE_LABEL } from '../../../lib/master-detail/monster-master-detail-labels'
 export function MonsterCreatureDetailsRemoveRowButton({
   label,
   onRemove,

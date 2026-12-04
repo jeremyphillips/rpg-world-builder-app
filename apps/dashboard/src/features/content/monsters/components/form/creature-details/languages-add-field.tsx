@@ -6,8 +6,7 @@ import { useMonsterLanguageAddField } from '../../../lib/creature-details/monste
 import {
   MONSTER_LANGUAGES_FIELD_HINT,
   MONSTER_LANGUAGES_FIELD_LABEL,
-} from '../../../lib/monster-form-labels'
-
+} from '../../../lib/creature-details/monster-creature-details-form-labels'
 export function MonsterCreatureDetailsLanguagesAddField({ ctx }: { ctx: ContentFormCtx }) {
   const {
     proficienciesReady,

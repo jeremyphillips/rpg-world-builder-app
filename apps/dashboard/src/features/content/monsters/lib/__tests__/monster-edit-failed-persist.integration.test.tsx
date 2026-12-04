@@ -31,10 +31,10 @@ import { persistContentEditUpdate } from '../../../lib/forms/shells/edit/content
 import { prepareSerializedContentFormWrite } from '../../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
 import { useContentFormSubmit } from '../../../lib/forms/shells/submit/content-form-submit'
 import { formatContentUpdateErrorMessage } from '../../../lib/content-type-labels'
-import { buildMonsterTabs } from '../monster-form-fields'
-import { monsterFormDef } from '../monster-form-def'
-import { MONSTER_FORM_TAB } from '../monster-form-view'
-import type { MonsterFormValues } from '../monster-form-values'
+import { buildMonsterTabs } from '../form/monster-form-fields'
+import { monsterFormDef } from '../form/monster-form-def'
+import { MONSTER_FORM_TAB } from '../form/monster-form-view'
+import type { MonsterFormValues } from '../form/monster-form-values'
 
 const RULESET_ID = 'srd-cc-5.2.1'
 

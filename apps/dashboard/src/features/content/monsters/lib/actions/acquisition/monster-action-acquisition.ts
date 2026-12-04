@@ -31,6 +31,8 @@ import type { FormCastingSections } from '../../casting/spellcasting-sources.lib
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 
 import {
+  LEGENDARY_CAST_SPELL_DISABLED_NOTE,
+  LEGENDARY_REFERENCE_DISABLED_NOTE,
   MONSTER_ACQUISITION_ADD_WEAPON_DESCRIPTION,
   MONSTER_ACQUISITION_ATTACK_DESCRIPTION,
   MONSTER_ACQUISITION_LEAP_DESCRIPTION,
@@ -43,16 +45,16 @@ import {
   MONSTER_ACQUISITION_TELEPORT_DESCRIPTION,
   MONSTER_ACQUISITION_WEAPON_DESCRIPTION,
   MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
-  MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL,
   MONSTER_CAST_SPELL_LABEL,
+  MONSTER_SHAPE_SHIFT_ACQUISITION_DESCRIPTION,
+} from './monster-action-acquisition-labels'
+import { MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL } from '../references/monster-action-reference-copy'
+import {
   MONSTER_REACTION_CAST_SPELL_DESCRIPTION,
   MONSTER_REACTION_CUSTOM_DESCRIPTION,
   MONSTER_REACTION_CUSTOM_LABEL,
-  MONSTER_SHAPE_SHIFT_ACQUISITION_DESCRIPTION,
-  LEGENDARY_CAST_SPELL_DISABLED_NOTE,
-  LEGENDARY_REFERENCE_DISABLED_NOTE,
-  monsterAddWeaponShortcut,
-} from '../../monster-form-labels'
+} from '../detail-fields/monster-action-mechanic-labels'
+import { monsterAddWeaponShortcut } from '../../equipment/loadout/monster-equipment-notices'
 import type { ButtonDropdownItem } from '@rpg/ui'
 import {
   type AcquisitionAvailabilityFacts,
@@ -68,7 +70,7 @@ import {
   resolvePresetFamilyAcquisitionSelection,
   resolveAcquisitionAvailability,
 } from '../../../../lib/acquisition'
-import { createMonsterRowId } from '../../monster-row-id'
+import { createMonsterRowId } from '../../master-detail/monster-row-id'
 import {
   isLegendaryAcquisitionCategory,
   type LegendaryAcquisitionCategory,

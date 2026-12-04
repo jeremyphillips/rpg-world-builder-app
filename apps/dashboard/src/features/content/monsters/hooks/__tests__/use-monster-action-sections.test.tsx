@@ -2,12 +2,12 @@ import { renderHook, act } from '@testing-library/react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
-import { formatCastingSourceDeleteNotice } from '../../lib/monster-form-labels'
-import { monsterFormTestValues } from '../../lib/monster-form-test-values'
+import { formatCastingSourceDeleteNotice } from '../../lib/casting/monster-casting-notices'
+import { monsterFormTestValues } from '../../lib/form/__tests__/fixtures/monster-form-test-values'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../lib/monster-form-values'
+} from '../../lib/form/monster-form-values'
 import { useMonsterActionSections } from '../use-monster-action-sections'
 
 function wrapper(initial?: Partial<MonsterFormValues>) {

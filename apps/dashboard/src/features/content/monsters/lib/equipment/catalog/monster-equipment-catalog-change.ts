@@ -4,7 +4,7 @@ import {
   findActionsReferencingEntry,
   type MonsterEquipmentActionReference,
 } from '../../actions/references/monster-action-equipment-references'
-import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../../monster-form-values'
+import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../../form/monster-form-values'
 
 export type EquipmentCatalogChangePlan =
   | {

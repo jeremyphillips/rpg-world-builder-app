@@ -10,12 +10,12 @@ import type * as CharacterFeature from '@/features/character'
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 import { SHARED_OUTCOME_ADD_LABEL } from '../../../../../lib/forms/mechanics/save-authoring/failed-or-success-save-authoring-copy'
 import { masterDetailItemTitle } from '../../../../../lib/master-detail/master-detail-constants'
-import { MONSTER_ACTION_ITEM_NOUN } from '../../../../lib/monster-form-labels'
-import { monsterFormTestValues } from '../../../../lib/monster-form-test-values'
+import { MONSTER_ACTION_ITEM_NOUN } from '../../../../lib/master-detail/monster-master-detail-labels'
+import { monsterFormTestValues } from '../../../../lib/form/__tests__/fixtures/monster-form-test-values'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
+} from '../../../../lib/form/monster-form-values'
 import { MonsterActionSections } from '../action-sections'
 
 vi.mock('@/features/character', async (importOriginal) => {

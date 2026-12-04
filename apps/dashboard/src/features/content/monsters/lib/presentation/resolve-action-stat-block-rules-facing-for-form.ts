@@ -32,9 +32,9 @@ import {
   monsterArmorClassRules,
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../monster-form-derivation'
-import type { MonsterFormValues } from '../monster-form-values'
-import { normalizeMonsterDraftForPreview } from '../normalize-monster-form-values'
+} from '../form/monster-form-derivation'
+import type { MonsterFormValues } from '../form/monster-form-values'
+import { normalizeMonsterDraftForPreview } from '../form/normalize-monster-form-values'
 
 import {
   actionReferenceHeadings,

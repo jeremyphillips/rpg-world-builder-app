@@ -35,12 +35,11 @@ import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-f
 import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../../../lib/forms/mechanics/save-authoring/saving-throw-field-copy'
 import { getSaveMethodDcSourceKindLabel } from '@rpg/contracts'
 
-import { MONSTER_SAVE_DC_PROFICIENCY_LABEL } from '../../../monster-form-labels'
-
+import { MONSTER_SAVE_DC_PROFICIENCY_LABEL } from '../../detail-fields/monster-action-mechanic-labels'
 const MONSTER_ABILITY_SOURCE_KIND_ABILITY_LABEL = getSaveMethodDcSourceKindLabel('ability')
 import { SHARED_OUTCOME_RULES_TEXT_LABEL } from '../../../../../lib/forms/mechanics/save-authoring/failed-or-success-save-authoring-copy'
-import { monsterFormTestValues } from '../../../monster-form-test-values'
-import type { MonsterFormValues } from '../../../monster-form-values'
+import { monsterFormTestValues } from '../../../form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
 import {
   EFFECT_ADD_LABEL,
   EFFECT_DAMAGE_LABEL,

@@ -24,16 +24,15 @@ import { loadContentEditFormState } from '../../../../lib/forms/shells/edit/cont
 import { ContentFormSaveFooter } from '../../../../lib/forms/shells/layout/content-form-shell-layout.lib'
 import { TEST_CAMPAIGN_ID, makeContentFormCtx } from '../../../../lib/fixtures/content-form-ctx'
 import { augmentTabsWithHoistedName } from '../../../../lib/forms/shells/layout/content-schema-form-tabs.lib'
-import { buildMonsterTabs } from '../../monster-form-fields'
-import { monsterFormDef } from '../../monster-form-def'
-import { resolveMonsterFormSchema } from '../../monster-form-schema'
-import type { MonsterFormValues } from '../../monster-form-values'
+import { buildMonsterTabs } from '../../form/monster-form-fields'
+import { monsterFormDef } from '../../form/monster-form-def'
+import { resolveMonsterFormSchema } from '../../form/monster-form-schema'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import {
   MONSTER_LAIR_EXPERIENCE_CUSTOM_LABEL,
   MONSTER_LAIR_EXPERIENCE_MODE_CUSTOM,
   MONSTER_LAIR_EXPERIENCE_MODE_LABEL,
-} from '../../monster-form-labels'
-
+} from '../monster-statistics-form-labels'
 vi.mock('@/features/vocabulary/hooks/use-vocabulary-set', async (importOriginal) => {
   const actual = await importOriginal<Pick<typeof VocabularyModule, 'useVocabularySet'>>()
   return {

@@ -19,8 +19,8 @@ import {
   movementAlternativeRecordToForm,
   movementRecordToRows,
 } from '../../../lib/forms/fields/content-movement-form-fields'
-import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
-import { monsterMovementDefinitionFromForm } from '../../../monsters/lib/monster-movement-definition'
+import type { MonsterFormValues } from '../../../monsters/lib/form/monster-form-values'
+import { monsterMovementDefinitionFromForm } from '../../../monsters/lib/statistics/monster-movement-definition'
 import type { TraitRowForm } from '../../../species/lib/species-trait-form-schema'
 import { traitFromFormRow } from '../../../species/lib/species-trait-form-values'
 

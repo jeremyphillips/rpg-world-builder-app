@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import { resolveMasterDetailRowTitle } from '../lib/master-detail/metadata/master-detail-row-title'
-import { MONSTER_ACTION_ITEM_NOUN } from '../monsters/lib/monster-form-labels'
+import { MONSTER_ACTION_ITEM_NOUN } from '../monsters/lib/master-detail/monster-master-detail-labels'
 import { createMonsterActionRowTitleConfig } from '../monsters/lib/actions/list/monster-action-row-title'
-import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
+import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values'
 import type { MonsterActionDraftRow } from '../monsters/lib/actions/draft/monster-action-presets'
 
 describe('pilot family detach control', () => {

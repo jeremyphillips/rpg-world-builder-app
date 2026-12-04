@@ -11,16 +11,16 @@ import {
 } from '@rpg/contracts'
 import { z } from 'zod'
 
-import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
+import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import {
   refineMovementAlternativeForm,
   refineMovementRows,
   type MovementAlternativeFormValues,
   type MovementRowDraftFormValues,
-} from '../../lib/forms/fields/content-movement-form-fields'
+} from '../../../lib/forms/fields/content-movement-form-fields'
 import { normalizeMonsterFormValues } from './normalize-monster-form-values'
 import { monsterMagicPropertyProvider } from './monster-form-derivation'
-import { stripMonsterHitPointsAuthoringFields } from './statistics/monster-hit-points-form.lib'
+import { stripMonsterHitPointsAuthoringFields } from '../statistics/monster-hit-points-form.lib'
 import type { MonsterFormValues } from './monster-form-values'
 
 function catalogLoadStatus(

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { monsterFormDef } from '../monster-form-def'
-import { buildMonsterInput, resolveMonsterCreateDefaultValues } from '../monster-form-values'
+import { monsterFormDef } from '../form/monster-form-def'
+import { buildMonsterInput, resolveMonsterCreateDefaultValues } from '../form/monster-form-values'
 
 describe('private monster form', () => {
   it('registers and round-trips traits and actions', () => {

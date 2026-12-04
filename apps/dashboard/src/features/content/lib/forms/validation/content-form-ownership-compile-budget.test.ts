@@ -10,7 +10,7 @@ import {
 import { buildClassTabs } from '../../../classes/lib/class-form-fields'
 import { buildClassFeatureRowVariantTopology } from '../../../classes/lib/class-feature-form-fields'
 import { buildEquipmentFields } from '../../../equipment/lib/equipment-form-fields'
-import { buildMonsterTabs } from '../../../monsters/lib/monster-form-fields'
+import { buildMonsterTabs } from '../../../monsters/lib/form/monster-form-fields'
 import { movementAlternativeGroupField } from '../../../lib/forms/fields/content-movement-form-fields'
 
 const PILOT_COMPILE_TARGETS = [

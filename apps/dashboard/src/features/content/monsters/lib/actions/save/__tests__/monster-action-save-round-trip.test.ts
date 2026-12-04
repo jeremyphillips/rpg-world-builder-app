@@ -17,9 +17,9 @@ const CONDITION_BREATH_PRESET_IDS = [
   'paralyzing-breath',
 ] as const
 
-import { monsterFormTestValues } from '../../../monster-form-test-values'
-import type { MonsterFormValues } from '../../../monster-form-values'
-import { normalizeMonsterFormValues } from '../../../normalize-monster-form-values'
+import { monsterFormTestValues } from '../../../form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
+import { normalizeMonsterFormValues } from '../../../form/normalize-monster-form-values'
 import { createMonsterActionFromAcquisition } from '../../acquisition/monster-action-acquisition'
 import type { MonsterActionDraftRow } from '../../draft/monster-action-presets'
 

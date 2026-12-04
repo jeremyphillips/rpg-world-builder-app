@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
-import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/monster-form-write-options'
+import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/form/monster-form-write-options'
 import type { MonsterActionDraftRow } from '../../../../lib/actions/draft/monster-action-presets'
 import {
   multiattackActionKindById,

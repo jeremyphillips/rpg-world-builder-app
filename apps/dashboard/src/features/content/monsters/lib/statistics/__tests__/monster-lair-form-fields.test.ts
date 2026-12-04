@@ -14,9 +14,9 @@ import {
   resolveMonsterLairExperienceModeOptions,
   seedMonsterLairExperience,
 } from '../monster-lair-form-fields.lib'
-import { monsterToFormValues } from '../../monster-form-values'
-import { normalizeMonsterFormValues } from '../../normalize-monster-form-values'
-import { resolveMonsterCreateDefaultValues } from '../../monster-form-values'
+import { monsterToFormValues } from '../../form/monster-form-values'
+import { normalizeMonsterFormValues } from '../../form/normalize-monster-form-values'
+import { resolveMonsterCreateDefaultValues } from '../../form/monster-form-values'
 
 type NamedGroupItem = Extract<FormItem, { kind: 'group' }>
 

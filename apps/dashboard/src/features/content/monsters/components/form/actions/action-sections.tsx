@@ -45,7 +45,7 @@ import {
   formatRemoveReferencedActionBody,
   MONSTER_MOVE_REFERENCED_ACTION_HEADLINE,
   MONSTER_REMOVE_REFERENCED_ACTION_HEADLINE,
-} from '../../../lib/monster-form-labels'
+} from '../../../lib/actions/references/monster-action-reference-copy'
 import type { MonsterActionDraftRow } from '../../../lib/actions/draft/monster-action-presets'
 import { monsterFormSectionRows } from '../../../lib/actions/sections/monster-action-section-access'
 import type { MonsterActionPending } from '../../../hooks/use-monster-action-sections'
@@ -56,24 +56,26 @@ import {
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../../../lib/monster-form-derivation'
+} from '../../../lib/form/monster-form-derivation'
 import {
   MONSTER_ACTIONS_HEADING,
-  MONSTER_LEGENDARY_ACTIONS_HEADING,
-  MONSTER_ADD_LABEL,
   MONSTER_BONUS_ACTIONS_HEADING,
-  MONSTER_CANCEL_LABEL,
-  MONSTER_DROP_TRIGGER_CONFIRM,
-  MONSTER_MOVE_TO_LABEL,
+  MONSTER_LEGENDARY_ACTIONS_HEADING,
   MONSTER_REACTIONS_HEADING,
-  formatDropTriggerBody,
-} from '../../../lib/monster-form-labels'
+  monsterActionSectionEmptyLabel,
+} from '../../../lib/actions/list/monster-action-list-labels'
 import {
   MONSTER_ACTION_ITEM_NOUN,
-  monsterActionSectionEmptyLabel,
-} from '../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../lib/monster-form-values'
-import { monsterActionRowResolveFields } from '../../../lib/monster-master-detail-validation-fields'
+  MONSTER_ADD_LABEL,
+  MONSTER_CANCEL_LABEL,
+  MONSTER_MOVE_TO_LABEL,
+} from '../../../lib/master-detail/monster-master-detail-labels'
+import {
+  MONSTER_DROP_TRIGGER_CONFIRM,
+  formatDropTriggerBody,
+} from '../../../lib/equipment/loadout/monster-equipment-notices'
+import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
+import { monsterActionRowResolveFields } from '../../../lib/master-detail/monster-embedded-validation-fields'
 import { useMonsterActionSections } from '../../../hooks/use-monster-action-sections'
 import { MonsterActionDetail } from './action-detail'
 

@@ -18,7 +18,7 @@ import {
   multiattackTargetAttackOptions,
 } from '../monster-multiattack-form-options'
 import type { MonsterActionDraftRow } from '../../draft/monster-action-presets'
-import type { MonsterFormValues } from '../../../monster-form-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
 
 const ctx = {
   entityCatalogLayer: 'homebrew',

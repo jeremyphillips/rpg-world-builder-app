@@ -4,7 +4,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../../lib/monster-form-values'
+} from '../../../../../lib/form/monster-form-values'
 import { MonsterLegendarySpellcastingActionField } from '../casting-ability.slot'
 
 const meta = {

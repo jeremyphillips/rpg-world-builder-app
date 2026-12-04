@@ -2,7 +2,7 @@ import {
   findActionsReferencingEntry,
   type MonsterEquipmentActionReference,
 } from '../../actions/references/monster-action-equipment-references'
-import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../../monster-form-values'
+import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../../form/monster-form-values'
 import { equipmentEntryHasMeaningfulCustomization } from '../catalog/equipment-entry-customization.lib'
 
 export { equipmentEntryHasMeaningfulCustomization } from '../catalog/equipment-entry-customization.lib'

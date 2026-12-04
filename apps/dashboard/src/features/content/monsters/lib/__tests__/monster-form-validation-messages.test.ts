@@ -13,10 +13,10 @@ import { collectIssueClaimReport } from '@rpg/ui/form/test-utils'
 import { describe, expect, it } from 'vitest'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
-import { MONSTER_CHALLENGE_HEADING } from '../monster-form-labels'
-import { buildMonsterTabs } from '../monster-form-fields'
-import { resolveMonsterFormSchema } from '../monster-form-schema'
-import { normalizeMonsterFormValues } from '../normalize-monster-form-values'
+import { MONSTER_CHALLENGE_HEADING } from '../statistics/monster-statistics-form-labels'
+import { buildMonsterTabs } from '../form/monster-form-fields'
+import { resolveMonsterFormSchema } from '../form/monster-form-schema'
+import { normalizeMonsterFormValues } from '../form/normalize-monster-form-values'
 
 const RULESET = 'srd-cc-5.2.1'
 const onHitPropertyId = `${RULESET}:weapon-on-hit-effects`

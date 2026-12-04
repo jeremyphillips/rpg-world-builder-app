@@ -9,7 +9,7 @@ import {
   vocabularyTermFieldCopy,
 } from '@rpg/contracts'
 import type { FormItem, FieldOption } from '@rpg/ui/form'
-import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
+import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 
 const MONSTER_CREATURE_FAMILY_CLEAR_HEADLINE = 'Remove creature families?'
 const MONSTER_CLASS_CLASSIFICATION_CLEAR_HEADLINE = 'Remove class classifications?'

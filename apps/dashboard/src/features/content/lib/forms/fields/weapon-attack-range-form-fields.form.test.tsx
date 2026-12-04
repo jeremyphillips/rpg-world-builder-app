@@ -27,8 +27,7 @@ import {
 import {
   MONSTER_ACTION_DISTANCE_SECTION_LEGEND,
   MONSTER_ACTION_REACH_FIELD_LABEL,
-} from '../../../monsters/lib/monster-form-labels'
-
+} from '../../../monsters/lib/actions/detail-fields/monster-action-mechanic-labels'
 const longRangeMessage = formatFieldMessage(
   equipmentVariantValidationMessages.longRangeExceedsNormal(),
 )

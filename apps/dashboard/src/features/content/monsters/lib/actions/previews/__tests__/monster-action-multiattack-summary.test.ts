@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import {
-  MONSTER_MULTIATTACK_STEPS_LABEL,
-  formatMonsterActionMultiattackPreviewConfigureHint,
-} from '../../../monster-form-labels'
-import { monsterFormTestValues } from '../../../monster-form-test-values'
-import type { MonsterFormValues } from '../../../monster-form-values'
+import { MONSTER_MULTIATTACK_STEPS_LABEL } from '../../multiattack/monster-multiattack-form-labels'
+import { formatMonsterActionMultiattackPreviewConfigureHint } from '../monster-action-preview-labels'
+import { monsterFormTestValues } from '../../../form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
 import { buildMonsterActionMultiattackPreview } from '../monster-action-multiattack-summary'
 
 function readyCtx(): ContentFormCtx {

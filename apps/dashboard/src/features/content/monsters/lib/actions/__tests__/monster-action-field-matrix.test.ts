@@ -31,7 +31,7 @@ import {
 import { monsterActionDetailFields } from '../detail-fields/monster-action-detail-fields'
 import { attackOnHitFormFields } from '../../../../lib/forms/mechanics/effects/attack-on-hit-form-fields'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
-import { createMonsterRowId } from '../../monster-row-id'
+import { createMonsterRowId } from '../../master-detail/monster-row-id'
 import {
   resolveFirstInvalidActionPath,
   resolveMonsterActionSelectionAfterRemoval,
@@ -42,7 +42,7 @@ import {
   MONSTER_SAVE_TARGETING_LEGEND,
   MONSTER_SAVE_TARGETING_MODE_AREA_FROM_SELF,
   MONSTER_SAVE_TARGET_RESTRICTIONS_LABEL,
-} from '../../monster-form-labels'
+} from '../save/monster-save-authoring-labels'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import {
   collectMonsterFormAdvisories,
@@ -52,8 +52,8 @@ import {
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../monster-form-values'
-import { buildMonsterInput, monsterToFormValues } from '../../monster-form-values'
+} from '../../form/monster-form-values'
+import { buildMonsterInput, monsterToFormValues } from '../../form/monster-form-values'
 import type { FieldErrors } from 'react-hook-form'
 
 describe('monster action acquisition', () => {

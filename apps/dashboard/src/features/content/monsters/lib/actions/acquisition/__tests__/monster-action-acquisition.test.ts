@@ -18,7 +18,7 @@ import {
   MONSTER_ACQUISITION_SPELL_STANDALONE_DESCRIPTION,
   MONSTER_ACQUISITION_WEAPON_DESCRIPTION,
   MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
-} from '../../../monster-form-labels'
+} from '../monster-action-acquisition-labels'
 import type { MonsterActionDraftRow } from '../../draft/monster-action-presets'
 import type { FormCastingSections } from '../../../casting/spellcasting-sources.lib'
 import type { ActionPresetId } from '@rpg/contracts'

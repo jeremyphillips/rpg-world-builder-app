@@ -11,12 +11,12 @@ import { FormItems, toOptions } from '@rpg/ui/form'
 import { useWatch } from 'react-hook-form'
 
 import { movementRowsToRecordForPreview } from '../../../../lib/forms/fields/content-movement-form-fields'
-import type { MonsterFormValues } from '../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
 import {
   MONSTER_FORM_DIFFERENCES_FALLBACK_NOTE,
   MONSTER_FORM_DIFFERENCES_LABEL,
-} from '../../../lib/monster-form-labels'
-import { normalizeMonsterDraftForPreview } from '../../../lib/normalize-monster-form-values'
+} from '../../../lib/creature-forms/monster-forms-form-labels'
+import { normalizeMonsterDraftForPreview } from '../../../lib/form/normalize-monster-form-values'
 
 const FORM_DIFFERENCES_PRESENTATION_LABELS = {
   'stat-rows': FORM_DIFFERENCES_PRESENTATION_ENTRIES['stat-rows'].label,

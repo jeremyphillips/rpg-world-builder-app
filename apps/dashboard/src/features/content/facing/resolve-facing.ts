@@ -8,7 +8,7 @@ import type {
 import { adaptClassFeatureDraftRow } from './adapters/class-feature-draft.adapter'
 import type { ContentFormCtx } from '../lib/forms/registry/content-form-registry'
 import type { MonsterActionSection } from '../monsters/lib/actions/references/monster-action-equipment-references'
-import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
+import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values'
 import {
   resolveClassFeatureDraftFacing,
   resolveClassFeaturePersistedFacing,

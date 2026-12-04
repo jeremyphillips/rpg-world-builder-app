@@ -2,9 +2,9 @@ import { act, render, waitFor } from '@testing-library/react'
 import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
-import { monsterFormTestValues } from '../../../../../lib/monster-form-test-values'
-import type { MonsterFormValues } from '../../../../../lib/monster-form-values'
-import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../../lib/monster-form-write-options'
+import { monsterFormTestValues } from '../../../../../lib/form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../../../lib/form/monster-form-values'
+import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../../lib/form/monster-form-write-options'
 import type { MonsterActionDraftRow } from '../../../../../lib/actions/draft/monster-action-presets'
 import { MonsterMultiattackUseStepActionTransitionSlot } from '../multiattack-use-step-action-transition.slot'
 

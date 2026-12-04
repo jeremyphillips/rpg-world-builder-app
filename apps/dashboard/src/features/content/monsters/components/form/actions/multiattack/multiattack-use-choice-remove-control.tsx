@@ -1,7 +1,7 @@
 import { ArrayItemRemoveButton, useArrayFieldContext } from '@rpg/ui/form'
 import { useFormContext } from 'react-hook-form'
 
-import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/monster-form-write-options'
+import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/form/monster-form-write-options'
 import { multiattackUseChoiceRemovePlan } from '../../../../lib/actions/multiattack/monster-multiattack-use-choice.lib'
 
 export function MonsterMultiattackUseChoiceRemoveControl() {

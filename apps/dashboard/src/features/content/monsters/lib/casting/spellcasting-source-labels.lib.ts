@@ -3,8 +3,8 @@ import { joinInlineMetadata } from '@rpg/contracts/primitives'
 import type { ResolvedSpellCastingSource } from '@rpg/contracts'
 
 import { masterDetailItemTitle } from '../../../lib/master-detail/master-detail-constants'
-import { monsterActionSectionHeading, MONSTER_ACTION_ITEM_NOUN } from '../monster-form-labels'
-
+import { monsterActionSectionHeading } from '../actions/list/monster-action-list-labels'
+import { MONSTER_ACTION_ITEM_NOUN } from '../master-detail/monster-master-detail-labels'
 function sourceTitle(source: ResolvedSpellCastingSource): string {
   return source.name?.trim() || masterDetailItemTitle(undefined, MONSTER_ACTION_ITEM_NOUN)
 }

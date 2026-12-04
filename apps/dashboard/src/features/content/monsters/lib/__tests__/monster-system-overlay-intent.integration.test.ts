@@ -6,8 +6,8 @@ import { makeContentFormCtx, TEST_CAMPAIGN_ID } from '../../../lib/fixtures/cont
 import { serializeContentFormInput } from '../../../lib/forms/registry/content-form-serialize-input.lib'
 import { loadContentEditFormState } from '../../../lib/forms/shells/edit/content-edit-load'
 
-import { monsterFormDef } from '../monster-form-def'
-import type { MonsterFormValues } from '../monster-form-values'
+import { monsterFormDef } from '../form/monster-form-def'
+import type { MonsterFormValues } from '../form/monster-form-values'
 
 const RULESET_ID = 'srd-cc-5.2.1'
 const HOMEBREW_TRAIT_ID = 'hb-trait-1'

@@ -2,11 +2,14 @@ import * as contracts from '@rpg/contracts'
 import type { AuthoringRollPartial } from '@rpg/contracts'
 import { describe, expect, it, vi } from 'vitest'
 
-import { normalizeMonsterFormValues } from '../normalize-monster-form-values'
-import { monsterFormTestValues } from '../monster-form-test-values'
-import { resolveMonsterCreateDefaultValues, type MonsterFormValues } from '../monster-form-values'
-import { buildMonsterPreviewSections } from '../monster-form-preview'
-import { buildMonsterInput } from '../monster-form-values'
+import { normalizeMonsterFormValues } from '../form/normalize-monster-form-values'
+import { monsterFormTestValues } from '../form/__tests__/fixtures/monster-form-test-values'
+import {
+  resolveMonsterCreateDefaultValues,
+  type MonsterFormValues,
+} from '../form/monster-form-values'
+import { buildMonsterPreviewSections } from '../form/monster-form-preview'
+import { buildMonsterInput } from '../form/monster-form-values'
 
 describe('normalizeMonsterFormValues', () => {
   it('strips inactive save branches during normalize', () => {

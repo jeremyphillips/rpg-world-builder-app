@@ -22,7 +22,7 @@ import {
 } from '../actions/references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../actions/draft/monster-action-presets'
 import { readWalkSpeed, isLeapWholeFeet } from '../actions/detail-fields/leap-distance-options'
-import type { MonsterFormValues } from '../monster-form-values'
+import type { MonsterFormValues } from '../form/monster-form-values'
 import {
   monsterFormSectionRowNamePrefix,
   monsterFormSectionRows,

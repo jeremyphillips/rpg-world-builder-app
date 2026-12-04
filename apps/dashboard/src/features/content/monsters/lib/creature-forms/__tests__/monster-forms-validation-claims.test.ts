@@ -8,13 +8,13 @@ import {
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { buildMonsterTabs } from '../../monster-form-fields'
+import { buildMonsterTabs } from '../../form/monster-form-fields'
 import {
   monsterClaimCtx,
   monsterClaimFields,
   monsterClaimSchema,
   monsterClaimValues,
-} from '../../actions/claim-harness/__tests__/monster-action-claim-fixtures'
+} from '../../actions/__tests__/claim-harness/monster-action-claim-fixtures'
 
 const validAction = {
   id: 'action',

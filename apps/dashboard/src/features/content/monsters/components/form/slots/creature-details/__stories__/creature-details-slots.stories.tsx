@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 
-import type { MonsterFormValues } from '../../../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../../../lib/form/monster-form-values'
 import { MonsterCreatureDetailsLanguagesSlot } from '../languages.slot'
 import { MonsterCreatureDetailsSensesSlot } from '../senses.slot'
 import { MonsterCreatureDetailsSkillsSlot } from '../skills.slot'

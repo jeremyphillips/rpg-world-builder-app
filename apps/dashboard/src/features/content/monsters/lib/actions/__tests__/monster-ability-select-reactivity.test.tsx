@@ -5,8 +5,8 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { AbilityReferenceSelectField } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/ability-reference-select-field'
-import { monsterFormTestValues } from '../../monster-form-test-values'
-import type { MonsterFormValues } from '../../monster-form-values'
+import { monsterFormTestValues } from '../../form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
 
 beforeAll(() => {

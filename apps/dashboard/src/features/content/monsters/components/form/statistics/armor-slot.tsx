@@ -13,7 +13,7 @@ import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../../../lib/monster-form-derivation'
+} from '../../../lib/form/monster-form-derivation'
 import {
   commitMonsterArmorSlotReplacement,
   planArmorSlotReplacement,
@@ -23,13 +23,16 @@ import {
   resolveMonsterFormWeaponGrants,
 } from '../../../lib/equipment/loadout/monster-loadout-picker.lib'
 import { resolveEquipmentRemovalDecision } from '../../../lib/equipment/loadout/resolve-equipment-removal-decision.lib'
+import { formatEquipmentCustomizationRemovalSummary } from '../../../lib/equipment/catalog/equipment-entry-customization.lib'
+import { formatArmorSlotReplacementConfirmCopy } from '../../../lib/equipment/loadout/monster-equipment-confirm-copy'
 import {
-  formatArmorSlotReplacementConfirmCopy,
-  formatEquipmentCustomizationRemovalSummary,
   getMonsterArmorSlotUiCopy,
   MONSTER_ARMOR_SLOT_EMPTY_LABEL,
-} from '../../../lib/monster-form-labels'
-import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../../../lib/monster-form-values'
+} from '../../../lib/statistics/monster-statistics-form-labels'
+import type {
+  MonsterEquipmentFormEntry,
+  MonsterFormValues,
+} from '../../../lib/form/monster-form-values'
 import { useMonsterEquipmentEntryActions } from '../../../hooks/use-monster-equipment-entry-actions'
 
 function slotEntries(

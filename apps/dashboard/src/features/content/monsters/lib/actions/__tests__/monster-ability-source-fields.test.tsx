@@ -12,13 +12,10 @@ import { SAVING_THROW_DC_SOURCE_LABEL } from '../../../../lib/forms/mechanics/sa
 import { SPELLCASTING_ABILITY_FIELD_LABEL } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
 import { getSaveMethodDcSourceKindLabel } from '@rpg/contracts'
 
-import {
-  MONSTER_ATTACK_BONUS_LABEL,
-  MONSTER_SAVE_DC_ABILITY_LABEL,
-} from '../../monster-form-labels'
-
-import { monsterFormTestValues } from '../../monster-form-test-values'
-import type { MonsterFormValues } from '../../monster-form-values'
+import { MONSTER_ATTACK_BONUS_LABEL } from '../detail-fields/monster-action-mechanic-labels'
+import { MONSTER_SAVE_DC_ABILITY_LABEL } from '../detail-fields/monster-action-mechanic-labels'
+import { monsterFormTestValues } from '../../form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import { monsterActionDetailFields } from '../detail-fields/monster-action-detail-fields'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 

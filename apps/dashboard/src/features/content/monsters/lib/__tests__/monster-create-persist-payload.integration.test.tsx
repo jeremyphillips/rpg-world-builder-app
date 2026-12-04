@@ -15,11 +15,11 @@ import { augmentTabsWithHoistedName } from '../../../lib/forms/shells/layout/con
 import { ContentFormWriteGateProvider } from '../../../lib/forms/shells/layout/content-form-write-gate'
 import { prepareSerializedContentFormWrite } from '../../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
 import { useContentFormSubmit } from '../../../lib/forms/shells/submit/content-form-submit'
-import { buildMonsterTabs } from '../monster-form-fields'
-import { monsterFormDef } from '../monster-form-def'
-import { MONSTER_FORM_TAB } from '../monster-form-view'
-import { resolveMonsterFormSchema } from '../monster-form-schema'
-import { monsterToFormValues, type MonsterFormValues } from '../monster-form-values'
+import { buildMonsterTabs } from '../form/monster-form-fields'
+import { monsterFormDef } from '../form/monster-form-def'
+import { MONSTER_FORM_TAB } from '../form/monster-form-view'
+import { resolveMonsterFormSchema } from '../form/monster-form-schema'
+import { monsterToFormValues, type MonsterFormValues } from '../form/monster-form-values'
 
 const RULESET_ID = 'srd-cc-5.2.1'
 

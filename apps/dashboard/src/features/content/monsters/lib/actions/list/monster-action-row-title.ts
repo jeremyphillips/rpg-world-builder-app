@@ -3,7 +3,7 @@ import { monsterActionKindSchema, type MonsterActionKind } from '@rpg/contracts'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import type { MasterDetailRowTitleConfig } from '../../../../lib/master-detail/metadata/master-detail-row-title'
 import type { MonsterActionCaptionFacts } from '../../../../lib/master-detail/metadata/master-detail-caption-facts'
-import type { MonsterFormValues } from '../../monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 

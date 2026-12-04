@@ -11,8 +11,8 @@ import {
   telepathyRangeFromFeet,
   telepathyRangeUnitOptions,
 } from '../../../../../lib/forms/fields/content-sense-range-form-fields'
-import { MONSTER_TELEPATHY_HINT } from '../../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+import { MONSTER_TELEPATHY_HINT } from '../../../../lib/creature-details/monster-creature-details-form-labels'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 const CLEARED_RANGE = -1
 

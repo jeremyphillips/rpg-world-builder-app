@@ -14,14 +14,18 @@ import { monsterSpellCastAtLevelField } from '../spell/monster-spell-cast-at-lev
 import { monsterSpellComponentRequirementsField } from '../spell/monster-spell-component-form-fields'
 import {
   MONSTER_CAST_SPELL_HINT,
+  MONSTER_SPELLCASTING_SPELL_HINT,
+} from '../spell/monster-spell-form-labels'
+import {
   MONSTER_MOVEMENT_HINT,
   MONSTER_MOVEMENT_LABEL,
   MONSTER_MOVEMENT_OPPORTUNITY_LABEL,
   MONSTER_MOVEMENT_PLACEHOLDER,
+} from '../acquisition/monster-action-acquisition-labels'
+import {
   MONSTER_REFERENCE_ACTION_HINT,
   MONSTER_REFERENCE_ACTION_LABEL,
-  MONSTER_SPELLCASTING_SPELL_HINT,
-} from '../../monster-form-labels'
+} from '../acquisition/monster-action-acquisition-labels'
 import type { LegendaryActionCategory } from './legendary-action-category'
 
 export function monsterSpellIdField(

@@ -11,14 +11,14 @@ import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 import { prepareMonsterTraitDraftRow } from '../../../../../facing/adapters/monster-trait-draft.adapter'
 import { resolveMonsterTraitDraftFacing } from '../../../../../facing/domains/trait/resolve-trait-facing'
 import { makeContentFormCtx } from '../../../../../lib/fixtures/content-form-ctx'
-import { buildMonsterInput, monsterToFormValues } from '../../../../lib/monster-form-values'
+import { buildMonsterInput, monsterToFormValues } from '../../../../lib/form/monster-form-values'
 import { serializeContentFormInput } from '../../../../../lib/forms/registry/content-form-serialize-input.lib'
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
-import { monsterFormDef } from '../../../../lib/monster-form-def'
+} from '../../../../lib/form/monster-form-values'
+import { monsterFormDef } from '../../../../lib/form/monster-form-def'
 import { resolveTraitStatBlockRulesFacingForFormRow } from '../../../../lib/presentation/resolve-trait-stat-block-rules-facing'
 import { isAcquisitionFamilyOption } from '../../../../../lib/acquisition'
 import { monsterTraitTemplateAcquisitionOptions } from '../../../../lib/traits/monster-trait-acquisition'

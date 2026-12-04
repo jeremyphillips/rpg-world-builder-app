@@ -17,9 +17,9 @@ import { ZodError } from 'zod'
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { buildMonsterInput } from '../../../../lib/monster-form-values'
-import { monsterFormTestValues } from '../../../../lib/monster-form-test-values'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+import { buildMonsterInput } from '../../../../lib/form/monster-form-values'
+import { monsterFormTestValues } from '../../../../lib/form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 import { MonsterActionSections } from '../action-sections'
 
 beforeAll(() => {

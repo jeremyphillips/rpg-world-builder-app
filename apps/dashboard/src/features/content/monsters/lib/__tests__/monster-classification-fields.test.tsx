@@ -16,10 +16,10 @@ import {
   monsterClassificationFields,
   monsterFamilyFieldOptions,
   monsterClassFieldOptions,
-} from '../monster-classification-fields'
-import { normalizeMonsterFormValues } from '../normalize-monster-form-values'
-import { monsterToFormValues, resolveMonsterCreateDefaultValues } from '../monster-form-values'
-import { buildMonsterPreviewIdentity } from '../monster-form-preview'
+} from '../form/monster-classification-fields'
+import { normalizeMonsterFormValues } from '../form/normalize-monster-form-values'
+import { monsterToFormValues, resolveMonsterCreateDefaultValues } from '../form/monster-form-values'
+import { buildMonsterPreviewIdentity } from '../form/monster-form-preview'
 import { pickMonster } from '@/test/fixtures/pick'
 
 const wizard = makeCharacterClass({ id: 'custom:wizard', name: 'Wizard' })

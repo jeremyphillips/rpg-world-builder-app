@@ -6,7 +6,7 @@ import {
   type SystemRulesetId,
 } from '@rpg/contracts'
 
-import type { MonsterEquipmentFormEntry } from '../../monster-form-values'
+import type { MonsterEquipmentFormEntry } from '../../form/monster-form-values'
 
 export type MonsterEquipmentRecommendationCandidate = {
   equipmentId: string

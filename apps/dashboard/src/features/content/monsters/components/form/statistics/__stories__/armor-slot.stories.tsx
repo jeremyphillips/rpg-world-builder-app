@@ -8,7 +8,7 @@ import { createPlainMonsterEquipmentEntry } from '../../../../lib/equipment/load
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
+} from '../../../../lib/form/monster-form-values'
 import { MonsterArmorSlotBody } from '../armor-slot'
 
 const leather = pickEquipment('leather-armor')

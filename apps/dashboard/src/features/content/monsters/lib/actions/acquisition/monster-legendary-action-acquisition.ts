@@ -11,22 +11,22 @@ import {
 import type { ButtonDropdownItem } from '@rpg/ui'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import {
+  LEGENDARY_ACTION_CATEGORY_LABELS,
   LEGENDARY_CAST_SPELL_DEFAULT_NAME,
   LEGENDARY_CAST_SPELL_DESCRIPTION,
   LEGENDARY_CAST_SPELL_DISABLED_NOTE,
   LEGENDARY_CAST_SPELL_LABEL,
-  LEGENDARY_ACTION_CATEGORY_LABELS,
-  MONSTER_ACQUISITION_SAVE_DESCRIPTION,
-  MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
-  MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL,
   LEGENDARY_REFERENCE_DISABLED_NOTE,
   LEGENDARY_SPELLCASTING_DEFAULT_NAME,
   LEGENDARY_SPELLCASTING_DESCRIPTION,
   LEGENDARY_SPELLCASTING_DISABLED_NOTE,
-} from '../../monster-form-labels'
-import type { MonsterFormValues } from '../../monster-form-values'
+  MONSTER_ACQUISITION_SAVE_DESCRIPTION,
+  MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
+} from './monster-action-acquisition-labels'
+import { MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL } from '../references/monster-action-reference-copy'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import { createSpellActionDraft } from './monster-action-acquisition'
-import { createMonsterRowId } from '../../monster-row-id'
+import { createMonsterRowId } from '../../master-detail/monster-row-id'
 import {
   LEGENDARY_ACQUISITION_OPTION_ID,
   type LegendaryAcquisitionCategory,

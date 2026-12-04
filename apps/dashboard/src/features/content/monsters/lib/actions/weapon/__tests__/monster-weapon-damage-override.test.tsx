@@ -7,12 +7,15 @@ import { describe, expect, it } from 'vitest'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 import type { MonsterActionDraftRow } from '../../draft/monster-action-presets'
-import { buildMonsterInput, resolveMonsterCreateDefaultValues } from '../../../monster-form-values'
+import {
+  buildMonsterInput,
+  resolveMonsterCreateDefaultValues,
+} from '../../../form/monster-form-values'
 import { mapWeaponActionDamageToForm } from '../monster-weapon-damage-form'
 import {
   MONSTER_WEAPON_DAMAGE_SOURCE_PREVIEW_LABEL,
   MONSTER_WEAPON_DAMAGE_USING_LABEL,
-} from '../../../monster-form-labels'
+} from '../monster-weapon-damage-labels'
 import {
   monsterWeaponDamageOverrideAddDisabled,
   monsterWeaponDamageOverrideField,

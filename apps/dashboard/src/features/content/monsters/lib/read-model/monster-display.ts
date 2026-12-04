@@ -71,14 +71,13 @@ import {
   actionReferenceHeadings,
   type MonsterCatalogLoadState,
 } from '../presentation/resolve-action-stat-block-rules-facing'
-import type { MonsterFormValues } from '../monster-form-values'
+import type { MonsterFormValues } from '../form/monster-form-values'
 import {
   monsterTraitFacingHost,
   monsterTraitFacingValuesFromMonster,
 } from '../../../facing/domains/trait/resolve-trait-facing'
 import { resolveTraitStatBlockRulesFacingForFormRow } from '../presentation/resolve-trait-stat-block-rules-facing'
-import { MONSTER_HP_MINIMUM_NOTE } from '../monster-form-labels'
-
+import { MONSTER_HP_MINIMUM_NOTE } from '../statistics/monster-statistics-form-labels'
 export { MONSTER_HP_MINIMUM_NOTE, MONSTER_UNRESOLVED_CATALOG_REFERENCE }
 
 export type { MonsterCatalogLoadState }

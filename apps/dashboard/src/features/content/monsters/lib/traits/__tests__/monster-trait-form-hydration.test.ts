@@ -1,7 +1,7 @@
 import { getMonsterBySlug } from '@rpg/catalog/monsters'
 import { describe, expect, it } from 'vitest'
 
-import { monsterToFormValues } from '../../monster-form-values'
+import { monsterToFormValues } from '../../form/monster-form-values'
 import { hydrateMonsterTraitFormRow } from '../monster-trait-form-hydration'
 
 describe('hydrateMonsterTraitFormRows', () => {

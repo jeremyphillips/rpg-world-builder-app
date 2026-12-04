@@ -17,9 +17,9 @@ import { monsterFormSectionRows } from '../../../monsters/lib/actions/sections/m
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../../../monsters/lib/monster-form-derivation'
+} from '../../../monsters/lib/form/monster-form-derivation'
 import { resolveActionStatBlockRulesFacingForForm } from '../../../monsters/lib/presentation/resolve-action-stat-block-rules-facing-for-form'
-import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
+import type { MonsterFormValues } from '../../../monsters/lib/form/monster-form-values'
 
 function attackLineDocument(line: string): StatBlockProseDocument {
   const paragraph: StatBlockProse = [{ kind: 'text', value: line }]

@@ -9,7 +9,7 @@ import { useFormContext, useWatch, type UseFormSetValue } from 'react-hook-form'
 
 import { masterDetailItemTitle } from '../../lib/master-detail/master-detail-constants'
 import { duplicateMasterDetailRow } from '../../lib/master-detail/field-array/duplicate-master-detail-row'
-import { MONSTER_ACTION_ITEM_NOUN } from '../lib/monster-form-labels'
+import { MONSTER_ACTION_ITEM_NOUN } from '../lib/master-detail/monster-master-detail-labels'
 import { useMasterDetailArray } from '../../lib/master-detail/field-array/use-master-detail-array'
 import {
   createEquippedWeaponAcquisition,
@@ -37,17 +37,15 @@ import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
 } from '../lib/actions/references/monster-action-equipment-references'
-import {
-  formatAddedEquipmentNotice,
-  formatCastingSourceDeleteNotice,
-} from '../lib/monster-form-labels'
+import { formatAddedEquipmentNotice } from '../lib/equipment/loadout/monster-equipment-notices'
+import { formatCastingSourceDeleteNotice } from '../lib/casting/monster-casting-notices'
 import {
   collectMonsterActionSnapshotMissing,
   lostDefinedKeys,
 } from '../lib/actions/list/monster-action-row-snapshot.lib'
 import type { MonsterLegendaryActionDraft } from '@rpg/contracts'
 
-import type { MonsterFormValues } from '../lib/monster-form-values'
+import type { MonsterFormValues } from '../lib/form/monster-form-values'
 import {
   monsterFormSectionRows,
   monsterFormSectionRowsFieldName,

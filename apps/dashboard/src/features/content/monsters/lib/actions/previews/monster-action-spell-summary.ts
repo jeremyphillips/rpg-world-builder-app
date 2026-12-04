@@ -18,18 +18,18 @@ import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
   monsterSkillCatalog,
-} from '../../monster-form-derivation'
+} from '../../form/monster-form-derivation'
+import { formatMonsterActionSpellPreviewConfigureHint } from './monster-action-preview-labels'
+import { MONSTER_CHALLENGE_HEADING } from '../../statistics/monster-statistics-form-labels'
 import {
-  formatMonsterActionSpellPreviewConfigureHint,
-  MONSTER_CHALLENGE_HEADING,
   MONSTER_EQUIPMENT_CATALOG_ERROR,
   MONSTER_LOADING_EQUIPMENT,
   MONSTER_LOADING_SPELLS,
   MONSTER_SPELL_CATALOG_ERROR,
-} from '../../monster-form-labels'
+} from '../../form/monster-form-shell-labels'
 import { SPELLCASTING_ABILITY_FIELD_LABEL } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
-import type { MonsterFormValues } from '../../monster-form-values'
-import { normalizeMonsterDraftForPreview } from '../../normalize-monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
+import { normalizeMonsterDraftForPreview } from '../../form/normalize-monster-form-values'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import { findMonsterFormActionDraft } from './monster-action-draft-lookup'
 

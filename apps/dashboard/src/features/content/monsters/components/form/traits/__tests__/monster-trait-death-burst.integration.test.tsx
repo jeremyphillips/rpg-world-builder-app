@@ -41,14 +41,14 @@ import {
 } from '../../../../../lib/effects/effect-authoring-copy'
 import { hydrateMonsterTraitFormRow } from '../../../../lib/traits/monster-trait-form-hydration'
 import { makeContentFormCtx } from '../../../../../lib/fixtures/content-form-ctx'
-import { monsterFormTestValues } from '../../../../lib/monster-form-test-values'
+import { monsterFormTestValues } from '../../../../lib/form/__tests__/fixtures/monster-form-test-values'
 import {
   buildMonsterInput,
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
+} from '../../../../lib/form/monster-form-values'
 import { resolveTraitStatBlockRulesFacingForFormRow } from '../../../../lib/presentation/resolve-trait-stat-block-rules-facing'
-import { normalizeMonsterFormValues } from '../../../../lib/normalize-monster-form-values'
+import { normalizeMonsterFormValues } from '../../../../lib/form/normalize-monster-form-values'
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 import { MonsterTraitsEditor } from '../traits-editor'
 

@@ -1,8 +1,7 @@
 import { resolveMonsterActionIdentity, type Ability, type MonsterActionDraft } from '@rpg/contracts'
 
 import { masterDetailItemTitle } from '../../../lib/master-detail/master-detail-constants'
-import { MONSTER_ACTION_ITEM_NOUN } from '../monster-form-labels'
-
+import { MONSTER_ACTION_ITEM_NOUN } from '../master-detail/monster-master-detail-labels'
 type CastingRow = {
   id: string
   kind: string

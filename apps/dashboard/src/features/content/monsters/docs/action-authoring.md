@@ -68,7 +68,7 @@ removed when a rule is violated.
 Focused Vitest entry points after structural changes:
 
 - `lib/actions/__tests__/monster-action-field-matrix.test.ts` — field matrix and visibility
-- `lib/actions/claim-harness/__tests__/monster-action-*-routing.test.ts` / `claim-coverage.test.ts`
+- `lib/actions/__tests__/claim-harness/monster-action-*-routing.test.ts` / `claim-coverage.test.ts`
 - `lib/actions/list/__tests__/monster-action-editor-title.test.ts`
 - `lib/actions/save/monster-action-save-round-trip.test.ts`
 - `lib/normalize-monster-form-values.test.ts`

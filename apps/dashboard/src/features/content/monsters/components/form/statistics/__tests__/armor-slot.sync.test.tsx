@@ -12,7 +12,7 @@ import { createPlainMonsterEquipmentEntry } from '../../../../lib/equipment/load
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
+} from '../../../../lib/form/monster-form-values'
 import { MonsterEquipmentPanel } from '../../equipment/equipment-panel'
 import { MonsterArmorSlotBody } from '../armor-slot'
 

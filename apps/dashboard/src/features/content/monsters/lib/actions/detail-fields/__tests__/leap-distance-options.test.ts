@@ -2,8 +2,10 @@ import { MEASURED_RANGE_FEET } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { leapJumpPresetFeet, leapMovementPresetFeet, readWalkSpeed } from '../leap-distance-options'
-import { formatLeapWalkSpeedHint, MONSTER_LEAP_MOVEMENT_HINT } from '../../../monster-form-labels'
-
+import {
+  formatLeapWalkSpeedHint,
+  MONSTER_LEAP_MOVEMENT_HINT,
+} from '../monster-action-mechanic-labels'
 describe('leap distance presets', () => {
   it('filters jump distances above the cost and costs below the jump', () => {
     expect(leapJumpPresetFeet(undefined)).toEqual(MEASURED_RANGE_FEET)

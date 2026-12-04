@@ -5,7 +5,7 @@ import {
   MONSTER_DEFAULT_WEAPON_PROFICIENCY_MODE,
   weaponProficiencyHydrationFromWeapons,
 } from '../monster-weapon-proficiencies-form.lib'
-import { resolveMonsterCreateDefaultValues } from '../../monster-form-values'
+import { resolveMonsterCreateDefaultValues } from '../../form/monster-form-values'
 
 describe('coerceCreatureWeaponProficienciesForForm', () => {
   it('folds legacy target rows into a grant set', () => {

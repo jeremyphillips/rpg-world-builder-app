@@ -21,6 +21,8 @@ import {
   MONSTER_RULES_TEXT_LABEL,
   MONSTER_CUSTOM_DESCRIPTION_HINT,
   MONSTER_CUSTOM_DESCRIPTION_LABEL,
+} from '../../form/monster-identity-form-labels'
+import {
   MONSTER_TELEPORT_PASSENGER_HINT,
   MONSTER_TELEPORT_DISTANCE_HINT,
   MONSTER_TELEPORT_DISTANCE_LABEL,
@@ -35,15 +37,17 @@ import {
   MONSTER_TAKE_ACTIONS_RESTRICTION_HINT,
   MONSTER_TAKE_ACTIONS_RESTRICTION_LABEL,
   MONSTER_TAKE_ACTIONS_RESTRICTION_PLACEHOLDER,
-  MONSTER_REACTION_ADDITIONAL_RULES_HINT,
-  MONSTER_REACTION_ADDITIONAL_RULES_LABEL,
-  MONSTER_REACTION_REFERENCE_HINT,
-  MONSTER_REFERENCE_ACTION_LABEL,
   MONSTER_PARRY_AC_BONUS_HINT,
   MONSTER_PARRY_AC_BONUS_LABEL,
   MONSTER_PARRY_FOLLOW_UP_HINT,
   MONSTER_PARRY_FOLLOW_UP_LABEL,
-} from '../../monster-form-labels'
+} from './monster-action-mechanic-labels'
+import {
+  MONSTER_REACTION_ADDITIONAL_RULES_HINT,
+  MONSTER_REACTION_ADDITIONAL_RULES_LABEL,
+  MONSTER_REACTION_REFERENCE_HINT,
+} from './monster-action-mechanic-labels'
+import { MONSTER_REFERENCE_ACTION_LABEL } from '../acquisition/monster-action-acquisition-labels'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import { monsterActionActiveKeys } from '../sections/monster-action-kind'
@@ -54,7 +58,7 @@ import { legendaryActionCategory } from '../legendary/legendary-action-category'
 import { leapDistanceFields } from './leap-distance-options'
 import { legendaryActionDetailFields } from '../legendary/monster-legendary-action-fields'
 import type { MonsterActionAcquisitionChoice } from '../acquisition/monster-action-acquisition'
-import type { MonsterFormValues } from '../../monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import {
   monsterActionMechanicFields,
   monsterActionUsageEditor,

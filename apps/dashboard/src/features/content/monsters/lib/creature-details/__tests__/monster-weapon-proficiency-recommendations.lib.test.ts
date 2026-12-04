@@ -5,12 +5,12 @@ import { buildContentPurposeSelectors } from '@rpg/contracts'
 import { referenceWeaponComboboxFieldOptions } from '../../../../lib/form-options/content-field-option.lib'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { pickEquipment } from '@/test/fixtures/pick'
-import { resolveMonsterCreateDefaultValues } from '../../monster-form-values'
-import type { MonsterFormValues } from '../../monster-form-values'
+import { resolveMonsterCreateDefaultValues } from '../../form/monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import {
   MONSTER_WEAPON_OWNED_PROFICIENCY_RECOMMENDATIONS_SOURCE,
   formatMonsterWeaponProficiencyBulkAddAriaLabel,
-} from '../../monster-form-labels'
+} from '../monster-creature-details-form-labels'
 import { resolveMonsterWeaponProficiencyRecommendationGroup } from '../monster-weapon-proficiency-recommendations.lib'
 
 const catalog = loadSeedEquipment('srd-cc-5.2.1')

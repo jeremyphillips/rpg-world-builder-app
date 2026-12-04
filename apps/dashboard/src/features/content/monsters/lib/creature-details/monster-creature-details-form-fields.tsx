@@ -35,8 +35,8 @@ import {
   MONSTER_WEAPON_PROFICIENCIES_HEADING,
   MONSTER_WEAPON_PROFICIENCY_CATEGORIES_HINT,
   MONSTER_WEAPON_PROFICIENCY_MODE_HINT,
-} from '../monster-form-labels'
-import type { MonsterFormValues } from '../monster-form-values'
+} from './monster-creature-details-form-labels'
+import type { MonsterFormValues } from '../form/monster-form-values'
 import { monsterFormsSectionFields } from '../creature-forms/monster-forms-form-fields'
 
 const weaponCategoryOptions = toOptions(

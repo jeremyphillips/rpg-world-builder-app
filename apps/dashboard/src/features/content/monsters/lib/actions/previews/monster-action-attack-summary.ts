@@ -35,13 +35,15 @@ import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../../monster-form-derivation'
-import type { MonsterFormValues } from '../../monster-form-values'
-import { normalizeMonsterFormValues } from '../../normalize-monster-form-values'
+} from '../../form/monster-form-derivation'
+import type { MonsterFormValues } from '../../form/monster-form-values'
+import { normalizeMonsterFormValues } from '../../form/normalize-monster-form-values'
 import { findMonsterFormActionDraft } from './monster-action-draft-lookup'
 import {
   formatMonsterActionAttackPreviewConfigureHint,
   MONSTER_ACTION_ATTACK_PREVIEW_ATTACK_LABEL,
+} from './monster-action-preview-labels'
+import {
   MONSTER_ACTION_ATTACK_PREVIEW_DAMAGE_LABEL,
   MONSTER_ACTION_ATTACK_PREVIEW_EXTRA_LABEL,
   MONSTER_ACTION_ATTACK_PREVIEW_PROPERTIES_LABEL,
@@ -49,10 +51,12 @@ import {
   MONSTER_ACTION_ATTACK_PREVIEW_REACH_LABEL,
   MONSTER_ACTION_DAMAGE_FIELD_LABEL,
   MONSTER_ATTACK_BONUS_LABEL,
-  MONSTER_CHALLENGE_HEADING,
+} from '../detail-fields/monster-action-mechanic-labels'
+import { MONSTER_CHALLENGE_HEADING } from '../../statistics/monster-statistics-form-labels'
+import {
   MONSTER_EQUIPMENT_CATALOG_ERROR,
   MONSTER_LOADING_EQUIPMENT,
-} from '../../monster-form-labels'
+} from '../../form/monster-form-shell-labels'
 
 /** Complete stored dice, flat, or combined roll. Partial authoring atoms do not count. */
 function actionHasStoredDamageRoll(damage: unknown): boolean {

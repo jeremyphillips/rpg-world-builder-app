@@ -7,15 +7,14 @@ import type { ContentFormCtx } from '../../../../../../lib/forms/registry/conten
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../../lib/monster-form-values'
+} from '../../../../../lib/form/monster-form-values'
 import { MonsterCreatureDetailsLanguagesSlot } from '../languages.slot'
 import {
   MONSTER_LANGUAGES_FIELD_HINT,
   MONSTER_LANGUAGES_FIELD_LABEL,
   MONSTER_SPEAKS_LABEL,
   MONSTER_UNDERSTANDS_ONLY_LABEL,
-} from '../../../../../lib/monster-form-labels'
-
+} from '../../../../../lib/creature-details/monster-creature-details-form-labels'
 const languageCtx: ContentFormCtx = {
   campaignId: 'campaign-1',
   skillCatalogStatus: 'ready',

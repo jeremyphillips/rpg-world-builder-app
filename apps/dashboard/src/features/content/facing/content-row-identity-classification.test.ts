@@ -5,8 +5,8 @@ import { createClassFeatureRowTitleConfig } from '../classes/lib/class-feature-r
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../classes/lib/class-feature-form-labels'
 import type { ContentFormCtx } from '../lib/forms/registry/content-form-registry'
 import { resolveEmbeddedListDisplay } from '../lib/master-detail/embedded/resolve-embedded-list-display'
-import { MONSTER_ACTION_ITEM_NOUN } from '../monsters/lib/monster-form-labels'
-import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
+import { MONSTER_ACTION_ITEM_NOUN } from '../monsters/lib/master-detail/monster-master-detail-labels'
+import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values'
 import { resolveMonsterTraitRowTitleConfig } from '../monsters/lib/traits/monster-trait-row-title'
 import { createMonsterActionRowTitleConfig } from '../monsters/lib/actions/list/monster-action-row-title'
 import {

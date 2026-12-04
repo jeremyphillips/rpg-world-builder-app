@@ -24,43 +24,43 @@ import {
   MONSTER_HIT_POINTS_FIXED_AVERAGE_FIELD,
   MONSTER_HIT_POINTS_STASH_FIELD,
   MONSTER_HIT_POINTS_USE_FIXED_FIELD,
-} from './statistics/monster-hit-points-form.lib'
-import type { MONSTER_HIT_POINTS_DICE_FIELD } from './statistics/monster-hit-points-form.lib'
-import type { MonsterHitPointStash } from './statistics/monster-variant-transitions'
+} from '../statistics/monster-hit-points-form.lib'
+import type { MONSTER_HIT_POINTS_DICE_FIELD } from '../statistics/monster-hit-points-form.lib'
+import type { MonsterHitPointStash } from '../statistics/monster-variant-transitions'
 
-import type { WeaponProficiencyMode } from '../../classes/lib/class-form-constants'
-import type { ContentFormInputCtx } from '../../lib/forms/registry/content-form-registry'
+import type { WeaponProficiencyMode } from '../../../classes/lib/class-form-constants'
+import type { ContentFormInputCtx } from '../../../lib/forms/registry/content-form-registry'
 import {
   movementAlternativeRecordToForm,
   movementRecordToRows,
   type MovementAlternativeFormValues,
   type MovementRowDraftFormValues,
-} from '../../lib/forms/fields/content-movement-form-fields'
+} from '../../../lib/forms/fields/content-movement-form-fields'
 import {
   finalizeContentInput,
   slugForInputParse,
-} from '../../lib/forms/registry/content-form-key-helpers'
-import { hydrateOnHitInActionList } from '../../lib/forms/mechanics/effects/hydrate-effect-end-authoring'
-import { mapWeaponActionDamageToForm } from './actions/weapon/monster-weapon-damage-form'
+} from '../../../lib/forms/registry/content-form-key-helpers'
+import { hydrateOnHitInActionList } from '../../../lib/forms/mechanics/effects/hydrate-effect-end-authoring'
+import { mapWeaponActionDamageToForm } from '../actions/weapon/monster-weapon-damage-form'
 import {
   hydrateMonsterSaveResolutionInAction,
   withDefaultSaveResolutionTarget,
   withSaveOutcomeSlots,
-} from './actions/save/monster-save-resolution-target.lib'
-import type { ContentPreparedWrite } from '../../lib/forms/shells/submit/pipeline/content-prepared-write.types'
+} from '../actions/save/monster-save-resolution-target.lib'
+import type { ContentPreparedWrite } from '../../../lib/forms/shells/submit/pipeline/content-prepared-write.types'
 import {
   createProvenanceAccumulator,
   finishProvenanceAccumulator,
   mergeProvenancePart,
   type ProvenanceAccumulator,
-} from '../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
+} from '../../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
 import {
   normalizeMonsterFormValues,
   type MonsterNormalizeBaseline,
 } from './normalize-monster-form-values'
-import { hydrateMonsterTraitFormRows } from './traits/monster-trait-form-hydration'
-import { primeMultiattackReplacementActionsSnapshot } from './actions/multiattack/monster-multiattack-replacement-form-sync'
-import type { MonsterActionDraftRow } from './actions/draft/monster-action-presets'
+import { hydrateMonsterTraitFormRows } from '../traits/monster-trait-form-hydration'
+import { primeMultiattackReplacementActionsSnapshot } from '../actions/multiattack/monster-multiattack-replacement-form-sync'
+import type { MonsterActionDraftRow } from '../actions/draft/monster-action-presets'
 import {
   EMPTY_CREATURE_WEAPON_PROFICIENCIES,
   createMonsterDraftInputSchema,
@@ -73,7 +73,7 @@ import {
   coerceCreatureWeaponProficienciesForForm,
   MONSTER_DEFAULT_WEAPON_PROFICIENCY_MODE,
   weaponProficiencyHydrationFromWeapons,
-} from './creature-details/monster-weapon-proficiencies-form.lib'
+} from '../creature-details/monster-weapon-proficiencies-form.lib'
 
 /** Form state uses a weapon grant set; save normalizes to persisted target rows. */
 export type MonsterFormProficiencies = Omit<Monster['proficiencies'], 'weapons'> & {

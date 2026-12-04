@@ -19,11 +19,11 @@ import { createEqualsFilter } from '@rpg/ui/filters'
 import { ROUTES } from '@/app/routes'
 import { buildSeedCreatureTypeVocabulary, getCreatureTypeLabel } from '@/features/vocabulary'
 
-import { buildContentColumns } from '../../lib/overview/content-table-config'
+import { buildContentColumns } from '../../../lib/overview/content-table-config'
 import {
   buildContentFilterSchema,
   type ContentOverviewBaseFilterState,
-} from '../../lib/overview/content-overview-filter-schema'
+} from '../../../lib/overview/content-overview-filter-schema'
 
 type MonsterRow = WithCampaignAccess<Monster>
 

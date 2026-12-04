@@ -2,7 +2,7 @@ import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
 } from '../references/monster-action-equipment-references'
-import type { MonsterFormValues } from '../../monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import {
   monsterFormSectionRows,
   monsterFormSectionRowsFieldName,

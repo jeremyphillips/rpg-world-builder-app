@@ -1,6 +1,6 @@
 import type { Equipment } from '@rpg/contracts'
 
-import type { MonsterEquipmentFormEntry } from '../../monster-form-values'
+import type { MonsterEquipmentFormEntry } from '../../form/monster-form-values'
 
 export function equipmentEntryBaseName(
   entry: Pick<MonsterEquipmentFormEntry, 'equipmentId' | 'customName'>,

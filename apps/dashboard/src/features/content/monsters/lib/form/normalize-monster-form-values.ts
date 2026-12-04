@@ -20,30 +20,30 @@ import {
   type MovementSpeeds,
 } from '@rpg/contracts'
 
-import { normalizeLimitedUse } from '../../lib/forms/mechanics/effects/limited-use/normalize-limited-use'
+import { normalizeLimitedUse } from '../../../lib/forms/mechanics/effects/limited-use/normalize-limited-use'
 import {
   monsterActionActiveKeys,
   monsterActionTriggerText,
-} from './actions/sections/monster-action-kind'
-import { normalizeSavingThrowOutcomes } from './actions/save/monster-action-save-outcomes'
-import { withDefaultSaveResolutionTarget } from './actions/save/monster-save-resolution-target.lib'
-import { persistAuthoringRollDraft } from '../../lib/forms/mechanics/effects/roll-form-values'
+} from '../actions/sections/monster-action-kind'
+import { normalizeSavingThrowOutcomes } from '../actions/save/monster-action-save-outcomes'
+import { withDefaultSaveResolutionTarget } from '../actions/save/monster-save-resolution-target.lib'
+import { persistAuthoringRollDraft } from '../../../lib/forms/mechanics/effects/roll-form-values'
 
-import { applyNormalizedAttackOnHitDraft } from '../../lib/forms/mechanics/effects/normalize-attack-on-hit'
+import { applyNormalizedAttackOnHitDraft } from '../../../lib/forms/mechanics/effects/normalize-attack-on-hit'
 import {
   movementAlternativeFormToSchema,
   movementRecordToRows,
   movementRowsToRecordForPreview,
-} from '../../lib/forms/fields/content-movement-form-fields'
+} from '../../../lib/forms/fields/content-movement-form-fields'
 
 import { weaponProficiencyGrantSetFromMode } from '@/lib/forms/grant-sets/weapon-proficiency-grant-mode.lib'
 
 import {
   coerceCreatureWeaponProficienciesForForm,
   MONSTER_DEFAULT_WEAPON_PROFICIENCY_MODE,
-} from './creature-details/monster-weapon-proficiencies-form.lib'
-import type { ProvenanceAccumulator } from '../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
-import { recordArrayCompaction } from '../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
+} from '../creature-details/monster-weapon-proficiencies-form.lib'
+import type { ProvenanceAccumulator } from '../../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
+import { recordArrayCompaction } from '../../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
 import type { MonsterFormValues } from './monster-form-values'
 
 export type MonsterNormalizeBaseline = {

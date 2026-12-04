@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
-import { MONSTER_MULTIATTACK_ADD_REPETITION_LABEL } from '../../../../../lib/monster-form-labels'
+import { MONSTER_MULTIATTACK_ADD_REPETITION_LABEL } from '../../../../../lib/actions/multiattack/monster-multiattack-form-labels'
 import type { MonsterActionDraftRow } from '../../../../../lib/actions/draft/monster-action-presets'
 import { MonsterMultiattackUseStepRepetitionSlot } from '../multiattack-use-step-repetition.slot'
 

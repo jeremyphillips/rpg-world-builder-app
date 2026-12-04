@@ -18,8 +18,7 @@ import {
   MONSTER_MULTIATTACK_SPELL_HINT,
   MONSTER_MULTIATTACK_SPELL_LABEL,
   MONSTER_MULTIATTACK_SPELL_PLACEHOLDER,
-} from '../../monster-form-labels'
-
+} from './monster-multiattack-form-labels'
 function spellSource(
   actionId: string,
   actionRows: readonly MonsterActionDraftRow[],

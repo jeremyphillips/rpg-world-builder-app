@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FormProvider, useForm } from 'react-hook-form'
 
-import type { MonsterFormValues } from '../../../../../lib/monster-form-values'
-import { resolveMonsterCreateDefaultValues } from '../../../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../../../lib/form/monster-form-values'
+import { resolveMonsterCreateDefaultValues } from '../../../../../lib/form/monster-form-values'
 import { MonsterActionCastingAbilityField } from '../casting-ability.slot'
 
 const meta = {

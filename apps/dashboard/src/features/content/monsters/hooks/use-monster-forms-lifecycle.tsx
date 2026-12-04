@@ -7,14 +7,16 @@ import {
 import { ConfirmDialog } from '@rpg/ui'
 import { useFormContext } from 'react-hook-form'
 
-import type { MonsterFormValues } from '../lib/monster-form-values'
+import type { MonsterFormValues } from '../lib/form/monster-form-values'
 import {
   MONSTER_FORMS_CANCEL_LABEL,
   MONSTER_FORMS_REMOVE_CONFIRM_LABEL,
   MONSTER_FORMS_REMOVE_HEADLINE,
+} from '../lib/creature-forms/monster-forms-form-labels'
+import {
   formatMonsterDefinedFormRemovalSummary,
   formatMonsterFormsRemovalSummary,
-} from '../lib/monster-form-labels'
+} from '../lib/creature-forms/monster-forms-removal-copy'
 import { makeEmptyMonsterForms } from '../lib/creature-forms/monster-forms-form-values'
 
 export type MonsterFormsLifecycleApi = {

@@ -5,18 +5,18 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { FormItems } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { monsterFormTestValues } from '../../../monster-form-test-values'
-import type { MonsterFormValues } from '../../../monster-form-values'
+import { monsterFormTestValues } from '../../../form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
 import {
   MONSTER_MULTIATTACK_ADD_REPETITION_LABEL,
   MONSTER_MULTIATTACK_REMOVE_REPETITION_LABEL,
-} from '../../../monster-form-labels'
+} from '../monster-multiattack-form-labels'
 import type { MonsterActionDraftRow } from '../../draft/monster-action-presets'
 import { primeMultiattackReplacementActionsSnapshot } from '../monster-multiattack-replacement-form-sync'
 import { buildMultiattackUseRepetitionValueSyncs } from '../monster-multiattack-use-repetition-form-sync'
 import { MonsterMultiattackUseStepActionTransitionSlot } from '../../../../components/form/actions/multiattack/multiattack-use-step-action-transition.slot'
 import { MonsterMultiattackUseStepRepetitionSlot } from '../../../../components/form/actions/multiattack/multiattack-use-step-repetition.slot'
-import { MONSTER_FORM_WRITE_OPTIONS } from '../../../monster-form-write-options'
+import { MONSTER_FORM_WRITE_OPTIONS } from '../../../form/monster-form-write-options'
 import { monsterMultiattackUseStepActionSpellDependent } from '../monster-multiattack-choice-row-fields'
 import { monsterMultiattackMechanicFields } from '../monster-multiattack-mechanic-fields'
 

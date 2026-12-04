@@ -11,9 +11,9 @@ import {
 import {
   buildMonsterPreparedWrite,
   resolveMonsterCreateDefaultValues,
-} from '../monster-form-values'
-import type { MonsterFormValues } from '../monster-form-values'
-import { normalizeMonsterFormValues } from '../normalize-monster-form-values'
+} from '../form/monster-form-values'
+import type { MonsterFormValues } from '../form/monster-form-values'
+import { normalizeMonsterFormValues } from '../form/normalize-monster-form-values'
 
 const issue = (path: string): FormIssue => ({ path, message: 'bad', severity: 'field' })
 

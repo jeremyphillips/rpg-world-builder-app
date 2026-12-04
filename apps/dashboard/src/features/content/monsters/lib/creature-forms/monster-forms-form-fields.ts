@@ -7,14 +7,12 @@ import { monsterFormMovementOverrideGroup } from './monster-form-movement-overri
 import { monsterFormSizesOverrideGroup } from './monster-form-sizes-override-fields'
 import {
   MONSTER_FORM_NAME_LABEL,
-  MONSTER_FORM_NOTES_HINT,
-  MONSTER_FORM_NOTES_LABEL,
   MONSTER_FORM_SPEECH_LABEL,
   MONSTER_FORMS_ADD_LABEL,
   MONSTER_SHAPE_SHIFTING_DESCRIPTION,
   MONSTER_SHAPE_SHIFTING_HEADING,
-} from '../monster-form-labels'
-
+} from './monster-forms-form-labels'
+import { MONSTER_FORM_NOTES_HINT, MONSTER_FORM_NOTES_LABEL } from './monster-forms-form-labels'
 export function monsterDefinedFormDetailFields(ctx: ContentFormCtx): FormItem[] {
   return [
     monsterFormSizesOverrideGroup(ctx),

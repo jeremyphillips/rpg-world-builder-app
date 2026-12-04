@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import type { MonsterFormValues } from '../lib/monster-form-values'
+import type { MonsterFormValues } from '../lib/form/monster-form-values'
 import { useMonsterSkillCatalogSlotData } from './use-monster-skill-catalog-slot-data'
 
 export function useMonsterCreatureDetailsSkillsSlot(ctx: ContentFormCtx) {

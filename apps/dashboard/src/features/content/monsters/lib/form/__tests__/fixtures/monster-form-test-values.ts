@@ -1,4 +1,7 @@
-import { resolveMonsterCreateDefaultValues, type MonsterFormValues } from './monster-form-values'
+import {
+  resolveMonsterCreateDefaultValues,
+  type MonsterFormValues,
+} from '../../monster-form-values'
 
 /**
  * Test/story fixture builder. Normalization and Zod parse enforce real section shapes at save.

@@ -51,17 +51,17 @@ import {
   evaluateContentPublishValidation,
 } from '../../../../lib/forms/validation/content-publish-validation.lib'
 import { ingestContentFormValidationIssues } from '../../../../lib/forms/validation/ingest-content-form-validation.lib'
-import { monsterFormDef } from '../../monster-form-def'
-import { buildMonsterTabs } from '../../monster-form-fields'
-import { MONSTER_FORM_TAB, resolveMonsterFormViewForPath } from '../../monster-form-view'
-import { resolveMonsterFormSchema } from '../../monster-form-schema'
+import { monsterFormDef } from '../../form/monster-form-def'
+import { buildMonsterTabs } from '../../form/monster-form-fields'
+import { MONSTER_FORM_TAB, resolveMonsterFormViewForPath } from '../../form/monster-form-view'
+import { resolveMonsterFormSchema } from '../../form/monster-form-schema'
 import {
   buildMonsterInput,
   monsterToFormValues,
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../monster-form-values'
-import { monsterFormTestValues } from '../../monster-form-test-values'
+} from '../../form/monster-form-values'
+import { monsterFormTestValues } from '../../form/__tests__/fixtures/monster-form-test-values'
 
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {

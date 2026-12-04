@@ -25,10 +25,10 @@ import { formatFieldMessage } from '@rpg/contracts'
 import { makeContentFormCtx } from '../../../../lib/fixtures/content-form-ctx'
 import { ingestContentFormValidationIssues } from '../../../../lib/forms/validation/ingest-content-form-validation.lib'
 import { augmentTabsWithHoistedName } from '../../../../lib/forms/shells/layout/content-schema-form-tabs.lib'
-import { monsterFormDef } from '../../monster-form-def'
-import { buildMonsterTabs } from '../../monster-form-fields'
-import { MONSTER_FORM_TAB } from '../../monster-form-view'
-import { resolveMonsterFormSchema } from '../../monster-form-schema'
+import { monsterFormDef } from '../../form/monster-form-def'
+import { buildMonsterTabs } from '../../form/monster-form-fields'
+import { MONSTER_FORM_TAB } from '../../form/monster-form-view'
+import { resolveMonsterFormSchema } from '../../form/monster-form-schema'
 import {
   MOVEMENT_ALTERNATIVE_AVAILABLE_MODES_LABEL,
   movementValidationMessages,
@@ -36,7 +36,7 @@ import {
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../monster-form-values'
+} from '../../form/monster-form-values'
 
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {

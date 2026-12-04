@@ -5,8 +5,8 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import {
   MONSTER_AWARDS_ZERO_XP_HINT,
   MONSTER_AWARDS_ZERO_XP_LABEL,
-} from '../../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+} from '../../../../lib/statistics/monster-statistics-form-labels'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 /** Zero-XP checkbox for challenge rating 0 — keeps transactional `setValue` out of display. */
 export function MonsterChallengeRatingZeroXpField() {

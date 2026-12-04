@@ -11,19 +11,21 @@ import { useMonsterFormsLifecycleContext } from '../../../hooks/use-monster-form
 import {
   MONSTER_FORM_ITEM_NOUN_LABEL,
   MONSTER_FORM_ITEM_NOUN_PLURAL,
+} from '../../../lib/master-detail/monster-master-detail-labels'
+import {
   MONSTER_DEFINED_FORMS_LIST_HEADING,
   MONSTER_FORMS_ADD_FORM_LABEL,
   MONSTER_FORMS_ADD_LABEL,
   MONSTER_FORMS_REMOVE_LABEL,
-} from '../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../lib/monster-form-values'
+} from '../../../lib/creature-forms/monster-forms-form-labels'
+import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
 import { monsterDefinedFormDetailFields } from '../../../lib/creature-forms/monster-forms-form-fields'
 import type {
   MonsterDefinedFormDraft,
   MonsterFormsDraft,
 } from '../../../lib/creature-forms/monster-forms-form-values'
 import { makeEmptyMonsterDefinedForm } from '../../../lib/creature-forms/monster-forms-form-values'
-import { resortMonsterFormRestrictionIds } from '../../../lib/resort-monster-form-restriction-ids'
+import { resortMonsterFormRestrictionIds } from '../../../lib/creature-forms/resort-monster-form-restriction-ids'
 import { monsterDefinedFormRowResolveFields } from '../../../lib/creature-forms/monster-forms-validation-fields'
 
 const MONSTER_FORM_ITEM_NOUN = defineMasterDetailItemNoun({

@@ -7,7 +7,7 @@ Monsters / stat block entries. Part of the [`content`](../README.md) feature; se
 
 | Area                                  | Path                                                                                                                                                                            |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Form registry                         | [`lib/monster-form-def.ts`](./lib/monster-form-def.ts)                                                                                                                          |
+| Form registry                         | [`lib/form/monster-form-def.ts`](./lib/form/monster-form-def.ts)                                                                                                                |
 | Form hub                              | `lib/monster-form-{fields,values,schema,labels,preview}.ts(x)`                                                                                                                  |
 | Defined forms tab lib                 | [`lib/creature-forms/`](./lib/creature-forms/) — distinct from parent [`content/lib/forms/`](../lib/forms/)                                                                     |
 | Detail read model                     | [`lib/read-model/`](./lib/read-model/) — `monster-display`, detail sections, stat rows                                                                                          |
@@ -25,7 +25,7 @@ Monsters / stat block entries. Part of the [`content`](../README.md) feature; se
 | Cross-tab spellcasting                | [`lib/casting/`](./lib/casting/) — shared ability sources; see [action-authoring.md](./docs/action-authoring.md)                                                                |
 | Action authoring map                  | [action-authoring.md](./docs/action-authoring.md) — `actions/{save,spell,legendary,weapon,recharge,…}`                                                                          |
 | Publish gate (single module)          | [`lib/resolve-monster-publish-catalog-readiness.lib.ts`](./lib/resolve-monster-publish-catalog-readiness.lib.ts)                                                                |
-| Overview list columns                 | [`lib/monsters-overview-columns.tsx`](./lib/monsters-overview-columns.tsx)                                                                                                      |
+| Overview list columns                 | [`lib/overview/monsters-overview-columns.tsx`](./lib/overview/monsters-overview-columns.tsx)                                                                                    |
 | Catalog validation / write gates      | [`docs/catalog-validation.md`](./docs/catalog-validation.md)                                                                                                                    |
 | Equipment catalog-item swap (planned) | [`.cursor/plans/monster-equipment-catalog-swap.plan.md`](../../../../.cursor/plans/monster-equipment-catalog-swap.plan.md)                                                      |
 

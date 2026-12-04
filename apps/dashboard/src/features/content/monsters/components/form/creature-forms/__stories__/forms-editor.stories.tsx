@@ -3,11 +3,11 @@ import { createMonsterDraftInputSchema } from '@rpg/contracts'
 import { TabbedForm } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { buildMonsterTabs } from '../../../../lib/monster-form-fields'
+import { buildMonsterTabs } from '../../../../lib/form/monster-form-fields'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
+} from '../../../../lib/form/monster-form-values'
 
 const ctx: ContentFormCtx = { entityCatalogLayer: 'homebrew' }
 

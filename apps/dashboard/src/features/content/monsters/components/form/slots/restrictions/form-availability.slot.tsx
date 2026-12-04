@@ -14,8 +14,8 @@ import {
   monsterFormAvailabilityHintPhase,
   monsterFormAvailabilityRowKind,
   resolveMonsterFormAvailabilityHint,
-} from '../../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+} from '../../../../lib/creature-forms/monster-forms-form-labels'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 function stringIds(value: unknown): string[] {
   if (!Array.isArray(value)) return []

@@ -10,7 +10,7 @@ import { createPlainMonsterEquipmentEntry } from '../../../../../lib/equipment/l
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../../lib/monster-form-values'
+} from '../../../../../lib/form/monster-form-values'
 import { MonsterArmorClassPreview } from '../armor-class-preview.slot'
 
 const scaleMail = pickEquipment('scale-mail')

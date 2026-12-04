@@ -15,7 +15,7 @@ import {
   resolveActionStatBlockRulesFacing,
 } from '../../../lib/presentation/resolve-action-stat-block-rules-facing'
 import { StructuredFacingHostPanel } from '../../../../facing/structured-facing-host-panel'
-import type { MonsterFormValues } from '../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
 import { tryDeriveMonsterStatBlock } from '../../../lib/read-model/monster-display'
 import { MonsterActionRulesBody } from '../monster-action-rules-body'
 

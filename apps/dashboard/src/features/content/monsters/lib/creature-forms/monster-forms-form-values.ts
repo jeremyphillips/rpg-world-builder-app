@@ -1,6 +1,6 @@
 import type { CreatureFormsDraft } from '@rpg/contracts'
 
-import { createMonsterRowId } from '../monster-row-id'
+import { createMonsterRowId } from '../master-detail/monster-row-id'
 
 export type MonsterFormsDraft = CreatureFormsDraft
 export type MonsterDefinedFormDraft = MonsterFormsDraft['definedForms'][number]

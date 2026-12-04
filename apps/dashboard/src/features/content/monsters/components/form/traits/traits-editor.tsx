@@ -8,18 +8,19 @@ import {
 import { FormEmbeddedMasterDetailEditor } from '../../../../components/master-detail/form-embedded-master-detail-editor'
 import { masterDetailItemFieldNoun } from '../../../../lib/master-detail/master-detail-constants'
 import { useMasterDetailArray } from '../../../../lib/master-detail/field-array/use-master-detail-array'
-import { createMonsterRowId } from '../../../lib/monster-row-id'
+import { createMonsterRowId } from '../../../lib/master-detail/monster-row-id'
 import {
   MONSTER_TRAIT_ACQUISITION_GROUPS,
   monsterTraitAcquisitionDropdownItems,
 } from '../../../lib/traits/monster-trait-acquisition'
 import { collectMonsterFormAdvisories } from '../../../lib/advisories/monster-form-advisories'
-import { MONSTER_ADD_LABEL, MONSTER_TRAITS_HEADING } from '../../../lib/monster-form-labels'
+import { MONSTER_ADD_LABEL } from '../../../lib/master-detail/monster-master-detail-labels'
+import { MONSTER_TRAITS_HEADING } from '../../../lib/actions/list/monster-action-list-labels'
 import {
   MONSTER_TRAIT_ITEM_NOUN,
   monsterTraitDetailFields,
 } from '../../../lib/traits/monster-trait-form-fields'
-import { monsterTraitRowResolveFields } from '../../../lib/monster-master-detail-validation-fields'
+import { monsterTraitRowResolveFields } from '../../../lib/master-detail/monster-embedded-validation-fields'
 import { resolveMonsterTraitRowTitleConfig } from '../../../lib/traits/monster-trait-row-title'
 import { useMonsterTraitFacingHost } from '../../../../facing/use-monster-trait-facing-host'
 import {
@@ -30,7 +31,7 @@ import {
   presetDefaultsForAcquisitionDraft,
   resolveCreatureTraitAcquisitionSelection,
 } from '../../../../lib/acquisition'
-import type { MonsterFormValues } from '../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
 
 export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
   const values = useWatch<MonsterFormValues>() as MonsterFormValues | undefined

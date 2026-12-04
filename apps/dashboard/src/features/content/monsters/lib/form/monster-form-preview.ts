@@ -8,16 +8,16 @@ import {
 } from '@rpg/contracts'
 import type { PreviewRailFact } from '@rpg/ui'
 
-import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
+import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import type {
   ContentPreviewIdentity,
   ContentPreviewSection,
-} from '../../lib/forms/preview/content-form-preview.types'
+} from '../../../lib/forms/preview/content-form-preview.types'
 import { deriveMonsterFormDraft } from './monster-form-derivation'
-import { MONSTER_HP_MINIMUM_NOTE } from './monster-form-labels'
-import { MONSTER_HIT_POINTS_SELECT_SIZE_COPY } from './statistics/monster-hit-points-form.lib'
-import { monsterUnavailableReasonCopy } from './read-model/monster-display'
-import { monsterArmorClassCompactLabel } from './statistics/monster-armor-class-presentation'
+import { MONSTER_HP_MINIMUM_NOTE } from '../statistics/monster-statistics-form-labels'
+import { MONSTER_HIT_POINTS_SELECT_SIZE_COPY } from '../statistics/monster-hit-points-form.lib'
+import { monsterUnavailableReasonCopy } from '../read-model/monster-display'
+import { monsterArmorClassCompactLabel } from '../statistics/monster-armor-class-presentation'
 import { MONSTER_FORM_TAB } from './monster-form-view'
 import type { MonsterFormValues } from './monster-form-values'
 

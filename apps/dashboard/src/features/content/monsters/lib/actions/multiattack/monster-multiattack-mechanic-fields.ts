@@ -5,7 +5,7 @@ import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import type { MonsterActionAcquisitionChoice } from '../acquisition/monster-action-acquisition'
-import type { MonsterFormValues } from '../../monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import { monsterMultiattackFormFields } from './monster-multiattack-form-fields'
 import {
   multiattackExecutableUseOptions,

@@ -11,7 +11,7 @@ import type { FieldConfig } from '@rpg/ui/form'
 
 import { rollToFormShape } from '../../../../lib/forms/mechanics/effects/roll-form-values'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { monsterEquipmentCatalog } from '../../monster-form-derivation'
+import { monsterEquipmentCatalog } from '../../form/monster-form-derivation'
 import {
   MONSTER_BASE_DAMAGE_OVERRIDE_LABEL,
   MONSTER_DAMAGE_OVERRIDE_REMOVE_LABEL,
@@ -19,7 +19,7 @@ import {
   MONSTER_WEAPON_DAMAGE_SOURCE_PREVIEW_LABEL,
   MONSTER_WEAPON_DAMAGE_UNAVAILABLE_LABEL,
   MONSTER_WEAPON_DAMAGE_USING_LABEL,
-} from '../../monster-form-labels'
+} from './monster-weapon-damage-labels'
 const OVERRIDE_DEPENDS_ON = ['equipmentEntryId', '../../equipment'] as const
 
 type EquipmentRef = { entryId?: string; equipmentId?: string }

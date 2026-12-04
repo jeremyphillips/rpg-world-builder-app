@@ -22,16 +22,16 @@ import {
   MONSTER_LAIR_EXPERIENCE_MODE_SUGGESTED,
   MONSTER_LAIR_EXPERIENCE_REMOVE_LABEL,
   MONSTER_LAIR_EXPERIENCE_SUGGESTED_CAPTION,
-} from '../../monster-form-labels'
+} from '../monster-statistics-form-labels'
 import { createMonsterInputSchema } from '@rpg/contracts'
 
-import { normalizeMonsterFormValues } from '../../normalize-monster-form-values'
+import { normalizeMonsterFormValues } from '../../form/normalize-monster-form-values'
 import { monsterLairFormFields } from '../monster-lair-form-fields'
 import {
   monsterToFormValues,
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../monster-form-values'
+} from '../../form/monster-form-values'
 
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {

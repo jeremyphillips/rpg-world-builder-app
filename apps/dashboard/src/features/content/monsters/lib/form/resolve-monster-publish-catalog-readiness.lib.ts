@@ -1,6 +1,6 @@
-import type { ContentFormCatalogStatus } from '../../lib/forms/shells/layout/content-form-catalog-write-gate.lib'
-import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { resolveStrictCatalogWriteGateReason } from '../../lib/forms/shells/layout/content-form-catalog-write-gate.lib'
+import type { ContentFormCatalogStatus } from '../../../lib/forms/shells/layout/content-form-catalog-write-gate.lib'
+import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
+import { resolveStrictCatalogWriteGateReason } from '../../../lib/forms/shells/layout/content-form-catalog-write-gate.lib'
 import {
   MONSTER_EQUIPMENT_CATALOG_ERROR,
   MONSTER_LOADING_EQUIPMENT,
@@ -8,9 +8,9 @@ import {
   MONSTER_SKILL_ERROR,
   MONSTER_SKILL_LOADING,
   MONSTER_SPELL_CATALOG_ERROR,
-} from './monster-form-labels'
+} from './monster-form-shell-labels'
 import type { MonsterFormValues } from './monster-form-values'
-import { monsterFormSectionRows } from './actions/sections/monster-action-section-access'
+import { monsterFormSectionRows } from '../actions/sections/monster-action-section-access'
 
 const MONSTER_ACTION_SECTION_KEYS = [
   'actions',

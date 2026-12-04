@@ -13,7 +13,7 @@ import { MonsterStatisticsPanel } from '../statistics-panel'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
+} from '../../../../lib/form/monster-form-values'
 
 function Host({ values }: { values: MonsterFormValues }) {
   const form = useForm<MonsterFormValues>({ defaultValues: values })

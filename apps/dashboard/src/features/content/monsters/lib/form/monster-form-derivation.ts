@@ -10,7 +10,7 @@ import {
   type SystemRulesetId,
 } from '@rpg/contracts'
 
-import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
+import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import type { MonsterFormValues } from './monster-form-values'
 import { normalizeMonsterFormValues } from './normalize-monster-form-values'
 

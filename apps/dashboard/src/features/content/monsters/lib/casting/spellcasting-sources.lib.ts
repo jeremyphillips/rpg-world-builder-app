@@ -14,7 +14,7 @@ import {
   formatSpellcastingActionOptionLabel,
 } from './spellcasting-source-labels.lib'
 import type { MonsterActionDraftRow } from '../actions/draft/monster-action-presets'
-import type { MonsterFormValues } from '../monster-form-values'
+import type { MonsterFormValues } from '../form/monster-form-values'
 import {
   monsterFormSectionRows,
   type MonsterFormActionSectionBody,

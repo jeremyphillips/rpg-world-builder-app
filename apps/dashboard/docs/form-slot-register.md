@@ -59,7 +59,7 @@ See the [mounted array regression](../../../packages/ui/src/form/containers/arra
 | File                                                                     | Literals |
 | ------------------------------------------------------------------------ | -------: |
 | `spells/resolution/lib/form/resolution-form-slots.ts`                    |        9 |
-| `monsters/lib/monster-form-fields.tsx`                                   |        7 |
+| `monsters/lib/form/monster-form-fields.tsx`                              |        7 |
 | `monsters/lib/actions/detail-fields/section-composers.tsx`               |        6 |
 | `monsters/lib/creature-details/monster-creature-details-form-fields.tsx` |        5 |
 | `monsters/lib/actions/multiattack/monster-multiattack-form-fields.tsx`   |        6 |

@@ -15,7 +15,7 @@ import {
   coerceCreatureWeaponProficienciesForForm,
   MONSTER_DEFAULT_WEAPON_PROFICIENCY_MODE,
 } from '../../creature-details/monster-weapon-proficiencies-form.lib'
-import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../../monster-form-values'
+import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../../form/monster-form-values'
 
 type LoadoutReferenceOptions = Parameters<typeof buildLoadoutEquipmentPickerItems>[0]
 

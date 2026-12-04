@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FormProvider, useForm } from 'react-hook-form'
 
-import { monsterFormTestValues } from '../../../../../lib/monster-form-test-values'
-import type { MonsterFormValues } from '../../../../../lib/monster-form-values'
+import { monsterFormTestValues } from '../../../../../lib/form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../../../lib/form/monster-form-values'
 import { MonsterFormAvailabilityControl } from '../form-availability.slot'
 
 const meta = {

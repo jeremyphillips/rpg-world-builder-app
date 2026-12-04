@@ -12,9 +12,9 @@ import { vocabularyFieldLabel } from '@/features/vocabulary'
 
 import {
   MONSTER_LIMIT_RECHARGES_ON_LABEL,
-  MONSTER_SPELL_FREQUENCY_LABEL,
   monsterLimitRechargesOnHint,
-} from '../../../lib/monster-form-labels'
+} from '../../../lib/actions/detail-fields/monster-action-mechanic-labels'
+import { MONSTER_SPELL_FREQUENCY_LABEL } from '../../../lib/actions/spell/monster-spell-form-labels'
 import {
   SPELL_ENTRY_FREQUENCY_AT_WILL,
   SPELL_ENTRY_FREQUENCY_AT_WILL_LABEL,
@@ -25,7 +25,7 @@ import {
   spellFrequencyControlIsShared,
   spellFrequencyOptions,
 } from '../../../lib/actions/spell/monster-spell-frequency'
-import { MONSTER_FORM_WRITE_OPTIONS } from '../../../lib/monster-form-write-options'
+import { MONSTER_FORM_WRITE_OPTIONS } from '../../../lib/form/monster-form-write-options'
 
 const LIMIT_KIND_OPTIONS = [
   { value: SPELL_ENTRY_FREQUENCY_AT_WILL, label: SPELL_ENTRY_FREQUENCY_AT_WILL_LABEL },

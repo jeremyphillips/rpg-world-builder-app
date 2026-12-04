@@ -4,7 +4,7 @@ import { commitEquipmentEditorSession } from '@/features/content/equipment/lib/i
 import { createEquipmentEditorState } from '@/features/content/equipment/lib/instance-editor/equipment-editor-reducer'
 
 import { findActionsReferencingEntry } from '../monster-action-equipment-references'
-import type { MonsterFormValues } from '../../../monster-form-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
 
 describe('equipment split and action references', () => {
   it('keeps action equipmentEntryId on the source stack after a one-scope split', () => {

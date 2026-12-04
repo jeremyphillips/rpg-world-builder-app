@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveMonsterFormSchema } from '../monster-form-schema'
+import { resolveMonsterFormSchema } from '../form/monster-form-schema'
 
 const minimalMonsterBody = {
   name: 'Test',

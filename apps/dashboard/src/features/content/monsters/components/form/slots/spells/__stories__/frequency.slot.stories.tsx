@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ArrayFieldContext, type ArrayFieldContextValue } from '@rpg/ui/form'
 import { FormProvider, useForm } from 'react-hook-form'
 
-import type { MonsterFormValues } from '../../../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../../../lib/form/monster-form-values'
 import { MonsterSpellFrequencySlot } from '../frequency.slot'
 
 const meta = {

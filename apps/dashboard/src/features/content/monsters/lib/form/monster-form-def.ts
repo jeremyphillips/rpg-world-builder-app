@@ -4,29 +4,29 @@ import type { FormValueSync } from '@rpg/ui/form'
 import {
   contentFormFields,
   type ContentFormDef,
-} from '../../lib/forms/registry/content-form-registry'
+} from '../../../lib/forms/registry/content-form-registry'
 import {
   movementRowsIncludeFly,
   type MovementRowDraftFormValues,
-} from '../../lib/forms/fields/content-movement-form-fields'
-import { managedMediaFormDefFields } from '../../lib/forms/registry/managed-media-form-def.lib'
-import { nameField } from '../../lib/forms/fields/content-identity-form-fields'
-import { monstersQueryKey, useMonsters, useMonstersListResult } from '../hooks/use-monsters'
+} from '../../../lib/forms/fields/content-movement-form-fields'
+import { managedMediaFormDefFields } from '../../../lib/forms/registry/managed-media-form-def.lib'
+import { nameField } from '../../../lib/forms/fields/content-identity-form-fields'
+import { monstersQueryKey, useMonsters, useMonstersListResult } from '../../hooks/use-monsters'
 import { buildMonsterTabs } from './monster-form-fields'
 import { buildMonsterPreviewIdentity, buildMonsterPreviewSections } from './monster-form-preview'
-import { buildMonsterActionRequirementValueSyncs } from './actions/monster-action-requirement-form-sync'
-import { buildMonsterSaveDcSourceValueSyncs } from './actions/save/monster-save-dc-source-form-sync'
-import { buildMonsterSaveSelectionModeValueSyncs } from './actions/save/monster-save-selection-mode-form-sync'
-import { buildMonsterTraitRequirementValueSyncs } from './traits/monster-trait-requirement-form-sync'
-import { buildMultiattackReplacementValueSyncs } from './actions/multiattack/monster-multiattack-replacement-form-sync'
-import { buildMultiattackUseRepetitionValueSyncs } from './actions/multiattack/monster-multiattack-use-repetition-form-sync'
-import { buildMonsterHitPointsFormValueSyncs } from './statistics/monster-hit-points-form.lib'
-import { buildMonsterLairFormValueSyncs } from './statistics/monster-lair-form-value-sync'
+import { buildMonsterActionRequirementValueSyncs } from '../actions/requirements/monster-action-resolution-requirement-form-sync'
+import { buildMonsterSaveDcSourceValueSyncs } from '../actions/save/monster-save-dc-source-form-sync'
+import { buildMonsterSaveSelectionModeValueSyncs } from '../actions/save/monster-save-selection-mode-form-sync'
+import { buildMonsterTraitRequirementValueSyncs } from '../traits/monster-trait-requirement-form-sync'
+import { buildMultiattackReplacementValueSyncs } from '../actions/multiattack/monster-multiattack-replacement-form-sync'
+import { buildMultiattackUseRepetitionValueSyncs } from '../actions/multiattack/monster-multiattack-use-repetition-form-sync'
+import { buildMonsterHitPointsFormValueSyncs } from '../statistics/monster-hit-points-form.lib'
+import { buildMonsterLairFormValueSyncs } from '../statistics/monster-lair-form-value-sync'
 import { resolveMonsterFormSchema } from './monster-form-schema'
 import { normalizeMonsterFormValues } from './normalize-monster-form-values'
-import { serializeContentFormInput } from '../../lib/forms/registry/content-form-serialize-input.lib'
-import { buildIdentityPreparedWrite } from '../../lib/forms/shells/submit/pipeline/content-prepared-write.types'
-import type { PrepareSerializedContentFormWriteInput } from '../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
+import { serializeContentFormInput } from '../../../lib/forms/registry/content-form-serialize-input.lib'
+import { buildIdentityPreparedWrite } from '../../../lib/forms/shells/submit/pipeline/content-prepared-write.types'
+import type { PrepareSerializedContentFormWriteInput } from '../../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
 import {
   baselineFromEntity,
   buildMonsterInput,
@@ -35,7 +35,7 @@ import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
 } from './monster-form-values'
-import type { ContentFormInputCtx } from '../../lib/forms/registry/content-form-registry'
+import type { ContentFormInputCtx } from '../../../lib/forms/registry/content-form-registry'
 
 const monsterMediaFields = managedMediaFormDefFields('monsters') as {
   supportsManagedMedia: true

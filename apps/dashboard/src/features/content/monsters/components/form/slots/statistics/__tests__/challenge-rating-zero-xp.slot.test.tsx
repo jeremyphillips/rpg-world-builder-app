@@ -9,8 +9,8 @@ import type { UseFormReturn } from 'react-hook-form'
 import {
   MONSTER_AWARDS_ZERO_XP_LABEL,
   MONSTER_CHALLENGE_HEADING,
-} from '../../../../../lib/monster-form-labels'
-import { monsterFormDef } from '../../../../../lib/monster-form-def'
+} from '../../../../../lib/statistics/monster-statistics-form-labels'
+import { monsterFormDef } from '../../../../../lib/form/monster-form-def'
 import { monsterChallengeRatingMetadataDisplay } from '../../../../../lib/statistics/monster-challenge-rating-display.lib'
 import { MonsterChallengeRatingZeroXpField } from '../challenge-rating-zero-xp.slot'
 

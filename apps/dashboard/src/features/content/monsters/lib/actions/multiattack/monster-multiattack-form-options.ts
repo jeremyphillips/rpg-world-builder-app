@@ -21,12 +21,12 @@ import {
   MONSTER_MULTIATTACK_ATTACK_GROUP_LABEL,
   MONSTER_MULTIATTACK_PRIMARY_SEQUENCE_LABEL,
   MONSTER_MULTIATTACK_SEQUENCE_LABEL,
-} from '../../monster-form-labels'
+} from './monster-multiattack-form-labels'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import { monsterFormSectionRowsFieldName } from '../sections/monster-action-section-access'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import { monsterActionRowDisplayTitles } from '../list/monster-action-row-display-titles'
-import type { MonsterFormValues } from '../../monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 
 type Option = { value: string; label: string }

@@ -1,7 +1,7 @@
 import type { UseFormReturn } from 'react-hook-form'
 
 import { removeEquipmentEntryWithDependents } from '../../actions/references/monster-action-equipment-references'
-import type { MonsterFormValues } from '../../monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 
 /** Drops the equipment row. Linked weapon actions stay so the author can retarget or delete them. */
 export function commitEquipmentEntryRemoval(

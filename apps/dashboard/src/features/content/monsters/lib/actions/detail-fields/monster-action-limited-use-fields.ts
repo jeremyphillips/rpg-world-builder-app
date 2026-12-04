@@ -5,8 +5,7 @@ import { vocabularyFieldLabel } from '@/features/vocabulary'
 import {
   MONSTER_LIMIT_RECHARGES_ON_LABEL,
   monsterLimitRechargesOnHint,
-} from '../../monster-form-labels'
-
+} from './monster-action-mechanic-labels'
 function limitVisibility(kind: 'uses' | 'recharge') {
   return {
     dependsOn: ['limitedUse.kind'],

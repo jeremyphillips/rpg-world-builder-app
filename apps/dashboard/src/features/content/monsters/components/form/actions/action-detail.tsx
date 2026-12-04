@@ -17,16 +17,16 @@ import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
 } from '../../../lib/actions/references/monster-action-equipment-references'
-import { MONSTER_MOVE_TO_LABEL } from '../../../lib/monster-form-labels'
+import { MONSTER_MOVE_TO_LABEL } from '../../../lib/master-detail/monster-master-detail-labels'
 import type { MonsterActionDraftRow } from '../../../lib/actions/draft/monster-action-presets'
 import { monsterActionSectionHeading } from '../../../lib/actions/draft/monster-action-presets'
-import { MONSTER_ACTION_ITEM_NOUN } from '../../../lib/monster-form-labels'
+import { MONSTER_ACTION_ITEM_NOUN } from '../../../lib/master-detail/monster-master-detail-labels'
 import { collectMonsterFormAdvisories } from '../../../lib/advisories/monster-form-advisories'
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../../../lib/monster-form-derivation'
-import type { MonsterFormValues } from '../../../lib/monster-form-values'
+} from '../../../lib/form/monster-form-derivation'
+import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
 import {
   monsterFormSectionRowNamePrefix,
   monsterFormSectionRows,

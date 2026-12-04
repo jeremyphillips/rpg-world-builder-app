@@ -1,0 +1,8 @@
+export const MONSTER_NATURAL_WEAPON_DAMAGE_HINT = 'Ability modifiers are applied automatically.'
+export const MONSTER_BASE_DAMAGE_OVERRIDE_LABEL = 'Damage'
+export const MONSTER_DAMAGE_OVERRIDE_REMOVE_LABEL = 'Use weapon default'
+export const MONSTER_WEAPON_DAMAGE_USING_LABEL = 'Using weapon base damage'
+export const MONSTER_WEAPON_DAMAGE_UNAVAILABLE_LABEL = 'Weapon unavailable'
+export const MONSTER_WEAPON_DAMAGE_NONE_LABEL = 'This weapon has no base damage.'
+export const MONSTER_WEAPON_DAMAGE_SOURCE_PREVIEW_LABEL = 'Weapon base damage'
+export const MONSTER_DAMAGE_TYPE_CHANGE_LABEL = 'Change'

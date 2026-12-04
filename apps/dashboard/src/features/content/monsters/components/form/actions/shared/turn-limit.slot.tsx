@@ -10,8 +10,8 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import {
   MONSTER_TURN_LIMIT_LABEL,
   MONSTER_TURN_LIMIT_OPTION_LABEL,
-} from '../../../../lib/monster-form-labels'
-import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/monster-form-write-options'
+} from '../../../../lib/actions/list/monster-action-list-labels'
+import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/form/monster-form-write-options'
 
 export function MonsterActionTurnLimitControl({ name }: { name: string }) {
   const presentationSize = useFieldPresentationSize()

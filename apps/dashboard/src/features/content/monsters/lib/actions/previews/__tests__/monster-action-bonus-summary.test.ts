@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { MonsterFormValues } from '../../../monster-form-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
 import { buildMonsterActionBonusPreview } from '../monster-action-bonus-summary'
 
 describe('buildMonsterActionBonusPreview', () => {

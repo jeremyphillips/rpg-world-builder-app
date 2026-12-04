@@ -7,7 +7,7 @@ import {
 } from '@rpg/contracts'
 import type { UseFormReturn } from 'react-hook-form'
 
-import type { MonsterFormValues } from './monster-form-values'
+import type { MonsterFormValues } from '../form/monster-form-values'
 
 type RestrictedRow = Record<string, unknown>
 

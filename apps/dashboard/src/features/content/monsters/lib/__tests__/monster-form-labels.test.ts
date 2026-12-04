@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -11,28 +11,49 @@ import {
   getTermSentenceForm,
   MONSTER_ACTION_KIND_ENTRIES,
 } from '@rpg/contracts'
+import { MONSTER_ACTION_SECTIONS } from '@rpg/contracts/content'
 import { describe, expect, it } from 'vitest'
 
-const source = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '../monster-form-labels.ts'),
-  'utf8',
-)
-
-import { MONSTER_ACTION_SECTIONS } from '@rpg/contracts/content'
-
 import { masterDetailEmptySectionLabel } from '../../../lib/master-detail/master-detail-constants'
+import { LEGENDARY_ACTION_CATEGORY_LABELS } from '../actions/acquisition/monster-action-acquisition-labels'
 import {
-  formatMonsterActionMultiattackPreviewConfigureHint,
-  LEGENDARY_ACTION_CATEGORY_LABELS,
   MONSTER_ACTIONS_HEADING,
   MONSTER_BONUS_ACTIONS_HEADING,
   MONSTER_LEGENDARY_ACTIONS_HEADING,
   MONSTER_REACTIONS_HEADING,
   monsterActionSectionEmptyLabel,
   monsterActionSectionHeading,
-} from '../monster-form-labels'
+} from '../actions/list/monster-action-list-labels'
+import { formatMonsterActionMultiattackPreviewConfigureHint } from '../actions/previews/monster-action-preview-labels'
 
-describe('monster-form-labels', () => {
+const libRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+function collectLabelSources(dir: string): string[] {
+  const entries = readdirSync(dir, { withFileTypes: true })
+  const files: string[] = []
+  for (const entry of entries) {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name === '__tests__') continue
+      files.push(...collectLabelSources(path))
+      continue
+    }
+    if (
+      entry.name.endsWith('-labels.ts') ||
+      entry.name.endsWith('-copy.ts') ||
+      entry.name.endsWith('-notices.ts')
+    ) {
+      files.push(path)
+    }
+  }
+  return files
+}
+
+const labelSources = collectLabelSources(libRoot)
+  .map((path) => readFileSync(path, 'utf8'))
+  .join('\n')
+
+describe('monster form label modules', () => {
   it('uses contract action-economy section headings', () => {
     expect(MONSTER_ACTIONS_HEADING).toBe(getActionEconomySectionLabel('action'))
     expect(MONSTER_BONUS_ACTIONS_HEADING).toBe(getActionEconomySectionLabel('bonus-action'))
@@ -67,7 +88,7 @@ describe('monster-form-labels', () => {
   })
 
   it('does not duplicate the primary spellcasting validation message', () => {
-    expect(source).not.toContain('Only one Spellcasting profile is allowed.')
+    expect(labelSources).not.toContain('Only one Spellcasting profile is allowed.')
   })
 
   it('does not embed catalog nouns as string literals', () => {
@@ -75,7 +96,7 @@ describe('monster-form-labels', () => {
       const term = CONTENT_TYPE_TERMS[key]
       return [term.label, getTermCollectionLabel(term)]
     })
-    const literals = [...source.matchAll(/'([^'\\]+)'|"([^"\\]+)"/g)].map(
+    const literals = [...labelSources.matchAll(/'([^'\\]+)'|"([^"\\]+)"/g)].map(
       (match) => match[1] ?? match[2] ?? '',
     )
     for (const noun of owned) {

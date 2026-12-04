@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { UseFormReturn } from 'react-hook-form'
 
-import { monsterFormDef } from '../../../../monsters/lib/monster-form-def'
+import { monsterFormDef } from '../../../../../monsters/lib/form/monster-form-def'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../monsters/lib/monster-form-values'
+} from '../../../../../monsters/lib/form/monster-form-values'
 import { organizationFormDef } from '../../../../organizations/lib/organization-form-def'
 import { prepareSerializedContentFormWrite } from './prepare-serialized-content-form-write.lib'
 

@@ -5,7 +5,7 @@ import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-f
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
+} from '../../../../lib/form/monster-form-values'
 import { MonsterActionSections } from '../action-sections'
 
 const meta = {

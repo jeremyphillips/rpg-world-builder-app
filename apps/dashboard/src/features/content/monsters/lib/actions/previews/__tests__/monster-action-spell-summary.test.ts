@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { formatMonsterActionSpellPreviewConfigureHint } from '../../../monster-form-labels'
+import { formatMonsterActionSpellPreviewConfigureHint } from '../monster-action-preview-labels'
 import { SPELLCASTING_ABILITY_FIELD_LABEL } from '../../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
-import { resolveMonsterCreateDefaultValues } from '../../../monster-form-values'
+import { resolveMonsterCreateDefaultValues } from '../../../form/monster-form-values'
 import { joinStatBlockProseDocument } from '@rpg/contracts'
 
 import { buildMonsterActionSpellPreview } from '../monster-action-spell-summary'

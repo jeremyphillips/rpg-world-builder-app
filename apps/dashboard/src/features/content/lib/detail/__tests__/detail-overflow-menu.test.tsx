@@ -6,10 +6,9 @@ import { detailOverflowDeleteAction } from '../detail-overflow-actions'
 import { DetailOverflowMenu } from '../detail-overflow-menu'
 import {
   MONSTER_BONUS_ACTIONS_HEADING,
-  MONSTER_MOVE_TO_LABEL,
   MONSTER_REACTIONS_HEADING,
-} from '@/features/content/monsters/lib/monster-form-labels'
-
+} from '../../../monsters/lib/actions/list/monster-action-list-labels'
+import { MONSTER_MOVE_TO_LABEL } from '../../../monsters/lib/master-detail/monster-master-detail-labels'
 describe('DetailOverflowMenu', () => {
   it('returns null when actions are empty', () => {
     const { container } = render(<DetailOverflowMenu actions={[]} triggerLabel="Actions" />)

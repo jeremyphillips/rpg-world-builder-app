@@ -1,7 +1,7 @@
 import type { ArrayResolveFieldsFn, FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
-import { MONSTER_FORM_NAME_LABEL } from '../monster-form-labels'
+import { MONSTER_FORM_NAME_LABEL } from './monster-forms-form-labels'
 import { monsterDefinedFormDetailFields } from './monster-forms-form-fields'
 
 const EMPTY_DEFINED_FORM_FIELDS: FormItem[] = [

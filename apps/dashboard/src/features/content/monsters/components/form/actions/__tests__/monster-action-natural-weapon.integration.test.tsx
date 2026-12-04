@@ -8,13 +8,13 @@ import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 
 import { makeContentFormCtx } from '../../../../../lib/fixtures/content-form-ctx'
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { monsterFormTestValues } from '../../../../lib/monster-form-test-values'
+import { monsterFormTestValues } from '../../../../lib/form/__tests__/fixtures/monster-form-test-values'
 import {
   buildMonsterInput,
   monsterToFormValues,
   type MonsterFormValues,
-} from '../../../../lib/monster-form-values'
-import { normalizeMonsterFormValues } from '../../../../lib/normalize-monster-form-values'
+} from '../../../../lib/form/monster-form-values'
+import { normalizeMonsterFormValues } from '../../../../lib/form/normalize-monster-form-values'
 import { resolveActionStatBlockRulesFacingForForm } from '../../../../lib/presentation/resolve-action-stat-block-rules-facing-for-form'
 import { createMonsterActionFromAcquisition } from '../../../../lib/actions/acquisition/monster-action-acquisition'
 import type { MonsterActionDraftRow } from '../../../../lib/actions/draft/monster-action-presets'

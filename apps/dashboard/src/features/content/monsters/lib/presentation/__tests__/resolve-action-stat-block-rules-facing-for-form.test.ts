@@ -13,8 +13,8 @@ import { pickEquipment, pickMonster, pickSpell } from '@/test/fixtures/pick'
 import { resolveFacingWithFacts } from '../../../../facing/resolve-facing'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { buildMonsterDetailViewModel } from '../../read-model/monster-display'
-import type { MonsterFormValues } from '../../monster-form-values'
-import { normalizeMonsterFormValues } from '../../normalize-monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
+import { normalizeMonsterFormValues } from '../../form/normalize-monster-form-values'
 
 import { resolveActionStatBlockRulesFacingForForm } from '../resolve-action-stat-block-rules-facing-for-form'
 

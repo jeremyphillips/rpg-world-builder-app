@@ -33,7 +33,7 @@ import {
   MONSTER_MULTIATTACK_OTHER_ACTIONS_GROUP_LABEL,
   MONSTER_MULTIATTACK_STEP_CONJUNCTION,
   MONSTER_MULTIATTACK_TARGET_ATTACK_LABEL,
-} from '../../monster-form-labels'
+} from './monster-multiattack-form-labels'
 import {
   multiattackAnyAttackWordingVisible,
   multiattackShowsStaticReplacementCount,

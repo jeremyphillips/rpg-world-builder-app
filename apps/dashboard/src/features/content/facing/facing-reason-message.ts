@@ -7,8 +7,8 @@ import {
 import {
   formatMonsterActionAttackPreviewConfigureHint,
   formatMonsterActionMultiattackPreviewConfigureHint,
-  MONSTER_MULTIATTACK_STEPS_LABEL,
-} from '../monsters/lib/monster-form-labels'
+} from '../monsters/lib/actions/previews/monster-action-preview-labels'
+import { MONSTER_MULTIATTACK_STEPS_LABEL } from '../monsters/lib/actions/multiattack/monster-multiattack-form-labels'
 import {
   attackInputFieldLabel,
   FACING_REASON_STATIC_MESSAGES,

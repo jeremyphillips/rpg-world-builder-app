@@ -8,9 +8,9 @@ import { augmentTabsWithHoistedName } from '../../../lib/forms/shells/layout/con
 import { loadContentEditFormState } from '../../../lib/forms/shells/edit/content-edit-load'
 import { runContentFormCommitPipeline } from '../../../lib/forms/shells/submit/pipeline/content-form-commit-pipeline.lib'
 import { prepareSerializedContentFormWrite } from '../../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
-import { buildMonsterTabs } from '../monster-form-fields'
-import { monsterFormDef } from '../monster-form-def'
-import type { MonsterFormValues } from '../monster-form-values'
+import { buildMonsterTabs } from '../form/monster-form-fields'
+import { monsterFormDef } from '../form/monster-form-def'
+import type { MonsterFormValues } from '../form/monster-form-values'
 import { pickMonster } from '@/test/fixtures/pick'
 
 const RULESET_ID = 'srd-cc-5.2.1'

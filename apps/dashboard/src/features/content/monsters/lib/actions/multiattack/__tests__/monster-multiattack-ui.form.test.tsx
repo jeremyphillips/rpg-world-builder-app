@@ -5,11 +5,11 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { FormItems } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { monsterFormTestValues } from '../../../monster-form-test-values'
-import type { MonsterFormValues } from '../../../monster-form-values'
+import { monsterFormTestValues } from '../../../form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
 import { buildMonsterActionMultiattackPreview } from '../../previews/monster-action-multiattack-summary'
+import { formatMonsterActionMultiattackPreviewConfigureHint } from '../../previews/monster-action-preview-labels'
 import {
-  formatMonsterActionMultiattackPreviewConfigureHint,
   MONSTER_MULTIATTACK_ADD_ACTION_CHOICE_LABEL,
   MONSTER_MULTIATTACK_ADD_REPETITION_LABEL,
   MONSTER_MULTIATTACK_OPTIONAL_LABEL,
@@ -22,7 +22,7 @@ import {
   MONSTER_MULTIATTACK_SEQUENCE_LABEL,
   MONSTER_MULTIATTACK_STEP_CONJUNCTION,
   MONSTER_MULTIATTACK_STEPS_LABEL,
-} from '../../../monster-form-labels'
+} from '../monster-multiattack-form-labels'
 import type { MonsterActionDraftRow } from '../../draft/monster-action-presets'
 import { primeMultiattackReplacementActionsSnapshot } from '../monster-multiattack-replacement-form-sync'
 import { monsterMultiattackMechanicFields } from '../monster-multiattack-mechanic-fields'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { monsterFormTestValues } from '../../../monster-form-test-values'
-import type { MonsterFormValues } from '../../../monster-form-values'
+import { monsterFormTestValues } from '../../../form/__tests__/fixtures/monster-form-test-values'
+import type { MonsterFormValues } from '../../../form/monster-form-values'
 import { collectMonsterActionSnapshotMissing } from '../monster-action-row-snapshot.lib'
 
 describe('collectMonsterActionSnapshotMissing', () => {

@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { resolveMonsterActionAttackProfile } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { MONSTER_ATTACK_BONUS_LABEL } from '../../../monster-form-labels'
+import { MONSTER_ATTACK_BONUS_LABEL } from '../../detail-fields/monster-action-mechanic-labels'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../monster-form-values'
+} from '../../../form/monster-form-values'
 import {
   buildMonsterActionAttackPreview,
   resolveMonsterActionAttackPreviewGuidance,

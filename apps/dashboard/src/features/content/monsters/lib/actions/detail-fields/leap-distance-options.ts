@@ -21,8 +21,7 @@ import {
   MONSTER_LEAP_MOVEMENT_HINT,
   MONSTER_LEAP_MOVEMENT_LABEL,
   formatLeapWalkSpeedHint,
-} from '../../monster-form-labels'
-
+} from './monster-action-mechanic-labels'
 export type WalkSpeedState =
   | { status: 'missing' }
   | { status: 'incomplete' }
