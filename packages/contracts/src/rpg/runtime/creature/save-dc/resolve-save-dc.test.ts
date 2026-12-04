@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
+import type { SaveMethodDcSource } from '../../../content/lib/saving-throw/schema'
+import { testSpellcastingProfileIndex } from './spellcasting-profile-index.test-helper'
 import { resolveSaveDc } from './resolve-save-dc'
 
 describe('resolveSaveDc', () => {
@@ -31,16 +32,7 @@ describe('resolveSaveDc', () => {
       resolveSaveDc(source, {
         abilityScores: { int: 16 },
         proficiencyBonus: 4,
-        spellcastingSections: {
-          actions: [
-            {
-              id: 'spellcasting',
-              kind: 'spell',
-              name: 'Spellcasting',
-              castingAbility: { kind: 'ability', ability: 'int' },
-            },
-          ],
-        },
+        profileIndex: testSpellcastingProfileIndex('spellcasting', 'int'),
       }),
     ).toEqual({ status: 'resolved', value: 15 })
   })

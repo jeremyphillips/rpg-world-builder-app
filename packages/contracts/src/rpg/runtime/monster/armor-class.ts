@@ -18,7 +18,11 @@ import {
   type EquippedArmorPiece,
 } from '../creature/armor-class'
 import type { CreatureEquipmentCatalog } from '../creature/equipment'
-import { resolvedField, unavailableField, type DerivedField } from '../creature/derived-field'
+import {
+  resolvedField,
+  unavailableField,
+  type DerivedField,
+} from '../../primitives/mechanics/derived-field'
 
 export type MonsterArmorClassSource = CreatureArmorClassSource
 export type MonsterArmorClassAlternative = CreatureArmorClassAlternative

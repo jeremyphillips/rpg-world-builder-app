@@ -1,6 +1,7 @@
 import type { MonsterAction } from '../../content/monster/action/index'
 import { limitedUseSchema } from '../../primitives/limited-use'
 import type { Ability } from '../../vocab/ability'
+import { spellcastingProfileIndex } from '../../content/monster/spellcasting/spell-casting-source'
 import type { SpellCastingSections } from '../../content/monster/spellcasting/spell-casting-source'
 import { formatSaveRulesProse } from '../creature/format-save-rules-prose'
 import { joinStatBlockProseParagraph, type StatBlockProse } from '../prose/stat-block-prose'
@@ -20,7 +21,9 @@ function formatMonsterSaveActionProse(args: {
     abilityScores: args.abilityScores,
     proficiencyBonus: args.proficiencyBonus,
     spellcastingAbilityScore: args.spellcastingAbilityScore,
-    spellcastingSections: args.spellcastingSections,
+    profileIndex: args.spellcastingSections
+      ? spellcastingProfileIndex(args.spellcastingSections)
+      : undefined,
   })
 }
 

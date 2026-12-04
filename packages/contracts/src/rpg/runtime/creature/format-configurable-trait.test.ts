@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { AuthoringRollPartial } from '../../primitives/mechanics/parse-authoring-roll'
 import type { EffectResolution } from '../../content/lib/resolution/envelope/schema'
+import { testSpellcastingProfileIndex } from './save-dc/spellcasting-profile-index.test-helper'
 import type { CreatureTraitFormatRow } from './format-configurable-trait'
 import { formatConfigurableCreatureTrait } from './format-configurable-trait'
 
@@ -349,16 +350,7 @@ describe('formatConfigurableCreatureTrait', () => {
     const withSections = formatConfigurableCreatureTrait(subject, stenchTrait, {
       abilityScores: { int: 16 },
       proficiencyBonus: 4,
-      spellcastingSections: {
-        actions: [
-          {
-            id: 'spellcasting',
-            kind: 'spell',
-            name: 'Spellcasting',
-            castingAbility: { kind: 'ability', ability: 'int' },
-          },
-        ],
-      },
+      profileIndex: testSpellcastingProfileIndex('spellcasting', 'int'),
     })
     expect(withSections?.sentence).toContain('Constitution Saving Throw: DC 15,')
   })

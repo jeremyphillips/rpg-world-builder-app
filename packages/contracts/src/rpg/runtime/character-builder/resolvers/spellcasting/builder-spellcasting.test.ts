@@ -14,7 +14,7 @@ import {
   cantripsKnownAtLevel,
   maxSelectableSpellLevel,
   spellsAvailableAtLevel,
-} from '../../../creature/spellcasting'
+} from '../../../class-spellcasting/spellcasting'
 import { resolveSpellcastingProfile } from './builder-spellcasting'
 
 function draftWith(overrides: Partial<CharacterBuilderDraft>): CharacterBuilderDraft {

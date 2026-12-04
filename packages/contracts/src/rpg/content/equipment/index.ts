@@ -35,6 +35,15 @@ export { canPurchaseEquipment } from './can-purchase-equipment'
 export { formatEquipmentCostLabel } from './format-equipment-cost-label'
 
 export {
+  buildEquipmentPickerSearchText,
+  getEquipmentSearchDescription,
+  getEquipmentSearchKindLabel,
+  getEquipmentSearchName,
+  getEquipmentSearchSlug,
+  getEquipmentSearchTags,
+} from './format-equipment-picker-metadata'
+
+export {
   formatWeaponMasteryModeHint,
   formatWeaponPropertyModeHint,
 } from './weapon-mode-compatibility-messages'

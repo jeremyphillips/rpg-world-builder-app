@@ -1,5 +1,5 @@
 import type { Equipment } from '../../../../content/equipment'
-import type { CharacterKind } from '../../../character-acquisition/kind'
+import type { CharacterKind } from '../../../../vocab/character-type'
 import { resolveMagicItemGrantRequirement } from '../../character-kind-policy'
 import type { CharacterBuilderDraft } from '../../draft/draft'
 import {

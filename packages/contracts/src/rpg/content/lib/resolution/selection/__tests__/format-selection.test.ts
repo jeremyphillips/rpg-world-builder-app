@@ -10,7 +10,7 @@ import { formatResolutionSummary } from '../../../../spell/resolution/format-sum
 import {
   formatResolutionSelectionSections,
   RESOLUTION_AFFECTED_AREA_COPY,
-} from '../../facing/format-target'
+} from '../../preview/format-target'
 
 describe('formatResolutionSelectionSections', () => {
   it('formats targets mode with singular heading', () => {

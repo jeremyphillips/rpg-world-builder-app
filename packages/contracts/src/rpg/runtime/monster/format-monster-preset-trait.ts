@@ -14,7 +14,7 @@ import {
   type CreatureTraitPresetFormatRow,
   type FormattedCreatureTrait,
 } from '../creature/format-creature-trait'
-import type { SaveDcContext } from '../creature/resolve-save-dc'
+import type { SaveDcContext } from '../creature/save-dc/resolve-save-dc'
 
 function formatMonsterSpiderClimbTrait(
   subject: string,

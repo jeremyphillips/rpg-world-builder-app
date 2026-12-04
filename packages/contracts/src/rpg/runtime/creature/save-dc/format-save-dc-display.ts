@@ -1,18 +1,14 @@
 import {
-  resolveAbilityReference,
-  type SpellcastingProfileIndex,
-} from '../../content/lib/ability-reference'
-import {
   saveMethodDcSourceSchema,
   type SaveMethodDcSource,
-} from '../../content/lib/saving-throw/schema'
-import { spellcastingProfileIndex } from '../../content/monster/spellcasting/spell-casting-source'
-import type { Ability } from '../../vocab/ability'
-import { getAbilityCompactLabel } from '../../vocab/ability'
-import { getTermCompactLabel } from '../../vocab/types'
-import { PROFICIENCY_BONUS_TERM } from '../../vocab/mechanics/proficiency-bonus'
-import type { AbilityPreviewMissing } from './resolve-ability-preview'
+} from '../../../content/lib/saving-throw/schema'
+import type { Ability } from '../../../vocab/ability'
+import { getAbilityCompactLabel } from '../../../vocab/ability'
+import { getTermCompactLabel } from '../../../vocab/types'
+import { PROFICIENCY_BONUS_TERM } from '../../../vocab/mechanics/proficiency-bonus'
+import type { AbilityPreviewMissing } from '../resolve-ability-preview'
 import { resolveSaveDc, type SaveDcContext } from './resolve-save-dc'
+import { governingAbilityForSaveDcSource } from './spellcasting-profile-index'
 
 export type SaveDcDisplay =
   | { kind: 'resolved'; text: string; value: number }
@@ -24,23 +20,6 @@ export type SaveDcDisplay =
   | { kind: 'unavailable'; reason: 'invalid-config' }
 
 const PB_LABEL = getTermCompactLabel(PROFICIENCY_BONUS_TERM)
-
-function profileIndex(context: SaveDcContext): SpellcastingProfileIndex | undefined {
-  if (context.profileIndex) return context.profileIndex
-  if (context.spellcastingSections) return spellcastingProfileIndex(context.spellcastingSections)
-  return undefined
-}
-
-function governingAbilityFromSource(
-  dcSource: Extract<SaveMethodDcSource, { kind: 'ability' }>,
-  context: SaveDcContext,
-): Ability | undefined {
-  const reference = dcSource.reference
-  if (reference.kind === 'ability') return reference.ability
-  const index = profileIndex(context)
-  if (!index) return undefined
-  return resolveAbilityReference(reference, index)
-}
 
 function joinSymbolicParts(parts: readonly string[]): string {
   return parts.filter((part) => part.length > 0).join(' + ')
@@ -106,7 +85,7 @@ export function formatSaveDcDisplay(
     }
   }
 
-  const ability = governingAbilityFromSource(parsed.data, context)
+  const ability = governingAbilityForSaveDcSource(parsed.data, context)
   if (!ability && missing === 'spellcasting-reference') {
     return {
       kind: 'symbolic',

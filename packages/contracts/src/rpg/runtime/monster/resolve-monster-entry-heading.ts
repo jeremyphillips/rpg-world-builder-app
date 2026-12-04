@@ -2,7 +2,9 @@ import type { CreatureFormsDraft } from '../../content/creature/profile/forms'
 import { monsterFormLabelById } from '../creature/form-labels'
 import { formatMonsterFormQualifier } from './format-monster-form-qualifier'
 
-export const MONSTER_UNTITLED_FORM_LABEL = 'Untitled form'
+import { CREATURE_UNTITLED_FORM_LABEL } from '../../content/creature/profile/forms'
+
+export const MONSTER_UNTITLED_FORM_LABEL = CREATURE_UNTITLED_FORM_LABEL
 
 export function formatMonsterMissingFormLabel(id: string): string {
   return `Missing form (${id})`

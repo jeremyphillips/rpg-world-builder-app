@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { indexCharacterBuildCatalog } from '../../character-builder/context'
 import { builderTestCatalog, builderTestRules } from '../../character-builder/test-fixtures'
 import type { PcCharacter } from '../sheet'
-import { resolvedField } from '../../creature/derived-field'
+import { resolvedField } from '../../../primitives/mechanics/derived-field'
 import { deriveCharacterProfile } from './profile'
 import { toCharacterSheetDerivationInput } from './sheet-derivation-input'
 

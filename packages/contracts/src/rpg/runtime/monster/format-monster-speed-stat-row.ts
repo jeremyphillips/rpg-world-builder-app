@@ -9,7 +9,7 @@ import { joinNaturalList } from '../../primitives/prose'
 import {
   analyzeCreatureFormDifferences,
   type CreatureFormDifferenceInput,
-} from '../creature/form-differences'
+} from './forms/form-differences'
 import { resolveCreatureFormsContext, resolveCreatureFormStatistics } from '../creature/forms'
 import { resolveFormDifferencesPresentation } from './form-differences-presentation'
 

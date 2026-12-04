@@ -5,9 +5,9 @@ import {
   classProgressionTableReference,
 } from '../../../content/classes/class-progression-table'
 import { formatCardinalWord, joinNaturalList } from '../../../primitives/prose'
-import { resolveClassCantripCount } from '../../creature/spellcasting'
+import { resolveClassCantripCount } from '../../class-spellcasting/spellcasting'
 import type { CharacterClass } from '../../../content/classes/class'
-import type { CompiledSpellcastingChoiceProgression } from '../../creature/resolve-class-spellcasting'
+import type { CompiledSpellcastingChoiceProgression } from '../../class-spellcasting/resolve-class-spellcasting'
 
 export const MAX_NAMED_CANTRIP_MILESTONES = 3 as const
 

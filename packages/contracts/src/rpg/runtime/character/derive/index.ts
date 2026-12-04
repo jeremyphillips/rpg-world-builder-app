@@ -74,7 +74,7 @@ export { savingThrowBonus, skillModifier } from '../../creature/checks'
 // ---------------------------------------------------------------------------
 
 export { abilitySaveDc, spellAttackBonus } from '../../creature/spell-dc'
-export { resolveSaveDc } from '../../creature/resolve-save-dc'
+export { resolveSaveDc } from '../../creature/save-dc/resolve-save-dc'
 
 export * from './armor-class'
 export * from './hit-points-at-level'

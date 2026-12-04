@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatResolutionTargetSentence } from '../../facing/format-target-composition'
+import { formatResolutionTargetSentence } from '../../preview/format-target-composition'
 import { formatResolutionRequirementRowTitle } from '../format-requirement-row-title'
 
 const creatureTypeLabel = (id: string) =>

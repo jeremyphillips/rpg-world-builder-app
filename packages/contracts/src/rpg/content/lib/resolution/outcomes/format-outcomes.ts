@@ -1,4 +1,4 @@
-import { formatResolutionApplicationSentence } from '../facing/format-effect-lines'
+import { formatResolutionApplicationSentence } from '../preview/format-effect-lines'
 import {
   formatOrderedOutcomeEffects,
   formatRepeatSaveTransition,

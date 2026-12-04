@@ -15,7 +15,7 @@ import { assembleClassSpellcasting } from './assemble-spellcasting'
 import {
   resolveClassSpellcasting,
   resolveCompiledChoiceProgressionQuotaAtLevel,
-} from '../../creature/resolve-class-spellcasting'
+} from '../../class-spellcasting/resolve-class-spellcasting'
 
 function spellcastingChoiceSet(classId: string, suffix: string, max: number): ChoiceSet {
   return {

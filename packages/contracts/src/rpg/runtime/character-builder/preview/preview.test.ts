@@ -4,7 +4,7 @@ import { equipmentSchema } from '../../../content/equipment'
 import { indexCharacterBuildCatalog } from '../context'
 import { createEmptyCharacterBuilderDraft } from '../draft/draft'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import { resolvedField } from '../../creature/derived-field'
+import { resolvedField } from '../../../primitives/mechanics/derived-field'
 import { buildCharacterPreview } from './preview'
 import { builderTestCatalog, builderTestRules, storedFighter } from '../test-fixtures'
 

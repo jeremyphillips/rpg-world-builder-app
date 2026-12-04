@@ -1,9 +1,9 @@
 import type { EffectResolution } from '../../content/lib/resolution/envelope/schema'
 import { SAVE_DC_MAX } from '../../content/lib/saving-throw/schema'
 import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
-import { formatSaveDcDisplay, saveDcStatBlockLeadFragment } from './format-save-dc-display'
-import { resolveSaveDc, type SaveDcContext } from './resolve-save-dc'
-import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/facing/format-target-composition'
+import { formatSaveDcDisplay, saveDcStatBlockLeadFragment } from './save-dc/format-save-dc-display'
+import { resolveSaveDc, type SaveDcContext } from './save-dc/resolve-save-dc'
+import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/preview/format-target-composition'
 import { completeAreaGeometry, formatAreaGeometry } from '../../primitives/area-geometry'
 import { joinNaturalList } from '../../primitives/prose'
 import { ILLUMINATION_LEVEL_ENTRIES } from '../../primitives/light-exposure'
@@ -29,8 +29,8 @@ import {
   type AuthoringRollPartial,
 } from '../../primitives/mechanics/parse-authoring-roll'
 import { resolveStatBlockDamagePart } from '../../primitives/mechanics/stat-block-average'
-import { formatStatBlockDamageComponent } from '../monster/format-stat-block-damage'
-import { formatStatBlockSaveOutcomesProse } from '../monster/format-stat-block-save-outcomes'
+import { formatStatBlockDamageComponent } from './stat-block-text/format-stat-block-damage'
+import { formatStatBlockSaveOutcomesProse } from './stat-block-text/format-stat-block-save-outcomes'
 import {
   joinStatBlockProseParagraph,
   statBlockProseSpacing,

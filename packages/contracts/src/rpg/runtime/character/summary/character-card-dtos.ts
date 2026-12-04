@@ -5,7 +5,7 @@ import {
   type ContentDisplayImagesByRole,
 } from '../../../primitives/media/content-display-image-dto'
 import { characterRouteContextSchema } from '../../campaign/character-route-context'
-import { characterTypeSchema } from '../pc-npc-identity'
+import { characterTypeSchema } from '../../../vocab/character-type'
 
 // ---------------------------------------------------------------------------
 // Character list card — reusable transport DTOs for player-facing pickers.

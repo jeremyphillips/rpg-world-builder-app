@@ -14,7 +14,7 @@ import type { RestRecovery } from '../../../primitives/rest-recovery'
 import type { Ability } from '../../../vocab/ability'
 import type { ClassSpellcastingFocusKind } from '../../../vocab/spell/class-spellcasting-focus-kind'
 import type { SpellMutationPolicy } from '../../../vocab/spell/spell-mutation-policy'
-import { resolveClassCantripCount } from '../../creature/spellcasting'
+import { resolveClassCantripCount } from '../../class-spellcasting/spellcasting'
 import {
   findCompiledChoiceProgressionBySuffix,
   isPactClassSpellcasting,
@@ -23,7 +23,7 @@ import {
   resolveMaxSelectableSpellLevelFromClass,
   type CompiledSpellcastingChoiceProgression,
   type ResolvedClassSpellcasting,
-} from '../../creature/resolve-class-spellcasting'
+} from '../../class-spellcasting/resolve-class-spellcasting'
 import { resolveApplicableRecommendationSpellIds } from '../resolvers/spellcasting/resolve-spell-recommendations'
 import {
   preparedQuotaRulesProgression,

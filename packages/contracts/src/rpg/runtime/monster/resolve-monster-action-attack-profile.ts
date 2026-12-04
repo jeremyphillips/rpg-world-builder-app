@@ -29,14 +29,18 @@ import { abilityModifier } from '../creature/ability-modifier'
 import type { CreatureEquipmentCatalog } from '../creature/equipment'
 import { isWeaponProficient } from '../creature/proficiencies'
 import { resolveInventoryWeaponAttackTotals } from '../creature/resolve-inventory-weapon-attack'
-import { resolveStatBlockDamagePart } from '../creature/stat-block-average'
+import { resolveStatBlockDamagePart } from '../../primitives/mechanics/stat-block-average'
 import {
   resolveWeaponAttackAbilityModifier,
   resolveWeaponAttackModes,
   resolveWeaponAttackReach,
   weaponAttackBonus,
 } from '../creature/weapon-attack'
-import { unavailableField, type DerivedField, type DerivedFieldReason } from './derived-field'
+import {
+  unavailableField,
+  type DerivedField,
+  type DerivedFieldReason,
+} from '../../primitives/mechanics/derived-field'
 import { resolveMonsterActionIdentity } from './resolve-monster-action-identity'
 import { isMonsterActionAttackKind } from '../../content/monster/action/schemas/attack-roll-kinds'
 

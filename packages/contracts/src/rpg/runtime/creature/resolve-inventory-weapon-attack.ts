@@ -10,7 +10,7 @@ import type { ResolvedEquipmentMagicProperties } from '../../content/equipment/i
 import { formatRollValue, type RollValue } from '../../primitives/mechanics/roll'
 import type { WeaponDamage } from '../../content/equipment/weapon-variant'
 
-import { averageStatBlockDamage } from './stat-block-average'
+import { averageStatBlockDamage } from '../../primitives/mechanics/stat-block-average'
 import { weaponAttackBonus } from './weapon-attack'
 
 export type InventoryWeaponAttackTotals = {

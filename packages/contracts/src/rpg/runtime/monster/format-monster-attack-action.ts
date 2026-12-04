@@ -1,6 +1,6 @@
 import { formatEffectEnd, type EffectEndFormatContext } from '../../primitives/mechanics/effect-end'
 import { getEffectConditionLabel } from '../../vocab/effect-condition'
-import { formatStatBlockDamageComponent } from './format-stat-block-damage'
+import { formatStatBlockDamageComponent } from '../creature/stat-block-text/format-stat-block-damage'
 import type { ResolvedOnHitEffect } from './resolve-monster-action-attack-profile'
 
 export type FormattableMonsterAttack = {

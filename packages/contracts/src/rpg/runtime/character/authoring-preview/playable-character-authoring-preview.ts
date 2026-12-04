@@ -1,5 +1,5 @@
-import type { Ability } from '../../vocab/ability'
-import type { SaveDcContext } from './resolve-save-dc'
+import type { Ability } from '../../../vocab/ability'
+import type { SaveDcContext } from '../../creature/save-dc/resolve-save-dc'
 
 /** Standard-array scores for species save-trait authoring previews (level 1). */
 export const PLAYABLE_CHARACTER_AUTHORING_ABILITY_SCORES = {

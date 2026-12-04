@@ -21,7 +21,7 @@ import type {
   CharacterOwnershipTarget,
   CharacterRulesScope,
 } from '../character-acquisition'
-import type { CharacterBuildAcquisition } from './acquisition'
+import type { CharacterBuildAcquisition } from '../../character-builder/acquisition'
 // ---------------------------------------------------------------------------
 // CharacterBuildContext — the normalized input the builder UI and resolvers
 // consume. Consumers must not care whether rules came from standalone

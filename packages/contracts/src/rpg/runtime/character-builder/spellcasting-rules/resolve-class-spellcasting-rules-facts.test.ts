@@ -7,7 +7,7 @@ import { CLASS_SPELLCASTING_CHOICE_SUFFIXES } from '../../../content/classes/spe
 import {
   findCompiledChoiceProgressionBySuffix,
   resolveCompiledChoiceProgressionQuotaAtLevel,
-} from '../../creature/resolve-class-spellcasting'
+} from '../../class-spellcasting/resolve-class-spellcasting'
 import { rangerClass, warlockClass, wizardClass } from '../spellcasting-test-fixtures'
 import { resolveClassSpellcastingRulesFacts } from './resolve-class-spellcasting-rules-facts'
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { SaveMethodDcSource } from '../../content/lib/saving-throw/schema'
-import { formatSaveDcDisplay, saveDcStatBlockLeadFragment } from './format-save-dc-display'
+import { formatSaveDcDisplay, saveDcStatBlockLeadFragment } from './save-dc/format-save-dc-display'
 
 describe('formatSaveDcDisplay', () => {
   it('resolves a fixed DC without context', () => {

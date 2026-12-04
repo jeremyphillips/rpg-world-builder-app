@@ -4,7 +4,7 @@ import { formatResolutionOutcomes } from '../../../lib/resolution/outcomes/forma
 import {
   formatResolutionTarget,
   formatResolutionTargetProximityPhrase,
-} from '../../../lib/resolution/facing/format-target'
+} from '../../../lib/resolution/preview/format-target'
 import {
   formatResolutionEffectsApplicationLabel,
   formatResolutionMethod,

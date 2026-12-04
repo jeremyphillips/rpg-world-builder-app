@@ -75,7 +75,7 @@ Spells compose it as [`spellResolutionSchema`](../../src/rpg/content/spell/resol
 | `point`   | yes  | Origin, Area, Affected  |
 | `none`    | —    | _(omit selection rows)_ |
 
-Formatter: [`formatResolutionSelectionSections`](../../src/rpg/content/lib/resolution/facing/format-target.ts).
+Formatter: [`formatResolutionSelectionSections`](../../src/rpg/content/lib/resolution/preview/format-target.ts).
 
 ## Module index
 
@@ -88,8 +88,8 @@ Neutral envelope and closed sets:
 | `content/lib/resolution/envelope/effect-context.ts`                                                    | Recipient derivation                                                 |
 | `content/lib/resolution/requirements/effect-target-compatibility.ts`                                   | Creature-only effect rules                                           |
 | `content/lib/resolution/selection/*.ts`                                                                | Authoring policy, mode cleanup, method compatibility                 |
-| `content/lib/resolution/facing/format-target.ts`                                                       | Selection preview sections                                           |
-| `content/lib/resolution/facing/format-summary.ts`                                                      | Neutral summary: selection, check, effects, outcomes                 |
+| `content/lib/resolution/preview/format-target.ts`                                                      | Selection preview sections                                           |
+| `content/lib/resolution/preview/format-summary.ts`                                                     | Neutral summary: selection, check, effects, outcomes                 |
 
 Spell adapter (`content/spell/resolution/`):
 

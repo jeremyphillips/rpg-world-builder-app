@@ -1,4 +1,4 @@
-import type { CharacterKind } from '../../character-acquisition/kind'
+import type { CharacterKind } from '../../../vocab/character-type'
 
 /** Confirm copy shown when a valid build still has advisories at create time. */
 export type CharacterBuildCreateWithWarningsMessages = {

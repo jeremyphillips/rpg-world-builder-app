@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { addCustomRefinementIssue } from '../lib/add-custom-refinement-issue'
 import { characterAlignmentSchema } from '../rpg/vocab/alignment'
-import { characterKindSchema } from '../rpg/runtime/character/pc-npc-identity'
+import { characterKindSchema } from '../rpg/vocab/character-type'
 import { characterNarrativeSchema } from '../rpg/runtime/character/sheet/narrative'
 import { organizationSchema } from '../rpg/content/organization/organization'
 import { characterOrganizationConnectionSchema } from '../rpg/runtime/character/connections/connections'

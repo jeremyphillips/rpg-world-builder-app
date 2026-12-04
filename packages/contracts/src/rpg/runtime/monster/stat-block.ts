@@ -21,7 +21,7 @@ import type { ArmorClassRules } from '../../vocab/mechanics/armor-class-scale'
 import { abilityModifier } from '../creature/ability-modifier'
 import { resolveCreatureSenses } from '../creature/senses'
 import { resolveCreatureTraitGrants } from '../creature/traits'
-import { resolveSaveDc } from '../creature/resolve-save-dc'
+import { resolveSaveDc } from '../creature/save-dc/resolve-save-dc'
 import { spellAttackBonus } from '../creature/spell-dc'
 import type { MagicPropertyDefinitionProvider } from '../../content/equipment/instance/magic-property'
 import { resolveMonsterArmorClass, type MonsterArmorClassResolution } from './armor-class'
@@ -30,13 +30,16 @@ import type { CreatureEquipmentCatalog } from '../creature/equipment'
 import { resolveCreatureInitiativeModifier } from '../creature/initiative'
 import type { CreatureSkillCatalog } from '../creature/proficiencies'
 import { averageDiceRoll, type DieFace } from '../../primitives/dice'
-import { averageStatBlockHitPoints, floorStatBlockAverage } from '../creature/stat-block-average'
+import {
+  averageStatBlockHitPoints,
+  floorStatBlockAverage,
+} from '../../primitives/mechanics/stat-block-average'
 import {
   requireDerivedField,
   resolvedField,
   unavailableField,
   type DerivedField,
-} from './derived-field'
+} from '../../primitives/mechanics/derived-field'
 import { formatSignedModifier } from '../creature/weapon-attack'
 import {
   isMonsterActionAttackKind,
@@ -45,7 +48,7 @@ import {
   type ResolveMonsterActionAttackProfileInput,
   type ResolvedOnHitEffect,
 } from './resolve-monster-action-attack-profile'
-import { resolveMonsterBaseExperiencePoints } from './resolve-monster-base-experience'
+import { resolveMonsterBaseExperiencePoints } from '../../vocab/challenge-rating'
 
 export type DerivedMonsterAttackLine = {
   id: string

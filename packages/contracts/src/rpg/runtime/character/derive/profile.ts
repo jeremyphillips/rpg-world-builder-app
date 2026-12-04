@@ -21,7 +21,11 @@ import {
   resolveSaveDc,
 } from './index'
 import { resolveMaxHpAtLevel } from './hit-points-at-level'
-import { resolvedField, unavailableField, type DerivedField } from '../../creature/derived-field'
+import {
+  resolvedField,
+  unavailableField,
+  type DerivedField,
+} from '../../../primitives/mechanics/derived-field'
 // ---------------------------------------------------------------------------
 // Character derived profile — reusable derivation over partial character-like
 // input. Accepts incomplete data (builder drafts, sheet previews, imports)

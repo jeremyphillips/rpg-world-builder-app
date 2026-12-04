@@ -25,7 +25,7 @@ import {
   unavailableField,
   type DerivedField,
   type DerivedFieldReason,
-} from './derived-field'
+} from '../../primitives/mechanics/derived-field'
 
 export type ArmorAcFields = Pick<ArmorEquipmentKindFields, 'category' | 'baseAcOffset' | 'acBonus'>
 

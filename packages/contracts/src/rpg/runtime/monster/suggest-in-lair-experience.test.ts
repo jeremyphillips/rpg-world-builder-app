@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { suggestInLairExperience } from './suggest-in-lair-experience'
+import { suggestInLairExperience } from '../../vocab/challenge-rating'
 
 describe('suggestInLairExperience', () => {
   it('returns the next table XP through CR 29', () => {

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { characterTypeSchema } from '../pc-npc-identity'
+import { characterTypeSchema } from '../../../vocab/character-type'
 import { characterCardSummarySchema } from './character-card-dtos'
 
 /** A character that references campaign content from its saved sheet. */

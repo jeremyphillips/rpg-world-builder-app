@@ -1,5 +1,5 @@
-import { formatStatBlockRollExpression } from '../../primitives/mechanics/roll'
-import { getDamageTypeLabel } from '../../vocab/damage/vocabulary'
+import { formatStatBlockRollExpression } from '../../../primitives/mechanics/roll'
+import { getDamageTypeLabel } from '../../../vocab/damage/vocabulary'
 
 export type StatBlockDamageComponent = {
   average: number

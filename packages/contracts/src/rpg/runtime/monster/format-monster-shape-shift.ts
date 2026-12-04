@@ -10,7 +10,7 @@ import {
 import {
   analyzeCreatureFormDifferences,
   creatureFormMechanicalDifferencesExist,
-} from '../creature/form-differences'
+} from './forms/form-differences'
 import {
   creatureFormSizesDiffer,
   resolveCreatureFormsContext,

@@ -4,7 +4,7 @@ import {
   resolveCompiledChoiceProgressionQuotaAtLevel,
   type CompiledSpellcastingChoiceProgression,
   type ResolvedClassSpellcasting,
-} from '../../../creature/resolve-class-spellcasting'
+} from '../../../class-spellcasting/resolve-class-spellcasting'
 import { getSpellCollectionKindLabel } from '../../../../vocab/spell/spell-collection-kind'
 import type { SpellChoiceSource } from '../../../../vocab/spell/spell-choice-source'
 import { buildChoiceSetId, type ChoiceSet, type ChoiceSetOption } from '../../choice-set'

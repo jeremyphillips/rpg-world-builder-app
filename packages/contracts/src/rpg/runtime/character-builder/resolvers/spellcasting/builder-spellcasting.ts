@@ -1,7 +1,7 @@
 import type { CharacterClass } from '../../../../content/classes/class'
 import type { Spellcasting } from '../../../../content/classes/spellcasting'
 import { isSpellcastingActiveAtLevel } from '../../../../content/classes/spellcasting/class-spellcasting-ownership'
-import { resolveClassCantripCount } from '../../../creature/spellcasting'
+import { resolveClassCantripCount } from '../../../class-spellcasting/spellcasting'
 import type { Ability } from '../../../../vocab/ability'
 import { CLASS_SPELLCASTING_CHOICE_SUFFIXES } from '../../../../content/classes/spellcasting'
 import {
@@ -10,7 +10,7 @@ import {
   resolveMaxSelectableSpellLevelFromClass,
   resolveSpellsAvailableFromClass,
   type ResolvedClassSpellcasting,
-} from '../../../creature/resolve-class-spellcasting'
+} from '../../../class-spellcasting/resolve-class-spellcasting'
 import { indexCharacterBuildCatalog, type CharacterBuildContext } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
 

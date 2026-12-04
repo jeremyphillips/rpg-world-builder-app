@@ -1,6 +1,7 @@
-import type { Equipment } from '../../../../content/equipment'
-import { getEquipmentKindLabel } from '../../../../content/equipment'
-import { stripHtmlTags } from '../../../../../lib/strip-html-tags'
+import { stripHtmlTags } from '../../../lib/strip-html-tags'
+
+import type { Equipment } from './body'
+import { getEquipmentKindLabel } from '../../vocab/equipment/kind'
 
 /** Primary picker label for equipment search documents. */
 export function getEquipmentSearchName(equipment: Equipment): string {

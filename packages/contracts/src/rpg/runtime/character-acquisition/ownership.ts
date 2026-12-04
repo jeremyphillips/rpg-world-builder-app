@@ -1,4 +1,4 @@
-import type { CharacterKind } from './kind'
+import type { CharacterKind } from '../../vocab/character-type'
 import type { CharacterRulesScope } from './scope'
 
 export type CharacterOwnershipTarget = { type: 'user' } | { type: 'campaign'; campaignId: string }

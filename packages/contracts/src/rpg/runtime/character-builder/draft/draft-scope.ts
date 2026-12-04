@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { systemRulesetIdSchema } from '../../../primitives/ruleset'
-import { CHARACTER_PC_NPC_IDS } from '../../character-acquisition/kind'
+import { CHARACTER_PC_NPC_IDS } from '../../../vocab/character-type'
 
 // ---------------------------------------------------------------------------
 // Character builder draft scope — explicit storage boundary per build entry.

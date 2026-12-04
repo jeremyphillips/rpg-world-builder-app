@@ -9,6 +9,8 @@ import {
   type MovementSpeeds,
 } from '../../../vocab/movement-mode'
 
+export const CREATURE_UNTITLED_FORM_LABEL = 'Untitled form'
+
 export const FORM_NAME_REQUIRED_MESSAGE = 'Enter a form name.'
 export const FORMS_REQUIRED_MESSAGE = 'Add a form or remove the forms configuration.'
 export const FORM_TRUE_REQUIRED_MESSAGE = 'Select the true form.'

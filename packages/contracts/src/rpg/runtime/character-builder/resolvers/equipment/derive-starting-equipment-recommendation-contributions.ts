@@ -19,6 +19,7 @@ import {
   type EquipmentRecommendationTier,
 } from '../../../../content/classes/character-creation/equipment-recommendation'
 import { toEquipmentContentId } from '../../../creature/equipment'
+export { listSelectedStartingEquipmentGrantIds } from '../../equipment/starting/resolve-starting-equipment-option'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
 import { findClassToolProficiencyChoice } from '../class/find-class-tool-proficiency-choice'
@@ -376,34 +377,4 @@ export function deriveStartingEquipmentRecommendationContributions(args: {
   )
 
   return contributions
-}
-
-/** Explicit grant ids from the selected starting package — used for spellcasting focus inference. */
-export function listSelectedStartingEquipmentGrantIds(args: {
-  characterClass: CharacterClass
-  draft: CharacterBuilderDraft
-  catalogIndex: CharacterBuildCatalogIndex
-}): string[] {
-  const { characterClass, draft, catalogIndex } = args
-  const startingEquipment = characterClass.characterCreation?.startingEquipment
-  if (!startingEquipment) return []
-
-  const selectedOptionId = readSelectedStartingEquipmentOptionId(draft, characterClass.id)
-  if (!selectedOptionId) return []
-
-  const selectedOption = findAvailableStartingEquipmentOption(
-    startingEquipment.options,
-    selectedOptionId,
-  )
-  if (!selectedOption) return []
-
-  const ids: string[] = []
-  for (const item of selectedOption.items) {
-    if (item.kind !== 'grant') continue
-    const slug = startingEquipmentGrantEquipmentSlug(item)
-    if (!slug) continue
-    const equipmentId = toEquipmentContentId(characterClass.rulesetId, slug)
-    if (catalogIndex.equipment.has(equipmentId)) ids.push(equipmentId)
-  }
-  return ids
 }

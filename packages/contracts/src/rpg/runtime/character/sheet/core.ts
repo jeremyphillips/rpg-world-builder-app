@@ -4,7 +4,7 @@ import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-
 import { absoluteLevelSchema } from '../../../primitives/level'
 import { characterValidationMessages } from '../character-messages'
 import { characterAbilityScoreSchema } from '../../../vocab/ability'
-import { creatureRuntimeHitPointsSchema } from '../../creature/creature-runtime-hit-points'
+import { creatureRuntimeHitPointsSchema } from './creature-runtime-hit-points'
 
 // ---------------------------------------------------------------------------
 // Core identity and progression
@@ -15,7 +15,7 @@ export {
   CHARACTER_TYPE_IDS,
   type CharacterType,
   characterTypeSchema,
-} from '../pc-npc-identity'
+} from '../../../vocab/character-type'
 
 export const characterClassEntrySchema = z.object({
   /** Opaque class content id. */

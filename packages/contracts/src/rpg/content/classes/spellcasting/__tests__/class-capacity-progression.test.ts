@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveClassCantripCount } from '../../../../runtime/creature/spellcasting'
+import { resolveClassCantripCount } from '../../../../runtime/class-spellcasting/spellcasting'
 import { classCapacityProgressionSchema } from '../class-capacity-progression'
 import { spellcastingSchema } from '../spellcasting'
 

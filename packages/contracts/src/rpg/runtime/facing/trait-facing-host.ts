@@ -1,4 +1,4 @@
-import type { SaveDcContext } from '../creature/resolve-save-dc'
+import type { SaveDcContext } from '../creature/save-dc/resolve-save-dc'
 
 export type TraitFacingHost =
   | { host: 'species' }

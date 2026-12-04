@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { equipmentSchema } from '../../../../content/equipment'
+import { equipmentSchema } from './body'
 import { buildEquipmentPickerSearchText } from './format-equipment-picker-metadata'
 import {
   fitsStartingEquipmentBudget,
   isEquipmentWithinRemainingBudget,
   wealthToCopper,
-} from './equipment-budget'
+} from '../../runtime/character-builder/resolvers/equipment/equipment-budget'
 
 const RULESET = 'srd-cc-5.2.1' as const
 

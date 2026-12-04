@@ -7,7 +7,7 @@ import {
   planMonsterFormsRemoval,
   planMonsterTrueFormDesignation,
 } from '../../content/monster/forms/forms-plan'
-import { analyzeCreatureFormDifferences } from '../creature/form-differences'
+import { analyzeCreatureFormDifferences } from './forms/form-differences'
 import { formatMonsterFormQualifier } from './format-monster-form-qualifier'
 import { formatMonsterForms, formatMonsterShapeShift } from './format-monster-shape-shift'
 import { formatMonsterQualifiedHeading } from './spell-entry-presentation'

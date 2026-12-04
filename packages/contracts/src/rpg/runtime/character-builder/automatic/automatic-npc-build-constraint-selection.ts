@@ -27,7 +27,7 @@ import { resolveClassSpellcastingActivationLevel } from '../../../content/classe
 import {
   resolveClassSpellcasting,
   resolveMaxSelectableSpellLevelFromClass,
-} from '../../creature/resolve-class-spellcasting'
+} from '../../class-spellcasting/resolve-class-spellcasting'
 import { resolveRecommendedSpellIdsForChoiceSet } from '../resolvers/spellcasting/resolve-spell-recommendations'
 import type { ResolvedSpellcastingProgressionConfig } from '../../../campaign/rules/spellcasting-progression'
 import type { AutomaticNpcBuildConstraints } from './automatic-npc-build-constraints'

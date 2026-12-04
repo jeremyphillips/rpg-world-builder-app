@@ -1,25 +1,25 @@
-import { DAMAGE_APPLICATION_AMOUNT_PRESENTATION } from '../../content/lib/resolution/envelope/damage-application-labels'
+import { DAMAGE_APPLICATION_AMOUNT_PRESENTATION } from '../../../content/lib/resolution/envelope/damage-application-labels'
 import {
   formatOrderedOutcomeEffects,
   formatRepeatSaveTransition,
-} from '../../content/lib/resolution/outcomes/format-ordered-outcome-effects'
+} from '../../../content/lib/resolution/outcomes/format-ordered-outcome-effects'
 import type {
   ResolutionEffect,
   ResolutionOutcome,
-} from '../../content/lib/resolution/envelope/schema'
-import type { ResolutionOutcomeEffect } from '../../content/lib/resolution/envelope/resolution-outcome-effect'
+} from '../../../content/lib/resolution/envelope/schema'
+import type { ResolutionOutcomeEffect } from '../../../content/lib/resolution/envelope/resolution-outcome-effect'
 import {
   getResolutionOutcomeResultStatBlockLead,
   getResolutionRepeatSaveFailureTierStatBlockLead,
-} from '../../vocab/resolution'
-import { resolveStatBlockDamagePart } from '../creature/stat-block-average'
+} from '../../../vocab/resolution'
+import { resolveStatBlockDamagePart } from '../../../primitives/mechanics/stat-block-average'
 import { formatStatBlockDamageComponent } from './format-stat-block-damage'
 import {
   statBlockOutcomeLead,
   statBlockProseSpacing,
   type StatBlockProse,
   type StatBlockProseSegment,
-} from '../prose/stat-block-prose'
+} from '../../prose/stat-block-prose'
 
 type DamageEffect = Extract<ResolutionEffect, { kind: 'damage' }>
 type SaveOutcome = ResolutionOutcome

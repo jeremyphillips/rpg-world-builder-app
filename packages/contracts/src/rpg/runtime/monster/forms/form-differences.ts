@@ -1,12 +1,16 @@
-import type { MonsterForms } from '../../content/monster/forms/forms'
-import type { CreatureSize } from '../../vocab/creature-size'
-import { MOVEMENT_MODES, type MovementMode, type MovementSpeeds } from '../../vocab/movement-mode'
+import type { MonsterForms } from '../../../content/monster/forms/forms'
+import type { CreatureSize } from '../../../vocab/creature-size'
+import {
+  MOVEMENT_MODES,
+  type MovementMode,
+  type MovementSpeeds,
+} from '../../../vocab/movement-mode'
 import {
   creatureFormSizesDiffer,
   resolveCreatureFormsContext,
   resolveCreatureFormStatistics,
   type ResolvedCreatureFormIdentity,
-} from './forms'
+} from '../../creature/forms'
 
 export type ResolvedFormMovementLabel = {
   readonly formId: string

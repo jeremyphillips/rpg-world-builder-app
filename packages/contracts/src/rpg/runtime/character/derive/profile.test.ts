@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { systemDefaultArmorClassRules } from '../../../campaign/patches/campaign-mechanics-patch'
-import { resolvedField, unavailableField } from '../../creature/derived-field'
+import { resolvedField, unavailableField } from '../../../primitives/mechanics/derived-field'
 import type { ClassStored } from '../../../content/classes/class'
 import type { SkillProficiency } from '../../../content/skill-proficiency'
 import {

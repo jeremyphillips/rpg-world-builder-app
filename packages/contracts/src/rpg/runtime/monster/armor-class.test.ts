@@ -4,7 +4,7 @@ import { systemDefaultArmorClassRules } from '../../campaign/patches/campaign-me
 import { equipmentSchema, type Equipment } from '../../content/equipment'
 import type { MagicPropertyDefinitionProvider } from '../../content/equipment/instance/magic-property'
 import { dexModifierForArmor, resolveCreatureArmorSlot } from '../creature/armor-class'
-import { resolvedField, unavailableField } from './derived-field'
+import { resolvedField, unavailableField } from '../../primitives/mechanics/derived-field'
 import { resolveMonsterArmorClass, type MonsterArmorClassResolution } from './armor-class'
 
 const RULESET = 'srd-cc-5.2.1'

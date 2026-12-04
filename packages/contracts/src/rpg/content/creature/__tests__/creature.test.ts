@@ -3,7 +3,7 @@ import type { RefinementCtx, ZodIssue } from 'zod'
 
 import { characterSchema } from '../../../runtime/character/sheet'
 import { formatFieldMessage } from '../../../../validation/define-message'
-import { creatureRuntimeHitPointsSchema } from '../../../runtime/creature/creature-runtime-hit-points'
+import { creatureRuntimeHitPointsSchema } from '../../../runtime/character/sheet/creature-runtime-hit-points'
 import { CREATURE_DAMAGE_DEFENSE_LISTS } from '../../../vocab/creature/damage-defense-list'
 import {
   creatureAbilityScoresSchema,

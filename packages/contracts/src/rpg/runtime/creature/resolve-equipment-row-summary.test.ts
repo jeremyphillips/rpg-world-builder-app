@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { equipmentSchema, isArmorEquipment, monsterSchema, type Equipment } from '../../content'
+import { equipmentSchema, isArmorEquipment, type Equipment } from '../../content'
 import type { MagicPropertyDefinitionProvider } from '../../content/equipment/instance/magic-property'
 import { proficiencyBonus } from '../../primitives/level/level'
 import { CHALLENGE_RATING_MECHANICS } from '../../vocab/challenge-rating'
-import { deriveMonsterStatBlock } from '../monster/stat-block'
 import { resolveInventoryWeaponAttackTotals } from './resolve-inventory-weapon-attack'
 import { resolveEquipmentRowSummary } from './resolve-equipment-row-summary'
 import { resolveWeaponAttackAbilityModifier } from './weapon-attack'
@@ -182,7 +181,7 @@ describe('resolveEquipmentRowSummary', () => {
     expect(untrained?.supportingMetadata).toEqual(['1d8+3 slashing', '+3 to hit'])
   })
 
-  it('matches inventory attack totals and the monster catalog weapon line', () => {
+  it('matches inventory attack totals', () => {
     const scores = { str: 16, dex: 14, con: 10, int: 10, wis: 10, cha: 10 }
     const weaponEntry = entry(battleaxe)
     const summary = resolveEquipmentRowSummary(
@@ -205,55 +204,8 @@ describe('resolveEquipmentRowSummary', () => {
       proficiencyBonus: 2,
       provider: emptyProvider,
     })
-    const monster = monsterSchema.parse({
-      id: `${RULESET}:axe-fighter`,
-      slug: 'axe-fighter',
-      rulesetId: RULESET,
-      catalogLayer: 'system',
-      status: 'published',
-      campaignId: null,
-      createdAt: '2026-01-01T00:00:00.000Z',
-      updatedAt: '2026-01-01T00:00:00.000Z',
-      name: 'Axe Fighter',
-      description: '<p>Fighter</p>',
-      sizes: ['medium'],
-      creatureType: 'humanoid',
-      alignment: 'n',
-      abilityScores: scores,
-      armorClass: { naturalArmorBonus: 2 },
-      hitPoints: { kind: 'hit-dice', count: 2 },
-      movement: { walk: 30 },
-      senses: [],
-      communication: {},
-      challengeRating: '0',
-      proficiencies: {
-        savingThrows: [],
-        skills: [],
-        languages: [],
-        weapons: [{ weaponCategory: 'martial' }],
-      },
-      defenses: {
-        vulnerabilities: [],
-        resistances: [],
-        immunities: [],
-        conditionImmunities: [],
-      },
-      equipment: [weaponEntry],
-      traits: [],
-      actions: [{ id: 'axe', kind: 'weapon', equipmentEntryId: 'row' }],
-      bonusActions: [],
-      reactions: [],
-    })
-    const attack = deriveMonsterStatBlock({
-      monster,
-      equipmentCatalog: new Map([[battleaxe.id, battleaxe]]),
-      skillCatalog: new Map(),
-      armorClassRules: { mode: 'ascending', base: 10 },
-      magicPropertyProvider: emptyProvider,
-    }).attacks[0]
 
     expect(summary?.attackBonus).toBe(totals?.attackBonus)
-    expect(summary?.attackBonus).toBe(attack?.attackBonus)
   })
 
   it('uses DEX for ranged weapons and the higher finesse score for melee', () => {

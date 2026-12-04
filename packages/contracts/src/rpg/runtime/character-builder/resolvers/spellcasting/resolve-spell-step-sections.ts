@@ -27,7 +27,7 @@ import {
 } from '../../format-choice-step-copy'
 import { resolveChoiceSetAvailability } from '../../resolve-choice-set-availability'
 import { CLASS_SPELLCASTING_CHOICE_SUFFIXES } from '../../../../content/classes/spellcasting'
-import { findCompiledChoiceProgressionBySuffix } from '../../../creature/resolve-class-spellcasting'
+import { findCompiledChoiceProgressionBySuffix } from '../../../class-spellcasting/resolve-class-spellcasting'
 import type { BuilderSpellcastingProfile } from './builder-spellcasting'
 import {
   resolveSpellAcquisitionDestination,

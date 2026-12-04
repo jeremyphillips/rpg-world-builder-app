@@ -65,7 +65,7 @@ export {
   formatEffectResolutionMethod,
   type ResolutionMethodFormatAdapter,
   type ResolutionMethodFormatRegister,
-} from './facing/format-method'
+} from './preview/format-method'
 export {
   findResolutionDamageEffects,
   findResolutionHealingEffects,
@@ -76,7 +76,7 @@ export {
   formatResolutionHealing,
   formatResolutionTemporaryHitPoints,
   formatResolutionApplicationSentence,
-} from './facing/format-effect-lines'
+} from './preview/format-effect-lines'
 export { formatResolutionOutcomeLine, formatResolutionOutcomes } from './outcomes/format-outcomes'
 export {
   formatConditionReplacementSentence,
@@ -103,13 +103,13 @@ export {
   resolutionTargetCountInlineSelectOptions,
   RESOLUTION_AFFECTED_AREA_COPY,
   type ResolutionSelectionSection,
-} from './facing/format-target'
+} from './preview/format-target'
 export {
   formatAreaOccupantCreaturePhrase,
   formatTargetHeadNoun,
   formatTargetQualifyingClauses,
   formatTargetSightPhrase,
-} from './facing/format-target-composition'
+} from './preview/format-target-composition'
 export {
   formatResolutionRequirementRowTitle,
   type ResolutionRequirementRowTitleOptions,
@@ -177,7 +177,7 @@ export {
   formatEffectResolutionSummarySections,
   formatResolutionEffectSummarySections,
   type ResolutionSummarySection,
-} from './facing/format-summary'
+} from './preview/format-summary'
 export {
   getResolutionOutcomeAuthoringLabel,
   RESOLUTION_CONVENTIONAL_PRIMARY_OUTCOME,

@@ -7,7 +7,7 @@ import {
   formatConfigurableCreatureTrait,
   type CreatureTraitFormatRow,
 } from './format-configurable-trait'
-import type { SaveDcContext } from './resolve-save-dc'
+import type { SaveDcContext } from './save-dc/resolve-save-dc'
 
 export type CreatureTraitPresetFormatRow = Omit<CreatureTraitFormatRow, 'preset'> & {
   definitionId: CreatureTraitPresetId

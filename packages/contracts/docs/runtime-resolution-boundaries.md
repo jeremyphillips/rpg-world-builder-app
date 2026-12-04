@@ -131,7 +131,7 @@ preview, published detail, and builder projection.
 helpers. Dashboard maps `FacingReason` to sentences in `facingReasonMessage` — see
 [facing-guidance-audit.md](../../../apps/dashboard/docs/facing-guidance-audit.md).
 
-Neutral effect-resolution **preview** formatters stay in `content/lib/resolution/facing/`;
+Neutral effect-resolution **preview** formatters stay in `content/lib/resolution/preview/`;
 this folder is document assembly and domain-facing resolution, not the envelope schema.
 
 ---

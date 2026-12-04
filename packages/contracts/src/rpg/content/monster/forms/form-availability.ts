@@ -1,9 +1,7 @@
 import type { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import type { CreatureFormsDraft } from '../../creature/profile/forms'
-
-const MONSTER_UNTITLED_FORM_LABEL = 'Untitled form'
+import { CREATURE_UNTITLED_FORM_LABEL, type CreatureFormsDraft } from '../../creature/profile/forms'
 
 function monsterFormLabelById(
   forms: CreatureFormsDraft,
@@ -11,7 +9,7 @@ function monsterFormLabelById(
 ): Map<string, string> {
   const names = new Map<string, string>()
   const register = (id: string, label: string) => {
-    names.set(id, label.trim() || MONSTER_UNTITLED_FORM_LABEL)
+    names.set(id, label.trim() || CREATURE_UNTITLED_FORM_LABEL)
   }
   if (!forms.profileFormId || !forms.trueForm || !Array.isArray(forms.definedForms)) {
     return names

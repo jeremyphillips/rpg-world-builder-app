@@ -1,14 +1,14 @@
 import type { SavingThrowResolution } from '../../content/lib/resolution/envelope/schema'
-import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/facing/format-target-composition'
-import { formatResolutionTargetFromParts } from '../../content/lib/resolution/facing/format-target'
+import { formatAreaOccupantCreaturePhrase } from '../../content/lib/resolution/preview/format-target-composition'
+import { formatResolutionTargetFromParts } from '../../content/lib/resolution/preview/format-target'
 import { formatAreaGeometry } from '../../primitives/area-geometry'
 import type { Ability } from '../../vocab/ability'
 import { getAbilityLabel } from '../../vocab/ability'
 import type { SaveMethodDcSource } from '../../content/lib/saving-throw/dc-source-schema'
-import type { SpellCastingSections } from '../../content/monster/spellcasting/spell-casting-source'
-import { formatSaveDcDisplay, saveDcStatBlockLeadFragment } from './format-save-dc-display'
-import type { SaveDcContext } from './resolve-save-dc'
-import { formatStatBlockSaveOutcomesProse } from '../monster/format-stat-block-save-outcomes'
+import type { SpellcastingProfileIndex } from '../../content/lib/ability-reference'
+import { formatSaveDcDisplay, saveDcStatBlockLeadFragment } from './save-dc/format-save-dc-display'
+import type { SaveDcContext } from './save-dc/resolve-save-dc'
+import { formatStatBlockSaveOutcomesProse } from './stat-block-text/format-stat-block-save-outcomes'
 import {
   statBlockProseSpacing,
   statBlockSaveLead,
@@ -47,7 +47,7 @@ export function formatSaveRulesProse(input: {
   abilityScores: Readonly<Partial<Record<Ability, number>>>
   proficiencyBonus: number | undefined
   spellcastingAbilityScore?: number
-  spellcastingSections?: SpellCastingSections
+  profileIndex?: SpellcastingProfileIndex
 }): StatBlockProse {
   const { resolution } = input
   const dcSource =
@@ -56,7 +56,7 @@ export function formatSaveRulesProse(input: {
     abilityScores: input.abilityScores,
     proficiencyBonus: input.proficiencyBonus,
     spellcastingAbilityScore: input.spellcastingAbilityScore,
-    spellcastingSections: input.spellcastingSections,
+    profileIndex: input.profileIndex,
   })
   const ability =
     resolution.method.kind === 'saving-throw'

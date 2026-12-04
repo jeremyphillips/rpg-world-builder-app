@@ -1,7 +1,9 @@
-import type { CreatureFormsDraft } from '../../content/creature/profile/forms'
+import {
+  CREATURE_UNTITLED_FORM_LABEL,
+  type CreatureFormsDraft,
+} from '../../content/creature/profile/forms'
 
 import { resolveCreatureFormsContext } from './forms'
-import { MONSTER_UNTITLED_FORM_LABEL } from '../monster/resolve-monster-entry-heading'
 
 /** Authoritative display labels by form id for monster restriction and heading copy. */
 export function monsterFormLabelById(
@@ -12,7 +14,7 @@ export function monsterFormLabelById(
   if (context.status === 'invalid') return new Map()
   const names = new Map<string, string>()
   const register = (id: string, label: string) => {
-    names.set(id, label.trim() || MONSTER_UNTITLED_FORM_LABEL)
+    names.set(id, label.trim() || CREATURE_UNTITLED_FORM_LABEL)
   }
   if (context.profile?.id) register(context.profile.id, context.profile.name)
   for (const form of context.definedForms) register(form.id, form.name)

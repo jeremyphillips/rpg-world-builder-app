@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest'
 const RUNTIME_ROOT = join(import.meta.dirname, '..')
 
 const ALLOWLIST = new Set([
-  'creature/resolve-save-dc.ts',
-  'creature/resolve-save-dc.test.ts',
+  'creature/save-dc/resolve-save-dc.ts',
+  'creature/save-dc/resolve-save-dc.test.ts',
   'creature/resolve-save-dc-formatter.guard.test.ts',
   'creature/spell-dc.ts',
   'creature/resolve-ability-preview.ts',
