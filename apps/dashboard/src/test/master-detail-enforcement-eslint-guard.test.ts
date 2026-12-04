@@ -59,6 +59,7 @@ describe('master–detail subsystem ESLint enforcement', () => {
       outsideConsumerPath,
       true,
     ],
+    ["export * from '@/features/content/components/master-detail'", outsideConsumerPath, true],
     [
       "import { NestedResourceMasterDetailEditor } from '../../components/master-detail'",
       subclassTabPath,
