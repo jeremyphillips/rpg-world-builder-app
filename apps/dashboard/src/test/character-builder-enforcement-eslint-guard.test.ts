@@ -27,10 +27,6 @@ const spellsStepHookPath = path.join(
   dashboardRoot,
   'src/features/character/hooks/use-spells-step.ts',
 )
-const equipmentStepTestPath = path.join(
-  dashboardRoot,
-  'src/features/character/components/builder/steps/equipment/equipment-step.test.tsx',
-)
 const stepContentPath = path.join(
   dashboardRoot,
   'src/features/character/components/builder/shell/internal/step-content.tsx',
@@ -200,11 +196,6 @@ describe('character builder draft mutation boundary enforcement', () => {
     [
       "export function useProbe({ applyChoiceSelection }: { applyChoiceSelection: (id: string, values: readonly string[]) => void }) { applyChoiceSelection('x', ['y']) }",
       spellsStepHookPath,
-      false,
-    ],
-    [
-      'export type StepProps = { onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void }',
-      equipmentStepTestPath,
       false,
     ],
   ])('syntax guard: %s → restricted=%s', async (source, filePath, expectRestricted) => {

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi, type Mock } from 'vitest'
 import { useState } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -22,6 +22,7 @@ import {
 
 import { BUILDER_STEP_CHOOSE_CLASS_PROMPT_ACTION_LABEL } from '../../../../lib/builder/builder-step-choose-class-prompt.lib'
 import { mergeCharacterBuilderDraft } from '../../../../lib/draft/merge-character-builder-draft'
+import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
 import { createStandaloneBuilderContextFixture } from '../../../../lib/fixtures/character-builder-fixtures'
 import {
   equipmentStepBardClassFixture,
@@ -54,36 +55,59 @@ import { EquipmentStep } from './equipment-step'
 const context = createStandaloneBuilderContextFixture({
   catalog: equipmentStepCatalogFixture,
 })
-const catalogIndex = indexCharacterBuildCatalog(context.catalog)
 
-function createEquipmentStepSessionMocks(
+type EquipmentStepSessionMutations = Pick<
+  BuilderStepSessionMutations,
+  'applyChoiceSelection' | 'applyEquipmentAction'
+>
+
+function createEquipmentStepSessionMutations(
   draft: CharacterBuilderDraft,
   buildContext: CharacterBuildContext = context,
-) {
-  const onDraftChange = vi.fn()
-  const applyChoiceSelection = vi.fn()
+): EquipmentStepSessionMutations {
   const localCatalogIndex = indexCharacterBuildCatalog(buildContext.catalog)
   const acquisitionContext = resolveEquipmentAcquisitionBuilderContext({
     context: buildContext,
     catalogIndex: localCatalogIndex,
     startingWealthTableId: standardStartingWealthTableId(buildContext.rulesetId),
   })
-  const applyEquipmentAction = vi.fn((action, options, draftAtAction) => {
-    const result = applyEquipmentStepAction({
-      draft: draftAtAction ?? draft,
-      catalogIndex: localCatalogIndex,
-      budget: options?.budget,
-      acquisitionContext: options?.acquisitionContext ?? acquisitionContext,
-      startingWealth: buildContext.characterCreationRules.startingWealth,
-      action,
-    })
-    if (result.status === 'applied') {
-      onDraftChange(result.patch)
-    }
-    return result
-  })
+  const applyChoiceSelection = vi.fn<BuilderStepSessionMutations['applyChoiceSelection']>()
+  const applyEquipmentAction = vi.fn<BuilderStepSessionMutations['applyEquipmentAction']>(
+    (action, options, draftAtAction) =>
+      applyEquipmentStepAction({
+        draft: draftAtAction ?? draft,
+        catalogIndex: localCatalogIndex,
+        budget: options?.budget,
+        acquisitionContext: options?.acquisitionContext ?? acquisitionContext,
+        startingWealth: buildContext.characterCreationRules.startingWealth,
+        action,
+      }),
+  )
 
-  return { onDraftChange, applyChoiceSelection, applyEquipmentAction }
+  return { applyChoiceSelection, applyEquipmentAction }
+}
+
+function equipmentActionOptionsMatcher() {
+  return expect.objectContaining({
+    acquisitionContext: expect.anything(),
+  })
+}
+
+function expectNoAppliedEquipmentMutations(applyEquipmentAction: Mock) {
+  expect(
+    applyEquipmentAction.mock.results.some(
+      (outcome) => outcome.type === 'return' && outcome.value?.status === 'applied',
+    ),
+  ).toBe(false)
+}
+
+function expectLastEquipmentActionApplied(
+  applyEquipmentAction: Mock,
+  patch: Record<string, unknown>,
+) {
+  const result = applyEquipmentAction.mock.results.at(-1)?.value
+  expect(result).toEqual(expect.objectContaining({ status: 'applied' }))
+  expect(result.patch).toEqual(expect.objectContaining(patch))
 }
 
 function noopEquipmentSessionMutations() {
@@ -101,36 +125,14 @@ function renderEquipmentStep(
     ...createEmptyCharacterBuilderDraft(),
     class: { classId: equipmentStepBardClassFixture.id, level: 1 },
   },
-  onDraftChange = vi.fn(),
   onNavigateToStep = vi.fn(),
 ) {
   const resolution = resolveCharacterBuild(draft, context)
-  const mocks = createEquipmentStepSessionMocks(draft, context)
-  if (onDraftChange !== mocks.onDraftChange) {
-    mocks.applyEquipmentAction.mockImplementation((action, options, draftAtAction) => {
-      const result = applyEquipmentStepAction({
-        draft: draftAtAction ?? draft,
-        catalogIndex,
-        acquisitionContext: resolveEquipmentAcquisitionBuilderContext({
-          context,
-          catalogIndex,
-          startingWealthTableId: standardStartingWealthTableId(context.rulesetId),
-        }),
-        budget: options?.budget,
-        startingWealth: context.characterCreationRules.startingWealth,
-        action,
-      })
-      if (result.status === 'applied') {
-        onDraftChange(result.patch)
-      }
-      return result
-    })
-  }
+  const mutations = createEquipmentStepSessionMutations(draft, context)
 
   return {
-    onDraftChange,
-    applyChoiceSelection: mocks.applyChoiceSelection,
-    applyEquipmentAction: mocks.applyEquipmentAction,
+    applyChoiceSelection: mutations.applyChoiceSelection,
+    applyEquipmentAction: mutations.applyEquipmentAction,
     onNavigateToStep,
     ...render(
       <EquipmentStep
@@ -138,8 +140,8 @@ function renderEquipmentStep(
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        applyChoiceSelection={mocks.applyChoiceSelection}
-        applyEquipmentAction={mocks.applyEquipmentAction}
+        applyChoiceSelection={mutations.applyChoiceSelection}
+        applyEquipmentAction={mutations.applyEquipmentAction}
         onNavigateToStep={onNavigateToStep}
       />,
     ),
@@ -152,42 +154,16 @@ const monkToolChoiceSetId = buildChoiceSetId(
   'class-tools',
 )
 
-function renderMonkEquipmentStep(
-  draft: CharacterBuilderDraft,
-  onDraftChange = vi.fn(),
-  onNavigateToStep = vi.fn(),
-) {
+function renderMonkEquipmentStep(draft: CharacterBuilderDraft, onNavigateToStep = vi.fn()) {
   const monkContext = createStandaloneBuilderContextFixture({
     catalog: equipmentStepCatalogFixture,
   })
   const resolution = resolveCharacterBuild(draft, monkContext)
-  const mocks = createEquipmentStepSessionMocks(draft, monkContext)
-  if (onDraftChange !== mocks.onDraftChange) {
-    const monkCatalogIndex = indexCharacterBuildCatalog(monkContext.catalog)
-    mocks.applyEquipmentAction.mockImplementation((action, options, draftAtAction) => {
-      const result = applyEquipmentStepAction({
-        draft: draftAtAction ?? draft,
-        catalogIndex: monkCatalogIndex,
-        acquisitionContext: resolveEquipmentAcquisitionBuilderContext({
-          context: monkContext,
-          catalogIndex: monkCatalogIndex,
-          startingWealthTableId: standardStartingWealthTableId(monkContext.rulesetId),
-        }),
-        budget: options?.budget,
-        startingWealth: monkContext.characterCreationRules.startingWealth,
-        action,
-      })
-      if (result.status === 'applied') {
-        onDraftChange(result.patch)
-      }
-      return result
-    })
-  }
+  const mutations = createEquipmentStepSessionMutations(draft, monkContext)
 
   return {
-    onDraftChange,
-    applyChoiceSelection: mocks.applyChoiceSelection,
-    applyEquipmentAction: mocks.applyEquipmentAction,
+    applyChoiceSelection: mutations.applyChoiceSelection,
+    applyEquipmentAction: mutations.applyEquipmentAction,
     onNavigateToStep,
     ...render(
       <EquipmentStep
@@ -195,8 +171,8 @@ function renderMonkEquipmentStep(
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        applyChoiceSelection={mocks.applyChoiceSelection}
-        applyEquipmentAction={mocks.applyEquipmentAction}
+        applyChoiceSelection={mutations.applyChoiceSelection}
+        applyEquipmentAction={mutations.applyEquipmentAction}
         onNavigateToStep={onNavigateToStep}
       />,
     ),
@@ -234,36 +210,60 @@ describe('EquipmentStep', () => {
 
   it('selects gold and updates draft equipment mode', async () => {
     const user = userEvent.setup()
-    const { onDraftChange } = renderEquipmentStep()
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: equipmentStepBardClassFixture.id, level: 1 as const },
+    }
+    const { applyEquipmentAction } = renderEquipmentStep(draft)
+    const choiceSetId = startingEquipmentChoiceSetId(equipmentStepBardClassFixture.id)
 
     await user.click(screen.getByRole('radio', { name: /^Starting Gold/ }))
 
-    expect(onDraftChange).toHaveBeenCalledWith(
+    expect(applyEquipmentAction).toHaveBeenCalledWith(
       expect.objectContaining({
-        choiceSelections: expect.objectContaining({
-          [startingEquipmentChoiceSetId(equipmentStepBardClassFixture.id)]: ['starting-gold'],
-        }),
-        equipment: expect.objectContaining({ mode: 'gold' }),
+        kind: 'select_package',
+        optionId: 'starting-gold',
+        choiceSetId,
       }),
+      equipmentActionOptionsMatcher(),
+      draft,
     )
+    expectLastEquipmentActionApplied(applyEquipmentAction, {
+      choiceSelections: expect.objectContaining({
+        [choiceSetId]: ['starting-gold'],
+      }),
+      equipment: expect.objectContaining({ mode: 'gold' }),
+    })
   })
 
   it('selects standard equipment before nested instrument choice is required', async () => {
     const user = userEvent.setup()
-    const { onDraftChange } = renderEquipmentStep()
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: equipmentStepBardClassFixture.id, level: 1 as const },
+    }
+    const { applyEquipmentAction } = renderEquipmentStep(draft)
+    const choiceSetId = startingEquipmentChoiceSetId(equipmentStepBardClassFixture.id)
 
     expect(screen.queryByRole('combobox', { name: 'Musical Instrument' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('radio', { name: /^Standard Equipment/ }))
 
-    expect(onDraftChange).toHaveBeenCalledWith(
+    expect(applyEquipmentAction).toHaveBeenCalledWith(
       expect.objectContaining({
-        choiceSelections: expect.objectContaining({
-          [startingEquipmentChoiceSetId(equipmentStepBardClassFixture.id)]: ['standard-equipment'],
-        }),
-        equipment: expect.objectContaining({ mode: 'package' }),
+        kind: 'select_package',
+        optionId: 'standard-equipment',
+        choiceSetId,
       }),
+      equipmentActionOptionsMatcher(),
+      draft,
     )
+    expectLastEquipmentActionApplied(applyEquipmentAction, {
+      choiceSelections: expect.objectContaining({
+        [choiceSetId]: ['standard-equipment'],
+      }),
+      equipment: expect.objectContaining({ mode: 'package' }),
+    })
   })
 
   it('shows nested instrument pick after selecting standard equipment', async () => {
@@ -349,7 +349,6 @@ describe('EquipmentStep', () => {
 
   it('collapses the chooser when clicking the already-selected package', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: equipmentStepBardClassFixture.id, level: 1 as const },
@@ -363,7 +362,7 @@ describe('EquipmentStep', () => {
       },
     }
 
-    renderEquipmentStep(draft, onDraftChange)
+    const { applyEquipmentAction } = renderEquipmentStep(draft)
 
     expect(screen.queryByRole('radio', { name: /^Starting Gold/ })).not.toBeInTheDocument()
 
@@ -372,7 +371,7 @@ describe('EquipmentStep', () => {
 
     expect(screen.queryByRole('radio', { name: /^Starting Gold/ })).not.toBeInTheDocument()
     expect(screen.getByText(EQUIPMENT_SELECTED_PACKAGE_EYEBROW)).toBeInTheDocument()
-    expect(onDraftChange).not.toHaveBeenCalled()
+    expect(applyEquipmentAction).not.toHaveBeenCalled()
   })
 
   it('shows Proficiency available for instruments on the gold path before proficiency picks', async () => {
@@ -453,7 +452,7 @@ describe('EquipmentStep', () => {
         editedSincePackageSelection: false,
       },
     }
-    const { onDraftChange } = renderEquipmentStep(draft)
+    const { applyEquipmentAction } = renderEquipmentStep(draft)
 
     await user.click(screen.getByRole('button', { name: EQUIPMENT_STEP_BROWSE_LABEL }))
     const leatherArmorRow = screen
@@ -461,21 +460,28 @@ describe('EquipmentStep', () => {
       .find((row) => within(row).queryByText(equipmentStepLeatherArmorFixture.name))!
     await user.click(within(leatherArmorRow).getByRole('button', { name: 'Add' }))
 
-    expect(onDraftChange).toHaveBeenCalledWith(
+    expect(applyEquipmentAction).toHaveBeenCalledWith(
       expect.objectContaining({
-        equipment: expect.objectContaining({
-          purchases: [
-            expect.objectContaining({
-              equipmentId: equipmentStepLeatherArmorFixture.id,
-              quantity: 1,
-              sourceMode: 'startingGold',
-              origin: 'picker',
-              id: expect.any(String),
-            }),
-          ],
-        }),
+        kind: 'apply_purchase_intent',
+        equipmentId: equipmentStepLeatherArmorFixture.id,
+        requestedQuantity: 1,
       }),
+      equipmentActionOptionsMatcher(),
+      expect.any(Object),
     )
+    expectLastEquipmentActionApplied(applyEquipmentAction, {
+      equipment: expect.objectContaining({
+        purchases: [
+          expect.objectContaining({
+            equipmentId: equipmentStepLeatherArmorFixture.id,
+            quantity: 1,
+            sourceMode: 'startingGold',
+            origin: 'picker',
+            id: expect.any(String),
+          }),
+        ],
+      }),
+    })
   })
 
   it('renders an item added from the picker in Added Equipment', async () => {
@@ -491,21 +497,25 @@ describe('EquipmentStep', () => {
 
     function StatefulStep() {
       const [draft, setDraft] = useState(initialDraft)
-      const mocks = createEquipmentStepSessionMocks(draft, context)
-      const applyEquipmentAction = vi.fn((action, options, draftAtAction) => {
-        const result = mocks.applyEquipmentAction(action, options, draftAtAction)
+      const mutations = createEquipmentStepSessionMutations(draft, context)
+      const applyEquipmentAction: EquipmentStepSessionMutations['applyEquipmentAction'] = (
+        action,
+        options,
+        draftAtAction,
+      ) => {
+        const result = mutations.applyEquipmentAction(action, options, draftAtAction)
         if (result.status === 'applied') {
           setDraft((current) => mergeCharacterBuilderDraft(current, result.patch))
         }
         return result
-      })
+      }
       return (
         <EquipmentStep
           context={context}
           draft={draft}
           resolution={resolveCharacterBuild(draft, context)}
           validationIssues={[]}
-          applyChoiceSelection={mocks.applyChoiceSelection}
+          applyChoiceSelection={mutations.applyChoiceSelection}
           applyEquipmentAction={applyEquipmentAction}
           onNavigateToStep={vi.fn()}
         />
@@ -539,7 +549,7 @@ describe('EquipmentStep', () => {
         editedSincePackageSelection: false,
       },
     }
-    const { onDraftChange } = renderEquipmentStep(draft)
+    const { applyEquipmentAction } = renderEquipmentStep(draft)
 
     await user.click(screen.getByRole('button', { name: EQUIPMENT_STEP_BROWSE_LABEL }))
     await user.type(screen.getByRole('searchbox', { name: 'Search catalog' }), 'rations')
@@ -550,21 +560,28 @@ describe('EquipmentStep', () => {
 
     await user.click(within(rationsRow).getByRole('button', { name: 'Add' }))
 
-    expect(onDraftChange).toHaveBeenCalledWith(
+    expect(applyEquipmentAction).toHaveBeenCalledWith(
       expect.objectContaining({
-        equipment: expect.objectContaining({
-          purchases: [
-            expect.objectContaining({
-              equipmentId: rationsId,
-              quantity: 1,
-              sourceMode: 'startingGold',
-              origin: 'picker',
-              id: expect.any(String),
-            }),
-          ],
-        }),
+        kind: 'apply_purchase_intent',
+        equipmentId: rationsId,
+        requestedQuantity: 1,
       }),
+      equipmentActionOptionsMatcher(),
+      expect.any(Object),
     )
+    expectLastEquipmentActionApplied(applyEquipmentAction, {
+      equipment: expect.objectContaining({
+        purchases: [
+          expect.objectContaining({
+            equipmentId: rationsId,
+            quantity: 1,
+            sourceMode: 'startingGold',
+            origin: 'picker',
+            id: expect.any(String),
+          }),
+        ],
+      }),
+    })
   })
 
   it('updates stackable purchase quantity from the inventory stepper', async () => {
@@ -589,24 +606,30 @@ describe('EquipmentStep', () => {
         editedSincePackageSelection: false,
       },
     }
-    const { onDraftChange } = renderEquipmentStep(draft)
+    const { applyEquipmentAction } = renderEquipmentStep(draft)
 
     await user.click(screen.getByRole('button', { name: 'Increase Rations quantity' }))
 
-    expect(onDraftChange).toHaveBeenCalledWith(
+    expect(applyEquipmentAction).toHaveBeenCalledWith(
       expect.objectContaining({
-        equipment: expect.objectContaining({
-          purchases: [
-            expect.objectContaining({
-              equipmentId: rationsId,
-              quantity: 3,
-              sourceMode: 'startingGold',
-              origin: 'picker',
-            }),
-          ],
-        }),
+        kind: 'set_purchase_quantity',
+        quantity: 3,
       }),
+      equipmentActionOptionsMatcher(),
+      draft,
     )
+    expectLastEquipmentActionApplied(applyEquipmentAction, {
+      equipment: expect.objectContaining({
+        purchases: [
+          expect.objectContaining({
+            equipmentId: rationsId,
+            quantity: 3,
+            sourceMode: 'startingGold',
+            origin: 'picker',
+          }),
+        ],
+      }),
+    })
   })
 
   it('shows package customize and browse shopping on the package path', async () => {
@@ -705,25 +728,25 @@ describe('EquipmentStep', () => {
 
     it('opens the resolution modal when gold purchases exceed the target allowance', async () => {
       const user = userEvent.setup()
-      const { onDraftChange } = renderEquipmentStep(goldDraftWithRations(40))
+      const { applyEquipmentAction } = renderEquipmentStep(goldDraftWithRations(40))
 
       await openPackageSwitchToStandard(user)
 
       expect(
         screen.getByRole('heading', { name: 'Adjust purchases before switching' }),
       ).toBeInTheDocument()
-      expect(onDraftChange).not.toHaveBeenCalled()
+      expectNoAppliedEquipmentMutations(applyEquipmentAction)
     })
 
     it('does not commit draft changes from the modal until confirmed', async () => {
       const user = userEvent.setup()
-      const { onDraftChange } = renderEquipmentStep(goldDraftWithRations(40))
+      const { applyEquipmentAction } = renderEquipmentStep(goldDraftWithRations(40))
 
       await openPackageSwitchToStandard(user)
       await user.click(screen.getByRole('button', { name: 'Decrease Rations quantity' }))
       await user.click(screen.getByRole('button', { name: 'Cancel' }))
 
-      expect(onDraftChange).not.toHaveBeenCalled()
+      expectNoAppliedEquipmentMutations(applyEquipmentAction)
       expect(
         screen.queryByRole('heading', { name: 'Adjust purchases before switching' }),
       ).not.toBeInTheDocument()
@@ -750,7 +773,7 @@ describe('EquipmentStep', () => {
           editedSincePackageSelection: false,
         },
       }
-      const { onDraftChange } = renderEquipmentStep(draft)
+      const { applyEquipmentAction } = renderEquipmentStep(draft)
 
       await openPackageSwitchToStandard(user)
 
@@ -759,39 +782,46 @@ describe('EquipmentStep', () => {
       expect(
         screen.queryByRole('button', { name: 'Decrease Breastplate quantity' }),
       ).not.toBeInTheDocument()
-      expect(onDraftChange).not.toHaveBeenCalled()
+      expectNoAppliedEquipmentMutations(applyEquipmentAction)
     })
 
     it('commits the package switch when draft purchases fit the target allowance', async () => {
       const user = userEvent.setup()
       const rationsId = equipmentStepRationsFixture.id
-      const { onDraftChange } = renderEquipmentStep(goldDraftWithRations(40))
+      const draft = goldDraftWithRations(40)
+      const { applyEquipmentAction } = renderEquipmentStep(draft)
+      const choiceSetId = startingEquipmentChoiceSetId(equipmentStepBardClassFixture.id)
 
       await openPackageSwitchToStandard(user)
       await user.click(screen.getByRole('button', { name: 'Decrease Rations quantity' }))
       await user.click(screen.getByRole('button', { name: 'Decrease Rations quantity' }))
       await user.click(screen.getByRole('button', { name: 'Switch package' }))
 
-      expect(onDraftChange).toHaveBeenCalledWith(
+      expect(applyEquipmentAction).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          choiceSelections: expect.objectContaining({
-            [startingEquipmentChoiceSetId(equipmentStepBardClassFixture.id)]: [
-              'standard-equipment',
-            ],
-          }),
-          equipment: expect.objectContaining({
-            mode: 'package',
-            purchases: [
-              expect.objectContaining({
-                equipmentId: rationsId,
-                quantity: 38,
-                sourceMode: 'startingGold',
-                origin: 'picker',
-              }),
-            ],
-          }),
+          kind: 'resolve_package_switch',
+          targetOptionId: 'standard-equipment',
+          choiceSetId,
         }),
+        equipmentActionOptionsMatcher(),
+        draft,
       )
+      expectLastEquipmentActionApplied(applyEquipmentAction, {
+        choiceSelections: expect.objectContaining({
+          [choiceSetId]: ['standard-equipment'],
+        }),
+        equipment: expect.objectContaining({
+          mode: 'package',
+          purchases: [
+            expect.objectContaining({
+              equipmentId: rationsId,
+              quantity: 38,
+              sourceMode: 'startingGold',
+              origin: 'picker',
+            }),
+          ],
+        }),
+      })
     })
   })
 
@@ -820,40 +850,39 @@ describe('EquipmentStep', () => {
       }
     }
 
-    function StatefulEquipmentStep({
-      initialDraft,
-      onDraftChange,
-    }: {
-      initialDraft: CharacterBuilderDraft
-      onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
-    }) {
-      const [draft, setDraft] = useState(initialDraft)
-      const mocks = createEquipmentStepSessionMocks(draft, context)
-      const applyEquipmentAction = vi.fn((action, options, draftAtAction) => {
-        const result = mocks.applyEquipmentAction(action, options, draftAtAction)
-        if (result.status === 'applied') {
-          onDraftChange(result.patch)
-          setDraft((current) => mergeCharacterBuilderDraft(current, result.patch))
-        }
-        return result
-      })
-      return (
-        <EquipmentStep
-          context={context}
-          draft={draft}
-          resolution={resolveCharacterBuild(draft, context)}
-          validationIssues={[]}
-          applyChoiceSelection={mocks.applyChoiceSelection}
-          applyEquipmentAction={applyEquipmentAction}
-          onNavigateToStep={vi.fn()}
-        />
-      )
-    }
-
     function renderStateful(initialDraft: CharacterBuilderDraft) {
-      const onDraftChange = vi.fn()
-      render(<StatefulEquipmentStep initialDraft={initialDraft} onDraftChange={onDraftChange} />)
-      return { onDraftChange }
+      const applyChoiceSelection = vi.fn<BuilderStepSessionMutations['applyChoiceSelection']>()
+      const applyEquipmentAction = vi.fn<BuilderStepSessionMutations['applyEquipmentAction']>()
+
+      function StatefulEquipmentStep() {
+        const [draft, setDraft] = useState(initialDraft)
+        const mutations = createEquipmentStepSessionMutations(draft, context)
+        applyEquipmentAction.mockImplementation((action, options, draftAtAction) => {
+          const result = mutations.applyEquipmentAction(action, options, draftAtAction)
+          if (result.status === 'applied') {
+            setDraft((current) => mergeCharacterBuilderDraft(current, result.patch))
+          }
+          return result
+        })
+        applyChoiceSelection.mockImplementation((choiceSetId, selection) => {
+          mutations.applyChoiceSelection(choiceSetId, selection)
+        })
+
+        return (
+          <EquipmentStep
+            context={context}
+            draft={draft}
+            resolution={resolveCharacterBuild(draft, context)}
+            validationIssues={[]}
+            applyChoiceSelection={applyChoiceSelection}
+            applyEquipmentAction={applyEquipmentAction}
+            onNavigateToStep={vi.fn()}
+          />
+        )
+      }
+
+      render(<StatefulEquipmentStep />)
+      return { applyChoiceSelection, applyEquipmentAction }
     }
 
     it('renders the retained cart with unresolved funding and no Browse', () => {
@@ -870,18 +899,25 @@ describe('EquipmentStep', () => {
 
     it('keeps the cart and shows the new budget when choosing Starting Gold', async () => {
       const user = userEvent.setup()
-      const { onDraftChange } = renderStateful(unresolvedDraftWithRations(2))
+      const { applyEquipmentAction } = renderStateful(unresolvedDraftWithRations(2))
 
       await user.click(screen.getByRole('radio', { name: /^Starting Gold/ }))
 
-      expect(onDraftChange).toHaveBeenCalledWith(
+      expect(applyEquipmentAction).toHaveBeenCalledWith(
         expect.objectContaining({
-          choiceSelections: expect.objectContaining({ [choiceSetId]: ['starting-gold'] }),
-          equipment: expect.objectContaining({
-            purchases: [expect.objectContaining({ equipmentId: rationsId, quantity: 2 })],
-          }),
+          kind: 'select_package',
+          optionId: 'starting-gold',
+          choiceSetId,
         }),
+        equipmentActionOptionsMatcher(),
+        expect.any(Object),
       )
+      expectLastEquipmentActionApplied(applyEquipmentAction, {
+        choiceSelections: expect.objectContaining({ [choiceSetId]: ['starting-gold'] }),
+        equipment: expect.objectContaining({
+          purchases: [expect.objectContaining({ equipmentId: rationsId, quantity: 2 })],
+        }),
+      })
       expect(screen.getByText(/GP remaining/)).toBeInTheDocument()
       expect(
         screen.queryByRole('heading', { name: 'Starting funds not set' }),
@@ -890,7 +926,7 @@ describe('EquipmentStep', () => {
 
     it('resolves the cart through the selection modal when choosing a standard package', async () => {
       const user = userEvent.setup()
-      const { onDraftChange } = renderStateful(unresolvedDraftWithRations(40))
+      const { applyEquipmentAction } = renderStateful(unresolvedDraftWithRations(40))
 
       await user.click(screen.getByRole('radio', { name: /^Standard Equipment/ }))
 
@@ -898,7 +934,7 @@ describe('EquipmentStep', () => {
         screen.getByRole('heading', { name: 'Adjust purchases for this option' }),
       ).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Cancel' }))
-      expect(onDraftChange).not.toHaveBeenCalled()
+      expectNoAppliedEquipmentMutations(applyEquipmentAction)
       expect(screen.getByRole('heading', { name: 'Starting funds not set' })).toBeInTheDocument()
 
       await user.click(screen.getByRole('radio', { name: /^Standard Equipment/ }))
@@ -906,14 +942,21 @@ describe('EquipmentStep', () => {
       await user.click(screen.getByRole('button', { name: 'Decrease Rations quantity' }))
       await user.click(screen.getByRole('button', { name: 'Choose option' }))
 
-      expect(onDraftChange).toHaveBeenCalledWith(
+      expect(applyEquipmentAction).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          choiceSelections: expect.objectContaining({ [choiceSetId]: ['standard-equipment'] }),
-          equipment: expect.objectContaining({
-            purchases: [expect.objectContaining({ equipmentId: rationsId, quantity: 38 })],
-          }),
+          kind: 'resolve_package_switch',
+          targetOptionId: 'standard-equipment',
+          choiceSetId,
         }),
+        equipmentActionOptionsMatcher(),
+        expect.any(Object),
       )
+      expectLastEquipmentActionApplied(applyEquipmentAction, {
+        choiceSelections: expect.objectContaining({ [choiceSetId]: ['standard-equipment'] }),
+        equipment: expect.objectContaining({
+          purchases: [expect.objectContaining({ equipmentId: rationsId, quantity: 38 })],
+        }),
+      })
     })
   })
 
@@ -948,21 +991,30 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
 
   it('selects standard monk equipment without clearing proficiency answers', async () => {
     const user = userEvent.setup()
-    const { onDraftChange } = renderMonkEquipmentStep({
+    const draft = {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: equipmentStepMonkClassFixture.id, level: 1 as const },
-    })
+    }
+    const choiceSetId = startingEquipmentChoiceSetId(equipmentStepMonkClassFixture.id)
+    const { applyEquipmentAction } = renderMonkEquipmentStep(draft)
 
     await user.click(screen.getByRole('radio', { name: /^Standard Equipment/ }))
 
-    expect(onDraftChange).toHaveBeenCalledWith(
+    expect(applyEquipmentAction).toHaveBeenCalledWith(
       expect.objectContaining({
-        choiceSelections: expect.objectContaining({
-          [startingEquipmentChoiceSetId(equipmentStepMonkClassFixture.id)]: ['standard-equipment'],
-        }),
-        equipment: expect.objectContaining({ mode: 'package' }),
+        kind: 'select_package',
+        optionId: 'standard-equipment',
+        choiceSetId,
       }),
+      equipmentActionOptionsMatcher(),
+      draft,
     )
+    expectLastEquipmentActionApplied(applyEquipmentAction, {
+      choiceSelections: expect.objectContaining({
+        [choiceSetId]: ['standard-equipment'],
+      }),
+      equipment: expect.objectContaining({ mode: 'package' }),
+    })
   })
 
   it('writes the shared class-tools answer when selecting a tool inline', async () => {
@@ -1101,19 +1153,18 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
       },
     }
 
-    const onDraftChange = vi.fn()
-    let sessionMocks = createEquipmentStepSessionMocks(draft, monkContext)
-    const bindEquipmentMocks = (currentDraft: CharacterBuilderDraft) => {
-      sessionMocks = createEquipmentStepSessionMocks(currentDraft, monkContext)
-      return vi.fn((action, options, draftAtAction) => {
-        const result = sessionMocks.applyEquipmentAction(action, options, draftAtAction)
-        if (result.status === 'applied') {
-          onDraftChange(result.patch)
-        }
-        return result
-      })
+    const trackedApplyEquipmentAction = vi.fn<BuilderStepSessionMutations['applyEquipmentAction']>()
+
+    const bindEquipmentMutations = (currentDraft: CharacterBuilderDraft) => {
+      const mutations = createEquipmentStepSessionMutations(currentDraft, monkContext)
+      trackedApplyEquipmentAction.mockImplementation((action, options, draftAtAction) =>
+        mutations.applyEquipmentAction(action, options, draftAtAction),
+      )
+      return trackedApplyEquipmentAction
     }
-    let applyEquipmentAction = bindEquipmentMocks(draft)
+
+    let sessionMutations = createEquipmentStepSessionMutations(draft, monkContext)
+    let applyEquipmentAction = bindEquipmentMutations(draft)
 
     const { rerender } = render(
       <EquipmentStep
@@ -1121,7 +1172,7 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
         draft={draft}
         resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
-        applyChoiceSelection={sessionMocks.applyChoiceSelection}
+        applyChoiceSelection={sessionMutations.applyChoiceSelection}
         applyEquipmentAction={applyEquipmentAction}
         onNavigateToStep={vi.fn()}
       />,
@@ -1130,13 +1181,11 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
     await user.click(screen.getByRole('button', { name: EQUIPMENT_CHANGE_PACKAGE_LABEL }))
     await user.click(screen.getByRole('radio', { name: /^Starting Gold/ }))
 
-    expect(onDraftChange).toHaveBeenCalledWith(
-      expect.objectContaining({
-        choiceSelections: expect.objectContaining({
-          [monkToolChoiceSetId]: [equipmentStepLuteFixture.id],
-        }),
+    expectLastEquipmentActionApplied(trackedApplyEquipmentAction, {
+      choiceSelections: expect.objectContaining({
+        [monkToolChoiceSetId]: [equipmentStepLuteFixture.id],
       }),
-    )
+    })
 
     draft = {
       ...draft,
@@ -1151,14 +1200,15 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
       },
     }
 
-    applyEquipmentAction = bindEquipmentMocks(draft)
+    sessionMutations = createEquipmentStepSessionMutations(draft, monkContext)
+    applyEquipmentAction = bindEquipmentMutations(draft)
     rerender(
       <EquipmentStep
         context={monkContext}
         draft={draft}
         resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
-        applyChoiceSelection={sessionMocks.applyChoiceSelection}
+        applyChoiceSelection={sessionMutations.applyChoiceSelection}
         applyEquipmentAction={applyEquipmentAction}
         onNavigateToStep={vi.fn()}
       />,
@@ -1169,12 +1219,10 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
     await user.click(screen.getByRole('button', { name: EQUIPMENT_CHANGE_PACKAGE_LABEL }))
     await user.click(screen.getByRole('radio', { name: /^Standard Equipment/ }))
 
-    expect(onDraftChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        choiceSelections: expect.objectContaining({
-          [monkToolChoiceSetId]: [equipmentStepLuteFixture.id],
-        }),
+    expectLastEquipmentActionApplied(trackedApplyEquipmentAction, {
+      choiceSelections: expect.objectContaining({
+        [monkToolChoiceSetId]: [equipmentStepLuteFixture.id],
       }),
-    )
+    })
   })
 })
