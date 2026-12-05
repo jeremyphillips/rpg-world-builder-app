@@ -8,9 +8,12 @@ import {
   SPELLS_CHOOSE_CLASS_PROMPT_HEADING,
 } from './spells-step.lib'
 
-const spellChoiceSetFixture = {
+const spellChoiceSetFixture: ChoiceSet = {
   id: 'fixture-spells',
+  sourceType: 'class',
+  sourceId: 'fixture-class',
   choiceType: 'spell',
+  label: 'Spells',
   required: true,
   min: 0,
   max: 2,
@@ -19,7 +22,7 @@ const spellChoiceSetFixture = {
     { id: 'a', label: 'Spell A' },
     { id: 'b', label: 'Spell B' },
   ],
-} as const satisfies ChoiceSet
+}
 
 describe('spells-step.lib', () => {
   it('formats selection counters and full state', () => {

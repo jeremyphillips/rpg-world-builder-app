@@ -543,6 +543,7 @@ function StartingChoiceEditor({
           selectedIds,
         })
         const max = entry.allowance.max
+        const required = entry.allowance.min
         const choiceSetId = entry.choiceSetId
         const choiceSet = choices.resolvedChoiceSets.find(
           (candidate) => candidate.id === choiceSetId,
