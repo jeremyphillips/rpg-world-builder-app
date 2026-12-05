@@ -5,7 +5,7 @@ import { z } from 'zod'
 
 import { Form, type FormItem } from '@rpg/ui/form'
 
-import type { Spell } from '@rpg/contracts'
+import { makeSpell } from '@/test/fixtures/factories'
 
 import { createGrantArrayItemShell } from './grant-array-item-shell.lib'
 import { GRANT_ROW_TYPE_LABELS } from './grant-form-schema'
@@ -39,9 +39,9 @@ const grantHeaderContext = {
     status: 'ready',
     spellsById: new Map(
       [
-        { id: 'speak-with-animals', name: 'Speak with Animals', level: 1 },
-        { id: 'light', name: 'Light', level: 0 },
-      ].map((spell) => [spell.id, spell as Spell]),
+        makeSpell({ id: 'speak-with-animals', name: 'Speak with Animals', level: 1 }),
+        makeSpell({ id: 'light', name: 'Light', level: 0 }),
+      ].map((spell) => [spell.id, spell]),
     ),
   }),
 }

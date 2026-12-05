@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest'
 import {
   EQUIPMENT_REFERENCE_DISPLAY_MESSAGES,
   SPELL_REFERENCE_DISPLAY_MESSAGES,
-  type Equipment,
-  type Spell,
 } from '@rpg/contracts'
+import type { Equipment, Spell } from '@rpg/contracts'
+
+import { makeEquipment, makeSpell } from '@/test/fixtures/factories'
 
 import {
   buildSeedDamageTypeVocabulary,
@@ -32,12 +33,12 @@ function spellCatalog(entries: Array<{ id: string; name: string; status?: string
       (entry) =>
         [
           entry.id,
-          {
+          makeSpell({
             id: entry.id,
             name: entry.name,
             level: 1,
             status: entry.status ?? 'published',
-          } as Spell,
+          }),
         ] as const,
     ),
   )
@@ -57,7 +58,7 @@ function equipmentCatalog(
       (entry) =>
         [
           entry.id,
-          {
+          makeEquipment({
             id: entry.id,
             slug: entry.slug,
             name: entry.name,
@@ -65,7 +66,7 @@ function equipmentCatalog(
             catalogLayer: 'system',
             campaignId: null,
             status: entry.status ?? 'published',
-          } as Equipment,
+          }),
         ] as const,
     ),
   )

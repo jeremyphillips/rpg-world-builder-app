@@ -4,13 +4,14 @@ import { fileURLToPath } from 'node:url'
 import { ESLint } from 'eslint'
 import { describe, expect, it } from 'vitest'
 
-const dashboardRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+import { dashboardRoot, isRestrictedImportViolation } from './eslint-guard-harness'
+
+const harnessRoot = dashboardRoot
 
 describe('facing presentation import guard', () => {
-  const ruleId = '@typescript-eslint/no-restricted-imports'
   const eslint = new ESLint({
-    cwd: dashboardRoot,
-    overrideConfigFile: path.join(dashboardRoot, 'eslint.config.js'),
+    cwd: harnessRoot,
+    overrideConfigFile: path.join(harnessRoot, 'eslint.config.js'),
   })
 
   it.each([
@@ -35,7 +36,7 @@ describe('facing presentation import guard', () => {
         'src/features/content/monsters/components/form/actions/action-detail.tsx',
       ),
     })
-    expect(result?.messages.some((message) => message.ruleId === ruleId)).toBe(restricted)
+    expect(isRestrictedImportViolation(result?.messages)).toBe(restricted)
   })
 
   it.each([
@@ -67,7 +68,7 @@ describe('facing presentation import guard', () => {
       "import { MasterDetailEditorShell } from '@/features/content/components/master-detail/editor/master-detail-editor-shell'",
       { filePath: path.join(dashboardRoot, filePath) },
     )
-    expect(result?.messages.some((message) => message.ruleId === ruleId)).toBe(restricted)
+    expect(isRestrictedImportViolation(result?.messages)).toBe(restricted)
   })
 
   it('allows an embedded editor to reference the shell identity type', async () => {
@@ -80,7 +81,7 @@ describe('facing presentation import guard', () => {
         ),
       },
     )
-    expect(result?.messages.some((message) => message.ruleId === ruleId)).toBe(false)
+    expect(isRestrictedImportViolation(result?.messages)).toBe(false)
   })
 
   it.each([
@@ -91,7 +92,7 @@ describe('facing presentation import guard', () => {
       "import { NestedResourceMasterDetailEditor } from '@/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor'",
       { filePath: path.join(dashboardRoot, filePath) },
     )
-    expect(result?.messages.some((message) => message.ruleId === ruleId)).toBe(restricted)
+    expect(isRestrictedImportViolation(result?.messages)).toBe(restricted)
   })
 
   it('allows the structured facing owner to import the panel', async () => {
@@ -101,7 +102,7 @@ describe('facing presentation import guard', () => {
         'src/features/content/facing/structured-facing-host-panel.tsx',
       ),
     })
-    expect(result?.messages.some((message) => message.ruleId === ruleId)).toBe(false)
+    expect(isRestrictedImportViolation(result?.messages)).toBe(false)
   })
 })
 
@@ -121,11 +122,7 @@ describe('trait ESLint import guards', () => {
         ),
       },
     )
-    expect(
-      result?.messages.some(
-        (message) => message.ruleId === 'no-restricted-imports' && message.severity === 2,
-      ),
-    ).toBe(true)
+    expect(isRestrictedImportViolation(result?.messages)).toBe(true)
   })
 
   it('blocks resolveTraitFacing from trait form-field modules', async () => {
@@ -141,11 +138,7 @@ describe('trait ESLint import guards', () => {
       ),
     })
 
-    expect(
-      results[0]?.messages.some(
-        (message) => message.ruleId === 'no-restricted-imports' && message.severity === 2,
-      ),
-    ).toBe(true)
+    expect(isRestrictedImportViolation(results[0]?.messages)).toBe(true)
   })
 
   it('blocks formatLegendaryResistanceStatBlockTitle from monster presentation', async () => {
@@ -164,11 +157,7 @@ describe('trait ESLint import guards', () => {
       },
     )
 
-    expect(
-      results[0]?.messages.some(
-        (message) => message.ruleId === 'no-restricted-imports' && message.severity === 2,
-      ),
-    ).toBe(true)
+    expect(isRestrictedImportViolation(results[0]?.messages)).toBe(true)
   })
 
   it('blocks resolvedDisplayName outside row-identity adapters', async () => {
@@ -210,10 +199,6 @@ describe('trait ESLint import guards', () => {
       ),
     })
 
-    expect(
-      results[0]?.messages.some(
-        (message) => message.ruleId === 'no-restricted-imports' && message.severity === 2,
-      ),
-    ).toBe(false)
+    expect(isRestrictedImportViolation(results[0]?.messages)).toBe(false)
   })
 })

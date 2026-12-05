@@ -679,6 +679,7 @@ const dashboardMasterDetailDomainImportGuard = masterDetailBoundaries.buildInsid
   ignores: [
     'src/features/content/components/master-detail/editor/master-detail-editor-panel.tsx',
     'src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx',
+    'src/features/content/primary-fields-host/structured-primary-fields-host-panel.tsx',
   ],
   mergeRuleOptions: masterDetailShellImportOptions,
   extraRuleOptions: {
@@ -877,6 +878,8 @@ const dashboardContentSubsystemImportGuard = {
   ignores: [
     '**/*.{test,integration.test,stories}.{ts,tsx}',
     'src/features/content/classes/components/class-subclasses-tab.tsx',
+    'src/features/content/facing/structured-facing-host-panel.tsx',
+    'src/features/content/primary-fields-host/structured-primary-fields-host-panel.tsx',
     `${tableBuilderBoundaries.root}/**`,
     `${tableBuilderLibRoot}/**`,
     `${tablesLibRoot}/**`,
@@ -1206,6 +1209,8 @@ const dashboardDomainAcquisitionPresentationImportGuard = {
       'error',
       {
         paths: [
+          ...traitFormFieldImportOptions.paths,
+          ...traitPipelineImportOptions.paths,
           {
             name: '@rpg/ui',
             importNames: ['ButtonDropdownItem', 'ButtonDropdownGroup'],
@@ -1220,6 +1225,8 @@ const dashboardDomainAcquisitionPresentationImportGuard = {
           },
         ],
         patterns: [
+          ...traitFormFieldImportOptions.patterns,
+          ...traitPipelineImportOptions.patterns,
           {
             group: ['**/master-detail-acquisition-config.types'],
             message:

@@ -149,7 +149,7 @@ function homebrewFeat(id: string, name: string) {
   }
 }
 
-function makeDef(items: ReturnType<typeof homebrewFeat>[]) {
+function buildStampTestDef(items: ReturnType<typeof homebrewFeat>[]) {
   return {
     routeKey: 'feats' as const,
     schema: z.object({ name: z.string().min(1) }),
@@ -169,7 +169,7 @@ function makeDef(items: ReturnType<typeof homebrewFeat>[]) {
 
 function renderStampShell(entityId: string, items: ReturnType<typeof homebrewFeat>[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const def = makeDef(items)
+  const def = buildStampTestDef(items)
   return render(
     <QueryClientProvider client={client}>
       <ContentEditShell
@@ -199,7 +199,7 @@ describe('ContentEditShell stamp and producer session', () => {
     function SwitchEntityShell() {
       const [entityId, setEntityId] = useState('feat-a')
       const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      const def = makeDef([featA, featB])
+      const def = buildStampTestDef([featA, featB])
       return (
         <QueryClientProvider client={client}>
           <button type="button" onClick={() => setEntityId('feat-b')}>

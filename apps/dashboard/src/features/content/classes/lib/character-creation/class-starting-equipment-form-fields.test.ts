@@ -5,7 +5,7 @@ import { type ArrayConfig, isContainer } from '@rpg/ui/form'
 import { pickClass, pickEquipment } from '../../../lib/fixtures/pick'
 import { equipmentGrantSummary } from '../../../lib/forms/grants/equipment/equipment-grant-form-values'
 import { buildGrantEquipmentReferencePresentationFromAuthoring } from '../../../lib/forms/grants/grant-row-presentation.lib'
-import type { Equipment } from '@rpg/contracts'
+import { makeEquipment } from '@/test/fixtures/factories'
 import {
   startingEquipmentChoiceItemFormSchema,
   startingEquipmentDraftFormSchema,
@@ -112,12 +112,10 @@ describe('startingEquipmentItemTitle', () => {
     status: 'ready',
     scope: { rulesetId: 'srd-cc-5.2.1', campaignId: 'campaign-1' },
     equipmentById: new Map(
-      (
-        [
-          { id: 'srd-cc-5.2.1:javelin', slug: 'javelin', name: 'Javelin' },
-          { id: 'srd-cc-5.2.1:greataxe', slug: 'greataxe', name: 'Greataxe' },
-        ] as Equipment[]
-      ).map((item) => [item.id, item]),
+      [
+        makeEquipment({ id: 'srd-cc-5.2.1:javelin', slug: 'javelin', name: 'Javelin' }),
+        makeEquipment({ id: 'srd-cc-5.2.1:greataxe', slug: 'greataxe', name: 'Greataxe' }),
+      ].map((item) => [item.id, item]),
     ),
   })
   const proficiencyChoiceOptions = [

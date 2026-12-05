@@ -43,7 +43,7 @@ export const movementValidationMessages = {
   ),
   alternativeMinModes: defineMessage(
     'validation.content.movement.alternativeMinModes',
-    () => 'Select at least two alternative movement modes.',
+    () => 'At least two alternative movement modes are required.',
   ),
 }
 

@@ -19,6 +19,8 @@ import {
   isFormValidationProducerSlotStale,
 } from '@rpg/ui/form'
 
+import { makeCharacterClass } from '@/test/fixtures/factories/character-class'
+
 import { makeContentFormCtx, TEST_CAMPAIGN_ID } from '../../lib/fixtures/content-form-ctx'
 import { augmentTabsWithHoistedName } from '../../lib/forms/shells/layout/content-schema-form-tabs.lib'
 import {
@@ -58,13 +60,13 @@ function ProducerInteractiveIssueProbe() {
 function systemFighterEntity(): CharacterClass {
   const catalog = getClassBySlug(RULESET_ID, 'fighter')
   expect(catalog).toBeDefined()
-  return {
+  return makeCharacterClass({
     ...catalog!,
     catalogLayer: 'system',
     status: 'published',
     campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
     overlayRevision: 0,
-  } as CharacterClass
+  })
 }
 
 function loadClassEdit(overrides?: Partial<ClassFormValues>) {

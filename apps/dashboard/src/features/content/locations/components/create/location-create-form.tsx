@@ -34,7 +34,7 @@ import {
   contentFormFields,
   type ContentFormCtx,
 } from '../../../lib/forms/registry/content-form-registry'
-import { serializeContentFormInput } from '../../../lib/forms/registry/content-form-serialize-input.lib'
+import { prepareSerializedContentFormWrite } from '../../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
 import {
   ContentFormHost,
   type ContentFormHostChrome,
@@ -421,27 +421,22 @@ function LocationBuildingCreateForm(props: LocationCreateFormBodyProps) {
       resolveViewForPath: resolveBuildingCreateViewForPath,
       activateView: onNavigateToTab,
     },
-    persist: async (values, form) => {
-      const overlaidValues = applyLocationFixedCreateContext(
-        values as LocationFormValues,
-        fixedCreate,
-      )
-      const buildingCreateInput = serializeContentFormInput<
-        ReturnType<typeof locationFormDef.toInput>
-      >(
-        locationFormDef,
-        overlaidValues,
-        {
+    prepareWrite: (values, form) =>
+      prepareSerializedContentFormWrite({
+        def: locationFormDef,
+        values: applyLocationFixedCreateContext(values as LocationFormValues, fixedCreate),
+        form,
+        inputCtx: {
           weaponCategoryBySlug: locationCtx.options?.weaponCategoryBySlug,
           campaignRules: locationCtx.campaignRules,
           equipmentKind: locationCtx.equipmentKind,
         },
-        'publish',
-        {
-          operation: 'create',
-          dirtyFields: form.formState.dirtyFields as Record<string, unknown>,
-        },
-      )
+        validationIntent: 'publish',
+        operation: 'create',
+        rulesetId: locationCtx.rulesetId,
+      }),
+    persist: async (wireInput, form) => {
+      const buildingCreateInput = wireInput as ReturnType<typeof locationFormDef.toInput>
 
       const organizationsController = organizationsControllerRef?.current
       await validateBuildingCreateOrganizationsPanel({
@@ -543,34 +538,30 @@ function LocationGenericCreateForm(props: LocationCreateFormBodyProps) {
       resolverFields: resolveContentFormNavigationFields(locationFormDef, locationCtx, fields),
       formId: props.formKey,
     },
-    persist: async (values, form) => {
+    prepareWrite: (values, form) =>
+      prepareSerializedContentFormWrite({
+        def: locationFormDef,
+        values: applyLocationFixedCreateContext(values as LocationFormValues, fixedCreate),
+        form,
+        inputCtx: {
+          weaponCategoryBySlug: locationCtx.options?.weaponCategoryBySlug,
+          campaignRules: locationCtx.campaignRules,
+          equipmentKind: locationCtx.equipmentKind,
+        },
+        validationIntent: 'publish',
+        operation: 'create',
+        rulesetId: locationCtx.rulesetId,
+      }),
+    persist: async (wireInput, form) => {
       if (fixedCreate.authoringType === 'building') {
         throw new Error('Building create must use the composition coordinator.')
       }
-
-      const overlaidValues = applyLocationFixedCreateContext(
-        values as LocationFormValues,
-        fixedCreate,
-      )
 
       const { entity: created, deferredAccessFailed } = await createWithDeferredCampaignAccess({
         campaignId,
         routeKey: locationFormDef.routeKey,
         createInput: {
-          ...(serializeContentFormInput(
-            locationFormDef,
-            overlaidValues,
-            {
-              weaponCategoryBySlug: locationCtx.options?.weaponCategoryBySlug,
-              campaignRules: locationCtx.campaignRules,
-              equipmentKind: locationCtx.equipmentKind,
-            },
-            'publish',
-            {
-              operation: 'create',
-              dirtyFields: form.formState.dirtyFields as Record<string, unknown>,
-            },
-          ) as Record<string, unknown>),
+          ...(wireInput as Record<string, unknown>),
           status: 'published' as const,
         },
         mutateAsync: (input) => mutation.mutateAsync(input) as Promise<{ id: string }>,
@@ -632,12 +623,21 @@ function LocationSettlementCreateForm(
       resolverFields: resolveContentFormNavigationFields(locationFormDef, locationCtx, fields),
       formId: props.formKey,
     },
-    persist: async (values, form) => {
-      const overlaidValues = applyLocationFixedCreateContext(
-        values as LocationFormValues,
-        fixedCreate,
-      )
-
+    prepareWrite: (values, form) =>
+      prepareSerializedContentFormWrite({
+        def: locationFormDef,
+        values: applyLocationFixedCreateContext(values as LocationFormValues, fixedCreate),
+        form,
+        inputCtx: {
+          weaponCategoryBySlug: locationCtx.options?.weaponCategoryBySlug,
+          campaignRules: locationCtx.campaignRules,
+          equipmentKind: locationCtx.equipmentKind,
+        },
+        validationIntent: 'publish',
+        operation: 'create',
+        rulesetId: locationCtx.rulesetId,
+      }),
+    persist: async (wireInput, form) => {
       const compositionValidation = validateSettlementCreateComposition(
         settlementComposition.composition,
       )
@@ -648,20 +648,7 @@ function LocationSettlementCreateForm(
       setCompositionPending(true)
       try {
         const settlementCreateInput = {
-          ...(serializeContentFormInput(
-            locationFormDef,
-            overlaidValues,
-            {
-              weaponCategoryBySlug: locationCtx.options?.weaponCategoryBySlug,
-              campaignRules: locationCtx.campaignRules,
-              equipmentKind: locationCtx.equipmentKind,
-            },
-            'publish',
-            {
-              operation: 'create',
-              dirtyFields: form.formState.dirtyFields as Record<string, unknown>,
-            },
-          ) as Record<string, unknown>),
+          ...(wireInput as Record<string, unknown>),
           status: 'published' as const,
         } as unknown as CreateLocationInput
 

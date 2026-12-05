@@ -1,4 +1,6 @@
 import { type Equipment } from '@rpg/contracts'
+
+import { makeEquipment } from '@/test/fixtures/factories'
 import { FormItems } from '@rpg/ui/form'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -27,36 +29,36 @@ function expectUsingWeaponDamageSummary(rollPhrase: string) {
   expect(screen.getByText(rollPhrase)).toBeInTheDocument()
 }
 
-const shortsword = {
+const shortsword = makeEquipment({
   id: 'shortsword',
   kind: 'weapon',
   name: 'Shortsword',
   damage: { dice: { count: 1, faces: 6 } },
   damageType: 'piercing',
-} as Equipment
+})
 
-const greatsword = {
+const greatsword = makeEquipment({
   id: 'greatsword',
   kind: 'weapon',
   name: 'Greatsword',
   damage: { dice: { count: 2, faces: 6 } },
   damageType: 'slashing',
-} as Equipment
+})
 
-const blowgun = {
+const blowgun = makeEquipment({
   id: 'blowgun',
   kind: 'weapon',
   name: 'Blowgun',
   damage: { flat: 1 },
   damageType: 'piercing',
-} as Equipment
+})
 
-const club = {
+const club = makeEquipment({
   id: 'club',
   kind: 'weapon',
   name: 'Club',
   damageType: 'bludgeoning',
-} as Equipment
+})
 
 const ctx = {
   equipmentCatalogStatus: 'ready',

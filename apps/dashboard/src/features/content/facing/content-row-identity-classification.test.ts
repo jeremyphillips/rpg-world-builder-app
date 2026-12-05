@@ -123,7 +123,7 @@ describe('content row identity classification', () => {
     ).toBe('Saving throw')
   })
 
-  it('classifies standalone cast-a-spell rows as Spell, not Spellcasting', () => {
+  it('classifies standalone cast-a-spell rows as spell entity, not Spellcasting', () => {
     const standalone = { id: 'cast', kind: 'spell', spells: [] } satisfies MonsterActionDraftRow
     const rowTitle = createMonsterActionRowTitleConfig({
       section: 'bonusActions',
