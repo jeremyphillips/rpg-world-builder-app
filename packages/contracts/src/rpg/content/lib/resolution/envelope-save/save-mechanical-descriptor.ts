@@ -1,10 +1,9 @@
 import type { SaveMethodDcSourceKind } from '../../../../vocab/mechanics/save-method-dc-source'
-import { registerFixedAreaSaveFamily } from './fixed-area-save-family'
 
-export const CREATURE_AUTHORING_DC_MODES = [
+export const CREATURE_AUTHORING_DC_MODES = Object.freeze([
   'fixed',
   'ability',
-] as const satisfies readonly SaveMethodDcSourceKind[]
+] as const) satisfies readonly SaveMethodDcSourceKind[]
 
 export type SaveMechanicalPresentation = 'envelope' | 'locked-sentence'
 
@@ -23,49 +22,85 @@ export type SaveMechanicalDescriptor = {
   readonly dcModes?: readonly SaveMethodDcSourceKind[]
 }
 
-type SaveMechanicalDescriptorRegistration = SaveMechanicalDescriptor & {
+type SaveMechanicalDescriptorKey = {
   readonly namespace: SaveMechanicalDescriptorNamespace
   readonly definitionId: string
   readonly familyId?: string
 }
 
-const SAVE_MECHANICAL_DESCRIPTORS = new Map<string, SaveMechanicalDescriptor>()
+const MONSTER_SAVE = Object.freeze({
+  presentation: 'envelope',
+  targeting: 'segmented',
+  effects: 'damage-only',
+  bindingPrefix: 'resolution',
+  subjectNoun: 'monster',
+  dcModes: CREATURE_AUTHORING_DC_MODES,
+} satisfies SaveMechanicalDescriptor)
 
-function descriptorRegistryKey(input: {
-  namespace: SaveMechanicalDescriptorNamespace
-  definitionId: string
-  familyId?: string
-}): string {
-  return `${input.namespace}:${input.definitionId}:${input.familyId ?? ''}`
+const CREATURE_SAVE = Object.freeze({
+  ...MONSTER_SAVE,
+  subjectNoun: 'creature',
+} satisfies SaveMechanicalDescriptor)
+
+const LOCKED_CREATURE_SAVE = Object.freeze({
+  presentation: 'locked-sentence',
+  targeting: 'segmented',
+  effects: 'unrestricted',
+  bindingPrefix: 'resolution',
+  subjectNoun: 'creature',
+} satisfies SaveMechanicalDescriptor)
+
+const SAVE_MECHANICAL_DESCRIPTORS: ReadonlyMap<string, SaveMechanicalDescriptor> = new Map<
+  string,
+  SaveMechanicalDescriptor
+>([
+  [descriptorRegistryKey({ namespace: 'monster-action', definitionId: 'save' }), MONSTER_SAVE],
+  [
+    descriptorRegistryKey({
+      namespace: 'monster-action',
+      definitionId: 'save',
+      familyId: 'breath-weapon',
+    }),
+    Object.freeze({
+      ...MONSTER_SAVE,
+      targeting: 'area-from-self',
+    }),
+  ],
+  [descriptorRegistryKey({ namespace: 'creature-trait', definitionId: 'save' }), CREATURE_SAVE],
+  [
+    descriptorRegistryKey({
+      namespace: 'creature-trait',
+      definitionId: 'death-burst',
+      familyId: 'death-burst',
+    }),
+    Object.freeze({
+      ...CREATURE_SAVE,
+      targeting: 'area-from-self',
+    }),
+  ],
+  [
+    descriptorRegistryKey({ namespace: 'creature-trait', definitionId: 'fear-aura' }),
+    LOCKED_CREATURE_SAVE,
+  ],
+  [
+    descriptorRegistryKey({ namespace: 'creature-trait', definitionId: 'stench' }),
+    LOCKED_CREATURE_SAVE,
+  ],
+])
+
+function descriptorRegistryKey(input: SaveMechanicalDescriptorKey): string {
+  return JSON.stringify([input.namespace, input.definitionId, input.familyId])
 }
 
-/** Records save authoring presentation and targeting on a mechanical definition family. */
-export function registerSaveMechanicalDescriptor(
-  input: SaveMechanicalDescriptorRegistration,
-): void {
-  const { namespace, definitionId, familyId, ...descriptor } = input
-  const key = descriptorRegistryKey({ namespace, definitionId, familyId })
-  if (SAVE_MECHANICAL_DESCRIPTORS.has(key)) return
-  SAVE_MECHANICAL_DESCRIPTORS.set(key, descriptor)
-  if (descriptor.presentation !== 'envelope') return
-  if (descriptor.targeting !== 'area-from-self') return
-  const fixedAreaFamilyId = familyId ?? definitionId
-  registerFixedAreaSaveFamily(fixedAreaFamilyId)
-}
-
-export function getSaveMechanicalDescriptor(input: {
-  namespace: SaveMechanicalDescriptorNamespace
-  definitionId: string
-  familyId?: string
-}): SaveMechanicalDescriptor | undefined {
+export function getSaveMechanicalDescriptor(
+  input: SaveMechanicalDescriptorKey,
+): SaveMechanicalDescriptor | undefined {
   return SAVE_MECHANICAL_DESCRIPTORS.get(descriptorRegistryKey(input))
 }
 
-export function requireSaveMechanicalDescriptor(input: {
-  namespace: SaveMechanicalDescriptorNamespace
-  definitionId: string
-  familyId?: string
-}): SaveMechanicalDescriptor {
+export function requireSaveMechanicalDescriptor(
+  input: SaveMechanicalDescriptorKey,
+): SaveMechanicalDescriptor {
   const descriptor = getSaveMechanicalDescriptor(input)
   if (!descriptor) {
     const key = descriptorRegistryKey(input)

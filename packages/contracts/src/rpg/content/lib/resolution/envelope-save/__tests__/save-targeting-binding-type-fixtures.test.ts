@@ -9,9 +9,6 @@ import {
   deathBurstResolutionTargetingBinding,
   monsterSaveTargetingBinding,
 } from '../save-targeting-binding'
-import { registerSaveMechanicalDescriptors } from '../save-mechanical-descriptors-registration'
-
-registerSaveMechanicalDescriptors()
 
 describe('save targeting binding type fixtures', () => {
   it('anchors compile-time binding factories', () => {

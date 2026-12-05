@@ -9,7 +9,6 @@ import './monster/action/presets/action-mechanical-definition-registrations'
 import './creature/registrations/save-trait-mechanical-registration'
 import { assertCreatureTraitAcquisitionCatalogInvariants } from './creature/registrations/creature-trait-acquisition-catalog-invariants'
 import { registerFlatMonsterTraitMechanicals } from './creature/registrations/monster-trait-flat-mechanical-registrations'
-import { registerSaveMechanicalDescriptors } from './lib/resolution/envelope-save/save-mechanical-descriptors-registration'
 
 let registryLoaded = false
 
@@ -17,7 +16,6 @@ let registryLoaded = false
 export function loadMechanicalRegistry(): void {
   if (registryLoaded) return
   registerFlatMonsterTraitMechanicals()
-  registerSaveMechanicalDescriptors()
   assertCreatureTraitAcquisitionCatalogInvariants()
   registryLoaded = true
 }

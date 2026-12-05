@@ -21,7 +21,7 @@ export type RegisteredMechanicalDefinition = {
   readonly flatPresets: ReadonlyMap<string, FlatRecognizedPresetRegistration>
 }
 
-export type RegisterMechanicalDefinitionInput = {
+type RegisterMechanicalDefinitionInput = {
   readonly namespace: MechanicalDefinitionNamespace
   readonly definitionId: string
   readonly label: string
@@ -43,16 +43,16 @@ const REGISTERED_DEFINITIONS = new Map<string, MutableRegisteredMechanicalDefini
 function toRegisteredDefinition(
   definition: MutableRegisteredMechanicalDefinition,
 ): RegisteredMechanicalDefinition {
-  return {
+  return Object.freeze({
     namespace: definition.namespace,
     definitionId: definition.definitionId,
     label: definition.label,
     schemas: definition.schemas,
     acquisitionTarget: definition.acquisitionTarget,
     hosts: definition.hosts,
-    families: definition.families,
-    flatPresets: definition.flatPresets,
-  }
+    families: new Map(definition.families),
+    flatPresets: new Map(definition.flatPresets),
+  })
 }
 
 export function registerMechanicalDefinition(definition: RegisterMechanicalDefinitionInput): void {
@@ -64,6 +64,9 @@ export function registerMechanicalDefinition(definition: RegisterMechanicalDefin
   }
   REGISTERED_DEFINITIONS.set(key, {
     ...definition,
+    hosts: Object.freeze([...definition.hosts]),
+    acquisitionTarget: Object.freeze({ ...definition.acquisitionTarget }),
+    schemas: definition.schemas && Object.freeze({ ...definition.schemas }),
     families: new Map(),
     flatPresets: new Map(),
   })

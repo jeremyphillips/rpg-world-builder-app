@@ -2,13 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import type { SaveMechanicalDescriptorNamespace } from '../save-mechanical-descriptor'
 import { getSaveMechanicalDescriptor } from '../save-mechanical-descriptor'
-import { registerSaveMechanicalDescriptors } from '../save-mechanical-descriptors-registration'
 import {
   deathBurstResolutionTargetingBinding,
   monsterSaveTargetingBinding,
 } from '../save-targeting-binding'
 
-const REGISTERED_SAVE_DESCRIPTOR_KEYS = [
+const SAVE_DESCRIPTOR_KEYS = [
   { namespace: 'monster-action', definitionId: 'save' },
   { namespace: 'monster-action', definitionId: 'save', familyId: 'breath-weapon' },
   { namespace: 'creature-trait', definitionId: 'save' },
@@ -21,20 +20,36 @@ const REGISTERED_SAVE_DESCRIPTOR_KEYS = [
   familyId?: string
 }[]
 
-describe('save mechanical descriptors registration', () => {
-  it('registers area-from-self bindings for death burst and breath families', () => {
-    registerSaveMechanicalDescriptors()
+describe('save mechanical descriptor lookup', () => {
+  it('returns area-from-self bindings for death burst and breath families', () => {
     expect(deathBurstResolutionTargetingBinding().areaMode).toBe('areaFromSelf')
     expect(monsterSaveTargetingBinding({ familyId: 'breath-weapon' }).areaMode).toBe('areaFromSelf')
     expect(monsterSaveTargetingBinding({ familyId: undefined }).areaMode).toBe('segmented')
   })
 
-  it('does not register prose presentation on any save mechanical descriptor', () => {
-    registerSaveMechanicalDescriptors()
-    for (const key of REGISTERED_SAVE_DESCRIPTOR_KEYS) {
+  it('resolves every shipped descriptor from a direct import', () => {
+    for (const key of SAVE_DESCRIPTOR_KEYS) {
       const descriptor = getSaveMechanicalDescriptor(key)
       expect(descriptor, JSON.stringify(key)).toBeDefined()
-      expect(descriptor?.presentation).not.toBe('prose')
+      expect(Object.isFrozen(descriptor)).toBe(true)
+      if (descriptor?.dcModes) expect(Object.isFrozen(descriptor.dcModes)).toBe(true)
     }
+  })
+
+  it('keeps family lookup scoped to the owning namespace and definition', () => {
+    expect(
+      getSaveMechanicalDescriptor({
+        namespace: 'creature-trait',
+        definitionId: 'save',
+        familyId: 'breath-weapon',
+      }),
+    ).toBeUndefined()
+    expect(
+      getSaveMechanicalDescriptor({
+        namespace: 'monster-action',
+        definitionId: 'save:breath-weapon',
+        familyId: '',
+      }),
+    ).toBeUndefined()
   })
 })

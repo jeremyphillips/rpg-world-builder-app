@@ -1,16 +1,13 @@
-const FIXED_AREA_SAVE_FAMILIES = new Set<string>()
-
-/** Records that a save preset family authors area-from-self only (not on `PresetFamilyRegistration`). */
-export function registerFixedAreaSaveFamily(familyId: string): void {
-  if (!familyId.trim()) {
-    throw new Error('Fixed-area save family id is required.')
-  }
-  FIXED_AREA_SAVE_FAMILIES.add(familyId)
-}
+import { getSaveMechanicalDescriptor } from './save-mechanical-descriptor'
 
 export function isFixedAreaSaveFamily(familyId: string | undefined): boolean {
-  if (!familyId) return false
-  return FIXED_AREA_SAVE_FAMILIES.has(familyId)
+  return (
+    getSaveMechanicalDescriptor({
+      namespace: 'monster-action',
+      definitionId: 'save',
+      familyId,
+    })?.targeting === 'area-from-self'
+  )
 }
 
 type MutableResolution = {

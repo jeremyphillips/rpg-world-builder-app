@@ -21,29 +21,30 @@ export class AcquisitionSelection {
   constructor(readonly payload: AcquisitionSelectionPayload) {}
 
   createDraft(rowId: string): Record<string, unknown> {
+    const draftConfig = structuredClone(this.payload.draftConfig)
     const base: Record<string, unknown> = { id: rowId }
     if (this.payload.familyId) base.familyId = this.payload.familyId
     if (this.payload.recognizedPresetId) {
       base.recognizedPresetId = this.payload.recognizedPresetId
     }
     if (this.payload.target.definition === 'monster-action') {
-      return { ...base, kind: this.payload.target.kind, ...this.payload.draftConfig }
+      return { ...base, kind: this.payload.target.kind, ...draftConfig }
     }
     if (this.payload.target.definition === 'content-trait') {
-      return { ...base, kind: this.payload.target.kind, ...this.payload.draftConfig }
+      return { ...base, kind: this.payload.target.kind, ...draftConfig }
     }
     if (this.payload.target.definition === 'trait-template') {
       return {
         ...base,
         kind: 'template',
         templateId: this.payload.target.templateId,
-        config: this.payload.draftConfig,
+        config: draftConfig,
       }
     }
     return {
       ...base,
       definitionId: this.payload.target.definitionId,
-      ...this.payload.draftConfig,
+      ...draftConfig,
     }
   }
 }

@@ -9,7 +9,6 @@ import {
 } from '../../monster'
 import { compileOverlayPolicy } from '../../lib/system-overlay/compile-policy'
 import { collectSchemaCollections } from '../../lib/system-overlay/schema-tree'
-import { registerSaveMechanicalDescriptors } from '../../lib/resolution/envelope-save/save-mechanical-descriptors-registration'
 import { MONSTER_TEST_BODY } from '../../monster/__tests__/fixtures/test-fixtures'
 
 import { defaultCreatureTraitPresetConfig } from '../trait-presets/default-creature-trait-preset-config'
@@ -20,8 +19,6 @@ import {
 import { monsterPresetTraitDraftSchema } from '../trait-presets/trait-preset-schema'
 
 type DeathBurstPublish = z.infer<typeof deathBurstSchema>
-
-registerSaveMechanicalDescriptors()
 
 describe('death burst envelope resolution', () => {
   it('rejects legacy bare dc resolution bodies at publish', () => {

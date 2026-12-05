@@ -3,13 +3,11 @@ import { describe, expect, it } from 'vitest'
 import {
   coerceRegisteredFixedAreaSaveResolution,
   isFixedAreaSaveFamily,
-  registerFixedAreaSaveFamily,
 } from '../fixed-area-save-family'
 
 describe('fixed area save family registration', () => {
   it('tracks registered families and coerces draft resolution toward self', () => {
-    registerFixedAreaSaveFamily('coerce-probe-family')
-    expect(isFixedAreaSaveFamily('coerce-probe-family')).toBe(true)
+    expect(isFixedAreaSaveFamily('breath-weapon')).toBe(true)
     expect(isFixedAreaSaveFamily('other-family')).toBe(false)
 
     const coerced = coerceRegisteredFixedAreaSaveResolution({
