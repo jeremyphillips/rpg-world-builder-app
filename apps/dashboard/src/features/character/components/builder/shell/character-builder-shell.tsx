@@ -128,27 +128,8 @@ export function CharacterBuilderShell({
   const [pendingEquipmentPickerFocus, setPendingEquipmentPickerFocus] = useState<
     EquipmentPickerFocusIntent | undefined
   >()
-  const [validationIssues, setValidationIssues] = useState<CharacterBuildValidationIssue[]>([])
-  const [validationVisibleStepIds, setValidationVisibleStepIds] = useState<
-    CharacterBuilderStepId[]
-  >([])
 
   const builderSessionRef = useRef<ReturnType<typeof useBuilderSession> | null>(null)
-
-  const syncValidationState = useCallback(
-    (issues: CharacterBuildValidationIssue[], stepIds: CharacterBuilderStepId[]) => {
-      setValidationIssues(issues)
-      setValidationVisibleStepIds(stepIds)
-    },
-    [],
-  )
-
-  useEffect(() => {
-    builderSessionRef.current?.actions.setValidation({
-      stepIds: validationVisibleStepIds,
-      issues: validationIssues,
-    })
-  }, [validationIssues, validationVisibleStepIds])
 
   const applyValidationToSession = useCallback(
     (
@@ -156,12 +137,12 @@ export function CharacterBuilderShell({
       options?: { heading?: string; stepIds?: CharacterBuilderStepId[] },
     ) => {
       const stepIds = options?.stepIds ?? validationIssueStepIds(issues)
-      syncValidationState(issues, stepIds)
+      builderSessionRef.current?.actions.setValidation({ issues, stepIds })
       if (options?.heading) {
         setValidationAlertHeading(options.heading)
       }
     },
-    [syncValidationState],
+    [],
   )
 
   const builderSession = useBuilderSession({
@@ -207,7 +188,16 @@ export function CharacterBuilderShell({
     proposal: graphProposal,
     resolution,
     actions: builderActions,
+    validationIssues,
+    validationVisibleStepIds,
   } = builderSession
+
+  const setValidationChrome = useCallback(
+    (issues: CharacterBuildValidationIssue[], stepIds: CharacterBuilderStepId[]) => {
+      builderActions.setValidation({ issues, stepIds })
+    },
+    [builderActions],
+  )
 
   const isCreating = phase === 'submitting'
 
@@ -281,38 +271,54 @@ export function CharacterBuilderShell({
     [context, safeDraft, safeResolution, validationVisibleStepIds],
   )
 
-  const railIdsKey = railValidationVisibleStepIds.join('\0')
-  const [lastRailIdsKey, setLastRailIdsKey] = useState(railIdsKey)
-  if (railIdsKey !== lastRailIdsKey) {
-    setLastRailIdsKey(railIdsKey)
-    const isUnchanged =
+  useEffect(() => {
+    if (
       railValidationVisibleStepIds.length === validationVisibleStepIds.length &&
       railValidationVisibleStepIds.every(
         (stepId, index) => stepId === validationVisibleStepIds[index],
       )
-    if (!isUnchanged) {
-      syncValidationState(validationIssues, railValidationVisibleStepIds)
+    ) {
+      return
     }
-  }
+    setValidationChrome(validationIssues, [...railValidationVisibleStepIds])
+  }, [
+    railValidationVisibleStepIds,
+    setValidationChrome,
+    validationIssues,
+    validationVisibleStepIds,
+  ])
 
-  const shouldSyncDraftValidationIssues = validationVisibleStepIds.includes(currentStepId)
-  const draftValidationSyncKey = shouldSyncDraftValidationIssues
-    ? `${currentStepId}:${JSON.stringify([context, safeDraft, safeResolution, validationVisibleStepIds])}`
-    : ''
-  const [lastDraftValidationSyncKey, setLastDraftValidationSyncKey] = useState('')
-  if (shouldSyncDraftValidationIssues && draftValidationSyncKey !== lastDraftValidationSyncKey) {
-    setLastDraftValidationSyncKey(draftValidationSyncKey)
-    syncValidationState(
-      resolveStepValidationIssuesAfterDraftChange(
-        validationIssues,
-        safeDraft,
-        context,
-        currentStepId,
-        safeResolution,
-      ),
-      validationVisibleStepIds,
+  useEffect(() => {
+    if (!draft || !resolution) return
+    if (!validationVisibleStepIds.includes(currentStepId)) return
+
+    const nextIssues = resolveStepValidationIssuesAfterDraftChange(
+      validationIssues,
+      draft,
+      context,
+      currentStepId,
+      resolution,
     )
-  }
+    if (
+      nextIssues.length === validationIssues.length &&
+      nextIssues.every(
+        (issue, index) =>
+          issue.code === validationIssues[index]?.code &&
+          issue.stepId === validationIssues[index]?.stepId,
+      )
+    ) {
+      return
+    }
+    setValidationChrome(nextIssues, [...validationVisibleStepIds])
+  }, [
+    context,
+    currentStepId,
+    draft,
+    resolution,
+    setValidationChrome,
+    validationIssues,
+    validationVisibleStepIds,
+  ])
 
   const handleEquipmentPickerFocusConsumed = useCallback(() => {
     setPendingEquipmentPickerFocus(undefined)
@@ -323,10 +329,10 @@ export function CharacterBuilderShell({
       const issueStepIds = validationIssueStepIds(issues)
       setAttemptedStepIds((previous) => mergeAttemptedStepIds(previous, issueStepIds))
       const nextStepIds = mergeValidationVisibleStepIds(validationVisibleStepIds, issueStepIds)
-      syncValidationState(issues, nextStepIds)
+      setValidationChrome(issues, nextStepIds)
       setValidationAlertHeading(options?.heading ?? defaultValidationAlertHeading)
     },
-    [defaultValidationAlertHeading, syncValidationState, validationVisibleStepIds],
+    [defaultValidationAlertHeading, setValidationChrome, validationVisibleStepIds],
   )
 
   if (catalog === 'loading') {
@@ -378,9 +384,9 @@ export function CharacterBuilderShell({
 
     if (railValidationVisibleStepIds.includes(stepId)) {
       const result = validateBuilderStepSubmit(draft, context, stepId, resolution)
-      syncValidationState(result.ok ? [] : result.issues, validationVisibleStepIds)
+      setValidationChrome(result.ok ? [] : result.issues, [...validationVisibleStepIds])
     } else {
-      syncValidationState([], validationVisibleStepIds)
+      setValidationChrome([], [...validationVisibleStepIds])
     }
 
     builderActions.applyFieldPatch({ currentStepId: stepId }, false)
@@ -401,7 +407,7 @@ export function CharacterBuilderShell({
 
     if (result.status === 'validation_failed') {
       setAttemptedStepIds((previous) => appendAttemptedStepId(previous, currentStepId))
-      syncValidationState(
+      setValidationChrome(
         result.issues,
         mergeValidationVisibleStepIds(validationVisibleStepIds, [currentStepId]),
       )
@@ -409,7 +415,7 @@ export function CharacterBuilderShell({
       return
     }
 
-    syncValidationState([], removeValidationVisibleStepId(validationVisibleStepIds, currentStepId))
+    setValidationChrome([], removeValidationVisibleStepId(validationVisibleStepIds, currentStepId))
     setValidationAlertHeading(defaultValidationAlertHeading)
     setCreateError(null)
     setCampaignEligibilityError(null)
@@ -423,7 +429,7 @@ export function CharacterBuilderShell({
     setAttemptedStepIds((previous) => appendAttemptedStepId(previous, currentStepId))
     const result = builderActions.requestAdvance({ currentStepId, effectiveSteps, patch })
     if (!result || result.status === 'validation_failed') {
-      syncValidationState(
+      setValidationChrome(
         result?.status === 'validation_failed' ? result.issues : [],
         mergeValidationVisibleStepIds(validationVisibleStepIds, [currentStepId]),
       )
@@ -442,7 +448,7 @@ export function CharacterBuilderShell({
   }
 
   const handleCreateCharacter = async () => {
-    syncValidationState([], validationVisibleStepIds)
+    setValidationChrome([], [...validationVisibleStepIds])
     setValidationAlertHeading(defaultValidationAlertHeading)
     setCreateError(null)
     setCampaignEligibilityError(null)
