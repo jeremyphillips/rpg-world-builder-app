@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { createEmptyCharacterBuilderDraft, resolveAvailableChoices } from '@rpg/contracts'
-import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
+import { createEmptyCharacterBuilderDraft, resolveCharacterBuild } from '@rpg/contracts'
 
 import {
   createSpellsStepContextFixture,
@@ -35,8 +34,7 @@ export const NonCaster: Story = {
       <SpellsStep
         context={context}
         draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={fn()}
@@ -53,8 +51,7 @@ export const NoClass: Story = {
       <SpellsStep
         context={context}
         draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={fn()}
@@ -74,14 +71,11 @@ export const Wizard: Story = {
       },
     }
 
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-
     return (
       <SpellsStep
         context={context}
         draft={draft}
-        preview={resolveCharacterBuildPreviewFixture(draft, context).preview}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={fn()}

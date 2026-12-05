@@ -6,8 +6,10 @@ import {
   createEquipmentCatalogContext,
   formatFieldMessage,
   resolvePlayableBuilderContent,
+  resolutionChoiceSets,
   type CharacterBuildCatalogIndex,
   type CharacterBuildContext,
+  type CharacterBuildResolution,
   type BuilderGraphChange,
   type CharacterBuilderDraft,
   type ChoiceSet,
@@ -55,7 +57,7 @@ export type SpeciesStepProps = {
   context: CharacterBuildContext
   spellsById: CharacterBuildCatalogIndex['spells']
   draft: CharacterBuilderDraft
-  resolvedChoiceSets: readonly ChoiceSet[]
+  resolution: CharacterBuildResolution
   validationIssues: CharacterBuildValidationIssue[]
   onGraphChange: (change: BuilderGraphChange) => void
 }
@@ -74,12 +76,13 @@ export function SpeciesStep({
   context,
   spellsById,
   draft,
-  resolvedChoiceSets,
+  resolution,
   validationIssues,
   onGraphChange,
 }: SpeciesStepProps) {
   const [detailsSpeciesId, setDetailsSpeciesId] = useState<string | null>(null)
   const [heritagePanelExpanded, setHeritagePanelExpanded] = useState(false)
+  const resolvedChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
 
   const campaignId =
     context.rulesScope.type === 'campaign' ? context.rulesScope.campaignId : undefined

@@ -9,7 +9,7 @@ import {
   createEmptyCharacterBuilderDraft,
   nestedStartingEquipmentChoiceSetId,
   OPTION_PRESENTATION_PROFICIENCY_AVAILABLE_LABEL,
-  resolveAvailableChoices,
+  resolveCharacterBuild,
   startingEquipmentChoiceSetId,
   type CharacterBuilderDraft,
 } from '@rpg/contracts'
@@ -56,7 +56,7 @@ function renderEquipmentStep(
   onDraftChange = vi.fn(),
   onNavigateToStep = vi.fn(),
 ) {
-  const resolvedChoiceSets = resolveAvailableChoices(draft, context)
+  const resolution = resolveCharacterBuild(draft, context)
 
   return {
     onDraftChange,
@@ -65,7 +65,7 @@ function renderEquipmentStep(
       <EquipmentStep
         context={context}
         draft={draft}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
         onDraftChange={onDraftChange}
         onNavigateToStep={onNavigateToStep}
@@ -88,7 +88,7 @@ function renderMonkEquipmentStep(
   const monkContext = createStandaloneBuilderContextFixture({
     catalog: equipmentStepCatalogFixture,
   })
-  const resolvedChoiceSets = resolveAvailableChoices(draft, monkContext)
+  const resolution = resolveCharacterBuild(draft, monkContext)
 
   return {
     onDraftChange,
@@ -97,7 +97,7 @@ function renderMonkEquipmentStep(
       <EquipmentStep
         context={monkContext}
         draft={draft}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
         onDraftChange={onDraftChange}
         onNavigateToStep={onNavigateToStep}
@@ -403,7 +403,7 @@ describe('EquipmentStep', () => {
         <EquipmentStep
           context={context}
           draft={draft}
-          resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+          resolution={resolveCharacterBuild(draft, context)}
           validationIssues={[]}
           onDraftChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
           onNavigateToStep={vi.fn()}
@@ -731,7 +731,7 @@ describe('EquipmentStep', () => {
         <EquipmentStep
           context={context}
           draft={draft}
-          resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+          resolution={resolveCharacterBuild(draft, context)}
           validationIssues={[]}
           onDraftChange={(patch) => {
             onDraftChange(patch)
@@ -906,7 +906,7 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
       <EquipmentStep
         context={monkContext}
         draft={draft}
-        resolvedChoiceSets={resolveAvailableChoices(draft, monkContext)}
+        resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={vi.fn()}
@@ -934,7 +934,7 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
       <EquipmentStep
         context={monkContext}
         draft={draft}
-        resolvedChoiceSets={resolveAvailableChoices(draft, monkContext)}
+        resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={vi.fn()}
@@ -1000,7 +1000,7 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
       <EquipmentStep
         context={monkContext}
         draft={draft}
-        resolvedChoiceSets={resolveAvailableChoices(draft, monkContext)}
+        resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
         onDraftChange={onDraftChange}
         onNavigateToStep={vi.fn()}
@@ -1035,7 +1035,7 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
       <EquipmentStep
         context={monkContext}
         draft={draft}
-        resolvedChoiceSets={resolveAvailableChoices(draft, monkContext)}
+        resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
         onDraftChange={onDraftChange}
         onNavigateToStep={vi.fn()}

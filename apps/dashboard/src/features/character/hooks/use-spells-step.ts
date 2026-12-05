@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 
 import {
+  buildCharacterPreviewFromResolution,
+  resolutionChoiceSets,
   resolveBuilderStepReadiness,
   resolveSpellStepModel,
   resolveSpellcastingProfile,
@@ -10,13 +12,10 @@ import { withChoiceSetSelections } from '../lib/choice-sets/choice-set-selection
 import { choiceSetsForSpellsStep } from '../lib/spells/spells-step.lib'
 import type { SpellsStepProps } from './use-spells-step.types'
 
-export function useSpellsStep({
-  context,
-  draft,
-  preview,
-  resolvedChoiceSets,
-  onDraftChange,
-}: SpellsStepProps) {
+export function useSpellsStep({ context, draft, resolution, onDraftChange }: SpellsStepProps) {
+  const resolvedChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
+  const preview = useMemo(() => buildCharacterPreviewFromResolution(resolution), [resolution])
+
   const [openChoiceSetId, setOpenChoiceSetId] = useState<string | null>(null)
   const [pickerInitialSpellLevel, setPickerInitialSpellLevel] = useState<number | undefined>()
   const [activeSpellLevel, setActiveSpellLevel] = useState(1)

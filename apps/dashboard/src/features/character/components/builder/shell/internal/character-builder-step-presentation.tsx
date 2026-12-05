@@ -52,7 +52,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         context={props.context}
         spellsById={props.spellsById}
         draft={props.draft}
-        resolvedChoiceSets={props.resolvedChoiceSets}
+        resolution={props.resolution}
         validationIssues={props.validationIssues}
         onGraphChange={props.onGraphChange}
       />
@@ -115,7 +115,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
       <EquipmentStep
         context={props.context}
         draft={props.draft}
-        resolvedChoiceSets={props.resolvedChoiceSets}
+        resolution={props.resolution}
         validationIssues={props.validationIssues}
         onDraftChange={props.onDraftChange}
         onNavigateToStep={props.onNavigateToStep}
@@ -130,8 +130,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
       <SpellsStep
         context={props.context}
         draft={props.draft}
-        preview={props.preview}
-        resolvedChoiceSets={props.resolvedChoiceSets}
+        resolution={props.resolution}
         validationIssues={props.validationIssues}
         onDraftChange={props.onDraftChange}
         onNavigateToStep={props.onNavigateToStep}

@@ -526,7 +526,7 @@ export function CharacterBuilderShell({
                 context={context}
                 catalogIndex={catalogIndex}
                 preview={preview}
-                resolvedChoiceSets={resolvedChoiceSets}
+                resolution={safeResolution}
                 currentStepId={currentStepId}
                 canCreateCharacter={canCreateCharacter}
                 validationVisibleStepIds={railValidationVisibleStepIds}
@@ -594,7 +594,7 @@ export function CharacterBuilderShell({
               context={context}
               catalogIndex={catalogIndex}
               preview={preview}
-              resolvedChoiceSets={resolvedChoiceSets}
+              resolution={safeResolution}
               currentStepId={currentStepId}
               canCreateCharacter={canCreateCharacter}
               validationVisibleStepIds={railValidationVisibleStepIds}

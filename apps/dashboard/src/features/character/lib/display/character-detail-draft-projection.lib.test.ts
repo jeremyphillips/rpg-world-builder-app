@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createEmptyCharacterBuilderDraft, resolveAvailableChoices } from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft, resolveCharacterBuild } from '@rpg/contracts'
 
 import {
   createPopulatedStandaloneBuilderContextFixture,
@@ -34,13 +34,13 @@ describe('character detail draft projection', () => {
 
   it('leaves empty drafts unnamed without invented scores or HP', () => {
     const draft = createEmptyCharacterBuilderDraft()
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
+    const resolution = resolveCharacterBuild(draft, context)
 
     const { viewModel, completeness } = projectCharacterDraftDetailSource({
       draft,
       context,
       catalogIndex,
-      resolvedChoiceSets,
+      resolution,
       xpProgression: { entries: [] },
     })
 
@@ -57,7 +57,10 @@ describe('character detail draft projection', () => {
     draft.class.classId = 'srd-cc-5.2.1:fighter'
     draft.class.level = 1
 
-    const failed = projectCharacterBuilderDraftDetailPreview(draft, context, catalogIndex, [])
+    const failed = projectCharacterBuilderDraftDetailPreview(
+      resolveCharacterBuild(draft, context),
+      catalogIndex,
+    )
 
     expect(failed.completeness.showPreviewNotice).toBe(true)
     expect(failed.viewModel.speciesTraits.items.length).toBeGreaterThan(0)
@@ -72,10 +75,8 @@ describe('character detail draft projection', () => {
     draft.class.level = 1
 
     const projected = projectCharacterBuilderDraftDetailPreview(
-      draft,
-      context,
+      resolveCharacterBuild(draft, context),
       catalogIndex,
-      resolveAvailableChoices(draft, context),
     )
 
     expect(projected.viewModel.identity.name).toBe('Scout')

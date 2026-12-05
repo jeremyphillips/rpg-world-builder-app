@@ -7,7 +7,8 @@ import {
   characterBuilderStepReadinessMessages,
   createEmptyCharacterBuilderDraft,
   formatFieldMessage,
-  resolveAvailableChoices,
+  resolutionChoiceSets,
+  resolveCharacterBuild,
 } from '@rpg/contracts'
 import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 
@@ -43,8 +44,7 @@ describe('SpellsStep', () => {
       <SpellsStep
         context={context}
         draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={onNavigateToStep}
@@ -72,8 +72,7 @@ describe('SpellsStep', () => {
       <SpellsStep
         context={context}
         draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={vi.fn()}
@@ -92,14 +91,13 @@ describe('SpellsStep', () => {
         scores: { str: 8, dex: 14, con: 13, int: 15, wis: 12, cha: 10 },
       },
     }
-    const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
+    const { resolution } = resolveCharacterBuildPreviewFixture(draft, context)
 
     render(
       <SpellsStep
         context={context}
         draft={draft}
-        preview={preview}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={vi.fn()}
@@ -121,8 +119,8 @@ describe('SpellsStep', () => {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: spellsStepWizardClass.id, level: 1 as const },
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-    const cantripChoiceSetId = resolvedChoiceSets.find(
+    const resolution = resolveCharacterBuild(draft, context)
+    const cantripChoiceSetId = resolutionChoiceSets(resolution)!.find(
       (choiceSet) => choiceSet.choiceType === 'cantrip',
     )!.id
 
@@ -130,8 +128,7 @@ describe('SpellsStep', () => {
       <SpellsStep
         context={context}
         draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
         onDraftChange={onDraftChange}
         onNavigateToStep={vi.fn()}
@@ -153,8 +150,8 @@ describe('SpellsStep', () => {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: spellsStepWizardClass.id, level: 1 as const },
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-    const cantripChoiceSetId = resolvedChoiceSets.find(
+    const resolution = resolveCharacterBuild(draft, context)
+    const cantripChoiceSetId = resolutionChoiceSets(resolution)!.find(
       (choiceSet) => choiceSet.choiceType === 'cantrip',
     )!.id
 
@@ -167,8 +164,7 @@ describe('SpellsStep', () => {
             [cantripChoiceSetId]: spellsStepWizardCantrips.map((spell) => spell.id),
           },
         }}
-        preview={null}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={vi.fn()}
@@ -190,8 +186,7 @@ describe('SpellsStep', () => {
       <SpellsStep
         context={context}
         draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={vi.fn()}

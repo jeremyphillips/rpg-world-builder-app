@@ -256,6 +256,30 @@ describe('character-builder-store', () => {
     expect(sessionStorage.getItem(storageKey)).toBeNull()
   })
 
+  it('freezes committed draft in development against in-place mutation', async () => {
+    const store = createCharacterBuilderStore({ storageKey, scope: standaloneScope })
+
+    await vi.waitFor(() => {
+      expect(store.getState()._hasHydrated).toBe(true)
+    })
+
+    store.getState().commitDraft({
+      ...createEmptyCharacterBuilderDraft(),
+      identity: { name: 'Frozen' },
+    })
+
+    const committed = store.getState().draft
+
+    if (import.meta.env.DEV) {
+      expect(Object.isFrozen(committed)).toBe(true)
+      expect(() => {
+        committed.identity = { name: 'Mutated' }
+      }).toThrow()
+    } else {
+      expect(Object.isFrozen(committed)).toBe(false)
+    }
+  })
+
   it('commitDraft clears pending restore and applies the new draft', async () => {
     const store = getCharacterBuilderStore(storageKey, standaloneScope)
 

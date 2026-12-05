@@ -15,14 +15,14 @@ import { CharacterBuilderPreviewRail } from '../preview-rail'
 const context = createStandaloneBuilderContextFixture()
 const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
 const draft = createEmptyCharacterBuilderDraft()
-const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
+const { preview, resolution } = resolveCharacterBuildPreviewFixture(draft, context)
 
 const defaultArgs = {
   draft,
   context,
   catalogIndex,
   preview,
-  resolvedChoiceSets,
+  resolution,
   currentStepId: 'identity' as const,
   canCreateCharacter: false,
   validationVisibleStepIds: [] as const,
@@ -80,7 +80,7 @@ export const PendingStartingEquipment: Story = {
     catalogIndex: pendingCatalogIndex,
     ...(() => {
       const pending = resolveCharacterBuildPreviewFixture(pendingDraft, pendingContext)
-      return { resolvedChoiceSets: pending.resolvedChoiceSets, preview: pending.preview }
+      return { resolution: pending.resolution, preview: pending.preview }
     })(),
     currentStepId: 'equipment',
   },

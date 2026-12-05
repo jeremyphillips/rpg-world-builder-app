@@ -10,7 +10,7 @@ import {
   DEFAULT_SYSTEM_RULESET_ID,
   DEPENDENT_CHOICE_KINDS,
   formatFieldMessage,
-  resolveAvailableChoices,
+  resolveCharacterBuild,
   type BuilderGraphChange,
   type CharacterBuilderDraft,
   type CharacterBuildContext,
@@ -88,14 +88,14 @@ function renderSpeciesStep({
   draft?: CharacterBuilderDraft
   onGraphChange?: (change: BuilderGraphChange) => void
 }) {
-  const resolvedChoiceSets = resolveAvailableChoices(draft, context)
+  const resolution = resolveCharacterBuild(draft, context)
 
   return render(
     <SpeciesStep
       context={context}
       spellsById={new Map(context.catalog.spells.map((spell) => [spell.id, spell]))}
       draft={draft}
-      resolvedChoiceSets={resolvedChoiceSets}
+      resolution={resolution}
       validationIssues={[]}
       onGraphChange={onGraphChange}
     />,
@@ -112,10 +112,7 @@ function StatefulSpeciesStep({
   onGraphChangeSpy?: (change: BuilderGraphChange) => void
 }) {
   const [draft, setDraft] = useState(initialDraft)
-  const resolvedChoiceSets = useMemo(
-    () => resolveAvailableChoices(draft, context),
-    [context, draft],
-  )
+  const resolution = useMemo(() => resolveCharacterBuild(draft, context), [context, draft])
 
   const onGraphChange = useCallback(
     (change: BuilderGraphChange) => {
@@ -139,7 +136,7 @@ function StatefulSpeciesStep({
       context={context}
       spellsById={new Map(context.catalog.spells.map((spell) => [spell.id, spell]))}
       draft={draft}
-      resolvedChoiceSets={resolvedChoiceSets}
+      resolution={resolution}
       validationIssues={[]}
       onGraphChange={onGraphChange}
     />

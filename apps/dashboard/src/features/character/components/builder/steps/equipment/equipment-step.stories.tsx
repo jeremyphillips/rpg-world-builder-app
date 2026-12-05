@@ -4,7 +4,7 @@ import { fn } from 'storybook/test'
 import {
   buildChoiceSetId,
   createEmptyCharacterBuilderDraft,
-  resolveAvailableChoices,
+  resolveCharacterBuild,
   startingEquipmentChoiceSetId,
 } from '@rpg/contracts'
 
@@ -38,7 +38,7 @@ export const NoClass: Story = {
     <EquipmentStep
       context={context}
       draft={createEmptyCharacterBuilderDraft()}
-      resolvedChoiceSets={[]}
+      resolution={resolveCharacterBuild(createEmptyCharacterBuilderDraft(), context)}
       validationIssues={[]}
       onDraftChange={() => undefined}
       onNavigateToStep={fn()}
@@ -57,7 +57,7 @@ export const BardStartingEquipment: Story = {
       <EquipmentStep
         context={context}
         draft={draft}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={fn()}
@@ -85,7 +85,7 @@ export const GoldShopping: Story = {
       <EquipmentStep
         context={context}
         draft={draft}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={fn()}
@@ -114,7 +114,7 @@ export const MonkLinkedGrantPending: Story = {
       <EquipmentStep
         context={context}
         draft={draft}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={fn()}
@@ -138,7 +138,7 @@ export const MonkLinkedGrantResolved: Story = {
       <EquipmentStep
         context={context}
         draft={draft}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={fn()}
@@ -167,7 +167,7 @@ export const MagicItemGrants: Story = {
       <EquipmentStep
         context={context}
         draft={draft}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         onDraftChange={() => undefined}
         onNavigateToStep={fn()}

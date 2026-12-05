@@ -2,16 +2,16 @@ import {
   assembleCharacterProficiencies,
   assembleClassSpellcasting,
   assembleGrantedSpells,
-  assembleStartingEquipment,
-  resolveMagicItemGrantRequirement,
   characterWealthFromGrant,
   EMPTY_CHARACTER_EQUIPMENT,
   getCharacterBuilderTotalLevel,
   mergeCharacterSpellEntries,
+  resolutionChoiceSets,
   resolveUnresolvedChoiceSetSummaries,
   type CharacterBuildCatalogIndex,
   type CharacterBuilderDraft,
   type CharacterBuildContext,
+  type CharacterBuildResolution,
   type ChoiceSet,
   type XpProgressionBody,
 } from '@rpg/contracts'
@@ -33,14 +33,18 @@ export type ProjectCharacterDraftDetailSourceInput = {
   draft: CharacterBuilderDraft
   context: CharacterBuildContext
   catalogIndex: CharacterBuildCatalogIndex
-  resolvedChoiceSets: readonly ChoiceSet[]
+  resolution: CharacterBuildResolution
   xpProgression: Pick<XpProgressionBody, 'entries'>
+}
+
+function choiceSetsFromResolution(resolution: CharacterBuildResolution): readonly ChoiceSet[] {
+  return resolutionChoiceSets(resolution) ?? []
 }
 
 function resolveDraftEquipment(
   draft: CharacterBuilderDraft,
-  catalogIndex: CharacterBuildCatalogIndex,
   context: CharacterBuildContext,
+  resolution: CharacterBuildResolution,
 ) {
   const rules = context.characterCreationRules
   const isLevelZeroNpc = draft.class.level === 0 && rules.levelZeroNpcs.enabled
@@ -61,11 +65,15 @@ function resolveDraftEquipment(
     }
   }
 
-  return assembleStartingEquipment(draft, catalogIndex, {
-    startingWealth: rules.startingWealth,
-    rulesetId: context.rulesetId,
-    magicItemRequirement: resolveMagicItemGrantRequirement(context.characterKind),
-  })
+  if (resolution.loadout.status === 'ready') {
+    const { equipment, wealth } = resolution.loadout.loadout
+    return { equipment, wealth }
+  }
+
+  return {
+    equipment: EMPTY_CHARACTER_EQUIPMENT,
+    wealth: emptyWealth,
+  }
 }
 
 function resolveDraftSpells(
@@ -94,7 +102,8 @@ function resolveDraftDetailProficiencies(
   args: ProjectCharacterDraftDetailSourceInput,
   characterClass: ReturnType<CharacterBuildCatalogIndex['classes']['get']>,
 ): CharacterDetailSource['proficiencies'] {
-  const { catalogIndex, context, resolvedChoiceSets } = args
+  const { catalogIndex, context, resolution } = args
+  const resolvedChoiceSets = choiceSetsFromResolution(resolution)
 
   if (!characterClass && !draft.species.speciesId) {
     return { skills: [], weapons: [], armor: [], tools: [], languages: [] }
@@ -134,10 +143,11 @@ function buildDetailSourceFromDraft(
   draft: CharacterBuilderDraft,
   args: ProjectCharacterDraftDetailSourceInput,
 ): CharacterDetailSource {
-  const { catalogIndex, context, resolvedChoiceSets } = args
+  const { catalogIndex, context, resolution } = args
+  const resolvedChoiceSets = choiceSetsFromResolution(resolution)
   const classId = draft.class.classId
   const characterClass = classId ? catalogIndex.classes.get(classId) : undefined
-  const { equipment, wealth } = resolveDraftEquipment(draft, catalogIndex, context)
+  const { equipment, wealth } = resolveDraftEquipment(draft, context, resolution)
   const species = resolveDraftDetailSpecies(draft)
 
   return {
@@ -180,7 +190,10 @@ export function projectCharacterDraftDetailSource(args: ProjectCharacterDraftDet
   completeness: CharacterDetailProjectionCompleteness
 } {
   const source = buildDetailSourceFromDraft(args.draft, args)
-  const completeness = assessDraftDetailCompleteness(args.draft, args.resolvedChoiceSets)
+  const completeness = assessDraftDetailCompleteness(
+    args.draft,
+    choiceSetsFromResolution(args.resolution),
+  )
 
   return {
     viewModel: buildCharacterDetailViewModel({
@@ -197,16 +210,14 @@ export function projectCharacterDraftDetailSource(args: ProjectCharacterDraftDet
 }
 
 export function projectCharacterBuilderDraftDetailPreview(
-  draft: CharacterBuilderDraft,
-  context: CharacterBuildContext,
+  resolution: CharacterBuildResolution,
   catalogIndex: CharacterBuildCatalogIndex,
-  resolvedChoiceSets: readonly ChoiceSet[],
 ) {
   return projectCharacterDraftDetailSource({
-    draft,
-    context,
+    draft: resolution.draft,
+    context: resolution.context,
     catalogIndex,
-    resolvedChoiceSets,
+    resolution,
     xpProgression: { entries: [] },
   })
 }

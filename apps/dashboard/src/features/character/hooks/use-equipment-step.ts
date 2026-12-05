@@ -11,12 +11,14 @@ import {
   isStartingGoldOption,
   rebuildPackageSwitchDraftQuantities,
   resolveBuilderStepReadiness,
+  resolutionChoiceSets,
   resolveEquipmentAcquisitionBuilderContext,
   resolveEquipmentStepModel,
   resolveStartingEquipmentOptionSummaries,
   standardStartingWealthTableId,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
+  type CharacterBuildResolution,
   type CharacterClass,
   type ChoiceSet,
   type EquipmentPackageSwitchBlockingReason,
@@ -81,10 +83,11 @@ function resolveGoldOptionFundingFromClass(
 export function useEquipmentStep(args: {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
-  resolvedChoiceSets: readonly ChoiceSet[]
+  resolution: CharacterBuildResolution
   onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
 }) {
-  const { context, draft, resolvedChoiceSets, onDraftChange } = args
+  const { context, draft, resolution, onDraftChange } = args
+  const resolvedChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
   const [pendingSelection, setPendingSelection] = useState<PendingEquipmentSelection | null>(null)
   const [pendingPackageSwitch, setPendingPackageSwitch] =
     useState<PendingEquipmentPackageSwitch | null>(null)
@@ -263,9 +266,18 @@ export function useEquipmentStep(args: {
             characterCreationRules: context.characterCreationRules,
             rulesetId: context.rulesetId,
             budget,
+            resolution,
           })
         : undefined,
-    [budget, catalogIndex, context.characterCreationRules, context.rulesetId, draft, showBudget],
+    [
+      budget,
+      catalogIndex,
+      context.characterCreationRules,
+      context.rulesetId,
+      draft,
+      resolution,
+      showBudget,
+    ],
   )
   const applyEquipmentAction = (
     action: Parameters<typeof applyEquipmentStepAction>[0]['action'],
