@@ -7,6 +7,8 @@ import {
   characterBuilderValidationMessages,
   createEmptyCharacterBuilderDraft,
   formatFieldMessage,
+  resolutionChoiceSets,
+  resolveCharacterBuild,
   resolveCharacterBuilderDraftKey,
   resolveCharacterBuilderDraftScope,
   startingEquipmentChoiceSetId,
@@ -38,6 +40,11 @@ import {
   proficienciesStepAcrobaticsSkill,
   proficienciesStepStealthSkill,
 } from '../../../../lib/proficiencies/proficiencies-step.fixtures'
+import {
+  createSpellsStepContextFixture,
+  spellsStepWizardCantrips,
+  spellsStepWizardClass,
+} from '../../../../lib/spells/spells-step.fixtures'
 import {
   getCharacterBuilderStore,
   resetCharacterBuilderStoreCache,
@@ -105,6 +112,32 @@ function renderRogueProficienciesShell(
   )!.id
 
   return { context, hostProps, store, skillChoiceSetId, seed }
+}
+
+function renderWizardSpellsShell(
+  draftOverrides: Partial<CharacterBuilderDraft> = {},
+  hostOverrides: Parameters<typeof createCharacterBuilderHostProps>[1] = {},
+) {
+  const context = createSpellsStepContextFixture()
+  const draft = {
+    ...createEmptyCharacterBuilderDraft(),
+    class: { classId: spellsStepWizardClass.id, level: 1 as const },
+    ...draftOverrides,
+  }
+  const resolvedChoiceSets = resolutionChoiceSets(resolveCharacterBuild(draft, context)) ?? []
+  const cantripChoiceSetId = resolvedChoiceSets.find(
+    (choiceSet) => choiceSet.choiceType === 'cantrip',
+  )!.id
+  const seed = { ...draft, currentStepId: 'spells' as const }
+  const hostProps = createCharacterBuilderHostProps(context, {
+    context,
+    seed,
+    onSeedApplied: vi.fn(),
+    ...hostOverrides,
+  })
+  const store = getBuilderStoreForContext(context)
+
+  return { context, hostProps, store, cantripChoiceSetId, seed }
 }
 
 describe('CharacterBuilderShell session integration', () => {
@@ -280,6 +313,48 @@ describe('CharacterBuilderShell session integration', () => {
 
     expect(within(skillsSection).getByText('1 / 2 chosen')).toBeInTheDocument()
     expect(within(preview).getByText('Builder incomplete')).toBeInTheDocument()
+  })
+
+  it('commits spell selections through the shell into the builder store', async () => {
+    const user = userEvent.setup()
+    const arcaneBolt = spellsStepWizardCantrips[0]!
+    const { hostProps, store, cantripChoiceSetId } = renderWizardSpellsShell()
+
+    renderShell(<CharacterBuilderShell {...hostProps} />)
+    await screen.findByRole('heading', { name: 'Spells', level: 2 })
+
+    await user.click(screen.getByRole('button', { name: 'Add cantrip' }))
+    const arcaneBoltRow = screen
+      .getByText(arcaneBolt.name)
+      .closest('[data-picker-item-key]') as HTMLElement
+    await user.click(within(arcaneBoltRow).getByRole('button', { name: 'Add' }))
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => {
+      expect(store.getState().draft.choiceSelections[cantripChoiceSetId]).toEqual([arcaneBolt.id])
+    })
+
+    expect(screen.getByRole('button', { name: `Remove ${arcaneBolt.name}` })).toBeInTheDocument()
+  })
+
+  it('commits spell removals through the shell into the builder store', async () => {
+    const user = userEvent.setup()
+    const arcaneBolt = spellsStepWizardCantrips[0]!
+    const { cantripChoiceSetId: seededCantripChoiceSetId } = renderWizardSpellsShell()
+    const { hostProps, store, cantripChoiceSetId } = renderWizardSpellsShell({
+      choiceSelections: {
+        [seededCantripChoiceSetId]: [arcaneBolt.id],
+      },
+    })
+
+    renderShell(<CharacterBuilderShell {...hostProps} />)
+    await screen.findByRole('button', { name: `Remove ${arcaneBolt.name}` })
+
+    await user.click(screen.getByRole('button', { name: `Remove ${arcaneBolt.name}` }))
+
+    await waitFor(() => {
+      expect(store.getState().draft.choiceSelections[cantripChoiceSetId]).toEqual([])
+    })
   })
 
   it('commits equipment gold purchases and removals through the shell into the store', async () => {
