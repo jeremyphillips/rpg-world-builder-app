@@ -17,7 +17,7 @@ const subclassChoiceRow: FeatureRowForm = {
   name: 'Fighter Subclass',
   level: 3,
   description: '',
-  grants: [],
+  grantGroups: [],
   tables: [],
   available: true,
 }

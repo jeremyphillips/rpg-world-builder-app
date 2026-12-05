@@ -1,7 +1,6 @@
 import { createElement } from 'react'
 import type { ArrayResolveFieldsFn } from '@rpg/ui/form'
 import {
-  resolveGrantGroupsFromContent,
   resolveClassFeatureName,
   subclassChoiceFeatureLabel,
   type ClassBodyFeature,
@@ -20,8 +19,7 @@ import {
   formatCharacterLevelSummaryPart,
   joinFormArrayItemSummaryParts,
 } from '../../../../lib/forms/array-item-summary'
-import { GRANT_TYPES, GRANT_TYPE_LABELS } from '../../lib/forms/grants/grant-form-schema'
-import { grantArrayFields } from '../../lib/forms/grants/grant-form-fields'
+import { persistedGrantGroupField } from '../../lib/forms/grants/persisted-grant-fields'
 export {
   createFeatureRowDraftFormSchema,
   createFeatureRowFormSchema,
@@ -30,10 +28,6 @@ export {
   type SubclassFeatureRowForm,
 } from './class-feature-row-form-schema'
 import type { FeatureRowForm, SubclassFeatureRowForm } from './class-feature-row-form-schema'
-import {
-  grantGroupsToFormRows,
-  formRowsToGrantGroups,
-} from '../../lib/forms/grants/grant-form-values'
 import { applyStableIdsForUpdate } from '../../lib/forms/registry/content-form-key-helpers'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import type { MasterDetailItemFieldSections } from '../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
@@ -61,14 +55,17 @@ export function featureItemEyebrow(
 }
 
 export function formatFeatureRowSummary(
-  row: Pick<FeatureRowForm, 'name' | 'level' | 'grants'>,
+  row: Pick<FeatureRowForm, 'name' | 'level' | 'grantGroups'>,
 ): string {
   const parts: string[] = []
 
   const levelPart = formatCharacterLevelSummaryPart(row.level)
   if (levelPart) parts.push(levelPart)
 
-  appendGrantCountSummaryPart(parts, row.grants?.length ?? 0)
+  appendGrantCountSummaryPart(
+    parts,
+    row.grantGroups?.reduce((count, group) => count + group.grants.length, 0) ?? 0,
+  )
 
   return joinFormArrayItemSummaryParts(parts)
 }
@@ -113,9 +110,7 @@ function featureLevelAndNameRow(ctx: ContentFormCtx, options?: FeatureFieldOptio
 }
 
 function customFeatureGrantFields(ctx: ContentFormCtx): FormItem[] {
-  return grantArrayFields(GRANT_TYPES, GRANT_TYPE_LABELS, ctx, {
-    inheritUnlockFromParentField: 'level',
-  })
+  return [persistedGrantGroupField(ctx)]
 }
 
 function classFeatureCustomFieldSections(
@@ -311,10 +306,7 @@ function optionalRichTextField(value: string | undefined): string | undefined {
 }
 
 export function featureToFormRow(feature: ClassFeature | ClassBodyFeature): FeatureRowForm {
-  const grants =
-    feature.kind === 'custom'
-      ? grantGroupsToFormRows(resolveGrantGroupsFromContent(feature, { level: feature.level }))
-      : []
+  const grantGroups = feature.kind === 'custom' ? (feature.grantGroups ?? []) : []
   const available = 'available' in feature && feature.available === false ? false : true
   const tables = feature.kind === 'custom' && feature.tables?.length ? [...feature.tables] : []
 
@@ -326,7 +318,7 @@ export function featureToFormRow(feature: ClassFeature | ClassBodyFeature): Feat
     description:
       feature.kind === 'custom' || feature.kind === 'asi' ? feature.description : undefined,
     level: feature.level,
-    grants,
+    grantGroups,
     tables,
     available,
   }
@@ -375,7 +367,7 @@ function spellcastingFeatureFromFormRow(row: FeatureRowForm & { id: string }): C
 
 function customFeatureFromFormRow(
   row: FeatureRowForm & { id: string },
-  grantGroups: ReturnType<typeof formRowsToGrantGroups>,
+  grantGroups: FeatureRowForm['grantGroups'],
 ): ClassBodyFeature {
   const tables = row.tables?.length ? row.tables : undefined
 
@@ -398,7 +390,7 @@ export function featureFromFormRow(
   if (!row.kind) {
     throw new Error('Class feature row is missing kind')
   }
-  const grantGroups = formRowsToGrantGroups(row.grants, { level: row.level })
+  const grantGroups = row.grantGroups
   const kind = row.kind
 
   switch (kind) {
@@ -421,7 +413,7 @@ export function featureFromFormRow(
 export function subclassFeatureFromFormRow(
   row: SubclassFeatureRowForm & { id: string },
 ): ClassFeature {
-  const grantGroups = formRowsToGrantGroups(row.grants, { level: row.level })
+  const grantGroups = row.grantGroups
   return {
     kind: 'custom',
     id: row.id,

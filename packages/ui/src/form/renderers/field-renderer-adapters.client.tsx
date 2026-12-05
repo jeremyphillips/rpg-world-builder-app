@@ -82,8 +82,13 @@ function ChipsFieldCardinalityAdapter({
   config: ChipsFieldConfig
 }) {
   const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
-  const emptyValue = fieldDefaultValue(config) as string | string[]
-  const choiceField = useChoiceFieldCardinalityBinding(config.multiple, field, emptyValue)
+  const emptyValue = fieldDefaultValue(config) as string | string[] | undefined
+  const choiceField = useChoiceFieldCardinalityBinding(
+    config.multiple,
+    field,
+    emptyValue,
+    config.omitImplicitDefault,
+  )
   return (
     <ChipsField
       {...shellFor({ config, field, ...args }, validation, bothSizes)}

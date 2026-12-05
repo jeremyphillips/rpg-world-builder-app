@@ -2,7 +2,7 @@ import { loadSeedSubclasses } from '@rpg/catalog/classes'
 import { type Agent } from 'supertest'
 import { describe, expect, it } from 'vitest'
 
-import { SUBCLASS_TARGET_OVERLAY_UNRESOLVED_ISSUE_CODE } from '@rpg/contracts'
+import { createGrantRowId, SUBCLASS_TARGET_OVERLAY_UNRESOLVED_ISSUE_CODE } from '@rpg/contracts'
 
 import { CSRF_HEADER } from '../../../lib/cookies'
 import { createTestCampaign, registerAndLoginTestUser } from '../../../test/auth-agent'
@@ -27,6 +27,42 @@ const minimalSubclassInput = {
 }
 
 describe('subclass write routes', () => {
+  it('retains a subclass language choice at its authored unlock after an unrelated patch', async () => {
+    const { agent, csrfToken } = await registerAndLogin()
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const route = `/api/campaigns/${campaignId}/content/classes/${FIGHTER_CLASS_ID}/subclasses`
+    const grantGroups = [
+      {
+        unlock: { level: 3 },
+        grants: [
+          { id: createGrantRowId(), kind: 'languageChoice', choose: 1, categories: ['standard'] },
+        ],
+      },
+    ]
+    const created = await agent
+      .post(route)
+      .set(CSRF_HEADER, csrfToken)
+      .send({
+        ...minimalSubclassInput,
+        features: [{ ...minimalSubclassInput.features[0], grantGroups }],
+      })
+      .expect(201)
+    const subclass = created.body.subclasses
+    expect(subclass.features[0]).toMatchObject({ grantGroups })
+    await agent
+      .patch(`${route}/${subclass.id}`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({
+        tagline: 'Edited tagline',
+      })
+      .expect(200)
+    const listing = await agent.get(route).expect(200)
+    const reloaded = listing.body.subclasses.find(
+      (record: { id: string }) => record.id === subclass.id,
+    )
+    expect(reloaded?.features).toEqual(subclass.features)
+  })
+
   it('creates homebrew subclass, patches system subclass, toggles availability, and clears via reload', async () => {
     const { agent, csrfToken } = await registerAndLogin()
     const campaignId = await createTestCampaign(agent, csrfToken)

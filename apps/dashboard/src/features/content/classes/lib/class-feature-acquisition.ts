@@ -51,7 +51,9 @@ export function buildClassFeatureAcquisition({
       if (!isClassFeatureKind(itemId) || !featureRowShowsInAddMenu(itemId)) return
       const kind = itemId
       if (kind === 'custom') {
-        onAddRows([{ name: '', level: 1, grants: [], tables: [], available: true, kind: 'custom' }])
+        onAddRows([
+          { name: '', level: 1, grantGroups: [], tables: [], available: true, kind: 'custom' },
+        ])
         return
       }
       if (kind === 'asi') {

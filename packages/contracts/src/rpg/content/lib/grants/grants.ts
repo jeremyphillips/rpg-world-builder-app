@@ -61,8 +61,7 @@ import {
   creatureRollAdjustmentSchema,
   creatureSaveOutcomeOverrideSchema,
 } from '../../creature/traits/effects'
-import { refineTemplateTraitIdentityFields } from '../../creature/traits/trait-identity-refinements'
-import { refineCreatureTraitTemplate } from '../../creature/traits/validate'
+import { refineContentTemplateTrait } from '../../creature/traits/trait-identity-refinements'
 
 // ---------------------------------------------------------------------------
 // Content grants — shared mechanical payload for species traits, class features,
@@ -815,8 +814,7 @@ export const contentTraitSchema = z
       refineContentTraitSave(trait, ctx, { host: 'species' })
     }
     if (trait.kind === 'template') {
-      refineCreatureTraitTemplate(trait, ctx)
-      refineTemplateTraitIdentityFields(trait, ctx, [])
+      refineContentTemplateTrait(trait, ctx)
     }
   })
 

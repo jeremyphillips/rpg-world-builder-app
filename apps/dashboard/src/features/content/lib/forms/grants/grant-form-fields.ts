@@ -86,7 +86,7 @@ import {
   type GrantRowHeaderContext,
   type GrantRowValues,
 } from './grant-row-presentation.lib'
-import { readFeatChoiceFromDraft } from './grant-form-values'
+import { readFeatChoiceFromDraft } from './grant-form-schema'
 import {
   formatGrantUnlockLevelLabel,
   GRANT_DEFAULT_UNLOCK_LABEL,

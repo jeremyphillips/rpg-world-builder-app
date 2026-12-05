@@ -97,6 +97,37 @@ function Host({
 }
 
 describe('MonsterTraitsEditor', () => {
+  it('preserves authored grant groups through a mounted custom trait save', async () => {
+    const user = userEvent.setup()
+    const seed = getMonsterBySlug('srd-cc-5.2.1', 'kobold-warrior')
+    const values = monsterToFormValues(seed)
+    const grantGroups = [
+      {
+        grants: [{ id: 'common-language', kind: 'languages' as const, languageIds: ['common'] }],
+      },
+    ]
+    values.traits = [
+      {
+        id: 'custom-trait',
+        kind: 'custom',
+        name: 'Common speech',
+        description: '<p>Speaks Common.</p>',
+        grantGroups,
+      },
+    ]
+    const onSubmit = vi.fn((form: MonsterFormValues) =>
+      buildMonsterInput(form, { entity: seed }, 'draft'),
+    )
+    render(<Host values={values} onSubmit={onSubmit} />)
+    expect(screen.getByText('Grant groups')).toBeInTheDocument()
+    await user.type(screen.getByRole('textbox', { name: 'Monster name' }), ' edited')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+    expect(onSubmit.mock.results[0]?.value).toMatchObject({
+      traits: [{ id: 'custom-trait', kind: 'custom', grantGroups }],
+    })
+  })
+
   it('navigates mounted system rows and serializes only the intended name and homebrew removal', async () => {
     const user = userEvent.setup()
     const seed = getMonsterBySlug('srd-cc-5.2.1', 'kobold-warrior')

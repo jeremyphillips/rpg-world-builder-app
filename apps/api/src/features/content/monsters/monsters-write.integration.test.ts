@@ -3,8 +3,13 @@ import {
   FORM_RESTRICTION_EMPTY_MESSAGE,
   FORM_RESTRICTION_REQUIRES_FORMS_MESSAGE,
   isApiValidationDetails,
+  createGrantRowId,
+  createMonsterInputSchema,
+  monsterSchema,
+  stripContentProvenanceForPatch,
 } from '@rpg/contracts'
 
+import { getMonsterBySlug } from '@rpg/catalog/monsters'
 import { loadSeedSpells } from '@rpg/catalog/spells'
 
 import { makeTestCampaign } from '../../../test/fixtures/campaigns'
@@ -17,6 +22,7 @@ import {
 } from '../content.service'
 import { promoteContentToPublished } from '../lib/content-status.service'
 import { createHomebrewContent, updateContentEntity } from '../lib/content-write.service'
+import { contentEntityBody } from '../lib/resolve-system-overlay.lib'
 import { locationWriteConfig } from '../locations/locations.config'
 import { organizationWriteConfig } from '../organizations/organizations.config'
 import { speciesWriteConfig } from '../species/species.config'
@@ -32,6 +38,60 @@ useIntegrationDb()
 const FIGHTER_CLASS_ID = 'srd-cc-5.2.1:fighter'
 
 describe('monster write validation', () => {
+  it('rejects an invalid Hell Hound save family or variant at the authored key', async () => {
+    const campaign = await makeTestCampaign()
+    const hellHound = getMonsterBySlug('srd-cc-5.2.1', 'hell-hound')
+    const saveIndex = hellHound.actions.findIndex((row) => row.kind === 'save')
+    expect(saveIndex).toBeGreaterThanOrEqual(0)
+
+    for (const [key, value] of [
+      ['familyId', 'natural-attack'],
+      ['familyId', 'missing-family'],
+      ['recognizedPresetId', 'constrict'],
+    ] as const) {
+      const actions = hellHound.actions.map((row, index) =>
+        index === saveIndex ? { ...row, [key]: value } : row,
+      )
+      const candidate = { ...hellHound, actions }
+      const issue = expect.objectContaining({ path: ['actions', saveIndex, key] })
+      for (const schema of [createMonsterInputSchema, monsterSchema]) {
+        expect(schema.safeParse(candidate).error?.issues).toEqual(expect.arrayContaining([issue]))
+      }
+      await expect(
+        createHomebrewContent(monstersWriteConfig, campaign.id, {
+          ...stripContentProvenanceForPatch(contentEntityBody(candidate), 'monsters'),
+          name: 'Malformed Fire Breath',
+        }),
+      ).rejects.toMatchObject({ issues: expect.arrayContaining([issue]) })
+    }
+  })
+
+  it('preserves a custom trait grant through an unrelated monster patch and catalog read', async () => {
+    const campaign = await makeTestCampaign()
+    const grantGroups = [
+      { grants: [{ id: createGrantRowId(), kind: 'languages', languageIds: ['common'] }] },
+    ]
+    const created = await createHomebrewContent(monstersWriteConfig, campaign.id, {
+      ...minimalHomebrewMonsterInput,
+      name: 'Monster Grant Round Trip',
+      traits: [
+        {
+          kind: 'custom',
+          id: 'trait-one',
+          name: 'Common Speech',
+          description: '<p>Speaks Common.</p>',
+          grantGroups,
+        },
+      ],
+    })
+    expect(created.traits[0]).toMatchObject({ grantGroups })
+    await updateContentEntity(monstersWriteConfig, campaign.id, created.id, {
+      name: 'Renamed Monster Grant Round Trip',
+    })
+    const catalog = await resolveCatalogForCampaign(monstersWriteConfig.readConfig, campaign.id)
+    expect(catalog.find((monster) => monster.id === created.id)?.traits).toEqual(created.traits)
+  })
+
   it('rejects a draft that owns two body armors', async () => {
     const campaign = await makeTestCampaign()
     const chainId = 'srd-cc-5.2.1:chain-shirt'

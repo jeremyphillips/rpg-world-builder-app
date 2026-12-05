@@ -15,7 +15,7 @@ const ROW_SCOPE_PREFIX = ''
 
 export function traitSaveAuthoringFields(
   ctx: ContentFormCtx,
-  input?: { previewContext?: AbilityPreviewContextAdapter },
+  input?: { previewContext?: AbilityPreviewContextAdapter; includeName?: boolean },
 ): FormItem[] {
   const descriptor = requireSaveMechanicalDescriptor({
     namespace: 'creature-trait',
@@ -25,12 +25,16 @@ export function traitSaveAuthoringFields(
   const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(ROW_SCOPE_PREFIX, path)
 
   return [
-    {
-      type: 'text',
-      name: 'name',
-      label: 'Name',
-      required: true,
-    },
+    ...(input?.includeName === false
+      ? []
+      : [
+          {
+            type: 'text' as const,
+            name: 'name',
+            label: 'Name',
+            required: true,
+          },
+        ]),
     {
       kind: 'group',
       heading: { label: SAVING_THROW_SECTION_LEGEND },

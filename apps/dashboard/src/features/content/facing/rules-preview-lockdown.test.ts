@@ -73,7 +73,7 @@ describe('rules preview lockdown', () => {
         kind: 'custom',
         name: 'Notes',
         description: '<p>Freeform</p>',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       } as never),
@@ -86,7 +86,7 @@ describe('rules preview lockdown', () => {
       kind: 'custom' as const,
       name: 'Notes',
       description: '<p>Freeform</p>',
-      grants: [],
+      grantGroups: [],
       overrideDisplay: false,
       available: true,
     }

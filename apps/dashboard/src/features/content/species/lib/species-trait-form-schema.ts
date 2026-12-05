@@ -6,13 +6,10 @@ import {
   defineMessage,
   fieldValidationMessages,
   isGrantGroupsEligible,
+  type GrantGroups,
 } from '@rpg/contracts'
 
-import { grantRowFormSchema } from '../../lib/forms/grants/grant-form-schema'
-import {
-  formRowToContentGrant,
-  formRowsToGrantGroups,
-} from '../../lib/forms/grants/grant-form-values'
+import { persistedGrantGroupsFormSchema } from '../../lib/forms/grants/persisted-grant-form-schema'
 
 /** Species trait row validation messages (tier 3 form overrides). */
 export const speciesTraitValidationMessages = {
@@ -51,7 +48,7 @@ function traitRowObjectSchema<Kind extends z.ZodType>(kindSchema: Kind) {
       })
       .optional(),
     resolution: z.record(z.string(), z.unknown()).optional(),
-    grants: z.array(grantRowFormSchema),
+    grantGroups: persistedGrantGroupsFormSchema,
   })
 }
 
@@ -64,7 +61,7 @@ export function refinePublishedTraitRow(
       uses?: number | { normal: number; inLair?: number }
       range?: number
     }
-    grants: z.infer<typeof grantRowFormSchema>[]
+    grantGroups: GrantGroups
   },
   ctx: z.RefinementCtx,
 ): void {
@@ -79,19 +76,10 @@ export function refinePublishedTraitRow(
       addCustomRefinementIssue(ctx, issue.message, issue.path.slice(1))
     }
   }
-  if (row.kind === 'grant') {
-    if (row.grants.length === 0) {
-      addCustomRefinementIssue(ctx, speciesTraitValidationMessages.grantRowRequired(), ['grants'])
-      return
-    }
-
-    const grantGroups = formRowsToGrantGroups(row.grants)
-    if (!isGrantGroupsEligible(grantGroups)) {
-      const hasCompleteGrantRow = row.grants.some((grantRow) => formRowToContentGrant(grantRow))
-      if (!hasCompleteGrantRow) return
-
-      addCustomRefinementIssue(ctx, speciesTraitValidationMessages.grantRowRequired(), ['grants'])
-    }
+  if (row.kind === 'grant' && !isGrantGroupsEligible(row.grantGroups)) {
+    addCustomRefinementIssue(ctx, speciesTraitValidationMessages.grantRowRequired(), [
+      'grantGroups',
+    ])
   }
 }
 
@@ -110,7 +98,7 @@ const heritageCampaignAccessFormSchema = z.object({
 })
 
 export function heritageOptionRowObjectSchema() {
-  return traitRowObjectSchema(z.literal('custom').default('custom')).extend({
+  return traitRowObjectSchema(contentTraitKindSchema.exclude(['save']).default('custom')).extend({
     campaignAccess: heritageCampaignAccessFormSchema.default(
       heritageCampaignAccessFormSchema.parse({}),
     ),

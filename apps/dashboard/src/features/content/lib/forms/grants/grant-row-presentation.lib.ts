@@ -53,7 +53,7 @@ import {
   weaponProficiencyGrantSummary,
 } from './proficiency/proficiency-grant-form-values'
 import { GRANT_TYPE_LABELS, type GrantType } from './grant-form-schema'
-import { readFeatChoiceFromDraft } from './grant-form-values'
+import { readFeatChoiceFromDraft } from './grant-form-schema'
 
 export const GRANT_TYPE_MISSING_PRIMARY = 'Grant type missing'
 import type { EquipmentGrantItemForm } from './equipment/equipment-grant-form-fields'

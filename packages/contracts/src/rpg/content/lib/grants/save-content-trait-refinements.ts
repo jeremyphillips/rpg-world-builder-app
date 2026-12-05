@@ -25,12 +25,17 @@ function dcSourceReferenceKind(value: unknown): string | undefined {
   return typeof reference.kind === 'string' ? reference.kind : undefined
 }
 
-function refineSpeciesSaveTraitDcSource(trait: SaveTraitLike, ctx: z.RefinementCtx): void {
+function refineSpeciesSaveTraitDcSource(
+  trait: SaveTraitLike,
+  ctx: z.RefinementCtx,
+  pathPrefix: (string | number)[],
+): void {
   const method = trait.resolution.method
   if (method.kind !== 'saving-throw') return
   const referenceKind = dcSourceReferenceKind(method.dcSource)
   if (referenceKind === 'shared' || referenceKind === 'caster') {
     addCustomRefinementIssue(ctx, SPECIES_SAVE_DC_REFERENCE_MESSAGE, [
+      ...pathPrefix,
       'resolution',
       'method',
       'dcSource',
@@ -57,22 +62,6 @@ export function refineContentTraitSave(
     [...pathPrefix, 'resolution'],
   )
   if (input.host === 'species') {
-    refineSpeciesSaveTraitDcSource(trait, ctx)
+    refineSpeciesSaveTraitDcSource(trait, ctx, pathPrefix)
   }
-}
-
-export function refineHeritageOptionsRejectSave(
-  options: ReadonlyArray<{ kind?: string }>,
-  ctx: z.RefinementCtx,
-  pathPrefix: (string | number)[],
-): void {
-  options.forEach((option, index) => {
-    if (option.kind === 'save') {
-      addCustomRefinementIssue(ctx, HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE, [
-        ...pathPrefix,
-        index,
-        'kind',
-      ])
-    }
-  })
 }

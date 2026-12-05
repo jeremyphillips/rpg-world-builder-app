@@ -128,6 +128,12 @@ skip the first observation, so they do not match. A replacement has to match
 create, load, toggle, clear, standard-max change, reset, dirty state, and
 `null` versus object serialization.
 
+`grantActions` is an array item utility for persisted grant groups. A move
+updates the source and target groups together and removes an emptied source
+group. Duplicate allocates a new grant ID. Both actions use the array context
+and the shared dropdown, with regular group and grant fields owned by the
+schema form.
+
 `_grantTypePersist`, `_effectId`, and
 `_organizationMembershipTitlesRegistration` keep values registered while the
 visible control is absent. `valueSyncs` and `optionalDisclosure` do not.

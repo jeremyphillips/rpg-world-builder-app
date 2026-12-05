@@ -537,13 +537,9 @@ describe('classFeatureSchema — grantGroups superRefine', () => {
     ).toBe(true)
   })
 
-  it('rejects a grant group whose unlock level equals the feature level', () => {
-    expect(
-      classFeatureSchema.safeParse({
-        ...baseFeature,
-        grantGroups: [{ unlock: { level: 3 }, grants: [spellGrant] }],
-      }).success,
-    ).toBe(false)
+  it('retains an explicit unlock equal to the feature level', () => {
+    const grantGroups = [{ unlock: { level: baseFeature.level }, grants: [spellGrant] }]
+    expect(classFeatureSchema.parse({ ...baseFeature, grantGroups })).toMatchObject({ grantGroups })
   })
 
   it('rejects a grant group whose unlock level is below the feature level', () => {
