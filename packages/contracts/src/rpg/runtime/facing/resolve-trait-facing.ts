@@ -14,15 +14,14 @@ import { resolveGrantTraitDisplayName } from '../../content/lib/grants/resolve-g
 import { FacingDocument } from './facing-document'
 import type { FacingBlock, FacingResolution } from './facing-document'
 import type { HeadingNotation } from './heading-notation'
+import type { ContentGrant, GrantGroups } from '../../content/lib/grants/grants'
 import type {
-  ContentGrant,
   ContentTrait,
   CustomContentTrait,
   GrantContentTrait,
-  GrantGroups,
   SaveContentTrait,
   TemplateContentTrait,
-} from '../../content/lib/grants/grants'
+} from '../../content/creature/traits/assignment/schema'
 import { savingThrowResolutionSchema } from '../../content/lib/resolution/envelope/schema'
 import { formatSaveContentTraitRulesText } from '../creature/stat-block-text/format-save-content-trait'
 import type { TraitRulesVoice } from '../../content/creature/traits/trait-rules-voice'

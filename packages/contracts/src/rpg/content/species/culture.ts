@@ -8,7 +8,7 @@ import { personalNameComponentSchema } from '../../vocab/personal-name-component
 import type { PersonalNameComponent } from '../../vocab/personal-name-component'
 import type { LanguageId } from '../../vocab/language'
 import { vocabularyOptionIdSchema } from '../../vocab/vocabulary'
-import type { ContentTrait } from '../lib/grants'
+import type { ContentTrait } from '../creature/traits/assignment/schema'
 import { formatSlugAsLabel } from '../../primitives/format-slug'
 
 // ---------------------------------------------------------------------------

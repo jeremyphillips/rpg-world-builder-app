@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import '../../../mechanical-definition-registrations'
-import { CREATURE_TRAIT_TEMPLATE_IDS } from '../../traits/templates'
-import { CREATURE_TRAIT_VOCABULARY_IDS } from '../../../../vocab/creature/trait-vocabulary'
-import { SENSES_ACQUISITION_NAVIGATION_GROUP } from '../../traits/senses-navigation-group'
+import { CREATURE_TRAIT_TEMPLATE_IDS } from '../../../../creature/traits/templates'
+import { CREATURE_TRAIT_VOCABULARY_IDS } from '../../../../../vocab/creature/trait-vocabulary'
+import { SENSES_ACQUISITION_NAVIGATION_GROUP } from '../../../../creature/traits/senses-navigation-group'
 import { assertCreatureTraitAcquisitionCatalogInvariants } from '../creature-trait-acquisition-catalog-invariants'
 import {
   listRegisteredDefinitions,
   listPresetFamilies,
-} from '../../../preset-family/mechanical-definition-registry'
+} from '../../../../preset-family/mechanical-definition-registry'
 
 const TEMPLATE_OVERLAP_VOCABULARY_IDS = [
   'magic-resistance',

@@ -5,6 +5,7 @@ import {
   getMonsterActionKindLabel,
   listDirectSpellCastingSources,
   type ResolvedSpellCastingSource,
+  type MonsterLegendaryActionDraft,
   type SpellCastingSections,
 } from '@rpg/contracts'
 
@@ -138,47 +139,49 @@ export function legendaryActionAcquisitionItems(
   return items
 }
 
+type LegendaryOffer<K extends MonsterLegendaryActionDraft['kind']> = (
+  id: string,
+  values: MonsterFormValues,
+) => Extract<MonsterLegendaryActionDraft, { kind: K }>
+
+const LEGENDARY_OFFERS = {
+  reference: (id, values) => {
+    const targets = legendaryReferenceTargets(values)
+    return {
+      id,
+      kind: 'action-reference',
+      actionIds: targets.length === 1 && targets[0] ? [targets[0].id] : [],
+    }
+  },
+  spellcasting: (id, values) => {
+    const sources = legendarySpellcastingSources(values)
+    return {
+      id,
+      kind: 'spell',
+      name: LEGENDARY_SPELLCASTING_DEFAULT_NAME,
+      spellInvocation: 'use-entry',
+      spells: [{ spellId: undefined }],
+      ...(sources.length === 1 && sources[0]
+        ? { castingAbility: { kind: 'shared' as const, entryId: sources[0].id } }
+        : {}),
+    }
+  },
+  'cast-spell': (_id, values) => ({
+    ...createSpellActionDraft('legendaryActions', values, 'standalone'),
+    name: LEGENDARY_CAST_SPELL_DEFAULT_NAME,
+    spells: [{ spellId: undefined }],
+  }),
+} satisfies {
+  reference: LegendaryOffer<'action-reference'>
+  spellcasting: LegendaryOffer<'spell'>
+  'cast-spell': LegendaryOffer<'spell'>
+}
+
 export function createLegendaryActionDraft(
   category: LegendaryAcquisitionCategory,
   values: MonsterFormValues,
-): MonsterActionDraftRow {
-  const id = createMonsterRowId()
-  switch (category) {
-    case 'reference': {
-      const targets = legendaryReferenceTargets(values)
-      return {
-        id,
-        kind: 'action-reference',
-        actionIds: targets.length === 1 && targets[0] ? [targets[0].id] : [],
-      }
-    }
-    case 'spellcasting': {
-      const sources = legendarySpellcastingSources(values)
-      return {
-        id,
-        kind: 'spell',
-        name: LEGENDARY_SPELLCASTING_DEFAULT_NAME,
-        spellInvocation: 'use-entry',
-        spells: [{ spellId: undefined }],
-        ...(sources.length === 1 && sources[0]
-          ? { castingAbility: { kind: 'shared' as const, entryId: sources[0].id } }
-          : {}),
-      }
-    }
-    case 'cast-spell': {
-      const cast = createSpellActionDraft('legendaryActions', values, 'standalone')
-      if (cast.kind !== 'spell') return cast
-      return {
-        ...cast,
-        name: LEGENDARY_CAST_SPELL_DEFAULT_NAME,
-        spells: [{ spellId: undefined }],
-      }
-    }
-    default: {
-      const unreachable: never = category
-      throw new Error(`Unknown legendary acquisition category: ${unreachable}`)
-    }
-  }
+): MonsterLegendaryActionDraft {
+  return LEGENDARY_OFFERS[category](createMonsterRowId(), values)
 }
 
 /** Spells on the selected Spellcasting action, labeled with that action's cast level. */

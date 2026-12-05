@@ -79,8 +79,22 @@ describe('projectCreatureTraitAcquisition', () => {
       expect(family.children[0]?.label).toBe(CUSTOM_CONFIGURATION_LABEL)
       expect(family.children.map((child) => child.id)).toEqual(
         expect.arrayContaining([
-          familyAcquisitionItemId('light-sensitivity', 'generic'),
-          familyAcquisitionItemId('light-sensitivity', { presetId: 'sunlight-sensitivity' }),
+          familyAcquisitionItemId(
+            {
+              namespace: 'creature-trait',
+              definitionId: 'light-sensitivity',
+              familyId: 'light-sensitivity',
+            },
+            'generic',
+          ),
+          familyAcquisitionItemId(
+            {
+              namespace: 'creature-trait',
+              definitionId: 'light-sensitivity',
+              familyId: 'light-sensitivity',
+            },
+            { presetId: 'sunlight-sensitivity' },
+          ),
         ]),
       )
     }
@@ -257,15 +271,39 @@ describe('projectCreatureTraitAcquisition', () => {
     expect(family.availability.status).toBe('available')
     const fire = family.children.find(
       (child) =>
-        child.id === familyAcquisitionItemId('damage-absorption', { presetId: 'fire-absorption' }),
+        child.id ===
+        familyAcquisitionItemId(
+          {
+            namespace: 'creature-trait',
+            definitionId: 'damage-absorption',
+            familyId: 'damage-absorption',
+          },
+          { presetId: 'fire-absorption' },
+        ),
     )
     const generic = family.children.find(
-      (child) => child.id === familyAcquisitionItemId('damage-absorption', 'generic'),
+      (child) =>
+        child.id ===
+        familyAcquisitionItemId(
+          {
+            namespace: 'creature-trait',
+            definitionId: 'damage-absorption',
+            familyId: 'damage-absorption',
+          },
+          'generic',
+        ),
     )
     const lightning = family.children.find(
       (child) =>
         child.id ===
-        familyAcquisitionItemId('damage-absorption', { presetId: 'lightning-absorption' }),
+        familyAcquisitionItemId(
+          {
+            namespace: 'creature-trait',
+            definitionId: 'damage-absorption',
+            familyId: 'damage-absorption',
+          },
+          { presetId: 'lightning-absorption' },
+        ),
     )
     expect(fire?.availability.status).toBe('unavailable')
     expect(generic?.availability.status).toBe('available')

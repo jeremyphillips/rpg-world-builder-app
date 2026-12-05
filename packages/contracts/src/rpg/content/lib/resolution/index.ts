@@ -141,10 +141,7 @@ export {
   resolutionTargetRequirementValidationMessages,
   type ResolutionTargetRequirement,
 } from './requirements/target-requirements'
-export {
-  coerceRegisteredFixedAreaSaveResolution,
-  isFixedAreaSaveFamily,
-} from './envelope-save/fixed-area-save-family'
+export { isMonsterFixedAreaSaveFamily } from './envelope-save/fixed-area-save-family'
 export {
   inactiveMonsterSaveResolutionClearPaths,
   inactiveMonsterSaveResolutionFields,
@@ -155,19 +152,15 @@ export {
 export {
   CREATURE_AUTHORING_DC_MODES,
   getSaveMechanicalDescriptor,
-  requireSaveMechanicalDescriptor,
   type SaveMechanicalDescriptor,
   type SaveMechanicalEffectsCapability,
   type SaveMechanicalPresentation,
   type SaveMechanicalTargeting,
 } from './envelope-save/save-mechanical-descriptor'
-export { refineSaveHostConstraints } from './envelope-save/save-host-constraints'
 export {
-  SaveTargetingBinding,
+  type SaveTargetingBinding,
   deathBurstResolutionTargetingBinding,
-  envelopeSaveTargetingBinding,
   monsterSaveTargetingBinding,
-  resolveEnvelopeSaveTargetingBinding,
 } from './envelope-save/save-targeting-binding'
 export {
   formatEffectResolutionSummary,

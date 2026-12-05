@@ -8,8 +8,6 @@ import { getPresetFamily } from '../../../../content/preset-family/mechanical-de
 import type { BreathPresetId } from '../../../../content/monster/action/presets/save-breath-initialization'
 import { BREATH_PRESET_IDS } from '../../../../content/monster/action/presets/save-breath-initialization'
 
-import '../../../../content/mechanical-definition-registrations'
-
 const BREATH_FACING_SCORES = {
   str: 10,
   dex: 10,

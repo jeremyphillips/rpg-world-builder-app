@@ -160,7 +160,7 @@ describe('toAcquisitionDropdownItem', () => {
   it('maps externalLabel for generic rows shown outside their family', () => {
     expect(
       toAcquisitionDropdownItem({
-        id: 'family:light-sensitivity:generic',
+        id: 'family:creature-trait:light-sensitivity:light-sensitivity:generic',
         label: 'Custom configuration',
         externalLabel: 'Light Sensitivity',
         description: { status: 'ready', text: 'Configure exposure.' },

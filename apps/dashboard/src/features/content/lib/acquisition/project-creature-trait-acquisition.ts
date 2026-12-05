@@ -7,12 +7,14 @@ import {
   getCreatureTraitSearchTerms,
   getCreatureTraitTemplate,
   getCreatureTraitVocabularyEntry,
-  getRegisteredPresetFamilyHandle,
-  getRegisteredPresetFamilyRegistration,
+  getPresetFamilyOffer,
+  getPresetFamily,
   listCreatureTraitTemplatesForRuleset,
   listRegisteredDefinitions,
   SENSES_ACQUISITION_NAVIGATION_GROUP,
   type CreatureTraitVocabularyId,
+  type ContentTrait,
+  type MonsterTrait,
 } from '@rpg/contracts'
 
 import type { LabelDescriptionActiveVocabulary } from '@/features/vocabulary'
@@ -114,7 +116,7 @@ function damageTypeIdsOnMonster(
 }
 
 function damageAbsorptionPresetDamageType(presetId: string): string | undefined {
-  const registration = getRegisteredPresetFamilyRegistration('damage-absorption')
+  const registration = getPresetFamily('creature-trait', 'damage-absorption', 'damage-absorption')
   if (!registration) return undefined
   const preset = registration.presets.find((row) => row.id === presetId)
   if (!preset) return undefined
@@ -194,7 +196,7 @@ function buildTemplateFamilyMenuOption(input: {
   traits: readonly CreatureTraitAcquisitionExistingRow[]
   sharedTemplateAvailability: AcquisitionOption['availability']
 }): AcquisitionMenuOption | undefined {
-  const family = getRegisteredPresetFamilyHandle(input.familyId)
+  const family = getPresetFamilyOffer('creature-trait', input.familyId, input.familyId)
   if (!family) return undefined
   const zeroPreset = buildPresetFamilyZeroPresetLeaf({
     family,
@@ -273,7 +275,7 @@ function projectSpeciesTemplates(
       occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
     })
 
-    if (getRegisteredPresetFamilyRegistration(templateId)) {
+    if (getPresetFamily('creature-trait', templateId, templateId)) {
       const familyOption = buildTemplateFamilyMenuOption({
         familyId: templateId,
         groupId: TEMPLATES_GROUP_ID,
@@ -313,7 +315,7 @@ function projectMonsterTemplates(
       occurrence: occurrenceMessage ? { message: occurrenceMessage } : undefined,
     })
 
-    if (getRegisteredPresetFamilyRegistration(templateId)) {
+    if (getPresetFamily('creature-trait', templateId, templateId)) {
       const familyOption = buildTemplateFamilyMenuOption({
         familyId: templateId,
         groupId: TEMPLATES_GROUP_ID,
@@ -352,7 +354,7 @@ function monsterPresetFamilyChildAvailability(
     const presetDamageType = damageAbsorptionPresetDamageType(presetId)
     if (presetDamageType && takenTypes.has(presetDamageType)) {
       const label =
-        getRegisteredPresetFamilyRegistration('damage-absorption')?.presets.find(
+        getPresetFamily('creature-trait', 'damage-absorption', 'damage-absorption')?.presets.find(
           (row) => row.id === presetId,
         )?.label ?? fallbackLabel
       return resolveAcquisitionAvailability({
@@ -385,8 +387,8 @@ function projectMonsterPresets(
       const vocabularyLabel = entry?.label ?? definition.label
       const groupId = entry?.group ?? 'combat'
 
-      const family = getRegisteredPresetFamilyHandle(definitionId)
-      const registration = getRegisteredPresetFamilyRegistration(definitionId)
+      const family = getPresetFamilyOffer('creature-trait', definitionId, definitionId)
+      const registration = getPresetFamily('creature-trait', definitionId, definitionId)
 
       if (family && registration) {
         if (registration.presets.length === 0) {
@@ -444,17 +446,46 @@ function rowLabel(option: AcquisitionMenuOption): string {
   return option.label
 }
 
+type CreatureTraitKindByHost = {
+  species: ContentTrait['kind']
+  monster: Extract<MonsterTrait, { kind: string }>['kind']
+}
+
+type TraitAcquisitionDisposition =
+  | { kind: 'direct' }
+  | { kind: 'definition' }
+  | { kind: 'hidden'; reason: string }
+
+const TRAIT_ACQUISITION_BY_HOST = {
+  species: {
+    custom: { kind: 'direct' },
+    save: { kind: 'direct' },
+    template: { kind: 'definition' },
+    grant: { kind: 'hidden', reason: 'Compact grants are edited through the authored trait.' },
+  },
+  monster: {
+    custom: { kind: 'direct' },
+    save: { kind: 'direct' },
+    template: { kind: 'definition' },
+  },
+} as const satisfies {
+  [Host in CreatureTraitAcquisitionHost]: Record<
+    CreatureTraitKindByHost[Host],
+    TraitAcquisitionDisposition
+  >
+}
+
 function customAndSaveItems(host: CreatureTraitAcquisitionHost): AcquisitionMenuOption[] {
   const groupId = host === 'species' ? CUSTOM_GROUP_ID : GENERAL_GROUP_ID
-  return [
-    {
+  const rows = {
+    custom: {
       id: CREATURE_TRAIT_CUSTOM_ITEM_ID,
       label: 'Custom trait',
       groupId,
       description: { status: 'ready', text: CREATURE_TRAIT_CUSTOM_DESCRIPTION },
       availability: { status: 'available' },
     },
-    {
+    save: {
       id: CREATURE_TRAIT_SAVE_ITEM_ID,
       label: 'Saving throw',
       groupId,
@@ -464,7 +495,11 @@ function customAndSaveItems(host: CreatureTraitAcquisitionHost): AcquisitionMenu
       },
       availability: { status: 'available' },
     },
-  ]
+  } satisfies Record<string, AcquisitionOption>
+  const policy = TRAIT_ACQUISITION_BY_HOST[host]
+  return (['custom', 'save'] as const)
+    .filter((kind) => policy[kind].kind === 'direct')
+    .map((kind) => rows[kind])
 }
 
 export const MONSTER_TRAIT_ACQUISITION_GROUPS: CreatureTraitAcquisitionProjection['groups'] = [

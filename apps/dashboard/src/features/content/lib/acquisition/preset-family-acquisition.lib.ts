@@ -1,6 +1,10 @@
 import {
-  getRegisteredPresetFamilyHandle,
-  getRegisteredPresetFamilyRegistration,
+  getPresetFamilyOffer,
+  getPresetFamily,
+  familyAcquisitionItemId,
+  parseFamilyAcquisitionItemId,
+  type FamilyReference,
+  type FamilyLeaf,
   type AcquisitionSelection,
   type PresetFamilyHandle,
 } from '@rpg/contracts'
@@ -8,7 +12,6 @@ import {
 import type { AcquisitionFamilyOption, AcquisitionOption } from './acquisition.types'
 import { presentAcquisitionLabel } from './present-acquisition-label'
 
-const FAMILY_ID_PREFIX = 'family:'
 const FAMILY_NAV_PREFIX = 'family-nav:'
 const GROUP_NAV_PREFIX = 'group-nav:'
 
@@ -20,50 +23,23 @@ export function groupNavigationItemId(groupId: string): string {
   return `${GROUP_NAV_PREFIX}${groupId}`
 }
 
-export function familyAcquisitionItemId(
-  familyId: string,
-  leaf: 'generic' | { presetId: string },
-): string {
-  return leaf === 'generic'
-    ? `${FAMILY_ID_PREFIX}${familyId}:generic`
-    : `${FAMILY_ID_PREFIX}${familyId}:preset:${leaf.presetId}`
-}
-
-export function parseFamilyAcquisitionItemId(
-  id: string,
-):
-  | { familyId: string; generic: true }
-  | { familyId: string; generic: false; presetId: string }
-  | undefined {
-  if (!id.startsWith(FAMILY_ID_PREFIX)) return undefined
-  const segments = id.slice(FAMILY_ID_PREFIX.length).split(':')
-  if (segments.length < 2) return undefined
-  const [familyId, kind, presetId] = segments
-  if (!familyId || !kind) return undefined
-  if (kind === 'generic') return { familyId, generic: true }
-  if (kind === 'preset' && presetId) return { familyId, generic: false, presetId }
-  return undefined
-}
-
 export function resolvePresetFamilyAcquisitionSelection(
-  familyId: string,
-  leaf: 'generic' | { presetId: string },
+  reference: FamilyReference,
+  leaf: FamilyLeaf,
 ): AcquisitionSelection | undefined {
-  const family = getRegisteredPresetFamilyHandle(familyId)
+  const { namespace, definitionId, familyId } = reference
+  const family = getPresetFamilyOffer(namespace, definitionId, familyId)
   if (!family) return undefined
   if (leaf === 'generic') return family.generic()
-  try {
-    return family.preset(leaf.presetId)
-  } catch {
-    return undefined
-  }
+  if (!family.getPresetLabel(leaf.presetId)) return undefined
+  return family.preset(leaf.presetId)
 }
 
 export function acquisitionSelectionFromItemId(id: string): AcquisitionSelection | undefined {
   const parsed = parseFamilyAcquisitionItemId(id)
   if (!parsed) return undefined
   return resolvePresetFamilyAcquisitionSelection(
-    parsed.familyId,
+    parsed,
     parsed.generic ? 'generic' : { presetId: parsed.presetId },
   )
 }
@@ -92,7 +68,11 @@ function buildPresetFamilyChildOptions(input: {
   groupId: string
   resolveChildAvailability?: (presetId: string | 'generic') => AcquisitionOption['availability']
 }): AcquisitionOption[] {
-  const registration = getRegisteredPresetFamilyRegistration(input.family.id)
+  const registration = getPresetFamily(
+    input.family.scope.namespace,
+    input.family.scope.definitionId,
+    input.family.id,
+  )
   if (!registration) return []
 
   const genericPresentation = presentAcquisitionLabel({
@@ -106,7 +86,7 @@ function buildPresetFamilyChildOptions(input: {
   }
 
   const genericRow: AcquisitionOption = {
-    id: familyAcquisitionItemId(input.family.id, 'generic'),
+    id: familyAcquisitionItemId({ ...input.family.scope, familyId: input.family.id }, 'generic'),
     label: genericPresentation.label,
     externalLabel: genericPresentation.externalLabel,
     groupId: input.groupId,
@@ -129,7 +109,10 @@ function buildPresetFamilyChildOptions(input: {
     }
 
     return {
-      id: familyAcquisitionItemId(input.family.id, { presetId }),
+      id: familyAcquisitionItemId(
+        { ...input.family.scope, familyId: input.family.id },
+        { presetId },
+      ),
       label,
       groupId: input.groupId,
       ...(description ? { description } : {}),
@@ -147,7 +130,11 @@ export function buildPresetFamilyZeroPresetLeaf(input: {
   groupId: string
   availability?: AcquisitionOption['availability']
 }): AcquisitionOption | undefined {
-  const registration = getRegisteredPresetFamilyRegistration(input.family.id)
+  const registration = getPresetFamily(
+    input.family.scope.namespace,
+    input.family.scope.definitionId,
+    input.family.id,
+  )
   if (!registration || registration.presets.length > 0) return undefined
   const presentation = presentAcquisitionLabel({
     familyLabel: input.family.label,
@@ -156,7 +143,7 @@ export function buildPresetFamilyZeroPresetLeaf(input: {
     viewContext: 'outsideParent',
   })
   return {
-    id: familyAcquisitionItemId(input.family.id, 'generic'),
+    id: familyAcquisitionItemId({ ...input.family.scope, familyId: input.family.id }, 'generic'),
     label: presentation.label,
     groupId: input.groupId,
     description: { status: 'ready', text: presentation.supportingDescription },
@@ -172,7 +159,11 @@ export function buildPresetFamilyNestedOption(input: {
   availability?: AcquisitionOption['availability']
   resolveChildAvailability?: (presetId: string | 'generic') => AcquisitionOption['availability']
 }): AcquisitionFamilyOption | undefined {
-  const registration = getRegisteredPresetFamilyRegistration(input.family.id)
+  const registration = getPresetFamily(
+    input.family.scope.namespace,
+    input.family.scope.definitionId,
+    input.family.id,
+  )
   if (!registration || registration.presets.length === 0) return undefined
   const children = buildPresetFamilyChildOptions(input)
   const rolledUp = rollupPresetFamilyParentAvailability(children)
@@ -195,3 +186,5 @@ export function createDraftRowFromAcquisitionId(
   if (!selection) return undefined
   return selection.createDraft(rowId)
 }
+
+export { familyAcquisitionItemId, parseFamilyAcquisitionItemId } from '@rpg/contracts'

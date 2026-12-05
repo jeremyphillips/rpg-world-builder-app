@@ -1,7 +1,8 @@
 import type { SaveMethodDcSourceKind } from '../../../../vocab/mechanics/save-method-dc-source'
 import { getOutcomeResultsForMethod } from '../outcomes/outcome-slots'
 import {
-  type SaveMechanicalDescriptor,
+  requireSaveMechanicalDescriptor,
+  type SaveMechanicalDescriptorKey,
   type SaveMechanicalEffectsCapability,
 } from './save-mechanical-descriptor'
 import { envelopeSaveTargetingBinding, type SaveTargetingBinding } from './save-targeting-binding'
@@ -70,16 +71,18 @@ export function envelopeSaveAuthoringPaths(rowScopePrefix = ''): EnvelopeSaveAut
 }
 
 /** Builds envelope save authoring binding from a registered mechanical descriptor. */
-export function deriveEnvelopeSaveAuthoringBinding(input: {
-  descriptor: SaveMechanicalDescriptor
-  rowScopePrefix?: string
-}): EnvelopeSaveAuthoringBinding {
-  const fieldRoot = 'resolution' as const
+export function deriveEnvelopeSaveAuthoringBinding(
+  input: SaveMechanicalDescriptorKey & { rowScopePrefix?: string },
+): EnvelopeSaveAuthoringBinding {
+  const descriptor = requireSaveMechanicalDescriptor(input)
+  if (descriptor.presentation !== 'envelope') {
+    throw new Error(`Save definition "${input.definitionId}" uses locked sentence authoring.`)
+  }
   return {
-    fieldRoot,
-    targeting: envelopeSaveTargetingBinding(input.descriptor),
-    dcModes: input.descriptor.dcModes ?? [],
-    effectsCapability: input.descriptor.effects,
+    fieldRoot: descriptor.bindingPrefix,
+    targeting: envelopeSaveTargetingBinding(descriptor),
+    dcModes: descriptor.dcModes ?? [],
+    effectsCapability: descriptor.effects,
     paths: envelopeSaveAuthoringPaths(input.rowScopePrefix),
   }
 }

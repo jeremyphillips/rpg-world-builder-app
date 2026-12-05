@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import '../../../mechanical-definition-registrations'
 import { resolutionEffectIdSchema } from '../../resolution/envelope/schema'
 import {
   resolvedDisplayNameDefaultName,
   resolvedDisplayNameName,
 } from '../../../../primitives/identity/resolved-display-name'
-import { contentTraitSchema, grantContentTraitSchema } from '../grants'
+import {
+  contentTraitSchema,
+  grantContentTraitSchema,
+} from '../../../creature/traits/assignment/schema'
 import { renderTraitFacingBlocksHtml, resolveTraitFacing } from '../../../../runtime/facing'
 import { resolveTraitDisplayName } from '../../../naming/resolve-trait-display-name'
 

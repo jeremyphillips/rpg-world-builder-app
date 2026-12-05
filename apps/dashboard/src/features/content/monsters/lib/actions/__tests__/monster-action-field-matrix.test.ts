@@ -60,6 +60,7 @@ describe('monster action acquisition', () => {
   it('stamps a natural attack with its preset and form', () => {
     const action = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'natural-weapon',
       familyId: 'natural-attack',
       generic: false,
       presetId: 'claw',
@@ -84,6 +85,7 @@ describe('monster action acquisition', () => {
       expect(presetRow).toBeDefined()
       const action = createMonsterActionFromAcquisition({
         type: 'family',
+        definitionId: 'natural-weapon',
         familyId: 'natural-attack',
         generic: false,
         presetId,
@@ -151,6 +153,7 @@ describe('monster action acquisition', () => {
     })
     const customNatural = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'natural-weapon',
       familyId: 'natural-attack',
       generic: true,
     })
@@ -169,6 +172,7 @@ describe('monster action acquisition', () => {
     expect(
       createMonsterActionFromAcquisition({
         type: 'family',
+        definitionId: 'save',
         familyId: 'breath-weapon',
         generic: false,
         presetId: 'fire-breath',
@@ -192,6 +196,7 @@ describe('monster action acquisition', () => {
     expect(
       createMonsterActionFromAcquisition({
         type: 'family',
+        definitionId: 'save',
         familyId: 'breath-weapon',
         generic: false,
         presetId: 'fire-breath',
@@ -1006,6 +1011,7 @@ describe('monster action draft round trip', () => {
       createMonsterActionFromAcquisition({ type: 'weapon-entry', entryId: 'greatsword' }),
       createMonsterActionFromAcquisition({
         type: 'family',
+        definitionId: 'natural-weapon',
         familyId: 'natural-attack',
         generic: false,
         presetId: 'bite',

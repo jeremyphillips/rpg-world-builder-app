@@ -1,8 +1,8 @@
-import type { MonsterPresetTraitForFormat } from '../../../content/creature/trait-presets/trait-preset-schema'
+import type { MonsterPresetTraitForFormat } from '../../../content/monster/traits/presets/trait-preset-schema'
 import {
   formatSpiderClimbRuleClause,
   getCreatureTraitPresetSentence,
-} from '../../../content/creature/trait-presets/trait-presets'
+} from '../../../content/monster/traits/presets/trait-presets'
 import {
   movementModeAvailability,
   type CreatureMovementDefinition,

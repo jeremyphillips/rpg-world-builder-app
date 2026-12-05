@@ -3,7 +3,6 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-import '../../../../mechanical-definition-registrations'
 import { formatFieldMessage } from '../../../../../../validation/define-message'
 import {
   acquisitionStateForItem,
@@ -143,7 +142,12 @@ describe('monster action repeatability', () => {
       acquisitionStateForItem('create:teleport', sections, { section: 'actions' }).disabled,
     ).toBe(undefined)
     expect(acquisitionStateForItem('reaction:parry', sections).disabled).toBe(true)
-    expect(acquisitionStateForItem('family:natural-attack:preset:bite', sections)).toEqual({
+    expect(
+      acquisitionStateForItem(
+        'family:monster-action:natural-weapon:natural-attack:preset:bite',
+        sections,
+      ),
+    ).toEqual({
       disabled: true,
       note: monsterActionOccurrenceMessages.naturalFormDuplicate(),
     })

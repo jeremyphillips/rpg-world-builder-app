@@ -1,4 +1,5 @@
-import type { ContentGrant, GrantContentTrait } from './grants'
+import type { ContentGrant } from './grants'
+import type { GrantContentTrait } from '../../creature/traits/assignment/schema'
 import type { GrantGroups } from './grants'
 import { getSenseLabel } from '../../../vocab/sense'
 import { resolveGrantDefinitionDisplayName } from '../../naming/resolve-definition-display-name'

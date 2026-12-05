@@ -2,6 +2,7 @@ import type { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refinement-issue'
 import { completeAreaGeometry } from '../../../../primitives/area-geometry'
+import type { ResolutionEffect } from '../envelope/schema'
 
 import {
   requireSaveMechanicalDescriptor,
@@ -11,12 +12,18 @@ import {
 const AREA_FROM_SELF_SELECTION_MESSAGE =
   'Saving throw actions select an area from self or creatures in reach or at a distance.'
 
+const CREATURE_SAVE_EFFECT_DISPOSITIONS = {
+  damage: 'allowed',
+  healing: 'excluded',
+  'temporary-hit-points': 'excluded',
+} as const satisfies Record<ResolutionEffect['kind'], 'allowed' | 'excluded'>
+
 type SaveHostResolutionLike = {
   method?: { kind: string }
   selectionMode: string
   target?: { kind: string; proximity: { kind: string } }
   areaOfEffect?: unknown
-  effects: readonly { kind: string }[]
+  effects: readonly Pick<ResolutionEffect, 'kind'>[]
 }
 
 /** Publish-only host targeting and effect capability from the registered descriptor. */
@@ -65,7 +72,7 @@ export function refineSaveHostConstraints(
 
   if (descriptor.effects === 'damage-only') {
     resolution.effects.forEach((effect, effectIndex) => {
-      if (effect.kind === 'damage') return
+      if (CREATURE_SAVE_EFFECT_DISPOSITIONS[effect.kind] === 'allowed') return
       addCustomRefinementIssue(ctx, 'Saving throw actions can only deal damage.', [
         ...issuePath(['effects', effectIndex, 'kind']),
       ])

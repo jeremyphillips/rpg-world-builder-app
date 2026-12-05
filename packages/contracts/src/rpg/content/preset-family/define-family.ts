@@ -13,12 +13,11 @@ import type {
   PresetFamilyPreset,
   PresetFamilyRegistration,
 } from './preset-family-types'
-import {
-  registerFlatPreset,
-  registerMechanicalDefinition,
-  registerPresetFamily,
-  type CreatureTraitTemplateHost,
-  type MechanicalDefinitionNamespace,
+import type {
+  CreatureTraitTemplateHost,
+  MechanicalDefinitionNamespace,
+  RegisteredMechanicalDefinition,
+  RegisteredDefinitionKey,
 } from './mechanical-definition-registry'
 
 export const CUSTOM_CONFIGURATION_LABEL = 'Custom configuration'
@@ -55,6 +54,7 @@ export type DefineFamilyInput<
 export type PresetFamilyHandle<TPresetId extends string> = {
   readonly id: string
   readonly label: string
+  readonly scope: RegisteredDefinitionKey
   generic(): AcquisitionSelection
   preset(presetId: TPresetId): AcquisitionSelection
   getPresetLabel(presetId: string): string | undefined
@@ -63,10 +63,12 @@ export type PresetFamilyHandle<TPresetId extends string> = {
 export function buildPresetFamilyHandle<TPresetId extends string>(
   registration: PresetFamilyRegistration<TPresetId>,
   target: AcquisitionSelection['payload']['target'],
+  scope: RegisteredDefinitionKey,
 ): PresetFamilyHandle<TPresetId> {
-  return {
+  return Object.freeze({
     id: registration.id,
     label: registration.label,
+    scope: Object.freeze({ ...scope }),
     generic() {
       return new AcquisitionSelection({
         target,
@@ -87,7 +89,7 @@ export function buildPresetFamilyHandle<TPresetId extends string>(
     getPresetLabel(presetId: string) {
       return registration.presets.find((row) => row.id === presetId)?.label
     },
-  }
+  })
 }
 
 export type MechanicalDefinitionWithFamilies<
@@ -96,6 +98,7 @@ export type MechanicalDefinitionWithFamilies<
 > = {
   readonly id: string
   readonly label: string
+  snapshot(): RegisteredMechanicalDefinition
   defineFamily(
     input: DefineFamilyInput<
       TPresetId,
@@ -164,24 +167,32 @@ function requireMechanicalDefinitionSchemas(
 function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
   definition: MechanicalDefinitionBaseInput & { schemas?: DefinitionFamilySchemas | undefined },
 ): MechanicalDefinitionWithFamilies<TPresetId, typeof definition.schemas> {
-  registerMechanicalDefinition({
-    namespace: definition.namespace,
-    definitionId: definition.id,
-    label: definition.label,
-    schemas: definition.schemas,
-    acquisitionTarget: definition.acquisitionTarget,
-    hosts: definition.hosts,
-  })
+  const { id: definitionId, label, namespace } = definition
   const target = Object.freeze({ ...definition.acquisitionTarget })
+  const hosts = Object.freeze([...definition.hosts])
+  const schemaPair = definition.schemas && Object.freeze({ ...definition.schemas })
   const families = new Map<string, PresetFamilyRegistration<TPresetId>>()
+  const flatPresets = new Map<string, FlatRecognizedPresetRegistration>()
 
   return {
-    id: definition.id,
-    label: definition.label,
+    id: definitionId,
+    label,
+    snapshot() {
+      return Object.freeze({
+        namespace,
+        definitionId,
+        label,
+        schemas: schemaPair,
+        acquisitionTarget: target,
+        hosts,
+        families: new Map(families),
+        flatPresets: new Map(flatPresets),
+      })
+    },
     defineFamily(input) {
-      const schemas = requireMechanicalDefinitionSchemas(definition.schemas, definition.id)
+      const schemas = requireMechanicalDefinitionSchemas(schemaPair, definitionId)
       if (families.has(input.id)) {
-        throw new Error(`Family "${input.id}" is already registered on "${definition.id}".`)
+        throw new Error(`Family "${input.id}" is already registered on "${definitionId}".`)
       }
       const presetIds = new Set<string>()
       const presets = input.presets.map<PresetFamilyPreset<TPresetId>>((preset) => {
@@ -223,11 +234,13 @@ function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
         presets: Object.freeze(presets),
       })
       families.set(input.id, registration)
-      registerPresetFamily(definition.namespace, definition.id, registration)
-      return buildPresetFamilyHandle(registration, target)
+      return buildPresetFamilyHandle(registration, target, {
+        namespace,
+        definitionId,
+      })
     },
     defineRecognizedPreset(input) {
-      const schemas = requireMechanicalDefinitionSchemas(definition.schemas, definition.id)
+      const schemas = requireMechanicalDefinitionSchemas(schemaPair, definitionId)
       const description = optionalRegistrationDescription(input.description)
       const searchTerms = optionalSearchTerms(input.searchTerms)
       const registration: FlatRecognizedPresetRegistration = Object.freeze({
@@ -237,13 +250,18 @@ function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
           parsePublishConfigForRegistration(
             schemas.publishSchema,
             input.initialConfig,
-            `Flat preset "${input.id}" on "${definition.id}"`,
+            `Flat preset "${input.id}" on "${definitionId}"`,
           ) as ParsedPublishConfig,
         ),
         ...(description !== undefined ? { description } : {}),
         ...(searchTerms !== undefined ? { searchTerms } : {}),
       })
-      registerFlatPreset(definition.namespace, definition.id, registration)
+      if (flatPresets.has(registration.id)) {
+        throw new Error(
+          `Duplicate flat preset id "${registration.id}" on definition "${definitionId}".`,
+        )
+      }
+      flatPresets.set(registration.id, registration)
       return {
         id: registration.id,
         label: registration.label,

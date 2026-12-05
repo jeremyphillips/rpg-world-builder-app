@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { contentTraitSchema } from '../../../lib/grants'
+import { contentTraitSchema } from '../assignment/schema'
 import { createSpeciesInputSchema, type Species, type SpeciesBodyTrait } from '../../../species'
 import { resolveCreatureSenses } from '../../../../runtime/creature/grants/senses'
 import { resolveCreatureTraitGrants } from '../../../../runtime/creature/grants/traits'

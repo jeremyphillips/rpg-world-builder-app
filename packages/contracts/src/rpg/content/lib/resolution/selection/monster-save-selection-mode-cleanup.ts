@@ -2,7 +2,7 @@ import type { ResolutionSelectionMode } from '../../../../vocab/resolution'
 
 import {
   coerceRegisteredFixedAreaSaveResolution,
-  isFixedAreaSaveFamily,
+  isMonsterFixedAreaSaveFamily,
 } from '../envelope-save/fixed-area-save-family'
 
 type MonsterSaveSelectionMode = Extract<ResolutionSelectionMode, 'targets' | 'self'>
@@ -81,7 +81,7 @@ export function normalizeMonsterSaveResolutionForLifecycle<T extends MutableMons
   familyId: string | undefined,
 ): T {
   let next = resolution
-  if (isFixedAreaSaveFamily(familyId)) {
+  if (isMonsterFixedAreaSaveFamily(familyId)) {
     next = coerceRegisteredFixedAreaSaveResolution(next)
   }
   return stripInactiveMonsterSaveResolutionBranches(next)

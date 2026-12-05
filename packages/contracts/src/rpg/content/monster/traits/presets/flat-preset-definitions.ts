@@ -4,9 +4,9 @@ import {
   CREATURE_TRAIT_VOCABULARY_IDS,
   getCreatureTraitVocabularyEntry,
   type CreatureTraitVocabularyId,
-} from '../../../vocab/creature/trait-vocabulary'
-import { createMechanicalDefinition } from '../../preset-family/define-family'
-import { CREATURE_TRAIT_TEMPLATE_IDS } from '../traits/templates'
+} from '../../../../vocab/creature/trait-vocabulary'
+import { createMechanicalDefinition } from '../../../preset-family/define-family'
+import { CREATURE_TRAIT_TEMPLATE_IDS } from '../../../creature/traits/templates'
 import {
   auraOfAuthorityDraftSchema,
   auraOfAuthoritySchema,
@@ -24,21 +24,12 @@ import {
   tunnelerConfigurableSchema,
   undeadFortitudeDraftSchema,
   undeadFortitudeSchema,
-} from '../trait-presets/trait-preset-config-schemas'
+} from './trait-preset-config-schemas'
 
-/** Vocabulary ids registered as preset families — not flat mechanical shells. */
-const MONSTER_TRAIT_PRESET_FAMILY_VOCABULARY_IDS = [
-  'amphibiousness',
-  'damage-absorption',
-  'damage-aura',
-  'flexible-form',
-  'elemental-form',
-  'death-burst',
-  'grapple-damage',
-] as const satisfies readonly CreatureTraitVocabularyId[]
+import { monsterTraitFamilyDefinitions } from './preset-family-definitions'
 
 const TEMPLATE_IDS = new Set<string>(CREATURE_TRAIT_TEMPLATE_IDS)
-const PRESET_FAMILY_IDS = new Set<string>(MONSTER_TRAIT_PRESET_FAMILY_VOCABULARY_IDS)
+const PRESET_FAMILY_IDS = new Set(monsterTraitFamilyDefinitions.map((row) => row.definitionId))
 
 const SCHEMA_BACKED_FLAT_MONSTER_TRAITS = [
   {
@@ -150,24 +141,24 @@ function assertFlatMonsterTraitRegistrationCoverage(): void {
   }
 }
 
-function registerFlatMonsterTraitShell(definitionId: CreatureTraitVocabularyId): void {
+function defineFlatMonsterTraitShell(definitionId: CreatureTraitVocabularyId) {
   const vocabulary = getCreatureTraitVocabularyEntry(definitionId)
   const label = vocabulary?.label ?? definitionId
-  createMechanicalDefinition({
+  return createMechanicalDefinition({
     namespace: 'creature-trait',
     id: definitionId,
     label,
     acquisitionTarget: { definition: 'monster-trait', definitionId },
     hosts: ['monster'],
-  })
+  }).snapshot()
 }
 
-function registerSchemaBackedFlatMonsterTrait(
+function defineSchemaBackedFlatMonsterTrait(
   input: (typeof SCHEMA_BACKED_FLAT_MONSTER_TRAITS)[number],
-): void {
+) {
   const vocabulary = getCreatureTraitVocabularyEntry(input.definitionId)
   const label = vocabulary?.label ?? input.definitionId
-  createMechanicalDefinition({
+  return createMechanicalDefinition({
     namespace: 'creature-trait',
     id: input.definitionId,
     label,
@@ -177,16 +168,14 @@ function registerSchemaBackedFlatMonsterTrait(
     },
     acquisitionTarget: { definition: 'monster-trait', definitionId: input.definitionId },
     hosts: ['monster'],
-  })
+  }).snapshot()
 }
 
-export function registerFlatMonsterTraitMechanicals(): void {
-  assertFlatMonsterTraitRegistrationCoverage()
-  for (const row of SCHEMA_BACKED_FLAT_MONSTER_TRAITS) {
-    registerSchemaBackedFlatMonsterTrait(row)
-  }
-  for (const definitionId of FIXED_FLAT_MONSTER_TRAIT_VOCABULARY_IDS) {
-    if (SCHEMA_BACKED_FLAT_MONSTER_TRAIT_IDS.has(definitionId)) continue
-    registerFlatMonsterTraitShell(definitionId)
-  }
-}
+assertFlatMonsterTraitRegistrationCoverage()
+
+export const flatMonsterTraitDefinitions = Object.freeze([
+  ...SCHEMA_BACKED_FLAT_MONSTER_TRAITS.map(defineSchemaBackedFlatMonsterTrait),
+  ...FIXED_FLAT_MONSTER_TRAIT_VOCABULARY_IDS.filter(
+    (definitionId) => !SCHEMA_BACKED_FLAT_MONSTER_TRAIT_IDS.has(definitionId),
+  ).map(defineFlatMonsterTraitShell),
+])

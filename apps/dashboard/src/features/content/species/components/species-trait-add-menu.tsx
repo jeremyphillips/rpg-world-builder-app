@@ -63,7 +63,7 @@ export function useSpeciesTraitAcquisition({
         if (templateId) onAcquire({ type: 'template', templateId })
         return
       }
-      const selection = resolveCreatureTraitAcquisitionSelection(id)
+      const selection = resolveCreatureTraitAcquisitionSelection(id, 'species')
       if (selection) onAcquire({ type: 'family', selection })
     },
   }

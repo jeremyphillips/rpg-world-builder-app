@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { ContentTrait } from '../../../../content/lib/grants'
+import type { ContentTrait } from '../../../../content/creature/traits/assignment/schema'
 import { resolveCreatureTraitGrants } from '../traits'
 
 const magicResistance: ContentTrait = {

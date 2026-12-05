@@ -20,14 +20,14 @@ import {
   normalizeContentTrait,
   saveContentTraitDraftSchema,
   templateContentTraitSchema,
-} from '../lib/grants'
+} from '../creature/traits/assignment/schema'
 import { languageIdSchema } from '../../vocab/language'
 import { contentCampaignAccessSchema } from '../lib/campaign-access/campaign-access'
 import { speciesCharacterCreationSchema } from './character-creation'
 import { speciesCultureConfigSchema } from './culture'
 import { SPECIES_CONTENT_TYPE_TERM } from '../../primitives/content/content-type-terms'
 import { createDraftInputSchema, draftStoredSchema } from '../lib/envelope/content-input-schemas'
-import { HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE } from '../lib/grants/save-content-trait-refinements'
+import { HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE } from '../creature/traits/assignment/save-constraints'
 import { refineContentTemplateTrait } from '../creature/traits/trait-identity-refinements'
 import { refineSpeciesTraits } from './trait-refinements'
 

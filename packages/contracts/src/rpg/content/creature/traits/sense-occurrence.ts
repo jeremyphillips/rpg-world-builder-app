@@ -1,11 +1,8 @@
 import type { RefinementCtx } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import {
-  flattenGrantGroups,
-  resolveGrantGroupsFromContent,
-  type ContentTrait,
-} from '../../lib/grants'
+import { flattenGrantGroups, resolveGrantGroupsFromContent } from '../../lib/grants'
+import { type ContentTrait } from './assignment/schema'
 import { creatureTraitTemplateSenseId, isSenseCreatureTraitTemplateId } from './sense-templates'
 import { getCreatureTraitTemplate } from './templates'
 

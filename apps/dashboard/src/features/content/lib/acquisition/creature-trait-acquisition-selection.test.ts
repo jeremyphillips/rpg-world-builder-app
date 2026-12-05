@@ -9,10 +9,17 @@ import {
 
 describe('resolveCreatureTraitAcquisitionSelection', () => {
   it('resolves family preset leaves for light sensitivity', () => {
-    const id = familyAcquisitionItemId('light-sensitivity', {
-      presetId: 'sunlight-sensitivity',
-    })
-    const selection = resolveCreatureTraitAcquisitionSelection(id)
+    const id = familyAcquisitionItemId(
+      {
+        namespace: 'creature-trait',
+        definitionId: 'light-sensitivity',
+        familyId: 'light-sensitivity',
+      },
+      {
+        presetId: 'sunlight-sensitivity',
+      },
+    )
+    const selection = resolveCreatureTraitAcquisitionSelection(id, 'species')
     expect(selection?.payload).toMatchObject({
       familyId: 'light-sensitivity',
       recognizedPresetId: 'sunlight-sensitivity',
@@ -29,7 +36,10 @@ describe('resolveCreatureTraitAcquisitionSelection', () => {
   })
 
   it('resolves plain template ids', () => {
-    const selection = resolveCreatureTraitAcquisitionSelection('template:magic-resistance')
+    const selection = resolveCreatureTraitAcquisitionSelection(
+      'template:magic-resistance',
+      'species',
+    )
     expect(selection?.payload.target).toEqual({
       definition: 'trait-template',
       templateId: 'magic-resistance',
@@ -37,7 +47,7 @@ describe('resolveCreatureTraitAcquisitionSelection', () => {
   })
 
   it('resolves flat monster preset ids', () => {
-    const selection = resolveCreatureTraitAcquisitionSelection('preset:flyby')
+    const selection = resolveCreatureTraitAcquisitionSelection('preset:flyby', 'monster')
     expect(selection?.payload.target).toEqual({
       definition: 'monster-trait',
       definitionId: 'flyby',
@@ -45,20 +55,42 @@ describe('resolveCreatureTraitAcquisitionSelection', () => {
   })
 
   it('uses sense ids for species host rows on sense templates', () => {
-    const selection = resolveCreatureTraitAcquisitionSelection('template:sense-darkvision')
+    const selection = resolveCreatureTraitAcquisitionSelection(
+      'template:sense-darkvision',
+      'species',
+    )
     if (!selection) throw new Error('expected selection')
     expect(speciesHostRowIdForAcquisitionSelection(selection)).toBe('darkvision')
   })
 
   it('returns undefined for host-handled custom and save ids', () => {
-    expect(resolveCreatureTraitAcquisitionSelection('custom')).toBeUndefined()
-    expect(resolveCreatureTraitAcquisitionSelection(CREATURE_TRAIT_SAVE_ITEM_ID)).toBeUndefined()
+    expect(resolveCreatureTraitAcquisitionSelection('custom', 'species')).toBeUndefined()
+    expect(
+      resolveCreatureTraitAcquisitionSelection(CREATURE_TRAIT_SAVE_ITEM_ID, 'species'),
+    ).toBeUndefined()
   })
 
   it('resolves monster family preset ids', () => {
     expect(
-      resolveCreatureTraitAcquisitionSelection('family:damage-aura:preset:fire-aura')?.payload
-        .familyId,
+      resolveCreatureTraitAcquisitionSelection(
+        'family:creature-trait:damage-aura:damage-aura:preset:fire-aura',
+        'monster',
+      )?.payload.familyId,
     ).toBe('damage-aura')
+  })
+  it('rejects scoped offers on a host that does not admit the definition', () => {
+    expect(
+      resolveCreatureTraitAcquisitionSelection(
+        'family:creature-trait:damage-aura:damage-aura:preset:fire-aura',
+        'species',
+      ),
+    ).toBeUndefined()
+    expect(resolveCreatureTraitAcquisitionSelection('preset:flyby', 'species')).toBeUndefined()
+    expect(
+      resolveCreatureTraitAcquisitionSelection(
+        'family:monster-action:save:breath-weapon:generic',
+        'monster',
+      ),
+    ).toBeUndefined()
   })
 })

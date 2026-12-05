@@ -229,7 +229,16 @@ describe('monster action acquisition presentation', () => {
     if (!naturalFamily || !isButtonDropdownFamilyItem(naturalFamily)) return
     expect(
       naturalFamily.children.find(
-        (item) => item.id === familyAcquisitionItemId('natural-attack', 'generic'),
+        (item) =>
+          item.id ===
+          familyAcquisitionItemId(
+            {
+              namespace: 'monster-action',
+              definitionId: 'natural-weapon',
+              familyId: 'natural-attack',
+            },
+            'generic',
+          ),
       ),
     ).toMatchObject({
       label: CUSTOM_CONFIGURATION_LABEL,
@@ -253,7 +262,7 @@ describe('monster action acquisition presentation', () => {
     expect(breathFamily?.kind).toBe('family')
     if (!breathFamily || !isButtonDropdownFamilyItem(breathFamily)) return
     const fireBreath = breathFamily.children.find(
-      (item) => item.id === 'family:breath-weapon:preset:fire-breath',
+      (item) => item.id === 'family:monster-action:save:breath-weapon:preset:fire-breath',
     )
     expect(fireBreath).toBeDefined()
     expect(
@@ -269,7 +278,16 @@ describe('monster action acquisition presentation', () => {
       throw new Error('missing Natural Attack family')
     expect(
       naturalFamily.children.find(
-        (item) => item.id === familyAcquisitionItemId('natural-attack', { presetId: 'bite' }),
+        (item) =>
+          item.id ===
+          familyAcquisitionItemId(
+            {
+              namespace: 'monster-action',
+              definitionId: 'natural-weapon',
+              familyId: 'natural-attack',
+            },
+            { presetId: 'bite' },
+          ),
       ),
     ).toMatchObject({
       metadata: 'Bite a target for piercing damage.',
@@ -277,7 +295,16 @@ describe('monster action acquisition presentation', () => {
     })
     expect(
       naturalFamily.children.find(
-        (item) => item.id === familyAcquisitionItemId('natural-attack', { presetId: 'claw' }),
+        (item) =>
+          item.id ===
+          familyAcquisitionItemId(
+            {
+              namespace: 'monster-action',
+              definitionId: 'natural-weapon',
+              familyId: 'natural-attack',
+            },
+            { presetId: 'claw' },
+          ),
       ),
     ).not.toMatchObject({ classification: expect.stringMatching(/Slashing|Piercing|Bludgeoning/) })
     const constrictPreset = items.find((item) => item.id === 'preset:constrict')
@@ -290,13 +317,17 @@ describe('monster action acquisition presentation', () => {
       type: 'preset',
       presetId: 'multiattack',
     })
-    expect(parseMonsterActionAcquisitionId('family:breath-weapon:generic')).toEqual({
+    expect(
+      parseMonsterActionAcquisitionId('family:monster-action:save:breath-weapon:generic'),
+    ).toEqual({
       type: 'family',
+      definitionId: 'save',
       familyId: 'breath-weapon',
       generic: true,
     })
     const genericBreath = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'save',
       familyId: 'breath-weapon',
       generic: true,
     })
@@ -309,15 +340,31 @@ describe('monster action acquisition presentation', () => {
     expect(genericBreath).not.toHaveProperty('target')
   })
 
+  it('rejects mismatched offer scopes before creating a draft', () => {
+    expect(
+      parseMonsterActionAcquisitionId('family:monster-action:natural-weapon:breath-weapon:generic'),
+    ).toBeUndefined()
+    expect(
+      parseMonsterActionAcquisitionId('family:monster-action:save:breath-weapon:preset:bite'),
+    ).toBeUndefined()
+    expect(
+      parseMonsterActionAcquisitionId('family:creature-trait:death-burst:death-burst:generic'),
+    ).toBeUndefined()
+  })
+
   it('creates the same bite draft from family browse and acquisition ids', () => {
     const fromChoice = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'natural-weapon',
       familyId: 'natural-attack',
       generic: false,
       presetId: 'bite',
     })
     const fromItem = createDraftRowFromAcquisitionId(
-      familyAcquisitionItemId('natural-attack', { presetId: 'bite' }),
+      familyAcquisitionItemId(
+        { namespace: 'monster-action', definitionId: 'natural-weapon', familyId: 'natural-attack' },
+        { presetId: 'bite' },
+      ),
       'bite-row',
     )
     expect(fromChoice).toMatchObject({
@@ -484,7 +531,16 @@ describe('repeatability acquisition', () => {
     const naturalItem =
       naturalFamily && isButtonDropdownFamilyItem(naturalFamily)
         ? naturalFamily.children.find(
-            (item) => item.id === familyAcquisitionItemId('natural-attack', { presetId: 'bite' }),
+            (item) =>
+              item.id ===
+              familyAcquisitionItemId(
+                {
+                  namespace: 'monster-action',
+                  definitionId: 'natural-weapon',
+                  familyId: 'natural-attack',
+                },
+                { presetId: 'bite' },
+              ),
           )
         : undefined
     const naturalTransport = monsterActionOccurrenceMessages.naturalFormDuplicate()

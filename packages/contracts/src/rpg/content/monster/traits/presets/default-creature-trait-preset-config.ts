@@ -1,5 +1,5 @@
-import { GRAPPLE_DAMAGE_RELATIONSHIP_IDS } from '../../../vocab/grapple-damage-relationship'
-import { DEFAULT_FIXED_SAVE_DC } from '../../lib/saving-throw/schema'
+import { GRAPPLE_DAMAGE_RELATIONSHIP_IDS } from '../../../../vocab/grapple-damage-relationship'
+import { DEFAULT_FIXED_SAVE_DC } from '../../../lib/saving-throw/schema'
 
 export const RUNNING_LEAP_DEFAULT_RUNNING_START_FEET = 10 as const
 export const RUNNING_LEAP_DEFAULT_LONG_JUMP_FEET = 25 as const
