@@ -519,14 +519,14 @@ describe('updateEquipmentInputSchema', () => {
 })
 
 describe('equipmentPatchSchema', () => {
-  it('requires campaignId and targetId and a kind-tagged patch', () => {
+  it('requires campaignId, targetId, and a versioned stored overlay patch', () => {
     const valid = {
       id: 'patch_1',
       campaignId: 'camp_1',
       targetId: 'srd-cc-5.2.1:torch',
       createdAt: '2024-05-21T00:00:00.000Z',
       updatedAt: '2024-05-21T00:00:00.000Z',
-      patch: { kind: 'adventuring_gear', cost: { amount: 2, currency: 'cp' } },
+      patch: { version: 1 as const, revision: 1, set: { cost: { amount: 2, currency: 'cp' } } },
     }
     expect(equipmentPatchSchema.safeParse(valid).success).toBe(true)
 

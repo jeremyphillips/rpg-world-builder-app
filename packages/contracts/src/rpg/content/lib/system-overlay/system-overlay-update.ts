@@ -21,6 +21,6 @@ export function mergeSystemOverlayUpdateEnvelope<T extends z.ZodTypeAny>(schema:
         [SYSTEM_OVERLAY_INTENT_FIELD]: systemOverlayIntentSchema.optional(),
         [EXPECTED_OVERLAY_REVISION_FIELD]: z.number().int().min(0).optional(),
       })
-      .partial(),
+      .strict(),
   )
 }

@@ -29,7 +29,7 @@ describe('LevelRangeField', () => {
     )
 
     expect(screen.getByText('Level range')).toBeInTheDocument()
-    expect(screen.getByText('through')).toHaveClass('text-xs')
+    expect(screen.getByText('through')).toHaveClass('text-style-field-sentence-connector-sm')
     expect(screen.getByLabelText('Level range minimum')).toBeInTheDocument()
     expect(screen.getByLabelText('Level range maximum')).toBeInTheDocument()
   })

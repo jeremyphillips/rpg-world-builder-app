@@ -139,7 +139,7 @@ describe('skillProficiencyPatchSchema', () => {
       id: 'patch_1',
       campaignId: 'camp_1',
       targetId: athletics.id,
-      patch: { description: 'Updated description.' },
+      patch: { version: 1 as const, revision: 0, set: { description: 'Updated description.' } },
       ...timestamps,
     }
     expect(skillProficiencyPatchSchema.safeParse(patch).success).toBe(true)
@@ -151,15 +151,15 @@ describe('skillProficiencyPatchSchema', () => {
     ).toBe(false)
   })
 
-  it('validates fields inside the patch body', () => {
+  it('accepts stored overlay patches before apply-time body validation', () => {
     const patch = {
       id: 'patch_1',
       campaignId: 'camp_1',
       targetId: athletics.id,
-      patch: { ability: 'luck' },
+      patch: { version: 1 as const, revision: 0, set: { ability: 'luck' } },
       ...timestamps,
     }
-    expect(skillProficiencyPatchSchema.safeParse(patch).success).toBe(false)
+    expect(skillProficiencyPatchSchema.safeParse(patch).success).toBe(true)
   })
 })
 

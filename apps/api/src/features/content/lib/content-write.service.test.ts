@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { isArmorEquipment, isWeaponEquipment, updateSpellInputSchema } from '@rpg/contracts'
+import {
+  isArmorEquipment,
+  isWeaponEquipment,
+  type SystemOverlayParticipantId,
+  updateSpellInputSchema,
+} from '@rpg/contracts'
 
 import { makeTestCampaign } from '../../../test/fixtures/campaigns'
 import { useIntegrationDb } from '../../../test/setup/integration-db'
@@ -13,12 +18,52 @@ import { spellWriteConfig } from '../spells/spells.config'
 import { featWriteConfig } from '../feats/feats.config'
 import { speciesWriteConfig } from '../species/species.config'
 import { createHomebrewContent, updateContentEntity } from './content-write.service'
+import { contentEntityBody } from './resolve-system-overlay.lib'
 import { resolveCatalogForCampaign } from '../content.service'
+import {
+  overlayNameOnlyUpdate,
+  overlayUpdateFromBodies,
+} from '../../../test/helpers/system-overlay-write'
 import { HttpError } from '../../../lib/http-error'
 import { CREATURE_TYPE_SET_ID } from '@rpg/contracts'
 import { updateVocabularyEntry, vocabularyUsageContextForCampaign } from '../../vocabulary'
 
 useIntegrationDb()
+
+function overlayRevisionOf(record: Record<string, unknown>): number {
+  const revision = record.overlayRevision
+  return typeof revision === 'number' ? revision : 0
+}
+
+function systemOverlayDraftUpdate(
+  participantId: SystemOverlayParticipantId,
+  record: Record<string, unknown>,
+  draft: Record<string, unknown>,
+) {
+  const catalogSeed = contentEntityBody(record)
+  return overlayUpdateFromBodies({
+    participantId,
+    catalogSeed,
+    baseline: catalogSeed,
+    draft: { ...catalogSeed, ...draft },
+    expectedOverlayRevision: overlayRevisionOf(record),
+  })
+}
+
+function systemOverlayNameUpdate(
+  participantId: SystemOverlayParticipantId,
+  record: Record<string, unknown>,
+  name: string,
+) {
+  const catalogSeed = contentEntityBody(record)
+  return overlayNameOnlyUpdate({
+    participantId,
+    catalogSeed,
+    baseline: catalogSeed,
+    name,
+    expectedOverlayRevision: overlayRevisionOf(record),
+  })
+}
 
 describe('createHomebrewContent (equipment)', () => {
   const minimalArmorInput = {
@@ -135,10 +180,15 @@ describe('createHomebrewContent (equipment)', () => {
       await resolveCatalogForCampaign(equipmentWriteConfig.readConfig, campaign.id)
     ).find((item) => item.slug === 'thieves-tools' && item.kind === 'tool')!
 
-    const updated = await updateContentEntity(equipmentWriteConfig, campaign.id, thievesTools.id, {
-      kind: 'tool',
-      name: "Enhanced Thieves' Tools",
-    })
+    const updated = await updateContentEntity(
+      equipmentWriteConfig,
+      campaign.id,
+      thievesTools.id,
+      systemOverlayDraftUpdate('equipment', thievesTools, {
+        kind: 'tool',
+        name: "Enhanced Thieves' Tools",
+      }),
+    )
 
     if (updated.kind !== 'tool') throw new Error('expected tool')
     expect(updated.name).toBe("Enhanced Thieves' Tools")
@@ -180,10 +230,12 @@ describe('createHomebrewContent (equipment)', () => {
       await resolveCatalogForCampaign(equipmentWriteConfig.readConfig, campaign.id)
     ).find((item) => item.slug === 'leather-armor' && item.kind === 'armor')!
 
-    const updated = await updateContentEntity(equipmentWriteConfig, campaign.id, leather.id, {
-      kind: 'armor',
-      baseAcOffset: 2,
-    })
+    const updated = await updateContentEntity(
+      equipmentWriteConfig,
+      campaign.id,
+      leather.id,
+      systemOverlayDraftUpdate('equipment', leather, { kind: 'armor', baseAcOffset: 2 }),
+    )
 
     if (!isArmorEquipment(updated)) throw new Error('expected armor')
     expect(updated.baseAcOffset).toBe(2)
@@ -196,10 +248,12 @@ describe('createHomebrewContent (equipment)', () => {
       await resolveCatalogForCampaign(equipmentWriteConfig.readConfig, campaign.id)
     ).find((item) => item.slug === 'longsword' && item.kind === 'weapon')!
 
-    const updated = await updateContentEntity(equipmentWriteConfig, campaign.id, longsword.id, {
-      kind: 'weapon',
-      name: 'Enhanced Longsword',
-    })
+    const updated = await updateContentEntity(
+      equipmentWriteConfig,
+      campaign.id,
+      longsword.id,
+      systemOverlayNameUpdate('equipment', longsword, 'Enhanced Longsword'),
+    )
 
     expect(updated.name).toBe('Enhanced Longsword')
     expect(updated.catalogLayer).toBe('system')
@@ -211,10 +265,12 @@ describe('createHomebrewContent (equipment)', () => {
       await resolveCatalogForCampaign(equipmentWriteConfig.readConfig, campaign.id)
     ).find((item) => item.slug === 'bracers-of-defense' && item.kind === 'magic_item')!
 
-    const updated = await updateContentEntity(equipmentWriteConfig, campaign.id, bracers.id, {
-      kind: 'magic_item',
-      rarity: 'very_rare',
-    })
+    const updated = await updateContentEntity(
+      equipmentWriteConfig,
+      campaign.id,
+      bracers.id,
+      systemOverlayDraftUpdate('equipment', bracers, { kind: 'magic_item', rarity: 'very_rare' }),
+    )
 
     if (updated.kind !== 'magic_item') throw new Error('expected magic item')
     expect(updated.rarity).toBe('very_rare')
@@ -331,21 +387,26 @@ describe('createHomebrewContent (classes)', () => {
     expect(rogueChoice).toBeDefined()
     if (!rogueChoice) throw new Error('expected rogue skill choice')
 
-    await updateContentEntity(classWriteConfig, campaign.id, rogue.id, {
-      characterCreation: {
-        ...rogue.characterCreation,
-        proficiencies: {
-          skills: {
-            choices: [
-              {
-                ...rogueChoice,
-                from: [...rogueChoice.from, 'medicine'],
-              },
-            ],
+    await updateContentEntity(
+      classWriteConfig,
+      campaign.id,
+      rogue.id,
+      systemOverlayDraftUpdate('classes', rogue, {
+        characterCreation: {
+          ...rogue.characterCreation,
+          proficiencies: {
+            skills: {
+              choices: [
+                {
+                  ...rogueChoice,
+                  from: [...rogueChoice.from, 'medicine'],
+                },
+              ],
+            },
           },
         },
-      },
-    })
+      }),
+    )
 
     const classes = await resolveClassesForCampaign(campaign.id)
     const patchedRogue = classes.find((cls) => cls.slug === 'rogue')!
@@ -395,17 +456,38 @@ describe('createHomebrewContent (spells)', () => {
 
   it('accepts a patched class that gained spellcasting', async () => {
     const campaign = await makeTestCampaign()
-    await ClassPatchModel.create({
-      campaignId: campaign.id,
-      targetId: 'srd-cc-5.2.1:barbarian',
-      patch: {
-        spellcasting: {
-          level: 1,
-          progression: 'full',
-          ability: 'wis',
-          preparation: 'known',
+    const barbarian = (await resolveClassesForCampaign(campaign.id)).find(
+      (cls) => cls.slug === 'barbarian',
+    )!
+    await updateContentEntity(classWriteConfig, campaign.id, barbarian.id, {
+      systemOverlayIntent: {
+        set: {
+          spellcasting: {
+            slotProgressionId: 'full-caster',
+            ability: 'wis',
+          },
+        },
+        collections: {
+          features: {
+            kind: 'identity',
+            overrides: [],
+            additions: [
+              {
+                origin: 'homebrew',
+                id: 'spellcasting',
+                row: {
+                  kind: 'spellcasting',
+                  id: 'spellcasting',
+                  name: 'Spellcasting',
+                  level: 1,
+                },
+              },
+            ],
+            removedIds: [],
+          },
         },
       },
+      expectedOverlayRevision: overlayRevisionOf(barbarian),
     })
 
     const created = await createHomebrewContent(spellWriteConfig, campaign.id, {
@@ -434,9 +516,12 @@ describe('createHomebrewContent (spells)', () => {
       await resolveCatalogForCampaign(spellWriteConfig.readConfig, campaign.id)
     ).find((s) => s.slug === 'fire-bolt')!
 
-    const updated = await updateContentEntity(spellWriteConfig, campaign.id, fireBolt.id, {
-      name: 'Enhanced Fire Bolt',
-    })
+    const updated = await updateContentEntity(
+      spellWriteConfig,
+      campaign.id,
+      fireBolt.id,
+      systemOverlayNameUpdate('spells', fireBolt, 'Enhanced Fire Bolt'),
+    )
 
     expect(updated.name).toBe('Enhanced Fire Bolt')
     expect(updated.catalogLayer).toBe('system')
@@ -466,9 +551,12 @@ describe('createHomebrewContent (spells)', () => {
     expect(parsedUpdate.resolution?.origin).toBeUndefined()
     expect(parsedUpdate.resolution?.areaOfEffect).toBeUndefined()
 
-    const updated = await updateContentEntity(spellWriteConfig, campaign.id, eldritchBlast.id, {
-      resolution: patchedResolution,
-    })
+    const updated = await updateContentEntity(
+      spellWriteConfig,
+      campaign.id,
+      eldritchBlast.id,
+      systemOverlayDraftUpdate('spells', eldritchBlast, { resolution: patchedResolution }),
+    )
 
     expect(updated.resolution).toEqual(patchedResolution)
     expect(updated.catalogLayer).toBe('system')
@@ -507,9 +595,12 @@ describe('createHomebrewContent (feats)', () => {
       (f) => f.slug === 'alert',
     )!
 
-    const updated = await updateContentEntity(featWriteConfig, campaign.id, alert.id, {
-      name: 'Enhanced Alert',
-    })
+    const updated = await updateContentEntity(
+      featWriteConfig,
+      campaign.id,
+      alert.id,
+      systemOverlayNameUpdate('feats', alert, 'Enhanced Alert'),
+    )
 
     expect(updated.name).toBe('Enhanced Alert')
     expect(updated.catalogLayer).toBe('system')

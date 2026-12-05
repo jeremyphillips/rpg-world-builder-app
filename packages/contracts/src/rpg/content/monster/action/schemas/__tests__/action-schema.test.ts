@@ -68,7 +68,7 @@ describe('monsterActionSchema', () => {
     expect(
       createMonsterInputSchema.safeParse({
         ...MONSTER_TEST_INPUT,
-        actions: [{ ...natural, preset: 'claw' }],
+        actions: [{ ...natural, recognizedPresetId: 'claw' }],
       }).success,
     ).toBe(true)
   })

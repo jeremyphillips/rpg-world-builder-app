@@ -234,12 +234,15 @@ describe('speciesPatchSchema', () => {
       id: 'patch-1',
       createdAt: '2024-05-21T00:00:00.000Z',
       updatedAt: '2024-05-21T00:00:00.000Z',
-      patch: { movement: { walk: 25 } },
+      patch: { version: 1 as const, revision: 0, set: { movement: { walk: 25 } } },
     }
     expect(speciesPatchSchema.safeParse(base).success).toBe(false)
     expect(
-      speciesPatchSchema.safeParse({ ...base, campaignId: 'camp-1', targetId: 'srd-cc-5.2.1:elf' })
-        .success,
+      speciesPatchSchema.safeParse({
+        ...base,
+        campaignId: 'camp-1',
+        targetId: 'srd-cc-5.2.1:elf',
+      }).success,
     ).toBe(true)
   })
 })

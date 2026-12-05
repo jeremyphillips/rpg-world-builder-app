@@ -390,7 +390,8 @@ const updateEquipmentInputBase = z.discriminatedUnion('kind', [
   serviceBodySchema
     .extend({ slug: slugSchema })
     .partial()
-    .extend({ kind: serviceBodySchema.shape.kind }),
+    .extend({ kind: serviceBodySchema.shape.kind })
+    .strict(),
   magicItemBodySchema
     .extend({ slug: slugSchema })
     .partial()

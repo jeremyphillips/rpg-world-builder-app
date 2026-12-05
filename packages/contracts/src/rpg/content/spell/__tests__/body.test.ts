@@ -335,10 +335,10 @@ describe('spellPatchSchema', () => {
       id: 'patch_1',
       campaignId: 'camp_1',
       targetId: fireBolt.id,
-      patch: { name: 'Ember Bolt' },
+      patch: { version: 1 as const, revision: 0, set: { name: 'Ember Bolt' } },
       ...timestamps,
     }
-    expect(spellPatchSchema.parse(patch)).toEqual(patch)
+    expect(spellPatchSchema.parse(patch).patch).toEqual(patch.patch)
   })
 
   it('requires campaignId and targetId', () => {
