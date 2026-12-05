@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Spell } from '@rpg/contracts'
 
+// eslint-disable-next-line @typescript-eslint/no-restricted-imports -- host owns spell-picker wiring
 import { MonsterSpellPickerHost } from '../monsters/components/form/spells/spell-picker-host'
 
 export type StructuredPrimaryFieldsSpellPicker = {

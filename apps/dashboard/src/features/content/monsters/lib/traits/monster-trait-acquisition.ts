@@ -1,4 +1,4 @@
-import { CREATURE_TRAIT_GROUPS, type CreatureTraitVocabularyId } from '@rpg/contracts'
+import { type CREATURE_TRAIT_GROUPS, type CreatureTraitVocabularyId } from '@rpg/contracts'
 
 import { type AcquisitionFamilyOption, type AcquisitionMenuOption } from '../../../lib/acquisition'
 import {

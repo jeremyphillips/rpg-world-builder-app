@@ -8,6 +8,7 @@ import {
   deriveEquipmentDraftEntries,
   indexCharacterBuildCatalog,
   resolveEquipmentAcquisitionBuilderContext,
+  resolveMagicItemGrantRequirement,
   standardStartingWealthTableId,
   startingEquipmentChoiceSetId,
 } from '@rpg/contracts'
@@ -150,6 +151,7 @@ describe('equipment cart integration', () => {
     const equipment = deriveEquipmentDraftEntries(purchaseResult.draft, cartCatalogIndex, {
       startingWealth: equipmentStepHeroMagicItemWealthFixture,
       rulesetId: RULESET,
+      magicItemRequirement: resolveMagicItemGrantRequirement(cartContext.characterKind),
     })
 
     expect(equipment.weapons).toEqual(

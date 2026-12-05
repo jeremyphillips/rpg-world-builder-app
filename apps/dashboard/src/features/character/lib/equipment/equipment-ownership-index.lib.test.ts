@@ -4,6 +4,7 @@ import {
   buildMagicItemAllowanceId,
   createEmptyCharacterBuilderDraft,
   indexCharacterBuildCatalog,
+  resolveMagicItemGrantRequirement,
   standardStartingWealthTableId,
   startingEquipmentChoiceSetId,
   type CharacterBuilderDraft,
@@ -109,7 +110,10 @@ describe('buildEquipmentPickerOwnershipIndex', () => {
       buildEquipmentPickerOwnershipIndex({
         draft,
         catalogIndex,
-        options: { startingWealth: equipmentStepHeroMagicItemWealthFixture },
+        options: {
+          startingWealth: equipmentStepHeroMagicItemWealthFixture,
+          magicItemRequirement: resolveMagicItemGrantRequirement('pc'),
+        },
       }),
       equipmentStepPotionOfHealingFixture.id,
     )

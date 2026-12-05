@@ -35,7 +35,7 @@ describe('AbilitiesStep', () => {
         context={context}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyFieldPatch={vi.fn()}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -52,7 +52,7 @@ describe('AbilitiesStep', () => {
         context={context}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyFieldPatch={vi.fn()}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -72,7 +72,7 @@ describe('AbilitiesStep', () => {
           class: { classId: undefined, level: 0 },
         }}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyFieldPatch={vi.fn()}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -94,7 +94,7 @@ describe('AbilitiesStep', () => {
           class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
         }}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyFieldPatch={vi.fn()}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -124,7 +124,7 @@ describe('AbilitiesStep', () => {
             stepId: 'abilities',
           },
         ]}
-        onDraftChange={vi.fn()}
+        applyFieldPatch={vi.fn()}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -149,7 +149,7 @@ describe('AbilitiesStep', () => {
           },
         }}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyFieldPatch={vi.fn()}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,

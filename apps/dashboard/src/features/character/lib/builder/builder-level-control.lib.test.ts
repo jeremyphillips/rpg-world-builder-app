@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  confirmBuilderGraphProposal,
   createEmptyCharacterBuilderDraft,
   resolveCharacterLevelConstraints,
   sanitizeClassForLevel,
@@ -43,6 +44,31 @@ describe('builder-level-control.lib', () => {
         class: { classId: 'srd-cc-5.2.1:fighter', level: 2 },
       },
     })
+  })
+
+  it('discards stale level confirmation when the draft reference changed', () => {
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
+      choiceSelections: {
+        'spellcasting:srd-cc-5.2.1:wizard:cantrips': ['srd-cc-5.2.1:fire-bolt'],
+      },
+    }
+
+    const evaluation = evaluateBuilderLevelChange(draft, 2, context)
+    expect(evaluation.kind).toBe('confirm')
+
+    if (evaluation.kind !== 'confirm') {
+      throw new Error('expected a level-change proposal')
+    }
+
+    const replacedDraft = { ...draft }
+    expect(confirmBuilderGraphProposal(evaluation.proposal, replacedDraft, context)).toEqual({
+      status: 'discarded',
+    })
+    expect(confirmBuilderGraphProposal(evaluation.proposal, draft, context).status).toBe(
+      'committed',
+    )
   })
 
   it('strips class identity when changing to level 0', () => {

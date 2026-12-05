@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useContext, useEffect, useMemo } from 'react'
+import React, { useContext, useEffect, useLayoutEffect, useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
 import {
   FormUiContext,
@@ -8,6 +8,7 @@ import {
   FormValidationProducerProvider,
   type FormIssue,
   type FormItem,
+  type FormUiContextValue,
   type FormValidationProducerSession,
   type FormValidationProducerSlot,
 } from '@rpg/ui/form'
@@ -25,7 +26,7 @@ export type FormSubmitStampWatchRefs = {
   persistValuesSnapshotRef: React.RefObject<string | null>
   persistSupersededRef: React.RefObject<boolean>
   uiRef: React.RefObject<Pick<
-    import('@rpg/ui/form').FormUiContextValue,
+    FormUiContextValue,
     'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
   > | null>
   setSnapshotStamp: (stamp: number) => void
@@ -37,15 +38,24 @@ export type FormSubmitProducerBoundarySnapshot = {
   snapshotStamp: number
   replaceSlot: (slot: FormValidationProducerSlot, issues: readonly FormIssue[]) => void
   interactiveResolverFields: FormItem[]
-  stampWatchRefs: FormSubmitStampWatchRefs
+  stampWatchRefsRef: React.RefObject<FormSubmitStampWatchRefs>
 }
 
-function useFormSubmitProducerStampWatch(refs: FormSubmitStampWatchRefs) {
+export type FormSubmitProducerBoundaryProps = FormSubmitProducerBoundarySnapshot & {
+  children: React.ReactNode
+}
+
+function useFormSubmitProducerStampWatch(
+  stampWatchRefsRef: React.RefObject<FormSubmitStampWatchRefs | null>,
+) {
   const ui = useContext(FormUiContext)
-  refs.uiRef.current = ui
   const rhf = useFormContext()
+  useLayoutEffect(() => {
+    if (stampWatchRefsRef.current) stampWatchRefsRef.current.uiRef.current = ui
+  })
   useEffect(() => {
-    if (!rhf) return
+    const refs = stampWatchRefsRef.current
+    if (!rhf || !refs) return
     refs.stampWatchLeasesRef.current += 1
     if (refs.stampWatchLeasesRef.current === 1) {
       const subscription = rhf.watch((_values, info) => {
@@ -85,46 +95,46 @@ function useFormSubmitProducerStampWatch(refs: FormSubmitStampWatchRefs) {
         refs.stampWatchCleanupRef.current = null
       }
     }
-  }, [rhf])
+  }, [rhf, stampWatchRefsRef, ui])
 }
 
-/** Stable component type. Reads the live snapshot from `boundaryRef` so a stamp update does not remount the subscription. */
+/** Headless stamp subscription; keeps producer chrome out of the main boundary tree. */
 export function FormSubmitProducerStampBridge({
-  boundaryRef,
-}: {
-  boundaryRef: React.RefObject<FormSubmitProducerBoundarySnapshot>
-}) {
-  useFormSubmitProducerStampWatch(boundaryRef.current.stampWatchRefs)
-  if (!boundaryRef.current.mountProducerChrome) return null
+  mountProducerChrome,
+  stampWatchRefsRef,
+}: Pick<FormSubmitProducerBoundarySnapshot, 'mountProducerChrome' | 'stampWatchRefsRef'>) {
+  useFormSubmitProducerStampWatch(stampWatchRefsRef)
+  if (!mountProducerChrome) return null
   return null
 }
 
 export function FormSubmitProducerBoundary({
   children,
-  boundaryRef,
-}: {
-  children: React.ReactNode
-  boundaryRef: React.RefObject<FormSubmitProducerBoundarySnapshot>
-}) {
-  const snapshot = boundaryRef.current
-  useFormSubmitProducerStampWatch(snapshot.stampWatchRefs)
-
-  if (!snapshot.mountProducerChrome) {
-    return <>{children}</>
-  }
+  mountProducerChrome,
+  producerSession,
+  snapshotStamp,
+  replaceSlot,
+  interactiveResolverFields,
+  stampWatchRefsRef,
+}: FormSubmitProducerBoundaryProps) {
+  useFormSubmitProducerStampWatch(stampWatchRefsRef)
 
   const value = useMemo(
     () => ({
-      session: snapshot.producerSession,
-      stamp: snapshot.snapshotStamp,
-      replaceSlot: snapshot.replaceSlot,
+      session: producerSession,
+      stamp: snapshotStamp,
+      replaceSlot,
     }),
-    [snapshot.producerSession, snapshot.replaceSlot, snapshot.snapshotStamp],
+    [producerSession, replaceSlot, snapshotStamp],
   )
+
+  if (!mountProducerChrome) {
+    return <>{children}</>
+  }
 
   return (
     <FormValidationProducerProvider {...value}>
-      <FormValidationInteractiveProducerBridge fields={snapshot.interactiveResolverFields} />
+      <FormValidationInteractiveProducerBridge fields={interactiveResolverFields} />
       {children}
     </FormValidationProducerProvider>
   )

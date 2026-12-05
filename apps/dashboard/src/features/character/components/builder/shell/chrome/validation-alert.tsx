@@ -3,7 +3,7 @@ import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character
 import { Alert } from '@rpg/ui'
 
 export type CharacterBuilderValidationAlertProps = {
-  issues: CharacterBuildValidationIssue[]
+  issues: readonly CharacterBuildValidationIssue[]
   heading?: string
 }
 

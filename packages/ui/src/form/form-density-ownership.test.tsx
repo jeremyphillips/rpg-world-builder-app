@@ -63,10 +63,9 @@ describe('shell density parity', () => {
     expect(screen.getByLabelText('Name').closest('.gap-4')).toBeInTheDocument()
     // Compact anatomy uses region-owned 4px padding (ui-field-label-region--sm), not Root stack gap.
     const fieldRoot = screen.getByLabelText('Name').closest('[data-field-anatomy]')
-    expect(fieldRoot?.querySelector('[data-field-label-region]')?.className).toContain(
-      'ui-field-label-region--sm',
-      'ui-field-label-region',
-    )
+    const labelRegionClass = fieldRoot?.querySelector('[data-field-label-region]')?.className ?? ''
+    expect(labelRegionClass).toContain('ui-field-label-region--sm')
+    expect(labelRegionClass).toContain('ui-field-label-region')
   })
 
   it('Form defaults to comfortable density', () => {

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../lib/add-custom-refinement-issue'
 
-import { overlayOrderedList } from '../content/lib/system-overlay/overlay-presets'
+import { overlayOrderedList } from './overlay/overlay-presets'
 
 import {
   ABILITY_IDS,

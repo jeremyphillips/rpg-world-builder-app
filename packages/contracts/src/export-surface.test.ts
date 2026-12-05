@@ -16,6 +16,23 @@ describe('@rpg/contracts export surface', () => {
     expect(exportNames(contentExports)).toEqual([...snapshot.content])
   })
 
+  it('does not re-export removed character builder resolution slice symbols', () => {
+    const removedSymbols = [
+      'buildCharacterPreview',
+      'toCharacterDerivationInput',
+      'isChoiceSetSatisfied',
+      'isChoiceSetBuilderComplete',
+      'areRequiredChoiceSetsSatisfied',
+      'areRequiredChoiceSetsBuilderComplete',
+      'resolveChoiceSetRequiredToComplete',
+    ] as const
+
+    const exported = new Set([...snapshot.root, ...snapshot.content])
+    for (const symbol of removedSymbols) {
+      expect(exported.has(symbol), `${symbol} should not be on the export surface`).toBe(false)
+    }
+  })
+
   it('does not re-export removed prose save consolidation symbols', () => {
     const removedSymbols = [
       'savingThrowFieldGroup',

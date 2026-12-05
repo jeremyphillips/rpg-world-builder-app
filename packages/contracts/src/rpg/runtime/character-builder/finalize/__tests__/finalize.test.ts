@@ -10,15 +10,17 @@ import {
   finalizePcCharacterBuild,
   isCharacterBuildFinalizationError,
 } from '../finalize'
-import { builderTestContext } from '../../__tests__/fixtures/test-fixtures'
+import {
+  builderTestContext,
+  createCampaignNpcBuildContext,
+  createCampaignPcBuildContext,
+} from '../../__tests__/fixtures/test-fixtures'
 import {
   spellcastingTestContext,
   wizardCantrips,
   wizardClass,
   wizardLevelOneSpells,
 } from '../../__tests__/fixtures/spellcasting-test-fixtures'
-import { resolveAvailableChoices } from '../../resolvers/registry/resolve-choices'
-import { resolveLanguageChoiceSets } from '../../resolvers/ruleset/resolve-language-choice-sets'
 import { ORIGIN_LANGUAGES_CHOICE_ID } from '../../../../primitives/proficiency/character-creation-proficiency-rules'
 
 function makeCompleteDraft(overrides: Partial<CharacterBuilderDraft> = {}): CharacterBuilderDraft {
@@ -37,6 +39,14 @@ function makeCompleteDraft(overrides: Partial<CharacterBuilderDraft> = {}): Char
       scores: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
     },
     ...overrides,
+    choiceSelections: {
+      'class:srd-cc-5.2.1:fighter:class-skills': [
+        'srd-cc-5.2.1:athletics',
+        'srd-cc-5.2.1:acrobatics',
+      ],
+      [`ruleset:srd-cc-5.2.1:${ORIGIN_LANGUAGES_CHOICE_ID}`]: ['elvish', 'dwarvish'],
+      ...overrides.choiceSelections,
+    },
   }
 }
 
@@ -106,43 +116,23 @@ describe('finalizePcCharacterBuild', () => {
   })
 
   it('merges skill selections with selection sources', () => {
-    const input = finalizePcCharacterBuild(
-      makeCompleteDraft({
-        choiceSelections: {
-          'class:srd-cc-5.2.1:fighter:class-skills': ['srd-cc-5.2.1:athletics'],
-        },
-      }),
-      builderTestContext,
-      {
-        resolvedChoiceSets: [
-          {
-            id: 'class:srd-cc-5.2.1:fighter:class-skills',
-            sourceType: 'class',
-            sourceId: 'srd-cc-5.2.1:fighter',
-            choiceType: 'skillProficiency',
-            label: 'Choose Skills',
-            min: 1,
-            max: 2,
-            options: [{ id: 'srd-cc-5.2.1:athletics', label: 'Athletics' }],
-            required: true,
-          },
-        ],
-      },
-    )
+    const input = finalizePcCharacterBuild(makeCompleteDraft(), builderTestContext)
 
-    expect(input.proficiencies.skills).toEqual([
-      {
-        skill: 'athletics',
-        rank: 'proficient',
-        sources: [
-          {
-            kind: 'classFeature',
-            sourceId: 'srd-cc-5.2.1:fighter',
-            grantId: 'class:srd-cc-5.2.1:fighter:class-skills',
-          },
-        ],
-      },
-    ])
+    expect(input.proficiencies.skills).toEqual(
+      expect.arrayContaining([
+        {
+          skill: 'athletics',
+          rank: 'proficient',
+          sources: [
+            {
+              kind: 'classFeature',
+              sourceId: 'srd-cc-5.2.1:fighter',
+              grantId: 'class:srd-cc-5.2.1:fighter:class-skills',
+            },
+          ],
+        },
+      ]),
+    )
   })
 
   it('assembles language proficiencies under proficiencies.languages', () => {
@@ -152,11 +142,7 @@ describe('finalizePcCharacterBuild', () => {
         [originChoiceSetId]: ['elvish', 'dwarvish'],
       },
     })
-    const choiceSets = resolveLanguageChoiceSets(makeCompleteDraft(), builderTestContext)
-
-    const input = finalizePcCharacterBuild(draft, builderTestContext, {
-      resolvedChoiceSets: choiceSets,
-    })
+    const input = finalizePcCharacterBuild(draft, builderTestContext)
 
     expect(input.proficiencies.languages).toEqual([
       {
@@ -200,7 +186,7 @@ describe('finalizePcCharacterBuild', () => {
   })
 
   it('rejects NPC build contexts', () => {
-    const npcContext = { ...builderTestContext, characterKind: 'npc' as const }
+    const npcContext = createCampaignNpcBuildContext()
 
     expect(() => finalizePcCharacterBuild(makeCompleteDraft(), npcContext)).toThrow(
       CharacterBuildFinalizationError,
@@ -243,14 +229,12 @@ describe('finalizePcCharacterBuild', () => {
       },
     }
 
-    const context = {
-      ...builderTestContext,
-      playActor: { kind: 'new_pc' as const },
+    const context = createCampaignPcBuildContext({
       catalog: {
         ...builderTestContext.catalog,
         classes: [...builderTestContext.catalog.classes, restrictedClass],
       },
-    }
+    })
 
     expect(() =>
       finalizePcCharacterBuild(
@@ -307,25 +291,12 @@ describe('finalizePcCharacterBuild', () => {
       makeCompleteDraft({
         class: { classId: storedFighterWithEquipment.id, level: 1 },
         choiceSelections: {
+          'class:srd-cc-5.2.1:fighter:class-skills': ['srd-cc-5.2.1:athletics'],
+          [`ruleset:srd-cc-5.2.1:${ORIGIN_LANGUAGES_CHOICE_ID}`]: ['elvish', 'dwarvish'],
           'class:srd-cc-5.2.1:fighter:starting-equipment': ['pack-a'],
         },
       }),
       context,
-      {
-        resolvedChoiceSets: [
-          {
-            id: 'class:srd-cc-5.2.1:fighter:starting-equipment',
-            sourceType: 'class',
-            sourceId: 'srd-cc-5.2.1:fighter',
-            choiceType: 'equipment',
-            label: 'Choose Starting Equipment',
-            min: 1,
-            max: 1,
-            options: [{ id: 'pack-a', label: 'Pack A' }],
-            required: true,
-          },
-        ],
-      },
     )
 
     expect(input.wealth).toEqual({ cp: 0, sp: 0, gp: 10, pp: 0 })
@@ -393,6 +364,8 @@ describe('finalizePcCharacterBuild', () => {
       makeCompleteDraft({
         class: { classId: storedFighterWithEquipment.id, level: 1 },
         choiceSelections: {
+          'class:srd-cc-5.2.1:fighter:class-skills': ['srd-cc-5.2.1:athletics'],
+          [`ruleset:srd-cc-5.2.1:${ORIGIN_LANGUAGES_CHOICE_ID}`]: ['elvish', 'dwarvish'],
           'class:srd-cc-5.2.1:fighter:starting-equipment': ['pack-a'],
         },
         equipment: {
@@ -404,21 +377,6 @@ describe('finalizePcCharacterBuild', () => {
         },
       }),
       context,
-      {
-        resolvedChoiceSets: [
-          {
-            id: 'class:srd-cc-5.2.1:fighter:starting-equipment',
-            sourceType: 'class',
-            sourceId: 'srd-cc-5.2.1:fighter',
-            choiceType: 'equipment',
-            label: 'Choose Starting Equipment',
-            min: 1,
-            max: 1,
-            options: [{ id: 'pack-a', label: 'Pack A' }],
-            required: true,
-          },
-        ],
-      },
     )
 
     expect(input.wealth).toEqual({ cp: 0, sp: 0, gp: 8, pp: 0 })
@@ -473,26 +431,17 @@ describe('finalizePcCharacterBuild', () => {
         equipment: [...builderTestContext.catalog.equipment, plateArmor],
       },
     }
-    const resolvedChoiceSets = [
-      {
-        id: 'class:srd-cc-5.2.1:fighter:starting-equipment',
-        sourceType: 'class' as const,
-        sourceId: 'srd-cc-5.2.1:fighter',
-        choiceType: 'equipment' as const,
-        label: 'Choose Starting Equipment',
-        min: 1,
-        max: 1,
-        options: [{ id: 'pack-a', label: 'Pack A' }],
-        required: true,
-      },
-    ]
     const draft = makeCompleteDraft({
       class: { classId: fighter.id, level: 1 },
       abilities: {
         method: 'standard-array',
         scores: { str: 8, dex: 14, con: 13, int: 12, wis: 10, cha: 15 },
       },
-      choiceSelections: { 'class:srd-cc-5.2.1:fighter:starting-equipment': ['pack-a'] },
+      choiceSelections: {
+        'class:srd-cc-5.2.1:fighter:class-skills': ['srd-cc-5.2.1:athletics'],
+        [`ruleset:srd-cc-5.2.1:${ORIGIN_LANGUAGES_CHOICE_ID}`]: ['elvish', 'dwarvish'],
+        'class:srd-cc-5.2.1:fighter:starting-equipment': ['pack-a'],
+      },
       equipment: {
         mode: 'package',
         purchases: [
@@ -503,12 +452,10 @@ describe('finalizePcCharacterBuild', () => {
     })
 
     expect(
-      resolveCharacterBuildAdvisoriesForDraft(draft, context, { resolvedChoiceSets }).map(
-        (advisory) => advisory.code,
-      ),
+      resolveCharacterBuildAdvisoriesForDraft(draft, context).map((advisory) => advisory.code),
     ).toContain('equipment_ability_score_requirement_unmet')
 
-    const input = finalizePcCharacterBuild(draft, context, { resolvedChoiceSets })
+    const input = finalizePcCharacterBuild(draft, context)
     expect(input.equipment.armor.map((entry) => entry.equipmentId)).toEqual([plateArmor.id])
   })
 
@@ -529,11 +476,7 @@ describe('finalizePcCharacterBuild', () => {
         [`spellcasting:${wizardClass.id}:prepared`]: preparedIds,
       },
     }
-    const choiceSets = resolveAvailableChoices(draftWithSpells, spellcastingTestContext)
-
-    const input = finalizePcCharacterBuild(draftWithSpells, spellcastingTestContext, {
-      resolvedChoiceSets: choiceSets,
-    })
+    const input = finalizePcCharacterBuild(draftWithSpells, spellcastingTestContext)
 
     expect(input.spells).toHaveLength(9)
     expect(input.spells?.filter((entry) => entry.collections?.length === 1)).toHaveLength(5)

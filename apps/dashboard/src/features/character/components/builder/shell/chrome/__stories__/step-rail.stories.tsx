@@ -15,7 +15,7 @@ const catalogIndex = indexCharacterBuildCatalog(context.catalog)
 const railProps = {
   context,
   catalogIndex,
-  resolvedChoiceSets: null,
+  resolution: null,
   draftValidationIssues: [] as CharacterBuildValidationIssue[],
   validationVisibleStepIds: [] as CharacterBuilderStepId[],
   onStepSelect: () => undefined,

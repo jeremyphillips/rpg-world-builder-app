@@ -66,6 +66,7 @@ function goldPathPickerItems(args: {
   }
   const { items } = buildEquipmentPickerRecommendationContext({
     equipment,
+    context,
     draft,
     characterClass,
     catalogIndex: indexCharacterBuildCatalog(context.catalog),

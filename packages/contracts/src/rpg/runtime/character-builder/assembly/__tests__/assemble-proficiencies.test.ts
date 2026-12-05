@@ -4,6 +4,7 @@ import { createEmptyCharacterBuilderDraft } from '../../draft/draft'
 import { indexCharacterBuildCatalog } from '../../context'
 import { assembleCharacterProficiencies } from '../assemble-proficiencies'
 import { resolveClassToolChoiceSets } from '../../resolvers/class/resolve-class-tool-choice-sets'
+import { builderTestContext } from '../../__tests__/fixtures/test-fixtures'
 import {
   bardClass,
   fluteTool,
@@ -20,7 +21,13 @@ describe('assembleCharacterProficiencies', () => {
       class: { classId: rogueClass.id, level: 1 as const },
     }
 
-    const proficiencies = assembleCharacterProficiencies(draft, catalogIndex, [], rogueClass)
+    const proficiencies = assembleCharacterProficiencies(
+      draft,
+      catalogIndex,
+      [],
+      rogueClass,
+      builderTestContext,
+    )
 
     expect(proficiencies.tools).toEqual([
       {
@@ -53,7 +60,13 @@ describe('assembleCharacterProficiencies', () => {
       },
     }
 
-    const proficiencies = assembleCharacterProficiencies(draft, catalogIndex, choiceSets, bardClass)
+    const proficiencies = assembleCharacterProficiencies(
+      draft,
+      catalogIndex,
+      choiceSets,
+      bardClass,
+      builderTestContext,
+    )
 
     expect(proficiencies.tools).toEqual([
       {

@@ -35,7 +35,7 @@ export const Empty: Story = {
       context={context}
       draft={createEmptyCharacterBuilderDraft()}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />
@@ -54,7 +54,7 @@ export const PartialAssignment: Story = {
         },
       }}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />
@@ -73,7 +73,7 @@ export const CompleteAssignment: Story = {
         },
       }}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />
@@ -93,7 +93,7 @@ export const WithValidationIssues: Story = {
           stepId: 'abilities',
         },
       ]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />
@@ -109,7 +109,7 @@ export const FighterRecommended: Story = {
         class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
       }}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />
@@ -122,7 +122,7 @@ export const ManualEntry: Story = {
       context={manualContext}
       draft={createEmptyCharacterBuilderDraft()}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />
@@ -140,7 +140,7 @@ export const ManualEntryWithClass: Story = {
         class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
       }}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />

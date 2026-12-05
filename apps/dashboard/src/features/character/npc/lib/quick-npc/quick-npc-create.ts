@@ -100,9 +100,7 @@ function withAdvisories(
 ): QuickNpcPreparedDraft {
   return {
     ...prepared,
-    advisories: resolveCharacterBuildAdvisoriesForDraft(prepared.draft, context, {
-      resolvedChoiceSets: prepared.resolvedChoiceSets,
-    }),
+    advisories: resolveCharacterBuildAdvisoriesForDraft(prepared.draft, context),
   }
 }
 
@@ -175,9 +173,7 @@ export function prepareQuickNpcCreate(args: QuickNpcPrepareCreateArgs): QuickNpc
     throw new CharacterBuildFinalizationError(prepared.issues)
   }
 
-  const input = finalizeNpcCharacterBuild(prepared.draft, args.context, {
-    resolvedChoiceSets: prepared.resolvedChoiceSets,
-  })
+  const input = finalizeNpcCharacterBuild(prepared.draft, args.context)
 
   return {
     draft: prepared.draft,

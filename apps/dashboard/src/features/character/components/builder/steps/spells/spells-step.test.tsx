@@ -4,13 +4,13 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import {
-  buildCharacterPreview,
   characterBuilderStepReadinessMessages,
   createEmptyCharacterBuilderDraft,
   formatFieldMessage,
-  indexCharacterBuildCatalog,
-  resolveAvailableChoices,
+  resolutionChoiceSets,
+  resolveCharacterBuild,
 } from '@rpg/contracts'
+import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 
 import { BUILDER_STEP_CHOOSE_CLASS_PROMPT_ACTION_LABEL } from '../../../../lib/builder/builder-step-choose-class-prompt.lib'
 import {
@@ -42,12 +42,9 @@ describe('SpellsStep', () => {
 
     render(
       <SpellsStep
-        context={context}
-        draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={onNavigateToStep}
       />,
     )
@@ -71,12 +68,9 @@ describe('SpellsStep', () => {
 
     render(
       <SpellsStep
-        context={context}
-        draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -93,24 +87,13 @@ describe('SpellsStep', () => {
         scores: { str: 8, dex: 14, con: 13, int: 15, wis: 12, cha: 10 },
       },
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-    const catalogIndex = indexCharacterBuildCatalog(context.catalog)
-    const preview = buildCharacterPreview(
-      draft,
-      catalogIndex,
-      context.characterCreationRules,
-      context.rulesetId,
-      { resolvedChoiceSets },
-    )
+    const { resolution } = resolveCharacterBuildPreviewFixture(draft, context)
 
     render(
       <SpellsStep
-        context={context}
-        draft={draft}
-        preview={preview}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -125,24 +108,21 @@ describe('SpellsStep', () => {
 
   it('persists cantrip selections through draft.choiceSelections', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyChoiceSelection = vi.fn()
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: spellsStepWizardClass.id, level: 1 as const },
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-    const cantripChoiceSetId = resolvedChoiceSets.find(
+    const resolution = resolveCharacterBuild(draft, context)
+    const cantripChoiceSetId = resolutionChoiceSets(resolution)!.find(
       (choiceSet) => choiceSet.choiceType === 'cantrip',
     )!.id
 
     render(
       <SpellsStep
-        context={context}
-        draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyChoiceSelection={applyChoiceSelection}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -150,36 +130,32 @@ describe('SpellsStep', () => {
     await user.click(screen.getByRole('button', { name: 'Add cantrip' }))
     await user.click(screen.getAllByRole('button', { name: 'Add' })[0]!)
 
-    expect(onDraftChange).toHaveBeenCalledWith({
-      choiceSelections: {
-        [cantripChoiceSetId]: [spellsStepWizardCantrips[0]!.id],
-      },
-    })
+    expect(applyChoiceSelection).toHaveBeenCalledWith(cantripChoiceSetId, [
+      spellsStepWizardCantrips[0]!.id,
+    ])
   })
 
   it('shows Edit when the cantrip ChoiceSet is full and keeps the drawer trigger enabled', () => {
-    const draft = {
+    const baseDraft = {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: spellsStepWizardClass.id, level: 1 as const },
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-    const cantripChoiceSetId = resolvedChoiceSets.find(
+    const baseResolution = resolveCharacterBuild(baseDraft, context)
+    const cantripChoiceSetId = resolutionChoiceSets(baseResolution)!.find(
       (choiceSet) => choiceSet.choiceType === 'cantrip',
     )!.id
+    const draft = {
+      ...baseDraft,
+      choiceSelections: {
+        [cantripChoiceSetId]: spellsStepWizardCantrips.map((spell) => spell.id),
+      },
+    }
 
     render(
       <SpellsStep
-        context={context}
-        draft={{
-          ...draft,
-          choiceSelections: {
-            [cantripChoiceSetId]: spellsStepWizardCantrips.map((spell) => spell.id),
-          },
-        }}
-        preview={null}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -197,12 +173,9 @@ describe('SpellsStep', () => {
 
     const { container } = render(
       <SpellsStep
-        context={context}
-        draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )

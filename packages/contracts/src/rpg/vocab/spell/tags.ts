@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { overlaySlugList } from '../../content/lib/system-overlay/overlay-presets'
+import { overlaySlugList } from '../../primitives/overlay/overlay-presets'
 
 import { damageTypeIdSchema } from '../damage/vocabulary'
 import { effectConditionSchema } from '../effect-condition'

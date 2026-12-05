@@ -17,6 +17,7 @@ import {
   STARTING_CHOICE_CATEGORY_ORDER,
   startingChoiceCategoryLabel,
   startingChoiceMechanicSortIndex,
+  resolveChoiceSetStatus,
   resolveProficiencyChoiceSetPresentation,
   resolveProficiencyPickerItems,
   type CharacterBuildContext,
@@ -328,15 +329,19 @@ export type StartingChoiceCategoryAllowanceStatus = 'none' | 'complete' | 'incom
 export function resolveStartingChoiceCategoryAllowanceStatus(args: {
   entries: readonly StartingChoiceContribution[]
   overrides: Record<string, readonly string[]>
+  choiceSets: readonly ChoiceSet[]
 }): StartingChoiceCategoryAllowanceStatus {
   const allowances = args.entries.filter((entry) => entry.mechanic === 'choice-allowance')
   if (allowances.length === 0) return 'none'
 
+  const choiceSetById = new Map(args.choiceSets.map((choiceSet) => [choiceSet.id, choiceSet]))
+
   for (const entry of allowances) {
     if (entry.mechanic !== 'choice-allowance') continue
+    const choiceSet = choiceSetById.get(entry.choiceSetId)
+    if (!choiceSet) return 'incomplete'
     const selectedIds = args.overrides[entry.choiceSetId] ?? entry.selectedIds
-    const { min, max } = entry.allowance
-    if (selectedIds.length < min || selectedIds.length > max) return 'incomplete'
+    if (resolveChoiceSetStatus(choiceSet, selectedIds).blocking) return 'incomplete'
   }
 
   return 'complete'
@@ -454,15 +459,20 @@ export function normalizeQuickNpcStartingChoiceOverrides(args: {
     startingChoiceOverrides: args.overrides,
     requiredSpellIds: args.requiredSpellIds ?? [],
   })
+  const choiceSetById = new Map(
+    choices.resolvedChoiceSets.map((choiceSet) => [choiceSet.id, choiceSet]),
+  )
   const next: Record<string, string[]> = {}
   for (const entry of choices.contributions) {
     if (entry.mechanic !== 'choice-allowance') continue
+    const choiceSet = choiceSetById.get(entry.choiceSetId)
+    if (!choiceSet) continue
     const current = args.overrides[entry.choiceSetId] ?? [...entry.selectedIds]
     const canonical = canonicalAllowances.get(entry.choiceSetId) ?? { selectedIds: [] }
     const normalized = normalizeStartingChoiceOverride({
       currentIds: current,
       canonicalIds: canonical.selectedIds,
-      allowance: entry.allowance,
+      choiceSet,
     })
     if (normalized) next[entry.choiceSetId] = normalized
   }
@@ -658,16 +668,27 @@ export function startingChoicePickerOptions(args: {
 export function normalizeStartingChoiceOverride(args: {
   currentIds: readonly string[]
   canonicalIds: readonly string[]
-  allowance?: { min: number; max: number }
+  choiceSet: ChoiceSet
 }): string[] | undefined {
-  const allowance = args.allowance ?? {
-    min: args.canonicalIds.length,
-    max: args.canonicalIds.length,
-  }
-  const isComplete =
-    args.currentIds.length >= allowance.min && args.currentIds.length <= allowance.max
-  if (isComplete && startingChoiceFillsMatch(args.currentIds, args.canonicalIds)) {
+  const quotaMet = resolveChoiceSetStatus(args.choiceSet, args.currentIds).quotaMet
+  if (quotaMet && startingChoiceFillsMatch(args.currentIds, args.canonicalIds)) {
     return undefined
   }
   return [...args.currentIds]
+}
+
+export function startingChoiceAllowanceQuotaMet(
+  choiceSet: ChoiceSet | undefined,
+  selectedIds: readonly string[],
+): boolean {
+  if (!choiceSet) return false
+  return resolveChoiceSetStatus(choiceSet, selectedIds).quotaMet
+}
+
+export function startingChoiceAllowanceSelectedCount(
+  choiceSet: ChoiceSet | undefined,
+  selectedIds: readonly string[],
+): number {
+  if (!choiceSet) return selectedIds.length
+  return resolveChoiceSetStatus(choiceSet, selectedIds).validSelectedIds.length
 }

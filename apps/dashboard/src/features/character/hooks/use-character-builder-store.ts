@@ -1,7 +1,6 @@
-import { useMemo } from 'react'
-import { useStore } from 'zustand'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
-import { DEFAULT_SYSTEM_RULESET_ID, type CharacterBuildContext } from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft, type CharacterBuildContext } from '@rpg/contracts'
 import {
   resolveCharacterBuilderDraftKey,
   resolveCharacterBuilderDraftScope,
@@ -12,13 +11,25 @@ import { useSession } from '@/features/auth'
 
 import {
   getCharacterBuilderStore,
-  type CharacterBuilderStoreState,
+  type CharacterBuilderStore,
+  type CharacterBuilderStoreHookState,
 } from '../store/character-builder-store'
+
+const DASHBOARD_BUILDER_SURFACE = 'dashboard' as const
 
 type CharacterBuilderContextSlice = Pick<
   CharacterBuildContext,
-  'surface' | 'characterKind' | 'rulesScope'
+  'characterKind' | 'rulesScope'
 > | null
+
+const SCOPE_PENDING_STORE_SNAPSHOT: CharacterBuilderStoreHookState = {
+  draft: createEmptyCharacterBuilderDraft(),
+  hasPendingRestore: false,
+  pendingRestoredDraft: null,
+  rejectedDraftRestoreReason: null,
+  _hasHydrated: false,
+  clearRejectedDraftRestore: () => {},
+}
 
 function useCharacterBuilderDraftScope(
   context: CharacterBuilderContextSlice,
@@ -27,39 +38,70 @@ function useCharacterBuilderDraftScope(
 
   return useMemo(
     () => (context ? resolveCharacterBuilderDraftScope(context, session?.user.id) : null),
-    [context?.characterKind, context?.surface, context?.rulesScope, session?.user.id],
+    [context?.characterKind, context?.rulesScope, session?.user.id],
+  )
+}
+
+function useCharacterBuilderStoreInstance(
+  context: CharacterBuilderContextSlice,
+): CharacterBuilderStore | null {
+  const scope = useCharacterBuilderDraftScope(context)
+  const storageKey = scope
+    ? resolveCharacterBuilderDraftKey(scope, { surface: DASHBOARD_BUILDER_SURFACE })
+    : null
+
+  return useMemo(
+    () => (storageKey && scope ? getCharacterBuilderStore(storageKey, scope) : null),
+    [scope, storageKey],
   )
 }
 
 export function useCharacterBuilderStore<T>(
   context: CharacterBuilderContextSlice,
-  selector: (state: CharacterBuilderStoreState) => T,
+  selector: (state: CharacterBuilderStoreHookState) => T,
 ): T {
-  const scope = useCharacterBuilderDraftScope(context)
-  const storageKey = scope
-    ? resolveCharacterBuilderDraftKey(scope, { surface: context?.surface })
-    : null
-  const store = storageKey && scope ? getCharacterBuilderStore(storageKey, scope) : null
+  const store = useCharacterBuilderStoreInstance(context)
 
-  return useStore(store ?? getDisabledCharacterBuilderStore(), selector)
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      if (!store) {
+        return () => {}
+      }
+      return store.subscribe(onStoreChange)
+    },
+    [store],
+  )
+
+  const getSnapshot = useCallback(() => {
+    const snapshot: CharacterBuilderStoreHookState = store
+      ? {
+          draft: store.getState().draft,
+          hasPendingRestore: store.getState().hasPendingRestore,
+          pendingRestoredDraft: store.getState().pendingRestoredDraft,
+          rejectedDraftRestoreReason: store.getState().rejectedDraftRestoreReason,
+          _hasHydrated: store.getState()._hasHydrated,
+          clearRejectedDraftRestore: store.getState().clearRejectedDraftRestore,
+        }
+      : SCOPE_PENDING_STORE_SNAPSHOT
+    return selector(snapshot)
+  }, [selector, store])
+
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 }
 
-const disabledStore = getCharacterBuilderStore('character-builder:disabled', {
-  kind: 'standalone',
-  userId: 'disabled',
-  rulesetId: DEFAULT_SYSTEM_RULESET_ID,
-  characterKind: 'pc',
-})
-
-function getDisabledCharacterBuilderStore() {
-  return disabledStore
+export function useCharacterBuilderStoreApi(
+  context: CharacterBuilderContextSlice,
+): CharacterBuilderStore | null {
+  return useCharacterBuilderStoreInstance(context)
 }
 
 export function useCharacterBuilderStorageKey(
   context: CharacterBuilderContextSlice,
 ): string | null {
   const scope = useCharacterBuilderDraftScope(context)
-  return scope ? resolveCharacterBuilderDraftKey(scope, { surface: context?.surface }) : null
+  return scope
+    ? resolveCharacterBuilderDraftKey(scope, { surface: DASHBOARD_BUILDER_SURFACE })
+    : null
 }
 
 export function useCharacterBuilderDraftScopeFromContext(

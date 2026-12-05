@@ -1,22 +1,21 @@
 import { useMemo, useState } from 'react'
 
 import {
+  buildCharacterPreviewFromResolution,
+  resolutionChoiceSets,
   resolveBuilderStepReadiness,
   resolveSpellStepModel,
   resolveSpellcastingProfile,
 } from '@rpg/contracts'
 
-import { withChoiceSetSelections } from '../lib/choice-sets/choice-set-selections'
 import { choiceSetsForSpellsStep } from '../lib/spells/spells-step.lib'
 import type { SpellsStepProps } from './use-spells-step.types'
 
-export function useSpellsStep({
-  context,
-  draft,
-  preview,
-  resolvedChoiceSets,
-  onDraftChange,
-}: SpellsStepProps) {
+export function useSpellsStep({ resolution, applyChoiceSelection }: SpellsStepProps) {
+  const { draft, context } = resolution
+  const resolvedChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
+  const preview = useMemo(() => buildCharacterPreviewFromResolution(resolution), [resolution])
+
   const [openChoiceSetId, setOpenChoiceSetId] = useState<string | null>(null)
   const [pickerInitialSpellLevel, setPickerInitialSpellLevel] = useState<number | undefined>()
   const [activeSpellLevel, setActiveSpellLevel] = useState(1)
@@ -61,20 +60,15 @@ export function useSpellsStep({
   const addChoiceSelection = (choiceSetId: string, optionId: string) => {
     const selections = draft.choiceSelections[choiceSetId] ?? []
     if (selections.includes(optionId)) return
-    onDraftChange({
-      choiceSelections: withChoiceSetSelections(draft, choiceSetId, [...selections, optionId]),
-    })
+    applyChoiceSelection(choiceSetId, [...selections, optionId])
   }
 
   const removeChoiceSelection = (choiceSetId: string, optionId: string) => {
     const selections = draft.choiceSelections[choiceSetId] ?? []
-    onDraftChange({
-      choiceSelections: withChoiceSetSelections(
-        draft,
-        choiceSetId,
-        selections.filter((id) => id !== optionId),
-      ),
-    })
+    applyChoiceSelection(
+      choiceSetId,
+      selections.filter((id) => id !== optionId),
+    )
   }
 
   return {

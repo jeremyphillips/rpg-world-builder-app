@@ -1,4 +1,8 @@
-import { toEquipmentContentId, type CharacterBuildCatalogIndex } from '@rpg/contracts'
+import {
+  toEquipmentContentId,
+  type CharacterBuildCatalogIndex,
+  type CharacterBuildContext,
+} from '@rpg/contracts'
 
 import type { EntitySummaryStatusItem } from '@/features/content'
 
@@ -25,6 +29,7 @@ import type { QuickNpcPreparedDraft } from './quick-npc-create'
  * retained items, and generated scores). Not the species/class/level-only draft.
  */
 export function deriveQuickNpcEquipmentSelectionFacts(args: {
+  context: CharacterBuildContext
   prepared: QuickNpcPreparedDraft | null
   catalogIndex: CharacterBuildCatalogIndex
   rulesetId?: string
@@ -33,6 +38,7 @@ export function deriveQuickNpcEquipmentSelectionFacts(args: {
     return { ...EMPTY_EQUIPMENT_SELECTION_FACTS, rulesetId: args.rulesetId }
   }
   return deriveEquipmentSelectionFacts({
+    context: args.context,
     draft: args.prepared.draft,
     catalogIndex: args.catalogIndex,
     choiceSets: args.prepared.resolvedChoiceSets,

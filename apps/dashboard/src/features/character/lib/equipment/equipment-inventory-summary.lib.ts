@@ -41,6 +41,7 @@ import {
   EQUIPMENT_PENDING_PURCHASE_SOURCE_LABEL,
   formatEquipmentInventorySourceQuantity,
   listEquipmentInventoryRowsFromDraft,
+  resolveEquipmentPickerOwnershipContributionsOptionsFromBuildContext,
   type EquipmentInventoryRow,
   type PackageCustomizeAffordance,
   type StartingPackageCategoryGroup,
@@ -621,7 +622,20 @@ function buildSplitInventoryViewModel(args: {
       aggregateAddedEquipmentRows(addedRows, {
         ...(goldOption
           ? {}
-          : { ownership: buildEquipmentPickerOwnershipIndex({ draft, catalogIndex }) }),
+          : {
+              ownership: buildEquipmentPickerOwnershipIndex({
+                draft,
+                catalogIndex,
+                ...(context
+                  ? {
+                      options:
+                        resolveEquipmentPickerOwnershipContributionsOptionsFromBuildContext(
+                          context,
+                        ),
+                    }
+                  : {}),
+              }),
+            }),
       }),
     ),
   }

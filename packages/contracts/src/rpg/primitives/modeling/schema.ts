@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
 
-import { overlaySlugList } from '../../content/lib/system-overlay/overlay-presets'
+import { overlaySlugList } from '../overlay/overlay-presets'
 
 import { modelingBlockerSchema, modelingGapEntrySchema } from './gap-entry'
 import { EXPLICIT_MODELING_STATUSES } from './status'

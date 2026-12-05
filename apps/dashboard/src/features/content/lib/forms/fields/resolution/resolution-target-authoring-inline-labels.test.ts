@@ -16,8 +16,19 @@ describe('resolution target inline labels', () => {
     const sentence = findInlineSentence(fields)
     expect(sentence).toMatchObject({ labelVisibility: 'srOnly' })
 
-    const segments = (sentence as { segments: { name?: string; options?: { label: string }[] }[] })
-      .segments
+    const segments = (
+      sentence as {
+        segments: Array<{
+          name?: string
+          kind?: string
+          value?: string
+          placeholder?: string
+          start?: { name?: string; placeholder?: string }
+          options?: Array<{ label: string; value?: string }>
+          tone?: string
+        }>
+      }
+    ).segments
     const countKind = segments.find((s) => s.name === 'resolution.target.countKind')
     expect(countKind?.options).toEqual(
       expect.arrayContaining([

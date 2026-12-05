@@ -49,7 +49,7 @@ function SpeciesSaveTraitHost({
         },
       },
     },
-  } as TraitRowForm
+  } as unknown as TraitRowForm
   const form = useForm<{ traits: TraitRowForm[] }>({
     defaultValues: { traits: [row] },
     shouldUnregister: true,

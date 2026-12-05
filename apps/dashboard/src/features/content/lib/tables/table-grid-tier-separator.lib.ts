@@ -1,8 +1,5 @@
 import { formatProgressionTierSeparatorLabel } from './progression-tier-separator.lib'
-import {
-  isTableGridDataRow,
-  type TableGridPresentationRow,
-} from './table-grid-presentation'
+import { isTableGridDataRow, type TableGridPresentationRow } from './table-grid-presentation'
 
 export function presentationIncludesExtendedLevels(
   rows: readonly TableGridPresentationRow[],

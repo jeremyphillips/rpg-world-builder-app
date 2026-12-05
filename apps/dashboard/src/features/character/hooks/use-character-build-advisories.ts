@@ -4,7 +4,6 @@ import {
   resolveCharacterBuildAdvisoriesForDraft,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
-  type ChoiceSet,
 } from '@rpg/contracts'
 import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
@@ -12,10 +11,6 @@ import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builde
 export function useCharacterBuildAdvisories(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  resolvedChoiceSets: readonly ChoiceSet[],
 ): readonly CharacterBuildAdvisory[] {
-  return useMemo(
-    () => resolveCharacterBuildAdvisoriesForDraft(draft, context, { resolvedChoiceSets }),
-    [context, draft, resolvedChoiceSets],
-  )
+  return useMemo(() => resolveCharacterBuildAdvisoriesForDraft(draft, context), [context, draft])
 }

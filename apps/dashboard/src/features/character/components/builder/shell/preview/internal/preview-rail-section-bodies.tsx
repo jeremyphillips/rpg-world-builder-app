@@ -10,12 +10,12 @@ import {
 import { RichTextContent, Text } from '@rpg/ui'
 
 import {
-  countProficiencyChoicesRemaining,
   formatPreviewLanguagesSubsection,
   formatPreviewSavingThrowsSubsection,
   formatPreviewSkillsSubsection,
   formatPreviewToolsSubsection,
 } from '../../../../../lib/builder-preview/format-preview-proficiency-subsection.lib'
+import { sumProficiencyPreviewRemainingCount } from '../../../../../lib/builder-preview/preview-proficiency-choice-status.lib'
 import {
   formatDerivedArmorClass,
   formatPreviewAbilityCell,
@@ -163,17 +163,17 @@ export function CharacterBuilderPreviewProficienciesBody({
   resolvedChoiceSets: readonly ChoiceSet[]
   hasCharacterClass: boolean
 }) {
-  const skillChoicesRemaining = countProficiencyChoicesRemaining(
+  const skillChoicesRemaining = sumProficiencyPreviewRemainingCount(
     resolvedChoiceSets,
     draft,
     'skillProficiency',
   )
-  const languageChoicesRemaining = countProficiencyChoicesRemaining(
+  const languageChoicesRemaining = sumProficiencyPreviewRemainingCount(
     resolvedChoiceSets,
     draft,
     'language',
   )
-  const toolChoicesRemaining = countProficiencyChoicesRemaining(
+  const toolChoicesRemaining = sumProficiencyPreviewRemainingCount(
     resolvedChoiceSets,
     draft,
     'toolProficiency',

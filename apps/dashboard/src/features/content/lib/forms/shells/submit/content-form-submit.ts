@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { type FieldValues } from 'react-hook-form'
 import { getApiValidationIssues } from '@rpg/contracts'
 import { isApiError } from '@rpg/contracts/shared'
@@ -8,6 +8,7 @@ import {
   useSubmitHandler,
   type FormIssue,
   type FormItem,
+  type FormUiContextValue,
   type FormValidationProducerSession,
   type FormValidationProducerSlot,
   type UseSubmitHandlerResult,
@@ -22,7 +23,7 @@ import { runContentFormCommitAttempt } from './content-form-submit-commit.lib'
 import {
   FormSubmitProducerBoundary,
   FormSubmitProducerStampBridge,
-  type FormSubmitProducerBoundarySnapshot,
+  type FormSubmitStampWatchRefs,
 } from './form-submit-producer-boundary.client'
 import {
   ContentFormSubmitSuperseded,
@@ -78,7 +79,7 @@ export function useContentFormSubmit<TValues extends FieldValues>(
   const persistValuesSnapshotRef = useRef<string | null>(null)
   const persistSupersededRef = useRef(false)
   const internalUiRef = useRef<Pick<
-    import('@rpg/ui/form').FormUiContextValue,
+    FormUiContextValue,
     'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
   > | null>(null)
 
@@ -191,7 +192,7 @@ export function useContentFormSubmit<TValues extends FieldValues>(
     [setProducerSession],
   )
 
-  const stampWatchRefs = useRef<FormSubmitProducerBoundarySnapshot['stampWatchRefs']>({
+  const stampWatchRefs = useRef<FormSubmitStampWatchRefs>({
     stampRef,
     stampWatchLeasesRef,
     stampWatchCleanupRef,
@@ -201,37 +202,32 @@ export function useContentFormSubmit<TValues extends FieldValues>(
     uiRef,
     setSnapshotStamp,
   })
-  stampWatchRefs.current.setSnapshotStamp = setSnapshotStamp
 
-  const producerBoundaryRef = useRef<FormSubmitProducerBoundarySnapshot>({
-    mountProducerChrome,
-    producerSession,
-    snapshotStamp,
-    replaceSlot,
-    interactiveResolverFields,
-    stampWatchRefs: stampWatchRefs.current,
+  useLayoutEffect(() => {
+    stampWatchRefs.current.setSnapshotStamp = setSnapshotStamp
   })
-  producerBoundaryRef.current = {
+
+  const producerBoundaryProps = {
     mountProducerChrome,
     producerSession,
     snapshotStamp,
     replaceSlot,
     interactiveResolverFields,
-    stampWatchRefs: stampWatchRefs.current,
+    stampWatchRefsRef: stampWatchRefs,
   }
 
   const ProducerStampBridge = useCallback(
-    () => React.createElement(FormSubmitProducerStampBridge, { boundaryRef: producerBoundaryRef }),
-    [],
+    () => React.createElement(FormSubmitProducerStampBridge, producerBoundaryProps),
+    [interactiveResolverFields, mountProducerChrome, producerSession, replaceSlot, snapshotStamp],
   )
 
   const ProducerBoundary = useCallback(
     ({ children }: { children: React.ReactNode }) =>
       React.createElement(FormSubmitProducerBoundary, {
-        boundaryRef: producerBoundaryRef,
+        ...producerBoundaryProps,
         children,
       }),
-    [],
+    [interactiveResolverFields, mountProducerChrome, producerSession, replaceSlot, snapshotStamp],
   )
 
   return { onSubmit, formError, ProducerBoundary, ProducerStampBridge }

@@ -7,6 +7,7 @@ import { resolveClassToolChoiceSets } from '../../../resolvers/class/resolve-cla
 import { buildChoiceSetId } from '../../../choice-set'
 import { indexCharacterBuildCatalog } from '../../../context'
 import { createEmptyCharacterBuilderDraft } from '../../../draft/draft'
+import { builderTestContext } from '../../../__tests__/fixtures/test-fixtures'
 import { deriveEquipmentRecommendations } from '../derive-equipment-recommendations'
 import { resolveEquipmentPickerItems } from '../resolve-equipment-picker-items'
 import {
@@ -276,6 +277,7 @@ function deriveWithClassToolChoiceSets(
     built.catalogIndex,
     choiceSets,
     characterClass,
+    builderTestContext,
   )
   return {
     ...built,
@@ -326,7 +328,13 @@ function buildContext(
     class: { classId: characterClass.id, level: 1 as const },
     ...draftPatch,
   }
-  const proficiencies = assembleCharacterProficiencies(draft, catalogIndex, [], characterClass)
+  const proficiencies = assembleCharacterProficiencies(
+    draft,
+    catalogIndex,
+    [],
+    characterClass,
+    builderTestContext,
+  )
   return { catalogIndex, proficiencies, draft }
 }
 
@@ -1065,6 +1073,7 @@ describe('deriveEquipmentRecommendations proficiency inference', () => {
       catalogIndex,
       choiceSets,
       storedMonk,
+      builderTestContext,
     )
 
     const recommendations = deriveEquipmentRecommendations({

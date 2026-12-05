@@ -1,0 +1,96 @@
+import type { CharacterBuildContext, CharacterBuildCatalog } from '../context'
+import type { CharacterBuilderDraft } from '../draft/draft'
+import type { ChoiceSet } from '../choice-set'
+import { resolveAvailableChoices } from '../resolvers/registry/resolve-choices'
+import {
+  resolveCharacterBuildLoadout,
+  type CharacterBuildLoadout,
+  type CharacterBuildLoadoutFailure,
+} from '../assembly/resolve-character-build-loadout'
+import { resolveChoiceSetStatuses, type ChoiceSetStatus } from './choice-set-status'
+
+const CATALOG_COLLECTION_KEYS = [
+  'species',
+  'classes',
+  'spells',
+  'equipment',
+  'skillProficiencies',
+  'organizations',
+  'feats',
+  'languages',
+] as const satisfies ReadonlyArray<keyof CharacterBuildCatalog>
+
+export type CharacterBuildCatalogReadiness = 'unavailable' | 'ready'
+
+export type CharacterBuildResolution = {
+  readonly draft: CharacterBuilderDraft
+  readonly context: CharacterBuildContext
+  readonly catalog: CharacterBuildCatalogReadiness
+  readonly choices:
+    | { status: 'unavailable'; reason: 'catalog_unavailable' }
+    | { status: 'ready'; choiceSets: readonly ChoiceSet[]; statuses: readonly ChoiceSetStatus[] }
+  readonly loadout:
+    | { status: 'unavailable'; reason: 'catalog_unavailable' | 'choices_unavailable' }
+    | { status: 'blocked'; reason: CharacterBuildLoadoutFailure }
+    | { status: 'ready'; loadout: CharacterBuildLoadout }
+}
+
+/** True when every required catalog collection is present as an array. */
+export function isCharacterBuildCatalogIndexed(catalog: CharacterBuildCatalog): boolean {
+  return CATALOG_COLLECTION_KEYS.every((key) => Array.isArray(catalog[key]))
+}
+
+export function resolutionChoiceSets(
+  resolution: CharacterBuildResolution,
+): readonly ChoiceSet[] | null {
+  if (resolution.choices.status === 'unavailable') return null
+  return resolution.choices.choiceSets
+}
+
+export function resolutionChoiceSetStatuses(
+  resolution: CharacterBuildResolution,
+): readonly ChoiceSetStatus[] {
+  if (resolution.choices.status === 'unavailable') return []
+  return resolution.choices.statuses
+}
+
+/**
+ * Single mechanical resolution for preview, validation, advisories, prune, and finalize.
+ * Holds draft and context references only — not a second editable draft.
+ */
+export function resolveCharacterBuild(
+  draft: CharacterBuilderDraft,
+  context: CharacterBuildContext,
+): CharacterBuildResolution {
+  if (!isCharacterBuildCatalogIndexed(context.catalog)) {
+    return {
+      draft,
+      context,
+      catalog: 'unavailable',
+      choices: { status: 'unavailable', reason: 'catalog_unavailable' },
+      loadout: { status: 'unavailable', reason: 'catalog_unavailable' },
+    }
+  }
+
+  const choiceSets = resolveAvailableChoices(draft, context)
+  const statuses = resolveChoiceSetStatuses(choiceSets, draft.choiceSelections)
+
+  const choices = {
+    status: 'ready' as const,
+    choiceSets,
+    statuses,
+  }
+
+  const loadoutResult = resolveCharacterBuildLoadout(draft, context, choiceSets)
+  const loadout = loadoutResult.ok
+    ? { status: 'ready' as const, loadout: loadoutResult.loadout }
+    : { status: 'blocked' as const, reason: loadoutResult }
+
+  return {
+    draft,
+    context,
+    catalog: 'ready',
+    choices,
+    loadout,
+  }
+}

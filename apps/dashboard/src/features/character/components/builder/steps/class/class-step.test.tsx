@@ -32,7 +32,7 @@ function createContext() {
 describe('ClassStep', () => {
   it('selects a class when the card is clicked', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const context = createContext()
 
     render(
@@ -40,20 +40,17 @@ describe('ClassStep', () => {
         context={context}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyGraphChange={applyGraphChange}
       />,
     )
 
     await user.click(screen.getByRole('radio', { name: /Fighter/i }))
-    expect(onDraftChange).toHaveBeenCalledWith({
-      class: { classId: fighter.id, level: 1 },
-      choiceSelections: {},
-    })
+    expect(applyGraphChange).toHaveBeenCalledWith({ type: 'setClass', classId: fighter.id })
   })
 
   it('opens details without changing selection', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const context = createContext()
 
     render(
@@ -61,7 +58,7 @@ describe('ClassStep', () => {
         context={context}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyGraphChange={applyGraphChange}
       />,
     )
 
@@ -73,7 +70,7 @@ describe('ClassStep', () => {
     expect(screen.getByRole('heading', { name: 'Fighter' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Proficiencies' })).toBeInTheDocument()
     expect(screen.getByText('Choose 2 from 5 options')).toBeInTheDocument()
-    expect(onDraftChange).not.toHaveBeenCalled()
+    expect(applyGraphChange).not.toHaveBeenCalled()
   })
 
   it('renders authored and generated class features from the details trigger', async () => {
@@ -114,7 +111,7 @@ describe('ClassStep', () => {
         context={context}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyGraphChange={vi.fn()}
       />,
     )
 
@@ -152,7 +149,7 @@ describe('ClassStep', () => {
         context={context}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyGraphChange={vi.fn()}
       />,
     )
 
@@ -189,7 +186,7 @@ describe('ClassStep', () => {
         context={context}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyGraphChange={vi.fn()}
       />,
     )
 
@@ -203,7 +200,7 @@ describe('ClassStep', () => {
 
   it('selects from the sheet and closes it', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const context = createContext()
 
     render(
@@ -211,7 +208,7 @@ describe('ClassStep', () => {
         context={context}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyGraphChange={applyGraphChange}
       />,
     )
 
@@ -220,16 +217,13 @@ describe('ClassStep', () => {
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Select class' }),
     )
 
-    expect(onDraftChange).toHaveBeenCalledWith({
-      class: { classId: fighter.id, level: 1 },
-      choiceSelections: {},
-    })
+    expect(applyGraphChange).toHaveBeenCalledWith({ type: 'setClass', classId: fighter.id })
     expect(screen.queryByRole('heading', { name: 'Proficiencies' })).not.toBeInTheDocument()
   })
 
   it('clears another class package state and keeps a manual purchase', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const rope = pickEquipment('rope')
     const context = createStandaloneBuilderContextFixture({
       catalog: {
@@ -262,25 +256,17 @@ describe('ClassStep', () => {
         context={context}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyGraphChange={applyGraphChange}
       />,
     )
 
     await user.click(screen.getByRole('radio', { name: /Fighter/i }))
-    expect(onDraftChange).toHaveBeenCalledWith({
-      class: { classId: fighter.id, level: 1 },
-      choiceSelections: {},
-      equipment: expect.objectContaining({
-        mode: 'package',
-        editedSincePackageSelection: false,
-        purchases: [{ equipmentId: rope.id, quantity: 1, sourceMode: 'manual' }],
-      }),
-    })
+    expect(applyGraphChange).toHaveBeenCalledWith({ type: 'setClass', classId: fighter.id })
   })
 
   it('keeps an explicit picker-cart purchase when changing class', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const rope = pickEquipment('rope')
     const context = createStandaloneBuilderContextFixture({
       catalog: {
@@ -309,30 +295,17 @@ describe('ClassStep', () => {
         context={context}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyGraphChange={applyGraphChange}
       />,
     )
 
     await user.click(screen.getByRole('radio', { name: /Fighter/i }))
-    expect(onDraftChange).toHaveBeenCalledWith({
-      class: { classId: fighter.id, level: 1 },
-      choiceSelections: {},
-      equipment: expect.objectContaining({
-        purchases: [
-          {
-            equipmentId: rope.id,
-            quantity: 1,
-            sourceMode: 'startingGold',
-            origin: 'picker',
-          },
-        ],
-      }),
-    })
+    expect(applyGraphChange).toHaveBeenCalledWith({ type: 'setClass', classId: fighter.id })
   })
 
   it('does not copy the selected starting package into purchases on class change', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const wizard = pickClass('wizard')
     const context = createStandaloneBuilderContextFixture({
       catalog: { ...createContext().catalog, classes: [fighter, wizard] },
@@ -359,20 +332,12 @@ describe('ClassStep', () => {
         context={context}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyGraphChange={applyGraphChange}
       />,
     )
 
     await user.click(screen.getByRole('radio', { name: /Wizard/i }))
-    expect(onDraftChange).toHaveBeenCalledWith(
-      expect.objectContaining({
-        class: { classId: wizard.id, level: 1 },
-        equipment: expect.objectContaining({
-          purchases: [],
-          classPackage: { state: 'unresolved' },
-        }),
-      }),
-    )
+    expect(applyGraphChange).toHaveBeenCalledWith({ type: 'setClass', classId: wizard.id })
   })
 
   itAxe('has no axe accessibility violations', async () => {
@@ -381,7 +346,7 @@ describe('ClassStep', () => {
         context={createContext()}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyGraphChange={vi.fn()}
       />,
     )
 

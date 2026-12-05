@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { overlayAtomic } from '../content/lib/system-overlay/annotate'
+import { overlayAtomic } from './overlay/annotate'
 import type { GameTermEntry, VocabularyTerm } from '../vocab/types'
 import { getTermCompactLabel } from '../vocab/types'
 

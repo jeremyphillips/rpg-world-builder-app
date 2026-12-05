@@ -68,8 +68,6 @@ function createCampaignNpcContext(
   organizations: Organization[] = [lanternGuild],
 ): CampaignNpcBuildContext {
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'npc',
 
     rulesScope: { type: 'campaign', campaignId: TEST_CAMPAIGN_ID, rulesetId: TEST_RULESET_ID },

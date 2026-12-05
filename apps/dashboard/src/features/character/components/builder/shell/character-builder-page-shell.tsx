@@ -9,11 +9,16 @@ import { pageShellInsetTopClasses } from '@/components/layout/page/page-spacing.
 
 export type CharacterBuilderPageShellProps = {
   children: ReactNode
+  heading?: ReactNode
   className?: string
 }
 
 /** Viewport-bound full-width shell — sole owner of ViewportWorkspace + PageShell for builder routes. */
-export function CharacterBuilderPageShell({ children, className }: CharacterBuilderPageShellProps) {
+export function CharacterBuilderPageShell({
+  children,
+  heading,
+  className,
+}: CharacterBuilderPageShellProps) {
   return (
     <ViewportWorkspace className={className}>
       <PageShell
@@ -23,6 +28,7 @@ export function CharacterBuilderPageShell({ children, className }: CharacterBuil
         className={viewportWorkspacePaneClasses}
       >
         <div className={cn('flex min-h-0 flex-1 flex-col', pageShellInsetTopClasses)}>
+          {heading}
           {children}
         </div>
       </PageShell>

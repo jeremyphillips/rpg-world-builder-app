@@ -8,6 +8,8 @@ import {
   getSpellDeliveryMethodLabel,
   getSpellSchoolLabel,
   type CastingTimeUnit,
+  choiceSetRemainingSelectionCapacity,
+  resolveChoiceSetStatus,
   type ChoiceSet,
   type Spell,
   type SpellPickerItem,
@@ -245,10 +247,11 @@ export function resolveSpellPickerEmptyStateKind(
   selectedIds: readonly string[],
 ): SpellPickerEmptyStateKind | undefined {
   if (itemsLength > 0 || !choiceSet) return undefined
+  const selectedCount = resolveChoiceSetStatus(choiceSet, selectedIds).validSelectedIds.length
   return resolveCatalogPickerEmptyStateKind({
     itemsLength,
     choiceSetMax: choiceSet.max,
-    selectedCount: selectedIds.length,
+    selectedCount,
   })
 }
 
@@ -538,5 +541,6 @@ export function isSpellSelectionFull(
   choiceSet: ChoiceSet | undefined,
 ): boolean {
   if (!choiceSet) return false
-  return selectedIds.length >= choiceSet.max
+  const status = resolveChoiceSetStatus(choiceSet, selectedIds)
+  return choiceSetRemainingSelectionCapacity(choiceSet, status) === 0
 }

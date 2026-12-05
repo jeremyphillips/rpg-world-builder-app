@@ -15,6 +15,7 @@ import {
   resolveActiveSpellLevelSuffix,
   resolveSpellPickerEmptyStateKind,
   resolveSpellPickerEmptyStateMessage,
+  isSpellSelectionFull,
   resolveSpellPickerLevelChipChange,
   resolveValidSpellPickerSort,
   toggleSpellPickerLevelSelection,
@@ -67,9 +68,25 @@ describe('spell-picker-drawer.lib', () => {
     expect(resolveSpellPickerEmptyStateKind(0, spellPickerCantripChoiceSetFixture, [])).toBe(
       'no-options',
     )
+    const [firstCantrip, secondCantrip] = spellPickerCantripChoiceSetFixture.options.map(
+      (option) => option.id,
+    )
     expect(
-      resolveSpellPickerEmptyStateKind(0, spellPickerCantripChoiceSetFixture, ['a', 'b']),
+      resolveSpellPickerEmptyStateKind(0, spellPickerCantripChoiceSetFixture, [
+        firstCantrip!,
+        secondCantrip!,
+      ]),
     ).toBe('selection-full')
+    expect(
+      resolveSpellPickerEmptyStateKind(0, spellPickerCantripChoiceSetFixture, [
+        firstCantrip!,
+        secondCantrip!,
+        'stale-cantrip',
+      ]),
+    ).toBe('selection-full')
+    expect(
+      isSpellSelectionFull([firstCantrip!, 'stale-cantrip'], spellPickerCantripChoiceSetFixture),
+    ).toBe(false)
     expect(resolveSpellPickerEmptyStateMessage('no-options')).toBe(SPELL_PICKER_NO_OPTIONS_MESSAGE)
     expect(resolveSpellPickerEmptyStateMessage('selection-full')).toBe(
       SPELL_PICKER_SELECTION_FULL_MESSAGE,

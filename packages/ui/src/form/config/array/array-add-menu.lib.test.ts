@@ -56,6 +56,7 @@ describe('array-add-menu.lib', () => {
             (items as Array<{ grantType?: string }>).some((row) => row.grantType === 'movement'),
         },
       ],
+      enableSearch: false as const,
     }
 
     expect(buildArrayAddMenuItems(menu, [{ grantType: 'movement' }])).toEqual([
@@ -77,6 +78,7 @@ describe('array-add-menu.lib', () => {
           appendDefaults: { kind: 'a' },
         },
       ],
+      enableSearch: false as const,
     }
     const built = buildArrayAddMenuItems(menu, [], {
       presentation: { row: { disabled: true, note: 'Only available for Creature targets' } },
@@ -101,6 +103,7 @@ describe('array-add-menu.lib', () => {
             note: 'Incomplete effect',
           },
         ],
+        enableSearch: false as const,
       },
       [],
     )

@@ -1,17 +1,13 @@
-import type { ChoiceSet } from './choice-set'
+import type { CharacterBuildResolution } from './resolution/resolve-character-build'
 import type { CharacterBuilderStepId } from '../../character-builder/step-ids'
 
 // ---------------------------------------------------------------------------
-// Shared options for preview, validation, and finalization.
+// Shared options for validation phases that need step context.
 // ---------------------------------------------------------------------------
 
 export type CharacterBuildEngineOptions = {
-  /**
-   * ChoiceSets from {@link resolveAvailableChoices}. Pass `null` before
-   * resolvers run — MVP-A defers choice-dependent steps. Pass `[]` when
-   * resolvers ran but found no ChoiceSets for the current draft.
-   */
-  resolvedChoiceSets?: readonly ChoiceSet[] | null
+  /** Memoized resolution from the shell; when omitted, validators resolve internally. */
+  resolution?: CharacterBuildResolution
   /** Required when `phase` is `stepSubmit`. */
   stepId?: CharacterBuilderStepId
 }

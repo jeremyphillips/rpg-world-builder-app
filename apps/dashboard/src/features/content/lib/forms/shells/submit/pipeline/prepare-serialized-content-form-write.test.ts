@@ -6,7 +6,7 @@ import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
 } from '../../../../../monsters/lib/form/monster-form-values'
-import { organizationFormDef } from '../../../../organizations/lib/organization-form-def'
+import { organizationFormDef } from '../../../../../organizations/lib/organization-form-def'
 import { prepareSerializedContentFormWrite } from './prepare-serialized-content-form-write.lib'
 
 vi.mock('../../../registry/content-form-serialize-input.lib', () => ({

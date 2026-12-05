@@ -14,9 +14,9 @@ export function spellCastingSectionsFromFormValues(
 ): SpellCastingSections {
   const block = values.legendaryActions
   return {
-    actions: values.actions,
-    bonusActions: values.bonusActions,
-    reactions: values.reactions,
+    actions: values.actions as SpellCastingSections['actions'],
+    bonusActions: values.bonusActions as SpellCastingSections['bonusActions'],
+    reactions: values.reactions as SpellCastingSections['reactions'],
     ...(block
       ? {
           legendaryActions: mergeLegendaryActionsBlock(

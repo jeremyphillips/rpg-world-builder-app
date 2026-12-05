@@ -1,6 +1,6 @@
 import { ConfirmDialog } from '@rpg/ui'
 
-import type { BuilderStepReadinessState } from '@rpg/contracts'
+import type { BuilderStepReadinessState, CharacterBuilderDraft } from '@rpg/contracts'
 
 import {
   EQUIPMENT_STEP_SWITCH_CONFIRM_DESCRIPTION,
@@ -23,7 +23,11 @@ import type { EquipmentStepProps } from './equipment-step.types'
 import type { useEquipmentStep } from '../../../../hooks/use-equipment-step'
 import { useEquipmentPickerAcquisition } from '../../../../hooks/use-equipment-picker-acquisition'
 
-type EquipmentStepInteractiveProps = Pick<EquipmentStepProps, 'draft' | 'onDraftChange'> & {
+type EquipmentStepInteractiveProps = Pick<
+  EquipmentStepProps,
+  'applyChoiceSelection' | 'applyEquipmentAction'
+> & {
+  draft: CharacterBuilderDraft
   step: ReturnType<typeof useEquipmentStep>
   readiness: BuilderStepReadinessState
 }
@@ -34,7 +38,7 @@ function EquipmentStepStartingOptions({
   draft,
   step,
 }: {
-  draft: EquipmentStepInteractiveProps['draft']
+  draft: CharacterBuilderDraft
   step: EquipmentStepModel
 }) {
   if (step.classOptionsReplaced) {
@@ -76,7 +80,7 @@ function scrollToStartingEquipmentOptions() {
 // fallow-ignore-next-line complexity
 export function EquipmentStepInteractive({
   draft,
-  onDraftChange,
+  applyEquipmentAction,
   step,
   readiness,
 }: EquipmentStepInteractiveProps) {
@@ -113,7 +117,7 @@ export function EquipmentStepInteractive({
     showBudget: Boolean(showBudget),
     workflowMode: step.pickerWorkflowMode,
     focusedAllowanceId: step.focusedAllowanceId,
-    onDraftChange,
+    applyEquipmentAction,
     onFallbackAdd: handleAddItem,
   })
 

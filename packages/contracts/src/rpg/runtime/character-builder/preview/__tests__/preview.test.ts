@@ -1,16 +1,25 @@
 import { describe, expect, it } from 'vitest'
 
 import { equipmentSchema } from '../../../../content/equipment'
-import { indexCharacterBuildCatalog } from '../../context'
 import { createEmptyCharacterBuilderDraft } from '../../draft/draft'
 import type { CharacterBuilderDraft } from '../../draft/draft'
 import { resolvedField } from '../../../../primitives/mechanics/derived-field'
-import { buildCharacterPreview } from '../preview'
+import { buildCharacterPreviewFromResolution } from '../preview'
+import { resolveCharacterBuild } from '../../resolution/resolve-character-build'
 import {
   builderTestCatalog,
-  builderTestRules,
+  builderTestContext,
   storedFighter,
 } from '../../__tests__/fixtures/test-fixtures'
+
+function previewFor(
+  draft: CharacterBuilderDraft,
+  catalog = builderTestCatalog,
+): ReturnType<typeof buildCharacterPreviewFromResolution> {
+  return buildCharacterPreviewFromResolution(
+    resolveCharacterBuild(draft, { ...builderTestContext, catalog }),
+  )
+}
 
 function makeCompleteDraft(overrides: Partial<CharacterBuilderDraft> = {}): CharacterBuilderDraft {
   return {
@@ -28,24 +37,18 @@ function makeCompleteDraft(overrides: Partial<CharacterBuilderDraft> = {}): Char
 
 const RULESET_ID = 'srd-cc-5.2.1' as const
 
-describe('buildCharacterPreview', () => {
+describe('buildCharacterPreviewFromResolution', () => {
   it('does not throw on an empty draft', () => {
     expect(() =>
-      buildCharacterPreview(
-        createEmptyCharacterBuilderDraft(),
-        indexCharacterBuildCatalog(builderTestCatalog),
-        builderTestRules,
-        RULESET_ID,
+      buildCharacterPreviewFromResolution(
+        resolveCharacterBuild(createEmptyCharacterBuilderDraft(), builderTestContext),
       ),
     ).not.toThrow()
   })
 
   it('returns baseline preview stats without class or DEX', () => {
-    const preview = buildCharacterPreview(
-      createEmptyCharacterBuilderDraft(),
-      indexCharacterBuildCatalog(builderTestCatalog),
-      builderTestRules,
-      RULESET_ID,
+    const preview = buildCharacterPreviewFromResolution(
+      resolveCharacterBuild(createEmptyCharacterBuilderDraft(), builderTestContext),
     )
 
     expect(preview.maxHp).toBeUndefined()
@@ -54,15 +57,10 @@ describe('buildCharacterPreview', () => {
   })
 
   it('returns partial preview without class-selected HP', () => {
-    const preview = buildCharacterPreview(
-      {
-        ...createEmptyCharacterBuilderDraft(),
-        abilities: { method: 'manual', scores: { dex: 14 } },
-      },
-      indexCharacterBuildCatalog(builderTestCatalog),
-      builderTestRules,
-      RULESET_ID,
-    )
+    const preview = previewFor({
+      ...createEmptyCharacterBuilderDraft(),
+      abilities: { method: 'manual', scores: { dex: 14 } },
+    })
 
     expect(preview.maxHp).toBeUndefined()
     expect(preview.ac).toEqual(resolvedField(12))
@@ -70,26 +68,18 @@ describe('buildCharacterPreview', () => {
   })
 
   it('derives hit die max HP when class is selected before abilities', () => {
-    const preview = buildCharacterPreview(
-      {
-        ...createEmptyCharacterBuilderDraft(),
-        class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
-      },
-      indexCharacterBuildCatalog(builderTestCatalog),
-      builderTestRules,
-      RULESET_ID,
-    )
+    const preview = previewFor({
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
+    })
 
     expect(preview.maxHp).toBe(10)
     expect(preview.ac).toEqual(resolvedField(10))
   })
 
   it('derives level-1 fighter stats from a complete draft', () => {
-    const preview = buildCharacterPreview(
-      makeCompleteDraft(),
-      indexCharacterBuildCatalog(builderTestCatalog),
-      builderTestRules,
-      RULESET_ID,
+    const preview = buildCharacterPreviewFromResolution(
+      resolveCharacterBuild(makeCompleteDraft(), builderTestContext),
     )
 
     expect(preview.proficiencyBonus).toBe(2)
@@ -106,37 +96,19 @@ describe('buildCharacterPreview', () => {
   })
 
   it('lists unresolved required ChoiceSet ids', () => {
-    const preview = buildCharacterPreview(
-      makeCompleteDraft(),
-      indexCharacterBuildCatalog(builderTestCatalog),
-      builderTestRules,
-      RULESET_ID,
-      {
-        resolvedChoiceSets: [
-          {
-            id: 'class:srd-cc-5.2.1:fighter:class-skills',
-            sourceType: 'class',
-            sourceId: 'srd-cc-5.2.1:fighter',
-            choiceType: 'skillProficiency',
-            label: 'Choose Skills',
-            min: 2,
-            max: 2,
-            options: [{ id: 'srd-cc-5.2.1:athletics', label: 'Athletics' }],
-            required: true,
-          },
-        ],
-      },
+    const preview = buildCharacterPreviewFromResolution(
+      resolveCharacterBuild(makeCompleteDraft(), builderTestContext),
     )
 
-    expect(preview.unresolvedChoiceSetIds).toEqual(['class:srd-cc-5.2.1:fighter:class-skills'])
+    expect(preview.unresolvedChoiceSetIds).toEqual([
+      'ruleset:srd-cc-5.2.1:origin-languages',
+      'class:srd-cc-5.2.1:fighter:class-skills',
+    ])
   })
 
   it('returns advisory warnings only for non-blocking recommendations', () => {
-    const preview = buildCharacterPreview(
-      createEmptyCharacterBuilderDraft(),
-      indexCharacterBuildCatalog(builderTestCatalog),
-      builderTestRules,
-      RULESET_ID,
+    const preview = buildCharacterPreviewFromResolution(
+      resolveCharacterBuild(createEmptyCharacterBuilderDraft(), builderTestContext),
     )
 
     expect(preview.warnings).toEqual([])
@@ -161,17 +133,17 @@ describe('buildCharacterPreview', () => {
       ],
     }
 
-    const preview = buildCharacterPreview(
+    const preview = previewFor(
       {
         ...createEmptyCharacterBuilderDraft(),
         class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
       },
-      indexCharacterBuildCatalog(catalogWithUnarmoredDefense),
-      builderTestRules,
-      RULESET_ID,
+      catalogWithUnarmoredDefense,
     )
 
-    expect(preview.warnings.some((warning) => warning.includes('Unarmored Defense'))).toBe(true)
+    expect(preview.warnings.some((warning: string) => warning.includes('Unarmored Defense'))).toBe(
+      true,
+    )
   })
 
   it('marks retained purchases as pending without listing them while starting equipment is unresolved', () => {
@@ -192,7 +164,7 @@ describe('buildCharacterPreview', () => {
       gearKind: 'consumable',
     })
 
-    const preview = buildCharacterPreview(
+    const preview = previewFor(
       {
         ...createEmptyCharacterBuilderDraft(),
         class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
@@ -209,7 +181,7 @@ describe('buildCharacterPreview', () => {
           editedSincePackageSelection: false,
         },
       },
-      indexCharacterBuildCatalog({
+      {
         ...builderTestCatalog,
         classes: builderTestCatalog.classes.map((characterClass) =>
           characterClass.id === 'srd-cc-5.2.1:fighter'
@@ -232,9 +204,7 @@ describe('buildCharacterPreview', () => {
             : characterClass,
         ),
         equipment: [rope],
-      }),
-      builderTestRules,
-      RULESET_ID,
+      },
     )
 
     expect(preview.equipmentSummary).toEqual([])

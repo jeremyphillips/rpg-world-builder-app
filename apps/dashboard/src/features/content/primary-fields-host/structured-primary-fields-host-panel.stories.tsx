@@ -34,13 +34,16 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const WithoutSpellPicker: Story = {
+  args: { namePrefix: 'actions.0', children: null },
   render: () => <PrimaryFieldsHostStory />,
 }
 
 export const WithSpellPickerEnabled: Story = {
+  args: { namePrefix: 'actions.0', children: null },
   render: () => <PrimaryFieldsHostStory spellPicker={{ enabled: true, catalog: undefined }} />,
 }
 
 export const WithSpellPickerDisabled: Story = {
+  args: { namePrefix: 'actions.0', children: null },
   render: () => <PrimaryFieldsHostStory spellPicker={{ enabled: false, catalog: undefined }} />,
 }

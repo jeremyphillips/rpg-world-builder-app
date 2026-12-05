@@ -11,7 +11,7 @@ import {
   organizationLocationConnectionKindSchema,
   type OrganizationLocationConnectionFamily,
 } from '../../vocab/location/connection/organization-location-connection'
-import { characterTypeSchema } from '../../runtime/character/sheet/core'
+import { characterTypeSchema } from '../../vocab/character-type'
 
 export const LOCATION_CONNECTED_PARTY_SECTION_GROUP_IDS = [
   'territorial_authority',

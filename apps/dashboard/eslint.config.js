@@ -10,6 +10,16 @@ import {
   createSubsystemBoundaryGuards,
   mergeRestrictedImportOptions,
 } from './eslint/subsystem-boundaries.js'
+import {
+  characterBuilderGenericDraftPatchCallbackMessage,
+  characterBuilderParallelGraphCallbackMessage,
+  characterBuilderShellStepWiringFiles,
+  characterBuilderShellStepWiringIgnores,
+  characterBuilderStepMutationImportRestrictions,
+  characterBuilderStepMutationSurfaceFiles,
+  characterBuilderStepMutationSurfaceIgnores,
+  characterBuilderStepMutationSyntaxRestrictions,
+} from './eslint/character-builder-mutation-boundary.js'
 
 const dashboardDatatableFilterRegionImportGuard = {
   files: [
@@ -698,13 +708,42 @@ const characterBuilderBarrelPatternGroup = [
   `${characterBuilderBoundaries.subsystemGlob}/index.ts`,
 ]
 
-const tableBuilderPreferredPublicAliasRestriction =
-  buildPreferredPublicAliasBarrelRestriction({
-    barrelAlias: tableBuilderBoundaries.barrelAlias,
-    barrelAliasPatterns: tableBuilderBoundaries.barrelAliasPatterns,
-    preferredAlias: tableBuilderUiBridgeAlias,
-    message: tableBuilderPreferredUiBridgeMessage,
-  })
+const characterBuilderContractsAssemblyImportMessage =
+  'Import character builder assembly through @rpg/contracts — use resolveCharacterBuild and buildCharacterPreviewFromResolution.'
+
+const characterBuilderContractsAssemblyImportRuleOptions = {
+  paths: [
+    {
+      name: '@rpg/contracts/rpg/runtime/character-builder/assembly/assemble-proficiencies',
+      message: characterBuilderContractsAssemblyImportMessage,
+    },
+    {
+      name: '@rpg/contracts/rpg/runtime/character-builder/preview/preview-adapter',
+      message: characterBuilderContractsAssemblyImportMessage,
+    },
+  ],
+  patterns: [
+    {
+      group: [
+        '@rpg/contracts/**/character-builder/assembly/**',
+        '@rpg/contracts/rpg/runtime/character-builder/assembly/**',
+        '**/packages/contracts/**/character-builder/assembly/**',
+        '**/packages/contracts/src/rpg/runtime/character-builder/assembly/**',
+        '@rpg/contracts/**/character-builder/preview/preview-adapter',
+        '@rpg/contracts/rpg/runtime/character-builder/preview/preview-adapter*',
+        '**/packages/contracts/**/character-builder/preview/preview-adapter*',
+      ],
+      message: characterBuilderContractsAssemblyImportMessage,
+    },
+  ],
+}
+
+const tableBuilderPreferredPublicAliasRestriction = buildPreferredPublicAliasBarrelRestriction({
+  barrelAlias: tableBuilderBoundaries.barrelAlias,
+  barrelAliasPatterns: tableBuilderBoundaries.barrelAliasPatterns,
+  preferredAlias: tableBuilderUiBridgeAlias,
+  message: tableBuilderPreferredUiBridgeMessage,
+})
 
 const tableBuilderLibPrivateDeepPatterns = [
   ...buildLibPrivateDeepImportPatterns(tableBuilderLibRoot, tableBuilderLibPrivateDeepMessage),
@@ -756,6 +795,7 @@ const dashboardSubsystemOutsideImportGuard = masterDetailBoundaries.buildConsume
         name: characterBuilderBoundaries.barrelAlias,
         message: characterBuilderBarrelMessage,
       },
+      ...characterBuilderContractsAssemblyImportRuleOptions.paths,
     ],
     patterns: [
       {
@@ -779,6 +819,7 @@ const dashboardSubsystemOutsideImportGuard = masterDetailBoundaries.buildConsume
         group: characterBuilderBarrelPatternGroup,
         message: characterBuilderBarrelMessage,
       },
+      ...characterBuilderContractsAssemblyImportRuleOptions.patterns,
     ],
   },
 })
@@ -875,6 +916,40 @@ const dashboardDomainLibSubsystemImportGuard = {
   },
 }
 
+const dashboardCharacterBuilderShellStepWiringGuard = {
+  files: characterBuilderShellStepWiringFiles,
+  ignores: characterBuilderShellStepWiringIgnores,
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: "JSXAttribute[name.name='onDraftChange']",
+        message: characterBuilderGenericDraftPatchCallbackMessage,
+      },
+      {
+        selector: "JSXAttribute[name.name='commitDraftEdit']",
+        message: characterBuilderGenericDraftPatchCallbackMessage,
+      },
+      {
+        selector: "JSXAttribute[name.name='onGraphChange']",
+        message: characterBuilderParallelGraphCallbackMessage,
+      },
+      {
+        selector: "TSPropertySignature[key.name='onDraftChange']",
+        message: characterBuilderGenericDraftPatchCallbackMessage,
+      },
+      {
+        selector: "TSPropertySignature[key.name='commitDraftEdit']",
+        message: characterBuilderGenericDraftPatchCallbackMessage,
+      },
+      {
+        selector: "TSPropertySignature[key.name='onGraphChange']",
+        message: characterBuilderParallelGraphCallbackMessage,
+      },
+    ],
+  },
+}
+
 const dashboardCharacterBuilderFeatureInternalImportGuard =
   characterBuilderBoundaries.buildConsumerImportGuard({
     files: ['src/features/character/**/*.{ts,tsx}'],
@@ -889,12 +964,14 @@ const dashboardCharacterBuilderFeatureInternalImportGuard =
           name: characterBuilderBoundaries.barrelAlias,
           message: characterBuilderBarrelMessage,
         },
+        ...characterBuilderContractsAssemblyImportRuleOptions.paths,
       ],
       patterns: [
         {
           group: characterBuilderBarrelPatternGroup,
           message: characterBuilderBarrelMessage,
         },
+        ...characterBuilderContractsAssemblyImportRuleOptions.patterns,
       ],
     },
   })
@@ -909,6 +986,30 @@ const dashboardCharacterBuilderCardRecipesImportGuard =
 
 const dashboardCharacterBuilderInsiderImportGuard =
   characterBuilderBoundaries.buildInsiderImportGuard()
+
+const characterBuilderFeatureInternalRestrictedImportOptions =
+  dashboardCharacterBuilderFeatureInternalImportGuard.rules[
+    '@typescript-eslint/no-restricted-imports'
+  ][1]
+
+const characterBuilderInsiderRestrictedImportOptions =
+  dashboardCharacterBuilderInsiderImportGuard.rules['@typescript-eslint/no-restricted-imports'][1]
+
+const dashboardCharacterBuilderStepMutationBypassGuard = {
+  files: characterBuilderStepMutationSurfaceFiles,
+  ignores: characterBuilderStepMutationSurfaceIgnores,
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      mergeRestrictedImportOptions(
+        characterBuilderFeatureInternalRestrictedImportOptions,
+        characterBuilderInsiderRestrictedImportOptions,
+        characterBuilderStepMutationImportRestrictions[1],
+      ),
+    ],
+    'no-restricted-syntax': characterBuilderStepMutationSyntaxRestrictions,
+  },
+}
 
 const dashboardCharacterBuilderFeatureIndexReexporterGuard = buildBarrelReexporterGuard({
   files: [characterFeatureIndexPath],
@@ -1360,8 +1461,21 @@ const dashboardAuthApiContractsImportGuard = {
   },
 }
 
+// RTL integration harnesses capture submit/form handles during render; React Compiler
+// immutability/globals rules conflict with that established pattern in tests only.
+const dashboardReactCompilerTestHarnessGuard = {
+  files: ['**/*.{test,integration.test}.{ts,tsx}'],
+  rules: {
+    'react-hooks/immutability': 'off',
+    'react-hooks/globals': 'off',
+    'react-hooks/refs': 'off',
+    'react-hooks/static-components': 'off',
+  },
+}
+
 export default [
   ...react,
+  dashboardReactCompilerTestHarnessGuard,
   ...storybook.configs['flat/recommended'],
   buildingArchetypeAppQuarantine,
   dashboardSourceExcerptImportGuard,
@@ -1401,9 +1515,11 @@ export default [
   dashboardCampaignSubsystemImportGuard,
   dashboardContentSubsystemImportGuard,
   dashboardMasterDetailDomainImportGuard,
+  dashboardCharacterBuilderShellStepWiringGuard,
   dashboardCharacterBuilderFeatureInternalImportGuard,
   dashboardCharacterBuilderCardRecipesImportGuard,
   dashboardCharacterBuilderInsiderImportGuard,
+  dashboardCharacterBuilderStepMutationBypassGuard,
   dashboardCharacterBuilderFeatureIndexReexporterGuard,
   dashboardTableBuilderLibInsiderImportGuard,
   dashboardTableBuilderUiBridgeReexporterGuard,

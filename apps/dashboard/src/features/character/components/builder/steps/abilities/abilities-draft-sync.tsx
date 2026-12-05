@@ -19,7 +19,7 @@ import { AbilitiesScoreFieldRegistry } from './abilities-score-field-registry'
 type AbilitiesDraftSyncProps = {
   context: CharacterBuildContext
   draftAbilities: CharacterBuilderDraftAbilities
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
+  applyFieldPatch: (patch: Partial<CharacterBuilderDraft>, touchCurrentStep?: boolean) => void
 }
 
 /**
@@ -29,11 +29,11 @@ type AbilitiesDraftSyncProps = {
 export function AbilitiesDraftSync({
   context,
   draftAbilities,
-  onDraftChange,
+  applyFieldPatch,
 }: AbilitiesDraftSyncProps) {
   const { control, getValues, reset } = useFormContext<AbilitiesFormValues>()
   const watchedValues = useWatch({ control }) as AbilitiesFormValues | undefined
-  const onDraftChangeRef = useRef(onDraftChange)
+  const applyFieldPatchRef = useRef(applyFieldPatch)
   const priorDraftRef = useRef(draftAbilities)
   const draftAbilitiesRef = useRef(draftAbilities)
   const resolvedMethod = resolveAbilityGenerationMethod(
@@ -41,7 +41,7 @@ export function AbilitiesDraftSync({
   )
 
   useEffect(() => {
-    onDraftChangeRef.current = onDraftChange
+    applyFieldPatchRef.current = applyFieldPatch
     draftAbilitiesRef.current = draftAbilities
   })
 
@@ -60,7 +60,7 @@ export function AbilitiesDraftSync({
     }
 
     if (!areAbilitiesDraftsEqual(draftAbilities, formAbilities)) {
-      onDraftChangeRef.current({ abilities: formAbilities })
+      applyFieldPatchRef.current({ abilities: formAbilities })
     }
   }, [draftAbilities, getValues, reset, resolvedMethod, watchedValues])
 
@@ -68,7 +68,7 @@ export function AbilitiesDraftSync({
     return () => {
       const formAbilities = abilitiesFormValuesToDraft(getValues(), resolvedMethod)
       if (areAbilitiesDraftsEqual(draftAbilitiesRef.current, formAbilities)) return
-      onDraftChangeRef.current({ abilities: formAbilities })
+      applyFieldPatchRef.current({ abilities: formAbilities })
     }
   }, [getValues, resolvedMethod])
 

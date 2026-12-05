@@ -1,10 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import {
-  buildCharacterPreview,
-  createEmptyCharacterBuilderDraft,
-  resolveAvailableChoices,
-} from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
+import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 
 import { pickClass } from '@/features/content'
 import { pickEquipment } from '@/test/fixtures/pick'
@@ -18,21 +15,14 @@ import { CharacterBuilderPreviewRail } from '../preview-rail'
 const context = createStandaloneBuilderContextFixture()
 const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
 const draft = createEmptyCharacterBuilderDraft()
-const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-const preview = buildCharacterPreview(
-  draft,
-  catalogIndex,
-  context.characterCreationRules,
-  context.rulesetId,
-  { resolvedChoiceSets },
-)
+const { preview, resolution } = resolveCharacterBuildPreviewFixture(draft, context)
 
 const defaultArgs = {
   draft,
   context,
   catalogIndex,
   preview,
-  resolvedChoiceSets,
+  resolution,
   currentStepId: 'identity' as const,
   canCreateCharacter: false,
   validationVisibleStepIds: [] as const,
@@ -82,22 +72,16 @@ const pendingDraft = {
     editedSincePackageSelection: false,
   },
 }
-const pendingChoiceSets = resolveAvailableChoices(pendingDraft, pendingContext)
-
 export const PendingStartingEquipment: Story = {
   args: {
     ...defaultArgs,
     draft: pendingDraft,
     context: pendingContext,
     catalogIndex: pendingCatalogIndex,
-    resolvedChoiceSets: pendingChoiceSets,
-    preview: buildCharacterPreview(
-      pendingDraft,
-      pendingCatalogIndex,
-      pendingContext.characterCreationRules,
-      pendingContext.rulesetId,
-      { resolvedChoiceSets: pendingChoiceSets },
-    ),
+    ...(() => {
+      const pending = resolveCharacterBuildPreviewFixture(pendingDraft, pendingContext)
+      return { resolution: pending.resolution, preview: pending.preview }
+    })(),
     currentStepId: 'equipment',
   },
   render: Default.render,

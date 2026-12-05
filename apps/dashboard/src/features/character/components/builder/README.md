@@ -28,7 +28,7 @@ Shell owns chrome and preview anatomy. **Do not** import `shell/internal/**`, `s
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Cross-feature**                                             | `@/features/character` only                                                                                                                                         |
 | **Feature-internal (routes, NPC, hooks, list, equipment, …)** | Builder hosts → `@/features/character`. Domain widgets → their domain paths under `components/`. **Never** `components/builder/**` deep paths or the builder barrel |
-| **`features/character/index.ts`**                             | Sole production importer of `components/builder` (re-exports PageShell + Shell); `buildBarrelReexporterGuard` enforces barrel-only + deep bans on that file          |
+| **`features/character/index.ts`**                             | Sole production importer of `components/builder` (re-exports PageShell + Shell); `buildBarrelReexporterGuard` enforces barrel-only + deep bans on that file         |
 | **Builder insiders**                                          | Relative imports only; **never** `@/features/character/components/builder` or `@/features/character`                                                                |
 
 ## Documented exceptions (non-growing)
@@ -48,5 +48,10 @@ Physical hybrid verification nesting under most of `steps/**` is **deferred**; E
 Declarative registration in [`eslint/subsystem-boundaries.js`](../../../../../eslint/subsystem-boundaries.js)
 (`createSubsystemBoundaryGuards`) with builder overlays in
 [`eslint.config.js`](../../../../../eslint.config.js).
+Draft mutation recurrence guards for builder **steps**, step hooks, and shell step
+wiring live in
+[`eslint/character-builder-mutation-boundary.js`](../../../../../eslint/character-builder-mutation-boundary.js)
+(typed `BuilderStepSessionMutations` only — no generic patch callbacks, store writers, or
+contracts draft-mutation helpers on step surfaces).
 Matrix coverage: `src/test/character-builder-enforcement-eslint-guard.test.ts` via
 [`eslint-guard-harness.ts`](../../../test/eslint-guard-harness.ts).

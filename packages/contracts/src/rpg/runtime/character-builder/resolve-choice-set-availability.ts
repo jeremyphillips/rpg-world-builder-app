@@ -1,5 +1,5 @@
 import type { ChoiceSet } from './choice-set'
-import { resolveChoiceSetRequiredToComplete } from './choice-set'
+import { resolveChoiceSetCompletion } from './choice-set'
 
 export const CHOICE_SET_AVAILABILITY_STATES = ['enough', 'limited', 'none'] as const
 
@@ -21,8 +21,6 @@ export function uniqueEligibleOptionIds(choiceSet: ChoiceSet): string[] {
 export function resolveChoiceSetAvailability(choiceSet: ChoiceSet): ResolvedChoiceSetAvailability {
   const authoredRequiredCount = choiceSet.min
   const availableCount = uniqueEligibleOptionIds(choiceSet).length
-  const requiredToComplete = resolveChoiceSetRequiredToComplete(choiceSet)
-
   let availability: ChoiceSetAvailability
   if (availableCount >= authoredRequiredCount) {
     availability = 'enough'
@@ -32,9 +30,13 @@ export function resolveChoiceSetAvailability(choiceSet: ChoiceSet): ResolvedChoi
     availability = 'none'
   }
 
-  const effectiveRequiredCount = requiredToComplete
-    ? Math.min(authoredRequiredCount, availableCount)
-    : 0
+  const completion = resolveChoiceSetCompletion(choiceSet)
+  const effectiveRequiredCount =
+    completion === 'pool_relaxed'
+      ? Math.min(authoredRequiredCount, availableCount)
+      : completion === 'strict'
+        ? authoredRequiredCount
+        : 0
 
   return {
     availability,
@@ -42,31 +44,6 @@ export function resolveChoiceSetAvailability(choiceSet: ChoiceSet): ResolvedChoi
     authoredRequiredCount,
     effectiveRequiredCount,
   }
-}
-
-export function isChoiceSetBuilderComplete(
-  choiceSet: ChoiceSet,
-  selections: readonly string[],
-): boolean {
-  if (selections.length > choiceSet.max) return false
-
-  const requiredToComplete = resolveChoiceSetRequiredToComplete(choiceSet)
-  if (!requiredToComplete) return true
-
-  const { availability, effectiveRequiredCount } = resolveChoiceSetAvailability(choiceSet)
-  if (availability === 'none') return true
-
-  return selections.length >= effectiveRequiredCount
-}
-
-/** Returns true when every required ChoiceSet is builder-complete for the selection map. */
-export function areRequiredChoiceSetsBuilderComplete(
-  choiceSets: readonly ChoiceSet[],
-  selectionMap: Readonly<Record<string, string[] | readonly string[]>>,
-): boolean {
-  return choiceSets.every(
-    (cs) => !cs.required || isChoiceSetBuilderComplete(cs, selectionMap[cs.id] ?? []),
-  )
 }
 
 export function formatChoiceSetAvailabilityLead(choiceSet: ChoiceSet): string | undefined {

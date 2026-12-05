@@ -8,6 +8,7 @@ import {
   builderTestContext,
   createCharacterBuildContext,
 } from '../../__tests__/fixtures/test-fixtures'
+import { ORIGIN_LANGUAGES_CHOICE_ID } from '../../../../primitives/proficiency/character-creation-proficiency-rules'
 
 function makeClassedNpcDraft() {
   return {
@@ -18,6 +19,13 @@ function makeClassedNpcDraft() {
     abilities: {
       method: 'standard-array' as const,
       scores: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+    },
+    choiceSelections: {
+      'class:srd-cc-5.2.1:fighter:class-skills': [
+        'srd-cc-5.2.1:athletics',
+        'srd-cc-5.2.1:acrobatics',
+      ],
+      [`ruleset:srd-cc-5.2.1:${ORIGIN_LANGUAGES_CHOICE_ID}`]: ['elvish', 'dwarvish'],
     },
   }
 }
@@ -120,6 +128,9 @@ describe('finalizeNpcCharacterBuild', () => {
       abilities: {
         method: 'standard-array' as const,
         scores: { str: 12, dex: 11, con: 10, int: 9, wis: 8, cha: 7 },
+      },
+      choiceSelections: {
+        [`ruleset:srd-cc-5.2.1:${ORIGIN_LANGUAGES_CHOICE_ID}`]: ['elvish', 'dwarvish'],
       },
     }
 

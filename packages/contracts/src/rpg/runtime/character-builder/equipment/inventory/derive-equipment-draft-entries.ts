@@ -527,8 +527,9 @@ function inventoryBeforeGenericGrants(
 
   const withPackage = packageRowsForContext(draft, context, catalogIndex)
   const rulesetId = rulesetIdForDraft(draft, context, catalogIndex, options)
+  const magicItemRequirement = options?.magicItemRequirement
   const withMagic =
-    rulesetId === undefined
+    rulesetId === undefined || magicItemRequirement === undefined
       ? withPackage
       : appendMagicItemGrantsFromDraft(
           draft,
@@ -536,7 +537,7 @@ function inventoryBeforeGenericGrants(
           options?.startingWealth,
           rulesetId,
           withPackage,
-          options?.magicItemRequirement ?? 'exact',
+          magicItemRequirement,
         )
 
   return purchasesForContext(draft, context, catalogIndex, withMagic)
@@ -610,12 +611,15 @@ export function listAppliedMagicItemGrantSelections(
   const rulesetId = rulesetIdForDraft(draft, context, catalogIndex, options)
   if (rulesetId === undefined) return []
 
+  const requirement = options?.magicItemRequirement
+  if (requirement === undefined) return []
+
   return listAppliedMagicItemSelections({
     draft,
     catalogIndex,
     startingWealth: options?.startingWealth,
     rulesetId,
-    requirement: options?.magicItemRequirement ?? 'exact',
+    requirement,
   })
 }
 

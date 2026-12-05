@@ -1,10 +1,14 @@
-import { buildChoiceSetId, isChoiceSetSatisfied, type ChoiceSet } from '../choice-set'
+import { buildChoiceSetId, type ChoiceSet } from '../choice-set'
+import {
+  dedupeAndDropStaleSelections,
+  resolveChoiceSetStatus,
+} from '../resolution/choice-set-status'
+import { resolveCharacterBuild } from '../resolution/resolve-character-build'
 import { indexCharacterBuildCatalog, type CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
 import { characterBuilderValidationMessages } from '../messages/character-builder-messages'
 import { cloneEquipmentDraftChannel } from '../equipment/starting/equipment-draft-base'
 import { startingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
-import { resolveAvailableChoices } from '../resolvers/registry/resolve-choices'
 import type { RecommendationSourceRef } from '../recommendation'
 import { getChoiceSetStepId } from '../steps'
 import { validationIssue } from '../validate/issue'
@@ -47,7 +51,7 @@ export type ResolveAutomaticChoiceSelectionsArgs = {
 export type AutomaticChoiceSelectionsSuccess = {
   ok: true
   draft: CharacterBuilderDraft
-  resolvedChoiceSets: ChoiceSet[]
+  resolvedChoiceSets: readonly ChoiceSet[]
   suggestedBy: AutomaticChoiceSuggestedBy
 }
 
@@ -92,13 +96,13 @@ function findUnsatisfiedRequiredChoiceSet(
   choiceSets: readonly ChoiceSet[],
   pinnedChoiceSetIds: ReadonlySet<string> | undefined,
 ): ChoiceSet | undefined {
-  return choiceSets.find(
-    (choiceSet) =>
-      choiceSet.required &&
-      !pinnedChoiceSetIds?.has(choiceSet.id) &&
-      !(isEquipmentSkipped(draft) && getChoiceSetStepId(choiceSet) === 'equipment') &&
-      !isChoiceSetSatisfied(choiceSet, draft.choiceSelections[choiceSet.id] ?? []),
-  )
+  return choiceSets.find((choiceSet) => {
+    if (!choiceSet.required) return false
+    if (pinnedChoiceSetIds?.has(choiceSet.id)) return false
+    if (isEquipmentSkipped(draft) && getChoiceSetStepId(choiceSet) === 'equipment') return false
+    const status = resolveChoiceSetStatus(choiceSet, draft.choiceSelections[choiceSet.id] ?? [])
+    return !status.quotaMet && status.completion !== 'optional'
+  })
 }
 
 /**
@@ -156,7 +160,20 @@ export function resolveAutomaticChoiceSelections({
   }
 
   for (let iteration = 0; iteration < AUTOMATIC_BUILD_ITERATION_CEILING; iteration += 1) {
-    const choiceSets = resolveAvailableChoices(draft, context)
+    const candidateResolution = resolveCharacterBuild(draft, context)
+    if (candidateResolution.choices.status !== 'ready') {
+      return {
+        ok: false,
+        issues: [
+          validationIssue(
+            'choice_sets_loading',
+            characterBuilderValidationMessages.choiceSetsLoading(),
+          ),
+        ],
+      }
+    }
+    const choiceSets = candidateResolution.choices.choiceSets
+    draft = dedupeAndDropStaleSelections(draft, choiceSets)
     draft = stripIllegalChoiceSelections(draft, choiceSets)
     const target = findUnsatisfiedRequiredChoiceSet(draft, choiceSets, pinnedChoiceSetIds)
 

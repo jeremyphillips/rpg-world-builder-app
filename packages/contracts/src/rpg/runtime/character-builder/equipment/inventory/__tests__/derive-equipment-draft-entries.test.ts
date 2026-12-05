@@ -6,6 +6,7 @@ import { standardStartingWealthTableId } from '../../../../../campaign/rules/sta
 import { createEmptyCharacterBuilderDraft } from '../../../draft/draft'
 import { indexCharacterBuildCatalog } from '../../../context'
 import { startingEquipmentChoiceSetId } from '../../starting/resolve-starting-equipment-choice-sets'
+import { buildMagicItemAllowanceId } from '../magic-item-selection'
 import {
   applyEquipmentPurchaseIntent,
   resolveEquipmentAcquisitionBuilderContext,
@@ -629,6 +630,103 @@ describe('deriveEquipmentDraftEntries', () => {
     )
     expect(inventoryQuantityForEquipmentId(declined, leatherArmor.id)).toBe(0)
     expect(inventoryQuantityForEquipmentId(declined, rope.id)).toBe(2)
+  })
+
+  it('does not apply magic-item grants when magicItemRequirement is omitted', () => {
+    const commonPotion = equipmentSchema.parse({
+      id: `${RULESET}:potion-of-healing`,
+      slug: 'potion-of-healing',
+      rulesetId: RULESET,
+      catalogLayer: 'system',
+      status: 'published',
+      campaignId: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      name: 'Potion of Healing',
+      description: '',
+      cost: { amount: 50, currency: 'gp' },
+      kind: 'magic_item',
+      rarity: 'common',
+      magicItemCategory: 'potion',
+    })
+
+    const fighterClass: ClassStored = {
+      ...storedDruid,
+      id: `${RULESET}:fighter`,
+      name: 'Fighter',
+      characterCreation: {
+        startingEquipment: {
+          choose: 1,
+          options: [
+            {
+              id: 'starting-gold',
+              label: 'Starting Gold',
+              items: [],
+              wealth: { gp: 100 },
+            },
+          ],
+        },
+      },
+    }
+
+    const startingWealthWithMagicGrant = {
+      name: 'Standard',
+      scope: { kind: 'standard' as const },
+      tiers: [
+        {
+          id: 'hero',
+          label: 'Hero',
+          minLevel: 1,
+          maxLevel: 20,
+          includeNormalStartingEquipment: true,
+          magicItemGrants: [{ rarity: 'common' as const, quantity: 1 }],
+        },
+      ],
+    }
+
+    const catalogIndex = indexCharacterBuildCatalog({
+      species: [],
+      classes: [fighterClass],
+      spells: [],
+      equipment: [commonPotion],
+      skillProficiencies: [],
+      organizations: [],
+      feats: [],
+      languages: [],
+    })
+
+    const allowanceId = buildMagicItemAllowanceId({
+      startingWealthTableId: standardStartingWealthTableId(RULESET),
+      tierId: 'hero',
+      rarity: 'common',
+    })
+
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: fighterClass.id, level: 1 as const },
+      choiceSelections: {
+        [startingEquipmentChoiceSetId(fighterClass.id)]: ['starting-gold'],
+      },
+      equipment: {
+        mode: 'gold' as const,
+        purchases: [],
+        magicItemSelections: [{ allowanceId, equipmentId: commonPotion.id, quantity: 1 }],
+        editedSincePackageSelection: false,
+      },
+    }
+
+    const withoutRequirement = deriveEquipmentDraftEntries(draft, catalogIndex, {
+      startingWealth: startingWealthWithMagicGrant,
+      rulesetId: RULESET,
+    })
+    expect(withoutRequirement.magicItems ?? []).toHaveLength(0)
+
+    const withRequirement = deriveEquipmentDraftEntries(draft, catalogIndex, {
+      startingWealth: startingWealthWithMagicGrant,
+      rulesetId: RULESET,
+      magicItemRequirement: 'exact',
+    })
+    expect(withRequirement.magicItems).toHaveLength(1)
   })
 
   it('does not assemble purchases while the starting equipment option is unresolved', () => {

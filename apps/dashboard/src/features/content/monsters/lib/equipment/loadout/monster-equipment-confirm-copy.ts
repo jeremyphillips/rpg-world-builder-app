@@ -7,14 +7,14 @@ function formatRemoveEquipmentConfirmTitle(name: string): string {
 }
 
 function formatRemoveEquipmentConfirmBody(actionSummary: string): string {
-  return `This ${getContentTypeSentenceLabel('equipment', 1)} is used by ${actionSummary}. Those actions keep a missing weapon until you choose another or delete them.`
+  return `This ${getContentTypeSentenceLabel('equipment')} is used by ${actionSummary}. Those actions keep a missing weapon until you choose another or delete them.`
 }
 
 function formatRemoveEquipmentConfirmLabel(_actionCount: number): string {
   return MONSTER_REMOVE_EQUIPMENT_CONFIRM_LABEL
 }
 
-const EQUIPMENT_REMOVAL_CUSTOMIZED_BODY = `This ${getContentTypeSentenceLabel('equipment', 1)} has customizations that will be discarded.`
+const EQUIPMENT_REMOVAL_CUSTOMIZED_BODY = `This ${getContentTypeSentenceLabel('equipment')} has customizations that will be discarded.`
 
 export type EquipmentRemovalConfirmCopyInput = {
   displayName: string
@@ -92,7 +92,7 @@ export function formatEquipmentRemovalConfirmCopy({
     'linked action',
     'linked actions',
   )
-  const equipmentPhrase = getContentTypeSentenceLabel('equipment', 1)
+  const equipmentPhrase = getContentTypeSentenceLabel('equipment')
   return {
     headline: formatRemoveEquipmentConfirmTitle(displayName),
     description: `This ${equipmentPhrase} has customizations and is used by ${actionPhrase}. Removing it discards those customizations. The actions keep a missing weapon until you choose another or delete them.${summarySuffix}`,

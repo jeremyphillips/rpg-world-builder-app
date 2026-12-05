@@ -17,7 +17,7 @@ import { useFormValidationPresentation } from './use-form-validation-presentatio
 
 const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
 
-function shell({
+function Shell({
   children,
   producer,
   publishPresentationIssues = [{ path: 'level', message: 'Legacy', severity: 'field' }],
@@ -55,7 +55,7 @@ describe('useFormValidationPresentation producer authority', () => {
     ])
 
     const { result } = renderHook(() => useFormValidationPresentation(), {
-      wrapper: ({ children }) => shell({ children, producer: { session, stamp: 1 } }),
+      wrapper: ({ children }) => Shell({ children, producer: { session, stamp: 1 } }),
     })
 
     expect(result.current.issues.map((issue) => issue.path)).toEqual(['name'])
@@ -63,7 +63,7 @@ describe('useFormValidationPresentation producer authority', () => {
 
   it('does not replace RHF issues with publishPresentationIssues when no producer is mounted', () => {
     const { result } = renderHook(() => useFormValidationPresentation(), {
-      wrapper: ({ children }) => shell({ children }),
+      wrapper: ({ children }) => Shell({ children }),
     })
 
     expect(result.current.issues.map((issue) => issue.path)).not.toContain('level')
@@ -72,7 +72,7 @@ describe('useFormValidationPresentation producer authority', () => {
   it('returns an empty list from producer projection when slots are clear', () => {
     const session = createEmptyFormValidationProducerSession()
     const { result } = renderHook(() => useFormValidationPresentation(), {
-      wrapper: ({ children }) => shell({ children, producer: { session, stamp: 1 } }),
+      wrapper: ({ children }) => Shell({ children, producer: { session, stamp: 1 } }),
     })
 
     expect(result.current.issues).toEqual([])

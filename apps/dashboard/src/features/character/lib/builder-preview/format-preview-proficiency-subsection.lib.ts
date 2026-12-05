@@ -3,9 +3,7 @@ import {
   getToolCategoryLabel,
   type CharacterBuildCatalogIndex,
   type CharacterBuildPreview,
-  type CharacterBuilderDraft,
   type CharacterBuildPreviewSavingThrow,
-  type ChoiceSet,
 } from '@rpg/contracts'
 
 import { resolveLanguagePreviewLabel } from './language-preview-label'
@@ -25,19 +23,6 @@ export type PreviewProficiencySubsection = {
 function formatRemainingChoiceLine(count: number, categoryLabel: string): string | null {
   if (count <= 0) return null
   return `${count} ${categoryLabel} choice${count === 1 ? '' : 's'} remaining`
-}
-
-export function countProficiencyChoicesRemaining(
-  choiceSets: readonly ChoiceSet[],
-  draft: CharacterBuilderDraft,
-  choiceType: ChoiceSet['choiceType'],
-): number {
-  return choiceSets
-    .filter((choiceSet) => choiceSet.choiceType === choiceType && choiceSet.required)
-    .reduce((total, choiceSet) => {
-      const selected = (draft.choiceSelections[choiceSet.id] ?? []).length
-      return total + Math.max(choiceSet.max - selected, 0)
-    }, 0)
 }
 
 function formatSavingThrowEntry(save: CharacterBuildPreviewSavingThrow): string {

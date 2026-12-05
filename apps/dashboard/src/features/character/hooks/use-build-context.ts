@@ -40,8 +40,6 @@ export function useBuildContext(rulesetId: SystemRulesetId | undefined) {
     if (!rulesetId || !query.data) return null
 
     return {
-      channel: 'build',
-      surface: 'dashboard',
       characterKind: 'pc',
       rulesScope: { type: 'ruleset', rulesetId },
       ownershipTarget: { type: 'user' },

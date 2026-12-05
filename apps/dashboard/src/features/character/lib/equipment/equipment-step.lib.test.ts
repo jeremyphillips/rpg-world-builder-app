@@ -44,8 +44,8 @@ import {
   equipmentStepLuteFixture,
   equipmentStepMonkClassFixture,
   equipmentStepBattleaxeFixture,
-  createEquipmentStepContextFixture,
 } from './equipment-step.fixtures'
+import { createCampaignPcBuilderContextFixture } from '../fixtures/character-builder-fixtures'
 
 function applyEquipmentStepPatch(
   args: Parameters<typeof applyEquipmentStepAction>[0],
@@ -82,8 +82,6 @@ function createEquipmentStepContextWithStartingWealth(
   startingWealth: StartingWealthRules,
 ): CharacterBuildContext {
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
     rulesScope: { type: 'ruleset', rulesetId: equipmentStepBardClassFixture.rulesetId },
     ownershipTarget: { type: 'user' },
@@ -189,6 +187,7 @@ describe('equipment-step.lib', () => {
       catalogIndex: equipmentStepCatalogIndexFixture,
       choiceSets: [],
       budget,
+      context,
     })
 
     const breastplate = items.find(
@@ -206,6 +205,7 @@ describe('equipment-step.lib', () => {
       catalogIndex: equipmentStepCatalogIndexFixture,
       choiceSets: [],
       budget: budgetWithoutTierBonus,
+      context,
     })
     expect(
       itemsWithoutTierBonus.find((item) => item.equipment.id === equipmentStepBreastplateFixture.id)
@@ -229,7 +229,7 @@ describe('equipment-step.lib', () => {
       equipment: [equipmentStepLeatherArmorFixture, campaignBlockedBattleaxe],
     }
     const catalogIndex = indexCharacterBuildCatalog(catalog)
-    const context = createEquipmentStepContextFixture({
+    const context = createCampaignPcBuilderContextFixture({
       playActor: { kind: 'pc', characterId: 'pc-1' },
       catalog,
     })
@@ -246,26 +246,17 @@ describe('equipment-step.lib', () => {
       },
     }
 
-    const withContext = resolveEquipmentStepPickerItems({
+    const pickerItems = resolveEquipmentStepPickerItems({
       draft,
       characterClass: equipmentStepBardClassFixture,
       catalogIndex,
       choiceSets: [],
       context,
     })
-    const withoutContext = resolveEquipmentStepPickerItems({
-      draft,
-      characterClass: equipmentStepBardClassFixture,
-      catalogIndex,
-      choiceSets: [],
-    })
 
-    expect(withContext.items.map((item) => item.equipment.id)).toEqual([
+    expect(pickerItems.items.map((item) => item.equipment.id)).toEqual([
       equipmentStepLeatherArmorFixture.id,
     ])
-    expect(withoutContext.items.map((item) => item.equipment.id)).toEqual(
-      expect.arrayContaining([equipmentStepLeatherArmorFixture.id, campaignBlockedBattleaxe.id]),
-    )
   })
 
   it('shows equipment shopping only on the gold path', () => {

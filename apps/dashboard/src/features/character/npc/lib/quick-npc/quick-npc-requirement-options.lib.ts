@@ -55,6 +55,7 @@ export function resolveQuickNpcWeaponRequirementOptions(args: {
   })
   const { items, browseSortContext } = buildEquipmentPickerRecommendationContext({
     equipment,
+    context: args.context,
     draft,
     characterClass,
     catalogIndex,

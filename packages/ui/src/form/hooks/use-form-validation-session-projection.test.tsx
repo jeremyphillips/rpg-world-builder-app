@@ -18,7 +18,7 @@ import { useFieldIssue } from './use-field-issue.client'
 
 const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
 
-function shell({
+function Shell({
   children,
   producer,
 }: {
@@ -49,7 +49,7 @@ describe('useFormValidationSessionProjection', () => {
     ])
 
     const { result } = renderHook(() => useFormValidationSessionProjection(), {
-      wrapper: ({ children }) => shell({ children, producer: { session, stamp: 1 } }),
+      wrapper: ({ children }) => Shell({ children, producer: { session, stamp: 1 } }),
     })
 
     expect(result.current.issues.map((issue) => issue.path)).toEqual(['name'])
@@ -63,12 +63,12 @@ describe('useFormValidationSessionProjection', () => {
     ])
 
     const atStampN = renderHook(() => useFormValidationSessionProjection(), {
-      wrapper: ({ children }) => shell({ children, producer: { session, stamp: 1 } }),
+      wrapper: ({ children }) => Shell({ children, producer: { session, stamp: 1 } }),
     })
     expect(atStampN.result.current.issues.map((issue) => issue.path)).toEqual(['name'])
 
     const atStampNPlusOne = renderHook(() => useFormValidationSessionProjection(), {
-      wrapper: ({ children }) => shell({ children, producer: { session, stamp: 2 } }),
+      wrapper: ({ children }) => Shell({ children, producer: { session, stamp: 2 } }),
     })
     expect(atStampNPlusOne.result.current.issues).toEqual([])
   })
@@ -87,7 +87,7 @@ describe('useFieldIssue session projection', () => {
     ])
 
     const { result } = renderHook(() => useFieldIssue('name'), {
-      wrapper: ({ children }) => shell({ children, producer: { session, stamp: 1 } }),
+      wrapper: ({ children }) => Shell({ children, producer: { session, stamp: 1 } }),
     })
 
     expect(result.current.message).toBe('Name required')

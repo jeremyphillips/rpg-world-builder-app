@@ -1,17 +1,15 @@
 import {
+  applyBuilderGraphChange,
   characterBuilderLevelMessages,
   formatFieldMessage,
-  sanitizeClassForLevel,
+  type BuilderGraphProposal,
   type BuilderLevelConstraints,
   type BuilderSelectionRemoval,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
   type ChoiceSet,
-  pruneInvalidBuilderSelections,
 } from '@rpg/contracts'
 import type { SelectFieldOption } from '@rpg/ui'
-
-import { mergeCharacterBuilderDraft } from '../draft/merge-character-builder-draft'
 
 export function buildBuilderLevelSelectOptions(
   constraints: BuilderLevelConstraints,
@@ -49,8 +47,7 @@ export type BuilderLevelChangeEvaluation =
   | {
       kind: 'confirm'
       level: number
-      nextDraft: CharacterBuilderDraft
-      removedSelections: BuilderSelectionRemoval[]
+      proposal: BuilderGraphProposal
     }
 
 export function evaluateBuilderLevelChange(
@@ -62,18 +59,21 @@ export function evaluateBuilderLevelChange(
     return { kind: 'unchanged' }
   }
 
-  const candidateDraft = sanitizeClassForLevel(
-    mergeCharacterBuilderDraft(draft, {
-      class: { ...draft.class, level },
-    }),
-  )
-  const { nextDraft, removedSelections } = pruneInvalidBuilderSelections(candidateDraft, context)
+  const result = applyBuilderGraphChange(draft, context, { type: 'setLevel', level })
 
-  if (removedSelections.length === 0) {
-    return { kind: 'apply', nextDraft }
+  if (result.status === 'resolution_unavailable' || result.status === 'reconciliation_failed') {
+    return { kind: 'unchanged' }
   }
 
-  return { kind: 'confirm', level, nextDraft, removedSelections }
+  if (result.status === 'committed') {
+    return { kind: 'apply', nextDraft: result.draft }
+  }
+
+  return {
+    kind: 'confirm',
+    level,
+    proposal: result.proposal,
+  }
 }
 
 export function summarizeBuilderLevelRemovals(

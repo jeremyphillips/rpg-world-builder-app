@@ -7,7 +7,6 @@ describe('getCharacterBuilderStorageKey', () => {
     expect(
       getCharacterBuilderStorageKey(
         {
-          surface: 'dashboard',
           characterKind: 'pc',
           rulesScope: { type: 'ruleset', rulesetId: 'srd-cc-5.2.1' },
         },
@@ -19,7 +18,6 @@ describe('getCharacterBuilderStorageKey', () => {
   it('keys campaign drafts by campaign and character kind', () => {
     expect(
       getCharacterBuilderStorageKey({
-        surface: 'dashboard',
         characterKind: 'npc',
         rulesScope: {
           type: 'campaign',
@@ -33,7 +31,6 @@ describe('getCharacterBuilderStorageKey', () => {
   it('returns null for standalone drafts without a user id', () => {
     expect(
       getCharacterBuilderStorageKey({
-        surface: 'dashboard',
         characterKind: 'pc',
         rulesScope: { type: 'ruleset', rulesetId: 'srd-cc-5.2.1' },
       }),
@@ -44,22 +41,21 @@ describe('getCharacterBuilderStorageKey', () => {
     const keys = [
       getCharacterBuilderStorageKey(
         {
-          surface: 'public',
           characterKind: 'pc',
           rulesScope: { type: 'ruleset', rulesetId: 'srd-cc-5.2.1' },
         },
         'user_1',
+        { surface: 'public' },
       ),
       getCharacterBuilderStorageKey(
         {
-          surface: 'dashboard',
           characterKind: 'pc',
           rulesScope: { type: 'ruleset', rulesetId: 'srd-cc-5.2.1' },
         },
         'user_1',
+        { surface: 'dashboard' },
       ),
       getCharacterBuilderStorageKey({
-        surface: 'dashboard',
         characterKind: 'npc',
         rulesScope: {
           type: 'campaign',

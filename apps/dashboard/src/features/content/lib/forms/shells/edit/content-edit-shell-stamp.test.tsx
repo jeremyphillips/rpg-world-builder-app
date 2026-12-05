@@ -9,6 +9,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { ApiError, DEFAULT_CONTENT_CAMPAIGN_ACCESS } from '@rpg/contracts'
 
+import type * as ArmorClassAuthoringSessionLib from '../session/armor-class-authoring-session.lib'
+import type * as ContentFormHostProjectionModule from '../host/content-form-host-projection'
+import type * as UseContentMutationsModule from '../../../list/use-content-mutations'
+
 import { ContentEditShell } from './content-edit-shell'
 
 vi.mock('../../registry/resolve-catalog-seed-body.lib', () => ({
@@ -25,8 +29,7 @@ vi.mock('../session/armor-class-authoring-session', () => ({
 }))
 
 vi.mock('../session/armor-class-authoring-session.lib', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../session/armor-class-authoring-session.lib')>()
+  const actual = await importOriginal<typeof ArmorClassAuthoringSessionLib>()
   return {
     ...actual,
     useArmorClassAuthoringSession: () => ({
@@ -68,7 +71,7 @@ vi.mock('./content-edit-entity-form-state', () => ({
 }))
 
 vi.mock('../host/content-form-host-projection', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../host/content-form-host-projection')>()
+  const actual = await importOriginal<typeof ContentFormHostProjectionModule>()
   return {
     ...actual,
     resolveContentFormNavigationFields: () => [
@@ -128,7 +131,7 @@ beforeEach(() => {
 })
 
 vi.mock('../../../list/use-content-mutations', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../list/use-content-mutations')>()
+  const actual = await importOriginal<typeof UseContentMutationsModule>()
   return {
     ...actual,
     useContentWriteMutation: vi.fn(() => ({ ...mutation, isPending: false })),

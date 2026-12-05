@@ -9,10 +9,7 @@ export {
 
 export { createFixedLevelsTableBuilderDraft } from './create-fixed-levels-table-builder-draft'
 
-export {
-  type TableBuilderKind,
-  type TableBuilderSavedTable,
-} from './table-builder-kind'
+export { type TableBuilderKind, type TableBuilderSavedTable } from './table-builder-kind'
 
 export { tableBuilderKindLabel } from './table-builder-kind-label'
 

@@ -9,6 +9,8 @@ import { buildQuickNpcClassRadioCardPresentation } from '@/features/character'
 import { makeCharacterClass } from '@/test/fixtures/factories/character-class'
 import type { OrganizationMemberPickerCandidate } from '../../lib/members/organization-member-picker-drawer.lib'
 import { makeContentFormCtx } from '../../../lib/fixtures/content-form-ctx'
+import { resolveFormValueSyncApplyResult } from '@rpg/ui/form'
+
 import {
   buildOrganizationCreateInput,
   buildOrganizationFormValueSyncs,
@@ -28,7 +30,9 @@ describe('organization member class affinities integration', () => {
 
   it('persists familiar-seeded affinities and materialized titles after save/reload', () => {
     const [sync] = buildOrganizationFormValueSyncs(undefined, [rogue])
-    const applied = sync?.apply({ startingPointId: 'thieves_guild' }, ['startingPointId'])
+    const applied = resolveFormValueSyncApplyResult(
+      sync!.apply({ startingPointId: 'thieves_guild' }, ['startingPointId'])!,
+    ).patch
 
     expect(applied).toMatchObject({
       startingPointId: 'thieves_guild',
@@ -47,7 +51,7 @@ describe('organization member class affinities integration', () => {
       members: {
         classAffinityIds: ['class-rogue'],
         speciesAffinityIds: [],
-        titles: applied?.['members.titles'] as never,
+        titles: applied['members.titles'] as never,
       },
     })
 

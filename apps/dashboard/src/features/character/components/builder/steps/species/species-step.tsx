@@ -6,12 +6,11 @@ import {
   createEquipmentCatalogContext,
   formatFieldMessage,
   resolvePlayableBuilderContent,
-  type CharacterBuildCatalogIndex,
-  type CharacterBuildContext,
+  indexCharacterBuildCatalog,
+  resolutionChoiceSets,
   type CharacterBuilderDraft,
   type ChoiceSet,
 } from '@rpg/contracts'
-import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 import { Badge, BuilderOptionDetailsSheet, Button, RadioCard, Text } from '@rpg/ui'
 
 import { buildSpeciesContentDisplayImageInput, getContentDisplayImage } from '@/features/content'
@@ -35,12 +34,10 @@ import {
   formatParentChoiceTitleMeta,
   CHANGE_HERITAGE_LABEL,
 } from '../../../../lib/builder/builder-parent-choice-status.lib'
-import {
-  buildHeritageSelectionPatch,
-  buildSpeciesSelectionPatch,
-} from '../../../../lib/choice-sets/species-selection.lib'
 import { BuilderDependentChoiceSection } from '../../fields/dependent-choice-section'
 import { OptionCardImage } from '../../../option-card-image/option-card-image'
+import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
+import type { BuilderStepResolvedProps } from '../../../../lib/builder/builder-step-props.types'
 import { BuilderOptionSheetHeroImage } from '../shared/builder-option-sheet-hero-image'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
 
@@ -54,14 +51,8 @@ const SELECTED_SPECIES_LABEL = formatFieldMessage(
   characterBuilderStepSelectionMessages.selectedBadge(),
 )
 
-export type SpeciesStepProps = {
-  context: CharacterBuildContext
-  spellsById: CharacterBuildCatalogIndex['spells']
-  draft: CharacterBuilderDraft
-  resolvedChoiceSets: readonly ChoiceSet[]
-  validationIssues: CharacterBuildValidationIssue[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
-}
+export type SpeciesStepProps = BuilderStepResolvedProps &
+  Pick<BuilderStepSessionMutations, 'applyGraphChange'>
 
 function resolveSelectedHeritageOptionId(
   draft: CharacterBuilderDraft,
@@ -73,16 +64,11 @@ function resolveSelectedHeritageOptionId(
 }
 
 // fallow-ignore-next-line complexity
-export function SpeciesStep({
-  context,
-  spellsById,
-  draft,
-  resolvedChoiceSets,
-  validationIssues,
-  onDraftChange,
-}: SpeciesStepProps) {
+export function SpeciesStep({ resolution, validationIssues, applyGraphChange }: SpeciesStepProps) {
+  const { draft, context } = resolution
   const [detailsSpeciesId, setDetailsSpeciesId] = useState<string | null>(null)
   const [heritagePanelExpanded, setHeritagePanelExpanded] = useState(false)
+  const resolvedChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
 
   const campaignId =
     context.rulesScope.type === 'campaign' ? context.rulesScope.campaignId : undefined
@@ -119,10 +105,10 @@ export function SpeciesStep({
     resolveCampaignDamageTypeLabel,
   ])
 
-  const spellCatalog = useMemo(
-    () => createSpellCatalogContext({ status: 'ready', spellsById }),
-    [spellsById],
-  )
+  const spellCatalog = useMemo(() => {
+    const spellsById = indexCharacterBuildCatalog(context.catalog).spells
+    return createSpellCatalogContext({ status: 'ready', spellsById })
+  }, [context.catalog])
 
   const species = useMemo(() => resolvePlayableBuilderContent(context).species, [context])
 
@@ -151,10 +137,10 @@ export function SpeciesStep({
 
   const handleSpeciesSelect = useCallback(
     (speciesId: string) => {
-      onDraftChange(buildSpeciesSelectionPatch(draft, speciesId))
+      applyGraphChange({ type: 'setSpecies', speciesId: speciesId || undefined })
       setHeritagePanelExpanded(false)
     },
-    [draft, onDraftChange],
+    [applyGraphChange],
   )
 
   const heritageSectionCopy = useMemo(
@@ -187,7 +173,11 @@ export function SpeciesStep({
         )}
         value={selectedHeritageOptionId ?? ''}
         onValueChange={(optionId) => {
-          onDraftChange(buildHeritageSelectionPatch(draft, heritageChoiceSet.id, optionId))
+          applyGraphChange({
+            type: 'setHeritage',
+            heritageId: optionId,
+            choiceSetId: heritageChoiceSet.id,
+          })
         }}
       />
     )
@@ -199,7 +189,7 @@ export function SpeciesStep({
     heritageChoiceSet,
     heritagePanelExpanded,
     heritageSectionCopy,
-    onDraftChange,
+    applyGraphChange,
     selectedHeritageOptionId,
     selectedSpecies,
   ])

@@ -11,6 +11,7 @@ import {
   wizardClass,
 } from '../../__tests__/fixtures/spellcasting-test-fixtures'
 import {
+  createCampaignNpcBuildContext,
   createCharacterBuildContext,
   dwarfSpecies,
   athleticsSkill,
@@ -252,7 +253,12 @@ describe('resolveAutomaticNpcBuild constraints', () => {
   })
 
   it('selects a required spell before remaining first-eligible defaults', () => {
-    const context: CharacterBuildContext = { ...spellcastingTestContext, characterKind: 'npc' }
+    const context: CharacterBuildContext = createCampaignNpcBuildContext({
+      catalog: spellcastingTestContext.catalog,
+      characterCreationRules: spellcastingTestContext.characterCreationRules,
+      spellcastingProgression: spellcastingTestContext.spellcastingProgression,
+      rulesetId: spellcastingTestContext.rulesetId,
+    })
     const seed = {
       name: 'Arcane Guard',
       speciesId: `${RULESET}:fixture-dwarf`,
@@ -297,7 +303,12 @@ describe('resolveAutomaticNpcBuild constraints', () => {
   })
 
   it('produces identical builds for spell requirement order [A,B] and [B,A]', () => {
-    const context: CharacterBuildContext = { ...spellcastingTestContext, characterKind: 'npc' }
+    const context: CharacterBuildContext = createCampaignNpcBuildContext({
+      catalog: spellcastingTestContext.catalog,
+      characterCreationRules: spellcastingTestContext.characterCreationRules,
+      spellcastingProgression: spellcastingTestContext.spellcastingProgression,
+      rulesetId: spellcastingTestContext.rulesetId,
+    })
     const seed = {
       name: 'Arcane Guard',
       speciesId: `${RULESET}:fixture-dwarf`,
@@ -440,7 +451,12 @@ describe('automatic NPC discovery helpers', () => {
   })
 
   it('lists reachable spell options for the seed class level', () => {
-    const context: CharacterBuildContext = { ...spellcastingTestContext, characterKind: 'npc' }
+    const context: CharacterBuildContext = createCampaignNpcBuildContext({
+      catalog: spellcastingTestContext.catalog,
+      characterCreationRules: spellcastingTestContext.characterCreationRules,
+      spellcastingProgression: spellcastingTestContext.spellcastingProgression,
+      rulesetId: spellcastingTestContext.rulesetId,
+    })
     const options = listReachableSpellOptions({
       seed: { classId: wizardClass.id, level: 1 },
       context,
@@ -451,7 +467,12 @@ describe('automatic NPC discovery helpers', () => {
   })
 
   it('records class spell recommendations after required spells', () => {
-    const context: CharacterBuildContext = { ...spellcastingTestContext, characterKind: 'npc' }
+    const context: CharacterBuildContext = createCampaignNpcBuildContext({
+      catalog: spellcastingTestContext.catalog,
+      characterCreationRules: spellcastingTestContext.characterCreationRules,
+      spellcastingProgression: spellcastingTestContext.spellcastingProgression,
+      rulesetId: spellcastingTestContext.rulesetId,
+    })
     const catalogIndex = indexCharacterBuildCatalog(context.catalog)
     const choiceSetId = buildChoiceSetId('spellcasting', wizardClass.id, 'cantrips')
     const requiredId = `${RULESET}:arcane-bolt`

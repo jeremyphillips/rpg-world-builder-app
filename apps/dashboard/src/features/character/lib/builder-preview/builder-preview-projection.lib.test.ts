@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  buildCharacterPreview,
-  createEmptyCharacterBuilderDraft,
-  resolveAvailableChoices,
-} from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
+import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 
 import {
@@ -71,14 +68,7 @@ describe('builder-preview-projection.lib', () => {
 
   it('projects identity facts and section markers from draft + preview', () => {
     const draft = createEmptyCharacterBuilderDraft()
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-    const preview = buildCharacterPreview(
-      draft,
-      catalogIndex,
-      context.characterCreationRules,
-      context.rulesetId,
-      { resolvedChoiceSets },
-    )
+    const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
 
     const projection = projectBuilderPreviewRail({
       draft,
@@ -156,14 +146,8 @@ describe('builder-preview-projection.lib', () => {
       },
     })
     const inactiveDraft = createEmptyCharacterBuilderDraft()
-    const inactiveChoiceSets = resolveAvailableChoices(inactiveDraft, context)
-    const inactivePreview = buildCharacterPreview(
-      inactiveDraft,
-      catalogIndex,
-      context.characterCreationRules,
-      context.rulesetId,
-      { resolvedChoiceSets: inactiveChoiceSets },
-    )
+    const { preview: inactivePreview, resolvedChoiceSets: inactiveChoiceSets } =
+      resolveCharacterBuildPreviewFixture(inactiveDraft, context)
     const casterContext = createStandaloneBuilderContextFixture({
       catalog: {
         species: [],
@@ -181,14 +165,8 @@ describe('builder-preview-projection.lib', () => {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: wizardStored.id, level: 1 as const },
     }
-    const casterChoiceSets = resolveAvailableChoices(casterDraft, casterContext)
-    const casterPreview = buildCharacterPreview(
-      casterDraft,
-      casterCatalogIndex,
-      casterContext.characterCreationRules,
-      casterContext.rulesetId,
-      { resolvedChoiceSets: casterChoiceSets },
-    )
+    const { preview: casterPreview, resolvedChoiceSets: casterChoiceSets } =
+      resolveCharacterBuildPreviewFixture(casterDraft, casterContext)
 
     const inactiveProjection = projectBuilderPreviewRail({
       draft: inactiveDraft,
@@ -244,13 +222,9 @@ describe('builder-preview-projection.lib', () => {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: fighterStored.id, level: 1 as const },
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, fighterContext)
-    const preview = buildCharacterPreview(
+    const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(
       draft,
-      fighterCatalogIndex,
-      fighterContext.characterCreationRules,
-      fighterContext.rulesetId,
-      { resolvedChoiceSets },
+      fighterContext,
     )
 
     const projection = projectBuilderPreviewRail({

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { EQUIPMENT_PICKER_CANNOT_AFFORD_LABEL } from '../../../components/equipment/picker/drawer/equipment-picker-drawer.types'
+import { createCampaignPcBuilderContextFixture } from '../../../lib/fixtures/character-builder-fixtures'
 import {
   createEquipmentStepContextFixture,
   equipmentStepBardClassFixture,
@@ -44,7 +45,7 @@ describe('quick-npc-requirement-options.lib', () => {
         effectiveAudience: 'dm_only' as const,
       },
     }
-    const context = createEquipmentStepContextFixture({
+    const context = createCampaignPcBuilderContextFixture({
       playActor: { kind: 'pc', characterId: 'pc-1' },
       catalog: {
         ...createEquipmentStepContextFixture().catalog,

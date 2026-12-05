@@ -341,6 +341,7 @@ describe('proficiency-linked starting equipment lifecycle', () => {
       catalogIndex,
       choiceSets,
       monkWithLinkedGrant,
+      proficiencyTestContext,
     )
     expect(proficiencies.tools.some((tool) => tool.toolId === luteTool.slug)).toBe(true)
 
@@ -490,6 +491,7 @@ describe('proficiency-linked starting equipment lifecycle', () => {
     const { equipment } = assembleStartingEquipment(draft, catalogIndex, {
       startingWealth,
       rulesetId: RULESET,
+      magicItemRequirement: 'exact',
     })
 
     expect(equipment.magicItems).toEqual([

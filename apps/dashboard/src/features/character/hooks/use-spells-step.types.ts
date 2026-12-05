@@ -1,19 +1,7 @@
-import type {
-  CharacterBuildContext,
-  CharacterBuilderDraft,
-  CharacterBuildPreview,
-  ChoiceSet,
-} from '@rpg/contracts'
-import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
-
 import type { CharacterBuilderNavigateToStep } from '../lib/builder/character-builder-navigation-options'
+import type { BuilderStepSessionMutations } from '../session/builder-step-session-mutations.types'
+import type { BuilderStepResolvedProps } from '../lib/builder/builder-step-props.types'
 
-export type SpellsStepProps = {
-  context: CharacterBuildContext
-  draft: CharacterBuilderDraft
-  preview: CharacterBuildPreview | null
-  resolvedChoiceSets: readonly ChoiceSet[]
-  validationIssues: CharacterBuildValidationIssue[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
+export type SpellsStepProps = BuilderStepResolvedProps & {
   onNavigateToStep: CharacterBuilderNavigateToStep
-}
+} & Pick<BuilderStepSessionMutations, 'applyChoiceSelection'>

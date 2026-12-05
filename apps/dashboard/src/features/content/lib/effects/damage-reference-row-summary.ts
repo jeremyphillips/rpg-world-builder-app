@@ -4,6 +4,7 @@ import {
   getDamageTypeLabel,
   joinInlineMetadata,
   type ResolutionApplicationAmount,
+  type RollValue,
 } from '@rpg/contracts'
 
 import { EFFECT_DAMAGE_LABEL } from './effect-authoring-copy'
@@ -19,7 +20,7 @@ function isApplicationAmount(value: unknown): value is ResolutionApplicationAmou
 
 function damageRollTypeSummary(effect: LibraryDamageEffect | undefined): string | undefined {
   if (!effect?.roll || !effect.damageType) return undefined
-  return `${formatRollValue(effect.roll)} ${getDamageTypeLabel(effect.damageType)}`
+  return `${formatRollValue(effect.roll as RollValue)} ${getDamageTypeLabel(effect.damageType)}`
 }
 
 /** Card summary for a damage `effect-reference` row (amount omitted when `none`). */

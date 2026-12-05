@@ -4,7 +4,8 @@ import {
   characterBuilderProficiencyChoiceEmptyMessages,
   characterBuilderSpellChoiceEmptyMessages,
 } from '../messages/character-builder-messages'
-import { areRequiredChoiceSetsSatisfied, type ChoiceSet } from '../choice-set'
+import type { ChoiceSet } from '../choice-set'
+import { areChoiceSetsBlocking, resolveChoiceSetStatuses } from '../resolution/choice-set-status'
 import type { CharacterBuilderDraft } from '../draft/draft'
 import { STEP_CHOICE_TYPES_BY_STEP } from '../steps'
 
@@ -92,5 +93,6 @@ export function isStepChoiceWorkComplete(
   stepChoiceSets: readonly ChoiceSet[],
   draft: CharacterBuilderDraft,
 ): boolean {
-  return areRequiredChoiceSetsSatisfied(stepChoiceSets, draft.choiceSelections)
+  const statuses = resolveChoiceSetStatuses(stepChoiceSets, draft.choiceSelections)
+  return !areChoiceSetsBlocking(stepChoiceSets, statuses)
 }

@@ -7,8 +7,8 @@ import {
   type ChoiceSet,
 } from '@rpg/contracts'
 
-import { withChoiceSetSelections } from '../../../../lib/choice-sets/choice-set-selections'
 import { enrichSpellPickerItems } from '../../../../lib/spells/spell-picker-search.lib'
+import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
 import { SpellPickerDrawer } from '../../../spells/picker/spell-picker-drawer'
 import {
   SPELL_PICKER_MODE_CANTRIPS,
@@ -26,7 +26,7 @@ export type SpellsStepPickerProps = {
   context: CharacterBuildContext
   choiceSet: ChoiceSet
   initialSpellLevel?: number
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
+  applyChoiceSelection: BuilderStepSessionMutations['applyChoiceSelection']
   onClose: () => void
 }
 
@@ -36,7 +36,7 @@ export function SpellsStepPicker({
   context,
   choiceSet,
   initialSpellLevel,
-  onDraftChange,
+  applyChoiceSelection,
   onClose,
 }: SpellsStepPickerProps) {
   const mode = spellPickerModeForChoiceSet(choiceSet)
@@ -77,18 +77,13 @@ export function SpellsStepPicker({
       recommendationsEnabled={recommendationsEnabled}
       onSelectSpell={(_, spellId) => {
         if (selectedIds.includes(spellId)) return
-        onDraftChange({
-          choiceSelections: withChoiceSetSelections(draft, choiceSet.id, [...selectedIds, spellId]),
-        })
+        applyChoiceSelection(choiceSet.id, [...selectedIds, spellId])
       }}
       onRemoveSpell={(_, spellId) => {
-        onDraftChange({
-          choiceSelections: withChoiceSetSelections(
-            draft,
-            choiceSet.id,
-            selectedIds.filter((id) => id !== spellId),
-          ),
-        })
+        applyChoiceSelection(
+          choiceSet.id,
+          selectedIds.filter((id) => id !== spellId),
+        )
       }}
     />
   )

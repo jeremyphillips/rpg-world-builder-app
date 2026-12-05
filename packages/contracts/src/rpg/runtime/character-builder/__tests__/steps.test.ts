@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { testCharacterBuildResolution } from './fixtures/test-fixtures'
+
 import { CHARACTER_BUILDER_STEP_IDS } from '../../../character-builder/step-ids'
 import {
   BUILDER_STEPS,
@@ -233,7 +235,9 @@ describe('getBuilderStepStatus — active', () => {
   it('active takes precedence over complete data', () => {
     const draft = makeCompleteDraft()
     draft.currentStepId = 'species'
-    expect(getBuilderStepStatus('species', draft, [])).toBe('active')
+    expect(getBuilderStepStatus('species', draft, testCharacterBuildResolution(draft, []))).toBe(
+      'active',
+    )
   })
 })
 
@@ -286,12 +290,16 @@ describe('getBuilderStepStatus — identity', () => {
 
 describe('getBuilderStepStatus — species', () => {
   it('returns incomplete when no speciesId', () => {
-    expect(getBuilderStepStatus('species', makeDraft(), [])).toBe('incomplete')
+    expect(
+      getBuilderStepStatus('species', makeDraft(), testCharacterBuildResolution(makeDraft(), [])),
+    ).toBe('incomplete')
   })
 
   it('returns complete with speciesId and no ChoiceSets needed', () => {
     const draft = makeDraft({ species: { speciesId: 'srd-cc-5.2.1:dwarf' } })
-    expect(getBuilderStepStatus('species', draft, [])).toBe('complete')
+    expect(getBuilderStepStatus('species', draft, testCharacterBuildResolution(draft, []))).toBe(
+      'complete',
+    )
     expect(getBuilderStepStatus('species', draft, null)).toBe('complete')
   })
 
@@ -308,7 +316,9 @@ describe('getBuilderStepStatus — species', () => {
       options: [{ id: 'high-elf', label: 'High Elf' }],
       required: false,
     }
-    expect(getBuilderStepStatus('species', draft, [heritageCs])).toBe('complete')
+    expect(
+      getBuilderStepStatus('species', draft, testCharacterBuildResolution(draft, [heritageCs])),
+    ).toBe('complete')
   })
 
   it('returns incomplete when required heritage ChoiceSet is unsatisfied', () => {
@@ -324,7 +334,9 @@ describe('getBuilderStepStatus — species', () => {
       options: [{ id: 'high-elf', label: 'High Elf' }],
       required: true,
     }
-    expect(getBuilderStepStatus('species', draft, [heritageCs])).toBe('incomplete')
+    expect(
+      getBuilderStepStatus('species', draft, testCharacterBuildResolution(draft, [heritageCs])),
+    ).toBe('incomplete')
   })
 
   it('returns complete when heritage ChoiceSet is satisfied', () => {
@@ -343,7 +355,9 @@ describe('getBuilderStepStatus — species', () => {
       options: [{ id: 'high-elf', label: 'High Elf' }],
       required: true,
     }
-    expect(getBuilderStepStatus('species', draft, [heritageCs])).toBe('complete')
+    expect(
+      getBuilderStepStatus('species', draft, testCharacterBuildResolution(draft, [heritageCs])),
+    ).toBe('complete')
   })
 })
 
@@ -423,14 +437,23 @@ describe('getBuilderStepStatus — proficiencies', () => {
       getBuilderStepStatus(
         'proficiencies',
         makeDraft({ class: { classId: 'srd-cc-5.2.1:fighter', level: 1 } }),
-        [],
+        testCharacterBuildResolution(
+          makeDraft({ class: { classId: 'srd-cc-5.2.1:fighter', level: 1 } }),
+          [],
+        ),
       ),
     ).toBe('complete')
   })
 
   it('returns incomplete when required ChoiceSet is unsatisfied', () => {
     const draft = makeDraft()
-    expect(getBuilderStepStatus('proficiencies', draft, [makeSkillChoiceSet()])).toBe('incomplete')
+    expect(
+      getBuilderStepStatus(
+        'proficiencies',
+        draft,
+        testCharacterBuildResolution(draft, [makeSkillChoiceSet()]),
+      ),
+    ).toBe('incomplete')
   })
 
   it('returns complete when all required ChoiceSets are satisfied', () => {
@@ -443,7 +466,13 @@ describe('getBuilderStepStatus — proficiencies', () => {
         ],
       },
     })
-    expect(getBuilderStepStatus('proficiencies', draft, [makeSkillChoiceSet()])).toBe('complete')
+    expect(
+      getBuilderStepStatus(
+        'proficiencies',
+        draft,
+        testCharacterBuildResolution(draft, [makeSkillChoiceSet()]),
+      ),
+    ).toBe('complete')
   })
 
   it('stays incomplete without a class even when visible language choices are satisfied', () => {
@@ -453,9 +482,13 @@ describe('getBuilderStepStatus — proficiencies', () => {
       },
     })
 
-    expect(getBuilderStepStatus('proficiencies', draft, [makeLanguageChoiceSet()])).toBe(
-      'incomplete',
-    )
+    expect(
+      getBuilderStepStatus(
+        'proficiencies',
+        draft,
+        testCharacterBuildResolution(draft, [makeLanguageChoiceSet()]),
+      ),
+    ).toBe('incomplete')
   })
 })
 
@@ -465,14 +498,22 @@ describe('getBuilderStepStatus — equipment', () => {
   })
 
   it('returns complete when resolver ran and no equipment ChoiceSets', () => {
-    expect(getBuilderStepStatus('equipment', makeDraft(), [])).toBe('complete')
+    expect(
+      getBuilderStepStatus('equipment', makeDraft(), testCharacterBuildResolution(makeDraft(), [])),
+    ).toBe('complete')
   })
 
   it('returns complete when equipment ChoiceSet is satisfied', () => {
     const draft = makeDraft({
       choiceSelections: { 'class:srd-cc-5.2.1:fighter:starting-equipment': ['pack-a'] },
     })
-    expect(getBuilderStepStatus('equipment', draft, [makeEquipmentChoiceSet()])).toBe('complete')
+    expect(
+      getBuilderStepStatus(
+        'equipment',
+        draft,
+        testCharacterBuildResolution(draft, [makeEquipmentChoiceSet()]),
+      ),
+    ).toBe('complete')
   })
 })
 
@@ -482,11 +523,19 @@ describe('getBuilderStepStatus — spells', () => {
   })
 
   it('returns complete when resolver ran and no spell ChoiceSets (non-caster)', () => {
-    expect(getBuilderStepStatus('spells', makeDraft(), [])).toBe('complete')
+    expect(
+      getBuilderStepStatus('spells', makeDraft(), testCharacterBuildResolution(makeDraft(), [])),
+    ).toBe('complete')
   })
 
   it('returns incomplete when required spell ChoiceSet is unsatisfied', () => {
-    expect(getBuilderStepStatus('spells', makeDraft(), [makeSpellChoiceSet()])).toBe('incomplete')
+    expect(
+      getBuilderStepStatus(
+        'spells',
+        makeDraft(),
+        testCharacterBuildResolution(makeDraft(), [makeSpellChoiceSet()]),
+      ),
+    ).toBe('incomplete')
   })
 })
 
@@ -521,14 +570,20 @@ describe('getBuilderStepStatus — review', () => {
       'class:srd-cc-5.2.1:fighter:starting-equipment': ['pack-a'],
     }
     const choiceSets = [makeSkillChoiceSet(), makeEquipmentChoiceSet()]
-    expect(getBuilderStepStatus('review', draft, choiceSets)).toBe('complete')
+    expect(
+      getBuilderStepStatus('review', draft, testCharacterBuildResolution(draft, choiceSets)),
+    ).toBe('complete')
   })
 
   it('returns incomplete when a required choice step has unsatisfied ChoiceSets', () => {
     // skill ChoiceSet present but not satisfied
-    expect(getBuilderStepStatus('review', makeCompleteDraft(), [makeSkillChoiceSet()])).toBe(
-      'incomplete',
-    )
+    expect(
+      getBuilderStepStatus(
+        'review',
+        makeCompleteDraft(),
+        testCharacterBuildResolution(makeCompleteDraft(), [makeSkillChoiceSet()]),
+      ),
+    ).toBe('incomplete')
   })
 })
 

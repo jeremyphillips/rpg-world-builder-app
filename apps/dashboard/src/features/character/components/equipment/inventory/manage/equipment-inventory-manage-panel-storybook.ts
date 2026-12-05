@@ -1,3 +1,9 @@
+/**
+ * Storybook/test helper for magic-item acquisition demos — not production builder wiring.
+ * `onDraftChange` here is a local patch sink for story state; it is unrelated to the
+ * ESLint-banned generic `onDraftChange` callback on builder step components (use
+ * `builderSession.actions.applyFieldPatch` / `applyEquipmentAction` in production).
+ */
 import type {
   CharacterBuildCatalogIndex,
   CharacterBuildContext,

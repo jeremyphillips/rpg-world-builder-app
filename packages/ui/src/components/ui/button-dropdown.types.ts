@@ -62,8 +62,8 @@ export type ButtonDropdownGroup = {
 type ButtonDropdownSharedProps = {
   /** Trigger label — also used for listbox aria labels. */
   label: string
-  groups: ButtonDropdownGroup[]
-  items: ButtonDropdownItem[]
+  groups: readonly ButtonDropdownGroup[]
+  items: readonly ButtonDropdownItem[]
   emptyMessage?: string
   onSelectItem: (id: string) => void
   variant?: ButtonVariantProps['variant']

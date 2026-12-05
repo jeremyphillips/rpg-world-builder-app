@@ -28,3 +28,5 @@ export {
   type MediaFieldConfig,
   type MediaFieldPresentation,
 } from './lib/media-field-config'
+export { resolveMediaContentAvailability } from './lib/resolve-media-content-availability.lib'
+export type { MediaManagerContentContext } from './lib/media-manager.types'

@@ -28,6 +28,7 @@ describe('resolveLanguageChoiceSets', () => {
         { id: 'draconic', label: 'Draconic' },
       ],
       required: true,
+      completion: 'strict',
       provenance: {
         ownerKind: 'origin',
         choiceLabel: 'Origin Languages',

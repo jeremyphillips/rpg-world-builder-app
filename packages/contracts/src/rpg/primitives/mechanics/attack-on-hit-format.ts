@@ -1,4 +1,4 @@
-import { formatWeaponDamage } from '../../content/equipment/weapon-variant'
+import { formatRollValue } from './roll'
 import { getTermSentenceForm } from '../../vocab/types'
 import { CONDITION_TERM, getEffectConditionLabel } from '../../vocab/effect-condition'
 import { getDamageTypeLabel } from '../../vocab/damage/vocabulary'
@@ -8,7 +8,7 @@ import type { OrderedEffect } from './ordered-effect'
 export function formatAttackOnHitEffectCompactSegment(effect: OrderedEffect): string {
   switch (effect.kind) {
     case 'damage': {
-      const roll = formatWeaponDamage(effect.roll)
+      const roll = formatRollValue(effect.roll)
       return `${roll} (${getDamageTypeLabel(effect.damageType)})`
     }
     case 'condition':

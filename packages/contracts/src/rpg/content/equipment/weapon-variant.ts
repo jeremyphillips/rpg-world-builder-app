@@ -1,17 +1,15 @@
 import { z } from 'zod'
 
-import { overlayAtomic } from '../lib/system-overlay/annotate'
 import { overlaySlugList } from '../lib/system-overlay/overlay-presets'
 import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
 
-import { diceSchema, dieFaceSchema } from '../../primitives/dice'
+import { diceSchema } from '../../primitives/dice'
 import {
   averageRollValue,
   formatRollValue,
   rollSchema,
   type RollValue,
 } from '../../primitives/mechanics/roll'
-import { ROLL_FLAT_OPERATORS } from '../../primitives/mechanics/roll-form-flat'
 import { PHYSICAL_DAMAGE_TYPE_IDS } from '../../vocab/damage/physical'
 import {
   getWeaponPropertyLabel,
@@ -76,23 +74,7 @@ export const weaponDamageSchema = rollSchema
  * Draft weapon damage. Partial dice are kept; empty rolls are not rejected.
  * Publish still uses {@link weaponDamageSchema}.
  */
-export const weaponDamageDraftSchema = overlayAtomic(
-  z.object({
-    dice: overlayAtomic(
-      z
-        .object({
-          count: z.number().int().min(1).optional(),
-          faces: dieFaceSchema.optional(),
-        })
-        .optional(),
-      'draft weapon damage dice',
-    ),
-    flat: z.number().int().optional(),
-    flatOperator: z.enum(ROLL_FLAT_OPERATORS).optional(),
-    flatAmount: z.number().int().min(0).optional(),
-  }),
-  'draft weapon damage roll',
-)
+export { weaponDamageDraftSchema } from '../../primitives/mechanics/weapon-damage-draft'
 
 export type WeaponDamage = RollValue
 

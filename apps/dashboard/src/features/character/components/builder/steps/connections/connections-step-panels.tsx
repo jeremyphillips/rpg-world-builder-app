@@ -20,13 +20,13 @@ import { ConnectionsStepSection } from './connections-step-section'
 export type ConnectionsStepPanelsProps = {
   context: CharacterBuildContext
   relationshipEdges: CharacterRelationshipDraftEdges
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
+  applyFieldPatch: (patch: Partial<CharacterBuilderDraft>) => void
 }
 
 export function ConnectionsStepPanels({
   context,
   relationshipEdges,
-  onDraftChange,
+  applyFieldPatch,
 }: ConnectionsStepPanelsProps) {
   const campaignId =
     context.rulesScope.type === 'campaign' ? context.rulesScope.campaignId : undefined
@@ -58,7 +58,7 @@ export function ConnectionsStepPanels({
   const [editingEdgeId, setEditingEdgeId] = useState<string | null>(null)
 
   const updateEdges = (nextEdges: CharacterRelationshipDraftEdges) => {
-    onDraftChange({ relationshipEdges: nextEdges })
+    applyFieldPatch({ relationshipEdges: nextEdges })
   }
 
   return (

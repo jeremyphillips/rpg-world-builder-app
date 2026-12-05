@@ -71,7 +71,6 @@ import {
   actionReferenceHeadings,
   type MonsterCatalogLoadState,
 } from '../presentation/resolve-action-stat-block-rules-facing'
-import type { MonsterFormValues } from '../form/monster-form-values'
 import {
   monsterTraitFacingHost,
   monsterTraitFacingValuesFromMonster,
@@ -606,7 +605,7 @@ function mapNamedMonsterTrait(
 function mapMonsterTrait(
   trait: Monster['traits'][number],
   monster: Monster,
-  derived: DerivedMonsterStatBlock | null | undefined,
+  _derived: DerivedMonsterStatBlock | null | undefined,
 ): MonsterTraitItemViewModel {
   const record = traitRecord(trait)
   const mapped =

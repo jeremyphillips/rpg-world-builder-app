@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft, resolveCharacterBuild } from '@rpg/contracts'
 
 import {
-  createEmptyProficienciesStepPreviewFixture,
   createProficienciesStepOriginLanguagesFixture,
   createProficienciesStepRogueFixture,
   createProficienciesStepRogueWithSkillSelectionsFixture,
@@ -30,12 +29,9 @@ type Story = StoryObj<typeof ProficienciesStep>
 export const Empty: Story = {
   render: () => (
     <ProficienciesStep
-      context={emptyContext}
-      draft={createEmptyCharacterBuilderDraft()}
-      preview={createEmptyProficienciesStepPreviewFixture()}
-      resolvedChoiceSets={[]}
+      resolution={resolveCharacterBuild(createEmptyCharacterBuilderDraft(), emptyContext)}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyChoiceSelection={() => undefined}
       onNavigateToStep={fn()}
     />
   ),
@@ -43,17 +39,13 @@ export const Empty: Story = {
 
 export const OriginLanguages: Story = {
   render: () => {
-    const { context, draft, preview, resolvedChoiceSets } =
-      createProficienciesStepOriginLanguagesFixture()
+    const { resolution } = createProficienciesStepOriginLanguagesFixture()
 
     return (
       <ProficienciesStep
-        context={context}
-        draft={draft}
-        preview={preview}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )
@@ -62,16 +54,13 @@ export const OriginLanguages: Story = {
 
 export const Rogue: Story = {
   render: () => {
-    const { context, draft, preview, resolvedChoiceSets } = createProficienciesStepRogueFixture()
+    const { resolution } = createProficienciesStepRogueFixture()
 
     return (
       <ProficienciesStep
-        context={context}
-        draft={draft}
-        preview={preview}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )
@@ -80,17 +69,13 @@ export const Rogue: Story = {
 
 export const RogueWithSelections: Story = {
   render: () => {
-    const { context, draft, preview, resolvedChoiceSets } =
-      createProficienciesStepRogueWithSkillSelectionsFixture()
+    const { resolution } = createProficienciesStepRogueWithSkillSelectionsFixture()
 
     return (
       <ProficienciesStep
-        context={context}
-        draft={draft}
-        preview={preview}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )
@@ -99,17 +84,13 @@ export const RogueWithSelections: Story = {
 
 export const RogueStaleSelection: Story = {
   render: () => {
-    const { context, draft, preview, resolvedChoiceSets } =
-      createProficienciesStepRogueWithStaleSkillFixture()
+    const { resolution } = createProficienciesStepRogueWithStaleSkillFixture()
 
     return (
       <ProficienciesStep
-        context={context}
-        draft={draft}
-        preview={preview}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )

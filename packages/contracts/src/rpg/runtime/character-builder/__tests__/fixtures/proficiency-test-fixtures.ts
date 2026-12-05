@@ -1,13 +1,9 @@
 import type { ClassStored } from '../../../../content/classes/class'
 import type { Equipment } from '../../../../content/equipment'
 import type { SkillProficiency } from '../../../../content/skill-proficiency'
-import { resolveCharacterCreationPatch } from '../../../../campaign/patches/campaign-character-creation-patch'
-import { spellcastingProgressionTestConfig } from '../../../../campaign/rules/spellcasting-progression/fixtures'
-import { defaultCampaignMechanicsPatch } from '../../../../campaign/patches/campaign-mechanics-patch'
-import { resolveCharacterOwnershipTarget } from '../../../character-acquisition'
-import { DEFAULT_ABILITY_GENERATION_RULES } from '../../ability/ability-generation'
+import { createStandalonePcBuildContext } from './test-fixtures'
 import type { CharacterBuildCatalog, CharacterBuildContext } from '../../context'
-import { builderTestLanguages, dwarfSpecies, startingWealthSeed } from './test-fixtures'
+import { builderTestLanguages, dwarfSpecies } from './test-fixtures'
 
 export { dwarfSpecies }
 
@@ -211,24 +207,6 @@ export const proficiencyTestCatalog: CharacterBuildCatalog = {
   languages: [...builderTestLanguages],
 }
 
-export const proficiencyTestContext: CharacterBuildContext = {
-  channel: 'build',
-  surface: 'dashboard',
-  characterKind: 'pc',
-
-  rulesScope: { type: 'ruleset', rulesetId: 'srd-cc-5.2.1' },
-  ownershipTarget: resolveCharacterOwnershipTarget('pc', {
-    type: 'ruleset',
-    rulesetId: 'srd-cc-5.2.1',
-  }),
-  rulesetId: 'srd-cc-5.2.1',
+export const proficiencyTestContext: CharacterBuildContext = createStandalonePcBuildContext({
   catalog: proficiencyTestCatalog,
-  characterCreationRules: {
-    ...resolveCharacterCreationPatch(undefined, startingWealthSeed),
-    abilityGeneration: DEFAULT_ABILITY_GENERATION_RULES,
-    armorClass: defaultCampaignMechanicsPatch().armorClass,
-  },
-  spellcastingProgression: spellcastingProgressionTestConfig,
-  permissions: { canCreateCharacter: true },
-  playActor: { kind: 'new_pc' },
-}
+})

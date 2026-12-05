@@ -1,161 +1,35 @@
 import type {
-  CharacterBuildCatalogIndex,
-  CharacterBuildContext,
   CharacterBuilderDraft,
-  CharacterBuildPreview,
-  ChoiceSet,
+  CharacterBuildResolution,
   EquipmentPickerFocusIntent,
 } from '@rpg/contracts'
 import type {
   CharacterBuilderStepId,
   CharacterBuildValidationIssue,
 } from '@rpg/contracts/rpg/character-builder'
-import { AbilitiesStep } from '../../steps/abilities/abilities-step'
-import { ClassStep } from '../../steps/class/class-step'
-import { IdentityStep } from '../../steps/identity/identity-step'
-import { ProficienciesStep } from '../../steps/proficiencies/proficiencies-step'
-import { EquipmentStep } from '../../steps/equipment/equipment-step'
-import { ReviewStep } from '../../steps/review/review-step'
-import { SpeciesStep } from '../../steps/species/species-step'
-import { SpellsStep } from '../../steps/spells/spells-step'
-import { ConnectionsStep } from '../../steps/connections/connections-step'
-import type { CharacterBuilderNavigateToStep } from '../../../../lib/builder/character-builder-navigation-options'
 
+import type { CharacterBuilderNavigateToStep } from '../../../../lib/builder/character-builder-navigation-options'
+import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
+import { CHARACTER_BUILDER_STEP_PRESENTATION } from './character-builder-step-presentation'
+
+/**
+ * Dispatcher-owned bag from shell → presentation adapters.
+ * Individual steps must not extend this type; adapters pick each step’s declared contract.
+ * Step reads of draft/context always come from `resolution` in the adapters.
+ */
 export type CharacterBuilderStepContentProps = {
   stepId: CharacterBuilderStepId
-  context: CharacterBuildContext
-  spellsById: CharacterBuildCatalogIndex['spells']
-  draft: CharacterBuilderDraft
-  preview: CharacterBuildPreview | null
-  resolvedChoiceSets: readonly ChoiceSet[]
-  validationIssues: CharacterBuildValidationIssue[]
+  resolution: CharacterBuildResolution
+  validationIssues: readonly CharacterBuildValidationIssue[]
   validationAlertHeading: string
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
   onStepComplete: (patch?: Partial<CharacterBuilderDraft>) => void
   onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void
   onNavigateToStep: CharacterBuilderNavigateToStep
   equipmentPickerFocus?: EquipmentPickerFocusIntent
   onEquipmentPickerFocusConsumed?: () => void
-}
+} & BuilderStepSessionMutations
 
-export function CharacterBuilderStepContent({
-  stepId,
-  context,
-  spellsById,
-  draft,
-  preview,
-  resolvedChoiceSets,
-  validationIssues,
-  validationAlertHeading,
-  onDraftChange,
-  onStepComplete,
-  onFormContinueValidationFailed,
-  onNavigateToStep,
-  equipmentPickerFocus,
-  onEquipmentPickerFocusConsumed,
-}: CharacterBuilderStepContentProps) {
-  switch (stepId) {
-    case 'identity':
-      return (
-        <IdentityStep
-          context={context}
-          draft={draft}
-          validationIssues={validationIssues}
-          onDraftChange={onDraftChange}
-          onStepComplete={onStepComplete}
-          onFormContinueValidationFailed={onFormContinueValidationFailed}
-        />
-      )
-    case 'connections':
-      return (
-        <ConnectionsStep
-          context={context}
-          draft={draft}
-          validationIssues={validationIssues}
-          onDraftChange={onDraftChange}
-        />
-      )
-    case 'species':
-      return (
-        <SpeciesStep
-          context={context}
-          spellsById={spellsById}
-          draft={draft}
-          resolvedChoiceSets={resolvedChoiceSets}
-          validationIssues={validationIssues}
-          onDraftChange={onDraftChange}
-        />
-      )
-    case 'class':
-      return (
-        <ClassStep
-          context={context}
-          draft={draft}
-          validationIssues={validationIssues}
-          onDraftChange={onDraftChange}
-        />
-      )
-    case 'abilities':
-      return (
-        <AbilitiesStep
-          context={context}
-          draft={draft}
-          validationIssues={validationIssues}
-          onDraftChange={onDraftChange}
-          onStepComplete={onStepComplete}
-          onFormContinueValidationFailed={onFormContinueValidationFailed}
-        />
-      )
-    case 'review':
-      return (
-        <ReviewStep
-          context={context}
-          draft={draft}
-          preview={preview}
-          resolvedChoiceSets={resolvedChoiceSets}
-          validationIssues={validationIssues}
-          validationHeading={validationAlertHeading}
-          onNavigateToStep={onNavigateToStep}
-        />
-      )
-    case 'proficiencies':
-      return (
-        <ProficienciesStep
-          context={context}
-          draft={draft}
-          preview={preview}
-          resolvedChoiceSets={resolvedChoiceSets}
-          validationIssues={validationIssues}
-          onDraftChange={onDraftChange}
-          onNavigateToStep={onNavigateToStep}
-        />
-      )
-    case 'equipment':
-      return (
-        <EquipmentStep
-          context={context}
-          draft={draft}
-          resolvedChoiceSets={resolvedChoiceSets}
-          validationIssues={validationIssues}
-          onDraftChange={onDraftChange}
-          onNavigateToStep={onNavigateToStep}
-          equipmentPickerFocus={equipmentPickerFocus}
-          onEquipmentPickerFocusConsumed={onEquipmentPickerFocusConsumed}
-        />
-      )
-    case 'spells':
-      return (
-        <SpellsStep
-          context={context}
-          draft={draft}
-          preview={preview}
-          resolvedChoiceSets={resolvedChoiceSets}
-          validationIssues={validationIssues}
-          onDraftChange={onDraftChange}
-          onNavigateToStep={onNavigateToStep}
-        />
-      )
-    default:
-      return null
-  }
+export function CharacterBuilderStepContent(props: CharacterBuilderStepContentProps) {
+  const { render } = CHARACTER_BUILDER_STEP_PRESENTATION[props.stepId]
+  return render(props)
 }

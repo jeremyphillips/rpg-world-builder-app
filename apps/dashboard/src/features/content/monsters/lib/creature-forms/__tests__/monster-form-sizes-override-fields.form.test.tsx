@@ -69,7 +69,6 @@ describe('monsterFormSizesOverrideGroup form behavior', () => {
   })
 
   it('shows an existing override when overrides.sizes is populated', async () => {
-    const user = userEvent.setup()
     render(
       <DefinedFormHarness
         defaultValues={{

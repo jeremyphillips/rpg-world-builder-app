@@ -52,6 +52,7 @@ describe('resolveProficiencyPickerItems', () => {
       catalogIndex,
       choiceSets,
       rogueClass,
+      proficiencyTestContext,
     )
 
     const items = resolveProficiencyPickerItems({
@@ -91,13 +92,19 @@ describe('resolveProficiencyPickerItems', () => {
         [choiceSetId]: [acrobaticsSkill.id],
       },
     }
-    const proficiencies = assembleCharacterProficiencies(draft, catalogIndex, choiceSets, {
-      ...rogueClass,
-      proficiencies: {
-        ...rogueClass.proficiencies,
-        skills: { categories: [], items: ['stealth'] },
+    const proficiencies = assembleCharacterProficiencies(
+      draft,
+      catalogIndex,
+      choiceSets,
+      {
+        ...rogueClass,
+        proficiencies: {
+          ...rogueClass.proficiencies,
+          skills: { categories: [], items: ['stealth'] },
+        },
       },
-    })
+      proficiencyTestContext,
+    )
 
     const items = resolveProficiencyPickerItems({
       draft,
@@ -119,7 +126,13 @@ describe('resolveProficiencyPickerItems', () => {
     }
     const choiceSets = resolveLanguageChoiceSets(draft, proficiencyTestContext)
     const choiceSetId = choiceSets[0]!.id
-    const proficiencies = assembleCharacterProficiencies(draft, catalogIndex, choiceSets, undefined)
+    const proficiencies = assembleCharacterProficiencies(
+      draft,
+      catalogIndex,
+      choiceSets,
+      undefined,
+      proficiencyTestContext,
+    )
 
     const items = resolveProficiencyPickerItems({
       draft,
@@ -166,6 +179,7 @@ describe('resolveProficiencyPickerItems', () => {
       catalogIndex,
       choiceSets,
       rogueClass,
+      proficiencyTestContext,
     )
 
     const items = resolveProficiencyPickerItems({
@@ -331,6 +345,7 @@ function itemsFor(
     catalogIndex,
     choiceSets,
     characterClass,
+    context,
   )
   return resolveProficiencyPickerItems({
     draft,
@@ -524,13 +539,19 @@ describe('skill ability fit', () => {
       scores: dexHighest,
       choiceSelections: { [choiceSetId]: [acrobaticsSkill.id] },
     })
-    const proficiencies = assembleCharacterProficiencies(grantedDraft, catalogIndex, choiceSets, {
-      ...dexSkillRogue,
-      proficiencies: {
-        ...dexSkillRogue.proficiencies,
-        skills: { categories: [], items: ['stealth'] },
+    const proficiencies = assembleCharacterProficiencies(
+      grantedDraft,
+      catalogIndex,
+      choiceSets,
+      {
+        ...dexSkillRogue,
+        proficiencies: {
+          ...dexSkillRogue.proficiencies,
+          skills: { categories: [], items: ['stealth'] },
+        },
       },
-    })
+      skillContext,
+    )
     const items = resolveProficiencyPickerItems({
       draft: grantedDraft,
       context: skillContext,

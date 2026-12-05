@@ -3,14 +3,6 @@ import { describe, expect, it } from 'vitest'
 import type { FeatureRowForm } from './class-feature-form-fields'
 import { canDuplicateClassFeatureRow, countClassFeaturesByKind } from './class-feature-authoring'
 
-const baseRow = {
-  name: 'Second Wind',
-  level: 1,
-  grants: [],
-  tables: [],
-  available: true,
-} satisfies Omit<FeatureRowForm, 'kind' | 'id'>
-
 describe('countClassFeaturesByKind', () => {
   it('counts only rows whose kind matches exactly', () => {
     const rows: Pick<FeatureRowForm, 'kind'>[] = [

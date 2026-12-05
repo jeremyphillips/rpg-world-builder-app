@@ -171,6 +171,7 @@ export function selectionFactsForDraft(
   draft: CharacterBuilderDraft,
 ): EquipmentSelectionFacts {
   return deriveEquipmentSelectionFacts({
+    context: scenario.context,
     draft,
     catalogIndex: scenario.catalogIndex,
     choiceSets: resolveAvailableChoices(draft, scenario.context),

@@ -1,27 +1,23 @@
 import {
   ABILITY_IDS,
-  DEFAULT_ABILITY_GENERATION_RULES,
-  DEFAULT_SYSTEM_RULESET_ID,
-  buildCharacterPreview,
+  buildCharacterPreviewFromResolution,
   createEmptyCharacterBuilderDraft,
-  defaultCampaignMechanicsPatch,
-  indexCharacterBuildCatalog,
-  resolveAvailableChoices,
-  resolveCharacterCreationPatch,
+  resolveCharacterBuild,
+  resolutionChoiceSets,
   resolveProficiencyStepModel,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
   type CharacterBuildPreview,
+  type StandaloneBuildContext,
 } from '@rpg/contracts'
-import { resolveIndexedCampaignSpellcastingProgressionConfig } from '@rpg/catalog/spellcasting-progressions'
-import { getStandardStartingWealthRules } from '@rpg/catalog/starting-wealth'
 
 import { pickSkillProficiency, pickSpecies } from '@/test/fixtures/pick'
 import { makeClassStored } from '@/test/fixtures/factories/additional/class-stored'
 
-import { createPopulatedStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
-
-const RULESET = DEFAULT_SYSTEM_RULESET_ID
+import {
+  createPopulatedStandaloneBuilderContextFixture,
+  createStandaloneBuilderContextFixture,
+} from '../fixtures/character-builder-fixtures'
 
 export const PROFICIENCIES_STEP_STALE_SKILL_OPTION_ID = 'removed-skill' as const
 
@@ -111,18 +107,9 @@ export function createEmptyProficienciesStepPreviewFixture(): CharacterBuildPrev
 }
 
 export function createProficienciesStepRogueContextFixture(
-  overrides: Partial<CharacterBuildContext> = {},
+  overrides: Partial<StandaloneBuildContext> = {},
 ): CharacterBuildContext {
-  const rulesetId = overrides.rulesetId ?? RULESET
-
-  return {
-    channel: 'build',
-    surface: 'dashboard',
-    characterKind: 'pc',
-
-    rulesScope: { type: 'ruleset', rulesetId },
-    ownershipTarget: { type: 'user' },
-    rulesetId,
+  return createStandaloneBuilderContextFixture({
     catalog: {
       species: [proficienciesStepDwarfSpecies],
       classes: [proficienciesStepRogueClass],
@@ -137,19 +124,8 @@ export function createProficienciesStepRogueContextFixture(
       feats: [],
       languages: [...proficienciesStepLanguages],
     },
-    characterCreationRules: {
-      ...resolveCharacterCreationPatch(undefined, getStandardStartingWealthRules(rulesetId)),
-      abilityGeneration: DEFAULT_ABILITY_GENERATION_RULES,
-      armorClass: defaultCampaignMechanicsPatch().armorClass,
-    },
-    spellcastingProgression: resolveIndexedCampaignSpellcastingProgressionConfig(
-      rulesetId,
-      undefined,
-    ),
-    permissions: { canCreateCharacter: true },
-    playActor: { kind: 'new_pc' },
     ...overrides,
-  }
+  })
 }
 
 export function createProficienciesStepRogueDraftFixture(
@@ -167,15 +143,9 @@ export function createProficienciesStepRogueFixture(
 ) {
   const context = createProficienciesStepRogueContextFixture()
   const draft = createProficienciesStepRogueDraftFixture(draftOverrides)
-  const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-  const catalogIndex = indexCharacterBuildCatalog(context.catalog)
-  const preview = buildCharacterPreview(
-    draft,
-    catalogIndex,
-    context.characterCreationRules,
-    context.rulesetId,
-    { resolvedChoiceSets },
-  )
+  const resolution = resolveCharacterBuild(draft, context)
+  const resolvedChoiceSets = resolutionChoiceSets(resolution) ?? []
+  const preview = buildCharacterPreviewFromResolution(resolution)
   const model = resolveProficiencyStepModel({
     draft,
     context,
@@ -183,21 +153,15 @@ export function createProficienciesStepRogueFixture(
     choiceSets: resolvedChoiceSets,
   })
 
-  return { context, draft, resolvedChoiceSets, preview, model }
+  return { context, draft, resolution, resolvedChoiceSets, preview, model }
 }
 
 export function createProficienciesStepOriginLanguagesFixture() {
   const context = createPopulatedStandaloneBuilderContextFixture()
   const draft = createEmptyCharacterBuilderDraft()
-  const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-  const catalogIndex = indexCharacterBuildCatalog(context.catalog)
-  const preview = buildCharacterPreview(
-    draft,
-    catalogIndex,
-    context.characterCreationRules,
-    context.rulesetId,
-    { resolvedChoiceSets },
-  )
+  const resolution = resolveCharacterBuild(draft, context)
+  const resolvedChoiceSets = resolutionChoiceSets(resolution) ?? []
+  const preview = buildCharacterPreviewFromResolution(resolution)
   const model = resolveProficiencyStepModel({
     draft,
     context,
@@ -205,7 +169,7 @@ export function createProficienciesStepOriginLanguagesFixture() {
     choiceSets: resolvedChoiceSets,
   })
 
-  return { context, draft, resolvedChoiceSets, preview, model }
+  return { context, draft, resolution, resolvedChoiceSets, preview, model }
 }
 
 export function createProficienciesStepRogueWithSkillSelectionsFixture(

@@ -16,7 +16,7 @@ import type {
 } from '../../choice-presentation/builder-choice-section-model'
 import { assembleGrantedSpells } from '../../assembly/assemble-granted-spells'
 import type { ChoiceCounterVerb } from './format-spell-acquisition-copy'
-import { isChoiceSetBuilderComplete } from '../../resolve-choice-set-availability'
+import { resolveChoiceSetStatus } from '../../resolution/choice-set-status'
 import { getAbilityLabel } from '../../../../vocab/ability'
 import type { BuilderSpellcastingProfile } from './builder-spellcasting'
 import { spellcastingChoiceSetId } from './resolve-spellcasting-choice-sets'
@@ -287,7 +287,7 @@ export function resolveSpellStepModel({
   const hasPendingChoices = spellsChoiceSets.some(
     (choiceSet) =>
       choiceSet.required &&
-      !isChoiceSetBuilderComplete(choiceSet, draft.choiceSelections[choiceSet.id] ?? []),
+      resolveChoiceSetStatus(choiceSet, draft.choiceSelections[choiceSet.id] ?? []).blocking,
   )
 
   return {

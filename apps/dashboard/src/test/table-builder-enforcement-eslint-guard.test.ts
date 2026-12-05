@@ -57,21 +57,13 @@ describe('table-builder subsystem ESLint enforcement', () => {
       campaignUiHostPath,
       true,
     ],
-    [
-      "import { TableBuilderModal } from '@/lib/table-builder/ui'",
-      campaignUiHostPath,
-      false,
-    ],
+    ["import { TableBuilderModal } from '@/lib/table-builder/ui'", campaignUiHostPath, false],
     [
       "import type { TableBuilderFormValues } from '@/lib/table-builder/domain'",
       campaignUiHostPath,
       false,
     ],
-    [
-      "import { TableBuilderModal } from '@/lib/table-builder/ui'",
-      campaignDomainLibPath,
-      true,
-    ],
+    ["import { TableBuilderModal } from '@/lib/table-builder/ui'", campaignDomainLibPath, true],
     [
       "import type { TableBuilderHostConfig } from '@/lib/table-builder/domain'",
       campaignDomainLibPath,
@@ -87,11 +79,7 @@ describe('table-builder subsystem ESLint enforcement', () => {
       contentUiHostPath,
       true,
     ],
-    [
-      "import { TableBuilderModal } from '@/lib/table-builder/ui'",
-      contentUiHostPath,
-      true,
-    ],
+    ["import { TableBuilderModal } from '@/lib/table-builder/ui'", contentUiHostPath, true],
     [
       "import { tableBuilderKindLabel } from '@/features/content/lib/table-builder'",
       contentDomainLibPath,
@@ -137,11 +125,7 @@ describe('table-builder subsystem ESLint enforcement', () => {
       domainBridgePath,
       true,
     ],
-    [
-      "import { TableBuilder } from '../table-builder'",
-      modalEntryPath,
-      false,
-    ],
+    ["import { TableBuilder } from '../table-builder'", modalEntryPath, false],
     [
       "import { TableBuilderModal } from '@/features/content/components/table-builder'",
       modalEntryPath,
@@ -172,11 +156,7 @@ describe('table-builder subsystem ESLint enforcement', () => {
       campaignUiHostPath,
       true,
     ],
-    [
-      "export * from '@/features/content/components/table-builder'",
-      campaignUiHostPath,
-      true,
-    ],
+    ["export * from '@/features/content/components/table-builder'", campaignUiHostPath, true],
   ])('lintText case: %s → restricted=%s', async (source, filePath, expectRestricted) => {
     await expectRestrictedImport(source, filePath, expectRestricted)
   })

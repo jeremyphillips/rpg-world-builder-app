@@ -24,8 +24,8 @@ export function useButtonDropdownControl({
   enableSearch = true,
   onSelectItem,
 }: {
-  groups: ButtonDropdownGroup[]
-  items: ButtonDropdownItem[]
+  groups: readonly ButtonDropdownGroup[]
+  items: readonly ButtonDropdownItem[]
   enableSearch?: boolean
   onSelectItem: (id: string) => void
 }) {

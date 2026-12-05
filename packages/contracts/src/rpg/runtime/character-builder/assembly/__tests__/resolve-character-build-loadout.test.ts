@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { createEmptyCharacterBuilderDraft, type CharacterBuilderDraft } from '../../draft/draft'
-import { builderTestContext, storedFighter } from '../../__tests__/fixtures/test-fixtures'
+import {
+  builderTestContext,
+  createCampaignNpcBuildContext,
+  storedFighter,
+} from '../../__tests__/fixtures/test-fixtures'
 import { resolveCharacterBuildLoadout } from '../resolve-character-build-loadout'
 
 function draft(classPatch: CharacterBuilderDraft['class']): CharacterBuilderDraft {
@@ -50,7 +54,7 @@ describe('resolveCharacterBuildLoadout', () => {
   it('succeeds for a level-zero classless draft', () => {
     const result = resolveCharacterBuildLoadout(
       draft({ classId: undefined, level: 0 }),
-      { ...builderTestContext, characterKind: 'npc' },
+      createCampaignNpcBuildContext(),
       [],
     )
     expect(result.ok).toBe(true)

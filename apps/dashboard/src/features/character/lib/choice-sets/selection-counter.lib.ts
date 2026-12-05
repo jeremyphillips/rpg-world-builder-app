@@ -1,9 +1,11 @@
 import type { ChoiceSet, ChoiceType } from '@rpg/contracts'
 import {
+  choiceSetRemainingSelectionCapacity,
   getLanguageGrantAddLabel,
   getLanguageGrantManageLabel,
   getProficiencyGrantAddLabel,
   getProficiencyGrantManageLabel,
+  resolveChoiceSetStatus,
 } from '@rpg/contracts'
 
 export const BUILDER_SELECTION_FULL_NOTICE = 'Selection full' as const
@@ -73,17 +75,18 @@ export function isChoiceSetOverSelected(selectedCount: number, max: number): boo
 }
 
 export function isChoiceSetSelectionFull(
-  choiceSet: Pick<ChoiceSet, 'max'>,
+  choiceSet: ChoiceSet,
   selectedIds: readonly string[],
 ): boolean {
-  return isChoiceSetFull(selectedIds.length, choiceSet.max)
+  const status = resolveChoiceSetStatus(choiceSet, selectedIds)
+  return choiceSetRemainingSelectionCapacity(choiceSet, status) === 0
 }
 
 export function isChoiceSetSelectionOverSelected(
-  choiceSet: Pick<ChoiceSet, 'max'>,
+  choiceSet: ChoiceSet,
   selectedIds: readonly string[],
 ): boolean {
-  return isChoiceSetOverSelected(selectedIds.length, choiceSet.max)
+  return resolveChoiceSetStatus(choiceSet, selectedIds).overLimit
 }
 
 function drawerLabelsForChoiceSet(choiceSet: ChoiceSet): ChoiceSetDrawerLabelPair {

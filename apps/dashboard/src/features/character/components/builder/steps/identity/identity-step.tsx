@@ -1,6 +1,4 @@
 import { useMemo } from 'react'
-import { type CharacterBuildContext, type CharacterBuilderDraft } from '@rpg/contracts'
-import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 import type { MediaScope } from '@rpg/contracts'
 import { Form } from '@rpg/ui/form'
 
@@ -21,21 +19,21 @@ import { IdentityNarrativeGenerateAction } from './identity-narrative-generate-a
 import { BuilderStepFrame } from '../shared/builder-step-frame'
 import { ManagedMediaField } from '@/features/media'
 import { useSession } from '@/features/auth'
+import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
+import type {
+  BuilderStepBaseProps,
+  BuilderStepFormContinueProps,
+} from '../../../../lib/builder/builder-step-props.types'
 
-export type IdentityStepProps = {
-  context: CharacterBuildContext
-  draft: CharacterBuilderDraft
-  validationIssues: CharacterBuildValidationIssue[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
-  onStepComplete: (patch: Partial<CharacterBuilderDraft>) => void
-  onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void
-}
+export type IdentityStepProps = BuilderStepBaseProps &
+  BuilderStepFormContinueProps &
+  Pick<BuilderStepSessionMutations, 'applyFieldPatch'>
 
 export function IdentityStep({
   context,
   draft,
   validationIssues,
-  onDraftChange,
+  applyFieldPatch,
   onStepComplete,
   onFormContinueValidationFailed,
 }: IdentityStepProps) {
@@ -68,7 +66,7 @@ export function IdentityStep({
           <IdentityNarrativeGenerateAction context={context} draft={draft} />
         ),
         renderDraftSync: () => (
-          <IdentityDraftSync draftIdentity={draft.identity} onDraftChange={onDraftChange} />
+          <IdentityDraftSync draftIdentity={draft.identity} applyFieldPatch={applyFieldPatch} />
         ),
         renderContinueRegistration: () => (
           <BuilderFormContinueRegistration<IdentityFormValues>
@@ -87,7 +85,7 @@ export function IdentityStep({
             />
           ) : null,
       }),
-    [context, draft, mediaScope, onDraftChange, onFormContinueValidationFailed, onStepComplete],
+    [applyFieldPatch, context, draft, mediaScope, onFormContinueValidationFailed, onStepComplete],
   )
 
   return (

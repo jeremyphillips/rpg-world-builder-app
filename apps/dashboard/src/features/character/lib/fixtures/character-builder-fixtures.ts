@@ -8,8 +8,11 @@ import {
   type CampaignPcBuildContext,
   type CharacterBuildCatalogIndex,
   type EquipmentCatalogScope,
+  type CharacterBuildContext,
   type StandaloneBuildContext,
 } from '@rpg/contracts'
+
+import type { CharacterBuilderHostProps } from '@/features/character'
 import { resolveIndexedCampaignSpellcastingProgressionConfig } from '@rpg/catalog/spellcasting-progressions'
 import { getStandardStartingWealthRules } from '@rpg/catalog/starting-wealth'
 
@@ -63,8 +66,6 @@ export function createStandaloneBuilderContextFixture(
   const rulesetId = overrides.rulesetId ?? DEFAULT_SYSTEM_RULESET_ID
 
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
 
     rulesScope: { type: 'ruleset', rulesetId },
@@ -98,6 +99,20 @@ export function createStandaloneBuilderCatalogIndexFixture(
   return indexCharacterBuildCatalog(context.catalog)
 }
 
+export function createCharacterBuilderHostProps(
+  context: CharacterBuildContext = createStandaloneBuilderContextFixture(),
+  overrides: Partial<CharacterBuilderHostProps> = {},
+): CharacterBuilderHostProps {
+  return {
+    context,
+    catalog: 'ready',
+    submit: async () => ({ id: 'test-character' }),
+    onSubmitted: () => {},
+    onExit: () => {},
+    ...overrides,
+  }
+}
+
 export function createCampaignNpcBuilderContextFixture(
   overrides: Partial<CampaignNpcBuildContext> = {},
 ): CampaignNpcBuildContext {
@@ -105,8 +120,6 @@ export function createCampaignNpcBuilderContextFixture(
   const campaignId = overrides.rulesScope?.campaignId ?? STORY_CAMPAIGN_ID
 
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'npc',
     rulesScope: { type: 'campaign', campaignId, rulesetId },
     ownershipTarget: { type: 'campaign', campaignId },
@@ -133,8 +146,6 @@ export function createCampaignPcBuilderContextFixture(
     overrides.rulesScope?.type === 'campaign' ? overrides.rulesScope.campaignId : STORY_CAMPAIGN_ID
 
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
     rulesScope: { type: 'campaign', campaignId, rulesetId },
     ownershipTarget: { type: 'user', userId: 'user-test-1' },

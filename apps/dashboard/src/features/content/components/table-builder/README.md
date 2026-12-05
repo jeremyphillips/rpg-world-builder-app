@@ -10,34 +10,34 @@ Read-side rendering stays in sibling [`components/tables/`](../tables/). Shared
 
 ## Three consumption tiers
 
-| Tier                   | Modules                                                                                                                                 | Who may import                                                                      |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **Subsystem-public**   | [`index.ts`](./index.ts) — `TableBuilderModal`, `TableBuilderValuesPane` (+ props types) only                                          | Supported UI hosts per table below                                                  |
-| **Subsystem-internal** | Composition root (`table-builder.tsx`, shared `table-builder.variants.ts`, `table-builder-kind-field.tsx`, `table-builder-inset-gate.tsx`) | Peer families via **relative** imports only                                         |
-| **Family-private**     | `modal/internal/**`, `columns/internal/**`, `values/internal/**`                                                                         | Same family only                                                                    |
+| Tier                   | Modules                                                                                                                                    | Who may import                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| **Subsystem-public**   | [`index.ts`](./index.ts) — `TableBuilderModal`, `TableBuilderValuesPane` (+ props types) only                                              | Supported UI hosts per table below          |
+| **Subsystem-internal** | Composition root (`table-builder.tsx`, shared `table-builder.variants.ts`, `table-builder-kind-field.tsx`, `table-builder-inset-gate.tsx`) | Peer families via **relative** imports only |
+| **Family-private**     | `modal/internal/**`, `columns/internal/**`, `values/internal/**`                                                                           | Same family only                            |
 
 ## Families
 
-| Family        | Role                                                                                  |
-| ------------- | ------------------------------------------------------------------------------------- |
-| **`modal/`**  | Modal entry, variants; `internal/` extended-progression dock (sole production mounter) |
-| **`columns/`**| Column editor and empty/confirm flows                                                 |
-| **`values/`** | Values grid; `TableBuilderValuesPane` embed at family root                            |
-| **`preview/`**| Draft live preview                                                                    |
+| Family         | Role                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------- |
+| **`modal/`**   | Modal entry, variants; `internal/` extended-progression dock (sole production mounter) |
+| **`columns/`** | Column editor and empty/confirm flows                                                  |
+| **`values/`**  | Values grid; `TableBuilderValuesPane` embed at family root                             |
+| **`preview/`** | Draft live preview                                                                     |
 
 Composition root at subsystem root wires columns + values + preview — not a peer
 `authoring/` family.
 
 ## Import rules
 
-| Consumer                                | Required path                                                                 | Forbidden                                                        |
-| --------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **Cross-feature UI** (campaign hosts)   | `@/lib/table-builder/ui`                                                      | Subsystem barrel; deep family/`internal` paths                   |
-| **Cross-feature domain** (`*.lib.ts`)   | `@/lib/table-builder/domain`                                                  | Any UI symbol; subsystem barrel; private lib modules             |
-| **Content UI hosts**                    | `@/features/content/components/table-builder`                                 | Dashboard bridges; deep modal/values/columns/preview paths       |
-| **Content domain** (`*.lib.ts`, libs)   | `@/features/content/lib/table-builder` (public `index.ts`)                    | UI barrel/bridge; private lib files                              |
-| **Subsystem + lib insiders**            | Relative paths only                                                           | Subsystem barrel; other families’ `internal/**`                  |
-| **Content feature `index.ts`**          | No table-builder re-exports                                                   | —                                                                |
+| Consumer                              | Required path                                              | Forbidden                                                  |
+| ------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------- |
+| **Cross-feature UI** (campaign hosts) | `@/lib/table-builder/ui`                                   | Subsystem barrel; deep family/`internal` paths             |
+| **Cross-feature domain** (`*.lib.ts`) | `@/lib/table-builder/domain`                               | Any UI symbol; subsystem barrel; private lib modules       |
+| **Content UI hosts**                  | `@/features/content/components/table-builder`              | Dashboard bridges; deep modal/values/columns/preview paths |
+| **Content domain** (`*.lib.ts`, libs) | `@/features/content/lib/table-builder` (public `index.ts`) | UI barrel/bridge; private lib files                        |
+| **Subsystem + lib insiders**          | Relative paths only                                        | Subsystem barrel; other families’ `internal/**`            |
+| **Content feature `index.ts`**        | No table-builder re-exports                                | —                                                          |
 
 Domain bridge [`@/lib/table-builder/domain`](../../../../lib/table-builder/domain.ts)
 re-exports **only** the content lib public entry.

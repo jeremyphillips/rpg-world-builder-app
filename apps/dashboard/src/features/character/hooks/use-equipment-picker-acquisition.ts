@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react'
 
 import {
-  applyEquipmentStepAction,
   resolveEquipmentAcquisitionActionState,
   resolveEquipmentAcquisitionBuilderContext,
   standardStartingWealthTableId,
@@ -9,9 +8,11 @@ import {
   type CharacterBuilderDraft,
   type EquipmentBudgetSummary,
 } from '@rpg/contracts'
+import type { BuilderStepSessionMutations } from '../session/builder-step-session-mutations.types'
 
 import {
   resolveEquipmentAcquisitionContext,
+  resolveEquipmentPickerOwnershipContributionsOptions,
   type EquipmentPickerWorkflowMode,
 } from '../lib/equipment/equipment-step.lib'
 import { buildEquipmentPickerOwnershipIndex } from '../lib/equipment/equipment-ownership-index.lib'
@@ -27,7 +28,7 @@ export function useEquipmentPickerAcquisition(args: {
   showBudget: boolean
   workflowMode: EquipmentPickerWorkflowMode
   focusedAllowanceId?: string
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
+  applyEquipmentAction: BuilderStepSessionMutations['applyEquipmentAction']
   onFallbackAdd?: (item: EquipmentPickerItem, quantity: number) => void
 }) {
   const {
@@ -38,7 +39,7 @@ export function useEquipmentPickerAcquisition(args: {
     showBudget,
     workflowMode,
     focusedAllowanceId,
-    onDraftChange,
+    applyEquipmentAction,
     onFallbackAdd,
   } = args
 
@@ -52,19 +53,11 @@ export function useEquipmentPickerAcquisition(args: {
     [catalogIndex, context],
   )
 
-  const applyEquipmentAction = useCallback(
-    (action: Parameters<typeof applyEquipmentStepAction>[0]['action']) => {
-      const result = applyEquipmentStepAction({
-        draft,
-        catalogIndex,
-        budget,
-        acquisitionContext,
-        action,
-      })
-      if (result.status === 'applied') onDraftChange(result.patch)
-      return result
+  const dispatchEquipmentAction = useCallback(
+    (action: Parameters<BuilderStepSessionMutations['applyEquipmentAction']>[0]) => {
+      return applyEquipmentAction(action, { budget, acquisitionContext }, draft)
     },
-    [acquisitionContext, budget, catalogIndex, draft, onDraftChange],
+    [acquisitionContext, applyEquipmentAction, budget, draft],
   )
 
   const resolveRowActionViewModel = useCallback(
@@ -97,39 +90,34 @@ export function useEquipmentPickerAcquisition(args: {
         draft,
         catalogIndex,
         ...(budget ? { budget } : {}),
-        options: {
-          rulesetId: context.rulesetId,
-          ...(context.characterCreationRules?.startingWealth
-            ? { startingWealth: context.characterCreationRules.startingWealth }
-            : {}),
-        },
+        options: resolveEquipmentPickerOwnershipContributionsOptions({ acquisitionContext }),
       }),
-    [budget, catalogIndex, context, draft],
+    [acquisitionContext, budget, catalogIndex, draft],
   )
 
   const handleApplyMagicItemAcquisition = useCallback(
     ({ equipmentId, requestedQuantity }: { equipmentId: string; requestedQuantity: number }) => {
-      const result = applyEquipmentAction({
+      const result = dispatchEquipmentAction({
         kind: 'acquire_magic_item',
         equipmentId,
         requestedQuantity,
       })
       return result.status === 'applied'
     },
-    [applyEquipmentAction],
+    [dispatchEquipmentAction],
   )
 
   const handleApplyPurchase = useCallback(
     ({ equipmentId, requestedQuantity }: { equipmentId: string; requestedQuantity: number }) => {
       if (!showBudget) return
 
-      applyEquipmentAction({
+      dispatchEquipmentAction({
         kind: 'apply_purchase_intent',
         equipmentId,
         requestedQuantity,
       })
     },
-    [applyEquipmentAction, showBudget],
+    [dispatchEquipmentAction, showBudget],
   )
 
   const handleReleaseGrant = useCallback(
@@ -142,37 +130,37 @@ export function useEquipmentPickerAcquisition(args: {
       equipmentId: string
       quantity: number
     }) => {
-      applyEquipmentAction({
+      dispatchEquipmentAction({
         kind: 'release_magic_item_grant',
         allowanceId,
         equipmentId,
         quantity,
       })
     },
-    [applyEquipmentAction],
+    [dispatchEquipmentAction],
   )
 
   const handleRemovePurchase = useCallback(
     ({ purchaseId, quantity }: { purchaseId: string; quantity: number }) => {
-      applyEquipmentAction({
+      dispatchEquipmentAction({
         kind: 'remove_purchase_quantity',
         purchaseId,
         quantity,
       })
     },
-    [applyEquipmentAction],
+    [dispatchEquipmentAction],
   )
 
   /** Aggregate target across the item's editable purchase records. */
   const handleSetPurchasedQuantity = useCallback(
     (item: EquipmentPickerItem, total: number) => {
-      applyEquipmentAction({
+      dispatchEquipmentAction({
         kind: 'set_equipment_purchased_quantity',
         equipmentId: item.equipment.id,
         quantity: total,
       })
     },
-    [applyEquipmentAction],
+    [dispatchEquipmentAction],
   )
 
   const handleReleaseChoice = useCallback(

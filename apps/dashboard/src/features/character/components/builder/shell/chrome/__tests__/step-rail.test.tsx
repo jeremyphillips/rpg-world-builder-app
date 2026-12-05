@@ -6,7 +6,7 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import {
   createEmptyCharacterBuilderDraft,
   indexCharacterBuildCatalog,
-  resolveAvailableChoices,
+  resolveCharacterBuild,
 } from '@rpg/contracts'
 import type {
   CharacterBuilderStepId,
@@ -23,7 +23,7 @@ const catalogIndex = indexCharacterBuildCatalog(context.catalog)
 const railProps = {
   context,
   catalogIndex,
-  resolvedChoiceSets: null,
+  resolution: null,
   draftValidationIssues: [] as CharacterBuildValidationIssue[],
   validationVisibleStepIds: [] as CharacterBuilderStepId[],
   onStepSelect: () => undefined,
@@ -188,7 +188,7 @@ describe('CharacterBuilderStepRail', () => {
         currentStepId="identity"
         context={spellsContext}
         catalogIndex={indexCharacterBuildCatalog(spellsContext.catalog)}
-        resolvedChoiceSets={resolveAvailableChoices(draft, spellsContext)}
+        resolution={resolveCharacterBuild(draft, spellsContext)}
         draftValidationIssues={[]}
         validationVisibleStepIds={[]}
         onStepSelect={() => undefined}
