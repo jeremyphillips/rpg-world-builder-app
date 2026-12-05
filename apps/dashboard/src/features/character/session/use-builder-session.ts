@@ -1,0 +1,291 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
+import {
+  createEmptyCharacterBuilderDraft,
+  type BuilderGraphChange,
+  type BuilderGraphProposal,
+  type CharacterBuildCatalogIndex,
+  type CharacterBuildContext,
+  type CharacterBuilderDraft,
+  type CharacterBuildResolution,
+  type CharacterBuildValidationIssue,
+} from '@rpg/contracts'
+import type { CharacterBuilderStepId } from '@rpg/contracts/rpg/character-builder'
+
+import {
+  useCharacterBuilderStorageKey,
+  useCharacterBuilderStore,
+  useCharacterBuilderStoreApi,
+} from '../hooks/use-character-builder-store'
+import { useCharacterBuildResolution } from '../hooks/use-character-build-resolution'
+import { decideBuilderSession } from './decide-builder-session'
+import {
+  applyBuilderSessionChoiceSelection,
+  applyBuilderSessionFieldPatch,
+  applyBuilderSessionGraphChange,
+  confirmBuilderSessionGraphProposal,
+} from './apply-builder-session-edit.lib'
+import {
+  INITIAL_BUILDER_SESSION,
+  type BuilderSession,
+  type BuilderSessionCommand,
+  type BuilderSessionEvent,
+  type BuilderSessionView,
+} from './builder-session.types'
+import { reconcileBuilderEditingDraft } from './reconcile-builder-editing-draft.lib'
+
+export type UseBuilderSessionOptions = {
+  context: CharacterBuildContext
+  catalogIndex: CharacterBuildCatalogIndex
+  builderSeed?: CharacterBuilderDraft
+  onBuilderSeedApplied?: () => void
+  onSubmit: (draft: CharacterBuilderDraft) => Promise<string>
+  onSubmitError: (error: unknown) => void
+}
+
+export type BuilderSessionActions = {
+  continueRestoredDraft: () => void
+  discardRestoredDraft: () => void
+  applyFieldPatch: (patch: Partial<CharacterBuilderDraft>, touchCurrentStep?: boolean) => void
+  applyGraphChange: (change: BuilderGraphChange) => void
+  applyChoiceSelection: (choiceSetId: string, selection: readonly string[]) => void
+  confirmGraphProposal: () => void
+  dismissGraphProposal: () => void
+  setValidation: (validation: BuilderSession['validation']) => void
+  commitDraftEdit: (draft: CharacterBuilderDraft) => void
+  requestSubmit: () => void
+}
+
+export type UseBuilderSessionResult = {
+  session: BuilderSession
+  phase: BuilderSession['phase']
+  draft: CharacterBuilderDraft | null
+  proposal: BuilderGraphProposal | null
+  resolution: CharacterBuildResolution | null
+  actions: BuilderSessionActions
+  validationIssues: readonly CharacterBuildValidationIssue[]
+  validationVisibleStepIds: readonly CharacterBuilderStepId[]
+}
+
+function applyBuilderSessionCommand(
+  command: BuilderSessionCommand,
+  store: ReturnType<typeof useCharacterBuilderStoreApi>,
+  onSeedCommitted?: () => void,
+  seed?: CharacterBuilderDraft,
+): void {
+  if (!store || command.type === 'none') {
+    return
+  }
+  if (command.type === 'commitDraft') {
+    store.getState().commitDraft(command.draft)
+    if (seed && command.draft === seed) {
+      onSeedCommitted?.()
+    }
+    return
+  }
+  void store.getState().clearDraft()
+}
+
+export function useBuilderSession({
+  context,
+  catalogIndex: _catalogIndex,
+  builderSeed,
+  onBuilderSeedApplied,
+  onSubmit,
+  onSubmitError,
+}: UseBuilderSessionOptions): UseBuilderSessionResult {
+  const scopeKey = useCharacterBuilderStorageKey(context)
+  const store = useCharacterBuilderStoreApi(context)
+  const draft = useCharacterBuilderStore(context, (state) => state.draft)
+  const hasHydrated = useCharacterBuilderStore(context, (state) => state._hasHydrated)
+  const hasPendingRestore = useCharacterBuilderStore(context, (state) => state.hasPendingRestore)
+  const rejectedDraftRestoreReason = useCharacterBuilderStore(
+    context,
+    (state) => state.rejectedDraftRestoreReason,
+  )
+
+  const [session, setSession] = useState(INITIAL_BUILDER_SESSION)
+  const sessionRef = useRef(session)
+  sessionRef.current = session
+
+  const onBuilderSeedAppliedRef = useRef(onBuilderSeedApplied)
+  onBuilderSeedAppliedRef.current = onBuilderSeedApplied
+
+  const view = useMemo((): BuilderSessionView => {
+    return {
+      scopeKey,
+      draft: scopeKey ? draft : null,
+      hydrated: Boolean(scopeKey && hasHydrated),
+      context,
+      hasPendingRestore,
+    }
+  }, [context, draft, hasHydrated, hasPendingRestore, scopeKey])
+
+  const viewRef = useRef(view)
+  viewRef.current = view
+
+  const runEvent = useCallback(
+    (event: BuilderSessionEvent) => {
+      const decision = decideBuilderSession(sessionRef.current, viewRef.current, event)
+      sessionRef.current = decision.session
+      setSession(decision.session)
+      applyBuilderSessionCommand(
+        decision.command,
+        store,
+        () => {
+          onBuilderSeedAppliedRef.current?.()
+        },
+        builderSeed,
+      )
+      return decision
+    },
+    [builderSeed, store],
+  )
+
+  useEffect(() => {
+    runEvent({ type: 'scope_changed', scopeKey })
+  }, [runEvent, scopeKey])
+
+  useEffect(() => {
+    if (!builderSeed) return
+    runEvent({ type: 'seed', seed: builderSeed })
+  }, [builderSeed, runEvent])
+
+  useEffect(() => {
+    if (!scopeKey || !hasHydrated) return
+    const failed = rejectedDraftRestoreReason === 'malformed'
+    runEvent({ type: 'hydration_settled', scopeKey, failed })
+  }, [hasHydrated, rejectedDraftRestoreReason, runEvent, scopeKey])
+
+  const resolutionDraft = scopeKey ? draft : createEmptyCharacterBuilderDraft()
+  const resolution = useCharacterBuildResolution(resolutionDraft, context)
+
+  const runEditingReconciliation = useCallback(() => {
+    if (!store || !scopeKey) return
+    if (sessionRef.current.editingReconciledScopeKey === scopeKey) return
+    if (sessionRef.current.phase !== 'editing') return
+
+    const currentDraft = store.getState().draft
+    const result = reconcileBuilderEditingDraft(currentDraft, context)
+    if (result.kind === 'proposal') {
+      runEvent({ type: 'proposal', proposal: result.proposal })
+      runEvent({ type: 'editing_reconciled', scopeKey })
+      return
+    }
+    if (result.kind === 'committed') {
+      runEvent({ type: 'draft_edit', draft: result.draft })
+    }
+    runEvent({ type: 'editing_reconciled', scopeKey })
+  }, [context, runEvent, scopeKey, store])
+
+  useEffect(() => {
+    runEditingReconciliation()
+  }, [runEditingReconciliation, session.phase, scopeKey])
+
+  useEffect(() => {
+    if (session.phase !== 'submitting' || !session.submitted) return
+
+    const submittedScopeKey = session.submitted.scopeKey
+    const submittedDraft = session.submitted.draft
+    let cancelled = false
+
+    void (async () => {
+      try {
+        await onSubmit(submittedDraft)
+        if (cancelled) return
+        runEvent({ type: 'submit_success', scopeKey: submittedScopeKey })
+      } catch (error) {
+        if (cancelled) return
+        runEvent({ type: 'submit_failure' })
+        onSubmitError(error)
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [onSubmit, onSubmitError, runEvent, session.phase, session.submitted])
+
+  const actions = useMemo((): BuilderSessionActions => {
+    return {
+      continueRestoredDraft: () => {
+        store?.getState().continuePreviousDraft()
+        runEvent({ type: 'restore_continue' })
+      },
+      discardRestoredDraft: () => {
+        const decision = runEvent({ type: 'restore_discard' })
+        if (decision.command.type === 'none') {
+          store?.getState().startOver()
+        }
+      },
+      applyFieldPatch: (patch, touchCurrentStep = true) => {
+        if (!draft) return
+        const nextDraft = applyBuilderSessionFieldPatch(draft, patch, touchCurrentStep)
+        if (nextDraft !== draft) {
+          runEvent({ type: 'draft_edit', draft: nextDraft })
+        }
+      },
+      applyGraphChange: (change) => {
+        if (!draft) return
+        const result = applyBuilderSessionGraphChange(draft, context, change)
+        if (result.kind === 'committed') {
+          runEvent({ type: 'draft_edit', draft: result.draft })
+          runEvent({ type: 'proposal', proposal: null })
+          return
+        }
+        if (result.kind === 'proposal') {
+          runEvent({ type: 'proposal', proposal: result.proposal })
+        }
+      },
+      applyChoiceSelection: (choiceSetId, selection) => {
+        if (!draft) return
+        const nextDraft = applyBuilderSessionChoiceSelection(
+          draft,
+          resolution,
+          choiceSetId,
+          selection,
+        )
+        if (nextDraft) {
+          runEvent({ type: 'draft_edit', draft: nextDraft })
+        }
+      },
+      confirmGraphProposal: () => {
+        const proposal = sessionRef.current.proposal
+        if (!proposal || !draft) return
+        const result = confirmBuilderSessionGraphProposal(proposal, draft, context)
+        if (result.kind === 'committed') {
+          runEvent({ type: 'draft_edit', draft: result.draft })
+        }
+        runEvent({ type: 'proposal', proposal: null })
+      },
+      dismissGraphProposal: () => {
+        runEvent({ type: 'proposal', proposal: null })
+      },
+      setValidation: (validation) => {
+        runEvent({ type: 'validation', validation })
+      },
+      commitDraftEdit: (nextDraft) => {
+        runEvent({ type: 'draft_edit', draft: nextDraft })
+      },
+      requestSubmit: () => {
+        runEvent({ type: 'submit' })
+      },
+    }
+  }, [context, draft, resolution, runEvent, store])
+
+  const validationIssues = session.validation?.issues ?? []
+  const validationVisibleStepIds = session.validation?.stepIds ?? []
+
+  const activeDraft = scopeKey && session.phase !== 'scope_pending' ? draft : null
+
+  return {
+    session,
+    phase: session.phase,
+    draft: activeDraft,
+    proposal: session.proposal,
+    resolution: scopeKey ? resolution : null,
+    actions,
+    validationIssues,
+    validationVisibleStepIds,
+  }
+}

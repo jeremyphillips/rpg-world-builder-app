@@ -1,18 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import {
-  applyBuilderFieldPatch,
-  applyBuilderGraphChange,
   characterBuilderValidationMessages,
-  confirmBuilderGraphProposal,
+  createEmptyCharacterBuilderDraft,
   formatCharacterBuilderDraftRestoreRejectionMessage,
   formatFieldMessage,
   isCampaignBuildContext,
-  resolveCharacterLevelConstraints,
   resolveEffectiveBuilderSteps,
   type BuilderGraphChange,
-  type BuilderGraphProposal,
   type CharacterBuildCatalogIndex,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
@@ -39,10 +35,10 @@ import { useCharacterBuildAdvisories } from '../../../hooks/use-character-build-
 import { useCharacterBuildAdvisoryConfirm } from '../../../hooks/use-character-build-advisory-confirm'
 import { CharacterBuildAdvisoriesProvider } from '../../build-advisories/character-build-advisories-provider'
 import { useCharacterBuilderStore } from '../../../hooks/use-character-builder-store'
+import { useBuilderSession } from '../../../session/use-builder-session'
 import { useCreateCharacter } from '../../../hooks/use-create-character'
 import { useCreateNpc } from '../../../npc/hooks/use-create-npc'
 import { getBuilderChromeCopyForContext } from '../../../lib/builder/builder-chrome-copy'
-import { resolveFullBuilderDefaultLevel } from '../../../lib/builder/builder-default-level.lib'
 import {
   applyBuilderCreateFailure,
   resolveBuilderCreateFailure,
@@ -55,8 +51,6 @@ import {
   removeValidationVisibleStepId,
 } from '../../../lib/builder/builder-validation-visible-steps.lib'
 import { runBuilderFormContinueHandler } from '../../../lib/builder/builder-form-continue-registry'
-import { patchTouchesDraftContent } from '../../../lib/draft/character-builder-draft-touch.lib'
-import { isNonEmptyCharacterBuilderDraft } from '../../../lib/draft/is-non-empty-character-builder-draft'
 import {
   appendAttemptedStepId,
   appendTouchedStepId,
@@ -129,9 +123,6 @@ export function CharacterBuilderShell({
       : undefined
   const { mutateAsync: completeCampaignOnboarding, isPending: isCompletingOnboarding } =
     useCompleteCampaignOnboarding(onboardingCampaignId)
-  const isCreating = isCreatingPc || isCreatingNpc || isCompletingOnboarding
-  const hasHydrated = useCharacterBuilderStore(context, (state) => state._hasHydrated)
-  const hasPendingRestore = useCharacterBuilderStore(context, (state) => state.hasPendingRestore)
   const rejectedDraftRestoreReason = useCharacterBuilderStore(
     context,
     (state) => state.rejectedDraftRestoreReason,
@@ -140,20 +131,6 @@ export function CharacterBuilderShell({
     context,
     (state) => state.clearRejectedDraftRestore,
   )
-  const draft = useCharacterBuilderStore(context, (state) => state.draft)
-  const patchDraft = useCharacterBuilderStore(context, (state) => state.patchDraft)
-  const replaceDraft = useCharacterBuilderStore(context, (state) => state.replaceDraft)
-  const clearPersistedDraft = useCharacterBuilderStore(
-    context,
-    (state) => state.clearPersistedDraft,
-  )
-  const [validationIssues, setValidationIssues] = useState<CharacterBuildValidationIssue[]>([])
-  const [, setAttemptedStepIds] = useState<CharacterBuilderStepId[]>([])
-  const [validationVisibleStepIds, setValidationVisibleStepIds] = useState<
-    CharacterBuilderStepId[]
-  >([])
-  const [createError, setCreateError] = useState<string | null>(null)
-  const [graphProposal, setGraphProposal] = useState<BuilderGraphProposal | null>(null)
   const defaultValidationAlertHeading = formatFieldMessage(
     characterBuilderValidationMessages.completeRequiredFields(),
   )
@@ -164,131 +141,122 @@ export function CharacterBuilderShell({
     blockingIssues: CharacterCampaignBlockingIssue[]
     warnings: CharacterCampaignWarning[]
   } | null>(null)
+  const [createError, setCreateError] = useState<string | null>(null)
+  const [, setAttemptedStepIds] = useState<CharacterBuilderStepId[]>([])
   const [pendingEquipmentPickerFocus, setPendingEquipmentPickerFocus] = useState<
     EquipmentPickerFocusIntent | undefined
   >()
-  const appliedBuilderSeedRef = useRef<CharacterBuilderDraft | null>(null)
+  const [validationIssues, setValidationIssues] = useState<CharacterBuildValidationIssue[]>([])
+  const [validationVisibleStepIds, setValidationVisibleStepIds] = useState<
+    CharacterBuilderStepId[]
+  >([])
 
-  useEffect(() => {
-    if (!hasHydrated || !builderSeed) return
-    if (appliedBuilderSeedRef.current === builderSeed) return
-    appliedBuilderSeedRef.current = builderSeed
-    replaceDraft(builderSeed)
-    onBuilderSeedApplied?.()
-  }, [builderSeed, hasHydrated, onBuilderSeedApplied, replaceDraft])
+  const builderSessionRef = useRef<ReturnType<typeof useBuilderSession> | null>(null)
 
-  const resolution = useCharacterBuildResolution(draft, context)
-  const resolvedChoiceSets = resolutionChoiceSets(resolution) ?? []
+  const syncValidationState = useCallback(
+    (issues: CharacterBuildValidationIssue[], stepIds: CharacterBuilderStepId[]) => {
+      setValidationIssues(issues)
+      setValidationVisibleStepIds(stepIds)
+      builderSessionRef.current?.actions.setValidation({ stepIds, issues })
+    },
+    [],
+  )
+
+  const applyValidationToSession = useCallback(
+    (
+      issues: CharacterBuildValidationIssue[],
+      options?: { heading?: string; stepIds?: CharacterBuilderStepId[] },
+    ) => {
+      const stepIds = options?.stepIds ?? validationIssueStepIds(issues)
+      syncValidationState(issues, stepIds)
+      if (options?.heading) {
+        setValidationAlertHeading(options.heading)
+      }
+    },
+    [syncValidationState],
+  )
+
+  const builderSession = useBuilderSession({
+    context,
+    catalogIndex,
+    builderSeed,
+    onBuilderSeedApplied,
+    onSubmit: async (submitDraft) => {
+      const destination = await finalizeBuilderCharacter({
+        acquisition: resolveBuildAcquisition(context),
+        context,
+        draft: submitDraft,
+        createNpc: createNpcMutation,
+        createStandalonePc: createCharacterMutation,
+        completeCampaignOnboarding: async (input) => {
+          const result = await completeCampaignOnboarding({ source: 'new', character: input })
+          return { campaignId: result.campaignId, characterId: result.characterId }
+        },
+      })
+      navigate(destination)
+      return destination
+    },
+    onSubmitError: (error) => {
+      applyBuilderCreateFailure(
+        resolveBuilderCreateFailure(error, {
+          context,
+          defaultMessage: chrome.createErrorDefault,
+        }),
+        {
+          applyValidationIssues: (issues, options) => {
+            applyValidationToSession(issues, options)
+          },
+          patchDraft: (patch) => {
+            builderSessionRef.current?.actions.applyFieldPatch(patch, false)
+          },
+          setCampaignEligibilityError: setCampaignEligibilityError,
+          setCreateError,
+          onInviteUnavailable,
+        },
+      )
+    },
+  })
+  builderSessionRef.current = builderSession
+
+  const {
+    draft,
+    phase,
+    proposal: graphProposal,
+    resolution,
+    actions: builderActions,
+  } = builderSession
+
+  const isCreating =
+    phase === 'submitting' || isCreatingPc || isCreatingNpc || isCompletingOnboarding
+
+  const safeDraft = draft ?? createEmptyCharacterBuilderDraft()
+  const fallbackResolution = useCharacterBuildResolution(safeDraft, context)
+  const safeResolution = resolution ?? fallbackResolution
+  const isBuilderReady =
+    Boolean(draft && resolution) &&
+    phase !== 'scope_pending' &&
+    phase !== 'hydrating' &&
+    phase !== 'hydrate_failed' &&
+    phase !== 'awaiting_restore'
+
+  const resolvedChoiceSets = resolutionChoiceSets(safeResolution) ?? []
 
   const effectiveSteps = useMemo(
-    () => resolveEffectiveBuilderSteps(context, draft),
-    [context, draft],
+    () => resolveEffectiveBuilderSteps(context, safeDraft),
+    [context, safeDraft],
   )
-  const requestedStepId = resolveCurrentStepId(draft.currentStepId)
+  const requestedStepId = resolveCurrentStepId(safeDraft.currentStepId)
   const currentStepId = effectiveSteps.some(({ id }) => id === requestedStepId)
     ? requestedStepId
     : effectiveSteps[0]!.id
-  const levelConstraints = useMemo(
-    () =>
-      resolveCharacterLevelConstraints({
-        characterKind: context.characterKind,
-        rulesScope: context.rulesScope,
-        characterCreationRules: context.characterCreationRules,
-      }),
-    [context],
-  )
 
-  useEffect(() => {
-    if (levelConstraints.mode !== 'fixed' || levelConstraints.fixedLevel === undefined) {
-      return
-    }
-
-    if (draft.class.level === levelConstraints.fixedLevel) {
-      return
-    }
-
-    const result = applyBuilderGraphChange(draft, context, {
-      type: 'setLevel',
-      level: levelConstraints.fixedLevel,
-    })
-    if (result.status === 'proposal') {
-      setGraphProposal(result.proposal)
-      return
-    }
-    if (result.status === 'committed' && result.draft !== draft) {
-      replaceDraft(result.draft)
-    }
-  }, [context, draft, levelConstraints.fixedLevel, levelConstraints.mode, replaceDraft])
-
-  useEffect(() => {
-    if (!hasHydrated || hasPendingRestore) return
-    if (levelConstraints.mode === 'fixed') return
-    if (isNonEmptyCharacterBuilderDraft(draft)) return
-
-    const defaultLevel = resolveFullBuilderDefaultLevel(context)
-    if (draft.class.level === defaultLevel) return
-
-    const result = applyBuilderGraphChange(draft, context, {
-      type: 'setLevel',
-      level: defaultLevel,
-    })
-    if (result.status === 'proposal') {
-      setGraphProposal(result.proposal)
-      return
-    }
-    if (result.status === 'committed' && result.draft !== draft) {
-      replaceDraft(result.draft)
-    }
-  }, [context, draft, hasHydrated, hasPendingRestore, levelConstraints.mode, replaceDraft])
-
-  const preview = useCharacterPreview(resolution)
-
-  const commitBuilderDraft = useCallback(
-    (nextDraft: CharacterBuilderDraft, touchCurrentStep = true) => {
-      const stepId = resolveCurrentStepId(draft.currentStepId)
-      replaceDraft(
-        touchCurrentStep
-          ? {
-              ...nextDraft,
-              touchedStepIds: appendTouchedStepId(nextDraft.touchedStepIds, stepId),
-            }
-          : nextDraft,
-      )
-    },
-    [draft.currentStepId, replaceDraft],
-  )
-
-  const applyDraftPatch = useCallback(
-    (patch: Partial<CharacterBuilderDraft>) => {
-      const shouldTouch = patchTouchesDraftContent(patch)
-      let nextDraft = applyBuilderFieldPatch(draft, patch)
-      if (shouldTouch) {
-        const stepId = resolveCurrentStepId(draft.currentStepId)
-        nextDraft = {
-          ...nextDraft,
-          touchedStepIds: appendTouchedStepId(nextDraft.touchedStepIds, stepId),
-        }
-      }
-      replaceDraft(nextDraft)
-    },
-    [draft, replaceDraft],
-  )
+  const preview = useCharacterPreview(safeResolution)
 
   const handleGraphChange = useCallback(
     (change: BuilderGraphChange) => {
-      const result = applyBuilderGraphChange(draft, context, change)
-      if (result.status === 'resolution_unavailable' || result.status === 'reconciliation_failed') {
-        return
-      }
-      if (result.status === 'committed') {
-        if (result.draft !== draft) {
-          commitBuilderDraft(result.draft)
-        }
-        return
-      }
-      setGraphProposal(result.proposal)
+      builderActions.applyGraphChange(change)
     },
-    [commitBuilderDraft, context, draft],
+    [builderActions],
   )
 
   const handleLevelGraphChange = useCallback(
@@ -301,8 +269,8 @@ export function CharacterBuilderShell({
   const pendingLevelFromGraphProposal = useMemo(() => {
     if (!graphProposal) return null
     const proposedLevel = graphProposal.nextDraft.class.level
-    return proposedLevel === draft.class.level ? null : proposedLevel
-  }, [draft.class.level, graphProposal])
+    return proposedLevel === safeDraft.class.level ? null : proposedLevel
+  }, [graphProposal, safeDraft.class.level])
 
   const graphProposalRemovalSummaries = useMemo(() => {
     if (!graphProposal) return []
@@ -310,24 +278,25 @@ export function CharacterBuilderShell({
     return summarizeBuilderLevelRemovals(graphProposal.removed, choiceSets)
   }, [graphProposal])
 
-  const advisories = useCharacterBuildAdvisories(draft, context)
+  const advisories = useCharacterBuildAdvisories(safeDraft, context)
   const { confirmAdvisories, dialog: advisoryConfirmDialog } = useCharacterBuildAdvisoryConfirm({
     characterKind: context.characterKind,
   })
 
   const canCreateCharacter = useMemo(
-    () => validateBuilderFinalSubmit(draft, context, resolution).ok,
-    [context, draft, resolution],
+    () => validateBuilderFinalSubmit(safeDraft, context, safeResolution).ok,
+    [context, safeDraft, safeResolution],
   )
 
   const draftValidationIssues = useMemo(
-    () => resolveBuilderDraftValidationIssues(draft, context, resolution),
-    [context, draft, resolution],
+    () => resolveBuilderDraftValidationIssues(safeDraft, context, safeResolution),
+    [context, safeDraft, safeResolution],
   )
 
   const railValidationVisibleStepIds = useMemo(
-    () => pruneValidationVisibleStepIds(draft, context, validationVisibleStepIds, resolution),
-    [context, draft, resolution, validationVisibleStepIds],
+    () =>
+      pruneValidationVisibleStepIds(safeDraft, context, validationVisibleStepIds, safeResolution),
+    [context, safeDraft, safeResolution, validationVisibleStepIds],
   )
 
   const railIdsKey = railValidationVisibleStepIds.join('\0')
@@ -340,25 +309,26 @@ export function CharacterBuilderShell({
         (stepId, index) => stepId === validationVisibleStepIds[index],
       )
     if (!isUnchanged) {
-      setValidationVisibleStepIds(railValidationVisibleStepIds)
+      syncValidationState(validationIssues, railValidationVisibleStepIds)
     }
   }
 
   const shouldSyncDraftValidationIssues = validationVisibleStepIds.includes(currentStepId)
   const draftValidationSyncKey = shouldSyncDraftValidationIssues
-    ? `${currentStepId}:${JSON.stringify([context, draft, resolution, validationVisibleStepIds])}`
+    ? `${currentStepId}:${JSON.stringify([context, safeDraft, safeResolution, validationVisibleStepIds])}`
     : ''
   const [lastDraftValidationSyncKey, setLastDraftValidationSyncKey] = useState('')
   if (shouldSyncDraftValidationIssues && draftValidationSyncKey !== lastDraftValidationSyncKey) {
     setLastDraftValidationSyncKey(draftValidationSyncKey)
-    setValidationIssues((previous) =>
+    syncValidationState(
       resolveStepValidationIssuesAfterDraftChange(
-        previous,
-        draft,
+        validationIssues,
+        safeDraft,
         context,
         currentStepId,
-        resolution,
+        safeResolution,
       ),
+      validationVisibleStepIds,
     )
   }
 
@@ -370,27 +340,23 @@ export function CharacterBuilderShell({
     (issues: CharacterBuildValidationIssue[], options?: { heading?: string }) => {
       const issueStepIds = validationIssueStepIds(issues)
       setAttemptedStepIds((previous) => mergeAttemptedStepIds(previous, issueStepIds))
-      setValidationVisibleStepIds((previous) =>
-        mergeValidationVisibleStepIds(previous, issueStepIds),
-      )
+      const nextStepIds = mergeValidationVisibleStepIds(validationVisibleStepIds, issueStepIds)
+      syncValidationState(issues, nextStepIds)
       setValidationAlertHeading(options?.heading ?? defaultValidationAlertHeading)
-      setValidationIssues(issues)
     },
-    [defaultValidationAlertHeading],
+    [defaultValidationAlertHeading, syncValidationState, validationVisibleStepIds],
   )
 
-  if (!hasHydrated) {
-    return (
-      <div className="flex flex-1 items-center justify-center py-16">
-        <Spinner />
-      </div>
-    )
-  }
-
-  if (hasPendingRestore) {
+  if (!isBuilderReady || !draft || !resolution) {
     return (
       <>
-        <CharacterBuilderDraftRestore context={context} />
+        {phase === 'awaiting_restore' ? (
+          <CharacterBuilderDraftRestore
+            context={context}
+            onContinue={builderActions.continueRestoredDraft}
+            onDiscard={builderActions.discardRestoredDraft}
+          />
+        ) : null}
         <div className="flex flex-1 items-center justify-center py-16">
           <Spinner />
         </div>
@@ -414,12 +380,12 @@ export function CharacterBuilderShell({
 
     if (railValidationVisibleStepIds.includes(stepId)) {
       const result = validateBuilderStepSubmit(draft, context, stepId, resolution)
-      setValidationIssues(result.ok ? [] : result.issues)
+      syncValidationState(result.ok ? [] : result.issues, validationVisibleStepIds)
     } else {
-      setValidationIssues([])
+      syncValidationState([], validationVisibleStepIds)
     }
 
-    patchDraft({ currentStepId: stepId })
+    builderActions.applyFieldPatch({ currentStepId: stepId }, false)
   }
 
   const shiftStep = (direction: 'back' | 'forward') => {
@@ -436,23 +402,20 @@ export function CharacterBuilderShell({
         }
       : undefined
     const nextDraft = touchedPatch ? mergeCharacterBuilderDraft(draft, touchedPatch) : draft
-    if (touchedPatch) patchDraft(touchedPatch)
+    if (touchedPatch) builderActions.applyFieldPatch(touchedPatch)
 
     const result = validateBuilderStepSubmit(nextDraft, context, currentStepId, resolution)
     if (!result.ok) {
       setAttemptedStepIds((previous) => appendAttemptedStepId(previous, currentStepId))
-      setValidationVisibleStepIds((previous) =>
-        mergeValidationVisibleStepIds(previous, [currentStepId]),
+      syncValidationState(
+        result.issues,
+        mergeValidationVisibleStepIds(validationVisibleStepIds, [currentStepId]),
       )
       setValidationAlertHeading(defaultValidationAlertHeading)
-      setValidationIssues(result.issues)
       return
     }
 
-    setValidationVisibleStepIds((previous) =>
-      removeValidationVisibleStepId(previous, currentStepId),
-    )
-    setValidationIssues([])
+    syncValidationState([], removeValidationVisibleStepId(validationVisibleStepIds, currentStepId))
     setValidationAlertHeading(defaultValidationAlertHeading)
     setCreateError(null)
     setCampaignEligibilityError(null)
@@ -464,17 +427,17 @@ export function CharacterBuilderShell({
       ...patch,
       touchedStepIds: appendTouchedStepId(draft.touchedStepIds, currentStepId),
     }
-    patchDraft(touchedPatch)
+    builderActions.applyFieldPatch(touchedPatch)
     const nextDraft = mergeCharacterBuilderDraft(draft, touchedPatch)
     setAttemptedStepIds((previous) => appendAttemptedStepId(previous, currentStepId))
-    setValidationVisibleStepIds((previous) =>
-      mergeValidationVisibleStepIds(previous, [currentStepId]),
-    )
     const result = validateBuilderStepSubmit(nextDraft, context, currentStepId, resolution)
+    syncValidationState(
+      result.ok ? [] : result.issues,
+      mergeValidationVisibleStepIds(validationVisibleStepIds, [currentStepId]),
+    )
     if (!result.ok) {
       setValidationAlertHeading(defaultValidationAlertHeading)
     }
-    setValidationIssues(result.ok ? [] : result.issues)
   }
 
   const handleContinue = () => {
@@ -488,7 +451,7 @@ export function CharacterBuilderShell({
   }
 
   const handleCreateCharacter = async () => {
-    setValidationIssues([])
+    syncValidationState([], validationVisibleStepIds)
     setValidationAlertHeading(defaultValidationAlertHeading)
     setCreateError(null)
     setCampaignEligibilityError(null)
@@ -502,40 +465,11 @@ export function CharacterBuilderShell({
     const createAdvisories = resolveCharacterBuildAdvisoriesForDraft(draft, context)
     if (!(await confirmAdvisories(createAdvisories))) return
 
-    try {
-      const destination = await finalizeBuilderCharacter({
-        acquisition: resolveBuildAcquisition(context),
-        context,
-        draft,
-        createNpc: createNpcMutation,
-        createStandalonePc: createCharacterMutation,
-        completeCampaignOnboarding: async (input) => {
-          const result = await completeCampaignOnboarding({ source: 'new', character: input })
-          return { campaignId: result.campaignId, characterId: result.characterId }
-        },
-      })
-      await clearPersistedDraft()
-      navigate(destination)
-    } catch (error) {
-      applyBuilderCreateFailure(
-        resolveBuilderCreateFailure(error, {
-          context,
-          defaultMessage: chrome.createErrorDefault,
-        }),
-        {
-          applyValidationIssues,
-          patchDraft,
-          setCampaignEligibilityError,
-          setCreateError,
-          onInviteUnavailable,
-        },
-      )
-    }
+    builderActions.requestSubmit()
   }
 
   return (
     <CharacterBuildAdvisoriesProvider advisories={advisories} rulesetId={context.rulesetId}>
-      <CharacterBuilderDraftRestore context={context} />
       {advisoryConfirmDialog}
 
       {rejectedDraftRestoreReason ? (
@@ -640,7 +574,9 @@ export function CharacterBuilderShell({
                   resolvedChoiceSets={resolvedChoiceSets}
                   validationIssues={stepValidationIssues}
                   validationAlertHeading={validationAlertHeading}
-                  onDraftChange={applyDraftPatch}
+                  onDraftChange={(patch) => {
+                    builderActions.applyFieldPatch(patch)
+                  }}
                   onGraphChange={handleGraphChange}
                   onStepComplete={attemptStepAdvance}
                   onFormContinueValidationFailed={handleFormContinueValidationFailed}
@@ -686,15 +622,10 @@ export function CharacterBuilderShell({
         open={graphProposal !== null}
         removalSummaries={graphProposalRemovalSummaries}
         onOpenChange={(open) => {
-          if (!open) setGraphProposal(null)
+          if (!open) builderActions.dismissGraphProposal()
         }}
         onConfirm={() => {
-          if (!graphProposal) return
-          const confirmed = confirmBuilderGraphProposal(graphProposal, draft, context)
-          if (confirmed.status === 'committed') {
-            commitBuilderDraft(confirmed.draft)
-          }
-          setGraphProposal(null)
+          builderActions.confirmGraphProposal()
         }}
       />
     </CharacterBuildAdvisoriesProvider>

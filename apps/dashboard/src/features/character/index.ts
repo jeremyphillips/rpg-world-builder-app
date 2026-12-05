@@ -209,5 +209,6 @@ export {
   createCharacterBuilderStore,
   getCharacterBuilderStore,
   resetCharacterBuilderStoreCache,
+  type CharacterBuilderStoreHookState,
   type CharacterBuilderStoreState,
 } from './store/character-builder-store'

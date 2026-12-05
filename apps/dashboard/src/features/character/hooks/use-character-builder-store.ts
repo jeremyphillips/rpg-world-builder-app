@@ -1,7 +1,6 @@
-import { useMemo } from 'react'
-import { useStore } from 'zustand'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
-import { DEFAULT_SYSTEM_RULESET_ID, type CharacterBuildContext } from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft, type CharacterBuildContext } from '@rpg/contracts'
 import {
   resolveCharacterBuilderDraftKey,
   resolveCharacterBuilderDraftScope,
@@ -12,13 +11,23 @@ import { useSession } from '@/features/auth'
 
 import {
   getCharacterBuilderStore,
-  type CharacterBuilderStoreState,
+  type CharacterBuilderStore,
+  type CharacterBuilderStoreHookState,
 } from '../store/character-builder-store'
 
 type CharacterBuilderContextSlice = Pick<
   CharacterBuildContext,
   'surface' | 'characterKind' | 'rulesScope'
 > | null
+
+const SCOPE_PENDING_STORE_SNAPSHOT: CharacterBuilderStoreHookState = {
+  draft: createEmptyCharacterBuilderDraft(),
+  hasPendingRestore: false,
+  pendingRestoredDraft: null,
+  rejectedDraftRestoreReason: null,
+  _hasHydrated: false,
+  clearRejectedDraftRestore: () => {},
+}
 
 function useCharacterBuilderDraftScope(
   context: CharacterBuilderContextSlice,
@@ -31,28 +40,57 @@ function useCharacterBuilderDraftScope(
   )
 }
 
-export function useCharacterBuilderStore<T>(
+function useCharacterBuilderStoreInstance(
   context: CharacterBuilderContextSlice,
-  selector: (state: CharacterBuilderStoreState) => T,
-): T {
+): CharacterBuilderStore | null {
   const scope = useCharacterBuilderDraftScope(context)
   const storageKey = scope
     ? resolveCharacterBuilderDraftKey(scope, { surface: context?.surface })
     : null
-  const store = storageKey && scope ? getCharacterBuilderStore(storageKey, scope) : null
 
-  return useStore(store ?? getDisabledCharacterBuilderStore(), selector)
+  return useMemo(
+    () => (storageKey && scope ? getCharacterBuilderStore(storageKey, scope) : null),
+    [scope, storageKey],
+  )
 }
 
-const disabledStore = getCharacterBuilderStore('character-builder:disabled', {
-  kind: 'standalone',
-  userId: 'disabled',
-  rulesetId: DEFAULT_SYSTEM_RULESET_ID,
-  characterKind: 'pc',
-})
+export function useCharacterBuilderStore<T>(
+  context: CharacterBuilderContextSlice,
+  selector: (state: CharacterBuilderStoreHookState) => T,
+): T {
+  const store = useCharacterBuilderStoreInstance(context)
 
-function getDisabledCharacterBuilderStore() {
-  return disabledStore
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      if (!store) {
+        return () => {}
+      }
+      return store.subscribe(onStoreChange)
+    },
+    [store],
+  )
+
+  const getSnapshot = useCallback(() => {
+    const snapshot: CharacterBuilderStoreHookState = store
+      ? {
+          draft: store.getState().draft,
+          hasPendingRestore: store.getState().hasPendingRestore,
+          pendingRestoredDraft: store.getState().pendingRestoredDraft,
+          rejectedDraftRestoreReason: store.getState().rejectedDraftRestoreReason,
+          _hasHydrated: store.getState()._hasHydrated,
+          clearRejectedDraftRestore: store.getState().clearRejectedDraftRestore,
+        }
+      : SCOPE_PENDING_STORE_SNAPSHOT
+    return selector(snapshot)
+  }, [selector, store])
+
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+}
+
+export function useCharacterBuilderStoreApi(
+  context: CharacterBuilderContextSlice,
+): CharacterBuilderStore | null {
+  return useCharacterBuilderStoreInstance(context)
 }
 
 export function useCharacterBuilderStorageKey(

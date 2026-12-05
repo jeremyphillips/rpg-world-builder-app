@@ -22,26 +22,30 @@ const context = {
 
 describe('CharacterBuilderDraftRestore', () => {
   it('shows the restore affordance when a pending draft exists', async () => {
-    const continuePreviousDraft = vi.fn()
-    const startOver = vi.fn()
+    const onContinue = vi.fn()
+    const onDiscard = vi.fn()
 
     mockUseCharacterBuilderStore.mockImplementation((_ctx, selector) =>
       selector({
         hasPendingRestore: true,
-        continuePreviousDraft,
-        startOver,
       } as never),
     )
 
-    render(<CharacterBuilderDraftRestore context={context as never} />)
+    render(
+      <CharacterBuilderDraftRestore
+        context={context as never}
+        onContinue={onContinue}
+        onDiscard={onDiscard}
+      />,
+    )
 
     expect(screen.getByText('Continue your character?')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Continue previous draft' })).toHaveFocus()
 
     await userEvent.click(screen.getByRole('button', { name: 'Continue previous draft' }))
-    expect(continuePreviousDraft).toHaveBeenCalled()
+    expect(onContinue).toHaveBeenCalled()
 
     await userEvent.click(screen.getByRole('button', { name: 'Start over' }))
-    expect(startOver).toHaveBeenCalled()
+    expect(onDiscard).toHaveBeenCalled()
   })
 })

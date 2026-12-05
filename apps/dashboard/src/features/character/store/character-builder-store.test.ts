@@ -4,12 +4,12 @@ import {
   CHARACTER_BUILDER_DRAFT_VERSION,
   createEmptyCharacterBuilderDraft,
   createPersistedCharacterBuilderState,
-  type CharacterBuilderDraft,
   type CharacterBuilderDraftScope,
 } from '@rpg/contracts'
 
 import {
   createCharacterBuilderStore,
+  getCharacterBuilderStore,
   resetCharacterBuilderStoreCache,
 } from './character-builder-store'
 
@@ -60,7 +60,8 @@ describe('character-builder-store', () => {
       expect(store.getState()._hasHydrated).toBe(true)
     })
 
-    store.getState().patchDraft({
+    store.getState().commitDraft({
+      ...store.getState().draft,
       identity: { name: 'Verna' },
     })
 
@@ -255,29 +256,36 @@ describe('character-builder-store', () => {
     expect(sessionStorage.getItem(storageKey)).toBeNull()
   })
 
-  it('replaceDraft clears pending restore and applies the new draft', async () => {
-    const store = createCharacterBuilderStore({ storageKey, scope: standaloneScope })
+  it('commitDraft clears pending restore and applies the new draft', async () => {
+    const store = getCharacterBuilderStore(storageKey, standaloneScope)
+
+    sessionStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        state: createPersistedCharacterBuilderState(
+          {
+            ...createEmptyCharacterBuilderDraft(),
+            identity: { name: 'Persisted' },
+          },
+          standaloneScope,
+        ),
+        version: 0,
+      }),
+    )
 
     await vi.waitFor(() => {
       expect(store.getState()._hasHydrated).toBe(true)
     })
 
-    store.setState({
-      hasPendingRestore: true,
-      pendingRestoredDraft: {
-        ...createEmptyCharacterBuilderDraft(),
-        identity: { name: 'Stale' },
-      },
-    })
+    expect(store.getState().hasPendingRestore).toBe(true)
 
-    const seeded: CharacterBuilderDraft = {
+    const seeded = {
       ...createEmptyCharacterBuilderDraft(),
-      species: { speciesId: 'human' },
-      touchedStepIds: ['species'],
+      identity: { name: 'Fresh seed' },
     }
-    store.getState().replaceDraft(seeded)
+    store.getState().commitDraft(seeded)
 
-    expect(store.getState().draft.species.speciesId).toBe('human')
+    expect(store.getState().draft.identity.name).toBe('Fresh seed')
     expect(store.getState().hasPendingRestore).toBe(false)
     expect(store.getState().pendingRestoredDraft).toBeNull()
   })
