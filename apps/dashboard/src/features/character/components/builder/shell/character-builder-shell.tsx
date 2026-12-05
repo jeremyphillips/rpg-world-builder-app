@@ -2,12 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import {
+  applyBuilderFieldPatch,
+  applyBuilderGraphChange,
   characterBuilderValidationMessages,
+  confirmBuilderGraphProposal,
   formatCharacterBuilderDraftRestoreRejectionMessage,
   formatFieldMessage,
   isCampaignBuildContext,
   resolveCharacterLevelConstraints,
   resolveEffectiveBuilderSteps,
+  type BuilderGraphChange,
+  type BuilderGraphProposal,
   type CharacterBuildCatalogIndex,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
@@ -72,7 +77,11 @@ import {
 import { CharacterBuilderDraftRestore } from './chrome/draft-restore'
 import { CharacterBuilderFormColumn } from './internal/form-column'
 import { CharacterBuilderFooter } from './chrome/footer'
-import { CharacterBuilderLevelControl } from './chrome/level-control'
+import {
+  CharacterBuilderLevelChangeConfirmationModal,
+  CharacterBuilderLevelControl,
+} from './chrome/level-control'
+import { summarizeBuilderLevelRemovals } from '../../../lib/builder/builder-level-control.lib'
 import { CharacterBuilderPreviewRail, CharacterBuilderPreviewSheet } from './preview/preview-rail'
 import { CharacterBuilderStepContent } from './internal/step-content'
 import { CharacterBuilderStepRail } from './chrome/step-rail'
@@ -144,6 +153,7 @@ export function CharacterBuilderShell({
     CharacterBuilderStepId[]
   >([])
   const [createError, setCreateError] = useState<string | null>(null)
+  const [graphProposal, setGraphProposal] = useState<BuilderGraphProposal | null>(null)
   const defaultValidationAlertHeading = formatFieldMessage(
     characterBuilderValidationMessages.completeRequiredFields(),
   )
@@ -197,13 +207,18 @@ export function CharacterBuilderShell({
       return
     }
 
-    patchDraft({
-      class: {
-        ...draft.class,
-        level: levelConstraints.fixedLevel,
-      },
+    const result = applyBuilderGraphChange(draft, context, {
+      type: 'setLevel',
+      level: levelConstraints.fixedLevel,
     })
-  }, [draft.class, levelConstraints.fixedLevel, levelConstraints.mode, patchDraft])
+    if (result.status === 'proposal') {
+      setGraphProposal(result.proposal)
+      return
+    }
+    if (result.status === 'committed' && result.draft !== draft) {
+      replaceDraft(result.draft)
+    }
+  }, [context, draft, levelConstraints.fixedLevel, levelConstraints.mode, replaceDraft])
 
   useEffect(() => {
     if (!hasHydrated || hasPendingRestore) return
@@ -213,38 +228,87 @@ export function CharacterBuilderShell({
     const defaultLevel = resolveFullBuilderDefaultLevel(context)
     if (draft.class.level === defaultLevel) return
 
-    patchDraft({
-      class: {
-        ...draft.class,
-        level: defaultLevel,
-      },
+    const result = applyBuilderGraphChange(draft, context, {
+      type: 'setLevel',
+      level: defaultLevel,
     })
-  }, [context, draft, hasHydrated, hasPendingRestore, levelConstraints.mode, patchDraft])
+    if (result.status === 'proposal') {
+      setGraphProposal(result.proposal)
+      return
+    }
+    if (result.status === 'committed' && result.draft !== draft) {
+      replaceDraft(result.draft)
+    }
+  }, [context, draft, hasHydrated, hasPendingRestore, levelConstraints.mode, replaceDraft])
 
   const preview = useCharacterPreview(resolution)
 
-  const applyDraftPatch = useCallback(
-    (patch: Partial<CharacterBuilderDraft>) => {
+  const commitBuilderDraft = useCallback(
+    (nextDraft: CharacterBuilderDraft, touchCurrentStep = true) => {
       const stepId = resolveCurrentStepId(draft.currentStepId)
-      const shouldTouch = patchTouchesDraftContent(patch)
-      patchDraft(
-        shouldTouch
-          ? { ...patch, touchedStepIds: appendTouchedStepId(draft.touchedStepIds, stepId) }
-          : patch,
+      replaceDraft(
+        touchCurrentStep
+          ? {
+              ...nextDraft,
+              touchedStepIds: appendTouchedStepId(nextDraft.touchedStepIds, stepId),
+            }
+          : nextDraft,
       )
     },
-    [draft.currentStepId, draft.touchedStepIds, patchDraft],
+    [draft.currentStepId, replaceDraft],
   )
 
-  const applyLevelDraft = useCallback(
-    (nextDraft: CharacterBuilderDraft) => {
-      applyDraftPatch({
-        class: nextDraft.class,
-        choiceSelections: nextDraft.choiceSelections,
-      })
+  const applyDraftPatch = useCallback(
+    (patch: Partial<CharacterBuilderDraft>) => {
+      const shouldTouch = patchTouchesDraftContent(patch)
+      let nextDraft = applyBuilderFieldPatch(draft, patch)
+      if (shouldTouch) {
+        const stepId = resolveCurrentStepId(draft.currentStepId)
+        nextDraft = {
+          ...nextDraft,
+          touchedStepIds: appendTouchedStepId(nextDraft.touchedStepIds, stepId),
+        }
+      }
+      replaceDraft(nextDraft)
     },
-    [applyDraftPatch],
+    [draft, replaceDraft],
   )
+
+  const handleGraphChange = useCallback(
+    (change: BuilderGraphChange) => {
+      const result = applyBuilderGraphChange(draft, context, change)
+      if (result.status === 'resolution_unavailable' || result.status === 'reconciliation_failed') {
+        return
+      }
+      if (result.status === 'committed') {
+        if (result.draft !== draft) {
+          commitBuilderDraft(result.draft)
+        }
+        return
+      }
+      setGraphProposal(result.proposal)
+    },
+    [commitBuilderDraft, context, draft],
+  )
+
+  const handleLevelGraphChange = useCallback(
+    (level: number) => {
+      handleGraphChange({ type: 'setLevel', level })
+    },
+    [handleGraphChange],
+  )
+
+  const pendingLevelFromGraphProposal = useMemo(() => {
+    if (!graphProposal) return null
+    const proposedLevel = graphProposal.nextDraft.class.level
+    return proposedLevel === draft.class.level ? null : proposedLevel
+  }, [draft.class.level, graphProposal])
+
+  const graphProposalRemovalSummaries = useMemo(() => {
+    if (!graphProposal) return []
+    const choiceSets = resolutionChoiceSets(graphProposal.resolution) ?? []
+    return summarizeBuilderLevelRemovals(graphProposal.removed, choiceSets)
+  }, [graphProposal])
 
   const advisories = useCharacterBuildAdvisories(draft, context)
   const { confirmAdvisories, dialog: advisoryConfirmDialog } = useCharacterBuildAdvisoryConfirm({
@@ -499,7 +563,8 @@ export function CharacterBuilderShell({
             <CharacterBuilderLevelControl
               context={context}
               draft={draft}
-              onApplyLevelDraft={applyLevelDraft}
+              pendingLevel={pendingLevelFromGraphProposal}
+              onLevelGraphChange={handleLevelGraphChange}
             />
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -576,6 +641,7 @@ export function CharacterBuilderShell({
                   validationIssues={stepValidationIssues}
                   validationAlertHeading={validationAlertHeading}
                   onDraftChange={applyDraftPatch}
+                  onGraphChange={handleGraphChange}
                   onStepComplete={attemptStepAdvance}
                   onFormContinueValidationFailed={handleFormContinueValidationFailed}
                   onNavigateToStep={navigateToStep}
@@ -616,6 +682,21 @@ export function CharacterBuilderShell({
           </div>
         </div>
       </div>
+      <CharacterBuilderLevelChangeConfirmationModal
+        open={graphProposal !== null}
+        removalSummaries={graphProposalRemovalSummaries}
+        onOpenChange={(open) => {
+          if (!open) setGraphProposal(null)
+        }}
+        onConfirm={() => {
+          if (!graphProposal) return
+          const confirmed = confirmBuilderGraphProposal(graphProposal, draft, context)
+          if (confirmed.status === 'committed') {
+            commitBuilderDraft(confirmed.draft)
+          }
+          setGraphProposal(null)
+        }}
+      />
     </CharacterBuildAdvisoriesProvider>
   )
 }

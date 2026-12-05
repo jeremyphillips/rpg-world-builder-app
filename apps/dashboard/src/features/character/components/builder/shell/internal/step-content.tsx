@@ -1,6 +1,7 @@
 import type {
   CharacterBuildCatalogIndex,
   CharacterBuildContext,
+  BuilderGraphChange,
   CharacterBuilderDraft,
   CharacterBuildPreview,
   CharacterBuildResolution,
@@ -33,6 +34,7 @@ export type CharacterBuilderStepContentProps = {
   validationIssues: CharacterBuildValidationIssue[]
   validationAlertHeading: string
   onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
+  onGraphChange: (change: BuilderGraphChange) => void
   onStepComplete: (patch?: Partial<CharacterBuilderDraft>) => void
   onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void
   onNavigateToStep: CharacterBuilderNavigateToStep
@@ -51,6 +53,7 @@ export function CharacterBuilderStepContent({
   validationIssues,
   validationAlertHeading,
   onDraftChange,
+  onGraphChange,
   onStepComplete,
   onFormContinueValidationFailed,
   onNavigateToStep,
@@ -86,7 +89,7 @@ export function CharacterBuilderStepContent({
           draft={draft}
           resolvedChoiceSets={resolvedChoiceSets}
           validationIssues={validationIssues}
-          onDraftChange={onDraftChange}
+          onGraphChange={onGraphChange}
         />
       )
     case 'class':
@@ -95,7 +98,7 @@ export function CharacterBuilderStepContent({
           context={context}
           draft={draft}
           validationIssues={validationIssues}
-          onDraftChange={onDraftChange}
+          onGraphChange={onGraphChange}
         />
       )
     case 'abilities':

@@ -21,7 +21,7 @@ export const SelectableStandalonePc: Story = {
   args: {
     context: createStandaloneBuilderContextFixture(),
     draft: createEmptyCharacterBuilderDraft(),
-    onApplyLevelDraft: () => undefined,
+    onLevelGraphChange: () => undefined,
   },
 }
 
@@ -29,6 +29,6 @@ export const FixedCampaignPc: Story = {
   args: {
     context: createCampaignPcBuilderContextFixture(),
     draft: createEmptyCharacterBuilderDraft(),
-    onApplyLevelDraft: () => undefined,
+    onLevelGraphChange: () => undefined,
   },
 }

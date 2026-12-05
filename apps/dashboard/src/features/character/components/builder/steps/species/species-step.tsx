@@ -8,6 +8,7 @@ import {
   resolvePlayableBuilderContent,
   type CharacterBuildCatalogIndex,
   type CharacterBuildContext,
+  type BuilderGraphChange,
   type CharacterBuilderDraft,
   type ChoiceSet,
 } from '@rpg/contracts'
@@ -35,10 +36,6 @@ import {
   formatParentChoiceTitleMeta,
   CHANGE_HERITAGE_LABEL,
 } from '../../../../lib/builder/builder-parent-choice-status.lib'
-import {
-  buildHeritageSelectionPatch,
-  buildSpeciesSelectionPatch,
-} from '../../../../lib/choice-sets/species-selection.lib'
 import { BuilderDependentChoiceSection } from '../../fields/dependent-choice-section'
 import { OptionCardImage } from '../../../option-card-image/option-card-image'
 import { BuilderOptionSheetHeroImage } from '../shared/builder-option-sheet-hero-image'
@@ -60,7 +57,7 @@ export type SpeciesStepProps = {
   draft: CharacterBuilderDraft
   resolvedChoiceSets: readonly ChoiceSet[]
   validationIssues: CharacterBuildValidationIssue[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
+  onGraphChange: (change: BuilderGraphChange) => void
 }
 
 function resolveSelectedHeritageOptionId(
@@ -79,7 +76,7 @@ export function SpeciesStep({
   draft,
   resolvedChoiceSets,
   validationIssues,
-  onDraftChange,
+  onGraphChange,
 }: SpeciesStepProps) {
   const [detailsSpeciesId, setDetailsSpeciesId] = useState<string | null>(null)
   const [heritagePanelExpanded, setHeritagePanelExpanded] = useState(false)
@@ -151,10 +148,10 @@ export function SpeciesStep({
 
   const handleSpeciesSelect = useCallback(
     (speciesId: string) => {
-      onDraftChange(buildSpeciesSelectionPatch(draft, speciesId))
+      onGraphChange({ type: 'setSpecies', speciesId: speciesId || undefined })
       setHeritagePanelExpanded(false)
     },
-    [draft, onDraftChange],
+    [onGraphChange],
   )
 
   const heritageSectionCopy = useMemo(
@@ -187,7 +184,11 @@ export function SpeciesStep({
         )}
         value={selectedHeritageOptionId ?? ''}
         onValueChange={(optionId) => {
-          onDraftChange(buildHeritageSelectionPatch(draft, heritageChoiceSet.id, optionId))
+          onGraphChange({
+            type: 'setHeritage',
+            heritageId: optionId,
+            choiceSetId: heritageChoiceSet.id,
+          })
         }}
       />
     )
@@ -199,7 +200,7 @@ export function SpeciesStep({
     heritageChoiceSet,
     heritagePanelExpanded,
     heritageSectionCopy,
-    onDraftChange,
+    onGraphChange,
     selectedHeritageOptionId,
     selectedSpecies,
   ])

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
@@ -32,7 +32,7 @@ describe('CharacterBuilderLevelControl', () => {
     const draft = createEmptyCharacterBuilderDraft()
 
     render(
-      <CharacterBuilderLevelControl context={context} draft={draft} onApplyLevelDraft={vi.fn()} />,
+      <CharacterBuilderLevelControl context={context} draft={draft} onLevelGraphChange={vi.fn()} />,
     )
 
     expect(
@@ -49,7 +49,7 @@ describe('CharacterBuilderLevelControl', () => {
       <CharacterBuilderLevelControl
         context={context}
         draft={createEmptyCharacterBuilderDraft()}
-        onApplyLevelDraft={vi.fn()}
+        onLevelGraphChange={vi.fn()}
       />,
     )
 
@@ -57,9 +57,9 @@ describe('CharacterBuilderLevelControl', () => {
     expect(screen.getByRole('button', { name: 'About Choose level' })).toBeInTheDocument()
   })
 
-  it('applies level changes immediately when no selections are removed', async () => {
+  it('routes level changes through the shell graph handler', async () => {
     const user = userEvent.setup()
-    const onApplyLevelDraft = vi.fn()
+    const onLevelGraphChange = vi.fn()
     const context = createStandaloneBuilderContextFixture()
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
@@ -70,62 +70,33 @@ describe('CharacterBuilderLevelControl', () => {
       <CharacterBuilderLevelControl
         context={context}
         draft={draft}
-        onApplyLevelDraft={onApplyLevelDraft}
+        onLevelGraphChange={onLevelGraphChange}
       />,
     )
 
     await user.click(screen.getByRole('combobox', { name: /Choose level/i }))
     await user.click(screen.getByRole('option', { name: '2' }))
 
-    expect(onApplyLevelDraft).toHaveBeenCalledWith(
-      expect.objectContaining({
-        class: { classId: 'srd-cc-5.2.1:fighter', level: 2 },
-      }),
-    )
+    expect(onLevelGraphChange).toHaveBeenCalledWith(2)
   })
 
-  it('asks for confirmation before removing invalid selections', async () => {
-    const user = userEvent.setup()
-    const onApplyLevelDraft = vi.fn()
+  it('shows a pending level while the shell awaits proposal confirmation', () => {
     const context = createStandaloneBuilderContextFixture()
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
-      choiceSelections: {
-        'spellcasting:srd-cc-5.2.1:wizard:cantrips': ['srd-cc-5.2.1:fire-bolt'],
-      },
     }
 
     render(
       <CharacterBuilderLevelControl
         context={context}
         draft={draft}
-        onApplyLevelDraft={onApplyLevelDraft}
+        pendingLevel={2}
+        onLevelGraphChange={vi.fn()}
       />,
     )
 
-    await user.click(screen.getByRole('combobox', { name: /Choose level/i }))
-    await user.click(screen.getByRole('option', { name: '2' }))
-
-    const dialog = screen.getByRole('dialog')
-    expect(
-      within(dialog).getByRole('heading', {
-        name: formatFieldMessage(characterBuilderLevelMessages.changeConfirmationHeadline()),
-      }),
-    ).toBeInTheDocument()
-
-    await user.click(
-      within(dialog).getByRole('button', {
-        name: formatFieldMessage(characterBuilderLevelMessages.changeConfirmLabel()),
-      }),
-    )
-
-    expect(onApplyLevelDraft).toHaveBeenCalledWith(
-      expect.objectContaining({
-        class: { classId: 'srd-cc-5.2.1:fighter', level: 2 },
-        choiceSelections: {},
-      }),
-    )
+    expect(screen.getByRole('combobox', { name: /Choose level/i })).toHaveTextContent('2')
   })
 
   itAxe('has no axe accessibility violations', async () => {
@@ -133,7 +104,7 @@ describe('CharacterBuilderLevelControl', () => {
       <CharacterBuilderLevelControl
         context={createStandaloneBuilderContextFixture()}
         draft={createEmptyCharacterBuilderDraft()}
-        onApplyLevelDraft={vi.fn()}
+        onLevelGraphChange={vi.fn()}
       />,
     )
 

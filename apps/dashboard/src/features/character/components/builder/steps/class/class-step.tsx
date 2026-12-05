@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 
 import {
-  applySelectedClassChange,
   characterBuilderStepSelectionMessages,
   formatFieldMessage,
   resolvePlayableBuilderContent,
+  type BuilderGraphChange,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
 } from '@rpg/contracts'
@@ -33,23 +33,14 @@ export type ClassStepProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
   validationIssues: CharacterBuildValidationIssue[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
+  onGraphChange: (change: BuilderGraphChange) => void
 }
 
-export function ClassStep({ context, draft, validationIssues, onDraftChange }: ClassStepProps) {
+export function ClassStep({ context, draft, validationIssues, onGraphChange }: ClassStepProps) {
   const [detailsClassId, setDetailsClassId] = useState<string | null>(null)
 
   const selectClass = (classId: string) => {
-    const next = applySelectedClassChange({
-      draft,
-      nextClassId: classId || undefined,
-      context,
-    })
-    onDraftChange({
-      class: next.class,
-      choiceSelections: next.choiceSelections,
-      ...(next.equipment ? { equipment: next.equipment } : {}),
-    })
+    onGraphChange({ type: 'setClass', classId: classId || undefined })
   }
 
   const classes = useMemo(() => resolvePlayableBuilderContent(context).classes, [context])

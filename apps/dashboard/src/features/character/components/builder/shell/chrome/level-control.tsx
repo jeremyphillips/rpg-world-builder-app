@@ -1,9 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 
 import {
   characterBuilderLevelMessages,
   formatFieldMessage,
-  resolveAvailableChoices,
   resolveCharacterLevelConstraints,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
@@ -12,9 +11,7 @@ import { Badge, Button, InfoTooltip, Modal, SelectField, Text } from '@rpg/ui'
 
 import {
   buildBuilderLevelSelectOptions,
-  evaluateBuilderLevelChange,
   resolveBuilderLevelHelperText,
-  summarizeBuilderLevelRemovals,
 } from '../../../../lib/builder/builder-level-control.lib'
 
 export type CharacterBuilderLevelChangeConfirmationModalProps = {
@@ -68,13 +65,16 @@ export function CharacterBuilderLevelChangeConfirmationModal({
 export type CharacterBuilderLevelControlProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
-  onApplyLevelDraft: (nextDraft: CharacterBuilderDraft) => void
+  /** When a level graph proposal is awaiting confirmation in the shell. */
+  pendingLevel?: number | null
+  onLevelGraphChange: (level: number) => void
 }
 
 export function CharacterBuilderLevelControl({
   context,
   draft,
-  onApplyLevelDraft,
+  pendingLevel = null,
+  onLevelGraphChange,
 }: CharacterBuilderLevelControlProps) {
   const constraints = useMemo(
     () =>
@@ -87,50 +87,16 @@ export function CharacterBuilderLevelControl({
   )
   const helperText = useMemo(() => resolveBuilderLevelHelperText(constraints), [constraints])
   const levelOptions = useMemo(() => buildBuilderLevelSelectOptions(constraints), [constraints])
-  const [pendingLevel, setPendingLevel] = useState<number | null>(null)
-  const [confirmation, setConfirmation] = useState<{
-    level: number
-    nextDraft: CharacterBuilderDraft
-    removalSummaries: string[]
-  } | null>(null)
 
   const displayLevel = pendingLevel ?? draft.class.level
 
   const handleLevelChange = (value: string) => {
     const level = Number(value)
-    if (!Number.isFinite(level)) return
-
-    const evaluation = evaluateBuilderLevelChange(draft, level, context)
-    if (evaluation.kind === 'unchanged') {
-      setPendingLevel(null)
+    if (!Number.isFinite(level) || level === draft.class.level) {
       return
     }
 
-    if (evaluation.kind === 'apply') {
-      setPendingLevel(null)
-      onApplyLevelDraft(evaluation.nextDraft)
-      return
-    }
-
-    const choiceSets = resolveAvailableChoices(evaluation.nextDraft, context)
-    setPendingLevel(level)
-    setConfirmation({
-      level: evaluation.level,
-      nextDraft: evaluation.nextDraft,
-      removalSummaries: summarizeBuilderLevelRemovals(evaluation.removedSelections, choiceSets),
-    })
-  }
-
-  const handleConfirmLevelChange = () => {
-    if (!confirmation) return
-    onApplyLevelDraft(confirmation.nextDraft)
-    setConfirmation(null)
-    setPendingLevel(null)
-  }
-
-  const handleCancelLevelChange = () => {
-    setConfirmation(null)
-    setPendingLevel(null)
+    onLevelGraphChange(level)
   }
 
   if (constraints.mode === 'fixed') {
@@ -152,30 +118,19 @@ export function CharacterBuilderLevelControl({
   }
 
   return (
-    <>
-      <div className="w-fit shrink-0">
-        <SelectField
-          id="character-builder-level"
-          label={formatFieldMessage(characterBuilderLevelMessages.fieldLabel())}
-          info={helperText}
-          options={levelOptions}
-          value={String(displayLevel)}
-          onValueChange={handleLevelChange}
-          width="auto"
-          size="sm"
-          digits={2}
-          labelPosition="inline"
-        />
-      </div>
-
-      <CharacterBuilderLevelChangeConfirmationModal
-        open={confirmation !== null}
-        removalSummaries={confirmation?.removalSummaries ?? []}
-        onOpenChange={(open) => {
-          if (!open) handleCancelLevelChange()
-        }}
-        onConfirm={handleConfirmLevelChange}
+    <div className="w-fit shrink-0">
+      <SelectField
+        id="character-builder-level"
+        label={formatFieldMessage(characterBuilderLevelMessages.fieldLabel())}
+        info={helperText}
+        options={levelOptions}
+        value={String(displayLevel)}
+        onValueChange={handleLevelChange}
+        width="auto"
+        size="sm"
+        digits={2}
+        labelPosition="inline"
       />
-    </>
+    </div>
   )
 }
