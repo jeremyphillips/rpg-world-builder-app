@@ -1,18 +1,14 @@
 import {
   applyBuilderFieldPatch,
   applyBuilderGraphChange,
-  applyEquipmentStepAction,
   confirmBuilderGraphProposal,
   resolutionChoiceSets,
   resolveChoiceSetStatuses,
   type BuilderGraphChange,
   type BuilderGraphProposal,
-  type CharacterBuildCatalogIndex,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
   type CharacterBuildResolution,
-  type EquipmentAcquisitionBuilderContext,
-  type EquipmentBudgetSummary,
   type EquipmentStepActionResult,
 } from '@rpg/contracts'
 
@@ -164,28 +160,6 @@ export function applyBuilderSessionEquipmentPatch(
       resolveCurrentStepId(draft.currentStepId),
     ),
   }
-}
-
-export function applyBuilderSessionEquipmentAction(args: {
-  draft: CharacterBuilderDraft
-  catalogIndex: CharacterBuildCatalogIndex
-  context: CharacterBuildContext
-  acquisitionContext?: EquipmentAcquisitionBuilderContext
-  budget?: EquipmentBudgetSummary
-  action: Parameters<typeof applyEquipmentStepAction>[0]['action']
-}): { kind: 'unchanged' } | { kind: 'patch'; patch: Partial<CharacterBuilderDraft> } {
-  const result = applyEquipmentStepAction({
-    draft: args.draft,
-    catalogIndex: args.catalogIndex,
-    budget: args.budget,
-    acquisitionContext: args.acquisitionContext,
-    startingWealth: args.context.characterCreationRules.startingWealth,
-    action: args.action,
-  })
-  if (result.status === 'applied') {
-    return { kind: 'patch', patch: result.patch }
-  }
-  return { kind: 'unchanged' }
 }
 
 export function builderSessionResolutionChoiceSets(resolution: CharacterBuildResolution) {

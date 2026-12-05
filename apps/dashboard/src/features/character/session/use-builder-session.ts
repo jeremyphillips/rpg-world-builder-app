@@ -70,7 +70,6 @@ export type BuilderSessionActions = {
   confirmGraphProposal: () => void
   dismissGraphProposal: () => void
   setValidation: (validation: BuilderSession['validation']) => void
-  commitDraftEdit: (draft: CharacterBuilderDraft) => void
   requestSubmit: () => void
   requestAdvance: (
     input: Pick<RequestBuilderStepAdvanceInput, 'currentStepId' | 'effectiveSteps' | 'patch'>,
@@ -317,9 +316,6 @@ export function useBuilderSession({
       },
       setValidation: (validation) => {
         runEvent({ type: 'validation', validation })
-      },
-      commitDraftEdit: (nextDraft) => {
-        runEvent({ type: 'draft_edit', draft: nextDraft })
       },
       requestSubmit: () => {
         runEvent({ type: 'submit' })

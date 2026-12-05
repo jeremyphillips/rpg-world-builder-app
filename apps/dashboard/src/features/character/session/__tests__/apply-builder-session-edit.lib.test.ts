@@ -12,6 +12,7 @@ import { createCampaignPcBuilderContextFixture } from '../../lib/fixtures/charac
 import {
   applyBuilderSessionChoiceSelection,
   applyBuilderSessionEquipmentPatch,
+  applyBuilderSessionFieldPatch,
 } from '../apply-builder-session-edit.lib'
 
 describe('applyBuilderSessionChoiceSelection', () => {
@@ -31,6 +32,32 @@ describe('applyBuilderSessionChoiceSelection', () => {
     ])
 
     expect(result).toBeNull()
+  })
+})
+
+describe('applyBuilderSessionFieldPatch', () => {
+  it('ignores graph-owned keys on step continue patches', () => {
+    const fighterId = populatedBuilderCatalog.classes[0]!.id
+    const wizardId = 'srd-cc-5.2.1:wizard'
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: fighterId, level: 1 },
+      choiceSelections: { skills: ['athletics'] },
+    }
+
+    const next = applyBuilderSessionFieldPatch(
+      draft,
+      {
+        identity: { name: 'Test' },
+        class: { classId: wizardId, level: 5 },
+        choiceSelections: { skills: ['arcana'] },
+      },
+      false,
+    )
+
+    expect(next.identity.name).toBe('Test')
+    expect(next.class).toEqual(draft.class)
+    expect(next.choiceSelections).toEqual(draft.choiceSelections)
   })
 })
 

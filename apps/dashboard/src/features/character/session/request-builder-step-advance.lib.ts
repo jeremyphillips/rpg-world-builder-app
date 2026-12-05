@@ -13,8 +13,8 @@ import {
   appendTouchedStepId,
   getAdjacentBuilderStepId,
 } from '../lib/builder/character-builder-navigation'
-import { mergeCharacterBuilderDraft } from '../lib/draft/merge-character-builder-draft'
 import { validateBuilderStepSubmit } from '../lib/builder/validate-builder-step'
+import { applyBuilderSessionFieldPatch } from './apply-builder-session-edit.lib'
 
 export type RequestBuilderStepAdvanceInput = {
   draft: CharacterBuilderDraft
@@ -42,13 +42,16 @@ export function requestBuilderStepAdvance({
   effectiveSteps,
   patch,
 }: RequestBuilderStepAdvanceInput): RequestBuilderStepAdvanceResult {
-  const touchedPatch = patch
-    ? {
-        ...patch,
-        touchedStepIds: appendTouchedStepId(draft.touchedStepIds, currentStepId),
-      }
-    : undefined
-  const nextDraft = touchedPatch ? mergeCharacterBuilderDraft(draft, touchedPatch) : draft
+  const nextDraft = patch
+    ? applyBuilderSessionFieldPatch(
+        draft,
+        {
+          ...patch,
+          touchedStepIds: appendTouchedStepId(draft.touchedStepIds, currentStepId),
+        },
+        false,
+      )
+    : draft
 
   const result = validateBuilderStepSubmit(nextDraft, context, currentStepId, resolution)
   if (!result.ok) {
@@ -62,6 +65,6 @@ export function requestBuilderStepAdvance({
 
   return {
     status: 'advanced',
-    draft: mergeCharacterBuilderDraft(nextDraft, { currentStepId: nextStepId }),
+    draft: applyBuilderSessionFieldPatch(nextDraft, { currentStepId: nextStepId }, false),
   }
 }
