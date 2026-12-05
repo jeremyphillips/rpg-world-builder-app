@@ -3,8 +3,8 @@ import { z } from 'zod'
 import {
   savingThrowResolutionDraftSchema,
   savingThrowResolutionSchema,
-} from '../../lib/resolution/envelope/schema'
-import { createMechanicalDefinition } from '../../preset-family/define-family'
+} from '../../../lib/resolution/envelope/schema'
+import { createMechanicalDefinition } from '../../../preset-family/define-family'
 
 const saveTraitPublishSchema = z.object({
   kind: z.literal('save'),

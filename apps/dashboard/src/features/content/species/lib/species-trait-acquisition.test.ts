@@ -76,7 +76,9 @@ describe('speciesTraitAcquisitionOptions', () => {
       label: 'Saving throw',
       groupId: 'custom',
     })
-    expect(resolveCreatureTraitAcquisitionSelection(CREATURE_TRAIT_SAVE_ITEM_ID)).toBeUndefined()
+    expect(
+      resolveCreatureTraitAcquisitionSelection(CREATURE_TRAIT_SAVE_ITEM_ID, 'species'),
+    ).toBeUndefined()
   })
 
   it('exposes template and custom descriptions', () => {
@@ -86,7 +88,9 @@ describe('speciesTraitAcquisitionOptions', () => {
       senseVocabulary: seedSenseVocabulary,
       senseVocabularyStatus: 'ready',
     })
-    expect(resolveCreatureTraitAcquisitionSelection('template:sense-blindsight')?.payload).toEqual(
+    expect(
+      resolveCreatureTraitAcquisitionSelection('template:sense-blindsight', 'species')?.payload,
+    ).toEqual(
       expect.objectContaining({
         target: { definition: 'trait-template', templateId: 'sense-blindsight' },
       }),

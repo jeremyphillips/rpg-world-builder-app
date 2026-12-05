@@ -2,7 +2,6 @@ import type { AreaGeometry } from '../../../../primitives/area-geometry'
 import type { EffectResolution, ResolutionTarget } from '../envelope/schema'
 import type { ResolutionTargetRequirement } from '../requirements/target-requirements'
 import {
-  getSaveMechanicalDescriptor,
   requireSaveMechanicalDescriptor,
   type SaveMechanicalDescriptor,
 } from './save-mechanical-descriptor'
@@ -72,10 +71,11 @@ export class SaveTargetingBinding {
     this.prefix = config.prefix
     this.areaMode = config.areaMode
     this.subjectNoun = config.subjectNoun
-    this.schemaPaths = config.schemaPaths
-    this.requirementPaths = config.requirementPaths
+    this.schemaPaths = Object.freeze([...config.schemaPaths])
+    this.requirementPaths = Object.freeze([...config.requirementPaths])
     this.areaShapeHint = config.areaShapeHint
     void this.#nominal
+    Object.freeze(this)
   }
 
   static fromDescriptor(descriptor: SaveMechanicalDescriptor): SaveTargetingBinding {
@@ -123,15 +123,5 @@ export function deathBurstResolutionTargetingBinding(): SaveTargetingBinding {
     definitionId: 'death-burst',
     familyId: 'death-burst',
   })
-  return envelopeSaveTargetingBinding(descriptor)
-}
-
-export function resolveEnvelopeSaveTargetingBinding(input: {
-  namespace: 'monster-action' | 'creature-trait'
-  definitionId: string
-  familyId?: string
-}): SaveTargetingBinding | undefined {
-  const descriptor = getSaveMechanicalDescriptor(input)
-  if (!descriptor || descriptor.presentation !== 'envelope') return undefined
   return envelopeSaveTargetingBinding(descriptor)
 }

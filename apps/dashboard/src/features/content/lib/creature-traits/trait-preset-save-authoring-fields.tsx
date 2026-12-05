@@ -2,7 +2,6 @@ import {
   DEFAULT_FIXED_SAVE_DC,
   deriveEnvelopeSaveAuthoringBinding,
   qualifyEnvelopeSaveAuthoringRowPath,
-  requireSaveMechanicalDescriptor,
 } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
@@ -14,12 +13,11 @@ const ROW_SCOPE_PREFIX = ''
 
 /** Shared envelope save fields for creature trait presets (death burst). */
 export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] {
-  const descriptor = requireSaveMechanicalDescriptor({
+  const binding = deriveEnvelopeSaveAuthoringBinding({
     namespace: 'creature-trait',
     definitionId: 'death-burst',
     familyId: 'death-burst',
   })
-  const binding = deriveEnvelopeSaveAuthoringBinding({ descriptor })
   const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(ROW_SCOPE_PREFIX, path)
 
   return composeEnvelopeSaveAuthoringFields({

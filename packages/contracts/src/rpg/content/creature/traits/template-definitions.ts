@@ -67,24 +67,22 @@ export const lightSensitivityFamily: PresetFamilyHandle<LightSensitivityPresetId
     ],
   })
 
-export function registerCreatureTraitTemplateMechanicalDefinitions(): void {
-  for (const templateId of Object.keys(
-    CREATURE_TRAIT_TEMPLATE_ENTRIES,
-  ) as CreatureTraitTemplateId[]) {
-    if (templateId === 'light-sensitivity') continue
-    const template = CREATURE_TRAIT_TEMPLATE_ENTRIES[templateId]
-    createMechanicalDefinition({
-      namespace: 'creature-trait',
-      id: templateId,
-      label: template.label,
-      schemas: {
-        publishSchema: template.configSchema,
-        draftSchema: template.configSchema,
-      },
-      acquisitionTarget: { definition: 'trait-template', templateId },
-      hosts: template.hosts,
-    })
-  }
-}
-
-registerCreatureTraitTemplateMechanicalDefinitions()
+export const creatureTraitTemplateDefinitions = Object.freeze([
+  lightSensitivityTemplateDefinition.snapshot(),
+  ...(Object.keys(CREATURE_TRAIT_TEMPLATE_ENTRIES) as CreatureTraitTemplateId[])
+    .filter((templateId) => templateId !== 'light-sensitivity')
+    .map((templateId) => {
+      const template = CREATURE_TRAIT_TEMPLATE_ENTRIES[templateId]
+      return createMechanicalDefinition({
+        namespace: 'creature-trait',
+        id: templateId,
+        label: template.label,
+        schemas: {
+          publishSchema: template.configSchema,
+          draftSchema: template.configSchema,
+        },
+        acquisitionTarget: { definition: 'trait-template', templateId },
+        hosts: template.hosts,
+      }).snapshot()
+    }),
+])

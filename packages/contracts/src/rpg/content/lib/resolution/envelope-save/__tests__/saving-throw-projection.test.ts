@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { defaultCreatureTraitPresetConfig } from '../../../../creature/trait-presets/default-creature-trait-preset-config'
+import { defaultCreatureTraitPresetConfig } from '../../../../monster/traits/presets/default-creature-trait-preset-config'
 import {
   effectResolutionSchema,
   savingThrowResolutionDraftSchema,

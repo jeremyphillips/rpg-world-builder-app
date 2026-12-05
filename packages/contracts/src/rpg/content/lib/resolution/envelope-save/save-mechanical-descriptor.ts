@@ -22,7 +22,7 @@ export type SaveMechanicalDescriptor = {
   readonly dcModes?: readonly SaveMethodDcSourceKind[]
 }
 
-type SaveMechanicalDescriptorKey = {
+export type SaveMechanicalDescriptorKey = {
   readonly namespace: SaveMechanicalDescriptorNamespace
   readonly definitionId: string
   readonly familyId?: string

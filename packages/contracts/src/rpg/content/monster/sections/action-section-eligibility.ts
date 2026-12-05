@@ -1,33 +1,32 @@
-import { getPresetFamily } from '../../preset-family/mechanical-definition-registry'
+import type { StoredMechanicalIdentityFields } from '../../preset-family/mechanical-definition-registry'
+import { readRegisteredIdentity } from '../../preset-family/read-registered-identity'
 import { MONSTER_SECTION_KINDS } from '../action/section-tuples'
 import { isPrimarySpellcastingAction } from '../spellcasting/spell-casting-source'
 import type { MonsterActionSection } from './action-sections'
 
 export { MONSTER_SECTION_KINDS }
 
-/** Registry ids limited to the Actions section (families, flat presets, definition ids). */
-export const ACTIONS_ONLY_PRESET_IDS = ['breath-weapon', 'constrict', 'multiattack'] as const
-
-const NATURAL_ATTACK_FAMILY = () =>
-  getPresetFamily('monster-action', 'natural-weapon', 'natural-attack')
-
-function isNaturalAttackPresetId(presetId: string): boolean {
-  return NATURAL_ATTACK_FAMILY()?.presets.some((row) => row.id === presetId) ?? false
-}
-
 export function monsterSectionAllowsKind(section: MonsterActionSection, kind: string): boolean {
   return (MONSTER_SECTION_KINDS[section] as readonly string[]).includes(kind)
 }
 
+/** Preset rows are offered in Actions; direct rows use the section's authored offers. */
 export function monsterSectionAllowsPreset(
   section: MonsterActionSection,
-  presetId: string,
+  identity: StoredMechanicalIdentityFields & { definitionId: string },
 ): boolean {
-  if (section === 'reactions' || section === 'legendaryActions') return false
-  if (section === 'actions') return true
-  if ((ACTIONS_ONLY_PRESET_IDS as readonly string[]).includes(presetId)) return false
-  if (isNaturalAttackPresetId(presetId)) return false
-  return true
+  if (section !== 'actions' || !monsterSectionAllowsKind(section, identity.definitionId)) {
+    return false
+  }
+  const resolved = readRegisteredIdentity(
+    { namespace: 'monster-action', definitionId: identity.definitionId },
+    identity,
+  )
+  return (
+    resolved.source === 'family' ||
+    resolved.source === 'recognized-preset' ||
+    (resolved.source === 'definition' && identity.definitionId === 'multiattack')
+  )
 }
 
 export type MonsterActionSectionMoveEligibilityReason =

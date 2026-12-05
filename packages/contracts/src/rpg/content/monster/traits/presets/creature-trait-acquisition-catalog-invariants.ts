@@ -1,11 +1,11 @@
-import { CREATURE_TRAIT_TEMPLATE_IDS } from '../traits/templates'
-import { SENSES_ACQUISITION_NAVIGATION_GROUP } from '../traits/senses-navigation-group'
+import { CREATURE_TRAIT_TEMPLATE_IDS } from '../../../creature/traits/templates'
+import { SENSES_ACQUISITION_NAVIGATION_GROUP } from '../../../creature/traits/senses-navigation-group'
 import {
   CREATURE_TRAIT_VOCABULARY_IDS,
   type CreatureTraitVocabularyId,
-} from '../../../vocab/creature/trait-vocabulary'
-import type { AcquisitionDraftTarget } from '../../preset-family/acquisition-selection'
-import { listRegisteredDefinitions } from '../../preset-family/mechanical-definition-registry'
+} from '../../../../vocab/creature/trait-vocabulary'
+import type { AcquisitionDraftTarget } from '../../../preset-family/acquisition-selection'
+import { listRegisteredDefinitions } from '../../../preset-family/mechanical-definition-registry'
 
 const TEMPLATE_VOCABULARY_IDS = new Set<string>(CREATURE_TRAIT_TEMPLATE_IDS)
 

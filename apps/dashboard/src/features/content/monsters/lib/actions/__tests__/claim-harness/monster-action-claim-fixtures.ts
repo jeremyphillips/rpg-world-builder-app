@@ -63,17 +63,29 @@ const CREATE_CHOICES: CreatableMonsterActionChoice[] = [
   { type: 'create', kind: 'save' },
   { type: 'create', kind: 'spell', spellAcquisition: 'primary' },
   { type: 'create', kind: 'spell', spellAcquisition: 'standalone' },
-  { type: 'family', familyId: 'natural-attack', generic: true },
+  { type: 'family', definitionId: 'natural-weapon', familyId: 'natural-attack', generic: true },
   ...NATURAL_ATTACK_PRESET_IDS.filter((presetId) =>
-    monsterSectionAllowsPreset('actions', presetId),
+    monsterSectionAllowsPreset('actions', {
+      definitionId: 'natural-weapon',
+      familyId: 'natural-attack',
+      recognizedPresetId: presetId,
+    }),
   ).map((presetId) => ({
     type: 'family' as const,
+    definitionId: 'natural-weapon',
     familyId: 'natural-attack' as const,
     generic: false as const,
     presetId,
   })),
   ...(['constrict', 'multiattack'] as const satisfies readonly ActionPresetId[])
-    .filter((presetId) => monsterSectionAllowsPreset('actions', presetId))
+    .filter((presetId) =>
+      monsterSectionAllowsPreset(
+        'actions',
+        presetId === 'multiattack'
+          ? { definitionId: 'multiattack' }
+          : { definitionId: 'save', recognizedPresetId: presetId },
+      ),
+    )
     .map((presetId) => ({ type: 'preset' as const, presetId })),
 ]
 

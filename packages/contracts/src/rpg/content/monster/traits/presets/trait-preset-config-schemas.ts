@@ -1,35 +1,35 @@
 import { z } from 'zod'
 
-import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import { overlayOrderedList } from '../../lib/system-overlay/overlay-presets'
-import { weaponDamageDraftSchema } from '../../equipment/weapon-variant'
-import { rollSchema } from '../../../primitives/mechanics/roll'
+import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refinement-issue'
+import { overlayOrderedList } from '../../../lib/system-overlay/overlay-presets'
+import { weaponDamageDraftSchema } from '../../../equipment/weapon-variant'
+import { rollSchema } from '../../../../primitives/mechanics/roll'
 import {
   traitPresetPassageWidthDraftField,
   traitPresetPassageWidthField,
 } from './trait-preset-passage-width'
-import { damageAuraAffectedSchema } from '../../../vocab/damage-aura-affected'
-import { elementalFormSpaceSchema } from '../../../vocab/elemental-form-space'
-import { grappleDamageRelationshipSchema } from '../../../vocab/grapple-damage-relationship'
-import { traitTurnTimingSchema } from '../../../vocab/trait-turn-timing'
-import { entryProvenanceField } from '../../../primitives/provenance'
-import { damageTypeIdSchema } from '../../../vocab/damage/vocabulary'
+import { damageAuraAffectedSchema } from '../../../../vocab/damage-aura-affected'
+import { elementalFormSpaceSchema } from '../../../../vocab/elemental-form-space'
+import { grappleDamageRelationshipSchema } from '../../../../vocab/grapple-damage-relationship'
+import { traitTurnTimingSchema } from '../../../../vocab/trait-turn-timing'
+import { entryProvenanceField } from '../../../../primitives/provenance'
+import { damageTypeIdSchema } from '../../../../vocab/damage/vocabulary'
 import {
   fearAuraLockedSaveMethodDraftSchema,
   fearAuraLockedSaveMethodPublishSchema,
-} from '../../lib/saving-throw/locked-sentence-save-method-schema'
-import { refineSaveHostConstraints } from '../../lib/resolution/envelope-save/save-host-constraints'
+} from '../../../lib/saving-throw/locked-sentence-save-method-schema'
+import { refineSaveHostConstraints } from '../../../lib/resolution/envelope-save/save-host-constraints'
 import {
   savingThrowResolutionDraftSchema,
   savingThrowResolutionSchema,
-} from '../../lib/resolution/envelope/schema'
+} from '../../../lib/resolution/envelope/schema'
 import {
   CREATURE_TRAIT_DURATION_MINUTE_MAX,
   CREATURE_TRAIT_DURATION_UNITS,
   creatureTraitDurationInBounds,
   normalizeCreatureTraitDuration,
   type CreatureTraitDurationUnit,
-} from '../traits/trait-duration'
+} from '../../../creature/traits/trait-duration'
 import {
   AURA_OF_AUTHORITY_DEFAULT_EMANATION_FEET,
   FEAR_AURA_DEFAULT_DC,

@@ -1,11 +1,10 @@
 import type { ZodType } from 'zod'
 
-import { GRAPPLE_DAMAGE_RELATIONSHIP_IDS } from '../../../vocab/grapple-damage-relationship'
+import { GRAPPLE_DAMAGE_RELATIONSHIP_IDS } from '../../../../vocab/grapple-damage-relationship'
 import {
   createMechanicalDefinition,
   type DefineFamilyInput,
-  type PresetFamilyHandle,
-} from '../../preset-family/define-family'
+} from '../../../preset-family/define-family'
 import {
   amphibiousnessMechanicalDraft,
   amphibiousnessMechanicalPublish,
@@ -21,7 +20,7 @@ import {
   flexibleFormMechanicalPublish,
   grappleDamageMechanicalDraft,
   grappleDamageMechanicalPublish,
-} from '../trait-presets/trait-preset-initialization-schemas'
+} from './trait-preset-initialization-schemas'
 
 const DAMAGE_AURA_GENERIC = {
   emanationFeet: 10,
@@ -46,13 +45,13 @@ const ELEMENTAL_FORM_GENERIC = {
   occupiedSpace: 'any' as const,
 }
 
-function registerFamily<TPresetId extends string>(input: {
+function defineMonsterTraitFamily<TPresetId extends string>(input: {
   definitionId: string
   label: string
   publishSchema: ZodType
   draftSchema: ZodType
   family: DefineFamilyInput<TPresetId>
-}): PresetFamilyHandle<TPresetId> {
+}) {
   const definition = createMechanicalDefinition({
     namespace: 'creature-trait',
     id: input.definitionId,
@@ -64,10 +63,11 @@ function registerFamily<TPresetId extends string>(input: {
     acquisitionTarget: { definition: 'monster-trait', definitionId: input.definitionId },
     hosts: ['monster'],
   })
-  return definition.defineFamily(input.family)
+  definition.defineFamily(input.family)
+  return definition.snapshot()
 }
 
-export const amphibiousnessFamily = registerFamily({
+const amphibiousness = defineMonsterTraitFamily({
   definitionId: 'amphibiousness',
   label: 'Amphibiousness',
   publishSchema: amphibiousnessMechanicalPublish,
@@ -99,7 +99,7 @@ export const amphibiousnessFamily = registerFamily({
   },
 })
 
-export const damageAbsorptionFamily = registerFamily({
+const damageAbsorption = defineMonsterTraitFamily({
   definitionId: 'damage-absorption',
   label: 'Damage Absorption',
   publishSchema: damageAbsorptionMechanicalPublish,
@@ -138,7 +138,7 @@ export const damageAbsorptionFamily = registerFamily({
   },
 })
 
-export const damageAuraFamily = registerFamily({
+const damageAura = defineMonsterTraitFamily({
   definitionId: 'damage-aura',
   label: 'Damage Aura',
   publishSchema: damageAuraMechanicalPublish,
@@ -170,7 +170,7 @@ export const damageAuraFamily = registerFamily({
   },
 })
 
-export const flexibleFormFamily = registerFamily({
+const flexibleForm = defineMonsterTraitFamily({
   definitionId: 'flexible-form',
   label: 'Flexible Form',
   publishSchema: flexibleFormMechanicalPublish,
@@ -202,7 +202,7 @@ export const flexibleFormFamily = registerFamily({
   },
 })
 
-export const elementalFormFamily = registerFamily({
+const elementalForm = defineMonsterTraitFamily({
   definitionId: 'elemental-form',
   label: 'Elemental Form',
   publishSchema: elementalFormMechanicalPublish,
@@ -241,7 +241,7 @@ export const elementalFormFamily = registerFamily({
   },
 })
 
-export const deathBurstFamily = registerFamily({
+const deathBurst = defineMonsterTraitFamily({
   definitionId: 'death-burst',
   label: 'Death Burst',
   publishSchema: deathBurstMechanicalPublish,
@@ -266,7 +266,7 @@ export const deathBurstFamily = registerFamily({
   },
 })
 
-export const grappleDamageFamily = registerFamily({
+const grappleDamage = defineMonsterTraitFamily({
   definitionId: 'grapple-damage',
   label: 'Grapple Damage',
   publishSchema: grappleDamageMechanicalPublish,
@@ -290,3 +290,13 @@ export const grappleDamageFamily = registerFamily({
     ],
   },
 })
+
+export const monsterTraitFamilyDefinitions = Object.freeze([
+  amphibiousness,
+  damageAbsorption,
+  damageAura,
+  flexibleForm,
+  elementalForm,
+  deathBurst,
+  grappleDamage,
+])

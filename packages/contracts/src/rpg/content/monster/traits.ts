@@ -5,7 +5,7 @@ import { entryProvenanceField } from '../../primitives/provenance'
 import {
   monsterPresetTraitDraftSchema,
   monsterPresetTraitSchema,
-} from '../creature/trait-presets/trait-preset-schema'
+} from './traits/presets/trait-preset-schema'
 import { refineTemplateTraitIdentityFields } from '../creature/traits/trait-identity-refinements'
 import { refineCreatureTraitTemplate } from '../creature/traits/validate'
 import {
@@ -14,8 +14,8 @@ import {
   saveContentTraitDraftSchema,
   saveContentTraitSchema,
   templateContentTraitSchema,
-} from '../lib/grants/grants'
-import { refineContentTraitSave } from '../lib/grants/save-content-trait-refinements'
+} from '../creature/traits/assignment/schema'
+import { refineContentTraitSave } from '../creature/traits/assignment/save-constraints'
 import { overlaySlugList } from '../lib/system-overlay/overlay-presets'
 import { CUSTOM_TRAIT_RULES_TEXT_MESSAGE, monsterRichTextIsEmpty } from './action'
 

@@ -62,7 +62,9 @@ describe('monsterTraitAcquisitionOptions', () => {
       label: 'Saving throw',
       groupId: 'general',
     })
-    expect(resolveCreatureTraitAcquisitionSelection(CREATURE_TRAIT_SAVE_ITEM_ID)).toBeUndefined()
+    expect(
+      resolveCreatureTraitAcquisitionSelection(CREATURE_TRAIT_SAVE_ITEM_ID, 'monster'),
+    ).toBeUndefined()
   })
 
   it('disables a preset that is already on the monster', () => {
@@ -77,11 +79,13 @@ describe('monsterTraitAcquisitionOptions', () => {
       disabledReason: 'Only one Flyby is allowed.',
       metadata: CREATURE_TRAIT_VOCABULARY_ENTRIES.flyby.description,
     })
-    expect(resolveCreatureTraitAcquisitionSelection('preset:flyby')?.payload.target).toEqual({
+    expect(
+      resolveCreatureTraitAcquisitionSelection('preset:flyby', 'monster')?.payload.target,
+    ).toEqual({
       definition: 'monster-trait',
       definitionId: 'flyby',
     })
-    expect(resolveCreatureTraitAcquisitionSelection('custom')).toBeUndefined()
+    expect(resolveCreatureTraitAcquisitionSelection('custom', 'monster')).toBeUndefined()
   })
 
   it('indexes registration search terms on family acquisition rows', () => {
@@ -93,7 +97,15 @@ describe('monsterTraitAcquisitionOptions', () => {
     }
     const acid = damageAbsorption.children.find(
       (item) =>
-        item.id === familyAcquisitionItemId('damage-absorption', { presetId: 'acid-absorption' }),
+        item.id ===
+        familyAcquisitionItemId(
+          {
+            namespace: 'creature-trait',
+            definitionId: 'damage-absorption',
+            familyId: 'damage-absorption',
+          },
+          { presetId: 'acid-absorption' },
+        ),
     )
     expect(acid?.searchTerms).toEqual(expect.arrayContaining(['acid absorption', 'acid']))
     expect(acid?.metadata).toBe('Regain Hit Points from Acid damage.')
@@ -104,8 +116,10 @@ describe('monsterTraitAcquisitionOptions', () => {
 
   it('resolves fire aura from family preset selection', () => {
     expect(
-      resolveCreatureTraitAcquisitionSelection('family:damage-aura:preset:fire-aura')?.payload
-        .familyId,
+      resolveCreatureTraitAcquisitionSelection(
+        'family:creature-trait:damage-aura:damage-aura:preset:fire-aura',
+        'monster',
+      )?.payload.familyId,
     ).toBe('damage-aura')
   })
 
@@ -130,7 +144,8 @@ describe('monsterTraitAcquisitionOptions', () => {
     )
     expect(
       resolveCreatureTraitAcquisitionSelection(
-        'family:light-sensitivity:preset:sunlight-sensitivity',
+        'family:creature-trait:light-sensitivity:light-sensitivity:preset:sunlight-sensitivity',
+        'monster',
       )?.payload.recognizedPresetId,
     ).toBe('sunlight-sensitivity')
   })

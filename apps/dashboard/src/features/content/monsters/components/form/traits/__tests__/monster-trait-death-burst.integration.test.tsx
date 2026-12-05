@@ -12,7 +12,6 @@ import {
   getDistanceUnitAbbrev,
   getResolutionOutcomeResultLabel,
   getResolutionRepeatSaveFailureTierLabel,
-  registerSaveMechanicalDescriptors,
   resolutionEffectIdSchema,
   savingThrowResolutionDraftSchema,
 } from '@rpg/contracts'
@@ -53,7 +52,6 @@ import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-f
 import { MonsterTraitsEditor } from '../traits-editor'
 
 beforeAll(() => {
-  registerSaveMechanicalDescriptors()
   if (!HTMLElement.prototype.hasPointerCapture) {
     HTMLElement.prototype.hasPointerCapture = () => false
     HTMLElement.prototype.setPointerCapture = () => {}

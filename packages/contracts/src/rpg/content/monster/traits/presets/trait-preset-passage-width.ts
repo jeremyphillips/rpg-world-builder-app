@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { positivePassageDistanceSchema } from '../../../primitives/units'
+import { positivePassageDistanceSchema } from '../../../../primitives/units'
 
 /** Minimum passage width for elemental-form and flexible-form presets (default 1 inch). */
 export const traitPresetPassageWidthField = positivePassageDistanceSchema.default({

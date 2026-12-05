@@ -2,6 +2,7 @@ import { CONSTRICT_RESOLUTION } from './action-presets'
 import {
   BREATH_PRESET_IDS,
   buildBreathPresetResolution,
+  buildGenericFixedAreaSaveDraftShell,
   type BreathPresetId,
 } from './save-breath-initialization'
 import { getActionVocabularyEntry } from '../../../../vocab/action/action-vocabulary'
@@ -237,7 +238,7 @@ export const breathWeaponFamily = saveMechanicalDefinition.defineFamily({
   label: 'Breath Weapon',
   generic: {
     description: 'Configure area, saving throws, and effects.',
-    initialConfig: {},
+    initialConfig: { resolution: buildGenericFixedAreaSaveDraftShell() },
     searchTerms: ['breath', 'cone', 'line', 'exhale'],
   },
   // Preset rows are validated by savePresetPublishSchema before registration.

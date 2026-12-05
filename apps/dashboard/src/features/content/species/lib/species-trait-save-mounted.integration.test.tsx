@@ -3,10 +3,9 @@
  */
 import { useEffect } from 'react'
 import { render, screen } from '@testing-library/react'
-import { registerSaveMechanicalDescriptors } from '@rpg/contracts'
 import { FormItems } from '@rpg/ui/form'
 import { FormProvider, useController, useForm, type UseFormReturn } from 'react-hook-form'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 import { createSaveTraitRow } from '../../lib/creature-traits/creature-trait-add-menu'
@@ -15,10 +14,6 @@ import type { ContentFormCtx } from '../../lib/forms/registry/content-form-regis
 
 import { traitItemFields } from './species-trait-form-fields'
 import type { TraitRowForm } from './species-trait-form-schema'
-
-beforeAll(() => {
-  registerSaveMechanicalDescriptors()
-})
 
 const ctx = {
   damageTypeVocabulary: buildSeedDamageTypeVocabulary(),

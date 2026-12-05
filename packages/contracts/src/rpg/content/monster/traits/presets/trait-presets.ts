@@ -1,7 +1,7 @@
 import {
   CREATURE_TRAIT_VOCABULARY_IDS,
   type CreatureTraitVocabularyId,
-} from '../../../vocab/creature/trait-vocabulary'
+} from '../../../../vocab/creature/trait-vocabulary'
 
 /** Stat-block sentence for a fixed creature trait. Labels live on the vocabulary entry. */
 type CreatureTraitPreset = {

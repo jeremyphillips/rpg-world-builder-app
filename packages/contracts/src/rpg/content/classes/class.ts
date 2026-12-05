@@ -16,7 +16,10 @@ import {
   mediaBearingAuthoredContentBodySchema,
   mediaBearingDraftAuthoredContentBodySchema,
 } from '../lib/media/media-bearing-content'
-import { customContentTraitSchema, normalizeContentTrait } from '../lib/grants'
+import {
+  customContentTraitSchema,
+  normalizeContentTrait,
+} from '../creature/traits/assignment/schema'
 import type { GrantGroup } from '../lib/grants'
 import {
   armorProficiencyGrantSetSchema,

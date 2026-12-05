@@ -11,8 +11,6 @@ import {
   envelopeSaveAuthoringPaths,
   getResolutionOutcomeResultLabel,
   qualifyEnvelopeSaveAuthoringRowPath,
-  registerSaveMechanicalDescriptors,
-  requireSaveMechanicalDescriptor,
 } from '@rpg/contracts'
 import { FormItems } from '@rpg/ui/form'
 import { FormProvider, useController, useForm, type UseFormReturn } from 'react-hook-form'
@@ -30,7 +28,6 @@ import {
 import type { MonsterFormValues } from '../../monsters/lib/form/monster-form-values'
 import { monsterFormTestValues } from '../../monsters/lib/form/__tests__/fixtures/monster-form-test-values'
 beforeAll(() => {
-  registerSaveMechanicalDescriptors()
   if (!HTMLElement.prototype.hasPointerCapture) {
     HTMLElement.prototype.hasPointerCapture = () => false
     HTMLElement.prototype.setPointerCapture = () => {}
@@ -56,11 +53,10 @@ describe('traitSaveAuthoringFields binding paths', () => {
     expect(source).toContain("abilityReferencePolicy: 'ability-only'")
     expect(source).not.toMatch(/namePrefix:\s*[`'"].*resolution/)
 
-    const descriptor = requireSaveMechanicalDescriptor({
+    const binding = deriveEnvelopeSaveAuthoringBinding({
       namespace: 'creature-trait',
       definitionId: 'save',
     })
-    const binding = deriveEnvelopeSaveAuthoringBinding({ descriptor })
     const paths = binding.paths
     expect(paths.outcomesPath).toBe('resolution.outcomes')
     expect(qualifyEnvelopeSaveAuthoringRowPath('', paths.effectsPath)).toBe('resolution.effects')

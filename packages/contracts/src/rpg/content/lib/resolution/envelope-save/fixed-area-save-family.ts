@@ -1,6 +1,6 @@
 import { getSaveMechanicalDescriptor } from './save-mechanical-descriptor'
 
-export function isFixedAreaSaveFamily(familyId: string | undefined): boolean {
+export function isMonsterFixedAreaSaveFamily(familyId: string | undefined): boolean {
   return (
     getSaveMechanicalDescriptor({
       namespace: 'monster-action',

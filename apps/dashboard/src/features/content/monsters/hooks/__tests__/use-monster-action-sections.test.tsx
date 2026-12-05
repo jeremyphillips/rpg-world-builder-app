@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 
 import { formatCastingSourceDeleteNotice } from '../../lib/casting/monster-casting-notices'
 import { monsterFormTestValues } from '../../lib/form/__tests__/fixtures/monster-form-test-values'
@@ -8,7 +8,11 @@ import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
 } from '../../lib/form/monster-form-values'
-import { useMonsterActionSections } from '../use-monster-action-sections'
+import type { MonsterActionSection } from '@rpg/contracts'
+import {
+  useMonsterActionSections,
+  type ActionAcquisitionDraftSchemas,
+} from '../use-monster-action-sections'
 
 function wrapper(initial?: Partial<MonsterFormValues>) {
   return function Wrapper({ children }: { children: React.ReactNode }) {
@@ -81,6 +85,44 @@ describe('useMonsterActionSections', () => {
     expect(bonus.result.current.locate(bonus.result.current.selectedActionId)?.action.name).toBe(
       undefined,
     )
+  })
+
+  it('requires a draft schema of the correct kind for each action host', () => {
+    type Bindings = ActionAcquisitionDraftSchemas
+    type MissingReactions = Omit<Bindings, 'reactions'>
+    type WrongReactions = MissingReactions & { reactions: Bindings['actions'] }
+    type ExtraSection = Bindings & { unknown: Bindings['actions'] }
+
+    expectTypeOf<keyof Bindings>().toEqualTypeOf<MonsterActionSection>()
+    expectTypeOf<MissingReactions>().not.toExtend<Bindings>()
+    expectTypeOf<WrongReactions>().not.toExtend<Bindings>()
+    expectTypeOf<keyof ExtraSection>().not.toEqualTypeOf<MonsterActionSection>()
+  })
+
+  it('rejects acquisitions bound to a different section even when their kind matches', () => {
+    const { result } = renderHook(() => useMonsterActionSections(), { wrapper: wrapper() })
+    expect(() =>
+      result.current.addAcquisition('reactions', {
+        type: 'legendary',
+        category: 'cast-spell',
+      }),
+    ).toThrow('invalid for reactions')
+    expect(() =>
+      result.current.addAcquisition('bonusActions', {
+        type: 'create',
+        kind: 'spell',
+        spellAcquisition: 'primary',
+      }),
+    ).toThrow('invalid for bonusActions')
+    expect(() =>
+      result.current.addAcquisition('bonusActions', {
+        type: 'family',
+        definitionId: 'save',
+        familyId: 'breath-weapon',
+        generic: true,
+      }),
+    ).toThrow('invalid for bonusActions')
+    expect(result.current.selectedActionId).toBeNull()
   })
 
   it('refuses to delete a casting source that a reaction still shares', () => {

@@ -1,6 +1,6 @@
 import {
   inactiveMonsterSaveResolutionClearPaths,
-  isFixedAreaSaveFamily,
+  isMonsterFixedAreaSaveFamily,
   monsterSaveResolutionNeedsInactiveBranchClear,
   normalizeMonsterSaveResolutionForLifecycle,
   stripInactiveMonsterSaveResolutionBranches,
@@ -37,7 +37,7 @@ function cleanupSaveActionForLiveEdit(
     return { next: action, clearPaths: [], changed: false }
   }
   const familyId = typeof action.familyId === 'string' ? action.familyId : undefined
-  if (isFixedAreaSaveFamily(familyId)) {
+  if (isMonsterFixedAreaSaveFamily(familyId)) {
     const resolution = action.resolution
     if (!isPlainRecord(resolution)) return { next: action, clearPaths: [], changed: false }
     const normalized = normalizeMonsterSaveResolutionForLifecycle(resolution, familyId)

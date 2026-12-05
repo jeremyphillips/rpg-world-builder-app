@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import '../../mechanical-definition-registrations'
 import {
   savePresetDraftSchema,
   savePresetPublishSchema,
@@ -14,13 +13,14 @@ import {
   breathWeaponFamily,
   naturalAttackFamily,
 } from '../../monster/action/presets/action-preset-family-registrations'
-import { lightSensitivityFamily } from '../../creature/traits/creature-trait-template-mechanical-registrations'
+import { lightSensitivityFamily } from '../../creature/traits/template-definitions'
 import { createMechanicalDefinition, CUSTOM_CONFIGURATION_LABEL } from '../define-family'
 import { isAcquisitionSelection } from '../acquisition-selection'
 import {
   getFlatRecognizedPreset,
   getPresetFamily,
   getRegisteredMechanicalDefinition,
+  indexMechanicalDefinitions,
 } from '../mechanical-definition-registry'
 
 describe('preset family registration', () => {
@@ -31,7 +31,7 @@ describe('preset family registration', () => {
     expect(shell).not.toHaveProperty('target')
     const draft = breathWeaponFamily.generic().createDraft('generic-breath')
     expect(draft).toMatchObject({ kind: 'save', familyId: 'breath-weapon' })
-    expect(draft).not.toHaveProperty('resolution')
+    expect(draft).toHaveProperty('resolution', shell)
   })
 
   it('exposes a generic selection without recognizedPresetId', () => {
@@ -68,13 +68,14 @@ describe('preset family registration', () => {
     input.nested.values.push(2)
     searchTerms.push('changed')
 
-    const lookup = getRegisteredMechanicalDefinition('monster-action', 'immutable-probe')
+    const lookup = definition.snapshot()
     expect(lookup).toBeDefined()
     expect(Reflect.set(lookup?.acquisitionTarget ?? {}, 'kind', 'save')).toBe(false)
     expect(Reflect.set(lookup?.hosts ?? [], '0', 'species')).toBe(false)
     Reflect.apply(Map.prototype.clear, lookup?.families, [])
 
-    const registration = getPresetFamily('monster-action', 'immutable-probe', handle.id)
+    const registration = definition.snapshot().families.get(handle.id)
+    expect(getRegisteredMechanicalDefinition('monster-action', 'immutable-probe')).toBeUndefined()
     expect(registration?.generic.searchTerms).toEqual(['original'])
     const draft = handle.generic().createDraft('first')
     const nested = draft.nested as typeof input.nested
@@ -130,7 +131,7 @@ describe('preset family registration', () => {
       presets: [],
       generic: { description: 'Configure without named presets.', initialConfig: {} },
     })
-    const registered = getPresetFamily('creature-trait', familyProbeId, familyProbeId)
+    const registered = definition.snapshot().families.get(familyProbeId)
     expect(registered?.presets).toEqual([])
 
     const emptyDraft = emptyHandle.generic().createDraft('empty-row')
@@ -150,17 +151,14 @@ describe('preset family registration', () => {
     expect(emptyDraft).toMatchObject({ kind: (lightGeneric as { kind: string }).kind })
   })
 
-  it('throws when the same namespace and definition id registers twice', () => {
-    expect(() =>
-      createMechanicalDefinition({
-        namespace: 'creature-trait',
-        id: 'pack-tactics',
-        label: 'Pack Tactics',
-        schemas: { publishSchema: z.object({}).strict(), draftSchema: z.object({}).strict() },
-        acquisitionTarget: { definition: 'trait-template', templateId: 'pack-tactics' },
-        hosts: ['species', 'monster'],
-      }),
-    ).toThrow(/Duplicate mechanical definition/)
+  it('rejects duplicate definition keys and admits identical IDs in separate namespaces', () => {
+    const definition = getRegisteredMechanicalDefinition('creature-trait', 'pack-tactics')!
+    expect(() => indexMechanicalDefinitions([definition, definition])).toThrow(
+      /Duplicate mechanical definition/,
+    )
+    expect(
+      indexMechanicalDefinitions([definition, { ...definition, namespace: 'monster-action' }]).size,
+    ).toBe(2)
   })
 
   it('does not copy generic description onto presets that omit description', () => {
@@ -184,11 +182,7 @@ describe('preset family registration', () => {
       },
       presets: [{ id: 'undescribed', label: 'Undescribed', initialConfig: { value: 1 } }],
     })
-    const family = getPresetFamily(
-      'monster-action',
-      'description-ownership-probe',
-      'description-ownership',
-    )
+    const family = definition.snapshot().families.get('description-ownership')
     expect(family?.generic.description).toBe('Generic configuration sentence.')
     const preset = family?.presets[0]
     expect(preset?.description).toBeUndefined()
@@ -237,11 +231,7 @@ describe('preset family registration', () => {
         },
       ],
     })
-    const family = getPresetFamily(
-      'monster-action',
-      'save-assignment-description-probe',
-      'assignment-description',
-    )
+    const family = definition.snapshot().families.get('assignment-description')
     const preset = family?.presets[0]
     expect(preset?.description).toBe(acquisitionHint)
     expect(preset?.publishConfig).toMatchObject({ description: assignmentDescription })

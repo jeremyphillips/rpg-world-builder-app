@@ -140,7 +140,7 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
             editor.appendRow(createSaveTraitRow(createMonsterRowId()))
             return
           }
-          const selection = resolveCreatureTraitAcquisitionSelection(id)
+          const selection = resolveCreatureTraitAcquisitionSelection(id, 'monster')
           if (!selection) return
           const row = selection.createDraft(createMonsterRowId())
           const presetDefaults = presetDefaultsForAcquisitionDraft(row)

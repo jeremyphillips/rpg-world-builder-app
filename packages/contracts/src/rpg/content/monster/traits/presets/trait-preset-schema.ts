@@ -1,19 +1,19 @@
 import { z } from 'zod'
 
-import { overlaySlugList } from '../../lib/system-overlay/overlay-presets'
+import { overlaySlugList } from '../../../lib/system-overlay/overlay-presets'
 
-import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import { entryProvenanceField } from '../../../primitives/provenance'
+import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refinement-issue'
+import { entryProvenanceField } from '../../../../primitives/provenance'
 import {
   CREATURE_TRAIT_VOCABULARY_IDS,
   type CreatureTraitVocabularyId,
-} from '../../../vocab/creature/trait-vocabulary'
-import { damageTypeIdSchema } from '../../../vocab/damage/vocabulary'
-import { DEFAULT_FIXED_SAVE_DC, fixedSaveDcSchema } from '../../lib/saving-throw/schema'
+} from '../../../../vocab/creature/trait-vocabulary'
+import { damageTypeIdSchema } from '../../../../vocab/damage/vocabulary'
+import { DEFAULT_FIXED_SAVE_DC, fixedSaveDcSchema } from '../../../lib/saving-throw/schema'
 import {
   stenchLockedSaveMethodDraftSchema,
   stenchLockedSaveMethodPublishSchema,
-} from '../../lib/saving-throw/locked-sentence-save-method-schema'
+} from '../../../lib/saving-throw/locked-sentence-save-method-schema'
 import { CONFIGURABLE_CREATURE_TRAIT_PRESET_IDS } from './trait-presets'
 import {
   amphibiousnessDraftSchema,
@@ -57,8 +57,8 @@ import {
   creatureTraitDurationInBounds,
   normalizeCreatureTraitDuration,
   type CreatureTraitDurationUnit,
-} from '../traits/trait-duration'
-import { refineTraitPresetIdentityFields } from '../traits/trait-identity-refinements'
+} from '../../../creature/traits/trait-duration'
+import { refineTraitPresetIdentityFields } from '../../../creature/traits/trait-identity-refinements'
 import {
   BERSERK_DEFAULT_CREATOR_DISTANCE_FEET,
   BERSERK_DEFAULT_PERSUASION_DC,

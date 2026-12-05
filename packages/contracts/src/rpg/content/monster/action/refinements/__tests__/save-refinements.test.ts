@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RefinementCtx, ZodIssue } from 'zod'
 
-import '../../../../mechanical-definition-registrations'
 import { buildBreathPresetResolution } from '../../../action/presets/save-breath-initialization'
 import { monsterActionSchema } from '../../index'
 import { refineSaveHostConstraints } from '../../../../lib/resolution/envelope-save/save-host-constraints'
