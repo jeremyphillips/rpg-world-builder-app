@@ -1,0 +1,9 @@
+Running test in 2 packages
+@rpg/contracts:test: 
+@rpg/contracts:test:  Test Files  1 passed (1)
+@rpg/contracts:test:       Tests  12 passed (12)
+@rpg/dashboard:test: 
+@rpg/dashboard:test:  Test Files  2 passed (2)
+@rpg/dashboard:test:       Tests  8 passed (8)
+
+ Tasks:    2 successful, 2 total

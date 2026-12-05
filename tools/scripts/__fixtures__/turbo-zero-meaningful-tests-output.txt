@@ -1,0 +1,9 @@
+Running test in 2 packages
+@rpg/contracts:test: 
+@rpg/contracts:test:  Test Files  no tests
+@rpg/contracts:test:       Tests  no tests
+@rpg/dashboard:test: 
+@rpg/dashboard:test:  Test Files  no tests
+@rpg/dashboard:test:       Tests  no tests
+
+ Tasks:    2 successful, 2 total
