@@ -20,7 +20,7 @@ const DEFAULT_STEP_VALIDATION_HEADING = formatFieldMessage(
 
 export type BuilderStepFrameProps = {
   stepId: CharacterBuilderStepId
-  validationIssues?: CharacterBuildValidationIssue[]
+  validationIssues?: readonly CharacterBuildValidationIssue[]
   validationHeading?: string
   children: ReactNode
 }

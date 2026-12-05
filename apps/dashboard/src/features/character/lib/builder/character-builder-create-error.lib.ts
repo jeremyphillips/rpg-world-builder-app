@@ -46,7 +46,7 @@ export type ApplyValidationIssuesOptions = {
 
 export type BuilderCreateFailureHandlers = {
   applyValidationIssues: (
-    issues: CharacterBuildValidationIssue[],
+    issues: readonly CharacterBuildValidationIssue[],
     options?: ApplyValidationIssuesOptions,
   ) => void
   patchDraft: (patch: Partial<CharacterBuilderDraft>) => void

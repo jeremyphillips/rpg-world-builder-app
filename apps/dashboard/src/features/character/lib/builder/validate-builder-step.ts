@@ -47,7 +47,7 @@ export function resolveBuilderDraftValidationIssues(
 }
 
 export function issuesForStep(
-  issues: CharacterBuildValidationIssue[],
+  issues: readonly CharacterBuildValidationIssue[],
   stepId: CharacterBuilderStepId,
 ): CharacterBuildValidationIssue[] {
   return issues.filter((issue) => issue.stepId === stepId)

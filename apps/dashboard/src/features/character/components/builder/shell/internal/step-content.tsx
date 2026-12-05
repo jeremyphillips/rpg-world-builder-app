@@ -25,7 +25,7 @@ export type CharacterBuilderStepContentProps = {
   preview: CharacterBuildPreview | null
   resolution: CharacterBuildResolution
   resolvedChoiceSets: readonly ChoiceSet[]
-  validationIssues: CharacterBuildValidationIssue[]
+  validationIssues: readonly CharacterBuildValidationIssue[]
   validationAlertHeading: string
   onGraphChange: (change: BuilderGraphChange) => void
   onStepComplete: (patch?: Partial<CharacterBuilderDraft>) => void

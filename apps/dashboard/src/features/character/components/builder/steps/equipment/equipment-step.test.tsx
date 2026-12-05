@@ -17,6 +17,7 @@ import {
   standardStartingWealthTableId,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
+  type EquipmentStepActionResult,
 } from '@rpg/contracts'
 
 import { BUILDER_STEP_CHOOSE_CLASS_PROMPT_ACTION_LABEL } from '../../../../lib/builder/builder-step-choose-class-prompt.lib'
@@ -88,11 +89,10 @@ function createEquipmentStepSessionMocks(
 function noopEquipmentSessionMutations() {
   return {
     applyChoiceSelection: () => undefined,
-    applyEquipmentAction: () =>
-      ({
-        status: 'invalid',
-        issues: [{ code: 'acquisition_context_missing' }],
-      }) as const,
+    applyEquipmentAction: (): EquipmentStepActionResult => ({
+      status: 'invalid',
+      issues: [{ code: 'acquisition_context_missing' }],
+    }),
   }
 }
 

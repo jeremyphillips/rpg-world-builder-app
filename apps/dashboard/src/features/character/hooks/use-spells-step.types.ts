@@ -12,6 +12,6 @@ export type SpellsStepProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
   resolution: CharacterBuildResolution
-  validationIssues: CharacterBuildValidationIssue[]
+  validationIssues: readonly CharacterBuildValidationIssue[]
   onNavigateToStep: CharacterBuilderNavigateToStep
 } & Pick<BuilderStepSessionMutations, 'applyChoiceSelection'>

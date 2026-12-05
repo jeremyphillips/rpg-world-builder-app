@@ -32,7 +32,7 @@ const SELECTED_CLASS_LABEL = formatFieldMessage(
 export type ClassStepProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
-  validationIssues: CharacterBuildValidationIssue[]
+  validationIssues: readonly CharacterBuildValidationIssue[]
   onGraphChange: (change: BuilderGraphChange) => void
 }
 

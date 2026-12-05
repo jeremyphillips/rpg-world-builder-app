@@ -24,7 +24,7 @@ export type ReviewStepProps = {
   draft: CharacterBuilderDraft
   preview: CharacterBuildPreview | null
   resolution: CharacterBuildResolution
-  validationIssues?: CharacterBuildValidationIssue[]
+  validationIssues?: readonly CharacterBuildValidationIssue[]
   validationHeading: string
   onNavigateToStep: CharacterBuilderNavigateToStep
 }

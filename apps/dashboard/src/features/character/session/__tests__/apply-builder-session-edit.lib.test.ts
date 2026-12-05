@@ -4,6 +4,7 @@ import {
   createEmptyCharacterBuilderDraft,
   resolveCharacterBuild,
   resolutionChoiceSets,
+  type CharacterBuilderDraft,
 } from '@rpg/contracts'
 
 import { populatedBuilderCatalog } from '@/test/fixtures/factories/additional/character-build-catalog'
@@ -63,7 +64,7 @@ describe('applyBuilderSessionFieldPatch', () => {
 
 describe('applyBuilderSessionEquipmentPatch', () => {
   it('merges equipment patches and marks the current step touched', () => {
-    const draft = {
+    const draft: CharacterBuilderDraft = {
       ...createEmptyCharacterBuilderDraft(),
       currentStepId: 'equipment',
       class: { classId: populatedBuilderCatalog.classes[0]!.id, level: 1 },

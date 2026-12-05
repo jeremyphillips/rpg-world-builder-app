@@ -19,7 +19,6 @@ import { type useEquipmentStep } from '../../../../hooks/use-equipment-step'
 export function EquipmentStepView({
   context,
   draft,
-  resolvedChoiceSets: _resolvedChoiceSets,
   validationIssues,
   applyChoiceSelection,
   applyEquipmentAction,

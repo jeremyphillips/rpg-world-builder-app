@@ -6,7 +6,6 @@ import {
   type CharacterBuildPreview,
   type CharacterBuildContext,
   type CharacterBuildResolution,
-  type ChoiceSet,
 } from '@rpg/contracts'
 import type {
   CharacterBuilderStepId,

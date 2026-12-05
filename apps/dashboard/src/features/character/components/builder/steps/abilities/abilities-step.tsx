@@ -31,7 +31,7 @@ import type { BuilderStepSessionMutations } from '../../../../session/builder-st
 export type AbilitiesStepProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
-  validationIssues: CharacterBuildValidationIssue[]
+  validationIssues: readonly CharacterBuildValidationIssue[]
   applyFieldPatch: BuilderStepSessionMutations['applyFieldPatch']
   onStepComplete: (patch: Partial<CharacterBuilderDraft>) => void
   onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void

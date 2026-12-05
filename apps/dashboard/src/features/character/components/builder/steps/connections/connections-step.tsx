@@ -8,7 +8,7 @@ import { ConnectionsStepPanels } from './connections-step-panels'
 export type ConnectionsStepProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
-  validationIssues: CharacterBuildValidationIssue[]
+  validationIssues: readonly CharacterBuildValidationIssue[]
   applyFieldPatch: BuilderStepSessionMutations['applyFieldPatch']
 }
 

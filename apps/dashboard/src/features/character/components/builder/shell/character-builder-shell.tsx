@@ -133,7 +133,7 @@ export function CharacterBuilderShell({
 
   const applyValidationToSession = useCallback(
     (
-      issues: CharacterBuildValidationIssue[],
+      issues: readonly CharacterBuildValidationIssue[],
       options?: { heading?: string; stepIds?: CharacterBuilderStepId[] },
     ) => {
       const stepIds = options?.stepIds ?? validationIssueStepIds(issues)
@@ -193,7 +193,7 @@ export function CharacterBuilderShell({
   } = builderSession
 
   const setValidationChrome = useCallback(
-    (issues: CharacterBuildValidationIssue[], stepIds: CharacterBuilderStepId[]) => {
+    (issues: readonly CharacterBuildValidationIssue[], stepIds: CharacterBuilderStepId[]) => {
       builderActions.setValidation({ issues, stepIds })
     },
     [builderActions],
@@ -325,7 +325,7 @@ export function CharacterBuilderShell({
   }, [])
 
   const applyValidationIssues = useCallback(
-    (issues: CharacterBuildValidationIssue[], options?: { heading?: string }) => {
+    (issues: readonly CharacterBuildValidationIssue[], options?: { heading?: string }) => {
       const issueStepIds = validationIssueStepIds(issues)
       setAttemptedStepIds((previous) => mergeAttemptedStepIds(previous, issueStepIds))
       const nextStepIds = mergeValidationVisibleStepIds(validationVisibleStepIds, issueStepIds)

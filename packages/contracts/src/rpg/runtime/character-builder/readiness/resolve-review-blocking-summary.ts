@@ -35,7 +35,7 @@ export type ReviewNonActionableIssue = {
 }
 
 export type ReviewBlockingSummary = {
-  alertIssues: CharacterBuildValidationIssue[]
+  alertIssues: readonly CharacterBuildValidationIssue[]
   requiredItems: ReviewRequiredItem[]
   nonActionable: ReviewNonActionableIssue[]
 }
@@ -198,7 +198,7 @@ export function resolveReviewBlockingSummary(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
   resolution: import('../resolution/resolve-character-build').CharacterBuildResolution,
-  validationIssues?: CharacterBuildValidationIssue[],
+  validationIssues?: readonly CharacterBuildValidationIssue[],
 ): ReviewBlockingSummary {
   const choiceSets = resolution.choices.status === 'ready' ? resolution.choices.choiceSets : []
   const alertIssues =

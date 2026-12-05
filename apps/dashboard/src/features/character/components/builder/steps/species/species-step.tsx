@@ -58,7 +58,7 @@ export type SpeciesStepProps = {
   spellsById: CharacterBuildCatalogIndex['spells']
   draft: CharacterBuilderDraft
   resolution: CharacterBuildResolution
-  validationIssues: CharacterBuildValidationIssue[]
+  validationIssues: readonly CharacterBuildValidationIssue[]
   onGraphChange: (change: BuilderGraphChange) => void
 }
 

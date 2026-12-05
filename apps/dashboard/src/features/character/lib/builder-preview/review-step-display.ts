@@ -13,7 +13,7 @@ import { getBuilderChromeCopyForContext } from '../builder/builder-chrome-copy'
 export function resolveReviewReadyMessage(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  displayIssues: CharacterBuildValidationIssue[],
+  displayIssues: readonly CharacterBuildValidationIssue[],
   resolution: CharacterBuildResolution,
 ): string | null {
   const chrome = getBuilderChromeCopyForContext(context)

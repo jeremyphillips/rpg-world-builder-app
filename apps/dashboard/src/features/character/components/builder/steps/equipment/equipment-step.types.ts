@@ -13,7 +13,7 @@ export type EquipmentStepProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
   resolution: CharacterBuildResolution
-  validationIssues: CharacterBuildValidationIssue[]
+  validationIssues: readonly CharacterBuildValidationIssue[]
   onNavigateToStep: CharacterBuilderNavigateToStep
   equipmentPickerFocus?: EquipmentPickerFocusIntent
   onEquipmentPickerFocusConsumed?: () => void
