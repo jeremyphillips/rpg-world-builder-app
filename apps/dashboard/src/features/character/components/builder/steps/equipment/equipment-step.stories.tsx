@@ -40,7 +40,11 @@ export const NoClass: Story = {
       draft={createEmptyCharacterBuilderDraft()}
       resolution={resolveCharacterBuild(createEmptyCharacterBuilderDraft(), context)}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyChoiceSelection={() => undefined}
+      applyEquipmentAction={() => ({
+        status: 'invalid',
+        issues: [{ code: 'acquisition_context_missing' }],
+      })}
       onNavigateToStep={fn()}
     />
   ),
@@ -59,7 +63,11 @@ export const BardStartingEquipment: Story = {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
+        applyEquipmentAction={() => ({
+          status: 'invalid',
+          issues: [{ code: 'acquisition_context_missing' }],
+        })}
         onNavigateToStep={fn()}
       />
     )
@@ -87,7 +95,11 @@ export const GoldShopping: Story = {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
+        applyEquipmentAction={() => ({
+          status: 'invalid',
+          issues: [{ code: 'acquisition_context_missing' }],
+        })}
         onNavigateToStep={fn()}
       />
     )
@@ -116,7 +128,11 @@ export const MonkLinkedGrantPending: Story = {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
+        applyEquipmentAction={() => ({
+          status: 'invalid',
+          issues: [{ code: 'acquisition_context_missing' }],
+        })}
         onNavigateToStep={fn()}
       />
     )
@@ -140,7 +156,11 @@ export const MonkLinkedGrantResolved: Story = {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
+        applyEquipmentAction={() => ({
+          status: 'invalid',
+          issues: [{ code: 'acquisition_context_missing' }],
+        })}
         onNavigateToStep={fn()}
       />
     )
@@ -169,7 +189,11 @@ export const MagicItemGrants: Story = {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
+        applyEquipmentAction={() => ({
+          status: 'invalid',
+          issues: [{ code: 'acquisition_context_missing' }],
+        })}
         onNavigateToStep={fn()}
       />
     )

@@ -13,6 +13,7 @@ import {
   type CharacterBuildResolution,
   type EquipmentAcquisitionBuilderContext,
   type EquipmentBudgetSummary,
+  type EquipmentStepActionResult,
 } from '@rpg/contracts'
 
 import {
@@ -20,7 +21,13 @@ import {
   resolveCurrentStepId,
 } from '../lib/builder/character-builder-navigation'
 import { patchTouchesDraftContent } from '../lib/draft/character-builder-draft-touch.lib'
+import { mergeCharacterBuilderDraft } from '../lib/draft/merge-character-builder-draft'
 import { withChoiceSetSelections } from '../lib/choice-sets/choice-set-selections'
+
+export const BUILDER_SESSION_STALE_EQUIPMENT_RESULT = {
+  status: 'invalid',
+  issues: [{ code: 'package_conversion_invalid' }],
+} as const satisfies EquipmentStepActionResult
 
 export type BuilderSessionGraphResult =
   | { kind: 'unchanged' }
@@ -136,6 +143,24 @@ export function applyBuilderSessionChoiceSelection(
     choiceSelections: withChoiceSetSelections(draft, choiceSetId, deduped),
     touchedStepIds: appendTouchedStepId(
       draft.touchedStepIds,
+      resolveCurrentStepId(draft.currentStepId),
+    ),
+  }
+}
+
+export function applyBuilderSessionEquipmentPatch(
+  draft: CharacterBuilderDraft,
+  patch: Partial<CharacterBuilderDraft>,
+  touchCurrentStep = true,
+): CharacterBuilderDraft {
+  const merged = mergeCharacterBuilderDraft(draft, patch)
+  if (!touchCurrentStep) {
+    return merged
+  }
+  return {
+    ...merged,
+    touchedStepIds: appendTouchedStepId(
+      merged.touchedStepIds,
       resolveCurrentStepId(draft.currentStepId),
     ),
   }

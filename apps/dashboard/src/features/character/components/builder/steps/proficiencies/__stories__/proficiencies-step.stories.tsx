@@ -33,7 +33,7 @@ export const Empty: Story = {
       draft={createEmptyCharacterBuilderDraft()}
       resolution={resolveCharacterBuild(createEmptyCharacterBuilderDraft(), emptyContext)}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyChoiceSelection={() => undefined}
       onNavigateToStep={fn()}
     />
   ),
@@ -49,7 +49,7 @@ export const OriginLanguages: Story = {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )
@@ -66,7 +66,7 @@ export const Rogue: Story = {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )
@@ -83,7 +83,7 @@ export const RogueWithSelections: Story = {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )
@@ -100,7 +100,7 @@ export const RogueStaleSelection: Story = {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )

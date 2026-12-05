@@ -6,12 +6,12 @@ import type {
 import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 
 import type { CharacterBuilderNavigateToStep } from '../lib/builder/character-builder-navigation-options'
+import type { BuilderStepSessionMutations } from '../session/builder-step-session-mutations.types'
 
 export type SpellsStepProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
   resolution: CharacterBuildResolution
   validationIssues: CharacterBuildValidationIssue[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
   onNavigateToStep: CharacterBuilderNavigateToStep
-}
+} & Pick<BuilderStepSessionMutations, 'applyChoiceSelection'>

@@ -34,7 +34,12 @@ function renderFormStep(stepId: (typeof CHARACTER_BUILDER_STEP_IDS)[number]) {
           resolvedChoiceSets: [],
           validationIssues: [],
           validationAlertHeading: 'Fix required fields',
-          onDraftChange: () => {},
+          applyFieldPatch: () => {},
+          applyChoiceSelection: () => {},
+          applyEquipmentAction: () => ({
+            status: 'invalid',
+            issues: [{ code: 'acquisition_context_missing' }],
+          }),
           onGraphChange: () => {},
           onStepComplete: () => {},
           onFormContinueValidationFailed: () => {},

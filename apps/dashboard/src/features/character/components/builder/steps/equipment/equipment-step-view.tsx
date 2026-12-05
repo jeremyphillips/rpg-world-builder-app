@@ -21,7 +21,8 @@ export function EquipmentStepView({
   draft,
   resolvedChoiceSets: _resolvedChoiceSets,
   validationIssues,
-  onDraftChange,
+  applyChoiceSelection,
+  applyEquipmentAction,
   onNavigateToStep,
   step,
 }: EquipmentStepProps & { step: ReturnType<typeof useEquipmentStep> }) {
@@ -48,7 +49,8 @@ export function EquipmentStepView({
     body = (
       <EquipmentStepInteractive
         draft={draft}
-        onDraftChange={onDraftChange}
+        applyChoiceSelection={applyChoiceSelection}
+        applyEquipmentAction={applyEquipmentAction}
         step={step}
         readiness={readiness}
       />

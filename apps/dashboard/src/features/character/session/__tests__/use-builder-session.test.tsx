@@ -7,6 +7,8 @@ import { MemoryRouter } from 'react-router-dom'
 import {
   createEmptyCharacterBuilderDraft,
   indexCharacterBuildCatalog,
+  resolutionChoiceSets,
+  resolveCharacterBuild,
   resolveCharacterBuilderDraftKey,
   resolveCharacterBuilderDraftScope,
 } from '@rpg/contracts'
@@ -21,6 +23,7 @@ import {
   getCharacterBuilderStore,
   resetCharacterBuilderStoreCache,
 } from '../../store/character-builder-store'
+import { BUILDER_SESSION_STALE_EQUIPMENT_RESULT } from '../apply-builder-session-edit.lib'
 import { useBuilderSession } from '../use-builder-session'
 
 function installSessionStorageMock(): void {
@@ -152,5 +155,146 @@ describe('useBuilderSession', () => {
     await waitFor(() => {
       expect(result.current.phase).toBe('editing')
     })
+  })
+
+  it('commits choice selections to the character builder store', async () => {
+    const userId = 'u1'
+    const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+    const catalogIndex = indexCharacterBuildCatalog(populatedBuilderCatalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)
+    expect(scope).not.toBeNull()
+
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
+    const store = getCharacterBuilderStore(storageKey, scope!)
+    const classId = populatedBuilderCatalog.classes[0]!.id
+    const seed = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId, level: 1 as const },
+    }
+
+    const queryClient = makeTestQueryClient()
+    queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+
+    const { result } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          seed,
+          onSubmit: async () => {},
+          onSubmitError: () => {},
+        }),
+      { wrapper: createStrictSessionWrapper(queryClient) },
+    )
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+
+    const draft = result.current.draft!
+    const resolution = result.current.resolution ?? resolveCharacterBuild(draft, context)
+    const skillChoiceSet = (resolutionChoiceSets(resolution) ?? []).find(
+      (choiceSet) => choiceSet.choiceType === 'skillProficiency' && choiceSet.max > 0,
+    )
+    expect(skillChoiceSet).toBeDefined()
+    const eligibleId = skillChoiceSet!.options[0]?.id
+    expect(eligibleId).toBeTruthy()
+
+    result.current.actions.applyChoiceSelection(skillChoiceSet!.id, [eligibleId!])
+
+    await waitFor(() => {
+      expect(store.getState().draft.choiceSelections[skillChoiceSet!.id]).toEqual([eligibleId])
+    })
+  })
+
+  it('commits equipment actions when the draft reference is still current', async () => {
+    const userId = 'u1'
+    const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+    const catalogIndex = indexCharacterBuildCatalog(populatedBuilderCatalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)
+    expect(scope).not.toBeNull()
+
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
+    const store = getCharacterBuilderStore(storageKey, scope!)
+
+    const queryClient = makeTestQueryClient()
+    queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+
+    const { result } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          onSubmit: async () => {},
+          onSubmitError: () => {},
+        }),
+      { wrapper: createStrictSessionWrapper(queryClient) },
+    )
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+
+    const draftAtAction = store.getState().draft
+    const outcome = result.current.actions.applyEquipmentAction(
+      { kind: 'skip_starting_equipment' },
+      undefined,
+      draftAtAction,
+    )
+
+    expect(outcome.status).toBe('applied')
+    await waitFor(() => {
+      expect(store.getState().draft.equipment?.skipped).toBe(true)
+    })
+  })
+
+  it('rejects stale equipment actions without mutating draft or touch state', async () => {
+    const userId = 'u1'
+    const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+    const catalogIndex = indexCharacterBuildCatalog(populatedBuilderCatalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)
+    expect(scope).not.toBeNull()
+
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
+    const store = getCharacterBuilderStore(storageKey, scope!)
+
+    const queryClient = makeTestQueryClient()
+    queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+
+    const { result } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          onSubmit: async () => {},
+          onSubmitError: () => {},
+        }),
+      { wrapper: createStrictSessionWrapper(queryClient) },
+    )
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+
+    const staleDraft = store.getState().draft
+    result.current.actions.applyFieldPatch({ identity: { name: 'Updated during async gap' } })
+
+    await waitFor(() => {
+      expect(store.getState().draft.identity.name).toBe('Updated during async gap')
+    })
+
+    const draftBeforeRetry = store.getState().draft
+    const touchedBefore = [...draftBeforeRetry.touchedStepIds]
+
+    const outcome = result.current.actions.applyEquipmentAction(
+      { kind: 'skip_starting_equipment' },
+      undefined,
+      staleDraft,
+    )
+
+    expect(outcome).toEqual(BUILDER_SESSION_STALE_EQUIPMENT_RESULT)
+    expect(store.getState().draft).toBe(draftBeforeRetry)
+    expect(store.getState().draft.touchedStepIds).toEqual(touchedBefore)
+    expect(store.getState().draft.equipment?.skipped).not.toBe(true)
   })
 })

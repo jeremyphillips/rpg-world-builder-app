@@ -46,7 +46,7 @@ describe('SpellsStep', () => {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={onNavigateToStep}
       />,
     )
@@ -74,7 +74,7 @@ describe('SpellsStep', () => {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -99,7 +99,7 @@ describe('SpellsStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -114,7 +114,7 @@ describe('SpellsStep', () => {
 
   it('persists cantrip selections through draft.choiceSelections', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyChoiceSelection = vi.fn()
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: spellsStepWizardClass.id, level: 1 as const },
@@ -130,7 +130,7 @@ describe('SpellsStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyChoiceSelection={applyChoiceSelection}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -138,11 +138,9 @@ describe('SpellsStep', () => {
     await user.click(screen.getByRole('button', { name: 'Add cantrip' }))
     await user.click(screen.getAllByRole('button', { name: 'Add' })[0]!)
 
-    expect(onDraftChange).toHaveBeenCalledWith({
-      choiceSelections: {
-        [cantripChoiceSetId]: [spellsStepWizardCantrips[0]!.id],
-      },
-    })
+    expect(applyChoiceSelection).toHaveBeenCalledWith(cantripChoiceSetId, [
+      spellsStepWizardCantrips[0]!.id,
+    ])
   })
 
   it('shows Edit when the cantrip ChoiceSet is full and keeps the drawer trigger enabled', () => {
@@ -166,7 +164,7 @@ describe('SpellsStep', () => {
         }}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -188,7 +186,7 @@ describe('SpellsStep', () => {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )

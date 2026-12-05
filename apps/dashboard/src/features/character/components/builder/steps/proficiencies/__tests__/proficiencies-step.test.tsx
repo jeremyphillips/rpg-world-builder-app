@@ -43,7 +43,7 @@ describe('ProficienciesStep', () => {
       draft: createEmptyCharacterBuilderDraft(),
       resolution: resolveCharacterBuild(createEmptyCharacterBuilderDraft(), emptyContext),
       validationIssues: [],
-      onDraftChange: () => undefined,
+      applyChoiceSelection: () => undefined,
     })
 
     expect(screen.getByText(PROFICIENCIES_CHOOSE_CLASS_PROMPT_HEADING)).toBeInTheDocument()
@@ -65,7 +65,7 @@ describe('ProficienciesStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -101,7 +101,7 @@ describe('ProficienciesStep', () => {
             choiceSetId: skillChoiceSetId,
           },
         ]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -121,7 +121,7 @@ describe('ProficienciesStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -148,7 +148,7 @@ describe('ProficienciesStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -186,7 +186,7 @@ describe('ProficienciesStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -197,7 +197,7 @@ describe('ProficienciesStep', () => {
 
   it('opens the language picker drawer from the origin languages choice', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyChoiceSelection = vi.fn()
     const { context, draft, resolution, resolvedChoiceSets } =
       createProficienciesStepOriginLanguagesFixture()
     const languageChoiceSetId = resolvedChoiceSets.find(
@@ -210,7 +210,7 @@ describe('ProficienciesStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyChoiceSelection={applyChoiceSelection}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -224,16 +224,12 @@ describe('ProficienciesStep', () => {
       .getByText('Elvish')
       .closest('[data-picker-item-key]') as HTMLElement
     await user.click(within(elvishRow).getByRole('button', { name: 'Add' }))
-    expect(onDraftChange).toHaveBeenCalledWith({
-      choiceSelections: {
-        [languageChoiceSetId]: ['elvish'],
-      },
-    })
+    expect(applyChoiceSelection).toHaveBeenCalledWith(languageChoiceSetId, ['elvish'])
   })
 
   it('persists skill removals in draft.choiceSelections', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyChoiceSelection = vi.fn()
     const base = createProficienciesStepRogueFixture()
     const skillChoiceSetId = base.resolvedChoiceSets.find(
       (choiceSet) => choiceSet.choiceType === 'skillProficiency',
@@ -252,22 +248,18 @@ describe('ProficienciesStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyChoiceSelection={applyChoiceSelection}
         onNavigateToStep={vi.fn()}
       />,
     )
 
     await user.click(screen.getByRole('button', { name: 'Remove Stealth' }))
-    expect(onDraftChange).toHaveBeenCalledWith({
-      choiceSelections: {
-        [skillChoiceSetId]: [],
-      },
-    })
+    expect(applyChoiceSelection).toHaveBeenCalledWith(skillChoiceSetId, [])
   })
 
   it('opens the picker drawer and persists skill selections', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyChoiceSelection = vi.fn()
     const { context, draft, resolution, resolvedChoiceSets } = createProficienciesStepRogueFixture()
     const skillChoiceSetId = resolvedChoiceSets.find(
       (choiceSet) => choiceSet.choiceType === 'skillProficiency',
@@ -279,7 +271,7 @@ describe('ProficienciesStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyChoiceSelection={applyChoiceSelection}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -292,11 +284,9 @@ describe('ProficienciesStep', () => {
       .getByText('Acrobatics')
       .closest('[data-picker-item-key]') as HTMLElement
     await user.click(within(acrobaticsRow).getByRole('button', { name: 'Add' }))
-    expect(onDraftChange).toHaveBeenCalledWith({
-      choiceSelections: {
-        [skillChoiceSetId]: [proficienciesStepAcrobaticsSkill.id],
-      },
-    })
+    expect(applyChoiceSelection).toHaveBeenCalledWith(skillChoiceSetId, [
+      proficienciesStepAcrobaticsSkill.id,
+    ])
   })
 
   it('shows Manage label when selection is full and keeps the drawer trigger enabled', async () => {
@@ -319,7 +309,7 @@ describe('ProficienciesStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyChoiceSelection={vi.fn()}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -342,7 +332,7 @@ describe('ProficienciesStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyChoiceSelection={vi.fn()}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -361,7 +351,7 @@ describe('ProficienciesStep', () => {
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
       />,
     )

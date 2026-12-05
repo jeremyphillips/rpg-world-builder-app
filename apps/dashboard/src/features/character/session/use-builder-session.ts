@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
+  applyEquipmentStepAction,
   createEmptyCharacterBuilderDraft,
   type BuilderGraphChange,
   type BuilderGraphProposal,
@@ -9,6 +10,7 @@ import {
   type CharacterBuilderDraft,
   type CharacterBuildResolution,
   type CharacterBuildValidationIssue,
+  type EquipmentStepActionResult,
 } from '@rpg/contracts'
 import type { CharacterBuilderStepId } from '@rpg/contracts/rpg/character-builder'
 
@@ -21,10 +23,16 @@ import { useCharacterBuildResolution } from '../hooks/use-character-build-resolu
 import { decideBuilderSession } from './decide-builder-session'
 import {
   applyBuilderSessionChoiceSelection,
+  applyBuilderSessionEquipmentPatch,
   applyBuilderSessionFieldPatch,
   applyBuilderSessionGraphChange,
+  BUILDER_SESSION_STALE_EQUIPMENT_RESULT,
   confirmBuilderSessionGraphProposal,
 } from './apply-builder-session-edit.lib'
+import type {
+  BuilderEquipmentActionOptions,
+  BuilderEquipmentStepAction,
+} from './builder-step-session-mutations.types'
 import {
   INITIAL_BUILDER_SESSION,
   type BuilderSession,
@@ -54,6 +62,11 @@ export type BuilderSessionActions = {
   applyFieldPatch: (patch: Partial<CharacterBuilderDraft>, touchCurrentStep?: boolean) => void
   applyGraphChange: (change: BuilderGraphChange) => void
   applyChoiceSelection: (choiceSetId: string, selection: readonly string[]) => void
+  applyEquipmentAction: (
+    action: BuilderEquipmentStepAction,
+    options?: BuilderEquipmentActionOptions,
+    draftAtAction?: CharacterBuilderDraft,
+  ) => EquipmentStepActionResult
   confirmGraphProposal: () => void
   dismissGraphProposal: () => void
   setValidation: (validation: BuilderSession['validation']) => void
@@ -96,7 +109,7 @@ function applyBuilderSessionCommand(
 
 export function useBuilderSession({
   context,
-  catalogIndex: _catalogIndex,
+  catalogIndex,
   seed: builderSeed,
   onSeedApplied: onBuilderSeedApplied,
   onSubmit,
@@ -266,6 +279,30 @@ export function useBuilderSession({
           runEvent({ type: 'draft_edit', draft: nextDraft })
         }
       },
+      applyEquipmentAction: (action, options, draftAtAction) => {
+        const currentDraft = store?.getState().draft
+        if (!currentDraft) {
+          return BUILDER_SESSION_STALE_EQUIPMENT_RESULT
+        }
+        if (draftAtAction !== undefined && currentDraft !== draftAtAction) {
+          return BUILDER_SESSION_STALE_EQUIPMENT_RESULT
+        }
+        const result = applyEquipmentStepAction({
+          draft: currentDraft,
+          catalogIndex,
+          budget: options?.budget,
+          acquisitionContext: options?.acquisitionContext,
+          startingWealth: context.characterCreationRules.startingWealth,
+          action,
+        })
+        if (result.status === 'applied') {
+          const nextDraft = applyBuilderSessionEquipmentPatch(currentDraft, result.patch)
+          if (nextDraft !== currentDraft) {
+            runEvent({ type: 'draft_edit', draft: nextDraft })
+          }
+        }
+        return result
+      },
       confirmGraphProposal: () => {
         const proposal = sessionRef.current.proposal
         if (!proposal || !draft) return
@@ -301,7 +338,7 @@ export function useBuilderSession({
         return result
       },
     }
-  }, [context, draft, resolution, runEvent, store])
+  }, [catalogIndex, context, draft, resolution, runEvent, store])
 
   const validationIssues = session.validation?.issues ?? []
   const validationVisibleStepIds = session.validation?.stepIds ?? []

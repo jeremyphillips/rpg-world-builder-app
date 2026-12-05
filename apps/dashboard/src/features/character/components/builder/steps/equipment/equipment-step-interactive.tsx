@@ -23,7 +23,10 @@ import type { EquipmentStepProps } from './equipment-step.types'
 import type { useEquipmentStep } from '../../../../hooks/use-equipment-step'
 import { useEquipmentPickerAcquisition } from '../../../../hooks/use-equipment-picker-acquisition'
 
-type EquipmentStepInteractiveProps = Pick<EquipmentStepProps, 'draft' | 'onDraftChange'> & {
+type EquipmentStepInteractiveProps = Pick<
+  EquipmentStepProps,
+  'draft' | 'applyChoiceSelection' | 'applyEquipmentAction'
+> & {
   step: ReturnType<typeof useEquipmentStep>
   readiness: BuilderStepReadinessState
 }
@@ -76,7 +79,7 @@ function scrollToStartingEquipmentOptions() {
 // fallow-ignore-next-line complexity
 export function EquipmentStepInteractive({
   draft,
-  onDraftChange,
+  applyEquipmentAction,
   step,
   readiness,
 }: EquipmentStepInteractiveProps) {
@@ -113,7 +116,7 @@ export function EquipmentStepInteractive({
     showBudget: Boolean(showBudget),
     workflowMode: step.pickerWorkflowMode,
     focusedAllowanceId: step.focusedAllowanceId,
-    onDraftChange,
+    applyEquipmentAction,
     onFallbackAdd: handleAddItem,
   })
 

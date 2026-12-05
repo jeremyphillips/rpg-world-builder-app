@@ -36,7 +36,7 @@ export const NonCaster: Story = {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )
@@ -53,7 +53,7 @@ export const NoClass: Story = {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )
@@ -77,7 +77,7 @@ export const Wizard: Story = {
         draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )

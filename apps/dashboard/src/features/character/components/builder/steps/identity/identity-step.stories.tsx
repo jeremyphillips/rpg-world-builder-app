@@ -20,7 +20,7 @@ export const Empty: Story = {
       context={identityStepTestContext}
       draft={createEmptyCharacterBuilderDraft()}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />
@@ -44,7 +44,7 @@ export const WithNarrative: Story = {
         },
       }}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />
@@ -63,7 +63,7 @@ export const WithValidationIssues: Story = {
           stepId: 'identity',
         },
       ]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />
@@ -79,7 +79,7 @@ export const WithSpeciesNameGeneration: Story = {
         species: { speciesId: 'srd-cc-5.2.1:dwarf' },
       }}
       validationIssues={[]}
-      onDraftChange={() => undefined}
+      applyFieldPatch={() => undefined}
       onStepComplete={() => undefined}
       onFormContinueValidationFailed={() => undefined}
     />

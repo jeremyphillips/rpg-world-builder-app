@@ -18,9 +18,9 @@ import type { useSpellsStep } from '../../../../hooks/use-spells-step'
 export function SpellsStepView({
   validationIssues,
   onNavigateToStep,
-  onDraftChange,
+  applyChoiceSelection,
   step,
-}: Pick<SpellsStepProps, 'validationIssues' | 'onNavigateToStep' | 'onDraftChange'> & {
+}: Pick<SpellsStepProps, 'validationIssues' | 'onNavigateToStep' | 'applyChoiceSelection'> & {
   step: ReturnType<typeof useSpellsStep>
 }) {
   const {
@@ -84,7 +84,7 @@ export function SpellsStepView({
           context={context}
           choiceSet={activeChoiceSet}
           initialSpellLevel={pickerInitialSpellLevel}
-          onDraftChange={onDraftChange}
+          applyChoiceSelection={applyChoiceSelection}
           onClose={closeChoiceSet}
         />
       ) : null}

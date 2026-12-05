@@ -28,7 +28,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         context={props.context}
         draft={props.draft}
         validationIssues={props.validationIssues}
-        onDraftChange={props.onDraftChange}
+        applyFieldPatch={props.applyFieldPatch}
         onStepComplete={props.onStepComplete}
         onFormContinueValidationFailed={props.onFormContinueValidationFailed}
       />
@@ -41,7 +41,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         context={props.context}
         draft={props.draft}
         validationIssues={props.validationIssues}
-        onDraftChange={props.onDraftChange}
+        applyFieldPatch={props.applyFieldPatch}
       />
     ),
     continue: 'direct',
@@ -76,7 +76,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         context={props.context}
         draft={props.draft}
         validationIssues={props.validationIssues}
-        onDraftChange={props.onDraftChange}
+        applyFieldPatch={props.applyFieldPatch}
         onStepComplete={props.onStepComplete}
         onFormContinueValidationFailed={props.onFormContinueValidationFailed}
       />
@@ -104,7 +104,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         draft={props.draft}
         resolution={props.resolution}
         validationIssues={props.validationIssues}
-        onDraftChange={props.onDraftChange}
+        applyChoiceSelection={props.applyChoiceSelection}
         onNavigateToStep={props.onNavigateToStep}
       />
     ),
@@ -117,7 +117,8 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         draft={props.draft}
         resolution={props.resolution}
         validationIssues={props.validationIssues}
-        onDraftChange={props.onDraftChange}
+        applyChoiceSelection={props.applyChoiceSelection}
+        applyEquipmentAction={props.applyEquipmentAction}
         onNavigateToStep={props.onNavigateToStep}
         equipmentPickerFocus={props.equipmentPickerFocus}
         onEquipmentPickerFocusConsumed={props.onEquipmentPickerFocusConsumed}
@@ -132,7 +133,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         draft={props.draft}
         resolution={props.resolution}
         validationIssues={props.validationIssues}
-        onDraftChange={props.onDraftChange}
+        applyChoiceSelection={props.applyChoiceSelection}
         onNavigateToStep={props.onNavigateToStep}
       />
     ),

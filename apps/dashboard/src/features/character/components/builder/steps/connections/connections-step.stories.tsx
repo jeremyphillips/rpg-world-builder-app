@@ -32,7 +32,7 @@ const meta = {
     context,
     draft: createEmptyCharacterBuilderDraft(),
     validationIssues: [],
-    onDraftChange: () => undefined,
+    applyFieldPatch: () => undefined,
   },
 } satisfies Meta<typeof ConnectionsStep>
 

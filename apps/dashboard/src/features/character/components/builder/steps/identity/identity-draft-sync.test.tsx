@@ -54,7 +54,7 @@ describe('IdentityDraftSync', () => {
   })
 
   it('seeds the form from an externally restored draft without clobbering the store', async () => {
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
     const emptyDraft = createEmptyCharacterBuilderDraft()
     const restoredDraft = {
       ...emptyDraft,
@@ -66,20 +66,20 @@ describe('IdentityDraftSync', () => {
         context={identityStepTestContext}
         draft={emptyDraft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
     )
 
-    onDraftChange.mockClear()
+    applyFieldPatch.mockClear()
 
     rerender(
       <IdentityStep
         context={identityStepTestContext}
         draft={restoredDraft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -89,14 +89,14 @@ describe('IdentityDraftSync', () => {
     expect(screen.getByDisplayValue('Steady')).toBeInTheDocument()
 
     await waitFor(() => {
-      expect(onDraftChange).not.toHaveBeenCalledWith(
+      expect(applyFieldPatch).not.toHaveBeenCalledWith(
         expect.objectContaining({ identity: expect.objectContaining({ name: '' }) }),
       )
     })
   })
 
   it('mirrors user edits into the builder draft', async () => {
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
     const draft = createEmptyCharacterBuilderDraft()
 
     render(
@@ -104,7 +104,7 @@ describe('IdentityDraftSync', () => {
         context={identityStepTestContext}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -113,14 +113,14 @@ describe('IdentityDraftSync', () => {
     await userEvent.type(screen.getByRole('textbox', { name: /Character name/i }), 'Verna')
 
     await waitFor(() => {
-      expect(onDraftChange).toHaveBeenCalledWith(
+      expect(applyFieldPatch).toHaveBeenCalledWith(
         expect.objectContaining({ identity: expect.objectContaining({ name: 'Verna' }) }),
       )
     })
   })
 
   it('preserves saved identity media when another identity field changes', async () => {
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
     const savedMedia = {
       revision: 1,
       images: [{ id: 'image-0', assetId: 'asset-0' }],
@@ -139,7 +139,7 @@ describe('IdentityDraftSync', () => {
         context={identityStepTestContext}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -148,7 +148,7 @@ describe('IdentityDraftSync', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Female' }))
 
     await waitFor(() => {
-      expect(onDraftChange).toHaveBeenCalledWith(
+      expect(applyFieldPatch).toHaveBeenCalledWith(
         expect.objectContaining({
           identity: expect.objectContaining({
             gender: 'female',
@@ -160,7 +160,7 @@ describe('IdentityDraftSync', () => {
   })
 
   it('mirrors narrative ideal edits into the builder draft', async () => {
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
     const draft = createEmptyCharacterBuilderDraft()
 
     render(
@@ -168,7 +168,7 @@ describe('IdentityDraftSync', () => {
         context={identityStepTestContext}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -180,7 +180,7 @@ describe('IdentityDraftSync', () => {
     )
 
     await waitFor(() => {
-      expect(onDraftChange).toHaveBeenCalledWith(
+      expect(applyFieldPatch).toHaveBeenCalledWith(
         expect.objectContaining({
           identity: expect.objectContaining({
             narrative: expect.objectContaining({ ideals: ['Protect the weak.'] }),

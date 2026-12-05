@@ -8,7 +8,6 @@ import {
   resolveProficiencyStepModel,
 } from '@rpg/contracts'
 
-import { withChoiceSetSelections } from '../lib/choice-sets/choice-set-selections'
 import { reconcileProficiencyStepReadiness } from '../lib/proficiencies/proficiencies-step.lib'
 import { useCharacterPreview } from './use-character-preview'
 import type { ProficienciesStepProps } from './use-proficiencies-step.types'
@@ -17,7 +16,7 @@ export function useProficienciesStep({
   context,
   draft,
   resolution,
-  onDraftChange,
+  applyChoiceSelection,
 }: ProficienciesStepProps) {
   const [openChoiceSetId, setOpenChoiceSetId] = useState<string | null>(null)
   const preview = useCharacterPreview(resolution)
@@ -72,20 +71,15 @@ export function useProficienciesStep({
   const addChoiceSelection = (choiceSetId: string, optionId: string) => {
     const selections = draft.choiceSelections[choiceSetId] ?? []
     if (selections.includes(optionId)) return
-    onDraftChange({
-      choiceSelections: withChoiceSetSelections(draft, choiceSetId, [...selections, optionId]),
-    })
+    applyChoiceSelection(choiceSetId, [...selections, optionId])
   }
 
   const removeChoiceSelection = (choiceSetId: string, optionId: string) => {
     const selections = draft.choiceSelections[choiceSetId] ?? []
-    onDraftChange({
-      choiceSelections: withChoiceSetSelections(
-        draft,
-        choiceSetId,
-        selections.filter((id) => id !== optionId),
-      ),
-    })
+    applyChoiceSelection(
+      choiceSetId,
+      selections.filter((id) => id !== optionId),
+    )
   }
 
   return {

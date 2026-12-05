@@ -14,6 +14,7 @@ import type {
 } from '@rpg/contracts/rpg/character-builder'
 
 import type { CharacterBuilderNavigateToStep } from '../../../../lib/builder/character-builder-navigation-options'
+import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
 import { CHARACTER_BUILDER_STEP_PRESENTATION } from './character-builder-step-presentation'
 
 export type CharacterBuilderStepContentProps = {
@@ -26,14 +27,13 @@ export type CharacterBuilderStepContentProps = {
   resolvedChoiceSets: readonly ChoiceSet[]
   validationIssues: CharacterBuildValidationIssue[]
   validationAlertHeading: string
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
   onGraphChange: (change: BuilderGraphChange) => void
   onStepComplete: (patch?: Partial<CharacterBuilderDraft>) => void
   onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void
   onNavigateToStep: CharacterBuilderNavigateToStep
   equipmentPickerFocus?: EquipmentPickerFocusIntent
   onEquipmentPickerFocusConsumed?: () => void
-}
+} & BuilderStepSessionMutations
 
 export function CharacterBuilderStepContent(props: CharacterBuilderStepContentProps) {
   const { Component } = CHARACTER_BUILDER_STEP_PRESENTATION[props.stepId]

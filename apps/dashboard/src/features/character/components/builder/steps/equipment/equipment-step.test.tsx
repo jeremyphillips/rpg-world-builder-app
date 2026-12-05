@@ -5,16 +5,22 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import {
+  applyEquipmentStepAction,
   buildChoiceSetId,
   createEmptyCharacterBuilderDraft,
+  indexCharacterBuildCatalog,
   nestedStartingEquipmentChoiceSetId,
   OPTION_PRESENTATION_PROFICIENCY_AVAILABLE_LABEL,
   resolveCharacterBuild,
+  resolveEquipmentAcquisitionBuilderContext,
   startingEquipmentChoiceSetId,
+  standardStartingWealthTableId,
+  type CharacterBuildContext,
   type CharacterBuilderDraft,
 } from '@rpg/contracts'
 
 import { BUILDER_STEP_CHOOSE_CLASS_PROMPT_ACTION_LABEL } from '../../../../lib/builder/builder-step-choose-class-prompt.lib'
+import { mergeCharacterBuilderDraft } from '../../../../lib/draft/merge-character-builder-draft'
 import { createStandaloneBuilderContextFixture } from '../../../../lib/fixtures/character-builder-fixtures'
 import {
   equipmentStepBardClassFixture,
@@ -47,6 +53,48 @@ import { EquipmentStep } from './equipment-step'
 const context = createStandaloneBuilderContextFixture({
   catalog: equipmentStepCatalogFixture,
 })
+const catalogIndex = indexCharacterBuildCatalog(context.catalog)
+
+function createEquipmentStepSessionMocks(
+  draft: CharacterBuilderDraft,
+  buildContext: CharacterBuildContext = context,
+) {
+  const onDraftChange = vi.fn()
+  const applyChoiceSelection = vi.fn()
+  const localCatalogIndex = indexCharacterBuildCatalog(buildContext.catalog)
+  const acquisitionContext = resolveEquipmentAcquisitionBuilderContext({
+    context: buildContext,
+    catalogIndex: localCatalogIndex,
+    startingWealthTableId: standardStartingWealthTableId(buildContext.rulesetId),
+  })
+  const applyEquipmentAction = vi.fn((action, options, draftAtAction) => {
+    const result = applyEquipmentStepAction({
+      draft: draftAtAction ?? draft,
+      catalogIndex: localCatalogIndex,
+      budget: options?.budget,
+      acquisitionContext: options?.acquisitionContext ?? acquisitionContext,
+      startingWealth: buildContext.characterCreationRules.startingWealth,
+      action,
+    })
+    if (result.status === 'applied') {
+      onDraftChange(result.patch)
+    }
+    return result
+  })
+
+  return { onDraftChange, applyChoiceSelection, applyEquipmentAction }
+}
+
+function noopEquipmentSessionMutations() {
+  return {
+    applyChoiceSelection: () => undefined,
+    applyEquipmentAction: () =>
+      ({
+        status: 'invalid',
+        issues: [{ code: 'acquisition_context_missing' }],
+      }) as const,
+  }
+}
 
 function renderEquipmentStep(
   draft: CharacterBuilderDraft = {
@@ -57,9 +105,32 @@ function renderEquipmentStep(
   onNavigateToStep = vi.fn(),
 ) {
   const resolution = resolveCharacterBuild(draft, context)
+  const mocks = createEquipmentStepSessionMocks(draft, context)
+  if (onDraftChange !== mocks.onDraftChange) {
+    mocks.applyEquipmentAction.mockImplementation((action, options, draftAtAction) => {
+      const result = applyEquipmentStepAction({
+        draft: draftAtAction ?? draft,
+        catalogIndex,
+        acquisitionContext: resolveEquipmentAcquisitionBuilderContext({
+          context,
+          catalogIndex,
+          startingWealthTableId: standardStartingWealthTableId(context.rulesetId),
+        }),
+        budget: options?.budget,
+        startingWealth: context.characterCreationRules.startingWealth,
+        action,
+      })
+      if (result.status === 'applied') {
+        onDraftChange(result.patch)
+      }
+      return result
+    })
+  }
 
   return {
     onDraftChange,
+    applyChoiceSelection: mocks.applyChoiceSelection,
+    applyEquipmentAction: mocks.applyEquipmentAction,
     onNavigateToStep,
     ...render(
       <EquipmentStep
@@ -67,7 +138,8 @@ function renderEquipmentStep(
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyChoiceSelection={mocks.applyChoiceSelection}
+        applyEquipmentAction={mocks.applyEquipmentAction}
         onNavigateToStep={onNavigateToStep}
       />,
     ),
@@ -89,9 +161,33 @@ function renderMonkEquipmentStep(
     catalog: equipmentStepCatalogFixture,
   })
   const resolution = resolveCharacterBuild(draft, monkContext)
+  const mocks = createEquipmentStepSessionMocks(draft, monkContext)
+  if (onDraftChange !== mocks.onDraftChange) {
+    const monkCatalogIndex = indexCharacterBuildCatalog(monkContext.catalog)
+    mocks.applyEquipmentAction.mockImplementation((action, options, draftAtAction) => {
+      const result = applyEquipmentStepAction({
+        draft: draftAtAction ?? draft,
+        catalogIndex: monkCatalogIndex,
+        acquisitionContext: resolveEquipmentAcquisitionBuilderContext({
+          context: monkContext,
+          catalogIndex: monkCatalogIndex,
+          startingWealthTableId: standardStartingWealthTableId(monkContext.rulesetId),
+        }),
+        budget: options?.budget,
+        startingWealth: monkContext.characterCreationRules.startingWealth,
+        action,
+      })
+      if (result.status === 'applied') {
+        onDraftChange(result.patch)
+      }
+      return result
+    })
+  }
 
   return {
     onDraftChange,
+    applyChoiceSelection: mocks.applyChoiceSelection,
+    applyEquipmentAction: mocks.applyEquipmentAction,
     onNavigateToStep,
     ...render(
       <EquipmentStep
@@ -99,7 +195,8 @@ function renderMonkEquipmentStep(
         draft={draft}
         resolution={resolution}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyChoiceSelection={mocks.applyChoiceSelection}
+        applyEquipmentAction={mocks.applyEquipmentAction}
         onNavigateToStep={onNavigateToStep}
       />,
     ),
@@ -183,22 +280,17 @@ describe('EquipmentStep', () => {
         editedSincePackageSelection: false,
       },
     }
-    const { onDraftChange } = renderEquipmentStep(draft)
+    const { applyChoiceSelection } = renderEquipmentStep(draft)
+    const nestedChoiceSetId = nestedStartingEquipmentChoiceSetId(
+      equipmentStepBardClassFixture.id,
+      'standard-equipment',
+      1,
+    )
 
     await user.click(screen.getByRole('combobox', { name: 'Musical Instrument' }))
     await user.keyboard('{ArrowDown}{Enter}')
 
-    expect(onDraftChange).toHaveBeenCalledWith(
-      expect.objectContaining({
-        choiceSelections: expect.objectContaining({
-          [nestedStartingEquipmentChoiceSetId(
-            equipmentStepBardClassFixture.id,
-            'standard-equipment',
-            1,
-          )]: ['srd-cc-5.2.1:lute'],
-        }),
-      }),
-    )
+    expect(applyChoiceSelection).toHaveBeenCalledWith(nestedChoiceSetId, ['srd-cc-5.2.1:lute'])
   })
 
   it('shows budget and browse controls after selecting gold', async () => {
@@ -399,13 +491,22 @@ describe('EquipmentStep', () => {
 
     function StatefulStep() {
       const [draft, setDraft] = useState(initialDraft)
+      const mocks = createEquipmentStepSessionMocks(draft, context)
+      const applyEquipmentAction = vi.fn((action, options, draftAtAction) => {
+        const result = mocks.applyEquipmentAction(action, options, draftAtAction)
+        if (result.status === 'applied') {
+          setDraft((current) => mergeCharacterBuilderDraft(current, result.patch))
+        }
+        return result
+      })
       return (
         <EquipmentStep
           context={context}
           draft={draft}
           resolution={resolveCharacterBuild(draft, context)}
           validationIssues={[]}
-          onDraftChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
+          applyChoiceSelection={mocks.applyChoiceSelection}
+          applyEquipmentAction={applyEquipmentAction}
           onNavigateToStep={vi.fn()}
         />
       )
@@ -727,16 +828,23 @@ describe('EquipmentStep', () => {
       onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
     }) {
       const [draft, setDraft] = useState(initialDraft)
+      const mocks = createEquipmentStepSessionMocks(draft, context)
+      const applyEquipmentAction = vi.fn((action, options, draftAtAction) => {
+        const result = mocks.applyEquipmentAction(action, options, draftAtAction)
+        if (result.status === 'applied') {
+          onDraftChange(result.patch)
+          setDraft((current) => mergeCharacterBuilderDraft(current, result.patch))
+        }
+        return result
+      })
       return (
         <EquipmentStep
           context={context}
           draft={draft}
           resolution={resolveCharacterBuild(draft, context)}
           validationIssues={[]}
-          onDraftChange={(patch) => {
-            onDraftChange(patch)
-            setDraft((current) => ({ ...current, ...patch }))
-          }}
+          applyChoiceSelection={mocks.applyChoiceSelection}
+          applyEquipmentAction={applyEquipmentAction}
           onNavigateToStep={vi.fn()}
         />
       )
@@ -871,15 +979,13 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
         editedSincePackageSelection: false,
       },
     }
-    const { onDraftChange } = renderMonkEquipmentStep(draft)
+    const { applyChoiceSelection } = renderMonkEquipmentStep(draft)
 
     await user.click(screen.getByRole('radio', { name: /^Lute$/ }))
 
-    expect(onDraftChange).toHaveBeenCalledWith({
-      choiceSelections: expect.objectContaining({
-        [monkToolChoiceSetId]: [equipmentStepLuteFixture.id],
-      }),
-    })
+    expect(applyChoiceSelection).toHaveBeenCalledWith(monkToolChoiceSetId, [
+      equipmentStepLuteFixture.id,
+    ])
   })
 
   it('syncs inline tool changes to inventory and replaces the previous tool', async () => {
@@ -902,13 +1008,14 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
       catalog: equipmentStepCatalogFixture,
     })
 
+    const noopMutations = noopEquipmentSessionMutations()
     const { rerender } = render(
       <EquipmentStep
         context={monkContext}
         draft={draft}
         resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        {...noopMutations}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -936,7 +1043,7 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
         draft={draft}
         resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        {...noopMutations}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -995,6 +1102,18 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
     }
 
     const onDraftChange = vi.fn()
+    let sessionMocks = createEquipmentStepSessionMocks(draft, monkContext)
+    const bindEquipmentMocks = (currentDraft: CharacterBuilderDraft) => {
+      sessionMocks = createEquipmentStepSessionMocks(currentDraft, monkContext)
+      return vi.fn((action, options, draftAtAction) => {
+        const result = sessionMocks.applyEquipmentAction(action, options, draftAtAction)
+        if (result.status === 'applied') {
+          onDraftChange(result.patch)
+        }
+        return result
+      })
+    }
+    let applyEquipmentAction = bindEquipmentMocks(draft)
 
     const { rerender } = render(
       <EquipmentStep
@@ -1002,7 +1121,8 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
         draft={draft}
         resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyChoiceSelection={sessionMocks.applyChoiceSelection}
+        applyEquipmentAction={applyEquipmentAction}
         onNavigateToStep={vi.fn()}
       />,
     )
@@ -1031,13 +1151,15 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
       },
     }
 
+    applyEquipmentAction = bindEquipmentMocks(draft)
     rerender(
       <EquipmentStep
         context={monkContext}
         draft={draft}
         resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyChoiceSelection={sessionMocks.applyChoiceSelection}
+        applyEquipmentAction={applyEquipmentAction}
         onNavigateToStep={vi.fn()}
       />,
     )

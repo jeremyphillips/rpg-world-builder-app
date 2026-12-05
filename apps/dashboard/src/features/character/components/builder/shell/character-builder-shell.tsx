@@ -559,9 +559,9 @@ export function CharacterBuilderShell({
                   resolvedChoiceSets={resolvedChoiceSets}
                   validationIssues={stepValidationIssues}
                   validationAlertHeading={validationAlertHeading}
-                  onDraftChange={(patch) => {
-                    builderActions.applyFieldPatch(patch)
-                  }}
+                  applyFieldPatch={builderActions.applyFieldPatch}
+                  applyChoiceSelection={builderActions.applyChoiceSelection}
+                  applyEquipmentAction={builderActions.applyEquipmentAction}
                   onGraphChange={handleGraphChange}
                   onStepComplete={attemptStepAdvance}
                   onFormContinueValidationFailed={handleFormContinueValidationFailed}

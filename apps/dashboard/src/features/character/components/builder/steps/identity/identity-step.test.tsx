@@ -79,7 +79,7 @@ function renderIdentityStep(overrides: Partial<ComponentProps<typeof IdentitySte
       context={identityStepTestContext}
       draft={createEmptyCharacterBuilderDraft()}
       validationIssues={[]}
-      onDraftChange={vi.fn()}
+      applyFieldPatch={vi.fn()}
       onStepComplete={vi.fn()}
       onFormContinueValidationFailed={vi.fn()}
       {...overrides}
@@ -186,14 +186,14 @@ describe('IdentityStep', () => {
 
   it('treats gender chips as single-select', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
 
-    renderIdentityStep({ onDraftChange })
+    renderIdentityStep({ applyFieldPatch })
 
     await user.click(screen.getByRole('radio', { name: 'Female' }))
 
     await waitFor(() => {
-      expect(onDraftChange).toHaveBeenCalledWith(
+      expect(applyFieldPatch).toHaveBeenCalledWith(
         expect.objectContaining({
           identity: expect.objectContaining({ gender: 'female' }),
         }),
@@ -203,14 +203,14 @@ describe('IdentityStep', () => {
 
   it('treats alignment chips as single-select', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
 
-    renderIdentityStep({ onDraftChange })
+    renderIdentityStep({ applyFieldPatch })
 
     await user.click(screen.getByRole('radio', { name: 'Neutral Good' }))
 
     await waitFor(() => {
-      expect(onDraftChange).toHaveBeenCalledWith(
+      expect(applyFieldPatch).toHaveBeenCalledWith(
         expect.objectContaining({
           identity: expect.objectContaining({ alignment: 'ng' }),
         }),

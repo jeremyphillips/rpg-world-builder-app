@@ -26,11 +26,13 @@ import { BuilderStepFrame } from '../shared/builder-step-frame'
 import { FixedScoresAssignment } from './assignment/fixed-scores-assignment'
 import { ManualAbilitiesAssignment } from './assignment/manual-abilities-assignment'
 
+import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
+
 export type AbilitiesStepProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
   validationIssues: CharacterBuildValidationIssue[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
+  applyFieldPatch: BuilderStepSessionMutations['applyFieldPatch']
   onStepComplete: (patch: Partial<CharacterBuilderDraft>) => void
   onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void
 }
@@ -39,7 +41,7 @@ export function AbilitiesStep({
   context,
   draft,
   validationIssues,
-  onDraftChange,
+  applyFieldPatch,
   onStepComplete,
   onFormContinueValidationFailed,
 }: AbilitiesStepProps) {
@@ -104,7 +106,7 @@ export function AbilitiesStep({
           <AbilitiesDraftSync
             context={context}
             draftAbilities={draft.abilities}
-            onDraftChange={onDraftChange}
+            applyFieldPatch={applyFieldPatch}
           />
         ),
         renderContinueRegistration: () => (
@@ -123,7 +125,7 @@ export function AbilitiesStep({
       classStepApplicable,
       context,
       draft.abilities,
-      onDraftChange,
+      applyFieldPatch,
       onFormContinueValidationFailed,
       onStepComplete,
       recommendation,
