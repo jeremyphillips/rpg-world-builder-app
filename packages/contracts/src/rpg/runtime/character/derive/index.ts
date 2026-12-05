@@ -25,7 +25,7 @@ import { abilityModifier } from '../../creature/ability/ability-modifier'
 
 /**
  * Level-1 maximum HP: hit die max + CON modifier.
- * Single class only — multiclass HP aggregation lives in buildCharacterPreview.
+ * Single class only — multiclass HP aggregation lives in buildCharacterPreviewFromResolution.
  */
 export function levelOneMaxHp(hitDie: HitDie, conScore: number): number {
   return resolveLevelOneMaxHp({ hitDie, conScore })

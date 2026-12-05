@@ -49,13 +49,12 @@ export type BuilderCreateFailureHandlers = {
     issues: readonly CharacterBuildValidationIssue[],
     options?: ApplyValidationIssuesOptions,
   ) => void
-  patchDraft: (patch: Partial<CharacterBuilderDraft>) => void
+  applyFieldPatch: (patch: Partial<CharacterBuilderDraft>) => void
   setCampaignEligibilityError: (error: {
     blockingIssues: CharacterCampaignBlockingIssue[]
     warnings: CharacterCampaignWarning[]
   }) => void
   setCreateError: (message: string) => void
-  onInviteUnavailable?: (reason: CampaignInviteUnavailableReason) => void
 }
 
 function resolveCreateValidationAlertHeading(context: CharacterBuildContext): string {
@@ -93,14 +92,10 @@ export function applyBuilderCreateFailure(
         blockingIssues: outcome.blockingIssues,
         warnings: outcome.warnings,
       })
-      handlers.patchDraft({ currentStepId: 'review' })
+      handlers.applyFieldPatch({ currentStepId: 'review' })
       return
     case 'invite_unavailable':
-      if (handlers.onInviteUnavailable) {
-        handlers.onInviteUnavailable(outcome.reason)
-      } else {
-        handlers.setCreateError(formatCampaignInviteUnavailableMessage(outcome.reason))
-      }
+      handlers.setCreateError(formatCampaignInviteUnavailableMessage(outcome.reason))
       return
     case 'create_error':
       handlers.setCreateError(outcome.message)

@@ -137,7 +137,7 @@ export function CharacterBuilderShell({
             }
             builderSessionRef.current?.actions.reportSubmitBlockingValidationIssues(issues)
           },
-          patchDraft: (patch) => {
+          applyFieldPatch: (patch) => {
             builderSessionRef.current?.actions.applyFieldPatch(patch, false)
           },
           setCampaignEligibilityError: setCampaignEligibilityError,

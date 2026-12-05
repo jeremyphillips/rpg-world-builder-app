@@ -71,8 +71,9 @@ Campaign managers use **Create NPC** (`ContentCreateSplitAction`) beside **Impor
 | Start with setup…   | `QuickNpcCreateModal` with `context: { kind: 'standalone' }` and `setupCompletion: 'handoff'` — Role → Species → Build, then navigate to the builder with `location.state.builderSeed` from `buildCharacterBuilderDraftFromQuickNpcSetup` (includes `npcTemplateId` when chosen). |
 | Quick create…       | Same modal in default **authoring** mode — Role → Species → Build, then Details/Requirements tabs; submit posts `POST /npcs` with template preferences from `resolveNpcTemplateRecommendations` and stays on the overview.                                                        |
 
-`CharacterBuilderShell` applies the seed once after session-storage hydration via `replaceDraft`, then
-the create route clears router state with a replace navigation so hydration does not race the seed.
+`CharacterBuilderShell` passes `builderSeed` into `useBuilderSession`; the orchestrator commits it once
+after session-storage hydration via `commitDraft(seed)`, then the create route clears router state with
+a replace navigation so hydration does not race the seed.
 See [create-flow.md](./create-flow.md#split-create-actions).
 
 ### Quick NPC (organization member)
