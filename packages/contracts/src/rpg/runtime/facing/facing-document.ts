@@ -72,6 +72,7 @@ export type FacingResolution =
   | {
       status: 'unavailable'
       reason: FacingReason
+      document?: FacingDocument
     }
   | {
       status: 'failed'

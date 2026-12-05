@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '@rpg/contracts'
+import { MONSTER_ACTION_UNRESOLVED_REFERENCE, presentActionReference } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 import { monsterActionRowDisplayTitles } from '../../list/monster-action-row-display-titles'
-import { presentActionReference } from '../monster-action-reference-presentation'
 import type { MonsterActionDraftRow } from '../../draft/monster-action-presets'
 import type { MonsterFormValues } from '../../../form/monster-form-values'
 

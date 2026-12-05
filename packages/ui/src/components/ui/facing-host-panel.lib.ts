@@ -3,9 +3,16 @@ import type { ContentTable } from '@rpg/contracts'
 
 import type { FacingHostPanelModel } from './facing-host-panel-model'
 
+export function facingPanelHasPartialDocument(model: FacingHostPanelModel): boolean {
+  return (
+    Boolean(model.document) && (model.status === 'incomplete' || model.status === 'unavailable')
+  )
+}
+
 export function facingPanelTitle(model: FacingHostPanelModel): string | undefined {
-  if (model.status === 'ready' && model.document) return model.document.heading
-  if (model.status === 'incomplete' && model.document) return model.document.heading
+  if (model.status === 'ready' || facingPanelHasPartialDocument(model)) {
+    return model.document?.heading
+  }
   return undefined
 }
 
@@ -39,8 +46,10 @@ export type FacingPanelBodyOptions = {
 }
 
 function facingHostPanelHasBody(model: FacingHostPanelModel): boolean {
-  if (model.status === 'ready' && model.document) return model.document.blocks.length > 0
-  return model.status === 'incomplete' && Boolean(model.document?.blocks.length)
+  return (
+    (model.status === 'ready' || facingPanelHasPartialDocument(model)) &&
+    Boolean(model.document?.blocks.length)
+  )
 }
 
 export function facingHostPanelLayout(model: FacingHostPanelModel) {
@@ -60,7 +69,7 @@ export function facingHostPanelLayout(model: FacingHostPanelModel) {
     title,
     guidance,
     guidanceTone: model.status === 'failed' ? ('failure' as const) : ('neutral' as const),
-    showStandaloneGuidance: Boolean(guidance && (model.status !== 'incomplete' || !model.document)),
+    showStandaloneGuidance: Boolean(guidance && !facingPanelHasPartialDocument(model)),
     hasContent,
     hasGeneratedBody,
   }

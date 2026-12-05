@@ -1,58 +1,69 @@
+import { FacingDocument, type FacingBlock } from '../../facing/facing-document'
+import { resolveLabeledDefinitionDisplayName } from '../../../content/naming/resolve-definition-display-name'
 import {
   applyMonsterEntryHeadingQualifiers,
-  CHALLENGE_RATING_MECHANICS,
-  completeAreaGeometry,
-  appendMonsterActionSupplementalText,
-  availableBodyRows,
+  monsterEntryHeadingNotations,
+} from './format-monster-entry-heading'
+import { CHALLENGE_RATING_MECHANICS } from '../../../vocab/challenge-rating'
+import { completeAreaGeometry } from '../../../primitives/area-geometry'
+import { appendMonsterActionSupplementalText } from '../action/monster-action-supplemental-prose'
+import { availableBodyRows } from '../../../content/lib/campaign-access/body-row-availability'
+import {
   deriveSpellcastingLines,
-  findSpellCastingSource,
-  formatMonsterActionReference,
-  formatMonsterAttackAction,
-  formatMonsterLeap,
-  formatMonsterParryResponse,
-  formatMonsterSaveAction,
-  formatMonsterShapeShift,
-  formatMonsterSpellEntry,
-  formatMonsterTakeActions,
-  formatMonsterTeleport,
-  formatOnceUntilNextTurnSentence,
-  isMonsterActionAttackKind,
-  monsterActionSectionRows,
-  monsterHasFormRestrictions,
-  monsterReferencedActionIds,
-  monsterRichTextIsEmpty,
-  resolveMonsterActionIdentity,
   resolveMonsterDraftAttackEntry,
   type DerivedMonsterAttackLine,
   type DerivedMonsterStatBlock,
-  type Equipment,
-  type MagicPropertyDefinitionProvider,
-  type Monster,
-  type MonsterAction,
-  type MonsterActionIdentitySubject,
-  type MonsterBonusAction,
-  type MonsterLegendaryAction,
-  type MonsterReaction,
-  type MonsterReferencedSpell,
-  formatMonsterMultiattackResult,
-  formatOnceUntilNextTurnProse,
-  monsterAttackActionPartsToProse,
-  monsterAttackActionSentenceParts,
-  statBlockProseSpacing,
-  type MonsterActionKind,
-  type StatBlockProseDocument,
-} from '@rpg/contracts'
-
+} from '../stat-block/stat-block'
+import { findSpellCastingSource } from '../../../content/monster/spellcasting/spell-casting-source'
 import {
-  nextDistinctTitle,
-  presentActionReference,
-} from '../actions/references/monster-action-reference-presentation'
+  formatMonsterActionReference,
+  formatMonsterMultiattackResult,
+} from './format-monster-multiattack'
+import {
+  formatMonsterAttackAction,
+  monsterAttackActionSentenceParts,
+} from './format-monster-attack-action'
+import {
+  formatMonsterLeap,
+  formatMonsterTakeActions,
+  formatMonsterTeleport,
+} from './format-monster-bonus-action'
+import { formatMonsterParryResponse } from './format-monster-parry'
+import { formatMonsterSaveAction } from './format-monster-save-action'
+import { formatMonsterShapeShift } from '../forms/format-monster-shape-shift'
+import {
+  formatMonsterSpellEntry,
+  formatOnceUntilNextTurnSentence,
+  formatOnceUntilNextTurnProse,
+} from './spell-entry-presentation'
+import { isMonsterActionAttackKind } from '../../../content/monster/action/schemas/attack-roll-kinds'
+import { monsterActionSectionRows } from '../../../content/monster/sections/action-section-access'
+import { monsterHasFormRestrictions } from '../forms/form-availability'
+import { monsterReferencedActionIds } from '../../../content/monster/action/references/action-references'
+import { monsterRichTextIsEmpty } from '../../../content/monster/action/refinements/save-refinements'
+import {
+  resolveMonsterActionIdentity,
+  type MonsterActionIdentitySubject,
+} from '../action/resolve-monster-action-identity'
+import { type Equipment } from '../../../content/equipment/body'
+import { type MagicPropertyDefinitionProvider } from '../../../content/equipment/instance/magic-property'
+import { type Monster } from '../../../content/monster/body'
+import { type MonsterAction } from '../../../content/monster/action/schemas/actions-schema'
+import { type MonsterBonusAction } from '../../../content/monster/action/schemas/bonus-schema'
+import { type MonsterLegendaryAction } from '../../../content/monster/action/schemas/legendary-schema'
+import { type MonsterReaction } from '../../../content/monster/action/schemas/reaction-schema'
+import { type MonsterReferencedSpell } from '../action/reaction-trigger'
+import { monsterAttackActionPartsToProse } from './stat-block-prose'
+import { statBlockProseSpacing, type StatBlockProseDocument } from '../../prose/stat-block-prose'
+import { type MonsterActionKind } from '../../../vocab/monster-action-kind'
+
+import { nextDistinctTitle, presentActionReference } from './monster-action-reference-presentation'
 
 export const MONSTER_UNRESOLVED_CATALOG_REFERENCE = 'Unresolved reference'
 
 export type MonsterCatalogLoadState = 'pending' | 'ready' | 'error'
 
-export type MonsterActionRulesFacing = {
+type ActionFacingBody = {
   id: string
   identityName: string
   heading: string
@@ -60,6 +71,10 @@ export type MonsterActionRulesFacing = {
   descriptionHtml?: string
   /** Mechanical rules text with typed colon lead-ins — preferred over plain `descriptionHtml`. */
   rulesProse?: StatBlockProseDocument
+}
+
+export type MonsterActionRulesFacing = ActionFacingBody & {
+  document: FacingDocument
 }
 
 export type SpellDisplayContext = {
@@ -306,7 +321,7 @@ function mapSpellActionFacing(
   derived: ActionFacingStats | null | undefined,
   spells: SpellDisplayContext,
   identityName: string,
-): MonsterActionRulesFacing {
+): ActionFacingBody {
   const proficiencyBonus =
     CHALLENGE_RATING_MECHANICS[spells.monster.challengeRating]?.proficiencyBonus
   const lines =
@@ -346,7 +361,7 @@ function mapSaveActionFacing(
   derived: ActionFacingStats | null | undefined,
   spells: SpellDisplayContext,
   identityName: string,
-): MonsterActionRulesFacing {
+): ActionFacingBody {
   const { rulesProse, fallbackBody } = formatSaveActionContent(
     spells.monster,
     action,
@@ -379,7 +394,7 @@ function mapActionReferenceFacing(
   action: Extract<MonsterLegendaryAction | MonsterReaction, { kind: 'action-reference' }>,
   name: string,
   spells: SpellDisplayContext,
-): MonsterActionRulesFacing {
+): ActionFacingBody {
   const generated = formatMonsterActionReference({
     monsterName: spells.monsterName,
     action,
@@ -403,7 +418,7 @@ function mapMultiattackActionFacing(
   _derived: ActionFacingStats | null | undefined,
   catalogState: MonsterCatalogLoadState,
   spells: SpellDisplayContext,
-): MonsterActionRulesFacing {
+): ActionFacingBody {
   const body = formatMultiattackActionBody(
     spells.monster,
     action,
@@ -492,7 +507,7 @@ function mapGeneratedBonusActionFacing(
   action: Extract<MonsterBonusAction, { kind: 'leap' | 'teleport' | 'take-actions' }>,
   name: string,
   monsterName: string,
-): MonsterActionRulesFacing {
+): ActionFacingBody {
   const body =
     action.kind === 'leap'
       ? formatMonsterLeap({
@@ -526,7 +541,7 @@ function mapSpecialActionFacing(
   name: string,
   _derived: ActionFacingStats | null | undefined,
   spells: SpellDisplayContext,
-): MonsterActionRulesFacing {
+): ActionFacingBody {
   const supplemental =
     action.description && !monsterRichTextIsEmpty(action.description)
       ? action.description
@@ -543,7 +558,7 @@ function mapParryActionFacing(
   action: Extract<MonsterReaction, { kind: 'parry' }>,
   name: string,
   spells: SpellDisplayContext,
-): MonsterActionRulesFacing {
+): ActionFacingBody {
   const response = formatMonsterParryResponse({
     monsterName: spells.monsterName,
     acBonus: action.acBonus,
@@ -581,7 +596,7 @@ function mapAttackActionFacing(
   derived: ActionFacingStats | null | undefined,
   catalogState: MonsterCatalogLoadState,
   spells: SpellDisplayContext,
-): MonsterActionRulesFacing {
+): ActionFacingBody {
   const attackCatalogState = action.kind === 'weapon' ? catalogState : 'ready'
   const attack =
     derived || attackCatalogState !== 'ready'
@@ -614,7 +629,7 @@ function mapShapeShiftActionFacing(
   >,
   name: string,
   spells: SpellDisplayContext,
-): MonsterActionRulesFacing {
+): ActionFacingBody {
   const generated = spells.monster.forms
     ? formatMonsterShapeShift({
         monsterName: spells.monsterName,
@@ -646,7 +661,7 @@ function resolveActionFacingBody(
   derived: ActionFacingStats | null | undefined,
   catalogState: MonsterCatalogLoadState,
   spells: SpellDisplayContext,
-): MonsterActionRulesFacing {
+): ActionFacingBody {
   const kind = action.kind as MonsterActionKind
   switch (kind) {
     case 'spell':
@@ -727,6 +742,18 @@ function resolveActionFacingBody(
   }
 }
 
+function actionFacingBlocks(facing: ActionFacingBody): FacingBlock[] {
+  const blocks: FacingBlock[] = []
+  if (facing.rulesProse?.length) {
+    blocks.push({ kind: 'rules', document: facing.rulesProse })
+  } else if (facing.attackLine) {
+    blocks.push({ kind: 'rules', document: [[{ kind: 'text', value: facing.attackLine }]] })
+  }
+  const html = facing.descriptionHtml?.trim()
+  if (html) blocks.push({ kind: 'richText', html })
+  return blocks
+}
+
 export function resolveActionStatBlockRulesFacing(
   action: MonsterAction | MonsterBonusAction | MonsterReaction | MonsterLegendaryAction,
   section: DerivedMonsterAttackLine['section'],
@@ -756,7 +783,20 @@ export function resolveActionStatBlockRulesFacing(
     catalogState,
     spells,
   )
-  return { ...facing, identityName: identity.displayName, heading: qualifiedHeading }
+  const headingIdentity =
+    action.kind === 'action-reference' && baseHeading !== identity.displayName
+      ? resolveLabeledDefinitionDisplayName(baseHeading)
+      : identity.identity
+  return {
+    ...facing,
+    identityName: identity.displayName,
+    document: FacingDocument.create(
+      headingIdentity,
+      monsterEntryHeadingNotations(spells.monster, action),
+      actionFacingBlocks(facing),
+    ),
+    heading: qualifiedHeading,
+  }
 }
 
 export function resolveActionStatBlockRulesFacingList(

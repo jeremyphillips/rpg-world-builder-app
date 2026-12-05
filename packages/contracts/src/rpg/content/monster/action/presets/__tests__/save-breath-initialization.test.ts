@@ -4,7 +4,7 @@ import { resolvedDisplayNameName } from '../../../../../primitives/identity/reso
 import { savePresetPublishSchema } from '../action-preset-family-schemas'
 import { parsePublishConfigForRegistration } from '../../../../preset-family/strict-registration-parse'
 import { monsterActionSchema } from '../../../action'
-import { resolveActionDisplayName } from '../../../../naming/resolve-action-display-name'
+import { resolveActionDisplayName } from '../../../../../runtime/monster/action/resolve-action-display-name'
 import {
   BREATH_MECHANICAL_CLAUSE_MARKERS,
   BREATH_PRESET_SAVE_ABILITY,

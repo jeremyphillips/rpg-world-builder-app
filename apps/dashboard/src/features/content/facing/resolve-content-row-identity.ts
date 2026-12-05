@@ -4,8 +4,7 @@ import {
   grantGroupsSchema,
   isPrimarySpellcastingAction,
   mergeCreatureTraitTemplateConfig,
-  monsterActionAuthoring,
-  resolveActionDisplayName,
+  resolveMonsterActionIdentity,
   resolveAuthoredDisplayName,
   resolveAuthoredName,
   resolveAuthoredOverrideDisplayName,
@@ -14,6 +13,7 @@ import {
   resolveTraitDisplayName,
   subclassChoiceFeatureLabel,
   type ContentTrait,
+  presentActionReference,
 } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../lib/forms/registry/content-form-registry'
@@ -31,7 +31,6 @@ import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values
 import type { MonsterFormsDraft } from '../monsters/lib/creature-forms/monster-forms-form-values'
 import type { MonsterActionDraftRow } from '../monsters/lib/actions/draft/monster-action-presets'
 import { monsterActionRowDisplayTitles } from '../monsters/lib/actions/list/monster-action-row-display-titles'
-import { presentActionReference } from '../monsters/lib/actions/references/monster-action-reference-presentation'
 import type { MonsterActionSection } from '../monsters/lib/actions/references/monster-action-equipment-references'
 import type { ContentRowIdentityBinding, ContentRowIdentityKey } from './content-row-identity.types'
 
@@ -139,14 +138,17 @@ function monsterActionBinding(
   if (!row?.id || typeof row.kind !== 'string') {
     return { identity: resolveAuthoredDisplayName(undefined), editField: null }
   }
+  const resolved = resolveMonsterActionIdentity({
+    action: row,
+    equipment: env.values?.equipment,
+    equipmentCatalog: monsterEquipmentCatalog(env.ctx),
+    magicPropertyProvider: monsterMagicPropertyProvider(env.ctx),
+    equipmentCatalogStatus: env.ctx.equipmentCatalogStatus ?? 'pending',
+  })
   if (row.kind === 'spell' && isPrimarySpellcastingAction(row)) {
-    const name = row.name?.trim() || 'Spellcasting'
-    return {
-      identity: resolveAuthoredName(name),
-      editField: null,
-    }
+    return { identity: resolved.identity, editField: null }
   }
-  if (monsterActionAuthoring(row).name === 'authored') {
+  if (resolved.authority === 'authored') {
     const stored = row.name?.trim()
     if (row.kind === 'action-reference') {
       const presentation = presentActionReference({
@@ -170,21 +172,10 @@ function monsterActionBinding(
         allowInitialEditOnAdd: true,
       }
     }
-    return {
-      identity: stored ? resolveAuthoredName(stored) : resolveAuthoredDisplayName(undefined),
-      editField: 'name',
-      allowInitialEditOnAdd: true,
-    }
+    return { identity: resolved.identity, editField: 'name', allowInitialEditOnAdd: true }
   }
-  const identity = resolveActionDisplayName({
-    action: row,
-    equipment: env.values?.equipment,
-    equipmentCatalog: monsterEquipmentCatalog(env.ctx),
-    magicPropertyProvider: monsterMagicPropertyProvider(env.ctx),
-    equipmentCatalogStatus: env.ctx.equipmentCatalogStatus ?? 'pending',
-  })
   return {
-    identity,
+    identity: resolved.identity,
     editField: 'name',
     resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
     detachLabel: pilotFamilyDetachLabel(row),

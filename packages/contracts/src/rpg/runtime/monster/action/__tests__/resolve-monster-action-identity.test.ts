@@ -98,6 +98,17 @@ describe('resolveMonsterActionIdentity', () => {
     expect(custom.defaultName).toBe('Longsword')
   })
 
+  it('retains the structured identity of the primary Spellcasting profile', () => {
+    expect(
+      resolveMonsterActionIdentity({ action: { kind: 'spell', profile: 'primary' } }),
+    ).toMatchObject({
+      authority: 'derived',
+      sourceState: 'resolved',
+      identity: { name: 'Spellcasting' },
+      displayName: 'Spellcasting',
+    })
+  })
+
   it('requires an authored name only when the action has no deriving source', () => {
     expect(monsterActionAuthoring({ kind: 'attack' }).name).toBe('authored')
     expect(monsterActionAuthoring({ kind: 'natural-weapon' }).name).toBe('authored')

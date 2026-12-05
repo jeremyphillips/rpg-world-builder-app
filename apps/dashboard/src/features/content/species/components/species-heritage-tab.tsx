@@ -1,3 +1,4 @@
+import { createSpellCatalogContext } from '@rpg/contracts'
 import { useCallback, useMemo } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import {
@@ -10,6 +11,7 @@ import {
 } from '@rpg/ui'
 import { FormItems } from '@rpg/ui/form'
 
+import { useSpeciesTraitFacingHost } from '../../facing/use-species-trait-facing-host'
 import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail'
 import { DetailOverflowMenu } from '../../lib/detail/detail-overflow-menu'
 import { detailOverflowDeleteAction } from '../../lib/detail/detail-overflow-actions'
@@ -140,6 +142,15 @@ function HeritageEditor({ formCtx }: { formCtx: ContentFormCtx }) {
     [traitFields],
   )
   const editor = useMasterDetailArray(OPTIONS_FIELD_NAME, makeOptionDefaults)
+  const facing = useSpeciesTraitFacingHost({
+    fieldName: OPTIONS_FIELD_NAME,
+    selectedIndex: editor.selectedIndex,
+    hostId: 'heritage-options',
+    spellCatalog: createSpellCatalogContext({
+      status: formCtx.spellCatalogStatus ?? 'pending',
+      spellsById: formCtx.spellCatalogById,
+    }),
+  })
   const heritage = useWatch({ name: HERITAGE_FIELD_NAME }) as HeritageForm | undefined
   const resolveParentAccess = useCallback(
     () => resolveSpeciesParentCampaignAccess(pendingAccess),
@@ -174,6 +185,7 @@ function HeritageEditor({ formCtx }: { formCtx: ContentFormCtx }) {
         onRemove={handleRemoveHeritage}
       />
       <FormEmbeddedMasterDetailEditor
+        facing={facing}
         formCtx={formCtx}
         fieldName={OPTIONS_FIELD_NAME}
         itemFields={traitFields}

@@ -11,6 +11,7 @@ import {
   type FacingResolution,
   type Monster,
   type TraitFacingHost,
+  type SpellCatalogContext,
 } from '@rpg/contracts'
 
 import { adaptMonsterTraitDraftRow } from '../../adapters/monster-trait-draft.adapter'
@@ -24,8 +25,8 @@ import { monsterMovementDefinitionFromForm } from '../../../monsters/lib/statist
 import type { TraitRowForm } from '../../../species/lib/species-trait-form-schema'
 import { traitFromFormRow } from '../../../species/lib/species-trait-form-values'
 
-function speciesTraitFacingHost(): TraitFacingHost {
-  return { host: 'species' }
+function speciesTraitFacingHost(spellCatalog?: SpellCatalogContext): TraitFacingHost {
+  return { host: 'species', spellCatalog }
 }
 
 type MonsterTraitFacingSaveDcSlice = {
@@ -99,21 +100,24 @@ function resolveMonsterSaveTraitDraftFacing(input: {
   return resolveTraitFacing(trait, monsterTraitFacingHost(input))
 }
 
-export function resolveSpeciesTraitDraftFacing(row: TraitRowForm): FacingResolution {
+export function resolveSpeciesTraitDraftFacing(
+  row: TraitRowForm,
+  spellCatalog?: SpellCatalogContext,
+): FacingResolution {
   if (row.kind === 'custom' && !row.grantGroups?.some((group) => group.grants.length)) {
     return { status: 'inapplicable' }
   }
   if (row.kind === 'save') {
     try {
       const trait = traitFromFormRow({ ...row, id: row.id ?? 'preview', name: row.name ?? '' })
-      return resolveTraitPersistedFacing(trait, speciesTraitFacingHost())
+      return resolveTraitPersistedFacing(trait, speciesTraitFacingHost(spellCatalog))
     } catch {
       return { status: 'invalid', reason: { code: 'unresolvable-record' } }
     }
   }
   try {
     const trait = traitFromFormRow(row as never)
-    return resolveTraitPersistedFacing(trait, speciesTraitFacingHost())
+    return resolveTraitPersistedFacing(trait, speciesTraitFacingHost(spellCatalog))
   } catch {
     return { status: 'invalid', reason: { code: 'unresolvable-record' } }
   }

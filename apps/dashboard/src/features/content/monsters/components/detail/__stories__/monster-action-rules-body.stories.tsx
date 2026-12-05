@@ -3,14 +3,12 @@ import {
   monsterActionSectionRows,
   systemDefaultArmorClassRules,
   type MonsterLegendaryAction,
+  buildSpellDisplayContext,
+  resolveActionStatBlockRulesFacing,
 } from '@rpg/contracts'
 
 import { pickMonster, pickSkillProficiency } from '@/test/fixtures/pick'
 
-import {
-  buildSpellDisplayContext,
-  resolveActionStatBlockRulesFacing,
-} from '../../../lib/presentation/resolve-action-stat-block-rules-facing'
 import { tryDeriveMonsterStatBlock } from '../../../lib/read-model/monster-display'
 import { MonsterActionRulesBody } from '../monster-action-rules-body'
 

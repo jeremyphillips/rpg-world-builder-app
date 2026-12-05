@@ -1,12 +1,9 @@
+import { resolveActionDisplayName } from '../../../runtime/monster/action/resolve-action-display-name'
 import { describe, expect, it, vi } from 'vitest'
 import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
 import type { z } from 'zod'
 
-import {
-  listRegisteredDefinitions,
-  resolveActionDisplayName,
-  type MechanicalDefinitionNamespace,
-} from '../../naming'
+import { listRegisteredDefinitions, type MechanicalDefinitionNamespace } from '../../naming'
 import { getPresetFamily } from '../mechanical-definition-registry'
 
 type ZodObjectDefLike = {

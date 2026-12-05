@@ -5,6 +5,8 @@ import {
   monsterActionSectionRows,
   savingThrowResolutionDraftSchema,
   systemDefaultArmorClassRules,
+  buildSpellDisplayContext,
+  resolveActionStatBlockRulesFacing,
 } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
@@ -17,11 +19,6 @@ import type { MonsterFormValues } from '../../form/monster-form-values'
 import { normalizeMonsterFormValues } from '../../form/normalize-monster-form-values'
 
 import { resolveActionStatBlockRulesFacingForForm } from '../resolve-action-stat-block-rules-facing-for-form'
-
-import {
-  buildSpellDisplayContext,
-  resolveActionStatBlockRulesFacing,
-} from '../resolve-action-stat-block-rules-facing'
 
 function baseCtx(overrides: Partial<ContentFormCtx> = {}): ContentFormCtx {
   return {
@@ -271,7 +268,11 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
         ...request,
         values: { ...values, actions: [] },
       }),
-    ).toEqual({ status: 'unavailable', reason: { code: 'missing-action-reference' } })
+    ).toMatchObject({
+      status: 'unavailable',
+      reason: { code: 'missing-action-reference' },
+      document: { blocks: [{ kind: 'richText', html: description }] },
+    })
     const published = buildMonsterDetailViewModel({
       monster: { ...values, actions: [] } as unknown as Monster,
       creatureTypeLabel: 'Fiend',
@@ -650,6 +651,36 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
       }
     },
   )
+
+  it('uses the published derived reference heading in the draft panel', () => {
+    const source = {
+      id: 'source',
+      kind: 'custom',
+      name: 'Roar',
+      description: '<p>The creature roars.</p>',
+    } as const
+    const reaction = { id: 'reaction', kind: 'action-reference', actionIds: [source.id] } as const
+    const values = baseValues({
+      actions: [source],
+      reactions: [{ ...reaction, actionIds: [...reaction.actionIds] }],
+    })
+    const published = buildMonsterDetailViewModel({
+      monster: values as unknown as Monster,
+      creatureTypeLabel: 'Fiend',
+      equipmentById: new Map(),
+      catalogState: 'ready',
+    }).reactions[0]
+    const { resolution } = resolveFacingWithFacts({
+      domain: 'monsterAction',
+      source: 'draft',
+      values,
+      ctx: baseCtx(),
+      section: 'reactions',
+      actionId: reaction.id,
+    })
+    expect(published?.name).toBe('Use Roar')
+    expect(resolution).toMatchObject({ status: 'ready', document: { heading: published?.name } })
+  })
 
   it('preserves published reaction notes when the referenced action is missing', () => {
     const monster = pickMonster('hell-hound')

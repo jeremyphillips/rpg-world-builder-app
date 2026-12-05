@@ -1,13 +1,18 @@
-import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '@rpg/contracts'
-import { joinNaturalList } from '@rpg/contracts/primitives'
+import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '../action/resolve-monster-action-identity'
+import { joinNaturalList } from '../../../primitives/prose'
 
-import {
-  formatMonsterActionReferenceUsesSummary,
-  formatMonsterActionReferenceUseTitle,
-  MONSTER_ACTION_REFERENCE_CHOOSE_SOURCE,
-  MONSTER_ACTION_REFERENCE_SOURCE_UNAVAILABLE,
-  MONSTER_ACTION_REFERENCE_UNNAMED_TITLE,
-} from '../detail-fields/monster-action-mechanic-labels'
+const MONSTER_ACTION_REFERENCE_UNNAMED_TITLE = 'Use action'
+const MONSTER_ACTION_REFERENCE_CHOOSE_SOURCE = 'Choose a source action'
+const MONSTER_ACTION_REFERENCE_SOURCE_UNAVAILABLE = 'Source action unavailable'
+
+function formatMonsterActionReferenceUseTitle(names: string): string {
+  return `Use ${names}`
+}
+
+function formatMonsterActionReferenceUsesSummary(names: string): string {
+  return `Uses ${names}`
+}
+
 export type ActionReferenceSourceState = 'none' | 'resolved' | 'missing'
 
 export interface ActionReferencePresentation {

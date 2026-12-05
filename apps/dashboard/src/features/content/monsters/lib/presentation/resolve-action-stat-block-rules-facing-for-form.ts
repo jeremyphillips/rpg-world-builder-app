@@ -1,5 +1,7 @@
 import {
   availableBodyRows,
+  FacingDocument,
+  resolveAuthoredName,
   CHALLENGE_RATING_MECHANICS,
   MONSTER_ACTION_KINDS,
   resolveMonsterDraftAttackEntry,
@@ -22,6 +24,12 @@ import {
   type MonsterBonusAction,
   type MonsterLegendaryAction,
   type MonsterReaction,
+  actionReferenceHeadings,
+  buildSpellDisplayContext,
+  MONSTER_UNRESOLVED_CATALOG_REFERENCE,
+  resolveActionStatBlockRulesFacing,
+  type MonsterActionRulesFacing,
+  type SpellDisplayContext,
 } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
@@ -36,19 +44,10 @@ import {
 import type { MonsterFormValues } from '../form/monster-form-values'
 import { normalizeMonsterDraftForPreview } from '../form/normalize-monster-form-values'
 
-import {
-  actionReferenceHeadings,
-  buildSpellDisplayContext,
-  MONSTER_UNRESOLVED_CATALOG_REFERENCE,
-  resolveActionStatBlockRulesFacing,
-  type MonsterActionRulesFacing,
-  type SpellDisplayContext,
-} from './resolve-action-stat-block-rules-facing'
-
 type PublishedAction = MonsterAction | MonsterBonusAction | MonsterReaction | MonsterLegendaryAction
 
 export type MonsterActionRulesPreviewOutcome =
-  | { status: 'unavailable'; reason: FacingReason }
+  | { status: 'unavailable'; reason: FacingReason; document?: FacingDocument }
   | { status: 'incomplete'; reason: FacingReason }
   | { status: 'invalid'; reason: FacingReason }
   | { status: 'failed'; reason: FacingReason }
@@ -254,6 +253,20 @@ function formAttackDamageRollIsComplete(
   return parseAuthoringRoll(row.damage).outcome === 'complete'
 }
 
+function unavailableActionFacing(
+  action: PublishedAction,
+  reason: FacingReason,
+): Extract<MonsterActionRulesPreviewOutcome, { status: 'unavailable' }> {
+  const description = 'description' in action ? action.description?.trim() : undefined
+  if (!description || monsterRichTextIsEmpty(description)) return { status: 'unavailable', reason }
+  const document = FacingDocument.create(
+    resolveAuthoredName(action.name ?? ''),
+    [],
+    [{ kind: 'richText', html: description }],
+  )
+  return { status: 'unavailable', reason, document }
+}
+
 function facingHasRulesBody(facing: MonsterActionRulesFacing): boolean {
   if (facing.rulesProse && facing.rulesProse.length > 0) return true
   if (facing.attackLine && facing.attackLine !== MONSTER_UNRESOLVED_CATALOG_REFERENCE) {
@@ -298,7 +311,7 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
       return { status: 'incomplete', reason: { code: 'missing-spell-configuration' } }
     }
     const reason = selectedActionDependencyReason(action, normalized, input.ctx)
-    if (reason) return { status: 'unavailable', reason }
+    if (reason) return unavailableActionFacing(action, reason)
 
     const magicPropertyProvider = monsterMagicPropertyProvider(input.ctx)
     if (isMonsterActionAttackKind(action.kind)) {

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import snapshot from './export-surface.snapshot.json'
 import * as contentExports from './rpg/content/index'
 import * as rootExports from './index'
+import * as runtimeExports from './rpg/runtime/index'
 
 function exportNames(moduleExports: Record<string, unknown>): string[] {
   return Object.keys(moduleExports)
@@ -59,6 +60,8 @@ describe('@rpg/contracts export surface', () => {
       'isFixedAreaSaveFamily',
       'parsePublishConfigForRegistration',
       'registerMechanicalDefinition',
+      'resolveActionDisplayName',
+      'resolveActionNameAuthority',
       'registerSaveMechanicalDescriptor',
       'envelopeSaveTargetingBinding',
       'SaveTargetingBinding',
@@ -69,12 +72,31 @@ describe('@rpg/contracts export surface', () => {
 
     const resolve = createRequire(import.meta.url).resolve
     for (const prefix of ['@rpg/contracts/content', '@rpg/contracts/rpg/content']) {
+      expect(() => resolve(`${prefix}/naming/resolve-action-display-name`)).toThrow(
+        expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
+      )
       expect(() => resolve(`${prefix}/preset-family/define-family`)).toThrow(
         expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
       )
       expect(() =>
         resolve(`${prefix}/lib/resolution/envelope-save/save-targeting-binding`),
       ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
+    }
+  })
+
+  it('exposes action-facing semantics from runtime without exposing the private module', () => {
+    expect(rootExports.resolveActionStatBlockRulesFacing).toBe(
+      runtimeExports.resolveActionStatBlockRulesFacing,
+    )
+    expect(contentExports).not.toHaveProperty('resolveActionStatBlockRulesFacing')
+    const resolve = createRequire(import.meta.url).resolve
+    for (const prefix of ['@rpg/contracts/runtime', '@rpg/contracts/rpg/runtime']) {
+      expect(() =>
+        resolve(`${prefix}/monster/presentation/resolve-action-stat-block-rules-facing`),
+      ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
+      expect(() => resolve(`${prefix}/monster/action/resolve-action-display-name`)).toThrow(
+        expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
+      )
     }
   })
 

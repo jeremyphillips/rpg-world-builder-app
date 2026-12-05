@@ -27,11 +27,11 @@ Declared only in [`monster-action-acquisition.ts`](../src/features/content/monst
 
 ## Facing vs authoring exhaustiveness
 
-| Layer                       | Exhaustiveness                                                                                                                                                                           |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stat-block / preview facing | Exhaustive `switch` on `MonsterActionKind` in [`resolve-action-stat-block-rules-facing.ts`](../src/features/content/monsters/lib/presentation/resolve-action-stat-block-rules-facing.ts) |
-| Authoring detail fields     | Per-kind branches in [`section-composers.tsx`](../src/features/content/monsters/lib/actions/detail-fields/section-composers.tsx) — manual when adding kinds                              |
-| Draft acquisition           | No silent `special` fallback on unknown choice or preset (throws)                                                                                                                        |
+| Layer                       | Exhaustiveness                                                                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stat-block / preview facing | Exhaustive `switch` on `MonsterActionKind` in [`resolve-action-stat-block-rules-facing.ts`](../../../packages/contracts/src/rpg/runtime/monster/presentation/resolve-action-stat-block-rules-facing.ts) |
+| Authoring detail fields     | Per-kind branches in [`section-composers.tsx`](../src/features/content/monsters/lib/actions/detail-fields/section-composers.tsx) — manual when adding kinds                                             |
+| Draft acquisition           | No silent `special` fallback on unknown choice or preset (throws)                                                                                                                                       |
 
 ## Schema vs acquisition policy (placement)
 

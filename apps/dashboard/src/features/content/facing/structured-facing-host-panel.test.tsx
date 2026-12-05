@@ -1,5 +1,6 @@
 import {
   reincarnateSpeciesTableFixture,
+  createSpellCatalogContext,
   DEFAULT_SYSTEM_RULESET_ID,
   systemDefaultArmorClassRules,
   FacingDocument,
@@ -9,6 +10,8 @@ import {
 import { render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
+
+import { pickMonster } from '@/test/fixtures/pick'
 
 import { srdSpellcastingProgressionFixture } from '../classes/lib/fixtures/spellcasting-progression-fixture'
 import type { facingBlockRenderers } from './facing-block-renderers'
@@ -120,6 +123,82 @@ describe('structured preview guidance', () => {
     expect(screen.getAllByRole('status')).toHaveLength(1)
     expect(announcement).toHaveTextContent(facingReasonMessage({ code: 'unexpected' }))
     expect(screen.queryByText(internalMessage)).not.toBeInTheDocument()
+  })
+
+  it('renders authored reaction notes and guidance after deleting its source action', () => {
+    render(
+      <StructuredFacingHostPanel
+        facing={{
+          domain: 'monsterAction',
+          source: 'draft',
+          values: {
+            ...pickMonster('hell-hound'),
+            actions: [],
+            reactions: [
+              {
+                id: 'react',
+                kind: 'action-reference',
+                name: 'Retaliate',
+                actionIds: ['removed-action'],
+                description: '<p>Authored reaction notes.</p>',
+              },
+            ],
+          } as never,
+          ctx: {
+            rulesetId: DEFAULT_SYSTEM_RULESET_ID,
+            armorClassRules: systemDefaultArmorClassRules(),
+            equipmentCatalogStatus: 'ready',
+            spellCatalogStatus: 'ready',
+          },
+          actionId: 'react',
+          section: 'reactions',
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Authored reaction notes.')).toBeInTheDocument()
+    expect(
+      screen.getByText(facingReasonMessage({ code: 'missing-action-reference' })),
+    ).toBeInTheDocument()
+  })
+
+  it('renders selected heritage grant rules with catalog guidance', () => {
+    render(
+      <StructuredFacingHostPanel
+        facing={{
+          domain: 'trait',
+          source: 'draft',
+          hostId: 'heritage-options',
+          spellCatalog: createSpellCatalogContext({ status: 'ready' }),
+          row: {
+            id: 'heritage-option',
+            kind: 'custom',
+            name: 'Heritage Option',
+            overrideDisplay: false,
+            available: true,
+            description: '<p>Authored heritage notes.</p>',
+            grantGroups: [
+              {
+                grants: [
+                  {
+                    id: 'spell',
+                    kind: 'spells',
+                    spellIds: ['removed'],
+                    ability: 'wis',
+                    availability: 'always_prepared',
+                  },
+                  { id: 'languages', kind: 'languages', languageIds: ['common', 'elvish'] },
+                ],
+              },
+            ],
+          },
+        }}
+      />,
+    )
+
+    expect(screen.getByText(/spell reference unavailable/i)).toBeInTheDocument()
+    expect(screen.getByText(/Common.*Elvish/i)).toBeInTheDocument()
+    expect(screen.getByText('Authored heritage notes.')).toBeInTheDocument()
   })
 
   it('keeps authored draft prose visible alongside incomplete guidance', () => {

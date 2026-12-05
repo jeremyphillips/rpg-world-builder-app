@@ -1,5 +1,5 @@
-import { formatMonsterClassification } from '@rpg/contracts'
 import {
+  formatMonsterClassification,
   applyMonsterEntryHeadingQualifiers,
   ABILITY_IDS,
   abilityModifier,
@@ -53,6 +53,12 @@ import {
   type StatBlockProse,
   type StatBlockProseDocument,
   type StatBlockProseSegment,
+  buildSpellDisplayContext,
+  MONSTER_UNRESOLVED_CATALOG_REFERENCE,
+  resolveActionStatBlockRulesFacing,
+  resolveActionStatBlockRulesFacingList,
+  actionReferenceHeadings,
+  type MonsterCatalogLoadState,
 } from '@rpg/contracts'
 
 import {
@@ -63,14 +69,6 @@ import {
 
 import type { ContentStatRowData } from '../../../lib/detail/metadata/content-stat-rows'
 
-import {
-  buildSpellDisplayContext,
-  MONSTER_UNRESOLVED_CATALOG_REFERENCE,
-  resolveActionStatBlockRulesFacing,
-  resolveActionStatBlockRulesFacingList,
-  actionReferenceHeadings,
-  type MonsterCatalogLoadState,
-} from '../presentation/resolve-action-stat-block-rules-facing'
 import {
   monsterTraitFacingHost,
   monsterTraitFacingValuesFromMonster,
@@ -605,7 +603,6 @@ function mapNamedMonsterTrait(
 function mapMonsterTrait(
   trait: Monster['traits'][number],
   monster: Monster,
-  _derived: DerivedMonsterStatBlock | null | undefined,
 ): MonsterTraitItemViewModel {
   const record = traitRecord(trait)
   const mapped =
@@ -694,7 +691,7 @@ export function buildMonsterDetailViewModel({
           const available = (trait as { available?: boolean }).available
           return available !== false
         })
-        .map((trait) => mapMonsterTrait(trait, monster, derived)),
+        .map((trait) => mapMonsterTrait(trait, monster)),
       ...formsTrait(monster),
     ],
     actions: mapActionItems(

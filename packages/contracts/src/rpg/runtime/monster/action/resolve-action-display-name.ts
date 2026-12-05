@@ -1,24 +1,21 @@
-import { isWeaponEquipment, type Equipment } from '../equipment/body'
-import type { EquipmentInstance } from '../equipment/instance/instance'
-import type { MagicPropertyDefinitionProvider } from '../equipment/instance/magic-property'
-import { resolveEquipmentInstanceSummary } from '../equipment/instance/resolve-equipment-instance-summary'
-import {
-  monsterActionAuthoring,
-  type MonsterActionNameAuthority,
-} from '../monster/action/authoring/action-authoring'
-import { isPrimarySpellcastingAction } from '../monster/spellcasting/spell-casting-source'
+import { isWeaponEquipment, type Equipment } from '../../../content/equipment/body'
+import type { EquipmentInstance } from '../../../content/equipment/instance/instance'
+import type { MagicPropertyDefinitionProvider } from '../../../content/equipment/instance/magic-property'
+import { resolveEquipmentInstanceSummary } from '../../../content/equipment/instance/resolve-equipment-instance-summary'
+import { monsterActionAuthoring } from '../../../content/monster/action/authoring/action-authoring'
+import { isPrimarySpellcastingAction } from '../../../content/monster/spellcasting/spell-casting-source'
 import {
   resolvedDisplayName,
   resolvedDisplayNameDefaultName,
   resolvedDisplayNameName,
   type ResolvedDisplayName,
   UNRESOLVED_REFERENCE_LABEL,
-} from '../../primitives/identity/resolved-display-name'
+} from '../../../primitives/identity/resolved-display-name'
 import {
   resolveAuthoredDisplayName,
   resolveReferenceDisplayName,
   resolveRegisteredDefinitionDisplayName,
-} from './resolve-definition-display-name'
+} from '../../../content/naming/resolve-definition-display-name'
 
 export type ActionDisplayNameSubject = {
   kind: string
@@ -95,12 +92,6 @@ function derivedMechanicalDisplay(
     )
   }
   return undefined
-}
-
-export function resolveActionNameAuthority(
-  action: ActionDisplayNameSubject,
-): MonsterActionNameAuthority {
-  return monsterActionAuthoring(action).name
 }
 
 export function resolveActionDisplayName(

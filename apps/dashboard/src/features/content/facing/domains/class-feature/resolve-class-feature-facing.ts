@@ -25,7 +25,10 @@ export function resolveClassFeatureDraftFacing(
 ): FacingResolution {
   switch (row.kind) {
     case 'custom':
-      return resolveCustomClassFeatureFacing(row as unknown as FeatureRowForm & { kind: 'custom' })
+      return resolveCustomClassFeatureFacing(
+        row as unknown as FeatureRowForm & { kind: 'custom' },
+        host.spellsById,
+      )
     case 'asi':
       return resolveAsiClassFeatureFacing(row as never)
     case 'spellcasting':
@@ -44,7 +47,7 @@ export function resolveClassFeaturePersistedFacing(
 ): FacingResolution {
   switch (feature.kind) {
     case 'custom':
-      return resolvePersistedCustomClassFeatureFacing(feature)
+      return resolvePersistedCustomClassFeatureFacing(feature, host.spellsById)
     case 'asi':
       return resolvePersistedAsiClassFeatureFacing(feature)
     case 'spellcasting':

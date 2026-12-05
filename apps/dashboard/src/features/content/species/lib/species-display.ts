@@ -136,8 +136,11 @@ function buildSpeciesStatRows(
   return rows
 }
 
-function facingTitleAndBody(trait: SpeciesBodyTrait): { title: string; bodyHtml?: string } {
-  const facing = resolveTraitFacing(trait, { host: 'species' })
+function facingTitleAndBody(
+  trait: SpeciesBodyTrait,
+  spellCatalog?: SpeciesDisplayVocabulary['spellCatalog'],
+): { title: string; bodyHtml?: string } {
+  const facing = resolveTraitFacing(trait, { host: 'species', spellCatalog })
   if (facing.status === 'ready') {
     const bodyHtml = renderTraitFacingBlocksHtml(facing.document.blocks)
     return { title: facing.document.heading, bodyHtml }
@@ -145,8 +148,11 @@ function facingTitleAndBody(trait: SpeciesBodyTrait): { title: string; bodyHtml?
   return { title: trait.kind === 'custom' || trait.kind === 'save' ? trait.name : trait.id }
 }
 
-function mapTraitToDetailItem(trait: SpeciesBodyTrait): SpeciesDetailItem {
-  const { title, bodyHtml } = facingTitleAndBody(trait)
+function mapTraitToDetailItem(
+  trait: SpeciesBodyTrait,
+  spellCatalog: SpeciesDisplayVocabulary['spellCatalog'],
+): SpeciesDetailItem {
+  const { title, bodyHtml } = facingTitleAndBody(trait, spellCatalog)
   return {
     id: trait.id,
     title,
@@ -158,7 +164,7 @@ function mapHeritageOptionToDetailItem(
   trait: SpeciesBodyTrait,
   vocabulary: SpeciesDisplayVocabulary,
 ): SpeciesDetailItem {
-  const { title, bodyHtml } = facingTitleAndBody(trait)
+  const { title, bodyHtml } = facingTitleAndBody(trait, vocabulary.spellCatalog)
   const summaryModel = buildGrantSummaryModel(
     trait.kind === 'grant' || trait.kind === 'custom' ? trait.grantGroups : undefined,
     vocabulary,
@@ -169,7 +175,7 @@ function mapHeritageOptionToDetailItem(
   const groupedSummary = formatGrantSummaryByLevel(summaryModel, { includeTypeSuffix: true })
 
   if (groupedSummary.length === 0) {
-    return mapTraitToDetailItem(trait)
+    return { id: trait.id, title, bodyHtml }
   }
 
   return {
@@ -205,7 +211,7 @@ export function buildSpeciesDetailViewModel(
     sections.push({
       id: 'traits',
       title: SPECIES_SECTION_LABELS.traits,
-      items: visibleTraits.map(mapTraitToDetailItem),
+      items: visibleTraits.map((trait) => mapTraitToDetailItem(trait, vocabulary.spellCatalog)),
     })
   }
 

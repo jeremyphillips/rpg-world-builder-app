@@ -97,6 +97,14 @@ selection and copies the owner’s defaults into each draft. The
 checks family and variant identity against the accepted action kind before
 admitting a preset.
 
+### Action identity and facing
+
+The [monster action identity resolver](../src/rpg/runtime/monster/action/resolve-monster-action-identity.ts)
+supplies the structured name and source state to the editor and stat block.
+The [action-facing resolver](../src/rpg/runtime/monster/presentation/resolve-action-stat-block-rules-facing.ts)
+uses those facts to build the heading and rules document for published detail
+and draft preview. The dashboard supplies form values and catalog readiness.
+
 ### Save draft normalization
 
 [Save draft normalization](../src/rpg/content/lib/resolution/envelope-save/normalize-save-resolution.ts)

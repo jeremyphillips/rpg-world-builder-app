@@ -6,12 +6,6 @@ export {
   publishAllowsIdentity,
 } from './resolve-definition-display-name'
 export {
-  resolveActionDisplayName,
-  resolveActionNameAuthority,
-  type ActionDisplayNameSubject,
-  type ResolveActionDisplayNameInput,
-} from './resolve-action-display-name'
-export {
   resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,
   type TraitAssignmentDisplayInput,

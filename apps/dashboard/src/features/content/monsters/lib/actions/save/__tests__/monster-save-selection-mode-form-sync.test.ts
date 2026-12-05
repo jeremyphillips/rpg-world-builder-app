@@ -91,4 +91,37 @@ describe('buildMonsterSaveSelectionModeValueSyncs', () => {
     })
     expect(resolution.target).toBe(target)
   })
+  it('clears only the relocated legendary Save branch and preserves block metadata', () => {
+    const sync = buildMonsterSaveSelectionModeValueSyncs().find(
+      (entry) => entry.dependsOn[0] === 'legendaryActions',
+    )!
+    const custom = { id: 'custom', kind: 'custom', description: 'Independent action.' }
+    const save = {
+      id: 'save',
+      kind: 'save',
+      resolution: { selectionMode: 'self', target: { kind: 'creature' } },
+    }
+    const uses = { normal: 3 }
+    const result = sync.apply({ legendaryActions: { uses, actions: [custom, save] } }, [
+      'legendaryActions',
+    ])
+    expect(result).toEqual({
+      patch: {
+        legendaryActions: {
+          uses,
+          actions: [
+            custom,
+            {
+              ...save,
+              resolution: { selectionMode: 'self' },
+            },
+          ],
+        },
+      },
+      clearPaths: [
+        'legendaryActions.actions.1.resolution.target',
+        'legendaryActions.actions.1.resolution.origin',
+      ],
+    })
+  })
 })

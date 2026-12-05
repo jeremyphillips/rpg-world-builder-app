@@ -64,10 +64,13 @@ type TraitBody = {
   supplementalHtml?: string
 }
 
-function resolveCustomTraitBody(trait: CustomContentTrait): TraitBody {
+function resolveCustomTraitBody(trait: CustomContentTrait, host: TraitFacingHost): TraitBody {
   return {
     supplementalHtml: normalizeSupplemental(trait.description),
-    grantProse: resolveGrantRulesProse(trait.grantGroups ?? []),
+    grantProse: resolveGrantRulesProse(
+      trait.grantGroups ?? [],
+      host.host === 'species' ? host.spellCatalog : undefined,
+    ),
   }
 }
 
@@ -92,7 +95,14 @@ function resolveGrantTraitBody(trait: GrantContentTrait, voice: TraitRulesVoice)
     const rulesProse = `${traitSubjectCap(voice)} ${traitHasForVoice(voice)} ${getSenseSentenceForm(grant.type)} with a range of ${grant.range} feet.`
     return { rulesProse, supplementalHtml: details }
   }
-  return { supplementalHtml: details, grantProse: resolveGrantRulesProse(trait.grantGroups) }
+  return {
+    supplementalHtml: details,
+    grantProse: resolveGrantRulesProse(
+      trait.grantGroups,
+      undefined,
+      voice.agreement === 'player' ? 'player' : 'character',
+    ),
+  }
 }
 
 function resolveTemplateTraitBody(
@@ -142,7 +152,7 @@ export function resolveTraitFacing(trait: ContentTrait, host: TraitFacingHost): 
   switch (trait.kind) {
     case 'custom': {
       const identity = resolveTraitDisplayName(trait)
-      const blocks = facingBlocksFromBody(resolveCustomTraitBody(trait))
+      const blocks = facingBlocksFromBody(resolveCustomTraitBody(trait, host))
       if (blocks.length === 0) {
         return { status: 'ready', document: FacingDocument.create(identity, [], []) }
       }

@@ -53,7 +53,7 @@ describe('monster-display', () => {
       catalogState: 'pending',
       derived: null,
     })
-    expect(viewModel.traits[0]?.descriptionHtml).toContain('Tiny <bat>')
+    expect(viewModel.traits[0]?.descriptionHtml).toContain('Tiny &lt;bat&gt;')
   })
 
   it('formats hell hound header rows and hover on the speed phrase', () => {

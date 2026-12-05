@@ -9,7 +9,7 @@ import {
   resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,
 } from '../../../naming/resolve-trait-display-name'
-import { resolveActionDisplayName } from '../../../naming/resolve-action-display-name'
+import { resolveActionDisplayName } from '../../../../runtime/monster/action/resolve-action-display-name'
 
 describe('trait and preset identity validation', () => {
   it('rejects unknown template preset identity on publish', () => {

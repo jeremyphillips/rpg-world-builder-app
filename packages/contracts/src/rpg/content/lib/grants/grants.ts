@@ -88,8 +88,10 @@ export type LanguageChoiceGrant = z.infer<typeof languageChoiceGrantSchema>
 export function formatLanguageGrantSentence(
   languageIds: readonly string[],
   resolveLabel: (id: string) => string = (id) => getLanguageSentenceForm(id),
+  voice: 'character' | 'player' = 'character',
 ): string {
-  return `Character knows ${joinNaturalList(languageIds.map(resolveLabel))}.`
+  const prefix = voice === 'player' ? 'You know' : 'Character knows'
+  return `${prefix} ${joinNaturalList(languageIds.map(resolveLabel))}.`
 }
 
 function formatCompactVocabularyGrant(
@@ -210,9 +212,11 @@ export function formatDamageTypeGrantCompact(
 export function formatResistanceGrantSentence(
   damageTypes: readonly string[],
   resolveLabel?: (id: string) => string | undefined,
+  voice: 'character' | 'player' = 'character',
 ): string {
   const choices = formatDamageTypeGrantChoices(damageTypes, resolveLabel)
-  return choices === undefined ? '' : `Character gains Resistance to ${choices}.`
+  const prefix = voice === 'player' ? 'You have' : 'Character gains'
+  return choices === undefined ? '' : `${prefix} Resistance to ${choices}.`
 }
 
 /** Compact summary label: "Acid resistance", "Fire and Cold resistance", etc. */

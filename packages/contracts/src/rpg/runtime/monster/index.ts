@@ -16,7 +16,14 @@ export { formatStatBlockDamageComponent } from '../creature/stat-block-text/form
 export * from './stat-block/stat-block'
 export * from './action/resolve-monster-action-attack-profile'
 export * from './action/resolve-monster-action-identity'
-export * from './presentation/format-monster-entry-heading'
+export {
+  applyMonsterEntryHeadingQualifiers,
+  formatMonsterEntryHeading,
+  formatMonsterMissingFormLabel,
+  MONSTER_UNTITLED_FORM_LABEL,
+  type ResolvedMonsterEntryHeading,
+  type ResolveMonsterEntryHeadingInput,
+} from './presentation/format-monster-entry-heading'
 export * from './action/monster-action-supplemental-prose'
 export * from './action/reaction-trigger'
 export * from './presentation/spell-entry-presentation'
@@ -25,3 +32,15 @@ export * from './challenge/challenge-metadata'
 export * from './challenge/format-cr-stat-row'
 export * from './action/build-monster-authoring-save-dc-context'
 export * from './forms/form-differences'
+
+export {
+  actionReferenceHeadings,
+  buildSpellDisplayContext,
+  MONSTER_UNRESOLVED_CATALOG_REFERENCE,
+  resolveActionStatBlockRulesFacing,
+  resolveActionStatBlockRulesFacingList,
+  type MonsterActionRulesFacing,
+  type MonsterCatalogLoadState,
+  type SpellDisplayContext,
+} from './presentation/resolve-action-stat-block-rules-facing'
+export { presentActionReference } from './presentation/monster-action-reference-presentation'
