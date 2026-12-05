@@ -55,9 +55,10 @@ Entry surfaces and finalize routing → [character-acquisition.md](./character-a
 
 ### Session orchestrator (sole draft writer)
 
-Editable draft state lives in a scoped Zustand store (`session/character-builder-store.ts`,
-keyed by `resolveCharacterBuilderDraftKey`). Only **`useBuilderSession`**
-(`session/use-builder-session.ts`) calls `commitDraft` and `clearDraft` on that store.
+Editable draft state lives in a scoped Zustand store
+(`store/character-builder-store.ts`, keyed by `resolveCharacterBuilderDraftKey`).
+Only **`useBuilderSession`** (`session/use-builder-session.ts`) calls `commitDraft`
+and `clearDraft` on that store.
 
 - **`decideBuilderSession`** — pure phase machine: hydrate, restore prompt, editing,
   submitting, submit failure.

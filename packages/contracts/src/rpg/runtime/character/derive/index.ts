@@ -9,7 +9,7 @@ import type { Ability } from '../../../vocab/ability'
 //   - Never mutate inputs; always return a new value.
 //   - Keep each function to a single formula so cyclomatic stays at 1.
 //
-// buildCharacterPreview composes deriveCharacterProfile via preview-adapter.ts.
+// buildCharacterPreviewFromResolution composes deriveCharacterProfile from resolution loadout.
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
