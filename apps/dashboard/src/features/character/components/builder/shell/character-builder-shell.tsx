@@ -47,6 +47,7 @@ import {
   resolveBuilderDraftValidationIssues,
   validateBuilderFinalSubmit,
 } from '../../../lib/builder/validate-builder-step'
+import { resolveBuilderGraphChangeFeedbackAlert } from '../../../lib/builder/resolve-builder-graph-change-feedback.lib'
 import { resolveBuilderValidationAlertHeading } from '../../../lib/builder/resolve-builder-validation-alert-heading'
 import { CharacterBuilderDraftRestore } from './chrome/draft-restore'
 import { CharacterBuilderFormColumn } from './internal/form-column'
@@ -157,10 +158,17 @@ export function CharacterBuilderShell({
     proposal: graphProposal,
     resolution,
     actions: builderActions,
+    graphChangeFeedback,
     validationIssues,
     validationVisibleStepIds,
     validationAlertHeading: validationAlertHeadingKind,
   } = builderSession
+
+  const graphChangeFeedbackAlert = useMemo(
+    () =>
+      graphChangeFeedback ? resolveBuilderGraphChangeFeedbackAlert(graphChangeFeedback) : null,
+    [graphChangeFeedback],
+  )
 
   const validationAlertHeading = useMemo(
     () => resolveBuilderValidationAlertHeading(context, validationAlertHeadingKind),
@@ -358,6 +366,25 @@ export function CharacterBuilderShell({
           )}
           actions={
             <Button type="button" variant="ghost" size="sm" onClick={clearRejectedDraftRestore}>
+              Dismiss
+            </Button>
+          }
+          className="mb-4"
+        />
+      ) : null}
+
+      {graphChangeFeedbackAlert ? (
+        <Alert
+          variant="destructive"
+          title={graphChangeFeedbackAlert.title}
+          description={graphChangeFeedbackAlert.description}
+          actions={
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={builderActions.dismissGraphChangeFeedback}
+            >
               Dismiss
             </Button>
           }

@@ -6,6 +6,7 @@ import {
   type CharacterBuilderDraft,
   type CharacterNarrative,
   type ChoiceSet,
+  type ChoiceSetStatus,
 } from '@rpg/contracts'
 import { RichTextContent, Text } from '@rpg/ui'
 
@@ -153,29 +154,29 @@ export function CharacterBuilderPreviewAbilitiesBody({
 export function CharacterBuilderPreviewProficienciesBody({
   preview,
   catalogIndex,
-  draft,
   resolvedChoiceSets,
+  choiceSetStatuses,
   hasCharacterClass,
 }: {
   preview: CharacterBuildPreview
   catalogIndex: CharacterBuildCatalogIndex
-  draft: CharacterBuilderDraft
   resolvedChoiceSets: readonly ChoiceSet[]
+  choiceSetStatuses: readonly ChoiceSetStatus[]
   hasCharacterClass: boolean
 }) {
   const skillChoicesRemaining = sumProficiencyPreviewRemainingCount(
     resolvedChoiceSets,
-    draft,
+    choiceSetStatuses,
     'skillProficiency',
   )
   const languageChoicesRemaining = sumProficiencyPreviewRemainingCount(
     resolvedChoiceSets,
-    draft,
+    choiceSetStatuses,
     'language',
   )
   const toolChoicesRemaining = sumProficiencyPreviewRemainingCount(
     resolvedChoiceSets,
-    draft,
+    choiceSetStatuses,
     'toolProficiency',
   )
   const sectionHint = resolveProficienciesSectionHint({ hasCharacterClass })

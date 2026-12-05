@@ -80,6 +80,7 @@ export type BuilderSessionActions = {
   ) => EquipmentStepActionResult
   confirmGraphProposal: () => void
   dismissGraphProposal: () => void
+  dismissGraphChangeFeedback: () => void
   navigateToBuilderStep: (stepId: CharacterBuilderStepId) => void
   prepareCreateAttemptValidation: () => void
   reportSubmitBlockingValidationIssues: (issues: readonly CharacterBuildValidationIssue[]) => void
@@ -95,6 +96,7 @@ export type UseBuilderSessionResult = {
   phase: BuilderSession['phase']
   draft: CharacterBuilderDraft | null
   proposal: BuilderGraphProposal | null
+  graphChangeFeedback: BuilderSession['graphChangeFeedback']
   resolution: CharacterBuildResolution | null
   actions: BuilderSessionActions
   validationIssues: readonly CharacterBuildValidationIssue[]
@@ -294,10 +296,26 @@ export function useBuilderSession({
         if (result.kind === 'committed') {
           runEvent({ type: 'draft_edit', draft: result.draft })
           runEvent({ type: 'proposal', proposal: null })
+          runEvent({ type: 'graph_change_feedback', feedback: null })
           return
         }
         if (result.kind === 'proposal') {
           runEvent({ type: 'proposal', proposal: result.proposal })
+          runEvent({ type: 'graph_change_feedback', feedback: null })
+          return
+        }
+        if (result.kind === 'reconciliation_failed') {
+          runEvent({
+            type: 'graph_change_feedback',
+            feedback: { kind: 'reconciliation_failed' },
+          })
+          return
+        }
+        if (result.kind === 'resolution_unavailable') {
+          runEvent({
+            type: 'graph_change_feedback',
+            feedback: { kind: 'resolution_unavailable' },
+          })
         }
       },
       applyChoiceSelection: (choiceSetId, selection) => {
@@ -347,6 +365,9 @@ export function useBuilderSession({
       },
       dismissGraphProposal: () => {
         runEvent({ type: 'proposal', proposal: null })
+      },
+      dismissGraphChangeFeedback: () => {
+        runEvent({ type: 'graph_change_feedback', feedback: null })
       },
       navigateToBuilderStep: (stepId) => {
         if (!draft || !resolution) return
@@ -433,6 +454,7 @@ export function useBuilderSession({
     phase: session.phase,
     draft: activeDraft,
     proposal: session.proposal,
+    graphChangeFeedback: session.graphChangeFeedback,
     resolution: scopeKey ? resolution : null,
     actions,
     validationIssues,

@@ -3,9 +3,11 @@ import {
   DEFAULT_SYSTEM_RULESET_ID,
   defaultCampaignMechanicsPatch,
   indexCharacterBuildCatalog,
+  isCharacterBuildCatalogIndexed,
   resolveCharacterCreationPatch,
   type CampaignNpcBuildContext,
   type CampaignPcBuildContext,
+  type CharacterBuildCatalog,
   type CharacterBuildCatalogIndex,
   type EquipmentCatalogScope,
   type CharacterBuildContext,
@@ -136,6 +138,23 @@ export function createCampaignNpcBuilderContextFixture(
     permissions: { canCreateCharacter: true },
     ...overrides,
   }
+}
+
+/**
+ * Campaign PC context with a catalog that fails {@link isCharacterBuildCatalogIndexed}
+ * (simulates partial hydration before every collection is an array).
+ */
+export function createCampaignPcBuilderContextWithUnindexedCatalogFixture(
+  omitCollection: keyof CharacterBuildCatalog = 'classes',
+): CampaignPcBuildContext {
+  const base = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+  const { [omitCollection]: _omitted, ...catalogWithoutCollection } = base.catalog
+  void _omitted
+  const catalog = catalogWithoutCollection as CharacterBuildCatalog
+  if (isCharacterBuildCatalogIndexed(catalog)) {
+    throw new Error(`Expected unindexed catalog after omitting ${omitCollection}`)
+  }
+  return { ...base, catalog }
 }
 
 export function createCampaignPcBuilderContextFixture(

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
   resolutionChoiceSets,
+  resolutionChoiceSetStatuses,
   type CharacterBuildCatalogIndex,
   type CharacterBuilderDraft,
   type CharacterBuildPreview,
@@ -70,6 +71,10 @@ function CharacterBuilderPreviewRailBody({
   const [characterSheetPreviewOpen, setCharacterSheetPreviewOpen] = useState(false)
 
   const effectiveChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
+  const effectiveChoiceSetStatuses = useMemo(
+    () => resolutionChoiceSetStatuses(resolution),
+    [resolution],
+  )
 
   const projection = useMemo(
     () =>
@@ -119,6 +124,7 @@ function CharacterBuilderPreviewRailBody({
         draft={draft}
         catalogIndex={catalogIndex}
         resolvedChoiceSets={effectiveChoiceSets}
+        choiceSetStatuses={effectiveChoiceSetStatuses}
         openSectionId={projection.openSectionId}
         onOpenSectionChange={(value) =>
           setManualOpenSection({

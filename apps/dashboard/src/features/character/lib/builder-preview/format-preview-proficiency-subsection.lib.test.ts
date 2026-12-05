@@ -4,6 +4,8 @@ import {
   createEmptyCharacterBuilderDraft,
   formatProficiencyChoiceEmptyMessage,
   indexCharacterBuildCatalog,
+  resolutionChoiceSetStatuses,
+  resolveCharacterBuild,
 } from '@rpg/contracts'
 import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 
@@ -46,9 +48,10 @@ describe('formatPreviewProficiencySubsection', () => {
       },
     }
     const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
+    const resolution = resolveCharacterBuild(draft, context)
     const languageChoicesRemaining = sumProficiencyPreviewRemainingCount(
       resolvedChoiceSets,
-      draft,
+      resolutionChoiceSetStatuses(resolution),
       'language',
     )
 
@@ -70,9 +73,10 @@ describe('formatPreviewProficiencySubsection', () => {
       },
     }
     const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
+    const resolution = resolveCharacterBuild(draft, context)
     const skillChoicesRemaining = sumProficiencyPreviewRemainingCount(
       resolvedChoiceSets,
-      draft,
+      resolutionChoiceSetStatuses(resolution),
       'skillProficiency',
     )
 
@@ -100,11 +104,16 @@ describe('formatPreviewProficiencySubsection', () => {
       class: { classId: 'srd-cc-5.2.1:fighter', level: 1 as const },
     }
     const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
+    const resolution = resolveCharacterBuild(draft, context)
 
     expect(
       formatPreviewSkillsSubsection(
         preview,
-        sumProficiencyPreviewRemainingCount(resolvedChoiceSets, draft, 'skillProficiency'),
+        sumProficiencyPreviewRemainingCount(
+          resolvedChoiceSets,
+          resolutionChoiceSetStatuses(resolution),
+          'skillProficiency',
+        ),
       ).emptyHint,
     ).toBe(formatProficiencyChoiceEmptyMessage('skillProficiency'))
   })

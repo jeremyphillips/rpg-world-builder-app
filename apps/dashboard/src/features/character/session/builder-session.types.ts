@@ -20,6 +20,14 @@ export type BuilderSessionValidationState = {
   alertHeading: BuilderSessionValidationAlertHeading
 }
 
+export type BuilderSessionGraphChangeFeedbackKind =
+  | 'reconciliation_failed'
+  | 'resolution_unavailable'
+
+export type BuilderSessionGraphChangeFeedback = {
+  kind: BuilderSessionGraphChangeFeedbackKind
+}
+
 export type BuilderSessionPhase =
   | 'scope_pending'
   | 'hydrating'
@@ -33,6 +41,7 @@ export type BuilderSession = {
   phase: BuilderSessionPhase
   seed: CharacterBuilderDraft | null
   proposal: BuilderGraphProposal | null
+  graphChangeFeedback: BuilderSessionGraphChangeFeedback | null
   validation: BuilderSessionValidationState | null
   submitted: { scopeKey: string; draft: CharacterBuilderDraft } | null
   /** Strict-mode guard: hydration settled once per active scope key. */
@@ -70,6 +79,10 @@ export type BuilderSessionEvent =
   | { type: 'draft_edit'; draft: CharacterBuilderDraft }
   | { type: 'proposal'; proposal: BuilderGraphProposal | null }
   | {
+      type: 'graph_change_feedback'
+      feedback: BuilderSessionGraphChangeFeedback | null
+    }
+  | {
       type: 'validation'
       validation: BuilderSession['validation']
     }
@@ -82,6 +95,7 @@ export const INITIAL_BUILDER_SESSION: BuilderSession = {
   phase: 'scope_pending',
   seed: null,
   proposal: null,
+  graphChangeFeedback: null,
   validation: null,
   submitted: null,
   hydratedScopeKey: null,

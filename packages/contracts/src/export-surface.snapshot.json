@@ -1469,6 +1469,7 @@
     "characterBuilderDraftScopeSchema",
     "characterBuilderDraftScopesEqual",
     "characterBuilderDraftSpeciesSchema",
+    "characterBuilderGraphChangeMessages",
     "characterBuilderLevelMessages",
     "characterBuilderPreviewMessages",
     "characterBuilderProficiencyChoiceEmptyMessages",

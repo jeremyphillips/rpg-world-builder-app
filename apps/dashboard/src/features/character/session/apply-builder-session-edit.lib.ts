@@ -27,6 +27,8 @@ export const BUILDER_SESSION_STALE_EQUIPMENT_RESULT = {
 
 export type BuilderSessionGraphResult =
   | { kind: 'unchanged' }
+  | { kind: 'reconciliation_failed' }
+  | { kind: 'resolution_unavailable' }
   | { kind: 'committed'; draft: CharacterBuilderDraft }
   | { kind: 'proposal'; proposal: BuilderGraphProposal }
 
@@ -54,8 +56,11 @@ export function applyBuilderSessionGraphChange(
   touchCurrentStep = true,
 ): BuilderSessionGraphResult {
   const result = applyBuilderGraphChange(draft, context, change)
-  if (result.status === 'resolution_unavailable' || result.status === 'reconciliation_failed') {
-    return { kind: 'unchanged' }
+  if (result.status === 'resolution_unavailable') {
+    return { kind: 'resolution_unavailable' }
+  }
+  if (result.status === 'reconciliation_failed') {
+    return { kind: 'reconciliation_failed' }
   }
   if (result.status === 'proposal') {
     return { kind: 'proposal', proposal: result.proposal }

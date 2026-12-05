@@ -1,8 +1,7 @@
 import {
-  resolveChoiceSetStatuses,
   sumRequiredChoiceSetRemainingCountsForType,
-  type CharacterBuilderDraft,
   type ChoiceSet,
+  type ChoiceSetStatus,
   type ChoiceType,
 } from '@rpg/contracts'
 
@@ -22,9 +21,8 @@ export function isProficiencyPreviewChoiceType(
 
 export function sumProficiencyPreviewRemainingCount(
   choiceSets: readonly ChoiceSet[],
-  draft: CharacterBuilderDraft,
+  statuses: readonly ChoiceSetStatus[],
   choiceType: ProficiencyPreviewChoiceType,
 ): number {
-  const statuses = resolveChoiceSetStatuses(choiceSets, draft.choiceSelections)
   return sumRequiredChoiceSetRemainingCountsForType(choiceSets, statuses, choiceType)
 }

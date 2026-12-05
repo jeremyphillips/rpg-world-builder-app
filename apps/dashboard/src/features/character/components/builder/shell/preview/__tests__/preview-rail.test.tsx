@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { createEmptyCharacterBuilderDraft, resolutionChoiceSets } from '@rpg/contracts'
+import {
+  createEmptyCharacterBuilderDraft,
+  resolutionChoiceSets,
+  resolutionChoiceSetStatuses,
+} from '@rpg/contracts'
 import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 
 import {
@@ -70,6 +74,7 @@ describe('CharacterBuilderPreviewRail', () => {
       draft,
       catalogIndex,
       resolvedChoiceSets,
+      choiceSetStatuses: resolutionChoiceSetStatuses(resolution),
       openSectionId: projection.openSectionId,
       onOpenSectionChange: () => undefined,
     }

@@ -3,6 +3,7 @@ import type {
   CharacterBuildPreview,
   CharacterBuilderDraft,
   ChoiceSet,
+  ChoiceSetStatus,
 } from '@rpg/contracts'
 import { ActionIcon, PreviewRail, type PreviewRailLayout } from '@rpg/ui'
 import { ContentPreviewRailMedia } from '@/features/content'
@@ -35,6 +36,7 @@ export type CharacterBuilderPreviewRailViewProps = {
   draft: CharacterBuilderDraft
   catalogIndex: CharacterBuildCatalogIndex
   resolvedChoiceSets: readonly ChoiceSet[]
+  choiceSetStatuses: readonly ChoiceSetStatus[]
   openSectionId: string
   onOpenSectionChange: (value: string) => void
   onPreviewCharacterSheet?: () => void
@@ -47,6 +49,7 @@ function CharacterBuilderPreviewSectionBody({
   draft,
   catalogIndex,
   resolvedChoiceSets,
+  choiceSetStatuses,
 }: {
   sectionId: string
   projection: BuilderPreviewRailProjection
@@ -54,6 +57,7 @@ function CharacterBuilderPreviewSectionBody({
   draft: CharacterBuilderDraft
   catalogIndex: CharacterBuildCatalogIndex
   resolvedChoiceSets: readonly ChoiceSet[]
+  choiceSetStatuses: readonly ChoiceSetStatus[]
 }) {
   switch (sectionId) {
     case 'narrative':
@@ -67,8 +71,8 @@ function CharacterBuilderPreviewSectionBody({
         <CharacterBuilderPreviewProficienciesBody
           preview={preview}
           catalogIndex={catalogIndex}
-          draft={draft}
           resolvedChoiceSets={resolvedChoiceSets}
+          choiceSetStatuses={choiceSetStatuses}
           hasCharacterClass={projection.hasCharacterClass}
         />
       )
@@ -102,6 +106,7 @@ export function CharacterBuilderPreviewRailView({
   draft,
   catalogIndex,
   resolvedChoiceSets,
+  choiceSetStatuses,
   openSectionId,
   onOpenSectionChange,
   onPreviewCharacterSheet,
@@ -150,6 +155,7 @@ export function CharacterBuilderPreviewRailView({
                   draft={draft}
                   catalogIndex={catalogIndex}
                   resolvedChoiceSets={resolvedChoiceSets}
+                  choiceSetStatuses={choiceSetStatuses}
                 />
               ) : null}
             </PreviewRail.Section>

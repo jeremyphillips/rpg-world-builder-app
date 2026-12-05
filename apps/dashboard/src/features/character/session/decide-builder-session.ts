@@ -122,6 +122,9 @@ export function decideBuilderSession(
       }
       return withCommand({ ...session, proposal: event.proposal }, { type: 'none' })
     }
+    case 'graph_change_feedback': {
+      return withCommand({ ...session, graphChangeFeedback: event.feedback }, { type: 'none' })
+    }
     case 'validation': {
       return withCommand({ ...session, validation: event.validation }, { type: 'none' })
     }

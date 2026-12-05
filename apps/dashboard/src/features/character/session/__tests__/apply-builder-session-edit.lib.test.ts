@@ -9,11 +9,15 @@ import {
 
 import { populatedBuilderCatalog } from '@/test/fixtures/factories/additional/character-build-catalog'
 
-import { createCampaignPcBuilderContextFixture } from '../../lib/fixtures/character-builder-fixtures'
+import {
+  createCampaignPcBuilderContextFixture,
+  createCampaignPcBuilderContextWithUnindexedCatalogFixture,
+} from '../../lib/fixtures/character-builder-fixtures'
 import {
   applyBuilderSessionChoiceSelection,
   applyBuilderSessionEquipmentPatch,
   applyBuilderSessionFieldPatch,
+  applyBuilderSessionGraphChange,
 } from '../apply-builder-session-edit.lib'
 
 describe('applyBuilderSessionChoiceSelection', () => {
@@ -59,6 +63,23 @@ describe('applyBuilderSessionFieldPatch', () => {
     expect(next.identity.name).toBe('Test')
     expect(next.class).toEqual(draft.class)
     expect(next.choiceSelections).toEqual(draft.choiceSelections)
+  })
+})
+
+describe('applyBuilderSessionGraphChange', () => {
+  it('returns resolution_unavailable without committing when catalog resolution fails', () => {
+    const context = createCampaignPcBuilderContextWithUnindexedCatalogFixture('classes')
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: populatedBuilderCatalog.classes[0]!.id, level: 1 },
+    }
+
+    expect(
+      applyBuilderSessionGraphChange(draft, context, {
+        type: 'setClass',
+        classId: 'srd-cc-5.2.1:wizard',
+      }),
+    ).toEqual({ kind: 'resolution_unavailable' })
   })
 })
 

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { createEmptyCharacterBuilderDraft, type ChoiceSet } from '@rpg/contracts'
+import {
+  createEmptyCharacterBuilderDraft,
+  resolveChoiceSetStatuses,
+  type ChoiceSet,
+} from '@rpg/contracts'
 
 import { sumProficiencyPreviewRemainingCount } from './preview-proficiency-choice-status.lib'
 
@@ -33,31 +37,27 @@ describe('preview-proficiency-choice-status.lib', () => {
       max: 1,
       options: [{ id: 'elvish', label: 'Elvish' }],
     })
+    const choiceSets = [requiredSkill, optionalLanguage]
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       choiceSelections: { [requiredSkill.id]: ['a'] },
     }
+    const statuses = resolveChoiceSetStatuses(choiceSets, draft.choiceSelections)
 
-    expect(
-      sumProficiencyPreviewRemainingCount(
-        [requiredSkill, optionalLanguage],
-        draft,
-        'skillProficiency',
-      ),
-    ).toBe(1)
-    expect(
-      sumProficiencyPreviewRemainingCount([requiredSkill, optionalLanguage], draft, 'language'),
-    ).toBe(0)
+    expect(sumProficiencyPreviewRemainingCount(choiceSets, statuses, 'skillProficiency')).toBe(1)
+    expect(sumProficiencyPreviewRemainingCount(choiceSets, statuses, 'language')).toBe(0)
   })
 
   it('counts stale ids as remaining quota until valid selections satisfy min', () => {
     const skill = proficiencyChoiceSet()
+    const choiceSets = [skill]
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       choiceSelections: { [skill.id]: ['a', 'stale-id'] },
     }
+    const statuses = resolveChoiceSetStatuses(choiceSets, draft.choiceSelections)
 
-    expect(sumProficiencyPreviewRemainingCount([skill], draft, 'skillProficiency')).toBe(1)
+    expect(sumProficiencyPreviewRemainingCount(choiceSets, statuses, 'skillProficiency')).toBe(1)
   })
 
   it('does not treat pool_relaxed empty pools as remaining skill quota', () => {
@@ -65,8 +65,9 @@ describe('preview-proficiency-choice-status.lib', () => {
       completion: 'pool_relaxed',
       options: [],
     })
-    const draft = createEmptyCharacterBuilderDraft()
+    const choiceSets = [skill]
+    const statuses = resolveChoiceSetStatuses(choiceSets, {})
 
-    expect(sumProficiencyPreviewRemainingCount([skill], draft, 'skillProficiency')).toBe(0)
+    expect(sumProficiencyPreviewRemainingCount(choiceSets, statuses, 'skillProficiency')).toBe(0)
   })
 })

@@ -4,6 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 
+import * as contracts from '@rpg/contracts'
 import {
   createEmptyCharacterBuilderDraft,
   indexCharacterBuildCatalog,
@@ -397,5 +398,62 @@ describe('useBuilderSession', () => {
 
     expect(store.getState().draft).toBe(draftBefore)
     expect(store.getState().draft.choiceSelections[skillChoiceSet!.id]).toBeUndefined()
+  })
+
+  it('surfaces reconciliation_failed feedback without mutating draft', async () => {
+    const userId = 'u1'
+    const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+    const catalogIndex = indexCharacterBuildCatalog(populatedBuilderCatalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)
+    expect(scope).not.toBeNull()
+
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
+    const store = getCharacterBuilderStore(storageKey, scope!)
+    const classId = populatedBuilderCatalog.classes[0]!.id
+    const seed = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId, level: 1 as const },
+    }
+
+    const queryClient = makeTestQueryClient()
+    queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+
+    const applyGraphChangeSpy = vi
+      .spyOn(contracts, 'applyBuilderGraphChange')
+      .mockImplementation((draft) => ({
+        status: 'reconciliation_failed' as const,
+        draft,
+      }))
+
+    const { result } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          seed,
+          onSubmit: async () => {},
+          onSubmitError: () => {},
+        }),
+      { wrapper: createStrictSessionWrapper(queryClient) },
+    )
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+
+    const draftBefore = store.getState().draft
+    result.current.actions.applyGraphChange({ type: 'setClass', classId: 'srd-cc-5.2.1:wizard' })
+
+    await waitFor(() => {
+      expect(result.current.graphChangeFeedback).toEqual({ kind: 'reconciliation_failed' })
+    })
+    expect(store.getState().draft).toBe(draftBefore)
+
+    result.current.actions.dismissGraphChangeFeedback()
+    await waitFor(() => {
+      expect(result.current.graphChangeFeedback).toBeNull()
+    })
+
+    applyGraphChangeSpy.mockRestore()
   })
 })
