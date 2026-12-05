@@ -38,9 +38,15 @@ export const HomebrewWithFeatures: Story = {
     <TabStory
       entityCatalogLayer="homebrew"
       features={[
-        { id: 'f1', level: 1, name: 'Rage', description: '<p>Bonus action fury.</p>', grants: [] },
-        { id: 'f2', level: 1, name: 'Unarmored Defense', description: '', grants: [] },
-        { id: 'f3', level: 2, name: 'Reckless Attack', description: '', grants: [] },
+        {
+          id: 'f1',
+          level: 1,
+          name: 'Rage',
+          description: '<p>Bonus action fury.</p>',
+          grantGroups: [],
+        },
+        { id: 'f2', level: 1, name: 'Unarmored Defense', description: '', grantGroups: [] },
+        { id: 'f3', level: 2, name: 'Reckless Attack', description: '', grantGroups: [] },
       ]}
     />
   ),
@@ -51,8 +57,8 @@ export const SystemClassLockedFeatures: Story = {
     <TabStory
       entityCatalogLayer="system"
       features={[
-        { id: 'f1', level: 1, name: 'Rage', description: '', grants: [] },
-        { id: 'f2', level: 1, name: 'Unarmored Defense', description: '', grants: [] },
+        { id: 'f1', level: 1, name: 'Rage', description: '', grantGroups: [] },
+        { id: 'f2', level: 1, name: 'Unarmored Defense', description: '', grantGroups: [] },
       ]}
     />
   ),

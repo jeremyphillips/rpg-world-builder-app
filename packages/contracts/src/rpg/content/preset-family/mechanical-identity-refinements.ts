@@ -18,18 +18,18 @@ export function refineMechanicalIdentityFields(
   carrier: MechanicalIdentityCarrier,
   ctx: z.RefinementCtx,
   path: (string | number)[],
-): void {
-  if (!definitionId) return
-  if (!carrier.familyId && !carrier.recognizedPresetId) return
+): boolean {
+  if (!definitionId) return true
+  if (!carrier.familyId && !carrier.recognizedPresetId) return true
 
   const resolved = readRegisteredIdentity({ namespace, definitionId }, carrier)
-  if (publishAllowsIdentity(resolved)) return
+  if (publishAllowsIdentity(resolved)) return true
 
   if (resolved.source === 'unresolved-family') {
     addCustomRefinementIssue(ctx, 'Unknown action family.', [...path, 'familyId'])
-    return
+    return false
   }
-  if (resolved.source !== 'unresolved-preset') return
+  if (resolved.source !== 'unresolved-preset') return false
 
   if (carrier.familyId && carrier.recognizedPresetId) {
     const family = getPresetFamily(namespace, definitionId, carrier.familyId)
@@ -38,7 +38,7 @@ export function refineMechanicalIdentityFields(
         ...path,
         'recognizedPresetId',
       ])
-      return
+      return false
     }
   }
   if (
@@ -50,7 +50,8 @@ export function refineMechanicalIdentityFields(
       ...path,
       'recognizedPresetId',
     ])
-    return
+    return false
   }
   addCustomRefinementIssue(ctx, 'Unknown recognized preset.', [...path, 'recognizedPresetId'])
+  return false
 }

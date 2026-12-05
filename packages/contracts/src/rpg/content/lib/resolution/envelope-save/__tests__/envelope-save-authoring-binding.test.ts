@@ -6,15 +6,6 @@ import {
   envelopeSaveAuthoringPaths,
   qualifyEnvelopeSaveAuthoringRowPath,
 } from '../envelope-save-authoring-binding'
-import { registerSaveMechanicalDescriptors } from '../save-mechanical-descriptors-registration'
-import { requireSaveMechanicalDescriptor } from '../save-mechanical-descriptor'
-
-registerSaveMechanicalDescriptors()
-
-const saveDescriptor = requireSaveMechanicalDescriptor({
-  namespace: 'creature-trait',
-  definitionId: 'save',
-})
 
 describe('envelopeSaveAuthoringPaths', () => {
   it('keeps paths row-relative when row scope is empty', () => {
@@ -55,7 +46,8 @@ describe('envelopeSaveAuthoringPaths', () => {
 describe('deriveEnvelopeSaveAuthoringBinding', () => {
   it('threads optional row scope into paths', () => {
     const binding = deriveEnvelopeSaveAuthoringBinding({
-      descriptor: saveDescriptor,
+      namespace: 'creature-trait',
+      definitionId: 'save',
       rowScopePrefix: 'traits.1',
     })
     expect(binding.paths.outcomesPath).toBe('traits.1.resolution.outcomes')

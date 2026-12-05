@@ -1,3 +1,4 @@
+import { parseFamilyAcquisitionItemId } from '../../../preset-family/family-acquisition-id'
 import type { ActionPresetId } from '../presets/action-presets'
 import { getPresetFamily } from '../../../preset-family/mechanical-definition-registry'
 import { isPrimarySpellcastingAction } from '../../spellcasting/spell-casting-source'
@@ -272,10 +273,15 @@ function acquisitionStateForPortableCreateItem(
 }
 
 function naturalAttackPresetIdFromItemId(itemId: string): ActionPresetId | undefined {
-  const prefix = 'family:natural-attack:preset:'
-  if (!itemId.startsWith(prefix)) return undefined
-  const presetId = itemId.slice(prefix.length)
-  return presetId.length > 0 ? (presetId as ActionPresetId) : undefined
+  const leaf = parseFamilyAcquisitionItemId(itemId)
+  if (
+    leaf?.namespace !== 'monster-action' ||
+    leaf.definitionId !== 'natural-weapon' ||
+    leaf.familyId !== 'natural-attack' ||
+    leaf.generic
+  )
+    return undefined
+  return leaf.presetId as ActionPresetId
 }
 
 function acquisitionStateForNaturalPreset(

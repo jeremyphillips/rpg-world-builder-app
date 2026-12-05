@@ -89,7 +89,7 @@ describe('resolveSpeciesTraitDraftFacing', () => {
       id: 'breath',
       kind: 'save',
       name: 'Breath',
-      grants: [],
+      grantGroups: [],
       overrideDisplay: false,
       available: true,
       resolution: {
@@ -137,7 +137,7 @@ describe('resolveSpeciesTraitDraftFacing', () => {
         kind: 'custom',
         name: 'Lucky',
         description: '',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       }),
@@ -155,7 +155,7 @@ describe('legendary resistance heading parity', () => {
     }
     const species = resolveSpeciesTraitDraftFacing({
       ...row,
-      grants: [],
+      grantGroups: [],
       overrideDisplay: false,
       available: true,
     })

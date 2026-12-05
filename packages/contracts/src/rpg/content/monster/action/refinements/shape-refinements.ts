@@ -93,12 +93,12 @@ export function refineMonsterActionShape(
   ctx: z.RefinementCtx,
   path: (string | number)[],
 ): void {
-  refineActionIdentityFields(action, ctx, path)
+  const validIdentity = refineActionIdentityFields(action, ctx, path)
   refineAuthoredActionName(action, ctx, path)
   refineSpecialRulesText(action, ctx, path)
   if (action.kind === 'natural-weapon') refineNaturalWeaponShape(action, ctx, path)
   if (action.kind === 'attack') refineAuthoredAttackShape(action, ctx, path)
-  if (action.kind === 'save' && action.resolution) {
+  if (validIdentity && action.kind === 'save' && action.resolution) {
     refineSaveHostConstraints(
       {
         namespace: 'monster-action',

@@ -20,14 +20,14 @@ describe('serializeSubclassFormValues', () => {
         name: 'Champion',
         tagline: 'Mighty',
         description: 'A fighter path',
-        features: [{ name: 'Improved Critical', level: 3, grants: [] }],
+        features: [{ name: 'Improved Critical', level: 3, grantGroups: [] }],
       }),
     ).toBe(
       JSON.stringify({
         name: 'Champion',
         tagline: 'Mighty',
         description: 'A fighter path',
-        features: [{ name: 'Improved Critical', level: 3, grants: [] }],
+        features: [{ name: 'Improved Critical', level: 3, grantGroups: [] }],
       }),
     )
   })

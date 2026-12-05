@@ -82,23 +82,28 @@ the row came from. Display names resolve through
 resolution, and the rest) are not reapplied after creation. Detaching clears
 only `recognizedPresetId` while keeping `familyId` and mechanics.
 
-### Mechanical registry (single load surface)
+### Mechanical definitions and preset offers
 
-Monster-action preset families and flat recognized presets register through the same
-mechanical-definition registry as creature traits — not legacy action preset id maps
-(`ACTION_PRESET_ENTRIES` and similar parallel name tables were removed).
+The [definition index](../src/rpg/content/preset-family/mechanical-definition-registry.ts)
+composes snapshots from the action, monster trait, and creature template owners.
+Naming and acquisition read this index directly from every package entry point.
 
-| Concern                     | Owner                                                                                                                                                                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Load order                  | [`loadMechanicalRegistry()`](../src/rpg/content/mechanical-definition-registrations.ts) — idempotent side-effect import of all `*-mechanical-registrations` / `*-preset-family-registrations` modules                                  |
-| Naming import               | [`naming/index.ts`](../src/rpg/content/naming/index.ts) calls `loadMechanicalRegistry()` before exporting resolvers so display names always read populated registry state                                                              |
-| Family handle by `familyId` | [`getRegisteredPresetFamilyHandle`](../src/rpg/content/preset-family/preset-family-handle.ts) — dashboard acquisition and preset menus use this instead of hard-coded family exports                                                   |
-| Action registrations        | [`action-preset-family-registrations.ts`](../src/rpg/content/monster/action/presets/action-preset-family-registrations.ts) (`saveMechanicalDefinition`, `naturalWeaponMechanicalDefinition`, Breath Weapon, Natural Attack, Constrict) |
+The [action owner](../src/rpg/content/monster/action/presets/action-preset-family-registrations.ts)
+validates defaults for Natural Attack, Breath Weapon, and Constrict. The
+[scoped offer API](../src/rpg/content/preset-family/preset-offers.ts) takes the
+namespace, definition, and family. The picker carries this scope through
+selection and copies the owner’s defaults into each draft. The
+[section policy](../src/rpg/content/monster/sections/action-section-eligibility.ts)
+checks family and variant identity against the accepted action kind before
+admitting a preset.
 
-Family registrations live in
-[`action-preset-family-registrations.ts`](../src/rpg/content/monster/action/presets/action-preset-family-registrations.ts)
-(Natural Attack, Breath Weapon) and recognized flat presets such as Constrict and
-Multiattack.
+### Save draft normalization
+
+[Save draft normalization](../src/rpg/content/lib/resolution/envelope-save/normalize-save-resolution.ts)
+uses the owning attachment to select the active targeting branch. Monster
+actions, Death Burst, and portable creature Saves share this path for geometry
+and DC cleanup. Dashboard form synchronization owns unregister paths. The
+storage normalizer keeps dangling reference IDs available for validation.
 
 **Breath Weapon presets** — Thirteen SRD-aligned save presets (damage halves, conditions,
 repeat-save tiers, and note-backed rider breaths) register on the `breath-weapon` family

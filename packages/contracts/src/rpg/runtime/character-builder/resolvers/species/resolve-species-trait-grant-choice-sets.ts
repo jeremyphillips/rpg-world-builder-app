@@ -6,7 +6,7 @@ import {
 } from '../../../../content/lib/campaign-access'
 import { resolveTraitDisplayName } from '../../../../content/lib/grants/trait-display'
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
-import type { ContentTrait } from '../../../../content/lib/grants'
+import type { ContentTrait } from '../../../../content/creature/traits/assignment/schema'
 import type { Species } from '../../../../content/species'
 import { isContentPlayableFor } from '../../../content-access/content-resolution-policy'
 import type { ChoiceSet, ChoiceSetOwnerKind } from '../../choice-set'

@@ -100,7 +100,9 @@ function resolveMonsterSaveTraitDraftFacing(input: {
 }
 
 export function resolveSpeciesTraitDraftFacing(row: TraitRowForm): FacingResolution {
-  if (row.kind === 'custom') return { status: 'inapplicable' }
+  if (row.kind === 'custom' && !row.grantGroups?.some((group) => group.grants.length)) {
+    return { status: 'inapplicable' }
+  }
   if (row.kind === 'save') {
     try {
       const trait = traitFromFormRow({ ...row, id: row.id ?? 'preview', name: row.name ?? '' })

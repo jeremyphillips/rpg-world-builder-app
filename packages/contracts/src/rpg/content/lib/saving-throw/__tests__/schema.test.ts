@@ -3,8 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import '../../../mechanical-definition-registrations'
-import { contentTraitSchema } from '../../../lib/grants'
+import { contentTraitSchema } from '../../../creature/traits/assignment/schema'
 import {
   createMonsterInputSchema,
   monsterActionDraftSchema,
@@ -12,11 +11,14 @@ import {
 } from '../../../monster'
 import { MONSTER_TEST_INPUT } from '../../../monster/__tests__/fixtures/test-fixtures'
 import { SPECIAL_ACTION_RULES_TEXT_MESSAGE } from '../../../monster/action/refinements/save-refinements'
-import { CONTENT_TRAIT_KINDS, contentTraitKindSchema } from '../../grants/grants'
+import {
+  CONTENT_TRAIT_KINDS,
+  contentTraitKindSchema,
+} from '../../../creature/traits/assignment/schema'
 import {
   HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE,
   SPECIES_SAVE_DC_REFERENCE_MESSAGE,
-} from '../../grants/save-content-trait-refinements'
+} from '../../../creature/traits/assignment/save-constraints'
 import { createSpeciesInputSchema } from '../../../species'
 
 const save = {

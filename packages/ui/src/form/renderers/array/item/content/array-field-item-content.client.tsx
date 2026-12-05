@@ -189,6 +189,7 @@ export function ArrayFieldItemContent({
     config,
     idPrefix,
     itemPrefix,
+    index,
     itemBodyStackClasses,
     suppressFieldErrorText,
     presentationRowSummaryId,

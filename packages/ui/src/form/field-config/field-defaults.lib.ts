@@ -107,7 +107,7 @@ function emptyEditableGridValue(
 /** Type-appropriate default for a single field; an explicit `defaultValue` wins. */
 export function fieldDefaultValue(field: FieldConfig): unknown {
   const explicit = (field as { defaultValue?: unknown }).defaultValue
-  if (explicit !== undefined) return explicit
+  if (explicit !== undefined || field.omitImplicitDefault) return explicit
   if (field.type === 'chips' || field.type === 'combobox') {
     const multiField = field as ChipsFieldConfig | ComboboxFieldConfig
     if (multiField.multiple === false) {

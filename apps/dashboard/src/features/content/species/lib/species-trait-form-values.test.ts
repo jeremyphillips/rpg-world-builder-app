@@ -20,7 +20,7 @@ describe('createTraitRowDefaultValues', () => {
       overrideDisplay: false,
       name: '',
       description: '',
-      grants: [],
+      grantGroups: [],
     })
   })
 })
@@ -52,9 +52,11 @@ describe('trait form row hydration', () => {
       id: 'darkvision',
       grantGroups: [{ grants: [{ id: 'sense-2', kind: 'sense', type: 'darkvision', range: 60 }] }],
     })
-    const senseRow = row.grants.find((grant) => grant.grantType === 'senses')
+    const senseRow = row.grantGroups
+      .flatMap((group) => group.grants)
+      .find((grant) => grant.kind === 'sense')
     expect(senseRow).toBeDefined()
-    senseRow!.senseRange = 120
+    senseRow!.range = 120
 
     const saved = traitsFromFormValues([row])
     expect(saved[0]?.kind).toBe('grant')
@@ -130,7 +132,7 @@ describe('traitRowNameForIdAssignment', () => {
         kind: 'custom',
         name: '',
         description: '',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       },
@@ -138,7 +140,7 @@ describe('traitRowNameForIdAssignment', () => {
         kind: 'custom',
         name: '',
         description: '',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       },
@@ -160,7 +162,7 @@ describe('traitRowNameForIdAssignment', () => {
         kind: 'custom',
         name: '',
         description: '',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       },
@@ -168,7 +170,7 @@ describe('traitRowNameForIdAssignment', () => {
         kind: 'custom',
         name: '',
         description: '',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       },

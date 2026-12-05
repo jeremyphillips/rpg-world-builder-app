@@ -1,49 +1,16 @@
 import {
-  AcquisitionSelection,
+  type AcquisitionSelection,
   creatureTraitTemplateSenseId,
   defaultCreatureTraitPresetConfig,
-  defaultCreatureTraitTemplateConfig,
-  getCreatureTraitTemplate,
+  getDirectCreatureTraitOffer,
   getRegisteredMechanicalDefinition,
-  getRegisteredPresetFamilyHandle,
-  getRegisteredPresetFamilyRegistration,
+  type CreatureTraitTemplateHost,
 } from '@rpg/contracts'
 
 import {
   acquisitionSelectionFromItemId,
   parseFamilyAcquisitionItemId,
 } from './preset-family-acquisition.lib'
-
-function resolveTraitTemplateAcquisitionSelection(
-  templateId: string,
-): AcquisitionSelection | undefined {
-  if (!getCreatureTraitTemplate(templateId)) return undefined
-  const draftConfig = defaultCreatureTraitTemplateConfig(templateId) ?? {}
-  return new AcquisitionSelection({
-    target: { definition: 'trait-template', templateId },
-    draftConfig,
-  })
-}
-
-function resolveMonsterTraitPresetAcquisitionSelection(
-  definitionId: string,
-): AcquisitionSelection | undefined {
-  const family = getRegisteredPresetFamilyHandle(definitionId)
-  const registration = getRegisteredPresetFamilyRegistration(definitionId)
-  if (family && registration && registration.presets.length === 0) {
-    return family.generic()
-  }
-
-  const definition = getRegisteredMechanicalDefinition('creature-trait', definitionId)
-  if (!definition || definition.acquisitionTarget.definition !== 'monster-trait') {
-    return undefined
-  }
-
-  return new AcquisitionSelection({
-    target: definition.acquisitionTarget,
-    draftConfig: defaultCreatureTraitPresetConfig(definitionId) ?? {},
-  })
-}
 
 /**
  * Resolves an `AcquisitionSelection` for ids emitted by `projectCreatureTraitAcquisition`
@@ -52,19 +19,27 @@ function resolveMonsterTraitPresetAcquisitionSelection(
  */
 export function resolveCreatureTraitAcquisitionSelection(
   acquisitionItemId: string,
+  host: CreatureTraitTemplateHost,
 ): AcquisitionSelection | undefined {
-  if (parseFamilyAcquisitionItemId(acquisitionItemId)) {
+  const family = parseFamilyAcquisitionItemId(acquisitionItemId)
+  if (family?.namespace === 'creature-trait') {
+    const definition = getRegisteredMechanicalDefinition(family.namespace, family.definitionId)
+    if (!definition?.hosts.includes(host)) return undefined
     return acquisitionSelectionFromItemId(acquisitionItemId)
   }
 
   if (acquisitionItemId.startsWith('template:')) {
-    const templateId = acquisitionItemId.slice('template:'.length)
-    return templateId ? resolveTraitTemplateAcquisitionSelection(templateId) : undefined
+    return getDirectCreatureTraitOffer(host, {
+      kind: 'template',
+      definitionId: acquisitionItemId.slice('template:'.length),
+    })
   }
 
   if (acquisitionItemId.startsWith('preset:')) {
-    const definitionId = acquisitionItemId.slice('preset:'.length)
-    return definitionId ? resolveMonsterTraitPresetAcquisitionSelection(definitionId) : undefined
+    return getDirectCreatureTraitOffer(host, {
+      kind: 'monster-trait',
+      definitionId: acquisitionItemId.slice('preset:'.length),
+    })
   }
 
   return undefined

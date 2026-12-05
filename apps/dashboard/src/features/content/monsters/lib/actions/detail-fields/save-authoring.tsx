@@ -1,7 +1,6 @@
 import {
   deriveEnvelopeSaveAuthoringBinding,
   qualifyEnvelopeSaveAuthoringRowPath,
-  requireSaveMechanicalDescriptor,
 } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 
@@ -9,7 +8,7 @@ import { composeEnvelopeSaveAuthoringFields } from '../../../../lib/forms/mechan
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { SAVING_THROW_SECTION_LEGEND } from '../../../../lib/forms/mechanics/save-authoring/saving-throw-field-copy'
 import { MONSTER_SAVE_DC_ABILITY_LABEL } from './monster-action-mechanic-labels'
-import { monsterSaveOutcomeEffectsFields } from '../save/monster-action-save-outcome-effects'
+import { savingThrowOutcomeEffectsFields } from '../../../../lib/effects/saving-throw-outcome-effects-fields'
 
 export function monsterActionSaveSection(
   ctx: ContentFormCtx,
@@ -17,12 +16,11 @@ export function monsterActionSaveSection(
   currentActionId: string,
   input?: { familyId?: string },
 ): FormItem {
-  const descriptor = requireSaveMechanicalDescriptor({
+  const binding = deriveEnvelopeSaveAuthoringBinding({
     namespace: 'monster-action',
     definitionId: 'save',
     familyId: input?.familyId,
   })
-  const binding = deriveEnvelopeSaveAuthoringBinding({ descriptor })
   const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(rowScopePrefix, path)
 
   return {
@@ -41,7 +39,7 @@ export function monsterActionSaveSection(
       rowScopePrefix,
       failureOrSuccessControlIdPrefix: rowScopePrefix.replaceAll('.', '-'),
       buildFailedOutcomeEffects: () =>
-        monsterSaveOutcomeEffectsFields({
+        savingThrowOutcomeEffectsFields({
           ctx,
           arrayName: binding.paths.failedEffectsPath,
           listPath: qualify(binding.paths.failedEffectsPath),
@@ -51,7 +49,7 @@ export function monsterActionSaveSection(
           outcomeRole: 'failed',
         }),
       buildSuccessOutcomeEffects: () =>
-        monsterSaveOutcomeEffectsFields({
+        savingThrowOutcomeEffectsFields({
           ctx,
           arrayName: binding.paths.successEffectsPath,
           listPath: qualify(binding.paths.successEffectsPath),

@@ -34,7 +34,7 @@ type Trait = {
   overrideDisplay?: boolean
   templateId?: string
   config?: { range?: number }
-  grants: never[]
+  grantGroups: never[]
 }
 
 function TraitsValuesProbe() {
@@ -73,21 +73,21 @@ const darkvision: Trait = {
   kind: 'custom',
   name: 'Darkvision',
   description: '',
-  grants: [],
+  grantGroups: [],
 }
 const feyAncestry: Trait = {
   id: 't2',
   kind: 'custom',
   name: 'Fey Ancestry',
   description: '',
-  grants: [],
+  grantGroups: [],
 }
 const keenSenses: Trait = {
   id: 't3',
   kind: 'custom',
   name: 'Keen Senses',
   description: '',
-  grants: [],
+  grantGroups: [],
 }
 
 async function deleteViaOverflow(user: ReturnType<typeof userEvent.setup>, title: string) {
@@ -131,7 +131,7 @@ describe('SpeciesTraitsTab', () => {
             kind: 'template',
             templateId: 'sense-darkvision',
             config: { range: 60 },
-            grants: [],
+            grantGroups: [],
           },
           feyAncestry,
         ]}
@@ -191,7 +191,7 @@ describe('SpeciesTraitsTab', () => {
             id: 't-grant',
             kind: 'grant',
             overrideDisplay: false,
-            grants: [],
+            grantGroups: [],
           },
         ]}
       />,

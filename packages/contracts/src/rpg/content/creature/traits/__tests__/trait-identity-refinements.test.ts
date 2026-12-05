@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
 
-import '../../../mechanical-definition-registrations'
-import { contentTraitSchema } from '../../../lib/grants/grants'
-import { monsterPresetTraitSchema } from '../../trait-presets/trait-preset-schema'
+import { contentTraitSchema } from '../assignment/schema'
+import { monsterPresetTraitSchema } from '../../../monster/traits/presets/trait-preset-schema'
 import { createMonsterInputSchema } from '../../../monster'
 import { MONSTER_TEST_BODY } from '../../../monster/__tests__/fixtures/test-fixtures'
 import {

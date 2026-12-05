@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   normalizeSavingThrowOutcomes,
   shouldShowSaveRepeatSaveAuthoring,
-} from '../monster-action-save-outcomes'
+} from '../../../../../lib/forms/mechanics/save-authoring/saving-throw-outcomes'
 
 const constrictOutcomes = [
   {

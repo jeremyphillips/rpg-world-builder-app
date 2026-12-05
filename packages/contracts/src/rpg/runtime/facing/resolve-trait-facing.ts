@@ -1,7 +1,4 @@
-import { getDamageTypeSentenceForm } from '../../vocab/damage/vocabulary'
-import { getLanguageSentenceForm } from '../../vocab/language'
-import { formatMovementGrantSentence } from '../../vocab/movement-mode'
-import { getSenseLabel, getSenseSentenceForm } from '../../vocab/sense'
+import { getSenseSentenceForm } from '../../vocab/sense'
 import { isSenseCreatureTraitTemplateId } from '../../content/creature/traits/sense-templates'
 import { contextualCountSchema } from '../../primitives/contextual-count'
 import {
@@ -15,19 +12,19 @@ import { FacingDocument } from './facing-document'
 import type { FacingBlock, FacingResolution } from './facing-document'
 import type { HeadingNotation } from './heading-notation'
 import type {
-  ContentGrant,
   ContentTrait,
   CustomContentTrait,
   GrantContentTrait,
-  GrantGroups,
   SaveContentTrait,
   TemplateContentTrait,
-} from '../../content/lib/grants/grants'
+} from '../../content/creature/traits/assignment/schema'
 import { savingThrowResolutionSchema } from '../../content/lib/resolution/envelope/schema'
 import { formatSaveContentTraitRulesText } from '../creature/stat-block-text/format-save-content-trait'
 import type { TraitRulesVoice } from '../../content/creature/traits/trait-rules-voice'
 import { traitHasForVoice, traitSubjectCap } from '../../content/creature/traits/trait-rules-voice'
 import type { TraitFacingHost } from './trait-facing-host'
+import { resolveGrantRulesProse } from '../creature/grants/resolve-grant-rules-prose'
+import type { StatBlockProseDocument } from '../prose/stat-block-prose'
 
 function rulesVoiceFromHost(host: TraitFacingHost): TraitRulesVoice {
   if (host.host === 'species') return { agreement: 'player' }
@@ -40,60 +37,7 @@ function normalizeSupplemental(details: string | undefined): string | undefined 
 }
 
 function htmlParagraph(text: string): string {
-  return `<p>${text}</p>`
-}
-
-type PublishedGrantDisplay = { name: string; descriptionHtml?: string }
-type PublishedGrantMapper<K extends ContentGrant['kind']> = (
-  grant: Extract<ContentGrant, { kind: K }>,
-) => PublishedGrantDisplay
-
-const GENERIC_GRANT_DISPLAY: PublishedGrantDisplay = { name: 'Grant' }
-
-const PUBLISHED_GRANT_MAPPERS = {
-  sense: (grant) => ({
-    name: getSenseLabel(grant.type),
-    descriptionHtml: htmlParagraph(
-      `You have ${getSenseSentenceForm(grant.type)} with a range of ${grant.range} feet.`,
-    ),
-  }),
-  resistances: (grant) => ({
-    name: 'Damage Resistance',
-    descriptionHtml: htmlParagraph(
-      `You have Resistance to ${getDamageTypeSentenceForm(grant.damageTypes[0]!)}.`,
-    ),
-  }),
-  movement: (grant) => ({
-    name: 'Movement',
-    descriptionHtml: htmlParagraph(formatMovementGrantSentence(grant)),
-  }),
-  languages: (grant) => ({
-    name: 'Language',
-    descriptionHtml: htmlParagraph(`You know ${getLanguageSentenceForm(grant.languageIds[0]!)}.`),
-  }),
-  damageType: null,
-  weaponProficiency: null,
-  toolProficiency: null,
-  skillProficiency: null,
-  armorTraining: null,
-  languageChoice: null,
-  featChoice: null,
-  equipment: null,
-  spells: null,
-  rollAdjustment: null,
-  saveOutcomeOverride: null,
-} satisfies { [K in ContentGrant['kind']]: PublishedGrantMapper<K> | null }
-
-function deriveGrantGroupDisplay(groups: GrantGroups): PublishedGrantDisplay {
-  const grant = groups[0]?.grants[0]
-  if (!grant) return GENERIC_GRANT_DISPLAY
-  if (!Object.hasOwn(PUBLISHED_GRANT_MAPPERS, grant.kind)) {
-    throw new Error('Unsupported published trait grant', { cause: grant })
-  }
-  const mapper = PUBLISHED_GRANT_MAPPERS[grant.kind] as PublishedGrantMapper<
-    ContentGrant['kind']
-  > | null
-  return mapper ? mapper(grant) : GENERIC_GRANT_DISPLAY
+  return `<p>${text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</p>`
 }
 
 function templateHeadingNotations(
@@ -116,12 +60,14 @@ function templateHeadingNotations(
 
 type TraitBody = {
   rulesProse?: string
+  grantProse?: StatBlockProseDocument
   supplementalHtml?: string
 }
 
 function resolveCustomTraitBody(trait: CustomContentTrait): TraitBody {
   return {
     supplementalHtml: normalizeSupplemental(trait.description),
+    grantProse: resolveGrantRulesProse(trait.grantGroups ?? []),
   }
 }
 
@@ -146,8 +92,7 @@ function resolveGrantTraitBody(trait: GrantContentTrait, voice: TraitRulesVoice)
     const rulesProse = `${traitSubjectCap(voice)} ${traitHasForVoice(voice)} ${getSenseSentenceForm(grant.type)} with a range of ${grant.range} feet.`
     return { rulesProse, supplementalHtml: details }
   }
-  if (details) return { supplementalHtml: details }
-  return { supplementalHtml: deriveGrantGroupDisplay(trait.grantGroups).descriptionHtml }
+  return { supplementalHtml: details, grantProse: resolveGrantRulesProse(trait.grantGroups) }
 }
 
 function resolveTemplateTraitBody(
@@ -182,6 +127,7 @@ function facingBlocksFromBody(body: TraitBody): FacingBlock[] {
       document: [[{ kind: 'text', value: prose }]],
     })
   }
+  if (body.grantProse?.length) blocks.push({ kind: 'rules', document: body.grantProse })
   const html = body.supplementalHtml?.trim()
   if (html && !monsterRichTextIsEmpty(html)) {
     blocks.push({ kind: 'richText', html })

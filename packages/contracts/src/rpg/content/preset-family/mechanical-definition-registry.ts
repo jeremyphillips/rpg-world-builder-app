@@ -1,3 +1,15 @@
+import { creatureTraitTemplateDefinitions } from '../creature/traits/template-definitions'
+import { flatMonsterTraitDefinitions } from '../monster/traits/presets/flat-preset-definitions'
+import { monsterTraitFamilyDefinitions } from '../monster/traits/presets/preset-family-definitions'
+import { saveTraitMechanicalDefinition } from '../creature/traits/assignment/save-definition'
+import {
+  multiattackMechanicalDefinition,
+  spellMechanicalDefinition,
+} from '../monster/action/presets/action-mechanical-definition-registrations'
+import {
+  naturalWeaponMechanicalDefinition,
+  saveMechanicalDefinition,
+} from '../monster/action/presets/action-preset-family-registrations'
 import type { CreatureTraitTemplateHost } from '../creature/traits/templates'
 import type { AcquisitionSelection } from './acquisition-selection'
 import type {
@@ -21,87 +33,45 @@ export type RegisteredMechanicalDefinition = {
   readonly flatPresets: ReadonlyMap<string, FlatRecognizedPresetRegistration>
 }
 
-export type RegisterMechanicalDefinitionInput = {
-  readonly namespace: MechanicalDefinitionNamespace
-  readonly definitionId: string
-  readonly label: string
-  readonly schemas: DefinitionFamilySchemas | undefined
-  readonly acquisitionTarget: AcquisitionSelection['payload']['target']
-  readonly hosts: readonly CreatureTraitTemplateHost[]
-}
-
 const registryKey = (namespace: MechanicalDefinitionNamespace, definitionId: string): string =>
-  `${namespace}:${definitionId}`
+  JSON.stringify([namespace, definitionId])
 
-type MutableRegisteredMechanicalDefinition = RegisterMechanicalDefinitionInput & {
-  families: Map<string, PresetFamilyRegistration>
-  flatPresets: Map<string, FlatRecognizedPresetRegistration>
+export function indexMechanicalDefinitions(
+  definitions: readonly RegisteredMechanicalDefinition[],
+): ReadonlyMap<string, RegisteredMechanicalDefinition> {
+  const index = new Map<string, RegisteredMechanicalDefinition>()
+  for (const definition of definitions) {
+    const key = registryKey(definition.namespace, definition.definitionId)
+    if (index.has(key)) {
+      throw new Error(
+        `Duplicate mechanical definition "${definition.definitionId}" in namespace "${definition.namespace}".`,
+      )
+    }
+    index.set(key, definition)
+  }
+  return index
 }
-
-const REGISTERED_DEFINITIONS = new Map<string, MutableRegisteredMechanicalDefinition>()
 
 function toRegisteredDefinition(
-  definition: MutableRegisteredMechanicalDefinition,
+  definition: RegisteredMechanicalDefinition,
 ): RegisteredMechanicalDefinition {
-  return {
-    namespace: definition.namespace,
-    definitionId: definition.definitionId,
-    label: definition.label,
-    schemas: definition.schemas,
-    acquisitionTarget: definition.acquisitionTarget,
-    hosts: definition.hosts,
-    families: definition.families,
-    flatPresets: definition.flatPresets,
-  }
-}
-
-export function registerMechanicalDefinition(definition: RegisterMechanicalDefinitionInput): void {
-  const key = registryKey(definition.namespace, definition.definitionId)
-  if (REGISTERED_DEFINITIONS.has(key)) {
-    throw new Error(
-      `Duplicate mechanical definition "${definition.definitionId}" in namespace "${definition.namespace}".`,
-    )
-  }
-  REGISTERED_DEFINITIONS.set(key, {
+  return Object.freeze({
     ...definition,
-    families: new Map(),
-    flatPresets: new Map(),
+    families: new Map(definition.families),
+    flatPresets: new Map(definition.flatPresets),
   })
 }
 
-export function registerPresetFamily(
-  namespace: MechanicalDefinitionNamespace,
-  definitionId: string,
-  family: PresetFamilyRegistration,
-): void {
-  const definition = REGISTERED_DEFINITIONS.get(registryKey(namespace, definitionId))
-  if (!definition) {
-    throw new Error(
-      `Cannot register family "${family.id}": unknown definition "${definitionId}" in namespace "${namespace}".`,
-    )
-  }
-  if (definition.families.has(family.id)) {
-    throw new Error(`Duplicate family id "${family.id}" on definition "${definitionId}".`)
-  }
-  definition.families.set(family.id, family)
-}
-
-export function registerFlatPreset(
-  namespace: MechanicalDefinitionNamespace,
-  definitionId: string,
-  preset: FlatRecognizedPresetRegistration,
-): void {
-  const definition = REGISTERED_DEFINITIONS.get(registryKey(namespace, definitionId))
-  if (!definition) {
-    throw new Error(
-      `Cannot register flat preset "${preset.id}": unknown definition "${definitionId}" in namespace "${namespace}".`,
-    )
-  }
-  if (definition.flatPresets.has(preset.id)) {
-    throw new Error(`Duplicate flat preset id "${preset.id}" on definition "${definitionId}".`)
-  }
-  definition.flatPresets.set(preset.id, preset)
-}
+const REGISTERED_DEFINITIONS = indexMechanicalDefinitions([
+  ...creatureTraitTemplateDefinitions,
+  ...flatMonsterTraitDefinitions,
+  ...monsterTraitFamilyDefinitions,
+  saveTraitMechanicalDefinition.snapshot(),
+  multiattackMechanicalDefinition.snapshot(),
+  spellMechanicalDefinition.snapshot(),
+  naturalWeaponMechanicalDefinition.snapshot(),
+  saveMechanicalDefinition.snapshot(),
+])
 
 export function getRegisteredMechanicalDefinition(
   namespace: MechanicalDefinitionNamespace,
@@ -132,7 +102,7 @@ export function listRegisteredDefinitions(
     if (filter.host && !definition.hosts.includes(filter.host)) continue
     rows.push(toRegisteredDefinition(definition))
   }
-  return rows.sort((left, right) => left.label.localeCompare(right.label))
+  return Object.freeze(rows.sort((left, right) => left.label.localeCompare(right.label)))
 }
 
 export function getPresetFamily(
@@ -158,8 +128,7 @@ export function listPresetFamilies(
   definitionId: string,
 ): readonly PresetFamilyRegistration[] {
   const families = REGISTERED_DEFINITIONS.get(registryKey(namespace, definitionId))?.families
-  if (!families) return []
-  return [...families.values()]
+  return Object.freeze(families ? [...families.values()] : [])
 }
 
 export function listRegisteredFamilyPresetIds(
@@ -168,7 +137,7 @@ export function listRegisteredFamilyPresetIds(
   familyId: string,
 ): readonly string[] {
   const family = getPresetFamily(namespace, definitionId, familyId)
-  return family?.presets.map((row) => row.id) ?? []
+  return Object.freeze(family?.presets.map((row) => row.id) ?? [])
 }
 
 export function isRegisteredFamily(

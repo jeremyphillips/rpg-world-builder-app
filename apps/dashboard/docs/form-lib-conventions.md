@@ -659,3 +659,13 @@ Feat- and species-specific helpers (not cross-type shared infra):
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Requirement editor | `feats/lib/requirement-editor-form-schema.ts`, `-values.ts`, `-form.ts` (+ `-constants.ts`); UI in `feats/components/requirement-editor.tsx` |
 | Creature type opts | `species/lib/creature-type-field-options.ts`                                                                                                 |
+
+## Authored grant groups
+
+Class and subclass features, species traits and heritage options, and custom
+monster traits bind grant controls directly to `grantGroups[].grants[]`.
+The grant row's `kind` and `id` come from acquisition. The default group has
+no `unlock`. An explicit unlock is absolute and can equal its owning feature
+level. Moving a grant keeps its ID and payload, duplicating a grant creates a
+new ID, and duplicating the containing trait or feature keeps the relative
+grant IDs.

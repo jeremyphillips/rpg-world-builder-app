@@ -28,7 +28,7 @@ type FeatureFormValues = {
   features: Array<{
     name: string
     level: number
-    grants: never[]
+    grantGroups: never[]
     tables: (typeof rageProgressionTableFixture)[]
     available: boolean
   }>
@@ -49,7 +49,7 @@ function Harness({
         {
           name: 'Rage',
           level: 1,
-          grants: [],
+          grantGroups: [],
           tables: initialTables,
           available: true,
         },

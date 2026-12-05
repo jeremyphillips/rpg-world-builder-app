@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { getClassBySlug } from '@rpg/catalog/classes'
 import { loadSeedMonsters } from '@rpg/catalog/monsters'
 import { loadSeedSpells } from '@rpg/catalog/spells'
 import { parseStoredOverlayInput } from '@rpg/contracts'
@@ -13,7 +14,8 @@ import {
 import { useIntegrationDb } from '../../../test/setup/integration-db'
 import { resolveCatalogForCampaign } from '../content.service'
 import { contentEntityBody } from './resolve-system-overlay.lib'
-import { updateContentEntity } from './content-write.service'
+import { createHomebrewContent, updateContentEntity } from './content-write.service'
+import { classWriteConfig } from '../classes/classes.config'
 import { MonsterPatchModel } from '../monsters/monster-patch.model'
 import { monstersWriteConfig } from '../monsters/monsters.config'
 import { SpellPatchModel } from '../spells/spell-patch.model'
@@ -50,6 +52,69 @@ function assertWriteMatchesRead(
 }
 
 describe('overlay write/read invariants', () => {
+  it('retains both Rogue language grants and their IDs across homebrew and system overlay writes', async () => {
+    const campaign = await makeTestCampaign()
+    const ruleset = 'srd-cc-5.2.1'
+    const rogue = getClassBySlug(ruleset, 'rogue')
+    const cant = rogue.features.find((feature) => feature.name === "Thieves' Cant")
+    if (cant?.kind !== 'custom' || !cant.grantGroups) throw new Error('Expected Rogue grants')
+    expect(cant.grantGroups.flatMap((group) => group.grants.map((grant) => grant.kind))).toEqual([
+      'languages',
+      'languageChoice',
+    ])
+    const rogueBody = contentEntityBody(rogue)
+    const draft = {
+      ...rogueBody,
+      features: rogue.features.map((feature) =>
+        feature.id === cant.id
+          ? { ...feature, description: '<p>Edited feature text.</p>' }
+          : feature,
+      ),
+    }
+    const overlay = await updateContentEntity(
+      classWriteConfig,
+      campaign.id,
+      rogue.id,
+      overlayUpdateFromBodies({
+        participantId: 'classes',
+        catalogSeed: rogueBody,
+        baseline: rogueBody,
+        draft,
+      }),
+    )
+    expect(overlay.features.find((feature) => feature.id === cant.id)).toMatchObject({
+      grantGroups: cant.grantGroups,
+      description: '<p>Edited feature text.</p>',
+    })
+
+    const homebrew = await createHomebrewContent(
+      classWriteConfig,
+      campaign.id,
+      {
+        ...rogueBody,
+        name: 'Homebrew grant round trip',
+        slug: 'homebrew-grant-round-trip',
+      },
+      { preserveNestedIds: true },
+    )
+    const copiedFeature = { ...structuredClone(cant), id: 'new-feature-copy' }
+    await updateContentEntity(classWriteConfig, campaign.id, homebrew.id, {
+      features: [...draft.features, copiedFeature],
+    })
+    const catalog = await resolveCatalogForCampaign(classWriteConfig.readConfig, campaign.id)
+    const copy = catalog
+      .find((entity) => entity.id === homebrew.id)
+      ?.features.find((feature) => feature.name === cant.name && feature.id !== cant.id)
+    expect(copy).toMatchObject({ id: expect.any(String), grantGroups: cant.grantGroups })
+    for (const id of [rogue.id, homebrew.id]) {
+      const readBack = catalog.find((entity) => entity.id === id)
+      expect(readBack?.features.find((feature) => feature.id === cant.id)).toMatchObject({
+        grantGroups: cant.grantGroups,
+        description: '<p>Edited feature text.</p>',
+      })
+    }
+  })
+
   it('nested trait override: effective values, sparse storage, write equals read', async () => {
     const campaign = await makeTestCampaign()
     const catalog = await resolveCatalogForCampaign(monstersWriteConfig.readConfig, campaign.id)
@@ -59,7 +124,7 @@ describe('overlay write/read invariants', () => {
 
     const seed = contentEntityBody(swarm as unknown as Record<string, unknown>)
     const editedTraits = (seed.traits as Array<Record<string, unknown>>).map((trait) =>
-      trait.id === 'swarm' && trait.preset === 'swarm' ? { ...trait, noun: 'beetle' } : trait,
+      trait.id === 'swarm' && trait.definitionId === 'swarm' ? { ...trait, noun: 'beetle' } : trait,
     )
     const written = await updateContentEntity(
       monstersWriteConfig,

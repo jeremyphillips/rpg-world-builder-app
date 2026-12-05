@@ -33,7 +33,7 @@ export function resolvePersistedSubclassChoiceClassFeatureFacing(
       kind: 'subclass-choice',
       name: feature.name ?? '',
       level: feature.level,
-      grants: [],
+      grantGroups: [],
       tables: [],
       available: 'available' in feature && feature.available === false ? false : true,
     },

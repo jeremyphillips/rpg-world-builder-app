@@ -349,7 +349,9 @@ describe('classFormDef round-trips', () => {
     const bard = SRD_CLASSES.find((c) => c.slug === 'bard')!
     const formValues = classFormDef.toFormValues(bard) as ClassFormValues
     const wordsOfCreation = formValues.features.find((f) => f.id === 'words-of-creation')
-    const spellRow = wordsOfCreation?.grants.find((r) => r.grantType === 'spells')
+    const spellRow = wordsOfCreation?.grantGroups
+      .flatMap((group) => group.grants)
+      .find((grant) => grant.kind === 'spells')
     expect(spellRow?.spellIds).toEqual([
       'srd-cc-5.2.1:power-word-heal',
       'srd-cc-5.2.1:power-word-kill',
@@ -497,7 +499,7 @@ describe('classFormDef round-trips', () => {
 describe('classFormDef create vs update modes', () => {
   it('create: derives slug and assigns feature ids for new rows', () => {
     const formValues = publishReadyClassValues({
-      features: [{ name: 'Second Wind', level: 1, grants: [], tables: [], available: true }],
+      features: [{ name: 'Second Wind', level: 1, grantGroups: [], tables: [], available: true }],
     })
     const input = classFormDef.toInput(formValues)
     expect(input.slug).toBe(deriveContentKey('Custom Class'))

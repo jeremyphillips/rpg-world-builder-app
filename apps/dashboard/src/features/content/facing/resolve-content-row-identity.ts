@@ -1,6 +1,7 @@
 import {
   choiceOptionTitle,
   isGrantGroupsEligible,
+  grantGroupsSchema,
   isPrimarySpellcastingAction,
   mergeCreatureTraitTemplateConfig,
   monsterActionAuthoring,
@@ -32,7 +33,6 @@ import type { MonsterActionDraftRow } from '../monsters/lib/actions/draft/monste
 import { monsterActionRowDisplayTitles } from '../monsters/lib/actions/list/monster-action-row-display-titles'
 import { presentActionReference } from '../monsters/lib/actions/references/monster-action-reference-presentation'
 import type { MonsterActionSection } from '../monsters/lib/actions/references/monster-action-equipment-references'
-import { formRowsToGrantGroups } from '../lib/forms/grants/grant-form-values'
 import type { ContentRowIdentityBinding, ContentRowIdentityKey } from './content-row-identity.types'
 
 export type ContentRowIdentityEnv = {
@@ -225,13 +225,13 @@ function speciesTraitBinding(row: unknown): ContentRowIdentityBinding {
       detachLabel: pilotFamilyDetachLabel(row),
     }
   }
-  if (kind === 'grant' && Array.isArray(row.grants)) {
-    const grantGroups = formRowsToGrantGroups(row.grants)
-    if (isGrantGroupsEligible(grantGroups)) {
+  if (kind === 'grant') {
+    const parsedGroups = grantGroupsSchema.safeParse(row.grantGroups)
+    if (parsedGroups.success && isGrantGroupsEligible(parsedGroups.data)) {
       const trait = {
         kind: 'grant' as const,
         id: typeof row.id === 'string' ? row.id : 'row',
-        grantGroups,
+        grantGroups: parsedGroups.data,
         nameOverride: typeof row.nameOverride === 'string' ? row.nameOverride : undefined,
       } satisfies ContentTrait
       const override = trait.nameOverride?.trim()

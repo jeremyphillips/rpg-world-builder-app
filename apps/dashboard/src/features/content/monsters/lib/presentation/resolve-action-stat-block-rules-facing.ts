@@ -1,4 +1,5 @@
 import {
+  applyMonsterEntryHeadingQualifiers,
   CHALLENGE_RATING_MECHANICS,
   completeAreaGeometry,
   appendMonsterActionSupplementalText,
@@ -46,8 +47,6 @@ import {
   nextDistinctTitle,
   presentActionReference,
 } from '../actions/references/monster-action-reference-presentation'
-
-import { applyMonsterEntryHeadingQualifiers } from './monster-entry-heading'
 
 export const MONSTER_UNRESOLVED_CATALOG_REFERENCE = 'Unresolved reference'
 

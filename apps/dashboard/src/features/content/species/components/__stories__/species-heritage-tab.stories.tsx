@@ -46,13 +46,13 @@ export const HomebrewWithHeritage: Story = {
             id: 'o1',
             name: 'Breath Weapon',
             description: '<p>Exhale destructive energy.</p>',
-            grants: [],
+            grantGroups: [],
           },
           {
             id: 'o2',
             name: 'Damage Resistance',
             description: '',
-            grants: [],
+            grantGroups: [],
           },
         ],
       }}
@@ -69,8 +69,8 @@ export const SystemSpeciesLockedHeritage: Story = {
         name: 'Draconic Ancestry',
         description: '',
         options: [
-          { id: 'o1', name: 'Breath Weapon', description: '', grants: [] },
-          { id: 'o2', name: 'Damage Resistance', description: '', grants: [] },
+          { id: 'o1', name: 'Breath Weapon', description: '', grantGroups: [] },
+          { id: 'o2', name: 'Damage Resistance', description: '', grantGroups: [] },
         ],
       }}
     />

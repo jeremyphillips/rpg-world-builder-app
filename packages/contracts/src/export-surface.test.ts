@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
 
 import snapshot from './export-surface.snapshot.json'
@@ -31,6 +32,32 @@ describe('@rpg/contracts export surface', () => {
     const exported = new Set([...snapshot.root, ...snapshot.content])
     for (const symbol of removedSymbols) {
       expect(exported.has(symbol), `${symbol} should not be on the export surface`).toBe(false)
+    }
+  })
+
+  it('keeps mechanical construction private across package aliases', () => {
+    const blocked = [
+      'createMechanicalDefinition',
+      'getRegisteredPresetFamilyHandle',
+      'isFixedAreaSaveFamily',
+      'parsePublishConfigForRegistration',
+      'registerMechanicalDefinition',
+      'registerSaveMechanicalDescriptor',
+      'envelopeSaveTargetingBinding',
+      'SaveTargetingBinding',
+    ]
+    for (const barrel of [rootExports, contentExports]) {
+      for (const symbol of blocked) expect(barrel).not.toHaveProperty(symbol)
+    }
+
+    const resolve = createRequire(import.meta.url).resolve
+    for (const prefix of ['@rpg/contracts/content', '@rpg/contracts/rpg/content']) {
+      expect(() => resolve(`${prefix}/preset-family/define-family`)).toThrow(
+        expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
+      )
+      expect(() =>
+        resolve(`${prefix}/lib/resolution/envelope-save/save-targeting-binding`),
+      ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
     }
   })
 

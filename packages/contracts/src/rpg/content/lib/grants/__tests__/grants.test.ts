@@ -5,8 +5,6 @@ import { createSpellCatalogContext } from '../../../spell/spell-catalog-context'
 import { resolveSpellReferenceOutcomes } from '../../../spell/spell-reference'
 import {
   contentGrantSchema,
-  contentTraitSchema,
-  customContentTraitSchema,
   featChoiceGrantSchema,
   flattenGrantGroups,
   formatDamageTypeGrantCompact,
@@ -22,14 +20,18 @@ import {
   formatSpellsGrantSentenceFromResolutions,
   getGrantGroupEffectiveUnlock,
   getUnlockedGrantsAtLevel,
-  grantContentTraitSchema,
   grantGroupsSchema,
-  isGrantGroupsEligible,
   languageChoiceGrantSchema,
-  normalizeContentTrait,
   normalizeGrantGroups,
   resolveGrantGroupsFromContent,
 } from '../grants'
+import {
+  contentTraitSchema,
+  customContentTraitSchema,
+  grantContentTraitSchema,
+  isGrantGroupsEligible,
+  normalizeContentTrait,
+} from '../../../creature/traits/assignment/schema'
 import { renderTraitFacingBlocksHtml, resolveTraitFacing } from '../../../../runtime/facing'
 
 describe('featChoiceGrantSchema', () => {

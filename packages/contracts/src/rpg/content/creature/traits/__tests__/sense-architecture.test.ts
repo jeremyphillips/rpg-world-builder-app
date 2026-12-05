@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { contentTraitSchema } from '../../../lib/grants'
+import { contentTraitSchema } from '../assignment/schema'
 import { createSpeciesInputSchema, type Species, type SpeciesBodyTrait } from '../../../species'
 import { resolveCreatureSenses } from '../../../../runtime/creature/grants/senses'
 import { resolveCreatureTraitGrants } from '../../../../runtime/creature/grants/traits'
@@ -82,7 +82,10 @@ describe('sense template registry', () => {
       },
     ])
 
-    expect(resolved).toHaveLength(2)
+    expect(resolved.map(({ templateId, sources }) => ({ templateId, sources }))).toEqual([
+      { templateId: elfTemplateDarkvision.templateId, sources: ['first'] },
+      { templateId: elfTemplateDarkvision.templateId, sources: ['second'] },
+    ])
     expect(resolveCreatureSenses({ grants: resolved.map((row) => row.grant) })).toEqual([
       { type: 'darkvision', range: 120 },
     ])

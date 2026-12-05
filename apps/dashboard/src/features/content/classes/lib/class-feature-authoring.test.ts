@@ -6,7 +6,7 @@ import { canDuplicateClassFeatureRow, countClassFeaturesByKind } from './class-f
 const baseRow = {
   name: 'Second Wind',
   level: 1,
-  grants: [],
+  grantGroups: [],
   tables: [],
   available: true,
 } satisfies Omit<FeatureRowForm, 'kind' | 'id'>

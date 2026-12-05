@@ -3,13 +3,12 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import '../../../content/mechanical-definition-registrations'
 import {
   CONTENT_TRAIT_KINDS,
   contentTraitSchema,
   grantContentTraitSchema,
   type ContentTraitKind,
-} from '../../../content/lib/grants/grants'
+} from '../../../content/creature/traits/assignment/schema'
 import { resolveTraitFacing } from '../resolve-trait-facing'
 import type { TraitFacingHost } from '../trait-facing-host'
 import { defineSenseTemplate } from '../../../content/creature/traits/sense-templates'

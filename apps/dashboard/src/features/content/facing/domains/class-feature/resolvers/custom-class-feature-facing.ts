@@ -2,6 +2,7 @@ import {
   FacingDocument,
   monsterRichTextIsEmpty,
   resolveAuthoredName,
+  resolveGrantRulesProse,
   type ClassBodyFeature,
   type FacingBlock,
   type FacingResolution,
@@ -15,6 +16,8 @@ function blocksFromCustomRow(row: FeatureRowForm): FacingBlock[] {
   if (description && !monsterRichTextIsEmpty(description)) {
     blocks.push({ kind: 'richText', html: description })
   }
+  const grantProse = resolveGrantRulesProse(row.grantGroups ?? [])
+  if (grantProse.length) blocks.push({ kind: 'rules', document: grantProse })
   for (const table of row.tables ?? []) {
     blocks.push({ kind: 'table', table })
   }
@@ -41,7 +44,7 @@ export function resolvePersistedCustomClassFeatureFacing(
     name: feature.name,
     description: feature.description,
     level: feature.level,
-    grants: [],
+    grantGroups: feature.grantGroups ?? [],
     tables: feature.tables ?? [],
     available: 'available' in feature && feature.available === false ? false : true,
   })

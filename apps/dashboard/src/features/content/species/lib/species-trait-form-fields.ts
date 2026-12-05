@@ -15,9 +15,7 @@ import {
 import { creatureTraitTemplateFields } from '../../lib/creature-traits/creature-trait-template-fields'
 import { traitSaveAuthoringFields } from '../../lib/creature-traits/trait-save-authoring-fields'
 import type { TraitRowForm } from './species-trait-form-schema'
-import { grantArrayFields } from '../../lib/forms/grants/grant-form-fields'
-import { GRANT_TYPES, GRANT_TYPE_LABELS } from '../../lib/forms/grants/grant-form-schema'
-import { formRowsToGrantGroups } from '../../lib/forms/grants/grant-form-values'
+import { persistedGrantGroupField } from '../../lib/forms/grants/persisted-grant-fields'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import {
   TRAIT_DERIVED_DISPLAY_DESCRIPTION,
@@ -42,12 +40,6 @@ export function visibleForGrantOverrides(): FieldVisibility {
 function traitCustomBranchFields(ctx: ContentFormCtx): FormItem[] {
   return [
     {
-      type: 'text',
-      name: 'name',
-      label: 'Name',
-      required: true,
-    },
-    {
       type: 'richtext',
       name: 'description',
       label: 'Description',
@@ -55,16 +47,12 @@ function traitCustomBranchFields(ctx: ContentFormCtx): FormItem[] {
       internalLinkOptions: ctx.options?.richTextInternalLinkOptions,
       contentTypeOptions: ctx.options?.richTextContentTypeOptions,
     },
+    persistedGrantGroupField(ctx),
   ]
 }
 
 function traitGrantBranchFields(ctx: ContentFormCtx): FormItem[] {
   return [
-    {
-      type: 'text',
-      name: 'nameOverride',
-      label: 'Name override',
-    },
     {
       kind: 'group',
       heading: {
@@ -90,23 +78,19 @@ function traitGrantBranchFields(ctx: ContentFormCtx): FormItem[] {
         },
       ],
     },
-    ...grantArrayFields(GRANT_TYPES, GRANT_TYPE_LABELS, ctx),
+    persistedGrantGroupField(ctx),
   ]
 }
 
 function traitTemplateBranchFields(_ctx: ContentFormCtx): FormItem[] {
-  return [
-    {
-      type: 'text',
-      name: 'nameOverride',
-      label: 'Name override',
-    },
-    ...creatureTraitTemplateFields(),
-  ]
+  return [...creatureTraitTemplateFields()]
 }
 
 function traitSaveBranchFields(ctx: ContentFormCtx): FormItem[] {
-  return traitSaveAuthoringFields(ctx, { previewContext: { kind: 'character' } })
+  return traitSaveAuthoringFields(ctx, {
+    previewContext: { kind: 'character' },
+    includeName: false,
+  })
 }
 
 export function buildSpeciesTraitRowVariantTopology(ctx: ContentFormCtx): ArrayRowVariantTopology {
@@ -164,18 +148,20 @@ export function traitItemFields(ctx: ContentFormCtx): FormItem[] {
       ],
     },
     ...creatureTraitTemplateFields(),
-    ...traitSaveAuthoringFields(ctx, { previewContext: { kind: 'character' } }).map((field) => ({
+    ...traitSaveAuthoringFields(ctx, {
+      previewContext: { kind: 'character' },
+      includeName: false,
+    }).map((field) => ({
       ...field,
       visibility: visibleForTraitKind('save'),
     })),
-    ...grantArrayFields(GRANT_TYPES, GRANT_TYPE_LABELS, ctx).map((field) => ({
-      ...field,
+    {
+      ...persistedGrantGroupField(ctx),
       visibility: {
         dependsOn: ['kind'],
-        visibleWhen: (watched: Record<string, unknown>) =>
-          watched['kind'] !== 'template' && watched['kind'] !== 'save',
+        visibleWhen: (watched) => watched['kind'] === 'custom' || watched['kind'] === 'grant',
       },
-    })),
+    },
   ]
 }
 
@@ -203,7 +189,7 @@ export function traitItemTitle(values: Record<string, unknown>, index: number): 
     return row.name?.trim() || ''
   }
   if (row.kind === 'grant') {
-    const grantGroups: GrantGroups = formRowsToGrantGroups(row.grants)
+    const grantGroups: GrantGroups = row.grantGroups
     if (isGrantGroupsEligible(grantGroups)) {
       return resolvedDisplayNameName(
         resolveTraitDisplayName({

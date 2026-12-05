@@ -20,7 +20,7 @@ type Feature = {
   name: string
   level: number
   description: string
-  grants: never[]
+  grantGroups: never[]
   available?: boolean
 }
 
@@ -71,7 +71,7 @@ const rage: Feature = {
   name: 'Rage',
   level: 1,
   description: '',
-  grants: [],
+  grantGroups: [],
 }
 const unarmored: Feature = {
   kind: 'custom',
@@ -79,7 +79,7 @@ const unarmored: Feature = {
   name: 'Unarmored Defense',
   level: 1,
   description: '',
-  grants: [],
+  grantGroups: [],
 }
 
 async function deleteViaOverflow(user: ReturnType<typeof userEvent.setup>, title: string) {
@@ -191,7 +191,7 @@ describe('ClassFeaturesTab', () => {
       name: 'Weapon Mastery',
       level: 1,
       description: '',
-      grants: [],
+      grantGroups: [],
     }
     const dangerSense: Feature = {
       kind: 'custom',
@@ -199,7 +199,7 @@ describe('ClassFeaturesTab', () => {
       name: 'Danger Sense',
       level: 2,
       description: '',
-      grants: [],
+      grantGroups: [],
     }
     const recklessAttack: Feature = {
       kind: 'custom',
@@ -207,7 +207,7 @@ describe('ClassFeaturesTab', () => {
       name: 'Reckless Attack',
       level: 2,
       description: '',
-      grants: [],
+      grantGroups: [],
     }
 
     render(<TabShell features={[rage, unarmored, weaponMastery, dangerSense, recklessAttack]} />)
@@ -227,9 +227,9 @@ describe('ClassFeaturesTab', () => {
     render(
       <TabShell
         features={[
-          { kind: 'custom', id: 'f1', name: 'A', level: 1, description: '', grants: [] },
-          { kind: 'custom', id: 'f2', name: 'B', level: 12, description: '', grants: [] },
-          { kind: 'custom', id: 'f3', name: 'C', level: 1, description: '', grants: [] },
+          { kind: 'custom', id: 'f1', name: 'A', level: 1, description: '', grantGroups: [] },
+          { kind: 'custom', id: 'f2', name: 'B', level: 12, description: '', grantGroups: [] },
+          { kind: 'custom', id: 'f3', name: 'C', level: 1, description: '', grantGroups: [] },
         ]}
         onFormReady={(form) => {
           formApi = form
@@ -258,7 +258,7 @@ describe('ClassFeaturesTab', () => {
       name: 'Fighter Subclass',
       level: 3,
       description: '',
-      grants: [],
+      grantGroups: [],
     }
 
     render(

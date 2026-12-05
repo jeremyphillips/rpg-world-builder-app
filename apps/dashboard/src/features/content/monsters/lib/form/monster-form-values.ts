@@ -44,7 +44,6 @@ import { hydrateOnHitInActionList } from '../../../lib/forms/mechanics/effects/h
 import { mapWeaponActionDamageToForm } from '../actions/weapon/monster-weapon-damage-form'
 import {
   hydrateMonsterSaveResolutionInAction,
-  withDefaultSaveResolutionTarget,
   withSaveOutcomeSlots,
 } from '../actions/save/monster-save-resolution-target.lib'
 import type { ContentPreparedWrite } from '../../../lib/forms/shells/submit/pipeline/content-prepared-write.types'
@@ -206,11 +205,7 @@ function hydrateEntityActionListForForm(actions: readonly Record<string, unknown
   return hydrateOnHitInActionList(
     actions
       .map(mapWeaponActionDamageToForm)
-      .map((action) =>
-        withSaveOutcomeSlots(
-          withDefaultSaveResolutionTarget(hydrateMonsterSaveResolutionInAction(action)),
-        ),
-      ),
+      .map((action) => withSaveOutcomeSlots(hydrateMonsterSaveResolutionInAction(action))),
   )
 }
 

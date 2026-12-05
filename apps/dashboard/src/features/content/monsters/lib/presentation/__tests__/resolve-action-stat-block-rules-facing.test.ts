@@ -324,6 +324,7 @@ describe('mapSaveActionFacing', () => {
     const acquired = monsterActionSchema.parse(
       createMonsterActionFromAcquisition({
         type: 'family',
+        definitionId: 'save',
         familyId: 'breath-weapon',
         generic: false,
         presetId: 'fire-breath',
@@ -359,6 +360,7 @@ describe('mapSaveActionFacing', () => {
     const acquired = monsterActionSchema.parse(
       createMonsterActionFromAcquisition({
         type: 'family',
+        definitionId: 'save',
         familyId: 'breath-weapon',
         generic: false,
         presetId: 'sleep-breath',

@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import {
+  createMonsterDraftInputSchema,
+  createMonsterInputSchema,
+  createSpeciesDraftInputSchema,
+  createSpeciesInputSchema,
+  monsterDraftStoredSchema,
+  monsterSchema,
+  speciesDraftStoredSchema,
+  speciesSchema,
+  updateMonsterDraftInputSchema,
+  updateMonsterInputSchema,
+  updateSpeciesDraftInputSchema,
+  updateSpeciesInputSchema,
+} from '@rpg/contracts'
+
+import { monstersWriteConfig } from '../monsters/monsters.config'
+import { speciesWriteConfig } from '../species/species.config'
 
 import {
   resolveStoredSchema,
@@ -80,4 +97,47 @@ describe('resolveStoredSchema', () => {
 
     expect(resolveStoredSchema(publishOnly, 'draft')).toBe(publishStoredSchema)
   })
+})
+
+describe('structured save host write registrations', () => {
+  const hosts = [
+    [
+      monstersWriteConfig,
+      createMonsterDraftInputSchema,
+      updateMonsterDraftInputSchema,
+      monsterDraftStoredSchema,
+      createMonsterInputSchema,
+      updateMonsterInputSchema,
+      monsterSchema,
+    ],
+    [
+      speciesWriteConfig,
+      createSpeciesDraftInputSchema,
+      updateSpeciesDraftInputSchema,
+      speciesDraftStoredSchema,
+      createSpeciesInputSchema,
+      updateSpeciesInputSchema,
+      speciesSchema,
+    ],
+  ] as const
+
+  it.each(hosts)(
+    'uses explicit draft and published write schemas for $typeName',
+    (
+      config,
+      draftCreate,
+      draftUpdate,
+      draftStored,
+      publishCreate,
+      publishUpdate,
+      publishStored,
+    ) => {
+      expect(config.createDraftInputSchema).toBe(draftCreate)
+      expect(config.updateDraftInputSchema).toBe(draftUpdate)
+      expect(config.draftStoredSchema).toBe(draftStored)
+      expect(config.createInputSchema).toBe(publishCreate)
+      expect(config.updateInputSchema).toBe(publishUpdate)
+      expect(config.storedSchema).toBe(publishStored)
+    },
+  )
 })

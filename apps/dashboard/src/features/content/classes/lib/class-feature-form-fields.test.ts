@@ -18,7 +18,6 @@ import {
   subclassFeatureFromFormRow,
   formatFeatureRowSummary,
 } from './class-feature-form-fields'
-import { GRANT_DEFAULT_UNLOCK_LEVEL } from '../../lib/forms/grants/grant-form-schema'
 import { createSpellcastingFeature } from './class-spellcasting-features'
 
 const rageProgressionTable = {
@@ -40,7 +39,7 @@ describe('class feature form round-trip', () => {
     const rowWithTables = {
       name: 'Rage',
       level: 1,
-      grants: [],
+      grantGroups: [],
       tables: [rageProgressionTable],
     }
 
@@ -101,7 +100,7 @@ describe('class feature form round-trip', () => {
       kind: 'custom' as const,
       name: 'Second Wind',
       level: 1,
-      grants: [],
+      grantGroups: [],
       tables: [],
       available: true,
     }
@@ -125,7 +124,7 @@ describe('class feature form round-trip', () => {
       id: 'improved-critical',
       name: 'Improved Critical',
       level: 3,
-      grants: [],
+      grantGroups: [],
       tables: [],
       available: false,
     }
@@ -138,7 +137,7 @@ describe('class feature form round-trip', () => {
       kind: 'custom' as const,
       name: 'Second Wind',
       level: 1,
-      grants: [],
+      grantGroups: [],
       tables: [],
       available: false,
     }
@@ -153,7 +152,7 @@ describe('class feature form round-trip', () => {
       id: 'second-wind',
       name: 'Second Wind',
       level: 1,
-      grants: [],
+      grantGroups: [],
       tables: [],
       available: true,
     }
@@ -169,7 +168,13 @@ describe('formatFeatureRowSummary', () => {
       formatFeatureRowSummary({
         name: 'Rage',
         level: 1,
-        grants: [{ grantType: 'movement' }],
+        grantGroups: [
+          {
+            grants: [
+              { id: 'move-one', kind: 'movement', operation: 'set', mode: 'walk', feet: 30 },
+            ],
+          },
+        ],
       }),
     ).toBe('Level 1 · 1 grant')
   })
@@ -179,7 +184,18 @@ describe('formatFeatureRowSummary', () => {
       formatFeatureRowSummary({
         name: 'Extra Attack',
         level: 3,
-        grants: [{ grantType: 'movement' }, { grantType: 'skillProficiency' }],
+        grantGroups: [
+          {
+            grants: [
+              { id: 'move-one', kind: 'movement', operation: 'set', mode: 'walk', feet: 30 },
+              {
+                id: 'skill-one',
+                kind: 'skillProficiency',
+                grant: { kind: 'fixed', skillIds: ['stealth'] },
+              },
+            ],
+          },
+        ],
       }),
     ).toBe('Level 3 · 2 grants')
   })
@@ -189,7 +205,7 @@ describe('formatFeatureRowSummary', () => {
       formatFeatureRowSummary({
         name: 'Extra Attack',
         level: 5,
-        grants: [],
+        grantGroups: [],
       }),
     ).toBe('Level 5')
   })
@@ -290,57 +306,25 @@ describe('featureFromFormRow spellcasting granting rows', () => {
 })
 
 describe('createFeatureRowFormSchema', () => {
-  it('rejects grant unlock levels at or below the feature level', () => {
-    const schema = createFeatureRowFormSchema()
+  const schema = createFeatureRowFormSchema()
+  const language = { id: 'language-one', kind: 'languages', languageIds: ['common'] }
+
+  it('rejects an unlock before the feature level at the group field path', () => {
     const result = schema.safeParse({
       name: 'Domain Spells',
       level: 3,
-      grants: [
-        {
-          grantType: 'languages',
-          unlockLevel: 3,
-          language: 'common',
-        },
-      ],
+      grantGroups: [{ unlock: { level: 2 }, grants: [language] }],
     })
-
-    expect(result.success).toBe(false)
-    if (!result.success) {
-      expect(
-        result.error.issues.some((issue) => issue.path.join('.') === 'grants.0.unlockLevel'),
-      ).toBe(true)
-    }
+    expect(result.error?.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: ['grantGroups', 0, 'unlock', 'level'] }),
+      ]),
+    )
   })
 
-  it('accepts default unlock and later unlock levels', () => {
-    const schema = createFeatureRowFormSchema()
-
-    expect(
-      schema.safeParse({
-        name: 'Domain Spells',
-        level: 3,
-        grants: [
-          {
-            grantType: 'languages',
-            unlockLevel: GRANT_DEFAULT_UNLOCK_LEVEL,
-            language: 'common',
-          },
-        ],
-      }).success,
-    ).toBe(true)
-
-    expect(
-      schema.safeParse({
-        name: 'Domain Spells',
-        level: 3,
-        grants: [
-          {
-            grantType: 'languages',
-            unlockLevel: 5,
-            language: 'common',
-          },
-        ],
-      }).success,
-    ).toBe(true)
+  it.each([undefined, { level: 3 }, { level: 5 }])('preserves the authored unlock %j', (unlock) => {
+    const group = { ...(unlock ? { unlock } : {}), grants: [language] }
+    const result = schema.parse({ name: 'Domain Spells', level: 3, grantGroups: [group] })
+    expect(result.grantGroups).toEqual([group])
   })
 })

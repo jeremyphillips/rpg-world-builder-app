@@ -27,9 +27,16 @@ const monsterHost = {
 
 describe('unified name pilots', () => {
   it('acquires sunlight sensitivity from the shared family selection', () => {
-    const id = familyAcquisitionItemId('light-sensitivity', {
-      presetId: 'sunlight-sensitivity',
-    })
+    const id = familyAcquisitionItemId(
+      {
+        namespace: 'creature-trait',
+        definitionId: 'light-sensitivity',
+        familyId: 'light-sensitivity',
+      },
+      {
+        presetId: 'sunlight-sensitivity',
+      },
+    )
     const draft = createDraftRowFromAcquisitionId(id, 'species-light')
     expect(draft).toMatchObject({
       kind: 'template',
@@ -95,6 +102,7 @@ describe('unified name pilots', () => {
   it('resolves fire breath and generic breath from family acquisition', () => {
     const fire = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'save',
       familyId: 'breath-weapon',
       generic: false,
       presetId: 'fire-breath',
@@ -108,6 +116,7 @@ describe('unified name pilots', () => {
 
     const generic = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'save',
       familyId: 'breath-weapon',
       generic: true,
     })
@@ -131,6 +140,7 @@ describe('unified name pilots', () => {
   it('detaches bite to natural attack while preserving mechanics', () => {
     const bite = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'natural-weapon',
       familyId: 'natural-attack',
       generic: false,
       presetId: 'bite',

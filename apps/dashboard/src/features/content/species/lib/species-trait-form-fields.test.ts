@@ -44,14 +44,14 @@ describe('species trait field configuration', () => {
     expect(names).not.toContain('name')
   })
 
-  it('registers name on the custom branch and nameOverride on grant/template topology', () => {
+  it('keeps names on the inline title across the declared trait branches', () => {
     const ctx = {} as Parameters<typeof traitItemFields>[0]
     const topology = traitRowVariantTopologyFields(ctx)
     const names = flattenFields(topology)
       .filter((field) => field.type === 'text')
       .map((field) => resolveFieldConfigPrimaryName(field))
-    expect(names).toContain('name')
-    expect(names).toContain('nameOverride')
+    expect(names).not.toContain('name')
+    expect(names).not.toContain('nameOverride')
     expect(JSON.stringify(topology)).toContain('config.uses.normal')
   })
 
@@ -68,13 +68,13 @@ describe('species trait field configuration', () => {
     const topologyNames = flattenFields(
       traitRowVariantTopologyFields({} as Parameters<typeof traitItemFields>[0]),
     ).map((field) => resolveFieldConfigPrimaryName(field))
-    expect(topologyNames).toContain('name')
+    expect(topologyNames).not.toContain('name')
   })
 
   it('defaults omitted kind to custom on the draft schema', () => {
     const parsed = traitRowDraftFormSchema.parse({
       name: 'Keen Senses',
-      grants: [],
+      grantGroups: [],
     })
     expect(parsed.kind).toBe('custom')
   })
@@ -83,15 +83,17 @@ describe('species trait field configuration', () => {
     const result = traitRowFormSchema.safeParse({
       kind: 'grant',
       overrideDisplay: false,
-      grants: [{ grantType: 'senses', senseRange: 60 }],
+      grantGroups: [{ grants: [{ id: 'sense-one', kind: 'sense', range: 60 }] }],
     })
 
     expect(result.success).toBe(false)
     if (!result.success) {
       expect(
-        result.error.issues.some((issue) => issue.path.join('.') === 'grants.0.senseType'),
+        result.error.issues.some((issue) => issue.path.join('.') === 'grantGroups.0.grants.0.type'),
       ).toBe(true)
-      expect(result.error.issues.some((issue) => issue.path.join('.') === 'grants')).toBe(false)
+      expect(result.error.issues.some((issue) => issue.path.join('.') === 'grantGroups')).toBe(
+        false,
+      )
     }
   })
 
@@ -99,13 +101,15 @@ describe('species trait field configuration', () => {
     const result = traitRowFormSchema.safeParse({
       kind: 'grant',
       overrideDisplay: false,
-      grants: [{ grantType: 'resistances', resistances: [] }],
+      grantGroups: [{ grants: [{ id: 'resist-one', kind: 'resistances', damageTypes: [] }] }],
     })
 
     expect(result.success).toBe(false)
     if (!result.success) {
       expect(
-        result.error.issues.some((issue) => issue.path.join('.') === 'grants.0.resistances'),
+        result.error.issues.some(
+          (issue) => issue.path.join('.') === 'grantGroups.0.grants.0.damageTypes',
+        ),
       ).toBe(true)
     }
   })

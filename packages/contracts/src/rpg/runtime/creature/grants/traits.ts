@@ -58,6 +58,7 @@ type PendingGrant<TSource> = {
   sources: TSource[]
   unlockLevel: number
   templateKey?: string
+  templateId?: string
 }
 
 function grantsFromTrait<TSource>(
@@ -77,6 +78,7 @@ function grantsFromTrait<TSource>(
       grant: grantFromTemplateBody(templateId, index, body),
       sources: [source],
       unlockLevel: parentLevel,
+      templateId,
       templateKey:
         sourcePolicy === 'emit-each'
           ? `${templateId}:${index}:${assignment.trait.id}`
@@ -126,9 +128,7 @@ export function resolveCreatureTraitGrants<TSource>(
       grant: pending.grant,
       sources: pending.sources,
       unlockLevel: pending.unlockLevel,
-      ...(pending.templateKey
-        ? { templateId: pending.templateKey.slice(0, pending.templateKey.lastIndexOf(':')) }
-        : {}),
+      ...(pending.templateId ? { templateId: pending.templateId } : {}),
     }
   })
 }
