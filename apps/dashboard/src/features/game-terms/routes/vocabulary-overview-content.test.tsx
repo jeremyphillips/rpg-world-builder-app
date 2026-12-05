@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import type { ResolvedVocabularyOptionSet } from '@rpg/contracts'
 
 vi.mock('@/features/campaign', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/features/campaign')>()
+  const actual = (await importOriginal()) as Record<string, unknown>
   return {
     ...actual,
     useCanManageCampaign: vi.fn(),

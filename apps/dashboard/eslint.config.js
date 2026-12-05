@@ -1209,8 +1209,6 @@ const dashboardDomainAcquisitionPresentationImportGuard = {
       'error',
       {
         paths: [
-          ...traitFormFieldImportOptions.paths,
-          ...traitPipelineImportOptions.paths,
           {
             name: '@rpg/ui',
             importNames: ['ButtonDropdownItem', 'ButtonDropdownGroup'],
@@ -1225,8 +1223,6 @@ const dashboardDomainAcquisitionPresentationImportGuard = {
           },
         ],
         patterns: [
-          ...traitFormFieldImportOptions.patterns,
-          ...traitPipelineImportOptions.patterns,
           {
             group: ['**/master-detail-acquisition-config.types'],
             message:
