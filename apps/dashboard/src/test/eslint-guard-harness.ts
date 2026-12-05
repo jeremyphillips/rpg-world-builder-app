@@ -25,6 +25,20 @@ export function isRestrictedImportViolation(
   )
 }
 
+export function isRestrictedSyntaxViolation(
+  messages: ESLint.LintResult['messages'] | undefined,
+  messageIncludes?: string,
+): boolean {
+  return (
+    messages?.some(
+      (message) =>
+        message.severity === 2 &&
+        message.ruleId === 'no-restricted-syntax' &&
+        (messageIncludes === undefined || message.message.includes(messageIncludes)),
+    ) ?? false
+  )
+}
+
 export function createDashboardEslintGuardHarness() {
   const eslint = new ESLint({
     cwd: dashboardRoot,
@@ -40,5 +54,15 @@ export function createDashboardEslintGuardHarness() {
     expect(isRestrictedImportViolation(result?.messages)).toBe(expectRestricted)
   }
 
-  return { eslint, expectRestrictedImport }
+  async function expectRestrictedSyntax(
+    source: string,
+    filePath: string,
+    expectRestricted: boolean,
+    messageIncludes?: string,
+  ) {
+    const [result] = await eslint.lintText(`${source}\n`, { filePath })
+    expect(isRestrictedSyntaxViolation(result?.messages, messageIncludes)).toBe(expectRestricted)
+  }
+
+  return { eslint, expectRestrictedImport, expectRestrictedSyntax }
 }

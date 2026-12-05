@@ -10,6 +10,15 @@ import {
   createSubsystemBoundaryGuards,
   mergeRestrictedImportOptions,
 } from './eslint/subsystem-boundaries.js'
+import {
+  characterBuilderGenericDraftPatchCallbackMessage,
+  characterBuilderShellStepWiringFiles,
+  characterBuilderShellStepWiringIgnores,
+  characterBuilderStepMutationImportRestrictions,
+  characterBuilderStepMutationSurfaceFiles,
+  characterBuilderStepMutationSurfaceIgnores,
+  characterBuilderStepMutationSyntaxRestrictions,
+} from './eslint/character-builder-mutation-boundary.js'
 
 const dashboardDatatableFilterRegionImportGuard = {
   files: [
@@ -906,6 +915,32 @@ const dashboardDomainLibSubsystemImportGuard = {
   },
 }
 
+const dashboardCharacterBuilderShellStepWiringGuard = {
+  files: characterBuilderShellStepWiringFiles,
+  ignores: characterBuilderShellStepWiringIgnores,
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: "JSXAttribute[name.name='onDraftChange']",
+        message: characterBuilderGenericDraftPatchCallbackMessage,
+      },
+      {
+        selector: "JSXAttribute[name.name='commitDraftEdit']",
+        message: characterBuilderGenericDraftPatchCallbackMessage,
+      },
+      {
+        selector: "TSPropertySignature[key.name='onDraftChange']",
+        message: characterBuilderGenericDraftPatchCallbackMessage,
+      },
+      {
+        selector: "TSPropertySignature[key.name='commitDraftEdit']",
+        message: characterBuilderGenericDraftPatchCallbackMessage,
+      },
+    ],
+  },
+}
+
 const dashboardCharacterBuilderFeatureInternalImportGuard =
   characterBuilderBoundaries.buildConsumerImportGuard({
     files: ['src/features/character/**/*.{ts,tsx}'],
@@ -942,6 +977,30 @@ const dashboardCharacterBuilderCardRecipesImportGuard =
 
 const dashboardCharacterBuilderInsiderImportGuard =
   characterBuilderBoundaries.buildInsiderImportGuard()
+
+const characterBuilderFeatureInternalRestrictedImportOptions =
+  dashboardCharacterBuilderFeatureInternalImportGuard.rules[
+    '@typescript-eslint/no-restricted-imports'
+  ][1]
+
+const characterBuilderInsiderRestrictedImportOptions =
+  dashboardCharacterBuilderInsiderImportGuard.rules['@typescript-eslint/no-restricted-imports'][1]
+
+const dashboardCharacterBuilderStepMutationBypassGuard = {
+  files: characterBuilderStepMutationSurfaceFiles,
+  ignores: characterBuilderStepMutationSurfaceIgnores,
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      mergeRestrictedImportOptions(
+        characterBuilderFeatureInternalRestrictedImportOptions,
+        characterBuilderInsiderRestrictedImportOptions,
+        characterBuilderStepMutationImportRestrictions[1],
+      ),
+    ],
+    'no-restricted-syntax': characterBuilderStepMutationSyntaxRestrictions,
+  },
+}
 
 const dashboardCharacterBuilderFeatureIndexReexporterGuard = buildBarrelReexporterGuard({
   files: [characterFeatureIndexPath],
@@ -1434,9 +1493,11 @@ export default [
   dashboardCampaignSubsystemImportGuard,
   dashboardContentSubsystemImportGuard,
   dashboardMasterDetailDomainImportGuard,
+  dashboardCharacterBuilderShellStepWiringGuard,
   dashboardCharacterBuilderFeatureInternalImportGuard,
   dashboardCharacterBuilderCardRecipesImportGuard,
   dashboardCharacterBuilderInsiderImportGuard,
+  dashboardCharacterBuilderStepMutationBypassGuard,
   dashboardCharacterBuilderFeatureIndexReexporterGuard,
   dashboardTableBuilderLibInsiderImportGuard,
   dashboardTableBuilderUiBridgeReexporterGuard,
