@@ -72,7 +72,7 @@ import { QuickNpcStartingChoiceCategorySummary } from './quick-npc-starting-choi
 import { QuickNpcRequirementsFields } from './quick-npc-requirements-fields'
 import { QuickNpcStartingChoiceSelectedRow } from './quick-npc-starting-choice-selected-row'
 import { QuickNpcStartingChoiceSubsectionHeader } from './quick-npc-starting-choice-subsection-header'
-import { ChoiceGrantedRow } from '../../../components/builder/steps/shared/choice-section/choice-granted-row'
+import { ChoiceGrantedRow } from '../../../components/choice-sets/choice-granted-row'
 import { QuickNpcStartingEquipmentPanel } from './quick-npc-starting-equipment-panel'
 import {
   quickNpcStartingChoiceAddControlClasses,

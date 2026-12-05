@@ -11,7 +11,7 @@ import {
   type GenericCardDensity,
 } from '@rpg/ui'
 
-import { BuilderOptionCardImage } from './builder/steps/shared/builder-option-card-image'
+import { OptionCardImage } from './option-card-image/option-card-image'
 import { CampaignDisplayName, buildCampaignDisplay } from '@/features/campaign'
 import { resolveCharacterRosterStatusPresentation } from '../lib/campaign-roster-presentation'
 import type { CharacterListCardData } from './character-list-card.lib'
@@ -106,7 +106,7 @@ export function CharacterListCard({
       stretch
       leadMedia={
         card.displayImagesByRole?.primary ? (
-          <BuilderOptionCardImage display={card.displayImagesByRole.primary} alt="" />
+          <OptionCardImage display={card.displayImagesByRole.primary} alt="" />
         ) : undefined
       }
     >

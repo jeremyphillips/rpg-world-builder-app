@@ -1,7 +1,7 @@
 import type { BuilderChoiceSectionModel } from '@rpg/contracts'
 import { EmptyPanel, Text } from '@rpg/ui'
 
-import { ChoiceGrantedRow } from './choice-granted-row'
+import { ChoiceGrantedRow } from '../../../../choice-sets/choice-granted-row'
 import { ChoiceSelectedRow } from './choice-selected-row'
 import {
   choiceSectionEntityListClasses,

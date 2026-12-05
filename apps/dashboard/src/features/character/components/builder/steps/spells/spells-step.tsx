@@ -1,23 +1,8 @@
 import { useSpellsStep } from '../../../../hooks/use-spells-step'
-import type { CharacterBuilderNavigateToStep } from '../../../../lib/builder/character-builder-navigation-options'
-import type {
-  CharacterBuildContext,
-  CharacterBuilderDraft,
-  CharacterBuildPreview,
-  ChoiceSet,
-} from '@rpg/contracts'
-import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
+import type { SpellsStepProps } from '../../../../hooks/use-spells-step.types'
 import { SpellsStepView } from './spells-step-view'
 
-export type SpellsStepProps = {
-  context: CharacterBuildContext
-  draft: CharacterBuilderDraft
-  preview: CharacterBuildPreview | null
-  resolvedChoiceSets: readonly ChoiceSet[]
-  validationIssues: CharacterBuildValidationIssue[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
-  onNavigateToStep: CharacterBuilderNavigateToStep
-}
+export type { SpellsStepProps } from '../../../../hooks/use-spells-step.types'
 
 export function SpellsStep(props: SpellsStepProps) {
   const step = useSpellsStep(props)

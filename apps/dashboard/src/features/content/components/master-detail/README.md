@@ -74,8 +74,11 @@ Policy → [verification-artifacts.md](../../../../../../docs/verification-artif
 
 ## Enforcement (dashboard)
 
-Hand-wired in [`eslint.config.js`](../../../../../eslint.config.js): external deep
-import ban, in-subsystem barrel ban, cross-family `internal/**` ban, domain
-neutrality under `components/master-detail/**`, `NestedResource` barrel
-`importNames`, shell import allowlist. Matrix coverage lives in dashboard Vitest
-`lintText` specs — not a shared `@rpg/config` fragment yet.
+[`eslint/subsystem-boundaries.js`](../../../../../eslint/subsystem-boundaries.js)
+(`createSubsystemBoundaryGuards`) plus master–detail overlays in
+[`eslint.config.js`](../../../../../eslint.config.js): external deep import ban,
+in-subsystem barrel ban, cross-family `internal/**` ban, domain neutrality,
+`NestedResource` barrel `importNames`, shell import allowlist. Matrix coverage:
+`src/test/master-detail-enforcement-eslint-guard.test.ts` via
+[`eslint-guard-harness.ts`](../../../../test/eslint-guard-harness.ts). Not
+promoted to `@rpg/config` yet.

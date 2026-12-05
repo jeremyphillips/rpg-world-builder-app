@@ -1,11 +1,8 @@
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-import { ESLint } from 'eslint'
-import { describe, expect, it } from 'vitest'
+import { describe, it } from 'vitest'
 
-const dashboardRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const ruleId = '@typescript-eslint/no-restricted-imports'
+import { createDashboardEslintGuardHarness, dashboardRoot } from './eslint-guard-harness'
 
 const mdIndexPath = path.join(
   dashboardRoot,
@@ -28,15 +25,8 @@ const detailBodyPath = path.join(
   'src/features/content/components/master-detail/editor/internal/detail-body.tsx',
 )
 
-function restricted(messages: ESLint.LintResult['messages'] | undefined) {
-  return messages?.some((message) => message.ruleId === ruleId && message.severity === 2) ?? false
-}
-
 describe('master–detail subsystem ESLint enforcement', () => {
-  const eslint = new ESLint({
-    cwd: dashboardRoot,
-    overrideConfigFile: path.join(dashboardRoot, 'eslint.config.js'),
-  })
+  const { expectRestrictedImport } = createDashboardEslintGuardHarness()
 
   it.each([
     [
@@ -144,7 +134,6 @@ describe('master–detail subsystem ESLint enforcement', () => {
       false,
     ],
   ])('lintText case: %s → restricted=%s', async (source, filePath, expectRestricted) => {
-    const [result] = await eslint.lintText(`${source}\n`, { filePath })
-    expect(restricted(result?.messages)).toBe(expectRestricted)
+    await expectRestrictedImport(source, filePath, expectRestricted)
   })
 })

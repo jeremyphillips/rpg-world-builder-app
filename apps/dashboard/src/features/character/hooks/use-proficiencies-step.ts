@@ -10,7 +10,7 @@ import {
 
 import { withChoiceSetSelections } from '../lib/choice-sets/choice-set-selections'
 import { reconcileProficiencyStepReadiness } from '../lib/proficiencies/proficiencies-step.lib'
-import type { ProficienciesStepProps } from '../components/builder/steps/proficiencies/proficiencies-step.types'
+import type { ProficienciesStepProps } from './use-proficiencies-step.types'
 
 export function useProficienciesStep({
   context,

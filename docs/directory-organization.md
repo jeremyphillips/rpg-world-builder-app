@@ -181,9 +181,10 @@ Reusable convention for crowded or multi-family UI under `apps/dashboard`
 composition, and **intended consumption**—not React tree shape or file count—justify
 a stronger boundary than a flat folder.
 
-**Proof of concept:** `master-detail` is the active initiative proving this
-convention (filesystem, docs, enforcement). Unrelated trees are out of scope for
-that work; follow-ups may adopt the same pattern later.
+**Adoptions:** `master-detail` proved the convention (filesystem, docs,
+enforcement). **`character/components/builder`** is the second adoption — same
+tiers and ESLint factory, builder-specific overlays only. Other trees adopt
+per initiative; do not assume they are sealed.
 
 Dashboard feature roots and barrels remain governed by
 [feature-structure.md](../apps/dashboard/docs/feature-structure.md) and
@@ -232,27 +233,41 @@ verification companions so production responsibilities stay obvious — see
 
 ### Mandatory, optional, and enforced
 
-| Convention                                                              | Status                                                                                   |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Subsystem `index.ts` for sealed clusters that opt in                    | **Mandatory** when adopting the component subsystem archetype                            |
-| Family `internal/` when private implementation modules exist            | **Mandatory**                                                                            |
-| Three-tier consumption semantics documented                             | **Mandatory** in docs; empty tiers may be absent on disk                                 |
-| Contextual rename under `internal/`                                     | **Optional**                                                                             |
-| Nested component families under a subsystem                             | **Supported**; shallow nesting is enough unless ownership demands more                   |
-| External consumers → subsystem barrel only                              | **Enforced** (ESLint; hand-wired per subsystem until shared fragment exists) when sealed |
-| Cross-family import of another family’s `internal/**`                   | **Enforced**                                                                             |
-| Restricted-consumer named exports on the barrel (allowlisted importers) | **Enforced** where documented (e.g. `importNames`)                                       |
-| Domain neutrality for shared UI kits                                    | **Enforced** where documented for that subsystem                                         |
-| CSS `@import` of family-private styles                                  | **Documented** per subsystem; not always ESLint-visible                                  |
+| Convention                                                              | Status                                                                                              |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Subsystem `index.ts` for sealed clusters that opt in                    | **Mandatory** when adopting the component subsystem archetype                                       |
+| Family `internal/` when private implementation modules exist            | **Mandatory**                                                                                       |
+| Three-tier consumption semantics documented                             | **Mandatory** in docs; empty tiers may be absent on disk                                            |
+| Contextual rename under `internal/`                                     | **Optional**                                                                                        |
+| Nested component families under a subsystem                             | **Supported**; shallow nesting is enough unless ownership demands more                              |
+| External consumers → subsystem barrel only                              | **Enforced** (dashboard `createSubsystemBoundaryGuards`; `@rpg/config` fragment future) when sealed |
+| Cross-family import of another family’s `internal/**`                   | **Enforced**                                                                                        |
+| Restricted-consumer named exports on the barrel (allowlisted importers) | **Enforced** where documented (e.g. `importNames`)                                                  |
+| Domain neutrality for shared UI kits                                    | **Enforced** where documented for that subsystem                                                    |
+| CSS `@import` of family-private styles                                  | **Documented** per subsystem; not always ESLint-visible                                             |
 
-**Master-detail (PoC):** the rows marked **Enforced** above are implemented for
-`components/master-detail` via hand-wired rules in
-[`apps/dashboard/eslint.config.js`](../apps/dashboard/eslint.config.js)
-(external → barrel, cross-family `internal/**`, self-barrel ban, domain
-neutrality, `NestedResource` `importNames` on the barrel, shell path allowlist).
-Vitest `lintText` cases prove the import matrix. A reusable opt-in boundaries
-fragment in `@rpg/config` remains **future** for other subsystems; do not assume
-it exists because master-detail is sealed.
+**Dashboard factory:** [`apps/dashboard/eslint/subsystem-boundaries.js`](../apps/dashboard/eslint/subsystem-boundaries.js)
+exports `createSubsystemBoundaryGuards` — declarative family deep-bans,
+cross-family `internal/**`, and self-barrel rules. Subsystem-specific overlays
+(`importNames`, domain neutrality, feature-barrel routing, story allowlists) stay
+in [`apps/dashboard/eslint.config.js`](../apps/dashboard/eslint.config.js).
+Vitest `lintText` matrices per subsystem (`eslint-guard-harness.ts`) catch config
+drift. Promotion to `@rpg/config` remains **future**.
+
+**Master-detail:** full enforcement per rows above + MD-only overlays documented
+in [`components/master-detail/README.md`](../apps/dashboard/src/features/content/components/master-detail/README.md).
+
+**Character builder (second adoption):** `shell/`, `fields/`, `steps/` families;
+public API only PageShell + Shell via `@/features/character`. Recorded
+limitations — not policy forks:
+
+| Topic                            | Builder behavior                                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Feature barrel vs builder barrel | Production outside `builder/` uses `@/features/character` for hosts; only `features/character/index.ts` may import the builder barrel |
+| Story exception                  | `src/stories/card-recipes/**` may deep-import `steps/**` only (documented, non-growing)                                               |
+| Verification nesting             | Hybrid tests/stories under most of `steps/**` remain **deferred**; import boundaries are enforced                                     |
+
+Detail → [`components/builder/README.md`](../apps/dashboard/src/features/character/components/builder/README.md).
 
 Enforcement rolls out per initiative; until boundaries land for other trees,
 treat the table as the contract and cite what is actually wired per subsystem

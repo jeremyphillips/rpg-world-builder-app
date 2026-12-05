@@ -18,7 +18,7 @@ import {
   formatClassCardOption,
   resolveClassCardSummaryBadge,
 } from '../../../../lib/builder/builder-option-display.lib'
-import { BuilderOptionCardImage } from '../shared/builder-option-card-image'
+import { OptionCardImage } from '../../../option-card-image/option-card-image'
 import { BuilderOptionSheetHeroImage } from '../shared/builder-option-sheet-hero-image'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
 
@@ -61,7 +61,7 @@ export function ClassStep({ context, draft, validationIssues, onDraftChange }: C
         return {
           value: entry.id,
           ...formatClassCardOption(entry),
-          ...(display ? { media: <BuilderOptionCardImage display={display} /> } : {}),
+          ...(display ? { media: <OptionCardImage display={display} /> } : {}),
           summaryBadge: resolveClassCardSummaryBadge(entry, context.spellcastingProgression),
           onDetails: () => setDetailsClassId(entry.id),
         }

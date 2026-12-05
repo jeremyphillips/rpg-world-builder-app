@@ -12,7 +12,7 @@ import { SpellsStepPicker } from './spells-step-picker'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
 import { BuilderStepChooseClassPrompt } from '../shared/builder-step-choose-class-prompt'
 import { BuilderStepReadinessPanel } from '../shared/builder-step-readiness-panel'
-import type { SpellsStepProps } from './spells-step'
+import type { SpellsStepProps } from '../../../../hooks/use-spells-step.types'
 import type { useSpellsStep } from '../../../../hooks/use-spells-step'
 
 export function SpellsStepView({

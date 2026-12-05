@@ -8,7 +8,7 @@ import {
 } from '@rpg/contracts'
 import { ComboboxField, Eyebrow, Text } from '@rpg/ui'
 
-import { ChoiceSetField } from '../../builder/fields/choice-set-field'
+import { ChoiceSetField } from '../../choice-sets/choice-set-field'
 import {
   EQUIPMENT_INCLUDED_TOOL_RELATIONSHIP_GUIDANCE,
   EQUIPMENT_INCLUDED_TOOL_SECTION_LABEL,

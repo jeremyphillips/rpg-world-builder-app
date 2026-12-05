@@ -2,8 +2,7 @@ import { DEFAULT_SYSTEM_RULESET_ID } from '@rpg/contracts'
 
 import { PageLoadState } from '@/components/layout/page/page-load-state'
 
-import { CharacterBuilderPageShell } from '../components/builder/character-builder-page-shell'
-import { CharacterBuilderShell } from '../components/builder/character-builder-shell'
+import { CharacterBuilderPageShell, CharacterBuilderShell } from '@/features/character'
 import { useBuildContext } from '../hooks/use-build-context'
 
 export function CharacterCreate() {

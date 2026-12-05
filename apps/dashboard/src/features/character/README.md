@@ -29,7 +29,7 @@ Folder layout and the feature-boundary rule are documented in
 | Choice-set wiring    | `lib/choice-sets/`                                                                                                                                                                                   |
 | Character display    | `lib/display/` — list/detail view models                                                                                                                                                             |
 | Step hooks           | `hooks/use-equipment-step.ts`, `hooks/use-proficiencies-step.ts`                                                                                                                                     |
-| Restore affordance   | `components/builder/chrome/character-builder-draft-restore.tsx`                                                                                                                                      |
+| Builder shells       | `components/builder/shell/character-builder-page-shell.tsx`, `components/builder/shell/character-builder-shell.tsx`                                                                                  |
 
 ## `components/detail/` layout
 
@@ -123,23 +123,23 @@ Membership title semantics (sentinel constant, radio mappers) live in
 
 ## `components/builder/` layout
 
-Builder-only presentation and composition. Reusable character-domain UI stays in
-sibling folders (`equipment/`, `spells/`, `proficiencies/`, `connections/`,
-`picker/`).
+Builder **component subsystem** — tiers, import rules, and enforcement:
+[`components/builder/README.md`](components/builder/README.md). Reusable domain UI
+(`choice-sets/`, `selection-remove-action`, `option-card-image`, …) lives in sibling
+`components/` folders, not under `builder/`.
 
 > If a component exists because `CharacterBuilder` exists, it belongs under
 > `components/builder/`. If a component is reusable outside the builder, keep it
 > under its domain folder. Builder steps may import domain UI; domain UI must not
 > depend on builder step implementation.
 
-| Subfolder    | Responsibility                                                                    |
-| ------------ | --------------------------------------------------------------------------------- |
-| _(root)_     | Shell orchestration — `character-builder-shell`, step router, form↔footer glue    |
-| `chrome/`    | Persistent builder chrome — rail, panel frame, footer, validation, level, restore |
-| `preview/`   | Live preview rail — shared projection, section bodies, compact sheet              |
-| `fields/`    | Builder choice rendering — `ChoiceSetField`, dependent choice sections            |
-| `inventory/` | Builder row remove affordance (reused by steps and domain pickers)                |
-| `steps/`     | One folder per canonical step; shared chrome in `steps/shared/`                   |
+| Subfolder / path | Responsibility                                                                   |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `index.ts`       | Subsystem-public barrel — PageShell + Shell only                                 |
+| `shell/`         | Page + controller shells, `internal/` form column + step router, chrome, preview |
+| `fields/`        | Dependent choice section (`species` step)                                        |
+| `steps/`         | One folder per canonical step; shared chrome in `steps/shared/`                  |
+| _(root)_         | `builder-form-continue-registration` — subsystem-internal continue bridge        |
 
 Each builder step owns a folder (`identity/`, `species/`, `class/`, `abilities/`,
 `proficiencies/`, `equipment/`, `spells/`, `connections/`, `review/`). Step-specific
