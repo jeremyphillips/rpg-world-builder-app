@@ -1,3 +1,4 @@
+import { buildSaveSelectionModeValueSync } from '../../lib/forms/mechanics/save-authoring/save-selection-mode-form-sync'
 import { type CreateSpeciesInput, type Species } from '@rpg/contracts'
 import type { FormValueSync } from '@rpg/ui/form'
 
@@ -35,6 +36,7 @@ import { SpeciesPreviewPlayerHost } from './species-preview-player-host'
 
 function buildSpeciesFormValueSyncs(): FormValueSync[] {
   return [
+    buildSaveSelectionModeValueSync('traits', 'creature-trait'),
     {
       dependsOn: ['movement'],
       apply: (values, changedKeys) => {

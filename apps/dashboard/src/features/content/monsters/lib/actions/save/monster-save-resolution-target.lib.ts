@@ -1,8 +1,4 @@
-import {
-  DEFAULT_RESOLUTION_TARGET,
-  ensureOutcomeSlotsForMethod,
-  normalizeMonsterSaveResolutionForLifecycle,
-} from '@rpg/contracts'
+import { ensureOutcomeSlotsForMethod, normalizeSaveResolutionDraft } from '@rpg/contracts'
 
 type PlainObject = Record<string, unknown>
 
@@ -42,21 +38,10 @@ export function hydrateMonsterSaveResolutionInAction<T extends SaveResolutionCar
   const familyId = typeof action.familyId === 'string' ? action.familyId : undefined
   return {
     ...action,
-    resolution: normalizeMonsterSaveResolutionForLifecycle(action.resolution, familyId),
-  }
-}
-
-/** Seeds creature target defaults when a save uses targets mode but has no target yet. */
-export function withDefaultSaveResolutionTarget<T extends SaveResolutionCarrier>(action: T): T {
-  if (action.kind !== 'save') return action
-  const resolution = action.resolution
-  if (!isPlainObject(resolution) || resolution.selectionMode !== 'targets') return action
-  if (isPlainObject(resolution.target)) return action
-  return {
-    ...action,
-    resolution: {
-      ...resolution,
-      target: { ...DEFAULT_RESOLUTION_TARGET },
-    },
+    resolution: normalizeSaveResolutionDraft(
+      action.resolution,
+      { namespace: 'monster-action', definitionId: 'save', familyId },
+      { seedTarget: true },
+    ),
   }
 }

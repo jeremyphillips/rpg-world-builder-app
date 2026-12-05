@@ -51,7 +51,7 @@ import {
   readResolutionEffects,
   repeatSaveShellIsOpen,
   withSavingThrowRepeatSave,
-} from '../monster-action-save-outcomes'
+} from '../../../../../lib/forms/mechanics/save-authoring/saving-throw-outcomes'
 
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {

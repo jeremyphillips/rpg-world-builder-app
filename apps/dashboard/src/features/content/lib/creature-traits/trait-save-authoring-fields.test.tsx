@@ -24,7 +24,7 @@ import { EFFECT_ADD_LABEL, EFFECT_DAMAGE_LABEL } from '../effects/effect-authori
 import {
   readResolutionEffects,
   readSavingThrowOutcomes,
-} from '../../monsters/lib/actions/save/monster-action-save-outcomes'
+} from '../forms/mechanics/save-authoring/saving-throw-outcomes'
 import type { MonsterFormValues } from '../../monsters/lib/form/monster-form-values'
 import { monsterFormTestValues } from '../../monsters/lib/form/__tests__/fixtures/monster-form-test-values'
 beforeAll(() => {

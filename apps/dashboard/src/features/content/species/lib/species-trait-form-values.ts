@@ -1,4 +1,8 @@
-import { type SpeciesBodyTrait, getCreatureTraitTemplate } from '@rpg/contracts'
+import {
+  type SpeciesBodyTrait,
+  getCreatureTraitTemplate,
+  normalizeSaveResolutionDraft,
+} from '@rpg/contracts'
 import { buildItemDefaultValues, type FormItem } from '@rpg/ui/form'
 
 import { applyStableIdsForTraitRows } from '../../lib/forms/registry/content-form-key-helpers'
@@ -178,7 +182,15 @@ function saveTraitFromFormRow(
   row: TraitRowForm & { id: string },
   available: boolean | undefined,
 ): SpeciesBodyTrait {
-  const resolution = omitBlankSaveControls(row.resolution)
+  const resolution = omitBlankSaveControls(
+    row.resolution
+      ? normalizeSaveResolutionDraft(
+          row.resolution,
+          { namespace: 'creature-trait', definitionId: 'save' },
+          { completeGeometry: true, normalizeMethod: true },
+        )
+      : undefined,
+  )
   return {
     kind: 'save',
     id: row.id,
