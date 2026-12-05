@@ -4,6 +4,9 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { characterBuilderGenericDraftPatchCallbackMessage } from '../../eslint/character-builder-mutation-boundary.js'
+
+const characterBuilderParallelGraphCallbackMessage =
+  'Use applyGraphChange from BuilderStepSessionMutations — do not declare a parallel onGraphChange step prop.'
 import { createDashboardEslintGuardHarness, dashboardRoot } from './eslint-guard-harness'
 
 const builderIndexPath = path.join(
@@ -30,6 +33,10 @@ const spellsStepHookPath = path.join(
 const stepContentPath = path.join(
   dashboardRoot,
   'src/features/character/components/builder/shell/internal/step-content.tsx',
+)
+const stepPresentationPath = path.join(
+  dashboardRoot,
+  'src/features/character/components/builder/shell/internal/character-builder-step-presentation.tsx',
 )
 const sessionEditLibPath = path.join(
   dashboardRoot,
@@ -173,6 +180,17 @@ describe('character builder draft mutation boundary enforcement', () => {
   const genericPatchMessage = characterBuilderGenericDraftPatchCallbackMessage
 
   it.each([
+    ['export type StepProps = { onGraphChange: (change: unknown) => void }', speciesStepPath, true],
+    [
+      'export const Probe = () => <ClassStep onGraphChange={() => undefined} />',
+      stepContentPath,
+      true,
+    ],
+    [
+      '<SpeciesStep onGraphChange={() => undefined} resolution={{} as never} validationIssues={[]} applyGraphChange={() => {}} />',
+      stepPresentationPath,
+      true,
+    ],
     [
       'export type StepProps = { onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void }',
       speciesStepPath,
@@ -198,8 +216,21 @@ describe('character builder draft mutation boundary enforcement', () => {
       spellsStepHookPath,
       false,
     ],
+    [
+      'export type StepProps = { applyGraphChange: (change: unknown) => void }',
+      speciesStepPath,
+      false,
+    ],
+    [
+      '<SpeciesStep applyGraphChange={() => {}} resolution={{} as never} validationIssues={[]} />',
+      stepPresentationPath,
+      false,
+    ],
   ])('syntax guard: %s → restricted=%s', async (source, filePath, expectRestricted) => {
-    await expectRestrictedSyntax(source, filePath, expectRestricted, genericPatchMessage)
+    const messageIncludes = source.includes('onGraphChange')
+      ? characterBuilderParallelGraphCallbackMessage
+      : genericPatchMessage
+    await expectRestrictedSyntax(source, filePath, expectRestricted, messageIncludes)
   })
 
   it.each([

@@ -6,8 +6,8 @@ import {
   createEquipmentCatalogContext,
   formatFieldMessage,
   resolvePlayableBuilderContent,
+  indexCharacterBuildCatalog,
   resolutionChoiceSets,
-  type CharacterBuildCatalogIndex,
   type CharacterBuilderDraft,
   type ChoiceSet,
 } from '@rpg/contracts'
@@ -51,9 +51,8 @@ const SELECTED_SPECIES_LABEL = formatFieldMessage(
   characterBuilderStepSelectionMessages.selectedBadge(),
 )
 
-export type SpeciesStepProps = BuilderStepResolvedProps & {
-  spellsById: CharacterBuildCatalogIndex['spells']
-} & Pick<BuilderStepSessionMutations, 'applyGraphChange'>
+export type SpeciesStepProps = BuilderStepResolvedProps &
+  Pick<BuilderStepSessionMutations, 'applyGraphChange'>
 
 function resolveSelectedHeritageOptionId(
   draft: CharacterBuilderDraft,
@@ -65,12 +64,7 @@ function resolveSelectedHeritageOptionId(
 }
 
 // fallow-ignore-next-line complexity
-export function SpeciesStep({
-  spellsById,
-  resolution,
-  validationIssues,
-  applyGraphChange,
-}: SpeciesStepProps) {
+export function SpeciesStep({ resolution, validationIssues, applyGraphChange }: SpeciesStepProps) {
   const { draft, context } = resolution
   const [detailsSpeciesId, setDetailsSpeciesId] = useState<string | null>(null)
   const [heritagePanelExpanded, setHeritagePanelExpanded] = useState(false)
@@ -111,10 +105,10 @@ export function SpeciesStep({
     resolveCampaignDamageTypeLabel,
   ])
 
-  const spellCatalog = useMemo(
-    () => createSpellCatalogContext({ status: 'ready', spellsById }),
-    [spellsById],
-  )
+  const spellCatalog = useMemo(() => {
+    const spellsById = indexCharacterBuildCatalog(context.catalog).spells
+    return createSpellCatalogContext({ status: 'ready', spellsById })
+  }, [context.catalog])
 
   const species = useMemo(() => resolvePlayableBuilderContent(context).species, [context])
 

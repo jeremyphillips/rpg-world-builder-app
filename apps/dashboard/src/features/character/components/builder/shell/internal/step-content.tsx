@@ -1,7 +1,5 @@
 import type {
-  CharacterBuildCatalogIndex,
   CharacterBuilderDraft,
-  CharacterBuildPreview,
   CharacterBuildResolution,
   EquipmentPickerFocusIntent,
 } from '@rpg/contracts'
@@ -21,8 +19,6 @@ import { CHARACTER_BUILDER_STEP_PRESENTATION } from './character-builder-step-pr
  */
 export type CharacterBuilderStepContentProps = {
   stepId: CharacterBuilderStepId
-  spellsById: CharacterBuildCatalogIndex['spells']
-  preview: CharacterBuildPreview | null
   resolution: CharacterBuildResolution
   validationIssues: readonly CharacterBuildValidationIssue[]
   validationAlertHeading: string

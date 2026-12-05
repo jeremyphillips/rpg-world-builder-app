@@ -1,8 +1,9 @@
 import { useMemo } from 'react'
 
-import { resolveReviewBlockingSummary, type CharacterBuildPreview } from '@rpg/contracts'
+import { resolveReviewBlockingSummary } from '@rpg/contracts'
 import { Text } from '@rpg/ui'
 
+import { useCharacterPreview } from '../../../../hooks/use-character-preview'
 import { resolveReviewReadyMessage } from '../../../../lib/builder-preview/review-step-display'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
 import { ReviewAdvisoryWarnings } from './review-advisory-warnings'
@@ -14,19 +15,18 @@ import type { CharacterBuilderNavigateToStep } from '../../../../lib/builder/cha
 import type { BuilderStepResolvedProps } from '../../../../lib/builder/builder-step-props.types'
 
 export type ReviewStepProps = BuilderStepResolvedProps & {
-  preview: CharacterBuildPreview | null
   validationHeading: string
   onNavigateToStep: CharacterBuilderNavigateToStep
 }
 
 export function ReviewStep({
-  preview,
   resolution,
   validationIssues,
   validationHeading,
   onNavigateToStep,
 }: ReviewStepProps) {
   const { draft, context } = resolution
+  const preview = useCharacterPreview(resolution)
   const advisories = useCharacterBuildAdvisoriesValue()
   const blockingSummary = useMemo(
     () => resolveReviewBlockingSummary(draft, context, resolution, validationIssues),
@@ -50,7 +50,7 @@ export function ReviewStep({
           requiredItems={blockingSummary.requiredItems}
           onNavigateToStep={onNavigateToStep}
         />
-        <ReviewAdvisoryWarnings advisories={advisories} notes={preview?.warnings ?? []} />
+        <ReviewAdvisoryWarnings advisories={advisories} notes={preview.warnings} />
         {readyMessage ? <Text variant="muted">{readyMessage}</Text> : null}
       </div>
     </BuilderStepFrame>

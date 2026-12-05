@@ -92,7 +92,6 @@ function renderSpeciesStep({
 
   return render(
     <SpeciesStep
-      spellsById={new Map(context.catalog.spells.map((spell) => [spell.id, spell]))}
       resolution={resolution}
       validationIssues={[]}
       applyGraphChange={applyGraphChange}
@@ -131,7 +130,6 @@ function StatefulSpeciesStep({
 
   return (
     <SpeciesStep
-      spellsById={new Map(context.catalog.spells.map((spell) => [spell.id, spell]))}
       resolution={resolution}
       validationIssues={[]}
       applyGraphChange={applyGraphChange}

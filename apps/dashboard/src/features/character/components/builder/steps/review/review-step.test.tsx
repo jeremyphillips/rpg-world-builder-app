@@ -43,7 +43,6 @@ describe('ReviewStep', () => {
     render(
       <ReviewStep
         resolution={resolution}
-        preview={preview}
         validationIssues={[
           {
             code: 'name_required',
@@ -95,7 +94,6 @@ describe('ReviewStep', () => {
 
     render(
       <ReviewStep
-        preview={null}
         resolution={resolution}
         validationIssues={[]}
         validationHeading={formatFieldMessage(
@@ -127,7 +125,6 @@ describe('ReviewStep', () => {
 
     render(
       <ReviewStep
-        preview={null}
         resolution={resolveCharacterBuild(draft, organizationContext)}
         validationIssues={[]}
         validationHeading={formatFieldMessage(
@@ -143,7 +140,6 @@ describe('ReviewStep', () => {
   itAxe('has no axe accessibility violations', async () => {
     const { container } = render(
       <ReviewStep
-        preview={null}
         resolution={resolveCharacterBuild(createEmptyCharacterBuilderDraft(), context)}
         validationIssues={[
           {

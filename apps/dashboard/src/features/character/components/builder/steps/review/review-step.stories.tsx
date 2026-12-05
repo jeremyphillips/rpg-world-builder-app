@@ -19,7 +19,6 @@ const meta = {
   title: 'Character Builder/ReviewStep',
   component: ReviewStep,
   args: {
-    preview: null,
     resolution: resolveCharacterBuild(emptyDraft, context),
     validationIssues: [],
     validationHeading: pcChrome.reviewValidationHeading,

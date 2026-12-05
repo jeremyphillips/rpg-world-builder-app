@@ -50,7 +50,6 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
   species: {
     render: (props) => (
       <SpeciesStep
-        spellsById={props.spellsById}
         resolution={props.resolution}
         validationIssues={props.validationIssues}
         applyGraphChange={props.applyGraphChange}
@@ -85,7 +84,6 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
   review: {
     render: (props) => (
       <ReviewStep
-        preview={props.preview}
         resolution={props.resolution}
         validationIssues={props.validationIssues}
         validationHeading={props.validationAlertHeading}

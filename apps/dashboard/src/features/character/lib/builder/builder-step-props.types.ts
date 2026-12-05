@@ -14,6 +14,19 @@ export type BuilderStepBaseProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
   validationIssues: readonly CharacterBuildValidationIssue[]
+  /** Resolution-backed steps read draft/context only via `resolution`. */
+  resolution?: never
+}
+
+/**
+ * Mechanical inputs that must not be passed alongside `resolution` on step surfaces.
+ * Catalog slices, preview, draft, and context are derived from `resolution` in the step or hook.
+ */
+type BuilderStepResolvedParallelReadsForbidden = {
+  draft?: never
+  context?: never
+  preview?: never
+  spellsById?: never
 }
 
 /**
@@ -23,7 +36,7 @@ export type BuilderStepBaseProps = {
 export type BuilderStepResolvedProps = {
   resolution: CharacterBuildResolution
   validationIssues: readonly CharacterBuildValidationIssue[]
-}
+} & BuilderStepResolvedParallelReadsForbidden
 
 /** Form-continue callbacks for presentation `continue: 'form'` steps. */
 export type BuilderStepFormContinueProps = {

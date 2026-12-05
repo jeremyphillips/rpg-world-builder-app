@@ -21,8 +21,6 @@ function renderFormStep(stepId: (typeof CHARACTER_BUILDER_STEP_IDS)[number]) {
       <FormProvider {...form}>
         {presentation.render({
           stepId,
-          spellsById: new Map(),
-          preview: null,
           resolution: {
             draft,
             context: host.context,

@@ -437,8 +437,6 @@ export function CharacterBuilderShell({
 
                 <CharacterBuilderStepContent
                   stepId={currentStepId}
-                  spellsById={catalogIndex.spells}
-                  preview={preview}
                   resolution={resolution}
                   validationIssues={stepValidationIssues}
                   validationAlertHeading={validationAlertHeading}
