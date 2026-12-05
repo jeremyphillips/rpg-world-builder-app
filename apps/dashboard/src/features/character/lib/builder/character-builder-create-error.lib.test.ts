@@ -184,7 +184,7 @@ describe('resolveBuilderCreateFailure', () => {
           stepId: 'spells',
         },
       ],
-      { heading: "We couldn't create this NPC." },
+      { useCreateFailureHeading: true },
     )
   })
 })

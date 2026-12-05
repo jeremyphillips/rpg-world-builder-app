@@ -34,12 +34,24 @@ import type {
   BuilderEquipmentStepAction,
 } from './builder-step-session-mutations.types'
 import {
+  BUILDER_SESSION_VALIDATION_ALERT_HEADINGS,
   INITIAL_BUILDER_SESSION,
   type BuilderSession,
   type BuilderSessionCommand,
   type BuilderSessionEvent,
+  type BuilderSessionValidationAlertHeading,
+  type BuilderSessionValidationState,
   type BuilderSessionView,
 } from './builder-session.types'
+import {
+  builderSessionValidationAfterAdvanceFailure,
+  builderSessionValidationAfterAdvanceSuccess,
+  builderSessionValidationForCreateAttempt,
+  builderSessionValidationForCreateFailure,
+  builderSessionValidationForStepNavigate,
+  builderSessionValidationForSubmitBlockingIssues,
+  reconcileBuilderSessionValidation,
+} from './builder-session-validation.lib'
 import { reconcileBuilderEditingDraft } from './reconcile-builder-editing-draft.lib'
 import {
   requestBuilderStepAdvance,
@@ -69,7 +81,10 @@ export type BuilderSessionActions = {
   ) => EquipmentStepActionResult
   confirmGraphProposal: () => void
   dismissGraphProposal: () => void
-  setValidation: (validation: BuilderSession['validation']) => void
+  navigateToBuilderStep: (stepId: CharacterBuilderStepId) => void
+  prepareCreateAttemptValidation: () => void
+  reportSubmitBlockingValidationIssues: (issues: readonly CharacterBuildValidationIssue[]) => void
+  reportCreateFailureValidation: (issues: readonly CharacterBuildValidationIssue[]) => void
   requestSubmit: () => void
   requestAdvance: (
     input: Pick<RequestBuilderStepAdvanceInput, 'currentStepId' | 'effectiveSteps' | 'patch'>,
@@ -85,6 +100,7 @@ export type UseBuilderSessionResult = {
   actions: BuilderSessionActions
   validationIssues: readonly CharacterBuildValidationIssue[]
   validationVisibleStepIds: readonly CharacterBuilderStepId[]
+  validationAlertHeading: BuilderSessionValidationAlertHeading
 }
 
 function applyBuilderSessionCommand(
@@ -212,6 +228,25 @@ export function useBuilderSession({
   }, [runEditingReconciliation, session.phase, scopeKey])
 
   useEffect(() => {
+    if (!draft || !resolution) return
+    if (sessionRef.current.phase !== 'editing' && sessionRef.current.phase !== 'submit_failed') {
+      return
+    }
+    const currentValidation = sessionRef.current.validation
+    if (!currentValidation) return
+
+    const reconciled = reconcileBuilderSessionValidation(
+      currentValidation,
+      draft,
+      context,
+      resolution,
+    )
+    if (!reconciled) return
+
+    runEvent({ type: 'validation', validation: reconciled })
+  }, [context, draft, resolution, runEvent])
+
+  useEffect(() => {
     if (session.phase !== 'submitting' || !session.submitted) return
 
     const submittedScopeKey = session.submitted.scopeKey
@@ -314,8 +349,41 @@ export function useBuilderSession({
       dismissGraphProposal: () => {
         runEvent({ type: 'proposal', proposal: null })
       },
-      setValidation: (validation) => {
-        runEvent({ type: 'validation', validation })
+      navigateToBuilderStep: (stepId) => {
+        if (!draft || !resolution) return
+        const nextValidation = builderSessionValidationForStepNavigate(
+          sessionRef.current.validation,
+          draft,
+          context,
+          stepId,
+          resolution,
+        )
+        runEvent({ type: 'validation', validation: nextValidation })
+        const nextDraft = applyBuilderSessionFieldPatch(draft, { currentStepId: stepId }, false)
+        if (nextDraft !== draft) {
+          runEvent({ type: 'draft_edit', draft: nextDraft })
+        }
+      },
+      prepareCreateAttemptValidation: () => {
+        runEvent({
+          type: 'validation',
+          validation: builderSessionValidationForCreateAttempt(sessionRef.current.validation),
+        })
+      },
+      reportSubmitBlockingValidationIssues: (issues) => {
+        runEvent({
+          type: 'validation',
+          validation: builderSessionValidationForSubmitBlockingIssues(
+            sessionRef.current.validation,
+            issues,
+          ),
+        })
+      },
+      reportCreateFailureValidation: (issues) => {
+        runEvent({
+          type: 'validation',
+          validation: builderSessionValidationForCreateFailure(issues),
+        })
       },
       requestSubmit: () => {
         runEvent({ type: 'submit' })
@@ -331,6 +399,24 @@ export function useBuilderSession({
         if (result.draft !== draft) {
           runEvent({ type: 'draft_edit', draft: result.draft })
         }
+        if (result.status === 'validation_failed') {
+          runEvent({
+            type: 'validation',
+            validation: builderSessionValidationAfterAdvanceFailure(
+              sessionRef.current.validation,
+              input.currentStepId,
+              result.issues,
+            ),
+          })
+        } else {
+          runEvent({
+            type: 'validation',
+            validation: builderSessionValidationAfterAdvanceSuccess(
+              sessionRef.current.validation,
+              input.currentStepId,
+            ),
+          })
+        }
         return result
       },
     }
@@ -338,6 +424,8 @@ export function useBuilderSession({
 
   const validationIssues = session.validation?.issues ?? []
   const validationVisibleStepIds = session.validation?.stepIds ?? []
+  const validationAlertHeading =
+    session.validation?.alertHeading ?? BUILDER_SESSION_VALIDATION_ALERT_HEADINGS.stepRequired
 
   const activeDraft = scopeKey && session.phase !== 'scope_pending' ? draft : null
 
@@ -350,5 +438,6 @@ export function useBuilderSession({
     actions,
     validationIssues,
     validationVisibleStepIds,
+    validationAlertHeading,
   }
 }

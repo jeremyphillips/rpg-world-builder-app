@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
 
 import { createStandaloneBuilderContextFixture } from '../../lib/fixtures/character-builder-fixtures'
+import { createBuilderSessionValidationState } from '../builder-session-validation.lib'
 import { INITIAL_BUILDER_SESSION } from '../builder-session.types'
 import { decideBuilderSession } from '../decide-builder-session'
 
@@ -131,5 +132,44 @@ describe('decideBuilderSession', () => {
     const failed = decideBuilderSession(submitting, view(), { type: 'submit_failure' })
     expect(failed.session.phase).toBe('submit_failed')
     expect(failed.command).toEqual({ type: 'none' })
+  })
+
+  it('clears validation on submit_success for the submitted scope', () => {
+    const validation = createBuilderSessionValidationState({
+      issues: [{ code: 'identity_name_required', message: 'Name required', stepId: 'identity' }],
+      stepIds: ['identity'],
+    })
+    const submitting = {
+      ...INITIAL_BUILDER_SESSION,
+      phase: 'submitting' as const,
+      submitted: { scopeKey, draft: emptyDraft },
+      validation,
+    }
+
+    const accepted = decideBuilderSession(submitting, view({ scopeKey }), {
+      type: 'submit_success',
+      scopeKey,
+    })
+    expect(accepted.session.validation).toBeNull()
+  })
+
+  it('resets validation to null when the builder scope changes', () => {
+    const session = {
+      ...INITIAL_BUILDER_SESSION,
+      phase: 'editing' as const,
+      hydratedScopeKey: 'character-builder:old',
+      validation: createBuilderSessionValidationState({
+        issues: [{ code: 'identity_name_required', message: 'Name required', stepId: 'identity' }],
+        stepIds: ['identity'],
+      }),
+    }
+
+    const next = decideBuilderSession(session, view({ scopeKey: 'character-builder:new' }), {
+      type: 'scope_changed',
+      scopeKey: 'character-builder:new',
+    })
+
+    expect(next.session.validation).toBeNull()
+    expect(next.session.phase).toBe('hydrating')
   })
 })

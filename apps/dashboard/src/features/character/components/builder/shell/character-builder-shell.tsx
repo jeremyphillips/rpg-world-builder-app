@@ -2,10 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import {
-  characterBuilderValidationMessages,
   createEmptyCharacterBuilderDraft,
   formatCharacterBuilderDraftRestoreRejectionMessage,
-  formatFieldMessage,
   indexCharacterBuildCatalog,
   resolveEffectiveBuilderSteps,
   type BuilderGraphChange,
@@ -17,10 +15,6 @@ import {
   resolveCharacterBuildAdvisoriesForDraft,
   resolutionChoiceSets,
 } from '@rpg/contracts'
-import type {
-  CharacterBuilderStepId,
-  CharacterBuildValidationIssue,
-} from '@rpg/contracts/rpg/character-builder'
 import { Button, ButtonLink, Heading, ScrollBoundaryRegion, Spinner, Text, Alert } from '@rpg/ui'
 
 import { CampaignCharacterEligibilityAlert } from '@/features/campaign'
@@ -37,31 +31,23 @@ import type { CharacterBuilderSubmitInput } from '../../../lib/builder/character
 import {
   applyBuilderCreateFailure,
   resolveBuilderCreateFailure,
-  validationIssueStepIds,
 } from '../../../lib/builder/character-builder-create-error.lib'
 import { finalizeBuilderCharacter } from '../../../lib/builder/character-builder-finalize.lib'
-import {
-  mergeValidationVisibleStepIds,
-  pruneValidationVisibleStepIds,
-  removeValidationVisibleStepId,
-} from '../../../lib/builder/builder-validation-visible-steps.lib'
+import { pruneValidationVisibleStepIds } from '../../../lib/builder/builder-validation-visible-steps.lib'
 import { runBuilderFormContinueHandler } from '../../../lib/builder/builder-form-continue-registry'
 import {
-  appendAttemptedStepId,
   appendTouchedStepId,
   getAdjacentBuilderStepId,
   isReviewBuilderStep,
-  mergeAttemptedStepIds,
   resolveCurrentStepId,
 } from '../../../lib/builder/character-builder-navigation'
 import type { CharacterBuilderNavigateToStepOptions } from '../../../lib/builder/character-builder-navigation-options'
 import {
   issuesForStep,
   resolveBuilderDraftValidationIssues,
-  resolveStepValidationIssuesAfterDraftChange,
   validateBuilderFinalSubmit,
-  validateBuilderStepSubmit,
 } from '../../../lib/builder/validate-builder-step'
+import { resolveBuilderValidationAlertHeading } from '../../../lib/builder/resolve-builder-validation-alert-heading'
 import { CharacterBuilderDraftRestore } from './chrome/draft-restore'
 import { CharacterBuilderFormColumn } from './internal/form-column'
 import { CharacterBuilderFooter } from './chrome/footer'
@@ -113,37 +99,16 @@ export function CharacterBuilderShell({
     context,
     (state) => state.clearRejectedDraftRestore,
   )
-  const defaultValidationAlertHeading = formatFieldMessage(
-    characterBuilderValidationMessages.completeRequiredFields(),
-  )
-  const [validationAlertHeading, setValidationAlertHeading] = useState(
-    defaultValidationAlertHeading,
-  )
   const [campaignEligibilityError, setCampaignEligibilityError] = useState<{
     blockingIssues: CharacterCampaignBlockingIssue[]
     warnings: CharacterCampaignWarning[]
   } | null>(null)
   const [createError, setCreateError] = useState<string | null>(null)
-  const [, setAttemptedStepIds] = useState<CharacterBuilderStepId[]>([])
   const [pendingEquipmentPickerFocus, setPendingEquipmentPickerFocus] = useState<
     EquipmentPickerFocusIntent | undefined
   >()
 
   const builderSessionRef = useRef<ReturnType<typeof useBuilderSession> | null>(null)
-
-  const applyValidationToSession = useCallback(
-    (
-      issues: readonly CharacterBuildValidationIssue[],
-      options?: { heading?: string; stepIds?: CharacterBuilderStepId[] },
-    ) => {
-      const stepIds = options?.stepIds ?? validationIssueStepIds(issues)
-      builderSessionRef.current?.actions.setValidation({ issues, stepIds })
-      if (options?.heading) {
-        setValidationAlertHeading(options.heading)
-      }
-    },
-    [],
-  )
 
   const builderSession = useBuilderSession({
     context,
@@ -166,7 +131,11 @@ export function CharacterBuilderShell({
         }),
         {
           applyValidationIssues: (issues, options) => {
-            applyValidationToSession(issues, options)
+            if (options?.useCreateFailureHeading) {
+              builderSessionRef.current?.actions.reportCreateFailureValidation(issues)
+              return
+            }
+            builderSessionRef.current?.actions.reportSubmitBlockingValidationIssues(issues)
           },
           patchDraft: (patch) => {
             builderSessionRef.current?.actions.applyFieldPatch(patch, false)
@@ -190,13 +159,12 @@ export function CharacterBuilderShell({
     actions: builderActions,
     validationIssues,
     validationVisibleStepIds,
+    validationAlertHeading: validationAlertHeadingKind,
   } = builderSession
 
-  const setValidationChrome = useCallback(
-    (issues: readonly CharacterBuildValidationIssue[], stepIds: CharacterBuilderStepId[]) => {
-      builderActions.setValidation({ issues, stepIds })
-    },
-    [builderActions],
+  const validationAlertHeading = useMemo(
+    () => resolveBuilderValidationAlertHeading(context, validationAlertHeadingKind),
+    [context, validationAlertHeadingKind],
   )
 
   const isCreating = phase === 'submitting'
@@ -271,69 +239,9 @@ export function CharacterBuilderShell({
     [context, safeDraft, safeResolution, validationVisibleStepIds],
   )
 
-  useEffect(() => {
-    if (
-      railValidationVisibleStepIds.length === validationVisibleStepIds.length &&
-      railValidationVisibleStepIds.every(
-        (stepId, index) => stepId === validationVisibleStepIds[index],
-      )
-    ) {
-      return
-    }
-    setValidationChrome(validationIssues, [...railValidationVisibleStepIds])
-  }, [
-    railValidationVisibleStepIds,
-    setValidationChrome,
-    validationIssues,
-    validationVisibleStepIds,
-  ])
-
-  useEffect(() => {
-    if (!draft || !resolution) return
-    if (!validationVisibleStepIds.includes(currentStepId)) return
-
-    const nextIssues = resolveStepValidationIssuesAfterDraftChange(
-      validationIssues,
-      draft,
-      context,
-      currentStepId,
-      resolution,
-    )
-    if (
-      nextIssues.length === validationIssues.length &&
-      nextIssues.every(
-        (issue, index) =>
-          issue.code === validationIssues[index]?.code &&
-          issue.stepId === validationIssues[index]?.stepId,
-      )
-    ) {
-      return
-    }
-    setValidationChrome(nextIssues, [...validationVisibleStepIds])
-  }, [
-    context,
-    currentStepId,
-    draft,
-    resolution,
-    setValidationChrome,
-    validationIssues,
-    validationVisibleStepIds,
-  ])
-
   const handleEquipmentPickerFocusConsumed = useCallback(() => {
     setPendingEquipmentPickerFocus(undefined)
   }, [])
-
-  const applyValidationIssues = useCallback(
-    (issues: readonly CharacterBuildValidationIssue[], options?: { heading?: string }) => {
-      const issueStepIds = validationIssueStepIds(issues)
-      setAttemptedStepIds((previous) => mergeAttemptedStepIds(previous, issueStepIds))
-      const nextStepIds = mergeValidationVisibleStepIds(validationVisibleStepIds, issueStepIds)
-      setValidationChrome(issues, nextStepIds)
-      setValidationAlertHeading(options?.heading ?? defaultValidationAlertHeading)
-    },
-    [defaultValidationAlertHeading, setValidationChrome, validationVisibleStepIds],
-  )
 
   if (catalog === 'loading') {
     return (
@@ -382,14 +290,7 @@ export function CharacterBuilderShell({
       setPendingEquipmentPickerFocus(options.equipmentPickerFocus)
     }
 
-    if (railValidationVisibleStepIds.includes(stepId)) {
-      const result = validateBuilderStepSubmit(draft, context, stepId, resolution)
-      setValidationChrome(result.ok ? [] : result.issues, [...validationVisibleStepIds])
-    } else {
-      setValidationChrome([], [...validationVisibleStepIds])
-    }
-
-    builderActions.applyFieldPatch({ currentStepId: stepId }, false)
+    builderActions.navigateToBuilderStep(stepId)
   }
 
   const shiftStep = (direction: 'back' | 'forward') => {
@@ -403,20 +304,10 @@ export function CharacterBuilderShell({
 
   const attemptStepAdvance = (patch?: Partial<CharacterBuilderDraft>) => {
     const result = builderActions.requestAdvance({ currentStepId, effectiveSteps, patch })
-    if (!result) return
-
-    if (result.status === 'validation_failed') {
-      setAttemptedStepIds((previous) => appendAttemptedStepId(previous, currentStepId))
-      setValidationChrome(
-        result.issues,
-        mergeValidationVisibleStepIds(validationVisibleStepIds, [currentStepId]),
-      )
-      setValidationAlertHeading(defaultValidationAlertHeading)
+    if (!result || result.status === 'validation_failed') {
       return
     }
 
-    setValidationChrome([], removeValidationVisibleStepId(validationVisibleStepIds, currentStepId))
-    setValidationAlertHeading(defaultValidationAlertHeading)
     setCreateError(null)
     setCampaignEligibilityError(null)
   }
@@ -426,15 +317,7 @@ export function CharacterBuilderShell({
       ...patch,
       touchedStepIds: appendTouchedStepId(draft.touchedStepIds, currentStepId),
     })
-    setAttemptedStepIds((previous) => appendAttemptedStepId(previous, currentStepId))
-    const result = builderActions.requestAdvance({ currentStepId, effectiveSteps, patch })
-    if (!result || result.status === 'validation_failed') {
-      setValidationChrome(
-        result?.status === 'validation_failed' ? result.issues : [],
-        mergeValidationVisibleStepIds(validationVisibleStepIds, [currentStepId]),
-      )
-      setValidationAlertHeading(defaultValidationAlertHeading)
-    }
+    builderActions.requestAdvance({ currentStepId, effectiveSteps, patch })
   }
 
   const handleContinue = () => {
@@ -448,14 +331,13 @@ export function CharacterBuilderShell({
   }
 
   const handleCreateCharacter = async () => {
-    setValidationChrome([], [...validationVisibleStepIds])
-    setValidationAlertHeading(defaultValidationAlertHeading)
+    builderActions.prepareCreateAttemptValidation()
     setCreateError(null)
     setCampaignEligibilityError(null)
 
     const validation = validateBuilderFinalSubmit(draft, context, resolution)
     if (!validation.ok) {
-      applyValidationIssues(validation.issues)
+      builderActions.reportSubmitBlockingValidationIssues(validation.issues)
       return
     }
 

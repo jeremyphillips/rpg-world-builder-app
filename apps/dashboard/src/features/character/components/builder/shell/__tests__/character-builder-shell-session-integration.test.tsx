@@ -4,6 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import {
+  ApiError,
   characterBuilderValidationMessages,
   createEmptyCharacterBuilderDraft,
   formatFieldMessage,
@@ -15,6 +16,8 @@ import {
   type CharacterBuildContext,
   type CharacterBuilderDraft,
 } from '@rpg/contracts'
+
+import { createStandaloneFinalSubmitFixture } from '@/test/fixtures/character-build-preview'
 
 import { sessionQueryKey } from '@/features/auth'
 import {
@@ -49,7 +52,16 @@ import {
   getCharacterBuilderStore,
   resetCharacterBuilderStoreCache,
 } from '../../../../store/character-builder-store'
+import { finalizeBuilderCharacter } from '../../../../lib/builder/character-builder-finalize.lib'
+import { resolveBuilderValidationAlertHeading } from '../../../../lib/builder/resolve-builder-validation-alert-heading'
+import { BUILDER_SESSION_VALIDATION_ALERT_HEADINGS } from '../../../../session/builder-session.types'
 import { CharacterBuilderShell } from '../character-builder-shell'
+
+vi.mock('../../../../lib/builder/character-builder-finalize.lib', () => ({
+  finalizeBuilderCharacter: vi.fn(),
+}))
+
+const finalizeMock = vi.mocked(finalizeBuilderCharacter)
 
 const TEST_USER_ID = 'u1'
 
@@ -255,6 +267,54 @@ describe('CharacterBuilderShell session integration', () => {
     ])
   })
 
+  it('prunes identity rail validation after session reconciliation', async () => {
+    const user = userEvent.setup()
+    const hostProps = createCharacterBuilderHostProps()
+
+    renderShell(<CharacterBuilderShell {...hostProps} />)
+    await screen.findByRole('heading', { name: 'Identity' })
+
+    const stepRail = screen.getByRole('navigation', { name: 'Character builder steps' })
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(
+      within(stepRail).getByRole('button', { name: /Identity, has blocking validation issues/i }),
+    ).toBeInTheDocument()
+
+    await user.type(screen.getByRole('textbox', { name: /Character name/i }), 'Verna')
+
+    await waitFor(() => {
+      expect(
+        within(stepRail).queryByRole('button', {
+          name: /Identity, has blocking validation issues/i,
+        }),
+      ).not.toBeInTheDocument()
+    })
+  })
+
+  it('re-syncs validation panel issues when returning to a step with visible chrome', async () => {
+    const user = userEvent.setup()
+    const { hostProps } = renderRogueProficienciesShell()
+
+    renderShell(<CharacterBuilderShell {...hostProps} />)
+    await screen.findByRole('heading', { name: 'Proficiencies', level: 2 })
+
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    const skillsSection = screen.getByRole('heading', { name: 'Skills' }).closest('section')!
+    expect(within(skillsSection).getByRole('alert')).toBeInTheDocument()
+
+    const stepRail = screen.getByRole('navigation', { name: 'Character builder steps' })
+    await user.click(within(stepRail).getByRole('button', { name: /^Review/ }))
+    await screen.findByRole('heading', { name: 'Review' })
+
+    await user.click(within(stepRail).getByRole('button', { name: /^Proficiencies/ }))
+    const proficienciesSkillsSection = await screen.findByRole('heading', {
+      name: 'Skills',
+    })
+    expect(
+      within(proficienciesSkillsSection.closest('section')!).getByRole('alert'),
+    ).toBeInTheDocument()
+  })
+
   it('surfaces proficiency validation chrome from the session-owned validation state', async () => {
     const user = userEvent.setup()
     const { hostProps } = renderRogueProficienciesShell()
@@ -380,7 +440,9 @@ describe('CharacterBuilderShell session integration', () => {
 
     await waitFor(() => {
       expect(store.getState().draft.equipment?.mode).toBe('gold')
-      expect(store.getState().draft.choiceSelections[startingChoiceSetId]).toEqual(['starting-gold'])
+      expect(store.getState().draft.choiceSelections[startingChoiceSetId]).toEqual([
+        'starting-gold',
+      ])
     })
 
     await user.click(screen.getByRole('button', { name: EQUIPMENT_STEP_BROWSE_LABEL }))
@@ -412,8 +474,114 @@ describe('CharacterBuilderShell session integration', () => {
   })
 
   it('does not use a host-level onDraftChange shortcut for step edits', () => {
-    const hostProps = createCharacterBuilderHostProps(createPopulatedStandaloneBuilderContextFixture())
+    const hostProps = createCharacterBuilderHostProps(
+      createPopulatedStandaloneBuilderContextFixture(),
+    )
     expect(hostProps).not.toHaveProperty('onDraftChange')
     expect('onDraftChange' in hostProps).toBe(false)
+  })
+
+  describe('create validation ownership', () => {
+    beforeEach(() => {
+      finalizeMock.mockReset()
+    })
+
+    it('surfaces create-failure validation chrome after a rejected finalize at Review', async () => {
+      const user = userEvent.setup()
+      const { context, draft } = createStandaloneFinalSubmitFixture()
+      const createFailureHeading = resolveBuilderValidationAlertHeading(
+        context,
+        BUILDER_SESSION_VALIDATION_ALERT_HEADINGS.createFailure,
+      )
+      const apiIssueMessage = 'Spell access is required.'
+      finalizeMock.mockRejectedValue(
+        new ApiError(400, 'bad_request', 'Validation failed', {
+          issues: [
+            {
+              path: 'spells.0.access',
+              message: apiIssueMessage,
+              code: 'invalid_type',
+            },
+          ],
+        }),
+      )
+
+      const hostProps = createCharacterBuilderHostProps(context, {
+        context,
+        seed: { ...draft, currentStepId: 'review' },
+        onSeedApplied: vi.fn(),
+      })
+
+      renderShell(<CharacterBuilderShell {...hostProps} />)
+      await screen.findByRole('heading', { name: 'Review' })
+
+      await user.click(screen.getByRole('button', { name: 'Create character' }))
+
+      await waitFor(() => {
+        expect(finalizeMock).toHaveBeenCalledTimes(1)
+      })
+
+      await waitFor(() => {
+        const alerts = screen.getAllByRole('alert')
+        expect(alerts.some((alert) => alert.textContent?.includes(createFailureHeading))).toBe(true)
+        expect(alerts.some((alert) => alert.textContent?.includes(apiIssueMessage))).toBe(true)
+      })
+    })
+
+    it('clears session validation chrome after a successful create', async () => {
+      const user = userEvent.setup()
+      const { context, draft } = createStandaloneFinalSubmitFixture()
+      const createFailureHeading = resolveBuilderValidationAlertHeading(
+        context,
+        BUILDER_SESSION_VALIDATION_ALERT_HEADINGS.createFailure,
+      )
+      const apiIssueMessage = 'Spell access is required.'
+      finalizeMock
+        .mockRejectedValueOnce(
+          new ApiError(400, 'bad_request', 'Validation failed', {
+            issues: [
+              {
+                path: 'spells.0.access',
+                message: apiIssueMessage,
+                code: 'invalid_type',
+              },
+            ],
+          }),
+        )
+        .mockResolvedValueOnce({ kind: 'standalone_pc', id: 'char-created' })
+
+      const onSubmitted = vi.fn()
+      const hostProps = createCharacterBuilderHostProps(context, {
+        context,
+        seed: { ...draft, currentStepId: 'review' },
+        onSeedApplied: vi.fn(),
+        onSubmitted,
+      })
+
+      renderShell(<CharacterBuilderShell {...hostProps} />)
+      await screen.findByRole('heading', { name: 'Review' })
+
+      await user.click(screen.getByRole('button', { name: 'Create character' }))
+
+      await waitFor(() => {
+        expect(
+          screen
+            .getAllByRole('alert')
+            .some((alert) => alert.textContent?.includes(createFailureHeading)),
+        ).toBe(true)
+      })
+
+      await user.click(screen.getByRole('button', { name: 'Create character' }))
+
+      await waitFor(() => {
+        expect(onSubmitted).toHaveBeenCalledWith('char-created')
+      })
+
+      expect(
+        screen
+          .queryAllByRole('alert')
+          .some((alert) => alert.textContent?.includes(createFailureHeading)),
+      ).toBe(false)
+    })
   })
 })

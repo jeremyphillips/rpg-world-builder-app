@@ -41,7 +41,7 @@ export function validationIssueStepIds(
 }
 
 export type ApplyValidationIssuesOptions = {
-  heading?: string
+  useCreateFailureHeading?: boolean
 }
 
 export type BuilderCreateFailureHandlers = {
@@ -85,7 +85,7 @@ export function applyBuilderCreateFailure(
   switch (outcome.kind) {
     case 'validation':
       handlers.applyValidationIssues(outcome.issues, {
-        heading: outcome.validationAlertHeading,
+        useCreateFailureHeading: Boolean(outcome.validationAlertHeading),
       })
       return
     case 'campaign_eligibility':

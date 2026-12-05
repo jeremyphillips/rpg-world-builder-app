@@ -6,6 +6,20 @@ import type {
 } from '@rpg/contracts'
 import type { CharacterBuilderStepId } from '@rpg/contracts/rpg/character-builder'
 
+export const BUILDER_SESSION_VALIDATION_ALERT_HEADINGS = {
+  stepRequired: 'step_required',
+  createFailure: 'create_failure',
+} as const
+
+export type BuilderSessionValidationAlertHeading =
+  (typeof BUILDER_SESSION_VALIDATION_ALERT_HEADINGS)[keyof typeof BUILDER_SESSION_VALIDATION_ALERT_HEADINGS]
+
+export type BuilderSessionValidationState = {
+  stepIds: readonly CharacterBuilderStepId[]
+  issues: readonly CharacterBuildValidationIssue[]
+  alertHeading: BuilderSessionValidationAlertHeading
+}
+
 export type BuilderSessionPhase =
   | 'scope_pending'
   | 'hydrating'
@@ -19,10 +33,7 @@ export type BuilderSession = {
   phase: BuilderSessionPhase
   seed: CharacterBuilderDraft | null
   proposal: BuilderGraphProposal | null
-  validation: {
-    stepIds: readonly CharacterBuilderStepId[]
-    issues: readonly CharacterBuildValidationIssue[]
-  } | null
+  validation: BuilderSessionValidationState | null
   submitted: { scopeKey: string; draft: CharacterBuilderDraft } | null
   /** Strict-mode guard: hydration settled once per active scope key. */
   hydratedScopeKey: string | null
