@@ -1,12 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import {
-  buildCharacterPreview,
-  createEmptyCharacterBuilderDraft,
-  indexCharacterBuildCatalog,
-  resolveAvailableChoices,
-} from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft, resolveCharacterBuild } from '@rpg/contracts'
 
 import {
   createSpellsStepContextFixture,
@@ -37,12 +32,9 @@ export const NonCaster: Story = {
 
     return (
       <SpellsStep
-        context={context}
-        draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )
@@ -55,12 +47,9 @@ export const NoClass: Story = {
 
     return (
       <SpellsStep
-        context={context}
-        draft={draft}
-        preview={null}
-        resolvedChoiceSets={resolveAvailableChoices(draft, context)}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )
@@ -78,23 +67,11 @@ export const Wizard: Story = {
       },
     }
 
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-    const catalogIndex = indexCharacterBuildCatalog(context.catalog)
-
     return (
       <SpellsStep
-        context={context}
-        draft={draft}
-        preview={buildCharacterPreview(
-          draft,
-          catalogIndex,
-          context.characterCreationRules,
-          context.rulesetId,
-          { resolvedChoiceSets },
-        )}
-        resolvedChoiceSets={resolvedChoiceSets}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
-        onDraftChange={() => undefined}
+        applyChoiceSelection={() => undefined}
         onNavigateToStep={fn()}
       />
     )

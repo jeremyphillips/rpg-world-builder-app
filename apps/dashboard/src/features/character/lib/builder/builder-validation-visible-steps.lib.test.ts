@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft, resolveCharacterBuild } from '@rpg/contracts'
 
 import { createPopulatedStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
 import {
@@ -22,17 +22,27 @@ describe('builder-validation-visible-steps', () => {
 
   it('prunes steps whose submit validation now passes', () => {
     const incompleteDraft = createEmptyCharacterBuilderDraft()
-    expect(pruneValidationVisibleStepIds(incompleteDraft, context, ['abilities'], null)).toEqual([
-      'abilities',
-    ])
+    expect(
+      pruneValidationVisibleStepIds(
+        incompleteDraft,
+        context,
+        ['abilities'],
+        resolveCharacterBuild(incompleteDraft, context),
+      ),
+    ).toEqual(['abilities'])
 
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       identity: { name: 'Verna', alignment: 'ng' as const },
     }
 
-    expect(pruneValidationVisibleStepIds(draft, context, ['identity', 'abilities'], null)).toEqual([
-      'abilities',
-    ])
+    expect(
+      pruneValidationVisibleStepIds(
+        draft,
+        context,
+        ['identity', 'abilities'],
+        resolveCharacterBuild(draft, context),
+      ),
+    ).toEqual(['abilities'])
   })
 })

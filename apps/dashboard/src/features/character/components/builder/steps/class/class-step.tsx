@@ -1,14 +1,10 @@
 import { useMemo, useState } from 'react'
 
 import {
-  applySelectedClassChange,
   characterBuilderStepSelectionMessages,
   formatFieldMessage,
   resolvePlayableBuilderContent,
-  type CharacterBuildContext,
-  type CharacterBuilderDraft,
 } from '@rpg/contracts'
-import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 import { Badge, BuilderOptionDetailsSheet, Button, RadioCard, Text } from '@rpg/ui'
 
 import { buildClassContentDisplayImageInput, getContentDisplayImage } from '@/features/content'
@@ -18,9 +14,11 @@ import {
   formatClassCardOption,
   resolveClassCardSummaryBadge,
 } from '../../../../lib/builder/builder-option-display.lib'
+import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
 import { OptionCardImage } from '../../../option-card-image/option-card-image'
 import { BuilderOptionSheetHeroImage } from '../shared/builder-option-sheet-hero-image'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
+import type { BuilderStepBaseProps } from '../../../../lib/builder/builder-step-props.types'
 
 const SELECT_CLASS_ACTION_LABEL = formatFieldMessage(
   characterBuilderStepSelectionMessages.selectClass(),
@@ -29,27 +27,14 @@ const SELECTED_CLASS_LABEL = formatFieldMessage(
   characterBuilderStepSelectionMessages.selectedBadge(),
 )
 
-export type ClassStepProps = {
-  context: CharacterBuildContext
-  draft: CharacterBuilderDraft
-  validationIssues: CharacterBuildValidationIssue[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
-}
+export type ClassStepProps = BuilderStepBaseProps &
+  Pick<BuilderStepSessionMutations, 'applyGraphChange'>
 
-export function ClassStep({ context, draft, validationIssues, onDraftChange }: ClassStepProps) {
+export function ClassStep({ context, draft, validationIssues, applyGraphChange }: ClassStepProps) {
   const [detailsClassId, setDetailsClassId] = useState<string | null>(null)
 
   const selectClass = (classId: string) => {
-    const next = applySelectedClassChange({
-      draft,
-      nextClassId: classId || undefined,
-      context,
-    })
-    onDraftChange({
-      class: next.class,
-      choiceSelections: next.choiceSelections,
-      ...(next.equipment ? { equipment: next.equipment } : {}),
-    })
+    applyGraphChange({ type: 'setClass', classId: classId || undefined })
   }
 
   const classes = useMemo(() => resolvePlayableBuilderContent(context).classes, [context])

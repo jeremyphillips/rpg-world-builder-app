@@ -383,7 +383,7 @@ export type FieldErrorTextProps = React.HTMLAttributes<HTMLParagraphElement> & {
 
 export function FieldErrorText({
   id,
-  size = 'md',
+  size: _size = 'md',
   className,
   children,
   ...props

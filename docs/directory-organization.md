@@ -276,13 +276,13 @@ families; public API `TableBuilderModal` + `TableBuilderValuesPane` via subsyste
 barrel (content UI) or `@/lib/table-builder/ui` (cross-feature). Recorded
 limitations — not policy forks:
 
-| Topic                    | Table-builder behavior                                                                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Split bridges            | `@/lib/table-builder/ui` (subsystem barrel only) vs `@/lib/table-builder/domain` (content `lib/table-builder` public entry only)           |
-| Read UI sibling          | `components/tables/` **not** folded into table-builder; `lib/tables/` owns shared presentation DTO                                         |
-| Lib overlays             | Domain `*.lib.ts` may not import UI; outsiders use lib public entries; insiders must not import the component subsystem                     |
-| Feature index / bridges  | `buildBarrelReexporterGuard` on `character/index.ts` and dashboard bridges — deep bans without disabling consumer guard on the whole file     |
-| ValuesPane               | Host-owned validation/persistence when embedding ValuesPane — documented in subsystem README                                                   |
+| Topic                   | Table-builder behavior                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Split bridges           | `@/lib/table-builder/ui` (subsystem barrel only) vs `@/lib/table-builder/domain` (content `lib/table-builder` public entry only)          |
+| Read UI sibling         | `components/tables/` **not** folded into table-builder; `lib/tables/` owns shared presentation DTO                                        |
+| Lib overlays            | Domain `*.lib.ts` may not import UI; outsiders use lib public entries; insiders must not import the component subsystem                   |
+| Feature index / bridges | `buildBarrelReexporterGuard` on `character/index.ts` and dashboard bridges — deep bans without disabling consumer guard on the whole file |
+| ValuesPane              | Host-owned validation/persistence when embedding ValuesPane — documented in subsystem README                                              |
 
 Detail → [`components/table-builder/README.md`](../apps/dashboard/src/features/content/components/table-builder/README.md).
 
@@ -308,7 +308,7 @@ choices — not universal mandates for every future subsystem:
 | **Types vs UI**                  | `MasterDetailListItem`, `MasterDetailEditorIdentity`, and detail-body field sections are owned in **lib**; acquisition menus use `AcquisitionMenuDescriptor` in **`lib/acquisition`**. List panel `MasterDetailAcquisition` is descriptor + host `onSelectItem`; **`adapt-master-detail-acquisition`** is the sole MD presentation adapter. Domain `classes` / `species` / `monsters` acquisition libs must not import `@rpg/ui` dropdown types. | Pipelines and DTOs remain authoritative in `lib/`; the barrel exports only supported UI entrypoints (+ restricted composite).                         |
 | **Insider imports**              | Production modules inside the subsystem use **relative** paths; importing the subsystem barrel from inside the tree is **banned**.                                                                                                                                                                                                                                                                                                               | No automatic per-directory barrels; insiders never treat `index.ts` as a local convenience re-export.                                                 |
 | **Verification**                 | Tests, stories, and snapshots nest under each **family** (`list/`, `editor/`, …) with subsystem-root companions only for cross-family contracts.                                                                                                                                                                                                                                                                                                 | Production-first scan per [verification-artifacts.md](./verification-artifacts.md); do not duplicate tier policy in the verification doc.             |
-| **Scope**                        | Master–detail PoC is complete; character builder and table-builder adoptions are tracked in their subsystem READMEs (factory helpers shared; table-builder adds split bridges and lib overlays). Further crowded trees remain **follow-ups**.                                                                                                                                                                                                      | Adopting the archetype elsewhere is a separate initiative with its own enforcement rollout.                                                           |
+| **Scope**                        | Master–detail PoC is complete; character builder and table-builder adoptions are tracked in their subsystem READMEs (factory helpers shared; table-builder adds split bridges and lib overlays). Further crowded trees remain **follow-ups**.                                                                                                                                                                                                    | Adopting the archetype elsewhere is a separate initiative with its own enforcement rollout.                                                           |
 
 ### Deliberate barrels
 

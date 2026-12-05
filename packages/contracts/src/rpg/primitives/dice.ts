@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { overlayAtomic } from '../content/lib/system-overlay/annotate'
+import { overlayAtomic } from './overlay/annotate'
 
 // ---------------------------------------------------------------------------
 // Die faces — the standard polyhedral set. Shared primitive for any dice

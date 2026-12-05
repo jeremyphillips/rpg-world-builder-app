@@ -9,8 +9,6 @@ import {
   type CreateNpcRequestInput,
 } from '../../character/input/create-npc-input'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import type { CharacterBuildEngineOptions } from '../engine-options'
-
 /**
  * Assembles a `CreateNpcRequestInput` after finalSubmit validation.
  * Sheet assembly matches PC build; ownership fields are omitted for the wire shape.
@@ -18,9 +16,8 @@ import type { CharacterBuildEngineOptions } from '../engine-options'
 export function finalizeNpcCharacterBuild(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  options: CharacterBuildEngineOptions = {},
 ): CreateNpcRequestInput {
-  const sheet = assembleCharacterBuildSheet(draft, context, options)
+  const sheet = assembleCharacterBuildSheet(draft, context)
   const parsed = createNpcRequestInputSchema.safeParse({
     ...sheet,
     relationshipEdges: draft.relationshipEdges,

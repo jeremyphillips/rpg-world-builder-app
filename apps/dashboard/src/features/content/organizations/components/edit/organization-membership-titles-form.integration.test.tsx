@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { useFormContext } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
-import { Form } from '@rpg/ui/form'
+import { Form, resolveFormValueSyncApplyResult } from '@rpg/ui/form'
 
 import { OrganizationAuthoringProvider } from '../authoring/organization-authoring-context'
 import { OrganizationMembershipTitlesRegistration } from '../authoring/organization-membership-titles-registration'
@@ -89,8 +89,10 @@ describe('organization membership titles form integration', () => {
 
   it('materializes titles through starting-point value sync', () => {
     const [sync] = buildOrganizationFormValueSyncs(undefined, [])
-    const patch = sync?.apply({ startingPointId: 'thieves_guild' }, ['startingPointId'])
-    expect(patch?.['members.titles']).toEqual(expect.any(Array))
-    expect((patch?.['members.titles'] as unknown[]).length).toBeGreaterThan(0)
+    const patch = resolveFormValueSyncApplyResult(
+      sync!.apply({ startingPointId: 'thieves_guild' }, ['startingPointId'])!,
+    ).patch
+    expect(patch['members.titles']).toEqual(expect.any(Array))
+    expect((patch['members.titles'] as unknown[]).length).toBeGreaterThan(0)
   })
 })

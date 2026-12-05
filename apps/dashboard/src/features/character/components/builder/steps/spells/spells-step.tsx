@@ -11,7 +11,7 @@ export function SpellsStep(props: SpellsStepProps) {
     <SpellsStepView
       validationIssues={props.validationIssues}
       onNavigateToStep={props.onNavigateToStep}
-      onDraftChange={props.onDraftChange}
+      applyChoiceSelection={props.applyChoiceSelection}
       step={step}
     />
   )

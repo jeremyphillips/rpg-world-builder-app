@@ -54,6 +54,7 @@ describe('resolveQuickNpcEquipmentRowStatus', () => {
   it('returns no facts when the prepared draft is missing', () => {
     expect(
       deriveQuickNpcEquipmentSelectionFacts({
+        context: scenario.context,
         prepared: null,
         catalogIndex: scenario.catalogIndex,
         rulesetId: scenario.context.rulesetId,

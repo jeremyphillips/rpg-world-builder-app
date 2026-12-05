@@ -15,8 +15,6 @@ import type { ResolvedSpellcastingProgressionConfig } from '../../campaign/rules
 import { resolvedArmorClassSchema } from '../../campaign/patches/campaign-mechanics-patch'
 import { abilityGenerationRulesSchema } from './ability/ability-generation'
 import type {
-  CharacterAcquisitionChannel,
-  CharacterAuthoringSurface,
   CharacterKind,
   CharacterOwnershipTarget,
   CharacterRulesScope,
@@ -105,9 +103,7 @@ export type CharacterBuilderPermissions = {
   canCreateCharacter: boolean
 }
 
-export type CharacterBuildContext = {
-  channel: CharacterAcquisitionChannel
-  surface: CharacterAuthoringSurface
+type CharacterBuildContextShared = {
   characterKind: CharacterKind
   ownershipTarget: CharacterOwnershipTarget
   rulesScope: CharacterRulesScope
@@ -126,7 +122,7 @@ export type CampaignPcPlayActor =
   | Extract<ContentPlayActor, { kind: 'pc' }>
 
 /** MVP instantiation — no campaign patch/membership context. */
-export type StandaloneBuildContext = CharacterBuildContext & {
+export type StandaloneBuildContext = CharacterBuildContextShared & {
   rulesScope: Extract<CharacterRulesScope, { type: 'ruleset' }>
   ownershipTarget: { type: 'user' }
   characterKind: 'pc'
@@ -134,7 +130,7 @@ export type StandaloneBuildContext = CharacterBuildContext & {
 }
 
 /** Campaign-scoped NPC authoring — rules and catalog from campaign patch + content. */
-export type CampaignNpcBuildContext = CharacterBuildContext & {
+export type CampaignNpcBuildContext = CharacterBuildContextShared & {
   rulesScope: Extract<CharacterRulesScope, { type: 'campaign' }>
   ownershipTarget: { type: 'campaign'; campaignId: string }
   characterKind: 'npc'
@@ -143,7 +139,7 @@ export type CampaignNpcBuildContext = CharacterBuildContext & {
 }
 
 /** Campaign-scoped PC authoring — owned by the inviting user, rules from campaign. */
-export type CampaignPcBuildContext = CharacterBuildContext & {
+export type CampaignPcBuildContext = CharacterBuildContextShared & {
   rulesScope: Extract<CharacterRulesScope, { type: 'campaign' }>
   ownershipTarget: { type: 'user'; userId: string }
   characterKind: 'pc'
@@ -153,6 +149,9 @@ export type CampaignPcBuildContext = CharacterBuildContext & {
 
 /** Discriminated union — only legal campaign build combinations compile. */
 export type CampaignBuildContext = CampaignNpcBuildContext | CampaignPcBuildContext
+
+/** Standalone PC, campaign PC onboarding, or campaign NPC — illegal combos do not compile. */
+export type CharacterBuildContext = StandaloneBuildContext | CampaignBuildContext
 
 export function isCampaignBuildContext(
   context: CharacterBuildContext,

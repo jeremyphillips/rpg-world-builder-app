@@ -40,6 +40,10 @@ export const WithCount: Story = {
 }
 
 export const FamilyBackBand: Story = {
+  args: {
+    label: 'Templates',
+    first: true,
+  },
   render: () => (
     <>
       <ListGroupHeading label="Templates" first />

@@ -1,6 +1,7 @@
 import {
   BUILDER_STEP_READINESS_STEP_IDS,
   isBuilderStepComplete,
+  resolutionChoiceSets,
   resolveBuilderStandardArray,
   resolveBuilderStepReadiness,
   type BuilderStepReadiness,
@@ -9,7 +10,7 @@ import {
   type CharacterBuildCatalogIndex,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
-  type ChoiceSet,
+  type CharacterBuildResolution,
 } from '@rpg/contracts'
 import type {
   CharacterBuilderStepId,
@@ -23,7 +24,7 @@ export type ResolveStepVisualStatusInput = {
   draft: CharacterBuilderDraft
   currentStepId: CharacterBuilderStepId
   context: CharacterBuildContext
-  resolvedChoiceSets: readonly ChoiceSet[] | null
+  resolution: CharacterBuildResolution | null
   draftValidationIssues: CharacterBuildValidationIssue[]
   validationVisibleStepIds: readonly CharacterBuilderStepId[]
   catalogIndex: CharacterBuildCatalogIndex
@@ -71,13 +72,14 @@ function resolveReadinessState(
   stepId: CharacterBuilderStepId,
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  resolvedChoiceSets: readonly ChoiceSet[] | null,
+  resolution: CharacterBuildResolution | null,
 ): BuilderStepReadinessState | null {
-  if (!isReadinessStep(stepId) || resolvedChoiceSets === null) {
+  if (!isReadinessStep(stepId) || resolution === null) {
     return null
   }
 
-  return resolveBuilderStepReadiness(stepId, draft, context, resolvedChoiceSets)
+  const choiceSets = resolutionChoiceSets(resolution) ?? []
+  return resolveBuilderStepReadiness(stepId, draft, context, choiceSets)
 }
 
 function resolveReadinessVisualStatus(
@@ -102,11 +104,11 @@ function resolveIncompleteVisualStatus(
   stepId: CharacterBuilderStepId,
   draft: CharacterBuilderDraft,
   currentStepId: CharacterBuilderStepId,
-  resolvedChoiceSets: readonly ChoiceSet[] | null,
+  resolution: CharacterBuildResolution | null,
   draftValidationIssues: CharacterBuildValidationIssue[],
   standardArray: readonly number[],
 ): StepStatus {
-  const isComplete = isBuilderStepComplete(stepId, draft, resolvedChoiceSets, { standardArray })
+  const isComplete = isBuilderStepComplete(stepId, draft, resolution, { standardArray })
   if (isComplete && !hasDraftValidationIssues(stepId, draftValidationIssues)) {
     return 'complete'
   }
@@ -119,13 +121,13 @@ export function resolveStepVisualStatus({
   draft,
   currentStepId,
   context,
-  resolvedChoiceSets,
+  resolution,
   draftValidationIssues,
   validationVisibleStepIds,
   catalogIndex: _catalogIndex,
 }: ResolveStepVisualStatusInput): StepStatus {
   const standardArray = resolveBuilderStandardArray(context, draft.class.level)
-  const readinessState = resolveReadinessState(stepId, draft, context, resolvedChoiceSets)
+  const readinessState = resolveReadinessState(stepId, draft, context, resolution)
 
   if (readinessState?.readiness === 'notApplicable') {
     return 'locked'
@@ -151,7 +153,7 @@ export function resolveStepVisualStatus({
     stepId,
     draft,
     currentStepId,
-    resolvedChoiceSets,
+    resolution,
     draftValidationIssues,
     standardArray,
   )

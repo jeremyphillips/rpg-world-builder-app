@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../lib/add-custom-refinement-issue'
 
-import { overlayAtomic } from '../content/lib/system-overlay/annotate'
-import { overlaySlugList } from '../content/lib/system-overlay/overlay-presets'
+import { overlayAtomic } from '../primitives/overlay/annotate'
+import { overlaySlugList } from '../primitives/overlay/overlay-presets'
 import { standardFeet } from '../primitives/distance-presets'
 
 import { closedSetEnum, keysFromEntries, vocabEnumFromEntries } from './enum-schema'

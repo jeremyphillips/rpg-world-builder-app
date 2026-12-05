@@ -1,6 +1,5 @@
 import {
   abilityModifier,
-  assembleStartingEquipment,
   canPurchaseEquipment,
   formatSignedModifier,
   isArmorEquipment,
@@ -18,6 +17,7 @@ import {
   type CharacterBuildCatalogIndex,
   type EquippedArmorPiece,
   type CharacterBuilderDraft,
+  type CharacterBuildResolution,
   type Equipment,
   type ResolvedCharacterCreationRules,
   type SystemRulesetId,
@@ -46,14 +46,13 @@ export function resolveEquipmentPickerCharacterPreviewContext(args: {
   characterCreationRules: ResolvedCharacterCreationRules
   rulesetId: SystemRulesetId
   budget?: EquipmentBudgetSummary
+  resolution: CharacterBuildResolution
 }): EquipmentPickerCharacterPreviewContext | undefined {
-  const { draft, catalogIndex, characterCreationRules, rulesetId, budget } = args
+  const { draft, catalogIndex, characterCreationRules, budget, resolution } = args
   if (!draft.class.classId) return undefined
+  if (resolution.loadout.status !== 'ready') return undefined
 
-  const { equipment } = assembleStartingEquipment(draft, catalogIndex, {
-    startingWealth: characterCreationRules.startingWealth,
-    rulesetId,
-  })
+  const { equipment } = resolution.loadout.loadout
   const equippedArmor = resolveEquippedArmorFromInventory({
     equipment,
     catalog: catalogIndex.equipment,

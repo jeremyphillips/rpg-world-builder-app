@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   createEmptyCharacterBuilderDraft,
   resolveAvailableChoices,
+  startingEquipmentChoiceSetId,
   type CharacterBuildContext,
 } from '@rpg/contracts'
 import { resolveCharacterCreationPatch } from '@rpg/contracts'
@@ -19,8 +20,6 @@ const RULESET = 'srd-cc-5.2.1' as const
 
 function seedBuildContext(): CharacterBuildContext {
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
 
     rulesScope: { type: 'ruleset', rulesetId: RULESET },
@@ -168,8 +167,8 @@ describe('resolveAvailableChoices against srd-cc-5.2.1 seeds', () => {
         class: { classId: characterClass.id, level: 1 as const },
       }
 
-      const startingEquipment = resolveAvailableChoices(draft, context).find((choiceSet) =>
-        choiceSet.id.endsWith(':classes/character-creation/starting-equipment'),
+      const startingEquipment = resolveAvailableChoices(draft, context).find(
+        (choiceSet) => choiceSet.id === startingEquipmentChoiceSetId(characterClass.id),
       )
 
       expect(startingEquipment, characterClass.slug).toMatchObject({

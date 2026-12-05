@@ -6,7 +6,7 @@ import type {
   ResolvedContentCampaignAccess,
   SystemRulesetId,
 } from '@rpg/contracts'
-import { contentTypeSubject, type ContentMediaDomain } from '@rpg/contracts'
+import type { ContentMediaDomain } from '@rpg/contracts'
 import { useMemo } from 'react'
 import { useWatch } from 'react-hook-form'
 import { cn, fieldStackRhythmVariants } from '@rpg/ui'
@@ -21,7 +21,6 @@ import {
 import type { UnsavedChangesConfirmController } from '@/lib/form-unsaved-changes-guard'
 import type { CampaignAvailabilityPresentation } from '@/lib/campaign-availability/campaign-availability-form-fields'
 import { ManagedMediaField, resolveContentMediaFieldConfig } from '@/features/media'
-import type { MediaManagerContentContext } from '@/features/media/lib/media-manager.types'
 
 import { useCampaignAccessForm } from '../../../campaign-access/campaign-access-form-state'
 import { buildContentAvailabilitySlotItem } from '../../fields/content-availability-slot.lib'
@@ -35,6 +34,7 @@ import {
   buildContentIdentityFields,
   type ContentIdentityLayout,
 } from '../../fields/content-identity-form-fields'
+import { buildContentMediaIdentityContext } from './content-form-media-identity.lib'
 
 export interface ContentFormCampaignAccessProps {
   def: AnyContentFormDef
@@ -51,30 +51,6 @@ export interface ContentFormCampaignAccessProps {
   mediaDomain?: ContentMediaDomain
   entityCatalogLayer?: CatalogLayer
   formMode?: 'create' | 'edit'
-}
-
-/** Campaign-scoped media identity for edit headers and mounted readiness tests. */
-export function buildContentMediaIdentityContext(input: {
-  domain: ContentMediaDomain
-  catalogLayer?: CatalogLayer
-  contentType: ContentTypeKey
-  slug?: string
-  entityRulesetId?: SystemRulesetId
-  campaignRulesetId?: SystemRulesetId
-}): MediaManagerContentContext | undefined {
-  if (input.catalogLayer === undefined) return undefined
-
-  const rulesetId = input.entityRulesetId ?? input.campaignRulesetId
-  const campaignImageSetId = input.campaignRulesetId ?? input.entityRulesetId
-
-  return {
-    domain: input.domain,
-    catalogLayer: input.catalogLayer,
-    subject: contentTypeSubject(input.contentType),
-    slug: input.slug?.trim() ? input.slug : undefined,
-    rulesetId,
-    campaignImageSetId,
-  }
 }
 
 function ContentMediaIdentitySlot({

@@ -7,12 +7,13 @@ import type { Spell } from '../../../../content/spell'
 import type { Organization } from '../../../../content/organization/organization'
 import type { ResolvedContentCampaignAccess } from '../../../../content/lib/campaign-access'
 import { resolveCharacterCreationPatch } from '../../../../campaign/patches/campaign-character-creation-patch'
-import { spellcastingProgressionTestConfig } from '../../../../campaign/rules/spellcasting-progression/fixtures'
 import { defaultCampaignMechanicsPatch } from '../../../../campaign/patches/campaign-mechanics-patch'
-import { resolveCharacterOwnershipTarget } from '../../../character-acquisition'
 import type { CharacterBuildContext } from '../../context'
 import { DEFAULT_ABILITY_GENERATION_RULES } from '../../ability/ability-generation'
-import { startingWealthSeed } from '../../__tests__/fixtures/test-fixtures'
+import {
+  createCharacterBuildContext,
+  startingWealthSeed,
+} from '../../__tests__/fixtures/test-fixtures'
 import { resolvePlayableBuilderContent } from '../resolve-playable-builder-content'
 
 const timestamps = {
@@ -130,17 +131,7 @@ function makeContext(
     armorClass: defaultCampaignMechanicsPatch().armorClass,
   }
 
-  return {
-    channel: 'build',
-    surface: 'dashboard',
-    characterKind: 'pc',
-
-    rulesScope: { type: 'ruleset', rulesetId: 'srd-cc-5.2.1' },
-    ownershipTarget: resolveCharacterOwnershipTarget('pc', {
-      type: 'ruleset',
-      rulesetId: 'srd-cc-5.2.1',
-    }),
-    rulesetId: 'srd-cc-5.2.1',
+  return createCharacterBuildContext({
     catalog: {
       species: [],
       classes: [],
@@ -157,11 +148,8 @@ function makeContext(
         creatureTypePolicy: creatureTypePolicy ?? baseRules.species.creatureTypePolicy,
       },
     },
-    spellcastingProgression: spellcastingProgressionTestConfig,
-    permissions: { canCreateCharacter: true },
-    playActor: { kind: 'new_pc' },
     ...rest,
-  }
+  })
 }
 
 describe('resolvePlayableBuilderContent', () => {

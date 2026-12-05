@@ -25,6 +25,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const LegendaryMechanicalRules: Story = {
+  args: { item: {} },
   render: () => {
     const monster = pickMonster('lich')
     const derived = tryDeriveMonsterStatBlock(monster, [], [pickSkillProficiency('perception')], {

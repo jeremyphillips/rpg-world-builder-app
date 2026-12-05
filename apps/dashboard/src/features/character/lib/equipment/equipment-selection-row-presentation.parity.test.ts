@@ -4,7 +4,6 @@ import {
   isArmorEquipment,
   isWeaponEquipment,
   reconcileEquipmentForClassChange,
-  resolveAvailableChoices,
   resolveCharacterBuildAdvisoriesForDraft,
   type CharacterBuilderDraft,
 } from '@rpg/contracts'
@@ -116,9 +115,7 @@ const DRAFTS: [label: string, draft: CharacterBuilderDraft, hasIncompatible: boo
 describe('owned equipment row/advisory parity', () => {
   it.each(DRAFTS)('%s', (_label, draft, hasIncompatible) => {
     const advisoriesById = indexBuildAdvisoriesByEquipmentId(
-      resolveCharacterBuildAdvisoriesForDraft(draft, scenario.context, {
-        resolvedChoiceSets: resolveAvailableChoices(draft, scenario.context),
-      }),
+      resolveCharacterBuildAdvisoriesForDraft(draft, scenario.context),
     )
     const rows = ownedRows(draft).filter(
       (row) =>

@@ -125,7 +125,7 @@ function resolveClassCantripChoiceSet(
       (spell) => spell.level === 0,
     ),
     required: true,
-    requiredToComplete: true,
+    completion: 'pool_relaxed',
   }
 }
 
@@ -159,7 +159,7 @@ export function resolveSpellcastingChoiceSets(
       max: quota,
       options: resolveSpellOptions(draft, profile, progression, characterClassSlug, catalogIndex),
       required: true,
-      requiredToComplete: true,
+      completion: 'strict',
     })
   }
 

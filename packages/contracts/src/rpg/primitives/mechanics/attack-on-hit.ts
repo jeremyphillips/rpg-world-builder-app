@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
-import { overlayOrderedList } from '../../content/lib/system-overlay/overlay-presets'
-import { weaponDamageDraftSchema } from '../../content/equipment/weapon-variant'
+import { overlayOrderedList } from '../overlay/overlay-presets'
+import { weaponDamageDraftSchema } from './weapon-damage-draft'
 import { damageTypeIdSchema } from '../../vocab/damage'
 import { orderedEffectSchema, orderedEffectsSchema } from './ordered-effect'
 import { effectEndSchema } from './effect-end'

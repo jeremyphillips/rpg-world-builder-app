@@ -4,16 +4,11 @@ import type { ClassStored } from '../../../content/classes/class'
 import type { ResolvedContentCampaignAccess } from '../../../content/lib/campaign-access'
 import { isContentPlayableFor } from '../../content-access/content-resolution-policy'
 import type { ContentPlayActor } from '../../content-access/content-play-actor'
-import type { CharacterBuildContext } from '../context'
-import { DEFAULT_ABILITY_GENERATION_RULES } from '../ability/ability-generation'
-import { resolveCharacterCreationPatch } from '../../../campaign/patches/campaign-character-creation-patch'
-import { spellcastingProgressionTestConfig } from '../../../campaign/rules/spellcasting-progression/fixtures'
-import { defaultCampaignMechanicsPatch } from '../../../campaign/patches/campaign-mechanics-patch'
-import { resolveCharacterOwnershipTarget } from '../../character-acquisition'
+import type { CampaignPcPlayActor, CharacterBuildContext } from '../context'
+import { createCampaignPcBuildContext } from './fixtures/test-fixtures'
 import { createEmptyCharacterBuilderDraft } from '../draft/draft'
 import { indexPlayableBuilderCatalog } from '../preview/index-playable-builder-catalog'
 import { resolvePlayableBuilderContent } from '../preview/resolve-playable-builder-content'
-import { startingWealthSeed } from './fixtures/test-fixtures'
 import { validateCharacterBuild } from '../validate/validate-character-build'
 import { validateClass, validateSpecies } from '../validate/validate-step-fields'
 
@@ -65,18 +60,8 @@ function makeContext(input: {
   playActor: ContentPlayActor
   classes: ClassStored[]
 }): CharacterBuildContext {
-  return {
-    channel: 'build',
-    surface: 'dashboard',
-    characterKind: 'pc',
-
+  return createCampaignPcBuildContext({
     rulesScope: { type: 'campaign', campaignId: 'camp-1', rulesetId: 'srd-cc-5.2.1' },
-    ownershipTarget: resolveCharacterOwnershipTarget('pc', {
-      type: 'campaign',
-      campaignId: 'camp-1',
-      rulesetId: 'srd-cc-5.2.1',
-    }),
-    rulesetId: 'srd-cc-5.2.1',
     catalog: {
       species: [],
       classes: input.classes,
@@ -87,15 +72,8 @@ function makeContext(input: {
       feats: [],
       languages: [],
     },
-    characterCreationRules: {
-      ...resolveCharacterCreationPatch(undefined, startingWealthSeed),
-      abilityGeneration: DEFAULT_ABILITY_GENERATION_RULES,
-      armorClass: defaultCampaignMechanicsPatch().armorClass,
-    },
-    spellcastingProgression: spellcastingProgressionTestConfig,
-    permissions: { canCreateCharacter: true },
-    playActor: input.playActor,
-  }
+    playActor: input.playActor as CampaignPcPlayActor,
+  })
 }
 
 describe('play-actor builder regression matrix', () => {

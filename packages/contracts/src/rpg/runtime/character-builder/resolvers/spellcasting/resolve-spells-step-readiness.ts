@@ -3,7 +3,7 @@ import type { ChoiceSet } from '../../choice-set'
 import type { CharacterBuildContext } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
 import type { BuilderStepReadinessState } from '../../readiness/step-readiness'
-import { areRequiredChoiceSetsBuilderComplete } from '../../resolve-choice-set-availability'
+import { areChoiceSetsBlocking, resolveChoiceSetStatuses } from '../../resolution/choice-set-status'
 import {
   choiceSetsForStep,
   formatStepReadinessMessage,
@@ -50,7 +50,8 @@ export function resolveSpellsStepReadiness(
     return { readiness: 'readyEmpty' }
   }
 
-  if (areRequiredChoiceSetsBuilderComplete(stepChoiceSets, draft.choiceSelections)) {
+  const statuses = resolveChoiceSetStatuses(stepChoiceSets, draft.choiceSelections)
+  if (!areChoiceSetsBlocking(stepChoiceSets, statuses)) {
     return {
       readiness: 'complete',
       message: formatStepReadinessMessage(

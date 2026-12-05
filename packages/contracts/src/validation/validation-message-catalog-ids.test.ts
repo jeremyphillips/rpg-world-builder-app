@@ -38,6 +38,7 @@ import {
   characterBuilderStepReadinessMessages,
 } from '../rpg/runtime/character-builder/messages/character-builder-messages'
 import { characterBuilderDependentChoiceMessages } from '../rpg/runtime/character-builder/messages/character-builder-dependent-choice-messages'
+import { characterBuilderGraphChangeMessages } from '../rpg/runtime/character-builder/messages/character-builder-graph-change-messages'
 import { characterBuilderLevelMessages } from '../rpg/runtime/character-builder/messages/character-builder-level-messages'
 import { characterBuilderPreviewMessages } from '../rpg/runtime/character-builder/messages/character-builder-preview-messages'
 import { characterBuilderStepSelectionMessages } from '../rpg/runtime/character-builder/messages/character-builder-step-selection-messages'
@@ -85,6 +86,7 @@ const TIERED_MESSAGE_CATALOGS = {
   characterBuilderProficiencyChoiceEmptyMessages,
   characterBuilderSpellChoiceEmptyMessages,
   characterBuilderDependentChoiceMessages,
+  characterBuilderGraphChangeMessages,
   characterBuilderLevelMessages,
   characterBuilderPreviewMessages,
   characterBuilderStepSelectionMessages,

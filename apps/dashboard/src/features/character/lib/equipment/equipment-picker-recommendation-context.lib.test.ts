@@ -8,6 +8,7 @@ import {
   equipmentStepBardClassFixture,
   equipmentStepBattleaxeFixture,
   equipmentStepCatalogIndexFixture,
+  equipmentStepContextFixture,
   equipmentStepDaggerFixture,
 } from './equipment-step.fixtures'
 
@@ -34,6 +35,7 @@ describe('equipment-picker-recommendation-context.lib', () => {
 
     const result = buildEquipmentPickerRecommendationContext({
       equipment,
+      context: equipmentStepContextFixture,
       draft,
       characterClass,
       catalogIndex: equipmentStepCatalogIndexFixture,

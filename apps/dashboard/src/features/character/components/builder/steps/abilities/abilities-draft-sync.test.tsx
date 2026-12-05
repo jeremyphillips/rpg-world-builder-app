@@ -33,7 +33,7 @@ beforeAll(() => {
 
 describe('AbilitiesDraftSync', () => {
   it('seeds the form from an externally restored draft without clobbering the store', async () => {
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
     const emptyDraft = createEmptyCharacterBuilderDraft()
     const restoredDraft = {
       ...emptyDraft,
@@ -48,20 +48,20 @@ describe('AbilitiesDraftSync', () => {
         context={context}
         draft={emptyDraft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
     )
 
-    onDraftChange.mockClear()
+    applyFieldPatch.mockClear()
 
     rerender(
       <AbilitiesStep
         context={context}
         draft={restoredDraft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -71,7 +71,7 @@ describe('AbilitiesDraftSync', () => {
       expect(screen.getByLabelText('Strength score 15')).toBeInTheDocument()
     })
 
-    expect(onDraftChange).not.toHaveBeenCalledWith(
+    expect(applyFieldPatch).not.toHaveBeenCalledWith(
       expect.objectContaining({
         abilities: expect.objectContaining({ scores: {} }),
       }),
@@ -79,7 +79,7 @@ describe('AbilitiesDraftSync', () => {
   })
 
   it('mirrors score edits into the builder draft with the resolved method', async () => {
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
     const draft = createEmptyCharacterBuilderDraft()
 
     render(
@@ -87,7 +87,7 @@ describe('AbilitiesDraftSync', () => {
         context={context}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
@@ -96,7 +96,7 @@ describe('AbilitiesDraftSync', () => {
     await assignStrengthScore(15)
 
     await waitFor(() => {
-      expect(onDraftChange).toHaveBeenCalledWith(
+      expect(applyFieldPatch).toHaveBeenCalledWith(
         expect.objectContaining({
           abilities: expect.objectContaining({
             method: 'standard-array',
@@ -108,7 +108,7 @@ describe('AbilitiesDraftSync', () => {
   })
 
   it('does not patch the draft again when the form already matches the stored draft', async () => {
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       abilities: {
@@ -122,40 +122,40 @@ describe('AbilitiesDraftSync', () => {
         context={context}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
     )
 
     await waitFor(() => {
-      expect(onDraftChange).not.toHaveBeenCalledWith(
+      expect(applyFieldPatch).not.toHaveBeenCalledWith(
         expect.objectContaining({
           abilities: expect.objectContaining({ scores: {} }),
         }),
       )
     })
 
-    onDraftChange.mockClear()
+    applyFieldPatch.mockClear()
 
     rerender(
       <AbilitiesStep
         context={context}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
     )
 
     await waitFor(() => {
-      expect(onDraftChange).not.toHaveBeenCalled()
+      expect(applyFieldPatch).not.toHaveBeenCalled()
     })
   })
 
   it('flushes score edits to the draft when the step unmounts', async () => {
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
     const draft = createEmptyCharacterBuilderDraft()
 
     const { unmount } = render(
@@ -163,18 +163,18 @@ describe('AbilitiesDraftSync', () => {
         context={context}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
         onStepComplete={vi.fn()}
         onFormContinueValidationFailed={vi.fn()}
       />,
     )
 
     await assignStrengthScore(15)
-    onDraftChange.mockClear()
+    applyFieldPatch.mockClear()
 
     unmount()
 
-    expect(onDraftChange).toHaveBeenCalledWith(
+    expect(applyFieldPatch).toHaveBeenCalledWith(
       expect.objectContaining({
         abilities: expect.objectContaining({
           method: 'standard-array',

@@ -678,7 +678,7 @@ describe('form value lifecycle (reproduce-mounted)', () => {
         definitionId: 'grapple-damage',
         relationships: ['grappling'],
         damageTypeId: 'fire',
-        damageRoll: { dice: { count: 2 } },
+        damageRoll: { dice: { count: 2, faces: 6 } },
       },
     ]
     const facing = resolveMonsterTraitDraftFacing({

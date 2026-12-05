@@ -47,7 +47,7 @@ describe('monster action casting summary', () => {
           kind: 'spellcasting',
           castingAbility: { kind: 'shared', entryId: 'missing' },
         },
-      } as MonsterActionDraftRow),
+      } as unknown as MonsterActionDraftRow),
     ],
   }
 

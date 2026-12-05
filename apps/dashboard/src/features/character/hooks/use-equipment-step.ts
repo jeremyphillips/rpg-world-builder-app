@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import {
-  applyEquipmentStepAction,
   buildStartingPackageConversionPreview,
   createEquipmentPackageSwitchInventorySnapshot,
   equipmentPackageSwitchSnapshotsEqual,
@@ -11,14 +10,13 @@ import {
   isStartingGoldOption,
   rebuildPackageSwitchDraftQuantities,
   resolveBuilderStepReadiness,
+  resolutionChoiceSets,
   resolveEquipmentAcquisitionBuilderContext,
   resolveEquipmentStepModel,
   resolveStartingEquipmentOptionSummaries,
   standardStartingWealthTableId,
-  type CharacterBuildContext,
   type CharacterBuilderDraft,
   type CharacterClass,
-  type ChoiceSet,
   type EquipmentPackageSwitchBlockingReason,
   type EquipmentPackageSwitchEvaluation,
   type EquipmentPackageSwitchInventorySnapshot,
@@ -39,7 +37,8 @@ import {
   type EquipmentPickerWorkflowMode,
 } from '../lib/equipment/equipment-step.lib'
 import { useEquipmentMagicItemWorkflow } from './use-equipment-magic-item-workflow'
-import { withChoiceSetSelections } from '../lib/choice-sets/choice-set-selections'
+import type { EquipmentStepProps } from '@/features/character'
+import type { BuilderEquipmentStepAction } from '../session/builder-step-session-mutations.types'
 import { resolveEquipmentStepSurface } from '../lib/equipment/resolve-equipment-step-surface.lib'
 import { resolveEquipmentPickerCharacterPreviewContext } from '../components/equipment/picker/details/equipment-picker-character-preview.lib'
 import { resolvePackageSwitchCommitErrorFromIssues } from '../lib/equipment/equipment-package-switch-resolution.lib'
@@ -78,13 +77,12 @@ function resolveGoldOptionFundingFromClass(
   return goldOption ? fundingByOptionId.get(goldOption.id) : undefined
 }
 
-export function useEquipmentStep(args: {
-  context: CharacterBuildContext
-  draft: CharacterBuilderDraft
-  resolvedChoiceSets: readonly ChoiceSet[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
-}) {
-  const { context, draft, resolvedChoiceSets, onDraftChange } = args
+export function useEquipmentStep(
+  args: Pick<EquipmentStepProps, 'resolution' | 'applyEquipmentAction' | 'applyChoiceSelection'>,
+) {
+  const { resolution, applyEquipmentAction, applyChoiceSelection } = args
+  const { draft, context } = resolution
+  const resolvedChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
   const [pendingSelection, setPendingSelection] = useState<PendingEquipmentSelection | null>(null)
   const [pendingPackageSwitch, setPendingPackageSwitch] =
     useState<PendingEquipmentPackageSwitch | null>(null)
@@ -263,22 +261,21 @@ export function useEquipmentStep(args: {
             characterCreationRules: context.characterCreationRules,
             rulesetId: context.rulesetId,
             budget,
+            resolution,
           })
         : undefined,
-    [budget, catalogIndex, context.characterCreationRules, context.rulesetId, draft, showBudget],
-  )
-  const applyEquipmentAction = (
-    action: Parameters<typeof applyEquipmentStepAction>[0]['action'],
-  ) => {
-    const result = applyEquipmentStepAction({
-      draft,
-      catalogIndex,
+    [
       budget,
-      acquisitionContext,
-      startingWealth: context.characterCreationRules.startingWealth,
-      action,
-    })
-    if (result.status === 'applied') onDraftChange(result.patch)
+      catalogIndex,
+      context.characterCreationRules,
+      context.rulesetId,
+      draft,
+      resolution,
+      showBudget,
+    ],
+  )
+  const dispatchEquipmentAction = (action: BuilderEquipmentStepAction) => {
+    const result = applyEquipmentAction(action, { budget, acquisitionContext }, draft)
     if (result.status === 'needs_resolution') {
       openPackageSwitchResolutionFromEvaluation(
         result.resolution,
@@ -315,7 +312,7 @@ export function useEquipmentStep(args: {
     }
 
     setBlockedEquipmentActionReason(null)
-    const result = applyEquipmentAction({
+    const result = dispatchEquipmentAction({
       kind: 'select_package',
       optionId: selection.optionId,
       choiceSetId: startingEquipmentChoiceSet.id,
@@ -352,7 +349,7 @@ export function useEquipmentStep(args: {
 
     setIsPackageSwitchCommitting(true)
 
-    const result = applyEquipmentAction({
+    const result = dispatchEquipmentAction({
       kind: 'resolve_package_switch',
       targetOptionId: pendingPackageSwitch.targetOptionId,
       choiceSetId: startingEquipmentChoiceSet.id,
@@ -489,7 +486,7 @@ export function useEquipmentStep(args: {
       return
     }
 
-    const result = applyEquipmentAction({
+    const result = dispatchEquipmentAction({
       kind: 'select_package',
       optionId,
       choiceSetId: startingEquipmentChoiceSet.id,
@@ -564,7 +561,7 @@ export function useEquipmentStep(args: {
   const handleCommitConversion = (_preview: StartingPackageConversionPreview) => {
     if (!selectedOptionId) return
 
-    const result = applyEquipmentAction({
+    const result = dispatchEquipmentAction({
       kind: 'commit_package_conversion',
       departingOptionId: selectedOptionId,
       selectedPackageItemKeys: [...selectedPackageItemKeys],
@@ -578,7 +575,7 @@ export function useEquipmentStep(args: {
 
   const handleAddItem = (item: EquipmentPickerItem, quantity: number) => {
     if (pickerWorkflowMode === 'magic_items') {
-      applyEquipmentAction({
+      dispatchEquipmentAction({
         kind: 'acquire_magic_item',
         equipmentId: item.equipment.id,
         requestedQuantity: quantity,
@@ -588,7 +585,7 @@ export function useEquipmentStep(args: {
 
     if (!showBudget) return
 
-    applyEquipmentAction({
+    dispatchEquipmentAction({
       kind: 'add_purchase',
       equipmentId: item.equipment.id,
       quantity,
@@ -599,7 +596,7 @@ export function useEquipmentStep(args: {
     target: Parameters<NonNullable<EquipmentInventorySummaryProps['onSetPurchaseQuantity']>>[0],
     quantity: number,
   ) => {
-    applyEquipmentAction({
+    dispatchEquipmentAction({
       kind: 'set_purchase_quantity',
       purchaseId: target.purchaseId,
       quantity,
@@ -664,9 +661,9 @@ export function useEquipmentStep(args: {
     handleAddItem,
     handleSetPurchaseQuantity,
     applySelection,
-    skipStartingEquipment: () => applyEquipmentAction({ kind: 'skip_starting_equipment' }),
+    skipStartingEquipment: () => dispatchEquipmentAction({ kind: 'skip_starting_equipment' }),
     onRemoveItem: (target: EquipmentStepRemoveTarget) =>
-      applyEquipmentAction({ kind: 'remove_entry', target }),
+      dispatchEquipmentAction({ kind: 'remove_entry', target }),
     onNestedPoolChange: (
       optionId: string,
       choiceSetId: string,
@@ -675,18 +672,19 @@ export function useEquipmentStep(args: {
     ) => {
       if (selectedOptionId !== optionId) return
 
-      onDraftChange({
-        choiceSelections: {
-          ...draft.choiceSelections,
-          ...nestedSelections,
-          [choiceSetId]: selection,
-        },
-      })
+      const updates = { ...nestedSelections, [choiceSetId]: selection }
+      for (const [id, nextSelection] of Object.entries(updates)) {
+        const current = draft.choiceSelections[id] ?? []
+        if (
+          current.length !== nextSelection.length ||
+          current.some((value, index) => value !== nextSelection[index])
+        ) {
+          applyChoiceSelection(id, nextSelection)
+        }
+      }
     },
     onChoiceSelectionChange: (choiceSetId: string, selection: readonly string[]) => {
-      onDraftChange({
-        choiceSelections: withChoiceSetSelections(draft, choiceSetId, [...selection]),
-      })
+      applyChoiceSelection(choiceSetId, selection)
     },
     readiness,
     equipmentStepUnavailableReason,

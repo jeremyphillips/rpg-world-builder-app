@@ -2,7 +2,6 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { indexCharacterBuildCatalog } from '@rpg/contracts'
 import type * as Contracts from '@rpg/contracts'
 import type { CharacterBuildContext } from '@rpg/contracts'
 import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
@@ -13,6 +12,7 @@ import { makeAuthMe, makeSessionUser } from '@/test/fixtures/session'
 
 import {
   createCampaignNpcBuilderContextFixture,
+  createCharacterBuilderHostProps,
   createStandaloneBuilderContextFixture,
 } from '../../../../lib/fixtures/character-builder-fixtures'
 import type * as ValidateBuilderStep from '../../../../lib/builder/validate-builder-step'
@@ -84,10 +84,7 @@ async function renderAtReview(context: CharacterBuildContext) {
   const queryClient = makeTestQueryClient()
   queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: 'u1' })))
   renderWithProviders(
-    <CharacterBuilderShell
-      context={context}
-      catalogIndex={indexCharacterBuildCatalog(context.catalog)}
-    />,
+    <CharacterBuilderShell {...createCharacterBuilderHostProps(context, { context })} />,
     { queryClient },
   )
   await userEvent.click(await screen.findByRole('button', { name: /^Review/ }))
@@ -104,7 +101,7 @@ describe('CharacterBuilderShell create advisory gate', () => {
     gate.advisories = []
     gate.finalValid = true
     finalizeMock.mockReset()
-    finalizeMock.mockResolvedValue('/characters/c1')
+    finalizeMock.mockResolvedValue({ kind: 'standalone_pc', id: 'c1' })
   })
 
   it('finalizes directly when there are no advisories', async () => {

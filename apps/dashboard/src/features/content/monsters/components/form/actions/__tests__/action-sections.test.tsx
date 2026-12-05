@@ -254,7 +254,7 @@ describe('MonsterActionSections', () => {
     const values = monsterFormTestValues({
       name: 'Pending arms',
       actions: [{ id: 'longsword', kind: 'weapon', equipmentEntryId: 'entry-1' }],
-      equipment: [{ entryId: 'entry-1', equipmentId: 'srd:longsword' }],
+      equipment: [{ entryId: 'entry-1', equipmentId: 'srd:longsword', quantity: 1 }],
     })
     render(<Host ctx={pendingCtx} values={values} />)
 

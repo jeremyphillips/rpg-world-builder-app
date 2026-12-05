@@ -20,10 +20,11 @@ export function resolveCharacterBuilderStorageKey(
 }
 
 export function getCharacterBuilderStorageKey(
-  context: Pick<CharacterBuildContext, 'surface' | 'characterKind' | 'rulesScope'>,
+  context: Pick<CharacterBuildContext, 'characterKind' | 'rulesScope'>,
   userId?: string,
+  retained: CharacterBuilderDraftStorageRetainedDimensions = { surface: 'dashboard' },
 ): string | null {
   const scope = resolveCharacterBuilderDraftScope(context, userId)
   if (!scope) return null
-  return resolveCharacterBuilderDraftKey(scope, { surface: context.surface })
+  return resolveCharacterBuilderDraftKey(scope, retained)
 }

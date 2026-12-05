@@ -1,7 +1,6 @@
 import { PRIMARY_SPELLCASTING_PROFILE, MONSTER_SPELLCASTING_ACTION_NAME } from '@rpg/contracts'
 import { FormItems } from '@rpg/ui/form'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
 import { beforeAll, describe, expect, it } from 'vitest'
 

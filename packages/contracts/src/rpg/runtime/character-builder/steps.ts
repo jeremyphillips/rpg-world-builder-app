@@ -7,53 +7,27 @@ import {
 } from '../../primitives/content/content-type-terms'
 import { DEFAULT_STANDARD_ARRAY } from '../../primitives/standard-array'
 import { isStandardArrayAssignment } from './ability/ability-generation'
-import { areRequiredChoiceSetsSatisfied } from './choice-set'
-import { areRequiredChoiceSetsBuilderComplete } from './resolve-choice-set-availability'
 import type { ChoiceSet, ChoiceType } from './choice-set'
+import { areChoiceSetsBlocking, choiceSetStatusById } from './resolution/choice-set-status'
+import {
+  resolutionChoiceSets,
+  resolutionChoiceSetStatuses,
+  type CharacterBuildResolution,
+} from './resolution/resolve-character-build'
 import type { CharacterBuildContext } from './context'
 import { isClassProgressionApplicable } from './progression/character-level-policy'
 import { getCharacterBuilderChromeMessages } from './messages/character-builder-chrome-messages'
 import { resolveCharacterBuilderChromeVariant } from './messages/character-builder-chrome-variant'
 import type { CharacterBuilderDraft } from './draft/draft'
+import { type BuilderStep, type BuilderStepStatus } from '../../character-builder/builder-step'
 import {
   CHARACTER_BUILDER_STEP_IDS,
   type CharacterBuilderStepId,
 } from '../../character-builder/step-ids'
+
+export type { BuilderStep, BuilderStepStatus }
 import { characterRelationshipDraftEdgesSchema } from '../character-relationships/draft'
 import { isCharacterConnectionsStepApplicable } from './context'
-
-// ---------------------------------------------------------------------------
-// BuilderStepStatus — the computed display state of a wizard step.
-// ---------------------------------------------------------------------------
-
-export type BuilderStepStatus =
-  /** All required fields/choices for this step are set. */
-  | 'complete'
-  /** The step is currently open/focused (`draft.currentStepId` matches). */
-  | 'active'
-  /** Visited or upcoming but not yet fully filled. */
-  | 'incomplete'
-  /**
-   * Choice-dependent step (proficiencies, equipment, spells) where
-   * `resolvedChoiceSets` has not been provided (null). Used in MVP-A before
-   * choice resolvers are implemented — the shell renders these steps as
-   * stubbed placeholders.
-   */
-  | 'deferred'
-
-// ---------------------------------------------------------------------------
-// BuilderStep — static display metadata for rail rendering and navigation.
-// ---------------------------------------------------------------------------
-
-export type BuilderStep = {
-  id: CharacterBuilderStepId
-  /** Short label shown in the step rail. */
-  label: string
-  /** Step subhead shown under the title in the main panel (`BuilderStepFrame`). */
-  description: string
-  /** Optional tighter copy for the step rail; omitted when identical to `description`. */
-  compactDescription?: string
-}
 
 type BuilderStepMeta = {
   readonly label: string
@@ -274,9 +248,11 @@ function isIdentityComplete(draft: CharacterBuilderDraft): boolean {
 function isSpeciesComplete(
   draft: CharacterBuilderDraft,
   stepChoiceSets: readonly ChoiceSet[],
+  resolution: CharacterBuildResolution | null,
 ): boolean {
   if (!draft.species.speciesId) return false
-  return areRequiredChoiceSetsSatisfied(stepChoiceSets, draft.choiceSelections)
+  if (!resolution) return stepChoiceSets.length === 0
+  return isChoiceStepComplete(stepChoiceSets, resolution)
 }
 
 function isClassComplete(draft: CharacterBuilderDraft): boolean {
@@ -312,22 +288,23 @@ function isAbilitiesComplete(
 }
 
 function isChoiceStepComplete(
-  draft: CharacterBuilderDraft,
   stepChoiceSets: readonly ChoiceSet[],
+  resolution: CharacterBuildResolution,
 ): boolean {
-  return areRequiredChoiceSetsSatisfied(stepChoiceSets, draft.choiceSelections)
+  if (resolution.choices.status === 'unavailable') return false
+  return !areChoiceSetsBlocking(stepChoiceSets, resolution.choices.statuses)
 }
 
 function isReviewComplete(
   draft: CharacterBuilderDraft,
-  resolvedChoiceSets: readonly ChoiceSet[] | null,
+  resolution: CharacterBuildResolution | null,
 ): boolean {
   const prerequisiteIds = BUILDER_STEPS.filter((s) => s.id !== 'review').map((s) => s.id)
   return prerequisiteIds.every((id) => {
     if (id === 'class' && !isClassProgressionApplicable(draft.class.level)) {
       return true
     }
-    const status = getBuilderStepStatus(id, draft, resolvedChoiceSets)
+    const status = getBuilderStepStatus(id, draft, resolution)
     return status === 'complete' || status === 'deferred'
   })
 }
@@ -341,7 +318,7 @@ function isReviewComplete(
 type StepCompletionArgs = [
   draft: CharacterBuilderDraft,
   stepChoiceSets: ChoiceSet[],
-  resolvedChoiceSets: readonly ChoiceSet[] | null,
+  resolution: CharacterBuildResolution | null,
   standardArray: readonly number[],
 ]
 
@@ -351,22 +328,24 @@ const STEP_COMPLETION_CHECKS: Record<
 > = {
   identity: (draft) => isIdentityComplete(draft),
   connections: (draft) => isConnectionsComplete(draft),
-  species: (draft, stepChoiceSets) => isSpeciesComplete(draft, stepChoiceSets),
+  species: (draft, stepChoiceSets, resolution) =>
+    isSpeciesComplete(draft, stepChoiceSets, resolution),
   class: (draft) => isClassComplete(draft),
-  abilities: (draft, _stepChoiceSets, _resolvedChoiceSets, standardArray) =>
+  abilities: (draft, _stepChoiceSets, _resolution, standardArray) =>
     isAbilitiesComplete(draft, standardArray),
-  proficiencies: (draft, stepChoiceSets) => {
+  proficiencies: (draft, stepChoiceSets, resolution) => {
     if (!draft.class.classId && isClassProgressionApplicable(draft.class.level)) {
       return false
     }
-    return isChoiceStepComplete(draft, stepChoiceSets)
+    if (!resolution) return false
+    return isChoiceStepComplete(stepChoiceSets, resolution)
   },
-  equipment: (draft, stepChoiceSets) =>
-    draft.equipment?.skipped === true || isChoiceStepComplete(draft, stepChoiceSets),
-  spells: (draft, stepChoiceSets) =>
-    areRequiredChoiceSetsBuilderComplete(stepChoiceSets, draft.choiceSelections),
-  review: (draft, _stepChoiceSets, resolvedChoiceSets) =>
-    isReviewComplete(draft, resolvedChoiceSets),
+  equipment: (draft, stepChoiceSets, resolution) =>
+    draft.equipment?.skipped === true ||
+    (resolution ? isChoiceStepComplete(stepChoiceSets, resolution) : false),
+  spells: (_draft, stepChoiceSets, resolution) =>
+    resolution ? isChoiceStepComplete(stepChoiceSets, resolution) : false,
+  review: (draft, _stepChoiceSets, resolution) => isReviewComplete(draft, resolution),
 }
 
 // ---------------------------------------------------------------------------
@@ -383,21 +362,30 @@ export type GetBuilderStepStatusOptions = {
  * position (`draft.currentStepId`). Use for rail icons and other cases where
  * "complete" must persist while revisiting an active step.
  */
+function isChoiceResolutionDeferred(
+  stepId: CharacterBuilderStepId,
+  resolution: CharacterBuildResolution | null,
+): boolean {
+  if (!DEFERRED_UNTIL_CHOICE_SETS_RESOLVED.has(stepId)) return false
+  if (resolution === null) return true
+  return resolution.choices.status === 'unavailable'
+}
+
 export function isBuilderStepComplete(
   stepId: CharacterBuilderStepId,
   draft: CharacterBuilderDraft,
-  resolvedChoiceSets: readonly ChoiceSet[] | null,
+  resolution: CharacterBuildResolution | null,
   options?: GetBuilderStepStatusOptions,
 ): boolean {
-  if (DEFERRED_UNTIL_CHOICE_SETS_RESOLVED.has(stepId) && resolvedChoiceSets === null) {
+  if (isChoiceResolutionDeferred(stepId, resolution)) {
     return false
   }
 
-  const stepChoiceSets =
-    resolvedChoiceSets !== null ? getChoiceSetsForStep(stepId, resolvedChoiceSets) : []
+  const choiceSets = resolution ? resolutionChoiceSets(resolution) : null
+  const stepChoiceSets = choiceSets !== null ? getChoiceSetsForStep(stepId, choiceSets) : []
   const standardArray = options?.standardArray ?? DEFAULT_STANDARD_ARRAY
 
-  return STEP_COMPLETION_CHECKS[stepId](draft, stepChoiceSets, resolvedChoiceSets, standardArray)
+  return STEP_COMPLETION_CHECKS[stepId](draft, stepChoiceSets, resolution, standardArray)
 }
 
 /**
@@ -405,31 +393,28 @@ export function isBuilderStepComplete(
  *
  * @param stepId             - The step to evaluate.
  * @param draft              - The current draft state.
- * @param resolvedChoiceSets - All ChoiceSets resolved for the current draft.
- *
- *   Pass `null`  → resolvers have not run yet. Choice-dependent steps
- *                  (proficiencies, equipment, spells) return `'deferred'`.
- *
- *   Pass `[]`    → resolvers ran but found no ChoiceSets for this step
- *                  (e.g. a class with only granted starting equipment). The step is
- *                  treated as complete — no choices are needed.
- *
- *   Pass a non-empty array → resolvers ran; required ChoiceSets are checked
- *                  against `draft.choiceSelections`.
+ * @param resolution - Memoized {@link resolveCharacterBuild} result, or `null` while catalog loads.
  */
 export function getBuilderStepStatus(
   stepId: CharacterBuilderStepId,
   draft: CharacterBuilderDraft,
-  resolvedChoiceSets: readonly ChoiceSet[] | null,
+  resolution: CharacterBuildResolution | null,
   options?: GetBuilderStepStatusOptions,
 ): BuilderStepStatus {
   if (draft.currentStepId === stepId) return 'active'
 
-  if (DEFERRED_UNTIL_CHOICE_SETS_RESOLVED.has(stepId) && resolvedChoiceSets === null) {
+  if (isChoiceResolutionDeferred(stepId, resolution)) {
     return 'deferred'
   }
 
-  return isBuilderStepComplete(stepId, draft, resolvedChoiceSets, options)
-    ? 'complete'
-    : 'incomplete'
+  return isBuilderStepComplete(stepId, draft, resolution, options) ? 'complete' : 'incomplete'
+}
+
+/** Choice sets whose stored selections are blocking for the active resolution. */
+export function blockingChoiceSetIds(resolution: CharacterBuildResolution): string[] {
+  if (resolution.choices.status === 'unavailable') return []
+  const statuses = choiceSetStatusById(resolutionChoiceSetStatuses(resolution))
+  return resolution.choices.choiceSets
+    .filter((choiceSet) => statuses.get(choiceSet.id)?.blocking)
+    .map((choiceSet) => choiceSet.id)
 }

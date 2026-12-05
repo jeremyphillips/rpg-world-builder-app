@@ -75,6 +75,7 @@ export function resolveQuickNpcAdditionalEquipmentOptions(args: {
   const roleId = args.setup.npcTemplateId
   const { items, browseSortContext } = buildEquipmentPickerRecommendationContext({
     equipment,
+    context: args.context,
     draft,
     characterClass,
     catalogIndex,

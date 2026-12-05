@@ -12,23 +12,42 @@ import { create } from 'zustand'
 import { createJSONStorage, persist, type PersistStorage } from 'zustand/middleware'
 
 import { isNonEmptyCharacterBuilderDraft } from '../lib/draft/is-non-empty-character-builder-draft'
-import { mergeCharacterBuilderDraft } from '../lib/draft/merge-character-builder-draft'
 
-export type CharacterBuilderStoreState = {
+export type CharacterBuilderStoreData = {
   draft: CharacterBuilderDraft
   hasPendingRestore: boolean
   pendingRestoredDraft: CharacterBuilderDraft | null
   rejectedDraftRestoreReason: CharacterBuilderDraftStorageRejectionReason | null
   _hasHydrated: boolean
-  setDraft: (draft: CharacterBuilderDraft) => void
-  /** Replaces the in-memory draft and clears any pending session restore. */
-  replaceDraft: (draft: CharacterBuilderDraft) => void
-  patchDraft: (patch: Partial<CharacterBuilderDraft>) => void
+}
+
+/** Writable surface for the builder session orchestrator only. */
+export type CharacterBuilderStoreOrchestratorActions = {
+  commitDraft: (draft: CharacterBuilderDraft) => void
+  clearDraft: () => Promise<void>
+}
+
+export type CharacterBuilderStoreUiActions = {
   continuePreviousDraft: () => void
   startOver: () => void
   clearPersistedDraft: () => Promise<void>
   clearRejectedDraftRestore: () => void
   setHasHydrated: (value: boolean) => void
+}
+
+export type CharacterBuilderStoreState = CharacterBuilderStoreData &
+  CharacterBuilderStoreOrchestratorActions &
+  CharacterBuilderStoreUiActions
+
+/** Read-only and UI-local actions exposed through `useCharacterBuilderStore`. */
+export type CharacterBuilderStoreHookState = CharacterBuilderStoreData &
+  Pick<CharacterBuilderStoreUiActions, 'clearRejectedDraftRestore'>
+
+function freezeCommittedDraftInDev(draft: CharacterBuilderDraft): CharacterBuilderDraft {
+  if (!import.meta.env.DEV) {
+    return draft
+  }
+  return Object.freeze(draft)
 }
 
 export type CharacterBuilderStore = ReturnType<typeof createCharacterBuilderStoreImpl>
@@ -194,16 +213,23 @@ function createCharacterBuilderStoreImpl(storageKey: string, scope: CharacterBui
         pendingRestoredDraft: null,
         rejectedDraftRestoreReason: null,
         _hasHydrated: false,
-        setDraft: (draft) => set({ draft }),
-        replaceDraft: (draft) =>
+        commitDraft: (draft) =>
           set({
-            draft: normalizeCharacterBuilderDraft(draft),
+            draft: freezeCommittedDraftInDev(normalizeCharacterBuilderDraft(draft)),
             hasPendingRestore: false,
             pendingRestoredDraft: null,
             rejectedDraftRestoreReason: null,
           }),
-        patchDraft: (patch) =>
-          set((state) => ({ draft: mergeCharacterBuilderDraft(state.draft, patch) })),
+        clearDraft: async () => {
+          storage.suppressNextWrite()
+          await store.persist.clearStorage()
+          set({
+            draft: createEmptyCharacterBuilderDraft(),
+            hasPendingRestore: false,
+            pendingRestoredDraft: null,
+            rejectedDraftRestoreReason: null,
+          })
+        },
         continuePreviousDraft: () => {
           const restored = get().pendingRestoredDraft
           if (!restored) return

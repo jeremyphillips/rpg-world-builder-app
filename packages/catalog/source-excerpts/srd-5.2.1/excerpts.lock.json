@@ -16,5 +16,7 @@
   "monsters/mage/protective-magic@1": "cd7d8f5c2ff1462940c8c246a5266af3c2a76a56efb9a3847ff510d9f3f5bdf2",
   "monsters/mage/spellcasting@1": "895558fa2ab101813c4bc2e47ac884ecfb054cea9bce823d84588209586c4bb5",
   "monsters/skeleton/shortbow@1": "50a38917f19201ba5454c62a3c3a25821efbad4ce000381e07732975812e141b",
-  "monsters/skeleton/shortsword@1": "bc48aaf532307c6cca6656f9c141e93d5c8673a61a92d6c68b63d674161aee63"
+  "monsters/skeleton/shortsword@1": "bc48aaf532307c6cca6656f9c141e93d5c8673a61a92d6c68b63d674161aee63",
+  "monsters/swarm-of-insects/spider-climb@1": "8f05c88ac60a448d05127585cd848ce642feb871d57a0eea13098ea2f7161c08",
+  "monsters/swarm-of-insects/swarm@1": "8990d38c7d8b6ace957c8b5287803b6acb8595e85bca7ac311053f12bbe31c0d"
 }

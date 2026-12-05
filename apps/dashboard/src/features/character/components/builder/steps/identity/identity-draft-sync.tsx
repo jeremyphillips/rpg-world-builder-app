@@ -13,22 +13,22 @@ import {
 
 type IdentityDraftSyncProps = {
   draftIdentity: CharacterBuilderDraftIdentity
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
+  applyFieldPatch: (patch: Partial<CharacterBuilderDraft>, touchCurrentStep?: boolean) => void
 }
 
 /** Keeps identity form state and the persisted builder draft in sync (both directions). */
-export function IdentityDraftSync({ draftIdentity, onDraftChange }: IdentityDraftSyncProps) {
+export function IdentityDraftSync({ draftIdentity, applyFieldPatch }: IdentityDraftSyncProps) {
   const { control, reset } = useFormContext<IdentityFormValues>()
   const gender = useWatch({ control, name: 'gender' })
   const name = useWatch({ control, name: 'name' })
   const narrative = useWatch({ control, name: 'narrative' })
   const alignment = useWatch({ control, name: 'alignment' })
   const media = useWatch({ control, name: 'media' })
-  const onDraftChangeRef = useRef(onDraftChange)
+  const applyFieldPatchRef = useRef(applyFieldPatch)
   const priorDraftRef = useRef(draftIdentity)
 
   useEffect(() => {
-    onDraftChangeRef.current = onDraftChange
+    applyFieldPatchRef.current = applyFieldPatch
   })
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export function IdentityDraftSync({ draftIdentity, onDraftChange }: IdentityDraf
     }
 
     if (!areIdentityDraftsEqual(draftIdentity, formIdentity)) {
-      onDraftChangeRef.current({ identity: formIdentity })
+      applyFieldPatchRef.current({ identity: formIdentity })
     }
   }, [alignment, draftIdentity, gender, media, name, narrative, reset])
 

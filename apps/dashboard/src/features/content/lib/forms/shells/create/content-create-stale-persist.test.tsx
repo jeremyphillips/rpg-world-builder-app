@@ -7,6 +7,8 @@ import type { ArmorClassRules } from '@rpg/contracts'
 import { renderWithDataRouter } from '@/lib/test-router'
 
 import { equipmentFormDef } from '../../../../equipment/lib/equipment-form-def'
+import type * as ContentFormCommitPipelineModule from '../submit/pipeline/content-form-commit-pipeline.lib'
+
 import { ContentCreateShell } from './content-create-shell'
 
 const harness = vi.hoisted(() => ({
@@ -65,8 +67,7 @@ vi.mock('../../registry/content-form-serialize-input.lib', async () => {
 })
 
 vi.mock('../submit/pipeline/content-form-commit-pipeline.lib', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../submit/pipeline/content-form-commit-pipeline.lib')>()
+  const actual = await importOriginal<typeof ContentFormCommitPipelineModule>()
   return {
     ...actual,
     runContentFormCommitPipeline: vi.fn(async (input, options) => {

@@ -3,10 +3,11 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import {
-  buildCharacterPreview,
   createEmptyCharacterBuilderDraft,
-  resolveAvailableChoices,
+  resolutionChoiceSets,
+  resolutionChoiceSetStatuses,
 } from '@rpg/contracts'
+import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 
 import {
   createStandaloneBuilderContextFixture,
@@ -24,21 +25,15 @@ describe('CharacterBuilderPreviewRail', () => {
   const context = createStandaloneBuilderContextFixture()
   const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
   const draft = createEmptyCharacterBuilderDraft()
-  const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-  const preview = buildCharacterPreview(
-    draft,
-    catalogIndex,
-    context.characterCreationRules,
-    context.rulesetId,
-    { resolvedChoiceSets },
-  )
+  const { preview, resolution } = resolveCharacterBuildPreviewFixture(draft, context)
+  const resolvedChoiceSets = resolutionChoiceSets(resolution) ?? []
 
   const railProps = {
     draft,
     context,
     catalogIndex,
     preview,
-    resolvedChoiceSets,
+    resolution,
     currentStepId: 'identity' as const,
     canCreateCharacter: false,
     validationVisibleStepIds: [] as const,
@@ -79,6 +74,7 @@ describe('CharacterBuilderPreviewRail', () => {
       draft,
       catalogIndex,
       resolvedChoiceSets,
+      choiceSetStatuses: resolutionChoiceSetStatuses(resolution),
       openSectionId: projection.openSectionId,
       onOpenSectionChange: () => undefined,
     }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   createEmptyCharacterBuilderDraft,
   indexCharacterBuildCatalog,
-  resolveAvailableChoices,
+  resolveCharacterBuild,
 } from '@rpg/contracts'
 
 import { createPopulatedStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
@@ -23,7 +23,7 @@ function resolveStatus(
 ): ReturnType<typeof resolveStepVisualStatus> {
   return resolveStepVisualStatus({
     context,
-    resolvedChoiceSets: null,
+    resolution: null,
     draftValidationIssues: [],
     validationVisibleStepIds: [],
     catalogIndex,
@@ -173,7 +173,7 @@ describe('resolveStepVisualStatus', () => {
         stepId: 'species',
         draft,
         currentStepId: 'class',
-        resolvedChoiceSets: [],
+        resolution: resolveCharacterBuild(draft, context),
         draftValidationIssues: [
           {
             code: 'choice_set_unsatisfied',
@@ -192,7 +192,7 @@ describe('resolveStepVisualStatus', () => {
       class: { classId: 'srd-cc-5.2.1:fighter', level: 1 as const },
       touchedStepIds: ['spells' as const],
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, spellsContext)
+    const resolution = resolveCharacterBuild(draft, spellsContext)
 
     expect(
       resolveStatus({
@@ -200,7 +200,7 @@ describe('resolveStepVisualStatus', () => {
         draft,
         currentStepId: 'identity',
         context: spellsContext,
-        resolvedChoiceSets,
+        resolution,
         draftValidationIssues: [
           {
             code: 'choice_set_unsatisfied',
@@ -218,7 +218,7 @@ describe('resolveStepVisualStatus', () => {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: 'srd-cc-5.2.1:fighter', level: 1 as const },
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
+    const resolution = resolveCharacterBuild(draft, context)
 
     expect(
       resolveStatus({
@@ -226,7 +226,7 @@ describe('resolveStepVisualStatus', () => {
         draft,
         currentStepId: 'identity',
         context,
-        resolvedChoiceSets,
+        resolution,
       }),
     ).toBe('locked')
     expect(stepStatusAriaLabel('Spells', 'locked')).toBe('Spells, not applicable')
@@ -248,7 +248,7 @@ describe('resolveStepVisualStatus', () => {
   it('returns idle for spells before a class is selected', () => {
     const context = createSpellsStepContextFixture()
     const draft = createEmptyCharacterBuilderDraft()
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
+    const resolution = resolveCharacterBuild(draft, context)
 
     expect(
       resolveStatus({
@@ -256,21 +256,21 @@ describe('resolveStepVisualStatus', () => {
         draft,
         currentStepId: 'identity',
         context,
-        resolvedChoiceSets,
+        resolution,
       }),
     ).toBe('idle')
   })
 
   it('returns active for a blocked proficiencies step while origin languages are editable', () => {
     const draft = createEmptyCharacterBuilderDraft()
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
+    const resolution = resolveCharacterBuild(draft, context)
 
     expect(
       resolveStatus({
         stepId: 'proficiencies',
         draft,
         currentStepId: 'proficiencies',
-        resolvedChoiceSets,
+        resolution,
       }),
     ).toBe('active')
   })
@@ -280,14 +280,14 @@ describe('resolveStepVisualStatus', () => {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: 'srd-cc-5.2.1:fighter', level: 1 as const },
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
+    const resolution = resolveCharacterBuild(draft, context)
 
     expect(
       resolveStatus({
         stepId: 'equipment',
         draft,
         currentStepId: 'identity',
-        resolvedChoiceSets,
+        resolution,
       }),
     ).toBe('complete')
   })

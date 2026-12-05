@@ -8,7 +8,7 @@ export function ProficienciesStep(props: ProficienciesStepProps) {
   const step = useProficienciesStep(props)
   return (
     <ProficienciesStepView
-      draft={props.draft}
+      draft={step.draft}
       validationIssues={props.validationIssues}
       onNavigateToStep={props.onNavigateToStep}
       step={step}

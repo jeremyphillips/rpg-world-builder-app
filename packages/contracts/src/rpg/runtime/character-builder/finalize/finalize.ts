@@ -18,7 +18,7 @@ import {
 import type { CharacterBuildContext } from '../context'
 import { indexPlayableBuilderCatalog } from '../preview/index-playable-builder-catalog'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import type { CharacterBuildEngineOptions } from '../engine-options'
+import { resolveCharacterBuild, resolutionChoiceSets } from '../resolution/resolve-character-build'
 import { assembleClassSpellcasting } from '../assembly/assemble-spellcasting'
 import {
   assembleGrantedSpells,
@@ -255,14 +255,14 @@ function assertPcFinalizationContext(context: CharacterBuildContext): void {
 export function assembleCharacterBuildSheet(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  options: CharacterBuildEngineOptions = {},
 ) {
-  const validation = validateCharacterBuild(draft, context, 'finalSubmit', options)
+  const resolution = resolveCharacterBuild(draft, context)
+  const validation = validateCharacterBuild(draft, context, 'finalSubmit', { resolution })
   if (!validation.ok) {
     throw new CharacterBuildFinalizationError(validation.issues)
   }
 
-  const choiceSets = options.resolvedChoiceSets ?? []
+  const choiceSets = resolutionChoiceSets(resolution) ?? []
   const playableIndex = indexPlayableBuilderCatalog(context)
 
   const catalogIssues = resolveFinalizeCatalogIssues(draft, playableIndex, context)
@@ -339,11 +339,10 @@ export function assembleCharacterBuildSheet(
 export function finalizePcCharacterBuild(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  options: CharacterBuildEngineOptions = {},
 ): CreateCharacterInput {
   assertPcFinalizationContext(context)
 
-  const sheet = assembleCharacterBuildSheet(draft, context, options)
+  const sheet = assembleCharacterBuildSheet(draft, context)
   return parseCreateCharacterInput({
     characterType: 'pc',
     ...sheet,

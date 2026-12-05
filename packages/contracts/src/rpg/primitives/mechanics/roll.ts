@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../../lib/add-custom-refinement-issue'
 
-import { overlayAtomic } from '../../content/lib/system-overlay/annotate'
+import { overlayAtomic } from '../overlay/annotate'
 
 import { averageDiceRoll, diceSchema, formatDice, type Dice } from '../dice'
 import { rollValidationMessages } from './roll-messages'

@@ -525,6 +525,7 @@ describe('magic item acquisition contracts', () => {
     const inventory = deriveEquipmentDraftEntries(draft, catalogIndex, {
       startingWealth,
       rulesetId: RULESET,
+      magicItemRequirement: 'exact',
     })
 
     expect(inventory.magicItems).toHaveLength(1)

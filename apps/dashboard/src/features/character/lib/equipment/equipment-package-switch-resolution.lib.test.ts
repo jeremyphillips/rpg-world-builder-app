@@ -11,6 +11,7 @@ import { startingEquipmentChoiceSetId } from '@rpg/contracts'
 import {
   equipmentStepBattleaxeFixture,
   equipmentStepCatalogIndexFixture,
+  equipmentStepContextFixture,
   equipmentStepMonkClassFixture,
 } from './equipment-step.fixtures'
 import { storedDruidClassStored } from '@/test/fixtures/factories/additional/class-stored'
@@ -166,6 +167,7 @@ describe('equipment-package-switch-resolution.lib', () => {
         targetFunding,
       })!
       const selectionFacts = resolvePackageSwitchSelectionFacts({
+        context: equipmentStepContextFixture,
         draft: monkDraft,
         catalogIndex: equipmentStepCatalogIndexFixture,
         choiceSets: [],

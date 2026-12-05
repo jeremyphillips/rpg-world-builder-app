@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import {
-  resolveAvailableChoices,
+  resolutionChoiceSets,
+  resolutionChoiceSetStatuses,
   type CharacterBuildCatalogIndex,
   type CharacterBuilderDraft,
   type CharacterBuildPreview,
   type CharacterBuildContext,
-  type ChoiceSet,
+  type CharacterBuildResolution,
 } from '@rpg/contracts'
 import type {
   CharacterBuilderStepId,
@@ -36,7 +37,7 @@ export type CharacterBuilderPreviewRailProps = {
   context: CharacterBuildContext
   catalogIndex: CharacterBuildCatalogIndex
   preview: CharacterBuildPreview | null
-  resolvedChoiceSets: readonly ChoiceSet[] | null
+  resolution: CharacterBuildResolution
   currentStepId: CharacterBuilderStepId
   canCreateCharacter: boolean
   validationVisibleStepIds: readonly CharacterBuilderStepId[]
@@ -56,7 +57,7 @@ function CharacterBuilderPreviewRailBody({
     context,
     catalogIndex,
     preview,
-    resolvedChoiceSets,
+    resolution,
     currentStepId,
     canCreateCharacter,
     validationVisibleStepIds,
@@ -69,9 +70,10 @@ function CharacterBuilderPreviewRailBody({
   } | null>(null)
   const [characterSheetPreviewOpen, setCharacterSheetPreviewOpen] = useState(false)
 
-  const effectiveChoiceSets = useMemo(
-    () => resolvedChoiceSets ?? (preview ? resolveAvailableChoices(draft, context) : []),
-    [context, draft, preview, resolvedChoiceSets],
+  const effectiveChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
+  const effectiveChoiceSetStatuses = useMemo(
+    () => resolutionChoiceSetStatuses(resolution),
+    [resolution],
   )
 
   const projection = useMemo(
@@ -103,16 +105,8 @@ function CharacterBuilderPreviewRailBody({
   )
 
   const characterSheetPreview = useMemo(
-    () =>
-      preview
-        ? projectCharacterBuilderDraftDetailPreview(
-            draft,
-            context,
-            catalogIndex,
-            effectiveChoiceSets,
-          )
-        : null,
-    [catalogIndex, context, draft, effectiveChoiceSets, preview],
+    () => (preview ? projectCharacterBuilderDraftDetailPreview(resolution, catalogIndex) : null),
+    [catalogIndex, preview, resolution],
   )
 
   if (!preview || !projection) {
@@ -130,6 +124,7 @@ function CharacterBuilderPreviewRailBody({
         draft={draft}
         catalogIndex={catalogIndex}
         resolvedChoiceSets={effectiveChoiceSets}
+        choiceSetStatuses={effectiveChoiceSetStatuses}
         openSectionId={projection.openSectionId}
         onOpenSectionChange={(value) =>
           setManualOpenSection({

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { overlayAtomic } from '../../content/lib/system-overlay/annotate'
+import { overlayAtomic } from '../../primitives/overlay/annotate'
 import { standardFeet } from '../../primitives/distance-presets'
 
 /**

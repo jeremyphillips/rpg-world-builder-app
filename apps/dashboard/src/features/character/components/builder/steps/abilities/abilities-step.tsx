@@ -4,10 +4,7 @@ import {
   isEffectiveBuilderStep,
   resolveAbilityGenerationMethod,
   resolveBuilderStandardArray,
-  type CharacterBuildContext,
-  type CharacterBuilderDraft,
 } from '@rpg/contracts'
-import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 import { Form } from '@rpg/ui/form'
 
 import {
@@ -26,20 +23,21 @@ import { BuilderStepFrame } from '../shared/builder-step-frame'
 import { FixedScoresAssignment } from './assignment/fixed-scores-assignment'
 import { ManualAbilitiesAssignment } from './assignment/manual-abilities-assignment'
 
-export type AbilitiesStepProps = {
-  context: CharacterBuildContext
-  draft: CharacterBuilderDraft
-  validationIssues: CharacterBuildValidationIssue[]
-  onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
-  onStepComplete: (patch: Partial<CharacterBuilderDraft>) => void
-  onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void
-}
+import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
+import type {
+  BuilderStepBaseProps,
+  BuilderStepFormContinueProps,
+} from '../../../../lib/builder/builder-step-props.types'
+
+export type AbilitiesStepProps = BuilderStepBaseProps &
+  BuilderStepFormContinueProps &
+  Pick<BuilderStepSessionMutations, 'applyFieldPatch'>
 
 export function AbilitiesStep({
   context,
   draft,
   validationIssues,
-  onDraftChange,
+  applyFieldPatch,
   onStepComplete,
   onFormContinueValidationFailed,
 }: AbilitiesStepProps) {
@@ -104,7 +102,7 @@ export function AbilitiesStep({
           <AbilitiesDraftSync
             context={context}
             draftAbilities={draft.abilities}
-            onDraftChange={onDraftChange}
+            applyFieldPatch={applyFieldPatch}
           />
         ),
         renderContinueRegistration: () => (
@@ -123,7 +121,7 @@ export function AbilitiesStep({
       classStepApplicable,
       context,
       draft.abilities,
-      onDraftChange,
+      applyFieldPatch,
       onFormContinueValidationFailed,
       onStepComplete,
       recommendation,

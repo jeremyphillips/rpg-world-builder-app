@@ -37,6 +37,8 @@ import type { QuickNpcRequirementOptionSets } from '../../lib/quick-npc/quick-np
 import {
   buildStartingChoiceOptionLabelIndex,
   normalizeStartingChoiceOverride,
+  startingChoiceAllowanceQuotaMet,
+  startingChoiceAllowanceSelectedCount,
   resolveCanonicalStartingChoiceAllowances,
   resolveQuickNpcStartingChoices,
   resolveStartingChoiceSuggestionLabels,
@@ -235,12 +237,16 @@ export function QuickNpcStartingChoices({
       const next = { ...overrides }
       for (const entry of choices.contributions) {
         if (entry.category !== kind || entry.mechanic !== 'choice-allowance') continue
+        const choiceSet = choices.resolvedChoiceSets.find(
+          (candidate) => candidate.id === entry.choiceSetId,
+        )
+        if (!choiceSet) continue
         const current = session[entry.choiceSetId] ?? [...entry.selectedIds]
         const canonical = canonicalAllowances.get(entry.choiceSetId) ?? { selectedIds: [] }
         const normalized = normalizeStartingChoiceOverride({
           currentIds: current,
           canonicalIds: canonical.selectedIds,
-          allowance: entry.allowance,
+          choiceSet,
         })
         if (normalized) next[entry.choiceSetId] = normalized
         else delete next[entry.choiceSetId]
@@ -323,6 +329,7 @@ export function QuickNpcStartingChoices({
         : resolveStartingChoiceCategoryAllowanceStatus({
             entries: category.entries,
             overrides: mergedOverrides,
+            choiceSets: choices.resolvedChoiceSets,
           })
     return (
       <StartingChoiceCategoryRow
@@ -535,9 +542,12 @@ function StartingChoiceEditor({
           choiceSetId: entry.choiceSetId,
           selectedIds,
         })
-        const required = entry.allowance.min
         const max = entry.allowance.max
+        const required = entry.allowance.min
         const choiceSetId = entry.choiceSetId
+        const choiceSet = choices.resolvedChoiceSets.find(
+          (candidate) => candidate.id === choiceSetId,
+        )
         const canonical = canonicalAllowances.get(choiceSetId) ?? { selectedIds: [] }
         const showReset = startingChoiceShowSuggestedReset({
           currentIds: selectedIds,
@@ -550,7 +560,7 @@ function StartingChoiceEditor({
           labels: suggestionLabels,
         })
         const presentation = startingChoiceAllowancePresentation(choices, entry)
-        const isComplete = selectedIds.length >= required
+        const isComplete = startingChoiceAllowanceQuotaMet(choiceSet, selectedIds)
         const hasEligibleOptions = options.length > 0
         const showAddControl = !isComplete
         const addDisabled = !hasEligibleOptions
@@ -566,7 +576,7 @@ function StartingChoiceEditor({
                 <div className={quickNpcStartingChoiceHeadingRowClasses}>
                   <p className={quickNpcStartingChoiceHeadingClasses}>{presentation.heading}</p>
                   <ChoiceSelectionCounter
-                    selectedCount={selectedIds.length}
+                    selectedCount={startingChoiceAllowanceSelectedCount(choiceSet, selectedIds)}
                     max={max}
                     size={QUICK_NPC_CREATE_CHOICE_SELECTION_COUNTER_SIZE}
                   />

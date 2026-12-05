@@ -34,8 +34,6 @@ const TEST_RULESET_ID = 'srd-cc-5.2.1'
 
 function createCampaignNpcContext(): CampaignNpcBuildContext {
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'npc',
 
     rulesScope: { type: 'campaign', campaignId: TEST_CAMPAIGN_ID, rulesetId: TEST_RULESET_ID },
@@ -52,8 +50,6 @@ function createCampaignNpcContext(): CampaignNpcBuildContext {
 
 function createCampaignPcContext(): CampaignPcBuildContext {
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
     rulesScope: { type: 'campaign', campaignId: TEST_CAMPAIGN_ID, rulesetId: TEST_RULESET_ID },
     ownershipTarget: { type: 'user', userId: 'user_1' },
@@ -160,13 +156,18 @@ describe('CampaignBuildContext discriminated union', () => {
 })
 
 describe('character build context helpers', () => {
+  it('assembled context shapes omit channel and surface keys', () => {
+    for (const context of [createCampaignNpcContext(), createCampaignPcContext()]) {
+      expect(context).not.toHaveProperty('channel')
+      expect(context).not.toHaveProperty('surface')
+    }
+  })
+
   it('isCampaignBuildContext narrows campaign contexts', () => {
     expect(isCampaignBuildContext(createCampaignNpcContext())).toBe(true)
     expect(isCampaignBuildContext(createCampaignPcContext())).toBe(true)
     expect(
       isCampaignBuildContext({
-        channel: 'build',
-        surface: 'dashboard',
         characterKind: 'pc',
         rulesScope: { type: 'ruleset', rulesetId: TEST_RULESET_ID },
         ownershipTarget: { type: 'user' },

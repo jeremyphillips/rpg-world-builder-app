@@ -3,13 +3,18 @@ import {
   DEFAULT_SYSTEM_RULESET_ID,
   defaultCampaignMechanicsPatch,
   indexCharacterBuildCatalog,
+  isCharacterBuildCatalogIndexed,
   resolveCharacterCreationPatch,
   type CampaignNpcBuildContext,
   type CampaignPcBuildContext,
+  type CharacterBuildCatalog,
   type CharacterBuildCatalogIndex,
   type EquipmentCatalogScope,
+  type CharacterBuildContext,
   type StandaloneBuildContext,
 } from '@rpg/contracts'
+
+import type { CharacterBuilderHostProps } from '@/features/character'
 import { resolveIndexedCampaignSpellcastingProgressionConfig } from '@rpg/catalog/spellcasting-progressions'
 import { getStandardStartingWealthRules } from '@rpg/catalog/starting-wealth'
 
@@ -63,8 +68,6 @@ export function createStandaloneBuilderContextFixture(
   const rulesetId = overrides.rulesetId ?? DEFAULT_SYSTEM_RULESET_ID
 
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
 
     rulesScope: { type: 'ruleset', rulesetId },
@@ -98,6 +101,20 @@ export function createStandaloneBuilderCatalogIndexFixture(
   return indexCharacterBuildCatalog(context.catalog)
 }
 
+export function createCharacterBuilderHostProps(
+  context: CharacterBuildContext = createStandaloneBuilderContextFixture(),
+  overrides: Partial<CharacterBuilderHostProps> = {},
+): CharacterBuilderHostProps {
+  return {
+    context,
+    catalog: 'ready',
+    submit: async () => ({ id: 'test-character' }),
+    onSubmitted: () => {},
+    onExit: () => {},
+    ...overrides,
+  }
+}
+
 export function createCampaignNpcBuilderContextFixture(
   overrides: Partial<CampaignNpcBuildContext> = {},
 ): CampaignNpcBuildContext {
@@ -105,8 +122,6 @@ export function createCampaignNpcBuilderContextFixture(
   const campaignId = overrides.rulesScope?.campaignId ?? STORY_CAMPAIGN_ID
 
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'npc',
     rulesScope: { type: 'campaign', campaignId, rulesetId },
     ownershipTarget: { type: 'campaign', campaignId },
@@ -125,6 +140,23 @@ export function createCampaignNpcBuilderContextFixture(
   }
 }
 
+/**
+ * Campaign PC context with a catalog that fails {@link isCharacterBuildCatalogIndexed}
+ * (simulates partial hydration before every collection is an array).
+ */
+export function createCampaignPcBuilderContextWithUnindexedCatalogFixture(
+  omitCollection: keyof CharacterBuildCatalog = 'classes',
+): CampaignPcBuildContext {
+  const base = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+  const { [omitCollection]: _omitted, ...catalogWithoutCollection } = base.catalog
+  void _omitted
+  const catalog = catalogWithoutCollection as CharacterBuildCatalog
+  if (isCharacterBuildCatalogIndexed(catalog)) {
+    throw new Error(`Expected unindexed catalog after omitting ${omitCollection}`)
+  }
+  return { ...base, catalog }
+}
+
 export function createCampaignPcBuilderContextFixture(
   overrides: Partial<CampaignPcBuildContext> = {},
 ): CampaignPcBuildContext {
@@ -133,8 +165,6 @@ export function createCampaignPcBuilderContextFixture(
     overrides.rulesScope?.type === 'campaign' ? overrides.rulesScope.campaignId : STORY_CAMPAIGN_ID
 
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
     rulesScope: { type: 'campaign', campaignId, rulesetId },
     ownershipTarget: { type: 'user', userId: 'user-test-1' },

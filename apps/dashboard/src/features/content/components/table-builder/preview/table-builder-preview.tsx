@@ -4,7 +4,10 @@ import { FormSectionHeader } from '@rpg/ui/form'
 
 import { useTableBuilderHostConfig } from '../../../lib/table-builder/use-table-builder-host-config'
 import { TableGrid } from '../../tables/table-grid'
-import { isTableGridDataRow, type TableGridPresentation } from '../../../lib/tables/table-grid-presentation'
+import {
+  isTableGridDataRow,
+  type TableGridPresentation,
+} from '../../../lib/tables/table-grid-presentation'
 import {
   TABLE_BUILDER_PREVIEW_DESCRIPTION,
   TABLE_BUILDER_PREVIEW_NO_COLUMNS_DESCRIPTION,

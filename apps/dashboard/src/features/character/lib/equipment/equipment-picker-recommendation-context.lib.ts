@@ -6,6 +6,7 @@ import {
   deriveEquipmentRecommendations,
   resolveEquipmentPickerItems,
   type CharacterBuildCatalogIndex,
+  type CharacterBuildContext,
   type CharacterBuilderDraft,
   type CharacterClass,
   type ChoiceSet,
@@ -39,6 +40,7 @@ export function buildMinimalCharacterBuilderDraftForRecommendations(
 export type BuildEquipmentPickerRecommendationContextArgs = {
   /** Equipment universe — owned by the calling surface. */
   equipment: readonly Equipment[]
+  context: CharacterBuildContext
   draft: CharacterBuilderDraft
   characterClass: CharacterClass
   catalogIndex: CharacterBuildCatalogIndex
@@ -66,12 +68,20 @@ export type EquipmentPickerRecommendationContext = EquipmentRecommendationDeriva
 export function deriveEquipmentRecommendationIndex(
   args: Omit<BuildEquipmentPickerRecommendationContextArgs, 'equipment' | 'budget'>,
 ): EquipmentRecommendationDerivation {
-  const { draft, characterClass, catalogIndex, choiceSets = [], recommendationContext } = args
+  const {
+    context,
+    draft,
+    characterClass,
+    catalogIndex,
+    choiceSets = [],
+    recommendationContext,
+  } = args
   const proficiencies = assembleCharacterProficiencies(
     draft,
     catalogIndex,
     choiceSets,
     characterClass,
+    context,
   )
   const recommendations = deriveEquipmentRecommendations({
     characterClass,

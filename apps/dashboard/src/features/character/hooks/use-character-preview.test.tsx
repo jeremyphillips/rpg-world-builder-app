@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { renderHook } from '@testing-library/react'
 
 import {
-  buildCharacterPreview,
+  buildCharacterPreviewFromResolution,
   createEmptyCharacterBuilderDraft,
-  indexCharacterBuildCatalog,
+  resolveCharacterBuild,
 } from '@rpg/contracts'
 
 import { createStandaloneBuilderContextFixture } from '../lib/fixtures/character-builder-fixtures'
@@ -13,42 +13,14 @@ import { useCharacterPreview } from './use-character-preview'
 describe('useCharacterPreview', () => {
   it('derives preview from draft and context only', () => {
     const context = createStandaloneBuilderContextFixture()
-    const catalogIndex = indexCharacterBuildCatalog(context.catalog)
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       identity: { name: 'Verna' },
     }
+    const resolution = resolveCharacterBuild(draft, context)
 
-    const { result } = renderHook(() =>
-      useCharacterPreview(
-        draft,
-        catalogIndex,
-        context.characterCreationRules,
-        context.rulesetId,
-        [],
-        context.spellcastingProgression,
-      ),
-    )
+    const { result } = renderHook(() => useCharacterPreview(resolution))
 
-    expect(result.current).toEqual(
-      buildCharacterPreview(
-        draft,
-        catalogIndex,
-        context.characterCreationRules,
-        context.rulesetId,
-        {
-          resolvedChoiceSets: [],
-        },
-        context.spellcastingProgression,
-      ),
-    )
-  })
-
-  it('returns null when catalog index or rules are missing', () => {
-    const draft = createEmptyCharacterBuilderDraft()
-
-    const { result } = renderHook(() => useCharacterPreview(draft, null, null, null))
-
-    expect(result.current).toBeNull()
+    expect(result.current).toEqual(buildCharacterPreviewFromResolution(resolution))
   })
 })

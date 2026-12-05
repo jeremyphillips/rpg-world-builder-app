@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { overlayAtomic } from '../../content/lib/system-overlay/annotate'
+import { overlayAtomic } from '../../primitives/overlay/annotate'
 import { REST_KIND_ENTRIES } from '../rest'
 import type { GameTermEntry, VocabularyTerm } from '../types'
 import { vocabEnumFromEntries, keysFromEntries } from '../enum-schema'

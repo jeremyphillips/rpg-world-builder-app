@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/no-restricted-imports -- canonical structured facing host owns FacingHostPanel wiring
 import { FacingHostPanel } from '@rpg/ui'
 
 import { buildMonsterActionAttackPreview } from '../monsters/lib/actions/previews/monster-action-attack-summary'

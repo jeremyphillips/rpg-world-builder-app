@@ -1,6 +1,6 @@
-import { z } from 'zod'
+import { type z } from 'zod'
 
-import { overlaySlugList } from '../../content/lib/system-overlay/overlay-presets'
+import { overlaySlugList } from '../overlay/overlay-presets'
 import { armorCategorySchema } from '../../vocab/armor/category'
 import { weaponCategorySchema } from '../../vocab/weapon/category'
 import { proficiencyGrantSetSchema } from './proficiency-grant-set'

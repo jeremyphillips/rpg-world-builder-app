@@ -7,7 +7,11 @@ import { getWeaponCategorySummaryLabel } from '../../../../vocab/weapon/category
 import { getProficiencyDomainCompactLabel } from '../../../../vocab/proficiency'
 import { getAbilityLabel } from '../../../../vocab/ability'
 import type { CharacterBuildPreview } from '../../preview/preview'
-import { isChoiceSetSatisfied, type ChoiceSet } from '../../choice-set'
+import type { ChoiceSet } from '../../choice-set'
+import {
+  choiceSetRemainingSelectionCapacity,
+  resolveChoiceSetStatus,
+} from '../../resolution/choice-set-status'
 import type { CharacterBuildContext } from '../../context'
 import { indexCharacterBuildCatalog } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
@@ -325,7 +329,8 @@ function buildChoiceBlock(
   presentation: ReturnType<typeof resolveProficiencyChoiceSetPresentation>,
 ): ProficiencyChoiceBlock {
   const selections = draft.choiceSelections[choiceSet.id] ?? []
-  const selectedCount = selections.length
+  const status = resolveChoiceSetStatus(choiceSet, selections)
+  const selectedCount = status.validSelectedIds.length
 
   return {
     choiceSet,
@@ -336,8 +341,8 @@ function buildChoiceBlock(
     max: choiceSet.max,
     poolDescription: presentation.poolDescription,
     compactAddLabel: formatProficiencyChoiceBlockCompactAddLabel(choiceSet, selectedCount),
-    isFull: selectedCount >= choiceSet.max,
-    isOverSelected: selectedCount > choiceSet.max,
+    isFull: choiceSetRemainingSelectionCapacity(choiceSet, status) === 0,
+    isOverSelected: status.overLimit,
   }
 }
 
@@ -458,7 +463,7 @@ export function resolveProficiencyStepModel({
   const hasPendingChoices = proficiencyChoiceSets.some(
     (choiceSet) =>
       choiceSet.required &&
-      !isChoiceSetSatisfied(choiceSet, draft.choiceSelections[choiceSet.id] ?? []),
+      resolveChoiceSetStatus(choiceSet, draft.choiceSelections[choiceSet.id] ?? []).blocking,
   )
 
   const hasUnresolvedPrerequisites = !classId && isClassProgressionApplicable(draft.class.level)

@@ -129,14 +129,14 @@ describe('resolveBuilderCreateFailure', () => {
     })
   })
 
-  it('defaults invite_unavailable to create_error when no handler is provided', () => {
+  it('maps invite_unavailable to setCreateError', () => {
     const setCreateError = vi.fn()
 
     applyBuilderCreateFailure(
       { kind: 'invite_unavailable', reason: 'expired' },
       {
         applyValidationIssues: vi.fn(),
-        patchDraft: vi.fn(),
+        applyFieldPatch: vi.fn(),
         setCampaignEligibilityError: vi.fn(),
         setCreateError,
       },
@@ -167,7 +167,7 @@ describe('resolveBuilderCreateFailure', () => {
       },
       {
         applyValidationIssues,
-        patchDraft: vi.fn(),
+        applyFieldPatch: vi.fn(),
         setCampaignEligibilityError: vi.fn(),
         setCreateError,
       },
@@ -184,7 +184,7 @@ describe('resolveBuilderCreateFailure', () => {
           stepId: 'spells',
         },
       ],
-      { heading: "We couldn't create this NPC." },
+      { useCreateFailureHeading: true },
     )
   })
 })

@@ -1,6 +1,7 @@
 import {
   toEquipmentContentId,
   type CharacterBuildCatalogIndex,
+  type CharacterBuildContext,
   type CharacterBuilderDraft,
   type ChoiceSet,
   type Equipment,
@@ -29,6 +30,7 @@ export const EMPTY_EQUIPMENT_SELECTION_FACTS: EquipmentSelectionFacts = {
 
 /** Standalone derivation for surfaces evaluated against a draft other than the step draft. */
 export function deriveEquipmentSelectionFacts(args: {
+  context: CharacterBuildContext
   draft: CharacterBuilderDraft
   catalogIndex: CharacterBuildCatalogIndex
   choiceSets: readonly ChoiceSet[]
@@ -39,6 +41,7 @@ export function deriveEquipmentSelectionFacts(args: {
   if (!characterClass) return { ...EMPTY_EQUIPMENT_SELECTION_FACTS, rulesetId: args.rulesetId }
 
   const { recommendations } = deriveEquipmentRecommendationIndex({
+    context: args.context,
     draft: args.draft,
     characterClass,
     catalogIndex: args.catalogIndex,

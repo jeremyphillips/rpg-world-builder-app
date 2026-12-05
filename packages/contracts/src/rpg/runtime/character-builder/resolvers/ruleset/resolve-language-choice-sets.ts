@@ -69,6 +69,7 @@ export function resolveLanguageChoiceSets(
     max: choice.choose,
     options,
     required: true,
+    completion: 'strict',
     provenance: {
       ownerKind: 'origin',
       choiceLabel: resolveOriginLanguageChoiceLabel(choices),

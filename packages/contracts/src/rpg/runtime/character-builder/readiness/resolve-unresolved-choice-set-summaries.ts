@@ -1,10 +1,11 @@
 import { formatFieldMessage } from '../../../../validation/define-message'
 
 import { characterBuilderValidationMessages } from '../messages/character-builder-messages'
-import { isChoiceSetSatisfied, type ChoiceSet } from '../choice-set'
+import type { ChoiceSet } from '../choice-set'
 import type { CharacterBuilderDraft } from '../draft/draft'
 import type { CharacterBuilderStepId } from '../../../character-builder/step-ids'
 import { getBuilderStepLabel, getChoiceSetStepId } from '../steps'
+import { choiceSetStatusById, resolveChoiceSetStatuses } from '../resolution/choice-set-status'
 
 export type UnresolvedChoiceSetSummary = {
   choiceSetId: string
@@ -18,22 +19,24 @@ export type UnresolvedChoiceSetSummary = {
 }
 
 /**
- * Summarizes every required ChoiceSet that has not reached its `min` selection
- * count. Used by the Review step and preview derivation.
+ * Summarizes every required ChoiceSet that is still blocking on the draft.
+ * Used by the Review step and detail projection.
  */
 export function resolveUnresolvedChoiceSetSummaries(
   draft: CharacterBuilderDraft,
   choiceSets: readonly ChoiceSet[],
 ): UnresolvedChoiceSetSummary[] {
+  const statuses = choiceSetStatusById(resolveChoiceSetStatuses(choiceSets, draft.choiceSelections))
+
   return choiceSets
-    .filter(
-      (choiceSet) =>
-        choiceSet.required &&
-        !isChoiceSetSatisfied(choiceSet, draft.choiceSelections[choiceSet.id] ?? []),
-    )
+    .filter((choiceSet) => {
+      if (!choiceSet.required) return false
+      return statuses.get(choiceSet.id)?.blocking ?? true
+    })
     .map((choiceSet) => {
       const stepId = getChoiceSetStepId(choiceSet)
-      const selectedCount = (draft.choiceSelections[choiceSet.id] ?? []).length
+      const status = statuses.get(choiceSet.id)
+      const selectedCount = status?.validSelectedIds.length ?? 0
 
       return {
         choiceSetId: choiceSet.id,

@@ -15,10 +15,7 @@ import {
   resolutionEffectIdSchema,
 } from '@rpg/contracts'
 import { SHARED_OUTCOME_ADD_LABEL } from '../../../../../lib/forms/mechanics/save-authoring/failed-or-success-save-authoring-copy'
-import {
-  REPEAT_SAVE_ADD_LABEL,
-  REPEAT_SAVE_REMOVE_LABEL,
-} from '../../../../../lib/forms/mechanics/save-authoring/repeat-save-authoring-copy'
+import { REPEAT_SAVE_ADD_LABEL } from '../../../../../lib/forms/mechanics/save-authoring/repeat-save-authoring-copy'
 import { FormItems, getArrayFieldMutators } from '@rpg/ui/form'
 import {
   FormProvider,

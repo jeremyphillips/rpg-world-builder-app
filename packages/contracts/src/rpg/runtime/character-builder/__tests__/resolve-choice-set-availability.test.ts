@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import type { ChoiceSet } from '../choice-set'
-import {
-  isChoiceSetBuilderComplete,
-  resolveChoiceSetAvailability,
-} from '../resolve-choice-set-availability'
+import { resolveChoiceSetAvailability } from '../resolve-choice-set-availability'
+import { resolveChoiceSetStatus } from '../resolution/choice-set-status'
 
 const spellChoiceSet = {
   id: 'class:srd-cc-5.2.1:druid:spells',
@@ -15,45 +13,39 @@ const spellChoiceSet = {
   min: 2,
   max: 2,
   required: true,
-  options: [{ id: 'moonbeam', label: 'Moonbeam' }],
+  completion: 'strict',
+  options: [
+    { id: 'moonbeam', label: 'Moonbeam' },
+    { id: 'entangle', label: 'Entangle' },
+  ],
 } as const satisfies ChoiceSet
 
 describe('resolveChoiceSetAvailability', () => {
-  it('keeps authored max while relaxing completion for limited pools', () => {
-    const resolved = resolveChoiceSetAvailability(spellChoiceSet)
-
-    expect(resolved).toEqual({
-      availability: 'limited',
-      availableCount: 1,
-      authoredRequiredCount: 2,
-      effectiveRequiredCount: 1,
-    })
+  it('reports enough when the pool satisfies authored min', () => {
+    expect(resolveChoiceSetAvailability(spellChoiceSet).availability).toBe('enough')
   })
 
-  it('completes limited pools when all available options are chosen', () => {
-    expect(isChoiceSetBuilderComplete(spellChoiceSet, ['moonbeam'])).toBe(true)
-  })
-
-  it('does not block completion when no options exist', () => {
-    const emptyChoiceSet: ChoiceSet = {
-      ...spellChoiceSet,
-      options: [],
-    }
-
-    expect(resolveChoiceSetAvailability(emptyChoiceSet).availability).toBe('none')
-    expect(isChoiceSetBuilderComplete(emptyChoiceSet, [])).toBe(true)
-  })
-
-  it('does not require fill when requiredToComplete is false', () => {
+  it('relaxes effective min only for pool_relaxed completion', () => {
     const optionalChoiceSet: ChoiceSet = {
       ...spellChoiceSet,
-      options: Array.from({ length: 8 }, (_, index) => ({
-        id: `spell-${index}`,
-        label: `Spell ${index}`,
-      })),
-      requiredToComplete: false,
+      completion: 'optional',
     }
+    expect(resolveChoiceSetAvailability(optionalChoiceSet).effectiveRequiredCount).toBe(0)
 
-    expect(isChoiceSetBuilderComplete(optionalChoiceSet, [])).toBe(true)
+    const relaxed: ChoiceSet = {
+      ...spellChoiceSet,
+      options: [{ id: 'moonbeam', label: 'Moonbeam' }],
+      completion: 'pool_relaxed',
+    }
+    expect(resolveChoiceSetAvailability(relaxed).effectiveRequiredCount).toBe(1)
+    expect(resolveChoiceSetStatus(relaxed, []).blocking).toBe(true)
+
+    const emptyRelaxed: ChoiceSet = {
+      ...spellChoiceSet,
+      options: [],
+      completion: 'pool_relaxed',
+    }
+    expect(resolveChoiceSetStatus(emptyRelaxed, []).blocking).toBe(false)
+    expect(resolveChoiceSetStatus(emptyRelaxed, []).relaxedBecause).toBe('empty_pool')
   })
 })

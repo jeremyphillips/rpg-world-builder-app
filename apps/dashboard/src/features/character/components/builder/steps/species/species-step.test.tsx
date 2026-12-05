@@ -10,7 +10,8 @@ import {
   DEFAULT_SYSTEM_RULESET_ID,
   DEPENDENT_CHOICE_KINDS,
   formatFieldMessage,
-  resolveAvailableChoices,
+  resolveCharacterBuild,
+  type BuilderGraphChange,
   type CharacterBuilderDraft,
   type CharacterBuildContext,
 } from '@rpg/contracts'
@@ -81,22 +82,19 @@ function createElfContext() {
 function renderSpeciesStep({
   context,
   draft = createEmptyCharacterBuilderDraft(),
-  onDraftChange = vi.fn(),
+  applyGraphChange = vi.fn(),
 }: {
   context: CharacterBuildContext
   draft?: CharacterBuilderDraft
-  onDraftChange?: (patch: Partial<CharacterBuilderDraft>) => void
+  applyGraphChange?: (change: BuilderGraphChange) => void
 }) {
-  const resolvedChoiceSets = resolveAvailableChoices(draft, context)
+  const resolution = resolveCharacterBuild(draft, context)
 
   return render(
     <SpeciesStep
-      context={context}
-      spellsById={new Map(context.catalog.spells.map((spell) => [spell.id, spell]))}
-      draft={draft}
-      resolvedChoiceSets={resolvedChoiceSets}
+      resolution={resolution}
       validationIssues={[]}
-      onDraftChange={onDraftChange}
+      applyGraphChange={applyGraphChange}
     />,
   )
 }
@@ -104,39 +102,37 @@ function renderSpeciesStep({
 function StatefulSpeciesStep({
   context,
   initialDraft = createEmptyCharacterBuilderDraft(),
-  onDraftChangeSpy,
+  applyGraphChangeSpy,
 }: {
   context: ReturnType<typeof createElfContext>
   initialDraft?: CharacterBuilderDraft
-  onDraftChangeSpy?: (patch: Partial<CharacterBuilderDraft>) => void
+  applyGraphChangeSpy?: (change: BuilderGraphChange) => void
 }) {
   const [draft, setDraft] = useState(initialDraft)
-  const resolvedChoiceSets = useMemo(
-    () => resolveAvailableChoices(draft, context),
-    [context, draft],
-  )
+  const resolution = useMemo(() => resolveCharacterBuild(draft, context), [context, draft])
 
-  const onDraftChange = useCallback(
-    (patch: Partial<CharacterBuilderDraft>) => {
-      onDraftChangeSpy?.(patch)
-      setDraft((current) => ({
-        ...current,
-        ...patch,
-        species: { ...current.species, ...patch.species },
-        choiceSelections: { ...current.choiceSelections, ...patch.choiceSelections },
-      }))
+  const applyGraphChange = useCallback(
+    (change: BuilderGraphChange) => {
+      applyGraphChangeSpy?.(change)
+      if (change.type === 'setSpecies') {
+        setDraft((current) => ({
+          ...current,
+          species: {
+            ...current.species,
+            speciesId: change.speciesId,
+            heritageId: undefined,
+          },
+        }))
+      }
     },
-    [onDraftChangeSpy],
+    [applyGraphChangeSpy],
   )
 
   return (
     <SpeciesStep
-      context={context}
-      spellsById={new Map(context.catalog.spells.map((spell) => [spell.id, spell]))}
-      draft={draft}
-      resolvedChoiceSets={resolvedChoiceSets}
+      resolution={resolution}
       validationIssues={[]}
-      onDraftChange={onDraftChange}
+      applyGraphChange={applyGraphChange}
     />
   )
 }
@@ -155,27 +151,24 @@ describe('SpeciesStep', () => {
 
   it('selects a species when the card is clicked', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const context = createDwarfContext()
 
-    renderSpeciesStep({ context, onDraftChange })
+    renderSpeciesStep({ context, applyGraphChange })
 
     await user.click(screen.getByRole('radio', { name: /Dwarf/i }))
-    expect(onDraftChange).toHaveBeenCalledWith({
-      species: {
-        speciesId: 'srd-cc-5.2.1:dwarf',
-        heritageId: undefined,
-      },
-      choiceSelections: {},
+    expect(applyGraphChange).toHaveBeenCalledWith({
+      type: 'setSpecies',
+      speciesId: 'srd-cc-5.2.1:dwarf',
     })
   })
 
   it('opens details without changing selection', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const context = createDwarfContext()
 
-    renderSpeciesStep({ context, onDraftChange })
+    renderSpeciesStep({ context, applyGraphChange })
 
     await user.click(screen.getByRole('button', { name: 'View Dwarf details' }))
 
@@ -184,7 +177,7 @@ describe('SpeciesStep', () => {
     expect(dialog.querySelector('img')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Dwarf' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Traits' })).toBeInTheDocument()
-    expect(onDraftChange).not.toHaveBeenCalled()
+    expect(applyGraphChange).not.toHaveBeenCalled()
   })
 
   it('uses the campaign damage vocabulary in saved species heritage details', async () => {
@@ -213,22 +206,19 @@ describe('SpeciesStep', () => {
 
   it('selects from the sheet and closes it', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const context = createDwarfContext()
 
-    renderSpeciesStep({ context, onDraftChange })
+    renderSpeciesStep({ context, applyGraphChange })
 
     await user.click(screen.getByRole('button', { name: 'View Dwarf details' }))
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Select species' }),
     )
 
-    expect(onDraftChange).toHaveBeenCalledWith({
-      species: {
-        speciesId: 'srd-cc-5.2.1:dwarf',
-        heritageId: undefined,
-      },
-      choiceSelections: {},
+    expect(applyGraphChange).toHaveBeenCalledWith({
+      type: 'setSpecies',
+      speciesId: 'srd-cc-5.2.1:dwarf',
     })
     expect(screen.queryByRole('heading', { name: 'Traits' })).not.toBeInTheDocument()
   })

@@ -193,10 +193,6 @@ function OptionalDisclosureGroupBody({
     defaultsRef.current = defaultValues
     setManualOpen(false)
   }, [defaultValues])
-  const open =
-    manualOpen ||
-    (disclosure.expandWhenPresent === true && present) ||
-    (disclosure.expandWhenPopulated !== false && populated)
   const validationSessionExpanded = isPresentationSessionExpanded({
     validationPresentation: ui.validationPresentation,
     hasAttemptedSubmit,
@@ -215,10 +211,11 @@ function OptionalDisclosureGroupBody({
       )
     })
   }, [validationSessionExpanded, issues, fullName])
-  useEffect(() => {
-    if (!hasValidationUnderGroup) return
-    setManualOpen(true)
-  }, [hasValidationUnderGroup])
+  const open =
+    manualOpen ||
+    hasValidationUnderGroup ||
+    (disclosure.expandWhenPresent === true && present) ||
+    (disclosure.expandWhenPopulated !== false && populated)
   const controlId = `${idPrefix}-${fullName.replaceAll('.', '-')}`
   const dependencyValues = useDependsOnValues(
     optionalDisclosureDependsOnPaths(disclosure),

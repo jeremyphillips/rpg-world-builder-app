@@ -180,15 +180,12 @@ describe('validateEquipmentPurchases', () => {
 
     const stepResult = validateCharacterBuild(draft, context, 'stepSubmit', {
       stepId: 'equipment',
-      resolvedChoiceSets: [],
     })
     expect(
       stepResult.issues.some((issue) => issue.code === EQUIPMENT_PURCHASE_OVER_BUDGET_CODE),
     ).toBe(false)
 
-    const finalResult = validateCharacterBuild(draft, context, 'finalSubmit', {
-      resolvedChoiceSets: [],
-    })
+    const finalResult = validateCharacterBuild(draft, context, 'finalSubmit')
     expect(
       finalResult.issues.some((issue) => issue.code === EQUIPMENT_PURCHASE_OVER_BUDGET_CODE),
     ).toBe(true)

@@ -13,9 +13,11 @@ import {
   isMagicItemGrantIncompleteIssueCode,
   resolveMagicItemGrantReviewProgress,
 } from '../equipment/step/resolve-equipment-magic-item-grant-step-issues'
+import { resolveChoiceSetStatus } from '../resolution/choice-set-status'
 import { resolveUnresolvedChoiceSetSummaries } from './resolve-unresolved-choice-set-summaries'
 import { validateCharacterBuild } from '../validate/validate-character-build'
 import type { CharacterBuildValidationIssue } from '../validate/types'
+import type { CharacterBuildResolution } from '../resolution/resolve-character-build'
 
 export type ReviewRequiredItem = {
   id: string
@@ -34,7 +36,7 @@ export type ReviewNonActionableIssue = {
 }
 
 export type ReviewBlockingSummary = {
-  alertIssues: CharacterBuildValidationIssue[]
+  alertIssues: readonly CharacterBuildValidationIssue[]
   requiredItems: ReviewRequiredItem[]
   nonActionable: ReviewNonActionableIssue[]
 }
@@ -96,7 +98,7 @@ function choiceSetRequiredItems(
     const choiceSet = choiceSets.find((entry) => entry.id === issue.choiceSetId)
     if (!choiceSet || !issue.stepId) continue
 
-    const selectedCount = (draft.choiceSelections[choiceSet.id] ?? []).length
+    const status = resolveChoiceSetStatus(choiceSet, draft.choiceSelections[choiceSet.id] ?? [])
 
     items.set(issue.choiceSetId, {
       id: `choiceSet:${issue.choiceSetId}`,
@@ -105,7 +107,11 @@ function choiceSetRequiredItems(
       message: issue.message,
       stepId: issue.stepId,
       stepLabel: getBuilderStepLabel(issue.stepId),
-      progress: { current: selectedCount, total: choiceSet.min, max: choiceSet.max },
+      progress: {
+        current: status.validSelectedIds.length,
+        total: choiceSet.min,
+        max: choiceSet.max,
+      },
     })
   }
 
@@ -192,15 +198,16 @@ function resolveNonActionableIssues(
 export function resolveReviewBlockingSummary(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  resolvedChoiceSets: readonly ChoiceSet[],
-  validationIssues?: CharacterBuildValidationIssue[],
+  resolution: CharacterBuildResolution,
+  validationIssues?: readonly CharacterBuildValidationIssue[],
 ): ReviewBlockingSummary {
+  const choiceSets = resolution.choices.status === 'ready' ? resolution.choices.choiceSets : []
   const alertIssues =
     validationIssues && validationIssues.length > 0
       ? validationIssues
-      : validateCharacterBuild(draft, context, 'finalSubmit', { resolvedChoiceSets }).issues
+      : validateCharacterBuild(draft, context, 'finalSubmit', { resolution }).issues
 
-  const choiceItems = choiceSetRequiredItems(draft, resolvedChoiceSets, alertIssues)
+  const choiceItems = choiceSetRequiredItems(draft, choiceSets, alertIssues)
   const fieldItems = stepFieldRequiredItems(draft, context, alertIssues)
   const requiredItems = [...choiceItems, ...fieldItems]
   const nonActionable = resolveNonActionableIssues(alertIssues, requiredItems)

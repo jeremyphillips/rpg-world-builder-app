@@ -50,7 +50,6 @@ describe('resolveCharacterLevelConstraints', () => {
     const context = createCharacterBuildContext({
       characterKind: 'pc',
       rulesScope: { type: 'campaign', campaignId: 'campaign-1', rulesetId: 'srd-cc-5.2.1' },
-      ownershipTarget: { type: 'user' },
       characterCreationRules: {
         ...createCharacterBuildContext().characterCreationRules,
         startingLevel: 3,

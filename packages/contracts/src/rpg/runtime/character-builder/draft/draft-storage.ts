@@ -1,3 +1,4 @@
+import type { CharacterAuthoringSurface } from '../../character-acquisition'
 import type { CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from './draft'
 import { CHARACTER_BUILDER_DRAFT_VERSION, characterBuilderDraftSchema } from './draft'
@@ -15,7 +16,7 @@ import { normalizeCharacterBuilderDraft } from '../equipment/inventory/equipment
 export const CHARACTER_BUILDER_DRAFT_STORAGE_KEY_PREFIX = 'character-builder'
 
 export type CharacterBuilderDraftStorageRetainedDimensions = {
-  surface?: CharacterBuildContext['surface']
+  surface?: CharacterAuthoringSurface
 }
 
 export type CharacterBuilderDraftStorageLoadResult =

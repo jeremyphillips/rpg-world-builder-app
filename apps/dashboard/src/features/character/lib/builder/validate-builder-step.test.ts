@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft, resolveCharacterBuild } from '@rpg/contracts'
 
 import { createStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
 import {
@@ -14,7 +14,8 @@ describe('validate-builder-step', () => {
   const context = createStandaloneBuilderContextFixture()
 
   it('returns advisory draft issues without blocking', () => {
-    const result = validateBuilderDraft(createEmptyCharacterBuilderDraft(), context, [])
+    const draft = createEmptyCharacterBuilderDraft()
+    const result = validateBuilderDraft(draft, context, resolveCharacterBuild(draft, context))
 
     expect(result.ok).toBe(true)
     expect(result.issues.length).toBeGreaterThan(0)
@@ -22,10 +23,11 @@ describe('validate-builder-step', () => {
   })
 
   it('resolves draft validation issues for rail consumption', () => {
+    const draft = createEmptyCharacterBuilderDraft()
     const issues = resolveBuilderDraftValidationIssues(
-      createEmptyCharacterBuilderDraft(),
+      draft,
       context,
-      [],
+      resolveCharacterBuild(draft, context),
     )
 
     expect(issues.some((issue) => issue.code === 'name_required')).toBe(true)
@@ -42,9 +44,10 @@ describe('validate-builder-step', () => {
         scores: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
       },
     }
+    const resolution = resolveCharacterBuild(draft, context)
 
-    const draftIssues = resolveBuilderDraftValidationIssues(draft, context, [])
-    const finalSubmit = validateBuilderFinalSubmit(draft, context, [])
+    const draftIssues = resolveBuilderDraftValidationIssues(draft, context, resolution)
+    const finalSubmit = validateBuilderFinalSubmit(draft, context, resolution)
 
     expect(draftIssues.some((issue) => issue.code === 'alignment_required')).toBe(false)
     expect(finalSubmit.ok).toBe(false)
@@ -73,7 +76,13 @@ describe('validate-builder-step', () => {
     ]
 
     expect(
-      resolveStepValidationIssuesAfterDraftChange(staleIssues, namedDraft, context, 'identity', []),
+      resolveStepValidationIssuesAfterDraftChange(
+        staleIssues,
+        namedDraft,
+        context,
+        'identity',
+        resolveCharacterBuild(namedDraft, context),
+      ),
     ).toEqual([staleIssues[1]])
   })
 })

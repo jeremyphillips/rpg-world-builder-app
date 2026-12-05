@@ -13,6 +13,10 @@ import { z } from 'zod'
 
 import { TEST_CAMPAIGN_ID } from '../../../fixtures/content-form-ctx'
 import { monsterFormDef } from '../../../../monsters/lib/form/monster-form-def'
+import type * as ArmorClassAuthoringSessionLib from '../session/armor-class-authoring-session.lib'
+import type * as UseContentMutationsModule from '../../../list/use-content-mutations'
+import type * as UseMonstersModule from '@/features/content/monsters/hooks/use-monsters'
+
 import { ContentEditShell } from './content-edit-shell'
 
 const { RULESET_ID } = vi.hoisted(() => ({ RULESET_ID: 'srd-cc-5.2.1' as const }))
@@ -45,8 +49,7 @@ vi.mock('../session/armor-class-authoring-session', () => ({
 }))
 
 vi.mock('../session/armor-class-authoring-session.lib', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../session/armor-class-authoring-session.lib')>()
+  const actual = await importOriginal<typeof ArmorClassAuthoringSessionLib>()
   return {
     ...actual,
     useArmorClassAuthoringSession: () => ({
@@ -141,7 +144,7 @@ beforeEach(() => {
 })
 
 vi.mock('../../../list/use-content-mutations', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../list/use-content-mutations')>()
+  const actual = await importOriginal<typeof UseContentMutationsModule>()
   return {
     ...actual,
     useContentWriteMutation: vi.fn(() => ({ ...mutation, isPending: false })),
@@ -149,8 +152,7 @@ vi.mock('../../../list/use-content-mutations', async (importOriginal) => {
 })
 
 vi.mock('@/features/content/monsters/hooks/use-monsters', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('@/features/content/monsters/hooks/use-monsters')>()
+  const actual = await importOriginal<typeof UseMonstersModule>()
   return {
     ...actual,
     useMonstersListResult: (...args: unknown[]) => useMonstersListResultMock(...args),

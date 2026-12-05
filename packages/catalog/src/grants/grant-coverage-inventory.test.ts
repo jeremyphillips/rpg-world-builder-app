@@ -14,6 +14,7 @@ describe('grant coverage inventory (srd-cc-5.2.1)', () => {
   it('documents the level-1 choice shape contract for builder resolvers', () => {
     expect(inventory.choiceShapeKeys).toEqual([
       'classSkills:choose:from',
+      'classes/character-creation/starting-equipment',
       'damageType:heritage',
       'equipment:filtered:tool',
       'featChoice:fighting-style',
@@ -22,7 +23,6 @@ describe('grant coverage inventory (srd-cc-5.2.1)', () => {
       'languageChoice:categories',
       'skillProficiency:pool:any',
       'skillProficiency:pool:explicit',
-      'classes/character-creation/starting-equipment',
     ])
   })
 

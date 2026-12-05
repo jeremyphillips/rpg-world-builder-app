@@ -18,6 +18,7 @@ import {
 import {
   MONSTER_CASTING_SHARE_GROUP_LABEL,
   sharedCastingOptions,
+  type FormCastingSections,
 } from '../../../../../monsters/lib/casting/spellcasting-sources.lib'
 import type { AbilityReferenceFormSlice } from './ability-reference-form-slice'
 import { spellCastingSectionsFromFormValues } from './spell-casting-sections-from-form'
@@ -109,7 +110,7 @@ function sharedGroupOptions(
   policy: AbilityPreviewPolicyId,
   facts: AbilityPreviewProjectionFacts,
 ): SelectFieldOptionListItem | undefined {
-  const shared = sharedCastingOptions(values, currentActionId)
+  const shared = sharedCastingOptions(values as FormCastingSections, currentActionId)
   if (shared.length === 0) return undefined
   const sections = spellCastingSectionsFromFormValues(values)
   const index = spellcastingProfileIndex(sections)

@@ -29,7 +29,8 @@ import {
   type MonsterTrait,
 } from '@rpg/contracts'
 
-import { loadSeedEquipment } from './body'
+import type { Equipment } from '@rpg/contracts'
+import { loadSeedEquipment } from '../equipment'
 import { loadSeedSpells } from '../spells'
 import { loadSeedMonsters, seedMonsterSlugs } from './index'
 
@@ -172,7 +173,9 @@ describe('SRD 5.2.1 monster seed', () => {
   it('derives kobold warrior AC and dagger attack from catalog equipment', () => {
     const kobold = monsters.find((monster) => monster.slug === 'kobold-warrior')
     expect(kobold).toBeDefined()
-    const equipmentCatalog = new Map(loadSeedEquipment(RULESET).map((row) => [row.id, row]))
+    const equipmentCatalog = new Map<string, Equipment>(
+      loadSeedEquipment(RULESET).map((row: Equipment) => [row.id, row]),
+    )
     const block = deriveMonsterStatBlock({
       monster: kobold!,
       equipmentCatalog,
@@ -240,7 +243,9 @@ describe('SRD 5.2.1 monster seed', () => {
   })
 
   it('derives Knight, Mage, and Hell Hound stat lines from authored inputs', () => {
-    const equipmentCatalog = new Map(loadSeedEquipment(RULESET).map((row) => [row.id, row]))
+    const equipmentCatalog = new Map<string, Equipment>(
+      loadSeedEquipment(RULESET).map((row: Equipment) => [row.id, row]),
+    )
     const derive = (slug: string) => {
       const monster = monsters.find((row) => row.slug === slug)
       expect(monster).toBeDefined()
@@ -319,7 +324,9 @@ describe('SRD 5.2.1 monster seed', () => {
   })
 
   it('keeps migrated action ids and generates the agreed stat-block text', () => {
-    const equipmentCatalog = new Map(loadSeedEquipment(RULESET).map((row) => [row.id, row]))
+    const equipmentCatalog = new Map<string, Equipment>(
+      loadSeedEquipment(RULESET).map((row: Equipment) => [row.id, row]),
+    )
     const knight = monsters.find((monster) => monster.slug === 'knight')
     const mage = monsters.find((monster) => monster.slug === 'mage')
     const hound = monsters.find((monster) => monster.slug === 'hell-hound')

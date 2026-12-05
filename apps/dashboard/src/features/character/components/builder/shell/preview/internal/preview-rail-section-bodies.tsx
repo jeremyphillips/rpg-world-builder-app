@@ -6,16 +6,17 @@ import {
   type CharacterBuilderDraft,
   type CharacterNarrative,
   type ChoiceSet,
+  type ChoiceSetStatus,
 } from '@rpg/contracts'
 import { RichTextContent, Text } from '@rpg/ui'
 
 import {
-  countProficiencyChoicesRemaining,
   formatPreviewLanguagesSubsection,
   formatPreviewSavingThrowsSubsection,
   formatPreviewSkillsSubsection,
   formatPreviewToolsSubsection,
 } from '../../../../../lib/builder-preview/format-preview-proficiency-subsection.lib'
+import { sumProficiencyPreviewRemainingCount } from '../../../../../lib/builder-preview/preview-proficiency-choice-status.lib'
 import {
   formatDerivedArmorClass,
   formatPreviewAbilityCell,
@@ -153,29 +154,29 @@ export function CharacterBuilderPreviewAbilitiesBody({
 export function CharacterBuilderPreviewProficienciesBody({
   preview,
   catalogIndex,
-  draft,
   resolvedChoiceSets,
+  choiceSetStatuses,
   hasCharacterClass,
 }: {
   preview: CharacterBuildPreview
   catalogIndex: CharacterBuildCatalogIndex
-  draft: CharacterBuilderDraft
   resolvedChoiceSets: readonly ChoiceSet[]
+  choiceSetStatuses: readonly ChoiceSetStatus[]
   hasCharacterClass: boolean
 }) {
-  const skillChoicesRemaining = countProficiencyChoicesRemaining(
+  const skillChoicesRemaining = sumProficiencyPreviewRemainingCount(
     resolvedChoiceSets,
-    draft,
+    choiceSetStatuses,
     'skillProficiency',
   )
-  const languageChoicesRemaining = countProficiencyChoicesRemaining(
+  const languageChoicesRemaining = sumProficiencyPreviewRemainingCount(
     resolvedChoiceSets,
-    draft,
+    choiceSetStatuses,
     'language',
   )
-  const toolChoicesRemaining = countProficiencyChoicesRemaining(
+  const toolChoicesRemaining = sumProficiencyPreviewRemainingCount(
     resolvedChoiceSets,
-    draft,
+    choiceSetStatuses,
     'toolProficiency',
   )
   const sectionHint = resolveProficienciesSectionHint({ hasCharacterClass })

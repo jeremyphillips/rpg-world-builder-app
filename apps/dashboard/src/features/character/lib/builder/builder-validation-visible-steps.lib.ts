@@ -1,4 +1,8 @@
-import type { CharacterBuildContext, CharacterBuilderDraft, ChoiceSet } from '@rpg/contracts'
+import type {
+  CharacterBuildContext,
+  CharacterBuilderDraft,
+  CharacterBuildResolution,
+} from '@rpg/contracts'
 import type { CharacterBuilderStepId } from '@rpg/contracts/rpg/character-builder'
 
 import { validateBuilderStepSubmit } from './validate-builder-step'
@@ -23,11 +27,10 @@ export function pruneValidationVisibleStepIds(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
   stepIds: readonly CharacterBuilderStepId[],
-  resolvedChoiceSets: readonly ChoiceSet[] | null,
+  resolution: CharacterBuildResolution,
 ): CharacterBuilderStepId[] {
-  const choiceSets = resolvedChoiceSets ?? []
   return stepIds.filter((stepId) => {
-    const result = validateBuilderStepSubmit(draft, context, stepId, choiceSets)
+    const result = validateBuilderStepSubmit(draft, context, stepId, resolution)
     return !result.ok
   })
 }

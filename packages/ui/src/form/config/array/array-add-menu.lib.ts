@@ -45,7 +45,7 @@ export type ArrayAddMenuPresentationMap = Partial<
 >
 
 type ArrayAddMenuConfigCore = {
-  groups: { id: string; label: string }[]
+  groups: readonly { id: string; label: string }[]
   items: ArrayAddMenuItemConfig[]
   /** Watched form paths used to refresh menu item presentation. */
   contextDependsOn?: readonly string[]

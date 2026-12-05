@@ -18,17 +18,21 @@ const context = createSpellsStepContextFixture()
 
 describe('character-builder-preview-panel.lib', () => {
   it('collects selected cantrip and spell labels in choice-set order', () => {
-    const draft = {
+    const baseDraft = {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: spellsStepWizardClass.id, level: 1 as const },
+    }
+    const resolvedChoiceSets = resolveAvailableChoices(baseDraft, context)
+    const cantripChoiceSet = resolvedChoiceSets.find(
+      (choiceSet) => choiceSet.choiceType === 'cantrip',
+    )
+    expect(cantripChoiceSet).toBeDefined()
+    const draft = {
+      ...baseDraft,
       choiceSelections: {
-        [`spellcasting:${spellsStepWizardClass.id}:cantrips`]: [
-          spellsStepWizardCantrips[0]!.id,
-          spellsStepWizardCantrips[1]!.id,
-        ],
+        [cantripChoiceSet!.id]: [spellsStepWizardCantrips[0]!.id, spellsStepWizardCantrips[1]!.id],
       },
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
 
     expect(collectPreviewSpellLabels(draft, resolvedChoiceSets)).toEqual([
       'Arcane Bolt',

@@ -29,6 +29,8 @@ import { resolveContentFormNavigationFields } from '../../lib/forms/shells/host/
 import { useContentFormSubmit } from '../../lib/forms/shells/submit/content-form-submit'
 import { buildClassTabs, type ClassFormValues } from './class-form-fields'
 import { classFormDef } from './class-form-def'
+import type * as UseSubclassesModule from '../hooks/use-subclasses'
+import type * as CampaignAccessFormStateModule from '../../lib/campaign-access/campaign-access-form-state'
 
 const RULESET_ID = 'srd-cc-5.2.1'
 
@@ -49,7 +51,7 @@ const updateSubclass = vi.hoisted(() =>
 const deleteSubclass = vi.hoisted(() => vi.fn().mockResolvedValue({ status: 'deleted' }))
 
 vi.mock('../hooks/use-subclasses', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../hooks/use-subclasses')>()
+  const actual = await importOriginal<typeof UseSubclassesModule>()
   return {
     ...actual,
     useSubclassesListResult: (campaignId?: string, classId?: string) =>
@@ -58,8 +60,7 @@ vi.mock('../hooks/use-subclasses', async (importOriginal) => {
 })
 
 vi.mock('../../lib/campaign-access/campaign-access-form-state', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../../lib/campaign-access/campaign-access-form-state')>()
+  const actual = await importOriginal<typeof CampaignAccessFormStateModule>()
   return {
     ...actual,
     useCampaignAccessForm: () => ({

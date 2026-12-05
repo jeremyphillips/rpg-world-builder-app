@@ -1,6 +1,7 @@
 import {
   CharacterBuildFinalizationError,
   indexCharacterBuildCatalog,
+  resolveCharacterBuild,
   type CharacterBuildContext,
 } from '@rpg/contracts'
 
@@ -67,7 +68,7 @@ export function projectQuickNpcDetailPreviewFromPrepared({
     draft: prepared.draft,
     context: buildContext,
     catalogIndex,
-    resolvedChoiceSets: prepared.resolvedChoiceSets,
+    resolution: resolveCharacterBuild(prepared.draft, buildContext),
     xpProgression: { entries: [] },
   })
 

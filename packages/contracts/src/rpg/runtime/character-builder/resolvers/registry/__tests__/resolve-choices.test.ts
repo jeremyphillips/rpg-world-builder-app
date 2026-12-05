@@ -40,6 +40,7 @@ describe('resolveAvailableChoices', () => {
       min: 2,
       max: 2,
       required: true,
+      completion: 'strict',
     })
     expect(skills?.options.length).toBeGreaterThan(0)
   })

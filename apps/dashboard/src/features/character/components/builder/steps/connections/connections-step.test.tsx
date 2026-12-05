@@ -89,7 +89,7 @@ describe('ConnectionsStep', () => {
         context={campaignContext}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyFieldPatch={vi.fn()}
       />,
     )
 
@@ -105,7 +105,7 @@ describe('ConnectionsStep', () => {
 
   it('lists organization memberships with overflow remove actions', async () => {
     const user = userEvent.setup()
-    const onDraftChange = vi.fn()
+    const applyFieldPatch = vi.fn()
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       relationshipEdges: [
@@ -124,7 +124,7 @@ describe('ConnectionsStep', () => {
         context={campaignContext}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={onDraftChange}
+        applyFieldPatch={applyFieldPatch}
       />,
     )
 
@@ -132,7 +132,7 @@ describe('ConnectionsStep', () => {
     expect(screen.getByText('Guildmaster')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Actions for Lantern Guild/ }))
     await user.click(screen.getByRole('menuitem', { name: 'Remove connection' }))
-    expect(onDraftChange).toHaveBeenCalledWith({ relationshipEdges: [] })
+    expect(applyFieldPatch).toHaveBeenCalledWith({ relationshipEdges: [] })
   })
 
   it('opens the parent shortcut menu from the people split button', async () => {
@@ -143,7 +143,7 @@ describe('ConnectionsStep', () => {
         context={campaignContext}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyFieldPatch={vi.fn()}
       />,
     )
 
@@ -160,7 +160,7 @@ describe('ConnectionsStep', () => {
         context={campaignContext}
         draft={createEmptyCharacterBuilderDraft()}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyFieldPatch={vi.fn()}
       />,
     )
 
@@ -185,7 +185,7 @@ describe('ConnectionsStep', () => {
         context={campaignContext}
         draft={draft}
         validationIssues={[]}
-        onDraftChange={vi.fn()}
+        applyFieldPatch={vi.fn()}
       />,
     )
 
