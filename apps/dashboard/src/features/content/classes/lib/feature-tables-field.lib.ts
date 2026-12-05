@@ -5,7 +5,7 @@ import {
 } from '@rpg/contracts'
 import { joinInlineMetadata } from '@rpg/contracts/primitives'
 
-import { tableBuilderKindLabel } from '../../lib/table-builder/table-builder-kind-options.lib'
+import { tableBuilderKindLabel } from '../../lib/table-builder'
 import { effectiveMaxFromCtx } from '../../lib/form-options/content-campaign-rules'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 

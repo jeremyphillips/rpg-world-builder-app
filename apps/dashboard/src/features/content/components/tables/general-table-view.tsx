@@ -1,7 +1,7 @@
 import type { GeneralTable } from '@rpg/contracts'
 
 import { TableGrid } from './table-grid'
-import { generalTableToGridPresentation } from './table-grid-presentation.lib'
+import { generalTableToGridPresentation } from '../../lib/tables/table-grid-presentation.lib'
 
 export type GeneralTableViewProps = {
   table: GeneralTable

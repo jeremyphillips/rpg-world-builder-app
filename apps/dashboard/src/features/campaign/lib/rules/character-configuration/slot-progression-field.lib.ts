@@ -24,7 +24,7 @@ import {
   type TableBuilderFixedColumnDefinition,
   type TableBuilderFormValues,
   type TableBuilderHostConfig,
-} from '@/lib/table-builder'
+} from '@/lib/table-builder/domain'
 import { buildAllowedLevels } from './xp-thresholds-field.lib'
 
 export const LEVELED_SLOT_COLUMN_KEY_PREFIX = 'slot-level-'

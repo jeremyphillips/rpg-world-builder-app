@@ -155,10 +155,14 @@ under `master-detail` vs `detail/metadata`). Organize by ownership, not by first
 consumer.
 
 Interactive widgets (master-detail panels) stay in `content/components/`; feat
-prerequisite editing lives under `feats/components/`. Reusable progression-table
-authoring and read-only rendering live in `content/components/table-builder/`
-(modal, draft form) and `content/components/tables/` (`ProgressionTableView`,
-`TableGrid`), with draft/validation logic in `content/lib/table-builder/`.
+prerequisite editing lives under `feats/components/`. Progression-table
+**authoring** is sealed under `content/components/table-builder/` (four peer
+families + composition root — see
+[table-builder README](../src/features/content/components/table-builder/README.md)).
+**Read** rendering stays in sibling `content/components/tables/`. Neutral
+contract → grid presentation lives in `content/lib/tables/`; draft pipelines and
+host config in `content/lib/table-builder/`. Cross-feature hosts use split
+dashboard bridges `@/lib/table-builder/ui` and `@/lib/table-builder/domain`.
 
 ## Nested sub-features
 

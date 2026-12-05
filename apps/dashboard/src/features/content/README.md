@@ -45,6 +45,8 @@ lib/
                     #   shows a warning and unclassified failure rows (not a full-page error)
   detail/           # page/, metadata/, section/, row/ — see feature-structure.md
   master-detail/    # Embedded array editor infra
+  tables/           # Neutral TableGridPresentation + contract projectors — see tables/README.md
+  table-builder/    # Authoring drafts, host config, draft projectors — see table-builder/README.md
   list/             # List API/query factories, content client
   entity/           # summary/ → anatomy/ → surfaces/ (drawer/, cards/, catalog/ — see feature-structure.md)
   relationship/     # Cross-content relationship UI; core/, list/, drawer/, nested-create/, location-connection/ — see relationship/README.md
@@ -93,6 +95,18 @@ Detail and overview authoring controls (Edit, New, row actions) are gated by
 [`useCanManageCampaign`](./campaign/hooks/use-can-manage-campaign.ts) — owner or
 co-owner membership from `GET /api/campaigns`. Create/edit routes use
 [`ContentAuthoringGate`](./lib/forms/shells/layout/content-authoring-gate.tsx) for the same check.
+
+## Table-builder authoring
+
+Progression/general table **authoring** is sealed under
+[`components/table-builder`](./components/table-builder/) (subsystem barrel for
+in-feature UI). **Read** grids/views stay in
+[`components/tables`](./components/tables/). Shared contract projection →
+[`lib/tables`](./lib/tables/); draft/host config →
+[`lib/table-builder`](./lib/table-builder/). Cross-feature campaign hosts use
+`@/lib/table-builder/ui` and `@/lib/table-builder/domain`. Import tiers and
+ValuesPane host-owned validation →
+[`components/table-builder/README.md`](./components/table-builder/README.md).
 
 ## Master-detail abstraction
 

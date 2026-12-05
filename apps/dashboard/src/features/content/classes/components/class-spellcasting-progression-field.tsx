@@ -3,7 +3,8 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { ConfirmDialog } from '@rpg/ui'
 import type { ClassSpellcastingProgression, ClassSpellSelection } from '@rpg/contracts'
 
-import { TableBuilderModal, type TableBuilderFormValues } from '@/lib/table-builder'
+import { TableBuilderModal } from '@/features/content/components/table-builder'
+import type { TableBuilderFormValues } from '@/features/content/lib/table-builder'
 import { FeatureTableRow } from '@/lib/content-table-surface'
 
 import {

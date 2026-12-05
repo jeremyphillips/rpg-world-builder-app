@@ -1,7 +1,7 @@
 import type { ProgressionTable } from '@rpg/contracts'
 
 import { TableGrid } from './table-grid'
-import { progressionTableToGridPresentation } from './table-grid-presentation.lib'
+import { progressionTableToGridPresentation } from '../../lib/tables/table-grid-presentation.lib'
 
 export type ProgressionTableViewProps = {
   table: ProgressionTable

@@ -12,7 +12,7 @@ import {
   isTableGridDataRow,
   isTableGridTierSeparatorRow,
   type TableGridPresentation,
-} from './table-grid-presentation'
+} from '../../lib/tables/table-grid-presentation'
 import { ProgressionTierSeparatorTableRow } from './progression-tier-separator'
 import {
   tableGridEmptyBodyCellClasses,

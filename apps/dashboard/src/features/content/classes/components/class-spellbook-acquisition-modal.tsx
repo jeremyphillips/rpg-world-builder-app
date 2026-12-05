@@ -24,7 +24,8 @@ import {
   type SelectFieldOptionListItem,
 } from '@rpg/ui/form'
 
-import { TableBuilderValuesPane, type TableBuilderFormValues } from '@/lib/table-builder'
+import { TableBuilderValuesPane } from '@/features/content/components/table-builder'
+import type { TableBuilderFormValues } from '@/features/content/lib/table-builder'
 import { useUnsavedChangesConfirm } from '@/lib/use-unsaved-changes-confirm'
 
 import { getLevelFieldOptions, levelSelectDigits } from '../../lib/form-options/level-field-options'

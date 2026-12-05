@@ -20,10 +20,10 @@ import {
   tableBuilderLayoutClasses,
   tableBuilderPreviewPaneClasses,
 } from './table-builder.variants'
-import { TableBuilderColumns } from './table-builder-columns'
+import { TableBuilderColumns } from './columns/table-builder-columns'
 import { TableBuilderKindField } from './table-builder-kind-field'
-import { TableBuilderPreview } from './table-builder-preview'
-import { TableBuilderValues } from './table-builder-values'
+import { TableBuilderPreview } from './preview/table-builder-preview'
+import { TableBuilderValues } from './values/table-builder-values'
 
 export type TableBuilderProps = {
   /** Isolated draft form owned by the hosting surface (modal or story harness). */
