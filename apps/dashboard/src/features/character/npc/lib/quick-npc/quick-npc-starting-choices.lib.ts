@@ -17,6 +17,7 @@ import {
   STARTING_CHOICE_CATEGORY_ORDER,
   startingChoiceCategoryLabel,
   startingChoiceMechanicSortIndex,
+  resolveChoiceSetStatus,
   resolveProficiencyChoiceSetPresentation,
   resolveProficiencyPickerItems,
   type CharacterBuildContext,
@@ -328,15 +329,19 @@ export type StartingChoiceCategoryAllowanceStatus = 'none' | 'complete' | 'incom
 export function resolveStartingChoiceCategoryAllowanceStatus(args: {
   entries: readonly StartingChoiceContribution[]
   overrides: Record<string, readonly string[]>
+  choiceSets: readonly ChoiceSet[]
 }): StartingChoiceCategoryAllowanceStatus {
   const allowances = args.entries.filter((entry) => entry.mechanic === 'choice-allowance')
   if (allowances.length === 0) return 'none'
 
+  const choiceSetById = new Map(args.choiceSets.map((choiceSet) => [choiceSet.id, choiceSet]))
+
   for (const entry of allowances) {
     if (entry.mechanic !== 'choice-allowance') continue
+    const choiceSet = choiceSetById.get(entry.choiceSetId)
+    if (!choiceSet) return 'incomplete'
     const selectedIds = args.overrides[entry.choiceSetId] ?? entry.selectedIds
-    const { min, max } = entry.allowance
-    if (selectedIds.length < min || selectedIds.length > max) return 'incomplete'
+    if (resolveChoiceSetStatus(choiceSet, selectedIds).blocking) return 'incomplete'
   }
 
   return 'complete'

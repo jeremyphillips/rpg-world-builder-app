@@ -323,6 +323,7 @@ export function QuickNpcStartingChoices({
         : resolveStartingChoiceCategoryAllowanceStatus({
             entries: category.entries,
             overrides: mergedOverrides,
+            choiceSets: choices.resolvedChoiceSets,
           })
     return (
       <StartingChoiceCategoryRow

@@ -9,13 +9,13 @@ import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-b
 
 import { createPopulatedStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
 import {
-  countProficiencyChoicesRemaining,
   formatPreviewLanguagesSubsection,
   formatPreviewSavingThrowsSubsection,
   formatPreviewSkillsSubsection,
   PREVIEW_PENDING_ABILITY_LABEL,
   PREVIEW_SAVING_THROWS_NO_CLASS_HINT,
 } from './format-preview-proficiency-subsection.lib'
+import { sumProficiencyPreviewRemainingCount } from './preview-proficiency-choice-status.lib'
 
 const context = createPopulatedStandaloneBuilderContextFixture()
 const catalogIndex = indexCharacterBuildCatalog(context.catalog)
@@ -46,7 +46,7 @@ describe('formatPreviewProficiencySubsection', () => {
       },
     }
     const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
-    const languageChoicesRemaining = countProficiencyChoicesRemaining(
+    const languageChoicesRemaining = sumProficiencyPreviewRemainingCount(
       resolvedChoiceSets,
       draft,
       'language',
@@ -70,7 +70,7 @@ describe('formatPreviewProficiencySubsection', () => {
       },
     }
     const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
-    const skillChoicesRemaining = countProficiencyChoicesRemaining(
+    const skillChoicesRemaining = sumProficiencyPreviewRemainingCount(
       resolvedChoiceSets,
       draft,
       'skillProficiency',
@@ -104,7 +104,7 @@ describe('formatPreviewProficiencySubsection', () => {
     expect(
       formatPreviewSkillsSubsection(
         preview,
-        countProficiencyChoicesRemaining(resolvedChoiceSets, draft, 'skillProficiency'),
+        sumProficiencyPreviewRemainingCount(resolvedChoiceSets, draft, 'skillProficiency'),
       ).emptyHint,
     ).toBe(formatProficiencyChoiceEmptyMessage('skillProficiency'))
   })

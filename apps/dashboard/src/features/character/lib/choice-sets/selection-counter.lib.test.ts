@@ -8,6 +8,8 @@ import {
   isChoiceSetAtCapacity,
   isChoiceSetFull,
   isChoiceSetOverSelected,
+  isChoiceSetSelectionFull,
+  isChoiceSetSelectionOverSelected,
   shouldShowSelectionFullNotice,
 } from './selection-counter.lib'
 
@@ -55,6 +57,27 @@ describe('selection-counter.lib', () => {
         { selectedCount: 4, max: 4 },
       ),
     ).toBe('Manage spells')
+  })
+
+  it('derives full and over-selected from valid choice-set status, not raw length', () => {
+    const choiceSet = {
+      id: 'class:fixture:skills',
+      sourceType: 'class',
+      sourceId: 'fixture',
+      choiceType: 'skillProficiency',
+      label: 'Skills',
+      min: 2,
+      max: 2,
+      options: [
+        { id: 'a', label: 'A' },
+        { id: 'b', label: 'B' },
+      ],
+      required: true,
+    } as ChoiceSet
+
+    expect(isChoiceSetSelectionFull(choiceSet, ['a', 'stale'])).toBe(false)
+    expect(isChoiceSetSelectionFull(choiceSet, ['a', 'b'])).toBe(true)
+    expect(isChoiceSetSelectionOverSelected(choiceSet, ['a', 'b', 'stale'])).toBe(true)
   })
 
   it('shows selection full for proficiencies but not spells when the choice set is full', () => {

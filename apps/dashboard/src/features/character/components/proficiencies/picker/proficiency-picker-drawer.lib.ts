@@ -6,6 +6,9 @@ import {
   PROFICIENCY_TERM,
   proficiencyDomainFieldNoun,
   resolveSearchPlaceholder,
+  choiceSetRemainingSelectionCapacity,
+  choiceSetUsesQuotaFillCopy,
+  resolveChoiceSetStatus,
   type ChoiceSet,
   type ProficiencyPickerItem,
 } from '@rpg/contracts'
@@ -53,11 +56,19 @@ export function formatProficiencyPickerDrawerDescription(
   choiceSet: ChoiceSet,
   selectedIds: readonly string[],
 ): string {
-  const remaining = Math.max(choiceSet.max - selectedIds.length, 0)
-  if (remaining === 0) {
-    return `Selected ${selectedIds.length} of ${choiceSet.max}. Remove a selection to choose another.`
+  const status = resolveChoiceSetStatus(choiceSet, selectedIds)
+  const selectedCount = status.validSelectedIds.length
+  const capacityRemaining = choiceSetRemainingSelectionCapacity(choiceSet, status)
+
+  if (capacityRemaining === 0) {
+    return `Selected ${selectedCount} of ${choiceSet.max}. Remove a selection to choose another.`
   }
-  return `Selected ${selectedIds.length} of ${choiceSet.max}. Choose ${remaining} more.`
+
+  if (choiceSetUsesQuotaFillCopy(choiceSet) && status.remainingCount > 0) {
+    return `Selected ${selectedCount} of ${choiceSet.max}. Choose ${status.remainingCount} more.`
+  }
+
+  return `Selected ${selectedCount} of ${choiceSet.max}. Choose ${capacityRemaining} more.`
 }
 
 export function formatProficiencyPickerSearchPlaceholder(choiceSet: ChoiceSet): string {
@@ -98,10 +109,11 @@ export function resolveProficiencyPickerEmptyStateKind(
   choiceSet: ChoiceSet,
   selectedIds: readonly string[],
 ): ProficiencyPickerEmptyStateKind | undefined {
+  const selectedCount = resolveChoiceSetStatus(choiceSet, selectedIds).validSelectedIds.length
   return resolveCatalogPickerEmptyStateKind({
     itemsLength,
     choiceSetMax: choiceSet.max,
-    selectedCount: selectedIds.length,
+    selectedCount,
   })
 }
 
@@ -118,7 +130,12 @@ export function isProficiencySelectionFull(
   selectedIds: ProficiencyPickerDrawerProps['selectedIds'],
   choiceSet: ChoiceSet,
 ): boolean {
-  return selectedIds.length >= choiceSet.max
+  return (
+    choiceSetRemainingSelectionCapacity(
+      choiceSet,
+      resolveChoiceSetStatus(choiceSet, selectedIds),
+    ) === 0
+  )
 }
 
 function scoreProficiencyPickerItem(item: ProficiencyPickerItem, searchQuery: string): number {

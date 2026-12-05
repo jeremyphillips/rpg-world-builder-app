@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { choiceSetUsesQuotaFillCopy, type ChoiceSet } from '../choice-set'
-import { resolveChoiceSetStatus } from '../resolution/choice-set-status'
+import {
+  areRequiredChoiceSetsBlocking,
+  choiceSetRemainingSelectionCapacity,
+  resolveChoiceSetStatus,
+  resolveChoiceSetStatuses,
+  sumRequiredChoiceSetRemainingCountsForType,
+} from '../resolution/choice-set-status'
 
 function choiceSet(overrides: Partial<ChoiceSet> = {}): ChoiceSet {
   return {
@@ -47,6 +53,53 @@ describe('choice set completion', () => {
     const status = resolveChoiceSetStatus(choiceSet({ completion: 'strict' }), ['a', 'stale'])
     expect(status.staleIds).toEqual(['stale'])
     expect(status.validSelectedIds).toEqual(['a'])
+    expect(status.blocking).toBe(true)
+    expect(status.remainingCount).toBe(1)
+  })
+
+  it('aggregates required quota remaining and blocking by choice type', () => {
+    const skill = choiceSet({ id: 'class:fixture:skills', choiceType: 'skillProficiency' })
+    const language = choiceSet({
+      id: 'ruleset:fixture:languages',
+      choiceType: 'language',
+      min: 1,
+      max: 2,
+      options: [{ id: 'common', label: 'Common' }],
+    })
+    const sets = [skill, language]
+    const selections = { [skill.id]: ['a'], [language.id]: [] }
+    const statuses = resolveChoiceSetStatuses(sets, selections)
+
+    expect(sumRequiredChoiceSetRemainingCountsForType(sets, statuses, 'skillProficiency')).toBe(1)
+    expect(sumRequiredChoiceSetRemainingCountsForType(sets, statuses, 'language')).toBe(1)
+    expect(
+      areRequiredChoiceSetsBlocking(
+        sets,
+        statuses,
+        (entry) => entry.choiceType === 'skillProficiency',
+      ),
+    ).toBe(true)
+  })
+
+  it('separates quota remaining from optional selection capacity when min < max', () => {
+    const relaxed = choiceSet({
+      min: 1,
+      max: 3,
+      completion: 'pool_relaxed',
+      options: [
+        { id: 'a', label: 'A' },
+        { id: 'b', label: 'B' },
+      ],
+    })
+    const status = resolveChoiceSetStatus(relaxed, ['a'])
+    expect(status.remainingCount).toBe(0)
+    expect(status.quotaMet).toBe(true)
+    expect(choiceSetRemainingSelectionCapacity(relaxed, status)).toBe(2)
+  })
+
+  it('treats duplicate selections as blocking without inflating remaining quota', () => {
+    const status = resolveChoiceSetStatus(choiceSet({ completion: 'strict' }), ['a', 'a'])
+    expect(status.duplicateIds).toEqual(['a'])
     expect(status.blocking).toBe(true)
     expect(status.remainingCount).toBe(1)
   })

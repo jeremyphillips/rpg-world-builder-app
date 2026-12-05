@@ -63,6 +63,25 @@ function allowance(
   }
 }
 
+function allowanceChoiceSet(
+  entry: Extract<StartingChoiceContribution, { mechanic: 'choice-allowance' }>,
+  eligibleOptionIds?: readonly string[],
+): ChoiceSet {
+  const optionIds = new Set(eligibleOptionIds ?? entry.selectedIds)
+  return {
+    id: entry.choiceSetId,
+    sourceType: 'npcTemplate',
+    sourceId: 'guard',
+    choiceType: 'skillProficiency',
+    label: 'Skills',
+    min: entry.allowance.min,
+    max: entry.allowance.max,
+    options: [...optionIds].map((id) => ({ id, label: id })),
+    required: true,
+    completion: 'strict',
+  } as ChoiceSet
+}
+
 function fixedGrant(): Extract<StartingChoiceContribution, { mechanic: 'fixed-grant' }> {
   return {
     id: 'fixed:skill:speciesTrait:srd-cc-5.2.1:elf:keen-senses',
@@ -333,36 +352,51 @@ describe('resolveStartingChoiceCategoryAllowanceStatus', () => {
       resolveStartingChoiceCategoryAllowanceStatus({
         entries: [fixedGrant()],
         overrides: {},
+        choiceSets: [],
       }),
     ).toBe('none')
   })
 
   it('returns incomplete when any allowance is underfilled', () => {
+    const entry = allowance({
+      selectedIds: ['perception'],
+      allowance: { min: 2, max: 2 },
+    })
     expect(
       resolveStartingChoiceCategoryAllowanceStatus({
-        entries: [
-          allowance({
-            selectedIds: ['perception'],
-            allowance: { min: 2, max: 2 },
-          }),
-        ],
+        entries: [entry],
         overrides: {},
+        choiceSets: [allowanceChoiceSet(entry)],
       }),
     ).toBe('incomplete')
   })
 
   it('returns complete when every allowance meets its minimum', () => {
+    const entry = allowance({
+      selectedIds: ['athletics', 'perception'],
+      allowance: { min: 2, max: 2 },
+    })
     expect(
       resolveStartingChoiceCategoryAllowanceStatus({
-        entries: [
-          allowance({
-            selectedIds: ['athletics', 'perception'],
-            allowance: { min: 2, max: 2 },
-          }),
-        ],
+        entries: [entry],
         overrides: {},
+        choiceSets: [allowanceChoiceSet(entry)],
       }),
     ).toBe('complete')
+  })
+
+  it('returns incomplete when stale selections inflate raw length but quota is unmet', () => {
+    const entry = allowance({
+      selectedIds: ['athletics', 'removed-skill'],
+      allowance: { min: 2, max: 2 },
+    })
+    expect(
+      resolveStartingChoiceCategoryAllowanceStatus({
+        entries: [entry],
+        overrides: {},
+        choiceSets: [allowanceChoiceSet(entry, ['athletics', 'perception'])],
+      }),
+    ).toBe('incomplete')
   })
 })
 

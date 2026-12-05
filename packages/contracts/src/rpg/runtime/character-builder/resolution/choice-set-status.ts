@@ -1,4 +1,4 @@
-import type { ChoiceSet } from '../choice-set'
+import type { ChoiceSet, ChoiceType } from '../choice-set'
 import { resolveChoiceSetCompletion } from '../choice-set'
 import { uniqueEligibleOptionIds } from '../resolve-choice-set-availability'
 import type { CharacterBuilderDraft } from '../draft/draft'
@@ -147,6 +147,48 @@ export function areChoiceSetsBlocking(
     const status = statusMap.get(choiceSet.id)
     return status?.blocking ?? true
   })
+}
+
+/** Slots remaining before the authored `max` is reached (optional pick capacity). */
+export function choiceSetRemainingSelectionCapacity(
+  choiceSet: Pick<ChoiceSet, 'max'>,
+  status: Pick<ChoiceSetStatus, 'validSelectedIds'>,
+): number {
+  return Math.max(0, choiceSet.max - status.validSelectedIds.length)
+}
+
+/** Sum quota `remainingCount` for required sets that pass the optional filter. */
+export function sumRequiredChoiceSetRemainingCounts(
+  choiceSets: readonly ChoiceSet[],
+  statuses: readonly ChoiceSetStatus[],
+  filter: (choiceSet: ChoiceSet) => boolean = () => true,
+): number {
+  const statusMap = choiceSetStatusById(statuses)
+  return choiceSets.reduce((total, choiceSet) => {
+    if (!choiceSet.required || !filter(choiceSet)) return total
+    return total + (statusMap.get(choiceSet.id)?.remainingCount ?? 0)
+  }, 0)
+}
+
+export function sumRequiredChoiceSetRemainingCountsForType(
+  choiceSets: readonly ChoiceSet[],
+  statuses: readonly ChoiceSetStatus[],
+  choiceType: ChoiceType,
+): number {
+  return sumRequiredChoiceSetRemainingCounts(
+    choiceSets,
+    statuses,
+    (choiceSet) => choiceSet.choiceType === choiceType,
+  )
+}
+
+export function areRequiredChoiceSetsBlocking(
+  choiceSets: readonly ChoiceSet[],
+  statuses: readonly ChoiceSetStatus[],
+  filter: (choiceSet: ChoiceSet) => boolean = () => true,
+): boolean {
+  const filtered = choiceSets.filter((choiceSet) => choiceSet.required && filter(choiceSet))
+  return areChoiceSetsBlocking(filtered, statuses)
 }
 
 export function dedupeAndDropStaleSelections(

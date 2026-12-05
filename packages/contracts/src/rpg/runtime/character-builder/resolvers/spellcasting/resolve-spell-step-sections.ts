@@ -26,6 +26,10 @@ import {
   resolveChoiceAggregateCount,
 } from '../../choice-presentation/format-choice-step-copy'
 import { resolveChoiceSetAvailability } from '../../resolve-choice-set-availability'
+import {
+  choiceSetRemainingSelectionCapacity,
+  resolveChoiceSetStatus,
+} from '../../resolution/choice-set-status'
 import { CLASS_SPELLCASTING_CHOICE_SUFFIXES } from '../../../../content/classes/spellcasting'
 import { findCompiledChoiceProgressionBySuffix } from '../../../class-spellcasting/resolve-class-spellcasting'
 import type { BuilderSpellcastingProfile } from './builder-spellcasting'
@@ -132,7 +136,8 @@ export function buildChoiceBlock(
   profile: BuilderSpellcastingProfile,
 ): BuilderChoiceBlock {
   const selections = draft.choiceSelections[choiceSet.id] ?? []
-  const selectedCount = selections.length
+  const status = resolveChoiceSetStatus(choiceSet, selections)
+  const selectedCount = status.validSelectedIds.length
   const filteredOptions =
     level === undefined ? choiceSet.options : optionsAtLevel(choiceSet, level, catalogIndex)
   const sliceHasOptions = filteredOptions.length > 0
@@ -172,8 +177,8 @@ export function buildChoiceBlock(
     requiredToComplete: choiceSetUsesQuotaFillCopy(choiceSet),
     effectiveRequiredCount: resolveChoiceSetAvailability(choiceSet).effectiveRequiredCount,
     compactAddLabel: formatChoiceBlockCompactAddLabel(choiceSet, selectedCount),
-    isFull: selectedCount >= choiceSet.max,
-    isOverSelected: selectedCount > choiceSet.max,
+    isFull: choiceSetRemainingSelectionCapacity(choiceSet, status) === 0,
+    isOverSelected: status.overLimit,
     isInteractive: sliceHasOptions || (selectedAtLevel !== undefined && selectedAtLevel > 0),
   }
 }
@@ -183,7 +188,8 @@ export function buildClassAcquisitionAggregateCount(
   draft: CharacterBuilderDraft,
   profile: BuilderSpellcastingProfile,
 ): BuilderChoiceAggregateCount {
-  const selectedCount = (draft.choiceSelections[choiceSet.id] ?? []).length
+  const status = resolveChoiceSetStatus(choiceSet, draft.choiceSelections[choiceSet.id] ?? [])
+  const selectedCount = status.validSelectedIds.length
   const verb = resolveSpellChoiceCounterVerb(choiceSet, profile)
   const requiredToComplete = choiceSetUsesQuotaFillCopy(choiceSet)
   const { effectiveRequiredCount } = resolveChoiceSetAvailability(choiceSet)

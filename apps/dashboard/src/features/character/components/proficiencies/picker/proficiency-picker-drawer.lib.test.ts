@@ -30,6 +30,18 @@ import {
 import type { ProficiencyPickerItem } from '@rpg/contracts'
 
 describe('proficiency-picker-drawer.lib', () => {
+  it('uses quota remaining for required picks and capacity when quota is met', () => {
+    const minOneMaxTwo = {
+      ...proficiencyPickerSkillChoiceSetFixture,
+      min: 1,
+      max: 2,
+    }
+
+    expect(
+      formatProficiencyPickerDrawerDescription(minOneMaxTwo, [proficiencyPickerStealthOptionId]),
+    ).toBe('Selected 1 of 2. Choose 1 more.')
+  })
+
   it('formats drawer title, description, and search placeholder from the ChoiceSet', () => {
     expect(formatProficiencyPickerDrawerTitle(proficiencyPickerSkillChoiceSetFixture)).toBe(
       'Choose skill proficiency',

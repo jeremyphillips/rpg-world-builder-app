@@ -123,6 +123,10 @@ describe('resolveProficiencyStepModel', () => {
     expect(skills?.selectedRows.find((row) => row.optionId === stealthSkill.id)?.isStale).toBe(
       false,
     )
+    const skillBlock = skills?.choiceBlocks[0]
+    expect(skillBlock?.selectedCount).toBe(1)
+    expect(skillBlock?.isFull).toBe(false)
+    expect(skillBlock?.isOverSelected).toBe(false)
   })
 
   it('includes selected skill rows for a class skill choice set', () => {

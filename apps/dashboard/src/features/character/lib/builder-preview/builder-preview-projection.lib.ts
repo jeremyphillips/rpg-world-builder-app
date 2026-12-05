@@ -5,6 +5,8 @@ import {
   type CharacterBuilderDraft,
   type CharacterBuildPreview,
   type CharacterBuildContext,
+  areRequiredChoiceSetsBlocking,
+  resolveChoiceSetStatuses,
   type ChoiceSet,
   getContentTypeTerm,
 } from '@rpg/contracts'
@@ -33,7 +35,7 @@ import {
   type CharacterBuilderPreviewSectionId,
 } from './character-builder-preview-panel.lib'
 import { getNarrativePreviewStatusLabel, narrativeFieldCount } from './narrative-preview'
-import { countProficiencyChoicesRemaining } from './format-preview-proficiency-subsection.lib'
+import { isProficiencyPreviewChoiceType } from './preview-proficiency-choice-status.lib'
 import {
   getPreviewAlignmentLine,
   getPreviewIdentityName,
@@ -191,9 +193,11 @@ function resolveProficienciesPresentation(
 
   const ready =
     resolvedChoiceSets !== null &&
-    countProficiencyChoicesRemaining(resolvedChoiceSets, draft, 'skillProficiency') === 0 &&
-    countProficiencyChoicesRemaining(resolvedChoiceSets, draft, 'language') === 0 &&
-    countProficiencyChoicesRemaining(resolvedChoiceSets, draft, 'toolProficiency') === 0
+    !areRequiredChoiceSetsBlocking(
+      resolvedChoiceSets,
+      resolveChoiceSetStatuses(resolvedChoiceSets, draft.choiceSelections),
+      (choiceSet) => isProficiencyPreviewChoiceType(choiceSet.choiceType),
+    )
 
   return {
     id: 'proficiencies',
