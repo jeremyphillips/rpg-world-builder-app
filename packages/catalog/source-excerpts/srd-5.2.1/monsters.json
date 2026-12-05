@@ -214,5 +214,29 @@
       "cleanup": ["page-chrome", "line-rejoin", "whitespace", "unicode-nfc"]
     },
     "capturedAt": "2026-10-30"
+  },
+  {
+    "documentId": "srd-5.2.1",
+    "excerptId": "monsters/swarm-of-insects/spider-climb",
+    "revision": 1,
+    "locator": { "section": "Monsters", "page": 328 },
+    "text": "Spider Climb. If the swarm has a Climb Speed, the swarm can climb difficult surfaces, including along ceilings, without needing to make an ability check.",
+    "transcription": {
+      "method": "pdf-text",
+      "cleanup": ["page-chrome", "line-rejoin", "whitespace", "unicode-nfc"]
+    },
+    "capturedAt": "2026-10-30"
+  },
+  {
+    "documentId": "srd-5.2.1",
+    "excerptId": "monsters/swarm-of-insects/swarm",
+    "revision": 1,
+    "locator": { "section": "Monsters", "page": 328 },
+    "text": "Swarm. The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny insect. The swarm can't regain Hit Points or gain Temporary Hit Points.",
+    "transcription": {
+      "method": "pdf-text",
+      "cleanup": ["page-chrome", "line-rejoin", "whitespace", "unicode-nfc"]
+    },
+    "capturedAt": "2026-10-30"
   }
 ]
