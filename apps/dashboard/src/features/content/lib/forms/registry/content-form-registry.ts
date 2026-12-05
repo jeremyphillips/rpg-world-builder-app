@@ -1,5 +1,7 @@
 import type { FieldValues } from 'react-hook-form'
 import type { ZodType } from 'zod'
+import type { PrepareSerializedContentFormWriteInput } from '../shells/submit/pipeline/prepare-serialized-content-form-write.lib'
+import type { ContentPreparedWrite } from '../shells/submit/pipeline/content-prepared-write.types'
 import type { FormItem, FormValueSync, TabbedFormTab } from '@rpg/ui/form'
 
 import type {
@@ -261,10 +263,8 @@ export interface ContentFormDef<
    * identity provenance on `serializeContentFormInput` alone.
    */
   serializePreparedWrite?: (
-    input: import('../shells/submit/pipeline/prepare-serialized-content-form-write.lib').PrepareSerializedContentFormWriteInput<TFormValues>,
-  ) => import('../shells/submit/pipeline/content-prepared-write.types').ContentPreparedWrite<
-    Record<string, unknown>
-  >
+    input: PrepareSerializedContentFormWriteInput<TFormValues>,
+  ) => ContentPreparedWrite<Record<string, unknown>>
 }
 
 export type ContentFormValuesCtx = {

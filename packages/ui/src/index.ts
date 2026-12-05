@@ -8,6 +8,7 @@ export {
 export { ThemeSwitch } from './components/ui/theme-switch.client'
 
 export { cn } from './lib/utils'
+export type { FieldNoun } from '@rpg/contracts'
 export { sanitizeHtml } from './lib/sanitize-html'
 export {
   matchTier,

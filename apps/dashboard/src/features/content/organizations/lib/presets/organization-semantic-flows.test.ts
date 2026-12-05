@@ -7,7 +7,11 @@ import {
   getOrganizationAuthoringPresetRecommendedPractices,
 } from '@rpg/contracts'
 import type { FieldOption, FormItem } from '@rpg/ui/form'
-import { flattenSelectFieldOptions } from '@rpg/ui/form'
+import { flattenSelectFieldOptions, resolveFormValueSyncApplyResult } from '@rpg/ui/form'
+
+function valueSyncPatch(result: Parameters<typeof resolveFormValueSyncApplyResult>[0] | undefined) {
+  return result ? resolveFormValueSyncApplyResult(result).patch : undefined
+}
 
 import { makeContentFormCtx } from '../../../lib/fixtures/content-form-ctx'
 import {
@@ -54,13 +58,16 @@ describe('initial Organization semantic flows', () => {
     'applies %s identically in standalone and embedded authoring',
     (presetId) => {
       const recipe = ORGANIZATION_AUTHORING_PRESETS[presetId]
-      const standalone = buildOrganizationFormValueSyncs()[0]!.apply(
-        { startingPointId: presetId },
-        ['startingPointId'],
+      const standalone = valueSyncPatch(
+        buildOrganizationFormValueSyncs()[0]!.apply({ startingPointId: presetId }, [
+          'startingPointId',
+        ]),
       )!
-      const embedded = buildOrganizationFormValueSyncs('operatorOrganization')[0]!.apply(
-        { 'operatorOrganization.startingPointId': presetId },
-        ['operatorOrganization.startingPointId'],
+      const embedded = valueSyncPatch(
+        buildOrganizationFormValueSyncs('operatorOrganization')[0]!.apply(
+          { 'operatorOrganization.startingPointId': presetId },
+          ['operatorOrganization.startingPointId'],
+        ),
       )!
 
       const standaloneTitles = standalone['members.titles']

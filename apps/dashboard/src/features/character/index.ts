@@ -212,3 +212,5 @@ export {
   type CharacterBuilderStoreHookState,
   type CharacterBuilderStoreState,
 } from './store/character-builder-store'
+export type { CharacterBuilderHostProps, EquipmentStepProps } from './components/builder'
+export type { CharacterBuilderSubmitInput } from './lib/builder/character-builder-finalize.lib'

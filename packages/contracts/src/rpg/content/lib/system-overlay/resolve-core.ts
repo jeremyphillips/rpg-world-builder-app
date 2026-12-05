@@ -627,9 +627,9 @@ function reconcileSeedFieldOverrideIntent(
   rowPolicy: OverlayPolicyNode,
   path: string,
 ): { stored?: StoredSeedOverride; failure?: ResolveFailure } {
-  let set: Record<string, unknown> = { ...(prior?.set ?? {}), ...(delta.set ?? {}) }
-  let clear = mergeOverlayStringKeys(prior?.clear, delta.clear)
-  let restore = mergeOverlayStringKeys(prior?.restore, delta.restore)
+  const set: Record<string, unknown> = { ...(prior?.set ?? {}), ...(delta.set ?? {}) }
+  const clear = mergeOverlayStringKeys(prior?.clear, delta.clear)
+  const restore = mergeOverlayStringKeys(prior?.restore, delta.restore)
 
   for (const key of delta.restore ?? []) {
     delete set[key]
@@ -683,7 +683,7 @@ export function storedOrderAfterLiveIds(
 // fallow-ignore-next-line complexity — merges identity collection intent into stored overlay state
 export function intentCollectionToStoredIdentity(
   current: StoredIdentityCollection | undefined,
-  delta: import('./intent').CollectionDelta,
+  delta: CollectionDelta,
   seedRows: readonly unknown[],
   policy: Extract<OverlayPolicyNode, { kind: 'identity' }>,
 ): { stored?: StoredIdentityCollection; failure?: ResolveFailure } {
@@ -753,7 +753,7 @@ export function intentCollectionToStoredIdentity(
   }
   const homebrewAdditions = [...additionById.values()]
 
-  let removed = new Set(current?.removedIds ?? [])
+  const removed = new Set(current?.removedIds ?? [])
   for (const id of delta.removedIds ?? []) removed.add(id)
   for (const id of delta.restoreIds ?? []) removed.delete(id)
 

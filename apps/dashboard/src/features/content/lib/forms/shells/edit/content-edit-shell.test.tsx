@@ -9,6 +9,9 @@ import {
   type OverlayReadDiagnostics,
 } from '@rpg/contracts'
 
+import type * as ArmorClassAuthoringSessionLib from '../session/armor-class-authoring-session.lib'
+import type * as UseContentMutationsModule from '../../../list/use-content-mutations'
+
 import { ContentEditShell } from './content-edit-shell'
 
 const ORPHAN_COPY = 'Some stored seed overrides no longer match the current catalog seed.'
@@ -32,8 +35,7 @@ vi.mock('../session/armor-class-authoring-session', () => ({
 }))
 
 vi.mock('../session/armor-class-authoring-session.lib', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../session/armor-class-authoring-session.lib')>()
+  const actual = await importOriginal<typeof ArmorClassAuthoringSessionLib>()
   return {
     ...actual,
     useArmorClassAuthoringSession: () => ({
@@ -106,7 +108,7 @@ beforeEach(() => {
 })
 
 vi.mock('../../../list/use-content-mutations', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../list/use-content-mutations')>()
+  const actual = await importOriginal<typeof UseContentMutationsModule>()
   return {
     ...actual,
     useContentWriteMutation: vi.fn(() => ({ ...mutation, isPending: false })),

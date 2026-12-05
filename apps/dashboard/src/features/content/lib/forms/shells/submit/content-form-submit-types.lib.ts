@@ -1,5 +1,6 @@
 import type { ContentValidationIntent } from '@rpg/contracts'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
+import type { ZodType } from 'zod'
 import type { FormItem, MapFormError } from '@rpg/ui/form'
 
 import type { AnyContentFormDef, ContentFormCtx } from '../../registry/content-form-registry'
@@ -48,7 +49,7 @@ export type UseContentFormSubmitOptions<TValues extends FieldValues> = {
   mapError?: MapFormError
   invalidPresentation?: ContentFormInvalidPresentation
   prepareCommitValues?: (values: TValues) => TValues
-  writeSchema?: import('zod').ZodType<unknown>
+  writeSchema?: ZodType<unknown>
   prepareWrite?: (values: TValues, form: UseFormReturn<TValues>) => ContentPreparedWrite<unknown>
   persist: ContentFormPersistHandler<TValues>
   /** Share one producer session between publish and draft submit hooks on create. */

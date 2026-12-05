@@ -756,6 +756,7 @@ export function resolutionOccupantRequirementsFields(options: {
     return items
   }
   const requirementField = items[0]
+  if (!requirementField) return []
   return [
     {
       kind: 'group',

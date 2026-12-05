@@ -101,7 +101,7 @@ export function projectAbilityPreviewTrailing(
         {
           kind: 'ability',
           reference: { kind: 'ability', ability },
-          ...(typeof proficient === 'boolean' ? { proficient } : {}),
+          proficient: proficient ?? false,
         },
         { abilityScores: facts.abilityScores, proficiencyBonus: facts.proficiencyBonus },
       ),

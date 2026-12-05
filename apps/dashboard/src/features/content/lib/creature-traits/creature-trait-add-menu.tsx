@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- add-menu config helpers ship with the menu component */
 import { DEFAULT_RESOLUTION_TARGET, defaultCreatureTraitTemplateConfig } from '@rpg/contracts'
 
 export function creatureTraitTemplateRow(templateId: string, id: string): Record<string, unknown> {

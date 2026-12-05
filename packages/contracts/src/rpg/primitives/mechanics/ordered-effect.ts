@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { overlayOrderedList } from '../../content/lib/system-overlay/overlay-presets'
+import { overlayOrderedList } from '../overlay/overlay-presets'
 import { effectConditionSchema } from '../../vocab/effect-condition'
 import { effectEndSchema } from './effect-end'
 import { damageRollValueSchema } from './effect-value'

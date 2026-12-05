@@ -1,6 +1,6 @@
-import { z } from 'zod'
+import { type z } from 'zod'
 
-import { overlaySlugList } from '../content/lib/system-overlay/overlay-presets'
+import { overlaySlugList } from '../primitives/overlay/overlay-presets'
 
 import { addCustomRefinementIssue } from '../../lib/add-custom-refinement-issue'
 import { vocabEnumFromEntries, keysFromEntries } from './enum-schema'

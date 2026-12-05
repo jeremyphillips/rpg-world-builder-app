@@ -7,6 +7,7 @@ import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values
 
 import {
   monsterTraitFacingHost,
+  type MonsterTraitFacingValues,
   resolveMonsterTraitDraftFacing,
 } from './domains/trait/resolve-trait-facing'
 import { StructuredFacingHostPanel } from './structured-facing-host-panel'
@@ -121,7 +122,9 @@ describe('useMonsterTraitFacingHost', () => {
 
   it('updates monster save dc inputs when form values change', () => {
     const traitRow = { id: 'burst', definitionId: 'death-burst' as const }
-    let setValue: ReturnType<typeof useForm<MonsterFormValues>>['setValue'] | undefined
+    const formRef: { current: ReturnType<typeof useForm<MonsterFormValues>> | null } = {
+      current: null,
+    }
     function ReactiveWrapper({ children }: { children: React.ReactNode }) {
       const form = useForm<MonsterFormValues>({
         defaultValues: {
@@ -132,7 +135,7 @@ describe('useMonsterTraitFacingHost', () => {
           movement: [{ mode: 'walk', feet: 30 }],
         } as MonsterFormValues,
       })
-      setValue = form.setValue
+      formRef.current = form
       return <FormProvider {...form}>{children}</FormProvider>
     }
     const { result } = renderHook(
@@ -144,8 +147,8 @@ describe('useMonsterTraitFacingHost', () => {
     expect(result.current.monster.abilityScores?.dex).toBe(10)
     expect(result.current.monster.challengeRating).toBe('0')
     act(() => {
-      setValue?.('abilityScores.dex', 20)
-      setValue?.('challengeRating', '10')
+      formRef.current?.setValue('abilityScores.dex', 20)
+      formRef.current?.setValue('challengeRating', '10')
     })
     expect(result.current.monster).toMatchObject({
       abilityScores: expect.objectContaining({ dex: 20 }),
@@ -185,9 +188,9 @@ describe('useMonsterTraitFacingHost mounted preview', () => {
     const { container } = render(<Host />)
     const preview = () => screen.getByText('Preview').closest('.ui-panel')
 
-    const monsterSlice = {
+    const monsterSlice: MonsterTraitFacingValues = {
       name: 'Balor',
-      movement: [{ mode: 'walk' as const, feet: 30 as const }],
+      movement: [{ mode: 'walk', feet: 30 }],
       abilityScores: { dex: 10, con: 10, str: 10, int: 10, wis: 10, cha: 10 },
       challengeRating: '0',
     }
@@ -202,7 +205,10 @@ describe('useMonsterTraitFacingHost mounted preview', () => {
       abilityScores: expect.objectContaining({ dex: 10 }),
       proficiencyBonus: 2,
     })
-    expect(monsterTraitFacingHost({ monster: monsterSlice }).saveDcContext).toMatchObject({
+    const monsterHost = monsterTraitFacingHost({ monster: monsterSlice })
+    expect(monsterHost.host).toBe('monster')
+    if (monsterHost.host !== 'monster') return
+    expect(monsterHost.saveDcContext).toMatchObject({
       proficiencyBonus: 2,
     })
 
@@ -214,7 +220,7 @@ describe('useMonsterTraitFacingHost mounted preview', () => {
       formRef.current?.setValue('challengeRating', '10')
     })
 
-    const updatedMonsterSlice = {
+    const updatedMonsterSlice: MonsterTraitFacingValues = {
       ...monsterSlice,
       abilityScores: { dex: 20, con: 10, str: 10, int: 10, wis: 10, cha: 10 },
       challengeRating: '10',

@@ -6,13 +6,10 @@ import {
   CREATURE_ARMOR_CLASS_KIND_TERM,
   getArmorCategoryLabel,
   getArmorCategorySentenceForm,
-  getContentTypeSentenceForm,
   getCreatureArmorClassKindLabel,
   getTermLabelSingular,
   HIT_POINTS_TERM,
-  PASSIVE_PERCEPTION_TERM,
   PROFICIENCY_TERM,
-  RECHARGE_DIE_FACES,
   SAVING_THROW_TERM,
   type CreatureArmorSlot,
 } from '@rpg/contracts'

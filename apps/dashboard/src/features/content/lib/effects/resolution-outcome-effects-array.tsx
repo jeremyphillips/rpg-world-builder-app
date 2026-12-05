@@ -212,7 +212,7 @@ export function resolutionOutcomeEffectsArray(options: {
       ? [
           {
             ...applicationAmountField(references.amounts),
-            labelVisibility: 'srOnly',
+            labelVisibility: 'srOnly' as const,
             visibility: {
               dependsOn: ['kind'],
               visibleWhen: (values: Record<string, unknown>) => values.kind === 'effect-reference',

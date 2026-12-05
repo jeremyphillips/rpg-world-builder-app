@@ -9,17 +9,14 @@ import { Form } from '@rpg/ui/form'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
 import { QueryClientProvider } from '@tanstack/react-query'
-import { resolveMediaContentAvailability } from '@/features/media/lib/resolve-media-content-availability.lib'
-import type { MediaManagerProps } from '@/features/media/lib/media-manager.types'
+import { resolveMediaContentAvailability, type MediaManagerProps } from '@/features/media'
 import { makeTestQueryClient } from '@/test/render'
 
 import { CampaignAccessFormProvider } from '../../../campaign-access/campaign-access-form-context'
 import { makeContentFormCtx } from '../../../fixtures/content-form-ctx'
 import { speciesFormDef } from '../../../../species/lib/species-form-def'
-import {
-  buildContentMediaIdentityContext,
-  ContentFormHeader,
-} from './content-form-shell-layout.lib'
+import { buildContentMediaIdentityContext } from './content-form-media-identity.lib'
+import { ContentFormHeader } from './content-form-shell-layout.lib'
 
 const mediaManagerMock = vi.hoisted(() => ({
   props: undefined as MediaManagerProps | undefined,

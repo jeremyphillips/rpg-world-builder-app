@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
-import { z } from 'zod'
+import type { z } from 'zod'
 
 import {
   listRegisteredDefinitions,

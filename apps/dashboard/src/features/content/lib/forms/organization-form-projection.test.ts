@@ -7,7 +7,11 @@ import {
   vocabularyTermFieldCopy,
 } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
-import { flattenSelectFieldOptions } from '@rpg/ui/form'
+import { flattenSelectFieldOptions, resolveFormValueSyncApplyResult } from '@rpg/ui/form'
+
+function valueSyncPatch(result: Parameters<typeof resolveFormValueSyncApplyResult>[0] | undefined) {
+  return result ? resolveFormValueSyncApplyResult(result).patch : undefined
+}
 
 import { makeContentFormCtx } from '../fixtures/content-form-ctx'
 import { snapshotOrganizationMembershipTitlesFromPreset } from '@rpg/contracts'
@@ -424,10 +428,10 @@ describe('organization form projection', () => {
     ]
     const [sync] = buildOrganizationFormValueSyncs(undefined, classes as never)
     const thievesGuild = sync?.apply({ startingPointId: 'thieves_guild' }, ['startingPointId'])
-    expect(thievesGuild?.['members.classAffinityIds']).toEqual(['class-rogue'])
+    expect(valueSyncPatch(thievesGuild)?.['members.classAffinityIds']).toEqual(['class-rogue'])
 
     const mercenary = sync?.apply({ startingPointId: 'mercenary_company' }, ['startingPointId'])
-    expect(mercenary?.['members.classAffinityIds']).toEqual([
+    expect(valueSyncPatch(mercenary)?.['members.classAffinityIds']).toEqual([
       'class-fighter',
       'class-barbarian',
       'class-ranger',
@@ -437,10 +441,10 @@ describe('organization form projection', () => {
   it('updates startingPointId when switching familiar starting points', () => {
     const [sync] = buildOrganizationFormValueSyncs()
     const thievesGuild = sync?.apply({ startingPointId: 'thieves_guild' }, ['startingPointId'])
-    expect(thievesGuild?.startingPointId).toBe('thieves_guild')
+    expect(valueSyncPatch(thievesGuild)?.startingPointId).toBe('thieves_guild')
 
     const mercenary = sync?.apply({ startingPointId: 'mercenary_company' }, ['startingPointId'])
-    expect(mercenary?.startingPointId).toBe('mercenary_company')
+    expect(valueSyncPatch(mercenary)?.startingPointId).toBe('mercenary_company')
   })
 
   it('round-trips custom member class affinity ids through create input', () => {

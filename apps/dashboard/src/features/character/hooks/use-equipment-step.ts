@@ -37,7 +37,7 @@ import {
   type EquipmentPickerWorkflowMode,
 } from '../lib/equipment/equipment-step.lib'
 import { useEquipmentMagicItemWorkflow } from './use-equipment-magic-item-workflow'
-import type { EquipmentStepProps } from '../components/builder/steps/equipment/equipment-step.types'
+import type { EquipmentStepProps } from '@/features/character'
 import type { BuilderEquipmentStepAction } from '../session/builder-step-session-mutations.types'
 import { resolveEquipmentStepSurface } from '../lib/equipment/resolve-equipment-step-surface.lib'
 import { resolveEquipmentPickerCharacterPreviewContext } from '../components/equipment/picker/details/equipment-picker-character-preview.lib'

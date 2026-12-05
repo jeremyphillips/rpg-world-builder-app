@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { overlayAtomic } from '../../content/lib/system-overlay/annotate'
+import { overlayAtomic } from '../overlay/annotate'
 import { contentImageSchema } from './content-image'
 import { contentMediaRoleSourceSchema } from './content-media-source'
 import { imagePresentationSchema } from './image-presentation'

@@ -12,7 +12,7 @@ import {
   CharacterBuilderShell,
   useCampaignPcOnboardingBuildContext,
 } from '@/features/character'
-import type { CharacterBuilderSubmitInput } from '@/features/character/lib/builder/character-builder-finalize.lib'
+import type { CharacterBuilderSubmitInput } from '@/features/character'
 
 import { useCompleteCampaignOnboarding } from '@/features/campaign'
 

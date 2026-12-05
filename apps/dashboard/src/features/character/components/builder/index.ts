@@ -7,3 +7,4 @@ export {
   type CharacterBuilderHostProps,
   type CharacterBuilderShellProps,
 } from './shell/character-builder-shell'
+export type { EquipmentStepProps } from './steps/equipment/equipment-step.types'

@@ -12,7 +12,7 @@ import {
   type StandaloneBuildContext,
 } from '@rpg/contracts'
 
-import type { CharacterBuilderHostProps } from '../../components/builder/shell/character-builder-shell'
+import type { CharacterBuilderHostProps } from '@/features/character'
 import { resolveIndexedCampaignSpellcastingProgressionConfig } from '@rpg/catalog/spellcasting-progressions'
 import { getStandardStartingWealthRules } from '@rpg/catalog/starting-wealth'
 

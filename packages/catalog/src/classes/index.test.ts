@@ -34,7 +34,8 @@ import {
   type CharacterClass,
   type ProgressionTableColumn,
 } from '@rpg/contracts'
-import { loadSeedEquipment } from './body'
+import type { Equipment } from '@rpg/contracts'
+import { loadSeedEquipment } from '../equipment'
 import { resolveIndexedCampaignSpellcastingProgressionConfig } from '../spellcasting-progressions'
 
 const RULESET = 'srd-cc-5.2.1'
@@ -1064,7 +1065,9 @@ describe('SRD 5.2.1 class seed', () => {
       toolCategories: ['artisan', 'musical_instrument'],
     })
 
-    const equipment = new Map(loadSeedEquipment(RULESET).map((row) => [row.id, row]))
+    const equipment = new Map<string, Equipment>(
+      loadSeedEquipment(RULESET).map((row: Equipment) => [row.id, row]),
+    )
     const resolved = listToolsMatchingPool({
       pool: choice!.pool!,
       equipment,
@@ -1090,7 +1093,9 @@ describe('SRD 5.2.1 class seed', () => {
       toolCategories: ['musical_instrument'],
     })
 
-    const equipment = new Map(loadSeedEquipment(RULESET).map((row) => [row.id, row]))
+    const equipment = new Map<string, Equipment>(
+      loadSeedEquipment(RULESET).map((row: Equipment) => [row.id, row]),
+    )
     const resolved = listToolsMatchingPool({
       pool: choice!.pool!,
       equipment,

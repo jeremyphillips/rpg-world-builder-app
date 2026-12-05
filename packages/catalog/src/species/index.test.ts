@@ -8,6 +8,7 @@ import {
   resolveCreatureSenses,
   resolveCreatureTraitGrants,
   resolveTraitFacing,
+  resolvedDisplayNameName,
 } from '@rpg/contracts'
 import { listLanguageSeedOptions } from '../vocabulary'
 import { loadSeedSpecies, seedSpeciesSlugs } from './index'
@@ -138,7 +139,7 @@ describe('SRD 5.2.1 species seed', () => {
     const facing = resolveTraitFacing(darkvision, speciesTraitHost)
     expect(facing.status).toBe('ready')
     if (facing.status !== 'ready') return
-    expect(facing.document.identity.name).toBe('Darkvision')
+    expect(resolvedDisplayNameName(facing.document.identity)).toBe('Darkvision')
     expect(renderTraitFacingBlocksHtml(facing.document.blocks)).toBe(
       '<p>You have Darkvision with a range of 60 feet.</p>',
     )

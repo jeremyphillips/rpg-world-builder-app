@@ -4,6 +4,8 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import type * as UseSubclassesModule from '../hooks/use-subclasses'
+
 const subclassesListResult = vi.hoisted(() =>
   vi.fn((_campaignId?: string, _classId?: string) => ({
     data: undefined as unknown,
@@ -29,7 +31,7 @@ beforeAll(() => {
 })
 
 vi.mock('../hooks/use-subclasses', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../hooks/use-subclasses')>()
+  const actual = await importOriginal<typeof UseSubclassesModule>()
   return {
     ...actual,
     useSubclassesListResult: (campaignId?: string, classId?: string) =>

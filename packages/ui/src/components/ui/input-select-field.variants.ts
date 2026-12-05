@@ -1,8 +1,8 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import {
-  joinedPairGroupVariants,
-  joinedPairStartTextSegmentVariants,
+  type joinedPairGroupVariants,
+  type joinedPairStartTextSegmentVariants,
 } from './joined-pair-field.variants'
 
 /** Searchable unit trigger width policy — lives on the segment shell, not ValueSlot padding. */

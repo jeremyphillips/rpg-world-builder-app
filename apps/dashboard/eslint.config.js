@@ -1452,8 +1452,21 @@ const dashboardAuthApiContractsImportGuard = {
   },
 }
 
+// RTL integration harnesses capture submit/form handles during render; React Compiler
+// immutability/globals rules conflict with that established pattern in tests only.
+const dashboardReactCompilerTestHarnessGuard = {
+  files: ['**/*.{test,integration.test}.{ts,tsx}'],
+  rules: {
+    'react-hooks/immutability': 'off',
+    'react-hooks/globals': 'off',
+    'react-hooks/refs': 'off',
+    'react-hooks/static-components': 'off',
+  },
+}
+
 export default [
   ...react,
+  dashboardReactCompilerTestHarnessGuard,
   ...storybook.configs['flat/recommended'],
   buildingArchetypeAppQuarantine,
   dashboardSourceExcerptImportGuard,

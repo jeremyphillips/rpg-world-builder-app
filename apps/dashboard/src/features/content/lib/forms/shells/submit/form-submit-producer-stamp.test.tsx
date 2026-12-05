@@ -12,33 +12,39 @@ import {
 } from './content-form-persist-baseline-reset.lib'
 import {
   FormSubmitProducerBoundary,
-  type FormSubmitProducerBoundarySnapshot,
+  type FormSubmitStampWatchRefs,
 } from './form-submit-producer-boundary.client'
 import { createEmptyFormValidationProducerSession } from '@rpg/ui/form'
 
 function StampHarness({
-  boundaryRef,
+  boundaryProps,
 }: {
-  boundaryRef: React.RefObject<FormSubmitProducerBoundarySnapshot>
+  boundaryProps: React.ComponentProps<typeof FormSubmitProducerBoundary>
 }) {
   const form = useForm({ defaultValues: { name: 'A', level: 2 } })
 
   return (
     <FormProvider {...form}>
-      <FormSubmitProducerBoundary boundaryRef={boundaryRef}>
-        <HarnessControls refs={boundaryRef.current.stampWatchRefs} />
+      <FormSubmitProducerBoundary {...boundaryProps}>
+        <HarnessControls refsRef={boundaryProps.stampWatchRefsRef} />
       </FormSubmitProducerBoundary>
     </FormProvider>
   )
 }
 
-function HarnessControls({ refs }: { refs: FormSubmitProducerBoundarySnapshot['stampWatchRefs'] }) {
+function HarnessControls({
+  refsRef,
+}: {
+  refsRef: React.RefObject<FormSubmitStampWatchRefs | null>
+}) {
   const form = useFormContext<{ name: string; level: number }>()
 
   return (
     <button
       type="button"
       onClick={() => {
+        const refs = refsRef.current
+        if (!refs) return
         refs.persistingRef.current += 1
         refs.persistValuesSnapshotRef.current = JSON.stringify(form.getValues())
         refs.persistSupersededRef.current = false
@@ -59,29 +65,32 @@ describe('form submit producer stamp watch', () => {
     const persistingRef = { current: 0 }
     const persistSupersededRef = { current: false }
     const persistValuesSnapshotRef = { current: null as string | null }
-    const boundaryRef = {
+    const stampWatchRefsRef: React.RefObject<FormSubmitStampWatchRefs> = {
       current: {
-        mountProducerChrome: true,
-        producerSession: createEmptyFormValidationProducerSession(),
-        snapshotStamp: 0,
-        replaceSlot: () => undefined,
-        interactiveResolverFields: [],
-        stampWatchRefs: {
-          stampRef,
-          stampWatchLeasesRef: { current: 0 },
-          stampWatchCleanupRef: { current: null },
-          persistingRef,
-          persistValuesSnapshotRef,
-          persistSupersededRef,
-          uiRef: { current: null },
-          setSnapshotStamp: (stamp: number) => {
-            boundaryRef.current.snapshotStamp = stamp
-          },
-        },
+        stampRef,
+        stampWatchLeasesRef: { current: 0 },
+        stampWatchCleanupRef: { current: null },
+        persistingRef,
+        persistValuesSnapshotRef,
+        persistSupersededRef,
+        uiRef: { current: null },
+        setSnapshotStamp: () => undefined,
       },
-    } as React.RefObject<FormSubmitProducerBoundarySnapshot>
+    }
 
-    const { getByRole } = render(<StampHarness boundaryRef={boundaryRef} />)
+    const { getByRole } = render(
+      <StampHarness
+        boundaryProps={{
+          mountProducerChrome: true,
+          producerSession: createEmptyFormValidationProducerSession(),
+          snapshotStamp: 0,
+          replaceSlot: () => undefined,
+          interactiveResolverFields: [],
+          stampWatchRefsRef,
+          children: null,
+        }}
+      />,
+    )
 
     act(() => {
       getByRole('button', { name: 'Simulate persist reset' }).click()

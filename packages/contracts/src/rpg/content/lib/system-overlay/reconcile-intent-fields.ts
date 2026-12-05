@@ -102,7 +102,8 @@ export function applyIntentSetFields(
 }
 
 export function applyIntentRestoreFields(draft: OverlayDraft, intent: ObjectDelta): OverlayDraft {
-  let { overlay, set } = draft
+  let { overlay } = draft
+  const { set } = draft
   for (const key of intent.restore ?? []) {
     delete set[key]
     const collections = { ...(overlay.collections ?? {}) }
@@ -125,7 +126,8 @@ export function applyIntentClearFields(
 ): { draft: OverlayDraft; failure?: ResolveFailure } {
   const activePolicy = overlayPolicyForRow(seed, policy) ?? policy
   if (activePolicy.kind !== 'deep') return { draft }
-  let { overlay, set } = draft
+  let { overlay } = draft
+  const { set } = draft
   for (const key of intent.clear ?? []) {
     const node = activePolicy.fields[key]
     if (node?.presence === 'required') {

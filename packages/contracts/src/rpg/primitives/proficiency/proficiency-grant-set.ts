@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { overlaySlugList } from '../../content/lib/system-overlay/overlay-presets'
+import { overlaySlugList } from '../overlay/overlay-presets'
 import { languageCategorySchema, languageIdSchema } from '../../vocab/language'
 
 // ---------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { type z } from 'zod'
 
 type ZodLike = {
   def: {
@@ -68,7 +68,7 @@ export function parsePublishConfigForRegistration<T extends z.ZodType>(
     return parsed
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(`${context}: ${detail}`)
+    throw new Error(`${context}: ${detail}`, { cause: error })
   }
 }
 
