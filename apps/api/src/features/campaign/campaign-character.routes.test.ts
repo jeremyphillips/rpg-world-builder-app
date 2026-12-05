@@ -816,7 +816,9 @@ describe('GET /api/characters/:characterId/routing-context', () => {
   })
 
   it('returns 404 for a former member even when participation remains open', async () => {
-    const owner = await registerOwner('routing-context-former-owner@example.com')
+    const owner = await registerOwner(
+      `routing-context-former-owner-${crypto.randomUUID()}@example.com`,
+    )
     const campaignId = await createTestCampaign(
       owner.agent,
       owner.csrfToken,

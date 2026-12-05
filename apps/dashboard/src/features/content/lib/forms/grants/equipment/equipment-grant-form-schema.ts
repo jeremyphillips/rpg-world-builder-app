@@ -6,10 +6,13 @@ import {
   equipmentKindSchema,
   fieldValidationMessages,
   gearKindSchema,
+  getContentTypeTerm,
   spellcastingGearKindSchema,
   toolCategorySchema,
   weaponCategorySchema,
 } from '@rpg/contracts'
+
+const equipmentContentTypeLabel = getContentTypeTerm('equipment').label
 
 /** Sentinel for “any category” in single-select pool category fields (Radix Select rejects `''`). */
 export const EQUIPMENT_POOL_CATEGORY_ANY = '__any__' as const
@@ -63,7 +66,7 @@ export const grantedEquipmentItemFormSchema = z
     if (row.grantTargetSource === 'equipment' && !row.equipmentSlug?.trim()) {
       addCustomRefinementIssue(
         ctx,
-        fieldValidationMessages.requiredSelect({ label: 'Equipment' }),
+        fieldValidationMessages.requiredSelect({ label: equipmentContentTypeLabel }),
         ['equipmentSlug'],
       )
     }

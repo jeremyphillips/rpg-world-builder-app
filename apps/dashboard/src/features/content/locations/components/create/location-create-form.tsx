@@ -552,7 +552,7 @@ function LocationGenericCreateForm(props: LocationCreateFormBodyProps) {
         operation: 'create',
         rulesetId: locationCtx.rulesetId,
       }),
-    persist: async (wireInput, form) => {
+    persist: async (wireInput, _form) => {
       if (fixedCreate.authoringType === 'building') {
         throw new Error('Building create must use the composition coordinator.')
       }
@@ -637,7 +637,7 @@ function LocationSettlementCreateForm(
         operation: 'create',
         rulesetId: locationCtx.rulesetId,
       }),
-    persist: async (wireInput, form) => {
+    persist: async (wireInput, _form) => {
       const compositionValidation = validateSettlementCreateComposition(
         settlementComposition.composition,
       )

@@ -37,7 +37,7 @@ describe('damageFieldGroup', () => {
     )
 
     const damage = screen.getByRole('group', { name: 'Damage' })
-    expect(damage).toHaveClass('mb-0')
+    expect(damage).toHaveClass('m-0')
     expect(damage).not.toHaveClass('mb-8')
     expect(damage.querySelector('legend')).toHaveClass('sr-only')
     expect(screen.getByLabelText('Number of dice')).toBeInTheDocument()

@@ -28,7 +28,7 @@ describe('SpeciesPersonalNameComponentsField', () => {
 
     expect(screen.queryByText('Family name')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /add personal name components/i }))
+    await user.click(screen.getByRole('button', { name: /add name components/i }))
 
     expect(screen.getByText('Family name')).toBeInTheDocument()
   })

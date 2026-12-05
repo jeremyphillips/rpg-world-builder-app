@@ -106,7 +106,7 @@ function OrganizationCreateModalForm({
         operation: 'create',
         rulesetId: ctx.rulesetId,
       }),
-    persist: async (wireInput, form) => {
+    persist: async (wireInput, _form) => {
       const { entity: created, deferredAccessFailed } = await createWithDeferredCampaignAccess({
         campaignId,
         routeKey: organizationFormDef.routeKey,

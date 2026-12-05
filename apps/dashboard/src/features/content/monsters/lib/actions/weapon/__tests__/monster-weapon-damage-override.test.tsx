@@ -59,6 +59,7 @@ const club = makeEquipment({
   name: 'Club',
   damageType: 'bludgeoning',
 })
+Reflect.deleteProperty(club, 'damage')
 
 const ctx = {
   equipmentCatalogStatus: 'ready',

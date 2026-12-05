@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useState } from 'react'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -20,10 +21,33 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 })
 
+beforeAll(() => {
+  if (!HTMLElement.prototype.hasPointerCapture) {
+    HTMLElement.prototype.hasPointerCapture = () => false
+    HTMLElement.prototype.setPointerCapture = () => {}
+    HTMLElement.prototype.releasePointerCapture = () => {}
+  }
+  if (!HTMLElement.prototype.scrollIntoView) {
+    HTMLElement.prototype.scrollIntoView = () => {}
+  }
+})
+
 function renderDialog() {
+  function ControlledDialog() {
+    const [open, setOpen] = useState(true)
+    return (
+      <InviteMemberDialog
+        campaignId="camp_1"
+        open={open}
+        onOpenChange={setOpen}
+        showTrigger={false}
+      />
+    )
+  }
+
   return render(
     <QueryClientProvider client={queryClient}>
-      <InviteMemberDialog campaignId="camp_1" />
+      <ControlledDialog />
     </QueryClientProvider>,
   )
 }
@@ -48,7 +72,6 @@ describe('InviteMemberDialog', () => {
     mutateAsync.mockResolvedValueOnce({ invite: { deliveryStatus: 'sent' } })
     renderDialog()
 
-    await user.click(screen.getByRole('button', { name: 'Invite member' }))
     await user.type(screen.getByLabelText('Email address'), 'player@example.com')
     await user.click(screen.getByRole('button', { name: 'Send invitation' }))
 
@@ -65,7 +88,6 @@ describe('InviteMemberDialog', () => {
     mutateAsync.mockResolvedValueOnce({ invite: { deliveryStatus: 'failed' } })
     renderDialog()
 
-    await user.click(screen.getByRole('button', { name: 'Invite member' }))
     await user.type(screen.getByLabelText('Email address'), 'player@example.com')
     await user.click(screen.getByRole('button', { name: 'Send invitation' }))
 

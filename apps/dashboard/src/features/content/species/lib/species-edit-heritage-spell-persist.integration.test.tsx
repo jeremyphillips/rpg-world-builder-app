@@ -71,8 +71,8 @@ beforeAll(() => {
 function loadTieflingEdit() {
   const entity = {
     ...TIEFLING,
-    catalogLayer: 'system' as const,
-    status: 'published' as const,
+    catalogLayer: 'homebrew' as const,
+    status: 'draft' as const,
     overlayRevision: 0,
     campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
   }
@@ -160,16 +160,7 @@ function renderTieflingEditPersistHarness() {
           validationPresentation="progressive"
           publishPresentationEnabled
           producerBoundary={ProducerBoundary}
-          footer={(form) => (
-            <button
-              type="button"
-              onClick={() => {
-                void onSubmit(form.getValues(), form).catch(() => undefined)
-              }}
-            >
-              Save changes
-            </button>
-          )}
+          footer={<button type="submit">Save changes</button>}
         />
       </FormUiProvider>
     )

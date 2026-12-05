@@ -4,7 +4,7 @@
  * Production-entry: spell TabbedForm + useContentFormSubmit → persist + structured ApiError.
  */
 import { useMemo, useState } from 'react'
-import { ApiError, type Spell, reincarnateSpeciesTableFixture } from '@rpg/contracts'
+import { ApiError, reincarnateSpeciesTableFixture } from '@rpg/contracts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

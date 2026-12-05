@@ -14,7 +14,6 @@ import { CONTENT_FORM_TAB_SEARCH_PARAM } from '../../lib/forms/shells/layout/con
 describe('classes overview subclass overlay warning', () => {
   it('links to the subclasses tab with count copy', () => {
     const campaignId = 'camp-1'
-    const classId = 'class-fighter'
     const row: ClassListItem = {
       ...getClassBySlug('srd-cc-5.2.1', 'fighter')!,
       subclasses: [],
@@ -38,7 +37,7 @@ describe('classes overview subclass overlay warning', () => {
     render(<MemoryRouter>{cell}</MemoryRouter>)
 
     const link = screen.getByRole('link', { name: /2 unresolved subclass overlays — manage/i })
-    expect(link.getAttribute('href')).toBe(classEditSubclassesHref(campaignId, classId))
+    expect(link.getAttribute('href')).toBe(classEditSubclassesHref(campaignId, row.id))
     expect(link.getAttribute('href')).toContain(
       `${CONTENT_FORM_TAB_SEARCH_PARAM}=${CLASS_EDIT_SUBCLASSES_TAB}`,
     )

@@ -17,10 +17,6 @@ import {
   defaultApplicationAmountForOutcome,
   getResolutionEffectCompleteness,
 } from './resolution-effect-validity.lib'
-import {
-  OUTCOME_APPLICATION_MENU_GROUPS,
-  RESOLUTION_SECTION_LABELS,
-} from './resolution-form-label-maps'
 import { readOutcomeApplications } from './resolution-outcome-applications.lib'
 import type { ResolutionEffectFormItem, ResolutionOutcomeFormItem } from './resolution-form-schema'
 

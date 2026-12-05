@@ -9,6 +9,7 @@ import {
 import {
   isContainer,
   resolveColumnsCollapseSequence,
+  resolveFieldConfigBoundNames,
   resolveFieldConfigPrimaryName,
   type ArrayConfig,
   type DependentConfig,
@@ -131,12 +132,7 @@ function collectFieldNames(fields: FormItem[]): string[] {
   const names: string[] = []
   walkFormItems(fields, (field) => {
     if (!('kind' in field)) {
-      if (field.type === 'joinedPair') {
-        names.push(field.start.name)
-        names.push(field.end.name)
-        return
-      }
-      names.push(resolveFieldConfigPrimaryName(field))
+      names.push(...resolveFieldConfigBoundNames(field))
       return
     }
     if (field.kind === 'display') {

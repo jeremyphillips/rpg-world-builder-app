@@ -4,7 +4,7 @@
  * Mounted class TabbedForm + real ClassSubclassesTab / SubclassDetailEditor:
  * subclass-session validation stays isolated from parent producer, tab badges, and Review.
  */
-import { DEFAULT_CONTENT_CAMPAIGN_ACCESS, type CharacterClass } from '@rpg/contracts'
+import { type CharacterClass } from '@rpg/contracts'
 import { getClassBySlug } from '@rpg/catalog/classes'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -127,7 +127,6 @@ function systemFighterEntity(): CharacterClass {
     ...catalog!,
     catalogLayer: 'system',
     status: 'published',
-    campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
     overlayRevision: 0,
   })
 }

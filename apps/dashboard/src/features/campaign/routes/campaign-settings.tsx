@@ -114,6 +114,7 @@ export function CampaignSettings() {
   } else {
     body = (
       <TabbedForm<CampaignSettingsValues>
+        id={`campaign-settings-${campaign.id}`}
         key={campaign.id}
         uiStateKey={campaign.id}
         schema={campaignSettingsSchema}
@@ -122,7 +123,6 @@ export function CampaignSettings() {
         onSubmit={onSubmit}
         formError={formError}
         documentScroll
-        publishPresentationEnabled
         producerBoundary={ProducerBoundary}
         footer={(form) => (
           <>

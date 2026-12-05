@@ -229,6 +229,8 @@ export function useContentFormSubmit<TValues extends FieldValues>(
     interactiveResolverFields,
     stampWatchRefsRef: stampWatchRefs,
   })
+  // Keep stable ProducerBoundary identity while refreshing props each render.
+  // eslint-disable-next-line react-hooks/refs -- intentional render-time ref sync
   producerBoundaryPropsRef.current = {
     mountProducerChrome,
     producerSession,

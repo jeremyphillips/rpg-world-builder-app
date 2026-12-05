@@ -25,14 +25,14 @@ import { ContentEditShell } from './content-edit-shell'
 const { RULESET_ID } = vi.hoisted(() => ({ RULESET_ID: 'srd-cc-5.2.1' as const }))
 
 const prepareWriteMock = vi.hoisted(() =>
-  vi.fn(() => ({
+  vi.fn((..._args: unknown[]) => ({
     payload: { name: 'Swarm of Insectsx' },
     provenance: {},
   })),
 )
 
 vi.mock('../submit/pipeline/prepare-serialized-content-form-write.lib', () => ({
-  prepareSerializedContentFormWrite: (input: unknown) => prepareWriteMock(input),
+  prepareSerializedContentFormWrite: (...args: unknown[]) => prepareWriteMock(...args),
 }))
 
 beforeAll(() => {

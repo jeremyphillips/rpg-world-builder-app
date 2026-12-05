@@ -7,6 +7,8 @@ import { renderWithDataRouter } from '@/lib/test-router'
 import { makeCampaignListItem } from '@/test/fixtures/campaigns'
 import { makeTestQueryClient } from '@/test/render'
 
+const updateCampaignMutateAsync = vi.hoisted(() => vi.fn())
+
 vi.mock('../api/campaign-client', () => ({
   listCampaigns: vi.fn(),
   updateCampaign: vi.fn(),
@@ -14,6 +16,21 @@ vi.mock('../api/campaign-client', () => ({
 
 vi.mock('@/features/content/locations/hooks/use-locations', () => ({
   useLocations: vi.fn(() => ({ data: [] })),
+}))
+
+vi.mock('@/lib/notify', () => ({
+  notifySaveSuccess: vi.fn(),
+}))
+
+vi.mock('@/lib/form-unsaved-changes-guard', () => ({
+  FormUnsavedChangesGuard: () => null,
+}))
+
+vi.mock('../hooks/use-update-campaign', () => ({
+  useUpdateCampaign: () => ({
+    mutateAsync: updateCampaignMutateAsync,
+    isPending: false,
+  }),
 }))
 
 import {
@@ -58,7 +75,9 @@ describe('CampaignSettings', () => {
   beforeEach(() => {
     listCampaigns.mockReset()
     updateCampaign.mockReset()
+    updateCampaignMutateAsync.mockReset()
     listCampaigns.mockResolvedValue([campaign])
+    updateCampaignMutateAsync.mockResolvedValue(campaign)
     vi.spyOn(apiClient, 'uploadFile').mockResolvedValue('banner.webp')
   })
 
@@ -108,14 +127,13 @@ describe('CampaignSettings', () => {
 
   it('calls updateCampaign with identity and flavor on submit', async () => {
     const user = userEvent.setup()
-    updateCampaign.mockResolvedValue(campaign)
     renderSettings()
 
     await screen.findByDisplayValue('Sunless Citadel')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    await waitFor(() => expect(updateCampaign).toHaveBeenCalledTimes(1))
-    expect(updateCampaign.mock.lastCall?.[1]).toEqual({
+    await waitFor(() => expect(updateCampaignMutateAsync).toHaveBeenCalledTimes(1))
+    expect(updateCampaignMutateAsync.mock.lastCall?.[0]).toEqual({
       name: 'Sunless Citadel',
       description: 'A dungeon delve.',
       media: { revision: 0, images: [], roles: {} },

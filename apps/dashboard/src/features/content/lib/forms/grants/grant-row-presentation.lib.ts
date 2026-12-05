@@ -57,7 +57,9 @@ import type {
 
 export type GrantRowValues = Record<string, unknown>
 
-export type { GrantSpellReferencePresentation } from './grant-spell-reference-presentation.lib'
+import type { GrantSpellReferencePresentation } from './grant-spell-reference-presentation.lib'
+
+export type { GrantSpellReferencePresentation }
 export {
   buildGrantSpellReferencePresentation,
   buildGrantSpellReferencePresentationFromAuthoring,

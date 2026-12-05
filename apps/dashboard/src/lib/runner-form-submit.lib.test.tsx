@@ -5,7 +5,19 @@ import { z } from 'zod'
 import { renderHook, act } from '@testing-library/react'
 import { useForm } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
-import type { FormItem } from '@rpg/ui/form'
+import { collectTabbedFormResolverItems, type FormItem, type TabbedFormTab } from '@rpg/ui/form'
+
+import { makeCampaign } from '@/test/fixtures/campaigns'
+import {
+  flavorFields,
+  settingsIdentityFields,
+} from '@/features/campaign/lib/settings/campaign-profile-form-fields'
+import { buildWorldSettingsFields } from '@/features/campaign/lib/settings/world-settings-form-fields'
+import {
+  campaignSettingsSchema,
+  mapCampaignToSettingsValues,
+  type CampaignSettingsValues,
+} from '@/features/campaign/lib/settings/campaign-settings-form-values'
 
 import { useRunnerFormSubmit } from './runner-form-submit.lib'
 
@@ -34,5 +46,40 @@ describe('useRunnerFormSubmit', () => {
 
     expect(persist).not.toHaveBeenCalled()
     expect(form.getFieldState('name').error?.message).toBe('Name is required.')
+  })
+
+  it('calls persist for valid campaign settings values', async () => {
+    const persist = vi.fn()
+    const campaign = makeCampaign({
+      identity: { name: 'Sunless Citadel', description: 'A dungeon delve.' },
+      configuration: { flavor: { playStyle: ['dungeon_crawl'], mood: ['heroic'] } },
+    })
+    const tabs: TabbedFormTab[] = [
+      { id: 'identity', label: 'Identity', fields: settingsIdentityFields },
+      { id: 'flavor', label: 'Flavor', fields: flavorFields },
+      { id: 'world', label: 'World', fields: buildWorldSettingsFields([]) },
+    ]
+    const resolverFields = collectTabbedFormResolverItems(tabs)
+    const defaults = mapCampaignToSettingsValues(campaign)
+
+    const { result } = renderHook(() =>
+      useRunnerFormSubmit<CampaignSettingsValues>({
+        schema: campaignSettingsSchema,
+        resolverFields,
+        formId: 'campaign-settings-test',
+        fallbackMessage: 'Could not save.',
+        persist,
+        mountProducerChrome: false,
+      }),
+    )
+
+    const form = renderHook(() => useForm<CampaignSettingsValues>({ defaultValues: defaults }))
+      .result.current
+
+    await act(async () => {
+      await result.current.onSubmit(defaults, form)
+    })
+
+    expect(persist).toHaveBeenCalledTimes(1)
   })
 })

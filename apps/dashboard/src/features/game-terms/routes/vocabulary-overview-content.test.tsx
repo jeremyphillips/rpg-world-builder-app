@@ -3,9 +3,18 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ResolvedVocabularyOptionSet } from '@rpg/contracts'
 
-vi.mock('@/features/campaign', () => ({
-  useCanManageCampaign: vi.fn(),
-}))
+vi.mock('@/features/campaign', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/campaign')>()
+  return {
+    ...actual,
+    useCanManageCampaign: vi.fn(),
+    useCampaigns: vi.fn(() => ({
+      data: [],
+      isPending: false,
+      isError: false,
+    })),
+  }
+})
 
 import { useCanManageCampaign } from '@/features/campaign'
 

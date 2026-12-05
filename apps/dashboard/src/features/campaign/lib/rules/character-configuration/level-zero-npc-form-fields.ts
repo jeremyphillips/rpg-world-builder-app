@@ -8,12 +8,14 @@ import {
   formatHitDie,
   getNpcWealthTierEntry,
   getNpcWealthTierLabel,
-  hitDieSchema,
-  levelZeroProficiencyBonusSchema,
   type NpcWealthTierId,
   getSpeciesTraitSectionLabel,
+  type hitDieSchema,
+  type levelZeroProficiencyBonusSchema,
 } from '@rpg/contracts'
+import type { z } from 'zod'
 import { toOptions, type FieldOption, type FormItem } from '@rpg/ui/form'
+import type { LevelZeroNpcsFormSchemaValues } from './level-zero-npc-form-schema'
 
 import {
   wealthGrantMoneyField,
@@ -78,15 +80,14 @@ const PROFICIENCY_BONUS_OPTIONS: FieldOption[] = [
   { value: '2', label: '+2' },
 ]
 
-export type LevelZeroNpcsFormValues =
-  import('./level-zero-npc-form-schema').LevelZeroNpcsFormSchemaValues & {
-    levelZeroBaseHitDie: z.infer<typeof hitDieSchema>
-    levelZeroProficiencyBonus: z.infer<typeof levelZeroProficiencyBonusSchema>
-    levelZeroWealthTierPoor?: WealthGrantMoneyForm
-    levelZeroWealthTierModest?: WealthGrantMoneyForm
-    levelZeroWealthTierComfortable?: WealthGrantMoneyForm
-    levelZeroWealthTierWealthy?: WealthGrantMoneyForm
-  }
+export type LevelZeroNpcsFormValues = LevelZeroNpcsFormSchemaValues & {
+  levelZeroBaseHitDie: z.infer<typeof hitDieSchema>
+  levelZeroProficiencyBonus: z.infer<typeof levelZeroProficiencyBonusSchema>
+  levelZeroWealthTierPoor?: WealthGrantMoneyForm
+  levelZeroWealthTierModest?: WealthGrantMoneyForm
+  levelZeroWealthTierComfortable?: WealthGrantMoneyForm
+  levelZeroWealthTierWealthy?: WealthGrantMoneyForm
+}
 
 export type LevelZeroNpcsFieldOptions = {
   languageOptions: FieldOption[]

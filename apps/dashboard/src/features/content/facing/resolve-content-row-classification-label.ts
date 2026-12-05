@@ -8,7 +8,6 @@ import {
   isPrimarySpellcastingAction,
   monsterActionKindSchema,
   readRegisteredIdentity,
-  resolveTraitDisplayName,
   type ClassFeatureKind,
   type ContentTraitKind,
 } from '@rpg/contracts'
@@ -92,16 +91,6 @@ function resolveSpeciesTraitClassificationLabel(row: unknown): string | undefine
       },
     )
     if (registered.source === 'unresolved-definition') return undefined
-    const identity = resolveTraitDisplayName({
-      kind: 'template',
-      id: typeof row.id === 'string' ? row.id : 'row',
-      templateId: row.templateId,
-      familyId: typeof row.familyId === 'string' ? row.familyId : undefined,
-      recognizedPresetId:
-        typeof row.recognizedPresetId === 'string' ? row.recognizedPresetId : undefined,
-      config: 'config' in row ? row.config : undefined,
-      nameOverride: typeof row.nameOverride === 'string' ? row.nameOverride : undefined,
-    })
     const label = registered.defaultLabel.trim()
     return label || undefined
   }
@@ -155,21 +144,27 @@ function resolveMonsterActionClassificationLabel(
     return getMonsterActionKindLabel('natural-weapon')
   }
 
+  const familyId = 'familyId' in row && typeof row.familyId === 'string' ? row.familyId : undefined
+  const recognizedPresetId =
+    'recognizedPresetId' in row && typeof row.recognizedPresetId === 'string'
+      ? row.recognizedPresetId
+      : undefined
+
   const registered = readRegisteredIdentity(
     { namespace: 'monster-action', definitionId: kind },
     {
-      familyId: row.familyId,
-      recognizedPresetId: row.familyId ? undefined : row.recognizedPresetId,
+      familyId,
+      recognizedPresetId: familyId ? undefined : recognizedPresetId,
     },
   )
   if (registered.source === 'unresolved-definition') return undefined
 
-  if (row.familyId) {
+  if (familyId) {
     if (registered.source === 'unresolved-family') return undefined
     return registered.defaultLabel
   }
 
-  if (row.recognizedPresetId) {
+  if (recognizedPresetId) {
     return getMonsterActionKindLabel(kind)
   }
 

@@ -98,6 +98,7 @@ export function InviteMemberDialog({
             <Modal.Body>
               {open ? (
                 <Form<InviteMemberValues>
+                  id={`invite-member-${campaignId}`}
                   schema={inviteMemberSchema}
                   fields={inviteMemberFields}
                   defaultValues={inviteMemberDefaultValues}

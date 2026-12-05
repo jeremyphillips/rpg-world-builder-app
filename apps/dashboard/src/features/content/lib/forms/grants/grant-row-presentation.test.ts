@@ -4,7 +4,7 @@ import {
   EQUIPMENT_REFERENCE_DISPLAY_MESSAGES,
   SPELL_REFERENCE_DISPLAY_MESSAGES,
 } from '@rpg/contracts'
-import type { Equipment, Spell } from '@rpg/contracts'
+import type { Equipment } from '@rpg/contracts'
 
 import { makeEquipment, makeSpell } from '@/test/fixtures/factories'
 
@@ -27,7 +27,9 @@ import {
   type GrantRowPresentation,
 } from './grant-row-presentation.lib'
 
-function spellCatalog(entries: Array<{ id: string; name: string; status?: string }>) {
+function spellCatalog(
+  entries: Array<{ id: string; name: string; status?: 'draft' | 'published' }>,
+) {
   return new Map(
     entries.map(
       (entry) =>
@@ -51,7 +53,12 @@ const seedSenses = buildSeedSenseVocabulary()
 const testEquipmentScope = { rulesetId: 'srd-cc-5.2.1', campaignId: 'campaign-1' }
 
 function equipmentCatalog(
-  entries: Array<{ id: string; slug: string; name: string; status?: string }>,
+  entries: Array<{
+    id: string
+    slug: string
+    name: string
+    status?: 'draft' | 'published'
+  }>,
 ): ReadonlyMap<string, Equipment> {
   return new Map(
     entries.map(
@@ -62,7 +69,7 @@ function equipmentCatalog(
             id: entry.id,
             slug: entry.slug,
             name: entry.name,
-            rulesetId: testEquipmentScope.rulesetId,
+            rulesetId: 'srd-cc-5.2.1' as const,
             catalogLayer: 'system',
             campaignId: null,
             status: entry.status ?? 'published',

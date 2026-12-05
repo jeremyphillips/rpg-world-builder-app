@@ -4,7 +4,7 @@
  * Production entry for class embedded features: real `classFormDef` tabs,
  * `useContentFormSubmit`, and producer session — not the isolated ClassFeaturesTab harness.
  */
-import { DEFAULT_CONTENT_CAMPAIGN_ACCESS, type CharacterClass } from '@rpg/contracts'
+import { type CharacterClass } from '@rpg/contracts'
 import { getClassBySlug } from '@rpg/catalog/classes'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -64,7 +64,6 @@ function systemFighterEntity(): CharacterClass {
     ...catalog!,
     catalogLayer: 'system',
     status: 'published',
-    campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
     overlayRevision: 0,
   })
 }

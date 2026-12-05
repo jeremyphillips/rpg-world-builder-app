@@ -1,15 +1,18 @@
 import { createElement } from 'react'
 import { getResolutionOutcomeAuthoringLabel } from '@rpg/contracts'
 import { Heading, Panel } from '@rpg/ui'
-import { FormItems, type FormItem } from '@rpg/ui/form'
+import { FormItems, type FormItem, type GroupConfig } from '@rpg/ui/form'
 
 import { outcomeBranchBodyFields } from '../../lib/form/resolution-outcome-form-fields'
 import { RESOLUTION_FIELD_NAME } from '../../lib/form/resolution-form-values'
 import { SpellOutcomeApplicationStatus } from './spell-outcome-application-status'
 
 function outcomeBranchBodyFormItems(outcomeIndex: number): FormItem[] {
-  const [bodyGroup] = outcomeBranchBodyFields(outcomeIndex, true)
-  if (bodyGroup?.kind !== 'group') return outcomeBranchBodyFields(outcomeIndex, true)
+  const fields = outcomeBranchBodyFields(outcomeIndex, true)
+  const bodyGroup = fields.find(
+    (field): field is GroupConfig => 'kind' in field && field.kind === 'group',
+  )
+  if (!bodyGroup) return fields
 
   return [
     {

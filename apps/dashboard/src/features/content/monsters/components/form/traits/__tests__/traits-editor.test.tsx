@@ -679,7 +679,7 @@ describe('form value lifecycle (reproduce-mounted)', () => {
         relationships: ['grappling'],
         damageTypeId: 'fire',
         damageRoll: { dice: { count: 2 } },
-      },
+      } as (typeof values.traits)[number],
     ]
     const facing = resolveMonsterTraitDraftFacing({
       row: prepareMonsterTraitDraftRow(values.traits[0]) as Record<string, unknown>,

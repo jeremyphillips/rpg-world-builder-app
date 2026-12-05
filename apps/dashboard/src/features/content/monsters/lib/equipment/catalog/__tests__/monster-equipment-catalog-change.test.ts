@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Equipment } from '@rpg/contracts'
 
 import { makeEquipment } from '@/test/fixtures/factories'
 

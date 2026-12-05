@@ -25,7 +25,7 @@ import {
   makeSettlementLocationCreateIntent,
 } from '@/test/fixtures/factories/additional/location-create-intent'
 import { makeTestQueryClient } from '@/test/render'
-import { STORY_CAMPAIGN_ID } from '../../../lib/fixtures/constants'
+import { STORY_CAMPAIGN_ID, STORY_RULESET_ID } from '../../../lib/fixtures/constants'
 import { HARBORFORD } from '../../fixtures'
 import {
   BUILDING_ORGANIZATIONS_ADD_FIRST_LABEL,
@@ -155,6 +155,7 @@ vi.mock('../../../lib/forms/shells/layout/content-form-shell-layout', () => ({
   ContentFormOptionsGate: ({ children }: { children: (ctx: object) => ReactNode }) =>
     children({
       campaignId: STORY_CAMPAIGN_ID,
+      rulesetId: STORY_RULESET_ID,
       campaignRules: {},
       options: {
         locations: buildContentPurposeSelectors([]),
@@ -1315,6 +1316,10 @@ describe('LocationCreateModal', () => {
     })
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    const discardDialog = screen.queryByRole('alertdialog')
+    if (discardDialog) {
+      await user.click(screen.getByRole('button', { name: 'Discard' }))
+    }
 
     await waitFor(() => {
       expect(onOpenChange).toHaveBeenCalledWith(false)
