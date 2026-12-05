@@ -1,6 +1,5 @@
 import {
   createEquipmentCatalogContext,
-  createSpellCatalogContext,
   DAMAGE_TYPE_TERM,
   formatCreatureSenseCompactLine,
   formatDamageTypeGrantSentence,
@@ -18,10 +17,7 @@ import {
   presentSpellReferenceDisplayName,
   resolveEquipmentSlugReference,
   resolveEquipmentSlugReferenceOutcomes,
-  resolveSpellReferenceOutcome,
-  resolveSpellReferenceOutcomes,
   type AuthoringEquipmentCatalogStatus,
-  type AuthoringSpellCatalogStatus,
   type Equipment,
   type EquipmentCatalogContext,
   type EquipmentCatalogScope,
@@ -31,10 +27,6 @@ import {
   type MovementMode,
   type MovementOperation,
   type SenseId,
-  type Spell,
-  type SpellCatalogContext,
-  type SpellReference,
-  type SpellReferenceResolution,
 } from '@rpg/contracts'
 import { INLINE_METADATA_SEPARATOR } from '@rpg/contracts/primitives'
 
@@ -52,25 +44,24 @@ import {
   weaponProficiencyGrantDetail,
   weaponProficiencyGrantSummary,
 } from './proficiency/proficiency-grant-form-values'
-import { GRANT_TYPE_LABELS, type GrantType } from './grant-form-schema'
+import { GRANT_TYPE_LABELS, type GrantType } from './grant-form-schema.constants'
 import { readFeatChoiceFromDraft } from './grant-form-values'
-
 export const GRANT_TYPE_MISSING_PRIMARY = 'Grant type missing'
-import type { EquipmentGrantItemForm } from './equipment/equipment-grant-form-fields'
+import type { EquipmentGrantItemForm } from './equipment/equipment-grant-form-schema'
 import type {
   ArmorTrainingItemForm,
   SkillProficiencyItemForm,
   ToolProficiencyItemForm,
   WeaponProficiencyItemForm,
-} from './proficiency/proficiency-grant-form-fields'
+} from './proficiency/proficiency-grant-form-schema'
 
 export type GrantRowValues = Record<string, unknown>
 
-export type GrantSpellReferencePresentation = {
-  catalog: SpellCatalogContext
-  displayName(spellId: SpellReference): string
-  outcomes(spellIds: readonly SpellReference[]): SpellReferenceResolution[]
-}
+export type { GrantSpellReferencePresentation } from './grant-spell-reference-presentation.lib'
+export {
+  buildGrantSpellReferencePresentation,
+  buildGrantSpellReferencePresentationFromAuthoring,
+} from './grant-spell-reference-presentation.lib'
 
 export type GrantEquipmentReferencePresentation = {
   catalog: EquipmentCatalogContext
@@ -87,32 +78,6 @@ export type GrantRowHeaderContext = {
   resolveDamageTypeLabel?: (id: string) => string | undefined
   resolveLanguageLabel?: (id: string) => string | undefined
   resolveSenseLabel?: (id: string) => string | undefined
-}
-
-export function buildGrantSpellReferencePresentation(
-  catalog: SpellCatalogContext,
-): GrantSpellReferencePresentation {
-  return {
-    catalog,
-    displayName(spellId) {
-      return presentSpellReferenceDisplayName(resolveSpellReferenceOutcome(spellId, catalog))
-    },
-    outcomes(spellIds) {
-      return resolveSpellReferenceOutcomes(spellIds, catalog)
-    },
-  }
-}
-
-export function buildGrantSpellReferencePresentationFromAuthoring(args: {
-  status?: AuthoringSpellCatalogStatus
-  spellsById?: ReadonlyMap<string, Spell>
-}): GrantSpellReferencePresentation {
-  return buildGrantSpellReferencePresentation(
-    createSpellCatalogContext({
-      status: args.status ?? 'pending',
-      spellsById: args.spellsById,
-    }),
-  )
 }
 
 export function buildGrantEquipmentReferencePresentation(

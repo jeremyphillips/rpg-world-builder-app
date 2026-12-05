@@ -8,7 +8,10 @@ import {
   formatEffectReferenceTitle,
   resolveEffectReferenceById,
 } from './resolution-effect-reference.lib'
-import { RESOLUTION_OUTCOME_AMOUNT_OPTIONS } from './resolution-form-labels'
+import {
+  RESOLUTION_OUTCOME_AMOUNT_OPTIONS,
+  spellOutcomeAmountOptionsExcludingNone,
+} from './resolution-form-option-maps'
 import type {
   ResolutionEffectFormItem,
   ResolutionOutcomeEffectReferenceFormItem,
@@ -64,20 +67,19 @@ export function createOutcomeApplicationAppendValue(
   }
 }
 
-const SPELL_OUTCOME_AMOUNT_OPTIONS = RESOLUTION_OUTCOME_AMOUNT_OPTIONS.filter(
-  (option) => option.value !== 'none',
-)
-
 export function amountOptionsForEffect(
   effect: ResolutionEffectFormItem | undefined,
 ): FieldOption[] {
+  const spellOutcomeAmountOptions = spellOutcomeAmountOptionsExcludingNone()
   if (!effect || !supportsPartialApplicationForEffectKind(effect.kind)) {
-    return SPELL_OUTCOME_AMOUNT_OPTIONS.filter((option) => option.value === 'full').map(
-      (option) => ({ ...option }),
-    )
+    return spellOutcomeAmountOptions
+      .filter((option) => option.value === 'full')
+      .map((option) => ({
+        ...option,
+      }))
   }
 
-  return SPELL_OUTCOME_AMOUNT_OPTIONS.map((option) => ({ ...option }))
+  return spellOutcomeAmountOptions.map((option) => ({ ...option }))
 }
 
 export function outcomeApplicationsFieldPath(

@@ -17,7 +17,10 @@ import {
   defaultApplicationAmountForOutcome,
   getResolutionEffectCompleteness,
 } from './resolution-effect-validity.lib'
-import { RESOLUTION_SECTION_LABELS } from './resolution-form-labels'
+import {
+  OUTCOME_APPLICATION_MENU_GROUPS,
+  RESOLUTION_SECTION_LABELS,
+} from './resolution-form-label-maps'
 import { readOutcomeApplications } from './resolution-outcome-applications.lib'
 import type { ResolutionEffectFormItem, ResolutionOutcomeFormItem } from './resolution-form-schema'
 
@@ -171,7 +174,4 @@ export function resolveOutcomeApplicationAddState(
   return { kind: 'ready', eligible, unavailable }
 }
 
-export const OUTCOME_APPLICATION_MENU_GROUPS = [
-  { id: 'available', label: RESOLUTION_SECTION_LABELS.outcomeAvailableGroup },
-  { id: 'unavailable', label: RESOLUTION_SECTION_LABELS.outcomeUnavailableGroup },
-] as const
+export { OUTCOME_APPLICATION_MENU_GROUPS } from './resolution-form-label-maps'

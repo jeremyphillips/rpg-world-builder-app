@@ -1,9 +1,30 @@
+import { createElement } from 'react'
 import { getResolutionOutcomeAuthoringLabel } from '@rpg/contracts'
 import { Heading, Panel } from '@rpg/ui'
-import { FormItems } from '@rpg/ui/form'
+import { FormItems, type FormItem } from '@rpg/ui/form'
 
 import { outcomeBranchBodyFields } from '../../lib/form/resolution-outcome-form-fields'
 import { RESOLUTION_FIELD_NAME } from '../../lib/form/resolution-form-values'
+import { SpellOutcomeApplicationStatus } from './spell-outcome-application-status'
+
+function outcomeBranchBodyFormItems(outcomeIndex: number): FormItem[] {
+  const [bodyGroup] = outcomeBranchBodyFields(outcomeIndex, true)
+  if (bodyGroup?.kind !== 'group') return outcomeBranchBodyFields(outcomeIndex, true)
+
+  return [
+    {
+      kind: 'group',
+      fields: [
+        {
+          kind: 'slot',
+          name: '_outcomeApplicationStatus',
+          render: () => createElement(SpellOutcomeApplicationStatus, { outcomeIndex }),
+        },
+        ...bodyGroup.fields,
+      ],
+    },
+  ]
+}
 
 export type SpellResolutionOutcomeGroupBodyProps = {
   headingId: string
@@ -29,7 +50,7 @@ export function SpellResolutionOutcomeGroupBody({
       </Heading>
 
       <FormItems
-        items={outcomeBranchBodyFields(outcomeIndex, true)}
+        items={outcomeBranchBodyFormItems(outcomeIndex)}
         idPrefix={`resolution-outcome-${outcomeIndex}`}
         namePrefix={`${RESOLUTION_FIELD_NAME}.outcomes.${outcomeIndex}`}
       />

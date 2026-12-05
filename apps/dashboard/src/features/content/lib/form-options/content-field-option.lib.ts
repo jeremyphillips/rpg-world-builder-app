@@ -23,7 +23,7 @@ import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 import {
   buildGrantSpellReferencePresentationFromAuthoring,
   type GrantSpellReferencePresentation,
-} from '../forms/grants/grant-row-presentation.lib'
+} from '../forms/grants/grant-spell-reference-presentation.lib'
 
 const HOMEBREW_OPTION_DESCRIPTION = 'Homebrew'
 

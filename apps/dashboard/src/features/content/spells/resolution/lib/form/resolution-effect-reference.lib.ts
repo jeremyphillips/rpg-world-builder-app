@@ -21,7 +21,7 @@ import {
   getResolutionEffectCompleteness,
   type ResolutionEffectCompleteness,
 } from './resolution-effect-validity.lib'
-import { RESOLUTION_SECTION_LABELS } from './resolution-form-labels'
+import { RESOLUTION_SECTION_LABELS } from './resolution-form-label-maps'
 
 export type EffectReferenceState =
   | { kind: 'resolved'; display: AtomicEffectDisplay }

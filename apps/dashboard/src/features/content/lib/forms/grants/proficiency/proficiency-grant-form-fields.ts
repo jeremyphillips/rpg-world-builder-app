@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import {
   ARMOR_CATEGORIES,
   ARMOR_CATEGORY_ENTRIES,
@@ -6,12 +5,6 @@ import {
   TOOL_CATEGORY_ENTRIES,
   WEAPON_CATEGORIES,
   WEAPON_CATEGORY_ENTRIES,
-  addCustomRefinementIssue,
-  armorCategorySchema,
-  defineMessage,
-  skillSchema,
-  toolCategorySchema,
-  weaponCategorySchema,
 } from '@rpg/contracts'
 import {
   combineFieldVisibilityAll,
@@ -30,7 +23,6 @@ import {
   referenceToolComboboxFieldOptions,
   referenceWeaponComboboxFieldOptions,
 } from '../../../form-options/content-field-option.lib'
-import { refineToolProficiencyPoolFormRow } from './tool-proficiency-pool-form-validation'
 import {
   GRANT_TOOL_PROFICIENCY_POOL_FIELD_NAMES,
   toolProficiencyPoolFormFields,
@@ -44,44 +36,60 @@ import {
   WEAPON_PROFICIENCY_POOL_KIND_LABELS,
   WEAPON_PROFICIENCY_SOURCE_LABELS,
 } from './proficiency-grant-form-labels'
+import {
+  armorTrainingPoolFormSchema,
+  ARMOR_TRAINING_POOL_SOURCES,
+  ARMOR_TRAINING_SOURCES,
+  PROFICIENCY_POOL_CATEGORY_ANY,
+  skillProficiencyPoolFormSchema,
+  SKILL_PROFICIENCY_POOL_SOURCES,
+  SKILL_PROFICIENCY_SOURCES,
+  toolProficiencyPoolFormSchema,
+  TOOL_PROFICIENCY_POOL_SOURCES,
+  TOOL_PROFICIENCY_SOURCES,
+  weaponProficiencyPoolFormSchema,
+  WEAPON_PROFICIENCY_POOL_SOURCES,
+  WEAPON_PROFICIENCY_SOURCES,
+} from './proficiency-grant-form-schema'
 
-/** Sentinel for “any category” in filtered pool fields (Radix Select rejects `''`). */
-export const PROFICIENCY_POOL_CATEGORY_ANY = '__any__' as const
+export {
+  armorTrainingCategoryFormSchema,
+  armorTrainingItemFormSchema,
+  armorTrainingPoolFormSchema,
+  armorTrainingSpecificFormSchema,
+  PROFICIENCY_POOL_CATEGORY_ANY,
+  skillProficiencyItemFormSchema,
+  skillProficiencyPoolFormSchema,
+  skillProficiencySpecificFormSchema,
+  toolProficiencyCategoryFormSchema,
+  toolProficiencyItemFormSchema,
+  toolProficiencyPoolFormSchema,
+  toolProficiencySpecificFormSchema,
+  weaponProficiencyCategoryFormSchema,
+  weaponProficiencyItemFormSchema,
+  weaponProficiencyPoolFormSchema,
+  weaponProficiencySpecificFormSchema,
+  ARMOR_TRAINING_POOL_SOURCES,
+  ARMOR_TRAINING_SOURCES,
+  SKILL_PROFICIENCY_POOL_SOURCES,
+  SKILL_PROFICIENCY_SOURCES,
+  TOOL_PROFICIENCY_POOL_SOURCES,
+  TOOL_PROFICIENCY_SOURCES,
+  WEAPON_PROFICIENCY_POOL_SOURCES,
+  WEAPON_PROFICIENCY_SOURCES,
+  type ArmorTrainingItemForm,
+  type SkillProficiencyItemForm,
+  type ToolProficiencyItemForm,
+  type WeaponProficiencyItemForm,
+} from './proficiency-grant-form-schema'
+
+export { proficiencyGrantValidationMessages } from './proficiency-grant-validation-messages'
 
 /** React keys for co-located pool inline sentences (outer `name`; segments still bind `choose`). */
 export const WEAPON_PROFICIENCY_POOL_SENTENCE_FIELD_NAME = 'weaponProficiencyPoolSentence' as const
 export const TOOL_PROFICIENCY_POOL_SENTENCE_FIELD_NAME = 'toolProficiencyPoolSentence' as const
 export const SKILL_PROFICIENCY_POOL_SENTENCE_FIELD_NAME = 'skillProficiencyPoolSentence' as const
 export const ARMOR_TRAINING_POOL_SENTENCE_FIELD_NAME = 'armorTrainingPoolSentence' as const
-
-export const WEAPON_PROFICIENCY_SOURCES = ['specific', 'category', 'pool'] as const
-export const TOOL_PROFICIENCY_SOURCES = ['specific', 'category', 'pool'] as const
-export const SKILL_PROFICIENCY_SOURCES = ['specific', 'pool'] as const
-export const ARMOR_TRAINING_SOURCES = ['specific', 'category', 'pool'] as const
-
-export const WEAPON_PROFICIENCY_POOL_SOURCES = ['explicit', 'filtered'] as const
-export const TOOL_PROFICIENCY_POOL_SOURCES = ['explicit', 'filtered', 'any'] as const
-export const SKILL_PROFICIENCY_POOL_SOURCES = ['explicit', 'any'] as const
-export const ARMOR_TRAINING_POOL_SOURCES = ['explicit', 'filtered'] as const
-
-/** Proficiency grant validation messages (tier 3 form overrides). */
-export const proficiencyGrantValidationMessages = {
-  explicitPoolSlugsRequired: defineMessage(
-    'validation.proficiencyGrant.explicitPoolSlugsRequired',
-    () => 'Specific lists require at least one item.',
-    () => 'Missing pool items',
-  ),
-  filteredPoolCategoriesRequired: defineMessage(
-    'validation.proficiencyGrant.filteredPoolCategoriesRequired',
-    () => 'Filtered pools require at least one category or specific tool.',
-    () => 'Missing pool categories',
-  ),
-  explicitSkillPoolRequired: defineMessage(
-    'validation.proficiencyGrant.explicitSkillPoolRequired',
-    () => 'Selected skill lists require at least one skill.',
-    () => 'Missing skills',
-  ),
-}
 
 const weaponSourceOptions = toOptions(WEAPON_PROFICIENCY_SOURCES, WEAPON_PROFICIENCY_SOURCE_LABELS)
 const toolSourceOptions = toOptions(TOOL_PROFICIENCY_SOURCES, TOOL_PROFICIENCY_SOURCE_LABELS)
@@ -171,44 +179,6 @@ function proficiencySourceField(
 
 // --- Weapon -----------------------------------------------------------------
 
-export const weaponProficiencySpecificFormSchema = z.object({
-  proficiencySource: z.literal('specific'),
-  weaponProficiencySlugs: z.array(z.string().min(1)).min(1),
-})
-
-export const weaponProficiencyCategoryFormSchema = z.object({
-  proficiencySource: z.literal('category'),
-  weaponProficiencyCategories: z.array(weaponCategorySchema).min(1),
-})
-
-export const weaponProficiencyPoolFormSchema = z
-  .object({
-    proficiencySource: z.literal('pool'),
-    choose: z.coerce.number().int().min(1).default(1),
-    poolSource: z.enum(WEAPON_PROFICIENCY_POOL_SOURCES).default('filtered'),
-    weaponProficiencyPoolSlugs: z.array(z.string().min(1)).optional(),
-    weaponProficiencyPoolCategory: z
-      .union([weaponCategorySchema, z.literal(PROFICIENCY_POOL_CATEGORY_ANY)])
-      .optional(),
-  })
-  .superRefine((row, ctx) => {
-    if (row.poolSource === 'explicit' && !row.weaponProficiencyPoolSlugs?.length) {
-      addCustomRefinementIssue(
-        ctx,
-        proficiencyGrantValidationMessages.explicitPoolSlugsRequired(),
-        ['weaponProficiencyPoolSlugs'],
-      )
-    }
-  })
-
-export const weaponProficiencyItemFormSchema = z.discriminatedUnion('proficiencySource', [
-  weaponProficiencySpecificFormSchema,
-  weaponProficiencyCategoryFormSchema,
-  weaponProficiencyPoolFormSchema,
-])
-
-export type WeaponProficiencyItemForm = z.infer<typeof weaponProficiencyItemFormSchema>
-
 function weaponProficiencyPoolFields(ctx: ContentFormCtx, guard?: FieldVisibility): FormItem[] {
   const weaponOptions = referenceWeaponComboboxFieldOptions(ctx.options?.equipment)
 
@@ -295,41 +265,6 @@ export function weaponProficiencyGrantItemFields(
 
 // --- Tool -------------------------------------------------------------------
 
-export const toolProficiencySpecificFormSchema = z.object({
-  proficiencySource: z.literal('specific'),
-  toolProficiencySlugs: z.array(z.string().min(1)).min(1),
-})
-
-export const toolProficiencyCategoryFormSchema = z.object({
-  proficiencySource: z.literal('category'),
-  toolProficiencyCategories: z.array(toolCategorySchema).min(1),
-})
-
-export const toolProficiencyPoolFormSchema = z
-  .object({
-    proficiencySource: z.literal('pool'),
-    choose: z.coerce.number().int().min(1).default(1),
-    poolSource: z.enum(TOOL_PROFICIENCY_POOL_SOURCES).default('filtered'),
-    toolProficiencyPoolSlugs: z.array(z.string().min(1)).optional(),
-    toolProficiencyPoolCategories: z.array(toolCategorySchema).optional(),
-    toolProficiencyPoolFilteredToolSlugs: z.array(z.string().min(1)).optional(),
-  })
-  .superRefine((row, ctx) => {
-    refineToolProficiencyPoolFormRow(row, ctx, {
-      slugPath: 'toolProficiencyPoolSlugs',
-      categoriesPath: 'toolProficiencyPoolCategories',
-      filteredSlugsPath: 'toolProficiencyPoolFilteredToolSlugs',
-    })
-  })
-
-export const toolProficiencyItemFormSchema = z.discriminatedUnion('proficiencySource', [
-  toolProficiencySpecificFormSchema,
-  toolProficiencyCategoryFormSchema,
-  toolProficiencyPoolFormSchema,
-])
-
-export type ToolProficiencyItemForm = z.infer<typeof toolProficiencyItemFormSchema>
-
 function toolProficiencyPoolFields(ctx: ContentFormCtx, guard?: FieldVisibility): FormItem[] {
   return toolProficiencyPoolFormFields(ctx, {
     names: GRANT_TOOL_PROFICIENCY_POOL_FIELD_NAMES,
@@ -371,35 +306,6 @@ export function toolProficiencyGrantItemFields(
 }
 
 // --- Skill ------------------------------------------------------------------
-
-export const skillProficiencySpecificFormSchema = z.object({
-  proficiencySource: z.literal('specific'),
-  skillProficiencyIds: z.array(skillSchema).min(1),
-})
-
-export const skillProficiencyPoolFormSchema = z
-  .object({
-    proficiencySource: z.literal('pool'),
-    choose: z.coerce.number().int().min(1).default(1),
-    poolSource: z.enum(SKILL_PROFICIENCY_POOL_SOURCES).default('explicit'),
-    skillProficiencyPoolIds: z.array(skillSchema).optional(),
-  })
-  .superRefine((row, ctx) => {
-    if (row.poolSource === 'explicit' && !row.skillProficiencyPoolIds?.length) {
-      addCustomRefinementIssue(
-        ctx,
-        proficiencyGrantValidationMessages.explicitSkillPoolRequired(),
-        ['skillProficiencyPoolIds'],
-      )
-    }
-  })
-
-export const skillProficiencyItemFormSchema = z.discriminatedUnion('proficiencySource', [
-  skillProficiencySpecificFormSchema,
-  skillProficiencyPoolFormSchema,
-])
-
-export type SkillProficiencyItemForm = z.infer<typeof skillProficiencyItemFormSchema>
 
 function skillProficiencyPoolFields(ctx: ContentFormCtx, guard?: FieldVisibility): FormItem[] {
   const skillOptions = referenceSkillFieldOptions(ctx.options?.skills)
@@ -464,44 +370,6 @@ export function skillProficiencyGrantItemFields(
 }
 
 // --- Armor training ---------------------------------------------------------
-
-export const armorTrainingSpecificFormSchema = z.object({
-  proficiencySource: z.literal('specific'),
-  armorTrainingSlugs: z.array(z.string().min(1)).min(1),
-})
-
-export const armorTrainingCategoryFormSchema = z.object({
-  proficiencySource: z.literal('category'),
-  armorTrainingCategories: z.array(armorCategorySchema).min(1),
-})
-
-export const armorTrainingPoolFormSchema = z
-  .object({
-    proficiencySource: z.literal('pool'),
-    choose: z.coerce.number().int().min(1).default(1),
-    poolSource: z.enum(ARMOR_TRAINING_POOL_SOURCES).default('filtered'),
-    armorTrainingPoolSlugs: z.array(z.string().min(1)).optional(),
-    armorTrainingPoolCategory: z
-      .union([armorCategorySchema, z.literal(PROFICIENCY_POOL_CATEGORY_ANY)])
-      .optional(),
-  })
-  .superRefine((row, ctx) => {
-    if (row.poolSource === 'explicit' && !row.armorTrainingPoolSlugs?.length) {
-      addCustomRefinementIssue(
-        ctx,
-        proficiencyGrantValidationMessages.explicitPoolSlugsRequired(),
-        ['armorTrainingPoolSlugs'],
-      )
-    }
-  })
-
-export const armorTrainingItemFormSchema = z.discriminatedUnion('proficiencySource', [
-  armorTrainingSpecificFormSchema,
-  armorTrainingCategoryFormSchema,
-  armorTrainingPoolFormSchema,
-])
-
-export type ArmorTrainingItemForm = z.infer<typeof armorTrainingItemFormSchema>
 
 function armorTrainingPoolFields(ctx: ContentFormCtx, guard?: FieldVisibility): FormItem[] {
   const armorOptions = referenceArmorComboboxFieldOptions(ctx.options?.equipment)

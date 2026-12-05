@@ -6,7 +6,7 @@ import { EFFECT_NOTE_LABEL } from '../../../../lib/effects/effect-authoring-copy
 import { createResolutionEffectAppendDefaults } from '../effects/resolution-effect-add-menu.lib'
 import type { ResolutionEffectKind } from '../effects/resolution-effect-add-menu.lib'
 import { resolutionFormToSelectionContext } from '../selection/resolution-selection-context.lib'
-import { RESOLUTION_SECTION_LABELS } from './resolution-form-labels'
+import { RESOLUTION_SECTION_LABELS } from './resolution-form-label-maps'
 import type {
   ResolutionEffectFormItem,
   ResolutionFormValues,
