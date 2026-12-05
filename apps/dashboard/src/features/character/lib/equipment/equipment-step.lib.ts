@@ -47,6 +47,8 @@ import {
   type ChoiceSet,
   type Equipment,
   type EquipmentBudgetSummary,
+  type EquipmentAcquisitionBuilderContext,
+  type EquipmentOwnershipContributionsOptions,
   type EquipmentPickerBrowseSortContext,
   type EquipmentStepRemoveTarget,
   type StartingEquipmentOption,
@@ -1071,6 +1073,30 @@ export function resolveEquipmentAcquisitionContext(args: {
     catalogIndex: args.catalogIndex,
     startingWealthTableId: standardStartingWealthTableId(args.context.rulesetId),
   })
+}
+
+/** Options for ownership derivation — keeps magic-item policy aligned with acquisition context. */
+export function resolveEquipmentPickerOwnershipContributionsOptions(args: {
+  acquisitionContext: Pick<
+    EquipmentAcquisitionBuilderContext,
+    'rulesetId' | 'startingWealth' | 'magicItemRequirement'
+  >
+}): Omit<EquipmentOwnershipContributionsOptions, 'budget'> {
+  return {
+    rulesetId: args.acquisitionContext.rulesetId,
+    startingWealth: args.acquisitionContext.startingWealth,
+    magicItemRequirement: args.acquisitionContext.magicItemRequirement,
+  }
+}
+
+export function resolveEquipmentPickerOwnershipContributionsOptionsFromBuildContext(
+  context: CharacterBuildContext,
+): Omit<EquipmentOwnershipContributionsOptions, 'budget'> {
+  return {
+    rulesetId: context.rulesetId,
+    startingWealth: context.characterCreationRules.startingWealth,
+    magicItemRequirement: resolveMagicItemGrantRequirement(context.characterKind),
+  }
 }
 
 export function resolveEquipmentStepAcquisitionState(args: {

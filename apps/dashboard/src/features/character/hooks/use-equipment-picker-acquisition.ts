@@ -12,6 +12,7 @@ import {
 
 import {
   resolveEquipmentAcquisitionContext,
+  resolveEquipmentPickerOwnershipContributionsOptions,
   type EquipmentPickerWorkflowMode,
 } from '../lib/equipment/equipment-step.lib'
 import { buildEquipmentPickerOwnershipIndex } from '../lib/equipment/equipment-ownership-index.lib'
@@ -97,14 +98,9 @@ export function useEquipmentPickerAcquisition(args: {
         draft,
         catalogIndex,
         ...(budget ? { budget } : {}),
-        options: {
-          rulesetId: context.rulesetId,
-          ...(context.characterCreationRules?.startingWealth
-            ? { startingWealth: context.characterCreationRules.startingWealth }
-            : {}),
-        },
+        options: resolveEquipmentPickerOwnershipContributionsOptions({ acquisitionContext }),
       }),
-    [budget, catalogIndex, context, draft],
+    [acquisitionContext, budget, catalogIndex, draft],
   )
 
   const handleApplyMagicItemAcquisition = useCallback(

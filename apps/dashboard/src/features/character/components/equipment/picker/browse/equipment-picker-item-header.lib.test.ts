@@ -26,7 +26,10 @@ import {
   equipmentStepMonkClassFixture,
   equipmentStepPotionOfHealingFixture,
 } from '../../../../lib/equipment/equipment-step.fixtures'
-import { resolveEquipmentAcquisitionContext } from '../../../../lib/equipment/equipment-step.lib'
+import {
+  resolveEquipmentAcquisitionContext,
+  resolveEquipmentPickerOwnershipContributionsOptions,
+} from '../../../../lib/equipment/equipment-step.lib'
 import { buildEquipmentPickerRowActionViewModel } from '../equipment-picker-action.lib'
 import {
   buildEquipmentPickerOwnershipIndex,
@@ -140,7 +143,12 @@ function presentationFor(args: {
     buildEquipmentPickerOwnershipIndex({
       draft: args.draft,
       catalogIndex: args.catalogIndex,
-      options: args.startingWealth ? { startingWealth: args.startingWealth } : {},
+      options: {
+        ...resolveEquipmentPickerOwnershipContributionsOptions({
+          acquisitionContext: args.context,
+        }),
+        ...(args.startingWealth ? { startingWealth: args.startingWealth } : {}),
+      },
     }),
     args.equipment.id,
   )
