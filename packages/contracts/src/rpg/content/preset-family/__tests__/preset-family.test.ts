@@ -17,7 +17,11 @@ import {
 import { lightSensitivityFamily } from '../../creature/traits/creature-trait-template-mechanical-registrations'
 import { createMechanicalDefinition, CUSTOM_CONFIGURATION_LABEL } from '../define-family'
 import { isAcquisitionSelection } from '../acquisition-selection'
-import { getFlatRecognizedPreset, getPresetFamily } from '../mechanical-definition-registry'
+import {
+  getFlatRecognizedPreset,
+  getPresetFamily,
+  getRegisteredMechanicalDefinition,
+} from '../mechanical-definition-registry'
 
 describe('preset family registration', () => {
   it('parses a generic fixed-area save draft shell for assignment', () => {
@@ -40,6 +44,45 @@ describe('preset family registration', () => {
       familyId: 'natural-attack',
     })
     expect(draft).not.toHaveProperty('recognizedPresetId')
+  })
+
+  it('isolates registered defaults from inputs, lookups, and acquired drafts', () => {
+    const schema = z.object({ nested: z.object({ values: z.array(z.number()) }) })
+    const target = { definition: 'monster-action', kind: 'custom' } as const
+    const input = { nested: { values: [1] } }
+    const searchTerms = ['original']
+    const definition = createMechanicalDefinition({
+      namespace: 'monster-action',
+      id: 'immutable-probe',
+      label: 'Immutable Probe',
+      schemas: { publishSchema: schema, draftSchema: schema },
+      acquisitionTarget: target,
+      hosts: ['monster'],
+    })
+    const handle = definition.defineFamily({
+      id: 'immutable-family',
+      label: 'Immutable Family',
+      generic: { description: 'Configure.', initialConfig: input, searchTerms },
+      presets: [],
+    })
+    input.nested.values.push(2)
+    searchTerms.push('changed')
+
+    const lookup = getRegisteredMechanicalDefinition('monster-action', 'immutable-probe')
+    expect(lookup).toBeDefined()
+    expect(Reflect.set(lookup?.acquisitionTarget ?? {}, 'kind', 'save')).toBe(false)
+    expect(Reflect.set(lookup?.hosts ?? [], '0', 'species')).toBe(false)
+    Reflect.apply(Map.prototype.clear, lookup?.families, [])
+
+    const registration = getPresetFamily('monster-action', 'immutable-probe', handle.id)
+    expect(registration?.generic.searchTerms).toEqual(['original'])
+    const draft = handle.generic().createDraft('first')
+    const nested = draft.nested as typeof input.nested
+    nested.values.push(3)
+    expect(handle.generic().createDraft('second')).toMatchObject({
+      kind: 'custom',
+      nested: { values: [1] },
+    })
   })
 
   it('rejects unknown keys on strict registration parse', () => {

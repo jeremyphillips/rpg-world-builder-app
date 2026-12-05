@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import '../../../../monster/action/presets/action-preset-family-registrations'
-import '../../../../creature/registrations/monster-trait-preset-family-registrations'
-
-import { registerSaveMechanicalDescriptors } from '../save-mechanical-descriptors-registration'
-
-registerSaveMechanicalDescriptors()
-
-import { registerSaveMechanicalDescriptor } from '../save-mechanical-descriptor'
 import {
   deathBurstResolutionTargetingBinding,
   monsterSaveTargetingBinding,
@@ -36,17 +28,7 @@ describe('save targeting binding', () => {
   })
 
   it('returns area-from-self monster bindings for registered fixed-area families', () => {
-    registerSaveMechanicalDescriptor({
-      namespace: 'monster-action',
-      definitionId: 'save',
-      familyId: 'probe-fixed-area-family',
-      presentation: 'envelope',
-      targeting: 'area-from-self',
-      effects: 'damage-only',
-      bindingPrefix: 'resolution',
-      subjectNoun: 'monster',
-    })
-    const binding = monsterSaveTargetingBinding({ familyId: 'probe-fixed-area-family' })
+    const binding = monsterSaveTargetingBinding({ familyId: 'breath-weapon' })
     expect(binding).toMatchObject({
       areaMode: 'areaFromSelf',
       requirementPaths: ['resolution.occupantRequirements'],

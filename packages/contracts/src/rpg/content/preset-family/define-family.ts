@@ -127,6 +127,20 @@ type MechanicalDefinitionBaseInput = {
 const MECHANICAL_SCHEMAS_REQUIRED_MESSAGE =
   'Mechanical definition schemas are required to register preset families or flat presets. Omit schemas only when the definition has no families or flat presets at registration time.'
 
+function freezeConfig<T>(value: T): T {
+  if (typeof value === 'object' && value !== null) {
+    for (const child of Object.values(value)) freezeConfig(child)
+    Object.freeze(value)
+  }
+  return value
+}
+
+// Registration owns its parsed config. A schema may return defaults or passthrough
+// values that still reference the caller's input.
+function immutableConfig<T extends ParsedDraftConfig>(value: T): T {
+  return freezeConfig(structuredClone(value))
+}
+
 function optionalRegistrationDescription(value: string | undefined): string | undefined {
   if (value === undefined || value === '') return undefined
   return value
@@ -134,7 +148,7 @@ function optionalRegistrationDescription(value: string | undefined): string | un
 
 function optionalSearchTerms(value: readonly string[] | undefined): readonly string[] | undefined {
   if (value === undefined) return undefined
-  return value
+  return Object.freeze([...value])
 }
 
 function requireMechanicalDefinitionSchemas(
@@ -158,6 +172,7 @@ function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
     acquisitionTarget: definition.acquisitionTarget,
     hosts: definition.hosts,
   })
+  const target = Object.freeze({ ...definition.acquisitionTarget })
   const families = new Map<string, PresetFamilyRegistration<TPresetId>>()
 
   return {
@@ -169,66 +184,72 @@ function buildMechanicalDefinitionWithFamilies<TPresetId extends string>(
         throw new Error(`Family "${input.id}" is already registered on "${definition.id}".`)
       }
       const presetIds = new Set<string>()
-      const presets: PresetFamilyPreset<TPresetId>[] = input.presets.map((preset) => {
+      const presets = input.presets.map<PresetFamilyPreset<TPresetId>>((preset) => {
         if (presetIds.has(preset.id)) {
           throw new Error(`Duplicate preset id "${preset.id}" on family "${input.id}".`)
         }
         presetIds.add(preset.id)
         const description = optionalRegistrationDescription(preset.description)
         const searchTerms = optionalSearchTerms(preset.searchTerms)
-        return {
+        return Object.freeze({
           id: preset.id,
           label: preset.label,
-          publishConfig: parsePublishConfigForRegistration(
-            schemas.publishSchema,
-            preset.initialConfig,
-            `Preset "${preset.id}" on family "${input.id}"`,
-          ) as ParsedPublishConfig,
+          publishConfig: immutableConfig(
+            parsePublishConfigForRegistration(
+              schemas.publishSchema,
+              preset.initialConfig,
+              `Preset "${preset.id}" on family "${input.id}"`,
+            ) as ParsedPublishConfig,
+          ),
           ...(description !== undefined ? { description } : {}),
           ...(searchTerms !== undefined ? { searchTerms } : {}),
-        }
+        })
       })
       const genericSearchTerms = optionalSearchTerms(input.generic.searchTerms)
-      const registration: PresetFamilyRegistration<TPresetId> = {
+      const registration: PresetFamilyRegistration<TPresetId> = Object.freeze({
         id: input.id,
         label: input.label,
-        generic: {
+        generic: Object.freeze({
           description: input.generic.description,
-          draftConfig: parseDraftConfigForRegistration(
-            schemas.draftSchema,
-            input.generic.initialConfig,
-            `Generic option on family "${input.id}"`,
-          ) as ParsedDraftConfig,
+          draftConfig: immutableConfig(
+            parseDraftConfigForRegistration(
+              schemas.draftSchema,
+              input.generic.initialConfig,
+              `Generic option on family "${input.id}"`,
+            ) as ParsedDraftConfig,
+          ),
           ...(genericSearchTerms !== undefined ? { searchTerms: genericSearchTerms } : {}),
-        },
-        presets,
-      }
+        }),
+        presets: Object.freeze(presets),
+      })
       families.set(input.id, registration)
       registerPresetFamily(definition.namespace, definition.id, registration)
-      return buildPresetFamilyHandle(registration, definition.acquisitionTarget)
+      return buildPresetFamilyHandle(registration, target)
     },
     defineRecognizedPreset(input) {
       const schemas = requireMechanicalDefinitionSchemas(definition.schemas, definition.id)
       const description = optionalRegistrationDescription(input.description)
       const searchTerms = optionalSearchTerms(input.searchTerms)
-      const registration: FlatRecognizedPresetRegistration = {
+      const registration: FlatRecognizedPresetRegistration = Object.freeze({
         id: input.id,
         label: input.label,
-        publishConfig: parsePublishConfigForRegistration(
-          schemas.publishSchema,
-          input.initialConfig,
-          `Flat preset "${input.id}" on "${definition.id}"`,
-        ) as ParsedPublishConfig,
+        publishConfig: immutableConfig(
+          parsePublishConfigForRegistration(
+            schemas.publishSchema,
+            input.initialConfig,
+            `Flat preset "${input.id}" on "${definition.id}"`,
+          ) as ParsedPublishConfig,
+        ),
         ...(description !== undefined ? { description } : {}),
         ...(searchTerms !== undefined ? { searchTerms } : {}),
-      }
+      })
       registerFlatPreset(definition.namespace, definition.id, registration)
       return {
         id: registration.id,
         label: registration.label,
         selection() {
           return new AcquisitionSelection({
-            target: definition.acquisitionTarget,
+            target,
             recognizedPresetId: registration.id,
             draftConfig: registration.publishConfig,
           })

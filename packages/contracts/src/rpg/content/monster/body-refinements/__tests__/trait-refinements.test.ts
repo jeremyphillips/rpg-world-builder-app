@@ -5,10 +5,7 @@ import {
   createMonsterInputSchema,
   type CreateMonsterInput,
 } from '../../../monster'
-import { registerSaveMechanicalDescriptors } from '../../../lib/resolution/envelope-save/save-mechanical-descriptors-registration'
 import { MONSTER_TEST_BODY, SPELLCASTING_ACTION } from '../../__tests__/fixtures/test-fixtures'
-
-registerSaveMechanicalDescriptors()
 
 describe('monster trait refinements', () => {
   it('rejects a second copy of the same trait preset on publish and draft', () => {

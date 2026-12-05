@@ -6,10 +6,7 @@ import {
   envelopeSaveAuthoringPaths,
   qualifyEnvelopeSaveAuthoringRowPath,
 } from '../envelope-save-authoring-binding'
-import { registerSaveMechanicalDescriptors } from '../save-mechanical-descriptors-registration'
 import { requireSaveMechanicalDescriptor } from '../save-mechanical-descriptor'
-
-registerSaveMechanicalDescriptors()
 
 const saveDescriptor = requireSaveMechanicalDescriptor({
   namespace: 'creature-trait',

@@ -144,7 +144,6 @@ export {
 export {
   coerceRegisteredFixedAreaSaveResolution,
   isFixedAreaSaveFamily,
-  registerFixedAreaSaveFamily,
 } from './envelope-save/fixed-area-save-family'
 export {
   inactiveMonsterSaveResolutionClearPaths,
@@ -156,7 +155,6 @@ export {
 export {
   CREATURE_AUTHORING_DC_MODES,
   getSaveMechanicalDescriptor,
-  registerSaveMechanicalDescriptor,
   requireSaveMechanicalDescriptor,
   type SaveMechanicalDescriptor,
   type SaveMechanicalEffectsCapability,
@@ -164,7 +162,6 @@ export {
   type SaveMechanicalTargeting,
 } from './envelope-save/save-mechanical-descriptor'
 export { refineSaveHostConstraints } from './envelope-save/save-host-constraints'
-export { registerSaveMechanicalDescriptors } from './envelope-save/save-mechanical-descriptors-registration'
 export {
   SaveTargetingBinding,
   deathBurstResolutionTargetingBinding,

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { registerFixedAreaSaveFamily } from '../../envelope-save/fixed-area-save-family'
 import {
   inactiveMonsterSaveResolutionClearPaths,
   inactiveMonsterSaveResolutionFields,
@@ -39,16 +38,13 @@ describe('stripInactiveMonsterSaveResolutionBranches', () => {
 
 describe('normalizeMonsterSaveResolutionForLifecycle', () => {
   it('coerces registered fixed-area families before stripping inactive branches', () => {
-    registerFixedAreaSaveFamily('lifecycle-breath-probe')
     const resolution = {
       selectionMode: 'targets' as const,
       target: { kind: 'creature' },
       areaOfEffect: { shape: 'cone', length: 30, width: 5 },
       occupantRequirements: [{ kind: 'willing' }],
     }
-    expect(
-      normalizeMonsterSaveResolutionForLifecycle(resolution, 'lifecycle-breath-probe'),
-    ).toEqual({
+    expect(normalizeMonsterSaveResolutionForLifecycle(resolution, 'breath-weapon')).toEqual({
       selectionMode: 'self',
       areaOfEffect: { shape: 'cone', length: 30, width: 5 },
       occupantRequirements: [{ kind: 'willing' }],
