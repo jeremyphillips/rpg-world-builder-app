@@ -7,7 +7,7 @@ import {
   SPELLCASTING_CANTIPS_COLUMN_KEY,
   SPELLCASTING_REPERTOIRE_COLUMN_KEY,
 } from './class-spellcasting-progression-field.lib'
-import { createTableBuilderColumnKey } from '../../lib/table-builder/table-builder-draft'
+import { createTableBuilderColumnKey } from '../../lib/table-builder'
 
 describe('class-spellcasting-progression-field.lib', () => {
   it('increments against the previous nonblank value in the same column', () => {

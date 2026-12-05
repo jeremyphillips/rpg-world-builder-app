@@ -3,7 +3,13 @@ import { inlineMetadataSeparatorRestrictions } from '@rpg/config/eslint/inline-m
 import react from '@rpg/config/eslint/react'
 import storybook from 'eslint-plugin-storybook'
 
-import { createSubsystemBoundaryGuards } from './eslint/subsystem-boundaries.js'
+import {
+  buildBarrelReexporterGuard,
+  buildLibPrivateDeepImportPatterns,
+  buildPreferredPublicAliasBarrelRestriction,
+  createSubsystemBoundaryGuards,
+  mergeRestrictedImportOptions,
+} from './eslint/subsystem-boundaries.js'
 
 const dashboardDatatableFilterRegionImportGuard = {
   files: [
@@ -527,6 +533,54 @@ const characterBuilderBoundaries = createSubsystemBoundaryGuards({
 const characterFeatureIndexPath = 'src/features/character/index.ts'
 const characterBuilderCardRecipesGlob = 'src/stories/card-recipes/**'
 
+const tableBuilderUiBridgeAlias = '@/lib/table-builder/ui'
+const tableBuilderDomainBridgeAlias = '@/lib/table-builder/domain'
+const tableBuilderLibPublicAlias = '@/features/content/lib/table-builder'
+const tablesLibPublicAlias = '@/features/content/lib/tables'
+const tableBuilderLibRoot = 'src/features/content/lib/table-builder'
+const tablesLibRoot = 'src/features/content/lib/tables'
+const tableBuilderUiBridgePath = 'src/lib/table-builder/ui.ts'
+const tableBuilderDomainBridgePath = 'src/lib/table-builder/domain.ts'
+
+const tableBuilderOutsideDeepImportMessage =
+  'Import table-builder UI through the subsystem index or @/lib/table-builder/ui — not family or internal modules.'
+
+const tableBuilderPreferredUiBridgeMessage =
+  'Cross-feature table-builder UI must use @/lib/table-builder/ui, not the content subsystem barrel.'
+
+const tableBuilderDomainNoUiMessage =
+  'Domain modules must use @/lib/table-builder/domain or content/lib/table-builder — not table-builder UI entrypoints.'
+
+const tableBuilderContentUiBridgeMessage =
+  'Content UI hosts use @/features/content/components/table-builder, not the dashboard UI bridge.'
+
+const tableBuilderContentDomainBridgeMessage = `Content domain uses ${tableBuilderLibPublicAlias}, not the dashboard domain bridge.`
+
+const tableBuilderLibPrivateDeepMessage = `Import table-builder domain symbols through ${tableBuilderLibPublicAlias} only — not private lib modules.`
+
+const tablesLibPrivateDeepMessage = `Import shared table presentation through ${tablesLibPublicAlias} only — not private lib modules.`
+
+const tableBuilderLibNoUiMessage =
+  'Table-builder and tables lib pipelines must not import the UI subsystem or React authoring modules.'
+
+const tableBuilderBoundaries = createSubsystemBoundaryGuards({
+  id: 'table-builder',
+  root: 'src/features/content/components/table-builder',
+  barrelAlias: '@/features/content/components/table-builder',
+  families: ['modal', 'columns', 'values', 'preview'],
+  rootPublicModules: [],
+  rootSubsystemInternalModules: [
+    'table-builder',
+    'table-builder-kind-field',
+    'table-builder-inset-gate',
+  ],
+  externalDeepImportMessage: tableBuilderOutsideDeepImportMessage,
+  internalBarrelMessage:
+    'Table-builder family modules import siblings through relative paths — do not import the subsystem barrel from inside the subsystem.',
+  familyInternalMessage:
+    "Table-builder families do not import another family's internal modules — use public family entrypoints.",
+})
+
 const dashboardFacingPresentationImportGuard = {
   files: ['src/**/*.{ts,tsx}'],
   ignores: [
@@ -674,6 +728,26 @@ const characterBuilderContractsAssemblyImportRuleOptions = {
   ],
 }
 
+const tableBuilderPreferredPublicAliasRestriction = buildPreferredPublicAliasBarrelRestriction({
+  barrelAlias: tableBuilderBoundaries.barrelAlias,
+  barrelAliasPatterns: tableBuilderBoundaries.barrelAliasPatterns,
+  preferredAlias: tableBuilderUiBridgeAlias,
+  message: tableBuilderPreferredUiBridgeMessage,
+})
+
+const tableBuilderLibPrivateDeepPatterns = [
+  ...buildLibPrivateDeepImportPatterns(tableBuilderLibRoot, tableBuilderLibPrivateDeepMessage),
+  ...buildLibPrivateDeepImportPatterns(tablesLibRoot, tablesLibPrivateDeepMessage),
+  {
+    group: [`${tableBuilderLibPublicAlias}/*`, `${tableBuilderLibPublicAlias}/*/**`],
+    message: tableBuilderLibPrivateDeepMessage,
+  },
+  {
+    group: [`${tablesLibPublicAlias}/*`, `${tablesLibPublicAlias}/*/**`],
+    message: tablesLibPrivateDeepMessage,
+  },
+]
+
 const dashboardSubsystemOutsideImportGuard = masterDetailBoundaries.buildConsumerImportGuard({
   files: dashboardMasterDetailShellImportGuard.files,
   ignores: [
@@ -681,14 +755,24 @@ const dashboardSubsystemOutsideImportGuard = masterDetailBoundaries.buildConsume
     'src/features/content/classes/components/class-subclasses-tab.tsx',
     `${masterDetailBoundaries.root}/**`,
     `${characterBuilderBoundaries.root}/**`,
+    `${tableBuilderBoundaries.root}/**`,
     characterFeatureIndexPath,
     characterBuilderCardRecipesGlob,
+    tableBuilderUiBridgePath,
+    tableBuilderDomainBridgePath,
     'src/features/character/**/*.{ts,tsx}',
+    'src/features/campaign/**/*.{ts,tsx}',
+    'src/features/content/**/*.{ts,tsx}',
+    'src/**/*.lib.ts',
+    `${tableBuilderLibRoot}/**`,
+    `${tablesLibRoot}/**`,
   ],
   mergeRuleOptions: masterDetailShellImportOptions,
   externalDeepPatterns: [
     ...masterDetailBoundaries.externalDeepImportPatterns,
     ...characterBuilderBoundaries.externalDeepImportPatterns,
+    ...tableBuilderBoundaries.externalDeepImportPatterns,
+    ...tableBuilderLibPrivateDeepPatterns,
   ],
   extraRuleOptions: {
     paths: [
@@ -730,6 +814,98 @@ const dashboardSubsystemOutsideImportGuard = masterDetailBoundaries.buildConsume
   },
 })
 
+const subsystemOutsideRestrictedImportOptions =
+  dashboardSubsystemOutsideImportGuard.rules['@typescript-eslint/no-restricted-imports'][1]
+
+const contentTableBuilderBridgeRestrictedImportOptions = {
+  paths: [
+    {
+      name: tableBuilderUiBridgeAlias,
+      message: tableBuilderContentUiBridgeMessage,
+    },
+    {
+      name: tableBuilderDomainBridgeAlias,
+      message: tableBuilderContentDomainBridgeMessage,
+    },
+  ],
+  patterns: [],
+}
+
+const tableBuilderDomainNoUiRestrictedImportOptions = {
+  paths: [
+    {
+      name: tableBuilderUiBridgeAlias,
+      message: tableBuilderDomainNoUiMessage,
+    },
+    {
+      name: tableBuilderBoundaries.barrelAlias,
+      message: tableBuilderDomainNoUiMessage,
+    },
+  ],
+  patterns: tableBuilderBoundaries.barrelAliasPatterns.map((aliasPattern) => ({
+    group: [aliasPattern],
+    message: tableBuilderDomainNoUiMessage,
+  })),
+}
+
+const dashboardCampaignSubsystemImportGuard = {
+  files: ['src/features/campaign/**/*.{ts,tsx}'],
+  ignores: ['**/*.{test,integration.test,stories}.{ts,tsx}'],
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      mergeRestrictedImportOptions(
+        subsystemOutsideRestrictedImportOptions,
+        tableBuilderPreferredPublicAliasRestriction,
+      ),
+    ],
+  },
+}
+
+const dashboardContentSubsystemImportGuard = {
+  files: ['src/features/content/**/*.{ts,tsx}'],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/features/content/classes/components/class-subclasses-tab.tsx',
+    `${tableBuilderBoundaries.root}/**`,
+    `${tableBuilderLibRoot}/**`,
+    `${tablesLibRoot}/**`,
+    tableBuilderUiBridgePath,
+    tableBuilderDomainBridgePath,
+    `${masterDetailBoundaries.root}/**`,
+  ],
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      mergeRestrictedImportOptions(
+        subsystemOutsideRestrictedImportOptions,
+        contentTableBuilderBridgeRestrictedImportOptions,
+      ),
+    ],
+  },
+}
+
+const dashboardDomainLibSubsystemImportGuard = {
+  files: ['src/**/*.lib.ts'],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    `${tableBuilderBoundaries.root}/**`,
+    tableBuilderUiBridgePath,
+    tableBuilderDomainBridgePath,
+    `${tableBuilderLibRoot}/**`,
+    `${tablesLibRoot}/**`,
+  ],
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      mergeRestrictedImportOptions(
+        subsystemOutsideRestrictedImportOptions,
+        tableBuilderDomainNoUiRestrictedImportOptions,
+      ),
+    ],
+  },
+}
+
 const dashboardCharacterBuilderFeatureInternalImportGuard =
   characterBuilderBoundaries.buildConsumerImportGuard({
     files: ['src/features/character/**/*.{ts,tsx}'],
@@ -766,6 +942,79 @@ const dashboardCharacterBuilderCardRecipesImportGuard =
 
 const dashboardCharacterBuilderInsiderImportGuard =
   characterBuilderBoundaries.buildInsiderImportGuard()
+
+const dashboardCharacterBuilderFeatureIndexReexporterGuard = buildBarrelReexporterGuard({
+  files: [characterFeatureIndexPath],
+  deepBanPatterns: characterBuilderBoundaries.externalDeepImportPatterns,
+})
+
+const dashboardTableBuilderLibInsiderImportGuard = {
+  files: [`${tableBuilderLibRoot}/**/*.{ts,tsx}`, `${tablesLibRoot}/**/*.{ts,tsx}`],
+  ignores: ['**/*.{test,integration.test,stories}.{ts,tsx}'],
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            name: tableBuilderBoundaries.barrelAlias,
+            message: tableBuilderLibNoUiMessage,
+          },
+        ],
+        patterns: [
+          ...tableBuilderBoundaries.externalDeepImportPatterns,
+          {
+            group: [
+              ...tableBuilderBoundaries.barrelAliasPatterns,
+              tableBuilderBoundaries.subsystemGlob,
+              `${tableBuilderBoundaries.subsystemGlob}/index`,
+              `${tableBuilderBoundaries.subsystemGlob}/index.ts`,
+            ],
+            message: tableBuilderLibNoUiMessage,
+          },
+        ],
+      },
+    ],
+  },
+}
+
+const dashboardTableBuilderUiBridgeReexporterGuard = buildBarrelReexporterGuard({
+  files: [tableBuilderUiBridgePath],
+  deepBanPatterns: tableBuilderBoundaries.externalDeepImportPatterns,
+})
+
+const dashboardTableBuilderDomainBridgeReexporterGuard = buildBarrelReexporterGuard({
+  files: [tableBuilderDomainBridgePath],
+  deepBanPatterns: [
+    ...tableBuilderBoundaries.externalDeepImportPatterns,
+    ...tableBuilderLibPrivateDeepPatterns,
+  ],
+  extraRuleOptions: {
+    paths: [
+      {
+        name: tableBuilderUiBridgeAlias,
+        message: tableBuilderDomainNoUiMessage,
+      },
+      {
+        name: tableBuilderBoundaries.barrelAlias,
+        message: tableBuilderDomainNoUiMessage,
+      },
+    ],
+    patterns: [
+      {
+        group: [
+          ...tableBuilderBoundaries.barrelAliasPatterns,
+          tableBuilderBoundaries.subsystemGlob,
+          `${tableBuilderBoundaries.subsystemGlob}/index`,
+          `${tableBuilderBoundaries.subsystemGlob}/index.ts`,
+        ],
+        message: tableBuilderDomainNoUiMessage,
+      },
+    ],
+  },
+})
+
+const dashboardTableBuilderInsiderImportGuard = tableBuilderBoundaries.buildInsiderImportGuard()
 
 const dashboardTraitPipelineImportGuard = {
   files: ['src/**/*.{ts,tsx}'],
@@ -1182,12 +1431,20 @@ export default [
   dashboardFacingPresentationImportGuard,
   dashboardMasterDetailShellImportGuard,
   dashboardSubsystemOutsideImportGuard,
+  dashboardCampaignSubsystemImportGuard,
+  dashboardContentSubsystemImportGuard,
   dashboardMasterDetailDomainImportGuard,
   dashboardCharacterBuilderFeatureInternalImportGuard,
   dashboardCharacterBuilderCardRecipesImportGuard,
   dashboardCharacterBuilderInsiderImportGuard,
+  dashboardCharacterBuilderFeatureIndexReexporterGuard,
+  dashboardTableBuilderLibInsiderImportGuard,
+  dashboardTableBuilderUiBridgeReexporterGuard,
+  dashboardTableBuilderDomainBridgeReexporterGuard,
+  dashboardTableBuilderInsiderImportGuard,
   dashboardTraitPipelineImportGuard,
   dashboardTraitComposerFormFieldImportGuard,
   ...dashboardMonsterAcquisitionImportGuards,
   dashboardDomainAcquisitionPresentationImportGuard,
+  dashboardDomainLibSubsystemImportGuard,
 ]

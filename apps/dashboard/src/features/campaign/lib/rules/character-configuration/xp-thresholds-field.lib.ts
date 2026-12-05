@@ -35,7 +35,7 @@ import {
   type TableBuilderRowRestoreAction,
   isTableBuilderCellBlank,
   parseLevelDraft,
-} from '@/lib/table-builder'
+} from '@/lib/table-builder/domain'
 
 export const XP_THRESHOLDS_TABLE_NAME = 'Experience thresholds'
 export const XP_REQUIRED_COLUMN_LABEL = 'XP required'

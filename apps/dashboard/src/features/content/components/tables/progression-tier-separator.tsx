@@ -1,6 +1,6 @@
 import { TableCell, TableRow } from '@rpg/ui'
 
-import { formatProgressionTierSeparatorLabel } from './progression-tier-separator.lib'
+import { formatProgressionTierSeparatorLabel } from '../../lib/tables/progression-tier-separator.lib'
 import {
   progressionTierSeparatorGridBandClasses,
   progressionTierSeparatorLabelVariants,

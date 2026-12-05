@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import type { TableGridPresentation } from './table-grid-presentation'
+import type { TableGridPresentation } from '../../lib/tables/table-grid-presentation'
 import { TableGrid } from './table-grid'
 
 const samplePresentation: TableGridPresentation = {

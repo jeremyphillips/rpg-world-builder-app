@@ -24,6 +24,7 @@ import {
 import type { CharacterClass } from '@rpg/contracts'
 
 import { ProgressionTierSeparatorTableRow } from '../../../components/tables/progression-tier-separator'
+import { formatProgressionTierSeparatorLabel } from '../../../lib/tables/progression-tier-separator.lib'
 import { projectVisibleClassFeatures } from '../../lib/class-display'
 import { isSubclassChoiceFeatureRow } from '../../lib/class-subclass-choice-features'
 
@@ -314,7 +315,7 @@ export function ClassProgressionTable({
               bodyRow,
               <ProgressionTierSeparatorTableRow
                 key={`tier-separator-${extended.tierName}`}
-                label={`${extended.tierName} Tier`}
+                label={formatProgressionTierSeparatorLabel(extended.tierName)}
                 colSpan={colSpan}
                 variant="preview"
               />,

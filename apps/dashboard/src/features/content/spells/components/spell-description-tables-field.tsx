@@ -4,7 +4,7 @@ import type { GeneralTable } from '@rpg/contracts'
 import type { RichTextTableEmbedCreateSession, RichTextTableEmbedHost } from '@rpg/ui'
 import { RichTextTableEmbedHostRegistrar } from '@rpg/ui'
 
-import { TableBuilderModal } from '../../components/table-builder/table-builder-modal'
+import { TableBuilderModal } from '../../components/table-builder'
 import { formatSpellTableMetadata } from '../lib/spell-description-tables.lib'
 import type { SpellFormValues } from '../lib/spell-form-fields'
 

@@ -6,7 +6,8 @@ import {
   type TableColumnValueType,
 } from '@rpg/contracts'
 
-import type { TableGridPresentation } from '../../components/tables/table-grid-presentation'
+import type { TableGridPresentation } from '../tables/table-grid-presentation'
+import { draftColumnToFormatDef } from './table-builder-draft-column-format.lib'
 import {
   createTableBuilderColumnKey,
   createTableBuilderRowKey,
@@ -183,14 +184,10 @@ export function generalDraftToGridPresentation(
             return [column.key, undefined]
           }
 
-          const pseudoColumn = {
-            valueType: column.valueType,
-            ...(column.valueType === 'number' && column.format === 'signed'
-              ? { format: 'signed' as const }
-              : {}),
-          } as TableColumnDef
-
-          return [column.key, formatTableValue(pseudoColumn, direct)]
+          return [
+            column.key,
+            formatTableValue(draftColumnToFormatDef(column) as TableColumnDef, direct),
+          ]
         }),
       ),
     })),

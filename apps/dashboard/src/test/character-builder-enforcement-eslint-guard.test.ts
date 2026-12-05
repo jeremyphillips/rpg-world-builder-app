@@ -75,6 +75,11 @@ describe('character builder subsystem ESLint enforcement', () => {
       false,
     ],
     [
+      "import { CharacterBuilderShell } from '@/features/character/components/builder/shell/character-builder-shell'",
+      featureIndexPath,
+      true,
+    ],
+    [
       "import { ChoiceSection } from '@/features/character/components/builder/steps/shared/choice-section/choice-section'",
       cardRecipesRegistryPath,
       false,

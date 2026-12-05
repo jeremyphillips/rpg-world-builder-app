@@ -28,7 +28,7 @@ Shell owns chrome and preview anatomy. **Do not** import `shell/internal/**`, `s
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Cross-feature**                                             | `@/features/character` only                                                                                                                                         |
 | **Feature-internal (routes, NPC, hooks, list, equipment, …)** | Builder hosts → `@/features/character`. Domain widgets → their domain paths under `components/`. **Never** `components/builder/**` deep paths or the builder barrel |
-| **`features/character/index.ts`**                             | Sole production importer of `components/builder` (re-exports PageShell + Shell)                                                                                     |
+| **`features/character/index.ts`**                             | Sole production importer of `components/builder` (re-exports PageShell + Shell); `buildBarrelReexporterGuard` enforces barrel-only + deep bans on that file         |
 | **Builder insiders**                                          | Relative imports only; **never** `@/features/character/components/builder` or `@/features/character`                                                                |
 
 ## Documented exceptions (non-growing)

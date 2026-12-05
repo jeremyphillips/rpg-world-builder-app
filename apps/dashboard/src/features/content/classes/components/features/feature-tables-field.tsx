@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { useFormContext, useWatch, type FieldPath } from 'react-hook-form'
 import { CONTENT_TABLE_KINDS, type ContentTable } from '@rpg/contracts'
 
-import { TableBuilderModal } from '../../../components/table-builder/table-builder-modal'
+import { TableBuilderModal } from '../../../components/table-builder'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { useMasterDetailRowPrefix } from '../../../lib/master-detail/detail-body/use-master-detail-row-prefix'
-import type { TableBuilderSavedTable } from '../../../lib/table-builder/table-builder-kind'
+import type { TableBuilderSavedTable } from '../../../lib/table-builder'
 import {
   buildFeatureTableAllowedLevels,
   featureTableKindLabel,
