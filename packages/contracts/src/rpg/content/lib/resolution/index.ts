@@ -141,14 +141,10 @@ export {
   resolutionTargetRequirementValidationMessages,
   type ResolutionTargetRequirement,
 } from './requirements/target-requirements'
-export { isMonsterFixedAreaSaveFamily } from './envelope-save/fixed-area-save-family'
 export {
-  inactiveMonsterSaveResolutionClearPaths,
-  inactiveMonsterSaveResolutionFields,
-  monsterSaveResolutionNeedsInactiveBranchClear,
-  normalizeMonsterSaveResolutionForLifecycle,
-  stripInactiveMonsterSaveResolutionBranches,
-} from './selection/monster-save-selection-mode-cleanup'
+  normalizeSaveResolutionDraft,
+  normalizeSavingThrowOutcomes,
+} from './envelope-save/normalize-save-resolution'
 export {
   CREATURE_AUTHORING_DC_MODES,
   getSaveMechanicalDescriptor,

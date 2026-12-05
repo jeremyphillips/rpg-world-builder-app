@@ -5,8 +5,6 @@ import {
   getOutcomeResultsForMethod,
   hasMeaningfulOutcomeContent,
   hasMeaningfulRepeatSaveSecondFailure,
-  normalizeOutcomeOrder,
-  stripEmptyOutcomeSlots,
   type OrderedEffect,
   type RepeatSave,
   type ResolutionApplicationAmount,
@@ -69,13 +67,6 @@ export function readResolutionEffects(effects: unknown): LibraryEffect[] {
   if (!Array.isArray(effects)) return []
   return effects.filter(
     (effect): effect is LibraryEffect => Boolean(effect) && typeof effect === 'object',
-  )
-}
-
-/** Drops empty method slots and restores saving-throw order. Keeps dangling references. */
-export function normalizeSavingThrowOutcomes(value: unknown): SavingThrowOutcome[] {
-  return stripEmptyOutcomeSlots(
-    normalizeOutcomeOrder(SAVING_THROW_METHOD, readSavingThrowOutcomes(value)),
   )
 }
 
@@ -209,3 +200,5 @@ export function failureOrSuccessRemovalNeedsConfirm(
   if (!outcome) return false
   return hasMeaningfulOutcomeContent(outcome)
 }
+
+export { normalizeSavingThrowOutcomes } from '@rpg/contracts'

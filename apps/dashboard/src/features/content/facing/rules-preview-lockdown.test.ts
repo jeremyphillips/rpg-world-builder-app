@@ -34,6 +34,44 @@ describe('rules preview lockdown', () => {
     expect(facing.status).toBe('ready')
   })
 
+  it('uses the same authored grant rules for draft and persisted class features', () => {
+    const host = { className: 'Example', rulesetId: DEFAULT_SYSTEM_RULESET_ID } as const
+    const feature: Extract<ClassBodyFeature, { kind: 'custom' }> = {
+      id: 'training',
+      kind: 'custom',
+      name: 'Training',
+      level: 1,
+      grantGroups: [
+        {
+          id: 'later',
+          unlock: { level: 3 },
+          grants: [{ id: 'languages', kind: 'languages', languageIds: ['common', 'elvish'] }],
+        },
+      ],
+    }
+    const draft = resolveFacing({ domain: 'classFeature', source: 'draft', row: feature, host })
+    const persisted = resolveFacing({ domain: 'classFeature', source: 'persisted', feature, host })
+    expect(draft).toEqual(persisted)
+    expect(draft).toMatchObject({
+      status: 'ready',
+      document: {
+        blocks: [
+          {
+            kind: 'rules',
+            document: [
+              [
+                {
+                  kind: 'text',
+                  value: expect.stringMatching(/Level 3:.*Common.*Elvish/i),
+                },
+              ],
+            ],
+          },
+        ],
+      },
+    })
+  })
+
   it('marks absent kind incomplete and unknown explicit kind invalid', () => {
     const missingKind = adaptClassFeatureDraftRow({ name: 'Mystery' })
     expect(missingKind).toEqual({

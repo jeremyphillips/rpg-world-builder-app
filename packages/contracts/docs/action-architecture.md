@@ -97,6 +97,14 @@ selection and copies the owner’s defaults into each draft. The
 checks family and variant identity against the accepted action kind before
 admitting a preset.
 
+### Save draft normalization
+
+[Save draft normalization](../src/rpg/content/lib/resolution/envelope-save/normalize-save-resolution.ts)
+uses the owning attachment to select the active targeting branch. Monster
+actions, Death Burst, and portable creature Saves share this path for geometry
+and DC cleanup. Dashboard form synchronization owns unregister paths. The
+storage normalizer keeps dangling reference IDs available for validation.
+
 **Breath Weapon presets** — Thirteen SRD-aligned save presets (damage halves, conditions,
 repeat-save tiers, and note-backed rider breaths) register on the `breath-weapon` family
 ([`srd-mechanical-coverage.md`](./srd-mechanical-coverage.md#breath-weapon-rider-presets-partial-structure)).

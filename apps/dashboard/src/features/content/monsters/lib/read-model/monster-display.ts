@@ -1,5 +1,6 @@
 import { formatMonsterClassification } from '@rpg/contracts'
 import {
+  applyMonsterEntryHeadingQualifiers,
   ABILITY_IDS,
   abilityModifier,
   formatSignedModifier,
@@ -62,7 +63,6 @@ import {
 
 import type { ContentStatRowData } from '../../../lib/detail/metadata/content-stat-rows'
 
-import { applyMonsterEntryHeadingQualifiers } from '../presentation/monster-entry-heading'
 import {
   buildSpellDisplayContext,
   MONSTER_UNRESOLVED_CATALOG_REFERENCE,

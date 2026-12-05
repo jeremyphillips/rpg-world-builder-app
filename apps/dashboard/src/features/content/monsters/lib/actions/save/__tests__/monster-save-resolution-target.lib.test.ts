@@ -1,15 +1,12 @@
 import { DEFAULT_RESOLUTION_TARGET } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
-import {
-  hydrateMonsterSaveResolutionInAction,
-  withDefaultSaveResolutionTarget,
-} from '../monster-save-resolution-target.lib'
+import { hydrateMonsterSaveResolutionInAction } from '../monster-save-resolution-target.lib'
 
-describe('withDefaultSaveResolutionTarget', () => {
+describe('hydrateMonsterSaveResolutionInAction', () => {
   it('seeds one creature within 5 feet when targets mode has no target', () => {
     expect(
-      withDefaultSaveResolutionTarget({
+      hydrateMonsterSaveResolutionInAction({
         kind: 'save',
         resolution: { selectionMode: 'targets' },
       }),
@@ -26,7 +23,7 @@ describe('withDefaultSaveResolutionTarget', () => {
       proximity: { kind: 'reach', distance: { value: 10, unit: 'ft' } },
     }
     expect(
-      withDefaultSaveResolutionTarget({
+      hydrateMonsterSaveResolutionInAction({
         kind: 'save',
         resolution: { selectionMode: 'targets', target },
       }),
@@ -44,7 +41,7 @@ describe('hydrateMonsterSaveResolutionInAction', () => {
         areaOfEffect: { shape: 'cone', length: 30, width: 5 },
       },
     })
-    expect(withDefaultSaveResolutionTarget(hydrated)).toEqual({
+    expect(hydrated).toEqual({
       kind: 'save',
       resolution: {
         selectionMode: 'self',

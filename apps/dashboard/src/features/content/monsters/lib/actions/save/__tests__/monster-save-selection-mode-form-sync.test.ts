@@ -65,4 +65,30 @@ describe('buildMonsterSaveSelectionModeValueSyncs', () => {
       ],
     })
   })
+  it('uses trait scope for Death Burst and leaves ordinary selected targets active', () => {
+    const sync = buildMonsterSaveSelectionModeValueSyncs().find(
+      (entry) => entry.dependsOn[0] === 'traits',
+    )!
+    const target = { kind: 'creature' }
+    const resolution = { selectionMode: 'targets', target }
+    const values = {
+      traits: [
+        { id: 'ordinary', kind: 'save', resolution },
+        { id: 'burst', definitionId: 'death-burst', resolution },
+      ],
+    }
+    expect(sync.apply(values, ['traits'])).toMatchObject({
+      patch: {
+        traits: [
+          values.traits[0],
+          {
+            definitionId: 'death-burst',
+            resolution: { selectionMode: 'self' },
+          },
+        ],
+      },
+      clearPaths: ['traits.1.resolution.target', 'traits.1.resolution.origin'],
+    })
+    expect(resolution.target).toBe(target)
+  })
 })
