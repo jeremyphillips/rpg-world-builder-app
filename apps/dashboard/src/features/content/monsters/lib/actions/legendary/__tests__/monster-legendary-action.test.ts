@@ -7,6 +7,7 @@ import {
   getMonsterActionKindLabel,
 } from '@rpg/contracts'
 
+import { toAcquisitionDropdownItems } from '../../../../../lib/acquisition'
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 import {
   LEGENDARY_ACTION_CATEGORY_LABELS,
@@ -49,7 +50,7 @@ describe('legendary action acquisition', () => {
 
   it('groups legendary choices and explains each disabled item', () => {
     const values = resolveMonsterCreateDefaultValues()
-    const items = legendaryActionAcquisitionItems(values, ctx)
+    const items = toAcquisitionDropdownItems(legendaryActionAcquisitionItems(values, ctx))
     expect(
       items.map((item) => [
         item.groupId,

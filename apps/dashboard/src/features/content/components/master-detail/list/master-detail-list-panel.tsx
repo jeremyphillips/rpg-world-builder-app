@@ -17,15 +17,15 @@ import {
   type BuildAvailabilityCountSupplementOptions,
 } from '../../../lib/campaign-access/availability-count-supplement'
 import { isElementOutsideScrollport } from './internal/is-element-outside-scrollport'
-import type { MasterDetailAcquisitionConfig } from '../../../lib/master-detail/master-detail-acquisition-config.types'
+import type { AcquisitionMenuDescriptor } from '../../../lib/acquisition/acquisition.types'
 import type { MasterDetailListItem } from '../../../lib/master-detail/master-detail-list-item.types'
+import { adaptMasterDetailAcquisition } from './adapt-master-detail-acquisition'
 import type { MasterDetailItemMeta } from '../../../lib/master-detail/metadata/master-detail-item-meta'
 import { MasterDetailListRow } from './internal/list-row'
 import { MasterDetailSortableListRows } from './internal/sortable-list-rows'
 import {
   masterDetailEmptyListLabel,
   masterDetailEmptySectionLabel,
-  masterDetailItemFieldNoun,
 } from '../../../lib/master-detail/master-detail-constants'
 import type { MasterDetailItemNounTerm } from '../../../lib/master-detail/master-detail-item-noun'
 import {
@@ -39,16 +39,19 @@ import {
 
 export type { MasterDetailItemMeta, MasterDetailListItem }
 
-/** Presentation acquisition props (ButtonDropdown-shaped); domain builds {@link MasterDetailAcquisitionConfig}. */
-export type MasterDetailAcquisition = MasterDetailAcquisitionConfig
+/** Domain acquisition menu plus host selection policy — adapts at the list boundary. */
+export type MasterDetailAcquisition = AcquisitionMenuDescriptor & {
+  onSelectItem: (id: string) => void
+}
 
 function buttonDropdownAcquisitionProps(
   itemNoun: MasterDetailItemNounTerm,
   acquisition: MasterDetailAcquisition,
 ): ButtonDropdownSearchableProps {
+  const presentation = adaptMasterDetailAcquisition(acquisition, itemNoun, acquisition.onSelectItem)
   return {
-    ...acquisition,
-    noun: masterDetailItemFieldNoun(itemNoun),
+    ...presentation,
+    noun: presentation.searchNoun,
   }
 }
 

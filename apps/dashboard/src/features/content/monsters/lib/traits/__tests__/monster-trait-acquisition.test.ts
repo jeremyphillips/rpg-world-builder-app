@@ -7,20 +7,22 @@ import {
   getCreatureTraitSearchTerms,
   listPresetFamilies,
 } from '@rpg/contracts'
-import { familyAcquisitionItemId } from '../../../../lib/acquisition'
+import { familyAcquisitionItemId, toAcquisitionDropdownItems } from '../../../../lib/acquisition'
 import { resolveCreatureTraitAcquisitionSelection } from '../../../../lib/acquisition/creature-trait-acquisition-selection'
 
 import { isButtonDropdownFamilyItem, isButtonDropdownLeafItem } from '@rpg/ui'
 
-import { monsterTraitAcquisitionDropdownItems } from '../monster-trait-acquisition'
+import { monsterTraitAcquisitionOptions } from '../monster-trait-acquisition'
 import { CREATURE_TRAIT_SAVE_ITEM_ID } from '../../../../lib/creature-traits/creature-trait-add-menu'
 import { CREATURE_TRAIT_CUSTOM_DESCRIPTION } from '../../../../lib/creature-traits/creature-trait-custom-description'
 
-describe('monsterTraitAcquisitionDropdownItems', () => {
-  const items = monsterTraitAcquisitionDropdownItems({
-    rulesetId: 'srd-cc-5.2.1',
-    traits: [],
-  })
+describe('monsterTraitAcquisitionOptions', () => {
+  const items = toAcquisitionDropdownItems(
+    monsterTraitAcquisitionOptions({
+      rulesetId: 'srd-cc-5.2.1',
+      traits: [],
+    }),
+  )
 
   const templateOverlap = new Set<string>(CREATURE_TRAIT_TEMPLATE_IDS)
 
@@ -64,10 +66,12 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
   })
 
   it('disables a preset that is already on the monster', () => {
-    const taken = monsterTraitAcquisitionDropdownItems({
-      rulesetId: 'srd-cc-5.2.1',
-      traits: [{ id: 'fly-1', definitionId: 'flyby' }],
-    })
+    const taken = toAcquisitionDropdownItems(
+      monsterTraitAcquisitionOptions({
+        rulesetId: 'srd-cc-5.2.1',
+        traits: [{ id: 'fly-1', definitionId: 'flyby' }],
+      }),
+    )
     expect(taken.find((item) => item.id === 'preset:flyby')).toMatchObject({
       disabled: true,
       disabledReason: 'Only one Flyby is allowed.',
@@ -106,10 +110,12 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
   })
 
   it('projects registration copy on light sensitivity family rows', () => {
-    const templateItems = monsterTraitAcquisitionDropdownItems({
-      rulesetId: 'srd-cc-5.2.1',
-      traits: [],
-    })
+    const templateItems = toAcquisitionDropdownItems(
+      monsterTraitAcquisitionOptions({
+        rulesetId: 'srd-cc-5.2.1',
+        traits: [],
+      }),
+    )
     expect(templateItems.find((item) => item.id === 'template:light-sensitivity')).toBeUndefined()
     const family = templateItems.find(
       (item): item is Extract<(typeof templateItems)[number], { kind: 'family' }> =>
@@ -130,10 +136,12 @@ describe('monsterTraitAcquisitionDropdownItems', () => {
   })
 
   it('uses vocabulary descriptions for overlapping template rows', () => {
-    const templateItems = monsterTraitAcquisitionDropdownItems({
-      rulesetId: 'srd-cc-5.2.1',
-      traits: [],
-    })
+    const templateItems = toAcquisitionDropdownItems(
+      monsterTraitAcquisitionOptions({
+        rulesetId: 'srd-cc-5.2.1',
+        traits: [],
+      }),
+    )
     const magicResistance = templateItems.find((item) => item.id === 'template:magic-resistance')
     const packTactics = templateItems.find((item) => item.id === 'template:pack-tactics')
     expect(

@@ -16,10 +16,7 @@ import {
   MasterDetailGrid,
   MasterDetailListPanel,
 } from '../../../../components/master-detail'
-import {
-  masterDetailItemFieldNoun,
-  masterDetailItemNounLabel,
-} from '../../../../lib/master-detail/master-detail-constants'
+import { masterDetailItemNounLabel } from '../../../../lib/master-detail/master-detail-constants'
 import { countMasterDetailRowsWithIssues } from '../../../../lib/master-detail/master-detail-row-validation'
 import { assignMasterDetailSectionLabels } from '../../../../lib/master-detail/metadata/assign-master-detail-section-labels'
 import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/embedded/build-embedded-master-detail-rows'
@@ -128,7 +125,7 @@ function buildMonsterActionAcquisition({
   ctx: ContentFormCtx
   onSelect: (section: MonsterActionSection, choice: MonsterActionAcquisitionChoice) => void
 }) {
-  const items =
+  const options =
     section === 'legendaryActions'
       ? legendaryActionAcquisitionItems(values, ctx)
       : monsterActionAcquisitionItems({
@@ -147,13 +144,10 @@ function buildMonsterActionAcquisition({
     section === 'legendaryActions' || section === 'reactions'
       ? [...LEGENDARY_ACTION_ACQUISITION_GROUPS]
       : [...MONSTER_ACTION_ACQUISITION_GROUPS]
-  const groups = groupSource.filter((group) => items.some((item) => item.groupId === group.id))
   return {
     label: MONSTER_ADD_LABEL,
-    supportingWrap: true,
-    searchNoun: masterDetailItemFieldNoun(MONSTER_ACTION_ITEM_NOUN),
-    groups,
-    items,
+    groups: groupSource,
+    options,
     onSelectItem: (id: string) => {
       const choice = parseMonsterActionAcquisitionId(id)
       if (choice) onSelect(section, choice)

@@ -18,6 +18,15 @@ ESLint on the dashboard blocks, for code outside the subsystem:
 Presentation helpers that stay family-private (detail-body layout, list row
 chrome) are **not** lib concerns — see the components README tiers table.
 
+## Acquisition (domain → list presentation)
+
+Domain menus use `AcquisitionMenuDescriptor` (`label`, `groups`, `options`) from
+[`lib/acquisition`](../acquisition). Host modules attach selection policy
+(`onSelectItem`). **`adapt-master-detail-acquisition.ts`** in
+`components/master-detail/list/` is the only master-detail adapter:
+options → `ButtonDropdown` rows, default `supportingWrap` / `searchNoun`, and
+group filtering for the list panel.
+
 ## Dependency direction
 
 ```text

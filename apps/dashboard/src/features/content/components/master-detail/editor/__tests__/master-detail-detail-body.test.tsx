@@ -156,19 +156,21 @@ describe('MasterDetailDetailBody', () => {
     expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()
   })
 
-  it('rejects a slot without a binding declaration before mounting the region', () => {
-    expect(() =>
-      render(
-        <Shell>
-          <MasterDetailDetailBody
-            primaryItemFields={[{ kind: 'slot', name: 'persist', render: () => null }]}
-            idPrefix="feature"
-            selectedFieldId="row-1"
-            namePrefix="features.0"
-          />
-        </Shell>,
-      ),
-    ).toThrow('Missing detail slot binding declaration for "features.0.persist"')
+  it('does not enforce missing slot binding declarations at the detail body boundary', () => {
+    render(
+      <Shell>
+        <MasterDetailDetailBody
+          primaryItemFields={[{ kind: 'slot', name: 'persist', render: () => null }]}
+          idPrefix="feature"
+          selectedFieldId="row-1"
+          namePrefix="features.0"
+        />
+      </Shell>,
+    )
+
+    // Array item fields (`enforceUniqueFieldBindings`) and the content commit pipeline own this check.
+    expect(screen.getByTestId('form-feature-row-1-primary')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('permits same-region persistence and rejects a competing region within that subtree', () => {

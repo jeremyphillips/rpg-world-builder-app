@@ -6,12 +6,11 @@ import {
   creatureTraitTemplateRow,
 } from '../../../../lib/creature-traits/creature-trait-add-menu'
 import { FormEmbeddedMasterDetailEditor } from '../../../../components/master-detail'
-import { masterDetailItemFieldNoun } from '../../../../lib/master-detail/master-detail-constants'
 import { useMasterDetailArray } from '../../../../lib/master-detail/field-array/use-master-detail-array'
 import { createMonsterRowId } from '../../../lib/master-detail/monster-row-id'
 import {
   MONSTER_TRAIT_ACQUISITION_GROUPS,
-  monsterTraitAcquisitionDropdownItems,
+  monsterTraitAcquisitionOptions,
 } from '../../../lib/traits/monster-trait-acquisition'
 import { collectMonsterFormAdvisories } from '../../../lib/advisories/monster-form-advisories'
 import { MONSTER_ADD_LABEL } from '../../../lib/master-detail/monster-master-detail-labels'
@@ -46,9 +45,9 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
   const editor = useMasterDetailArray('traits', makeItemDefaults)
   const traits = values?.traits
   const monsterName = values?.name
-  const items = useMemo(
+  const acquisitionOptions = useMemo(
     () =>
-      monsterTraitAcquisitionDropdownItems({
+      monsterTraitAcquisitionOptions({
         rulesetId: ctx.rulesetId ?? '',
         traits: traits ?? [],
       }),
@@ -126,9 +125,7 @@ export function MonsterTraitsEditor({ ctx }: { ctx: ContentFormCtx }) {
       acquisition={{
         label: MONSTER_ADD_LABEL,
         groups: MONSTER_TRAIT_ACQUISITION_GROUPS,
-        supportingWrap: true,
-        searchNoun: masterDetailItemFieldNoun(MONSTER_TRAIT_ITEM_NOUN),
-        items,
+        options: acquisitionOptions,
         onSelectItem: (id: string) => {
           if (id.startsWith('template:')) {
             const templateId = id.slice('template:'.length)

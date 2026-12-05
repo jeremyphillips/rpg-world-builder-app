@@ -1,11 +1,6 @@
-import type { ButtonDropdownItem } from '@rpg/ui'
 import { CREATURE_TRAIT_GROUPS, type CreatureTraitVocabularyId } from '@rpg/contracts'
 
-import {
-  toAcquisitionDropdownItems,
-  type AcquisitionFamilyOption,
-  type AcquisitionMenuOption,
-} from '../../../lib/acquisition'
+import { type AcquisitionFamilyOption, type AcquisitionMenuOption } from '../../../lib/acquisition'
 import {
   MONSTER_TRAIT_ACQUISITION_GROUPS,
   MONSTER_TRAIT_TEMPLATE_GROUP,
@@ -56,12 +51,6 @@ export function monsterTraitAcquisitionOptions(input: {
     rulesetId: input.rulesetId,
     traits: input.traits,
   }).items
-}
-
-export function monsterTraitAcquisitionDropdownItems(
-  input: Parameters<typeof monsterTraitAcquisitionOptions>[0],
-): ButtonDropdownItem[] {
-  return toAcquisitionDropdownItems(monsterTraitAcquisitionOptions(input))
 }
 
 export type { AcquisitionFamilyOption }

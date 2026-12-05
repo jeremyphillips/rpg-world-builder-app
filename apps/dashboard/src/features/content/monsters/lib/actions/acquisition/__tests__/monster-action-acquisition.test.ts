@@ -28,6 +28,7 @@ import { isButtonDropdownFamilyItem, isButtonDropdownLeafItem } from '@rpg/ui'
 import {
   createDraftRowFromAcquisitionId,
   familyAcquisitionItemId,
+  toAcquisitionDropdownItems,
 } from '../../../../../lib/acquisition'
 
 import {
@@ -51,6 +52,12 @@ const weapons = [
   { entryId: 'bow', label: 'Shortbow', equipped: false },
 ]
 
+function monsterActionAcquisitionDropdownItems(
+  input: Parameters<typeof monsterActionAcquisitionItems>[0],
+) {
+  return toAcquisitionDropdownItems(monsterActionAcquisitionItems(input))
+}
+
 describe('monster action acquisition inputs', () => {
   it.each(['toString', 'constructor', '__proto__', 'create:unsupported'])(
     'rejects the unregistered acquisition ID %s',
@@ -67,7 +74,7 @@ describe('monster action acquisition inputs', () => {
 
 describe('monsterActionAcquisitionItems', () => {
   it('adds an unused equipped weapon and disables an unequipped one', () => {
-    const items = monsterActionAcquisitionItems({ weapons, allowAddWeapon: true })
+    const items = monsterActionAcquisitionDropdownItems({ weapons, allowAddWeapon: true })
     expect(items.find((item) => item.id === 'weapon-entry:sword-1')?.disabled).toBeUndefined()
     expect(parseMonsterActionAcquisitionId('weapon-entry:sword-1')).toEqual({
       type: 'weapon-entry',
@@ -80,7 +87,7 @@ describe('monsterActionAcquisitionItems', () => {
   })
 
   it('disables an equipped weapon row that already has an action', () => {
-    const items = monsterActionAcquisitionItems({
+    const items = monsterActionAcquisitionDropdownItems({
       weapons,
       allowAddWeapon: true,
       weaponActions: [
@@ -107,7 +114,7 @@ describe('monsterActionAcquisitionItems', () => {
 })
 
 describe('monster action acquisition presentation', () => {
-  const items = monsterActionAcquisitionItems({ weapons: [], allowAddWeapon: true })
+  const items = monsterActionAcquisitionDropdownItems({ weapons: [], allowAddWeapon: true })
 
   it('uses General for custom actions and describes what each item creates', () => {
     expect(MONSTER_ACTION_ACQUISITION_GROUPS.map((group) => group.label)).toEqual([
@@ -149,7 +156,7 @@ describe('monster action acquisition presentation', () => {
     )
     expect(items.find((item) => item.id === 'create:save')).toBeUndefined()
     expect(parseMonsterActionAcquisitionId('create:save')).toEqual({ type: 'create', kind: 'save' })
-    const bonus = monsterActionAcquisitionItems({
+    const bonus = monsterActionAcquisitionDropdownItems({
       weapons: [],
       allowAddWeapon: true,
       section: 'bonusActions',
@@ -188,14 +195,14 @@ describe('monster action acquisition presentation', () => {
       type: 'create',
       kind: 'leap',
     })
-    const actions = monsterActionAcquisitionItems({
+    const actions = monsterActionAcquisitionDropdownItems({
       weapons: [],
       allowAddWeapon: true,
       section: 'actions',
     })
     expect(actions.some((item) => item.id === 'create:teleport')).toBe(true)
     expect(actions.some((item) => item.id === 'create:leap')).toBe(false)
-    const reactions = monsterActionAcquisitionItems({
+    const reactions = monsterActionAcquisitionDropdownItems({
       weapons,
       allowAddWeapon: true,
       section: 'reactions',
@@ -392,7 +399,7 @@ describe('createSpellActionDraft', () => {
 
 describe('primary Spellcasting acquisition', () => {
   it('offers Spellcasting only in Actions and disables a second profile', () => {
-    const actions = monsterActionAcquisitionItems({
+    const actions = monsterActionAcquisitionDropdownItems({
       weapons: [],
       allowAddWeapon: true,
       section: 'actions',
@@ -411,7 +418,7 @@ describe('primary Spellcasting acquisition', () => {
       castingAbility: { kind: 'ability', ability: 'int' },
       spells: [{ spellId: 'srd:fire-bolt' }],
     }
-    const taken = monsterActionAcquisitionItems({
+    const taken = monsterActionAcquisitionDropdownItems({
       weapons: [],
       allowAddWeapon: true,
       section: 'actions',
@@ -427,7 +434,7 @@ describe('primary Spellcasting acquisition', () => {
       disabledReasonTransport: spellDuplicateTransport,
     })
 
-    const bonus = monsterActionAcquisitionItems({
+    const bonus = monsterActionAcquisitionDropdownItems({
       weapons: [],
       allowAddWeapon: true,
       section: 'bonusActions',
@@ -439,7 +446,7 @@ describe('primary Spellcasting acquisition', () => {
 
 describe('repeatability acquisition', () => {
   it('disables singleton menu entries and restores them when rows are removed', () => {
-    const occupied = monsterActionAcquisitionItems({
+    const occupied = monsterActionAcquisitionDropdownItems({
       weapons: [],
       allowAddWeapon: true,
       section: 'actions',
@@ -457,7 +464,7 @@ describe('repeatability acquisition', () => {
       disabledReasonTransport: multiattackTransport,
     })
 
-    const open = monsterActionAcquisitionItems({
+    const open = monsterActionAcquisitionDropdownItems({
       weapons: [],
       allowAddWeapon: true,
       section: 'actions',
@@ -465,7 +472,7 @@ describe('repeatability acquisition', () => {
     })
     expect(open.find((item) => item.id === 'preset:multiattack')?.disabled).toBeUndefined()
 
-    const natural = monsterActionAcquisitionItems({
+    const natural = monsterActionAcquisitionDropdownItems({
       weapons: [],
       allowAddWeapon: true,
       section: 'actions',

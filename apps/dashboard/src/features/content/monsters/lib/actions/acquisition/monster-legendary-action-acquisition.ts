@@ -8,7 +8,6 @@ import {
   type SpellCastingSections,
 } from '@rpg/contracts'
 
-import type { ButtonDropdownItem } from '@rpg/ui'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import {
   LEGENDARY_ACTION_CATEGORY_LABELS,
@@ -34,9 +33,9 @@ import {
 import { listActionReferenceAcquisitionTargets } from '../references/action-reference-acquisition'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import {
+  type AcquisitionMenuOption,
   type AcquisitionOption,
   resolveAcquisitionAvailability,
-  toAcquisitionDropdownItem,
 } from '../../../../lib/acquisition'
 
 export const LEGENDARY_ACTION_ACQUISITION_GROUPS = [
@@ -87,7 +86,7 @@ export function legendaryReferenceTargets(values: MonsterFormValues): MonsterAct
 export function legendaryActionAcquisitionItems(
   values: MonsterFormValues,
   ctx: Pick<ContentFormCtx, 'spellCatalogStatus'>,
-): ButtonDropdownItem[] {
+): AcquisitionMenuOption[] {
   const targets = legendaryReferenceTargets(values)
   const sources = legendarySpellcastingSources(values)
   const catalogReady = ctx.spellCatalogStatus === 'ready'
@@ -136,7 +135,7 @@ export function legendaryActionAcquisitionItems(
       availability: { status: 'available' },
     },
   ]
-  return items.map(toAcquisitionDropdownItem)
+  return items
 }
 
 export function createLegendaryActionDraft(

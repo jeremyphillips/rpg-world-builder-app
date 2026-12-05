@@ -827,6 +827,46 @@ const traitPipelineImportOptions =
 const traitFormFieldImportOptions =
   dashboardTraitComposerFormFieldImportGuard.rules['no-restricted-imports'][1]
 
+const dashboardDomainAcquisitionPresentationImportGuard = {
+  files: [
+    'src/features/content/classes/lib/**/*.{ts,tsx}',
+    'src/features/content/species/lib/**/*.{ts,tsx}',
+    'src/features/content/monsters/lib/**/*.{ts,tsx}',
+  ],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/features/content/monsters/lib/actions/acquisition/**/*.{ts,tsx}',
+  ],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            name: '@rpg/ui',
+            importNames: ['ButtonDropdownItem', 'ButtonDropdownGroup'],
+            message:
+              'Domain acquisition builders return AcquisitionMenuOption contracts; map to dropdown rows only at the master-detail list adapter or non-MD slot chrome.',
+          },
+          {
+            name: '@/features/content/components/master-detail',
+            importNames: ['MasterDetailAcquisition'],
+            message:
+              'Domain acquisition modules use AcquisitionMenuDescriptor from lib/acquisition, not list-panel presentation types.',
+          },
+        ],
+        patterns: [
+          {
+            group: ['**/master-detail-acquisition-config.types'],
+            message:
+              'MasterDetailAcquisitionConfig was removed; use AcquisitionMenuDescriptor plus adaptMasterDetailAcquisition at the list boundary.',
+          },
+        ],
+      },
+    ],
+  },
+}
+
 const dashboardMonsterAcquisitionImportGuards = [
   {
     ...dashboardMonsterAcquisitionSectionKindsGuard,
@@ -834,10 +874,24 @@ const dashboardMonsterAcquisitionImportGuards = [
       'no-restricted-imports': [
         'error',
         {
-          paths: [...traitPipelineImportOptions.paths, ...monsterAcquisitionImportOptions.paths],
+          paths: [
+            ...traitPipelineImportOptions.paths,
+            ...monsterAcquisitionImportOptions.paths,
+            {
+              name: '@rpg/ui',
+              importNames: ['ButtonDropdownItem', 'ButtonDropdownGroup'],
+              message:
+                'Domain acquisition builders return AcquisitionMenuOption contracts; map to dropdown rows only at the master-detail list adapter or non-MD slot chrome.',
+            },
+          ],
           patterns: [
             ...traitPipelineImportOptions.patterns,
             ...monsterAcquisitionImportOptions.patterns,
+            {
+              group: ['**/master-detail-acquisition-config.types'],
+              message:
+                'MasterDetailAcquisitionConfig was removed; use AcquisitionMenuDescriptor plus adaptMasterDetailAcquisition at the list boundary.',
+            },
           ],
         },
       ],
@@ -1085,4 +1139,5 @@ export default [
   dashboardTraitPipelineImportGuard,
   dashboardTraitComposerFormFieldImportGuard,
   ...dashboardMonsterAcquisitionImportGuards,
+  dashboardDomainAcquisitionPresentationImportGuard,
 ]

@@ -55,7 +55,6 @@ import {
   MONSTER_REACTION_CUSTOM_LABEL,
 } from '../detail-fields/monster-action-mechanic-labels'
 import { monsterAddWeaponShortcut } from '../../equipment/loadout/monster-equipment-notices'
-import type { ButtonDropdownItem } from '@rpg/ui'
 import {
   type AcquisitionAvailabilityFacts,
   isAcquisitionFamilyOption,
@@ -64,8 +63,6 @@ import {
   type AcquisitionMenuOption,
   type AcquisitionOption,
   buildPresetFamilyNestedOption,
-  toAcquisitionDropdownItem,
-  toAcquisitionDropdownItems,
   parseFamilyAcquisitionItemId,
   resolvePresetFamilyAcquisitionSelection,
   resolveAcquisitionAvailability,
@@ -336,7 +333,7 @@ export function monsterActionAcquisitionItems(input: {
   hasReferenceTargets?: boolean
   spellCatalogReady?: boolean
   shapeShiftDisabledReason?: string
-}): ButtonDropdownItem[] {
+}): AcquisitionMenuOption[] {
   const sectionRows: MonsterActionSectionRows = input.sectionRows ?? {
     actions: [],
     bonusActions: [],
@@ -351,7 +348,7 @@ export function monsterActionAcquisitionItems(input: {
       ),
       sectionRows,
       input.section,
-    ).map(toAcquisitionDropdownItem)
+    )
   }
   const movement = portableMovementItems(input.section)
   const equipped = input.weapons.map((weapon) => {
@@ -417,35 +414,33 @@ export function monsterActionAcquisitionItems(input: {
         })
       : undefined
   const weaponsAllowed = input.section === undefined || input.section === 'actions'
-  return toAcquisitionDropdownItems(
-    applyAcquisitionPoliciesToMenu(
-      [
-        ...(weaponsAllowed
-          ? [
-              ...equipped,
-              {
-                id: 'add-weapon',
-                label: monsterAddWeaponShortcut(),
-                groupId: 'equipped' as const,
-                description: { status: 'ready', text: MONSTER_ACQUISITION_ADD_WEAPON_DESCRIPTION },
-                availability: resolveAcquisitionAvailability({
-                  readiness: !input.allowAddWeapon
-                    ? { message: 'Equipment catalog is not ready' }
-                    : undefined,
-                }),
-              },
-              ...(naturalAttackFamilyOption ? [naturalAttackFamilyOption] : []),
-            ]
-          : []),
-        ...special,
-        ...(breathFamilyOption ? [breathFamilyOption] : []),
-        ...movement,
-        ...generalAcquisitionItems(input.section),
-      ] as AcquisitionMenuOption[],
-      sectionRows,
-      input.section,
-      input.shapeShiftDisabledReason,
-    ),
+  return applyAcquisitionPoliciesToMenu(
+    [
+      ...(weaponsAllowed
+        ? [
+            ...equipped,
+            {
+              id: 'add-weapon',
+              label: monsterAddWeaponShortcut(),
+              groupId: 'equipped' as const,
+              description: { status: 'ready', text: MONSTER_ACQUISITION_ADD_WEAPON_DESCRIPTION },
+              availability: resolveAcquisitionAvailability({
+                readiness: !input.allowAddWeapon
+                  ? { message: 'Equipment catalog is not ready' }
+                  : undefined,
+              }),
+            },
+            ...(naturalAttackFamilyOption ? [naturalAttackFamilyOption] : []),
+          ]
+        : []),
+      ...special,
+      ...(breathFamilyOption ? [breathFamilyOption] : []),
+      ...movement,
+      ...generalAcquisitionItems(input.section),
+    ] as AcquisitionMenuOption[],
+    sectionRows,
+    input.section,
+    input.shapeShiftDisabledReason,
   )
 }
 

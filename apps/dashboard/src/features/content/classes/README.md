@@ -16,7 +16,7 @@ The **Character creation** tab edits optional `characterCreation.startingEquipme
 
 The classes overview surfaces `unresolvedSubclassOverlayCount` with a warning link to class edit using `?tab=subclasses` (see `class-edit-navigation.lib.ts`).
 
-The **Subclasses** tab uses the shared [`NestedResourceMasterDetailEditor`](../components/master-detail/nested-resource-master-detail-editor.tsx): subclasses load from the nested API (system + homebrew + patches), broad campaign availability + **Change** live in the detail shell, and **Save subclass** persists the full body via nested POST/PATCH. Homebrew rows delete through the detail overflow menu and shared deletion flow (`409` when characters reference the subclass). Authoring is gated until the class is saved and until the **Features** tab includes the explicit subclass-choice feature.
+The **Subclasses** tab uses the shared [`NestedResourceMasterDetailEditor`](../components/master-detail) ([`nested-resource/nested-resource-master-detail-editor.tsx`](../components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx) — **restricted consumer**; import via the barrel only where ESLint allowlists). Subclasses load from the nested API (system + homebrew + patches), broad campaign availability + **Change** live in the detail shell, and **Save subclass** persists the full body via nested POST/PATCH. Homebrew rows delete through the detail overflow menu and shared deletion flow (`409` when characters reference the subclass). Authoring is gated until the class is saved and until the **Features** tab includes the explicit subclass-choice feature.
 
 ## Key files
 

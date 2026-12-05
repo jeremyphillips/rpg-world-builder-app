@@ -78,8 +78,7 @@ describe('MasterDetailListPanel', () => {
         acquisition={{
           label: 'Custom add',
           groups: [],
-          items: [],
-          supportingWrap: false,
+          options: [],
           onSelectItem: vi.fn(),
         }}
       />,
@@ -97,8 +96,13 @@ describe('MasterDetailListPanel', () => {
         acquisition={{
           label: 'Add',
           groups: [],
-          items: [{ id: 'custom', label: 'Custom feature' }],
-          supportingWrap: false,
+          options: [
+            {
+              id: 'custom',
+              label: 'Custom feature',
+              availability: { status: 'available' },
+            },
+          ],
           onSelectItem: vi.fn(),
         }}
       />,

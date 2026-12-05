@@ -1,8 +1,7 @@
-import type { ButtonDropdownItem } from '@rpg/ui'
 import type { AcquisitionSelection } from '@rpg/contracts'
 
 import type { LabelDescriptionActiveVocabulary } from '@/features/vocabulary'
-import { toAcquisitionDropdownItems, type AcquisitionMenuOption } from '../../lib/acquisition'
+import type { AcquisitionMenuOption } from '../../lib/acquisition'
 import {
   projectCreatureTraitAcquisition,
   SPECIES_SENSE_MISSING_DESCRIPTION_MESSAGE,
@@ -36,10 +35,4 @@ export function speciesTraitAcquisitionOptions(input: {
     senseVocabulary: input.senseVocabulary,
     senseVocabularyStatus: input.senseVocabularyStatus,
   }).items
-}
-
-export function speciesTraitAcquisitionDropdownItems(
-  input: Parameters<typeof speciesTraitAcquisitionOptions>[0],
-): ButtonDropdownItem[] {
-  return toAcquisitionDropdownItems(speciesTraitAcquisitionOptions(input))
 }
