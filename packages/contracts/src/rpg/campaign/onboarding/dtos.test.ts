@@ -1,25 +1,36 @@
 import { describe, expect, it } from 'vitest'
 
+import type { CharacterBuilderDraft } from '../../runtime/character-builder/draft/draft'
 import { finalizePcCharacterBuild } from '../../runtime/character-builder/finalize/finalize'
 import { createEmptyCharacterBuilderDraft } from '../../runtime/character-builder/draft/draft'
 import { builderTestContext } from '../../runtime/character-builder/__tests__/fixtures/test-fixtures'
+import { ORIGIN_LANGUAGES_CHOICE_ID } from '../../primitives/proficiency/character-creation-proficiency-rules'
 import { campaignOnboardingContextSchema } from './dtos'
 import { completeCampaignOnboardingInputSchema } from '../../runtime/campaign-character'
 
-function makeCompleteDraft() {
+function makeCompleteDraft(overrides: Partial<CharacterBuilderDraft> = {}): CharacterBuilderDraft {
   return {
     ...createEmptyCharacterBuilderDraft(),
     identity: {
       name: 'Verna',
-      alignment: 'ng' as const,
-      gender: 'female' as const,
+      alignment: 'ng',
+      gender: 'female',
       narrative: { backstory: 'A veteran soldier.' },
     },
     species: { speciesId: 'srd-cc-5.2.1:dwarf' },
     class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
     abilities: {
-      method: 'standard-array' as const,
+      method: 'standard-array',
       scores: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+    },
+    ...overrides,
+    choiceSelections: {
+      'class:srd-cc-5.2.1:fighter:class-skills': [
+        'srd-cc-5.2.1:athletics',
+        'srd-cc-5.2.1:acrobatics',
+      ],
+      [`ruleset:srd-cc-5.2.1:${ORIGIN_LANGUAGES_CHOICE_ID}`]: ['elvish', 'dwarvish'],
+      ...overrides.choiceSelections,
     },
   }
 }

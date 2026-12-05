@@ -88,8 +88,16 @@ function findingsFromSchema(
   const found = new Map<string, Exclude<ProvenanceFieldStatus, 'absent'>>()
   for (const [key, field] of Object.entries(inner.shape)) {
     const array = unwrap(field)
-    if (array.def.type !== 'array' || !array.element) continue
-    const status = elementProvenanceStatus(array.element)
+    if (array.def.type === 'array' && array.element) {
+      const status = elementProvenanceStatus(array.element)
+      if (status !== 'absent') found.set(key, status)
+      continue
+    }
+    const object = unwrap(field)
+    if (object.def.type !== 'object' || !object.shape?.actions) continue
+    const actionsArray = unwrap(object.shape.actions)
+    if (actionsArray.def.type !== 'array' || !actionsArray.element) continue
+    const status = elementProvenanceStatus(actionsArray.element)
     if (status !== 'absent') found.set(key, status)
   }
   return found
