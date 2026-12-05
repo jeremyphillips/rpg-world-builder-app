@@ -186,6 +186,11 @@ PATCH accepts `campaignNpcStatusPatchSchema` (optional `vital` and/or `roster` p
 PC vital PATCH is deferred — see
 [character-vital-and-campaign-participation.md](./character-vital-and-campaign-participation.md).
 
+What each writer’s POST body is allowed to assert vs what the API assigns or
+re-validates (including onboarding content eligibility and import vs builder
+finalize) →
+[persistence-trust.md](../../../packages/contracts/docs/character-builder/persistence-trust.md).
+
 ## Build finalization
 
 | Function                      | Purpose                                                           |
