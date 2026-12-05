@@ -297,4 +297,105 @@ describe('useBuilderSession', () => {
     expect(store.getState().draft.touchedStepIds).toEqual(touchedBefore)
     expect(store.getState().draft.equipment?.skipped).not.toBe(true)
   })
+
+  it('clears choice selections in the store when proficiency picks are removed', async () => {
+    const userId = 'u1'
+    const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+    const catalogIndex = indexCharacterBuildCatalog(populatedBuilderCatalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)
+    expect(scope).not.toBeNull()
+
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
+    const store = getCharacterBuilderStore(storageKey, scope!)
+    const classId = populatedBuilderCatalog.classes[0]!.id
+    const seed = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId, level: 1 as const },
+    }
+
+    const queryClient = makeTestQueryClient()
+    queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+
+    const { result } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          seed,
+          onSubmit: async () => {},
+          onSubmitError: () => {},
+        }),
+      { wrapper: createStrictSessionWrapper(queryClient) },
+    )
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+
+    const draft = result.current.draft!
+    const resolution = result.current.resolution ?? resolveCharacterBuild(draft, context)
+    const skillChoiceSet = (resolutionChoiceSets(resolution) ?? []).find(
+      (choiceSet) => choiceSet.choiceType === 'skillProficiency' && choiceSet.max > 0,
+    )
+    expect(skillChoiceSet).toBeDefined()
+    const eligibleId = skillChoiceSet!.options[0]?.id
+    expect(eligibleId).toBeTruthy()
+
+    result.current.actions.applyChoiceSelection(skillChoiceSet!.id, [eligibleId!])
+    await waitFor(() => {
+      expect(store.getState().draft.choiceSelections[skillChoiceSet!.id]).toEqual([eligibleId])
+    })
+
+    result.current.actions.applyChoiceSelection(skillChoiceSet!.id, [])
+    await waitFor(() => {
+      expect(store.getState().draft.choiceSelections[skillChoiceSet!.id]).toEqual([])
+    })
+  })
+
+  it('ignores ineligible choice selections without mutating the builder store', async () => {
+    const userId = 'u1'
+    const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+    const catalogIndex = indexCharacterBuildCatalog(populatedBuilderCatalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)
+    expect(scope).not.toBeNull()
+
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
+    const store = getCharacterBuilderStore(storageKey, scope!)
+    const classId = populatedBuilderCatalog.classes[0]!.id
+    const seed = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId, level: 1 as const },
+    }
+
+    const queryClient = makeTestQueryClient()
+    queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+
+    const { result } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          seed,
+          onSubmit: async () => {},
+          onSubmitError: () => {},
+        }),
+      { wrapper: createStrictSessionWrapper(queryClient) },
+    )
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+
+    const draftBefore = store.getState().draft
+    const resolution = result.current.resolution ?? resolveCharacterBuild(draftBefore, context)
+    const skillChoiceSet = (resolutionChoiceSets(resolution) ?? []).find(
+      (choiceSet) => choiceSet.choiceType === 'skillProficiency' && choiceSet.max > 0,
+    )
+    expect(skillChoiceSet).toBeDefined()
+
+    result.current.actions.applyChoiceSelection(skillChoiceSet!.id, ['not-a-real-option-id'])
+
+    expect(store.getState().draft).toBe(draftBefore)
+    expect(store.getState().draft.choiceSelections[skillChoiceSet!.id]).toBeUndefined()
+  })
 })
