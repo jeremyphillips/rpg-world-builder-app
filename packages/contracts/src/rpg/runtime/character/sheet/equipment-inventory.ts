@@ -11,8 +11,11 @@ import { normalizeEquipmentInstance } from '../../../content/equipment/instance/
 import { refineEquipmentInstanceInvariants } from '../../../content/equipment/instance/instance-invariants'
 import type { CharacterWealthGrant } from '../../../content/lib/grants/wealth-grant'
 import type { EquipmentKind } from '../../../vocab/equipment/kind'
-import type { CreatureEquipmentCatalog } from '../../creature/equipment'
-import { toEquippedArmorPieceForEntry, type EquippedArmorPiece } from '../../creature/armor-class'
+import type { CreatureEquipmentCatalog } from '../../creature/equipment/equipment'
+import {
+  toEquippedArmorPieceForEntry,
+  type EquippedArmorPiece,
+} from '../../creature/combat/armor-class'
 import type { MagicPropertyDefinitionProvider } from '../../../content/equipment/instance/magic-property'
 import { characterSelectionSourcesSchema } from './selection-sources'
 

@@ -4,8 +4,8 @@ import { CheckboxOption } from '@rpg/ui'
 import { EntityCard } from '@/features/content'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
-import { MONSTER_UNDERSTANDS_ONLY_LABEL } from '../../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+import { MONSTER_UNDERSTANDS_ONLY_LABEL } from '../../../../lib/creature-details/monster-creature-details-form-labels'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 import { MonsterCreatureDetailsLanguagesAddField } from '../../creature-details/languages-add-field'
 import { MonsterCreatureDetailsRemoveRowButton } from '../../creature-details/slot-parts'
 

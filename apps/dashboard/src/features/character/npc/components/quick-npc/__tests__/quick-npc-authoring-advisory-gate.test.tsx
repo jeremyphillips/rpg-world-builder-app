@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { CharacterBuildAdvisory } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 import { FormShellFooterScope, FormShellFooterSlot } from '@rpg/ui/form'
 
 import { makeCampaignNpcDetail } from '@/test/fixtures/factories/additional/character'

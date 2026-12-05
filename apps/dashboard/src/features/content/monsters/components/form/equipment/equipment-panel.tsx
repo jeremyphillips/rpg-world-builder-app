@@ -18,15 +18,15 @@ import {
   incrementMonsterPlainStack,
   incrementMonsterPlainStacks,
   setMonsterPlainStackQuantity,
-} from '../../../lib/equipment/monster-equipment-loadout.lib'
-import { buildMonsterLoadoutPickerItems } from '../../../lib/equipment/monster-loadout-picker.lib'
+} from '../../../lib/equipment/loadout/monster-equipment-loadout.lib'
+import { buildMonsterLoadoutPickerItems } from '../../../lib/equipment/loadout/monster-loadout-picker.lib'
 import {
   MONSTER_EQUIPMENT_CATALOG_ERROR,
-  MONSTER_EQUIPMENT_EMPTY_MESSAGE,
   MONSTER_LOADING_EQUIPMENT,
-} from '../../../lib/monster-form-labels'
-import { buildMonsterEquipmentRecommendationGroup } from '../../../lib/equipment/monster-equipment-field-recommendation.lib'
-import type { MonsterEquipmentFormEntry } from '../../../lib/monster-form-values'
+} from '../../../lib/form/monster-form-shell-labels'
+import { MONSTER_EQUIPMENT_EMPTY_MESSAGE } from '../../../lib/equipment/monster-equipment-form-labels'
+import { buildMonsterEquipmentRecommendationGroup } from '../../../lib/equipment/loadout/monster-equipment-field-recommendation.lib'
+import type { MonsterEquipmentFormEntry } from '../../../lib/form/monster-form-values'
 import { useMonsterEquipmentEntryActions } from '../../../hooks/use-monster-equipment-entry-actions'
 
 export function MonsterEquipmentPanel({ ctx }: { ctx: ContentFormCtx }) {

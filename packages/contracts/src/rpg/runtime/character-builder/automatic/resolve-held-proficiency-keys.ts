@@ -2,7 +2,7 @@ import { assembleCharacterProficiencies } from '../assembly/assemble-proficienci
 import type { ChoiceSet } from '../choice-set'
 import { indexCharacterBuildCatalog, type CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import { addOptionIdentityKeys } from '../option-identity'
+import { addOptionIdentityKeys } from './option-identity'
 
 /**
  * Proficiency ids the builder already treats as granted.

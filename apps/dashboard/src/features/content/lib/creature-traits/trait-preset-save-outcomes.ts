@@ -4,4 +4,4 @@ export {
   savingThrowFailureOrSuccessNote as traitPresetSaveFailureOrSuccessNote,
   withSavingThrowFailureOrSuccessOutcome as withTraitPresetSaveFailureOrSuccessOutcome,
   failureOrSuccessRemovalNeedsConfirm as traitPresetSaveFailureOrSuccessRemovalNeedsConfirm,
-} from '../forms/mechanics/saving-throw-outcomes'
+} from '../forms/mechanics/save-authoring/saving-throw-outcomes'

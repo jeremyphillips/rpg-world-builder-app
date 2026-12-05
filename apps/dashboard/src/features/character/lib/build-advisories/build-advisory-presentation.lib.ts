@@ -1,9 +1,8 @@
+import { resolveCharacterBuildAdvisoryMessage, toEquipmentContentId } from '@rpg/contracts'
 import {
-  resolveCharacterBuildAdvisoryMessage,
   characterBuildAdvisoryKey,
-  toEquipmentContentId,
   type CharacterBuildAdvisory,
-} from '@rpg/contracts'
+} from '@rpg/contracts/rpg/character-builder'
 
 export type BuildAdvisoryListItem = {
   key: string

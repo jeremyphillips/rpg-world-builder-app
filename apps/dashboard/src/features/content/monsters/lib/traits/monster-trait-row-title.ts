@@ -1,4 +1,4 @@
-import type { MasterDetailRowTitleConfig } from '../../../lib/master-detail/master-detail-row-title'
+import type { MasterDetailRowTitleConfig } from '../../../lib/master-detail/metadata/master-detail-row-title'
 
 export { resolveTraitCaptionFacts } from '../../../species/lib/species-trait-row-title'
 

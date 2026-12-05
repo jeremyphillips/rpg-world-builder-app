@@ -10,12 +10,12 @@ import {
 } from '@rpg/ui'
 import { FormItems } from '@rpg/ui/form'
 
-import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail/form-embedded-master-detail-editor'
+import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail'
 import { DetailOverflowMenu } from '../../lib/detail/detail-overflow-menu'
 import { detailOverflowDeleteAction } from '../../lib/detail/detail-overflow-actions'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { isEmbeddedRowSystemLocked } from '../../lib/master-detail/is-embedded-row-system-locked'
-import { useMasterDetailArray } from '../../lib/master-detail/use-master-detail-array'
+import { isEmbeddedRowSystemLocked } from '../../lib/master-detail/embedded/is-embedded-row-system-locked'
+import { useMasterDetailArray } from '../../lib/master-detail/field-array/use-master-detail-array'
 import { useHeritageRemovalFlow } from '../hooks/use-heritage-removal-flow'
 import {
   ADD_HERITAGE_OPTION_LABEL,
@@ -34,7 +34,7 @@ import { HERITAGE_OPTION_ROW_TITLE } from '../lib/species-trait-row-title'
 import { useCampaignAccessForm } from '../../lib/campaign-access/campaign-access-form-state'
 import { resolveSpeciesParentCampaignAccess } from '../lib/resolve-species-parent-campaign-access'
 import { heritageOptionItemDefaultValues } from '../lib/species-trait-form-values'
-import type { MasterDetailItemFieldSections } from '../../components/master-detail/master-detail-detail-body'
+import type { MasterDetailItemFieldSections } from '../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
 
 const HERITAGE_FIELD_NAME = 'heritage'
 const OPTIONS_FIELD_NAME = 'heritage.options'

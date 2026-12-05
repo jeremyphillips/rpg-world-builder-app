@@ -141,7 +141,7 @@ function accumulateStartingEquipmentChoices(cls: CharacterClass, acc: InventoryA
   const startingEquipment = cls.characterCreation?.startingEquipment
   if (!startingEquipment) return
 
-  acc.choiceShapes.add('starting-equipment')
+  acc.choiceShapes.add('classes/character-creation/starting-equipment')
 
   for (const option of startingEquipment.options) {
     for (const item of option.items) {

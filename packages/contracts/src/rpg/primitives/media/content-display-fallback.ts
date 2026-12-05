@@ -1,4 +1,4 @@
-import type { CharacterType } from '../../runtime/character/pc-npc-identity'
+import type { CharacterType } from '../../vocab/character-type'
 import type { ContentTypeKey } from '../content/content-type-keys'
 import type { ContentDisplaySurface } from '../media/content-display-surface'
 import type { ContentMediaDomain } from '../media/media-policy'

@@ -1,6 +1,6 @@
 import type { CharacterBuildAdvisoryOfCode } from '../../../character-builder/build-advisory'
 import { equipmentAdvisoryClass } from '../messages/character-builder-advisory-messages'
-import { isEquipmentProficient } from '../resolvers/equipment/is-equipment-proficient'
+import { isEquipmentProficient } from '../equipment/picker/is-equipment-proficient'
 import type { CharacterBuildAdvisoryFacts } from './character-build-advisory-facts'
 import { projectEquipmentAdvisorySubjectIds } from './project-equipment-advisory-subjects'
 

@@ -1,7 +1,7 @@
 import { classFeatureKindSchema, type ClassFeatureKind } from '@rpg/contracts'
 
-import type { MasterDetailRowTitleConfig } from '../../lib/master-detail/master-detail-row-title'
-import type { ClassFeatureCaptionFacts } from '../../lib/master-detail/master-detail-caption-facts'
+import type { MasterDetailRowTitleConfig } from '../../lib/master-detail/metadata/master-detail-row-title'
+import type { ClassFeatureCaptionFacts } from '../../lib/master-detail/metadata/master-detail-caption-facts'
 
 function readFeatureLevel(value: unknown): number | undefined {
   if (typeof value === 'number' && Number.isFinite(value)) return value

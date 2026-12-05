@@ -130,7 +130,7 @@ describe('rules preview lockdown', () => {
   })
 
   it('maps a thrown normalization failure to sanitized guidance', async () => {
-    const monsterNormalization = await import('../monsters/lib/normalize-monster-form-values')
+    const monsterNormalization = await import('../monsters/lib/form/normalize-monster-form-values')
     const internalMessage = 'private normalization failure'
     using normalize = vi
       .spyOn(monsterNormalization, 'normalizeMonsterDraftForPreview')

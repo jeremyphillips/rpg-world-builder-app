@@ -16,15 +16,15 @@ root is the exception surface (not a prohibition on implementation files).
 
 ## Concern index
 
-| Folder                         | Lookup question                                                                                                        |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| [`registry/`](./registry/)     | Where is `ContentFormDef` registered? Where are `ContentFormCtx` types and envelope/id helpers for the write contract? |
-| [`validation/`](./validation/) | Draft sentinels, publish commit validation, tabbed header-only resolver wiring, form validation regression tests       |
-| [`fields/`](./fields/)         | Shared scalar field builders (identity, economy, speed)                                                                |
-| [`mechanics/`](./mechanics/)   | Roll/damage/dice form atoms (spells, equipment)                                                                        |
-| [`grants/`](./grants/)         | Grant union schema, templates, add-menu, display; typed splits in `equipment/` and `proficiency/`                      |
-| [`shells/`](./shells/)         | Create/edit route shells, modal host, layout chrome, submit, coordinated save session                                  |
-| [`preview/`](./preview/)       | Content preview rail glue (`ContentFormDef.preview`, readiness, sheet/player hosts)                                    |
+| Folder                         | Lookup question                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| [`registry/`](./registry/)     | Where is `ContentFormDef` registered? Tab icons, envelope/id helpers for the write contract?                             |
+| [`validation/`](./validation/) | Draft sentinels, publish commit validation, tabbed wiring, drift tests (`content-form-test-registry`)                    |
+| [`fields/`](./fields/)         | Shared scalar field builders; resolution targeting lives in [`fields/resolution/`](./fields/resolution/)                 |
+| [`mechanics/`](./mechanics/)   | [`effects/`](./mechanics/effects/) roll/damage/duration; [`save-authoring/`](./mechanics/save-authoring/) envelope saves |
+| [`grants/`](./grants/)         | Grant union schema, templates, add-menu, display; typed splits in `equipment/` and `proficiency/`                        |
+| [`shells/`](./shells/)         | Create/edit shells, layout, session; commit pipeline in [`shells/submit/pipeline/`](./shells/submit/pipeline/)           |
+| [`preview/`](./preview/)       | Content preview rail glue (`ContentFormDef.preview`, readiness, sheet/player hosts)                                      |
 
 Deep dive: [form-lib-conventions.md](../../../../../docs/form-lib-conventions.md),
 [feature-structure.md § Parent content/lib](../../../../../docs/feature-structure.md).
@@ -51,24 +51,25 @@ client-side. Contract detail:
 
 ## `registry/` — ContentFormDef contract
 
-Includes `content-form-registry.ts` and `content-form-key-helpers.ts`. Key helpers
-are not generic utils — they implement envelope slug, stable nested ids, and edit
-default stripping at the registered form write boundary (`ContentFormInputCtx`).
+Includes `content-form-registry.ts`, `content-form-key-helpers.ts`, and
+`content-form-tab-icons.ts`. Key helpers are not generic utils — they implement
+envelope slug, stable nested ids, and edit default stripping at the registered
+form write boundary (`ContentFormInputCtx`).
 
 ## `shells/` dependency layers
 
 Lower layers are consumed by upper layers (no cycles):
 
 ```text
-registry/ + validation/          (forms infra, outside shells/)
+registry/ + validation/              (forms infra, outside shells/)
         ↑
-edit/load + host/projection      (L1 — shared resolution; edit/load is cross-lifecycle)
+edit/load + host/projection          (L1 — shared resolution; edit/load is cross-lifecycle)
         ↑
-session/ + submit/               (L2 — persistence / submit pipelines)
+session/ + submit/ (+ pipeline/)     (L2 — hooks + commit/write serialization)
         ↑
-layout/                          (L3 — shared page form chrome)
+layout/                              (L3 — shared page form chrome)
         ↑
-create/ + edit/ + host/          (L4 — route/modal entry lifecycles)
+create/ + edit/ + host/              (L4 — route/modal entry lifecycles)
 ```
 
 **Watch:** `shells/edit/content-edit-load.ts` is consumed by create, host, and

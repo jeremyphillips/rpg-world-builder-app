@@ -1,6 +1,6 @@
 import type { CharacterClass } from '../../../content/classes/class'
 import { isArmorEquipment } from '../../../content/equipment'
-import { resolveEquipmentContentId } from '../../../content/starting-equipment'
+import { resolveEquipmentContentId } from '../../../content/classes/character-creation/starting-equipment'
 import type { ArmorCategory } from '../../../vocab/armor/category'
 import type { CharacterArmorProficiencyEntry } from '../../character/sheet/proficiencies'
 import type { ChoiceSet } from '../choice-set'

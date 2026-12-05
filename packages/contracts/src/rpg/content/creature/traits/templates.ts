@@ -7,7 +7,7 @@ import {
   creatureSaveOutcomeOverrideSchema,
   type CreatureRollAdjustment,
   type CreatureSaveOutcomeOverride,
-} from '../effects'
+} from './effects'
 import type { Sense } from '../../../vocab/sense'
 import {
   SENSE_CREATURE_TRAIT_TEMPLATE_ENTRIES,
@@ -26,7 +26,7 @@ import {
   formatLightSensitivityRules,
   lightSensitivityConfigSchema,
   resolveLightSensitivityGrant,
-} from '../light-sensitivity'
+} from '../profile/light-sensitivity'
 
 export type CreatureTraitTemplateHost = 'species' | 'monster'
 

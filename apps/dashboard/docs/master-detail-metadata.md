@@ -2,6 +2,9 @@
 
 List rows and detail headers share one resolved object for captions and titles. Domain code supplies **structured caption facts** and identity bindings; shared formatters project display strings.
 
+Shared modules live under `lib/master-detail/metadata/` (title/caption/types) and
+`lib/master-detail/embedded/` (`resolveEmbeddedListDisplay`, `resolveEmbeddedRowMeta`).
+
 ## Ownership (where code lives)
 
 | Concern                  | Location                                                    | Role                                                                                 |

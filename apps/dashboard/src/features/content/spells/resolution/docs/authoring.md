@@ -90,7 +90,7 @@ occur. Dialog copy: `resolution-change-dialog.lib.ts`.
 ## Area geometry
 
 Casting `areaOfEffect` and `resolution.areaOfEffect` share
-`areaGeometryFormFields` in `features/content/lib/forms/fields/area-geometry-form-fields.ts`.
+`areaGeometryFormFields` in `features/content/lib/forms/fields/resolution/area-geometry-form-fields.ts`.
 Resolution passes its self/point gating through that builder's `visibility`.
 The shared contract is `areaGeometrySchema`. Stat-block sentences use
 `formatAreaGeometry(area, 'stat-block')` (`15-foot Cone`,

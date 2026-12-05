@@ -45,7 +45,7 @@ const duplicateContentDialogPath = fileURLToPath(
   new URL('../../../duplication/duplicate-content-dialog.tsx', import.meta.url),
 )
 const masterDetailInlineTitlePath = fileURLToPath(
-  new URL('../../../../components/master-detail/master-detail-inline-title.tsx', import.meta.url),
+  new URL('../../../../components/master-detail/editor/internal/inline-title.tsx', import.meta.url),
 )
 
 const manualPublishParsePattern = /resolveContentFormSchema\([^)]*,\s*['"]publish['"]\)\.parse\(/

@@ -5,6 +5,11 @@ five layers with **downward** imports (see dependency rules below). The root
 barrel (`src/index.ts`) re-exports `shared/` plus everything under `rpg/` so
 existing `import { … } from '@rpg/contracts'` usage stays unchanged.
 
+Cross-cutting directory principles →
+[directory-organization.md](../../../docs/directory-organization.md).
+Test placement →
+[verification-artifacts.md](../../../docs/verification-artifacts.md).
+
 **Dev Bench** (`dev-bench/`) is isolated for the local workbench product — import
 `@rpg/contracts/dev-bench` explicitly. **Name generator** (`name-generator/`) is
 isolated experimental naming contracts — import `@rpg/contracts/name-generator`
@@ -26,14 +31,14 @@ packages/contracts/src/
     vocab/              # closed-set game terms + open vocabulary set ids
     primitives/         # shared value types; semantic mini-packages; primitives/content/ admission boundary
     content/            # catalog content types (species, weapons, classes, …)
-      lib/              # envelope, grants, content-key, cross-type policy, …
+      lib/              # envelope/, capabilities/, lifecycle/, resolution/, grants/, …
       tables/           # shared column/cell primitives; levelProgression + general table envelopes
       classes/          # class body, spellcasting, subclasses
         spellcasting/   # spellcasting schema + slot progression tables
     runtime/            # stored character sheets + builder runtime (not catalog content)
       character/        # sheet schema, provenance, proficiencies, inventory
       character-builder/ # builder draft, context, choice/step orchestration
-    character-builder/  # boundary-neutral builder wire contracts (step ids, validation issues)
+    character-builder/  # boundary-neutral builder wire contracts (step ids, issues, advisories, acquisition)
     campaign/           # campaign identity, templates, rules, selection, patches/
   platform/             # backward-compat shim → shared + rpg/campaign
   public/               # scaffold (marketing/CMS — future)
@@ -88,9 +93,11 @@ flowchart BT
 | Sparse coin wealth grants (starting equipment, level 0 NPC wealth)                        | `rpg/primitives/`                      | `rpg/primitives/character-wealth-grant.ts` (re-exported from `rpg/content/lib/grants/wealth-grant.ts`)                                                |
 | Shared proficiency grant/choice input schemas (content + campaign)                        | `rpg/primitives/proficiency/`          | `proficiency-grant-set.ts`, `typed-proficiency-grant-set.ts`, `character-creation-proficiency-rules.ts`                                               |
 | Weapon mode form hints (authoring presentation from vocab labels + prose)                 | `rpg/content/equipment/`               | `weapon-mode-compatibility-messages.ts` — equipment authoring semantics, not a primitive concept                                                      |
-| Inventory-row schemas, magic properties, mechanical effects (catalog item instances)      | `rpg/content/equipment/instance/`      | `instance.ts`, `magic-property.ts`, `normalize-equipment-instance.ts` — re-exported from `rpg/content/equipment.ts`                                   |
-| Catalog content type or its DTOs/patches                                                  | `rpg/content/`                         | `rpg/content/species.ts`, `rpg/content/organization/organization.ts`, `rpg/content/classes/class.ts`                                                  |
-| Shared content helpers (envelope, keys, cross-type policy)                                | `rpg/content/lib/`                     | `rpg/content/lib/envelope.ts`, `rpg/content/lib/grants/grants.ts`                                                                                     |
+| Inventory-row schemas, magic properties, mechanical effects (catalog item instances)      | `rpg/content/equipment/instance/`      | `instance.ts`, `magic-property.ts`, `normalize-equipment-instance.ts` — re-exported from `rpg/content/equipment/index.ts`                             |
+| Catalog content type or its DTOs/patches                                                  | `rpg/content/`                         | `rpg/content/species/index.ts`, `rpg/content/organization/organization.ts`, `rpg/content/classes/index.ts`                                            |
+| Shared content helpers (envelope, keys, cross-type policy)                                | `rpg/content/lib/`                     | `rpg/content/lib/envelope/envelope.ts`, `rpg/content/lib/grants/grants.ts`                                                                            |
+| Structured facing documents, trait facing resolvers, heading notation                     | `rpg/runtime/facing/`                  | `facing-document.ts`, `resolve-trait-facing.ts`, `facing-reason.ts`                                                                                   |
+| Resolved display names, publish identity gate, unresolved reference label                 | `rpg/primitives/identity/`             | `resolved-display-name.ts` (`publishAllowsIdentity`, `UNRESOLVED_REFERENCE_LABEL`)                                                                    |
 | Domain-neutral action/transport envelopes (no RPG semantics)                              | `src/lib/`                             | `lib/action-validation.ts`, `lib/paginated-items.ts`, `lib/usage-guard-action-validation.ts`                                                          |
 | Catalog type identity closed sets                                                         | `rpg/primitives/content/`              | `primitives/content/content-type-keys.ts`                                                                                                             |
 | Usage reference + blocker wire model (character, catalog, rule arms)                      | `rpg/primitives/usage/`                | `catalog-usage-reference.ts`, `catalog-entity-usage-blocker.ts`, `usage-blocker.ts`, … — semantic mini-package                                        |
@@ -98,11 +105,12 @@ flowchart BT
 | Campaign-specific max-level override / resolved level cap (policy)                        | `rpg/campaign/`                        | Campaign rules and patches — **consumes** Level primitives from `rpg/primitives/level/`                                                               |
 | Vocabulary disable/result availability                                                    | `rpg/vocab/`                           | `vocab/vocabulary-disable-availability.ts`                                                                                                            |
 | Equipment family URL path segments                                                        | `rpg/vocab/equipment/`                 | `vocab/equipment/family-path.ts`                                                                                                                      |
-| Creature-like runtime primitives (PC, NPC, monster)                                       | `rpg/runtime/creature/`                | `languages.ts`, `equipment.ts`, `spellcasting.ts` — see [runtime-resolution-boundaries.md](runtime-resolution-boundaries.md)                          |
+| Creature-like runtime primitives (PC, NPC, monster)                                       | `rpg/runtime/creature/`                | Family modules (`ability/`, `equipment/`, `proficiency/`, …) — see [runtime-resolution-boundaries.md](runtime-resolution-boundaries.md)               |
 | A stored character sheet or builder runtime contract                                      | `rpg/runtime/`                         | `rpg/runtime/character/sheet.ts` — see [runtime-resolution-boundaries.md](runtime-resolution-boundaries.md)                                           |
 | Campaign-scoped character relationship edges (envelope, kind registry, draft, projection) | `rpg/runtime/character-relationships/` | `relationship.ts`, `definitions.ts`, `draft.ts`, `projection.ts`, `commands.ts` — vocabulary in `rpg/vocab/character-relationship/`                   |
 | Character narrative generator contracts (tokens, fragments, facts, composition plan)      | `character-narrative/`                 | `vocabulary.ts`, `relationship-facts.ts`, `schemas.ts` — import via `@rpg/contracts/character-narrative`                                              |
-| Composed campaign-character wire DTOs (not campaign rules)                                | `rpg/runtime/campaign/`                | `npc-dtos.ts`, `pc-list-item-dto.ts`, `party-pc-list-item-dto.ts`                                                                                     |
+| Composed campaign-character wire DTOs (not campaign rules)                                | `rpg/runtime/campaign-character/`      | `npc-dtos.ts`, `pc-list-item-dto.ts`, `party-pc-list-item-dto.ts`                                                                                     |
+| Campaign content resolution, play-actor scope, discovery                                  | `rpg/runtime/content-access/`          | `content-resolution-policy.ts`, `content-play-actor.ts`, `content-viewer-discovery.ts`                                                                |
 | Campaign eligibility resolver orchestration                                               | `rpg/runtime/campaign-eligibility/`    | `resolve-character-campaign-eligibility.ts`                                                                                                           |
 | RPG character list-card view models                                                       | `rpg/runtime/character/`               | `character-card-dtos.ts`                                                                                                                              |
 | Campaign content viewer authorization model                                               | `rpg/campaign/`                        | `campaign-content-viewer.ts`                                                                                                                          |
@@ -111,7 +119,8 @@ flowchart BT
 | Campaign onboarding wire DTOs and access gate                                             | `rpg/campaign/onboarding/`             | `dtos.ts`, `resolve-access.ts`                                                                                                                        |
 | Viewer participation/state resolvers (recovery classification)                            | `rpg/campaign/viewer/`                 | `resolve-participation.ts`, `resolve-state.ts`                                                                                                        |
 | Character participation, roster, assignment, eligibility                                  | `rpg/campaign/character/`              | `participation.ts`, `roster-state.ts`, `assignment-dtos.ts`, …                                                                                        |
-| Serializable character-builder wire contracts (step ids, validation issues, acquisition)  | `rpg/character-builder/`               | `rpg/character-builder/step-ids.ts` — import via `@rpg/contracts/rpg/character-builder`                                                               |
+| Serializable character-builder wire contracts (step ids, issues, advisories, acquisition) | `rpg/character-builder/`               | `step-ids.ts`, `validation-issue.ts`, `build-advisory.ts`, `acquisition.ts`, path→step helper — import via `@rpg/contracts/rpg/character-builder`     |
+| Character acquisition channel/kind/ownership/scope (not builder entry wire)               | `rpg/runtime/character-acquisition/`   | Distinct from `rpg/character-builder/acquisition.ts` (builder entry discriminant)                                                                     |
 | Campaign identity, templates, membership, ruleset patches                                 | `rpg/campaign/`                        | `rpg/campaign/campaign.ts`, `rpg/campaign/campaign-template.ts`, `rpg/campaign/patches/`                                                              |
 | Campaign rule bodies (not catalog content types)                                          | `rpg/campaign/rules/`                  | `rpg/campaign/rules/starting-wealth.ts`                                                                                                               |
 | Auth, session, upload, or API error shapes                                                | `shared/`                              | `shared/auth.ts`, `shared/errors.ts` — product-neutral only; do not park RPG view models here                                                         |
@@ -158,7 +167,7 @@ primitives/
     level-messages.ts
     level-range-table.ts
     level-range-table-authoring.ts
-    (+ co-located *.test.ts)
+    (+ *.test.ts — nested __tests__/ by default; see docs/verification-artifacts.md)
 
   usage/                         # mini-package
     catalog-usage-reference.ts
@@ -174,6 +183,10 @@ primitives/
 
   content/
     content-type-keys.ts         # admission boundary only
+    content-type-terms.ts        # catalog collection chrome (`CONTENT_TYPE_TERMS`)
+
+  identity/                      # mini-package — resolved display names + publish gates
+    resolved-display-name.ts
 
   rest-recovery.ts  activation-trigger.ts
   limited-use/                   # schema, describe, exhaustive notation
@@ -183,7 +196,7 @@ primitives/
   standard-array.ts  standard-array-messages.ts
   authored-content.ts  versioned-template.ts  ruleset.ts
   prose.ts  number-format.ts  format-slug.ts  same-string-set.ts
-  (+ co-located *.test.ts for root modules)
+  (+ *.test.ts for root modules — nested __tests__/ by default; see docs/verification-artifacts.md)
 ```
 
 #### System ruleset identity (`primitives/ruleset.ts`)
@@ -198,7 +211,7 @@ authoritative host context (campaign record, `CharacterRulesScope`, `ContentForm
 Reference resolvers must not infer ruleset or campaign from catalog row order.
 
 Weapon mode form hints live in `rpg/content/equipment/weapon-mode-compatibility-messages.ts`
-(equipment authoring presentation — re-exported from `rpg/content/equipment.ts`).
+(equipment authoring presentation — re-exported from `rpg/content/equipment/index.ts`).
 
 There is **no** `character/` or `weapon/` folder under `primitives/`.
 
@@ -316,21 +329,33 @@ content discovery authz is a separate concept from recovery `viewerState`.
 
 ### `rpg/content/lib/` folder ownership
 
-Root keeps catalog envelope/write spine (`envelope.ts`, `content-key.ts`,
-`content-input-schemas.ts`, `draft-authored-content.ts`, `content-validation-intent.ts`),
-cross-type registries (`content-type-terms.ts`, `content-type-capabilities.ts`,
-`content-access-capabilities.ts`), lifecycle wire (`content-deletion.ts`,
-`content-duplication.ts`, `content-usage.ts`, …), shared reference primitives
-(`character-content-reference.ts`, `organization-content-reference.ts`), sparse rules
-(`requirement-expression.ts`, `multiclassing-validation.ts`), and catalog entity
-presentation helpers (`equipment-compact-display.ts`, `skill-proficiency-*-display.ts`).
+`lib/index.ts` re-exports barrels; spine modules live in named subfolders — not as
+flat `lib/*.ts` files (except `ability-score-requirements.ts`, a cross-equipment helper
+until a dedicated home is admitted). Catalog type terms re-export from
+`rpg/primitives/content/content-type-terms.ts`. Requirement expressions live in
+`rpg/content/feat/requirement-expression.ts`; multiclass eligibility validation in
+`rpg/runtime/character-builder/progression/multiclassing-validation.ts`. Equipment and skill
+proficiency compact display lives under `rpg/content/equipment/` and
+`rpg/content/skill-proficiency/`.
 
-| Folder             | Owns                                                                                          | Not allowed                                                       |
+| Folder / area      | Owns                                                                                          | Not allowed                                                       |
 | ------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `grants/`          | Grant payloads, pool choices, grant validation messages, grant-linked trait display           | Equipment/skill catalog compact display; connection eligibility   |
-| `resolution/`      | Content-neutral effect resolution envelope (`effectResolutionSchema`)                         | Spell progression, spell attack types, projectiles, monster kinds |
+| `envelope/`        | Catalog envelope, `content-key`, draft/store input schemas, homebrew summary                  | Domain grants; resolution envelope                                |
+| `capabilities/`    | `content-type-capabilities`, `content-access-capabilities`                                    | Lifecycle deletion; campaign access resolution                    |
+| `provenance/`      | Provenance reconcile + schema parity                                                          | Runtime facing; grants                                            |
+| `validation/`      | Validation intent, issues, catalog reference edges, resolution policy                         | Envelope field definitions                                        |
+| `usage/`           | `content-usage`, character/organization content references                                    | Campaign access bulk APIs                                         |
+| `lifecycle/`       | Deletion, duplication, `catalog-lifecycle`                                                    | Campaign access                                                   |
+| `grants/`          | Grant payloads, pool choices, grant validation messages, trait display helpers                | Equipment/skill compact display; connection eligibility           |
+| `resolution/`      | Content-neutral effect envelope (`effectResolutionSchema`) — see vertical subfolders below    | Spell progression, spell attack types, projectiles, monster kinds |
 | `relationship/`    | Cross-content projection registry, location-connection eligibility, org↔location family rules | Mongo reference-path descriptors; campaign access visibility      |
 | `campaign-access/` | Resolved campaign access fields, bulk access, viewer↔character relationships on content       | Content deletion/usage lifecycle; grant mechanics                 |
+| `saving-throw/`    | Host-neutral save method + `dcSource` schemas                                                 | Spell-only attack assembly                                        |
+| `system-overlay/`  | Catalog overlay reconcile, identity rows, participant policies                                | Raw envelope fields                                               |
+
+**`resolution/` vertical folders:** `envelope/` (schema, effect context, id alloc),
+`outcomes/`, `selection/`, `requirements/`, `envelope-save/`, `facing/` (neutral
+formatters). Root `resolution/validation-messages.ts` holds shared catalog ids.
 
 Domain subfolders meet the stable-responsibility threshold; do not add `utils/` or
 `helpers/` under `lib/`.
@@ -391,6 +416,14 @@ Serializable character-builder identifiers and transport-safe shapes shared
 across feature boundaries. Orchestration, validation functions, and draft
 mutation live in `rpg/runtime/character-builder/`.
 
+**Runtime verification layout:** under `rpg/runtime/`, every `*.test.ts` lives in
+owner-local `__tests__/` beside its production module (not colocated at the same
+depth). Cross-cutting character-builder fixtures live in
+`character-builder/__tests__/fixtures/`. Monster breath and multiattack fixtures
+live in `monster/__tests__/fixtures/`. Cross-boundary regressions sit at the
+boundary they verify (for example play-actor builder matrix tests under
+`character-builder/__tests__/`).
+
 **Ownership:**
 
 - **Belongs here** — stable IDs and schemas that cross API boundaries or are
@@ -406,10 +439,17 @@ mutation live in `rpg/runtime/character-builder/`.
   (`build_invalid` composes builder validation issues).
 
 **Dependency leaf:** `rpg/character-builder/` must not import `rpg/runtime/`,
-`rpg/campaign/`, `rpg/content/`, or `shared/`. Allowed: `validation/` and
-internal `rpg/character-builder/` only.
+`rpg/campaign/`, `rpg/content/`, `shared/`, or `src/lib/`. Allowed: `validation/`
+and internal `rpg/character-builder/` only. Do not re-export leaf symbols from
+`rpg/runtime/character-builder/` onto the root barrel — app code imports
+`@rpg/contracts/rpg/character-builder`.
 
-**Current modules:** `step-ids.ts`, `validation-issue.ts`, `acquisition.ts`.
+**Current modules:** `step-ids.ts`, `validation-issue.ts`, `acquisition.ts`,
+`build-advisory.ts`, `resolve-character-build-step-for-issue-path.ts`.
+
+**Not this folder:** `rpg/runtime/character-acquisition/` owns acquisition
+channel/kind/ownership/scope — different concept from builder entry
+`acquisition.ts` here.
 
 **Migration test** — before moving a type here, all three must be yes:
 
@@ -650,12 +690,55 @@ another's shape definition.
 Entity-specific fields stay on the content schema in `rpg/content/`, not in vocab maps.
 
 Spell catalog content lives under `rpg/content/spell/` (`body.ts`, `levels.ts`,
-`effects/`, `resolution/`); `rpg/content/spell.ts` is the facade re-export.
+`effects/`, `resolution/`); `rpg/content/spell/index.ts` is the barrel re-export.
+Monster spell-casting economy (`casting-economy.ts`) lives under
+`rpg/content/monster/spellcasting/` (re-exported from the spell barrel).
 Class spellcasting (`rpg/content/classes/spellcasting/`) holds the class
 `spellcasting` block schema and SRD slot tables (`slots.ts`).
 
-The neutral effect envelope is `rpg/content/lib/resolution/`
-(`effectResolutionSchema`). Closed sets are `rpg/vocab/resolution/`. Spell
+### Monster catalog layout (`rpg/content/monster/`)
+
+[`rpg/content/monster/index.ts`](../src/rpg/content/monster/index.ts) is the **barrel**
+for the monster content type. Implementation lives under `monster/` by facet; Vitest
+artifacts sit in nested `__tests__/` (no colocated `*.test.ts` beside production
+modules — see [verification-artifacts.md](../../../docs/verification-artifacts.md)).
+
+```text
+monster/
+  body.ts                    # body Zod, DTOs, draft/publish/stored/update schemas
+  traits.ts                  # trait unions, draft classification
+  stat-block.ts              # armor class + hit points fragments
+  sections/                  # action section tuples vs body accessors, eligibility
+  forms/                     # defined forms, plan, availability
+  lair/                      # lair schema + refinements + XP messages
+  catalog/                   # classification, armor ownership, catalog issues
+  spellcasting/              # spell-casting source resolution, primary profile row rules
+  body-refinements/          # refineMonsterBody / draft orchestration + publish slices
+  action/
+    index.ts                 # public action barrel (export list stable across moves)
+    presets/                 # mechanical preset config + family registrations (add menu)
+    section-tuples.ts        # per-section kind tuples (derive MONSTER_SECTION_KINDS)
+    section-placement.ts
+    schemas/                 # per-kind Zod, portable kinds, attack-roll vocabulary
+    refinements/             # per-row shape, save, spell, identity publish rules
+    authoring/               # acquisition copy, repeatability, occurrence messages
+    references/              # ID graph utilities + reference publish refinements
+    multiattack/             # multiattack schemas, eligibility, replacement budget
+    __tests__/               # section-tuples and cross-facet action tests
+  __tests__/
+    fixtures/test-fixtures.ts  # cross-package publish/draft harness (package export)
+```
+
+**Dependency edges (monster contracts):** `spellcasting` may import `action/authoring` for
+duplicate primary-profile messages only — not `action/refinements`. `action/schemas` does
+not import `action/authoring`. Body-refinements import facet modules directly, never through
+the public `monster/index.ts` barrel. Action architecture detail →
+[action-architecture.md](action-architecture.md).
+
+The neutral effect envelope is `rpg/content/lib/resolution/envelope/`
+(`effectResolutionSchema` in `envelope/schema.ts`). Vertical helpers live under
+`outcomes/`, `selection/`, `requirements/`, `envelope-save/`, and `facing/` within
+`lib/resolution/`. Closed sets are `rpg/vocab/resolution/`. Spell
 resolution (`rpg/content/spell/resolution/`) composes that envelope and adds
 spell attack methods, projectiles, and progression. Formatters return semantic
 preview strings. Like `effects`, spell `resolution` is on the read model but
@@ -670,6 +753,7 @@ Effect resolution documentation (shared framework + spell adapter):
 1. Pick the layer (table above).
 2. Add a focused module with Zod schemas; derive types with `z.infer`.
 3. Re-export from the layer's `index.ts` (root barrel picks it up automatically).
-4. Add a co-located `*.test.ts` for validation behavior.
+4. Add a `*.test.ts` for validation behavior (nested `__tests__/` by default —
+   [verification-artifacts.md](../../../docs/verification-artifacts.md)).
 
 For catalog content types, follow [docs/content-types.md](../../../docs/content-types.md).

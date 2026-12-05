@@ -1,10 +1,7 @@
 import { ConfirmDialog } from '@rpg/ui'
 
-import {
-  getCharacterBuildCreateWithWarningsMessages,
-  type CharacterBuildAdvisory,
-  type CharacterKind,
-} from '@rpg/contracts'
+import { getCharacterBuildCreateWithWarningsMessages, type CharacterKind } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
 import { BuildAdvisoryList } from './build-advisory-list'
 

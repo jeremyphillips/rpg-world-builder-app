@@ -3,7 +3,7 @@ import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import type { MonsterActionAcquisitionChoice } from '../acquisition/monster-action-acquisition'
 import {
   MONSTER_MULTIATTACK_ADD_ACTION_CHOICE_LABEL,
@@ -33,7 +33,7 @@ import {
   MONSTER_MULTIATTACK_OTHER_ACTIONS_GROUP_LABEL,
   MONSTER_MULTIATTACK_STEP_CONJUNCTION,
   MONSTER_MULTIATTACK_TARGET_ATTACK_LABEL,
-} from '../../monster-form-labels'
+} from './monster-multiattack-form-labels'
 import {
   multiattackAnyAttackWordingVisible,
   multiattackShowsStaticReplacementCount,

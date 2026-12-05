@@ -3,6 +3,8 @@ export type {
   AcquisitionAvailabilityFacts,
   AcquisitionDescription,
   AcquisitionFamilyOption,
+  AcquisitionMenuDescriptor,
+  AcquisitionMenuGroup,
   AcquisitionMenuOption,
   AcquisitionOption,
   AcquisitionUnavailable,

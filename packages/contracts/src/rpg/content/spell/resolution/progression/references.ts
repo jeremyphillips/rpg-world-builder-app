@@ -7,7 +7,7 @@ import type {
   ResolutionEffect,
   ResolutionHealingEffect,
   ResolutionTemporaryHitPointsEffect,
-} from '../../../lib/resolution/schema'
+} from '../../../lib/resolution/envelope/schema'
 import type { SpellResolutionValidationInput } from '../schema'
 import type {
   SpellResolutionProgressionProperty,

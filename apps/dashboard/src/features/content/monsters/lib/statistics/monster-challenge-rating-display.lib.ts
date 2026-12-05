@@ -5,8 +5,7 @@ import {
 } from '@rpg/contracts'
 import type { DisplayConfig } from '@rpg/ui/form'
 
-import { MONSTER_BLANK_CHALLENGE_HINT } from '../monster-form-labels'
-
+import { MONSTER_BLANK_CHALLENGE_HINT } from '../form/monster-form-shell-labels'
 export function monsterChallengeRatingMetadataDisplay(): DisplayConfig {
   return {
     kind: 'display',

@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 
-import { characterValidationMessages } from '../character-messages'
+import { characterValidationMessages } from './character-messages'
 import { armorCategorySchema } from '../../../vocab/armor/category'
 import { toolCategorySchema } from '../../../vocab/equipment/tool-category'
-import { creatureLanguageProficiencyEntrySchema } from '../../../content/creature/proficiencies'
+import { creatureLanguageProficiencyEntrySchema } from '../../../content/creature/proficiencies/proficiencies'
 import { weaponCategorySchema } from '../../../vocab/weapon/category'
 import { skillSchema } from '../../../content/skill-proficiency'
 import { characterSelectionSourcesSchema } from './selection-sources'

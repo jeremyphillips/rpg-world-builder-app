@@ -2,9 +2,9 @@ import { createElement, useCallback, useMemo } from 'react'
 import { useWatch } from 'react-hook-form'
 import { buildItemDefaultValues, FormItems } from '@rpg/ui/form'
 
-import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail/form-embedded-master-detail-editor'
+import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { useMasterDetailArray } from '../../lib/master-detail/use-master-detail-array'
+import { useMasterDetailArray } from '../../lib/master-detail/field-array/use-master-detail-array'
 import {
   ADD_STARTING_EQUIPMENT_OPTION_LABEL,
   STARTING_EQUIPMENT_OPTION_MASTER_DETAIL_ITEM_NOUN,

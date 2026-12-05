@@ -1,4 +1,4 @@
-import type { CharacterKind } from '../../character-acquisition/kind'
+import type { CharacterKind } from '../../../vocab/character-type'
 import type { CharacterRulesScope } from '../../character-acquisition/scope'
 import { allowsLevelZeroForKind, locksCampaignStartingLevel } from '../character-kind-policy'
 import type { CharacterBuildContext, ResolvedCharacterCreationRules } from '../context'

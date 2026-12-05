@@ -1,6 +1,6 @@
-import { getContentTypeTerm } from '../../../../content/lib/content-type-terms'
+import { getContentTypeTerm } from '../../../../primitives/content/content-type-terms'
 import { joinNaturalList } from '../../../../primitives/prose'
-import { formatChoiceSetProvenanceParentContext } from '../../../character/format-selection-source-label'
+import { formatChoiceSetProvenanceParentContext } from '../../../character/sheet/format-selection-source-label'
 import { getLanguageProficiencySentenceForm } from '../../../../vocab/language'
 import {
   getProficiencyDomainCompactActionNoun,

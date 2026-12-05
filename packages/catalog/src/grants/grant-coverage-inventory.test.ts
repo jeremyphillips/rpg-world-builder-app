@@ -22,7 +22,7 @@ describe('grant coverage inventory (srd-cc-5.2.1)', () => {
       'languageChoice:categories',
       'skillProficiency:pool:any',
       'skillProficiency:pool:explicit',
-      'starting-equipment',
+      'classes/character-creation/starting-equipment',
     ])
   })
 

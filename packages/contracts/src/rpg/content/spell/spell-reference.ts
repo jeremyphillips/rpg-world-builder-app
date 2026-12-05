@@ -1,12 +1,12 @@
 import { z } from 'zod'
 
-import type { ContentValidationIntent } from '../lib/content-validation-intent'
-import type { ContentValidationIssue } from '../lib/content-validation-issue'
+import type { ContentValidationIntent } from '../lib/validation/content-validation-intent'
+import type { ContentValidationIssue } from '../lib/validation/content-validation-issue'
 import {
   authoredSpellIdsEdge,
   CATALOG_REFERENCE_ISSUE_CODE,
   collectCatalogReferenceIssues,
-} from '../lib/catalog-reference-issues'
+} from '../lib/validation/catalog-reference-issues'
 import type { Spell } from './body'
 import type { SpellCatalogContext, SpellReferenceUnresolvedReason } from './spell-catalog-context'
 import {

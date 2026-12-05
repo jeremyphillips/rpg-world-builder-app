@@ -1,8 +1,8 @@
 import { formatGeneralTableMetadata, type GeneralTable } from '@rpg/contracts'
 import { extractTableEmbedIds } from '@rpg/ui'
 
-import type { ProvenanceAccumulator } from '../../lib/forms/submit/accumulate-prepared-write-provenance.lib'
-import { recordArrayCompaction } from '../../lib/forms/submit/accumulate-prepared-write-provenance.lib'
+import type { ProvenanceAccumulator } from '../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
+import { recordArrayCompaction } from '../../lib/forms/shells/submit/pipeline/accumulate-prepared-write-provenance.lib'
 
 export function formatSpellTableMetadata(table: GeneralTable): string {
   return formatGeneralTableMetadata(table)

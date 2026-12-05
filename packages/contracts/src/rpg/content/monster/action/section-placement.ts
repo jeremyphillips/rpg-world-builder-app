@@ -5,7 +5,7 @@ import {
   getMonsterActionKindLabel,
   type MonsterActionKind,
 } from '../../../vocab/monster-action-kind'
-import type { MonsterActionSection } from '../action-sections'
+import type { MonsterActionSection } from '../sections/action-sections'
 
 const SECTION_PLACEMENT_LABEL: Record<MonsterActionSection, string> = {
   actions: 'Actions',

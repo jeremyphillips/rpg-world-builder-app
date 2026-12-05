@@ -4,8 +4,7 @@ import {
   MONSTER_EQUIP_TOGGLE_EQUIP_LABEL,
   MONSTER_EQUIP_TOGGLE_UNEQUIP_LABEL,
   formatMonsterEquipmentEquippedAriaLabel,
-} from '../../../lib/monster-form-labels'
-
+} from '../../../lib/equipment/monster-equipment-form-labels'
 export type MonsterEquipmentEquippedToggleProps = {
   displayName: string
   checked: boolean

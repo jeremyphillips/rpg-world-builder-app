@@ -17,7 +17,7 @@ import {
   withManagedContentMediaFormSchema,
 } from '../../lib/forms/fields/content-managed-media-form-schema.lib'
 import { effectiveMaxFromCtx } from '../../lib/form-options/content-campaign-rules'
-import { withContentFormTabIcon } from '../../lib/forms/content-form-tab-icons'
+import { withContentFormTabIcon } from '../../lib/forms/registry/content-form-tab-icons'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import { draftOptionalSelect } from '../../lib/forms/validation/draft-form-schema-helpers'
 import {

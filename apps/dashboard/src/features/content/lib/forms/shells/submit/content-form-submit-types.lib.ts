@@ -3,7 +3,7 @@ import type { FieldValues, UseFormReturn } from 'react-hook-form'
 import type { FormItem, MapFormError } from '@rpg/ui/form'
 
 import type { AnyContentFormDef, ContentFormCtx } from '../../registry/content-form-registry'
-import type { ContentPreparedWrite } from '../../submit/content-prepared-write.types'
+import type { ContentPreparedWrite } from './pipeline/content-prepared-write.types'
 import type { ContentFormSubmitProducerBinding } from './content-form-submit-producer-binding.client'
 
 /** Internal sentinel — commit validation failed after field errors were applied. */

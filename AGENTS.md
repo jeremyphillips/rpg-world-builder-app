@@ -222,8 +222,9 @@ No nested routers in `*.stories.tsx` (preview provides `MemoryRouter`) — [.cur
 
 ## Components
 
-- Every component gets a co-located `*.stories.tsx` (CSF3); logic-bearing or
-  interactive components also get a co-located `*.test.tsx`.
+- Every component gets a `*.stories.tsx` (CSF3); logic-bearing or interactive
+  components also get a `*.test.tsx`. Default placement is nested `__tests__/` /
+  `__stories__/` — see [verification-artifacts.md](docs/verification-artifacts.md).
 - **Dashboard** (`apps/dashboard`): `<name>.tsx` / `<name>.ts` — no `.client`
   suffix, no `'use client'` directive. The dashboard is a Vite SPA; modules are
   client-rendered by default. See
@@ -312,6 +313,8 @@ another file.
 
 ## Feature boundaries
 
+- Cross-cutting directory organization (decision model, move vs extract,
+  crowding) → [docs/directory-organization.md](docs/directory-organization.md).
 - Feature folder layout (`routes/`, `components/`, `hooks/`, `api/`, `lib/`, …) →
   [apps/dashboard/docs/feature-structure.md](apps/dashboard/docs/feature-structure.md).
 - Cross-feature imports go only through the feature's `index.ts` barrel
@@ -357,6 +360,10 @@ unsure, ask. Recommend a new doc when substantial work has no existing home.
 SSOT ownership, duplicate authority vs missing integration vs orphaned exports,
 and the pre-abstraction checklist → [docs/architecture-ssot.md](docs/architecture-ssot.md).
 Vocabulary patterns → [packages/contracts/docs/vocab-ssot.md](packages/contracts/docs/vocab-ssot.md).
+Directory organization principles →
+[docs/directory-organization.md](docs/directory-organization.md).
+Tests, stories, snapshots, and artifact-only helpers →
+[docs/verification-artifacts.md](docs/verification-artifacts.md).
 
 ## Commits
 

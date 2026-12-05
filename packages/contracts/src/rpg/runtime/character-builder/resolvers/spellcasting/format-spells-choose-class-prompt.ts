@@ -1,4 +1,4 @@
-import { getContentTypeSentenceForm } from '../../../../content/lib/content-type-terms'
+import { getContentTypeSentenceForm } from '../../../../primitives/content/content-type-terms'
 
 /** Choose-class prompt heading for the spells builder step. */
 export function formatSpellsChooseClassPromptHeading(): string {

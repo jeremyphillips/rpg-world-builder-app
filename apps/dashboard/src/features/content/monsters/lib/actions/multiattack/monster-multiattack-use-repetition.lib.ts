@@ -4,7 +4,7 @@ import {
 } from '@rpg/contracts'
 
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 
 export function multiattackSectionRowsPathFromStepPrefix(namePrefix: string): MonsterActionSection {
   if (namePrefix.startsWith('bonusActions')) return 'bonusActions'

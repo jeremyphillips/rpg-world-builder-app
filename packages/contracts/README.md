@@ -70,12 +70,13 @@ const input: LoginInput = result.data
 ## Adding a schema
 
 1. Choose the layer — see [docs/structure.md](docs/structure.md).
-2. Add a `z` schema in a focused module (e.g. `rpg/content/species.ts`,
+2. Add a `z` schema in a focused module (e.g. `rpg/content/species/index.ts`,
    `rpg/campaign/campaign.ts`, `rpg/vocab/sense.ts`, `rpg/runtime/character/sheet.ts`).
 3. Derive and export its type with `z.infer`.
 4. Re-export from the layer's `index.ts`.
-5. Add a co-located `*.test.ts` asserting valid input parses and invalid input
-   is rejected.
+5. Add a `*.test.ts` asserting valid input parses and invalid input is rejected
+   (nested `__tests__/` by default —
+   [verification-artifacts.md](../../docs/verification-artifacts.md)).
 
 For catalog content types, use [docs/content-types.md](../../docs/content-types.md).
 

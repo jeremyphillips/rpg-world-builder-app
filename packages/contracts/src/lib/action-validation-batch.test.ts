@@ -11,7 +11,7 @@ import {
 import { contentCampaignAccessAvailabilitySchema } from '../rpg/content/lib/campaign-access/campaign-access'
 import { contentCampaignAccessAvailabilityBatchRequestSchema } from '../rpg/content/lib/campaign-access/campaign-access-batch'
 import { vocabularyDisableAvailabilityBatchRequestSchema } from '../rpg/vocab/vocabulary-disable-availability-batch'
-import { mapContentCampaignAccessAvailabilityBatchResponse } from '../rpg/content/lib/content-action-validation'
+import { mapContentCampaignAccessAvailabilityBatchResponse } from '../rpg/content/lib/campaign-access/content-action-validation'
 import { mapVocabularyDisableAvailabilityBatchResponse } from '../rpg/vocab/vocabulary-action-validation'
 
 describe('action-validation-batch helpers', () => {

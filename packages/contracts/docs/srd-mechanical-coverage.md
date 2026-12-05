@@ -97,7 +97,7 @@ Keep the evidence when a gap is verified. Deficiency types are not interchangeab
 
 **Repulsion**, **Slowing**, and **Weakening** breath register as presets with honest partial envelopes: structured fields where the save model allows them, outcome **notes** for push distance, action-economy riders, and Strength debuff text, plus `occupantRequirements` written clause on weakening for targets not already affected. Push, speed halving, and damage penalties remain play-time until dedicated outcome kinds exist.
 
-Registered presets live in [`action-preset-family-registrations.ts`](../src/rpg/content/action/action-preset-family-registrations.ts). **Frost Breath** is not a second preset: acquire `cold-breath` and set `name: 'Frost Breath'` when the stat block prints that label. Registry `description` is the short acquisition hint; optional assignment `description` on the save row holds supplemental rules only (wake rules, sizing riders) after [`formatMonsterSaveAction`](../src/rpg/runtime/monster/format-monster-save-action.ts) — do not duplicate generated save prose there.
+Registered presets live in [`action-preset-family-registrations.ts`](../src/rpg/content/monster/action/presets/action-preset-family-registrations.ts). **Frost Breath** is not a second preset: acquire `cold-breath` and set `name: 'Frost Breath'` when the stat block prints that label. Registry `description` is the short acquisition hint; optional assignment `description` on the save row holds supplemental rules only (wake rules, sizing riders) after [`formatMonsterSaveAction`](../src/rpg/runtime/monster/format-monster-save-action.ts) — do not duplicate generated save prose there.
 
 ### `save-conditions`
 
@@ -125,7 +125,7 @@ Registered presets live in [`action-preset-family-registrations.ts`](../src/rpg/
 - Evidence: [monster-stat-blocks.md](./monster-stat-blocks.md). `formatMonsterSpellEntry` prints `spell save DC N` only when that entry has a direct casting ability and one of its own spells has `resolution.method.kind === 'saving-throw'`. The number is the derived `saveDc`. A prose-only save spell does not count, and a missing resolution is not treated as "no save." Mage's Fireball supplies the method. The catalog fixture expects the excerpt sentence with DC 14. That is a monster SRD fixture for the save-DC clause only.
 - Current fallback: none. Do not paste the SRD DC into description HTML. The spell attack bonus is still omitted. Do not add it from a separate attack such as Arcane Burst. Green Hag is the future case that needs both numbers, once a listed spell has `resolution.method.kind === 'attack'`.
 - Importance: essential when the SRD sentence includes the number.
-- Owner: `formatMonsterSpellEntry` and monster display. The math stays in `runtime/creature/spell-dc.ts`. Characters already use the same DC and attack functions.
+- Owner: `formatMonsterSpellEntry` and monster display. The math stays in `runtime/creature/ability/spell-dc.ts`. Characters already use the same DC and attack functions.
 - Approval: open. Implementation: save-DC clause verified for Mage. Attack-bonus clause not started.
 
 ### `learned-collection-acquisition`

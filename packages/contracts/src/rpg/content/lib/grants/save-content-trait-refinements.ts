@@ -1,8 +1,8 @@
 import type { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
-import { savingThrowResolutionSchema } from '../resolution/schema'
-import { refineSaveHostConstraints } from '../resolution/save-host-constraints'
+import { type savingThrowResolutionSchema } from '../resolution/envelope/schema'
+import { refineSaveHostConstraints } from '../resolution/envelope-save/save-host-constraints'
 
 type SaveTraitLike = {
   kind: 'save'

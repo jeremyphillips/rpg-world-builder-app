@@ -7,8 +7,8 @@ import {
   createSaveTraitRow,
   creatureTraitTemplateRow,
 } from '../../lib/creature-traits/creature-trait-add-menu'
-import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail/form-embedded-master-detail-editor'
-import { useMasterDetailArray } from '../../lib/master-detail/use-master-detail-array'
+import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail'
+import { useMasterDetailArray } from '../../lib/master-detail/field-array/use-master-detail-array'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import { type TraitRowForm } from '../lib/species-trait-form-schema'
 import { traitItemFields } from '../lib/species-trait-form-fields'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveMasterDetailRowTitle } from '../../lib/master-detail/master-detail-row-title'
+import { resolveMasterDetailRowTitle } from '../../lib/master-detail/metadata/master-detail-row-title'
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from './class-feature-form-labels'
 import { createClassFeatureRowTitleConfig } from './class-feature-row-title'
 

@@ -23,7 +23,11 @@ const WIZARD_ID = `${RULESET}:wizard`
 
 describe('quick npc class change reconciliation', () => {
   it('drops the previous class package and nested pools and keeps manual equipment', () => {
-    const fighterPackageId = buildChoiceSetId('class', FIGHTER_ID, 'starting-equipment')
+    const fighterPackageId = buildChoiceSetId(
+      'class',
+      FIGHTER_ID,
+      'classes/character-creation/starting-equipment',
+    )
     const nestedPoolId = nestedStartingEquipmentChoiceSetId(FIGHTER_ID, 'heavy-armor', 0)
     const heritageId = buildChoiceSetId('species', `${RULESET}:human`, 'heritage')
 

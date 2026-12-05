@@ -261,8 +261,8 @@ export interface ContentFormDef<
    * identity provenance on `serializeContentFormInput` alone.
    */
   serializePreparedWrite?: (
-    input: import('../submit/prepare-serialized-content-form-write.lib').PrepareSerializedContentFormWriteInput<TFormValues>,
-  ) => import('../submit/content-prepared-write.types').ContentPreparedWrite<
+    input: import('../shells/submit/pipeline/prepare-serialized-content-form-write.lib').PrepareSerializedContentFormWriteInput<TFormValues>,
+  ) => import('../shells/submit/pipeline/content-prepared-write.types').ContentPreparedWrite<
     Record<string, unknown>
   >
 }

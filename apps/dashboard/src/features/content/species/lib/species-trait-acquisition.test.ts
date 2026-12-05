@@ -8,11 +8,14 @@ import {
 import { DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE, SENSE_SET_ID } from '@rpg/contracts'
 
 import { CREATURE_TRAIT_SAVE_ITEM_ID } from '../../lib/creature-traits/creature-trait-add-menu'
-import { resolveCreatureTraitAcquisitionSelection } from '../../lib/acquisition'
+import {
+  resolveCreatureTraitAcquisitionSelection,
+  toAcquisitionDropdownItems,
+} from '../../lib/acquisition'
 import {
   SPECIES_SENSE_MISSING_DESCRIPTION_MESSAGE,
   SPECIES_SENSE_VOCABULARY_READINESS_MESSAGE,
-  speciesTraitAcquisitionDropdownItems,
+  speciesTraitAcquisitionOptions,
 } from './species-trait-acquisition'
 import type { TraitRowForm } from './species-trait-form-schema'
 
@@ -21,8 +24,14 @@ const seedSenseVocabulary = buildVocabularyFromSeedSet(
   buildLabelDescriptionActiveVocabulary,
 )
 
+function speciesAcquisitionDropdownItems(
+  input: Parameters<typeof speciesTraitAcquisitionOptions>[0],
+) {
+  return toAcquisitionDropdownItems(speciesTraitAcquisitionOptions(input))
+}
+
 function senseDropdownLeaf(
-  items: ReturnType<typeof speciesTraitAcquisitionDropdownItems>,
+  items: ReturnType<typeof speciesAcquisitionDropdownItems>,
   label: string,
 ) {
   const senses = items.find((item) => isButtonDropdownFamilyItem(item) && item.label === 'Senses')
@@ -30,7 +39,7 @@ function senseDropdownLeaf(
   return senses.children.find((child) => child.label === label)
 }
 
-describe('speciesTraitAcquisitionDropdownItems', () => {
+describe('speciesTraitAcquisitionOptions', () => {
   it('disables a duplicate sense with the occurrence message', () => {
     const traits: TraitRowForm[] = [
       {
@@ -43,7 +52,7 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
         available: true,
       },
     ]
-    const items = speciesTraitAcquisitionDropdownItems({
+    const items = speciesAcquisitionDropdownItems({
       rulesetId: 'srd-cc-5.2.1',
       traits,
       senseVocabulary: seedSenseVocabulary,
@@ -57,7 +66,7 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
   })
 
   it('exposes create:save acquisition without a selection resolver', () => {
-    const items = speciesTraitAcquisitionDropdownItems({
+    const items = speciesAcquisitionDropdownItems({
       rulesetId: 'srd-cc-5.2.1',
       traits: [],
       senseVocabulary: seedSenseVocabulary,
@@ -71,7 +80,7 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
   })
 
   it('exposes template and custom descriptions', () => {
-    const items = speciesTraitAcquisitionDropdownItems({
+    const items = speciesAcquisitionDropdownItems({
       rulesetId: 'srd-cc-5.2.1',
       traits: [],
       senseVocabulary: seedSenseVocabulary,
@@ -95,7 +104,7 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
   })
 
   it('blocks sense rows when vocabulary is not ready', () => {
-    const items = speciesTraitAcquisitionDropdownItems({
+    const items = speciesAcquisitionDropdownItems({
       rulesetId: 'srd-cc-5.2.1',
       traits: [],
       senseVocabularyStatus: 'pending',
@@ -106,7 +115,7 @@ describe('speciesTraitAcquisitionDropdownItems', () => {
   })
 
   it('surfaces unresolved sense copy for blank vocabulary descriptions', () => {
-    const items = speciesTraitAcquisitionDropdownItems({
+    const items = speciesAcquisitionDropdownItems({
       rulesetId: 'srd-cc-5.2.1',
       traits: [],
       senseVocabulary: {

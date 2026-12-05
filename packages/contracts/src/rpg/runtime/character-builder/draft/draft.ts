@@ -10,11 +10,11 @@ import { abilityGenerationMethodSchema } from '../ability/ability-generation'
 import { characterBuilderStepIdSchema } from '../../../character-builder/step-ids'
 import type { CharacterBuilderDraftScope } from './draft-scope'
 import { characterBuilderDraftScopeSchema } from './draft-scope'
-import { magicItemGrantSelectionSchema } from '../equipment/magic-item-selection'
+import { magicItemGrantSelectionSchema } from '../equipment/inventory/magic-item-selection'
 import { characterRelationshipDraftEdgesSchema } from '../../character-relationships/draft'
 import { contentMediaSchema } from '../../../primitives/media/content-media'
 import { npcTemplateIdSchema } from '../../../vocab/npc/npc-template'
-import { classPackageChoiceSchema } from '../resolvers/equipment/class-package-choice'
+import { classPackageChoiceSchema } from '../equipment/starting/class-package-choice'
 
 // ---------------------------------------------------------------------------
 // CharacterBuilderDraft — the temporary workflow object. Allowed to represent

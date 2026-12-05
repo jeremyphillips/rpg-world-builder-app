@@ -1,7 +1,10 @@
 import { joinInlineMetadata } from '../../../primitives/inline-metadata'
 import { joinNaturalList } from '../../../primitives/prose'
 
-import { CLASS_CONTENT_TYPE_TERM, SPECIES_CONTENT_TYPE_TERM } from '../content-type-terms'
+import {
+  CLASS_CONTENT_TYPE_TERM,
+  SPECIES_CONTENT_TYPE_TERM,
+} from '../../../primitives/content/content-type-terms'
 import {
   CHARACTER_RELATIONSHIP_KIND_ORDER,
   type CharacterRelationshipKind,

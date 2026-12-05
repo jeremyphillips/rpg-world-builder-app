@@ -2,7 +2,7 @@
 
 Contracts boundary for persisted spell ids: **identity → scoped catalog → typed outcome → display policy → layout**.
 
-Depth on activation and limited use: [activation-and-limited-use.md](./activation-and-limited-use.md#spell-references). Validation messages: [catalog-reference-issues](../src/rpg/content/lib/catalog-reference-issues.ts) (`authoredSpellIdsEdge`).
+Depth on activation and limited use: [activation-and-limited-use.md](./activation-and-limited-use.md#spell-references). Validation messages: [catalog-reference-issues](../src/rpg/content/lib/validation/catalog-reference-issues.ts) (`authoredSpellIdsEdge`).
 
 ## Identity (unchanged)
 
@@ -91,7 +91,7 @@ P0–P2 spell-reference display paths are migrated. **Deferred (P3):** class-dis
 
 ## Cross-domain note
 
-Equipment, skills, and slug-keyed content types use different reference keys. Reuse the **pattern** (lifecycle + exact lookup + display table), not spell id rules. Equipment detail: [equipment-reference-resolution.md](./equipment-reference-resolution.md). Shared lifecycle: [`catalog-lifecycle.ts`](../src/rpg/content/lib/catalog-lifecycle.ts).
+Equipment, skills, and slug-keyed content types use different reference keys. Reuse the **pattern** (lifecycle + exact lookup + display table), not spell id rules. Equipment detail: [equipment-reference-resolution.md](./equipment-reference-resolution.md). Shared lifecycle: [`catalog-lifecycle.ts`](../src/rpg/content/lib/lifecycle/catalog-lifecycle.ts).
 
 ## Implementation phases
 
@@ -100,4 +100,4 @@ Equipment, skills, and slug-keyed content types use different reference keys. Re
 - **Phase C** — `GrantSpellReferencePresentation`; grant row header/detail/summary share one resolution pass.
 - **Phase D** — Grant-display vocabulary, monster stat block spell names, multiattack cast lines, character sheet spell cards.
 - **Phase E** — Export surface, fallow baseline, regression tests; removed `resolveSpellGrantName` / grant `spellOptions` presentation.
-- **Phase F** — Vitest paths in `spell-reference.test.ts`, grant row presentation, `spell-entry-presentation.test.ts`.
+- **Phase F** — Vitest paths in `spell-reference.test.ts`, grant row presentation, `monster/presentation/__tests__/spell-entry-presentation.test.ts`.

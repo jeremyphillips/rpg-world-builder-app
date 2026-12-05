@@ -5,8 +5,8 @@ import {
 } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import type { MonsterFormValues } from '../../monster-form-values'
-import { normalizeMonsterFormValues } from '../../normalize-monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
+import { normalizeMonsterFormValues } from '../../form/normalize-monster-form-values'
 
 export function findMonsterFormActionDraft(
   values: MonsterFormValues,

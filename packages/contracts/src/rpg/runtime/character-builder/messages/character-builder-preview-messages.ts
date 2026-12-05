@@ -1,5 +1,5 @@
 import { defineMessage } from '../../../../validation/define-message'
-import { getContentTypeCapitalizedSentenceLabel } from '../../../content/lib/content-type-terms'
+import { getContentTypeCapitalizedSentenceLabel } from '../../../primitives/content/content-type-terms'
 
 // ---------------------------------------------------------------------------
 // Character builder preview messages — advisory copy for the live preview

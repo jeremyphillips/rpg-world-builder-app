@@ -13,4 +13,4 @@ export {
   lockSavingThrowMethodAbility,
   resolutionSavingThrowMethodDraftSchema,
   resolutionSavingThrowMethodSchema,
-} from '../resolution/save-method-schemas'
+} from '../resolution/envelope-save/save-method-schemas'

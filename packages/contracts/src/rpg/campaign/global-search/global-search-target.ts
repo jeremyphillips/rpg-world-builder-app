@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { characterTypeSchema } from '../../runtime/character/pc-npc-identity'
+import { characterTypeSchema } from '../../vocab/character-type'
 import { equipmentFamilyPathSchema } from '../../vocab/equipment/family-path'
 
 // ---------------------------------------------------------------------------

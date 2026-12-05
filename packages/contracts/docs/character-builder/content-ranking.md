@@ -57,7 +57,7 @@ Shared sort mode ids and presentation copy live in dashboard
 
 When the equipment picker search query is empty and sort mode is **Best match**,
 rows sort via `compareEquipmentPickerItemsByRecommendation` in
-[`equipment-picker-item.ts`](../src/rpg/runtime/character-builder/resolvers/picker/equipment-picker-item.ts).
+[`equipment-picker-item.ts`](../src/rpg/runtime/character-builder/equipment/inventory/equipment-picker-item.ts).
 
 The equipment picker owns search inclusion and ordering through
 `filterAndSortEquipmentPickerItems` in the dashboard
@@ -89,13 +89,13 @@ set `outOfFocusedScope: true`.
 ### Comparator steps (recommendation / best-match tiebreaker)
 
 Resolved rows sort with `compareIntentionalEquipmentRanking` in
-[`equipment-ranking-policy.ts`](../src/rpg/runtime/character-builder/resolvers/equipment/equipment-ranking-policy.ts).
+[`equipment-ranking-policy.ts`](../src/rpg/runtime/character-builder/equipment/picker/equipment-ranking-policy.ts).
 Requirements, soft recommendations, and option state are separate facts. Selection,
 remaining budget, and package choice do not reorder rows.
 
 1. **Requirement match** — any requirement the row satisfies (`optionSatisfies`), exact before anyOf. `candidate`, `satisfier`, and `eligible` share that band. A `requirement` active choice limits the match to that requirement id. `activeRequirementIds`, when set, limits which ids count. Spellcasting focus is one any-of requirement owned by the class.
 2. **Recommendation strength** — strongest signal only (`strong` → `compatible` → `neutral` → `discouraged`). Source count does not promote strength. A class starting-equipment candidate (any available option, a direct grant, a choice pool, or a proficiency-linked grant expanded through its linked tool pool) is a `compatible` class signal with reason `startingEquipment`. That set does not follow the selected package, fulfilled grants, remaining budget, or the proficiency answer. Starting-equipment membership may contribute recommendation strength for ranking, but its user-facing guidance is owned by package-state presentation. Only independent recommendation evidence produces **Recommended by class**. Proficiency is compatibility, not a signal.
-3. **Specificity / source policy** — exact → narrow_pool → broad_pool, then source priority (user, title, role, class, subclass, organization, species, origin, feat). Pool expansion thresholds stay in [`equipment-recommendation-specificity.ts`](../src/rpg/runtime/character-builder/resolvers/equipment/equipment-recommendation-specificity.ts). Open-pool eligibility, context relevance, and alternative-package membership are not sort keys.
+3. **Specificity / source policy** — exact → narrow_pool → broad_pool, then source priority (user, title, role, class, subclass, organization, species, origin, feat). Pool expansion thresholds stay in [`equipment-recommendation-specificity.ts`](../src/rpg/runtime/character-builder/equipment/picker/equipment-recommendation-specificity.ts). Open-pool eligibility, context relevance, and alternative-package membership are not sort keys.
 4. **Compatibility** — only when `rankCompatibility` is set (the default). Proficient, then untracked (`compatibility.proficient` omitted), then not proficient. `unaffordable` does not add a further penalty: not proficient and unaffordable stays with not proficient.
 5. **Exceeds starting budget** — price above `purchaseBudgetCeiling`, the maximum `totalStartingWealth` across available packages. That total is class-option wealth plus the tier bonus. Spent gold and the selected package do not change it. A shortfall against the current purse stays **Cannot afford** and does not reorder. Unpriced rows do not exceed the ceiling.
 6. **Unmet ability score** — only when `rankCompatibility` is set (the default). A row with any `unmetAbilityScoreRequirements` entry sorts after a row with none. The count does not matter. This sits after the budget ceiling because a package that cannot fund the item is a harder miss than an item the character can still use with a penalty.

@@ -5,7 +5,7 @@ import {
   MONSTER_SPELL_CAST_LEVEL_PLACEHOLDER,
   MONSTER_SPELL_CAST_LEVEL_SET_LABEL,
   MONSTER_SPELL_CAST_LEVEL_USE_DEFAULT_LABEL,
-} from '../../monster-form-labels'
+} from './monster-spell-form-labels'
 import { higherCastLevelOptions, spellAllowsHigherCastLevel } from './monster-spell-frequency'
 
 function spellIdFromValues(values: Record<string, unknown>, field: string): string {

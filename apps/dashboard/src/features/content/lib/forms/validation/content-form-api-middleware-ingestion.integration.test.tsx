@@ -14,12 +14,12 @@ import {
 import { reincarnateSpeciesTableFixture } from '@rpg/contracts'
 import { RICH_TEXT_TABLE_EMBED_ATTR } from '@rpg/ui'
 
-import { buildMonsterTabs } from '../../../monsters/lib/monster-form-fields'
+import { buildMonsterTabs } from '../../../monsters/lib/form/monster-form-fields'
 import {
   buildMonsterPreparedWrite,
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
-} from '../../../monsters/lib/monster-form-values'
+} from '../../../monsters/lib/form/monster-form-values'
 import { buildSpellTabs, type SpellFormValues } from '../../../spells/lib/spell-form-fields'
 import {
   buildSpellPreparedWrite,

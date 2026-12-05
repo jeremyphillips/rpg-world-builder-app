@@ -19,9 +19,9 @@ import { contentBodyBaseSchema, contentMetaSchema, slugSchema } from '../lib/env
 import { contentStoredOverlayPatchSchema } from '../lib/system-overlay/patch-document'
 import { classSlugSchema } from '../classes/class'
 import { contentModelingSchema } from '../../primitives/modeling/schema'
-import { SPELL_CONTENT_TYPE_TERM } from '../lib/content-type-terms'
-import { createDraftInputSchema, draftStoredSchema } from '../lib/content-input-schemas'
-import { draftAuthoredContentBodySchema } from '../lib/draft-authored-content'
+import { SPELL_CONTENT_TYPE_TERM } from '../../primitives/content/content-type-terms'
+import { createDraftInputSchema, draftStoredSchema } from '../lib/envelope/content-input-schemas'
+import { draftAuthoredContentBodySchema } from '../lib/envelope/draft-authored-content'
 import { generalTableSchema } from '../tables/general-table'
 import { spellResolutionSchema } from './resolution'
 

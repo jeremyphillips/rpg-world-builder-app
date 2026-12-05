@@ -3,7 +3,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { act, render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
+import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values'
 
 import {
   monsterTraitFacingHost,

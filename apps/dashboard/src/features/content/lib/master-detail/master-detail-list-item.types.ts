@@ -1,5 +1,5 @@
 import { CONTENT_OVERLAY_UNRESOLVED_STATUS_LABEL } from '../list/content-overlay-overview.lib'
-import type { MasterDetailItemMeta } from './master-detail-item-meta'
+import type { MasterDetailItemMeta } from './metadata/master-detail-item-meta'
 
 export const MASTER_DETAIL_UNAVAILABLE_STATUS_LABEL = 'Unavailable' as const
 

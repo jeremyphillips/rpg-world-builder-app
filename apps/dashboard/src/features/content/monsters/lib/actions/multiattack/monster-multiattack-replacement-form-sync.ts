@@ -5,7 +5,7 @@ import {
 } from '@rpg/contracts'
 import type { FormValueSync } from '@rpg/ui/form'
 
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 
 type MultiattackRow = Extract<MonsterActionDraftRow, { kind: 'multiattack' }>
 

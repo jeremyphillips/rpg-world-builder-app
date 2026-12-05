@@ -32,12 +32,15 @@ const subclassEditorCampaignAccessFieldPath = fileURLToPath(
 )
 const nestedResourceMasterDetailEditorPath = fileURLToPath(
   new URL(
-    '../../../../components/master-detail/nested-resource-master-detail-editor.tsx',
+    '../../../../components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx',
     import.meta.url,
   ),
 )
 const masterDetailEditorShellPath = fileURLToPath(
-  new URL('../../../../components/master-detail/master-detail-editor-shell.tsx', import.meta.url),
+  new URL(
+    '../../../../components/master-detail/editor/master-detail-editor-shell.tsx',
+    import.meta.url,
+  ),
 )
 const contentFormLayoutPath = fileURLToPath(
   new URL('../layout/content-form-shell-layout.tsx', import.meta.url),

@@ -70,7 +70,7 @@ lives in `components/picker/` (not here).
 | `package-switch/`                                           | **Temporary stub** — conversion editor only (starting-package follow-up)                             |
 
 Inventory layout VM: `lib/equipment/equipment-inventory-summary.lib.ts`. Package-switch
-resolution state: `lib/equipment/equipment-package-switch-resolution.lib.ts` (pure logic,
+resolution state: `lib/equipment/inventory/equipment-package-switch-resolution.lib.ts` (pure logic,
 no presentation). Shared inventory CVA: `inventory/equipment-inventory.variants.ts`.
 
 ## `components/proficiencies/` and `components/spells/` layout

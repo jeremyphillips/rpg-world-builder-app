@@ -17,8 +17,8 @@ import {
 import {
   CONTENT_FORM_COMMIT_STAGE_FORM,
   runContentFormCommitPipeline,
-} from '../../submit/content-form-commit-pipeline.lib'
-import type { ContentPreparedWrite } from '../../submit/content-prepared-write.types'
+} from './pipeline/content-form-commit-pipeline.lib'
+import type { ContentPreparedWrite } from './pipeline/content-prepared-write.types'
 import {
   applyCanonicalFormIssuesToRhf,
   ingestContentFormValidationIssues,

@@ -7,7 +7,7 @@ import {
 import type { FormItem } from '@rpg/ui/form'
 
 import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome-effects-fields'
-import { composeEnvelopeSaveAuthoringFields } from '../forms/mechanics/compose-envelope-save-authoring-fields'
+import { composeEnvelopeSaveAuthoringFields } from '../forms/mechanics/save-authoring/compose-envelope-save-authoring-fields'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 
 const ROW_SCOPE_PREFIX = ''

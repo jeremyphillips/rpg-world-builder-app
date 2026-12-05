@@ -9,7 +9,7 @@ import { applyStableIdsForTraitRows } from '../../lib/forms/registry/content-for
 import {
   mapBodyRowAvailableFromForm,
   mapBodyRowAvailableToForm,
-} from '../../lib/master-detail/body-row-availability-form.lib'
+} from '../../lib/campaign-access/body-row-availability-form.lib'
 import {
   grantGroupsToFormRows,
   formRowsToGrantGroups,

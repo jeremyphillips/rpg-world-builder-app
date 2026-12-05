@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
 import { createSaveTraitRow } from '../../lib/creature-traits/creature-trait-add-menu'
-import { SAVING_THROW_SECTION_LEGEND } from '../../lib/forms/mechanics/saving-throw-field-copy'
+import { SAVING_THROW_SECTION_LEGEND } from '../../lib/forms/mechanics/save-authoring/saving-throw-field-copy'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 
 import { traitItemFields } from './species-trait-form-fields'

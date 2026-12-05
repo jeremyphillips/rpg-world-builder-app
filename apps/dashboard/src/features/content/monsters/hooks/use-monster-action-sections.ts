@@ -8,9 +8,9 @@ import {
 import { useFormContext, useWatch, type UseFormSetValue } from 'react-hook-form'
 
 import { masterDetailItemTitle } from '../../lib/master-detail/master-detail-constants'
-import { duplicateMasterDetailRow } from '../../lib/master-detail/duplicate-master-detail-row'
-import { MONSTER_ACTION_ITEM_NOUN } from '../lib/monster-form-labels'
-import { useMasterDetailArray } from '../../lib/master-detail/use-master-detail-array'
+import { duplicateMasterDetailRow } from '../../lib/master-detail/field-array/duplicate-master-detail-row'
+import { MONSTER_ACTION_ITEM_NOUN } from '../lib/master-detail/monster-master-detail-labels'
+import { useMasterDetailArray } from '../../lib/master-detail/field-array/use-master-detail-array'
 import {
   createEquippedWeaponAcquisition,
   createMonsterActionFromAcquisition,
@@ -26,32 +26,30 @@ import {
   actionAfterSectionMove,
   actionMoveDropsTrigger,
   monsterActionSectionMoveAllowed,
-} from '../lib/actions/monster-action-kind'
-import type { MonsterActionDraftRow } from '../lib/actions/monster-action-presets'
+} from '../lib/actions/sections/monster-action-kind'
+import type { MonsterActionDraftRow } from '../lib/actions/draft/monster-action-presets'
 import {
   firstMonsterActionId,
   resolveFirstInvalidActionPath,
   resolveMonsterActionSelectionAfterRemoval,
-} from '../lib/actions/monster-action-selection'
+} from '../lib/actions/list/monster-action-selection'
 import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
 } from '../lib/actions/references/monster-action-equipment-references'
-import {
-  formatAddedEquipmentNotice,
-  formatCastingSourceDeleteNotice,
-} from '../lib/monster-form-labels'
+import { formatAddedEquipmentNotice } from '../lib/equipment/loadout/monster-equipment-notices'
+import { formatCastingSourceDeleteNotice } from '../lib/casting/monster-casting-notices'
 import {
   collectMonsterActionSnapshotMissing,
   lostDefinedKeys,
-} from '../lib/actions/monster-action-row-snapshot.lib'
+} from '../lib/actions/list/monster-action-row-snapshot.lib'
 import type { MonsterLegendaryActionDraft } from '@rpg/contracts'
 
-import type { MonsterFormValues } from '../lib/monster-form-values'
+import type { MonsterFormValues } from '../lib/form/monster-form-values'
 import {
   monsterFormSectionRows,
   monsterFormSectionRowsFieldName,
-} from '../lib/actions/monster-action-section-access'
+} from '../lib/actions/sections/monster-action-section-access'
 
 type UseMonsterActionSectionsOptions = {
   equipmentCatalogStatus?: ContentFormCtx['equipmentCatalogStatus']

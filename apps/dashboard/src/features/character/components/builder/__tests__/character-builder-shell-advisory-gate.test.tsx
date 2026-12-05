@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 
 import { indexCharacterBuildCatalog } from '@rpg/contracts'
 import type * as Contracts from '@rpg/contracts'
-import type { CharacterBuildAdvisory, CharacterBuildContext } from '@rpg/contracts'
+import type { CharacterBuildContext } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
 import { sessionQueryKey } from '@/features/auth'
 import { makeTestQueryClient, renderWithProviders } from '@/test/render'

@@ -6,7 +6,7 @@ import {
 } from '@rpg/contracts'
 import type { FieldVisibility, FormItem, SelectFieldConfig } from '@rpg/ui/form'
 
-import { effectEndFormFields } from '../forms/mechanics/effect-end-form-fields'
+import { effectEndFormFields } from '../forms/mechanics/effects/effect-end-form-fields'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 import { vocabularyFieldLabel } from '@/features/vocabulary'
 import { damageDefinitionFields } from './damage-definition-fields'

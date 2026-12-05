@@ -29,7 +29,7 @@ import {
   type MonsterTrait,
 } from '@rpg/contracts'
 
-import { loadSeedEquipment } from '../equipment'
+import { loadSeedEquipment } from './body'
 import { loadSeedSpells } from '../spells'
 import { loadSeedMonsters, seedMonsterSlugs } from './index'
 

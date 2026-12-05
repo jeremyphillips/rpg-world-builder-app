@@ -1,6 +1,6 @@
 import { Alert } from '@rpg/ui'
 
-import type { CharacterBuildAdvisory } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
 import { presentBuildAdvisoryList } from '../../../../lib/build-advisories/build-advisory-presentation.lib'
 

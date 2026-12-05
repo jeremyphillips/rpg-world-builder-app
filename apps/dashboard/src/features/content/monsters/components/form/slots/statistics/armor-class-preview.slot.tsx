@@ -4,19 +4,19 @@ import type { MonsterArmorClassResolution } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 
-import { deriveMonsterFormDraft } from '../../../../lib/monster-form-derivation'
-import { monsterUnavailableReasonCopy } from '../../../../lib/monster-display'
+import { deriveMonsterFormDraft } from '../../../../lib/form/monster-form-derivation'
+import { monsterUnavailableReasonCopy } from '../../../../lib/read-model/monster-display'
 import {
   MONSTER_EQUIPMENT_CATALOG_ERROR,
   MONSTER_LOADING_EQUIPMENT,
-} from '../../../../lib/monster-form-labels'
+} from '../../../../lib/form/monster-form-shell-labels'
 import {
   monsterArmorClassAlternativeMessages,
   monsterArmorClassBreakdownRows,
   monsterArmorClassCaption,
   monsterArmorClassDexAdvisory,
 } from '../../../../lib/statistics/monster-armor-class-presentation'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 function MonsterArmorClassCatalogNotice({
   equipmentCatalogStatus,

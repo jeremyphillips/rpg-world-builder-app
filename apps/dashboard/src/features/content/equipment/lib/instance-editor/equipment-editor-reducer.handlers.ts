@@ -4,7 +4,7 @@ import type {
   EquipmentMagicPropertyEntry,
 } from '@rpg/contracts'
 
-import { applyNormalizedAttackOnHitDraft } from '../../../lib/forms/mechanics/normalize-attack-on-hit'
+import { applyNormalizedAttackOnHitDraft } from '../../../lib/forms/mechanics/effects/normalize-attack-on-hit'
 import type {
   CustomPropertyDraft,
   EffectDraft,

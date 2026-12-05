@@ -23,12 +23,15 @@ import {
   EQUIPMENT_ROW_UNMODIFIED_SUPPORTING_SEGMENT,
 } from '../../../../equipment/lib/inventory/resolve-creature-equipment-row-projection.lib'
 import { resolveLoadoutEquipmentIsProficient } from '../../../../equipment/lib/loadout/equipment-loadout-picker.lib'
-import { equipmentEntryBaseName } from '../../../lib/equipment/monster-equipment-entry-name'
-import { resolveMonsterEquipmentRowProjection } from '../../../lib/equipment/resolve-monster-equipment-row-projection.lib'
-import { resolveMonsterEquipmentRowStatus } from '../../../lib/equipment/resolve-monster-equipment-row-status.lib'
-import { type monsterEquipmentCatalog } from '../../../lib/monster-form-derivation'
-import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../../../lib/monster-form-values'
-import type { resolveMonsterFormWeaponGrants } from '../../../lib/equipment/monster-loadout-picker.lib'
+import { equipmentEntryBaseName } from '../../../lib/equipment/catalog/monster-equipment-entry-name'
+import { resolveMonsterEquipmentRowProjection } from '../../../lib/equipment/loadout/resolve-monster-equipment-row-projection.lib'
+import { resolveMonsterEquipmentRowStatus } from '../../../lib/equipment/loadout/resolve-monster-equipment-row-status.lib'
+import { type monsterEquipmentCatalog } from '../../../lib/form/monster-form-derivation'
+import type {
+  MonsterEquipmentFormEntry,
+  MonsterFormValues,
+} from '../../../lib/form/monster-form-values'
+import type { resolveMonsterFormWeaponGrants } from '../../../lib/equipment/loadout/monster-loadout-picker.lib'
 import { MonsterEquipmentEntryCard } from './equipment-entry-card'
 
 function monsterEntryIsProficient(

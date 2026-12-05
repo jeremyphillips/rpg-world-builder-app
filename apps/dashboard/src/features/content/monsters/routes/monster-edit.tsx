@@ -7,7 +7,7 @@ import {
 } from '@/features/content/lib/content-type-labels'
 import { ContentEditShell } from '../../lib/forms/shells/edit/content-edit-shell'
 import { useMonsters } from '../hooks/use-monsters'
-import { monsterFormDef } from '../lib/monster-form-def'
+import { monsterFormDef } from '../lib/form/monster-form-def'
 
 export function MonsterEdit() {
   const { campaignId = '', monsterId = '' } = useParams<{

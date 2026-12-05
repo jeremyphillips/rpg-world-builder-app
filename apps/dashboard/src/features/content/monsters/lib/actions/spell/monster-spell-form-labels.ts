@@ -1,0 +1,17 @@
+export const MONSTER_LEGENDARY_SPELLCASTING_FIELD_LABEL = 'Source action'
+export const MONSTER_LEGENDARY_SPELLCASTING_FIELD_HINT =
+  'Choose an existing action from Actions. Its spells and casting ability are reused.'
+export const MONSTER_SPELLCASTING_SPELL_HINT = 'Choose a spell from this Spellcasting action.'
+export const MONSTER_CAST_SPELL_HINT = 'Choose a spell from the catalog.'
+export const MONSTER_SPELL_CAST_LEVEL_SET_LABEL = 'Set cast level'
+export const MONSTER_SPELL_CAST_LEVEL_USE_DEFAULT_LABEL = 'Use default level'
+export const MONSTER_SPELL_FREQUENCY_LABEL = 'Frequency'
+export const MONSTER_SPELL_COMPONENT_OMISSION_LABEL = 'Omit components'
+export const MONSTER_SPELL_COMPONENT_OMISSION_REMOVE_LABEL = 'Restore components'
+export const MONSTER_SPELL_COMPONENT_OMISSION_HINT = "Select components that aren't required."
+export const MONSTER_SPELL_CAST_LEVEL_PLACEHOLDER = 'Select level'
+export const MONSTER_SPELL_CHANGE_LABEL = 'Change spell'
+export const MONSTER_SPELL_ALREADY_USED_LABEL = 'Already used'
+export const MONSTER_SPELL_PICKER_SEARCH_PLACEHOLDER = 'Search spells'
+export const MONSTER_SPELL_PICKER_NO_RESULTS = 'No spells match this search.'
+export const MONSTER_SPELL_PICKER_NO_ITEMS = 'No spells are available.'

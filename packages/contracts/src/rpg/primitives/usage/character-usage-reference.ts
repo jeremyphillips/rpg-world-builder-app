@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { characterTypeSchema } from '../../runtime/character/pc-npc-identity'
+import { characterTypeSchema } from '../../vocab/character-type'
 
 /** Character-shaped usage reference shared by blockers and informational usage reads. */
 export const characterUsageReferenceSchema = z.object({

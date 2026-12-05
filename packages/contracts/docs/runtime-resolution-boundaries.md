@@ -65,15 +65,12 @@ from a layer below it in this diagram, it is in the wrong module.
 
 **Suggested modules:** one noun per file — `languages.ts`, `senses.ts`, `traits.ts`, `forms.ts`, `damage-resistances.ts`. `forms.ts` centrally resolves stable profile identity, true-form designation, eligible identities, alternate destinations, and effective sizes. Movement and speech overrides are not in that resolver yet.
 
-**Exists today:** `creature/languages.ts`, `creature/equipment.ts`, `creature/equipment-id-match.ts`,
-`creature/equipment-stack.ts`, `creature/proficiencies.ts`, `creature/weapon-cross-recommendation.ts`,
-`creature/resolve-inventory-weapon-attack.ts`, `creature/resolve-equipment-row-summary.ts`
-(card/read-model weapon summaries for any creature-like inventory row),
-`creature/equipment-inventory-unmodified-context.ts` (plain vs configured sibling context for UI qualifiers),
-`creature/spellcasting.ts`, `creature/traits.ts` (template, custom, and grant rows
-expanded to grants, with the same template id collapsed across sources),
-`creature/senses.ts` (authored senses merged with sense grants by type, keeping
-the greater range)
+**Exists today:** family modules under `creature/` (`ability/`, `combat/`, `equipment/`,
+`proficiency/`, `save-dc/`, `stat-block-text/`, …) plus shared entry points on
+`creature/index.ts`. Examples: `equipment/equipment-stack.ts`,
+`proficiency/proficiencies.ts`, `combat/resolve-equipment-row-summary.ts`,
+`equipment/equipment-inventory-unmodified-context.ts` (plain vs configured sibling
+context for UI qualifiers), `ability/spell-dc.ts`, grant and trait preset helpers.
 
 Loadout and inventory architecture (implemented vs future): [equipment-loadout.md](./equipment-loadout.md).
 
@@ -119,9 +116,26 @@ lookup when assembling derivation input from a persisted sheet — not draft sem
 
 ---
 
+### `runtime/facing/`
+
+**Audience:** Structured rules documents and trait-facing composition for catalog
+preview, published detail, and builder projection.
+
+**Owns:** `FacingDocument` and block unions, `FacingReason` codes, heading notation,
+`resolveTraitFacing` / `renderTraitFacingBlocksHtml`, and monster preset trait facing.
+
+**May import:** `rpg/content/`, `rpg/primitives/identity/`, and shared runtime prose
+helpers. Dashboard maps `FacingReason` to sentences in `facingReasonMessage` — see
+[facing-guidance-audit.md](../../../apps/dashboard/docs/facing-guidance-audit.md).
+
+Neutral effect-resolution **preview** formatters stay in `content/lib/resolution/preview/`;
+this folder is document assembly and domain-facing resolution, not the envelope schema.
+
+---
+
 ### `runtime/monster/`
 
-**Audience:** Monster catalog stat blocks (`content/monster.ts`).
+**Audience:** Monster catalog stat blocks (`content/monster/index.ts`).
 
 **Responsibilities:** Derive printed-style values from authored monster bodies — AC,
 HP, saves, skills, passive Perception, attack lines, spellcasting DC and attack
@@ -211,7 +225,9 @@ assembly step.
 5. **No broad names** — `resolve-languages.ts` is ambiguous (creature? character?
    builder? monster?). Use explicit scope: `resolve-language-choice-sets.ts`,
    `creature/languages.ts`, `character/languages.ts`.
-6. **Co-locate tests:** `{name}.test.ts` beside the module.
+6. **Nest tests:** `{name}.test.ts` under owner-local `__tests__/` (same directory
+   as the production module — no parallel test mirror trees). Shared fixtures live
+   under `__tests__/fixtures/`.
 7. **Avoid barrel re-exports** that hide the real module — delete or replace old
    paths during refactors; do not leave `resolve-languages.ts` as a vague facade.
 

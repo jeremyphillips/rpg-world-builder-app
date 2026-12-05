@@ -11,18 +11,17 @@ import { useFormContext } from 'react-hook-form'
 import { EquipmentPickerDrawer } from '@/features/character'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { MasterDetailDeleteDialog } from '../../../../components/master-detail/master-detail-delete-dialog'
-import { MasterDetailGrid } from '../../../../components/master-detail/master-detail-grid'
-import { MasterDetailListPanel } from '../../../../components/master-detail/master-detail-list-panel'
 import {
-  masterDetailItemFieldNoun,
-  masterDetailItemNounLabel,
-} from '../../../../lib/master-detail/master-detail-constants'
+  MasterDetailDeleteDialog,
+  MasterDetailGrid,
+  MasterDetailListPanel,
+} from '../../../../components/master-detail'
+import { masterDetailItemNounLabel } from '../../../../lib/master-detail/master-detail-constants'
 import { countMasterDetailRowsWithIssues } from '../../../../lib/master-detail/master-detail-row-validation'
-import { assignMasterDetailSectionLabels } from '../../../../lib/master-detail/assign-master-detail-section-labels'
-import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/build-embedded-master-detail-rows'
-import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/use-embedded-master-detail-rows'
-import { useMasterDetailCollectionAvailability } from '../../../../lib/master-detail/use-master-detail-collection-availability'
+import { assignMasterDetailSectionLabels } from '../../../../lib/master-detail/metadata/assign-master-detail-section-labels'
+import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/embedded/build-embedded-master-detail-rows'
+import { useEmbeddedMasterDetailRows } from '../../../../lib/master-detail/embedded/use-embedded-master-detail-rows'
+import { useMasterDetailCollectionAvailability } from '../../../../lib/master-detail/collection-availability/use-master-detail-collection-availability'
 import {
   MONSTER_ACTION_ACQUISITION_GROUPS,
   monsterActionAcquisitionItems,
@@ -33,9 +32,9 @@ import {
   MONSTER_ACTION_SECTIONS,
   type MonsterActionSection,
 } from '../../../lib/actions/references/monster-action-equipment-references'
-import { monsterActionRowDisplayTitles } from '../../../lib/actions/monster-action-row-display-titles'
-import { createMonsterActionRowTitleConfig } from '../../../lib/actions/monster-action-row-title'
-import { isActionReferenceAcquisitionTarget } from '../../../lib/actions/reference/action-reference-acquisition'
+import { monsterActionRowDisplayTitles } from '../../../lib/actions/list/monster-action-row-display-titles'
+import { createMonsterActionRowTitleConfig } from '../../../lib/actions/list/monster-action-row-title'
+import { isActionReferenceAcquisitionTarget } from '../../../lib/actions/references/action-reference-acquisition'
 import {
   LEGENDARY_ACTION_ACQUISITION_GROUPS,
   legendaryActionAcquisitionItems,
@@ -45,35 +44,37 @@ import {
   formatRemoveReferencedActionBody,
   MONSTER_MOVE_REFERENCED_ACTION_HEADLINE,
   MONSTER_REMOVE_REFERENCED_ACTION_HEADLINE,
-} from '../../../lib/monster-form-labels'
-import type { MonsterActionDraftRow } from '../../../lib/actions/monster-action-presets'
-import { monsterFormSectionRows } from '../../../lib/actions/monster-action-section-access'
+} from '../../../lib/actions/references/monster-action-reference-copy'
+import type { MonsterActionDraftRow } from '../../../lib/actions/draft/monster-action-presets'
+import { monsterFormSectionRows } from '../../../lib/actions/sections/monster-action-section-access'
 import type { MonsterActionPending } from '../../../hooks/use-monster-action-sections'
 import {
   buildMonsterLoadoutPickerItems,
   resolveMonsterFormWeaponGrants,
-} from '../../../lib/equipment/monster-loadout-picker.lib'
+} from '../../../lib/equipment/loadout/monster-loadout-picker.lib'
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../../../lib/monster-form-derivation'
+} from '../../../lib/form/monster-form-derivation'
 import {
   MONSTER_ACTIONS_HEADING,
-  MONSTER_LEGENDARY_ACTIONS_HEADING,
-  MONSTER_ADD_LABEL,
   MONSTER_BONUS_ACTIONS_HEADING,
-  MONSTER_CANCEL_LABEL,
-  MONSTER_DROP_TRIGGER_CONFIRM,
-  MONSTER_MOVE_TO_LABEL,
+  MONSTER_LEGENDARY_ACTIONS_HEADING,
   MONSTER_REACTIONS_HEADING,
-  formatDropTriggerBody,
-} from '../../../lib/monster-form-labels'
+  monsterActionSectionEmptyLabel,
+} from '../../../lib/actions/list/monster-action-list-labels'
 import {
   MONSTER_ACTION_ITEM_NOUN,
-  monsterActionSectionEmptyLabel,
-} from '../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../lib/monster-form-values'
-import { monsterActionRowResolveFields } from '../../../lib/monster-master-detail-validation-fields'
+  MONSTER_ADD_LABEL,
+  MONSTER_CANCEL_LABEL,
+  MONSTER_MOVE_TO_LABEL,
+} from '../../../lib/master-detail/monster-master-detail-labels'
+import {
+  MONSTER_DROP_TRIGGER_CONFIRM,
+  formatDropTriggerBody,
+} from '../../../lib/equipment/loadout/monster-equipment-notices'
+import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
+import { monsterActionRowResolveFields } from '../../../lib/master-detail/monster-embedded-validation-fields'
 import { useMonsterActionSections } from '../../../hooks/use-monster-action-sections'
 import { MonsterActionDetail } from './action-detail'
 
@@ -124,7 +125,7 @@ function buildMonsterActionAcquisition({
   ctx: ContentFormCtx
   onSelect: (section: MonsterActionSection, choice: MonsterActionAcquisitionChoice) => void
 }) {
-  const items =
+  const options =
     section === 'legendaryActions'
       ? legendaryActionAcquisitionItems(values, ctx)
       : monsterActionAcquisitionItems({
@@ -143,13 +144,10 @@ function buildMonsterActionAcquisition({
     section === 'legendaryActions' || section === 'reactions'
       ? [...LEGENDARY_ACTION_ACQUISITION_GROUPS]
       : [...MONSTER_ACTION_ACQUISITION_GROUPS]
-  const groups = groupSource.filter((group) => items.some((item) => item.groupId === group.id))
   return {
     label: MONSTER_ADD_LABEL,
-    supportingWrap: true,
-    searchNoun: masterDetailItemFieldNoun(MONSTER_ACTION_ITEM_NOUN),
-    groups,
-    items,
+    groups: groupSource,
+    options,
     onSelectItem: (id: string) => {
       const choice = parseMonsterActionAcquisitionId(id)
       if (choice) onSelect(section, choice)

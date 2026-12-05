@@ -1,7 +1,7 @@
 import { deathBurstResolutionTargetingBinding, getSaveMechanicalDescriptor } from '@rpg/contracts'
 import type { FormValueSync } from '@rpg/ui/form'
 
-import { reconcileSaveTargetingBindingRequirementPaths } from '../../../lib/forms/fields/resolution-target-requirement-form-sync.lib'
+import { reconcileSaveTargetingBindingRequirementPaths } from '../../../lib/forms/fields/resolution/resolution-target-requirement-form-sync.lib'
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)

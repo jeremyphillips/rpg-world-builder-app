@@ -1,7 +1,7 @@
 import { applyResolutionStructuralCleanup } from '@rpg/contracts'
 import type { FormValueSync } from '@rpg/ui/form'
 
-import { buildResolutionTargetRequirementValueSyncs } from '../../../../lib/forms/fields/resolution-target-requirement-form-sync.lib'
+import { buildResolutionTargetRequirementValueSyncs } from '../../../../lib/forms/fields/resolution/resolution-target-requirement-form-sync.lib'
 
 import {
   resolutionFormToSelectionContext,

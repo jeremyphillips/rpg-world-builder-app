@@ -12,13 +12,13 @@ import { useContentFormPresentationIssues } from '../../../../lib/forms/validati
 
 import { AbilityScoreNumeric } from '@/components/ability-score'
 
-import { MONSTER_ABILITY_SCORES_HEADING } from '../../../lib/monster-form-labels'
+import { MONSTER_ABILITY_SCORES_HEADING } from '../../../lib/statistics/monster-statistics-form-labels'
 import {
   statisticsIssueLabel,
   statisticsIssuesForDisplay,
   type StatisticsFieldIssue,
 } from '../../../lib/statistics/monster-statistics-errors'
-import type { MonsterFormValues } from '../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { MonsterAbilitySaveProficiencyFooter } from './ability-save-proficiency-footer'
 

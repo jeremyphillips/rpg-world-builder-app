@@ -61,6 +61,18 @@ export type AcquisitionMenuOption =
   | AcquisitionFamilyOption
   | AcquisitionNavigationGroupOption
 
+export type AcquisitionMenuGroup = {
+  id: string
+  label: string
+}
+
+/** Domain acquisition menu payload — presentation adapts at master-detail list boundaries. */
+export type AcquisitionMenuDescriptor = {
+  label: string
+  groups: readonly AcquisitionMenuGroup[]
+  options: readonly AcquisitionMenuOption[]
+}
+
 export function isAcquisitionFamilyOption(
   option: AcquisitionMenuOption,
 ): option is AcquisitionFamilyOption {

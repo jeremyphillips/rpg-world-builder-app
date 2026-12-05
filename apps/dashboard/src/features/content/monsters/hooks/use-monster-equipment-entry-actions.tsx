@@ -9,16 +9,14 @@ import {
 } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { commitEquipmentEntryRemoval } from '../lib/equipment/commit-equipment-entry-removal.lib'
-import { resolveMonsterFormWeaponGrants } from '../lib/equipment/monster-loadout-picker.lib'
-import { resolveEquipmentRemovalDecision } from '../lib/equipment/resolve-equipment-removal-decision.lib'
-import {
-  MONSTER_EQUIPMENT_REMOVAL_FALLBACK_NAME,
-  formatEquipmentCustomizationRemovalSummary,
-  formatEquipmentRemovalConfirmCopy,
-} from '../lib/monster-form-labels'
-import { monsterEquipmentCatalog } from '../lib/monster-form-derivation'
-import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../lib/monster-form-values'
+import { commitEquipmentEntryRemoval } from '../lib/equipment/loadout/commit-equipment-entry-removal.lib'
+import { resolveMonsterFormWeaponGrants } from '../lib/equipment/loadout/monster-loadout-picker.lib'
+import { resolveEquipmentRemovalDecision } from '../lib/equipment/loadout/resolve-equipment-removal-decision.lib'
+import { MONSTER_EQUIPMENT_REMOVAL_FALLBACK_NAME } from '../lib/equipment/monster-equipment-form-labels'
+import { formatEquipmentCustomizationRemovalSummary } from '../lib/equipment/catalog/equipment-entry-customization.lib'
+import { formatEquipmentRemovalConfirmCopy } from '../lib/equipment/loadout/monster-equipment-confirm-copy'
+import { monsterEquipmentCatalog } from '../lib/form/monster-form-derivation'
+import type { MonsterEquipmentFormEntry, MonsterFormValues } from '../lib/form/monster-form-values'
 import {
   MonsterEquipmentEntryCardView,
   MonsterEquipmentEntryDialogs,

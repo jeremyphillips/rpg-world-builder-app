@@ -1,4 +1,4 @@
-import type { ContentValidationIntent } from '../content-validation-intent'
+import type { ContentValidationIntent } from '../validation/content-validation-intent'
 import { classBodyDraftSchema, classBodySchema, subclassBodySchema } from '../../classes/class'
 import { equipmentBodyDraftSchema, equipmentBodySchema } from '../../equipment'
 import { featBodyDraftSchema, featBodySchema } from '../../feat'

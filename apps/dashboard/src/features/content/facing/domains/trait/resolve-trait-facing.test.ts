@@ -2,7 +2,7 @@ import { contentTraitSchema, defineSenseTemplate, resolvedDisplayNameName } from
 import { describe, expect, it } from 'vitest'
 
 import { traitToFormRow } from '../../../species/lib/species-trait-form-values'
-import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
+import type { MonsterFormValues } from '../../../monsters/lib/form/monster-form-values'
 
 import {
   resolveMonsterTraitDraftFacing,

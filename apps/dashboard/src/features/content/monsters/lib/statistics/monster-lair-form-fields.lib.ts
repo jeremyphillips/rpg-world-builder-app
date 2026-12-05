@@ -13,8 +13,7 @@ import {
   MONSTER_LAIR_EXPERIENCE_SUGGESTED_CAPTION,
   MONSTER_LAIR_EXPERIENCE_UNAVAILABLE,
   MONSTER_LAIR_EXPERIENCE_UNAVAILABLE_STORED,
-} from '../monster-form-labels'
-
+} from './monster-statistics-form-labels'
 export const MONSTER_LAIR_EXPERIENCE_MODE_FIELD = 'lair.experience.mode'
 export const MONSTER_LAIR_EXPERIENCE_VALUE_FIELD = 'lair.experience.value'
 

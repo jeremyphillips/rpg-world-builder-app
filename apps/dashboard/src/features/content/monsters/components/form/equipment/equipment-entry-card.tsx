@@ -5,7 +5,7 @@ import { EquipmentQuantityStepper } from '@/features/character'
 import { EntityCard } from '@/features/content'
 
 import type { EntitySummaryStatusItem } from '../../../../lib/entity/summary/entity-summary-status.types'
-import type { MonsterEquipmentFormEntry } from '../../../lib/monster-form-values'
+import type { MonsterEquipmentFormEntry } from '../../../lib/form/monster-form-values'
 import { MonsterEquipmentEquippedToggle } from './equipment-equipped-toggle'
 
 export type MonsterEquipmentEntryCardProps = {

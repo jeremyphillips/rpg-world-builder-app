@@ -4,7 +4,7 @@ import {
   getContentTypeCapitalizedSentenceLabel,
   getContentTypeSentenceForm,
   getContentTypeTerm,
-} from '../../content/lib/content-type-terms'
+} from '../../primitives/content/content-type-terms'
 import { DEFAULT_STANDARD_ARRAY } from '../../primitives/standard-array'
 import { isStandardArrayAssignment } from './ability/ability-generation'
 import { areRequiredChoiceSetsSatisfied } from './choice-set'
@@ -13,14 +13,14 @@ import type { ChoiceSet, ChoiceType } from './choice-set'
 import type { CharacterBuildContext } from './context'
 import { isClassProgressionApplicable } from './progression/character-level-policy'
 import { getCharacterBuilderChromeMessages } from './messages/character-builder-chrome-messages'
-import { resolveCharacterBuilderChromeVariant } from './character-builder-chrome-variant'
+import { resolveCharacterBuilderChromeVariant } from './messages/character-builder-chrome-variant'
 import type { CharacterBuilderDraft } from './draft/draft'
 import {
   CHARACTER_BUILDER_STEP_IDS,
   type CharacterBuilderStepId,
 } from '../../character-builder/step-ids'
 import { characterRelationshipDraftEdgesSchema } from '../character-relationships/draft'
-import { isCharacterConnectionsStepApplicable } from './relationship-write'
+import { isCharacterConnectionsStepApplicable } from './context'
 
 // ---------------------------------------------------------------------------
 // BuilderStepStatus — the computed display state of a wizard step.

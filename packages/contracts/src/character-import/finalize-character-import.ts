@@ -1,4 +1,4 @@
-import type { CreateCharacterInput } from '../rpg/runtime/character/create-input'
+import type { CreateCharacterInput } from '../rpg/runtime/character/input/create-input'
 import type { CharacterImportResult } from './adapter/character-import-result.schema'
 import {
   assembleImportCreateCharacterInput,

@@ -1,19 +1,19 @@
-import { isWeaponEquipment, type Equipment } from '../equipment'
+import { isWeaponEquipment, type Equipment } from '../equipment/body'
 import type { EquipmentInstance } from '../equipment/instance/instance'
 import type { MagicPropertyDefinitionProvider } from '../equipment/instance/magic-property'
 import { resolveEquipmentInstanceSummary } from '../equipment/instance/resolve-equipment-instance-summary'
 import {
   monsterActionAuthoring,
   type MonsterActionNameAuthority,
-} from '../monster/monster-action-authoring'
-import { isPrimarySpellcastingAction } from '../monster/spell-casting-source'
+} from '../monster/action/authoring/action-authoring'
+import { isPrimarySpellcastingAction } from '../monster/spellcasting/spell-casting-source'
 import {
   resolvedDisplayName,
   resolvedDisplayNameDefaultName,
   resolvedDisplayNameName,
   type ResolvedDisplayName,
+  UNRESOLVED_REFERENCE_LABEL,
 } from '../../primitives/identity/resolved-display-name'
-import { MONSTER_ACTION_UNRESOLVED_REFERENCE } from '../../runtime/monster/resolve-monster-action-identity'
 import {
   resolveAuthoredDisplayName,
   resolveReferenceDisplayName,
@@ -44,7 +44,7 @@ function explicitName(name: string | undefined): string | undefined {
 
 function referenceDefaultName(reference: ResolvedDisplayName): string {
   if (reference.source === 'unresolved-reference') {
-    return MONSTER_ACTION_UNRESOLVED_REFERENCE
+    return UNRESOLVED_REFERENCE_LABEL
   }
   const defaultName = resolvedDisplayNameDefaultName(reference)
   if (defaultName) return defaultName

@@ -9,9 +9,9 @@ import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../../monster-form-derivation'
-import type { MonsterFormValues } from '../../monster-form-values'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+} from '../../form/monster-form-derivation'
+import type { MonsterFormValues } from '../../form/monster-form-values'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 
 function escapePreviewText(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')

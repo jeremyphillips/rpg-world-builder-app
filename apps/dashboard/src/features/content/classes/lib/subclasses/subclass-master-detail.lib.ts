@@ -1,8 +1,8 @@
 import type { CatalogLayer, ResolvedSubclass } from '@rpg/contracts'
 
-import type { MasterDetailEditorIdentity } from '../../../components/master-detail/master-detail-editor-shell'
-import type { MasterDetailItemMeta } from '../../../lib/master-detail/master-detail-item-meta'
-import type { MasterDetailAvailabilityPresentation } from '../../../lib/master-detail/master-detail-availability.types'
+import type { MasterDetailEditorIdentity } from '../../../lib/master-detail/metadata/master-detail-editor-identity.types'
+import type { MasterDetailItemMeta } from '../../../lib/master-detail/metadata/master-detail-item-meta'
+import type { MasterDetailAvailabilityPresentation } from '../../../lib/master-detail/collection-availability/master-detail-availability.types'
 import {
   isDraftSubclassId,
   isSubclassDeletable,

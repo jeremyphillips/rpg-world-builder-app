@@ -2,8 +2,8 @@ import { ActionButton, resolveAttachedButtonSize } from '@rpg/ui'
 import { useFieldControlSize } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
-import { MONSTER_MULTIATTACK_ADD_ACTION_CHOICE_LABEL } from '../../../../lib/monster-form-labels'
-import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/monster-form-write-options'
+import { MONSTER_MULTIATTACK_ADD_ACTION_CHOICE_LABEL } from '../../../../lib/actions/multiattack/monster-multiattack-form-labels'
+import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/form/monster-form-write-options'
 import {
   multiattackExpandUseToChoicePayload,
   multiattackUseChoiceAcquisitionVisible,

@@ -30,12 +30,14 @@ import {
 import {
   MONSTER_ADD_SKILL_LABEL,
   MONSTER_PASSIVE_PERCEPTION_LABEL,
+} from '../../../../lib/creature-details/monster-creature-details-form-labels'
+import {
   MONSTER_SKILL_ERROR,
   MONSTER_SKILL_LOADING,
-  MONSTER_SKILL_MODIFIER_UNAVAILABLE_TOOLTIP,
-} from '../../../../lib/monster-form-labels'
+} from '../../../../lib/form/monster-form-shell-labels'
+import { MONSTER_SKILL_MODIFIER_UNAVAILABLE_TOOLTIP } from '../../../../lib/statistics/monster-statistics-form-labels'
 import { monsterSkillDerivedMetadataLine } from '../../../../lib/creature-details/monster-skill-derived-metadata.lib'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 import { MonsterCreatureDetailsRemoveRowButton } from '../../creature-details/slot-parts'
 
 function SkillCatalogStatusMessages({ status }: { status: ContentFormCtx['skillCatalogStatus'] }) {

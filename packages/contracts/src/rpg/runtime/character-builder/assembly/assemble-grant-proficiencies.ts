@@ -1,6 +1,6 @@
 import type { ContentGrant } from '../../../content/lib/grants'
 import type { CharacterClass } from '../../../content/classes/class'
-import { resolveEquipmentContentId } from '../../../content/starting-equipment'
+import { resolveEquipmentContentId } from '../../../content/classes/character-creation/starting-equipment'
 import { isArmorEquipment } from '../../../content/equipment'
 import type {
   CharacterArmorProficiencyEntry,

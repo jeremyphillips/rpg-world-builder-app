@@ -49,11 +49,12 @@ With `pnpm dev` on `:8080` and root `.env.local` (`DEV_AGENT_*`), run:
 
 ```bash
 pnpm --filter @rpg/dashboard exec vitest run \
-  src/features/content/monsters/lib/statistics/monster-form-validation-proxy.browser.test.ts \
+  --config vitest.node.config.ts \
+  src/features/content/monsters/lib/statistics/__tests__/monster-form-validation-proxy.browser.test.ts \
   --testTimeout=180000 --hookTimeout=120000
 ```
 
-The test seeds session cookies through `/api/auth/csrf` + `/api/auth/login`, then drives Swarm edit on the proxy origin.
+The test seeds session cookies through `/api/auth/csrf` + `/api/auth/login`, then drives Swarm edit on the proxy origin. Without `pnpm dev` on `:8080` or `DEV_AGENT_*`, the file’s `describe` is omitted and those two tests do not run in the full monsters node slice (441 passed + 2 skipped vs 443 when the harness is up).
 
 ## Spell resolution save (proxy browser)
 

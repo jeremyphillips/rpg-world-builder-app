@@ -5,7 +5,7 @@ import {
   mapAuthoringCatalogLoadState,
   type AuthoringCatalogStatus,
   type CatalogLoadState,
-} from '../lib/catalog-lifecycle'
+} from '../lib/lifecycle/catalog-lifecycle'
 import type { Spell } from './body'
 import type { SpellReference } from './spell-reference'
 

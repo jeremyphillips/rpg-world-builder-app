@@ -3,7 +3,7 @@ import type { DependentChrome, FieldConfig, FieldVisibility, FormItem } from '@r
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import {
   multiattackExecutableUseOptionsFromWatched,
   multiattackReplacementChoiceOptionsFromWatched,
@@ -18,8 +18,7 @@ import {
   MONSTER_MULTIATTACK_SPELL_HINT,
   MONSTER_MULTIATTACK_SPELL_LABEL,
   MONSTER_MULTIATTACK_SPELL_PLACEHOLDER,
-} from '../../monster-form-labels'
-
+} from './monster-multiattack-form-labels'
 function spellSource(
   actionId: string,
   actionRows: readonly MonsterActionDraftRow[],

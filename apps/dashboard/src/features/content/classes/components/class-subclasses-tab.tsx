@@ -8,10 +8,12 @@ import type { ContentFormCtx } from '../../lib/forms/registry/content-form-regis
 import { campaignRulesFromCtx } from '../../lib/form-options/content-campaign-rules'
 import { CampaignAccessFormProvider } from '../../lib/campaign-access/campaign-access-form-context'
 import { openCampaignAvailabilityDialog } from '../../lib/campaign-access/open-campaign-availability-dialog.lib'
-import { NestedResourceMasterDetailEditor } from '../../components/master-detail/nested-resource-master-detail-editor'
-import { MasterDetailDeleteDialog } from '../../components/master-detail/master-detail-delete-dialog'
+import {
+  MasterDetailDeleteDialog,
+  NestedResourceMasterDetailEditor,
+} from '../../components/master-detail'
 import { masterDetailItemNounLabel } from '../../lib/master-detail/master-detail-constants'
-import { useMasterDetailCollectionAvailability } from '../../lib/master-detail/use-master-detail-collection-availability'
+import { useMasterDetailCollectionAvailability } from '../../lib/master-detail/collection-availability/use-master-detail-collection-availability'
 import { useClassSubclassesTabState, useSubclassTabSave } from '../hooks/use-class-subclasses-tab'
 import { useReportSubclassUnsavedEdits } from '../hooks/use-subclass-unsaved-edits'
 import { useSubclassDeleteFlow } from '../hooks/use-subclass-delete-flow'

@@ -45,7 +45,10 @@ import {
 import { equipmentGrantSchema } from './equipment-grant'
 import { grantRowIdSchema } from './grant-row-id'
 import { grantValidationMessages } from './grant-messages'
-import { savingThrowResolutionDraftSchema, savingThrowResolutionSchema } from '../resolution/schema'
+import {
+  savingThrowResolutionDraftSchema,
+  savingThrowResolutionSchema,
+} from '../resolution/envelope/schema'
 import { refineContentTraitSave } from './save-content-trait-refinements'
 import {
   armorTrainingGrantSchema,
@@ -57,8 +60,8 @@ import { joinNaturalList } from '../../../primitives/prose'
 import {
   creatureRollAdjustmentSchema,
   creatureSaveOutcomeOverrideSchema,
-} from '../../creature/effects'
-import { refineTemplateTraitIdentityFields } from '../../creature/trait-identity-refinements'
+} from '../../creature/traits/effects'
+import { refineTemplateTraitIdentityFields } from '../../creature/traits/trait-identity-refinements'
 import { refineCreatureTraitTemplate } from '../../creature/traits/validate'
 
 // ---------------------------------------------------------------------------

@@ -3,10 +3,9 @@ import type { FormItem } from '@rpg/ui/form'
 
 import {
   MONSTER_LEGENDARY_LAIR_USES_LABEL,
-  MONSTER_LEGENDARY_RESISTANCE_LAIR_USES_HINT,
   MONSTER_LEGENDARY_USES_LABEL,
-} from '@/features/content/monsters/lib/monster-form-labels'
-
+} from '../../monsters/lib/actions/list/monster-action-list-labels'
+import { MONSTER_LEGENDARY_RESISTANCE_LAIR_USES_HINT } from '../../monsters/lib/statistics/monster-statistics-form-labels'
 const LEGENDARY_RESISTANCE_USES_AUTHORING_HINT = formatLimitedUseAuthoringHint({
   kind: 'uses',
   count: { kind: 'fixed', value: 1 },

@@ -26,15 +26,15 @@ import {
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { resolveMonsterActionAttackPreviewReason } from '../actions/previews/monster-action-attack-summary'
-import { monsterFormSectionRows } from '../actions/monster-action-section-access'
+import { monsterFormSectionRows } from '../actions/sections/monster-action-section-access'
 import type { MonsterActionSection } from '../actions/references/monster-action-equipment-references'
 import {
   monsterArmorClassRules,
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../monster-form-derivation'
-import type { MonsterFormValues } from '../monster-form-values'
-import { normalizeMonsterDraftForPreview } from '../normalize-monster-form-values'
+} from '../form/monster-form-derivation'
+import type { MonsterFormValues } from '../form/monster-form-values'
+import { normalizeMonsterDraftForPreview } from '../form/normalize-monster-form-values'
 
 import {
   actionReferenceHeadings,

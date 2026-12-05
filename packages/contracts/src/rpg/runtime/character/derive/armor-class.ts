@@ -5,4 +5,4 @@ export {
   type ArmorAcFields,
   type ArmorDexContribution,
   type EquippedArmorPiece,
-} from '../../creature/armor-class'
+} from '../../creature/combat/armor-class'

@@ -12,8 +12,8 @@ import {
   MONSTER_TRUE_FORM_SELECT_HINT,
   MONSTER_TRUE_FORM_SELECT_LABEL,
   MONSTER_TRUE_FORM_SELECT_PLACEHOLDER,
-} from '../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../lib/monster-form-values'
+} from '../../../lib/creature-forms/monster-forms-form-labels'
+import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
 
 function trueFormKindRadioHint(
   kind: 'profile' | 'defined',

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { ActionIcon, ButtonDropdown, Text } from '@rpg/ui'
 import { useWatch } from 'react-hook-form'
 
+import { toAcquisitionDropdownItems } from '../../../../../lib/acquisition'
 import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-form-registry'
 import {
   MONSTER_ACTION_ACQUISITION_GROUPS,
@@ -14,8 +15,8 @@ import {
   MONSTER_MULTIATTACK_ADD_ATTACK_ACTION_LABEL,
   MONSTER_MULTIATTACK_EMPTY_ATTACKS_BODY,
   MONSTER_MULTIATTACK_EMPTY_ATTACKS_HEADING,
-} from '../../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+} from '../../../../lib/actions/multiattack/monster-multiattack-form-labels'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 function isAttackAcquisitionId(id: string): boolean {
   const choice = parseMonsterActionAcquisitionId(id)
@@ -42,7 +43,7 @@ export function MonsterMultiattackEmptyAttacksSlot(input: {
 }) {
   const values = useWatch() as MonsterFormValues
   const items = useMemo(() => {
-    return monsterActionAcquisitionItems({
+    const options = monsterActionAcquisitionItems({
       weapons: input.weapons,
       weaponActions: input.weaponActions,
       allowAddWeapon: input.allowAddWeapon,
@@ -56,7 +57,8 @@ export function MonsterMultiattackEmptyAttacksSlot(input: {
           : {}),
       },
       spellCatalogReady: input.ctx.spellCatalogStatus === 'ready',
-    }).filter(
+    })
+    return toAcquisitionDropdownItems(options).filter(
       (item) =>
         !item.disabled &&
         isAttackAcquisitionId(item.id) &&

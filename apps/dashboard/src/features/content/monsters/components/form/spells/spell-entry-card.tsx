@@ -10,7 +10,7 @@ import {
   spellEntryCatalogMetadata,
   spellEntryFrequencyMetadata,
 } from '../../../lib/actions/spell/monster-spell-frequency'
-import { MONSTER_SPELL_CHANGE_LABEL } from '../../../lib/monster-form-labels'
+import { MONSTER_SPELL_CHANGE_LABEL } from '../../../lib/actions/spell/monster-spell-form-labels'
 import { useMonsterSpellPicker } from './spell-picker-context'
 import { SpellEntryMetadataLines } from './spell-frequency-field'
 

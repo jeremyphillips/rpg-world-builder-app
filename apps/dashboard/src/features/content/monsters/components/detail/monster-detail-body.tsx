@@ -13,13 +13,13 @@ import {
   contentDetailSectionFlushInsetClasses,
   contentDetailSectionProseBodyFlushFollowClasses,
 } from '../../../lib/detail/page/content-detail-section.variants'
-import { buildDetailsStatRows } from '../../lib/monster-details-stat-rows'
-import { MONSTER_DETAIL_SECTION_IDS } from '../../lib/monster-detail-sections'
+import { buildDetailsStatRows } from '../../lib/read-model/monster-details-stat-rows'
+import { MONSTER_DETAIL_SECTION_IDS } from '../../lib/read-model/monster-detail-sections'
 import {
   formatMonsterAbilityHeader,
   type MonsterActionItemViewModel,
   type MonsterDetailViewModel,
-} from '../../lib/monster-display'
+} from '../../lib/read-model/monster-display'
 import { MonsterActionRulesBody } from './monster-action-rules-body'
 
 type MonsterDetailBodyProps = {

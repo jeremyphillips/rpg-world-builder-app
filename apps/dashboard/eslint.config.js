@@ -479,12 +479,74 @@ const dashboardSourceExcerptImportGuard = {
 }
 
 const structuredFacingMountMessage = 'Mount structured previews through StructuredFacingHostPanel.'
+const structuredPrimaryFieldsMountMessage =
+  'Mount spell picker providers through StructuredPrimaryFieldsHostPanel.'
+const masterDetailDomainNeutralityMessage =
+  'Master–detail shell modules mount domain UI through facing/ or primary-fields-host/ adapters — do not import domain feature trees directly.'
+
+const masterDetailTestStoryIgnores = ['**/*.{test,integration.test,stories}.{ts,tsx}']
+
+const masterDetailSubsystemIndex = 'src/features/content/components/master-detail/index.ts'
+
+const masterDetailExternalDeepImportMessage =
+  'Import master–detail components through the subsystem index (components/master-detail), not family or internal modules.'
+
+const masterDetailInternalBarrelMessage =
+  'Master–detail family modules import siblings through relative paths — do not import the subsystem barrel from inside the subsystem.'
+
+const masterDetailFamilyInternalMessage =
+  "Master–detail families do not import another family's internal modules — use public family entrypoints."
+
+const masterDetailNestedResourceBarrelMessage =
+  'The subclass route owns independently persisted master–detail editing.'
+
+const masterDetailNestedResourceBarrelImportNames = [
+  'NestedResourceMasterDetailEditor',
+  'NestedResourceMasterDetailEditorProps',
+]
+
+const masterDetailExternalDeepImportPatterns = [
+  {
+    group: [
+      '**/components/master-detail/**/internal/**',
+      '**/components/master-detail/editor/**',
+      '**/components/master-detail/list/**',
+      '**/components/master-detail/form-embedded/**',
+      '**/components/master-detail/nested-resource/**',
+      '**/components/master-detail/master-detail-grid',
+      '**/components/master-detail/master-detail-grid.*',
+    ],
+    message: masterDetailExternalDeepImportMessage,
+  },
+]
+
+const masterDetailBarrelAliasPatterns = [
+  '@/features/content/components/master-detail',
+  '@/features/content/components/master-detail/index',
+  '@/features/content/components/master-detail/index.ts',
+]
+
+const masterDetailCrossFamilyInternalPatterns = [
+  'editor',
+  'list',
+  'form-embedded',
+  'nested-resource',
+].map((family) => ({
+  group: [
+    `**/components/master-detail/${family}/internal/**`,
+    `../${family}/internal/**`,
+    `../../${family}/internal/**`,
+    `../../../${family}/internal/**`,
+  ],
+  message: masterDetailFamilyInternalMessage,
+}))
 
 const dashboardFacingPresentationImportGuard = {
   files: ['src/**/*.{ts,tsx}'],
   ignores: [
     '**/*.{test,integration.test,stories}.{ts,tsx}',
     'src/features/content/facing/structured-facing-host-panel.tsx',
+    'src/features/content/primary-fields-host/structured-primary-fields-host-panel.tsx',
   ],
   rules: {
     '@typescript-eslint/no-restricted-imports': [
@@ -516,6 +578,15 @@ const dashboardFacingPresentationImportGuard = {
             importNames: ['FacingHostPanel'],
             message: structuredFacingMountMessage,
           },
+          {
+            group: [
+              '**/spell-picker-host',
+              '**/spell-picker-host.*',
+              '**/monsters/components/form/spells/spell-picker-host',
+              '**/monsters/components/form/spells/spell-picker-host.*',
+            ],
+            message: structuredPrimaryFieldsMountMessage,
+          },
         ],
       },
     ],
@@ -529,8 +600,8 @@ const dashboardMasterDetailShellImportGuard = {
   files: dashboardFacingPresentationImportGuard.files,
   ignores: [
     ...dashboardFacingPresentationImportGuard.ignores,
-    'src/features/content/components/master-detail/master-detail-editor-panel.tsx',
-    'src/features/content/components/master-detail/nested-resource-master-detail-editor.tsx',
+    'src/features/content/components/master-detail/editor/master-detail-editor-panel.tsx',
+    'src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx',
   ],
   rules: {
     '@typescript-eslint/no-restricted-imports': [
@@ -554,17 +625,25 @@ const dashboardMasterDetailShellImportGuard = {
 const masterDetailShellImportOptions =
   dashboardMasterDetailShellImportGuard.rules['@typescript-eslint/no-restricted-imports'][1]
 
-const dashboardNestedResourceEditorImportGuard = {
+const dashboardMasterDetailConsumerImportGuard = {
   ...dashboardMasterDetailShellImportGuard,
   ignores: [
     ...dashboardMasterDetailShellImportGuard.ignores,
     'src/features/content/classes/components/class-subclasses-tab.tsx',
+    'src/features/content/components/master-detail/**',
   ],
   rules: {
     '@typescript-eslint/no-restricted-imports': [
       'error',
       {
-        ...masterDetailShellImportOptions,
+        paths: [
+          ...masterDetailShellImportOptions.paths,
+          {
+            name: '@/features/content/components/master-detail',
+            importNames: masterDetailNestedResourceBarrelImportNames,
+            message: masterDetailNestedResourceBarrelMessage,
+          },
+        ],
         patterns: [
           ...masterDetailShellImportOptions.patterns,
           {
@@ -572,8 +651,69 @@ const dashboardNestedResourceEditorImportGuard = {
               '**/nested-resource-master-detail-editor',
               '**/nested-resource-master-detail-editor.*',
             ],
-            message: 'The subclass route owns independently persisted master–detail editing.',
+            message: masterDetailNestedResourceBarrelMessage,
           },
+          ...masterDetailExternalDeepImportPatterns,
+          {
+            group: [
+              ...masterDetailBarrelAliasPatterns,
+              '**/components/master-detail',
+              '**/components/master-detail/index',
+              '**/components/master-detail/index.ts',
+            ],
+            importNames: masterDetailNestedResourceBarrelImportNames,
+            message: masterDetailNestedResourceBarrelMessage,
+          },
+        ],
+      },
+    ],
+  },
+}
+
+const dashboardMasterDetailDomainImportGuard = {
+  files: ['src/features/content/components/master-detail/**/*.{ts,tsx}'],
+  ignores: [
+    ...masterDetailTestStoryIgnores,
+    masterDetailSubsystemIndex,
+    'src/features/content/components/master-detail/editor/master-detail-editor-panel.tsx',
+    'src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx',
+  ],
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          ...masterDetailShellImportOptions.paths,
+          {
+            name: '@/features/content/components/master-detail',
+            message: masterDetailInternalBarrelMessage,
+          },
+        ],
+        patterns: [
+          ...masterDetailShellImportOptions.patterns,
+          {
+            group: [
+              '**/monsters/**',
+              '**/classes/**',
+              '**/equipment/**',
+              '**/feats/**',
+              '**/locations/**',
+              '**/organizations/**',
+              '**/skill-proficiencies/**',
+              '**/species/**',
+              '**/spells/**',
+            ],
+            message: masterDetailDomainNeutralityMessage,
+          },
+          {
+            group: [
+              ...masterDetailBarrelAliasPatterns,
+              '**/components/master-detail/index',
+              '**/components/master-detail/index.ts',
+            ],
+            message: masterDetailInternalBarrelMessage,
+          },
+          ...masterDetailCrossFamilyInternalPatterns,
         ],
       },
     ],
@@ -663,6 +803,11 @@ const dashboardMonsterAcquisitionSectionKindsGuard = {
         ],
         patterns: [
           {
+            group: ['@rpg/contracts/src/rpg/content/monster/**'],
+            message:
+              'Acquisition modules must import monster contracts through @rpg/contracts, not deep package paths.',
+          },
+          {
             group: ['**/section-tuples', '**/section-tuples.ts', '**/action/section-tuples*'],
             message:
               'Acquisition modules must use monsterSectionAllowsKind and eligibility helpers, not section schema tuples.',
@@ -682,6 +827,46 @@ const traitPipelineImportOptions =
 const traitFormFieldImportOptions =
   dashboardTraitComposerFormFieldImportGuard.rules['no-restricted-imports'][1]
 
+const dashboardDomainAcquisitionPresentationImportGuard = {
+  files: [
+    'src/features/content/classes/lib/**/*.{ts,tsx}',
+    'src/features/content/species/lib/**/*.{ts,tsx}',
+    'src/features/content/monsters/lib/**/*.{ts,tsx}',
+  ],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/features/content/monsters/lib/actions/acquisition/**/*.{ts,tsx}',
+  ],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            name: '@rpg/ui',
+            importNames: ['ButtonDropdownItem', 'ButtonDropdownGroup'],
+            message:
+              'Domain acquisition builders return AcquisitionMenuOption contracts; map to dropdown rows only at the master-detail list adapter or non-MD slot chrome.',
+          },
+          {
+            name: '@/features/content/components/master-detail',
+            importNames: ['MasterDetailAcquisition'],
+            message:
+              'Domain acquisition modules use AcquisitionMenuDescriptor from lib/acquisition, not list-panel presentation types.',
+          },
+        ],
+        patterns: [
+          {
+            group: ['**/master-detail-acquisition-config.types'],
+            message:
+              'MasterDetailAcquisitionConfig was removed; use AcquisitionMenuDescriptor plus adaptMasterDetailAcquisition at the list boundary.',
+          },
+        ],
+      },
+    ],
+  },
+}
+
 const dashboardMonsterAcquisitionImportGuards = [
   {
     ...dashboardMonsterAcquisitionSectionKindsGuard,
@@ -689,10 +874,24 @@ const dashboardMonsterAcquisitionImportGuards = [
       'no-restricted-imports': [
         'error',
         {
-          paths: [...traitPipelineImportOptions.paths, ...monsterAcquisitionImportOptions.paths],
+          paths: [
+            ...traitPipelineImportOptions.paths,
+            ...monsterAcquisitionImportOptions.paths,
+            {
+              name: '@rpg/ui',
+              importNames: ['ButtonDropdownItem', 'ButtonDropdownGroup'],
+              message:
+                'Domain acquisition builders return AcquisitionMenuOption contracts; map to dropdown rows only at the master-detail list adapter or non-MD slot chrome.',
+            },
+          ],
           patterns: [
             ...traitPipelineImportOptions.patterns,
             ...monsterAcquisitionImportOptions.patterns,
+            {
+              group: ['**/master-detail-acquisition-config.types'],
+              message:
+                'MasterDetailAcquisitionConfig was removed; use AcquisitionMenuDescriptor plus adaptMasterDetailAcquisition at the list boundary.',
+            },
           ],
         },
       ],
@@ -775,10 +974,10 @@ const dashboardSystemRulesetLiteralGuard = {
 const dashboardAbilityPreviewImportGuard = {
   files: [
     'src/lib/forms/project-ability-preview.ts',
-    'src/features/content/lib/forms/mechanics/ability-reference-select-field.tsx',
-    'src/features/content/lib/forms/mechanics/ability-reference-select-options.ts',
-    'src/features/content/lib/forms/mechanics/use-ability-preview-context.ts',
-    'src/features/content/lib/forms/mechanics/ability-preview-incomplete-hint.ts',
+    'src/features/content/lib/forms/mechanics/save-authoring/ability-reference/ability-reference-select-field.tsx',
+    'src/features/content/lib/forms/mechanics/save-authoring/ability-reference/ability-reference-select-options.ts',
+    'src/features/content/lib/forms/mechanics/save-authoring/ability-reference/use-ability-preview-context.ts',
+    'src/features/content/lib/forms/mechanics/save-authoring/ability-reference/ability-preview-incomplete-hint.ts',
   ],
   rules: {
     'no-restricted-imports': [
@@ -799,7 +998,7 @@ const dashboardMonsterAbilityPreviewDeprecationImportGuard = {
   files: ['src/features/**/*.{ts,tsx}', 'src/lib/**/*.{ts,tsx}'],
   ignores: [
     '**/*.{test,integration.test,stories}.{ts,tsx}',
-    'src/features/content/lib/forms/mechanics/ability-reference-select-options.ts',
+    'src/features/content/lib/forms/mechanics/save-authoring/ability-reference/ability-reference-select-options.ts',
   ],
   rules: {
     'no-restricted-imports': [
@@ -826,9 +1025,9 @@ const dashboardMonsterAbilityPreviewDeprecationImportGuard = {
 const dashboardAbilityPreviewTrailingSyntaxGuard = {
   files: [
     'src/features/content/monsters/lib/actions/spell/**/*.{ts,tsx}',
-    'src/features/content/lib/forms/mechanics/save-ability-field.ts',
-    'src/features/content/lib/forms/mechanics/ability-reference-select-field.tsx',
-    'src/features/content/lib/forms/mechanics/ability-reference-select-options.ts',
+    'src/features/content/lib/forms/mechanics/save-authoring/save-ability-field.ts',
+    'src/features/content/lib/forms/mechanics/save-authoring/ability-reference/ability-reference-select-field.tsx',
+    'src/features/content/lib/forms/mechanics/save-authoring/ability-reference/ability-reference-select-options.ts',
   ],
   ignores: [
     '**/*.{test,integration.test,stories}.{ts,tsx}',
@@ -935,8 +1134,10 @@ export default [
   },
   dashboardFacingPresentationImportGuard,
   dashboardMasterDetailShellImportGuard,
-  dashboardNestedResourceEditorImportGuard,
+  dashboardMasterDetailConsumerImportGuard,
+  dashboardMasterDetailDomainImportGuard,
   dashboardTraitPipelineImportGuard,
   dashboardTraitComposerFormFieldImportGuard,
   ...dashboardMonsterAcquisitionImportGuards,
+  dashboardDomainAcquisitionPresentationImportGuard,
 ]

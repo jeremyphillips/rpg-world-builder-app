@@ -1,4 +1,4 @@
-import type { CharacterKind } from '../../character-acquisition/kind'
+import type { CharacterKind } from '../../../vocab/character-type'
 import type { CharacterRulesScope } from '../../character-acquisition/scope'
 import { proficiencyBonus } from '../../../primitives/level'
 import { formatFieldMessage } from '../../../../validation/define-message'

@@ -5,7 +5,7 @@ import {
   toEquippedArmorPiece,
   type ArmorAcFields,
   type EquippedArmorPiece,
-} from '../../creature/armor-class'
+} from '../../creature/combat/armor-class'
 
 export type ResolveArmorClassIfEquippedInput = {
   rules: ArmorClassRules

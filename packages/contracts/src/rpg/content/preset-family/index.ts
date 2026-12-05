@@ -49,4 +49,4 @@ export {
   elementalFormFamily,
   flexibleFormFamily,
   grappleDamageFamily,
-} from '../creature/monster-trait-preset-family-registrations'
+} from '../creature/registrations/monster-trait-preset-family-registrations'

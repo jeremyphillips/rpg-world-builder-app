@@ -8,6 +8,7 @@ export {
   type AvailabilityReason,
   type CampaignSettingId,
 } from './availability'
+export type { MasterDetailListBadge } from './master-detail-list-badge.types'
 export {
   CAMPAIGN_SETTINGS_REGISTRY,
   CHARACTER_CONFIGURATION_CONFIG_ID,

@@ -12,7 +12,10 @@ import {
   type EquipmentInputBuildCtx,
 } from '../../lib/equipment-form-values-base'
 import type { WeaponEquipmentFormValues } from '../../lib/equipment-form-fields'
-import { rollToFormShape, type RollFormShape } from '../../../lib/forms/mechanics/roll-form-values'
+import {
+  rollToFormShape,
+  type RollFormShape,
+} from '../../../lib/forms/mechanics/effects/roll-form-values'
 
 type WeaponInput = Extract<CreateEquipmentInput, { kind: 'weapon' }>
 

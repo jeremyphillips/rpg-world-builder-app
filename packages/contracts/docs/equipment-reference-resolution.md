@@ -2,7 +2,7 @@
 
 Contracts boundary for persisted equipment references: **identity → scoped catalog → typed outcome → display policy → layout**.
 
-Spell reference depth: [spell-reference-resolution.md](./spell-reference-resolution.md). Shared lifecycle: [`catalog-lifecycle.ts`](../src/rpg/content/lib/catalog-lifecycle.ts). Validation: [`catalog-reference-issues`](../src/rpg/content/lib/catalog-reference-issues.ts) (`monsterEquipmentEdge`).
+Spell reference depth: [spell-reference-resolution.md](./spell-reference-resolution.md). Shared lifecycle: [`catalog-lifecycle.ts`](../src/rpg/content/lib/lifecycle/catalog-lifecycle.ts). Validation: [`catalog-reference-issues`](../src/rpg/content/lib/validation/catalog-reference-issues.ts) (`monsterEquipmentEdge`).
 
 ## Identity (two persisted shapes)
 

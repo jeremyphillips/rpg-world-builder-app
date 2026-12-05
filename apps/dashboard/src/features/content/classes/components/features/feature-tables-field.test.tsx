@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { rageProgressionTableFixture } from '../../../components/tables/progression-table-fixtures'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { makeContentFormCtx } from '../../../lib/fixtures/content-form-ctx'
-import { MasterDetailRowPrefixProvider } from '../../../lib/master-detail/master-detail-row-prefix.context'
+import { MasterDetailRowPrefixProvider } from '../../../lib/master-detail/detail-body/master-detail-row-prefix.context'
 import { FeatureTablesField } from './feature-tables-field'
 
 beforeAll(() => {

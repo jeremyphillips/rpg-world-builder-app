@@ -40,7 +40,7 @@ import {
   buildMonsterEquipmentCatalog,
   tryDeriveMonsterStatBlock,
   type MonsterCatalogLoadState,
-} from '../lib/monster-display'
+} from '../lib/read-model/monster-display'
 import { useMonsters } from '../hooks/use-monsters'
 
 function failedMonsterCatalogSubjects(

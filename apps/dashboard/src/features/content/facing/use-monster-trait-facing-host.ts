@@ -2,7 +2,7 @@ import { classifyMonsterTraitDraftRow } from '@rpg/contracts'
 import { useWatch } from 'react-hook-form'
 
 import type { FacingHostConfig } from './facing-host-config.types'
-import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
+import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values'
 
 export function useMonsterTraitFacingHost(input: {
   fieldName: string

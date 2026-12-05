@@ -17,7 +17,7 @@ import { resolveContentFormLayout } from '../layout/content-form-layout.lib'
 import { useSetBreadcrumbLabel } from '@/components/layout/breadcrumb/use-breadcrumb-label'
 import { SubclassUnsavedEditsProvider } from '@/features/content/classes/hooks/subclass-unsaved-edits-context'
 import { formatContentUpdateErrorMessage } from '../../../content-type-labels'
-import { prepareSerializedContentFormWrite } from '../../submit/prepare-serialized-content-form-write.lib'
+import { prepareSerializedContentFormWrite } from '../submit/pipeline/prepare-serialized-content-form-write.lib'
 import { useContentFormSubmit } from '../submit/content-form-submit'
 import { resolveContentFormNavigationFields } from '../host/content-form-host-projection'
 import { persistContentEditUpdate } from './content-edit-persist.lib'
@@ -435,7 +435,11 @@ function ContentEditFormBody({
     if (entity.catalogLayer !== 'system' || !def.normalizeOverlayBody) return null
     return def.normalizeOverlayBody(
       loaded.defaultValues as never,
-      { entity, armorClassRules: layoutCtx.armorClassRules },
+      {
+        entity,
+        armorClassRules: layoutCtx.armorClassRules,
+        equipmentKind: layoutCtx.equipmentKind,
+      },
       loaded.validationIntent,
     )
   })

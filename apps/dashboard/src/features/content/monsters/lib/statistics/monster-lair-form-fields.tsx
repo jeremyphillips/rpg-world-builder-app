@@ -11,7 +11,7 @@ import {
   MONSTER_LAIR_EXPERIENCE_REMOVE_LABEL,
   MONSTER_LAIR_SECTION_HINT,
   MONSTER_LAIR_XP_GROUP_HEADING,
-} from '../monster-form-labels'
+} from './monster-statistics-form-labels'
 import {
   lairExperienceModeVisibility,
   MONSTER_LAIR_EXPERIENCE_MODE_FIELD,

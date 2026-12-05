@@ -25,7 +25,7 @@ import {
 } from '@rpg/contracts'
 import { toOptions, type FieldOption } from '@rpg/ui/form'
 
-import { buildAbilitySelectOptions } from '@/features/content/lib/forms/mechanics/save-ability-field'
+import { buildAbilitySelectOptions } from '@/features/content/lib/forms/mechanics/save-authoring/save-ability-field'
 
 import { vocabularyFieldLabel } from '@/features/vocabulary'
 

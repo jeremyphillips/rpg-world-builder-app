@@ -7,7 +7,7 @@ import type { CharacterBuilderStepId } from '../../../character-builder/step-ids
 import { isChoiceStep, resolveEffectiveBuilderSteps } from '../steps'
 import { characterRelationshipDraftEdgesSchema } from '../../character-relationships/draft'
 import { resolvePlayableBuilderContent } from '../preview/resolve-playable-builder-content'
-import { canWriteCharacterRelationships } from '../relationship-write'
+import { canWriteCharacterRelationships } from '../context'
 
 import { validationIssue } from './issue'
 import type {

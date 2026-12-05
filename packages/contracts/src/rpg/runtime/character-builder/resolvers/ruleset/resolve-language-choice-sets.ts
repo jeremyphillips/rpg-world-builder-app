@@ -4,7 +4,7 @@ import {
   resolvePrimaryOriginLanguageChoice,
 } from '../../../../primitives/proficiency/character-creation-proficiency-rules'
 import { getLanguageLabel } from '../../../../vocab/language'
-import { resolveLanguagesFromChoiceSource } from '../../../creature/languages'
+import { resolveLanguagesFromChoiceSource } from '../../../creature/grants/languages'
 import { buildChoiceSetId, type ChoiceSet } from '../../choice-set'
 import type { CharacterBuildContext } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'

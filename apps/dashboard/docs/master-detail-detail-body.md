@@ -5,6 +5,11 @@ actions, monster traits) share one detail-body composition path. The embedded
 row builder owns list identity, provenance, persistence, issue counts, and
 availability for editors with and without availability controls.
 
+Form-section depth for detail columns is floored in
+`lib/master-detail/detail-body/master-detail-detail-form-scope.tsx`; row-prefix
+wiring lives in the same folder (`use-master-detail-row-prefix.ts`,
+`master-detail-row-prefix.context.tsx`).
+
 ## Ownership
 
 | Region                               | Owner                                            | Notes                                                             |
@@ -15,7 +20,8 @@ availability for editors with and without availability controls.
 | Leading fields                       | Domain `resolveFieldSections` / `fieldSections`  | Optional; rendered before facing                                  |
 | Facing                               | `facing` + `StructuredFacingHostPanel`           | Shell-mounted only                                                |
 | Primary fields                       | `FormItems` inside `MasterDetailDetailFormScope` | Kind field lists                                                  |
-| Primary host                         | `spellPicker`                                    | Spell picker and similar — wraps shell `FormItems` only           |
+| Primary host                         | `StructuredPrimaryFieldsHostPanel`               | Stable mount for spell picker and similar domain providers        |
+| Primary host data                    | `spellPicker` on detail body                     | Data-only spell picker config — no component injection            |
 
 The structured editor panel and the independently persisted resource adapter own
 raw shell imports. The subclass tab owns the independent resource adapter. The
@@ -23,7 +29,8 @@ dashboard import guard enforces these entry points. Heritage group fields render
 in the species tab above the options editor. The shared editors own only their
 list, detail, and dialog regions. The list panel owns its headings, empty copy,
 count supplement and acquisition trigger. Callers pass text labels, availability
-facts and acquisition menu items.
+facts, and an `AcquisitionMenuDescriptor` plus host `onSelectItem` (the list
+panel adapts that into ButtonDropdown presentation).
 
 ## Component map
 
@@ -36,7 +43,7 @@ MasterDetailEditorPanel
         └── FormRhythmStack
             ├── leading FormItems
             ├── StructuredFacingHostPanel
-            └── spellPicker provider → primary FormItems
+            └── StructuredPrimaryFieldsHostPanel → primary FormItems
 ```
 
 ## Consumers
@@ -52,15 +59,39 @@ MasterDetailEditorPanel
 
 ## Field binding ownership
 
-The detail body rejects duplicate effective RHF paths across its leading and primary field regions before rendering a conflicting configuration. Visibility is evaluated against the same scoped form values as the field renderer, including parent-relative dependencies. The inline title path belongs to the editor shell. Legacy field lists omit the redundant title field, and explicit sections that claim that path are rejected. An array owns its collection and descendant paths. Other detail fields cannot bind paths inside that collection. Active custom slots must declare relative `boundNames`, including an empty list for
-read-only UI, or declare `sharedBindingNames` for a companion to fields in its
-own region. The guard also checks slots in instantiated array rows. See the
-[slot register](./form-slot-register.md#structured-row-binding-declarations) and
-the [detail-body tests](../src/features/content/components/master-detail/__tests__/master-detail-detail-body.test.tsx).
+**At the detail-body render boundary**, the shell rejects **duplicate** effective
+RHF paths across leading and primary regions (and the inline title path) before
+mounting a conflicting configuration — surfaced as a destructive alert, not a
+throw. Visibility uses the same scoped form values as the field renderer,
+including parent-relative dependencies. The inline title path belongs to the
+editor shell; legacy field lists omit the redundant title field, and explicit
+sections that claim that path are rejected as conflicts.
+
+**Missing slot binding declarations** (`boundNames` / `sharedBindingNames`) are
+**not** enforced when `MasterDetailDetailBody` mounts primary `FormItems`. That
+guarantee lives on:
+
+- Instantiated **array item** field rendering (`enforceUniqueFieldBindings` /
+  `findMissingFormItemBindingDeclaration` in the form array path)
+- The **content form commit pipeline** (`findContentFormMissingBindingDeclaration`),
+  which blocks save before schema parse
+
+Active custom slots must still declare relative `boundNames` (including an empty
+list for read-only UI) or `sharedBindingNames` for companions in their own
+region — authors and array/commit paths own the check, not detail-body mount.
+An array owns its collection and descendant paths; other detail fields cannot
+bind paths inside that collection.
+
+See the [slot register](./form-slot-register.md#structured-row-binding-declarations),
+[detail-body tests](../src/features/content/components/master-detail/editor/__tests__/master-detail-detail-body.test.tsx),
+and the content form commit pipeline tests under
+`lib/forms/shells/submit/pipeline/`.
 
 ## Prohibitions
 
 - Do not mount `StructuredFacingHostPanel` from feature components.
+- Do not mount `MonsterSpellPickerHost` (or other domain primary providers) from master–detail shell modules — use `StructuredPrimaryFieldsHostPanel`.
+- Do not import domain feature trees from `components/master-detail/**` production modules; mount through `facing/` or `primary-fields-host/` adapters.
 - Do not wrap preview + fields in a domain-owned outer `FormRhythmStack`.
 - Do not add margin utilities between facing and fields.
 
@@ -70,7 +101,7 @@ See [feature-authoring-architecture.md](../../../docs/feature-authoring-architec
 
 ## Browser regression
 
-The embedded editor [field-error story](../src/features/content/components/master-detail/__stories__/form-embedded-master-detail-editor.stories.tsx)
+The embedded editor [field-error story](../src/features/content/components/master-detail/form-embedded/__stories__/form-embedded-master-detail-editor.stories.tsx)
 exercises a routed validation issue and verifies focus, `aria-invalid`, and the
 field’s accessible description through the form validation producer. The same
 story file includes a failed preview fixture that exercises the canonical

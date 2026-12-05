@@ -1,7 +1,7 @@
 import { choiceSetIdIsOwnedBy } from '../choice-set'
 import type { CharacterBuildContext } from '../context'
 import { resolvePlayableBuilderContent } from '../preview/resolve-playable-builder-content'
-import { isEquipmentPickerSupportedEquipment } from '../resolvers/picker/equipment-picker-supported-kinds'
+import { isEquipmentPickerSupportedEquipment } from '../equipment/inventory/equipment-picker-supported-kinds'
 import { pruneInvalidBuilderSelections } from './prune-invalid-builder-selections'
 import type {
   CharacterBuilderDraft,

@@ -3,7 +3,10 @@ import { buildEquipmentPreferenceStream } from '../automatic/equipment-preferenc
 import type { AutomaticNpcBuildPreferences } from '../automatic/automatic-npc-build-seed'
 import type { NpcEquipmentPreferenceEntry } from '../automatic/equipment-preference-stream'
 import { isClassProgressionApplicable } from '../progression/character-level-policy'
-import { type NpcRecommendationSource, type SourcedRecommendation } from '../sourced-recommendation'
+import {
+  type NpcRecommendationSource,
+  type SourcedRecommendation,
+} from '../recommendation/sourced-recommendation'
 import { ABILITY_IDS, type Ability } from '../../../vocab/ability'
 import {
   getNpcTemplateEntry,
@@ -21,7 +24,7 @@ export {
   NPC_RECOMMENDATION_SOURCES,
   type NpcRecommendationSource,
   type SourcedRecommendation,
-} from '../sourced-recommendation'
+} from '../recommendation/sourced-recommendation'
 
 export type NpcTemplateRecommendationTitle = {
   templateId?: NpcTemplateId

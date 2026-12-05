@@ -169,7 +169,7 @@ describe('resolveAvailableChoices against srd-cc-5.2.1 seeds', () => {
       }
 
       const startingEquipment = resolveAvailableChoices(draft, context).find((choiceSet) =>
-        choiceSet.id.endsWith(':starting-equipment'),
+        choiceSet.id.endsWith(':classes/character-creation/starting-equipment'),
       )
 
       expect(startingEquipment, characterClass.slug).toMatchObject({

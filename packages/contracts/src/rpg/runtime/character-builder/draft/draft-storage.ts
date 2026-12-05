@@ -6,7 +6,7 @@ import {
   characterBuilderDraftScopesEqual,
   type CharacterBuilderDraftScope,
 } from './draft-scope'
-import { normalizeCharacterBuilderDraft } from '../equipment/equipment-purchase'
+import { normalizeCharacterBuilderDraft } from '../equipment/inventory/equipment-purchase'
 
 // ---------------------------------------------------------------------------
 // Character builder draft storage — scoped keys and safe rehydration policy.

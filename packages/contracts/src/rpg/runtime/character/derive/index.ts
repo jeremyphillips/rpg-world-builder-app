@@ -16,8 +16,8 @@ import type { Ability } from '../../../vocab/ability'
 // Ability modifier — the fundamental formula underlying every derived stat.
 // ---------------------------------------------------------------------------
 
-export { abilityModifier } from '../../creature/ability-modifier'
-import { abilityModifier } from '../../creature/ability-modifier'
+export { abilityModifier } from '../../creature/ability/ability-modifier'
+import { abilityModifier } from '../../creature/ability/ability-modifier'
 
 // ---------------------------------------------------------------------------
 // Hit points
@@ -67,18 +67,18 @@ export function hasSavingThrowProficiency(
  * Saving throw bonus for one ability.
  * Proficient characters add the proficiency bonus; non-proficient don't.
  */
-export { savingThrowBonus, skillModifier } from '../../creature/checks'
+export { savingThrowBonus, skillModifier } from '../../creature/ability/checks'
 
 // ---------------------------------------------------------------------------
 // Spellcasting
 // ---------------------------------------------------------------------------
 
-export { abilitySaveDc, spellAttackBonus } from '../../creature/spell-dc'
-export { resolveSaveDc } from '../../creature/resolve-save-dc'
+export { abilitySaveDc, spellAttackBonus } from '../../creature/ability/spell-dc'
+export { resolveSaveDc } from '../../creature/save-dc/resolve-save-dc'
 
-export * from './armor-class'
+export * from '../../creature/combat/armor-class'
 export * from './hit-points-at-level'
 export * from './preview-equipped-armor'
 export * from './profile'
 export * from './sheet-derivation-input'
-export * from './weapon-attack'
+export * from '../../creature/combat/weapon-attack'

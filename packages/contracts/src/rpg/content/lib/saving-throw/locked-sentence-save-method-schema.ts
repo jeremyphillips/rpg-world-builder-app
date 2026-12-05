@@ -1,4 +1,4 @@
-import { lockSavingThrowMethodAbility } from '../resolution/save-method-schemas'
+import { lockSavingThrowMethodAbility } from '../resolution/envelope-save/save-method-schemas'
 
 const fearAuraLocked = lockSavingThrowMethodAbility('wis')
 const stenchLocked = lockSavingThrowMethodAbility('con')

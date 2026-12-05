@@ -1,8 +1,8 @@
 import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import { deriveEquipmentDraftEntries } from '../resolvers/equipment/derive-equipment-draft-entries'
-import { addOptionIdentityKeys, optionIdentityKeys } from '../option-identity'
-import type { NpcRecommendationSource } from '../sourced-recommendation'
+import { deriveEquipmentDraftEntries } from '../equipment/inventory/derive-equipment-draft-entries'
+import { addOptionIdentityKeys, optionIdentityKeys } from './option-identity'
+import type { NpcRecommendationSource } from '../recommendation/sourced-recommendation'
 
 /** Lower `sourcePriority` and lower `index` win. */
 export const NPC_EQUIPMENT_PREFERENCE_SOURCE_PRIORITY = {

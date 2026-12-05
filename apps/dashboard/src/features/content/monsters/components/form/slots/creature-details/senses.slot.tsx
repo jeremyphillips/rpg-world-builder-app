@@ -12,8 +12,8 @@ import type { ContentFormCtx } from '../../../../../lib/forms/registry/content-f
 import {
   MONSTER_ADD_SENSE_LABEL,
   MONSTER_SPECIAL_SENSE_SUPPORTING_LABEL,
-} from '../../../../lib/monster-form-labels'
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+} from '../../../../lib/creature-details/monster-creature-details-form-labels'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 import { MonsterCreatureDetailsRemoveRowButton } from '../../creature-details/slot-parts'
 
 const CLEARED_RANGE = -1

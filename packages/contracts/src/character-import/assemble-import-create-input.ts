@@ -1,6 +1,6 @@
 import type { CharacterBuildCatalogIndex } from '../rpg/runtime/character-builder/context'
-import { createCharacterInputSchema } from '../rpg/runtime/character/create-input'
-import type { CreateCharacterInput } from '../rpg/runtime/character/create-input'
+import { createCharacterInputSchema } from '../rpg/runtime/character/input/create-input'
+import type { CreateCharacterInput } from '../rpg/runtime/character/input/create-input'
 import {
   appendEquipmentEntry,
   EMPTY_CHARACTER_EQUIPMENT,

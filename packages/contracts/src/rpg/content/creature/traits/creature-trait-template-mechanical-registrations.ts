@@ -1,4 +1,4 @@
-import { lightSensitivityConfigSchema } from '../light-sensitivity'
+import { lightSensitivityConfigSchema } from '../profile/light-sensitivity'
 import {
   createMechanicalDefinition,
   type PresetFamilyHandle,

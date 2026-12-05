@@ -1,16 +1,16 @@
 import type { Equipment } from '../../../content/equipment'
 import type { CharacterClass } from '../../../content/classes/class'
-import type { StartingEquipmentOption } from '../../../content/starting-equipment'
+import type { StartingEquipmentOption } from '../../../content/classes/character-creation/starting-equipment'
 import {
   isProficiencyLinkedStartingEquipmentGrant,
   isStartingGoldOption,
   startingEquipmentGrantEquipmentSlug,
   startingEquipmentGrantProficiencyChoiceId,
-} from '../../../content/starting-equipment'
-import { toEquipmentContentId } from '../../creature/equipment'
+} from '../../../content/classes/character-creation/starting-equipment'
+import { toEquipmentContentId } from '../../creature/equipment/equipment'
 import type { CharacterBuildCatalogIndex } from '../context'
-import { resolveEquipmentPoolChoiceOptions } from '../resolvers/equipment/equipment-pool-choice-options'
-import { resolveClassToolProficiencyChoice } from '../resolvers/equipment/resolve-proficiency-linked-equipment-grant'
+import { resolveEquipmentPoolChoiceOptions } from '../equipment/starting/equipment-pool-choice-options'
+import { resolveClassToolProficiencyChoice } from '../equipment/starting/resolve-proficiency-linked-equipment-grant'
 export type ReachableStartingEquipmentItem = {
   id: string
 }

@@ -26,7 +26,7 @@ import {
   managedContentMediaFormFields,
   withManagedContentMediaFormSchema,
 } from '../../lib/forms/fields/content-managed-media-form-schema.lib'
-import { withContentFormTabIcon } from '../../lib/forms/content-form-tab-icons'
+import { withContentFormTabIcon } from '../../lib/forms/registry/content-form-tab-icons'
 import { descriptionField } from '../../lib/forms/fields/content-identity-form-fields'
 import {
   createCreatureSizesFieldConfig,

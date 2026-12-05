@@ -1,7 +1,7 @@
 import type { CharacterClass } from '../../../content/classes/class'
-import type { StartingEquipmentOption } from '../../../content/starting-equipment'
-import { isStartingGoldOption } from '../../../content/starting-equipment'
-import { availableStartingEquipmentOptions } from '../../../content/starting-equipment-availability'
+import type { StartingEquipmentOption } from '../../../content/classes/character-creation/starting-equipment'
+import { isStartingGoldOption } from '../../../content/classes/character-creation/starting-equipment'
+import { availableStartingEquipmentOptions } from '../../../content/classes/character-creation/starting-equipment-availability'
 import type { ChoiceSet } from '../choice-set'
 import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
@@ -10,14 +10,17 @@ import { resolvePlayableBuilderContent } from '../preview/resolve-playable-build
 import { getChoiceSetStepId } from '../steps'
 import { validationIssue } from '../validate/issue'
 import type { CharacterBuildValidationIssue } from '../validate/types'
-import { startingEquipmentChoiceSetId } from '../resolvers/equipment/resolve-starting-equipment-choice-sets'
+import { startingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
 import {
   deriveEquipmentDraftEntries,
   inventoryContainsEquipmentId,
-} from '../resolvers/equipment/derive-equipment-draft-entries'
-import { ensureEquipmentGrant } from '../resolvers/equipment/ensure-equipment-grant'
-import { optionIdentityKeys, optionIsHeld } from '../option-identity'
-import type { NpcRecommendationSource, SourcedRecommendation } from '../sourced-recommendation'
+} from '../equipment/inventory/derive-equipment-draft-entries'
+import { ensureEquipmentGrant } from '../equipment/starting/ensure-equipment-grant'
+import { optionIdentityKeys, optionIsHeld } from './option-identity'
+import type {
+  NpcRecommendationSource,
+  SourcedRecommendation,
+} from '../recommendation/sourced-recommendation'
 import {
   recommendationSourceRefsFromNpcSources,
   type RecommendationSourceIdentity,
@@ -27,7 +30,7 @@ import { resolveClassSpellcastingActivationLevel } from '../../../content/classe
 import {
   resolveClassSpellcasting,
   resolveMaxSelectableSpellLevelFromClass,
-} from '../../creature/resolve-class-spellcasting'
+} from '../../class-spellcasting/resolve-class-spellcasting'
 import { resolveRecommendedSpellIdsForChoiceSet } from '../resolvers/spellcasting/resolve-spell-recommendations'
 import type { ResolvedSpellcastingProgressionConfig } from '../../../campaign/rules/spellcasting-progression'
 import type { AutomaticNpcBuildConstraints } from './automatic-npc-build-constraints'

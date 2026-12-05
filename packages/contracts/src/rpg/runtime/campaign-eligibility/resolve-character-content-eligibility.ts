@@ -1,4 +1,4 @@
-import { isContentDiscoverableForViewer } from '../campaign/content-viewer-discovery'
+import { isContentDiscoverableForViewer } from '../content-access/content-viewer-discovery'
 import type { ContentViewer } from '../../campaign/campaign-content-viewer'
 import type { CharacterEligibilitySubject } from './character-eligibility-subject'
 import type {

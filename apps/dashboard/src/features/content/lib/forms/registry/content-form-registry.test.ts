@@ -22,7 +22,7 @@ import { flattenFields } from '@rpg/ui/form'
 
 import { contentFormFields, type AnyContentFormDef } from './content-form-registry'
 import { resolveContentFormSchema } from '../shells/edit/content-edit-load'
-import { contentFormRegistry } from './content-form-test-registry'
+import { contentFormRegistry } from '../validation/content-form-test-registry'
 import type { ContentTypeKey } from '@rpg/contracts'
 
 const entries = Object.entries(contentFormRegistry) as [ContentTypeKey, AnyContentFormDef][]

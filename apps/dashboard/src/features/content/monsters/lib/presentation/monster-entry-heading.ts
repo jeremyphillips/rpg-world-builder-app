@@ -1,7 +1,7 @@
 import {
   formatMonsterQualifiedHeading,
   limitedUseSchema,
-  resolveMonsterEntryHeading,
+  formatMonsterEntryHeading,
   type Monster,
 } from '@rpg/contracts'
 
@@ -25,7 +25,7 @@ export function applyMonsterEntryHeadingQualifiers(
 ): string {
   const source = headingSource(row)
   const parsed = limitedUseSchema.safeParse(source.limitedUse)
-  const heading = resolveMonsterEntryHeading({
+  const heading = formatMonsterEntryHeading({
     name,
     onlyInFormIds: source.onlyInFormIds,
     forms: monster.forms,

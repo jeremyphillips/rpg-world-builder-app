@@ -4,7 +4,7 @@ import {
   type EffectRowFormatOptions,
   type EffectRowParts,
   type EffectSentenceRegister,
-} from '../../lib/resolution/effect-sentence'
+} from '../../lib/resolution/envelope/effect-sentence'
 import type { SpellAtomicEffect } from './schema'
 
 export type { EffectRecipient, EffectRowFormatOptions, EffectRowParts, EffectSentenceRegister }

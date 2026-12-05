@@ -1,7 +1,7 @@
 import { MONSTER_ACTION_SECTIONS, type MonsterActionSection } from '@rpg/contracts/content'
 
-import type { MonsterFormValues } from '../../monster-form-values'
-import { monsterFormSectionRows } from '../monster-action-section-access'
+import type { MonsterFormValues } from '../../form/monster-form-values'
+import { monsterFormSectionRows } from '../sections/monster-action-section-access'
 
 export { MONSTER_ACTION_SECTIONS, type MonsterActionSection }
 

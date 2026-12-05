@@ -16,7 +16,7 @@ import {
   normalizeContentFormIssues,
 } from './normalize-content-form-issues.lib'
 import { evaluateContentPublishFormIssues } from './content-publish-validation.lib'
-import { projectCompactedArrayProvenance } from '../submit/project-compacted-array-provenance.lib'
+import { projectCompactedArrayProvenance } from '../shells/submit/pipeline/project-compacted-array-provenance.lib'
 
 const fields: FormItem[] = [{ name: 'name', label: 'Name', type: 'text' }]
 

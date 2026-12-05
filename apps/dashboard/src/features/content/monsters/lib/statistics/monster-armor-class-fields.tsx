@@ -17,8 +17,7 @@ import {
   MONSTER_ARMOR_CLASS_HEADING,
   MONSTER_BODY_ARMOR_SLOT_HEADING,
   MONSTER_SHIELD_SLOT_HEADING,
-} from '../monster-form-labels'
-
+} from './monster-statistics-form-labels'
 const ARMOR_AND_SHIELD_LEGEND = 'Armor & shield'
 const MANUAL_AC_OVERRIDE_LABEL = 'Manual AC override'
 const FIXED_ARMOR_CLASS_LABEL = 'Fixed Armor Class'

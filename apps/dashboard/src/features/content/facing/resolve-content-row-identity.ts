@@ -20,16 +20,16 @@ import type { MasterDetailItemNounTerm } from '../lib/master-detail/master-detai
 import {
   MONSTER_USE_DEFAULT_NAME_LABEL,
   MONSTER_USE_FAMILY_NAME_LABEL,
-} from '../monsters/lib/monster-form-labels'
+} from '../monsters/lib/form/monster-identity-form-labels'
 import { rowRecognizedPresetDetachable } from './content-row-detach.lib'
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../monsters/lib/monster-form-derivation'
-import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
-import type { MonsterFormsDraft } from '../monsters/lib/forms/monster-forms-form-values'
-import type { MonsterActionDraftRow } from '../monsters/lib/actions/monster-action-presets'
-import { monsterActionRowDisplayTitles } from '../monsters/lib/actions/monster-action-row-display-titles'
+} from '../monsters/lib/form/monster-form-derivation'
+import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values'
+import type { MonsterFormsDraft } from '../monsters/lib/creature-forms/monster-forms-form-values'
+import type { MonsterActionDraftRow } from '../monsters/lib/actions/draft/monster-action-presets'
+import { monsterActionRowDisplayTitles } from '../monsters/lib/actions/list/monster-action-row-display-titles'
 import { presentActionReference } from '../monsters/lib/actions/references/monster-action-reference-presentation'
 import type { MonsterActionSection } from '../monsters/lib/actions/references/monster-action-equipment-references'
 import { formRowsToGrantGroups } from '../lib/forms/grants/grant-form-values'

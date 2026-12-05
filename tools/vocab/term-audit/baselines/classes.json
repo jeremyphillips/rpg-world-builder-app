@@ -866,7 +866,7 @@
       "column": 3,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n   * A one-off entity label registered by the active detail page via\n   * `useSetBreadcrumbLabel`. Covers class name, spell name, etc. — anything\n   * that isn't derivable from URL params alone.\n   */",
+      "value": "/**\n   * A one-off entity label registered by the active detail page via\n   * `useSetBreadcrumbLabel`. Covers class name, spell name, etc. \u2014 anything\n   * that isn't derivable from URL params alone.\n   */",
       "variantForms": ["singular"]
     },
     {
@@ -1163,7 +1163,7 @@
       "column": 17,
       "context": "sentence",
       "disposition": "unknown",
-      "value": "Adds or replaces the class’s baseline starting equipment for characters created at higher levels.",
+      "value": "Adds or replaces the class\u2019s baseline starting equipment for characters created at higher levels.",
       "variantForms": ["singular"]
     },
     {
@@ -1480,7 +1480,7 @@
       "column": 29,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "Level 1 · Choose class",
+      "value": "Level 1 \u00b7 Choose class",
       "variantForms": ["singular"]
     },
     {
@@ -2074,7 +2074,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Non-blocking recommendations surfaced on the Review step.\n *\n * Blocking gaps (name, class, choice sets, ability scores) belong in\n * `resolveReviewBlockingSummary` — not here.\n *\n * Future advisory examples:\n * - `Your Constitution is low for Barbarian.`\n * - `You have no martial weapons.`\n */",
+      "value": "/**\n * Non-blocking recommendations surfaced on the Review step.\n *\n * Blocking gaps (name, class, choice sets, ability scores) belong in\n * `resolveReviewBlockingSummary` \u2014 not here.\n *\n * Future advisory examples:\n * - `Your Constitution is low for Barbarian.`\n * - `You have no martial weapons.`\n */",
       "variantForms": ["singular"]
     },
     {
@@ -3649,7 +3649,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Seed-only cantrip progression presets for the class form grid.\n * Not part of the spellcasting contract — expands into the inline `cantrips` table on apply.\n */",
+      "value": "/**\n * Seed-only cantrip progression presets for the class form grid.\n * Not part of the spellcasting contract \u2014 expands into the inline `cantrips` table on apply.\n */",
       "variantForms": ["singular"]
     },
     {
@@ -4144,7 +4144,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Class form def — round-trip and type-level drift guard.\n */",
+      "value": "/**\n * Class form def \u2014 round-trip and type-level drift guard.\n */",
       "variantForms": ["label"]
     },
     {
@@ -4504,7 +4504,7 @@
       "column": 3,
       "context": "sentence",
       "disposition": "unknown",
-      "value": "Skill options are shared with each skill’s suggested classes. Changes here update those skill records.",
+      "value": "Skill options are shared with each skill\u2019s suggested classes. Changes here update those skill records.",
       "variantForms": ["plural"]
     },
     {
@@ -5674,7 +5674,7 @@
       "column": 82,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "Choose classes…",
+      "value": "Choose classes\u2026",
       "variantForms": ["plural"]
     },
     {
@@ -5827,7 +5827,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Combobox placeholder — e.g. \"Choose classes…\". */",
+      "value": "/** Combobox placeholder \u2014 e.g. \"Choose classes\u2026\". */",
       "variantForms": ["plural"]
     },
     {
@@ -5989,7 +5989,7 @@
       "column": 3,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n   * Classes with a `spellcasting` block on the campaign-resolved catalog. Used by\n   * the spell form class combobox. On edit, stale selected slugs that no longer\n   * qualify are not merged here — see spells feature README (orphan union gap).\n   */",
+      "value": "/**\n   * Classes with a `spellcasting` block on the campaign-resolved catalog. Used by\n   * the spell form class combobox. On edit, stale selected slugs that no longer\n   * qualify are not merged here \u2014 see spells feature README (orphan union gap).\n   */",
       "variantForms": ["derived_collection_label", "singular"]
     },
     {
@@ -6260,7 +6260,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Compact grant summary display — translates `grantGroups` into inline and\n * grouped-by-level summaries for builder sheets, cards, and detail surfaces.\n *\n * Contracts authoring prose (`formatSenseGrantSentence`, `formatSpellsGrantSentence`, …)\n * is too verbose for compact UI; this module owns short labels. A grant kind without\n * a compact renderer here is not a model gap — only display work pending per the\n * support matrix below.\n *\n * Traversal: always use `resolveGrantGroupsFromContent` and\n * `getGrantGroupEffectiveUnlock` from `@rpg/contracts` (groups without `unlock` are\n * the default group at `parentLevel`, typically 1 for species/heritage).\n *\n * ## Ad hoc replacement inventory\n *\n * Sites that format grants outside this module — replace incrementally, not all at once.\n *\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` — `collectSenses`:\n *   sense stat row → sense summary items (Phase 4, pending)\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` —\n *   `mapHeritageOptionToDetailItem`: grant summary lines via this helper (Phase 2, done)\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` — card\n *   `summaryItems`: trait names only → `formatGrantSummaryInline` (Phase 4, pending)\n * - `packages/contracts/src/rpg/content/lib/trait-display.ts` — `deriveGrantGroupDisplay`:\n *   partial grant → prose HTML; eventually delegate compact labels (Phase 4+, pending)\n * - `apps/dashboard/src/features/content/classes/lib/class-display.ts` —\n *   `mapFeatureToDetailItem`: prose only → grouped grant summaries (Phase 4, pending)\n * - `apps/dashboard/src/features/content/classes/lib/class-display.ts` — proficiencies:\n *   parallel category formatters (out of grant-summary scope)\n * - `apps/dashboard/src/features/content/lib/forms/grants/grant-form-fields.ts`:\n *   per-type authoring row headers; spells has title but no row summary (Phase 4, optional)\n * - `packages/contracts/src/rpg/runtime/character-builder/resolvers/species/resolve-species-heritage-choice-sets.ts`:\n *   option label = trait name only → inline grant summary on picker cards (Phase 4, pending)\n * - `apps/dashboard/src/features/character/lib/builder-species-option-display.lib.ts`:\n *   maps `summaryLines`, omits `body` when grants exist (Phase 2, done)\n *\n * Related shared grant layer (not replacement targets): `grant-form-*` authoring,\n * `collect-sourced-grants.ts` runtime assembly, `GrantGroupSource` in contracts.\n *\n * ## Compact renderer support matrix\n *\n * | Grant kind | Model | Renderer | Notes |\n * |------------|-------|----------|-------|\n * | `sense` | yes | yes | e.g. `Darkvision 120 ft` |\n * | `spells` | yes | yes | e.g. `Dancing Lights cantrip` |\n * | `movement` | yes | yes | e.g. `Walk speed +5 ft` |\n * | `damageType` | yes | yes | e.g. `Acid damage type` |\n * | `resistances` | yes | yes | e.g. `Acid resistance` |\n * | `languages` | yes | yes | e.g. `Common language`, `Common, Elvish languages` |\n * | `skillProficiency` | yes | yes | e.g. `Athletics proficiency` |\n * | `toolProficiency` | yes | yes | e.g. `Thieves' Tools proficiency` |\n * | `weaponProficiency` | yes | yes | e.g. `Simple weapons proficiency` |\n * | `armorTraining` | yes | yes | e.g. `Light armor training` |\n * | `equipment` | yes | yes | name only; services use `{Name} service` / `{A}, {B} services` |\n * | `featChoice` | yes | no | follow-up |\n * | unrecognized kind | — | fallback | `Additional benefit` when sole unsummarized item |\n *\n * Terminology:\n * - **Unrecognized** — `ContentGrant` kind not in schema / unknown at runtime (`kind: 'unrecognized'`).\n * - **Not rendered yet** — known valid kind recognized by `KNOWN_CONTENT_GRANT_KINDS` but no compact\n *   label builder yet (`kind: 'notRenderedYet'`). Formatters collapse these to `N more benefit(s)`.\n */",
+      "value": "/**\n * Compact grant summary display \u2014 translates `grantGroups` into inline and\n * grouped-by-level summaries for builder sheets, cards, and detail surfaces.\n *\n * Contracts authoring prose (`formatSenseGrantSentence`, `formatSpellsGrantSentence`, \u2026)\n * is too verbose for compact UI; this module owns short labels. A grant kind without\n * a compact renderer here is not a model gap \u2014 only display work pending per the\n * support matrix below.\n *\n * Traversal: always use `resolveGrantGroupsFromContent` and\n * `getGrantGroupEffectiveUnlock` from `@rpg/contracts` (groups without `unlock` are\n * the default group at `parentLevel`, typically 1 for species/heritage).\n *\n * ## Ad hoc replacement inventory\n *\n * Sites that format grants outside this module \u2014 replace incrementally, not all at once.\n *\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` \u2014 `collectSenses`:\n *   sense stat row \u2192 sense summary items (Phase 4, pending)\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` \u2014\n *   `mapHeritageOptionToDetailItem`: grant summary lines via this helper (Phase 2, done)\n * - `apps/dashboard/src/features/content/species/lib/species-display.ts` \u2014 card\n *   `summaryItems`: trait names only \u2192 `formatGrantSummaryInline` (Phase 4, pending)\n * - `packages/contracts/src/rpg/content/lib/trait-display.ts` \u2014 `deriveGrantGroupDisplay`:\n *   partial grant \u2192 prose HTML; eventually delegate compact labels (Phase 4+, pending)\n * - `apps/dashboard/src/features/content/classes/lib/class-display.ts` \u2014\n *   `mapFeatureToDetailItem`: prose only \u2192 grouped grant summaries (Phase 4, pending)\n * - `apps/dashboard/src/features/content/classes/lib/class-display.ts` \u2014 proficiencies:\n *   parallel category formatters (out of grant-summary scope)\n * - `apps/dashboard/src/features/content/lib/forms/grants/grant-form-fields.ts`:\n *   per-type authoring row headers; spells has title but no row summary (Phase 4, optional)\n * - `packages/contracts/src/rpg/runtime/character-builder/resolvers/species/resolve-species-heritage-choice-sets.ts`:\n *   option label = trait name only \u2192 inline grant summary on picker cards (Phase 4, pending)\n * - `apps/dashboard/src/features/character/lib/builder-species-option-display.lib.ts`:\n *   maps `summaryLines`, omits `body` when grants exist (Phase 2, done)\n *\n * Related shared grant layer (not replacement targets): `grant-form-*` authoring,\n * `collect-sourced-grants.ts` runtime assembly, `GrantGroupSource` in contracts.\n *\n * ## Compact renderer support matrix\n *\n * | Grant kind | Model | Renderer | Notes |\n * |------------|-------|----------|-------|\n * | `sense` | yes | yes | e.g. `Darkvision 120 ft` |\n * | `spells` | yes | yes | e.g. `Dancing Lights cantrip` |\n * | `movement` | yes | yes | e.g. `Walk speed +5 ft` |\n * | `damageType` | yes | yes | e.g. `Acid damage type` |\n * | `resistances` | yes | yes | e.g. `Acid resistance` |\n * | `languages` | yes | yes | e.g. `Common language`, `Common, Elvish languages` |\n * | `skillProficiency` | yes | yes | e.g. `Athletics proficiency` |\n * | `toolProficiency` | yes | yes | e.g. `Thieves' Tools proficiency` |\n * | `weaponProficiency` | yes | yes | e.g. `Simple weapons proficiency` |\n * | `armorTraining` | yes | yes | e.g. `Light armor training` |\n * | `equipment` | yes | yes | name only; services use `{Name} service` / `{A}, {B} services` |\n * | `featChoice` | yes | no | follow-up |\n * | unrecognized kind | \u2014 | fallback | `Additional benefit` when sole unsummarized item |\n *\n * Terminology:\n * - **Unrecognized** \u2014 `ContentGrant` kind not in schema / unknown at runtime (`kind: 'unrecognized'`).\n * - **Not rendered yet** \u2014 known valid kind recognized by `KNOWN_CONTENT_GRANT_KINDS` but no compact\n *   label builder yet (`kind: 'notRenderedYet'`). Formatters collapse these to `N more benefit(s)`.\n */",
       "variantForms": ["plural", "singular"]
     },
     {
@@ -6368,7 +6368,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Presentation-only master-detail state over a parent form field array. Binds\n * to the enclosing `FormProvider` via `useFieldArray`, so values, validation,\n * and global save are owned by the parent form — this hook only tracks which\n * row is selected and which is pending delete. The selection is derived\n * (clamped in range) so adding/removing rows never leaves a stale index.\n *\n * Shared content abstraction: reused by any tab that edits an embedded array as\n * a list + detail (e.g. class features; species traits/heritage next).\n */",
+      "value": "/**\n * Presentation-only master-detail state over a parent form field array. Binds\n * to the enclosing `FormProvider` via `useFieldArray`, so values, validation,\n * and global save are owned by the parent form \u2014 this hook only tracks which\n * row is selected and which is pending delete. The selection is derived\n * (clamped in range) so adding/removing rows never leaves a stale index.\n *\n * Shared content abstraction: reused by any tab that edits an embedded array as\n * a list + detail (e.g. class features; species traits/heritage next).\n */",
       "variantForms": ["singular"]
     },
     {
@@ -7619,7 +7619,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Read models — same persisted shape as stored (class-owned skill choices). */",
+      "value": "/** Read models \u2014 same persisted shape as stored (class-owned skill choices). */",
       "variantForms": ["singular"]
     },
     {
@@ -7637,7 +7637,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** System class slugs for a ruleset — used by the homebrew slug guard. */",
+      "value": "/** System class slugs for a ruleset \u2014 used by the homebrew slug guard. */",
       "variantForms": ["singular"]
     },
     {
@@ -8132,7 +8132,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// D&D Beyond stores classes on data.classes — map to local catalog slug/id.",
+      "value": "// D&D Beyond stores classes on data.classes \u2014 map to local catalog slug/id.",
       "variantForms": ["plural"]
     },
     {
@@ -8339,7 +8339,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Class — SRD-faithful prose lives in rich-text HTML on `description` and",
+      "value": "// Class \u2014 SRD-faithful prose lives in rich-text HTML on `description` and",
       "variantForms": ["label"]
     },
     {
@@ -8366,7 +8366,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Class resources — generic per-level numeric progression",
+      "value": "// Class resources \u2014 generic per-level numeric progression",
       "variantForms": ["label"]
     },
     {
@@ -8375,7 +8375,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Class — editable body + stored shape",
+      "value": "// Class \u2014 editable body + stored shape",
       "variantForms": ["label"]
     },
     {
@@ -8384,7 +8384,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Read body — same shape as stored (class-owned proficiency choices). */",
+      "value": "/** Read body \u2014 same shape as stored (class-owned proficiency choices). */",
       "variantForms": ["singular"]
     },
     {
@@ -8429,7 +8429,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Subclass — references its parent class by the opaque `id` (not slug).",
+      "value": "// Subclass \u2014 references its parent class by the opaque `id` (not slug).",
       "variantForms": ["singular"]
     },
     {
@@ -8438,7 +8438,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Opaque class slug — resolve display names from resolved catalog `name` at read/UI time. */",
+      "value": "/** Opaque class slug \u2014 resolve display names from resolved catalog `name` at read/UI time. */",
       "variantForms": ["singular"]
     },
     {
@@ -8474,7 +8474,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spellcasting — progressions and preparation modes shared by class records",
+      "value": "// Spellcasting \u2014 progressions and preparation modes shared by class records",
       "variantForms": ["singular"]
     },
     {
@@ -8564,7 +8564,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// blocks — a class may reference gear that has not been authored yet.",
+      "value": "// blocks \u2014 a class may reference gear that has not been authored yet.",
       "variantForms": ["singular"]
     },
     {
@@ -8600,7 +8600,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Browse-sort rank per reason — lower ranks list first within the same tier.\n * Intentionally differs from `EQUIPMENT_RECOMMENDATION_REASONS` array order:\n * needs (class-required, tools, foci) before nice-to-have (starting options, proficiency).\n */",
+      "value": "/**\n * Browse-sort rank per reason \u2014 lower ranks list first within the same tier.\n * Intentionally differs from `EQUIPMENT_RECOMMENDATION_REASONS` array order:\n * needs (class-required, tools, foci) before nice-to-have (starting options, proficiency).\n */",
       "variantForms": ["singular"]
     },
     {
@@ -8609,7 +8609,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Authored rules — class characterCreation.equipmentRecommendations.",
+      "value": "// Authored rules \u2014 class characterCreation.equipmentRecommendations.",
       "variantForms": ["singular"]
     },
     {
@@ -8826,7 +8826,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Shared editable base for every content type body. Each content type's body\n * schema extends this so that fields like `imageKey` are uniformly available\n * across classes, spells, monsters, etc. without being part of the ownership\n * envelope (`contentMetaSchema`).\n *\n * Add new cross-type body fields here — they propagate automatically to every\n * content type's patch schema via `<typeBodySchema>.partial()`.\n */",
+      "value": "/**\n * Shared editable base for every content type body. Each content type's body\n * schema extends this so that fields like `imageKey` are uniformly available\n * across classes, spells, monsters, etc. without being part of the ownership\n * envelope (`contentMetaSchema`).\n *\n * Add new cross-type body fields here \u2014 they propagate automatically to every\n * content type's patch schema via `<typeBodySchema>.partial()`.\n */",
       "variantForms": ["plural"]
     },
     {
@@ -8844,7 +8844,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Content grants — shared mechanical payload for species traits, class features,",
+      "value": "// Content grants \u2014 shared mechanical payload for species traits, class features,",
       "variantForms": ["singular"]
     },
     {
@@ -8889,7 +8889,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// level) is implicit from the container — class/subclass features use class level;",
+      "value": "// level) is implicit from the container \u2014 class/subclass features use class level;",
       "variantForms": ["singular"]
     },
     {
@@ -8907,7 +8907,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * A set of grants that unlock at the same time.\n * A group without `unlock` is the *default group* — granted when the trait/feature\n * is first gained: the feature level for class/subclass features; level 1 / when\n * the trait is gained for species traits.\n */",
+      "value": "/**\n * A set of grants that unlock at the same time.\n * A group without `unlock` is the *default group* \u2014 granted when the trait/feature\n * is first gained: the feature level for class/subclass features; level 1 / when\n * the trait is gained for species traits.\n */",
       "variantForms": ["singular"]
     },
     {
@@ -9006,7 +9006,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Minimal class shape the validator needs — `slug` matches species class references. */",
+      "value": "/** Minimal class shape the validator needs \u2014 `slug` matches species class references. */",
       "variantForms": ["singular"]
     },
     {
@@ -9168,7 +9168,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Proficiency grant sets — fixed grants on class.proficiencies (immediate).",
+      "value": "// Proficiency grant sets \u2014 fixed grants on class.proficiencies (immediate).",
       "variantForms": ["singular"]
     },
     {
@@ -9177,7 +9177,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Proficiency choices — player picks under class.characterCreation.proficiencies.",
+      "value": "// Proficiency choices \u2014 player picks under class.characterCreation.proficiencies.",
       "variantForms": ["singular"]
     },
     {
@@ -9546,7 +9546,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Skill Proficiency — a single skill as a first-class catalog content type.",
+      "value": "// Skill Proficiency \u2014 a single skill as a first-class catalog content type.",
       "variantForms": ["singular"]
     },
     {
@@ -9555,7 +9555,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Class↔skill edges are owned by class.characterCreation.proficiencies (see",
+      "value": "// Class\u2194skill edges are owned by class.characterCreation.proficiencies (see",
       "variantForms": ["label", "singular"]
     },
     {
@@ -9735,7 +9735,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Starting equipment — class/background character-creation gear packages.",
+      "value": "// Starting equipment \u2014 class/background character-creation gear packages.",
       "variantForms": ["singular"]
     },
     {
@@ -9825,7 +9825,7 @@
       "column": 6,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "accepts the class hit-die range (d6–d12)",
+      "value": "accepts the class hit-die range (d6\u2013d12)",
       "variantForms": ["singular"]
     },
     {
@@ -9852,7 +9852,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Hit die — a die face restricted to the range classes use (d6–d12). Monsters",
+      "value": "// Hit die \u2014 a die face restricted to the range classes use (d6\u2013d12). Monsters",
       "variantForms": ["plural"]
     },
     {
@@ -9861,7 +9861,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Formats a class hit die as a human-readable string (e.g. `8` → `\"d8\"`). */",
+      "value": "/** Formats a class hit die as a human-readable string (e.g. `8` \u2192 `\"d8\"`). */",
       "variantForms": ["singular"]
     },
     {
@@ -9915,7 +9915,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Ability score recommendations — advisory class-based guidance for the",
+      "value": "// Ability score recommendations \u2014 advisory class-based guidance for the",
       "variantForms": ["singular"]
     },
     {
@@ -9978,7 +9978,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Plural class label for recommendation copy (e.g. Fighter → Fighters). */",
+      "value": "/** Plural class label for recommendation copy (e.g. Fighter \u2192 Fighters). */",
       "variantForms": ["singular"]
     },
     {
@@ -10005,7 +10005,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Character Builder armor proficiency finalization — merges class-fixed and",
+      "value": "// Character Builder armor proficiency finalization \u2014 merges class-fixed and",
       "variantForms": ["singular"]
     },
     {
@@ -10176,7 +10176,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Character Builder skill proficiency finalization — merges class-fixed skills",
+      "value": "// Character Builder skill proficiency finalization \u2014 merges class-fixed skills",
       "variantForms": ["singular"]
     },
     {
@@ -10284,7 +10284,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Character Builder tool proficiency finalization — merges class-fixed tools",
+      "value": "// Character Builder tool proficiency finalization \u2014 merges class-fixed tools",
       "variantForms": ["singular"]
     },
     {
@@ -10338,7 +10338,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Character Builder weapon proficiency finalization — merges class-fixed and",
+      "value": "// Character Builder weapon proficiency finalization \u2014 merges class-fixed and",
       "variantForms": ["singular"]
     },
     {
@@ -10401,7 +10401,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Selected starting level for wealth tiers and equipment economics in the\n * single-class builder. Not a universal total-level mechanic — future inputs\n * may include campaign entry level or NPC design policy.\n */",
+      "value": "/**\n * Selected starting level for wealth tiers and equipment economics in the\n * single-class builder. Not a universal total-level mechanic \u2014 future inputs\n * may include campaign entry level or NPC design policy.\n */",
       "variantForms": ["singular"]
     },
     {
@@ -10815,7 +10815,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * A pending choice the builder UI must collect from the player.\n *\n * IDs are deterministic — keyed by source so the same ChoiceSet is stable\n * across re-derives. Examples:\n *   - `class:srd-cc-5.2.1:wizard:skills`\n *   - `species:srd-cc-5.2.1:elf:heritage`\n *   - `class:srd-cc-5.2.1:fighter:starting-equipment`\n *   - `ruleset:srd-cc-5.2.1:origin-languages`\n *   - `spellcasting:srd-cc-5.2.1:wizard:spells`\n *\n * Options carry display metadata resolved from the catalog.\n * `selectedIds` stays in the draft (CharacterBuilderDraft.choiceSelections),\n * not on the ChoiceSet — ChoiceSets are re-derived on every render.\n */",
+      "value": "/**\n * A pending choice the builder UI must collect from the player.\n *\n * IDs are deterministic \u2014 keyed by source so the same ChoiceSet is stable\n * across re-derives. Examples:\n *   - `class:srd-cc-5.2.1:wizard:skills`\n *   - `species:srd-cc-5.2.1:elf:heritage`\n *   - `class:srd-cc-5.2.1:fighter:starting-equipment`\n *   - `ruleset:srd-cc-5.2.1:origin-languages`\n *   - `spellcasting:srd-cc-5.2.1:wizard:spells`\n *\n * Options carry display metadata resolved from the catalog.\n * `selectedIds` stays in the draft (CharacterBuilderDraft.choiceSelections),\n * not on the ChoiceSet \u2014 ChoiceSets are re-derived on every render.\n */",
       "variantForms": ["singular"]
     },
     {
@@ -11296,7 +11296,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/resolve-class-tool-choice-sets.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/__tests__/resolve-class-tool-choice-sets.test.ts",
       "line": 5,
       "column": 44,
       "context": "test_expectation",
@@ -11305,7 +11305,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/resolve-class-tool-choice-sets.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/__tests__/resolve-class-tool-choice-sets.test.ts",
       "line": 16,
       "column": 6,
       "context": "test_expectation",
@@ -11314,7 +11314,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/resolve-class-tool-choice-sets.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/__tests__/resolve-class-tool-choice-sets.test.ts",
       "line": 20,
       "column": 6,
       "context": "test_expectation",
@@ -11323,7 +11323,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/resolve-class-tool-choice-sets.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/__tests__/resolve-class-tool-choice-sets.test.ts",
       "line": 40,
       "column": 13,
       "context": "test_expectation",
@@ -11332,7 +11332,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/resolve-class-tool-choice-sets.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/__tests__/resolve-class-tool-choice-sets.test.ts",
       "line": 40,
       "column": 34,
       "context": "test_expectation",
@@ -11341,7 +11341,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/resolve-class-tool-choice-sets.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/class/__tests__/resolve-class-tool-choice-sets.test.ts",
       "line": 41,
       "column": 21,
       "context": "test_expectation",
@@ -11395,7 +11395,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-draft-entries.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/inventory/__tests__/derive-equipment-draft-entries.test.ts",
       "line": 4,
       "column": 34,
       "context": "test_expectation",
@@ -11404,7 +11404,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-draft-entries.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/inventory/derive-equipment-draft-entries.ts",
       "line": 1,
       "column": 34,
       "context": "unknown",
@@ -11413,7 +11413,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendation-contributions.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/derive-equipment-recommendation-contributions.ts",
       "line": 1,
       "column": 37,
       "context": "unknown",
@@ -11422,7 +11422,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendation-contributions.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/derive-equipment-recommendation-contributions.ts",
       "line": 335,
       "column": 40,
       "context": "unknown",
@@ -11431,7 +11431,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/__tests__/derive-equipment-recommendations.test.ts",
       "line": 4,
       "column": 34,
       "context": "test_expectation",
@@ -11440,7 +11440,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/__tests__/derive-equipment-recommendations.test.ts",
       "line": 324,
       "column": 6,
       "context": "test_expectation",
@@ -11449,7 +11449,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/__tests__/derive-equipment-recommendations.test.ts",
       "line": 595,
       "column": 17,
       "context": "test_expectation",
@@ -11458,7 +11458,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/__tests__/derive-equipment-recommendations.test.ts",
       "line": 663,
       "column": 17,
       "context": "test_expectation",
@@ -11467,7 +11467,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/__tests__/derive-equipment-recommendations.test.ts",
       "line": 680,
       "column": 65,
       "context": "test_expectation",
@@ -11476,7 +11476,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/__tests__/derive-equipment-recommendations.test.ts",
       "line": 698,
       "column": 46,
       "context": "test_expectation",
@@ -11485,7 +11485,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/__tests__/derive-equipment-recommendations.test.ts",
       "line": 698,
       "column": 70,
       "context": "test_expectation",
@@ -11494,7 +11494,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/__tests__/derive-equipment-recommendations.test.ts",
       "line": 699,
       "column": 46,
       "context": "test_expectation",
@@ -11503,7 +11503,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/__tests__/derive-equipment-recommendations.test.ts",
       "line": 699,
       "column": 70,
       "context": "test_expectation",
@@ -11512,7 +11512,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/derive-equipment-recommendations.ts",
       "line": 1,
       "column": 37,
       "context": "unknown",
@@ -11521,7 +11521,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/derive-equipment-recommendations.ts",
       "line": 2,
       "column": 45,
       "context": "unknown",
@@ -11530,7 +11530,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/derive-equipment-recommendations.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/derive-equipment-recommendations.ts",
       "line": 305,
       "column": 1,
       "context": "comment",
@@ -11539,7 +11539,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/equipment-budget.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/equipment-budget.test.ts",
       "line": 4,
       "column": 34,
       "context": "test_expectation",
@@ -11548,7 +11548,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/equipment-budget.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/equipment-budget.test.ts",
       "line": 179,
       "column": 6,
       "context": "test_expectation",
@@ -11557,7 +11557,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/equipment-budget.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/equipment-budget.test.ts",
       "line": 229,
       "column": 6,
       "context": "test_expectation",
@@ -11566,7 +11566,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/format-starting-equipment-option-description.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/format-starting-equipment-option-description.test.ts",
       "line": 4,
       "column": 34,
       "context": "test_expectation",
@@ -11575,7 +11575,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/get-unresolved-starting-equipment-dependencies.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/get-unresolved-starting-equipment-dependencies.test.ts",
       "line": 3,
       "column": 34,
       "context": "test_expectation",
@@ -11584,7 +11584,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/get-unresolved-starting-equipment-dependencies.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/get-unresolved-starting-equipment-dependencies.test.ts",
       "line": 32,
       "column": 65,
       "context": "test_expectation",
@@ -11593,7 +11593,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/get-unresolved-starting-equipment-dependencies.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/get-unresolved-starting-equipment-dependencies.test.ts",
       "line": 47,
       "column": 46,
       "context": "test_expectation",
@@ -11602,7 +11602,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/get-unresolved-starting-equipment-dependencies.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/get-unresolved-starting-equipment-dependencies.test.ts",
       "line": 47,
       "column": 79,
       "context": "test_expectation",
@@ -11611,7 +11611,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/get-unresolved-starting-equipment-dependencies.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/get-unresolved-starting-equipment-dependencies.test.ts",
       "line": 72,
       "column": 19,
       "context": "test_expectation",
@@ -11620,7 +11620,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/get-unresolved-starting-equipment-dependencies.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/get-unresolved-starting-equipment-dependencies.test.ts",
       "line": 121,
       "column": 19,
       "context": "test_expectation",
@@ -11629,7 +11629,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/get-unresolved-starting-equipment-dependencies.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/get-unresolved-starting-equipment-dependencies.ts",
       "line": 1,
       "column": 37,
       "context": "unknown",
@@ -11638,7 +11638,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/get-unresolved-starting-equipment-dependencies.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/get-unresolved-starting-equipment-dependencies.ts",
       "line": 34,
       "column": 23,
       "context": "unknown",
@@ -11647,7 +11647,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/get-unresolved-starting-equipment-dependencies.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/get-unresolved-starting-equipment-dependencies.ts",
       "line": 73,
       "column": 37,
       "context": "unknown",
@@ -11656,7 +11656,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/magic-item-acquisition.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/inventory/__tests__/magic-item-acquisition.test.ts",
       "line": 4,
       "column": 34,
       "context": "test_expectation",
@@ -11665,7 +11665,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-equipment-picker-items.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/__tests__/resolve-equipment-picker-items.test.ts",
       "line": 4,
       "column": 34,
       "context": "test_expectation",
@@ -11674,7 +11674,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-equipment-step-model.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/step/__tests__/resolve-equipment-step-model.test.ts",
       "line": 3,
       "column": 34,
       "context": "test_expectation",
@@ -11683,7 +11683,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 23,
       "column": 46,
       "context": "test_expectation",
@@ -11692,7 +11692,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 23,
       "column": 69,
       "context": "test_expectation",
@@ -11701,7 +11701,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 24,
       "column": 46,
       "context": "test_expectation",
@@ -11710,7 +11710,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 24,
       "column": 69,
       "context": "test_expectation",
@@ -11719,7 +11719,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 27,
       "column": 6,
       "context": "test_expectation",
@@ -11728,7 +11728,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 28,
       "column": 67,
       "context": "test_expectation",
@@ -11737,7 +11737,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 30,
       "column": 38,
       "context": "test_expectation",
@@ -11746,7 +11746,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 48,
       "column": 30,
       "context": "test_expectation",
@@ -11755,7 +11755,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 48,
       "column": 72,
       "context": "test_expectation",
@@ -11764,7 +11764,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 66,
       "column": 30,
       "context": "test_expectation",
@@ -11773,7 +11773,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 66,
       "column": 72,
       "context": "test_expectation",
@@ -11782,7 +11782,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 88,
       "column": 30,
       "context": "test_expectation",
@@ -11791,7 +11791,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 88,
       "column": 72,
       "context": "test_expectation",
@@ -11800,7 +11800,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 109,
       "column": 30,
       "context": "test_expectation",
@@ -11809,7 +11809,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 109,
       "column": 72,
       "context": "test_expectation",
@@ -11818,7 +11818,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 120,
       "column": 6,
       "context": "test_expectation",
@@ -11827,7 +11827,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 130,
       "column": 30,
       "context": "test_expectation",
@@ -11836,7 +11836,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 130,
       "column": 72,
       "context": "test_expectation",
@@ -11845,7 +11845,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 139,
       "column": 30,
       "context": "test_expectation",
@@ -11854,7 +11854,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 139,
       "column": 72,
       "context": "test_expectation",
@@ -11863,7 +11863,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 151,
       "column": 6,
       "context": "test_expectation",
@@ -11872,7 +11872,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-proficiency-linked-equipment-grant.test.ts",
       "line": 156,
       "column": 30,
       "context": "test_expectation",
@@ -11881,7 +11881,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-proficiency-linked-equipment-grant.ts",
       "line": 2,
       "column": 37,
       "context": "unknown",
@@ -11890,7 +11890,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-proficiency-linked-equipment-grant.ts",
       "line": 12,
       "column": 1,
       "context": "comment",
@@ -11899,7 +11899,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-proficiency-linked-equipment-grant.ts",
       "line": 16,
       "column": 14,
       "context": "unknown",
@@ -11908,7 +11908,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-proficiency-linked-equipment-grant.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-proficiency-linked-equipment-grant.ts",
       "line": 27,
       "column": 3,
       "context": "sentence",
@@ -11917,7 +11917,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choice-sets.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-choice-sets.ts",
       "line": 1,
       "column": 37,
       "context": "unknown",
@@ -11926,7 +11926,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choice-sets.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-choice-sets.ts",
       "line": 11,
       "column": 27,
       "context": "unknown",
@@ -11935,7 +11935,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choice-sets.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-choice-sets.ts",
       "line": 19,
       "column": 27,
       "context": "unknown",
@@ -11944,7 +11944,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choice-sets.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-choice-sets.ts",
       "line": 39,
       "column": 17,
       "context": "unknown",
@@ -11953,7 +11953,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choice-sets.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-choice-sets.ts",
       "line": 50,
       "column": 1,
       "context": "comment",
@@ -11962,7 +11962,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choice-sets.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-choice-sets.ts",
       "line": 62,
       "column": 19,
       "context": "unknown",
@@ -11971,7 +11971,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choice-sets.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-choice-sets.ts",
       "line": 65,
       "column": 33,
       "context": "canonical_usage",
@@ -11980,7 +11980,7 @@
       "variantForms": []
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-starting-equipment-choices.test.ts",
       "line": 4,
       "column": 34,
       "context": "test_expectation",
@@ -11989,7 +11989,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-starting-equipment-choices.test.ts",
       "line": 121,
       "column": 6,
       "context": "test_expectation",
@@ -11998,7 +11998,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-funding.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-funding.ts",
       "line": 117,
       "column": 1,
       "context": "comment",
@@ -12007,7 +12007,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-funding.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-funding.ts",
       "line": 181,
       "column": 1,
       "context": "comment",
@@ -12016,7 +12016,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-option-summaries.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/__tests__/resolve-starting-equipment-option-summaries.test.ts",
       "line": 4,
       "column": 34,
       "context": "test_expectation",
@@ -12025,7 +12025,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-option-summaries.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-option-summaries.ts",
       "line": 2,
       "column": 37,
       "context": "unknown",
@@ -12034,16 +12034,16 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-option-summaries.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-option-summaries.ts",
       "line": 83,
       "column": 3,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Class baseline content only — tier additions live in structured fields below. */",
+      "value": "/** Class baseline content only \u2014 tier additions live in structured fields below. */",
       "variantForms": ["label"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-option-summaries.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-option-summaries.ts",
       "line": 202,
       "column": 57,
       "context": "sentence",
@@ -12052,7 +12052,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-option-summaries.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-option-summaries.ts",
       "line": 234,
       "column": 28,
       "context": "unknown",
@@ -12061,7 +12061,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/picker/equipment-picker-item-weapon-category-rank.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/picker/equipment-picker-item-weapon-category-rank.ts",
       "line": 5,
       "column": 1,
       "context": "comment",
@@ -12070,7 +12070,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/picker/magic-item-picker-action-rank.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/picker/__tests__/magic-item-picker-action-rank.test.ts",
       "line": 4,
       "column": 34,
       "context": "test_expectation",
@@ -12079,7 +12079,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/proficiency/format-proficiency-source-label.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/proficiency/__tests__/format-proficiency-source-label.test.ts",
       "line": 13,
       "column": 6,
       "context": "test_expectation",
@@ -12088,7 +12088,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/proficiency/resolve-proficiency-picker-items.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/proficiency/__tests__/resolve-proficiency-picker-items.test.ts",
       "line": 7,
       "column": 45,
       "context": "test_expectation",
@@ -12097,7 +12097,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/proficiency/resolve-proficiency-step-model.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/proficiency/__tests__/resolve-proficiency-step-model.test.ts",
       "line": 7,
       "column": 45,
       "context": "test_expectation",
@@ -12133,7 +12133,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/resolve-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/__tests__/resolve-choices.test.ts",
       "line": 13,
       "column": 6,
       "context": "test_expectation",
@@ -12142,7 +12142,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/resolve-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/__tests__/resolve-choices.test.ts",
       "line": 28,
       "column": 6,
       "context": "test_expectation",
@@ -12151,7 +12151,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/resolve-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/__tests__/resolve-choices.test.ts",
       "line": 34,
       "column": 73,
       "context": "test_expectation",
@@ -12160,7 +12160,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/resolve-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/__tests__/resolve-choices.test.ts",
       "line": 37,
       "column": 11,
       "context": "test_expectation",
@@ -12169,7 +12169,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/resolve-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/__tests__/resolve-choices.test.ts",
       "line": 38,
       "column": 19,
       "context": "test_expectation",
@@ -12178,7 +12178,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spell-step-applicability.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spell-step-applicability.test.ts",
       "line": 17,
       "column": 6,
       "context": "test_expectation",
@@ -12214,7 +12214,7 @@
       "variantForms": []
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spellcasting-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spellcasting-choices.test.ts",
       "line": 31,
       "column": 6,
       "context": "test_expectation",
@@ -12223,7 +12223,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spellcasting-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/__tests__/resolve-spellcasting-choices.test.ts",
       "line": 56,
       "column": 6,
       "context": "test_expectation",
@@ -12552,7 +12552,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// getBuilderStepStatus — class step",
+      "value": "// getBuilderStepStatus \u2014 class step",
       "variantForms": ["singular"]
     },
     {
@@ -12561,7 +12561,7 @@
       "column": 10,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "getBuilderStepStatus — class",
+      "value": "getBuilderStepStatus \u2014 class",
       "variantForms": ["singular"]
     },
     {
@@ -12606,7 +12606,7 @@
       "column": 5,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// identity, species, class, abilities all incomplete → review incomplete",
+      "value": "// identity, species, class, abilities all incomplete \u2192 review incomplete",
       "variantForms": ["singular"]
     },
     {
@@ -12732,7 +12732,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Computes the display status of a builder step.\n *\n * @param stepId             - The step to evaluate.\n * @param draft              - The current draft state.\n * @param resolvedChoiceSets - All ChoiceSets resolved for the current draft.\n *\n *   Pass `null`  → resolvers have not run yet. Choice-dependent steps\n *                  (proficiencies, equipment, spells) return `'deferred'`.\n *\n *   Pass `[]`    → resolvers ran but found no ChoiceSets for this step\n *                  (e.g. a class with only granted starting equipment). The step is\n *                  treated as complete — no choices are needed.\n *\n *   Pass a non-empty array → resolvers ran; required ChoiceSets are checked\n *                  against `draft.choiceSelections`.\n */",
+      "value": "/**\n * Computes the display status of a builder step.\n *\n * @param stepId             - The step to evaluate.\n * @param draft              - The current draft state.\n * @param resolvedChoiceSets - All ChoiceSets resolved for the current draft.\n *\n *   Pass `null`  \u2192 resolvers have not run yet. Choice-dependent steps\n *                  (proficiencies, equipment, spells) return `'deferred'`.\n *\n *   Pass `[]`    \u2192 resolvers ran but found no ChoiceSets for this step\n *                  (e.g. a class with only granted starting equipment). The step is\n *                  treated as complete \u2014 no choices are needed.\n *\n *   Pass a non-empty array \u2192 resolvers ran; required ChoiceSets are checked\n *                  against `draft.choiceSelections`.\n */",
       "variantForms": ["singular"]
     },
     {
@@ -12885,7 +12885,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Level-1 maximum HP: hit die max + CON modifier.\n * Single class only — multiclass HP aggregation lives in buildCharacterPreview.\n */",
+      "value": "/**\n * Level-1 maximum HP: hit die max + CON modifier.\n * Single class only \u2014 multiclass HP aggregation lives in buildCharacterPreview.\n */",
       "variantForms": ["singular"]
     },
     {
@@ -13056,7 +13056,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Provenance for a selected or granted character entry.\n *\n * `sourceId` points at the granting content record when there is one. For\n * class/subclass features, `grantId` can hold the feature id that is unique\n * within that parent content record.\n *\n * Starting equipment and wealth tier kinds:\n * - `classStartingEquipment` — `sourceId` = class content id, `grantId` = starting option id\n * - `startingGold` — `sourceId` = class content id, `grantId` = starting gold option id\n * - `classSpellcasting` — `sourceId` = class content id, `grantId` = `cantrips` or `spells`\n * - `backgroundStartingEquipment` — reserved for future background content; same shape as class\n * - `startingWealthTier` — `sourceId` = starting wealth table id, `grantId` = tier id\n * - `characterCreation` — `sourceId` = ruleset id, `grantId` = proficiency choice/grant id\n */",
+      "value": "/**\n * Provenance for a selected or granted character entry.\n *\n * `sourceId` points at the granting content record when there is one. For\n * class/subclass features, `grantId` can hold the feature id that is unique\n * within that parent content record.\n *\n * Starting equipment and wealth tier kinds:\n * - `classStartingEquipment` \u2014 `sourceId` = class content id, `grantId` = starting option id\n * - `startingGold` \u2014 `sourceId` = class content id, `grantId` = starting gold option id\n * - `classSpellcasting` \u2014 `sourceId` = class content id, `grantId` = `cantrips` or `spells`\n * - `backgroundStartingEquipment` \u2014 reserved for future background content; same shape as class\n * - `startingWealthTier` \u2014 `sourceId` = starting wealth table id, `grantId` = tier id\n * - `characterCreation` \u2014 `sourceId` = ruleset id, `grantId` = proficiency choice/grant id\n */",
       "variantForms": ["singular"]
     },
     {
@@ -13146,7 +13146,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Creature spellcasting primitives — level progression math from class",
+      "value": "// Creature spellcasting primitives \u2014 level progression math from class",
       "variantForms": ["singular"]
     },
     {
@@ -13164,7 +13164,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Abilities — the six creature ability scores (shared by classes, monsters,",
+      "value": "// Abilities \u2014 the six creature ability scores (shared by classes, monsters,",
       "variantForms": ["plural"]
     },
     {
@@ -13191,7 +13191,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Armor categories — the closed SRD 5.2.1 category set. Used by class",
+      "value": "// Armor categories \u2014 the closed SRD 5.2.1 category set. Used by class",
       "variantForms": ["singular"]
     },
     {
@@ -13218,7 +13218,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Attack resolution modes — how attack rolls are resolved against armor class.",
+      "value": "// Attack resolution modes \u2014 how attack rolls are resolved against armor class.",
       "variantForms": ["singular"]
     },
     {
@@ -13344,7 +13344,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Spell preparation mode — how a class prepares or knows spells (SRD class block).",
+      "value": "// Spell preparation mode \u2014 how a class prepares or knows spells (SRD class block).",
       "variantForms": ["singular"]
     },
     {
@@ -13380,7 +13380,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Weapon categories — simple/martial taxonomy consumed by class proficiencies",
+      "value": "// Weapon categories \u2014 simple/martial taxonomy consumed by class proficiencies",
       "variantForms": ["singular"]
     },
     {
@@ -13533,7 +13533,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Reusable detail sheet for character builder option cards (species, class, …).\n */",
+      "value": "/**\n * Reusable detail sheet for character builder option cards (species, class, \u2026).\n */",
       "variantForms": ["singular"]
     },
     {
@@ -13731,7 +13731,7 @@
       "column": 11,
       "context": "story_fixture",
       "disposition": "unknown",
-      "value": "Skill options are shared with each skill’s suggested classes. Changes here update those skill records.",
+      "value": "Skill options are shared with each skill\u2019s suggested classes. Changes here update those skill records.",
       "variantForms": ["plural"]
     },
     {
@@ -13767,7 +13767,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Preset-aware shell classes — use when composing rows outside the shell component. */",
+      "value": "/** Preset-aware shell classes \u2014 use when composing rows outside the shell component. */",
       "variantForms": ["plural"]
     },
     {
@@ -13776,7 +13776,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Default shell classes — backward-compatible alias for tests and non-context usage. */",
+      "value": "/** Default shell classes \u2014 backward-compatible alias for tests and non-context usage. */",
       "variantForms": ["plural"]
     },
     {
@@ -13812,7 +13812,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Appearance × tone surface classes for Badge (not selected-control chip state). */",
+      "value": "/** Appearance \u00d7 tone surface classes for Badge (not selected-control chip state). */",
       "variantForms": ["plural"]
     },
     {
@@ -13848,7 +13848,7 @@
       "column": 59,
       "context": "story_fixture",
       "disposition": "unknown",
-      "value": "Search classes…",
+      "value": "Search classes\u2026",
       "variantForms": ["plural"]
     },
     {
@@ -13857,7 +13857,7 @@
       "column": 63,
       "context": "story_fixture",
       "disposition": "unknown",
-      "value": "Search classes…",
+      "value": "Search classes\u2026",
       "variantForms": ["plural"]
     },
     {
@@ -14217,7 +14217,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** @deprecated Use `fieldArrayItemVariants` — retained for legacy class assertions. */",
+      "value": "/** @deprecated Use `fieldArrayItemVariants` \u2014 retained for legacy class assertions. */",
       "variantForms": ["singular"]
     },
     {
@@ -14235,7 +14235,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Content detail titles — species, class, weapon names. */",
+      "value": "/** Content detail titles \u2014 species, class, weapon names. */",
       "variantForms": ["singular"]
     },
     {
@@ -14577,7 +14577,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Base `prose` classes for TipTap HTML — shared by read and edit surfaces. */",
+      "value": "/** Base `prose` classes for TipTap HTML \u2014 shared by read and edit surfaces. */",
       "variantForms": ["plural"]
     },
     {
@@ -14586,7 +14586,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** ProseMirror root classes — WYSIWYG aligns with `RichTextContent` at the same size. */",
+      "value": "/** ProseMirror root classes \u2014 WYSIWYG aligns with `RichTextContent` at the same size. */",
       "variantForms": ["plural"]
     },
     {
@@ -14838,7 +14838,7 @@
       "column": 24,
       "context": "story_fixture",
       "disposition": "unknown",
-      "value": "Choose classes…",
+      "value": "Choose classes\u2026",
       "variantForms": ["plural"]
     },
     {
@@ -14883,7 +14883,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Select controller + explicit dependents.visibility — class-policy shape. */",
+      "value": "/** Select controller + explicit dependents.visibility \u2014 class-policy shape. */",
       "variantForms": ["singular"]
     },
     {
@@ -15126,7 +15126,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**\n * Inline “Choose [N] … from:” sentence plus chip options — e.g. class skill proficiencies.\n * `name` is the chip selection path; `chooseName` is the numeric count path.\n *\n * @deprecated Prefer `inlineSentence` with a `below` chips segment.\n */",
+      "value": "/**\n * Inline \u201cChoose [N] \u2026 from:\u201d sentence plus chip options \u2014 e.g. class skill proficiencies.\n * `name` is the chip selection path; `chooseName` is the numeric count path.\n *\n * @deprecated Prefer `inlineSentence` with a `below` chips segment.\n */",
       "variantForms": ["singular"]
     },
     {
@@ -15153,7 +15153,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Default shell classes — backward-compatible alias for tests and non-context usage. */",
+      "value": "/** Default shell classes \u2014 backward-compatible alias for tests and non-context usage. */",
       "variantForms": ["plural"]
     },
     {

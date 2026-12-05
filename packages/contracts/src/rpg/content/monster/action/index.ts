@@ -4,7 +4,7 @@ export {
   type MonsterAction,
   type MonsterActionDraft,
   type MonsterActionDraftInput,
-} from './actions-schema'
+} from './schemas/actions-schema'
 export {
   monsterBonusActionSchema,
   monsterBonusActionDraftSchema,
@@ -13,7 +13,7 @@ export {
   type MonsterBonusActionDraft,
   type MonsterBonusActionDraftInput,
   type BonusTeleportPassenger,
-} from './bonus-schema'
+} from './schemas/bonus-schema'
 export {
   monsterLegendaryActionSchema,
   monsterLegendaryActionDraftSchema,
@@ -24,34 +24,34 @@ export {
   type MonsterLegendaryActionDraftInput,
   type MonsterLegendaryActionsBlock,
   type MonsterLegendaryActionsBlockDraft,
-} from './legendary-schema'
+} from './schemas/legendary-schema'
 export {
   monsterReactionSchema,
   monsterReactionDraftSchema,
   type MonsterReaction,
   type MonsterReactionDraft,
   type MonsterReactionDraftInput,
-} from './reaction-schema'
+} from './schemas/reaction-schema'
 export {
   PARRY_AC_BONUS_MIN,
   PARRY_AC_BONUS_MAX,
   PARRY_AC_BONUS_DEFAULT,
   NATURAL_WEAPON_PROPERTIES,
-} from './shared-fragments'
-export { refineMonsterSpellEntries } from './spell-refinements'
+} from './schemas/shared-fragments'
+export { refineMonsterSpellEntries } from './refinements/spell-refinements'
 export {
   CUSTOM_TRAIT_RULES_TEXT_MESSAGE,
   SPECIAL_ACTION_RULES_TEXT_MESSAGE,
   monsterRichTextIsEmpty,
-} from './save-refinements'
+} from './refinements/save-refinements'
 export {
   CONTENT_CUSTOM_ACQUISITION_ACTION_TITLE,
   CONTENT_CUSTOM_ACQUISITION_DESCRIPTION,
   CONTENT_CUSTOM_ACQUISITION_FEATURE_TITLE,
   CONTENT_CUSTOM_ACQUISITION_TRAIT_TITLE,
   MONSTER_CUSTOM_KIND_ACQUISITION_TITLE,
-} from './custom-acquisition-copy'
-export { refineMonsterActionShape } from './shape-refinements'
+} from './authoring/custom-acquisition-copy'
+export { refineMonsterActionShape } from './refinements/shape-refinements'
 export {
   acquisitionStateForItem,
   collectRepeatabilityViolations,
@@ -61,7 +61,7 @@ export {
   type AcquisitionItemState,
   type MonsterActionRowLike,
   type MonsterActionSectionRows,
-} from './monster-action-repeatability'
+} from './authoring/action-repeatability'
 export {
   ACTION_REFERENCE_CHOOSE_FROM_ACTIONS,
   ACTION_REFERENCE_DUPLICATE_MESSAGE,
@@ -73,19 +73,19 @@ export {
   MULTIATTACK_REFERENCE_SELF_MESSAGE,
   MULTIATTACK_SECTION_MESSAGE,
   actionReferenceInvalidKindMessage,
-} from './reference-messages'
+} from './references/reference-messages'
 export {
   multiattackEligibilityKinds,
   multiattackRowEligibleForPurpose,
   type MultiattackEligibilityPurpose,
-} from './multiattack-eligibility'
+} from './multiattack/multiattack-eligibility'
 export {
   multiattackUseClauseHasRepetition,
   multiattackUseClauseRepetitionEligible,
   multiattackUseClauseRepetitionInvalid,
   multiattackUseClauseRepetitionRepairRequired,
-} from './multiattack-use-repetition'
-export { multiattackValidationMessages } from './multiattack-validation-messages'
+} from './multiattack/multiattack-use-repetition'
+export { multiattackValidationMessages } from './multiattack/multiattack-validation-messages'
 export {
   actionIdAppearsInAttackSteps,
   meaningfulMultiattackTargetActionIds,
@@ -94,7 +94,7 @@ export {
   primaryAttackSlotTotal,
   replacementCountMax,
   targetedAttackSlotTotal,
-} from './multiattack-replacement-budget'
+} from './multiattack/multiattack-replacement-budget'
 export {
   classifyMultiattackReplacementChoice,
   isMultiattackReplacementChoiceRedundant,
@@ -102,7 +102,7 @@ export {
   siblingMultiattackReplacementChoiceKeys,
   type MultiattackReplacementChoiceRef,
   type MultiattackReplacementRedundancy,
-} from './multiattack-replacement-choice-eligibility'
+} from './multiattack/multiattack-replacement-choice-eligibility'
 export {
   isMultiattackAttackGroup,
   isMultiattackUseClause,
@@ -114,13 +114,16 @@ export {
   type MultiattackReplacement,
   type MultiattackUseChoice,
   type MultiattackUseSingle,
-} from './multiattack-schemas'
+} from './multiattack/multiattack-schemas'
 export {
   actionsReferencingAction,
   monsterReferencedActionIds,
   stripReferencedActionId,
-} from './action-references'
-export type { ReferencedActionRow } from './action-references'
-export { planMonsterActionRemoval, shapeShiftRows } from './action-removal-plan'
-export type { MonsterActionPlanBody, MonsterActionRemovalPlan } from './action-removal-plan'
-export { monsterActionOccurrenceMessages } from './monster-action-occurrence-messages'
+} from './references/action-references'
+export type { ReferencedActionRow } from './references/action-references'
+export { planMonsterActionRemoval, shapeShiftRows } from './references/action-removal-plan'
+export type {
+  MonsterActionPlanBody,
+  MonsterActionRemovalPlan,
+} from './references/action-removal-plan'
+export { monsterActionOccurrenceMessages } from './authoring/action-occurrence-messages'

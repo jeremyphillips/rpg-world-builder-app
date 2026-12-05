@@ -15,8 +15,8 @@ import {
   formatMonsterWeaponProficiencyBulkAddAriaLabel,
   MONSTER_WEAPON_OWNED_PROFICIENCY_RECOMMENDATIONS_SOURCE,
   MONSTER_WEAPON_PROFICIENCY_RECOMMENDATION_ADD_LABEL,
-} from '../monster-form-labels'
-import type { MonsterFormValues } from '../monster-form-values'
+} from './monster-creature-details-form-labels'
+import type { MonsterFormValues } from '../form/monster-form-values'
 import { MONSTER_DEFAULT_WEAPON_PROFICIENCY_MODE } from './monster-weapon-proficiencies-form.lib'
 
 function appendWeaponProficiencyGrant(

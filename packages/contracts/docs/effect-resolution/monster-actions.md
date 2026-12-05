@@ -44,7 +44,7 @@ rejected.
 
 A chosen creature may also carry `target.requirements`. Rows combine with
 and. Listed creature types and conditions match any or none, as documented on
-[`resolutionTargetRequirementsSchema`](../../src/rpg/content/lib/resolution/target-requirements.ts).
+[`resolutionTargetRequirementsSchema`](../../src/rpg/content/lib/resolution/requirements/target-requirements.ts).
 The stat-block sentence comes from `formatResolutionTargetFromParts`. These
 requirements are authoring text. Play does not check them. Area occupants use
 `occupantRequirements` on the envelope (self or point with an area), with the

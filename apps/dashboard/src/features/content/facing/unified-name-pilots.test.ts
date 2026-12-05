@@ -1,7 +1,7 @@
 import { resolvedDisplayNameName, resolveActionDisplayName } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
-import type { MonsterFormValues } from '../monsters/lib/monster-form-values'
+import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values'
 
 import { createDraftRowFromAcquisitionId, familyAcquisitionItemId } from '../lib/acquisition'
 import { resolveMonsterTraitDraftFacing } from './domains/trait/resolve-trait-facing'

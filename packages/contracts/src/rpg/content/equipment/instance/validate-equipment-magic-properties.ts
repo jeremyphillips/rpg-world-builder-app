@@ -1,4 +1,4 @@
-import type { ContentValidationIssue } from '../../lib/content-validation-issue'
+import type { ContentValidationIssue } from '../../lib/validation/content-validation-issue'
 import type { Equipment } from '../../equipment'
 import { attackOnHitSchema } from '../../../primitives/mechanics/attack-on-hit'
 import type { EquipmentInstance } from './instance'

@@ -19,7 +19,10 @@ import {
   normalizeGrantGroups,
 } from '@rpg/contracts'
 
-import { formFieldsFromLimitedUse, limitedUseFromForm } from '../limited-use/limited-use-form.lib'
+import {
+  formFieldsFromLimitedUse,
+  limitedUseFromForm,
+} from '../mechanics/effects/limited-use/limited-use-form.lib'
 import {
   type GrantRowForm,
   type GrantRowType,

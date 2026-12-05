@@ -16,9 +16,9 @@ import {
   ingestContentFormValidationIssues,
 } from '../../validation/ingest-content-form-validation.lib'
 import { apiValidationIssuesToFormIssues } from '../../validation/normalize-content-form-issues.lib'
-import type { ContentPreparedWriteProvenance } from '../../submit/content-prepared-write.types'
-import { mapWireIssuesToAuthoring } from '../../submit/map-wire-issues-to-authoring.lib'
-import { reportUnattributed } from '../../submit/content-form-commit-pipeline.lib'
+import type { ContentPreparedWriteProvenance } from './pipeline/content-prepared-write.types'
+import { mapWireIssuesToAuthoring } from './pipeline/map-wire-issues-to-authoring.lib'
+import { reportUnattributed } from './pipeline/content-form-commit-pipeline.lib'
 import type { ContentFormInvalidPresentation } from './content-form-submit-types.lib'
 
 function resolveFirstInvalidPath<TFieldValues extends FieldValues>(

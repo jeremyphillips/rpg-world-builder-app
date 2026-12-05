@@ -3,12 +3,16 @@ import { z } from 'zod'
 import { overlaySlugList } from '../../lib/system-overlay/overlay-presets'
 import { activationTriggerSchema } from '../../../primitives/activation-trigger'
 import { entryProvenanceField } from '../../../primitives/provenance'
-import type { MonsterActionSection } from '../action-sections'
-import { ACTION_REFERENCE_CHOOSE_FROM_ACTIONS } from './reference-messages'
-import { leapActionSchema, takeActionsSchema, teleportActionSchema } from './portable-kind-schemas'
+import type { MonsterActionSection } from '../sections/action-sections'
+import { ACTION_REFERENCE_CHOOSE_FROM_ACTIONS } from './references/reference-messages'
+import {
+  leapActionSchema,
+  takeActionsSchema,
+  teleportActionSchema,
+} from './schemas/portable-kind-schemas'
 import { monsterSectionDiscriminatedUnion, monsterSectionKindLiterals } from './section-placement'
-import { intrinsicActionSchemasByKind, strict } from './schema-helpers'
-import { parryAcBonusSchema, type MonsterActionMode } from './shared-fragments'
+import { intrinsicActionSchemasByKind, strict } from './schemas/schema-helpers'
+import { parryAcBonusSchema, type MonsterActionMode } from './schemas/shared-fragments'
 
 const reactionTriggerField = { trigger: activationTriggerSchema.optional() } as const
 

@@ -5,6 +5,10 @@ component tests run in **jsdom**. Validation matrices belong to
 [`@rpg/contracts`](../../../packages/contracts/docs/testing.md) — do not
 duplicate schema edge-case tables here.
 
+**Placement** of tests, stories, snapshots, and artifact-only helpers →
+[verification-artifacts.md](../../../docs/verification-artifacts.md) (nested
+`__tests__/` / `__stories__/` by default).
+
 ## Test pyramid
 
 | Kind           | File pattern                | Environment | Scope                                                                 |

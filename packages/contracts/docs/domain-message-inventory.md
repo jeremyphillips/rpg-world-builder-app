@@ -33,18 +33,18 @@ See [validation-messages.md § Display boundaries](./validation-messages.md#disp
 
 ## High-priority families (cross-pipeline / acquisition)
 
-| Family                                              | Shape        | Policy owner                            | Validation                     | Acquisition                    | Disposition       | Phase                |
-| --------------------------------------------------- | ------------ | --------------------------------------- | ------------------------------ | ------------------------------ | ----------------- | -------------------- |
-| Class subclass-choice duplicate                     | catalog      | `class.ts` (`refineClassFeatures`)      | Publish/draft class body       | `class-feature-add-menu`       | **keep catalog**  | 8 fixes display only |
-| Class spellcasting config/grant coupling            | catalog      | `class.ts` + spellcasting schemas       | Class publish                  | —                              | **keep catalog**  | —                    |
-| Class grant unlock vs feature level                 | catalog      | `class-feature-form-fields`             | Form refine                    | —                              | **keep catalog**  | Tier 3               |
-| Primary spellcasting profile duplicate              | catalog      | `monster-action-occurrence-messages.ts` | `primary-spellcasting-profile` | `monster-action-acquisition`   | **keep catalog**  | Phase 10 pilot       |
-| Monster singleton action kinds                      | catalog      | `monster-action-occurrence-messages.ts` | Repeatability refine           | `acquisitionStateForItem`      | **keep catalog**  | Phase 10 pilot       |
-| Monster weapon / natural form duplicate             | catalog      | `monster-action-occurrence-messages.ts` | Repeatability refine           | Monster action menus           | **keep catalog**  | Phase 10 pilot       |
-| Monster Constrict preset duplicate                  | catalog      | `monster-action-occurrence-messages.ts` | Repeatability refine           | Acquisition                    | **keep catalog**  | Phase 10 pilot       |
-| Species sense occurrence duplicate                  | legacy plain | `sense-occurrence.ts`                   | Species trait publish          | `species-trait-acquisition`    | **retain legacy** | 12 if scheduled      |
-| Legendary reference / spellcasting / cast readiness | presentation | Dashboard `monster-form-labels`         | —                              | Legendary + action acquisition | **presentation**  | Retain dashboard     |
-| Species sense vocabulary readiness                  | presentation | `species-trait-acquisition.ts`          | —                              | Species trait menu             | **presentation**  | Retain dashboard     |
+| Family                                              | Shape        | Policy owner                                     | Validation                     | Acquisition                    | Disposition       | Phase                |
+| --------------------------------------------------- | ------------ | ------------------------------------------------ | ------------------------------ | ------------------------------ | ----------------- | -------------------- |
+| Class subclass-choice duplicate                     | catalog      | `class.ts` (`refineClassFeatures`)               | Publish/draft class body       | `class-feature-add-menu`       | **keep catalog**  | 8 fixes display only |
+| Class spellcasting config/grant coupling            | catalog      | `class.ts` + spellcasting schemas                | Class publish                  | —                              | **keep catalog**  | —                    |
+| Class grant unlock vs feature level                 | catalog      | `class-feature-form-fields`                      | Form refine                    | —                              | **keep catalog**  | Tier 3               |
+| Primary spellcasting profile duplicate              | catalog      | `action/authoring/action-occurrence-messages.ts` | `primary-spellcasting-profile` | `monster-action-acquisition`   | **keep catalog**  | Phase 10 pilot       |
+| Monster singleton action kinds                      | catalog      | `action/authoring/action-occurrence-messages.ts` | Repeatability refine           | `acquisitionStateForItem`      | **keep catalog**  | Phase 10 pilot       |
+| Monster weapon / natural form duplicate             | catalog      | `action/authoring/action-occurrence-messages.ts` | Repeatability refine           | Monster action menus           | **keep catalog**  | Phase 10 pilot       |
+| Monster Constrict preset duplicate                  | catalog      | `action/authoring/action-occurrence-messages.ts` | Repeatability refine           | Acquisition                    | **keep catalog**  | Phase 10 pilot       |
+| Species sense occurrence duplicate                  | legacy plain | `sense-occurrence.ts`                            | Species trait publish          | `species-trait-acquisition`    | **retain legacy** | 12 if scheduled      |
+| Legendary reference / spellcasting / cast readiness | presentation | Dashboard `monster-form-labels`                  | —                              | Legendary + action acquisition | **presentation**  | Retain dashboard     |
+| Species sense vocabulary readiness                  | presentation | `species-trait-acquisition.ts`                   | —                              | Species trait menu             | **presentation**  | Retain dashboard     |
 
 ---
 
@@ -84,13 +84,13 @@ New domain rules in these areas **must** use `defineMessage` — do not add para
 
 ## Legacy plain constants (publish-heavy, acquisition-selected)
 
-| Export / module                                     | Validation use                          | Acquisition use             | Disposition                                          |
-| --------------------------------------------------- | --------------------------------------- | --------------------------- | ---------------------------------------------------- |
-| `monsterActionOccurrenceMessages`                   | `monster-action-occurrence-messages.ts` | Repeatability + acquisition | **keep catalog** — Phase 10 pilot complete           |
-| `DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE`             | Species trait refine                    | Species traits menu         | **retain legacy**                                    |
-| `DUPLICATE_MONSTER_SENSE_MESSAGE`                   | Monster senses                          | —                           | **retain legacy**                                    |
-| `reference-messages.ts` (action / multiattack refs) | Action graph refine                     | —                           | **retain legacy** until module migration             |
-| Creature / form `*_MESSAGE` exports                 | Trait, form, movement refine            | —                           | **retain legacy** / **migrate (backlog)** per module |
+| Export / module                                     | Validation use                                   | Acquisition use             | Disposition                                          |
+| --------------------------------------------------- | ------------------------------------------------ | --------------------------- | ---------------------------------------------------- |
+| `monsterActionOccurrenceMessages`                   | `action/authoring/action-occurrence-messages.ts` | Repeatability + acquisition | **keep catalog** — Phase 10 pilot complete           |
+| `DUPLICATE_SPECIES_SENSE_TRAIT_MESSAGE`             | Species trait refine                             | Species traits menu         | **retain legacy**                                    |
+| `DUPLICATE_MONSTER_SENSE_MESSAGE`                   | Monster senses                                   | —                           | **retain legacy**                                    |
+| `reference-messages.ts` (action / multiattack refs) | Action graph refine                              | —                           | **retain legacy** until module migration             |
+| Creature / form `*_MESSAGE` exports                 | Trait, form, movement refine                     | —                           | **retain legacy** / **migrate (backlog)** per module |
 
 ---
 
@@ -101,14 +101,14 @@ Phase **12** executes module-scoped migrations when a file is already under chan
 
 Representative modules with `addCustomRefinementIssue(ctx, '…literal…')` and **no** catalog id:
 
-| Module area                                   | Example rules             | Disposition                               |
-| --------------------------------------------- | ------------------------- | ----------------------------------------- |
-| `monster/action/shape-refinements.ts`         | Range, reach, preset      | **migrate (backlog)**                     |
-| `monster/action/spell-refinements.ts`         | Spellcasting row coupling | **migrate (backlog)**                     |
-| `monster/action/portable-kind-schemas.ts`     | Portable action shape     | **migrate (backlog)**                     |
-| `monster/forms.ts`                            | Form name uniqueness      | **migrate (backlog)**                     |
-| `rpg/content/lib/multiclassing-validation.ts` | Multiclass eligibility    | **investigate** — builder surface         |
-| Broader `monster` refine graph                | Long-tail publish rules   | **migrate (backlog)** — one module per PR |
+| Module area                                                             | Example rules             | Disposition                               |
+| ----------------------------------------------------------------------- | ------------------------- | ----------------------------------------- |
+| `monster/action/refinements/shape-refinements.ts`                       | Range, reach, preset      | **migrate (backlog)**                     |
+| `monster/action/refinements/spell-refinements.ts`                       | Spellcasting row coupling | **migrate (backlog)**                     |
+| `monster/action/schemas/portable-kind-schemas.ts`                       | Portable action shape     | **migrate (backlog)**                     |
+| `monster/forms/forms.ts`                                                | Form name uniqueness      | **migrate (backlog)**                     |
+| `rpg/runtime/character-builder/progression/multiclassing-validation.ts` | Multiclass eligibility    | **investigate** — builder surface         |
+| Broader `monster` refine graph                                          | Long-tail publish rules   | **migrate (backlog)** — one module per PR |
 
 Do **not** bulk-convert inline literals for cosmetic id coverage. Migrate when a module is
 already touched or when acquisition needs shared transport with validation.
@@ -125,7 +125,7 @@ already touched or when acquisition needs shared transport with validation.
 | Readiness line (“catalog not ready”, “add spellcasting row”)                  | Presentation                  | Dashboard / feature copy — **do not** move to contracts unless policy moves |
 
 **Policy owners** must stay separate from message catalogs: occurrence limits live in
-`monster-action-repeatability`, class milestone rules in `class.ts`, acquisition only
+`action/authoring/action-repeatability`, class milestone rules in `class.ts`, acquisition only
 **references** catalog invocations or plain SSOT strings.
 
 ---

@@ -31,6 +31,6 @@ points (`resolutionDamageEffectDraftSchema` has no default). Callers that add
 effects must either set a static semantic id or call `nextResolutionEffectId`
 before the row exists.
 
-Authoritative dynamic allocation: [`resolution-effect-id-alloc.ts`](../../lib/resolution/resolution-effect-id-alloc.ts)
-and [`planLinkedEffectAdd`](../../lib/resolution/linked-effect-plan.ts). Static
+Authoritative dynamic allocation: [`resolution-effect-id-alloc.ts`](../../lib/resolution/envelope/resolution-effect-id-alloc.ts)
+and [`planLinkedEffectAdd`](../../lib/resolution/envelope/linked-effect-plan.ts). Static
 definitions must not import or call `nextResolutionEffectId`.

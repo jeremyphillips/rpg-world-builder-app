@@ -5,7 +5,7 @@ import {
   type FormatSelectionSourceLabelOptions,
   type SelectionSourceLabelCatalogIndex,
   type SelectionSourceRowKind,
-} from '../../../character/format-selection-source-label'
+} from '../../../character/sheet/format-selection-source-label'
 import type { CharacterSelectionSource } from '../../../character/sheet/selection-sources'
 
 export type ProficiencySourceRowKind = SelectionSourceRowKind

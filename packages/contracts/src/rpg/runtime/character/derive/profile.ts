@@ -1,4 +1,7 @@
-import { resolveCreatureArmorClass, type EquippedArmorPiece } from '../../creature/armor-class'
+import {
+  resolveCreatureArmorClass,
+  type EquippedArmorPiece,
+} from '../../creature/combat/armor-class'
 import type { CharacterClass } from '../../../content/classes/class'
 import { isSpellcastingActiveAtLevel } from '../../../content/classes/spellcasting/class-spellcasting-ownership'
 import type { ResolvedSpellcastingProgressionConfig } from '../../../campaign/rules/spellcasting-progression'
@@ -21,7 +24,11 @@ import {
   resolveSaveDc,
 } from './index'
 import { resolveMaxHpAtLevel } from './hit-points-at-level'
-import { resolvedField, unavailableField, type DerivedField } from '../../creature/derived-field'
+import {
+  resolvedField,
+  unavailableField,
+  type DerivedField,
+} from '../../../primitives/mechanics/derived-field'
 // ---------------------------------------------------------------------------
 // Character derived profile — reusable derivation over partial character-like
 // input. Accepts incomplete data (builder drafts, sheet previews, imports)

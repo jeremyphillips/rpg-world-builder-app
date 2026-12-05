@@ -9,7 +9,7 @@ import { spellFormSchema, type SpellFormValues } from './spell-form-fields'
 import type { FormIssue } from '@rpg/ui/form'
 import { ELDRITCH_BLAST_RESOLUTION } from '@rpg/contracts'
 
-import { mapWireIssuesToAuthoring } from '../../lib/forms/submit/map-wire-issues-to-authoring.lib'
+import { mapWireIssuesToAuthoring } from '../../lib/forms/shells/submit/pipeline/map-wire-issues-to-authoring.lib'
 import { resolutionToForm } from '../resolution/lib/form/resolution-form-values'
 import {
   buildSpellCreateInput,

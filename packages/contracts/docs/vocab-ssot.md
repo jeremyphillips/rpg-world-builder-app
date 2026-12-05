@@ -30,7 +30,7 @@ Use when the entries map defines **persisted or API identity** plus required met
 | Location kinds                | `rpg/vocab/location/region/kind.ts`                                      |
 | Equipment kinds               | `rpg/vocab/equipment/kind.ts`                                            |
 | Table kinds                   | `rpg/content/tables/progression-table.ts`, `general-table.ts`            |
-| Creature damage-defense lists | `rpg/content/creature.ts` (`CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES`)       |
+| Creature damage-defense lists | `rpg/content/creature/index.ts` (`CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES`) |
 | Slot progression kinds        | `rpg/vocab/spell/slot-progression-kind.ts`                               |
 | REST kinds                    | `rpg/vocab/rest.ts` (ordered rank: entry insertion order = `REST_KINDS`) |
 
@@ -81,15 +81,15 @@ into contracts for symmetry.
 
 Builder `characterKind` and persisted `characterType` share one closed vocabulary (`pc`, `npc`).
 
-**Canonical module:** [`pc-npc-identity.ts`](../src/rpg/runtime/character/pc-npc-identity.ts)
+**Canonical module:** [`character-type.ts`](../src/rpg/vocab/character-type.ts)
 
 - Tuple: `CHARACTER_PC_NPC_IDS`
 - Zod: `characterPcNpcSchema` (aliases: `characterKindSchema`, `characterTypeSchema`)
 - Types: `CharacterPcNpc`; semantic aliases `CharacterKind`, `CharacterType`
-- Labels: `CHARACTER_TYPE_ENTRIES` in `character-type-display.ts` (`satisfies Record<CharacterKind, GameTermEntry>`)
+- Labels: `CHARACTER_TYPE_ENTRIES` (`satisfies Record<CharacterKind, GameTermEntry>`)
 - Builder policies: `CHARACTER_KIND_POLICIES` keyed on `CharacterKind`
 
-`character-acquisition/kind.ts` and `sheet/core.ts` re-export compatibility names; do not define a second tuple or `z.enum(['pc', 'npc'])`. Location connection `characterKinds` (resides_at, owns, …) is unrelated — do not merge.
+Do not define a second tuple or `z.enum(['pc', 'npc'])`. Location connection `characterKinds` (resides_at, owns, …) is unrelated — do not merge.
 
 ---
 

@@ -5,9 +5,9 @@ import {
   mapAuthoringCatalogLoadState,
   type AuthoringCatalogStatus,
   type CatalogLoadState,
-} from '../lib/catalog-lifecycle'
+} from '../lib/lifecycle/catalog-lifecycle'
 
-import type { Equipment } from '../equipment'
+import type { Equipment } from './body'
 
 export type EquipmentCatalogLoadState = CatalogLoadState
 

@@ -1,4 +1,4 @@
-import type { Equipment } from '../equipment'
+import type { Equipment } from './body'
 import type { AbilityScoreRequirements } from '../lib/ability-score-requirements'
 
 const NO_ABILITY_SCORE_REQUIREMENTS: AbilityScoreRequirements = {}

@@ -7,7 +7,7 @@ import type { Organization } from '../../../content/organization/organization'
 import {
   isContentPlayableFor,
   type ContentResolutionRow,
-} from '../../campaign/content-resolution-policy'
+} from '../../content-access/content-resolution-policy'
 import type { CharacterBuildContext } from '../context'
 
 // ---------------------------------------------------------------------------

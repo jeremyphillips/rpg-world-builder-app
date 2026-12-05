@@ -12,7 +12,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 import { TEST_CAMPAIGN_ID } from '../../../fixtures/content-form-ctx'
-import { monsterFormDef } from '../../../../monsters/lib/monster-form-def'
+import { monsterFormDef } from '../../../../monsters/lib/form/monster-form-def'
 import { ContentEditShell } from './content-edit-shell'
 
 const { RULESET_ID } = vi.hoisted(() => ({ RULESET_ID: 'srd-cc-5.2.1' as const }))

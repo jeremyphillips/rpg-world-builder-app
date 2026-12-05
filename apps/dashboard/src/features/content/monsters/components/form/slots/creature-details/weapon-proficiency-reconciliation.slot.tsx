@@ -4,7 +4,7 @@ import { SemanticText, Text } from '@rpg/ui'
 
 import { WEAPON_PROFICIENCY_PERSISTED_MIXED_RECONCILIATION_MESSAGE } from '@/lib/forms/grant-sets/weapon-proficiency-grant-form-labels'
 
-import type { MonsterFormValues } from '../../../../lib/monster-form-values'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 export function MonsterWeaponProficiencyReconciliationField() {
   const form = useFormContext<MonsterFormValues>()

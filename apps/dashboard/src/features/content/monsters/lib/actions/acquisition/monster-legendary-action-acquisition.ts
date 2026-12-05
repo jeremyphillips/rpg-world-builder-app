@@ -8,35 +8,34 @@ import {
   type SpellCastingSections,
 } from '@rpg/contracts'
 
-import type { ButtonDropdownItem } from '@rpg/ui'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import {
+  LEGENDARY_ACTION_CATEGORY_LABELS,
   LEGENDARY_CAST_SPELL_DEFAULT_NAME,
   LEGENDARY_CAST_SPELL_DESCRIPTION,
   LEGENDARY_CAST_SPELL_DISABLED_NOTE,
   LEGENDARY_CAST_SPELL_LABEL,
-  LEGENDARY_ACTION_CATEGORY_LABELS,
-  MONSTER_ACQUISITION_SAVE_DESCRIPTION,
-  MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
-  MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL,
   LEGENDARY_REFERENCE_DISABLED_NOTE,
   LEGENDARY_SPELLCASTING_DEFAULT_NAME,
   LEGENDARY_SPELLCASTING_DESCRIPTION,
   LEGENDARY_SPELLCASTING_DISABLED_NOTE,
-} from '../../monster-form-labels'
-import type { MonsterFormValues } from '../../monster-form-values'
+  MONSTER_ACQUISITION_SAVE_DESCRIPTION,
+  MONSTER_ACTION_REFERENCE_ACQUISITION_DESCRIPTION,
+} from './monster-action-acquisition-labels'
+import { MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL } from '../references/monster-action-reference-copy'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 import { createSpellActionDraft } from './monster-action-acquisition'
-import { createMonsterRowId } from '../../monster-row-id'
+import { createMonsterRowId } from '../../master-detail/monster-row-id'
 import {
   LEGENDARY_ACQUISITION_OPTION_ID,
   type LegendaryAcquisitionCategory,
 } from '../legendary/legendary-action-category'
-import { listActionReferenceAcquisitionTargets } from '../reference/action-reference-acquisition'
-import type { MonsterActionDraftRow } from '../monster-action-presets'
+import { listActionReferenceAcquisitionTargets } from '../references/action-reference-acquisition'
+import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import {
+  type AcquisitionMenuOption,
   type AcquisitionOption,
   resolveAcquisitionAvailability,
-  toAcquisitionDropdownItem,
 } from '../../../../lib/acquisition'
 
 export const LEGENDARY_ACTION_ACQUISITION_GROUPS = [
@@ -87,7 +86,7 @@ export function legendaryReferenceTargets(values: MonsterFormValues): MonsterAct
 export function legendaryActionAcquisitionItems(
   values: MonsterFormValues,
   ctx: Pick<ContentFormCtx, 'spellCatalogStatus'>,
-): ButtonDropdownItem[] {
+): AcquisitionMenuOption[] {
   const targets = legendaryReferenceTargets(values)
   const sources = legendarySpellcastingSources(values)
   const catalogReady = ctx.spellCatalogStatus === 'ready'
@@ -136,7 +135,7 @@ export function legendaryActionAcquisitionItems(
       availability: { status: 'available' },
     },
   ]
-  return items.map(toAcquisitionDropdownItem)
+  return items
 }
 
 export function createLegendaryActionDraft(

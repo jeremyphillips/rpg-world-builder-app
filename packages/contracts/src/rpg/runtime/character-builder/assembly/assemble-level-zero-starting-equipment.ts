@@ -2,7 +2,7 @@ import {
   LEVEL_ZERO_NPC_DEFAULT_WEALTH_TIER,
   resolveLevelZeroNpcWealthTierPurse,
 } from '../../../campaign/patches/campaign-level-zero-npcs-patch'
-import { toEquipmentContentId } from '../../creature/equipment'
+import { toEquipmentContentId } from '../../creature/equipment/equipment'
 import {
   appendEquipmentEntry,
   characterWealthFromGrant,
@@ -15,7 +15,7 @@ import type { ResolvedCampaignLevelZeroNpcsPatch } from '../../../campaign/patch
 import type { SystemRulesetId } from '../../../primitives/ruleset'
 import type { CharacterBuildCatalogIndex } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import { npcTemplateToolChoiceSetId } from '../resolvers/npc-template/resolve-npc-template-role-choices'
+import { npcTemplateToolChoiceSetId } from '../npc/resolve-npc-template-role-choices'
 import {
   getNpcTemplateEntry,
   resolveNpcTemplateRoleChoiceCounts,

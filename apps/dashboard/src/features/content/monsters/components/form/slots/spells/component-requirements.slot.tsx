@@ -18,8 +18,7 @@ import {
   MONSTER_SPELL_COMPONENT_OMISSION_HINT,
   MONSTER_SPELL_COMPONENT_OMISSION_LABEL,
   MONSTER_SPELL_COMPONENT_OMISSION_REMOVE_LABEL,
-} from '../../../../lib/monster-form-labels'
-
+} from '../../../../lib/actions/spell/monster-spell-form-labels'
 function readOmitted(value: unknown): SpellComponentId[] {
   if (!Array.isArray(value)) return []
   return normalizeOmittedSpellComponents(value as SpellComponentId[])

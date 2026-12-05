@@ -33,9 +33,9 @@ import {
   useContentFormSubmitProducerBinding,
 } from './content-form-submit'
 import { presentPersistValidationFailure } from './content-form-submit-presentation.lib'
-import * as contentFormCommitPipeline from '../../submit/content-form-commit-pipeline.lib'
-import { buildIdentityPreparedWrite } from '../../submit/content-prepared-write.types'
-import { projectCompactedArrayProvenance } from '../../submit/project-compacted-array-provenance.lib'
+import * as contentFormCommitPipeline from './pipeline/content-form-commit-pipeline.lib'
+import { buildIdentityPreparedWrite } from './pipeline/content-prepared-write.types'
+import { projectCompactedArrayProvenance } from './pipeline/project-compacted-array-provenance.lib'
 import type { AnyContentFormDef, ContentFormCtx } from '../../registry/content-form-registry'
 import { useContentFormPresentationIssues } from '../../validation/content-form-presentation-issues.client'
 

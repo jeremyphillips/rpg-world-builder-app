@@ -165,7 +165,8 @@ export const CONTENT_TYPE_INTEGRATION_MANIFEST = {
     dashboard: {
       folder: 'monsters',
       routeSection: 'monsters',
-      formDefinitionPath: 'apps/dashboard/src/features/content/monsters/lib/monster-form-def.ts',
+      formDefinitionPath:
+        'apps/dashboard/src/features/content/monsters/lib/form/monster-form-def.ts',
       visibleInSidebar: true,
     },
     capabilities: { required: true },

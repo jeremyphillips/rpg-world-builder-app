@@ -12,7 +12,7 @@ import { ContentOverviewShell } from '../../lib/overview/content-overview-shell'
 import { ContentOverviewTable } from '../../lib/overview/content-overview-table'
 import { useContentOverviewMergedData } from '../../lib/list/create-content-list'
 import { useMonstersListResult } from '../hooks/use-monsters'
-import { monstersColumns, monstersFilterSchema } from '../lib/monsters-overview-columns'
+import { monstersColumns, monstersFilterSchema } from '../lib/overview/monsters-overview-columns'
 
 export function MonstersOverview() {
   const { campaignId = '' } = useParams<{ campaignId: string }>()

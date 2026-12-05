@@ -1,7 +1,7 @@
 import { type ZodError } from 'zod'
 
-import { createCharacterInputSchema } from '../../character/create-input'
-import type { CreateCharacterInput } from '../../character/create-input'
+import { createCharacterInputSchema } from '../../character/input/create-input'
+import type { CreateCharacterInput } from '../../character/input/create-input'
 import { formatFieldMessage } from '../../../../validation/define-message'
 import { ABILITY_IDS, type Ability } from '../../../vocab/ability'
 import { characterBuilderValidationMessages } from '../messages/character-builder-messages'

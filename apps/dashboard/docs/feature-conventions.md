@@ -33,8 +33,10 @@ for adding routes.
 ## Component naming
 
 Dashboard modules use plain `<name>.tsx` / `<name>.ts` — no `.client` suffix, no
-`'use client'` directive. Co-located `*.variants.ts`, `*.stories.tsx`, and
-`*.test.tsx` follow the same base name.
+`'use client'` directive. `*.variants.ts`, `*.stories.tsx`, and `*.test.tsx`
+share the production base name. Variants stay beside the module; stories/tests
+default to nested `__stories__/` / `__tests__/` —
+[verification-artifacts.md](../../../docs/verification-artifacts.md).
 
 `@rpg/ui` and `apps/public` (Next.js) retain `<name>.client.tsx` + `'use client'`
 for interactive surfaces. Artifact table and hooks rules →

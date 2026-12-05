@@ -9,7 +9,7 @@ import {
   CLASS_SPELLCASTING_CHOICE_SUFFIXES,
   type ClassSpellcastingChoiceSuffix,
 } from '../../../content/classes/spellcasting'
-import type { CompiledSpellcastingChoiceProgression } from '../../creature/resolve-class-spellcasting'
+import type { CompiledSpellcastingChoiceProgression } from '../../class-spellcasting/resolve-class-spellcasting'
 import type { SpellMutationPolicy } from '../../../vocab/spell/spell-mutation-policy'
 import type { ChoiceSet } from '../choice-set'
 import type { CharacterBuildContext } from '../context'

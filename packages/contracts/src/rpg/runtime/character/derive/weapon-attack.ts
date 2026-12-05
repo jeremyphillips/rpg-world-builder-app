@@ -6,4 +6,4 @@ export {
   resolveWeaponAttackModes,
   resolveWeaponAttackReach,
   weaponAttackBonus,
-} from '../../creature/weapon-attack'
+} from '../../creature/combat/weapon-attack'

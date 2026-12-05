@@ -3,7 +3,7 @@ import {
   findCompiledChoiceProgressionBySuffix,
   type CompiledSpellcastingChoiceProgression,
   type ResolvedClassSpellcasting,
-} from '../../creature/resolve-class-spellcasting'
+} from '../../class-spellcasting/resolve-class-spellcasting'
 
 export function spellLevelsWithOccupiedSlots(slots: readonly number[]): number[] {
   const levels: number[] = []

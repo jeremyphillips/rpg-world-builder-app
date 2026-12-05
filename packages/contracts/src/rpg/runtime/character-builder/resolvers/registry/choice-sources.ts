@@ -7,10 +7,10 @@ import { resolveRulesetLanguageChoices } from '../ruleset/resolve-ruleset-langua
 import { resolveSpellcastingChoices } from '../spellcasting/resolve-spellcasting-choices'
 import { resolveSpeciesHeritageChoices } from '../species/resolve-species-heritage-choices'
 import { resolveSpeciesTraitGrantChoices } from '../species/resolve-species-trait-grant-choices'
-import { resolveStartingEquipmentChoices } from '../equipment/resolve-starting-equipment-choices'
+import { resolveStartingEquipmentChoices } from '../../equipment/starting/resolve-starting-equipment-choices'
 import { whenClassProgressionApplicable } from './when-class-progression-applicable'
 import { isBuilderLevelZeroClassless } from '../../progression/character-level-policy'
-import { resolveNpcTemplateRoleChoices } from '../npc-template/resolve-npc-template-role-choices'
+import { resolveNpcTemplateRoleChoices } from '../../npc/resolve-npc-template-role-choices'
 
 /**
  * Ordered registry of choice-source resolvers. `resolveAvailableChoices` iterates

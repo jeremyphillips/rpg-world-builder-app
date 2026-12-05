@@ -7,7 +7,7 @@ import {
   resolveChoiceAggregateCount,
   type ChoiceAggregateCount,
   type ChoiceSingleSetSupportingCopy,
-} from '../../format-choice-step-copy'
+} from '../../choice-presentation/format-choice-step-copy'
 import type { ProficiencyHeadingSourceCoverage } from './resolve-proficiency-choice-presentation'
 import { getLanguageProficiencySentenceForm } from '../../../../vocab/language'
 import { getProficiencyDomainCompactActionNoun } from '../../../../vocab/proficiency'
@@ -105,4 +105,4 @@ export function formatProficiencyChoiceBlockCompactAddLabel(
   return formatChoiceBlockCompactAddLabel(choiceSet, selectedCount)
 }
 
-export { formatChoiceChosenCounter } from '../../format-choice-set-drawer-copy'
+export { formatChoiceChosenCounter } from '../../choice-presentation/format-choice-set-drawer-copy'

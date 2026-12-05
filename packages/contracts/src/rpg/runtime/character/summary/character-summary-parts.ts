@@ -1,5 +1,5 @@
 import type { CharacterSummaryParts } from './character-summary-format'
-import type { Character } from '../sheet'
+import type { Character } from '../sheet/sheet'
 
 export type CharacterSummaryLabelLookup = {
   speciesName: (speciesId: string) => string | undefined

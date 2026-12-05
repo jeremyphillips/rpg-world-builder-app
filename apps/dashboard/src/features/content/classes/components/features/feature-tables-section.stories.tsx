@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FormProvider, useForm } from 'react-hook-form'
 
 import { makeContentFormCtx } from '../../../lib/fixtures/content-form-ctx'
-import { MasterDetailRowPrefixProvider } from '../../../lib/master-detail/master-detail-row-prefix.context'
+import { MasterDetailRowPrefixProvider } from '../../../lib/master-detail/detail-body/master-detail-row-prefix.context'
 import { FeatureTablesField } from './feature-tables-field'
 import { FeatureTablesSection } from './feature-tables-section'
 import { FeatureTableRow } from './feature-table-row'

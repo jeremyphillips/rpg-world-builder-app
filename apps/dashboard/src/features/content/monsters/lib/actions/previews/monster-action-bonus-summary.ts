@@ -7,7 +7,7 @@ import {
   type MonsterBonusActionDraft,
 } from '@rpg/contracts'
 
-import type { MonsterFormValues } from '../../monster-form-values'
+import type { MonsterFormValues } from '../../form/monster-form-values'
 
 function escapePreviewText(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')

@@ -10,8 +10,7 @@ import {
 import {
   MONSTER_SAVE_PROF_LABEL,
   monsterSavingThrowProficiencyAriaLabel,
-} from '../../../lib/monster-form-labels'
-
+} from '../../../lib/statistics/monster-statistics-form-labels'
 export type MonsterAbilitySaveProficiencyFooterProps = {
   ability: Ability
   proficient: boolean

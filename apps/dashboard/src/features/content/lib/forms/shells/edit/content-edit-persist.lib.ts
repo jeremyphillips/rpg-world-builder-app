@@ -72,7 +72,11 @@ export async function persistContentEditUpdate<
     input.setOverlayBaseline(
       def.normalizeOverlayBody(
         baseline as never,
-        { entity: savedRecord, armorClassRules: layoutCtx.armorClassRules },
+        {
+          entity: savedRecord,
+          armorClassRules: layoutCtx.armorClassRules,
+          equipmentKind: layoutCtx.equipmentKind,
+        },
         input.validationIntent,
       ),
     )

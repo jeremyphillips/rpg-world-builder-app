@@ -1,8 +1,7 @@
 import { resolveMonsterActionIdentity, type Ability, type MonsterActionDraft } from '@rpg/contracts'
 
 import { masterDetailItemTitle } from '../../../lib/master-detail/master-detail-constants'
-import { MONSTER_ACTION_ITEM_NOUN } from '../monster-form-labels'
-
+import { MONSTER_ACTION_ITEM_NOUN } from '../master-detail/monster-master-detail-labels'
 type CastingRow = {
   id: string
   kind: string
@@ -25,7 +24,7 @@ type CastingRow = {
 import {
   monsterFormSectionRows,
   type MonsterFormActionSectionBody,
-} from '../actions/monster-action-section-access'
+} from '../actions/sections/monster-action-section-access'
 import type { FormCastingSections } from './spellcasting-sources.lib'
 
 function sharedEntryId(

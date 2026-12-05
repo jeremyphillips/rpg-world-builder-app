@@ -1,6 +1,6 @@
 import type { OrganizationNpcClassRecommendationSource } from '../../character/organization-membership/organization-member-class-recommendations'
 import type { NpcTemplateId } from '../../../vocab/npc/npc-template'
-import type { NpcRecommendationSource } from '../sourced-recommendation'
+import type { NpcRecommendationSource } from './sourced-recommendation'
 
 import type { RecommendationSourceKind, RecommendationSourceRef } from './recommendation-source-ref'
 

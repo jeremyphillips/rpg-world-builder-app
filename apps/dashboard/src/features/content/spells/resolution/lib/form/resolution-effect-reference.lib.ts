@@ -14,7 +14,7 @@ import {
 import {
   normalizeRollFormValue,
   type RollFormShape,
-} from '../../../../lib/forms/mechanics/roll-form-values'
+} from '../../../../lib/forms/mechanics/effects/roll-form-values'
 import type { ResolutionEffectFormItem } from './resolution-form-schema'
 import {
   formatResolutionEffectCompletenessMessage,

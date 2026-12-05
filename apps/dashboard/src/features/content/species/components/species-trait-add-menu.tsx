@@ -1,7 +1,5 @@
 import { SENSE_SET_ID } from '@rpg/contracts'
-import type { MasterDetailAcquisition } from '../../components/master-detail/master-detail-list-panel'
-import { masterDetailItemFieldNoun } from '../../lib/master-detail/master-detail-constants'
-import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../lib/species-trait-form-labels'
+import type { AcquisitionMenuDescriptor } from '../../lib/acquisition'
 
 import { buildLabelDescriptionActiveVocabulary, useVocabularySet } from '@/features/vocabulary'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
@@ -13,7 +11,7 @@ import {
 } from '../../lib/creature-traits/creature-trait-add-menu'
 import {
   SPECIES_TRAIT_ACQUISITION_GROUPS,
-  speciesTraitAcquisitionDropdownItems,
+  speciesTraitAcquisitionOptions,
   type SpeciesTraitAcquisitionChoice,
 } from '../lib/species-trait-acquisition'
 
@@ -27,7 +25,7 @@ export function useSpeciesTraitAcquisition({
   formCtx: ContentFormCtx
   traits: readonly TraitRowForm[]
   onAcquire: (choice: SpeciesTraitAcquisitionChoice) => void
-}): MasterDetailAcquisition {
+}): AcquisitionMenuDescriptor & { onSelectItem: (id: string) => void } {
   const senseSetQuery = useVocabularySet(formCtx.campaignId, SENSE_SET_ID)
   const senseVocabulary = senseSetQuery.data
     ? buildLabelDescriptionActiveVocabulary(senseSetQuery.data)
@@ -38,8 +36,8 @@ export function useSpeciesTraitAcquisition({
       ? 'error'
       : 'ready'
 
-  const items = formCtx.rulesetId
-    ? speciesTraitAcquisitionDropdownItems({
+  const options = formCtx.rulesetId
+    ? speciesTraitAcquisitionOptions({
         rulesetId: formCtx.rulesetId,
         traits,
         senseVocabulary,
@@ -49,10 +47,8 @@ export function useSpeciesTraitAcquisition({
 
   return {
     label,
-    supportingWrap: true,
-    searchNoun: masterDetailItemFieldNoun(TRAIT_MASTER_DETAIL_ITEM_NOUN),
     groups: [...SPECIES_TRAIT_ACQUISITION_GROUPS],
-    items,
+    options,
     onSelectItem: (id: string) => {
       if (id === CREATURE_TRAIT_CUSTOM_ITEM_ID) {
         onAcquire({ type: 'custom' })

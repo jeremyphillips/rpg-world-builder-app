@@ -14,7 +14,7 @@ import type { CharacterBuilderDraft } from '../../draft/draft'
 import { getChoiceSetStepId } from '../../steps'
 import type { Ability } from '../../../../vocab/ability'
 import { isClassProgressionApplicable } from '../../progression/character-level-policy'
-import { buildSelectionSourceLabelCatalogIndex } from '../../../character/format-selection-source-label'
+import { buildSelectionSourceLabelCatalogIndex } from '../../../character/sheet/format-selection-source-label'
 import {
   formatCompactProficiencySourceLabel,
   formatGrantCardProficiencySourceLabel,
@@ -33,7 +33,7 @@ import type {
   BuilderChoiceGrantedRow,
   BuilderChoiceSelectedRow,
   BuilderChoiceSectionModel,
-} from '../../builder-choice-section-model'
+} from '../../choice-presentation/builder-choice-section-model'
 import {
   resolveProficiencyChoiceSetPresentation,
   sortProficiencyChoiceSets,

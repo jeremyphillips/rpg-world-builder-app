@@ -1198,7 +1198,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Suffix stripped from category labels in overview tables (e.g. \"Origin Feat\" → \"Origin\"). */",
+      "value": "/** Suffix stripped from category labels in overview tables (e.g. \"Origin Feat\" \u2192 \"Origin\"). */",
       "variantForms": ["label"]
     },
     {
@@ -1216,7 +1216,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** Category label for feat overview tables — omits the trailing \" Feat\" suffix. */",
+      "value": "/** Category label for feat overview tables \u2014 omits the trailing \" Feat\" suffix. */",
       "variantForms": ["label", "singular"]
     },
     {
@@ -3143,7 +3143,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/** System feat slugs for a ruleset — used by the homebrew slug guard. */",
+      "value": "/** System feat slugs for a ruleset \u2014 used by the homebrew slug guard. */",
       "variantForms": ["singular"]
     },
     {
@@ -3413,7 +3413,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Feat — prose-first catalog content. Benefit prose lives in `description` for",
+      "value": "// Feat \u2014 prose-first catalog content. Benefit prose lives in `description` for",
       "variantForms": ["label"]
     },
     {
@@ -3684,7 +3684,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// RequirementExpression — composable AND/OR eligibility trees shared by feats,",
+      "value": "// RequirementExpression \u2014 composable AND/OR eligibility trees shared by feats,",
       "variantForms": ["plural"]
     },
     {
@@ -3868,7 +3868,7 @@
       "variantForms": []
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/equipment/resolve-starting-equipment-choice-sets.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/equipment/starting/resolve-starting-equipment-choice-sets.ts",
       "line": 65,
       "column": 33,
       "context": "canonical_usage",
@@ -3913,7 +3913,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/resolve-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/__tests__/resolve-choices.test.ts",
       "line": 96,
       "column": 6,
       "context": "test_expectation",
@@ -3922,7 +3922,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/resolve-choices.test.ts",
+      "path": "packages/contracts/src/rpg/runtime/character-builder/resolvers/registry/__tests__/resolve-choices.test.ts",
       "line": 139,
       "column": 19,
       "context": "test_expectation",
@@ -4152,7 +4152,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Feat categories — closed SRD 5.2.1 set (v1). Homebrew-only categories may",
+      "value": "// Feat categories \u2014 closed SRD 5.2.1 set (v1). Homebrew-only categories may",
       "variantForms": ["label"]
     },
     {
@@ -4333,7 +4333,7 @@
       "column": 1,
       "context": "comment",
       "disposition": "unknown",
-      "value": "// Parts of a Feat — SRD rules prose for contextual help (tooltips, authoring).",
+      "value": "// Parts of a Feat \u2014 SRD rules prose for contextual help (tooltips, authoring).",
       "variantForms": ["label"]
     },
     {
@@ -4397,7 +4397,7 @@
       "column": 7,
       "context": "sentence",
       "disposition": "contextual",
-      "value": "A feat can be taken only once unless its description states otherwise in a “Repeatable” subsection.",
+      "value": "A feat can be taken only once unless its description states otherwise in a \u201cRepeatable\u201d subsection.",
       "variantForms": ["singular"]
     },
     {

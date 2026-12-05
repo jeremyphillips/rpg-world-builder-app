@@ -1,4 +1,4 @@
-import type { Equipment } from '../equipment'
+import type { Equipment } from './body'
 
 /**
  * Returns true when multiple units of the same equipment record may share one

@@ -27,8 +27,8 @@ import {
   readResolutionEffects,
   readSavingThrowOutcomes,
 } from '../../monsters/lib/actions/save/monster-action-save-outcomes'
-import type { MonsterFormValues } from '../../monsters/lib/monster-form-values'
-import { monsterFormTestValues } from '../../monsters/lib/monster-form-test-values'
+import type { MonsterFormValues } from '../../monsters/lib/form/monster-form-values'
+import { monsterFormTestValues } from '../../monsters/lib/form/__tests__/fixtures/monster-form-test-values'
 beforeAll(() => {
   registerSaveMechanicalDescriptors()
   if (!HTMLElement.prototype.hasPointerCapture) {

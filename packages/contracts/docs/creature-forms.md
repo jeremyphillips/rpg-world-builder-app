@@ -1,7 +1,7 @@
 # Creature forms
 
 Forms live on the monster body as `forms`. The shared value object is
-`content/creature/forms.ts`; the monster host is `content/monster/forms.ts`.
+`content/creature/forms.ts`; the monster host is `content/monster/forms/forms.ts`.
 
 `profileFormId` is a stable identity independent of designation. `trueForm` designates
 either the creature profile or one row in `definedForms`. The profile and designated
@@ -31,7 +31,7 @@ Defined forms may override `movement` (atomic speeds and hover), `canSpeak: fals
 sizes. `analyzeCreatureFormDifferences` and `resolveCreatureFormStatistics` in
 `runtime/creature` drive qualified Speed and Languages rows (`stat-rows`) or Shape-Shift
 parentheticals and speech sentences (`transformation-description`). `forms.differencesPresentation`
-defaults to `stat-rows`; `resolveFormDifferencesPresentation` keeps differences visible when
+defaults to `stat-rows`; `formatFormDifferencesPresentation` keeps differences visible when
 Shape-Shift is absent. Hit points continue reading base `sizes` (`resolveMonsterHitPoints`).
 `formatMonsterFormQualifier` prints those names in the stored order of `onlyInFormIds` (canonical order follows `definedForms`, then the profile id when the profile is the true form),
 for example “Bite (Bear or Bear-humanoid hybrid Form Only)”. It composes with limited-use

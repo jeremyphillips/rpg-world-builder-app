@@ -4,7 +4,7 @@ import { DEFAULT_CONTENT_CAMPAIGN_ACCESS } from '@rpg/contracts'
 import {
   buildMasterDetailAvailabilityPresentation,
   type MasterDetailAvailabilityPresentation,
-} from '../../../lib/master-detail/master-detail-availability.types'
+} from '../../../lib/master-detail/collection-availability/master-detail-availability.types'
 import type { SubclassListItem } from './subclass-editor-state'
 
 export function resolveSubclassAvailability(

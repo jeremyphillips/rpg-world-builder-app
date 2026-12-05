@@ -11,8 +11,8 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import {
   MONSTER_LIMIT_RECHARGES_ON_LABEL,
   monsterLimitRechargesOnHint,
-} from '../../../../lib/monster-form-labels'
-import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/monster-form-write-options'
+} from '../../../../lib/actions/detail-fields/monster-action-mechanic-labels'
+import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/form/monster-form-write-options'
 import {
   completeRecharge,
   MONSTER_RECHARGE_SEED,

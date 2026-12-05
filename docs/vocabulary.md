@@ -437,7 +437,7 @@ the deferred usage-budget regression-gate TODO also live there.
 ### Compact display pattern
 
 Equipment picker rows use a contracts-side segment assembler in
-[`equipment-compact-display.ts`](../packages/contracts/src/rpg/content/lib/equipment-compact-display.ts):
+[`equipment-compact-display.ts`](../packages/contracts/src/rpg/content/equipment/equipment-compact-display.ts):
 
 1. **Field formatters** — each `CompactFieldId` maps catalog data to one display segment via vocab label helpers.
 2. **Layout registry** — per `EquipmentKind`, a priority-ordered `fields` list with optional `{ firstAvailable: [...] }` fallback slots.

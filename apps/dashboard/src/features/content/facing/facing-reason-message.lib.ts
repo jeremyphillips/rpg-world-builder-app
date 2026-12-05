@@ -8,16 +8,17 @@ import {
   CLASS_SPELLCASTING_RULES_INCOMPLETE_GUIDANCE,
   CLASS_SPELLCASTING_RULES_PROGRESSION_UNAVAILABLE,
 } from '../classes/lib/class-spellcasting-feature-rules.lib'
+import { MONSTER_CHALLENGE_HEADING } from '../monsters/lib/statistics/monster-statistics-form-labels'
 import {
-  MONSTER_CHALLENGE_HEADING,
   MONSTER_ACTION_DAMAGE_FIELD_LABEL,
   MONSTER_ATTACK_BONUS_LABEL,
+} from '../monsters/lib/actions/detail-fields/monster-action-mechanic-labels'
+import {
   MONSTER_EQUIPMENT_CATALOG_ERROR,
   MONSTER_LOADING_EQUIPMENT,
   MONSTER_LOADING_SPELLS,
   MONSTER_SPELL_CATALOG_ERROR,
-} from '../monsters/lib/monster-form-labels'
-
+} from '../monsters/lib/form/monster-form-shell-labels'
 export const MISSING_RULES_TEXT_MESSAGE = 'Add rules text to preview player-facing copy.' as const
 export const MISSING_KIND_MESSAGE = 'Choose a feature kind to preview rules text.' as const
 export const INCOMPLETE_TRAIT_MESSAGE =

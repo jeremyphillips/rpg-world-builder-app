@@ -7,7 +7,7 @@ import type { CharacterBuildContext } from '../context'
 import {
   createNpcRequestInputSchema,
   type CreateNpcRequestInput,
-} from '../../character/create-npc-input'
+} from '../../character/input/create-npc-input'
 import type { CharacterBuilderDraft } from '../draft/draft'
 import type { CharacterBuildEngineOptions } from '../engine-options'
 

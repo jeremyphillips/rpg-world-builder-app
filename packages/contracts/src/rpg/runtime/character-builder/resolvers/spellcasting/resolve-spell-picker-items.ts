@@ -12,7 +12,7 @@ import { resolveClassSpellcastingActivationLevel } from '../../../../content/cla
 import {
   resolveClassSpellcasting,
   resolveMaxSelectableSpellLevelFromClass,
-} from '../../../creature/resolve-class-spellcasting'
+} from '../../../class-spellcasting/resolve-class-spellcasting'
 import { resolveRecommendedSpellIdsForChoiceSet } from './resolve-spell-recommendations'
 import {
   NEUTRAL_OPTION_RECOMMENDATION,

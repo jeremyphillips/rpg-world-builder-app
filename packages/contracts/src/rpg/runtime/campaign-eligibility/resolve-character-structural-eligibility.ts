@@ -1,4 +1,4 @@
-import { createCharacterInputSchema } from '../character/create-input'
+import { createCharacterInputSchema } from '../character/input/create-input'
 import type { CharacterEligibilitySubject } from './character-eligibility-subject'
 import type { CharacterCampaignBlockingIssue } from '../../campaign/character/eligibility-contracts'
 

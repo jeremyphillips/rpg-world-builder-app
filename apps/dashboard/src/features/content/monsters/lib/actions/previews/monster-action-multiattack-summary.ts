@@ -17,20 +17,22 @@ type MultiattackActionShape = Extract<MonsterAction, { kind: 'multiattack' }>
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import {
-  formatMonsterActionMultiattackPreviewConfigureHint,
   MONSTER_EQUIPMENT_CATALOG_ERROR,
   MONSTER_LOADING_EQUIPMENT,
+} from '../../form/monster-form-shell-labels'
+import {
   MONSTER_MULTIATTACK_REPLACEMENT_LABEL,
   MONSTER_MULTIATTACK_STEPS_LABEL,
-} from '../../monster-form-labels'
-import type { MonsterFormValues } from '../../monster-form-values'
-import { normalizeMonsterDraftForPreview } from '../../normalize-monster-form-values'
+} from '../multiattack/monster-multiattack-form-labels'
+import { formatMonsterActionMultiattackPreviewConfigureHint } from './monster-action-preview-labels'
+import type { MonsterFormValues } from '../../form/monster-form-values'
+import { normalizeMonsterDraftForPreview } from '../../form/normalize-monster-form-values'
 import { findMonsterFormActionDraft } from './monster-action-draft-lookup'
 import {
   monsterArmorClassRules,
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../../monster-form-derivation'
+} from '../../form/monster-form-derivation'
 
 function isMultiattackDraft(
   action: MonsterActionDraft,

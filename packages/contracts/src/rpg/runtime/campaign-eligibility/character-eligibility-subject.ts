@@ -1,6 +1,6 @@
-import type { CreateCharacterInput } from '../character/create-input'
+import type { CreateCharacterInput } from '../character/input/create-input'
 import { createDefaultCharacterVitalState } from '../character/sheet/character-vital'
-import type { Character, PcCharacter } from '../character/sheet'
+import type { Character, PcCharacter } from '../character/sheet/sheet'
 
 /**
  * Narrow projection consumed by campaign eligibility resolvers. Avoids inventing

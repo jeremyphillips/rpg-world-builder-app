@@ -1,4 +1,4 @@
-import { getContentTypeSentenceForm } from '../../../content/lib/content-type-terms'
+import { getContentTypeSentenceForm } from '../../../primitives/content/content-type-terms'
 
 import type { RecommendationSourceKind } from './recommendation-source-ref'
 

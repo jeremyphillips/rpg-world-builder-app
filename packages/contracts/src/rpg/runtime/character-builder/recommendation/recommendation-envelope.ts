@@ -1,7 +1,7 @@
 import type {
   EquipmentRecommendationReason,
   EquipmentRecommendationSpecificity,
-} from '../../../content/equipment-recommendation'
+} from '../../../content/classes/character-creation/equipment-recommendation'
 import type { UnmetAbilityScoreRequirement } from '../../../content/lib/ability-score-requirements'
 import type { CharacterSelectionSource } from '../../character/sheet/selection-sources'
 

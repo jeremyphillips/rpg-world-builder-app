@@ -1,6 +1,6 @@
 import type { CharacterProficiencies } from '../../../character/sheet/proficiencies'
-import type { SkillProficiencyCompactSummary } from '../../../../content/lib/skill-proficiency-compact-display'
-import { buildSkillProficiencyCompactSummary } from '../../../../content/lib/skill-proficiency-compact-display'
+import type { SkillProficiencyCompactSummary } from '../../../../content/skill-proficiency/skill-proficiency-compact-display'
+import { buildSkillProficiencyCompactSummary } from '../../../../content/skill-proficiency/skill-proficiency-compact-display'
 import type { ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../../context'
 import { indexCharacterBuildCatalog } from '../../context'
@@ -11,11 +11,11 @@ import {
   type PickerItemStateBase,
 } from '../picker/picker-item-state'
 import { resolveAvailableChoices } from '../registry/resolve-choices'
-import { formatStandardSelectionSourceLabel } from '../../../character/format-selection-source-label'
+import { formatStandardSelectionSourceLabel } from '../../../character/sheet/format-selection-source-label'
 import type { Ability } from '../../../../vocab/ability'
 import { deriveRecommendedLanguageIds } from './derive-recommended-language-ids'
 import { deriveStrongestAbilities } from './derive-strongest-abilities'
-import { listOwnedEquipmentIds } from '../equipment/project-equipment-option-facts'
+import { listOwnedEquipmentIds } from '../../equipment/inventory/list-owned-equipment-ids'
 import { isWeaponEquipment } from '../../../../content/equipment'
 import {
   MATCHES_EQUIPPED_WEAPON_RECOMMENDATION_REASON,
@@ -30,7 +30,7 @@ import {
   resolveWeaponCrossRecommendation,
   weaponReferenceMatchesEquipment,
   type WeaponInventoryEntry,
-} from '../../../creature/weapon-cross-recommendation'
+} from '../../../creature/proficiency/weapon-cross-recommendation'
 
 export type ProficiencyPickerItemState = PickerItemStateBase & {
   isAlreadySelected: boolean

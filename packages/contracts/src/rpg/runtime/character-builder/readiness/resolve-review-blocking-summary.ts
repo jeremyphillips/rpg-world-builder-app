@@ -2,17 +2,17 @@ import { ABILITY_IDS } from '../../../vocab/ability'
 import {
   getContentTypeCapitalizedSentenceLabel,
   getContentTypeTerm,
-} from '../../../content/lib/content-type-terms'
+} from '../../../primitives/content/content-type-terms'
 import type { ChoiceSet } from '../choice-set'
 import type { CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
 import type { CharacterBuilderStepId } from '../../../character-builder/step-ids'
 import { getBuilderStepLabel } from '../steps'
-import type { EquipmentPickerFocusRequest } from '../resolvers/equipment/equipment-picker-focus'
+import type { EquipmentPickerFocusRequest } from '../equipment/picker/equipment-picker-focus'
 import {
   isMagicItemGrantIncompleteIssueCode,
   resolveMagicItemGrantReviewProgress,
-} from '../resolvers/equipment/resolve-equipment-magic-item-grant-step-issues'
+} from '../equipment/step/resolve-equipment-magic-item-grant-step-issues'
 import { resolveUnresolvedChoiceSetSummaries } from './resolve-unresolved-choice-set-summaries'
 import { validateCharacterBuild } from '../validate/validate-character-build'
 import type { CharacterBuildValidationIssue } from '../validate/types'

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
-import type { CharacterBuildAdvisory, CharacterKind } from '@rpg/contracts'
+import type { CharacterKind } from '@rpg/contracts'
+import type { CharacterBuildAdvisory } from '@rpg/contracts/rpg/character-builder'
 
 import { CharacterBuildAdvisoryConfirmDialog } from '../components/build-advisories/character-build-advisory-confirm-dialog'
 

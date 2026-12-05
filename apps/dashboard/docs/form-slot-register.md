@@ -59,7 +59,7 @@ See the [mounted array regression](../../../packages/ui/src/form/containers/arra
 | File                                                                     | Literals |
 | ------------------------------------------------------------------------ | -------: |
 | `spells/resolution/lib/form/resolution-form-slots.ts`                    |        9 |
-| `monsters/lib/monster-form-fields.tsx`                                   |        7 |
+| `monsters/lib/form/monster-form-fields.tsx`                              |        7 |
 | `monsters/lib/actions/detail-fields/section-composers.tsx`               |        6 |
 | `monsters/lib/creature-details/monster-creature-details-form-fields.tsx` |        5 |
 | `monsters/lib/actions/multiattack/monster-multiattack-form-fields.tsx`   |        6 |
@@ -297,9 +297,9 @@ That layout is in place. The identity inventory in this register does not
 move with those files. The file map is the
 [creature form-slot plan](../../../.cursor/plans/creature_form_slot_architecture_f1b1d1f5.plan.md).
 
-Co-located stories and component tests move with the module
-(`attack-preview.slot.stories.tsx` beside `attack-preview.slot.tsx`). Dashboard
-modules do not use a `.client` suffix or `'use client'`.
+Stories and component tests move with the module under nested `__stories__/` /
+`__tests__/` by default ([verification-artifacts.md](../../../docs/verification-artifacts.md)).
+Dashboard modules do not use a `.client` suffix or `'use client'`.
 
 ## Ownership
 

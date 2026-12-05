@@ -1,8 +1,8 @@
 import { SPELL_ATOMIC_EFFECT_KINDS, type SpellAtomicEffectKind } from '@rpg/contracts'
 import type { FieldConfig, FieldVisibility, FormItem } from '@rpg/ui/form'
 
-import { damageFieldGroup } from '../../../lib/forms/mechanics/damage-field-group'
-import { rollValueFieldConfigs } from '../../../lib/forms/mechanics/roll-value-fields'
+import { damageFieldGroup } from '../../../lib/forms/mechanics/effects/damage-field-group'
+import { rollValueFieldConfigs } from '../../../lib/forms/mechanics/effects/roll-value-fields'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 
 const rollOnlyKinds = ['healing', 'temporary-hit-points'] as const

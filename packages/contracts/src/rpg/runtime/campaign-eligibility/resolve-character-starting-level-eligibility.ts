@@ -1,4 +1,4 @@
-import { getCharacterTotalLevel } from '../character/sheet'
+import { getCharacterTotalLevel } from '../character/sheet/sheet'
 import type { CharacterEligibilitySubject } from './character-eligibility-subject'
 import type { CharacterCampaignBlockingIssue } from '../../campaign/character/eligibility-contracts'
 

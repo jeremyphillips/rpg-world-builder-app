@@ -22,7 +22,7 @@ import {
 } from '../organization-form-projection'
 import { speciesFormDef } from '../../../species/lib/species-form-def'
 import { speciesDraftFormSchema, speciesFormSchema } from '../../../species/lib/species-form-fields'
-import { contentFormRegistry } from './content-form-test-registry'
+import { contentFormRegistry } from '../validation/content-form-test-registry'
 
 const sampleMedia = contentMediaSchema.parse({
   revision: 1,

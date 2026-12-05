@@ -1,5 +1,5 @@
 import type { Ability } from '../../../vocab/ability'
-import type { ResolvedSpellCastingSource } from '../../monster/spell-casting-source'
+import type { ResolvedSpellCastingSource } from '../../monster/spellcasting/spell-casting-source'
 import type { AbilityReference } from './ability-reference-schema'
 
 export type SpellcastingProfileIndex = ReadonlyMap<string, ResolvedSpellCastingSource>

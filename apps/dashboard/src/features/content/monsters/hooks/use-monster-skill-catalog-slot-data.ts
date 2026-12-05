@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { deriveMonsterFormDraft } from '../lib/monster-form-derivation'
-import type { MonsterFormValues } from '../lib/monster-form-values'
+import { deriveMonsterFormDraft } from '../lib/form/monster-form-derivation'
+import type { MonsterFormValues } from '../lib/form/monster-form-values'
 
 export function useMonsterSkillCatalogSlotData(
   ctx: ContentFormCtx,

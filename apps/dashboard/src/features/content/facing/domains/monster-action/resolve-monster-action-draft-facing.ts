@@ -13,13 +13,13 @@ import {
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import type { MonsterActionSection } from '../../../monsters/lib/actions/references/monster-action-equipment-references'
-import { monsterFormSectionRows } from '../../../monsters/lib/actions/monster-action-section-access'
+import { monsterFormSectionRows } from '../../../monsters/lib/actions/sections/monster-action-section-access'
 import {
   monsterEquipmentCatalog,
   monsterMagicPropertyProvider,
-} from '../../../monsters/lib/monster-form-derivation'
+} from '../../../monsters/lib/form/monster-form-derivation'
 import { resolveActionStatBlockRulesFacingForForm } from '../../../monsters/lib/presentation/resolve-action-stat-block-rules-facing-for-form'
-import type { MonsterFormValues } from '../../../monsters/lib/monster-form-values'
+import type { MonsterFormValues } from '../../../monsters/lib/form/monster-form-values'
 
 function attackLineDocument(line: string): StatBlockProseDocument {
   const paragraph: StatBlockProse = [{ kind: 'text', value: line }]

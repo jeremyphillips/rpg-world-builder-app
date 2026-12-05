@@ -34,7 +34,7 @@ import {
   type CharacterClass,
   type ProgressionTableColumn,
 } from '@rpg/contracts'
-import { loadSeedEquipment } from '../equipment'
+import { loadSeedEquipment } from './body'
 import { resolveIndexedCampaignSpellcastingProgressionConfig } from '../spellcasting-progressions'
 
 const RULESET = 'srd-cc-5.2.1'

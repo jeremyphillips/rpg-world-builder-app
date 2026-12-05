@@ -2,9 +2,9 @@ import { z } from 'zod'
 import { addCustomRefinementIssue } from '../../../../lib/add-custom-refinement-issue'
 
 import { absoluteLevelSchema } from '../../../primitives/level'
-import { characterValidationMessages } from '../character-messages'
+import { characterValidationMessages } from './character-messages'
 import { characterAbilityScoreSchema } from '../../../vocab/ability'
-import { creatureRuntimeHitPointsSchema } from '../../../content/creature'
+import { creatureRuntimeHitPointsSchema } from './creature-runtime-hit-points'
 
 // ---------------------------------------------------------------------------
 // Core identity and progression
@@ -15,7 +15,7 @@ export {
   CHARACTER_TYPE_IDS,
   type CharacterType,
   characterTypeSchema,
-} from '../pc-npc-identity'
+} from '../../../vocab/character-type'
 
 export const characterClassEntrySchema = z.object({
   /** Opaque class content id. */
