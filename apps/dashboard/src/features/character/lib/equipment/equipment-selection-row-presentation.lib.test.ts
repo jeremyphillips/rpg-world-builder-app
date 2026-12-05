@@ -40,7 +40,10 @@ describe('Wizard gold-path picker rows (STR 8)', () => {
   it.each<[BuilderPathPickerSlug, string]>([
     ['wand', '[Cannot afford] · Matches focus requirement'],
     ['component-pouch', 'Recommended by class'],
-    ['spellbook', '[Cannot afford] · Required by class · Included in package option'],
+    [
+      'spellbook',
+      '[Cannot afford] · Required by class · Matches focus requirement · Included in package option',
+    ],
     ['greataxe', '[Cannot afford] · [Not proficient]'],
     ['greatsword', '[Not proficient]'],
     ['dagger', 'Included in package option'],
