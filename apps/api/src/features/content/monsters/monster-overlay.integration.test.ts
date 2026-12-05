@@ -133,7 +133,7 @@ describe('monster system overlay', () => {
 
     const seed = monsterBody(swarm as unknown as Record<string, unknown>)
     const editedTraits = (seed.traits as Array<Record<string, unknown>>).map((trait) =>
-      trait.id === 'swarm' && trait.preset === 'swarm' ? { ...trait, noun: 'beetle' } : trait,
+      trait.definitionId === 'swarm' ? { ...trait, noun: 'beetle' } : trait,
     )
     const draft = { ...seed, traits: editedTraits }
     await updateContentEntity(

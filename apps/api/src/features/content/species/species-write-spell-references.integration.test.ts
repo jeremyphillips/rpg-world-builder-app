@@ -27,10 +27,10 @@ describe('species write spell references', () => {
           if (index !== 0 || option.kind !== 'custom') return option
           return {
             ...option,
-            grantGroups: option.grantGroups?.map((group) => ({
+            grantGroups: option.grantGroups?.map((group, groupIndex) => ({
               ...group,
-              grants: group.grants?.map((grant) =>
-                grant.kind === 'spells'
+              grants: group.grants?.map((grant, grantIndex) =>
+                index === 0 && groupIndex === 0 && grantIndex === 0 && grant.kind === 'spells'
                   ? { ...grant, spellIds: ['srd-cc-5.2.1:bogus-spell-reference'] }
                   : grant,
               ),
