@@ -13,7 +13,6 @@ import type {
 } from '@rpg/contracts'
 import {
   createGrantRowId,
-  featChoiceGrantSchema,
   flattenGrantGroups,
   grantRowIdSchema,
   normalizeGrantGroups,
@@ -24,6 +23,7 @@ import {
   limitedUseFromForm,
 } from '../mechanics/effects/limited-use/limited-use-form.lib'
 import {
+  readFeatChoiceFromDraft,
   type GrantRowForm,
   type GrantRowType,
   GRANT_DEFAULT_UNLOCK_LEVEL,
@@ -345,16 +345,6 @@ function movementToGrant(row: GrantRowForm): GrantWithoutRowId | undefined {
 function languagesToGrant(row: GrantRowForm): GrantWithoutRowId | undefined {
   if (!row.language) return undefined
   return { kind: 'languages', languageIds: [row.language] }
-}
-
-/** Reads the shared category and count from an incomplete grant row. */
-export function readFeatChoiceFromDraft(category: unknown, choose: unknown) {
-  const count = typeof choose === 'string' && choose.trim() !== '' ? Number(choose) : choose
-  const parsed = featChoiceGrantSchema.safeParse({
-    category,
-    choose: count === '' ? undefined : count,
-  })
-  return parsed.success ? parsed.data : undefined
 }
 
 function featChoiceToGrant(row: GrantRowForm): GrantWithoutRowId | undefined {

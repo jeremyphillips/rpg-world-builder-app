@@ -76,7 +76,9 @@ describe('SpeciesHeritageTab fiendish legacy spell references', () => {
     )
     expect(abyssal).toBeDefined()
     if (!abyssal) throw new Error('expected abyssal heritage option')
-    const spellGrant = abyssal.grants?.find((grant) => grant.grantType === 'spells')
+    const spellGrant = abyssal.grantGroups
+      .flatMap((group) => group.grants)
+      .find((grant) => grant.kind === 'spells')
     expect(spellGrant).toBeDefined()
     if (!spellGrant || !spellGrant.spellIds?.length) throw new Error('expected spell grant')
     spellGrant.spellIds[0] = 'srd-cc-5.2.1:bogus-spell'
@@ -103,7 +105,15 @@ describe('SpeciesHeritageTab fiendish legacy spell references', () => {
     )
 
     expect(
-      screen.getAllByText(SPELL_REFERENCE_DISPLAY_MESSAGES.unknownSpell).length,
-    ).toBeGreaterThan(0)
+      screen
+        .getAllByRole('group', {
+          name: new RegExp(SPELL_REFERENCE_DISPLAY_MESSAGES.unknownSpell, 'i'),
+        })
+        .some(
+          (row) =>
+            row.getAttribute('data-array-item-prefix') ===
+            'heritage.options.0.grantGroups.0.grants.1',
+        ),
+    ).toBe(true)
   })
 })

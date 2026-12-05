@@ -340,6 +340,29 @@ export async function runValidateBeforeWrite<T extends StoredEntity>(
   config: ContentWriteConfig<T>,
   ctx: ContentWriteContext,
 ): Promise<void> {
+  if (ctx.effectiveBody) {
+    const existing = ctx.existing as Record<string, unknown> | undefined
+    const existingBody = existing && contentEntityBody(existing)
+    const envelope =
+      existing && existingBody
+        ? Object.fromEntries(
+            Object.entries(existing).filter(([key]) => !Object.hasOwn(existingBody, key)),
+          )
+        : undefined
+    const schema = existing
+      ? resolveStoredSchema(config, ctx.validationIntent)
+      : ctx.validationIntent === 'publish'
+        ? config.bodySchema
+        : undefined
+    const status = ctx.validationIntent === 'publish' ? 'published' : 'draft'
+    const candidate = envelope ? { ...envelope, ...ctx.effectiveBody, status } : ctx.effectiveBody
+    const parsed = schema?.safeParse(candidate)
+    if (parsed && !parsed.success) {
+      throw new HttpError(400, 'validation_error', 'Content is incomplete or invalid.', {
+        issues: toApiValidationIssues(parsed.error.issues),
+      })
+    }
+  }
   await config.validateBeforeWrite?.(ctx)
 }
 
@@ -374,7 +397,7 @@ async function updateHomebrewRecord<T extends StoredEntity>(
   campaignId: string,
   _rulesetId: Parameters<ContentWriteConfig<T>['readConfig']['loadHomebrew']>[1],
   entityId: string,
-  _existing: T,
+  existing: T,
   update: Record<string, unknown>,
   session?: ClientSession,
 ): Promise<T> {
@@ -398,13 +421,17 @@ async function updateHomebrewRecord<T extends StoredEntity>(
   if (Object.keys(unset).length > 0) mongoUpdate.$unset = unset
 
   const updated = await config.homebrewModel
-    .findOneAndUpdate({ _id: entityId, campaignId }, mongoUpdate, {
+    .findOneAndUpdate({ _id: entityId, campaignId, status: existing.status }, mongoUpdate, {
       returnDocument: 'after',
       session,
     })
     .lean<HomebrewDoc>()
   if (!updated) {
-    throw new HttpError(404, 'not_found', 'Homebrew record not found.')
+    throw new HttpError(
+      409,
+      'stale_revision',
+      'Content changed during the update. Reload and try again.',
+    )
   }
 
   const entity = config.toHomebrewEntity(updated)

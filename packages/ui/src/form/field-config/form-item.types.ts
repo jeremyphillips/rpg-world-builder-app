@@ -410,6 +410,8 @@ export interface ArrayItemConfig {
   resolveFields?: ArrayResolveFieldsFn
   /** Static variant topology for registry compilation when rows are empty or incomplete. */
   rowVariantTopology?: ArrayRowVariantTopology
+  /** Render the same row-specific fields used to route validation and bindings. */
+  renderRowVariantFields?: boolean
   variant?: ArrayItemVariant
   /** @default raised */
   surface?: SurfaceConfig

@@ -1,5 +1,6 @@
 import request, { type Agent } from 'supertest'
 
+import { getMonsterBySlug } from '@rpg/catalog/monsters'
 import { loadSeedFeats } from '@rpg/catalog/feats'
 import { loadSeedClasses, loadSeedSubclasses } from '@rpg/catalog/classes'
 import { ClassPatchModel } from './classes/class-patch.model'
@@ -18,6 +19,7 @@ import {
   CONTENT_PLAY_ACTOR_CHARACTER_ID_QUERY,
   CONTENT_PLAY_ACTOR_KIND_QUERY,
   ELDRITCH_BLAST_RESOLUTION,
+  createGrantRowId,
 } from '@rpg/contracts'
 
 import { CSRF_HEADER } from '../../lib/cookies'
@@ -305,6 +307,141 @@ describe('content draft write routes', () => {
       expect(entity.id).toBeTruthy()
     },
   )
+
+  it('retains distinct species trait and heritage grants through a name-only edit', async () => {
+    const { agent, csrfToken } = await registerAndLogin()
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const route = `/api/campaigns/${campaignId}/content/species`
+    const fixed = [
+      { grants: [{ id: createGrantRowId(), kind: 'languages', languageIds: ['common'] }] },
+    ]
+    const pool = [
+      {
+        unlock: { level: 3 },
+        grants: [
+          { id: createGrantRowId(), kind: 'languageChoice', choose: 1, categories: ['standard'] },
+        ],
+      },
+    ]
+    const created = await agent
+      .post(route)
+      .set(CSRF_HEADER, csrfToken)
+      .send({
+        name: 'Grant species',
+        creatureType: 'humanoid',
+        sizes: ['medium'],
+        movement: { walk: 30 },
+        traits: [{ kind: 'grant', id: 'fixed', grantGroups: fixed }],
+        heritage: {
+          id: 'legacy',
+          name: 'Legacy',
+          options: [
+            {
+              kind: 'custom',
+              id: 'option',
+              name: 'Custom legacy',
+              grantGroups: pool,
+            },
+          ],
+        },
+      })
+      .expect(201)
+    const id = created.body.species.id as string
+    await agent
+      .patch(`${route}/${id}`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ name: 'Renamed grant species' })
+      .expect(200)
+    const listing = await agent.get(route).expect(200)
+    const read = listing.body.species.find((record: { id: string }) => record.id === id)
+    expect(read?.traits).toMatchObject([{ kind: 'grant', grantGroups: fixed }])
+    expect(read?.heritage.options).toMatchObject([{ kind: 'custom', grantGroups: pool }])
+  })
+
+  it('round-trips a species Save from draft through publication using the HTTP routes', async () => {
+    const { agent, csrfToken } = await registerAndLogin()
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const speciesPath = `/api/campaigns/${campaignId}/content/species`
+    const row = { id: 'save-row', kind: 'save' }
+    const created = await agent
+      .post(speciesPath)
+      .set(CSRF_HEADER, csrfToken)
+      .send({
+        name: 'Draft Save Species',
+        status: 'draft',
+        creatureType: 'humanoid',
+        sizes: ['medium'],
+        movement: { walk: 30 },
+        traits: [row],
+      })
+      .expect(201)
+    expect(created.body.species.traits).toEqual([row])
+    const editPath = `${speciesPath}/${created.body.species.id}`
+    const partial = {
+      ...row,
+      name: 'Warning Roar',
+      resolution: { method: { kind: 'saving-throw', ability: 'wis' } },
+    }
+    const updated = await agent
+      .patch(editPath)
+      .set(CSRF_HEADER, csrfToken)
+      .send({
+        traits: [partial],
+      })
+      .expect(200)
+    expect(updated.body.species.traits).toMatchObject([partial])
+
+    const blocked = await agent.post(`${editPath}/publish`).set(CSRF_HEADER, csrfToken).expect(400)
+    expect(blocked.body.error.code).toBe('validation_error')
+    const drafted = await agent.get(speciesPath).expect(200)
+    expect(
+      drafted.body.species.find(
+        (species: { id: string }) => species.id === created.body.species.id,
+      ),
+    ).toMatchObject({ status: 'draft', traits: [partial] })
+
+    const breath = getMonsterBySlug('srd-cc-5.2.1', 'hell-hound').actions.find(
+      (action) => action.kind === 'save',
+    )
+    if (!breath) throw new Error('Expected a Hell Hound saving throw')
+    const complete = {
+      ...partial,
+      resolution: {
+        ...breath.resolution,
+        method: { kind: 'saving-throw', ability: 'wis', dcSource: { kind: 'fixed', dc: 12 } },
+      },
+    }
+    await agent
+      .patch(editPath)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ traits: [complete] })
+      .expect(200)
+    const published = await agent
+      .post(`${editPath}/publish`)
+      .set(CSRF_HEADER, csrfToken)
+      .expect(200)
+    expect(published.body.species).toMatchObject({ status: 'published', traits: [complete] })
+
+    const invalidHeritage = { id: 'legacy', name: 'Legacy', options: [complete] }
+    const rejected = await agent
+      .patch(editPath)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ heritage: invalidHeritage })
+      .expect(400)
+    expect(rejected.body.error.details.issues).toEqual(
+      expect.arrayContaining([expect.objectContaining({ path: 'heritage.options.0.kind' })]),
+    )
+    const reread = await agent.get(speciesPath).expect(200)
+    const species = reread.body.species.find(
+      (record: { id: string }) => record.id === created.body.species.id,
+    )
+    expect(species).toMatchObject({
+      updatedAt: published.body.species.updatedAt,
+      status: 'published',
+      traits: [complete],
+    })
+    expect(species).not.toHaveProperty('heritage')
+  })
 
   it('rejects promote when a draft body is publish-incomplete', async () => {
     const { agent, csrfToken } = await registerAndLogin()

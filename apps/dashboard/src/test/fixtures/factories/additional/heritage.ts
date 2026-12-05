@@ -6,7 +6,7 @@ const DEFAULT_HERITAGE_OPTION = {
   overrideDisplay: false,
   name: 'Test Option',
   description: '',
-  grants: [],
+  grantGroups: [],
   campaignAccess: createHeritageOptionCampaignAccessDefaults(),
 }
 
@@ -37,7 +37,7 @@ export const draconicHeritageForm = makeHeritageForm({
       overrideDisplay: false,
       name: 'Breath Weapon',
       description: '',
-      grants: [],
+      grantGroups: [],
       campaignAccess: createHeritageOptionCampaignAccessDefaults(),
     },
   ],

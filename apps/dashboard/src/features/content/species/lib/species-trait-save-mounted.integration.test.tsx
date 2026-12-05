@@ -36,6 +36,11 @@ function SpeciesSaveTraitHost({
 }) {
   const row = {
     ...createSaveTraitRow('stench'),
+    id: 'stench',
+    kind: 'save',
+    available: true,
+    overrideDisplay: false,
+    grantGroups: [],
     name: 'Stench',
     resolution: {
       ...(createSaveTraitRow('stench').resolution as object),
@@ -49,7 +54,7 @@ function SpeciesSaveTraitHost({
         },
       },
     },
-  } as TraitRowForm
+  } satisfies TraitRowForm
   const form = useForm<{ traits: TraitRowForm[] }>({
     defaultValues: { traits: [row] },
     shouldUnregister: true,

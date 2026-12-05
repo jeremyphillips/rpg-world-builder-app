@@ -36,7 +36,7 @@ export function refineSpeciesTraits(
 
   traits.forEach((trait, index) => {
     if (trait.kind === 'template') {
-      refineCreatureTraitTemplate(trait, ctx, { host: 'species' })
+      refineCreatureTraitTemplate(trait, ctx, { host: 'species', pathPrefix: ['traits', index] })
     }
 
     if (trait.kind !== 'template' || trait.templateId !== 'legendary-resistance') return

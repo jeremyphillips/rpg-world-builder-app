@@ -80,8 +80,13 @@ export function ComboboxFieldRenderer({
   ...validation
 }: ComboboxFieldRendererProps) {
   const recommendation = useComboboxFieldRecommendation(config, namePrefix)
-  const emptyValue = fieldDefaultValue(config) as string | string[]
-  const choiceField = useChoiceFieldCardinalityBinding(config.multiple, field, emptyValue)
+  const emptyValue = fieldDefaultValue(config) as string | string[] | undefined
+  const choiceField = useChoiceFieldCardinalityBinding(
+    config.multiple,
+    field,
+    emptyValue,
+    config.omitImplicitDefault,
+  )
 
   const comboboxOptions = React.useMemo(
     () => toComboboxFieldOptions(config.options ?? []),

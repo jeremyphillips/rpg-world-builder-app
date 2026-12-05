@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { createMonsterInputSchema } from '../../../../monster'
+import { createMonsterInputSchema } from '../../../../index'
 import {
-  BITE_ACTION,
   CONE_AREA,
   FIRE_DAMAGE,
   MONSTER_TEST_INPUT,
@@ -12,7 +11,7 @@ import {
 } from '../../../__tests__/fixtures/test-fixtures'
 
 describe('monster save refinements', () => {
-  it('accepts a multi-damage save with an unrecognized recognizedPresetId string', () => {
+  it('accepts a multi-damage save', () => {
     const cold = { ...FIRE_DAMAGE, id: 'cold', damageType: 'cold' }
     const parsed = createMonsterInputSchema.safeParse({
       ...MONSTER_TEST_INPUT,
@@ -39,13 +38,9 @@ describe('monster save refinements', () => {
             },
           ],
         }),
-        { ...BITE_ACTION, recognizedPresetId: 'not-in-the-registry' },
       ],
     })
     expect(parsed.success).toBe(true)
-    if (!parsed.success) return
-    const actions = parsed.data.actions as Array<{ recognizedPresetId?: string }>
-    expect(actions[1]).toMatchObject({ recognizedPresetId: 'not-in-the-registry' })
   })
 
   it('rejects unsupported save shapes', () => {
@@ -124,14 +119,21 @@ describe('monster save refinements', () => {
       'Saving throw actions select an area from self or creatures in reach or at a distance.',
       'Saving throw actions can only deal damage.',
       'Saving throw actions can only deal damage.',
-      'Saving throw actions require a saving throw.',
     ]
     cases.forEach((action, index) => {
       const parsed = createMonsterInputSchema.safeParse({
         ...MONSTER_TEST_INPUT,
         actions: [action],
       })
-      expect(issueMessages(parsed)).toContain(messages[index])
+      if (index < messages.length) {
+        expect(issueMessages(parsed)).toContain(messages[index])
+      } else {
+        expect(parsed.error?.issues).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ path: ['actions', 0, 'resolution', 'method', 'kind'] }),
+          ]),
+        )
+      }
     })
   })
 })

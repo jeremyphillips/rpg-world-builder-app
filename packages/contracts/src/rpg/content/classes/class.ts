@@ -86,15 +86,15 @@ function refineClassFeatureGrantUnlockLevels(
   feature: { level: number; grantGroups?: GrantGroup[] },
   ctx: z.RefinementCtx,
 ): void {
-  for (const group of (feature.grantGroups ?? []) as GrantGroup[]) {
-    if (group.unlock !== undefined && group.unlock.level <= feature.level) {
+  for (const [index, group] of (feature.grantGroups ?? []).entries()) {
+    if (group.unlock !== undefined && group.unlock.level < feature.level) {
       addCustomRefinementIssue(
         ctx,
         classValidationMessages.grantGroupUnlockAfterFeatureLevel({
           unlockLevel: group.unlock.level,
           featureLevel: feature.level,
         }),
-        ['grantGroups'],
+        ['grantGroups', index, 'unlock', 'level'],
       )
     }
   }

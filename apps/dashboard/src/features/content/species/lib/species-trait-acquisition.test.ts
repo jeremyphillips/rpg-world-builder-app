@@ -47,7 +47,7 @@ describe('speciesTraitAcquisitionOptions', () => {
         id: 'darkvision',
         templateId: 'sense-darkvision',
         config: { range: 60 },
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       },

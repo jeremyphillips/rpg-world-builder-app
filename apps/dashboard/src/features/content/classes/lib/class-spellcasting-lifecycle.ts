@@ -13,7 +13,7 @@ import { createSpellcastingFeature } from './class-spellcasting-features'
 const DEFAULT_SPELLCASTING_ABILITY = 'int' satisfies Ability
 
 export function isSpellcastingGrantingFeatureRow(
-  row: Pick<FeatureRowForm, 'kind' | 'grants'> | undefined,
+  row: Pick<FeatureRowForm, 'kind'> | undefined,
 ): boolean {
   return isSpellcastingFeatureRow(row)
 }

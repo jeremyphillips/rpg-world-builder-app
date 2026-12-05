@@ -14,7 +14,7 @@ export const classValidationMessages = {
   grantGroupUnlockAfterFeatureLevel: defineMessage<{ unlockLevel: number; featureLevel: number }>(
     'validation.class.grantGroupUnlockAfterFeatureLevel',
     ({ unlockLevel, featureLevel }) =>
-      `Grant unlock level (${unlockLevel}) must be higher than the feature level (${featureLevel}).`,
+      `Grant unlock level (${unlockLevel}) must be at or above the feature level (${featureLevel}).`,
   ),
   spellcastingConfigRequiresGrant: defineMessage(
     'validation.class.spellcastingConfigRequiresGrant',

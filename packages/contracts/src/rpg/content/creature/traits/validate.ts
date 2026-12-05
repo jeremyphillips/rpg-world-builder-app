@@ -94,9 +94,12 @@ export function refineCreatureTraitTemplate(
     config?: unknown
   },
   ctx: RefinementCtx,
-  options?: { host?: CreatureTraitTemplateHost },
+  options?: { host?: CreatureTraitTemplateHost; pathPrefix?: (string | number)[] },
 ): void {
   for (const issue of collectCreatureTraitTemplateIssues([trait], options)) {
-    addCustomRefinementIssue(ctx, issue.message, issue.path.slice(1))
+    addCustomRefinementIssue(ctx, issue.message, [
+      ...(options?.pathPrefix ?? []),
+      ...issue.path.slice(1),
+    ])
   }
 }

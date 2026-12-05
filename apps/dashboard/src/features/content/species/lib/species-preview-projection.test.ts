@@ -116,7 +116,7 @@ describe('species preview projection', () => {
             kind: 'custom',
             overrideDisplay: false,
             name: 'Darkvision',
-            grants: [],
+            grantGroups: [],
             available: true,
           },
         ],
@@ -231,7 +231,7 @@ describe('species preview projection', () => {
               kind: 'custom',
               overrideDisplay: false,
               name: 'Cantrip',
-              grants: [],
+              grantGroups: [],
               campaignAccess: {
                 available: true,
                 visibilityMode: 'all_players',
