@@ -17,6 +17,7 @@ import { resolveChoiceSetStatus } from '../resolution/choice-set-status'
 import { resolveUnresolvedChoiceSetSummaries } from './resolve-unresolved-choice-set-summaries'
 import { validateCharacterBuild } from '../validate/validate-character-build'
 import type { CharacterBuildValidationIssue } from '../validate/types'
+import type { CharacterBuildResolution } from '../resolution/resolve-character-build'
 
 export type ReviewRequiredItem = {
   id: string
@@ -197,7 +198,7 @@ function resolveNonActionableIssues(
 export function resolveReviewBlockingSummary(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  resolution: import('../resolution/resolve-character-build').CharacterBuildResolution,
+  resolution: CharacterBuildResolution,
   validationIssues?: readonly CharacterBuildValidationIssue[],
 ): ReviewBlockingSummary {
   const choiceSets = resolution.choices.status === 'ready' ? resolution.choices.choiceSets : []

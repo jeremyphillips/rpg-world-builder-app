@@ -4,7 +4,7 @@ export {
   type CharacterBuilderStepId,
 } from './step-ids'
 export { characterBuildAcquisitionSchema, type CharacterBuildAcquisition } from './acquisition'
-export type { BuilderStep } from '../runtime/character-builder/steps'
+export type { BuilderStep, BuilderStepStatus } from './builder-step'
 export {
   characterBuildValidationIssueSchema,
   type CharacterBuildValidationIssue,

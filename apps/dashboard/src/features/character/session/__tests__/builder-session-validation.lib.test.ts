@@ -17,12 +17,7 @@ const context = createPopulatedStandaloneBuilderContextFixture()
 
 describe('builder-session-validation', () => {
   it('records advance failures on the current step with the default heading kind', () => {
-    const {
-      context: proficienciesContext,
-      draft,
-      resolvedChoiceSets,
-    } = createProficienciesStepRogueFixture()
-    const resolution = resolveCharacterBuild(draft, proficienciesContext)
+    const { resolvedChoiceSets } = createProficienciesStepRogueFixture()
     const skillChoiceSet = resolvedChoiceSets.find(
       (choiceSet) => choiceSet.choiceType === 'skillProficiency',
     )!
@@ -31,8 +26,7 @@ describe('builder-session-validation', () => {
         code: 'choice_min_not_met',
         message: 'Choose more skills',
         stepId: 'proficiencies' as const,
-        source: 'builder' as const,
-        path: ['choiceSelections', skillChoiceSet.id],
+        choiceSetId: skillChoiceSet.id,
       },
     ]
 

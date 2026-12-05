@@ -61,10 +61,15 @@ type EquipmentStepSessionMutations = Pick<
   'applyChoiceSelection' | 'applyEquipmentAction'
 >
 
+type EquipmentStepSessionMutationMocks = {
+  applyChoiceSelection: Mock<BuilderStepSessionMutations['applyChoiceSelection']>
+  applyEquipmentAction: Mock<BuilderStepSessionMutations['applyEquipmentAction']>
+}
+
 function createEquipmentStepSessionMutations(
   draft: CharacterBuilderDraft,
   buildContext: CharacterBuildContext = context,
-): EquipmentStepSessionMutations {
+): EquipmentStepSessionMutationMocks {
   const localCatalogIndex = indexCharacterBuildCatalog(buildContext.catalog)
   const acquisitionContext = resolveEquipmentAcquisitionBuilderContext({
     context: buildContext,
@@ -93,7 +98,9 @@ function equipmentActionOptionsMatcher() {
   })
 }
 
-function expectNoAppliedEquipmentMutations(applyEquipmentAction: Mock) {
+function expectNoAppliedEquipmentMutations(
+  applyEquipmentAction: Mock<BuilderStepSessionMutations['applyEquipmentAction']>,
+) {
   expect(
     applyEquipmentAction.mock.results.some(
       (outcome) => outcome.type === 'return' && outcome.value?.status === 'applied',
@@ -102,7 +109,7 @@ function expectNoAppliedEquipmentMutations(applyEquipmentAction: Mock) {
 }
 
 function expectLastEquipmentActionApplied(
-  applyEquipmentAction: Mock,
+  applyEquipmentAction: Mock<BuilderStepSessionMutations['applyEquipmentAction']>,
   patch: Record<string, unknown>,
 ) {
   const result = applyEquipmentAction.mock.results.at(-1)?.value

@@ -40,7 +40,6 @@ import {
   type BuilderSessionCommand,
   type BuilderSessionEvent,
   type BuilderSessionValidationAlertHeading,
-  type BuilderSessionValidationState,
   type BuilderSessionView,
 } from './builder-session.types'
 import {
