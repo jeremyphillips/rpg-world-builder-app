@@ -39,8 +39,6 @@ describe('ProficienciesStep', () => {
   it('renders the choose-class prompt when no class is selected and no sections are visible', async () => {
     const user = userEvent.setup()
     const { onNavigateToStep } = renderProficienciesStep({
-      context: emptyContext,
-      draft: createEmptyCharacterBuilderDraft(),
       resolution: resolveCharacterBuild(createEmptyCharacterBuilderDraft(), emptyContext),
       validationIssues: [],
       applyChoiceSelection: () => undefined,
@@ -57,12 +55,10 @@ describe('ProficienciesStep', () => {
   })
 
   it('renders the granted summary and skills choice section for Rogue', () => {
-    const { context, draft, resolution } = createProficienciesStepRogueFixture()
+    const { resolution } = createProficienciesStepRogueFixture()
 
     render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -83,15 +79,13 @@ describe('ProficienciesStep', () => {
   })
 
   it('shows inline validation on the skills section when ChoiceSets are unsatisfied', () => {
-    const { context, draft, resolution, resolvedChoiceSets } = createProficienciesStepRogueFixture()
+    const { resolution, resolvedChoiceSets } = createProficienciesStepRogueFixture()
     const skillChoiceSetId = resolvedChoiceSets.find(
       (choiceSet) => choiceSet.choiceType === 'skillProficiency',
     )!.id
 
     render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[
           {
@@ -113,12 +107,10 @@ describe('ProficienciesStep', () => {
   })
 
   it('shows the granted summary and interactive sections', () => {
-    const { context, draft, resolution } = createProficienciesStepRogueFixture()
+    const { resolution } = createProficienciesStepRogueFixture()
 
     render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -139,13 +131,11 @@ describe('ProficienciesStep', () => {
   })
 
   it('renders the origin language choice section without class grants', () => {
-    const { context, draft, resolution, model } = createProficienciesStepOriginLanguagesFixture()
+    const { resolution, model } = createProficienciesStepOriginLanguagesFixture()
     const languagesModel = model.sections.find((section) => section.kind === 'languages')
 
     render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -178,12 +168,10 @@ describe('ProficienciesStep', () => {
   })
 
   it('shows a stale badge for invalid skill selections', () => {
-    const { context, draft, resolution } = createProficienciesStepRogueWithStaleSkillFixture()
+    const { resolution } = createProficienciesStepRogueWithStaleSkillFixture()
 
     render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -198,16 +186,13 @@ describe('ProficienciesStep', () => {
   it('opens the language picker drawer from the origin languages choice', async () => {
     const user = userEvent.setup()
     const applyChoiceSelection = vi.fn()
-    const { context, draft, resolution, resolvedChoiceSets } =
-      createProficienciesStepOriginLanguagesFixture()
+    const { resolution, resolvedChoiceSets } = createProficienciesStepOriginLanguagesFixture()
     const languageChoiceSetId = resolvedChoiceSets.find(
       (choiceSet) => choiceSet.choiceType === 'language',
     )!.id
 
     render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={applyChoiceSelection}
@@ -234,7 +219,6 @@ describe('ProficienciesStep', () => {
     const skillChoiceSetId = base.resolvedChoiceSets.find(
       (choiceSet) => choiceSet.choiceType === 'skillProficiency',
     )!.id
-    const { context, resolution } = base
     const draft = {
       ...base.draft,
       choiceSelections: {
@@ -244,9 +228,7 @@ describe('ProficienciesStep', () => {
 
     render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
-        resolution={resolution}
+        resolution={resolveCharacterBuild(draft, base.context)}
         validationIssues={[]}
         applyChoiceSelection={applyChoiceSelection}
         onNavigateToStep={vi.fn()}
@@ -260,15 +242,13 @@ describe('ProficienciesStep', () => {
   it('opens the picker drawer and persists skill selections', async () => {
     const user = userEvent.setup()
     const applyChoiceSelection = vi.fn()
-    const { context, draft, resolution, resolvedChoiceSets } = createProficienciesStepRogueFixture()
+    const { resolution, resolvedChoiceSets } = createProficienciesStepRogueFixture()
     const skillChoiceSetId = resolvedChoiceSets.find(
       (choiceSet) => choiceSet.choiceType === 'skillProficiency',
     )!.id
 
     render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={applyChoiceSelection}
@@ -295,7 +275,6 @@ describe('ProficienciesStep', () => {
     const skillChoiceSetId = base.resolvedChoiceSets.find(
       (choiceSet) => choiceSet.choiceType === 'skillProficiency',
     )!.id
-    const { context, resolution } = base
     const draft = {
       ...base.draft,
       choiceSelections: {
@@ -305,9 +284,7 @@ describe('ProficienciesStep', () => {
 
     render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
-        resolution={resolution}
+        resolution={resolveCharacterBuild(draft, base.context)}
         validationIssues={[]}
         applyChoiceSelection={vi.fn()}
         onNavigateToStep={vi.fn()}
@@ -324,12 +301,10 @@ describe('ProficienciesStep', () => {
   })
 
   it('derives preview from resolution', () => {
-    const { context, draft, resolution } = createProficienciesStepRogueFixture()
+    const { resolution } = createProficienciesStepRogueFixture()
 
     render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={vi.fn()}
@@ -343,12 +318,10 @@ describe('ProficienciesStep', () => {
   })
 
   itAxe('has no axe accessibility violations', async () => {
-    const { context, draft, resolution } = createProficienciesStepRogueFixture()
+    const { resolution } = createProficienciesStepRogueFixture()
 
     const { container } = render(
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}

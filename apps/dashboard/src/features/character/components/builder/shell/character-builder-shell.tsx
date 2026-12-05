@@ -179,8 +179,6 @@ export function CharacterBuilderShell({
     phase !== 'hydrate_failed' &&
     phase !== 'awaiting_restore'
 
-  const resolvedChoiceSets = resolutionChoiceSets(safeResolution) ?? []
-
   const effectiveSteps = useMemo(
     () => resolveEffectiveBuilderSteps(context, safeDraft),
     [context, safeDraft],
@@ -439,18 +437,15 @@ export function CharacterBuilderShell({
 
                 <CharacterBuilderStepContent
                   stepId={currentStepId}
-                  context={context}
                   spellsById={catalogIndex.spells}
-                  draft={draft}
                   preview={preview}
                   resolution={resolution}
-                  resolvedChoiceSets={resolvedChoiceSets}
                   validationIssues={stepValidationIssues}
                   validationAlertHeading={validationAlertHeading}
                   applyFieldPatch={builderActions.applyFieldPatch}
                   applyChoiceSelection={builderActions.applyChoiceSelection}
+                  applyGraphChange={handleGraphChange}
                   applyEquipmentAction={builderActions.applyEquipmentAction}
-                  onGraphChange={handleGraphChange}
                   onStepComplete={attemptStepAdvance}
                   onFormContinueValidationFailed={handleFormContinueValidationFailed}
                   onNavigateToStep={navigateToStep}

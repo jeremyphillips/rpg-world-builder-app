@@ -42,8 +42,6 @@ describe('SpellsStep', () => {
 
     render(
       <SpellsStep
-        context={context}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -70,8 +68,6 @@ describe('SpellsStep', () => {
 
     render(
       <SpellsStep
-        context={context}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -95,8 +91,6 @@ describe('SpellsStep', () => {
 
     render(
       <SpellsStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -126,8 +120,6 @@ describe('SpellsStep', () => {
 
     render(
       <SpellsStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={applyChoiceSelection}
@@ -144,25 +136,24 @@ describe('SpellsStep', () => {
   })
 
   it('shows Edit when the cantrip ChoiceSet is full and keeps the drawer trigger enabled', () => {
-    const draft = {
+    const baseDraft = {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: spellsStepWizardClass.id, level: 1 as const },
     }
-    const resolution = resolveCharacterBuild(draft, context)
-    const cantripChoiceSetId = resolutionChoiceSets(resolution)!.find(
+    const baseResolution = resolveCharacterBuild(baseDraft, context)
+    const cantripChoiceSetId = resolutionChoiceSets(baseResolution)!.find(
       (choiceSet) => choiceSet.choiceType === 'cantrip',
     )!.id
+    const draft = {
+      ...baseDraft,
+      choiceSelections: {
+        [cantripChoiceSetId]: spellsStepWizardCantrips.map((spell) => spell.id),
+      },
+    }
 
     render(
       <SpellsStep
-        context={context}
-        draft={{
-          ...draft,
-          choiceSelections: {
-            [cantripChoiceSetId]: spellsStepWizardCantrips.map((spell) => spell.id),
-          },
-        }}
-        resolution={resolution}
+        resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
         onNavigateToStep={vi.fn()}
@@ -182,8 +173,6 @@ describe('SpellsStep', () => {
 
     const { container } = render(
       <SpellsStep
-        context={context}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}

@@ -1,11 +1,8 @@
 import type {
   CharacterBuildCatalogIndex,
-  CharacterBuildContext,
-  BuilderGraphChange,
   CharacterBuilderDraft,
   CharacterBuildPreview,
   CharacterBuildResolution,
-  ChoiceSet,
   EquipmentPickerFocusIntent,
 } from '@rpg/contracts'
 import type {
@@ -17,17 +14,18 @@ import type { CharacterBuilderNavigateToStep } from '../../../../lib/builder/cha
 import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
 import { CHARACTER_BUILDER_STEP_PRESENTATION } from './character-builder-step-presentation'
 
+/**
+ * Dispatcher-owned bag from shell → presentation adapters.
+ * Individual steps must not extend this type; adapters pick each step’s declared contract.
+ * Step reads of draft/context always come from `resolution` in the adapters.
+ */
 export type CharacterBuilderStepContentProps = {
   stepId: CharacterBuilderStepId
-  context: CharacterBuildContext
   spellsById: CharacterBuildCatalogIndex['spells']
-  draft: CharacterBuilderDraft
   preview: CharacterBuildPreview | null
   resolution: CharacterBuildResolution
-  resolvedChoiceSets: readonly ChoiceSet[]
   validationIssues: readonly CharacterBuildValidationIssue[]
   validationAlertHeading: string
-  onGraphChange: (change: BuilderGraphChange) => void
   onStepComplete: (patch?: Partial<CharacterBuilderDraft>) => void
   onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void
   onNavigateToStep: CharacterBuilderNavigateToStep
@@ -36,6 +34,6 @@ export type CharacterBuilderStepContentProps = {
 } & BuilderStepSessionMutations
 
 export function CharacterBuilderStepContent(props: CharacterBuilderStepContentProps) {
-  const { Component } = CHARACTER_BUILDER_STEP_PRESENTATION[props.stepId]
-  return <Component {...props} />
+  const { render } = CHARACTER_BUILDER_STEP_PRESENTATION[props.stepId]
+  return render(props)
 }

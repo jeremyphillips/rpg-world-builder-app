@@ -11,12 +11,8 @@ import {
 import { choiceSetsForSpellsStep } from '../lib/spells/spells-step.lib'
 import type { SpellsStepProps } from './use-spells-step.types'
 
-export function useSpellsStep({
-  context,
-  draft,
-  resolution,
-  applyChoiceSelection,
-}: SpellsStepProps) {
+export function useSpellsStep({ resolution, applyChoiceSelection }: SpellsStepProps) {
+  const { draft, context } = resolution
   const resolvedChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
   const preview = useMemo(() => buildCharacterPreviewFromResolution(resolution), [resolution])
 

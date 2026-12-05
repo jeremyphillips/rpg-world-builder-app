@@ -78,12 +78,10 @@ function resolveGoldOptionFundingFromClass(
 }
 
 export function useEquipmentStep(
-  args: Pick<
-    EquipmentStepProps,
-    'context' | 'draft' | 'resolution' | 'applyEquipmentAction' | 'applyChoiceSelection'
-  >,
+  args: Pick<EquipmentStepProps, 'resolution' | 'applyEquipmentAction' | 'applyChoiceSelection'>,
 ) {
-  const { context, draft, resolution, applyEquipmentAction, applyChoiceSelection } = args
+  const { resolution, applyEquipmentAction, applyChoiceSelection } = args
+  const { draft, context } = resolution
   const resolvedChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
   const [pendingSelection, setPendingSelection] = useState<PendingEquipmentSelection | null>(null)
   const [pendingPackageSwitch, setPendingPackageSwitch] =

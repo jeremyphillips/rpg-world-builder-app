@@ -1,5 +1,6 @@
 import type {
   applyEquipmentStepAction,
+  BuilderGraphChange,
   CharacterBuilderDraft,
   EquipmentAcquisitionBuilderContext,
   EquipmentBudgetSummary,
@@ -17,6 +18,7 @@ export type BuilderEquipmentActionOptions = {
 export type BuilderStepSessionMutations = {
   applyFieldPatch: (patch: Partial<CharacterBuilderDraft>, touchCurrentStep?: boolean) => void
   applyChoiceSelection: (choiceSetId: string, selection: readonly string[]) => void
+  applyGraphChange: (change: BuilderGraphChange) => void
   applyEquipmentAction: (
     action: BuilderEquipmentStepAction,
     options?: BuilderEquipmentActionOptions,

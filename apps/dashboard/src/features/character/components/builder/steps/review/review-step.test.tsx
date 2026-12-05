@@ -42,8 +42,6 @@ describe('ReviewStep', () => {
 
     render(
       <ReviewStep
-        context={context}
-        draft={blockingDraft}
         resolution={resolution}
         preview={preview}
         validationIssues={[
@@ -93,14 +91,13 @@ describe('ReviewStep', () => {
   })
 
   it('shows the ready message when validation passes', () => {
-    const { context: submitContext, draft, resolution } = createStandaloneFinalSubmitFixture()
+    const { resolution } = createStandaloneFinalSubmitFixture()
 
     render(
       <ReviewStep
-        context={submitContext}
-        draft={draft}
         preview={null}
         resolution={resolution}
+        validationIssues={[]}
         validationHeading={formatFieldMessage(
           characterBuilderValidationMessages.completeRequiredFields(),
         )}
@@ -130,10 +127,9 @@ describe('ReviewStep', () => {
 
     render(
       <ReviewStep
-        context={organizationContext}
-        draft={draft}
         preview={null}
         resolution={resolveCharacterBuild(draft, organizationContext)}
+        validationIssues={[]}
         validationHeading={formatFieldMessage(
           characterBuilderValidationMessages.completeRequiredFields(),
         )}
@@ -147,8 +143,6 @@ describe('ReviewStep', () => {
   itAxe('has no axe accessibility violations', async () => {
     const { container } = render(
       <ReviewStep
-        context={context}
-        draft={createEmptyCharacterBuilderDraft()}
         preview={null}
         resolution={resolveCharacterBuild(createEmptyCharacterBuilderDraft(), context)}
         validationIssues={[

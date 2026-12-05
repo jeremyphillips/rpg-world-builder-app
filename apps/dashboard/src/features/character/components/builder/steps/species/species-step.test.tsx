@@ -82,22 +82,20 @@ function createElfContext() {
 function renderSpeciesStep({
   context,
   draft = createEmptyCharacterBuilderDraft(),
-  onGraphChange = vi.fn(),
+  applyGraphChange = vi.fn(),
 }: {
   context: CharacterBuildContext
   draft?: CharacterBuilderDraft
-  onGraphChange?: (change: BuilderGraphChange) => void
+  applyGraphChange?: (change: BuilderGraphChange) => void
 }) {
   const resolution = resolveCharacterBuild(draft, context)
 
   return render(
     <SpeciesStep
-      context={context}
       spellsById={new Map(context.catalog.spells.map((spell) => [spell.id, spell]))}
-      draft={draft}
       resolution={resolution}
       validationIssues={[]}
-      onGraphChange={onGraphChange}
+      applyGraphChange={applyGraphChange}
     />,
   )
 }
@@ -105,18 +103,18 @@ function renderSpeciesStep({
 function StatefulSpeciesStep({
   context,
   initialDraft = createEmptyCharacterBuilderDraft(),
-  onGraphChangeSpy,
+  applyGraphChangeSpy,
 }: {
   context: ReturnType<typeof createElfContext>
   initialDraft?: CharacterBuilderDraft
-  onGraphChangeSpy?: (change: BuilderGraphChange) => void
+  applyGraphChangeSpy?: (change: BuilderGraphChange) => void
 }) {
   const [draft, setDraft] = useState(initialDraft)
   const resolution = useMemo(() => resolveCharacterBuild(draft, context), [context, draft])
 
-  const onGraphChange = useCallback(
+  const applyGraphChange = useCallback(
     (change: BuilderGraphChange) => {
-      onGraphChangeSpy?.(change)
+      applyGraphChangeSpy?.(change)
       if (change.type === 'setSpecies') {
         setDraft((current) => ({
           ...current,
@@ -128,17 +126,15 @@ function StatefulSpeciesStep({
         }))
       }
     },
-    [onGraphChangeSpy],
+    [applyGraphChangeSpy],
   )
 
   return (
     <SpeciesStep
-      context={context}
       spellsById={new Map(context.catalog.spells.map((spell) => [spell.id, spell]))}
-      draft={draft}
       resolution={resolution}
       validationIssues={[]}
-      onGraphChange={onGraphChange}
+      applyGraphChange={applyGraphChange}
     />
   )
 }
@@ -157,13 +153,13 @@ describe('SpeciesStep', () => {
 
   it('selects a species when the card is clicked', async () => {
     const user = userEvent.setup()
-    const onGraphChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const context = createDwarfContext()
 
-    renderSpeciesStep({ context, onGraphChange })
+    renderSpeciesStep({ context, applyGraphChange })
 
     await user.click(screen.getByRole('radio', { name: /Dwarf/i }))
-    expect(onGraphChange).toHaveBeenCalledWith({
+    expect(applyGraphChange).toHaveBeenCalledWith({
       type: 'setSpecies',
       speciesId: 'srd-cc-5.2.1:dwarf',
     })
@@ -171,10 +167,10 @@ describe('SpeciesStep', () => {
 
   it('opens details without changing selection', async () => {
     const user = userEvent.setup()
-    const onGraphChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const context = createDwarfContext()
 
-    renderSpeciesStep({ context, onGraphChange })
+    renderSpeciesStep({ context, applyGraphChange })
 
     await user.click(screen.getByRole('button', { name: 'View Dwarf details' }))
 
@@ -183,7 +179,7 @@ describe('SpeciesStep', () => {
     expect(dialog.querySelector('img')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Dwarf' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Traits' })).toBeInTheDocument()
-    expect(onGraphChange).not.toHaveBeenCalled()
+    expect(applyGraphChange).not.toHaveBeenCalled()
   })
 
   it('uses the campaign damage vocabulary in saved species heritage details', async () => {
@@ -212,17 +208,17 @@ describe('SpeciesStep', () => {
 
   it('selects from the sheet and closes it', async () => {
     const user = userEvent.setup()
-    const onGraphChange = vi.fn()
+    const applyGraphChange = vi.fn()
     const context = createDwarfContext()
 
-    renderSpeciesStep({ context, onGraphChange })
+    renderSpeciesStep({ context, applyGraphChange })
 
     await user.click(screen.getByRole('button', { name: 'View Dwarf details' }))
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Select species' }),
     )
 
-    expect(onGraphChange).toHaveBeenCalledWith({
+    expect(applyGraphChange).toHaveBeenCalledWith({
       type: 'setSpecies',
       speciesId: 'srd-cc-5.2.1:dwarf',
     })

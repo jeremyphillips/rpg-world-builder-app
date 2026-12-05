@@ -13,6 +13,8 @@ import { ProficiencySection } from './proficiency-section'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
 import { BuilderStepChooseClassPrompt } from '../shared/builder-step-choose-class-prompt'
 import { BuilderStepReadinessPanel } from '../shared/builder-step-readiness-panel'
+import type { CharacterBuilderDraft } from '@rpg/contracts'
+
 import type { ProficienciesStepProps } from '../../../../hooks/use-proficiencies-step.types'
 import type { useProficienciesStep } from '../../../../hooks/use-proficiencies-step'
 
@@ -21,7 +23,8 @@ export function ProficienciesStepView({
   validationIssues,
   onNavigateToStep,
   step,
-}: Pick<ProficienciesStepProps, 'draft' | 'validationIssues' | 'onNavigateToStep'> & {
+}: Pick<ProficienciesStepProps, 'validationIssues' | 'onNavigateToStep'> & {
+  draft: CharacterBuilderDraft
   step: ReturnType<typeof useProficienciesStep>
 }) {
   const {

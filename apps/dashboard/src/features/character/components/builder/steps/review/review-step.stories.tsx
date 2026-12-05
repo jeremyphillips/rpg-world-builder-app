@@ -19,8 +19,6 @@ const meta = {
   title: 'Character Builder/ReviewStep',
   component: ReviewStep,
   args: {
-    context,
-    draft: emptyDraft,
     preview: null,
     resolution: resolveCharacterBuild(emptyDraft, context),
     validationIssues: [],
@@ -34,7 +32,6 @@ type Story = StoryObj<typeof ReviewStep>
 
 export const Incomplete: Story = {
   args: {
-    draft: blockingDraft,
     resolution: resolveCharacterBuild(blockingDraft, context),
     validationIssues: [
       {

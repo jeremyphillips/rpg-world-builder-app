@@ -1,6 +1,4 @@
 import { useMemo } from 'react'
-import { type CharacterBuildContext, type CharacterBuilderDraft } from '@rpg/contracts'
-import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 import type { MediaScope } from '@rpg/contracts'
 import { Form } from '@rpg/ui/form'
 
@@ -22,15 +20,14 @@ import { BuilderStepFrame } from '../shared/builder-step-frame'
 import { ManagedMediaField } from '@/features/media'
 import { useSession } from '@/features/auth'
 import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
+import type {
+  BuilderStepBaseProps,
+  BuilderStepFormContinueProps,
+} from '../../../../lib/builder/builder-step-props.types'
 
-export type IdentityStepProps = {
-  context: CharacterBuildContext
-  draft: CharacterBuilderDraft
-  validationIssues: readonly CharacterBuildValidationIssue[]
-  applyFieldPatch: BuilderStepSessionMutations['applyFieldPatch']
-  onStepComplete: (patch: Partial<CharacterBuilderDraft>) => void
-  onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void
-}
+export type IdentityStepProps = BuilderStepBaseProps &
+  BuilderStepFormContinueProps &
+  Pick<BuilderStepSessionMutations, 'applyFieldPatch'>
 
 export function IdentityStep({
   context,

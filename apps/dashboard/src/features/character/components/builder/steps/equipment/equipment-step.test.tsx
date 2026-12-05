@@ -143,8 +143,6 @@ function renderEquipmentStep(
     onNavigateToStep,
     ...render(
       <EquipmentStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={mutations.applyChoiceSelection}
@@ -174,8 +172,6 @@ function renderMonkEquipmentStep(draft: CharacterBuilderDraft, onNavigateToStep 
     onNavigateToStep,
     ...render(
       <EquipmentStep
-        context={monkContext}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={mutations.applyChoiceSelection}
@@ -518,8 +514,6 @@ describe('EquipmentStep', () => {
       }
       return (
         <EquipmentStep
-          context={context}
-          draft={draft}
           resolution={resolveCharacterBuild(draft, context)}
           validationIssues={[]}
           applyChoiceSelection={mutations.applyChoiceSelection}
@@ -877,8 +871,6 @@ describe('EquipmentStep', () => {
 
         return (
           <EquipmentStep
-            context={context}
-            draft={draft}
             resolution={resolveCharacterBuild(draft, context)}
             validationIssues={[]}
             applyChoiceSelection={applyChoiceSelection}
@@ -1070,8 +1062,6 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
     const noopMutations = noopEquipmentSessionMutations()
     const { rerender } = render(
       <EquipmentStep
-        context={monkContext}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
         {...noopMutations}
@@ -1098,8 +1088,6 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
 
     rerender(
       <EquipmentStep
-        context={monkContext}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
         {...noopMutations}
@@ -1175,8 +1163,6 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
 
     const { rerender } = render(
       <EquipmentStep
-        context={monkContext}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
         applyChoiceSelection={sessionMutations.applyChoiceSelection}
@@ -1211,8 +1197,6 @@ describe('EquipmentStep monk proficiency-linked grants', () => {
     applyEquipmentAction = bindEquipmentMutations(draft)
     rerender(
       <EquipmentStep
-        context={monkContext}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, monkContext)}
         validationIssues={[]}
         applyChoiceSelection={sessionMutations.applyChoiceSelection}

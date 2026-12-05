@@ -71,6 +71,21 @@ and `clearDraft` on that store.
 Step components and shell chrome call `builderSession.actions` — not the store API
 directly.
 
+### Step props (capability-shaped)
+
+Steps do **not** extend the shell dispatcher bag (`CharacterBuilderStepContentProps`).
+Shared reads live in `lib/builder/builder-step-props.types.ts`:
+
+- `BuilderStepBaseProps` — `context`, `draft`, `validationIssues` for steps that do not
+  consume mechanical resolution
+- `BuilderStepResolvedProps` — `resolution` + `validationIssues` only; draft/context come
+  from `resolution` so they cannot disagree with the resolved build
+
+Write capabilities are composed with `Pick<BuilderStepSessionMutations, …>` (including
+`applyGraphChange`). The presentation map adapts the dispatcher bag into each step’s
+declared props — exhaustive, compile-checked field lists, not unrestricted spreads onto
+step components.
+
 Mechanical preview uses `useCharacterBuildResolution` / session `resolution` from the
 same committed draft. Graph proposals (species/class/level removals) surface modals in shell
 chrome before `confirmGraphProposal` commits.

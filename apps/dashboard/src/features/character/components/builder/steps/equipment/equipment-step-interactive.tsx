@@ -1,6 +1,6 @@
 import { ConfirmDialog } from '@rpg/ui'
 
-import type { BuilderStepReadinessState } from '@rpg/contracts'
+import type { BuilderStepReadinessState, CharacterBuilderDraft } from '@rpg/contracts'
 
 import {
   EQUIPMENT_STEP_SWITCH_CONFIRM_DESCRIPTION,
@@ -25,8 +25,9 @@ import { useEquipmentPickerAcquisition } from '../../../../hooks/use-equipment-p
 
 type EquipmentStepInteractiveProps = Pick<
   EquipmentStepProps,
-  'draft' | 'applyChoiceSelection' | 'applyEquipmentAction'
+  'applyChoiceSelection' | 'applyEquipmentAction'
 > & {
+  draft: CharacterBuilderDraft
   step: ReturnType<typeof useEquipmentStep>
   readiness: BuilderStepReadinessState
 }
@@ -37,7 +38,7 @@ function EquipmentStepStartingOptions({
   draft,
   step,
 }: {
-  draft: EquipmentStepInteractiveProps['draft']
+  draft: CharacterBuilderDraft
   step: EquipmentStepModel
 }) {
   if (step.classOptionsReplaced) {

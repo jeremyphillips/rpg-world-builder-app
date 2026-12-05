@@ -36,8 +36,6 @@ type Story = StoryObj<typeof EquipmentStep>
 export const NoClass: Story = {
   render: () => (
     <EquipmentStep
-      context={context}
-      draft={createEmptyCharacterBuilderDraft()}
       resolution={resolveCharacterBuild(createEmptyCharacterBuilderDraft(), context)}
       validationIssues={[]}
       applyChoiceSelection={() => undefined}
@@ -59,8 +57,6 @@ export const BardStartingEquipment: Story = {
 
     return (
       <EquipmentStep
-        context={context}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -91,8 +87,6 @@ export const GoldShopping: Story = {
 
     return (
       <EquipmentStep
-        context={context}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -124,8 +118,6 @@ export const MonkLinkedGrantPending: Story = {
 
     return (
       <EquipmentStep
-        context={context}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -152,8 +144,6 @@ export const MonkLinkedGrantResolved: Story = {
 
     return (
       <EquipmentStep
-        context={context}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -185,8 +175,6 @@ export const MagicItemGrants: Story = {
 
     return (
       <EquipmentStep
-        context={context}
-        draft={draft}
         resolution={resolveCharacterBuild(draft, context)}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}

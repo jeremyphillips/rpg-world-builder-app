@@ -17,14 +17,14 @@ import type { EquipmentStepProps } from './equipment-step.types'
 import { type useEquipmentStep } from '../../../../hooks/use-equipment-step'
 
 export function EquipmentStepView({
-  context,
-  draft,
+  resolution,
   validationIssues,
   applyChoiceSelection,
   applyEquipmentAction,
   onNavigateToStep,
   step,
 }: EquipmentStepProps & { step: ReturnType<typeof useEquipmentStep> }) {
+  const { draft, context } = resolution
   const { classId, characterClass, readiness } = step
 
   let body: ReactNode

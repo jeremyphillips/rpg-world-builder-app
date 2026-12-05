@@ -12,12 +12,8 @@ import { reconcileProficiencyStepReadiness } from '../lib/proficiencies/proficie
 import { useCharacterPreview } from './use-character-preview'
 import type { ProficienciesStepProps } from './use-proficiencies-step.types'
 
-export function useProficienciesStep({
-  context,
-  draft,
-  resolution,
-  applyChoiceSelection,
-}: ProficienciesStepProps) {
+export function useProficienciesStep({ resolution, applyChoiceSelection }: ProficienciesStepProps) {
+  const { draft, context } = resolution
   const [openChoiceSetId, setOpenChoiceSetId] = useState<string | null>(null)
   const preview = useCharacterPreview(resolution)
   const resolvedChoiceSets = resolutionChoiceSets(resolution) ?? []

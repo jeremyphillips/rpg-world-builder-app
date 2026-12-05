@@ -13,34 +13,32 @@ import { createCharacterBuilderHostProps } from '../../../../lib/fixtures/charac
 function renderFormStep(stepId: (typeof CHARACTER_BUILDER_STEP_IDS)[number]) {
   const host = createCharacterBuilderHostProps()
   const presentation = CHARACTER_BUILDER_STEP_PRESENTATION[stepId]
+  const draft = createEmptyCharacterBuilderDraft()
 
   function Harness() {
     const form = useForm({ defaultValues: {} })
     return (
       <FormProvider {...form}>
-        {presentation.Component({
+        {presentation.render({
           stepId,
-          context: host.context,
           spellsById: new Map(),
-          draft: createEmptyCharacterBuilderDraft(),
           preview: null,
           resolution: {
-            draft: createEmptyCharacterBuilderDraft(),
+            draft,
             context: host.context,
             catalog: 'unavailable',
             choices: { status: 'unavailable', reason: 'catalog_unavailable' },
             loadout: { status: 'unavailable', reason: 'catalog_unavailable' },
           },
-          resolvedChoiceSets: [],
           validationIssues: [],
           validationAlertHeading: 'Fix required fields',
           applyFieldPatch: () => {},
           applyChoiceSelection: () => {},
+          applyGraphChange: () => {},
           applyEquipmentAction: () => ({
             status: 'invalid',
             issues: [{ code: 'acquisition_context_missing' }],
           }),
-          onGraphChange: () => {},
           onStepComplete: () => {},
           onFormContinueValidationFailed: () => {},
           onNavigateToStep: () => {},

@@ -29,8 +29,6 @@ type Story = StoryObj<typeof ProficienciesStep>
 export const Empty: Story = {
   render: () => (
     <ProficienciesStep
-      context={emptyContext}
-      draft={createEmptyCharacterBuilderDraft()}
       resolution={resolveCharacterBuild(createEmptyCharacterBuilderDraft(), emptyContext)}
       validationIssues={[]}
       applyChoiceSelection={() => undefined}
@@ -41,12 +39,10 @@ export const Empty: Story = {
 
 export const OriginLanguages: Story = {
   render: () => {
-    const { context, draft, resolution } = createProficienciesStepOriginLanguagesFixture()
+    const { resolution } = createProficienciesStepOriginLanguagesFixture()
 
     return (
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -58,12 +54,10 @@ export const OriginLanguages: Story = {
 
 export const Rogue: Story = {
   render: () => {
-    const { context, draft, resolution } = createProficienciesStepRogueFixture()
+    const { resolution } = createProficienciesStepRogueFixture()
 
     return (
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -75,12 +69,10 @@ export const Rogue: Story = {
 
 export const RogueWithSelections: Story = {
   render: () => {
-    const { context, draft, resolution } = createProficienciesStepRogueWithSkillSelectionsFixture()
+    const { resolution } = createProficienciesStepRogueWithSkillSelectionsFixture()
 
     return (
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}
@@ -92,12 +84,10 @@ export const RogueWithSelections: Story = {
 
 export const RogueStaleSelection: Story = {
   render: () => {
-    const { context, draft, resolution } = createProficienciesStepRogueWithStaleSkillFixture()
+    const { resolution } = createProficienciesStepRogueWithStaleSkillFixture()
 
     return (
       <ProficienciesStep
-        context={context}
-        draft={draft}
         resolution={resolution}
         validationIssues={[]}
         applyChoiceSelection={() => undefined}

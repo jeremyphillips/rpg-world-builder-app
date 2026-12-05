@@ -14,7 +14,8 @@ import { SpellsStep } from '../../steps/spells/spells-step'
 import type { CharacterBuilderStepContentProps } from './step-content'
 
 export type CharacterBuilderStepPresentation = {
-  Component: (props: CharacterBuilderStepContentProps) => ReactNode
+  /** Adapts the dispatcher bag into the step’s declared props (compile-checked at the call site). */
+  render: (props: CharacterBuilderStepContentProps) => ReactNode
   continue: 'form' | 'direct'
 }
 
@@ -23,23 +24,23 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
   CharacterBuilderStepPresentation
 > = {
   identity: {
-    Component: (props) => (
+    render: (props) => (
       <IdentityStep
-        context={props.context}
-        draft={props.draft}
+        context={props.resolution.context}
+        draft={props.resolution.draft}
         validationIssues={props.validationIssues}
         applyFieldPatch={props.applyFieldPatch}
-        onStepComplete={props.onStepComplete}
+        onStepComplete={(patch) => props.onStepComplete(patch)}
         onFormContinueValidationFailed={props.onFormContinueValidationFailed}
       />
     ),
     continue: 'form',
   },
   connections: {
-    Component: (props) => (
+    render: (props) => (
       <ConnectionsStep
-        context={props.context}
-        draft={props.draft}
+        context={props.resolution.context}
+        draft={props.resolution.draft}
         validationIssues={props.validationIssues}
         applyFieldPatch={props.applyFieldPatch}
       />
@@ -47,47 +48,43 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
     continue: 'direct',
   },
   species: {
-    Component: (props) => (
+    render: (props) => (
       <SpeciesStep
-        context={props.context}
         spellsById={props.spellsById}
-        draft={props.draft}
         resolution={props.resolution}
         validationIssues={props.validationIssues}
-        onGraphChange={props.onGraphChange}
+        applyGraphChange={props.applyGraphChange}
       />
     ),
     continue: 'direct',
   },
   class: {
-    Component: (props) => (
+    render: (props) => (
       <ClassStep
-        context={props.context}
-        draft={props.draft}
+        context={props.resolution.context}
+        draft={props.resolution.draft}
         validationIssues={props.validationIssues}
-        onGraphChange={props.onGraphChange}
+        applyGraphChange={props.applyGraphChange}
       />
     ),
     continue: 'direct',
   },
   abilities: {
-    Component: (props) => (
+    render: (props) => (
       <AbilitiesStep
-        context={props.context}
-        draft={props.draft}
+        context={props.resolution.context}
+        draft={props.resolution.draft}
         validationIssues={props.validationIssues}
         applyFieldPatch={props.applyFieldPatch}
-        onStepComplete={props.onStepComplete}
+        onStepComplete={(patch) => props.onStepComplete(patch)}
         onFormContinueValidationFailed={props.onFormContinueValidationFailed}
       />
     ),
     continue: 'form',
   },
   review: {
-    Component: (props) => (
+    render: (props) => (
       <ReviewStep
-        context={props.context}
-        draft={props.draft}
         preview={props.preview}
         resolution={props.resolution}
         validationIssues={props.validationIssues}
@@ -98,10 +95,8 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
     continue: 'direct',
   },
   proficiencies: {
-    Component: (props) => (
+    render: (props) => (
       <ProficienciesStep
-        context={props.context}
-        draft={props.draft}
         resolution={props.resolution}
         validationIssues={props.validationIssues}
         applyChoiceSelection={props.applyChoiceSelection}
@@ -111,10 +106,8 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
     continue: 'direct',
   },
   equipment: {
-    Component: (props) => (
+    render: (props) => (
       <EquipmentStep
-        context={props.context}
-        draft={props.draft}
         resolution={props.resolution}
         validationIssues={props.validationIssues}
         applyChoiceSelection={props.applyChoiceSelection}
@@ -127,10 +120,8 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
     continue: 'direct',
   },
   spells: {
-    Component: (props) => (
+    render: (props) => (
       <SpellsStep
-        context={props.context}
-        draft={props.draft}
         resolution={props.resolution}
         validationIssues={props.validationIssues}
         applyChoiceSelection={props.applyChoiceSelection}

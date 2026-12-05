@@ -8,13 +8,9 @@ import {
   resolvePlayableBuilderContent,
   resolutionChoiceSets,
   type CharacterBuildCatalogIndex,
-  type CharacterBuildContext,
-  type CharacterBuildResolution,
-  type BuilderGraphChange,
   type CharacterBuilderDraft,
   type ChoiceSet,
 } from '@rpg/contracts'
-import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 import { Badge, BuilderOptionDetailsSheet, Button, RadioCard, Text } from '@rpg/ui'
 
 import { buildSpeciesContentDisplayImageInput, getContentDisplayImage } from '@/features/content'
@@ -40,6 +36,8 @@ import {
 } from '../../../../lib/builder/builder-parent-choice-status.lib'
 import { BuilderDependentChoiceSection } from '../../fields/dependent-choice-section'
 import { OptionCardImage } from '../../../option-card-image/option-card-image'
+import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
+import type { BuilderStepResolvedProps } from '../../../../lib/builder/builder-step-props.types'
 import { BuilderOptionSheetHeroImage } from '../shared/builder-option-sheet-hero-image'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
 
@@ -53,14 +51,9 @@ const SELECTED_SPECIES_LABEL = formatFieldMessage(
   characterBuilderStepSelectionMessages.selectedBadge(),
 )
 
-export type SpeciesStepProps = {
-  context: CharacterBuildContext
+export type SpeciesStepProps = BuilderStepResolvedProps & {
   spellsById: CharacterBuildCatalogIndex['spells']
-  draft: CharacterBuilderDraft
-  resolution: CharacterBuildResolution
-  validationIssues: readonly CharacterBuildValidationIssue[]
-  onGraphChange: (change: BuilderGraphChange) => void
-}
+} & Pick<BuilderStepSessionMutations, 'applyGraphChange'>
 
 function resolveSelectedHeritageOptionId(
   draft: CharacterBuilderDraft,
@@ -73,13 +66,12 @@ function resolveSelectedHeritageOptionId(
 
 // fallow-ignore-next-line complexity
 export function SpeciesStep({
-  context,
   spellsById,
-  draft,
   resolution,
   validationIssues,
-  onGraphChange,
+  applyGraphChange,
 }: SpeciesStepProps) {
+  const { draft, context } = resolution
   const [detailsSpeciesId, setDetailsSpeciesId] = useState<string | null>(null)
   const [heritagePanelExpanded, setHeritagePanelExpanded] = useState(false)
   const resolvedChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
@@ -151,10 +143,10 @@ export function SpeciesStep({
 
   const handleSpeciesSelect = useCallback(
     (speciesId: string) => {
-      onGraphChange({ type: 'setSpecies', speciesId: speciesId || undefined })
+      applyGraphChange({ type: 'setSpecies', speciesId: speciesId || undefined })
       setHeritagePanelExpanded(false)
     },
-    [onGraphChange],
+    [applyGraphChange],
   )
 
   const heritageSectionCopy = useMemo(
@@ -187,7 +179,7 @@ export function SpeciesStep({
         )}
         value={selectedHeritageOptionId ?? ''}
         onValueChange={(optionId) => {
-          onGraphChange({
+          applyGraphChange({
             type: 'setHeritage',
             heritageId: optionId,
             choiceSetId: heritageChoiceSet.id,
@@ -203,7 +195,7 @@ export function SpeciesStep({
     heritageChoiceSet,
     heritagePanelExpanded,
     heritageSectionCopy,
-    onGraphChange,
+    applyGraphChange,
     selectedHeritageOptionId,
     selectedSpecies,
   ])

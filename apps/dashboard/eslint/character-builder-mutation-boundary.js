@@ -14,7 +14,10 @@ export const characterBuilderStepMergeDraftMessage =
   'mergeCharacterBuilderDraft is session-owned — steps must not merge draft patches locally.'
 
 export const characterBuilderGenericDraftPatchCallbackMessage =
-  'Do not add generic draft patch callbacks on builder steps (for example onDraftChange or commitDraftEdit) — use applyFieldPatch, applyChoiceSelection, applyEquipmentAction, or onGraphChange from the shell session.'
+  'Do not add generic draft patch callbacks on builder steps (for example onDraftChange or commitDraftEdit) — use applyFieldPatch, applyChoiceSelection, applyGraphChange, or applyEquipmentAction from BuilderStepSessionMutations.'
+
+export const characterBuilderParallelGraphCallbackMessage =
+  'Use applyGraphChange from BuilderStepSessionMutations — do not declare a parallel onGraphChange step prop.'
 
 export const characterBuilderStepMutationSurfaceFiles = [
   'src/features/character/components/builder/steps/**/*.{ts,tsx}',
@@ -119,5 +122,17 @@ export const characterBuilderStepMutationSyntaxRestrictions = [
   {
     selector: "JSXAttribute[name.name='commitDraftEdit']",
     message: characterBuilderGenericDraftPatchCallbackMessage,
+  },
+  {
+    selector: "TSPropertySignature[key.name='onGraphChange']",
+    message: characterBuilderParallelGraphCallbackMessage,
+  },
+  {
+    selector: "Property[key.name='onGraphChange']",
+    message: characterBuilderParallelGraphCallbackMessage,
+  },
+  {
+    selector: "JSXAttribute[name.name='onGraphChange']",
+    message: characterBuilderParallelGraphCallbackMessage,
   },
 ]

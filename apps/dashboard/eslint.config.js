@@ -12,6 +12,7 @@ import {
 } from './eslint/subsystem-boundaries.js'
 import {
   characterBuilderGenericDraftPatchCallbackMessage,
+  characterBuilderParallelGraphCallbackMessage,
   characterBuilderShellStepWiringFiles,
   characterBuilderShellStepWiringIgnores,
   characterBuilderStepMutationImportRestrictions,
@@ -930,12 +931,20 @@ const dashboardCharacterBuilderShellStepWiringGuard = {
         message: characterBuilderGenericDraftPatchCallbackMessage,
       },
       {
+        selector: "JSXAttribute[name.name='onGraphChange']",
+        message: characterBuilderParallelGraphCallbackMessage,
+      },
+      {
         selector: "TSPropertySignature[key.name='onDraftChange']",
         message: characterBuilderGenericDraftPatchCallbackMessage,
       },
       {
         selector: "TSPropertySignature[key.name='commitDraftEdit']",
         message: characterBuilderGenericDraftPatchCallbackMessage,
+      },
+      {
+        selector: "TSPropertySignature[key.name='onGraphChange']",
+        message: characterBuilderParallelGraphCallbackMessage,
       },
     ],
   },

@@ -4,10 +4,7 @@ import {
   isEffectiveBuilderStep,
   resolveAbilityGenerationMethod,
   resolveBuilderStandardArray,
-  type CharacterBuildContext,
-  type CharacterBuilderDraft,
 } from '@rpg/contracts'
-import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 import { Form } from '@rpg/ui/form'
 
 import {
@@ -27,15 +24,14 @@ import { FixedScoresAssignment } from './assignment/fixed-scores-assignment'
 import { ManualAbilitiesAssignment } from './assignment/manual-abilities-assignment'
 
 import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
+import type {
+  BuilderStepBaseProps,
+  BuilderStepFormContinueProps,
+} from '../../../../lib/builder/builder-step-props.types'
 
-export type AbilitiesStepProps = {
-  context: CharacterBuildContext
-  draft: CharacterBuilderDraft
-  validationIssues: readonly CharacterBuildValidationIssue[]
-  applyFieldPatch: BuilderStepSessionMutations['applyFieldPatch']
-  onStepComplete: (patch: Partial<CharacterBuilderDraft>) => void
-  onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void
-}
+export type AbilitiesStepProps = BuilderStepBaseProps &
+  BuilderStepFormContinueProps &
+  Pick<BuilderStepSessionMutations, 'applyFieldPatch'>
 
 export function AbilitiesStep({
   context,
