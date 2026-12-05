@@ -3,6 +3,8 @@ import {
   DEFAULT_SYSTEM_RULESET_ID,
   defaultCampaignMechanicsPatch,
   resolveCharacterCreationPatch,
+  SPELLCASTING_GRANTING_FEATURE_ID,
+  spellcastingGrantingFeatureDefaultName,
   type CharacterBuildContext,
   type Spell,
 } from '@rpg/contracts'
@@ -56,11 +58,10 @@ export const spellsStepWizardClass = makeClassStored({
   },
   features: [
     {
-      kind: 'custom',
-      id: 'spellcasting',
-      name: 'Spellcasting',
+      kind: 'spellcasting',
+      id: SPELLCASTING_GRANTING_FEATURE_ID,
+      name: spellcastingGrantingFeatureDefaultName({ slotProgressionId: 'full-caster' }),
       level: 1,
-      grantGroups: [],
     },
   ],
   spellcasting: {
@@ -71,6 +72,9 @@ export const spellsStepWizardClass = makeClassStored({
       collection: 'spellbook',
       acquisition: { curve: { rows: [{ level: 1, count: 6 }] }, extension: 'zero' },
       change: { kind: 'replace', trigger: 'longRest', limit: 'all' },
+    },
+    cantripSelection: {
+      change: { kind: 'replace', trigger: 'longRest', limit: 1 },
     },
     progression: {
       cantrips: {

@@ -32,6 +32,7 @@ const proficiencies = assembleCharacterProficiencies(
   catalogIndex,
   rogueFixture.resolvedChoiceSets,
   rogueFixture.context.catalog.classes[0]!,
+  rogueFixture.context,
 )
 
 export const proficiencyPickerOpenItemsFixture: ProficiencyPickerItem[] =
@@ -68,6 +69,7 @@ export const proficiencyPickerItemsFixture: ProficiencyPickerItem[] = resolvePro
       catalogIndex,
       rogueFixture.resolvedChoiceSets,
       rogueFixture.context.catalog.classes[0]!,
+      rogueFixture.context,
     ),
   },
 )
@@ -86,6 +88,7 @@ const originProficiencies = assembleCharacterProficiencies(
   originCatalogIndex,
   originLanguagesFixture.resolvedChoiceSets,
   undefined,
+  originLanguagesFixture.context,
 )
 
 export const proficiencyPickerLanguageItemsFixture: ProficiencyPickerItem[] =

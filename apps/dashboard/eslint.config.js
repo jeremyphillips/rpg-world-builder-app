@@ -644,6 +644,36 @@ const characterBuilderBarrelPatternGroup = [
   `${characterBuilderBoundaries.subsystemGlob}/index.ts`,
 ]
 
+const characterBuilderContractsAssemblyImportMessage =
+  'Import character builder assembly through @rpg/contracts — use resolveCharacterBuild and buildCharacterPreviewFromResolution.'
+
+const characterBuilderContractsAssemblyImportRuleOptions = {
+  paths: [
+    {
+      name: '@rpg/contracts/rpg/runtime/character-builder/assembly/assemble-proficiencies',
+      message: characterBuilderContractsAssemblyImportMessage,
+    },
+    {
+      name: '@rpg/contracts/rpg/runtime/character-builder/preview/preview-adapter',
+      message: characterBuilderContractsAssemblyImportMessage,
+    },
+  ],
+  patterns: [
+    {
+      group: [
+        '@rpg/contracts/**/character-builder/assembly/**',
+        '@rpg/contracts/rpg/runtime/character-builder/assembly/**',
+        '**/packages/contracts/**/character-builder/assembly/**',
+        '**/packages/contracts/src/rpg/runtime/character-builder/assembly/**',
+        '@rpg/contracts/**/character-builder/preview/preview-adapter',
+        '@rpg/contracts/rpg/runtime/character-builder/preview/preview-adapter*',
+        '**/packages/contracts/**/character-builder/preview/preview-adapter*',
+      ],
+      message: characterBuilderContractsAssemblyImportMessage,
+    },
+  ],
+}
+
 const dashboardSubsystemOutsideImportGuard = masterDetailBoundaries.buildConsumerImportGuard({
   files: dashboardMasterDetailShellImportGuard.files,
   ignores: [
@@ -671,6 +701,7 @@ const dashboardSubsystemOutsideImportGuard = masterDetailBoundaries.buildConsume
         name: characterBuilderBoundaries.barrelAlias,
         message: characterBuilderBarrelMessage,
       },
+      ...characterBuilderContractsAssemblyImportRuleOptions.paths,
     ],
     patterns: [
       {
@@ -694,6 +725,7 @@ const dashboardSubsystemOutsideImportGuard = masterDetailBoundaries.buildConsume
         group: characterBuilderBarrelPatternGroup,
         message: characterBuilderBarrelMessage,
       },
+      ...characterBuilderContractsAssemblyImportRuleOptions.patterns,
     ],
   },
 })
@@ -712,12 +744,14 @@ const dashboardCharacterBuilderFeatureInternalImportGuard =
           name: characterBuilderBoundaries.barrelAlias,
           message: characterBuilderBarrelMessage,
         },
+        ...characterBuilderContractsAssemblyImportRuleOptions.paths,
       ],
       patterns: [
         {
           group: characterBuilderBarrelPatternGroup,
           message: characterBuilderBarrelMessage,
         },
+        ...characterBuilderContractsAssemblyImportRuleOptions.patterns,
       ],
     },
   })

@@ -1,7 +1,6 @@
 import type { CharacterClass } from '../../../content/classes/class'
 import type { CharacterProficiencies } from '../../character/sheet/proficiencies'
 import type { ChoiceSet } from '../choice-set'
-import type { CharacterLanguageAssemblyContext } from './assemble-language-proficiencies'
 import { assembleLanguageProficiencyEntries } from './assemble-language-proficiencies'
 import { assembleArmorProficiencyEntries } from './assemble-armor-proficiencies'
 import { assembleSkillProficiencyEntries } from './assemble-skill-proficiencies'
@@ -23,31 +22,17 @@ export function assembleCharacterProficiencies(
   catalogIndex: CharacterBuildCatalogIndex,
   choiceSets: readonly ChoiceSet[],
   characterClass: CharacterClass | undefined,
-  languageContext?: CharacterLanguageAssemblyContext | CharacterBuildContext,
+  context: CharacterBuildContext,
 ): CharacterProficiencies {
-  const buildContext =
-    languageContext && 'characterKind' in languageContext
-      ? (languageContext as CharacterBuildContext)
-      : undefined
-  const languageAssemblyContext: CharacterLanguageAssemblyContext | undefined =
-    languageContext && 'characterCreationRules' in languageContext
-      ? {
-          rulesetId: languageContext.rulesetId,
-          characterCreationRules: languageContext.characterCreationRules,
-        }
-      : languageContext
-
-  const languages = languageAssemblyContext
-    ? assembleLanguageProficiencyEntries(
-        draft,
-        languageAssemblyContext,
-        catalogIndex.languages,
-        choiceSets,
-        characterClass,
-        buildContext,
-        catalogIndex,
-      )
-    : []
+  const languages = assembleLanguageProficiencyEntries(
+    draft,
+    context,
+    catalogIndex.languages,
+    choiceSets,
+    characterClass,
+    context,
+    catalogIndex,
+  )
 
   return {
     skills: assembleSkillProficiencyEntries(draft, catalogIndex, choiceSets, characterClass),
@@ -56,14 +41,14 @@ export function assembleCharacterProficiencies(
       catalogIndex,
       choiceSets,
       characterClass,
-      buildContext,
+      context,
     ),
     armor: assembleArmorProficiencyEntries(
       draft,
       catalogIndex,
       choiceSets,
       characterClass,
-      buildContext,
+      context,
     ),
     tools: assembleToolProficiencyEntries(draft, catalogIndex, choiceSets, characterClass),
     languages,

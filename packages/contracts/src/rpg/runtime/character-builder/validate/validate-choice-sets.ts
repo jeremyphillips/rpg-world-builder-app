@@ -1,13 +1,7 @@
 import { characterBuilderValidationMessages } from '../messages/character-builder-messages'
-import {
-  isChoiceSetSatisfied,
-  resolveChoiceSetRequiredToComplete,
-  type ChoiceSet,
-} from '../choice-set'
-import {
-  isChoiceSetBuilderComplete,
-  resolveChoiceSetAvailability,
-} from '../resolve-choice-set-availability'
+import { type ChoiceSet } from '../choice-set'
+import { resolveChoiceSetAvailability } from '../resolve-choice-set-availability'
+import { resolveChoiceSetStatus } from '../resolution/choice-set-status'
 import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../context'
 import { indexCharacterBuildCatalog } from '../context'
 import { indexPlayableBuilderCatalog } from '../preview/index-playable-builder-catalog'
@@ -39,15 +33,12 @@ function spellChoiceCountIssues(
 ): CharacterBuildValidationIssue[] {
   const issues: CharacterBuildValidationIssue[] = []
 
-  if (
-    choiceSet.required &&
-    resolveChoiceSetRequiredToComplete(choiceSet) &&
-    !isChoiceSetBuilderComplete(choiceSet, selections)
-  ) {
-    const { effectiveRequiredCount, availability } = resolveChoiceSetAvailability(choiceSet)
+  const status = resolveChoiceSetStatus(choiceSet, selections)
+  if (choiceSet.required && choiceSet.completion !== 'optional' && status.blocking) {
+    const { availability } = resolveChoiceSetAvailability(choiceSet)
 
     if (availability !== 'none') {
-      const remaining = Math.max(0, effectiveRequiredCount - selections.length)
+      const remaining = status.remainingCount
       if (remaining > 0) {
         const message =
           choiceSet.choiceType === 'cantrip'
@@ -191,7 +182,8 @@ export function validateChoiceSets(
     const selections = draft.choiceSelections[choiceSet.id] ?? []
     const stepId = getChoiceSetStepId(choiceSet)
 
-    if (choiceSet.required && !isChoiceSetSatisfied(choiceSet, selections)) {
+    const status = resolveChoiceSetStatus(choiceSet, selections)
+    if (choiceSet.required && status.blocking && choiceSet.completion !== 'optional') {
       issues.push(
         validationIssue(
           'choice_set_unsatisfied',

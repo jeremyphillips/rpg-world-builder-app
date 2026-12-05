@@ -50,6 +50,7 @@ export function resolveClassSkillChoiceSets(
       skillOptionForSlug(skillSlug, catalogIndex, characterClass.rulesetId),
     ),
     required: true,
+    completion: 'strict',
     provenance: {
       ownerKind: 'class',
       ownerLabel: characterClass.name,

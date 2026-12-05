@@ -71,6 +71,7 @@ export function EquipmentPackageSwitchResolutionModal({
   const selectionFacts = useMemo(
     () =>
       resolvePackageSwitchSelectionFacts({
+        context,
         draft,
         catalogIndex,
         choiceSets,

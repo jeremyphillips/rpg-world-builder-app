@@ -189,6 +189,7 @@ describe('equipment-step.lib', () => {
       catalogIndex: equipmentStepCatalogIndexFixture,
       choiceSets: [],
       budget,
+      context,
     })
 
     const breastplate = items.find(
@@ -206,6 +207,7 @@ describe('equipment-step.lib', () => {
       catalogIndex: equipmentStepCatalogIndexFixture,
       choiceSets: [],
       budget: budgetWithoutTierBonus,
+      context,
     })
     expect(
       itemsWithoutTierBonus.find((item) => item.equipment.id === equipmentStepBreastplateFixture.id)
@@ -246,26 +248,17 @@ describe('equipment-step.lib', () => {
       },
     }
 
-    const withContext = resolveEquipmentStepPickerItems({
+    const pickerItems = resolveEquipmentStepPickerItems({
       draft,
       characterClass: equipmentStepBardClassFixture,
       catalogIndex,
       choiceSets: [],
       context,
     })
-    const withoutContext = resolveEquipmentStepPickerItems({
-      draft,
-      characterClass: equipmentStepBardClassFixture,
-      catalogIndex,
-      choiceSets: [],
-    })
 
-    expect(withContext.items.map((item) => item.equipment.id)).toEqual([
+    expect(pickerItems.items.map((item) => item.equipment.id)).toEqual([
       equipmentStepLeatherArmorFixture.id,
     ])
-    expect(withoutContext.items.map((item) => item.equipment.id)).toEqual(
-      expect.arrayContaining([equipmentStepLeatherArmorFixture.id, campaignBlockedBattleaxe.id]),
-    )
   })
 
   it('shows equipment shopping only on the gold path', () => {

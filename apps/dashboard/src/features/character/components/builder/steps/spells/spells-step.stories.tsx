@@ -1,12 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
-import {
-  buildCharacterPreview,
-  createEmptyCharacterBuilderDraft,
-  indexCharacterBuildCatalog,
-  resolveAvailableChoices,
-} from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft, resolveAvailableChoices } from '@rpg/contracts'
+import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 
 import {
   createSpellsStepContextFixture,
@@ -79,19 +75,12 @@ export const Wizard: Story = {
     }
 
     const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-    const catalogIndex = indexCharacterBuildCatalog(context.catalog)
 
     return (
       <SpellsStep
         context={context}
         draft={draft}
-        preview={buildCharacterPreview(
-          draft,
-          catalogIndex,
-          context.characterCreationRules,
-          context.rulesetId,
-          { resolvedChoiceSets },
-        )}
+        preview={resolveCharacterBuildPreviewFixture(draft, context).preview}
         resolvedChoiceSets={resolvedChoiceSets}
         validationIssues={[]}
         onDraftChange={() => undefined}

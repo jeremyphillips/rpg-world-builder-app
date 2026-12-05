@@ -2,11 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import {
-  buildCharacterPreview,
-  createEmptyCharacterBuilderDraft,
-  resolveAvailableChoices,
-} from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
+import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 
 import {
   createStandaloneBuilderContextFixture,
@@ -24,14 +21,7 @@ describe('CharacterBuilderPreviewRail', () => {
   const context = createStandaloneBuilderContextFixture()
   const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
   const draft = createEmptyCharacterBuilderDraft()
-  const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-  const preview = buildCharacterPreview(
-    draft,
-    catalogIndex,
-    context.characterCreationRules,
-    context.rulesetId,
-    { resolvedChoiceSets },
-  )
+  const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
 
   const railProps = {
     draft,

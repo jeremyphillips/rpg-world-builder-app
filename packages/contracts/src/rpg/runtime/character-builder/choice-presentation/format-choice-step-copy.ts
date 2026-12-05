@@ -7,7 +7,7 @@ import {
   formatChoiceSetAvailabilityAfterSelection,
   formatChoiceSetRequiredLead,
 } from '../resolve-choice-set-availability'
-import { resolveChoiceSetRequiredToComplete } from '../choice-set'
+import { choiceSetUsesQuotaFillCopy } from '../choice-set'
 import {
   getLanguageGrantAddLabel,
   getLanguageGrantCompactAddLabel,
@@ -291,7 +291,7 @@ export function resolveChoiceAggregateCount(
   const selected = choiceBlocks.reduce((sum, block) => sum + block.selectedCount, 0)
   const max = choiceBlocks.reduce((sum, block) => sum + block.max, 0)
   const requiredToComplete = choiceBlocks.every((block) =>
-    resolveChoiceSetRequiredToComplete(block.choiceSet),
+    choiceSetUsesQuotaFillCopy(block.choiceSet),
   )
 
   return {

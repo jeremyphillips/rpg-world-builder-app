@@ -16,6 +16,7 @@ import {
   type CampaignInviteUnavailableReason,
   type EquipmentPickerFocusIntent,
   resolveCharacterBuildAdvisoriesForDraft,
+  resolutionChoiceSets,
 } from '@rpg/contracts'
 import type {
   CharacterBuildAcquisition,
@@ -27,7 +28,7 @@ import { Button, ButtonLink, Heading, ScrollBoundaryRegion, Spinner, Text, Alert
 import { CampaignCharacterEligibilityAlert } from '@/features/campaign'
 import { useCompleteCampaignOnboarding } from '@/features/campaign'
 
-import { useResolvedChoiceSets } from '../../../hooks/use-resolved-choice-sets'
+import { useCharacterBuildResolution } from '../../../hooks/use-character-build-resolution'
 import { useCharacterPreview } from '../../../hooks/use-character-preview'
 import { useCharacterBuildAdvisories } from '../../../hooks/use-character-build-advisories'
 import { useCharacterBuildAdvisoryConfirm } from '../../../hooks/use-character-build-advisory-confirm'
@@ -166,7 +167,8 @@ export function CharacterBuilderShell({
     onBuilderSeedApplied?.()
   }, [builderSeed, hasHydrated, onBuilderSeedApplied, replaceDraft])
 
-  const resolvedChoiceSets = useResolvedChoiceSets(draft, context)
+  const resolution = useCharacterBuildResolution(draft, context)
+  const resolvedChoiceSets = resolutionChoiceSets(resolution) ?? []
 
   const effectiveSteps = useMemo(
     () => resolveEffectiveBuilderSteps(context, draft),
@@ -219,14 +221,7 @@ export function CharacterBuilderShell({
     })
   }, [context, draft, hasHydrated, hasPendingRestore, levelConstraints.mode, patchDraft])
 
-  const preview = useCharacterPreview(
-    draft,
-    catalogIndex,
-    context.characterCreationRules,
-    context.rulesetId,
-    resolvedChoiceSets,
-    context.spellcastingProgression,
-  )
+  const preview = useCharacterPreview(resolution)
 
   const applyDraftPatch = useCallback(
     (patch: Partial<CharacterBuilderDraft>) => {
@@ -251,25 +246,24 @@ export function CharacterBuilderShell({
     [applyDraftPatch],
   )
 
-  const advisories = useCharacterBuildAdvisories(draft, context, resolvedChoiceSets)
+  const advisories = useCharacterBuildAdvisories(draft, context)
   const { confirmAdvisories, dialog: advisoryConfirmDialog } = useCharacterBuildAdvisoryConfirm({
     characterKind: context.characterKind,
   })
 
   const canCreateCharacter = useMemo(
-    () => validateBuilderFinalSubmit(draft, context, resolvedChoiceSets).ok,
-    [context, draft, resolvedChoiceSets],
+    () => validateBuilderFinalSubmit(draft, context, resolution).ok,
+    [context, draft, resolution],
   )
 
   const draftValidationIssues = useMemo(
-    () => resolveBuilderDraftValidationIssues(draft, context, resolvedChoiceSets),
-    [context, draft, resolvedChoiceSets],
+    () => resolveBuilderDraftValidationIssues(draft, context, resolution),
+    [context, draft, resolution],
   )
 
   const railValidationVisibleStepIds = useMemo(
-    () =>
-      pruneValidationVisibleStepIds(draft, context, validationVisibleStepIds, resolvedChoiceSets),
-    [context, draft, resolvedChoiceSets, validationVisibleStepIds],
+    () => pruneValidationVisibleStepIds(draft, context, validationVisibleStepIds, resolution),
+    [context, draft, resolution, validationVisibleStepIds],
   )
 
   const railIdsKey = railValidationVisibleStepIds.join('\0')
@@ -288,7 +282,7 @@ export function CharacterBuilderShell({
 
   const shouldSyncDraftValidationIssues = validationVisibleStepIds.includes(currentStepId)
   const draftValidationSyncKey = shouldSyncDraftValidationIssues
-    ? `${currentStepId}:${JSON.stringify([context, draft, resolvedChoiceSets, validationVisibleStepIds])}`
+    ? `${currentStepId}:${JSON.stringify([context, draft, resolution, validationVisibleStepIds])}`
     : ''
   const [lastDraftValidationSyncKey, setLastDraftValidationSyncKey] = useState('')
   if (shouldSyncDraftValidationIssues && draftValidationSyncKey !== lastDraftValidationSyncKey) {
@@ -299,7 +293,7 @@ export function CharacterBuilderShell({
         draft,
         context,
         currentStepId,
-        resolvedChoiceSets,
+        resolution,
       ),
     )
   }
@@ -355,7 +349,7 @@ export function CharacterBuilderShell({
     }
 
     if (railValidationVisibleStepIds.includes(stepId)) {
-      const result = validateBuilderStepSubmit(draft, context, stepId, resolvedChoiceSets)
+      const result = validateBuilderStepSubmit(draft, context, stepId, resolution)
       setValidationIssues(result.ok ? [] : result.issues)
     } else {
       setValidationIssues([])
@@ -380,7 +374,7 @@ export function CharacterBuilderShell({
     const nextDraft = touchedPatch ? mergeCharacterBuilderDraft(draft, touchedPatch) : draft
     if (touchedPatch) patchDraft(touchedPatch)
 
-    const result = validateBuilderStepSubmit(nextDraft, context, currentStepId, resolvedChoiceSets)
+    const result = validateBuilderStepSubmit(nextDraft, context, currentStepId, resolution)
     if (!result.ok) {
       setAttemptedStepIds((previous) => appendAttemptedStepId(previous, currentStepId))
       setValidationVisibleStepIds((previous) =>
@@ -412,7 +406,7 @@ export function CharacterBuilderShell({
     setValidationVisibleStepIds((previous) =>
       mergeValidationVisibleStepIds(previous, [currentStepId]),
     )
-    const result = validateBuilderStepSubmit(nextDraft, context, currentStepId, resolvedChoiceSets)
+    const result = validateBuilderStepSubmit(nextDraft, context, currentStepId, resolution)
     if (!result.ok) {
       setValidationAlertHeading(defaultValidationAlertHeading)
     }
@@ -435,15 +429,13 @@ export function CharacterBuilderShell({
     setCreateError(null)
     setCampaignEligibilityError(null)
 
-    const validation = validateBuilderFinalSubmit(draft, context, resolvedChoiceSets)
+    const validation = validateBuilderFinalSubmit(draft, context, resolution)
     if (!validation.ok) {
       applyValidationIssues(validation.issues)
       return
     }
 
-    const createAdvisories = resolveCharacterBuildAdvisoriesForDraft(draft, context, {
-      resolvedChoiceSets,
-    })
+    const createAdvisories = resolveCharacterBuildAdvisoriesForDraft(draft, context)
     if (!(await confirmAdvisories(createAdvisories))) return
 
     try {
@@ -451,7 +443,6 @@ export function CharacterBuilderShell({
         acquisition: resolveBuildAcquisition(context),
         context,
         draft,
-        resolvedChoiceSets,
         createNpc: createNpcMutation,
         createStandalonePc: createCharacterMutation,
         completeCampaignOnboarding: async (input) => {
@@ -537,7 +528,7 @@ export function CharacterBuilderShell({
                 currentStepId={currentStepId}
                 context={context}
                 catalogIndex={catalogIndex}
-                resolvedChoiceSets={resolvedChoiceSets}
+                resolution={resolution}
                 draftValidationIssues={draftValidationIssues}
                 validationVisibleStepIds={railValidationVisibleStepIds}
                 onStepSelect={navigateToStep}
@@ -580,6 +571,7 @@ export function CharacterBuilderShell({
                   spellsById={catalogIndex.spells}
                   draft={draft}
                   preview={preview}
+                  resolution={resolution}
                   resolvedChoiceSets={resolvedChoiceSets}
                   validationIssues={stepValidationIssues}
                   validationAlertHeading={validationAlertHeading}

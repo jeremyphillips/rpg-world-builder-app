@@ -9,7 +9,10 @@ import {
 import { createEmptyCharacterBuilderDraft } from '../../draft/draft'
 import { buildMagicItemAllowanceId } from '../../equipment/inventory/magic-item-selection'
 import { resolveReviewBlockingSummary } from '../resolve-review-blocking-summary'
-import { builderTestContext } from '../../__tests__/fixtures/test-fixtures'
+import {
+  builderTestContext,
+  testCharacterBuildResolution,
+} from '../../__tests__/fixtures/test-fixtures'
 import { magicItemGrantIncompleteIssueCode } from '../../equipment/step/resolve-equipment-magic-item-grant-step-issues'
 
 describe('resolveReviewBlockingSummary', () => {
@@ -26,23 +29,29 @@ describe('resolveReviewBlockingSummary', () => {
         max: 2,
         options: [{ id: 'srd-cc-5.2.1:athletics', label: 'Athletics' }],
         required: true,
+        completion: 'strict' as const,
       },
     ]
 
-    const summary = resolveReviewBlockingSummary(draft, builderTestContext, resolvedChoiceSets, [
-      {
-        code: 'name_required',
-        message: 'Enter a character name.',
-        path: 'identity.name',
-        stepId: 'identity',
-      },
-      {
-        code: 'abilities_incomplete',
-        message: 'Assign a score to every ability.',
-        path: 'abilities.scores',
-        stepId: 'abilities',
-      },
-    ])
+    const summary = resolveReviewBlockingSummary(
+      draft,
+      builderTestContext,
+      testCharacterBuildResolution(draft, resolvedChoiceSets),
+      [
+        {
+          code: 'name_required',
+          message: 'Enter a character name.',
+          path: 'identity.name',
+          stepId: 'identity',
+        },
+        {
+          code: 'abilities_incomplete',
+          message: 'Assign a score to every ability.',
+          path: 'abilities.scores',
+          stepId: 'abilities',
+        },
+      ],
+    )
 
     expect(summary.alertIssues).toHaveLength(2)
     expect(summary.requiredItems).toEqual(
@@ -94,7 +103,7 @@ describe('resolveReviewBlockingSummary', () => {
     const summary = resolveReviewBlockingSummary(
       draft,
       context,
-      [],
+      testCharacterBuildResolution(draft, []),
       [
         {
           code: magicItemGrantIncompleteIssueCode(allowanceId),
@@ -116,10 +125,11 @@ describe('resolveReviewBlockingSummary', () => {
   })
 
   it('derives alert issues from final submit validation when none are provided', () => {
+    const draft = createEmptyCharacterBuilderDraft()
     const summary = resolveReviewBlockingSummary(
-      createEmptyCharacterBuilderDraft(),
+      draft,
       builderTestContext,
-      [],
+      testCharacterBuildResolution(draft, []),
     )
 
     expect(summary.alertIssues.length).toBeGreaterThan(0)

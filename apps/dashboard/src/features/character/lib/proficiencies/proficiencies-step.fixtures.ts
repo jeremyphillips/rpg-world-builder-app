@@ -2,11 +2,12 @@ import {
   ABILITY_IDS,
   DEFAULT_ABILITY_GENERATION_RULES,
   DEFAULT_SYSTEM_RULESET_ID,
-  buildCharacterPreview,
+  buildCharacterPreviewFromResolution,
   createEmptyCharacterBuilderDraft,
   defaultCampaignMechanicsPatch,
   indexCharacterBuildCatalog,
-  resolveAvailableChoices,
+  resolveCharacterBuild,
+  resolutionChoiceSets,
   resolveCharacterCreationPatch,
   resolveProficiencyStepModel,
   type CharacterBuildContext,
@@ -167,15 +168,9 @@ export function createProficienciesStepRogueFixture(
 ) {
   const context = createProficienciesStepRogueContextFixture()
   const draft = createProficienciesStepRogueDraftFixture(draftOverrides)
-  const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-  const catalogIndex = indexCharacterBuildCatalog(context.catalog)
-  const preview = buildCharacterPreview(
-    draft,
-    catalogIndex,
-    context.characterCreationRules,
-    context.rulesetId,
-    { resolvedChoiceSets },
-  )
+  const resolution = resolveCharacterBuild(draft, context)
+  const resolvedChoiceSets = resolutionChoiceSets(resolution) ?? []
+  const preview = buildCharacterPreviewFromResolution(resolution)
   const model = resolveProficiencyStepModel({
     draft,
     context,
@@ -183,21 +178,15 @@ export function createProficienciesStepRogueFixture(
     choiceSets: resolvedChoiceSets,
   })
 
-  return { context, draft, resolvedChoiceSets, preview, model }
+  return { context, draft, resolution, resolvedChoiceSets, preview, model }
 }
 
 export function createProficienciesStepOriginLanguagesFixture() {
   const context = createPopulatedStandaloneBuilderContextFixture()
   const draft = createEmptyCharacterBuilderDraft()
-  const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-  const catalogIndex = indexCharacterBuildCatalog(context.catalog)
-  const preview = buildCharacterPreview(
-    draft,
-    catalogIndex,
-    context.characterCreationRules,
-    context.rulesetId,
-    { resolvedChoiceSets },
-  )
+  const resolution = resolveCharacterBuild(draft, context)
+  const resolvedChoiceSets = resolutionChoiceSets(resolution) ?? []
+  const preview = buildCharacterPreviewFromResolution(resolution)
   const model = resolveProficiencyStepModel({
     draft,
     context,
@@ -205,7 +194,7 @@ export function createProficienciesStepOriginLanguagesFixture() {
     choiceSets: resolvedChoiceSets,
   })
 
-  return { context, draft, resolvedChoiceSets, preview, model }
+  return { context, draft, resolution, resolvedChoiceSets, preview, model }
 }
 
 export function createProficienciesStepRogueWithSkillSelectionsFixture(

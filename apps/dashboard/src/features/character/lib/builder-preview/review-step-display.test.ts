@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
 
-import { createPopulatedStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
+import { createStandaloneFinalSubmitFixture } from '@/test/fixtures/character-build-preview'
+
 import { formatAbilityMethodLabel, resolveReviewReadyMessage } from './review-step-display'
 
 describe('review-step-display', () => {
-  const context = createPopulatedStandaloneBuilderContextFixture()
+  const { context } = createStandaloneFinalSubmitFixture()
 
   it('formats ability method labels', () => {
     expect(formatAbilityMethodLabel('manual')).toBe('Custom scores')
@@ -15,18 +16,9 @@ describe('review-step-display', () => {
   })
 
   it('returns a ready message when validation passes', () => {
-    const draft = {
-      ...createEmptyCharacterBuilderDraft(),
-      identity: { name: 'Verna', alignment: 'ng' as const, gender: 'female' as const },
-      species: { speciesId: 'srd-cc-5.2.1:dwarf' },
-      class: { classId: 'srd-cc-5.2.1:fighter', level: 1 as const },
-      abilities: {
-        method: 'standard-array' as const,
-        scores: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
-      },
-    }
+    const { draft, resolution } = createStandaloneFinalSubmitFixture()
 
-    expect(resolveReviewReadyMessage(draft, context, [], [])).toBe(
+    expect(resolveReviewReadyMessage(draft, context, [], resolution)).toBe(
       'Your character is ready to create.',
     )
   })

@@ -223,11 +223,12 @@ function QuickNpcStartingEquipmentPackageSection({
   const selectionFacts = React.useMemo(
     () =>
       deriveQuickNpcEquipmentSelectionFacts({
+        context: buildContext,
         prepared,
         catalogIndex,
         rulesetId: buildContext.rulesetId,
       }),
-    [prepared, catalogIndex, buildContext.rulesetId],
+    [prepared, catalogIndex, buildContext],
   )
   const rows = (
     selectedOption && selectedSummary
@@ -782,11 +783,12 @@ function QuickNpcAdditionalEquipmentSection({
   const selectionFacts = React.useMemo(
     () =>
       deriveQuickNpcEquipmentSelectionFacts({
+        context: buildContext,
         prepared,
         catalogIndex,
         rulesetId: buildContext.rulesetId,
       }),
-    [prepared, catalogIndex, buildContext.rulesetId],
+    [prepared, catalogIndex, buildContext],
   )
   const sourceName = React.useMemo(
     () => equipmentRecommendationSourceName(catalogIndex),

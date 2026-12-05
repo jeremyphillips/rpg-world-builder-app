@@ -7,7 +7,7 @@ import type {
   BuilderChoiceGrantedRow,
   BuilderChoiceSelectedRow,
 } from '../../choice-presentation/builder-choice-section-model'
-import { resolveChoiceSetRequiredToComplete, type ChoiceSet } from '../../choice-set'
+import { choiceSetUsesQuotaFillCopy, type ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
 import {
@@ -169,7 +169,7 @@ export function buildChoiceBlock(
       }),
     availabilityMessage: resolveChoiceBlockAvailabilityMessage(choiceSet, selections),
     counterVerb: resolveSpellChoiceCounterVerb(choiceSet, profile),
-    requiredToComplete: resolveChoiceSetRequiredToComplete(choiceSet),
+    requiredToComplete: choiceSetUsesQuotaFillCopy(choiceSet),
     effectiveRequiredCount: resolveChoiceSetAvailability(choiceSet).effectiveRequiredCount,
     compactAddLabel: formatChoiceBlockCompactAddLabel(choiceSet, selectedCount),
     isFull: selectedCount >= choiceSet.max,
@@ -185,7 +185,7 @@ export function buildClassAcquisitionAggregateCount(
 ): BuilderChoiceAggregateCount {
   const selectedCount = (draft.choiceSelections[choiceSet.id] ?? []).length
   const verb = resolveSpellChoiceCounterVerb(choiceSet, profile)
-  const requiredToComplete = resolveChoiceSetRequiredToComplete(choiceSet)
+  const requiredToComplete = choiceSetUsesQuotaFillCopy(choiceSet)
   const { effectiveRequiredCount } = resolveChoiceSetAvailability(choiceSet)
 
   return {
@@ -210,7 +210,7 @@ function buildClassCantripAcquisitionCopy(
     formatCantripAcquisitionCopy(
       profile.className,
       choiceSet.max,
-      resolveChoiceSetRequiredToComplete(choiceSet),
+      choiceSetUsesQuotaFillCopy(choiceSet),
       cantripProgression?.mutation,
     ),
   )
@@ -225,7 +225,7 @@ export function buildClassSpellAcquisitionCopy(
       spellSelection: profile.spellcasting.spellSelection,
       className: profile.className,
       max: choiceSet.max,
-      requiredToComplete: resolveChoiceSetRequiredToComplete(choiceSet),
+      requiredToComplete: choiceSetUsesQuotaFillCopy(choiceSet),
       destination: resolveSpellAcquisitionDestination(choiceSet, profile),
     }),
   )
@@ -260,7 +260,7 @@ function resolveCantripAggregateCount(
     max: block.max,
     label: formatChoiceChosenCounter(block.selectedCount, block.max, verb),
     verb,
-    requiredToComplete: resolveChoiceSetRequiredToComplete(block.choiceSet),
+    requiredToComplete: choiceSetUsesQuotaFillCopy(block.choiceSet),
   }
 }
 
@@ -454,7 +454,7 @@ function resolveFeatureBlockAggregateCount(
     max,
     label: formatChoiceChosenCounter(selected, max, verb),
     verb,
-    requiredToComplete: resolveChoiceSetRequiredToComplete(primaryBlock.choiceSet),
+    requiredToComplete: choiceSetUsesQuotaFillCopy(primaryBlock.choiceSet),
     effectiveRequiredCount: resolveChoiceSetAvailability(primaryBlock.choiceSet)
       .effectiveRequiredCount,
   }
@@ -782,7 +782,7 @@ export function buildDeferredPreparedSection(
     spellSelection: profile.spellcasting.spellSelection,
     className: profile.className,
     max: choiceSet.max,
-    requiredToComplete: resolveChoiceSetRequiredToComplete(choiceSet),
+    requiredToComplete: choiceSetUsesQuotaFillCopy(choiceSet),
     destination: 'deferredPrepared',
   })
 

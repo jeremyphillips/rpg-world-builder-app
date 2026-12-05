@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 
 import {
-  buildCharacterPreview,
   indexCharacterBuildCatalog,
+  resolutionChoiceSets,
   resolveBuilderStepReadiness,
   resolveProficiencyPickerItems,
   resolveProficiencyStepModel,
@@ -10,30 +10,18 @@ import {
 
 import { withChoiceSetSelections } from '../lib/choice-sets/choice-set-selections'
 import { reconcileProficiencyStepReadiness } from '../lib/proficiencies/proficiencies-step.lib'
+import { useCharacterPreview } from './use-character-preview'
 import type { ProficienciesStepProps } from './use-proficiencies-step.types'
 
 export function useProficienciesStep({
   context,
   draft,
-  preview,
-  resolvedChoiceSets,
+  resolution,
   onDraftChange,
 }: ProficienciesStepProps) {
   const [openChoiceSetId, setOpenChoiceSetId] = useState<string | null>(null)
-
-  const effectivePreview = useMemo(() => {
-    if (preview) return preview
-
-    const catalogIndex = indexCharacterBuildCatalog(context.catalog)
-    return buildCharacterPreview(
-      draft,
-      catalogIndex,
-      context.characterCreationRules,
-      context.rulesetId,
-      { resolvedChoiceSets },
-      context.spellcastingProgression,
-    )
-  }, [context, draft, preview, resolvedChoiceSets])
+  const preview = useCharacterPreview(resolution)
+  const resolvedChoiceSets = resolutionChoiceSets(resolution) ?? []
 
   const catalogIndex = useMemo(() => indexCharacterBuildCatalog(context.catalog), [context.catalog])
 
@@ -42,10 +30,10 @@ export function useProficienciesStep({
       resolveProficiencyStepModel({
         draft,
         context,
-        preview: effectivePreview,
+        preview,
         choiceSets: resolvedChoiceSets,
       }),
-    [context, draft, effectivePreview, resolvedChoiceSets],
+    [context, draft, preview, resolvedChoiceSets],
   )
 
   const readiness = useMemo(() => {
@@ -69,9 +57,9 @@ export function useProficienciesStep({
       draft,
       context,
       choiceSetId: activeChoiceSet.id,
-      proficiencies: effectivePreview.proficiencies,
+      proficiencies: preview.proficiencies,
     })
-  }, [activeChoiceSet, context, draft, effectivePreview.proficiencies])
+  }, [activeChoiceSet, context, draft, preview.proficiencies])
 
   const openChoiceSet = (choiceSetId: string) => {
     setOpenChoiceSetId(choiceSetId)

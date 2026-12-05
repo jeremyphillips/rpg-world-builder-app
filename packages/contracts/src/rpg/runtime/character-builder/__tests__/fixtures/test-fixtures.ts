@@ -12,6 +12,10 @@ import type {
   CharacterBuildContext,
   CharacterBuildLanguageOption,
 } from '../../context'
+import type { CharacterBuilderDraft } from '../../draft/draft'
+import type { ChoiceSet } from '../../choice-set'
+import { resolveChoiceSetStatuses } from '../../resolution/choice-set-status'
+import type { CharacterBuildResolution } from '../../resolution/resolve-character-build'
 
 export const builderTestLanguages = [
   {
@@ -82,7 +86,7 @@ export const storedFighter: ClassStored = {
   characterCreation: {
     proficiencies: {
       skills: {
-        choices: [{ id: 'class-skills', choose: 2, from: ['athletics'] }],
+        choices: [{ id: 'class-skills', choose: 2, from: ['athletics', 'acrobatics'] }],
       },
     },
   },
@@ -103,6 +107,14 @@ export const athleticsSkill = {
   name: 'Athletics',
   ability: 'str',
   examples: ['Jump farther than normal', 'Stay afloat in rough water', 'Break something'],
+} as const satisfies SkillProficiency
+
+export const acrobaticsSkill = {
+  ...athleticsSkill,
+  id: 'srd-cc-5.2.1:acrobatics',
+  slug: 'acrobatics',
+  name: 'Acrobatics',
+  ability: 'dex',
 } as const satisfies SkillProficiency
 
 export const dwarfSpecies = {
@@ -128,7 +140,7 @@ export const builderTestCatalog: CharacterBuildCatalog = {
   classes: [fighterClass],
   spells: [],
   equipment: [],
-  skillProficiencies: [athleticsSkill],
+  skillProficiencies: [athleticsSkill, acrobaticsSkill],
   organizations: [],
   feats: [],
   languages: [...builderTestLanguages],
@@ -164,3 +176,22 @@ export function createCharacterBuildContext(
 }
 
 export const builderTestContext: CharacterBuildContext = createCharacterBuildContext()
+
+/** Lightweight ready resolution for step and validation unit tests. */
+export function testCharacterBuildResolution(
+  draft: CharacterBuilderDraft,
+  choiceSets: readonly ChoiceSet[],
+  context: CharacterBuildContext = builderTestContext,
+): CharacterBuildResolution {
+  return {
+    draft,
+    context,
+    catalog: 'ready',
+    choices: {
+      status: 'ready',
+      choiceSets,
+      statuses: resolveChoiceSetStatuses(choiceSets, draft.choiceSelections),
+    },
+    loadout: { status: 'unavailable', reason: 'choices_unavailable' },
+  }
+}

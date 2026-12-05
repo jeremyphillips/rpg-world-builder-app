@@ -8,7 +8,7 @@ import {
 import { resolveCharacterBuildLoadout } from '../assembly/resolve-character-build-loadout'
 import type { CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import type { CharacterBuildEngineOptions } from '../engine-options'
+import { resolveCharacterBuild, resolutionChoiceSets } from '../resolution/resolve-character-build'
 import type { CharacterBuildAdvisoryFacts } from './character-build-advisory-facts'
 import {
   compareEquipmentAbilityScoreRequirementAdvisories,
@@ -63,9 +63,10 @@ export function resolveCharacterBuildAdvisories(
 export function resolveCharacterBuildAdvisoriesForDraft(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  options: CharacterBuildEngineOptions = {},
 ): CharacterBuildAdvisory[] {
-  const result = resolveCharacterBuildLoadout(draft, context, options.resolvedChoiceSets ?? [])
+  const resolution = resolveCharacterBuild(draft, context)
+  const choiceSets = resolutionChoiceSets(resolution) ?? []
+  const result = resolveCharacterBuildLoadout(draft, context, choiceSets)
   if (!result.ok) return []
   return resolveCharacterBuildAdvisories(result.loadout)
 }

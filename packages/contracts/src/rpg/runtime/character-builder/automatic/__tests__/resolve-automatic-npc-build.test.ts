@@ -6,7 +6,8 @@ import type { Species } from '../../../../content/species'
 import type { SkillProficiency } from '../../../../content/skill-proficiency'
 import { finalizeNpcCharacterBuild } from '../../finalize/finalize-npc'
 import type { CharacterBuildContext } from '../../context'
-import { buildChoiceSetId, isChoiceSetSatisfied } from '../../choice-set'
+import { buildChoiceSetId } from '../../choice-set'
+import { resolveChoiceSetStatus } from '../../resolution/choice-set-status'
 import {
   athleticsSkill as spellcastingAthleticsSkill,
   spellcastingTestContext,
@@ -186,7 +187,8 @@ describe('resolveAutomaticNpcBuild', () => {
     for (const choiceSet of result.resolvedChoiceSets) {
       if (!choiceSet.required) continue
       expect(
-        isChoiceSetSatisfied(choiceSet, result.draft.choiceSelections[choiceSet.id] ?? []),
+        resolveChoiceSetStatus(choiceSet, result.draft.choiceSelections[choiceSet.id] ?? [])
+          .quotaMet,
       ).toBe(true)
     }
   })
@@ -198,9 +200,7 @@ describe('resolveAutomaticNpcBuild', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
 
-    const input = finalizeNpcCharacterBuild(result.draft, context, {
-      resolvedChoiceSets: result.resolvedChoiceSets,
-    })
+    const input = finalizeNpcCharacterBuild(result.draft, context)
 
     expect(input).toMatchObject({
       name: 'Guard Captain',
@@ -402,10 +402,32 @@ describe('resolveAutomaticNpcBuild', () => {
   })
 
   it('fails with the existing unsatisfied issue when a required choice set lacks options', () => {
-    // storedFighter requires 2 skills but authors only one eligible option.
+    const impossibleSkillsFighter: ClassStored = {
+      ...storedFighter,
+      id: 'srd-cc-5.2.1:impossible-skills-fighter',
+      slug: 'impossible-skills-fighter',
+      name: 'Impossible Skills Fighter',
+      characterCreation: {
+        ...storedFighter.characterCreation,
+        proficiencies: {
+          skills: {
+            choices: [{ id: 'class-skills', choose: 2, from: ['athletics'] }],
+          },
+        },
+      },
+    }
+    const baseContext = automaticTestContext()
+    const context = {
+      ...baseContext,
+      catalog: {
+        ...baseContext.catalog,
+        classes: [automaticFighter, impossibleSkillsFighter],
+        skillProficiencies: [athleticsSkill],
+      },
+    }
     const result = resolveAutomaticNpcBuild({
-      seed: fighterSeed({ classId: storedFighter.id }),
-      context: automaticTestContext(),
+      seed: fighterSeed({ classId: impossibleSkillsFighter.id }),
+      context,
     })
 
     expect(result).toMatchObject({
@@ -413,7 +435,7 @@ describe('resolveAutomaticNpcBuild', () => {
       issues: [
         expect.objectContaining({
           code: 'choice_set_unsatisfied',
-          choiceSetId: buildChoiceSetId('class', storedFighter.id, 'class-skills'),
+          choiceSetId: buildChoiceSetId('class', impossibleSkillsFighter.id, 'class-skills'),
         }),
       ],
     })
@@ -460,9 +482,7 @@ describe('resolveAutomaticNpcBuild', () => {
       result.draft.choiceSelections[buildChoiceSetId('spellcasting', wizardClass.id, 'prepared')],
     ).toContain(`${RULESET}:fireball`)
 
-    const input = finalizeNpcCharacterBuild(result.draft, context, {
-      resolvedChoiceSets: result.resolvedChoiceSets,
-    })
+    const input = finalizeNpcCharacterBuild(result.draft, context)
     expect(input.classes).toEqual([{ classId: wizardClass.id, level: 5 }])
   })
 

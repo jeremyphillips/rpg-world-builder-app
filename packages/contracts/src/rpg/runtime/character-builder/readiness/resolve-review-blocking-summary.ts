@@ -192,15 +192,16 @@ function resolveNonActionableIssues(
 export function resolveReviewBlockingSummary(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  resolvedChoiceSets: readonly ChoiceSet[],
+  resolution: import('../resolution/resolve-character-build').CharacterBuildResolution,
   validationIssues?: CharacterBuildValidationIssue[],
 ): ReviewBlockingSummary {
+  const choiceSets = resolution.choices.status === 'ready' ? resolution.choices.choiceSets : []
   const alertIssues =
     validationIssues && validationIssues.length > 0
       ? validationIssues
-      : validateCharacterBuild(draft, context, 'finalSubmit', { resolvedChoiceSets }).issues
+      : validateCharacterBuild(draft, context, 'finalSubmit', { resolution }).issues
 
-  const choiceItems = choiceSetRequiredItems(draft, resolvedChoiceSets, alertIssues)
+  const choiceItems = choiceSetRequiredItems(draft, choiceSets, alertIssues)
   const fieldItems = stepFieldRequiredItems(draft, context, alertIssues)
   const requiredItems = [...choiceItems, ...fieldItems]
   const nonActionable = resolveNonActionableIssues(alertIssues, requiredItems)

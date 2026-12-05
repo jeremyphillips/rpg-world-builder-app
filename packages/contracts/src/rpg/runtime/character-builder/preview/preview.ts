@@ -1,24 +1,25 @@
 import type { CharacterDerivedProfile } from '../../character/derive/profile'
 import { isArmorEquipment } from '../../../content/equipment'
 import { deriveCharacterProfile } from '../../character/derive/profile'
-import type { CharacterProficiencies } from '../../character/sheet/proficiencies'
 import { formatFieldMessage } from '../../../../validation/define-message'
-import { resolveUnresolvedChoiceSetSummaries } from '../readiness/resolve-unresolved-choice-set-summaries'
-import type { ChoiceSet } from '../choice-set'
-import { characterBuilderPreviewMessages } from '../messages/character-builder-preview-messages'
-import type { ResolvedSpellcastingProgressionConfig } from '../../../campaign/rules/spellcasting-progression'
+import type { CharacterProficiencies } from '../../character/sheet/proficiencies'
+import {
+  CHARACTER_EQUIPMENT_INVENTORY_BUCKETS,
+  resolveEquippedArmorFromInventory,
+} from '../../character/sheet/equipment-inventory'
 import { resolveClassFeatureName } from '../../../content/classes/class'
-import type { CharacterBuildCatalogIndex, ResolvedCharacterCreationRules } from '../context'
-import type { SystemRulesetId } from '../../../primitives/ruleset'
-import type { CharacterBuilderDraft } from '../draft/draft'
+import { characterBuilderPreviewMessages } from '../messages/character-builder-preview-messages'
+import { getCharacterBuilderTotalLevel } from '../progression/builder-level'
 import { resolveStartingEquipmentResolution } from '../equipment/starting/resolve-starting-equipment-choice-sets'
-import type { CharacterBuildEngineOptions } from '../engine-options'
-import { toCharacterDerivationInput } from './preview-adapter'
-import { assembleStartingEquipment } from '../assembly/assemble-starting-equipment'
+import {
+  resolutionChoiceSetStatuses,
+  resolutionChoiceSets,
+  type CharacterBuildResolution,
+} from '../resolution/resolve-character-build'
+import { choiceSetStatusById } from '../resolution/choice-set-status'
 
 // ---------------------------------------------------------------------------
-// CharacterBuildPreview — builder right-panel model. Composes the global
-// derived profile with draft-specific summary fields.
+// CharacterBuildPreview — builder right-panel model. Pure function of resolution.
 // ---------------------------------------------------------------------------
 
 export type {
@@ -37,74 +38,79 @@ export type CharacterBuildPreview = CharacterDerivedProfile & {
   warnings: string[]
 }
 
-function resolveBuilderEquipmentSummary(
-  draft: CharacterBuilderDraft,
-  choiceSets: readonly ChoiceSet[],
-): string[] {
-  const labels: string[] = []
+const EMPTY_PROFICIENCIES: CharacterProficiencies = {
+  skills: [],
+  weapons: [],
+  armor: [],
+  tools: [],
+  languages: [],
+}
 
+function resolveBuilderEquipmentSummaryFromLoadout(resolution: CharacterBuildResolution): string[] {
+  if (resolution.loadout.status !== 'ready') return []
+  const { equipment, catalogIndex } = resolution.loadout.loadout
+  const labels: string[] = []
+  for (const bucket of CHARACTER_EQUIPMENT_INVENTORY_BUCKETS) {
+    for (const entry of equipment[bucket]) {
+      const item = catalogIndex.equipment.get(entry.equipmentId)
+      if (item) labels.push(item.name)
+    }
+  }
+  return labels
+}
+
+function resolveBuilderEquipmentSummaryFromChoices(resolution: CharacterBuildResolution): string[] {
+  const choiceSets = resolutionChoiceSets(resolution)
+  if (!choiceSets) return []
+
+  const labels: string[] = []
+  const draft = resolution.draft
   for (const choiceSet of choiceSets) {
     if (choiceSet.choiceType !== 'equipment') continue
-
     const selections = draft.choiceSelections[choiceSet.id] ?? []
     for (const selectedId of selections) {
       const option = choiceSet.options.find((entry) => entry.id === selectedId)
       if (option) labels.push(option.label)
     }
   }
-
   return labels
 }
 
-function resolveBuilderUnresolvedChoiceSetIds(
-  draft: CharacterBuilderDraft,
-  choiceSets: readonly ChoiceSet[],
-): string[] {
-  return resolveUnresolvedChoiceSetSummaries(draft, choiceSets).map(
-    (summary) => summary.choiceSetId,
-  )
+function resolveUnresolvedChoiceSetIds(resolution: CharacterBuildResolution): string[] {
+  const choiceSets = resolutionChoiceSets(resolution)
+  if (!choiceSets) return []
+
+  const statuses = choiceSetStatusById(resolutionChoiceSetStatuses(resolution))
+  return choiceSets
+    .filter((choiceSet) => {
+      if (!choiceSet.required) return false
+      return statuses.get(choiceSet.id)?.blocking ?? true
+    })
+    .map((choiceSet) => choiceSet.id)
 }
 
-function hasEquippedBodyArmor(
-  catalogIndex: CharacterBuildCatalogIndex,
-  draft: CharacterBuilderDraft,
-  rules: ResolvedCharacterCreationRules,
-  rulesetId: SystemRulesetId,
-): boolean {
-  const { equipment } = assembleStartingEquipment(draft, catalogIndex, {
-    startingWealth: rules.startingWealth,
-    rulesetId,
-  })
-  return equipment.armor.some((entry) => {
+function resolveBuilderAdvisoryWarnings(resolution: CharacterBuildResolution): string[] {
+  if (resolution.loadout.status !== 'ready') return []
+
+  const warnings: string[] = []
+  const { effectiveDraft, catalogIndex, characterClass, equipment } = resolution.loadout.loadout
+  const classId = effectiveDraft.class.classId
+  const resolvedClass = characterClass ?? (classId ? catalogIndex.classes.get(classId) : undefined)
+  const unarmoredDefense = resolvedClass?.features.find(
+    (feature) => feature.id === 'unarmored-defense',
+  )
+
+  const hasBodyArmor = equipment.armor.some((entry) => {
     if (!entry.equipped) return false
     const item = catalogIndex.equipment.get(entry.equipmentId)
     return item && isArmorEquipment(item) && item.category !== 'shields'
   })
-}
 
-function resolveBuilderAdvisoryWarnings(
-  draft: CharacterBuilderDraft,
-  catalogIndex: CharacterBuildCatalogIndex,
-  rules: ResolvedCharacterCreationRules,
-  rulesetId: SystemRulesetId,
-): string[] {
-  const warnings: string[] = []
-
-  const classId = draft.class.classId
-  const characterClass = classId ? catalogIndex.classes.get(classId) : undefined
-  const unarmoredDefense = characterClass?.features.find(
-    (feature) => feature.id === 'unarmored-defense',
-  )
-
-  if (
-    unarmoredDefense &&
-    characterClass &&
-    !hasEquippedBodyArmor(catalogIndex, draft, rules, rulesetId)
-  ) {
+  if (unarmoredDefense && resolvedClass && !hasBodyArmor) {
     warnings.push(
       formatFieldMessage(
         characterBuilderPreviewMessages.unarmoredDefenseNotModeled({
-          featureName: resolveClassFeatureName(unarmoredDefense, characterClass.name),
+          featureName: resolveClassFeatureName(unarmoredDefense, resolvedClass.name),
         }),
       ),
     )
@@ -113,38 +119,73 @@ function resolveBuilderAdvisoryWarnings(
   return warnings
 }
 
-/**
- * Derives the live preview model for the builder right panel.
- *
- * Tolerant of incomplete drafts — delegates stat math to
- * {@link deriveCharacterProfile} and adds builder-only summary fields.
- */
-export function buildCharacterPreview(
-  draft: CharacterBuilderDraft,
-  catalogIndex: CharacterBuildCatalogIndex,
-  rules: ResolvedCharacterCreationRules,
-  rulesetId: SystemRulesetId,
-  options: CharacterBuildEngineOptions = {},
-  spellcastingProgression?: ResolvedSpellcastingProgressionConfig,
+function deriveProfileFromResolution(
+  resolution: CharacterBuildResolution,
+): CharacterDerivedProfile {
+  const { draft, context } = resolution
+  const rules = context.characterCreationRules
+  const isLevelZeroNpc = draft.class.level === 0 && rules.levelZeroNpcs.enabled
+
+  if (resolution.loadout.status !== 'ready') {
+    return deriveCharacterProfile({
+      level: getCharacterBuilderTotalLevel(draft),
+      proficiencyBonusOverride: isLevelZeroNpc ? rules.levelZeroNpcs.proficiencyBonus : undefined,
+      armorClassRules: rules.armorClass,
+      abilityScores: draft.abilities.scores,
+      characterClass: undefined,
+      proficiencies: EMPTY_PROFICIENCIES,
+      skillProficiencies: [],
+      spellcastingProgression: context.spellcastingProgression,
+    })
+  }
+
+  const { loadout } = resolution.loadout
+  const equippedArmor = resolveEquippedArmorFromInventory({
+    equipment: loadout.equipment,
+    catalog: loadout.catalogIndex.equipment,
+  })
+
+  return deriveCharacterProfile({
+    level: getCharacterBuilderTotalLevel(loadout.effectiveDraft),
+    proficiencyBonusOverride: isLevelZeroNpc ? rules.levelZeroNpcs.proficiencyBonus : undefined,
+    armorClassRules: rules.armorClass,
+    abilityScores: loadout.effectiveDraft.abilities.scores,
+    characterClass: loadout.characterClass,
+    proficiencies: loadout.proficiencies,
+    skillProficiencies: Array.from(loadout.catalogIndex.skillProficiencies.values()),
+    equippedArmor: equippedArmor.pieces.length > 0 ? equippedArmor.pieces : undefined,
+    unresolvedEquippedArmor: equippedArmor.unresolvedEntryIds.length > 0,
+    spellcastingProgression: context.spellcastingProgression,
+  })
+}
+
+/** Derives the live preview model from a memoized build resolution. */
+export function buildCharacterPreviewFromResolution(
+  resolution: CharacterBuildResolution,
 ): CharacterBuildPreview {
-  const choiceSets = options.resolvedChoiceSets ?? []
-  const derivationInput = toCharacterDerivationInput(
-    draft,
-    catalogIndex,
-    rules,
-    choiceSets,
-    rulesetId,
-    spellcastingProgression,
-  )
-  const derived = deriveCharacterProfile(derivationInput)
+  const derived = deriveProfileFromResolution(resolution)
+  const proficiencies =
+    resolution.loadout.status === 'ready'
+      ? resolution.loadout.loadout.proficiencies
+      : EMPTY_PROFICIENCIES
+  const equipmentSummary =
+    resolution.loadout.status === 'ready'
+      ? resolveBuilderEquipmentSummaryFromLoadout(resolution)
+      : resolveBuilderEquipmentSummaryFromChoices(resolution)
+
+  const catalogIndex =
+    resolution.loadout.status === 'ready' ? resolution.loadout.loadout.catalogIndex : null
 
   return {
     ...derived,
-    proficiencies: derivationInput.proficiencies,
-    equipmentSummary: resolveBuilderEquipmentSummary(draft, choiceSets),
+    proficiencies,
+    equipmentSummary,
     startingEquipmentPending:
-      resolveStartingEquipmentResolution(draft, catalogIndex) === 'unresolvedWithPurchases',
-    unresolvedChoiceSetIds: resolveBuilderUnresolvedChoiceSetIds(draft, choiceSets),
-    warnings: resolveBuilderAdvisoryWarnings(draft, catalogIndex, rules, rulesetId),
+      catalogIndex !== null
+        ? resolveStartingEquipmentResolution(resolution.draft, catalogIndex) ===
+          'unresolvedWithPurchases'
+        : false,
+    unresolvedChoiceSetIds: resolveUnresolvedChoiceSetIds(resolution),
+    warnings: resolveBuilderAdvisoryWarnings(resolution),
   }
 }

@@ -6,7 +6,8 @@ import {
   type CharacterBuildCatalog,
   type CharacterBuildContext,
 } from '../../../context'
-import { buildCharacterPreview } from '../../../preview/preview'
+import { buildCharacterPreviewFromResolution } from '../../../preview/preview'
+import { resolveCharacterBuild } from '../../../resolution/resolve-character-build'
 import { resolveAvailableChoices } from '../../registry/resolve-choices'
 import { resolveClassSkillChoiceSets } from '../../class/resolve-class-skill-choice-sets'
 import { resolveSpeciesTraitGrantChoiceSets } from '../../species/resolve-species-trait-grant-choice-sets'
@@ -24,9 +25,6 @@ import {
 
 describe('resolveProficiencyStepModel', () => {
   const catalogIndex = indexCharacterBuildCatalog(proficiencyTestCatalog)
-  const rules = proficiencyTestContext.characterCreationRules
-  const rulesetId = proficiencyTestContext.rulesetId
-
   it('returns fixed grants in the summary and interactive sections for choices', () => {
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
@@ -34,9 +32,9 @@ describe('resolveProficiencyStepModel', () => {
       choiceSelections: {},
     }
     const choiceSets = resolveAvailableChoices(draft, proficiencyTestContext)
-    const preview = buildCharacterPreview(draft, catalogIndex, rules, rulesetId, {
-      resolvedChoiceSets: choiceSets,
-    })
+    const preview = buildCharacterPreviewFromResolution(
+      resolveCharacterBuild(draft, proficiencyTestContext),
+    )
 
     const model = resolveProficiencyStepModel({
       draft,
@@ -104,9 +102,9 @@ describe('resolveProficiencyStepModel', () => {
         [choiceSets[0]!.id]: [stealthSkill.id, 'removed-skill'],
       },
     }
-    const preview = buildCharacterPreview(draft, catalogIndex, rules, rulesetId, {
-      resolvedChoiceSets: choiceSets,
-    })
+    const preview = buildCharacterPreviewFromResolution(
+      resolveCharacterBuild(draft, proficiencyTestContext),
+    )
 
     const model = resolveProficiencyStepModel({
       draft,
@@ -142,9 +140,9 @@ describe('resolveProficiencyStepModel', () => {
         [choiceSets[0]!.id]: [acrobaticsSkill.id],
       },
     }
-    const preview = buildCharacterPreview(draft, catalogIndex, rules, rulesetId, {
-      resolvedChoiceSets: choiceSets,
-    })
+    const preview = buildCharacterPreviewFromResolution(
+      resolveCharacterBuild(draft, proficiencyTestContext),
+    )
 
     const model = resolveProficiencyStepModel({
       draft,
@@ -166,9 +164,9 @@ describe('resolveProficiencyStepModel', () => {
   it('flags unresolved prerequisites when class progression is blocked', () => {
     const draft = createEmptyCharacterBuilderDraft()
     const choiceSets = resolveAvailableChoices(draft, proficiencyTestContext)
-    const preview = buildCharacterPreview(draft, catalogIndex, rules, rulesetId, {
-      resolvedChoiceSets: choiceSets,
-    })
+    const preview = buildCharacterPreviewFromResolution(
+      resolveCharacterBuild(draft, proficiencyTestContext),
+    )
 
     const model = resolveProficiencyStepModel({
       draft,
@@ -313,9 +311,9 @@ describe('resolveProficiencyStepModel', () => {
       species: { speciesId: humanSpecies.id },
     }
     const choiceSets = resolveSpeciesTraitGrantChoiceSets(draft, catalogIndex, context)
-    const preview = buildCharacterPreview(draft, catalogIndex, rules, rulesetId, {
-      resolvedChoiceSets: choiceSets,
-    })
+    const preview = buildCharacterPreviewFromResolution(
+      resolveCharacterBuild(draft, proficiencyTestContext),
+    )
 
     const model = resolveProficiencyStepModel({
       draft,
@@ -341,9 +339,9 @@ describe('resolveProficiencyStepModel', () => {
       species: { speciesId: elfSpecies.id },
     }
     const choiceSets = resolveSpeciesTraitGrantChoiceSets(draft, catalogIndex, context)
-    const preview = buildCharacterPreview(draft, catalogIndex, rules, rulesetId, {
-      resolvedChoiceSets: choiceSets,
-    })
+    const preview = buildCharacterPreviewFromResolution(
+      resolveCharacterBuild(draft, proficiencyTestContext),
+    )
 
     const model = resolveProficiencyStepModel({
       draft,

@@ -12,8 +12,12 @@ const skillChoiceSet = {
   label: 'Choose Skills',
   min: 2,
   max: 2,
-  options: [{ id: 'srd-cc-5.2.1:athletics', label: 'Athletics' }],
+  options: [
+    { id: 'srd-cc-5.2.1:athletics', label: 'Athletics' },
+    { id: 'srd-cc-5.2.1:acrobatics', label: 'Acrobatics' },
+  ],
   required: true,
+  completion: 'strict',
 } as const satisfies ChoiceSet
 
 const optionalChoiceSet = {

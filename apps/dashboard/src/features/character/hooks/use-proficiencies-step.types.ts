@@ -1,8 +1,7 @@
 import type {
   CharacterBuildContext,
   CharacterBuilderDraft,
-  CharacterBuildPreview,
-  ChoiceSet,
+  CharacterBuildResolution,
 } from '@rpg/contracts'
 import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 
@@ -11,8 +10,7 @@ import type { CharacterBuilderNavigateToStep } from '../lib/builder/character-bu
 export type ProficienciesStepProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
-  preview: CharacterBuildPreview | null
-  resolvedChoiceSets: readonly ChoiceSet[]
+  resolution: CharacterBuildResolution
   validationIssues: CharacterBuildValidationIssue[]
   onDraftChange: (patch: Partial<CharacterBuilderDraft>) => void
   onNavigateToStep: CharacterBuilderNavigateToStep

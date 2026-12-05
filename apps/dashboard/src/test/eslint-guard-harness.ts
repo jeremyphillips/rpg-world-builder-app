@@ -5,14 +5,22 @@ import { ESLint } from 'eslint'
 
 export const dashboardRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
-export const restrictedImportsRuleId = '@typescript-eslint/no-restricted-imports'
+export const restrictedImportsRuleIds = [
+  'no-restricted-imports',
+  '@typescript-eslint/no-restricted-imports',
+] as const
 
 export function isRestrictedImportViolation(
   messages: ESLint.LintResult['messages'] | undefined,
 ): boolean {
   return (
     messages?.some(
-      (message) => message.ruleId === restrictedImportsRuleId && message.severity === 2,
+      (message) =>
+        message.severity === 2 &&
+        message.ruleId !== null &&
+        restrictedImportsRuleIds.includes(
+          message.ruleId as (typeof restrictedImportsRuleIds)[number],
+        ),
     ) ?? false
   )
 }

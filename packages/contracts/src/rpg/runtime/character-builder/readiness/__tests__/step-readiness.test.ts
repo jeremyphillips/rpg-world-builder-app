@@ -107,6 +107,12 @@ const equipmentBardClass: ClassStored = {
             },
           ],
         },
+        {
+          id: 'starting-gold',
+          label: 'Starting Gold',
+          items: [],
+          wealth: { gp: 50 },
+        },
       ],
     },
   },

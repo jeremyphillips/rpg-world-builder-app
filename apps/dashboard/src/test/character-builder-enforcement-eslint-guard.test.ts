@@ -115,6 +115,16 @@ describe('character builder subsystem ESLint enforcement', () => {
       speciesStepPath,
       true,
     ],
+    [
+      "import { assembleCharacterProficiencies } from '@rpg/contracts/rpg/runtime/character-builder/assembly/assemble-proficiencies'",
+      outsideFeaturePath,
+      true,
+    ],
+    [
+      "import { toCharacterDerivationInput } from '@rpg/contracts/rpg/runtime/character-builder/preview/preview-adapter'",
+      outsideFeaturePath,
+      true,
+    ],
   ])('lintText case: %s → restricted=%s', async (source, filePath, expectRestricted) => {
     await expectRestrictedImport(source, filePath, expectRestricted)
   })

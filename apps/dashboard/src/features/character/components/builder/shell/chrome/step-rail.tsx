@@ -4,7 +4,7 @@ import {
   type CharacterBuildCatalogIndex,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
-  type ChoiceSet,
+  type CharacterBuildResolution,
 } from '@rpg/contracts'
 import type {
   CharacterBuilderStepId,
@@ -26,8 +26,8 @@ export type CharacterBuilderStepRailProps = {
   currentStepId: CharacterBuilderStepId
   context: CharacterBuildContext
   catalogIndex: CharacterBuildCatalogIndex
-  /** Pass `null` in MVP-A so choice-dependent steps show as deferred. */
-  resolvedChoiceSets: readonly ChoiceSet[] | null
+  /** Pass `null` before resolution is available (deferred choice-dependent steps). */
+  resolution: CharacterBuildResolution | null
   /** Live draft-phase issues used for completion/readiness only — not rail error icons. */
   draftValidationIssues: CharacterBuildValidationIssue[]
   /** Steps that may show a rail error after a failed Continue or Create. */
@@ -40,7 +40,7 @@ export function CharacterBuilderStepRail({
   currentStepId,
   context,
   catalogIndex,
-  resolvedChoiceSets,
+  resolution,
   draftValidationIssues,
   validationVisibleStepIds,
   onStepSelect,
@@ -88,7 +88,7 @@ export function CharacterBuilderStepRail({
             draft,
             currentStepId,
             context,
-            resolvedChoiceSets,
+            resolution,
             draftValidationIssues,
             validationVisibleStepIds,
             catalogIndex,

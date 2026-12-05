@@ -2,8 +2,8 @@ import {
   validateCharacterBuild,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
+  type CharacterBuildResolution,
   type CharacterBuildValidationResult,
-  type ChoiceSet,
 } from '@rpg/contracts'
 import type {
   CharacterBuilderStepId,
@@ -14,40 +14,36 @@ export function validateBuilderStepSubmit(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
   stepId: CharacterBuilderStepId,
-  resolvedChoiceSets: readonly ChoiceSet[],
+  resolution: CharacterBuildResolution,
 ): CharacterBuildValidationResult {
   return validateCharacterBuild(draft, context, 'stepSubmit', {
     stepId,
-    resolvedChoiceSets,
+    resolution,
   })
 }
 
 export function validateBuilderFinalSubmit(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  resolvedChoiceSets: readonly ChoiceSet[],
+  resolution: CharacterBuildResolution,
 ): CharacterBuildValidationResult {
-  return validateCharacterBuild(draft, context, 'finalSubmit', {
-    resolvedChoiceSets,
-  })
+  return validateCharacterBuild(draft, context, 'finalSubmit', { resolution })
 }
 
 export function validateBuilderDraft(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  resolvedChoiceSets: readonly ChoiceSet[],
+  resolution: CharacterBuildResolution,
 ): CharacterBuildValidationResult {
-  return validateCharacterBuild(draft, context, 'draft', {
-    resolvedChoiceSets,
-  })
+  return validateCharacterBuild(draft, context, 'draft', { resolution })
 }
 
 export function resolveBuilderDraftValidationIssues(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
-  resolvedChoiceSets: readonly ChoiceSet[],
+  resolution: CharacterBuildResolution,
 ): CharacterBuildValidationIssue[] {
-  return validateBuilderDraft(draft, context, resolvedChoiceSets).issues
+  return validateBuilderDraft(draft, context, resolution).issues
 }
 
 export function issuesForStep(
@@ -63,9 +59,9 @@ export function resolveStepValidationIssuesAfterDraftChange(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
   stepId: CharacterBuilderStepId,
-  resolvedChoiceSets: readonly ChoiceSet[],
+  resolution: CharacterBuildResolution,
 ): CharacterBuildValidationIssue[] {
   const remainingIssues = issues.filter((issue) => issue.stepId !== stepId)
-  const result = validateBuilderStepSubmit(draft, context, stepId, resolvedChoiceSets)
+  const result = validateBuilderStepSubmit(draft, context, stepId, resolution)
   return result.ok ? remainingIssues : [...remainingIssues, ...result.issues]
 }

@@ -4,13 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import {
-  buildCharacterPreview,
   characterBuilderStepReadinessMessages,
   createEmptyCharacterBuilderDraft,
   formatFieldMessage,
-  indexCharacterBuildCatalog,
   resolveAvailableChoices,
 } from '@rpg/contracts'
+import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 
 import { BUILDER_STEP_CHOOSE_CLASS_PROMPT_ACTION_LABEL } from '../../../../lib/builder/builder-step-choose-class-prompt.lib'
 import {
@@ -93,15 +92,7 @@ describe('SpellsStep', () => {
         scores: { str: 8, dex: 14, con: 13, int: 15, wis: 12, cha: 10 },
       },
     }
-    const resolvedChoiceSets = resolveAvailableChoices(draft, context)
-    const catalogIndex = indexCharacterBuildCatalog(context.catalog)
-    const preview = buildCharacterPreview(
-      draft,
-      catalogIndex,
-      context.characterCreationRules,
-      context.rulesetId,
-      { resolvedChoiceSets },
-    )
+    const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
 
     render(
       <SpellsStep

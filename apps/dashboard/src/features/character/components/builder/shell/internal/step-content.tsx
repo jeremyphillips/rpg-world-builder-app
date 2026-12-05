@@ -3,6 +3,7 @@ import type {
   CharacterBuildContext,
   CharacterBuilderDraft,
   CharacterBuildPreview,
+  CharacterBuildResolution,
   ChoiceSet,
   EquipmentPickerFocusIntent,
 } from '@rpg/contracts'
@@ -27,6 +28,7 @@ export type CharacterBuilderStepContentProps = {
   spellsById: CharacterBuildCatalogIndex['spells']
   draft: CharacterBuilderDraft
   preview: CharacterBuildPreview | null
+  resolution: CharacterBuildResolution
   resolvedChoiceSets: readonly ChoiceSet[]
   validationIssues: CharacterBuildValidationIssue[]
   validationAlertHeading: string
@@ -44,6 +46,7 @@ export function CharacterBuilderStepContent({
   spellsById,
   draft,
   preview,
+  resolution,
   resolvedChoiceSets,
   validationIssues,
   validationAlertHeading,
@@ -112,7 +115,7 @@ export function CharacterBuilderStepContent({
           context={context}
           draft={draft}
           preview={preview}
-          resolvedChoiceSets={resolvedChoiceSets}
+          resolution={resolution}
           validationIssues={validationIssues}
           validationHeading={validationAlertHeading}
           onNavigateToStep={onNavigateToStep}
@@ -123,8 +126,7 @@ export function CharacterBuilderStepContent({
         <ProficienciesStep
           context={context}
           draft={draft}
-          preview={preview}
-          resolvedChoiceSets={resolvedChoiceSets}
+          resolution={resolution}
           validationIssues={validationIssues}
           onDraftChange={onDraftChange}
           onNavigateToStep={onNavigateToStep}

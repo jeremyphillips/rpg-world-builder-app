@@ -6,7 +6,12 @@ import { abilityValidationMessages } from '../../../../vocab/ability-messages'
 import type { CampaignNpcBuildContext } from '../../context'
 import { createEmptyCharacterBuilderDraft } from '../../draft/draft'
 import type { CharacterBuilderDraft } from '../../draft/draft'
-import { builderTestContext } from '../../__tests__/fixtures/test-fixtures'
+import {
+  builderTestContext,
+  testCharacterBuildResolution,
+} from '../../__tests__/fixtures/test-fixtures'
+import { ORIGIN_LANGUAGES_CHOICE_ID } from '../../../../primitives/proficiency/character-creation-proficiency-rules'
+import { resolveCharacterBuild } from '../../resolution/resolve-character-build'
 import {
   highLevelWizardSpell,
   spellcastingTestContext,
@@ -27,6 +32,14 @@ function makeCompleteDraft(overrides: Partial<CharacterBuilderDraft> = {}): Char
       scores: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
     },
     ...overrides,
+    choiceSelections: {
+      'class:srd-cc-5.2.1:fighter:class-skills': [
+        'srd-cc-5.2.1:athletics',
+        'srd-cc-5.2.1:acrobatics',
+      ],
+      [`ruleset:srd-cc-5.2.1:${ORIGIN_LANGUAGES_CHOICE_ID}`]: ['elvish', 'dwarvish'],
+      ...overrides.choiceSelections,
+    },
   }
 }
 
@@ -52,10 +65,15 @@ describe('validateCharacterBuild', () => {
     expect(result.issues.some((issue) => issue.code === 'name_required')).toBe(true)
   })
 
-  it('stepSubmit blocks choice steps when resolvedChoiceSets is null', () => {
-    const result = validateCharacterBuild(makeCompleteDraft(), builderTestContext, 'stepSubmit', {
+  it('stepSubmit blocks choice steps when resolution choices are unavailable', () => {
+    const draft = makeCompleteDraft()
+    const unavailableCatalogContext = {
+      ...builderTestContext,
+      catalog: {} as typeof builderTestContext.catalog,
+    }
+    const result = validateCharacterBuild(draft, unavailableCatalogContext, 'stepSubmit', {
       stepId: 'proficiencies',
-      resolvedChoiceSets: null,
+      resolution: resolveCharacterBuild(draft, unavailableCatalogContext),
     })
     expect(result.ok).toBe(false)
     expect(result.issues.some((issue) => issue.code === 'choice_sets_loading')).toBe(true)
@@ -197,8 +215,9 @@ describe('validateCharacterBuild', () => {
   })
 
   it('validates required ChoiceSet min/max on finalSubmit', () => {
-    const result = validateCharacterBuild(makeCompleteDraft(), builderTestContext, 'finalSubmit', {
-      resolvedChoiceSets: [
+    const draft = makeCompleteDraft()
+    const result = validateCharacterBuild(draft, builderTestContext, 'finalSubmit', {
+      resolution: testCharacterBuildResolution(draft, [
         {
           id: 'class:srd-cc-5.2.1:fighter:skills',
           sourceType: 'class',
@@ -209,8 +228,9 @@ describe('validateCharacterBuild', () => {
           max: 2,
           options: [{ id: 'srd-cc-5.2.1:athletics', label: 'Athletics' }],
           required: true,
+          completion: 'strict',
         },
-      ],
+      ]),
     })
 
     expect(result.ok).toBe(false)
@@ -228,6 +248,7 @@ describe('validateCharacterBuild', () => {
       max: 2,
       options: wizardCantrips.slice(0, 2).map((spell) => ({ id: spell.id, label: spell.name })),
       required: true,
+      completion: 'pool_relaxed' as const,
     }
     const spellChoiceSet = {
       id: `spellcasting:${wizardClass.id}:spells`,
@@ -239,24 +260,30 @@ describe('validateCharacterBuild', () => {
       max: 1,
       options: [{ id: wizardLevelOneSpells[0]!.id, label: wizardLevelOneSpells[0]!.name }],
       required: true,
+      completion: 'strict' as const,
     }
     const wizardDraft = makeCompleteDraft({
       species: { speciesId: 'srd-cc-5.2.1:fixture-dwarf' },
       class: { classId: wizardClass.id, level: 1 },
     })
 
-    const unsatisfied = validateCharacterBuild(
-      {
-        ...wizardDraft,
-        choiceSelections: {
-          [cantripChoiceSet.id]: [wizardCantrips[0]!.id],
-        },
+    const unsatisfiedDraft = {
+      ...wizardDraft,
+      choiceSelections: {
+        [cantripChoiceSet.id]: [wizardCantrips[0]!.id],
       },
+    }
+    const unsatisfied = validateCharacterBuild(
+      unsatisfiedDraft,
       spellcastingTestContext,
       'stepSubmit',
       {
         stepId: 'spells',
-        resolvedChoiceSets: [cantripChoiceSet, spellChoiceSet],
+        resolution: testCharacterBuildResolution(
+          unsatisfiedDraft,
+          [cantripChoiceSet, spellChoiceSet],
+          spellcastingTestContext,
+        ),
       },
     )
 
@@ -278,40 +305,40 @@ describe('validateCharacterBuild', () => {
       ),
     ).toBe(true)
 
-    const tooMany = validateCharacterBuild(
-      {
-        ...wizardDraft,
-        choiceSelections: {
-          [cantripChoiceSet.id]: wizardCantrips.slice(0, 3).map((spell) => spell.id),
-        },
+    const tooManyDraft = {
+      ...wizardDraft,
+      choiceSelections: {
+        [cantripChoiceSet.id]: wizardCantrips.slice(0, 3).map((spell) => spell.id),
       },
-      spellcastingTestContext,
-      'stepSubmit',
-      {
-        stepId: 'spells',
-        resolvedChoiceSets: [cantripChoiceSet],
-      },
-    )
+    }
+    const tooMany = validateCharacterBuild(tooManyDraft, spellcastingTestContext, 'stepSubmit', {
+      stepId: 'spells',
+      resolution: testCharacterBuildResolution(
+        tooManyDraft,
+        [cantripChoiceSet],
+        spellcastingTestContext,
+      ),
+    })
 
     expect(tooMany.ok).toBe(false)
     expect(tooMany.issues[0]?.message).toBe(
       formatFieldMessage(characterBuilderValidationMessages.removeCantrips({ count: 1 })),
     )
 
-    const stale = validateCharacterBuild(
-      {
-        ...wizardDraft,
-        choiceSelections: {
-          [cantripChoiceSet.id]: [wizardCantrips[0]!.id, 'srd-cc-5.2.1:removed-cantrip'],
-        },
+    const staleDraft = {
+      ...wizardDraft,
+      choiceSelections: {
+        [cantripChoiceSet.id]: [wizardCantrips[0]!.id, 'srd-cc-5.2.1:removed-cantrip'],
       },
-      spellcastingTestContext,
-      'stepSubmit',
-      {
-        stepId: 'spells',
-        resolvedChoiceSets: [cantripChoiceSet],
-      },
-    )
+    }
+    const stale = validateCharacterBuild(staleDraft, spellcastingTestContext, 'stepSubmit', {
+      stepId: 'spells',
+      resolution: testCharacterBuildResolution(
+        staleDraft,
+        [cantripChoiceSet],
+        spellcastingTestContext,
+      ),
+    })
 
     expect(stale.ok).toBe(false)
     expect(stale.issues.some((issue) => issue.code === 'spell_no_longer_available')).toBe(true)
@@ -323,24 +350,34 @@ describe('validateCharacterBuild', () => {
       ),
     )
 
-    const wrongLevel = validateCharacterBuild(
-      {
-        ...wizardDraft,
-        choiceSelections: {
-          [spellChoiceSet.id]: [highLevelWizardSpell.id],
-        },
+    const wrongLevelDraft = {
+      ...wizardDraft,
+      choiceSelections: {
+        [cantripChoiceSet.id]: [wizardCantrips[0]!.id, wizardCantrips[1]!.id],
+        [spellChoiceSet.id]: [highLevelWizardSpell.id],
       },
+    }
+    const wrongLevel = validateCharacterBuild(
+      wrongLevelDraft,
       spellcastingTestContext,
       'stepSubmit',
       {
         stepId: 'spells',
-        resolvedChoiceSets: [spellChoiceSet],
+        resolution: testCharacterBuildResolution(
+          wrongLevelDraft,
+          [cantripChoiceSet, spellChoiceSet],
+          spellcastingTestContext,
+        ),
       },
     )
 
     expect(wrongLevel.ok).toBe(false)
-    expect(wrongLevel.issues[0]?.code).toBe('spell_not_selectable_at_level')
-    expect(wrongLevel.issues[0]?.message).toBe(
+    expect(wrongLevel.issues.some((issue) => issue.code === 'spell_not_selectable_at_level')).toBe(
+      true,
+    )
+    expect(
+      wrongLevel.issues.find((issue) => issue.code === 'spell_not_selectable_at_level')?.message,
+    ).toBe(
       formatFieldMessage(
         characterBuilderValidationMessages.spellNotSelectableAtLevel({
           spellLabel: 'Fireball',

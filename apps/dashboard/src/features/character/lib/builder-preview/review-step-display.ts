@@ -4,7 +4,7 @@ import {
   validateCharacterBuild,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
-  type ChoiceSet,
+  type CharacterBuildResolution,
 } from '@rpg/contracts'
 import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 
@@ -14,15 +14,13 @@ export function resolveReviewReadyMessage(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
   displayIssues: CharacterBuildValidationIssue[],
-  resolvedChoiceSets: readonly ChoiceSet[],
+  resolution: CharacterBuildResolution,
 ): string | null {
   const chrome = getBuilderChromeCopyForContext(context)
 
   if (displayIssues.length > 0) return null
 
-  const validation = validateCharacterBuild(draft, context, 'finalSubmit', {
-    resolvedChoiceSets,
-  })
+  const validation = validateCharacterBuild(draft, context, 'finalSubmit', { resolution })
 
   return validation.ok ? chrome.reviewReadyMessage : chrome.reviewBlockedMessage
 }

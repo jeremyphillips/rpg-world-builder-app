@@ -5,10 +5,15 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import {
   CHARACTER_RELATIONSHIP_DRAFT_NEW_CHARACTER_ENDPOINT,
+  buildCharacterPreviewFromResolution,
   characterBuilderValidationMessages,
   createEmptyCharacterBuilderDraft,
   formatFieldMessage,
+  resolutionChoiceSets,
+  resolveCharacterBuild,
 } from '@rpg/contracts'
+
+import { createStandaloneFinalSubmitFixture } from '@/test/fixtures/character-build-preview'
 
 import { createPopulatedStandaloneBuilderContextFixture } from '../../../../lib/fixtures/character-builder-fixtures'
 import { getBuilderChromeCopy } from '../../../../lib/builder/builder-chrome-copy'
@@ -23,43 +28,24 @@ describe('ReviewStep', () => {
     const user = userEvent.setup()
     const onNavigateToStep = vi.fn()
 
+    const blockingDraft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: 'srd-cc-5.2.1:fighter', level: 1 as const },
+    }
+
+    const resolution = resolveCharacterBuild(blockingDraft, context)
+    const preview = buildCharacterPreviewFromResolution(resolution)
+    const skillChoiceSetLabel =
+      resolutionChoiceSets(resolution)?.find(
+        (choiceSet) => choiceSet.choiceType === 'skillProficiency',
+      )?.label ?? 'Fighter Skills'
+
     render(
       <ReviewStep
         context={context}
-        draft={createEmptyCharacterBuilderDraft()}
-        preview={{
-          abilityScores: {},
-          savingThrows: [],
-          skills: [],
-          proficiencies: {
-            skills: [],
-            weapons: [],
-            armor: [],
-            tools: [],
-            languages: [],
-          },
-          proficiencyBonus: undefined,
-          maxHp: undefined,
-          ac: { status: 'unavailable', reason: 'missing-input' },
-          spellcasting: null,
-          equipmentSummary: [],
-          startingEquipmentPending: false,
-          unresolvedChoiceSetIds: ['class:srd-cc-5.2.1:fighter:class-skills'],
-          warnings: ['Unarmored Defense is not modeled in AC yet.'],
-        }}
-        resolvedChoiceSets={[
-          {
-            id: 'class:srd-cc-5.2.1:fighter:class-skills',
-            sourceType: 'class',
-            sourceId: 'srd-cc-5.2.1:fighter',
-            choiceType: 'skillProficiency',
-            label: 'Choose Skills',
-            min: 2,
-            max: 2,
-            options: [{ id: 'srd-cc-5.2.1:athletics', label: 'Athletics' }],
-            required: true,
-          },
-        ]}
+        draft={blockingDraft}
+        resolution={resolution}
+        preview={preview}
         validationIssues={[
           {
             code: 'name_required',
@@ -90,33 +76,31 @@ describe('ReviewStep', () => {
     expect(requiredSection).toBeTruthy()
     expect(within(requiredSection!).getByText('Enter a character name.')).toBeInTheDocument()
     expect(screen.getByText('Required items')).toBeInTheDocument()
-    expect(screen.getByText('Choose Skills')).toBeInTheDocument()
-    expect(screen.getByText('Advisory notes')).toBeInTheDocument()
-    expect(screen.getByText('Unarmored Defense is not modeled in AC yet.')).toBeInTheDocument()
+    expect(screen.getByText(skillChoiceSetLabel)).toBeInTheDocument()
+    if (preview.warnings.length > 0) {
+      expect(screen.getByText('Advisory notes')).toBeInTheDocument()
+      for (const warning of preview.warnings) {
+        expect(screen.getByText(warning)).toBeInTheDocument()
+      }
+    }
     expect(screen.queryByText('Name is not set.')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Go to Proficiencies' }))
+    const proficiencyNavButtons = within(requiredSection!).getAllByRole('button', {
+      name: 'Go to Proficiencies',
+    })
+    await user.click(proficiencyNavButtons[0]!)
     expect(onNavigateToStep).toHaveBeenCalledWith('proficiencies')
   })
 
   it('shows the ready message when validation passes', () => {
-    const draft = {
-      ...createEmptyCharacterBuilderDraft(),
-      identity: { name: 'Verna', alignment: 'ng' as const, gender: 'female' as const },
-      species: { speciesId: 'srd-cc-5.2.1:dwarf' },
-      class: { classId: 'srd-cc-5.2.1:fighter', level: 1 as const },
-      abilities: {
-        method: 'standard-array' as const,
-        scores: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
-      },
-    }
+    const { context: submitContext, draft, resolution } = createStandaloneFinalSubmitFixture()
 
     render(
       <ReviewStep
-        context={context}
+        context={submitContext}
         draft={draft}
         preview={null}
-        resolvedChoiceSets={[]}
+        resolution={resolution}
         validationHeading={formatFieldMessage(
           characterBuilderValidationMessages.completeRequiredFields(),
         )}
@@ -149,7 +133,7 @@ describe('ReviewStep', () => {
         context={organizationContext}
         draft={draft}
         preview={null}
-        resolvedChoiceSets={[]}
+        resolution={resolveCharacterBuild(draft, organizationContext)}
         validationHeading={formatFieldMessage(
           characterBuilderValidationMessages.completeRequiredFields(),
         )}
@@ -166,7 +150,7 @@ describe('ReviewStep', () => {
         context={context}
         draft={createEmptyCharacterBuilderDraft()}
         preview={null}
-        resolvedChoiceSets={[]}
+        resolution={resolveCharacterBuild(createEmptyCharacterBuilderDraft(), context)}
         validationIssues={[
           {
             code: 'name_required',

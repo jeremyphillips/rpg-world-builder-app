@@ -7,7 +7,8 @@ import { getWeaponCategorySummaryLabel } from '../../../../vocab/weapon/category
 import { getProficiencyDomainCompactLabel } from '../../../../vocab/proficiency'
 import { getAbilityLabel } from '../../../../vocab/ability'
 import type { CharacterBuildPreview } from '../../preview/preview'
-import { isChoiceSetSatisfied, type ChoiceSet } from '../../choice-set'
+import type { ChoiceSet } from '../../choice-set'
+import { resolveChoiceSetStatus } from '../../resolution/choice-set-status'
 import type { CharacterBuildContext } from '../../context'
 import { indexCharacterBuildCatalog } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
@@ -458,7 +459,7 @@ export function resolveProficiencyStepModel({
   const hasPendingChoices = proficiencyChoiceSets.some(
     (choiceSet) =>
       choiceSet.required &&
-      !isChoiceSetSatisfied(choiceSet, draft.choiceSelections[choiceSet.id] ?? []),
+      resolveChoiceSetStatus(choiceSet, draft.choiceSelections[choiceSet.id] ?? []).blocking,
   )
 
   const hasUnresolvedPrerequisites = !classId && isClassProgressionApplicable(draft.class.level)

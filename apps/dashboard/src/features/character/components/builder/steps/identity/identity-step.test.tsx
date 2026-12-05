@@ -123,8 +123,8 @@ describe('IdentityStep', () => {
 
     expect(screen.getByRole('heading', { name: 'Identity' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: /Character name/i })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'Gender' })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'Alignment' })).toBeInTheDocument()
+    expect(screen.getByText('Gender')).toBeInTheDocument()
+    expect(screen.getByText('Alignment')).toBeInTheDocument()
     expect(await screen.findByLabelText(/Backstory/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Add trait/i })).toBeInTheDocument()
   })

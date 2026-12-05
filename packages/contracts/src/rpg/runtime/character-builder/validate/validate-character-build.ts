@@ -3,6 +3,11 @@ import type { ChoiceSet } from '../choice-set'
 import type { CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
 import type { CharacterBuildEngineOptions } from '../engine-options'
+import {
+  resolveCharacterBuild,
+  resolutionChoiceSets,
+  type CharacterBuildResolution,
+} from '../resolution/resolve-character-build'
 import type { CharacterBuilderStepId } from '../../../character-builder/step-ids'
 import { isChoiceStep, resolveEffectiveBuilderSteps } from '../steps'
 import { characterRelationshipDraftEdgesSchema } from '../../character-relationships/draft'
@@ -128,10 +133,10 @@ function validateAllSteps(
 
 function shouldValidateChoiceStep(
   stepId: CharacterBuilderStepId,
-  resolvedChoiceSets: readonly ChoiceSet[] | null | undefined,
+  resolution: CharacterBuildResolution,
 ): boolean {
   if (!isChoiceStep(stepId)) return true
-  return resolvedChoiceSets !== null && resolvedChoiceSets !== undefined
+  return resolution.choices.status === 'ready'
 }
 
 /**
@@ -147,7 +152,8 @@ export function validateCharacterBuild(
   phase: CharacterBuildValidationPhase,
   options: CharacterBuildEngineOptions = {},
 ): CharacterBuildValidationResult {
-  const choiceSets = options.resolvedChoiceSets ?? []
+  const resolution = options.resolution ?? resolveCharacterBuild(draft, context)
+  const choiceSets = resolutionChoiceSets(resolution) ?? []
 
   if (phase === 'draft') {
     const issues = validateAllSteps(draft, context, choiceSets, false)
@@ -167,7 +173,7 @@ export function validateCharacterBuild(
       }
     }
 
-    if (!shouldValidateChoiceStep(stepId, options.resolvedChoiceSets)) {
+    if (!shouldValidateChoiceStep(stepId, resolution)) {
       return {
         ok: false,
         issues: [

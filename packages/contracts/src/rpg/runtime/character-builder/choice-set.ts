@@ -1,3 +1,5 @@
+import type { ChoiceSetCompletionMode } from './resolution/choice-set-status'
+
 // ---------------------------------------------------------------------------
 // ChoiceSet — the builder's pending-choice model.
 //
@@ -108,10 +110,13 @@ export type ChoiceSet = {
    */
   required: boolean
   /**
-   * When true, the builder must fill capacity (`max`) to complete. When false,
-   * copy uses "up to" and under-fill is valid. Defaults to {@link ChoiceSet.required}.
+   * How selection quota affects step completion and copy.
+   * - `optional` — quota does not block; invalid ids still block.
+   * - `strict` — authored `min` must be met; short or empty pools do not relax.
+   * - `pool_relaxed` — threshold is min(min, eligibleCount); empty pool completes with reason.
    */
-  requiredToComplete?: boolean
+  /** When omitted in tests, status resolution defaults from {@link required}. */
+  completion?: ChoiceSetCompletionMode
   /** Structured ownership for presentation and sorting. */
   provenance?: ChoiceSetProvenance
   /** When set, the option pool is unconstrained (e.g. any skill). */
@@ -151,31 +156,14 @@ export function choiceSetIdIsOwnedBy(
 }
 
 // ---------------------------------------------------------------------------
-// Satisfaction helpers
+// Completion copy
 // ---------------------------------------------------------------------------
 
-/** Resolved builder completion policy for a ChoiceSet. */
-export function resolveChoiceSetRequiredToComplete(choiceSet: ChoiceSet): boolean {
-  return choiceSet.requiredToComplete ?? choiceSet.required
+export function resolveChoiceSetCompletion(choiceSet: ChoiceSet): ChoiceSetCompletionMode {
+  return choiceSet.completion ?? (choiceSet.required ? 'strict' : 'optional')
 }
 
-/**
- * Returns true when the selections for this ChoiceSet meet its `min`
- * constraint.
- */
-export function isChoiceSetSatisfied(choiceSet: ChoiceSet, selections: readonly string[]): boolean {
-  return selections.length >= choiceSet.min
-}
-
-/**
- * Returns true when every `required` ChoiceSet in the list is builder-complete
- * for the given selection map (keyed by ChoiceSet id).
- */
-export function areRequiredChoiceSetsSatisfied(
-  choiceSets: readonly ChoiceSet[],
-  selectionMap: Readonly<Record<string, string[] | readonly string[]>>,
-): boolean {
-  return choiceSets.every(
-    (cs) => !cs.required || isChoiceSetSatisfied(cs, selectionMap[cs.id] ?? []),
-  )
+/** When true, UI copy uses "choose N" rather than "up to N". */
+export function choiceSetUsesQuotaFillCopy(choiceSet: ChoiceSet): boolean {
+  return resolveChoiceSetCompletion(choiceSet) !== 'optional'
 }

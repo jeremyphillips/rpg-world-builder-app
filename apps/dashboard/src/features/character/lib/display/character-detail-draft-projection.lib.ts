@@ -101,10 +101,13 @@ function resolveDraftDetailProficiencies(
     return { skills: [], weapons: [], armor: [], tools: [], languages: [] }
   }
 
-  return assembleCharacterProficiencies(draft, catalogIndex, resolvedChoiceSets, characterClass, {
-    rulesetId: context.rulesetId,
-    characterCreationRules: rules,
-  })
+  return assembleCharacterProficiencies(
+    draft,
+    catalogIndex,
+    resolvedChoiceSets,
+    characterClass,
+    context,
+  )
 }
 
 function resolveDraftDetailClassEntries(

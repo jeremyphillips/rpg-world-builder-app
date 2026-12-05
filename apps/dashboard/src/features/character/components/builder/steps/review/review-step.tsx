@@ -5,7 +5,7 @@ import {
   type CharacterBuildContext,
   type CharacterBuilderDraft,
   type CharacterBuildPreview,
-  type ChoiceSet,
+  type CharacterBuildResolution,
 } from '@rpg/contracts'
 import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 import { Text } from '@rpg/ui'
@@ -23,7 +23,7 @@ export type ReviewStepProps = {
   context: CharacterBuildContext
   draft: CharacterBuilderDraft
   preview: CharacterBuildPreview | null
-  resolvedChoiceSets: readonly ChoiceSet[]
+  resolution: CharacterBuildResolution
   validationIssues?: CharacterBuildValidationIssue[]
   validationHeading: string
   onNavigateToStep: CharacterBuilderNavigateToStep
@@ -33,21 +33,20 @@ export function ReviewStep({
   context,
   draft,
   preview,
-  resolvedChoiceSets,
+  resolution,
   validationIssues = [],
   validationHeading,
   onNavigateToStep,
 }: ReviewStepProps) {
   const advisories = useCharacterBuildAdvisoriesValue()
   const blockingSummary = useMemo(
-    () => resolveReviewBlockingSummary(draft, context, resolvedChoiceSets, validationIssues),
-    [context, draft, resolvedChoiceSets, validationIssues],
+    () => resolveReviewBlockingSummary(draft, context, resolution, validationIssues),
+    [context, draft, resolution, validationIssues],
   )
 
   const readyMessage = useMemo(
-    () =>
-      resolveReviewReadyMessage(draft, context, blockingSummary.alertIssues, resolvedChoiceSets),
-    [blockingSummary.alertIssues, context, draft, resolvedChoiceSets],
+    () => resolveReviewReadyMessage(draft, context, blockingSummary.alertIssues, resolution),
+    [blockingSummary.alertIssues, context, draft, resolution],
   )
 
   return (

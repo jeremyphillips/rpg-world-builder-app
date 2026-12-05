@@ -8,6 +8,7 @@ import {
 /**
  * Maps an adapted `CharacterImportResult` to a standalone PC create input.
  * Does not persist — callers POST to `/api/characters`.
+ * Import is snapshot adaptation — not builder `resolveCharacterBuild`.
  */
 export function finalizeCharacterImport(
   result: CharacterImportResult,

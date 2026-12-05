@@ -6,6 +6,7 @@ import {
   normalizeCharacterBuilderDraftPurchases,
   startingEquipmentChoiceSetId,
   type CharacterBuildCatalogIndex,
+  type CharacterBuildContext,
   type CharacterBuilderDraft,
   type ChoiceSet,
   type EquipmentPackageSwitchBlockingReason,
@@ -217,6 +218,7 @@ export function buildPackageSwitchReconciliationDraft(args: {
 
 /** Equipment facts for trim rows, resolved once per target option against the reconciliation draft. */
 export function resolvePackageSwitchSelectionFacts(args: {
+  context: CharacterBuildContext
   draft: CharacterBuilderDraft
   catalogIndex: CharacterBuildCatalogIndex
   choiceSets: readonly ChoiceSet[]
@@ -228,6 +230,7 @@ export function resolvePackageSwitchSelectionFacts(args: {
   const reconciliationDraft = buildPackageSwitchReconciliationDraft(args)
   if (!reconciliationDraft) return { ...EMPTY_EQUIPMENT_SELECTION_FACTS, rulesetId: args.rulesetId }
   return deriveEquipmentSelectionFacts({
+    context: args.context,
     draft: reconciliationDraft,
     catalogIndex: args.catalogIndex,
     choiceSets: args.choiceSets,
