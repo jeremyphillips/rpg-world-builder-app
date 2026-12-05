@@ -1,6 +1,8 @@
 import {
+  choiceSetUsesQuotaFillCopy,
   indexCharacterBuildCatalog,
   readSelectedStartingEquipmentOptionId,
+  resolveChoiceSetStatus,
   resolveStartingEquipmentChoiceSets,
   resolveStartingEquipmentOptionSummaries,
   startingEquipmentChoiceSetId,
@@ -115,15 +117,19 @@ export function resolveQuickNpcStartingEquipmentPackageItemLabels(args: {
 export type QuickNpcEquipmentCategoryStatus = 'none' | 'complete' | 'incomplete'
 
 export function resolveQuickNpcEquipmentCategoryStatus(args: {
-  choiceSets: readonly { id: string; required: boolean; min: number; max: number }[]
+  choiceSets: readonly ChoiceSet[]
   draftSelections: Readonly<Record<string, readonly string[]>>
   overrides: Readonly<Record<string, readonly string[]>>
 }): QuickNpcEquipmentCategoryStatus {
-  const required = args.choiceSets.filter((choiceSet) => choiceSet.required && choiceSet.min > 0)
-  if (required.length === 0) return 'none'
-  for (const choiceSet of required) {
-    const selected = args.overrides[choiceSet.id] ?? args.draftSelections[choiceSet.id] ?? []
-    if (selected.length < choiceSet.min || selected.length > choiceSet.max) return 'incomplete'
+  const tracked = args.choiceSets.filter(
+    (choiceSet) => choiceSetUsesQuotaFillCopy(choiceSet) && choiceSet.min > 0,
+  )
+  if (tracked.length === 0) return 'none'
+
+  for (const choiceSet of tracked) {
+    const selectedIds =
+      args.overrides[choiceSet.id] ?? args.draftSelections[choiceSet.id] ?? []
+    if (resolveChoiceSetStatus(choiceSet, selectedIds).blocking) return 'incomplete'
   }
   return 'complete'
 }

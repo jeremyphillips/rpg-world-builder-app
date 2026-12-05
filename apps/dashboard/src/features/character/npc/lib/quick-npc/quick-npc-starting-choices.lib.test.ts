@@ -285,19 +285,37 @@ describe('startingChoiceFillsMatch', () => {
 })
 
 describe('normalizeStartingChoiceOverride', () => {
+  const choiceSetForAllowance = (
+    ids: readonly string[],
+    allowance: { min: number; max: number },
+  ): ChoiceSet =>
+    ({
+      id: 'test-allowance',
+      sourceType: 'npcTemplate',
+      sourceId: 'guard',
+      choiceType: 'skillProficiency',
+      label: 'Skills',
+      min: allowance.min,
+      max: allowance.max,
+      required: true,
+      completion: 'strict',
+      options: ids.map((id) => ({ id, label: id })),
+    }) as ChoiceSet
+
   it('deletes a fill that matches the canonical order', () => {
+    const choiceSet = choiceSetForAllowance(['a', 'b'], { min: 2, max: 2 })
     expect(
       normalizeStartingChoiceOverride({
         currentIds: ['a', 'b'],
         canonicalIds: ['a', 'b'],
-        allowance: { min: 2, max: 2 },
+        choiceSet,
       }),
     ).toBeUndefined()
     expect(
       normalizeStartingChoiceOverride({
         currentIds: ['b'],
         canonicalIds: ['a', 'b'],
-        allowance: { min: 2, max: 2 },
+        choiceSet,
       }),
     ).toEqual(['b'])
   })
@@ -307,7 +325,7 @@ describe('normalizeStartingChoiceOverride', () => {
       normalizeStartingChoiceOverride({
         currentIds: ['a'],
         canonicalIds: ['a', 'b'],
-        allowance: { min: 2, max: 2 },
+        choiceSet: choiceSetForAllowance(['a', 'b'], { min: 2, max: 2 }),
       }),
     ).toEqual(['a'])
   })
