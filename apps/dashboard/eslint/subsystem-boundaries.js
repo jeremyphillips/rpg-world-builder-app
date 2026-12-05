@@ -234,3 +234,105 @@ function relativeDepthGlobs(family, segment) {
     `../../../../${family}/${segment}/**`,
   ]
 }
+
+/**
+ * Deep family/internal bans for allowlisted barrel re-exporters (feature index, dashboard bridges).
+ * Replaces ignoring those files on the outside consumer guard, which also disabled deep bans.
+ *
+ * @param {object} options
+ * @param {string[]} options.files
+ * @param {object[]} options.deepBanPatterns
+ * @param {{ paths?: object[], patterns?: object[] }} [options.extraRuleOptions]
+ */
+export function buildBarrelReexporterGuard({ files, deepBanPatterns, extraRuleOptions = {} }) {
+  const extraPaths = extraRuleOptions.paths ?? []
+  const extraPatterns = extraRuleOptions.patterns ?? []
+
+  return {
+    files,
+    ignores: defaultTestStoryIgnores,
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: extraPaths,
+          patterns: [...deepBanPatterns, ...extraPatterns],
+        },
+      ],
+    },
+  }
+}
+
+/**
+ * Ban a subsystem barrel when outsiders must use a preferred public alias (e.g. dashboard UI bridge).
+ *
+ * @param {object} options
+ * @param {string} options.barrelAlias
+ * @param {string[]} options.barrelAliasPatterns
+ * @param {string} options.preferredAlias
+ * @param {string} options.message
+ */
+export function buildPreferredPublicAliasBarrelRestriction({
+  barrelAlias,
+  barrelAliasPatterns,
+  preferredAlias,
+  message,
+}) {
+  const resolvedMessage =
+    message ??
+    `Import table-builder through ${preferredAlias}, not the subsystem barrel or deep paths.`
+
+  return {
+    paths: [
+      {
+        name: barrelAlias,
+        message: resolvedMessage,
+      },
+    ],
+    patterns: [
+      {
+        group: barrelAliasPatterns,
+        message: resolvedMessage,
+      },
+    ],
+  }
+}
+
+/**
+ * @param {string} root e.g. src/features/content/lib/table-builder
+ * @param {string} message
+ */
+export function buildLibPrivateDeepImportPatterns(root, message) {
+  const libGlob = subsystemPathGlobFromRoot(root)
+
+  return [
+    {
+      group: [`${libGlob}/*`, `${libGlob}/*/**`],
+      message,
+    },
+  ]
+}
+
+/**
+ * Flat ESLint replaces same-named rule options per file — merge before a scoped overlay guard.
+ *
+ * @param {Array<{ paths?: object[], patterns?: object[] }>} optionSets
+ */
+export function mergeRestrictedImportOptions(...optionSets) {
+  const dedupeByKey = (items) => {
+    const seen = new Set()
+    return items.filter((item) => {
+      const key = JSON.stringify(item)
+      if (seen.has(key)) {
+        return false
+      }
+      seen.add(key)
+      return true
+    })
+  }
+
+  return {
+    paths: dedupeByKey(optionSets.flatMap((options) => options.paths ?? [])),
+    patterns: dedupeByKey(optionSets.flatMap((options) => options.patterns ?? [])),
+  }
+}

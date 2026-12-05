@@ -10,7 +10,8 @@ import {
   type TableNumberFormat,
 } from '@rpg/contracts'
 
-import type { TableGridPresentation } from '../../components/tables/table-grid-presentation'
+import type { TableGridPresentation } from '../tables/table-grid-presentation'
+import { draftColumnToFormatDef } from './table-builder-draft-column-format.lib'
 import type { TableBuilderKind } from './table-builder-kind'
 
 // ---------------------------------------------------------------------------
@@ -372,14 +373,10 @@ function formatParsedCellValue(
   column: Pick<TableBuilderColumnDraft, 'valueType' | 'format'>,
   value: ParsedCellValue,
 ): string {
-  const pseudoColumn = {
-    valueType: column.valueType,
-    ...(column.valueType === 'number' && column.format === 'signed'
-      ? { format: 'signed' as const }
-      : {}),
-  } as ProgressionTableColumn
-
-  return formatProgressionTableValue(pseudoColumn, value)
+  return formatProgressionTableValue(
+    draftColumnToFormatDef(column) as ProgressionTableColumn,
+    value,
+  )
 }
 
 /**

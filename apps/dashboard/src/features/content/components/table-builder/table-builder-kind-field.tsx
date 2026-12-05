@@ -17,10 +17,8 @@ import type {
   TableBuilderHostConfig,
   TableBuilderMode,
 } from '../../lib/table-builder/table-builder-host-config'
-import {
-  buildTableBuilderKindRadioOptions,
-  tableBuilderKindLabel,
-} from '../../lib/table-builder/table-builder-kind-options.lib'
+import { buildTableBuilderKindRadioOptions } from '../../lib/table-builder/table-builder-kind-options.lib'
+import { tableBuilderKindLabel } from '../../lib/table-builder/table-builder-kind-label'
 import { resolveTableKindPresentation } from '../../lib/table-builder/table-builder-kind-ui.lib'
 import type { TableBuilderKind } from '../../lib/table-builder/table-builder-kind'
 import {

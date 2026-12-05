@@ -1,17 +1,15 @@
 import type { ClassGainProgression } from '@rpg/contracts'
 
 import {
+  createTableBuilderColumnKey,
   isTableBuilderCellBlank,
   parseLevelDraft,
+  type TableBuilderDraftValidationResult,
+  type TableBuilderExtendedProgression,
+  type TableBuilderFixedColumnDefinition,
   type TableBuilderFormValues,
-} from '@/lib/table-builder'
-import { createTableBuilderColumnKey } from '../../lib/table-builder/table-builder-draft'
-import type {
-  TableBuilderDraftValidationResult,
-  TableBuilderExtendedProgression,
-  TableBuilderFixedColumnDefinition,
-  TableBuilderHostConfig,
-} from '../../lib/table-builder/table-builder-host-config'
+  type TableBuilderHostConfig,
+} from '../../lib/table-builder'
 
 export const SPELLBOOK_GAIN_COLUMN_KEY = 'gain'
 

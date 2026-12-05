@@ -14,7 +14,8 @@ import type { RestKind } from '@rpg/contracts'
 import { FormSectionHeader, resolveFormDensity, useFormSectionContext } from '@rpg/ui/form'
 import type { SlotProgression } from '@rpg/contracts'
 
-import { TableBuilderModal, type TableBuilderFormValues } from '@/lib/table-builder'
+import { TableBuilderModal } from '@/lib/table-builder/ui'
+import type { TableBuilderFormValues } from '@/lib/table-builder/domain'
 import { DetailOverflowMenu, FeatureTableRow } from '@/lib/content-table-surface'
 
 import {

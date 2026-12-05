@@ -4,7 +4,8 @@ import { DEFAULT_SYSTEM_RULESET_ID, resolveXpThresholdsSummary } from '@rpg/cont
 import { InlineMetadata, SemanticText, Text } from '@rpg/ui'
 
 import { FeatureTableRow } from '@/lib/content-table-surface'
-import { TableBuilderModal, type TableBuilderFormValues } from '@/lib/table-builder'
+import { TableBuilderModal } from '@/lib/table-builder/ui'
+import type { TableBuilderFormValues } from '@/lib/table-builder/domain'
 
 import {
   buildEffectiveMaxLevel,

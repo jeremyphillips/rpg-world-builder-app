@@ -1,7 +1,7 @@
 import { progressionTableSchema, type ProgressionTable } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
-import { isTableGridDataRow } from '../../components/tables/table-grid-presentation'
+import { isTableGridDataRow } from '../tables/table-grid-presentation'
 import {
   createEmptyTableBuilderDraft,
   progressionDraftToGridPresentation,
