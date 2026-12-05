@@ -5,7 +5,7 @@ import {
   spellAreaOfEffectFromFormValues,
   spellAreaOfEffectToFormValues,
   type SpellFormAreaOfEffect,
-} from '../../../lib/spell-form-values'
+} from '../../../lib/spell-area-of-effect-form-values'
 
 export type ResolutionFormAreaOfEffect = SpellFormAreaOfEffect
 

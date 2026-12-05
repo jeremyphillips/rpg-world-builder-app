@@ -5,6 +5,7 @@ import { isApiError } from '@rpg/contracts/shared'
 import {
   cancelPendingInvalidSubmitFocus,
   createEmptyFormValidationProducerSession,
+  isFormValidationProducerSlotStale,
   useSubmitHandler,
   type FormIssue,
   type FormItem,
@@ -174,6 +175,7 @@ export function useContentFormSubmit<TValues extends FieldValues>(
       setProducerSession(
         realignFormValidationProducerSessionStamps(result.session, stampRef.current),
       )
+      setSnapshotStamp(stampRef.current)
       if (result.kind === 'validation-blocked') {
         throw new ContentFormSubmitValidationFailed()
       }
@@ -185,9 +187,21 @@ export function useContentFormSubmit<TValues extends FieldValues>(
 
   const replaceSlot = useCallback(
     (slot: FormValidationProducerSlot, issues: readonly FormIssue[]) => {
-      setProducerSession((prev) =>
-        ingestContentFormValidationIssues(prev, slot, stampRef.current, issues),
-      )
+      setProducerSession((prev) => {
+        const stamp = stampRef.current
+        let slotIssues = issues
+        if (slot === 'interactive') {
+          const apiState = prev.slots.api
+          if (
+            apiState &&
+            !isFormValidationProducerSlotStale(apiState, stamp) &&
+            apiState.issues.length > 0
+          ) {
+            slotIssues = []
+          }
+        }
+        return ingestContentFormValidationIssues(prev, slot, stamp, slotIssues)
+      })
     },
     [setProducerSession],
   )
@@ -207,7 +221,15 @@ export function useContentFormSubmit<TValues extends FieldValues>(
     stampWatchRefs.current.setSnapshotStamp = setSnapshotStamp
   })
 
-  const producerBoundaryProps = {
+  const producerBoundaryPropsRef = useRef({
+    mountProducerChrome,
+    producerSession,
+    snapshotStamp,
+    replaceSlot,
+    interactiveResolverFields,
+    stampWatchRefsRef: stampWatchRefs,
+  })
+  producerBoundaryPropsRef.current = {
     mountProducerChrome,
     producerSession,
     snapshotStamp,
@@ -217,17 +239,17 @@ export function useContentFormSubmit<TValues extends FieldValues>(
   }
 
   const ProducerStampBridge = useCallback(
-    () => React.createElement(FormSubmitProducerStampBridge, producerBoundaryProps),
-    [interactiveResolverFields, mountProducerChrome, producerSession, replaceSlot, snapshotStamp],
+    () => React.createElement(FormSubmitProducerStampBridge, producerBoundaryPropsRef.current),
+    [],
   )
 
   const ProducerBoundary = useCallback(
     ({ children }: { children: React.ReactNode }) =>
       React.createElement(FormSubmitProducerBoundary, {
-        ...producerBoundaryProps,
+        ...producerBoundaryPropsRef.current,
         children,
       }),
-    [interactiveResolverFields, mountProducerChrome, producerSession, replaceSlot, snapshotStamp],
+    [],
   )
 
   return { onSubmit, formError, ProducerBoundary, ProducerStampBridge }

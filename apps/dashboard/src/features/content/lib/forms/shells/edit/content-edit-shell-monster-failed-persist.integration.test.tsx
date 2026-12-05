@@ -6,7 +6,7 @@
 import { getMonsterBySlug } from '@rpg/catalog/monsters'
 import { ApiError, DEFAULT_CONTENT_CAMPAIGN_ACCESS } from '@rpg/contracts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
@@ -14,12 +14,26 @@ import { z } from 'zod'
 import { TEST_CAMPAIGN_ID } from '../../../fixtures/content-form-ctx'
 import { monsterFormDef } from '../../../../monsters/lib/form/monster-form-def'
 import type * as ArmorClassAuthoringSessionLib from '../session/armor-class-authoring-session.lib'
+import type * as ContentFormHostProjectionModule from '../host/content-form-host-projection'
 import type * as UseContentMutationsModule from '../../../list/use-content-mutations'
 import type * as UseMonstersModule from '@/features/content/monsters/hooks/use-monsters'
+
+import type * as ContentEditLoadModule from './content-edit-load'
 
 import { ContentEditShell } from './content-edit-shell'
 
 const { RULESET_ID } = vi.hoisted(() => ({ RULESET_ID: 'srd-cc-5.2.1' as const }))
+
+const prepareWriteMock = vi.hoisted(() =>
+  vi.fn(() => ({
+    payload: { name: 'Swarm of Insectsx' },
+    provenance: {},
+  })),
+)
+
+vi.mock('../submit/pipeline/prepare-serialized-content-form-write.lib', () => ({
+  prepareSerializedContentFormWrite: (input: unknown) => prepareWriteMock(input),
+}))
 
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {
@@ -69,6 +83,33 @@ vi.mock('./content-edit-entity-form-dialogs', () => ({
   ContentEditEntityFormDialogs: () => null,
 }))
 
+vi.mock('./content-edit-load', async (importOriginal) => {
+  const actual = await importOriginal<typeof ContentEditLoadModule>()
+  const probeSchema = z.object({ name: z.string().min(1) })
+  return {
+    ...actual,
+    resolveContentPublishSchema: () => probeSchema,
+    resolveContentFormSchema: () => probeSchema,
+    loadContentEditFormState: (...args: Parameters<typeof actual.loadContentEditFormState>) => {
+      const loaded = actual.loadContentEditFormState(...args)
+      return {
+        ...loaded,
+        schema: probeSchema,
+      }
+    },
+  }
+})
+
+vi.mock('../host/content-form-host-projection', async (importOriginal) => {
+  const actual = await importOriginal<typeof ContentFormHostProjectionModule>()
+  return {
+    ...actual,
+    resolveContentFormNavigationFields: () => [
+      { name: 'name', label: 'Name', type: 'text' as const },
+    ],
+  }
+})
+
 vi.mock('./content-edit-entity-form-state', () => ({
   useContentEditEntityFormState: () => ({
     campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
@@ -115,6 +156,7 @@ vi.mock('../layout/content-form-shell-layout', async () => {
     return React.createElement(StampEditProbeLayout, {
       ...(rest as Record<string, unknown>),
       defaultValues: defaultValues as Record<string, unknown>,
+      mergeDefaultValuesOnSubmit: true,
       onSubmit: handleSubmit,
     } as never)
   }
@@ -141,6 +183,11 @@ const useMonstersListResultMock = vi.hoisted(() => vi.fn())
 beforeEach(() => {
   mutation.mutateAsync.mockReset()
   useMonstersListResultMock.mockReset()
+  prepareWriteMock.mockReset()
+  prepareWriteMock.mockReturnValue({
+    payload: { name: 'Swarm of Insectsx' },
+    provenance: {},
+  })
 })
 
 vi.mock('../../../list/use-content-mutations', async (importOriginal) => {
@@ -212,7 +259,9 @@ describe('ContentEditShell monster failed persist producer projection', () => {
     const nameField = await screen.findByRole('textbox', { name: 'Name' })
     await user.type(nameField, 'x')
 
-    await user.click(screen.getByRole('button', { name: /save changes/i }))
+    await act(async () => {
+      await user.click(screen.getByRole('button', { name: /save changes/i }))
+    })
 
     await waitFor(() => {
       expect(mutation.mutateAsync).toHaveBeenCalledTimes(1)

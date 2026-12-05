@@ -23,7 +23,10 @@ import {
 import { resolveOutcomeApplicationAddState } from './resolution-outcome-effect-availability.lib'
 
 const LIBRARY_PATH = `${RESOLUTION_FIELD_NAME}.effects`
+const LIBRARY_DEPENDS_FROM_OUTCOME_ROW = '../../../../effects'
 const MENU_LIBRARY = '../../../effects'
+/** Library path for add-menu `select` `getValues` / `append` (array acquisition scope). */
+const ACQUISITION_LIBRARY = '../../effects'
 const MENU_RESULT = '../result'
 const MENU_METHOD = '../../../methodKind'
 const MENU_SELECTION = '../../../selectionMode'
@@ -111,7 +114,7 @@ function spellOutcomeAddMenu(): ArrayAddMenuConfig {
             getValues: (path: string) => unknown
             append: (path: string, row: Record<string, unknown>) => void
           }) => {
-            const library = ctx.getValues(LIBRARY_PATH)
+            const library = ctx.getValues(ACQUISITION_LIBRARY)
             const libraryRows = Array.isArray(library) ? library : []
             const existingIds = libraryRows
               .map((row) =>
@@ -122,7 +125,7 @@ function spellOutcomeAddMenu(): ArrayAddMenuConfig {
               .filter((id) => id.length > 0)
             const definition = createResolutionEffectAppendDefaults(item.kind, existingIds)
             const nextLibrary = [...libraryRows, definition] as ResolutionEffectFormItem[]
-            ctx.append(LIBRARY_PATH, definition)
+            ctx.append(ACQUISITION_LIBRARY, definition)
             return createOutcomeApplicationAppendValue(String(definition.id), result, nextLibrary)
           },
         })),
@@ -141,7 +144,7 @@ function spellOutcomeAddMenu(): ArrayAddMenuConfig {
               label: item.label,
               groupId: 'available',
               select: (ctx: { getValues: (path: string) => unknown }) => {
-                const library = ctx.getValues(LIBRARY_PATH)
+                const library = ctx.getValues(ACQUISITION_LIBRARY)
                 return createOutcomeApplicationAppendValue(
                   item.id,
                   result,
@@ -172,7 +175,9 @@ function referencePresentation(
   index: number,
   watched: Record<string, unknown> | undefined,
 ) {
-  const effects = (watched?.[LIBRARY_PATH] ?? []) as ResolutionEffectFormItem[]
+  const effects = (watched?.[LIBRARY_DEPENDS_FROM_OUTCOME_ROW] ??
+    watched?.[LIBRARY_PATH] ??
+    []) as ResolutionEffectFormItem[]
   return buildOutcomeApplicationRowPresentation(
     effects,
     { effectId: typeof values.effectId === 'string' ? values.effectId : undefined },
@@ -208,11 +213,11 @@ export function spellOutcomeEffectsArray(outcomeIndex: number): ArrayConfig {
         },
       },
       filterSelect: {
-        dependsOn: [LIBRARY_PATH],
+        dependsOn: [LIBRARY_DEPENDS_FROM_OUTCOME_ROW],
         filter: outcomeApplicationAmountOptions,
       },
-      primaryDependsOn: [LIBRARY_PATH],
-      summaryDependsOn: [LIBRARY_PATH],
+      primaryDependsOn: ['effectId', LIBRARY_DEPENDS_FROM_OUTCOME_ROW],
+      summaryDependsOn: [LIBRARY_DEPENDS_FROM_OUTCOME_ROW],
       primary: (values, index, watched) => {
         if (values.kind === 'note') return EFFECT_NOTE_LABEL
         if (values.kind !== 'effect-reference') return undefined

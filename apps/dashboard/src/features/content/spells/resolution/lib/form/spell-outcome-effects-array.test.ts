@@ -54,7 +54,7 @@ describe('spellOutcomeEffectsArray library role', () => {
       rows: [],
     })
 
-    expect(appended).toEqual(['resolution.effects'])
+    expect(appended).toEqual(['../../effects'])
     expect(row).toMatchObject({ kind: 'effect-reference' })
   })
 })

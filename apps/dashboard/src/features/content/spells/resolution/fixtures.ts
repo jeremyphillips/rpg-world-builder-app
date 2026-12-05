@@ -32,6 +32,20 @@ export {
   SPELL_RESOLUTION_FIXTURES,
 }
 
+const RESOLUTION_FIXTURE_KEY_BY_FORM_ALIAS = {
+  eldritchBlast: 'eldritch-blast',
+  chillTouch: 'chill-touch',
+  inflictWounds: 'inflict-wounds',
+  cureWounds: 'cure-wounds',
+  falseLife: 'false-life',
+  fireball: 'fireball',
+  burningHands: 'burning-hands',
+  massHealingWord: 'mass-healing-word',
+  iceKnife: 'ice-knife',
+  arcaneHand: 'arcane-hand',
+  magicMissile: 'magic-missile',
+} as const satisfies Record<string, keyof typeof SPELL_RESOLUTION_FIXTURES>
+
 export const RESOLUTION_FORM_FIXTURES = {
   eldritchBlast: resolutionFormFixture('eldritchBlast'),
   chillTouch: resolutionFormFixture('chillTouch'),
@@ -53,9 +67,10 @@ export function spellResolutionFixture(
 }
 
 export function resolutionFormFixture(
-  slug: keyof typeof SPELL_RESOLUTION_FIXTURES,
+  slug: keyof typeof RESOLUTION_FIXTURE_KEY_BY_FORM_ALIAS,
 ): ResolutionFormValues {
-  const form = resolutionToForm(SPELL_RESOLUTION_FIXTURES[slug])
+  const fixtureKey = RESOLUTION_FIXTURE_KEY_BY_FORM_ALIAS[slug]
+  const form = resolutionToForm(SPELL_RESOLUTION_FIXTURES[fixtureKey])
   if (!form) {
     throw new Error(`Failed to map resolution fixture to form values: ${slug}`)
   }

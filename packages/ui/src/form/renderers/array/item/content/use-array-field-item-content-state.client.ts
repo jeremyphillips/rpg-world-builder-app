@@ -62,7 +62,7 @@ export function useArrayFieldItemContentState({
   const primaryField = headerConfig.primaryField
   const summaryDependsOn = headerConfig.summaryDependsOn ?? []
   const headerDependsOn = [...summaryDependsOn, ...(headerConfig.primaryDependsOn ?? [])]
-  const watchedSummaryContext = useDependsOnValues(headerDependsOn)
+  const watchedSummaryContext = useDependsOnValues(headerDependsOn, `${fullName}.${index}`)
   const watchedPrimary = useWatch({
     name: primaryField ? `${fullName}.${index}.${primaryField}` : `${fullName}.${index}`,
     disabled: !primaryField,

@@ -99,7 +99,9 @@ export function presentPersistValidationFailure<TFieldValues extends FieldValues
   const routed = attribution.issues
   applyCanonicalFormIssuesToRhf(form, routed)
   const paintStamp = readCurrent?.().stamp ?? stamp
-  const nextSession = ingestContentFormValidationIssues(session, 'api', paintStamp, routed)
+  let nextSession = ingestContentFormValidationIssues(session, 'api', paintStamp, routed)
+  // API slot is SSOT for persist rejection; interactive mirrors the same RHF errors.
+  nextSession = ingestContentFormValidationIssues(nextSession, 'interactive', paintStamp, [])
   if (presentation) {
     try {
       presentContentFormInvalidSubmit(form, ui, presentation, {

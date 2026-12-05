@@ -164,7 +164,10 @@ export function traitItemFields(ctx: ContentFormCtx): FormItem[] {
       ],
     },
     ...creatureTraitTemplateFields(),
-    ...traitSaveAuthoringFields(ctx, { previewContext: { kind: 'character' } }).map((field) => ({
+    ...traitSaveAuthoringFields(ctx, {
+      previewContext: { kind: 'character' },
+      includeInlineTitleName: false,
+    }).map((field) => ({
       ...field,
       visibility: visibleForTraitKind('save'),
     })),

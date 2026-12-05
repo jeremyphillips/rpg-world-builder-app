@@ -395,11 +395,8 @@ export function featureFromFormRow(
   row: FeatureRowForm & { id: string },
   options?: { className?: string },
 ): ClassBodyFeature {
-  if (!row.kind) {
-    throw new Error('Class feature row is missing kind')
-  }
   const grantGroups = formRowsToGrantGroups(row.grants, { level: row.level })
-  const kind = row.kind
+  const kind = row.kind ?? 'custom'
 
   switch (kind) {
     case 'subclass-choice':
