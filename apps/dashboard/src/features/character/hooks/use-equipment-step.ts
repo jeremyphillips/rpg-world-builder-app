@@ -51,7 +51,7 @@ import type {
   EquipmentPickerItem,
   EquipmentPickerRow,
 } from '../components/equipment/picker/drawer/equipment-picker-drawer.types'
-import type { EquipmentStepInventorySectionProps } from '../components/builder/steps/equipment/equipment-step-sections'
+import type { EquipmentInventorySummaryProps } from '../components/equipment/inventory/summary/equipment-inventory-summary'
 
 type PendingEquipmentSelection = {
   optionId: string
@@ -596,7 +596,7 @@ export function useEquipmentStep(args: {
   }
 
   const handleSetPurchaseQuantity = (
-    target: Parameters<NonNullable<EquipmentStepInventorySectionProps['onSetPurchaseQuantity']>>[0],
+    target: Parameters<NonNullable<EquipmentInventorySummaryProps['onSetPurchaseQuantity']>>[0],
     quantity: number,
   ) => {
     applyEquipmentAction({

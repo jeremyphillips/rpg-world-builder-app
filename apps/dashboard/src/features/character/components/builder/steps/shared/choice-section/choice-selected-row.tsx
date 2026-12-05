@@ -1,7 +1,7 @@
 import type { BuilderChoiceSelectedRow } from '@rpg/contracts'
 
 import { EntityCard } from '@/features/content'
-import { BuilderInventoryRemoveAction } from '../../../inventory/builder-inventory-remove-action'
+import { SelectionRemoveAction } from '../../../../selection-remove-action/selection-remove-action'
 
 export const CHOICE_SELECTED_ROW_STALE_BADGE_LABEL = 'Stale' as const
 
@@ -29,7 +29,7 @@ export function ChoiceSelectedRow({ row, onRemove }: ChoiceSelectedRowProps) {
       }}
       trailing={{
         kind: 'utility',
-        content: <BuilderInventoryRemoveAction itemLabel={row.label} onRemove={onRemove} />,
+        content: <SelectionRemoveAction itemLabel={row.label} onRemove={onRemove} />,
       }}
       density="compact"
     />

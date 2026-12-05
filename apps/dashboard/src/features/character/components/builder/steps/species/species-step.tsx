@@ -39,8 +39,8 @@ import {
   buildHeritageSelectionPatch,
   buildSpeciesSelectionPatch,
 } from '../../../../lib/choice-sets/species-selection.lib'
-import { BuilderDependentChoiceSection } from '../../fields/builder-dependent-choice-section'
-import { BuilderOptionCardImage } from '../shared/builder-option-card-image'
+import { BuilderDependentChoiceSection } from '../../fields/dependent-choice-section'
+import { OptionCardImage } from '../../../option-card-image/option-card-image'
 import { BuilderOptionSheetHeroImage } from '../shared/builder-option-sheet-hero-image'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
 
@@ -224,7 +224,7 @@ export function SpeciesStep({
         return {
           value: entry.id,
           ...card,
-          ...(display ? { media: <BuilderOptionCardImage display={display} /> } : {}),
+          ...(display ? { media: <OptionCardImage display={display} /> } : {}),
           ...(titleMeta ? { titleMeta } : {}),
           ...(isSelected && entry.heritage && heritageEmbeddedContent
             ? {

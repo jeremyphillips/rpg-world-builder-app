@@ -3,6 +3,8 @@ import { inlineMetadataSeparatorRestrictions } from '@rpg/config/eslint/inline-m
 import react from '@rpg/config/eslint/react'
 import storybook from 'eslint-plugin-storybook'
 
+import { createSubsystemBoundaryGuards } from './eslint/subsystem-boundaries.js'
+
 const dashboardDatatableFilterRegionImportGuard = {
   files: [
     'src/lib/data-table/**/*.{ts,tsx}',
@@ -78,7 +80,7 @@ const dashboardSheetImportGuard = {
     '**/*.{test,integration.test,stories}.{ts,tsx}',
     // Compact PreviewRail sheet hosts — same chrome contract as TabbedForm preview.
     'src/features/content/lib/forms/preview/content-preview-rail.tsx',
-    'src/features/character/components/builder/preview/character-builder-preview-rail.tsx',
+    'src/features/character/components/builder/shell/preview/preview-rail.tsx',
   ],
   rules: {
     'no-restricted-imports': [
@@ -484,19 +486,6 @@ const structuredPrimaryFieldsMountMessage =
 const masterDetailDomainNeutralityMessage =
   'Master–detail shell modules mount domain UI through facing/ or primary-fields-host/ adapters — do not import domain feature trees directly.'
 
-const masterDetailTestStoryIgnores = ['**/*.{test,integration.test,stories}.{ts,tsx}']
-
-const masterDetailSubsystemIndex = 'src/features/content/components/master-detail/index.ts'
-
-const masterDetailExternalDeepImportMessage =
-  'Import master–detail components through the subsystem index (components/master-detail), not family or internal modules.'
-
-const masterDetailInternalBarrelMessage =
-  'Master–detail family modules import siblings through relative paths — do not import the subsystem barrel from inside the subsystem.'
-
-const masterDetailFamilyInternalMessage =
-  "Master–detail families do not import another family's internal modules — use public family entrypoints."
-
 const masterDetailNestedResourceBarrelMessage =
   'The subclass route owns independently persisted master–detail editing.'
 
@@ -505,41 +494,38 @@ const masterDetailNestedResourceBarrelImportNames = [
   'NestedResourceMasterDetailEditorProps',
 ]
 
-const masterDetailExternalDeepImportPatterns = [
-  {
-    group: [
-      '**/components/master-detail/**/internal/**',
-      '**/components/master-detail/editor/**',
-      '**/components/master-detail/list/**',
-      '**/components/master-detail/form-embedded/**',
-      '**/components/master-detail/nested-resource/**',
-      '**/components/master-detail/master-detail-grid',
-      '**/components/master-detail/master-detail-grid.*',
-    ],
-    message: masterDetailExternalDeepImportMessage,
-  },
-]
+const masterDetailBoundaries = createSubsystemBoundaryGuards({
+  id: 'master–detail',
+  root: 'src/features/content/components/master-detail',
+  barrelAlias: '@/features/content/components/master-detail',
+  families: ['editor', 'list', 'form-embedded', 'nested-resource'],
+  rootPublicModules: ['master-detail-grid'],
+  externalDeepImportMessage:
+    'Import master–detail components through the subsystem index (components/master-detail), not family or internal modules.',
+  internalBarrelMessage:
+    'Master–detail family modules import siblings through relative paths — do not import the subsystem barrel from inside the subsystem.',
+  familyInternalMessage:
+    "Master–detail families do not import another family's internal modules — use public family entrypoints.",
+})
 
-const masterDetailBarrelAliasPatterns = [
-  '@/features/content/components/master-detail',
-  '@/features/content/components/master-detail/index',
-  '@/features/content/components/master-detail/index.ts',
-]
+const characterBuilderBarrelMessage =
+  'Import character builder hosts through @/features/character — not deep builder paths or the builder subsystem barrel.'
 
-const masterDetailCrossFamilyInternalPatterns = [
-  'editor',
-  'list',
-  'form-embedded',
-  'nested-resource',
-].map((family) => ({
-  group: [
-    `**/components/master-detail/${family}/internal/**`,
-    `../${family}/internal/**`,
-    `../../${family}/internal/**`,
-    `../../../${family}/internal/**`,
-  ],
-  message: masterDetailFamilyInternalMessage,
-}))
+const characterBuilderBoundaries = createSubsystemBoundaryGuards({
+  id: 'character builder',
+  root: 'src/features/character/components/builder',
+  barrelAlias: '@/features/character/components/builder',
+  families: ['shell', 'fields', 'steps'],
+  rootSubsystemInternalModules: ['builder-form-continue-registration'],
+  externalDeepImportMessage: characterBuilderBarrelMessage,
+  internalBarrelMessage:
+    'Builder family modules import siblings through relative paths — do not import the builder subsystem barrel from inside the builder.',
+  familyInternalMessage:
+    "Builder families do not import another family's internal modules — use public family entrypoints or subsystem-internal roots.",
+})
+
+const characterFeatureIndexPath = 'src/features/character/index.ts'
+const characterBuilderCardRecipesGlob = 'src/stories/card-recipes/**'
 
 const dashboardFacingPresentationImportGuard = {
   files: ['src/**/*.{ts,tsx}'],
@@ -625,100 +611,127 @@ const dashboardMasterDetailShellImportGuard = {
 const masterDetailShellImportOptions =
   dashboardMasterDetailShellImportGuard.rules['@typescript-eslint/no-restricted-imports'][1]
 
-const dashboardMasterDetailConsumerImportGuard = {
-  ...dashboardMasterDetailShellImportGuard,
+const dashboardMasterDetailDomainImportGuard = masterDetailBoundaries.buildInsiderImportGuard({
   ignores: [
-    ...dashboardMasterDetailShellImportGuard.ignores,
-    'src/features/content/classes/components/class-subclasses-tab.tsx',
-    'src/features/content/components/master-detail/**',
-  ],
-  rules: {
-    '@typescript-eslint/no-restricted-imports': [
-      'error',
-      {
-        paths: [
-          ...masterDetailShellImportOptions.paths,
-          {
-            name: '@/features/content/components/master-detail',
-            importNames: masterDetailNestedResourceBarrelImportNames,
-            message: masterDetailNestedResourceBarrelMessage,
-          },
-        ],
-        patterns: [
-          ...masterDetailShellImportOptions.patterns,
-          {
-            group: [
-              '**/nested-resource-master-detail-editor',
-              '**/nested-resource-master-detail-editor.*',
-            ],
-            message: masterDetailNestedResourceBarrelMessage,
-          },
-          ...masterDetailExternalDeepImportPatterns,
-          {
-            group: [
-              ...masterDetailBarrelAliasPatterns,
-              '**/components/master-detail',
-              '**/components/master-detail/index',
-              '**/components/master-detail/index.ts',
-            ],
-            importNames: masterDetailNestedResourceBarrelImportNames,
-            message: masterDetailNestedResourceBarrelMessage,
-          },
-        ],
-      },
-    ],
-  },
-}
-
-const dashboardMasterDetailDomainImportGuard = {
-  files: ['src/features/content/components/master-detail/**/*.{ts,tsx}'],
-  ignores: [
-    ...masterDetailTestStoryIgnores,
-    masterDetailSubsystemIndex,
     'src/features/content/components/master-detail/editor/master-detail-editor-panel.tsx',
     'src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx',
   ],
-  rules: {
-    '@typescript-eslint/no-restricted-imports': [
-      'error',
+  mergeRuleOptions: masterDetailShellImportOptions,
+  extraRuleOptions: {
+    patterns: [
       {
-        paths: [
-          ...masterDetailShellImportOptions.paths,
-          {
-            name: '@/features/content/components/master-detail',
-            message: masterDetailInternalBarrelMessage,
-          },
+        group: [
+          '**/monsters/**',
+          '**/classes/**',
+          '**/equipment/**',
+          '**/feats/**',
+          '**/locations/**',
+          '**/organizations/**',
+          '**/skill-proficiencies/**',
+          '**/species/**',
+          '**/spells/**',
         ],
-        patterns: [
-          ...masterDetailShellImportOptions.patterns,
-          {
-            group: [
-              '**/monsters/**',
-              '**/classes/**',
-              '**/equipment/**',
-              '**/feats/**',
-              '**/locations/**',
-              '**/organizations/**',
-              '**/skill-proficiencies/**',
-              '**/species/**',
-              '**/spells/**',
-            ],
-            message: masterDetailDomainNeutralityMessage,
-          },
-          {
-            group: [
-              ...masterDetailBarrelAliasPatterns,
-              '**/components/master-detail/index',
-              '**/components/master-detail/index.ts',
-            ],
-            message: masterDetailInternalBarrelMessage,
-          },
-          ...masterDetailCrossFamilyInternalPatterns,
-        ],
+        message: masterDetailDomainNeutralityMessage,
       },
     ],
   },
-}
+})
+
+const characterBuilderBarrelPatternGroup = [
+  ...characterBuilderBoundaries.barrelAliasPatterns,
+  characterBuilderBoundaries.subsystemGlob,
+  `${characterBuilderBoundaries.subsystemGlob}/index`,
+  `${characterBuilderBoundaries.subsystemGlob}/index.ts`,
+]
+
+const dashboardSubsystemOutsideImportGuard = masterDetailBoundaries.buildConsumerImportGuard({
+  files: dashboardMasterDetailShellImportGuard.files,
+  ignores: [
+    ...dashboardMasterDetailShellImportGuard.ignores,
+    'src/features/content/classes/components/class-subclasses-tab.tsx',
+    `${masterDetailBoundaries.root}/**`,
+    `${characterBuilderBoundaries.root}/**`,
+    characterFeatureIndexPath,
+    characterBuilderCardRecipesGlob,
+    'src/features/character/**/*.{ts,tsx}',
+  ],
+  mergeRuleOptions: masterDetailShellImportOptions,
+  externalDeepPatterns: [
+    ...masterDetailBoundaries.externalDeepImportPatterns,
+    ...characterBuilderBoundaries.externalDeepImportPatterns,
+  ],
+  extraRuleOptions: {
+    paths: [
+      {
+        name: masterDetailBoundaries.barrelAlias,
+        importNames: masterDetailNestedResourceBarrelImportNames,
+        message: masterDetailNestedResourceBarrelMessage,
+      },
+      {
+        name: characterBuilderBoundaries.barrelAlias,
+        message: characterBuilderBarrelMessage,
+      },
+    ],
+    patterns: [
+      {
+        group: [
+          '**/nested-resource-master-detail-editor',
+          '**/nested-resource-master-detail-editor.*',
+        ],
+        message: masterDetailNestedResourceBarrelMessage,
+      },
+      {
+        group: [
+          ...masterDetailBoundaries.barrelAliasPatterns,
+          masterDetailBoundaries.subsystemGlob,
+          `${masterDetailBoundaries.subsystemGlob}/index`,
+          `${masterDetailBoundaries.subsystemGlob}/index.ts`,
+        ],
+        importNames: masterDetailNestedResourceBarrelImportNames,
+        message: masterDetailNestedResourceBarrelMessage,
+      },
+      {
+        group: characterBuilderBarrelPatternGroup,
+        message: characterBuilderBarrelMessage,
+      },
+    ],
+  },
+})
+
+const dashboardCharacterBuilderFeatureInternalImportGuard =
+  characterBuilderBoundaries.buildConsumerImportGuard({
+    files: ['src/features/character/**/*.{ts,tsx}'],
+    ignores: [
+      `${characterBuilderBoundaries.root}/**`,
+      characterFeatureIndexPath,
+      characterBuilderCardRecipesGlob,
+    ],
+    extraRuleOptions: {
+      paths: [
+        {
+          name: characterBuilderBoundaries.barrelAlias,
+          message: characterBuilderBarrelMessage,
+        },
+      ],
+      patterns: [
+        {
+          group: characterBuilderBarrelPatternGroup,
+          message: characterBuilderBarrelMessage,
+        },
+      ],
+    },
+  })
+
+const dashboardCharacterBuilderCardRecipesImportGuard =
+  characterBuilderBoundaries.buildConsumerImportGuard({
+    files: ['src/stories/card-recipes/**/*.{ts,tsx}'],
+    externalDeepPatterns: characterBuilderBoundaries.externalDeepImportPatternsExcludingFamilies([
+      'steps',
+    ]),
+  })
+
+const dashboardCharacterBuilderInsiderImportGuard =
+  characterBuilderBoundaries.buildInsiderImportGuard()
 
 const dashboardTraitPipelineImportGuard = {
   files: ['src/**/*.{ts,tsx}'],
@@ -1134,8 +1147,11 @@ export default [
   },
   dashboardFacingPresentationImportGuard,
   dashboardMasterDetailShellImportGuard,
-  dashboardMasterDetailConsumerImportGuard,
+  dashboardSubsystemOutsideImportGuard,
   dashboardMasterDetailDomainImportGuard,
+  dashboardCharacterBuilderFeatureInternalImportGuard,
+  dashboardCharacterBuilderCardRecipesImportGuard,
+  dashboardCharacterBuilderInsiderImportGuard,
   dashboardTraitPipelineImportGuard,
   dashboardTraitComposerFormFieldImportGuard,
   ...dashboardMonsterAcquisitionImportGuards,

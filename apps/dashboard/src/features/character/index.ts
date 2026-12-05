@@ -13,7 +13,6 @@ export {
   fetchCharacterCreationRules,
   type BuilderCatalogLists,
 } from './api/ruleset-content-client'
-export { CharacterBuilderDraftRestore } from './components/builder/chrome/character-builder-draft-restore'
 export { CharacterListCard } from './components/character-list-card'
 export type { CharacterListCardData } from './components/character-list-card.lib'
 export { CharacterListRow } from './components/character-list-row'
@@ -50,8 +49,12 @@ export {
 export { charactersQueryKey, useCharacters } from './hooks/use-characters'
 export { useCreateCharacter } from './hooks/use-create-character'
 export { useDeleteCharacter } from './hooks/use-delete-character'
-export { CharacterBuilderPageShell } from './components/builder/character-builder-page-shell'
-export { CharacterBuilderShell } from './components/builder/character-builder-shell'
+export {
+  CharacterBuilderPageShell,
+  CharacterBuilderShell,
+  type CharacterBuilderPageShellProps,
+  type CharacterBuilderShellProps,
+} from './components/builder'
 export { CampaignCharacterStatusSummary } from './components/detail/status/campaign-character-status-summary'
 export { CampaignParticipatingCharacterStatusEditAction } from './components/detail/status/campaign-participating-character-status-edit-action'
 export {
@@ -63,7 +66,6 @@ export type { CharacterDetailAbilityScoreEditor } from './components/detail/shee
 export { CharacterDetailRouteMedia } from './components/detail/sheet/character-detail-route-media'
 export { CharacterIdentityConnectionsSupplement } from './components/detail/memberships/character-identity-connections-supplement'
 export { CharacterSheetDetailShell } from './components/detail/character-sheet-detail-shell'
-export { BuilderInventoryRemoveAction } from './components/builder/inventory/builder-inventory-remove-action'
 export { NpcAuthoringGate } from './npc/components/npc-authoring-gate'
 export {
   compareName,

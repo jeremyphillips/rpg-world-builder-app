@@ -11,8 +11,8 @@ import type {
 } from '@rpg/contracts/rpg/character-builder'
 import { cn, Heading, panelVariants, Text } from '@rpg/ui'
 
-import { CharacterBuilderValidationAlert } from '../../chrome/character-builder-validation-alert'
-import { characterBuilderStepPanelClasses } from '../../character-builder-shell.variants'
+import { CharacterBuilderValidationAlert } from '../../shell/chrome/validation-alert'
+import { characterBuilderStepPanelClasses } from '../../shell/character-builder-shell.variants'
 
 const DEFAULT_STEP_VALIDATION_HEADING = formatFieldMessage(
   characterBuilderValidationMessages.completeRequiredFields(),

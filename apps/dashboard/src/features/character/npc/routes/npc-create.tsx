@@ -5,8 +5,7 @@ import type { CharacterBuilderDraft } from '@rpg/contracts'
 
 import { PageLoadState } from '@/components/layout/page/page-load-state'
 
-import { CharacterBuilderPageShell } from '../../components/builder/character-builder-page-shell'
-import { CharacterBuilderShell } from '../../components/builder/character-builder-shell'
+import { CharacterBuilderPageShell, CharacterBuilderShell } from '@/features/character'
 import { useCampaignNpcBuildContext } from '../../hooks/use-campaign-build-context'
 import { NpcAuthoringGate } from '../components/npc-authoring-gate'
 

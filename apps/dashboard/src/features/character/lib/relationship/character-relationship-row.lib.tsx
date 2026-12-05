@@ -2,7 +2,7 @@ import type { Organization } from '@rpg/contracts'
 import { ActionButton } from '@rpg/ui'
 import type { EntityAnatomyTrailing } from '@/features/content'
 
-import { BuilderInventoryRemoveAction } from '../../components/builder/inventory/builder-inventory-remove-action'
+import { SelectionRemoveAction } from '../../components/selection-remove-action/selection-remove-action'
 import type {
   CharacterOrganizationMembershipEdge,
   CharacterRelationshipFieldContext,
@@ -76,10 +76,7 @@ export function resolveOrganizationMembershipApiTrailing(
     return {
       kind: 'utility',
       content: (
-        <BuilderInventoryRemoveAction
-          itemLabel={label}
-          onRemove={() => onRemove(membership, index)}
-        />
+        <SelectionRemoveAction itemLabel={label} onRemove={() => onRemove(membership, index)} />
       ),
     }
   }
@@ -106,7 +103,7 @@ export function resolveOrganizationMembershipApiTrailing(
     return {
       kind: 'utility',
       content: (
-        <BuilderInventoryRemoveAction
+        <SelectionRemoveAction
           itemLabel={label}
           onRemove={() => {
             const resolved = resolveApiOrganizationMembership(membership, context)
@@ -134,8 +131,6 @@ export function resolveResidenceApiTrailing(
 
   return {
     kind: 'utility',
-    content: (
-      <BuilderInventoryRemoveAction itemLabel={label} onRemove={() => onRemove(edge, index)} />
-    ),
+    content: <SelectionRemoveAction itemLabel={label} onRemove={() => onRemove(edge, index)} />,
   }
 }

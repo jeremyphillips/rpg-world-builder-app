@@ -8,7 +8,7 @@ import {
 
 import { withChoiceSetSelections } from '../lib/choice-sets/choice-set-selections'
 import { choiceSetsForSpellsStep } from '../lib/spells/spells-step.lib'
-import type { SpellsStepProps } from '../components/builder/steps/spells/spells-step'
+import type { SpellsStepProps } from './use-spells-step.types'
 
 export function useSpellsStep({
   context,

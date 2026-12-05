@@ -7,7 +7,7 @@ import {
 } from '@/features/content'
 import { Text } from '@rpg/ui'
 
-import { BuilderInventoryRemoveAction } from '../../../components/builder/inventory/builder-inventory-remove-action'
+import { SelectionRemoveAction } from '../../../components/selection-remove-action/selection-remove-action'
 
 export type QuickNpcStartingChoiceSelectedRowProps = {
   label: string
@@ -48,10 +48,10 @@ export function QuickNpcStartingChoiceSelectedRow({
           quantity != null ? (
             <DetailEntityRowActions>
               {quantity}
-              <BuilderInventoryRemoveAction itemLabel={label} onRemove={onRemove} />
+              <SelectionRemoveAction itemLabel={label} onRemove={onRemove} />
             </DetailEntityRowActions>
           ) : (
-            <BuilderInventoryRemoveAction itemLabel={label} onRemove={onRemove} />
+            <SelectionRemoveAction itemLabel={label} onRemove={onRemove} />
           ),
       }}
       density="compact"

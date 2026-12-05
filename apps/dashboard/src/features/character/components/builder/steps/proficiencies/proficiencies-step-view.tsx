@@ -13,7 +13,7 @@ import { ProficiencySection } from './proficiency-section'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
 import { BuilderStepChooseClassPrompt } from '../shared/builder-step-choose-class-prompt'
 import { BuilderStepReadinessPanel } from '../shared/builder-step-readiness-panel'
-import type { ProficienciesStepProps } from './proficiencies-step.types'
+import type { ProficienciesStepProps } from '../../../../hooks/use-proficiencies-step.types'
 import type { useProficienciesStep } from '../../../../hooks/use-proficiencies-step'
 
 export function ProficienciesStepView({
