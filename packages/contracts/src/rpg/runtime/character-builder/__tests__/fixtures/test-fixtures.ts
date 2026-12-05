@@ -4,13 +4,15 @@ import type { Species } from '../../../../content/species'
 import { resolveCharacterCreationPatch } from '../../../../campaign/patches/campaign-character-creation-patch'
 import { defaultCampaignMechanicsPatch } from '../../../../campaign/patches/campaign-mechanics-patch'
 import type { StartingWealthRules } from '../../../../campaign/rules/starting-wealth'
-import { resolveCharacterOwnershipTarget } from '../../../character-acquisition'
 import { spellcastingProgressionTestConfig } from '../../../../campaign/rules/spellcasting-progression/fixtures'
 import { DEFAULT_ABILITY_GENERATION_RULES } from '../../ability/ability-generation'
 import type {
+  CampaignNpcBuildContext,
+  CampaignPcBuildContext,
   CharacterBuildCatalog,
   CharacterBuildContext,
   CharacterBuildLanguageOption,
+  StandaloneBuildContext,
 } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
 import type { ChoiceSet } from '../../choice-set'
@@ -152,17 +154,17 @@ export const builderTestRules = {
   armorClass: defaultCampaignMechanicsPatch().armorClass,
 }
 
-export function createCharacterBuildContext(
-  overrides: Partial<CharacterBuildContext> = {},
-): CharacterBuildContext {
+export const BUILDER_TEST_CAMPAIGN_ID = 'camp_1'
+
+export function createStandalonePcBuildContext(
+  overrides: Partial<StandaloneBuildContext> = {},
+): StandaloneBuildContext {
   const rulesetId = overrides.rulesetId ?? 'srd-cc-5.2.1'
-  const rulesScope = overrides.rulesScope ?? { type: 'ruleset', rulesetId }
-  const characterKind = overrides.characterKind ?? 'pc'
 
   return {
-    characterKind,
-    rulesScope,
-    ownershipTarget: resolveCharacterOwnershipTarget(characterKind, rulesScope),
+    characterKind: 'pc',
+    rulesScope: { type: 'ruleset', rulesetId },
+    ownershipTarget: { type: 'user' },
     rulesetId,
     catalog: builderTestCatalog,
     characterCreationRules: builderTestRules,
@@ -171,6 +173,86 @@ export function createCharacterBuildContext(
     playActor: { kind: 'new_pc' },
     ...overrides,
   }
+}
+
+export function createCampaignNpcBuildContext(
+  overrides: Partial<CampaignNpcBuildContext> = {},
+): CampaignNpcBuildContext {
+  const rulesetId = overrides.rulesetId ?? 'srd-cc-5.2.1'
+  const campaignId =
+    overrides.rulesScope?.type === 'campaign'
+      ? overrides.rulesScope.campaignId
+      : BUILDER_TEST_CAMPAIGN_ID
+  const rulesScope = overrides.rulesScope ?? { type: 'campaign', campaignId, rulesetId }
+
+  return {
+    characterKind: 'npc',
+    rulesScope,
+    ownershipTarget: overrides.ownershipTarget ?? {
+      type: 'campaign',
+      campaignId: rulesScope.campaignId,
+    },
+    acquisition: overrides.acquisition ?? {
+      kind: 'campaign_npc',
+      campaignId: rulesScope.campaignId,
+    },
+    rulesetId,
+    catalog: builderTestCatalog,
+    characterCreationRules: builderTestRules,
+    spellcastingProgression: spellcastingProgressionTestConfig,
+    permissions: { canCreateCharacter: true },
+    playActor: { kind: 'npc' },
+    ...overrides,
+  }
+}
+
+export function createCampaignPcBuildContext(
+  overrides: Partial<CampaignPcBuildContext> = {},
+): CampaignPcBuildContext {
+  const rulesetId = overrides.rulesetId ?? 'srd-cc-5.2.1'
+  const campaignId =
+    overrides.rulesScope?.type === 'campaign'
+      ? overrides.rulesScope.campaignId
+      : BUILDER_TEST_CAMPAIGN_ID
+  const rulesScope = overrides.rulesScope ?? { type: 'campaign', campaignId, rulesetId }
+
+  return {
+    characterKind: 'pc',
+    rulesScope,
+    ownershipTarget: overrides.ownershipTarget ?? { type: 'user', userId: 'user_1' },
+    acquisition: overrides.acquisition ?? {
+      kind: 'campaign_pc_onboarding',
+      campaignId: rulesScope.campaignId,
+    },
+    rulesetId,
+    catalog: builderTestCatalog,
+    characterCreationRules: builderTestRules,
+    spellcastingProgression: spellcastingProgressionTestConfig,
+    permissions: { canCreateCharacter: true },
+    playActor: { kind: 'new_pc' },
+    ...overrides,
+  }
+}
+
+/** Builds a legal {@link CharacterBuildContext} union for tests (standalone PC by default). */
+export function createCharacterBuildContext(
+  overrides: Partial<CharacterBuildContext> = {},
+): CharacterBuildContext {
+  const characterKind = overrides.characterKind ?? 'pc'
+  if (characterKind === 'npc') {
+    return createCampaignNpcBuildContext(overrides as Partial<CampaignNpcBuildContext>)
+  }
+
+  const rulesScope = overrides.rulesScope ?? {
+    type: 'ruleset',
+    rulesetId: overrides.rulesetId ?? 'srd-cc-5.2.1',
+  }
+
+  if (rulesScope.type === 'campaign') {
+    return createCampaignPcBuildContext(overrides as Partial<CampaignPcBuildContext>)
+  }
+
+  return createStandalonePcBuildContext(overrides as Partial<StandaloneBuildContext>)
 }
 
 export const builderTestContext: CharacterBuildContext = createCharacterBuildContext()

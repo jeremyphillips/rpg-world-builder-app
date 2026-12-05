@@ -95,7 +95,6 @@ function resolveDraftDetailProficiencies(
   characterClass: ReturnType<CharacterBuildCatalogIndex['classes']['get']>,
 ): CharacterDetailSource['proficiencies'] {
   const { catalogIndex, context, resolvedChoiceSets } = args
-  const rules = context.characterCreationRules
 
   if (!characterClass && !draft.species.speciesId) {
     return { skills: [], weapons: [], armor: [], tools: [], languages: [] }

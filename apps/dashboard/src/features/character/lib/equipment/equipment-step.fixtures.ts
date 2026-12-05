@@ -1,14 +1,11 @@
-import { resolveIndexedCampaignSpellcastingProgressionConfig } from '@rpg/catalog/spellcasting-progressions'
-import { getStandardStartingWealthRules } from '@rpg/catalog/starting-wealth'
 import {
-  DEFAULT_ABILITY_GENERATION_RULES,
-  DEFAULT_SYSTEM_RULESET_ID,
-  defaultCampaignMechanicsPatch,
   indexCharacterBuildCatalog,
-  resolveCharacterCreationPatch,
   type CharacterBuildContext,
+  type StandaloneBuildContext,
   type StartingWealthRules,
 } from '@rpg/contracts'
+
+import { createStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
 
 import { pickEquipment } from '@/test/fixtures/pick'
 import { makeClassStored } from '@/test/fixtures/factories/additional/class-stored'
@@ -197,30 +194,12 @@ export const equipmentStepCatalogIndexFixture = indexCharacterBuildCatalog(
 )
 
 export function createEquipmentStepContextFixture(
-  overrides: Partial<CharacterBuildContext> = {},
+  overrides: Partial<StandaloneBuildContext> = {},
 ): CharacterBuildContext {
-  const rulesetId = overrides.rulesetId ?? DEFAULT_SYSTEM_RULESET_ID
-
-  return {
-    characterKind: 'pc',
-
-    rulesScope: { type: 'ruleset', rulesetId },
-    ownershipTarget: { type: 'user' },
-    rulesetId,
+  return createStandaloneBuilderContextFixture({
     catalog: equipmentStepCatalogFixture,
-    characterCreationRules: {
-      ...resolveCharacterCreationPatch(undefined, getStandardStartingWealthRules(rulesetId)),
-      abilityGeneration: DEFAULT_ABILITY_GENERATION_RULES,
-      armorClass: defaultCampaignMechanicsPatch().armorClass,
-    },
-    spellcastingProgression: resolveIndexedCampaignSpellcastingProgressionConfig(
-      rulesetId,
-      undefined,
-    ),
-    permissions: { canCreateCharacter: true },
-    playActor: { kind: 'new_pc' },
     ...overrides,
-  }
+  })
 }
 
 export const equipmentStepContextFixture = createEquipmentStepContextFixture()
@@ -243,7 +222,7 @@ export const equipmentStepHeroMagicItemWealthFixture = {
 } satisfies StartingWealthRules
 
 export function createEquipmentStepContextWithMagicItemGrantsFixture(
-  overrides: Partial<CharacterBuildContext> = {},
+  overrides: Partial<StandaloneBuildContext> = {},
 ): CharacterBuildContext {
   return createEquipmentStepContextFixture({
     characterCreationRules: {

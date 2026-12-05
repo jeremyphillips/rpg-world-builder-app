@@ -1,21 +1,16 @@
 import {
-  DEFAULT_ABILITY_GENERATION_RULES,
-  DEFAULT_SYSTEM_RULESET_ID,
-  defaultCampaignMechanicsPatch,
-  resolveCharacterCreationPatch,
   SPELLCASTING_GRANTING_FEATURE_ID,
   spellcastingGrantingFeatureDefaultName,
   type CharacterBuildContext,
   type Spell,
+  type StandaloneBuildContext,
 } from '@rpg/contracts'
-import { resolveIndexedCampaignSpellcastingProgressionConfig } from '@rpg/catalog/spellcasting-progressions'
-import { getStandardStartingWealthRules } from '@rpg/catalog/starting-wealth'
 
 import { pickSkillProficiency, pickSpecies } from '@/test/fixtures/pick'
 import { makeClassStored } from '@/test/fixtures/factories/additional/class-stored'
 import { makeSpell } from '@/test/fixtures/factories/spell'
 
-const RULESET = DEFAULT_SYSTEM_RULESET_ID
+import { createStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
 
 export const spellsStepFighterClass = makeClassStored({
   slug: 'fighter',
@@ -118,16 +113,9 @@ export const spellsStepDwarfSpecies = pickSpecies('dwarf')
 export const spellsStepAthleticsSkill = pickSkillProficiency('athletics')
 
 export function createSpellsStepContextFixture(
-  overrides: Partial<CharacterBuildContext> = {},
+  overrides: Partial<StandaloneBuildContext> = {},
 ): CharacterBuildContext {
-  const rulesetId = overrides.rulesetId ?? RULESET
-
-  return {
-    characterKind: 'pc',
-
-    rulesScope: { type: 'ruleset', rulesetId },
-    ownershipTarget: { type: 'user' },
-    rulesetId,
+  return createStandaloneBuilderContextFixture({
     catalog: {
       species: [spellsStepDwarfSpecies],
       classes: [spellsStepFighterClass, spellsStepWizardClass],
@@ -138,17 +126,6 @@ export function createSpellsStepContextFixture(
       feats: [],
       languages: [],
     },
-    characterCreationRules: {
-      ...resolveCharacterCreationPatch(undefined, getStandardStartingWealthRules(rulesetId)),
-      abilityGeneration: DEFAULT_ABILITY_GENERATION_RULES,
-      armorClass: defaultCampaignMechanicsPatch().armorClass,
-    },
-    spellcastingProgression: resolveIndexedCampaignSpellcastingProgressionConfig(
-      rulesetId,
-      undefined,
-    ),
-    permissions: { canCreateCharacter: true },
-    playActor: { kind: 'new_pc' },
     ...overrides,
-  }
+  })
 }

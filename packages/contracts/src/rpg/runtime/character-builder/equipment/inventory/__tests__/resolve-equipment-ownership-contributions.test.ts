@@ -153,7 +153,11 @@ function draftWithEquipment(
   }
 }
 
-const deriveOptions = { startingWealth, rulesetId: RULESET }
+const deriveOptions = {
+  startingWealth,
+  rulesetId: RULESET,
+  magicItemRequirement: 'exact' as const,
+}
 
 function expectContributionsMatchDerivedInventory(draft: CharacterBuilderDraft): void {
   const catalogIndex = makeCatalogIndex()

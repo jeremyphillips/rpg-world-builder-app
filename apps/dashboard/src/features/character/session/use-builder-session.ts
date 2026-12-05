@@ -114,10 +114,8 @@ export function useBuilderSession({
 
   const [session, setSession] = useState(INITIAL_BUILDER_SESSION)
   const sessionRef = useRef(session)
-  sessionRef.current = session
 
   const onBuilderSeedAppliedRef = useRef(onBuilderSeedApplied)
-  onBuilderSeedAppliedRef.current = onBuilderSeedApplied
 
   const view = useMemo((): BuilderSessionView => {
     return {
@@ -130,7 +128,18 @@ export function useBuilderSession({
   }, [context, draft, hasHydrated, hasPendingRestore, scopeKey])
 
   const viewRef = useRef(view)
-  viewRef.current = view
+
+  useEffect(() => {
+    sessionRef.current = session
+  }, [session])
+
+  useEffect(() => {
+    onBuilderSeedAppliedRef.current = onBuilderSeedApplied
+  }, [onBuilderSeedApplied])
+
+  useEffect(() => {
+    viewRef.current = view
+  }, [view])
 
   const runEvent = useCallback(
     (event: BuilderSessionEvent) => {

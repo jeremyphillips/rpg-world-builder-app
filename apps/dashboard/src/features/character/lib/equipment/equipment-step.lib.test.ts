@@ -44,8 +44,8 @@ import {
   equipmentStepLuteFixture,
   equipmentStepMonkClassFixture,
   equipmentStepBattleaxeFixture,
-  createEquipmentStepContextFixture,
 } from './equipment-step.fixtures'
+import { createCampaignPcBuilderContextFixture } from '../fixtures/character-builder-fixtures'
 
 function applyEquipmentStepPatch(
   args: Parameters<typeof applyEquipmentStepAction>[0],
@@ -229,7 +229,7 @@ describe('equipment-step.lib', () => {
       equipment: [equipmentStepLeatherArmorFixture, campaignBlockedBattleaxe],
     }
     const catalogIndex = indexCharacterBuildCatalog(catalog)
-    const context = createEquipmentStepContextFixture({
+    const context = createCampaignPcBuilderContextFixture({
       playActor: { kind: 'pc', characterId: 'pc-1' },
       catalog,
     })

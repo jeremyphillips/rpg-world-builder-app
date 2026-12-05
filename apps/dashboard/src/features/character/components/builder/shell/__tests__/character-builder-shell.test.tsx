@@ -21,10 +21,7 @@ import {
 } from '@/test/render'
 import { makeAuthMe, makeSessionUser } from '@/test/fixtures/session'
 
-import {
-  createCharacterBuilderHostProps,
-  createStandaloneBuilderContextFixture,
-} from '../../../../lib/fixtures/character-builder-fixtures'
+import { createCharacterBuilderHostProps } from '../../../../lib/fixtures/character-builder-fixtures'
 import { resetCharacterBuilderStoreCache } from '../../../../store/character-builder-store'
 import { CharacterBuilderShell } from '../character-builder-shell'
 

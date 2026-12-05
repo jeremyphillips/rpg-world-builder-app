@@ -1,19 +1,15 @@
 import { classSchema, type ClassStored } from '../../../../content/classes/class'
 import type { Spell } from '../../../../content/spell'
-import { resolveCharacterCreationPatch } from '../../../../campaign/patches/campaign-character-creation-patch'
-import { spellcastingProgressionTestConfig } from '../../../../campaign/rules/spellcasting-progression/fixtures'
 import {
   PACT_MAGIC_SLOT_PROGRESSION_ID,
   spellcastingGrantingFeatureDefaultName,
   SPELLCASTING_GRANTING_FEATURE_ID,
 } from '../../../../content/classes/spellcasting/spellcasting-granting-feature'
-import { defaultCampaignMechanicsPatch } from '../../../../campaign/patches/campaign-mechanics-patch'
 import type { Species } from '../../../../content/species'
 import type { SkillProficiency } from '../../../../content/skill-proficiency'
-import { resolveCharacterOwnershipTarget } from '../../../character-acquisition'
-import { DEFAULT_ABILITY_GENERATION_RULES } from '../../ability/ability-generation'
+import { createStandalonePcBuildContext } from './test-fixtures'
 import type { CharacterBuildCatalog, CharacterBuildContext } from '../../context'
-import { dwarfSpecies, startingWealthSeed, storedFighter } from './test-fixtures'
+import { dwarfSpecies, storedFighter } from './test-fixtures'
 
 export const RULESET = 'srd-cc-5.2.1' as const
 
@@ -305,19 +301,7 @@ export const spellcastingTestCatalog: CharacterBuildCatalog = {
   languages: [],
 }
 
-export const spellcastingTestContext: CharacterBuildContext = {
-  characterKind: 'pc',
-
-  rulesScope: { type: 'ruleset', rulesetId: RULESET },
-  ownershipTarget: resolveCharacterOwnershipTarget('pc', { type: 'ruleset', rulesetId: RULESET }),
+export const spellcastingTestContext: CharacterBuildContext = createStandalonePcBuildContext({
   rulesetId: RULESET,
   catalog: spellcastingTestCatalog,
-  characterCreationRules: {
-    ...resolveCharacterCreationPatch(undefined, startingWealthSeed),
-    abilityGeneration: DEFAULT_ABILITY_GENERATION_RULES,
-    armorClass: defaultCampaignMechanicsPatch().armorClass,
-  },
-  spellcastingProgression: spellcastingProgressionTestConfig,
-  permissions: { canCreateCharacter: true },
-  playActor: { kind: 'new_pc' },
-}
+})

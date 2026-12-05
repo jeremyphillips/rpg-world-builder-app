@@ -491,6 +491,7 @@ describe('proficiency-linked starting equipment lifecycle', () => {
     const { equipment } = assembleStartingEquipment(draft, catalogIndex, {
       startingWealth,
       rulesetId: RULESET,
+      magicItemRequirement: 'exact',
     })
 
     expect(equipment.magicItems).toEqual([

@@ -26,7 +26,7 @@ describe('formatPreviewProficiencySubsection', () => {
       ...createEmptyCharacterBuilderDraft(),
       class: { classId: 'srd-cc-5.2.1:fighter', level: 1 as const },
     }
-    const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
+    const { preview } = resolveCharacterBuildPreviewFixture(draft, context)
 
     expect(formatPreviewSavingThrowsSubsection(preview, true)).toEqual({
       resolvedText: `STR ${PREVIEW_PENDING_ABILITY_LABEL}, CON ${PREVIEW_PENDING_ABILITY_LABEL}`,
@@ -85,7 +85,7 @@ describe('formatPreviewProficiencySubsection', () => {
 
   it('shows the no-class saving throw hint', () => {
     const draft = createEmptyCharacterBuilderDraft()
-    const { preview, resolvedChoiceSets } = resolveCharacterBuildPreviewFixture(draft, context)
+    const { preview } = resolveCharacterBuildPreviewFixture(draft, context)
 
     expect(formatPreviewSavingThrowsSubsection(preview, false)).toEqual({
       resolvedText: null,

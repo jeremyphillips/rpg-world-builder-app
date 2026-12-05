@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
-
 import { createStandaloneFinalSubmitFixture } from '@/test/fixtures/character-build-preview'
 
 import { formatAbilityMethodLabel, resolveReviewReadyMessage } from './review-step-display'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createEmptyCharacterBuilderDraft, resolveAvailableChoices } from '@rpg/contracts'
+import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
 import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-build-preview'
 import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
 

@@ -13,7 +13,6 @@ import {
   PROFICIENCIES_CHOOSE_CLASS_PROMPT_HEADING,
 } from '../../../../../lib/proficiencies/proficiencies-step.lib'
 import {
-  createEmptyProficienciesStepPreviewFixture,
   createProficienciesStepOriginLanguagesFixture,
   createProficienciesStepRogueFixture,
   createProficienciesStepRogueWithStaleSkillFixture,
@@ -179,8 +178,7 @@ describe('ProficienciesStep', () => {
   })
 
   it('shows a stale badge for invalid skill selections', () => {
-    const { context, draft, resolution, resolvedChoiceSets } =
-      createProficienciesStepRogueWithStaleSkillFixture()
+    const { context, draft, resolution } = createProficienciesStepRogueWithStaleSkillFixture()
 
     render(
       <ProficienciesStep
@@ -240,7 +238,7 @@ describe('ProficienciesStep', () => {
     const skillChoiceSetId = base.resolvedChoiceSets.find(
       (choiceSet) => choiceSet.choiceType === 'skillProficiency',
     )!.id
-    const { context, resolution, resolvedChoiceSets } = base
+    const { context, resolution } = base
     const draft = {
       ...base.draft,
       choiceSelections: {
@@ -307,7 +305,7 @@ describe('ProficienciesStep', () => {
     const skillChoiceSetId = base.resolvedChoiceSets.find(
       (choiceSet) => choiceSet.choiceType === 'skillProficiency',
     )!.id
-    const { context, resolution, resolvedChoiceSets } = base
+    const { context, resolution } = base
     const draft = {
       ...base.draft,
       choiceSelections: {

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import {
@@ -139,10 +139,16 @@ export function CharacterBuilderShell({
     (issues: CharacterBuildValidationIssue[], stepIds: CharacterBuilderStepId[]) => {
       setValidationIssues(issues)
       setValidationVisibleStepIds(stepIds)
-      builderSessionRef.current?.actions.setValidation({ stepIds, issues })
     },
     [],
   )
+
+  useEffect(() => {
+    builderSessionRef.current?.actions.setValidation({
+      stepIds: validationVisibleStepIds,
+      issues: validationIssues,
+    })
+  }, [validationIssues, validationVisibleStepIds])
 
   const applyValidationToSession = useCallback(
     (
@@ -190,7 +196,10 @@ export function CharacterBuilderShell({
       )
     },
   })
-  builderSessionRef.current = builderSession
+
+  useEffect(() => {
+    builderSessionRef.current = builderSession
+  }, [builderSession])
 
   const {
     draft,

@@ -10,7 +10,11 @@ import {
   finalizePcCharacterBuild,
   isCharacterBuildFinalizationError,
 } from '../finalize'
-import { builderTestContext } from '../../__tests__/fixtures/test-fixtures'
+import {
+  builderTestContext,
+  createCampaignNpcBuildContext,
+  createCampaignPcBuildContext,
+} from '../../__tests__/fixtures/test-fixtures'
 import {
   spellcastingTestContext,
   wizardCantrips,
@@ -182,7 +186,7 @@ describe('finalizePcCharacterBuild', () => {
   })
 
   it('rejects NPC build contexts', () => {
-    const npcContext = { ...builderTestContext, characterKind: 'npc' as const }
+    const npcContext = createCampaignNpcBuildContext()
 
     expect(() => finalizePcCharacterBuild(makeCompleteDraft(), npcContext)).toThrow(
       CharacterBuildFinalizationError,
@@ -225,14 +229,12 @@ describe('finalizePcCharacterBuild', () => {
       },
     }
 
-    const context = {
-      ...builderTestContext,
-      playActor: { kind: 'new_pc' as const },
+    const context = createCampaignPcBuildContext({
       catalog: {
         ...builderTestContext.catalog,
         classes: [...builderTestContext.catalog.classes, restrictedClass],
       },
-    }
+    })
 
     expect(() =>
       finalizePcCharacterBuild(

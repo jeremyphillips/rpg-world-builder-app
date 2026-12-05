@@ -14,6 +14,7 @@ import {
   wizardClass,
 } from '../../__tests__/fixtures/spellcasting-test-fixtures'
 import {
+  createCampaignNpcBuildContext,
   createCharacterBuildContext,
   dwarfSpecies,
   storedFighter,
@@ -255,9 +256,10 @@ describe('resolveAutomaticNpcBuild', () => {
   })
 
   it('resolves required spell selections in canonical (name) order', () => {
-    const context: CharacterBuildContext = {
-      ...spellcastingTestContext,
-      characterKind: 'npc',
+    const context: CharacterBuildContext = createCampaignNpcBuildContext({
+      catalog: spellcastingTestContext.catalog,
+      spellcastingProgression: spellcastingTestContext.spellcastingProgression,
+      rulesetId: spellcastingTestContext.rulesetId,
       characterCreationRules: {
         ...spellcastingTestContext.characterCreationRules,
         startingWealth: {
@@ -270,7 +272,7 @@ describe('resolveAutomaticNpcBuild', () => {
           ),
         },
       },
-    }
+    })
     const seed = fighterSeed({
       speciesId: `${RULESET}:fixture-dwarf`,
       classId: wizardClass.id,
@@ -318,16 +320,17 @@ describe('resolveAutomaticNpcBuild', () => {
         ],
       },
     }
-    const context: CharacterBuildContext = {
-      ...spellcastingTestContext,
-      characterKind: 'npc',
+    const context: CharacterBuildContext = createCampaignNpcBuildContext({
       catalog: {
         ...spellcastingTestContext.catalog,
         classes: spellcastingTestContext.catalog.classes.map((characterClass) =>
           characterClass.id === wizardClass.id ? recommendedWizard : characterClass,
         ),
       },
-    }
+      characterCreationRules: spellcastingTestContext.characterCreationRules,
+      spellcastingProgression: spellcastingTestContext.spellcastingProgression,
+      rulesetId: spellcastingTestContext.rulesetId,
+    })
     const result = resolveAutomaticNpcBuild({
       seed: fighterSeed({
         speciesId: `${RULESET}:fixture-dwarf`,
@@ -344,7 +347,12 @@ describe('resolveAutomaticNpcBuild', () => {
   })
 
   it('is insensitive to catalog insertion order (resolver-owned canonical order)', () => {
-    const context: CharacterBuildContext = { ...spellcastingTestContext, characterKind: 'npc' }
+    const context: CharacterBuildContext = createCampaignNpcBuildContext({
+      catalog: spellcastingTestContext.catalog,
+      characterCreationRules: spellcastingTestContext.characterCreationRules,
+      spellcastingProgression: spellcastingTestContext.spellcastingProgression,
+      rulesetId: spellcastingTestContext.rulesetId,
+    })
     const reversedContext: CharacterBuildContext = {
       ...context,
       catalog: {
@@ -466,7 +474,12 @@ describe('resolveAutomaticNpcBuild', () => {
   })
 
   it('resolves required choices unlocked by multi-level progression', () => {
-    const context: CharacterBuildContext = { ...spellcastingTestContext, characterKind: 'npc' }
+    const context: CharacterBuildContext = createCampaignNpcBuildContext({
+      catalog: spellcastingTestContext.catalog,
+      characterCreationRules: spellcastingTestContext.characterCreationRules,
+      spellcastingProgression: spellcastingTestContext.spellcastingProgression,
+      rulesetId: spellcastingTestContext.rulesetId,
+    })
     const seed = fighterSeed({
       speciesId: `${RULESET}:fixture-dwarf`,
       classId: wizardClass.id,
