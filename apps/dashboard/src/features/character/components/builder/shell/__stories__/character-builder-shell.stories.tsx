@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { withDashboardProviders } from '../../../../../../../.storybook/decorators'
 
 import {
-  createStandaloneBuilderCatalogIndexFixture,
+  createCharacterBuilderHostProps,
   createPopulatedStandaloneBuilderContextFixture,
 } from '../../../../lib/fixtures/character-builder-fixtures'
 import { CharacterBuilderShell } from '../character-builder-shell'
@@ -21,11 +21,15 @@ type Story = StoryObj<typeof CharacterBuilderShell>
 export const Default: Story = {
   render: () => {
     const context = createPopulatedStandaloneBuilderContextFixture()
-    const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
 
     return (
       <div className="mx-auto max-w-screen-2xl px-6 py-8">
-        <CharacterBuilderShell context={context} catalogIndex={catalogIndex} />
+        <CharacterBuilderShell
+          {...createCharacterBuilderHostProps(context, {
+            onExit: () => {},
+            onSubmitted: () => {},
+          })}
+        />
       </div>
     )
   },

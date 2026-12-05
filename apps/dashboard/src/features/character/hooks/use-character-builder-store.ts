@@ -15,9 +15,11 @@ import {
   type CharacterBuilderStoreHookState,
 } from '../store/character-builder-store'
 
+const DASHBOARD_BUILDER_SURFACE = 'dashboard' as const
+
 type CharacterBuilderContextSlice = Pick<
   CharacterBuildContext,
-  'surface' | 'characterKind' | 'rulesScope'
+  'characterKind' | 'rulesScope'
 > | null
 
 const SCOPE_PENDING_STORE_SNAPSHOT: CharacterBuilderStoreHookState = {
@@ -36,7 +38,7 @@ function useCharacterBuilderDraftScope(
 
   return useMemo(
     () => (context ? resolveCharacterBuilderDraftScope(context, session?.user.id) : null),
-    [context?.characterKind, context?.surface, context?.rulesScope, session?.user.id],
+    [context?.characterKind, context?.rulesScope, session?.user.id],
   )
 }
 
@@ -45,7 +47,7 @@ function useCharacterBuilderStoreInstance(
 ): CharacterBuilderStore | null {
   const scope = useCharacterBuilderDraftScope(context)
   const storageKey = scope
-    ? resolveCharacterBuilderDraftKey(scope, { surface: context?.surface })
+    ? resolveCharacterBuilderDraftKey(scope, { surface: DASHBOARD_BUILDER_SURFACE })
     : null
 
   return useMemo(
@@ -97,7 +99,9 @@ export function useCharacterBuilderStorageKey(
   context: CharacterBuilderContextSlice,
 ): string | null {
   const scope = useCharacterBuilderDraftScope(context)
-  return scope ? resolveCharacterBuilderDraftKey(scope, { surface: context?.surface }) : null
+  return scope
+    ? resolveCharacterBuilderDraftKey(scope, { surface: DASHBOARD_BUILDER_SURFACE })
+    : null
 }
 
 export function useCharacterBuilderDraftScopeFromContext(

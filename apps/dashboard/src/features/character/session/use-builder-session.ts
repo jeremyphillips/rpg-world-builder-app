@@ -33,13 +33,18 @@ import {
   type BuilderSessionView,
 } from './builder-session.types'
 import { reconcileBuilderEditingDraft } from './reconcile-builder-editing-draft.lib'
+import {
+  requestBuilderStepAdvance,
+  type RequestBuilderStepAdvanceInput,
+  type RequestBuilderStepAdvanceResult,
+} from './request-builder-step-advance.lib'
 
 export type UseBuilderSessionOptions = {
   context: CharacterBuildContext
   catalogIndex: CharacterBuildCatalogIndex
-  builderSeed?: CharacterBuilderDraft
-  onBuilderSeedApplied?: () => void
-  onSubmit: (draft: CharacterBuilderDraft) => Promise<string>
+  seed?: CharacterBuilderDraft
+  onSeedApplied?: () => void
+  onSubmit: (draft: CharacterBuilderDraft) => Promise<void>
   onSubmitError: (error: unknown) => void
 }
 
@@ -54,6 +59,9 @@ export type BuilderSessionActions = {
   setValidation: (validation: BuilderSession['validation']) => void
   commitDraftEdit: (draft: CharacterBuilderDraft) => void
   requestSubmit: () => void
+  requestAdvance: (
+    input: Pick<RequestBuilderStepAdvanceInput, 'currentStepId' | 'effectiveSteps' | 'patch'>,
+  ) => RequestBuilderStepAdvanceResult | null
 }
 
 export type UseBuilderSessionResult = {
@@ -89,8 +97,8 @@ function applyBuilderSessionCommand(
 export function useBuilderSession({
   context,
   catalogIndex: _catalogIndex,
-  builderSeed,
-  onBuilderSeedApplied,
+  seed: builderSeed,
+  onSeedApplied: onBuilderSeedApplied,
   onSubmit,
   onSubmitError,
 }: UseBuilderSessionOptions): UseBuilderSessionResult {
@@ -269,6 +277,19 @@ export function useBuilderSession({
       },
       requestSubmit: () => {
         runEvent({ type: 'submit' })
+      },
+      requestAdvance: (input) => {
+        if (!draft || !resolution) return null
+        const result = requestBuilderStepAdvance({
+          draft,
+          context,
+          resolution,
+          ...input,
+        })
+        if (result.draft !== draft) {
+          runEvent({ type: 'draft_edit', draft: result.draft })
+        }
+        return result
       },
     }
   }, [context, draft, resolution, runEvent, store])

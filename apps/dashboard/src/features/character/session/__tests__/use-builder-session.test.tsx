@@ -65,15 +65,15 @@ describe('useBuilderSession', () => {
     const scope = resolveCharacterBuilderDraftScope(context, userId)
     expect(scope).not.toBeNull()
 
-    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: context.surface })
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
     const store = getCharacterBuilderStore(storageKey, scope!)
     const commitDraftSpy = vi.spyOn(store.getState(), 'commitDraft')
 
-    const builderSeed = {
+    const seed = {
       ...createEmptyCharacterBuilderDraft(),
       identity: { name: 'Seeded hero' },
     }
-    const onBuilderSeedApplied = vi.fn()
+    const onSeedApplied = vi.fn()
 
     const queryClient = makeTestQueryClient()
     queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
@@ -83,16 +83,16 @@ describe('useBuilderSession', () => {
         useBuilderSession({
           context,
           catalogIndex,
-          builderSeed,
-          onBuilderSeedApplied,
-          onSubmit: async () => '/characters/1',
+          seed,
+          onSeedApplied,
+          onSubmit: async () => {},
           onSubmitError: () => {},
         }),
       { wrapper: createStrictSessionWrapper(queryClient) },
     )
 
     await waitFor(() => {
-      expect(onBuilderSeedApplied).toHaveBeenCalledTimes(1)
+      expect(onSeedApplied).toHaveBeenCalledTimes(1)
     })
 
     await waitFor(() => {
@@ -120,8 +120,8 @@ describe('useBuilderSession', () => {
     let resolveSubmit: (() => void) | undefined
     const onSubmit = vi.fn(
       () =>
-        new Promise<string>((resolve) => {
-          resolveSubmit = () => resolve('/characters/1')
+        new Promise<void>((resolve) => {
+          resolveSubmit = () => resolve()
         }),
     )
 

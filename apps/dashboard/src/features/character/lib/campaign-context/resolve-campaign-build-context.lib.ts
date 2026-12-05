@@ -69,8 +69,6 @@ export function resolveCampaignBuildContext(
   const rulesScope = { type: 'campaign' as const, campaignId, rulesetId }
   const rules = resolveCampaignBuildRules(patch, rulesetId)
   const shared = {
-    channel: 'build' as const,
-    surface: 'dashboard' as const,
     rulesScope,
     rulesetId,
     catalog,

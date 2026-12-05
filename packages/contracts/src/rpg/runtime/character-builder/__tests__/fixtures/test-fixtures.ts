@@ -160,8 +160,6 @@ export function createCharacterBuildContext(
   const characterKind = overrides.characterKind ?? 'pc'
 
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind,
     rulesScope,
     ownershipTarget: resolveCharacterOwnershipTarget(characterKind, rulesScope),

@@ -12,8 +12,6 @@ vi.mock('../../../../../hooks/use-character-builder-store', () => ({
 const mockUseCharacterBuilderStore = vi.mocked(useCharacterBuilderStore)
 
 const context = {
-  channel: 'build' as const,
-  surface: 'dashboard' as const,
   characterKind: 'pc' as const,
 
   rulesScope: { type: 'ruleset' as const, rulesetId: 'srd-cc-5.2.1' as const },

@@ -131,8 +131,6 @@ function makeContext(
   }
 
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
 
     rulesScope: { type: 'ruleset', rulesetId: 'srd-cc-5.2.1' },

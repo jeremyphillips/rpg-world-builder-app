@@ -22,7 +22,7 @@ import {
 import { makeAuthMe, makeSessionUser } from '@/test/fixtures/session'
 
 import {
-  createStandaloneBuilderCatalogIndexFixture,
+  createCharacterBuilderHostProps,
   createStandaloneBuilderContextFixture,
 } from '../../../../lib/fixtures/character-builder-fixtures'
 import { resetCharacterBuilderStoreCache } from '../../../../store/character-builder-store'
@@ -90,34 +90,30 @@ describe('CharacterBuilderShell', () => {
   })
 
   it('renders the builder chrome and navigates between steps', async () => {
-    const context = createStandaloneBuilderContextFixture()
-    const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
+    const hostProps = createCharacterBuilderHostProps()
 
-    renderShell(<CharacterBuilderShell context={context} catalogIndex={catalogIndex} />)
+    renderShell(<CharacterBuilderShell {...hostProps} />)
 
     expect(await screen.findByRole('heading', { name: 'New character' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Identity' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Exit' })).toHaveAttribute('href', '/characters')
+    expect(screen.getByRole('button', { name: 'Exit' })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /^Species/ }))
     expect(screen.getByRole('heading', { name: 'Species' })).toBeInTheDocument()
   })
 
   itAxe('has no axe accessibility violations once hydrated', async () => {
-    const context = createStandaloneBuilderContextFixture()
-    const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
+    const hostProps = createCharacterBuilderHostProps()
 
-    const { container } = renderShell(
-      <CharacterBuilderShell context={context} catalogIndex={catalogIndex} />,
-    )
+    const { container } = renderShell(<CharacterBuilderShell {...hostProps} />)
 
     await screen.findByRole('button', { name: 'Continue' })
     await expectNoAxeViolations(container)
   })
 
   it('restores identity fields after continuing a persisted draft', async () => {
-    const context = createStandaloneBuilderContextFixture()
-    const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
+    const hostProps = createCharacterBuilderHostProps()
+    const context = hostProps.context
     const draftScope = {
       kind: 'standalone' as const,
       userId: 'u1',
@@ -132,14 +128,14 @@ describe('CharacterBuilderShell', () => {
     }
 
     sessionStorage.setItem(
-      resolveCharacterBuilderDraftKey(draftScope, { surface: context.surface }),
+      resolveCharacterBuilderDraftKey(draftScope, { surface: 'dashboard' }),
       JSON.stringify({
         state: createPersistedCharacterBuilderState(persistedDraft, draftScope),
         version: 0,
       }),
     )
 
-    renderShell(<CharacterBuilderShell context={context} catalogIndex={catalogIndex} />, {
+    renderShell(<CharacterBuilderShell {...hostProps} />, {
       userId: 'u1',
     })
 
@@ -151,10 +147,9 @@ describe('CharacterBuilderShell', () => {
   })
 
   it('shows validation alert and rail error when Continue fails on abilities', async () => {
-    const context = createStandaloneBuilderContextFixture()
-    const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
+    const hostProps = createCharacterBuilderHostProps()
 
-    renderShell(<CharacterBuilderShell context={context} catalogIndex={catalogIndex} />)
+    renderShell(<CharacterBuilderShell {...hostProps} />)
 
     await screen.findByRole('heading', { name: 'Identity' })
     const stepRail = screen.getByRole('navigation', { name: 'Character builder steps' })
@@ -177,10 +172,9 @@ describe('CharacterBuilderShell', () => {
   })
 
   it('keeps ability scores when navigating away via the step rail without submitting', async () => {
-    const context = createStandaloneBuilderContextFixture()
-    const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
+    const hostProps = createCharacterBuilderHostProps()
 
-    renderShell(<CharacterBuilderShell context={context} catalogIndex={catalogIndex} />)
+    renderShell(<CharacterBuilderShell {...hostProps} />)
 
     await screen.findByRole('heading', { name: 'Identity' })
     const stepRail = screen.getByRole('navigation', { name: 'Character builder steps' })
@@ -202,10 +196,9 @@ describe('CharacterBuilderShell', () => {
   })
 
   it('docks the footer inside the middle form column only', async () => {
-    const context = createStandaloneBuilderContextFixture()
-    const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
+    const hostProps = createCharacterBuilderHostProps()
 
-    renderShell(<CharacterBuilderShell context={context} catalogIndex={catalogIndex} />)
+    renderShell(<CharacterBuilderShell {...hostProps} />)
 
     await screen.findByRole('button', { name: 'Continue' })
 
@@ -218,11 +211,10 @@ describe('CharacterBuilderShell', () => {
   })
 
   it('routes Continue through the registered identity form handler', async () => {
-    const context = createStandaloneBuilderContextFixture()
-    const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
+    const hostProps = createCharacterBuilderHostProps()
     const runHandlerSpy = vi.spyOn(builderFormContinueRegistry, 'runBuilderFormContinueHandler')
 
-    renderShell(<CharacterBuilderShell context={context} catalogIndex={catalogIndex} />)
+    renderShell(<CharacterBuilderShell {...hostProps} />)
 
     await screen.findByRole('button', { name: 'Continue' })
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -232,10 +224,9 @@ describe('CharacterBuilderShell', () => {
   })
 
   it('clears the step alert and rail error when a failed step becomes valid', async () => {
-    const context = createStandaloneBuilderContextFixture()
-    const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
+    const hostProps = createCharacterBuilderHostProps()
 
-    renderShell(<CharacterBuilderShell context={context} catalogIndex={catalogIndex} />)
+    renderShell(<CharacterBuilderShell {...hostProps} />)
 
     await screen.findByRole('heading', { name: 'Identity' })
     const stepRail = screen.getByRole('navigation', { name: 'Character builder steps' })

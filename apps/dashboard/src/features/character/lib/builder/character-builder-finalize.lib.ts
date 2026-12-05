@@ -1,52 +1,49 @@
 import {
   finalizeNpcCharacterBuild,
   finalizePcCharacterBuild,
+  isCampaignBuildContext,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
+  type CreateCharacterInput,
+  type CreateNpcRequestInput,
 } from '@rpg/contracts'
-import type { CharacterBuildAcquisition } from '@rpg/contracts/rpg/character-builder'
 
-import { ROUTES } from '@/app/routes'
+export type CharacterBuilderSubmitInput = CreateCharacterInput | CreateNpcRequestInput
 
-export type FinalizeBuilderCharacterArgs = {
-  acquisition: CharacterBuildAcquisition
-  context: CharacterBuildContext
-  draft: CharacterBuilderDraft
-  createNpc: (input: {
-    campaignId: string
-    input: ReturnType<typeof finalizeNpcCharacterBuild>
-  }) => Promise<{ character: { id: string } }>
-  createStandalonePc: (
-    input: ReturnType<typeof finalizePcCharacterBuild>,
-  ) => Promise<{ id: string }>
-  completeCampaignOnboarding: (
-    input: ReturnType<typeof finalizePcCharacterBuild>,
-  ) => Promise<{ campaignId: string; characterId: string }>
+export type FinalizeBuilderCharacterKind =
+  | 'standalone_pc'
+  | 'campaign_pc_onboarding'
+  | 'campaign_npc'
+
+export type FinalizeBuilderCharacterResult = {
+  kind: FinalizeBuilderCharacterKind
+  id: string
 }
 
+export type FinalizeBuilderCharacterArgs = {
+  context: CharacterBuildContext
+  draft: CharacterBuilderDraft
+  submit: (input: CharacterBuilderSubmitInput) => Promise<{ id: string }>
+}
+
+/** Resolves the draft, calls the host submit adapter, and returns navigation metadata. */
 export async function finalizeBuilderCharacter({
-  acquisition,
   context,
   draft,
-  createNpc,
-  createStandalonePc,
-  completeCampaignOnboarding,
-}: FinalizeBuilderCharacterArgs): Promise<string> {
-  switch (acquisition.kind) {
-    case 'campaign_npc': {
-      const input = finalizeNpcCharacterBuild(draft, context)
-      const npc = await createNpc({ campaignId: acquisition.campaignId, input })
-      return ROUTES.campaign.npcs.detail(acquisition.campaignId, npc.character.id)
-    }
-    case 'campaign_pc_onboarding': {
-      const input = finalizePcCharacterBuild(draft, context)
-      const result = await completeCampaignOnboarding(input)
-      return ROUTES.campaign.characters.detail(result.campaignId, result.characterId)
-    }
-    case 'standalone': {
-      const input = finalizePcCharacterBuild(draft, context)
-      const character = await createStandalonePc(input)
-      return ROUTES.characters.detail(character.id)
-    }
+  submit,
+}: FinalizeBuilderCharacterArgs): Promise<FinalizeBuilderCharacterResult> {
+  if (isCampaignBuildContext(context) && context.acquisition.kind === 'campaign_npc') {
+    const input = finalizeNpcCharacterBuild(draft, context)
+    const { id } = await submit(input)
+    return { kind: 'campaign_npc', id }
   }
+
+  const input = finalizePcCharacterBuild(draft, context)
+  const { id } = await submit(input)
+
+  if (isCampaignBuildContext(context) && context.acquisition.kind === 'campaign_pc_onboarding') {
+    return { kind: 'campaign_pc_onboarding', id }
+  }
+
+  return { kind: 'standalone_pc', id }
 }

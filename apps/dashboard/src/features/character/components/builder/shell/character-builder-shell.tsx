@@ -1,33 +1,29 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import {
   characterBuilderValidationMessages,
   createEmptyCharacterBuilderDraft,
   formatCharacterBuilderDraftRestoreRejectionMessage,
   formatFieldMessage,
-  isCampaignBuildContext,
+  indexCharacterBuildCatalog,
   resolveEffectiveBuilderSteps,
   type BuilderGraphChange,
-  type CharacterBuildCatalogIndex,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
   type CharacterCampaignBlockingIssue,
   type CharacterCampaignWarning,
-  type CampaignInviteUnavailableReason,
   type EquipmentPickerFocusIntent,
   resolveCharacterBuildAdvisoriesForDraft,
   resolutionChoiceSets,
 } from '@rpg/contracts'
 import type {
-  CharacterBuildAcquisition,
   CharacterBuilderStepId,
   CharacterBuildValidationIssue,
 } from '@rpg/contracts/rpg/character-builder'
 import { Button, ButtonLink, Heading, ScrollBoundaryRegion, Spinner, Text, Alert } from '@rpg/ui'
 
 import { CampaignCharacterEligibilityAlert } from '@/features/campaign'
-import { useCompleteCampaignOnboarding } from '@/features/campaign'
 
 import { useCharacterBuildResolution } from '../../../hooks/use-character-build-resolution'
 import { useCharacterPreview } from '../../../hooks/use-character-preview'
@@ -36,9 +32,8 @@ import { useCharacterBuildAdvisoryConfirm } from '../../../hooks/use-character-b
 import { CharacterBuildAdvisoriesProvider } from '../../build-advisories/character-build-advisories-provider'
 import { useCharacterBuilderStore } from '../../../hooks/use-character-builder-store'
 import { useBuilderSession } from '../../../session/use-builder-session'
-import { useCreateCharacter } from '../../../hooks/use-create-character'
-import { useCreateNpc } from '../../../npc/hooks/use-create-npc'
 import { getBuilderChromeCopyForContext } from '../../../lib/builder/builder-chrome-copy'
+import type { CharacterBuilderSubmitInput } from '../../../lib/builder/character-builder-finalize.lib'
 import {
   applyBuilderCreateFailure,
   resolveBuilderCreateFailure,
@@ -59,7 +54,6 @@ import {
   mergeAttemptedStepIds,
   resolveCurrentStepId,
 } from '../../../lib/builder/character-builder-navigation'
-import { mergeCharacterBuilderDraft } from '../../../lib/draft/merge-character-builder-draft'
 import type { CharacterBuilderNavigateToStepOptions } from '../../../lib/builder/character-builder-navigation-options'
 import {
   issuesForStep,
@@ -83,46 +77,34 @@ import { CharacterBuilderStepRail } from './chrome/step-rail'
 const characterBuilderNavScrollViewportClasses =
   'min-h-0 flex-1 overflow-y-auto scrollbar-slim pe-0 ps-0'
 
-function resolveBuildAcquisition(context: CharacterBuildContext): CharacterBuildAcquisition {
-  if (isCampaignBuildContext(context)) {
-    return context.acquisition
-  }
-
-  return { kind: 'standalone' }
-}
-
-export type CharacterBuilderShellProps = {
+export type CharacterBuilderHostProps = {
   context: CharacterBuildContext
-  catalogIndex: CharacterBuildCatalogIndex
-  /** When set, renders the exit control as a button instead of a navigation link. */
-  onExitClick?: () => void
-  /** Invite onboarding terminal failures that invalidate the current builder session. */
-  onInviteUnavailable?: (reason: CampaignInviteUnavailableReason) => void
-  /** One-shot draft seed applied after session storage hydration. */
-  builderSeed?: CharacterBuilderDraft
-  onBuilderSeedApplied?: () => void
+  catalog: 'loading' | 'ready' | 'failed'
+  seed?: CharacterBuilderDraft
+  onSeedApplied?: () => void
+  submit: (input: CharacterBuilderSubmitInput) => Promise<{ id: string }>
+  onSubmitted: (id: string) => void
+  onExit: () => void
 }
+
+export type CharacterBuilderShellProps = CharacterBuilderHostProps
 
 /** Full-viewport builder chrome: step rail, step panel, live preview, footer nav. */
 // fallow-ignore-next-line complexity
 export function CharacterBuilderShell({
   context,
-  catalogIndex,
-  onExitClick,
-  onInviteUnavailable,
-  builderSeed,
-  onBuilderSeedApplied,
+  catalog,
+  seed,
+  onSeedApplied,
+  submit,
+  onSubmitted,
+  onExit,
 }: CharacterBuilderShellProps) {
-  const navigate = useNavigate()
   const chrome = getBuilderChromeCopyForContext(context)
-  const { mutateAsync: createCharacterMutation, isPending: isCreatingPc } = useCreateCharacter()
-  const { mutateAsync: createNpcMutation, isPending: isCreatingNpc } = useCreateNpc()
-  const onboardingCampaignId =
-    isCampaignBuildContext(context) && context.acquisition.kind === 'campaign_pc_onboarding'
-      ? context.acquisition.campaignId
-      : undefined
-  const { mutateAsync: completeCampaignOnboarding, isPending: isCompletingOnboarding } =
-    useCompleteCampaignOnboarding(onboardingCampaignId)
+  const catalogIndex = useMemo(
+    () => (catalog === 'ready' ? indexCharacterBuildCatalog(context.catalog) : null),
+    [catalog, context],
+  )
   const rejectedDraftRestoreReason = useCharacterBuilderStore(
     context,
     (state) => state.rejectedDraftRestoreReason,
@@ -178,23 +160,16 @@ export function CharacterBuilderShell({
 
   const builderSession = useBuilderSession({
     context,
-    catalogIndex,
-    builderSeed,
-    onBuilderSeedApplied,
+    catalogIndex: catalogIndex ?? indexCharacterBuildCatalog(context.catalog),
+    seed,
+    onSeedApplied,
     onSubmit: async (submitDraft) => {
-      const destination = await finalizeBuilderCharacter({
-        acquisition: resolveBuildAcquisition(context),
+      const result = await finalizeBuilderCharacter({
         context,
         draft: submitDraft,
-        createNpc: createNpcMutation,
-        createStandalonePc: createCharacterMutation,
-        completeCampaignOnboarding: async (input) => {
-          const result = await completeCampaignOnboarding({ source: 'new', character: input })
-          return { campaignId: result.campaignId, characterId: result.characterId }
-        },
+        submit,
       })
-      navigate(destination)
-      return destination
+      onSubmitted(result.id)
     },
     onSubmitError: (error) => {
       applyBuilderCreateFailure(
@@ -211,7 +186,6 @@ export function CharacterBuilderShell({
           },
           setCampaignEligibilityError: setCampaignEligibilityError,
           setCreateError,
-          onInviteUnavailable,
         },
       )
     },
@@ -226,8 +200,7 @@ export function CharacterBuilderShell({
     actions: builderActions,
   } = builderSession
 
-  const isCreating =
-    phase === 'submitting' || isCreatingPc || isCreatingNpc || isCompletingOnboarding
+  const isCreating = phase === 'submitting'
 
   const safeDraft = draft ?? createEmptyCharacterBuilderDraft()
   const fallbackResolution = useCharacterBuildResolution(safeDraft, context)
@@ -347,6 +320,22 @@ export function CharacterBuilderShell({
     [defaultValidationAlertHeading, syncValidationState, validationVisibleStepIds],
   )
 
+  if (catalog === 'loading') {
+    return (
+      <div className="flex flex-1 items-center justify-center py-16">
+        <Spinner />
+      </div>
+    )
+  }
+
+  if (catalog === 'failed' || !catalogIndex) {
+    return (
+      <Text variant="destructive" role="alert">
+        Could not load character builder catalog.
+      </Text>
+    )
+  }
+
   if (!isBuilderReady || !draft || !resolution) {
     return (
       <>
@@ -389,23 +378,19 @@ export function CharacterBuilderShell({
   }
 
   const shiftStep = (direction: 'back' | 'forward') => {
-    const nextStepId = getAdjacentBuilderStepId(currentStepId, direction, effectiveSteps)
-    if (!nextStepId) return
-    navigateToStep(nextStepId)
+    if (direction === 'forward') {
+      attemptStepAdvance()
+      return
+    }
+    const previousStepId = getAdjacentBuilderStepId(currentStepId, 'back', effectiveSteps)
+    if (previousStepId) navigateToStep(previousStepId)
   }
 
   const attemptStepAdvance = (patch?: Partial<CharacterBuilderDraft>) => {
-    const touchedPatch = patch
-      ? {
-          ...patch,
-          touchedStepIds: appendTouchedStepId(draft.touchedStepIds, currentStepId),
-        }
-      : undefined
-    const nextDraft = touchedPatch ? mergeCharacterBuilderDraft(draft, touchedPatch) : draft
-    if (touchedPatch) builderActions.applyFieldPatch(touchedPatch)
+    const result = builderActions.requestAdvance({ currentStepId, effectiveSteps, patch })
+    if (!result) return
 
-    const result = validateBuilderStepSubmit(nextDraft, context, currentStepId, resolution)
-    if (!result.ok) {
+    if (result.status === 'validation_failed') {
       setAttemptedStepIds((previous) => appendAttemptedStepId(previous, currentStepId))
       syncValidationState(
         result.issues,
@@ -419,23 +404,20 @@ export function CharacterBuilderShell({
     setValidationAlertHeading(defaultValidationAlertHeading)
     setCreateError(null)
     setCampaignEligibilityError(null)
-    shiftStep('forward')
   }
 
   const handleFormContinueValidationFailed = (patch: Partial<CharacterBuilderDraft>) => {
-    const touchedPatch = {
+    builderActions.applyFieldPatch({
       ...patch,
       touchedStepIds: appendTouchedStepId(draft.touchedStepIds, currentStepId),
-    }
-    builderActions.applyFieldPatch(touchedPatch)
-    const nextDraft = mergeCharacterBuilderDraft(draft, touchedPatch)
+    })
     setAttemptedStepIds((previous) => appendAttemptedStepId(previous, currentStepId))
-    const result = validateBuilderStepSubmit(nextDraft, context, currentStepId, resolution)
-    syncValidationState(
-      result.ok ? [] : result.issues,
-      mergeValidationVisibleStepIds(validationVisibleStepIds, [currentStepId]),
-    )
-    if (!result.ok) {
+    const result = builderActions.requestAdvance({ currentStepId, effectiveSteps, patch })
+    if (!result || result.status === 'validation_failed') {
+      syncValidationState(
+        result?.status === 'validation_failed' ? result.issues : [],
+        mergeValidationVisibleStepIds(validationVisibleStepIds, [currentStepId]),
+      )
       setValidationAlertHeading(defaultValidationAlertHeading)
     }
   }
@@ -507,15 +489,9 @@ export function CharacterBuilderShell({
                 {chrome.importLabel}
               </ButtonLink>
             ) : null}
-            {onExitClick ? (
-              <Button type="button" variant="outline" onClick={onExitClick}>
-                {chrome.exitLabel}
-              </Button>
-            ) : (
-              <ButtonLink link={<Link to={chrome.exitHref} />} variant="outline">
-                {chrome.exitLabel}
-              </ButtonLink>
-            )}
+            <Button type="button" variant="outline" onClick={onExit}>
+              {chrome.exitLabel}
+            </Button>
           </div>
         </header>
 

@@ -202,8 +202,6 @@ export function createEquipmentStepContextFixture(
   const rulesetId = overrides.rulesetId ?? DEFAULT_SYSTEM_RULESET_ID
 
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
 
     rulesScope: { type: 'ruleset', rulesetId },

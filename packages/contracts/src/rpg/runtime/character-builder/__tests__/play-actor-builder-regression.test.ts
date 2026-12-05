@@ -66,8 +66,6 @@ function makeContext(input: {
   classes: ClassStored[]
 }): CharacterBuildContext {
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
 
     rulesScope: { type: 'campaign', campaignId: 'camp-1', rulesetId: 'srd-cc-5.2.1' },

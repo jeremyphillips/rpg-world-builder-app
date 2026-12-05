@@ -91,8 +91,6 @@ describe('useCampaignNpcBuildContext', () => {
     await waitFor(() => expect(result.current.context).not.toBeNull())
 
     expect(result.current.context).toMatchObject({
-      channel: 'build',
-      surface: 'dashboard',
       characterKind: 'npc',
 
       rulesScope: {

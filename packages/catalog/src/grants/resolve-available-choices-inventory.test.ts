@@ -19,8 +19,6 @@ const RULESET = 'srd-cc-5.2.1' as const
 
 function seedBuildContext(): CharacterBuildContext {
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
 
     rulesScope: { type: 'ruleset', rulesetId: RULESET },

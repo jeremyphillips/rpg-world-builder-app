@@ -306,8 +306,6 @@ export const spellcastingTestCatalog: CharacterBuildCatalog = {
 }
 
 export const spellcastingTestContext: CharacterBuildContext = {
-  channel: 'build',
-  surface: 'dashboard',
   characterKind: 'pc',
 
   rulesScope: { type: 'ruleset', rulesetId: RULESET },

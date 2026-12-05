@@ -117,8 +117,6 @@ export function createProficienciesStepRogueContextFixture(
   const rulesetId = overrides.rulesetId ?? RULESET
 
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
 
     rulesScope: { type: 'ruleset', rulesetId },

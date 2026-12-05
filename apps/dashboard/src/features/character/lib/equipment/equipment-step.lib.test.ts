@@ -82,8 +82,6 @@ function createEquipmentStepContextWithStartingWealth(
   startingWealth: StartingWealthRules,
 ): CharacterBuildContext {
   return {
-    channel: 'build',
-    surface: 'dashboard',
     characterKind: 'pc',
     rulesScope: { type: 'ruleset', rulesetId: equipmentStepBardClassFixture.rulesetId },
     ownershipTarget: { type: 'user' },
