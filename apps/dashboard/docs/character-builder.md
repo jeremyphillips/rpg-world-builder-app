@@ -4,10 +4,87 @@ Dashboard integration for the concentration-mode character builder at
 `/characters/new`. Contracts engine, resolvers, and validation live in
 `@rpg/contracts`; this doc covers dashboard-specific wiring.
 
+Contracts layering (draft vs resolution vs mutation helpers) →
+[packages/contracts/docs/character-builder/architecture.md](../../../packages/contracts/docs/character-builder/architecture.md).
+
 Resolver catalog: [packages/contracts/docs/character-builder-resolvers.md](../../../packages/contracts/docs/character-builder-resolvers.md).
 
 Picker chrome audit (equipment / spells / proficiencies):
 [character-builder-picker-chrome.md](./character-builder-picker-chrome.md).
+
+## Host contract
+
+Cross-feature hosts import **`CharacterBuilderPageShell`** and
+**`CharacterBuilderShell`** only from `@/features/character` — see
+[components/builder/README.md](../src/features/character/components/builder/README.md).
+
+### `CharacterBuilderHostProps`
+
+`CharacterBuilderShell` (alias `CharacterBuilderShellProps`) is a thin controller over
+step chrome, preview, validation display, and footer navigation. Routes and onboarding
+panels supply acquisition-specific behavior through props:
+
+| Prop             | Responsibility                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `context`        | `CharacterBuildContext` — rules scope, catalog, acquisition kind, campaign rules when applicable                 |
+| `catalog`        | `'loading' \| 'ready' \| 'failed'` — host-derived from build-context queries; shell indexes catalog when `ready` |
+| `seed?`          | Optional one-time draft (for example Quick NPC handoff); session commits after hydration via orchestrator        |
+| `onSeedApplied?` | Called after the seed draft is committed — hosts typically clear router `location.state`                         |
+| `submit`         | Async create/onboarding API call; receives finalized wire input from shell finalize helper                       |
+| `onSubmitted`    | Navigation after successful submit (route-owned)                                                                 |
+| `onExit`         | Cancel/back navigation (route-owned)                                                                             |
+
+The shell does **not** embed route paths or TanStack mutations — only the props above.
+
+### PageShell vs Shell
+
+| Component                       | Owns                                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **`CharacterBuilderPageShell`** | `ViewportWorkspace` + full-width `PageShell` exactly once per builder route; optional route heading (onboarding campaign title) |
+| **`CharacterBuilderShell`**     | Step rail, level control, step panel, preview rail, footer Continue/Create, draft-restore prompt, validation alerts             |
+
+Routes wrap: `CharacterBuilderPageShell` → load gate → `CharacterBuilderShell`.
+
+Production hosts today:
+
+- `routes/character-create.tsx` — standalone PC
+- `npc/routes/npc-create.tsx` — campaign NPC (optional `seed` / `onSeedApplied`)
+- `campaign/.../campaign-onboarding-new-character-panel.tsx` — campaign PC onboarding
+
+Entry surfaces and finalize routing → [character-acquisition.md](./character-acquisition.md).
+
+### Session orchestrator (sole draft writer)
+
+Editable draft state lives in a scoped Zustand store (`session/character-builder-store.ts`,
+keyed by `resolveCharacterBuilderDraftKey`). Only **`useBuilderSession`**
+(`session/use-builder-session.ts`) calls `commitDraft` and `clearDraft` on that store.
+
+- **`decideBuilderSession`** — pure phase machine: hydrate, restore prompt, editing,
+  submitting, submit failure.
+- **Edit routing** — `apply-builder-session-edit.lib.ts` delegates to contracts
+  `applyBuilderFieldPatch`, `applyBuilderGraphChange`, choice and equipment helpers;
+  successful edits emit `draft_edit` → `commitDraft`.
+- **Hooks** — `useCharacterBuilderStore` exposes read-only draft snapshots and restore
+  UI fields; orchestrator code uses `useCharacterBuilderStoreApi` for writes.
+
+Step components and shell chrome call `builderSession.actions` — not the store API
+directly.
+
+Mechanical preview uses `useCharacterBuildResolution` / session `resolution` from the
+same committed draft. Graph proposals (species/class/level removals) surface modals in shell
+chrome before `confirmGraphProposal` commits.
+
+### Submit and navigation
+
+Create and onboarding **routes** own:
+
+- Which mutation runs inside `submit` (`useCreateCharacter`, `useCreateNpc`,
+  `useCompleteCampaignOnboarding`, …)
+- Post-success navigation in `onSubmitted` and cancel in `onExit`
+
+The shell runs local step/final validation, optional advisory confirmation, then
+`finalizeBuilderCharacter` before invoking `submit`. API trust and persistence semantics →
+[packages/contracts/docs/character-builder/persistence-trust.md](../../../packages/contracts/docs/character-builder/persistence-trust.md).
 
 ## Feature layout
 
@@ -98,6 +175,9 @@ See [character-builder-copy.md](character-builder-copy.md).
 
 ## Related docs
 
+- [architecture.md](../../../packages/contracts/docs/character-builder/architecture.md) (contracts)
+- [persistence-trust.md](../../../packages/contracts/docs/character-builder/persistence-trust.md)
+- [character-acquisition.md](character-acquisition.md)
 - [character-builder-copy.md](character-builder-copy.md)
 - [equipment-inventory.md](equipment-inventory.md)
 
