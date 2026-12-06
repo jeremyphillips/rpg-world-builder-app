@@ -61,7 +61,7 @@ describe('resolveCreatureTraitGrants', () => {
     ])
     expect(resolved[0]).toMatchObject({
       templateId: 'magic-resistance',
-      sources: ['magic'],
+      source: 'magic',
       grant: {
         id: 'magic-resistance-effect',
         mode: 'advantage',
@@ -82,10 +82,10 @@ describe('resolveCreatureTraitGrants', () => {
     ])
 
     expect(resolved).toHaveLength(2)
-    expect(resolved.map((row) => row.sources[0])).toEqual([{ id: 'species' }, { id: 'feat' }])
-    expect(resolved.map((row) => row.unlockLevel)).toEqual([1, 5])
+    expect(resolved.map((row) => row.source)).toEqual([{ id: 'species' }, { id: 'feat' }])
+    expect(resolved.map((row) => row.unlock.level)).toEqual([1, 5])
     expect(resolved.every((row) => row.grant.id === 'magic-resistance-effect')).toBe(true)
-    expect(resolved[0]?.occurrenceKey).not.toBe(resolved[1]?.occurrenceKey)
+    expect(resolved[0]?.key).not.toBe(resolved[1]?.key)
   })
 
   it('retains distinct template configs as separate occurrences', () => {
@@ -111,7 +111,7 @@ describe('resolveCreatureTraitGrants', () => {
     ])
 
     expect(resolved).toHaveLength(2)
-    expect(resolved.map((row) => row.sources[0])).toEqual(['first', 'second'])
+    expect(resolved.map((row) => row.source)).toEqual(['first', 'second'])
     expect(resolved[0]?.grant).toMatchObject({
       kind: 'saveOutcomeOverride',
       limitedUse: { count: { kind: 'fixed', value: 3 } },

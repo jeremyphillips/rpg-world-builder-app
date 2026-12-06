@@ -304,7 +304,7 @@ const groups = resolveGrantGroupsFromContent(content, parentUnlock)
 const grants = getUnlockedGrantsAtLevel(groups, level, parentLevel)
 ```
 
-Resolvers never read the deprecated `grants` bag directly.
+Resolvers never read a parallel `grants` bag; they walk `grantGroups` through the helpers above.
 
 ### Level-1 seed choice shapes (BENCH-086 inventory)
 

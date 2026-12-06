@@ -196,24 +196,3 @@ export function expandTraitRowsToOccurrences<TSource extends string>(
     options?.filter,
   )
 }
-
-export type LegacyResolvedCreatureTraitGrant<TSource> = {
-  grant: ContentGrant
-  sources: TSource[]
-  unlockLevel: number
-  templateId?: string
-  occurrenceKey: GrantOccurrenceKey
-}
-
-/** Maps occurrences to the legacy resolver row shape (one source per occurrence). */
-export function grantOccurrencesToLegacyRows<TSource>(
-  occurrences: readonly GrantOccurrence<TSource>[],
-): LegacyResolvedCreatureTraitGrant<TSource>[] {
-  return occurrences.map((occurrence) => ({
-    grant: occurrence.grant,
-    sources: [occurrence.source],
-    unlockLevel: occurrence.unlock.level,
-    ...(occurrence.templateId ? { templateId: occurrence.templateId } : {}),
-    occurrenceKey: occurrence.key,
-  }))
-}

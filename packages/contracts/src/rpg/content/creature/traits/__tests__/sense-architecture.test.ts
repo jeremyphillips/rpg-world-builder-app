@@ -82,9 +82,9 @@ describe('sense template registry', () => {
       },
     ])
 
-    expect(resolved.map(({ templateId, sources }) => ({ templateId, sources }))).toEqual([
-      { templateId: elfTemplateDarkvision.templateId, sources: ['first'] },
-      { templateId: elfTemplateDarkvision.templateId, sources: ['second'] },
+    expect(resolved.map(({ templateId, source }) => ({ templateId, source }))).toEqual([
+      { templateId: elfTemplateDarkvision.templateId, source: 'first' },
+      { templateId: elfTemplateDarkvision.templateId, source: 'second' },
     ])
     expect(resolveCreatureSenses({ grants: resolved.map((row) => row.grant) })).toEqual([
       { type: 'darkvision', range: 120 },

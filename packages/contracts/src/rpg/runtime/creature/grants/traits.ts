@@ -1,9 +1,8 @@
-import type { ContentGrant, GrantGroups } from '../../../content/lib/grants'
+import type { GrantGroups } from '../../../content/lib/grants'
 import {
   expandGrantOccurrences,
-  grantOccurrencesToLegacyRows,
+  type GrantOccurrence,
   type GrantOccurrenceHost,
-  type GrantOccurrenceKey,
   type GrantExpansionAssignment,
 } from './occurrences'
 
@@ -39,14 +38,6 @@ export type CreatureTraitAssignment<TSource> = {
   }
 }
 
-export type ResolvedCreatureTraitGrant<TSource> = {
-  grant: ContentGrant
-  sources: TSource[]
-  unlockLevel: number
-  templateId?: string
-  occurrenceKey: GrantOccurrenceKey
-}
-
 function assignmentOwnerId<TSource>(source: TSource): string {
   if (typeof source === 'string') return source
   if (source && typeof source === 'object' && 'id' in source) {
@@ -77,8 +68,6 @@ function toExpansionAssignment<TSource>(
  */
 export function resolveCreatureTraitGrants<TSource>(
   assignments: readonly CreatureTraitAssignment<TSource>[],
-): ResolvedCreatureTraitGrant<TSource>[] {
-  return grantOccurrencesToLegacyRows(
-    expandGrantOccurrences(assignments.map(toExpansionAssignment)),
-  )
+): GrantOccurrence<TSource>[] {
+  return expandGrantOccurrences(assignments.map(toExpansionAssignment))
 }
