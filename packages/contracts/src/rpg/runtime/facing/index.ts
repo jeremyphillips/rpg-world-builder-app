@@ -20,6 +20,10 @@ export {
   traitIntentionalNameOnlyFacingFingerprint,
 } from './trait-intentional-name-only-facing'
 export {
+  traitIntentionalNameOnlyFacingFingerprintFromCandidate,
+  traitIsIntentionalNameOnlyFacingCandidate,
+} from './trait-intentional-name-only-discovery'
+export {
   resolveMonsterPresetTraitFacing,
   type MonsterPresetTraitFacingPresentation,
 } from './resolve-monster-preset-trait-facing'

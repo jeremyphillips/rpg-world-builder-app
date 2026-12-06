@@ -18,6 +18,7 @@ import { findSpellCastingSource } from '../../../content/monster/spellcasting/sp
 import {
   formatMonsterActionReference,
   formatMonsterMultiattackResult,
+  type FormatMonsterMultiattackResult,
 } from './format-monster-multiattack'
 import {
   formatMonsterAttackAction,
@@ -247,6 +248,7 @@ function formatMultiattackActionBody(
   catalogState: MonsterCatalogLoadState,
   magicPropertyProvider: MagicPropertyDefinitionProvider,
   spells: Pick<SpellDisplayContext, 'spellsById' | 'catalogStatus'>,
+  precomputed?: FormatMonsterMultiattackResult,
 ): string | undefined {
   if (catalogState !== 'ready') {
     const references = monsterReferencedActionIds(action)
@@ -257,17 +259,19 @@ function formatMultiattackActionBody(
       return catalogState === 'error' ? MONSTER_UNRESOLVED_CATALOG_REFERENCE : undefined
     }
   }
-  const generated = formatMonsterMultiattackResult({
-    monsterName: monster.name,
-    action,
-    actions: monster.actions,
-    bonusActions: monster.bonusActions as MonsterAction[],
-    equipment: monster.equipment,
-    equipmentCatalog: equipmentById,
-    magicPropertyProvider,
-    spellsById: spells.spellsById,
-    spellCatalogStatus: spells.catalogStatus,
-  })
+  const generated =
+    precomputed ??
+    formatMonsterMultiattackResult({
+      monsterName: monster.name,
+      action,
+      actions: monster.actions,
+      bonusActions: monster.bonusActions as MonsterAction[],
+      equipment: monster.equipment,
+      equipmentCatalog: equipmentById,
+      magicPropertyProvider,
+      spellsById: spells.spellsById,
+      spellCatalogStatus: spells.catalogStatus,
+    })
   if (generated.status === 'ready') {
     return appendMonsterActionSupplementalText(generated.sentence, action.description) || undefined
   }
@@ -428,6 +432,7 @@ function mapMultiattackActionFacing(
   _derived: ActionFacingStats | null | undefined,
   catalogState: MonsterCatalogLoadState,
   spells: SpellDisplayContext,
+  multiattackPrecomputed?: FormatMonsterMultiattackResult,
 ): ActionFacingBody {
   const body = formatMultiattackActionBody(
     spells.monster,
@@ -436,6 +441,7 @@ function mapMultiattackActionFacing(
     catalogState,
     spells.magicPropertyProvider,
     spells,
+    multiattackPrecomputed,
   )
   return {
     id: action.id,
@@ -671,6 +677,7 @@ function resolveActionFacingBody(
   derived: ActionFacingStats | null | undefined,
   catalogState: MonsterCatalogLoadState,
   spells: SpellDisplayContext,
+  multiattackPrecomputed?: FormatMonsterMultiattackResult,
 ): ActionFacingBody {
   const kind = action.kind as MonsterActionKind
   switch (kind) {
@@ -733,6 +740,7 @@ function resolveActionFacingBody(
         derived,
         catalogState,
         spells,
+        multiattackPrecomputed,
       )
     case 'weapon':
     case 'natural-weapon':
@@ -771,6 +779,7 @@ export function resolveActionStatBlockRulesFacing(
   catalogState: MonsterCatalogLoadState,
   spells: SpellDisplayContext,
   referenceHeadings: ReadonlyMap<string, string>,
+  multiattackPrecomputed?: FormatMonsterMultiattackResult,
 ): MonsterActionRulesFacing {
   const identity = actionDisplayIdentity(
     action,
@@ -792,6 +801,7 @@ export function resolveActionStatBlockRulesFacing(
     derived,
     catalogState,
     spells,
+    multiattackPrecomputed,
   )
   const headingIdentity =
     action.kind === 'action-reference' && baseHeading !== identity.displayName

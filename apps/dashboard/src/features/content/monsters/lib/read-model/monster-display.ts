@@ -586,13 +586,19 @@ function mapNamedMonsterTrait(
 function mapMonsterTrait(
   trait: Monster['traits'][number],
   monster: Monster,
-): MonsterTraitItemViewModel {
+): MonsterTraitItemViewModel | undefined {
   const record = traitRecord(trait)
-  const mapped =
-    mapPresetMonsterTrait(trait, record, monster) ??
-    mapTemplateMonsterTrait(trait, record, monster) ??
-    mapSaveMonsterTrait(trait, record, monster) ??
-    mapNamedMonsterTrait(trait, record)
+  let mapped: MonsterTraitItemViewModel | undefined
+  if (typeof record.definitionId === 'string') {
+    mapped = mapPresetMonsterTrait(trait, record, monster)
+  } else if (record.kind === 'template' && typeof record.templateId === 'string') {
+    mapped = mapTemplateMonsterTrait(trait, record, monster)
+  } else if (record.kind === 'save') {
+    mapped = mapSaveMonsterTrait(trait, record, monster)
+  } else {
+    mapped = mapNamedMonsterTrait(trait, record)
+  }
+  if (!mapped) return undefined
   const ids = 'onlyInFormIds' in trait ? trait.onlyInFormIds : undefined
   return {
     ...mapped,
@@ -674,7 +680,8 @@ export function buildMonsterDetailViewModel({
           const available = (trait as { available?: boolean }).available
           return available !== false
         })
-        .map((trait) => mapMonsterTrait(trait, monster)),
+        .map((trait) => mapMonsterTrait(trait, monster))
+        .filter((trait): trait is MonsterTraitItemViewModel => trait != null),
       ...formsTrait(monster),
     ],
     actions: mapActionItems(

@@ -31,6 +31,7 @@ import {
   MONSTER_UNRESOLVED_CATALOG_REFERENCE,
   formatMonsterMultiattackResult,
   resolveActionStatBlockRulesFacing,
+  type FormatMonsterMultiattackResult,
   type MonsterActionRulesFacing,
   type SpellDisplayContext,
 } from '@rpg/contracts'
@@ -384,6 +385,21 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
     : null
   const headings = actionReferenceHeadings(rows, spellContext)
 
+  let multiattackFormatted: FormatMonsterMultiattackResult | undefined
+  if (action.kind === 'multiattack') {
+    multiattackFormatted = formatMonsterMultiattackResult({
+      monsterName: normalized.name,
+      action,
+      actions: normalized.actions,
+      bonusActions: normalized.bonusActions as MonsterAction[],
+      equipment: normalized.equipment,
+      equipmentCatalog: monsterEquipmentCatalog(input.ctx),
+      magicPropertyProvider: monsterMagicPropertyProvider(input.ctx),
+      spellsById: input.ctx.spellCatalogById,
+      spellCatalogStatus: input.ctx.spellCatalogStatus === 'ready' ? 'ready' : 'unavailable',
+    })
+  }
+
   let facing: ReturnType<typeof resolveActionStatBlockRulesFacing>
   try {
     facing = resolveActionStatBlockRulesFacing(
@@ -393,6 +409,7 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
       'ready',
       spellContext,
       headings,
+      multiattackFormatted,
     )
   } catch (error) {
     console.error('resolveActionStatBlockRulesFacing failed', {
@@ -410,23 +427,14 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
         reason: { code: 'missing-multiattack-steps' },
       }
     }
-    const generated = formatMonsterMultiattackResult({
-      monsterName: normalized.name,
-      action,
-      actions: normalized.actions,
-      bonusActions: normalized.bonusActions as MonsterAction[],
-      equipment: normalized.equipment,
-      equipmentCatalog: monsterEquipmentCatalog(input.ctx),
-      magicPropertyProvider: monsterMagicPropertyProvider(input.ctx),
-      spellsById: input.ctx.spellCatalogById,
-      spellCatalogStatus: input.ctx.spellCatalogStatus === 'ready' ? 'ready' : 'unavailable',
-    })
-    if (generated.status === 'unavailable' && generated.reason) {
+    if (multiattackFormatted?.status === 'unavailable' && multiattackFormatted.reason) {
       const document =
-        generated.sentence && facing.document.blocks.length > 0 ? facing.document : undefined
+        multiattackFormatted.sentence && facing.document.blocks.length > 0
+          ? facing.document
+          : undefined
       return {
         status: 'unavailable',
-        reason: generated.reason,
+        reason: multiattackFormatted.reason,
         ...(document ? { document } : {}),
       }
     }

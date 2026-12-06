@@ -343,6 +343,30 @@ describe('monster-display', () => {
     expect(viewModel.traits.length).toBe(monster.traits.length - 1)
   })
 
+  it('does not fall back to named trait copy when structured projection fails', () => {
+    const monster = {
+      ...pickMonster('kobold-warrior'),
+      traits: [
+        {
+          id: 'broken-preset',
+          definitionId: 'not-a-catalog-preset' as never,
+          name: 'Named leak',
+          description: '<p>named body</p>',
+        },
+      ],
+    }
+    const viewModel = buildMonsterDetailViewModel({
+      monster: monster as Monster,
+      creatureTypeLabel: 'Dragon',
+      equipmentById: new Map(),
+      catalogState: 'pending',
+      derived: null,
+    })
+    const trait = viewModel.traits.find((row) => row.id === 'broken-preset')
+    expect(trait?.descriptionHtml ?? '').not.toContain('named body')
+    expect(trait?.descriptionHtml ?? '').not.toBe('')
+  })
+
   it('keeps incomplete grapple damage visible with guidance in the trait body', () => {
     const monster = {
       ...pickMonster('kobold-warrior'),

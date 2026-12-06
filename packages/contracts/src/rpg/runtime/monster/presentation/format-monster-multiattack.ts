@@ -185,10 +185,21 @@ function referencedActionName(
   }
 }
 
-function spellEntryLabel(
-  spellAction: Extract<MonsterAction, { kind: 'spell' }>,
+export type MultiattackSpellCastLabelContext = Pick<
+  FormatContext,
+  'spellsById' | 'spellCatalogStatus'
+>
+
+export type MultiattackSpellActionForCastLabel = {
+  kind: 'spell'
+  spells?: readonly { spellId?: string; castAtLevel?: number }[]
+}
+
+/** Spell pin label for multiattack invocations (honors entry `castAtLevel`). */
+export function resolveMultiattackSpellCastLabel(
+  spellAction: MultiattackSpellActionForCastLabel,
   spellId: string,
-  ctx: FormatContext,
+  ctx: MultiattackSpellCastLabelContext,
 ): string | undefined {
   const entry = spellAction.spells?.find((row) => row.spellId === spellId)
   if (!entry) return undefined
@@ -199,6 +210,14 @@ function spellEntryLabel(
     castAtLevel: entry.castAtLevel,
     spellLevel: catalog.level,
   })
+}
+
+function spellEntryLabel(
+  spellAction: Extract<MonsterAction, { kind: 'spell' }>,
+  spellId: string,
+  ctx: FormatContext,
+): string | undefined {
+  return resolveMultiattackSpellCastLabel(spellAction, spellId, ctx)
 }
 
 function resolveMultiattackInvocation(

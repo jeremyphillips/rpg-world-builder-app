@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   contentTraitSchema,
-  monsterRichTextIsEmpty,
-  renderTraitFacingBlocksHtml,
-  resolveTraitFacing,
-  traitIntentionalNameOnlyFacingFingerprint,
+  traitIntentionalNameOnlyFacingFingerprintFromCandidate,
   TRAIT_INTENTIONAL_NAME_ONLY_FACING_FINGERPRINTS,
   type ContentTrait,
   type TraitFacingHost,
@@ -23,11 +20,8 @@ function collectIntentionalNameOnlyFingerprints(
 ): string[] {
   const fingerprints: string[] = []
   for (const trait of traits) {
-    const facing = resolveTraitFacing(trait, host)
-    if (facing.status !== 'ready' || !('document' in facing)) continue
-    const html = renderTraitFacingBlocksHtml(facing.document.blocks)
-    if (html && !monsterRichTextIsEmpty(html)) continue
-    fingerprints.push(traitIntentionalNameOnlyFacingFingerprint(trait))
+    const fingerprint = traitIntentionalNameOnlyFacingFingerprintFromCandidate(trait, host)
+    if (fingerprint) fingerprints.push(fingerprint)
   }
   return fingerprints
 }
