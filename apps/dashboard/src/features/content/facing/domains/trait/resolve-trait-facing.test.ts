@@ -1,4 +1,9 @@
-import { contentTraitSchema, defineSenseTemplate, resolvedDisplayNameName } from '@rpg/contracts'
+import {
+  contentTraitSchema,
+  defineSenseTemplate,
+  monsterTraitSchema,
+  resolvedDisplayNameName,
+} from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { traitToFormRow } from '../../../species/lib/species-trait-form-values'
@@ -187,6 +192,194 @@ const monsterFacingHost: Pick<
   name: 'Owl',
   movement: [{ mode: 'walk', feet: 30 }],
 }
+
+function resolveMonsterTraitNormalizedFacing(
+  row: Record<string, unknown>,
+  host: typeof monsterFacingHost,
+): FacingResolution {
+  if (row.kind === 'save') {
+    const trait = monsterTraitSchema.parse(row)
+    if (trait.kind === 'save') {
+      return resolveTraitPersistedFacing(trait, monsterTraitFacingHost({ monster: host }))
+    }
+  }
+  return resolveMonsterTraitDraftFacing({ row, monster: host })
+}
+
+function expectMonsterTraitDraftPersistedFacingParity(
+  row: Record<string, unknown>,
+  host: typeof monsterFacingHost = monsterFacingHost,
+) {
+  const values = monsterFormTestValues({
+    name: host.name,
+    traits: [row] as MonsterFormValues['traits'],
+  })
+  const saved = normalizeMonsterFormValues(values, { intent: 'publish', mode: 'create' })
+  const draft = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
+  expect(draft.traits).toEqual(saved.traits)
+  const preview = resolveMonsterTraitDraftFacing({ row, monster: host })
+  const persisted = resolveMonsterTraitNormalizedFacing(
+    saved.traits[0] as Record<string, unknown>,
+    host,
+  )
+  expect(preview).toEqual(persisted)
+}
+
+const portableSaveTraitRow = {
+  id: 'shock',
+  kind: 'save',
+  name: 'Shock',
+  resolution: {
+    selectionMode: 'self',
+    areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
+    method: {
+      kind: 'saving-throw',
+      ability: 'con',
+      dcSource: { kind: 'fixed', dc: 12, proficient: true },
+    },
+    effects: [
+      {
+        id: 'damage',
+        kind: 'damage',
+        roll: { dice: { count: 1, faces: 6 } },
+        damageType: 'lightning',
+      },
+      { id: 'unlinked', kind: 'damage' },
+    ],
+    outcomes: [
+      {
+        result: 'successful-save',
+        effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'half' }],
+      },
+      {
+        result: 'failed-save',
+        effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'full' }],
+      },
+    ],
+  },
+} as const
+
+const deathBurstTraitRow = {
+  id: 'burst',
+  definitionId: 'death-burst' as const,
+  resolution: {
+    selectionMode: 'self' as const,
+    areaOfEffect: { shape: 'emanation' as const, radius: { value: 15, unit: 'ft' as const } },
+    method: {
+      kind: 'saving-throw' as const,
+      ability: 'dex' as const,
+      dcSource: { kind: 'fixed' as const, dc: 14 },
+    },
+    effects: [
+      {
+        id: 'fire',
+        kind: 'damage' as const,
+        roll: { dice: { count: 4, faces: 6 } },
+        damageType: 'fire' as const,
+      },
+    ],
+    outcomes: [
+      {
+        result: 'failed-save' as const,
+        effects: [{ kind: 'effect-reference' as const, effectId: 'fire', amount: 'full' as const }],
+      },
+      {
+        result: 'successful-save' as const,
+        effects: [{ kind: 'effect-reference' as const, effectId: 'fire', amount: 'half' as const }],
+      },
+    ],
+  },
+} as const
+
+const fearAuraTraitRow = {
+  id: 'fear',
+  definitionId: 'fear-aura' as const,
+  emanationFeet: 10,
+  method: {
+    kind: 'saving-throw' as const,
+    ability: 'wis' as const,
+    dcSource: { kind: 'fixed' as const, dc: 13 },
+  },
+} as const
+
+const stenchTraitRow = {
+  id: 'stench',
+  definitionId: 'stench' as const,
+  radius: 10,
+  successImmunity: false,
+  method: {
+    kind: 'saving-throw' as const,
+    ability: 'con' as const,
+    dcSource: { kind: 'fixed' as const, dc: 11 },
+  },
+} as const
+
+describe('trait save support disposition facing parity', () => {
+  it.each([
+    ['portable save', portableSaveTraitRow],
+    ['death burst', deathBurstTraitRow],
+    ['fear aura', fearAuraTraitRow],
+    ['stench', stenchTraitRow],
+  ] as const)('keeps %s draft serialization aligned with persisted facing', (_label, row) => {
+    expectMonsterTraitDraftPersistedFacingParity(row)
+  })
+})
+
+describe('locked-sentence monster trait draft lifecycle', () => {
+  it('matches fear aura preview to persisted facing after draft and publish normalization', () => {
+    expectMonsterTraitDraftPersistedFacingParity(fearAuraTraitRow)
+    const preview = resolveMonsterTraitDraftFacing({
+      row: fearAuraTraitRow,
+      monster: monsterFacingHost,
+    })
+    expect(preview.status).toBe('ready')
+    if (preview.status !== 'ready') return
+    expect(JSON.stringify(preview.document.blocks)).toMatch(/Frightened/i)
+    expect(JSON.stringify(preview.document.blocks)).toContain('DC 13')
+  })
+
+  it('matches stench preview to persisted facing after draft and publish normalization', () => {
+    expectMonsterTraitDraftPersistedFacingParity(stenchTraitRow)
+    const preview = resolveMonsterTraitDraftFacing({
+      row: stenchTraitRow,
+      monster: { ...monsterFacingHost, name: 'Hezrou' },
+    })
+    expect(preview.status).toBe('ready')
+    if (preview.status !== 'ready') return
+    expect(JSON.stringify(preview.document.blocks)).toMatch(/Poisoned/i)
+    expect(JSON.stringify(preview.document.blocks)).not.toMatch(/immune to this creature's Stench/i)
+  })
+
+  it('keeps stench preview aligned when success immunity is toggled on', () => {
+    const row = { ...stenchTraitRow, successImmunity: true }
+    expectMonsterTraitDraftPersistedFacingParity(row, { ...monsterFacingHost, name: 'Hezrou' })
+    const preview = resolveMonsterTraitDraftFacing({
+      row,
+      monster: { ...monsterFacingHost, name: 'Hezrou' },
+    })
+    expect(preview.status).toBe('ready')
+    if (preview.status !== 'ready') return
+    expect(JSON.stringify(preview.document.blocks)).toMatch(/immune to this creature's Stench/i)
+  })
+
+  it('drops optional stench method on publish while preview stays aligned', () => {
+    const { method: _method, ...withoutMethod } = stenchTraitRow
+    const values = monsterFormTestValues({
+      name: 'Hezrou',
+      traits: [withoutMethod] as MonsterFormValues['traits'],
+    })
+    const saved = normalizeMonsterFormValues(values, { intent: 'publish', mode: 'create' })
+    const draft = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
+    expect(draft.traits).toEqual(saved.traits)
+    const host = { ...monsterFacingHost, name: 'Hezrou' }
+    const persisted = resolveMonsterTraitNormalizedFacing(
+      saved.traits[0] as Record<string, unknown>,
+      host,
+    )
+    expect(resolveMonsterTraitDraftFacing({ row: withoutMethod, monster: host })).toEqual(persisted)
+    expect(persisted.status).toBe('ready')
+  })
+})
 
 describe('resolveMonsterTraitDraftFacing', () => {
   it.each(['self', 'targets'] as const)(

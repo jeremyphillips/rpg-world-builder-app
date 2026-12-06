@@ -200,4 +200,21 @@ describe('trait ESLint import guards', () => {
 
     expect(isRestrictedImportViolation(results[0]?.messages)).toBe(false)
   })
+
+  it.each([
+    "export { resolveTraitFacing } from '@rpg/contracts'\n",
+    "export { resolveActionStatBlockRulesFacing } from '@rpg/contracts'\n",
+    "export { resolveGrantRulesProse } from '@rpg/contracts/runtime'\n",
+  ])('blocks runtime facing producers from the content feature barrel: %s', async (source) => {
+    const eslint = new ESLint({
+      cwd: dashboardRoot,
+      overrideConfigFile: path.join(dashboardRoot, 'eslint.config.js'),
+    })
+
+    const [result] = await eslint.lintText(source, {
+      filePath: path.join(dashboardRoot, 'src/features/content/index.ts'),
+    })
+
+    expect(isRestrictedImportViolation(result?.messages)).toBe(true)
+  })
 })
