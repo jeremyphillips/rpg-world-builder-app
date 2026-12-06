@@ -2,9 +2,12 @@ import { contentTraitSchema, defineSenseTemplate, resolvedDisplayNameName } from
 import { describe, expect, it } from 'vitest'
 
 import { traitToFormRow } from '../../../species/lib/species-trait-form-values'
+import { monsterFormTestValues } from '../../../monsters/lib/form/__tests__/fixtures/monster-form-test-values'
+import { normalizeMonsterFormValues } from '../../../monsters/lib/form/normalize-monster-form-values'
 import type { MonsterFormValues } from '../../../monsters/lib/form/monster-form-values'
 
 import {
+  monsterTraitFacingHost,
   resolveMonsterTraitDraftFacing,
   resolveSpeciesTraitDraftFacing,
   resolveTraitPersistedFacing,
@@ -186,6 +189,62 @@ const monsterFacingHost: Pick<
 }
 
 describe('resolveMonsterTraitDraftFacing', () => {
+  it.each(['self', 'targets'] as const)(
+    'matches stored and preview Save rules after unlinking damage in %s mode',
+    (selectionMode) => {
+      const row = {
+        id: 'shock',
+        kind: 'save',
+        name: 'Shock',
+        details: '<p>Only when cornered.</p>',
+        resolution: {
+          selectionMode,
+          target: { kind: 'creature', count: 1, proximity: { kind: 'reach' } },
+          areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
+          method: {
+            kind: 'saving-throw',
+            ability: 'con',
+            dcSource: { kind: 'fixed', dc: 12, proficient: true },
+          },
+          effects: [
+            {
+              id: 'damage',
+              kind: 'damage',
+              roll: { dice: { count: 1, faces: 6 } },
+              damageType: 'lightning',
+            },
+            { id: 'unlinked', kind: 'damage' },
+          ],
+          outcomes: [
+            {
+              result: 'successful-save',
+              effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'half' }],
+            },
+            {
+              result: 'failed-save',
+              effects: [{ kind: 'effect-reference', effectId: 'damage', amount: 'full' }],
+            },
+          ],
+        },
+      }
+      const values = monsterFormTestValues({
+        name: monsterFacingHost.name,
+        traits: [row] as MonsterFormValues['traits'],
+      })
+      const saved = normalizeMonsterFormValues(values, { intent: 'publish', mode: 'create' })
+      const draft = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
+      expect(draft.traits).toEqual(saved.traits)
+      const [storedTrait] = saved.traits as unknown[]
+      const trait = contentTraitSchema.parse(storedTrait)
+      const persisted = resolveTraitPersistedFacing(
+        trait,
+        monsterTraitFacingHost({ monster: monsterFacingHost }),
+      )
+      expect(persisted.status).toBe('ready')
+      expect(resolveMonsterTraitDraftFacing({ row, monster: monsterFacingHost })).toEqual(persisted)
+    },
+  )
+
   it('previews preset sentences in the shell panel', () => {
     const resolution = resolveMonsterTraitDraftFacing({
       row: { id: 'fly', definitionId: 'flyby' },

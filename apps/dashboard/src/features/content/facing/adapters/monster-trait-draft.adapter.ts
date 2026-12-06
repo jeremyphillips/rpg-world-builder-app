@@ -62,7 +62,12 @@ function coerceTraitPresetResolutionDraft(
       definitionId: deathBurst ? 'death-burst' : 'save',
       familyId: deathBurst ? 'death-burst' : undefined,
     },
-    { seedTarget: true, completeGeometry: true, normalizeMethod: true },
+    {
+      seedTarget: true,
+      completeGeometry: true,
+      normalizeMethod: true,
+      normalizeOutcomes: !deathBurst,
+    },
   )
   if (next.areaOfEffect !== undefined) {
     next = { ...next, areaOfEffect: coerceTraitPresetSaveAreaOfEffect(next.areaOfEffect) }

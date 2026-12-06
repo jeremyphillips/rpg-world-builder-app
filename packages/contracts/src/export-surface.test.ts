@@ -69,7 +69,7 @@ describe('@rpg/contracts export surface', () => {
       'qualifyEnvelopeSaveAuthoringRowPath',
       'SaveTargetingBinding',
     ]
-    for (const barrel of [rootExports, contentExports]) {
+    for (const barrel of [rootExports, contentExports, runtimeExports]) {
       for (const symbol of blocked) expect(barrel).not.toHaveProperty(symbol)
     }
 
@@ -96,19 +96,38 @@ describe('@rpg/contracts export surface', () => {
     }
   })
 
-  it('exposes action-facing semantics from runtime without exposing the private module', () => {
-    expect(rootExports.resolveActionStatBlockRulesFacing).toBe(
-      runtimeExports.resolveActionStatBlockRulesFacing,
-    )
-    expect(contentExports).not.toHaveProperty('resolveActionStatBlockRulesFacing')
+  it('exposes the same facing producers across public runtime aliases', async () => {
+    const alias = await import('@rpg/contracts/runtime')
+    const rpgAlias = await import('@rpg/contracts/rpg/runtime')
+    const symbols = [
+      'resolveActionStatBlockRulesFacing',
+      'resolveMonsterActionIdentity',
+      'resolveTraitFacing',
+      'resolveGrantRulesProse',
+    ] as const
+    for (const symbol of symbols) {
+      for (const barrel of [rootExports, alias, rpgAlias]) {
+        expect(barrel[symbol]).toBe(runtimeExports[symbol])
+      }
+      expect(contentExports).not.toHaveProperty(symbol)
+    }
+  })
+
+  it('rejects deep imports of runtime presentation implementations', () => {
     const resolve = createRequire(import.meta.url).resolve
+    const paths = [
+      'monster/presentation/resolve-action-stat-block-rules-facing',
+      'monster/action/resolve-monster-action-identity',
+      'monster/action/resolve-action-display-name',
+      'facing/resolve-trait-facing',
+      'creature/grants/resolve-grant-rules-prose',
+    ] as const
     for (const prefix of ['@rpg/contracts/runtime', '@rpg/contracts/rpg/runtime']) {
-      expect(() =>
-        resolve(`${prefix}/monster/presentation/resolve-action-stat-block-rules-facing`),
-      ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
-      expect(() => resolve(`${prefix}/monster/action/resolve-action-display-name`)).toThrow(
-        expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
-      )
+      for (const path of paths) {
+        expect(() => resolve(`${prefix}/${path}`)).toThrow(
+          expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
+        )
+      }
     }
   })
 

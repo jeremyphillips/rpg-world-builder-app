@@ -66,6 +66,53 @@ describe('buildMonsterSaveSelectionModeValueSyncs', () => {
       ],
     })
   })
+  it.each(['actions', 'bonusActions', 'legendaryActions', 'traits'] as const)(
+    'uses only the current row path after reorder and removal in %s',
+    (collection) => {
+      const sync = buildMonsterSaveSelectionModeValueSyncs().find(
+        (entry) => entry.dependsOn[0] === collection,
+      )!
+      const neighbor = { id: 'note', kind: 'custom', name: 'Unrelated' }
+      const save = {
+        id: 'save',
+        kind: 'save',
+        resolution: {
+          selectionMode: 'targets',
+          target: { kind: 'creature' },
+          areaOfEffect: { shape: 'emanation' },
+          origin: { distance: 10 },
+          occupantRequirements: [{ kind: 'willing' }],
+        },
+      }
+      const path = collection === 'legendaryActions' ? 'legendaryActions.actions' : collection
+      const collectionValues = (rows: unknown[]) => ({
+        [collection]:
+          collection === 'legendaryActions' ? { uses: { normal: 3 }, actions: rows } : rows,
+      })
+
+      for (const [index, rows] of [
+        [1, [neighbor, save]],
+        [0, [save, neighbor]],
+      ] as const) {
+        expect(sync.apply(collectionValues([...rows]), [collection])).toMatchObject({
+          clearPaths: [
+            `${path}.${index}.resolution.areaOfEffect`,
+            `${path}.${index}.resolution.origin`,
+            `${path}.${index}.resolution.occupantRequirements`,
+          ],
+        })
+      }
+      expect(sync.apply(collectionValues([neighbor]), [collection])).toBeUndefined()
+      expect(sync.apply(collectionValues([save]), ['name'])).toBeUndefined()
+    },
+  )
+
+  it('does not register envelope Save synchronization for reactions', () => {
+    expect(
+      buildMonsterSaveSelectionModeValueSyncs().flatMap((sync) => sync.dependsOn),
+    ).not.toContain('reactions')
+  })
+
   it('uses trait scope for Death Burst and leaves ordinary selected targets active', () => {
     const sync = buildMonsterSaveSelectionModeValueSyncs().find(
       (entry) => entry.dependsOn[0] === 'traits',
