@@ -84,6 +84,7 @@ export {
   multiattackUseClauseRepetitionEligible,
   multiattackUseClauseRepetitionInvalid,
   multiattackUseClauseRepetitionRepairRequired,
+  multiattackUseRepetitionPhrase,
 } from './multiattack/multiattack-use-repetition'
 export { multiattackValidationMessages } from './multiattack/multiattack-validation-messages'
 export {

@@ -268,8 +268,18 @@ function formatMultiattackActionBody(
     spellsById: spells.spellsById,
     spellCatalogStatus: spells.catalogStatus,
   })
-  const sentence = generated.status === 'ready' ? generated.sentence : ''
-  return appendMonsterActionSupplementalText(sentence, action.description) || undefined
+  if (generated.status === 'ready') {
+    return appendMonsterActionSupplementalText(generated.sentence, action.description) || undefined
+  }
+  if (generated.status === 'unavailable' && generated.sentence && generated.reason) {
+    let sentence = generated.sentence
+    sentence = appendMonsterActionSupplementalText(sentence, action.description)
+    if (catalogState === 'ready') {
+      sentence = appendMonsterActionSupplementalText(sentence, MONSTER_UNRESOLVED_CATALOG_REFERENCE)
+    }
+    return sentence || undefined
+  }
+  return undefined
 }
 
 function resolveActionAttackLine(

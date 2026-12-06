@@ -10,6 +10,7 @@ import {
   type MultiattackPublishedStep,
   type MultiattackReplacement,
 } from '../../../content/monster/action/multiattack/multiattack-schemas'
+import { multiattackUseRepetitionPhrase } from '../../../content/monster/action/multiattack/multiattack-use-repetition'
 import { formatSpellCastAtLevelName } from '../../../content/spell/format-spell-cast-level'
 import { formatCardinalWord, joinNaturalList } from '../../../primitives/prose'
 import {
@@ -28,9 +29,13 @@ type MultiattackAction = Extract<MonsterAction, { kind: 'multiattack' }>
 
 const REFERENCE_ATTACK_KINDS = new Set(['weapon', 'natural-weapon', 'attack'])
 
+export type FormatMonsterMultiattackReason =
+  | { code: 'missing-action-reference' }
+  | { code: 'missing-spell-reference' }
+
 export type FormatMonsterMultiattackResult =
   | { status: 'ready'; sentence: string }
-  | { status: 'unavailable' }
+  | { status: 'unavailable'; sentence?: string; reason?: FormatMonsterMultiattackReason }
 
 type ActionReference = {
   id?: string
@@ -56,6 +61,20 @@ type FormatContext = {
   spellsById?: ReadonlyMap<string, MonsterReferencedSpell>
   spellCatalogStatus?: 'ready' | 'unavailable'
 }
+
+type MultiattackInvocationReference = {
+  actionId: string
+  spellId?: string
+}
+
+type ResolvedMultiattackInvocation = {
+  actionName: string
+  actionKind: string
+}
+
+type FormatStepResult =
+  | { ok: true; phrase: string }
+  | { ok: false; reason: FormatMonsterMultiattackReason; partialPhrase?: string }
 
 function sectionRows(ctx: FormatContext): readonly MonsterAction[] {
   return [...ctx.actions, ...(ctx.bonusActions ?? [])]
@@ -103,25 +122,61 @@ function spellEntryLabel(
   })
 }
 
-function replacementChoicePhrase(
-  choice: { actionId: string; spellId?: string },
+function resolveMultiattackInvocation(
+  ref: MultiattackInvocationReference,
   ctx: FormatContext,
-): string | undefined {
-  const resolved = referencedActionName(choice.actionId, ctx)
-  if (!resolved.name || !resolved.kind) return undefined
-  if (REFERENCE_ATTACK_KINDS.has(resolved.kind)) {
-    return `a ${resolved.name} attack`
+):
+  | { ok: true; value: ResolvedMultiattackInvocation; spellCastLabel?: string }
+  | { ok: false; reason: FormatMonsterMultiattackReason } {
+  const resolved = referencedActionName(ref.actionId, ctx)
+  if (!resolved.name || !resolved.kind) {
+    return { ok: false, reason: { code: 'missing-action-reference' } }
   }
-  if (resolved.kind === 'spell') {
-    const spellAction = resolved.action as Extract<MonsterAction, { kind: 'spell' }>
-    if (choice.spellId) {
-      const spellName = spellEntryLabel(spellAction, choice.spellId, ctx)
-      if (!spellName) return undefined
-      return `a use of ${resolved.name} to cast ${spellName}`
+  if (!ref.spellId) {
+    return {
+      ok: true,
+      value: { actionName: resolved.name, actionKind: resolved.kind },
     }
-    return `a use of ${resolved.name}`
   }
-  return `a use of ${resolved.name}`
+  if (resolved.kind !== 'spell') {
+    return { ok: false, reason: { code: 'missing-spell-reference' } }
+  }
+  if (ctx.spellCatalogStatus !== 'ready') {
+    return {
+      ok: true,
+      value: { actionName: resolved.name, actionKind: resolved.kind },
+    }
+  }
+  const spellAction = resolved.action as Extract<MonsterAction, { kind: 'spell' }>
+  const spellCastLabel = spellEntryLabel(spellAction, ref.spellId, ctx)
+  if (!spellCastLabel) {
+    return { ok: false, reason: { code: 'missing-spell-reference' } }
+  }
+  return {
+    ok: true,
+    value: { actionName: resolved.name, actionKind: resolved.kind },
+    spellCastLabel,
+  }
+}
+
+function invocationUseLabel(
+  invocation: ResolvedMultiattackInvocation,
+  spellCastLabel?: string,
+): string {
+  if (spellCastLabel) {
+    return `${invocation.actionName} to cast ${spellCastLabel}`
+  }
+  return invocation.actionName
+}
+
+function invocationReplacementPhrase(
+  invocation: ResolvedMultiattackInvocation,
+  spellCastLabel?: string,
+): string {
+  if (REFERENCE_ATTACK_KINDS.has(invocation.actionKind)) {
+    return `a ${invocation.actionName} attack`
+  }
+  return `a use of ${invocationUseLabel(invocation, spellCastLabel)}`
 }
 
 function letterLabel(index: number): string {
@@ -144,105 +199,118 @@ function formatReplacementTargetPhrase(
   replacement: MultiattackReplacement,
   replacementCount: number,
   ctx: FormatContext,
-): string | undefined {
-  if (replacement.attackWord === 'any') return 'any attack'
+): FormatStepResult {
+  if (replacement.attackWord === 'any') return { ok: true, phrase: 'any attack' }
   if (replacement.replacesActionId) {
     const target = referencedActionName(replacement.replacesActionId, ctx)
-    if (!target.name) return undefined
-    return `the ${target.name} attack`
+    if (!target.name) return { ok: false, reason: { code: 'missing-action-reference' } }
+    return { ok: true, phrase: `the ${target.name} attack` }
   }
-  if (replacementCount === 1) return 'one attack'
-  return `${formatCardinalWord(replacementCount)} attacks`
+  if (replacementCount === 1) return { ok: true, phrase: 'one attack' }
+  return { ok: true, phrase: `${formatCardinalWord(replacementCount)} attacks` }
 }
 
 function formatReplacementPhrase(
   replacement: MultiattackReplacement,
   ctx: FormatContext,
-): string | undefined {
+): FormatStepResult {
   const replacementCount = multiattackPositiveInt(replacement.count)
   const choices = replacement.choices ?? []
   const hasChoices =
     replacementCount &&
     choices.length > 0 &&
     choices.every((choice) => Boolean(choice.actionId?.trim()))
-  if (!hasChoices) return undefined
+  if (!hasChoices) return { ok: false, reason: { code: 'missing-action-reference' } }
 
-  const phrases = choices.map((choice) => replacementChoicePhrase(choice, ctx))
-  if (phrases.some((phrase) => !phrase)) return undefined
+  const phrases: string[] = []
+  for (const choice of choices) {
+    const invocation = resolveMultiattackInvocation(choice, ctx)
+    if (!invocation.ok) return invocation
+    phrases.push(invocationReplacementPhrase(invocation.value, invocation.spellCastLabel))
+  }
 
   const targetPhrase = formatReplacementTargetPhrase(replacement, replacementCount, ctx)
-  if (!targetPhrase) return undefined
+  if (!targetPhrase.ok) return targetPhrase
 
-  const choiceText = formatReplacementChoiceList(phrases as string[])
+  const choiceText = formatReplacementChoiceList(phrases)
   const available = multiattackIfAvailableSuffix(choices, (actionId) =>
     resolvePeerAction(actionId, ctx),
   )
-  return `It can replace ${targetPhrase} with ${choiceText}${available}`
+  return {
+    ok: true,
+    phrase: `It can replace ${targetPhrase.phrase} with ${choiceText}${available}`,
+  }
 }
 
 function formatUseSinglePhrase(
   step: Extract<MultiattackPublishedStep, { kind: 'use'; mode: 'single' }>,
   ctx: FormatContext,
-): string | undefined {
-  const resolved = referencedActionName(step.actionId, ctx)
-  if (!resolved.name) return undefined
-  const count = step.count ?? 1
+): FormatStepResult {
+  const invocation = resolveMultiattackInvocation(step, ctx)
+  if (!invocation.ok) return invocation
   const verb = step.optional ? 'can use' : 'uses'
-  const twice = count === 2 ? ' twice' : ''
+  const label = invocationUseLabel(invocation.value, invocation.spellCastLabel)
+  const repetition = multiattackUseRepetitionPhrase(step.count)
   const available = multiattackIfAvailableSuffix(
     [{ actionId: step.actionId, spellId: step.spellId }],
     (actionId) => resolvePeerAction(actionId, ctx),
     { skip: Boolean(step.optional) },
   )
-  if (resolved.kind === 'spell' && step.spellId) {
-    const spellAction = resolved.action as Extract<MonsterAction, { kind: 'spell' }>
-    const spellName = spellEntryLabel(spellAction, step.spellId, ctx)
-    if (!spellName) return undefined
-    return `${verb} ${resolved.name} to cast ${spellName}${twice}${available}`
-  }
-  return `${verb} ${resolved.name}${twice}${available}`
+  return { ok: true, phrase: `${verb} ${label}${repetition}${available}` }
 }
 
 function formatUseChoicePhrase(
   step: Extract<MultiattackPublishedStep, { kind: 'use'; mode: 'choice' }>,
   ctx: FormatContext,
-): string | undefined {
-  const names = step.choices.map((choice) => {
-    const resolved = referencedActionName(choice.actionId, ctx)
-    if (!resolved.name) return undefined
-    if (resolved.kind === 'spell' && choice.spellId) {
-      const spellAction = resolved.action as Extract<MonsterAction, { kind: 'spell' }>
-      const spellName = spellEntryLabel(spellAction, choice.spellId, ctx)
-      if (!spellName) return undefined
-      return `${resolved.name} to cast ${spellName}`
-    }
-    return resolved.name
-  })
-  if (names.some((name) => !name)) return undefined
-  const list = joinNaturalList(names as string[], { conjunction: 'or' })
+): FormatStepResult {
+  const labels: string[] = []
+  for (const choice of step.choices) {
+    const invocation = resolveMultiattackInvocation(choice, ctx)
+    if (!invocation.ok) return invocation
+    labels.push(invocationUseLabel(invocation.value, invocation.spellCastLabel))
+  }
+  const list = joinNaturalList(labels, { conjunction: 'or' })
   const available = multiattackIfAvailableSuffix(step.choices, (actionId) =>
     resolvePeerAction(actionId, ctx),
   )
-  return `uses ${list}${available}`
+  return { ok: true, phrase: `uses ${list}${available}` }
 }
 
 function attackGroupFragment(
   step: { count: unknown; actionIds: readonly string[] },
   ctx: FormatContext,
-): string | undefined {
-  if (step.actionIds.length === 0) return undefined
+): FormatStepResult {
+  if (step.actionIds.length === 0) {
+    return { ok: false, reason: { code: 'missing-action-reference' } }
+  }
   const stepCount = multiattackPositiveInt(step.count)
-  if (!stepCount) return undefined
+  if (!stepCount) return { ok: false, reason: { code: 'missing-action-reference' } }
   const names = step.actionIds.map((id) => referencedActionName(id, ctx).name)
-  if (names.some((name) => !name)) return undefined
+  if (names.some((name) => !name)) {
+    return { ok: false, reason: { code: 'missing-action-reference' } }
+  }
   const countLabel = formatCardinalWord(stepCount)
   if (step.actionIds.length === 1) {
     const name = names[0]!
     const noun = stepCount === 1 ? 'attack' : 'attacks'
-    return `${countLabel} ${name} ${noun}`
+    return { ok: true, phrase: `${countLabel} ${name} ${noun}` }
   }
   const noun = stepCount === 1 ? 'attack' : 'attacks'
-  return `${countLabel} ${noun}, using ${joinNaturalList(names as string[], { conjunction: 'or' })} in any combination`
+  return {
+    ok: true,
+    phrase: `${countLabel} ${noun}, using ${joinNaturalList(names as string[], { conjunction: 'or' })} in any combination`,
+  }
+}
+
+function formatPublishedStep(step: MultiattackPublishedStep, ctx: FormatContext): FormatStepResult {
+  if (isMultiattackAttackGroup(step)) {
+    return attackGroupFragment(step, ctx)
+  }
+  if (isMultiattackUseClause(step)) {
+    if (step.mode === 'choice') return formatUseChoicePhrase(step, ctx)
+    return formatUseSinglePhrase(step, ctx)
+  }
+  return { ok: false, reason: { code: 'missing-action-reference' } }
 }
 
 function capitalizeSubject(monsterName: string): string {
@@ -250,43 +318,13 @@ function capitalizeSubject(monsterName: string): string {
   return subject.charAt(0).toUpperCase() + subject.slice(1)
 }
 
-// fallow-ignore-next-line complexity
-function formatPrimarySequence(
-  steps: readonly MultiattackPublishedStep[],
-  ctx: FormatContext,
+function composePrimarySentence(
+  attackFragments: readonly string[],
+  mixedParts: readonly string[],
+  hasNonAttack: boolean,
+  monsterName: string,
 ): string | undefined {
-  if (steps.length === 0) return undefined
-
-  const attackFragments: string[] = []
-  const mixedParts: string[] = []
-  let hasNonAttack = false
-
-  for (const step of steps) {
-    if (isMultiattackAttackGroup(step)) {
-      if (step.actionIds.length === 0) continue
-      const fragment = attackGroupFragment(step, ctx)
-      if (!fragment) return undefined
-      if (hasNonAttack) {
-        mixedParts.push(`makes ${fragment}`)
-      } else {
-        attackFragments.push(fragment)
-      }
-      continue
-    }
-    if (!isMultiattackUseClause(step)) return undefined
-    hasNonAttack = true
-    if (step.mode === 'choice') {
-      const phrase = formatUseChoicePhrase(step, ctx)
-      if (!phrase) return undefined
-      mixedParts.push(phrase)
-      continue
-    }
-    const phrase = formatUseSinglePhrase(step, ctx)
-    if (!phrase) return undefined
-    mixedParts.push(phrase)
-  }
-
-  const subject = capitalizeSubject(ctx.monsterName)
+  const subject = capitalizeSubject(monsterName)
 
   if (!hasNonAttack) {
     if (attackFragments.length === 0) return undefined
@@ -305,40 +343,91 @@ function formatPrimarySequence(
   return `${subject} ${joinNaturalList(body, { conjunction: 'and' })}.`
 }
 
+// fallow-ignore-next-line complexity
+function formatPrimarySequence(
+  steps: readonly MultiattackPublishedStep[],
+  ctx: FormatContext,
+): FormatStepResult {
+  if (steps.length === 0) {
+    return { ok: false, reason: { code: 'missing-action-reference' } }
+  }
+
+  const attackFragments: string[] = []
+  const mixedParts: string[] = []
+  let hasNonAttack = false
+
+  for (const step of steps) {
+    if (isMultiattackAttackGroup(step) && step.actionIds.length === 0) continue
+
+    const formatted = formatPublishedStep(step, ctx)
+    if (!formatted.ok) {
+      const partialPhrase = composePrimarySentence(
+        attackFragments,
+        mixedParts,
+        hasNonAttack,
+        ctx.monsterName,
+      )
+      return partialPhrase ? { ok: false, reason: formatted.reason, partialPhrase } : formatted
+    }
+
+    if (isMultiattackAttackGroup(step)) {
+      if (hasNonAttack) {
+        mixedParts.push(`makes ${formatted.phrase}`)
+      } else {
+        attackFragments.push(formatted.phrase)
+      }
+      continue
+    }
+    hasNonAttack = true
+    mixedParts.push(formatted.phrase)
+  }
+
+  const phrase = composePrimarySentence(attackFragments, mixedParts, hasNonAttack, ctx.monsterName)
+  if (!phrase) return { ok: false, reason: { code: 'missing-action-reference' } }
+  return { ok: true, phrase }
+}
+
 function formatAlternativeSequence(
   alternative: MultiattackAlternative,
   ctx: FormatContext,
-): string | undefined {
+): FormatStepResult {
   const steps = alternative.steps
-  if (steps.length === 0) return undefined
+  if (steps.length === 0) {
+    return { ok: false, reason: { code: 'missing-action-reference' } }
+  }
 
   const parts: string[] = []
   let previousWasAttack = false
   for (const step of steps) {
+    const formatted = formatPublishedStep(step, ctx)
+    if (!formatted.ok) return formatted
     if (isMultiattackAttackGroup(step)) {
-      const fragment = attackGroupFragment(step, ctx)
-      if (!fragment) return undefined
-      parts.push(previousWasAttack ? fragment : `makes ${fragment}`)
+      parts.push(previousWasAttack ? formatted.phrase : `makes ${formatted.phrase}`)
       previousWasAttack = true
       continue
     }
-    if (!isMultiattackUseClause(step)) return undefined
-    const phrase =
-      step.mode === 'single' ? formatUseSinglePhrase(step, ctx) : formatUseChoicePhrase(step, ctx)
-    if (!phrase) return undefined
-    parts.push(phrase)
+    parts.push(formatted.phrase)
     previousWasAttack = false
   }
 
-  const clause = `, or it ${parts.join(' and ')}`
-  if (!alternative.afterUsingActionId) return clause
-  const prerequisite = referencedActionName(alternative.afterUsingActionId, ctx)
-  return prerequisite.name ? `${clause} if it used ${prerequisite.name} this turn` : undefined
+  let clause = `, or it ${parts.join(' and ')}`
+  if (alternative.afterUsingActionId) {
+    const prerequisite = referencedActionName(alternative.afterUsingActionId, ctx)
+    if (!prerequisite.name) {
+      return { ok: false, reason: { code: 'missing-action-reference' } }
+    }
+    clause = `${clause} if it used ${prerequisite.name} this turn`
+  }
+  return { ok: true, phrase: clause }
 }
 
 export type FormatMonsterMultiattackInput = FormatContext & {
   action: MultiattackAction
   bonusActions?: readonly MonsterAction[]
+}
+
+function finishSentence(sentence: string): string {
+  return sentence.endsWith('.') ? sentence : `${sentence}.`
 }
 
 export function formatMonsterMultiattackResult(
@@ -356,27 +445,52 @@ export function formatMonsterMultiattackResult(
     (args.action.steps ?? []) as MultiattackPublishedStep[],
     ctx,
   )
-  if (!primary) return { status: 'unavailable' }
+  if (!primary.ok) {
+    if (primary.partialPhrase) {
+      return {
+        status: 'unavailable',
+        sentence: finishSentence(primary.partialPhrase),
+        reason: primary.reason,
+      }
+    }
+    return primary.reason
+      ? { status: 'unavailable', reason: primary.reason }
+      : { status: 'unavailable' }
+  }
 
-  let sentence = primary.replace(/\.$/, '')
+  let sentence = primary.phrase.replace(/\.$/, '')
+
   if (args.action.replacement) {
     const replacement = formatReplacementPhrase(
       args.action.replacement as MultiattackReplacement,
       ctx,
     )
-    if (!replacement) return { status: 'unavailable' }
-    sentence = `${sentence}. ${replacement}`
+    if (!replacement.ok) {
+      return {
+        status: 'unavailable',
+        sentence: finishSentence(sentence),
+        reason: replacement.reason,
+      }
+    }
+    sentence = `${sentence}. ${replacement.phrase}`
   }
+
   if (args.action.alternative) {
     const alternative = formatAlternativeSequence(
       args.action.alternative as MultiattackAlternative,
       ctx,
     )
-    if (!alternative) return { status: 'unavailable' }
-    sentence = `${sentence}${alternative}`
+    if (!alternative.ok) {
+      return {
+        status: 'unavailable',
+        sentence: finishSentence(sentence),
+        reason: alternative.reason,
+      }
+    }
+    sentence = `${sentence}${alternative.phrase}`
   }
-  if (!sentence.endsWith('.')) sentence = `${sentence}.`
-  return { status: 'ready', sentence }
+
+  return { status: 'ready', sentence: finishSentence(sentence) }
 }
 
 /** SRD sentence for a multiattack, using resolved action and weapon names. */

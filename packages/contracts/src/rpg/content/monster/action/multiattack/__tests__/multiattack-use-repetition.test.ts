@@ -5,6 +5,7 @@ import {
   multiattackUseClauseRepetitionEligible,
   multiattackUseClauseRepetitionInvalid,
   multiattackUseClauseRepetitionRepairRequired,
+  multiattackUseRepetitionPhrase,
 } from '../multiattack-use-repetition'
 
 describe('multiattackUseClauseRepetitionEligible', () => {
@@ -41,5 +42,14 @@ describe('multiattackUseClauseHasRepetition', () => {
     expect(multiattackUseClauseHasRepetition(2)).toBe(true)
     expect(multiattackUseClauseHasRepetition('0')).toBe(true)
     expect(multiattackUseClauseHasRepetition(1)).toBe(false)
+  })
+})
+
+describe('multiattackUseRepetitionPhrase', () => {
+  it('omits one, speaks twice, and uses cardinal times above two', () => {
+    expect(multiattackUseRepetitionPhrase(1)).toBe('')
+    expect(multiattackUseRepetitionPhrase(undefined)).toBe('')
+    expect(multiattackUseRepetitionPhrase(2)).toBe(' twice')
+    expect(multiattackUseRepetitionPhrase(3)).toBe(' three times')
   })
 })

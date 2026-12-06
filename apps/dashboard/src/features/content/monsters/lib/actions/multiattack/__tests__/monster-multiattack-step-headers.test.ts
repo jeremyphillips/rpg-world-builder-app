@@ -93,6 +93,14 @@ describe('multiattackStepHeaderPrimary', () => {
       ),
     ).toBe('Use Fire Breath twice')
     expect(
+      multiattackStepHeaderPrimary(
+        { kind: 'use', mode: 'single', actionId: 'breath', count: 3 },
+        0,
+        watched,
+        headerInput,
+      ),
+    ).toBe('Use Fire Breath three times')
+    expect(
       multiattackStepHeaderSummary(
         { kind: 'use', mode: 'single', actionId: 'breath', count: 2 },
         0,

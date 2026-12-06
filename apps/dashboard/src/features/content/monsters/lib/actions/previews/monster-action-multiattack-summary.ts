@@ -136,7 +136,9 @@ export function buildMonsterMultiattackSentence(input: {
     spellsById: input.spellsById,
     spellCatalogStatus: input.spellCatalogStatus,
   })
-  return result.status === 'ready' ? result.sentence : ''
+  if (result.status === 'ready') return result.sentence
+  if (result.status === 'unavailable' && result.sentence) return result.sentence
+  return ''
 }
 
 function renderMultiattackProse(
@@ -199,6 +201,33 @@ export function buildMonsterActionMultiattackPreview(input: {
 
   const prose = renderMultiattackProse(input.values, input.ctx, input.actionId).trim()
   if (!prose) return unavailableMultiattackPreview(guidanceContext)
+
+  const normalized = normalizeMonsterDraftForPreview(input.values, {
+    intent: 'draft',
+    mode: 'create',
+    armorClassRules: monsterArmorClassRules(input.ctx),
+  })
+  const multiattack = normalizedMultiattackDraft(normalized, input.actionId)
+  if (!multiattack) return unavailableMultiattackPreview(guidanceContext)
+
+  const formatResult = formatMonsterMultiattackResult({
+    monsterName: normalized.name?.trim() || 'Creature',
+    action: multiattack as MultiattackActionShape,
+    actions: (normalized.actions ?? []) as Parameters<
+      typeof formatMonsterMultiattackResult
+    >[0]['actions'],
+    bonusActions: (normalized.bonusActions ?? []) as Parameters<
+      typeof formatMonsterMultiattackResult
+    >[0]['bonusActions'],
+    equipment: normalized.equipment ?? [],
+    equipmentCatalog: monsterEquipmentCatalog(input.ctx),
+    magicPropertyProvider: monsterMagicPropertyProvider(input.ctx),
+    spellsById: input.ctx.spellCatalogById,
+    spellCatalogStatus: input.ctx.spellCatalogStatus === 'ready' ? 'ready' : 'unavailable',
+  })
+  if (formatResult.status === 'unavailable' && formatResult.reason) {
+    return unavailableMultiattackPreview(guidanceContext)
+  }
 
   return { status: 'ready', prose }
 }

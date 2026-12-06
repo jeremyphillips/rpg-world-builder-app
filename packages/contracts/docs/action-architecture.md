@@ -217,9 +217,16 @@ steps, redundant replacement choices, bonus-action prerequisites on alternatives
 autosave does not discard in-progress edits; see
 [validation-messages.md § Multiattack](./validation-messages.md#multiattack-semantic-validation-publish-only).
 
-`formatMonsterMultiattackResult` builds the sentence from the monster name, resolved
-action and spell names, and optional `bonusActions` for `afterUsingActionId`. Weapon
-names come from the equipment catalog. Pattern coverage lives in
+`formatMonsterMultiattackResult` builds the sentence from the monster name, a single
+invocation qualifier (action name, optional pinned spell and cast level, optional
+`optional` on single use, `multiattackUseRepetitionPhrase` on single use, and
+`if available` suffixes), and optional `bonusActions` for `afterUsingActionId`.
+Primary and alternative keep different joins but share one published-step dispatch.
+`ready` requires every configured clause; a missing action or spell reference keeps
+any realized prefix with `missing-action-reference` or `missing-spell-reference`
+instead of voiding the sentence (authored `description` still appends). Weapon names
+come from the equipment catalog. `formatMonsterActionReference` remains identity-only
+(`actionIds`). Pattern coverage lives in
 `runtime/monster/__tests__/fixtures/multiattack-pattern-fixtures.data.ts`.
 
 ## Creature trait templates

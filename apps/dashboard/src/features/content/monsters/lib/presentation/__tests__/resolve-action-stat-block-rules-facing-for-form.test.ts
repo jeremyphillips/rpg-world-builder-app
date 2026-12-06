@@ -523,6 +523,98 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     )
   })
 
+  it('keeps primary multiattack prose when a pinned spell reference is missing', () => {
+    const spell = pickSpell('fireball')
+    const values = baseValues({
+      actions: [
+        {
+          id: 'bite',
+          kind: 'natural-weapon',
+          name: 'Bite',
+          mode: 'melee',
+          damageType: 'piercing',
+          damage: { dice: { count: 1, faces: 8 } },
+        },
+        {
+          id: 'cast',
+          kind: 'spell',
+          name: 'Spellcasting',
+          castingAbility: { kind: 'ability', ability: 'int' },
+          spells: [{ spellId: spell.id }],
+        },
+        {
+          id: 'combo',
+          kind: 'multiattack',
+          name: 'Multiattack',
+          steps: [{ count: 1, actionIds: ['bite'] }],
+          replacement: {
+            count: 1,
+            choices: [{ actionId: 'cast', spellId: 'missing-spell-id' }],
+          },
+        },
+      ],
+    })
+    const outcome = resolveActionStatBlockRulesFacingForForm({
+      values,
+      actionId: 'combo',
+      section: 'actions',
+      ctx: baseCtx({ spellCatalogById: new Map([[spell.id, spell]]) }),
+    })
+    expect(outcome).toMatchObject({
+      status: 'unavailable',
+      reason: { code: 'missing-spell-reference' },
+    })
+    if (outcome.status === 'unavailable' && outcome.document) {
+      const html = outcome.document.blocks
+        .filter((block) => block.kind === 'richText')
+        .map((block) => block.html)
+        .join('')
+      expect(html).toMatch(/makes one bite attack/i)
+    }
+  })
+
+  it('keeps primary multiattack prose when a later action reference is missing', () => {
+    const values = baseValues({
+      actions: [
+        {
+          id: 'bite',
+          kind: 'natural-weapon',
+          name: 'Bite',
+          mode: 'melee',
+          damageType: 'piercing',
+          damage: { dice: { count: 1, faces: 8 } },
+        },
+        {
+          id: 'combo',
+          kind: 'multiattack',
+          name: 'Multiattack',
+          steps: [
+            { count: 1, actionIds: ['bite'] },
+            { count: 1, actionIds: ['missing'] },
+          ],
+        },
+      ],
+    })
+    const outcome = resolveActionStatBlockRulesFacingForForm({
+      values,
+      actionId: 'combo',
+      section: 'actions',
+      ctx: baseCtx(),
+    })
+    expect(outcome).toMatchObject({
+      status: 'unavailable',
+      reason: { code: 'missing-action-reference' },
+    })
+    if (outcome.status === 'unavailable' && outcome.document) {
+      const html = outcome.document.blocks
+        .filter((block) => block.kind === 'richText')
+        .map((block) => block.html)
+        .join('')
+      expect(html).toMatch(/makes one bite attack/i)
+      expect(html).not.toMatch(/authored/i)
+    }
+  })
+
   it('resolves a saving throw from a shared casting ability without either catalog', () => {
     const breath = pickMonster('hell-hound').actions.find((row) => row.kind === 'save')
     if (!breath) throw new Error('Missing saving throw fixture')

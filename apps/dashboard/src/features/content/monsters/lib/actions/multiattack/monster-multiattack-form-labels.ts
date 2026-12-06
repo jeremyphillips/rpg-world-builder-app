@@ -1,4 +1,4 @@
-import { multiattackPositiveInt } from '@rpg/contracts'
+import { multiattackUseRepetitionPhrase } from '@rpg/contracts'
 
 import { getContentTypeItemLabel } from '@/features/content/lib/content-type-labels'
 
@@ -70,8 +70,6 @@ export function multiattackUseOneOfActionsLabel(count: number): string {
 }
 
 export function multiattackStepUseRepetitionSuffix(count: unknown): string | undefined {
-  const parsed = multiattackPositiveInt(count)
-  if (parsed === 2) return 'twice'
-  if (parsed !== undefined && parsed > 2) return `${parsed} times`
-  return undefined
+  const phrase = multiattackUseRepetitionPhrase(count).trim()
+  return phrase.length > 0 ? phrase : undefined
 }

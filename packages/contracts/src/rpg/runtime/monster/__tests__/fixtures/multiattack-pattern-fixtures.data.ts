@@ -21,10 +21,12 @@ export const MULTIATTACK_PATTERN_CLASSES = [
   'use-optional',
   'use-optional-pinned-spell',
   'use-choice',
+  'use-choice-pinned-spell',
   'use-choice-when-available',
   'use-when-available',
   'alternative-attack-led',
   'alternative-use-led',
+  'alternative-pinned-spell',
   'alternative-after-using',
 ] as const
 
@@ -368,6 +370,28 @@ export const MULTIATTACK_PATTERN_FIXTURES: readonly MultiattackPatternFixture[] 
     expectedSentence: 'The glabrezu makes two Pincer attacks and uses Teleport or Spellcasting.',
   },
   {
+    id: 'multiattack-pattern/use-choice-pinned-spell',
+    patternClass: 'use-choice-pinned-spell',
+    slug: 'lich',
+    monsterName: 'Lich',
+    peerActions: [
+      nw('paralyzing-touch', 'Paralyzing Touch'),
+      spellcasting('spellcasting', [{ spellId: SPELL_GUIDING, castAtLevel: 5 }]),
+      sp('teleport', 'Teleport'),
+    ],
+    multiattack: ma([
+      { count: 1, actionIds: ['paralyzing-touch'] },
+      {
+        kind: 'use',
+        mode: 'choice',
+        choices: [{ actionId: 'teleport' }, { actionId: 'spellcasting', spellId: SPELL_GUIDING }],
+      },
+    ]),
+    spellsById: spellLookup({ [SPELL_GUIDING]: { name: 'Guiding Bolt', level: 1 } }),
+    expectedSentence:
+      'The lich makes one Paralyzing Touch attack and uses Teleport or Spellcasting to cast Guiding Bolt (level 5 version).',
+  },
+  {
     id: 'multiattack-pattern/use-choice-when-available',
     patternClass: 'use-choice-when-available',
     slug: 'aboleth',
@@ -443,6 +467,28 @@ export const MULTIATTACK_PATTERN_FIXTURES: readonly MultiattackPatternFixture[] 
     }),
     expectedSentence:
       'The planetar makes three Radiant Sword attacks, or it uses Holy Burst twice.',
+  },
+  {
+    id: 'multiattack-pattern/alternative-pinned-spell',
+    patternClass: 'alternative-pinned-spell',
+    slug: 'archmage',
+    monsterName: 'Archmage',
+    peerActions: [nw('staff', 'Staff'), spellcasting('spellcasting', [{ spellId: SPELL_GUIDING }])],
+    multiattack: ma([{ count: 1, actionIds: ['staff'] }], {
+      alternative: {
+        steps: [
+          {
+            kind: 'use',
+            mode: 'single',
+            actionId: 'spellcasting',
+            spellId: SPELL_GUIDING,
+          },
+        ],
+      },
+    }),
+    spellsById: spellLookup({ [SPELL_GUIDING]: { name: 'Guiding Bolt', level: 1 } }),
+    expectedSentence:
+      'The archmage makes one Staff attack, or it uses Spellcasting to cast Guiding Bolt.',
   },
   {
     id: 'multiattack-pattern/alternative-after-using',
