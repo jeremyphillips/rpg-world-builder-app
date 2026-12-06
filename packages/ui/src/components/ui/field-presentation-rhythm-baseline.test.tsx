@@ -97,7 +97,7 @@ function extractClassNamesFromHtml(html: string): string[] {
   const classAttr = /class="([^"]*)"/g
   let match: RegExpExecArray | null
   while ((match = classAttr.exec(html)) !== null) {
-    for (const token of match[1].split(/\s+/)) {
+    for (const token of (match[1] ?? '').split(/\s+/)) {
       if (token) tokens.add(token)
     }
   }

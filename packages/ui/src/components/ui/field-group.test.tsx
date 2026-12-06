@@ -308,7 +308,7 @@ describe('FieldGroup', () => {
     expect(trigger).toHaveClass('items-center')
     expect(screen.getByText('Optional tuning.').closest('button')).toBeNull()
     const fieldset = screen.getByRole('group', { name: /Advanced options/ })
-    const description = screen.getByText('Optional tuning.')
+    expect(screen.getByText('Optional tuning.')).toBeInTheDocument()
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
 

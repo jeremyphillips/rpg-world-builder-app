@@ -2,14 +2,13 @@
 
 import * as React from 'react'
 
-import { cn } from '../../lib/utils'
 import { Field, useFieldRootContext, type FieldSize } from './field.client'
 import { FieldLayout } from './field-layout'
 import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.variants'
 import type { FieldHintPosition } from './field.variants'
 import type { FieldLabelPresentationProps } from './field-label-props'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
-import { fieldAnatomyStackClasses } from './field.variants'
+import { fieldAnatomyStackVariants } from './field.variants'
 import { Input } from './input.client'
 import { TextSuggestionsActions } from './text-suggestions-field-parts.client'
 import { useTextSuggestionsField } from './text-suggestions-field.use.client'
@@ -132,7 +131,7 @@ export function TextSuggestionsField({
           ) : null
         }
         control={
-          <div className={cn(fieldAnatomyStackClasses, 'gap-2')}>
+          <div className={fieldAnatomyStackVariants({ size })}>
             <Field.Control>
               <TextSuggestionsInput
                 id={id}
@@ -149,6 +148,7 @@ export function TextSuggestionsField({
               <TextSuggestionsActions
                 suggestions={suggestions}
                 disabled={disabled}
+                presentationSize={size}
                 onSelect={field.handleSuggestionSelect}
               />
             ) : null}

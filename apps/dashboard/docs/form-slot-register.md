@@ -309,6 +309,36 @@ Stories and component tests move with the module under nested `__stories__/` /
 `__tests__/` by default ([verification-artifacts.md](../../../docs/verification-artifacts.md)).
 Dashboard modules do not use a `.client` suffix or `'use client'`.
 
+## Slot composition and `LegacySlotConfig`
+
+New slots must declare `composition: 'control' | 'group' | 'content' | 'effect'`. Identities
+without `composition` compile as `LegacySlotConfig` (deprecated `render: ReactNode` path,
+optional top-level `hint`, `CompositeGroup` headings). **Do not delete** `LegacySlotConfig` until
+the list below is empty — mis-labeling a field-like render as `content` or `effect` to force
+deletion is a failed migration.
+
+Slot entry modules (`*.slot.tsx` under `features/**`) and their relative imports must not
+reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (madge boundary in
+`form-slot-field-shell-boundary.arch.test.ts`).
+
+### Remaining legacy identities (§13 holdouts)
+
+| Identity                                                                                   | Location                                                      | Blocker                                                       |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| `_turnLimit`                                                                               | `monster-action-turn-limit-fields.tsx`                        | Checkbox vs absent key — product count                        |
+| `limitedUse`                                                                               | `shared-mechanics.tsx`                                        | Disclosure cannot express number presence                     |
+| `castingAbility`                                                                           | `shared-mechanics.tsx`, `monster-legendary-action-fields.tsx` | Confirm write stays in feature controller until control slice |
+| `frequency`                                                                                | `shared-mechanics.tsx`                                        | Branches must become visibility-selected `FormItem[]`         |
+| `communication.telepathy`                                                                  | `monster-creature-details-form-fields.tsx`                    | Awaits schema `joinedPair` replacement                        |
+| `culture.naming.personalNameComponents`                                                    | `species-culture-form-fields.ts`                              | Optional-disclosure empty-list semantics                      |
+| `multiattackUseStepRepetition`                                                             | `monster-multiattack-form-fields.tsx`                         | Factory returns items vs legacy render                        |
+| `_resolutionSelectionModeSelect`, `_resolutionProximitySelect`, `_resolutionHowItResolves` | `resolution-form-slots.ts`                                    | Transactional confirm slots                                   |
+| `proficientName`, `referenceSlotName`                                                      | `ability-calculation-fields.tsx`                              | Save-authoring ability reference slice                        |
+| `omittedComponents` (spell)                                                                | `monster-spell-component-form-fields.tsx`                     | Checkbox group vs chips decision                              |
+
+Effect, control, group, and content classifications for migrated identities live in
+[forms.md — Slot compositions](../../../packages/ui/docs/forms.md#slot-compositions-kindslot).
+
 ## Ownership
 
 Dashboard content and character features own the slot components. `@rpg/ui/form`

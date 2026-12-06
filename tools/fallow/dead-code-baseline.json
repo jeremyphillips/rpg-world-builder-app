@@ -3200,7 +3200,6 @@
     "packages/ui/src/components/ui/field.variants.ts:fieldAnatomyLabelRegionRowTrackClasses",
     "packages/ui/src/components/ui/field.variants.ts:fieldAnatomyControlRegionRowTrackClasses",
     "packages/ui/src/components/ui/field.variants.ts:fieldAnatomyMessageRegionRowTrackClasses",
-    "packages/ui/src/components/ui/field.variants.ts:formSectionStackClasses",
     "packages/ui/src/components/ui/field.variants.ts:fieldGroupLegendHeaderStackClasses",
     "packages/ui/src/components/ui/field.variants.ts:formDependentContentOffsetSpacing",
     "packages/ui/src/components/ui/field.variants.ts:fieldDependentInsetVariants",

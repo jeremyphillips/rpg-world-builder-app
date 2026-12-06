@@ -162,6 +162,48 @@ Stories: `@rpg/ui` Storybook → Forms/SearchBar.
 Filter schemas opt in with `control: 'search'` on `createTextFilter` (default remains plain
 `Input`). Floating text filters cannot use `control: 'search'`.
 
+## Vertical rhythm (three tokens)
+
+One owner per vertical relationship — do not stack `gap-*`, `space-y-*`, or sibling
+margins on field wrappers to substitute for these tokens. Detail:
+[sizing-and-spacing.md](./forms/sizing-and-spacing.md).
+
+| CSS variable         | Follows                                                | Owner                                          | Use                                                                                   |
+| -------------------- | ------------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `--field-region-gap` | Presentation size (`xs`/`sm` → 4px, `md`/`lg` → 6px)   | `ui-field` column anatomy                      | Label → summary → control → message inside one field; field-scale group legend → body |
+| `--form-stack-gap`   | `FormDensity` (`compact` → 16px, `comfortable` → 24px) | `FormRhythmStack` / `fieldStackRhythmVariants` | Peer siblings: fields, groups, arrays, mixed stacks                                   |
+| `--form-heading-gap` | Density (12px compact / 16px comfortable)              | Structural group body wrapper                  | Visible heading cluster bottom → first field in a section or subsection group         |
+
+`FormRhythmStack` reads density from `FormSectionProvider`; its optional `className` is
+**layout chrome only** (`min-w-0`, grid tracks) — not peer gap overrides. `<TabbedForm>`
+defaults to `density="compact"` so its shell stack uses the same token as other compact forms.
+
+### Headings
+
+Field labels, field-scale legends, and structural legends share one heading cluster
+(`FormFieldLabel`, `FormSectionHeader`, `FormHeadingStack`). Legend→description spacing stays
+inside the cluster; cluster→body uses `--form-heading-gap` for structural groups and
+`--field-region-gap` for field-scale groups. See
+[heading-hierarchy.md](./forms/heading-hierarchy.md).
+
+## Slot compositions (`kind: 'slot'`)
+
+Dashboard slots declare `composition` on `SlotConfig` (or remain on `LegacySlotConfig` until
+their slice migrates). The renderer owns field chrome; slots do not import `FormField`,
+`FieldLayout`, `FieldAnatomyRegions`, or `CompositeGroup` — enforced by a madge walk on slot
+entry modules (`*.slot.tsx`).
+
+| Composition | Slot returns                                                | Renderer path                                           |
+| ----------- | ----------------------------------------------------------- | ------------------------------------------------------- |
+| `control`   | One interactive element (forwards `useFieldControlProps()`) | `buildFieldShellProps` + shared `FieldLayout`           |
+| `group`     | `FormItem[]` / callback                                     | `FormItems` / row cluster — no private `setValue`       |
+| `content`   | Preview, picker, nested-form host (`hostsNestedForm`)       | No field heading or region gap; parent group owns title |
+| `effect`    | `null` (sync/registration in effects)                       | No wrapper — no DOM node, no stack gap                  |
+
+Hand-placed `FormField` outside the slot graph remains the documented non-slot layer for bespoke
+`useForm` screens. Slot inventory and legacy holdouts:
+[form-slot-register.md](../../../apps/dashboard/docs/form-slot-register.md).
+
 ## Field anatomy & the a11y contract
 
 Every field resolves to the same structure ([field.client.tsx](../src/components/ui/field.client.tsx)):

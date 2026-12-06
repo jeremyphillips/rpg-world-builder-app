@@ -18,13 +18,9 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `fieldControlRegionClasses` — control region shell (no intrinsic spacing)
  * - `fieldLabelContentClusterClasses` — `ui-field-label__cluster` (label + required + info)
  * - `fieldLabelHintStackClasses` — label cluster + hint when hint sits below the label (2px)
- * - `fieldGroupStackClasses` — sibling fields within a group or form column (gap-based; avoids margin collapse with fieldsets)
- * - `fieldGroupBottomMarginClasses` — optional opt-in trailing margin when a parent does not own sibling rhythm (stories / legacy layouts)
- * - `fieldGroupFlexStackClasses` — wider 32px gap stack for collapse-prone fieldset siblings (embedded editors, …)
  * - `fieldSetResetClasses` — strip UA fieldset chrome from leaf field wrappers
  * - `fieldSetChromeContainClasses` — column stack for borderless leaf fieldset anatomy
  * - `fieldSetInFlowLegendClasses` — structural contents legends (not leaf field labels)
- * - `formSectionStackClasses` — vertical gap between top-level form sections
  * - `fieldChipWrapGapClasses` — chip pill row gap only (no vertical pad) inside `ChipsField`
  * - structural section hints use `ui-field-description` modifiers
  * - `fieldGroupLegendHeaderStackClasses` — vertical gap between a group legend and its hint
@@ -39,10 +35,8 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `fieldStackRhythmVariants` — vertical gap between stack siblings (`compact` | `comfortable`)
  * - `formDependentInsetSpacing` — total content inset by rhythm (compact 8 / comfortable 9)
  * - `ui-field-rail` — rail position within gutter (inline-start offset in `field-rail.css`)
- * - `resolveDependentInsetClasses` — rhythm-derived content indentation (`pl-8` / `pl-9`)
  * - `resolveFieldRailClasses` — pseudo-element rail decoration (see `field-rail.variants.ts`)
  * - `fieldArrayItemListClasses` — gap between sibling array items (rhythm + section size)
- * - `fieldToggleDependentStackClasses` — compact stack rhythm alias (backward compatible)
  * - `fieldSeparatorVariants` — trailing divider after a leaf field or row
  */
 /**
@@ -175,11 +169,6 @@ export const fieldRecommendationGroupHeaderClasses =
 /** Wrapping row of outline recommendation actions (no metadata separators). */
 export const fieldRecommendationGroupItemsClasses = 'flex max-w-full flex-wrap gap-2'
 
-export const fieldGroupStackClasses = 'flex flex-col gap-6'
-/** Opt-in trailing margin — `FieldGroup` primitives do not apply this by default; parent rhythm owns sibling gap. */
-export const fieldGroupBottomMarginClasses = 'mb-8'
-export const fieldGroupFlexStackClasses = 'flex flex-col gap-8'
-export const formSectionStackClasses = 'flex flex-col gap-7'
 /** Horizontal + wrap gap between chip pills — vertical label→chips spacing is the anatomy token. */
 export const fieldChipWrapGapClasses = 'gap-2'
 /** Vertical gap between a group legend and its optional hint. */
@@ -331,14 +320,6 @@ export function resolveFormInsetPaddingClasses(
     : fieldInsetPaddingVariants({ rhythm })
 }
 
-/** Horizontal offset of dependent content from its controller — `pl-8` / `pl-9` (8px rail gutter + content offset). */
-export function resolveDependentInsetClasses(
-  inset: boolean,
-  rhythm: FieldRhythm = 'comfortable',
-): string {
-  return inset ? fieldDependentInsetVariants({ rhythm }) : ''
-}
-
 /**
  * Vertical gap between sibling array items (list + Add button).
  * Item body field stacks use {@link fieldStackRhythmVariants} instead.
@@ -373,9 +354,6 @@ export function fieldArrayItemListClasses(
 
   return cn('flex flex-col', 'gap-3')
 }
-
-/** Compact toggle-dependent stack rhythm — prefer `fieldStackRhythmVariants` for configurable stacks. */
-export const fieldToggleDependentStackClasses = fieldStackRhythmVariants({ rhythm: 'compact' })
 
 export const chooseFromChipsSentenceClasses = fieldInlineSentenceClasses
 

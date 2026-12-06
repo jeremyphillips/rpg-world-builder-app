@@ -3,6 +3,12 @@
 Structural items in a `fields` config: groups, rows, columns, stacks, arrays, and slots. Density
 defaults: [forms hub — Form density](../forms.md#form-density).
 
+Peer stacks (`FormRhythmStack`, group bodies) own `--form-stack-gap`. Inside a field or
+field-scale group, `--field-region-gap` separates heading, control, and message. Structural
+section/subsection legends use `--form-heading-gap` on the body wrapper only. Do not pass `gap-*`
+or vertical margin utilities on slot `className` or form-field modules to replace those tokens —
+see [forms.md — Vertical rhythm](../forms.md#vertical-rhythm-three-tokens).
+
 ## Overview
 
 | `kind`    | Semantics                | Density boundary? | Default density | Fieldset legend |
@@ -14,6 +20,10 @@ defaults: [forms hub — Form density](../forms.md#form-density).
 | `array`   | `useFieldArray` list     | yes (optional)    | `compact`       | yes (`array`)   |
 | `slot`    | Custom `render()` UI     | no                | inherit parent  | optional label  |
 | `display` | Read-only schema content | no                | inherit parent  | no              |
+
+Slots with `composition: 'control' | 'group' | 'content' | 'effect'` use the shared renderer
+paths in [forms.md — Slot compositions](../forms.md#slot-compositions-kindslot). Unmigrated
+identities omit `composition` and stay on `LegacySlotConfig` until their slice lands.
 
 ## Component entry files
 
