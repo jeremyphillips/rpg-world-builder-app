@@ -1,5 +1,10 @@
 import {
   AREA_GEOMETRY_SHAPES,
+  DEFAULT_SYSTEM_RULESET_ID,
+  MONSTER_SECTION_KINDS,
+  type MonsterActionSection,
+  monsterSchema,
+  monsterActionKindSchema,
   joinStatBlockProseDocument,
   type Monster,
   monsterActionSectionRows,
@@ -8,6 +13,9 @@ import {
   buildSpellDisplayContext,
   resolveActionStatBlockRulesFacing,
 } from '@rpg/contracts'
+import { loadSeedEquipment } from '@rpg/catalog/equipment'
+import { loadSeedMonsters } from '@rpg/catalog/monsters'
+import { loadSeedSpells } from '@rpg/catalog/spells'
 import { describe, expect, it } from 'vitest'
 
 import { pickEquipment, pickMonster, pickSpell } from '@/test/fixtures/pick'
@@ -77,6 +85,62 @@ function expectPublishedParity(
   })
   return published
 }
+
+describe('action-facing support by accepted kind', () => {
+  const base = pickMonster('hell-hound')
+  const supplemental = monsterSchema.parse({
+    ...base,
+    forms: {
+      profileFormId: 'profile',
+      trueForm: { kind: 'profile' },
+      definedForms: [{ id: 'hound', name: 'Hound' }],
+    },
+    bonusActions: [
+      { id: 'leap', kind: 'leap', name: 'Leap', distanceFeet: 30, movementFeet: 10 },
+      { id: 'teleport', kind: 'teleport', name: 'Teleport', distanceFeet: 40 },
+      { id: 'hide', kind: 'take-actions', name: 'Hide', standardActions: ['hide'] },
+      { id: 'shape', kind: 'shape-shift', name: 'Shape Shift', equipment: 'unchanged' },
+    ],
+    legendaryActions: {
+      uses: { normal: 3 },
+      actions: [{ id: 'follow-up', kind: 'action-reference', actionIds: ['bite'] }],
+    },
+  })
+  const monsters = [...loadSeedMonsters(DEFAULT_SYSTEM_RULESET_ID), supplemental]
+  const ctx = baseCtx({
+    equipmentCatalogById: new Map(
+      loadSeedEquipment(DEFAULT_SYSTEM_RULESET_ID).map((equipment) => [equipment.id, equipment]),
+    ),
+    spellCatalogById: new Map(
+      loadSeedSpells(DEFAULT_SYSTEM_RULESET_ID).map((spell) => [spell.id, spell]),
+    ),
+  })
+  const sections = Object.keys(MONSTER_SECTION_KINDS) as MonsterActionSection[]
+  const fixtures = new Map(
+    monsters.flatMap((monster) =>
+      sections.flatMap((section) =>
+        monsterActionSectionRows<Parameters<typeof resolveActionStatBlockRulesFacing>[0]>(
+          monster,
+          section,
+        )
+          .filter((action) => action.available !== false)
+          .map((action) => [action.kind, { monster, section, actionId: action.id }] as const),
+      ),
+    ),
+  )
+
+  it.each([...new Set(Object.values(MONSTER_SECTION_KINDS).flat())])(
+    'matches draft and published facing for %s',
+    (kind) => {
+      const fixture = fixtures.get(monsterActionKindSchema.parse(kind))
+      if (!fixture) throw new Error(`No accepted facing fixture for ${kind}`)
+      const facing = expectPublishedParity(fixture.monster, fixture.section, fixture.actionId, ctx)
+      expect(
+        facing.rulesProse?.length || facing.descriptionHtml?.length || facing.attackLine?.length,
+      ).toBeGreaterThan(0)
+    },
+  )
+})
 
 describe('resolveActionStatBlockRulesFacingForForm', () => {
   it('keeps authored Special Ability prose visible without campaign rules or catalogs', () => {

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { SaveMechanicalDescriptorNamespace } from '../save-mechanical-descriptor'
 import { getSaveMechanicalDescriptor } from '../save-mechanical-descriptor'
+import { normalizeSaveResolutionDraft } from '../normalize-save-resolution'
+import { resolveEnvelopeSaveCapability } from '../resolve-envelope-save-capability'
 import {
   deathBurstResolutionTargetingBinding,
   monsterSaveTargetingBinding,
@@ -35,6 +37,43 @@ describe('save mechanical descriptor lookup', () => {
       if (descriptor?.dcModes) expect(Object.isFrozen(descriptor.dcModes)).toBe(true)
     }
   })
+
+  it.each(SAVE_DESCRIPTOR_KEYS)(
+    'honors the editing disposition of $namespace $definitionId $familyId',
+    (key) => {
+      const descriptor = getSaveMechanicalDescriptor(key)
+      if (!descriptor) throw new Error('Expected a shipped Save attachment')
+
+      const resolution = {
+        selectionMode: 'targets',
+        target: { kind: 'creature', count: 1 },
+        areaOfEffect: { shape: 'emanation', radius: { value: 10, unit: 'ft' } },
+      }
+      if (descriptor.presentation === 'locked-sentence') {
+        expect(() => resolveEnvelopeSaveCapability(key)).toThrow(/locked sentence/)
+        expect(normalizeSaveResolutionDraft(resolution, key)).toBe(resolution)
+        return
+      }
+
+      const capability = resolveEnvelopeSaveCapability(key)
+      expect(capability.effectsCapability).toBe(descriptor.effects)
+      expect(capability.dcModes).toEqual(descriptor.dcModes)
+      const normalized = normalizeSaveResolutionDraft(resolution, key)
+      if (descriptor.targeting === 'area-from-self') {
+        expect(capability.targeting.areaMode).toBe('areaFromSelf')
+        expect(normalized).toEqual({
+          selectionMode: 'self',
+          areaOfEffect: resolution.areaOfEffect,
+        })
+      } else {
+        expect(capability.targeting.areaMode).toBe('segmented')
+        expect(normalized).toEqual({
+          selectionMode: 'targets',
+          target: resolution.target,
+        })
+      }
+    },
+  )
 
   it('keeps family lookup scoped to the owning namespace and definition', () => {
     expect(
