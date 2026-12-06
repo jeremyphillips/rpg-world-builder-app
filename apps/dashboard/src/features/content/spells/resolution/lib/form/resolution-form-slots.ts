@@ -237,7 +237,11 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
       fields: [
         {
           kind: 'slot',
+          composition: 'control',
           name: '_resolutionSelectionModeSelect',
+          heading: { label: RESOLUTION_FIELD_LABELS.selectionMode },
+          required: true,
+          width: 'md',
           render: () => createElement(ResolutionSelectionModeSelect),
         },
         resolutionSelectionHintsDisplay(),
@@ -248,7 +252,11 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
           fields: [
             {
               kind: 'slot',
+              composition: 'control',
               name: '_resolutionProximitySelect',
+              heading: { label: RESOLUTION_FIELD_LABELS.proximityKind },
+              required: true,
+              width: 'md',
               render: () => createElement(SpellResolutionProximitySelect),
             },
             ...resolutionTargetAuthoringFields({
