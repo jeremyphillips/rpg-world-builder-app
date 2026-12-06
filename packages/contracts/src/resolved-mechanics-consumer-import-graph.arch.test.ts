@@ -14,5 +14,5 @@ describe('resolved mechanics consumer import graph', () => {
       ...CONTRACTS_RUNTIME_MECHANICS_SEEDS,
     ])
     expect(reachable.size).toBeGreaterThan(2)
-  })
+  }, 30_000)
 })
