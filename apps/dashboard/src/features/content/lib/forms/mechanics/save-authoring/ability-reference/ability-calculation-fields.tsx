@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import type { AbilitySourcePreviewRole } from '@/lib/forms/project-ability-preview'
 
 import { AbilityCalculationProficiencySlot } from './ability-calculation-proficiency-slot'
-import { AbilityReferenceSelectField } from './ability-reference-select-field'
+import { AbilityReferenceSelectControl } from './ability-reference-select-control'
 import type { AbilityReferenceSelectGroupLayout } from './ability-reference-select-options'
 import type { AbilityReferencePolicy } from '../compose-envelope-save-authoring-fields'
 
@@ -28,11 +28,17 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
   const proficientName = `${input.prefix}.proficient`
   const referenceSlotName = input.referenceSlotName ?? `${input.prefix}.reference`
   const showProficiency = input.showProficiency ?? true
+  const abilityLabel = input.abilityLabel ?? 'Ability'
+  const abilityRequired = input.abilityRequired ?? true
 
   const referenceSlot: FormItem = {
     kind: 'slot',
+    composition: 'control',
     name: referenceSlotName,
     boundNames: [referenceName],
+    heading: { label: abilityLabel },
+    required: abilityRequired,
+    width: 'full',
     render: ({ namePrefix }) =>
       input.renderReference ? (
         input.renderReference({
@@ -40,7 +46,7 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
           proficientName: namePrefix ? `${namePrefix}.${proficientName}` : proficientName,
         })
       ) : (
-        <AbilityReferenceSelectField
+        <AbilityReferenceSelectControl
           name={namePrefix ? `${namePrefix}.${referenceName}` : referenceName}
           proficientName={namePrefix ? `${namePrefix}.${proficientName}` : proficientName}
           role={input.role}
@@ -48,8 +54,6 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
           context={input.context}
           currentActionId={input.currentActionId}
           referencePolicy={input.referencePolicy}
-          label={input.abilityLabel}
-          required={input.abilityRequired ?? true}
         />
       ),
   }
@@ -58,8 +62,10 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
 
   const proficiencySlot: FormItem = {
     kind: 'slot',
+    composition: 'control',
     name: proficientName,
     boundNames: [proficientName],
+    width: 'full',
     render: ({ namePrefix }) => (
       <AbilityCalculationProficiencySlot
         proficientName={namePrefix ? `${namePrefix}.${proficientName}` : proficientName}

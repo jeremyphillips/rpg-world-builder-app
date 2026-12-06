@@ -438,6 +438,7 @@ export {
 } from './components/ui/field-sizing.variants'
 export {
   Field,
+  FieldHintText,
   FieldLabelAssociation,
   useFieldRootContext,
   type FieldSize,

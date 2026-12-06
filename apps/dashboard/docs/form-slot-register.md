@@ -333,7 +333,6 @@ reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (
 | `culture.naming.personalNameComponents` | `species-culture-form-fields.ts`                              | Optional-disclosure empty-list semantics                      |
 | `multiattackUseStepRepetition`          | `monster-multiattack-form-fields.tsx`                         | Factory returns items vs legacy render                        |
 | `_resolutionHowItResolves`              | `resolution-form-slots.ts`                                    | Transactional confirm slots                                   |
-| `proficientName`, `referenceSlotName`   | `ability-calculation-fields.tsx`                              | Save-authoring ability reference slice                        |
 | `omittedComponents` (spell)             | `monster-spell-component-form-fields.tsx`                     | Checkbox group vs chips decision                              |
 
 Effect, control, group, and content classifications for migrated identities live in

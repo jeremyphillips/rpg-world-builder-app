@@ -1,8 +1,9 @@
-import { FormItems } from '@rpg/ui/form'
+import { Form, type FormItem } from '@rpg/ui/form'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
-import { beforeAll, describe, expect, it } from 'vitest'
+import type { UseFormReturn } from 'react-hook-form'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 
 import { abilityCalculationFields } from './ability-calculation-fields'
 import { AbilityProficiencyDisclosureField } from './ability-proficiency-disclosure-field'
@@ -13,29 +14,52 @@ type HostValues = {
   proficient?: boolean
 }
 
+const proficiencySchema = z.object({
+  challengeRating: z.string().optional(),
+  proficient: z.boolean().optional(),
+})
+
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {
     HTMLElement.prototype.hasPointerCapture = () => false
   }
 })
 
-function Host({
+function proficiencyControlField(name = 'proficient'): FormItem {
+  return {
+    kind: 'slot',
+    composition: 'control',
+    name,
+    boundNames: [name],
+    width: 'full',
+    render: () => (
+      <AbilityProficiencyDisclosureField
+        name={name}
+        role="save-dc"
+        context={{ kind: 'challenge-rating' }}
+      />
+    ),
+  }
+}
+
+function ProficiencyHarness({
   defaults,
   formRef,
 }: {
   defaults: HostValues
   formRef: { current: UseFormReturn<HostValues> | null }
 }) {
-  const form = useForm<HostValues>({ defaultValues: defaults })
-  formRef.current = form
   return (
-    <FormProvider {...form}>
-      <AbilityProficiencyDisclosureField
-        name="proficient"
-        role="save-dc"
-        context={{ kind: 'challenge-rating' }}
-      />
-    </FormProvider>
+    <Form
+      schema={proficiencySchema}
+      fields={[proficiencyControlField()]}
+      defaultValues={defaults}
+      onSubmit={vi.fn()}
+      footer={(form) => {
+        formRef.current = form
+        return null
+      }}
+    />
   )
 }
 
@@ -43,7 +67,12 @@ describe('AbilityProficiencyDisclosureField', () => {
   it('add writes true and remove writes false without unregistering', async () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<HostValues> | null } = { current: null }
-    render(<Host defaults={{ challengeRating: '5', proficient: false }} formRef={formRef} />)
+    render(
+      <ProficiencyHarness
+        defaults={{ challengeRating: '5', proficient: false }}
+        formRef={formRef}
+      />,
+    )
 
     await user.click(screen.getByRole('button', { name: 'Include proficiency bonus' }))
     expect(formRef.current?.getValues('proficient')).toBe(true)
@@ -54,19 +83,34 @@ describe('AbilityProficiencyDisclosureField', () => {
 
   it('keeps remove action visible while proficiency is included', () => {
     const formRef: { current: UseFormReturn<HostValues> | null } = { current: null }
-    render(<Host defaults={{ challengeRating: '5', proficient: true }} formRef={formRef} />)
+    render(
+      <ProficiencyHarness
+        defaults={{ challengeRating: '5', proficient: true }}
+        formRef={formRef}
+      />,
+    )
     expect(screen.getByRole('button', { name: 'Remove proficiency bonus' })).toBeInTheDocument()
   })
 
   it('shows add action while proficiency is excluded', () => {
     const formRef: { current: UseFormReturn<HostValues> | null } = { current: null }
-    render(<Host defaults={{ challengeRating: '5', proficient: false }} formRef={formRef} />)
+    render(
+      <ProficiencyHarness
+        defaults={{ challengeRating: '5', proficient: false }}
+        formRef={formRef}
+      />,
+    )
     expect(screen.getByRole('button', { name: 'Include proficiency bonus' })).toBeInTheDocument()
   })
 
   it('shows resolved save DC contribution hint when proficiency is included', () => {
     const formRef: { current: UseFormReturn<HostValues> | null } = { current: null }
-    render(<Host defaults={{ challengeRating: '5', proficient: true }} formRef={formRef} />)
+    render(
+      <ProficiencyHarness
+        defaults={{ challengeRating: '5', proficient: true }}
+        formRef={formRef}
+      />,
+    )
 
     const hint = screen.getByText('Adds +3 to DC.')
     expect(hint.closest('[data-field-message-region]')).not.toBeNull()
@@ -75,7 +119,7 @@ describe('AbilityProficiencyDisclosureField', () => {
 
   it('shows unresolved proficiency copy when challenge rating is missing', () => {
     const formRef: { current: UseFormReturn<HostValues> | null } = { current: null }
-    render(<Host defaults={{ proficient: true }} formRef={formRef} />)
+    render(<ProficiencyHarness defaults={{ proficient: true }} formRef={formRef} />)
 
     expect(
       screen.getByText('Adds proficiency bonus once challenge rating is set.'),
@@ -84,7 +128,12 @@ describe('AbilityProficiencyDisclosureField', () => {
 
   it('omits contribution hint while proficiency is excluded', () => {
     const formRef: { current: UseFormReturn<HostValues> | null } = { current: null }
-    render(<Host defaults={{ challengeRating: '5', proficient: false }} formRef={formRef} />)
+    render(
+      <ProficiencyHarness
+        defaults={{ challengeRating: '5', proficient: false }}
+        formRef={formRef}
+      />,
+    )
 
     expect(screen.queryByText(/Adds \+/)).not.toBeInTheDocument()
     expect(screen.queryByText(/once challenge rating is set/)).not.toBeInTheDocument()
@@ -92,49 +141,73 @@ describe('AbilityProficiencyDisclosureField', () => {
   })
 
   it('shows attack roll contribution hint for attack-bonus role', () => {
-    function AttackHost() {
-      const form = useForm({ defaultValues: { challengeRating: '5', proficient: true } })
-      return (
-        <FormProvider {...form}>
-          <AbilityProficiencyDisclosureField
-            name="proficient"
-            role="attack-bonus"
-            context={{ kind: 'challenge-rating' }}
-          />
-        </FormProvider>
-      )
-    }
-    render(<AttackHost />)
+    const attackSchema = z.object({
+      challengeRating: z.string().optional(),
+      proficient: z.boolean().optional(),
+    })
+
+    render(
+      <Form
+        schema={attackSchema}
+        fields={[
+          {
+            kind: 'slot',
+            composition: 'control',
+            name: 'proficient',
+            boundNames: ['proficient'],
+            width: 'full',
+            render: () => (
+              <AbilityProficiencyDisclosureField
+                name="proficient"
+                role="attack-bonus"
+                context={{ kind: 'challenge-rating' }}
+              />
+            ),
+          },
+        ]}
+        defaultValues={{ challengeRating: '5', proficient: true }}
+        onSubmit={vi.fn()}
+      />,
+    )
     expect(screen.getByText('Adds +3 to attack rolls.')).toBeInTheDocument()
   })
 
   it('renders proficiency hint through abilityCalculationFields slot composition', () => {
-    function CalculationHost() {
-      const form = useForm({
-        defaultValues: {
+    const calculationSchema = z.object({
+      calculation: z
+        .object({
+          reference: z.object({ kind: z.string(), ability: z.string().optional() }).optional(),
+          proficient: z.boolean().optional(),
+        })
+        .optional(),
+      challengeRating: z.string().optional(),
+    })
+
+    render(
+      <Form
+        schema={calculationSchema}
+        fields={[
+          {
+            kind: 'group',
+            fields: abilityCalculationFields({
+              prefix: 'calculation',
+              role: 'save-dc',
+              layout: 'save-dc',
+              context: { kind: 'challenge-rating' },
+            }),
+          },
+        ]}
+        defaultValues={{
           calculation: {
             reference: { kind: 'ability', ability: 'intelligence' },
             proficient: true,
           },
           challengeRating: '5',
-        },
-      })
-      return (
-        <FormProvider {...form}>
-          <FormItems
-            idPrefix="probe"
-            items={abilityCalculationFields({
-              prefix: 'calculation',
-              role: 'save-dc',
-              layout: 'save-dc',
-              context: { kind: 'challenge-rating' },
-            })}
-          />
-        </FormProvider>
-      )
-    }
+        }}
+        onSubmit={vi.fn()}
+      />,
+    )
 
-    render(<CalculationHost />)
     expect(screen.getByText('Adds +3 to DC.')).toBeInTheDocument()
   })
 })
