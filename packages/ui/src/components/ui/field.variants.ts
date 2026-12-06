@@ -12,9 +12,9 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `field-row-presentation.lib.ts` — `resolveFieldPresentation`, `resolveFieldRowClasses`
  *
  * Spacing tokens below:
- * - `fieldAnatomyHeaderBodyGapClasses` — header→body step values (fieldset `gap-y`, label-region `pb`, field-scale FieldGroup `mt`)
+ * - `fieldAnatomyHeaderBodyGapClasses` — header→body step values (fieldset `gap-y`, field-scale FieldGroup `mt`)
  * - `fieldAnatomyStackVariants` — fieldset / composite column stack (reads header→body map)
- * - `fieldLabelRegionVariants` / `fieldMessageRegionVariants` — region-owned padding for flat three-region anatomy
+ * - `fieldHeadingRegionVariants` / `fieldMessageRegionVariants` — flat three-region anatomy shells
  * - `fieldControlRegionClasses` — control region shell (no intrinsic spacing)
  * - `fieldLabelContentClusterClasses` — `ui-field-label__cluster` (label + required + info)
  * - `fieldLabelHintStackClasses` — label cluster + hint when hint sits below the label (2px)
@@ -48,33 +48,26 @@ import { type FieldSizeToken } from './field-sizing.variants'
  */
 /**
  * Header/label cluster → body/control step by field size — values only.
- * Fieldset stacks use `stack`; flat three-region anatomy uses `labelRegionBottom`.
+ * Fieldset stacks use `stack` classes that set `--field-region-gap`.
  */
 export const fieldAnatomyHeaderBodyGapClasses = {
   xs: {
     stack: 'ui-field-anatomy--xs',
-    labelRegionBottom: 'ui-field-label-region--xs',
     bodyMarginTop: 'ui-field-legend-body-gap--xs',
   },
   sm: {
     stack: 'ui-field-anatomy--sm',
-    labelRegionBottom: 'ui-field-label-region--sm',
     bodyMarginTop: 'ui-field-legend-body-gap--sm',
   },
   md: {
     stack: 'ui-field-anatomy--md',
-    labelRegionBottom: 'ui-field-label-region--md',
     bodyMarginTop: 'ui-field-legend-body-gap--md',
   },
   lg: {
     stack: 'ui-field-anatomy--lg',
-    labelRegionBottom: 'ui-field-label-region--lg',
     bodyMarginTop: 'ui-field-legend-body-gap--lg',
   },
-} as const satisfies Record<
-  FieldSizeToken,
-  { stack: string; labelRegionBottom: string; bodyMarginTop: string }
->
+} as const satisfies Record<FieldSizeToken, { stack: string; bodyMarginTop: string }>
 
 /**
  * Label/heading cluster → control and control → validation / bottom hint.
@@ -133,60 +126,23 @@ export const fieldAnatomyControlRegionRowTrackClasses =
 export const fieldAnatomyMessageRegionRowTrackClasses =
   'in-data-[field-row-participant]:row-start-3 in-data-[field-row-participant]:row-end-4'
 
-/**
- * Label-region → control spacing for flat three-region anatomy.
- * Padding applies via `has-[*]` so empty regions (null children / whitespace only)
- * contribute no height. Lockstep with {@link fieldAnatomyStackVariants}.
- */
-export const fieldLabelRegionVariants = cva(
+/** Heading region for flat three-region anatomy (`ui-field` owns region gap). */
+export const fieldHeadingRegionVariants = cva(
   cn(
-    'ui-field-label-region min-w-0 in-data-[field-row-participant]:self-end',
+    'ui-field__heading min-w-0 in-data-[field-row-participant]:self-end',
     fieldAnatomyLabelRegionRowTrackClasses,
   ),
-  {
-    variants: {
-      size: {
-        xs: fieldAnatomyHeaderBodyGapClasses.xs.labelRegionBottom,
-        sm: fieldAnatomyHeaderBodyGapClasses.sm.labelRegionBottom,
-        md: fieldAnatomyHeaderBodyGapClasses.md.labelRegionBottom,
-        lg: fieldAnatomyHeaderBodyGapClasses.lg.labelRegionBottom,
-      },
-    },
-    defaultVariants: {
-      size: 'md',
-    },
-  },
 )
 
+/** @deprecated Import {@link fieldHeadingRegionVariants}. */
+export const fieldLabelRegionVariants = fieldHeadingRegionVariants
+
 /**
- * Control → message-region spacing for flat three-region anatomy.
- * Padding applies via `has-[*]` so empty regions contribute no height.
+ * Message region for flat three-region anatomy.
+ * Column spacing is owned by {@link fieldHeadingRegionVariants} parent `ui-field` row-gap.
  */
 export const fieldMessageRegionVariants = cva(
-  cn('min-w-0', fieldAnatomyMessageRegionRowTrackClasses),
-  {
-    variants: {
-      size: {
-        xs: 'has-[*]:pt-1.5',
-        sm: 'has-[*]:pt-1.5',
-        md: 'has-[*]:pt-1.5',
-        lg: 'has-[*]:pt-1.5',
-      },
-    },
-    defaultVariants: {
-      size: 'md',
-    },
-  },
-)
-
-/**
- * Message-region shell without control→message padding — parent
- * {@link fieldAnatomyStackVariants} or anatomy-row rhythm owns vertical spacing
- * (optional disclosure summaries, hoisted guidance stacks).
- */
-export const fieldMessageRegionRhythmClasses = cn(
-  'min-w-0',
-  fieldAnatomyMessageRegionRowTrackClasses,
+  cn('ui-field__message min-w-0', fieldAnatomyMessageRegionRowTrackClasses),
 )
 
 /** Control region — no intrinsic spacing; band sizing lives on the control band. */

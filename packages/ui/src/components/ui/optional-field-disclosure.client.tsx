@@ -165,12 +165,8 @@ function DisclosureAnatomy({
           {control}
         </FieldRowParticipationProvider>
       </FieldControlRegion>
-      <FieldMessageRegion size={size} spacing="rhythm">
-        {message ? (
-          <div className={cn('min-w-0 max-w-full', fieldAnatomyStackVariants({ size }))}>
-            {message}
-          </div>
-        ) : null}
+      <FieldMessageRegion size={size}>
+        {message ? <div className="min-w-0 max-w-full">{message}</div> : null}
       </FieldMessageRegion>
     </div>
   )
@@ -403,12 +399,8 @@ function OpenDisclosureMessageRegion({
   })
   if (!messageTrack) return null
   return (
-    <FieldMessageRegion size={presentationSize} spacing="rhythm">
-      <div
-        className={cn('min-w-0 max-w-full', fieldAnatomyStackVariants({ size: presentationSize }))}
-      >
-        {messageTrack}
-      </div>
+    <FieldMessageRegion size={presentationSize}>
+      <div className="min-w-0 max-w-full">{messageTrack}</div>
     </FieldMessageRegion>
   )
 }

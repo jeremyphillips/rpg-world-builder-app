@@ -722,6 +722,7 @@ export {
   fieldInlineToggleRowClasses,
   fieldLabelContentClusterClasses,
   fieldLabelHintStackClasses,
+  fieldHeadingRegionVariants,
   fieldLabelRegionVariants,
   fieldLabelVariants,
   fieldMessageRegionVariants,

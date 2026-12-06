@@ -205,11 +205,9 @@ describe('field anatomy header→body spacing', () => {
     expect(distances.sronlyHintBand).toBeCloseTo(6, 0)
   })
 
-  it('keeps stack and label-region tokens on fieldAnatomyHeaderBodyGapClasses', () => {
+  it('keeps stack and legend-body tokens on fieldAnatomyHeaderBodyGapClasses', () => {
     expect(fieldAnatomyHeaderBodyGapClasses.md.stack).toBe('ui-field-anatomy--md')
     expect(fieldAnatomyHeaderBodyGapClasses.sm.stack).toBe('ui-field-anatomy--sm')
-    expect(fieldAnatomyHeaderBodyGapClasses.md.labelRegionBottom).toBe('ui-field-label-region--md')
-    expect(fieldAnatomyHeaderBodyGapClasses.sm.labelRegionBottom).toBe('ui-field-label-region--sm')
     expect(fieldAnatomyHeaderBodyGapClasses.md.bodyMarginTop).toBe('ui-field-legend-body-gap--md')
     expect(fieldAnatomyHeaderBodyGapClasses.sm.bodyMarginTop).toBe('ui-field-legend-body-gap--sm')
   })

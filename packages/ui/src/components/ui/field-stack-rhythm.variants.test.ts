@@ -39,20 +39,17 @@ describe('fieldAnatomyStackVariants', () => {
     expect(fieldLabelHintStackClasses).toContain('gap-0.5')
   })
 
-  it('keeps three-region padding on the same size map via label-region modifiers', () => {
-    expect(fieldLabelRegionVariants({ size: 'sm' })).toContain('ui-field-label-region--sm')
-    expect(fieldLabelRegionVariants({ size: 'md' })).toContain('ui-field-label-region--md')
-    expect(fieldLabelRegionVariants({ size: 'md' })).toContain('ui-field-label-region')
-    expect(fieldMessageRegionVariants({ size: 'sm' })).toContain('has-[*]:pt-1.5')
-    expect(fieldMessageRegionVariants({ size: 'md' })).toContain('has-[*]:pt-1.5')
+  it('keeps three-region shells on the shared BEM classes', () => {
+    expect(fieldLabelRegionVariants()).toContain('ui-field__heading')
+    expect(fieldMessageRegionVariants()).toContain('ui-field__message')
+    expect(fieldMessageRegionVariants()).not.toContain('pt-')
   })
 
-  it('derives stack, align, and label-region classes from fieldAnatomyHeaderBodyGapClasses', () => {
+  it('derives stack and align classes from fieldAnatomyHeaderBodyGapClasses', () => {
     for (const size of ['xs', 'sm', 'md', 'lg'] as const) {
-      const { stack, labelRegionBottom } = fieldAnatomyHeaderBodyGapClasses[size]
+      const { stack } = fieldAnatomyHeaderBodyGapClasses[size]
       expect(fieldAnatomyStackVariants({ size })).toContain(stack)
       expect(fieldAnatomyAlignVariants({ size })).toContain(stack)
-      expect(fieldLabelRegionVariants({ size })).toContain(labelRegionBottom)
       expect(resolveFieldAnatomyHeaderBodyStackClassName(size)).toBe(
         fieldAnatomyStackVariants({ size }),
       )
