@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import {
+  MECHANICS_MADGE_GRAPH_TEST_TIMEOUT_MS,
   assertResolvedContractsAliasParity,
   auditProductionContractsImports,
   collectConsumerMechanicsGraphViolations,
@@ -22,12 +23,16 @@ describe('resolved mechanics consumer boundary (catalog)', () => {
     expect(auditProductionContractsImports(catalogRoot, 'src')).toEqual([])
   })
 
-  it('keeps catalog grant inventory entrypoints free of private transitive owners', async () => {
-    const violations = await collectConsumerMechanicsGraphViolations(catalogRoot, [
-      ...CATALOG_MECHANICS_SEEDS,
-    ])
-    expect(violations).toEqual([])
-  })
+  it(
+    'keeps catalog grant inventory entrypoints free of private transitive owners',
+    async () => {
+      const violations = await collectConsumerMechanicsGraphViolations(catalogRoot, [
+        ...CATALOG_MECHANICS_SEEDS,
+      ])
+      expect(violations).toEqual([])
+    },
+    MECHANICS_MADGE_GRAPH_TEST_TIMEOUT_MS,
+  )
 
   it('resolves catalog mechanics imports through the TypeScript program', () => {
     expect(

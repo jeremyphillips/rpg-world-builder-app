@@ -31,6 +31,7 @@ export {
 export {
   CONTRACTS_CONTENT_MECHANICS_SEEDS,
   CONTRACTS_RUNTIME_MECHANICS_SEEDS,
+  MECHANICS_MADGE_GRAPH_TEST_TIMEOUT_MS,
   collectConsumerMechanicsGraphViolations,
   collectContractsMechanicsGraphViolations,
   collectTransitiveDependenciesFromSeeds,

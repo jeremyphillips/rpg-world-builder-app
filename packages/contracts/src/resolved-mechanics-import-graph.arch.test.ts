@@ -7,13 +7,20 @@ import {
   findPrivateMechanicsPathViolations,
   findTransitiveGraphPrivateViolations,
 } from './test/mechanics-boundary-inventory'
-import { collectContractsMechanicsGraphViolations } from './test/mechanics-import-graph.harness'
+import {
+  MECHANICS_MADGE_GRAPH_TEST_TIMEOUT_MS,
+  collectContractsMechanicsGraphViolations,
+} from './test/mechanics-import-graph.harness'
 
 describe('resolved mechanics import graph (contracts)', () => {
-  it('rejects indirect content-to-runtime ownership edges in the resolved import graph', async () => {
-    const violations = await collectContractsMechanicsGraphViolations()
-    expect(violations).toEqual([])
-  })
+  it(
+    'rejects indirect content-to-runtime ownership edges in the resolved import graph',
+    async () => {
+      const violations = await collectContractsMechanicsGraphViolations()
+      expect(violations).toEqual([])
+    },
+    MECHANICS_MADGE_GRAPH_TEST_TIMEOUT_MS,
+  )
 
   it('flags packaged deep-import markers in consumer relay fixtures', () => {
     expect(

@@ -7,6 +7,9 @@ import { consumerContractsImportOffenders } from './mechanics-consumer-import-au
 import { findTransitiveGraphPrivateViolations } from './mechanics-boundary-inventory'
 import { contractsPackageRoot } from './mechanics-package-export-boundary.lib'
 
+/** Shared Vitest timeout for madge-backed mechanics import graph arch tests. */
+export const MECHANICS_MADGE_GRAPH_TEST_TIMEOUT_MS = 30_000
+
 export {
   findPrivateMechanicsPathViolations,
   findTransitiveGraphPrivateViolations,
