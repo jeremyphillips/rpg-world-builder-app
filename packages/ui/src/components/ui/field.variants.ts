@@ -28,8 +28,7 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `fieldChipWrapGapClasses` — chip pill row gap only (no vertical pad) inside `ChipsField`
  * - structural section hints use `ui-field-description` modifiers
  * - `fieldGroupLegendHeaderStackClasses` — vertical gap between a group legend and its hint
- * - `fieldGroupLegendHeaderMarginVariants` — legacy legend bottom margin (editable-grid — not FieldGroup body spacing)
- * - `fieldGroupBodyGapVariants` / `resolveFieldGroupBodyGap` — legend→body spacing scale for FieldGroup (applied on the body relationship)
+ * - `resolveFieldGroupBodyRelationshipClassName` — structural legend→body margin from `--form-heading-gap`
  * - `fieldArrayItemVariants` — chrome around one repeatable array item
  * - `fieldInlineSentenceClasses` — prose + compact control sentence rows
  * - `fieldInlineControlRowClasses` — inline label + control rows
@@ -522,71 +521,19 @@ export const fieldGroupLegendVariants = cva('ui-field-legend', {
   },
 })
 
-/**
- * Legacy bottom margin on a legend header block — not the FieldGroup legend→body API.
- * {@link StandardFieldGroupBody} applies {@link resolveFieldGroupBodyGap} on the body side.
- */
-export const fieldGroupLegendHeaderMarginVariants = cva('', {
-  variants: {
-    size: {
-      section: '',
-      subsection: '',
-    },
-    rhythm: {
-      comfortable: '',
-      compact: '',
-    },
-  },
-  compoundVariants: [
-    { size: 'section', rhythm: 'comfortable', class: 'mb-5' },
-    { size: 'subsection', rhythm: 'comfortable', class: 'mb-4' },
-    { size: 'section', rhythm: 'compact', class: 'mb-3' },
-    { size: 'subsection', rhythm: 'compact', class: 'mb-3' },
-  ],
-  defaultVariants: {
-    size: 'section',
-    rhythm: 'comfortable',
-  },
-})
+const fieldGroupBodyRelationshipBaseClass = 'ui-field-group-body-relationship'
 
-/** Top margin between a FieldGroup legend and its body — composer applies when a body is visible. */
-export const fieldGroupBodyGapVariants = cva('', {
-  variants: {
-    size: {
-      section: '',
-      subsection: '',
-    },
-    rhythm: {
-      comfortable: '',
-      compact: '',
-    },
-  },
-  compoundVariants: [
-    { size: 'section', rhythm: 'comfortable', class: 'mt-5' },
-    { size: 'subsection', rhythm: 'comfortable', class: 'mt-4' },
-    { size: 'section', rhythm: 'compact', class: 'mt-3' },
-    { size: 'subsection', rhythm: 'compact', class: 'mt-3' },
-  ],
-  defaultVariants: {
-    size: 'section',
-    rhythm: 'comfortable',
-  },
-})
-
-/** Structural legend→body spacing for section/subsection FieldGroups only. */
-export function resolveFieldGroupBodyGap(options: {
-  size: FieldGroupLegendSize
-  rhythm: FieldRhythm
-}): string {
-  return fieldGroupBodyGapVariants({
-    size: options.size,
-    rhythm: options.rhythm,
-  })
+/** Structural legend→body margin — density-only via `--form-heading-gap` (12px / 16px). */
+export function resolveFieldGroupBodyRelationshipClassName(rhythm: FieldRhythm): string {
+  return cn(
+    fieldGroupBodyRelationshipBaseClass,
+    rhythm === 'compact' ? 'ui-form-heading-gap--compact' : 'ui-form-heading-gap--comfortable',
+  )
 }
 
 export type FieldGroupLegendVariantProps = VariantProps<typeof fieldGroupLegendVariants>
 
-/** Typography + header margin for `<legend>` on groups and subgroups. */
+/** Typography for `<legend>` on groups and subgroups — body spacing is on the body wrapper. */
 export function resolveFieldGroupLegendClassName(
   options: FieldGroupLegendVariantProps & {
     rhythm?: FieldRhythm
@@ -594,19 +541,5 @@ export function resolveFieldGroupLegendClassName(
 ): string {
   const size = options.size ?? 'section'
   const rhythm = options.rhythm ?? 'comfortable'
-  return cn(
-    fieldGroupLegendVariants({ size, scale: options.scale, rhythm }),
-    fieldGroupLegendHeaderMarginVariants({ size, rhythm }),
-  )
-}
-
-/** Stack + bottom margin for a legend/hint header block nested inside `<legend>`. */
-export function resolveFieldGroupLegendHeaderStackClassName(
-  size: NonNullable<FieldGroupLegendVariantProps['size']> = 'section',
-  rhythm: FieldRhythm = 'comfortable',
-): string {
-  return cn(
-    fieldGroupLegendHeaderStackVariants({ rhythm }),
-    fieldGroupLegendHeaderMarginVariants({ size, rhythm }),
-  )
+  return fieldGroupLegendVariants({ size, scale: options.scale, rhythm })
 }

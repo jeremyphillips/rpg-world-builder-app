@@ -49,4 +49,29 @@
   .ui-field-legend-body-gap--lg {
     --field-region-gap: calc(var(--spacing) * 1.5);
   }
+
+  .ui-form-heading-gap--compact {
+    --form-heading-gap: calc(var(--spacing) * 3);
+  }
+
+  .ui-form-heading-gap--comfortable {
+    --form-heading-gap: calc(var(--spacing) * 4);
+  }
+
+  /* Gallery probes — alternate heading-gap candidates (not production defaults). */
+  .ui-form-heading-gap--peer-compact {
+    --form-heading-gap: calc(var(--spacing) * 4);
+  }
+
+  .ui-form-heading-gap--peer-comfortable {
+    --form-heading-gap: calc(var(--spacing) * 6);
+  }
+
+  .ui-field-group-body-relationship {
+    margin-top: var(--form-heading-gap);
+  }
+
+  .ui-field-group__heading {
+    display: contents;
+  }
 }

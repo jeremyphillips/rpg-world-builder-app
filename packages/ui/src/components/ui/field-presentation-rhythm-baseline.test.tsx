@@ -29,7 +29,7 @@ import {
   fieldMessageRegionVariants,
   fieldSettingsRowClasses,
   fieldStackRhythmVariants,
-  resolveFieldGroupBodyGap,
+  resolveFieldGroupBodyRelationshipClassName,
   resolveFieldGroupLegendClassName,
 } from './field.variants'
 
@@ -49,9 +49,8 @@ const E4_SUPPORTING_FONT_PX = { sm: 13, md: 15, lg: 16 } as const
 const E4_LABEL_MIN_HEIGHT_PX = { sm: 16, md: 22, lg: 22, inlineSwitch: 20 } as const
 const E4_STACK_RHYTHM_GAP_PX = { compact: 16, comfortable: 24 } as const
 const E4_INLINE_TOGGLE_ROW_GAP_PX = 8
-const E4_FIELD_GROUP_SECTION_BODY_MARGIN_TOP_PX = 20
-/** Legend `mb-5` plus body `mt-5` (section tier, comfortable rhythm). */
-const E4_FIELD_GROUP_SECTION_LEGEND_BODY_DISTANCE_PX = 40
+const E4_FIELD_GROUP_SECTION_BODY_MARGIN_TOP_PX = 16
+const E4_FIELD_GROUP_SECTION_LEGEND_BODY_DISTANCE_PX = 16
 
 const TOLERANCE_PX = 1
 
@@ -67,7 +66,7 @@ const headingRegionMd = fieldLabelRegionVariants()
 const messageRegionMd = fieldMessageRegionVariants()
 const stackRhythmCompact = fieldStackRhythmVariants({ rhythm: 'compact' })
 const stackRhythmComfortable = fieldStackRhythmVariants({ rhythm: 'comfortable' })
-const fieldGroupSectionBody = resolveFieldGroupBodyGap({ size: 'section', rhythm: 'comfortable' })
+const fieldGroupSectionBody = resolveFieldGroupBodyRelationshipClassName('comfortable')
 const fieldGroupSectionLegend = resolveFieldGroupLegendClassName({ size: 'section' })
 
 type TailwindNode = {
@@ -199,8 +198,10 @@ describe('field presentation rhythm baseline (E4)', () => {
       ...messageRegionMd.split(/\s+/),
       ...stackRhythmCompact.split(/\s+/),
       ...stackRhythmComfortable.split(/\s+/),
-      fieldGroupSectionBody,
+      ...fieldGroupSectionBody.split(/\s+/),
       ...fieldGroupSectionLegend.split(/\s+/),
+      'ui-field-group__heading',
+      'gap-2',
       fieldLabelHintStackClasses,
       fieldInlineToggleRowClasses,
       'flex',
@@ -451,13 +452,15 @@ describe('field presentation rhythm baseline (E4)', () => {
     near(inlineToggle.switchBand, 20)
   })
 
-  it('records grouped fieldset legend → body margin (section tier)', async () => {
+  it('records grouped fieldset cluster → body margin (section tier)', async () => {
     const page = await browser.newPage()
     await page.setContent(
       `<!doctype html><body>
       <fieldset class="border-0 p-0 m-0 min-w-0">
-        <legend class="w-full min-w-0 ${fieldGroupSectionLegend}">
-          <span data-field-presentation-size="md" class="${labelCopy}">Character basics</span>
+        <legend class="w-full min-w-0">
+          <div data-field-heading-cluster class="ui-field-group__heading flex flex-col gap-2 min-w-0">
+            <span class="${fieldGroupSectionLegend}">Character basics</span>
+          </div>
         </legend>
         <div id="section-body" class="${fieldGroupSectionBody} flex flex-col gap-6">
           <motion-div>field</motion-div>
@@ -468,17 +471,17 @@ describe('field presentation rhythm baseline (E4)', () => {
     await page.addStyleTag({ content: css })
 
     const group = await page.evaluate(() => {
-      const legend = document.querySelector('legend span')!
+      const cluster = document.querySelector('[data-field-heading-cluster]')!
       const body = document.getElementById('section-body')!
       const marginTop = parseFloat(getComputedStyle(body).marginTop)
-      const legendBodyDistance =
-        body.getBoundingClientRect().top - legend.getBoundingClientRect().bottom
-      return { marginTop, legendBodyDistance }
+      const clusterBodyDistance =
+        body.getBoundingClientRect().top - cluster.getBoundingClientRect().bottom
+      return { marginTop, clusterBodyDistance }
     })
     await page.close()
 
     near(group.marginTop, E4_FIELD_GROUP_SECTION_BODY_MARGIN_TOP_PX)
-    near(group.legendBodyDistance, E4_FIELD_GROUP_SECTION_LEGEND_BODY_DISTANCE_PX)
+    near(group.clusterBodyDistance, E4_FIELD_GROUP_SECTION_LEGEND_BODY_DISTANCE_PX)
   })
 
   it('keeps compact stack gap when a sibling field uses presentation size lg', async () => {
