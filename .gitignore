@@ -62,3 +62,5 @@ temp-assets/
 CHEATSHEET.md
 
 dbs/
+
+.worktrees/
