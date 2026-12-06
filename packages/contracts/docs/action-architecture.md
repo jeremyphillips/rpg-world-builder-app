@@ -1,5 +1,12 @@
 # Action architecture
 
+**Normative policy** for monster action placement, preset acquisition, save
+attachments, and mechanical identity. Catalog counts and SRD inventory notes live
+in [creature-trait-inventory.md](./creature-trait-inventory.md) and
+[srd-action-inventory.md](./srd-action-inventory.md) — those files do not override
+rules here. Cross-cutting export and dependency discipline →
+[structure.md](./structure.md) and [../../docs/architecture-ssot.md](../../docs/architecture-ssot.md).
+
 Authoring and display only. There is no encounter resolver, turn order, or live
 attack roll. Shared math is limited to modifiers, save DC, dice averages, and
 stat-block sentences.
@@ -32,12 +39,16 @@ error when a known kind is absent from that tuple. Intrinsic kind schemas are
 shared; reaction `trigger` overlays and separate reaction versus legendary
 `action-reference` shapes are tuple members, not filters.
 
-| Section           | Kinds                                                                                                      |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| Actions           | `weapon`, `natural-weapon`, `attack`, `save`, `spell`, `special`, `multiattack`, `shape-shift`, `teleport` |
-| Bonus Actions     | `attack`, `save`, `spell`, `special`, `leap`, `teleport`, `take-actions`, `shape-shift`                    |
-| Reactions         | `spell`, `special`, `action-reference`, `parry`                                                            |
-| Legendary Actions | `action-reference`, `spell`, `special`, `save`                                                             |
+| Section           | Kinds                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| Actions           | `weapon`, `natural-weapon`, `attack`, `save`, `spell`, `custom`, `multiattack`, `shape-shift`, `teleport` |
+| Bonus Actions     | `attack`, `save`, `spell`, `custom`, `leap`, `teleport`, `take-actions`, `shape-shift`                    |
+| Reactions         | `spell`, `custom`, `action-reference`, `parry`                                                            |
+| Legendary Actions | `action-reference`, `spell`, `custom`, `save`                                                             |
+
+Persisted rows use `kind: 'custom'` for author-written special abilities. Dashboard
+copy may still say “Special Ability”; that label is presentation only, not a
+stored discriminator.
 
 `multiattack` is valid only in Actions. `leap` and `take-actions` remain Bonus
 Actions-only. `teleport` is eligible in both Actions and Bonus Actions; adding

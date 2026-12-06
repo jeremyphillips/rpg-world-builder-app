@@ -10,6 +10,16 @@ Cross-cutting directory principles →
 Test placement →
 [verification-artifacts.md](../../../docs/verification-artifacts.md).
 
+### Domain policy map (actions, traits, grants)
+
+| Topic                                           | Authoritative doc                                                                                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Action kinds, sections, presets, save rows      | [action-architecture.md](./action-architecture.md)                                                                                         |
+| Trait templates, preset inventory, acquisition  | [creature-trait-inventory.md](./creature-trait-inventory.md) (inventory) + action/trait architecture docs (policy)                         |
+| Envelope, save host dispositions, spell adapter | [effect-resolution/README.md](./effect-resolution/README.md)                                                                               |
+| Runtime sources, cohort, builder reducers       | [runtime-resolution-boundaries.md](./runtime-resolution-boundaries.md), [character-builder-resolvers.md](./character-builder-resolvers.md) |
+| Export surface and dependency edges             | This file, [architecture-ssot.md](../../../docs/architecture-ssot.md), `src/export-surface.test.ts`                                        |
+
 **Dev Bench** (`dev-bench/`) is isolated for the local workbench product — import
 `@rpg/contracts/dev-bench` explicitly. **Name generator** (`name-generator/`) is
 isolated experimental naming contracts — import `@rpg/contracts/name-generator`

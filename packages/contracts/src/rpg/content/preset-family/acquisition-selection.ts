@@ -1,3 +1,4 @@
+import { cloneParsedDraftConfig } from './clone-parsed-draft-config'
 import type { ParsedDraftConfig } from './preset-family-types'
 
 export type AcquisitionDraftTarget =
@@ -21,7 +22,7 @@ export class AcquisitionSelection {
   constructor(readonly payload: AcquisitionSelectionPayload) {}
 
   createDraft(rowId: string): Record<string, unknown> {
-    const draftConfig = structuredClone(this.payload.draftConfig)
+    const draftConfig = cloneParsedDraftConfig(this.payload.draftConfig)
     const base: Record<string, unknown> = { id: rowId }
     if (this.payload.familyId) base.familyId = this.payload.familyId
     if (this.payload.recognizedPresetId) {

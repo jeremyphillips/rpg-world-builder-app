@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 
 import { AcquisitionSelection } from './acquisition-selection'
+import { cloneParsedDraftConfig } from './clone-parsed-draft-config'
 import {
   parseDraftConfigForRegistration,
   parsePublishConfigForRegistration,
@@ -141,7 +142,7 @@ function freezeConfig<T>(value: T): T {
 // Registration owns its parsed config. A schema may return defaults or passthrough
 // values that still reference the caller's input.
 function immutableConfig<T extends ParsedDraftConfig>(value: T): T {
-  return freezeConfig(structuredClone(value))
+  return freezeConfig(cloneParsedDraftConfig(value))
 }
 
 function optionalRegistrationDescription(value: string | undefined): string | undefined {

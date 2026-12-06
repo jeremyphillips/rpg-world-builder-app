@@ -1,7 +1,10 @@
 # Effect resolution docs
 
 Normative documentation for the reusable effect-resolution framework and its
-content-type adapters.
+content-type adapters. Action placement and preset provenance →
+[action-architecture.md](../action-architecture.md). Trait template inventory (non-normative counts) →
+[creature-trait-inventory.md](../creature-trait-inventory.md). Runtime layering →
+[runtime-resolution-boundaries.md](../runtime-resolution-boundaries.md).
 
 | Doc                                                            | Audience                                                |
 | -------------------------------------------------------------- | ------------------------------------------------------- |

@@ -3,6 +3,7 @@ import {
   defineSenseTemplate,
   monsterTraitSchema,
   resolvedDisplayNameName,
+  type FacingResolution,
 } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
@@ -193,35 +194,47 @@ const monsterFacingHost: Pick<
   movement: [{ mode: 'walk', feet: 30 }],
 }
 
+function asMonsterTraitFormRow(row: unknown): MonsterFormValues['traits'][number] {
+  return row as MonsterFormValues['traits'][number]
+}
+
 function resolveMonsterTraitNormalizedFacing(
-  row: Record<string, unknown>,
+  row: unknown,
   host: typeof monsterFacingHost,
 ): FacingResolution {
-  if (row.kind === 'save') {
+  const candidate = row as { kind?: string }
+  if (candidate.kind === 'save') {
     const trait = monsterTraitSchema.parse(row)
-    if (trait.kind === 'save') {
-      return resolveTraitPersistedFacing(trait, monsterTraitFacingHost({ monster: host }))
+    if ((trait as { kind?: string }).kind === 'save') {
+      return resolveTraitPersistedFacing(
+        trait as Parameters<typeof resolveTraitPersistedFacing>[0],
+        monsterTraitFacingHost({ monster: host }),
+      )
     }
   }
-  return resolveMonsterTraitDraftFacing({ row, monster: host })
+  return resolveMonsterTraitDraftFacing({
+    row: asMonsterTraitFormRow(row),
+    monster: host,
+  })
 }
 
 function expectMonsterTraitDraftPersistedFacingParity(
-  row: Record<string, unknown>,
+  row: unknown,
   host: typeof monsterFacingHost = monsterFacingHost,
 ) {
+  const traitRow = asMonsterTraitFormRow(row)
   const values = monsterFormTestValues({
     name: host.name,
-    traits: [row] as MonsterFormValues['traits'],
+    traits: [traitRow],
   })
   const saved = normalizeMonsterFormValues(values, { intent: 'publish', mode: 'create' })
   const draft = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
   expect(draft.traits).toEqual(saved.traits)
-  const preview = resolveMonsterTraitDraftFacing({ row, monster: host })
-  const persisted = resolveMonsterTraitNormalizedFacing(
-    saved.traits[0] as Record<string, unknown>,
-    host,
-  )
+  const preview = resolveMonsterTraitDraftFacing({ row: traitRow, monster: host })
+  const savedTraits = saved.traits as MonsterFormValues['traits'] | undefined
+  const persistedRow = savedTraits?.[0]
+  if (!persistedRow) throw new Error('Expected a normalized trait row')
+  const persisted = resolveMonsterTraitNormalizedFacing(persistedRow, host)
   expect(preview).toEqual(persisted)
 }
 
@@ -321,15 +334,16 @@ describe('trait save support disposition facing parity', () => {
     ['fear aura', fearAuraTraitRow],
     ['stench', stenchTraitRow],
   ] as const)('keeps %s draft serialization aligned with persisted facing', (_label, row) => {
-    expectMonsterTraitDraftPersistedFacingParity(row)
+    expectMonsterTraitDraftPersistedFacingParity(row as MonsterFormValues['traits'][number])
   })
 })
 
 describe('locked-sentence monster trait draft lifecycle', () => {
   it('matches fear aura preview to persisted facing after draft and publish normalization', () => {
-    expectMonsterTraitDraftPersistedFacingParity(fearAuraTraitRow)
+    const fearAura = fearAuraTraitRow as MonsterFormValues['traits'][number]
+    expectMonsterTraitDraftPersistedFacingParity(fearAura)
     const preview = resolveMonsterTraitDraftFacing({
-      row: fearAuraTraitRow,
+      row: fearAura,
       monster: monsterFacingHost,
     })
     expect(preview.status).toBe('ready')
@@ -339,9 +353,10 @@ describe('locked-sentence monster trait draft lifecycle', () => {
   })
 
   it('matches stench preview to persisted facing after draft and publish normalization', () => {
-    expectMonsterTraitDraftPersistedFacingParity(stenchTraitRow)
+    const stench = stenchTraitRow as MonsterFormValues['traits'][number]
+    expectMonsterTraitDraftPersistedFacingParity(stench)
     const preview = resolveMonsterTraitDraftFacing({
-      row: stenchTraitRow,
+      row: stench,
       monster: { ...monsterFacingHost, name: 'Hezrou' },
     })
     expect(preview.status).toBe('ready')
@@ -351,7 +366,10 @@ describe('locked-sentence monster trait draft lifecycle', () => {
   })
 
   it('keeps stench preview aligned when success immunity is toggled on', () => {
-    const row = { ...stenchTraitRow, successImmunity: true }
+    const row = {
+      ...stenchTraitRow,
+      successImmunity: true,
+    } as MonsterFormValues['traits'][number]
     expectMonsterTraitDraftPersistedFacingParity(row, { ...monsterFacingHost, name: 'Hezrou' })
     const preview = resolveMonsterTraitDraftFacing({
       row,
@@ -372,11 +390,14 @@ describe('locked-sentence monster trait draft lifecycle', () => {
     const draft = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
     expect(draft.traits).toEqual(saved.traits)
     const host = { ...monsterFacingHost, name: 'Hezrou' }
-    const persisted = resolveMonsterTraitNormalizedFacing(
-      saved.traits[0] as Record<string, unknown>,
-      host,
-    )
-    expect(resolveMonsterTraitDraftFacing({ row: withoutMethod, monster: host })).toEqual(persisted)
+    const savedTraits = saved.traits as MonsterFormValues['traits'] | undefined
+    const persisted = resolveMonsterTraitNormalizedFacing(savedTraits?.[0], host)
+    expect(
+      resolveMonsterTraitDraftFacing({
+        row: asMonsterTraitFormRow(withoutMethod),
+        monster: host,
+      }),
+    ).toEqual(persisted)
     expect(persisted.status).toBe('ready')
   })
 })

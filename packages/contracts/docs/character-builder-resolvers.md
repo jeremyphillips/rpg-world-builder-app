@@ -4,6 +4,14 @@ Canonical catalog of resolver and assembly modules for the character builder eng
 The public import surface is `character-builder/index.ts` (re-exported via `@rpg/contracts`);
 this document tracks the full internal layout, status, and promotion path.
 
+Grant and sourced-contribution policy (active occurrence cohort, eligibility, application
+dispositions) is owned by
+[runtime-resolution-boundaries.md](runtime-resolution-boundaries.md) plus assembly modules
+under `runtime/character-builder/assembly/`. **Known product gaps (not bugs in this catalog):**
+selected subclass spell grants and similar paths are not folded into every generic collector;
+callers must use the active cohort APIs documented in runtime boundaries rather than traversing
+raw `grantGroups` on content rows.
+
 **Layer boundaries and naming:** [runtime-resolution-boundaries.md](runtime-resolution-boundaries.md)
 
 ## Catalog consumption ownership

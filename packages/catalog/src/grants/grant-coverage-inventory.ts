@@ -99,10 +99,12 @@ function collectGrantChoiceShapes(grants: ContentGrant[], shapes: Set<string>): 
   }
 }
 
+type GrantInventoryCarrier = Parameters<typeof resolveGrantGroupsFromContent>[0] & { id: string }
+
 function walkGrantGroupsAtLevel1(
   acc: InventoryAccumulator,
   path: string,
-  content: Parameters<typeof resolveGrantGroupsFromContent>[0],
+  content: GrantInventoryCarrier,
   parentLevel: number,
   parentUnlock: { level: number } | undefined,
 ): void {
@@ -115,14 +117,19 @@ function walkGrantGroupsAtLevel1(
       ? 'classFeature'
       : 'speciesTrait'
   const ownerId = path.split('/')[0] ?? path
+  const trait = {
+    kind: content.kind,
+    id: content.id,
+    grantGroups: content.grantGroups,
+  }
   const grants = expandGrantOccurrences(
     [
       {
-        trait: content,
+        trait,
         source: path,
         host,
         ownerId,
-        assignmentId: content.id ?? path,
+        assignmentId: content.id,
         parentLevel,
         unlockAxis: host === 'classFeature' ? 'owning-class' : 'character',
       },
@@ -135,7 +142,7 @@ function walkGrantGroupsAtLevel1(
 function accumulateGrantContent(
   acc: InventoryAccumulator,
   path: string,
-  content: Parameters<typeof resolveGrantGroupsFromContent>[0],
+  content: GrantInventoryCarrier,
   parentLevel: number,
   parentUnlock: { level: number } | undefined,
 ): void {
