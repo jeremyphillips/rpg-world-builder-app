@@ -12,6 +12,15 @@ function outcomeFormFieldModules(): string[] {
     .map((name) => join(FORM_ROOT, name))
 }
 
+const forbiddenSpellEnvelopeOps =
+  /\.(shape|extend|safeExtend|pick|omit|partial)\(\s*(effectResolutionSchema|savingThrowResolutionSchema|spellResolutionSchema)/
+
+function resolutionFormModules(): string[] {
+  return readdirSync(FORM_ROOT)
+    .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
+    .map((name) => join(FORM_ROOT, name))
+}
+
 describe('resolution form graph boundary guard', () => {
   it('keeps label maps free of field modules and components', () => {
     const source = readFileSync(LABEL_MAPS, 'utf8')
@@ -28,5 +37,16 @@ describe('resolution form graph boundary guard', () => {
         `${relativePath} must not import resolution components at module scope`,
       ).not.toMatch(/from ['"].*\/components\//)
     }
+  })
+
+  it('keeps spell envelope extension inside contracts spell adapters', () => {
+    const violations: string[] = []
+    for (const path of [...resolutionFormModules(), ...outcomeFormFieldModules()]) {
+      const source = readFileSync(path, 'utf8')
+      if (forbiddenSpellEnvelopeOps.test(source)) {
+        violations.push(relative(FORM_ROOT, path))
+      }
+    }
+    expect(violations).toEqual([])
   })
 })
