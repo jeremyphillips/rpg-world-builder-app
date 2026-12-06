@@ -225,7 +225,12 @@ describe('structured preview guidance', () => {
     )
 
     expect(screen.getByText(/^Spell reference unavailable$/i)).toBeInTheDocument()
-    expect(screen.getByText(/has Spell reference unavailable always prepared/i)).toBeInTheDocument()
+    const spellCatalogNoun = 'Spell'
+    expect(
+      screen.getByText(
+        new RegExp(`has ${spellCatalogNoun} reference unavailable always prepared`, 'i'),
+      ),
+    ).toBeInTheDocument()
     expect(screen.getByText(/Common.*Elvish/i)).toBeInTheDocument()
     expect(screen.getByText('Authored heritage notes.')).toBeInTheDocument()
   })

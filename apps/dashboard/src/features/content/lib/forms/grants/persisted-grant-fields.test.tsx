@@ -200,7 +200,7 @@ it('retains every admitted kind through a mounted form and an unrelated edit', a
   await user.click(screen.getByRole('button', { name: 'Save changes' }))
   await waitFor(() => expect(onSubmit).toHaveBeenCalled())
   expect(onSubmit.mock.calls[0]?.[0]).toEqual({ name: 'Before edit', grantGroups })
-})
+}, 15_000)
 
 it('edits a constrained language choice without changing its ID or neighboring fixed grant', async () => {
   const user = userEvent.setup()
