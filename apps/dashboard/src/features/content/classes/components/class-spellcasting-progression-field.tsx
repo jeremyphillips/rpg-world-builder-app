@@ -5,7 +5,7 @@ import type { ClassSpellcastingProgression, ClassSpellSelection } from '@rpg/con
 
 import { TableBuilderModal } from '@/features/content/components/table-builder'
 import type { TableBuilderFormValues } from '@/features/content/lib/table-builder'
-import { FeatureTableRow } from '@/lib/content-table-surface'
+import { FeatureTableRow } from './features/feature-table-row'
 
 import {
   campaignRulesFromCtx,

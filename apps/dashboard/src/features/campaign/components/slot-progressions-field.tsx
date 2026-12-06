@@ -16,7 +16,7 @@ import type { SlotProgression } from '@rpg/contracts'
 
 import { TableBuilderModal } from '@/lib/table-builder/ui'
 import type { TableBuilderFormValues } from '@/lib/table-builder/domain'
-import { DetailOverflowMenu, FeatureTableRow } from '@/lib/content-table-surface'
+import { DetailOverflowMenu, FeatureTableRow } from '@/features/content'
 
 import {
   applySlotProgressionDraft,

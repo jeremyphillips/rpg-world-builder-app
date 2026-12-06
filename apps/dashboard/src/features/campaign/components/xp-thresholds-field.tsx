@@ -3,7 +3,7 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { DEFAULT_SYSTEM_RULESET_ID, resolveXpThresholdsSummary } from '@rpg/contracts'
 import { InlineMetadata, SemanticText, Text } from '@rpg/ui'
 
-import { FeatureTableRow } from '@/lib/content-table-surface'
+import { FeatureTableRow } from '@/features/content'
 import { TableBuilderModal } from '@/lib/table-builder/ui'
 import type { TableBuilderFormValues } from '@/lib/table-builder/domain'
 
