@@ -14,7 +14,14 @@ import {
   resolveFieldChromeProps,
 } from '../../../components/ui/field-chrome.variants'
 import { resolveFormDensity } from '../../form-density'
-import type { SlotConfig } from '../../field-config'
+import type { SlotConfig, SlotRenderContext } from '../../field-config'
+import {
+  isContentSlotConfig,
+  isControlSlotConfig,
+  isEffectSlotConfig,
+  isGroupSlotConfig,
+  isLegacySlotConfig,
+} from '../../field-config/slot-config.lib'
 import {
   useVisibilityValues,
   FieldSeparatorWrapper,
@@ -22,21 +29,38 @@ import {
 import { buildSlotSectionChildContext } from '../../containers/form-section-child-context.lib'
 import { SlotIssueContext } from '../../context/slot-issue.context'
 import { buildSlotFieldBody, wrapSlotFieldBody } from './slot-field-renderer.lib'
+import { ControlSlotFieldRenderer } from './control-slot-field-renderer.client'
+import { GroupSlotFieldRenderer } from './group-slot-field-renderer.client'
+import {
+  ContentSlotFieldRenderer,
+  EffectSlotFieldRenderer,
+} from './content-effect-slot-field-renderer.client'
 
 export interface SlotFieldRendererProps {
   config: SlotConfig
+  idPrefix: string
   namePrefix?: string
   path?: string
+  depth: number
 }
 
-/** Renders custom form UI supplied by the field config inside `FormProvider`. */
-export function SlotFieldRenderer({ config, namePrefix, path }: SlotFieldRendererProps) {
+function renderLegacySlotField({
+  config,
+  namePrefix,
+  path,
+  idPrefix,
+}: {
+  config: SlotConfig
+  namePrefix?: string
+  path: string
+  idPrefix: string
+}) {
   const sectionContext = useFormSectionContext()
   const inAnatomyRow = useFieldRowParticipation()
-  const { density } = sectionContext
-  const { rhythm, size } = resolveFormDensity(density)
+  const { rhythm, size } = resolveFormDensity(sectionContext.density)
   const { chrome: resolvedChrome } = resolveFieldChromeProps(config, sectionContext)
-  const content = config.render({ namePrefix, path: path ?? namePrefix ?? config.name })
+  const slotCtx: SlotRenderContext = { idPrefix, namePrefix, path }
+  const content = (config as import('../../field-config').LegacySlotConfig).render(slotCtx)
 
   if (inAnatomyRow) {
     if (content == null) return null
@@ -64,10 +88,73 @@ export function SlotFieldRenderer({ config, namePrefix, path }: SlotFieldRendere
   )
 }
 
+/** Renders custom form UI supplied by the field config inside `FormProvider`. */
+export function SlotFieldRenderer({
+  config,
+  idPrefix,
+  namePrefix,
+  path,
+  depth,
+}: SlotFieldRendererProps) {
+  const slotPath = path ?? namePrefix ?? config.name
+
+  if (isControlSlotConfig(config)) {
+    return (
+      <ControlSlotFieldRenderer
+        config={config}
+        idPrefix={idPrefix}
+        namePrefix={namePrefix}
+        path={slotPath}
+      />
+    )
+  }
+
+  if (isGroupSlotConfig(config)) {
+    return (
+      <GroupSlotFieldRenderer
+        config={config}
+        idPrefix={idPrefix}
+        namePrefix={namePrefix}
+        path={slotPath}
+        depth={depth}
+      />
+    )
+  }
+
+  if (isContentSlotConfig(config)) {
+    return (
+      <ContentSlotFieldRenderer
+        config={config}
+        idPrefix={idPrefix}
+        namePrefix={namePrefix}
+        path={slotPath}
+      />
+    )
+  }
+
+  if (isEffectSlotConfig(config)) {
+    return (
+      <EffectSlotFieldRenderer
+        config={config}
+        idPrefix={idPrefix}
+        namePrefix={namePrefix}
+        path={slotPath}
+      />
+    )
+  }
+
+  if (isLegacySlotConfig(config)) {
+    return renderLegacySlotField({ config, namePrefix, path: slotPath, idPrefix })
+  }
+
+  return null
+}
+
 interface SlotFormItemSectionProps {
   item: SlotConfig
   parentContext: FormSectionContextValue
   depth: number
+  idPrefix: string
   namePrefix?: string
 }
 
@@ -75,6 +162,7 @@ function SlotFormItemSectionInner({
   item,
   parentContext,
   depth,
+  idPrefix,
   namePrefix,
 }: SlotFormItemSectionProps) {
   const slotChildContext = React.useMemo(
@@ -90,7 +178,13 @@ function SlotFormItemSectionInner({
   return (
     <SlotIssueContext.Provider value={slotIssueContext}>
       <FormSectionContext.Provider value={slotChildContext}>
-        <SlotFieldRenderer config={item} namePrefix={namePrefix} path={slotPath} />
+        <SlotFieldRenderer
+          config={item}
+          idPrefix={idPrefix}
+          namePrefix={namePrefix}
+          path={slotPath}
+          depth={depth}
+        />
       </FormSectionContext.Provider>
     </SlotIssueContext.Provider>
   )
@@ -107,6 +201,7 @@ export function SlotFormItemSection({
   item,
   parentContext,
   depth,
+  idPrefix,
   namePrefix,
 }: SlotFormItemSectionProps) {
   if (item.visibility) {
@@ -115,6 +210,7 @@ export function SlotFormItemSection({
         item={item}
         parentContext={parentContext}
         depth={depth}
+        idPrefix={idPrefix}
         namePrefix={namePrefix}
       />
     )
@@ -125,6 +221,7 @@ export function SlotFormItemSection({
       item={item}
       parentContext={parentContext}
       depth={depth}
+      idPrefix={idPrefix}
       namePrefix={namePrefix}
     />
   )

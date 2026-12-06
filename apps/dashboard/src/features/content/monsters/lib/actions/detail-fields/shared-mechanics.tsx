@@ -26,7 +26,6 @@ import {
   applyAttackRangeClusterWidths,
   attackRangeJoinedPairFields,
 } from '../../../../lib/forms/fields/weapon-attack-range-form-fields'
-import { MonsterAttackRangeClusterSlot } from '../../../components/form/actions/attack/attack-range-cluster.slot'
 import {
   MONSTER_ADDITIONAL_CONDITION_HINT,
   MONSTER_ADDITIONAL_CONDITION_LABEL,
@@ -216,7 +215,7 @@ type MonsterAttackDistanceFormScope = {
 
 function monsterAttackDistanceFields(
   modeField: 'mode' | 'modes',
-  formScope: MonsterAttackDistanceFormScope,
+  _formScope: MonsterAttackDistanceFormScope,
 ): FormItem {
   const reach = monsterAttackReachField(modeField)
   const rangeFields = monsterAttackRangeJoinedPairs(modeField)
@@ -237,16 +236,11 @@ function monsterAttackDistanceFields(
           },
           {
             kind: 'slot',
+            composition: 'group',
             name: 'attackRangeCluster',
             boundNames: rangeClusterFields.flatMap(resolveFieldConfigBoundNames),
             width: '2/3',
-            render: () => (
-              <MonsterAttackRangeClusterSlot
-                idPrefix={formScope.idPrefix}
-                namePrefix={formScope.namePrefix}
-                fields={rangeClusterFields}
-              />
-            ),
+            items: rangeClusterFields,
           },
         ],
       },

@@ -50,7 +50,7 @@ function TextFieldTrailingActionError({
   )
 }
 
-function TextFieldTrailingActionControl({
+export function TextFieldTrailingActionControl({
   id,
   size = 'md',
   inputInvalid,

@@ -414,6 +414,7 @@ function progressionGroup(): FormItem {
               },
               {
                 kind: 'slot',
+                composition: 'effect',
                 name: '_extendedProgressionEffects',
                 render: () => createElement(ExtendedProgressionEffects),
               },

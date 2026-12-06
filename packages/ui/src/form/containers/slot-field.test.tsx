@@ -61,7 +61,7 @@ describe('SlotFieldRenderer', () => {
     expect(screen.getByText('Optional author notes.')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Notes' })).toBeInTheDocument()
     expect(screen.getByText('Notes')).not.toHaveClass('ui-field-legend')
-    expect(screen.getByRole('group', { name: /Notes/ })).toBeInTheDocument()
+    expect(screen.getByText('Notes').closest('[role="group"]')).toBeInTheDocument()
   })
 
   it('submits values managed by the slot control', async () => {

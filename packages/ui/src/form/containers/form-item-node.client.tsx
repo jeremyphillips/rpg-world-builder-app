@@ -107,6 +107,7 @@ function renderSlotNode(
       item={item}
       parentContext={parentContext}
       depth={shared.depth}
+      idPrefix={shared.idPrefix}
       namePrefix={shared.namePrefix}
     />
   )

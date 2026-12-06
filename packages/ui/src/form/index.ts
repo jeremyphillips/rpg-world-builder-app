@@ -47,6 +47,10 @@ export {
 } from './form-density'
 export { resolveFieldControlSize } from './resolve-field-control-size.lib'
 export {
+  useFieldControlProps,
+  type FieldControlA11yProps,
+} from './hooks/use-field-control-props.client'
+export {
   ArrayItemPresentationContext,
   resolveErrorPlacement,
   useFieldErrorPresentation,
@@ -277,6 +281,13 @@ export {
   type ArrayAddActionLayout,
   type ArrayItemVariant,
   type SlotConfig,
+  type SlotComposition,
+  type SlotRenderContext,
+  type LegacySlotConfig,
+  type ControlSlotConfig,
+  type GroupSlotConfig,
+  type ContentSlotConfig,
+  type EffectSlotConfig,
   type DisplayConfig,
   type FormDisplayBlock,
   type FormDisplayFeatureTableRowBlock,

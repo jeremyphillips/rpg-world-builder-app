@@ -489,6 +489,7 @@ export {
   type FieldAnatomyRegionProps,
 } from './components/ui/field-anatomy-regions'
 export { TextField, type TextFieldProps } from './components/ui/text-field'
+export { TextFieldTrailingActionControl } from './components/ui/text-field-trailing-action.client'
 export {
   SearchBar,
   type SearchBarAppearance,

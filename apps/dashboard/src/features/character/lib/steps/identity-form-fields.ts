@@ -127,8 +127,13 @@ export function buildIdentityStepFormFields({
           fields: [
             {
               kind: 'slot',
+              composition: 'control',
               name: '_identityNameField',
+              boundNames: ['name'],
+              heading: { label: 'Character name' },
+              required: true,
               chrome: { variant: 'none' },
+              width: 'full',
               render: renderNameField,
             },
           ],

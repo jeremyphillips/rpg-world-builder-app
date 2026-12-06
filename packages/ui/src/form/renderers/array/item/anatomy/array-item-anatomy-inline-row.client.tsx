@@ -62,6 +62,7 @@ function ArrayItemAnatomyInlineField({
         item={field}
         parentContext={parentContext}
         depth={depth}
+        idPrefix={idPrefix}
         namePrefix={namePrefix}
       />
     )

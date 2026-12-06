@@ -40,6 +40,7 @@ export function monsterArmorClassFields(ctx: ContentFormCtx): FormItem[] {
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
           name: 'armorClass.preview',
           render: () => <MonsterArmorClassPreview ctx={ctx} />,
         },
