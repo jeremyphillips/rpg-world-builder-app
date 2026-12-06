@@ -123,6 +123,11 @@ export type {
 export { contentDetailNavItemId } from './lib/detail/page/content-detail-nav-anchor-id'
 export { detailCollectionRecordSeparatorVariants } from './lib/detail/collection/detail-collection-chrome.variants'
 export { DetailOverflowMenu, type DetailOverflowAction } from './lib/detail/detail-overflow-menu'
+export {
+  FeatureTableRow,
+  type FeatureTableRowModel,
+  type FeatureTableRowProps,
+} from './classes/components/features/feature-table-row'
 export { DetailEntityRowActions } from './lib/detail/row/entity/detail-entity-row-actions'
 export { buildLocationConnectedPartyCharactersById } from './locations/lib/connected-parties/location-connected-party-character-options.lib'
 export type { CharacterPickerOption } from './locations/lib/connected-parties/location-connected-party-character-options.lib'

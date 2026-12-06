@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import type { ClassGainProgression } from '@rpg/contracts'
 
-import { FeatureTableRow } from '@/lib/content-table-surface'
+import { FeatureTableRow } from './features/feature-table-row'
 
 import {
   campaignRulesFromCtx,
