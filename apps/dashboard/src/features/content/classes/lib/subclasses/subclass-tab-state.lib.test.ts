@@ -4,7 +4,7 @@ import type { SubclassFeatureRowForm } from '../class-feature-form-fields'
 import { resolveDefaultFeatureLevel, resolveSubclassTabGate } from './subclass-tab-state.lib'
 
 function subclassChoiceFeature(level = 3): SubclassFeatureRowForm {
-  return { name: 'Subclass', level, grants: [] }
+  return { name: 'Subclass', level, grantGroups: [] }
 }
 
 describe('resolveSubclassTabGate', () => {

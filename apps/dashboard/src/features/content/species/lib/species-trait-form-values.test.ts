@@ -20,7 +20,7 @@ describe('createTraitRowDefaultValues', () => {
       overrideDisplay: false,
       name: '',
       description: '',
-      grants: [],
+      grantGroups: [],
     })
   })
 })
@@ -52,9 +52,11 @@ describe('trait form row hydration', () => {
       id: 'darkvision',
       grantGroups: [{ grants: [{ id: 'sense-2', kind: 'sense', type: 'darkvision', range: 60 }] }],
     })
-    const senseRow = row.grants.find((grant) => grant.grantType === 'senses')
+    const senseRow = row.grantGroups
+      .flatMap((group) => group.grants)
+      .find((grant) => grant.kind === 'sense')
     expect(senseRow).toBeDefined()
-    senseRow!.senseRange = 120
+    senseRow!.range = 120
 
     const saved = traitsFromFormValues([row])
     expect(saved[0]?.kind).toBe('grant')
@@ -105,8 +107,22 @@ describe('save trait form round-trip', () => {
     })
     expect(persisted.kind).toBe('save')
 
-    const saved = traitsFromFormValues([{ ...persisted, id: 'heat' }])
+    const row = { ...persisted, id: 'heat' }
+    const saved = traitsFromFormValues([row])
     expect(saved[0]).toMatchObject({ kind: 'save', name: 'Heat Pulse' })
+
+    const resolution = savingThrowResolutionSchema.parse(row.resolution)
+    const unlinkedId = resolutionEffectIdSchema.parse('unlinked')
+    const [effect] = resolution.effects ?? []
+    const edited = {
+      ...row,
+      resolution: {
+        ...resolution,
+        effects: [...(resolution.effects ?? []), { ...effect, id: unlinkedId }],
+        outcomes: [...(resolution.outcomes ?? [])].reverse(),
+      },
+    } as typeof row
+    expect(traitsFromFormValues([edited])).toEqual(saved)
 
     const publishCheck = createSpeciesInputSchema.safeParse({
       slug: 'test-folk',
@@ -130,7 +146,7 @@ describe('traitRowNameForIdAssignment', () => {
         kind: 'custom',
         name: '',
         description: '',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       },
@@ -138,7 +154,7 @@ describe('traitRowNameForIdAssignment', () => {
         kind: 'custom',
         name: '',
         description: '',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       },
@@ -160,7 +176,7 @@ describe('traitRowNameForIdAssignment', () => {
         kind: 'custom',
         name: '',
         description: '',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       },
@@ -168,7 +184,7 @@ describe('traitRowNameForIdAssignment', () => {
         kind: 'custom',
         name: '',
         description: '',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       },

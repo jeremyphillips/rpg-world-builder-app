@@ -9,6 +9,7 @@ import {
   type CharacterLanguageAssemblyContext,
 } from '../assemble-language-proficiencies'
 import { resolveLanguageChoiceSets } from '../../resolvers/ruleset/resolve-language-choice-sets'
+import { indexCharacterBuildCatalog } from '../../context'
 import { builderTestCatalog, builderTestContext } from '../../__tests__/fixtures/test-fixtures'
 
 const languageContext: CharacterLanguageAssemblyContext = {
@@ -167,6 +168,8 @@ describe('assembleLanguageProficiencyEntries', () => {
     )
     const draft = createEmptyCharacterBuilderDraft()
 
+    const catalogIndex = indexCharacterBuildCatalog(builderTestCatalog)
+
     expect(
       assembleLanguageProficiencyEntries(
         draft,
@@ -174,6 +177,8 @@ describe('assembleLanguageProficiencyEntries', () => {
         builderTestCatalog.languages,
         choiceSets,
         druidClass,
+        undefined,
+        catalogIndex,
       ),
     ).toEqual([
       {
@@ -193,6 +198,7 @@ describe('assembleLanguageProficiencyEntries', () => {
             kind: 'classFeature',
             sourceId: 'srd-cc-5.2.1:druid',
             grantId: 'druidic',
+            grantRowId: 'languages-2',
           },
         ],
       },

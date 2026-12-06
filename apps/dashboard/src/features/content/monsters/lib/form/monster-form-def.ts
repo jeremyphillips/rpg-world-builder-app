@@ -17,7 +17,6 @@ import { buildMonsterPreviewIdentity, buildMonsterPreviewSections } from './mons
 import { buildMonsterActionRequirementValueSyncs } from '../actions/requirements/monster-action-resolution-requirement-form-sync'
 import { buildMonsterSaveDcSourceValueSyncs } from '../actions/save/monster-save-dc-source-form-sync'
 import { buildMonsterSaveSelectionModeValueSyncs } from '../actions/save/monster-save-selection-mode-form-sync'
-import { buildMonsterTraitRequirementValueSyncs } from '../traits/monster-trait-requirement-form-sync'
 import { buildMultiattackReplacementValueSyncs } from '../actions/multiattack/monster-multiattack-replacement-form-sync'
 import { buildMultiattackUseRepetitionValueSyncs } from '../actions/multiattack/monster-multiattack-use-repetition-form-sync'
 import { buildMonsterHitPointsFormValueSyncs } from '../statistics/monster-hit-points-form.lib'
@@ -69,7 +68,6 @@ function buildMonsterFormValueSyncs(): FormValueSync[] {
     ...buildMonsterActionRequirementValueSyncs(),
     ...buildMonsterSaveSelectionModeValueSyncs(),
     ...buildMonsterSaveDcSourceValueSyncs(),
-    ...buildMonsterTraitRequirementValueSyncs(),
     ...buildMultiattackReplacementValueSyncs(),
     ...buildMultiattackUseRepetitionValueSyncs(),
     ...buildMonsterLairFormValueSyncs(),

@@ -1,7 +1,7 @@
 import {
   type SpeciesBodyTrait,
   getCreatureTraitTemplate,
-  resolveGrantGroupsFromContent,
+  normalizeSaveResolutionDraft,
 } from '@rpg/contracts'
 import { buildItemDefaultValues, type FormItem } from '@rpg/ui/form'
 
@@ -10,10 +10,6 @@ import {
   mapBodyRowAvailableFromForm,
   mapBodyRowAvailableToForm,
 } from '../../lib/campaign-access/body-row-availability-form.lib'
-import {
-  grantGroupsToFormRows,
-  formRowsToGrantGroups,
-} from '../../lib/forms/grants/grant-form-values'
 import {
   createHeritageOptionCampaignAccessDefaults,
   type TraitRowForm,
@@ -26,7 +22,7 @@ export function createTraitRowDefaultValues(): TraitRowForm {
     overrideDisplay: false,
     name: '',
     description: '',
-    grants: [],
+    grantGroups: [],
     available: true,
   }
 }
@@ -60,7 +56,7 @@ export function traitToFormRow(trait: SpeciesBodyTrait): TraitRowForm {
       overrideDisplay: hasOverrides,
       nameOverride: trait.nameOverride,
       details: trait.details,
-      grants: grantGroupsToFormRows(trait.grantGroups),
+      grantGroups: trait.grantGroups,
       available,
     }
   }
@@ -69,13 +65,16 @@ export function traitToFormRow(trait: SpeciesBodyTrait): TraitRowForm {
       id: trait.id,
       kind: 'template',
       templateId: trait.templateId,
+      familyId: trait.familyId,
+      recognizedPresetId: trait.recognizedPresetId,
+      nameOverride: trait.nameOverride,
       config:
         trait.config && typeof trait.config === 'object'
           ? (trait.config as TraitRowForm['config'])
           : undefined,
       overrideDisplay: false,
       details: trait.details,
-      grants: [],
+      grantGroups: [],
       available,
     }
   }
@@ -90,18 +89,17 @@ export function traitToFormRow(trait: SpeciesBodyTrait): TraitRowForm {
           : undefined,
       details: trait.details,
       overrideDisplay: false,
-      grants: [],
+      grantGroups: [],
       available,
     }
   }
-  const grants = grantGroupsToFormRows(resolveGrantGroupsFromContent(trait))
   return {
     id: trait.id,
     kind: 'custom',
     overrideDisplay: false,
     name: trait.name,
     description: trait.description,
-    grants,
+    grantGroups: trait.grantGroups ?? [],
     available,
   }
 }
@@ -119,7 +117,7 @@ function grantTraitFromFormRow(
   return {
     kind: 'grant',
     id: row.id,
-    grantGroups: formRowsToGrantGroups(row.grants),
+    grantGroups: row.grantGroups,
     nameOverride: row.nameOverride || undefined,
     details: row.details || undefined,
     ...unavailableFlag(available),
@@ -138,6 +136,7 @@ function templateTraitFromFormRow(
     kind: 'template',
     id: row.id,
     templateId,
+    ...(row.nameOverride ? { nameOverride: row.nameOverride } : {}),
     ...(row.familyId ? { familyId: row.familyId } : {}),
     ...(row.recognizedPresetId ? { recognizedPresetId: row.recognizedPresetId } : {}),
     ...(parsedConfig?.success ? { config: parsedConfig.data } : {}),
@@ -150,7 +149,7 @@ function customTraitFromFormRow(
   row: TraitRowForm & { id: string },
   available: boolean | undefined,
 ): SpeciesBodyTrait {
-  const grantGroups = formRowsToGrantGroups(row.grants)
+  const grantGroups = row.grantGroups
   return {
     kind: 'custom',
     id: row.id,
@@ -161,17 +160,42 @@ function customTraitFromFormRow(
   }
 }
 
+/**
+ * The mounted Save composer registers empty controls in nested objects and array
+ * placeholders. Omit those empty values without completing or clearing authored
+ * targeting, method, or effect data.
+ */
+function omitBlankSaveControls(value: unknown): unknown {
+  if (value === undefined || value === '' || value === null) return undefined
+  if (Array.isArray(value)) {
+    const entries = value.map(omitBlankSaveControls).filter((entry) => entry !== undefined)
+    return entries.length ? entries : undefined
+  }
+  if (typeof value !== 'object') return value
+  const entries = Object.entries(value)
+    .map(([key, entry]) => [key, omitBlankSaveControls(entry)] as const)
+    .filter(([, entry]) => entry !== undefined)
+  return entries.length ? Object.fromEntries(entries) : undefined
+}
+
 function saveTraitFromFormRow(
   row: TraitRowForm & { id: string },
   available: boolean | undefined,
 ): SpeciesBodyTrait {
+  const resolution = omitBlankSaveControls(
+    row.resolution
+      ? normalizeSaveResolutionDraft(
+          row.resolution,
+          { namespace: 'creature-trait', definitionId: 'save' },
+          { completeGeometry: true, normalizeMethod: true, normalizeOutcomes: true },
+        )
+      : undefined,
+  )
   return {
     kind: 'save',
     id: row.id,
     name: row.name!,
-    ...(row.resolution && typeof row.resolution === 'object'
-      ? { resolution: row.resolution as never }
-      : {}),
+    ...(resolution === undefined ? {} : { resolution }),
     details: row.details || undefined,
     ...unavailableFlag(available),
   } as unknown as SpeciesBodyTrait

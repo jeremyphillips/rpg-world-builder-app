@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import '../../../../content/mechanical-definition-registrations'
 import type { Equipment } from '../../../../content/equipment'
 import { monsterActionAuthoring } from '../../../../content/monster/action/authoring/action-authoring'
 import {
@@ -97,6 +96,17 @@ describe('resolveMonsterActionIdentity', () => {
     })
     expect(custom.customName).toBe('Rusty Shiv')
     expect(custom.defaultName).toBe('Longsword')
+  })
+
+  it('retains the structured identity of the primary Spellcasting profile', () => {
+    expect(
+      resolveMonsterActionIdentity({ action: { kind: 'spell', profile: 'primary' } }),
+    ).toMatchObject({
+      authority: 'derived',
+      sourceState: 'resolved',
+      identity: { name: 'Spellcasting' },
+      displayName: 'Spellcasting',
+    })
   })
 
   it('requires an authored name only when the action has no deriving source', () => {

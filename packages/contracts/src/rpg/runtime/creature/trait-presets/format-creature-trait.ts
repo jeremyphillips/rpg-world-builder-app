@@ -2,7 +2,7 @@ import {
   type CreatureTraitPresetId,
   getCreatureTraitPresetSentence,
   isConfigurableCreatureTraitPreset,
-} from '../../../content/creature/trait-presets/trait-presets'
+} from '../../../content/monster/traits/presets/trait-presets'
 import {
   formatConfigurableCreatureTrait,
   type CreatureTraitFormatRow,

@@ -93,7 +93,7 @@ describe('monsterTraitDetailFields', () => {
       name: 'Fell Glare',
       resolution: { method: { kind: 'saving-throw', ability: 'wis' } },
     })
-    expect(names).toContain('name')
+    expect(names).not.toContain('name')
     expect(names).toContain('resolution.method.ability')
     expect(names).toContain('details')
   })

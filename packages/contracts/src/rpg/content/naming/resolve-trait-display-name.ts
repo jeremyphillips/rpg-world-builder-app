@@ -1,5 +1,5 @@
 import type { ResolvedDisplayName } from '../../primitives/identity/resolved-display-name'
-import type { ContentTrait } from '../lib/grants/grants'
+import type { ContentTrait } from '../creature/traits/assignment/schema'
 import { resolveGrantTraitDisplayName } from '../lib/grants/resolve-grant-display-name'
 import {
   resolveAuthoredDisplayName,

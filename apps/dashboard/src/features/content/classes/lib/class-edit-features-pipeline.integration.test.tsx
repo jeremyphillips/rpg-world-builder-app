@@ -57,8 +57,8 @@ function ProducerInteractiveIssueProbe() {
   return <output data-testid="interactive-issue-count">{count}</output>
 }
 
-function systemFighterEntity(): CharacterClass {
-  const catalog = getClassBySlug(RULESET_ID, 'fighter')
+function systemClassEntity(slug: 'fighter' | 'rogue'): CharacterClass {
+  const catalog = getClassBySlug(RULESET_ID, slug)
   expect(catalog).toBeDefined()
   return makeCharacterClass({
     ...catalog!,
@@ -68,8 +68,11 @@ function systemFighterEntity(): CharacterClass {
   })
 }
 
-function loadClassEdit(overrides?: Partial<ClassFormValues>) {
-  const entity = systemFighterEntity()
+function loadClassEdit(
+  overrides?: Partial<ClassFormValues>,
+  slug: 'fighter' | 'rogue' = 'fighter',
+) {
+  const entity = systemClassEntity(slug)
   const optionsCtx = makeContentFormCtx({
     rulesetId: RULESET_ID,
     spellCatalogStatus: 'ready',
@@ -120,9 +123,12 @@ function loadClassEdit(overrides?: Partial<ClassFormValues>) {
   }
 }
 
-function renderClassFeaturesPipeline(overrides?: Partial<ClassFormValues>) {
-  const loaded = loadClassEdit(overrides)
-  const persist = vi.fn()
+function renderClassFeaturesPipeline(
+  overrides?: Partial<ClassFormValues>,
+  slug: 'fighter' | 'rogue' = 'fighter',
+) {
+  const loaded = loadClassEdit(overrides, slug)
+  const persist = vi.fn(async (_payload: unknown) => undefined)
 
   function Harness() {
     const { onSubmit, formError, ProducerBoundary } = useContentFormSubmit<ClassFormValues>({
@@ -136,9 +142,10 @@ function renderClassFeaturesPipeline(overrides?: Partial<ClassFormValues>) {
         resolveViewForPath: (path) => (path.startsWith('features') ? 'features' : undefined),
         activateView: () => undefined,
       },
-      prepareWrite: () => {
-        throw new Error('prepareWrite must not run when commit validation blocks save')
-      },
+      prepareWrite: (values) => ({
+        payload: classFormDef.toInput(values, { entity: loaded.entity }),
+        provenance: {},
+      }),
       persist,
     })
 
@@ -168,6 +175,26 @@ function renderClassFeaturesPipeline(overrides?: Partial<ClassFormValues>) {
 }
 
 describe('class edit features validation pipeline', () => {
+  it('submits both seeded Rogue language grants through the mounted feature editor', async () => {
+    const user = userEvent.setup()
+    const { entity, persist } = renderClassFeaturesPipeline(undefined, 'rogue')
+    const cant = entity.features.find((row) => row.name === "Thieves' Cant")
+    if (cant?.kind !== 'custom') throw new Error('Expected the seeded Rogue feature')
+    const sections = within(screen.getByRole('group', { name: TABBED_FORM_SECTIONS_ARIA_LABEL }))
+    await user.click(sections.getByRole('button', { name: /^Features/i }))
+    const features = within(screen.getByRole('navigation', { name: 'Features' }))
+    await user.click(features.getByRole('button', { name: /Thieves' Cant/i }))
+    expect(screen.getByText('Grant groups')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(persist).toHaveBeenCalled())
+    const written = persist.mock.calls[0]?.[0] as
+      | ReturnType<typeof classFormDef.toInput>
+      | undefined
+    const feature = written?.features?.find((row) => row.id === cant.id)
+    expect(feature).toMatchObject({ grantGroups: cant.grantGroups })
+  })
+
   it('blocks persist and surfaces embedded feature issues through the adopted commit path', async () => {
     const user = userEvent.setup()
     const { persist } = renderClassFeaturesPipeline({
@@ -176,7 +203,7 @@ describe('class edit features validation pipeline', () => {
           kind: 'custom',
           name: '',
           level: 1,
-          grants: [],
+          grantGroups: [],
           available: true,
           tables: [],
         },

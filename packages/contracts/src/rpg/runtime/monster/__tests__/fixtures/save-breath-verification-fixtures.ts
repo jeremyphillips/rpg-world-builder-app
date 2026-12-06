@@ -1,14 +1,12 @@
 import { appendMonsterActionSupplementalText } from '../../action/monster-action-supplemental-prose'
 import { formatMonsterSaveAction } from '../../presentation/format-monster-save-action'
 import { monsterActionSchema } from '../../../../content/monster/action/index'
-import { resolveActionDisplayName } from '../../../../content/naming/resolve-action-display-name'
+import { resolveActionDisplayName } from '../../action/resolve-action-display-name'
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
 import { getPresetFamily } from '../../../../content/preset-family/mechanical-definition-registry'
 
 import type { BreathPresetId } from '../../../../content/monster/action/presets/save-breath-initialization'
 import { BREATH_PRESET_IDS } from '../../../../content/monster/action/presets/save-breath-initialization'
-
-import '../../../../content/mechanical-definition-registrations'
 
 const BREATH_FACING_SCORES = {
   str: 10,

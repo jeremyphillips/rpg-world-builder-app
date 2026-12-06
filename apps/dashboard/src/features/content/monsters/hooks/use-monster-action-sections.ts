@@ -2,6 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import {
   actionsReferencingAction,
   mergeLegendaryActionsBlock,
+  monsterActionDraftSchema,
+  monsterBonusActionDraftSchema,
+  monsterLegendaryActionDraftSchema,
+  monsterReactionDraftSchema,
+  monsterSectionAllowsPreset,
   planMonsterActionRemoval,
   resolveMonsterActionIdentity,
 } from '@rpg/contracts'
@@ -14,7 +19,6 @@ import { useMasterDetailArray } from '../../lib/master-detail/field-array/use-ma
 import {
   createEquippedWeaponAcquisition,
   createMonsterActionFromAcquisition,
-  createActionDraft,
   createReactionActionDraft,
   createSpellActionDraft,
   type MonsterActionAcquisitionChoice,
@@ -43,7 +47,13 @@ import {
   collectMonsterActionSnapshotMissing,
   lostDefinedKeys,
 } from '../lib/actions/list/monster-action-row-snapshot.lib'
-import type { MonsterLegendaryActionDraft } from '@rpg/contracts'
+import type {
+  MonsterActionDraft,
+  MonsterBonusActionDraft,
+  MonsterLegendaryActionDraft,
+  MonsterReactionDraft,
+} from '@rpg/contracts'
+import type { ZodType } from 'zod'
 
 import type { MonsterFormValues } from '../lib/form/monster-form-values'
 import {
@@ -88,6 +98,24 @@ function legendaryUsesUnset(value: unknown): boolean {
   return value === undefined || value === null || value === ''
 }
 
+type ActionDraftBySection = {
+  actions: MonsterActionDraft
+  bonusActions: MonsterBonusActionDraft
+  reactions: MonsterReactionDraft
+  legendaryActions: MonsterLegendaryActionDraft
+}
+
+export type ActionAcquisitionDraftSchemas = {
+  [Section in MonsterActionSection]: ZodType<ActionDraftBySection[Section]>
+}
+
+const ACQUISITION_DRAFT_SCHEMAS = {
+  actions: monsterActionDraftSchema,
+  bonusActions: monsterBonusActionDraftSchema,
+  reactions: monsterReactionDraftSchema,
+  legendaryActions: monsterLegendaryActionDraftSchema,
+} satisfies ActionAcquisitionDraftSchemas
+
 function acquisitionRowForChoice(
   section: MonsterActionSection,
   choice: Exclude<MonsterActionAcquisitionChoice, { type: 'add-weapon' }>,
@@ -95,12 +123,6 @@ function acquisitionRowForChoice(
 ): MonsterActionDraftRow {
   if (choice.type === 'legendary') return createLegendaryActionDraft(choice.category, getValues())
   if (choice.type === 'reaction') return createReactionActionDraft(choice.category, getValues())
-  if (
-    choice.type === 'create' &&
-    (choice.kind === 'leap' || choice.kind === 'teleport' || choice.kind === 'take-actions')
-  ) {
-    return createActionDraft(choice.kind)
-  }
   if (choice.type === 'create' && choice.kind === 'spell') {
     return createSpellActionDraft(section, getValues(), choice.spellAcquisition)
   }
@@ -287,6 +309,27 @@ export function useMonsterActionSections(
       choice: Exclude<MonsterActionAcquisitionChoice, { type: 'add-weapon' }>,
     ) => {
       const row = acquisitionRowForChoice(section, choice, getValues)
+      const wrongSpecialHost =
+        (choice.type === 'legendary' && section !== 'legendaryActions') ||
+        (choice.type === 'reaction' && section !== 'reactions') ||
+        (choice.type === 'create' &&
+          choice.kind === 'spell' &&
+          choice.spellAcquisition === 'primary' &&
+          section !== 'actions')
+      const wrongPresetHost =
+        (choice.type === 'family' || choice.type === 'preset') &&
+        !monsterSectionAllowsPreset(section, {
+          definitionId: row.kind,
+          familyId: 'familyId' in row ? row.familyId : undefined,
+          recognizedPresetId: 'recognizedPresetId' in row ? row.recognizedPresetId : undefined,
+        })
+      if (
+        wrongSpecialHost ||
+        wrongPresetHost ||
+        !ACQUISITION_DRAFT_SCHEMAS[section].safeParse(row).success
+      ) {
+        throw new Error(`The acquired ${row.kind} action is invalid for ${section}.`)
+      }
       const before =
         section === 'legendaryActions' ? rowsOf(getValues(), 'legendaryActions').length : 0
       if (section === 'legendaryActions') ensureLegendaryBlock(getValues, setValue)

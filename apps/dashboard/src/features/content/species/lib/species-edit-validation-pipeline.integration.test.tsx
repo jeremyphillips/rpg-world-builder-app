@@ -125,9 +125,12 @@ function loadSpeciesEdit(overrides?: Partial<SpeciesFormValues>) {
   }
 }
 
-function renderSpeciesEditPipeline(overrides?: Partial<SpeciesFormValues>) {
+function renderSpeciesEditPipeline(
+  overrides?: Partial<SpeciesFormValues>,
+  intent: 'draft' | 'publish' = 'publish',
+) {
   const loaded = loadSpeciesEdit(overrides)
-  const persist = vi.fn()
+  const persist = vi.fn(async (_payload: unknown) => undefined)
 
   function Harness() {
     const producerBinding = useContentFormSubmitProducerBinding()
@@ -135,7 +138,7 @@ function renderSpeciesEditPipeline(overrides?: Partial<SpeciesFormValues>) {
       def: speciesFormDef,
       ctx: loaded.layoutCtx,
       producerBinding,
-      commitValidationIntent: 'publish',
+      commitValidationIntent: intent,
       fallbackMessage: 'Could not update species.',
       invalidPresentation: {
         resolverFields: loaded.resolverFields,
@@ -143,9 +146,10 @@ function renderSpeciesEditPipeline(overrides?: Partial<SpeciesFormValues>) {
         resolveViewForPath: (path) => (path.startsWith('traits') ? 'traits' : undefined),
         activateView: () => undefined,
       },
-      prepareWrite: () => {
-        throw new Error('prepareWrite must not run when commit validation blocks save')
-      },
+      prepareWrite: (values) => ({
+        payload: speciesFormDef.toInput(values, { entity: loaded.entity }, intent),
+        provenance: {},
+      }),
       persist,
     })
 
@@ -184,6 +188,34 @@ function renderSpeciesEditPipeline(overrides?: Partial<SpeciesFormValues>) {
 }
 
 describe('species edit validation pipeline', () => {
+  it.each([undefined, 'Warning roar'])(
+    'submits and rehydrates an incomplete Save trait with name %j',
+    async (name) => {
+      const user = userEvent.setup()
+      const row = {
+        kind: 'save' as const,
+        id: 'draft-save',
+        available: true,
+        grantGroups: [],
+        overrideDisplay: false,
+        name,
+      }
+      const { entity, persist } = renderSpeciesEditPipeline({ traits: [row] }, 'draft')
+      await user.click(screen.getByRole('button', { name: 'Save changes' }))
+      await waitFor(() => expect(persist).toHaveBeenCalled())
+      const input = persist.mock.calls[0]?.[0] as
+        | ReturnType<typeof speciesFormDef.toInput>
+        | undefined
+      expect(input?.traits).toMatchObject([
+        { kind: 'save', id: expect.any(String), ...(name ? { name } : {}) },
+      ])
+      const reloaded = speciesFormDef.toFormValues({ ...entity, ...input }) as SpeciesFormValues
+      expect(reloaded.traits[0]).toMatchObject({ kind: 'save', name })
+      expect(reloaded.traits[0]?.resolution?.method).toBeUndefined()
+      expect(reloaded.traits[0]?.resolution?.target).toBeUndefined()
+    },
+  )
+
   it('blocks persist and surfaces identity issues through producer session', async () => {
     const user = userEvent.setup()
     const { persist } = renderSpeciesEditPipeline({

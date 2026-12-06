@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import '../../../../mechanical-definition-registrations'
-import { createMonsterDraftInputSchema, createMonsterInputSchema } from '../../../../monster'
+import { createMonsterDraftInputSchema, createMonsterInputSchema } from '../../../../index'
 import {
   BITE_ACTION,
   CONE_AREA,

@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
 
-import '../../../mechanical-definition-registrations'
-import { contentTraitSchema } from '../../../lib/grants/grants'
-import { monsterPresetTraitSchema } from '../../trait-presets/trait-preset-schema'
+import { contentTraitSchema } from '../assignment/schema'
+import { monsterPresetTraitSchema } from '../../../monster/traits/presets/trait-preset-schema'
 import { createMonsterInputSchema } from '../../../monster'
 import { MONSTER_TEST_BODY } from '../../../monster/__tests__/fixtures/test-fixtures'
 import {
   resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,
 } from '../../../naming/resolve-trait-display-name'
-import { resolveActionDisplayName } from '../../../naming/resolve-action-display-name'
+import { resolveActionDisplayName } from '../../../../runtime/monster/action/resolve-action-display-name'
 
 describe('trait and preset identity validation', () => {
   it('rejects unknown template preset identity on publish', () => {

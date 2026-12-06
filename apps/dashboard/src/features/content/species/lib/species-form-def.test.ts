@@ -144,7 +144,7 @@ describe('speciesFormDef create vs update modes', () => {
           kind: 'custom',
           name: 'Darkvision',
           overrideDisplay: false,
-          grants: [],
+          grantGroups: [],
           available: true,
         },
       ],
@@ -192,12 +192,8 @@ describe('speciesFormDef create vs update modes', () => {
         ...createTraitRowDefaultValues(),
         id: 'superior-darkvision',
         kind: 'grant',
-        grants: [
-          {
-            grantType: 'resistances',
-            id: 'resist-1',
-            resistances: ['poison'],
-          },
+        grantGroups: [
+          { grants: [{ kind: 'resistances', id: 'resist-1', damageTypes: ['poison'] }] },
         ],
         overrideDisplay: true,
         nameOverride: 'Poison Resilience',
@@ -235,22 +231,22 @@ describe('speciesFormDef create vs update modes', () => {
         ...createTraitRowDefaultValues(),
         id: 'darkvision-grant',
         kind: 'grant',
-        grants: [
+        grantGroups: [
           {
-            grantType: 'movement',
-            id: 'move-1',
-            movementMode: 'walk',
-            movementOperation: 'increase',
-            movementFeet: 5,
+            grants: [
+              { kind: 'movement', id: 'move-1', mode: 'walk', operation: 'increase', feet: 5 },
+            ],
           },
         ],
         available: true,
       },
     ]
     const movementTrait = formValues.traits[0]!
-    const movementRow = movementTrait.grants.find((grant) => grant.grantType === 'movement')
+    const movementRow = movementTrait.grantGroups
+      .flatMap((group) => group.grants)
+      .find((grant) => grant.kind === 'movement' && grant.operation === 'increase')
     expect(movementRow).toBeDefined()
-    movementRow!.movementFeet = 10
+    movementRow!.feet = 10
 
     const input = speciesFormDef.toInput(formValues, { entity: human })
     const saved = input.traits.find((t) => t.kind === 'grant')
@@ -262,8 +258,10 @@ describe('speciesFormDef create vs update modes', () => {
     }) as SpeciesFormValues
     const reloadedGrant = reloaded.traits.find((t) => t.kind === 'grant')
     expect(reloadedGrant?.kind).toBe('grant')
-    const reloadedMovement = reloadedGrant?.grants.find((grant) => grant.grantType === 'movement')
-    expect(reloadedMovement?.movementFeet).toBe(10)
+    const reloadedMovement = reloadedGrant?.grantGroups
+      .flatMap((group) => group.grants)
+      .find((grant) => grant.kind === 'movement' && grant.operation === 'increase')
+    expect(reloadedMovement?.feet).toBe(10)
   })
 
   it('heritage option create/save/reload stays custom', () => {
@@ -354,7 +352,7 @@ describe('speciesFormDef create vs update modes', () => {
             {
               kind: 'custom',
               overrideDisplay: false,
-              grants: [],
+              grantGroups: [],
               campaignAccess: createHeritageOptionCampaignAccessDefaults(),
             },
           ],
@@ -363,7 +361,7 @@ describe('speciesFormDef create vs update modes', () => {
     ).not.toThrow()
   })
 
-  it('draft form schema: rejects grant-kind heritage options', () => {
+  it('draft form schema: retains incomplete grant-kind heritage options', () => {
     expect(
       speciesDraftFormSchema.safeParse({
         name: 'Custom Species',
@@ -374,10 +372,10 @@ describe('speciesFormDef create vs update modes', () => {
         heritage: {
           name: 'Lineage',
           choose: 1,
-          options: [{ kind: 'grant', overrideDisplay: false, grants: [] }],
+          options: [{ kind: 'grant', overrideDisplay: false, grantGroups: [] }],
         },
       }).success,
-    ).toBe(false)
+    ).toBe(true)
   })
 })
 

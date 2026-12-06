@@ -7,6 +7,9 @@ import {
   monsterActionSectionRows,
   systemDefaultArmorClassRules,
   type MonsterLegendaryAction,
+  buildSpellDisplayContext,
+  resolveActionStatBlockRulesFacing,
+  resolveActionStatBlockRulesFacingList,
 } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
@@ -17,12 +20,6 @@ import {
   buildMonsterDetailViewModel,
   tryDeriveMonsterStatBlock,
 } from '../../read-model/monster-display'
-
-import {
-  buildSpellDisplayContext,
-  resolveActionStatBlockRulesFacing,
-  resolveActionStatBlockRulesFacingList,
-} from '../resolve-action-stat-block-rules-facing'
 
 const TURN_LIMIT_SENTENCE = "can't take this action again until the start of its next turn"
 const SAVE_OPENING = 'Constitution Saving Throw: DC 20'
@@ -324,6 +321,7 @@ describe('mapSaveActionFacing', () => {
     const acquired = monsterActionSchema.parse(
       createMonsterActionFromAcquisition({
         type: 'family',
+        definitionId: 'save',
         familyId: 'breath-weapon',
         generic: false,
         presetId: 'fire-breath',
@@ -359,6 +357,7 @@ describe('mapSaveActionFacing', () => {
     const acquired = monsterActionSchema.parse(
       createMonsterActionFromAcquisition({
         type: 'family',
+        definitionId: 'save',
         familyId: 'breath-weapon',
         generic: false,
         presetId: 'sleep-breath',

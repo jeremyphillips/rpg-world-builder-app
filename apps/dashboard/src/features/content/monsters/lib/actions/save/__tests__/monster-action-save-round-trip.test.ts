@@ -37,6 +37,7 @@ describe('monster save action round trip', () => {
   it('keeps cold breath resolution when only the frost display name changes', () => {
     const created = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'save',
       familyId: 'breath-weapon',
       generic: false,
       presetId: 'cold-breath',
@@ -54,12 +55,14 @@ describe('monster save action round trip', () => {
   it('isolates two acquisitions from the same breath preset after round trip', () => {
     const first = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'save',
       familyId: 'breath-weapon',
       generic: false,
       presetId: 'fire-breath',
     })
     const second = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'save',
       familyId: 'breath-weapon',
       generic: false,
       presetId: 'fire-breath',
@@ -92,6 +95,7 @@ describe('monster save action round trip', () => {
     (presetId) => {
       const created = createMonsterActionFromAcquisition({
         type: 'family',
+        definitionId: 'save',
         familyId: 'breath-weapon',
         generic: false,
         presetId,
@@ -109,6 +113,7 @@ describe('monster save action round trip', () => {
     (presetId) => {
       const created = createMonsterActionFromAcquisition({
         type: 'family',
+        definitionId: 'save',
         familyId: 'breath-weapon',
         generic: false,
         presetId,
@@ -131,6 +136,7 @@ describe('monster save action round trip', () => {
   it('changes only the damage type that was edited', () => {
     const created = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'save',
       familyId: 'breath-weapon',
       generic: false,
       presetId: 'fire-breath',

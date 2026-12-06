@@ -69,17 +69,6 @@ export const MONSTER_TAKE_ACTIONS_RESTRICTION_LABEL = 'Restriction'
 export const MONSTER_TAKE_ACTIONS_RESTRICTION_HINT = 'Leading clause, without a final period.'
 export const MONSTER_TAKE_ACTIONS_RESTRICTION_PLACEHOLDER = 'While in Dim Light or darkness'
 export const MONSTER_ACTION_REFERENCE_ACQUISITION_LABEL = 'Use existing action'
-export const MONSTER_ACTION_REFERENCE_UNNAMED_TITLE = 'Use action'
-export const MONSTER_ACTION_REFERENCE_CHOOSE_SOURCE = 'Choose a source action'
-export const MONSTER_ACTION_REFERENCE_SOURCE_UNAVAILABLE = 'Source action unavailable'
-
-export function formatMonsterActionReferenceUseTitle(names: string): string {
-  return `Use ${names}`
-}
-
-export function formatMonsterActionReferenceUsesSummary(names: string): string {
-  return `Uses ${names}`
-}
 export const MONSTER_REACTION_REFERENCE_HINT =
   'The reaction uses this action. The action stays in Actions.'
 export const MONSTER_REACTION_ADDITIONAL_RULES_LABEL = 'Additional rules'

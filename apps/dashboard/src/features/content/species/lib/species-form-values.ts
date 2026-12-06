@@ -1,13 +1,10 @@
 import {
-  contentTraitSchema,
   createSpeciesDraftInputSchema,
   createSpeciesInputSchema,
-  type ContentTrait,
   type ContentValidationIntent,
   type CreateSpeciesInput,
   type Species,
   type SpeciesCultureConfig,
-  type SpeciesHeritage,
 } from '@rpg/contracts'
 
 import {
@@ -73,32 +70,6 @@ function optionalCulture(
   return culture === undefined ? undefined : { culture }
 }
 
-function parsableTraits(traits: ContentTrait[]): ContentTrait[] {
-  return traits.filter((trait) => contentTraitSchema.safeParse(trait).success)
-}
-
-function heritageForInput(
-  heritage: SpeciesHeritage | undefined,
-  validationIntent: ContentValidationIntent,
-): SpeciesHeritage | undefined {
-  if (!heritage) return undefined
-  if (validationIntent === 'publish') return heritage
-
-  return {
-    ...heritage,
-    options: parsableTraits(heritage.options),
-  }
-}
-
-function traitsForInput(
-  values: SpeciesFormValues,
-  ctx: ContentFormInputCtx<Species> | undefined,
-  validationIntent: ContentValidationIntent,
-): ContentTrait[] {
-  const traits = traitsFromFormValues(values.traits, ctx?.entity?.traits)
-  return validationIntent === 'draft' ? parsableTraits(traits) : traits
-}
-
 function cultureForInput(
   values: SpeciesFormValues,
   ctx: ContentFormInputCtx<Species> | undefined,
@@ -118,10 +89,7 @@ function speciesWirePayload(
 ) {
   const characterCreation = characterCreationFromFormValues(values.characterCreation)
   const culture = cultureForInput(values, ctx)
-  const heritage = heritageForInput(
-    heritageFromFormValues(values.heritage, ctx?.entity?.heritage),
-    validationIntent,
-  )
+  const heritage = heritageFromFormValues(values.heritage, ctx?.entity?.heritage)
 
   const movement =
     validationIntent === 'draft'
@@ -139,7 +107,7 @@ function speciesWirePayload(
     ...(hasFly && values.hover !== undefined ? { hover: values.hover } : {}),
     ...optionalLanguageAffinities(values.languageAffinities),
     ...optionalCulture(culture),
-    traits: traitsForInput(values, ctx, validationIntent),
+    traits: traitsFromFormValues(values.traits, ctx?.entity?.traits),
     ...(heritage ? { heritage } : {}),
     ...(characterCreation ? { characterCreation } : {}),
   }

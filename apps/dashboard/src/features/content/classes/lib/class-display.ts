@@ -20,7 +20,9 @@ import {
   type ProficiencyChoice,
   type ResolvedSpellcastingProgressionConfig,
   resolveClassFeatureName,
+  type AuthoringSpellCatalogStatus,
   type Spell,
+  type GrantRulesProseContext,
 } from '@rpg/contracts'
 
 import { isSubclassChoiceFeatureRow } from './class-subclass-choice-features'
@@ -70,6 +72,8 @@ export type ClassDetailViewModelSource = Pick<
 
 export type ClassDisplayVocabulary = {
   resolveEquipmentLabel: (slug: string) => string
+  resolveSkillName?: GrantRulesProseContext['resolveSkillName']
+  equipmentReferences?: GrantRulesProseContext['equipmentReferences']
 }
 
 export function buildClassEquipmentVocabulary(
@@ -77,6 +81,7 @@ export function buildClassEquipmentVocabulary(
   expectedScope: EquipmentCatalogScope,
 ): ClassDisplayVocabulary {
   return {
+    equipmentReferences: { catalog, scope: expectedScope },
     resolveEquipmentLabel: (slug) =>
       presentEquipmentReferenceDisplayName(
         resolveEquipmentSlugReference(slug, catalog, expectedScope),
@@ -131,6 +136,9 @@ export type BuildClassDetailViewModelOptions = {
   features?: CharacterClass['features']
   spellcastingProgression?: ResolvedSpellcastingProgressionConfig
   characterClass?: CharacterClass
+  equipmentReferences?: GrantRulesProseContext['equipmentReferences']
+  resolveSkillName?: GrantRulesProseContext['resolveSkillName']
+  spellCatalogStatus?: AuthoringSpellCatalogStatus
   spellsById?: ReadonlyMap<string, Spell>
 }
 
@@ -371,6 +379,9 @@ function mapFeatureToDetailItem(
   options?: {
     characterClass?: CharacterClass
     spellcastingProgression?: ResolvedSpellcastingProgressionConfig
+    equipmentReferences?: GrantRulesProseContext['equipmentReferences']
+    resolveSkillName?: GrantRulesProseContext['resolveSkillName']
+    spellCatalogStatus?: AuthoringSpellCatalogStatus
     spellsById?: ReadonlyMap<string, Spell>
   },
 ): ClassFeatureDetailItem {
@@ -405,6 +416,9 @@ function buildFeaturesSection(
       mapFeatureToDetailItem(feature, {
         characterClass: options?.characterClass,
         spellcastingProgression: options?.spellcastingProgression,
+        spellCatalogStatus: options?.spellCatalogStatus,
+        equipmentReferences: options?.equipmentReferences,
+        resolveSkillName: options?.resolveSkillName,
         spellsById: options?.spellsById,
       }),
     ),
@@ -465,6 +479,8 @@ export function buildClassDetailViewModel(
     sections.push(
       buildFeaturesSection(characterClass, visibleFeatures, {
         ...options,
+        equipmentReferences: vocabulary.equipmentReferences,
+        resolveSkillName: vocabulary.resolveSkillName,
         characterClass: characterClassForRules,
       }),
     )

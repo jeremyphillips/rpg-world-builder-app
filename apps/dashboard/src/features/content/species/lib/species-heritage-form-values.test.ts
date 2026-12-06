@@ -5,7 +5,6 @@ import { heritageDraftFormSchema, heritageFormSchema } from './species-heritage-
 import {
   heritageDefaultValues,
   heritageFromFormRow,
-  heritageGrantOptionToCustomFormRow,
   heritageOptionToFormRow,
   heritageToFormRow,
 } from './species-heritage-form-values'
@@ -17,43 +16,24 @@ const grantDarkvision: GrantContentTrait = {
 }
 
 describe('heritage option form contract', () => {
-  it('publish and draft schemas reject grant-kind options', () => {
-    const grantOption = { kind: 'grant', overrideDisplay: false, grants: [] }
-
-    expect(
-      heritageFormSchema.safeParse({
-        name: 'Lineage',
-        choose: 1,
-        options: [grantOption],
-      }).success,
-    ).toBe(false)
-
-    expect(
-      heritageDraftFormSchema.safeParse({
-        name: 'Lineage',
-        choose: 1,
-        options: [grantOption],
-      }).success,
-    ).toBe(false)
+  it('publish and draft schemas preserve legal grant heritage options', () => {
+    const form = { name: 'Lineage', options: [heritageOptionToFormRow(grantDarkvision)] }
+    expect(heritageFormSchema.parse(form).options[0]?.grantGroups).toEqual(
+      grantDarkvision.grantGroups,
+    )
+    expect(heritageDraftFormSchema.parse(form).options[0]?.kind).toBe('grant')
   })
 
   it('publish schema defaults omitted option kind to custom', () => {
     const parsed = heritageFormSchema.parse({
       name: 'Lineage',
       choose: 1,
-      options: [{ name: 'Black (Acid)', grants: [] }],
+      options: [{ name: 'Black (Acid)', grantGroups: [] }],
     })
     expect(parsed.options[0]?.kind).toBe('custom')
   })
 
-  it('converts unexpected grant heritage options into authored custom rows', () => {
-    const row = heritageGrantOptionToCustomFormRow(grantDarkvision)
-    expect(row.kind).toBe('custom')
-    expect(row.name).toBe('Darkvision')
-    expect(row.description).toMatch(/60/)
-  })
-
-  it('hydrates grant heritage options as custom and saves them as custom', () => {
+  it('round-trips grant heritage without changing its discriminator', () => {
     const heritage: SpeciesHeritage = {
       id: 'lineage',
       name: 'Lineage',
@@ -62,12 +42,10 @@ describe('heritage option form contract', () => {
     }
 
     const formRow = heritageToFormRow(heritage)
-    expect(formRow.options[0]?.kind).toBe('custom')
-    expect(formRow.options[0]?.name).toBe('Darkvision')
+    expect(formRow.options[0]?.kind).toBe('grant')
 
     const saved = heritageFromFormRow({ ...formRow, id: 'lineage' }, heritage)
-    expect(saved.options[0]?.kind).toBe('custom')
-    expect(saved.options[0]?.kind === 'custom' && saved.options[0].name).toBe('Darkvision')
+    expect(saved.options[0]).toEqual(grantDarkvision)
   })
 
   it('hydration of custom options stays custom', () => {

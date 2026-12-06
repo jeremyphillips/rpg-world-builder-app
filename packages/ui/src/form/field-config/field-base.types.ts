@@ -189,6 +189,8 @@ export interface BaseFieldConfig {
    * form's `shouldUnregister` policy when omitted.
    */
   shouldUnregister?: boolean
+  /** Keep an absent value absent until edited when no explicit default is supplied. */
+  omitImplicitDefault?: boolean
   /** Renders the label `[i]` InfoTooltip. */
   info?: ReactNode
   required?: boolean

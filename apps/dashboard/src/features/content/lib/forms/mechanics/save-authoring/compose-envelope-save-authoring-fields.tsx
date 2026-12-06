@@ -1,8 +1,6 @@
-import type { EnvelopeSaveAuthoringBinding } from '@rpg/contracts'
-import {
-  getResolutionOutcomeResultLabel,
-  qualifyEnvelopeSaveAuthoringRowPath,
-} from '@rpg/contracts'
+import type { EnvelopeSaveAuthoringBinding } from './envelope-save-authoring-binding'
+import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
+import { qualifyEnvelopeSaveAuthoringRowPath } from './envelope-save-authoring-binding'
 import type { FormHeading, FormItem } from '@rpg/ui/form'
 
 import type { AbilityPreviewContextAdapter } from '@rpg/contracts'

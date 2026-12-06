@@ -1,9 +1,6 @@
 import {
-  resolvedDisplayNameName,
   resolveContentCampaignAccess,
-  renderTraitFacingBlocksHtml,
-  resolveTraitFacing,
-  type GrantContentTrait,
+  type SpeciesHeritageDraft,
   type SpeciesHeritage,
   type SpeciesHeritageOption,
 } from '@rpg/contracts'
@@ -18,7 +15,6 @@ import {
   toCampaignAccessPatch,
 } from '../../lib/campaign-access/campaign-access-state'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { grantGroupsToFormRows } from '../../lib/forms/grants/grant-form-values'
 import {
   type HeritageForm,
   type HeritageOptionRowForm,
@@ -33,30 +29,6 @@ import {
   traitToFormRow,
 } from './species-trait-form-values'
 
-/**
- * Unexpected grant-shaped heritage options are converted to authored custom
- * rows at load so save cannot flip the discriminator on a grant-only shape.
- */
-export function heritageGrantOptionToCustomFormRow(
-  option: GrantContentTrait,
-): HeritageOptionRowForm {
-  const facing = resolveTraitFacing(option, { host: 'species' })
-  const name =
-    facing.status === 'ready'
-      ? resolvedDisplayNameName(facing.document.identity)
-      : (option.nameOverride ?? option.id)
-  return {
-    id: option.id,
-    kind: 'custom',
-    overrideDisplay: false,
-    name,
-    description:
-      facing.status === 'ready' ? renderTraitFacingBlocksHtml(facing.document.blocks) : undefined,
-    grants: grantGroupsToFormRows(option.grantGroups),
-    campaignAccess: heritageCampaignAccessToForm(option),
-  }
-}
-
 function heritageCampaignAccessToForm(option: SpeciesHeritageOption) {
   const resolved = resolveContentCampaignAccess(option.campaignAccess)
   return {
@@ -70,13 +42,7 @@ export function heritageOptionToFormRow(
   option: SpeciesHeritage['options'][number],
 ): HeritageOptionRowForm {
   const campaignAccess = heritageCampaignAccessToForm(option)
-  if (option.kind === 'grant') {
-    return {
-      ...heritageGrantOptionToCustomFormRow(option),
-      campaignAccess,
-    }
-  }
-  return { ...traitToFormRow(option), kind: 'custom', campaignAccess }
+  return { ...traitToFormRow(option), kind: option.kind, campaignAccess }
 }
 
 function heritageCampaignAccessFromForm(row: HeritageOptionRowForm) {
@@ -86,7 +52,7 @@ function heritageCampaignAccessFromForm(row: HeritageOptionRowForm) {
 
 function heritageOptionFromFormRow(
   row: HeritageOptionRowForm & { id: string },
-): SpeciesHeritageOption {
+): SpeciesHeritageDraft['options'][number] {
   const { campaignAccess: _campaignAccess, ...traitRow } = row
   const trait = traitFromFormRow({ ...traitRow, available: true } as TraitRowForm & { id: string })
   const campaignAccess = heritageCampaignAccessFromForm(row)
@@ -106,7 +72,7 @@ export function heritageToFormRow(heritage: SpeciesHeritage): HeritageForm {
 export function heritageFromFormRow(
   row: HeritageForm & { id: string },
   existing?: SpeciesHeritage,
-): SpeciesHeritage {
+): SpeciesHeritageDraft {
   const options = applyStableIdsForTraitRows(
     row.options,
     (option, index) => traitRowNameForIdAssignment(option as unknown as TraitRowForm, index),
@@ -124,7 +90,7 @@ export function heritageFromFormRow(
 export function heritageFromFormValues(
   row: HeritageForm | undefined,
   existing?: SpeciesHeritage,
-): SpeciesHeritage | undefined {
+): SpeciesHeritageDraft | undefined {
   if (!row?.name?.trim()) return undefined
 
   const assigned = applyStableIdsForUpdate(

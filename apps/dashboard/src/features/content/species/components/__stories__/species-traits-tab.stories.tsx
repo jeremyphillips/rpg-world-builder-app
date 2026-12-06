@@ -44,26 +44,21 @@ export const HomebrewWithTraits: Story = {
           kind: 'custom',
           name: 'Darkvision',
           description: '<p>You see in dim light.</p>',
-          grants: [],
+          grantGroups: [],
         },
         {
           id: 't2',
           kind: 'custom',
           name: 'Fey Ancestry',
           description: '',
-          grants: [],
+          grantGroups: [],
         },
         {
           id: 't3',
           kind: 'grant',
           overrideDisplay: false,
-          grants: [
-            {
-              grantType: 'senses',
-              unlockLevel: 'default',
-              senseType: 'darkvision',
-              senseRange: 60,
-            },
+          grantGroups: [
+            { grants: [{ kind: 'sense', id: 'darkvision', type: 'darkvision', range: 60 }] },
           ],
         },
       ]}
@@ -76,8 +71,8 @@ export const SystemSpeciesLockedTraits: Story = {
     <TabStory
       entityCatalogLayer="system"
       traits={[
-        { id: 't1', kind: 'custom', name: 'Darkvision', description: '', grants: [] },
-        { id: 't2', kind: 'custom', name: 'Keen Senses', description: '', grants: [] },
+        { id: 't1', kind: 'custom', name: 'Darkvision', description: '', grantGroups: [] },
+        { id: 't2', kind: 'custom', name: 'Keen Senses', description: '', grantGroups: [] },
       ]}
     />
   ),

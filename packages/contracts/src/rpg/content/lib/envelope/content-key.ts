@@ -60,11 +60,10 @@ export function assignStableContentIds<T extends IdentifiedRow>(
   existing?: ReadonlyArray<{ id: string }>,
 ): Array<T & { id: string }> {
   const existingIds = new Set(existing?.map((row) => row.id) ?? [])
-  const usedIds = new Set<string>()
+  const usedIds = new Set(rows.flatMap(({ id }) => (id && existingIds.has(id) ? [id] : [])))
 
   return rows.map((row) => {
     if (row.id !== undefined && existingIds.has(row.id)) {
-      usedIds.add(row.id)
       return { ...row, id: row.id }
     }
 
@@ -90,12 +89,13 @@ export function assertStableContentIds(
 
   const existingById = new Map(existing.map((row) => [row.id, row]))
   const existingByName = new Map(existing.map((row) => [row.name, row]))
+  const incomingIds = new Set(incoming.map((row) => row.id))
 
   for (const row of incoming) {
     if (existingById.has(row.id)) continue
 
     const sameName = existingByName.get(row.name)
-    if (sameName !== undefined && sameName.id !== row.id) {
+    if (sameName !== undefined && !incomingIds.has(sameName.id)) {
       throw new ContentKeyError(
         `Cannot rename stable content id "${sameName.id}" to "${row.id}" for "${row.name}".`,
       )

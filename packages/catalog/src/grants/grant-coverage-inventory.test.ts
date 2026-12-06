@@ -12,7 +12,7 @@ describe('grant coverage inventory (srd-cc-5.2.1)', () => {
   })
 
   it('documents the level-1 choice shape contract for builder resolvers', () => {
-    expect(inventory.choiceShapeKeys).toEqual([
+    expect([...inventory.choiceShapeKeys].sort()).toEqual([
       'classSkills:choose:from',
       'classes/character-creation/starting-equipment',
       'damageType:heritage',
@@ -26,6 +26,10 @@ describe('grant coverage inventory (srd-cc-5.2.1)', () => {
     ])
   })
 
+  it('sorts the choice shape keys lexicographically', () => {
+    expect(inventory.choiceShapeKeys).toEqual([...inventory.choiceShapeKeys].sort())
+  })
+
   it('documents heritage option counts per species', () => {
     expect(inventory.heritageOptionCounts).toEqual({
       dragonborn: 10,
@@ -34,6 +38,10 @@ describe('grant coverage inventory (srd-cc-5.2.1)', () => {
       goliath: 6,
       tiefling: 3,
     })
+  })
+
+  it('reports unavailable catalog references without eligible-option inference', () => {
+    expect(typeof inventory.unavailableCatalogReferences).toBe('number')
   })
 
   it('documents class skill choose counts', () => {

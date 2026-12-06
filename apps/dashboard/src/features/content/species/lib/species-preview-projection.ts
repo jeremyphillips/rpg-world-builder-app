@@ -1,4 +1,5 @@
 import {
+  speciesHeritageSchema,
   DEFAULT_SYSTEM_RULESET_ID,
   SPECIES_CLASS_POLICY_MODES_REQUIRING_IDS,
   SPECIES_CONTENT_TYPE_TERM,
@@ -317,6 +318,7 @@ export function buildSpeciesPreviewSections(
 }
 
 export function speciesDetailSourceFromFormValues(values: SpeciesFormValues): Species {
+  const heritage = speciesHeritageSchema.safeParse(heritageFromFormValues(values.heritage))
   return {
     ...PREVIEW_SPECIES_ENVELOPE,
     id: 'preview',
@@ -332,7 +334,7 @@ export function speciesDetailSourceFromFormValues(values: SpeciesFormValues): Sp
     ),
     languageAffinities: values.languageAffinities,
     traits: traitsFromFormValues(values.traits ?? []),
-    heritage: heritageFromFormValues(values.heritage),
+    heritage: heritage.success ? heritage.data : undefined,
   }
 }
 

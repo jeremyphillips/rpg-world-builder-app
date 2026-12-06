@@ -89,6 +89,10 @@
     "./monster/test-fixtures": {
       "types": "./src/rpg/content/monster/__tests__/fixtures/test-fixtures.ts",
       "default": "./src/rpg/content/monster/__tests__/fixtures/test-fixtures.ts"
+    },
+    "./test/mechanics-boundary": {
+      "types": "./src/test/mechanics-boundary-kit.ts",
+      "default": "./src/test/mechanics-boundary-kit.ts"
     }
   },
   "scripts": {
@@ -106,6 +110,7 @@
     "@rpg/config": "workspace:*",
     "@types/node": "^25.9.2",
     "eslint": "^10.4.1",
+    "madge": "^8.0.0",
     "tsx": "^4.22.4",
     "typescript": "^6.0.3",
     "vitest": "^4.1.8"

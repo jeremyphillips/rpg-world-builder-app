@@ -174,6 +174,11 @@ cleanups use importer verification (ripgrep) and recorded manifests — not base
 
 ## Module boundaries
 
+Domain policy for shared action, trait, and grant architecture is split across
+[packages/contracts/docs/structure.md](../packages/contracts/docs/structure.md#domain-policy-map-actions-traits-grants)
+(action placement, trait inventory vs policy, effect envelope hosts, runtime cohort).
+Use that map before adding parallel registration lists or filename-based import exceptions.
+
 - **Contracts:** default-deny layer imports — [packages/contracts/eslint.config.js](../packages/contracts/eslint.config.js).
 - **Dashboard:** cross-feature imports only through feature `index.ts`.
 - **Acquisition eligibility:** use `monsterSectionAllowsKind` — do not read

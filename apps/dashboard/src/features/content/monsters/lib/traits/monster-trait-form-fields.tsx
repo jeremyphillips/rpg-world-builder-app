@@ -1,5 +1,6 @@
 import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
+import { persistedGrantGroupField } from '../../../lib/forms/grants/persisted-grant-fields'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { monsterFormAdvisoryDisplay } from '../advisories/monster-form-advisory-presentation'
 import { defineMasterDetailItemNoun } from '../../../lib/master-detail/master-detail-item-noun'
@@ -125,7 +126,7 @@ export function monsterTraitDetailFields(input: {
   advisories: readonly MonsterFormAdvisory[]
   rowPath: string
   monsterName: string
-  ctx: Pick<ContentFormCtx, 'damageTypeVocabulary'>
+  ctx: ContentFormCtx
 }): FormItem[] {
   const advisoryItem = monsterFormAdvisoryDisplay(input.advisories, input.rowPath)
   if (isTemplateRow(input.row)) {
@@ -139,11 +140,16 @@ export function monsterTraitDetailFields(input: {
       advisoryItem,
       ...traitSaveAuthoringFields(input.ctx as ContentFormCtx, {
         previewContext: { kind: 'challenge-rating' },
+        includeInlineTitleName: false,
       }),
     ])
   }
   if (!isPresetRow(input.row)) {
-    return insertMonsterFormAvailabilityField([advisoryItem, ...monsterTraitItemFields()])
+    return insertMonsterFormAvailabilityField([
+      advisoryItem,
+      ...monsterTraitItemFields(),
+      { ...persistedGrantGroupField(input.ctx), visibility: visibleForTraitKind('custom') },
+    ])
   }
   return insertMonsterFormAvailabilityField([
     advisoryItem,

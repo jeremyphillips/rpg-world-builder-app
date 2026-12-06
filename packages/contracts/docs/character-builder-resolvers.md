@@ -4,6 +4,14 @@ Canonical catalog of resolver and assembly modules for the character builder eng
 The public import surface is `character-builder/index.ts` (re-exported via `@rpg/contracts`);
 this document tracks the full internal layout, status, and promotion path.
 
+Grant and sourced-contribution policy (active occurrence cohort, eligibility, application
+dispositions) is owned by
+[runtime-resolution-boundaries.md](runtime-resolution-boundaries.md) plus assembly modules
+under `runtime/character-builder/assembly/`. **Known product gaps (not bugs in this catalog):**
+selected subclass spell grants and similar paths are not folded into every generic collector;
+callers must use the active cohort APIs documented in runtime boundaries rather than traversing
+raw `grantGroups` on content rows.
+
 **Layer boundaries and naming:** [runtime-resolution-boundaries.md](runtime-resolution-boundaries.md)
 
 ## Catalog consumption ownership
@@ -296,7 +304,7 @@ const groups = resolveGrantGroupsFromContent(content, parentUnlock)
 const grants = getUnlockedGrantsAtLevel(groups, level, parentLevel)
 ```
 
-Resolvers never read the deprecated `grants` bag directly.
+Resolvers never read a parallel `grants` bag; they walk `grantGroups` through the helpers above.
 
 ### Level-1 seed choice shapes (BENCH-086 inventory)
 
@@ -321,23 +329,23 @@ and finalize share the same loadout facts. `buildCharacterPreviewFromResolution`
 Each assembler composes creature primitives, draft selections, and character
 assembly with `CharacterSelectionSource` provenance.
 
-| Module                                         | Domain                                                                                                                                                                                 | Called from                                   |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `assembly/assemble-language-proficiencies.ts`  | Languages (ruleset grants, origin ChoiceSet picks, class-feature fixed `languages` grants)                                                                                             | `assemble-proficiencies.ts`, finalize         |
-| `assembly/assemble-skill-proficiencies.ts`     | Skills (class-fixed, grant-derived, ChoiceSet picks)                                                                                                                                   | `assemble-proficiencies.ts`                   |
-| `assembly/assemble-tool-proficiencies.ts`      | Tools (class-fixed, grant-derived, ChoiceSet picks)                                                                                                                                    | `assemble-proficiencies.ts`                   |
-| `assembly/assemble-weapon-proficiencies.ts`    | Weapons (class-fixed, grant-derived, ChoiceSet picks)                                                                                                                                  | `assemble-proficiencies.ts`                   |
-| `assembly/assemble-armor-proficiencies.ts`     | Armor (class-fixed, grant-derived, ChoiceSet picks)                                                                                                                                    | `assemble-proficiencies.ts`                   |
-| `assembly/assemble-grant-proficiencies.ts`     | Fixed grant rows from species traits, heritage, and class features                                                                                                                     | domain `assemble-*-proficiencies.ts`          |
-| `assembly/collect-sourced-grants.ts`           | Unlocked grant walk with provenance                                                                                                                                                    | `assemble-grant-proficiencies.ts`             |
-| `assembly/selection-source-from-choice-set.ts` | ChoiceSet source metadata → `CharacterSelectionSource`                                                                                                                                 | domain `assemble-*-proficiencies.ts`          |
-| `mergeSkillProficiencyEntries`                 | Skills (dedupe)                                                                                                                                                                        | `assemble-skill-proficiencies.ts`             |
-| `mergeToolProficiencyEntries`                  | Tools (dedupe)                                                                                                                                                                         | `assemble-tool-proficiencies.ts`              |
-| `mergeWeaponProficiencyEntries`                | Weapons (dedupe)                                                                                                                                                                       | `assemble-weapon-proficiencies.ts`            |
-| `mergeArmorProficiencyEntries`                 | Armor (dedupe)                                                                                                                                                                         | `assemble-armor-proficiencies.ts`             |
-| `assembly/assemble-starting-equipment.ts`      | Equipment + wealth (`target.proficiency_choice` grants resolve from proficiency answers; see [equipment-proficiency-patterns.md](character-builder-equipment-proficiency-patterns.md)) | `assembly/resolve-character-build-loadout.ts` |
-| `assembly/assemble-spellcasting.ts`            | Spells                                                                                                                                                                                 | `finalize/finalize.ts`                        |
-| `assembly/assemble-proficiencies.ts`           | Aggregate                                                                                                                                                                              | `assembly/resolve-character-build-loadout.ts` |
+| Module                                                | Domain                                                                                                                                                                                 | Called from                                            |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `assembly/assemble-language-proficiencies.ts`         | Languages (ruleset grants, origin ChoiceSet picks, class-feature fixed `languages` grants)                                                                                             | `assemble-proficiencies.ts`, finalize                  |
+| `assembly/assemble-skill-proficiencies.ts`            | Skills (class-fixed, grant-derived, ChoiceSet picks)                                                                                                                                   | `assemble-proficiencies.ts`                            |
+| `assembly/assemble-tool-proficiencies.ts`             | Tools (class-fixed, grant-derived, ChoiceSet picks)                                                                                                                                    | `assemble-proficiencies.ts`                            |
+| `assembly/assemble-weapon-proficiencies.ts`           | Weapons (class-fixed, grant-derived, ChoiceSet picks)                                                                                                                                  | `assemble-proficiencies.ts`                            |
+| `assembly/assemble-armor-proficiencies.ts`            | Armor (class-fixed, grant-derived, ChoiceSet picks)                                                                                                                                    | `assemble-proficiencies.ts`                            |
+| `assembly/assemble-grant-proficiencies.ts`            | Fixed grant rows from species traits, heritage, and class features                                                                                                                     | domain `assemble-*-proficiencies.ts`                   |
+| `resolvers/grants/collect-active-character-grants.ts` | Active unlocked grant cohort with provenance                                                                                                                                           | `assemble-grant-proficiencies.ts` and builder reducers |
+| `assembly/selection-source-from-choice-set.ts`        | ChoiceSet source metadata → `CharacterSelectionSource`                                                                                                                                 | domain `assemble-*-proficiencies.ts`                   |
+| `mergeSkillProficiencyEntries`                        | Skills (dedupe)                                                                                                                                                                        | `assemble-skill-proficiencies.ts`                      |
+| `mergeToolProficiencyEntries`                         | Tools (dedupe)                                                                                                                                                                         | `assemble-tool-proficiencies.ts`                       |
+| `mergeWeaponProficiencyEntries`                       | Weapons (dedupe)                                                                                                                                                                       | `assemble-weapon-proficiencies.ts`                     |
+| `mergeArmorProficiencyEntries`                        | Armor (dedupe)                                                                                                                                                                         | `assemble-armor-proficiencies.ts`                      |
+| `assembly/assemble-starting-equipment.ts`             | Equipment + wealth (`target.proficiency_choice` grants resolve from proficiency answers; see [equipment-proficiency-patterns.md](character-builder-equipment-proficiency-patterns.md)) | `assembly/resolve-character-build-loadout.ts`          |
+| `assembly/assemble-spellcasting.ts`                   | Spells                                                                                                                                                                                 | `finalize/finalize.ts`                                 |
+| `assembly/assemble-proficiencies.ts`                  | Aggregate                                                                                                                                                                              | `assembly/resolve-character-build-loadout.ts`          |
 
 `assemble-language-proficiencies.ts` merges three language sources at finalize:
 
@@ -527,8 +535,12 @@ Nested pool ChoiceSets are still `starting-equipment:{optionId}:{itemIndex}`. A 
 
 | Helper                                | Location                                                         | Purpose                                                                                                                                         |
 | ------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collectActiveCharacterGrants`        | `resolvers/grants/collect-active-character-grants.ts`            | **Active cohort SSOT** — eligible occurrences for the current draft (replaces ad hoc `grantGroups` walks).                                      |
+| `resolveChoiceSetsFromActiveCohort`   | `resolvers/grants/active-grant-choice-sets.ts`                   | Projects cohort occurrences to `ChoiceSet[]` with builder slot ids and provenance.                                                              |
+| `resolveActiveGrantChoiceSets`        | `resolvers/grants/active-grant-choice-sets.ts`                   | `collectActiveCharacterGrants` + `resolveChoiceSetsFromActiveCohort` entry point for registry adapters.                                         |
+| `expandGrantOccurrences`              | `runtime/creature/grants/occurrences.ts`                         | Creature-layer occurrence expansion; consumed by cohort collection and catalog diagnostics.                                                     |
 | `contentGrantToChoiceSets`            | `resolvers/grants/grant-choice-sets.ts`                          | Maps atomic `ContentGrant` choice shapes to `ChoiceSet`.                                                                                        |
-| `unlockedGrantChoiceSets`             | `resolvers/grants/unlocked-grant-choice-sets.ts`                 | Shared grant-group walk for traits and features.                                                                                                |
+| `unlockedGrantChoiceSets`             | `resolvers/grants/unlocked-grant-choice-sets.ts`                 | **Legacy / test-only** — single-row `grantGroups` walk; do not use for production builder paths (see [runtime-resolution-boundaries.md](runtime-resolution-boundaries.md#grant-infrastructure-character-builder)). |
 | `resolveEquipmentPoolChoiceOptions`   | `equipment/starting/equipment-pool-choice-options.ts`            | Maps creature pool rows to `ChoiceSetOption[]`.                                                                                                 |
 | `indexCharacterBuildCatalog`          | `context.ts`                                                     | Builds by-id lookup maps for resolver consumption.                                                                                              |
 | `indexPlayableBuilderCatalog`         | `preview/index-playable-builder-catalog.ts`                      | Indexes `resolvePlayableBuilderContent` for validation only.                                                                                    |

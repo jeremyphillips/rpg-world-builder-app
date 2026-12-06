@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
 
-import '../../mechanical-definition-registrations'
 import { monsterActionSchema } from '../../monster/action/schemas/actions-schema'
-import { resolveActionDisplayName } from '../resolve-action-display-name'
+import { resolveActionDisplayName } from '../../../runtime/monster/action/resolve-action-display-name'
 import {
   resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,

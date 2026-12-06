@@ -35,6 +35,7 @@ const COPY_DERIVATION_BASELINE = [
   '1 apps/dashboard/src/features/content/lib/duplication/duplicate-content-labels.ts label-getter',
   '1 apps/dashboard/src/features/content/lib/entity/surfaces/drawer/replacement/entity-replacement-field-labels.ts label-identifier',
   '2 apps/dashboard/src/features/content/lib/forms/grants/grant-template-registry.ts label-getter',
+  '1 apps/dashboard/src/features/content/lib/forms/grants/persisted-grant-fields.ts label-member',
   '1 apps/dashboard/src/features/content/lib/forms/grants/proficiency/proficiency-grant-form-labels.ts label-getter',
   '2 apps/dashboard/src/features/content/lib/forms/preview/content-form-preview-copy.ts label-member',
   '1 apps/dashboard/src/features/content/locations/lib/building-organizations/building-organization-composition-presentation.lib.ts label-member',

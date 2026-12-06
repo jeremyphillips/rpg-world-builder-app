@@ -72,6 +72,7 @@ export type FacingResolution =
   | {
       status: 'unavailable'
       reason: FacingReason
+      document?: FacingDocument
     }
   | {
       status: 'failed'
@@ -80,6 +81,7 @@ export type FacingResolution =
   | {
       status: 'invalid'
       reason: FacingReason
+      document?: FacingDocument
     }
   | {
       status: 'inapplicable'

@@ -11,6 +11,7 @@ import {
   startingEquipmentOptionItemFields,
 } from '@/features/content/classes/lib/character-creation/class-starting-equipment-form-fields'
 import { subclassFeatureItemFields } from '@/features/content/classes/lib/class-feature-form-fields'
+import { createSubclassFeatureRowFormSchema } from '@/features/content/classes/lib/class-feature-row-form-schema'
 import {
   buildSubclassFields,
   createSubclassFormSchema,
@@ -19,8 +20,9 @@ import { makeContentFormCtx } from '@/features/content/lib/fixtures/content-form
 import { heritageOptionItemFields } from '@/features/content/species/lib/species-trait-form-fields'
 import { heritageDraftFormSchema } from '@/features/content/species/lib/species-heritage-form-fields'
 import { traitItemFields } from '@/features/content/species/lib/species-trait-form-fields'
+import { traitRowFormSchema } from '@/features/content/species/lib/species-trait-form-schema'
 
-import { GRANT_TYPE_LABELS, grantRowFormSchema } from './grant-form-schema'
+import { GRANT_TYPE_LABELS } from './grant-form-schema.constants'
 
 const formValuesCapture = vi.hoisted(() => ({
   read: undefined as (() => unknown) | undefined,
@@ -39,23 +41,11 @@ function CaptureFormValues() {
 const ctx = makeContentFormCtx()
 
 const speciesTraitGrantSchema = z.object({
-  traits: z.array(
-    z.object({
-      kind: z.literal('grant'),
-      overrideDisplay: z.boolean().optional(),
-      grants: z.array(grantRowFormSchema),
-    }),
-  ),
+  traits: z.array(traitRowFormSchema),
 })
 
 const classFeatureGrantSchema = z.object({
-  features: z.array(
-    z.object({
-      level: z.coerce.number(),
-      name: z.string(),
-      grants: z.array(grantRowFormSchema),
-    }),
-  ),
+  features: z.array(createSubclassFeatureRowFormSchema()),
 })
 
 const heritageGrantSchema = heritageDraftFormSchema
@@ -65,40 +55,39 @@ const startingEquipmentGrantSchema = z.object({
 })
 
 const weaponGrantDefaults = {
-  grantType: 'weaponProficiency',
-  proficiencySource: 'specific',
-  weaponProficiencySlugs: [],
+  kind: 'weaponProficiency' as const,
+  id: 'weapon-grant-test',
+  grant: { kind: 'fixed' as const },
 }
 
 const movementGrantDefaults = {
-  grantType: 'movement',
-  movementMode: 'walk',
-  movementOperation: 'increase',
+  kind: 'movement' as const,
+  id: 'movement-grant-test',
+  mode: 'walk' as const,
+  operation: 'increase' as const,
 }
+
+const persistedGrantGroup = (grants: unknown[]) => [{ grants }]
 
 describe('nested grant validation integration', () => {
   it('species trait grants surface weapon and movement issues without hidden enum noise', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()
+    const traitFields = [{ kind: 'array' as const, name: 'traits', fields: traitItemFields(ctx) }]
+    const defaultValues = {
+      traits: [
+        {
+          kind: 'grant' as const,
+          grantGroups: persistedGrantGroup([weaponGrantDefaults, movementGrantDefaults]),
+        },
+      ],
+    }
 
     render(
       <Form
         schema={speciesTraitGrantSchema}
-        fields={[
-          {
-            kind: 'array',
-            name: 'traits',
-            fields: traitItemFields(ctx),
-          },
-        ]}
-        defaultValues={{
-          traits: [
-            {
-              kind: 'grant',
-              grants: [weaponGrantDefaults, movementGrantDefaults],
-            },
-          ],
-        }}
+        fields={traitFields}
+        defaultValues={defaultValues}
         onSubmit={onSubmit}
         footer={<button type="submit">Save</button>}
       />,
@@ -106,32 +95,19 @@ describe('nested grant validation integration', () => {
 
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
-    const form = screen.getByRole('button', { name: 'Save' }).closest('form')
-    expect(form).toBeTruthy()
-
     const issues = prepareFormIssues(
       (
-        await makeResolver(speciesTraitGrantSchema, [
-          { kind: 'array', name: 'traits', fields: traitItemFields(ctx) },
-        ])(
-          {
-            traits: [
-              {
-                kind: 'grant',
-                grants: [weaponGrantDefaults, movementGrantDefaults],
-              },
-            ],
-          },
-          undefined,
-          { fields: {}, shouldUseNativeValidation: false },
-        )
+        await makeResolver(speciesTraitGrantSchema, traitFields)(defaultValues, undefined, {
+          fields: {},
+          shouldUseNativeValidation: false,
+        })
       ).errors,
-      [{ kind: 'array', name: 'traits', fields: traitItemFields(ctx) }],
+      traitFields,
     )
 
     const presentationPaths = issues.map((issue) => issue.presentationPath ?? issue.path)
-    expect(presentationPaths).toContain('traits.0.grants.0.weaponProficiencySlugs')
-    expect(presentationPaths).toContain('traits.0.grants.1.movementFeet')
+    expect(presentationPaths).toContain('traits.0.grantGroups.0.grants.0.grant.weaponSlugs')
+    expect(presentationPaths).toContain('traits.0.grantGroups.0.grants.1.feet')
     expect(presentationPaths.some((path) => path.includes('language'))).toBe(false)
     expect(presentationPaths.some((path) => path.includes('senseType'))).toBe(false)
     expect(presentationPaths.some((path) => path.includes('spellAbility'))).toBe(false)
@@ -139,26 +115,24 @@ describe('nested grant validation integration', () => {
 
   it('class feature grants surface validation on nested grant controls', async () => {
     const user = userEvent.setup()
+    const featureFields = [
+      { kind: 'array' as const, name: 'features', fields: subclassFeatureItemFields(ctx) },
+    ]
+    const defaultValues = {
+      features: [
+        {
+          level: 1,
+          name: 'Rage',
+          grantGroups: persistedGrantGroup([weaponGrantDefaults]),
+        },
+      ],
+    }
 
     render(
       <Form
         schema={classFeatureGrantSchema}
-        fields={[
-          {
-            kind: 'array',
-            name: 'features',
-            fields: subclassFeatureItemFields(ctx),
-          },
-        ]}
-        defaultValues={{
-          features: [
-            {
-              level: 1,
-              name: 'Rage',
-              grants: [weaponGrantDefaults],
-            },
-          ],
-        }}
+        fields={featureFields}
+        defaultValues={defaultValues}
         onSubmit={vi.fn()}
         footer={<button type="submit">Save</button>}
       />,
@@ -167,29 +141,23 @@ describe('nested grant validation integration', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     await waitFor(() => {
-      expect(screen.getByRole('combobox', { name: 'Weapons' })).toHaveAttribute(
-        'aria-invalid',
-        'true',
-      )
+      expect(
+        screen.getByRole('button', { name: 'Review 1 issue in 1 row in Grants' }),
+      ).toBeInTheDocument()
     })
 
     const issues = prepareFormIssues(
       (
-        await makeResolver(classFeatureGrantSchema, [
-          { kind: 'array', name: 'features', fields: subclassFeatureItemFields(ctx) },
-        ])(
-          {
-            features: [{ level: 1, name: 'Rage', grants: [weaponGrantDefaults] }],
-          },
-          undefined,
-          { fields: {}, shouldUseNativeValidation: false },
-        )
+        await makeResolver(classFeatureGrantSchema, featureFields)(defaultValues, undefined, {
+          fields: {},
+          shouldUseNativeValidation: false,
+        })
       ).errors,
-      [{ kind: 'array', name: 'features', fields: subclassFeatureItemFields(ctx) }],
+      featureFields,
     )
 
     expect(issues.map((issue) => issue.presentationPath ?? issue.path)).toContain(
-      'features.0.grants.0.weaponProficiencySlugs',
+      'features.0.grantGroups.0.grants.0.grant.weaponSlugs',
     )
   })
 
@@ -202,29 +170,30 @@ describe('nested grant validation integration', () => {
       },
     ]
 
+    const defaultValues = {
+      name: 'Elf',
+      options: [
+        {
+          kind: 'custom' as const,
+          name: 'High Elf',
+          grantGroups: persistedGrantGroup([weaponGrantDefaults, movementGrantDefaults]),
+        },
+      ],
+    }
+
     const issues = prepareFormIssues(
       (
-        await makeResolver(heritageGrantSchema, heritageFields)(
-          {
-            name: 'Elf',
-            options: [
-              {
-                kind: 'custom',
-                name: 'High Elf',
-                grants: [weaponGrantDefaults, movementGrantDefaults],
-              },
-            ],
-          },
-          undefined,
-          { fields: {}, shouldUseNativeValidation: false },
-        )
+        await makeResolver(heritageGrantSchema, heritageFields)(defaultValues, undefined, {
+          fields: {},
+          shouldUseNativeValidation: false,
+        })
       ).errors,
       heritageFields,
     )
 
     const presentationPaths = issues.map((issue) => issue.presentationPath ?? issue.path)
-    expect(presentationPaths).toContain('options.0.grants.0.weaponProficiencySlugs')
-    expect(presentationPaths).toContain('options.0.grants.1.movementFeet')
+    expect(presentationPaths).toContain('options.0.grantGroups.0.grants.0.grant.weaponSlugs')
+    expect(presentationPaths).toContain('options.0.grantGroups.0.grants.1.feet')
     expect(presentationPaths.some((path) => path.includes('language'))).toBe(false)
     expect(presentationPaths.some((path) => path.includes('senseType'))).toBe(false)
     expect(presentationPaths.some((path) => path.includes('spellAbility'))).toBe(false)
@@ -299,13 +268,14 @@ describe('nested grant validation integration', () => {
     )
 
     await user.click(screen.getByRole('button', { name: 'Add feature' }))
+    await user.click(screen.getByRole('button', { name: 'Add grant group' }))
+    await user.click(screen.getByRole('menuitem', { name: 'New grant group' }))
     await user.click(screen.getByRole('button', { name: 'Add grant' }))
-    const grantSearch = await screen.findByRole('searchbox', { name: 'Search grants…' })
-    await user.type(grantSearch, 'proficiency')
-    const weaponGrantItem = await screen.findByRole('menuitem', {
-      name: new RegExp(GRANT_TYPE_LABELS.weaponProficiency, 'i'),
-    })
-    await user.click(weaponGrantItem)
+    await user.click(
+      await screen.findByRole('menuitem', {
+        name: new RegExp(GRANT_TYPE_LABELS.weaponProficiency, 'i'),
+      }),
+    )
 
     await waitFor(() => {
       expect(formValuesCapture.read?.()).toBeDefined()
@@ -315,14 +285,15 @@ describe('nested grant validation integration', () => {
     expect(() => JSON.stringify(latestValues)).not.toThrow()
 
     const values = latestValues as {
-      features: Array<{ grants: Array<Record<string, unknown>> }>
+      features: Array<{ grantGroups: Array<{ grants: Array<Record<string, unknown>> }> }>
     }
     expect(values.features).toHaveLength(1)
-    expect(values.features[0]?.grants).toHaveLength(1)
-    expect(values.features[0]?.grants[0]).toMatchObject({
-      grantType: 'weaponProficiency',
-      proficiencySource: 'specific',
+    expect(values.features[0]?.grantGroups).toHaveLength(1)
+    expect(values.features[0]?.grantGroups[0]?.grants).toHaveLength(1)
+    expect(values.features[0]?.grantGroups[0]?.grants[0]).toMatchObject({
+      kind: 'weaponProficiency',
+      grant: { kind: 'fixed' },
     })
-    expect(values.features[0]?.grants[0]).not.toHaveProperty('nativeEvent')
+    expect(values.features[0]?.grantGroups[0]?.grants[0]).not.toHaveProperty('nativeEvent')
   })
 })

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 
 import {
   assignStableContentIds,
@@ -22,8 +23,12 @@ function hasName(value: unknown): value is IdentifiedRow {
   )
 }
 
-function hasStableId(value: unknown): value is { id: string; name: string } {
-  return hasName(value) && typeof value.id === 'string' && value.id.length > 0
+function hasRowId(value: unknown): value is { id: string } {
+  return isRecord(value) && typeof value.id === 'string' && value.id.length > 0
+}
+
+function hasNamedRowId(value: unknown): value is { id: string; name: string } {
+  return hasName(value) && hasRowId(value)
 }
 
 // fallow-ignore-next-line complexity
@@ -33,11 +38,11 @@ function stableIdentifiedArray(
 ): unknown[] | undefined {
   if (incoming === undefined) return undefined
 
-  const existingRows = (existing ?? []).filter(hasStableId)
+  const existingRows = (existing ?? []).filter(hasRowId)
   const incomingRows = incoming.filter(hasName)
 
   if (existingRows.length) {
-    assertStableContentIds(existingRows, incoming.filter(hasStableId))
+    assertStableContentIds(existingRows.filter(hasNamedRowId), incoming.filter(hasNamedRowId))
   }
 
   const assigned = assignStableContentIds(incomingRows, existingRows)
@@ -65,7 +70,7 @@ function stableIdentifiedArray(
     }
     // Preset monster traits have an id and no name. Dropping them made a
     // traits update look like a request that only contained named rows.
-    if (isRecord(row) && typeof row.id === 'string' && row.id.length > 0) {
+    if (hasRowId(row)) {
       stabilized.push(row)
     }
   }
@@ -251,7 +256,18 @@ function stabilizeNestedGrantOwners(
   if (!Array.isArray(next[key])) return
   const storedRows =
     storedRecord && Array.isArray(storedRecord[key]) ? storedRecord[key] : undefined
-  next[key] = next[key].map((row) => stabilizeGrantOwners(row, matchStoredRow(row, storedRows)))
+  next[key] = next[key].map((row) => {
+    const previous = matchStoredRow(row, storedRows)
+    // Grant IDs are relative to their owner. An exact copy of a stored owner's
+    // grants can keep the relative IDs when the whole owner is duplicated.
+    const copiedGrantOwner =
+      previous === undefined && isRecord(row) && Array.isArray(row.grantGroups)
+        ? storedRows?.find(
+            (stored) => isRecord(stored) && isDeepStrictEqual(stored.grantGroups, row.grantGroups),
+          )
+        : undefined
+    return stabilizeGrantOwners(row, previous ?? copiedGrantOwner)
+  })
 }
 
 function stabilizeGrantOwners(incoming: unknown, stored: unknown): unknown {

@@ -213,7 +213,7 @@ export type ResolutionOrigin = z.infer<typeof resolutionOriginSchema>
 export const resolutionSelectionModeSchema = z.enum(RESOLUTION_SELECTION_MODES)
 
 const resolutionEffectsPublishField = overlayRestoreIdRows(resolutionEffectSchema)
-const resolutionEffectsDraftField = overlayRestoreIdRows(resolutionEffectDraftSchema)
+const resolutionEffectsDraftField = overlayRestoreIdRows(resolutionEffectDraftSchema).default([])
 const resolutionOutcomesPublishField = overlayOrderedList(resolutionOutcomeSchema).min(1)
 const resolutionOutcomesDraftField = overlayOrderedList(resolutionOutcomeSchema).default([])
 

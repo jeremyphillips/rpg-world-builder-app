@@ -16,7 +16,10 @@ import {
   mediaBearingAuthoredContentBodySchema,
   mediaBearingDraftAuthoredContentBodySchema,
 } from '../lib/media/media-bearing-content'
-import { customContentTraitSchema, normalizeContentTrait } from '../lib/grants'
+import {
+  customContentTraitSchema,
+  normalizeContentTrait,
+} from '../creature/traits/assignment/schema'
 import type { GrantGroup } from '../lib/grants'
 import {
   armorProficiencyGrantSetSchema,
@@ -86,15 +89,15 @@ function refineClassFeatureGrantUnlockLevels(
   feature: { level: number; grantGroups?: GrantGroup[] },
   ctx: z.RefinementCtx,
 ): void {
-  for (const group of (feature.grantGroups ?? []) as GrantGroup[]) {
-    if (group.unlock !== undefined && group.unlock.level <= feature.level) {
+  for (const [index, group] of (feature.grantGroups ?? []).entries()) {
+    if (group.unlock !== undefined && group.unlock.level < feature.level) {
       addCustomRefinementIssue(
         ctx,
         classValidationMessages.grantGroupUnlockAfterFeatureLevel({
           unlockLevel: group.unlock.level,
           featureLevel: feature.level,
         }),
-        ['grantGroups'],
+        ['grantGroups', index, 'unlock', 'level'],
       )
     }
   }

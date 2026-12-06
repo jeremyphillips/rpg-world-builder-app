@@ -59,6 +59,9 @@ const SLUG_EXEMPT = ['slug'] as const
 /** Server-managed row ids and form-only discriminators not rendered as fields. */
 const SERVER_ROW_EXEMPT = ['id', 'kind'] as const
 
+/** Master-detail inline title binds these paths — not body FormItem registry paths. */
+const INLINE_TITLE_ROW_EXEMPT = ['name', 'nameOverride'] as const
+
 /** Heritage scalar paths not authored as visible fields (optional id, defaulted choose). */
 const HERITAGE_FORM_EXEMPT = ['heritage.id', 'heritage.choose'] as const
 
@@ -399,6 +402,7 @@ describe('embedded content sub-forms validation', () => {
     assertRegistryCoverage(traitRowFormSchema, fields, {
       exemptPaths: [
         ...SERVER_ROW_EXEMPT,
+        ...INLINE_TITLE_ROW_EXEMPT,
         ...GRANT_NESTED_EXEMPT,
         'available',
         'templateId',

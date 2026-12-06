@@ -36,8 +36,9 @@ A weapon magic-property preset may carry the same object when the rider always a
 ## `save` shape
 
 Published saves require an area from self, or one creature at reach or at a
-distance. Save families that call `registerFixedAreaSaveFamily` (for example
-Breath Weapon) are area-from-self only. Outcomes are `failed-save` and an
+distance. Save families whose targeting binding resolves to area-from-self (for
+example Breath Weapon via `monsterSaveTargetingBinding({ familyId: 'breath-weapon' })`)
+are area-from-self only. Outcomes are `failed-save` and an
 optional `successful-save`.
 `automatic` methods, `point` selection, healing, and temporary hit points are
 rejected.

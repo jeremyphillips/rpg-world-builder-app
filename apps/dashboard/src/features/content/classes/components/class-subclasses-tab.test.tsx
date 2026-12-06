@@ -63,14 +63,14 @@ function ClassFormShell({
       id: 'fighter-subclass',
       name: 'Fighter Subclass',
       level: 3,
-      grants: [],
+      grantGroups: [],
     },
   ],
   mode = 'edit' as const,
   formCtx = {},
   loadFromQuery = false,
 }: {
-  features?: Array<{ kind?: string; id: string; name: string; level: number; grants: never[] }>
+  features?: Array<{ kind?: string; id: string; name: string; level: number; grantGroups: never[] }>
   mode?: 'create' | 'edit'
   formCtx?: Record<string, unknown>
   loadFromQuery?: boolean

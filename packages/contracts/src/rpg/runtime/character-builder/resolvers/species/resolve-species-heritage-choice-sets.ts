@@ -3,7 +3,7 @@ import {
   resolveDefaultSpeciesAccess,
   resolveEffectiveCampaignAccess,
 } from '../../../../content/lib/campaign-access'
-import { resolveTraitDisplayName } from '../../../../content/lib/grants/trait-display'
+import { resolveTraitDisplayName } from '../../../../content/naming/resolve-trait-display-name'
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
 import type { Species, SpeciesHeritageOption } from '../../../../content/species'
 import { isContentPlayableFor } from '../../../content-access/content-resolution-policy'

@@ -1,4 +1,4 @@
-import { resolvedDisplayNameName, resolveActionDisplayName } from '@rpg/contracts'
+import { resolvedDisplayNameName, resolveMonsterActionIdentity } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values'
@@ -27,9 +27,16 @@ const monsterHost = {
 
 describe('unified name pilots', () => {
   it('acquires sunlight sensitivity from the shared family selection', () => {
-    const id = familyAcquisitionItemId('light-sensitivity', {
-      presetId: 'sunlight-sensitivity',
-    })
+    const id = familyAcquisitionItemId(
+      {
+        namespace: 'creature-trait',
+        definitionId: 'light-sensitivity',
+        familyId: 'light-sensitivity',
+      },
+      {
+        presetId: 'sunlight-sensitivity',
+      },
+    )
     const draft = createDraftRowFromAcquisitionId(id, 'species-light')
     expect(draft).toMatchObject({
       kind: 'template',
@@ -95,6 +102,7 @@ describe('unified name pilots', () => {
   it('resolves fire breath and generic breath from family acquisition', () => {
     const fire = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'save',
       familyId: 'breath-weapon',
       generic: false,
       presetId: 'fire-breath',
@@ -104,43 +112,41 @@ describe('unified name pilots', () => {
       familyId: 'breath-weapon',
       recognizedPresetId: 'fire-breath',
     })
-    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: fire }))).toBe('Fire Breath')
+    expect(resolveMonsterActionIdentity({ action: fire }).displayName).toBe('Fire Breath')
 
     const generic = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'save',
       familyId: 'breath-weapon',
       generic: true,
     })
-    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: generic }))).toBe(
-      'Breath Weapon',
-    )
+    expect(resolveMonsterActionIdentity({ action: generic }).displayName).toBe('Breath Weapon')
   })
 
   it('resolves equipped dagger display name without heading notation', () => {
     const dagger = { id: 'dagger', kind: 'weapon' as const, name: 'Dagger' }
-    const identity = resolveActionDisplayName({
+    const identity = resolveMonsterActionIdentity({
       action: { kind: 'weapon', equipmentEntryId: 'entry-1' },
       equipment: [{ entryId: 'entry-1', equipmentId: 'dagger', equipped: true, quantity: 1 }],
       equipmentCatalog: new Map([[dagger.id, dagger as never]]),
       equipmentCatalogStatus: 'ready',
     })
-    expect(resolvedDisplayNameName(identity)).toBe('Dagger')
-    expect(resolvedDisplayNameName(identity)).not.toMatch(/Recharge|\/Day/)
+    expect(identity.displayName).toBe('Dagger')
+    expect(identity.displayName).not.toMatch(/Recharge|\/Day/)
   })
 
   it('detaches bite to natural attack while preserving mechanics', () => {
     const bite = createMonsterActionFromAcquisition({
       type: 'family',
+      definitionId: 'natural-weapon',
       familyId: 'natural-attack',
       generic: false,
       presetId: 'bite',
     })
     const detached = { ...bite }
     delete (detached as { recognizedPresetId?: string }).recognizedPresetId
-    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: bite }))).toBe('Bite')
-    expect(resolvedDisplayNameName(resolveActionDisplayName({ action: detached }))).toBe(
-      'Natural Attack',
-    )
+    expect(resolveMonsterActionIdentity({ action: bite }).displayName).toBe('Bite')
+    expect(resolveMonsterActionIdentity({ action: detached }).displayName).toBe('Natural Attack')
     expect(detached).toMatchObject({
       familyId: 'natural-attack',
       form: 'bite',

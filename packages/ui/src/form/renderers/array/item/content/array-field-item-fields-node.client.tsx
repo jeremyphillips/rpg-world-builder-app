@@ -14,12 +14,14 @@ import {
   formatFormItemBindingConflictMessage,
 } from '../../../../config/form-item-visibility.lib'
 import { arrayItemIssueSummaryClasses } from '../issues/array-item-issue.variants'
+import { resolveArrayRowFields } from '../../../../config/array/array-resolve-fields.lib'
 import { arrayItemHasVisibleBodyFields } from '../../../../config/array/array-item-visible-body.lib'
 
 export function renderArrayFieldItemFieldsNode(options: {
   config: ArrayConfig
   idPrefix: string
   itemPrefix: string
+  index: number
   itemBodyStackClasses: string
   suppressFieldErrorText: boolean
   presentationRowSummaryId: string
@@ -28,9 +30,12 @@ export function renderArrayFieldItemFieldsNode(options: {
   itemValues: Record<string, unknown>
   bindingValues: Record<string, unknown>
 }): { fieldsNode: React.ReactNode; itemBody: React.ReactNode | undefined } {
+  const fields = options.config.item?.renderRowVariantFields
+    ? resolveArrayRowFields(options.config, options.itemValues, options.index)
+    : options.config.fields
   if (options.arrayItemFieldContext.enforceUniqueFieldBindings) {
     const missingDeclaration = findMissingFormItemBindingDeclaration(
-      options.config.fields,
+      fields,
       options.bindingValues,
       options.itemPrefix,
     )
@@ -48,7 +53,7 @@ export function renderArrayFieldItemFieldsNode(options: {
       return { fieldsNode, itemBody: fieldsNode }
     }
     const bindings = collectActiveFormItemBindings(
-      options.config.fields,
+      fields,
       options.bindingValues,
       options.itemPrefix,
     )
@@ -78,7 +83,7 @@ export function renderArrayFieldItemFieldsNode(options: {
         <FormSectionContext.Provider value={options.arrayItemFieldContext}>
           <div className={options.itemBodyStackClasses}>
             <NestedFormItems
-              items={options.config.fields}
+              items={fields}
               idPrefix={options.idPrefix}
               namePrefix={options.itemPrefix}
               depth={1}
@@ -89,7 +94,7 @@ export function renderArrayFieldItemFieldsNode(options: {
     </ArrayItemPresentationContext.Provider>
   )
 
-  const itemBody = arrayItemHasVisibleBodyFields(options.config.fields, options.itemValues)
+  const itemBody = arrayItemHasVisibleBodyFields(fields, options.itemValues)
     ? fieldsNode
     : undefined
 

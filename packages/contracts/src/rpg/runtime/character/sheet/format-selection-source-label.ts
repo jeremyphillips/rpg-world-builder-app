@@ -2,7 +2,7 @@ import {
   getContentTypeSentenceForm,
   getContentTypeTerm,
 } from '../../../primitives/content/content-type-terms'
-import { resolveTraitDisplayName } from '../../../content/lib/grants/trait-display'
+import { resolveTraitDisplayName } from '../../../content/naming/resolve-trait-display-name'
 import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
 import { resolveClassFeatureName, type CharacterClass } from '../../../content/classes/class'
 import type { Species } from '../../../content/species'

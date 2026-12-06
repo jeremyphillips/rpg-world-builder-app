@@ -154,34 +154,34 @@ describe('formatMonsterMultiattack', () => {
     )
   })
 
-  it.fails(
-    'returns unavailable when an alternative leading with single use omits later configured steps',
-    () => {
-      const actions = [
-        { id: 'claw', kind: 'natural-weapon', name: 'Claw' },
-        { id: 'tail', kind: 'natural-weapon', name: 'Tail' },
-        {
-          id: 'multiattack',
-          kind: 'multiattack',
-          name: 'Multiattack',
-          steps: [{ count: 1, actionIds: ['claw'] }],
-          alternative: {
-            steps: [
-              { kind: 'use', mode: 'single', actionId: 'tail' },
-              { count: 1, actionIds: ['claw'] },
-            ],
-          },
+  it('renders all configured steps when the alternative starts with a single use', () => {
+    const actions = [
+      { id: 'claw', kind: 'natural-weapon', name: 'Claw' },
+      { id: 'tail', kind: 'natural-weapon', name: 'Tail' },
+      {
+        id: 'multiattack',
+        kind: 'multiattack',
+        name: 'Multiattack',
+        steps: [{ count: 1, actionIds: ['claw'] }],
+        alternative: {
+          steps: [
+            { kind: 'use', mode: 'single', actionId: 'tail' },
+            { count: 1, actionIds: ['claw'] },
+          ],
         },
-      ] as MonsterAction[]
-      expect(
-        formatMonsterMultiattackResult({
-          monsterName: 'Example',
-          action: actions[2] as never,
-          actions,
-          equipment: [],
-          equipmentCatalog: emptyEquipmentCatalog,
-        }).status,
-      ).toBe('unavailable')
-    },
-  )
+      },
+    ] as MonsterAction[]
+    expect(
+      formatMonsterMultiattackResult({
+        monsterName: 'Example',
+        action: actions[2] as never,
+        actions,
+        equipment: [],
+        equipmentCatalog: emptyEquipmentCatalog,
+      }),
+    ).toEqual({
+      status: 'ready',
+      sentence: 'The example makes one Claw attack, or it uses Tail and makes one Claw attack.',
+    })
+  })
 })

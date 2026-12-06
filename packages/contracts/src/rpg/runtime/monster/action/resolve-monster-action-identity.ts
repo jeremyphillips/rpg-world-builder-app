@@ -1,16 +1,18 @@
 import {
   resolveActionDisplayName,
   type ResolveActionDisplayNameInput,
-} from '../../../content/naming/resolve-action-display-name'
+} from './resolve-action-display-name'
 import {
   resolvedDisplayNameDefaultName,
   resolvedDisplayNameName,
   UNRESOLVED_REFERENCE_LABEL,
+  type ResolvedDisplayName,
 } from '../../../primitives/identity/resolved-display-name'
 import {
   monsterActionAuthoring,
   type MonsterActionNameAuthority,
 } from '../../../content/monster/action/authoring/action-authoring'
+import { resolveAuthoredDisplayName } from '../../../content/naming/resolve-definition-display-name'
 import type { CreatureEquipmentCatalog } from '../../creature/equipment/equipment'
 import type { EquipmentInstance } from '../../../content/equipment/instance/instance'
 import type { MagicPropertyDefinitionProvider } from '../../../content/equipment/instance/magic-property'
@@ -20,6 +22,7 @@ export { UNRESOLVED_REFERENCE_LABEL as MONSTER_ACTION_UNRESOLVED_REFERENCE } fro
 export type MonsterActionIdentitySourceState = 'resolved' | 'pending' | 'missing' | 'none'
 
 export type ResolvedMonsterActionIdentity = {
+  identity: ResolvedDisplayName
   authority: MonsterActionNameAuthority
   sourceState: MonsterActionIdentitySourceState
   defaultName?: string
@@ -28,13 +31,7 @@ export type ResolvedMonsterActionIdentity = {
   displayName: string
 }
 
-export type MonsterActionIdentitySubject = {
-  kind: string
-  name?: string
-  familyId?: string
-  recognizedPresetId?: string
-  equipmentEntryId?: string
-}
+export type MonsterActionIdentitySubject = ResolveActionDisplayNameInput['action']
 
 export type MonsterActionEquipmentCatalogStatus = 'pending' | 'ready' | 'error'
 
@@ -91,14 +88,19 @@ export function resolveMonsterActionIdentity(
 ): ResolvedMonsterActionIdentity {
   const action = input.action
   if (!action || typeof action.kind !== 'string') {
-    return { authority: 'authored', sourceState: 'none', displayName: '' }
+    return {
+      identity: resolveAuthoredDisplayName(undefined),
+      authority: 'authored',
+      sourceState: 'none',
+      displayName: '',
+    }
   }
   const authoring = monsterActionAuthoring(action)
   const stored = explicitName(action.name)
   const resolved = resolveActionDisplayName(toIdentityInput(input))
   const authority = authoring.name
   if (authority === 'authored') {
-    return { authority, sourceState: 'none', displayName: stored ?? '' }
+    return { identity: resolved, authority, sourceState: 'none', displayName: stored ?? '' }
   }
   const sourceState = sourceStateFromResolved(resolved, action, input)
   const resolvedName = resolvedDisplayNameName(resolved)
@@ -110,6 +112,7 @@ export function resolveMonsterActionIdentity(
     stored ??
     (resolvedName || (resolved.source === 'unresolved-reference' ? UNRESOLVED_REFERENCE_LABEL : ''))
   return {
+    identity: resolved,
     authority,
     sourceState,
     ...(defaultName ? { defaultName } : {}),

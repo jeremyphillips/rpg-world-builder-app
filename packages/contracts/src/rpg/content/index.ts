@@ -1,5 +1,3 @@
-import './mechanical-definition-registrations'
-
 export * from './lib'
 export * from './monster/action/presets'
 export * from './tables'
@@ -23,15 +21,15 @@ export * from './monster/forms/forms'
 export * from './monster/forms/form-availability'
 export * from './monster/forms/forms-plan'
 export * from './monster/action/references/action-removal-plan'
-export * from './creature/trait-presets/trait-presets'
-export * from './creature/trait-presets/default-creature-trait-preset-config'
+export * from './monster/traits/presets/trait-presets'
+export * from './monster/traits/presets/default-creature-trait-preset-config'
 export {
   parseMonsterPresetTraitDraftForFormat,
   parseMonsterPresetTraitForFormat,
   type MonsterPresetTrait,
   type MonsterPresetTraitDraft,
   type MonsterPresetTraitForFormat,
-} from './creature/trait-presets/trait-preset-schema'
+} from './monster/traits/presets/trait-preset-schema'
 export type { CreatureTraitDurationUnit } from './creature/traits/trait-duration'
 export * from './creature/traits/effects'
 export * from './creature/traits'

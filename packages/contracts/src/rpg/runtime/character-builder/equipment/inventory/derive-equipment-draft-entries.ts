@@ -41,6 +41,9 @@ import { getBuilderSelectedStartingLevel } from '../../progression/builder-level
 import type { SystemRulesetId } from '../../../../primitives/ruleset'
 import type { MagicItemRarity } from '../../../../vocab/magic-item/rarity'
 import type { MagicItemAllowanceRequirement } from '../../equipment/inventory/magic-item-selection'
+import { appendGrantEquipmentFromActiveCohort } from '../../assembly/assemble-grant-equipment'
+import type { CharacterClass } from '../../../../content/classes/class'
+import type { ChoiceSet } from '../../choice-set'
 
 function grantSelectionSource(): CharacterSelectionSource[] {
   return [{ kind: 'grant' }]
@@ -514,6 +517,8 @@ type DeriveEquipmentDraftOptions = {
   startingWealth?: StartingWealthRules
   rulesetId?: SystemRulesetId
   magicItemRequirement?: MagicItemAllowanceRequirement
+  characterClass?: CharacterClass
+  choiceSets?: readonly ChoiceSet[]
 }
 
 /** Package, magic-item, and purchase channels, before generic grants. */
@@ -646,9 +651,14 @@ export function deriveEquipmentDraftEntries(
   catalogIndex: CharacterBuildCatalogIndex,
   options?: DeriveEquipmentDraftOptions,
 ): CharacterEquipment {
-  return appendGrantsFromDraft(
-    draft,
-    catalogIndex,
-    inventoryBeforeGenericGrants(draft, catalogIndex, options),
-  )
+  const characterClass =
+    options?.characterClass ??
+    (draft.class.classId ? catalogIndex.classes.get(draft.class.classId) : undefined)
+  const withPackage = inventoryBeforeGenericGrants(draft, catalogIndex, options)
+  const withContentGrants = appendGrantEquipmentFromActiveCohort(draft, catalogIndex, withPackage, {
+    characterClass,
+    choiceSets: options?.choiceSets,
+  })
+
+  return appendGrantsFromDraft(draft, catalogIndex, withContentGrants)
 }

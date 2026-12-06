@@ -56,6 +56,10 @@ pnpm --filter @rpg/dashboard exec vitest run \
 
 The test seeds session cookies through `/api/auth/csrf` + `/api/auth/login`, then drives Swarm edit on the proxy origin. Without `pnpm dev` on `:8080` or `DEV_AGENT_*`, the file’s `describe` is omitted and those two tests do not run in the full monsters node slice (441 passed + 2 skipped vs 443 when the harness is up).
 
+For an isolated worktree proxy, set `FORM_VALIDATION_PROXY_ORIGIN` to that
+proxy origin. Set `DEV_AGENT_ENV_FILE` to the original checkout’s credentials
+file when the worktree has its own dashboard server.
+
 ## Spell resolution save (proxy browser)
 
 With `pnpm dev` on `:8080` and root `.env.local` (`DEV_AGENT_*`), run:

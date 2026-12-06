@@ -114,7 +114,7 @@ type FeatureRowDefault = {
   kind?: 'custom' | 'spellcasting' | 'subclass-choice'
   name: string
   level: number
-  grants: never[]
+  grantGroups: never[]
   intro?: string
 }
 
@@ -223,7 +223,7 @@ describe('class feature master-detail validation pilot', () => {
             {
               name: '',
               level: 1,
-              grants: [],
+              grantGroups: [],
             },
           ],
         }}
@@ -258,7 +258,7 @@ describe('class feature master-detail validation pilot', () => {
               kind: 'custom',
               name: '',
               level: 1,
-              grants: [],
+              grantGroups: [],
             },
           ],
         }}
@@ -290,13 +290,13 @@ describe('class feature master-detail validation pilot', () => {
               kind: 'custom',
               name: '',
               level: 1,
-              grants: [],
+              grantGroups: [],
             },
             {
               kind: 'custom',
               name: '',
               level: 2,
-              grants: [],
+              grantGroups: [],
             },
           ],
         }}
@@ -323,7 +323,7 @@ describe('class feature master-detail validation pilot', () => {
               kind: 'spellcasting',
               name: '',
               level: 1,
-              grants: [],
+              grantGroups: [],
               intro: '',
             },
           ],
@@ -354,7 +354,7 @@ describe('class feature master-detail validation pilot', () => {
               kind: 'subclass-choice',
               name: '',
               level: 3,
-              grants: [],
+              grantGroups: [],
             },
           ],
         }}
@@ -382,7 +382,7 @@ describe('class feature master-detail validation pilot', () => {
             {
               name: '',
               level: 1,
-              grants: [],
+              grantGroups: [],
             },
           ],
         }}
@@ -409,13 +409,13 @@ describe('class feature master-detail validation pilot', () => {
               kind: 'custom',
               name: '',
               level: 1,
-              grants: [],
+              grantGroups: [],
             },
             {
               kind: 'custom',
               name: '',
               level: 2,
-              grants: [],
+              grantGroups: [],
             },
           ],
         }}

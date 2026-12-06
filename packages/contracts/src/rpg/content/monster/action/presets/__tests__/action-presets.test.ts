@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import '../../../../mechanical-definition-registrations'
 import { ACTION_VOCABULARY_ENTRIES } from '../../../../../vocab/action/action-vocabulary'
 import { getFlatRecognizedPreset } from '../../../../preset-family/mechanical-definition-registry'
 import { getPresetFamily } from '../../../../preset-family/mechanical-definition-registry'

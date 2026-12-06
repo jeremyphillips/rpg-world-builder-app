@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   MAX_CHARACTER_LEVEL,
+  type GrantGroups,
   addCustomRefinementIssue,
   campaignLevelSchema,
   classFeatureKindSchema,
@@ -8,30 +9,22 @@ import {
   contentTableSchema,
 } from '@rpg/contracts'
 
-import {
-  GRANT_DEFAULT_UNLOCK_LEVEL,
-  createGrantRowFormSchema,
-} from '../../lib/forms/grants/grant-form-schema'
+import { persistedGrantGroupsFormSchema } from '../../lib/forms/grants/persisted-grant-form-schema'
 
 function refineFeatureRowGrantUnlockLevels(
-  row: { level: number; grants?: { unlockLevel?: number | string }[] },
+  row: { level: number; grantGroups: GrantGroups },
   ctx: z.RefinementCtx,
 ): void {
-  for (const [index, grant] of (row.grants ?? []).entries()) {
-    const unlockLevel = grant.unlockLevel
-    if (unlockLevel === undefined || unlockLevel === GRANT_DEFAULT_UNLOCK_LEVEL) continue
-
-    const numericUnlock = typeof unlockLevel === 'number' ? unlockLevel : Number(unlockLevel)
-    if (!Number.isFinite(numericUnlock)) continue
-
-    if (numericUnlock <= row.level) {
+  for (const [index, group] of row.grantGroups.entries()) {
+    const unlockLevel = group.unlock?.level
+    if (unlockLevel !== undefined && unlockLevel < row.level) {
       addCustomRefinementIssue(
         ctx,
         classValidationMessages.grantGroupUnlockAfterFeatureLevel({
-          unlockLevel: numericUnlock,
+          unlockLevel,
           featureLevel: row.level,
         }),
-        ['grants', index, 'unlockLevel'],
+        ['grantGroups', index, 'unlock', 'level'],
       )
     }
   }
@@ -47,7 +40,7 @@ function createFeatureRowBaseFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) 
       intro: z.string().optional(),
       description: z.string().optional(),
       level: levelField,
-      grants: z.array(createGrantRowFormSchema(maxLevel)),
+      grantGroups: persistedGrantGroupsFormSchema,
     })
     .superRefine(refineFeatureRowGrantUnlockLevels)
 }
@@ -74,7 +67,7 @@ export function createFeatureRowDraftFormSchema(maxLevel: number = MAX_CHARACTER
     name: z.string(),
     description: z.string().optional(),
     level: levelField,
-    grants: z.array(createGrantRowFormSchema(maxLevel)),
+    grantGroups: persistedGrantGroupsFormSchema,
     available: z.boolean().default(true),
     tables: z.array(contentTableSchema).default([]),
   })

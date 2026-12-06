@@ -1,7 +1,7 @@
 import { FacingBody } from './facing-body'
 import { FacingGuidance } from './facing-host-panel-chrome'
 import type { FacingHostPanelModel } from './facing-host-panel-model'
-import type { FacingPanelBodyOptions } from './facing-host-panel.lib'
+import { facingPanelHasPartialDocument, type FacingPanelBodyOptions } from './facing-host-panel.lib'
 
 export function FacingHostPanelBody({
   model,
@@ -20,7 +20,7 @@ export function FacingHostPanelBody({
     )
   }
 
-  if (model.status === 'incomplete' && model.document) {
+  if (model.document && facingPanelHasPartialDocument(model)) {
     return (
       <>
         <FacingBody

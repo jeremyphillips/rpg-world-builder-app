@@ -142,35 +142,22 @@ export {
   type ResolutionTargetRequirement,
 } from './requirements/target-requirements'
 export {
-  coerceRegisteredFixedAreaSaveResolution,
-  isFixedAreaSaveFamily,
-  registerFixedAreaSaveFamily,
-} from './envelope-save/fixed-area-save-family'
-export {
-  inactiveMonsterSaveResolutionClearPaths,
-  inactiveMonsterSaveResolutionFields,
-  monsterSaveResolutionNeedsInactiveBranchClear,
-  normalizeMonsterSaveResolutionForLifecycle,
-  stripInactiveMonsterSaveResolutionBranches,
-} from './selection/monster-save-selection-mode-cleanup'
+  inactiveSaveResolutionFields,
+  normalizeSaveResolutionDraft,
+  normalizeSavingThrowOutcomes,
+} from './envelope-save/normalize-save-resolution'
 export {
   CREATURE_AUTHORING_DC_MODES,
   getSaveMechanicalDescriptor,
-  registerSaveMechanicalDescriptor,
-  requireSaveMechanicalDescriptor,
   type SaveMechanicalDescriptor,
   type SaveMechanicalEffectsCapability,
   type SaveMechanicalPresentation,
   type SaveMechanicalTargeting,
 } from './envelope-save/save-mechanical-descriptor'
-export { refineSaveHostConstraints } from './envelope-save/save-host-constraints'
-export { registerSaveMechanicalDescriptors } from './envelope-save/save-mechanical-descriptors-registration'
 export {
-  SaveTargetingBinding,
+  type SaveTargetingBinding,
   deathBurstResolutionTargetingBinding,
-  envelopeSaveTargetingBinding,
   monsterSaveTargetingBinding,
-  resolveEnvelopeSaveTargetingBinding,
 } from './envelope-save/save-targeting-binding'
 export {
   formatEffectResolutionSummary,
@@ -263,11 +250,4 @@ export type {
   ResolutionWarningCode,
 } from './selection/selection-types'
 export { resolutionValidationMessages } from './validation-messages'
-export {
-  assertEnvelopeSaveRowScopePrefix,
-  deriveEnvelopeSaveAuthoringBinding,
-  envelopeSaveAuthoringPaths,
-  qualifyEnvelopeSaveAuthoringRowPath,
-  type EnvelopeSaveAuthoringBinding,
-  type EnvelopeSaveAuthoringBindingPaths,
-} from './envelope-save/envelope-save-authoring-binding'
+export { resolveEnvelopeSaveCapability } from './envelope-save/resolve-envelope-save-capability'

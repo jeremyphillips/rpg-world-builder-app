@@ -1,10 +1,10 @@
 import {
   choiceOptionTitle,
   isGrantGroupsEligible,
+  grantGroupsSchema,
   isPrimarySpellcastingAction,
   mergeCreatureTraitTemplateConfig,
-  monsterActionAuthoring,
-  resolveActionDisplayName,
+  resolveMonsterActionIdentity,
   resolveAuthoredDisplayName,
   resolveAuthoredName,
   resolveAuthoredOverrideDisplayName,
@@ -13,6 +13,7 @@ import {
   resolveTraitDisplayName,
   subclassChoiceFeatureLabel,
   type ContentTrait,
+  presentActionReference,
 } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../lib/forms/registry/content-form-registry'
@@ -30,9 +31,7 @@ import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values
 import type { MonsterFormsDraft } from '../monsters/lib/creature-forms/monster-forms-form-values'
 import type { MonsterActionDraftRow } from '../monsters/lib/actions/draft/monster-action-presets'
 import { monsterActionRowDisplayTitles } from '../monsters/lib/actions/list/monster-action-row-display-titles'
-import { presentActionReference } from '../monsters/lib/actions/references/monster-action-reference-presentation'
 import type { MonsterActionSection } from '../monsters/lib/actions/references/monster-action-equipment-references'
-import { formRowsToGrantGroups } from '../lib/forms/grants/grant-form-values'
 import type { ContentRowIdentityBinding, ContentRowIdentityKey } from './content-row-identity.types'
 
 export type ContentRowIdentityEnv = {
@@ -139,14 +138,17 @@ function monsterActionBinding(
   if (!row?.id || typeof row.kind !== 'string') {
     return { identity: resolveAuthoredDisplayName(undefined), editField: null }
   }
+  const resolved = resolveMonsterActionIdentity({
+    action: row,
+    equipment: env.values?.equipment,
+    equipmentCatalog: monsterEquipmentCatalog(env.ctx),
+    magicPropertyProvider: monsterMagicPropertyProvider(env.ctx),
+    equipmentCatalogStatus: env.ctx.equipmentCatalogStatus ?? 'pending',
+  })
   if (row.kind === 'spell' && isPrimarySpellcastingAction(row)) {
-    const name = row.name?.trim() || 'Spellcasting'
-    return {
-      identity: resolveAuthoredName(name),
-      editField: null,
-    }
+    return { identity: resolved.identity, editField: null }
   }
-  if (monsterActionAuthoring(row).name === 'authored') {
+  if (resolved.authority === 'authored') {
     const stored = row.name?.trim()
     if (row.kind === 'action-reference') {
       const presentation = presentActionReference({
@@ -170,28 +172,17 @@ function monsterActionBinding(
         allowInitialEditOnAdd: true,
       }
     }
-    return {
-      identity: stored ? resolveAuthoredName(stored) : resolveAuthoredDisplayName(undefined),
-      editField: 'name',
-      allowInitialEditOnAdd: true,
-    }
+    return { identity: resolved.identity, editField: 'name', allowInitialEditOnAdd: true }
   }
-  const identity = resolveActionDisplayName({
-    action: row,
-    equipment: env.values?.equipment,
-    equipmentCatalog: monsterEquipmentCatalog(env.ctx),
-    magicPropertyProvider: monsterMagicPropertyProvider(env.ctx),
-    equipmentCatalogStatus: env.ctx.equipmentCatalogStatus ?? 'pending',
-  })
   return {
-    identity,
+    identity: resolved.identity,
     editField: 'name',
     resetLabel: MONSTER_USE_DEFAULT_NAME_LABEL,
     detachLabel: pilotFamilyDetachLabel(row),
   }
 }
 
-function speciesTraitBinding(row: unknown): ContentRowIdentityBinding {
+export function resolveSpeciesTraitRowIdentity(row: unknown): ContentRowIdentityBinding {
   if (!isRecord(row)) {
     return { identity: resolveAuthoredDisplayName(undefined), editField: null }
   }
@@ -225,13 +216,13 @@ function speciesTraitBinding(row: unknown): ContentRowIdentityBinding {
       detachLabel: pilotFamilyDetachLabel(row),
     }
   }
-  if (kind === 'grant' && Array.isArray(row.grants)) {
-    const grantGroups = formRowsToGrantGroups(row.grants)
-    if (isGrantGroupsEligible(grantGroups)) {
+  if (kind === 'grant') {
+    const parsedGroups = grantGroupsSchema.safeParse(row.grantGroups)
+    if (parsedGroups.success && isGrantGroupsEligible(parsedGroups.data)) {
       const trait = {
         kind: 'grant' as const,
         id: typeof row.id === 'string' ? row.id : 'row',
-        grantGroups,
+        grantGroups: parsedGroups.data,
         nameOverride: typeof row.nameOverride === 'string' ? row.nameOverride : undefined,
       } satisfies ContentTrait
       const override = trait.nameOverride?.trim()
@@ -292,7 +283,7 @@ export function resolveContentRowIdentity(input: {
         itemNoun: input.itemNoun,
       })
     case 'species-traits':
-      return speciesTraitBinding(input.row)
+      return resolveSpeciesTraitRowIdentity(input.row)
     case 'species-heritage-options': {
       const stored =
         isRecord(input.row) && typeof input.row.name === 'string' ? input.row.name.trim() : ''

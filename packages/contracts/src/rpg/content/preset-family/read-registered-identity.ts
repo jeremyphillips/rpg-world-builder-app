@@ -5,7 +5,11 @@ export type RegisteredIdentitySource =
   | 'unresolved-definition'
   | 'unresolved-preset'
   | 'unresolved-family'
-import { getFlatRecognizedPreset, getPresetFamily } from './mechanical-definition-registry'
+import {
+  getFlatRecognizedPreset,
+  getPresetFamily,
+  listPresetFamilies,
+} from './mechanical-definition-registry'
 import {
   getRegisteredDefinitionLabel,
   getRegisteredMechanicalDefinition,
@@ -80,15 +84,24 @@ export function readRegisteredIdentity(
 
   if (recognizedPresetId) {
     const flat = getFlatRecognizedPreset(key.namespace, registryDefinitionId, recognizedPresetId)
-    if (!flat) {
+    if (flat) {
       return {
-        defaultLabel: definitionLabel,
-        source: 'unresolved-preset',
+        defaultLabel: flat.label,
+        source: 'recognized-preset',
+      }
+    }
+    for (const family of listPresetFamilies(key.namespace, registryDefinitionId)) {
+      const preset = family.presets.find((row) => row.id === recognizedPresetId)
+      if (preset) {
+        return {
+          defaultLabel: preset.label,
+          source: 'recognized-preset',
+        }
       }
     }
     return {
-      defaultLabel: flat.label,
-      source: 'recognized-preset',
+      defaultLabel: definitionLabel,
+      source: 'unresolved-preset',
     }
   }
 

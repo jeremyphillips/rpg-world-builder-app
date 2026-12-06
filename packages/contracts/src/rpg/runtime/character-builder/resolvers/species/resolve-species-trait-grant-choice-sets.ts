@@ -1,52 +1,8 @@
-import {
-  isEffectiveAvailable,
-  resolveDefaultSpeciesAccess,
-  resolveEffectiveCampaignAccess,
-  resolveEffectiveSpeciesTraitAccess,
-} from '../../../../content/lib/campaign-access'
-import { resolveTraitDisplayName } from '../../../../content/lib/grants/trait-display'
-import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
-import type { ContentTrait } from '../../../../content/lib/grants'
-import type { Species } from '../../../../content/species'
-import { isContentPlayableFor } from '../../../content-access/content-resolution-policy'
-import type { ChoiceSet, ChoiceSetOwnerKind } from '../../choice-set'
+import type { ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
-import { resolveSelectedHeritageOptionId } from './resolve-species-heritage-choice-sets'
-import { unlockedGrantChoiceSets } from '../grants/unlocked-grant-choice-sets'
-
-function traitGrantChoiceSets(
-  trait: ContentTrait,
-  species: Species,
-  catalogIndex: CharacterBuildCatalogIndex,
-  traitKey: string,
-  ownerKind: Extract<ChoiceSetOwnerKind, 'species' | 'heritage'>,
-): ChoiceSet[] {
-  const traitName = resolvedDisplayNameName(resolveTraitDisplayName(trait))
-
-  return unlockedGrantChoiceSets(
-    trait,
-    catalogIndex,
-    {
-      sourceType: 'species',
-      sourceId: species.id,
-      slot: `trait:${traitKey}`,
-      provenance: {
-        ownerKind,
-        ownerLabel: ownerKind === 'heritage' ? traitName : species.name,
-        featureLabel: traitName,
-      },
-    },
-    {
-      parentLevel: 1,
-      grantSlot: (grant) => `trait:${traitKey}:grant:${grant.id}`,
-    },
-  )
-}
-
-type SpeciesWithAccess = Species & {
-  campaignAccess?: ReturnType<typeof resolveDefaultSpeciesAccess>
-}
+import { resolveChoiceSetsFromActiveCohort } from '../grants/active-grant-choice-sets'
+import { collectActiveCharacterGrants } from '../grants/collect-active-character-grants'
 
 /** Builds species trait and selected-heritage grant ChoiceSets at level 1. */
 export function resolveSpeciesTraitGrantChoiceSets(
@@ -57,39 +13,19 @@ export function resolveSpeciesTraitGrantChoiceSets(
   const speciesId = draft.species.speciesId
   if (!speciesId) return []
 
-  const species = catalogIndex.species.get(speciesId) as SpeciesWithAccess | undefined
+  const species = catalogIndex.species.get(speciesId)
   if (!species) return []
 
-  const speciesAccess = resolveDefaultSpeciesAccess(species.campaignAccess)
-
-  const choiceSets = species.traits.flatMap((trait) => {
-    const effective = resolveEffectiveSpeciesTraitAccess(speciesAccess, trait)
-    if (!isEffectiveAvailable(effective)) return []
-    if (!isContentPlayableFor({ campaignAccess: effective }, context.playActor)) return []
-    return traitGrantChoiceSets(trait, species, catalogIndex, trait.id, 'species')
+  const cohort = collectActiveCharacterGrants({
+    draft,
+    catalogIndex,
+    buildContext: context,
   })
 
-  const heritageOptionId = resolveSelectedHeritageOptionId(draft, species)
-  if (heritageOptionId && species.heritage) {
-    const heritageOption = species.heritage.options.find((option) => option.id === heritageOptionId)
-    if (heritageOption) {
-      const effective = resolveEffectiveCampaignAccess(speciesAccess, heritageOption.campaignAccess)
-      if (
-        isEffectiveAvailable(effective) &&
-        isContentPlayableFor({ campaignAccess: effective }, context.playActor)
-      ) {
-        choiceSets.push(
-          ...traitGrantChoiceSets(
-            heritageOption,
-            species,
-            catalogIndex,
-            `heritage:${heritageOptionId}`,
-            'heritage',
-          ),
-        )
-      }
-    }
-  }
+  const speciesOccurrences = cohort.filter((occurrence) => {
+    const kind = occurrence.sources[0]?.kind
+    return kind === 'speciesTrait' || kind === 'heritageOption'
+  })
 
-  return choiceSets
+  return resolveChoiceSetsFromActiveCohort(speciesOccurrences, catalogIndex)
 }

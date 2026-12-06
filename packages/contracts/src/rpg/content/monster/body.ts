@@ -170,8 +170,24 @@ export const createMonsterDraftInputSchema = monsterDraftInputSchema.superRefine
   refineMonsterDraftBody(input as MonsterBodyDraft, ctx),
 )
 
+function monsterUpdateCollectionFields<
+  T extends typeof monsterBodySchema.shape | typeof monsterBodyDraftSchema.shape,
+>(shape: T) {
+  // Full-record defaults belong to create/read. A partial update must not clear a sibling field.
+  return {
+    armorClass: z.undefined().or(shape.armorClass),
+    communication: z.undefined().or(shape.communication),
+    equipment: z.undefined().or(shape.equipment),
+    traits: z.undefined().or(shape.traits),
+    actions: z.undefined().or(shape.actions),
+    bonusActions: z.undefined().or(shape.bonusActions),
+    reactions: z.undefined().or(shape.reactions),
+  }
+}
+
 export const updateMonsterInputSchema = mergeSystemOverlayUpdateEnvelope(
   monsterPublishInputSchema.partial().extend({
+    ...monsterUpdateCollectionFields(monsterBodySchema.shape),
     creatureFamilyIds: monsterBodyFields.creatureFamilyIds.nullable(),
     classIds: monsterBodyFields.classIds.nullable(),
     experiencePointsOverride: z.number().int().min(0).nullable().optional(),
@@ -188,6 +204,8 @@ export const updateMonsterDraftInputSchema = mergeSystemOverlayUpdateEnvelope(
   monsterDraftInputSchema
     .partial()
     .extend({
+      ...monsterUpdateCollectionFields(monsterBodyDraftSchema.shape),
+      sizes: z.undefined().or(monsterBodyDraftSchema.shape.sizes),
       creatureFamilyIds: monsterBodyFields.creatureFamilyIds.nullable(),
       classIds: monsterBodyFields.classIds.nullable(),
       movementAlternative: movementAlternativeSchema.nullable().optional(),

@@ -12,7 +12,7 @@ export function refineActionIdentityFields(
   action: IdentityCarrier,
   ctx: z.RefinementCtx,
   path: (string | number)[],
-): void {
-  if (!action.kind) return
-  refineMechanicalIdentityFields('monster-action', action.kind, action, ctx, path)
+): boolean {
+  if (!action.kind) return true
+  return refineMechanicalIdentityFields('monster-action', action.kind, action, ctx, path)
 }

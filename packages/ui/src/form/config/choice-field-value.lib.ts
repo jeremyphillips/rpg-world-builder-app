@@ -17,7 +17,7 @@ function stringEntries(values: readonly unknown[]): string[] {
 }
 
 /** Required single-select uses `''`; optional uses `undefined` — see `fieldDefaultValue`. */
-function singleSelectEmptySentinel(emptyValue: string | string[]): string | undefined {
+function singleSelectEmptySentinel(emptyValue: string | string[] | undefined): string | undefined {
   return typeof emptyValue === 'string' ? emptyValue : undefined
 }
 
@@ -25,10 +25,10 @@ function singleSelectEmptySentinel(emptyValue: string | string[]): string | unde
 export function coerceStoredChoiceValue(
   multiple: boolean | undefined,
   value: unknown,
-  emptyValue: string | string[],
+  emptyValue: string | string[] | undefined,
 ): string | string[] | undefined {
   if (isMultiChoiceField(multiple)) {
-    if (!Array.isArray(value)) return [...emptyValue]
+    if (!Array.isArray(value)) return [...(emptyValue ?? [])]
     return stringEntries(value)
   }
 

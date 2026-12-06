@@ -1,9 +1,8 @@
+import { type AbilityPreviewContextAdapter } from '@rpg/contracts'
 import {
   deriveEnvelopeSaveAuthoringBinding,
   qualifyEnvelopeSaveAuthoringRowPath,
-  requireSaveMechanicalDescriptor,
-  type AbilityPreviewContextAdapter,
-} from '@rpg/contracts'
+} from '../forms/mechanics/save-authoring/envelope-save-authoring-binding'
 import type { FormItem } from '@rpg/ui/form'
 
 import { composeEnvelopeSaveAuthoringFields } from '../forms/mechanics/save-authoring/compose-envelope-save-authoring-fields'
@@ -17,11 +16,10 @@ export function traitSaveAuthoringFields(
   ctx: ContentFormCtx,
   input?: { previewContext?: AbilityPreviewContextAdapter; includeInlineTitleName?: boolean },
 ): FormItem[] {
-  const descriptor = requireSaveMechanicalDescriptor({
+  const binding = deriveEnvelopeSaveAuthoringBinding({
     namespace: 'creature-trait',
     definitionId: 'save',
   })
-  const binding = deriveEnvelopeSaveAuthoringBinding({ descriptor })
   const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(ROW_SCOPE_PREFIX, path)
 
   const includeInlineTitleName = input?.includeInlineTitleName ?? true

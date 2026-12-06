@@ -3,8 +3,6 @@ import type {
   ContentDemotionResult,
   ContentUsageBlocker,
 } from '@rpg/contracts'
-import { toApiValidationIssues } from '@rpg/contracts'
-import { ZodError } from 'zod'
 
 import { HttpError } from '../../../lib/http-error'
 import type { HomebrewDoc } from './content-write-config'
@@ -13,6 +11,7 @@ import {
   resolveAuthoritativeContentUsageBlockers,
 } from './content-usage/content-usage-resolvers'
 import type { ContentWriteConfig, WriteEntityBase } from './content-write-config'
+import { contentEntityBody } from './resolve-system-overlay.lib'
 import { resolveContentEntityForWrite, runValidateBeforeWrite } from './content-write.service'
 
 async function evaluateContentDemotionBlockers<T extends WriteEntityBase>(
@@ -55,27 +54,6 @@ export async function getContentDemotionAvailability<T extends WriteEntityBase>(
   return { status: 'allowed' }
 }
 
-function assertPublishReady<T extends WriteEntityBase>(
-  config: ContentWriteConfig<T>,
-  entity: T,
-): void {
-  try {
-    config.storedSchema.parse({ ...entity, status: 'published' })
-  } catch (err) {
-    if (err instanceof ZodError) {
-      throw new HttpError(
-        400,
-        'validation_error',
-        'Content is incomplete and cannot be published.',
-        {
-          issues: toApiValidationIssues(err.issues),
-        },
-      )
-    }
-    throw err
-  }
-}
-
 /** Promote a homebrew draft to published — no blocker evaluation. */
 export async function promoteContentToPublished<T extends WriteEntityBase>(
   config: ContentWriteConfig<T>,
@@ -88,7 +66,12 @@ export async function promoteContentToPublished<T extends WriteEntityBase>(
     throw new HttpError(403, 'forbidden', 'System content is always published.')
   }
 
-  assertPublishReady(config, entity)
+  if (entity.status === 'published') return entity
+
+  const revision: unknown = Reflect.get(entity, 'updatedAt')
+  if (typeof revision !== 'string') {
+    throw new HttpError(500, 'internal_error', 'The draft is missing its stored revision.')
+  }
   await runValidateBeforeWrite(config, {
     campaignId,
     rulesetId: campaign.rulesetId,
@@ -97,18 +80,22 @@ export async function promoteContentToPublished<T extends WriteEntityBase>(
     input: {},
     normalized: {},
     existing: entity,
-    effectiveBody: entity as unknown as Record<string, unknown>,
+    effectiveBody: contentEntityBody(entity as unknown as Record<string, unknown>),
   })
 
   const updated = await config.homebrewModel
     .findOneAndUpdate(
-      { _id: entityId, campaignId },
+      { _id: entityId, campaignId, status: 'draft', updatedAt: revision },
       { $set: { status: 'published' } },
       { returnDocument: 'after' },
     )
     .lean<HomebrewDoc>()
   if (!updated) {
-    throw new HttpError(404, 'not_found', 'Homebrew record not found.')
+    throw new HttpError(
+      409,
+      'stale_revision',
+      'The draft changed during publication. Reload and try again.',
+    )
   }
 
   const parsed = config.toHomebrewEntity(updated)

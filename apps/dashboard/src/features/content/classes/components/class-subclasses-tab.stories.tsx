@@ -22,7 +22,7 @@ function TabStory({
       id: 'fighter-subclass',
       name: 'Fighter Subclass',
       level: 3,
-      grants: [],
+      grantGroups: [],
     },
   ],
   mode = 'edit' as const,

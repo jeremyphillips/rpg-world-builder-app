@@ -44,7 +44,7 @@ function FeatureTablesFieldHarness() {
         {
           name: 'Rage',
           level: 1,
-          grants: [],
+          grantGroups: [],
           tables: [],
           available: true,
         },

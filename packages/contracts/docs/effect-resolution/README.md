@@ -1,7 +1,10 @@
 # Effect resolution docs
 
 Normative documentation for the reusable effect-resolution framework and its
-content-type adapters.
+content-type adapters. Action placement and preset provenance →
+[action-architecture.md](../action-architecture.md). Trait template inventory (non-normative counts) →
+[creature-trait-inventory.md](../creature-trait-inventory.md). Runtime layering →
+[runtime-resolution-boundaries.md](../runtime-resolution-boundaries.md).
 
 | Doc                                                            | Audience                                                |
 | -------------------------------------------------------------- | ------------------------------------------------------- |
@@ -12,6 +15,7 @@ content-type adapters.
 | [subclass-features.md](./subclass-features.md)                 | Future — subclass feature attachment                    |
 | [monster-actions.md](./monster-actions.md)                     | Monster `save` attachment and multiattack sequence      |
 | [action-architecture.md](../action-architecture.md)            | Layers, kinds, preset provenance, and what is not built |
+| [mechanics-extension-walkthroughs.md](../mechanics-extension-walkthroughs.md) | Shared-effect and host-attachment extension checklists |
 
 **Envelope:** [`src/rpg/content/lib/resolution/`](../../src/rpg/content/lib/resolution/)
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   applyStableNestedContentKeys,
   deriveEnvelopeSlugFromInput,
+  normalizeHomebrewWriteInput,
   regenerateNestedContentKeysForDuplicate,
 } from './apply-content-keys'
 import {
@@ -341,6 +342,29 @@ describe('stabilizeGrantRowIds', () => {
     ])
 
     expect(() => applyStableNestedContentKeys(incoming, stored)).toThrow(ContentKeyError)
+  })
+
+  it('allocates a new owner ID while retaining grant IDs in a copied owner', () => {
+    const feature = {
+      id: 'thieves-cant',
+      name: "Thieves' Cant",
+      grantGroups: [
+        {
+          grants: [
+            { id: 'language-choice', kind: 'languageChoice', choose: 1, categories: ['standard'] },
+          ],
+        },
+      ],
+    }
+    const copy = { ...structuredClone(feature), id: 'new-copy' }
+    const written = normalizeHomebrewWriteInput(
+      { features: [copy, feature] },
+      { features: [feature] },
+      'update',
+    )
+    expect(written).toEqual({
+      features: [{ ...feature, id: 'thieves-cant-2' }, feature],
+    })
   })
 
   it('rejects a readable seed id that is not already stored', () => {

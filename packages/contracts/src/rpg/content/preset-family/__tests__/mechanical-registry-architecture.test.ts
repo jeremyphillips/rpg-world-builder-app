@@ -1,12 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { resolveActionDisplayName } from '../../../runtime/monster/action/resolve-action-display-name'
+import { describe, expect, it, vi } from 'vitest'
 import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
 import type { z } from 'zod'
 
-import {
-  listRegisteredDefinitions,
-  resolveActionDisplayName,
-  type MechanicalDefinitionNamespace,
-} from '../../naming'
+import { listRegisteredDefinitions, type MechanicalDefinitionNamespace } from '../../naming'
 import { getPresetFamily } from '../mechanical-definition-registry'
 
 type ZodObjectDefLike = {
@@ -86,6 +83,26 @@ describe('mechanical registry architecture', () => {
 })
 
 describe('mechanical registry naming load path', () => {
+  it('reads the same definitions on cold and repeated entrypoint imports', async () => {
+    vi.resetModules()
+    const naming = await import('../../naming')
+    const fromNaming = naming.listRegisteredDefinitions({ namespace: 'monster-action' })
+    const content = await import('../../index')
+    expect(content.listRegisteredDefinitions({ namespace: 'monster-action' })).toEqual(fromNaming)
+
+    vi.resetModules()
+    const afterReset = await import('../../index')
+    const afterNaming = await import('../../naming')
+    const ids = (rows: ReturnType<typeof afterReset.listRegisteredDefinitions>) =>
+      rows.map((definition) => definition.definitionId)
+    expect(ids(afterReset.listRegisteredDefinitions({ namespace: 'monster-action' }))).toEqual(
+      ids(fromNaming),
+    )
+    expect(ids(afterNaming.listRegisteredDefinitions({ namespace: 'monster-action' }))).toEqual(
+      ids(fromNaming),
+    )
+  })
+
   it('resolves Multiattack via naming barrel without direct registration imports', () => {
     expect(
       resolvedDisplayNameName(resolveActionDisplayName({ action: { kind: 'multiattack' } })),

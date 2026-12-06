@@ -20,7 +20,7 @@ import type {
   CharacterBuildValidationPhase,
   CharacterBuildValidationResult,
 } from './types'
-import { validateChoiceSetsForStep } from './validate-choice-sets'
+import { validateChoiceSetsForStep, validateOrphanChoiceSelections } from './validate-choice-sets'
 import { validateEquipment } from './validate-equipment'
 import { validateEquipmentPurchases } from './validate-equipment-purchases'
 import { validateGrantedSpellReferences } from './validate-granted-spells'
@@ -202,6 +202,7 @@ export function validateCharacterBuild(
       : []),
     ...validateEquipmentPurchases(draft, context),
     ...validateGrantedSpellReferences(draft, context),
+    ...validateOrphanChoiceSelections(draft, choiceSets),
   ]
   return { ok: issues.length === 0, issues }
 }

@@ -34,6 +34,43 @@ describe('rules preview lockdown', () => {
     expect(facing.status).toBe('ready')
   })
 
+  it('uses the same authored grant rules for draft and persisted class features', () => {
+    const host = { className: 'Example', rulesetId: DEFAULT_SYSTEM_RULESET_ID } as const
+    const feature: Extract<ClassBodyFeature, { kind: 'custom' }> = {
+      id: 'training',
+      kind: 'custom',
+      name: 'Training',
+      level: 1,
+      grantGroups: [
+        {
+          unlock: { level: 3 },
+          grants: [{ id: 'languages', kind: 'languages', languageIds: ['common', 'elvish'] }],
+        },
+      ],
+    }
+    const draft = resolveFacing({ domain: 'classFeature', source: 'draft', row: feature, host })
+    const persisted = resolveFacing({ domain: 'classFeature', source: 'persisted', feature, host })
+    expect(draft).toEqual(persisted)
+    expect(draft).toMatchObject({
+      status: 'ready',
+      document: {
+        blocks: [
+          {
+            kind: 'rules',
+            document: [
+              [
+                {
+                  kind: 'text',
+                  value: expect.stringMatching(/Level 3:.*Common.*Elvish/i),
+                },
+              ],
+            ],
+          },
+        ],
+      },
+    })
+  })
+
   it('marks absent kind incomplete and unknown explicit kind invalid', () => {
     const missingKind = adaptClassFeatureDraftRow({ name: 'Mystery' })
     expect(missingKind).toEqual({
@@ -66,6 +103,101 @@ describe('rules preview lockdown', () => {
     ).toEqual(expected)
   })
 
+  it.each([
+    ['pending', { code: 'catalog-pending', catalog: 'spells' }],
+    ['error', { code: 'catalog-error', catalog: 'spells' }],
+    ['ready', { code: 'missing-spell-reference' }],
+  ] as const)(
+    'keeps class feature notes during %s spell resolution',
+    (spellCatalogStatus, reason) => {
+      const feature = {
+        id: 'training',
+        kind: 'custom',
+        name: 'Training',
+        level: 1,
+        description: '<p>Teach the group.</p>',
+        grantGroups: [
+          {
+            grants: [
+              {
+                id: 'spells',
+                kind: 'spells',
+                ability: 'wis',
+                spellIds: ['missing'],
+                availability: 'always_prepared',
+              },
+            ],
+          },
+        ],
+      } satisfies ClassBodyFeature
+      const host = {
+        className: 'Example',
+        rulesetId: DEFAULT_SYSTEM_RULESET_ID,
+        spellCatalogStatus,
+        spellsById: new Map(),
+      } as const
+      const draft = resolveFacing({ domain: 'classFeature', source: 'draft', row: feature, host })
+      const persisted = resolveFacing({
+        domain: 'classFeature',
+        source: 'persisted',
+        feature,
+        host,
+      })
+      expect(draft).toEqual(persisted)
+      expect(draft).toMatchObject({
+        status: 'unavailable',
+        reason,
+        document: {
+          blocks: expect.arrayContaining([{ kind: 'richText', html: feature.description }]),
+        },
+      })
+    },
+  )
+
+  it('preserves authored notes when a species Save is incomplete', () => {
+    const row = {
+      id: 'save-notes',
+      kind: 'save' as const,
+      name: 'Searing Wave',
+      details: '<p>Only when startled.</p>',
+      grantGroups: [],
+      overrideDisplay: false,
+      available: true,
+    }
+    const resolution = resolveFacing({
+      domain: 'trait',
+      source: 'draft',
+      hostId: 'species-traits',
+      row,
+    })
+    expect(resolution).toMatchObject({
+      status: 'incomplete',
+      reason: { code: 'incomplete-trait' },
+      document: {
+        heading: 'Searing Wave',
+        blocks: [{ kind: 'richText', html: '<p>Only when startled.</p>' }],
+      },
+    })
+  })
+
+  it('retains authored rules when a persisted template definition is missing', () => {
+    const resolution = resolveFacing({
+      domain: 'trait',
+      source: 'persisted',
+      trait: {
+        id: 'removed',
+        kind: 'template',
+        templateId: 'removed-template',
+        details: '<p>Keep the authored detail.</p>',
+      },
+    })
+    expect(resolution).toMatchObject({
+      status: 'invalid',
+      reason: { code: 'unresolvable-record' },
+      document: { blocks: [{ kind: 'richText', html: '<p>Keep the authored detail.</p>' }] },
+    })
+  })
+
   it('returns inapplicable for custom species trait drafts', () => {
     expect(
       resolveSpeciesTraitDraftFacing({
@@ -73,7 +205,7 @@ describe('rules preview lockdown', () => {
         kind: 'custom',
         name: 'Notes',
         description: '<p>Freeform</p>',
-        grants: [],
+        grantGroups: [],
         overrideDisplay: false,
         available: true,
       } as never),
@@ -86,7 +218,7 @@ describe('rules preview lockdown', () => {
       kind: 'custom' as const,
       name: 'Notes',
       description: '<p>Freeform</p>',
-      grants: [],
+      grantGroups: [],
       overrideDisplay: false,
       available: true,
     }

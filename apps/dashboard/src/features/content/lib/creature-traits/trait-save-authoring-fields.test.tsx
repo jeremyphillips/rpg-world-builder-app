@@ -6,14 +6,12 @@ import { join } from 'node:path'
 import { useEffect } from 'react'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
 import {
   deriveEnvelopeSaveAuthoringBinding,
   envelopeSaveAuthoringPaths,
-  getResolutionOutcomeResultLabel,
   qualifyEnvelopeSaveAuthoringRowPath,
-  registerSaveMechanicalDescriptors,
-  requireSaveMechanicalDescriptor,
-} from '@rpg/contracts'
+} from '../forms/mechanics/save-authoring/envelope-save-authoring-binding'
 import { FormItems } from '@rpg/ui/form'
 import { FormProvider, useController, useForm, type UseFormReturn } from 'react-hook-form'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -26,11 +24,10 @@ import { EFFECT_ADD_LABEL, EFFECT_DAMAGE_LABEL } from '../effects/effect-authori
 import {
   readResolutionEffects,
   readSavingThrowOutcomes,
-} from '../../monsters/lib/actions/save/monster-action-save-outcomes'
+} from '../forms/mechanics/save-authoring/saving-throw-outcomes'
 import type { MonsterFormValues } from '../../monsters/lib/form/monster-form-values'
 import { monsterFormTestValues } from '../../monsters/lib/form/__tests__/fixtures/monster-form-test-values'
 beforeAll(() => {
-  registerSaveMechanicalDescriptors()
   if (!HTMLElement.prototype.hasPointerCapture) {
     HTMLElement.prototype.hasPointerCapture = () => false
     HTMLElement.prototype.setPointerCapture = () => {}
@@ -56,11 +53,10 @@ describe('traitSaveAuthoringFields binding paths', () => {
     expect(source).toContain("abilityReferencePolicy: 'ability-only'")
     expect(source).not.toMatch(/namePrefix:\s*[`'"].*resolution/)
 
-    const descriptor = requireSaveMechanicalDescriptor({
+    const binding = deriveEnvelopeSaveAuthoringBinding({
       namespace: 'creature-trait',
       definitionId: 'save',
     })
-    const binding = deriveEnvelopeSaveAuthoringBinding({ descriptor })
     const paths = binding.paths
     expect(paths.outcomesPath).toBe('resolution.outcomes')
     expect(qualifyEnvelopeSaveAuthoringRowPath('', paths.effectsPath)).toBe('resolution.effects')

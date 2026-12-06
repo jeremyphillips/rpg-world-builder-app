@@ -34,6 +34,9 @@ import { classFormDef } from './class-form-def'
 import type * as UseSubclassesModule from '../hooks/use-subclasses'
 import type * as CampaignAccessFormStateModule from '../../lib/campaign-access/campaign-access-form-state'
 
+import { SubclassDetailEditor } from '../components/subclasses/subclass-detail-editor'
+import { subclassFormDef } from './subclasses/subclass-form-values'
+
 const RULESET_ID = 'srd-cc-5.2.1'
 
 const subclassesListResult = vi.hoisted(() =>
@@ -226,6 +229,68 @@ function tabSections() {
 }
 
 describe('subclass session tab isolation (mounted)', () => {
+  it('serializes the mounted subclass editor without changing a pinned grant group', async () => {
+    const user = userEvent.setup()
+    const classId = 'srd-cc-5.2.1:fighter'
+    const grantGroups = [
+      {
+        unlock: { level: 3 },
+        grants: [
+          {
+            kind: 'languageChoice' as const,
+            id: 'subclass-language',
+            choose: 1,
+            categories: ['standard' as const],
+          },
+        ],
+      },
+    ]
+    const onSave = vi.fn(async (values: Parameters<typeof subclassFormDef.toInput>[0]) => {
+      return subclassFormDef.toInput(values, classId)
+    })
+    render(
+      <MemoryRouter>
+        <QueryWrapper>
+          <SubclassDetailEditor
+            subclassId="existing-subclass"
+            isBodyDirty
+            classId={classId}
+            campaignId={TEST_CAMPAIGN_ID}
+            defaultValues={{
+              name: 'Example subclass',
+              tagline: 'Original tagline',
+              description: '',
+              features: [
+                {
+                  id: 'example-feature',
+                  kind: 'custom',
+                  name: 'Example feature',
+                  level: 3,
+                  grantGroups,
+                },
+              ],
+            }}
+            formCtx={{}}
+            campaignAccessDialogRef={{ current: null }}
+            onValuesChange={() => undefined}
+            onAvailabilityChange={() => undefined}
+            onSave={async (values) => {
+              await onSave(values)
+            }}
+          />
+        </QueryWrapper>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Grant groups')).toBeInTheDocument()
+    await user.type(screen.getByLabelText(/tagline/i), ' edited')
+    await user.click(screen.getByRole('button', { name: 'Save subclass' }))
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
+    expect(await onSave.mock.results[0]?.value).toMatchObject({
+      features: [{ grantGroups }],
+      tagline: 'Original tagline edited',
+    })
+  })
+
   it('blocks subclass persist without parenting producer badges, tab chrome, or Review', async () => {
     const user = userEvent.setup()
     createSubclass.mockClear()
@@ -293,7 +358,7 @@ describe('subclass session tab isolation (mounted)', () => {
           kind: 'custom',
           name: '',
           level: 1,
-          grants: [],
+          grantGroups: [],
           available: true,
           tables: [],
         },

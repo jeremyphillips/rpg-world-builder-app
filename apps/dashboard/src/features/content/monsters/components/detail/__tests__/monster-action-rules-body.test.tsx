@@ -4,16 +4,14 @@ import {
   monsterActionSectionRows,
   systemDefaultArmorClassRules,
   type MonsterLegendaryAction,
+  buildSpellDisplayContext,
+  resolveActionStatBlockRulesFacing,
 } from '@rpg/contracts'
 import { render, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { pickMonster, pickSkillProficiency, pickSpell } from '@/test/fixtures/pick'
 
-import {
-  buildSpellDisplayContext,
-  resolveActionStatBlockRulesFacing,
-} from '../../../lib/presentation/resolve-action-stat-block-rules-facing'
 import { StructuredFacingHostPanel } from '../../../../facing/structured-facing-host-panel'
 import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
 import { tryDeriveMonsterStatBlock } from '../../../lib/read-model/monster-display'

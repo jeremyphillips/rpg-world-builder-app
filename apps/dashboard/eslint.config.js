@@ -1153,6 +1153,42 @@ const dashboardTraitComposerFormFieldImportGuard = {
   },
 }
 
+const dashboardContentFeatureIndexFacingProducerGuard = {
+  files: ['src/features/content/index.ts'],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            name: '@rpg/contracts',
+            importNames: [
+              'resolveTraitFacing',
+              'resolveActionStatBlockRulesFacing',
+              'resolveGrantRulesProse',
+            ],
+            message:
+              'Runtime facing producers stay on domain adapters — do not re-export them from the content feature barrel.',
+          },
+        ],
+        patterns: [
+          {
+            group: [
+              '@rpg/contracts/runtime',
+              '@rpg/contracts/rpg/runtime',
+              '**/resolve-trait-facing',
+              '**/resolve-action-stat-block-rules-facing',
+              '**/resolve-grant-rules-prose',
+            ],
+            message:
+              'Runtime facing producers stay on domain adapters — do not re-export them from the content feature barrel.',
+          },
+        ],
+      },
+    ],
+  },
+}
+
 const dashboardMonsterAcquisitionSectionKindsGuard = {
   files: ['src/features/content/monsters/lib/actions/acquisition/**/*.{ts,tsx}'],
   ignores: ['**/*.{test,integration.test,stories}.{ts,tsx}'],
@@ -1538,6 +1574,7 @@ export default [
   dashboardTableBuilderInsiderImportGuard,
   dashboardTraitPipelineImportGuard,
   dashboardTraitComposerFormFieldImportGuard,
+  dashboardContentFeatureIndexFacingProducerGuard,
   ...dashboardMonsterAcquisitionImportGuards,
   dashboardDomainAcquisitionPresentationImportGuard,
   dashboardDomainLibSubsystemImportGuard,

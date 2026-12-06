@@ -128,7 +128,7 @@ export function resolvePersistedSpellcastingClassFeatureFacing(
       name: feature.name,
       intro: feature.intro,
       level: feature.level,
-      grants: [],
+      grantGroups: [],
       tables: [],
       available: 'available' in feature && feature.available === false ? false : true,
     },

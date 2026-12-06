@@ -20,11 +20,15 @@ describe('choice-field-value.lib', () => {
   })
 
   it('keeps optional single-select empty values undefined for optional enums', () => {
-    const optionalEmpty = undefined as unknown as string | string[]
-    expect(coerceStoredChoiceValue(false, undefined, optionalEmpty)).toBeUndefined()
-    expect(coerceStoredChoiceValue(false, null, optionalEmpty)).toBeUndefined()
-    expect(coerceStoredChoiceValue(false, [], optionalEmpty)).toBeUndefined()
+    expect(coerceStoredChoiceValue(false, undefined, undefined)).toBeUndefined()
+    expect(coerceStoredChoiceValue(false, null, undefined)).toBeUndefined()
+    expect(coerceStoredChoiceValue(false, [], undefined)).toBeUndefined()
     expect(coerceStoredChoiceValue(false, undefined, '')).toBe('')
+  })
+
+  it('uses an empty array when multi-select emptyValue is undefined', () => {
+    expect(coerceStoredChoiceValue(true, undefined, undefined)).toEqual([])
+    expect(coerceStoredChoiceValue(true, null, undefined)).toEqual([])
   })
 
   it('filters non-strings from multi-select stored values', () => {

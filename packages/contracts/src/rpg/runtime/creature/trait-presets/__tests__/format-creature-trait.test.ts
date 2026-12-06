@@ -4,7 +4,7 @@ import {
   CREATURE_TRAIT_PRESET_IDS,
   getCreatureTraitPresetSentence,
   isConfigurableCreatureTraitPreset,
-} from '../../../../content/creature/trait-presets/trait-presets'
+} from '../../../../content/monster/traits/presets/trait-presets'
 import {
   CREATURE_TRAIT_VOCABULARY_ENTRIES,
   CREATURE_TRAIT_VOCABULARY_IDS,

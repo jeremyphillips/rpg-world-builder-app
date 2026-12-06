@@ -3,11 +3,10 @@ import {
   classFeatureKindSchema,
   contentTraitKindSchema,
   getMonsterActionKindLabel,
-  grantTraitDefaultLabel,
-  isGrantGroupsEligible,
   isPrimarySpellcastingAction,
   monsterActionKindSchema,
   readRegisteredIdentity,
+  resolvedDisplayNameDefaultName,
   type ClassFeatureKind,
   type ContentTraitKind,
 } from '@rpg/contracts'
@@ -16,10 +15,10 @@ import type { ContentFormCtx } from '../lib/forms/registry/content-form-registry
 import type { MasterDetailItemNounTerm } from '../lib/master-detail/master-detail-item-noun'
 import type { MonsterFormValues } from '../monsters/lib/form/monster-form-values'
 import type { MonsterActionDraftRow } from '../monsters/lib/actions/draft/monster-action-presets'
-import { formRowsToGrantGroups } from '../lib/forms/grants/grant-form-values'
 import type { ContentRowIdentityKey } from './content-row-identity.types'
 import {
   resolveContentRowIdentity,
+  resolveSpeciesTraitRowIdentity,
   type ContentRowIdentityEnv,
 } from './resolve-content-row-identity'
 
@@ -62,10 +61,12 @@ function resolveSpeciesTraitClassificationLabel(row: unknown): string | undefine
   if (kind === 'custom') return 'Custom'
   if (kind === 'save') return 'Saving throw'
 
-  if (kind === 'grant' && Array.isArray(row.grants)) {
-    const grantGroups = formRowsToGrantGroups(row.grants)
-    if (!isGrantGroupsEligible(grantGroups)) return undefined
-    return grantTraitDefaultLabel(grantGroups)
+  if (kind === 'grant') {
+    const { identity } = resolveSpeciesTraitRowIdentity(row)
+    if (identity.source === 'definition' || identity.source === 'override') {
+      return resolvedDisplayNameDefaultName(identity)
+    }
+    return undefined
   }
 
   if (kind === 'template' && isTemplateTraitRow(row)) {

@@ -53,6 +53,7 @@ export function SpeciesTraitsTab({ formCtx }: SpeciesTraitsTabProps) {
     fieldName: TRAITS_FIELD_NAME,
     selectedIndex: editor.selectedIndex,
     hostId: 'species-traits',
+    formCtx,
   })
 
   const acquisition = useSpeciesTraitAcquisition({

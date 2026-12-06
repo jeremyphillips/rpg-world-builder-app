@@ -14,7 +14,7 @@ const PROXY_ORIGIN = process.env.FORM_VALIDATION_PROXY_ORIGIN ?? 'http://127.0.0
 const SWARM_MONSTER_ID = 'srd-cc-5.2.1:swarm-of-insects'
 
 function loadDevAgentCreds(): { email: string; password: string } | null {
-  const envPath = join(process.cwd(), '../..', '.env.local')
+  const envPath = process.env.DEV_AGENT_ENV_FILE ?? join(process.cwd(), '../..', '.env.local')
   if (!existsSync(envPath)) return null
   const text = readFileSync(envPath, 'utf8')
   const email = text.match(/^DEV_AGENT_EMAIL=(.+)$/m)?.[1]?.trim()

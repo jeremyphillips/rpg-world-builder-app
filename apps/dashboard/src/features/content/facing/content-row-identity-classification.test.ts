@@ -144,7 +144,9 @@ describe('content row identity classification', () => {
     const row = {
       id: 'poison-resistance',
       kind: 'grant',
-      grants: [{ id: 'resistances-1', grantType: 'resistances', resistances: ['poison'] }],
+      grantGroups: [
+        { grants: [{ id: 'resistances-1', kind: 'resistances', damageTypes: ['poison'] }] },
+      ],
     }
     expect(
       embedClassification({
@@ -168,7 +170,7 @@ describe('content row identity classification', () => {
     const row = {
       id: 'dv',
       kind: 'grant',
-      grants: [{ id: 'sense-1', grantType: 'senses', senseType: 'darkvision', senseRange: 60 }],
+      grantGroups: [{ grants: [{ id: 'sense-1', kind: 'sense', type: 'darkvision', range: 60 }] }],
     }
     expect(
       embedClassification({

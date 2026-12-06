@@ -1,5 +1,14 @@
 # Creature trait inventory
 
+**Inventory and history.** Rows below record SRD coverage, preset disposition, and
+seed cross-checks. **Normative policy** for host attachment, save/grant shapes,
+acquisition menus, and extension walkthroughs lives in
+[action-architecture.md](./action-architecture.md),
+[effect-resolution/README.md](./effect-resolution/README.md),
+[runtime-resolution-boundaries.md](./runtime-resolution-boundaries.md), and
+[mechanics-extension-walkthroughs.md](./mechanics-extension-walkthroughs.md). When this
+file disagrees with those authorities, follow the architecture docs.
+
 Audit of descriptive traits on SRD 5.2.1 creatures, and the preset disposition for each row. This is the source record for trait templates. Implementation plans link here. They do not replace this list.
 
 Presets generate stat-block sentences. They do not roll advantage, spend Legendary Resistance, or apply regeneration. Species grants stay a separate system. See [Generated sentence policy](#generated-sentence-policy) and [Ownership](#ownership).

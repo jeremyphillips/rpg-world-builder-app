@@ -22,7 +22,7 @@ Structured facing copy uses typed `FacingReason` codes in `@rpg/contracts` and
 | `failed`                               | Failure copy with `role="status"` on the guidance line        |
 | `inapplicable`                         | No panel (draft domains that do not use structured facing)    |
 
-Incomplete with a partial document shows both document and guidance. Rules Preview, published class detail, and the builder class details sheet share the dashboard table adapter for structured facing blocks. The adapter requires a table renderer, and the shared block dispatcher rejects unsupported block kinds.
+Incomplete, invalid, or unavailable facing can show the usable document alongside guidance. A Save with incomplete mechanics retains authored details. Species and class-feature grant rules use the shared runtime projection for unlocks, grant text, and scoped catalog status. A missing spell or equipment reference keeps the other grants and authored text visible. Rules Preview, published class detail, and the builder class details sheet share the dashboard table adapter for structured facing blocks. The adapter requires a table renderer, and the shared block dispatcher rejects unsupported block kinds.
 
 ## Applicability
 

@@ -8,12 +8,12 @@ import { useEffect } from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
-  envelopeSaveAuthoringPaths,
   getResolutionOutcomeResultLabel,
   getResolutionRepeatSaveFailureTierLabel,
   planLinkedEffectRemove,
   resolutionEffectIdSchema,
 } from '@rpg/contracts'
+import { envelopeSaveAuthoringPaths } from '../../../../../lib/forms/mechanics/save-authoring/envelope-save-authoring-binding'
 import { SHARED_OUTCOME_ADD_LABEL } from '../../../../../lib/forms/mechanics/save-authoring/failed-or-success-save-authoring-copy'
 import { REPEAT_SAVE_ADD_LABEL } from '../../../../../lib/forms/mechanics/save-authoring/repeat-save-authoring-copy'
 import { FormItems, getArrayFieldMutators } from '@rpg/ui/form'
@@ -51,7 +51,7 @@ import {
   readResolutionEffects,
   repeatSaveShellIsOpen,
   withSavingThrowRepeatSave,
-} from '../monster-action-save-outcomes'
+} from '../../../../../lib/forms/mechanics/save-authoring/saving-throw-outcomes'
 
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {

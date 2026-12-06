@@ -1,7 +1,7 @@
 import {
   areaGeometryDraftSchema,
   classifyMonsterTraitDraftRow,
-  normalizeMonsterSaveResolutionForLifecycle,
+  normalizeSaveResolutionDraft,
   savingThrowResolutionDraftSchema,
   type ClassifiedMonsterTraitDraftRow,
 } from '@rpg/contracts'
@@ -53,11 +53,22 @@ function coerceTraitPresetSaveAreaOfEffect(areaOfEffect: unknown): unknown {
 
 function coerceTraitPresetResolutionDraft(
   resolution: Record<string, unknown>,
+  deathBurst: boolean,
 ): Record<string, unknown> {
-  let next = normalizeMonsterSaveResolutionForLifecycle(resolution, 'death-burst') as Record<
-    string,
-    unknown
-  >
+  let next = normalizeSaveResolutionDraft(
+    resolution,
+    {
+      namespace: 'creature-trait',
+      definitionId: deathBurst ? 'death-burst' : 'save',
+      familyId: deathBurst ? 'death-burst' : undefined,
+    },
+    {
+      seedTarget: true,
+      completeGeometry: true,
+      normalizeMethod: true,
+      normalizeOutcomes: !deathBurst,
+    },
+  )
   if (next.areaOfEffect !== undefined) {
     next = { ...next, areaOfEffect: coerceTraitPresetSaveAreaOfEffect(next.areaOfEffect) }
   }
@@ -83,7 +94,10 @@ function coerceMonsterTraitWatchShape(row: Record<string, unknown>): Record<stri
     }
   }
   if ((row.definitionId === 'death-burst' || row.kind === 'save') && isRecord(next.resolution)) {
-    next.resolution = coerceTraitPresetResolutionDraft(next.resolution)
+    next.resolution = coerceTraitPresetResolutionDraft(
+      next.resolution,
+      row.definitionId === 'death-burst',
+    )
   }
   return next
 }

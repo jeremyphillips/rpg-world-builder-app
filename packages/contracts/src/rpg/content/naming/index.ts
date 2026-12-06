@@ -1,7 +1,3 @@
-import { loadMechanicalRegistry } from '../mechanical-definition-registrations'
-
-loadMechanicalRegistry()
-
 export { resolveAuthoredName } from './resolve-authored-name'
 export {
   resolveAuthoredDisplayName,
@@ -9,12 +5,6 @@ export {
   resolveLabeledDefinitionDisplayName,
   publishAllowsIdentity,
 } from './resolve-definition-display-name'
-export {
-  resolveActionDisplayName,
-  resolveActionNameAuthority,
-  type ActionDisplayNameSubject,
-  type ResolveActionDisplayNameInput,
-} from './resolve-action-display-name'
 export {
   resolveCreatureTraitAssignmentDisplayName,
   resolveTraitDisplayName,

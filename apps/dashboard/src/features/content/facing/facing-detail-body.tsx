@@ -30,7 +30,11 @@ export function FacingDetailBody({ resolution }: { resolution: FacingResolution 
 
   const message = facingReasonMessage(resolution.reason)
 
-  if (resolution.status === 'incomplete') {
+  if (
+    resolution.status === 'incomplete' ||
+    resolution.status === 'unavailable' ||
+    resolution.status === 'invalid'
+  ) {
     return (
       <>
         {resolution.document ? (

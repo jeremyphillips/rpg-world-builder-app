@@ -98,6 +98,8 @@ export function resolveCharacterBuildLoadout(
         startingWealth: context.characterCreationRules.startingWealth,
         rulesetId: context.rulesetId,
         magicItemRequirement: resolveMagicItemGrantRequirement(context.characterKind),
+        characterClass,
+        choiceSets,
       })
 
   return {

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import '../../../mechanical-definition-registrations'
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
 
-import { contentTraitSchema } from '../../../lib/grants/grants'
+import { contentTraitSchema } from '../assignment/schema'
 import { renderTraitFacingBlocksHtml, resolveTraitFacing } from '../../../../runtime/facing'
 import { resolveTraitDisplayName } from '../../../naming/resolve-trait-display-name'
 import {

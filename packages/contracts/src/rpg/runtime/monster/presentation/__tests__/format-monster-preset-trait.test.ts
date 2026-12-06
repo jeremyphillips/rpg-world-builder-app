@@ -4,7 +4,7 @@ import {
   formatSpiderClimbRuleClause,
   getCreatureTraitPresetSentence,
   SPIDER_CLIMB_RULE_TAIL,
-} from '../../../../content/creature/trait-presets/trait-presets'
+} from '../../../../content/monster/traits/presets/trait-presets'
 import { formatMonsterStatBlockSubject } from '../spell-entry-presentation'
 
 import { formatMonsterPresetTrait } from '../format-monster-preset-trait'

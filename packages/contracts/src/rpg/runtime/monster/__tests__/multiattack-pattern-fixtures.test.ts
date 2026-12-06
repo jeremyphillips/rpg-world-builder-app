@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import '../../../content/mechanical-definition-registrations'
 import type { MonsterAction, MonsterBonusAction } from '../../../content/monster/action/index'
 import { createMonsterInputSchema } from '../../../content/monster'
 import {

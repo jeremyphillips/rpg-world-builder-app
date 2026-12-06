@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { contentTraitSchema } from '../../../lib/grants'
+import { contentTraitSchema } from '../assignment/schema'
 import { createSpeciesInputSchema, type Species, type SpeciesBodyTrait } from '../../../species'
 import { resolveCreatureSenses } from '../../../../runtime/creature/grants/senses'
 import { resolveCreatureTraitGrants } from '../../../../runtime/creature/grants/traits'
-import { collectSourcedGrants } from '../../../../runtime/character-builder/assembly/collect-sourced-grants'
+import { collectActiveCharacterGrants } from '../../../../runtime/character-builder/resolvers/grants/collect-active-character-grants'
 import { createEmptyCharacterBuilderDraft } from '../../../../runtime/character-builder/draft/draft'
 import {
   indexCharacterBuildCatalog,
@@ -73,7 +73,7 @@ describe('sense template registry', () => {
     })
   })
 
-  it('keeps emit-each grants in one resolution call', () => {
+  it('keeps duplicate sense template assignments as separate occurrences', () => {
     const resolved = resolveCreatureTraitGrants([
       { trait: { ...elfTemplateDarkvision, id: 'dv-1', config: { range: 60 } }, source: 'first' },
       {
@@ -82,14 +82,17 @@ describe('sense template registry', () => {
       },
     ])
 
-    expect(resolved).toHaveLength(2)
+    expect(resolved.map(({ templateId, source }) => ({ templateId, source }))).toEqual([
+      { templateId: elfTemplateDarkvision.templateId, source: 'first' },
+      { templateId: elfTemplateDarkvision.templateId, source: 'second' },
+    ])
     expect(resolveCreatureSenses({ grants: resolved.map((row) => row.grant) })).toEqual([
       { type: 'darkvision', range: 120 },
     ])
   })
 })
 
-describe('collectSourcedGrants with sense templates', () => {
+describe('collectActiveCharacterGrants with sense templates', () => {
   const elfSpecies = {
     id: 'srd-cc-5.2.1:elf-fixture',
     slug: 'elf-fixture',
@@ -124,14 +127,17 @@ describe('collectSourcedGrants with sense templates', () => {
       species: { speciesId: elfSpecies.id, heritageId: drowDarkvisionGrant.id },
     }
 
-    const sourced = collectSourcedGrants(draft, indexCharacterBuildCatalog(catalog))
+    const cohort = collectActiveCharacterGrants({
+      draft,
+      catalogIndex: indexCharacterBuildCatalog(catalog),
+    })
     const senses = resolveCreatureSenses({
-      grants: sourced.filter((row) => row.grant.kind === 'sense').map((row) => row.grant),
+      grants: cohort.filter((row) => row.grant.kind === 'sense').map((row) => row.grant),
     })
 
     expect(senses).toEqual([{ type: 'darkvision', range: 120 }])
     expect(
-      sourced.some(
+      cohort.some(
         (row) =>
           row.grant.kind === 'sense' &&
           row.sources.some((source) => source.grantId === 'darkvision'),

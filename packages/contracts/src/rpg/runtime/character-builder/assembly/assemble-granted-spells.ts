@@ -8,7 +8,7 @@ import {
 import type { CharacterSelectionSource } from '../../character/sheet/selection-sources'
 import type { CharacterBuildCatalogIndex } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import { collectSourcedGrants } from './collect-sourced-grants'
+import { collectActiveCharacterGrants } from '../resolvers/grants/collect-active-character-grants'
 
 // ---------------------------------------------------------------------------
 // Granted spell assembly — merges trait/feature spell grants by spellId.
@@ -130,7 +130,7 @@ export function collectUnresolvedGrantedSpellIds(
   characterClass?: CharacterClass,
 ): string[] {
   const missing: string[] = []
-  for (const { grant } of collectSourcedGrants(draft, catalogIndex, characterClass)) {
+  for (const { grant } of collectActiveCharacterGrants({ draft, catalogIndex, characterClass })) {
     if (!isSpellsGrant(grant)) continue
     for (const spellId of grant.spellIds) {
       if (!catalogIndex.spells.has(spellId)) missing.push(spellId)
@@ -147,7 +147,11 @@ export function assembleGrantedSpells(
 ): CharacterSpellEntry[] {
   const entries = new Map<string, CharacterSpellEntry>()
 
-  for (const { grant, sources } of collectSourcedGrants(draft, catalogIndex, characterClass)) {
+  for (const { grant, sources } of collectActiveCharacterGrants({
+    draft,
+    catalogIndex,
+    characterClass,
+  })) {
     if (!isSpellsGrant(grant)) continue
     applySpellsGrant(entries, grant, sources, catalogIndex.spells)
   }

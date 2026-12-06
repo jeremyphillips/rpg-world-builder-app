@@ -1,5 +1,12 @@
 # Action architecture
 
+**Normative policy** for monster action placement, preset acquisition, save
+attachments, and mechanical identity. Catalog counts and SRD inventory notes live
+in [creature-trait-inventory.md](./creature-trait-inventory.md) and
+[srd-action-inventory.md](./srd-action-inventory.md) — those files do not override
+rules here. Cross-cutting export and dependency discipline →
+[structure.md](./structure.md) and [../../docs/architecture-ssot.md](../../docs/architecture-ssot.md).
+
 Authoring and display only. There is no encounter resolver, turn order, or live
 attack roll. Shared math is limited to modifiers, save DC, dice averages, and
 stat-block sentences.
@@ -32,12 +39,16 @@ error when a known kind is absent from that tuple. Intrinsic kind schemas are
 shared; reaction `trigger` overlays and separate reaction versus legendary
 `action-reference` shapes are tuple members, not filters.
 
-| Section           | Kinds                                                                                                      |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| Actions           | `weapon`, `natural-weapon`, `attack`, `save`, `spell`, `special`, `multiattack`, `shape-shift`, `teleport` |
-| Bonus Actions     | `attack`, `save`, `spell`, `special`, `leap`, `teleport`, `take-actions`, `shape-shift`                    |
-| Reactions         | `spell`, `special`, `action-reference`, `parry`                                                            |
-| Legendary Actions | `action-reference`, `spell`, `special`, `save`                                                             |
+| Section           | Kinds                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| Actions           | `weapon`, `natural-weapon`, `attack`, `save`, `spell`, `custom`, `multiattack`, `shape-shift`, `teleport` |
+| Bonus Actions     | `attack`, `save`, `spell`, `custom`, `leap`, `teleport`, `take-actions`, `shape-shift`                    |
+| Reactions         | `spell`, `custom`, `action-reference`, `parry`                                                            |
+| Legendary Actions | `action-reference`, `spell`, `custom`, `save`                                                             |
+
+Persisted rows use `kind: 'custom'` for author-written special abilities. Dashboard
+copy may still say “Special Ability”; that label is presentation only, not a
+stored discriminator.
 
 `multiattack` is valid only in Actions. `leap` and `take-actions` remain Bonus
 Actions-only. `teleport` is eligible in both Actions and Bonus Actions; adding
@@ -82,23 +93,37 @@ the row came from. Display names resolve through
 resolution, and the rest) are not reapplied after creation. Detaching clears
 only `recognizedPresetId` while keeping `familyId` and mechanics.
 
-### Mechanical registry (single load surface)
+### Mechanical definitions and preset offers
 
-Monster-action preset families and flat recognized presets register through the same
-mechanical-definition registry as creature traits — not legacy action preset id maps
-(`ACTION_PRESET_ENTRIES` and similar parallel name tables were removed).
+The [definition index](../src/rpg/content/preset-family/mechanical-definition-registry.ts)
+composes snapshots from the action, monster trait, and creature template owners.
+Naming and acquisition read this index directly from every package entry point.
 
-| Concern                     | Owner                                                                                                                                                                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Load order                  | [`loadMechanicalRegistry()`](../src/rpg/content/mechanical-definition-registrations.ts) — idempotent side-effect import of all `*-mechanical-registrations` / `*-preset-family-registrations` modules                                  |
-| Naming import               | [`naming/index.ts`](../src/rpg/content/naming/index.ts) calls `loadMechanicalRegistry()` before exporting resolvers so display names always read populated registry state                                                              |
-| Family handle by `familyId` | [`getRegisteredPresetFamilyHandle`](../src/rpg/content/preset-family/preset-family-handle.ts) — dashboard acquisition and preset menus use this instead of hard-coded family exports                                                   |
-| Action registrations        | [`action-preset-family-registrations.ts`](../src/rpg/content/monster/action/presets/action-preset-family-registrations.ts) (`saveMechanicalDefinition`, `naturalWeaponMechanicalDefinition`, Breath Weapon, Natural Attack, Constrict) |
+The [action owner](../src/rpg/content/monster/action/presets/action-preset-family-registrations.ts)
+validates defaults for Natural Attack, Breath Weapon, and Constrict. The
+[scoped offer API](../src/rpg/content/preset-family/preset-offers.ts) takes the
+namespace, definition, and family. The picker carries this scope through
+selection and copies the owner’s defaults into each draft. The
+[section policy](../src/rpg/content/monster/sections/action-section-eligibility.ts)
+checks family and variant identity against the accepted action kind before
+admitting a preset.
 
-Family registrations live in
-[`action-preset-family-registrations.ts`](../src/rpg/content/monster/action/presets/action-preset-family-registrations.ts)
-(Natural Attack, Breath Weapon) and recognized flat presets such as Constrict and
-Multiattack.
+### Action identity and facing
+
+The [monster action identity resolver](../src/rpg/runtime/monster/action/resolve-monster-action-identity.ts)
+supplies the structured name and source state to the editor and stat block.
+The [action-facing resolver](../src/rpg/runtime/monster/presentation/resolve-action-stat-block-rules-facing.ts)
+uses those facts to build the heading and rules document for published detail
+and draft preview. The dashboard supplies form values and catalog readiness.
+
+### Save draft normalization
+
+[Save draft normalization](../src/rpg/content/lib/resolution/envelope-save/normalize-save-resolution.ts)
+uses the owning attachment to select the active targeting branch. Monster
+actions, Death Burst, and portable creature Saves share this path for geometry
+and DC cleanup. The dashboard derives form paths from the scoped Save capability and uses one
+synchronization path for targeting and requirement fields. Storage normalization
+keeps dangling reference IDs available for validation.
 
 **Breath Weapon presets** — Thirteen SRD-aligned save presets (damage halves, conditions,
 repeat-save tiers, and note-backed rider breaths) register on the `breath-weapon` family
@@ -219,3 +244,9 @@ Available-actions resolver, encounter picker, action grants, variable legendary
 costs, movement execution, and a structured condition effect. Grappled or
 restrained text on a save stays
 in an outcome `note` until a condition effect exists on the envelope.
+
+## Extending this model
+
+Owner-scoped checklists (preset variants, new action kinds/sections, shared
+effects, portable grants, facing/equipment surfaces) →
+[mechanics-extension-walkthroughs.md](./mechanics-extension-walkthroughs.md).
