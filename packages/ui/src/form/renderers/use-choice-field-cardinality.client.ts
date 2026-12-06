@@ -22,7 +22,9 @@ export function useChoiceFieldCardinalityBinding(
   onChange: (next: string | string[] | undefined) => void
   onBlur: ControllerRenderProps<FieldValues, string>['onBlur']
 } {
-  const displayEmpty = emptyValue ?? (multiple === false ? '' : EMPTY_CHOICES)
+  // Optional single-select chips/combobox use `undefined` (see fieldDefaultValue) so optional
+  // Zod enums validate; only required singles use the empty-string sentinel.
+  const displayEmpty = emptyValue ?? (multiple === false ? undefined : EMPTY_CHOICES)
   const value = useMemo(
     () => coerceStoredChoiceValue(multiple, field.value, displayEmpty),
     [displayEmpty, field.value, multiple],
