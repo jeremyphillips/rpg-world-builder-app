@@ -237,3 +237,15 @@ it('edits a constrained language choice without changing its ID or neighboring f
     ],
   })
 })
+
+it('keeps languageChoice and sense grants on the same persisted group', () => {
+  const groups = [
+    {
+      grants: [
+        { id: 'choice', kind: 'languageChoice' as const, choose: 1, categories: ['standard' as const] },
+        { id: 'sense', kind: 'sense' as const, type: 'darkvision' as const, range: 90 },
+      ],
+    },
+  ]
+  expect(persistedGrantGroupsFormSchema.parse(groups)).toEqual(groups)
+})
