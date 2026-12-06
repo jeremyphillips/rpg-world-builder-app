@@ -54,6 +54,7 @@ import {
   isCatalogMediaContentType,
   reconcileCatalogContentMediaWithSession,
 } from './apply-content-catalog-media.lib'
+import { deepMerge } from './deep-merge'
 
 const MAX_SLUG_ATTEMPTS = 5
 
@@ -171,7 +172,7 @@ function mergeHomebrewEffectiveBody(
   existingBody: Record<string, unknown>,
   input: Record<string, unknown>,
 ): Record<string, unknown> {
-  const merged: Record<string, unknown> = { ...existingBody, ...stripUndefined(input) }
+  const merged = deepMerge(existingBody, stripUndefined(input))
   for (const [key, value] of Object.entries(merged)) {
     if (value === null) delete merged[key]
   }
