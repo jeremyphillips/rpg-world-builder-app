@@ -1,12 +1,17 @@
 import {
   buildMonsterAuthoringSaveDcContext,
+  contentTraitSchema,
   formatMonsterStatBlockSubject,
+  resolveCreatureTraitAssignmentDisplayName,
   type MonsterActionSectionBody,
   mergeCreatureTraitTemplateConfig,
+  monsterTraitSchema,
   parseMonsterPresetTraitDraftForFormat,
   parseMonsterPresetTraitForFormat,
   resolveMonsterPresetTraitFacing,
+  resolveTraitDisplayName,
   resolveTraitFacing,
+  resolvedDisplayNameName,
   type ContentTrait,
   type FacingResolution,
   type Monster,
@@ -186,6 +191,68 @@ function resolveMonsterPresetTraitDraftFacing(input: {
       creatureName: input.monster.name,
     },
   })
+}
+
+export function monsterPersistedTraitHeading(trait: Monster['traits'][number]): string {
+  const record = trait as Record<string, unknown>
+  if (typeof record.definitionId === 'string' && record.definitionId.length > 0) {
+    const presetTrait =
+      parseMonsterPresetTraitForFormat(trait) ?? parseMonsterPresetTraitDraftForFormat(trait)
+    if (presetTrait) {
+      return resolvedDisplayNameName(resolveCreatureTraitAssignmentDisplayName(presetTrait))
+    }
+  }
+  const parsed = contentTraitSchema.safeParse(trait)
+  if (parsed.success) {
+    return resolvedDisplayNameName(resolveTraitDisplayName(parsed.data))
+  }
+  if (typeof record.name === 'string' && record.name.trim()) return record.name.trim()
+  return typeof record.id === 'string' ? record.id : 'Trait'
+}
+
+/** Published monster trait rows resolve with the monster trait host and persisted parsers. */
+export function resolveMonsterTraitPersistedFacing(input: {
+  trait: Monster['traits'][number]
+  monster: MonsterTraitFacingValues
+}): FacingResolution {
+  const trait = input.trait
+  const record = trait as Record<string, unknown>
+  const id = typeof record.id === 'string' ? record.id : 'trait'
+
+  if (typeof record.definitionId === 'string' && record.definitionId.length > 0) {
+    return resolveMonsterPresetTraitDraftFacing({
+      row: { ...record, id },
+      monster: input.monster,
+    })
+  }
+
+  if (record.kind === 'template') {
+    try {
+      return resolveMonsterTemplateTraitDraftFacing({
+        row: { ...record, id } as Parameters<
+          typeof resolveMonsterTemplateTraitDraftFacing
+        >[0]['row'],
+        monster: input.monster,
+      })
+    } catch {
+      return { status: 'invalid', reason: { code: 'unresolvable-record' } }
+    }
+  }
+
+  if (record.kind === 'save') {
+    const parsedSave = monsterTraitSchema.safeParse(trait)
+    if (parsedSave.success && 'kind' in parsedSave.data && parsedSave.data.kind === 'save') {
+      return resolveTraitFacing(parsedSave.data, monsterTraitFacingHost(input))
+    }
+    return resolveMonsterTraitDraftFacing({ row: trait, monster: input.monster })
+  }
+
+  const parsed = contentTraitSchema.safeParse(trait)
+  if (parsed.success) {
+    return resolveTraitFacing(parsed.data, monsterTraitFacingHost(input))
+  }
+
+  return { status: 'invalid', reason: { code: 'unresolvable-record' } }
 }
 
 export function resolveMonsterTraitDraftFacing(input: {

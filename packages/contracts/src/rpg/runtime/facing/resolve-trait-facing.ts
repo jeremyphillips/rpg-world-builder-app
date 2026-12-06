@@ -24,6 +24,7 @@ import type { TraitFacingHost } from './trait-facing-host'
 import { resolveGrantRulesProse } from '../creature/grants/resolve-grant-rules-prose'
 import { joinStatBlockProseParagraph, type StatBlockProseDocument } from '../prose/stat-block-prose'
 import type { FacingReason } from './facing-reason'
+import { traitAllowsIntentionalNameOnlyFacing } from './trait-intentional-name-only-facing'
 
 function rulesVoiceFromHost(host: TraitFacingHost): TraitRulesVoice {
   if (host.host === 'species') return { agreement: 'player' }
@@ -173,8 +174,15 @@ export function resolveTraitFacing(trait: ContentTrait, host: TraitFacingHost): 
     case 'custom': {
       const identity = resolveTraitDisplayName(trait)
       const body = resolveCustomTraitBody(trait, host)
-      const document = FacingDocument.create(identity, [], facingBlocksFromBody(body))
+      const blocks = facingBlocksFromBody(body)
+      const document = FacingDocument.create(identity, [], blocks)
       if (body.reason) return { status: 'unavailable', reason: body.reason, document }
+      if (blocks.length === 0) {
+        if (traitAllowsIntentionalNameOnlyFacing(trait)) {
+          return { status: 'ready', document }
+        }
+        return { status: 'incomplete', reason: { code: 'missing-rules-text' }, document }
+      }
       return { status: 'ready', document }
     }
     case 'grant': {

@@ -15,6 +15,11 @@ export {
 export type { TraitFacingHost } from './trait-facing-host'
 export { renderTraitFacingBlocksHtml, resolveTraitFacing } from './resolve-trait-facing'
 export {
+  TRAIT_INTENTIONAL_NAME_ONLY_FACING_FINGERPRINTS,
+  traitAllowsIntentionalNameOnlyFacing,
+  traitIntentionalNameOnlyFacingFingerprint,
+} from './trait-intentional-name-only-facing'
+export {
   resolveMonsterPresetTraitFacing,
   type MonsterPresetTraitFacingPresentation,
 } from './resolve-monster-preset-trait-facing'

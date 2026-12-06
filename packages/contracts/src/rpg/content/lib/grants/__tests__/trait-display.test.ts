@@ -140,6 +140,23 @@ describe('resolveTraitFacing (species host)', () => {
     expect(prose).toContain('8 + CON mod + PB')
   })
 
+  it('returns incomplete for empty custom trait prose after catalog check', () => {
+    const facing = resolveTraitFacing(
+      {
+        kind: 'custom',
+        id: 'marker',
+        name: 'Marker',
+        description: '',
+      },
+      speciesHost,
+    )
+    expect(facing).toEqual({
+      status: 'incomplete',
+      reason: { code: 'missing-rules-text' },
+      document: expect.objectContaining({ heading: 'Marker' }),
+    })
+  })
+
   it('composes legendary resistance heading notation on rules surfaces', () => {
     const facing = resolveTraitFacing(
       contentTraitSchema.parse({
