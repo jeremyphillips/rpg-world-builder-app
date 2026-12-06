@@ -217,6 +217,38 @@ describe('formatMonsterMultiattack', () => {
     })
   })
 
+  it('returns unavailable with primary and partial alternative when a later alt reference is missing', () => {
+    const actions = [
+      { id: 'claw', kind: 'natural-weapon', name: 'Claw' },
+      { id: 'tail', kind: 'natural-weapon', name: 'Tail' },
+      {
+        id: 'multiattack',
+        kind: 'multiattack',
+        name: 'Multiattack',
+        steps: [{ count: 1, actionIds: ['claw'] }],
+        alternative: {
+          steps: [
+            { kind: 'use', mode: 'single', actionId: 'tail' },
+            { count: 1, actionIds: ['missing'] },
+          ],
+        },
+      },
+    ] as MonsterAction[]
+    expect(
+      formatMonsterMultiattackResult({
+        monsterName: 'Example',
+        action: actions[2] as never,
+        actions,
+        equipment: [],
+        equipmentCatalog: emptyEquipmentCatalog,
+      }),
+    ).toEqual({
+      status: 'unavailable',
+      sentence: 'The example makes one Claw attack, or it uses Tail.',
+      reason: { code: 'missing-action-reference' },
+    })
+  })
+
   it('renders all configured steps when the alternative starts with a single use', () => {
     const actions = [
       { id: 'claw', kind: 'natural-weapon', name: 'Claw' },

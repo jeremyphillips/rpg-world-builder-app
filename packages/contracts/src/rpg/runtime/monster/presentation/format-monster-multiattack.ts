@@ -5,7 +5,12 @@ import type { CreatureEquipmentCatalog } from '../../creature/equipment/equipmen
 import {
   isMultiattackAttackGroup,
   isMultiattackUseClause,
+  multiattackAlternativePublishedSchema,
+  multiattackAttackGroupPublishedSchema,
   multiattackPositiveInt,
+  multiattackPublishedStepSchema,
+  multiattackUseChoicePublishedSchema,
+  multiattackUseSinglePublishedSchema,
   type MultiattackAlternative,
   type MultiattackPublishedStep,
   type MultiattackReplacement,
@@ -75,6 +80,80 @@ type ResolvedMultiattackInvocation = {
 type FormatStepResult =
   | { ok: true; phrase: string }
   | { ok: false; reason: FormatMonsterMultiattackReason; partialPhrase?: string }
+
+const MISSING_ACTION_REFERENCE: FormatMonsterMultiattackReason = {
+  code: 'missing-action-reference',
+}
+
+function formatSequenceFailureWithPrefix(
+  reason: FormatMonsterMultiattackReason,
+  realizedStepPhrases: readonly string[],
+  buildPartialPhrase: (phrases: readonly string[]) => string | undefined,
+): FormatStepResult {
+  if (realizedStepPhrases.length === 0) {
+    return { ok: false, reason }
+  }
+  const partialPhrase = buildPartialPhrase(realizedStepPhrases)
+  if (!partialPhrase) {
+    return { ok: false, reason }
+  }
+  return { ok: false, reason, partialPhrase }
+}
+
+function resolvePublishedMultiattackStep(
+  step: unknown,
+):
+  | { status: 'ready'; step: MultiattackPublishedStep }
+  | { status: 'invalid'; reason: FormatMonsterMultiattackReason } {
+  const parsed = multiattackPublishedStepSchema.safeParse(step)
+  if (parsed.success) {
+    return { status: 'ready', step: parsed.data }
+  }
+
+  if (!step || typeof step !== 'object') {
+    return { status: 'invalid', reason: MISSING_ACTION_REFERENCE }
+  }
+
+  const record = step as Record<string, unknown>
+  if (isMultiattackUseClause(record)) {
+    if (record.mode === 'choice') {
+      const choiceParsed = multiattackUseChoicePublishedSchema.safeParse(record)
+      if (choiceParsed.success) {
+        return { status: 'ready', step: choiceParsed.data }
+      }
+      return { status: 'invalid', reason: MISSING_ACTION_REFERENCE }
+    }
+
+    const singleParsed = multiattackUseSinglePublishedSchema.safeParse(record)
+    if (singleParsed.success) {
+      return { status: 'ready', step: singleParsed.data }
+    }
+    if (typeof record.actionId === 'string' && record.actionId.trim().length > 0) {
+      const legacySingle = multiattackUseSinglePublishedSchema.safeParse({
+        kind: 'use',
+        mode: 'single',
+        actionId: record.actionId,
+        count: record.count,
+        spellId: record.spellId,
+        optional: record.optional,
+      })
+      if (legacySingle.success) {
+        return { status: 'ready', step: legacySingle.data }
+      }
+    }
+    return { status: 'invalid', reason: MISSING_ACTION_REFERENCE }
+  }
+
+  if (isMultiattackAttackGroup(record)) {
+    const groupParsed = multiattackAttackGroupPublishedSchema.safeParse(record)
+    if (groupParsed.success) {
+      return { status: 'ready', step: groupParsed.data }
+    }
+    return { status: 'invalid', reason: MISSING_ACTION_REFERENCE }
+  }
+
+  return { status: 'invalid', reason: MISSING_ACTION_REFERENCE }
+}
 
 function sectionRows(ctx: FormatContext): readonly MonsterAction[] {
   return [...ctx.actions, ...(ctx.bonusActions ?? [])]
@@ -307,10 +386,19 @@ function formatPublishedStep(step: MultiattackPublishedStep, ctx: FormatContext)
     return attackGroupFragment(step, ctx)
   }
   if (isMultiattackUseClause(step)) {
-    if (step.mode === 'choice') return formatUseChoicePhrase(step, ctx)
-    return formatUseSinglePhrase(step, ctx)
+    if (step.mode === 'choice') {
+      return formatUseChoicePhrase(
+        step as Extract<MultiattackPublishedStep, { kind: 'use'; mode: 'choice' }>,
+        ctx,
+      )
+    }
+    return formatUseSinglePhrase(
+      step as Extract<MultiattackPublishedStep, { kind: 'use'; mode: 'single' }>,
+      ctx,
+    )
   }
-  return { ok: false, reason: { code: 'missing-action-reference' } }
+  const _exhaustive: never = step
+  return _exhaustive
 }
 
 function capitalizeSubject(monsterName: string): string {
@@ -344,33 +432,32 @@ function composePrimarySentence(
 }
 
 // fallow-ignore-next-line complexity
-function formatPrimarySequence(
-  steps: readonly MultiattackPublishedStep[],
-  ctx: FormatContext,
-): FormatStepResult {
+function formatPrimarySequence(steps: readonly unknown[], ctx: FormatContext): FormatStepResult {
   if (steps.length === 0) {
-    return { ok: false, reason: { code: 'missing-action-reference' } }
+    return { ok: false, reason: MISSING_ACTION_REFERENCE }
   }
 
   const attackFragments: string[] = []
   const mixedParts: string[] = []
   let hasNonAttack = false
+  const realizedMarkers = (): readonly string[] => [...attackFragments, ...mixedParts]
 
   for (const step of steps) {
-    if (isMultiattackAttackGroup(step) && step.actionIds.length === 0) continue
-
-    const formatted = formatPublishedStep(step, ctx)
-    if (!formatted.ok) {
-      const partialPhrase = composePrimarySentence(
-        attackFragments,
-        mixedParts,
-        hasNonAttack,
-        ctx.monsterName,
+    const resolved = resolvePublishedMultiattackStep(step)
+    if (resolved.status === 'invalid') {
+      return formatSequenceFailureWithPrefix(resolved.reason, realizedMarkers(), () =>
+        composePrimarySentence(attackFragments, mixedParts, hasNonAttack, ctx.monsterName),
       )
-      return partialPhrase ? { ok: false, reason: formatted.reason, partialPhrase } : formatted
     }
 
-    if (isMultiattackAttackGroup(step)) {
+    const formatted = formatPublishedStep(resolved.step, ctx)
+    if (!formatted.ok) {
+      return formatSequenceFailureWithPrefix(formatted.reason, realizedMarkers(), () =>
+        composePrimarySentence(attackFragments, mixedParts, hasNonAttack, ctx.monsterName),
+      )
+    }
+
+    if (isMultiattackAttackGroup(resolved.step)) {
       if (hasNonAttack) {
         mixedParts.push(`makes ${formatted.phrase}`)
       } else {
@@ -383,7 +470,7 @@ function formatPrimarySequence(
   }
 
   const phrase = composePrimarySentence(attackFragments, mixedParts, hasNonAttack, ctx.monsterName)
-  if (!phrase) return { ok: false, reason: { code: 'missing-action-reference' } }
+  if (!phrase) return { ok: false, reason: MISSING_ACTION_REFERENCE }
   return { ok: true, phrase }
 }
 
@@ -393,15 +480,26 @@ function formatAlternativeSequence(
 ): FormatStepResult {
   const steps = alternative.steps
   if (steps.length === 0) {
-    return { ok: false, reason: { code: 'missing-action-reference' } }
+    return { ok: false, reason: MISSING_ACTION_REFERENCE }
   }
 
   const parts: string[] = []
   let previousWasAttack = false
   for (const step of steps) {
-    const formatted = formatPublishedStep(step, ctx)
-    if (!formatted.ok) return formatted
-    if (isMultiattackAttackGroup(step)) {
+    const resolved = resolvePublishedMultiattackStep(step)
+    if (resolved.status === 'invalid') {
+      return formatSequenceFailureWithPrefix(resolved.reason, parts, (realized) =>
+        realized.length > 0 ? `, or it ${realized.join(' and ')}` : undefined,
+      )
+    }
+
+    const formatted = formatPublishedStep(resolved.step, ctx)
+    if (!formatted.ok) {
+      return formatSequenceFailureWithPrefix(formatted.reason, parts, (realized) =>
+        realized.length > 0 ? `, or it ${realized.join(' and ')}` : undefined,
+      )
+    }
+    if (isMultiattackAttackGroup(resolved.step)) {
       parts.push(previousWasAttack ? formatted.phrase : `makes ${formatted.phrase}`)
       previousWasAttack = true
       continue
@@ -414,7 +512,9 @@ function formatAlternativeSequence(
   if (alternative.afterUsingActionId) {
     const prerequisite = referencedActionName(alternative.afterUsingActionId, ctx)
     if (!prerequisite.name) {
-      return { ok: false, reason: { code: 'missing-action-reference' } }
+      return formatSequenceFailureWithPrefix(MISSING_ACTION_REFERENCE, parts, (realized) =>
+        realized.length > 0 ? `, or it ${realized.join(' and ')}` : undefined,
+      )
     }
     clause = `${clause} if it used ${prerequisite.name} this turn`
   }
@@ -441,10 +541,7 @@ export function formatMonsterMultiattackResult(
     spellCatalogStatus: args.spellCatalogStatus ?? (args.spellsById ? 'ready' : 'unavailable'),
   }
 
-  const primary = formatPrimarySequence(
-    (args.action.steps ?? []) as MultiattackPublishedStep[],
-    ctx,
-  )
+  const primary = formatPrimarySequence(args.action.steps ?? [], ctx)
   if (!primary.ok) {
     if (primary.partialPhrase) {
       return {
@@ -476,14 +573,24 @@ export function formatMonsterMultiattackResult(
   }
 
   if (args.action.alternative) {
-    const alternative = formatAlternativeSequence(
-      args.action.alternative as MultiattackAlternative,
-      ctx,
+    const alternativeParsed = multiattackAlternativePublishedSchema.safeParse(
+      args.action.alternative,
     )
-    if (!alternative.ok) {
+    if (!alternativeParsed.success) {
       return {
         status: 'unavailable',
         sentence: finishSentence(sentence),
+        reason: MISSING_ACTION_REFERENCE,
+      }
+    }
+    const alternative = formatAlternativeSequence(alternativeParsed.data, ctx)
+    if (!alternative.ok) {
+      const combined = alternative.partialPhrase
+        ? `${sentence}${alternative.partialPhrase}`
+        : sentence
+      return {
+        status: 'unavailable',
+        sentence: finishSentence(combined),
         reason: alternative.reason,
       }
     }
