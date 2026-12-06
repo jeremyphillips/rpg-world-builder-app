@@ -70,6 +70,36 @@ it('duplicates a group at an unused unlock with independent grant IDs', async ()
   ])
 })
 
+it('disables duplicate and move when the grant row is incomplete', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn()
+  render(
+    <TabbedForm
+      schema={z.object({ grantGroups: persistedGrantGroupsFormSchema })}
+      tabs={[{ id: 'grants', label: 'Grants', fields: [persistedGrantGroupField({})] }]}
+      defaultValues={{
+        grantGroups: [{ grants: [{ kind: 'sense', id: 'incomplete-sense', type: 'darkvision' }] }],
+      }}
+      onSubmit={async (values) => {
+        onSubmit(values)
+      }}
+      footer={<button type="submit">Save grants</button>}
+    />,
+  )
+
+  await user.click(screen.getByRole('button', { name: 'Grant actions' }))
+  const duplicate = screen.getByRole('menuitem', { name: /Duplicate grant/i })
+  expect(duplicate).toHaveAttribute('aria-disabled', 'true')
+  await user.click(duplicate)
+  expect(onSubmit).not.toHaveBeenCalled()
+
+  expect(
+    screen.getAllByText(
+      'Complete this grant before duplicating or moving it to another unlock group.',
+    ).length,
+  ).toBeGreaterThan(0)
+})
+
 it('removes an emptied group when its only grant is removed', async () => {
   const user = userEvent.setup()
   const onSubmit = vi.fn()

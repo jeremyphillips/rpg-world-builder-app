@@ -1,3 +1,13 @@
+/**
+ * RETIRED — do not import from production code.
+ *
+ * Lossy flat `GrantRowForm` ↔ `GrantGroups` converter retained only for historical
+ * regression documentation. Authoring uses `persistedGrantGroupField` and
+ * `persistedGrantGroupsFormSchema` (atomic `ContentGrant` rows in form state).
+ *
+ * Known losses: `languageChoice` grants dropped; multi-language rows split on round-trip.
+ */
+
 import type {
   Ability,
   ContentGrant,
@@ -22,23 +32,23 @@ import {
 import {
   formFieldsFromLimitedUse,
   limitedUseFromForm,
-} from '../mechanics/effects/limited-use/limited-use-form.lib'
+} from '../../../mechanics/effects/limited-use/limited-use-form.lib'
 import {
   type GrantRowForm,
   type GrantRowType,
   GRANT_DEFAULT_UNLOCK_LEVEL,
-} from './grant-form-schema'
-import type { EquipmentGrantItemForm } from './equipment/equipment-grant-form-fields'
+} from '../../grant-form-schema'
+import type { EquipmentGrantItemForm } from '../../equipment/equipment-grant-form-fields'
 import {
   equipmentGrantFromFormRow,
   equipmentGrantToFormRow,
-} from './equipment/equipment-grant-form-values'
+} from '../../equipment/equipment-grant-form-values'
 import type {
   ArmorTrainingItemForm,
   SkillProficiencyItemForm,
   ToolProficiencyItemForm,
   WeaponProficiencyItemForm,
-} from './proficiency/proficiency-grant-form-fields'
+} from '../../proficiency/proficiency-grant-form-fields'
 import {
   armorTrainingGrantFromFormRow,
   armorTrainingGrantToFormRow,
@@ -48,7 +58,7 @@ import {
   toolProficiencyGrantToFormRow,
   weaponProficiencyGrantFromFormRow,
   weaponProficiencyGrantToFormRow,
-} from './proficiency/proficiency-grant-form-values'
+} from '../../proficiency/proficiency-grant-form-values'
 
 // ---------------------------------------------------------------------------
 // Empty row factory

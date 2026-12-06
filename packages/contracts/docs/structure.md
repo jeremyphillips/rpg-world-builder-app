@@ -18,6 +18,7 @@ Test placement →
 | Trait templates, preset inventory, acquisition  | [creature-trait-inventory.md](./creature-trait-inventory.md) (inventory) + action/trait architecture docs (policy)                         |
 | Envelope, save host dispositions, spell adapter | [effect-resolution/README.md](./effect-resolution/README.md)                                                                               |
 | Runtime sources, cohort, builder reducers       | [runtime-resolution-boundaries.md](./runtime-resolution-boundaries.md), [character-builder-resolvers.md](./character-builder-resolvers.md) |
+| Extension walkthroughs (actions, traits, grants) | [mechanics-extension-walkthroughs.md](./mechanics-extension-walkthroughs.md)                                                                 |
 | Export surface and dependency edges             | This file, [architecture-ssot.md](../../../docs/architecture-ssot.md), `src/export-surface.test.ts`                                        |
 
 **Dev Bench** (`dev-bench/`) is isolated for the local workbench product — import

@@ -15,6 +15,7 @@ content-type adapters. Action placement and preset provenance →
 | [subclass-features.md](./subclass-features.md)                 | Future — subclass feature attachment                    |
 | [monster-actions.md](./monster-actions.md)                     | Monster `save` attachment and multiattack sequence      |
 | [action-architecture.md](../action-architecture.md)            | Layers, kinds, preset provenance, and what is not built |
+| [mechanics-extension-walkthroughs.md](../mechanics-extension-walkthroughs.md) | Shared-effect and host-attachment extension checklists |
 
 **Envelope:** [`src/rpg/content/lib/resolution/`](../../src/rpg/content/lib/resolution/)
 

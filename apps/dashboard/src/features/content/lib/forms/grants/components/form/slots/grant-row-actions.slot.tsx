@@ -1,10 +1,14 @@
+import { useMemo } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import { contentGrantSchema, createGrantRowId, type GrantGroups } from '@rpg/contracts'
-import { ButtonDropdown } from '@rpg/ui'
+import { ButtonDropdown, toast } from '@rpg/ui'
 import { getArrayFieldMutators, useArrayFieldContext } from '@rpg/ui/form'
 
 import { grantFromPersistedFormValue } from '../../../persisted-grant-form-schema'
+
+const GRANT_ACTION_INVALID_MESSAGE =
+  'Complete this grant before duplicating or moving it to another unlock group.'
 
 function groupLocation(path: string | undefined) {
   const match = path?.match(/^(.*grantGroups)\.(\d+)\.grants$/)
@@ -24,7 +28,14 @@ export function GrantRowActionsSlot() {
 
   const { groupsPath, groupIndex } = location
   const rowIndex = array.rowIndex
-  const items = [
+  const rowValue = groups[groupIndex]?.grants[rowIndex]
+  const parsedGrant = useMemo(() => {
+    if (!rowValue) return { ok: false as const }
+    const parsed = contentGrantSchema.safeParse(grantFromPersistedFormValue(rowValue))
+    return parsed.success ? { ok: true as const, data: parsed.data } : { ok: false as const }
+  }, [rowValue])
+
+  const actionItems = [
     { id: 'duplicate', label: 'Duplicate grant' },
     ...groups.flatMap((group, index) => {
       if (index === groupIndex) return []
@@ -37,6 +48,14 @@ export function GrantRowActionsSlot() {
       ]
     }),
   ]
+  const items =
+    parsedGrant.ok === true
+      ? actionItems
+      : actionItems.map((item) => ({
+          ...item,
+          disabled: true,
+          disabledReason: GRANT_ACTION_INVALID_MESSAGE,
+        }))
 
   function applyAction(action: string) {
     const current = getValues(groupsPath) as GrantGroups
@@ -45,7 +64,10 @@ export function GrantRowActionsSlot() {
     if (!group || !row) return
 
     const parsed = contentGrantSchema.safeParse(grantFromPersistedFormValue(row))
-    if (!parsed.success) return
+    if (!parsed.success) {
+      toast.error(GRANT_ACTION_INVALID_MESSAGE)
+      return
+    }
 
     const source = getArrayFieldMutators(control, `${groupsPath}.${groupIndex}.grants`)
     if (!source) return

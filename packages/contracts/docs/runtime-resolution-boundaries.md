@@ -176,11 +176,46 @@ to `creature/` first.
 | Catalog scope filter   | `resolve-available-content.ts` (builder root)                 | Filters catalog rows by creation rules; not a `ChoiceSourceResolver`              |
 | ChoiceSet resolvers    | `resolvers/{domain}/resolve-*-choice-sets.ts`                 | Registry-facing; returns `ChoiceSet[]`                                            |
 | Choice-source adapters | `resolvers/{domain}/resolve-{source}-{domain}-choices.ts`     | Thin `ChoiceSourceResolver` wrapper (may delegate to `*-choice-sets.ts`)          |
-| Grant infrastructure   | `resolvers/grants/`                                           | `contentGrantToChoiceSets`, `unlockedGrantChoiceSets`                             |
+| Grant infrastructure   | `resolvers/grants/`, `runtime/creature/grants/occurrences.ts` | Active cohort (`collectActiveCharacterGrants`), choice projection (`active-grant-choice-sets.ts`), per-grant ChoiceSet mapping (`grant-choice-sets.ts`) |
 | Registry               | `resolvers/registry/choice-sources.ts`                        | Ordered `CHOICE_SOURCE_RESOLVERS` list                                            |
 | Finalize orchestration | `assembly/assemble-{domain}.ts`                               | Draft + context + resolved ChoiceSets → character rows with sources               |
 | Aggregate assembly     | `assembly/assemble-{aggregate}.ts`                            | Composes multiple domains for preview/finalize (e.g. `assemble-proficiencies.ts`) |
 | Validation             | `validate/` (`types`, step fields, choice-sets, orchestrator) | Step and choice-set validation by phase                                           |
+
+#### Grant infrastructure (character-builder)
+
+Production builder code **must not** walk raw `grantGroups` on content rows as the
+primary grant authority. Use the active cohort pipeline instead.
+
+| Module | Export | Role |
+| ------ | ------ | ---- |
+| `runtime/creature/grants/occurrences.ts` | `expandGrantOccurrences` | Expands authored assignments (traits, features, templates) into **occurrences** — one row per atomic grant with stable identity, unlock level, and provenance host. |
+| `resolvers/grants/collect-active-character-grants.ts` | `collectActiveCharacterGrants` | Builds the **active grant cohort** for the current draft: eligible hosts, campaign/playable filters, class unlock axes, then occurrence expansion. |
+| `resolvers/grants/active-grant-choice-sets.ts` | `resolveChoiceSetsFromActiveCohort`, `resolveActiveGrantChoiceSets` | Projects cohort occurrences into pending `ChoiceSet[]` (feat, language, proficiency pools, …). |
+| `resolvers/grants/grant-choice-sets.ts` | `contentGrantToChoiceSets` | Maps a single atomic `ContentGrant` plus choice context to zero or more ChoiceSets. |
+
+**Legacy / test-only:** `unlockedGrantChoiceSets`
+(`unlocked-grant-choice-sets.ts`) walks **one** trait or feature row's
+`grantGroups` in isolation. It remains exported for parity fixtures and
+single-row tests; new production paths must use `collectActiveCharacterGrants`
+and `resolveChoiceSetsFromActiveCohort`. See
+[character-builder-resolvers.md](character-builder-resolvers.md).
+
+**Occurrence vs entitlement vs application** (aligned with builder assembly
+tests and finalize disposition policy):
+
+| Stage | Meaning | Typical owner |
+| ----- | ------- | ------------- |
+| **Occurrence** | A single atomic grant instance in the active cohort (distinct rows stay distinct keys). | `expandGrantOccurrences`, `collectActiveCharacterGrants` |
+| **Entitlement** | What the player may choose or what is granted without a choice (ChoiceSets, automatic grants). | `resolveChoiceSetsFromActiveCohort`, `contentGrantToChoiceSets`, domain `assemble-*` choice reads |
+| **Application** | Sheet rows, inventory entries, or facing output written at finalize with provenance. | `assembly/assemble-{domain}.ts`, `runtime/character/` merge helpers |
+
+Domain assemblers (`assemble-grant-proficiencies.ts`, `assemble-granted-spells.ts`,
+`assemble-grant-equipment.ts`, …) consume the cohort or its ChoiceSet projections;
+they do not re-implement occurrence expansion.
+
+Extension walkthroughs for new grant kinds and traits →
+[mechanics-extension-walkthroughs.md](./mechanics-extension-walkthroughs.md).
 
 ---
 
@@ -466,4 +501,5 @@ Is it only used during creation?
 
 - [structure.md](structure.md) — package layers and ESLint boundary enforcement
 - [character-builder-resolvers.md](character-builder-resolvers.md) — choice-source registry inventory
+- [mechanics-extension-walkthroughs.md](mechanics-extension-walkthroughs.md) — owner-scoped extension checklists
 - Language refactor plan — `.cursor/plans/language_proficiency_refactor_cb5ebbba.plan.md`

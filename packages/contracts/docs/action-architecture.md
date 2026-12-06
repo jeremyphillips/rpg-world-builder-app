@@ -244,3 +244,9 @@ Available-actions resolver, encounter picker, action grants, variable legendary
 costs, movement execution, and a structured condition effect. Grappled or
 restrained text on a save stays
 in an outcome `note` until a condition effect exists on the envelope.
+
+## Extending this model
+
+Owner-scoped checklists (preset variants, new action kinds/sections, shared
+effects, portable grants, facing/equipment surfaces) →
+[mechanics-extension-walkthroughs.md](./mechanics-extension-walkthroughs.md).

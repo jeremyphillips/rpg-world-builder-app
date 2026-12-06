@@ -21,3 +21,20 @@ Maps each Phase 5 closure bullet in `shared-action-trait-grant-architecture.plan
 | Not export-surface alone                                                                               | Madge transitive graph, TS resolved module graph, ESLint layer fixtures, consumer production audits                                                                                                                                                                                                 | See rows above                                                                   |
 
 **Gaps closed by this matrix (Option B remediation):** runtime madge seeds wired; dead helpers used; consumer tests relocated for Turbo affected discovery; TypeScript `createProgram` proof added; dashboard included in consumer export relays; dynamic `import()` production audit; consolidated inventories.
+
+### Madge transitive graph vs full private markers
+
+§706 intentionally splits enforcement tiers in
+[`mechanics-boundary-inventory.ts`](../src/test/mechanics-boundary-inventory.ts):
+
+| Inventory | Used where | What it blocks |
+| --------- | ---------- | -------------- |
+| `TRANSITIVE_GRAPH_PRIVATE_MARKERS` | `collectContractsMechanicsGraphViolations` / `findTransitiveGraphPrivateViolations` on **focused mechanics seeds** (runtime graph seeds + public save-binding seed) | Retired grant collectors, envelope-save normalize internals reachable **transitively** from those seeds |
+| `PRIVATE_MECHANICS_PATH_MARKERS` (= `BLOCKED_DEEP_CONTENT_PATHS` ∪ `BLOCKED_DEEP_RUNTIME_PATHS` ∪ `RETIRED_GRANT_COLLECTOR_PATHS`) | Export-map parity (`resolved-package-export-boundary.test.ts`), consumer static import audits, TypeScript resolved-path harness | **All** deep content/runtime construction paths, including modules only pulled through the full `src/rpg/content/index.ts` barrel (preset-family registry, additional envelope helpers, …) |
+
+A path blocked only in `PRIVATE_MECHANICS_PATH_MARKERS` may still appear on the
+**full content barrel** closure; madge seeds do not re-prove every such edge.
+Reviewers should treat **export-map + consumer import audits** as covering that
+remainder — not as a weakening of §706, but as a deliberate scope split so
+transitive graph tests stay tied to production entry seeds while export surfaces
+stay exhaustive.

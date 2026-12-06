@@ -12,6 +12,19 @@ const meta = {
 } satisfies Meta<typeof GrantRowActionsSlot>
 export default meta
 
+export const IncompleteGrantRow: StoryObj<typeof meta> = {
+  render: () => (
+    <TabbedForm
+      schema={z.object({ grantGroups: persistedGrantGroupsFormSchema })}
+      tabs={[{ id: 'grants', label: 'Grants', fields: [persistedGrantGroupField({})] }]}
+      defaultValues={{
+        grantGroups: [{ grants: [{ kind: 'sense', id: 'draft-sense', type: 'darkvision' }] }],
+      }}
+      onSubmit={async () => undefined}
+    />
+  ),
+}
+
 export const GroupedGrants: StoryObj<typeof meta> = {
   render: () => (
     <TabbedForm
