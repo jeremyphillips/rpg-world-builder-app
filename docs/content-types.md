@@ -49,7 +49,7 @@ the class body.
 Grant-only traits must pass `isGrantGroupsEligible()` — exactly one default group containing exactly one sense, resistance, walk speed override, or language grant. On **publish**, species traits must not be a stored-only sense grant; passive senses use `sense-*` templates (`sense-darkvision`, etc.). Hybrids (Drow: senses + spells), named heritage options (Dragonborn ancestry), and supplemental rules stay `custom`.
 
 - **Render** trait lists with `resolveTraitFacingParts(trait, host)` and `renderTraitFacingBodyHtml()` (rules prose once, then optional `details`).
-- **Preview** player-facing trait copy with dashboard `resolveTraitPersistedFacing()` / draft adapters — never duplicate `details` outside the composer.
+- **Preview** player-facing trait copy with dashboard `resolveTraitPersistedFacing(trait, host)` / draft adapters — never duplicate `details` outside the composer. Persisted calls must pass an explicit `TraitFacingHost` (`species` or `monster`); there is no implicit species default.
 - Legacy `descriptionOverride` on parsed records is stripped (not migrated to `details`).
 - **Compact sense stat rows** (species traits tab and monster Creature Details) use `formatCreatureSensesCompactList()` / `formatCreatureSenseCompactLine()` from `@rpg/contracts`.
 - **Aggregate** mechanics (e.g. species stat-row senses) with `resolveCreatureTraitGrants()` and `resolveCreatureSenses()` — not derived prose alone.

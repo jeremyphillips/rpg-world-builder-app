@@ -4,6 +4,7 @@ import type {
   FacingResolution,
   MonsterActionAttackProfile,
   GrantRulesProseContext,
+  TraitFacingHost,
 } from '@rpg/contracts'
 
 import { adaptClassFeatureDraftRow } from './adapters/class-feature-draft.adapter'
@@ -49,6 +50,7 @@ export type ResolveFacingRequest =
       domain: 'trait'
       source: 'persisted'
       trait: ContentTrait
+      host: TraitFacingHost
     }
   | {
       domain: 'trait'
@@ -105,7 +107,7 @@ function resolveTraitFacing(
   request: Extract<ResolveFacingRequest, { domain: 'trait' }>,
 ): FacingResolution {
   if (request.source === 'persisted') {
-    return resolveTraitPersistedFacing(request.trait)
+    return resolveTraitPersistedFacing(request.trait, request.host)
   }
   if (request.hostId === 'monster-traits') {
     return resolveMonsterTraitDraftFacing({

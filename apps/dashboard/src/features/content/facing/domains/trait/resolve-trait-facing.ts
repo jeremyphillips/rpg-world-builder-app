@@ -81,7 +81,7 @@ export function monsterTraitFacingHost(input: {
 
 export function resolveTraitPersistedFacing(
   trait: ContentTrait,
-  host: TraitFacingHost = speciesTraitFacingHost(),
+  host: TraitFacingHost,
 ): FacingResolution {
   return resolveTraitFacing(trait, host)
 }

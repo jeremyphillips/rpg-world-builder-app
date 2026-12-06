@@ -21,12 +21,15 @@ import {
 
 describe('resolveTraitPersistedFacing', () => {
   it('returns ready custom trait text from stored description', () => {
-    const resolution = resolveTraitPersistedFacing({
-      kind: 'custom',
-      id: 'rage',
-      name: 'Rage',
-      description: '<p>Enter a frenzy.</p>',
-    })
+    const resolution = resolveTraitPersistedFacing(
+      {
+        kind: 'custom',
+        id: 'rage',
+        name: 'Rage',
+        description: '<p>Enter a frenzy.</p>',
+      },
+      { host: 'species' },
+    )
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
     expect(resolution.document.heading).toBe('Rage')
@@ -37,16 +40,19 @@ describe('resolveTraitPersistedFacing', () => {
   })
 
   it('resolves grant sense traits as a rules block', () => {
-    const resolution = resolveTraitPersistedFacing({
-      kind: 'grant',
-      id: 'darkvision',
-      grantGroups: [
-        {
-          level: 1,
-          grants: [{ kind: 'sense', type: 'darkvision', range: 60 }],
-        },
-      ],
-    } as never)
+    const resolution = resolveTraitPersistedFacing(
+      {
+        kind: 'grant',
+        id: 'darkvision',
+        grantGroups: [
+          {
+            level: 1,
+            grants: [{ kind: 'sense', type: 'darkvision', range: 60 }],
+          },
+        ],
+      } as never,
+      { host: 'species' },
+    )
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
     expect(resolution.document.heading).toMatch(/Darkvision/i)
@@ -66,7 +72,7 @@ describe('resolveTraitPersistedFacing', () => {
       config: { range: 120 },
       details: '<p>Extra author notes.</p>',
     })
-    const resolution = resolveTraitPersistedFacing(trait)
+    const resolution = resolveTraitPersistedFacing(trait, { host: 'species' })
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
     expect(resolution.document.blocks).toEqual([
@@ -88,7 +94,9 @@ describe('sense facing parity', () => {
       config: { range: 120 },
     })
     const row = { ...traitToFormRow(trait), id: trait.id }
-    expect(resolveSpeciesTraitDraftFacing(row)).toEqual(resolveTraitPersistedFacing(trait))
+    expect(resolveSpeciesTraitDraftFacing(row)).toEqual(
+      resolveTraitPersistedFacing(trait, { host: 'species' }),
+    )
   })
 })
 

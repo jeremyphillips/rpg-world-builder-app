@@ -10,7 +10,7 @@ import { adaptClassFeatureDraftRow } from './adapters/class-feature-draft.adapte
 import { resolveCustomClassFeatureFacing } from './domains/class-feature/resolvers/custom-class-feature-facing'
 import { facingReasonMessage } from './facing-reason-message'
 import type { FacingHostConfig } from './facing-host-config.types'
-import { resolveFacing } from './resolve-facing'
+import { resolveFacing, type ResolveFacingRequest } from './resolve-facing'
 import { resolveSpeciesTraitDraftFacing } from './domains/trait/resolve-trait-facing'
 
 describe('rules preview lockdown', () => {
@@ -19,6 +19,14 @@ describe('rules preview lockdown', () => {
     expectTypeOf<
       Extract<keyof FacingHostConfig, 'resolvePanelModel' | 'message' | 'tone' | 'renderTable'>
     >().toEqualTypeOf<never>()
+  })
+
+  it('requires a host on persisted trait facing requests', () => {
+    type PersistedTraitRequest = Extract<
+      ResolveFacingRequest,
+      { domain: 'trait'; source: 'persisted' }
+    >
+    expectTypeOf<PersistedTraitRequest>().toHaveProperty('host')
   })
 
   it('treats new custom class features without id as ready when description exists', () => {
@@ -184,6 +192,7 @@ describe('rules preview lockdown', () => {
     const resolution = resolveFacing({
       domain: 'trait',
       source: 'persisted',
+      host: { host: 'species' },
       trait: {
         id: 'removed',
         kind: 'template',
