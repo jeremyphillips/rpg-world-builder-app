@@ -3,7 +3,10 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { findPrivateMechanicsPathViolations } from './test/mechanics-boundary-inventory'
+import {
+  findPrivateMechanicsPathViolations,
+  findTransitiveGraphPrivateViolations,
+} from './test/mechanics-boundary-inventory'
 import { collectContractsMechanicsGraphViolations } from './test/mechanics-import-graph.harness'
 
 describe('resolved mechanics import graph (contracts)', () => {
@@ -18,5 +21,15 @@ describe('resolved mechanics import graph (contracts)', () => {
         '@rpg/contracts/rpg/content/preset-family/define-family',
       ]),
     ).not.toEqual([])
+  })
+
+  it('flags transitive graph private construction markers in planted paths', () => {
+    expect(
+      findTransitiveGraphPrivateViolations([
+        'src/rpg/content/lib/resolution/envelope-save/normalize-save-resolution.ts',
+      ]),
+    ).toEqual([
+      'src/rpg/content/lib/resolution/envelope-save/normalize-save-resolution.ts (lib/resolution/envelope-save/normalize-save-resolution)',
+    ])
   })
 })

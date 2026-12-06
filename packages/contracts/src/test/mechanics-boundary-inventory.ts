@@ -80,16 +80,18 @@ export const PRIVATE_MECHANICS_PATH_MARKERS = [
   ]),
 ] as const
 
-/** Internal madge graph markers — construction/registry only (excludes exported binding modules). */
+/**
+ * Madge transitive-closure markers from mechanics graph seeds.
+ * Subset of {@link PRIVATE_MECHANICS_PATH_MARKERS}: paths that must not appear on the
+ * closure from focused mechanics seeds. The full `src/rpg/content/index.ts` barrel may still
+ * reach other blocked-deep modules (preset-family registry, envelope normalization); those
+ * stay on export-map `BLOCKED_DEEP_*` / consumer import audits instead.
+ */
 export const TRANSITIVE_GRAPH_PRIVATE_MARKERS = [
-  'preset-family/define-family',
-  'preset-family/mechanical-definition-registry',
   'lib/resolution/envelope-save/normalize-save-resolution',
-  'lib/resolution/envelope-save/save-mechanical-descriptor',
   'lib/resolution/envelope-save/resolve-envelope-save-capability',
   'character-builder/resolvers/grants/collect-sourced-grants',
   'character-builder/assembly/collect-sourced-grants',
-  'naming/resolve-action-display-name',
 ] as const
 
 export function findTransitiveGraphPrivateViolations(dependencies: Iterable<string>): string[] {

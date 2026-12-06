@@ -4,6 +4,7 @@ import path from 'node:path'
 // @ts-expect-error — madge@8 does not ship TypeScript declarations in this workspace.
 import madge from 'madge'
 import { consumerContractsImportOffenders } from './mechanics-consumer-import-audit.lib'
+import { findTransitiveGraphPrivateViolations } from './mechanics-boundary-inventory'
 import { contractsPackageRoot } from './mechanics-package-export-boundary.lib'
 
 export {
@@ -94,16 +95,28 @@ function findForbiddenSegmentViolations(
   return violations
 }
 
+const CONTENT_TRANSITIVE_GRAPH_PRIVATE_SEEDS = new Set<string>([
+  'src/rpg/content/lib/resolution/envelope-save/save-targeting-binding.ts',
+])
+
 export async function collectContractsMechanicsGraphViolations(): Promise<string[]> {
   const violations: string[] = []
 
   for (const seed of CONTRACTS_CONTENT_MECHANICS_SEEDS) {
     const tree = await loadDependencyTree(contractsPackageRoot, seed)
+    const seedReachable = transitiveDependencies(tree, [seed])
     violations.push(
       ...findLayerViolations(tree, [seed], 'src/rpg/runtime/').map(
         (edge) => `content-runtime: ${edge}`,
       ),
     )
+    if (CONTENT_TRANSITIVE_GRAPH_PRIVATE_SEEDS.has(seed)) {
+      violations.push(
+        ...findTransitiveGraphPrivateViolations(seedReachable).map(
+          (hit) => `content-transitive-private (${seed}): ${hit}`,
+        ),
+      )
+    }
   }
 
   for (const seed of CONTRACTS_RUNTIME_MECHANICS_SEEDS) {
@@ -114,6 +127,11 @@ export async function collectContractsMechanicsGraphViolations(): Promise<string
         reachable,
         RUNTIME_PUBLIC_GRAPH_FORBIDDEN,
         `runtime-retired-collector (${seed})`,
+      ),
+    )
+    violations.push(
+      ...findTransitiveGraphPrivateViolations(reachable).map(
+        (hit) => `runtime-transitive-private (${seed}): ${hit}`,
       ),
     )
   }
