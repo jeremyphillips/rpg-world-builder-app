@@ -116,6 +116,7 @@ function weaponProficiencyFields(ctx: ContentFormCtx): FormItem[] {
   return [
     {
       kind: 'slot',
+      composition: 'content',
       name: 'weaponProficiencyReconciliation',
       render: () => createElement(MonsterWeaponProficiencyReconciliationField),
     },
@@ -170,14 +171,21 @@ export function creatureDetailsFields(ctx: ContentFormCtx): FormItem[] {
       heading: { label: 'Proficiencies' },
       fields: [
         {
-          kind: 'slot',
-          name: 'proficiencies.skills',
+          kind: 'group',
           heading: { label: 'Skill Proficiencies' },
-          render: () => <MonsterCreatureDetailsSkillsSlot ctx={ctx} />,
+          fields: [
+            {
+              kind: 'slot',
+              composition: 'content',
+              name: 'proficiencies.skills',
+              render: () => <MonsterCreatureDetailsSkillsSlot ctx={ctx} />,
+            },
+          ],
         },
         ...weaponProficiencyFields(ctx),
         {
           kind: 'slot',
+          composition: 'content',
           name: 'proficiencies.languages',
           render: () => <MonsterCreatureDetailsLanguagesSlot ctx={ctx} />,
         },
@@ -189,6 +197,7 @@ export function creatureDetailsFields(ctx: ContentFormCtx): FormItem[] {
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
           name: 'senses',
           render: () => <MonsterCreatureDetailsSensesSlot ctx={ctx} />,
         },

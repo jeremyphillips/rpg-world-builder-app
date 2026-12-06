@@ -6,6 +6,7 @@ import { monsterFormAdvisoryDisplay } from '../advisories/monster-form-advisory-
 import { defineMasterDetailItemNoun } from '../../../lib/master-detail/master-detail-item-noun'
 import { insertMonsterFormAvailabilityField } from '../creature-forms/monster-form-availability-fields'
 import { OutsideWaterBreathSlot } from '../../components/form/slots/traits/outside-water-breath.slot'
+import { OUTSIDE_WATER_BREATH_TOGGLE_LABEL } from '@/features/content/lib/creature-traits/outside-water-breath-toggle'
 import type { MonsterFormAdvisory } from '../advisories/monster-form-advisories'
 import {
   MONSTER_CUSTOM_DESCRIPTION_LABEL,
@@ -107,8 +108,10 @@ function presetParameterFields(
   return [
     {
       kind: 'slot',
+      composition: 'control',
       name: 'outsideWaterBreathToggle',
       sharedBindingNames: ['outsideWaterBreathAmount', 'outsideWaterBreathUnit'],
+      heading: { label: OUTSIDE_WATER_BREATH_TOGGLE_LABEL },
       render: () => <OutsideWaterBreathSlot />,
     },
     ...(outsideWaterBreathDurationEnabled(row as OutsideWaterBreathDurationFields)

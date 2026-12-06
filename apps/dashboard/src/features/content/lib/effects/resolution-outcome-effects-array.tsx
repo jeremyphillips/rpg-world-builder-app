@@ -120,6 +120,7 @@ function libraryOutcomeEffectsArray(
     fields: [
       {
         kind: 'slot',
+        composition: 'effect',
         name: '_effectId',
         boundNames: ['effectId'],
         visibility: amountVisibility,
@@ -188,6 +189,7 @@ export function resolutionOutcomeEffectsArray(options: {
       ? [
           {
             kind: 'slot' as const,
+            composition: 'effect' as const,
             name: '_definition',
             sharedBindingNames: ['../../../../effects'] as const,
             visibility: {

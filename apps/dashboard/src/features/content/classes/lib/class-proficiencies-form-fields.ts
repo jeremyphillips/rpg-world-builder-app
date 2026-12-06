@@ -221,6 +221,7 @@ export function proficienciesFields(ctx: ContentFormCtx): FormItem[] {
     fields: [
       {
         kind: 'slot',
+        composition: 'content',
         name: 'weaponProficiencyReconciliation',
         render: () => createElement(ClassWeaponProficiencyReconciliationField),
       },

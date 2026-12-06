@@ -120,6 +120,7 @@ function resolutionProjectilesFields(): FormItem[] {
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
           name: '_resolutionProjectilesPreview',
           // Live preview of authored projectile labels/count before save.
           render: () => createElement(SpellResolutionProjectilesPreview),
@@ -165,6 +166,8 @@ function resolutionOutcomeBranchesGroup(): FormItem {
     fields: [
       {
         kind: 'slot',
+        composition: 'content',
+        hostsNestedForm: true,
         name: '_resolutionOutcomes',
         // Branches are method-derived (hit/miss/save); inner fields live in SpellResolutionOutcomes.
         render: () => createElement(SpellResolutionOutcomes),
@@ -191,7 +194,6 @@ function resolutionEffectsAndOutcomesGroup(ctx: ContentFormCtx): FormItem {
         fields: [
           {
             kind: 'group',
-            className: 'gap-3',
             fields: [resolutionEffectsApplicationLabelDisplay(), resolutionEffectsArrayField(ctx)],
           },
         ],
@@ -216,12 +218,14 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
     // Dialogs/notices mount here so they share form context but stay out of the layout flow.
     {
       kind: 'slot',
+      composition: 'content',
       name: '_resolutionChangeConfirm',
       visibility: configured,
       render: () => createElement(ResolutionChangeConfirmDialog),
     },
     {
       kind: 'slot',
+      composition: 'content',
       name: '_resolutionChangeNotice',
       visibility: configured,
       render: () => createElement(SpellResolutionChangeNotice),
@@ -290,6 +294,8 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
+          hostsNestedForm: true,
           name: '_resolutionProgression',
           render: () => createElement(SpellResolutionProgression),
         },
@@ -297,6 +303,7 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
     },
     {
       kind: 'slot',
+      composition: 'content',
       name: '_resolutionPreview',
       visibility: configured,
       render: () => createElement(SpellResolutionPreview),

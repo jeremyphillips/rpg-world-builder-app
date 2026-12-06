@@ -104,6 +104,7 @@ function monsterMultiattackUseClauseFields(input: {
   return [
     {
       kind: 'slot',
+      composition: 'effect',
       name: 'multiattackUseStepKind',
       boundNames: ['kind'],
       visibility: useClauseVisible,
@@ -122,6 +123,7 @@ function monsterMultiattackUseClauseFields(input: {
         }),
         {
           kind: 'slot',
+          composition: 'effect',
           name: 'multiattackUseStepActionTransition',
           sharedBindingNames: ['count'],
           render: ({ namePrefix }) => (
@@ -135,6 +137,7 @@ function monsterMultiattackUseClauseFields(input: {
     },
     {
       kind: 'slot',
+      composition: 'effect',
       name: 'multiattackUseStepChoiceAcquisition',
       sharedBindingNames: ['kind', 'mode', 'actionId', 'spellId', 'count', 'optional', 'choices'],
       visibility: singleUseVisible,
@@ -516,6 +519,7 @@ export function monsterMultiattackFormFields(input: {
     })
   const persist: FormItem = {
     kind: 'slot',
+    composition: 'effect',
     name: 'multiattackPersist',
     sharedBindingNames: ['steps', 'replacement', 'alternative'],
     render: () => <MonsterMultiattackPersistSlot namePrefix={input.namePrefix} />,
@@ -526,6 +530,7 @@ export function monsterMultiattackFormFields(input: {
       persist,
       {
         kind: 'slot',
+        composition: 'content',
         name: 'multiattackEmptyAttacks',
         boundNames: [],
         render: () => (

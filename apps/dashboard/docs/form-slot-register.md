@@ -80,7 +80,7 @@ See the [mounted array regression](../../../packages/ui/src/form/containers/arra
 `buildAdvisories` (action composers and trait rows), `_turnLimit`,
 `castingAbility` variants, action previews, `_grantTypePersist` /
 `_grantTypeMissingRepair`, `_effectId` / `_definition`, `_outcomeApplicationStatus`,
-and `contentAvailabilitySlot` across content shells.
+`_collapsedMissOutcomeGate`, and `contentAvailabilitySlot` across content shells.
 
 ## Constraints
 
@@ -181,14 +181,15 @@ that a `reset` or other programmatic write is impossible.
 
 ## Conditional
 
-| Identity                                           | Why it is still a slot                              |
-| -------------------------------------------------- | --------------------------------------------------- |
-| `_extendedProgressionEffects`                      | `valueSyncs` skip mount and do not re-seed on clear |
-| `ownedSlot` ×5                                     | tab `errorPaths` cover the badge prefix only        |
-| `_outcomeApplicationStatus`                        | derived status; not a static notice                 |
-| `weaponProficiencyReconciliation` ×2               | notice plus a flag clear                            |
-| `_effectsPreview`, `_resolutionProjectilesPreview` | read-only preview without whole-form normalize      |
-| `armorClass.preview`                               | preview plus catalog loading                        |
+| Identity                                           | Why it is still a slot                                     |
+| -------------------------------------------------- | ---------------------------------------------------------- |
+| `_extendedProgressionEffects`                      | `valueSyncs` skip mount and do not re-seed on clear        |
+| `ownedSlot` ×5                                     | tab `errorPaths` cover the badge prefix only               |
+| `_outcomeApplicationStatus`                        | derived status; not a static notice                        |
+| `_collapsedMissOutcomeGate`                        | collapsed miss branch; expand control and local disclosure |
+| `weaponProficiencyReconciliation` ×2               | notice plus a flag clear                                   |
+| `_effectsPreview`, `_resolutionProjectilesPreview` | read-only preview without whole-form normalize             |
+| `armorClass.preview`                               | preview plus catalog loading                               |
 
 ## Transactional slots
 
@@ -242,7 +243,8 @@ pickers (`proficiencies.skills`, `proficiencies.languages`, `senses`,
 assignment boards, media, campaign availability (`available`,
 `contentAvailabilitySlot`, `startingDistricts`), `prerequisiteEditor`,
 resolution graph (`_resolutionOutcomes`, `_resolutionProgression`,
-`_resolutionEmptyState`, `_saveRepeatSave`, `_saveSharedOutcomeAdd`, `_saveSharedOutcomeSection`),
+`_resolutionEmptyState`, `_collapsedMissOutcomeGate`, `_saveRepeatSave`,
+`_saveSharedOutcomeAdd`, `_saveSharedOutcomeSection`),
 `frequency`, `usageReferences`, builder registration slots,
 `publishCatalogWriteGate`, proficiency cues, narrative generation, and
 `attackRangeCluster`.

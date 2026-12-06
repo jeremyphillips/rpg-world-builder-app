@@ -63,6 +63,7 @@ export function buildVocabularyEntrySheetFieldItems(input: {
     ...sheetFields,
     {
       kind: 'slot' as const,
+      composition: 'content',
       name: 'usageReferences',
       render: () =>
         createElement(UsageReferencesSection, {

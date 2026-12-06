@@ -1,6 +1,7 @@
 import type { CreatureTraitDurationUnit } from '@rpg/contracts'
 import { useContext } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
+import { useFieldControlProps } from '@rpg/ui/form'
 
 import { OutsideWaterBreathToggle } from '@/features/content/lib/creature-traits/outside-water-breath-toggle'
 import { outsideWaterBreathDurationEnabled } from '@/features/content/lib/creature-traits/outside-water-breath.lib'
@@ -15,6 +16,7 @@ export function OutsideWaterBreathSlot({ namePrefix: namePrefixProp }: { namePre
     throw new Error('OutsideWaterBreathSlot requires namePrefix or MasterDetailRowPrefixProvider')
   }
   const form = useFormContext<MonsterFormValues>()
+  const controlProps = useFieldControlProps()
   const amount = useWatch({ name: `${namePrefix}.outsideWaterBreathAmount` as never })
   const unit = useWatch({ name: `${namePrefix}.outsideWaterBreathUnit` as never })
   const enabled = outsideWaterBreathDurationEnabled({
@@ -24,6 +26,12 @@ export function OutsideWaterBreathSlot({ namePrefix: namePrefixProp }: { namePre
 
   return (
     <OutsideWaterBreathToggle
+      id={controlProps.id}
+      describedBy={controlProps['aria-describedby']}
+      disabled={controlProps.disabled}
+      invalid={Boolean(controlProps['aria-invalid'])}
+      required={Boolean(controlProps.required)}
+      label={'\u00a0'}
       enabled={enabled}
       onEnable={() => {
         const current = form.getValues(namePrefix as never) as Record<string, unknown>

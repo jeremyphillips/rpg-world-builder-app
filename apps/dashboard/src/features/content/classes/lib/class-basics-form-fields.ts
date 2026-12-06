@@ -56,17 +56,23 @@ export function coreAttributesFields(ctx?: ContentFormCtx): FormItem[] {
         {
           fields: [
             {
-              kind: 'slot',
-              name: 'characterCreation.abilityScoreOrder',
-              chrome: { variant: 'container' },
+              kind: 'group',
               heading: {
                 label: 'Suggested ability scores',
                 hint: "Reorder abilities to define how this class assigns the campaign's Standard Array.",
               },
-              render: () =>
-                createElement(SuggestedAbilityScoreOrderSlot, {
-                  standardArray: [...campaignRules.standardArray],
-                }),
+              fields: [
+                {
+                  kind: 'slot',
+                  composition: 'content',
+                  name: 'characterCreation.abilityScoreOrder',
+                  chrome: { variant: 'container' },
+                  render: () =>
+                    createElement(SuggestedAbilityScoreOrderSlot, {
+                      standardArray: [...campaignRules.standardArray],
+                    }),
+                },
+              ],
             },
           ],
         },

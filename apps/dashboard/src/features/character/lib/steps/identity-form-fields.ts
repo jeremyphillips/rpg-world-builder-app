@@ -116,6 +116,7 @@ export function buildIdentityStepFormFields({
           ? [
               {
                 kind: 'slot',
+                composition: 'content',
                 name: '_identityMediaManager',
                 chrome: { variant: 'none' },
                 render: renderMediaManager,
@@ -155,6 +156,7 @@ export function buildIdentityStepFormFields({
       fields: [
         {
           kind: 'slot' as const,
+          composition: 'content',
           name: '_identityGenerateNarrative',
           chrome: { variant: 'none' as const },
           render: renderGenerateNarrative,
@@ -187,12 +189,14 @@ export function buildIdentityStepFormFields({
     },
     {
       kind: 'slot' as const,
+      composition: 'effect',
       name: '_identityContinueRegistration',
       chrome: { variant: 'none' as const },
       render: renderContinueRegistration,
     },
     {
       kind: 'slot' as const,
+      composition: 'effect',
       name: '_identityDraftSync',
       chrome: { variant: 'none' as const },
       render: renderDraftSync,
