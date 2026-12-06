@@ -8,6 +8,7 @@ import {
 
 import { pickEquipment, pickMonster, pickSkillProficiency } from '@/test/fixtures/pick'
 
+import { INCOMPLETE_TRAIT_MESSAGE } from '../../../../facing/facing-reason-message.lib'
 import {
   MONSTER_UNRESOLVED_CATALOG_REFERENCE,
   buildMonsterDetailViewModel,
@@ -340,6 +341,57 @@ describe('monster-display', () => {
     expect(viewModel.traits.map((trait) => trait.id)).not.toContain(hiddenTrait!.id)
     expect(viewModel.actions.map((action) => action.id)).not.toContain(hiddenAction!.id)
     expect(viewModel.traits.length).toBe(monster.traits.length - 1)
+  })
+
+  it('does not fall back to named trait copy when structured projection fails', () => {
+    const monster = {
+      ...pickMonster('kobold-warrior'),
+      traits: [
+        {
+          id: 'broken-preset',
+          definitionId: 'not-a-catalog-preset' as never,
+          name: 'Named leak',
+          description: '<p>named body</p>',
+        },
+      ],
+    }
+    const viewModel = buildMonsterDetailViewModel({
+      monster: monster as Monster,
+      creatureTypeLabel: 'Dragon',
+      equipmentById: new Map(),
+      catalogState: 'pending',
+      derived: null,
+    })
+    const trait = viewModel.traits.find((row) => row.id === 'broken-preset')
+    expect(trait?.descriptionHtml ?? '').not.toContain('named body')
+    expect(trait?.descriptionHtml ?? '').not.toBe('')
+  })
+
+  it('keeps incomplete grapple damage visible with guidance in the trait body', () => {
+    const monster = {
+      ...pickMonster('kobold-warrior'),
+      traits: [
+        {
+          id: 'barbs',
+          definitionId: 'grapple-damage' as const,
+          relationships: ['grappling', 'grappled-by'],
+        },
+      ],
+    }
+    const viewModel = buildMonsterDetailViewModel({
+      monster: monster as Monster,
+      creatureTypeLabel: 'Dragon',
+      equipmentById: new Map(),
+      catalogState: 'pending',
+      derived: null,
+    })
+    expect(viewModel.traits).toEqual([
+      expect.objectContaining({
+        id: 'barbs',
+        name: 'Grapple Damage',
+        descriptionHtml: expect.stringContaining(INCOMPLETE_TRAIT_MESSAGE),
+      }),
+    ])
   })
 
   it('prints kobold template traits with the creature name', () => {

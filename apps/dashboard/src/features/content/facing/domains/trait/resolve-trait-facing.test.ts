@@ -15,18 +15,38 @@ import type { MonsterFormValues } from '../../../monsters/lib/form/monster-form-
 import {
   monsterTraitFacingHost,
   resolveMonsterTraitDraftFacing,
+  resolveMonsterTraitPersistedFacing,
   resolveSpeciesTraitDraftFacing,
   resolveTraitPersistedFacing,
 } from './resolve-trait-facing'
 
 describe('resolveTraitPersistedFacing', () => {
+  it('returns incomplete for empty custom traits on the species host after catalog check', () => {
+    const resolution = resolveTraitPersistedFacing(
+      {
+        kind: 'custom',
+        id: 'marker',
+        name: 'Marker',
+        description: '',
+      },
+      { host: 'species' },
+    )
+    expect(resolution.status).toBe('incomplete')
+    if (resolution.status !== 'incomplete') return
+    expect(resolution.reason).toEqual({ code: 'missing-rules-text' })
+    expect(resolution.document?.heading).toBe('Marker')
+  })
+
   it('returns ready custom trait text from stored description', () => {
-    const resolution = resolveTraitPersistedFacing({
-      kind: 'custom',
-      id: 'rage',
-      name: 'Rage',
-      description: '<p>Enter a frenzy.</p>',
-    })
+    const resolution = resolveTraitPersistedFacing(
+      {
+        kind: 'custom',
+        id: 'rage',
+        name: 'Rage',
+        description: '<p>Enter a frenzy.</p>',
+      },
+      { host: 'species' },
+    )
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
     expect(resolution.document.heading).toBe('Rage')
@@ -37,16 +57,19 @@ describe('resolveTraitPersistedFacing', () => {
   })
 
   it('resolves grant sense traits as a rules block', () => {
-    const resolution = resolveTraitPersistedFacing({
-      kind: 'grant',
-      id: 'darkvision',
-      grantGroups: [
-        {
-          level: 1,
-          grants: [{ kind: 'sense', type: 'darkvision', range: 60 }],
-        },
-      ],
-    } as never)
+    const resolution = resolveTraitPersistedFacing(
+      {
+        kind: 'grant',
+        id: 'darkvision',
+        grantGroups: [
+          {
+            level: 1,
+            grants: [{ kind: 'sense', type: 'darkvision', range: 60 }],
+          },
+        ],
+      } as never,
+      { host: 'species' },
+    )
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
     expect(resolution.document.heading).toMatch(/Darkvision/i)
@@ -66,7 +89,7 @@ describe('resolveTraitPersistedFacing', () => {
       config: { range: 120 },
       details: '<p>Extra author notes.</p>',
     })
-    const resolution = resolveTraitPersistedFacing(trait)
+    const resolution = resolveTraitPersistedFacing(trait, { host: 'species' })
     expect(resolution.status).toBe('ready')
     if (resolution.status !== 'ready') return
     expect(resolution.document.blocks).toEqual([
@@ -88,7 +111,9 @@ describe('sense facing parity', () => {
       config: { range: 120 },
     })
     const row = { ...traitToFormRow(trait), id: trait.id }
-    expect(resolveSpeciesTraitDraftFacing(row)).toEqual(resolveTraitPersistedFacing(trait))
+    expect(resolveSpeciesTraitDraftFacing(row)).toEqual(
+      resolveTraitPersistedFacing(trait, { host: 'species' }),
+    )
   })
 })
 
@@ -212,10 +237,8 @@ function resolveMonsterTraitNormalizedFacing(
       )
     }
   }
-  return resolveMonsterTraitDraftFacing({
-    row: asMonsterTraitFormRow(row),
-    monster: host,
-  })
+  const traitRow = asMonsterTraitFormRow(row)
+  return resolveMonsterTraitPersistedFacing({ trait: traitRow, monster: host })
 }
 
 function expectMonsterTraitDraftPersistedFacingParity(
@@ -594,6 +617,29 @@ describe('resolveMonsterTraitDraftFacing', () => {
     const withProse = JSON.stringify(withScores.document.blocks)
     expect(withProse).toContain('DC 17')
     expect(withProse).not.toBe(withoutProse)
+  })
+
+  it('matches published save traits between persisted and draft facing on the monster host', () => {
+    const row = portableSaveTraitRow as unknown as MonsterFormValues['traits'][number]
+    const saved = normalizeMonsterFormValues(
+      monsterFormTestValues({ name: monsterFacingHost.name, traits: [row] }),
+      {
+        intent: 'publish',
+        mode: 'create',
+      },
+    )
+    const [persistedTrait] = saved.traits as MonsterFormValues['traits']
+    expect(persistedTrait).toBeDefined()
+    const persisted = resolveMonsterTraitPersistedFacing({
+      trait: persistedTrait!,
+      monster: monsterFacingHost,
+    })
+    const draft = resolveMonsterTraitDraftFacing({
+      row: persistedTrait,
+      monster: monsterFacingHost,
+    })
+    expect(persisted).toEqual(draft)
+    expect(persisted.status).toBe('ready')
   })
 
   it('rejects grapple rows when damage type is not a scalar string', () => {

@@ -14,9 +14,6 @@ import {
   joinInlineMetadata,
   formatMovementDisplay,
   formatCreatureCommunication,
-  renderTraitFacingBlocksHtml,
-  resolveTraitFacing,
-  type ContentTrait,
   formatCrStatRow as formatMonsterCrStatRow,
   resolveMonsterInLairExperiencePoints,
   formatPassivePerceptionStatPhrase,
@@ -69,11 +66,8 @@ import {
 
 import type { ContentStatRowData } from '../../../lib/detail/metadata/content-stat-rows'
 
-import {
-  monsterTraitFacingHost,
-  monsterTraitFacingValuesFromMonster,
-} from '../../../facing/domains/trait/resolve-trait-facing'
-import { resolveTraitStatBlockRulesFacingForFormRow } from '../presentation/resolve-trait-stat-block-rules-facing'
+import { monsterTraitFacingValuesFromMonster } from '../../../facing/domains/trait/resolve-trait-facing'
+import { resolveTraitStatBlockRulesFacing } from '../presentation/resolve-trait-stat-block-rules-facing'
 import { MONSTER_HP_MINIMUM_NOTE } from '../statistics/monster-statistics-form-labels'
 export { MONSTER_HP_MINIMUM_NOTE, MONSTER_UNRESOLVED_CATALOG_REFERENCE }
 
@@ -533,14 +527,12 @@ function traitRecord(trait: Monster['traits'][number]): Record<string, unknown> 
   return trait as Record<string, unknown>
 }
 
-function mapPresetMonsterTrait(
+function mapStructuredMonsterTrait(
   trait: Monster['traits'][number],
-  record: Record<string, unknown>,
   monster: Monster,
 ): MonsterTraitItemViewModel | undefined {
-  if (typeof record.definitionId !== 'string') return undefined
-  const facing = resolveTraitStatBlockRulesFacingForFormRow({
-    row: { ...record, id: trait.id },
+  const facing = resolveTraitStatBlockRulesFacing({
+    trait,
     monster: monsterTraitFacingValuesFromMonster(monster),
   })
   if (!facing) return undefined
@@ -549,6 +541,15 @@ function mapPresetMonsterTrait(
     name: facing.heading,
     descriptionHtml: facing.descriptionHtml,
   }
+}
+
+function mapPresetMonsterTrait(
+  trait: Monster['traits'][number],
+  record: Record<string, unknown>,
+  monster: Monster,
+): MonsterTraitItemViewModel | undefined {
+  if (typeof record.definitionId !== 'string') return undefined
+  return mapStructuredMonsterTrait(trait, monster)
 }
 
 function mapTemplateMonsterTrait(
@@ -557,16 +558,7 @@ function mapTemplateMonsterTrait(
   monster: Monster,
 ): MonsterTraitItemViewModel | undefined {
   if (record.kind !== 'template' || typeof record.templateId !== 'string') return undefined
-  const facing = resolveTraitStatBlockRulesFacingForFormRow({
-    row: { ...record, id: trait.id },
-    monster: monsterTraitFacingValuesFromMonster(monster),
-  })
-  if (!facing) return undefined
-  return {
-    id: trait.id,
-    name: facing.heading,
-    descriptionHtml: facing.descriptionHtml,
-  }
+  return mapStructuredMonsterTrait(trait, monster)
 }
 
 function mapSaveMonsterTrait(
@@ -575,16 +567,7 @@ function mapSaveMonsterTrait(
   monster: Monster,
 ): MonsterTraitItemViewModel | undefined {
   if (record.kind !== 'save') return undefined
-  const facing = resolveTraitFacing(
-    trait as ContentTrait,
-    monsterTraitFacingHost({ monster: monsterTraitFacingValuesFromMonster(monster) }),
-  )
-  if (!('document' in facing) || !facing.document) return undefined
-  return {
-    id: trait.id,
-    name: facing.document.heading,
-    descriptionHtml: renderTraitFacingBlocksHtml(facing.document.blocks) ?? '',
-  }
+  return mapStructuredMonsterTrait(trait, monster)
 }
 
 function mapNamedMonsterTrait(
@@ -603,13 +586,19 @@ function mapNamedMonsterTrait(
 function mapMonsterTrait(
   trait: Monster['traits'][number],
   monster: Monster,
-): MonsterTraitItemViewModel {
+): MonsterTraitItemViewModel | undefined {
   const record = traitRecord(trait)
-  const mapped =
-    mapPresetMonsterTrait(trait, record, monster) ??
-    mapTemplateMonsterTrait(trait, record, monster) ??
-    mapSaveMonsterTrait(trait, record, monster) ??
-    mapNamedMonsterTrait(trait, record)
+  let mapped: MonsterTraitItemViewModel | undefined
+  if (typeof record.definitionId === 'string') {
+    mapped = mapPresetMonsterTrait(trait, record, monster)
+  } else if (record.kind === 'template' && typeof record.templateId === 'string') {
+    mapped = mapTemplateMonsterTrait(trait, record, monster)
+  } else if (record.kind === 'save') {
+    mapped = mapSaveMonsterTrait(trait, record, monster)
+  } else {
+    mapped = mapNamedMonsterTrait(trait, record)
+  }
+  if (!mapped) return undefined
   const ids = 'onlyInFormIds' in trait ? trait.onlyInFormIds : undefined
   return {
     ...mapped,
@@ -691,7 +680,8 @@ export function buildMonsterDetailViewModel({
           const available = (trait as { available?: boolean }).available
           return available !== false
         })
-        .map((trait) => mapMonsterTrait(trait, monster)),
+        .map((trait) => mapMonsterTrait(trait, monster))
+        .filter((trait): trait is MonsterTraitItemViewModel => trait != null),
       ...formsTrait(monster),
     ],
     actions: mapActionItems(

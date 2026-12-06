@@ -1,14 +1,15 @@
 import {
   createSpellCatalogContext,
-  formatSpellCastAtLevelName,
   isMultiattackAttackGroup,
   isMultiattackUseClause,
   joinNaturalList,
   MONSTER_ACTION_UNRESOLVED_REFERENCE,
   multiattackPositiveInt,
   presentSpellReferenceDisplayName,
+  resolveMultiattackSpellCastLabel,
   resolveSpellReferenceOutcome,
   type MultiattackAttackGroup,
+  type MultiattackSpellActionForCastLabel,
   type MultiattackUseChoice,
   type MultiattackUseSingle,
 } from '@rpg/contracts'
@@ -68,38 +69,68 @@ function resolveName(
   return titles.get(actionId) ?? MONSTER_ACTION_UNRESOLVED_REFERENCE
 }
 
-function spellName(spellId: string | undefined, ctx: ContentFormCtx): string | undefined {
-  if (!spellId?.trim()) return undefined
-  const catalog = createSpellCatalogContext({
-    status: ctx.spellCatalogStatus ?? 'pending',
+function spellCatalogLabelCtx(ctx: ContentFormCtx) {
+  return {
+    spellCatalogStatus:
+      ctx.spellCatalogStatus === 'ready' ? ('ready' as const) : ('unavailable' as const),
     spellsById: ctx.spellCatalogById,
-  })
-  const outcome = resolveSpellReferenceOutcome(spellId, catalog)
-  if (outcome.status !== 'resolved') {
-    return undefined
   }
-  return formatSpellCastAtLevelName({
-    name: outcome.spell.name,
-    castAtLevel: undefined,
-    spellLevel: outcome.spell.level,
-  })
 }
 
-function spellNameForProse(spellId: string | undefined, ctx: ContentFormCtx): string | undefined {
+function spellActionForInvocation(
+  actionId: string | undefined,
+  rows: readonly MonsterActionDraftRow[],
+): MultiattackSpellActionForCastLabel | undefined {
+  if (!actionId?.trim()) return undefined
+  const row = rows.find((candidate) => candidate.id === actionId)
+  return row?.kind === 'spell' ? (row as MultiattackSpellActionForCastLabel) : undefined
+}
+
+function spellName(
+  actionId: string | undefined,
+  spellId: string | undefined,
+  rows: readonly MonsterActionDraftRow[],
+  ctx: ContentFormCtx,
+): string | undefined {
   if (!spellId?.trim()) return undefined
+  const spellAction = spellActionForInvocation(actionId, rows)
+  if (!spellAction) return undefined
+  if (ctx.spellCatalogStatus !== 'ready') return undefined
+  const label = resolveMultiattackSpellCastLabel(spellAction, spellId, spellCatalogLabelCtx(ctx))
+  return label ?? undefined
+}
+
+function spellNameForProse(
+  actionId: string | undefined,
+  spellId: string | undefined,
+  rows: readonly MonsterActionDraftRow[],
+  ctx: ContentFormCtx,
+): string | undefined {
+  if (!spellId?.trim()) return undefined
+  const spellAction = spellActionForInvocation(actionId, rows)
+  if (spellAction) {
+    if (ctx.spellCatalogStatus === 'ready') {
+      const label = resolveMultiattackSpellCastLabel(
+        spellAction,
+        spellId,
+        spellCatalogLabelCtx(ctx),
+      )
+      return label ?? MONSTER_ACTION_UNRESOLVED_REFERENCE
+    }
+    const catalog = createSpellCatalogContext({
+      status: ctx.spellCatalogStatus ?? 'pending',
+      spellsById: ctx.spellCatalogById,
+    })
+    return presentSpellReferenceDisplayName(resolveSpellReferenceOutcome(spellId, catalog))
+  }
+  if (ctx.spellCatalogStatus === 'ready') {
+    return MONSTER_ACTION_UNRESOLVED_REFERENCE
+  }
   const catalog = createSpellCatalogContext({
     status: ctx.spellCatalogStatus ?? 'pending',
     spellsById: ctx.spellCatalogById,
   })
-  const outcome = resolveSpellReferenceOutcome(spellId, catalog)
-  if (outcome.status === 'resolved') {
-    return formatSpellCastAtLevelName({
-      name: outcome.spell.name,
-      castAtLevel: undefined,
-      spellLevel: outcome.spell.level,
-    })
-  }
-  return presentSpellReferenceDisplayName(outcome)
+  return presentSpellReferenceDisplayName(resolveSpellReferenceOutcome(spellId, catalog))
 }
 
 function attackGroupPrimary(step: MultiattackAttackGroup): string {
@@ -141,12 +172,14 @@ function formatMultiattackUseOperation(
 function singleUsePrimary(
   step: MultiattackUseSingle,
   titles: Map<string, string>,
+  rows: readonly MonsterActionDraftRow[],
   ctx: ContentFormCtx,
 ): string {
   const name = resolveName(typeof step.actionId === 'string' ? step.actionId : undefined, titles)
   if (!name) return MONSTER_MULTIATTACK_CHOOSE_AN_ACTION_LABEL
   const spellId = typeof step.spellId === 'string' ? step.spellId : undefined
-  const spell = spellNameForProse(spellId, ctx)
+  const actionId = typeof step.actionId === 'string' ? step.actionId : undefined
+  const spell = spellNameForProse(actionId, spellId, rows, ctx)
   if (spell) {
     const verb = step.optional === true ? 'Can cast' : 'Cast'
     const suffix = multiattackStepUseRepetitionSuffix(step.count)
@@ -158,13 +191,18 @@ function singleUsePrimary(
 function singleUseSummary(
   step: MultiattackUseSingle,
   titles: Map<string, string>,
+  rows: readonly MonsterActionDraftRow[],
   ctx: ContentFormCtx,
 ): string | undefined {
   const name = resolveName(typeof step.actionId === 'string' ? step.actionId : undefined, titles)
   if (!name) return undefined
   const spellId = typeof step.spellId === 'string' ? step.spellId : undefined
   if (!spellId?.trim()) return undefined
-  const spell = spellName(spellId, ctx)
+  const actionId = typeof step.actionId === 'string' ? step.actionId : undefined
+  if (ctx.spellCatalogStatus === 'ready' && !spellActionForInvocation(actionId, rows)) {
+    return MONSTER_ACTION_UNRESOLVED_REFERENCE
+  }
+  const spell = spellName(actionId, spellId, rows, ctx)
   if (!spell) return MONSTER_ACTION_UNRESOLVED_REFERENCE
   return name
 }
@@ -172,6 +210,7 @@ function singleUseSummary(
 function choicePhrase(
   row: unknown,
   titles: Map<string, string>,
+  rows: readonly MonsterActionDraftRow[],
   ctx: ContentFormCtx,
 ): string | undefined {
   if (row === null || typeof row !== 'object') return undefined
@@ -181,18 +220,19 @@ function choicePhrase(
   if (!name) return undefined
   const spellId = typeof record.spellId === 'string' ? record.spellId : undefined
   if (!spellId?.trim()) return name
-  const spell = spellNameForProse(spellId, ctx)
+  const spell = spellNameForProse(actionId, spellId, rows, ctx)
   return `${name} to cast ${spell ?? MONSTER_ACTION_UNRESOLVED_REFERENCE}`
 }
 
 function choicePhrases(
   step: MultiattackUseChoice,
   titles: Map<string, string>,
+  rows: readonly MonsterActionDraftRow[],
   ctx: ContentFormCtx,
 ): string[] {
   const choices = Array.isArray(step.choices) ? step.choices : []
   return choices.flatMap((row) => {
-    const phrase = choicePhrase(row, titles, ctx)
+    const phrase = choicePhrase(row, titles, rows, ctx)
     return phrase ? [phrase] : []
   })
 }
@@ -233,9 +273,9 @@ export function multiattackStepHeaderPrimary(
     input.section,
   )
   if (useStep.mode === 'choice') {
-    return choiceUsePrimary(choicePhrases(useStep, titles, input.ctx))
+    return choiceUsePrimary(choicePhrases(useStep, titles, rows, input.ctx))
   }
-  return singleUsePrimary(useStep, titles, input.ctx)
+  return singleUsePrimary(useStep, titles, rows, input.ctx)
 }
 
 export function multiattackStepHeaderSummary(
@@ -268,7 +308,7 @@ export function multiattackStepHeaderSummary(
     input.section,
   )
   if (useStep.mode === 'choice') {
-    return choiceUseSummary(choicePhrases(useStep, titles, input.ctx))
+    return choiceUseSummary(choicePhrases(useStep, titles, rows, input.ctx))
   }
-  return singleUseSummary(useStep, titles, input.ctx)
+  return singleUseSummary(useStep, titles, rows, input.ctx)
 }

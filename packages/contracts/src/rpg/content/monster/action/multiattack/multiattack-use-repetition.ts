@@ -1,3 +1,4 @@
+import { formatCardinalWord } from '../../../../primitives/prose'
 import { multiattackPositiveInt } from './multiattack-schemas'
 
 /** Whether a referenced action row may use the Times repetition control on a single use clause. */
@@ -29,4 +30,12 @@ export function multiattackUseClauseRepetitionInvalid(
   if (actionKind !== 'spell') return false
   const parsed = multiattackPositiveInt(count)
   return parsed !== undefined && parsed > 1
+}
+
+/** Spoken repetition tail for a use clause — omit 1, `twice` for 2, cardinal + `times` for larger counts. */
+export function multiattackUseRepetitionPhrase(count: unknown): string {
+  const parsed = multiattackPositiveInt(count ?? 1)
+  if (!parsed || parsed === 1) return ''
+  if (parsed === 2) return ' twice'
+  return ` ${formatCardinalWord(parsed)} times`
 }

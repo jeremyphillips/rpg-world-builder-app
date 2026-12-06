@@ -43,8 +43,9 @@ describe('formatMonsterMultiattack', () => {
     ).toBe('The barbed devil makes one Claws attack and one Tail attack.')
   })
 
-  it('returns unavailable when a referenced id is missing', () => {
+  it('returns unavailable with partial primary when a later attack reference is missing', () => {
     const actions = [
+      { id: 'bite', kind: 'natural-weapon', name: 'Bite' },
       {
         id: 'multiattack',
         kind: 'multiattack',
@@ -58,12 +59,16 @@ describe('formatMonsterMultiattack', () => {
     expect(
       formatMonsterMultiattackResult({
         monsterName: 'Wolf',
-        action: actions[0] as never,
+        action: actions[1] as never,
         actions,
         equipment: [],
         equipmentCatalog: emptyEquipmentCatalog,
-      }).status,
-    ).toBe('unavailable')
+      }),
+    ).toEqual({
+      status: 'unavailable',
+      sentence: 'The wolf makes one Bite attack.',
+      reason: { code: 'missing-action-reference' },
+    })
   })
 
   it('returns unavailable when replacement is opened but choices are missing', () => {
@@ -152,6 +157,96 @@ describe('formatMonsterMultiattack', () => {
     expect(formatSentence({ name: 'Roc', multiattack: actions[2] as never, actions })).toBe(
       'The roc makes two Beak attacks. It can replace one attack with a Talons attack.',
     )
+  })
+
+  it('speaks use repetition above twice for non-spell actions', () => {
+    const actions = [
+      { id: 'roar', kind: 'save', name: 'Roar' },
+      {
+        id: 'multiattack',
+        kind: 'multiattack',
+        name: 'Multiattack',
+        steps: [{ kind: 'use', mode: 'single', actionId: 'roar', count: 3 }],
+      },
+    ] as MonsterAction[]
+    expect(formatSentence({ name: 'Dragon', multiattack: actions[1] as never, actions })).toBe(
+      'The dragon uses Roar three times.',
+    )
+  })
+
+  it('returns unavailable with primary prose when an alternative spell pin is unresolved', () => {
+    const actions = [
+      { id: 'claw', kind: 'natural-weapon', name: 'Claw' },
+      {
+        id: 'spellcasting',
+        kind: 'spell',
+        name: 'Spellcasting',
+        spells: [{ spellId: 'missing-spell' }],
+      },
+      {
+        id: 'multiattack',
+        kind: 'multiattack',
+        name: 'Multiattack',
+        steps: [{ count: 1, actionIds: ['claw'] }],
+        alternative: {
+          steps: [
+            {
+              kind: 'use',
+              mode: 'single',
+              actionId: 'spellcasting',
+              spellId: 'missing-spell',
+            },
+          ],
+        },
+      },
+    ] as MonsterAction[]
+    expect(
+      formatMonsterMultiattackResult({
+        monsterName: 'Example',
+        action: actions[2] as never,
+        actions,
+        equipment: [],
+        equipmentCatalog: emptyEquipmentCatalog,
+        spellsById: new Map([['other-spell', { name: 'Other', level: 1 } as never]]),
+        spellCatalogStatus: 'ready',
+      }),
+    ).toEqual({
+      status: 'unavailable',
+      sentence: 'The example makes one Claw attack.',
+      reason: { code: 'missing-spell-reference' },
+    })
+  })
+
+  it('returns unavailable with primary and partial alternative when a later alt reference is missing', () => {
+    const actions = [
+      { id: 'claw', kind: 'natural-weapon', name: 'Claw' },
+      { id: 'tail', kind: 'natural-weapon', name: 'Tail' },
+      {
+        id: 'multiattack',
+        kind: 'multiattack',
+        name: 'Multiattack',
+        steps: [{ count: 1, actionIds: ['claw'] }],
+        alternative: {
+          steps: [
+            { kind: 'use', mode: 'single', actionId: 'tail' },
+            { count: 1, actionIds: ['missing'] },
+          ],
+        },
+      },
+    ] as MonsterAction[]
+    expect(
+      formatMonsterMultiattackResult({
+        monsterName: 'Example',
+        action: actions[2] as never,
+        actions,
+        equipment: [],
+        equipmentCatalog: emptyEquipmentCatalog,
+      }),
+    ).toEqual({
+      status: 'unavailable',
+      sentence: 'The example makes one Claw attack, or it uses Tail.',
+      reason: { code: 'missing-action-reference' },
+    })
   })
 
   it('renders all configured steps when the alternative starts with a single use', () => {

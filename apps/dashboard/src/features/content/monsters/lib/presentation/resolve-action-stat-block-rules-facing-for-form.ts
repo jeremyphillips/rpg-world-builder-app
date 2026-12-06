@@ -9,7 +9,9 @@ import {
   createSpellCatalogContext,
   resolveSpellReferenceOutcome,
   isMonsterActionAttackKind,
+  isMultiattackAttackGroup,
   isMultiattackUseClause,
+  multiattackPositiveInt,
   parseAuthoringRoll,
   monsterActionSectionRows,
   monsterRichTextIsEmpty,
@@ -27,7 +29,9 @@ import {
   actionReferenceHeadings,
   buildSpellDisplayContext,
   MONSTER_UNRESOLVED_CATALOG_REFERENCE,
+  formatMonsterMultiattackResult,
   resolveActionStatBlockRulesFacing,
+  type FormatMonsterMultiattackResult,
   type MonsterActionRulesFacing,
   type SpellDisplayContext,
 } from '@rpg/contracts'
@@ -112,6 +116,21 @@ function referencedActionReason(
   return undefined
 }
 
+function multiattackPublishedStepsReady(
+  action: Extract<PublishedAction, { kind: 'multiattack' }>,
+): boolean {
+  return (action.steps ?? []).some((step) => {
+    if (isMultiattackAttackGroup(step)) {
+      return multiattackPositiveInt(step.count) !== undefined && step.actionIds.length > 0
+    }
+    if (!isMultiattackUseClause(step)) return false
+    if (step.mode === 'choice') {
+      return (step.choices ?? []).some((choice) => Boolean(choice.actionId))
+    }
+    return Boolean(step.actionId)
+  })
+}
+
 function multiattackSpellChoices(action: Extract<PublishedAction, { kind: 'multiattack' }>) {
   const steps = [...action.steps, ...(action.alternative?.steps ?? [])]
   return [
@@ -155,17 +174,23 @@ function sharedCastingSourceReason(
   return undefined
 }
 
-function multiattackDependencyReason(
+function multiattackCatalogBlockingReason(
   action: Extract<PublishedAction, { kind: 'multiattack' }>,
   monster: Monster,
   ctx: ContentFormCtx,
 ): FacingReason | undefined {
-  const reason = referencedActionReason(action, monster, ctx)
-  if (reason) return reason
+  const targets = [...monster.actions, ...monster.bonusActions]
+  for (const id of monsterReferencedActionIds(action)) {
+    const target = targets.find((candidate) => candidate.id === id)
+    if (!target) continue
+    if (target.kind === 'weapon') {
+      const reason = attackCatalogReason(target, monster, ctx)
+      if (reason) return reason
+    }
+  }
   const spells = multiattackSpellChoices(action)
-  return spells.some(({ spellId }) => spellId !== undefined)
-    ? spellCatalogReferenceReason(spells, ctx)
-    : undefined
+  if (!spells.some(({ spellId }) => spellId !== undefined)) return undefined
+  return ctx.spellCatalogStatus !== 'ready' ? spellCatalogReason(ctx) : undefined
 }
 
 function savingThrowDependencyReason(
@@ -188,7 +213,7 @@ function selectedActionDependencyReason(
 ): FacingReason | undefined {
   switch (action.kind) {
     case 'multiattack':
-      return multiattackDependencyReason(action, monster, ctx)
+      return multiattackCatalogBlockingReason(action, monster, ctx)
     case 'action-reference':
     case 'parry':
       return referencedActionReason(action, monster, ctx)
@@ -360,6 +385,21 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
     : null
   const headings = actionReferenceHeadings(rows, spellContext)
 
+  let multiattackFormatted: FormatMonsterMultiattackResult | undefined
+  if (action.kind === 'multiattack') {
+    multiattackFormatted = formatMonsterMultiattackResult({
+      monsterName: normalized.name,
+      action,
+      actions: normalized.actions,
+      bonusActions: normalized.bonusActions as MonsterAction[],
+      equipment: normalized.equipment,
+      equipmentCatalog: monsterEquipmentCatalog(input.ctx),
+      magicPropertyProvider: monsterMagicPropertyProvider(input.ctx),
+      spellsById: input.ctx.spellCatalogById,
+      spellCatalogStatus: input.ctx.spellCatalogStatus === 'ready' ? 'ready' : 'unavailable',
+    })
+  }
+
   let facing: ReturnType<typeof resolveActionStatBlockRulesFacing>
   try {
     facing = resolveActionStatBlockRulesFacing(
@@ -369,6 +409,7 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
       'ready',
       spellContext,
       headings,
+      multiattackFormatted,
     )
   } catch (error) {
     console.error('resolveActionStatBlockRulesFacing failed', {
@@ -377,6 +418,26 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
       error,
     })
     return { status: 'failed', reason: { code: 'unexpected' } }
+  }
+
+  if (action.kind === 'multiattack') {
+    if (!multiattackPublishedStepsReady(action)) {
+      return {
+        status: 'incomplete',
+        reason: { code: 'missing-multiattack-steps' },
+      }
+    }
+    if (multiattackFormatted?.status === 'unavailable' && multiattackFormatted.reason) {
+      const document =
+        multiattackFormatted.sentence && facing.document.blocks.length > 0
+          ? facing.document
+          : undefined
+      return {
+        status: 'unavailable',
+        reason: multiattackFormatted.reason,
+        ...(document ? { document } : {}),
+      }
+    }
   }
 
   if (!facingHasRulesBody(facing)) {

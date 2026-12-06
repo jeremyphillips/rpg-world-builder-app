@@ -22,7 +22,18 @@ const bite = { id: 'bite', kind: 'natural-weapon', name: 'Bite' }
 const claw = { id: 'claw', kind: 'natural-weapon', name: 'Claw' }
 const breath = { id: 'breath', kind: 'save', name: 'Fire Breath' }
 const presence = { id: 'presence', kind: 'custom', name: 'Frightful Presence' }
-const spell = { id: 'spellcasting', kind: 'spell', name: 'Spellcasting' }
+const spell = {
+  id: 'spellcasting',
+  kind: 'spell',
+  name: 'Spellcasting',
+  spells: [{ spellId: 'mage-hand' }],
+}
+const spellUpcast = {
+  id: 'innate-spells',
+  kind: 'spell',
+  name: 'Innate Spellcasting',
+  spells: [{ spellId: 'fireball', castAtLevel: 5 }],
+}
 const tail = { id: 'tail', kind: 'save', name: 'Tail' }
 const rows = [bite, claw, breath, presence, spell, tail] as MonsterActionDraftRow[]
 const headerInput = {
@@ -30,7 +41,10 @@ const headerInput = {
   fallbackRows: rows,
   ctx: {
     ...ctx,
-    spellCatalogById: new Map([['mage-hand', { id: 'mage-hand', name: 'Mage Hand', level: 0 }]]),
+    spellCatalogById: new Map([
+      ['mage-hand', { id: 'mage-hand', name: 'Mage Hand', level: 0 }],
+      ['fireball', { id: 'fireball', name: 'Fireball', level: 3 }],
+    ]),
   } as unknown as ContentFormCtx,
 }
 const watched = { '../../../../actions': rows }
@@ -93,6 +107,14 @@ describe('multiattackStepHeaderPrimary', () => {
       ),
     ).toBe('Use Fire Breath twice')
     expect(
+      multiattackStepHeaderPrimary(
+        { kind: 'use', mode: 'single', actionId: 'breath', count: 3 },
+        0,
+        watched,
+        headerInput,
+      ),
+    ).toBe('Use Fire Breath three times')
+    expect(
       multiattackStepHeaderSummary(
         { kind: 'use', mode: 'single', actionId: 'breath', count: 2 },
         0,
@@ -140,6 +162,22 @@ describe('multiattackStepHeaderPrimary', () => {
         headerInput,
       ),
     ).toBe('Unresolved reference')
+  })
+
+  it('honors spell pin castAtLevel in use step headers', () => {
+    const rowsWithUpcast = [...rows, spellUpcast] as MonsterActionDraftRow[]
+    const watchedUpcast = { '../../../../actions': rowsWithUpcast }
+    const input = { ...headerInput, fallbackRows: rowsWithUpcast }
+    const step = {
+      kind: 'use',
+      mode: 'single',
+      actionId: 'innate-spells',
+      spellId: 'fireball',
+    }
+    expect(multiattackStepHeaderPrimary(step, 0, watchedUpcast, input)).toBe(
+      'Cast Fireball (level 5 version)',
+    )
+    expect(multiattackStepHeaderSummary(step, 0, watchedUpcast, input)).toBe('Innate Spellcasting')
   })
 
   it('formats action choices without inventing a trailing name', () => {

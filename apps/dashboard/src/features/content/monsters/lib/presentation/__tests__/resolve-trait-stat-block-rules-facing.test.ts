@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveTraitStatBlockRulesFacingForFormRow } from '../resolve-trait-stat-block-rules-facing'
+import { INCOMPLETE_TRAIT_MESSAGE } from '../../../../facing/facing-reason-message.lib'
+import {
+  resolveTraitStatBlockRulesFacing,
+  resolveTraitStatBlockRulesFacingForFormRow,
+} from '../resolve-trait-stat-block-rules-facing'
 
 const monsterHost = {
   name: 'Lich',
@@ -82,5 +86,32 @@ describe('resolveTraitStatBlockRulesFacingForFormRow', () => {
       monster: monsterHost,
     })
     expect(facing?.proseText).toContain('DC 17')
+  })
+
+  it('keeps grapple damage guidance when configuration is incomplete', () => {
+    const facing = resolveTraitStatBlockRulesFacingForFormRow({
+      row: {
+        id: 'barbs',
+        definitionId: 'grapple-damage',
+        relationships: ['grappling', 'grappled-by'],
+      },
+      monster: monsterHost,
+    })
+    expect(facing?.heading).toBe('Grapple Damage')
+    expect(facing?.descriptionHtml).toContain(INCOMPLETE_TRAIT_MESSAGE)
+  })
+
+  it('projects persisted template traits through the monster host', () => {
+    const facing = resolveTraitStatBlockRulesFacing({
+      trait: {
+        id: 'legendary-resistance',
+        kind: 'template',
+        templateId: 'legendary-resistance',
+        config: { uses: { normal: 4, inLair: 5 } },
+      },
+      monster: monsterHost,
+    })
+    expect(facing?.heading).toBe('Legendary Resistance (4/Day, or 5/Day in Lair)')
+    expect(facing?.proseText).toContain('fails a saving throw')
   })
 })
