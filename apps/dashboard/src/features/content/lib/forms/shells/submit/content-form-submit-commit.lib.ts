@@ -67,7 +67,10 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
     return current.stamp === attempt.stamp && current.attemptId === attempt.attemptId
   }
 
-  const authoringSnapshot = input.form.getValues() as TValues
+  const authoringSnapshot = {
+    ...(typeof input.values === 'object' && input.values !== null ? input.values : {}),
+    ...input.form.getValues(),
+  } as TValues
 
   const pipeline = await runContentFormCommitPipeline(
     { values: authoringSnapshot, form: input.form },

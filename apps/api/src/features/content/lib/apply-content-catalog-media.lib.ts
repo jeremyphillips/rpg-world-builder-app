@@ -9,6 +9,7 @@ import {
   resolvePersistedContentMediaOverride,
   serializeMediaScopeKey,
   validateContentMediaForCatalogWrite,
+  parseStoredOverlayInput,
   CONTENT_TYPE_MEDIA_ENABLED_KEYS,
   type ApiContentTypeKey,
   type ContentMedia,
@@ -79,7 +80,17 @@ async function loadPersistedMediaOverride<T extends WriteEntityBase>(
     .findOne({ campaignId, targetId: entityId })
     .session(session ?? null)
     .lean<{ patch?: Record<string, unknown> }>()
-  const patchMedia = patchDoc?.patch?.media
+  const patch = patchDoc?.patch
+  let patchMedia = patch?.media as ContentMedia | undefined
+  if (patchMedia === undefined && patch !== undefined) {
+    const parsed = parseStoredOverlayInput(patch)
+    if (parsed.ok) {
+      const overlayMedia = (parsed.overlay?.set as { media?: ContentMedia } | undefined)?.media
+      if (overlayMedia !== undefined) {
+        patchMedia = overlayMedia
+      }
+    }
+  }
   return resolvePersistedContentMediaOverride({
     catalogLayer: source,
     overlayPatchMedia:

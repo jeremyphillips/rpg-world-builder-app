@@ -9,8 +9,9 @@ import {
 import type { ContentFormCtx } from '../../registry/content-form-registry'
 import { referenceToolComboboxFieldOptions } from '../../../form-options/content-field-option.lib'
 import { TOOL_PROFICIENCY_POOL_KIND_LABELS } from './proficiency-grant-form-labels'
+import { TOOL_PROFICIENCY_POOL_SOURCES } from './proficiency-grant-form-schema'
 
-export const TOOL_PROFICIENCY_POOL_SOURCES = ['explicit', 'filtered', 'any'] as const
+export { TOOL_PROFICIENCY_POOL_SOURCES } from './proficiency-grant-form-schema'
 
 const toolPoolKindOptions = toOptions(
   TOOL_PROFICIENCY_POOL_SOURCES,

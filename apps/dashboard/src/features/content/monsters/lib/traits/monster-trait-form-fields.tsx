@@ -140,7 +140,7 @@ export function monsterTraitDetailFields(input: {
       advisoryItem,
       ...traitSaveAuthoringFields(input.ctx as ContentFormCtx, {
         previewContext: { kind: 'challenge-rating' },
-        includeName: false,
+        includeInlineTitleName: false,
       }),
     ])
   }

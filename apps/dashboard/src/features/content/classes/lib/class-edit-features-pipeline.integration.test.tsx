@@ -4,7 +4,7 @@
  * Production entry for class embedded features: real `classFormDef` tabs,
  * `useContentFormSubmit`, and producer session — not the isolated ClassFeaturesTab harness.
  */
-import { DEFAULT_CONTENT_CAMPAIGN_ACCESS, type CharacterClass } from '@rpg/contracts'
+import { type CharacterClass } from '@rpg/contracts'
 import { getClassBySlug } from '@rpg/catalog/classes'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -18,6 +18,8 @@ import {
   collectCurrentFormValidationProducerIssues,
   isFormValidationProducerSlotStale,
 } from '@rpg/ui/form'
+
+import { makeCharacterClass } from '@/test/fixtures/factories/character-class'
 
 import { makeContentFormCtx, TEST_CAMPAIGN_ID } from '../../lib/fixtures/content-form-ctx'
 import { augmentTabsWithHoistedName } from '../../lib/forms/shells/layout/content-schema-form-tabs.lib'
@@ -58,13 +60,12 @@ function ProducerInteractiveIssueProbe() {
 function systemClassEntity(slug: 'fighter' | 'rogue'): CharacterClass {
   const catalog = getClassBySlug(RULESET_ID, slug)
   expect(catalog).toBeDefined()
-  return {
+  return makeCharacterClass({
     ...catalog!,
     catalogLayer: 'system',
     status: 'published',
-    campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
     overlayRevision: 0,
-  } as CharacterClass
+  })
 }
 
 function loadClassEdit(

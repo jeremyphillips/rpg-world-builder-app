@@ -110,7 +110,7 @@ export function MonsterLegendarySpellcastingActionField({
       label={MONSTER_LEGENDARY_SPELLCASTING_FIELD_LABEL}
       hint={MONSTER_LEGENDARY_SPELLCASTING_FIELD_HINT}
       required={required}
-      placeholder="Choose"
+      placeholder={MONSTER_LEGENDARY_SPELLCASTING_FIELD_LABEL}
       options={options}
       value={entryId}
       size={controlSize}

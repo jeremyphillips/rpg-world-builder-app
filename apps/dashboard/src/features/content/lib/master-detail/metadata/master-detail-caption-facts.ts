@@ -10,6 +10,7 @@ import type {
 export type ClassFeatureCaptionFacts = {
   kind?: ClassFeatureKind
   level?: number
+  classificationLabel?: string
 }
 
 export type StartingEquipmentCaptionFacts = {
@@ -19,10 +20,12 @@ export type StartingEquipmentCaptionFacts = {
 
 export type TraitCaptionFacts = {
   kind?: ContentTraitKind
+  classificationLabel?: string
 }
 
 export type MonsterActionCaptionFacts = {
   kind?: MonsterActionKind
+  classificationLabel?: string
 }
 
 export type MonsterDefinedFormCaptionFacts = {

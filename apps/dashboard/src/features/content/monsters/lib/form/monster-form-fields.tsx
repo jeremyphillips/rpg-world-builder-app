@@ -155,7 +155,7 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
     { kind: 'slot', name: 'abilityScores', render: () => <AbilityScoresSlot ctx={ctx} /> },
     ...monsterArmorClassFields(ctx),
     ...monsterHitPointsFields(),
-    movementWithHoverGroup({ includeMovementAlternative: true }),
+    movementWithHoverGroup({ includeMovementAlternative: true, sectionHeading: false }),
     ownedSlot('proficiencies.savingThrows'),
   ]
 

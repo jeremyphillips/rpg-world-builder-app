@@ -43,7 +43,6 @@ describe('rules preview lockdown', () => {
       level: 1,
       grantGroups: [
         {
-          id: 'later',
           unlock: { level: 3 },
           grants: [{ id: 'languages', kind: 'languages', languageIds: ['common', 'elvish'] }],
         },

@@ -4,7 +4,7 @@
  * Production-entry: spell TabbedForm + useContentFormSubmit → persist + structured ApiError.
  */
 import { useMemo, useState } from 'react'
-import { ApiError, type Spell, reincarnateSpeciesTableFixture } from '@rpg/contracts'
+import { ApiError, reincarnateSpeciesTableFixture } from '@rpg/contracts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -14,6 +14,7 @@ import { TabbedForm, collectTabbedFormResolverItems, FormUiProvider } from '@rpg
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
+import { makeSpell } from '@/test/fixtures/factories'
 
 import { makeContentFormCtx, TEST_CAMPAIGN_ID } from '../../lib/fixtures/content-form-ctx'
 import { augmentTabsWithHoistedName } from '../../lib/forms/shells/layout/content-schema-form-tabs.lib'
@@ -82,17 +83,17 @@ function loadSpellTablesEdit() {
     classCatalogStatus: 'ready',
     damageTypeVocabulary: buildSeedDamageTypeVocabulary(),
   })
-  const entity = {
+  const entity = makeSpell({
     id: 'homebrew-arcane-tables',
-    catalogLayer: 'homebrew' as const,
-    status: 'draft' as const,
+    catalogLayer: 'homebrew',
+    status: 'draft',
     rulesetId: RULESET_ID,
     campaignId: TEST_CAMPAIGN_ID,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     ...buildSpellCreateInput(PRUNED_SPELL_TABLES_VALUES, optionsCtx, 'draft'),
     slug: 'arcane-tables',
-  } as Spell
+  })
   return {
     entity,
     catalogSeed: undefined as Record<string, unknown> | undefined,

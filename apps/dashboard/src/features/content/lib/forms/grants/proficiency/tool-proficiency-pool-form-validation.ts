@@ -1,8 +1,8 @@
 import type { z } from 'zod'
 import { addCustomRefinementIssue } from '@rpg/contracts'
 
-import { proficiencyGrantValidationMessages } from './proficiency-grant-form-fields'
-import type { TOOL_PROFICIENCY_POOL_SOURCES } from './tool-proficiency-pool-form-fields'
+import { proficiencyGrantValidationMessages } from './proficiency-grant-validation-messages'
+import type { TOOL_PROFICIENCY_POOL_SOURCES } from './proficiency-grant-form-schema'
 
 export type ToolProficiencyPoolFormRow = {
   poolSource: (typeof TOOL_PROFICIENCY_POOL_SOURCES)[number]

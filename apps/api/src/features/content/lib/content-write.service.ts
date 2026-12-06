@@ -280,10 +280,15 @@ function reconcileSystemWriteFromUpdate<T extends StoredEntity>(
     currentRevision,
   })
 
-  const mediaChanged = Object.prototype.hasOwnProperty.call(rawNormalized, 'media')
+  const mediaUpdate = Object.prototype.hasOwnProperty.call(rawNormalized, 'media')
+    ? rawNormalized.media
+    : Object.prototype.hasOwnProperty.call(update, 'media')
+      ? update.media
+      : undefined
+  const mediaChanged = mediaUpdate !== undefined
   let stored: Record<string, unknown> = reconciled.stored
   if (mediaChanged) {
-    stored = applyAtomicMediaToStoredOverlay(stored, rawNormalized.media)
+    stored = applyAtomicMediaToStoredOverlay(stored, mediaUpdate)
     if (reconciled.unchanged) {
       stored = { ...stored, revision: currentRevision + 1 }
     }
@@ -294,7 +299,7 @@ function reconcileSystemWriteFromUpdate<T extends StoredEntity>(
       ? resolveSystemCatalogRecord(seedRecord, stored, policy)
       : { ...contentEntityBody(existing as unknown as Record<string, unknown>), ...reconciled.body }
   const mergedBody = contentEntityBody(
-    mediaChanged ? { ...publishedRecord, media: rawNormalized.media } : publishedRecord,
+    mediaChanged ? { ...publishedRecord, media: mediaUpdate } : publishedRecord,
   )
 
   const unchanged = reconciled.unchanged && !mediaChanged

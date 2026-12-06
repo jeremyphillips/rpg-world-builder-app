@@ -9,6 +9,7 @@ import {
 import {
   isContainer,
   resolveColumnsCollapseSequence,
+  resolveFieldConfigBoundNames,
   resolveFieldConfigPrimaryName,
   type ArrayConfig,
   type DependentConfig,
@@ -18,8 +19,8 @@ import {
 } from '@rpg/ui/form'
 
 import { makeSpell } from '@/test/fixtures/factories/spell'
-import { RESOLUTION_FORM_FIXTURES } from '../resolution/fixtures'
 import { spellFormDef, spellFormSchema, type SpellFormValues } from './spell-form-def'
+import { RESOLUTION_FORM_FIXTURES } from '../resolution/fixtures'
 import {
   SPELL_SCALING_CONFIRM_COPY,
   SPELL_SCALING_HINTS,
@@ -102,31 +103,46 @@ function findRow(fields: GroupConfig['fields']): RowConfig | undefined {
   return fields.find((field): field is RowConfig => 'kind' in field && field.kind === 'row')
 }
 
-function collectFieldNames(fields: FormItem[]): string[] {
-  const names: string[] = []
+function walkFormItems(fields: FormItem[], visit: (field: FormItem) => void): void {
   for (const field of fields) {
-    if (!('kind' in field)) {
-      names.push(resolveFieldConfigPrimaryName(field))
-    } else if ('kind' in field && field.kind === 'row') {
-      names.push(...collectFieldNames(field.fields))
-    } else if ('kind' in field && field.kind === 'group') {
-      names.push(...collectFieldNames(field.fields))
-    } else if ('kind' in field && field.kind === 'dependent') {
-      names.push(resolveFieldConfigPrimaryName(field.controller))
-      names.push(...collectFieldNames(field.dependents.fields))
-    } else if ('kind' in field && field.kind === 'columns') {
-      names.push(
-        ...collectFieldNames(resolveColumnsCollapseSequence(field.columns, field.collapseOrder)),
-      )
-    } else if ('kind' in field && field.kind === 'display') {
-      names.push(field.id)
-    } else if ('kind' in field && field.kind === 'slot') {
-      names.push(field.name)
-    } else if ('kind' in field && field.kind === 'array') {
-      names.push(field.name)
-      names.push(...collectFieldNames(field.fields))
+    visit(field)
+    if (!isContainer(field)) continue
+    switch (field.kind) {
+      case 'group':
+      case 'row':
+        walkFormItems(field.fields, visit)
+        break
+      case 'dependent':
+        visit(field.controller)
+        walkFormItems(field.dependents.fields, visit)
+        break
+      case 'columns':
+        walkFormItems(resolveColumnsCollapseSequence(field.columns, field.collapseOrder), visit)
+        break
+      case 'array':
+        walkFormItems(field.fields, visit)
+        break
+      default:
+        break
     }
   }
+}
+
+function collectFieldNames(fields: FormItem[]): string[] {
+  const names: string[] = []
+  walkFormItems(fields, (field) => {
+    if (!('kind' in field)) {
+      names.push(...resolveFieldConfigBoundNames(field))
+      return
+    }
+    if (field.kind === 'display') {
+      names.push(field.id)
+      return
+    }
+    if (field.kind === 'slot' || field.kind === 'array') {
+      names.push(field.name)
+    }
+  })
   return names
 }
 
@@ -198,11 +214,16 @@ describe('spellFormDef area of effect fields', () => {
     expect(collectFieldNames(areaGroup?.fields ?? [])).toEqual(
       expect.arrayContaining([
         'areaOfEffect.shape',
-        'areaOfEffect.radius',
-        'areaOfEffect.length',
-        'areaOfEffect.width',
-        'areaOfEffect.size',
-        'areaOfEffect.height',
+        'areaOfEffect.radius.value',
+        'areaOfEffect.radius.unit',
+        'areaOfEffect.length.value',
+        'areaOfEffect.length.unit',
+        'areaOfEffect.width.value',
+        'areaOfEffect.width.unit',
+        'areaOfEffect.size.value',
+        'areaOfEffect.size.unit',
+        'areaOfEffect.height.value',
+        'areaOfEffect.height.unit',
         'areaOfEffect.description',
       ]),
     )
@@ -218,20 +239,22 @@ describe('spellFormDef area of effect fields', () => {
       expect.objectContaining({
         type: 'select',
         name: 'areaOfEffect.shape',
-        width: 'auto',
+        width: 'lg',
         hint: {
           text: 'Optional structured area geometry. Origin and movement are not modeled yet.',
           position: 'below-control',
         },
       }),
       expect.objectContaining({
-        type: 'inputSelect',
-        name: 'areaOfEffect.radius',
+        type: 'joinedPair',
+        start: expect.objectContaining({ name: 'areaOfEffect.radius.value' }),
+        end: expect.objectContaining({ name: 'areaOfEffect.radius.unit' }),
         width: 'auto',
       }),
       expect.objectContaining({
-        type: 'inputSelect',
-        name: 'areaOfEffect.length',
+        type: 'joinedPair',
+        start: expect.objectContaining({ name: 'areaOfEffect.length.value' }),
+        end: expect.objectContaining({ name: 'areaOfEffect.length.unit' }),
         width: 'auto',
       }),
     ])

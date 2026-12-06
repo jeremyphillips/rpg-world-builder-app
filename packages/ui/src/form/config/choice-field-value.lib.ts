@@ -16,12 +16,17 @@ function stringEntries(values: readonly unknown[]): string[] {
   )
 }
 
+/** Required single-select uses `''`; optional uses `undefined` — see `fieldDefaultValue`. */
+function singleSelectEmptySentinel(emptyValue: string | string[]): string | undefined {
+  return typeof emptyValue === 'string' ? emptyValue : undefined
+}
+
 /** Coerces a stored RHF value to the contract shape for chips, combobox, or scalar select. */
 export function coerceStoredChoiceValue(
   multiple: boolean | undefined,
   value: unknown,
   emptyValue: string | string[],
-): string | string[] {
+): string | string[] | undefined {
   if (isMultiChoiceField(multiple)) {
     if (!Array.isArray(value)) return [...emptyValue]
     return stringEntries(value)
@@ -29,10 +34,10 @@ export function coerceStoredChoiceValue(
 
   if (typeof value === 'string') return value
   if (Array.isArray(value)) {
-    return firstStringEntry(value) ?? (typeof emptyValue === 'string' ? emptyValue : '')
+    return firstStringEntry(value) ?? singleSelectEmptySentinel(emptyValue)
   }
   if (value == null || value === '') {
-    return typeof emptyValue === 'string' ? emptyValue : ''
+    return singleSelectEmptySentinel(emptyValue)
   }
   return String(value)
 }
@@ -55,10 +60,10 @@ export function persistChoiceFieldValue(
 export function storedChoiceValuesEqual(
   multiple: boolean | undefined,
   stored: unknown,
-  coerced: string | string[],
+  coerced: string | string[] | undefined,
 ): boolean {
   if (isMultiChoiceField(multiple)) {
-    if (!Array.isArray(stored)) return coerced.length === 0
+    if (!Array.isArray(stored)) return (coerced as string[]).length === 0
     const coercedValues = coerced as string[]
     if (stored.length !== coercedValues.length) return false
     return stored.every((entry, index) => entry === coercedValues[index])

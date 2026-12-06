@@ -55,7 +55,9 @@ export function useArrayItemRowState({
   const itemPrefix = `${fullName}.${index}`
   const arrayItems = useWatch({ name: fullName, defaultValue: [] }) as unknown[]
   const itemValues = (useWatch({ name: itemPrefix }) ?? {}) as Record<string, unknown>
-  const watchedValues = useDependsOnValues(filterSelectDependsOn ?? [])
+  const filterSelectWatchPrefix =
+    filterSelectDependsOn?.some((dep) => dep.startsWith('../')) === true ? itemPrefix : undefined
+  const watchedValues = useDependsOnValues(filterSelectDependsOn ?? [], filterSelectWatchPrefix)
   const titleId = `${idPrefix}-${fullName}-${itemId}-title`
   const bodyId = `${idPrefix}-${fullName}-${itemId}-body`
   const rowSummaryId = `${idPrefix}-${itemPrefix.replaceAll('.', '-')}-summary`

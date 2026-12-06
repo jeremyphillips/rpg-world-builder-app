@@ -14,7 +14,7 @@ const ROW_SCOPE_PREFIX = ''
 
 export function traitSaveAuthoringFields(
   ctx: ContentFormCtx,
-  input?: { previewContext?: AbilityPreviewContextAdapter; includeName?: boolean },
+  input?: { previewContext?: AbilityPreviewContextAdapter; includeInlineTitleName?: boolean },
 ): FormItem[] {
   const binding = deriveEnvelopeSaveAuthoringBinding({
     namespace: 'creature-trait',
@@ -22,17 +22,19 @@ export function traitSaveAuthoringFields(
   })
   const qualify = (path: string) => qualifyEnvelopeSaveAuthoringRowPath(ROW_SCOPE_PREFIX, path)
 
+  const includeInlineTitleName = input?.includeInlineTitleName ?? true
+
   return [
-    ...(input?.includeName === false
-      ? []
-      : [
+    ...(includeInlineTitleName
+      ? ([
           {
-            type: 'text' as const,
+            type: 'text',
             name: 'name',
             label: 'Name',
             required: true,
           },
-        ]),
+        ] satisfies FormItem[])
+      : []),
     {
       kind: 'group',
       heading: { label: SAVING_THROW_SECTION_LEGEND },

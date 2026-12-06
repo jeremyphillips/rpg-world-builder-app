@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Equipment } from '@rpg/contracts'
+import { makeEquipment } from '@/test/fixtures/factories'
 
 import { buildGrantEquipmentReferencePresentationFromAuthoring } from '../grant-row-presentation.lib'
 import { buildContentPurposeSelectors } from '@rpg/contracts'
@@ -123,14 +123,12 @@ describe('equipmentGrantTitle', () => {
     status: 'ready',
     scope: { rulesetId: 'srd-cc-5.2.1', campaignId: 'campaign-1' },
     equipmentById: new Map(
-      (
-        [
-          { id: 'srd-cc-5.2.1:javelin', slug: 'javelin', name: 'Javelin' },
-          { id: 'srd-cc-5.2.1:greataxe', slug: 'greataxe', name: 'Greataxe' },
-          { id: 'srd-cc-5.2.1:longsword', slug: 'longsword', name: 'Longsword' },
-          { id: 'srd-cc-5.2.1:rapier', slug: 'rapier', name: 'Rapier' },
-        ] as Equipment[]
-      ).map((item) => [item.id, item]),
+      [
+        makeEquipment({ id: 'srd-cc-5.2.1:javelin', slug: 'javelin', name: 'Javelin' }),
+        makeEquipment({ id: 'srd-cc-5.2.1:greataxe', slug: 'greataxe', name: 'Greataxe' }),
+        makeEquipment({ id: 'srd-cc-5.2.1:longsword', slug: 'longsword', name: 'Longsword' }),
+        makeEquipment({ id: 'srd-cc-5.2.1:rapier', slug: 'rapier', name: 'Rapier' }),
+      ].map((item) => [item.id, item]),
     ),
   })
 

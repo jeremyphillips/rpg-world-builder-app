@@ -32,41 +32,32 @@ export {
   SPELL_RESOLUTION_FIXTURES,
 }
 
-/** Lazily mapped form fixtures — getters avoid circular init with resolution-form-values. */
+const RESOLUTION_FIXTURE_KEY_BY_FORM_ALIAS = {
+  eldritchBlast: 'eldritch-blast',
+  chillTouch: 'chill-touch',
+  inflictWounds: 'inflict-wounds',
+  cureWounds: 'cure-wounds',
+  falseLife: 'false-life',
+  fireball: 'fireball',
+  burningHands: 'burning-hands',
+  massHealingWord: 'mass-healing-word',
+  iceKnife: 'ice-knife',
+  arcaneHand: 'arcane-hand',
+  magicMissile: 'magic-missile',
+} as const satisfies Record<string, keyof typeof SPELL_RESOLUTION_FIXTURES>
+
 export const RESOLUTION_FORM_FIXTURES = {
-  get eldritchBlast(): ResolutionFormValues {
-    return resolutionToForm(ELDRITCH_BLAST_RESOLUTION)!
-  },
-  get chillTouch(): ResolutionFormValues {
-    return resolutionToForm(CHILL_TOUCH_RESOLUTION)!
-  },
-  get inflictWounds(): ResolutionFormValues {
-    return resolutionToForm(INFlict_WOUNDS_RESOLUTION)!
-  },
-  get cureWounds(): ResolutionFormValues {
-    return resolutionToForm(CURE_WOUNDS_RESOLUTION)!
-  },
-  get falseLife(): ResolutionFormValues {
-    return resolutionToForm(FALSE_LIFE_RESOLUTION)!
-  },
-  get fireball(): ResolutionFormValues {
-    return resolutionToForm(FIREBALL_RESOLUTION)!
-  },
-  get burningHands(): ResolutionFormValues {
-    return resolutionToForm(BURNING_HANDS_RESOLUTION)!
-  },
-  get massHealingWord(): ResolutionFormValues {
-    return resolutionToForm(MASS_HEALING_WORD_RESOLUTION)!
-  },
-  get iceKnife(): ResolutionFormValues {
-    return resolutionToForm(ICE_KNIFE_RESOLUTION)!
-  },
-  get arcaneHand(): ResolutionFormValues {
-    return resolutionToForm(ARCANE_HAND_RESOLUTION)!
-  },
-  get magicMissile(): ResolutionFormValues {
-    return resolutionToForm(MAGIC_MISSILE_RESOLUTION)!
-  },
+  eldritchBlast: resolutionFormFixture('eldritchBlast'),
+  chillTouch: resolutionFormFixture('chillTouch'),
+  inflictWounds: resolutionFormFixture('inflictWounds'),
+  cureWounds: resolutionFormFixture('cureWounds'),
+  falseLife: resolutionFormFixture('falseLife'),
+  fireball: resolutionFormFixture('fireball'),
+  burningHands: resolutionFormFixture('burningHands'),
+  massHealingWord: resolutionFormFixture('massHealingWord'),
+  iceKnife: resolutionFormFixture('iceKnife'),
+  arcaneHand: resolutionFormFixture('arcaneHand'),
+  magicMissile: resolutionFormFixture('magicMissile'),
 } as const satisfies Record<string, ResolutionFormValues>
 
 export function spellResolutionFixture(
@@ -76,9 +67,10 @@ export function spellResolutionFixture(
 }
 
 export function resolutionFormFixture(
-  slug: keyof typeof SPELL_RESOLUTION_FIXTURES,
+  slug: keyof typeof RESOLUTION_FIXTURE_KEY_BY_FORM_ALIAS,
 ): ResolutionFormValues {
-  const form = resolutionToForm(SPELL_RESOLUTION_FIXTURES[slug])
+  const fixtureKey = RESOLUTION_FIXTURE_KEY_BY_FORM_ALIAS[slug]
+  const form = resolutionToForm(SPELL_RESOLUTION_FIXTURES[fixtureKey])
   if (!form) {
     throw new Error(`Failed to map resolution fixture to form values: ${slug}`)
   }

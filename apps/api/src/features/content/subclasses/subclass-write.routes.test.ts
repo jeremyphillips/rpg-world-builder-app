@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { createGrantRowId, SUBCLASS_TARGET_OVERLAY_UNRESOLVED_ISSUE_CODE } from '@rpg/contracts'
 
 import { CSRF_HEADER } from '../../../lib/cookies'
+import { overlayUpdateFromBodies } from '../../../test/helpers/system-overlay-write'
 import { createTestCampaign, registerAndLoginTestUser } from '../../../test/auth-agent'
 import { minimalNpcRequestInput } from '../../../test/fixtures/npcs'
 import { useIntegrationApp } from '../../../test/setup/integration-app'
@@ -115,7 +116,16 @@ describe('subclass write routes', () => {
         `/api/campaigns/${campaignId}/content/classes/${FIGHTER_CLASS_ID}/subclasses/${champion.id}`,
       )
       .set(CSRF_HEADER, csrfToken)
-      .send({ tagline: 'Patched Champion Tagline' })
+      .send(
+        overlayUpdateFromBodies({
+          participantId: 'subclasses',
+          catalogSeed: champion,
+          baseline: champion,
+          draft: { ...champion, tagline: 'Patched Champion Tagline' },
+          expectedOverlayRevision:
+            typeof champion.overlayRevision === 'number' ? champion.overlayRevision : 0,
+        }),
+      )
       .expect(200)
 
     expect(systemPatchRes.body.subclasses.tagline).toBe('Patched Champion Tagline')

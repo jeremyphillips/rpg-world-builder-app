@@ -20,7 +20,7 @@ import {
   type WeaponCategory,
 } from '@rpg/contracts'
 
-import { GRANT_TYPE_LABELS, type GrantType } from './grant-form-schema'
+import { GRANT_TYPE_LABELS, type GrantType } from './grant-form-schema.constants'
 
 export const GRANT_TEMPLATE_GROUP_IDS = [
   'proficiencies',

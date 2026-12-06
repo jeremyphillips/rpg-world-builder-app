@@ -7,9 +7,18 @@ import { resolvedDisplayNameName } from '../../primitives/identity/resolved-disp
 import { FacingDocument } from './facing-document'
 import type { FacingBlock, FacingResolution } from './facing-document'
 import type { HeadingNotation } from './heading-notation'
+import { parseAuthoringRoll } from '../../primitives/mechanics/parse-authoring-roll'
 import { formatMonsterEntryHeading } from '../monster/presentation/format-monster-entry-heading'
 import { formatMonsterPresetTrait } from '../monster/presentation/format-monster-preset-trait'
 import type { TraitFacingHost } from './trait-facing-host'
+
+const PRESET_TRAIT_DAMAGE_ROLL_DEFINITION_IDS = new Set(['grapple-damage', 'damage-aura'])
+
+function presetTraitDamageRollFacingReady(trait: MonsterPresetTraitForFormat): boolean {
+  if (!PRESET_TRAIT_DAMAGE_ROLL_DEFINITION_IDS.has(trait.definitionId)) return true
+  if (!('damageRoll' in trait) || trait.damageRoll === undefined) return false
+  return parseAuthoringRoll(trait.damageRoll).outcome === 'complete'
+}
 
 export type MonsterPresetTraitFacingPresentation = {
   onlyInFormIds?: readonly string[]
@@ -79,6 +88,9 @@ export function resolveMonsterPresetTraitFacing(input: {
   presentation?: MonsterPresetTraitFacingPresentation
 }): FacingResolution {
   const saveDcContext = input.host.host === 'monster' ? (input.host.saveDcContext ?? {}) : {}
+  if (!presetTraitDamageRollFacingReady(input.trait)) {
+    return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+  }
   const formatted = formatMonsterPresetTrait(
     input.subject,
     input.trait,

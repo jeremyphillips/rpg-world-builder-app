@@ -2,9 +2,17 @@ import { randomUUID } from 'node:crypto'
 
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { catalogContentMediaExpectedRevisionField, emptyContentMediaSchema } from '@rpg/contracts'
+import {
+  catalogContentMediaExpectedRevisionField,
+  emptyContentMediaSchema,
+  parseStoredOverlayInput,
+} from '@rpg/contracts'
 
 import { makeTestCampaign } from '../../../test/fixtures/campaigns'
+import {
+  overlayNameOnlyUpdate,
+  overlayUpdateFromBodies,
+} from '../../../test/helpers/system-overlay-write'
 import { setMongoTransactionsEnabled } from '../../../lib/mongo-transaction'
 import { useIntegrationDb } from '../../../test/setup/integration-db'
 import { createMediaAssetRecord } from '../../media'
@@ -12,6 +20,7 @@ import { ClassPatchModel } from '../classes/class-patch.model'
 import { classWriteConfig } from '../classes/classes.config'
 import { resolveCatalogForCampaign } from '../content.service'
 import { updateContentEntity } from './content-write.service'
+import { contentEntityBody } from './resolve-system-overlay.lib'
 
 useIntegrationDb()
 
@@ -61,7 +70,14 @@ describe('catalog content media write integration', () => {
       roles: {},
     }
 
+    const seed = contentEntityBody(fighter as unknown as Record<string, unknown>)
     const updated = await updateContentEntity(classWriteConfig, campaign.id, fighter.id, {
+      ...overlayUpdateFromBodies({
+        participantId: 'classes',
+        catalogSeed: seed,
+        baseline: seed,
+        draft: seed,
+      }),
       media: galleryMedia,
       [catalogContentMediaExpectedRevisionField]: 0,
     })
@@ -71,8 +87,14 @@ describe('catalog content media write integration', () => {
     const patchDoc = await ClassPatchModel.findOne({
       campaignId: campaign.id,
       targetId: fighter.id,
-    }).lean<{ patch?: { media?: typeof galleryMedia } }>()
-    expect(patchDoc?.patch?.media?.images).toEqual(galleryMedia.images)
+    }).lean<{ patch?: unknown }>()
+    const parsedPatch = parseStoredOverlayInput(patchDoc?.patch ?? null)
+    expect(parsedPatch.ok).toBe(true)
+    if (!parsedPatch.ok) throw new Error('expected stored overlay patch')
+    const patchMedia = (parsedPatch.overlay?.set as { media?: typeof galleryMedia } | undefined)
+      ?.media
+    expect(patchMedia?.images).toEqual(galleryMedia.images)
+    expect(patchDoc?.patch).not.toHaveProperty('media')
 
     const catalogAfterMedia = await resolveCatalogForCampaign(
       classWriteConfig.readConfig,
@@ -81,17 +103,32 @@ describe('catalog content media write integration', () => {
     const patched = catalogAfterMedia.find((record) => record.id === fighter.id)
     expect(patched?.media?.images).toEqual(galleryMedia.images)
 
+    const baselineWithMedia = contentEntityBody(patched as unknown as Record<string, unknown>)
     await updateContentEntity(classWriteConfig, campaign.id, fighter.id, {
-      name: fighter.name,
+      ...overlayNameOnlyUpdate({
+        participantId: 'classes',
+        catalogSeed: seed,
+        baseline: baselineWithMedia,
+        name: fighter.name,
+        expectedOverlayRevision: patched?.overlayRevision ?? 1,
+      }),
     })
 
     const afterNameOnly = await resolveCatalogForCampaign(classWriteConfig.readConfig, campaign.id)
     const reloaded = afterNameOnly.find((record) => record.id === fighter.id)
     expect(reloaded?.media?.images).toEqual(galleryMedia.images)
 
+    const clearedBaseline = contentEntityBody(reloaded as unknown as Record<string, unknown>)
     await updateContentEntity(classWriteConfig, campaign.id, fighter.id, {
+      ...overlayUpdateFromBodies({
+        participantId: 'classes',
+        catalogSeed: seed,
+        baseline: clearedBaseline,
+        draft: clearedBaseline,
+        expectedOverlayRevision: reloaded?.overlayRevision ?? 1,
+      }),
       media: emptyContentMediaSchema,
-      [catalogContentMediaExpectedRevisionField]: patched?.media?.revision ?? 1,
+      [catalogContentMediaExpectedRevisionField]: reloaded?.media?.revision ?? 1,
     })
 
     const afterClear = await resolveCatalogForCampaign(classWriteConfig.readConfig, campaign.id)

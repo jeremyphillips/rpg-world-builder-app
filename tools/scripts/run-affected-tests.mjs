@@ -4,10 +4,12 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import {
-  formatAffectedValidationSummary,
+  classifyAffectedGateOutcome,
+  extractGateRunTelemetry,
+  formatAffectedGateSummary,
   listFailedTasksFromTurboLog,
   listFailedTasksFromTurboOutput,
-  resolveAffectedGateExitCode,
+  resolveAffectedGateIntegrityOptions,
 } from './affected-test-gate.lib.mjs'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -92,9 +94,10 @@ export function runAffectedTests(options) {
   child.on('close', (code) => {
     const output = Buffer.concat(outputChunks).toString('utf8')
     let failedTasks = []
+    let logContents = ''
 
     try {
-      const logContents = readFileSync(turboLogPath, 'utf8')
+      logContents = readFileSync(turboLogPath, 'utf8')
       failedTasks = listFailedTasksFromTurboLog(logContents)
     } catch {
       failedTasks = listFailedTasksFromTurboOutput(output)
@@ -104,8 +107,22 @@ export function runAffectedTests(options) {
       failedTasks = listFailedTasksFromTurboOutput(output)
     }
 
-    const summary = formatAffectedValidationSummary(failedTasks)
-    const exitCode = resolveAffectedGateExitCode(code, failedTasks)
+    const integrityOptions = resolveAffectedGateIntegrityOptions(mode, env)
+    const { packageCount, testTotals } = extractGateRunTelemetry(output, logContents)
+    const { outcome, exitCode } = classifyAffectedGateOutcome({
+      turboExitCode: code,
+      failedTasks,
+      packageCount,
+      testTotals,
+      ...integrityOptions,
+    })
+
+    const summary = formatAffectedGateSummary({
+      outcome,
+      failedTasks,
+      packageCount,
+      testTotals,
+    })
 
     const finish = () => {
       process.stderr.write(`\n${summary}\n`)

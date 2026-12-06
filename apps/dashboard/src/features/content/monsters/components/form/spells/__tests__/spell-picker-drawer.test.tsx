@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { Spell } from '@rpg/contracts'
+import { makeSpell } from '@/test/fixtures/factories'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { MonsterSpellPickerDrawer } from '../spell-picker-drawer'
@@ -16,7 +16,7 @@ beforeAll(() => {
   }
 })
 
-const fireball = {
+const fireball = makeSpell({
   id: 'fireball',
   name: 'Fireball',
   level: 3,
@@ -24,7 +24,7 @@ const fireball = {
   castingTime: { normal: { value: 1, unit: 'action' }, canBeCastAsRitual: false },
   range: { kind: 'distance', value: { value: 150, unit: 'ft' } },
   duration: { kind: 'instantaneous' },
-} as Spell
+})
 
 describe('MonsterSpellPickerDrawer', () => {
   it('does not commit a spell when the drawer is cancelled', async () => {

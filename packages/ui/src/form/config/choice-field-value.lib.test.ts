@@ -19,6 +19,14 @@ describe('choice-field-value.lib', () => {
     expect(coerceStoredChoiceValue(false, 'fire', '')).toBe('fire')
   })
 
+  it('keeps optional single-select empty values undefined for optional enums', () => {
+    const optionalEmpty = undefined as unknown as string | string[]
+    expect(coerceStoredChoiceValue(false, undefined, optionalEmpty)).toBeUndefined()
+    expect(coerceStoredChoiceValue(false, null, optionalEmpty)).toBeUndefined()
+    expect(coerceStoredChoiceValue(false, [], optionalEmpty)).toBeUndefined()
+    expect(coerceStoredChoiceValue(false, undefined, '')).toBe('')
+  })
+
   it('filters non-strings from multi-select stored values', () => {
     expect(coerceStoredChoiceValue(true, ['acid', 1, null, 'fire', { id: 'cold' }], [])).toEqual([
       'acid',

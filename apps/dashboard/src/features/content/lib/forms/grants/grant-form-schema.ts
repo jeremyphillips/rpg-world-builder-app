@@ -10,7 +10,6 @@ import {
   effectConditionSchema,
   equipmentKindSchema,
   featCategorySchema,
-  featChoiceGrantSchema,
   fieldValidationMessages,
   gearKindSchema,
   languageIdSchema,
@@ -51,14 +50,14 @@ import {
   EQUIPMENT_GRANT_ITEM_KINDS,
   EQUIPMENT_POOL_CATEGORY_ANY,
   equipmentGrantItemFormSchema,
-} from './equipment/equipment-grant-form-fields'
+} from './equipment/equipment-grant-form-schema'
 import {
   armorTrainingItemFormSchema,
   PROFICIENCY_POOL_CATEGORY_ANY,
   skillProficiencyItemFormSchema,
   toolProficiencyItemFormSchema,
   weaponProficiencyItemFormSchema,
-} from './proficiency/proficiency-grant-form-fields'
+} from './proficiency/proficiency-grant-form-schema'
 
 const equipmentGrantRowFieldsSchema = z.object({
   itemKind: z.enum(EQUIPMENT_GRANT_ITEM_KINDS).optional(),
@@ -466,13 +465,3 @@ const grantRowFormSchemaBase = createGrantRowFormSchemaBase()
 export const grantRowFormSchema = grantRowFormSchemaBase.superRefine(validateGrantRow)
 
 export type GrantRowForm = z.infer<typeof grantRowFormSchema>
-
-/** Reads the shared category and count from an incomplete grant row. */
-export function readFeatChoiceFromDraft(category: unknown, choose: unknown) {
-  const count = typeof choose === 'string' && choose.trim() !== '' ? Number(choose) : choose
-  const parsed = featChoiceGrantSchema.safeParse({
-    category,
-    choose: count === '' ? undefined : count,
-  })
-  return parsed.success ? parsed.data : undefined
-}

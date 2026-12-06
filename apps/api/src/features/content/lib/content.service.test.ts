@@ -4,14 +4,29 @@ import { createCampaign } from '../../campaign'
 import { makeTestCampaign } from '../../../test/fixtures/campaigns'
 import { makeTestUser } from '../../../test/fixtures/users'
 import { useIntegrationDb } from '../../../test/setup/integration-db'
+import {
+  overlayUpdateFromBodies,
+  seedStoredOverlayOnPatchModel,
+} from '../../../test/helpers/system-overlay-write'
 import { ClassPatchModel } from '../classes/class-patch.model'
 import { HomebrewClassModel } from '../classes/homebrew-class.model'
-import { classContentConfig } from '../classes/classes.config'
+import { classContentConfig, classWriteConfig } from '../classes/classes.config'
 import { resolveClassesForCampaign } from '../classes/derive-classes-catalog'
 import { resolveCatalogForCampaign } from '../content.service'
+import { updateContentEntity } from './content-write.service'
+import { contentEntityBody } from './resolve-system-overlay.lib'
 import type { ContentTypeConfig } from './content-type-config'
 
 useIntegrationDb()
+
+const FIGHTER_ID = 'srd-cc-5.2.1:fighter'
+
+async function fighterSeedBody(campaignId: string) {
+  const catalog = await resolveCatalogForCampaign(classContentConfig, campaignId)
+  const fighter = catalog.find((row) => row.id === FIGHTER_ID)
+  if (!fighter) throw new Error('fighter seed missing')
+  return { fighter, seed: contentEntityBody(fighter as unknown as Record<string, unknown>) }
+}
 
 describe('resolveCatalogForCampaign (classes)', () => {
   it('returns the unmodified system catalog when a campaign has no patches or homebrew', async () => {
@@ -19,7 +34,7 @@ describe('resolveCatalogForCampaign (classes)', () => {
     const classes = await resolveClassesForCampaign(campaign.id)
 
     expect(classes).toHaveLength(12)
-    expect(classes.find((c) => c.id === 'srd-cc-5.2.1:fighter')?.hitDie).toBe(10)
+    expect(classes.find((c) => c.id === FIGHTER_ID)?.hitDie).toBe(10)
     expect(classes.every((c) => c.catalogLayer === 'system')).toBe(true)
     const fighter = classes.find((c) => c.slug === 'fighter')!
     expect(skillSlugsFromClassChoices(fighter).length).toBeGreaterThan(0)
@@ -27,19 +42,23 @@ describe('resolveCatalogForCampaign (classes)', () => {
 
   it('deep-merges a campaign overlay patch onto the system class', async () => {
     const campaign = await makeTestCampaign()
-    await ClassPatchModel.create({
-      campaignId: campaign.id,
-      targetId: 'srd-cc-5.2.1:fighter',
-      patch: { hitDie: 12, description: 'House-ruled fighter.' },
+    const { fighter, seed } = await fighterSeedBody(campaign.id)
+    await updateContentEntity(classWriteConfig, campaign.id, fighter.id, {
+      ...overlayUpdateFromBodies({
+        participantId: 'classes',
+        catalogSeed: seed,
+        baseline: seed,
+        draft: { ...seed, hitDie: 12, description: 'House-ruled fighter.' },
+      }),
     })
 
     const classes = await resolveCatalogForCampaign(classContentConfig, campaign.id)
-    const fighter = classes.find((c) => c.id === 'srd-cc-5.2.1:fighter')
+    const patched = classes.find((c) => c.id === FIGHTER_ID)
 
-    expect(fighter?.hitDie).toBe(12)
-    expect(fighter?.description).toBe('House-ruled fighter.')
+    expect(patched?.hitDie).toBe(12)
+    expect(patched?.description).toBe('House-ruled fighter.')
     // Untouched fields survive the merge.
-    expect(fighter?.proficiencies.savingThrows).toEqual(['str', 'con'])
+    expect(patched?.proficiencies.savingThrows).toEqual(['str', 'con'])
   })
 
   it('appends a campaign homebrew class to the resolved catalog', async () => {
@@ -99,22 +118,29 @@ describe('resolveCatalogForCampaign (classes)', () => {
 
   it('preserves characterCreation skill choices when a patch only touches proficiencies.skills', async () => {
     const campaign = await makeTestCampaign()
-    await ClassPatchModel.create({
-      campaignId: campaign.id,
-      targetId: 'srd-cc-5.2.1:fighter',
-      patch: {
-        proficiencies: {
-          skills: { categories: [], items: [] },
-        },
+    const { fighter, seed } = await fighterSeedBody(campaign.id)
+    const draft = {
+      ...seed,
+      proficiencies: {
+        ...(seed.proficiencies as Record<string, unknown>),
+        skills: { categories: [], items: [] },
       },
+    }
+    await updateContentEntity(classWriteConfig, campaign.id, fighter.id, {
+      ...overlayUpdateFromBodies({
+        participantId: 'classes',
+        catalogSeed: seed,
+        baseline: seed,
+        draft,
+      }),
     })
 
-    const fighter = (await resolveClassesForCampaign(campaign.id)).find(
+    const fighterResolved = (await resolveClassesForCampaign(campaign.id)).find(
       (c) => c.slug === 'fighter',
     )!
 
-    expect(fighter.proficiencies.skills).toEqual({ categories: [], items: [] })
-    expect(fighter.characterCreation?.proficiencies?.skills?.choices?.[0]?.from).toEqual([
+    expect(fighterResolved.proficiencies.skills).toEqual({ categories: [], items: [] })
+    expect(fighterResolved.characterCreation?.proficiencies?.skills?.choices?.[0]?.from).toEqual([
       'acrobatics',
       'athletics',
       'history',
@@ -128,14 +154,19 @@ describe('resolveCatalogForCampaign (classes)', () => {
     const ownerB = await makeTestUser({ email: 'b@example.com', displayName: 'B' })
     const { campaign: b } = await createCampaign({ name: 'Other', createdBy: ownerB.id })
 
-    await ClassPatchModel.create({
+    const { seed } = await fighterSeedBody(a.id)
+    await seedStoredOverlayOnPatchModel({
+      patchModel: ClassPatchModel,
       campaignId: a.id,
-      targetId: 'srd-cc-5.2.1:fighter',
-      patch: { hitDie: 12 },
+      targetId: FIGHTER_ID,
+      participantId: 'classes',
+      catalogSeed: seed,
+      baseline: seed,
+      draft: { ...seed, hitDie: 12 },
     })
 
     const classesB = await resolveCatalogForCampaign(classContentConfig, b.id)
-    expect(classesB.find((c) => c.id === 'srd-cc-5.2.1:fighter')?.hitDie).toBe(10)
+    expect(classesB.find((c) => c.id === FIGHTER_ID)?.hitDie).toBe(10)
     expect(classesB).toHaveLength(12)
   })
 

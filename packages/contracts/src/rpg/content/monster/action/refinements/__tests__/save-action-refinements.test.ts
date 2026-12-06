@@ -38,6 +38,13 @@ describe('monster save refinements', () => {
             },
           ],
         }),
+        {
+          id: 'extra',
+          kind: 'custom' as const,
+          name: 'Extra',
+          description: 'Optional rules text.',
+          recognizedPresetId: 'not-in-the-registry',
+        },
       ],
     })
     expect(parsed.success).toBe(true)

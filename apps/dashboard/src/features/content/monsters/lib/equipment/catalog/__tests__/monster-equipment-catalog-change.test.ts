@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Equipment } from '@rpg/contracts'
 
+import { makeEquipment } from '@/test/fixtures/factories'
+
 import { planEquipmentCatalogChange } from '../monster-equipment-catalog-change'
 import {
   findActionsReferencingEntry,
@@ -9,11 +11,11 @@ import {
 import { resolveEquipmentInstanceReferenceLabel } from '@rpg/contracts'
 import { resolveMonsterCreateDefaultValues } from '../../../form/monster-form-values'
 
-const dagger = { id: 'dagger', kind: 'weapon', name: 'Dagger' } as Equipment
-const bow = { id: 'bow', kind: 'weapon', name: 'Shortbow' } as Equipment
-const armor = { id: 'chain', kind: 'armor', name: 'Chain Shirt', category: 'light' } as Equipment
-const shield = { id: 'shield', kind: 'armor', name: 'Shield', category: 'shields' } as Equipment
-const rope = { id: 'rope', kind: 'adventuring_gear', name: 'Rope' } as unknown as Equipment
+const dagger = makeEquipment({ id: 'dagger', kind: 'weapon', name: 'Dagger' })
+const bow = makeEquipment({ id: 'bow', kind: 'weapon', name: 'Shortbow' })
+const armor = makeEquipment({ id: 'chain', kind: 'armor', name: 'Chain Shirt', category: 'light' })
+const shield = makeEquipment({ id: 'shield', kind: 'armor', name: 'Shield', category: 'shields' })
+const rope = makeEquipment({ id: 'rope', kind: 'adventuring_gear', name: 'Rope' })
 
 describe('monster equipment catalog changes', () => {
   it('finds references in every section and removes them with the row', () => {

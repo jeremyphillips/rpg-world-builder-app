@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Campaign } from '@rpg/contracts'
+import { makeCampaign } from '@/test/fixtures/campaigns'
 
 import { lookupCampaignRulesetId } from './campaign-ruleset.lib'
 
-const baseCampaign = {
-  id: 'campaign-1',
-  rulesetId: 'srd-cc-5.2.1',
-} as Campaign
+const baseCampaign = makeCampaign({ id: 'campaign-1', rulesetId: 'srd-cc-5.2.1' })
 
 describe('lookupCampaignRulesetId', () => {
   it('does not default when campaign list is loading', () => {

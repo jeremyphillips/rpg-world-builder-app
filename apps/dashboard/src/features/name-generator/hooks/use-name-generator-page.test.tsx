@@ -164,7 +164,7 @@ describe('useNameGeneratorPage', () => {
       expect.objectContaining({ count: 10 }),
       expect.objectContaining({
         conventions: expect.any(Array),
-        getConvention: expect.any(Function),
+        getStaticConvention: expect.any(Function),
       }),
     )
     expect(generateNameBatch).toHaveBeenNthCalledWith(
@@ -176,7 +176,7 @@ describe('useNameGeneratorPage', () => {
       expect.objectContaining({ count: 10 }),
       expect.objectContaining({
         conventions: expect.any(Array),
-        getConvention: expect.any(Function),
+        getStaticConvention: expect.any(Function),
       }),
     )
     expect(result.current.filters).toEqual({ subjectKind: 'person', cultureId: 'elven' })

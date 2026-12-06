@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import type { Equipment, Spell } from '@rpg/contracts'
+import { makeEquipment, makeSpell } from '@/test/fixtures/factories'
 import { Text } from '@rpg/ui'
 
 import { EntityCard } from '../../entity/surfaces/cards/content/entity-card'
@@ -21,7 +21,7 @@ const headerContext = {
     status: 'ready',
     scope: { rulesetId: 'srd-cc-5.2.1', campaignId: 'campaign-1' },
     equipmentById: new Map(
-      [{ id: 'srd-cc-5.2.1:longsword', slug: 'longsword', name: 'Longsword' } as Equipment].map(
+      [makeEquipment({ id: 'srd-cc-5.2.1:longsword', slug: 'longsword', name: 'Longsword' })].map(
         (item) => [item.id, item],
       ),
     ),
@@ -32,9 +32,9 @@ const headerContext = {
     status: 'ready',
     spellsById: new Map(
       [
-        { id: 'srd-cc-5.2.1:aid', name: 'Aid', level: 2 },
-        { id: 'srd-cc-5.2.1:animate-dead', name: 'Animate Dead', level: 3 },
-      ].map((spell) => [spell.id, spell as Spell]),
+        makeSpell({ id: 'srd-cc-5.2.1:aid', name: 'Aid', level: 2 }),
+        makeSpell({ id: 'srd-cc-5.2.1:animate-dead', name: 'Animate Dead', level: 3 }),
+      ].map((spell) => [spell.id, spell]),
     ),
   }),
 } satisfies GrantRowHeaderContext

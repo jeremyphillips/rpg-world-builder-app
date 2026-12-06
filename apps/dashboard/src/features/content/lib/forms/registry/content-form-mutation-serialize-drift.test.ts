@@ -31,11 +31,15 @@ const MUTATION_BOUNDARY_FILES = [
 const RAW_TO_INPUT_AT_MUTATION_BOUNDARY = /\b(?:def|[\w]+FormDef)\.toInput\s*\(/
 
 describe('content form mutation serialize drift guard', () => {
-  it.each(MUTATION_BOUNDARY_FILES)('requires serializeContentFormInput in %s', (filePath) => {
-    const source = readFileSync(filePath, 'utf8')
-    expect(source).toContain('serializeContentFormInput')
-    expect(source).not.toMatch(RAW_TO_INPUT_AT_MUTATION_BOUNDARY)
-  })
+  it.each(MUTATION_BOUNDARY_FILES)(
+    'requires prepareSerializedContentFormWrite in %s',
+    (filePath) => {
+      const source = readFileSync(filePath, 'utf8')
+      expect(source).toContain('prepareSerializedContentFormWrite')
+      expect(source).not.toContain('serializeContentFormInput(')
+      expect(source).not.toMatch(RAW_TO_INPUT_AT_MUTATION_BOUNDARY)
+    },
+  )
 
   it('serialize helper attaches expectedMediaRevision when media is included', () => {
     const serializePath = fileURLToPath(

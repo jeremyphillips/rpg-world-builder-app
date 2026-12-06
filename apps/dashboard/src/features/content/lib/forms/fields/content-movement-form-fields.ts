@@ -43,7 +43,7 @@ export const movementValidationMessages = {
   ),
   alternativeMinModes: defineMessage(
     'validation.content.movement.alternativeMinModes',
-    () => 'Select at least two alternative movement modes.',
+    () => 'At least two alternative movement modes are required.',
   ),
 }
 
@@ -406,6 +406,8 @@ export function creatureFlyHoverSwitchField(): FormItem {
 
 export type MovementWithHoverGroupOptions = {
   includeMovementAlternative?: boolean
+  /** Monster stat block omits the species Basics movement section label. */
+  sectionHeading?: false
 }
 
 export function movementWithHoverGroup(options?: MovementWithHoverGroupOptions): FormItem {
@@ -416,6 +418,7 @@ export function movementWithHoverGroup(options?: MovementWithHoverGroupOptions):
   return {
     kind: 'group',
     density: 'comfortable',
+    ...(options?.sectionHeading === false ? {} : { heading: { label: 'Movement' } }),
     fields,
   }
 }
