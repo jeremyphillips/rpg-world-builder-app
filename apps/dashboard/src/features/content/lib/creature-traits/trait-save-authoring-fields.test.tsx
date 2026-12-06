@@ -6,12 +6,12 @@ import { join } from 'node:path'
 import { useEffect } from 'react'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { getResolutionOutcomeResultLabel } from '@rpg/contracts'
 import {
   deriveEnvelopeSaveAuthoringBinding,
   envelopeSaveAuthoringPaths,
-  getResolutionOutcomeResultLabel,
   qualifyEnvelopeSaveAuthoringRowPath,
-} from '@rpg/contracts'
+} from '../forms/mechanics/save-authoring/envelope-save-authoring-binding'
 import { FormItems } from '@rpg/ui/form'
 import { FormProvider, useController, useForm, type UseFormReturn } from 'react-hook-form'
 import { beforeAll, describe, expect, it } from 'vitest'

@@ -74,4 +74,34 @@ describe('normalizeSaveResolutionDraft', () => {
       method: { kind: 'saving-throw', dcSource: { kind: 'fixed', dc: 12 } },
     })
   })
+  it('orders Save outcomes and retains repeat-linked and dangling references after unlinking damage', () => {
+    const repeat = { kind: 'effect-reference', effectId: 'repeat-damage', amount: 'full' }
+    const dangling = { kind: 'effect-reference', effectId: 'missing', amount: 'half' }
+    const draft = {
+      selectionMode: 'targets',
+      effects: [
+        { id: 'unlinked', kind: 'damage' },
+        { id: 'repeat-damage', kind: 'damage' },
+      ],
+      outcomes: [
+        { result: 'successful-save', effects: [dangling] },
+        {
+          result: 'failed-save',
+          effects: [],
+          repeatSave: {
+            timing: { participant: 'target', boundary: 'end', which: 'next' },
+            secondFailure: { effects: [repeat] },
+          },
+        },
+      ],
+    }
+    const normalized = normalizeSaveResolutionDraft(
+      draft,
+      { namespace: 'monster-action', definitionId: 'save' },
+      { normalizeOutcomes: true },
+    )
+    expect(normalized.effects).toEqual([draft.effects[1]])
+    expect(normalized.outcomes).toEqual([draft.outcomes[1], draft.outcomes[0]])
+    expect(draft.effects).toHaveLength(2)
+  })
 })

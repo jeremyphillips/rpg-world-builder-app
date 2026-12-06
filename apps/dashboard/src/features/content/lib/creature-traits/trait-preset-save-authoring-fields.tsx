@@ -1,8 +1,8 @@
+import { DEFAULT_FIXED_SAVE_DC } from '@rpg/contracts'
 import {
-  DEFAULT_FIXED_SAVE_DC,
   deriveEnvelopeSaveAuthoringBinding,
   qualifyEnvelopeSaveAuthoringRowPath,
-} from '@rpg/contracts'
+} from '../forms/mechanics/save-authoring/envelope-save-authoring-binding'
 import type { FormItem } from '@rpg/ui/form'
 
 import { savingThrowOutcomeEffectsFields } from '../effects/saving-throw-outcome-effects-fields'

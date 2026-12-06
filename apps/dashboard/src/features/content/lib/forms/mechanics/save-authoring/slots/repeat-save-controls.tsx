@@ -1,4 +1,4 @@
-import { envelopeSaveAuthoringPaths } from '@rpg/contracts'
+import { envelopeSaveAuthoringPaths } from '../envelope-save-authoring-binding'
 import { ConfirmDialog, OptionalDisclosureAction } from '@rpg/ui'
 import { useFieldControlSize } from '@rpg/ui/form'
 import { useState } from 'react'

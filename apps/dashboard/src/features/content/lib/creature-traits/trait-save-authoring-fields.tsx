@@ -1,8 +1,8 @@
+import { type AbilityPreviewContextAdapter } from '@rpg/contracts'
 import {
   deriveEnvelopeSaveAuthoringBinding,
   qualifyEnvelopeSaveAuthoringRowPath,
-  type AbilityPreviewContextAdapter,
-} from '@rpg/contracts'
+} from '../forms/mechanics/save-authoring/envelope-save-authoring-binding'
 import type { FormItem } from '@rpg/ui/form'
 
 import { composeEnvelopeSaveAuthoringFields } from '../forms/mechanics/save-authoring/compose-envelope-save-authoring-fields'

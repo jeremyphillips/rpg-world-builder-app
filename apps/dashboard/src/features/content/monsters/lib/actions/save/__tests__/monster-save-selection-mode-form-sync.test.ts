@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { buildSaveSelectionModeValueSync } from '../../../../../lib/forms/mechanics/save-authoring/save-selection-mode-form-sync'
 import { buildMonsterSaveSelectionModeValueSyncs } from '../monster-save-selection-mode-form-sync'
 
 describe('buildMonsterSaveSelectionModeValueSyncs', () => {
@@ -122,6 +123,37 @@ describe('buildMonsterSaveSelectionModeValueSyncs', () => {
         'legendaryActions.actions.1.resolution.target',
         'legendaryActions.actions.1.resolution.origin',
       ],
+    })
+  })
+  it('reconciles active requirement rows for portable creature Saves without clearing fields', () => {
+    const sync = buildSaveSelectionModeValueSync('traits', 'creature-trait')
+    const trait = {
+      id: 'warning-roar',
+      kind: 'save',
+      resolution: {
+        selectionMode: 'targets',
+        target: {
+          kind: 'creature',
+          requirements: [{ kind: 'condition', presence: 'has', ids: ['charmed'], willing: true }],
+        },
+      },
+    }
+    expect(sync.apply({ traits: [trait] }, ['traits'])).toEqual({
+      patch: {
+        traits: [
+          {
+            ...trait,
+            resolution: {
+              selectionMode: 'targets',
+              target: {
+                kind: 'creature',
+                requirements: [{ kind: 'any-of', willing: true, conditionIds: ['charmed'] }],
+              },
+            },
+          },
+        ],
+      },
+      clearPaths: [],
     })
   })
 })

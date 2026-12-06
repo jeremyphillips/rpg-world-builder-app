@@ -1,11 +1,4 @@
-import type { SaveMethodDcSourceKind } from '../../../../vocab/mechanics/save-method-dc-source'
-import { getOutcomeResultsForMethod } from '../outcomes/outcome-slots'
-import {
-  requireSaveMechanicalDescriptor,
-  type SaveMechanicalDescriptorKey,
-  type SaveMechanicalEffectsCapability,
-} from './save-mechanical-descriptor'
-import { envelopeSaveTargetingBinding, type SaveTargetingBinding } from './save-targeting-binding'
+import { getOutcomeResultsForMethod, resolveEnvelopeSaveCapability } from '@rpg/contracts'
 
 const SAVING_THROW_METHOD = { kind: 'saving-throw' } as const
 
@@ -20,11 +13,7 @@ export type EnvelopeSaveAuthoringBindingPaths = {
   readonly secondFailureEffectsPath: string
 }
 
-export type EnvelopeSaveAuthoringBinding = {
-  readonly fieldRoot: 'resolution'
-  readonly targeting: SaveTargetingBinding
-  readonly dcModes: readonly SaveMethodDcSourceKind[]
-  readonly effectsCapability: SaveMechanicalEffectsCapability
+export type EnvelopeSaveAuthoringBinding = ReturnType<typeof resolveEnvelopeSaveCapability> & {
   readonly paths: EnvelopeSaveAuthoringBindingPaths
 }
 
@@ -70,19 +59,12 @@ export function envelopeSaveAuthoringPaths(rowScopePrefix = ''): EnvelopeSaveAut
   }
 }
 
-/** Builds envelope save authoring binding from a registered mechanical descriptor. */
 export function deriveEnvelopeSaveAuthoringBinding(
-  input: SaveMechanicalDescriptorKey & { rowScopePrefix?: string },
+  input: Parameters<typeof resolveEnvelopeSaveCapability>[0] & { rowScopePrefix?: string },
 ): EnvelopeSaveAuthoringBinding {
-  const descriptor = requireSaveMechanicalDescriptor(input)
-  if (descriptor.presentation !== 'envelope') {
-    throw new Error(`Save definition "${input.definitionId}" uses locked sentence authoring.`)
-  }
+  const { rowScopePrefix, ...attachment } = input
   return {
-    fieldRoot: descriptor.bindingPrefix,
-    targeting: envelopeSaveTargetingBinding(descriptor),
-    dcModes: descriptor.dcModes ?? [],
-    effectsCapability: descriptor.effects,
-    paths: envelopeSaveAuthoringPaths(input.rowScopePrefix),
+    ...resolveEnvelopeSaveCapability(attachment),
+    paths: envelopeSaveAuthoringPaths(rowScopePrefix),
   }
 }

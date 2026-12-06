@@ -19,7 +19,11 @@ export function toFacingPanelModel(
   }
 
   const message = facingReasonMessage(resolution.reason)
-  if (resolution.status === 'incomplete' || resolution.status === 'unavailable') {
+  if (
+    resolution.status === 'incomplete' ||
+    resolution.status === 'unavailable' ||
+    resolution.status === 'invalid'
+  ) {
     return {
       status: resolution.status,
       message,

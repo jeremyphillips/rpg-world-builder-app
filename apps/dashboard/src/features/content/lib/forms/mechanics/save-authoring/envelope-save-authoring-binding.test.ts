@@ -5,7 +5,7 @@ import {
   deriveEnvelopeSaveAuthoringBinding,
   envelopeSaveAuthoringPaths,
   qualifyEnvelopeSaveAuthoringRowPath,
-} from '../envelope-save-authoring-binding'
+} from './envelope-save-authoring-binding'
 
 describe('envelopeSaveAuthoringPaths', () => {
   it('keeps paths row-relative when row scope is empty', () => {
@@ -51,5 +51,20 @@ describe('deriveEnvelopeSaveAuthoringBinding', () => {
       rowScopePrefix: 'traits.1',
     })
     expect(binding.paths.outcomesPath).toBe('traits.1.resolution.outcomes')
+  })
+})
+
+describe('attachment scope', () => {
+  it('rejects locked sentences and foreign families before deriving form paths', () => {
+    expect(() =>
+      deriveEnvelopeSaveAuthoringBinding({ namespace: 'creature-trait', definitionId: 'stench' }),
+    ).toThrow(/locked sentence/)
+    expect(() =>
+      deriveEnvelopeSaveAuthoringBinding({
+        namespace: 'creature-trait',
+        definitionId: 'save',
+        familyId: 'breath-weapon',
+      }),
+    ).toThrow(/Missing save mechanical descriptor/)
   })
 })

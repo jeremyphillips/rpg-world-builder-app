@@ -64,6 +64,9 @@ describe('@rpg/contracts export surface', () => {
       'resolveActionNameAuthority',
       'registerSaveMechanicalDescriptor',
       'envelopeSaveTargetingBinding',
+      'deriveEnvelopeSaveAuthoringBinding',
+      'envelopeSaveAuthoringPaths',
+      'qualifyEnvelopeSaveAuthoringRowPath',
       'SaveTargetingBinding',
     ]
     for (const barrel of [rootExports, contentExports]) {
@@ -72,6 +75,15 @@ describe('@rpg/contracts export surface', () => {
 
     const resolve = createRequire(import.meta.url).resolve
     for (const prefix of ['@rpg/contracts/content', '@rpg/contracts/rpg/content']) {
+      expect(() =>
+        resolve(`${prefix}/lib/resolution/envelope-save/normalize-save-resolution`),
+      ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
+      expect(() =>
+        resolve(`${prefix}/lib/resolution/envelope-save/resolve-envelope-save-capability`),
+      ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
+      expect(() =>
+        resolve(`${prefix}/lib/resolution/envelope-save/save-mechanical-descriptor`),
+      ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
       expect(() => resolve(`${prefix}/naming/resolve-action-display-name`)).toThrow(
         expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
       )

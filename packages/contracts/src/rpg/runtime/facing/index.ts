@@ -19,4 +19,7 @@ export {
   type MonsterPresetTraitFacingPresentation,
 } from './resolve-monster-preset-trait-facing'
 
-export { resolveGrantRulesProse } from '../creature/grants/resolve-grant-rules-prose'
+export {
+  resolveGrantRulesProse,
+  type GrantRulesProseContext,
+} from '../creature/grants/resolve-grant-rules-prose'

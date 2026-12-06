@@ -1,6 +1,5 @@
 import {
   ensureOutcomeSlotsForMethod,
-  envelopeSaveAuthoringPaths,
   findOutcomeByResult,
   getOutcomeResultsForMethod,
   hasMeaningfulOutcomeContent,
@@ -11,6 +10,7 @@ import {
   type ResolutionEffectId,
   type ResolutionOutcomeResult,
 } from '@rpg/contracts'
+import { envelopeSaveAuthoringPaths } from './envelope-save-authoring-binding'
 
 export type SavingThrowEffectReference = {
   kind: 'effect-reference'

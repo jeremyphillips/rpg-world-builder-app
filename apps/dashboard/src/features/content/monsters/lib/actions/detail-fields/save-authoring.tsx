@@ -1,7 +1,7 @@
 import {
   deriveEnvelopeSaveAuthoringBinding,
   qualifyEnvelopeSaveAuthoringRowPath,
-} from '@rpg/contracts'
+} from '../../../../lib/forms/mechanics/save-authoring/envelope-save-authoring-binding'
 import type { FormItem } from '@rpg/ui/form'
 
 import { composeEnvelopeSaveAuthoringFields } from '../../../../lib/forms/mechanics/save-authoring/compose-envelope-save-authoring-fields'

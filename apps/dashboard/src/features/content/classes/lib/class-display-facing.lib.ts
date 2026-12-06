@@ -1,10 +1,12 @@
 import {
   resolveClassFeatureName,
+  type AuthoringSpellCatalogStatus,
   type CharacterClass,
   type ClassFeature,
   type FacingResolution,
   type ResolvedSpellcastingProgressionConfig,
   type Spell,
+  type GrantRulesProseContext,
 } from '@rpg/contracts'
 
 import { resolveFacing } from '../../facing/resolve-facing'
@@ -14,6 +16,9 @@ export function resolveClassFeatureDetailFacing(
   options?: {
     characterClass?: CharacterClass
     spellcastingProgression?: ResolvedSpellcastingProgressionConfig
+    equipmentReferences?: GrantRulesProseContext['equipmentReferences']
+    resolveSkillName?: GrantRulesProseContext['resolveSkillName']
+    spellCatalogStatus?: AuthoringSpellCatalogStatus
     spellsById?: ReadonlyMap<string, Spell>
   },
 ): FacingResolution {
@@ -30,6 +35,9 @@ export function resolveClassFeatureDetailFacing(
       rulesetId: characterClass.rulesetId,
       spellcasting: characterClass?.spellcasting,
       spellcastingProgression: options?.spellcastingProgression,
+      spellCatalogStatus: options?.spellCatalogStatus,
+      equipmentReferences: options?.equipmentReferences,
+      resolveSkillName: options?.resolveSkillName,
       spellsById: options?.spellsById,
     },
   })
@@ -41,7 +49,7 @@ export function classFeatureDetailTitle(
   className = '',
 ): string {
   const fallbackTitle = resolveClassFeatureName(feature, className)
-  if (facing.status === 'ready' || facing.status === 'incomplete') {
+  if ('document' in facing) {
     return facing.document?.heading ?? fallbackTitle
   }
   return fallbackTitle

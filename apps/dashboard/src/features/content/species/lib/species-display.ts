@@ -138,10 +138,13 @@ function buildSpeciesStatRows(
 
 function facingTitleAndBody(
   trait: SpeciesBodyTrait,
-  spellCatalog?: SpeciesDisplayVocabulary['spellCatalog'],
+  vocabulary?: Pick<
+    SpeciesDisplayVocabulary,
+    'spellCatalog' | 'equipmentReferences' | 'resolveSkillName'
+  >,
 ): { title: string; bodyHtml?: string } {
-  const facing = resolveTraitFacing(trait, { host: 'species', spellCatalog })
-  if (facing.status === 'ready') {
+  const facing = resolveTraitFacing(trait, { host: 'species', ...vocabulary })
+  if ('document' in facing && facing.document) {
     const bodyHtml = renderTraitFacingBlocksHtml(facing.document.blocks)
     return { title: facing.document.heading, bodyHtml }
   }
@@ -150,9 +153,9 @@ function facingTitleAndBody(
 
 function mapTraitToDetailItem(
   trait: SpeciesBodyTrait,
-  spellCatalog: SpeciesDisplayVocabulary['spellCatalog'],
+  vocabulary: SpeciesDisplayVocabulary,
 ): SpeciesDetailItem {
-  const { title, bodyHtml } = facingTitleAndBody(trait, spellCatalog)
+  const { title, bodyHtml } = facingTitleAndBody(trait, vocabulary)
   return {
     id: trait.id,
     title,
@@ -164,7 +167,7 @@ function mapHeritageOptionToDetailItem(
   trait: SpeciesBodyTrait,
   vocabulary: SpeciesDisplayVocabulary,
 ): SpeciesDetailItem {
-  const { title, bodyHtml } = facingTitleAndBody(trait, vocabulary.spellCatalog)
+  const { title, bodyHtml } = facingTitleAndBody(trait, vocabulary)
   const summaryModel = buildGrantSummaryModel(
     trait.kind === 'grant' || trait.kind === 'custom' ? trait.grantGroups : undefined,
     vocabulary,
@@ -211,7 +214,7 @@ export function buildSpeciesDetailViewModel(
     sections.push({
       id: 'traits',
       title: SPECIES_SECTION_LABELS.traits,
-      items: visibleTraits.map((trait) => mapTraitToDetailItem(trait, vocabulary.spellCatalog)),
+      items: visibleTraits.map((trait) => mapTraitToDetailItem(trait, vocabulary)),
     })
   }
 

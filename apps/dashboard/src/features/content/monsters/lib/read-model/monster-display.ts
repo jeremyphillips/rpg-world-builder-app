@@ -579,7 +579,7 @@ function mapSaveMonsterTrait(
     trait as ContentTrait,
     monsterTraitFacingHost({ monster: monsterTraitFacingValuesFromMonster(monster) }),
   )
-  if (facing.status !== 'ready') return undefined
+  if (!('document' in facing) || !facing.document) return undefined
   return {
     id: trait.id,
     name: facing.document.heading,

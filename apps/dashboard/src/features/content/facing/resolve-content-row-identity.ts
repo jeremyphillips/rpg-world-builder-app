@@ -182,7 +182,7 @@ function monsterActionBinding(
   }
 }
 
-function speciesTraitBinding(row: unknown): ContentRowIdentityBinding {
+export function resolveSpeciesTraitRowIdentity(row: unknown): ContentRowIdentityBinding {
   if (!isRecord(row)) {
     return { identity: resolveAuthoredDisplayName(undefined), editField: null }
   }
@@ -283,7 +283,7 @@ export function resolveContentRowIdentity(input: {
         itemNoun: input.itemNoun,
       })
     case 'species-traits':
-      return speciesTraitBinding(input.row)
+      return resolveSpeciesTraitRowIdentity(input.row)
     case 'species-heritage-options': {
       const stored =
         isRecord(input.row) && typeof input.row.name === 'string' ? input.row.name.trim() : ''

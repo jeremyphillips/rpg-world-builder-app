@@ -9,6 +9,7 @@ import type { FeatureRowForm } from '../classes/lib/class-feature-form-fields'
 import type { ContentFormCtx } from '../lib/forms/registry/content-form-registry'
 import type { FacingHostConfig } from './facing-host-config.types'
 import type { ClassFacingHostContext } from './domains/class-feature/class-facing-host'
+import { grantRulesProseContextFromForm } from './grant-rules-prose-context'
 
 const CLASS_FEATURE_FACING_PARENT_WATCH = [
   'name',
@@ -42,6 +43,8 @@ export function useClassFeatureFacingHost(input: {
       rulesetId: (input.formCtx.rulesetId ?? DEFAULT_SYSTEM_RULESET_ID) as SystemRulesetId,
       spellcasting: spellcastingFromFormValues(formSlice as ClassFormValues),
       spellcastingProgression: input.formCtx.spellcastingProgression,
+      spellCatalogStatus: input.formCtx.spellCatalogStatus,
+      ...grantRulesProseContextFromForm(input.formCtx),
       spellsById: input.formCtx.spellCatalogById,
     }
   }, [input.formCtx, parentValues])

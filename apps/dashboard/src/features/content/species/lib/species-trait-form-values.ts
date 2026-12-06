@@ -187,7 +187,7 @@ function saveTraitFromFormRow(
       ? normalizeSaveResolutionDraft(
           row.resolution,
           { namespace: 'creature-trait', definitionId: 'save' },
-          { completeGeometry: true, normalizeMethod: true },
+          { completeGeometry: true, normalizeMethod: true, normalizeOutcomes: true },
         )
       : undefined,
   )

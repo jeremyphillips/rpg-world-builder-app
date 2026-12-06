@@ -472,17 +472,25 @@ function formatFixedArmorSentence(
   return `Character gains training with ${joinNaturalList(parts)}.`
 }
 
-function formatWeaponChoiceSentence(choose: number, pool: WeaponProficiencyPool): string {
+function formatWeaponChoiceSentence(
+  choose: number,
+  pool: WeaponProficiencyPool,
+  resolveName?: (slug: string) => string | undefined,
+): string {
   if (pool.source === 'filtered' && pool.weaponCategory) {
     return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('weapon', choose)} from ${getWeaponCategorySentenceForm(pool.weaponCategory, 2)}.`
   }
   if (pool.source === 'explicit') {
-    return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('weapon', choose)} from ${getProficiencyPoolSelectedPhrase('weapon')}.`
+    return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('weapon', choose)} from ${resolveName ? joinNaturalList(pool.weaponSlugs.map((slug) => resolveName(slug) ?? slug)) : getProficiencyPoolSelectedPhrase('weapon')}.`
   }
   return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('weapon', choose)}.`
 }
 
-function formatToolChoiceSentence(choose: number, pool: ToolProficiencyPool): string {
+function formatToolChoiceSentence(
+  choose: number,
+  pool: ToolProficiencyPool,
+  resolveName?: (slug: string) => string | undefined,
+): string {
   if (pool.source === 'any') {
     return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('tool', choose)} from ${getProficiencyPoolAnyScopePhrase('tool')}.`
   }
@@ -491,27 +499,44 @@ function formatToolChoiceSentence(choose: number, pool: ToolProficiencyPool): st
     if (categories.length === 1 && !(pool.toolSlugs?.length ?? 0)) {
       return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('tool', choose)} from ${getToolCategorySentenceForm(categories[0]!, 2)}.`
     }
-    return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('tool', choose)} from ${formatToolProficiencyPoolLabel(pool)}.`
+    const names = resolveName
+      ? [
+          ...categories.map(getToolCategoryLabel),
+          ...(pool.toolSlugs ?? []).map((slug) => resolveName(slug) ?? slug),
+        ]
+      : []
+    return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('tool', choose)} from ${names.length ? joinNaturalList(names) : formatToolProficiencyPoolLabel(pool)}.`
   }
   if (pool.source === 'explicit') {
-    return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('tool', choose)} from ${getProficiencyPoolSelectedPhrase('tool')}.`
+    return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('tool', choose)} from ${resolveName ? joinNaturalList(pool.toolSlugs.map((slug) => resolveName(slug) ?? slug)) : getProficiencyPoolSelectedPhrase('tool')}.`
   }
   return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('tool', choose)}.`
 }
 
-function formatSkillChoiceSentence(choose: number, pool: SkillProficiencyPool): string {
+function formatSkillChoiceSentence(
+  choose: number,
+  pool: SkillProficiencyPool,
+  resolveName?: (id: string) => string | undefined,
+): string {
   if (pool.source === 'any') {
     return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('skill', choose)} from ${getProficiencyPoolAnyScopePhrase('skill')}.`
   }
-  return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('skill', choose)} from ${getProficiencyPoolSelectedPhrase('skill')}.`
+  const poolLabel = resolveName
+    ? joinNaturalList(pool.skillIds.map((id) => getSkillSentenceForm(id, 1, resolveName(id))))
+    : getProficiencyPoolSelectedPhrase('skill')
+  return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('skill', choose)} from ${poolLabel}.`
 }
 
-function formatArmorChoiceSentence(choose: number, pool: ArmorTrainingPool): string {
+function formatArmorChoiceSentence(
+  choose: number,
+  pool: ArmorTrainingPool,
+  resolveName?: (slug: string) => string | undefined,
+): string {
   if (pool.source === 'filtered' && pool.armorCategory) {
     return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('armor', choose)} from ${getArmorCategoryScopeForm(pool.armorCategory)}.`
   }
   if (pool.source === 'explicit') {
-    return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('armor', choose)} from ${getProficiencyPoolSelectedPhrase('armor')}.`
+    return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('armor', choose)} from ${resolveName ? joinNaturalList(pool.armorSlugs.map((slug) => resolveName(slug) ?? slug)) : getProficiencyPoolSelectedPhrase('armor')}.`
   }
   return `Character chooses ${choose} ${getProficiencyDomainSentenceForm('armor', choose)}.`
 }
@@ -621,7 +646,7 @@ export function formatWeaponProficiencyGrantSentence(
   if (grant.kind === 'fixed') {
     return formatFixedWeaponSentence(grant, resolveWeaponName)
   }
-  return formatWeaponChoiceSentence(grant.choose ?? 1, grant.pool)
+  return formatWeaponChoiceSentence(grant.choose ?? 1, grant.pool, resolveWeaponName)
 }
 
 /** Human-readable summary for tool proficiency grant array item headers. */
@@ -632,7 +657,7 @@ export function formatToolProficiencyGrantSentence(
   if (grant.kind === 'fixed') {
     return formatFixedToolSentence(grant, resolveToolName)
   }
-  return formatToolChoiceSentence(grant.choose ?? 1, grant.pool)
+  return formatToolChoiceSentence(grant.choose ?? 1, grant.pool, resolveToolName)
 }
 
 /** Human-readable summary for skill proficiency grant array item headers. */
@@ -643,7 +668,7 @@ export function formatSkillProficiencyGrantSentence(
   if (grant.kind === 'fixed') {
     return formatFixedSkillSentence(grant, resolveSkillName)
   }
-  return formatSkillChoiceSentence(grant.choose ?? 1, grant.pool)
+  return formatSkillChoiceSentence(grant.choose ?? 1, grant.pool, resolveSkillName)
 }
 
 /** Human-readable summary for armor training grant array item headers. */
@@ -654,5 +679,5 @@ export function formatArmorTrainingGrantSentence(
   if (grant.kind === 'fixed') {
     return formatFixedArmorSentence(grant, resolveArmorName)
   }
-  return formatArmorChoiceSentence(grant.choose ?? 1, grant.pool)
+  return formatArmorChoiceSentence(grant.choose ?? 1, grant.pool, resolveArmorName)
 }

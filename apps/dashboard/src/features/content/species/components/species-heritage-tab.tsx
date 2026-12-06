@@ -1,4 +1,3 @@
-import { createSpellCatalogContext } from '@rpg/contracts'
 import { useCallback, useMemo } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import {
@@ -146,10 +145,7 @@ function HeritageEditor({ formCtx }: { formCtx: ContentFormCtx }) {
     fieldName: OPTIONS_FIELD_NAME,
     selectedIndex: editor.selectedIndex,
     hostId: 'heritage-options',
-    spellCatalog: createSpellCatalogContext({
-      status: formCtx.spellCatalogStatus ?? 'pending',
-      spellsById: formCtx.spellCatalogById,
-    }),
+    formCtx,
   })
   const heritage = useWatch({ name: HERITAGE_FIELD_NAME }) as HeritageForm | undefined
   const resolveParentAccess = useCallback(

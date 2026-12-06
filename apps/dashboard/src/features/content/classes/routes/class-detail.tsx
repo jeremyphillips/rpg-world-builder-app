@@ -93,13 +93,17 @@ export function ClassDetailContent({
       scope,
       equipmentById: new Map(equipmentQuery.data?.map((item) => [item.id, item])),
     })
-    return buildClassEquipmentVocabulary(catalog, scope)
+    return {
+      ...buildClassEquipmentVocabulary(catalog, scope),
+      resolveSkillName: (id: string) => skillProficiencies.find((skill) => skill.slug === id)?.name,
+    }
   }, [
     campaignId,
     characterClass.rulesetId,
     equipmentQuery.data,
     equipmentQuery.isError,
     equipmentQuery.isPending,
+    skillProficiencies,
   ])
 
   const viewModel = buildClassDetailViewModel(characterClass, vocabulary, {
@@ -107,6 +111,7 @@ export function ClassDetailContent({
     features: visibleFeatures,
     characterClass,
     spellcastingProgression,
+    spellCatalogStatus: spellsQuery.isError ? 'error' : spellsQuery.isPending ? 'pending' : 'ready',
     spellsById,
   })
 

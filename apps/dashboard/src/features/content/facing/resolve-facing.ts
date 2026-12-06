@@ -3,7 +3,7 @@ import type {
   ContentTrait,
   FacingResolution,
   MonsterActionAttackProfile,
-  SpellCatalogContext,
+  GrantRulesProseContext,
 } from '@rpg/contracts'
 
 import { adaptClassFeatureDraftRow } from './adapters/class-feature-draft.adapter'
@@ -55,7 +55,9 @@ export type ResolveFacingRequest =
       source: 'draft'
       hostId: 'species-traits' | 'heritage-options'
       row: TraitRowForm
-      spellCatalog?: SpellCatalogContext
+      spellCatalog?: GrantRulesProseContext['spellCatalog']
+      resolveSkillName?: GrantRulesProseContext['resolveSkillName']
+      equipmentReferences?: GrantRulesProseContext['equipmentReferences']
     }
   | {
       domain: 'trait'
@@ -111,5 +113,5 @@ function resolveTraitFacing(
       monster: request.monster,
     })
   }
-  return resolveSpeciesTraitDraftFacing(request.row, request.spellCatalog)
+  return resolveSpeciesTraitDraftFacing(request.row, request)
 }

@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useWatch } from 'react-hook-form'
 
-import { createSpellCatalogContext, creatureTraitTemplateSenseId } from '@rpg/contracts'
+import { creatureTraitTemplateSenseId } from '@rpg/contracts'
 
 import {
   createSaveTraitRow,
@@ -53,10 +53,7 @@ export function SpeciesTraitsTab({ formCtx }: SpeciesTraitsTabProps) {
     fieldName: TRAITS_FIELD_NAME,
     selectedIndex: editor.selectedIndex,
     hostId: 'species-traits',
-    spellCatalog: createSpellCatalogContext({
-      status: formCtx.spellCatalogStatus ?? 'pending',
-      spellsById: formCtx.spellCatalogById,
-    }),
+    formCtx,
   })
 
   const acquisition = useSpeciesTraitAcquisition({

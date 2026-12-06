@@ -110,8 +110,9 @@ and draft preview. The dashboard supplies form values and catalog readiness.
 [Save draft normalization](../src/rpg/content/lib/resolution/envelope-save/normalize-save-resolution.ts)
 uses the owning attachment to select the active targeting branch. Monster
 actions, Death Burst, and portable creature Saves share this path for geometry
-and DC cleanup. Dashboard form synchronization owns unregister paths. The
-storage normalizer keeps dangling reference IDs available for validation.
+and DC cleanup. The dashboard derives form paths from the scoped Save capability and uses one
+synchronization path for targeting and requirement fields. Storage normalization
+keeps dangling reference IDs available for validation.
 
 **Breath Weapon presets** — Thirteen SRD-aligned save presets (damage halves, conditions,
 repeat-save tiers, and note-backed rider breaths) register on the `breath-weapon` family

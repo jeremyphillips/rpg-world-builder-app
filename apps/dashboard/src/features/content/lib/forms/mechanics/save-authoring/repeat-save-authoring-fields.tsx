@@ -1,7 +1,5 @@
-import {
-  getResolutionRepeatSaveFailureTierLabel,
-  qualifyEnvelopeSaveAuthoringRowPath,
-} from '@rpg/contracts'
+import { getResolutionRepeatSaveFailureTierLabel } from '@rpg/contracts'
+import { qualifyEnvelopeSaveAuthoringRowPath } from './envelope-save-authoring-binding'
 import type { FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import { savingThrowOutcomeEffectsFields } from '../../../effects/saving-throw-outcome-effects-fields'

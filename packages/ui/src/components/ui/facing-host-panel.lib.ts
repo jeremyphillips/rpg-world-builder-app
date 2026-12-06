@@ -5,7 +5,8 @@ import type { FacingHostPanelModel } from './facing-host-panel-model'
 
 export function facingPanelHasPartialDocument(model: FacingHostPanelModel): boolean {
   return (
-    Boolean(model.document) && (model.status === 'incomplete' || model.status === 'unavailable')
+    Boolean(model.document) &&
+    (model.status === 'incomplete' || model.status === 'unavailable' || model.status === 'invalid')
   )
 }
 

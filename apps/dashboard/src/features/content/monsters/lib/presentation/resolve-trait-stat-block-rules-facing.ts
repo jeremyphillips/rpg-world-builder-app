@@ -1,4 +1,8 @@
-import { renderTraitFacingBlocksHtml, type FacingDocument } from '@rpg/contracts'
+import {
+  joinStatBlockProseDocument,
+  renderTraitFacingBlocksHtml,
+  type FacingDocument,
+} from '@rpg/contracts'
 
 import {
   resolveMonsterTraitDraftFacing,
@@ -11,27 +15,14 @@ type StatBlockTraitProjection = {
   proseText: string
 }
 
-function proseTextFromDocument(document: FacingDocument): string {
-  for (const block of document.blocks) {
-    if (block.kind !== 'rules') continue
-    for (const paragraph of block.document) {
-      const text = paragraph
-        .filter((segment) => segment.kind === 'text')
-        .map((segment) => (segment.kind === 'text' ? segment.value : ''))
-        .join('')
-        .trim()
-      if (text) return text
-    }
-  }
-  return ''
-}
-
 function projectFacingDocument(document: FacingDocument): StatBlockTraitProjection {
   const html = renderTraitFacingBlocksHtml(document.blocks) ?? ''
   return {
     heading: document.heading,
     descriptionHtml: html,
-    proseText: proseTextFromDocument(document),
+    proseText: joinStatBlockProseDocument(
+      document.blocks.flatMap((block) => (block.kind === 'rules' ? block.document : [])),
+    ),
   }
 }
 
@@ -40,6 +31,6 @@ export function resolveTraitStatBlockRulesFacingForFormRow(input: {
   monster: MonsterTraitFacingValues
 }): StatBlockTraitProjection | undefined {
   const resolution = resolveMonsterTraitDraftFacing({ row: input.row, monster: input.monster })
-  if (resolution.status !== 'ready') return undefined
+  if (!('document' in resolution) || !resolution.document) return undefined
   return projectFacingDocument(resolution.document)
 }

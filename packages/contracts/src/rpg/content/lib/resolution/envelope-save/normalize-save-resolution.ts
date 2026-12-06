@@ -18,6 +18,15 @@ type SaveResolution = {
   effects?: unknown
 }
 
+const INACTIVE_SAVE_RESOLUTION_FIELDS = {
+  self: Object.freeze(['target', 'origin'] as const),
+  targets: Object.freeze(['areaOfEffect', 'origin', 'occupantRequirements'] as const),
+} satisfies Record<'self' | 'targets', readonly (keyof SaveResolution)[]>
+
+export function inactiveSaveResolutionFields(selectionMode: 'self' | 'targets') {
+  return INACTIVE_SAVE_RESOLUTION_FIELDS[selectionMode]
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
@@ -53,19 +62,14 @@ export function normalizeSaveResolutionDraft<T extends SaveResolution>(
   if (selectionMode !== 'self' && selectionMode !== 'targets') return prepared
 
   const next = { ...prepared, selectionMode }
-  delete next.origin
+  for (const field of inactiveSaveResolutionFields(selectionMode)) delete next[field]
   if (selectionMode === 'self') {
-    delete next.target
     if (options.completeGeometry) {
       const complete = completeAreaGeometry(next.areaOfEffect)
       if (complete) next.areaOfEffect = complete
     }
-  } else {
-    delete next.areaOfEffect
-    delete next.occupantRequirements
-    if (options.seedTarget && !isRecord(next.target)) {
-      next.target = { ...DEFAULT_RESOLUTION_TARGET }
-    }
+  } else if (options.seedTarget && !isRecord(next.target)) {
+    next.target = { ...DEFAULT_RESOLUTION_TARGET }
   }
   return next
 }

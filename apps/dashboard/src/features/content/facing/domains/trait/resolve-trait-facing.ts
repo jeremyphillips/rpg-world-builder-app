@@ -11,7 +11,7 @@ import {
   type FacingResolution,
   type Monster,
   type TraitFacingHost,
-  type SpellCatalogContext,
+  type GrantRulesProseContext,
 } from '@rpg/contracts'
 
 import { adaptMonsterTraitDraftRow } from '../../adapters/monster-trait-draft.adapter'
@@ -25,8 +25,13 @@ import { monsterMovementDefinitionFromForm } from '../../../monsters/lib/statist
 import type { TraitRowForm } from '../../../species/lib/species-trait-form-schema'
 import { traitFromFormRow } from '../../../species/lib/species-trait-form-values'
 
-function speciesTraitFacingHost(spellCatalog?: SpellCatalogContext): TraitFacingHost {
-  return { host: 'species', spellCatalog }
+function speciesTraitFacingHost(context: GrantRulesProseContext = {}): TraitFacingHost {
+  return {
+    host: 'species',
+    spellCatalog: context.spellCatalog,
+    equipmentReferences: context.equipmentReferences,
+    resolveSkillName: context.resolveSkillName,
+  }
 }
 
 type MonsterTraitFacingSaveDcSlice = {
@@ -102,7 +107,7 @@ function resolveMonsterSaveTraitDraftFacing(input: {
 
 export function resolveSpeciesTraitDraftFacing(
   row: TraitRowForm,
-  spellCatalog?: SpellCatalogContext,
+  context?: GrantRulesProseContext,
 ): FacingResolution {
   if (row.kind === 'custom' && !row.grantGroups?.some((group) => group.grants.length)) {
     return { status: 'inapplicable' }
@@ -110,14 +115,14 @@ export function resolveSpeciesTraitDraftFacing(
   if (row.kind === 'save') {
     try {
       const trait = traitFromFormRow({ ...row, id: row.id ?? 'preview', name: row.name ?? '' })
-      return resolveTraitPersistedFacing(trait, speciesTraitFacingHost(spellCatalog))
+      return resolveTraitPersistedFacing(trait, speciesTraitFacingHost(context))
     } catch {
       return { status: 'invalid', reason: { code: 'unresolvable-record' } }
     }
   }
   try {
     const trait = traitFromFormRow(row as never)
-    return resolveTraitPersistedFacing(trait, speciesTraitFacingHost(spellCatalog))
+    return resolveTraitPersistedFacing(trait, speciesTraitFacingHost(context))
   } catch {
     return { status: 'invalid', reason: { code: 'unresolvable-record' } }
   }

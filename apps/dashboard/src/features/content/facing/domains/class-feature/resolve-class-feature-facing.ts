@@ -1,4 +1,9 @@
-import type { ClassBodyFeature, ClassFeatureKind, FacingResolution } from '@rpg/contracts'
+import {
+  createSpellCatalogContext,
+  type ClassBodyFeature,
+  type ClassFeatureKind,
+  type FacingResolution,
+} from '@rpg/contracts'
 
 import type { FeatureRowForm } from '../../../classes/lib/class-feature-form-fields'
 import {
@@ -19,6 +24,17 @@ import {
 } from './resolvers/subclass-choice-class-feature-facing'
 import type { ClassFacingHostContext } from './class-facing-host'
 
+function classFeatureGrantContext(host: ClassFacingHostContext) {
+  return {
+    equipmentReferences: host.equipmentReferences,
+    resolveSkillName: host.resolveSkillName,
+    spellCatalog: createSpellCatalogContext({
+      status: host.spellCatalogStatus ?? (host.spellsById ? 'ready' : 'error'),
+      spellsById: host.spellsById,
+    }),
+  }
+}
+
 export function resolveClassFeatureDraftFacing(
   row: FeatureRowForm & { kind: ClassFeatureKind },
   host: ClassFacingHostContext,
@@ -27,7 +43,7 @@ export function resolveClassFeatureDraftFacing(
     case 'custom':
       return resolveCustomClassFeatureFacing(
         row as unknown as FeatureRowForm & { kind: 'custom' },
-        host.spellsById,
+        classFeatureGrantContext(host),
       )
     case 'asi':
       return resolveAsiClassFeatureFacing(row as never)
@@ -47,7 +63,7 @@ export function resolveClassFeaturePersistedFacing(
 ): FacingResolution {
   switch (feature.kind) {
     case 'custom':
-      return resolvePersistedCustomClassFeatureFacing(feature, host.spellsById)
+      return resolvePersistedCustomClassFeatureFacing(feature, classFeatureGrantContext(host))
     case 'asi':
       return resolvePersistedAsiClassFeatureFacing(feature)
     case 'spellcasting':

@@ -125,6 +125,34 @@ describe('structured preview guidance', () => {
     expect(screen.queryByText(internalMessage)).not.toBeInTheDocument()
   })
 
+  it('renders invalid trait guidance alongside usable authored notes', () => {
+    render(
+      <StructuredFacingHostPanel
+        facing={{
+          domain: 'trait',
+          source: 'draft',
+          hostId: 'monster-traits',
+          row: {
+            id: 'missing',
+            kind: 'template',
+            templateId: 'removed-template',
+            details: '<p>Keep this detail.</p>',
+          },
+          monster: {
+            name: 'Example',
+            lair: undefined,
+            forms: undefined,
+            movement: [{ mode: 'walk', feet: 30 }],
+          },
+        }}
+      />,
+    )
+    expect(screen.getByText('Keep this detail.')).toBeInTheDocument()
+    expect(
+      screen.getByText(facingReasonMessage({ code: 'unresolvable-record' })),
+    ).toBeInTheDocument()
+  })
+
   it('renders authored reaction notes and guidance after deleting its source action', () => {
     render(
       <StructuredFacingHostPanel
@@ -196,7 +224,8 @@ describe('structured preview guidance', () => {
       />,
     )
 
-    expect(screen.getByText(/spell reference unavailable/i)).toBeInTheDocument()
+    expect(screen.getByText(/^Spell reference unavailable$/i)).toBeInTheDocument()
+    expect(screen.getByText(/has Spell reference unavailable always prepared/i)).toBeInTheDocument()
     expect(screen.getByText(/Common.*Elvish/i)).toBeInTheDocument()
     expect(screen.getByText('Authored heritage notes.')).toBeInTheDocument()
   })

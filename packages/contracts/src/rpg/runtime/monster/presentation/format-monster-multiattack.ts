@@ -183,7 +183,6 @@ function formatReplacementPhrase(
 function formatUseSinglePhrase(
   step: Extract<MultiattackPublishedStep, { kind: 'use'; mode: 'single' }>,
   ctx: FormatContext,
-  subjectAlreadyPresent: boolean,
 ): string | undefined {
   const resolved = referencedActionName(step.actionId, ctx)
   if (!resolved.name) return undefined
@@ -199,17 +198,14 @@ function formatUseSinglePhrase(
     const spellAction = resolved.action as Extract<MonsterAction, { kind: 'spell' }>
     const spellName = spellEntryLabel(spellAction, step.spellId, ctx)
     if (!spellName) return undefined
-    const prefix = subjectAlreadyPresent ? '' : `${capitalizeSubject(ctx.monsterName)} `
-    return `${prefix}${verb} ${resolved.name} to cast ${spellName}${twice}${available}`.trim()
+    return `${verb} ${resolved.name} to cast ${spellName}${twice}${available}`
   }
-  const prefix = subjectAlreadyPresent ? '' : `${capitalizeSubject(ctx.monsterName)} `
-  return `${prefix}${verb} ${resolved.name}${twice}${available}`.trim()
+  return `${verb} ${resolved.name}${twice}${available}`
 }
 
 function formatUseChoicePhrase(
   step: Extract<MultiattackPublishedStep, { kind: 'use'; mode: 'choice' }>,
   ctx: FormatContext,
-  subjectAlreadyPresent: boolean,
 ): string | undefined {
   const names = step.choices.map((choice) => {
     const resolved = referencedActionName(choice.actionId, ctx)
@@ -227,8 +223,7 @@ function formatUseChoicePhrase(
   const available = multiattackIfAvailableSuffix(step.choices, (actionId) =>
     resolvePeerAction(actionId, ctx),
   )
-  const prefix = subjectAlreadyPresent ? '' : `${capitalizeSubject(ctx.monsterName)} `
-  return `${prefix}uses ${list}${available}`.trim()
+  return `uses ${list}${available}`
 }
 
 function attackGroupFragment(
@@ -281,20 +276,12 @@ function formatPrimarySequence(
     if (!isMultiattackUseClause(step)) return undefined
     hasNonAttack = true
     if (step.mode === 'choice') {
-      const phrase = formatUseChoicePhrase(
-        step,
-        ctx,
-        mixedParts.length > 0 || attackFragments.length > 0,
-      )
+      const phrase = formatUseChoicePhrase(step, ctx)
       if (!phrase) return undefined
       mixedParts.push(phrase)
       continue
     }
-    const phrase = formatUseSinglePhrase(
-      step,
-      ctx,
-      mixedParts.length > 0 || attackFragments.length > 0,
-    )
+    const phrase = formatUseSinglePhrase(step, ctx)
     if (!phrase) return undefined
     mixedParts.push(phrase)
   }
@@ -318,7 +305,6 @@ function formatPrimarySequence(
   return `${subject} ${joinNaturalList(body, { conjunction: 'and' })}.`
 }
 
-// fallow-ignore-next-line complexity
 function formatAlternativeSequence(
   alternative: MultiattackAlternative,
   ctx: FormatContext,
@@ -326,48 +312,28 @@ function formatAlternativeSequence(
   const steps = alternative.steps
   if (steps.length === 0) return undefined
 
-  const first = steps[0]!
-  if (isMultiattackAttackGroup(first)) {
-    const fragment = attackGroupFragment(first, ctx)
-    if (!fragment) return undefined
-    const remaining = steps.slice(1)
-    let clause = `, or it makes ${fragment}`
-    for (const step of remaining) {
-      if (isMultiattackAttackGroup(step)) {
-        const part = attackGroupFragment(step, ctx)
-        if (!part) return undefined
-        clause += ` and ${part}`
-      } else if (isMultiattackUseClause(step) && step.mode === 'single') {
-        const phrase = formatUseSinglePhrase(step, ctx, true)
-        if (!phrase) return undefined
-        clause += ` and ${phrase}`
-      } else {
-        return undefined
-      }
+  const parts: string[] = []
+  let previousWasAttack = false
+  for (const step of steps) {
+    if (isMultiattackAttackGroup(step)) {
+      const fragment = attackGroupFragment(step, ctx)
+      if (!fragment) return undefined
+      parts.push(previousWasAttack ? fragment : `makes ${fragment}`)
+      previousWasAttack = true
+      continue
     }
-    if (alternative.afterUsingActionId) {
-      const prereq = referencedActionName(alternative.afterUsingActionId, ctx)
-      if (!prereq.name) return undefined
-      clause += ` if it used ${prereq.name} this turn`
-    }
-    return clause
+    if (!isMultiattackUseClause(step)) return undefined
+    const phrase =
+      step.mode === 'single' ? formatUseSinglePhrase(step, ctx) : formatUseChoicePhrase(step, ctx)
+    if (!phrase) return undefined
+    parts.push(phrase)
+    previousWasAttack = false
   }
 
-  if (isMultiattackUseClause(first) && first.mode === 'single') {
-    const resolved = referencedActionName(first.actionId, ctx)
-    if (!resolved.name) return undefined
-    const count = first.count ?? 1
-    const twice = count === 2 ? ' twice' : ''
-    let clause = `, or it uses ${resolved.name}${twice}`
-    if (alternative.afterUsingActionId) {
-      const prereq = referencedActionName(alternative.afterUsingActionId, ctx)
-      if (!prereq.name) return undefined
-      clause += ` if it used ${prereq.name} this turn`
-    }
-    return clause
-  }
-
-  return undefined
+  const clause = `, or it ${parts.join(' and ')}`
+  if (!alternative.afterUsingActionId) return clause
+  const prerequisite = referencedActionName(alternative.afterUsingActionId, ctx)
+  return prerequisite.name ? `${clause} if it used ${prerequisite.name} this turn` : undefined
 }
 
 export type FormatMonsterMultiattackInput = FormatContext & {

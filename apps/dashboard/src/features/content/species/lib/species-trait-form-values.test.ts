@@ -107,8 +107,22 @@ describe('save trait form round-trip', () => {
     })
     expect(persisted.kind).toBe('save')
 
-    const saved = traitsFromFormValues([{ ...persisted, id: 'heat' }])
+    const row = { ...persisted, id: 'heat' }
+    const saved = traitsFromFormValues([row])
     expect(saved[0]).toMatchObject({ kind: 'save', name: 'Heat Pulse' })
+
+    const resolution = savingThrowResolutionSchema.parse(row.resolution)
+    const unlinkedId = resolutionEffectIdSchema.parse('unlinked')
+    const [effect] = resolution.effects ?? []
+    const edited = {
+      ...row,
+      resolution: {
+        ...resolution,
+        effects: [...(resolution.effects ?? []), { ...effect, id: unlinkedId }],
+        outcomes: [...(resolution.outcomes ?? [])].reverse(),
+      },
+    } as typeof row
+    expect(traitsFromFormValues([edited])).toEqual(saved)
 
     const publishCheck = createSpeciesInputSchema.safeParse({
       slug: 'test-folk',

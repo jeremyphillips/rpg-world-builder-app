@@ -142,6 +142,7 @@ export {
   type ResolutionTargetRequirement,
 } from './requirements/target-requirements'
 export {
+  inactiveSaveResolutionFields,
   normalizeSaveResolutionDraft,
   normalizeSavingThrowOutcomes,
 } from './envelope-save/normalize-save-resolution'
@@ -249,11 +250,4 @@ export type {
   ResolutionWarningCode,
 } from './selection/selection-types'
 export { resolutionValidationMessages } from './validation-messages'
-export {
-  assertEnvelopeSaveRowScopePrefix,
-  deriveEnvelopeSaveAuthoringBinding,
-  envelopeSaveAuthoringPaths,
-  qualifyEnvelopeSaveAuthoringRowPath,
-  type EnvelopeSaveAuthoringBinding,
-  type EnvelopeSaveAuthoringBindingPaths,
-} from './envelope-save/envelope-save-authoring-binding'
+export { resolveEnvelopeSaveCapability } from './envelope-save/resolve-envelope-save-capability'

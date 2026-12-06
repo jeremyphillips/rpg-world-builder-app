@@ -8,13 +8,13 @@ import {
   AREA_GEOMETRY_DISTANCE_FEET,
   AREA_GEOMETRY_SHAPE_ENTRIES,
   AREA_GEOMETRY_SHAPES,
-  envelopeSaveAuthoringPaths,
   getDistanceUnitAbbrev,
   getResolutionOutcomeResultLabel,
   getResolutionRepeatSaveFailureTierLabel,
   resolutionEffectIdSchema,
   savingThrowResolutionDraftSchema,
 } from '@rpg/contracts'
+import { envelopeSaveAuthoringPaths } from '../../../../../lib/forms/mechanics/save-authoring/envelope-save-authoring-binding'
 import { FormProvider, useFieldArray, useForm, type UseFormReturn } from 'react-hook-form'
 import { beforeAll, describe, expect, it } from 'vitest'
 

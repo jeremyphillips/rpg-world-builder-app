@@ -81,6 +81,7 @@ export type FacingResolution =
   | {
       status: 'invalid'
       reason: FacingReason
+      document?: FacingDocument
     }
   | {
       status: 'inapplicable'

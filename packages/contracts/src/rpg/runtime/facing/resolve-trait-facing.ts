@@ -1,5 +1,4 @@
 import { getSenseSentenceForm } from '../../vocab/sense'
-import { isSenseCreatureTraitTemplateId } from '../../content/creature/traits/sense-templates'
 import { contextualCountSchema } from '../../primitives/contextual-count'
 import {
   mergeCreatureTraitTemplateConfig,
@@ -7,7 +6,6 @@ import {
 } from '../../content/creature/traits/templates'
 import { monsterRichTextIsEmpty } from '../../content/monster/action/refinements/save-refinements'
 import { resolveTraitDisplayName } from '../../content/naming/resolve-trait-display-name'
-import { resolveGrantTraitDisplayName } from '../../content/lib/grants/resolve-grant-display-name'
 import { FacingDocument } from './facing-document'
 import type { FacingBlock, FacingResolution } from './facing-document'
 import type { HeadingNotation } from './heading-notation'
@@ -19,12 +17,13 @@ import type {
   TemplateContentTrait,
 } from '../../content/creature/traits/assignment/schema'
 import { savingThrowResolutionSchema } from '../../content/lib/resolution/envelope/schema'
-import { formatSaveContentTraitRulesText } from '../creature/stat-block-text/format-save-content-trait'
+import { formatSaveContentTraitRulesProse } from '../creature/stat-block-text/format-save-content-trait'
 import type { TraitRulesVoice } from '../../content/creature/traits/trait-rules-voice'
 import { traitHasForVoice, traitSubjectCap } from '../../content/creature/traits/trait-rules-voice'
 import type { TraitFacingHost } from './trait-facing-host'
 import { resolveGrantRulesProse } from '../creature/grants/resolve-grant-rules-prose'
-import type { StatBlockProseDocument } from '../prose/stat-block-prose'
+import { joinStatBlockProseParagraph, type StatBlockProseDocument } from '../prose/stat-block-prose'
+import type { FacingReason } from './facing-reason'
 
 function rulesVoiceFromHost(host: TraitFacingHost): TraitRulesVoice {
   if (host.host === 'species') return { agreement: 'player' }
@@ -60,31 +59,36 @@ function templateHeadingNotations(
 
 type TraitBody = {
   rulesProse?: string
-  grantProse?: StatBlockProseDocument
+  document?: StatBlockProseDocument
+  reason?: FacingReason
   supplementalHtml?: string
 }
 
 function resolveCustomTraitBody(trait: CustomContentTrait, host: TraitFacingHost): TraitBody {
-  return {
-    supplementalHtml: normalizeSupplemental(trait.description),
-    grantProse: resolveGrantRulesProse(
-      trait.grantGroups ?? [],
-      host.host === 'species' ? host.spellCatalog : undefined,
-    ),
-  }
+  const { prose, reason } = resolveGrantRulesProse(
+    trait.grantGroups ?? [],
+    host.host === 'species' ? host : undefined,
+  )
+  return { supplementalHtml: normalizeSupplemental(trait.description), document: prose, reason }
 }
 
 function resolveSaveTraitBody(trait: SaveContentTrait, host: TraitFacingHost): TraitBody {
   const parsed = savingThrowResolutionSchema.safeParse(trait.resolution)
-  const rulesProse = parsed.success
-    ? formatSaveContentTraitRulesText({
-        resolution: parsed.data,
-        context: host.host === 'monster' ? (host.saveDcContext ?? {}) : {},
-      })
-    : undefined
+  const supplementalHtml = normalizeSupplemental(trait.details)
+  if (!parsed.success) return { supplementalHtml, reason: { code: 'incomplete-trait' } }
+
+  const dc = host.host === 'monster' ? host.saveDcContext : undefined
   return {
-    rulesProse,
-    supplementalHtml: normalizeSupplemental(trait.details),
+    document: [
+      formatSaveContentTraitRulesProse({
+        resolution: parsed.data,
+        abilityScores: dc?.abilityScores ?? {},
+        proficiencyBonus: dc?.proficiencyBonus,
+        spellcastingAbilityScore: dc?.spellcastingAbilityScore,
+        profileIndex: dc?.profileIndex,
+      }),
+    ],
+    supplementalHtml,
   }
 }
 
@@ -95,37 +99,53 @@ function resolveGrantTraitBody(trait: GrantContentTrait, voice: TraitRulesVoice)
     const rulesProse = `${traitSubjectCap(voice)} ${traitHasForVoice(voice)} ${getSenseSentenceForm(grant.type)} with a range of ${grant.range} feet.`
     return { rulesProse, supplementalHtml: details }
   }
-  return {
-    supplementalHtml: details,
-    grantProse: resolveGrantRulesProse(
-      trait.grantGroups,
-      undefined,
-      voice.agreement === 'player' ? 'player' : 'character',
-    ),
-  }
+  const { prose, reason } = resolveGrantRulesProse(
+    trait.grantGroups,
+    undefined,
+    voice.agreement === 'player' ? 'player' : 'character',
+  )
+  return { supplementalHtml: details, document: prose, reason }
 }
 
-function resolveTemplateTraitBody(
+function resolveTemplateTraitFacing(
   trait: TemplateContentTrait,
   host: TraitFacingHost,
   voice: TraitRulesVoice,
-): { body: TraitBody; notations: readonly HeadingNotation[] } {
+): FacingResolution {
+  const identity = resolveTraitDisplayName(trait)
+  const supplementalHtml = normalizeSupplemental(trait.details)
   const effectiveConfig = mergeCreatureTraitTemplateConfig(trait.templateId, trait.config)
   const read = readCreatureTraitTemplateConfig(trait.templateId, effectiveConfig)
-  const notations = read ? templateHeadingNotations(trait, host, read) : []
+  const hasValidUses =
+    trait.templateId !== 'legendary-resistance' ||
+    contextualCountSchema.safeParse((trait.config as { uses?: unknown } | undefined)?.uses).success
 
-  if (!read || !read.template.hosts.includes(host.host)) {
-    return { body: {}, notations }
+  if (!read || !hasValidUses) {
+    const blocks = facingBlocksFromBody({ supplementalHtml })
+    return {
+      status: 'invalid',
+      reason: { code: 'unresolvable-record' },
+      ...(blocks.length ? { document: FacingDocument.create(identity, [], blocks) } : {}),
+    }
+  }
+
+  if (!read.template.hosts.includes(host.host)) {
+    const blocks = facingBlocksFromBody({ supplementalHtml })
+    return {
+      status: 'incomplete',
+      reason: { code: 'unsupported-kind' },
+      ...(blocks.length ? { document: FacingDocument.create(identity, [], blocks) } : {}),
+    }
   }
 
   const rulesProse = read.template.formatRules?.(read.config, voice)
-  const supplementalHtml = normalizeSupplemental(trait.details)
+  const blocks = facingBlocksFromBody({ rulesProse, supplementalHtml })
+  if (!blocks.length) return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
 
-  if (isSenseCreatureTraitTemplateId(trait.templateId)) {
-    return { body: { rulesProse, supplementalHtml }, notations }
+  return {
+    status: 'ready',
+    document: FacingDocument.create(identity, templateHeadingNotations(trait, host, read), blocks),
   }
-
-  return { body: { rulesProse, supplementalHtml }, notations }
 }
 
 function facingBlocksFromBody(body: TraitBody): FacingBlock[] {
@@ -137,7 +157,7 @@ function facingBlocksFromBody(body: TraitBody): FacingBlock[] {
       document: [[{ kind: 'text', value: prose }]],
     })
   }
-  if (body.grantProse?.length) blocks.push({ kind: 'rules', document: body.grantProse })
+  if (body.document?.length) blocks.push({ kind: 'rules', document: body.document })
   const html = body.supplementalHtml?.trim()
   if (html && !monsterRichTextIsEmpty(html)) {
     blocks.push({ kind: 'richText', html })
@@ -152,15 +172,22 @@ export function resolveTraitFacing(trait: ContentTrait, host: TraitFacingHost): 
   switch (trait.kind) {
     case 'custom': {
       const identity = resolveTraitDisplayName(trait)
-      const blocks = facingBlocksFromBody(resolveCustomTraitBody(trait, host))
-      if (blocks.length === 0) {
-        return { status: 'ready', document: FacingDocument.create(identity, [], []) }
-      }
-      return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
+      const body = resolveCustomTraitBody(trait, host)
+      const document = FacingDocument.create(identity, [], facingBlocksFromBody(body))
+      if (body.reason) return { status: 'unavailable', reason: body.reason, document }
+      return { status: 'ready', document }
     }
     case 'grant': {
-      const identity = resolveGrantTraitDisplayName(trait)
-      const blocks = facingBlocksFromBody(resolveGrantTraitBody(trait, voice))
+      const identity = resolveTraitDisplayName(trait)
+      const body = resolveGrantTraitBody(trait, voice)
+      const blocks = facingBlocksFromBody(body)
+      if (body.reason) {
+        return {
+          status: 'unavailable',
+          reason: body.reason,
+          document: FacingDocument.create(identity, [], blocks),
+        }
+      }
       if (blocks.length === 0) {
         return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
       }
@@ -170,38 +197,17 @@ export function resolveTraitFacing(trait: ContentTrait, host: TraitFacingHost): 
       const identity = resolveTraitDisplayName(trait)
       const body = resolveSaveTraitBody(trait, host)
       const blocks = facingBlocksFromBody(body)
-      if (!body.rulesProse?.trim() && !body.supplementalHtml?.trim()) {
-        return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
+      if (body.reason) {
+        return {
+          status: 'incomplete',
+          reason: body.reason,
+          ...(blocks.length ? { document: FacingDocument.create(identity, [], blocks) } : {}),
+        }
       }
       return { status: 'ready', document: FacingDocument.create(identity, [], blocks) }
     }
-    case 'template': {
-      const { body, notations } = resolveTemplateTraitBody(trait, host, voice)
-      const identity = resolveTraitDisplayName(trait)
-      const blocks = facingBlocksFromBody(body)
-
-      if (trait.templateId === 'legendary-resistance') {
-        const usesRaw = (trait.config as { uses?: unknown } | undefined)?.uses
-        const parsed = contextualCountSchema.safeParse(usesRaw)
-        if (!parsed.success) {
-          return { status: 'invalid', reason: { code: 'unresolvable-record' } }
-        }
-      }
-
-      if (!body.rulesProse?.trim() && !body.supplementalHtml?.trim()) {
-        if (
-          !readCreatureTraitTemplateConfig(
-            trait.templateId,
-            mergeCreatureTraitTemplateConfig(trait.templateId, trait.config),
-          )
-        ) {
-          return { status: 'invalid', reason: { code: 'unresolvable-record' } }
-        }
-        return { status: 'incomplete', reason: { code: 'incomplete-trait' } }
-      }
-
-      return { status: 'ready', document: FacingDocument.create(identity, notations, blocks) }
-    }
+    case 'template':
+      return resolveTemplateTraitFacing(trait, host, voice)
     default: {
       const unsupported: never = trait
       throw new Error('Unsupported content trait kind', { cause: unsupported })
@@ -215,11 +221,7 @@ export function renderTraitFacingBlocksHtml(blocks: readonly FacingBlock[]): str
   for (const block of blocks) {
     if (block.kind === 'rules') {
       for (const paragraph of block.document) {
-        const text = paragraph
-          .filter((segment) => segment.kind === 'text')
-          .map((segment) => (segment.kind === 'text' ? segment.value : ''))
-          .join('')
-          .trim()
+        const text = joinStatBlockProseParagraph(paragraph).trim()
         if (text) chunks.push(htmlParagraph(text))
       }
     } else if (block.kind === 'richText') {
