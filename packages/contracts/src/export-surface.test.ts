@@ -1,6 +1,13 @@
 import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
 
+import {
+  BLOCKED_DEEP_CONTENT_PATHS,
+  BLOCKED_DEEP_RUNTIME_PATHS,
+  EXPORT_SURFACE_MECHANICAL_BARREL_SYMBOLS,
+  PUBLIC_CONTENT_ALIASES,
+  PUBLIC_RUNTIME_ALIASES,
+} from './test/mechanics-boundary-inventory'
 import snapshot from './export-surface.snapshot.json'
 import * as contentExports from './rpg/content/index'
 import * as rootExports from './index'
@@ -54,45 +61,19 @@ describe('@rpg/contracts export surface', () => {
   })
 
   it('keeps mechanical construction private across package aliases', () => {
-    const blocked = [
-      'createMechanicalDefinition',
-      'getRegisteredPresetFamilyHandle',
-      'isFixedAreaSaveFamily',
-      'parsePublishConfigForRegistration',
-      'registerMechanicalDefinition',
-      'resolveActionDisplayName',
-      'resolveActionNameAuthority',
-      'registerSaveMechanicalDescriptor',
-      'envelopeSaveTargetingBinding',
-      'deriveEnvelopeSaveAuthoringBinding',
-      'envelopeSaveAuthoringPaths',
-      'qualifyEnvelopeSaveAuthoringRowPath',
-      'SaveTargetingBinding',
-    ]
     for (const barrel of [rootExports, contentExports, runtimeExports]) {
-      for (const symbol of blocked) expect(barrel).not.toHaveProperty(symbol)
+      for (const symbol of EXPORT_SURFACE_MECHANICAL_BARREL_SYMBOLS) {
+        expect(barrel).not.toHaveProperty(symbol)
+      }
     }
 
     const resolve = createRequire(import.meta.url).resolve
-    for (const prefix of ['@rpg/contracts/content', '@rpg/contracts/rpg/content']) {
-      expect(() =>
-        resolve(`${prefix}/lib/resolution/envelope-save/normalize-save-resolution`),
-      ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
-      expect(() =>
-        resolve(`${prefix}/lib/resolution/envelope-save/resolve-envelope-save-capability`),
-      ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
-      expect(() =>
-        resolve(`${prefix}/lib/resolution/envelope-save/save-mechanical-descriptor`),
-      ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
-      expect(() => resolve(`${prefix}/naming/resolve-action-display-name`)).toThrow(
-        expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
-      )
-      expect(() => resolve(`${prefix}/preset-family/define-family`)).toThrow(
-        expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
-      )
-      expect(() =>
-        resolve(`${prefix}/lib/resolution/envelope-save/save-targeting-binding`),
-      ).toThrow(expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }))
+    for (const prefix of PUBLIC_CONTENT_ALIASES) {
+      for (const blockedPath of BLOCKED_DEEP_CONTENT_PATHS) {
+        expect(() => resolve(`${prefix}/${blockedPath}`)).toThrow(
+          expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
+        )
+      }
     }
   })
 
@@ -115,16 +96,9 @@ describe('@rpg/contracts export surface', () => {
 
   it('rejects deep imports of runtime presentation implementations', () => {
     const resolve = createRequire(import.meta.url).resolve
-    const paths = [
-      'monster/presentation/resolve-action-stat-block-rules-facing',
-      'monster/action/resolve-monster-action-identity',
-      'monster/action/resolve-action-display-name',
-      'facing/resolve-trait-facing',
-      'creature/grants/resolve-grant-rules-prose',
-    ] as const
-    for (const prefix of ['@rpg/contracts/runtime', '@rpg/contracts/rpg/runtime']) {
-      for (const path of paths) {
-        expect(() => resolve(`${prefix}/${path}`)).toThrow(
+    for (const prefix of PUBLIC_RUNTIME_ALIASES) {
+      for (const blockedPath of BLOCKED_DEEP_RUNTIME_PATHS) {
+        expect(() => resolve(`${prefix}/${blockedPath}`)).toThrow(
           expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
         )
       }

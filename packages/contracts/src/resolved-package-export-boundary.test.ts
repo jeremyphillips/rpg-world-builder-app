@@ -1,76 +1,42 @@
-import { createRequire } from 'node:module'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-
 import { describe, expect, it } from 'vitest'
 
 import * as contentExports from './rpg/content/index'
 import * as rootExports from './index'
 import * as runtimeExports from './rpg/runtime/index'
-
-const contractsPackageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const catalogPackageRoot = path.resolve(contractsPackageRoot, '../catalog')
-const apiPackageRoot = path.resolve(contractsPackageRoot, '../../apps/api')
-
-const resolveFromContracts = createRequire(path.join(contractsPackageRoot, 'package.json')).resolve
-const resolveFromCatalog = createRequire(path.join(catalogPackageRoot, 'package.json')).resolve
-const resolveFromApi = createRequire(path.join(apiPackageRoot, 'package.json')).resolve
-
-type PackageResolver = (specifier: string) => string
-
-function expectDeepPathsNotExported(
-  resolvePackage: PackageResolver,
-  prefixes: readonly string[],
-  paths: readonly string[],
-) {
-  for (const prefix of prefixes) {
-    for (const pathSegment of paths) {
-      expect(() => resolvePackage(`${prefix}/${pathSegment}`)).toThrow(
-        expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
-      )
-    }
-  }
-}
-
-const PUBLIC_CONTENT_ALIASES = ['@rpg/contracts/content', '@rpg/contracts/rpg/content'] as const
-const PUBLIC_RUNTIME_ALIASES = ['@rpg/contracts/runtime', '@rpg/contracts/rpg/runtime'] as const
-const PUBLIC_ROOT_ALIASES = ['@rpg/contracts'] as const
-
-const RETIRED_BARREL_WRITERS = [
-  'registerFixedAreaSaveFamily',
-  'registerMechanicalDefinition',
-  'registerSaveMechanicalDescriptor',
-  'registerSaveMechanicalDescriptors',
-  'createMechanicalDefinition',
-  'getRegisteredPresetFamilyHandle',
-  'parsePublishConfigForRegistration',
-  'envelopeSaveTargetingBinding',
-  'deriveEnvelopeSaveAuthoringBinding',
-] as const
-
-const BLOCKED_DEEP_CONTENT_PATHS = [
-  'lib/resolution/envelope-save/normalize-save-resolution',
-  'lib/resolution/envelope-save/resolve-envelope-save-capability',
-  'lib/resolution/envelope-save/save-mechanical-descriptor',
-  'lib/resolution/envelope-save/save-targeting-binding',
-  'naming/resolve-action-display-name',
-  'preset-family/define-family',
-  'preset-family/mechanical-definition-registry',
-] as const
-
-const BLOCKED_DEEP_RUNTIME_PATHS = [
-  'monster/presentation/resolve-action-stat-block-rules-facing',
-  'monster/action/resolve-monster-action-identity',
-  'monster/action/resolve-action-display-name',
-  'facing/resolve-trait-facing',
-  'creature/grants/resolve-grant-rules-prose',
-  'character-builder/resolvers/grants/collect-sourced-grants',
-] as const
+import { auditProductionContractsImports } from './test/mechanics-consumer-import-audit.lib'
+import {
+  BLOCKED_DEEP_CONTENT_PATHS,
+  BLOCKED_DEEP_RUNTIME_PATHS,
+  GRANT_COLLECTOR_PREFIXES,
+  PUBLIC_CONTENT_ALIASES,
+  PUBLIC_ROOT_ALIASES,
+  PUBLIC_RUNTIME_ALIASES,
+  RETIRED_BARREL_WRITERS,
+  RETIRED_GRANT_COLLECTOR_PATHS,
+  contractsPackageRoot,
+  createContractsConsumerResolver,
+  expectDeepPathsNotExported,
+  expectDynamicImportNotExported,
+} from './test/mechanics-package-export-boundary.lib'
 
 const ROOT_CONTENT_SHARED_SYMBOLS = ['grantGroupSchema', 'listRegisteredDefinitions'] as const
+
 const CONTENT_ONLY_SYMBOLS = [
   'monsterSaveTargetingBinding',
   'deathBurstResolutionTargetingBinding',
+] as const
+
+const resolveFromContracts = createContractsConsumerResolver('contracts')
+const resolveFromCatalog = createContractsConsumerResolver('catalog')
+const resolveFromApi = createContractsConsumerResolver('api')
+const resolveFromUi = createContractsConsumerResolver('ui')
+const resolveFromDashboard = createContractsConsumerResolver('dashboard')
+
+const consumerResolvers = [
+  ['@rpg/catalog', resolveFromCatalog],
+  ['@rpg/api', resolveFromApi],
+  ['@rpg/ui', resolveFromUi],
+  ['@rpg/dashboard', resolveFromDashboard],
 ] as const
 
 describe('resolved package export boundary', () => {
@@ -98,20 +64,14 @@ describe('resolved package export boundary', () => {
     )
   })
 
-  it.each([
-    ['@rpg/catalog', resolveFromCatalog],
-    ['@rpg/api', resolveFromApi],
-  ] as const)(
+  it.each(consumerResolvers)(
     'rejects deep private content imports when resolved from %s consumers',
     (_consumer, resolvePackage) => {
       expectDeepPathsNotExported(resolvePackage, PUBLIC_CONTENT_ALIASES, BLOCKED_DEEP_CONTENT_PATHS)
     },
   )
 
-  it.each([
-    ['@rpg/catalog', resolveFromCatalog],
-    ['@rpg/api', resolveFromApi],
-  ] as const)(
+  it.each(consumerResolvers)(
     'rejects deep private runtime imports when resolved from %s consumers',
     (_consumer, resolvePackage) => {
       expectDeepPathsNotExported(resolvePackage, PUBLIC_RUNTIME_ALIASES, BLOCKED_DEEP_RUNTIME_PATHS)
@@ -165,39 +125,57 @@ describe('resolved package export boundary', () => {
     }
   })
 
-  const RETIRED_GRANT_COLLECTOR_PATHS = [
-    'character-builder/resolvers/grants/collect-sourced-grants',
-    'rpg/runtime/character-builder/assembly/collect-sourced-grants',
-  ] as const
-
-  const GRANT_COLLECTOR_PREFIXES = [...PUBLIC_RUNTIME_ALIASES, ...PUBLIC_ROOT_ALIASES] as const
-
   it('does not expose retired grant collectors on public barrels or export paths', () => {
     for (const barrel of [rootExports, contentExports, runtimeExports]) {
       expect(barrel).not.toHaveProperty('collectSourcedGrants')
     }
-    for (const pathSegment of RETIRED_GRANT_COLLECTOR_PATHS) {
-      for (const prefix of GRANT_COLLECTOR_PREFIXES) {
-        expect(() => resolveFromContracts(`${prefix}/${pathSegment}`)).toThrow(
-          expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
-        )
-      }
+    expectDeepPathsNotExported(
+      resolveFromContracts,
+      GRANT_COLLECTOR_PREFIXES,
+      RETIRED_GRANT_COLLECTOR_PATHS,
+    )
+  })
+
+  it.each(consumerResolvers)(
+    'rejects retired grant collector deep imports when resolved from %s consumers',
+    (_consumer, resolvePackage) => {
+      expectDeepPathsNotExported(
+        resolvePackage,
+        GRANT_COLLECTOR_PREFIXES,
+        RETIRED_GRANT_COLLECTOR_PATHS,
+      )
+    },
+  )
+
+  it('rejects dynamic import() of deep private mechanics paths', async () => {
+    const dynamicSpecifiers = [
+      `${PUBLIC_CONTENT_ALIASES[0]}/${BLOCKED_DEEP_CONTENT_PATHS[0]}`,
+      `${PUBLIC_CONTENT_ALIASES[1]}/preset-family/define-family`,
+      `${PUBLIC_RUNTIME_ALIASES[0]}/${BLOCKED_DEEP_RUNTIME_PATHS[0]}`,
+      `${PUBLIC_RUNTIME_ALIASES[1]}/creature/grants/resolve-grant-rules-prose`,
+    ]
+
+    for (const specifier of dynamicSpecifiers) {
+      await expectDynamicImportNotExported(specifier)
     }
   })
 
-  it.each([
-    ['@rpg/catalog', resolveFromCatalog],
-    ['@rpg/api', resolveFromApi],
-  ] as const)(
-    'rejects retired grant collector deep imports when resolved from %s consumers',
-    (_consumer, resolvePackage) => {
-      for (const pathSegment of RETIRED_GRANT_COLLECTOR_PATHS) {
-        for (const prefix of GRANT_COLLECTOR_PREFIXES) {
-          expect(() => resolvePackage(`${prefix}/${pathSegment}`)).toThrow(
-            expect.objectContaining({ code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }),
-          )
-        }
+  it('keeps contracts modules free of packagedeep @rpg/contracts self-bypass imports', () => {
+    expect(auditProductionContractsImports(contractsPackageRoot, 'src')).toEqual([])
+  })
+
+  it('does not relay retired writers through public namespace imports', async () => {
+    const relayTargets = [
+      await import('@rpg/contracts'),
+      await import('@rpg/contracts/content'),
+      await import('@rpg/contracts/runtime'),
+    ]
+
+    for (const namespace of relayTargets) {
+      for (const symbol of RETIRED_BARREL_WRITERS) {
+        expect(namespace).not.toHaveProperty(symbol)
       }
-    },
-  )
+      expect(namespace).not.toHaveProperty('collectSourcedGrants')
+    }
+  })
 })
