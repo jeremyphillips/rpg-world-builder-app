@@ -15,8 +15,6 @@ import type {
 } from './templates'
 import { traitHasForVoice, traitSubjectCap, type TraitRulesVoice } from './trait-rules-voice'
 
-export type CreatureTraitTemplateSourcePolicy = 'collapse-first' | 'emit-each'
-
 /** Shared host eligibility for every species sense trait template. */
 export const SPECIES_ONLY_SENSE_TEMPLATE_HOSTS = [
   'species',
@@ -39,7 +37,7 @@ function senseTemplateEntry(senseId: SenseId): CreatureTraitTemplate & { senseId
     description: '',
     rulesetIds: [DEFAULT_SYSTEM_RULESET_ID],
     hosts: SPECIES_ONLY_SENSE_TEMPLATE_HOSTS,
-    sourcePolicy: 'emit-each',
+    occurrence: 'one',
     senseId,
     configSchema: senseTemplateConfigSchema,
     formatRules: (config, voice: TraitRulesVoice) => {

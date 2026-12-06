@@ -1,9 +1,7 @@
 import type { LanguageSeedOption } from '../../../vocab/language'
-import { classFeaturesUnlockedAtLevel } from '../../../content/classes/features/class-feature-availability'
 import type { CharacterClass } from '../../../content/classes/class'
-import { getUnlockedGrantsAtLevel } from '../../../content/lib/grants'
-import { resolveClassFeatureGrantGroups } from '../../../content/classes/features/resolve-class-feature-grant-groups'
 import { resolveLanguageIdsFromGrantSet } from '../../creature/grants/languages'
+import { collectActiveCharacterGrants } from '../resolvers/grants/collect-active-character-grants'
 import {
   assembleLanguageProficiencyIds,
   LANGUAGE_GRANTS_SOURCE_ID,
@@ -67,32 +65,21 @@ function selectedLanguageIds(
   return ids
 }
 
-function classFeatureLanguageSource(
-  classId: string,
-  featureId: string,
-): CharacterSelectionSource[] {
-  return [{ kind: 'classFeature', sourceId: classId, grantId: featureId }]
-}
-
-function classFeatureLanguageProficiencies(
-  characterClass: CharacterClass,
-  characterLevel: number,
+function sourcedGrantLanguageProficiencies(
+  draft: CharacterBuilderDraft,
+  catalogIndex: CharacterBuildCatalogIndex,
+  characterClass?: CharacterClass,
 ): CharacterProficiencies['languages'] {
   const entries: CharacterProficiencies['languages'] = []
+  const cohort = collectActiveCharacterGrants({ draft, catalogIndex, characterClass })
 
-  for (const feature of classFeaturesUnlockedAtLevel(characterClass.features, characterLevel)) {
-    const groups = resolveClassFeatureGrantGroups(feature)
-    const grants = getUnlockedGrantsAtLevel(groups, characterLevel, feature.level)
-
-    for (const grant of grants) {
-      if (grant.kind !== 'languages') continue
-
-      for (const language of grant.languageIds) {
-        entries.push({
-          language,
-          sources: classFeatureLanguageSource(characterClass.id, feature.id),
-        })
-      }
+  for (const occurrence of cohort) {
+    if (occurrence.grant.kind !== 'languages') continue
+    for (const language of occurrence.grant.languageIds) {
+      entries.push({
+        language,
+        sources: occurrence.sources,
+      })
     }
   }
 
@@ -134,9 +121,10 @@ export function assembleLanguageProficiencyEntries(
     return rows
   })
 
-  const classFeatureEntries = characterClass
-    ? classFeatureLanguageProficiencies(characterClass, draft.class.level)
-    : []
+  const sourcedGrantEntries =
+    catalogIndex !== undefined
+      ? sourcedGrantLanguageProficiencies(draft, catalogIndex, characterClass)
+      : []
 
   const levelZeroEntries: CharacterProficiencies['languages'] = []
   if (buildContext && isBuilderLevelZeroClassless(draft, buildContext)) {
@@ -165,5 +153,5 @@ export function assembleLanguageProficiencyEntries(
     }
   }
 
-  return mergeLanguageProficiencyEntries([...entries, ...classFeatureEntries, ...levelZeroEntries])
+  return mergeLanguageProficiencyEntries([...entries, ...sourcedGrantEntries, ...levelZeroEntries])
 }

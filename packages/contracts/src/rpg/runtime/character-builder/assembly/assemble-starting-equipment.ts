@@ -14,6 +14,8 @@ import {
 import type { CharacterSelectionSource } from '../../character/sheet/selection-sources'
 import type { CharacterBuildCatalogIndex } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
+import type { ChoiceSet } from '../choice-set'
+import type { CharacterClass } from '../../../content/classes/class'
 import { deriveEquipmentBudgetSummary } from '../equipment/starting/equipment-budget'
 import { deriveEquipmentBudgetSummaryFromFunding } from '../equipment/starting/resolve-starting-equipment-funding'
 import type { ResolvedStartingEquipmentFunding } from '../equipment/starting/resolve-starting-equipment-funding'
@@ -112,7 +114,10 @@ function resolveAssemblyRulesetId(
 function assembleFromDraftEquipment(
   draft: CharacterBuilderDraft,
   catalogIndex: CharacterBuildCatalogIndex,
-  options?: AssembleStartingEquipmentOptions,
+  options?: AssembleStartingEquipmentOptions & {
+    characterClass?: CharacterClass
+    choiceSets?: readonly ChoiceSet[]
+  },
 ): { equipment: CharacterEquipment; wealth: CharacterWealth } {
   const purchases = draft.equipment!.purchases ?? []
   const budget = options?.funding
@@ -132,6 +137,8 @@ function assembleFromDraftEquipment(
       startingWealth: options?.startingWealth,
       rulesetId,
       magicItemRequirement: options?.magicItemRequirement,
+      characterClass: options?.characterClass,
+      choiceSets: options?.choiceSets,
     }),
     wealth: budget?.remaining ?? characterWealthFromGrant(undefined),
   }
@@ -176,6 +183,8 @@ export type AssembleStartingEquipmentOptions = {
   rulesetId?: SystemRulesetId
   /** Kind policy for magic-item allowances. Omitted paths keep exact provenance lookup. */
   magicItemRequirement?: MagicItemAllowanceRequirement
+  characterClass?: CharacterClass
+  choiceSets?: readonly ChoiceSet[]
 }
 
 /** Assembles finalized equipment and wealth from draft equipment decisions. */

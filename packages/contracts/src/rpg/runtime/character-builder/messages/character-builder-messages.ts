@@ -122,6 +122,10 @@ export const characterBuilderValidationMessages = {
     'validation.characterBuilder.proficiencyNoLongerAvailable',
     ({ proficiencyLabel }) => `${proficiencyLabel} is no longer available.`,
   ),
+  choiceSelectionNoLongerApplies: defineMessage(
+    'validation.characterBuilder.choiceSelectionNoLongerApplies',
+    () => 'A previous choice no longer applies and must be cleared.',
+  ),
   levelBelowAllowedMinimum: defineMessage(
     'validation.characterBuilder.levelBelowAllowedMinimum',
     () => 'Character level is below the allowed minimum.',

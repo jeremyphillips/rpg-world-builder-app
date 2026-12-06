@@ -10,7 +10,7 @@ import type {
 } from '../../character/sheet/proficiencies'
 import type { CharacterBuildCatalogIndex } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import { collectSourcedGrants } from './collect-sourced-grants'
+import { collectActiveCharacterGrants } from '../resolvers/grants/collect-active-character-grants'
 
 // ---------------------------------------------------------------------------
 // Fixed grant proficiency assembly — converts unlocked content grants into
@@ -106,10 +106,12 @@ export function assembleGrantSkillProficiencyEntries(
   catalogIndex: CharacterBuildCatalogIndex,
   characterClass?: CharacterClass,
 ): CharacterSkillProficiencyEntry[] {
-  return collectSourcedGrants(draft, catalogIndex, characterClass).flatMap(({ grant, sources }) => {
-    if (grant.kind !== 'skillProficiency') return []
-    return fixedSkillEntriesFromGrant(grant, sources)
-  })
+  return collectActiveCharacterGrants({ draft, catalogIndex, characterClass }).flatMap(
+    ({ grant, sources }) => {
+      if (grant.kind !== 'skillProficiency') return []
+      return fixedSkillEntriesFromGrant(grant, sources)
+    },
+  )
 }
 
 export function assembleGrantToolProficiencyEntries(
@@ -117,10 +119,12 @@ export function assembleGrantToolProficiencyEntries(
   catalogIndex: CharacterBuildCatalogIndex,
   characterClass?: CharacterClass,
 ): CharacterToolProficiencyEntry[] {
-  return collectSourcedGrants(draft, catalogIndex, characterClass).flatMap(({ grant, sources }) => {
-    if (grant.kind !== 'toolProficiency') return []
-    return fixedToolEntriesFromGrant(grant, sources)
-  })
+  return collectActiveCharacterGrants({ draft, catalogIndex, characterClass }).flatMap(
+    ({ grant, sources }) => {
+      if (grant.kind !== 'toolProficiency') return []
+      return fixedToolEntriesFromGrant(grant, sources)
+    },
+  )
 }
 
 export function assembleGrantWeaponProficiencyEntries(
@@ -128,10 +132,12 @@ export function assembleGrantWeaponProficiencyEntries(
   catalogIndex: CharacterBuildCatalogIndex,
   characterClass?: CharacterClass,
 ): CharacterWeaponProficiencyEntry[] {
-  return collectSourcedGrants(draft, catalogIndex, characterClass).flatMap(({ grant, sources }) => {
-    if (grant.kind !== 'weaponProficiency') return []
-    return fixedWeaponEntriesFromGrant(grant, sources)
-  })
+  return collectActiveCharacterGrants({ draft, catalogIndex, characterClass }).flatMap(
+    ({ grant, sources }) => {
+      if (grant.kind !== 'weaponProficiency') return []
+      return fixedWeaponEntriesFromGrant(grant, sources)
+    },
+  )
 }
 
 export function assembleGrantArmorProficiencyEntries(
@@ -142,8 +148,10 @@ export function assembleGrantArmorProficiencyEntries(
   const rulesetId =
     characterClass?.rulesetId ?? rulesetIdFromContentId(draft.species.speciesId ?? '')
 
-  return collectSourcedGrants(draft, catalogIndex, characterClass).flatMap(({ grant, sources }) => {
-    if (grant.kind !== 'armorTraining') return []
-    return fixedArmorEntriesFromGrant(grant, sources, catalogIndex, rulesetId)
-  })
+  return collectActiveCharacterGrants({ draft, catalogIndex, characterClass }).flatMap(
+    ({ grant, sources }) => {
+      if (grant.kind !== 'armorTraining') return []
+      return fixedArmorEntriesFromGrant(grant, sources, catalogIndex, rulesetId)
+    },
+  )
 }

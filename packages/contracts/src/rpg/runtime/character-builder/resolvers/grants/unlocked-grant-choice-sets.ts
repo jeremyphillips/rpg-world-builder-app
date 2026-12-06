@@ -1,5 +1,7 @@
 import type { ContentGrant, GrantGroupSource, GrantUnlock } from '../../../../content/lib/grants'
 import { resolveMechanicalGrantsFromContent } from '../../../creature/grants/mechanical-grants'
+
+// Single-row hydration for form/preview paths outside the active builder cohort.
 import type { ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import { contentGrantToChoiceSets, type GrantChoiceSetContext } from './grant-choice-sets'

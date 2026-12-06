@@ -247,6 +247,28 @@ export function validateSpellChoiceSets(
   return issues
 }
 
+/** finalSubmit-only — stored selections for choice sets that no longer resolve. */
+export function validateOrphanChoiceSelections(
+  draft: CharacterBuilderDraft,
+  choiceSets: readonly ChoiceSet[],
+): CharacterBuildValidationIssue[] {
+  const knownChoiceSetIds = new Set(choiceSets.map((choiceSet) => choiceSet.id))
+  const issues: CharacterBuildValidationIssue[] = []
+
+  for (const [choiceSetId, selections] of Object.entries(draft.choiceSelections)) {
+    if (knownChoiceSetIds.has(choiceSetId) || selections.length === 0) continue
+    issues.push(
+      validationIssue(
+        'choice_selection_stale',
+        characterBuilderValidationMessages.choiceSelectionNoLongerApplies(),
+        { path: `choiceSelections.${choiceSetId}` },
+      ),
+    )
+  }
+
+  return issues
+}
+
 export function validateChoiceSetsForStep(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,

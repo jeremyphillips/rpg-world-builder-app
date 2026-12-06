@@ -40,6 +40,10 @@ describe('grant coverage inventory (srd-cc-5.2.1)', () => {
     })
   })
 
+  it('reports unavailable catalog references without eligible-option inference', () => {
+    expect(typeof inventory.unavailableCatalogReferences).toBe('number')
+  })
+
   it('documents class skill choose counts', () => {
     expect(inventory.classSkillChoose).toEqual({
       barbarian: 2,

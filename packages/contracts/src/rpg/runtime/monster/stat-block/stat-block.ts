@@ -291,7 +291,21 @@ export function deriveMonsterStatBlock({
     senses: resolveCreatureSenses({
       authored: monster.senses,
       grants: resolveCreatureTraitGrants(
-        monster.traits.flatMap((trait) => ('kind' in trait ? [{ trait, source: trait.id }] : [])),
+        monster.traits.flatMap((trait) =>
+          'kind' in trait
+            ? [
+                {
+                  trait,
+                  source: trait.id,
+                  occurrenceContext: {
+                    host: 'monsterTrait' as const,
+                    ownerId: monster.name,
+                    assignmentId: trait.id,
+                  },
+                },
+              ]
+            : [],
+        ),
       ).map((resolved) => resolved.grant),
     }),
   }

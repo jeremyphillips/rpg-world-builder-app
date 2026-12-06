@@ -9,10 +9,7 @@ import {
   type CreatureSaveOutcomeOverride,
 } from './effects'
 import type { Sense } from '../../../vocab/sense'
-import {
-  SENSE_CREATURE_TRAIT_TEMPLATE_ENTRIES,
-  type CreatureTraitTemplateSourcePolicy,
-} from './sense-templates'
+import { SENSE_CREATURE_TRAIT_TEMPLATE_ENTRIES } from './sense-templates'
 import { LEGENDARY_RESISTANCE_LABEL } from './legendary-resistance.constants'
 import { legendaryResistanceLimitedUse } from './legendary-resistance-limited-use'
 import {
@@ -57,7 +54,6 @@ export type CreatureTraitTemplate = {
   rulesetIds: readonly string[]
   hosts: readonly CreatureTraitTemplateHost[]
   occurrence?: 'one'
-  sourcePolicy?: CreatureTraitTemplateSourcePolicy
   senseId?: string
   configSchema: z.ZodTypeAny
   formatRules: (config: unknown, voice: TraitRulesVoice) => string

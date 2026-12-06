@@ -1,16 +1,15 @@
-import { isBodyRowAvailable } from '../../../content/lib/campaign-access/body-row-availability'
 import type { ContentGrant, GrantGroups } from '../../../content/lib/grants'
-import { resolveGrantGroupsFromContent } from '../../../content/lib/grants'
 import {
-  getCreatureTraitTemplate,
-  readCreatureTraitTemplateConfig,
-  type CreatureTraitGrantBody,
-} from '../../../content/creature/traits/templates'
+  expandGrantOccurrences,
+  grantOccurrencesToLegacyRows,
+  type GrantOccurrenceHost,
+  type GrantOccurrenceKey,
+  type GrantExpansionAssignment,
+} from './occurrences'
 
 // ---------------------------------------------------------------------------
-// Expands species and monster trait rows into grants. Template mechanics come
-// from the registry. The same template id collapses to one grant with every
-// contributing source kept.
+// Expands species and monster trait rows into grant occurrences. Template
+// mechanics come from the registry. Each assignment yields distinct keys.
 // ---------------------------------------------------------------------------
 
 /**
@@ -32,6 +31,12 @@ export type CreatureTraitAssignment<TSource> = {
   source: TSource
   /** Level used when a grant group has no unlock. Species traits use 1. */
   parentLevel?: number
+  occurrenceContext?: {
+    host: GrantOccurrenceHost
+    ownerId: string
+    assignmentId?: string
+    unlockAxis?: 'character' | 'owning-class'
+  }
 }
 
 export type ResolvedCreatureTraitGrant<TSource> = {
@@ -39,96 +44,41 @@ export type ResolvedCreatureTraitGrant<TSource> = {
   sources: TSource[]
   unlockLevel: number
   templateId?: string
+  occurrenceKey: GrantOccurrenceKey
 }
 
-function templateEffectId(templateId: string, index: number): string {
-  return index === 0 ? `${templateId}-effect` : `${templateId}-effect-${index + 1}`
-}
-
-function grantFromTemplateBody(
-  templateId: string,
-  index: number,
-  body: CreatureTraitGrantBody,
-): ContentGrant {
-  return { id: templateEffectId(templateId, index), ...body }
-}
-
-type PendingGrant<TSource> = {
-  grant: ContentGrant
-  sources: TSource[]
-  unlockLevel: number
-  templateKey?: string
-  templateId?: string
-}
-
-function grantsFromTrait<TSource>(
-  assignment: CreatureTraitAssignment<TSource>,
-): PendingGrant<TSource>[] {
-  const parentLevel = assignment.parentLevel ?? 1
-  const { trait, source } = assignment
-
-  if (trait.kind === 'template') {
-    const templateId = trait.templateId
-    if (!templateId) return []
-    const read = readCreatureTraitTemplateConfig(templateId, trait.config)
-    if (!read) return []
-    const registry = getCreatureTraitTemplate(templateId)
-    const sourcePolicy = registry?.sourcePolicy ?? 'collapse-first'
-    return read.template.resolveGrants(read.config).map((body, index) => ({
-      grant: grantFromTemplateBody(templateId, index, body),
-      sources: [source],
-      unlockLevel: parentLevel,
-      templateId,
-      templateKey:
-        sourcePolicy === 'emit-each'
-          ? `${templateId}:${index}:${assignment.trait.id}`
-          : `${templateId}:${index}`,
-    }))
+function assignmentOwnerId<TSource>(source: TSource): string {
+  if (typeof source === 'string') return source
+  if (source && typeof source === 'object' && 'id' in source) {
+    const id = (source as { id?: unknown }).id
+    if (typeof id === 'string') return id
   }
+  return 'unknown'
+}
 
-  return resolveGrantGroupsFromContent(trait).flatMap((group) => {
-    const unlockLevel = group.unlock?.level ?? parentLevel
-    return group.grants.map((grant) => ({
-      grant,
-      sources: [source],
-      unlockLevel,
-    }))
-  })
+function toExpansionAssignment<TSource>(
+  assignment: CreatureTraitAssignment<TSource>,
+): GrantExpansionAssignment<TSource> {
+  const context = assignment.occurrenceContext
+  return {
+    trait: assignment.trait,
+    source: assignment.source,
+    host: context?.host ?? 'catalogInspection',
+    ownerId: context?.ownerId ?? assignmentOwnerId(assignment.source),
+    assignmentId: context?.assignmentId ?? assignment.trait.id,
+    parentLevel: assignment.parentLevel,
+    unlockAxis: context?.unlockAxis,
+  }
 }
 
 /**
- * Expands available trait rows into grants. Unavailable rows are dropped.
- * Repeated `templateId` values become one grant; sources are concatenated and
- * the earliest unlock level is kept. The first resolved payload wins.
+ * Expands available trait rows into grant occurrences without first-wins merge.
+ * Unavailable rows are dropped unless callers use occurrence expansion directly.
  */
 export function resolveCreatureTraitGrants<TSource>(
   assignments: readonly CreatureTraitAssignment<TSource>[],
 ): ResolvedCreatureTraitGrant<TSource>[] {
-  const merged = new Map<string, PendingGrant<TSource>>()
-  const order: string[] = []
-
-  for (const assignment of assignments) {
-    if (!isBodyRowAvailable(assignment.trait)) continue
-    for (const pending of grantsFromTrait(assignment)) {
-      const key = pending.templateKey ?? `row:${pending.grant.id}:${order.length}`
-      const existing = merged.get(key)
-      if (!existing) {
-        merged.set(key, pending)
-        order.push(key)
-        continue
-      }
-      existing.sources.push(...pending.sources)
-      existing.unlockLevel = Math.min(existing.unlockLevel, pending.unlockLevel)
-    }
-  }
-
-  return order.map((key) => {
-    const pending = merged.get(key)!
-    return {
-      grant: pending.grant,
-      sources: pending.sources,
-      unlockLevel: pending.unlockLevel,
-      ...(pending.templateId ? { templateId: pending.templateId } : {}),
-    }
-  })
+  return grantOccurrencesToLegacyRows(
+    expandGrantOccurrences(assignments.map(toExpansionAssignment)),
+  )
 }

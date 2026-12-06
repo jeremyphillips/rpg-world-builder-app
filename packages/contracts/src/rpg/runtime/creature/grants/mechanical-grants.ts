@@ -4,7 +4,8 @@ import {
   resolveGrantGroupsFromContent,
 } from '../../../content/lib/grants'
 import { isBodyRowAvailable } from '../../../content/lib/campaign-access/body-row-availability'
-import { resolveCreatureTraitGrants, type CreatureTraitRow } from './traits'
+import { expandGrantOccurrences } from './occurrences'
+import type { CreatureTraitRow } from './traits'
 
 export type MechanicalGrantContent = GrantGroupSource & {
   id?: string
@@ -17,25 +18,6 @@ export type MechanicalGrantContent = GrantGroupSource & {
  * Resolves mechanical grants for one trait-shaped row — stored grant groups or
  * projected template grants. Form hydration still uses `resolveGrantGroupsFromContent`.
  */
-function mechanicalGrantsFromTemplate(
-  content: MechanicalGrantContent,
-  parentLevel: number,
-  source?: string,
-): ContentGrant[] {
-  const templateId = content.templateId
-  if (!templateId) return []
-  const trait: CreatureTraitRow = {
-    kind: 'template',
-    id: content.id ?? templateId,
-    templateId,
-    config: content.config,
-    available: content.available,
-  }
-  return resolveCreatureTraitGrants([{ trait, source: source ?? trait.id, parentLevel }]).map(
-    (resolved) => resolved.grant,
-  )
-}
-
 export function resolveMechanicalGrantsFromContent(
   content: MechanicalGrantContent,
   options?: {
@@ -43,6 +25,7 @@ export function resolveMechanicalGrantsFromContent(
     level?: number
     parentUnlock?: GrantUnlock
     source?: string
+    ownerId?: string
   },
 ): ContentGrant[] {
   if (!isBodyRowAvailable(content)) return []
@@ -51,7 +34,28 @@ export function resolveMechanicalGrantsFromContent(
   const level = options?.level ?? parentLevel
 
   if (content.kind === 'template') {
-    return mechanicalGrantsFromTemplate(content, parentLevel, options?.source)
+    const templateId = content.templateId
+    if (!templateId) return []
+    const trait: CreatureTraitRow = {
+      kind: 'template',
+      id: content.id ?? templateId,
+      templateId,
+      config: content.config,
+      available: content.available,
+    }
+    return expandGrantOccurrences(
+      [
+        {
+          trait,
+          source: options?.source ?? trait.id,
+          host: 'catalogInspection',
+          ownerId: options?.ownerId ?? options?.source ?? trait.id,
+          assignmentId: trait.id,
+          parentLevel,
+        },
+      ],
+      { characterLevel: level },
+    ).map((occurrence) => occurrence.grant)
   }
 
   const groups = resolveGrantGroupsFromContent(content, options?.parentUnlock)

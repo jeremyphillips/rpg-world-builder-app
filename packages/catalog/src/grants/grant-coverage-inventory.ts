@@ -1,7 +1,8 @@
 import type { CharacterClass, ContentGrant, Species, SystemRulesetId } from '@rpg/contracts'
 import {
+  expandGrantOccurrences,
+  inspectCatalogGrantUsage,
   normalizeGrantGroups,
-  resolveMechanicalGrantsFromContent,
   type resolveGrantGroupsFromContent,
 } from '@rpg/contracts'
 
@@ -13,6 +14,7 @@ export type GrantCoverageInventory = {
   choiceShapeKeys: string[]
   heritageOptionCounts: Record<string, number>
   classSkillChoose: Record<string, number>
+  unavailableCatalogReferences: number
 }
 
 type InventoryAccumulator = {
@@ -31,12 +33,16 @@ function createInventoryAccumulator(): InventoryAccumulator {
   }
 }
 
-function toGrantCoverageInventory(acc: InventoryAccumulator): GrantCoverageInventory {
+function toGrantCoverageInventory(
+  acc: InventoryAccumulator,
+  unavailableCatalogReferences: number,
+): GrantCoverageInventory {
   return {
     normalizeRoundTripFailures: acc.normalizeRoundTripFailures,
     choiceShapeKeys: Array.from(acc.choiceShapes).sort(),
     heritageOptionCounts: acc.heritageOptionCounts,
     classSkillChoose: acc.classSkillChoose,
+    unavailableCatalogReferences,
   }
 }
 
@@ -103,12 +109,26 @@ function walkGrantGroupsAtLevel1(
   if (content.grantGroups?.length) {
     recordNormalizeFailure(acc, path, content.grantGroups, parentUnlock)
   }
-  const grants = resolveMechanicalGrantsFromContent(content, {
-    parentLevel,
-    level: 1,
-    parentUnlock,
-    source: path,
-  })
+  const host = path.includes('/heritage/')
+    ? 'heritageOption'
+    : path.includes('/feature/')
+      ? 'classFeature'
+      : 'speciesTrait'
+  const ownerId = path.split('/')[0] ?? path
+  const grants = expandGrantOccurrences(
+    [
+      {
+        trait: content,
+        source: path,
+        host,
+        ownerId,
+        assignmentId: content.id ?? path,
+        parentLevel,
+        unlockAxis: host === 'classFeature' ? 'owning-class' : 'character',
+      },
+    ],
+    { characterLevel: 1, respectRowAvailability: false },
+  ).map((occurrence) => occurrence.grant)
   collectGrantChoiceShapes(grants, acc.choiceShapes)
 }
 
@@ -183,13 +203,23 @@ function accumulateClass(cls: CharacterClass, acc: InventoryAccumulator): void {
 
 export function buildGrantCoverageInventory(rulesetId: SystemRulesetId): GrantCoverageInventory {
   const acc = createInventoryAccumulator()
+  const species = loadSeedSpecies(rulesetId)
+  const classes = loadSeedClasses(rulesetId)
 
-  for (const species of loadSeedSpecies(rulesetId)) {
-    accumulateSpecies(species, acc)
+  for (const row of species) {
+    accumulateSpecies(row, acc)
   }
-  for (const cls of loadSeedClasses(rulesetId)) {
+  for (const cls of classes) {
     accumulateClass(cls, acc)
   }
 
-  return toGrantCoverageInventory(acc)
+  const usage = inspectCatalogGrantUsage({
+    species,
+    classes,
+    spells: new Set(),
+    equipment: new Set(),
+    characterLevel: 1,
+  })
+
+  return toGrantCoverageInventory(acc, usage.unavailableReferences.length)
 }
