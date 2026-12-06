@@ -49,6 +49,11 @@ import {
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
+import {
+  SPELLCASTING_ABILITY_FIELD_LABEL,
+  SPELLCASTING_ABILITY_PRIMARY_HINT,
+  SPELLCASTING_ABILITY_SHARED_HINT,
+} from '../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
 import { abilityCalculationFields } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/ability-calculation-fields'
 import { MonsterActionRechargeField } from '../../../components/form/actions/shared/recharge.slot'
 import { attackOnHitFormFields } from '../../../../lib/forms/mechanics/effects/attack-on-hit-form-fields'
@@ -290,18 +295,29 @@ function monsterActionSpellMechanics(input: {
   sharedCastingOptions: { value: string; label: string }[]
   onCastingSourceBlocked?: (message: string) => void
 }): FormItem[] {
+  const castingProfile = isPrimarySpellcastingAction(input.action) ? 'primary' : 'shared'
+  const castingAbilityHint =
+    castingProfile === 'primary'
+      ? SPELLCASTING_ABILITY_PRIMARY_HINT
+      : SPELLCASTING_ABILITY_SHARED_HINT
+
   return [
     {
       kind: 'slot',
+      composition: 'control',
       name: 'castingAbility',
       boundNames: ['castingAbility'],
-      render: () => (
+      required: true,
+      heading: {
+        label: SPELLCASTING_ABILITY_FIELD_LABEL,
+        hint: { text: castingAbilityHint, position: 'below-label' },
+      },
+      render: ({ namePrefix }) => (
         <MonsterActionCastingAbilityField
-          name={`${input.namePrefix}.castingAbility`}
+          name={`${namePrefix}.castingAbility`}
           currentActionId={input.action.id}
           sourceActionId={input.action.id}
           onBlocked={input.onCastingSourceBlocked}
-          profile={isPrimarySpellcastingAction(input.action) ? 'primary' : 'shared'}
           preview="save-dc"
         />
       ),

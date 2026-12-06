@@ -323,17 +323,16 @@ reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (
 
 ### Remaining legacy identities (§13 holdouts)
 
-| Identity                                | Location                                                      | Blocker                                                       |
-| --------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
-| `_turnLimit`                            | `monster-action-turn-limit-fields.tsx`                        | Checkbox vs absent key — product count                        |
-| `limitedUse`                            | `shared-mechanics.tsx`                                        | Disclosure cannot express number presence                     |
-| `castingAbility`                        | `shared-mechanics.tsx`, `monster-legendary-action-fields.tsx` | Confirm write stays in feature controller until control slice |
-| `frequency`                             | `shared-mechanics.tsx`                                        | Branches must become visibility-selected `FormItem[]`         |
-| `communication.telepathy`               | `monster-creature-details-form-fields.tsx`                    | Awaits schema `joinedPair` replacement                        |
-| `culture.naming.personalNameComponents` | `species-culture-form-fields.ts`                              | Optional-disclosure empty-list semantics                      |
-| `multiattackUseStepRepetition`          | `monster-multiattack-form-fields.tsx`                         | Factory returns items vs legacy render                        |
-| `_resolutionHowItResolves`              | `resolution-form-slots.ts`                                    | Transactional confirm slots                                   |
-| `omittedComponents` (spell)             | `monster-spell-component-form-fields.tsx`                     | Checkbox group vs chips decision                              |
+| Identity                                | Location                                   | Blocker                                               |
+| --------------------------------------- | ------------------------------------------ | ----------------------------------------------------- |
+| `_turnLimit`                            | `monster-action-turn-limit-fields.tsx`     | Checkbox vs absent key — product count                |
+| `limitedUse`                            | `shared-mechanics.tsx`                     | Disclosure cannot express number presence             |
+| `frequency`                             | `shared-mechanics.tsx`                     | Branches must become visibility-selected `FormItem[]` |
+| `communication.telepathy`               | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement                |
+| `culture.naming.personalNameComponents` | `species-culture-form-fields.ts`           | Optional-disclosure empty-list semantics              |
+| `multiattackUseStepRepetition`          | `monster-multiattack-form-fields.tsx`      | Factory returns items vs legacy render                |
+| `_resolutionHowItResolves`              | `resolution-form-slots.ts`                 | Transactional confirm slots                           |
+| `omittedComponents` (spell)             | `monster-spell-component-form-fields.tsx`  | Checkbox group vs chips decision                      |
 
 Effect, control, group, and content classifications for migrated identities live in
 [forms.md — Slot compositions](../../../packages/ui/docs/forms.md#slot-compositions-kindslot).
