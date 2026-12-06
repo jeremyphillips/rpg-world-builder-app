@@ -88,7 +88,7 @@ function captionSegmentsForContentKey(
     case 'class-features': {
       const f = facts as ClassFeatureCaptionFacts
       return {
-        classification: classFeatureClassification(f.kind),
+        classification: f.classificationLabel ?? classFeatureClassification(f.kind),
         level: f.level,
       }
     }
@@ -104,11 +104,13 @@ function captionSegmentsForContentKey(
     case 'species-heritage-options':
     case 'monster-traits': {
       const f = facts as TraitCaptionFacts
+      if (f.classificationLabel) return { classification: f.classificationLabel }
       const kind = f.kind
       return kind ? { classification: CONTENT_TRAIT_KIND_LABELS[kind] } : {}
     }
     case 'monster-actions': {
       const f = facts as MonsterActionCaptionFacts
+      if (f.classificationLabel) return { classification: f.classificationLabel }
       return f.kind ? { classification: getMonsterActionKindLabel(f.kind) } : {}
     }
     case 'monster-defined-forms': {

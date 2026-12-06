@@ -1,0 +1,10 @@
+Running test in 3 packages
+@rpg/contracts:test:       Tests  4 passed (4)
+@rpg/api:test: 
+@rpg/api:test:  Test Files  2 passed (2)
+@rpg/api:test:       Tests  20 passed (20)
+@rpg/dashboard:test: 
+@rpg/dashboard:test:  Test Files  2 passed (2)
+@rpg/dashboard:test:       Tests  16 passed (16)
+
+ Tasks:    3 successful, 3 total

@@ -4,7 +4,7 @@
  * Mounted class TabbedForm + real ClassSubclassesTab / SubclassDetailEditor:
  * subclass-session validation stays isolated from parent producer, tab badges, and Review.
  */
-import { DEFAULT_CONTENT_CAMPAIGN_ACCESS, type CharacterClass } from '@rpg/contracts'
+import { type CharacterClass } from '@rpg/contracts'
 import { getClassBySlug } from '@rpg/catalog/classes'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -19,6 +19,8 @@ import {
 } from '@rpg/ui/form'
 
 import { makeQueryWrapper } from '@/test/make-wrapper'
+import { makeCharacterClass } from '@/test/fixtures/factories/character-class'
+
 import { makeContentFormCtx, TEST_CAMPAIGN_ID } from '../../lib/fixtures/content-form-ctx'
 import { augmentTabsWithHoistedName } from '../../lib/forms/shells/layout/content-schema-form-tabs.lib'
 import {
@@ -121,13 +123,12 @@ function ProducerInteractiveIssueProbe() {
 function systemFighterEntity(): CharacterClass {
   const catalog = getClassBySlug(RULESET_ID, 'fighter')
   expect(catalog).toBeDefined()
-  return {
+  return makeCharacterClass({
     ...catalog!,
     catalogLayer: 'system',
     status: 'published',
-    campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
     overlayRevision: 0,
-  } as CharacterClass
+  })
 }
 
 function loadClassMountedEdit(overrides?: Partial<ClassFormValues>) {

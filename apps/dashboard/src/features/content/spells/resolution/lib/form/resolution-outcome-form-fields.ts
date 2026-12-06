@@ -1,7 +1,4 @@
-import { createElement } from 'react'
 import type { FormItem } from '@rpg/ui/form'
-
-import { SpellOutcomeApplicationStatus } from '../../components/outcomes/spell-outcome-application-status'
 
 import { embeddedArrayResolverField } from '../../../../lib/forms/validation/tabbed-form-resolver-fields'
 import { spellOutcomeEffectsArray } from './spell-outcome-effects-array'
@@ -9,7 +6,7 @@ import {
   outcomeApplicationsFieldPath,
   outcomeApplicationsResolverItemFields,
 } from './resolution-outcome-applications-form-fields'
-import { RESOLUTION_SECTION_LABELS } from './resolution-form-labels'
+import { RESOLUTION_SECTION_LABELS } from './resolution-form-label-maps'
 
 const MAX_OUTCOME_BRANCHES = 3
 
@@ -32,14 +29,7 @@ export function outcomeBranchBodyFields(
   return [
     {
       kind: 'group',
-      fields: [
-        {
-          kind: 'slot',
-          name: '_outcomeApplicationStatus',
-          render: () => createElement(SpellOutcomeApplicationStatus, { outcomeIndex }),
-        },
-        spellOutcomeEffectsArray(outcomeIndex),
-      ],
+      fields: [spellOutcomeEffectsArray(outcomeIndex)],
     },
   ]
 }

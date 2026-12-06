@@ -23,7 +23,7 @@ describe('resolveEmbeddedListDisplay caption dispatch', () => {
       lastAddedFieldId: null,
     })
 
-    expect(display.captionFacts).toEqual({ kind: 'custom' })
+    expect(display.captionFacts).toEqual({ kind: 'custom', classificationLabel: 'Custom' })
     expect(display.captionContentKey).toBe('species-traits')
     expect(display.title).toBe('Darkvision')
 

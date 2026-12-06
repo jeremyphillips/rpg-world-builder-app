@@ -15,7 +15,7 @@ export function useChoiceFieldCardinalityBinding(
   field: ControllerRenderProps<FieldValues, string>,
   emptyValue: string | string[],
 ): {
-  value: string | string[]
+  value: string | string[] | undefined
   onChange: (next: string | string[] | undefined) => void
   onBlur: ControllerRenderProps<FieldValues, string>['onBlur']
 } {

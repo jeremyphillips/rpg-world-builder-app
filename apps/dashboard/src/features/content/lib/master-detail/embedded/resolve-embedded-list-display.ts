@@ -15,6 +15,7 @@ import type { FormEmbeddedMasterDetailMapListItemContext } from './use-embedded-
 import { isEmbeddedFieldArrayRowReady } from './resolve-embedded-field-array-row'
 import type { MasterDetailCaptionFacts } from '../metadata/master-detail-caption-facts'
 import type { MasterDetailItemMeta } from '../metadata/master-detail-item-meta'
+import { resolveContentRowClassificationLabel } from '../../../facing/resolve-content-row-classification-label'
 
 export type EmbeddedListDisplay = Pick<MasterDetailListItem, 'title'> &
   Pick<MasterDetailItemMeta, 'captionContentKey' | 'captionFacts'> & {
@@ -66,9 +67,24 @@ export function resolveEmbeddedListDisplay<TRow>(input: {
     lastAddedFieldId: input.lastAddedFieldId,
     rowReady,
   })
-  const captionFacts = rowReady
+  const baseCaptionFacts = rowReady
     ? resolveCaptionFactsForContentKey(input.rowTitle.contentKey, row, input.rowTitle.env)
     : undefined
+  const classificationLabel = rowReady
+    ? resolveContentRowClassificationLabel({
+        contentKey: input.rowTitle.contentKey,
+        row,
+        env: input.rowTitle.env,
+        itemNoun: input.itemNoun,
+      })
+    : undefined
+  const captionFacts =
+    baseCaptionFacts || classificationLabel
+      ? ({
+          ...(baseCaptionFacts ?? {}),
+          ...(classificationLabel ? { classificationLabel } : {}),
+        } as MasterDetailCaptionFacts)
+      : undefined
   return {
     ...(captionFacts ? { captionContentKey: input.rowTitle.contentKey, captionFacts } : {}),
     title: resolution.displayTitle,

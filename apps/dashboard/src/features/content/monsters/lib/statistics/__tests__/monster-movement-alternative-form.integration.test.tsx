@@ -368,7 +368,9 @@ describe('movement alternative optional disclosure', () => {
       {
         id: MONSTER_FORM_TAB.statistics,
         label: 'Statistics',
-        fields: [movementWithHoverGroup({ includeMovementAlternative: true })],
+        fields: [
+          movementWithHoverGroup({ includeMovementAlternative: true, sectionHeading: false }),
+        ],
       },
     ]
 

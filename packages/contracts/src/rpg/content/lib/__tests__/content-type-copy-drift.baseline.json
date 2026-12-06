@@ -23,13 +23,6 @@
       "count": 1
     },
     {
-      "file": "apps/dashboard/src/features/content/lib/forms/grants/equipment/equipment-grant-form-fields.ts",
-      "bindingKind": "property",
-      "bindingName": "label",
-      "literal": "Equipment",
-      "count": 1
-    },
-    {
       "file": "apps/dashboard/src/features/content/lib/forms/organization-form-projection.ts",
       "nearestSymbol": "buildOrganizationMemberAffinityFields",
       "bindingKind": "property",

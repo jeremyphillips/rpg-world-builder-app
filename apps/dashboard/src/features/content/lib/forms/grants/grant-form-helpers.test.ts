@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { isOpaqueGrantRowId, type GrantGroups, type Spell } from '@rpg/contracts'
+import { isOpaqueGrantRowId, type GrantGroups } from '@rpg/contracts'
+
+import { makeSpell } from '@/test/fixtures/factories'
 import {
   isContainer,
   resolveColumnsCollapseSequence,
@@ -493,11 +495,7 @@ describe('grant row summaries', () => {
             spellsById: new Map([
               [
                 'dancing-lights',
-                {
-                  id: 'dancing-lights',
-                  name: 'Dancing Lights',
-                  level: 0,
-                } as Spell,
+                makeSpell({ id: 'dancing-lights', name: 'Dancing Lights', level: 0 }),
               ],
             ]),
           }),
@@ -518,9 +516,9 @@ const grantRowHeaderContext = {
     status: 'ready',
     spellsById: new Map(
       [
-        { id: 'power-word-heal', name: 'Power Word Heal', level: 9 },
-        { id: 'power-word-kill', name: 'Power Word Kill', level: 9 },
-      ].map((spell) => [spell.id, spell as Spell]),
+        makeSpell({ id: 'power-word-heal', name: 'Power Word Heal', level: 9 }),
+        makeSpell({ id: 'power-word-kill', name: 'Power Word Kill', level: 9 }),
+      ].map((spell) => [spell.id, spell]),
     ),
   }),
 } satisfies GrantRowHeaderContext

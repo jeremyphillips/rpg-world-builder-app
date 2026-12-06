@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import type { Spell } from '@rpg/contracts'
+import { makeSpell } from '@/test/fixtures/factories'
 
 import { MonsterSpellPickerDrawer } from '../spell-picker-drawer'
 
-const detectThoughts = {
+const detectThoughts = makeSpell({
   id: 'detect-thoughts',
   name: 'Detect Thoughts',
   level: 2,
@@ -11,7 +11,7 @@ const detectThoughts = {
   castingTime: { normal: { value: 1, unit: 'action' }, canBeCastAsRitual: false },
   range: { kind: 'self' },
   duration: { kind: 'timed', value: 1, unit: 'minute', concentration: true },
-} as Spell
+})
 
 const meta = {
   title: 'Dashboard/Content/Monsters/MonsterSpellPickerDrawer',

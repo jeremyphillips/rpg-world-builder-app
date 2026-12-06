@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import '../../../../mechanical-definition-registrations'
 import { createMonsterInputSchema } from '../../../../monster'
 import {
-  BITE_ACTION,
   CONE_AREA,
   FIRE_DAMAGE,
   MONSTER_TEST_INPUT,
@@ -39,7 +39,13 @@ describe('monster save refinements', () => {
             },
           ],
         }),
-        { ...BITE_ACTION, recognizedPresetId: 'not-in-the-registry' },
+        {
+          id: 'extra',
+          kind: 'custom' as const,
+          name: 'Extra',
+          description: 'Optional rules text.',
+          recognizedPresetId: 'not-in-the-registry',
+        },
       ],
     })
     expect(parsed.success).toBe(true)
@@ -124,7 +130,7 @@ describe('monster save refinements', () => {
       'Saving throw actions select an area from self or creatures in reach or at a distance.',
       'Saving throw actions can only deal damage.',
       'Saving throw actions can only deal damage.',
-      'Saving throw actions require a saving throw.',
+      'Invalid input: expected "saving-throw"',
     ]
     cases.forEach((action, index) => {
       const parsed = createMonsterInputSchema.safeParse({

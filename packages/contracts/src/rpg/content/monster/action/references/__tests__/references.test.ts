@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import '../../../../mechanical-definition-registrations'
 import { createMonsterDraftInputSchema, createMonsterInputSchema } from '../../../../monster'
 import {
   BITE_ACTION,
@@ -8,6 +9,7 @@ import {
   MONSTER_TEST_INPUT,
   issueMessages,
   monsterSaveAction,
+  monsterSaveResolutionMethod,
 } from '../../../__tests__/fixtures/test-fixtures'
 
 describe('monster action references', () => {
@@ -21,7 +23,7 @@ describe('monster action references', () => {
     const save = monsterSaveAction({
       selectionMode: 'self',
       areaOfEffect: CONE_AREA,
-      method: { kind: 'saving-throw', ability: 'dex' },
+      method: monsterSaveResolutionMethod('dex'),
       effects: [FIRE_DAMAGE],
       outcomes: [
         {
@@ -132,7 +134,7 @@ describe('monster action references', () => {
     const save = monsterSaveAction({
       selectionMode: 'self',
       areaOfEffect: CONE_AREA,
-      method: { kind: 'saving-throw', ability: 'dex' },
+      method: monsterSaveResolutionMethod('dex'),
       effects: [FIRE_DAMAGE],
       outcomes: [
         {
@@ -147,7 +149,7 @@ describe('monster action references', () => {
         ...MONSTER_TEST_INPUT,
         actions,
         ...(bonusActions ? { bonusActions } : {}),
-        legendaryActions: { uses: 3, actions: legendaryActions },
+        legendaryActions: { uses: { normal: 3 }, actions: legendaryActions },
       })
 
     expect(issueMessages(withPool([BITE_ACTION], [reference([])]))).toContain(
@@ -222,7 +224,7 @@ describe('monster action references', () => {
         ...MONSTER_TEST_INPUT,
         actions: [BITE_ACTION],
         legendaryActions: {
-          uses: 3,
+          uses: { normal: 3 },
           actions: [{ id: 'pounce', kind: 'action-reference', actionIds: ['bite'] }],
         },
       }).success,

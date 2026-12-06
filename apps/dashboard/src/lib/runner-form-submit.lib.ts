@@ -200,7 +200,17 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
     stampWatchRefs.current.setSnapshotStamp = setSnapshotStamp
   })
 
-  const producerBoundaryProps = {
+  const producerBoundaryPropsRef = useRef({
+    mountProducerChrome,
+    producerSession,
+    snapshotStamp,
+    replaceSlot,
+    interactiveResolverFields,
+    stampWatchRefsRef: stampWatchRefs,
+  })
+  // Keep stable ProducerBoundary identity while refreshing props each render.
+  // eslint-disable-next-line react-hooks/refs -- intentional render-time ref sync (mirrors useContentFormSubmit)
+  producerBoundaryPropsRef.current = {
     mountProducerChrome,
     producerSession,
     snapshotStamp,
@@ -210,17 +220,17 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
   }
 
   const ProducerStampBridge = useCallback(
-    () => React.createElement(FormSubmitProducerStampBridge, producerBoundaryProps),
-    [interactiveResolverFields, mountProducerChrome, producerSession, replaceSlot, snapshotStamp],
+    () => React.createElement(FormSubmitProducerStampBridge, producerBoundaryPropsRef.current),
+    [],
   )
 
   const ProducerBoundary = useCallback(
     ({ children }: { children: React.ReactNode }) =>
       React.createElement(FormSubmitProducerBoundary, {
-        ...producerBoundaryProps,
+        ...producerBoundaryPropsRef.current,
         children,
       }),
-    [interactiveResolverFields, mountProducerChrome, producerSession, replaceSlot, snapshotStamp],
+    [],
   )
 
   return { onSubmit, formError, ProducerBoundary, ProducerStampBridge }

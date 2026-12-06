@@ -1,21 +1,21 @@
-import { z } from 'zod'
 import {
   ARMOR_CATEGORIES,
   ARMOR_CATEGORY_ENTRIES,
   CLASS_HIT_DICE,
   NPC_WEALTH_TIER_IDS,
-  WEALTH_GRANT_DENOMINATIONS,
   WEAPON_CATEGORIES,
   WEAPON_CATEGORY_ENTRIES,
   formatHitDie,
   getNpcWealthTierEntry,
   getNpcWealthTierLabel,
-  hitDieSchema,
-  levelZeroProficiencyBonusSchema,
   type NpcWealthTierId,
   getSpeciesTraitSectionLabel,
+  type hitDieSchema,
+  type levelZeroProficiencyBonusSchema,
 } from '@rpg/contracts'
+import type { z } from 'zod'
 import { toOptions, type FieldOption, type FormItem } from '@rpg/ui/form'
+import type { LevelZeroNpcsFormSchemaValues } from './level-zero-npc-form-schema'
 
 import {
   wealthGrantMoneyField,
@@ -25,9 +25,14 @@ import {
 import { languageGrantItemsField } from './language-grant-form-fields'
 import { standardArrayFormFields } from '@/lib/forms/standard-array-form-fields'
 import { weaponProficiencyGrantSetField } from '@/lib/forms/grant-sets/weapon-proficiency-grant-field'
-import { WEAPON_PROFICIENCY_GRANT_MODES } from '@/lib/forms/grant-sets/weapon-proficiency-grant-mode.lib'
-import { ARMOR_PROFICIENCY_GRANT_MODES } from '@/lib/forms/grant-sets/armor-proficiency-grant-mode.lib'
 import { levelZeroArmorProficiencyGrantSetField } from '@/lib/forms/grant-sets/level-zero-armor-proficiency-grant-field'
+
+export {
+  levelZeroArmorProficienciesFormSchema,
+  levelZeroLanguageProficienciesFormSchema,
+  levelZeroNpcsFormSchema,
+  levelZeroWeaponProficienciesFormSchema,
+} from './level-zero-npc-form-schema'
 
 export const LEVEL_ZERO_NPCS_ENABLED = 'levelZeroNpcsEnabled' as const
 
@@ -75,44 +80,7 @@ const PROFICIENCY_BONUS_OPTIONS: FieldOption[] = [
   { value: '2', label: '+2' },
 ]
 
-export const levelZeroArmorProficienciesFormSchema = z.object({
-  categories: z.array(z.string()),
-  items: z.array(z.string()),
-})
-
-export const levelZeroWeaponProficienciesFormSchema = z.object({
-  categories: z.array(z.string()),
-  items: z.array(z.string()),
-})
-
-export const levelZeroLanguageProficienciesFormSchema = z.object({
-  items: z.array(z.string()),
-})
-
-const levelZeroWealthTierMoneySchema = z.object({
-  amount: z.coerce.number().min(0),
-  currency: z.enum(WEALTH_GRANT_DENOMINATIONS),
-})
-
-export const levelZeroNpcsFormSchema = z.object({
-  levelZeroNpcsEnabled: z.boolean(),
-  levelZeroBaseHitDie: z.coerce.number().pipe(hitDieSchema),
-  levelZeroProficiencyBonus: z.coerce.number().pipe(levelZeroProficiencyBonusSchema),
-  levelZeroRetainSpeciesTraits: z.boolean(),
-  levelZeroArmorGrantMode: z.enum(ARMOR_PROFICIENCY_GRANT_MODES),
-  levelZeroArmorProficiencies: levelZeroArmorProficienciesFormSchema,
-  levelZeroWeaponGrantMode: z.enum(WEAPON_PROFICIENCY_GRANT_MODES),
-  levelZeroWeaponProficiencies: levelZeroWeaponProficienciesFormSchema,
-  levelZeroLanguageProficiencies: levelZeroLanguageProficienciesFormSchema,
-  levelZeroRetainSpeciesLanguages: z.boolean(),
-  levelZeroWealthTierPoor: levelZeroWealthTierMoneySchema,
-  levelZeroWealthTierModest: levelZeroWealthTierMoneySchema,
-  levelZeroWealthTierComfortable: levelZeroWealthTierMoneySchema,
-  levelZeroWealthTierWealthy: levelZeroWealthTierMoneySchema,
-  levelZeroStandardArray: z.array(z.coerce.number().int()).length(6),
-})
-
-export type LevelZeroNpcsFormValues = z.infer<typeof levelZeroNpcsFormSchema> & {
+export type LevelZeroNpcsFormValues = LevelZeroNpcsFormSchemaValues & {
   levelZeroBaseHitDie: z.infer<typeof hitDieSchema>
   levelZeroProficiencyBonus: z.infer<typeof levelZeroProficiencyBonusSchema>
   levelZeroWealthTierPoor?: WealthGrantMoneyForm

@@ -1,10 +1,4 @@
-import {
-  isGrantGroupsEligible,
-  resolvedDisplayNameName,
-  resolveTraitDisplayName,
-  type ContentTraitKind,
-  type GrantGroups,
-} from '@rpg/contracts'
+import type { ContentTraitKind } from '@rpg/contracts'
 import {
   collectRowVariantTopologyFields,
   type ArrayRowVariantTopology,
@@ -14,10 +8,8 @@ import {
 
 import { creatureTraitTemplateFields } from '../../lib/creature-traits/creature-trait-template-fields'
 import { traitSaveAuthoringFields } from '../../lib/creature-traits/trait-save-authoring-fields'
-import type { TraitRowForm } from './species-trait-form-schema'
 import { grantArrayFields } from '../../lib/forms/grants/grant-form-fields'
 import { GRANT_TYPES, GRANT_TYPE_LABELS } from '../../lib/forms/grants/grant-form-schema'
-import { formRowsToGrantGroups } from '../../lib/forms/grants/grant-form-values'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import {
   TRAIT_DERIVED_DISPLAY_DESCRIPTION,
@@ -164,7 +156,10 @@ export function traitItemFields(ctx: ContentFormCtx): FormItem[] {
       ],
     },
     ...creatureTraitTemplateFields(),
-    ...traitSaveAuthoringFields(ctx, { previewContext: { kind: 'character' } }).map((field) => ({
+    ...traitSaveAuthoringFields(ctx, {
+      previewContext: { kind: 'character' },
+      includeInlineTitleName: false,
+    }).map((field) => ({
       ...field,
       visibility: visibleForTraitKind('save'),
     })),
@@ -182,38 +177,4 @@ export function traitItemFields(ctx: ContentFormCtx): FormItem[] {
 /** Heritage options always use authored custom traits. */
 export function heritageOptionItemFields(ctx: ContentFormCtx): FormItem[] {
   return traitItemFields(ctx)
-}
-
-export function traitItemTitle(values: Record<string, unknown>, index: number): string {
-  const row = values as TraitRowForm
-  if (row.kind === 'template' && row.templateId) {
-    return resolvedDisplayNameName(
-      resolveTraitDisplayName({
-        kind: 'template',
-        id: row.id ?? `trait-${index}`,
-        templateId: row.templateId,
-        config: row.config,
-        ...(row.familyId ? { familyId: row.familyId } : {}),
-        ...(row.recognizedPresetId ? { recognizedPresetId: row.recognizedPresetId } : {}),
-        ...(row.nameOverride ? { nameOverride: row.nameOverride } : {}),
-      }),
-    )
-  }
-  if (row.kind === 'save') {
-    return row.name?.trim() || ''
-  }
-  if (row.kind === 'grant') {
-    const grantGroups: GrantGroups = formRowsToGrantGroups(row.grants)
-    if (isGrantGroupsEligible(grantGroups)) {
-      return resolvedDisplayNameName(
-        resolveTraitDisplayName({
-          kind: 'grant',
-          id: row.id ?? `trait-${index}`,
-          grantGroups,
-          nameOverride: row.nameOverride,
-        }),
-      )
-    }
-  }
-  return row.name?.trim() || ''
 }

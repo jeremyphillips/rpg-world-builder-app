@@ -16,6 +16,7 @@ import {
   collectCurrentFormValidationProducerIssues,
   collectTabbedFormResolverItems,
   createEmptyFormValidationProducerSession,
+  replaceFormValidationProducerSlot,
   FormUiContext,
   resolveTabValidationState,
   useFormValidationProducerContext,
@@ -472,6 +473,40 @@ describe('presentPersistValidationFailure provenance', () => {
     })
     expect(result.current.getFieldState('traits.2.name').error?.message).toBe('Bad name')
     expect(result.current.getFieldState('traits.0.name').error).toBeUndefined()
+  })
+
+  it('clears interactive slot issues when api persist validation paints the api slot', () => {
+    const stamp = 1
+    const { result } = renderHook(() => useForm({ defaultValues: { name: 'a' } }))
+    const error = new ApiError(400, 'validation_error', 'Invalid', {
+      issues: [{ path: 'name', message: 'Bad name', code: 'custom' }],
+    })
+    let session = createEmptyFormValidationProducerSession()
+    session = replaceFormValidationProducerSlot(session, 'interactive', stamp, [
+      { path: 'name', message: 'Stale interactive copy', severity: 'field' },
+    ])
+
+    act(() => {
+      session = presentPersistValidationFailure(
+        result.current,
+        error,
+        undefined,
+        null,
+        session,
+        stamp,
+      )
+    })
+
+    expect(session.slots.api?.stamp).toBe(stamp)
+    expect(session.slots.api?.issues).toEqual(
+      expect.arrayContaining([expect.objectContaining({ path: 'name', message: 'Bad name' })]),
+    )
+    expect(session.slots.interactive?.stamp).toBe(stamp)
+    expect(session.slots.interactive?.issues).toEqual([])
+
+    const currentIssues = collectCurrentFormValidationProducerIssues(session, stamp)
+    expect(currentIssues.some((issue) => issue.message === 'Stale interactive copy')).toBe(false)
+    expect(currentIssues.some((issue) => issue.message === 'Bad name')).toBe(true)
   })
 })
 

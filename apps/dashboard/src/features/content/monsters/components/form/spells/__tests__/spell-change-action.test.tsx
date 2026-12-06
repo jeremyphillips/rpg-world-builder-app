@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Spell } from '@rpg/contracts'
+
+import { makeSpell } from '@/test/fixtures/factories'
 import { ArrayFieldContext, type ArrayFieldContextValue } from '@rpg/ui/form'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -8,13 +10,7 @@ import { MonsterSpellChangeAction } from '../spell-entry-card'
 import { MonsterSpellPickerContext } from '../spell-picker-context'
 
 const catalog = new Map<string, Spell>([
-  [
-    'fireball',
-    {
-      id: 'fireball',
-      name: 'Fireball',
-    } as Spell,
-  ],
+  ['fireball', makeSpell({ id: 'fireball', name: 'Fireball' })],
 ])
 
 const arrayContext: ArrayFieldContextValue = {

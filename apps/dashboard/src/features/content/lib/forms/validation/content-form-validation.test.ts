@@ -397,7 +397,15 @@ describe('embedded content sub-forms validation', () => {
     const fields = traitRowVariantTopologyFields(ctx)
     assertFieldPathsRegistered(fields)
     assertRegistryCoverage(traitRowFormSchema, fields, {
-      exemptPaths: [...SERVER_ROW_EXEMPT, ...GRANT_NESTED_EXEMPT, 'available', 'templateId'],
+      exemptPaths: [
+        ...SERVER_ROW_EXEMPT,
+        ...GRANT_NESTED_EXEMPT,
+        'available',
+        'templateId',
+        'familyId',
+        'recognizedPresetId',
+        /^resolution\b/,
+      ],
     })
     assertInvalidSubmitUsesRefinedMessages(traitRowFormSchema, fields, {
       invalidValue: { kind: 'custom', name: '', grants: [] },

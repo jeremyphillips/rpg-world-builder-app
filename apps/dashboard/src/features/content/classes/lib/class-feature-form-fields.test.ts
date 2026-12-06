@@ -148,7 +148,7 @@ describe('class feature form round-trip', () => {
     expect(featureFromFormRow(availableRow)).not.toHaveProperty('available')
   })
 
-  it('requires kind on save', () => {
+  it('defaults omitted kind to custom on save', () => {
     const row = {
       id: 'second-wind',
       name: 'Second Wind',
@@ -157,9 +157,7 @@ describe('class feature form round-trip', () => {
       tables: [],
       available: true,
     }
-    expect(() => featureFromFormRow(row as Parameters<typeof featureFromFormRow>[0])).toThrow(
-      /missing kind/i,
-    )
+    expect(featureFromFormRow(row as Parameters<typeof featureFromFormRow>[0]).kind).toBe('custom')
   })
 })
 

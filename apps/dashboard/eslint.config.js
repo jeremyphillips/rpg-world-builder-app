@@ -679,6 +679,7 @@ const dashboardMasterDetailDomainImportGuard = masterDetailBoundaries.buildInsid
   ignores: [
     'src/features/content/components/master-detail/editor/master-detail-editor-panel.tsx',
     'src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx',
+    'src/features/content/primary-fields-host/structured-primary-fields-host-panel.tsx',
   ],
   mergeRuleOptions: masterDetailShellImportOptions,
   extraRuleOptions: {
@@ -877,6 +878,8 @@ const dashboardContentSubsystemImportGuard = {
   ignores: [
     '**/*.{test,integration.test,stories}.{ts,tsx}',
     'src/features/content/classes/components/class-subclasses-tab.tsx',
+    'src/features/content/facing/structured-facing-host-panel.tsx',
+    'src/features/content/primary-fields-host/structured-primary-fields-host-panel.tsx',
     `${tableBuilderBoundaries.root}/**`,
     `${tableBuilderLibRoot}/**`,
     `${tablesLibRoot}/**`,
@@ -1191,6 +1194,32 @@ const traitPipelineImportOptions =
 const traitFormFieldImportOptions =
   dashboardTraitComposerFormFieldImportGuard.rules['no-restricted-imports'][1]
 
+const domainAcquisitionPresentationRestrictedImportOptions = {
+  paths: [
+    {
+      name: '@rpg/ui',
+      importNames: ['ButtonDropdownItem', 'ButtonDropdownGroup'],
+      message:
+        'Domain acquisition builders return AcquisitionMenuOption contracts; map to dropdown rows only at the master-detail list adapter or non-MD slot chrome.',
+    },
+    {
+      name: '@/features/content/components/master-detail',
+      importNames: ['MasterDetailAcquisition'],
+      message:
+        'Domain acquisition modules use AcquisitionMenuDescriptor from lib/acquisition, not list-panel presentation types.',
+    },
+  ],
+  patterns: [
+    {
+      group: ['**/master-detail-acquisition-config.types'],
+      message:
+        'MasterDetailAcquisitionConfig was removed; use AcquisitionMenuDescriptor plus adaptMasterDetailAcquisition at the list boundary.',
+    },
+  ],
+}
+
+// Flat config replaces `no-restricted-imports` per matching block — exclude form-field
+// modules so trait composer bans win; merge trait pipeline bans for other lib paths.
 const dashboardDomainAcquisitionPresentationImportGuard = {
   files: [
     'src/features/content/classes/lib/**/*.{ts,tsx}',
@@ -1199,34 +1228,16 @@ const dashboardDomainAcquisitionPresentationImportGuard = {
   ],
   ignores: [
     '**/*.{test,integration.test,stories}.{ts,tsx}',
+    '**/*-form-fields.ts',
     'src/features/content/monsters/lib/actions/acquisition/**/*.{ts,tsx}',
   ],
   rules: {
     'no-restricted-imports': [
       'error',
-      {
-        paths: [
-          {
-            name: '@rpg/ui',
-            importNames: ['ButtonDropdownItem', 'ButtonDropdownGroup'],
-            message:
-              'Domain acquisition builders return AcquisitionMenuOption contracts; map to dropdown rows only at the master-detail list adapter or non-MD slot chrome.',
-          },
-          {
-            name: '@/features/content/components/master-detail',
-            importNames: ['MasterDetailAcquisition'],
-            message:
-              'Domain acquisition modules use AcquisitionMenuDescriptor from lib/acquisition, not list-panel presentation types.',
-          },
-        ],
-        patterns: [
-          {
-            group: ['**/master-detail-acquisition-config.types'],
-            message:
-              'MasterDetailAcquisitionConfig was removed; use AcquisitionMenuDescriptor plus adaptMasterDetailAcquisition at the list boundary.',
-          },
-        ],
-      },
+      mergeRestrictedImportOptions(
+        traitPipelineImportOptions,
+        domainAcquisitionPresentationRestrictedImportOptions,
+      ),
     ],
   },
 }

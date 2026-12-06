@@ -10,7 +10,7 @@ describe('subclass save runner adoption', () => {
   it('routes body save through useRunnerFormSubmit with an isolated producer session', () => {
     const source = readFileSync(subclassDetailEditorHookPath, 'utf8')
     expect(source).toContain('useRunnerFormSubmit')
-    expect(source).toContain('FormUiProvider')
+    expect(source).toContain('ProducerBoundary')
     expect(source).not.toContain('form.handleSubmit((values')
   })
 })

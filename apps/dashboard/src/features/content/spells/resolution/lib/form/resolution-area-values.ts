@@ -1,15 +1,17 @@
 import type { AreaGeometry } from '@rpg/contracts'
 
+import { AREA_GEOMETRY_FORM_NONE } from '../../../../lib/forms/fields/resolution/area-geometry-form-fields'
 import {
-  EMPTY_SPELL_AREA_OF_EFFECT,
   spellAreaOfEffectFromFormValues,
   spellAreaOfEffectToFormValues,
   type SpellFormAreaOfEffect,
-} from '../../../lib/spell-form-values'
+} from '../../../lib/spell-area-of-effect-form-values'
 
 export type ResolutionFormAreaOfEffect = SpellFormAreaOfEffect
 
-export const EMPTY_RESOLUTION_AREA_OF_EFFECT = EMPTY_SPELL_AREA_OF_EFFECT
+export const EMPTY_RESOLUTION_AREA_OF_EFFECT: ResolutionFormAreaOfEffect = {
+  shape: AREA_GEOMETRY_FORM_NONE,
+}
 
 export function resolutionAreaToForm(
   areaOfEffect: AreaGeometry | undefined,

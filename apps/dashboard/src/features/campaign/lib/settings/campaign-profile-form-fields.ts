@@ -105,6 +105,7 @@ export function buildSettingsIdentityTabFields(campaignId: string): FormItem[] {
         {
           kind: 'slot',
           name: 'media',
+          sharedBindingNames: ['media'],
           chrome: { variant: 'none' },
           render: () => createElement(CampaignSettingsIdentityMediaField, { campaignId }),
         },

@@ -1,5 +1,4 @@
 import type { ReactElement } from 'react'
-import { z } from 'zod'
 import {
   ARMOR_CATEGORIES,
   ARMOR_CATEGORY_ENTRIES,
@@ -13,15 +12,6 @@ import {
   TOOL_CATEGORY_ENTRIES,
   WEAPON_CATEGORIES,
   WEAPON_CATEGORY_ENTRIES,
-  addCustomRefinementIssue,
-  armorCategorySchema,
-  defineMessage,
-  equipmentKindSchema,
-  fieldValidationMessages,
-  gearKindSchema,
-  spellcastingGearKindSchema,
-  toolCategorySchema,
-  weaponCategorySchema,
 } from '@rpg/contracts'
 import {
   combineFieldVisibilityAll,
@@ -41,48 +31,29 @@ import {
   PROFICIENCY_LINK_GRANT_HINT,
   PROFICIENCY_LINK_NO_ELIGIBLE_CHOICES_HINT,
 } from './equipment-grant-form-labels'
+import {
+  EQUIPMENT_GRANT_ITEM_KINDS,
+  EQUIPMENT_GRANT_TARGET_SOURCES,
+  EQUIPMENT_POOL_CATEGORY_ANY,
+  EQUIPMENT_POOL_SOURCES,
+} from './equipment-grant-form-schema'
 
-/** Sentinel for “any category” in single-select pool category fields (Radix Select rejects `''`). */
-export const EQUIPMENT_POOL_CATEGORY_ANY = '__any__' as const
+export {
+  EQUIPMENT_GRANT_ITEM_KINDS,
+  EQUIPMENT_GRANT_TARGET_SOURCES,
+  EQUIPMENT_POOL_CATEGORY_ANY,
+  EQUIPMENT_POOL_SOURCES,
+  equipmentGrantValidationMessages,
+  equipmentGrantChoiceItemFormSchema,
+  equipmentGrantItemFormSchema,
+  grantedEquipmentItemFormSchema,
+  type EquipmentGrantChoiceItemForm,
+  type EquipmentGrantItemForm,
+  type GrantedEquipmentItemForm,
+} from './equipment-grant-form-schema'
 
 /** React key for the equipment choice pool inline sentence (segments still bind `choose`). */
 export const EQUIPMENT_CHOICE_POOL_SENTENCE_FIELD_NAME = 'equipmentChoicePoolSentence' as const
-
-/** Equipment grant validation messages (tier 3 form overrides). */
-export const equipmentGrantValidationMessages = {
-  explicitPoolSlugsRequired: defineMessage(
-    'validation.equipmentGrant.explicitPoolSlugsRequired',
-    () => 'Specific item lists require at least one equipment item.',
-    () => 'Missing pool equipment',
-  ),
-  filteredPoolKindRequired: defineMessage(
-    'validation.equipmentGrant.filteredPoolKindRequired',
-    () => 'Filtered pools require an equipment type.',
-    () => 'Missing equipment type',
-  ),
-  proficiencyChoiceRequired: defineMessage(
-    'validation.equipmentGrant.proficiencyChoiceRequired',
-    () => 'Choose a proficiency choice for this grant.',
-    () => 'Missing proficiency choice',
-  ),
-  missingProficiencyChoice: defineMessage<{ choiceId: string }>(
-    'validation.equipmentGrant.missingProficiencyChoice',
-    ({ choiceId }) => `Linked proficiency choice unavailable. Could not find "${choiceId}".`,
-    () => 'Missing proficiency link',
-  ),
-  ineligibleProficiencyChoice: defineMessage(
-    'validation.equipmentGrant.ineligibleProficiencyChoice',
-    () =>
-      'Linked proficiency choice is no longer eligible. It must be a tool choice that selects exactly one option.',
-    () => 'Ineligible proficiency link',
-  ),
-}
-
-export const EQUIPMENT_GRANT_ITEM_KINDS = ['grant', 'choice'] as const
-
-export const EQUIPMENT_GRANT_TARGET_SOURCES = ['equipment', 'proficiency_choice'] as const
-
-export const EQUIPMENT_POOL_SOURCES = ['explicit', 'filtered'] as const
 
 const itemKindOptions = toOptions(EQUIPMENT_GRANT_ITEM_KINDS, EQUIPMENT_GRANT_ITEM_KIND_LABELS)
 
@@ -137,82 +108,6 @@ const spellcastingGearKindOptions = toOptions(
 function categoryOptionsWithAny(options: { value: string; label: string }[]) {
   return [{ value: EQUIPMENT_POOL_CATEGORY_ANY, label: 'Any' }, ...options]
 }
-
-export const grantedEquipmentItemFormSchema = z
-  .object({
-    itemKind: z.literal('grant'),
-    grantTargetSource: z.enum(EQUIPMENT_GRANT_TARGET_SOURCES).default('equipment'),
-    equipmentSlug: z.string().optional(),
-    proficiencyChoiceId: z.string().optional(),
-    quantity: z.coerce.number().int().min(1).default(1),
-    equipped: z.boolean().optional(),
-  })
-  .superRefine((row, ctx) => {
-    if (row.grantTargetSource === 'equipment' && !row.equipmentSlug?.trim()) {
-      addCustomRefinementIssue(
-        ctx,
-        fieldValidationMessages.requiredSelect({ label: 'Equipment' }),
-        ['equipmentSlug'],
-      )
-    }
-
-    if (row.grantTargetSource === 'proficiency_choice' && !row.proficiencyChoiceId?.trim()) {
-      addCustomRefinementIssue(ctx, equipmentGrantValidationMessages.proficiencyChoiceRequired(), [
-        'proficiencyChoiceId',
-      ])
-    }
-  })
-
-export const equipmentGrantChoiceItemFormSchema = z
-  .object({
-    itemKind: z.literal('choice'),
-    choose: z.coerce.number().int().min(1).default(1),
-    poolSource: z.enum(EQUIPMENT_POOL_SOURCES).default('filtered'),
-    poolEquipmentSlugs: z.array(z.string().min(1)).optional(),
-    poolEquipmentKind: equipmentKindSchema.optional(),
-    poolToolCategory: z
-      .union([toolCategorySchema, z.literal(EQUIPMENT_POOL_CATEGORY_ANY)])
-      .optional(),
-    poolWeaponCategory: z
-      .union([weaponCategorySchema, z.literal(EQUIPMENT_POOL_CATEGORY_ANY)])
-      .optional(),
-    poolArmorCategory: z
-      .union([armorCategorySchema, z.literal(EQUIPMENT_POOL_CATEGORY_ANY)])
-      .optional(),
-    poolGearKind: z.union([gearKindSchema, z.literal(EQUIPMENT_POOL_CATEGORY_ANY)]).optional(),
-    poolSpellcastingGearKind: z
-      .union([spellcastingGearKindSchema, z.literal(EQUIPMENT_POOL_CATEGORY_ANY)])
-      .optional(),
-  })
-  .superRefine((row, ctx) => {
-    if (row.poolSource === 'explicit') {
-      if (!row.poolEquipmentSlugs?.length) {
-        addCustomRefinementIssue(
-          ctx,
-          equipmentGrantValidationMessages.explicitPoolSlugsRequired(),
-          ['poolEquipmentSlugs'],
-        )
-      }
-      return
-    }
-
-    if (!row.poolEquipmentKind) {
-      addCustomRefinementIssue(ctx, equipmentGrantValidationMessages.filteredPoolKindRequired(), [
-        'poolEquipmentKind',
-      ])
-    }
-  })
-
-export const equipmentGrantItemFormSchema = z.discriminatedUnion('itemKind', [
-  grantedEquipmentItemFormSchema,
-  equipmentGrantChoiceItemFormSchema,
-])
-
-export type EquipmentGrantItemForm = z.infer<typeof equipmentGrantItemFormSchema>
-
-export type GrantedEquipmentItemForm = Extract<EquipmentGrantItemForm, { itemKind: 'grant' }>
-
-export type EquipmentGrantChoiceItemForm = Extract<EquipmentGrantItemForm, { itemKind: 'choice' }>
 
 function withGuard(
   visibility: FieldVisibility | undefined,

@@ -15,6 +15,7 @@ const SPELLCASTING_ADAPTER_INPUTS = [
   'spellcasting',
   'spellSelectionModel',
   'spellSelectionChangePackage',
+  'cantripChangePackage',
   'spellbookAcquisitionIrregular',
   'spellbookAcquisitionStarting',
   'spellbookAcquisitionPerLevel',

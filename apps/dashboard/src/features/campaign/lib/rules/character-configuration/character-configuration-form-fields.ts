@@ -71,7 +71,8 @@ import {
   languageProficiencyGrantsFormSchema,
 } from './language-proficiency-form-fields'
 import { languageProficiencyRulesDefaultValues } from './language-proficiency-form-values'
-import { levelZeroNpcsFields, levelZeroNpcsFormSchema } from './level-zero-npc-form-fields'
+import { levelZeroNpcsFormSchema } from './level-zero-npc-form-schema'
+import { levelZeroNpcsFields } from './level-zero-npc-form-fields'
 import { formatLevelZeroWeaponProficienciesReview } from './level-zero-weapon-proficiencies-review.lib'
 import { standardArrayFormFields } from '@/lib/forms/standard-array-form-fields'
 import {

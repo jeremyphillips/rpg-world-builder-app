@@ -26,7 +26,10 @@ import {
 } from './content-movement-form-fields'
 
 function alternativeGroupFromFactory() {
-  const monsterGroup = movementWithHoverGroup({ includeMovementAlternative: true })
+  const monsterGroup = movementWithHoverGroup({
+    includeMovementAlternative: true,
+    sectionHeading: false,
+  })
   expect(isContainer(monsterGroup) && monsterGroup.kind === 'group').toBe(true)
   if (!isContainer(monsterGroup) || monsterGroup.kind !== 'group') {
     throw new Error('expected movementWithHoverGroup root group')
@@ -196,7 +199,7 @@ describe('content movement form fields', () => {
   })
 
   it('movementWithHoverGroup stacks movement array and hover without a section heading', () => {
-    const group = movementWithHoverGroup()
+    const group = movementWithHoverGroup({ sectionHeading: false })
     expect(isContainer(group) && group.kind === 'group').toBe(true)
     if (!isContainer(group) || group.kind !== 'group') return
     expect(group.heading).toBeUndefined()

@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react'
+import { useCallback, type ComponentType, type ReactNode } from 'react'
 import type { DefaultValues, FieldValues, UseFormReturn } from 'react-hook-form'
 import type { ZodType } from 'zod'
 import {
@@ -42,6 +42,7 @@ export function StampEditProbeLayout<TFormValues extends FieldValues>({
   submitLabel = 'Save changes',
   formError,
   producerBoundary: ProducerBoundary,
+  mergeDefaultValuesOnSubmit = false,
 }: {
   schema: ZodType<TFormValues>
   defaultValues?: DefaultValues<TFormValues>
@@ -50,8 +51,27 @@ export function StampEditProbeLayout<TFormValues extends FieldValues>({
   formError: string | null
   onSubmit: (values: TFormValues, form: UseFormReturn<TFormValues>) => Promise<void>
   producerBoundary?: ComponentType<{ children: ReactNode }>
+  /** When the mounted probe field surface is narrower than the commit schema baseline. */
+  mergeDefaultValuesOnSubmit?: boolean
 }) {
   const Boundary = ProducerBoundary ?? (({ children }: { children: ReactNode }) => children)
+
+  const handleSubmit = useCallback(
+    async (values: TFormValues, form: UseFormReturn<TFormValues>) => {
+      if (!mergeDefaultValuesOnSubmit || defaultValues === undefined) {
+        await onSubmit(values, form)
+        return
+      }
+      await onSubmit(
+        {
+          ...defaultValues,
+          ...values,
+        } as TFormValues,
+        form,
+      )
+    },
+    [defaultValues, mergeDefaultValuesOnSubmit, onSubmit],
+  )
 
   return (
     <Form<TFormValues>
@@ -62,7 +82,7 @@ export function StampEditProbeLayout<TFormValues extends FieldValues>({
       fields={probeFields}
       defaultValues={defaultValues}
       formError={formError ?? undefined}
-      onSubmit={onSubmit}
+      onSubmit={handleSubmit}
       producerBoundary={Boundary}
       contentWrapper={(content) => (
         <>

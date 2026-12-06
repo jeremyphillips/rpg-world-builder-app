@@ -8,7 +8,10 @@ import {
   formatEffectReferenceTitle,
   resolveEffectReferenceById,
 } from './resolution-effect-reference.lib'
-import { RESOLUTION_OUTCOME_AMOUNT_OPTIONS } from './resolution-form-labels'
+import {
+  RESOLUTION_OUTCOME_AMOUNT_OPTIONS,
+  spellOutcomeAmountOptionsExcludingNone,
+} from './resolution-form-option-maps'
 import type {
   ResolutionEffectFormItem,
   ResolutionOutcomeEffectReferenceFormItem,
@@ -16,6 +19,9 @@ import type {
 import { RESOLUTION_FIELD_NAME } from './resolution-form-values'
 
 const RESOLUTION_EFFECTS_FIELD = `${RESOLUTION_FIELD_NAME}.effects` as const
+
+/** Row-scoped library watch key aligned with spell outcome `filterSelect.dependsOn`. */
+export const OUTCOME_APPLICATION_LIBRARY_DEPENDS_ON = '../../../../effects' as const
 
 /** Leaf fields for resolver field-order and custom outcome rows. */
 export const outcomeApplicationEffectIdField = {
@@ -64,20 +70,19 @@ export function createOutcomeApplicationAppendValue(
   }
 }
 
-const SPELL_OUTCOME_AMOUNT_OPTIONS = RESOLUTION_OUTCOME_AMOUNT_OPTIONS.filter(
-  (option) => option.value !== 'none',
-)
-
 export function amountOptionsForEffect(
   effect: ResolutionEffectFormItem | undefined,
 ): FieldOption[] {
+  const spellOutcomeAmountOptions = spellOutcomeAmountOptionsExcludingNone()
   if (!effect || !supportsPartialApplicationForEffectKind(effect.kind)) {
-    return SPELL_OUTCOME_AMOUNT_OPTIONS.filter((option) => option.value === 'full').map(
-      (option) => ({ ...option }),
-    )
+    return spellOutcomeAmountOptions
+      .filter((option) => option.value === 'full')
+      .map((option) => ({
+        ...option,
+      }))
   }
 
-  return SPELL_OUTCOME_AMOUNT_OPTIONS.map((option) => ({ ...option }))
+  return spellOutcomeAmountOptions.map((option) => ({ ...option }))
 }
 
 export function outcomeApplicationsFieldPath(
@@ -104,7 +109,9 @@ export function outcomeApplicationAmountOptions({
   const row = arrayItems[rowIndex] as ResolutionOutcomeEffectReferenceFormItem | undefined
   if (!row?.effectId) return [...options]
 
-  const effects = (watchedValues[RESOLUTION_EFFECTS_FIELD] as ResolutionEffectFormItem[]) ?? []
+  const effects = (watchedValues[OUTCOME_APPLICATION_LIBRARY_DEPENDS_ON] ??
+    watchedValues[RESOLUTION_EFFECTS_FIELD] ??
+    []) as ResolutionEffectFormItem[]
   const effect = findResolutionEffectById(effects, row.effectId)
   const allowed = new Set(amountOptionsForEffect(effect).map((option) => option.value))
   return options.filter((option) => allowed.has(String(option.value)))

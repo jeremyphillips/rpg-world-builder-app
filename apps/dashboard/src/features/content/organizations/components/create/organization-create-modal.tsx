@@ -18,7 +18,7 @@ import {
   formatContentCreateHeading,
 } from '../../../lib/content-type-labels'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
-import { serializeContentFormInput } from '../../../lib/forms/registry/content-form-serialize-input.lib'
+import { prepareSerializedContentFormWrite } from '../../../lib/forms/shells/submit/pipeline/prepare-serialized-content-form-write.lib'
 import {
   ContentFormHost,
   type ContentFormHostLeaveBridge,
@@ -92,25 +92,26 @@ function OrganizationCreateModalForm({
       resolverFields: resolveContentFormNavigationFields(organizationFormDef, ctx),
       formId: formKey,
     },
-    persist: async (values, form) => {
+    prepareWrite: (values, form) =>
+      prepareSerializedContentFormWrite({
+        def: organizationFormDef,
+        values,
+        form,
+        inputCtx: {
+          weaponCategoryBySlug: ctx.options?.weaponCategoryBySlug,
+          campaignRules: ctx.campaignRules,
+          equipmentKind: ctx.equipmentKind,
+        },
+        validationIntent: 'publish',
+        operation: 'create',
+        rulesetId: ctx.rulesetId,
+      }),
+    persist: async (wireInput, _form) => {
       const { entity: created, deferredAccessFailed } = await createWithDeferredCampaignAccess({
         campaignId,
         routeKey: organizationFormDef.routeKey,
         createInput: {
-          ...(serializeContentFormInput(
-            organizationFormDef,
-            values,
-            {
-              weaponCategoryBySlug: ctx.options?.weaponCategoryBySlug,
-              campaignRules: ctx.campaignRules,
-              equipmentKind: ctx.equipmentKind,
-            },
-            'publish',
-            {
-              operation: 'create',
-              dirtyFields: form.formState.dirtyFields as Record<string, unknown>,
-            },
-          ) as Record<string, unknown>),
+          ...(wireInput as Record<string, unknown>),
           status: 'published' as const,
         },
         mutateAsync: (input) => mutation.mutateAsync(input) as Promise<{ id: string }>,

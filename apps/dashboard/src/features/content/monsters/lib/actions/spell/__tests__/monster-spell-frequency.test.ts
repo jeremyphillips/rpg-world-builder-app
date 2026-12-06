@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Spell } from '@rpg/contracts'
+import { makeSpell } from '@/test/fixtures/factories'
 
 import {
   castAtLevelUpcastLabel,
@@ -21,14 +21,14 @@ const longRest = (value: number) => ({
   recovery: { minimumRest: 'long' as const },
 })
 
-const detectThoughts = {
+const detectThoughts = makeSpell({
   name: 'Detect Thoughts',
   level: 2,
   school: 'divination',
   castingTime: { normal: { value: 1, unit: 'action' }, canBeCastAsRitual: false },
   range: { kind: 'self' },
   duration: { kind: 'timed', value: 1, unit: 'minute', concentration: true },
-} as Spell
+})
 
 describe('spell entry frequency', () => {
   it('treats an absent limit as At will and writes nothing until a day count is chosen', () => {

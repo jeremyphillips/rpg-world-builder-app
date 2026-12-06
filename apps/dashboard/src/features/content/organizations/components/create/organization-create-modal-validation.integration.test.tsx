@@ -15,7 +15,7 @@ import {
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeCharacterClass } from '@/test/fixtures/factories/character-class'
 import { makeTestQueryClient } from '@/test/render'
-import { STORY_CAMPAIGN_ID } from '../../../lib/fixtures/constants'
+import { STORY_CAMPAIGN_ID, STORY_RULESET_ID } from '../../../lib/fixtures/constants'
 import { OrganizationCreateModal } from './organization-create-modal'
 
 const mutateAsync = vi.fn()
@@ -36,6 +36,7 @@ vi.mock('../../../lib/forms/shells/layout/content-form-shell-layout', () => ({
   ContentFormOptionsGate: ({ children }: { children: (ctx: object) => ReactNode }) =>
     children({
       campaignId: STORY_CAMPAIGN_ID,
+      rulesetId: STORY_RULESET_ID,
       campaignRules: {},
       options: {
         classes: buildContentPurposeSelectors([rogueClass]),
