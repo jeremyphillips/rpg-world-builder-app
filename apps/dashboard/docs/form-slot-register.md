@@ -4,7 +4,7 @@ Production `kind: 'slot'` declarations in the dashboard. Tests, stories, and
 prose mentions are not declarations. `locations/README.md` names `kind: 'slot'`
 and is not one.
 
-**89 static literals in 37 files, 87 identities.**
+**91 static literals in 37 files, 89 identities.**
 
 The ratchet allowlist is
 `apps/dashboard/src/test/form-slot-literal-baseline.json`. Each key is the
@@ -239,6 +239,12 @@ The renderer owns label and hint; the slot returns one checkbox. Checked writes
 `true`, unchecked writes `undefined` (never `false` on mount or clear).
 `normalize-monster-form-values` deletes absent turn limits before publish.
 
+Spell row **frequency** is a **group** slot (`boundNames: ['limitedUse']`) whose
+`items` branch between a complete-path `_spellFrequencySelect` control and
+incomplete repair schema fields plus `_spellFrequencyIncompleteLimit`. Writes use
+`limitedUseFromSpellFrequency` and the incomplete-limit helpers in
+`monster-spell-frequency.ts`.
+
 Recharge-only `limitedUse` editors are a schema **group** plus an inner
 **control** slot on `_rechargeThreshold` (`boundNames: ['limitedUse']`). The slot
 returns one plain number input (d6 threshold 2–6) with `rechargeValueFromRaw`
@@ -259,7 +265,7 @@ assignment boards, media, campaign availability (`available`,
 resolution graph (`_resolutionOutcomes`, `_resolutionProgression`,
 `_resolutionEmptyState`, `_collapsedMissOutcomeGate`, `_saveRepeatSave`,
 `_saveSharedOutcomeAdd`, `_saveSharedOutcomeSection`),
-`frequency`, `usageReferences`, builder registration slots,
+`usageReferences`, builder registration slots,
 `publishCatalogWriteGate`, proficiency cues, narrative generation, and
 `attackRangeCluster`.
 
@@ -279,7 +285,7 @@ A slot that needs one of these stays a slot.
 - Display `html`, and previews that need whole-form normalization or a title hook.
   Display supports `text`, `notice`, and data-only `rulesPreview`. Master–detail row fields reserve the preview for the detail shell and reject both static and resolved `rulesPreview` blocks.
   Class feature tables and monster action range, casting, recharge, turn-limit,
-  component requirement, and spell frequency slots declare their relative
+  component requirement, and spell frequency group declare their relative
   `boundNames`. Spell frequency owns the spell row’s `limitedUse` path and
   reads the action-level limit for context.
 - Display inside `kind: 'row'`.
@@ -336,12 +342,11 @@ reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (
 
 ### Remaining legacy identities (§13 holdouts)
 
-| Identity                                | Location                                   | Blocker                                               |
-| --------------------------------------- | ------------------------------------------ | ----------------------------------------------------- |
-| `frequency`                             | `shared-mechanics.tsx`                     | Branches must become visibility-selected `FormItem[]` |
-| `communication.telepathy`               | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement                |
-| `culture.naming.personalNameComponents` | `species-culture-form-fields.ts`           | Optional-disclosure empty-list semantics              |
-| `omittedComponents` (spell)             | `monster-spell-component-form-fields.tsx`  | Checkbox group vs chips decision                      |
+| Identity                                | Location                                   | Blocker                                  |
+| --------------------------------------- | ------------------------------------------ | ---------------------------------------- |
+| `communication.telepathy`               | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement   |
+| `culture.naming.personalNameComponents` | `species-culture-form-fields.ts`           | Optional-disclosure empty-list semantics |
+| `omittedComponents` (spell)             | `monster-spell-component-form-fields.tsx`  | Checkbox group vs chips decision         |
 
 Effect, control, group, and content classifications for migrated identities live in
 [forms.md — Slot compositions](../../../packages/ui/docs/forms.md#slot-compositions-kindslot).

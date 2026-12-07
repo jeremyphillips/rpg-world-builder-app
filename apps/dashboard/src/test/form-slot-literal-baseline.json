@@ -45,6 +45,8 @@
   "features/content/monsters/lib/actions/detail-fields/shared-mechanics.tsx::castingAbility": 1,
   "features/content/monsters/lib/actions/detail-fields/monster-action-recharge-field.tsx::_rechargeThreshold": 1,
   "features/content/monsters/lib/actions/detail-fields/shared-mechanics.tsx::frequency": 1,
+  "features/content/monsters/lib/actions/spell/monster-spell-frequency-fields.ts::_spellFrequencyIncompleteLimit": 1,
+  "features/content/monsters/lib/actions/spell/monster-spell-frequency-fields.ts::_spellFrequencySelect": 1,
   "features/content/monsters/lib/actions/multiattack/monster-multiattack-form-fields.tsx::multiattackEmptyAttacks": 1,
   "features/content/monsters/lib/actions/multiattack/monster-multiattack-form-fields.tsx::multiattackPersist": 1,
   "features/content/monsters/lib/actions/multiattack/monster-multiattack-form-fields.tsx::multiattackUseStepKind": 1,

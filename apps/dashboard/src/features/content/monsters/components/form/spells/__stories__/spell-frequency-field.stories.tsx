@@ -1,34 +1,47 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { FormItems } from '@rpg/ui/form'
 import { FormProvider, useForm } from 'react-hook-form'
 
-import { MonsterSpellFrequencyField } from '../spell-frequency-field'
+import { monsterSpellFrequencyGroupItems } from '../../../../lib/actions/spell/monster-spell-frequency-fields'
+import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 const meta = {
-  title: 'Dashboard/Content/Monsters/MonsterSpellFrequencyField',
-  component: MonsterSpellFrequencyField,
-  args: {
-    spellLimitName: 'spell.limitedUse',
-    actionLimitName: 'limitedUse',
-  },
-} satisfies Meta<typeof MonsterSpellFrequencyField>
+  title: 'Dashboard/Content/Monsters/MonsterSpellFrequencyGroup',
+  parameters: { layout: 'padded' },
+} satisfies Meta
 
 export default meta
 
 type Story = StoryObj<typeof meta>
 
-function Host({
-  spellLimitedUse,
-  actionLimitedUse,
-}: {
-  spellLimitedUse?: unknown
-  actionLimitedUse?: unknown
-}) {
-  const form = useForm({
-    defaultValues: { spell: { limitedUse: spellLimitedUse }, limitedUse: actionLimitedUse },
+function Host({ limitedUse }: { limitedUse?: unknown }) {
+  const form = useForm<MonsterFormValues>({
+    defaultValues: {
+      actions: [
+        {
+          id: 'cast',
+          kind: 'spell',
+          name: 'Spellcasting',
+          spells: [{ spellId: 'fireball', limitedUse }],
+        },
+      ],
+    } as MonsterFormValues,
   })
   return (
     <FormProvider {...form}>
-      <MonsterSpellFrequencyField spellLimitName="spell.limitedUse" actionLimitName="limitedUse" />
+      <FormItems
+        idPrefix="spell-frequency-story"
+        namePrefix="actions.0.spells.0"
+        items={[
+          {
+            kind: 'slot',
+            composition: 'group',
+            name: 'frequency',
+            boundNames: ['limitedUse'],
+            items: monsterSpellFrequencyGroupItems(),
+          },
+        ]}
+      />
     </FormProvider>
   )
 }
@@ -37,12 +50,12 @@ export const AtWill: Story = {
   render: () => <Host />,
 }
 
-export const SharedPool: Story = {
+export const PerEntryPool: Story = {
   render: () => (
     <Host
-      actionLimitedUse={{
+      limitedUse={{
         kind: 'uses',
-        count: { kind: 'fixed', value: 3 },
+        count: { kind: 'fixed', value: 2 },
         recovery: { minimumRest: 'long' },
       }}
     />

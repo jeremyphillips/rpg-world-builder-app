@@ -69,7 +69,7 @@ import {
   MonsterSpellChangeAction,
   MonsterSpellEntryCard,
 } from '../../../components/form/spells/spell-entry-card'
-import { MonsterSpellFrequencySlot } from '../../../components/form/slots/spells/frequency.slot'
+import { monsterSpellFrequencyGroupItems } from '../spell/monster-spell-frequency-fields'
 import { monsterActionSaveSection } from './save-authoring'
 
 function meleeVisibility(name: 'mode' | 'modes'): FieldVisibility {
@@ -338,10 +338,11 @@ function monsterActionSpellMechanics(input: {
           fields: [
             {
               kind: 'slot',
+              composition: 'group',
               name: 'frequency',
               boundNames: ['limitedUse'],
               width: '1/2',
-              render: () => <MonsterSpellFrequencySlot />,
+              items: monsterSpellFrequencyGroupItems(),
             },
             monsterSpellCastAtLevelField({
               catalog: input.ctx.spellCatalogById,
