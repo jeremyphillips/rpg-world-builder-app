@@ -2,6 +2,7 @@ import type { Request, Response } from 'express'
 import type { CompleteCampaignOnboardingInput } from '@rpg/contracts'
 
 import { runCampaignCharacterAssignmentAction } from './participation/character-assignment/run-campaign-character-assignment-action.lib'
+import { respondWithCampaignCharacterAssignmentOutcome } from './participation/character-assignment/respond-campaign-character-assignment-outcome.lib'
 import {
   completeCampaignOnboardingForUser,
   getCampaignOnboardingContext,
@@ -37,5 +38,5 @@ export async function completeOnboarding(req: Request, res: Response): Promise<v
       ...body,
     }),
   )
-  res.status(200).json(result)
+  respondWithCampaignCharacterAssignmentOutcome(res, result)
 }

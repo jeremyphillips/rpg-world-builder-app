@@ -7,28 +7,29 @@ import { resolveCampaignEmblemImageUrl } from '../campaign'
 import { HttpError } from '../../lib/http-error'
 import { buildCampaignContentEligibilityIndex } from '../campaign-invite'
 import { findUsersByIds } from '../user'
-import { CampaignMembershipModel } from './campaign-membership.model'
+import {
+  listControllerMembershipRecordsForCampaign,
+  type CampaignMembershipControllerRecord,
+} from './membership/campaign-membership.repository'
 import { findCampaignById } from './find-campaign-by-id'
 import { listOpenParticipationsForCampaign } from './participation/campaign-character-participation.repository'
 
-type MembershipRecord = {
-  _id: unknown
-  userId: string
-  controlledCharacterIds?: string[]
+function readControlledCharacterId(membership: CampaignMembershipControllerRecord): string | null {
+  return membership.controlledCharacterId ?? null
 }
 
 function buildControllerByCharacterId(
-  memberships: MembershipRecord[],
+  memberships: CampaignMembershipControllerRecord[],
 ): Map<string, { membershipId: string; userId: string }> {
   const controllerByCharacterId = new Map<string, { membershipId: string; userId: string }>()
 
   for (const membership of memberships) {
-    for (const characterId of membership.controlledCharacterIds ?? []) {
-      controllerByCharacterId.set(characterId, {
-        membershipId: String(membership._id),
-        userId: membership.userId,
-      })
-    }
+    const controlledCharacterId = readControlledCharacterId(membership)
+    if (!controlledCharacterId) continue
+    controllerByCharacterId.set(controlledCharacterId, {
+      membershipId: String(membership._id),
+      userId: membership.userId,
+    })
   }
 
   return controllerByCharacterId
@@ -52,9 +53,7 @@ export async function listCampaignCharactersForViewer(input: {
 
   const [participations, memberships, contentIndex] = await Promise.all([
     listOpenParticipationsForCampaign(campaignId),
-    CampaignMembershipModel.find({ campaignId })
-      .select('userId controlledCharacterIds')
-      .lean<MembershipRecord[]>(),
+    listControllerMembershipRecordsForCampaign(campaignId),
     buildCampaignContentEligibilityIndex(campaignId),
   ])
 

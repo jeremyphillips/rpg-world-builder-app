@@ -54,7 +54,7 @@ describe('indexCharacterLanguageBlockersByLanguageId', () => {
       viewer: {
         userId: 'user_1',
         role: 'pc',
-        controlledCharacterIds: ['char_visible'],
+        pcCharacterIds: ['char_visible'],
       },
     })
 
@@ -104,7 +104,7 @@ describe('indexCharacterLanguageBlockersByLanguageId', () => {
       viewer: {
         userId: 'user_1',
         role: 'pc',
-        controlledCharacterIds: ['char_visible'],
+        pcCharacterIds: ['char_visible'],
       },
     })
 

@@ -99,9 +99,5 @@ export async function completeCampaignOnboardingForUser(
     userEmail: string
   },
 ): Promise<CompleteCampaignOnboardingResult> {
-  const result = await completeCampaignOnboarding(input)
-
-  // TODO(notifications): notify campaign owners when onboarding completes.
-
-  return result
+  return completeCampaignOnboarding(input)
 }

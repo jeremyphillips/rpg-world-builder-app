@@ -1,6 +1,6 @@
 import type { CampaignInviteInviteeListItem } from '@rpg/contracts'
 
-import { CampaignMembershipModel } from '../campaign'
+import { listMembershipCampaignIdsForUser } from '../campaign/membership/campaign-membership.repository'
 import { CampaignModel, type CampaignSchemaType } from '../campaign'
 import { findUsersByIds } from '../user'
 import { expireInviteIfNeeded, normalizeInviteEmail } from './campaign-invite.lib'
@@ -15,12 +15,12 @@ export async function listPendingCampaignInvitesForUser(
   userEmail: string,
 ): Promise<CampaignInviteInviteeListItem[]> {
   const { normalizedEmail } = normalizeInviteEmail(userEmail)
-  const [pendingInvites, memberships] = await Promise.all([
+  const [pendingInvites, membershipCampaignIds] = await Promise.all([
     listPendingInvitesByNormalizedEmail(normalizedEmail),
-    CampaignMembershipModel.find({ userId }).select('campaignId').lean<{ campaignId: string }[]>(),
+    listMembershipCampaignIdsForUser(userId),
   ])
 
-  const memberCampaignIds = new Set(memberships.map((membership) => membership.campaignId))
+  const memberCampaignIds = new Set(membershipCampaignIds)
 
   const activeInvites = (
     await Promise.all(pendingInvites.map((invite) => expireInviteIfNeeded(invite)))

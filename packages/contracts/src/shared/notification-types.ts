@@ -5,7 +5,7 @@ export const NOTIFICATION_TYPES = [
   'campaign.invite.received',
   'campaign.invite.cancelled',
   'campaign.invite.accepted',
-  'campaign.invite.completed',
+  'campaign.member.assigned',
   'campaign.member.removed',
   'message.direct.received',
 ] as const

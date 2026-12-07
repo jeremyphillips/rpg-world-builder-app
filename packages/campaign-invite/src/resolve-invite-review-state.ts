@@ -21,7 +21,6 @@ export type InviteViewState =
   | { kind: 'unauthenticated'; resolution: CampaignInviteResolution }
   | { kind: 'email_mismatch'; resolution: CampaignInvitePublicResolution }
   | { kind: 'accepting' }
-  | { kind: 'completed'; campaignId: string; canOpenCampaign: boolean }
   | { kind: 'pending_review'; resolution: CampaignInviteResolution }
   | { kind: 'accepted_continue'; resolution: CampaignInviteResolution }
 
@@ -39,7 +38,6 @@ export function resolveInviteMaskedEmail(resolution: CampaignInvitePublicResolut
 
 function resolveResolutionStatusState(
   resolution: CampaignInviteResolution,
-  sessionUser: SessionUser | undefined,
 ): InviteViewState | null {
   if (resolution.status === 'expired') {
     return { kind: 'terminal', reason: 'expired' }
@@ -47,14 +45,6 @@ function resolveResolutionStatusState(
 
   if (resolution.status === 'revoked') {
     return { kind: 'terminal', reason: 'revoked' }
-  }
-
-  if (resolution.status === 'completed') {
-    return {
-      kind: 'completed',
-      campaignId: resolution.campaignId,
-      canOpenCampaign: Boolean(sessionUser),
-    }
   }
 
   return null
@@ -112,7 +102,7 @@ export function resolveInviteViewState({
     return { kind: 'error', message: resolutionErrorMessage }
   }
 
-  const statusState = resolveResolutionStatusState(resolution, sessionUser)
+  const statusState = resolveResolutionStatusState(resolution)
   if (statusState) {
     return statusState
   }

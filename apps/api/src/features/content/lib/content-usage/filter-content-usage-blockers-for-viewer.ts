@@ -18,7 +18,7 @@ function viewerFromContext(ctx: ContentUsageResolverContext) {
   }
   return buildContentViewerFromCampaignContext({
     campaignRole: ctx.viewer.role,
-    pcCharacterIds: [...ctx.viewer.controlledCharacterIds],
+    pcCharacterIds: [...ctx.viewer.pcCharacterIds],
   })
 }
 

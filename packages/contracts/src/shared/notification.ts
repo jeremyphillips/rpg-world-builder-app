@@ -3,8 +3,8 @@ import { z } from 'zod'
 import {
   campaignInviteAcceptedPayloadSchema,
   campaignInviteCancelledPayloadSchema,
-  campaignInviteCompletedPayloadSchema,
   campaignInviteReceivedPayloadSchema,
+  campaignMemberAssignedPayloadSchema,
   campaignMemberRemovedPayloadSchema,
   messageDirectReceivedPayloadSchema,
 } from './notification-payloads'
@@ -81,8 +81,8 @@ export const notificationSchema = z.discriminatedUnion('type', [
   z.object({
     ...notificationPreviewFields,
     ...notificationTimestampFields,
-    type: z.literal('campaign.invite.completed'),
-    payload: campaignInviteCompletedPayloadSchema,
+    type: z.literal('campaign.member.assigned'),
+    payload: campaignMemberAssignedPayloadSchema,
   }),
   z.object({
     ...notificationPreviewFields,

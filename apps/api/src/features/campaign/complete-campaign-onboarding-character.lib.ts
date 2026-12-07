@@ -1,19 +1,18 @@
 import type {
+  CharacterBuilderDraft,
   CompleteCampaignOnboardingInput,
   CompleteCampaignOnboardingResult,
-  CreateCharacterInput,
 } from '@rpg/contracts'
 
 import { completeCampaignCharacterAssignment } from './participation/character-assignment/complete-campaign-character-assignment.lib'
 import { resolveCampaignOnboardingCompletionContext } from './resolve-campaign-onboarding-completion-context.lib'
-import { resolveLinkedAcceptedInviteForOnboardingComplete } from './resolve-linked-onboarding-invite.lib'
 
 export async function completeCampaignOnboardingWithCharacter(input: {
   campaignId: string
   userId: string
   userEmail: string
   characterSource:
-    | { kind: 'new'; character: CreateCharacterInput }
+    | { kind: 'new'; draft: CharacterBuilderDraft }
     | { kind: 'existing'; characterId: string }
 }): Promise<CompleteCampaignOnboardingResult> {
   const contextResult = await resolveCampaignOnboardingCompletionContext({
@@ -25,16 +24,11 @@ export async function completeCampaignOnboardingWithCharacter(input: {
         : { kind: 'new' },
   })
 
-  if (contextResult.kind === 'idempotent') {
+  if (contextResult.kind === 'terminal') {
     return contextResult.result
   }
 
   const { context } = contextResult
-  const linkedInvite = await resolveLinkedAcceptedInviteForOnboardingComplete({
-    campaignId: input.campaignId,
-    userId: input.userId,
-    userEmail: input.userEmail,
-  })
 
   return completeCampaignCharacterAssignment({
     userId: input.userId,
@@ -42,9 +36,8 @@ export async function completeCampaignOnboardingWithCharacter(input: {
     membershipId: context.membershipId,
     characterSource:
       input.characterSource.kind === 'new'
-        ? { kind: 'new', characterInput: input.characterSource.character }
+        ? { kind: 'new', draft: input.characterSource.draft }
         : { kind: 'existing', characterId: input.characterSource.characterId },
-    invitePolicy: { linkedInviteId: linkedInvite?.id, completedByUserId: input.userId },
   })
 }
 
@@ -68,6 +61,6 @@ export async function completeCampaignOnboarding(
     campaignId: input.campaignId,
     userId: input.userId,
     userEmail: input.userEmail,
-    characterSource: { kind: 'new', character: input.character },
+    characterSource: { kind: 'new', draft: input.draft },
   })
 }

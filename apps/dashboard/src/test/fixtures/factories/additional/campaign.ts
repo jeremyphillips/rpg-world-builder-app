@@ -41,7 +41,8 @@ export function makeCampaignListItem(overrides: Partial<CampaignListItem> = {}):
   return {
     ...base,
     campaignRole: overrides.campaignRole ?? 'owner',
-    controlledCharacterIds: overrides.controlledCharacterIds ?? [],
+    controlledCharacterId:
+      overrides.controlledCharacterId === undefined ? null : overrides.controlledCharacterId,
     openControlledCharacterIds: overrides.openControlledCharacterIds ?? [],
     viewerState: overrides.viewerState ?? VIEWER_STATE.ready,
     playerMemberCount: overrides.playerMemberCount ?? 0,

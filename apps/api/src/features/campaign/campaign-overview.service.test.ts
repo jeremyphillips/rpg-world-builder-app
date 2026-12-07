@@ -7,7 +7,7 @@ import { makeTestCampaign } from '../../test/fixtures/campaigns'
 import { makeTestUser } from '../../test/fixtures/users'
 import { assignPcToCampaignMember } from '../../test/helpers/campaign-participation'
 import { useIntegrationDb } from '../../test/setup/integration-db'
-import { addControlledCharacterToMembership } from './participation/assign-controlled-pc.service'
+import { setControlledCharacterOnMembership } from './participation/assign-controlled-pc.service'
 import { CampaignMembershipModel } from './campaign-membership.model'
 import {
   listCampaignMembersForOverview,
@@ -80,7 +80,7 @@ describe('campaign overview service', () => {
       campaignId,
       userId: player.id,
     }).lean()
-    await addControlledCharacterToMembership({
+    await setControlledCharacterOnMembership({
       membershipId: String(membership!._id),
       characterId: character.id,
     })
@@ -90,7 +90,7 @@ describe('campaign overview service', () => {
 
     expect(playerMember).toMatchObject({
       role: 'pc',
-      onboardingState: undefined,
+      onboardingState: 'membership_repair',
     })
   })
 

@@ -5,6 +5,8 @@ export const unitTestFiles = [
   'src/features/campaign-invite/campaign-invite.model.test.ts',
   'src/features/campaign/load-campaign-onboarding-gate.lib.test.ts',
   'src/features/campaign/participation/character-assignment/campaign-character-assignment-failure.lib.test.ts',
+  'src/features/campaign/participation/character-assignment/resolve-campaign-character-assignment-write-outcome.lib.test.ts',
+  'src/features/campaign/participation/character-assignment/publish-campaign-member-assigned-after-assignment.lib.test.ts',
   'src/features/campaign/resolve-campaign-onboarding-completion-context.lib.test.ts',
   'src/features/character-import/dnd-beyond-acquisition.service.test.ts',
   'src/features/character/lib/build-character-card-summary-dto.lib.test.ts',

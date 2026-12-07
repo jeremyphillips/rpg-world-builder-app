@@ -1,6 +1,13 @@
-import type { CharacterEligibilitySubject, CreateCharacterInput, PcCharacter } from '@rpg/contracts'
+import type {
+  CharacterBuilderDraft,
+  CharacterEligibilitySubject,
+  CreateCharacterInput,
+  PcCharacter,
+} from '@rpg/contracts'
 import {
-  createCharacterInputSchema,
+  characterBuilderDraftSchema,
+  finalizePcCharacterBuild,
+  isCharacterBuildFinalizationError,
   projectCharacterEligibilitySubjectFromCharacter,
   projectCharacterEligibilitySubjectFromCreateInput,
   resolveCharacterCampaignEligibility,
@@ -13,6 +20,7 @@ import { findCharacterForUser } from '../../../character'
 import { failCampaignCharacterAssignment } from './campaign-character-assignment-failure.lib'
 import { zodIssuesToBuildValidationIssues } from './map-build-validation-issues.lib'
 import type { CampaignCharacterEligibilityContext } from './resolve-campaign-character-eligibility-context.lib'
+import { resolveCampaignPcOnboardingBuildContext } from './resolve-campaign-pc-onboarding-build-context.lib'
 
 export type CompletionCandidate =
   | {
@@ -26,29 +34,48 @@ export type CompletionCandidate =
       eligibilitySubject: CharacterEligibilitySubject
     }
 
+function finalizeCampaignOnboardingDraft(
+  draft: CharacterBuilderDraft,
+  context: Awaited<ReturnType<typeof resolveCampaignPcOnboardingBuildContext>>,
+): CreateCharacterInput {
+  try {
+    return finalizePcCharacterBuild(draft, context)
+  } catch (error) {
+    if (isCharacterBuildFinalizationError(error)) {
+      failCampaignCharacterAssignment({
+        kind: 'build_invalid',
+        issues: error.validationIssues,
+      })
+    }
+    throw error
+  }
+}
+
 export async function resolveNewCharacterCandidate({
   campaignId,
   userId,
-  characterCreateInput,
+  draft,
 }: {
   campaignId: string
   userId: string
-  characterCreateInput: CreateCharacterInput
+  draft: CharacterBuilderDraft
 }): Promise<Extract<CompletionCandidate, { kind: 'new' }>> {
-  const parsed = createCharacterInputSchema.safeParse(characterCreateInput)
-  if (!parsed.success) {
+  const parsedDraft = characterBuilderDraftSchema.safeParse(draft)
+  if (!parsedDraft.success) {
     failCampaignCharacterAssignment({
       kind: 'build_invalid',
-      issues: zodIssuesToBuildValidationIssues(parsed.error),
+      issues: zodIssuesToBuildValidationIssues(parsedDraft.error),
     })
   }
 
-  const parsedInput = parsed.data
   const campaign = await findCampaignById(campaignId)
 
   if (!campaign) {
     throw new HttpError(500, 'integrity_error', 'Campaign for this invitation no longer exists.')
   }
+
+  const buildContext = await resolveCampaignPcOnboardingBuildContext({ campaignId, userId })
+  const parsedInput = finalizeCampaignOnboardingDraft(parsedDraft.data, buildContext)
 
   if (parsedInput.rulesetId !== campaign.rulesetId) {
     failCampaignCharacterAssignment({

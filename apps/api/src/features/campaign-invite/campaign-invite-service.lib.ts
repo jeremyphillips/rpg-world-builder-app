@@ -18,7 +18,6 @@ export function toAdminListItem(invite: CampaignInvite): CampaignInviteAdminList
     expiresAt: invite.expiresAt,
     ...(invite.sentAt ? { sentAt: invite.sentAt } : {}),
     ...(invite.acceptedAt ? { acceptedAt: invite.acceptedAt } : {}),
-    ...(invite.completedAt ? { completedAt: invite.completedAt } : {}),
   }
 }
 

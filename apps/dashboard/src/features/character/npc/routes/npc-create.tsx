@@ -9,7 +9,10 @@ import { PageLoadState } from '@/components/layout/page/page-load-state'
 import { CharacterBuilderPageShell, CharacterBuilderShell } from '@/features/character'
 
 import { useCampaignNpcBuildContext } from '../../hooks/use-campaign-build-context'
-import type { CharacterBuilderSubmitInput } from '../../lib/builder/character-builder-finalize.lib'
+import {
+  isCharacterBuilderDraftSubmitInput,
+  type CharacterBuilderSubmitInput,
+} from '../../lib/builder/character-builder-finalize.lib'
 import { useCreateNpc } from '../hooks/use-create-npc'
 import { NpcAuthoringGate } from '../components/npc-authoring-gate'
 
@@ -30,6 +33,9 @@ export function NpcCreate() {
 
   const submit = useCallback(
     async (input: CharacterBuilderSubmitInput) => {
+      if (isCharacterBuilderDraftSubmitInput(input)) {
+        throw new Error('Campaign NPC create expects a finalized NPC request payload.')
+      }
       const npc = await createNpc({
         campaignId,
         input: input as CreateNpcRequestInput,

@@ -1,0 +1,17 @@
+{
+  "name": "@rpg/migrations",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@rpg/contracts": "workspace:*",
+    "mongoose": "^9.6.3"
+  },
+  "devDependencies": {
+    "@rpg/config": "workspace:*",
+    "vitest": "^4.1.8"
+  }
+}

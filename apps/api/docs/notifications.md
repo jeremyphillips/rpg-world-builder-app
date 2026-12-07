@@ -54,8 +54,17 @@ invite. Manager notifications still use `campaignInviteDedupeKey(inviteId, phase
 | `campaign.invite.received`  | Invitee user when email matches an account | invitee lifecycle  | `campaign_invite_review` → `/app/campaign-invites/:inviteId` |
 | `campaign.invite.cancelled` | Invitee user when a pending invite revoked | invitee lifecycle  | None                                                         |
 | `campaign.invite.accepted`  | Campaign owner + co-owner, excluding actor | `accepted`         | `campaign_detail`                                            |
-| `campaign.invite.completed` | Campaign owner + co-owner, excluding actor | `completed`        | `campaign_detail`                                            |
+| `campaign.member.assigned`  | Campaign owner + co-owner, excluding actor | per membership id  | `campaign_detail`                                            |
 | `campaign.member.removed`   | Removed player                             | per membership id  | None                                                         |
+
+**Assignment notify:** `campaign.member.assigned` publishes **after** a successful
+initial-assign commit (`outcome: applied`, `transition: initial`) from the shared
+character-assignment boundary. Reconnect, idempotent, conflict, integrity, and
+lost-race outcomes do **not** publish. Delivery is best-effort — a process crash
+between commit and publish can drop the row.
+
+**Legacy cleanup:** delete leftover `campaign.invite.completed` rows with
+`pnpm exec tsx tools/migrations/delete-campaign-invite-completed-notifications.ts`.
 
 **Cancellation supersede:** revoking a pending invite upserts the lifecycle row to
 `campaign.invite.cancelled`, clears the action, refreshes preview copy, and resets

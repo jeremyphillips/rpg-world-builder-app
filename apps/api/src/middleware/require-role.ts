@@ -1,8 +1,11 @@
 import type { NextFunction, Request, Response } from 'express'
 import type { CampaignRole, PlatformRole } from '@rpg/contracts'
 
-import { CampaignMembershipModel } from '../features/campaign/campaign-membership.model'
-import { resolveOpenControlledPcCharacterIds } from '../features/campaign/participation/campaign-character-participation.repository'
+import { findCampaignMembershipLeanByCampaignAndUser } from '../features/campaign/membership/campaign-membership.repository'
+import {
+  loadCampaignMemberRelationshipForUser,
+  pcCharacterIdsForRelationship,
+} from '../features/campaign/membership/load-campaign-member-relationship.lib'
 import { HttpError } from '../lib/http-error'
 
 /**
@@ -40,17 +43,15 @@ export function requireCampaignRole(...roles: CampaignRole[]) {
       return
     }
 
-    const { campaignId } = req.params
-    if (!campaignId) {
+    const campaignIdParam = req.params.campaignId
+    if (!campaignIdParam) {
       next(HttpError.badRequest('Missing campaignId route parameter'))
       return
     }
+    const campaignId = Array.isArray(campaignIdParam) ? campaignIdParam[0]! : campaignIdParam
 
     try {
-      const membership = await CampaignMembershipModel.findOne({
-        campaignId,
-        userId: req.user.id,
-      }).lean()
+      const membership = await findCampaignMembershipLeanByCampaignAndUser(campaignId, req.user.id)
 
       if (!membership) {
         next(HttpError.forbidden('Not a member of this campaign'))
@@ -62,20 +63,20 @@ export function requireCampaignRole(...roles: CampaignRole[]) {
         return
       }
 
-      const controlledCharacterIds = (membership.controlledCharacterIds ??
-        (membership as { characterIds?: string[] }).characterIds ??
-        []) as string[]
-
-      const pcCharacterIds = await resolveOpenControlledPcCharacterIds(
-        String(campaignId),
-        controlledCharacterIds,
-      )
+      const controlledCharacterId = membership.controlledCharacterId ?? null
+      const loaded = await loadCampaignMemberRelationshipForUser({
+        campaignId,
+        userId: req.user.id,
+      })
+      const pcCharacterIds = loaded
+        ? pcCharacterIdsForRelationship(loaded, controlledCharacterId)
+        : []
 
       req.campaignMembership = {
         campaignId: membership.campaignId,
         userId: membership.userId,
         campaignRole: membership.campaignRole as CampaignRole,
-        controlledCharacterIds,
+        controlledCharacterId,
         pcCharacterIds,
       }
 

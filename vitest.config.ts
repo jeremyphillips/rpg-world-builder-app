@@ -19,6 +19,7 @@ export default defineConfig({
       'tools/*/vitest.config.ts',
       'tools/scripts/vitest.config.ts',
       'tools/hooks/vitest.config.ts',
+      'tools/migrations/vitest.config.ts',
     ],
   },
 })

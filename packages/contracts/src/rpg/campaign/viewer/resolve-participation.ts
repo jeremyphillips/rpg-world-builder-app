@@ -26,22 +26,23 @@ export type CampaignViewerParticipationState = z.infer<
 export type CampaignViewerParticipationInput = {
   /** `null` when the viewer has no membership in the campaign. */
   role: CampaignRole | null
-  controlledCharacterIds: string[]
-  openParticipatingCharacterIds: string[]
+  controlledCharacterId: string | null
+  /** Owned open participations in this campaign for health-backed policies. */
+  userOwnedOpenParticipationCharacterIds: string[]
 }
 
 function resolvePcParticipationState(
-  controlledCharacterIds: string[],
-  openParticipatingCharacterIds: string[],
+  controlledCharacterId: string | null,
+  userOwnedOpenParticipationCharacterIds: string[],
 ): Extract<CampaignViewerParticipationState, 'active' | 'onboarding_incomplete' | 'invalid'> {
-  const openParticipatingIds = new Set(openParticipatingCharacterIds)
-  const hasActivePc = controlledCharacterIds.some((characterId) =>
-    openParticipatingIds.has(characterId),
-  )
+  if (
+    controlledCharacterId &&
+    userOwnedOpenParticipationCharacterIds.includes(controlledCharacterId)
+  ) {
+    return 'active'
+  }
 
-  if (hasActivePc) return 'active'
-
-  if (controlledCharacterIds.length === 0 && openParticipatingCharacterIds.length === 0) {
+  if (controlledCharacterId === null && userOwnedOpenParticipationCharacterIds.length === 0) {
     return 'onboarding_incomplete'
   }
 
@@ -51,19 +52,20 @@ function resolvePcParticipationState(
 /**
  * Derives the viewer's coarse campaign participation state from membership control
  * and open PC participations. Session drafts and invite status must not influence
- * this resolver. For actionable recovery/nav state, use `resolveCampaignViewerState`.
+ * this resolver. For actionable recovery/nav state, use
+ * `resolveCampaignViewerStateFromRelationship` or `resolveCampaignViewerStateFromHealth`.
  */
 export function resolveCampaignViewerParticipation(
   input: CampaignViewerParticipationInput,
 ): CampaignViewerParticipationState {
-  const { role, controlledCharacterIds, openParticipatingCharacterIds } = input
+  const { role, controlledCharacterId, userOwnedOpenParticipationCharacterIds } = input
 
   if (role === null) return 'none'
   if (isCampaignManager(role)) return 'staff'
   if (role === 'observer') return 'observer'
   if (role !== 'pc') return 'invalid'
 
-  return resolvePcParticipationState(controlledCharacterIds, openParticipatingCharacterIds)
+  return resolvePcParticipationState(controlledCharacterId, userOwnedOpenParticipationCharacterIds)
 }
 
 /** Maps coarse participation output to overview member onboarding labels for PC members. */

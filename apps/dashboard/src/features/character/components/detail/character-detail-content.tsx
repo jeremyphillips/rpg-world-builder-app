@@ -63,7 +63,7 @@ export function CharacterDetailContent({
     }
 
     deleteCharacter.mutate(viewModel.id, {
-      onSuccess: (result) => {
+      onSuccess: ({ result }) => {
         if (result.status === 'blocked') {
           setConfirmDeleteOpen(false)
           setDeleteBlockers(result.blockers)

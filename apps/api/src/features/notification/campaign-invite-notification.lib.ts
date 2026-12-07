@@ -1,9 +1,6 @@
 import type { CampaignInvite } from '@rpg/contracts'
-import { CAMPAIGN_MANAGE_ROLES } from '@rpg/contracts'
-
-import { CampaignMembershipModel } from '../campaign'
+import { listManagerUserIdsForCampaign } from '../campaign/membership/campaign-membership.repository'
 import { findCampaignById } from '../campaign'
-import { findInviteById } from '../campaign-invite'
 import { findSessionUserById, findUserByEmail } from '../user'
 import {
   campaignInviteDedupeKey,
@@ -26,16 +23,7 @@ async function listCampaignManagerUserIds(
   campaignId: string,
   excludeUserId?: string,
 ): Promise<string[]> {
-  const memberships = await CampaignMembershipModel.find({
-    campaignId,
-    campaignRole: { $in: CAMPAIGN_MANAGE_ROLES },
-  })
-    .select('userId')
-    .lean<{ userId: string }[]>()
-
-  return memberships
-    .map((membership) => membership.userId)
-    .filter((userId) => userId !== excludeUserId)
+  return listManagerUserIdsForCampaign(campaignId, excludeUserId)
 }
 
 export async function publishCampaignInviteReceivedNotification(input: {
@@ -131,36 +119,6 @@ export async function publishCampaignInviteAcceptedNotification(input: {
       campaignId: input.invite.campaignId,
       campaignName,
       acceptedByDisplayName,
-    },
-  })
-}
-
-export async function publishCampaignInviteCompletedNotification(input: {
-  inviteId: string
-  completedByUserId: string
-  characterId?: string
-}): Promise<void> {
-  const invite = await findInviteById(input.inviteId)
-  if (!invite) return
-
-  const [campaignName, completedByDisplayName, recipientUserIds] = await Promise.all([
-    loadCampaignName(invite.campaignId),
-    loadDisplayName(input.completedByUserId, 'A player'),
-    listCampaignManagerUserIds(invite.campaignId, input.completedByUserId),
-  ])
-
-  if (recipientUserIds.length === 0) return
-
-  await publishNotification({
-    type: 'campaign.invite.completed',
-    recipientUserIds,
-    dedupeKey: campaignInviteDedupeKey(invite.id, 'completed'),
-    payload: {
-      inviteId: invite.id,
-      campaignId: invite.campaignId,
-      campaignName,
-      completedByDisplayName,
-      ...(input.characterId ? { characterId: input.characterId } : {}),
     },
   })
 }

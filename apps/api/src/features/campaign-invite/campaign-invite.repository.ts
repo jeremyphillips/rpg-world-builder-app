@@ -184,37 +184,16 @@ export async function markInviteAccepted(
   inviteId: string,
   acceptedByUserId: string,
   acceptedAt: Date,
+  options?: WithMongoSession,
 ): Promise<CampaignInvite | null> {
   if (!isValidObjectId(inviteId)) return null
-  const doc = await CampaignInviteModel.findByIdAndUpdate(
-    inviteId,
+  const doc = await CampaignInviteModel.findOneAndUpdate(
+    { _id: inviteId, status: 'pending' },
     {
       $set: {
         status: 'accepted',
         acceptedByUserId,
         acceptedAt,
-      },
-    },
-    { returnDocument: 'after' },
-  ).lean<CampaignInviteRecord | null>()
-  if (!doc) return null
-  return toCampaignInvite(doc)
-}
-
-export async function markInviteCompleted(
-  inviteId: string,
-  completedCharacterId: string,
-  completedAt: Date,
-  options?: WithMongoSession,
-): Promise<CampaignInvite | null> {
-  if (!isValidObjectId(inviteId)) return null
-  const doc = await CampaignInviteModel.findOneAndUpdate(
-    { _id: inviteId, status: 'accepted' },
-    {
-      $set: {
-        status: 'completed',
-        completedCharacterId,
-        completedAt,
       },
     },
     { returnDocument: 'after', session: options?.session },
@@ -226,7 +205,7 @@ export async function markInviteCompleted(
 export async function markInviteExpired(inviteId: string): Promise<CampaignInvite | null> {
   if (!isValidObjectId(inviteId)) return null
   const doc = await CampaignInviteModel.findOneAndUpdate(
-    { _id: inviteId, status: { $in: ['pending', 'accepted'] } },
+    { _id: inviteId, status: 'pending' },
     { $set: { status: 'expired' } },
     { returnDocument: 'after' },
   ).lean<CampaignInviteRecord | null>()
@@ -261,6 +240,7 @@ export async function revokeAcceptedInvitesForMemberRemoval(
   acceptedByUserId: string,
   revokedByUserId: string,
   invalidatedTokenHash: string,
+  options?: WithMongoSession,
 ): Promise<number> {
   const result = await CampaignInviteModel.updateMany(
     {
@@ -276,7 +256,38 @@ export async function revokeAcceptedInvitesForMemberRemoval(
         tokenHash: invalidatedTokenHash,
       },
     },
-  )
+  ).session(options?.session ?? null)
 
   return result.modifiedCount
+}
+
+export async function countInvitesForAdminDependency(
+  normalizedEmail: string,
+  userId: string,
+): Promise<{ pendingInvites: number; acceptedInvites: number }> {
+  const [pendingInvites, acceptedInvites] = await Promise.all([
+    CampaignInviteModel.countDocuments({
+      normalizedEmail,
+      status: 'pending',
+    }),
+    CampaignInviteModel.countDocuments({
+      acceptedByUserId: userId,
+      status: 'accepted',
+    }),
+  ])
+
+  return { pendingInvites, acceptedInvites }
+}
+
+export async function deleteInvitesForAdminUser(
+  normalizedEmail: string,
+  userId: string,
+): Promise<{ deletedCount: number }> {
+  const result = await CampaignInviteModel.deleteMany({
+    $or: [
+      { normalizedEmail, status: 'pending' },
+      { acceptedByUserId: userId, status: 'accepted' },
+    ],
+  })
+  return { deletedCount: result.deletedCount }
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { completeCampaignCharacterAssignmentResultSchema } from '../../campaign/character/assignment-dtos'
-import { createCharacterInputSchema } from '../character/input/create-input'
+import { characterBuilderDraftSchema } from '../character-builder/draft/draft'
 
 // ---------------------------------------------------------------------------
 // Campaign onboarding completion input — runtime layer (references create-input).
@@ -19,7 +19,7 @@ export type CompleteCampaignOnboardingWithExistingCharacterInput = z.infer<
 
 export const completeCampaignOnboardingWithNewCharacterInputSchema = z.object({
   source: z.literal('new'),
-  character: createCharacterInputSchema,
+  draft: characterBuilderDraftSchema,
 })
 
 export type CompleteCampaignOnboardingWithNewCharacterInput = z.infer<

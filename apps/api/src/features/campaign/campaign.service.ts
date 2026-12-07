@@ -8,14 +8,15 @@ import type {
   CreateCampaignResult,
   UpdateCampaignInput,
 } from '@rpg/contracts'
-import {
-  filterViewerOpenParticipatingCharacterIds,
-  resolveCampaignViewerState,
-} from '@rpg/contracts'
 import { loadCampaignTemplates } from '@rpg/catalog/presets'
 
 import { CampaignModel, type CampaignSchemaType } from './campaign.model'
-import { CampaignMembershipModel } from './campaign-membership.model'
+import {
+  campaignMembershipExists,
+  countPlayerMembersByCampaignIds,
+  listMembershipListRecordsForUser,
+  touchMembershipLastOpened,
+} from './membership/campaign-membership.repository'
 import { persistCreatedCampaign } from './create-campaign-persistence.lib'
 import {
   sendInitialCampaignInvites,
@@ -23,9 +24,9 @@ import {
 } from './create-campaign-invites.lib'
 import { findCampaignById, toCampaign } from './find-campaign-by-id'
 import { validateCampaignPrimaryWorldId } from './validate-campaign-primary-world'
-import { listCharactersForUser } from '../character'
+import { loadCampaignMemberRelationshipForUser } from './membership/load-campaign-member-relationship.lib'
 import {
-  intersectControlledCharacterIdsWithOpenParticipation,
+  intersectControlledCharacterIdWithOpenParticipation,
   projectOpenParticipationSummaryByCampaignIds,
 } from './participation/campaign-character-participation.repository'
 
@@ -42,21 +43,12 @@ function dedupeCharacterIds(ids: readonly string[]): string[] {
 type MembershipListRecord = {
   campaignId: string
   campaignRole: string
-  controlledCharacterIds?: string[]
+  controlledCharacterId?: string | null
   lastOpenedAt?: Date | null
 }
 
-async function countPlayerMembersByCampaignIds(
-  campaignIds: readonly string[],
-): Promise<Map<string, number>> {
-  if (campaignIds.length === 0) return new Map()
-
-  const rows = await CampaignMembershipModel.aggregate<{ _id: string; count: number }>([
-    { $match: { campaignId: { $in: [...campaignIds] }, campaignRole: 'pc' } },
-    { $group: { _id: '$campaignId', count: { $sum: 1 } } },
-  ])
-
-  return new Map(rows.map((row) => [row._id, row.count]))
+function readControlledCharacterId(membership: MembershipListRecord | undefined): string | null {
+  return membership?.controlledCharacterId ?? null
 }
 
 function membershipLastOpenedIso(membership: MembershipListRecord | undefined): string | null {
@@ -69,12 +61,7 @@ function membershipLastOpenedIso(membership: MembershipListRecord | undefined): 
 export async function touchCampaignOpened(userId: string, campaignId: string): Promise<boolean> {
   if (!isValidObjectId(campaignId)) return false
 
-  const result = await CampaignMembershipModel.updateOne(
-    { campaignId, userId },
-    { $set: { lastOpenedAt: new Date() } },
-  )
-
-  return result.matchedCount === 1
+  return touchMembershipLastOpened(userId, campaignId)
 }
 
 export async function createCampaign(
@@ -107,9 +94,7 @@ export function listCampaignTemplates(): CampaignTemplate[] {
  * campaigns they merely belong to. Sorted by name for a stable switcher order.
  */
 export async function listCampaignsForUser(userId: string): Promise<CampaignListItem[]> {
-  const memberships = await CampaignMembershipModel.find({ userId })
-    .select('campaignId campaignRole controlledCharacterIds lastOpenedAt')
-    .lean<MembershipListRecord[]>()
+  const memberships = await listMembershipListRecordsForUser(userId)
 
   const membershipByCampaignId = new Map(
     memberships.map((membership) => [membership.campaignId, membership]),
@@ -125,45 +110,57 @@ export async function listCampaignsForUser(userId: string): Promise<CampaignList
       projectOpenParticipationSummaryByCampaignIds(campaignIds),
     ],
   )
-  const userCharacters = await listCharactersForUser(userId)
-  const userCharacterIds = userCharacters.map((character) => character.id)
+  const relationshipByCampaignId = new Map(
+    (
+      await Promise.all(
+        campaignIds.map(async (campaignId) => {
+          const loaded = await loadCampaignMemberRelationshipForUser({ campaignId, userId })
+          return loaded ? ([campaignId, loaded] as const) : null
+        }),
+      )
+    ).filter(
+      (
+        entry,
+      ): entry is readonly [
+        string,
+        NonNullable<Awaited<ReturnType<typeof loadCampaignMemberRelationshipForUser>>>,
+      ] => entry !== null,
+    ),
+  )
 
-  const campaigns = docs.map((doc) => {
-    const campaign = toCampaign(doc)
-    const membership = membershipByCampaignId.get(campaign.id)
-    const controlledCharacterIds = membership?.controlledCharacterIds ?? []
-    const participationSummary = participationSummaryByCampaignId.get(campaign.id)
-    const campaignWideOpenParticipatingCharacterIds =
-      participationSummary?.openParticipationCharacterIds ?? []
-    const openParticipatingCharacterIds = filterViewerOpenParticipatingCharacterIds({
-      controlledCharacterIds,
-      openParticipatingCharacterIds: campaignWideOpenParticipatingCharacterIds,
-      userCharacterIds,
-    })
-    const openControlledCharacterIds = dedupeCharacterIds(
-      intersectControlledCharacterIdsWithOpenParticipation(
-        controlledCharacterIds,
-        campaignWideOpenParticipatingCharacterIds,
-      ),
-    )
-    const campaignRole = membership?.campaignRole as CampaignRole
-    const { viewerState, recoveryReason } = resolveCampaignViewerState({
-      role: campaignRole,
-      controlledCharacterIds,
-      openParticipatingCharacterIds,
-    })
-    return {
-      ...campaign,
-      campaignRole,
-      controlledCharacterIds,
-      openControlledCharacterIds,
-      viewerState,
-      recoveryReason,
-      playerMemberCount: playerMemberCountByCampaignId.get(campaign.id) ?? 0,
-      openPcCount: participationSummary?.nonRetiredOpenPcIds.length ?? 0,
-      lastOpenedByViewerAt: membershipLastOpenedIso(membership),
-    }
-  })
+  const campaigns = await Promise.all(
+    docs.map(async (doc) => {
+      const campaign = toCampaign(doc)
+      const membership = membershipByCampaignId.get(campaign.id)
+      const controlledCharacterId = readControlledCharacterId(membership)
+      const participationSummary = participationSummaryByCampaignId.get(campaign.id)
+      const campaignWideOpenParticipatingCharacterIds =
+        participationSummary?.openParticipationCharacterIds ?? []
+      const loaded = relationshipByCampaignId.get(campaign.id)
+      const openControlledCharacterIds = dedupeCharacterIds(
+        intersectControlledCharacterIdWithOpenParticipation(
+          controlledCharacterId,
+          campaignWideOpenParticipatingCharacterIds,
+        ),
+      )
+      const campaignRole = membership?.campaignRole as CampaignRole
+      const viewerStateResult = loaded?.viewerState ?? {
+        viewerState: { kind: 'membership_invalid' as const },
+        recoveryReason: 'unsupported_membership_role' as const,
+      }
+      return {
+        ...campaign,
+        campaignRole,
+        controlledCharacterId,
+        openControlledCharacterIds,
+        viewerState: viewerStateResult.viewerState,
+        recoveryReason: viewerStateResult.recoveryReason,
+        playerMemberCount: playerMemberCountByCampaignId.get(campaign.id) ?? 0,
+        openPcCount: participationSummary?.nonRetiredOpenPcIds.length ?? 0,
+        lastOpenedByViewerAt: membershipLastOpenedIso(membership),
+      }
+    }),
+  )
   return campaigns.sort((a, b) => a.identity.name.localeCompare(b.identity.name))
 }
 
@@ -248,8 +245,5 @@ export async function updateCampaign(
 /** Whether the user has any membership in the given campaign. */
 export async function isCampaignMember(userId: string, campaignId: string): Promise<boolean> {
   if (!isValidObjectId(campaignId)) return false
-  const membership = await CampaignMembershipModel.findOne({ campaignId, userId })
-    .select('_id')
-    .lean()
-  return membership !== null
+  return campaignMembershipExists(campaignId, userId)
 }

@@ -1,7 +1,10 @@
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import type { CampaignOnboardingIncompleteContext, CreateCharacterInput } from '@rpg/contracts'
+import {
+  resolveCampaignCharacterAssignmentNavigationCharacterId,
+  type CampaignOnboardingIncompleteContext,
+} from '@rpg/contracts'
 import { Heading, Text } from '@rpg/ui'
 
 import { ROUTES } from '@/app/routes'
@@ -12,7 +15,10 @@ import {
   CharacterBuilderShell,
   useCampaignPcOnboardingBuildContext,
 } from '@/features/character'
-import type { CharacterBuilderSubmitInput } from '@/features/character'
+import {
+  isCharacterBuilderDraftSubmitInput,
+  type CharacterBuilderSubmitInput,
+} from '@/features/character'
 
 import { useCompleteCampaignOnboarding } from '@/features/campaign'
 
@@ -39,11 +45,18 @@ export function CampaignOnboardingNewCharacterPanel({
 
   const submit = useCallback(
     async (input: CharacterBuilderSubmitInput) => {
+      if (!isCharacterBuilderDraftSubmitInput(input)) {
+        throw new Error('Campaign onboarding expects a builder draft submit payload.')
+      }
       const result = await completeCampaignOnboarding({
         source: 'new',
-        character: input as CreateCharacterInput,
+        draft: input.draft,
       })
-      return { id: result.characterId }
+      const characterId = resolveCampaignCharacterAssignmentNavigationCharacterId(result)
+      if (!characterId) {
+        throw new Error('Could not resolve the campaign character after onboarding.')
+      }
+      return { id: characterId }
     },
     [completeCampaignOnboarding],
   )

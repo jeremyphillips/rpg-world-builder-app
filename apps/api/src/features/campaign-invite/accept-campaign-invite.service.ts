@@ -1,3 +1,5 @@
+import type { ClientSession } from 'mongoose'
+
 import type {
   AcceptCampaignInviteResult,
   CampaignInvite,
@@ -6,10 +8,11 @@ import type {
 } from '@rpg/contracts'
 
 import { HttpError } from '../../lib/http-error'
+import { areMongoTransactionsEnabled, runInTransaction } from '../../lib/mongo-transaction'
 import { createOrConfirmPlayerMembership } from '../campaign'
 import { publishCampaignInviteAcceptedNotification } from '../notification'
 import { maskInvitedEmail, normalizeInviteEmail } from './campaign-invite.lib'
-import { markInviteAccepted } from './campaign-invite.repository'
+import { findInviteById, markInviteAccepted } from './campaign-invite.repository'
 import {
   loadCampaignName,
   loadInviteForAuthenticatedAction,
@@ -32,9 +35,6 @@ export type AcceptCampaignInviteByIdInput = {
 export type { AcceptCampaignInviteResult }
 
 function assertInviteAcceptable(currentInvite: CampaignInvite): void {
-  if (currentInvite.status === 'completed') {
-    throw new HttpError(409, 'conflict', 'This invitation has already been completed.')
-  }
   if (currentInvite.status === 'revoked') {
     throw new HttpError(410, 'revoked', 'This invitation has been revoked.')
   }
@@ -67,29 +67,83 @@ function assertInviteAcceptedByUser(currentInvite: CampaignInvite, userId: strin
   }
 }
 
+function assertRelationshipTransactionsEnabled(): void {
+  if (!areMongoTransactionsEnabled()) {
+    throw new HttpError(
+      503,
+      'transactions_unavailable',
+      'Campaign relationship writes require MongoDB transactions.',
+    )
+  }
+}
+
+async function resolveAcceptedInviteAfterPendingUpdate({
+  inviteId,
+  userId,
+  joinedAt,
+  sourceInviteId,
+  session,
+}: {
+  inviteId: string
+  userId: string
+  joinedAt: Date
+  sourceInviteId: string
+  session: ClientSession
+}): Promise<CampaignInvite> {
+  const accepted = await markInviteAccepted(inviteId, userId, joinedAt, { session })
+  if (accepted) {
+    await createOrConfirmPlayerMembership({
+      campaignId: accepted.campaignId,
+      userId,
+      joinedAt,
+      sourceInviteId,
+      session,
+    })
+    return accepted
+  }
+
+  const refreshed = await findInviteById(inviteId, { session })
+  if (
+    refreshed?.status === 'accepted' &&
+    refreshed.acceptedByUserId === userId &&
+    refreshed.campaignId
+  ) {
+    await createOrConfirmPlayerMembership({
+      campaignId: refreshed.campaignId,
+      userId,
+      joinedAt,
+      sourceInviteId: refreshed.id,
+      session,
+    })
+    return refreshed
+  }
+
+  throw new HttpError(409, 'conflict', 'Invitation cannot be accepted in its current state.')
+}
+
 export async function acceptCampaignInviteForUser(
   currentInvite: CampaignInvite,
   input: { userId: string; userEmail: string },
 ): Promise<AcceptCampaignInviteResult> {
   assertInviteAcceptedByUser(currentInvite, input.userId)
 
-  const acceptedAt = currentInvite.acceptedAt ? new Date(currentInvite.acceptedAt) : new Date()
-
-  await createOrConfirmPlayerMembership({
-    campaignId: currentInvite.campaignId,
-    userId: input.userId,
-    joinedAt: acceptedAt,
-    sourceInviteId: currentInvite.id,
-  })
-
   if (currentInvite.status === 'accepted' && currentInvite.acceptedByUserId === input.userId) {
     return { inviteId: currentInvite.id, campaignId: currentInvite.campaignId }
   }
 
-  const accepted = await markInviteAccepted(currentInvite.id, input.userId, acceptedAt)
-  if (!accepted) {
-    throw new HttpError(500, 'internal_error', 'Failed to accept invitation.')
-  }
+  assertRelationshipTransactionsEnabled()
+
+  const acceptedAt = new Date()
+
+  const accepted = await runInTransaction(async (session) =>
+    resolveAcceptedInviteAfterPendingUpdate({
+      inviteId: currentInvite.id,
+      userId: input.userId,
+      joinedAt: acceptedAt,
+      sourceInviteId: currentInvite.id,
+      session,
+    }),
+  )
 
   void publishCampaignInviteAcceptedNotification({
     invite: accepted,

@@ -1,4 +1,5 @@
 import { buildingArchetypeAppQuarantine } from '@rpg/config/eslint/building-archetype-quarantine'
+import { campaignRelationshipModelApiQuarantine } from '@rpg/config/eslint/campaign-relationship-model-quarantine'
 import base from '@rpg/config/eslint/base'
 
 /** Content-usage indexers sit on a feature cycle if wired only through barrels (content ↔ character-relationships). */
@@ -11,6 +12,7 @@ const contentUsageCrossFeatureBoundaryFiles = [
 export default [
   ...base,
   buildingArchetypeAppQuarantine,
+  campaignRelationshipModelApiQuarantine,
   {
     files: contentUsageCrossFeatureBoundaryFiles,
     rules: {

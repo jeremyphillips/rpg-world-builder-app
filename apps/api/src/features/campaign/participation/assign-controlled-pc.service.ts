@@ -4,6 +4,7 @@ import { isValidObjectId } from 'mongoose'
 import { HttpError } from '../../../lib/http-error'
 import { CampaignMembershipModel } from '../campaign-membership.model'
 import { findPcForUser } from '../../character'
+import { CharacterModel } from '../../character/character.model'
 import {
   attachCharacterToCampaign,
   findOpenParticipationForCharacter,
@@ -12,6 +13,38 @@ import {
 type ControlledPcAssignmentContext = {
   membershipUserId: string
   existingParticipationCampaignId: string | null
+}
+
+function assertRelationshipWriteSession(
+  session: ClientSession | undefined,
+): asserts session is ClientSession {
+  if (!session) {
+    throw new HttpError(
+      503,
+      'transactions_unavailable',
+      'Campaign relationship writes require MongoDB transactions.',
+    )
+  }
+}
+
+/** Pins the character document into this transaction so concurrent deletes abort commit. */
+async function touchOwnedPcForCampaignAssignment({
+  characterId,
+  userId,
+  session,
+}: {
+  characterId: string
+  userId: string
+  session: ClientSession
+}): Promise<void> {
+  const result = await CharacterModel.updateOne(
+    { _id: characterId, userId, characterType: 'pc' },
+    { $currentDate: { updatedAt: true } },
+  ).session(session)
+
+  if (result.matchedCount !== 1) {
+    throw HttpError.conflict('Character is no longer available for campaign assignment.')
+  }
 }
 
 async function loadControlledPcAssignmentContext({
@@ -45,7 +78,7 @@ async function loadControlledPcAssignmentContext({
   const duplicateControl = await CampaignMembershipModel.findOne({
     campaignId,
     _id: { $ne: membershipId },
-    controlledCharacterIds: characterId,
+    controlledCharacterId: characterId,
   })
     .session(session ?? null)
     .lean()
@@ -61,7 +94,7 @@ async function loadControlledPcAssignmentContext({
   }
 }
 
-export async function addControlledCharacterToMembership({
+export async function setControlledCharacterOnMembership({
   membershipId,
   characterId,
   session,
@@ -73,8 +106,30 @@ export async function addControlledCharacterToMembership({
   if (!isValidObjectId(membershipId)) return false
 
   const result = await CampaignMembershipModel.updateOne(
-    { _id: membershipId, controlledCharacterIds: { $ne: characterId } },
-    { $addToSet: { controlledCharacterIds: characterId } },
+    { _id: membershipId, controlledCharacterId: { $ne: characterId } },
+    { $set: { controlledCharacterId: characterId } },
+  ).session(session ?? null)
+
+  return result.matchedCount === 1
+}
+
+export async function setControlledCharacterOnMembershipWhenPreImage({
+  membershipId,
+  characterId,
+  expectedControlledCharacterId,
+  session,
+}: {
+  membershipId: string
+  characterId: string
+  /** `null` matches an unset control slot for initial assign and participation-without-control repair. */
+  expectedControlledCharacterId: string | null
+  session?: ClientSession
+}): Promise<boolean> {
+  if (!isValidObjectId(membershipId)) return false
+
+  const result = await CampaignMembershipModel.updateOne(
+    { _id: membershipId, controlledCharacterId: expectedControlledCharacterId },
+    { $set: { controlledCharacterId: characterId } },
   ).session(session ?? null)
 
   return result.matchedCount === 1
@@ -84,13 +139,17 @@ export async function assignControlledPcToCampaignMember({
   campaignId,
   membershipId,
   characterId,
+  expectedControlledCharacterId,
   session,
 }: {
   campaignId: string
   membershipId: string
   characterId: string
+  expectedControlledCharacterId?: string | null
   session?: ClientSession
 }): Promise<void> {
+  assertRelationshipWriteSession(session)
+
   if (!isValidObjectId(membershipId) || !isValidObjectId(characterId)) {
     throw HttpError.badRequest('Invalid membership or character id.')
   }
@@ -104,19 +163,33 @@ export async function assignControlledPcToCampaignMember({
 
   const joinedAt = new Date().toISOString()
 
-  try {
-    if (!assignmentContext.existingParticipationCampaignId) {
-      await attachCharacterToCampaign({ campaignId, characterId, joinedAt, session })
-    }
+  await touchOwnedPcForCampaignAssignment({
+    characterId,
+    userId: assignmentContext.membershipUserId,
+    session,
+  })
 
-    await addControlledCharacterToMembership({ membershipId, characterId, session })
-  } catch (err) {
-    if (!session) {
-      await CampaignMembershipModel.updateOne(
-        { _id: membershipId },
-        { $pull: { controlledCharacterIds: characterId } },
-      )
-    }
-    throw err
+  if (!assignmentContext.existingParticipationCampaignId) {
+    await attachCharacterToCampaign({ campaignId, characterId, joinedAt, session })
+  }
+
+  await touchOwnedPcForCampaignAssignment({
+    characterId,
+    userId: assignmentContext.membershipUserId,
+    session,
+  })
+
+  const controlApplied =
+    expectedControlledCharacterId === undefined
+      ? await setControlledCharacterOnMembership({ membershipId, characterId, session })
+      : await setControlledCharacterOnMembershipWhenPreImage({
+          membershipId,
+          characterId,
+          expectedControlledCharacterId,
+          session,
+        })
+
+  if (!controlApplied) {
+    throw HttpError.conflict('Campaign membership control precondition no longer matches.')
   }
 }

@@ -1,7 +1,7 @@
 /**
  * Campaign authorization context for content discovery and saved-reference reads.
  *
- * `pc.characterIds` holds pre-resolved viewer PC ids (controlledCharacterIds ∩
+ * `pc.characterIds` holds pre-resolved viewer PC ids (relationship health `ready`
  * open participations). Per-character surfaces pass a single id via
  * `SavedContentReferenceContext`.
  */

@@ -157,21 +157,6 @@ describe('CampaignInviteReviewPage', () => {
     expect(navigate).toHaveBeenCalledWith('/campaigns/camp_1/onboarding')
   })
 
-  it('links completed invites to the campaign detail page', async () => {
-    useCampaignInviteResolution.mockReturnValue({
-      isPending: false,
-      isError: false,
-      data: { ...authenticatedResolution, status: 'completed' },
-    })
-
-    renderInviteReviewPage()
-
-    expect(await screen.findByRole('link', { name: /open campaign/i })).toHaveAttribute(
-      'href',
-      '/app/campaigns/camp_1',
-    )
-  })
-
   it('shows unavailable copy when resolution fails', async () => {
     useCampaignInviteResolution.mockReturnValue({
       isPending: false,

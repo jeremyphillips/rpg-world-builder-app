@@ -54,24 +54,24 @@ describe('projectOpenParticipationSummaryByCampaignIds', () => {
 describe('resolveOpenControlledPcCharacterIds', () => {
   it.each([
     {
-      name: 'dedupes duplicate control ids',
-      controlledCharacterIds: (characterId: string) => [characterId, characterId],
+      name: 'includes open participation when control matches',
+      controlledCharacterId: (characterId: string) => characterId,
       participation: 'open' as const,
       expectedCount: 1,
     },
     {
       name: 'excludes closed participation',
-      controlledCharacterIds: (characterId: string) => [characterId],
+      controlledCharacterId: (characterId: string) => characterId,
       participation: 'closed' as const,
       expectedCount: 0,
     },
     {
       name: 'excludes open participation without control assignment',
-      controlledCharacterIds: () => [] as string[],
+      controlledCharacterId: () => null,
       participation: 'open' as const,
       expectedCount: 0,
     },
-  ])('$name', async ({ controlledCharacterIds, participation, expectedCount }) => {
+  ])('$name', async ({ controlledCharacterId, participation, expectedCount }) => {
     const owner = await makeTestUser({ email: `open-control-${participation}@example.com` })
     const { campaign } = await createCampaign({ name: 'Resolver Campaign', createdBy: owner.id })
     const character = await createPcRecord(minimalStandalonePcInput, owner.id)
@@ -89,15 +89,15 @@ describe('resolveOpenControlledPcCharacterIds', () => {
       )
     }
 
-    const ids = controlledCharacterIds(character.id)
-    if (ids.length > 0) {
+    const id = controlledCharacterId(character.id)
+    if (id) {
       await CampaignMembershipModel.updateOne(
         { campaignId: campaign.id, userId: owner.id },
-        { $set: { controlledCharacterIds: ids } },
+        { $set: { controlledCharacterId: id } },
       )
     }
 
-    const resolved = await resolveOpenControlledPcCharacterIds(campaign.id, ids)
+    const resolved = await resolveOpenControlledPcCharacterIds(campaign.id, id)
     expect(resolved).toHaveLength(expectedCount)
     if (expectedCount === 1) {
       expect(resolved).toEqual([character.id])
@@ -111,14 +111,15 @@ describe('resolveOpenControlledPcCharacterIds', () => {
       createdBy: owner.id,
     })
 
-    const resolved = await resolveOpenControlledPcCharacterIds(campaign.id, [
+    const resolved = await resolveOpenControlledPcCharacterIds(
+      campaign.id,
       '507f1f77bcf86cd799439011',
-    ])
+    )
 
     expect(resolved).toEqual([])
   })
 
-  it('returns only controlled ids with open participation when membership holds mixed ids', async () => {
+  it('returns open controlled id when participation is open', async () => {
     const owner = await makeTestUser({ email: 'open-control-mixed@example.com' })
     const player = await makeTestUser({ email: 'open-control-mixed-player@example.com' })
     const { campaign } = await createCampaign({
@@ -130,7 +131,7 @@ describe('resolveOpenControlledPcCharacterIds', () => {
       campaignId: campaign.id,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -160,15 +161,12 @@ describe('resolveOpenControlledPcCharacterIds', () => {
       { campaignId: campaign.id, userId: player.id },
       {
         $set: {
-          controlledCharacterIds: [openCharacter.id, closedCharacter.id],
+          controlledCharacterId: openCharacter.id,
         },
       },
     )
 
-    const resolved = await resolveOpenControlledPcCharacterIds(campaign.id, [
-      openCharacter.id,
-      closedCharacter.id,
-    ])
+    const resolved = await resolveOpenControlledPcCharacterIds(campaign.id, openCharacter.id)
 
     expect(resolved).toEqual([openCharacter.id])
   })

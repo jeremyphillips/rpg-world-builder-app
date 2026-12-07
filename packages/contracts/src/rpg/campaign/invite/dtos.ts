@@ -50,7 +50,6 @@ export const campaignInviteAdminListItemSchema = z.object({
   expiresAt: z.iso.datetime(),
   sentAt: z.iso.datetime().optional(),
   acceptedAt: z.iso.datetime().optional(),
-  completedAt: z.iso.datetime().optional(),
 })
 
 export type CampaignInviteAdminListItem = z.infer<typeof campaignInviteAdminListItemSchema>

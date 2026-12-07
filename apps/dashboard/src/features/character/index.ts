@@ -4,7 +4,7 @@ export {
   getCharacter,
   getCharacterRoutingContext,
   listCharacters,
-  type CreateCharacterInput,
+  type CreatePcCharacterBody,
   type PcCharacter,
 } from './api/character-client'
 export {
@@ -213,4 +213,8 @@ export {
   type CharacterBuilderStoreState,
 } from './store/character-builder-store'
 export type { CharacterBuilderHostProps, EquipmentStepProps } from './components/builder'
-export type { CharacterBuilderSubmitInput } from './lib/builder/character-builder-finalize.lib'
+export type {
+  CharacterBuilderDraftSubmitInput,
+  CharacterBuilderSubmitInput,
+} from './lib/builder/character-builder-finalize.lib'
+export { isCharacterBuilderDraftSubmitInput } from './lib/builder/character-builder-finalize.lib'

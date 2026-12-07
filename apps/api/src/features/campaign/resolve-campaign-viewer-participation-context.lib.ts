@@ -1,25 +1,27 @@
 import type {
+  CampaignMemberHealthArm,
   CampaignRole,
   CampaignViewerParticipationState,
   CampaignViewerState,
 } from '@rpg/contracts'
-import {
-  filterViewerOpenParticipatingCharacterIds,
-  resolveCampaignViewerParticipation,
-  resolveCampaignViewerState,
-} from '@rpg/contracts'
+import { filterViewerOpenParticipatingCharacterIds } from '@rpg/contracts'
 
 import { listCharactersForUser } from '../character'
-import { findCampaignMembershipByCampaignAndUser } from './participation/create-or-confirm-player-membership'
+import {
+  loadCampaignMemberRelationshipForUser,
+  pcCharacterIdsForRelationship,
+} from './membership/load-campaign-member-relationship.lib'
 import { listOpenParticipationsForCampaign } from './participation/campaign-character-participation.repository'
 
 export type CampaignViewerParticipationContext = {
   membershipId: string
   role: CampaignRole
-  controlledCharacterIds: string[]
+  controlledCharacterId: string | null
+  health: CampaignMemberHealthArm
   participationState: CampaignViewerParticipationState
   viewerState: CampaignViewerState
   activeCharacterIds: string[]
+  pcCharacterIds: string[]
 }
 
 export async function loadCampaignViewerParticipationContext({
@@ -29,46 +31,43 @@ export async function loadCampaignViewerParticipationContext({
   campaignId: string
   userId: string
 }): Promise<CampaignViewerParticipationContext | null> {
-  const membership = await findCampaignMembershipByCampaignAndUser(campaignId, userId)
-  if (!membership) return null
+  const loaded = await loadCampaignMemberRelationshipForUser({ campaignId, userId })
+  if (!loaded) return null
 
-  const controlledCharacterIds = membership.controlledCharacterIds ?? []
+  const pcCharacterIds = pcCharacterIdsForRelationship(loaded, loaded.input.controlledCharacterId)
+
+  return {
+    membershipId: loaded.input.membershipId,
+    role: loaded.input.role,
+    controlledCharacterId: loaded.input.controlledCharacterId,
+    health: loaded.health,
+    participationState: loaded.participationState,
+    viewerState: loaded.viewerState.viewerState,
+    activeCharacterIds: [...pcCharacterIds],
+    pcCharacterIds,
+  }
+}
+
+/** Viewer-scoped open participation ids for list projections (navigation only). */
+export async function listViewerOpenParticipatingCharacterIds({
+  campaignId,
+  userId,
+  controlledCharacterId,
+}: {
+  campaignId: string
+  userId: string
+  controlledCharacterId: string | null
+}): Promise<string[]> {
   const [openParticipations, userCharacters] = await Promise.all([
     listOpenParticipationsForCampaign(campaignId),
     listCharactersForUser(userId),
   ])
 
-  const userCharacterIds = userCharacters.map((character) => character.id)
-  const openParticipatingCharacterIds = filterViewerOpenParticipatingCharacterIds({
-    controlledCharacterIds,
+  return filterViewerOpenParticipatingCharacterIds({
+    controlledCharacterId,
     openParticipatingCharacterIds: openParticipations.map(
       (participation) => participation.characterId,
     ),
-    userCharacterIds,
+    userCharacterIds: userCharacters.map((character) => character.id),
   })
-
-  const participationState = resolveCampaignViewerParticipation({
-    role: membership.campaignRole as CampaignRole,
-    controlledCharacterIds,
-    openParticipatingCharacterIds,
-  })
-  const { viewerState } = resolveCampaignViewerState({
-    role: membership.campaignRole as CampaignRole,
-    controlledCharacterIds,
-    openParticipatingCharacterIds,
-  })
-
-  const openParticipatingIds = new Set(openParticipatingCharacterIds)
-  const activeCharacterIds = controlledCharacterIds.filter((characterId) =>
-    openParticipatingIds.has(characterId),
-  )
-
-  return {
-    membershipId: String(membership._id),
-    role: membership.campaignRole as CampaignRole,
-    controlledCharacterIds,
-    participationState,
-    viewerState,
-    activeCharacterIds,
-  }
 }

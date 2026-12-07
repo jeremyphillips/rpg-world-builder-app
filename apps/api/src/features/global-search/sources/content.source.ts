@@ -34,7 +34,7 @@ export const contentSearchSource: SearchSource = {
       viewer: {
         userId: ctx.viewerUserId,
         role: ctx.viewerRole,
-        controlledCharacterIds: ctx.viewerControlledCharacterIds,
+        pcCharacterIds: ctx.viewerControlledCharacterIds,
       },
     })
 

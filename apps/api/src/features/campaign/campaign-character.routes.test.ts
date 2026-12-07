@@ -5,8 +5,8 @@ import { MEDIA_UPLOAD_FORM_FIELD } from '@rpg/contracts'
 
 import { CSRF_HEADER } from '../../lib/cookies'
 import { MINIMAL_PNG_BUFFER } from '../../test/fixtures/media-images'
-import { CampaignCharacterParticipationModel } from '../campaign'
-import { CampaignMembershipModel } from '../campaign'
+import { CampaignCharacterParticipationModel } from '../campaign/participation/campaign-character-participation.model'
+import { CampaignMembershipModel } from '../campaign/campaign-membership.model'
 import { createTestCampaign, registerAndLoginTestUser } from '../../test/auth-agent'
 import { registerCampaignMember } from '../../test/helpers/campaign-membership'
 import {
@@ -55,7 +55,7 @@ async function seedParticipatingPc({
   await setMembershipControlledPcs({
     campaignId,
     userId: ownerUserId,
-    controlledCharacterIds: [characterId],
+    controlledCharacterId: characterId,
   })
   return characterId
 }
@@ -86,7 +86,7 @@ describe('GET /api/campaigns/:campaignId/characters', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: player.userId,
-      controlledCharacterIds: [playerCharacterId],
+      controlledCharacterId: playerCharacterId,
     })
 
     const response = await player.agent.get(`/api/campaigns/${campaignId}/characters`).expect(200)
@@ -210,7 +210,7 @@ describe('GET /api/campaigns/:campaignId/characters', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: player.userId,
-      controlledCharacterIds: [staleCharacterId],
+      controlledCharacterId: staleCharacterId,
     })
 
     await CampaignCharacterParticipationModel.updateOne(
@@ -219,7 +219,7 @@ describe('GET /api/campaigns/:campaignId/characters', () => {
     )
     await CampaignMembershipModel.updateOne(
       { campaignId, userId: player.userId },
-      { $set: { controlledCharacterIds: [staleCharacterId] } },
+      { $set: { controlledCharacterId: staleCharacterId } },
     )
 
     const playerList = await player.agent.get(`/api/campaigns/${campaignId}/characters`).expect(200)
@@ -266,7 +266,7 @@ describe('GET /api/campaigns/:campaignId/characters/:characterId', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: player.userId,
-      controlledCharacterIds: [playerCharacterId],
+      controlledCharacterId: playerCharacterId,
     })
 
     const response = await owner.agent
@@ -303,7 +303,7 @@ describe('GET /api/campaigns/:campaignId/characters/:characterId', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: player.userId,
-      controlledCharacterIds: [playerCharacterId],
+      controlledCharacterId: playerCharacterId,
     })
 
     const ownerCharacter = await owner.agent.get('/api/characters').expect(200)
@@ -519,7 +519,7 @@ describe('PATCH /api/campaigns/:campaignId/characters/:characterId/media', () =>
     await setMembershipControlledPcs({
       campaignId,
       userId: player.userId,
-      controlledCharacterIds: [playerCharacterId],
+      controlledCharacterId: playerCharacterId,
     })
 
     const response = await owner.agent
@@ -555,7 +555,7 @@ describe('PATCH /api/campaigns/:campaignId/characters/:characterId/media', () =>
     await setMembershipControlledPcs({
       campaignId,
       userId: player.userId,
-      controlledCharacterIds: [playerCharacterId],
+      controlledCharacterId: playerCharacterId,
     })
 
     const assetId = await uploadScopedAsset(owner.agent, owner.csrfToken, {
@@ -605,7 +605,7 @@ describe('PATCH /api/campaigns/:campaignId/characters/:characterId/media', () =>
     await setMembershipControlledPcs({
       campaignId,
       userId: player.userId,
-      controlledCharacterIds: [playerCharacterId],
+      controlledCharacterId: playerCharacterId,
     })
 
     const ownerCharacter = await owner.agent.get('/api/characters').expect(200)
@@ -638,7 +638,7 @@ describe('PATCH /api/campaigns/:campaignId/characters/:characterId/status', () =
     await setMembershipControlledPcs({
       campaignId,
       userId: player.userId,
-      controlledCharacterIds: [playerCharacterId],
+      controlledCharacterId: playerCharacterId,
     })
 
     const response = await owner.agent

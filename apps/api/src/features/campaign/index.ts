@@ -2,10 +2,8 @@ export { campaignRouter } from './campaign.routes'
 export * from './campaign.model'
 export * from './find-campaign-by-id'
 export * from './campaign.service'
-export * from './campaign-membership.model'
 export { createCampaignNpc } from './npc/npc.service'
 export { warnCampaignOnboardingInviteAuditFailed } from './campaign-onboarding-observability.lib'
-export { assignControlledPcToCampaignMember } from './participation/assign-controlled-pc.service'
 export {
   attachCharacterToCampaign,
   findOpenParticipationForCharacter,
@@ -23,6 +21,6 @@ export {
   authorizeCampaignParticipantAccess,
   resolveCharacterRoutingContext,
 } from './campaign-character-access.service'
-export { CampaignCharacterParticipationModel } from './participation/campaign-character-participation.model'
+export { findCampaignMembershipLeanByCampaignAndUser } from './membership/campaign-membership.repository'
 export { resolveMemberOpenParticipatingCharacterIds } from './participation/resolve-member-open-participating-character-ids.lib'
 export { resolveCampaignEmblemImageUrl } from './lib/resolve-campaign-emblem-image-url.lib'

@@ -54,21 +54,29 @@ describe('notification registry', () => {
       campaignName: 'Stormwatch',
       acceptedByDisplayName: 'Blake',
     }
-    const completedPayload = {
-      inviteId: 'invite-1',
+    const assignedPayload = {
       campaignId: 'campaign-1',
       campaignName: 'Stormwatch',
-      completedByDisplayName: 'Blake',
+      membershipId: 'membership-1',
+      characterId: 'character-1',
+      memberUserId: 'user-member',
+      memberDisplayName: 'Blake',
+      actorUserId: 'user-actor',
+      actorDisplayName: 'Blake',
     }
 
     expect(resolveNotificationAction('campaign.invite.accepted', acceptedPayload)).toEqual({
       kind: 'campaign_detail',
       campaignId: 'campaign-1',
     })
-    expect(resolveNotificationAction('campaign.invite.completed', completedPayload)).toEqual({
+    expect(resolveNotificationAction('campaign.member.assigned', assignedPayload)).toEqual({
       kind: 'campaign_detail',
       campaignId: 'campaign-1',
     })
+
+    const preview = formatNotificationPreview('campaign.member.assigned', assignedPayload)
+    expect(preview.title).toBe('Character ready')
+    expect(preview.description).toBe('Blake finished setting up their character in Stormwatch.')
   })
 
   it('formats direct message previews with conversation detail actions', () => {

@@ -1,5 +1,4 @@
 export { campaignInviteCampaignRouter, campaignInvitePublicRouter } from './campaign-invite.routes'
-export { CampaignInviteModel } from './campaign-invite.model'
 export {
   buildCampaignContentEligibilityIndex,
   buildCampaignContentEligibilityMap,
@@ -11,8 +10,9 @@ export {
   findAcceptedInviteByCampaignAndEmail,
   findAcceptedInvitesByCampaignAndAcceptedUserId,
   findInviteById,
-  markInviteCompleted,
   revokeAcceptedInvitesForMemberRemoval,
+  countInvitesForAdminDependency,
+  deleteInvitesForAdminUser,
 } from './campaign-invite.repository'
 export {
   acceptCampaignInvite,

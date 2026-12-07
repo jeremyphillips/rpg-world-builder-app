@@ -54,8 +54,6 @@ function resolveInviteUnavailableMessage(reason: CampaignInviteUnavailableReason
       return 'This invitation belongs to another user.'
     case 'not_accepted':
       return 'Invitation is not ready for onboarding.'
-    case 'already_completed':
-      return 'Invitation is already completed.'
   }
 }
 
@@ -67,7 +65,6 @@ function resolveInviteUnavailableStatus(reason: CampaignInviteUnavailableReason)
     case 'revoked':
       return 410
     case 'not_accepted':
-    case 'already_completed':
       return 409
   }
 }

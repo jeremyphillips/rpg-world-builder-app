@@ -16,7 +16,7 @@ describe('hasCampaignRows', () => {
         makeCampaignListItem({
           viewerState: VIEWER_STATE.onboardingIncomplete,
           campaignRole: 'pc',
-          controlledCharacterIds: [],
+          controlledCharacterId: null,
         }),
       ]),
     ).toBe(true)

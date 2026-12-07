@@ -29,10 +29,7 @@ export function isInvitePastExpiry(expiresAt: string, now = new Date()): boolean
 }
 
 export async function expireInviteIfNeeded(invite: CampaignInvite): Promise<CampaignInvite> {
-  if (
-    (invite.status === 'pending' || invite.status === 'accepted') &&
-    isInvitePastExpiry(invite.expiresAt)
-  ) {
+  if (invite.status === 'pending' && isInvitePastExpiry(invite.expiresAt)) {
     const expired = await markInviteExpired(invite.id)
     if (!expired) {
       throw new HttpError(500, 'internal_error', 'Failed to expire invite.')

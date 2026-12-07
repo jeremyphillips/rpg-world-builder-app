@@ -1,7 +1,7 @@
 import { isCampaignPcMediaScopeKey, resolveCampaignPcMediaScopeKeys } from '@rpg/contracts'
 
 import { HttpError } from '../../../lib/http-error'
-import { CampaignMembershipModel } from '../../campaign'
+import { campaignMembershipExists } from '../../campaign/membership/campaign-membership.repository'
 import { listOpenParticipationsForCharacters } from '../../campaign'
 import { CharacterModel } from '../../character'
 import type { MediaAssetDoc } from '../media-asset.model'
@@ -29,14 +29,7 @@ async function canReadCampaignPcBoundAsset(input: {
       continue
     }
 
-    const membership = await CampaignMembershipModel.findOne({
-      campaignId: participation.campaignId,
-      userId: input.viewerUserId,
-    })
-      .select('_id')
-      .lean<{ _id: string } | null>()
-
-    if (membership) {
+    if (await campaignMembershipExists(participation.campaignId, input.viewerUserId)) {
       return true
     }
   }

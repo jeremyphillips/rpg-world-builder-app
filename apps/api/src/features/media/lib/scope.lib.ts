@@ -1,6 +1,6 @@
 import type { MediaScope } from '@rpg/contracts'
 
-import { CampaignMembershipModel } from '../../campaign'
+import { findCampaignMembershipLeanByCampaignAndUser } from '../../campaign/membership/campaign-membership.repository'
 import { HttpError } from '../../../lib/http-error'
 
 const AUTHORING_CAMPAIGN_ROLES = new Set(['owner', 'co-owner'])
@@ -27,9 +27,7 @@ async function assertCampaignMediaScopeAuthorized(
   userId: string,
   access: MediaScopeAccess,
 ): Promise<void> {
-  const membership = await CampaignMembershipModel.findOne({ campaignId, userId })
-    .select('campaignRole')
-    .lean<{ campaignRole?: string } | null>()
+  const membership = await findCampaignMembershipLeanByCampaignAndUser(campaignId, userId)
 
   if (!isCampaignMediaAuthorized(membership, access)) {
     throw HttpError.forbidden(campaignMediaForbiddenMessage(access))

@@ -12,7 +12,7 @@ export { directMessageDedupeKey } from './notification-dedupe-keys'
 export {
   publishCampaignInviteAcceptedNotification,
   publishCampaignInviteCancelledNotification,
-  publishCampaignInviteCompletedNotification,
   publishCampaignInviteReceivedNotification,
   publishCampaignMemberRemovedNotification,
 } from './campaign-invite-notification.lib'
+export { publishCampaignMemberAssignedNotification } from './campaign-member-assigned-notification.lib'

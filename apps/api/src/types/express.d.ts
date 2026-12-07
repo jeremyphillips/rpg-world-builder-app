@@ -13,8 +13,8 @@ declare global {
         campaignId: string
         userId: string
         campaignRole: CampaignRole
-        controlledCharacterIds: string[]
-        /** Pre-resolved viewer PC ids: controlledCharacterIds ∩ open participations. */
+        controlledCharacterId: string | null
+        /** Pre-resolved viewer PC ids from relationship health (`ready` only). */
         pcCharacterIds: string[]
       }
     }

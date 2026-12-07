@@ -231,7 +231,7 @@ describe('listCampaignsForUser', () => {
       campaignId: campaign.id,
       userId: member.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -250,7 +250,7 @@ describe('listCampaignsForUser', () => {
       campaignId: campaign.id,
       userId: coOwner.id,
       campaignRole: 'co-owner',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -277,7 +277,7 @@ describe('listCampaignsForUser', () => {
       campaignId: campaign.id,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -287,12 +287,12 @@ describe('listCampaignsForUser', () => {
     await setMembershipControlledPcs({
       campaignId: campaign.id,
       userId: player.id,
-      controlledCharacterIds: [character.id, character.id],
+      controlledCharacterId: character.id,
     })
 
     const campaigns = await listCampaignsForUser(player.id)
     expect(campaigns).toHaveLength(1)
-    expect(campaigns[0]?.controlledCharacterIds).toEqual([character.id])
+    expect(campaigns[0]?.controlledCharacterId).toEqual(character.id)
     expect(campaigns[0]?.openControlledCharacterIds).toEqual([character.id])
   })
 
@@ -308,7 +308,7 @@ describe('listCampaignsForUser', () => {
       campaignId: campaign.id,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -318,7 +318,7 @@ describe('listCampaignsForUser', () => {
     await setMembershipControlledPcs({
       campaignId: campaign.id,
       userId: player.id,
-      controlledCharacterIds: [character.id],
+      controlledCharacterId: character.id,
     })
 
     await CampaignCharacterParticipationModel.updateOne(
@@ -327,11 +327,11 @@ describe('listCampaignsForUser', () => {
     )
     await CampaignMembershipModel.updateOne(
       { campaignId: campaign.id, userId: player.id },
-      { $set: { controlledCharacterIds: [character.id] } },
+      { $set: { controlledCharacterId: character.id } },
     )
 
     const campaigns = await listCampaignsForUser(player.id)
-    expect(campaigns[0]?.controlledCharacterIds).toEqual([character.id])
+    expect(campaigns[0]?.controlledCharacterId).toEqual(character.id)
     expect(campaigns[0]?.openControlledCharacterIds).toEqual([])
     expect(campaigns[0]?.viewerState).toEqual({
       kind: 'control_stale',
@@ -358,7 +358,7 @@ describe('listCampaignsForUser', () => {
       campaignId: onboardingCampaign.id,
       userId: onboardingPlayer.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -367,7 +367,7 @@ describe('listCampaignsForUser', () => {
       campaignId: activeCampaign.id,
       userId: activePlayer.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -376,7 +376,7 @@ describe('listCampaignsForUser', () => {
     await setMembershipControlledPcs({
       campaignId: activeCampaign.id,
       userId: activePlayer.id,
-      controlledCharacterIds: [character.id],
+      controlledCharacterId: character.id,
     })
 
     const onboardingCampaigns = await listCampaignsForUser(onboardingPlayer.id)
@@ -397,7 +397,7 @@ describe('listCampaignsForUser', () => {
       campaignId: campaign.id,
       userId: existingPlayer.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -406,14 +406,14 @@ describe('listCampaignsForUser', () => {
     await setMembershipControlledPcs({
       campaignId: campaign.id,
       userId: existingPlayer.id,
-      controlledCharacterIds: [existingCharacter.id],
+      controlledCharacterId: existingCharacter.id,
     })
 
     await CampaignMembershipModel.create({
       campaignId: campaign.id,
       userId: freshPlayer.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -433,7 +433,7 @@ describe('listCampaignsForUser', () => {
       campaignId: campaign.id,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -442,7 +442,7 @@ describe('listCampaignsForUser', () => {
       campaignId: campaign.id,
       userId: observer.id,
       campaignRole: 'observer',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -451,7 +451,7 @@ describe('listCampaignsForUser', () => {
     await setMembershipControlledPcs({
       campaignId: campaign.id,
       userId: player.id,
-      controlledCharacterIds: [character.id],
+      controlledCharacterId: character.id,
     })
 
     await createCampaignNpc(campaign.id, owner.id, minimalNpcRequestInput)

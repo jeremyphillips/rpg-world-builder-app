@@ -33,14 +33,6 @@ export const CAMPAIGN_INVITE_STATUS_ENTRIES = {
       plural: 'accepted invites',
     },
   },
-  completed: {
-    label: 'Completed',
-    description: 'The invitee finished onboarding and attached a character.',
-    sentence: {
-      singular: 'completed invite',
-      plural: 'completed invites',
-    },
-  },
   expired: {
     label: 'Expired',
     description: 'The invitation passed its expiry without completion.',

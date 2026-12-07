@@ -1,7 +1,13 @@
-import type { CompleteCampaignOnboardingResult } from '@rpg/contracts'
+import type { CompleteCampaignCharacterAssignmentResult } from '@rpg/contracts'
+import {
+  assignmentConflictOutcome,
+  isIntegrityHealthArm,
+  resolveIntegrityAssignmentOutcome,
+  resolveReadyAssignmentCompletionOutcome,
+} from '@rpg/contracts'
 
-import { HttpError } from '../../lib/http-error'
 import { loadCampaignOnboardingGate } from './load-campaign-onboarding-gate.lib'
+import { loadCampaignMemberRelationshipForUser } from './membership/load-campaign-member-relationship.lib'
 import { throwFromCampaignOnboardingGate } from './map-campaign-onboarding-gate-error.lib'
 
 export type CampaignOnboardingCharacterSource =
@@ -14,30 +20,8 @@ export type CampaignOnboardingCompletionContext = {
 }
 
 export type CampaignOnboardingCompletionContextResult =
-  | { kind: 'idempotent'; result: CompleteCampaignOnboardingResult }
+  | { kind: 'terminal'; result: CompleteCampaignCharacterAssignmentResult }
   | { kind: 'ready'; context: CampaignOnboardingCompletionContext }
-
-function resolveIdempotentCompleteResult(
-  campaignId: string,
-  activeCharacterIds: readonly string[],
-  characterSource: CampaignOnboardingCharacterSource,
-): CompleteCampaignOnboardingResult | null {
-  if (activeCharacterIds.length === 0) return null
-
-  if (characterSource.kind === 'existing') {
-    if (!activeCharacterIds.includes(characterSource.characterId)) {
-      throw new HttpError(
-        409,
-        'conflict',
-        'Campaign onboarding was already completed with a different character.',
-      )
-    }
-
-    return { campaignId, characterId: characterSource.characterId }
-  }
-
-  return { campaignId, characterId: activeCharacterIds[0]! }
-}
 
 export async function resolveCampaignOnboardingCompletionContext({
   campaignId,
@@ -51,23 +35,47 @@ export async function resolveCampaignOnboardingCompletionContext({
   const gate = await loadCampaignOnboardingGate({ campaignId, userId })
 
   if (gate.kind === 'complete') {
-    const idempotentResult = resolveIdempotentCompleteResult(
-      campaignId,
-      gate.activeCharacterIds,
-      characterSource,
-    )
-    if (idempotentResult) {
-      return { kind: 'idempotent', result: idempotentResult }
+    const loaded = await loadCampaignMemberRelationshipForUser({ campaignId, userId })
+    if (loaded && isIntegrityHealthArm(loaded.health)) {
+      return {
+        kind: 'terminal',
+        result: resolveIntegrityAssignmentOutcome({ campaignId, health: loaded.health }),
+      }
     }
 
-    throwFromCampaignOnboardingGate({
-      kind: 'integrity_error',
-      reason: 'ready_pc_without_active_character',
-    })
+    return {
+      kind: 'terminal',
+      result: resolveReadyAssignmentCompletionOutcome({
+        campaignId,
+        health: 'ready',
+        controlledCharacterId: gate.characterId,
+        characterSource,
+      }),
+    }
+  }
+
+  if (gate.kind === 'forbidden' && gate.reason === 'membership_invalid') {
+    const loaded = await loadCampaignMemberRelationshipForUser({ campaignId, userId })
+    if (loaded && isIntegrityHealthArm(loaded.health)) {
+      return {
+        kind: 'terminal',
+        result: resolveIntegrityAssignmentOutcome({ campaignId, health: loaded.health }),
+      }
+    }
+    throwFromCampaignOnboardingGate(gate)
   }
 
   if (gate.kind === 'not_found' || gate.kind === 'forbidden' || gate.kind === 'integrity_error') {
     throwFromCampaignOnboardingGate(gate)
+  }
+
+  if (gate.mode === 'reconnect') {
+    if (characterSource.kind === 'new') {
+      return { kind: 'terminal', result: assignmentConflictOutcome(campaignId) }
+    }
+    if (characterSource.characterId !== gate.characterId) {
+      return { kind: 'terminal', result: assignmentConflictOutcome(campaignId) }
+    }
   }
 
   return {

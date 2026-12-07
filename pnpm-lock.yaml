@@ -1139,6 +1139,22 @@ importers:
         specifier: ^4.1.8
         version: 4.1.8(@types/node@25.9.2)(@vitest/coverage-v8@4.1.8)(jsdom@26.1.0)(vite@8.0.16(@types/node@25.9.2)(esbuild@0.28.0)(jiti@2.6.1)(tsx@4.22.4)(yaml@2.9.0))
 
+  tools/migrations:
+    dependencies:
+      '@rpg/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      mongoose:
+        specifier: ^9.6.3
+        version: 9.6.3
+    devDependencies:
+      '@rpg/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      vitest:
+        specifier: ^4.1.8
+        version: 4.1.8(@types/node@25.9.2)(@vitest/coverage-v8@4.1.8)(jsdom@26.1.0)(vite@8.0.16(@types/node@25.9.2)(esbuild@0.28.0)(jiti@2.6.1)(tsx@4.22.4)(yaml@2.9.0))
+
   tools/vocab/set-integration:
     dependencies:
       '@rpg/contracts':

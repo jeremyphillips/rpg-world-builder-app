@@ -12,7 +12,7 @@ import { acceptCampaignInvite, revokeCampaignInvite, sendCampaignInvite } from '
 import { createInviteRecord } from '../campaign-invite'
 import { computeInviteExpiresAt } from '../campaign-invite'
 import { generateInviteToken, hashInviteToken } from '../campaign-invite'
-import { CampaignInviteModel } from '../campaign-invite'
+import { CampaignInviteModel } from '../campaign-invite/campaign-invite.model'
 import {
   campaignInviteDedupeKey,
   campaignInviteInviteeLifecycleDedupeKey,

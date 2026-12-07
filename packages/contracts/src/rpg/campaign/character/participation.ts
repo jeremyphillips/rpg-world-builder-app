@@ -7,7 +7,7 @@ import { characterRosterStateSchema, type CharacterRosterState } from './roster-
 // Campaign character participation — canonical character↔campaign association.
 //
 // Participation answers: which campaign is this character participating in?
-// It does NOT establish player control (see CampaignMembership.controlledCharacterIds).
+// It does NOT establish player control (see CampaignMembership.controlledCharacterId).
 //
 // Roster (active/inactive/retired) is campaign-relative and lives here.
 // Vital (alive/deceased/unknown) lives on Character.vital.

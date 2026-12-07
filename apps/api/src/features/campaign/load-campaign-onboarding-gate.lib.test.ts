@@ -2,18 +2,43 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { loadCampaignOnboardingGate } from './load-campaign-onboarding-gate.lib'
 import { findCampaignById } from './find-campaign-by-id'
-import { loadCampaignViewerParticipationContext } from './resolve-campaign-viewer-participation-context.lib'
+import { loadCampaignMemberRelationshipForUser } from './membership/load-campaign-member-relationship.lib'
 
 vi.mock('./find-campaign-by-id', () => ({
   findCampaignById: vi.fn(),
 }))
 
-vi.mock('./resolve-campaign-viewer-participation-context.lib', () => ({
-  loadCampaignViewerParticipationContext: vi.fn(),
-}))
+vi.mock('./membership/load-campaign-member-relationship.lib', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('./membership/load-campaign-member-relationship.lib')>()
+  return {
+    ...actual,
+    loadCampaignMemberRelationshipForUser: vi.fn(),
+  }
+})
 
 const mockedFindCampaign = vi.mocked(findCampaignById)
-const mockedLoadParticipation = vi.mocked(loadCampaignViewerParticipationContext)
+const mockedLoadRelationship = vi.mocked(loadCampaignMemberRelationshipForUser)
+
+function makeLoadedRelationship(
+  overrides: Partial<
+    NonNullable<Awaited<ReturnType<typeof loadCampaignMemberRelationshipForUser>>>
+  > &
+    Pick<
+      NonNullable<Awaited<ReturnType<typeof loadCampaignMemberRelationshipForUser>>>,
+      'health' | 'input'
+    >,
+) {
+  return {
+    health: overrides.health,
+    pcCharacterIds: overrides.pcCharacterIds ?? [],
+    input: overrides.input,
+    userOwnedOpenParticipationCharacterIds: overrides.userOwnedOpenParticipationCharacterIds ?? [],
+    viewerState: overrides.viewerState ?? { viewerState: { kind: 'ready' as const } },
+    participationState: overrides.participationState ?? 'invalid',
+    overviewOnboardingState: overrides.overviewOnboardingState,
+  }
+}
 
 describe('loadCampaignOnboardingGate', () => {
   it('returns not_found when the campaign does not exist', async () => {
@@ -29,14 +54,23 @@ describe('loadCampaignOnboardingGate', () => {
       id: 'camp_1',
       identity: { name: 'Staff Campaign' },
     } as Awaited<ReturnType<typeof findCampaignById>>)
-    mockedLoadParticipation.mockResolvedValue({
-      membershipId: 'mem_1',
-      role: 'owner',
-      controlledCharacterIds: [],
-      participationState: 'staff',
-      viewerState: { kind: 'ready' },
-      activeCharacterIds: [],
-    })
+    mockedLoadRelationship.mockResolvedValue(
+      makeLoadedRelationship({
+        health: 'manager',
+        input: {
+          role: 'owner',
+          userId: 'user_1',
+          campaignId: 'camp_1',
+          membershipId: 'mem_1',
+          controlledCharacterId: null,
+          controlledCharacter: { kind: 'absent' },
+          controlledCharacterOpenParticipationCampaignId: null,
+          userOpenParticipationsInCampaign: [],
+          duplicateControlMembershipId: null,
+        },
+        participationState: 'staff',
+      }),
+    )
 
     await expect(
       loadCampaignOnboardingGate({ campaignId: 'camp_1', userId: 'user_1' }),
@@ -48,14 +82,23 @@ describe('loadCampaignOnboardingGate', () => {
       id: 'camp_1',
       identity: { name: 'Broken Campaign' },
     } as Awaited<ReturnType<typeof findCampaignById>>)
-    mockedLoadParticipation.mockResolvedValue({
-      membershipId: 'mem_1',
-      role: 'pc',
-      controlledCharacterIds: [],
-      participationState: 'invalid',
-      viewerState: { kind: 'ready' },
-      activeCharacterIds: [],
-    })
+    mockedLoadRelationship.mockResolvedValue(
+      makeLoadedRelationship({
+        health: 'ready',
+        pcCharacterIds: [],
+        input: {
+          role: 'pc',
+          userId: 'user_1',
+          campaignId: 'camp_1',
+          membershipId: 'mem_1',
+          controlledCharacterId: 'char_1',
+          controlledCharacter: { kind: 'present', exists: true, ownerUserId: 'user_1' },
+          controlledCharacterOpenParticipationCampaignId: 'camp_1',
+          userOpenParticipationsInCampaign: [],
+          duplicateControlMembershipId: null,
+        },
+      }),
+    )
 
     await expect(
       loadCampaignOnboardingGate({ campaignId: 'camp_1', userId: 'user_1' }),
@@ -70,14 +113,25 @@ describe('loadCampaignOnboardingGate', () => {
       id: 'camp_1',
       identity: { name: 'Reconnect Campaign' },
     } as Awaited<ReturnType<typeof findCampaignById>>)
-    mockedLoadParticipation.mockResolvedValue({
-      membershipId: 'mem_1',
-      role: 'pc',
-      controlledCharacterIds: ['char_stale'],
-      participationState: 'invalid',
-      viewerState: { kind: 'control_stale', characterId: 'char_stale' },
-      activeCharacterIds: [],
-    })
+    mockedLoadRelationship.mockResolvedValue(
+      makeLoadedRelationship({
+        health: 'repair.control_without_participation',
+        input: {
+          role: 'pc',
+          userId: 'user_1',
+          campaignId: 'camp_1',
+          membershipId: 'mem_1',
+          controlledCharacterId: 'char_stale',
+          controlledCharacter: { kind: 'present', exists: true, ownerUserId: 'user_1' },
+          controlledCharacterOpenParticipationCampaignId: null,
+          userOpenParticipationsInCampaign: [],
+          duplicateControlMembershipId: null,
+        },
+        viewerState: {
+          viewerState: { kind: 'control_stale', characterId: 'char_stale' },
+        },
+      }),
+    )
 
     await expect(
       loadCampaignOnboardingGate({ campaignId: 'camp_1', userId: 'user_1' }),

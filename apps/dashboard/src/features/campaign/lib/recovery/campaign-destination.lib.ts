@@ -73,7 +73,7 @@ export function resolveCampaignEntryDestination(campaign: CampaignListItem): Cam
     }
   }
 
-  if (viewerState.kind === 'membership_invalid') {
+  if (viewerState.kind === 'membership_invalid' || viewerState.kind === 'membership_integrity') {
     return {
       href: ROUTES.campaign.detail(campaign.id),
       ariaLabel: `Open ${name} — membership needs attention`,
@@ -113,7 +113,7 @@ export function resolveCampaignRecoveryDestination(
     }
   }
 
-  if (viewerState.kind === 'membership_invalid') {
+  if (viewerState.kind === 'membership_invalid' || viewerState.kind === 'membership_integrity') {
     return { href: null, actionLabel: null }
   }
 
@@ -122,12 +122,18 @@ export function resolveCampaignRecoveryDestination(
 
 export function resolveEntryBadgeLabel(campaign: CampaignListItem): string | null {
   const { viewerState } = campaign
-  if (!isCampaignViewerSelfRecoverable(viewerState) && viewerState.kind !== 'membership_invalid') {
+  if (
+    !isCampaignViewerSelfRecoverable(viewerState) &&
+    viewerState.kind !== 'membership_invalid' &&
+    viewerState.kind !== 'membership_integrity'
+  ) {
     return null
   }
   if (isCampaignViewerOnboardingIncomplete(viewerState)) return CAMPAIGN_ONBOARDING_INCOMPLETE_BADGE
   if (isCampaignViewerReconnectRequired(viewerState)) return CAMPAIGN_CONNECTION_RESTORE_BADGE
-  if (viewerState.kind === 'membership_invalid') return CAMPAIGN_MEMBERSHIP_INVALID_BADGE
+  if (viewerState.kind === 'membership_invalid' || viewerState.kind === 'membership_integrity') {
+    return CAMPAIGN_MEMBERSHIP_INVALID_BADGE
+  }
   return null
 }
 
@@ -135,10 +141,16 @@ export function resolveEntryBadgeTone(
   campaign: CampaignListItem,
 ): 'warning' | 'destructive' | null {
   const { viewerState } = campaign
-  if (!isCampaignViewerSelfRecoverable(viewerState) && viewerState.kind !== 'membership_invalid') {
+  if (
+    !isCampaignViewerSelfRecoverable(viewerState) &&
+    viewerState.kind !== 'membership_invalid' &&
+    viewerState.kind !== 'membership_integrity'
+  ) {
     return null
   }
-  if (viewerState.kind === 'membership_invalid') return 'destructive'
+  if (viewerState.kind === 'membership_invalid' || viewerState.kind === 'membership_integrity') {
+    return 'destructive'
+  }
   return 'warning'
 }
 

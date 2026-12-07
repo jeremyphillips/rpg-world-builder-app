@@ -5,7 +5,9 @@ import type {
   CompleteCampaignOnboardingResult,
 } from '@rpg/contracts'
 
-import { postJson, request } from '@/lib/api-client'
+import { request } from '@/lib/api-client'
+
+import { postCampaignCharacterAssignmentResult } from './post-campaign-character-assignment-result'
 
 const ONBOARDING_CONTEXT_ERROR = 'Could not load campaign onboarding.'
 const ELIGIBLE_CHARACTERS_ERROR = 'Could not load eligible characters.'
@@ -37,7 +39,7 @@ export async function completeCampaignOnboarding(
   campaignId: string,
   input: CompleteCampaignOnboardingInput,
 ): Promise<CompleteCampaignOnboardingResult> {
-  return postJson<CompleteCampaignOnboardingResult>(
+  return postCampaignCharacterAssignmentResult(
     `/api/campaigns/${encodeURIComponent(campaignId)}/onboarding/complete`,
     input,
     COMPLETE_ONBOARDING_ERROR,

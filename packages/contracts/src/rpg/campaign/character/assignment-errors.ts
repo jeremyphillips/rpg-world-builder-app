@@ -27,7 +27,6 @@ export const campaignInviteUnavailableReasonSchema = z.enum([
   'revoked',
   'not_owned',
   'not_accepted',
-  'already_completed',
 ])
 
 export type CampaignInviteUnavailableReason = z.infer<typeof campaignInviteUnavailableReasonSchema>

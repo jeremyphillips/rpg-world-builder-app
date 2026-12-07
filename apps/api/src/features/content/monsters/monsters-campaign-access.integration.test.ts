@@ -100,7 +100,7 @@ describe('monsters campaign access (integration)', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: owner.userId,
-      controlledCharacterIds: [pcCharacterId],
+      controlledCharacterId: pcCharacterId,
     })
 
     await owner.agent
@@ -117,7 +117,7 @@ describe('monsters campaign access (integration)', () => {
       campaignId,
       email: 'monsters-share-player@example.com',
       campaignRole: 'pc',
-      controlledCharacterIds: [pcCharacterId],
+      controlledCharacterId: pcCharacterId,
     })
 
     const playerList = await player.agent

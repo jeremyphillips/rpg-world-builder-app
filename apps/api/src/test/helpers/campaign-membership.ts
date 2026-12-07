@@ -10,14 +10,14 @@ export async function registerCampaignMember(
     campaignId,
     email,
     campaignRole,
-    controlledCharacterIds = [],
+    controlledCharacterId = null,
     displayName = 'Campaign Member',
     password = 'supersecret',
   }: {
     campaignId: string
     email: string
     campaignRole: 'pc' | 'observer'
-    controlledCharacterIds?: string[]
+    controlledCharacterId?: string | null
     displayName?: string
     password?: string
   },
@@ -32,7 +32,7 @@ export async function registerCampaignMember(
     campaignId,
     userId,
     campaignRole,
-    controlledCharacterIds,
+    controlledCharacterId,
     invitedAt: new Date(),
     joinedAt: new Date(),
   })

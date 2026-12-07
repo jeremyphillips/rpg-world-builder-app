@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express'
 
-import type { CharacterMediaPatchInput, CreateCharacterInput } from '@rpg/contracts'
+import type { CharacterMediaPatchInput } from '@rpg/contracts'
+import { parseCreatePcCharacterBody } from '@rpg/contracts'
 
 import { HttpError } from '../../lib/http-error'
 import {
@@ -14,7 +15,7 @@ import { enrichPcsWithOpenCampaign } from './enrich-pcs-with-open-campaign.lib'
 import { resolveCharacterRoutingContext } from '../campaign'
 
 export async function create(req: Request, res: Response): Promise<void> {
-  const character = await createCharacter(req.body as CreateCharacterInput, req.user!.id)
+  const character = await createCharacter(parseCreatePcCharacterBody(req.body), req.user!.id)
   res.status(201).json({ character })
 }
 

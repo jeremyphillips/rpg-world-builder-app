@@ -165,8 +165,8 @@ export type Campaign = z.infer<typeof campaignSchema>
  */
 export const campaignListItemSchema = campaignSchema.extend({
   campaignRole: campaignRoleSchema,
-  /** IDs of PCs this member controls in this campaign. */
-  controlledCharacterIds: z.array(z.string()),
+  /** The PC this member controls in this campaign, when assigned. */
+  controlledCharacterId: z.string().min(1).nullable(),
   /** Controlled PC ids with open participation — source of truth for navigation. */
   openControlledCharacterIds: z.array(z.string()),
   /** Server-derived viewer participation state for list rows and recovery UI. */
@@ -289,9 +289,9 @@ export type ContentVisibility = z.infer<typeof contentVisibilitySchema>
  * Represents a user's membership in a specific campaign.
  *
  * Invariants enforced at the service layer (not schema):
- * - Only PCs owned by this user may appear in `controlledCharacterIds`
- * - `controlledCharacterIds` ⊆ open PC participations in `campaignId`
- * - A PC may appear on at most one membership's `controlledCharacterIds` per campaign
+ * - Only PCs owned by this user may be stored in `controlledCharacterId`
+ * - `controlledCharacterId` ⊆ open PC participations in `campaignId` when health is `ready`
+ * - A PC may appear on at most one membership's `controlledCharacterId` per campaign
  * - The `owner` campaignRole is created when the campaign is created and
  *   cannot be self-removed
  */
@@ -300,8 +300,8 @@ export const campaignMembershipSchema = z.object({
   campaignId: z.string().min(1),
   userId: z.string().min(1),
   campaignRole: campaignRoleSchema,
-  /** IDs of PCs this member controls in this campaign. */
-  controlledCharacterIds: z.array(z.string()),
+  /** The PC this member controls in this campaign, when assigned. */
+  controlledCharacterId: z.string().min(1).nullable(),
   invitedAt: z.iso.datetime(),
   joinedAt: z.iso.datetime().nullable(),
   /**

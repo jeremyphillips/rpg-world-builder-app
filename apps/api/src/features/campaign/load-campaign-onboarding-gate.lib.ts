@@ -2,10 +2,11 @@ import type {
   CampaignOnboardingAccessForbiddenReason,
   CampaignOnboardingAccessIntegrityReason,
 } from '@rpg/contracts'
-import { resolveCampaignOnboardingAccess } from '@rpg/contracts'
-
 import { findCampaignById } from './find-campaign-by-id'
-import { loadCampaignViewerParticipationContext } from './resolve-campaign-viewer-participation-context.lib'
+import {
+  loadCampaignMemberRelationshipForUser,
+  resolveOnboardingAccessForLoadedRelationship,
+} from './membership/load-campaign-member-relationship.lib'
 
 export type CampaignOnboardingGateResult =
   | { kind: 'not_found' }
@@ -44,16 +45,13 @@ export async function loadCampaignOnboardingGate({
     return { kind: 'not_found' }
   }
 
-  const participation = await loadCampaignViewerParticipationContext({ campaignId, userId })
-  if (!participation) {
+  const loaded = await loadCampaignMemberRelationshipForUser({ campaignId, userId })
+  if (!loaded) {
     return { kind: 'not_found' }
   }
 
-  const access = resolveCampaignOnboardingAccess({
-    role: participation.role,
-    viewerState: participation.viewerState,
-    activeCharacterIds: participation.activeCharacterIds,
-  })
+  const access = resolveOnboardingAccessForLoadedRelationship(loaded.input.role, loaded)
+  const activeCharacterIds = [...loaded.pcCharacterIds]
 
   switch (access.kind) {
     case 'forbidden':
@@ -65,14 +63,14 @@ export async function loadCampaignOnboardingGate({
         kind: 'complete',
         campaignId,
         characterId: access.characterId,
-        activeCharacterIds: participation.activeCharacterIds,
+        activeCharacterIds,
       }
     case 'eligible':
       if (access.mode === 'initial') {
         return {
           kind: 'eligible',
           campaignId,
-          membershipId: participation.membershipId,
+          membershipId: loaded.input.membershipId,
           mode: 'initial',
         }
       }
@@ -80,7 +78,7 @@ export async function loadCampaignOnboardingGate({
       return {
         kind: 'eligible',
         campaignId,
-        membershipId: participation.membershipId,
+        membershipId: loaded.input.membershipId,
         mode: 'reconnect',
         characterId: access.characterId,
       }

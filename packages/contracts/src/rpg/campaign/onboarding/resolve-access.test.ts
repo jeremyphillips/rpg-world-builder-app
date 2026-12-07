@@ -6,7 +6,7 @@ import {
   isCampaignViewerSelfRecoverable,
   resolveCampaignOnboardingAccess,
 } from './resolve-access'
-import { resolveCampaignViewerState } from '../viewer/resolve-state'
+import { resolveCampaignViewerStateFromHealth } from '../membership/policies'
 
 describe('resolveCampaignOnboardingAccess', () => {
   it('returns forbidden for staff and observer roles regardless of viewer state', () => {
@@ -109,10 +109,10 @@ describe('resolveCampaignOnboardingAccess', () => {
 
 describe('resolveCampaignOnboardingAccess reconnect identity', () => {
   it('uses the stale controlled character for control_stale', () => {
-    const { viewerState } = resolveCampaignViewerState({
-      role: 'pc',
-      controlledCharacterIds: ['char_stale'],
-      openParticipatingCharacterIds: [],
+    const { viewerState } = resolveCampaignViewerStateFromHealth({
+      health: 'repair.control_without_participation',
+      controlledCharacterId: 'char_stale',
+      userOwnedOpenParticipationCharacterIds: [],
     })
 
     expect(viewerState).toEqual({ kind: 'control_stale', characterId: 'char_stale' })
@@ -130,10 +130,10 @@ describe('resolveCampaignOnboardingAccess reconnect identity', () => {
   })
 
   it('uses the open unowned participation character for participation_missing', () => {
-    const { viewerState } = resolveCampaignViewerState({
-      role: 'pc',
-      controlledCharacterIds: [],
-      openParticipatingCharacterIds: ['char_open'],
+    const { viewerState } = resolveCampaignViewerStateFromHealth({
+      health: 'repair.participation_without_control',
+      controlledCharacterId: null,
+      userOwnedOpenParticipationCharacterIds: ['char_open'],
     })
 
     expect(viewerState).toEqual({ kind: 'participation_missing', characterId: 'char_open' })

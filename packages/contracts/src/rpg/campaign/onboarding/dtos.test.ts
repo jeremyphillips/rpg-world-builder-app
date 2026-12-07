@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { CharacterBuilderDraft } from '../../runtime/character-builder/draft/draft'
-import { finalizePcCharacterBuild } from '../../runtime/character-builder/finalize/finalize'
 import { createEmptyCharacterBuilderDraft } from '../../runtime/character-builder/draft/draft'
-import { builderTestContext } from '../../runtime/character-builder/__tests__/fixtures/test-fixtures'
 import { ORIGIN_LANGUAGES_CHOICE_ID } from '../../primitives/proficiency/character-creation-proficiency-rules'
 import { campaignOnboardingContextSchema } from './dtos'
 import { completeCampaignOnboardingInputSchema } from '../../runtime/campaign-character'
@@ -106,9 +104,12 @@ describe('completeCampaignOnboardingInputSchema', () => {
   it('parses new-character completion input', () => {
     const parsed = completeCampaignOnboardingInputSchema.parse({
       source: 'new',
-      character: finalizePcCharacterBuild(makeCompleteDraft(), builderTestContext),
+      draft: makeCompleteDraft(),
     })
 
     expect(parsed.source).toBe('new')
+    if (parsed.source === 'new') {
+      expect(parsed.draft.identity.name).toBe('Verna')
+    }
   })
 })

@@ -9,6 +9,8 @@ import { campaignRoleSchema } from '../../shared/roles'
 export const campaignOverviewMemberOnboardingStateSchema = z.enum([
   'character_added',
   'onboarding_incomplete',
+  'membership_repair',
+  'membership_integrity',
 ])
 
 export type CampaignOverviewMemberOnboardingState = z.infer<

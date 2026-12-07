@@ -39,9 +39,10 @@ alert variant: `destructive` > `warning` > `info`. Ties break on
 Campaign overview derives PC onboarding state from membership — **not** a persisted
 field:
 
-- `onboarding_incomplete` — `pc` role with empty `controlledCharacterIds`
-  (accepted invite, character not yet assigned)
-- `character_added` — `pc` role with at least one controlled character
+- `onboarding_incomplete` — `pc` health `awaiting_assignment` (accepted invite,
+  no controlled PC yet)
+- `character_added` — `pc` health `ready` (singular `controlledCharacterId` with
+  matching open participation)
 
 See `apps/api/docs/campaign-invites.md` and `campaign-overview.service.ts`.
 

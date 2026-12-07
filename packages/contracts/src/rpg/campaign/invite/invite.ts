@@ -28,8 +28,6 @@ export const campaignInviteSchema = z.object({
   invitedByUserId: z.string().min(1),
   acceptedByUserId: z.string().min(1).optional(),
   acceptedAt: z.iso.datetime().optional(),
-  completedAt: z.iso.datetime().optional(),
-  completedCharacterId: z.string().min(1).optional(),
   sentAt: z.iso.datetime().optional(),
   deliveryErrorCode: z.string().min(1).optional(),
   deliveryAttempts: z.number().int().min(0),
