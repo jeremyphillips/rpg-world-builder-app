@@ -19,6 +19,7 @@ import { SelectFieldRenderer } from './fields/select/select-field-renderer.clien
 import { renderSpecializedField } from './fields/field-renderer-specialized.client'
 import { TextSuggestionsFieldRenderer } from './fields/text-suggestions-field-renderer.client'
 import { StandardFieldRenderer } from './standard-field-renderer.client'
+import { fieldConfigUsesOptionalDisclosureLeafPath } from '../field-config/optional-disclosure-compatibility.lib'
 import { OptionalDisclosureNumberStepperFieldRenderer } from './fields/optional-disclosure/optional-disclosure-number-stepper-field-renderer.client'
 
 export type { ResolvedFieldRender } from './field-resolved-render.types'
@@ -119,15 +120,17 @@ function renderResolvedField(resolved: ResolvedFieldRender): React.ReactElement 
     return <TextSuggestionsFieldRenderer resolved={resolved} />
   }
 
+  const optionalDisclosure =
+    'optionalDisclosure' in resolved.config ? resolved.config.optionalDisclosure : undefined
   if (
     resolved.config.type === 'number' &&
-    resolved.config.control === 'stepper' &&
-    resolved.config.optionalDisclosure
+    optionalDisclosure &&
+    fieldConfigUsesOptionalDisclosureLeafPath(resolved.config)
   ) {
     return (
       <OptionalDisclosureNumberStepperFieldRenderer
         config={resolved.config}
-        disclosure={resolved.config.optionalDisclosure}
+        disclosure={optionalDisclosure}
         resolved={resolved}
       />
     )

@@ -3326,7 +3326,7 @@
     "packages/ui/src/form/config/form-item-visibility.lib.ts:isFormContainerVisible",
     "packages/ui/src/form/config/form-item-visibility.lib.ts:formContainerChildItems",
     "packages/ui/src/form/config/group-collapse-storage.lib.ts:buildGroupCollapseStorageKey",
-    "packages/ui/src/form/config/optional-disclosure-config.lib.ts:OPTIONAL_DISCLOSURE_IMPLEMENTED_KINDS",
+    "packages/ui/src/form/field-config/optional-disclosure-compatibility.lib.ts:OPTIONAL_DISCLOSURE_COMPATIBLE_FIELD_KINDS",
     "packages/ui/src/form/containers/form-conditional.client.tsx:ConditionalField",
     "packages/ui/src/form/containers/form-group-section.client.tsx:isLeafSwitch",
     "packages/ui/src/form/containers/form-item-node.client.tsx:FormItemNode",

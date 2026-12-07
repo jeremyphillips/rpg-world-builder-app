@@ -108,6 +108,19 @@ describe('assertOptionalDisclosureFieldConfig', () => {
     expect(error).not.toHaveBeenCalled()
   })
 
+  it('errors when optionalDisclosure is used on number without stepper control', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    assertOptionalDisclosureFieldConfig({
+      type: 'number',
+      name: 'count',
+      label: 'Count',
+      optionalDisclosure: { intent: 'add', addLabel: 'Add count' },
+    } as FieldConfig)
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('control "input"'))
+  })
+
   it('errors when optionalDisclosure is used on an unsupported field kind', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 

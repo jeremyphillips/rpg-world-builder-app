@@ -1,6 +1,11 @@
 import { useMemo } from 'react'
 
 import type { GroupConfig } from '../field-config'
+
+/**
+ * Group optional disclosure path/clear helpers. Phase 5 holdout inventory for slice 6F:
+ * `packages/ui/docs/forms/optional-disclosure-group-inventory.md`.
+ */
 import { useDependsOnValues } from '../config/form-depends-on.client'
 import { useFormSectionContext } from '../context/form-section.context'
 import { resolveFormDensity } from '../form-density'

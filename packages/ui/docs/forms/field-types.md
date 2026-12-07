@@ -176,7 +176,20 @@ values, dirty state, validation, or serialization.
 Collapses empty optional fields behind an add or override control. `intent` is `add` or
 `override`. `resolveOptionalDisclosureActions` owns the default visible label, accessible name,
 and `ActionIcon` verb. Leaf renderers call `optionalDisclosureLeafActions`; optional groups call
-the same resolver with the group heading. Renderers still own opening, seeding, and clearing.
+the same resolver with the group heading.
+
+**Ownership (Phase 6):** Field composition owns regions; family binders own RHF and validation;
+presence owns collapsed/open chrome and requests seed/clear through binder APIs; control
+adapters never read `optionalDisclosure`. Full map and binding×lifecycle table:
+[optional-disclosure-ownership.md](./optional-disclosure-ownership.md). Combination renderers
+are transitional until families migrate onto shared presence + adapters (plan §14.6).
+
+**Compatible leaf kinds:** one declaration in
+[`optional-disclosure-compatibility.lib.ts`](../../src/form/field-config/optional-disclosure-compatibility.lib.ts)
+— `text`, `textSuggestions`, `textarea`, `richtext`, `select`, `combobox`, `number` (only
+`control: 'stepper'`), `rollValue`, `joinedPair`. Dev guards and `FieldRenderer` dispatch read
+that module only; it is not a lifecycle registry (no seed/clear tokens). `chips` and plain
+`number` inputs are excluded.
 
 **Presentation contract** (shared across leaf fields and `kind: 'group'`):
 
@@ -215,9 +228,10 @@ the same resolver with the group heading. Renderers still own opening, seeding, 
 Collapsed vs open **group** shells (`OptionalFieldDisclosure` vs `FieldGroup`) are an intentional
 structural split — [forms.md](./forms.md#optional-disclosure-structure).
 
-**Implemented for:** `text`, `textSuggestions`, `textarea`, `richtext`, `select`,
-`combobox`, and `rollValue`. Dev guards log when `optionalDisclosure` is used on any other kind.
-`chips` is intentionally excluded — multivalue size overrides stay always visible.
+Dispatch still routes disclosed fields through family-specific combination renderers until
+Phase 6 migration slices replace them; compatibility typing and asserts are unified ahead of
+that work. `chips` is intentionally excluded from the compatibility declaration — multivalue
+size overrides stay always visible.
 
 **Lifecycle split:** `rollValue` opens while its object is present. Scalar fields (`text`,
 `select`, …) use `manualOpen` until a meaningful value is stored. Losing `manualOpen` on

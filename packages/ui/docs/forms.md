@@ -409,6 +409,11 @@ The slot name identifies the render entry. Issue routing uses its own
 
 ## Optional disclosure structure
 
+**Phase 6 ownership:** composition, binder, presence, and adapter lanes — plus the single
+compatibility declaration — live in
+[optional-disclosure-ownership.md](./forms/optional-disclosure-ownership.md). Group path/clear
+holdouts for migration: [optional-disclosure-group-inventory.md](./forms/optional-disclosure-group-inventory.md).
+
 Field config, `intent`, `labeled` / `summary`, and the shared action resolver (optional-disclosure
 add/edit/clear actions, label-scale summary): [field-types.md](./forms/field-types.md#optional-disclosure-optionaldisclosure).
 

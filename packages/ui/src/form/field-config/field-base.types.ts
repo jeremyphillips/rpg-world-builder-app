@@ -225,18 +225,16 @@ export interface BaseFieldConfig {
    */
   presentation?: FieldPresentationConfig
 }
-export const OPTIONAL_DISCLOSURE_FIELD_KINDS = [
-  'text',
-  'textSuggestions',
-  'textarea',
-  'richtext',
-  'select',
-  'combobox',
-  'number',
-  'rollValue',
-  'joinedPair',
-] as const
-export type OptionalDisclosureFieldKind = (typeof OPTIONAL_DISCLOSURE_FIELD_KINDS)[number]
+export {
+  OPTIONAL_DISCLOSURE_COMPATIBLE_FIELD_KINDS,
+  OPTIONAL_DISCLOSURE_FIELD_KINDS,
+  type OptionalDisclosureCompatibleFieldKind,
+  type OptionalDisclosureFieldKind,
+  fieldConfigSupportsOptionalDisclosure,
+  fieldConfigUsesOptionalDisclosureLeafPath,
+  fieldKindIsOptionalDisclosureCompatible,
+  formatOptionalDisclosureCompatibleKinds,
+} from './optional-disclosure-compatibility.lib'
 
 /** Prompt before clearing optional dependent or disclosure field content. */
 export type ConfirmBeforeClearConfig = {
