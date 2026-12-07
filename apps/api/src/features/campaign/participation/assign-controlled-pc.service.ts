@@ -80,6 +80,28 @@ export async function setControlledCharacterOnMembership({
   return result.matchedCount === 1
 }
 
+export async function setControlledCharacterOnMembershipWhenPreImage({
+  membershipId,
+  characterId,
+  expectedControlledCharacterId,
+  session,
+}: {
+  membershipId: string
+  characterId: string
+  /** `null` matches an unset control slot for initial assign and participation-without-control repair. */
+  expectedControlledCharacterId: string | null
+  session?: ClientSession
+}): Promise<boolean> {
+  if (!isValidObjectId(membershipId)) return false
+
+  const result = await CampaignMembershipModel.updateOne(
+    { _id: membershipId, controlledCharacterId: expectedControlledCharacterId },
+    { $set: { controlledCharacterId: characterId } },
+  ).session(session ?? null)
+
+  return result.matchedCount === 1
+}
+
 /** @deprecated Prefer `setControlledCharacterOnMembership`. */
 export const addControlledCharacterToMembership = setControlledCharacterOnMembership
 
@@ -87,11 +109,13 @@ export async function assignControlledPcToCampaignMember({
   campaignId,
   membershipId,
   characterId,
+  expectedControlledCharacterId,
   session,
 }: {
   campaignId: string
   membershipId: string
   characterId: string
+  expectedControlledCharacterId?: string | null
   session?: ClientSession
 }): Promise<void> {
   if (!isValidObjectId(membershipId) || !isValidObjectId(characterId)) {
@@ -112,7 +136,19 @@ export async function assignControlledPcToCampaignMember({
       await attachCharacterToCampaign({ campaignId, characterId, joinedAt, session })
     }
 
-    await setControlledCharacterOnMembership({ membershipId, characterId, session })
+    const controlApplied =
+      expectedControlledCharacterId === undefined
+        ? await setControlledCharacterOnMembership({ membershipId, characterId, session })
+        : await setControlledCharacterOnMembershipWhenPreImage({
+            membershipId,
+            characterId,
+            expectedControlledCharacterId,
+            session,
+          })
+
+    if (!controlApplied) {
+      throw HttpError.conflict('Campaign membership control precondition no longer matches.')
+    }
   } catch (err) {
     if (!session) {
       await CampaignMembershipModel.updateOne(

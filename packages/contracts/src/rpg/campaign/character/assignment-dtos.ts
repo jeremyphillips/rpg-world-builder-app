@@ -23,11 +23,29 @@ export type CampaignEligibleCharactersResponse = z.infer<
   typeof campaignEligibleCharactersResponseSchema
 >
 
-export const completeCampaignCharacterAssignmentResultSchema = z.object({
-  campaignId: z.string().min(1),
-  characterId: z.string().min(1),
-})
-
-export type CompleteCampaignCharacterAssignmentResult = z.infer<
-  typeof completeCampaignCharacterAssignmentResultSchema
->
+export {
+  CAMPAIGN_CHARACTER_ASSIGNMENT_OUTCOME_KINDS,
+  campaignCharacterAssignmentOutcomeKindSchema,
+  type CampaignCharacterAssignmentOutcomeKind,
+  campaignCharacterAssignmentAppliedResultSchema,
+  type CampaignCharacterAssignmentAppliedResult,
+  campaignCharacterAssignmentIdempotentResultSchema,
+  type CampaignCharacterAssignmentIdempotentResult,
+  campaignCharacterAssignmentSuccessResultSchema,
+  type CampaignCharacterAssignmentSuccessResult,
+  campaignCharacterAssignmentAlreadyCompleteResultSchema,
+  type CampaignCharacterAssignmentAlreadyCompleteResult,
+  campaignCharacterAssignmentLostRaceResultSchema,
+  type CampaignCharacterAssignmentLostRaceResult,
+  campaignCharacterAssignmentConflictResultSchema,
+  type CampaignCharacterAssignmentConflictResult,
+  campaignCharacterAssignmentIntegrityResultSchema,
+  type CampaignCharacterAssignmentIntegrityResult,
+  campaignCharacterAssignmentTransactionsUnavailableResultSchema,
+  type CampaignCharacterAssignmentTransactionsUnavailableResult,
+  campaignCharacterAssignmentFailureOutcomeSchema,
+  type CampaignCharacterAssignmentFailureOutcome,
+  completeCampaignCharacterAssignmentResultSchema,
+  type CompleteCampaignCharacterAssignmentResult,
+  campaignCharacterAssignmentOutcomeHttpStatus,
+} from './assignment-operation-outcomes'

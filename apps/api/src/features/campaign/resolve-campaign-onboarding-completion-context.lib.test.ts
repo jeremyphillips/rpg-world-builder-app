@@ -1,22 +1,46 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { HttpError } from '../../lib/http-error'
 import { loadCampaignOnboardingGate } from './load-campaign-onboarding-gate.lib'
+import { loadCampaignMemberRelationshipForUser } from './membership/load-campaign-member-relationship.lib'
 import { resolveCampaignOnboardingCompletionContext } from './resolve-campaign-onboarding-completion-context.lib'
 
 vi.mock('./load-campaign-onboarding-gate.lib', () => ({
   loadCampaignOnboardingGate: vi.fn(),
 }))
 
+vi.mock('./membership/load-campaign-member-relationship.lib', () => ({
+  loadCampaignMemberRelationshipForUser: vi.fn(),
+}))
+
 const mockedLoadGate = vi.mocked(loadCampaignOnboardingGate)
+const mockedLoadRelationship = vi.mocked(loadCampaignMemberRelationshipForUser)
 
 describe('resolveCampaignOnboardingCompletionContext', () => {
-  it('returns the first active character idempotently for source:new without conflict check', async () => {
+  it('returns already_complete for source:new while ready', async () => {
     mockedLoadGate.mockResolvedValue({
       kind: 'complete',
       campaignId: 'camp_1',
       characterId: 'char_primary',
-      activeCharacterIds: ['char_primary', 'char_other'],
+      activeCharacterIds: ['char_primary'],
+    })
+    mockedLoadRelationship.mockResolvedValue({
+      health: 'ready',
+      pcCharacterIds: ['char_primary'],
+      input: {
+        role: 'pc',
+        userId: 'user_1',
+        campaignId: 'camp_1',
+        membershipId: 'mem_1',
+        controlledCharacterId: 'char_primary',
+        controlledCharacter: { kind: 'present', exists: true, ownerUserId: 'user_1' },
+        controlledCharacterOpenParticipationCampaignId: 'camp_1',
+        userOpenParticipationsInCampaign: [],
+        duplicateControlMembershipId: null,
+      },
+      userOwnedOpenParticipationCharacterIds: [],
+      viewerState: { viewerState: { kind: 'ready' } },
+      participationState: 'active',
+      overviewOnboardingState: 'character_added',
     })
 
     await expect(
@@ -26,17 +50,83 @@ describe('resolveCampaignOnboardingCompletionContext', () => {
         characterSource: { kind: 'new' },
       }),
     ).resolves.toEqual({
-      kind: 'idempotent',
-      result: { campaignId: 'camp_1', characterId: 'char_primary' },
+      kind: 'terminal',
+      result: {
+        outcome: 'already_complete',
+        campaignId: 'camp_1',
+        currentCharacterId: 'char_primary',
+      },
     })
   })
 
-  it('rejects source:existing retries when onboarding was completed with a different character', async () => {
+  it('returns idempotent for source:existing retries with the ready control id', async () => {
     mockedLoadGate.mockResolvedValue({
       kind: 'complete',
       campaignId: 'camp_1',
       characterId: 'char_primary',
-      activeCharacterIds: ['char_primary', 'char_other'],
+      activeCharacterIds: ['char_primary'],
+    })
+    mockedLoadRelationship.mockResolvedValue({
+      health: 'ready',
+      pcCharacterIds: ['char_primary'],
+      input: {
+        role: 'pc',
+        userId: 'user_1',
+        campaignId: 'camp_1',
+        membershipId: 'mem_1',
+        controlledCharacterId: 'char_primary',
+        controlledCharacter: { kind: 'present', exists: true, ownerUserId: 'user_1' },
+        controlledCharacterOpenParticipationCampaignId: 'camp_1',
+        userOpenParticipationsInCampaign: [],
+        duplicateControlMembershipId: null,
+      },
+      userOwnedOpenParticipationCharacterIds: [],
+      viewerState: { viewerState: { kind: 'ready' } },
+      participationState: 'active',
+      overviewOnboardingState: 'character_added',
+    })
+
+    await expect(
+      resolveCampaignOnboardingCompletionContext({
+        campaignId: 'camp_1',
+        userId: 'user_1',
+        characterSource: { kind: 'existing', characterId: 'char_primary' },
+      }),
+    ).resolves.toEqual({
+      kind: 'terminal',
+      result: {
+        outcome: 'idempotent',
+        campaignId: 'camp_1',
+        characterId: 'char_primary',
+      },
+    })
+  })
+
+  it('returns already_complete for source:existing with a different ready id', async () => {
+    mockedLoadGate.mockResolvedValue({
+      kind: 'complete',
+      campaignId: 'camp_1',
+      characterId: 'char_primary',
+      activeCharacterIds: ['char_primary'],
+    })
+    mockedLoadRelationship.mockResolvedValue({
+      health: 'ready',
+      pcCharacterIds: ['char_primary'],
+      input: {
+        role: 'pc',
+        userId: 'user_1',
+        campaignId: 'camp_1',
+        membershipId: 'mem_1',
+        controlledCharacterId: 'char_primary',
+        controlledCharacter: { kind: 'present', exists: true, ownerUserId: 'user_1' },
+        controlledCharacterOpenParticipationCampaignId: 'camp_1',
+        userOpenParticipationsInCampaign: [],
+        duplicateControlMembershipId: null,
+      },
+      userOwnedOpenParticipationCharacterIds: [],
+      viewerState: { viewerState: { kind: 'ready' } },
+      participationState: 'active',
+      overviewOnboardingState: 'character_added',
     })
 
     await expect(
@@ -45,11 +135,13 @@ describe('resolveCampaignOnboardingCompletionContext', () => {
         userId: 'user_1',
         characterSource: { kind: 'existing', characterId: 'char_missing' },
       }),
-    ).rejects.toSatisfy((error: unknown) => {
-      expect(error).toBeInstanceOf(HttpError)
-      expect((error as HttpError).status).toBe(409)
-      expect((error as HttpError).code).toBe('conflict')
-      return true
+    ).resolves.toEqual({
+      kind: 'terminal',
+      result: {
+        outcome: 'already_complete',
+        campaignId: 'camp_1',
+        currentCharacterId: 'char_primary',
+      },
     })
   })
 
@@ -73,10 +165,13 @@ describe('resolveCampaignOnboardingCompletionContext', () => {
     })
   })
 
-  it('maps gate integrity_error to HTTP 500', async () => {
+  it('returns conflict for source:new on reconnect', async () => {
     mockedLoadGate.mockResolvedValue({
-      kind: 'integrity_error',
-      reason: 'ready_pc_without_active_character',
+      kind: 'eligible',
+      campaignId: 'camp_1',
+      membershipId: 'mem_1',
+      mode: 'reconnect',
+      characterId: 'char_stale',
     })
 
     await expect(
@@ -85,9 +180,56 @@ describe('resolveCampaignOnboardingCompletionContext', () => {
         userId: 'user_1',
         characterSource: { kind: 'new' },
       }),
-    ).rejects.toMatchObject({
-      status: 500,
-      code: 'integrity_error',
+    ).resolves.toEqual({
+      kind: 'terminal',
+      result: { outcome: 'conflict', campaignId: 'camp_1' },
+    })
+  })
+
+  it('returns integrity when membership_invalid hides integrity health', async () => {
+    mockedLoadGate.mockResolvedValue({
+      kind: 'forbidden',
+      reason: 'membership_invalid',
+    })
+    mockedLoadRelationship.mockResolvedValue({
+      health: 'integrity.disjoint',
+      pcCharacterIds: [],
+      input: {
+        role: 'pc',
+        userId: 'user_1',
+        campaignId: 'camp_1',
+        membershipId: 'mem_1',
+        controlledCharacterId: 'char_a',
+        controlledCharacter: { kind: 'present', exists: true, ownerUserId: 'user_1' },
+        controlledCharacterOpenParticipationCampaignId: 'camp_1',
+        userOpenParticipationsInCampaign: [
+          {
+            characterId: 'char_b',
+            ownerUserId: 'user_1',
+            openParticipationCampaignId: 'camp_1',
+          },
+        ],
+        duplicateControlMembershipId: null,
+      },
+      userOwnedOpenParticipationCharacterIds: ['char_b'],
+      viewerState: { viewerState: { kind: 'membership_integrity', health: 'integrity.disjoint' } },
+      participationState: 'invalid',
+      overviewOnboardingState: 'membership_integrity',
+    })
+
+    await expect(
+      resolveCampaignOnboardingCompletionContext({
+        campaignId: 'camp_1',
+        userId: 'user_1',
+        characterSource: { kind: 'new' },
+      }),
+    ).resolves.toEqual({
+      kind: 'terminal',
+      result: {
+        outcome: 'integrity',
+        campaignId: 'camp_1',
+        health: 'integrity.disjoint',
+      },
     })
   })
 })

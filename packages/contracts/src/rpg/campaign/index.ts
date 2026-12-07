@@ -1,6 +1,7 @@
 export * from './character/access'
 export * from './character/access-dtos'
 export * from './character/assignment-dtos'
+export * from './character/resolve-assignment-completion-outcome.lib'
 export * from './is-campaign-manager'
 export * from './campaign-display-vocab'
 export * from './character/open-participation'

@@ -12,6 +12,7 @@ import {
 import { CharacterModel, createPcRecord } from '../character'
 import { CampaignMembershipModel } from './campaign-membership.model'
 import { CampaignCharacterParticipationModel } from './participation/campaign-character-participation.model'
+import { attachCharacterToCampaign } from './participation/campaign-character-participation.repository'
 import { minimalStandalonePcInput } from '../../test/fixtures/characters'
 import { makeTestCampaign } from '../../test/fixtures/campaigns'
 import { makeTestUser } from '../../test/fixtures/users'
@@ -151,7 +152,11 @@ describe('campaign onboarding service', () => {
       characterId: character.id,
     })
 
-    expect(result).toMatchObject({ campaignId, characterId: character.id })
+    expect(result).toMatchObject({
+      outcome: 'applied',
+      campaignId,
+      characterId: character.id,
+    })
 
     const refreshedInvite = await CampaignInviteModel.findById(invite.id).lean()
     expect(refreshedInvite?.status).toBe('completed')
@@ -198,7 +203,11 @@ describe('campaign onboarding service', () => {
       characterId: character.id,
     })
 
-    expect(result).toMatchObject({ campaignId, characterId: character.id })
+    expect(result).toMatchObject({
+      outcome: 'applied',
+      campaignId,
+      characterId: character.id,
+    })
 
     const refreshedInvite = await CampaignInviteModel.findById(invite.id).lean()
     expect(refreshedInvite?.status).toBe('expired')
@@ -244,8 +253,13 @@ describe('campaign onboarding service', () => {
       character: minimalStandalonePcInput,
     })
 
-    expect(result.campaignId).toBe(campaignId)
-    expect(result.characterId).toBeTruthy()
+    expect(result).toMatchObject({
+      outcome: 'applied',
+      campaignId,
+    })
+    if (result.outcome !== 'applied') {
+      throw new Error('Expected applied onboarding completion outcome')
+    }
 
     const membership = await CampaignMembershipModel.findOne({
       campaignId,
@@ -298,7 +312,98 @@ describe('campaign onboarding service', () => {
       characterId: character.id,
     })
 
-    expect(idempotent).toEqual(completed)
+    expect(completed).toMatchObject({ outcome: 'applied', campaignId, characterId: character.id })
+    expect(idempotent).toMatchObject({
+      outcome: 'idempotent',
+      campaignId,
+      characterId: character.id,
+    })
+  })
+
+  it('returns already_complete for source:new while ready and inserts no character', async () => {
+    const { id: campaignId, owner } = await makeTestCampaign()
+    const player = await makeTestUser({ email: 'onboarding-new-while-ready@example.com' })
+    const rawToken = generateInviteToken()
+
+    await createInviteRecord({
+      campaignId,
+      email: player.email,
+      normalizedEmail: player.email,
+      tokenHash: hashInviteToken(rawToken),
+      expiresAt: computeInviteExpiresAt(),
+      invitedByUserId: owner.id,
+    })
+
+    await acceptCampaignInvite({
+      rawToken,
+      userId: player.id,
+      userEmail: player.email,
+    })
+
+    const character = await createPcRecord(minimalStandalonePcInput, player.id)
+    const beforeCount = await CharacterModel.countDocuments({ userId: player.id })
+
+    await completeCampaignOnboardingForUser({
+      campaignId,
+      userId: player.id,
+      userEmail: player.email,
+      source: 'existing',
+      characterId: character.id,
+    })
+
+    const retry = await completeCampaignOnboardingForUser({
+      campaignId,
+      userId: player.id,
+      userEmail: player.email,
+      source: 'new',
+      character: minimalStandalonePcInput,
+    })
+
+    const afterCount = await CharacterModel.countDocuments({ userId: player.id })
+
+    expect(retry).toMatchObject({
+      outcome: 'already_complete',
+      campaignId,
+      currentCharacterId: character.id,
+    })
+    expect(afterCount).toBe(beforeCount)
+  })
+
+  it('returns integrity when membership health is an integrity arm', async () => {
+    const { id: campaignId } = await makeTestCampaign()
+    const player = await makeTestUser({ email: 'onboarding-integrity@example.com' })
+
+    const controlled = await createPcRecord(minimalStandalonePcInput, player.id)
+    const other = await createPcRecord(minimalStandalonePcInput, player.id)
+
+    await CampaignMembershipModel.create({
+      campaignId,
+      userId: player.id,
+      campaignRole: 'pc',
+      controlledCharacterId: controlled.id,
+      invitedAt: new Date(),
+      joinedAt: new Date(),
+    })
+
+    await attachCharacterToCampaign({
+      campaignId,
+      characterId: other.id,
+      joinedAt: new Date().toISOString(),
+    })
+
+    const result = await completeCampaignOnboardingForUser({
+      campaignId,
+      userId: player.id,
+      userEmail: player.email,
+      source: 'existing',
+      characterId: controlled.id,
+    })
+
+    expect(result).toMatchObject({
+      outcome: 'integrity',
+      campaignId,
+      health: 'integrity.disjoint',
+    })
   })
 
   it('rejects completion when the character has blocking eligibility issues', async () => {
@@ -406,7 +511,11 @@ describe('campaign onboarding service', () => {
       characterId: character.id,
     })
 
-    expect(result).toMatchObject({ campaignId, characterId: character.id })
+    expect(result).toMatchObject({
+      outcome: 'applied',
+      campaignId,
+      characterId: character.id,
+    })
 
     const refreshedOlderInvite = await CampaignInviteModel.findById(olderInvite.id).lean()
     const refreshedNewerInvite = await CampaignInviteModel.findById(newerInvite.id).lean()
@@ -650,7 +759,11 @@ describe('campaign onboarding service', () => {
       source: 'existing',
       characterId: character.id,
     })
-    expect(completed).toMatchObject({ campaignId, characterId: character.id })
+    expect(completed).toMatchObject({
+      outcome: 'applied',
+      campaignId,
+      characterId: character.id,
+    })
 
     const idempotent = await completeCampaignOnboardingForUser({
       campaignId,
@@ -659,7 +772,11 @@ describe('campaign onboarding service', () => {
       source: 'existing',
       characterId: character.id,
     })
-    expect(idempotent).toEqual(completed)
+    expect(idempotent).toMatchObject({
+      outcome: 'idempotent',
+      campaignId,
+      characterId: character.id,
+    })
 
     const completeContext = await getCampaignOnboardingContext({
       campaignId,
@@ -729,6 +846,10 @@ describe('campaign onboarding service', () => {
       source: 'existing',
       characterId: character.id,
     })
-    expect(completed).toMatchObject({ campaignId, characterId: character.id })
+    expect(completed).toMatchObject({
+      outcome: 'applied',
+      campaignId,
+      characterId: character.id,
+    })
   })
 })

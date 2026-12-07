@@ -1,4 +1,3 @@
-import type { CompleteCampaignCharacterAssignmentResult } from '@rpg/contracts'
 import type { ClientSession } from 'mongoose'
 
 import { areMongoTransactionsEnabled, runInTransaction } from '../../../../lib/mongo-transaction'
@@ -64,12 +63,14 @@ async function executeCharacterCompletionWrites({
   campaignId,
   membershipId,
   characterId,
+  expectedControlledCharacterId,
   invitePolicy,
   session,
 }: {
   campaignId: string
   membershipId: string
   characterId: string
+  expectedControlledCharacterId: string | null
   invitePolicy: CampaignCharacterCompletionInvitePolicy
   session?: ClientSession
 }): Promise<void> {
@@ -77,6 +78,7 @@ async function executeCharacterCompletionWrites({
     campaignId,
     membershipId,
     characterId,
+    expectedControlledCharacterId,
     session,
   })
 
@@ -110,6 +112,7 @@ async function runCharacterCompletionAtomically({
   campaignId,
   membershipId,
   characterId,
+  expectedControlledCharacterId,
   invitePolicy,
   receipt,
   compensate,
@@ -117,6 +120,7 @@ async function runCharacterCompletionAtomically({
   campaignId: string
   membershipId: string
   characterId: string
+  expectedControlledCharacterId: string | null
   invitePolicy: CampaignCharacterCompletionInvitePolicy
   receipt: CharacterAssignmentWriteReceipt
   compensate?: (receipt: CharacterAssignmentWriteReceipt) => Promise<void>
@@ -129,6 +133,7 @@ async function runCharacterCompletionAtomically({
         campaignId,
         membershipId,
         characterId,
+        expectedControlledCharacterId,
         invitePolicy,
         session,
       })
@@ -141,6 +146,7 @@ async function runCharacterCompletionAtomically({
       campaignId,
       membershipId,
       characterId,
+      expectedControlledCharacterId,
       invitePolicy,
     })
     return { ...receipt, addedControl: true, markedInviteCompleted }
@@ -154,11 +160,13 @@ export async function executeExistingCharacterCompletion({
   campaignId,
   membershipId,
   characterId,
+  expectedControlledCharacterId,
   invitePolicy,
 }: {
   campaignId: string
   membershipId: string
   characterId: string
+  expectedControlledCharacterId: string | null
   invitePolicy: CampaignCharacterCompletionInvitePolicy
 }): Promise<CharacterAssignmentWriteReceipt> {
   const receipt: CharacterAssignmentWriteReceipt = {
@@ -172,6 +180,7 @@ export async function executeExistingCharacterCompletion({
     campaignId,
     membershipId,
     characterId,
+    expectedControlledCharacterId,
     invitePolicy,
     receipt,
     compensate: (failedReceipt) =>
@@ -188,14 +197,16 @@ export async function executeNewCharacterCompletion({
   membershipId,
   userId,
   parsedInput,
+  expectedControlledCharacterId,
   invitePolicy,
 }: {
   campaignId: string
   membershipId: string
   userId: string
   parsedInput: Parameters<typeof createPcRecord>[0]
+  expectedControlledCharacterId: string | null
   invitePolicy: CampaignCharacterCompletionInvitePolicy
-}): Promise<CompleteCampaignCharacterAssignmentResult> {
+}): Promise<{ characterId: string }> {
   if (areMongoTransactionsEnabled()) {
     return runInTransaction(async (session) => {
       const character = await createPcRecord(parsedInput, userId, { session })
@@ -203,10 +214,11 @@ export async function executeNewCharacterCompletion({
         campaignId,
         membershipId,
         characterId: character.id,
+        expectedControlledCharacterId,
         invitePolicy,
         session,
       })
-      return { campaignId, characterId: character.id }
+      return { characterId: character.id }
     })
   }
 
@@ -223,6 +235,7 @@ export async function executeNewCharacterCompletion({
       campaignId,
       membershipId,
       characterId: character.id,
+      expectedControlledCharacterId,
       invitePolicy,
     })
   } catch (err) {
@@ -235,5 +248,5 @@ export async function executeNewCharacterCompletion({
     throw err
   }
 
-  return { campaignId, characterId: character.id }
+  return { characterId: character.id }
 }

@@ -25,7 +25,7 @@ export async function completeCampaignOnboardingWithCharacter(input: {
         : { kind: 'new' },
   })
 
-  if (contextResult.kind === 'idempotent') {
+  if (contextResult.kind === 'terminal') {
     return contextResult.result
   }
 

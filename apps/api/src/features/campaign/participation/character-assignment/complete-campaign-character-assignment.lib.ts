@@ -3,6 +3,8 @@ import type {
   CreateCharacterInput,
 } from '@rpg/contracts'
 
+import { HttpError } from '../../../../lib/http-error'
+import { loadCampaignMemberRelationshipForMembership } from '../../membership/load-campaign-member-relationship.lib'
 import {
   assertExistingCharacterEligible,
   assertNewCharacterBuildEligible,
@@ -15,6 +17,11 @@ import {
   executeNewCharacterCompletion,
 } from './execute-campaign-character-completion.lib'
 import { resolveCampaignCharacterEligibilityContext } from './resolve-campaign-character-eligibility-context.lib'
+import {
+  controlPreImageForLoadedRelationship,
+  resolveAssignmentOutcomeAfterControlPreconditionFailed,
+  resolveAssignmentOutcomeBeforeWrite,
+} from './resolve-campaign-character-assignment-write-outcome.lib'
 
 export type CampaignCharacterAssignmentCharacterSource =
   | { kind: 'new'; characterInput: CreateCharacterInput }
@@ -33,6 +40,11 @@ export async function completeCampaignCharacterAssignment({
   characterSource: CampaignCharacterAssignmentCharacterSource
   invitePolicy: CampaignCharacterCompletionInvitePolicy
 }): Promise<CompleteCampaignCharacterAssignmentResult> {
+  const loaded = await loadCampaignMemberRelationshipForMembership({ campaignId, membershipId })
+  if (!loaded) {
+    throw new HttpError(404, 'not_found', 'Campaign membership not found.')
+  }
+
   const candidate =
     characterSource.kind === 'new'
       ? await resolveNewCharacterCandidate({
@@ -54,29 +66,81 @@ export async function completeCampaignCharacterAssignment({
       candidate,
       eligibilityContext,
     })
-
-    return executeNewCharacterCompletion({
+  } else {
+    await assertExistingCharacterEligible({
       campaignId,
-      membershipId,
       userId,
-      parsedInput: candidate.parsedInput,
-      invitePolicy,
+      candidate,
+      eligibilityContext,
     })
   }
 
-  await assertExistingCharacterEligible({
+  const preWriteOutcome = resolveAssignmentOutcomeBeforeWrite({
     campaignId,
-    userId,
-    candidate,
-    eligibilityContext,
+    loaded,
+    characterSource,
+    characterId:
+      candidate.kind === 'existing'
+        ? candidate.character.id
+        : (loaded.input.controlledCharacterId ?? ''),
   })
 
-  await executeExistingCharacterCompletion({
-    campaignId,
-    membershipId,
-    characterId: candidate.character.id,
-    invitePolicy,
+  if (preWriteOutcome) {
+    return preWriteOutcome
+  }
+
+  const expectedControlledCharacterId = controlPreImageForLoadedRelationship({
+    loaded,
+    characterId:
+      candidate.kind === 'existing'
+        ? candidate.character.id
+        : (loaded.input.controlledCharacterId ?? ''),
   })
 
-  return { campaignId, characterId: candidate.character.id }
+  try {
+    if (candidate.kind === 'new') {
+      const { characterId } = await executeNewCharacterCompletion({
+        campaignId,
+        membershipId,
+        userId,
+        parsedInput: candidate.parsedInput,
+        expectedControlledCharacterId,
+        invitePolicy,
+      })
+
+      return {
+        outcome: 'applied',
+        campaignId,
+        characterId,
+      }
+    }
+
+    await executeExistingCharacterCompletion({
+      campaignId,
+      membershipId,
+      characterId: candidate.character.id,
+      expectedControlledCharacterId,
+      invitePolicy,
+    })
+
+    return {
+      outcome: 'applied',
+      campaignId,
+      characterId: candidate.character.id,
+    }
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 409) {
+      const reloaded = await loadCampaignMemberRelationshipForMembership({
+        campaignId,
+        membershipId,
+      })
+      if (reloaded) {
+        return resolveAssignmentOutcomeAfterControlPreconditionFailed({
+          campaignId,
+          loaded: reloaded,
+        })
+      }
+    }
+    throw error
+  }
 }

@@ -141,6 +141,49 @@ export async function loadCampaignMemberRelationshipInput({
   }
 }
 
+export async function loadCampaignMemberRelationshipForMembership({
+  campaignId,
+  membershipId,
+}: {
+  campaignId: string
+  membershipId: string
+}): Promise<LoadedCampaignMemberRelationship | null> {
+  const membership = await CampaignMembershipModel.findOne({ _id: membershipId, campaignId }).lean()
+  if (!membership) return null
+
+  const controlledCharacterId = normalizeControlledCharacterId(membership)
+  const role = membership.campaignRole as CampaignRole
+  const userId = membership.userId
+
+  const input = await loadCampaignMemberRelationshipInput({
+    campaignId,
+    userId,
+    membershipId: String(membership._id),
+    role,
+    controlledCharacterId,
+  })
+
+  const relationship = resolveCampaignMemberRelationship(input)
+  const userOwnedOpenParticipationCharacterIds = input.userOpenParticipationsInCampaign
+    .filter((participation) => participation.ownerUserId === userId)
+    .map((participation) => participation.characterId)
+
+  return {
+    ...relationship,
+    input,
+    userOwnedOpenParticipationCharacterIds,
+    viewerState: resolveCampaignViewerStateFromHealth({
+      health: relationship.health,
+      controlledCharacterId,
+      userOwnedOpenParticipationCharacterIds,
+    }),
+    participationState: resolveCampaignViewerParticipationFromHealth(relationship.health),
+    overviewOnboardingState: resolveCampaignOverviewMemberOnboardingStateFromHealth(
+      relationship.health,
+    ),
+  }
+}
+
 export async function loadCampaignMemberRelationshipForUser({
   campaignId,
   userId,
