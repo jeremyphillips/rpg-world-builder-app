@@ -244,10 +244,11 @@ describe('group optionalDisclosure', () => {
     expect(group).toHaveTextContent('Walk 30 ft.')
     expect(state()).toEqual({ dirty: false, savingThrow: null })
 
-    // headingScale `field` owns legend→body spacing on the fieldset anatomy stack (not structural gap div).
-    expect(group).toHaveClass(
-      ...fieldAnatomyStackVariants({ size: resolveFormDensity().size }).split(/\s+/),
-    )
+    expect(
+      group.querySelector(
+        ':scope > div.ui-field-legend-body-gap--md, :scope > div.ui-field-legend-body-gap--sm',
+      ),
+    ).toBeTruthy()
     const previewLine = document.getElementById('preview-movementOverride-source-preview')
     expect(previewLine).toBeInTheDocument()
     const anatomyStack = previewLine?.parentElement

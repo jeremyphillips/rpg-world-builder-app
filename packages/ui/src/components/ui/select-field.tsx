@@ -9,7 +9,10 @@ import {
   type FieldOption,
   type SelectFieldOptionListItem,
 } from '../../form/field-config/field-options'
-import type { FieldPlaceholderPresentation } from '../../form/config/field-placeholder.lib'
+import {
+  resolveFieldPlaceholder,
+  type FieldPlaceholderPresentation,
+} from '../../form/config/field-placeholder.lib'
 import type { FieldNoun } from '@rpg/contracts'
 import type { FieldValidationProps } from './field-validation-props'
 import type { FieldLabelPresentationProps } from './field-label-props'
@@ -19,7 +22,7 @@ import {
   SelectFieldSettingsLayout,
   type SelectFieldLayoutSharedProps,
 } from './select-field-layout.client'
-import { SelectControlAdapter } from '../../form/renderers/control-adapters/select-control-adapter.client'
+import { SelectRootWithClear } from './select-field-root-with-clear.client'
 
 export type SelectFieldOption = FieldOption
 
@@ -56,44 +59,62 @@ export interface SelectFieldProps
   onClear?: () => void
 }
 
-function buildSelectFieldControl(props: SelectFieldProps) {
+function buildSelectFieldControl(props: SelectFieldProps, resolvedPlaceholder: string | undefined) {
+  const resolvedValue =
+    typeof props.value === 'string' && props.value.length > 0 ? props.value : undefined
   const presentationSize = props.size ?? 'md'
   const controlSize = props.controlSize ?? presentationSize
 
   return (
-    <SelectControlAdapter
-      id={props.id}
+    <SelectRootWithClear
       label={props.label}
-      controlSize={controlSize}
-      options={props.options}
+      size={controlSize}
+      resolvedValue={resolvedValue}
+      defaultValue={props.defaultValue}
       name={props.name}
       disabled={props.disabled}
-      value={typeof props.value === 'string' ? props.value : ''}
-      placeholder={props.placeholder}
-      noun={props.noun}
-      presentation={props.presentation}
-      digits={props.digits}
-      sizingLabel={props.sizingLabel}
-      sizingLabels={props.sizingLabels}
-      labelPosition={props.labelPosition}
-      clearable={props.clearable}
+      clearable={props.clearable ?? false}
       clearAccessibleName={props.clearAccessibleName}
       onClear={props.onClear}
       onValueChange={props.onValueChange}
-      onBlur={props.onBlur}
       onOpenChange={props.onOpenChange}
-      invalid={props.invalid}
-      describedBy={props.describedBy}
+      triggerConfig={{
+        id: props.labelPosition === 'settings' ? props.id : undefined,
+        size: controlSize,
+        digits: props.digits,
+        sizingLabel: props.sizingLabel,
+        sizingLabels: props.sizingLabels,
+        onBlur: props.onBlur,
+        placeholder: resolvedPlaceholder,
+        wrapControl: props.labelPosition !== 'settings',
+        grouped: false,
+      }}
+      options={props.options}
     />
   )
 }
 
 /** Labelled Radix Select bound to the compound `Field`. */
 export function SelectField(props: SelectFieldProps) {
-  const { width, size = 'md', controlSize, labelPosition, chrome } = props
+  const {
+    label,
+    width,
+    size = 'md',
+    controlSize,
+    labelPosition,
+    placeholder,
+    noun,
+    presentation,
+    digits,
+    chrome,
+  } = props
 
+  const resolvedPlaceholder = resolveFieldPlaceholder(
+    { label, category: 'choice', noun, digits, presentation },
+    placeholder,
+  )
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
-  const control = buildSelectFieldControl(props)
+  const control = buildSelectFieldControl(props, resolvedPlaceholder)
 
   const layoutProps: SelectFieldLayoutSharedProps = {
     id: props.id,

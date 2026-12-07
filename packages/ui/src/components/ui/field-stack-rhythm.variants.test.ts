@@ -10,9 +10,9 @@ import {
   fieldLabelVariants,
   fieldMessageRegionVariants,
   fieldArrayItemListClasses,
-  fieldGroupLegendVariants,
+  fieldGroupLegendHeaderMarginVariants,
+  resolveFieldGroupBodyGap,
   fieldStackRhythmVariants,
-  resolveFieldGroupBodyRelationshipClassName,
   resolveFieldAnatomyHeaderBodyStackClassName,
   resolveFormInsetPaddingClasses,
   resolveFieldGroupLegendClassName,
@@ -39,17 +39,20 @@ describe('fieldAnatomyStackVariants', () => {
     expect(fieldLabelHintStackClasses).toContain('gap-0.5')
   })
 
-  it('keeps three-region shells on the shared BEM classes', () => {
-    expect(fieldLabelRegionVariants()).toContain('ui-field__heading')
-    expect(fieldMessageRegionVariants()).toContain('ui-field__message')
-    expect(fieldMessageRegionVariants()).not.toContain('pt-')
+  it('keeps three-region padding on the same size map via label-region modifiers', () => {
+    expect(fieldLabelRegionVariants({ size: 'sm' })).toContain('ui-field-label-region--sm')
+    expect(fieldLabelRegionVariants({ size: 'md' })).toContain('ui-field-label-region--md')
+    expect(fieldLabelRegionVariants({ size: 'md' })).toContain('ui-field-label-region')
+    expect(fieldMessageRegionVariants({ size: 'sm' })).toContain('has-[*]:pt-1.5')
+    expect(fieldMessageRegionVariants({ size: 'md' })).toContain('has-[*]:pt-1.5')
   })
 
-  it('derives stack and align classes from fieldAnatomyHeaderBodyGapClasses', () => {
+  it('derives stack, align, and label-region classes from fieldAnatomyHeaderBodyGapClasses', () => {
     for (const size of ['xs', 'sm', 'md', 'lg'] as const) {
-      const { stack } = fieldAnatomyHeaderBodyGapClasses[size]
+      const { stack, labelRegionBottom } = fieldAnatomyHeaderBodyGapClasses[size]
       expect(fieldAnatomyStackVariants({ size })).toContain(stack)
       expect(fieldAnatomyAlignVariants({ size })).toContain(stack)
+      expect(fieldLabelRegionVariants({ size })).toContain(labelRegionBottom)
       expect(resolveFieldAnatomyHeaderBodyStackClassName(size)).toBe(
         fieldAnatomyStackVariants({ size }),
       )
@@ -118,27 +121,29 @@ describe('fieldArrayItemListClasses', () => {
 })
 
 describe('field group legend helpers', () => {
-  it('applies density-only body relationship classes for structural groups', () => {
-    expect(resolveFieldGroupBodyRelationshipClassName('comfortable')).toContain(
-      'ui-field-group-body-relationship',
+  it('applies legend header margins by size for structural tiers only', () => {
+    expect(fieldGroupLegendHeaderMarginVariants({ size: 'section' })).toBe('mb-5')
+    expect(fieldGroupLegendHeaderMarginVariants({ size: 'subsection' })).toBe('mb-4')
+    expect(fieldGroupLegendHeaderMarginVariants({ size: 'section', rhythm: 'compact' })).toBe(
+      'mb-3',
     )
-    expect(resolveFieldGroupBodyRelationshipClassName('comfortable')).toContain(
-      'ui-form-heading-gap--comfortable',
-    )
-    expect(resolveFieldGroupBodyRelationshipClassName('compact')).toContain(
-      'ui-form-heading-gap--compact',
+    expect(fieldGroupLegendHeaderMarginVariants({ size: 'subsection', rhythm: 'compact' })).toBe(
+      'mb-3',
     )
   })
 
-  it('composes legend typography without legend margin for structural tiers', () => {
+  it('applies FieldGroup body gap scale for section/subsection only', () => {
+    expect(resolveFieldGroupBodyGap({ size: 'section', rhythm: 'comfortable' })).toBe('mt-5')
+    expect(resolveFieldGroupBodyGap({ size: 'subsection', rhythm: 'comfortable' })).toBe('mt-4')
+    expect(resolveFieldGroupBodyGap({ size: 'section', rhythm: 'compact' })).toBe('mt-3')
+  })
+
+  it('composes legend class names with header margin for structural tiers', () => {
+    expect(resolveFieldGroupLegendClassName({ size: 'section' })).toContain('mb-5')
     expect(resolveFieldGroupLegendClassName({ size: 'section' })).toContain('ui-field-legend')
-    expect(resolveFieldGroupLegendClassName({ size: 'section' })).not.toContain('mb-5')
+    expect(resolveFieldGroupLegendClassName({ size: 'subsection' })).toContain('mb-4')
     expect(resolveFieldGroupLegendClassName({ size: 'subsection' })).toContain(
       'ui-field-legend--subsection',
-    )
-    expect(resolveFieldGroupLegendClassName({ size: 'subsection' })).not.toContain('mb-4')
-    expect(fieldGroupLegendVariants({ size: 'section', rhythm: 'compact' })).toContain(
-      'ui-field-legend--section--compact',
     )
   })
 })

@@ -9,10 +9,6 @@ import { FieldChromeShell } from './field-chrome-shell'
 import { hasActiveFieldChrome } from './field-chrome.variants'
 import type { FieldControlBand } from './field-control-band.variants'
 import { FieldControlRegion, FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
-import {
-  resolveFieldHeadingRegionVisible,
-  resolveFieldMessageRegionVisible,
-} from './field-anatomy-region-visibility.lib'
 import { resolveFieldPresentation } from './field-row-presentation.lib'
 import { cn } from '../../lib/utils'
 import { FieldLayoutLabelRegionContent } from './field-layout-label-region.client'
@@ -45,8 +41,6 @@ export interface FieldLayoutProps {
    * render outside this layout (e.g. optional-disclosure row message track).
    */
   showMessageRegion?: boolean
-  /** Custom message-track content (e.g. optional disclosure open guidance). */
-  layoutMessage?: ReactNode
 }
 
 /**
@@ -71,16 +65,11 @@ export function FieldLayout({
   controlBand = 'single-line',
   labelVisibility,
   showMessageRegion = true,
-  layoutMessage,
 }: FieldLayoutProps) {
   const {
     hintPosition,
     controlSize: contextControlSize,
     autoRowIntrinsicSizing,
-    hasError,
-    hasHint,
-    hasDerivedMeta,
-    preserveEmptyAnatomyRegions,
   } = useFieldRootContext('FieldLayout')
   const resolvedControlSize = controlSize ?? contextControlSize
   const visibility = useOwnedLabelVisibility(labelVisibility)
@@ -107,47 +96,24 @@ export function FieldLayout({
     </div>
   )
 
-  const showHeadingRegion = resolveFieldHeadingRegionVisible({
-    preserveEmptyRegions: preserveEmptyAnatomyRegions,
-    showVisibleLabel,
-    hasLabel: Boolean(label),
-    hintPosition,
-    hasHint,
-    hasRecommendation: Boolean(resolvedRecommendation),
-  })
-  const showMessageRegionNode =
-    layoutMessage != null ||
-    resolveFieldMessageRegionVisible({
-      preserveEmptyRegions: preserveEmptyAnatomyRegions,
-      showMessageRegion,
-      hintPosition,
-      hasHint,
-      hasError,
-      hasDerivedMeta,
-    })
-
   const regions = (
     <>
-      {showHeadingRegion ? (
-        <FieldLabelRegion size={size}>
-          <FieldLayoutLabelRegionContent
+      <FieldLabelRegion size={size}>
+        <FieldLayoutLabelRegionContent
+          hintPosition={hintPosition}
+          showVisibleLabel={showVisibleLabel}
+          label={showVisibleLabel ? label : null}
+          recommendation={resolvedRecommendation}
+          autoRowIntrinsicSizing={autoRowIntrinsicSizing}
+        />
+      </FieldLabelRegion>
+      <FieldControlRegion>{bandedControl}</FieldControlRegion>
+      {showMessageRegion ? (
+        <FieldMessageRegion size={size}>
+          <FieldLayoutMessageRegionContent
             hintPosition={hintPosition}
-            showVisibleLabel={showVisibleLabel}
-            label={showVisibleLabel ? label : null}
-            recommendation={resolvedRecommendation}
             autoRowIntrinsicSizing={autoRowIntrinsicSizing}
           />
-        </FieldLabelRegion>
-      ) : null}
-      <FieldControlRegion>{bandedControl}</FieldControlRegion>
-      {showMessageRegionNode ? (
-        <FieldMessageRegion size={size}>
-          {layoutMessage ?? (
-            <FieldLayoutMessageRegionContent
-              hintPosition={hintPosition}
-              autoRowIntrinsicSizing={autoRowIntrinsicSizing}
-            />
-          )}
         </FieldMessageRegion>
       ) : null}
     </>

@@ -44,8 +44,6 @@ interface FieldContextValue {
   hint?: string
   hintIcon?: 'info'
   autoRowIntrinsicSizing: boolean
-  /** Row subgrid tracks stay three-deep even when heading/message are empty. */
-  preserveEmptyAnatomyRegions: boolean
 }
 
 const FieldContext = React.createContext<FieldContextValue | null>(null)
@@ -115,7 +113,7 @@ export interface FieldRootProps extends React.HTMLAttributes<HTMLDivElement> {
   labelVisibility?: FieldLabelVisibility
   /**
    * Flat three-region layout (`FieldLayout` / toggle adapters). Root uses no
-   * stack gap — spacing is owned by `ui-field` `--field-region-gap`.
+   * stack gap — spacing is owned by label/message region padding.
    */
   anatomy?: boolean
   /**
@@ -166,8 +164,8 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
     )
 
     const value = React.useMemo<FieldContextValue>(
-      () => ({
-        ...buildFieldRootContextValue({
+      () =>
+        buildFieldRootContextValue({
           controlId,
           error,
           invalid,
@@ -182,8 +180,6 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
           labelVisibility,
           autoRowIntrinsicSizing,
         }),
-        preserveEmptyAnatomyRegions: effectiveRowParticipation,
-      }),
       [
         controlId,
         error,
@@ -198,7 +194,6 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
         hasDerivedMeta,
         labelVisibility,
         autoRowIntrinsicSizing,
-        effectiveRowParticipation,
       ],
     )
 

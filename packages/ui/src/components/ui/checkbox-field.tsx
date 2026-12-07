@@ -110,7 +110,7 @@ export function CheckboxField({
       anatomy
     >
       <FieldChromeShell chrome={chrome} size={size} className={cn('flex flex-col')}>
-        {inAnatomyRow ? <FieldLabelRegion size={size} /> : null}
+        <FieldLabelRegion size={size} />
         <FieldControlRegion>
           <CheckboxFieldInlineToggle
             id={id}
@@ -128,12 +128,10 @@ export function CheckboxField({
             {...checkboxProps}
           />
         </FieldControlRegion>
-        {inAnatomyRow || showHintInMessageRegion || error || invalid ? (
-          <FieldMessageRegion size={size}>
-            {showHintInMessageRegion ? <Field.Hint /> : null}
-            <Field.Error />
-          </FieldMessageRegion>
-        ) : null}
+        <FieldMessageRegion size={size}>
+          {showHintInMessageRegion ? <Field.Hint /> : null}
+          <Field.Error />
+        </FieldMessageRegion>
       </FieldChromeShell>
     </Field.Root>
   )

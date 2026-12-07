@@ -344,7 +344,6 @@ function grantTypePersistFields(): FormItem[] {
   return [
     {
       kind: 'slot',
-      composition: 'effect',
       name: '_grantTypePersist',
       boundNames: [GRANT_TYPE_FIELD_NAME],
       render: () => createElement(GrantTypePersistField),

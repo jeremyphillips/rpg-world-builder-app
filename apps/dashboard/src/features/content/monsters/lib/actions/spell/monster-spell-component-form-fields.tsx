@@ -1,25 +1,12 @@
-import type { FormItem, GroupConfig } from '@rpg/ui/form'
+import type { FormItem } from '@rpg/ui/form'
 
-import { monsterSpellComponentOmissionFields } from '../../../components/form/slots/spells/component-requirements.slot'
-import {
-  MONSTER_SPELL_COMPONENT_OMISSION_LABEL,
-  MONSTER_SPELL_COMPONENT_OMISSION_REMOVE_LABEL,
-} from './monster-spell-form-labels'
+import { MonsterSpellComponentRequirementsField } from '../../../components/form/slots/spells/component-requirements.slot'
 
 export function monsterSpellComponentRequirementsField(name = 'omittedComponents'): FormItem {
-  const group: GroupConfig = {
-    kind: 'group',
+  return {
+    kind: 'slot',
     name,
-    heading: { label: MONSTER_SPELL_COMPONENT_OMISSION_LABEL },
-    headingScale: 'field',
-    optionalDisclosure: {
-      intent: 'add',
-      addLabel: MONSTER_SPELL_COMPONENT_OMISSION_LABEL,
-      removeLabel: MONSTER_SPELL_COMPONENT_OMISSION_REMOVE_LABEL,
-      expandWhenPopulated: true,
-      clearPaths: [name],
-    },
-    fields: monsterSpellComponentOmissionFields(name),
+    boundNames: [name],
+    render: () => <MonsterSpellComponentRequirementsField name={name} />,
   }
-  return group
 }

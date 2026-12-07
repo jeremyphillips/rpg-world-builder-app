@@ -63,7 +63,6 @@ describe('runContentFormCommitPipeline', () => {
           { type: 'text', name: 'name', label: 'Name' },
           {
             kind: 'slot',
-            composition: 'effect',
             name: 'undeclared',
             render: () => null,
           },
@@ -105,7 +104,6 @@ describe('runContentFormCommitPipeline', () => {
           { type: 'text', name: 'name', label: 'Name' },
           {
             kind: 'slot',
-            composition: 'effect',
             name: 'duplicate',
             boundNames: ['name'],
             render: () => null,

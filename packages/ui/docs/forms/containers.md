@@ -3,12 +3,6 @@
 Structural items in a `fields` config: groups, rows, columns, stacks, arrays, and slots. Density
 defaults: [forms hub — Form density](../forms.md#form-density).
 
-Peer stacks (`FormRhythmStack`, group bodies) own `--form-stack-gap`. Inside a field or
-field-scale group, `--field-region-gap` separates heading, control, and message. Structural
-section/subsection legends use `--form-heading-gap` on the body wrapper only. Do not pass `gap-*`
-or vertical margin utilities on slot `className` or form-field modules to replace those tokens —
-see [forms.md — Vertical rhythm](../forms.md#vertical-rhythm-three-tokens).
-
 ## Overview
 
 | `kind`    | Semantics                | Density boundary? | Default density | Fieldset legend |
@@ -20,10 +14,6 @@ see [forms.md — Vertical rhythm](../forms.md#vertical-rhythm-three-tokens).
 | `array`   | `useFieldArray` list     | yes (optional)    | `compact`       | yes (`array`)   |
 | `slot`    | Custom `render()` UI     | no                | inherit parent  | optional label  |
 | `display` | Read-only schema content | no                | inherit parent  | no              |
-
-Slots with `composition: 'control' | 'group' | 'content' | 'effect'` use the shared renderer
-paths in [forms.md — Slot compositions](../forms.md#slot-compositions-kindslot). Unmigrated
-identities must declare `composition` on every `SlotConfig`.
 
 ## Component entry files
 
@@ -181,10 +171,12 @@ Optional open/collapse and summary behavior. Composes with `chrome`.
 ```
 
 Legend→body spacing for `FieldGroup` is owned by `StandardFieldGroupBody`: section/subsection tiers use
-`resolveFieldGroupBodyRelationshipClassName` (`--form-heading-gap`, density-only) on a body-side wrapper when a body is visible;
-`headingScale="field"` keeps `fieldAnatomyStackVariants` on the fieldset (`--field-region-gap`) with legend and description inside the heading cluster.
+`resolveFieldGroupBodyGap` on a body-side wrapper when a body is visible; `headingScale="field"` applies
+`resolveFieldScaleLegendBodyMargin` on the hint or body wrapper (legend is not a flex gap item) and keeps
+`fieldAnatomyStackVariants` on the fieldset for nested in-flow siblings (stable when collapsible groups are closed).
 Array fieldsets gate the same stack with `showSectionHeader` (visible label band or chrome — not sr-only-only labels). `FieldGroupLegend`
-keeps title, hint, and accessory anatomy only. In-flow array legends use
+keeps title, hint, and accessory anatomy only. Legacy legend header margin
+(`fieldGroupLegendHeaderMarginVariants`) remains for non-FieldGroup headings. In-flow array legends use
 `fieldSetInFlowLegendClasses` and require a parent fieldset stack — never legend `mb-*`. `<legend>` is `w-full` and sits **outside** panel, outline, inset, and
 callout **group chrome** boxes. The default
 field container wraps the whole fieldset, including the legend and hint — see

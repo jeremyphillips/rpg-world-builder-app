@@ -5,7 +5,6 @@ import { cn } from '../../lib/utils'
 import { FormSectionHeader } from '../../form/presentation/form-section-header.client'
 import {
   fieldGroupLegendDisclosureTriggerVariants,
-  fieldSetInFlowLegendClasses,
   type FieldGroupLegendSize,
   type FieldRhythm,
   type FormHeadingScale,
@@ -33,19 +32,16 @@ export type FieldGroupLegendProps = {
   fieldSize?: FieldSize
   headingScale?: FormHeadingScale
   legendChromeClassName: string
+  hintMarginClass?: string
   collapsible: boolean
   rhythm?: FieldRhythm
   open?: boolean
   onToggle?: () => void
 }
 
-function legendClassName(
-  legendChromeClassName: string,
-  legendSrOnly: boolean,
-  inFlowLegend: boolean,
-): string {
+function legendClassName(legendChromeClassName: string, legendSrOnly: boolean): string {
   if (legendSrOnly) return 'sr-only'
-  return cn(legendChromeClasses, inFlowLegend && fieldSetInFlowLegendClasses, legendChromeClassName)
+  return cn(legendChromeClasses, legendChromeClassName)
 }
 
 function StaticFieldGroupLegend({
@@ -59,6 +55,7 @@ function StaticFieldGroupLegend({
   hintId,
   legendAccessory,
   legendAction,
+  hintMarginClass,
 }: {
   legendChromeClassName: string
   legendSrOnly: boolean
@@ -70,27 +67,31 @@ function StaticFieldGroupLegend({
   hintId?: string
   legendAccessory?: React.ReactNode
   legendAction?: React.ReactNode
+  hintMarginClass?: string
 }) {
   return (
-    <legend
-      className={legendClassName(
-        legendChromeClassName,
-        legendSrOnly,
-        presentationScale === 'field',
-      )}
-    >
-      <FormSectionHeader
-        label={legend}
-        hint={hint}
-        id={hintId}
-        headingScale={presentationScale}
-        rhythm={rhythm}
-        size={fieldSize}
-        labelAccessory={legendAccessory}
-        action={legendAction}
-        className="ui-field-group__heading"
-      />
-    </legend>
+    <>
+      <legend className={legendClassName(legendChromeClassName, legendSrOnly)}>
+        <FormSectionHeader
+          label={legend}
+          headingScale={presentationScale}
+          rhythm={rhythm}
+          size={fieldSize}
+          labelAccessory={legendAccessory}
+          action={legendAction}
+        />
+      </legend>
+      {hint && hintId ? (
+        <FieldGroupLegendHint
+          hint={hint}
+          hintId={hintId}
+          headingScale={presentationScale}
+          rhythm={rhythm}
+          size={fieldSize}
+          className={hintMarginClass}
+        />
+      ) : null}
+    </>
   )
 }
 
@@ -105,6 +106,7 @@ function CollapsibleFieldGroupLegend({
   hintId,
   legendAccessory,
   legendAction,
+  hintMarginClass,
   open,
   onToggle,
 }: {
@@ -118,6 +120,7 @@ function CollapsibleFieldGroupLegend({
   hintId?: string
   legendAccessory?: React.ReactNode
   legendAction?: React.ReactNode
+  hintMarginClass?: string
   open?: boolean
   onToggle?: () => void
 }) {
@@ -153,37 +156,27 @@ function CollapsibleFieldGroupLegend({
     </div>
   )
 
-  const hintNode =
-    hint && hintId ? (
-      <FieldGroupLegendHint
-        hint={hint}
-        hintId={hintId}
-        headingScale={presentationScale}
-        rhythm={rhythm}
-        size={fieldSize}
-      />
-    ) : null
-
   return (
-    <legend
-      className={legendClassName(
-        legendChromeClassName,
-        legendSrOnly,
-        presentationScale === 'field',
-      )}
-    >
-      <div className="ui-field-group__heading flex min-w-0 flex-col">
-        <div
-          className={resolveFormSectionHeaderActionLayoutClasses({ hasStackedHint: Boolean(hint) })}
-        >
+    <>
+      <legend className={legendClassName(legendChromeClassName, legendSrOnly)}>
+        <div className={resolveFormSectionHeaderActionLayoutClasses({ hasStackedHint: false })}>
           <div className="min-w-0">{toggleRow}</div>
           {legendAction ? (
             <div className={formSectionHeaderActionSlotClasses}>{legendAction}</div>
           ) : null}
         </div>
-        {hintNode}
-      </div>
-    </legend>
+      </legend>
+      {hint && hintId ? (
+        <FieldGroupLegendHint
+          hint={hint}
+          hintId={hintId}
+          headingScale={presentationScale}
+          rhythm={rhythm}
+          size={fieldSize}
+          className={hintMarginClass}
+        />
+      ) : null}
+    </>
   )
 }
 
@@ -198,6 +191,7 @@ export function FieldGroupLegend({
   fieldSize = 'md',
   headingScale,
   legendChromeClassName,
+  hintMarginClass,
   collapsible,
   rhythm = 'comfortable',
   open,
@@ -221,6 +215,7 @@ export function FieldGroupLegend({
         hintId={hintId}
         legendAccessory={legendAccessory}
         legendAction={legendAction}
+        hintMarginClass={hintMarginClass}
       />
     )
   }
@@ -237,6 +232,7 @@ export function FieldGroupLegend({
       hintId={hintId}
       legendAccessory={legendAccessory}
       legendAction={legendAction}
+      hintMarginClass={hintMarginClass}
       open={open}
       onToggle={onToggle}
     />

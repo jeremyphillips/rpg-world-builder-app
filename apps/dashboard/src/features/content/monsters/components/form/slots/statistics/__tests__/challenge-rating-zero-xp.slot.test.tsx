@@ -7,7 +7,6 @@ import { Form, type FormValueSync } from '@rpg/ui/form'
 import type { UseFormReturn } from 'react-hook-form'
 
 import {
-  MONSTER_AWARDS_ZERO_XP_HINT,
   MONSTER_AWARDS_ZERO_XP_LABEL,
   MONSTER_CHALLENGE_HEADING,
 } from '../../../../../lib/statistics/monster-statistics-form-labels'
@@ -58,13 +57,7 @@ function renderRating(defaultValues: RatingValues) {
         monsterChallengeRatingMetadataDisplay(),
         {
           kind: 'slot',
-          composition: 'control',
           name: '_challengeRatingZeroXp',
-          boundNames: ['experiencePointsOverride'],
-          heading: {
-            label: MONSTER_AWARDS_ZERO_XP_LABEL,
-            hint: { text: MONSTER_AWARDS_ZERO_XP_HINT, position: 'below-label' },
-          },
           render: () => <MonsterChallengeRatingZeroXpField />,
         },
       ]}
@@ -85,7 +78,7 @@ function renderRating(defaultValues: RatingValues) {
 }
 
 function zeroXpCheckbox() {
-  return screen.queryByRole('checkbox')
+  return screen.queryByRole('checkbox', { name: MONSTER_AWARDS_ZERO_XP_LABEL })
 }
 
 async function chooseRating(user: ReturnType<typeof userEvent.setup>, rating: '0' | '1') {
@@ -155,7 +148,7 @@ describe('CR 0 zero-XP checkbox', () => {
     const user = userEvent.setup()
     const formRef = renderRating({ challengeRating: '0' })
 
-    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('checkbox', { name: MONSTER_AWARDS_ZERO_XP_LABEL }))
     expect(zeroXpCheckbox()).toBeChecked()
     expect(formRef.current?.getValues().experiencePointsOverride).toBe(0)
     expect(screen.getByText(/XP 0/)).toBeTruthy()

@@ -237,7 +237,7 @@ describe('makeFieldErrorMap', () => {
 
   it('does not let a slot or array container label a nested issue', () => {
     const fields: FormItem[] = [
-      { kind: 'slot', composition: 'effect', name: 'actions', render: () => null },
+      { kind: 'slot', name: 'actions', render: () => null },
       {
         kind: 'array',
         name: 'actions',

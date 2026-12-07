@@ -20,12 +20,7 @@ describe('coreAttributesFields', () => {
     const hitDie = left?.fields[2]
     expect(hitDie).toMatchObject({ type: 'chips', name: 'hitDie', multiple: false, required: true })
     expect(right?.fields).toHaveLength(1)
-    const group = right?.fields[0]
-    expect(group).toMatchObject({
-      kind: 'group',
-      heading: { label: 'Suggested ability scores' },
-    })
-    const slot = group && 'fields' in group ? group.fields[0] : undefined
+    const slot = right?.fields[0]
     expect(slot).toMatchObject({
       kind: 'slot',
       name: 'characterCreation.abilityScoreOrder',

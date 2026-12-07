@@ -414,7 +414,6 @@ function progressionGroup(): FormItem {
               },
               {
                 kind: 'slot',
-                composition: 'effect',
                 name: '_extendedProgressionEffects',
                 render: () => createElement(ExtendedProgressionEffects),
               },
@@ -434,7 +433,6 @@ function progressionGroup(): FormItem {
           fields: [
             {
               kind: 'slot',
-              composition: 'content',
               name: '_xpThresholdsField',
               render: () => createElement(XpThresholdsField),
             },
@@ -452,7 +450,6 @@ function progressionGroup(): FormItem {
           fields: [
             {
               kind: 'slot',
-              composition: 'content',
               name: '_spellcastingProgressionField',
               render: () => createElement(SpellcastingProgressionField),
             },

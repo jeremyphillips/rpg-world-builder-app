@@ -1,18 +1,25 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { FormItems } from '@rpg/ui/form'
+import { ArrayFieldContext, type ArrayFieldContextValue } from '@rpg/ui/form'
 import { FormProvider, useForm } from 'react-hook-form'
 
-import { monsterSpellFrequencyGroupItems } from '../../../../../lib/actions/spell/monster-spell-frequency-fields'
 import type { MonsterFormValues } from '../../../../../lib/form/monster-form-values'
+import { MonsterSpellFrequencySlot } from '../frequency.slot'
 
 const meta = {
   title: 'Dashboard/Content/Monsters/MonsterSpellFrequencySlot',
-  parameters: { layout: 'padded' },
-} satisfies Meta
+  component: MonsterSpellFrequencySlot,
+} satisfies Meta<typeof MonsterSpellFrequencySlot>
 
 export default meta
 
 type Story = StoryObj<typeof meta>
+
+const arrayContext: ArrayFieldContextValue = {
+  items: [{ spellId: 'fireball' }],
+  rowIndex: 0,
+  fullArrayName: 'actions.0.spells',
+  watchedValues: {},
+}
 
 function Host({ limitedUse }: { limitedUse?: unknown }) {
   const form = useForm<MonsterFormValues>({
@@ -29,19 +36,9 @@ function Host({ limitedUse }: { limitedUse?: unknown }) {
   })
   return (
     <FormProvider {...form}>
-      <FormItems
-        idPrefix="spell-frequency-slot-story"
-        namePrefix="actions.0.spells.0"
-        items={[
-          {
-            kind: 'slot',
-            composition: 'group',
-            name: 'frequency',
-            boundNames: ['limitedUse'],
-            items: monsterSpellFrequencyGroupItems(),
-          },
-        ]}
-      />
+      <ArrayFieldContext.Provider value={arrayContext}>
+        <MonsterSpellFrequencySlot />
+      </ArrayFieldContext.Provider>
     </FormProvider>
   )
 }

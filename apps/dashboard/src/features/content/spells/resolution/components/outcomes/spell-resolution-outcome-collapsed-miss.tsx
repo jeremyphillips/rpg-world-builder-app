@@ -1,57 +1,18 @@
-import { createElement } from 'react'
 import { getResolutionOutcomeAuthoringLabel } from '@rpg/contracts'
-import { Button, Text, emptyStateWellSupportingClasses } from '@rpg/ui'
-import { FormItems, FormRhythmStack, type FormItem } from '@rpg/ui/form'
+import {
+  Button,
+  Heading,
+  InsetPanel,
+  Text,
+  emptyStateWellSupportingClasses,
+  emptyStateWellTitleClasses,
+} from '@rpg/ui'
 
 import { RESOLUTION_SECTION_LABELS } from '../../lib/form/resolution-form-labels'
-import { RESOLUTION_FIELD_NAME } from '../../lib/form/resolution-form-values'
-
-function collapsedMissFormItems(
-  result: Parameters<typeof getResolutionOutcomeAuthoringLabel>[0],
-  headingId: string,
-  onExpand: () => void,
-): FormItem[] {
-  return [
-    {
-      kind: 'group',
-      id: headingId,
-      heading: { label: getResolutionOutcomeAuthoringLabel(result) },
-      chrome: { variant: 'panel' },
-      fields: [
-        {
-          kind: 'slot',
-          composition: 'content',
-          name: '_collapsedMissOutcomeGate',
-          render: () =>
-            createElement(
-              FormRhythmStack,
-              null,
-              createElement(
-                Text,
-                { as: 'p', className: emptyStateWellSupportingClasses },
-                RESOLUTION_SECTION_LABELS.outcomeEmptySummary,
-              ),
-              createElement(
-                Button,
-                {
-                  type: 'button',
-                  variant: 'outline',
-                  size: 'sm',
-                  onClick: onExpand,
-                },
-                RESOLUTION_SECTION_LABELS.configureMissOutcome,
-              ),
-            ),
-        },
-      ],
-    },
-  ]
-}
 
 export type SpellResolutionOutcomeCollapsedMissProps = {
   headingId: string
   result: Parameters<typeof getResolutionOutcomeAuthoringLabel>[0]
-  outcomeIndex: number
   onExpand: () => void
 }
 
@@ -59,14 +20,19 @@ export type SpellResolutionOutcomeCollapsedMissProps = {
 export function SpellResolutionOutcomeCollapsedMiss({
   headingId,
   result,
-  outcomeIndex,
   onExpand,
 }: SpellResolutionOutcomeCollapsedMissProps) {
   return (
-    <FormItems
-      items={collapsedMissFormItems(result, headingId, onExpand)}
-      idPrefix={`resolution-outcome-${outcomeIndex}`}
-      namePrefix={`${RESOLUTION_FIELD_NAME}.outcomes.${outcomeIndex}`}
-    />
+    <InsetPanel size="md" className="flex flex-col gap-2" aria-labelledby={headingId}>
+      <Heading variant="group" as="h3" id={headingId} className={emptyStateWellTitleClasses}>
+        {getResolutionOutcomeAuthoringLabel(result)}
+      </Heading>
+      <Text as="p" className={emptyStateWellSupportingClasses}>
+        {RESOLUTION_SECTION_LABELS.outcomeEmptySummary}
+      </Text>
+      <Button type="button" variant="outline" size="sm" onClick={onExpand}>
+        {RESOLUTION_SECTION_LABELS.configureMissOutcome}
+      </Button>
+    </InsetPanel>
   )
 }

@@ -1,14 +1,12 @@
 import type { FieldWidth } from '../../components/ui/field-control.variants'
 import type { FieldLabelVisibility } from '../form-heading.lib'
 import {
+  OPTIONAL_DISCLOSURE_FIELD_KINDS,
   type FieldConfig,
   type OptionalDisclosureConfig,
+  type OptionalDisclosureFieldKind,
   resolveFieldConfigPrimaryName,
 } from '../field-config'
-import {
-  fieldConfigSupportsOptionalDisclosure,
-  formatOptionalDisclosureCompatibleKinds,
-} from '../field-config/optional-disclosure-compatibility.lib'
 
 type OptionalDisclosureLeafFieldInput = {
   labelVisibility?: FieldLabelVisibility
@@ -25,6 +23,31 @@ export function optionalDisclosureLeafFieldConfig<T extends OptionalDisclosureLe
   return { ...config, labelVisibility: 'srOnly', width: 'full' }
 }
 
+export const OPTIONAL_DISCLOSURE_IMPLEMENTED_KINDS = [
+  'text',
+  'textarea',
+  'select',
+  'combobox',
+  'textSuggestions',
+  'richtext',
+  'rollValue',
+  'joinedPair',
+] as const
+export type OptionalDisclosureImplementedKind =
+  (typeof OPTIONAL_DISCLOSURE_IMPLEMENTED_KINDS)[number]
+
+function fieldKindSupportsOptionalDisclosure(
+  type: FieldConfig['type'],
+): type is OptionalDisclosureFieldKind {
+  return (OPTIONAL_DISCLOSURE_FIELD_KINDS as readonly string[]).includes(type)
+}
+
+function fieldKindImplementsOptionalDisclosure(
+  type: FieldConfig['type'],
+): type is OptionalDisclosureImplementedKind {
+  return (OPTIONAL_DISCLOSURE_IMPLEMENTED_KINDS as readonly string[]).includes(type)
+}
+
 function optionalDisclosureFieldPath(field: FieldConfig): string {
   return resolveFieldConfigPrimaryName(field)
 }
@@ -36,13 +59,9 @@ export function assertOptionalDisclosureFieldConfig(field: FieldConfig): void {
 
   const path = optionalDisclosureFieldPath(field)
 
-  if (!fieldConfigSupportsOptionalDisclosure(field)) {
+  if (!fieldKindSupportsOptionalDisclosure(field.type)) {
     console.error(
-      `[Form] optionalDisclosure on "${path}" is only allowed for ${formatOptionalDisclosureCompatibleKinds()} fields (got "${field.type}"${
-        field.type === 'number' && field.control !== 'stepper'
-          ? ` with control "${field.control ?? 'input'}"`
-          : ''
-      }).`,
+      `[Form] optionalDisclosure on "${path}" is only allowed for ${OPTIONAL_DISCLOSURE_FIELD_KINDS.join(', ')} fields (got "${field.type}").`,
     )
     return
   }
@@ -50,6 +69,12 @@ export function assertOptionalDisclosureFieldConfig(field: FieldConfig): void {
   if (field.required) {
     console.error(
       `[Form] optionalDisclosure on "${path}" is incompatible with required: true. Optional disclosure fields must stay optional in schema and config.`,
+    )
+  }
+
+  if (!fieldKindImplementsOptionalDisclosure(field.type)) {
+    console.error(
+      `[Form] optionalDisclosure on "${path}" is not implemented for "${field.type}" yet. TODO(text): single-line fields.`,
     )
   }
 }

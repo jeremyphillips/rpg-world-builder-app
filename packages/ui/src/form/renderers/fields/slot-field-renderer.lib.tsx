@@ -16,10 +16,8 @@ import { CompositeGroup } from '../../presentation/composite-group.client'
 import { resolveSlotHeading } from '../../resolve-container-heading.lib'
 
 function slotHintSource(config: SlotConfig): FormHeading['hint'] | undefined {
-  if (config.composition === 'control' || config.composition === 'group') {
-    return config.heading?.hint
-  }
-  return undefined
+  const legacy = (config as SlotConfig & { hint?: FormHeading['hint'] }).hint
+  return config.heading?.hint ?? legacy
 }
 
 function resolveSlotCompositeHeading(config: SlotConfig): FormHeading | undefined {

@@ -100,15 +100,14 @@ function resolveArrayItemShellTone(
 }
 
 function renderArrayItemUtilitySlot(
-  slot: Pick<import('../../../../field-config').SlotInlineRenderConfig, 'render'> | undefined,
+  slot: { render: (ctx: { namePrefix?: string; path: string }) => React.ReactNode } | undefined,
   arrayContext: React.ComponentProps<typeof ArrayFieldContext.Provider>['value'],
   path: string,
-  idPrefix: string,
 ): React.ReactNode {
   if (!slot) return undefined
   return (
     <ArrayFieldContext.Provider value={arrayContext}>
-      {slot.render({ path, namePrefix: path, idPrefix })}
+      {slot.render({ path, namePrefix: path })}
     </ArrayFieldContext.Provider>
   )
 }
@@ -200,18 +199,8 @@ export function ArrayFieldItemContent({
     bindingValues,
   })
 
-  const customRemove = renderArrayItemUtilitySlot(
-    itemConfig.removeSlot,
-    arrayContext,
-    itemPrefix,
-    idPrefix,
-  )
-  const beforeRemove = renderArrayItemUtilitySlot(
-    itemConfig.beforeRemove,
-    arrayContext,
-    itemPrefix,
-    idPrefix,
-  )
+  const customRemove = renderArrayItemUtilitySlot(itemConfig.removeSlot, arrayContext, itemPrefix)
+  const beforeRemove = renderArrayItemUtilitySlot(itemConfig.beforeRemove, arrayContext, itemPrefix)
 
   const actionsEmbedded = anatomy === 'flatNoHeader' || Boolean(itemConfig.renderShell)
   const actionsRail = (

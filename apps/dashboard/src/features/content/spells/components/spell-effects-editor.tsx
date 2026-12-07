@@ -35,16 +35,10 @@ export function SpellEffectsEditor({ formCtx, defaultEffects = [] }: SpellEffect
           },
         },
         {
-          kind: 'group',
-          heading: { label: 'Preview' },
-          fields: [
-            {
-              kind: 'slot',
-              composition: 'content',
-              name: '_effectsPreview',
-              render: () => createElement(SpellEffectsPreview),
-            },
-          ],
+          kind: 'slot',
+          name: '_effectsPreview',
+          label: 'Preview',
+          render: () => createElement(SpellEffectsPreview),
         },
         ...effectArrayFields(formCtx),
       ]}

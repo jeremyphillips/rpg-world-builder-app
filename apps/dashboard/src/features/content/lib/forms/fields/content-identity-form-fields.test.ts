@@ -9,7 +9,6 @@ import {
 
 const availabilityItem: FormItem = {
   kind: 'slot',
-  composition: 'effect',
   name: 'campaignAvailability',
   render: () => null,
 }

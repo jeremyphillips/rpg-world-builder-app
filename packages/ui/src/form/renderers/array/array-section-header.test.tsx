@@ -27,12 +27,12 @@ describe('ArraySectionHeader', () => {
     const legend = container.querySelector('legend')
     const hint = screen.getByText('Add mechanical effects.')
     expect(legend).toBeTruthy()
-    expect(screen.getByRole('group', { name: /Grants/ })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Grants' })).toBeInTheDocument()
     expect(screen.getByText('Grants')).toHaveClass('ui-field-label', 'ui-field-label--copy')
     expect(screen.getByText('Grants')).toHaveAttribute('data-field-presentation-size', 'md')
     expect(hint).toHaveClass('ui-field-hint')
-    expect(legend).toContainElement(hint)
-    expect(document.getElementById('grants-hint')).toContainElement(hint)
+    expect(hint).toHaveAttribute('id', 'grants-hint')
+    expect(legend).not.toContainElement(hint)
   })
 
   it('keeps an sr-only legend as the only copy of the section name', () => {
@@ -59,7 +59,7 @@ describe('ArraySectionHeader', () => {
     expect(legends[0]).toHaveClass('sr-only')
     expect(legends[0]).toHaveTextContent('Grants')
     expect(screen.getAllByText('Grants')).toHaveLength(1)
-    expect(screen.getByRole('group', { name: /Grants/ })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Grants' })).toBeInTheDocument()
     expect(legends[0]).not.toContainElement(screen.getByText('Add mechanical effects.'))
   })
 
@@ -105,9 +105,7 @@ describe('ArraySectionHeader', () => {
       />,
     )
 
-    expect(document.getElementById('grants-hint')).toContainElement(
-      screen.getByText('Add mechanical effects.'),
-    )
+    expect(screen.getByText('Add mechanical effects.')).toHaveAttribute('id', 'grants-hint')
     expect(document.querySelector('legend')).toBeNull()
   })
 })

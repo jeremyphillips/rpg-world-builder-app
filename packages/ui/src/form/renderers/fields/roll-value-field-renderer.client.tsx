@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useMemo } from 'react'
-import { useController, useWatch } from 'react-hook-form'
+import { useController } from 'react-hook-form'
 
 import { DIE_FACES } from '@rpg/contracts/primitives'
 
@@ -12,20 +12,11 @@ import type { RollValueFieldPatchResult } from '../../../components/ui/roll-valu
 import type { RollValueFieldConfig } from '../../field-config'
 import { useFieldControlSize } from '../../context/form-section.context'
 import { useFieldIssue } from '../../hooks/use-field-issue.client'
-import { optionalDisclosureLeafFieldConfig } from '../../config/optional-disclosure-config.lib'
-import {
-  optionalDisclosureLeafActions,
-  optionalDisclosureShellProps,
-} from '../../config/optional-disclosure-actions.lib'
-import { resolveOptionalDisclosureOpenControlFeedback } from '../optional-disclosure/optional-disclosure-open-control-feedback.lib'
-import { useLeafFieldPresenceChrome } from '../presence/use-leaf-field-presence-chrome.client'
-import { useRollValueFieldPresenceWritePort } from './roll-value-field-presence-write-port.client'
 
 export interface RollValueFieldRendererProps {
   config: RollValueFieldConfig
   fullName: string
   id: string
-  namePrefix?: string
   error?: string
   hint?: string
   hintPosition?: FieldHintPosition
@@ -142,102 +133,6 @@ function BoundRollValueField({
   )
 }
 
-function BoundRollValueDisclosedField({
-  config,
-  fullName,
-  id,
-  namePrefix,
-  hint,
-  hintPosition,
-}: RollValueFieldRendererProps) {
-  const disclosure = config.optionalDisclosure!
-  const controlSize = useFieldControlSize(config.controlSizeOverride)
-  const watched = useWatch({ name: fullName })
-  const writePort = useRollValueFieldPresenceWritePort({
-    fullName,
-    disclosure,
-    watchedValue: watched,
-  })
-  const leafConfig = optionalDisclosureLeafFieldConfig(config)
-  const { field } = useController({ name: fullName })
-  const parts = useMemo(() => partsFromRollValue(field.value), [field.value])
-  const routed = useFieldIssue(fullName)
-
-  const presence = useLeafFieldPresenceChrome({
-    disclosure,
-    config: leafConfig,
-    namePrefix,
-    fullName,
-    writePort,
-    openPolicy: 'manual-or-populated',
-    seedWhenOpening: true,
-  })
-
-  const shell = buildFieldShellProps(
-    {
-      config: leafConfig,
-      id,
-      hint,
-      hintPosition,
-      presentationSize: controlSize,
-      controlSize,
-    },
-    { error: routed.message },
-    { sizes: 'none', label: 'visible' },
-  )
-
-  const feedback = resolveOptionalDisclosureOpenControlFeedback({
-    open: presence.open,
-    controlId: id,
-    error: routed.message,
-    invalid: Boolean(routed.message),
-    hint,
-    hintPosition,
-    describedBy: undefined,
-  })
-
-  const handlePartsChange = useCallback(
-    (patch: RollValueFieldPatchResult) => {
-      const current =
-        field.value && typeof field.value === 'object' ? (field.value as RollFormRecord) : undefined
-      field.onChange(applyPatchToRoll(patch, current))
-    },
-    [field],
-  )
-
-  const disclosureActions = optionalDisclosureShellProps(
-    optionalDisclosureLeafActions({ label: config.label, optionalDisclosure: disclosure }),
-  )
-
-  return (
-    <RollValueField
-      {...shell}
-      parts={parts}
-      size={controlSize}
-      faces={config.faces ?? DIE_FACES}
-      countMin={config.countMin}
-      countMax={config.countMax}
-      modifierMin={config.modifierMin}
-      modifierMax={config.modifierMax}
-      defaults={{ count: config.defaultCount, faces: config.defaultFaces }}
-      onBlur={field.onBlur}
-      onPartsChange={handlePartsChange}
-      controlDescribedBy={feedback.controlDescribedBy}
-      controlInvalid={feedback.controlInvalid}
-      leafPresence={{
-        presence,
-        disclosure,
-        disclosureActions,
-        feedback,
-      }}
-    />
-  )
-}
-
 export function RollValueFieldRenderer(props: RollValueFieldRendererProps) {
-  if (props.config.optionalDisclosure) {
-    return <BoundRollValueDisclosedField {...props} />
-  }
-
   return <BoundRollValueField {...props} />
 }

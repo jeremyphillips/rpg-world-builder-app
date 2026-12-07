@@ -3,7 +3,6 @@ import * as React from 'react'
 import { FormField } from './form-field'
 import { Input } from './input.client'
 import { TextFieldTrailingAction } from './text-field-trailing-action.client'
-import { TextControlAdapter } from '../../form/renderers/control-adapters/text-control-adapter.client'
 import type { FieldSize } from './field.client'
 import type { FieldWidth } from './field-control.variants'
 import type { FieldHintPosition } from './field.variants'
@@ -37,28 +36,27 @@ export interface TextFieldProps
  * spread onto it.
  */
 export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>((props, ref) => {
-  const {
-    id,
-    label,
-    labelVisibility,
-    error,
-    invalid,
-    describedBy,
-    hint,
-    hintPosition,
-    info,
-    required,
-    width,
-    size = 'md',
-    controlSize,
-    chrome,
-    trailingAction,
-    disabled,
-    type,
-    ...inputProps
-  } = props
+  if (props.trailingAction) {
+    const {
+      id,
+      label,
+      error,
+      invalid,
+      describedBy,
+      hint,
+      hintPosition,
+      info,
+      required,
+      width,
+      size = 'md',
+      controlSize,
+      chrome,
+      trailingAction,
+      disabled,
+      type,
+      ...inputProps
+    } = props
 
-  if (trailingAction) {
     return (
       <TextFieldTrailingAction
         ref={ref}
@@ -83,6 +81,25 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>((pro
     )
   }
 
+  const {
+    id,
+    label,
+    labelVisibility,
+    error,
+    invalid,
+    describedBy,
+    hint,
+    hintPosition,
+    info,
+    required,
+    width,
+    size = 'md',
+    controlSize,
+    chrome,
+    trailingAction: _trailingAction,
+    ...inputProps
+  } = props
+
   return (
     <FormField
       id={id}
@@ -100,18 +117,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>((pro
       controlSize={controlSize}
       chrome={chrome}
     >
-      <TextControlAdapter
-        ref={ref}
-        id={id}
-        label={label}
-        presentationSize={size}
-        controlSize={controlSize}
-        invalid={invalid}
-        describedBy={describedBy}
-        disabled={disabled}
-        type={type}
-        {...inputProps}
-      />
+      <Input ref={ref} size={controlSize ?? size} {...inputProps} />
     </FormField>
   )
 })

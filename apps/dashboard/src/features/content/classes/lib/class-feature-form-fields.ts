@@ -131,7 +131,6 @@ function classFeatureCustomFieldSections(
       ...customFeatureGrantFields(ctx),
       {
         kind: 'slot',
-        composition: 'content',
         name: 'tables',
         boundNames: ['tables'],
         render: () => createElement(FeatureTablesField, { formCtx: ctx }),

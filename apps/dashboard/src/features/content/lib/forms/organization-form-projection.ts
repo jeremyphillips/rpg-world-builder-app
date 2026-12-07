@@ -335,7 +335,6 @@ function buildOrganizationProfileGroup(options: {
   const profileFields = buildOrganizationProfileFields({ prefix, recommendedPracticeIds })
   const editFamiliarTypeField: FormItem = {
     kind: 'slot',
-    composition: 'content',
     name: fieldPath(prefix, '_organizationEditFamiliarType'),
     render: () =>
       createElement(OrganizationEditFamiliarTypeField, {
@@ -368,7 +367,6 @@ function buildOrganizationProfileGroup(options: {
 function buildOrganizationMembershipTitlesRegistrationSlot(prefix?: string): FormItem {
   return {
     kind: 'slot',
-    composition: 'effect',
     name: fieldPath(prefix, '_organizationMembershipTitlesRegistration'),
     render: () => createElement(OrganizationMembershipTitlesRegistration, { prefix }),
   }
@@ -529,7 +527,6 @@ export function buildOrganizationFields(
       fields: [
         {
           kind: 'slot',
-          composition: 'content',
           name: fieldPath(prefix, 'startingPointId'),
           render: () =>
             createElement(OrganizationStartingPointField, {
@@ -546,7 +543,6 @@ export function buildOrganizationFields(
   if (presentation === 'quick') {
     fields.push({
       kind: 'slot',
-      composition: 'content',
       name: fieldPath(prefix, '_organizationQuickCreateProfileSections'),
       render: () =>
         createElement(OrganizationQuickCreateProfileSections, {

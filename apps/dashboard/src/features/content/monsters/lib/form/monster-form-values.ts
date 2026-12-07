@@ -73,10 +73,6 @@ import {
   MONSTER_DEFAULT_WEAPON_PROFICIENCY_MODE,
   weaponProficiencyHydrationFromWeapons,
 } from '../creature-details/monster-weapon-proficiencies-form.lib'
-import {
-  telepathyRangeFromFeet,
-  type TelepathyRangeUnit,
-} from '../../../lib/forms/fields/content-sense-range-form-fields'
 
 /** Form state uses a weapon grant set; save normalizes to persisted target rows. */
 export type MonsterFormProficiencies = Omit<Monster['proficiencies'], 'weapons'> & {
@@ -104,10 +100,7 @@ export type MonsterFormValues = FieldValues & {
   movementAlternative?: MovementAlternativeFormValues
   hover?: boolean
   senses: Array<{ type: Monster['senses'][number]['type']; range?: number }>
-  communication: Monster['communication'] & {
-    /** Form-only joined-pair unit; stripped before persist. */
-    telepathyUnit?: TelepathyRangeUnit
-  }
+  communication: Monster['communication']
   challengeRating?: Monster['challengeRating']
   experiencePointsOverride?: number
   proficiencies: MonsterFormProficiencies
@@ -208,18 +201,6 @@ function armorClassFormValue(entity: Monster, rules?: ArmorClassRules) {
   }
 }
 
-function communicationFormValuesFromEntity(
-  communication: Monster['communication'] | undefined,
-): MonsterFormValues['communication'] {
-  const base = communication ?? {}
-  const telepathy = base.telepathy
-  if (typeof telepathy !== 'number') return { ...base }
-  return {
-    ...base,
-    telepathyUnit: telepathyRangeFromFeet(telepathy).unit,
-  }
-}
-
 function hydrateEntityActionListForForm(actions: readonly Record<string, unknown>[]) {
   return hydrateOnHitInActionList(
     actions
@@ -274,7 +255,7 @@ export function monsterToFormValues(
       : {}),
     hover: entity.hover,
     senses: entity.senses ?? [],
-    communication: communicationFormValuesFromEntity(entity.communication),
+    communication: entity.communication ?? {},
     challengeRating: entity.challengeRating,
     experiencePointsOverride: entity.experiencePointsOverride,
     ...(entity.lair !== undefined ? { lair: entity.lair } : {}),

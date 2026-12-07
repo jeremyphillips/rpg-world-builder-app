@@ -124,13 +124,6 @@ describe('normalizeMonsterFormValues', () => {
     expect(updated.movementAlternative).toBeNull()
   })
 
-  it('strips ephemeral telepathyUnit before persist', () => {
-    const values = resolveMonsterCreateDefaultValues()
-    values.communication = { telepathy: 60, telepathyUnit: 'ft' }
-    const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'create' })
-    expect(normalized.communication).toEqual({ telepathy: 60 })
-  })
-
   it('keeps a CR 0 override and drops empty telepathy', () => {
     const values = resolveMonsterCreateDefaultValues()
     values.challengeRating = '0'

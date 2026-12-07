@@ -1,19 +1,19 @@
 import { useEffect } from 'react'
 import { CheckboxOption } from '@rpg/ui'
-import { useFieldControlProps } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
-import { MONSTER_AWARDS_ZERO_XP_LABEL } from '../../../../lib/statistics/monster-statistics-form-labels'
+import {
+  MONSTER_AWARDS_ZERO_XP_HINT,
+  MONSTER_AWARDS_ZERO_XP_LABEL,
+} from '../../../../lib/statistics/monster-statistics-form-labels'
 import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 /** Zero-XP checkbox for challenge rating 0 — keeps transactional `setValue` out of display. */
 export function MonsterChallengeRatingZeroXpField() {
   const form = useFormContext<MonsterFormValues>()
-  const controlProps = useFieldControlProps()
-  const watchedRating = useWatch<MonsterFormValues, 'challengeRating'>({
+  const challengeRating = useWatch<MonsterFormValues, 'challengeRating'>({
     name: 'challengeRating',
   })
-  const challengeRating = watchedRating ?? form.getValues('challengeRating')
   const awardsZeroXp = useWatch<MonsterFormValues, 'experiencePointsOverride'>({
     name: 'experiencePointsOverride',
   })
@@ -26,12 +26,8 @@ export function MonsterChallengeRatingZeroXpField() {
 
   return (
     <CheckboxOption
-      id={controlProps.id}
-      describedBy={controlProps['aria-describedby']}
-      disabled={controlProps.disabled}
-      invalid={Boolean(controlProps['aria-invalid'])}
-      required={Boolean(controlProps.required)}
-      label={<span className="sr-only">{MONSTER_AWARDS_ZERO_XP_LABEL}</span>}
+      label={MONSTER_AWARDS_ZERO_XP_LABEL}
+      hint={MONSTER_AWARDS_ZERO_XP_HINT}
       checked={awardsZeroXp === 0}
       onCheckedChange={(checked) =>
         form.setValue('experiencePointsOverride', checked ? 0 : undefined, {

@@ -35,9 +35,9 @@ const fields: FormItem[] = [
   { type: 'text', name: 'name', label: 'Name', required: true },
   {
     kind: 'slot',
-    composition: 'control',
     name: 'notes',
-    heading: { label: 'Notes', hint: 'Optional author notes.' },
+    heading: { label: 'Notes' },
+    hint: 'Optional author notes.',
     render: () => <NotesSlot />,
   },
 ]
@@ -61,7 +61,7 @@ describe('SlotFieldRenderer', () => {
     expect(screen.getByText('Optional author notes.')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Notes' })).toBeInTheDocument()
     expect(screen.getByText('Notes')).not.toHaveClass('ui-field-legend')
-    expect(screen.getByText('Notes').closest('[data-field-anatomy]')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /Notes/ })).toBeInTheDocument()
   })
 
   it('submits values managed by the slot control', async () => {
@@ -85,7 +85,6 @@ describe('SlotFieldRenderer', () => {
       { type: 'text', name: 'name', label: 'Name', required: true },
       {
         kind: 'slot',
-        composition: 'control',
         name: 'notes',
         heading: { label: 'Notes' },
         render: () => <SlotDensityProbe />,
@@ -111,9 +110,9 @@ describe('SlotFieldRenderer', () => {
       { type: 'text', name: 'name', label: 'Name', required: true },
       {
         kind: 'slot',
-        composition: 'control',
         name: 'notes',
-        heading: { label: 'Notes', hint: 'Optional author notes.' },
+        heading: { label: 'Notes' },
+        hint: 'Optional author notes.',
         render: () => <SlotDensityProbe />,
       },
     ]
@@ -136,7 +135,6 @@ describe('SlotFieldRenderer', () => {
     const nullSlotFields: FormItem[] = [
       {
         kind: 'slot',
-        composition: 'effect',
         name: 'empty',
         render: () => null,
       },
@@ -162,7 +160,6 @@ describe('SlotFieldRenderer', () => {
     const nullComponentSlotFields: FormItem[] = [
       {
         kind: 'slot',
-        composition: 'effect',
         name: 'empty',
         render: () => <NullSlot />,
       },
@@ -189,7 +186,6 @@ describe('SlotFieldRenderer', () => {
     const containerSlotFields: FormItem[] = [
       {
         kind: 'slot',
-        composition: 'content',
         name: 'notes',
         chrome: { variant: 'container' },
         render: () => <NotesSlot />,
@@ -213,7 +209,6 @@ describe('SlotFieldRenderer', () => {
     const separatorFields: FormItem[] = [
       {
         kind: 'slot',
-        composition: 'control',
         name: 'notes',
         heading: { label: 'Notes' },
         separator: 'subtle',
@@ -248,7 +243,6 @@ describe('SlotFieldRenderer', () => {
         fields: [
           {
             kind: 'slot',
-            composition: 'control',
             name: 'notes',
             heading: { label: 'Notes' },
             separator: 'subtle',
@@ -279,15 +273,10 @@ describe('SlotFieldRenderer', () => {
     const chromedFields: FormItem[] = [
       {
         kind: 'slot',
-        composition: 'content',
         name: 'notes',
+        hint: 'Optional author notes.',
         chrome: { variant: 'panel' },
-        render: () => (
-          <>
-            <p>Optional author notes.</p>
-            <NotesSlot />
-          </>
-        ),
+        render: () => <NotesSlot />,
       },
       { type: 'text', name: 'name', label: 'Name', required: true },
     ]
@@ -316,7 +305,6 @@ describe('SlotFieldRenderer', () => {
           { type: 'text', name: 'name', label: 'Name', required: true, width: 'full' },
           {
             kind: 'slot',
-            composition: 'content',
             name: 'notes',
             width: '1/3',
             render: () => <NotesSlot />,
@@ -351,7 +339,6 @@ describe('SlotFieldRenderer', () => {
       },
       {
         kind: 'slot',
-        composition: 'control',
         name: 'notes',
         heading: { label: 'Notes' },
         visibility: {

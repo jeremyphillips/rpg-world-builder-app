@@ -14,14 +14,7 @@ const meta = {
     (Story) => (
       <Form
         schema={abilitiesFormSchema}
-        fields={[
-          {
-            kind: 'slot',
-            composition: 'content',
-            name: 'fixedScoresAssignment',
-            render: () => <Story />,
-          },
-        ]}
+        fields={[{ kind: 'slot', name: 'fixedScoresAssignment', render: () => <Story /> }]}
         defaultValues={{}}
         onSubmit={() => undefined}
       />
@@ -63,14 +56,7 @@ export const PartialAssignment: Story = {
     (Story) => (
       <Form
         schema={abilitiesFormSchema}
-        fields={[
-          {
-            kind: 'slot',
-            composition: 'content',
-            name: 'fixedScoresAssignment',
-            render: () => <Story />,
-          },
-        ]}
+        fields={[{ kind: 'slot', name: 'fixedScoresAssignment', render: () => <Story /> }]}
         defaultValues={{ con: 15 }}
         onSubmit={() => undefined}
       />
@@ -89,14 +75,7 @@ export const CompleteAssignment: Story = {
     (Story) => (
       <Form
         schema={abilitiesFormSchema}
-        fields={[
-          {
-            kind: 'slot',
-            composition: 'content',
-            name: 'fixedScoresAssignment',
-            render: () => <Story />,
-          },
-        ]}
+        fields={[{ kind: 'slot', name: 'fixedScoresAssignment', render: () => <Story /> }]}
         defaultValues={{ str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }}
         onSubmit={() => undefined}
       />

@@ -11,10 +11,6 @@ export function normalizedSelectFieldValue(value: unknown): string {
   return coerceStoredChoiceValue(false, value, '') as string
 }
 
-export function defaultSelectFieldPopulated(value: unknown): boolean {
-  return value != null && value !== ''
-}
-
 /** Shell props plus select sizing extras. Built beside `buildFieldShellProps`, not by a second picker. */
 export type SelectFieldChromeProps = FieldShellProps & {
   digits?: SelectFieldConfig['digits']

@@ -42,7 +42,6 @@ const twoColumnFields: FormItem[] = [
         fields: [
           {
             kind: 'slot',
-            composition: 'control',
             name: 'scores',
             heading: {
               label: 'Suggested ability scores',

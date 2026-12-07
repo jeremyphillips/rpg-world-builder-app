@@ -84,6 +84,4 @@ export interface ComboboxFieldControlProps {
   clearAccessibleName?: string
   onClear?: () => void
   triggerRef?: Ref<HTMLButtonElement>
-  /** When the trigger is not labelled by a visible field label (open optional disclosure). */
-  triggerAccessibleName?: string
 }

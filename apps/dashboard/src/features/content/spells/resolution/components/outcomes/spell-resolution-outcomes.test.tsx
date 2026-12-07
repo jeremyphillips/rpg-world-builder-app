@@ -42,12 +42,15 @@ function renderOutcomes(defaultResolution: ResolutionFormValues) {
   return { ...view, formRef }
 }
 
-function outcomeSection(headingName: string | RegExp): HTMLElement {
-  return screen.getByRole('group', { name: headingName })
+function outcomePanel(headingName: string | RegExp): HTMLElement {
+  const heading = screen.getByRole('heading', { name: headingName })
+  const panel = heading.closest('[aria-labelledby]')
+  expect(panel).toBeInstanceOf(HTMLElement)
+  return panel as HTMLElement
 }
 
 function hitSection() {
-  return outcomeSection('On hit')
+  return outcomePanel('On hit')
 }
 
 describe('SpellResolutionOutcomes', () => {
@@ -57,7 +60,7 @@ describe('SpellResolutionOutcomes', () => {
     await waitFor(() => {
       expect(screen.getByRole('group', { name: /Outcome branches/ })).toBeInTheDocument()
       expect(screen.getByText(RESOLUTION_SECTION_LABELS.outcomesHint)).toBeInTheDocument()
-      expect(screen.getByRole('group', { name: 'On hit' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'On hit' })).toBeInTheDocument()
       expect(screen.getByRole('group', { name: /Damage — 1d10 Force damage/i })).toBeInTheDocument()
     })
   })
@@ -70,7 +73,7 @@ describe('SpellResolutionOutcomes', () => {
       expect(screen.getByText(RESOLUTION_SECTION_LABELS.outcomeEmptySummary)).toBeInTheDocument()
     })
 
-    const missSection = outcomeSection('On miss')
+    const missSection = outcomePanel('On miss')
     expect(
       within(missSection).queryByLabelText(RESOLUTION_SECTION_LABELS.hitNote),
     ).not.toBeInTheDocument()
@@ -80,7 +83,7 @@ describe('SpellResolutionOutcomes', () => {
     )
 
     await waitFor(() => {
-      const expandedMissSection = outcomeSection('On miss')
+      const expandedMissSection = outcomePanel('On miss')
       expect(
         within(expandedMissSection).getByRole('button', {
           name: RESOLUTION_SECTION_LABELS.addAppliedEffect,
@@ -122,12 +125,12 @@ describe('SpellResolutionOutcomes', () => {
 
     renderOutcomes(resolution)
 
-    const section = await screen.findByRole('group', {
-      name: RESOLUTION_SECTION_LABELS.appliedEffects,
-    })
+    const appliedSection = await screen.findByText(RESOLUTION_SECTION_LABELS.appliedEffects)
+    const section = appliedSection.closest('[aria-labelledby]')
+    expect(section).toBeInstanceOf(HTMLElement)
 
     await user.click(
-      within(section).getByRole('button', {
+      within(section as HTMLElement).getByRole('button', {
         name: RESOLUTION_SECTION_LABELS.addAppliedEffect,
       }),
     )
@@ -254,13 +257,7 @@ describe('SpellResolutionOutcomes', () => {
       outcomes: [
         {
           result: 'hit',
-          effects: [
-            {
-              kind: 'effect-reference',
-              effectId: resolutionEffectIdSchema.parse('incomplete'),
-              amount: 'full',
-            },
-          ],
+          effects: [{ kind: 'effect-reference', effectId: resolutionEffectIdSchema.parse('incomplete'), amount: 'full' }],
         },
       ],
     }
@@ -279,8 +276,8 @@ describe('SpellResolutionOutcomes', () => {
     renderOutcomes(RESOLUTION_FORM_FIXTURES.inflictWounds)
 
     await waitFor(() => {
-      expect(screen.getByRole('group', { name: 'On failed save' })).toBeInTheDocument()
-      expect(screen.getByRole('group', { name: 'On successful save' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'On failed save' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'On successful save' })).toBeInTheDocument()
     })
   })
 
@@ -364,13 +361,7 @@ describe('SpellResolutionOutcomes', () => {
       outcomes: [
         {
           result: 'hit',
-          effects: [
-            {
-              kind: 'effect-reference',
-              effectId: resolutionEffectIdSchema.parse('damage'),
-              amount: 'full',
-            },
-          ],
+          effects: [{ kind: 'effect-reference', effectId: resolutionEffectIdSchema.parse('damage'), amount: 'full' }],
         },
       ],
     }
@@ -418,13 +409,7 @@ describe('SpellResolutionOutcomes', () => {
           outcomes: [
             {
               result: 'hit',
-              effects: [
-                {
-                  kind: 'effect-reference',
-                  effectId: resolutionEffectIdSchema.parse('damage'),
-                  amount: 'half',
-                },
-              ],
+              effects: [{ kind: 'effect-reference', effectId: resolutionEffectIdSchema.parse('damage'), amount: 'half' }],
             },
           ],
         },
@@ -445,7 +430,7 @@ describe('SpellResolutionOutcomes', () => {
     const { container } = renderOutcomes(RESOLUTION_FORM_FIXTURES.eldritchBlast)
 
     await waitFor(() => {
-      expect(screen.getByRole('group', { name: 'On hit' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'On hit' })).toBeInTheDocument()
     })
 
     await expectNoAxeViolations(container)
@@ -455,7 +440,7 @@ describe('SpellResolutionOutcomes', () => {
     const { container } = renderOutcomes(RESOLUTION_FORM_FIXTURES.inflictWounds)
 
     await waitFor(() => {
-      expect(screen.getByRole('group', { name: 'On failed save' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'On failed save' })).toBeInTheDocument()
     })
 
     await expectNoAxeViolations(container)

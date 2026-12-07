@@ -47,7 +47,7 @@ describe('facing presentation import guard', () => {
     const [result] = await eslint.lintText(`export const Probe = () => ${control}`, {
       filePath: path.join(
         dashboardRoot,
-        'src/features/content/monsters/components/form/actions/shared/turn-limit.control.slot.tsx',
+        'src/features/content/monsters/components/form/actions/shared/turn-limit.slot.tsx',
       ),
     })
     expect(result?.messages.some((message) => message.ruleId === 'no-restricted-syntax')).toBe(

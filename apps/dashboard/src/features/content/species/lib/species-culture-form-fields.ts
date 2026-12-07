@@ -1,3 +1,4 @@
+import { createElement } from 'react'
 import { type DisplayConfig, type FormItem } from '@rpg/ui/form'
 
 import { buildActiveLanguageFieldOptions } from '@/features/vocabulary'
@@ -5,10 +6,11 @@ import { languageMultiComboboxField } from '@/lib/forms/language-combobox-form-f
 import { getContentTypeMidSentenceLabel } from '@/features/content/lib/content-type-labels'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
-import { culturePersonalNameComponentsField } from './species-culture-personal-name-components-form-fields'
+import { SpeciesPersonalNameComponentsField } from '../components/species-personal-name-components-field'
 import {
   CULTURE_ID_FIELD,
   CULTURE_NAME_FIELD,
+  CULTURE_NAMING_PERSONAL_NAME_COMPONENTS_FIELD,
   CULTURE_NAMING_SUPPORTED_FIELD,
   CULTURE_USE_OVERRIDE_FIELD,
 } from './species-culture-form-schema'
@@ -116,8 +118,13 @@ export function cultureFields(ctx: ContentFormCtx): FormItem {
       },
       ...(homebrewSpecies ? [CULTURE_NAMING_ALERT_DISPLAY] : []),
       {
-        ...culturePersonalNameComponentsField({ disabled: systemSpecies }),
+        kind: 'slot',
+        name: CULTURE_NAMING_PERSONAL_NAME_COMPONENTS_FIELD,
         visibility: visibleWhenNamingSupportedAndNotHomebrew(ctx),
+        render: () =>
+          createElement(SpeciesPersonalNameComponentsField, {
+            disabled: systemSpecies,
+          }),
       },
     ],
   }

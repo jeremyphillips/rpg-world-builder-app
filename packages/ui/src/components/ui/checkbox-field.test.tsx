@@ -145,9 +145,8 @@ describe('CheckboxField', () => {
     )
 
     expect(container.querySelector('[data-field-control-region]')).not.toBeNull()
-    expect(container.querySelector('[data-field-label-region]')).toBeNull()
-    expect(container.querySelector('[data-field-message-region]')).toBeNull()
-    expect(container.querySelector('[data-field-anatomy]')).toHaveClass('ui-field')
+    expect(container.querySelector('[data-field-label-region]')).not.toBeNull()
+    expect(container.querySelector('[data-field-message-region]')).not.toBeNull()
     expect(screen.getByRole('checkbox', { name: 'Allow homebrew' })).toBeInTheDocument()
   })
 

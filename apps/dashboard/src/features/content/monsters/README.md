@@ -61,15 +61,14 @@ route or overlay coverage.
 
 Spell UX and Form slot registration are intentionally split:
 
-| Tree               | Path                                                               | Role                                                                                                                                                 |
-| ------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Picker / field UX  | [`components/form/spells/`](./components/form/spells/)             | Drawer host, entry card actions, frequency control slots + metadata, picker context — tests in `spells/__tests__/`, stories in `spells/__stories__/` |
-| Form registrations | [`components/form/slots/spells/`](./components/form/slots/spells/) | `component-requirements.slot.tsx` — thin `kind: 'slot'` wrappers that bind array paths to the UX tree                                                |
+| Tree               | Path                                                               | Role                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Picker / field UX  | [`components/form/spells/`](./components/form/spells/)             | Drawer host, entry card actions, frequency field primitives, picker context — tests in `spells/__tests__/`, stories in `spells/__stories__/` |
+| Form registrations | [`components/form/slots/spells/`](./components/form/slots/spells/) | `frequency.slot.tsx`, `component-requirements.slot.tsx` — thin `kind: 'slot'` wrappers that bind array paths to the UX tree                  |
 
-Action spell editors compose the UX tree directly; spell **frequency** registers as a
-group `FormItem[]` from `lib/actions/spell/monster-spell-frequency-fields.ts` (control
-slots under `components/form/spells/`); **component requirements** still register through
-`slots/spells/*.slot.tsx` from `lib/actions/detail-fields/`.
+Action spell editors compose the UX tree directly; spell **frequency** and
+**component requirements** register through `slots/spells/*.slot.tsx` from
+`lib/actions/detail-fields/`.
 
 ### Hooks (companion coverage)
 

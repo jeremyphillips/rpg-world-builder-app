@@ -438,7 +438,6 @@ export {
 } from './components/ui/field-sizing.variants'
 export {
   Field,
-  FieldHintText,
   FieldLabelAssociation,
   useFieldRootContext,
   type FieldSize,
@@ -490,7 +489,6 @@ export {
   type FieldAnatomyRegionProps,
 } from './components/ui/field-anatomy-regions'
 export { TextField, type TextFieldProps } from './components/ui/text-field'
-export { TextFieldTrailingActionControl } from './components/ui/text-field-trailing-action.client'
 export {
   SearchBar,
   type SearchBarAppearance,
@@ -714,6 +712,9 @@ export {
   fieldAnatomyStackVariants,
   fieldArrayItemListClasses,
   fieldArrayItemVariants,
+  fieldGroupBottomMarginClasses,
+  fieldGroupFlexStackClasses,
+  fieldGroupStackClasses,
   fieldInlineCheckboxControlColumnClasses,
   fieldInlineControlRowClasses,
   fieldInlineSentenceClasses,
@@ -721,7 +722,6 @@ export {
   fieldInlineToggleRowClasses,
   fieldLabelContentClusterClasses,
   fieldLabelHintStackClasses,
-  fieldHeadingRegionVariants,
   fieldLabelRegionVariants,
   fieldLabelVariants,
   fieldMessageRegionVariants,
@@ -729,7 +729,9 @@ export {
   fieldSeparatorVariants,
   fieldStackRhythmVariants,
   fieldSettingsRowClasses,
+  fieldToggleDependentStackClasses,
   formDependentInsetSpacing,
+  resolveDependentInsetClasses,
   resolveFormInsetPaddingClasses,
   type FieldHintPosition,
   type FieldLabelPlacement,

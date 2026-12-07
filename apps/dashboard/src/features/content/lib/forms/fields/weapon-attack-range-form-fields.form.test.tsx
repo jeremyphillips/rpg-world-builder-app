@@ -5,7 +5,13 @@ import {
   weaponRangeSchema,
   WEAPON_MODES,
 } from '@rpg/contracts'
-import { combineFieldVisibilityAll, Form, type FieldVisibility, type FormItem } from '@rpg/ui/form'
+import {
+  AnatomyFieldRowCluster,
+  combineFieldVisibilityAll,
+  Form,
+  type FieldVisibility,
+  type FormItem,
+} from '@rpg/ui/form'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -99,10 +105,15 @@ function monsterDistanceFields(): FormItem {
           { ...reach, width: '1/3' as const, visibility: meleeVisibility },
           {
             kind: 'slot' as const,
-            composition: 'group' as const,
             name: 'attackRangeCluster',
             width: '2/3' as const,
-            items: applyAttackRangeClusterWidths(rangeFields),
+            render: () => (
+              <AnatomyFieldRowCluster
+                idPrefix="monster-distance"
+                fields={applyAttackRangeClusterWidths(rangeFields)}
+                gap="compact"
+              />
+            ),
           },
         ],
       },
