@@ -349,9 +349,22 @@ reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (
 
 ### Remaining legacy identities (§13 holdouts)
 
+**`communication.telepathy` is the only production slot still on `LegacySlotConfig`** (no
+`composition` field). It renders `JoinedPairFieldForm` with local mirror state and
+`CLEARED_RANGE = -1` in `monster-creature-details-form-fields.tsx`. Every other §13 identity
+has migrated to an explicit composition.
+
+**LegacySlotConfig removal milestone (Phase 5 closeout):** delete `LegacySlotConfig` only after
+telepathy leaves legacy. Preferred exit is **Phase 6 slice T** — schema `joinedPair` migration per
+[form composition architecture §14.5](../../../.cursor/plans/form_composition_architecture_cf52669d.plan.md).
+If slice T defers, record an explicit follow-up ticket or milestone with the same end state:
+telepathy on `joinedPair` (or equivalent declarative path), ratchet/baseline updated, then
+**delete `LegacySlotConfig`**. Phase 5 may close with telepathy deferred only when that milestone
+is recorded here; do not delete the legacy type while telepathy remains.
+
 | Identity                  | Location                                   | Blocker                                |
 | ------------------------- | ------------------------------------------ | -------------------------------------- |
-| `communication.telepathy` | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement |
+| `communication.telepathy` | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` (Phase 6 T) |
 
 Effect, control, group, and content classifications for migrated identities live in
 [forms.md — Slot compositions](../../../packages/ui/docs/forms.md#slot-compositions-kindslot).

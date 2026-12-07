@@ -202,7 +202,10 @@ entry modules (`*.slot.tsx`).
 
 Hand-placed `FormField` outside the slot graph remains the documented non-slot layer for bespoke
 `useForm` screens. Slot inventory and legacy holdouts:
-[form-slot-register.md](../../../apps/dashboard/docs/form-slot-register.md).
+[form-slot-register.md](../../../apps/dashboard/docs/form-slot-register.md). As of Phase 5
+closeout, **`communication.telepathy` is the sole `LegacySlotConfig` holdout**; removing the
+legacy type is gated on Phase 6 slice T (`joinedPair`) or a documented follow-up with the same
+exit criteria (see the register’s LegacySlotConfig section).
 
 ## Field anatomy & the a11y contract
 

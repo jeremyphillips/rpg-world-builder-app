@@ -28,16 +28,14 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
   const proficientName = `${input.prefix}.proficient`
   const referenceSlotName = input.referenceSlotName ?? `${input.prefix}.reference`
   const showProficiency = input.showProficiency ?? true
-  const abilityLabel = input.abilityLabel ?? 'Ability'
-  const abilityRequired = input.abilityRequired ?? true
 
   const referenceSlot: FormItem = {
     kind: 'slot',
     composition: 'control',
     name: referenceSlotName,
     boundNames: [referenceName],
-    heading: { label: abilityLabel },
-    required: abilityRequired,
+    heading: { label: input.abilityLabel ?? 'Ability' },
+    required: input.abilityRequired ?? true,
     width: 'full',
     render: ({ namePrefix }) =>
       input.renderReference ? (
