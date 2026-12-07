@@ -24,9 +24,6 @@ function assertInviteShareable(invite: CampaignInvite): void {
 }
 
 function assertInviteRevocable(invite: CampaignInvite): void {
-  if (invite.status === 'completed') {
-    throw new HttpError(409, 'conflict', 'Completed invitations cannot be revoked.')
-  }
   if (invite.status === 'expired') {
     throw new HttpError(409, 'conflict', 'Expired invitations cannot be revoked.')
   }

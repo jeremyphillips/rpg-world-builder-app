@@ -5,6 +5,7 @@ import type {
   CampaignCharacterAssignmentConflictResult,
   CampaignCharacterAssignmentIdempotentResult,
   CampaignCharacterAssignmentIntegrityResult,
+  CampaignCharacterAssignmentTransactionsUnavailableResult,
   CompleteCampaignCharacterAssignmentResult,
 } from './assignment-operation-outcomes'
 
@@ -62,6 +63,15 @@ export function assignmentConflictOutcome(
 ): CampaignCharacterAssignmentConflictResult {
   return {
     outcome: 'conflict',
+    campaignId,
+  }
+}
+
+export function assignmentTransactionsUnavailableOutcome(
+  campaignId: string,
+): CampaignCharacterAssignmentTransactionsUnavailableResult {
+  return {
+    outcome: 'transactions_unavailable',
     campaignId,
   }
 }

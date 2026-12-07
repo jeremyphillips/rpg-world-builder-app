@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import * as mongoTransaction from '../../lib/mongo-transaction'
 import { CampaignInviteModel } from './campaign-invite.model'
 import { CampaignMembershipModel } from '../campaign'
 import { makeTestCampaign } from '../../test/fixtures/campaigns'
@@ -435,14 +436,83 @@ describe('campaign invite service', () => {
     ).rejects.toMatchObject({ status: 409 })
   })
 
-  it('rejects revoke for completed invites', async () => {
+  it('rejects accept when transactions are unavailable', async () => {
+    vi.spyOn(mongoTransaction, 'areMongoTransactionsEnabled').mockReturnValue(false)
+
     const { id: campaignId, owner } = await makeTestCampaign()
-    const player = await makeTestUser({ email: 'player@example.com' })
+    const player = await makeTestUser({ email: 'tx-disabled-accept@example.com' })
     const rawToken = generateInviteToken()
+
+    await createInviteRecord({
+      campaignId,
+      email: player.email,
+      normalizedEmail: player.email,
+      tokenHash: hashInviteToken(rawToken),
+      expiresAt: computeInviteExpiresAt(),
+      invitedByUserId: owner.id,
+    })
+
+    await expect(
+      acceptCampaignInvite({
+        rawToken,
+        userId: player.id,
+        userEmail: player.email,
+      }),
+    ).rejects.toMatchObject({ status: 503, code: 'transactions_unavailable' })
+
+    const invite = await CampaignInviteModel.findOne({ campaignId, normalizedEmail: player.email })
+    expect(invite?.status).toBe('pending')
+
+    const membershipCount = await CampaignMembershipModel.countDocuments({
+      campaignId,
+      userId: player.id,
+    })
+    expect(membershipCount).toBe(0)
+  })
+
+  it('accepts idempotently when the invite is already accepted by the same user', async () => {
+    const { id: campaignId, owner } = await makeTestCampaign()
+    const player = await makeTestUser({ email: 'idempotent-accept@example.com' })
+    const rawToken = generateInviteToken()
+
     const invite = await createInviteRecord({
       campaignId,
-      email: 'player@example.com',
-      normalizedEmail: 'player@example.com',
+      email: player.email,
+      normalizedEmail: player.email,
+      tokenHash: hashInviteToken(rawToken),
+      expiresAt: computeInviteExpiresAt(),
+      invitedByUserId: owner.id,
+    })
+
+    const first = await acceptCampaignInvite({
+      rawToken,
+      userId: player.id,
+      userEmail: player.email,
+    })
+
+    const updatedAtAfterFirst = (await CampaignInviteModel.findById(invite.id).lean())?.updatedAt
+
+    const second = await acceptCampaignInvite({
+      rawToken,
+      userId: player.id,
+      userEmail: player.email,
+    })
+
+    expect(second).toEqual(first)
+
+    const refreshed = await CampaignInviteModel.findById(invite.id).lean()
+    expect(refreshed?.updatedAt?.getTime()).toBe(updatedAtAfterFirst?.getTime())
+  })
+
+  it('does not expire accepted invites lazily on resolve', async () => {
+    const { id: campaignId, owner } = await makeTestCampaign()
+    const player = await makeTestUser({ email: 'accepted-no-expire@example.com' })
+    const rawToken = generateInviteToken()
+
+    const invite = await createInviteRecord({
+      campaignId,
+      email: player.email,
+      normalizedEmail: player.email,
       tokenHash: hashInviteToken(rawToken),
       expiresAt: computeInviteExpiresAt(),
       invitedByUserId: owner.id,
@@ -455,17 +525,10 @@ describe('campaign invite service', () => {
     })
 
     await CampaignInviteModel.findByIdAndUpdate(invite.id, {
-      status: 'completed',
-      completedCharacterId: 'char-1',
-      completedAt: new Date(),
+      expiresAt: new Date(Date.now() - 60_000),
     })
 
-    await expect(
-      revokeCampaignInvite({
-        campaignId,
-        inviteId: invite.id,
-        revokedByUserId: owner.id,
-      }),
-    ).rejects.toMatchObject({ status: 409 })
+    const resolution = await resolveCampaignInviteByToken(rawToken)
+    expect(resolution.status).toBe('accepted')
   })
 })

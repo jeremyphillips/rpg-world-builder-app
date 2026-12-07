@@ -30,24 +30,21 @@ describe('campaignInviteSchema', () => {
   it('parses a minimal pending invite', () => {
     const parsed = campaignInviteSchema.parse(baseInvite)
     expect(parsed.status).toBe('pending')
-    expect(parsed.completedCharacterId).toBeUndefined()
   })
 
-  it('parses accepted and completed lifecycle fields', () => {
+  it('parses accepted lifecycle fields', () => {
     const parsed = campaignInviteSchema.parse({
       ...baseInvite,
-      status: 'completed',
+      status: 'accepted',
       deliveryStatus: 'sent',
       acceptedByUserId: 'user_player',
       acceptedAt: '2026-01-02T00:00:00.000Z',
-      completedAt: '2026-01-03T00:00:00.000Z',
-      completedCharacterId: 'char_1',
       sentAt: '2026-01-01T00:05:00.000Z',
       deliveryAttempts: 1,
       lastDeliveryAttemptAt: '2026-01-01T00:05:00.000Z',
     })
 
-    expect(parsed.completedCharacterId).toBe('char_1')
+    expect(parsed.acceptedByUserId).toBe('user_player')
     expect(parsed.deliveryAttempts).toBe(1)
   })
 

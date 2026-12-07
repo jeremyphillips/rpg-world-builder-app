@@ -6,7 +6,6 @@ import type {
 
 import { completeCampaignCharacterAssignment } from './participation/character-assignment/complete-campaign-character-assignment.lib'
 import { resolveCampaignOnboardingCompletionContext } from './resolve-campaign-onboarding-completion-context.lib'
-import { resolveLinkedAcceptedInviteForOnboardingComplete } from './resolve-linked-onboarding-invite.lib'
 
 export async function completeCampaignOnboardingWithCharacter(input: {
   campaignId: string
@@ -30,11 +29,6 @@ export async function completeCampaignOnboardingWithCharacter(input: {
   }
 
   const { context } = contextResult
-  const linkedInvite = await resolveLinkedAcceptedInviteForOnboardingComplete({
-    campaignId: input.campaignId,
-    userId: input.userId,
-    userEmail: input.userEmail,
-  })
 
   return completeCampaignCharacterAssignment({
     userId: input.userId,
@@ -44,7 +38,6 @@ export async function completeCampaignOnboardingWithCharacter(input: {
       input.characterSource.kind === 'new'
         ? { kind: 'new', characterInput: input.characterSource.character }
         : { kind: 'existing', characterId: input.characterSource.characterId },
-    invitePolicy: { linkedInviteId: linkedInvite?.id, completedByUserId: input.userId },
   })
 }
 

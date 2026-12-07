@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   assignmentConflictOutcome,
+  assignmentTransactionsUnavailableOutcome,
   resolveAssignmentWriteControlPreImage,
   resolveReadyAssignmentCompletionOutcome,
 } from './resolve-assignment-completion-outcome.lib'
@@ -91,6 +92,15 @@ describe('assignmentConflictOutcome', () => {
   it('builds a conflict payload', () => {
     expect(assignmentConflictOutcome('camp_1')).toEqual({
       outcome: 'conflict',
+      campaignId: 'camp_1',
+    })
+  })
+})
+
+describe('assignmentTransactionsUnavailableOutcome', () => {
+  it('builds a transactions_unavailable payload', () => {
+    expect(assignmentTransactionsUnavailableOutcome('camp_1')).toEqual({
+      outcome: 'transactions_unavailable',
       campaignId: 'camp_1',
     })
   })

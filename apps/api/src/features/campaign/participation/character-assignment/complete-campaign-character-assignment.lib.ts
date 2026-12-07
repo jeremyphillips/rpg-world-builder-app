@@ -1,9 +1,11 @@
-import type {
-  CompleteCampaignCharacterAssignmentResult,
-  CreateCharacterInput,
+import {
+  assignmentTransactionsUnavailableOutcome,
+  type CompleteCampaignCharacterAssignmentResult,
+  type CreateCharacterInput,
 } from '@rpg/contracts'
 
 import { HttpError } from '../../../../lib/http-error'
+import { areMongoTransactionsEnabled } from '../../../../lib/mongo-transaction'
 import { loadCampaignMemberRelationshipForMembership } from '../../membership/load-campaign-member-relationship.lib'
 import {
   assertExistingCharacterEligible,
@@ -11,7 +13,6 @@ import {
   resolveExistingCharacterCandidate,
   resolveNewCharacterCandidate,
 } from './resolve-campaign-character-candidates.lib'
-import type { CampaignCharacterCompletionInvitePolicy } from './execute-campaign-character-completion.lib'
 import {
   executeExistingCharacterCompletion,
   executeNewCharacterCompletion,
@@ -32,13 +33,11 @@ export async function completeCampaignCharacterAssignment({
   campaignId,
   membershipId,
   characterSource,
-  invitePolicy,
 }: {
   userId: string
   campaignId: string
   membershipId: string
   characterSource: CampaignCharacterAssignmentCharacterSource
-  invitePolicy: CampaignCharacterCompletionInvitePolicy
 }): Promise<CompleteCampaignCharacterAssignmentResult> {
   const loaded = await loadCampaignMemberRelationshipForMembership({ campaignId, membershipId })
   if (!loaded) {
@@ -89,6 +88,10 @@ export async function completeCampaignCharacterAssignment({
     return preWriteOutcome
   }
 
+  if (!areMongoTransactionsEnabled()) {
+    return assignmentTransactionsUnavailableOutcome(campaignId)
+  }
+
   const expectedControlledCharacterId = controlPreImageForLoadedRelationship({
     loaded,
     characterId:
@@ -105,7 +108,6 @@ export async function completeCampaignCharacterAssignment({
         userId,
         parsedInput: candidate.parsedInput,
         expectedControlledCharacterId,
-        invitePolicy,
       })
 
       return {
@@ -120,7 +122,6 @@ export async function completeCampaignCharacterAssignment({
       membershipId,
       characterId: candidate.character.id,
       expectedControlledCharacterId,
-      invitePolicy,
     })
 
     return {

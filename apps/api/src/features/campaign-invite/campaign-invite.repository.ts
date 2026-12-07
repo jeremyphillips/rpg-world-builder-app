@@ -184,37 +184,16 @@ export async function markInviteAccepted(
   inviteId: string,
   acceptedByUserId: string,
   acceptedAt: Date,
+  options?: WithMongoSession,
 ): Promise<CampaignInvite | null> {
   if (!isValidObjectId(inviteId)) return null
-  const doc = await CampaignInviteModel.findByIdAndUpdate(
-    inviteId,
+  const doc = await CampaignInviteModel.findOneAndUpdate(
+    { _id: inviteId, status: 'pending' },
     {
       $set: {
         status: 'accepted',
         acceptedByUserId,
         acceptedAt,
-      },
-    },
-    { returnDocument: 'after' },
-  ).lean<CampaignInviteRecord | null>()
-  if (!doc) return null
-  return toCampaignInvite(doc)
-}
-
-export async function markInviteCompleted(
-  inviteId: string,
-  completedCharacterId: string,
-  completedAt: Date,
-  options?: WithMongoSession,
-): Promise<CampaignInvite | null> {
-  if (!isValidObjectId(inviteId)) return null
-  const doc = await CampaignInviteModel.findOneAndUpdate(
-    { _id: inviteId, status: 'accepted' },
-    {
-      $set: {
-        status: 'completed',
-        completedCharacterId,
-        completedAt,
       },
     },
     { returnDocument: 'after', session: options?.session },
@@ -226,7 +205,7 @@ export async function markInviteCompleted(
 export async function markInviteExpired(inviteId: string): Promise<CampaignInvite | null> {
   if (!isValidObjectId(inviteId)) return null
   const doc = await CampaignInviteModel.findOneAndUpdate(
-    { _id: inviteId, status: { $in: ['pending', 'accepted'] } },
+    { _id: inviteId, status: 'pending' },
     { $set: { status: 'expired' } },
     { returnDocument: 'after' },
   ).lean<CampaignInviteRecord | null>()

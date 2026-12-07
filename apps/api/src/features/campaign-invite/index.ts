@@ -11,7 +11,6 @@ export {
   findAcceptedInviteByCampaignAndEmail,
   findAcceptedInvitesByCampaignAndAcceptedUserId,
   findInviteById,
-  markInviteCompleted,
   revokeAcceptedInvitesForMemberRemoval,
 } from './campaign-invite.repository'
 export {

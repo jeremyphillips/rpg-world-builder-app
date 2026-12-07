@@ -1,6 +1,5 @@
 import { INVITE_REVIEW_COPY } from './campaign-invite-review-copy'
 import {
-  InviteCompletedState,
   InviteEmailMismatchState,
   InviteExpiredState,
   InviteHomeAction,
@@ -73,16 +72,6 @@ export function CampaignInviteReviewContent({
 
   if (viewState.kind === 'terminal') {
     return renderInviteTerminalState(viewState.reason, navigation)
-  }
-
-  if (viewState.kind === 'completed') {
-    return (
-      <InviteCompletedState
-        campaignId={viewState.campaignId}
-        canOpenCampaign={viewState.canOpenCampaign}
-        returnTo={returnTo}
-      />
-    )
   }
 
   if (viewState.kind === 'email_mismatch') {

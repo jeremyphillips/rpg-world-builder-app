@@ -149,7 +149,7 @@ describe('campaign invite repository', () => {
     ).toMatchObject({ id: second.id, status: 'pending' })
   })
 
-  it('transitions accepted invites to expired', async () => {
+  it('does not expire accepted invites via markInviteExpired', async () => {
     const { id: campaignId, owner } = await makeTestCampaign()
     const invite = await createInviteRecord({
       campaignId,
@@ -164,6 +164,25 @@ describe('campaign invite repository', () => {
     expect(accepted?.status).toBe('accepted')
 
     const expired = await markInviteExpired(invite.id)
-    expect(expired?.status).toBe('expired')
+    expect(expired).toBeNull()
+
+    const unchanged = await CampaignInviteModel.findById(invite.id).lean()
+    expect(unchanged?.status).toBe('accepted')
+  })
+
+  it('accepts invites only from pending status', async () => {
+    const { id: campaignId, owner } = await makeTestCampaign()
+    const invite = await createInviteRecord({
+      campaignId,
+      email: 'player@example.com',
+      normalizedEmail: 'player@example.com',
+      tokenHash: hashInviteToken(generateInviteToken()),
+      expiresAt: inviteExpiryDate(),
+      invitedByUserId: owner.id,
+    })
+
+    await markInviteAccepted(invite.id, owner.id, new Date())
+    const secondAccept = await markInviteAccepted(invite.id, owner.id, new Date())
+    expect(secondAccept).toBeNull()
   })
 })

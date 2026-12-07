@@ -20,8 +20,6 @@ const campaignInviteSchema = new Schema(
     invitedByUserId: { type: String, required: true },
     acceptedByUserId: { type: String, default: null },
     acceptedAt: { type: Date, default: null },
-    completedAt: { type: Date, default: null },
-    completedCharacterId: { type: String, default: null },
     sentAt: { type: Date, default: null },
     deliveryErrorCode: { type: String, default: null },
     deliveryAttempts: { type: Number, default: 0 },

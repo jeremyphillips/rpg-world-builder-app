@@ -22,8 +22,6 @@ export function toCampaignInvite(doc: CampaignInviteRecord): CampaignInvite {
     invitedByUserId: doc.invitedByUserId,
     ...(doc.acceptedByUserId ? { acceptedByUserId: doc.acceptedByUserId } : {}),
     ...(doc.acceptedAt ? { acceptedAt: doc.acceptedAt.toISOString() } : {}),
-    ...(doc.completedAt ? { completedAt: doc.completedAt.toISOString() } : {}),
-    ...(doc.completedCharacterId ? { completedCharacterId: doc.completedCharacterId } : {}),
     ...(doc.sentAt ? { sentAt: doc.sentAt.toISOString() } : {}),
     ...(doc.deliveryErrorCode ? { deliveryErrorCode: doc.deliveryErrorCode } : {}),
     deliveryAttempts: doc.deliveryAttempts ?? 0,

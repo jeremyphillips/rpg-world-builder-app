@@ -19,10 +19,6 @@ export const campaignInviteUnavailableMessages = {
     'validation.campaignInvite.unavailable.notAccepted',
     () => 'This invitation is not ready for character setup yet.',
   ),
-  already_completed: defineMessage(
-    'validation.campaignInvite.unavailable.alreadyCompleted',
-    () => 'This invitation has already been completed.',
-  ),
 } as const
 
 export function formatCampaignInviteUnavailableMessage(
@@ -33,7 +29,6 @@ export function formatCampaignInviteUnavailableMessage(
     revoked: campaignInviteUnavailableMessages.revoked,
     not_owned: campaignInviteUnavailableMessages.not_owned,
     not_accepted: campaignInviteUnavailableMessages.not_accepted,
-    already_completed: campaignInviteUnavailableMessages.already_completed,
   } satisfies Record<CampaignInviteUnavailableReason, () => string>
 
   return formatFieldMessage(messageByReason[reason]())

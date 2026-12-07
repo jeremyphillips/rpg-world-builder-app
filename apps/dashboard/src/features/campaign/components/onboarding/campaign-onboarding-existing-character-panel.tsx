@@ -37,8 +37,6 @@ function resolveExistingCharacterSubmitError(
         return 'This invitation belongs to another account.'
       case 'not_accepted':
         return 'This invitation is not ready for character setup yet.'
-      case 'already_completed':
-        return 'This invitation has already been completed.'
     }
   }
 

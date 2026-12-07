@@ -198,35 +198,6 @@ describe('CampaignInvitePage', () => {
     expect(acceptCampaignInviteByToken).not.toHaveBeenCalled()
   })
 
-  it('links completed invites to the campaign detail page', async () => {
-    useSession.mockReturnValue({
-      isPending: false,
-      data: {
-        user: { id: 'u1', email: 'player@example.com', displayName: 'Player', role: 'user' },
-        activeCampaign: null,
-      },
-    })
-    useCampaignInviteResolution.mockReturnValue({
-      isPending: false,
-      isError: false,
-      data: {
-        campaignId: 'camp_1',
-        campaignName: 'The Shattered Vale',
-        inviterDisplayName: 'Avery',
-        invitedEmail: 'player@example.com',
-        status: 'completed',
-        expiresAt: '2026-01-01T00:00:00.000Z',
-      },
-    })
-
-    renderInvitePage()
-
-    expect(await screen.findByRole('link', { name: /open campaign/i })).toHaveAttribute(
-      'href',
-      '/app/campaigns/camp_1',
-    )
-  })
-
   it('shows continue setup for accepted invites', async () => {
     useSession.mockReturnValue({
       isPending: false,
