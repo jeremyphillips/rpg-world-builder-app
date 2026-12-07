@@ -3,17 +3,12 @@ import type {
   ControlSlotConfig,
   EffectSlotConfig,
   GroupSlotConfig,
-  LegacySlotConfig,
   SlotComposition,
   SlotConfig,
 } from './form-item.types'
 
-export function isLegacySlotConfig(config: SlotConfig): config is LegacySlotConfig {
-  return config.composition === undefined
-}
-
-export function slotComposition(config: SlotConfig): SlotComposition | 'legacy' {
-  return config.composition ?? 'legacy'
+export function slotComposition(config: SlotConfig): SlotComposition {
+  return config.composition
 }
 
 export function isControlSlotConfig(config: SlotConfig): config is ControlSlotConfig {
@@ -33,11 +28,12 @@ export function isEffectSlotConfig(config: SlotConfig): config is EffectSlotConf
 }
 
 export function slotRegistryLabel(config: SlotConfig): string {
-  if (config.composition === 'content' || config.composition === 'effect') {
-    return config.name
+  switch (config.composition) {
+    case 'content':
+    case 'effect':
+      return config.name
+    case 'control':
+    case 'group':
+      return config.heading?.label ?? config.name
   }
-  if (config.composition === 'control' || config.composition === 'group') {
-    return config.heading?.label ?? config.name
-  }
-  return config.heading?.label ?? config.name
 }

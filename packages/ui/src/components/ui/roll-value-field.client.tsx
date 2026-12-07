@@ -68,7 +68,9 @@ export interface RollValueFieldProps {
   /** Open optional-disclosure control a11y overrides. */
   controlDescribedBy?: string
   controlInvalid?: boolean
-  leafPresence?: FormFieldLeafPresenceParticipation
+  leafPresence?: Omit<FormFieldLeafPresenceParticipation, 'control'> & {
+    control?: FormFieldLeafPresenceParticipation['control']
+  }
 }
 
 /** Contract-shaped roll editor: optional dice core and optional signed flat modifier. */

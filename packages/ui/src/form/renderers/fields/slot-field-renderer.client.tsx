@@ -4,31 +4,18 @@ import * as React from 'react'
 
 import {
   FormSectionContext,
-  useFormSectionContext,
   type FormSectionContextValue,
 } from '../../context/form-section.context'
-import { useFieldRowParticipation } from '../../../components/ui/field-row-anatomy.context'
-import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.client'
-import {
-  hasActiveFieldChrome,
-  resolveFieldChromeProps,
-} from '../../../components/ui/field-chrome.variants'
-import { resolveFormDensity } from '../../form-density'
-import type { SlotConfig, SlotRenderContext } from '../../field-config'
+import type { SlotConfig } from '../../field-config'
 import {
   isContentSlotConfig,
   isControlSlotConfig,
   isEffectSlotConfig,
   isGroupSlotConfig,
-  isLegacySlotConfig,
 } from '../../field-config/slot-config.lib'
-import {
-  useVisibilityValues,
-  FieldSeparatorWrapper,
-} from '../../containers/form-conditional.client'
+import { useVisibilityValues } from '../../containers/form-conditional.client'
 import { buildSlotSectionChildContext } from '../../containers/form-section-child-context.lib'
 import { SlotIssueContext } from '../../context/slot-issue.context'
-import { buildSlotFieldBody, wrapSlotFieldBody } from './slot-field-renderer.lib'
 import { ControlSlotFieldRenderer } from './control-slot-field-renderer.client'
 import { GroupSlotFieldRenderer } from './group-slot-field-renderer.client'
 import {
@@ -42,50 +29,6 @@ export interface SlotFieldRendererProps {
   namePrefix?: string
   path?: string
   depth: number
-}
-
-function renderLegacySlotField({
-  config,
-  namePrefix,
-  path,
-  idPrefix,
-}: {
-  config: SlotConfig
-  namePrefix?: string
-  path: string
-  idPrefix: string
-}) {
-  const sectionContext = useFormSectionContext()
-  const inAnatomyRow = useFieldRowParticipation()
-  const { rhythm, size } = resolveFormDensity(sectionContext.density)
-  const { chrome: resolvedChrome } = resolveFieldChromeProps(config, sectionContext)
-  const slotCtx: SlotRenderContext = { idPrefix, namePrefix, path }
-  const content = (config as import('../../field-config').LegacySlotConfig).render(slotCtx)
-
-  if (inAnatomyRow) {
-    if (content == null) return null
-    const body = hasActiveFieldChrome(resolvedChrome) ? (
-      <FormFieldChromeShell chrome={resolvedChrome} size={size}>
-        {content}
-      </FormFieldChromeShell>
-    ) : (
-      content
-    )
-    return (
-      <FieldSeparatorWrapper separator={config.separator}>
-        <div className="contents">{body}</div>
-      </FieldSeparatorWrapper>
-    )
-  }
-
-  const body = buildSlotFieldBody(config, content, rhythm, size)
-  if (body == null) return null
-
-  return (
-    <FieldSeparatorWrapper separator={config.separator}>
-      {wrapSlotFieldBody(body, config, size, resolvedChrome)}
-    </FieldSeparatorWrapper>
-  )
 }
 
 /** Renders custom form UI supplied by the field config inside `FormProvider`. */
@@ -141,10 +84,6 @@ export function SlotFieldRenderer({
         path={slotPath}
       />
     )
-  }
-
-  if (isLegacySlotConfig(config)) {
-    return renderLegacySlotField({ config, namePrefix, path: slotPath, idPrefix })
   }
 
   return null

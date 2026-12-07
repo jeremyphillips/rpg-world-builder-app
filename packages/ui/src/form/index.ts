@@ -283,7 +283,7 @@ export {
   type SlotConfig,
   type SlotComposition,
   type SlotRenderContext,
-  type LegacySlotConfig,
+  type SlotInlineRenderConfig,
   type ControlSlotConfig,
   type GroupSlotConfig,
   type ContentSlotConfig,

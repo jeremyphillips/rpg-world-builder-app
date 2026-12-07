@@ -459,12 +459,12 @@ export interface ArrayItemConfig {
     removeAt: (path: string, index: number) => void
     setValue: (path: string, value: unknown) => void
   }) => void
-  removeSlot?: Pick<LegacySlotConfig, 'name' | 'render' | 'visibility'>
+  removeSlot?: SlotInlineRenderConfig
   /**
    * Extra utility rendered immediately before the default remove button.
    * Remove stays last. Does not replace it.
    */
-  beforeRemove?: Pick<LegacySlotConfig, 'name' | 'render'>
+  beforeRemove?: SlotInlineRenderConfig
   /**
    * Replace default ArrayItem card chrome with a custom shell (e.g. entity
    * EntityCardDisclosureRenderer). Form behavior stays array-owned; presentation does not.
@@ -604,18 +604,8 @@ type SlotConfigCommon = {
   chrome?: FieldChrome
 }
 
-/**
- * Unmigrated slots keep today's `render` + optional {@link CompositeGroup} heading
- * wiring. Not a {@link SlotComposition} value — omit `composition` entirely.
- *
- * @deprecated Migrated slots use a required `composition` discriminator.
- */
-export type LegacySlotConfig = SlotConfigCommon & {
-  composition?: never
-  /** Leaf-tier heading for the legacy slot composite surface. */
-  heading?: FormHeading
-  /** Legacy top-level hint when `heading.hint` is absent. */
-  hint?: FormHeading['hint']
+/** Inline array hooks — custom render only; not a top-level {@link SlotConfig}. */
+export type SlotInlineRenderConfig = Pick<SlotConfigCommon, 'name' | 'visibility'> & {
   render: (ctx: SlotRenderContext) => ReactNode
 }
 
@@ -649,16 +639,8 @@ export type EffectSlotConfig = SlotConfigCommon & {
   render: (ctx: SlotRenderContext) => ReactNode | null
 }
 
-/**
- * Custom field region rendered inside `FormProvider`. New slots declare
- * {@link SlotComposition}; unmigrated identities stay {@link LegacySlotConfig}.
- */
-export type SlotConfig =
-  | LegacySlotConfig
-  | ControlSlotConfig
-  | GroupSlotConfig
-  | ContentSlotConfig
-  | EffectSlotConfig
+/** Custom field region rendered inside `FormProvider` with a required composition discriminator. */
+export type SlotConfig = ControlSlotConfig | GroupSlotConfig | ContentSlotConfig | EffectSlotConfig
 
 /**
  * Any item allowed at the top level of a form's `fields` array (or a tab panel).

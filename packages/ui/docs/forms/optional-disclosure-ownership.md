@@ -19,7 +19,8 @@ fill the same region contracts as standard fields. Do not wrap a second `FormFie
 
 **Runtime order:** composition → binder → presence (requests writes) → control adapter.
 
-Pilot enforcement (assert-only): [`optional-disclosure-pilot-architecture.guard.test.ts`](../../src/form/renderers/presence/optional-disclosure-pilot-architecture.guard.test.ts).
+Architecture enforcement (assert-only, pilot + §14.6 closeout):
+[`optional-disclosure-pilot-architecture.guard.test.ts`](../../src/form/renderers/presence/optional-disclosure-pilot-architecture.guard.test.ts).
 
 ## Binding × presence lifecycle
 
@@ -49,13 +50,11 @@ for types, dev asserts, and dispatch allowlisting:
 - **Proof:** new compatible control = extend the family adapter + add the kind/variant to
   the declaration; presence implementation files stay unchanged.
 
-Canonical-path kinds (`text`, `textarea`, `richtext`, `number`+`stepper`, `joinedPair`,
-`select`, `combobox`, `textSuggestions`) **must not** use combination renderers — they run
-through shared presence-on-`FormField` / `JoinedPairFieldForm` participation and family-binder
-`FieldPresenceWritePort` (guarded in
-`optional-disclosure-pilot-architecture.guard.test.ts`). Other compatible kinds (for example
-`rollValue`) remain on their legacy combination entrypoints until their migration slices
-complete (plan §14.6).
+All compatible leaf kinds (`text`, `textarea`, `richtext`, `number`+`stepper`, `joinedPair`,
+`select`, `combobox`, `textSuggestions`, `rollValue`) **must not** use combination renderers —
+they run through shared presence-on-`FormField` / `JoinedPairFieldForm` participation and
+family-binder `FieldPresenceWritePort` (guarded in
+`optional-disclosure-pilot-architecture.guard.test.ts`).
 
 ## Absence vocabulary (do not collapse)
 

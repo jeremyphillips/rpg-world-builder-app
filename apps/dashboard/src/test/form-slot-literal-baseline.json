@@ -58,7 +58,6 @@
   "features/content/monsters/components/form/slots/spells/component-requirements.slot.tsx::_omittedSpellComponent_material": 1,
   "features/content/monsters/components/form/slots/spells/component-requirements.slot.tsx::_omittedSpellComponent_somatic": 1,
   "features/content/monsters/components/form/slots/spells/component-requirements.slot.tsx::_omittedSpellComponent_verbal": 1,
-  "features/content/monsters/lib/creature-details/monster-creature-details-form-fields.tsx::communication.telepathy": 1,
   "features/content/monsters/lib/creature-details/monster-creature-details-form-fields.tsx::proficiencies.languages": 1,
   "features/content/monsters/lib/creature-details/monster-creature-details-form-fields.tsx::proficiencies.skills": 1,
   "features/content/monsters/lib/creature-details/monster-creature-details-form-fields.tsx::senses": 1,

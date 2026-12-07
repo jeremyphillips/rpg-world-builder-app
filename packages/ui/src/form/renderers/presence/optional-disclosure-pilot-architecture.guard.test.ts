@@ -1,19 +1,41 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const renderersRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 
-const pilotComboModules = [
+/** Plan §14.6 — every combination entrypoint and parallel chrome owner must stay deleted. */
+const section146DeletedModules = [
+  'fields/optional-disclosure/optional-disclosure-text-field-renderer.client.tsx',
   'fields/optional-disclosure/optional-disclosure-number-stepper-field-renderer.client.tsx',
   'fields/optional-disclosure/optional-disclosure-textarea-field-renderer.client.tsx',
   'fields/optional-disclosure/optional-disclosure-richtext-field-renderer.client.tsx',
   'fields/joined-pair/optional-disclosure-joined-pair-field-renderer.client.tsx',
+  'fields/optional-disclosure/optional-disclosure-select-field-renderer.client.tsx',
+  'fields/optional-disclosure/optional-disclosure-text-suggestions-field-renderer.client.tsx',
   'fields/optional-disclosure/optional-disclosure-combobox-field-renderer.client.tsx',
   'fields/optional-disclosure/optional-disclosure-field-renderer.client.tsx',
   'fields/optional-disclosure/optional-disclosure-roll-value-field-renderer.client.tsx',
+  'optional-disclosure/optional-disclosure-control-surface.client.tsx',
 ]
+
+const comboFieldRendererFilename = /optional-disclosure-.*-field-renderer\.client\.tsx$/
+const comboFieldRendererExport = /export function OptionalDisclosure\w*FieldRenderer/
+
+function collectRendererSources(dir: string, acc: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) {
+      collectRendererSources(full, acc)
+      continue
+    }
+    if (entry.endsWith('.ts') || entry.endsWith('.tsx')) {
+      acc.push(full)
+    }
+  }
+  return acc
+}
 
 const dispatchSources = [
   'field-renderer.client.tsx',
@@ -31,6 +53,8 @@ const forbiddenPilotDispatchPatterns = [
   /OptionalDisclosureSelectFieldRenderer/,
   /OptionalDisclosureComboboxFieldRenderer/,
   /OptionalDisclosureTextSuggestionsFieldRenderer/,
+  /OptionalDisclosureRollValueFieldRenderer/,
+  /OptionalDisclosureControlSurface/,
   /JoinedPairOptionalDisclosureField/,
   /TextFieldPresenceBinder/,
   /NumberStepperFieldPresenceBinder/,
@@ -45,6 +69,8 @@ const forbiddenPilotDispatchPatterns = [
   /config\.control === ['"]stepper['"][\s\S]*config\.optionalDisclosure/,
   /config\.optionalDisclosure[\s\S]*OptionalDisclosureSelect/,
   /config\.optionalDisclosure[\s\S]*OptionalDisclosureTextSuggestions/,
+  /renderConfig\.type === ['"]rollValue['"][\s\S]*optionalDisclosure[\s\S]*OptionalDisclosure/,
+  /config\.optionalDisclosure[\s\S]*OptionalDisclosureRollValue/,
 ]
 
 const adapterPilotBranchPatterns = [
@@ -52,7 +78,7 @@ const adapterPilotBranchPatterns = [
   /optionalDisclosure[\s\S]*PresenceBinder/,
 ]
 
-/** Assert-only ownership lanes (FC-P6-06 pilot); prose lives in docs/forms/optional-disclosure-ownership.md */
+/** Assert-only ownership lanes (FC-P6-06 pilot + final); prose in optional-disclosure-ownership.md */
 export const OPTIONAL_DISCLOSURE_OWNERS = [
   'field-composition',
   'family-binder',
@@ -60,24 +86,29 @@ export const OPTIONAL_DISCLOSURE_OWNERS = [
   'control-adapter',
 ] as const
 
-describe('optional disclosure pilot architecture guards (FC-P6-06)', () => {
-  it('deletes pilot combination renderer modules', () => {
-    for (const rel of pilotComboModules) {
-      expect(existsSync(join(renderersRoot, rel)), `combo module must be deleted: ${rel}`).toBe(
+describe('optional disclosure architecture guards (FC-P6-06)', () => {
+  it('deletes every §14.6 combination module and OptionalDisclosureControlSurface', () => {
+    for (const rel of section146DeletedModules) {
+      expect(existsSync(join(renderersRoot, rel)), `§14.6 artifact must be deleted: ${rel}`).toBe(
         false,
       )
     }
   })
 
-  it('does not retain a select/combobox/textSuggestions combo entrypoint module', () => {
-    expect(
-      existsSync(
-        join(
-          renderersRoot,
-          'fields/optional-disclosure/optional-disclosure-field-renderer.client.tsx',
-        ),
-      ),
-    ).toBe(false)
+  it('does not retain OptionalDisclosure*FieldRenderer modules under renderers/', () => {
+    const guardSelf = fileURLToPath(import.meta.url)
+    for (const sourcePath of collectRendererSources(renderersRoot)) {
+      if (sourcePath === guardSelf) continue
+      const base = sourcePath.slice(sourcePath.lastIndexOf('/') + 1)
+      if (comboFieldRendererFilename.test(base)) {
+        expect.fail(`combo field-renderer module must be deleted: ${sourcePath}`)
+      }
+      const source = readFileSync(sourcePath, 'utf8')
+      expect(
+        comboFieldRendererExport.test(source),
+        `${sourcePath} must not export OptionalDisclosure*FieldRenderer`,
+      ).toBe(false)
+    }
   })
 
   it('keeps pilot kinds on fieldRenderers + family binders (no type×OD dispatch)', () => {

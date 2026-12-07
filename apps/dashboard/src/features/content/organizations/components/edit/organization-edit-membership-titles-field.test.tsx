@@ -76,17 +76,20 @@ function renderTitlesField(options: { onSubmit?: (values: z.infer<typeof schema>
       fields={[
         {
           kind: 'slot',
+          composition: 'content',
           name: '_organizationMembershipTitlesRegistration',
           render: () => <OrganizationMembershipTitlesRegistration />,
         },
         buildOrganizationMembershipTitlesArrayField(),
         {
           kind: 'slot',
+          composition: 'content',
           name: '_harness',
           render: () => <FormHarness />,
         },
         {
           kind: 'slot',
+          composition: 'content',
           name: '_submit',
           render: () => (
             <button type="submit" form="membership-titles-form">
@@ -129,6 +132,7 @@ describe('Organization membership titles array field', () => {
         fields={[
           {
             kind: 'slot',
+            composition: 'content',
             name: '_organizationMembershipTitlesRegistration',
             render: () => <OrganizationMembershipTitlesRegistration />,
           },

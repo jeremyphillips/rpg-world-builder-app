@@ -188,8 +188,8 @@ inside the cluster; cluster→body uses `--form-heading-gap` for structural grou
 
 ## Slot compositions (`kind: 'slot'`)
 
-Dashboard slots declare `composition` on `SlotConfig` (or remain on `LegacySlotConfig` until
-their slice migrates). The renderer owns field chrome; slots do not import `FormField`,
+Dashboard slots declare `composition` on `SlotConfig` (required — omitting it is a type error).
+The renderer owns field chrome; slots do not import `FormField`,
 `FieldLayout`, `FieldAnatomyRegions`, or `CompositeGroup` — enforced by a madge walk on slot
 entry modules (`*.slot.tsx`).
 
@@ -201,11 +201,8 @@ entry modules (`*.slot.tsx`).
 | `effect`    | `null` (sync/registration in effects)                       | No wrapper — no DOM node, no stack gap                  |
 
 Hand-placed `FormField` outside the slot graph remains the documented non-slot layer for bespoke
-`useForm` screens. Slot inventory and legacy holdouts:
-[form-slot-register.md](../../../apps/dashboard/docs/form-slot-register.md). As of Phase 5
-closeout, **`communication.telepathy` is the sole `LegacySlotConfig` holdout**; removing the
-legacy type is gated on Phase 6 slice T (`joinedPair`) or a documented follow-up with the same
-exit criteria (see the register’s LegacySlotConfig section).
+`useForm` screens. Slot inventory:
+[form-slot-register.md](../../../apps/dashboard/docs/form-slot-register.md).
 
 ## Field anatomy & the a11y contract
 

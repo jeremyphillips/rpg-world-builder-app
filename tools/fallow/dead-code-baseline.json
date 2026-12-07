@@ -3430,7 +3430,6 @@
     "packages/ui/src/form/renderers/fields/editable-grid-field-renderer.client.tsx:resolveEditableGridColumns",
     "packages/ui/src/form/renderers/fields/editable-grid-field-renderer.client.tsx:EditableGridFieldRenderer",
     "packages/ui/src/form/renderers/fields/level-range-field-renderer.client.tsx:resolveLevelRangeNames",
-    "packages/ui/src/form/renderers/fields/optional-disclosure/optional-disclosure-roll-value-field-renderer.client.tsx:isOptionalRollPresent",
     "packages/ui/src/form/renderers/fields/slot-field-renderer.client.tsx:ConditionalSlotFormItemSection",
     "packages/ui/src/form/shells/tabbed-form-error-summary.lib.ts:formatTabLabelList",
     "packages/ui/src/form/shells/tabbed-form-panels.client.tsx:collectTabbedFormResolverItems",

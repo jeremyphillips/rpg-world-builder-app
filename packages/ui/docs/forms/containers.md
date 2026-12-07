@@ -23,7 +23,7 @@ see [forms.md — Vertical rhythm](../forms.md#vertical-rhythm-three-tokens).
 
 Slots with `composition: 'control' | 'group' | 'content' | 'effect'` use the shared renderer
 paths in [forms.md — Slot compositions](../forms.md#slot-compositions-kindslot). Unmigrated
-identities omit `composition` and stay on `LegacySlotConfig` until their slice lands.
+identities must declare `composition` on every `SlotConfig`.
 
 ## Component entry files
 

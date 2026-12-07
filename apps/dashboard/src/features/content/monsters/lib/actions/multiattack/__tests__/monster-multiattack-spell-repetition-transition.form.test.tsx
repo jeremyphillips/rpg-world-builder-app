@@ -83,6 +83,7 @@ const useStepFieldItems = (actionRows: MonsterActionDraftRow[]) => [
   }),
   {
     kind: 'slot' as const,
+    composition: 'effect' as const,
     name: 'multiattackUseStepActionTransition',
     render: ({ namePrefix }: { namePrefix?: string }) => (
       <MonsterMultiattackUseStepActionTransitionSlot

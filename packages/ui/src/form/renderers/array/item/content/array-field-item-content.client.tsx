@@ -100,7 +100,7 @@ function resolveArrayItemShellTone(
 }
 
 function renderArrayItemUtilitySlot(
-  slot: Pick<import('../../../../field-config').LegacySlotConfig, 'render'> | undefined,
+  slot: Pick<import('../../../../field-config').SlotInlineRenderConfig, 'render'> | undefined,
   arrayContext: React.ComponentProps<typeof ArrayFieldContext.Provider>['value'],
   path: string,
   idPrefix: string,
