@@ -65,11 +65,11 @@ Govern what a user can do within a specific campaign. Always scoped to a single
 
 Character↔campaign links use **three separate concepts**. Do not collapse them.
 
-| Concept           | Record                                      | Answers                                              |
-| ----------------- | ------------------------------------------- | ---------------------------------------------------- |
-| **Membership**    | `CampaignMembership`                        | Which users belong to the campaign and in what role? |
-| **Participation** | `CampaignCharacterParticipation`            | Which characters are in the campaign roster?         |
-| **Control**       | `CampaignMembership.controlledCharacterIds` | Which PCs does this member play?                     |
+| Concept           | Record                                     | Answers                                              |
+| ----------------- | ------------------------------------------ | ---------------------------------------------------- |
+| **Membership**    | `CampaignMembership`                       | Which users belong to the campaign and in what role? |
+| **Participation** | `CampaignCharacterParticipation`           | Which characters are in the campaign roster?         |
+| **Control**       | `CampaignMembership.controlledCharacterId` | Which PC does this member play (at most one)?        |
 
 **Participation** is the canonical character↔campaign association. It carries
 campaign-relative **roster** state (`active` / `inactive` / `retired`). A character
@@ -99,8 +99,8 @@ User-owned at the platform level, independent of campaigns.
 - PCs have **no** `campaignId` field — campaign association goes through
   `CampaignCharacterParticipation`.
 - A PC may have at most one open participation at a time (across all campaigns).
-- Only PCs owned by the `userId` on a `CampaignMembership` may appear on that
-  membership's `controlledCharacterIds`.
+- Only a PC owned by the `userId` on a `CampaignMembership` may be set as that
+  membership's `controlledCharacterId`.
 - Assigning control may create participation when none exists yet; see
   `assignControlledPcToCampaignMember` in the API.
 - When a user leaves a campaign, their PCs are removed from control assignments;
@@ -111,7 +111,7 @@ User-owned at the platform level, independent of campaigns.
 
 Campaign sheet records — not tied to a user account.
 
-- NPCs have no `userId` and never appear on `controlledCharacterIds`.
+- NPCs have no `userId` and are never a membership's `controlledCharacterId`.
 - An NPC is in a campaign only when it has an **open** `CampaignCharacterParticipation`
   for that campaign. NPC create attaches participation atomically; list, read,
   patch, and delete all resolve through open participation.
@@ -126,10 +126,11 @@ Enforced in the service layer (not at the schema level):
 
 1. `(campaignId, userId)` is unique — a user has at most one membership per campaign.
 2. Membership `owner` role cannot be removed; only transferred.
-3. `controlledCharacterIds` on a membership may only reference **PC** characters owned by
-   that membership's `userId` (not NPCs).
-4. `controlledCharacterIds` ⊆ open PC participations in the same `campaignId`.
-5. A PC may appear on at most one membership's `controlledCharacterIds` per campaign.
+3. `controlledCharacterId` on a membership may only reference a **PC** owned by that
+   membership's `userId` (not NPCs).
+4. When set, `controlledCharacterId` must match an open PC participation in the same
+   `campaignId` (relationship health `ready`).
+5. A PC may be `controlledCharacterId` on at most one membership per campaign.
 
 ---
 

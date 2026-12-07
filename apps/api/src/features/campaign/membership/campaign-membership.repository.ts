@@ -11,7 +11,6 @@ export type CampaignMembershipLeanRecord = {
   userId: string
   campaignRole: string
   controlledCharacterId?: string | null
-  controlledCharacterIds?: string[]
   invitedAt?: Date
   joinedAt?: Date | null
   lastOpenedAt?: Date | null
@@ -20,26 +19,17 @@ export type CampaignMembershipLeanRecord = {
 
 export type CampaignMembershipListRecord = Pick<
   CampaignMembershipLeanRecord,
-  | 'campaignId'
-  | 'campaignRole'
-  | 'controlledCharacterId'
-  | 'controlledCharacterIds'
-  | 'lastOpenedAt'
+  'campaignId' | 'campaignRole' | 'controlledCharacterId' | 'lastOpenedAt'
 >
 
 export type CampaignMembershipOverviewRecord = Pick<
   CampaignMembershipLeanRecord,
-  | '_id'
-  | 'userId'
-  | 'campaignRole'
-  | 'controlledCharacterId'
-  | 'controlledCharacterIds'
-  | 'joinedAt'
+  '_id' | 'userId' | 'campaignRole' | 'controlledCharacterId' | 'joinedAt'
 >
 
 export type CampaignMembershipControllerRecord = Pick<
   CampaignMembershipLeanRecord,
-  '_id' | 'userId' | 'controlledCharacterId' | 'controlledCharacterIds'
+  '_id' | 'userId' | 'controlledCharacterId'
 >
 
 export async function findCampaignMembershipByCampaignAndUser(campaignId: string, userId: string) {
@@ -72,7 +62,7 @@ export async function listMembershipListRecordsForUser(
   userId: string,
 ): Promise<CampaignMembershipListRecord[]> {
   return CampaignMembershipModel.find({ userId })
-    .select('campaignId campaignRole controlledCharacterId controlledCharacterIds lastOpenedAt')
+    .select('campaignId campaignRole controlledCharacterId lastOpenedAt')
     .lean<CampaignMembershipListRecord[]>()
 }
 
@@ -87,7 +77,7 @@ export async function listOverviewMembershipRecordsForCampaign(
   campaignId: string,
 ): Promise<CampaignMembershipOverviewRecord[]> {
   return CampaignMembershipModel.find({ campaignId })
-    .select('_id userId campaignRole controlledCharacterId controlledCharacterIds joinedAt')
+    .select('_id userId campaignRole controlledCharacterId joinedAt')
     .lean<CampaignMembershipOverviewRecord[]>()
 }
 
@@ -95,7 +85,7 @@ export async function listControllerMembershipRecordsForCampaign(
   campaignId: string,
 ): Promise<CampaignMembershipControllerRecord[]> {
   return CampaignMembershipModel.find({ campaignId })
-    .select('_id userId controlledCharacterId controlledCharacterIds')
+    .select('_id userId controlledCharacterId')
     .lean<CampaignMembershipControllerRecord[]>()
 }
 
@@ -170,13 +160,11 @@ export async function aggregateCampaignRoleCountsForUsers(userIds: readonly stri
 
 export async function countControlledCharactersForUser(userId: string): Promise<number> {
   const memberships = await CampaignMembershipModel.find({ userId })
-    .select('controlledCharacterId controlledCharacterIds')
-    .lean<{ controlledCharacterId?: string | null; controlledCharacterIds?: string[] }[]>()
+    .select('controlledCharacterId')
+    .lean<{ controlledCharacterId?: string | null }[]>()
 
   return memberships.reduce(
-    (total, membership) =>
-      total +
-      (membership.controlledCharacterId ? 1 : membership.controlledCharacterIds?.length ? 1 : 0),
+    (total, membership) => total + (membership.controlledCharacterId ? 1 : 0),
     0,
   )
 }
@@ -195,12 +183,7 @@ export async function listAdminMembershipRecordsForUser(
 ): Promise<
   Pick<
     CampaignMembershipLeanRecord,
-    | 'campaignId'
-    | 'campaignRole'
-    | 'controlledCharacterId'
-    | 'controlledCharacterIds'
-    | 'invitedAt'
-    | 'joinedAt'
+    'campaignId' | 'campaignRole' | 'controlledCharacterId' | 'invitedAt' | 'joinedAt'
   >[]
 > {
   const roleQuery =
@@ -209,18 +192,11 @@ export async function listAdminMembershipRecordsForUser(
       : ({ campaignRole: roleFilter } satisfies { campaignRole: CampaignRole })
 
   return CampaignMembershipModel.find({ userId, ...roleQuery })
-    .select(
-      'campaignId campaignRole controlledCharacterId controlledCharacterIds invitedAt joinedAt',
-    )
+    .select('campaignId campaignRole controlledCharacterId invitedAt joinedAt')
     .lean<
       Pick<
         CampaignMembershipLeanRecord,
-        | 'campaignId'
-        | 'campaignRole'
-        | 'controlledCharacterId'
-        | 'controlledCharacterIds'
-        | 'invitedAt'
-        | 'joinedAt'
+        'campaignId' | 'campaignRole' | 'controlledCharacterId' | 'invitedAt' | 'joinedAt'
       >[]
     >()
 }

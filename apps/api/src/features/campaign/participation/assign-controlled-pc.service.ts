@@ -78,7 +78,7 @@ async function loadControlledPcAssignmentContext({
   const duplicateControl = await CampaignMembershipModel.findOne({
     campaignId,
     _id: { $ne: membershipId },
-    $or: [{ controlledCharacterId: characterId }, { controlledCharacterIds: characterId }],
+    controlledCharacterId: characterId,
   })
     .session(session ?? null)
     .lean()

@@ -240,7 +240,8 @@ export async function countOpenPartyPcsByCampaignIds(
 
 /**
  * Returns controlled PC ids that still have open participation in the campaign.
- * Dedupes input. Do not use raw `controlledCharacterIds` for authorization.
+ * Dedupes input. Do not use raw membership control fields for authorization — use
+ * relationship health / `pcCharacterIds` from the loader.
  */
 export function intersectControlledCharacterIdWithOpenParticipation(
   controlledCharacterId: string | null,
@@ -327,19 +328,6 @@ export async function deleteOpenParticipation({
   }).session(session ?? null)
 
   return result.deletedCount === 1
-}
-
-/** Targeted detach of open participation for one campaign (invite-completion rollback). */
-export async function detachOpenParticipation({
-  campaignId,
-  characterId,
-  session,
-}: {
-  campaignId: string
-  characterId: string
-  session?: WithMongoSession['session']
-}): Promise<boolean> {
-  return deleteOpenParticipation({ campaignId, characterId, session })
 }
 
 export async function deleteAllParticipationsForCharacter(

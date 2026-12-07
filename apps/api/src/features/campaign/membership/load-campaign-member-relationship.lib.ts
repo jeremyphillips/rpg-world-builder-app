@@ -31,18 +31,6 @@ export type LoadedCampaignMemberRelationship = CampaignMemberRelationshipResult 
   overviewOnboardingState: ReturnType<typeof resolveCampaignOverviewMemberOnboardingStateFromHealth>
 }
 
-function normalizeControlledCharacterId(membership: {
-  controlledCharacterId?: string | null
-  controlledCharacterIds?: string[]
-}): string | null {
-  if (membership.controlledCharacterId !== undefined) {
-    return membership.controlledCharacterId
-  }
-  const legacy = membership.controlledCharacterIds
-  if (!legacy || legacy.length === 0) return null
-  return legacy[0] ?? null
-}
-
 async function loadControlledCharacterFact(
   controlledCharacterId: string | null,
 ): Promise<CampaignMemberControlledCharacterFact> {
@@ -121,7 +109,7 @@ export async function loadCampaignMemberRelationshipInput({
     const duplicate = await CampaignMembershipModel.findOne({
       campaignId,
       _id: { $ne: membershipId },
-      $or: [{ controlledCharacterId }, { controlledCharacterIds: controlledCharacterId }],
+      controlledCharacterId,
     })
       .select('_id')
       .lean<{ _id: unknown } | null>()
@@ -151,7 +139,7 @@ export async function loadCampaignMemberRelationshipForMembership({
   const membership = await CampaignMembershipModel.findOne({ _id: membershipId, campaignId }).lean()
   if (!membership) return null
 
-  const controlledCharacterId = normalizeControlledCharacterId(membership)
+  const controlledCharacterId = membership.controlledCharacterId ?? null
   const role = membership.campaignRole as CampaignRole
   const userId = membership.userId
 
@@ -195,7 +183,7 @@ export async function loadCampaignMemberRelationshipForUser({
   if (!membership) return null
 
   const membershipId = String(membership._id)
-  const controlledCharacterId = normalizeControlledCharacterId(membership)
+  const controlledCharacterId = membership.controlledCharacterId ?? null
   const role = membership.campaignRole as CampaignRole
 
   const input = await loadCampaignMemberRelationshipInput({

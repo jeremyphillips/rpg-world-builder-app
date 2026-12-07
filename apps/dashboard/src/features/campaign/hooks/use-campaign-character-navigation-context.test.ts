@@ -23,7 +23,7 @@ describe('useCampaignCharacterNavigationContext', () => {
       id: 'camp_1',
       campaignRole: 'pc',
       openControlledCharacterIds: ['char_1'],
-      controlledCharacterIds: ['char_1'],
+      controlledCharacterId: 'char_1',
     })
 
     useCampaignsMock.mockReturnValue({ data: [campaign] } as ReturnType<typeof useCampaigns>)

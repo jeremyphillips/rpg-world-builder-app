@@ -44,18 +44,11 @@ type MembershipListRecord = {
   campaignId: string
   campaignRole: string
   controlledCharacterId?: string | null
-  controlledCharacterIds?: string[]
   lastOpenedAt?: Date | null
 }
 
 function readControlledCharacterId(membership: MembershipListRecord | undefined): string | null {
-  if (!membership) return null
-  if (membership.controlledCharacterId !== undefined) {
-    return membership.controlledCharacterId
-  }
-  const legacy = membership.controlledCharacterIds
-  if (!legacy || legacy.length === 0) return null
-  return legacy[0] ?? null
+  return membership?.controlledCharacterId ?? null
 }
 
 function membershipLastOpenedIso(membership: MembershipListRecord | undefined): string | null {

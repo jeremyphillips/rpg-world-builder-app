@@ -1,12 +1,9 @@
 import { z } from 'zod'
 
 import { campaignMemberHealthArmSchema } from '../membership/health'
-import { isCampaignManager } from '../is-campaign-manager'
-import type { CampaignViewerParticipationInput } from './resolve-participation'
 import { resolveCampaignViewerStateFromHealth } from '../membership/policies'
 import {
   resolveCampaignMemberRelationship,
-  type CampaignMemberHealthArm,
   type CampaignMemberRelationshipInput,
 } from '../membership/health'
 
@@ -96,52 +93,4 @@ export function resolveCampaignViewerStateFromRelationship(
     controlledCharacterId: input.controlledCharacterId,
     userOwnedOpenParticipationCharacterIds: input.userOwnedOpenParticipationCharacterIds,
   })
-}
-
-/** @deprecated Prefer `resolveCampaignViewerStateFromRelationship` with loader facts. */
-export function resolveCampaignViewerState(
-  input: CampaignViewerParticipationInput,
-): CampaignViewerStateResult {
-  const { role, controlledCharacterId, userOwnedOpenParticipationCharacterIds } = input
-
-  if (role === null) {
-    return {
-      viewerState: { kind: 'membership_invalid' },
-      recoveryReason: 'unsupported_membership_role',
-    }
-  }
-
-  if (isCampaignManager(role) || role === 'observer') {
-    return { viewerState: { kind: 'ready' } }
-  }
-
-  if (role !== 'pc') {
-    return {
-      viewerState: { kind: 'membership_invalid' },
-      recoveryReason: 'unsupported_membership_role',
-    }
-  }
-
-  return resolveCampaignViewerStateFromHealth({
-    health: inferLegacyPcHealth(controlledCharacterId, userOwnedOpenParticipationCharacterIds),
-    controlledCharacterId,
-    userOwnedOpenParticipationCharacterIds,
-  })
-}
-
-function inferLegacyPcHealth(
-  controlledCharacterId: string | null,
-  userOwnedOpenParticipationCharacterIds: readonly string[],
-): CampaignMemberHealthArm {
-  const openIds = userOwnedOpenParticipationCharacterIds
-  if (controlledCharacterId && openIds.includes(controlledCharacterId)) {
-    return 'ready'
-  }
-  if (controlledCharacterId) {
-    return 'repair.control_without_participation'
-  }
-  if (openIds.length > 0) {
-    return 'repair.participation_without_control'
-  }
-  return 'awaiting_assignment'
 }

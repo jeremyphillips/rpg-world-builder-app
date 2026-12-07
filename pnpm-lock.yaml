@@ -1144,6 +1144,9 @@ importers:
       '@rpg/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      mongoose:
+        specifier: ^9.6.3
+        version: 9.6.3
     devDependencies:
       '@rpg/config':
         specifier: workspace:*

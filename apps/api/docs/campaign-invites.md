@@ -23,16 +23,16 @@ campaign participation state.
 
 ## State machine
 
-Invite `status` values: `pending` → `accepted` → `completed`, with `expired` and
-`revoked` as terminal states.
+Invite `status` values are admission-only: `pending`, `accepted`, `expired`, and
+`revoked`. Character readiness is **not** stored on the invite — it lives on
+`CampaignMembership` (`controlledCharacterId` plus relationship health).
 
-| Status      | Meaning                                                           |
-| ----------- | ----------------------------------------------------------------- |
-| `pending`   | Sent, awaiting acceptance                                         |
-| `accepted`  | Player joined (`joinedAt` set); character onboarding not finished |
-| `completed` | `completedCharacterId` set; onboarding finished                   |
-| `expired`   | Past `expiresAt`; lazy transition on resolve/read (no cron)       |
-| `revoked`   | Cancelled by an owner/co-owner; token invalidated immediately     |
+| Status     | Meaning                                                             |
+| ---------- | ------------------------------------------------------------------- |
+| `pending`  | Sent, awaiting acceptance                                           |
+| `accepted` | Player joined (`joinedAt` set); onboarding may still be in progress |
+| `expired`  | Past `expiresAt`; lazy transition on resolve/read (no cron)         |
+| `revoked`  | Cancelled by an owner/co-owner; token invalidated immediately       |
 
 Rules:
 
@@ -54,10 +54,11 @@ Rules:
   clipboard copy. Subject to the same 60-second cooldown as resend.
 - **Revoke** (`POST …/invites/:inviteId/revoke`) is allowed for `pending` invites only.
   Accepted invites cannot be revoked; managers remove incomplete members instead
-  (`DELETE …/members/:membershipId`). Completed, expired, and revoked invites
-  cannot be revoked again.
+  (`DELETE …/members/:membershipId`). Expired and revoked invites cannot be revoked
+  again.
 - Sending while an active `accepted` invite exists returns `invite_already_accepted`.
-- `already_member` applies only when `controlledCharacterIds.length > 0`.
+- `already_member` applies when the invitee already has membership with a non-null
+  `controlledCharacterId` (fully assigned PC).
 
 ## Token security
 
@@ -91,7 +92,7 @@ invite (server-side; never trust client-supplied email).
 - Idempotent: re-accept by the same user is a no-op success.
 - Different user on an already-accepted invite is a domain error.
 - Creates or confirms `pc` membership via `createOrConfirmPlayerMembership`
-  with empty `controlledCharacterIds`, sets `joinedAt`, and records
+  with `controlledCharacterId: null`, sets `joinedAt`, and records
   `sourceInviteId` (the accepted invite). Re-accept on recovery updates
   `sourceInviteId` to the newly accepted invite.
 
@@ -116,7 +117,7 @@ auto-accept on mount:
 
 - **Pending** → review context + **Accept invitation**
 - **Accepted** (same user) → **Continue to character setup** (onboarding)
-- **Completed** → **Open campaign** (`crossAppCampaignDetailPath`)
+- **Ready PC** (membership health `ready`) → **Open campaign** (`crossAppCampaignDetailPath`)
 - **Revoked / expired** → unavailable copy
 
 Notification clicks navigate to the dashboard invite-id review route
@@ -163,26 +164,37 @@ invite for audit, and delegates to `completeCampaignCharacterAssignment` in
 2. Otherwise select the newest `accepted` invite and log
    `[campaign-onboarding-duplicate-accepted-invites]` (production observability).
 
-**Invite audit (membership-scoped only):** after `assignControlledPcToCampaignMember`
-succeeds, the service attempts `markInviteCompleted` on the linked invite. Failure
-does **not** roll back membership completion. Emit
-`[campaign-onboarding-invite-audit-failed]` for operations visibility.
+**Owner notification:** managers are **not** notified when a member finishes PC
+assignment in Slice 8. Owner/co-owner notification for initial assignment is
+deferred to Slice 9 (`campaign.member.assigned`). Do not rely on
+`campaign.invite.completed` — it is not produced on assignment.
 
-Idempotency via `completedCharacterId`:
+Idempotency via relationship health and assignment outcomes:
 
-- Re-completion with the **same** `characterId` → no-op success.
-- Re-completion with a **different** `characterId` → conflict.
+- Re-completion when control and open participation already match → `idempotent` /
+  `already_complete` success arms.
+- Re-completion that would change an existing controlled PC → conflict.
 
 Eligibility uses `CampaignContentEligibilityIndex` (content by id, skill/tool
 slugs, ruleset languages, species heritage options). Missing referenced content
 surfaces as a blocking `content_missing` issue instead of being silently skipped.
 
-Mongo transactions are used when `MONGO_TRANSACTION_MODE` resolves to enabled
-at startup (replica-set topology). Otherwise failures after partial writes use
-compensating deletes/`$pull` mirroring `createCampaign` and `createCampaignNpc`.
-For existing-character completion, rollback must target only the participation
-created in that attempt — not `deleteAllParticipationsForCharacter` (use
-`detachOpenParticipation`).
+Campaign relationship writes — invite acceptance, onboarding assignment /
+completion, incomplete-member removal (`DELETE …/members/:membershipId`), and
+character delete cascades that touch campaign relationships — require MongoDB
+multi-document transactions when `MONGO_TRANSACTION_MODE` resolves to enabled at
+startup (replica-set topology). When transactions are disabled or unavailable,
+those operations fail closed with `transactions_unavailable` (HTTP 503) and perform
+**no writes**; there is no compensating delete or `$pull` fallback for these
+membership or control-assignment paths.
+
+### Same-process delete in flight
+
+While a character delete cascade runs, a process-local registry
+(`character-relationship-write-flight.lib.ts`) marks the character id in flight so
+concurrent assignment outcome resolution does not classify a doomed character as
+`applied`. This is **same-process outcome settle only** — not durable across API
+replicas. Commit safety remains MongoDB transactions when enabled.
 
 ### Completion error wire format
 
@@ -205,18 +217,19 @@ step-rail build issues, and invite terminal states.
 Do **not** persist onboarding state on membership. Derive it at read time for the
 **overview roster** only:
 
-```ts
-// pc role only — coarse overview labels; not used for recovery or onboarding HTTP
-controlledCharacterIds.length > 0 ? 'character_added' : 'onboarding_incomplete'
-```
+Overview onboarding labels for `pc` members come from **relationship health**
+(`resolveCampaignOverviewMemberOnboardingStateFromHealth`) — for example
+`awaiting_assignment` → `onboarding_incomplete`, `ready` → `character_added`.
+Do not infer readiness from invite status or legacy invite completion fields.
 
-Implemented in `campaign-overview.service.ts` (`resolveMemberOnboardingState`).
-The coarse `participationState.invalid` resolver output is **not** used for onboarding
+Implemented in `campaign-overview.service.ts` via
+`resolveCampaignMemberOnboardingStateForMembership`. The coarse
+`participationState.invalid` resolver output is **not** used for onboarding
 GET/POST errors, navigation, or recovery CTAs — those use `viewerState` and
 `loadCampaignOnboardingGate`.
 
 Party list includes only PCs with open participation **and** a controlling
-member (`controlledCharacterIds`).
+member (`controlledCharacterId` on the membership matching that participation).
 
 Overview display rules:
 
@@ -225,7 +238,7 @@ Overview display rules:
 - Successful delivery includes `sentAt` for “Sent …” copy.
 - Members with incomplete onboarding may include `inviteAcceptedAt` (from
   membership `joinedAt`).
-- Revoked, expired, and completed invites are hidden from the default overview.
+- Revoked and expired invites are hidden from the default overview.
 
 ## API surface
 

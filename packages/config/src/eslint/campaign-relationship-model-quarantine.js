@@ -16,15 +16,19 @@ const CAMPAIGN_INVITE_MODEL_MESSAGE =
 
 const modelImportPatterns = [
   {
+    group: ['**/campaign-membership.model', '**/campaign-membership.model.*'],
+    message: CAMPAIGN_MEMBERSHIP_MODEL_MESSAGE,
+  },
+  {
     group: [
-      '**/campaign-membership.model',
-      '**/campaign-membership.model.*',
       '**/campaign-character-participation.model',
       '**/campaign-character-participation.model.*',
-      '**/campaign-invite.model',
-      '**/campaign-invite.model.*',
     ],
-    message: CAMPAIGN_MEMBERSHIP_MODEL_MESSAGE,
+    message: CAMPAIGN_PARTICIPATION_MODEL_MESSAGE,
+  },
+  {
+    group: ['**/campaign-invite.model', '**/campaign-invite.model.*'],
+    message: CAMPAIGN_INVITE_MODEL_MESSAGE,
   },
 ]
 

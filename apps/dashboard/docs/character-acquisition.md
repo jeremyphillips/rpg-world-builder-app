@@ -16,10 +16,11 @@ dashboard entry surfaces through NPC import (phase 6).
 
 **Rules scope ≠ campaign membership.** Campaign rules during PC build/import do
 not set `Character.campaignId`. PC campaign association goes through
-`CampaignCharacterParticipation` and `controlledCharacterIds` on membership —
-including membership-scoped onboarding completion via
-`assignControlledPcToCampaignMember`. Invite rows are an audit trail after accept;
-membership is the source of truth for recoverable onboarding.
+`CampaignCharacterParticipation` and singular `controlledCharacterId` on membership
+—including membership-scoped onboarding completion via
+`assignControlledPcToCampaignMember`. Invite `status` is admission-only (`pending` |
+`accepted` | `expired` | `revoked`); membership relationship health is the source of
+truth for recoverable onboarding.
 
 ## `CharacterBuildAcquisition`
 

@@ -36,7 +36,7 @@ export const ParticipationInvalid: Story = {
         id: 'camp_invalid',
         identity: { name: 'Stormwatch' },
         campaignRole: 'pc',
-        controlledCharacterIds: ['char_stale'],
+        controlledCharacterId: 'char_stale',
         viewerState: VIEWER_STATE.controlStale('char_1'),
       }),
     ),

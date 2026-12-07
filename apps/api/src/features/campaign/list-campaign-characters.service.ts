@@ -15,12 +15,7 @@ import { findCampaignById } from './find-campaign-by-id'
 import { listOpenParticipationsForCampaign } from './participation/campaign-character-participation.repository'
 
 function readControlledCharacterId(membership: CampaignMembershipControllerRecord): string | null {
-  if (membership.controlledCharacterId !== undefined) {
-    return membership.controlledCharacterId
-  }
-  const legacy = membership.controlledCharacterIds
-  if (!legacy || legacy.length === 0) return null
-  return legacy[0] ?? null
+  return membership.controlledCharacterId ?? null
 }
 
 function buildControllerByCharacterId(

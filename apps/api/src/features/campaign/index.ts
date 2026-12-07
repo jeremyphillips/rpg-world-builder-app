@@ -4,7 +4,6 @@ export * from './find-campaign-by-id'
 export * from './campaign.service'
 export { createCampaignNpc } from './npc/npc.service'
 export { warnCampaignOnboardingInviteAuditFailed } from './campaign-onboarding-observability.lib'
-export { assignControlledPcToCampaignMember } from './participation/assign-controlled-pc.service'
 export {
   attachCharacterToCampaign,
   findOpenParticipationForCharacter,

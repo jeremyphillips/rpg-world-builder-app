@@ -16,7 +16,6 @@ type MembershipRecord = {
   userId: string
   campaignRole: string
   controlledCharacterId?: string | null
-  controlledCharacterIds?: string[]
 }
 
 function assertRelationshipTransactionsEnabled(): void {

@@ -27,18 +27,6 @@ export function requirePlatformRole(...roles: PlatformRole[]) {
   }
 }
 
-function normalizeControlledCharacterId(membership: {
-  controlledCharacterId?: string | null
-  controlledCharacterIds?: string[]
-}): string | null {
-  if (membership.controlledCharacterId !== undefined) {
-    return membership.controlledCharacterId
-  }
-  const legacy = membership.controlledCharacterIds
-  if (!legacy || legacy.length === 0) return null
-  return legacy[0] ?? null
-}
-
 /**
  * Guard for campaign-scoped routes. Loads the `CampaignMembership` for
  * `req.user` + `req.params.campaignId`, checks that the membership role is
@@ -75,7 +63,7 @@ export function requireCampaignRole(...roles: CampaignRole[]) {
         return
       }
 
-      const controlledCharacterId = normalizeControlledCharacterId(membership)
+      const controlledCharacterId = membership.controlledCharacterId ?? null
       const loaded = await loadCampaignMemberRelationshipForUser({
         campaignId,
         userId: req.user.id,

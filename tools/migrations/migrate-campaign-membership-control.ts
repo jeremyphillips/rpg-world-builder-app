@@ -53,9 +53,11 @@ async function main(): Promise<void> {
     return
   }
 
+  // Use the native collection API so $unset of dropped schema paths is not
+  // stripped by Mongoose strict mode.
   for (const migrated of plan.memberships) {
-    await CampaignMembershipModel.updateOne(
-      { _id: migrated.membershipId },
+    await CampaignMembershipModel.collection.updateOne(
+      { _id: new mongoose.Types.ObjectId(migrated.membershipId) },
       {
         $set: { controlledCharacterId: migrated.controlledCharacterId },
         $unset: { controlledCharacterIds: '' },
@@ -96,7 +98,7 @@ async function main(): Promise<void> {
       membershipSourceInviteIds,
     })
 
-    await CampaignInviteModel.updateOne(
+    await CampaignInviteModel.collection.updateOne(
       { _id: invite._id },
       {
         $set: { status: nextStatus },
@@ -104,6 +106,16 @@ async function main(): Promise<void> {
       },
     )
   }
+
+  // Clear leftover invite completion fields on rows that were already accepted
+  // (or otherwise not status=completed) before this run.
+  await CampaignInviteModel.collection.updateMany(
+    {
+      status: { $ne: 'completed' },
+      $or: [{ completedAt: { $exists: true } }, { completedCharacterId: { $exists: true } }],
+    },
+    { $unset: { completedAt: '', completedCharacterId: '' } },
+  )
 
   await CampaignMembershipModel.collection.createIndex(
     { campaignId: 1, controlledCharacterId: 1 },

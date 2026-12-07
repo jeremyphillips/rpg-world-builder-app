@@ -81,8 +81,8 @@ discover sheets through Party or direct links.
   {name}**) is resolved by `resolveCharacterControllerDisplay()` in
   `apps/dashboard/src/features/character/lib/display/character-controller-display.ts`
   and rendered inside `CharacterListCard` via the `controllerLine` prop.
-  **Played by you** uses `controlledCharacterIds.includes(characterId)`, not
-  display-name comparison.
+  **Played by you** uses `openControlledCharacterIds.includes(characterId)` from
+  the campaign list item / route context, not display-name comparison.
 
 ## Summary formatting
 

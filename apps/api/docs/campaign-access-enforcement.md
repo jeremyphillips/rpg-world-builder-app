@@ -16,11 +16,11 @@ references and direct authorized record reads follow their separate read policy.
 
 `participantIds` on campaign access stores **PC character document IDs** drawn from
 **open** `CampaignCharacterParticipation` records in the campaign — not membership
-`controlledCharacterIds` alone.
+`controlledCharacterId` alone.
 
-Viewer PC ids for content policy are the intersection of membership control and open
-participation: `controlledCharacterIds ∩ open participations`. The API resolves
-this in `requireCampaignRole` as `req.campaignMembership.pcCharacterIds`.
+Viewer PC ids for content policy come from **relationship health**: only the
+`ready` arm grants PC capabilities (`resolvePcCharacterIdsFromHealth`). The API
+resolves this in `requireCampaignRole` as `req.campaignMembership.pcCharacterIds`.
 
 | Identity candidate           | Outcome                                                                             |
 | ---------------------------- | ----------------------------------------------------------------------------------- |
@@ -47,11 +47,11 @@ API list handlers build a viewer from `req.campaignMembership` via
 - `pc` with non-empty `pcCharacterIds` → `{ kind: 'pc', characterIds: pcCharacterIds }`
 - `observer` or `pc` with empty `pcCharacterIds` → `{ kind: 'none' }`
 
-`pcCharacterIds` is `controlledCharacterIds` filtered to characters with an open
-participation in the route's campaign. Control without participation does not grant
-viewer access. The same resolved ids are passed to campaign character list/detail
-handlers and organization-reference reads on the character — not raw
-`controlledCharacterIds`.
+`pcCharacterIds` is the health-derived PC id list for the viewer (empty unless
+relationship health is `ready`). Control without open participation, repair arms,
+and integrity arms do not grant viewer access. The same resolved ids are passed to
+campaign character list/detail handlers and organization-reference reads on the
+character — not the raw membership control field in isolation.
 
 `specific_players` grants match when **any** viewer `characterId` is listed in
 `participantIds`. Stale-id resolution uses campaign-wide open participation ids via

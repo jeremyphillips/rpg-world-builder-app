@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  resolveCampaignViewerState,
-  resolveCampaignViewerStateFromRelationship,
-} from './resolve-state'
+import { resolveCampaignViewerStateFromRelationship } from './resolve-state'
 import type { CampaignMemberRelationshipInput } from '../membership/health'
+import { resolveCampaignViewerStateFromHealth } from '../membership/policies'
 
 const baseRelationshipInput = (
   overrides: Partial<CampaignMemberRelationshipInput> = {},
@@ -57,20 +55,20 @@ describe('resolveCampaignViewerStateFromRelationship', () => {
   })
 })
 
-describe('resolveCampaignViewerState (legacy)', () => {
-  it('returns ready when control matches open participation', () => {
+describe('resolveCampaignViewerStateFromHealth', () => {
+  it('returns ready when health is ready', () => {
     expect(
-      resolveCampaignViewerState({
-        role: 'pc',
+      resolveCampaignViewerStateFromHealth({
+        health: 'ready',
         controlledCharacterId: 'char_1',
         userOwnedOpenParticipationCharacterIds: ['char_1'],
       }).viewerState,
     ).toEqual({ kind: 'ready' })
   })
 
-  it('returns onboarding_incomplete when unassigned', () => {
-    const result = resolveCampaignViewerState({
-      role: 'pc',
+  it('returns onboarding_incomplete when awaiting assignment', () => {
+    const result = resolveCampaignViewerStateFromHealth({
+      health: 'awaiting_assignment',
       controlledCharacterId: null,
       userOwnedOpenParticipationCharacterIds: [],
     })

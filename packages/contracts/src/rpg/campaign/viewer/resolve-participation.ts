@@ -54,7 +54,8 @@ function resolvePcParticipationState(
 /**
  * Derives the viewer's coarse campaign participation state from membership control
  * and open PC participations. Session drafts and invite status must not influence
- * this resolver. For actionable recovery/nav state, use `resolveCampaignViewerState`.
+ * this resolver. For actionable recovery/nav state, use
+ * `resolveCampaignViewerStateFromRelationship` or `resolveCampaignViewerStateFromHealth`.
  */
 export function resolveCampaignViewerParticipation(
   input: CampaignViewerParticipationInput,

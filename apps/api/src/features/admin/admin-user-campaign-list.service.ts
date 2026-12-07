@@ -12,7 +12,6 @@ type MembershipRecord = {
   campaignId: string
   campaignRole: string
   controlledCharacterId?: string | null
-  controlledCharacterIds?: string[]
   invitedAt: Date
   joinedAt?: Date | null
 }
@@ -42,14 +41,7 @@ export async function listAdminUserCampaigns(
       membership: {
         role: membership.campaignRole as CampaignRole,
         joinedAt: joinedAt.toISOString(),
-        controlledCharacterCount:
-          membership.controlledCharacterId !== undefined
-            ? membership.controlledCharacterId
-              ? 1
-              : 0
-            : membership.controlledCharacterIds?.length
-              ? 1
-              : 0,
+        controlledCharacterCount: membership.controlledCharacterId ? 1 : 0,
       },
     })
   }

@@ -7,7 +7,8 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
-    "@rpg/contracts": "workspace:*"
+    "@rpg/contracts": "workspace:*",
+    "mongoose": "^9.6.3"
   },
   "devDependencies": {
     "@rpg/config": "workspace:*",
