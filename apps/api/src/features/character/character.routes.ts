@@ -1,6 +1,6 @@
 import { Router } from 'express'
 
-import { characterMediaPatchInputSchema, createCharacterInputSchema } from '@rpg/contracts'
+import { characterMediaPatchInputSchema, createPcCharacterBodySchema } from '@rpg/contracts'
 
 import { requireAuth } from '../../middleware/require-auth'
 import { validate } from '../../middleware/validate'
@@ -14,7 +14,7 @@ characterRouter.post(
   '/',
   requireAuth,
   rejectServerAssignedCharacterFields,
-  validate(createCharacterInputSchema),
+  validate(createPcCharacterBodySchema),
   controller.create,
 )
 characterRouter.get('/:characterId/routing-context', requireAuth, controller.getRoutingContext)

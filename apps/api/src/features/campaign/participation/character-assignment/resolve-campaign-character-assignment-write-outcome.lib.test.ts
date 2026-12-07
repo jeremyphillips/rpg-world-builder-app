@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { LoadedCampaignMemberRelationship } from '../../membership/load-campaign-member-relationship.lib'
-import { minimalStandalonePcInput } from '../../../../test/fixtures/characters'
+import { minimalStandalonePcDraft } from '../../../../test/fixtures/character-builder-drafts'
 import { resolveAssignmentOutcomeBeforeWrite } from './resolve-campaign-character-assignment-write-outcome.lib'
 
 function loadedFixture(
@@ -38,7 +38,7 @@ describe('resolveAssignmentOutcomeBeforeWrite', () => {
           duplicateControlMembershipId: null,
         },
       }),
-      characterSource: { kind: 'new', characterInput: minimalStandalonePcInput },
+      characterSource: { kind: 'new', draft: minimalStandalonePcDraft() },
       characterId: 'char_1',
     })
 

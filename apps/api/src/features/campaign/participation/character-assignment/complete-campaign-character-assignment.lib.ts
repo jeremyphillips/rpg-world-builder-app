@@ -1,7 +1,7 @@
 import {
   assignmentTransactionsUnavailableOutcome,
   type CompleteCampaignCharacterAssignmentResult,
-  type CreateCharacterInput,
+  type CharacterBuilderDraft,
 } from '@rpg/contracts'
 
 import { HttpError } from '../../../../lib/http-error'
@@ -25,7 +25,7 @@ import {
 } from './resolve-campaign-character-assignment-write-outcome.lib'
 
 export type CampaignCharacterAssignmentCharacterSource =
-  | { kind: 'new'; characterInput: CreateCharacterInput }
+  | { kind: 'new'; draft: CharacterBuilderDraft }
   | { kind: 'existing'; characterId: string }
 
 export async function completeCampaignCharacterAssignment({
@@ -49,7 +49,7 @@ export async function completeCampaignCharacterAssignment({
       ? await resolveNewCharacterCandidate({
           campaignId,
           userId,
-          characterCreateInput: characterSource.characterInput,
+          draft: characterSource.draft,
         })
       : await resolveExistingCharacterCandidate({
           userId,

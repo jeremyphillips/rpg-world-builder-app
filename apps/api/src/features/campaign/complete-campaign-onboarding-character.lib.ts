@@ -1,7 +1,7 @@
 import type {
+  CharacterBuilderDraft,
   CompleteCampaignOnboardingInput,
   CompleteCampaignOnboardingResult,
-  CreateCharacterInput,
 } from '@rpg/contracts'
 
 import { completeCampaignCharacterAssignment } from './participation/character-assignment/complete-campaign-character-assignment.lib'
@@ -12,7 +12,7 @@ export async function completeCampaignOnboardingWithCharacter(input: {
   userId: string
   userEmail: string
   characterSource:
-    | { kind: 'new'; character: CreateCharacterInput }
+    | { kind: 'new'; draft: CharacterBuilderDraft }
     | { kind: 'existing'; characterId: string }
 }): Promise<CompleteCampaignOnboardingResult> {
   const contextResult = await resolveCampaignOnboardingCompletionContext({
@@ -36,7 +36,7 @@ export async function completeCampaignOnboardingWithCharacter(input: {
     membershipId: context.membershipId,
     characterSource:
       input.characterSource.kind === 'new'
-        ? { kind: 'new', characterInput: input.characterSource.character }
+        ? { kind: 'new', draft: input.characterSource.draft }
         : { kind: 'existing', characterId: input.characterSource.characterId },
   })
 }
@@ -61,6 +61,6 @@ export async function completeCampaignOnboarding(
     campaignId: input.campaignId,
     userId: input.userId,
     userEmail: input.userEmail,
-    characterSource: { kind: 'new', character: input.character },
+    characterSource: { kind: 'new', draft: input.draft },
   })
 }

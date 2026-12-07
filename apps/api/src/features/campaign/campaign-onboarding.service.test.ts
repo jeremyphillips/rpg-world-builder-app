@@ -13,6 +13,7 @@ import { CharacterModel, createPcRecord } from '../character'
 import { CampaignMembershipModel } from './campaign-membership.model'
 import { CampaignCharacterParticipationModel } from './participation/campaign-character-participation.model'
 import { attachCharacterToCampaign } from './participation/campaign-character-participation.repository'
+import { minimalStandalonePcDraft } from '../../test/fixtures/character-builder-drafts'
 import { minimalStandalonePcInput } from '../../test/fixtures/characters'
 import { makeTestCampaign } from '../../test/fixtures/campaigns'
 import { makeTestUser } from '../../test/fixtures/users'
@@ -240,7 +241,7 @@ describe('campaign onboarding service', () => {
       userId: player.id,
       userEmail: player.email,
       source: 'new',
-      character: minimalStandalonePcInput,
+      draft: minimalStandalonePcDraft(),
     })
 
     expect(result).toMatchObject({
@@ -343,7 +344,7 @@ describe('campaign onboarding service', () => {
       userId: player.id,
       userEmail: player.email,
       source: 'new',
-      character: minimalStandalonePcInput,
+      draft: minimalStandalonePcDraft(),
     })
 
     const afterCount = await CharacterModel.countDocuments({ userId: player.id })
@@ -657,7 +658,7 @@ describe('campaign onboarding service', () => {
         userId: player.id,
         userEmail: player.email,
         source: 'new',
-        character: minimalStandalonePcInput,
+        draft: minimalStandalonePcDraft(),
       }),
     ).rejects.toThrow('assignment failed')
 

@@ -4,14 +4,16 @@ import type {
   CharacterVitalPatch,
   CharacterVitalState,
   ContentDeletionResult,
-  CreateCharacterInput,
   PcCharacter,
 } from '@rpg/contracts'
+import type { ParsedCreatePcCharacterBody } from '@rpg/contracts'
 import { applyCharacterVitalTransitionMetadata } from '@rpg/contracts'
 
 import { executeCharacterDeleteCascadeForUser } from '../campaign/participation/execute-character-delete-cascade.lib'
 import { resolveCrossCampaignCharacterRelationshipBlockers } from '../character-relationships'
 import { assertStandalonePcCreateRestrictions } from './assert-standalone-pc-create'
+import { finalizePcCharacterDraftForPersist } from './lib/finalize-pc-character-draft.lib'
+import { resolveStandalonePcBuildContext } from './lib/resolve-standalone-pc-build-context.lib'
 import { updateCharacterMediaRecord } from './lib/update-character-media.lib'
 import {
   createPcRecord,
@@ -23,9 +25,17 @@ import {
 } from './character.repository'
 
 export async function createCharacter(
-  input: CreateCharacterInput,
+  body: ParsedCreatePcCharacterBody,
   userId: string,
 ): Promise<PcCharacter> {
+  const input =
+    body.kind === 'import_snapshot'
+      ? body.input
+      : finalizePcCharacterDraftForPersist(
+          body.draft,
+          resolveStandalonePcBuildContext(body.rulesetId),
+        )
+
   assertStandalonePcCreateRestrictions(input)
   return createPcRecord(input, userId)
 }
