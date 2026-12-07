@@ -254,6 +254,12 @@ threshold visible with a legend `action` remove control and no add affordance.
 Writes replace a prior `uses` limit and clear `count` / `recovery` when switching
 to recharge.
 
+Spell row **component omission** is a schema **group** on `omittedComponents`
+with `optionalDisclosure` (checkbox-group UX — inline Verbal / Somatic /
+Material control slots in `component-requirements.slot.tsx`). Checked boxes
+normalize into the optional slug list; clearing the last selection or removing
+the disclosure writes `undefined`.
+
 ## Other retained slots
 
 Tab editors (`abilityScores`, `equipment`, `traits`, `actions`), creature
@@ -296,14 +302,14 @@ A custom transactional slot is a supported outcome.
 
 ## Presentation gaps
 
-| Topic                             | Gap                                       | Decision                 |
-| --------------------------------- | ----------------------------------------- | ------------------------ |
-| Resolution hints                  | condensing paragraphs                     | only if copy changes     |
-| `formAvailability`                | disclosure would change empty-list timing | needs a product decision |
-| `omittedComponents`               | checkbox group versus chips               | needs a product decision |
-| True form and resolution confirms | runtime consequence copy                  | keep the current copy    |
-| Advisories                        | title and tone must survive               | keep both                |
-| HTML action previews              | outside display                           | stay slots               |
+| Topic                             | Gap                                       | Decision                      |
+| --------------------------------- | ----------------------------------------- | ----------------------------- |
+| Resolution hints                  | condensing paragraphs                     | only if copy changes          |
+| `formAvailability`                | disclosure would change empty-list timing | needs a product decision      |
+| `omittedComponents`               | checkbox group versus chips               | keep checkbox group (Phase 5) |
+| True form and resolution confirms | runtime consequence copy                  | keep the current copy         |
+| Advisories                        | title and tone must survive               | keep both                     |
+| HTML action previews              | outside display                           | stay slots                    |
 
 ## Monster entry modules
 
@@ -346,7 +352,6 @@ reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (
 | --------------------------------------- | ------------------------------------------ | ---------------------------------------- |
 | `communication.telepathy`               | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement   |
 | `culture.naming.personalNameComponents` | `species-culture-form-fields.ts`           | Optional-disclosure empty-list semantics |
-| `omittedComponents` (spell)             | `monster-spell-component-form-fields.tsx`  | Checkbox group vs chips decision         |
 
 Effect, control, group, and content classifications for migrated identities live in
 [forms.md — Slot compositions](../../../packages/ui/docs/forms.md#slot-compositions-kindslot).
