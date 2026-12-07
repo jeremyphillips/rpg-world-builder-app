@@ -94,7 +94,7 @@ export function resolveCampaignOnboardingAccess(
     return { kind: 'forbidden', reason: 'not_player' }
   }
 
-  if (viewerState.kind === 'membership_invalid') {
+  if (viewerState.kind === 'membership_invalid' || viewerState.kind === 'membership_integrity') {
     return { kind: 'forbidden', reason: 'membership_invalid' }
   }
 

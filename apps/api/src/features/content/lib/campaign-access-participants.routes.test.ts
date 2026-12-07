@@ -65,7 +65,7 @@ describe('campaign access participants route', () => {
       campaignId,
       userId: meRes.body.user.id as string,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })

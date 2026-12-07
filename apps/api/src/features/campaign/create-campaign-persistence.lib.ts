@@ -66,7 +66,7 @@ export async function persistCreatedCampaign(
       campaignId,
       userId: createdBy,
       campaignRole: 'owner',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })

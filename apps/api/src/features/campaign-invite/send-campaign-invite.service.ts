@@ -39,7 +39,7 @@ async function assertCanSendInvite(campaignId: string, normalizedEmail: string):
   const membership = await findCampaignMembershipByCampaignAndUser(campaignId, invitedUser.id)
   if (!membership) return
 
-  if ((membership.controlledCharacterIds ?? []).length > 0) {
+  if (membership.controlledCharacterId) {
     throw new HttpError(409, 'already_member', 'This person is already a campaign member.')
   }
 

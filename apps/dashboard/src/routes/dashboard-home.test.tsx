@@ -172,14 +172,14 @@ describe('DashboardHome', () => {
         id: 'camp_a',
         identity: { name: 'Arden' },
         campaignRole: 'pc',
-        controlledCharacterIds: [],
+        controlledCharacterId: null,
         viewerState: VIEWER_STATE.onboardingIncomplete,
       }),
       makeCampaignListItem({
         id: 'camp_b',
         identity: { name: 'Baldur' },
         campaignRole: 'pc',
-        controlledCharacterIds: [],
+        controlledCharacterId: null,
         viewerState: VIEWER_STATE.onboardingIncomplete,
       }),
     ])
@@ -210,7 +210,7 @@ describe('DashboardHome', () => {
         id: 'camp_incomplete',
         identity: { name: 'Incomplete Campaign' },
         campaignRole: 'pc',
-        controlledCharacterIds: [],
+        controlledCharacterId: null,
         viewerState: VIEWER_STATE.onboardingIncomplete,
       }),
     ])
@@ -256,7 +256,7 @@ describe('DashboardHome', () => {
         id: 'camp_incomplete',
         identity: { name: 'Incomplete Campaign' },
         campaignRole: 'pc',
-        controlledCharacterIds: [],
+        controlledCharacterId: null,
         viewerState: VIEWER_STATE.onboardingIncomplete,
       }),
       makeCampaignListItem({

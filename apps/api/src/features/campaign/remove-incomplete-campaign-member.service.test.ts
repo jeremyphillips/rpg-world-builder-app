@@ -76,7 +76,7 @@ describe('removeIncompleteCampaignMember', () => {
     }).lean()
     await CampaignMembershipModel.updateOne(
       { _id: membership!._id },
-      { $set: { controlledCharacterIds: ['char_1'] } },
+      { $set: { controlledCharacterId: 'char_1' } },
     )
 
     await expect(

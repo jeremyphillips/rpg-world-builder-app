@@ -312,7 +312,7 @@ describe('content deletion service', () => {
 
     await CampaignMembershipModel.updateOne(
       { campaignId: campaign.id, userId: campaign.owner.id },
-      { $set: { controlledCharacterIds: ['000000000000000000000099'] } },
+      { $set: { controlledCharacterId: '000000000000000000000099' } },
     )
 
     const availability = await getContentDeletionAvailability(

@@ -40,7 +40,7 @@ export async function createOrConfirmPlayerMembership({
     campaignId,
     userId,
     campaignRole: CAMPAIGN_INVITE_MEMBERSHIP_ROLE,
-    controlledCharacterIds: [],
+    controlledCharacterId: null,
     invitedAt: joinedAt,
     joinedAt,
     sourceInviteId,

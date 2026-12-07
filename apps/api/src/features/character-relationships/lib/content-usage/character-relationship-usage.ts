@@ -56,7 +56,7 @@ async function loadAllowedCharacterIds(ctx: ContentUsageResolverContext): Promis
     participations
       .filter((participation) => {
         if (viewerIsManager) return true
-        return ctx.viewer!.controlledCharacterIds.includes(participation.characterId)
+        return ctx.viewer!.pcCharacterIds.includes(participation.characterId)
       })
       .map((participation) => participation.characterId),
   )
@@ -160,8 +160,8 @@ export async function indexCharacterRelationshipCharacterBlockersByContentId(
 export async function indexOrganizationMembershipViewerRelationshipsByContentId(
   ctx: ContentUsageResolverContext,
 ): Promise<Map<string, CharacterRelationship[]>> {
-  const controlledCharacterIds = ctx.viewer?.controlledCharacterIds ?? []
-  if (controlledCharacterIds.length === 0) {
+  const pcCharacterIds = ctx.viewer?.pcCharacterIds ?? []
+  if (pcCharacterIds.length === 0) {
     return new Map()
   }
 
@@ -170,7 +170,7 @@ export async function indexOrganizationMembershipViewerRelationshipsByContentId(
 
   for (const record of records) {
     if (!record.organizationId) continue
-    if (!controlledCharacterIds.includes(record.characterId)) continue
+    if (!pcCharacterIds.includes(record.characterId)) continue
 
     const bucket = index.get(record.organizationId) ?? new Map<string, CharacterRelationship>()
     if (!bucket.has(record.characterId)) {

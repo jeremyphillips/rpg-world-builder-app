@@ -22,7 +22,7 @@ export const FinishJoining: Story = {
         id: 'camp_incomplete',
         identity: { name: 'Stormwatch' },
         campaignRole: 'pc',
-        controlledCharacterIds: [],
+        controlledCharacterId: null,
         viewerState: VIEWER_STATE.onboardingIncomplete,
       }),
     ),

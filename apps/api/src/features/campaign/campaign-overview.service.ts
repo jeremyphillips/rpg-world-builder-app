@@ -5,7 +5,7 @@ import type {
 } from '@rpg/contracts'
 import { CAMPAIGN_ROLES } from '@rpg/contracts'
 
-import { findPcsByIds, findPcOwnerIdsByCharacterIds } from '../character'
+import { findPcsByIds } from '../character'
 import { buildCharacterCardSummaryDto } from '../character'
 import { resolveCampaignEmblemImageUrl } from './lib/resolve-campaign-emblem-image-url.lib'
 import { buildCampaignContentEligibilityIndex } from '../campaign-invite'
@@ -14,7 +14,7 @@ import { HttpError } from '../../lib/http-error'
 import { CampaignMembershipModel } from './campaign-membership.model'
 import { findCampaignById } from './find-campaign-by-id'
 import { listOpenParticipationsForCampaign } from './participation/campaign-character-participation.repository'
-import { resolveCampaignMemberOnboardingState } from './participation/resolve-member-open-participating-character-ids.lib'
+import { resolveCampaignMemberOnboardingStateForMembership } from './participation/resolve-member-open-participating-character-ids.lib'
 
 const ROLE_SORT_ORDER = new Map<CampaignRole, number>(
   CAMPAIGN_ROLES.map((role, index) => [role, index]),
@@ -24,8 +24,18 @@ type MembershipRecord = {
   _id: unknown
   userId: string
   campaignRole: string
+  controlledCharacterId?: string | null
   controlledCharacterIds?: string[]
   joinedAt?: Date
+}
+
+function readControlledCharacterId(membership: MembershipRecord): string | null {
+  if (membership.controlledCharacterId !== undefined) {
+    return membership.controlledCharacterId
+  }
+  const legacy = membership.controlledCharacterIds
+  if (!legacy || legacy.length === 0) return null
+  return legacy[0] ?? null
 }
 
 function sortMembers(
@@ -44,7 +54,7 @@ export async function listCampaignMembersForOverview(
   options?: { excludeUserId?: string },
 ): Promise<CampaignOverviewMemberListItem[]> {
   const memberships = await CampaignMembershipModel.find({ campaignId })
-    .select('userId campaignRole controlledCharacterIds joinedAt')
+    .select('userId campaignRole controlledCharacterId controlledCharacterIds joinedAt')
     .lean<MembershipRecord[]>()
 
   if (memberships.length === 0) return []
@@ -55,32 +65,19 @@ export async function listCampaignMembersForOverview(
 
   if (visibleMemberships.length === 0) return []
 
-  const [users, openParticipations] = await Promise.all([
-    findUsersByIds(visibleMemberships.map((membership) => membership.userId)),
-    listOpenParticipationsForCampaign(campaignId),
-  ])
+  const users = await findUsersByIds(visibleMemberships.map((membership) => membership.userId))
   const userById = new Map(users.map((user) => [user.id, user]))
-  const openParticipationCharacterIds = openParticipations.map(
-    (participation) => participation.characterId,
-  )
-  const relevantCharacterIds = [
-    ...new Set([
-      ...openParticipationCharacterIds,
-      ...memberships.flatMap((membership) => membership.controlledCharacterIds ?? []),
-    ]),
-  ]
-  const characterOwnerById = await findPcOwnerIdsByCharacterIds(relevantCharacterIds)
 
-  return visibleMemberships
-    .map((membership) => {
+  const members = await Promise.all(
+    visibleMemberships.map(async (membership) => {
       const role = membership.campaignRole as CampaignRole
-      const controlledCharacterIds = membership.controlledCharacterIds ?? []
-      const onboardingState = resolveCampaignMemberOnboardingState({
+      const controlledCharacterId = readControlledCharacterId(membership)
+      const onboardingState = await resolveCampaignMemberOnboardingStateForMembership({
+        campaignId,
+        membershipId: String(membership._id),
         userId: membership.userId,
         role,
-        controlledCharacterIds,
-        openParticipationCharacterIds,
-        characterOwnerById,
+        controlledCharacterId,
       })
 
       const user = userById.get(membership.userId)
@@ -94,8 +91,10 @@ export async function listCampaignMembersForOverview(
           ? { inviteAcceptedAt: membership.joinedAt.toISOString() }
           : {}),
       }
-    })
-    .sort(sortMembers)
+    }),
+  )
+
+  return members.sort(sortMembers)
 }
 
 export async function listCampaignPartyForOverview(
@@ -109,7 +108,7 @@ export async function listCampaignPartyForOverview(
   const [participations, memberships, contentIndex] = await Promise.all([
     listOpenParticipationsForCampaign(campaignId),
     CampaignMembershipModel.find({ campaignId })
-      .select('userId controlledCharacterIds')
+      .select('userId controlledCharacterId controlledCharacterIds')
       .lean<MembershipRecord[]>(),
     buildCampaignContentEligibilityIndex(campaignId),
   ])
@@ -118,12 +117,12 @@ export async function listCampaignPartyForOverview(
 
   const controllerByCharacterId = new Map<string, { membershipId: string; userId: string }>()
   for (const membership of memberships) {
-    for (const characterId of membership.controlledCharacterIds ?? []) {
-      controllerByCharacterId.set(characterId, {
-        membershipId: String(membership._id),
-        userId: membership.userId,
-      })
-    }
+    const controlledCharacterId = readControlledCharacterId(membership)
+    if (!controlledCharacterId) continue
+    controllerByCharacterId.set(controlledCharacterId, {
+      membershipId: String(membership._id),
+      userId: membership.userId,
+    })
   }
 
   const pcIds = participations.map((participation) => participation.characterId)

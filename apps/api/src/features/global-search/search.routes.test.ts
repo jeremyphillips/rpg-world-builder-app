@@ -46,7 +46,7 @@ describe('GET /api/campaigns/:campaignId/search/catalog', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: owner.userId,
-      controlledCharacterIds: [characterId],
+      controlledCharacterId: characterId,
     })
 
     const response = await owner.agent
@@ -128,7 +128,7 @@ describe('GET /api/campaigns/:campaignId/search/catalog', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: owner.userId,
-      controlledCharacterIds: [managerVisibleCharacterId],
+      controlledCharacterId: managerVisibleCharacterId,
     })
 
     const player = await registerCampaignMember(getApp(), {
@@ -141,7 +141,7 @@ describe('GET /api/campaigns/:campaignId/search/catalog', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: player.userId,
-      controlledCharacterIds: [playerCharacterId],
+      controlledCharacterId: playerCharacterId,
     })
 
     const playerCatalog = await player.agent

@@ -207,7 +207,7 @@ describe('campaign onboarding service', () => {
       campaignId,
       userId: player.id,
     }).lean()
-    expect(membership?.controlledCharacterIds).toEqual([character.id])
+    expect(membership?.controlledCharacterId).toEqual(character.id)
 
     expect(auditSpy).toHaveBeenCalledWith({
       campaignId,
@@ -251,7 +251,7 @@ describe('campaign onboarding service', () => {
       campaignId,
       userId: player.id,
     }).lean()
-    expect(membership?.controlledCharacterIds).toContain(result.characterId)
+    expect(membership?.controlledCharacterId).toEqual(result.characterId)
 
     const refreshedInvite = await CampaignInviteModel.findById(invite.id).lean()
     expect(refreshedInvite).toMatchObject({
@@ -390,7 +390,7 @@ describe('campaign onboarding service', () => {
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: olderAcceptedAt,
       joinedAt: olderAcceptedAt,
       sourceInviteId: olderInvite.id,
@@ -460,7 +460,7 @@ describe('campaign onboarding service', () => {
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: olderAcceptedAt,
       joinedAt: olderAcceptedAt,
     })
@@ -530,7 +530,7 @@ describe('campaign onboarding service', () => {
     expect(remainingCharacters).toHaveLength(0)
 
     const membership = await CampaignMembershipModel.findOne({ campaignId, userId: player.id })
-    expect(membership?.controlledCharacterIds ?? []).toEqual([])
+    expect(membership?.controlledCharacterId ?? null).toEqual(null)
   })
 
   it('compensates existing-character completion when assignment fails', async () => {
@@ -577,7 +577,7 @@ describe('campaign onboarding service', () => {
     expect(remainingCharacters).toHaveLength(1)
 
     const membership = await CampaignMembershipModel.findOne({ campaignId, userId: player.id })
-    expect(membership?.controlledCharacterIds ?? []).toEqual([])
+    expect(membership?.controlledCharacterId ?? null).toEqual(null)
 
     const participation = await CampaignCharacterParticipationModel.findOne({
       campaignId,
@@ -612,7 +612,7 @@ describe('campaign onboarding service', () => {
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -621,7 +621,7 @@ describe('campaign onboarding service', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: player.id,
-      controlledCharacterIds: [character.id],
+      controlledCharacterId: character.id,
     })
 
     await CampaignCharacterParticipationModel.updateOne(
@@ -630,7 +630,7 @@ describe('campaign onboarding service', () => {
     )
     await CampaignMembershipModel.updateOne(
       { campaignId, userId: player.id },
-      { $set: { controlledCharacterIds: [character.id] } },
+      { $set: { controlledCharacterId: character.id } },
     )
 
     const reconnectContext = await getCampaignOnboardingContext({
@@ -709,7 +709,7 @@ describe('campaign onboarding service', () => {
 
     await CampaignMembershipModel.updateOne(
       { campaignId, userId: player.id },
-      { $set: { controlledCharacterIds: [] } },
+      { $set: { controlledCharacterId: null } },
     )
 
     const reconnectContext = await getCampaignOnboardingContext({

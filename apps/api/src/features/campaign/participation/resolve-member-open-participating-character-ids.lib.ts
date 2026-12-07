@@ -1,50 +1,57 @@
 import type { CampaignOverviewMemberOnboardingState, CampaignRole } from '@rpg/contracts'
 import {
-  resolveCampaignOverviewMemberOnboardingState,
-  resolveCampaignViewerParticipation,
+  resolveCampaignMemberRelationship,
+  resolveCampaignOverviewMemberOnboardingStateFromHealth,
 } from '@rpg/contracts'
+
+import {
+  loadCampaignMemberRelationshipInput,
+  type LoadedCampaignMemberRelationship,
+} from '../membership/load-campaign-member-relationship.lib'
 
 export function resolveMemberOpenParticipatingCharacterIds({
   userId,
-  controlledCharacterIds,
+  controlledCharacterId,
   openParticipationCharacterIds,
   characterOwnerById,
 }: {
   userId: string
-  controlledCharacterIds: string[]
+  controlledCharacterId: string | null
   openParticipationCharacterIds: string[]
   characterOwnerById: Map<string, string>
 }): string[] {
   return openParticipationCharacterIds.filter(
     (characterId) =>
-      controlledCharacterIds.includes(characterId) ||
-      characterOwnerById.get(characterId) === userId,
+      controlledCharacterId === characterId || characterOwnerById.get(characterId) === userId,
   )
 }
 
-export function resolveCampaignMemberOnboardingState({
+export function resolveCampaignMemberOnboardingStateFromLoaded(
+  loaded: Pick<LoadedCampaignMemberRelationship, 'health'>,
+): CampaignOverviewMemberOnboardingState | undefined {
+  return resolveCampaignOverviewMemberOnboardingStateFromHealth(loaded.health)
+}
+
+export async function resolveCampaignMemberOnboardingStateForMembership({
+  campaignId,
+  membershipId,
   userId,
   role,
-  controlledCharacterIds,
-  openParticipationCharacterIds,
-  characterOwnerById,
+  controlledCharacterId,
 }: {
+  campaignId: string
+  membershipId: string
   userId: string
   role: CampaignRole
-  controlledCharacterIds: string[]
-  openParticipationCharacterIds: string[]
-  characterOwnerById: Map<string, string>
-}): CampaignOverviewMemberOnboardingState | undefined {
-  const openParticipatingCharacterIds = resolveMemberOpenParticipatingCharacterIds({
+  controlledCharacterId: string | null
+}): Promise<CampaignOverviewMemberOnboardingState | undefined> {
+  const input = await loadCampaignMemberRelationshipInput({
+    campaignId,
     userId,
-    controlledCharacterIds,
-    openParticipationCharacterIds,
-    characterOwnerById,
-  })
-  const participationState = resolveCampaignViewerParticipation({
+    membershipId,
     role,
-    controlledCharacterIds,
-    openParticipatingCharacterIds,
+    controlledCharacterId,
   })
-  return resolveCampaignOverviewMemberOnboardingState(participationState)
+  const relationship = resolveCampaignMemberRelationship(input)
+  return resolveCampaignOverviewMemberOnboardingStateFromHealth(relationship.health)
 }

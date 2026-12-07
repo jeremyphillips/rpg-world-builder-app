@@ -33,7 +33,7 @@ export function buildContentUsageResolverContext(input: {
   viewer?: {
     userId: string
     role: CampaignRole
-    controlledCharacterIds: readonly string[]
+    pcCharacterIds: readonly string[]
   }
   controlledCharacterHitCache?: ControlledCharacterHitCache
 }): ContentUsageResolverContext {

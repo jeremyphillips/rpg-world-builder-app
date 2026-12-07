@@ -16,7 +16,7 @@ export function contentUsageContextFromRequest(
           viewer: {
             userId: membership.userId,
             role: membership.campaignRole,
-            controlledCharacterIds: membership.controlledCharacterIds,
+            pcCharacterIds: membership.pcCharacterIds,
           },
         }
       : {}),

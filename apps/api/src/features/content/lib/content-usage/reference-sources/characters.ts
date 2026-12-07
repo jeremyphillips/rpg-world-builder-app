@@ -21,7 +21,7 @@ import type { ContentUsagePurpose } from '../content-usage-context'
 export type ContentUsageViewerContext = {
   userId: string
   role: CampaignRole
-  controlledCharacterIds: readonly string[]
+  pcCharacterIds: readonly string[]
 }
 
 export type ControlledCharacterHitCache = Map<string, Promise<CharacterContentUsageHit[]>>
@@ -72,11 +72,11 @@ async function loadCharacterHits(
 
 /** Loads lean character hits for viewer-controlled PCs only. */
 export async function loadControlledCharacterHits(
-  controlledCharacterIds: readonly string[],
+  controlledCharacterId: readonly string[],
   descriptor: CharacterContentReferenceDescriptor | 'equipment',
   cache?: ControlledCharacterHitCache,
 ): Promise<CharacterContentUsageHit[]> {
-  const validCharacterIds = controlledCharacterIds.filter((characterId) =>
+  const validCharacterIds = controlledCharacterId.filter((characterId) =>
     Types.ObjectId.isValid(characterId),
   )
 
@@ -111,7 +111,7 @@ async function loadVisibleCharacterIds(
   return participations
     .filter((participation) => {
       if (viewerIsManager) return true
-      return viewer.controlledCharacterIds.includes(participation.characterId)
+      return viewer.pcCharacterIds.includes(participation.characterId)
     })
     .map((participation) => participation.characterId)
 }

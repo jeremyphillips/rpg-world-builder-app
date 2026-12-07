@@ -45,7 +45,7 @@ export async function compensateCharacterCompletionFromReceipt({
   if (receipt.addedControl) {
     await CampaignMembershipModel.updateOne(
       { _id: membershipId },
-      { $pull: { controlledCharacterIds: receipt.characterId } },
+      { $set: { controlledCharacterId: null } },
     )
   }
 

@@ -20,7 +20,7 @@ const incompleteCampaign = makeCampaignListItem({
   id: 'camp_1',
   identity: { name: 'Stormwatch' },
   campaignRole: 'pc',
-  controlledCharacterIds: [],
+  controlledCharacterId: null,
   viewerState: VIEWER_STATE.onboardingIncomplete,
 })
 

@@ -10,7 +10,7 @@ import type { VocabularyUsagePurpose } from '../vocabulary-usage-context'
 export type VocabularyUsageViewerContext = {
   userId: string
   role: CampaignRole
-  controlledCharacterIds: readonly string[]
+  pcCharacterIds: readonly string[]
 }
 
 type CharacterLanguageHit = {
@@ -82,7 +82,7 @@ async function loadVisibleCharacterLanguageHits(
     .filter((participation) => {
       if (participation.roster.status === 'retired') return false
       if (viewerIsManager) return true
-      return viewer.controlledCharacterIds.includes(participation.characterId)
+      return viewer.pcCharacterIds.includes(participation.characterId)
     })
     .map((participation) => participation.characterId)
 

@@ -90,7 +90,7 @@ describe('campaign overview service', () => {
 
     expect(playerMember).toMatchObject({
       role: 'pc',
-      onboardingState: undefined,
+      onboardingState: 'membership_repair',
     })
   })
 

@@ -30,7 +30,7 @@ export function buildVocabularyUsageResolverContext(input: {
   viewer?: {
     userId: string
     role: CampaignRole
-    controlledCharacterIds: readonly string[]
+    pcCharacterIds: readonly string[]
   }
 }): VocabularyUsageResolverContext {
   return {

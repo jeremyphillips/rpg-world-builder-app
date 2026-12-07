@@ -80,7 +80,7 @@ describe('CampaignsOverview', () => {
         id: 'camp_incomplete',
         identity: { name: 'Incomplete Campaign' },
         campaignRole: 'pc',
-        controlledCharacterIds: [],
+        controlledCharacterId: null,
         viewerState: VIEWER_STATE.onboardingIncomplete,
       }),
     ])

@@ -45,7 +45,7 @@ async function loadControlledPcAssignmentContext({
   const duplicateControl = await CampaignMembershipModel.findOne({
     campaignId,
     _id: { $ne: membershipId },
-    controlledCharacterIds: characterId,
+    $or: [{ controlledCharacterId: characterId }, { controlledCharacterIds: characterId }],
   })
     .session(session ?? null)
     .lean()
@@ -61,7 +61,7 @@ async function loadControlledPcAssignmentContext({
   }
 }
 
-export async function addControlledCharacterToMembership({
+export async function setControlledCharacterOnMembership({
   membershipId,
   characterId,
   session,
@@ -73,12 +73,15 @@ export async function addControlledCharacterToMembership({
   if (!isValidObjectId(membershipId)) return false
 
   const result = await CampaignMembershipModel.updateOne(
-    { _id: membershipId, controlledCharacterIds: { $ne: characterId } },
-    { $addToSet: { controlledCharacterIds: characterId } },
+    { _id: membershipId, controlledCharacterId: { $ne: characterId } },
+    { $set: { controlledCharacterId: characterId } },
   ).session(session ?? null)
 
   return result.matchedCount === 1
 }
+
+/** @deprecated Prefer `setControlledCharacterOnMembership`. */
+export const addControlledCharacterToMembership = setControlledCharacterOnMembership
 
 export async function assignControlledPcToCampaignMember({
   campaignId,
@@ -109,12 +112,12 @@ export async function assignControlledPcToCampaignMember({
       await attachCharacterToCampaign({ campaignId, characterId, joinedAt, session })
     }
 
-    await addControlledCharacterToMembership({ membershipId, characterId, session })
+    await setControlledCharacterOnMembership({ membershipId, characterId, session })
   } catch (err) {
     if (!session) {
       await CampaignMembershipModel.updateOne(
-        { _id: membershipId },
-        { $pull: { controlledCharacterIds: characterId } },
+        { _id: membershipId, controlledCharacterId: characterId },
+        { $set: { controlledCharacterId: null } },
       )
     }
     throw err

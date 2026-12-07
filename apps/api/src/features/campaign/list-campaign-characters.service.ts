@@ -14,7 +14,17 @@ import { listOpenParticipationsForCampaign } from './participation/campaign-char
 type MembershipRecord = {
   _id: unknown
   userId: string
+  controlledCharacterId?: string | null
   controlledCharacterIds?: string[]
+}
+
+function readControlledCharacterId(membership: MembershipRecord): string | null {
+  if (membership.controlledCharacterId !== undefined) {
+    return membership.controlledCharacterId
+  }
+  const legacy = membership.controlledCharacterIds
+  if (!legacy || legacy.length === 0) return null
+  return legacy[0] ?? null
 }
 
 function buildControllerByCharacterId(
@@ -23,12 +33,12 @@ function buildControllerByCharacterId(
   const controllerByCharacterId = new Map<string, { membershipId: string; userId: string }>()
 
   for (const membership of memberships) {
-    for (const characterId of membership.controlledCharacterIds ?? []) {
-      controllerByCharacterId.set(characterId, {
-        membershipId: String(membership._id),
-        userId: membership.userId,
-      })
-    }
+    const controlledCharacterId = readControlledCharacterId(membership)
+    if (!controlledCharacterId) continue
+    controllerByCharacterId.set(controlledCharacterId, {
+      membershipId: String(membership._id),
+      userId: membership.userId,
+    })
   }
 
   return controllerByCharacterId
@@ -53,7 +63,7 @@ export async function listCampaignCharactersForViewer(input: {
   const [participations, memberships, contentIndex] = await Promise.all([
     listOpenParticipationsForCampaign(campaignId),
     CampaignMembershipModel.find({ campaignId })
-      .select('userId controlledCharacterIds')
+      .select('userId controlledCharacterId controlledCharacterIds')
       .lean<MembershipRecord[]>(),
     buildCampaignContentEligibilityIndex(campaignId),
   ])

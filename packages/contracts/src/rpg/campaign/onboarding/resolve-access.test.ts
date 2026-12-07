@@ -111,7 +111,8 @@ describe('resolveCampaignOnboardingAccess reconnect identity', () => {
   it('uses the stale controlled character for control_stale', () => {
     const { viewerState } = resolveCampaignViewerState({
       role: 'pc',
-      controlledCharacterIds: ['char_stale'],
+      controlledCharacterId: 'char_stale',
+      userOwnedOpenParticipationCharacterIds: [],
       openParticipatingCharacterIds: [],
     })
 
@@ -132,8 +133,8 @@ describe('resolveCampaignOnboardingAccess reconnect identity', () => {
   it('uses the open unowned participation character for participation_missing', () => {
     const { viewerState } = resolveCampaignViewerState({
       role: 'pc',
-      controlledCharacterIds: [],
-      openParticipatingCharacterIds: ['char_open'],
+      controlledCharacterId: null,
+      userOwnedOpenParticipationCharacterIds: ['char_open'],
     })
 
     expect(viewerState).toEqual({ kind: 'participation_missing', characterId: 'char_open' })

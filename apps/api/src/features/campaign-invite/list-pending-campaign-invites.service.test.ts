@@ -44,7 +44,7 @@ describe('listPendingCampaignInvitesForUser', () => {
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })

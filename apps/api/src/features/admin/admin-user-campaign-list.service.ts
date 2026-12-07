@@ -10,6 +10,7 @@ import { matchesTextSearchQuery } from '../../lib/text-search.lib'
 type MembershipRecord = {
   campaignId: string
   campaignRole: string
+  controlledCharacterId?: string | null
   controlledCharacterIds?: string[]
   invitedAt: Date
   joinedAt?: Date | null
@@ -28,7 +29,9 @@ export async function listAdminUserCampaigns(
     userId,
     ...buildRoleFilter(query.role),
   })
-    .select('campaignId campaignRole controlledCharacterIds invitedAt joinedAt')
+    .select(
+      'campaignId campaignRole controlledCharacterId controlledCharacterIds invitedAt joinedAt',
+    )
     .lean<MembershipRecord[]>()
 
   const items: AdminUserCampaignListItem[] = []
@@ -50,7 +53,14 @@ export async function listAdminUserCampaigns(
       membership: {
         role: membership.campaignRole as CampaignRole,
         joinedAt: joinedAt.toISOString(),
-        controlledCharacterCount: membership.controlledCharacterIds?.length ?? 0,
+        controlledCharacterCount:
+          membership.controlledCharacterId !== undefined
+            ? membership.controlledCharacterId
+              ? 1
+              : 0
+            : membership.controlledCharacterIds?.length
+              ? 1
+              : 0,
       },
     })
   }

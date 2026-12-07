@@ -242,34 +242,42 @@ export async function countOpenPartyPcsByCampaignIds(
  * Returns controlled PC ids that still have open participation in the campaign.
  * Dedupes input. Do not use raw `controlledCharacterIds` for authorization.
  */
-export function intersectControlledCharacterIdsWithOpenParticipation(
-  controlledCharacterIds: readonly string[],
+export function intersectControlledCharacterIdWithOpenParticipation(
+  controlledCharacterId: string | null,
   openParticipationCharacterIds: readonly string[],
 ): string[] {
-  if (controlledCharacterIds.length === 0) return []
+  if (!controlledCharacterId) return []
+  return openParticipationCharacterIds.includes(controlledCharacterId)
+    ? [controlledCharacterId]
+    : []
+}
 
-  const openCharacterIds = new Set(openParticipationCharacterIds)
-  const seen = new Set<string>()
-
-  return controlledCharacterIds.filter((characterId) => {
-    if (!openCharacterIds.has(characterId) || seen.has(characterId)) return false
-    seen.add(characterId)
-    return true
-  })
+/** @deprecated Prefer `intersectControlledCharacterIdWithOpenParticipation`. */
+export function intersectControlledCharacterIdsWithOpenParticipation(
+  controlledCharacterIdOrLegacyIds: string | null | readonly string[],
+  openParticipationCharacterIds: readonly string[],
+): string[] {
+  const controlledCharacterId = Array.isArray(controlledCharacterIdOrLegacyIds)
+    ? (controlledCharacterIdOrLegacyIds[0] ?? null)
+    : controlledCharacterIdOrLegacyIds
+  return intersectControlledCharacterIdWithOpenParticipation(
+    controlledCharacterId,
+    openParticipationCharacterIds,
+  )
 }
 
 export async function resolveOpenControlledPcCharacterIds(
   campaignId: string,
-  controlledCharacterIds: readonly string[],
+  controlledCharacterId: string | null,
 ): Promise<string[]> {
-  if (controlledCharacterIds.length === 0) return []
+  if (!controlledCharacterId) return []
 
   const summaries = await projectOpenParticipationSummaryByCampaignIds([campaignId])
   const openParticipationCharacterIds =
     summaries.get(campaignId)?.openParticipationCharacterIds ?? []
 
-  return intersectControlledCharacterIdsWithOpenParticipation(
-    controlledCharacterIds,
+  return intersectControlledCharacterIdWithOpenParticipation(
+    controlledCharacterId,
     openParticipationCharacterIds,
   )
 }

@@ -28,26 +28,24 @@ export async function seedCharacterParticipation({
   await attachCharacterToCampaign({ campaignId, characterId, joinedAt })
 }
 
-/** Legacy test helper — sets controlledCharacterIds and ensures participation exists. */
+/** Test helper — sets controlled character and ensures participation exists. */
 export async function setMembershipControlledPcs({
   campaignId,
   userId,
-  controlledCharacterIds,
+  controlledCharacterId,
 }: {
   campaignId: string
   userId: string
-  controlledCharacterIds: string[]
+  controlledCharacterId: string
 }): Promise<void> {
   const membership = await CampaignMembershipModel.findOne({ campaignId, userId }).lean()
   if (!membership) {
     throw new Error(`Membership not found for ${userId} in ${campaignId}`)
   }
 
-  for (const characterId of controlledCharacterIds) {
-    await assignControlledPcToCampaignMember({
-      campaignId,
-      membershipId: String(membership._id),
-      characterId,
-    })
-  }
+  await assignControlledPcToCampaignMember({
+    campaignId,
+    membershipId: String(membership._id),
+    characterId: controlledCharacterId,
+  })
 }

@@ -68,7 +68,7 @@ describe('campaign invite service', () => {
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: ['char-1'],
+      controlledCharacterId: 'char-1',
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -93,7 +93,7 @@ describe('campaign invite service', () => {
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -131,7 +131,7 @@ describe('campaign invite service', () => {
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })
@@ -280,7 +280,7 @@ describe('campaign invite service', () => {
     const membership = await CampaignMembershipModel.findOne({ campaignId, userId: player.id })
     expect(membership).toMatchObject({
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
     })
     expect(membership?.joinedAt).toBeInstanceOf(Date)
   })

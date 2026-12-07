@@ -91,9 +91,9 @@ async function buildRelationshipIndex(
 ): Promise<Map<string, CharacterRelationship[]>> {
   const registration = getContentUsageRegistration(contentType)
   const strategy = registration.viewerCharacterRelationship
-  const controlledCharacterIds = ctx.viewer?.controlledCharacterIds ?? []
+  const pcCharacterIds = ctx.viewer?.pcCharacterIds ?? []
 
-  if (strategy.strategy === 'none' || controlledCharacterIds.length === 0) {
+  if (strategy.strategy === 'none' || pcCharacterIds.length === 0) {
     return new Map()
   }
 
@@ -109,7 +109,7 @@ async function buildRelationshipIndex(
 
   if (strategy.strategy === 'spell-selection') {
     const hits = await loadControlledCharacterHits(
-      controlledCharacterIds,
+      pcCharacterIds,
       characterReference,
       ctx.controlledCharacterHitCache,
     )
@@ -117,7 +117,7 @@ async function buildRelationshipIndex(
   }
 
   const hits = await loadControlledCharacterHits(
-    controlledCharacterIds,
+    pcCharacterIds,
     characterReference,
     ctx.controlledCharacterHitCache,
   )
@@ -176,8 +176,8 @@ export async function attachViewerCharacterRelationships<T extends { id: string;
     return [...items]
   }
 
-  const controlledCharacterIds = ctx.viewer?.controlledCharacterIds ?? []
-  if (controlledCharacterIds.length === 0) {
+  const pcCharacterIds = ctx.viewer?.pcCharacterIds ?? []
+  if (pcCharacterIds.length === 0) {
     return [...items]
   }
 

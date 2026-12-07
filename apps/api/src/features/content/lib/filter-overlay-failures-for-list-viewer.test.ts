@@ -18,7 +18,7 @@ const ownerMembership = {
   campaignId: 'camp-1',
   userId: 'owner',
   campaignRole: 'owner' as const,
-  controlledCharacterIds: [] as string[],
+  controlledCharacterId: null,
   pcCharacterIds: [] as string[],
 }
 

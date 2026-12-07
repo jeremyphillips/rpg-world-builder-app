@@ -149,7 +149,7 @@ describe('campaign NPC routes', () => {
       campaignId: owner.campaignId,
       userId: meRes.body.user.id as string,
       campaignRole: 'pc',
-      controlledCharacterIds: [],
+      controlledCharacterId: null,
       invitedAt: new Date(),
       joinedAt: new Date(),
     })

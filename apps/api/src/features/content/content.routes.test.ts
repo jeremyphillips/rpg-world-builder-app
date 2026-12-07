@@ -1152,7 +1152,7 @@ describe('content campaign access discovery enforcement', () => {
       campaignId,
       email: 'discovery-pc@example.com',
       campaignRole: 'pc',
-      controlledCharacterIds: ['pc-1'],
+      controlledCharacterId: 'pc-1',
     })
 
     const listRes = await member.agent
@@ -1212,12 +1212,12 @@ describe('content campaign access discovery enforcement', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: grantedMember.userId,
-      controlledCharacterIds: [grantedPc.id],
+      controlledCharacterId: grantedPc.id,
     })
     await setMembershipControlledPcs({
       campaignId,
       userId: deniedMember.userId,
-      controlledCharacterIds: [deniedPc.id],
+      controlledCharacterId: deniedPc.id,
     })
 
     await owner.agent
@@ -1274,7 +1274,7 @@ describe('content campaign access discovery enforcement', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: member.userId,
-      controlledCharacterIds: [pcA.id, pcB.id],
+      controlledCharacterId: pcA.id,
     })
 
     await owner.agent
@@ -1429,7 +1429,7 @@ describe('content play-catalog enforcement', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: member.userId,
-      controlledCharacterIds: [pcA.id],
+      controlledCharacterId: pcA.id,
     })
 
     await owner.agent
@@ -1493,7 +1493,7 @@ describe('content play-catalog enforcement', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: member.userId,
-      controlledCharacterIds: [pcA.id],
+      controlledCharacterId: pcA.id,
     })
 
     await owner.agent
@@ -1547,7 +1547,7 @@ describe('content play-catalog enforcement', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: member.userId,
-      controlledCharacterIds: [pcA.id, pcB.id],
+      controlledCharacterId: pcA.id,
     })
 
     await owner.agent
@@ -1602,7 +1602,7 @@ describe('content play-catalog enforcement', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: member.userId,
-      controlledCharacterIds: [pcA.id],
+      controlledCharacterId: pcA.id,
     })
 
     await member.agent
@@ -1814,12 +1814,12 @@ describe('content list routes — overlay visibility', () => {
     await setMembershipControlledPcs({
       campaignId,
       userId: grantedMember.userId,
-      controlledCharacterIds: [grantedPc.id],
+      controlledCharacterId: grantedPc.id,
     })
     await setMembershipControlledPcs({
       campaignId,
       userId: deniedMember.userId,
-      controlledCharacterIds: [deniedPc.id],
+      controlledCharacterId: deniedPc.id,
     })
 
     await owner.agent

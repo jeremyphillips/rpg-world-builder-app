@@ -106,11 +106,13 @@ export async function getInviteDependencyCounts(
 
 export async function getControlledCharacterCount(userId: string): Promise<number> {
   const memberships = await CampaignMembershipModel.find({ userId })
-    .select('controlledCharacterIds')
-    .lean<{ controlledCharacterIds?: string[] }[]>()
+    .select('controlledCharacterId controlledCharacterIds')
+    .lean<{ controlledCharacterId?: string | null; controlledCharacterIds?: string[] }[]>()
 
   return memberships.reduce(
-    (total, membership) => total + (membership.controlledCharacterIds?.length ?? 0),
+    (total, membership) =>
+      total +
+      (membership.controlledCharacterId ? 1 : membership.controlledCharacterIds?.length ? 1 : 0),
     0,
   )
 }

@@ -2,7 +2,10 @@ import type { NextFunction, Request, Response } from 'express'
 import type { CampaignRole, PlatformRole } from '@rpg/contracts'
 
 import { CampaignMembershipModel } from '../features/campaign/campaign-membership.model'
-import { resolveOpenControlledPcCharacterIds } from '../features/campaign/participation/campaign-character-participation.repository'
+import {
+  loadCampaignMemberRelationshipForUser,
+  pcCharacterIdsForRelationship,
+} from '../features/campaign/membership/load-campaign-member-relationship.lib'
 import { HttpError } from '../lib/http-error'
 
 /**
@@ -24,6 +27,18 @@ export function requirePlatformRole(...roles: PlatformRole[]) {
   }
 }
 
+function normalizeControlledCharacterId(membership: {
+  controlledCharacterId?: string | null
+  controlledCharacterIds?: string[]
+}): string | null {
+  if (membership.controlledCharacterId !== undefined) {
+    return membership.controlledCharacterId
+  }
+  const legacy = membership.controlledCharacterIds
+  if (!legacy || legacy.length === 0) return null
+  return legacy[0] ?? null
+}
+
 /**
  * Guard for campaign-scoped routes. Loads the `CampaignMembership` for
  * `req.user` + `req.params.campaignId`, checks that the membership role is
@@ -40,11 +55,12 @@ export function requireCampaignRole(...roles: CampaignRole[]) {
       return
     }
 
-    const { campaignId } = req.params
-    if (!campaignId) {
+    const campaignIdParam = req.params.campaignId
+    if (!campaignIdParam) {
       next(HttpError.badRequest('Missing campaignId route parameter'))
       return
     }
+    const campaignId = Array.isArray(campaignIdParam) ? campaignIdParam[0]! : campaignIdParam
 
     try {
       const membership = await CampaignMembershipModel.findOne({
@@ -62,20 +78,20 @@ export function requireCampaignRole(...roles: CampaignRole[]) {
         return
       }
 
-      const controlledCharacterIds = (membership.controlledCharacterIds ??
-        (membership as { characterIds?: string[] }).characterIds ??
-        []) as string[]
-
-      const pcCharacterIds = await resolveOpenControlledPcCharacterIds(
-        String(campaignId),
-        controlledCharacterIds,
-      )
+      const controlledCharacterId = normalizeControlledCharacterId(membership)
+      const loaded = await loadCampaignMemberRelationshipForUser({
+        campaignId,
+        userId: req.user.id,
+      })
+      const pcCharacterIds = loaded
+        ? pcCharacterIdsForRelationship(loaded, controlledCharacterId)
+        : []
 
       req.campaignMembership = {
         campaignId: membership.campaignId,
         userId: membership.userId,
         campaignRole: membership.campaignRole as CampaignRole,
-        controlledCharacterIds,
+        controlledCharacterId,
         pcCharacterIds,
       }
 

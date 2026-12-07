@@ -8,10 +8,6 @@ import type {
   CreateCampaignResult,
   UpdateCampaignInput,
 } from '@rpg/contracts'
-import {
-  filterViewerOpenParticipatingCharacterIds,
-  resolveCampaignViewerState,
-} from '@rpg/contracts'
 import { loadCampaignTemplates } from '@rpg/catalog/presets'
 
 import { CampaignModel, type CampaignSchemaType } from './campaign.model'
@@ -23,9 +19,9 @@ import {
 } from './create-campaign-invites.lib'
 import { findCampaignById, toCampaign } from './find-campaign-by-id'
 import { validateCampaignPrimaryWorldId } from './validate-campaign-primary-world'
-import { listCharactersForUser } from '../character'
+import { loadCampaignMemberRelationshipForUser } from './membership/load-campaign-member-relationship.lib'
 import {
-  intersectControlledCharacterIdsWithOpenParticipation,
+  intersectControlledCharacterIdWithOpenParticipation,
   projectOpenParticipationSummaryByCampaignIds,
 } from './participation/campaign-character-participation.repository'
 
@@ -42,8 +38,19 @@ function dedupeCharacterIds(ids: readonly string[]): string[] {
 type MembershipListRecord = {
   campaignId: string
   campaignRole: string
+  controlledCharacterId?: string | null
   controlledCharacterIds?: string[]
   lastOpenedAt?: Date | null
+}
+
+function readControlledCharacterId(membership: MembershipListRecord | undefined): string | null {
+  if (!membership) return null
+  if (membership.controlledCharacterId !== undefined) {
+    return membership.controlledCharacterId
+  }
+  const legacy = membership.controlledCharacterIds
+  if (!legacy || legacy.length === 0) return null
+  return legacy[0] ?? null
 }
 
 async function countPlayerMembersByCampaignIds(
@@ -108,7 +115,7 @@ export function listCampaignTemplates(): CampaignTemplate[] {
  */
 export async function listCampaignsForUser(userId: string): Promise<CampaignListItem[]> {
   const memberships = await CampaignMembershipModel.find({ userId })
-    .select('campaignId campaignRole controlledCharacterIds lastOpenedAt')
+    .select('campaignId campaignRole controlledCharacterId controlledCharacterIds lastOpenedAt')
     .lean<MembershipListRecord[]>()
 
   const membershipByCampaignId = new Map(
@@ -125,45 +132,57 @@ export async function listCampaignsForUser(userId: string): Promise<CampaignList
       projectOpenParticipationSummaryByCampaignIds(campaignIds),
     ],
   )
-  const userCharacters = await listCharactersForUser(userId)
-  const userCharacterIds = userCharacters.map((character) => character.id)
+  const relationshipByCampaignId = new Map(
+    (
+      await Promise.all(
+        campaignIds.map(async (campaignId) => {
+          const loaded = await loadCampaignMemberRelationshipForUser({ campaignId, userId })
+          return loaded ? ([campaignId, loaded] as const) : null
+        }),
+      )
+    ).filter(
+      (
+        entry,
+      ): entry is readonly [
+        string,
+        NonNullable<Awaited<ReturnType<typeof loadCampaignMemberRelationshipForUser>>>,
+      ] => entry !== null,
+    ),
+  )
 
-  const campaigns = docs.map((doc) => {
-    const campaign = toCampaign(doc)
-    const membership = membershipByCampaignId.get(campaign.id)
-    const controlledCharacterIds = membership?.controlledCharacterIds ?? []
-    const participationSummary = participationSummaryByCampaignId.get(campaign.id)
-    const campaignWideOpenParticipatingCharacterIds =
-      participationSummary?.openParticipationCharacterIds ?? []
-    const openParticipatingCharacterIds = filterViewerOpenParticipatingCharacterIds({
-      controlledCharacterIds,
-      openParticipatingCharacterIds: campaignWideOpenParticipatingCharacterIds,
-      userCharacterIds,
-    })
-    const openControlledCharacterIds = dedupeCharacterIds(
-      intersectControlledCharacterIdsWithOpenParticipation(
-        controlledCharacterIds,
-        campaignWideOpenParticipatingCharacterIds,
-      ),
-    )
-    const campaignRole = membership?.campaignRole as CampaignRole
-    const { viewerState, recoveryReason } = resolveCampaignViewerState({
-      role: campaignRole,
-      controlledCharacterIds,
-      openParticipatingCharacterIds,
-    })
-    return {
-      ...campaign,
-      campaignRole,
-      controlledCharacterIds,
-      openControlledCharacterIds,
-      viewerState,
-      recoveryReason,
-      playerMemberCount: playerMemberCountByCampaignId.get(campaign.id) ?? 0,
-      openPcCount: participationSummary?.nonRetiredOpenPcIds.length ?? 0,
-      lastOpenedByViewerAt: membershipLastOpenedIso(membership),
-    }
-  })
+  const campaigns = await Promise.all(
+    docs.map(async (doc) => {
+      const campaign = toCampaign(doc)
+      const membership = membershipByCampaignId.get(campaign.id)
+      const controlledCharacterId = readControlledCharacterId(membership)
+      const participationSummary = participationSummaryByCampaignId.get(campaign.id)
+      const campaignWideOpenParticipatingCharacterIds =
+        participationSummary?.openParticipationCharacterIds ?? []
+      const loaded = relationshipByCampaignId.get(campaign.id)
+      const openControlledCharacterIds = dedupeCharacterIds(
+        intersectControlledCharacterIdWithOpenParticipation(
+          controlledCharacterId,
+          campaignWideOpenParticipatingCharacterIds,
+        ),
+      )
+      const campaignRole = membership?.campaignRole as CampaignRole
+      const viewerStateResult = loaded?.viewerState ?? {
+        viewerState: { kind: 'membership_invalid' as const },
+        recoveryReason: 'unsupported_membership_role' as const,
+      }
+      return {
+        ...campaign,
+        campaignRole,
+        controlledCharacterId,
+        openControlledCharacterIds,
+        viewerState: viewerStateResult.viewerState,
+        recoveryReason: viewerStateResult.recoveryReason,
+        playerMemberCount: playerMemberCountByCampaignId.get(campaign.id) ?? 0,
+        openPcCount: participationSummary?.nonRetiredOpenPcIds.length ?? 0,
+        lastOpenedByViewerAt: membershipLastOpenedIso(membership),
+      }
+    }),
+  )
   return campaigns.sort((a, b) => a.identity.name.localeCompare(b.identity.name))
 }
 

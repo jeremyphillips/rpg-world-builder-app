@@ -5,17 +5,16 @@ import {
   hashInviteToken,
   revokeAcceptedInvitesForMemberRemoval,
 } from '../campaign-invite'
-import { findPcOwnerIdsByCharacterIds } from '../character'
 import { HttpError } from '../../lib/http-error'
 import { publishCampaignMemberRemovedNotification } from '../notification'
 import { CampaignMembershipModel } from './campaign-membership.model'
-import { listOpenParticipationsForCampaign } from './participation/campaign-character-participation.repository'
-import { resolveCampaignMemberOnboardingState } from './participation/resolve-member-open-participating-character-ids.lib'
+import { loadCampaignMemberRelationshipForUser } from './membership/load-campaign-member-relationship.lib'
 
 type MembershipRecord = {
   _id: unknown
   userId: string
   campaignRole: string
+  controlledCharacterId?: string | null
   controlledCharacterIds?: string[]
 }
 
@@ -45,29 +44,12 @@ export async function removeIncompleteCampaignMember(input: {
     throw new HttpError(409, 'conflict', 'Only player memberships can be removed.')
   }
 
-  const controlledCharacterIds = membership.controlledCharacterIds ?? []
-  if (controlledCharacterIds.length > 0) {
-    throw new HttpError(
-      409,
-      'conflict',
-      'Only members who have not finished character setup can be removed.',
-    )
-  }
-
-  const openParticipations = await listOpenParticipationsForCampaign(input.campaignId)
-  const openParticipationCharacterIds = openParticipations.map(
-    (participation) => participation.characterId,
-  )
-  const characterOwnerById = await findPcOwnerIdsByCharacterIds(openParticipationCharacterIds)
-  const onboardingState = resolveCampaignMemberOnboardingState({
+  const loaded = await loadCampaignMemberRelationshipForUser({
+    campaignId: input.campaignId,
     userId: membership.userId,
-    role: 'pc',
-    controlledCharacterIds,
-    openParticipationCharacterIds,
-    characterOwnerById,
   })
 
-  if (onboardingState !== 'onboarding_incomplete') {
+  if (!loaded || loaded.health !== 'awaiting_assignment') {
     throw new HttpError(
       409,
       'conflict',
