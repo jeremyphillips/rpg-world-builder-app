@@ -1,6 +1,6 @@
 import { deleteCharacterForUser, listCharactersForUser } from '../character'
-import { CampaignMembershipModel } from '../campaign'
-import { CampaignInviteModel } from '../campaign-invite'
+import { deleteNonOwnerMembershipsForUser } from '../campaign/membership/campaign-membership.repository'
+import { deleteInvitesForAdminUser } from '../campaign-invite'
 import { UserModel, type UserWithActivityTimestamps } from '../user'
 
 import {
@@ -38,18 +38,10 @@ export async function deleteAdminUser(
     }
   }
 
-  await CampaignMembershipModel.deleteMany({
-    userId: targetUser.id,
-    campaignRole: { $in: ['co-owner', 'pc', 'observer'] },
-  })
+  await deleteNonOwnerMembershipsForUser(targetUser.id)
 
   const normalizedEmail = targetUser.email.toLowerCase()
-  await CampaignInviteModel.deleteMany({
-    $or: [
-      { normalizedEmail, status: 'pending' },
-      { acceptedByUserId: targetUser.id, status: 'accepted' },
-    ],
-  })
+  await deleteInvitesForAdminUser(normalizedEmail, targetUser.id)
 
   await UserModel.deleteOne({ _id: targetUser.id })
 

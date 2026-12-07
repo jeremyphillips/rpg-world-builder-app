@@ -76,6 +76,4 @@ export async function createOrConfirmPlayerMembership({
   }
 }
 
-export async function findCampaignMembershipByCampaignAndUser(campaignId: string, userId: string) {
-  return CampaignMembershipModel.findOne({ campaignId, userId }).lean()
-}
+export { findCampaignMembershipByCampaignAndUser } from '../membership/campaign-membership.repository'

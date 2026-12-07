@@ -7,12 +7,12 @@ import { makeTestUser } from '../../test/fixtures/users'
 import { useIntegrationDb } from '../../test/setup/integration-db'
 import {
   acceptCampaignInvite,
-  CampaignInviteModel,
   computeInviteExpiresAt,
   createInviteRecord,
   generateInviteToken,
   hashInviteToken,
 } from '../campaign-invite'
+import { CampaignInviteModel } from '../campaign-invite/campaign-invite.model'
 import { createPcRecord } from '../character'
 import { minimalStandalonePcInput } from '../../test/fixtures/characters'
 import { createOrConfirmPlayerMembership } from './participation/create-or-confirm-player-membership'

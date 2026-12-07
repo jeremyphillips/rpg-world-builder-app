@@ -11,7 +11,10 @@ import { resolveCampaignEmblemImageUrl } from './lib/resolve-campaign-emblem-ima
 import { buildCampaignContentEligibilityIndex } from '../campaign-invite'
 import { findUsersByIds } from '../user'
 import { HttpError } from '../../lib/http-error'
-import { CampaignMembershipModel } from './campaign-membership.model'
+import {
+  listControllerMembershipRecordsForCampaign,
+  listOverviewMembershipRecordsForCampaign,
+} from './membership/campaign-membership.repository'
 import { findCampaignById } from './find-campaign-by-id'
 import { listOpenParticipationsForCampaign } from './participation/campaign-character-participation.repository'
 import { resolveCampaignMemberOnboardingStateForMembership } from './participation/resolve-member-open-participating-character-ids.lib'
@@ -53,9 +56,7 @@ export async function listCampaignMembersForOverview(
   campaignId: string,
   options?: { excludeUserId?: string },
 ): Promise<CampaignOverviewMemberListItem[]> {
-  const memberships = await CampaignMembershipModel.find({ campaignId })
-    .select('userId campaignRole controlledCharacterId controlledCharacterIds joinedAt')
-    .lean<MembershipRecord[]>()
+  const memberships = await listOverviewMembershipRecordsForCampaign(campaignId)
 
   if (memberships.length === 0) return []
 
@@ -107,9 +108,7 @@ export async function listCampaignPartyForOverview(
 
   const [participations, memberships, contentIndex] = await Promise.all([
     listOpenParticipationsForCampaign(campaignId),
-    CampaignMembershipModel.find({ campaignId })
-      .select('userId controlledCharacterId controlledCharacterIds')
-      .lean<MembershipRecord[]>(),
+    listControllerMembershipRecordsForCampaign(campaignId),
     buildCampaignContentEligibilityIndex(campaignId),
   ])
 

@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as mongoTransaction from '../../lib/mongo-transaction'
 import {
   acceptCampaignInvite,
-  CampaignInviteModel,
   computeInviteExpiresAt,
   createInviteRecord,
   generateInviteToken,
   hashInviteToken,
 } from '../campaign-invite'
+import { CampaignInviteModel } from '../campaign-invite/campaign-invite.model'
 import { CharacterModel, createPcRecord } from '../character'
 import { CampaignMembershipModel } from './campaign-membership.model'
 import { CampaignCharacterParticipationModel } from './participation/campaign-character-participation.model'

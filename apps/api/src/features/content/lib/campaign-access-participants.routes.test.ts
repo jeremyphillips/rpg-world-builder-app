@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { CSRF_HEADER } from '../../../lib/cookies'
-import { attachCharacterToCampaign, CampaignMembershipModel } from '../../campaign'
+import { attachCharacterToCampaign } from '../../campaign'
+import { CampaignMembershipModel } from '../../campaign/campaign-membership.model'
 import { createPcRecord } from '../../character'
 import { minimalStandalonePcInput } from '../../../test/fixtures/characters'
 import { createTestCampaign, registerAndLoginTestUser } from '../../../test/auth-agent'

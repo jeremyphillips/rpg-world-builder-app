@@ -7,8 +7,12 @@ import type {
   PlatformRole,
 } from '@rpg/contracts'
 
-import { CampaignMembershipModel } from '../campaign'
-import { CampaignInviteModel } from '../campaign-invite'
+import {
+  aggregateCampaignRoleCountsForUsers,
+  countControlledCharactersForUser,
+  userOwnsCampaigns as membershipUserOwnsCampaigns,
+} from '../campaign/membership/campaign-membership.repository'
+import { countInvitesForAdminDependency } from '../campaign-invite'
 import { CharacterModel } from '../character'
 import { countSuperadminsExcluding, type UserWithActivityTimestamps } from '../user'
 
@@ -34,18 +38,7 @@ export async function getCampaignCountsForUsers(
   }
   if (userIds.length === 0) return counts
 
-  const rows = await CampaignMembershipModel.aggregate<{
-    _id: { userId: string; campaignRole: string }
-    count: number
-  }>([
-    { $match: { userId: { $in: [...userIds] } } },
-    {
-      $group: {
-        _id: { userId: '$userId', campaignRole: '$campaignRole' },
-        count: { $sum: 1 },
-      },
-    },
-  ])
+  const rows = await aggregateCampaignRoleCountsForUsers(userIds)
 
   for (const row of rows) {
     const userId = row._id.userId
@@ -90,39 +83,15 @@ export async function getInviteDependencyCounts(
   normalizedEmail: string,
   userId: string,
 ): Promise<{ pendingInvites: number; acceptedInvites: number }> {
-  const [pendingInvites, acceptedInvites] = await Promise.all([
-    CampaignInviteModel.countDocuments({
-      normalizedEmail,
-      status: 'pending',
-    }),
-    CampaignInviteModel.countDocuments({
-      acceptedByUserId: userId,
-      status: 'accepted',
-    }),
-  ])
-
-  return { pendingInvites, acceptedInvites }
+  return countInvitesForAdminDependency(normalizedEmail, userId)
 }
 
 export async function getControlledCharacterCount(userId: string): Promise<number> {
-  const memberships = await CampaignMembershipModel.find({ userId })
-    .select('controlledCharacterId controlledCharacterIds')
-    .lean<{ controlledCharacterId?: string | null; controlledCharacterIds?: string[] }[]>()
-
-  return memberships.reduce(
-    (total, membership) =>
-      total +
-      (membership.controlledCharacterId ? 1 : membership.controlledCharacterIds?.length ? 1 : 0),
-    0,
-  )
+  return countControlledCharactersForUser(userId)
 }
 
 export async function userOwnsCampaigns(userId: string): Promise<boolean> {
-  const owned = await CampaignMembershipModel.countDocuments({
-    userId,
-    campaignRole: 'owner',
-  })
-  return owned > 0
+  return membershipUserOwnsCampaigns(userId)
 }
 
 export async function computeDeleteBlockers({

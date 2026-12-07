@@ -11,7 +11,12 @@ import type {
 import { loadCampaignTemplates } from '@rpg/catalog/presets'
 
 import { CampaignModel, type CampaignSchemaType } from './campaign.model'
-import { CampaignMembershipModel } from './campaign-membership.model'
+import {
+  campaignMembershipExists,
+  countPlayerMembersByCampaignIds,
+  listMembershipListRecordsForUser,
+  touchMembershipLastOpened,
+} from './membership/campaign-membership.repository'
 import { persistCreatedCampaign } from './create-campaign-persistence.lib'
 import {
   sendInitialCampaignInvites,
@@ -53,19 +58,6 @@ function readControlledCharacterId(membership: MembershipListRecord | undefined)
   return legacy[0] ?? null
 }
 
-async function countPlayerMembersByCampaignIds(
-  campaignIds: readonly string[],
-): Promise<Map<string, number>> {
-  if (campaignIds.length === 0) return new Map()
-
-  const rows = await CampaignMembershipModel.aggregate<{ _id: string; count: number }>([
-    { $match: { campaignId: { $in: [...campaignIds] }, campaignRole: 'pc' } },
-    { $group: { _id: '$campaignId', count: { $sum: 1 } } },
-  ])
-
-  return new Map(rows.map((row) => [row._id, row.count]))
-}
-
 function membershipLastOpenedIso(membership: MembershipListRecord | undefined): string | null {
   const value = membership?.lastOpenedAt
   if (!value) return null
@@ -76,12 +68,7 @@ function membershipLastOpenedIso(membership: MembershipListRecord | undefined): 
 export async function touchCampaignOpened(userId: string, campaignId: string): Promise<boolean> {
   if (!isValidObjectId(campaignId)) return false
 
-  const result = await CampaignMembershipModel.updateOne(
-    { campaignId, userId },
-    { $set: { lastOpenedAt: new Date() } },
-  )
-
-  return result.matchedCount === 1
+  return touchMembershipLastOpened(userId, campaignId)
 }
 
 export async function createCampaign(
@@ -114,9 +101,7 @@ export function listCampaignTemplates(): CampaignTemplate[] {
  * campaigns they merely belong to. Sorted by name for a stable switcher order.
  */
 export async function listCampaignsForUser(userId: string): Promise<CampaignListItem[]> {
-  const memberships = await CampaignMembershipModel.find({ userId })
-    .select('campaignId campaignRole controlledCharacterId controlledCharacterIds lastOpenedAt')
-    .lean<MembershipListRecord[]>()
+  const memberships = await listMembershipListRecordsForUser(userId)
 
   const membershipByCampaignId = new Map(
     memberships.map((membership) => [membership.campaignId, membership]),
@@ -267,8 +252,5 @@ export async function updateCampaign(
 /** Whether the user has any membership in the given campaign. */
 export async function isCampaignMember(userId: string, campaignId: string): Promise<boolean> {
   if (!isValidObjectId(campaignId)) return false
-  const membership = await CampaignMembershipModel.findOne({ campaignId, userId })
-    .select('_id')
-    .lean()
-  return membership !== null
+  return campaignMembershipExists(campaignId, userId)
 }

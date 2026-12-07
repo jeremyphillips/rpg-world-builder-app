@@ -260,3 +260,34 @@ export async function revokeAcceptedInvitesForMemberRemoval(
 
   return result.modifiedCount
 }
+
+export async function countInvitesForAdminDependency(
+  normalizedEmail: string,
+  userId: string,
+): Promise<{ pendingInvites: number; acceptedInvites: number }> {
+  const [pendingInvites, acceptedInvites] = await Promise.all([
+    CampaignInviteModel.countDocuments({
+      normalizedEmail,
+      status: 'pending',
+    }),
+    CampaignInviteModel.countDocuments({
+      acceptedByUserId: userId,
+      status: 'accepted',
+    }),
+  ])
+
+  return { pendingInvites, acceptedInvites }
+}
+
+export async function deleteInvitesForAdminUser(
+  normalizedEmail: string,
+  userId: string,
+): Promise<{ deletedCount: number }> {
+  const result = await CampaignInviteModel.deleteMany({
+    $or: [
+      { normalizedEmail, status: 'pending' },
+      { acceptedByUserId: userId, status: 'accepted' },
+    ],
+  })
+  return { deletedCount: result.deletedCount }
+}

@@ -11,7 +11,7 @@ import { isCampaignManager, resolveCampaignCharacterAccess } from '@rpg/contract
 
 import { HttpError } from '../../lib/http-error'
 import { findNpcById, findPcById } from '../character'
-import { CampaignMembershipModel } from './campaign-membership.model'
+import { findCampaignMembershipLeanByCampaignAndUser } from './membership/campaign-membership.repository'
 import { findCampaignById } from './find-campaign-by-id'
 import {
   findOpenParticipation,
@@ -197,10 +197,10 @@ export async function resolveCharacterRoutingContext(
       return null
     }
 
-    const membership = await CampaignMembershipModel.findOne({
-      campaignId: participation.campaignId,
-      userId: viewerUserId,
-    }).lean()
+    const membership = await findCampaignMembershipLeanByCampaignAndUser(
+      participation.campaignId,
+      viewerUserId,
+    )
 
     if (!membership) {
       return null
@@ -219,10 +219,10 @@ export async function assertViewerCampaignMembership(input: {
   viewerUserId: string
   characterId: string
 }): Promise<{ ok: false; error: HttpError } | { ok: true }> {
-  const membership = await CampaignMembershipModel.findOne({
-    campaignId: input.campaignId,
-    userId: input.viewerUserId,
-  }).lean()
+  const membership = await findCampaignMembershipLeanByCampaignAndUser(
+    input.campaignId,
+    input.viewerUserId,
+  )
 
   if (!membership) {
     return accessFailure({

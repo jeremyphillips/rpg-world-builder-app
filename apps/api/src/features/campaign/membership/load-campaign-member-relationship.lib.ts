@@ -17,7 +17,7 @@ import {
 import { listCharactersForUser } from '../../character'
 import { CharacterModel } from '../../character/character.model'
 import { CampaignMembershipModel } from '../campaign-membership.model'
-import { findCampaignMembershipByCampaignAndUser } from '../participation/create-or-confirm-player-membership'
+import { findCampaignMembershipByCampaignAndUser } from './campaign-membership.repository'
 import {
   findOpenParticipationForCharacter,
   listOpenParticipationsForCampaign,

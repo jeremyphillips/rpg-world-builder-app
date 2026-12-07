@@ -4,7 +4,8 @@ import type {
   CampaignRole,
 } from '@rpg/contracts'
 
-import { CampaignMembershipModel, findCampaignById } from '../campaign'
+import { findCampaignById } from '../campaign'
+import { listAdminMembershipRecordsForUser } from '../campaign/membership/campaign-membership.repository'
 import { matchesTextSearchQuery } from '../../lib/text-search.lib'
 
 type MembershipRecord = {
@@ -16,23 +17,11 @@ type MembershipRecord = {
   joinedAt?: Date | null
 }
 
-function buildRoleFilter(role: AdminUserCampaignListQuery['role']): Record<string, unknown> {
-  if (role === 'all') return {}
-  return { campaignRole: role }
-}
-
 export async function listAdminUserCampaigns(
   userId: string,
   query: AdminUserCampaignListQuery,
 ): Promise<AdminUserCampaignListItem[]> {
-  const memberships = await CampaignMembershipModel.find({
-    userId,
-    ...buildRoleFilter(query.role),
-  })
-    .select(
-      'campaignId campaignRole controlledCharacterId controlledCharacterIds invitedAt joinedAt',
-    )
-    .lean<MembershipRecord[]>()
+  const memberships = await listAdminMembershipRecordsForUser(userId, query.role)
 
   const items: AdminUserCampaignListItem[] = []
 

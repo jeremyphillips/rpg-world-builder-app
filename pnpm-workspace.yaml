@@ -6,6 +6,7 @@ packages:
   - 'tools/vocab/set-integration'
   - 'tools/content-types'
   - 'tools/building-refactor'
+  - 'tools/migrations'
 
 allowBuilds:
   '@swc/core': true

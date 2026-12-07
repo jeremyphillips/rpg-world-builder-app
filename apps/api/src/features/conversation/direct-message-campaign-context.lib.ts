@@ -2,7 +2,10 @@ import type { CampaignRole } from '@rpg/contracts'
 import { isValidObjectId } from 'mongoose'
 
 import { CampaignModel } from '../campaign'
-import { CampaignMembershipModel } from '../campaign'
+import {
+  listMembershipCampaignIdsForUser,
+  listMembershipsForCampaignIds,
+} from '../campaign/membership/campaign-membership.repository'
 import { loadCampaignMemberRelationshipForUser } from '../campaign/membership/load-campaign-member-relationship.lib'
 import {
   isEligibleDirectMessagePeerInSharedCampaign,
@@ -36,13 +39,9 @@ async function loadDirectMessageMembershipContext(
 export async function loadDirectMessageCampaignBundles(
   viewerUserId: string,
 ): Promise<DirectMessageCampaignBundle[]> {
-  const viewerMemberships = await CampaignMembershipModel.find({ userId: viewerUserId })
-    .select('campaignId')
-    .lean<{ campaignId: string }[]>()
-
-  const campaignIds = viewerMemberships
-    .map((membership) => membership.campaignId)
-    .filter((campaignId) => isValidObjectId(campaignId))
+  const campaignIds = (await listMembershipCampaignIdsForUser(viewerUserId)).filter((campaignId) =>
+    isValidObjectId(campaignId),
+  )
 
   if (campaignIds.length === 0) return []
 
@@ -50,9 +49,7 @@ export async function loadDirectMessageCampaignBundles(
     CampaignModel.find({ _id: { $in: campaignIds } })
       .select('identity.name')
       .lean<{ _id: unknown; identity: { name: string } }[]>(),
-    CampaignMembershipModel.find({ campaignId: { $in: campaignIds } })
-      .select('campaignId userId campaignRole')
-      .lean<{ campaignId: string; userId: string; campaignRole: string }[]>(),
+    listMembershipsForCampaignIds(campaignIds),
   ])
 
   const campaignNameById = new Map(campaignDocs.map((doc) => [String(doc._id), doc.identity.name]))

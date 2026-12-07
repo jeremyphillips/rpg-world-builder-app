@@ -1,7 +1,5 @@
 import type { CampaignInvite } from '@rpg/contracts'
-import { CAMPAIGN_MANAGE_ROLES } from '@rpg/contracts'
-
-import { CampaignMembershipModel } from '../campaign'
+import { listManagerUserIdsForCampaign } from '../campaign/membership/campaign-membership.repository'
 import { findCampaignById } from '../campaign'
 import { findInviteById } from '../campaign-invite'
 import { findSessionUserById, findUserByEmail } from '../user'
@@ -26,16 +24,7 @@ async function listCampaignManagerUserIds(
   campaignId: string,
   excludeUserId?: string,
 ): Promise<string[]> {
-  const memberships = await CampaignMembershipModel.find({
-    campaignId,
-    campaignRole: { $in: CAMPAIGN_MANAGE_ROLES },
-  })
-    .select('userId')
-    .lean<{ userId: string }[]>()
-
-  return memberships
-    .map((membership) => membership.userId)
-    .filter((userId) => userId !== excludeUserId)
+  return listManagerUserIdsForCampaign(campaignId, excludeUserId)
 }
 
 export async function publishCampaignInviteReceivedNotification(input: {

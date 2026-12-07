@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import * as mongoTransaction from '../../lib/mongo-transaction'
 import { CampaignInviteModel } from './campaign-invite.model'
-import { CampaignMembershipModel } from '../campaign'
+import { CampaignMembershipModel } from '../campaign/campaign-membership.model'
 import { makeTestCampaign } from '../../test/fixtures/campaigns'
 import { makeTestUser } from '../../test/fixtures/users'
 import { useIntegrationDb } from '../../test/setup/integration-db'

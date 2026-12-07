@@ -5,8 +5,8 @@ import { MEDIA_UPLOAD_FORM_FIELD } from '@rpg/contracts'
 
 import { CSRF_HEADER } from '../../lib/cookies'
 import { MINIMAL_PNG_BUFFER } from '../../test/fixtures/media-images'
-import { CampaignCharacterParticipationModel } from '../campaign'
-import { CampaignMembershipModel } from '../campaign'
+import { CampaignCharacterParticipationModel } from '../campaign/participation/campaign-character-participation.model'
+import { CampaignMembershipModel } from '../campaign/campaign-membership.model'
 import { createTestCampaign, registerAndLoginTestUser } from '../../test/auth-agent'
 import { registerCampaignMember } from '../../test/helpers/campaign-membership'
 import {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { CSRF_HEADER } from '../../../lib/cookies'
-import { CampaignMembershipModel } from '..'
+import { CampaignMembershipModel } from '../campaign-membership.model'
 import { createTestCampaign, registerAndLoginTestUser } from '../../../test/auth-agent'
 import {
   minimalNpcRequestInput,

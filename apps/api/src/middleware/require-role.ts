@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express'
 import type { CampaignRole, PlatformRole } from '@rpg/contracts'
 
-import { CampaignMembershipModel } from '../features/campaign/campaign-membership.model'
+import { findCampaignMembershipLeanByCampaignAndUser } from '../features/campaign/membership/campaign-membership.repository'
 import {
   loadCampaignMemberRelationshipForUser,
   pcCharacterIdsForRelationship,
@@ -63,10 +63,7 @@ export function requireCampaignRole(...roles: CampaignRole[]) {
     const campaignId = Array.isArray(campaignIdParam) ? campaignIdParam[0]! : campaignIdParam
 
     try {
-      const membership = await CampaignMembershipModel.findOne({
-        campaignId,
-        userId: req.user.id,
-      }).lean()
+      const membership = await findCampaignMembershipLeanByCampaignAndUser(campaignId, req.user.id)
 
       if (!membership) {
         next(HttpError.forbidden('Not a member of this campaign'))
