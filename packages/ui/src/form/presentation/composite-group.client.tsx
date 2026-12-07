@@ -4,10 +4,8 @@ import * as React from 'react'
 
 import { cn } from '../../lib/utils'
 import type { FieldSize } from '../../components/ui/field.client'
-import { FieldHintBelowLabel } from '../../components/ui/field.client'
 import {
   fieldAnatomyStackVariants,
-  fieldLabelHintStackClasses,
   fieldSetInFlowLegendClasses,
 } from '../../components/ui/field.variants'
 import { normalizeFieldHint } from '../field-config'
@@ -45,18 +43,15 @@ export function CompositeGroup({
   const header = (
     <FormSectionHeader
       label={heading.label}
+      hint={heading.hint}
       headingScale="field"
       size={size}
       showVisibleLabel={showVisibleLabel}
-      id={headingId}
+      id={hintText ? hintId : headingId}
       action={heading.action}
+      className="ui-field-group__heading"
     />
   )
-
-  const hintNode =
-    hintText != null && hintText !== '' ? (
-      <FieldHintBelowLabel hint={hintText} hintId={hintId} size={size} />
-    ) : null
 
   const describedBy = hintText ? hintId : undefined
 
@@ -74,7 +69,6 @@ export function CompositeGroup({
         aria-describedby={describedBy}
       >
         <legend className={fieldSetInFlowLegendClasses}>{header}</legend>
-        {hintNode}
         {children}
       </fieldset>
     )
@@ -88,10 +82,7 @@ export function CompositeGroup({
       aria-describedby={describedBy}
       className={stackClassName}
     >
-      <div className={cn(hintText ? fieldLabelHintStackClasses : undefined, 'min-w-0')}>
-        {header}
-        {hintNode}
-      </div>
+      <div className="min-w-0">{header}</div>
       {children}
     </div>
   )

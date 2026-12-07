@@ -73,7 +73,7 @@ export function resolveFieldRootClassName(options: {
   const layoutClassName = options.rowParticipation
     ? fieldRowParticipationClasses
     : useAnatomy
-      ? 'flex flex-col'
+      ? 'ui-field'
       : fieldAnatomyStackVariants({ size: options.size })
 
   return cn(

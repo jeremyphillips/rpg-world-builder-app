@@ -426,6 +426,7 @@ describe('TabbedForm shell', () => {
               },
               {
                 kind: 'slot',
+                composition: 'content',
                 name: 'registration-probe',
                 render: () => <TabbedSnapshot />,
               },

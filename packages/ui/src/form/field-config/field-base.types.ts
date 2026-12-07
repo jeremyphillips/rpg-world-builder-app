@@ -225,17 +225,16 @@ export interface BaseFieldConfig {
    */
   presentation?: FieldPresentationConfig
 }
-export const OPTIONAL_DISCLOSURE_FIELD_KINDS = [
-  'text',
-  'textSuggestions',
-  'textarea',
-  'richtext',
-  'select',
-  'combobox',
-  'rollValue',
-  'joinedPair',
-] as const
-export type OptionalDisclosureFieldKind = (typeof OPTIONAL_DISCLOSURE_FIELD_KINDS)[number]
+export {
+  OPTIONAL_DISCLOSURE_COMPATIBLE_FIELD_KINDS,
+  OPTIONAL_DISCLOSURE_FIELD_KINDS,
+  type OptionalDisclosureCompatibleFieldKind,
+  type OptionalDisclosureFieldKind,
+  fieldConfigSupportsOptionalDisclosure,
+  fieldConfigUsesOptionalDisclosureLeafPath,
+  fieldKindIsOptionalDisclosureCompatible,
+  formatOptionalDisclosureCompatibleKinds,
+} from './optional-disclosure-compatibility.lib'
 
 /** Prompt before clearing optional dependent or disclosure field content. */
 export type ConfirmBeforeClearConfig = {
@@ -311,6 +310,16 @@ export type OptionalDisclosureConfig = {
   sourcePreview?: OptionalDisclosureSourcePreview
   /** Value written when the add action opens a structured field. */
   seedWhen?: (values: Record<string, unknown>) => unknown
+  /**
+   * Optional object group only: whether `seedWhen` runs when the add action opens
+   * the editor. Defaults to seeding only when the watched object is absent or empty.
+   */
+  shouldSeedWhen?: (watched: unknown) => boolean
+  /**
+   * Scalar optional fields may override when a stored value keeps the disclosure
+   * expanded. Defaults to a non-empty numeric or string value.
+   */
+  populatedWhen?: (value: unknown) => boolean
   /** Disables the add action. Does not disable an open editor. */
   addDisabled?: boolean
   /** Disables the add action from watched values; optional caption while collapsed. */

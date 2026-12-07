@@ -1,4 +1,4 @@
-import { SENSE_RANGES } from '@rpg/contracts'
+import { SENSE_RANGES, TELEPATHY_MILE_FEET } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -6,6 +6,7 @@ import {
   SENSE_RANGE_PLACEHOLDER,
   SENSE_RANGE_UNIT,
   senseRangeJoinedPairField,
+  telepathyJoinedPairField,
   telepathyRangeAmountOptions,
   telepathyRangeFromFeet,
 } from './content-sense-range-form-fields'
@@ -30,8 +31,24 @@ describe('content-sense-range-form-fields', () => {
     expect(telepathyRangeAmountOptions('ft').map((option) => option.value)).toEqual([
       ...SENSE_RANGES,
     ])
-    expect(telepathyRangeAmountOptions('mile')).toEqual([{ value: 1, label: '1' }])
+    expect(telepathyRangeAmountOptions('mile')).toEqual([
+      { value: TELEPATHY_MILE_FEET, label: '1' },
+    ])
     expect(feetFromTelepathyRange(1, 'mile')).toBe(5280)
     expect(telepathyRangeFromFeet(5280)).toEqual({ amount: 1, unit: 'mile' })
+  })
+
+  it('binds telepathy joinedPair to persisted feet and ephemeral unit paths', () => {
+    const field = telepathyJoinedPairField()
+    expect(field.start).toMatchObject({
+      name: 'communication.telepathy',
+      clearable: true,
+    })
+    expect(field.end).toMatchObject({
+      name: 'communication.telepathyUnit',
+      defaultValue: 'ft',
+    })
+    expect(field.presetsByUnit?.mile).toEqual([{ value: TELEPATHY_MILE_FEET, label: '1' }])
+    expect(field.clearAmountWhenUnitChanges).toBeUndefined()
   })
 })

@@ -11,6 +11,7 @@ export function resolutionFields(ctx: ContentFormCtx): FormItem[] {
   return [
     {
       kind: 'slot',
+      composition: 'content',
       name: '_resolutionEmptyState',
       visibility: visibleWhenNoResolution(),
       render: () => createElement(SpellResolutionEmptyState),

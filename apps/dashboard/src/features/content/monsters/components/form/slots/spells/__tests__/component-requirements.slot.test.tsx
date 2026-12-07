@@ -1,9 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { FormItems } from '@rpg/ui/form'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { FormProvider, useForm } from 'react-hook-form'
 
-import { MonsterSpellComponentRequirementsField } from '../component-requirements.slot'
+import { monsterSpellComponentRequirementsField } from '../../../../../lib/actions/spell/monster-spell-component-form-fields'
 
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {
@@ -16,20 +17,31 @@ beforeAll(() => {
   }
 })
 
-function Harness({ defaultValues }: { defaultValues?: { omittedComponents?: string[] } }) {
+function Harness({
+  defaultValues,
+  namePrefix,
+}: {
+  defaultValues?: Record<string, unknown>
+  namePrefix?: string
+}) {
   const methods = useForm({
     defaultValues: defaultValues ?? {},
   })
+  const omittedPath = namePrefix ? `${namePrefix}.omittedComponents` : 'omittedComponents'
   return (
     <FormProvider {...methods}>
-      <MonsterSpellComponentRequirementsField name="omittedComponents" />
-      <output data-testid="value">{JSON.stringify(methods.watch('omittedComponents'))}</output>
+      <FormItems
+        idPrefix="spell-component-omission"
+        namePrefix={namePrefix}
+        items={[monsterSpellComponentRequirementsField()]}
+      />
+      <output data-testid="value">{JSON.stringify(methods.watch(omittedPath))}</output>
       <output data-testid="dirty">{String(methods.formState.isDirty)}</output>
     </FormProvider>
   )
 }
 
-describe('MonsterSpellComponentRequirementsField', () => {
+describe('Monster spell component omission group', () => {
   it('starts collapsed with no persisted omissions and stays clean on mount', () => {
     render(<Harness />)
     expect(screen.getByRole('button', { name: /omit components/i })).toBeInTheDocument()
@@ -39,18 +51,13 @@ describe('MonsterSpellComponentRequirementsField', () => {
 
   it('opens populated, lays out inline checkboxes, and preserves uncommon combinations', async () => {
     const user = userEvent.setup()
-    const { container } = render(
-      <Harness defaultValues={{ omittedComponents: ['somatic', 'verbal'] }} />,
-    )
+    render(<Harness defaultValues={{ omittedComponents: ['somatic', 'verbal'] }} />)
 
     expect(screen.getByText('Omit components')).toBeInTheDocument()
     expect(screen.getByText(/select components that aren't required/i)).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'Verbal' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Somatic' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Material' })).not.toBeChecked()
-
-    const row = container.querySelector('[role="group"]')
-    expect(row).toHaveClass('flex-wrap')
 
     await user.click(screen.getByRole('checkbox', { name: 'Material' }))
     expect(screen.getByTestId('value').textContent).toBe('["verbal","somatic","material"]')

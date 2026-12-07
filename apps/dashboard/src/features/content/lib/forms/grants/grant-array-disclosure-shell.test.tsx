@@ -70,6 +70,7 @@ const grantFields: FormItem[] = [
       },
       {
         kind: 'slot',
+        composition: 'effect',
         name: 'spellIds',
         render: () => null,
       },

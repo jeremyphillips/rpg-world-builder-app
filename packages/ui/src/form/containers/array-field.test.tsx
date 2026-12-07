@@ -143,6 +143,7 @@ describe('ArrayFieldRenderer', () => {
                   ? [
                       {
                         kind: 'slot' as const,
+                        composition: 'effect' as const,
                         name: 'duplicate',
                         boundNames: slot === 'duplicate' ? ['name'] : undefined,
                         visibility: {
@@ -933,6 +934,7 @@ describe('ArrayFieldRenderer', () => {
     const fields: FormItem[] = [
       {
         kind: 'slot',
+        composition: 'effect',
         name: '_registerRowId',
         render: () => <RegisterDomainRowId />,
       },
