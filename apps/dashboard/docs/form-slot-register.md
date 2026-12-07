@@ -205,15 +205,15 @@ lasts as long as that form `control`. Do not unify those lifetimes. One confirm
 is one author action. The handlers still publish sequential `setValue` and
 field-array updates. Consequence copy stays as written.
 
-| Identity                                                                                   | Owner            | Controller                   |
-| ------------------------------------------------------------------------------------------ | ---------------- | ---------------------------- |
-| `formsShapeShifting` (designation, removal, remove-all)                                    | Monster forms    | `useMonsterFormsLifecycle`   |
-| `_resolutionChangeConfirm`, `_resolutionChangeNotice`                                      | Spell resolution | `useResolutionChangeConfirm` |
-| `_resolutionSelectionModeSelect`, `_resolutionProximitySelect`, `_resolutionHowItResolves` | Spell resolution | `requestResolutionChange`    |
-| `startingPointId`, `_organizationEditFamiliarType`                                         | Organization     | feature confirm              |
-| `spellcastingFeatureAvailability`                                                          | Class            | feature confirm              |
-| `castingAbility` (row variants)                                                            | Monster actions  | feature confirm              |
-| `armorClass.bodyArmor`, `armorClass.shield`                                                | Armor            | replacement transaction      |
+| Identity                                                                                                                         | Owner            | Controller                   |
+| -------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------- |
+| `formsShapeShifting` (designation, removal, remove-all)                                                                          | Monster forms    | `useMonsterFormsLifecycle`   |
+| `_resolutionChangeConfirm`, `_resolutionChangeNotice`                                                                            | Spell resolution | `useResolutionChangeConfirm` |
+| `_resolutionSelectionModeSelect`, `_resolutionProximitySelect`, `_resolutionMethodSelect`, `_resolutionApplicationPatternSelect` | Spell resolution | `requestResolutionChange`    |
+| `startingPointId`, `_organizationEditFamiliarType`                                                                               | Organization     | feature confirm              |
+| `spellcastingFeatureAvailability`                                                                                                | Class            | feature confirm              |
+| `castingAbility` (row variants)                                                                                                  | Monster actions  | feature confirm              |
+| `armorClass.bodyArmor`, `armorClass.shield`                                                                                      | Armor            | replacement transaction      |
 
 ## Value-mapping exception
 
@@ -331,7 +331,6 @@ reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (
 | `communication.telepathy`               | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement                |
 | `culture.naming.personalNameComponents` | `species-culture-form-fields.ts`           | Optional-disclosure empty-list semantics              |
 | `multiattackUseStepRepetition`          | `monster-multiattack-form-fields.tsx`      | Factory returns items vs legacy render                |
-| `_resolutionHowItResolves`              | `resolution-form-slots.ts`                 | Transactional confirm slots                           |
 | `omittedComponents` (spell)             | `monster-spell-component-form-fields.tsx`  | Checkbox group vs chips decision                      |
 
 Effect, control, group, and content classifications for migrated identities live in
