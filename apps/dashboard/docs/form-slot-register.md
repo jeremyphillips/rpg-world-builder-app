@@ -144,8 +144,8 @@ visible control is absent. `valueSyncs` and `optionalDisclosure` do not.
 outcome-row damage fields).
 
 `optionalDisclosure` treats a populated array as expanded. Species
-`personalNameComponents` can use that only if `undefined`, `[]`, and a
-non-empty list stay distinct in the payload. Monster `omittedComponents` is a
+`personalNameComponents` is a schema **group** with multi-select `chips`; save
+normalizes empty form arrays to an omitted key. Monster `omittedComponents` is a
 checkbox group. `_turnLimit` is a control slot: one checkbox writes
 `onceUntilNextTurn: true` or omits the key.
 
@@ -167,17 +167,18 @@ that a `reset` or other programmatic write is impossible.
 
 ## Migrated off slots
 
-| Identity                                                                     | Replacement                                                    |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `_editionPresetEffects`                                                      | `buildMechanicsValueSyncs()`                                   |
-| `_mechanicsLeadCopy`                                                         | `mechanics-lead-copy-display.lib.ts`                           |
-| `_resolutionEffectsApplicationLabel`                                         | `resolution-effects-application-label-display.lib.ts`          |
-| `_standardLevelRangeSummary`, `_extendedLevelRangeSummary`                   | `level-range-summary-display.lib.ts`                           |
-| `_resolutionSelectionHints`                                                  | `resolution-selection-hints-display.lib.ts`                    |
-| `spellcastingFeatureSummary`                                                 | `classSpellcastingFeatureSummaryDisplay()` (`featureTableRow`) |
-| `cultureNamingAlert`, `_effectsPersistenceNotice`, `_grantTypeMissingRepair` | `kind: 'display'`                                              |
-| `buildAdvisories`                                                            | `monsterFormAdvisoryDisplay()`                                 |
-| `baseStatistics`                                                             | `defined-form-base-statistics` display                         |
+| Identity                                                                     | Replacement                                                              |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `_editionPresetEffects`                                                      | `buildMechanicsValueSyncs()`                                             |
+| `_mechanicsLeadCopy`                                                         | `mechanics-lead-copy-display.lib.ts`                                     |
+| `_resolutionEffectsApplicationLabel`                                         | `resolution-effects-application-label-display.lib.ts`                    |
+| `_standardLevelRangeSummary`, `_extendedLevelRangeSummary`                   | `level-range-summary-display.lib.ts`                                     |
+| `_resolutionSelectionHints`                                                  | `resolution-selection-hints-display.lib.ts`                              |
+| `spellcastingFeatureSummary`                                                 | `classSpellcastingFeatureSummaryDisplay()` (`featureTableRow`)           |
+| `cultureNamingAlert`, `_effectsPersistenceNotice`, `_grantTypeMissingRepair` | `kind: 'display'`                                                        |
+| `buildAdvisories`                                                            | `monsterFormAdvisoryDisplay()`                                           |
+| `baseStatistics`                                                             | `defined-form-base-statistics` display                                   |
+| `culture.naming.personalNameComponents`                                      | `culturePersonalNameComponentsField()` optional-disclosure group + chips |
 
 ## Conditional
 
@@ -348,10 +349,9 @@ reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (
 
 ### Remaining legacy identities (§13 holdouts)
 
-| Identity                                | Location                                   | Blocker                                  |
-| --------------------------------------- | ------------------------------------------ | ---------------------------------------- |
-| `communication.telepathy`               | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement   |
-| `culture.naming.personalNameComponents` | `species-culture-form-fields.ts`           | Optional-disclosure empty-list semantics |
+| Identity                  | Location                                   | Blocker                                |
+| ------------------------- | ------------------------------------------ | -------------------------------------- |
+| `communication.telepathy` | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement |
 
 Effect, control, group, and content classifications for migrated identities live in
 [forms.md — Slot compositions](../../../packages/ui/docs/forms.md#slot-compositions-kindslot).
