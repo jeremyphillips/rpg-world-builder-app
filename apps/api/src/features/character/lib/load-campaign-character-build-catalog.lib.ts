@@ -2,12 +2,20 @@ import type {
   CharacterBuildCatalog,
   CharacterClass,
   ContentPlayActor,
+  Equipment,
+  Feat,
+  Organization,
+  SkillProficiency,
+  Species,
+  Spell,
   SystemRulesetId,
 } from '@rpg/contracts'
-
 import { resolveClassesListForCampaign } from '../../content/classes/derive-classes-catalog'
 import { resolveSubclassClassListSlice } from '../../content/classes/resolve-subclass-class-list-slice'
-import { getContentTypeConfig } from '../../content'
+import { equipmentContentConfig } from '../../content/equipment/equipment.config'
+import { featContentConfig } from '../../content/feats/feats.config'
+import type { ContentTypeConfig } from '../../content/lib/content-type-config'
+import { organizationContentConfig } from '../../content/organizations/organizations.config'
 import {
   resolveCatalogForCampaign,
   resolveContentListForCampaign,
@@ -18,6 +26,9 @@ import {
   type CatalogListFilter,
 } from '../../content/lib/apply-catalog-list-filter'
 import type { CatalogMembershipFilterInput } from '../../content/lib/filter-catalog-for-viewer'
+import { skillProficiencyContentConfig } from '../../content/skill-proficiencies/skill-proficiencies.config'
+import { speciesContentConfig } from '../../content/species/species.config'
+import { spellContentConfig } from '../../content/spells/spells.config'
 import { subclassContentConfig } from '../../content/subclasses/subclasses.config'
 import { listRulesetLanguageOptions } from '../../ruleset'
 
@@ -29,13 +40,13 @@ type CampaignCatalogContentType =
   | 'organizations'
   | 'feats'
 
-async function listFilteredCampaignContent<T extends { id: string; campaignAccess: unknown }>(
+async function listFilteredCampaignCatalogItems<T extends { id: string }>(
   campaignId: string,
   contentType: CampaignCatalogContentType,
+  config: ContentTypeConfig<T>,
   filter: CatalogListFilter,
 ): Promise<T[]> {
-  const config = getContentTypeConfig(contentType)
-  const items = (await resolveCatalogForCampaign(config, campaignId)) as T[]
+  const items = await resolveCatalogForCampaign(config, campaignId)
   const withCampaignAccess = await attachCampaignAccessForTargetType(campaignId, contentType, items)
   return applyCatalogListFilter(withCampaignAccess, filter) as T[]
 }
@@ -80,13 +91,33 @@ export async function loadCampaignCharacterBuildCatalog({
 
   const [species, classes, spells, equipment, skillProficiencies, organizations, feats] =
     await Promise.all([
-      listFilteredCampaignContent(campaignId, 'species', filter),
+      listFilteredCampaignCatalogItems<Species>(
+        campaignId,
+        'species',
+        speciesContentConfig,
+        filter,
+      ),
       loadCampaignClasses(campaignId, filter),
-      listFilteredCampaignContent(campaignId, 'spells', filter),
-      listFilteredCampaignContent(campaignId, 'equipment', filter),
-      listFilteredCampaignContent(campaignId, 'skill-proficiencies', filter),
-      listFilteredCampaignContent(campaignId, 'organizations', filter),
-      listFilteredCampaignContent(campaignId, 'feats', filter),
+      listFilteredCampaignCatalogItems<Spell>(campaignId, 'spells', spellContentConfig, filter),
+      listFilteredCampaignCatalogItems<Equipment>(
+        campaignId,
+        'equipment',
+        equipmentContentConfig,
+        filter,
+      ),
+      listFilteredCampaignCatalogItems<SkillProficiency>(
+        campaignId,
+        'skill-proficiencies',
+        skillProficiencyContentConfig,
+        filter,
+      ),
+      listFilteredCampaignCatalogItems<Organization>(
+        campaignId,
+        'organizations',
+        organizationContentConfig,
+        filter,
+      ),
+      listFilteredCampaignCatalogItems<Feat>(campaignId, 'feats', featContentConfig, filter),
     ])
 
   return {

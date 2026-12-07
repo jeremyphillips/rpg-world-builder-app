@@ -8,14 +8,6 @@ import { findCampaignById } from '../campaign'
 import { listAdminMembershipRecordsForUser } from '../campaign/membership/campaign-membership.repository'
 import { matchesTextSearchQuery } from '../../lib/text-search.lib'
 
-type MembershipRecord = {
-  campaignId: string
-  campaignRole: string
-  controlledCharacterId?: string | null
-  invitedAt: Date
-  joinedAt?: Date | null
-}
-
 export async function listAdminUserCampaigns(
   userId: string,
   query: AdminUserCampaignListQuery,
@@ -31,6 +23,7 @@ export async function listAdminUserCampaigns(
     if (!matchesTextSearchQuery(campaign.identity.name, query.q)) continue
 
     const joinedAt = membership.joinedAt ?? membership.invitedAt
+    if (!joinedAt) continue
 
     items.push({
       campaign: {

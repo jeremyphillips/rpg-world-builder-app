@@ -29,8 +29,6 @@ export type CampaignViewerParticipationInput = {
   controlledCharacterId: string | null
   /** Owned open participations in this campaign for health-backed policies. */
   userOwnedOpenParticipationCharacterIds: string[]
-  /** @deprecated Derived roster slice; prefer `userOwnedOpenParticipationCharacterIds`. */
-  openParticipatingCharacterIds?: string[]
 }
 
 function resolvePcParticipationState(

@@ -169,12 +169,3 @@ export function resolveCampaignOnboardingAccessFromHealth({
 
   return { kind: 'forbidden', reason: 'membership_invalid' }
 }
-
-/** @deprecated Use health-backed recovery helpers with viewer state kind checks. */
-export function isCampaignHealthSelfRecoverable(health: CampaignMemberHealthArm): boolean {
-  return (
-    health === 'awaiting_assignment' ||
-    health === 'repair.participation_without_control' ||
-    health === 'repair.control_without_participation'
-  )
-}

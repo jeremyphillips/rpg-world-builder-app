@@ -185,7 +185,7 @@ describe('campaign.member.assigned notification integration', () => {
     expect(ownerNotification).toBeNull()
   })
 
-  it('does not publish for idempotent, already_complete, conflict, or integrity outcomes', async () => {
+  it('does not publish extra notifications for idempotent or already_complete replays', async () => {
     const { id: campaignId, owner } = await makeTestCampaign()
     const player = await makeTestUser({ email: 'no-notify-outcomes@example.com' })
     await acceptInviteForPlayer(campaignId, owner.id, player)
@@ -335,6 +335,7 @@ describe('campaign.member.assigned notification integration', () => {
       dedupeKey: campaignMemberAssignedDedupeKey('membership-dedupe-read'),
     })
     expect(afterReplay?.readAt).toBe(readNotification?.readAt)
+    expect(afterReplay?.seenAt).toBe(readNotification?.seenAt)
   })
 
   it('does not persist a notification when assignment transaction rolls back', async () => {

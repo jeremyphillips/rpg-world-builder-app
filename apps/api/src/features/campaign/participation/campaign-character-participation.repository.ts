@@ -253,20 +253,6 @@ export function intersectControlledCharacterIdWithOpenParticipation(
     : []
 }
 
-/** @deprecated Prefer `intersectControlledCharacterIdWithOpenParticipation`. */
-export function intersectControlledCharacterIdsWithOpenParticipation(
-  controlledCharacterIdOrLegacyIds: string | null | readonly string[],
-  openParticipationCharacterIds: readonly string[],
-): string[] {
-  const controlledCharacterId = Array.isArray(controlledCharacterIdOrLegacyIds)
-    ? (controlledCharacterIdOrLegacyIds[0] ?? null)
-    : controlledCharacterIdOrLegacyIds
-  return intersectControlledCharacterIdWithOpenParticipation(
-    controlledCharacterId,
-    openParticipationCharacterIds,
-  )
-}
-
 export async function resolveOpenControlledPcCharacterIds(
   campaignId: string,
   controlledCharacterId: string | null,

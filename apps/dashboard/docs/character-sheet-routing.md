@@ -132,9 +132,10 @@ assignments** — not raw membership control ids or a fixed list link.
   detail, onboarding). `activeSection` drives sidebar highlighting via prefix
   matching on `/campaigns/:campaignId/characters` (including detail routes) or
   the onboarding route only.
-- **Cache invalidation:** control assign/remove and onboarding-complete flows
-  invalidate `campaignsQueryKey` through
-  `invalidateCampaignCharacterControlQueries()`.
+- **Cache invalidation:** successful PC delete, control assign/remove, and
+  onboarding-complete flows invalidate `campaignsQueryKey` through
+  `invalidateCampaignCharacterControlQueries()` (delete resolves affected
+  campaigns from routing context and cached list rows before removal).
 - **Detail race fallback:** when a sole controlled character disappears before
   detail load, the error shell links **Back to {nav label}** using refreshed
   nav context — not a stale detail href.

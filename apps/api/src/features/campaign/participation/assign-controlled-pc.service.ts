@@ -135,9 +135,6 @@ export async function setControlledCharacterOnMembershipWhenPreImage({
   return result.matchedCount === 1
 }
 
-/** @deprecated Prefer `setControlledCharacterOnMembership`. */
-export const addControlledCharacterToMembership = setControlledCharacterOnMembership
-
 export async function assignControlledPcToCampaignMember({
   campaignId,
   membershipId,

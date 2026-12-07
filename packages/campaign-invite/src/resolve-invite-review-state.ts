@@ -38,7 +38,6 @@ export function resolveInviteMaskedEmail(resolution: CampaignInvitePublicResolut
 
 function resolveResolutionStatusState(
   resolution: CampaignInviteResolution,
-  sessionUser: SessionUser | undefined,
 ): InviteViewState | null {
   if (resolution.status === 'expired') {
     return { kind: 'terminal', reason: 'expired' }
@@ -103,7 +102,7 @@ export function resolveInviteViewState({
     return { kind: 'error', message: resolutionErrorMessage }
   }
 
-  const statusState = resolveResolutionStatusState(resolution, sessionUser)
+  const statusState = resolveResolutionStatusState(resolution)
   if (statusState) {
     return statusState
   }

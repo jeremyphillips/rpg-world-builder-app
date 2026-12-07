@@ -2880,7 +2880,6 @@
     "isBulkRosterStatusNoOp",
     "isCampaignBuildContext",
     "isCampaignCharacterAssignmentErrorCode",
-    "isCampaignHealthSelfRecoverable",
     "isCampaignInviteId",
     "isCampaignInviteToken",
     "isCampaignManager",

@@ -14,6 +14,7 @@ import { HttpError } from '../../lib/http-error'
 import {
   listControllerMembershipRecordsForCampaign,
   listOverviewMembershipRecordsForCampaign,
+  type CampaignMembershipLeanRecord,
 } from './membership/campaign-membership.repository'
 import { findCampaignById } from './find-campaign-by-id'
 import { listOpenParticipationsForCampaign } from './participation/campaign-character-participation.repository'
@@ -23,15 +24,9 @@ const ROLE_SORT_ORDER = new Map<CampaignRole, number>(
   CAMPAIGN_ROLES.map((role, index) => [role, index]),
 )
 
-type MembershipRecord = {
-  _id: unknown
-  userId: string
-  campaignRole: string
-  controlledCharacterId?: string | null
-  joinedAt?: Date
-}
-
-function readControlledCharacterId(membership: MembershipRecord): string | null {
+function readControlledCharacterId(
+  membership: Pick<CampaignMembershipLeanRecord, 'controlledCharacterId'>,
+): string | null {
   return membership.controlledCharacterId ?? null
 }
 
@@ -82,7 +77,7 @@ export async function listCampaignMembersForOverview(
         ...(user?.avatarKey ? { avatarKey: user.avatarKey } : {}),
         role,
         onboardingState,
-        ...(onboardingState === 'onboarding_incomplete' && membership.joinedAt
+        ...(onboardingState === 'onboarding_incomplete' && membership.joinedAt != null
           ? { inviteAcceptedAt: membership.joinedAt.toISOString() }
           : {}),
       }
