@@ -16,7 +16,7 @@ function rechargeThresholdHint() {
       hintWhen: (values: Record<string, unknown>) =>
         monsterLimitRechargesOnHint(values['limitedUse.minRoll']),
     },
-  } as const
+  }
 }
 
 function rechargeThresholdControlSlot(): ControlSlotConfig {

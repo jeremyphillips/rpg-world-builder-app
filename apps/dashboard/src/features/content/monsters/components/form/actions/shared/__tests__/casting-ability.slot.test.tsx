@@ -52,13 +52,14 @@ function ControlShell({
       id={fieldId}
       size="md"
       controlSize="md"
+      required
       hint={hint}
       hintPosition="below-label"
       anatomy
     >
       <FieldLayout
         wrapControl={false}
-        label={<Field.Label required>{label}</Field.Label>}
+        label={<Field.Label>{label}</Field.Label>}
         control={children}
       />
     </Field.Root>

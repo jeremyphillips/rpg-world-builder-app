@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Form } from '@rpg/ui/form'
+import { Form, isContainer } from '@rpg/ui/form'
 import { beforeAll, describe, expect, it, vi, afterEach } from 'vitest'
 import { z } from 'zod'
 
@@ -57,9 +57,11 @@ describe('resolutionHowItResolvesSlot', () => {
       name: '_resolutionHowItResolves',
     })
     expect(slot).not.toHaveProperty('render')
-    expect('items' in slot && Array.isArray(slot.items)).toBe(true)
-
-    const row = slot.items?.[0]
+    expect(isContainer(slot) && slot.kind === 'slot' && slot.composition === 'group').toBe(true)
+    if (!isContainer(slot) || slot.kind !== 'slot' || slot.composition !== 'group') return
+    expect(Array.isArray(slot.items)).toBe(true)
+    if (!Array.isArray(slot.items)) return
+    const row = slot.items[0]
     expect(row).toMatchObject({ kind: 'row' })
   })
 

@@ -1,9 +1,10 @@
 import { OptionalDisclosureAction } from '@rpg/ui'
-import { resolveOptionalDisclosureActions } from '@rpg/ui/form'
+import { resolveOptionalDisclosureActions, useFieldControlSize } from '@rpg/ui/form'
 
 import { useMonsterActionLimitedUseRechargeWrite } from './monster-action-recharge-write.client'
 
 export function MonsterActionRechargeRemoveAction({ name }: { name: string }) {
+  const controlSize = useFieldControlSize()
   const write = useMonsterActionLimitedUseRechargeWrite(name)
   const actions = resolveOptionalDisclosureActions({
     intent: 'add',
@@ -14,6 +15,7 @@ export function MonsterActionRechargeRemoveAction({ name }: { name: string }) {
     <OptionalDisclosureAction
       action={actions.openAction}
       placement="inlineWithLabel"
+      fieldSize={controlSize}
       aria-label={actions.openAccessibleName}
       onClick={() => write(undefined)}
     >

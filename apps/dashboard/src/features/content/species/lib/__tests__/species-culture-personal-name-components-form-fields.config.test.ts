@@ -1,3 +1,4 @@
+import { isContainer } from '@rpg/ui/form'
 import { describe, expect, it } from 'vitest'
 
 import { CULTURE_NAMING_PERSONAL_NAME_COMPONENTS_FIELD } from '../species-culture-form-schema'
@@ -13,7 +14,10 @@ describe('culturePersonalNameComponentsField config', () => {
         actionSubject: 'name components',
       },
     })
-    expect(culturePersonalNameComponentsField({ disabled: true }).fields[0]).toMatchObject({
+    const configured = culturePersonalNameComponentsField({ disabled: true })
+    expect(isContainer(configured) && configured.kind === 'group').toBe(true)
+    if (!isContainer(configured) || configured.kind !== 'group') return
+    expect(configured.fields[0]).toMatchObject({
       type: 'chips',
       name: CULTURE_NAMING_PERSONAL_NAME_COMPONENTS_FIELD,
       disabled: true,

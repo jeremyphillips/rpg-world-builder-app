@@ -9,7 +9,6 @@ import { culturePersonalNameComponentsField } from './species-culture-personal-n
 import {
   CULTURE_ID_FIELD,
   CULTURE_NAME_FIELD,
-  CULTURE_NAMING_PERSONAL_NAME_COMPONENTS_FIELD,
   CULTURE_NAMING_SUPPORTED_FIELD,
   CULTURE_USE_OVERRIDE_FIELD,
 } from './species-culture-form-schema'

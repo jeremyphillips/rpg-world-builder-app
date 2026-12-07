@@ -88,7 +88,6 @@ export function AbilityReferenceSelectControl({
         aria-describedby={describedBy || undefined}
         aria-invalid={controlProps['aria-invalid']}
         aria-required={controlProps['aria-required']}
-        required={controlProps.required}
         disabled={controlProps.disabled}
       >
         <SelectValue placeholder={placeholder}>{selectedLabel}</SelectValue>

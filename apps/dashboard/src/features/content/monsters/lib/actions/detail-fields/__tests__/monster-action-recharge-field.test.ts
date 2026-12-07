@@ -1,3 +1,4 @@
+import { isContainer } from '@rpg/ui/form'
 import { describe, expect, it } from 'vitest'
 
 import { monsterActionRechargeField } from '../monster-action-recharge-field'
@@ -48,10 +49,9 @@ describe('monsterActionRechargeField', () => {
         },
       ],
     })
-    expect(
-      monsterActionRechargeField('optional', 'actions.0.limitedUse').optionalDisclosure?.seedWhen?.(
-        {},
-      ),
-    ).toEqual(MONSTER_RECHARGE_SEED)
+    const optionalRecharge = monsterActionRechargeField('optional', 'actions.0.limitedUse')
+    expect(isContainer(optionalRecharge) && optionalRecharge.kind === 'group').toBe(true)
+    if (!isContainer(optionalRecharge) || optionalRecharge.kind !== 'group') return
+    expect(optionalRecharge.optionalDisclosure?.seedWhen?.({})).toEqual(MONSTER_RECHARGE_SEED)
   })
 })
