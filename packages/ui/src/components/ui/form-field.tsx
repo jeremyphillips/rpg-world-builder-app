@@ -226,6 +226,7 @@ export function FormField({
           controlSize={controlSize}
           labeled={disclosure.labeled}
           summary={presence.summary ?? presence.collapsedSummary}
+          sourcePreview={presence.sourcePreview}
           addDisabled={presence.addDisabled}
           hint={open ? (feedback.disclosureHint ?? feedback.controlHint) : feedback.disclosureHint}
           error={feedback.disclosureError}

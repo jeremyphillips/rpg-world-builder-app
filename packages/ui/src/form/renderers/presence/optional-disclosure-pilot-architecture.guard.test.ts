@@ -12,6 +12,7 @@ const pilotComboModules = [
   'fields/joined-pair/optional-disclosure-joined-pair-field-renderer.client.tsx',
   'fields/optional-disclosure/optional-disclosure-combobox-field-renderer.client.tsx',
   'fields/optional-disclosure/optional-disclosure-field-renderer.client.tsx',
+  'fields/optional-disclosure/optional-disclosure-roll-value-field-renderer.client.tsx',
 ]
 
 const dispatchSources = [
@@ -129,6 +130,7 @@ describe('optional disclosure pilot architecture guards (FC-P6-06)', () => {
       'presence/text-suggestions-field-presence-write-port.client.ts',
       'presence/group-field-presence-write-port.client.ts',
       'fields/joined-pair/joined-pair-field-presence-write-port.client.ts',
+      'fields/roll-value-field-presence-write-port.client.ts',
     ]
     for (const rel of binderSources) {
       const source = readFileSync(join(renderersRoot, rel), 'utf8')
@@ -136,7 +138,8 @@ describe('optional disclosure pilot architecture guards (FC-P6-06)', () => {
         source.includes('FieldPresenceWritePort') ||
           source.includes('useScalarFieldPresenceWritePort') ||
           source.includes('useJoinedPairFieldPresenceWritePort') ||
-          source.includes('useGroupFieldPresenceWritePort'),
+          source.includes('useGroupFieldPresenceWritePort') ||
+          source.includes('useRollValueFieldPresenceWritePort'),
         `${rel} must participate in FieldPresenceWritePort`,
       ).toBe(true)
     }

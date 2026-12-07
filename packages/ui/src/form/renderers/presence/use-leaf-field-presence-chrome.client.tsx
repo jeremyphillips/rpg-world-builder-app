@@ -16,6 +16,7 @@ import {
 } from '../../config/optional-disclosure-config.lib'
 import type { FieldPresenceWritePort } from './field-presence-write-port.types'
 import { useOptionalDisclosureManualOpen } from '../optional-disclosure/optional-disclosure-leaf-presence.client'
+import type { OptionalDisclosureSourcePreviewContent } from '../../../components/ui/optional-disclosure-source-preview.client'
 
 export type LeafFieldPresenceOpenPolicy = 'manual-or-populated' | 'populated-only' | 'rich-text'
 
@@ -25,6 +26,7 @@ export type LeafFieldPresenceChromeState = {
   addDisabled: boolean
   collapsedSummary?: string
   summary?: string
+  sourcePreview?: OptionalDisclosureSourcePreviewContent
   leafConfig: ReturnType<typeof optionalDisclosureLeafFieldConfig>
   attemptRemove: () => void
   confirmDialog: React.ReactNode
@@ -141,6 +143,7 @@ export function useLeafFieldPresenceChrome({
   }, [addDisabled, disclosure.addGate, gateValues])
 
   const summary = disclosure.summary?.resolve(dependencyValues, { open })
+  const sourcePreview = open ? disclosure.sourcePreview?.resolve(dependencyValues) : undefined
   const leafConfig = optionalDisclosureLeafFieldConfig(config)
 
   const { attemptClear, confirmDialog } = useConfirmBeforeClear({
@@ -177,6 +180,7 @@ export function useLeafFieldPresenceChrome({
     addDisabled,
     collapsedSummary,
     summary,
+    sourcePreview,
     leafConfig,
     attemptRemove: attemptClear,
     confirmDialog,

@@ -14,8 +14,14 @@ import { ADD_DICE_LABEL, DiceFormulaControls } from './dice-formula-field-contro
 import type { DiceFormulaPatch } from './dice-formula-field.lib'
 import { FieldLayout } from './field-layout'
 import { resolveFieldDescribedBy } from './field-validation-props'
-import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.variants'
+import {
+  pickFieldChromeProps,
+  resolveFieldAnatomyWidth,
+  type FieldChrome,
+} from './field-chrome.variants'
 import type { FieldHintPosition } from './field.variants'
+import { OptionalFieldDisclosure } from './optional-field-disclosure.client'
+import type { FormFieldLeafPresenceParticipation } from '../../form/renderers/presence/form-field-leaf-presence.types'
 import {
   applyRollValueFieldPatch,
   defaultRollValueDice,
@@ -59,6 +65,10 @@ export interface RollValueFieldProps {
   modifierMin?: number
   modifierMax?: number
   defaults?: Partial<RollValueFieldDefaults>
+  /** Open optional-disclosure control a11y overrides. */
+  controlDescribedBy?: string
+  controlInvalid?: boolean
+  leafPresence?: FormFieldLeafPresenceParticipation
 }
 
 /** Contract-shaped roll editor: optional dice core and optional signed flat modifier. */
@@ -84,6 +94,9 @@ export function RollValueField({
   modifierMin = 0,
   modifierMax = 99,
   defaults,
+  controlDescribedBy,
+  controlInvalid,
+  leafPresence,
 }: RollValueFieldProps) {
   const fieldDefaults = React.useMemo(
     () => resolveRollValueFieldDefaults(defaults, faces),
@@ -98,16 +111,10 @@ export function RollValueField({
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
   const inlineLabelId = `${id}-inline-label`
-  const hasError = Boolean(error)
-  const describedBy = resolveFieldDescribedBy(
-    error,
-    undefined,
-    hint,
-    undefined,
-    errorId,
-    hintId,
-    hintPosition,
-  )
+  const hasError = controlInvalid ?? Boolean(error)
+  const describedBy =
+    controlDescribedBy ??
+    resolveFieldDescribedBy(error, undefined, hint, undefined, errorId, hintId, hintPosition)
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
 
   const applyPatch = React.useCallback(
@@ -185,6 +192,64 @@ export function RollValueField({
     />
   )
 
+  const controlNode = (
+    <div
+      role="group"
+      aria-labelledby={`${id}-label`}
+      aria-describedby={describedBy}
+      aria-invalid={hasError || undefined}
+      className={cn(fieldWidthVariants({ width }))}
+    >
+      {controls}
+    </div>
+  )
+
+  if (leafPresence) {
+    const { presence, disclosure, disclosureActions, feedback } = leafPresence
+    const control = leafPresence.control ?? controlNode
+    const open = presence.open
+    return (
+      <>
+        <Field.Root
+          id={id}
+          error={open ? (feedback.controlError ? undefined : error) : error}
+          invalid={feedback.controlInvalid || Boolean(error)}
+          describedBy={open ? (feedback.controlDescribedBy ?? undefined) : undefined}
+          hint={open ? feedback.controlHint : hint}
+          hintPosition={open && feedback.controlHint ? 'below-label' : hintPosition}
+          required={required}
+          width={rootWidth}
+          size={size}
+          labelVisibility={labelVisibility}
+          {...pickFieldChromeProps({ chrome })}
+          anatomy
+        >
+          <OptionalFieldDisclosure
+            participateInParentFieldLayout
+            controlId={id}
+            fieldLabel={label}
+            open={open}
+            onOpenChange={presence.handleOpenChange}
+            onRemove={presence.attemptRemove}
+            size={size}
+            labeled={disclosure.labeled}
+            summary={presence.summary ?? presence.collapsedSummary}
+            sourcePreview={presence.sourcePreview}
+            addDisabled={presence.addDisabled}
+            hint={
+              open ? (feedback.disclosureHint ?? feedback.controlHint) : feedback.disclosureHint
+            }
+            error={feedback.disclosureError}
+            {...disclosureActions}
+          >
+            {open ? control : null}
+          </OptionalFieldDisclosure>
+        </Field.Root>
+        {presence.confirmDialog}
+      </>
+    )
+  }
+
   return (
     <Field.Root
       id={id}
@@ -208,17 +273,7 @@ export function RollValueField({
             required={required}
           />
         }
-        control={
-          <div
-            role="group"
-            aria-labelledby={`${id}-label`}
-            aria-describedby={describedBy}
-            aria-invalid={hasError || undefined}
-            className={cn(fieldWidthVariants({ width }))}
-          >
-            {controls}
-          </div>
-        }
+        control={controlNode}
         chrome={chrome}
         size={size}
       />
