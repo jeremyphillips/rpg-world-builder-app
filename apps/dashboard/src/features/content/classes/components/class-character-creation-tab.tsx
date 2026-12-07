@@ -100,7 +100,6 @@ export function ClassCharacterCreationTab({ formCtx }: ClassCharacterCreationTab
       characterCreationProficienciesFields(formCtx, [
         {
           kind: 'slot',
-          composition: 'content',
           name: '_toolProficiencyReciprocalCue',
           render: () => createElement(ToolProficiencyReciprocalCue),
         },

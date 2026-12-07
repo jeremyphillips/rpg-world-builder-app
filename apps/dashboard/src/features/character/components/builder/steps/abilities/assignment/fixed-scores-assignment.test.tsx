@@ -56,7 +56,6 @@ function renderAssignment(
       fields={[
         {
           kind: 'slot',
-          composition: 'content',
           name: 'fixedScoresAssignment',
           render: () => (
             <FixedScoresAssignment
@@ -177,7 +176,6 @@ describe('FixedScoresAssignment', () => {
         fields={[
           {
             kind: 'slot',
-            composition: 'content',
             name: 'fixedScoresAssignment',
             render: () => (
               <>

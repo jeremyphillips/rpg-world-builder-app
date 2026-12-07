@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 
+import { FieldGroupLegendHint } from '../../../components/ui/field-group-legend-hint.client'
 import type { FieldSizeToken } from '../../../components/ui/field-sizing.variants'
 import {
   fieldSetInFlowLegendClasses,
@@ -9,7 +10,11 @@ import {
   type FormHeadingScale,
 } from '../../../components/ui/field.variants'
 import { cn } from '../../../lib/utils'
-import type { ArrayAddActionLayout, FieldHintConfig } from '../../field-config'
+import {
+  normalizeFieldHint,
+  type ArrayAddActionLayout,
+  type FieldHintConfig,
+} from '../../field-config'
 import type { ArrayLabelMode } from '../../config/array/resolve-array-heading.lib'
 import { FormSectionHeader } from '../../presentation/form-section-header.client'
 import { ArrayIssueLink, arraySectionIssueLinkVisible } from './item/issues/array-item-issue.client'
@@ -55,6 +60,32 @@ function resolveVisibleHeaderChrome(props: ArraySectionHeaderProps): {
   return { labelAccessory, inlineAction }
 }
 
+function ArraySectionHint({
+  hint,
+  hintId,
+  headingScale,
+  rhythm,
+  size,
+}: {
+  hint?: string | FieldHintConfig
+  hintId?: string
+  headingScale: FormHeadingScale
+  rhythm: FieldRhythm
+  size: FieldSizeToken
+}) {
+  const text = normalizeFieldHint(hint).text
+  if (!text || !hintId) return null
+  return (
+    <FieldGroupLegendHint
+      hint={text}
+      hintId={hintId}
+      headingScale={headingScale}
+      rhythm={rhythm}
+      size={size}
+    />
+  )
+}
+
 /** Array fieldset section header — legend name, hint description, and renderer chrome. */
 export function ArraySectionHeader(props: ArraySectionHeaderProps) {
   const {
@@ -69,6 +100,15 @@ export function ArraySectionHeader(props: ArraySectionHeaderProps) {
     required,
   } = props
   const { labelAccessory, inlineAction } = resolveVisibleHeaderChrome(props)
+  const hintNode = (
+    <ArraySectionHint
+      hint={hint}
+      hintId={hintId}
+      headingScale={headingScale}
+      rhythm={legendRhythm}
+      size={legendFieldSize}
+    />
+  )
 
   if (labelMode === 'anonymous') {
     if (!showSectionHeader) return null
@@ -76,8 +116,6 @@ export function ArraySectionHeader(props: ArraySectionHeaderProps) {
       <div className="w-full min-w-0">
         <FormSectionHeader
           label={sectionLabel}
-          hint={hint}
-          id={hintId}
           headingScale={headingScale}
           rhythm={legendRhythm}
           size={legendFieldSize}
@@ -86,6 +124,7 @@ export function ArraySectionHeader(props: ArraySectionHeaderProps) {
           required={required}
           showVisibleLabel={false}
         />
+        {hintNode}
       </div>
     )
   }
@@ -93,8 +132,6 @@ export function ArraySectionHeader(props: ArraySectionHeaderProps) {
   const nameHeader = (
     <FormSectionHeader
       label={sectionLabel}
-      hint={hint}
-      id={hintId}
       headingScale={headingScale}
       rhythm={legendRhythm}
       size={legendFieldSize}
@@ -102,7 +139,6 @@ export function ArraySectionHeader(props: ArraySectionHeaderProps) {
       labelAccessory={labelAccessory}
       required={required}
       omitLabel={labelMode === 'srOnly'}
-      className={labelMode === 'srOnly' ? undefined : 'ui-field-group__heading'}
     />
   )
 
@@ -110,10 +146,20 @@ export function ArraySectionHeader(props: ArraySectionHeaderProps) {
     return (
       <>
         <legend className="sr-only">{sectionLabel}</legend>
-        {showSectionHeader ? <div className="w-full min-w-0">{nameHeader}</div> : null}
+        {showSectionHeader ? (
+          <div className="w-full min-w-0">
+            {nameHeader}
+            {hintNode}
+          </div>
+        ) : null}
       </>
     )
   }
 
-  return <legend className={cn(fieldSetInFlowLegendClasses, 'w-full min-w-0')}>{nameHeader}</legend>
+  return (
+    <>
+      <legend className={cn(fieldSetInFlowLegendClasses, 'w-full min-w-0')}>{nameHeader}</legend>
+      {hintNode}
+    </>
+  )
 }

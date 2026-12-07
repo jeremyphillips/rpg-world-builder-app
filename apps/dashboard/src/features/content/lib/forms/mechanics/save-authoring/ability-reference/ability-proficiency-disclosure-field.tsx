@@ -1,6 +1,6 @@
 import { formatSignedModifier } from '@rpg/contracts'
 import { OptionalFieldDisclosure } from '@rpg/ui'
-import { useFieldControlProps, useFieldControlSize, useFieldPresentationSize } from '@rpg/ui/form'
+import { useFieldControlSize, useFieldPresentationSize } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import type { AbilitySourcePreviewRole } from '@/lib/forms/project-ability-preview'
@@ -56,7 +56,6 @@ export function AbilityProficiencyDisclosureField({
   role,
   context,
 }: AbilityProficiencyDisclosureFieldProps) {
-  const controlProps = useFieldControlProps()
   const presentationSize = useFieldPresentationSize()
   const controlSize = useFieldControlSize()
   const { setValue } = useFormContext()
@@ -73,9 +72,11 @@ export function AbilityProficiencyDisclosureField({
     bonus: bonusResolved ? snapshot.proficiencyBonus : undefined,
   })
 
+  const controlId = `${name.replaceAll('.', '-')}-proficiency-disclosure`
+
   return (
     <OptionalFieldDisclosure
-      controlId={controlProps.id}
+      controlId={controlId}
       fieldLabel={copy.addLabel}
       addLabel={copy.addLabel}
       addAccessibleName={copy.addAccessibleName}

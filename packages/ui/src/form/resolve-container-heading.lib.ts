@@ -13,8 +13,7 @@ export function hasNamedGroupHeading(item: GroupConfig): boolean {
 }
 
 export function resolveSlotHeading(config: SlotConfig): FormHeading | undefined {
-  if (config.composition === 'content' || config.composition === 'effect') return undefined
-  if (!('heading' in config) || !config.heading) return undefined
+  if (!config.heading) return undefined
   if (!isNonWhitespaceLabel(config.heading.label)) return undefined
   return config.heading
 }

@@ -42,7 +42,6 @@ export function failureOrSuccessSaveAuthoringFields(input: {
   return [
     {
       kind: 'slot',
-      composition: 'content',
       name: input.addSlotName,
       sharedBindingNames: [input.outcomesPath],
       issuePaths: [input.outcomesPath],
@@ -57,7 +56,6 @@ export function failureOrSuccessSaveAuthoringFields(input: {
     },
     {
       kind: 'slot',
-      composition: 'content',
       name: input.sectionSlotName,
       sharedBindingNames: [input.outcomesPath],
       issuePaths: [input.outcomesPath],

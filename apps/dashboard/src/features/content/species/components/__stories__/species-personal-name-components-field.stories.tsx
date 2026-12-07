@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { FormItems } from '@rpg/ui/form'
 import { FormProvider, useForm } from 'react-hook-form'
 
-import { culturePersonalNameComponentsField } from '../../lib/species-culture-personal-name-components-form-fields'
+import { SpeciesPersonalNameComponentsField } from '../species-personal-name-components-field'
 
 function StoryWrapper({
   defaultValues = { culture: { naming: { supported: true, personalNameComponents: [] } } },
@@ -15,10 +14,7 @@ function StoryWrapper({
 
   return (
     <FormProvider {...form}>
-      <FormItems
-        idPrefix="species-personal-name-components-story"
-        items={[culturePersonalNameComponentsField()]}
-      />
+      <SpeciesPersonalNameComponentsField />
     </FormProvider>
   )
 }

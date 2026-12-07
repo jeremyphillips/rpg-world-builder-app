@@ -6,7 +6,7 @@ import { FieldLayout } from './field-layout'
 import { FormField } from './form-field'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import { FieldChromeShell } from './field-chrome-shell'
-import { hasActiveFieldChrome, type FieldChromeProps } from './field-chrome.variants'
+import type { FieldChromeProps } from './field-chrome.variants'
 import { resolveFieldAnatomyWidth } from './field-chrome.variants'
 import { Switch } from './switch.client'
 import {
@@ -140,7 +140,7 @@ export function SwitchField({
   const regions = (
     <>
       {/* Inline toggles keep the label beside the control; label region stays empty. */}
-      {inAnatomyRow ? <FieldLabelRegion size={size} /> : null}
+      <FieldLabelRegion size={size} />
       <FieldControlRegion>
         <div className={presentation.controlBandClassName}>
           <div className={fieldInlineToggleRowClasses}>
@@ -156,12 +156,10 @@ export function SwitchField({
           </div>
         </div>
       </FieldControlRegion>
-      {inAnatomyRow || resolvedHintPosition === 'below-control' || error || invalid ? (
-        <FieldMessageRegion size={size}>
-          {inAnatomyRow && <Field.Hint />}
-          <Field.Error />
-        </FieldMessageRegion>
-      ) : null}
+      <FieldMessageRegion size={size}>
+        {inAnatomyRow && <Field.Hint />}
+        <Field.Error />
+      </FieldMessageRegion>
     </>
   )
 
@@ -179,13 +177,9 @@ export function SwitchField({
       controlSize={controlSize}
       anatomy
     >
-      {hasActiveFieldChrome(chrome) ? (
-        <FieldChromeShell chrome={chrome} size={size} className={cn('flex flex-col')}>
-          {regions}
-        </FieldChromeShell>
-      ) : (
-        regions
-      )}
+      <FieldChromeShell chrome={chrome} size={size} className={cn('flex flex-col')}>
+        {regions}
+      </FieldChromeShell>
     </Field.Root>
   )
 }

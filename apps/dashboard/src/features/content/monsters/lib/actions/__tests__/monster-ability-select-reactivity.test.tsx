@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { AbilityReferenceSelectField } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/ability-reference-select-field'
 import { monsterFormTestValues } from '../../form/__tests__/fixtures/monster-form-test-values'
 import type { MonsterFormValues } from '../../form/monster-form-values'
-import { SPELLCASTING_ABILITY_FIELD_LABEL } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
+import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
 
 beforeAll(() => {
   if (!HTMLElement.prototype.hasPointerCapture) {
@@ -173,23 +173,21 @@ describe('monster ability select reactivity', () => {
           >
             Switch source
           </button>
-          <AbilityReferenceSelectField
+          <MonsterActionCastingAbilityField
             name="traits.0.savingThrow.method.dcSource.reference"
-            role="spell-save-dc"
-            layout="spellcasting"
-            context={{ kind: 'challenge-rating' }}
-            label={SPELLCASTING_ABILITY_FIELD_LABEL}
+            preview="save-dc"
+            required={false}
           />
         </FormProvider>
       )
     }
 
     render(<Host />)
-    await user.click(screen.getByRole('combobox', { name: SPELLCASTING_ABILITY_FIELD_LABEL }))
+    await user.click(screen.getByRole('combobox', { name: 'Spellcasting ability' }))
     expect(await screen.findByRole('option', { name: /Spellcasting.*DC 14/ })).toBeInTheDocument()
     await user.keyboard('{Escape}')
     await user.click(screen.getByRole('button', { name: 'Switch source' }))
-    await user.click(screen.getByRole('combobox', { name: SPELLCASTING_ABILITY_FIELD_LABEL }))
+    await user.click(screen.getByRole('combobox', { name: 'Spellcasting ability' }))
     expect(await screen.findByRole('option', { name: /Spellcasting.*DC 12/ })).toBeInTheDocument()
   })
 

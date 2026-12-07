@@ -32,7 +32,6 @@ export function buildSpellcastingFeatureAvailabilityFormFields(
       fields: [
         {
           kind: 'slot',
-          composition: 'content',
           name: 'spellcastingFeatureAvailability',
           render: () =>
             createElement(ClassSpellcastingFeatureAvailabilityField, {

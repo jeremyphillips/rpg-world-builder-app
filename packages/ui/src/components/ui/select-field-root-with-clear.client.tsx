@@ -59,9 +59,6 @@ export type SelectTriggerConfig = {
   placeholder?: string
   wrapControl: boolean
   grouped: boolean
-  invalid?: boolean
-  describedBy?: string
-  accessibleName?: string
 }
 
 export type SelectRootWithClearProps = {
@@ -114,9 +111,6 @@ export function SelectRootWithClear({
       groupedPosition={showClear ? 'start' : undefined}
       className={showClear ? 'min-w-0 max-w-full' : undefined}
       onBlur={triggerConfig.onBlur}
-      aria-invalid={triggerConfig.invalid || undefined}
-      aria-describedby={triggerConfig.describedBy}
-      aria-label={triggerConfig.accessibleName}
     >
       <SelectValue placeholder={triggerConfig.placeholder}>
         {selectedOption ? (

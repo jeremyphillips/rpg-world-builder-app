@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Field, type FieldSize } from './field.client'
 import { FieldLayout } from './field-layout'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
-import { RichTextControlAdapter } from '../../form/renderers/control-adapters/richtext-control-adapter.client'
+import { RichTextEditor } from './rich-text-editor.client'
 import type { FieldWidth } from './field-control.variants'
 import type { FieldHintPosition } from './field.variants'
 import type {
@@ -86,13 +86,9 @@ export function RichTextField({
       <FieldLayout
         label={<FormFieldLabel label={label} info={info} required={required} />}
         control={
-          <RichTextControlAdapter
-            id={id}
-            label={label}
-            presentationSize={size}
-            controlSize={controlSize}
-            invalid={invalid}
-            describedBy={describedBy}
+          <RichTextEditor
+            aria-label={label}
+            size={controlSize ?? size}
             linkable={linkable}
             codeBlocks={codeBlocks}
             tables={tables}

@@ -95,7 +95,6 @@ function DistanceRowFixture({
                   reachField,
                   {
                     kind: 'slot',
-                    composition: 'content',
                     name: 'distanceRangeCluster',
                     width: '2/3',
                     render: () => (

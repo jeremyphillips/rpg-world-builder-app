@@ -110,10 +110,10 @@ describe('FormItems combobox optionalDisclosure', () => {
     )
 
     const combobox = screen.getByRole('combobox', { name: 'Creature families' })
-    const participant = combobox.closest('[data-field-row-participant]')
-    expect(participant).toBeTruthy()
-    expect(participant?.className.includes('ui-field-control--width-1/2')).toBe(false)
-    expect(participant?.querySelector('.ui-field-control--width-1\\/2')).toBeNull()
+    const leafRoot = combobox.closest('[data-field-anatomy]')
+    expect(leafRoot).toBeTruthy()
+    expect(leafRoot).toHaveClass('ui-field-control--width-full')
+    expect(leafRoot).not.toHaveClass('ui-field-control--width-1/2')
   })
 
   it('hoists below-control hints to the row message region in anatomy rows', () => {

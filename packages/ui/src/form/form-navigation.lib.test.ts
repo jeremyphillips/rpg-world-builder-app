@@ -49,7 +49,6 @@ describe('collectFormNavigationAnchors', () => {
       },
       {
         kind: 'slot',
-        composition: 'effect',
         name: '_slot',
         render: () => null,
       },

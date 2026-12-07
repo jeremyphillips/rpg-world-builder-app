@@ -15,7 +15,7 @@ import type { MonsterActionDraftRow } from '../../draft/monster-action-presets'
 import { primeMultiattackReplacementActionsSnapshot } from '../monster-multiattack-replacement-form-sync'
 import { buildMultiattackUseRepetitionValueSyncs } from '../monster-multiattack-use-repetition-form-sync'
 import { MonsterMultiattackUseStepActionTransitionSlot } from '../../../../components/form/actions/multiattack/multiattack-use-step-action-transition.slot'
-import { monsterMultiattackUseStepRepetitionGroupItems } from '../monster-multiattack-use-step-repetition-fields'
+import { MonsterMultiattackUseStepRepetitionSlot } from '../../../../components/form/actions/multiattack/multiattack-use-step-repetition.slot'
 import { MONSTER_FORM_WRITE_OPTIONS } from '../../../form/monster-form-write-options'
 import { monsterMultiattackUseStepActionSpellDependent } from '../monster-multiattack-choice-row-fields'
 import { monsterMultiattackMechanicFields } from '../monster-multiattack-mechanic-fields'
@@ -83,7 +83,6 @@ const useStepFieldItems = (actionRows: MonsterActionDraftRow[]) => [
   }),
   {
     kind: 'slot' as const,
-    composition: 'effect' as const,
     name: 'multiattackUseStepActionTransition',
     render: ({ namePrefix }: { namePrefix?: string }) => (
       <MonsterMultiattackUseStepActionTransitionSlot
@@ -94,12 +93,13 @@ const useStepFieldItems = (actionRows: MonsterActionDraftRow[]) => [
   },
   {
     kind: 'slot' as const,
-    composition: 'group' as const,
     name: 'multiattackUseStepRepetition',
-    items: monsterMultiattackUseStepRepetitionGroupItems({
-      section: 'actions',
-      fallbackActionRows: actionRows,
-    }),
+    render: ({ namePrefix }: { namePrefix?: string }) => (
+      <MonsterMultiattackUseStepRepetitionSlot
+        namePrefix={namePrefix}
+        fallbackActionRows={actionRows}
+      />
+    ),
   },
 ]
 

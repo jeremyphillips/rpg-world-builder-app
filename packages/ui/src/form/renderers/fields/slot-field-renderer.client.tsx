@@ -4,96 +4,70 @@ import * as React from 'react'
 
 import {
   FormSectionContext,
+  useFormSectionContext,
   type FormSectionContextValue,
 } from '../../context/form-section.context'
+import { useFieldRowParticipation } from '../../../components/ui/field-row-anatomy.context'
+import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.client'
+import {
+  hasActiveFieldChrome,
+  resolveFieldChromeProps,
+} from '../../../components/ui/field-chrome.variants'
+import { resolveFormDensity } from '../../form-density'
 import type { SlotConfig } from '../../field-config'
 import {
-  isContentSlotConfig,
-  isControlSlotConfig,
-  isEffectSlotConfig,
-  isGroupSlotConfig,
-} from '../../field-config/slot-config.lib'
-import { useVisibilityValues } from '../../containers/form-conditional.client'
+  useVisibilityValues,
+  FieldSeparatorWrapper,
+} from '../../containers/form-conditional.client'
 import { buildSlotSectionChildContext } from '../../containers/form-section-child-context.lib'
 import { SlotIssueContext } from '../../context/slot-issue.context'
-import { ControlSlotFieldRenderer } from './control-slot-field-renderer.client'
-import { GroupSlotFieldRenderer } from './group-slot-field-renderer.client'
-import {
-  ContentSlotFieldRenderer,
-  EffectSlotFieldRenderer,
-} from './content-effect-slot-field-renderer.client'
+import { buildSlotFieldBody, wrapSlotFieldBody } from './slot-field-renderer.lib'
 
 export interface SlotFieldRendererProps {
   config: SlotConfig
-  idPrefix: string
   namePrefix?: string
   path?: string
-  depth: number
 }
 
 /** Renders custom form UI supplied by the field config inside `FormProvider`. */
-export function SlotFieldRenderer({
-  config,
-  idPrefix,
-  namePrefix,
-  path,
-  depth,
-}: SlotFieldRendererProps) {
-  const slotPath = path ?? namePrefix ?? config.name
+export function SlotFieldRenderer({ config, namePrefix, path }: SlotFieldRendererProps) {
+  const sectionContext = useFormSectionContext()
+  const inAnatomyRow = useFieldRowParticipation()
+  const { density } = sectionContext
+  const { rhythm, size } = resolveFormDensity(density)
+  const { chrome: resolvedChrome } = resolveFieldChromeProps(config, sectionContext)
+  const content = config.render({ namePrefix, path: path ?? namePrefix ?? config.name })
 
-  if (isControlSlotConfig(config)) {
+  if (inAnatomyRow) {
+    if (content == null) return null
+    const body = hasActiveFieldChrome(resolvedChrome) ? (
+      <FormFieldChromeShell chrome={resolvedChrome} size={size}>
+        {content}
+      </FormFieldChromeShell>
+    ) : (
+      content
+    )
     return (
-      <ControlSlotFieldRenderer
-        config={config}
-        idPrefix={idPrefix}
-        namePrefix={namePrefix}
-        path={slotPath}
-      />
+      <FieldSeparatorWrapper separator={config.separator}>
+        <div className="contents">{body}</div>
+      </FieldSeparatorWrapper>
     )
   }
 
-  if (isGroupSlotConfig(config)) {
-    return (
-      <GroupSlotFieldRenderer
-        config={config}
-        idPrefix={idPrefix}
-        namePrefix={namePrefix}
-        path={slotPath}
-        depth={depth}
-      />
-    )
-  }
+  const body = buildSlotFieldBody(config, content, rhythm, size)
+  if (body == null) return null
 
-  if (isContentSlotConfig(config)) {
-    return (
-      <ContentSlotFieldRenderer
-        config={config}
-        idPrefix={idPrefix}
-        namePrefix={namePrefix}
-        path={slotPath}
-      />
-    )
-  }
-
-  if (isEffectSlotConfig(config)) {
-    return (
-      <EffectSlotFieldRenderer
-        config={config}
-        idPrefix={idPrefix}
-        namePrefix={namePrefix}
-        path={slotPath}
-      />
-    )
-  }
-
-  return null
+  return (
+    <FieldSeparatorWrapper separator={config.separator}>
+      {wrapSlotFieldBody(body, config, size, resolvedChrome)}
+    </FieldSeparatorWrapper>
+  )
 }
 
 interface SlotFormItemSectionProps {
   item: SlotConfig
   parentContext: FormSectionContextValue
   depth: number
-  idPrefix: string
   namePrefix?: string
 }
 
@@ -101,7 +75,6 @@ function SlotFormItemSectionInner({
   item,
   parentContext,
   depth,
-  idPrefix,
   namePrefix,
 }: SlotFormItemSectionProps) {
   const slotChildContext = React.useMemo(
@@ -117,13 +90,7 @@ function SlotFormItemSectionInner({
   return (
     <SlotIssueContext.Provider value={slotIssueContext}>
       <FormSectionContext.Provider value={slotChildContext}>
-        <SlotFieldRenderer
-          config={item}
-          idPrefix={idPrefix}
-          namePrefix={namePrefix}
-          path={slotPath}
-          depth={depth}
-        />
+        <SlotFieldRenderer config={item} namePrefix={namePrefix} path={slotPath} />
       </FormSectionContext.Provider>
     </SlotIssueContext.Provider>
   )
@@ -140,7 +107,6 @@ export function SlotFormItemSection({
   item,
   parentContext,
   depth,
-  idPrefix,
   namePrefix,
 }: SlotFormItemSectionProps) {
   if (item.visibility) {
@@ -149,7 +115,6 @@ export function SlotFormItemSection({
         item={item}
         parentContext={parentContext}
         depth={depth}
-        idPrefix={idPrefix}
         namePrefix={namePrefix}
       />
     )
@@ -160,7 +125,6 @@ export function SlotFormItemSection({
       item={item}
       parentContext={parentContext}
       depth={depth}
-      idPrefix={idPrefix}
       namePrefix={namePrefix}
     />
   )

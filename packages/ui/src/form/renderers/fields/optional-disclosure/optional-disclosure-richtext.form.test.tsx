@@ -40,7 +40,7 @@ function renderDescription(description: string | undefined) {
   )
 }
 
-describe('FormItems richtext optionalDisclosure (canonical adapters)', () => {
+describe('FormItems richtext optionalDisclosure', () => {
   it('starts closed for empty and normalized empty HTML', () => {
     const { unmount } = renderDescription('')
     expect(screen.getByRole('button', { name: 'Add custom description' })).toBeInTheDocument()
@@ -57,7 +57,7 @@ describe('FormItems richtext optionalDisclosure (canonical adapters)', () => {
     renderDescription('<p>Venom</p>')
 
     const editor = await screen.findByRole('textbox', { name: 'Custom description' })
-    expect(screen.getAllByText('Optional text shown with this action.').length).toBeGreaterThan(0)
+    expect(screen.getByText('Optional text shown with this action.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add custom description' })).not.toBeInTheDocument()
 
     await user.clear(editor)

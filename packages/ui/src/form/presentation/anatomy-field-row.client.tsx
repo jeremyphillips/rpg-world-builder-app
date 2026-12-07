@@ -81,7 +81,6 @@ export function AnatomyFieldRow({
               item={field}
               parentContext={slotParentContext}
               depth={depth}
-              idPrefix={idPrefix}
               namePrefix={namePrefix}
             />
           ) : (

@@ -15,6 +15,8 @@ import { InlineSentenceFieldRenderer } from './inline-sentence/inline-sentence-f
 import { InputSelectFieldRenderer } from './input-select-field-renderer.client'
 import { LevelRangeFieldRenderer } from './level-range-field-renderer.client'
 import { JoinedPairFieldRenderer } from './joined-pair/joined-pair-field-renderer.client'
+import { OptionalDisclosureJoinedPairFieldRenderer } from './joined-pair/optional-disclosure-joined-pair-field-renderer.client'
+import { OptionalDisclosureRollValueFieldRenderer } from './optional-disclosure/optional-disclosure-roll-value-field-renderer.client'
 import { RollValueFieldRenderer } from './roll-value-field-renderer.client'
 
 function InputUnitInlineSentenceField({
@@ -92,22 +94,36 @@ export function renderSpecializedField({
     case 'inlineSentence':
       return <InlineSentenceFieldRenderer config={renderConfig} id={id} namePrefix={namePrefix} />
     case 'joinedPair':
-      return (
-        <JoinedPairFieldRenderer
-          config={renderConfig}
-          id={id}
-          namePrefix={namePrefix}
-          presentationSize={resolved.presentationSize}
-          controlSize={resolved.controlSize}
-        />
-      )
+      if (renderConfig.optionalDisclosure) {
+        return (
+          <OptionalDisclosureJoinedPairFieldRenderer
+            config={renderConfig}
+            disclosure={renderConfig.optionalDisclosure}
+            id={id}
+            namePrefix={namePrefix}
+          />
+        )
+      }
+      return <JoinedPairFieldRenderer config={renderConfig} id={id} namePrefix={namePrefix} />
     case 'rollValue':
+      if (renderConfig.optionalDisclosure) {
+        return (
+          <OptionalDisclosureRollValueFieldRenderer
+            config={renderConfig}
+            disclosure={renderConfig.optionalDisclosure}
+            fullName={fullName}
+            id={id}
+            namePrefix={namePrefix}
+            hint={hint}
+            hintPosition={hintPosition}
+          />
+        )
+      }
       return (
         <RollValueFieldRenderer
           config={renderConfig}
           fullName={fullName}
           id={id}
-          namePrefix={namePrefix}
           hint={hint}
           hintPosition={hintPosition}
         />

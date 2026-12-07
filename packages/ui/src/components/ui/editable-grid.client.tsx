@@ -18,7 +18,7 @@ import { Field } from './field.client'
 import { FieldLegendInfoSibling, FieldLegendLabel } from './field-label-content'
 import { hasActiveFieldChrome, type FieldChrome } from './field-chrome.variants'
 import { FieldsetChromeAnatomy, FieldsetChromeFrame } from './fieldset-chrome-anatomy'
-import { fieldGroupLegendVariants } from './field.variants'
+import { resolveFieldGroupLegendClassName } from './field.variants'
 import { NumberInput } from './number-input.client'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select.client'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table'
@@ -294,11 +294,7 @@ export function EditableGrid({
       label={legend}
       labelVisibility={labelVisibility}
       required={required}
-      legendClassName={
-        legendSrOnly
-          ? undefined
-          : fieldGroupLegendVariants({ size: 'section', rhythm: 'comfortable' })
-      }
+      legendClassName={legendSrOnly ? undefined : resolveFieldGroupLegendClassName()}
     />
   ) : null
 

@@ -31,12 +31,9 @@ const fields: FormItem[] = [
   { type: 'text', name: 'name', label: 'Name', required: true },
   {
     kind: 'slot',
-    composition: 'control',
     name: 'notes',
-    heading: {
-      label: 'Notes',
-      hint: 'Optional author notes rendered by a custom slot.',
-    },
+    label: 'Notes',
+    hint: 'Optional author notes rendered by a custom slot.',
     render: () => <NotesSlot />,
   },
 ]

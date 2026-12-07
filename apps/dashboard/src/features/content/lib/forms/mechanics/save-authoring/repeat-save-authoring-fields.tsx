@@ -90,7 +90,6 @@ export function structuredFailedSaveSubsectionFields(
     },
     {
       kind: 'slot',
-      composition: 'content',
       name: slotName,
       sharedBindingNames: [input.repeatWatchPath],
       visibility: repeatClosed,
@@ -111,7 +110,6 @@ export function structuredFailedSaveSubsectionFields(
     },
     {
       kind: 'slot',
-      composition: 'content',
       name: `${input.repeatSlotName ?? '_saveRepeatSave'}Remove`,
       sharedBindingNames: [input.outcomesPath ?? ''],
       visibility: repeatOpen,

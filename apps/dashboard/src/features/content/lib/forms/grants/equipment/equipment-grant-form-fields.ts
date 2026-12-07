@@ -240,7 +240,6 @@ export function grantedEquipmentItemFields(
         },
         {
           kind: 'slot',
-          composition: 'content',
           name: '_proficiencyLinkedGrantCue',
           boundNames: [],
           visibility: visibleForGrantTargetSource('proficiency_choice', guard),

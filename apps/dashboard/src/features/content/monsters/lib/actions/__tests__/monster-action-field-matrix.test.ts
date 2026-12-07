@@ -570,7 +570,7 @@ describe('monster action detail fields', () => {
     const rangeClusterSlot = dualRow.fields.find(
       (field) => 'kind' in field && field.kind === 'slot' && field.name === 'attackRangeCluster',
     )
-    expect(rangeClusterSlot).toMatchObject({ width: '2/3', composition: 'group' })
+    expect(rangeClusterSlot).toMatchObject({ width: '2/3' })
     expect(attack.indexOf('modes')).toBeLessThan(attack.indexOf('bonusSource.reference'))
     expect(attack.indexOf('bonusSource.reference')).toBeLessThan(attack.indexOf('reach'))
     expect(attack.indexOf('reach')).toBeLessThan(attack.indexOf('range.normal'))

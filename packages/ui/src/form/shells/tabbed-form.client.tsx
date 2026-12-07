@@ -74,9 +74,8 @@ export interface TabbedFormProps<TFieldValues extends FieldValues> {
   /** react-hook-form trigger mode. Defaults to `'onSubmit'`. */
   mode?: 'onSubmit' | 'onChange' | 'onBlur' | 'onTouched' | 'all'
   /**
-   * Section density for top-level fields/groups. Defaults to `compact` (peer stack gap 16px).
-   * Array sections default to `compact` regardless. Pass `comfortable` when labels and stack
-   * gap should follow the 24px / md presentation scale.
+   * Section density for top-level fields/groups. Defaults to `comfortable`.
+   * Array sections default to `compact` regardless.
    */
   density?: FormDensity
   /**
@@ -168,7 +167,7 @@ export function TabbedForm<TFieldValues extends FieldValues>({
   fileFieldProps,
   className,
   mode,
-  density = 'compact',
+  density,
   stickyChrome = true,
   stickyTabsClassName,
   stickyActionsBarClassName,
@@ -269,7 +268,7 @@ export function TabbedForm<TFieldValues extends FieldValues>({
 
   const externalFooterBody = (
     <DialogPanelScrollRegion inset="section">
-      <FormRhythmStack>
+      <FormRhythmStack className="gap-4">
         {resolvedHeader}
         {panels}
         {validationSummary}
@@ -296,7 +295,7 @@ export function TabbedForm<TFieldValues extends FieldValues>({
       {scrollBodyClassName && !usesDockedScrollBody ? (
         <FormScrollBodyTopInset className={scrollBodyClassName} />
       ) : null}
-      <FormRhythmStack>
+      <FormRhythmStack className="gap-4">
         {resolvedHeader}
         {contentWrapper ? contentWrapper(panels) : panels}
       </FormRhythmStack>
