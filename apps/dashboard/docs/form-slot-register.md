@@ -146,8 +146,9 @@ outcome-row damage fields).
 `optionalDisclosure` treats a populated array as expanded. Species
 `personalNameComponents` can use that only if `undefined`, `[]`, and a
 non-empty list stay distinct in the payload. Monster `omittedComponents` is a
-checkbox group. `limitedUse` and `_turnLimit` stay slots because disclosure
-cannot express number presence or boolean absence.
+checkbox group. `limitedUse` stays a slot because disclosure cannot express
+number presence. `_turnLimit` is a control slot: one checkbox writes
+`onceUntilNextTurn: true` or omits the key.
 
 ### Field registry
 
@@ -234,6 +235,11 @@ claimed by that select.
 - Load and reset restore the saved override. A loaded `0` shows the box
   checked again.
 
+`_turnLimit` is a **control** slot on `onceUntilNextTurn` (`z.literal(true)`).
+The renderer owns label and hint; the slot returns one checkbox. Checked writes
+`true`, unchecked writes `undefined` (never `false` on mount or clear).
+`normalize-monster-form-values` deletes absent turn limits before publish.
+
 ## Other retained slots
 
 Tab editors (`abilityScores`, `equipment`, `traits`, `actions`), creature
@@ -279,7 +285,6 @@ A custom transactional slot is a supported outcome.
 | Topic                             | Gap                                       | Decision                 |
 | --------------------------------- | ----------------------------------------- | ------------------------ |
 | Resolution hints                  | condensing paragraphs                     | only if copy changes     |
-| `_turnLimit`                      | checkbox versus absent key                | needs a product decision |
 | `formAvailability`                | disclosure would change empty-list timing | needs a product decision |
 | `omittedComponents`               | checkbox group versus chips               | needs a product decision |
 | True form and resolution confirms | runtime consequence copy                  | keep the current copy    |
@@ -325,7 +330,6 @@ reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (
 
 | Identity                                | Location                                   | Blocker                                               |
 | --------------------------------------- | ------------------------------------------ | ----------------------------------------------------- |
-| `_turnLimit`                            | `monster-action-turn-limit-fields.tsx`     | Checkbox vs absent key — product count                |
 | `limitedUse`                            | `shared-mechanics.tsx`                     | Disclosure cannot express number presence             |
 | `frequency`                             | `shared-mechanics.tsx`                     | Branches must become visibility-selected `FormItem[]` |
 | `communication.telepathy`               | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement                |
