@@ -4,12 +4,14 @@ import { useCallback } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import type { ControllerRenderProps } from 'react-hook-form'
 
-import type { NumberFieldConfig } from '../../field-config'
+import type { ComboboxFieldConfig, NumberFieldConfig } from '../../field-config'
 import type { StandardRegistryFieldConfig } from '../field-renderer-families.lib'
 import type { LeafOptionalDisclosureBinding } from './leaf-optional-disclosure-binding.types'
 import {
   clearScalarUnregisterThenUndefined,
+  defaultComboboxFieldPopulated,
   defaultOptionalNumberPopulated,
+  defaultRichTextFieldPopulated,
   defaultTextFieldPopulated,
   useScalarFieldPresenceWritePort,
 } from './field-presence-write-port-scalar.client'
@@ -29,8 +31,13 @@ export function useStandardLeafOptionalDisclosureBinding(
   const watchedValue = useWatch({ name: fullName })
 
   const isTextPilot = renderConfig.type === 'text' && Boolean(disclosure)
+  const isTextareaPilot = renderConfig.type === 'textarea' && Boolean(disclosure)
+  const isRichTextPilot = renderConfig.type === 'richtext' && Boolean(disclosure)
   const isStepperPilot =
     renderConfig.type === 'number' && renderConfig.control === 'stepper' && Boolean(disclosure)
+  const isComboboxPilot = renderConfig.type === 'combobox' && Boolean(disclosure)
+  const comboboxConfig =
+    renderConfig.type === 'combobox' ? (renderConfig as ComboboxFieldConfig) : null
 
   const textClearValue = useCallback(() => {
     if (!isTextPilot) return
@@ -38,8 +45,18 @@ export function useStandardLeafOptionalDisclosureBinding(
   }, [isTextPilot, progressiveField])
 
   const textSeedValue = useCallback(() => {
-    /* text opens empty — no seed write */
+    /* scalar string opens empty — no seed write */
   }, [])
+
+  const textareaClearValue = useCallback(() => {
+    if (!isTextareaPilot) return
+    progressiveField.onChange('')
+  }, [isTextareaPilot, progressiveField])
+
+  const richTextClearValue = useCallback(() => {
+    if (!isRichTextPilot) return
+    progressiveField.onChange('')
+  }, [isRichTextPilot, progressiveField])
 
   const numberConfig = renderConfig.type === 'number' ? (renderConfig as NumberFieldConfig) : null
 
@@ -66,13 +83,38 @@ export function useStandardLeafOptionalDisclosureBinding(
     clearScalarUnregisterThenUndefined(form, fullName)
   }, [form, fullName, isStepperPilot])
 
+  const comboboxClearValue = useCallback(() => {
+    if (!isComboboxPilot || !comboboxConfig) return
+    progressiveField.onChange(comboboxConfig.multiple ? [] : '')
+  }, [comboboxConfig, isComboboxPilot, progressiveField])
+
+  const scalarStringSeedValue = textSeedValue
+
   const textWritePort = useScalarFieldPresenceWritePort({
     fullName,
     disclosure: disclosure ?? inertDisclosure,
     watchedValue: progressiveField.value,
     isPopulated: isTextPilot ? defaultTextFieldPopulated(progressiveField.value) : false,
-    seedValue: textSeedValue,
+    seedValue: scalarStringSeedValue,
     clearValue: textClearValue,
+  })
+
+  const textareaWritePort = useScalarFieldPresenceWritePort({
+    fullName,
+    disclosure: disclosure ?? inertDisclosure,
+    watchedValue: progressiveField.value,
+    isPopulated: isTextareaPilot ? defaultTextFieldPopulated(progressiveField.value) : false,
+    seedValue: scalarStringSeedValue,
+    clearValue: textareaClearValue,
+  })
+
+  const richTextWritePort = useScalarFieldPresenceWritePort({
+    fullName,
+    disclosure: disclosure ?? inertDisclosure,
+    watchedValue: progressiveField.value,
+    isPopulated: isRichTextPilot ? defaultRichTextFieldPopulated(progressiveField.value) : false,
+    seedValue: scalarStringSeedValue,
+    clearValue: richTextClearValue,
   })
 
   const stepperWritePort = useScalarFieldPresenceWritePort({
@@ -86,6 +128,17 @@ export function useStandardLeafOptionalDisclosureBinding(
     clearValue: stepperClearValue,
   })
 
+  const comboboxWritePort = useScalarFieldPresenceWritePort({
+    fullName,
+    disclosure: disclosure ?? inertDisclosure,
+    watchedValue: progressiveField.value,
+    isPopulated: isComboboxPilot
+      ? defaultComboboxFieldPopulated(progressiveField.value, comboboxConfig?.multiple)
+      : false,
+    seedValue: scalarStringSeedValue,
+    clearValue: comboboxClearValue,
+  })
+
   if (!disclosure) return undefined
   if (isTextPilot) {
     return {
@@ -97,6 +150,26 @@ export function useStandardLeafOptionalDisclosureBinding(
       writePort: textWritePort,
     }
   }
+  if (isTextareaPilot) {
+    return {
+      disclosure,
+      namePrefix,
+      fullName,
+      openPolicy: 'manual-or-populated',
+      seedWhenOpening: false,
+      writePort: textareaWritePort,
+    }
+  }
+  if (isRichTextPilot) {
+    return {
+      disclosure,
+      namePrefix,
+      fullName,
+      openPolicy: 'rich-text',
+      seedWhenOpening: false,
+      writePort: richTextWritePort,
+    }
+  }
   if (isStepperPilot) {
     return {
       disclosure,
@@ -105,6 +178,16 @@ export function useStandardLeafOptionalDisclosureBinding(
       openPolicy: 'populated-only',
       seedWhenOpening: true,
       writePort: stepperWritePort,
+    }
+  }
+  if (isComboboxPilot) {
+    return {
+      disclosure,
+      namePrefix,
+      fullName,
+      openPolicy: 'manual-or-populated',
+      seedWhenOpening: false,
+      writePort: comboboxWritePort,
     }
   }
   return undefined

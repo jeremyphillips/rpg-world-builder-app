@@ -7,7 +7,11 @@ const renderersRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 const pilotComboModules = [
   'fields/optional-disclosure/optional-disclosure-number-stepper-field-renderer.client.tsx',
+  'fields/optional-disclosure/optional-disclosure-textarea-field-renderer.client.tsx',
+  'fields/optional-disclosure/optional-disclosure-richtext-field-renderer.client.tsx',
   'fields/joined-pair/optional-disclosure-joined-pair-field-renderer.client.tsx',
+  'fields/optional-disclosure/optional-disclosure-combobox-field-renderer.client.tsx',
+  'fields/optional-disclosure/optional-disclosure-field-renderer.client.tsx',
 ]
 
 const dispatchSources = [
@@ -20,16 +24,26 @@ const dispatchSources = [
 const forbiddenPilotDispatchPatterns = [
   /OptionalDisclosureTextFieldRenderer/,
   /OptionalDisclosureNumberStepperFieldRenderer/,
+  /OptionalDisclosureTextareaFieldRenderer/,
+  /OptionalDisclosureRichTextFieldRenderer/,
   /OptionalDisclosureJoinedPairFieldRenderer/,
+  /OptionalDisclosureSelectFieldRenderer/,
+  /OptionalDisclosureComboboxFieldRenderer/,
+  /OptionalDisclosureTextSuggestionsFieldRenderer/,
   /JoinedPairOptionalDisclosureField/,
   /TextFieldPresenceBinder/,
   /NumberStepperFieldPresenceBinder/,
   /JoinedPairFieldPresenceBinder/,
   /renderConfig\.type === ['"]text['"][\s\S]*optionalDisclosure/,
+  /renderConfig\.type === ['"]textarea['"][\s\S]*optionalDisclosure/,
+  /renderConfig\.type === ['"]richtext['"][\s\S]*optionalDisclosure/,
+  /renderConfig\.type === ['"]combobox['"][\s\S]*optionalDisclosure[\s\S]*OptionalDisclosure/,
   /type === ['"]number['"][\s\S]*optionalDisclosure[\s\S]*OptionalDisclosure/,
   /joinedPair[\s\S]*OptionalDisclosureJoinedPair/,
   /config\.optionalDisclosure[\s\S]*PresenceBinder/,
   /config\.control === ['"]stepper['"][\s\S]*config\.optionalDisclosure/,
+  /config\.optionalDisclosure[\s\S]*OptionalDisclosureSelect/,
+  /config\.optionalDisclosure[\s\S]*OptionalDisclosureTextSuggestions/,
 ]
 
 const adapterPilotBranchPatterns = [
@@ -54,15 +68,15 @@ describe('optional disclosure pilot architecture guards (FC-P6-06)', () => {
     }
   })
 
-  it('does not export OptionalDisclosureTextFieldRenderer from the combo module', () => {
-    const combo = readFileSync(
-      join(
-        renderersRoot,
-        'fields/optional-disclosure/optional-disclosure-field-renderer.client.tsx',
+  it('does not retain a select/combobox/textSuggestions combo entrypoint module', () => {
+    expect(
+      existsSync(
+        join(
+          renderersRoot,
+          'fields/optional-disclosure/optional-disclosure-field-renderer.client.tsx',
+        ),
       ),
-      'utf8',
-    )
-    expect(combo.includes('OptionalDisclosureTextFieldRenderer')).toBe(false)
+    ).toBe(false)
   })
 
   it('keeps pilot kinds on fieldRenderers + family binders (no type×OD dispatch)', () => {
@@ -80,6 +94,8 @@ describe('optional disclosure pilot architecture guards (FC-P6-06)', () => {
     for (const rel of [
       'field-renderer-adapters.client.tsx',
       'fields/field-renderer-specialized.client.tsx',
+      'fields/select/select-field-renderer.client.tsx',
+      'fields/text-suggestions-field-renderer.client.tsx',
     ]) {
       const source = readFileSync(join(renderersRoot, rel), 'utf8')
       for (const pattern of adapterPilotBranchPatterns) {
@@ -109,6 +125,9 @@ describe('optional disclosure pilot architecture guards (FC-P6-06)', () => {
   it('requires family binders to implement FieldPresenceWritePort', () => {
     const binderSources = [
       'presence/standard-field-presence-write-port.client.ts',
+      'presence/select-field-presence-write-port.client.ts',
+      'presence/text-suggestions-field-presence-write-port.client.ts',
+      'presence/group-field-presence-write-port.client.ts',
       'fields/joined-pair/joined-pair-field-presence-write-port.client.ts',
     ]
     for (const rel of binderSources) {
@@ -116,9 +135,20 @@ describe('optional disclosure pilot architecture guards (FC-P6-06)', () => {
       expect(
         source.includes('FieldPresenceWritePort') ||
           source.includes('useScalarFieldPresenceWritePort') ||
-          source.includes('useJoinedPairFieldPresenceWritePort'),
+          source.includes('useJoinedPairFieldPresenceWritePort') ||
+          source.includes('useGroupFieldPresenceWritePort'),
         `${rel} must participate in FieldPresenceWritePort`,
       ).toBe(true)
     }
+  })
+
+  it('routes group optional disclosure writes through FieldPresenceWritePort', () => {
+    const groupPresenceChrome = readFileSync(
+      join(renderersRoot, '../containers/optional-disclosure-group.client.tsx'),
+      'utf8',
+    )
+    expect(groupPresenceChrome).toContain('useGroupFieldPresenceWritePort')
+    expect(groupPresenceChrome).not.toMatch(/\bsetValue\s*\(/)
+    expect(groupPresenceChrome).not.toMatch(/\bunregister\s*\(/)
   })
 })

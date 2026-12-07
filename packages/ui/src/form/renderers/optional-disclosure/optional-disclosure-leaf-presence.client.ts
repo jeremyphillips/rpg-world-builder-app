@@ -15,7 +15,7 @@ export function useOptionalDisclosureManualOpen({
   const [manualOpen, setManualOpen] = useState(false)
   const expandWhenPopulated = disclosure.expandWhenPopulated !== false
   const open = manualOpen || (expandWhenPopulated && hasValue)
-  return { open, setManualOpen, expandWhenPopulated }
+  return { open, manualOpen, setManualOpen, expandWhenPopulated }
 }
 
 export function useOptionalDisclosureLeafClear({

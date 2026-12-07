@@ -42,6 +42,7 @@ export function LeafOptionalDisclosureField({
     writePort: binding.writePort,
     openPolicy: binding.openPolicy,
     seedWhenOpening: binding.seedWhenOpening,
+    dependencyResetKey: binding.dependencyResetKey,
   })
   const disclosureActions = optionalDisclosureShellProps(
     optionalDisclosureLeafActions({ label: config.label, optionalDisclosure: binding.disclosure }),

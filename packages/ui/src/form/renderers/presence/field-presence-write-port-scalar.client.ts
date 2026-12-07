@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 
+import { normalizeRichTextHtml } from '../../../components/ui/rich-text-html'
 import type { OptionalDisclosureConfig } from '../../field-config'
 import type { FieldPresenceWritePort } from './field-presence-write-port.types'
 
@@ -43,6 +44,24 @@ export function useScalarFieldPresenceWritePort({
 
 export function defaultTextFieldPopulated(value: unknown): boolean {
   return Boolean(String(value ?? '').trim())
+}
+
+export function defaultRichTextFieldPopulated(value: unknown): boolean {
+  return Boolean(normalizeRichTextHtml(typeof value === 'string' ? value : undefined))
+}
+
+export function valueAtFormPath(source: unknown, path: string): unknown {
+  return path.split('.').reduce<unknown>((current, segment) => {
+    if (current == null || typeof current !== 'object') return undefined
+    return (current as Record<string, unknown>)[segment]
+  }, source)
+}
+
+export function defaultComboboxFieldPopulated(value: unknown, multiple?: boolean): boolean {
+  if (multiple) {
+    return Array.isArray(value) && value.length > 0
+  }
+  return value != null && value !== ''
 }
 
 export function defaultOptionalNumberPopulated(value: unknown): boolean {

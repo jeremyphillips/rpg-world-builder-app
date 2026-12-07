@@ -1,9 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import { useFormState } from 'react-hook-form'
 
 import type { FieldConfig, OptionalDisclosureConfig } from '../../field-config'
+import {
+  defaultRichTextFieldPopulated,
+  valueAtFormPath,
+} from './field-presence-write-port-scalar.client'
 import { useDependsOnValues } from '../../config/form-depends-on.client'
 import { useConfirmBeforeClear } from '../../config/use-confirm-before-clear.client'
 import {
@@ -13,7 +17,7 @@ import {
 import type { FieldPresenceWritePort } from './field-presence-write-port.types'
 import { useOptionalDisclosureManualOpen } from '../optional-disclosure/optional-disclosure-leaf-presence.client'
 
-export type LeafFieldPresenceOpenPolicy = 'manual-or-populated' | 'populated-only'
+export type LeafFieldPresenceOpenPolicy = 'manual-or-populated' | 'populated-only' | 'rich-text'
 
 export type LeafFieldPresenceChromeState = {
   open: boolean
@@ -35,6 +39,7 @@ export function useLeafFieldPresenceChrome({
   writePort,
   openPolicy,
   seedWhenOpening,
+  dependencyResetKey,
 }: {
   disclosure: OptionalDisclosureConfig
   config: FieldConfig
@@ -44,14 +49,59 @@ export function useLeafFieldPresenceChrome({
   openPolicy: LeafFieldPresenceOpenPolicy
   /** When true, `handleOpenChange(true)` calls `writePort.requestAdd` before expanding. */
   seedWhenOpening: boolean
+  dependencyResetKey?: string
 }): LeafFieldPresenceChromeState {
-  const manual = useOptionalDisclosureManualOpen({
+  const expandWhenPopulated = disclosure.expandWhenPopulated !== false
+  const {
+    open: manualCombinedOpen,
+    manualOpen,
+    setManualOpen,
+  } = useOptionalDisclosureManualOpen({
     disclosure,
     hasValue: writePort.isPopulated,
   })
-  const expandWhenPopulated = disclosure.expandWhenPopulated !== false
+  const [richTextOpen, setRichTextOpen] = useState(
+    () => openPolicy === 'rich-text' && expandWhenPopulated && writePort.isPopulated,
+  )
+  const [dependencyCollapsed, setDependencyCollapsed] = useState(false)
+  const dependencyPopulatedRef = useRef(writePort.isPopulated) as MutableRefObject<boolean>
+  const previousDependencyResetKey = useRef<string | undefined>(undefined)
+
+  useEffect(() => {
+    if (dependencyResetKey === undefined) return
+    if (previousDependencyResetKey.current === undefined) {
+      previousDependencyResetKey.current = dependencyResetKey
+      return
+    }
+    if (previousDependencyResetKey.current === dependencyResetKey) return
+    previousDependencyResetKey.current = dependencyResetKey
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- disclosure reset is intentionally ordered with FormValueSyncEffects in the parent commit
+    setManualOpen(false)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- collapse until drivers stabilize or value repopulates
+    setDependencyCollapsed(true)
+    dependencyPopulatedRef.current = writePort.isPopulated
+  }, [dependencyResetKey, setManualOpen, writePort.isPopulated])
+
+  useEffect(() => {
+    if (dependencyResetKey === undefined) return
+    if (writePort.isPopulated && !dependencyPopulatedRef.current) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- expand when value sync repopulates after driver change
+      setDependencyCollapsed(false)
+    }
+    dependencyPopulatedRef.current = writePort.isPopulated
+  }, [dependencyResetKey, writePort.isPopulated])
+
+  const manualOrPopulatedOpen =
+    dependencyResetKey === undefined
+      ? manualCombinedOpen
+      : !dependencyCollapsed && (manualOpen || (expandWhenPopulated && writePort.isPopulated))
+
   const open =
-    openPolicy === 'populated-only' ? expandWhenPopulated && writePort.isPopulated : manual.open
+    openPolicy === 'populated-only'
+      ? expandWhenPopulated && writePort.isPopulated
+      : openPolicy === 'rich-text'
+        ? richTextOpen
+        : manualOrPopulatedOpen
 
   const { defaultValues } = useFormState({ name: fullName })
   const defaultsRef = useRef<unknown>(undefined)
@@ -63,8 +113,13 @@ export function useLeafFieldPresenceChrome({
     }
     if (defaultsRef.current === defaultValues) return
     defaultsRef.current = defaultValues
-    manual.setManualOpen(false)
-  }, [defaultValues, manual.setManualOpen])
+    if (openPolicy === 'rich-text') {
+      const resetValue = valueAtFormPath(defaultValues, fullName)
+      setRichTextOpen(expandWhenPopulated && defaultRichTextFieldPopulated(resetValue))
+      return
+    }
+    setManualOpen(false)
+  }, [defaultValues, expandWhenPopulated, fullName, openPolicy, setManualOpen])
 
   const dependencyValues = useDependsOnValues(
     optionalDisclosureDependsOnPaths(disclosure),
@@ -93,21 +148,32 @@ export function useLeafFieldPresenceChrome({
     clearingFields: [config],
     onClear: () => {
       writePort.requestRemove()
-      manual.setManualOpen(false)
+      if (openPolicy === 'rich-text') {
+        setRichTextOpen(false)
+        return
+      }
+      setManualOpen(false)
     },
   })
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen && addDisabled) return
+    if (nextOpen && dependencyResetKey !== undefined) {
+      setDependencyCollapsed(false)
+    }
     if (nextOpen && seedWhenOpening) {
       writePort.requestAdd({ dependencyValues })
     }
-    manual.setManualOpen(nextOpen)
+    if (openPolicy === 'rich-text') {
+      setRichTextOpen(nextOpen)
+      return
+    }
+    setManualOpen(nextOpen)
   }
 
   return {
     open,
-    setManualOpen: manual.setManualOpen,
+    setManualOpen: openPolicy === 'rich-text' ? setRichTextOpen : setManualOpen,
     addDisabled,
     collapsedSummary,
     summary,

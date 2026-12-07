@@ -19,6 +19,63 @@ import type { FieldGroupLegendSize } from '../../components/ui/field.variants'
 import type { FieldRhythm } from '../../components/ui/field.variants'
 import type { FieldSize } from '../../components/ui/field.client'
 import type { FormHeading } from '../form-heading.lib'
+import { getValueAtPath, resolveDependsOnWatchName } from '../config/form-depends-on.lib'
+
+function objectHasContent(value: unknown): boolean {
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) return false
+  return Object.values(value as Record<string, unknown>).some((entry) => {
+    if (entry == null || entry === '') return false
+    if (typeof entry === 'object') return objectHasContent(entry)
+    return true
+  })
+}
+
+export function groupWatchedHasContent(value: unknown): boolean {
+  if (Array.isArray(value)) return value.length > 0
+  if (typeof value === 'number') return Number.isFinite(value)
+  if (typeof value === 'string') return value.trim().length > 0
+  return objectHasContent(value)
+}
+
+function groupWatchedIsPresent(value: unknown): boolean {
+  return value != null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function rootPathHasContent(
+  values: Record<string, unknown>,
+  path: string,
+  namePrefix?: string,
+): boolean {
+  const resolved = resolveDependsOnWatchName(path, namePrefix)
+  return groupWatchedHasContent(getValueAtPath(values, resolved))
+}
+
+export function optionalGroupPresent(
+  values: Record<string, unknown>,
+  disclosure: NonNullable<GroupConfig['optionalDisclosure']>,
+  watched: unknown,
+  namePrefix?: string,
+): boolean {
+  if (disclosure.watchPaths && disclosure.watchPaths.length > 0) {
+    return disclosure.watchPaths.some((path) => {
+      const resolved = resolveDependsOnWatchName(path, namePrefix)
+      return groupWatchedIsPresent(getValueAtPath(values, resolved))
+    })
+  }
+  return groupWatchedIsPresent(watched)
+}
+
+export function optionalGroupPopulated(
+  values: Record<string, unknown>,
+  disclosure: NonNullable<GroupConfig['optionalDisclosure']>,
+  watched: unknown,
+  namePrefix?: string,
+): boolean {
+  if (disclosure.watchPaths && disclosure.watchPaths.length > 0) {
+    return disclosure.watchPaths.some((path) => rootPathHasContent(values, path, namePrefix))
+  }
+  return groupWatchedHasContent(watched)
+}
 
 export function resolveOptionalDisclosureClearPaths(
   disclosure: NonNullable<GroupConfig['optionalDisclosure']>,

@@ -16,9 +16,21 @@ rediscovering path or nested-field blockers.
 | **Legend chrome**     | `useOptionalDisclosureGroupLegendChrome`                                         | Open: `FieldGroup` + `legendAction` remove. Collapsed: `OptionalFieldDisclosure`. `sourcePreview` in anatomy stack above nested `FormRhythmStack` when open.                                                                            |
 | **Confirm clear**     | `useConfirmBeforeClear`                                                          | `clearingFields: collectDependentClearingFields(item.fields)` — nested leaf paths included in confirm scope.                                                                                                                            |
 
-**Ownership gap (6F):** Group body calls `setValue` / `unregister` directly — slice 6A
-records this; 6F should route clears/seeds through shared binder-facing helpers per
-[optional-disclosure-ownership.md](./optional-disclosure-ownership.md).
+**Ownership (6F):** Group presence chrome uses `useGroupFieldPresenceChrome` +
+`useGroupFieldPresenceWritePort` (`FieldPresenceWritePort`). `optional-disclosure-group.client.tsx`
+must not call `setValue` / `unregister` (enforced in
+`optional-disclosure-pilot-architecture.guard.test.ts`).
+
+## §14.9 reassessment (slice 6F)
+
+| Holdout                                        | Combo-renderer dependence?                                    | Shared presence contract fit                                                                                                               | Action                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `culture.naming.personalNameComponents`        | No — schema `kind: 'group'` + nested `chips` on the same path | Yes — `watchPaths` default, `expandWhenPopulated`, `clearPaths` on group `name`; chips adapter stays control-only                          | Keep Phase 5 classification; no combo workaround                |
+| `omittedComponents`                            | No — group OD + control-slot checkboxes                       | Yes — group write port clears array path; slots use existing `setValue` in control layer only                                              | Keep; confirm-clear still uses `collectDependentClearingFields` |
+| Recharge / `limitedUse` / `_rechargeThreshold` | No — group OD + multi-path control slot                       | Yes — `watchPaths: ['limitedUse.minRoll']`, `clearPaths: ['limitedUse']` map to group binder clears; slot writes stay in dashboard control | Keep; populated signal is nested path, not combo leaf OD        |
+
+None of these holdouts require combo renderers or private presence `setValue` in group chrome.
+Prefer extending group config (`watchPaths` / `clearPaths` / `seedWhen`) over new transitional OD modules.
 
 ## `culture.naming.personalNameComponents`
 

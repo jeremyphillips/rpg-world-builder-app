@@ -181,9 +181,10 @@ the same resolver with the group heading.
 **Ownership (Phase 6):** Field composition owns regions; family binders own RHF and validation;
 presence owns collapsed/open chrome and requests seed/clear through binder APIs; control
 adapters never read `optionalDisclosure`. Full map and binding×lifecycle table:
-[optional-disclosure-ownership.md](./optional-disclosure-ownership.md). Pilot kinds (`text`,
-`number`+`stepper`, `joinedPair`) use production `fieldRenderers` + `FieldPresenceWritePort`
-binders — not combination renderers. Remaining families still transition per plan §14.6.
+[optional-disclosure-ownership.md](./optional-disclosure-ownership.md). Canonical-path kinds
+(`text`, `textarea`, `richtext`, `number`+`stepper`, `joinedPair`) use production
+`fieldRenderers` + `FieldPresenceWritePort` binders — not combination renderers. Remaining
+families still transition per plan §14.6.
 
 **Compatible leaf kinds:** one declaration in
 [`optional-disclosure-compatibility.lib.ts`](../../src/form/field-config/optional-disclosure-compatibility.lib.ts)
@@ -229,9 +230,9 @@ that module only; it is not a lifecycle registry (no seed/clear tokens). `chips`
 Collapsed vs open **group** shells (`OptionalFieldDisclosure` vs `FieldGroup`) are an intentional
 structural split — [forms.md](./forms.md#optional-disclosure-structure).
 
-Pilot kinds (`text`, `number`+`stepper`, `joinedPair`) route through production
-`fieldRenderers` / `JoinedPairFieldRenderer` with `FieldPresenceWritePort` on the family binder
-— not combination renderers. Remaining compatible kinds still use
+Canonical-path kinds (`text`, `textarea`, `richtext`, `number`+`stepper`, `joinedPair`) route
+through production `fieldRenderers` / `JoinedPairFieldRenderer` with `FieldPresenceWritePort` on
+the family binder — not combination renderers. Remaining compatible kinds still use
 `OptionalDisclosure*FieldRenderer` until their migration slices land. `chips` is intentionally
 excluded from the compatibility declaration — multivalue size overrides stay always visible.
 

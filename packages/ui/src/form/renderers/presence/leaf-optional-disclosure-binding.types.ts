@@ -10,4 +10,6 @@ export type LeafOptionalDisclosureBinding = {
   fullName: string
   openPolicy: LeafFieldPresenceOpenPolicy
   seedWhenOpening: boolean
+  /** When set, manual open resets synchronously when this key changes (suggestion drivers). */
+  dependencyResetKey?: string
 }

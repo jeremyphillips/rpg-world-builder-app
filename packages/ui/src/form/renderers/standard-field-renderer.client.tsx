@@ -21,9 +21,6 @@ import { resolveFieldLabelVisibility } from '../form-heading.lib'
 import { fieldRenderers, type RenderArgs } from './field-renderer-adapters.client'
 import type { StandardRegistryFieldConfig } from './field-renderer-families.lib'
 import type { ResolvedFieldRender } from './field-resolved-render.types'
-import { OptionalDisclosureRichTextFieldRenderer } from './fields/optional-disclosure/optional-disclosure-richtext-field-renderer.client'
-import { OptionalDisclosureTextareaFieldRenderer } from './fields/optional-disclosure/optional-disclosure-textarea-field-renderer.client'
-import { OptionalDisclosureComboboxFieldRenderer } from './fields/optional-disclosure/optional-disclosure-combobox-field-renderer.client'
 import { useStandardLeafOptionalDisclosureBinding } from './presence/standard-field-presence-write-port.client'
 
 /**
@@ -90,55 +87,6 @@ export function StandardFieldRenderer({ resolved }: { resolved: ResolvedFieldRen
     renderConfig,
     progressiveField,
   )
-
-  if (renderConfig.type === 'textarea' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureTextareaFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        {...validation}
-      />
-    )
-  }
-
-  if (renderConfig.type === 'richtext' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureRichTextFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        {...validation}
-      />
-    )
-  }
-
-  if (renderConfig.type === 'combobox' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureComboboxFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        namePrefix={resolved.namePrefix}
-        {...validation}
-      />
-    )
-  }
 
   const render = fieldRenderers[renderConfig.type] as (
     args: RenderArgs<FieldType>,

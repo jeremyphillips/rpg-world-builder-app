@@ -33,7 +33,7 @@ const textareaDisclosureItem = {
   },
 } as const satisfies FormItem
 
-describe('FormItems textarea optionalDisclosure (control adapters)', () => {
+describe('FormItems textarea optionalDisclosure (canonical adapters)', () => {
   it('opens on add without seeding a value', async () => {
     const user = userEvent.setup()
     render(<TextareaDisclosureHarness items={[textareaDisclosureItem]} />)

@@ -49,11 +49,13 @@ for types, dev asserts, and dispatch allowlisting:
 - **Proof:** new compatible control = extend the family adapter + add the kind/variant to
   the declaration; presence implementation files stay unchanged.
 
-Pilot kinds (`text`, `number`+`stepper`, `joinedPair`) **must not** use combination renderers —
-they run through shared presence-on-`FormField` / `JoinedPairFieldForm` participation and
-family-binder `FieldPresenceWritePort` (guarded in
-`optional-disclosure-pilot-architecture.guard.test.ts`). Other compatible kinds remain on
-combination renderers until their migration slices complete (plan §14.6).
+Canonical-path kinds (`text`, `textarea`, `richtext`, `number`+`stepper`, `joinedPair`,
+`select`, `combobox`, `textSuggestions`) **must not** use combination renderers — they run
+through shared presence-on-`FormField` / `JoinedPairFieldForm` participation and family-binder
+`FieldPresenceWritePort` (guarded in
+`optional-disclosure-pilot-architecture.guard.test.ts`). Other compatible kinds (for example
+`rollValue`) remain on their legacy combination entrypoints until their migration slices
+complete (plan §14.6).
 
 ## Absence vocabulary (do not collapse)
 

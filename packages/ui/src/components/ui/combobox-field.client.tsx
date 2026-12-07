@@ -92,7 +92,7 @@ export interface ComboboxFieldProps
   triggerRef?: React.Ref<HTMLButtonElement>
 }
 
-function ComboboxFieldControl(props: ComboboxFieldControlProps) {
+export function ComboboxFieldControl(props: ComboboxFieldControlProps) {
   const {
     label,
     searchPlaceholder = '',
@@ -110,6 +110,7 @@ function ComboboxFieldControl(props: ComboboxFieldControlProps) {
     clearAccessibleName,
     onClear,
     triggerRef: triggerRefProp,
+    triggerAccessibleName,
   } = props
   const control = useComboboxControl(props)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
@@ -130,6 +131,7 @@ function ComboboxFieldControl(props: ComboboxFieldControlProps) {
         muted={selected.length === 0 || Boolean(loading)}
         hideWhenOpen={enableSearch}
         grouped={showClear}
+        accessibleName={triggerAccessibleName}
         onBlur={onBlur}
       />
       <ComboboxPanel

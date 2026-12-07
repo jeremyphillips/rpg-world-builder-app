@@ -8,7 +8,6 @@ import { RadioCardField } from '../../components/ui/radio-card-field'
 import { RadioGroupField } from '../../components/ui/radio-group-field'
 import { SegmentedControlField } from '../../components/ui/segmented-control-field.client'
 import { SwitchField } from '../../components/ui/switch-field'
-import { TextareaField } from '../../components/ui/textarea-field'
 import { MarkdownField } from '../../components/ui/markdown-field.client'
 import type { FieldHintPosition } from '../../components/ui/field.variants'
 import type { FieldSize } from '../../components/ui/field.client'
@@ -24,10 +23,9 @@ import {
 } from '../field-config'
 import type { FieldLabelVisibility } from '../form-heading.lib'
 import { SingleCheckboxFieldRenderer } from './fields/single-checkbox-field-renderer.client'
-import { ComboboxFieldRenderer } from './fields/combobox/combobox-field-renderer.client'
+import { ComboboxFieldRegistryRenderer } from './fields/combobox/combobox-field-registry-renderer.client'
 import { DiceFormulaFieldRenderer } from './fields/dice-formula-field-renderer.client'
 import type { EditableGridFieldRendererProps } from './fields/editable-grid-field-renderer.client'
-import { LazyRichTextField } from './fields/lazy-rich-text-field.client'
 import { LazyFieldSuspense, lazyFieldComponent } from './lazy-field.client'
 import { buildFieldShellProps, type FieldShellOptions } from './field-shell-props.lib'
 import { useChoiceFieldCardinalityBinding } from './use-choice-field-cardinality.client'
@@ -35,6 +33,8 @@ import type { StandardRegistryType } from './field-renderer-families.lib'
 import type { LeafOptionalDisclosureBinding } from './presence/leaf-optional-disclosure-binding.types'
 import { TextFieldRegistryRenderer } from './fields/text-field-registry-renderer.client'
 import { NumberStepperFieldRegistryRenderer } from './fields/number-stepper-field-registry-renderer.client'
+import { TextareaFieldRegistryRenderer } from './fields/textarea-field-registry-renderer.client'
+import { RichTextFieldRegistryRenderer } from './fields/richtext-field-registry-renderer.client'
 
 const LazyJsonField = lazyFieldComponent<JsonFieldProps>(
   () => import('../../components/ui/json-field.client'),
@@ -129,20 +129,7 @@ export const fieldRenderers: {
 } = {
   text: (args) => <TextFieldRegistryRenderer {...args} />,
   number: (args) => <NumberStepperFieldRegistryRenderer {...args} />,
-  textarea: ({ config, field, ...args }) => {
-    const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
-    return (
-      <TextareaField
-        {...shellFor({ config, field, ...args }, validation, bothSizes)}
-        placeholder={config.placeholder}
-        rows={config.rows}
-        ref={field.ref}
-        value={field.value ?? ''}
-        onChange={field.onChange}
-        onBlur={field.onBlur}
-      />
-    )
-  },
+  textarea: (args) => <TextareaFieldRegistryRenderer {...args} />,
   segmentedControl: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
     return (
@@ -210,24 +197,7 @@ export const fieldRenderers: {
       </LazyFieldSuspense>
     )
   },
-  richtext: ({ config, field, ...args }) => {
-    const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
-    return (
-      <LazyFieldSuspense>
-        <LazyRichTextField
-          {...shellFor({ config, field, ...args }, validation, bothSizes)}
-          linkable={config.linkable}
-          codeBlocks={config.codeBlocks}
-          tables={config.tables}
-          internalLinkOptions={config.internalLinkOptions}
-          contentTypeOptions={config.contentTypeOptions}
-          value={field.value ?? ''}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-        />
-      </LazyFieldSuspense>
-    )
-  },
+  richtext: (args) => <RichTextFieldRegistryRenderer {...args} />,
   markdown: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
     return (
@@ -264,23 +234,7 @@ export const fieldRenderers: {
     )
   },
   chips: (args) => <ChipsFieldCardinalityAdapter {...args} />,
-  combobox: ({ config, field, labelVisibility, namePrefix, ...args }) => {
-    const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
-    return (
-      <ComboboxFieldRenderer
-        config={config}
-        presentationSize={args.presentationSize}
-        controlSize={args.controlSize}
-        field={field}
-        id={args.id}
-        hint={args.hint}
-        hintPosition={args.hintPosition}
-        labelVisibility={labelVisibility}
-        namePrefix={namePrefix}
-        {...validation}
-      />
-    )
-  },
+  combobox: (args) => <ComboboxFieldRegistryRenderer {...args} />,
   editableGrid: ({ config, field, namePrefix, ...args }) => (
     <LazyFieldSuspense>
       <LazyEditableGridFieldRenderer
