@@ -240,6 +240,7 @@ export async function revokeAcceptedInvitesForMemberRemoval(
   acceptedByUserId: string,
   revokedByUserId: string,
   invalidatedTokenHash: string,
+  options?: WithMongoSession,
 ): Promise<number> {
   const result = await CampaignInviteModel.updateMany(
     {
@@ -255,7 +256,7 @@ export async function revokeAcceptedInvitesForMemberRemoval(
         tokenHash: invalidatedTokenHash,
       },
     },
-  )
+  ).session(options?.session ?? null)
 
   return result.modifiedCount
 }

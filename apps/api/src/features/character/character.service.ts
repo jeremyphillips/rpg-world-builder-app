@@ -9,12 +9,12 @@ import type {
 } from '@rpg/contracts'
 import { applyCharacterVitalTransitionMetadata } from '@rpg/contracts'
 
+import { executeCharacterDeleteCascadeForUser } from '../campaign/participation/execute-character-delete-cascade.lib'
 import { resolveCrossCampaignCharacterRelationshipBlockers } from '../character-relationships'
 import { assertStandalonePcCreateRestrictions } from './assert-standalone-pc-create'
 import { updateCharacterMediaRecord } from './lib/update-character-media.lib'
 import {
   createPcRecord,
-  deletePcForUser,
   findCharacterVital,
   findPcForUser,
   listPcsForUser,
@@ -50,8 +50,8 @@ export async function deleteCharacterForUser(
     return { status: 'blocked', blockers }
   }
 
-  const deleted = await deletePcForUser(characterId, userId)
-  if (!deleted) {
+  const deleted = await executeCharacterDeleteCascadeForUser(characterId, userId)
+  if (deleted === 'not_found') {
     return { status: 'not_found' }
   }
 

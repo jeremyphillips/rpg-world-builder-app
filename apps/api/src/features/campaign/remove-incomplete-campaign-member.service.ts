@@ -6,6 +6,7 @@ import {
   revokeAcceptedInvitesForMemberRemoval,
 } from '../campaign-invite'
 import { HttpError } from '../../lib/http-error'
+import { areMongoTransactionsEnabled, runInTransaction } from '../../lib/mongo-transaction'
 import { publishCampaignMemberRemovedNotification } from '../notification'
 import { CampaignMembershipModel } from './campaign-membership.model'
 import { loadCampaignMemberRelationshipForUser } from './membership/load-campaign-member-relationship.lib'
@@ -17,6 +18,19 @@ type MembershipRecord = {
   controlledCharacterId?: string | null
   controlledCharacterIds?: string[]
 }
+
+function assertRelationshipTransactionsEnabled(): void {
+  if (!areMongoTransactionsEnabled()) {
+    throw new HttpError(
+      503,
+      'transactions_unavailable',
+      'Campaign relationship writes require MongoDB transactions.',
+    )
+  }
+}
+
+const INCOMPLETE_MEMBER_REMOVAL_CONFLICT_MESSAGE =
+  'Only members who have not finished character setup can be removed.'
 
 export async function removeIncompleteCampaignMember(input: {
   campaignId: string
@@ -50,29 +64,45 @@ export async function removeIncompleteCampaignMember(input: {
   })
 
   if (!loaded || loaded.health !== 'awaiting_assignment') {
-    throw new HttpError(
-      409,
-      'conflict',
-      'Only members who have not finished character setup can be removed.',
-    )
+    throw new HttpError(409, 'conflict', INCOMPLETE_MEMBER_REMOVAL_CONFLICT_MESSAGE)
   }
+
+  assertRelationshipTransactionsEnabled()
 
   const invalidatedTokenHash = hashInviteToken(generateInviteToken())
-  await revokeAcceptedInvitesForMemberRemoval(
-    input.campaignId,
-    membership.userId,
-    input.removedByUserId,
-    invalidatedTokenHash,
-  )
 
-  const deleted = await CampaignMembershipModel.deleteOne({
-    _id: input.membershipId,
-    campaignId: input.campaignId,
+  await runInTransaction(async (session) => {
+    const loadedInTransaction = await loadCampaignMemberRelationshipForUser({
+      campaignId: input.campaignId,
+      userId: membership.userId,
+    })
+
+    if (!loadedInTransaction || loadedInTransaction.health !== 'awaiting_assignment') {
+      throw new HttpError(409, 'conflict', INCOMPLETE_MEMBER_REMOVAL_CONFLICT_MESSAGE)
+    }
+
+    await revokeAcceptedInvitesForMemberRemoval(
+      input.campaignId,
+      membership.userId,
+      input.removedByUserId,
+      invalidatedTokenHash,
+      { session },
+    )
+
+    const deleted = await CampaignMembershipModel.deleteOne({
+      _id: input.membershipId,
+      campaignId: input.campaignId,
+      controlledCharacterId: null,
+    }).session(session)
+
+    if (deleted.deletedCount === 0) {
+      throw new HttpError(
+        409,
+        'conflict',
+        'Member setup state changed before removal could complete.',
+      )
+    }
   })
-
-  if (deleted.deletedCount === 0) {
-    throw new HttpError(404, 'not_found', 'Member not found.')
-  }
 
   void publishCampaignMemberRemovedNotification({
     campaignId: input.campaignId,
