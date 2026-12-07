@@ -6,7 +6,10 @@ import {
 
 import { HttpError } from '../../../../lib/http-error'
 import { areMongoTransactionsEnabled } from '../../../../lib/mongo-transaction'
+import { CharacterModel } from '../../../character/character.model'
 import { loadCampaignMemberRelationshipForMembership } from '../../membership/load-campaign-member-relationship.lib'
+import { isCharacterDeleteInFlight } from '../../membership/character-relationship-write-flight.lib'
+import { findOpenParticipation } from '../campaign-character-participation.repository'
 import {
   assertExistingCharacterEligible,
   assertNewCharacterBuildEligible,
@@ -27,6 +30,72 @@ import {
 export type CampaignCharacterAssignmentCharacterSource =
   | { kind: 'new'; draft: CharacterBuilderDraft }
   | { kind: 'existing'; characterId: string }
+
+async function evaluateAppliedAssignmentPersistence({
+  campaignId,
+  membershipId,
+  characterId,
+}: {
+  campaignId: string
+  membershipId: string
+  characterId: string
+}): Promise<CompleteCampaignCharacterAssignmentResult> {
+  const reloaded = await loadCampaignMemberRelationshipForMembership({ campaignId, membershipId })
+  if (!reloaded) {
+    throw new HttpError(404, 'not_found', 'Campaign membership not found.')
+  }
+
+  const [characterDoc, participation] = await Promise.all([
+    CharacterModel.findById(characterId).select('_id').lean(),
+    findOpenParticipation({ campaignId, characterId }),
+  ])
+
+  if (!characterDoc || reloaded.input.controlledCharacterId !== characterId || !participation) {
+    return resolveAssignmentOutcomeAfterControlPreconditionFailed({
+      campaignId,
+      loaded: reloaded,
+    })
+  }
+
+  return {
+    outcome: 'applied',
+    campaignId,
+    characterId,
+  }
+}
+
+async function resolveAppliedAssignmentOutcomeAfterPersist({
+  campaignId,
+  membershipId,
+  characterId,
+}: {
+  campaignId: string
+  membershipId: string
+  characterId: string
+}): Promise<CompleteCampaignCharacterAssignmentResult> {
+  const raceSettleDeadlineMs = 500
+  const raceSettleIntervalMs = 10
+  const deadline = Date.now() + raceSettleDeadlineMs
+
+  while (isCharacterDeleteInFlight(characterId) && Date.now() < deadline) {
+    const outcome = await evaluateAppliedAssignmentPersistence({
+      campaignId,
+      membershipId,
+      characterId,
+    })
+    if (outcome.outcome !== 'applied') {
+      return outcome
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, raceSettleIntervalMs))
+  }
+
+  return evaluateAppliedAssignmentPersistence({
+    campaignId,
+    membershipId,
+    characterId,
+  })
+}
 
 export async function completeCampaignCharacterAssignment({
   userId,
@@ -110,11 +179,11 @@ export async function completeCampaignCharacterAssignment({
         expectedControlledCharacterId,
       })
 
-      return {
-        outcome: 'applied',
+      return resolveAppliedAssignmentOutcomeAfterPersist({
         campaignId,
+        membershipId,
         characterId,
-      }
+      })
     }
 
     await executeExistingCharacterCompletion({
@@ -124,11 +193,11 @@ export async function completeCampaignCharacterAssignment({
       expectedControlledCharacterId,
     })
 
-    return {
-      outcome: 'applied',
+    return resolveAppliedAssignmentOutcomeAfterPersist({
       campaignId,
+      membershipId,
       characterId: candidate.character.id,
-    }
+    })
   } catch (error) {
     if (error instanceof HttpError && error.status === 409) {
       const reloaded = await loadCampaignMemberRelationshipForMembership({

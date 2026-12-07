@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import * as mongoTransaction from '../../lib/mongo-transaction'
+import { runInTransaction } from '../../lib/mongo-transaction'
 import { makeTestCampaign } from '../../test/fixtures/campaigns'
 import { minimalStandalonePcInput } from '../../test/fixtures/characters'
 import { makeTestUser } from '../../test/fixtures/users'
@@ -38,15 +39,21 @@ describe('deleteCharacterForUser', () => {
       sourceInviteId: 'delete-cascade-membership-b',
     })
 
-    await assignControlledPcToCampaignMember({
-      campaignId: campaignA,
-      membershipId: membershipA.id,
-      characterId: toDelete.id,
+    await runInTransaction(async (session) => {
+      await assignControlledPcToCampaignMember({
+        campaignId: campaignA,
+        membershipId: membershipA.id,
+        characterId: toDelete.id,
+        session,
+      })
     })
-    await assignControlledPcToCampaignMember({
-      campaignId: campaignB,
-      membershipId: membershipB.id,
-      characterId: kept.id,
+    await runInTransaction(async (session) => {
+      await assignControlledPcToCampaignMember({
+        campaignId: campaignB,
+        membershipId: membershipB.id,
+        characterId: kept.id,
+        session,
+      })
     })
 
     const result = await deleteCharacterForUser(toDelete.id, player.id)
