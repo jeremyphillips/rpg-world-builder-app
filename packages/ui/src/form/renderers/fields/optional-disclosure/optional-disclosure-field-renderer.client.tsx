@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import type { ControllerRenderProps } from 'react-hook-form'
 import { useController, useFormState } from 'react-hook-form'
 
-import { normalizeRichTextHtml } from '../../../../components/ui/rich-text-html'
 import { FieldReadOnlyValueField } from '../../../../components/ui/field-read-only-value.client'
 import { OptionalFieldDisclosure } from '../../../../components/ui/optional-field-disclosure.client'
 import type { ResolvedFieldRender } from '../../field-resolved-render.types'
@@ -18,7 +17,6 @@ import {
   useOptionalDisclosureLeafClear,
   useOptionalDisclosureManualOpen,
 } from '../../optional-disclosure/optional-disclosure-leaf-presence.client'
-import { TextareaField } from '../../../../components/ui/textarea-field'
 import { TextSuggestionsField } from '../../../../components/ui/text-suggestions-field.client'
 import type { FieldHintPosition } from '../../../../components/ui/field.variants'
 import type { FieldSize } from '../../../../components/ui/field.client'
@@ -26,14 +24,10 @@ import { useDependsOnValues } from '../../../config/form-depends-on.client'
 import { useFieldErrorPresentation } from '../../../context/array-item-presentation.context'
 import type {
   OptionalDisclosureConfig,
-  RichTextFieldConfig,
   TextFieldConfig,
   SelectFieldConfig,
-  TextareaFieldConfig,
   TextSuggestionsFieldConfig,
 } from '../../../field-config'
-import { LazyFieldSuspense } from '../../lazy-field.client'
-import { LazyRichTextField } from '../lazy-rich-text-field.client'
 import { fieldDefaultValue } from '../../../field-config'
 import {
   optionalDisclosureLeafActions,
@@ -43,102 +37,6 @@ import { optionalDisclosureLeafFieldConfig } from '../../../config/optional-disc
 import { useConfirmBeforeClear } from '../../../config/use-confirm-before-clear.client'
 import { normalizedSelectFieldValue } from '../select/select-field-renderer.lib'
 import { useSelectFieldRendererState } from '../select/use-select-field-renderer-state.client'
-
-function richTextHtml(value: unknown): string {
-  return normalizeRichTextHtml(typeof value === 'string' ? value : undefined)
-}
-
-function valueAtPath(source: unknown, path: string): unknown {
-  return path.split('.').reduce<unknown>((current, segment) => {
-    if (current == null || typeof current !== 'object') return undefined
-    return (current as Record<string, unknown>)[segment]
-  }, source)
-}
-
-type OptionalDisclosureTextareaRendererProps = {
-  config: TextareaFieldConfig
-  disclosure: OptionalDisclosureConfig
-  field: ControllerRenderProps
-  id: string
-  error?: string
-  invalid?: boolean
-  describedBy?: string
-  hint?: string
-  hintPosition?: FieldHintPosition
-  presentationSize: FieldSize
-  controlSize: FieldSize
-}
-
-export function OptionalDisclosureTextareaFieldRenderer({
-  config,
-  disclosure,
-  field,
-  id,
-  error,
-  invalid,
-  describedBy,
-  hint,
-  hintPosition,
-  presentationSize,
-  controlSize,
-}: OptionalDisclosureTextareaRendererProps) {
-  const { ref: registerRef, value, onChange, onBlur } = field
-  const [manualOpen, setManualOpen] = useState(false)
-  const hasValue = Boolean(String(value ?? '').trim())
-  const expandWhenPopulated = disclosure.expandWhenPopulated !== false
-  const open = manualOpen || (expandWhenPopulated && hasValue)
-
-  const clearValue = () => {
-    onChange('')
-    setManualOpen(false)
-  }
-  const { attemptClear, confirmDialog } = useConfirmBeforeClear({
-    confirmBeforeClear: disclosure.confirmBeforeClear,
-    clearingFields: [config],
-    onClear: clearValue,
-  })
-
-  return (
-    <>
-      <OptionalFieldDisclosure
-        controlId={id}
-        fieldLabel={config.label}
-        {...optionalDisclosureShellProps(
-          optionalDisclosureLeafActions({ label: config.label, optionalDisclosure: disclosure }),
-        )}
-        open={open}
-        onOpenChange={setManualOpen}
-        onRemove={attemptClear}
-        size={presentationSize}
-        controlSize={controlSize}
-        labeled={disclosure.labeled}
-      >
-        <TextareaField
-          {...buildFieldShellProps(
-            {
-              config: optionalDisclosureLeafFieldConfig(config),
-              id,
-              hint,
-              hintPosition,
-              presentationSize,
-              controlSize,
-            },
-            { error, invalid, describedBy },
-            { sizes: 'both', label: 'visible' },
-          )}
-          placeholder={config.placeholder}
-          rows={config.rows}
-          disabled={config.disabled}
-          ref={registerRef}
-          value={value ?? ''}
-          onChange={onChange}
-          onBlur={onBlur}
-        />
-      </OptionalFieldDisclosure>
-      {confirmDialog}
-    </>
-  )
-}
 
 type OptionalDisclosureTextRendererProps = {
   config: TextFieldConfig
@@ -215,7 +113,7 @@ export function OptionalDisclosureTextFieldRenderer({
         size={presentationSize}
         controlSize={controlSize}
         labeled={disclosure.labeled}
-        hint={feedback.disclosureHint}
+        hint={open ? (feedback.disclosureHint ?? feedback.controlHint) : feedback.disclosureHint}
         error={feedback.disclosureError}
       >
         <OptionalDisclosureControlSurface
@@ -465,107 +363,6 @@ export function OptionalDisclosureTextSuggestionsFieldRenderer({
           onBlur={field.onBlur}
           {...validation}
         />
-      </OptionalFieldDisclosure>
-      {confirmDialog}
-    </>
-  )
-}
-
-type OptionalDisclosureRichTextRendererProps = {
-  config: RichTextFieldConfig
-  disclosure: OptionalDisclosureConfig
-  field: ControllerRenderProps
-  id: string
-  error?: string
-  invalid?: boolean
-  describedBy?: string
-  hint?: string
-  hintPosition?: FieldHintPosition
-  presentationSize: FieldSize
-  controlSize: FieldSize
-}
-
-/** Collapses empty rich text. Clearing the editor does not close it; reset does. */
-export function OptionalDisclosureRichTextFieldRenderer({
-  config,
-  disclosure,
-  field,
-  id,
-  error,
-  invalid,
-  describedBy,
-  hint,
-  hintPosition,
-  presentationSize,
-  controlSize,
-}: OptionalDisclosureRichTextRendererProps) {
-  const { value, onChange, onBlur, name } = field
-  const expandWhenPopulated = disclosure.expandWhenPopulated !== false
-  const [open, setOpen] = useState(() => expandWhenPopulated && richTextHtml(value).length > 0)
-  const { defaultValues } = useFormState({ name })
-  const defaultsRef = useRef<unknown>(undefined)
-
-  useEffect(() => {
-    if (defaultsRef.current === undefined && defaultValues !== undefined) {
-      defaultsRef.current = defaultValues
-      return
-    }
-    if (defaultsRef.current === defaultValues) return
-    defaultsRef.current = defaultValues
-    const next = richTextHtml(valueAtPath(defaultValues, name))
-    setOpen(expandWhenPopulated && next.length > 0)
-  }, [defaultValues, expandWhenPopulated, name])
-
-  const clearValue = () => {
-    onChange('')
-    setOpen(false)
-  }
-  const { attemptClear, confirmDialog } = useConfirmBeforeClear({
-    confirmBeforeClear: disclosure.confirmBeforeClear,
-    clearingFields: [config],
-    onClear: clearValue,
-  })
-
-  return (
-    <>
-      <OptionalFieldDisclosure
-        controlId={id}
-        fieldLabel={config.label}
-        {...optionalDisclosureShellProps(
-          optionalDisclosureLeafActions({ label: config.label, optionalDisclosure: disclosure }),
-        )}
-        open={open}
-        onOpenChange={setOpen}
-        onRemove={attemptClear}
-        size={presentationSize}
-        controlSize={controlSize}
-        labeled={disclosure.labeled}
-      >
-        <LazyFieldSuspense>
-          <LazyRichTextField
-            {...buildFieldShellProps(
-              {
-                config: optionalDisclosureLeafFieldConfig(config),
-                id,
-                hint,
-                hintPosition,
-                presentationSize,
-                controlSize,
-              },
-              { error, invalid, describedBy },
-              { sizes: 'both', label: 'visible' },
-            )}
-            linkable={config.linkable}
-            codeBlocks={config.codeBlocks}
-            tables={config.tables}
-            internalLinkOptions={config.internalLinkOptions}
-            contentTypeOptions={config.contentTypeOptions}
-            disabled={config.disabled}
-            value={typeof value === 'string' ? value : ''}
-            onChange={onChange}
-            onBlur={onBlur}
-          />
-        </LazyFieldSuspense>
       </OptionalFieldDisclosure>
       {confirmDialog}
     </>

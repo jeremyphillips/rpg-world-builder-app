@@ -21,11 +21,9 @@ import { resolveFieldLabelVisibility } from '../form-heading.lib'
 import { fieldRenderers, type RenderArgs } from './field-renderer-adapters.client'
 import type { StandardRegistryFieldConfig } from './field-renderer-families.lib'
 import type { ResolvedFieldRender } from './field-resolved-render.types'
-import {
-  OptionalDisclosureRichTextFieldRenderer,
-  OptionalDisclosureTextareaFieldRenderer,
-  OptionalDisclosureTextFieldRenderer,
-} from './fields/optional-disclosure/optional-disclosure-field-renderer.client'
+import { OptionalDisclosureTextFieldRenderer } from './fields/optional-disclosure/optional-disclosure-field-renderer.client'
+import { OptionalDisclosureRichTextFieldRenderer } from './fields/optional-disclosure/optional-disclosure-richtext-field-renderer.client'
+import { OptionalDisclosureTextareaFieldRenderer } from './fields/optional-disclosure/optional-disclosure-textarea-field-renderer.client'
 import { OptionalDisclosureComboboxFieldRenderer } from './fields/optional-disclosure/optional-disclosure-combobox-field-renderer.client'
 
 /**
