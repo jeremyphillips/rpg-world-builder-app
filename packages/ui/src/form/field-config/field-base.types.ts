@@ -231,7 +231,6 @@ export {
   type OptionalDisclosureCompatibleFieldKind,
   type OptionalDisclosureFieldKind,
   fieldConfigSupportsOptionalDisclosure,
-  fieldConfigUsesOptionalDisclosureLeafPath,
   fieldKindIsOptionalDisclosureCompatible,
   formatOptionalDisclosureCompatibleKinds,
 } from './optional-disclosure-compatibility.lib'

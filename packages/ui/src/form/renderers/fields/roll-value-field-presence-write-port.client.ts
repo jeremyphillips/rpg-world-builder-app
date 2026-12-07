@@ -5,7 +5,6 @@ import { useFormContext } from 'react-hook-form'
 
 import type { OptionalDisclosureConfig } from '../../field-config'
 import type { FieldPresenceWritePort } from '../presence/field-presence-write-port.types'
-import { clearScalarUnregisterThenUndefined } from '../presence/field-presence-write-port-scalar.client'
 
 /** Opens while the roll object exists, including partial and flat-only values. */
 export function isOptionalRollPresent(value: unknown): boolean {
@@ -40,7 +39,11 @@ export function useRollValueFieldPresenceWritePort({
   )
 
   const requestRemove = useCallback(() => {
-    clearScalarUnregisterThenUndefined(form, fullName)
+    form.setValue(fullName, undefined, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    })
   }, [form, fullName])
 
   return useMemo(

@@ -126,24 +126,34 @@ describe('optional disclosure architecture guards (FC-P6-06)', () => {
     for (const rel of [
       'field-renderer-adapters.client.tsx',
       'fields/field-renderer-specialized.client.tsx',
-      'fields/select/select-field-renderer.client.tsx',
-      'fields/text-suggestions-field-renderer.client.tsx',
     ]) {
       const source = readFileSync(join(renderersRoot, rel), 'utf8')
       for (const pattern of adapterPilotBranchPatterns) {
         expect(pattern.test(source), `${rel} matches forbidden pilot branch ${pattern}`).toBe(false)
       }
     }
+    for (const rel of [
+      'fields/select/select-field-renderer.client.tsx',
+      'fields/text-suggestions-field-renderer.client.tsx',
+    ]) {
+      const source = readFileSync(join(renderersRoot, rel), 'utf8')
+      expect(source).not.toContain('LeafOptionalDisclosureField')
+      expect(source).not.toMatch(/if\s*\(\s*leafOptionalDisclosure\s*\)/)
+    }
   })
 
-  it('routes leaf optional disclosure through FormField composition', () => {
-    const leafPresence = readFileSync(
-      join(renderersRoot, 'presence/form-field-leaf-presence.client.tsx'),
-      'utf8',
-    )
-    expect(leafPresence).toContain("from '../../../components/ui/form-field'")
-    expect(leafPresence).toContain('<FormField')
-    expect(leafPresence).not.toMatch(/<Field\.Root/)
+  it('deletes the leaf presence shell and per-kind write-port hooks', () => {
+    for (const rel of [
+      'presence/form-field-leaf-presence.client.tsx',
+      'presence/leaf-optional-disclosure-field.client.tsx',
+      'presence/standard-field-presence-write-port.client.ts',
+      'presence/select-field-presence-write-port.client.ts',
+      'presence/text-suggestions-field-presence-write-port.client.ts',
+      'presence/field-presence-write-port-scalar.client.ts',
+      'fields/joined-pair/joined-pair-field-presence-write-port.client.ts',
+    ]) {
+      expect(existsSync(join(renderersRoot, rel)), rel).toBe(false)
+    }
   })
 
   it('forbids joined-pair optional disclosure combo module', () => {
@@ -154,26 +164,19 @@ describe('optional disclosure architecture guards (FC-P6-06)', () => {
     ).toBe(false)
   })
 
-  it('requires family binders to implement FieldPresenceWritePort', () => {
-    const binderSources = [
-      'presence/standard-field-presence-write-port.client.ts',
-      'presence/select-field-presence-write-port.client.ts',
-      'presence/text-suggestions-field-presence-write-port.client.ts',
-      'presence/group-field-presence-write-port.client.ts',
-      'fields/joined-pair/joined-pair-field-presence-write-port.client.ts',
-      'fields/roll-value-field-presence-write-port.client.ts',
-    ]
-    for (const rel of binderSources) {
-      const source = readFileSync(join(renderersRoot, rel), 'utf8')
-      expect(
-        source.includes('FieldPresenceWritePort') ||
-          source.includes('useScalarFieldPresenceWritePort') ||
-          source.includes('useJoinedPairFieldPresenceWritePort') ||
-          source.includes('useGroupFieldPresenceWritePort') ||
-          source.includes('useRollValueFieldPresenceWritePort'),
-        `${rel} must participate in FieldPresenceWritePort`,
-      ).toBe(true)
-    }
+  it('keeps the group and roll-value exception binders on their write ports', () => {
+    const group = readFileSync(
+      join(renderersRoot, 'presence/group-field-presence-write-port.client.ts'),
+      'utf8',
+    )
+    const roll = readFileSync(
+      join(renderersRoot, 'fields/roll-value-field-presence-write-port.client.ts'),
+      'utf8',
+    )
+    expect(group).toContain('useGroupFieldPresenceWritePort')
+    expect(roll).toContain('useRollValueFieldPresenceWritePort')
+    expect(roll).not.toContain('setTimeout')
+    expect(roll).not.toContain('unregister')
   })
 
   it('routes group optional disclosure writes through FieldPresenceWritePort', () => {

@@ -23,18 +23,30 @@ import {
 } from '../field-config'
 import type { FieldLabelVisibility } from '../form-heading.lib'
 import { SingleCheckboxFieldRenderer } from './fields/single-checkbox-field-renderer.client'
-import { ComboboxFieldRegistryRenderer } from './fields/combobox/combobox-field-registry-renderer.client'
 import { DiceFormulaFieldRenderer } from './fields/dice-formula-field-renderer.client'
 import type { EditableGridFieldRendererProps } from './fields/editable-grid-field-renderer.client'
 import { LazyFieldSuspense, lazyFieldComponent } from './lazy-field.client'
 import { buildFieldShellProps, type FieldShellOptions } from './field-shell-props.lib'
 import { useChoiceFieldCardinalityBinding } from './use-choice-field-cardinality.client'
 import type { StandardRegistryType } from './field-renderer-families.lib'
-import type { LeafOptionalDisclosureBinding } from './presence/leaf-optional-disclosure-binding.types'
-import { TextFieldRegistryRenderer } from './fields/text-field-registry-renderer.client'
-import { NumberStepperFieldRegistryRenderer } from './fields/number-stepper-field-registry-renderer.client'
-import { TextareaFieldRegistryRenderer } from './fields/textarea-field-registry-renderer.client'
-import { RichTextFieldRegistryRenderer } from './fields/richtext-field-registry-renderer.client'
+import { renderTextField } from './fields/text-field-registry-renderer.client'
+import { renderNumberField } from './fields/number-stepper-field-registry-renderer.client'
+import { renderTextareaField } from './fields/textarea-field-registry-renderer.client'
+import { renderRichTextField } from './fields/richtext-field-registry-renderer.client'
+import { renderComboboxField } from './fields/combobox/combobox-field-registry-renderer.client'
+import type { FieldRegistration } from './presence/field-presence.types'
+import {
+  comboboxRegistrationValue,
+  numberDisclosureEnabled,
+  numberRegistrationValue,
+  projectComboboxControl,
+  projectNumberControl,
+  projectRichTextControl,
+  projectTextareaControl,
+  projectTextControl,
+  richTextRegistrationValue,
+  textRegistrationValue,
+} from './presence/standard-control-projections'
 
 const LazyJsonField = lazyFieldComponent<JsonFieldProps>(
   () => import('../../components/ui/json-field.client'),
@@ -97,7 +109,11 @@ export interface RenderArgs<K extends FieldType> {
   describedBy?: string
   remotePreview?: FileFieldRemotePreview
   namePrefix?: string
-  leafOptionalDisclosure?: LeafOptionalDisclosureBinding
+}
+
+export function isFieldRegistration(entry: unknown): entry is FieldRegistration<any> {
+  if (entry == null || typeof entry !== 'object') return false
+  return 'value' in entry && 'projectControl' in entry && 'render' in entry
 }
 
 function shellFor<K extends FieldType>(
@@ -125,11 +141,26 @@ const bothSizes: FieldShellOptions = { sizes: 'both', label: 'visible' }
  * Typed adapter registry. A new standard field type fails this map until an entry exists.
  */
 export const fieldRenderers: {
-  [K in StandardRegistryType]: (args: RenderArgs<K>) => React.ReactElement
+  [K in StandardRegistryType]:
+    | FieldRegistration<any>
+    | ((args: RenderArgs<K>) => React.ReactElement)
 } = {
-  text: (args) => <TextFieldRegistryRenderer {...args} />,
-  number: (args) => <NumberStepperFieldRegistryRenderer {...args} />,
-  textarea: (args) => <TextareaFieldRegistryRenderer {...args} />,
+  text: {
+    value: textRegistrationValue,
+    projectControl: projectTextControl,
+    render: renderTextField,
+  },
+  number: {
+    value: numberRegistrationValue,
+    projectControl: projectNumberControl,
+    render: renderNumberField,
+    disclosureEnabled: numberDisclosureEnabled,
+  },
+  textarea: {
+    value: textRegistrationValue,
+    projectControl: projectTextareaControl,
+    render: renderTextareaField,
+  },
   segmentedControl: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
     return (
@@ -197,7 +228,11 @@ export const fieldRenderers: {
       </LazyFieldSuspense>
     )
   },
-  richtext: (args) => <RichTextFieldRegistryRenderer {...args} />,
+  richtext: {
+    value: richTextRegistrationValue,
+    projectControl: projectRichTextControl,
+    render: renderRichTextField,
+  },
   markdown: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
     return (
@@ -234,7 +269,11 @@ export const fieldRenderers: {
     )
   },
   chips: (args) => <ChipsFieldCardinalityAdapter {...args} />,
-  combobox: (args) => <ComboboxFieldRegistryRenderer {...args} />,
+  combobox: {
+    value: comboboxRegistrationValue,
+    projectControl: projectComboboxControl,
+    render: renderComboboxField,
+  },
   editableGrid: ({ config, field, namePrefix, ...args }) => (
     <LazyFieldSuspense>
       <LazyEditableGridFieldRenderer

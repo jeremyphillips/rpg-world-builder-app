@@ -3,11 +3,10 @@
 import * as React from 'react'
 
 import { Field, useFieldRootContext, type FieldSize } from './field.client'
-import { FieldLayout } from './field-layout'
+import { FormField } from './form-field'
 import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.variants'
 import type { FieldHintPosition } from './field.variants'
 import type { FieldLabelPresentationProps } from './field-label-props'
-import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import { fieldAnatomyStackVariants } from './field.variants'
 import { Input } from './input.client'
 import { TextSuggestionsActions } from './text-suggestions-field-parts.client'
@@ -101,60 +100,44 @@ export function TextSuggestionsField({
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
 
   return (
-    <Field.Root
+    <FormField
       id={id}
+      label={showLabel ? label : ''}
+      labelVisibility={labelVisibility}
       error={error}
       hint={hint}
       hintPosition={hintPosition}
+      info={info}
       required={required}
       size={size}
       controlSize={controlSize}
       width={rootWidth}
-      labelVisibility={labelVisibility}
-      anatomy
+      chrome={chrome}
+      wrapControl={false}
+      controlBand="content-sized"
     >
-      <FieldLayout
-        chrome={chrome}
-        size={size}
-        controlSize={controlSize}
-        wrapControl={false}
-        label={
-          showLabel ? (
-            <FormFieldLabel
-              id={`${id}-label`}
-              htmlFor={id}
-              label={label}
-              labelVisibility={labelVisibility}
-              info={info}
-              required={required}
-            />
-          ) : null
-        }
-        control={
-          <div className={fieldAnatomyStackVariants({ size })}>
-            <Field.Control>
-              <TextSuggestionsInput
-                id={id}
-                size={controlSize ?? size}
-                disabled={disabled}
-                placeholder={placeholder}
-                value={field.displayValue}
-                ariaLabel={inputAriaLabel}
-                onChange={field.handleInputChange}
-                onBlur={field.handleInputBlur}
-              />
-            </Field.Control>
-            {showSuggestions ? (
-              <TextSuggestionsActions
-                suggestions={suggestions}
-                disabled={disabled}
-                presentationSize={size}
-                onSelect={field.handleSuggestionSelect}
-              />
-            ) : null}
-          </div>
-        }
-      />
-    </Field.Root>
+      <div className={fieldAnatomyStackVariants({ size })}>
+        <Field.Control>
+          <TextSuggestionsInput
+            id={id}
+            size={controlSize ?? size}
+            disabled={disabled}
+            placeholder={placeholder}
+            value={field.displayValue}
+            ariaLabel={inputAriaLabel}
+            onChange={field.handleInputChange}
+            onBlur={field.handleInputBlur}
+          />
+        </Field.Control>
+        {showSuggestions ? (
+          <TextSuggestionsActions
+            suggestions={suggestions}
+            disabled={disabled}
+            presentationSize={size}
+            onSelect={field.handleSuggestionSelect}
+          />
+        ) : null}
+      </div>
+    </FormField>
   )
 }

@@ -4,10 +4,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import { useFormState } from 'react-hook-form'
 
 import type { FieldConfig, OptionalDisclosureConfig } from '../../field-config'
-import {
-  defaultRichTextFieldPopulated,
-  valueAtFormPath,
-} from './field-presence-write-port-scalar.client'
+import { richTextValuePopulated, valueAtFormPath } from './value-binding'
 import { useDependsOnValues } from '../../config/form-depends-on.client'
 import { useConfirmBeforeClear } from '../../config/use-confirm-before-clear.client'
 import {
@@ -117,7 +114,7 @@ export function useLeafFieldPresenceChrome({
     defaultsRef.current = defaultValues
     if (openPolicy === 'rich-text') {
       const resetValue = valueAtFormPath(defaultValues, fullName)
-      setRichTextOpen(expandWhenPopulated && defaultRichTextFieldPopulated(resetValue))
+      setRichTextOpen(expandWhenPopulated && richTextValuePopulated(resetValue))
       return
     }
     setManualOpen(false)

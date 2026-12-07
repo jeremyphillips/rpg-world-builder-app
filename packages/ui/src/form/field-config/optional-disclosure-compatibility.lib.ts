@@ -56,14 +56,6 @@ export function fieldConfigSupportsOptionalDisclosure(
   return true
 }
 
-/** Dispatch gate: route to optional-disclosure binder/presence path when true. */
-export function fieldConfigUsesOptionalDisclosureLeafPath(
-  field: OptionalDisclosureCompatibilityField,
-): boolean {
-  if (!field.optionalDisclosure) return false
-  return fieldConfigSupportsOptionalDisclosure(field)
-}
-
 export function formatOptionalDisclosureCompatibleKinds(): string {
   return `${OPTIONAL_DISCLOSURE_COMPATIBLE_FIELD_KINDS.join(', ')} (number requires control: 'stepper')`
 }

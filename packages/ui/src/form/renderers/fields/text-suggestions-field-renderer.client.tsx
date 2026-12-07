@@ -1,5 +1,6 @@
 'use client'
 
+import { useMemo } from 'react'
 import { useController } from 'react-hook-form'
 
 import { TextSuggestionsField } from '../../../components/ui/text-suggestions-field.client'
@@ -8,10 +9,15 @@ import { fieldDefaultValue, type TextSuggestionsFieldConfig } from '../../field-
 import { assertOptionalDisclosureFieldConfig } from '../../config/optional-disclosure-config.lib'
 import { buildFieldShellProps } from '../field-shell-props.lib'
 import type { ResolvedFieldRender } from '../field-resolved-render.types'
-import { TextSuggestionsControlAdapter } from '../control-adapters/text-suggestions-control-adapter.client'
-import { LeafOptionalDisclosureField } from '../presence/leaf-optional-disclosure-field.client'
-import { useTextSuggestionsLeafOptionalDisclosureBinding } from '../presence/text-suggestions-field-presence-write-port.client'
-import { resolveOptionalDisclosureOpenControlFeedback } from '../optional-disclosure/optional-disclosure-open-control-feedback.lib'
+import { useDependsOnValues } from '../../config/form-depends-on.client'
+import { optionalDisclosureDependsOnPaths } from '../../config/optional-disclosure-config.lib'
+import { FieldPresenceProvider } from '../presence/field-presence-context.client'
+import { resolveLeafPresenceFrame } from '../presence/resolve-leaf-presence-frame'
+import {
+  projectTextSuggestionsControl,
+  textRegistrationValue,
+} from '../presence/standard-control-projections'
+import { useValueCommands } from '../presence/use-value-commands.client'
 
 export function TextSuggestionsFieldRenderer({ resolved }: { resolved: ResolvedFieldRender }) {
   const config = resolved.config as TextSuggestionsFieldConfig
@@ -47,59 +53,47 @@ function BoundTextSuggestionsField({
     { sizes: 'both', label: 'visible' },
   )
 
-  const leafOptionalDisclosure = useTextSuggestionsLeafOptionalDisclosureBinding(
-    resolved.fullName,
+  const projected = projectTextSuggestionsControl(config)
+  const binding = textRegistrationValue(config)
+  const disclosure = config.optionalDisclosure
+  const dependencyValues = useDependsOnValues(
+    disclosure ? optionalDisclosureDependsOnPaths(disclosure) : [],
     resolved.namePrefix,
-    config,
-    field,
   )
-
-  if (leafOptionalDisclosure) {
-    return (
-      <LeafOptionalDisclosureField
-        config={config}
-        binding={leafOptionalDisclosure}
-        {...shell}
-        controlBand="content-sized"
-        renderControl={({ presence }) => {
-          const feedback = resolveOptionalDisclosureOpenControlFeedback({
-            open: presence.open,
-            controlId: resolved.id,
-            error: validation.error,
-            invalid: validation.invalid,
-            hint: resolved.hint,
-            hintPosition: resolved.hintPosition,
-            describedBy: validation.describedBy,
-          })
-          return (
-            <TextSuggestionsControlAdapter
-              id={resolved.id}
-              label={config.label}
-              controlSize={resolved.controlSize}
-              presentationSize={resolved.presentationSize}
-              suggestions={suggestions}
-              placeholder={config.placeholder}
-              disabled={config.disabled}
-              value={field.value ?? fieldDefaultValue(config)}
-              onValueChange={field.onChange}
-              onBlur={field.onBlur}
-              invalid={feedback.controlInvalid}
-              describedBy={feedback.controlDescribedBy}
-            />
-          )
-        }}
-      />
-    )
-  }
+  const gateValues = useDependsOnValues(disclosure?.addGate?.dependsOn ?? [], resolved.namePrefix)
+  const suggestionDrivers = useDependsOnValues(config.suggestions.dependsOn, resolved.namePrefix)
+  const revision = useMemo(() => JSON.stringify(suggestionDrivers), [suggestionDrivers])
+  const commands = useValueCommands(
+    {
+      value: field.value,
+      onChange: (value) => {
+        field.onChange(value)
+      },
+    },
+    binding,
+    { disclosure, dependencyValues },
+  )
+  const frame = resolveLeafPresenceFrame({
+    disclosure,
+    label: projected.label,
+    commands,
+    dependencyValues,
+    gateValues,
+    binding,
+    fullName: resolved.fullName,
+    revision,
+  })
 
   return (
-    <TextSuggestionsField
-      {...shell}
-      suggestions={suggestions}
-      placeholder={config.placeholder}
-      value={field.value ?? fieldDefaultValue(config)}
-      onValueChange={field.onChange}
-      onBlur={field.onBlur}
-    />
+    <FieldPresenceProvider value={frame}>
+      <TextSuggestionsField
+        {...shell}
+        suggestions={suggestions}
+        placeholder={config.placeholder}
+        value={field.value ?? fieldDefaultValue(config)}
+        onValueChange={field.onChange}
+        onBlur={field.onBlur}
+      />
+    </FieldPresenceProvider>
   )
 }

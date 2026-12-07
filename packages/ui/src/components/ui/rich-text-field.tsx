@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { Field, type FieldSize } from './field.client'
-import { FieldLayout } from './field-layout'
-import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
+import { type FieldSize } from './field.client'
+import { FormField } from './form-field'
 import { RichTextControlAdapter } from '../../form/renderers/control-adapters/richtext-control-adapter.client'
 import type { FieldWidth } from './field-control.variants'
 import type { FieldHintPosition } from './field.variants'
@@ -69,46 +68,40 @@ export function RichTextField({
   chrome,
 }: RichTextFieldProps) {
   return (
-    <Field.Root
+    <FormField
       id={id}
+      label={label}
+      labelVisibility={labelVisibility}
       error={error}
       invalid={invalid}
       describedBy={describedBy}
       hint={hint}
       hintPosition={hintPosition}
+      info={info}
       required={required}
       width={width}
       size={size}
       controlSize={controlSize}
-      labelVisibility={labelVisibility}
-      anatomy
+      chrome={chrome}
+      controlBand="content-sized"
     >
-      <FieldLayout
-        label={<FormFieldLabel label={label} info={info} required={required} />}
-        control={
-          <RichTextControlAdapter
-            id={id}
-            label={label}
-            presentationSize={size}
-            controlSize={controlSize}
-            invalid={invalid}
-            describedBy={describedBy}
-            linkable={linkable}
-            codeBlocks={codeBlocks}
-            tables={tables}
-            internalLinkOptions={internalLinkOptions}
-            contentTypeOptions={contentTypeOptions}
-            disabled={disabled}
-            value={value}
-            onChange={onChange}
-            onBlur={onBlur}
-          />
-        }
-        chrome={chrome}
-        size={size}
+      <RichTextControlAdapter
+        id={id}
+        label={label}
+        presentationSize={size}
         controlSize={controlSize}
-        controlBand="content-sized"
+        invalid={invalid}
+        describedBy={describedBy}
+        linkable={linkable}
+        codeBlocks={codeBlocks}
+        tables={tables}
+        internalLinkOptions={internalLinkOptions}
+        contentTypeOptions={contentTypeOptions}
+        disabled={disabled}
+        value={value}
+        onChange={onChange}
+        onBlur={onBlur}
       />
-    </Field.Root>
+    </FormField>
   )
 }

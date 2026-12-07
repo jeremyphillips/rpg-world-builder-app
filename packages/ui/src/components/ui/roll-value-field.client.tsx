@@ -227,7 +227,6 @@ export function RollValueField({
           anatomy
         >
           <OptionalFieldDisclosure
-            participateInParentFieldLayout
             controlId={id}
             fieldLabel={label}
             open={open}

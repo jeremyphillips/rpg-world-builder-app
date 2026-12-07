@@ -3,41 +3,83 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
 
-import { FormItems } from '../../containers/form-items.client'
-import type { FormItem } from '../../field-config'
+import { FormField } from '../../../components/ui/form-field'
+import { SwitchField } from '../../../components/ui/switch-field'
+import type { FieldConfig } from '../../field-config'
+import type { ResolvedFieldRender } from '../field-resolved-render.types'
+import { renderRegisteredField } from '../render-registered-field.client'
+import type { FieldRegistration } from './field-presence.types'
 
 /**
- * Extension proof (FC-P6-02): a compatible text control variant (`inputType: 'tel'`)
- * with optionalDisclosure uses production FieldRenderer → fieldRenderers → family binder
- * write port only — no disclosure-specific renderer module.
+ * Disposable proof that a registration the production registry does not know
+ * still opens and clears through `renderRegisteredField`. Switch stays off
+ * `OPTIONAL_DISCLOSURE_COMPATIBLE_FIELD_KINDS`.
  */
-const telOptionalItem = {
-  type: 'text',
-  name: 'contactPhone',
-  label: 'Contact phone',
-  inputType: 'tel',
+const switchProbeRegistration: FieldRegistration<{ label: string }> = {
+  value: () => ({
+    clearValue: false,
+    seedValue: true,
+    isPopulated: (value) => value === true,
+  }),
+  projectControl: (config) => ({ label: config.label }),
+  render: ({ control, shell, field }) => (
+    <FormField {...shell} id={shell.id} label={control.label} wrapControl={false}>
+      <SwitchField
+        id={`${shell.id}-switch`}
+        label={control.label}
+        labelPosition="above"
+        checked={field.value === true}
+        onCheckedChange={(checked) => field.onChange(checked)}
+      />
+    </FormField>
+  ),
+}
+
+const authored = {
+  type: 'switch',
+  name: 'probe',
+  label: 'Probe switch',
   optionalDisclosure: {
     intent: 'add',
-    addLabel: 'Add phone',
-    removeLabel: 'Remove phone',
+    addLabel: 'Add probe',
+    removeLabel: 'Remove probe',
   },
-} as const satisfies FormItem
+} as FieldConfig
 
-function Harness({ items }: { items: FormItem[] }) {
-  const form = useForm()
+const resolved: ResolvedFieldRender = {
+  authored,
+  config: authored,
+  presentationSize: 'md',
+  controlSize: 'md',
+  hintPosition: 'below-label',
+  fullName: 'probe',
+  id: 'probe',
+}
+
+function ProbeBody() {
+  return renderRegisteredField(switchProbeRegistration, resolved)
+}
+
+function Probe() {
+  const form = useForm({ defaultValues: { probe: false } })
   return (
     <FormProvider {...form}>
-      <FormItems items={items} idPrefix="ext-proof" />
+      <ProbeBody />
     </FormProvider>
   )
 }
 
-describe('optional disclosure extension proof (production path)', () => {
-  it('opens a tel text field through the canonical adapter registry', async () => {
+describe('optional disclosure extension proof (disposable switch registration)', () => {
+  it('adds and removes a switch through renderRegisteredField', async () => {
     const user = userEvent.setup()
-    render(<Harness items={[telOptionalItem]} />)
-    await user.click(screen.getByRole('button', { name: 'Add phone' }))
-    const input = screen.getByLabelText('Contact phone')
-    expect(input).toHaveAttribute('type', 'tel')
+    render(<Probe />)
+
+    expect(screen.queryByRole('switch', { name: 'Probe switch' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Add probe' }))
+    expect(screen.getByRole('switch', { name: 'Probe switch' })).toBeChecked()
+
+    await user.click(screen.getByRole('button', { name: 'Remove probe' }))
+    expect(screen.queryByRole('switch', { name: 'Probe switch' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add probe' })).toBeInTheDocument()
   })
 })

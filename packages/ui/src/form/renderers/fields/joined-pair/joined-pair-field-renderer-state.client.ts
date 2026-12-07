@@ -100,5 +100,9 @@ export function useJoinedPairFieldRendererState(
     validation,
     hintPresentation,
     labelVisibility,
+    startValue: startController.field.value,
+    onStartChange: (value: unknown) => {
+      startController.field.onChange(value)
+    },
   }
 }

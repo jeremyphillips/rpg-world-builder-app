@@ -1,0 +1,71 @@
+import type { ReactElement, ReactNode } from 'react'
+import type { ControllerRenderProps } from 'react-hook-form'
+
+import type { FieldSize } from '../../../components/ui/field.client'
+import type { ConfirmBeforeClearConfig, OptionalDisclosureIntent } from '../../field-config'
+import type { FieldConfig } from '../../field-config'
+import type { FieldShellProps } from '../field-shell-props.lib'
+import type { ValueBinding } from './value-binding'
+
+export type FieldPresenceCommands = {
+  readonly isPopulated: boolean
+  requestAdd: () => void
+  requestRemove: () => void
+}
+
+export type FieldPresenceSourcePreview = {
+  label: string
+  text: string
+}
+
+/**
+ * Resolved display values. No field kind, no path, no seed function.
+ * `revision` is a binder-resolved session key (for example suggestion drivers).
+ */
+export type FieldPresenceChrome = {
+  intent: OptionalDisclosureIntent
+  addLabel: string
+  removeLabel: string
+  addAccessibleName: string
+  removeAccessibleName: string
+  expandWhenPopulated: boolean
+  confirmBeforeClear?: ConfirmBeforeClearConfig
+  labeled: boolean
+  summary?: string
+  sourcePreview?: FieldPresenceSourcePreview
+  addDisabled: boolean
+  disabledReason?: string
+  revision?: string
+}
+
+export type FieldPresenceFrame = {
+  chrome: FieldPresenceChrome
+  commands: FieldPresenceCommands
+}
+
+export type RegisteredFieldChrome = {
+  id: string
+  shell: FieldShellProps
+  field: ControllerRenderProps
+  presentationSize: FieldSize
+  controlSize: FieldSize
+  namePrefix?: string
+  hintIcon?: 'info'
+}
+
+export type FieldRegistration<TControl, TChrome = RegisteredFieldChrome> = {
+  /** Pure. Receives the field so kind-local defaults (stepper empty seed) stay on the registration. */
+  value: (config: FieldConfig) => ValueBinding
+  projectControl: (config: FieldConfig) => TControl
+  render: (args: { control: TControl } & TChrome) => ReactElement
+  /** When omitted, a present `optionalDisclosure` attaches a frame. */
+  disclosureEnabled?: (config: FieldConfig) => boolean
+}
+
+export type FieldPresenceRegionNodes = {
+  label: ReactNode
+  control: ReactNode
+  /** Collapsed add affordance — caller must not wrap this in `Field.Control`. */
+  bareControl: boolean
+  sourcePreview?: ReactNode
+}

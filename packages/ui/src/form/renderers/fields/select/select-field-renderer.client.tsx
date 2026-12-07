@@ -12,12 +12,16 @@ import { resolveFieldCopyContext } from '../../../config/field-copy-context.lib'
 import { assertOptionalDisclosureFieldConfig } from '../../../config/optional-disclosure-config.lib'
 import { buildFieldShellProps } from '../../field-shell-props.lib'
 import type { ResolvedFieldRender } from '../../field-resolved-render.types'
-import { SelectControlAdapter } from '../../control-adapters/select-control-adapter.client'
-import { LeafOptionalDisclosureField } from '../../presence/leaf-optional-disclosure-field.client'
-import { useSelectLeafOptionalDisclosureBinding } from '../../presence/select-field-presence-write-port.client'
-import { resolveOptionalDisclosureOpenControlFeedback } from '../../optional-disclosure/optional-disclosure-open-control-feedback.lib'
+import { useDependsOnValues } from '../../../config/form-depends-on.client'
+import { optionalDisclosureDependsOnPaths } from '../../../config/optional-disclosure-config.lib'
+import { FieldPresenceProvider } from '../../presence/field-presence-context.client'
+import { resolveLeafPresenceFrame } from '../../presence/resolve-leaf-presence-frame'
+import {
+  projectSelectControl,
+  selectRegistrationValue,
+} from '../../presence/standard-control-projections'
+import { useValueCommands } from '../../presence/use-value-commands.client'
 import type { SelectFieldChromeProps } from './select-field-renderer.lib'
-import { normalizedSelectFieldValue } from './select-field-renderer.lib'
 import {
   SelectFieldCommittedView,
   SelectFieldEditorView,
@@ -120,12 +124,33 @@ function BoundSelectField({
     ],
   )
 
-  const leafOptionalDisclosure = useSelectLeafOptionalDisclosureBinding(
-    resolved.fullName,
+  const projected = projectSelectControl(config)
+  const binding = selectRegistrationValue(config)
+  const disclosure = config.optionalDisclosure
+  const dependencyValues = useDependsOnValues(
+    disclosure ? optionalDisclosureDependsOnPaths(disclosure) : [],
     resolved.namePrefix,
-    config,
-    state.field,
   )
+  const gateValues = useDependsOnValues(disclosure?.addGate?.dependsOn ?? [], resolved.namePrefix)
+  const commands = useValueCommands(
+    {
+      value: state.field.value,
+      onChange: (value) => {
+        state.field.onChange(value)
+      },
+    },
+    binding,
+    { disclosure, dependencyValues },
+  )
+  const frame = resolveLeafPresenceFrame({
+    disclosure,
+    label: projected.label,
+    commands,
+    dependencyValues,
+    gateValues,
+    binding,
+    fullName: resolved.fullName,
+  })
 
   if (state.isReadOnly) {
     return (
@@ -133,52 +158,6 @@ function BoundSelectField({
         chrome={chrome}
         displayValue={state.displayValue}
         validation={state.validation}
-      />
-    )
-  }
-
-  if (leafOptionalDisclosure) {
-    return (
-      <LeafOptionalDisclosureField
-        config={config}
-        binding={leafOptionalDisclosure}
-        {...chrome}
-        renderControl={({ presence }) => {
-          const feedback = resolveOptionalDisclosureOpenControlFeedback({
-            open: presence.open,
-            controlId: resolved.id,
-            error: state.validation.error,
-            invalid: state.validation.invalid,
-            hint: state.hint,
-            hintPosition: state.hintPosition,
-            describedBy: state.validation.describedBy,
-          })
-          return (
-            <SelectControlAdapter
-              id={resolved.id}
-              label={state.renderConfig.label}
-              controlSize={state.controlSize}
-              options={state.resolvedOptions}
-              name={state.field.name}
-              disabled={state.renderConfig.disabled}
-              value={normalizedSelectFieldValue(state.field.value)}
-              placeholder={state.renderConfig.placeholder}
-              noun={copyContext.noun}
-              digits={state.renderConfig.digits}
-              sizingLabel={state.renderConfig.sizingLabel}
-              sizingLabels={state.renderConfig.sizingLabels}
-              labelPosition={state.renderConfig.labelPosition}
-              clearable={state.renderConfig.clearable}
-              clearAccessibleName={state.renderConfig.clearAccessibleName}
-              onClear={() => state.field.onChange('')}
-              onValueChange={handleValueChange}
-              onBlur={state.field.onBlur}
-              invalid={feedback.controlInvalid}
-              describedBy={feedback.controlDescribedBy}
-              participatesInFieldRoot={false}
-            />
-          )
-        }}
       />
     )
   }
@@ -200,17 +179,19 @@ function BoundSelectField({
   }
 
   return (
-    <SelectFieldEditorView
-      chrome={chrome}
-      copyContext={copyContext}
-      field={state.field}
-      onBlur={changePresentation.exitChangeOnBlur}
-      onOpenChange={changePresentation.handleOpenChange}
-      onValueChange={handleValueChange}
-      renderConfig={state.renderConfig}
-      resolvedOptions={state.resolvedOptions}
-      validation={state.validation}
-      value={changePresentation.value}
-    />
+    <FieldPresenceProvider value={frame}>
+      <SelectFieldEditorView
+        chrome={chrome}
+        copyContext={copyContext}
+        field={state.field}
+        onBlur={changePresentation.exitChangeOnBlur}
+        onOpenChange={changePresentation.handleOpenChange}
+        onValueChange={handleValueChange}
+        renderConfig={state.renderConfig}
+        resolvedOptions={state.resolvedOptions}
+        validation={state.validation}
+        value={changePresentation.value}
+      />
+    </FieldPresenceProvider>
   )
 }

@@ -1,15 +1,15 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useCallback, type ReactNode } from 'react'
 
-import { Field, type FieldSize } from './field.client'
+import { Field, useFieldRootContext, type FieldSize } from './field.client'
 import {
   pickFieldChromeProps,
   resolveFieldAnatomyWidth,
   type FieldChrome,
 } from './field-chrome.variants'
 import type { FieldWidth } from './field-control.variants'
-import type { FieldHintPosition } from './field.variants'
+import { fieldAnatomyStackVariants, type FieldHintPosition } from './field.variants'
 import { FieldLayout } from './field-layout'
 import {
   JoinedPairControlAdapter,
@@ -23,8 +23,13 @@ import type {
 } from './joined-pair-field.types'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
-import { OptionalFieldDisclosure } from './optional-field-disclosure.client'
-import type { FormFieldLeafPresenceParticipation } from '../../form/renderers/presence/form-field-leaf-presence.types'
+import { FieldPresenceProvider } from '../../form/renderers/presence/field-presence-context.client'
+import { useFieldPresenceFrame } from '../../form/renderers/presence/use-field-presence-frame.client'
+import {
+  FieldPresenceFrameEffects,
+  useFieldPresenceState,
+} from '../../form/renderers/presence/use-field-presence-state.client'
+import { buildFieldPresenceRegions } from '../../form/renderers/presence/build-field-presence-regions'
 
 export type JoinedPairFieldFormStartSelectControl = JoinedPairControlAdapterStartSelect
 export type JoinedPairFieldFormStartNumberControl = JoinedPairControlAdapterStartNumber
@@ -54,10 +59,43 @@ export interface JoinedPairFieldFormProps {
   startOccupant: JoinedPairStartOccupantConfig
   endOccupant: JoinedPairEndOccupantConfig
   showLayoutMessage?: boolean
-  leafPresence?: FormFieldLeafPresenceParticipation
 }
 
-/** Standalone joined-pair field shell — label, occupants, and shared error slot. */
+function JoinedPairDescribedControl({
+  labelId,
+  size,
+  disabled,
+  required,
+  start,
+  end,
+  startOccupant,
+  endOccupant,
+}: Pick<
+  JoinedPairFieldFormProps,
+  'size' | 'disabled' | 'required' | 'start' | 'end' | 'startOccupant' | 'endOccupant'
+> & { labelId: string }) {
+  const { describedBy, hasError } = useFieldRootContext('JoinedPairFieldForm')
+  const describedStart = {
+    ...start,
+    describedBy: describedBy ?? start.describedBy,
+    hasError: Boolean(hasError) || Boolean(start.hasError),
+  }
+  return (
+    <JoinedPairControlAdapter
+      labelId={labelId}
+      controlSize={size ?? 'md'}
+      disabled={disabled}
+      required={required}
+      invalid={Boolean(hasError) || Boolean(start.hasError)}
+      start={describedStart}
+      end={end}
+      startOccupant={startOccupant}
+      endOccupant={endOccupant}
+    />
+  )
+}
+
+/** Standalone joined-pair field shell — one `FieldLayout` return for standard and disclosed. */
 export function JoinedPairFieldForm({
   id,
   label,
@@ -76,92 +114,80 @@ export function JoinedPairFieldForm({
   startOccupant,
   endOccupant,
   showLayoutMessage = true,
-  leafPresence,
 }: JoinedPairFieldFormProps) {
+  const frame = useFieldPresenceFrame()
+  const presence = useFieldPresenceState(frame)
+  const resetManualOpen = useCallback(() => {
+    presence.closeManual()
+  }, [presence.closeManual])
+  const onRemoved = useCallback(() => {
+    presence.closeManual()
+    presence.holdClosed()
+  }, [presence.closeManual, presence.holdClosed])
   const labelId = `${id}-label`
-  const hasError = Boolean(error)
-
+  const ownedLabel = <FormFieldLabel id={labelId} label={label} required={required} info={info} />
   const adapter = (
-    <JoinedPairControlAdapter
+    <JoinedPairDescribedControl
       labelId={labelId}
-      controlSize={size}
+      size={size}
       disabled={disabled}
       required={required}
-      invalid={hasError}
       start={start}
       end={end}
       startOccupant={startOccupant}
       endOccupant={endOccupant}
     />
   )
-
-  if (leafPresence) {
-    const { presence, disclosure, disclosureActions, feedback } = leafPresence
-    const control = leafPresence.control ?? adapter
-    const open = presence.open
-    return (
-      <>
-        <Field.Root
-          id={id}
-          error={open ? (feedback.controlError ? undefined : error) : error}
-          invalid={leafPresence.feedback.controlInvalid || hasError}
-          describedBy={open ? (feedback.controlDescribedBy ?? undefined) : undefined}
-          hint={open ? feedback.controlHint : hint}
-          hintPosition={open && feedback.controlHint ? 'below-label' : hintPosition}
-          required={required}
-          width={resolveFieldAnatomyWidth(width, chrome)}
-          size={size}
-          labelVisibility={labelVisibility}
-          {...pickFieldChromeProps({ chrome })}
-          anatomy
-        >
-          <OptionalFieldDisclosure
-            participateInParentFieldLayout
-            controlId={id}
-            fieldLabel={label}
-            open={open}
-            onOpenChange={presence.handleOpenChange}
-            onRemove={presence.attemptRemove}
-            size={size}
-            labeled={disclosure.labeled}
-            summary={presence.summary ?? presence.collapsedSummary}
-            sourcePreview={presence.sourcePreview}
-            addDisabled={presence.addDisabled}
-            hint={
-              open ? (feedback.disclosureHint ?? feedback.controlHint) : feedback.disclosureHint
-            }
-            error={feedback.disclosureError}
-            {...disclosureActions}
-          >
-            {open ? control : null}
-          </OptionalFieldDisclosure>
-        </Field.Root>
-        {presence.confirmDialog}
-      </>
-    )
-  }
+  const regions = buildFieldPresenceRegions({
+    label: ownedLabel,
+    control: adapter,
+    presence,
+    controlId: id,
+    presentationSize: size,
+    actionSize: size,
+  })
+  const showMessage =
+    showLayoutMessage && (!presence.active || presence.open || Boolean(presence.chrome?.labeled))
+  const control = regions.sourcePreview ? (
+    <div className={fieldAnatomyStackVariants({ size })}>
+      {regions.sourcePreview}
+      {regions.control}
+    </div>
+  ) : (
+    regions.control
+  )
 
   return (
-    <Field.Root
-      id={id}
-      error={error}
-      hint={hint}
-      hintPosition={hintPosition}
-      required={required}
-      width={resolveFieldAnatomyWidth(width, chrome)}
-      size={size}
-      labelVisibility={labelVisibility}
-      {...pickFieldChromeProps({ chrome })}
-      anatomy
-    >
-      <FieldLayout
-        wrapControl={false}
-        chrome={chrome}
+    <FieldPresenceProvider value={undefined}>
+      {frame ? (
+        <FieldPresenceFrameEffects
+          frame={frame}
+          confirmRef={presence.confirmRef}
+          onResetManualOpen={resetManualOpen}
+          onRemoved={onRemoved}
+        />
+      ) : null}
+      <Field.Root
+        id={id}
+        error={showMessage ? error : undefined}
+        hint={showMessage ? hint : undefined}
+        hintPosition={hintPosition}
+        required={required}
+        width={resolveFieldAnatomyWidth(width, chrome)}
         size={size}
-        showMessageRegion={showLayoutMessage}
-        label={<FormFieldLabel id={labelId} label={label} required={required} info={info} />}
-        control={adapter}
-      />
-    </Field.Root>
+        labelVisibility={labelVisibility}
+        {...pickFieldChromeProps({ chrome })}
+        anatomy
+      >
+        <FieldLayout
+          wrapControl={false}
+          chrome={chrome}
+          size={size}
+          showMessageRegion={showMessage}
+          label={regions.label}
+          control={control}
+        />
+      </Field.Root>
+    </FieldPresenceProvider>
   )
 }

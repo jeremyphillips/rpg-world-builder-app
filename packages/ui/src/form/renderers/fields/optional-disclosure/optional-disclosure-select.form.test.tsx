@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -215,7 +216,7 @@ describe('FormItems select optionalDisclosure', () => {
     expect(controlRegionFor(frequency)).toBeTruthy()
     expect(controlRegionFor(cast)).toBeTruthy()
     const castParticipant = controlRegionFor(cast)!
-    expect(castParticipant.querySelector('[aria-hidden]')).toHaveTextContent('Cast at level')
+    expect(castParticipant).toHaveTextContent('Cast at level')
     expect(castParticipant).toContainElement(
       screen.getByRole('button', { name: 'Remove Cast at level' }),
     )
@@ -293,5 +294,37 @@ describe('FormItems select optionalDisclosure', () => {
       expect(stored === 'null' || stored === '""').toBe(true)
     })
     expect(screen.getByRole('button', { name: 'Add attack on a miss' })).toBeInTheDocument()
+  })
+
+  it('toggles optionalDisclosure on a mounted select without throwing', async () => {
+    const user = userEvent.setup()
+    const base = {
+      type: 'select' as const,
+      name: 'school',
+      label: 'School',
+      options: [{ value: 'evocation', label: 'Evocation' }],
+    }
+
+    function ToggleHarness() {
+      const [disclosed, setDisclosed] = useState(false)
+      const form = useForm({ defaultValues: { school: '' } })
+      const item = disclosed
+        ? { ...base, optionalDisclosure: { intent: 'add' as const, addLabel: 'Add school' } }
+        : base
+      return (
+        <FormProvider {...form}>
+          <button type="button" onClick={() => setDisclosed(true)}>
+            Disclose
+          </button>
+          <FormItems items={[item]} idPrefix="test" />
+        </FormProvider>
+      )
+    }
+
+    render(<ToggleHarness />)
+    expect(screen.getByRole('combobox', { name: 'School' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Disclose' }))
+    expect(screen.getByRole('button', { name: 'Add school' })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'School' })).not.toBeInTheDocument()
   })
 })
