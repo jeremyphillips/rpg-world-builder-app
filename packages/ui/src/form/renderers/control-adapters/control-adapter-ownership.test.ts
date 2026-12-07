@@ -8,6 +8,7 @@ const adapterSources = [
   'text-control-adapter.client.tsx',
   'select-control-adapter.client.tsx',
   'number-stepper-control-adapter.client.tsx',
+  'joined-pair-control-adapter.client.tsx',
 ]
 
 describe('control adapter ownership (FC-P6-03)', () => {

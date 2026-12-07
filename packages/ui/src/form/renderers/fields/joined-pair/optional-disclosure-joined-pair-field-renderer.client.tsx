@@ -1,77 +1,64 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { useController, useFormContext, useWatch } from 'react-hook-form'
+import { useMemo } from 'react'
+import { useFormContext, useWatch } from 'react-hook-form'
 
 import { OptionalFieldDisclosure } from '../../../../components/ui/optional-field-disclosure.client'
 import { useFieldRowParticipation } from '../../../../components/ui/field-row-anatomy.context'
-import { useFieldControlSize } from '../../../context/form-section.context'
 import type { JoinedPairFieldConfig, OptionalDisclosureConfig } from '../../../field-config'
 import { useDependsOnValues } from '../../../config/form-depends-on.client'
 import {
   optionalDisclosureLeafActions,
   optionalDisclosureShellProps,
 } from '../../../config/optional-disclosure-actions.lib'
-import { optionalDisclosureLeafFieldConfig } from '../../../config/optional-disclosure-config.lib'
-import { useConfirmBeforeClear } from '../../../config/use-confirm-before-clear.client'
-import { JoinedPairFieldRenderer } from './joined-pair-field-renderer.client'
-import { resolveOptionalDisclosureHoistedFeedback } from '../../../../components/ui/optional-disclosure-open-feedback.lib'
-import { resolveFormDensity } from '../../../form-density'
-import { useFormSectionContext } from '../../../context/form-section.context'
+import {
+  assertOptionalDisclosureFieldConfig,
+  optionalDisclosureDependsOnPaths,
+  optionalDisclosureLeafFieldConfig,
+} from '../../../config/optional-disclosure-config.lib'
+import { JoinedPairControlAdapter } from '../../control-adapters/joined-pair-control-adapter.client'
+import { OptionalDisclosureControlSurface } from '../../optional-disclosure/optional-disclosure-control-surface.client'
+import { resolveOptionalDisclosureOpenControlFeedback } from '../../optional-disclosure/optional-disclosure-open-control-feedback.lib'
+import {
+  useOptionalDisclosureLeafClear,
+  useOptionalDisclosureManualOpen,
+} from '../../optional-disclosure/optional-disclosure-leaf-presence.client'
+import type { ResolvedFieldRender } from '../../field-resolved-render.types'
 import { useJoinedPairFieldRendererState } from './joined-pair-field-renderer-state.client'
 import { resolveJoinedPairBoundPaths } from './joined-pair-field-renderer.lib'
 
-function hasAmount(value: unknown): boolean {
+function defaultOptionalJoinedPairPopulated(value: unknown): boolean {
   return typeof value === 'number' && Number.isFinite(value)
 }
 
-/** Optional disclosure for a joined pair. The field label stays a normal label when open. */
+type OptionalDisclosureJoinedPairFieldRendererProps = {
+  config: JoinedPairFieldConfig
+  disclosure: OptionalDisclosureConfig
+  resolved: ResolvedFieldRender
+}
+
+/** Optional-disclosure wrapper for schema-driven joined-pair fields. */
 export function OptionalDisclosureJoinedPairFieldRenderer({
   config,
   disclosure,
-  id,
-  namePrefix,
-}: {
-  config: JoinedPairFieldConfig
-  disclosure: OptionalDisclosureConfig
-  id: string
-  namePrefix?: string
-}) {
-  const { control } = useFormContext()
+  resolved,
+}: OptionalDisclosureJoinedPairFieldRendererProps) {
+  assertOptionalDisclosureFieldConfig(config)
+  const { setValue, unregister } = useFormContext()
   const inAnatomyRow = useFieldRowParticipation()
-  const { startPath } = resolveJoinedPairBoundPaths(config, namePrefix)
-  const watchedAmount = useWatch({ control, name: startPath })
-  const { field } = useController({ control, name: startPath })
-  const [manualOpen, setManualOpen] = useState(false)
-  const expandWhenPopulated = disclosure.expandWhenPopulated !== false
-  const open = manualOpen || (expandWhenPopulated && hasAmount(watchedAmount))
-  const controlSize = useFieldControlSize(config.controlSizeOverride)
-  const disclosureConfig = useMemo(() => optionalDisclosureLeafFieldConfig(config), [config])
-  const { density } = useFormSectionContext()
-  const { size: presentationSize } = resolveFormDensity(density)
-  const hoistRowMessage = inAnatomyRow && open
-  const { validation, hintPresentation } = useJoinedPairFieldRendererState(
-    disclosureConfig,
-    id,
-    namePrefix,
-    { rowAwareHints: hoistRowMessage },
+  const { startPath } = resolveJoinedPairBoundPaths(config, resolved.namePrefix)
+  const watchedStart = useWatch({ name: startPath })
+  const populated =
+    disclosure.populatedWhen?.(watchedStart) ?? defaultOptionalJoinedPairPopulated(watchedStart)
+  const { open, setManualOpen } = useOptionalDisclosureManualOpen({
+    disclosure,
+    hasValue: populated,
+  })
+  const dependencyValues = useDependsOnValues(
+    optionalDisclosureDependsOnPaths(disclosure),
+    resolved.namePrefix,
   )
-  const hoistedFeedback = resolveOptionalDisclosureHoistedFeedback({
-    hoist: hoistRowMessage,
-    error: validation.error,
-    hint: hintPresentation.text,
-    hintPosition: hintPresentation.position,
-  })
-  const clearValue = () => {
-    setManualOpen(false)
-    field.onChange(undefined)
-  }
-  const { attemptClear, confirmDialog } = useConfirmBeforeClear({
-    confirmBeforeClear: disclosure.confirmBeforeClear,
-    clearingFields: [config],
-    onClear: clearValue,
-  })
-  const gateValues = useDependsOnValues(disclosure.addGate?.dependsOn ?? [], namePrefix)
+  const gateValues = useDependsOnValues(disclosure.addGate?.dependsOn ?? [], resolved.namePrefix)
   const addDisabled = useMemo(() => {
     if (disclosure.addDisabled) return true
     const gate = disclosure.addGate
@@ -84,6 +71,50 @@ export function OptionalDisclosureJoinedPairFieldRenderer({
     const reason = gate.disabledReasonWhen(gateValues)
     return reason && addDisabled ? reason : undefined
   }, [addDisabled, disclosure.addGate, gateValues])
+  const summary = disclosure.summary?.resolve(dependencyValues, { open })
+  const leafConfig = optionalDisclosureLeafFieldConfig(config)
+  const { controlSize, startOccupant, endOccupant, controls, validation, hintPresentation } =
+    useJoinedPairFieldRendererState(leafConfig, resolved.id, resolved.namePrefix, {
+      rowAwareHints: inAnatomyRow,
+    })
+
+  const clear = () => {
+    unregister(startPath, { keepDefaultValue: true, keepDirty: false })
+    setTimeout(() => {
+      setValue(startPath, undefined, {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      })
+    }, 0)
+  }
+
+  const { attemptClear, confirmDialog } = useOptionalDisclosureLeafClear({
+    disclosure,
+    clearingFields: [config],
+    onClearValue: clear,
+    onAfterClear: () => setManualOpen(false),
+  })
+
+  const feedback = resolveOptionalDisclosureOpenControlFeedback({
+    open,
+    controlId: resolved.id,
+    error: validation.error,
+    invalid: validation.invalid,
+    hint: hintPresentation.text ?? resolved.hint,
+    hintPosition: hintPresentation.position ?? resolved.hintPosition,
+    describedBy: validation.describedBy,
+  })
+
+  const controlStart = useMemo(
+    () => ({
+      ...controls.start,
+      hasError: feedback.controlInvalid || controls.start.hasError,
+      describedBy: feedback.controlDescribedBy ?? controls.start.describedBy,
+    }),
+    [controls.start, feedback.controlDescribedBy, feedback.controlInvalid],
+  )
+
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen && addDisabled) return
     setManualOpen(nextOpen)
@@ -92,7 +123,7 @@ export function OptionalDisclosureJoinedPairFieldRenderer({
   return (
     <>
       <OptionalFieldDisclosure
-        controlId={id}
+        controlId={resolved.id}
         fieldLabel={config.label}
         {...optionalDisclosureShellProps(
           optionalDisclosureLeafActions({ label: config.label, optionalDisclosure: disclosure }),
@@ -100,21 +131,33 @@ export function OptionalDisclosureJoinedPairFieldRenderer({
         open={open}
         onOpenChange={handleOpenChange}
         onRemove={attemptClear}
-        size={presentationSize}
-        controlSize={controlSize}
+        size={resolved.presentationSize}
+        controlSize={resolved.controlSize}
         labeled={disclosure.labeled}
+        summary={summary ?? collapsedSummary}
         addDisabled={addDisabled}
-        summary={collapsedSummary}
-        hint={hoistedFeedback.hint}
-        error={hoistedFeedback.error}
+        hint={feedback.disclosureHint}
+        error={feedback.disclosureError}
       >
-        <JoinedPairFieldRenderer
-          config={disclosureConfig}
-          id={id}
-          namePrefix={namePrefix}
-          showLayoutMessage={!hoistRowMessage}
-          rowAwareHints={hoistRowMessage}
-        />
+        {open ? (
+          <OptionalDisclosureControlSurface
+            width={leafConfig.width}
+            chrome={leafConfig.chrome}
+            presentationSize={resolved.presentationSize}
+          >
+            <JoinedPairControlAdapter
+              labelId={`${resolved.id}-label`}
+              controlSize={controlSize}
+              disabled={leafConfig.disabled}
+              required={leafConfig.required}
+              invalid={feedback.controlInvalid}
+              start={controlStart}
+              end={controls.end}
+              startOccupant={startOccupant}
+              endOccupant={endOccupant}
+            />
+          </OptionalDisclosureControlSurface>
+        ) : null}
       </OptionalFieldDisclosure>
       {confirmDialog}
     </>

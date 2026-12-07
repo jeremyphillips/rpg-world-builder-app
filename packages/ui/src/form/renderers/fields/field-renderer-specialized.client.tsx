@@ -99,8 +99,7 @@ export function renderSpecializedField({
           <OptionalDisclosureJoinedPairFieldRenderer
             config={renderConfig}
             disclosure={renderConfig.optionalDisclosure}
-            id={id}
-            namePrefix={namePrefix}
+            resolved={resolved}
           />
         )
       }
