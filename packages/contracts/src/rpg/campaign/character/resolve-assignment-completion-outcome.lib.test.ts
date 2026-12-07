@@ -4,6 +4,7 @@ import {
   assignmentConflictOutcome,
   assignmentTransactionsUnavailableOutcome,
   resolveAssignmentWriteControlPreImage,
+  resolveCampaignCharacterAssignmentRelationshipTransition,
   resolveReadyAssignmentCompletionOutcome,
 } from './resolve-assignment-completion-outcome.lib'
 
@@ -53,6 +54,25 @@ describe('resolveReadyAssignmentCompletionOutcome', () => {
       campaignId,
       currentCharacterId: 'char_a',
     })
+  })
+})
+
+describe('resolveCampaignCharacterAssignmentRelationshipTransition', () => {
+  it('maps awaiting assignment to initial and repair arms to reconnect', () => {
+    expect(resolveCampaignCharacterAssignmentRelationshipTransition('awaiting_assignment')).toBe(
+      'initial',
+    )
+    expect(
+      resolveCampaignCharacterAssignmentRelationshipTransition(
+        'repair.participation_without_control',
+      ),
+    ).toBe('reconnect')
+    expect(
+      resolveCampaignCharacterAssignmentRelationshipTransition(
+        'repair.control_without_participation',
+      ),
+    ).toBe('reconnect')
+    expect(resolveCampaignCharacterAssignmentRelationshipTransition('ready')).toBe(null)
   })
 })
 

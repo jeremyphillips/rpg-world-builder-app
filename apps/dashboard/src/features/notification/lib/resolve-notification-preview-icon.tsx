@@ -9,7 +9,7 @@ export function resolveNotificationPreviewIcon(type: Notification['type']): Reac
     case 'campaign.invite.received':
       return <Icon name="users" size="lg" />
     case 'campaign.invite.accepted':
-    case 'campaign.invite.completed':
+    case 'campaign.member.assigned':
       return <Icon name={contentIdentityIcon('campaign')} size="lg" />
     default:
       return <Icon name="mail" size="lg" />

@@ -121,7 +121,7 @@ export const NOTIFICATION_CLASSIFICATION_BY_TYPE = {
     topic: 'campaign_invites',
     priority: 'normal',
   },
-  'campaign.invite.completed': {
+  'campaign.member.assigned': {
     category: 'campaign',
     topic: 'campaign_invites',
     priority: 'normal',

@@ -164,10 +164,10 @@ invite for audit, and delegates to `completeCampaignCharacterAssignment` in
 2. Otherwise select the newest `accepted` invite and log
    `[campaign-onboarding-duplicate-accepted-invites]` (production observability).
 
-**Owner notification:** managers are **not** notified when a member finishes PC
-assignment in Slice 8. Owner/co-owner notification for initial assignment is
-deferred to Slice 9 (`campaign.member.assigned`). Do not rely on
-`campaign.invite.completed` — it is not produced on assignment.
+**Owner notification:** when a member’s **initial** PC assignment commits to
+`ready`, managers receive `campaign.member.assigned` (membership-scoped, not
+invite-tied). Reconnect completions do not publish. Delivery is best-effort — see
+[`notifications.md`](notifications.md).
 
 Idempotency via relationship health and assignment outcomes:
 

@@ -9,6 +9,7 @@ describe('resolveCampaignCharacterAssignmentNavigationCharacterId', () => {
         outcome: 'applied',
         campaignId: 'camp_1',
         characterId: 'char_new',
+        transition: 'initial',
       }),
     ).toBe('char_new')
 

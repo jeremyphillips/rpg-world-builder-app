@@ -98,6 +98,23 @@ export function resolveLostRaceOutcomeAfterFailedWrite({
   }
 }
 
+export function resolveCampaignCharacterAssignmentRelationshipTransition(
+  health: CampaignMemberHealthArm,
+): 'initial' | 'reconnect' | null {
+  if (health === 'awaiting_assignment') {
+    return 'initial'
+  }
+
+  if (
+    health === 'repair.participation_without_control' ||
+    health === 'repair.control_without_participation'
+  ) {
+    return 'reconnect'
+  }
+
+  return null
+}
+
 export function resolveAssignmentWriteControlPreImage({
   health,
   controlledCharacterId,

@@ -54,13 +54,17 @@ invite. Manager notifications still use `campaignInviteDedupeKey(inviteId, phase
 | `campaign.invite.received`  | Invitee user when email matches an account | invitee lifecycle  | `campaign_invite_review` → `/app/campaign-invites/:inviteId` |
 | `campaign.invite.cancelled` | Invitee user when a pending invite revoked | invitee lifecycle  | None                                                         |
 | `campaign.invite.accepted`  | Campaign owner + co-owner, excluding actor | `accepted`         | `campaign_detail`                                            |
+| `campaign.member.assigned`  | Campaign owner + co-owner, excluding actor | per membership id  | `campaign_detail`                                            |
 | `campaign.member.removed`   | Removed player                             | per membership id  | None                                                         |
 
-**Assignment notify (deferred):** Slice 8 does **not** publish when a member
-finishes PC assignment. Slice 9 will add `campaign.member.assigned` from the
-authoritative initial-assign transition. The legacy type
-`campaign.invite.completed` may still exist in contracts/registry for old rows —
-it is **not** a live producer on onboarding completion.
+**Assignment notify:** `campaign.member.assigned` publishes **after** a successful
+initial-assign commit (`outcome: applied`, `transition: initial`) from the shared
+character-assignment boundary. Reconnect, idempotent, conflict, integrity, and
+lost-race outcomes do **not** publish. Delivery is best-effort — a process crash
+between commit and publish can drop the row.
+
+**Legacy cleanup:** delete leftover `campaign.invite.completed` rows with
+`pnpm exec tsx tools/migrations/delete-campaign-invite-completed-notifications.ts`.
 
 **Cancellation supersede:** revoking a pending invite upserts the lifecycle row to
 `campaign.invite.cancelled`, clears the action, refreshes preview copy, and resets
@@ -104,10 +108,9 @@ cursor pages on the client.
 
 ## Deferred gaps
 
-| Gap                                  | Status                                                                               |
-| ------------------------------------ | ------------------------------------------------------------------------------------ |
-| `campaign.member.assigned` (Slice 9) | Not shipped — owner/co-owner notify on initial PC assignment                         |
-| `archivedAt` / pruning               | Field is stored and excluded from active queries; no archive API or pruning job yet. |
+| Gap                    | Status                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `archivedAt` / pruning | Field is stored and excluded from active queries; no archive API or pruning job yet. |
 
 Shipped (not deferred): dashboard inbox cursor pagination; `message.direct.received`
 producer (`message-direct:${conversationId}` dedupe; conversation mark-read clears the

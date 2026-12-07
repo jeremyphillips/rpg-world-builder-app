@@ -29,6 +29,8 @@ export {
   type CampaignCharacterAssignmentOutcomeKind,
   campaignCharacterAssignmentAppliedResultSchema,
   type CampaignCharacterAssignmentAppliedResult,
+  campaignCharacterAssignmentRelationshipTransitionSchema,
+  type CampaignCharacterAssignmentRelationshipTransition,
   campaignCharacterAssignmentIdempotentResultSchema,
   type CampaignCharacterAssignmentIdempotentResult,
   campaignCharacterAssignmentSuccessResultSchema,

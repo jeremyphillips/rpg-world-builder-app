@@ -1,4 +1,4 @@
-export const CAMPAIGN_INVITE_DEDUPE_KEY_PHASES = ['received', 'accepted', 'completed'] as const
+export const CAMPAIGN_INVITE_DEDUPE_KEY_PHASES = ['received', 'accepted'] as const
 
 export type CampaignInviteDedupeKeyPhase = (typeof CAMPAIGN_INVITE_DEDUPE_KEY_PHASES)[number]
 
@@ -12,6 +12,10 @@ export function campaignInviteDedupeKey(
 /** Shared invitee lifecycle slot — received and cancelled supersede on the same key. */
 export function campaignInviteInviteeLifecycleDedupeKey(inviteId: string): string {
   return `campaign-invite:${inviteId}:invitee`
+}
+
+export function campaignMemberAssignedDedupeKey(membershipId: string): string {
+  return `campaign-member-assigned:${membershipId}`
 }
 
 export function campaignMemberRemovedDedupeKey(membershipId: string): string {

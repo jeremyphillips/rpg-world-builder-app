@@ -52,11 +52,11 @@ const registry = {
       campaignId: payload.campaignId,
     }),
   },
-  'campaign.invite.completed': {
+  'campaign.member.assigned': {
     formatPreview: (payload) => ({
       title: 'Character ready',
-      description: `${payload.completedByDisplayName} finished setting up their character in ${payload.campaignName}.`,
-      actorLabel: payload.completedByDisplayName,
+      description: `${payload.memberDisplayName} finished setting up their character in ${payload.campaignName}.`,
+      actorLabel: payload.actorDisplayName,
       subjectLabel: payload.campaignName,
     }),
     resolveAction: (payload) => ({

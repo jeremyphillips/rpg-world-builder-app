@@ -24,10 +24,20 @@ export type CampaignCharacterAssignmentOutcomeKind = z.infer<
   typeof campaignCharacterAssignmentOutcomeKindSchema
 >
 
+export const campaignCharacterAssignmentRelationshipTransitionSchema = z.enum([
+  'initial',
+  'reconnect',
+])
+
+export type CampaignCharacterAssignmentRelationshipTransition = z.infer<
+  typeof campaignCharacterAssignmentRelationshipTransitionSchema
+>
+
 export const campaignCharacterAssignmentAppliedResultSchema = z.object({
   outcome: z.literal('applied'),
   campaignId: z.string().min(1),
   characterId: z.string().min(1),
+  transition: campaignCharacterAssignmentRelationshipTransitionSchema,
 })
 
 export type CampaignCharacterAssignmentAppliedResult = z.infer<
