@@ -94,21 +94,31 @@ describe('assertOptionalDisclosureFieldConfig', () => {
     expect(error).not.toHaveBeenCalled()
   })
 
-  it('errors when optionalDisclosure is used on an unsupported field kind', () => {
+  it('allows a valid number stepper optionalDisclosure config', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     assertOptionalDisclosureFieldConfig({
       type: 'number',
       name: 'count',
       label: 'Count',
+      control: 'stepper',
       optionalDisclosure: { intent: 'add', addLabel: 'Add count note' },
     } as FieldConfig)
 
-    expect(error).toHaveBeenCalledWith(
-      expect.stringContaining(
-        'only allowed for text, textSuggestions, textarea, richtext, select, combobox, rollValue, joinedPair',
-      ),
-    )
+    expect(error).not.toHaveBeenCalled()
+  })
+
+  it('errors when optionalDisclosure is used on an unsupported field kind', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    assertOptionalDisclosureFieldConfig({
+      type: 'checkbox',
+      name: 'enabled',
+      label: 'Enabled',
+      optionalDisclosure: { intent: 'add', addLabel: 'Add enabled note' },
+    } as FieldConfig)
+
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('only allowed for'))
   })
 
   it('errors when optionalDisclosure is combined with required', () => {

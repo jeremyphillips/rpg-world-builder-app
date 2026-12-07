@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
+import { FormItems } from '@rpg/ui/form'
 
-import { MONSTER_MULTIATTACK_ADD_REPETITION_LABEL } from '../../../../../lib/actions/multiattack/monster-multiattack-form-labels'
-import type { MonsterActionDraftRow } from '../../../../../lib/actions/draft/monster-action-presets'
-import { MonsterMultiattackUseStepRepetitionSlot } from '../multiattack-use-step-repetition.slot'
+import { MONSTER_MULTIATTACK_ADD_REPETITION_LABEL } from '../monster-multiattack-form-labels'
+import type { MonsterActionDraftRow } from '../../draft/monster-action-presets'
+import { monsterMultiattackUseStepRepetitionGroupItems } from '../monster-multiattack-use-step-repetition-fields'
 
 const fireBreath = {
   id: 'fire-breath',
@@ -21,28 +22,49 @@ const spellcasting = {
 
 function Harness({
   step,
-  fallbackActionRows,
+  actionRows,
 }: {
   step: Record<string, unknown>
-  fallbackActionRows: MonsterActionDraftRow[]
+  actionRows: MonsterActionDraftRow[]
 }) {
-  const form = useForm({ defaultValues: { step } })
+  const multiattack = {
+    id: 'multiattack',
+    kind: 'multiattack' as const,
+    name: 'Multiattack',
+    steps: [{ count: 1, actionIds: ['bite'] }, step],
+  }
+  const form = useForm({
+    defaultValues: {
+      actions: [multiattack, ...actionRows] as MonsterActionDraftRow[],
+    },
+  })
   return (
     <FormProvider {...form}>
-      <MonsterMultiattackUseStepRepetitionSlot
-        namePrefix="step"
-        fallbackActionRows={fallbackActionRows}
+      <FormItems
+        idPrefix="multiattack-use-step-repetition"
+        namePrefix="actions.0.steps.1"
+        items={[
+          {
+            kind: 'slot',
+            composition: 'group',
+            name: 'multiattackUseStepRepetition',
+            items: monsterMultiattackUseStepRepetitionGroupItems({
+              section: 'actions',
+              fallbackActionRows: actionRows,
+            }),
+          },
+        ]}
       />
     </FormProvider>
   )
 }
 
-describe('MonsterMultiattackUseStepRepetitionSlot', () => {
+describe('monsterMultiattackUseStepRepetitionGroupItems', () => {
   it('hides Add repetition for spellcasting', () => {
     render(
       <Harness
         step={{ kind: 'use', mode: 'single', actionId: 'spellcasting' }}
-        fallbackActionRows={[spellcasting, fireBreath]}
+        actionRows={[spellcasting, fireBreath]}
       />,
     )
     expect(
@@ -54,7 +76,7 @@ describe('MonsterMultiattackUseStepRepetitionSlot', () => {
     render(
       <Harness
         step={{ kind: 'use', mode: 'single', actionId: 'fire-breath' }}
-        fallbackActionRows={[spellcasting, fireBreath]}
+        actionRows={[spellcasting, fireBreath]}
       />,
     )
     expect(
@@ -66,7 +88,7 @@ describe('MonsterMultiattackUseStepRepetitionSlot', () => {
     render(
       <Harness
         step={{ kind: 'use', mode: 'single', actionId: 'spellcasting', count: 2 }}
-        fallbackActionRows={[spellcasting, fireBreath]}
+        actionRows={[spellcasting, fireBreath]}
       />,
     )
     expect(

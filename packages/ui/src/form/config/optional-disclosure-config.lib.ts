@@ -30,6 +30,7 @@ export const OPTIONAL_DISCLOSURE_IMPLEMENTED_KINDS = [
   'combobox',
   'textSuggestions',
   'richtext',
+  'number',
   'rollValue',
   'joinedPair',
 ] as const

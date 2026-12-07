@@ -330,7 +330,6 @@ reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (
 | `frequency`                             | `shared-mechanics.tsx`                     | Branches must become visibility-selected `FormItem[]` |
 | `communication.telepathy`               | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement                |
 | `culture.naming.personalNameComponents` | `species-culture-form-fields.ts`           | Optional-disclosure empty-list semantics              |
-| `multiattackUseStepRepetition`          | `monster-multiattack-form-fields.tsx`      | Factory returns items vs legacy render                |
 | `omittedComponents` (spell)             | `monster-spell-component-form-fields.tsx`  | Checkbox group vs chips decision                      |
 
 Effect, control, group, and content classifications for migrated identities live in

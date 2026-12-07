@@ -232,6 +232,7 @@ export const OPTIONAL_DISCLOSURE_FIELD_KINDS = [
   'richtext',
   'select',
   'combobox',
+  'number',
   'rollValue',
   'joinedPair',
 ] as const
@@ -311,6 +312,11 @@ export type OptionalDisclosureConfig = {
   sourcePreview?: OptionalDisclosureSourcePreview
   /** Value written when the add action opens a structured field. */
   seedWhen?: (values: Record<string, unknown>) => unknown
+  /**
+   * Scalar optional fields may override when a stored value keeps the disclosure
+   * expanded. Defaults to a non-empty numeric or string value.
+   */
+  populatedWhen?: (value: unknown) => boolean
   /** Disables the add action. Does not disable an open editor. */
   addDisabled?: boolean
   /** Disables the add action from watched values; optional caption while collapsed. */
