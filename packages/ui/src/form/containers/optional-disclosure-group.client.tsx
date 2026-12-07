@@ -183,6 +183,7 @@ function OptionalDisclosureGroupBody({
   const populated = optionalGroupPopulated(formRecord, disclosure, watched, namePrefix)
   const present = optionalGroupPresent(formRecord, disclosure, watched, namePrefix)
   const [manualOpen, setManualOpen] = useState(false)
+  const collapsedByUserRef = useRef(false)
   const ui = useFormUiContext()
   const { issues, hasAttemptedSubmit, hasAttemptedPublish, publishPresentationEnabled } =
     useFormValidationPresentation()
@@ -192,6 +193,7 @@ function OptionalDisclosureGroupBody({
     if (defaultsRef.current === defaultValues) return
     defaultsRef.current = defaultValues
     setManualOpen(false)
+    collapsedByUserRef.current = false
   }, [defaultValues])
   const validationSessionExpanded = isPresentationSessionExpanded({
     validationPresentation: ui.validationPresentation,
@@ -215,7 +217,7 @@ function OptionalDisclosureGroupBody({
     manualOpen ||
     hasValidationUnderGroup ||
     (disclosure.expandWhenPresent === true && present) ||
-    (disclosure.expandWhenPopulated !== false && populated)
+    (disclosure.expandWhenPopulated !== false && populated && !collapsedByUserRef.current)
   const controlId = `${idPrefix}-${fullName.replaceAll('.', '-')}`
   const dependencyValues = useDependsOnValues(
     optionalDisclosureDependsOnPaths(disclosure),
@@ -225,20 +227,21 @@ function OptionalDisclosureGroupBody({
   const sourcePreview = open ? disclosure.sourcePreview?.resolve(dependencyValues) : undefined
 
   const clear = () => {
-    const pathsToClear = resolveOptionalDisclosureClearPaths(disclosure, fullName)
+    const pathsToClear = resolveOptionalDisclosureClearPaths(disclosure, fullName).map((path) =>
+      path === fullName ? path : resolveDependsOnWatchName(path, namePrefix),
+    )
+    collapsedByUserRef.current = true
+    setManualOpen(false)
+    for (const path of pathsToClear) {
+      setValue(path, undefined, {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      })
+    }
     for (const path of pathsToClear) {
       unregister(path, { keepDefaultValue: true, keepDirty: false })
     }
-    setTimeout(() => {
-      for (const path of pathsToClear) {
-        setValue(path, undefined, {
-          shouldDirty: true,
-          shouldTouch: true,
-          shouldValidate: true,
-        })
-      }
-    }, 0)
-    setManualOpen(false)
   }
   const { attemptClear, confirmDialog } = useConfirmBeforeClear({
     confirmBeforeClear: disclosure.confirmBeforeClear,
@@ -306,8 +309,10 @@ function OptionalDisclosureGroupBody({
         addDisabled={disclosure.addDisabled}
         onOpenChange={(next) => {
           if (!next) return
+          collapsedByUserRef.current = false
           setManualOpen(true)
-          if (disclosure.seedWhen && !watchedHasContent(watched)) {
+          const shouldSeed = disclosure.shouldSeedWhen?.(watched) ?? !watchedHasContent(watched)
+          if (disclosure.seedWhen && shouldSeed) {
             const seedValues = (formValues ?? getValues()) as Record<string, unknown>
             setValue(fullName, disclosure.seedWhen(seedValues), {
               shouldDirty: true,

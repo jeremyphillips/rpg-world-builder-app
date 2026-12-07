@@ -313,6 +313,11 @@ export type OptionalDisclosureConfig = {
   /** Value written when the add action opens a structured field. */
   seedWhen?: (values: Record<string, unknown>) => unknown
   /**
+   * Optional object group only: whether `seedWhen` runs when the add action opens
+   * the editor. Defaults to seeding only when the watched object is absent or empty.
+   */
+  shouldSeedWhen?: (watched: unknown) => boolean
+  /**
    * Scalar optional fields may override when a stored value keeps the disclosure
    * expanded. Defaults to a non-empty numeric or string value.
    */

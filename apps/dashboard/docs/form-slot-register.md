@@ -146,8 +146,7 @@ outcome-row damage fields).
 `optionalDisclosure` treats a populated array as expanded. Species
 `personalNameComponents` can use that only if `undefined`, `[]`, and a
 non-empty list stay distinct in the payload. Monster `omittedComponents` is a
-checkbox group. `limitedUse` stays a slot because disclosure cannot express
-number presence. `_turnLimit` is a control slot: one checkbox writes
+checkbox group. `_turnLimit` is a control slot: one checkbox writes
 `onceUntilNextTurn: true` or omits the key.
 
 ### Field registry
@@ -240,6 +239,15 @@ The renderer owns label and hint; the slot returns one checkbox. Checked writes
 `true`, unchecked writes `undefined` (never `false` on mount or clear).
 `normalize-monster-form-values` deletes absent turn limits before publish.
 
+Recharge-only `limitedUse` editors are a schema **group** plus an inner
+**control** slot on `_rechargeThreshold` (`boundNames: ['limitedUse']`). The slot
+returns one plain number input (d6 threshold 2–6) with `rechargeValueFromRaw`
+rejecting out-of-range values. Optional rows use group `optionalDisclosure` with
+`seedWhen: MONSTER_RECHARGE_SEED`; included breath-weapon groups keep the
+threshold visible with a legend `action` remove control and no add affordance.
+Writes replace a prior `uses` limit and clear `count` / `recovery` when switching
+to recharge.
+
 ## Other retained slots
 
 Tab editors (`abilityScores`, `equipment`, `traits`, `actions`), creature
@@ -330,7 +338,6 @@ reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (
 
 | Identity                                | Location                                   | Blocker                                               |
 | --------------------------------------- | ------------------------------------------ | ----------------------------------------------------- |
-| `limitedUse`                            | `shared-mechanics.tsx`                     | Disclosure cannot express number presence             |
 | `frequency`                             | `shared-mechanics.tsx`                     | Branches must become visibility-selected `FormItem[]` |
 | `communication.telepathy`               | `monster-creature-details-form-fields.tsx` | Awaits schema `joinedPair` replacement                |
 | `culture.naming.personalNameComponents` | `species-culture-form-fields.ts`           | Optional-disclosure empty-list semantics              |

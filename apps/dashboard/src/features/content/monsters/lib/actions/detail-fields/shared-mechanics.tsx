@@ -55,9 +55,9 @@ import {
   SPELLCASTING_ABILITY_SHARED_HINT,
 } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
 import { abilityCalculationFields } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/ability-calculation-fields'
-import { MonsterActionRechargeField } from '../../../components/form/actions/shared/recharge.slot'
 import { attackOnHitFormFields } from '../../../../lib/forms/mechanics/effects/attack-on-hit-form-fields'
 import { monsterActionLimitedUseFields } from './monster-action-limited-use-fields'
+import { monsterActionRechargeField } from './monster-action-recharge-field'
 import { monsterSpellComponentRequirementsField } from '../spell/monster-spell-component-form-fields'
 import { monsterWeaponDamageOverrideField } from '../weapon/monster-weapon-damage-override'
 import type { MonsterFormValues } from '../../form/monster-form-values'
@@ -271,19 +271,7 @@ export function monsterActionUsageEditor(
   if (usage.presentation === 'none') return []
   if (usage.kinds.length === 1 && usage.kinds[0] === 'recharge') {
     const presentation = usage.presentation === 'included' ? 'included' : 'optional'
-    return [
-      {
-        kind: 'slot',
-        name: 'limitedUse',
-        boundNames: ['limitedUse'],
-        render: () => (
-          <MonsterActionRechargeField
-            name={`${namePrefix}.limitedUse`}
-            presentation={presentation}
-          />
-        ),
-      },
-    ]
+    return [monsterActionRechargeField(presentation, `${namePrefix}.limitedUse`)]
   }
   return monsterActionLimitedUseFields()
 }
