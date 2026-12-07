@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import type { CompleteCampaignOnboardingInput } from '@rpg/contracts'
+import {
+  resolveCampaignCharacterAssignmentNavigationCharacterId,
+  type CompleteCampaignOnboardingInput,
+} from '@rpg/contracts'
 
 import {
   completeCampaignOnboarding,
@@ -29,6 +32,7 @@ export function useCompleteCampaignOnboarding(campaignId: string | undefined) {
       completeCampaignOnboarding(campaignId!, input),
     onSuccess: async (result) => {
       if (!campaignId) return
+      const characterId = resolveCampaignCharacterAssignmentNavigationCharacterId(result)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: campaignOnboardingContextQueryKey(campaignId) }),
         queryClient.invalidateQueries({
@@ -37,7 +41,7 @@ export function useCompleteCampaignOnboarding(campaignId: string | undefined) {
         queryClient.invalidateQueries({ queryKey: campaignMembersQueryKey(result.campaignId) }),
         invalidateCampaignCharacterControlQueries(queryClient, {
           campaignId: result.campaignId,
-          characterId: result.characterId,
+          characterId,
         }),
       ])
     },

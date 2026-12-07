@@ -48,4 +48,5 @@ export {
   completeCampaignCharacterAssignmentResultSchema,
   type CompleteCampaignCharacterAssignmentResult,
   campaignCharacterAssignmentOutcomeHttpStatus,
+  resolveCampaignCharacterAssignmentNavigationCharacterId,
 } from './assignment-operation-outcomes'

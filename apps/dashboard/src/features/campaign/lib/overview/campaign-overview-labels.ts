@@ -20,6 +20,8 @@ export const CAMPAIGN_OVERVIEW_EMPTY_TEXT = {
 export const CAMPAIGN_OVERVIEW_MEMBER_ONBOARDING_LABELS = {
   character_added: 'Character added',
   onboarding_incomplete: 'Onboarding incomplete',
+  membership_repair: 'Membership needs repair',
+  membership_integrity: 'Membership integrity issue',
 } as const
 
 export const CAMPAIGN_ROLE_LABELS = {

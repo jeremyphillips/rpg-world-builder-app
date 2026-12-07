@@ -118,7 +118,11 @@ describe('CampaignOnboardingExistingCharacterPanel', () => {
 
   it('submits the selected eligible character and navigates to campaign PC detail', async () => {
     const user = userEvent.setup()
-    mutateAsync.mockResolvedValueOnce({ campaignId: 'camp_1', characterId: 'char_eligible' })
+    mutateAsync.mockResolvedValueOnce({
+      outcome: 'applied',
+      campaignId: 'camp_1',
+      characterId: 'char_eligible',
+    })
     renderPanel()
 
     await user.click(screen.getByRole('combobox', { name: 'Character' }))
@@ -132,6 +136,24 @@ describe('CampaignOnboardingExistingCharacterPanel', () => {
       })
     })
     expect(navigate).toHaveBeenCalledWith('/campaigns/camp_1/characters/char_eligible')
+  })
+
+  it('navigates with currentCharacterId when onboarding is already complete', async () => {
+    const user = userEvent.setup()
+    mutateAsync.mockResolvedValueOnce({
+      outcome: 'already_complete',
+      campaignId: 'camp_1',
+      currentCharacterId: 'char_winner',
+    })
+    renderPanel()
+
+    await user.click(screen.getByRole('combobox', { name: 'Character' }))
+    await user.click(screen.getByRole('option', { name: /aldric/i }))
+    await user.click(screen.getByRole('button', { name: 'Add character to campaign' }))
+
+    await waitFor(() => {
+      expect(navigate).toHaveBeenCalledWith('/campaigns/camp_1/characters/char_winner')
+    })
   })
 
   it('shows eligibility feedback when completion is rejected', async () => {

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import * as Contracts from '@rpg/contracts'
 import { createEmptyCharacterBuilderDraft } from '@rpg/contracts'
@@ -11,31 +11,27 @@ import {
 import { finalizeBuilderCharacter } from '../character-builder-finalize.lib'
 
 describe('finalizeBuilderCharacter', () => {
-  beforeEach(() => {
-    vi.spyOn(Contracts, 'finalizePcCharacterBuild').mockReturnValue(
-      {} as ReturnType<typeof Contracts.finalizePcCharacterBuild>,
-    )
-    vi.spyOn(Contracts, 'finalizeNpcCharacterBuild').mockReturnValue(
-      {} as ReturnType<typeof Contracts.finalizeNpcCharacterBuild>,
-    )
-  })
-
-  it('finalizes standalone pc through the host submit adapter', async () => {
+  it('submits standalone pc drafts without client finalization', async () => {
+    vi.spyOn(Contracts, 'finalizePcCharacterBuild')
     const context = createStandaloneBuilderContextFixture()
+    const draft = createEmptyCharacterBuilderDraft()
     const submit = vi.fn().mockResolvedValue({ id: 'char-1' })
 
     const result = await finalizeBuilderCharacter({
       context,
-      draft: createEmptyCharacterBuilderDraft(),
+      draft,
       submit,
     })
 
     expect(result).toEqual({ kind: 'standalone_pc', id: 'char-1' })
-    expect(submit).toHaveBeenCalledOnce()
-    expect(Contracts.finalizePcCharacterBuild).toHaveBeenCalledOnce()
+    expect(submit).toHaveBeenCalledWith({ draft })
+    expect(Contracts.finalizePcCharacterBuild).not.toHaveBeenCalled()
   })
 
   it('finalizes campaign npc through the host submit adapter', async () => {
+    vi.spyOn(Contracts, 'finalizeNpcCharacterBuild').mockReturnValue(
+      {} as ReturnType<typeof Contracts.finalizeNpcCharacterBuild>,
+    )
     const context = createCampaignNpcBuilderContextFixture()
     const submit = vi.fn().mockResolvedValue({ id: 'npc-1' })
 
@@ -50,18 +46,20 @@ describe('finalizeBuilderCharacter', () => {
     expect(Contracts.finalizeNpcCharacterBuild).toHaveBeenCalledOnce()
   })
 
-  it('finalizes campaign onboarding pc through the host submit adapter', async () => {
+  it('submits campaign onboarding pc drafts without client finalization', async () => {
+    vi.spyOn(Contracts, 'finalizePcCharacterBuild')
     const context = createCampaignPcBuilderContextFixture()
+    const draft = createEmptyCharacterBuilderDraft()
     const submit = vi.fn().mockResolvedValue({ id: 'char-2' })
 
     const result = await finalizeBuilderCharacter({
       context,
-      draft: createEmptyCharacterBuilderDraft(),
+      draft,
       submit,
     })
 
     expect(result).toEqual({ kind: 'campaign_pc_onboarding', id: 'char-2' })
-    expect(submit).toHaveBeenCalledOnce()
-    expect(Contracts.finalizePcCharacterBuild).toHaveBeenCalledOnce()
+    expect(submit).toHaveBeenCalledWith({ draft })
+    expect(Contracts.finalizePcCharacterBuild).not.toHaveBeenCalled()
   })
 })

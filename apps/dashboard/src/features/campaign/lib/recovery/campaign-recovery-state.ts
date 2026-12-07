@@ -6,6 +6,7 @@ export type CampaignRecoveryState =
   | { kind: 'control_stale'; characterId: string }
   | { kind: 'participation_missing'; characterId: string }
   | { kind: 'membership_invalid' }
+  | { kind: 'membership_integrity' }
 
 export function resolveCampaignRecoveryState(
   campaign: Pick<CampaignListItem, 'viewerState'>,
@@ -21,6 +22,8 @@ export function resolveCampaignRecoveryState(
       return { kind: 'participation_missing', characterId: viewerState.characterId }
     case 'membership_invalid':
       return { kind: 'membership_invalid' }
+    case 'membership_integrity':
+      return { kind: 'membership_integrity' }
     default:
       return { kind: 'ready' }
   }
@@ -47,7 +50,7 @@ export function isCampaignReconnectRequired(state: CampaignRecoveryState): boole
 }
 
 export function isCampaignMembershipInvalid(state: CampaignRecoveryState): boolean {
-  return state.kind === 'membership_invalid'
+  return state.kind === 'membership_invalid' || state.kind === 'membership_integrity'
 }
 
 export function resolveRecoveryCharacterId(state: CampaignRecoveryState): string | undefined {
@@ -78,6 +81,8 @@ export function viewerStateFromRecoveryKind(
       return { kind: 'participation_missing', characterId: characterId! }
     case 'membership_invalid':
       return { kind: 'membership_invalid' }
+    case 'membership_integrity':
+      return { kind: 'membership_integrity', health: 'integrity.disjoint' }
     default:
       return { kind: 'ready' }
   }

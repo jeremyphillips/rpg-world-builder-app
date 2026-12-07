@@ -1,14 +1,22 @@
 import {
   finalizeNpcCharacterBuild,
-  finalizePcCharacterBuild,
   isCampaignBuildContext,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
-  type CreateCharacterInput,
   type CreateNpcRequestInput,
 } from '@rpg/contracts'
 
-export type CharacterBuilderSubmitInput = CreateCharacterInput | CreateNpcRequestInput
+export type CharacterBuilderDraftSubmitInput = {
+  draft: CharacterBuilderDraft
+}
+
+export type CharacterBuilderSubmitInput = CharacterBuilderDraftSubmitInput | CreateNpcRequestInput
+
+export function isCharacterBuilderDraftSubmitInput(
+  input: CharacterBuilderSubmitInput,
+): input is CharacterBuilderDraftSubmitInput {
+  return 'draft' in input
+}
 
 export type FinalizeBuilderCharacterKind =
   | 'standalone_pc'
@@ -26,7 +34,7 @@ export type FinalizeBuilderCharacterArgs = {
   submit: (input: CharacterBuilderSubmitInput) => Promise<{ id: string }>
 }
 
-/** Resolves the draft, calls the host submit adapter, and returns navigation metadata. */
+/** Resolves NPC drafts locally; PC drafts are server-finalized by the host submit adapter. */
 export async function finalizeBuilderCharacter({
   context,
   draft,
@@ -38,8 +46,7 @@ export async function finalizeBuilderCharacter({
     return { kind: 'campaign_npc', id }
   }
 
-  const input = finalizePcCharacterBuild(draft, context)
-  const { id } = await submit(input)
+  const { id } = await submit({ draft })
 
   if (isCampaignBuildContext(context) && context.acquisition.kind === 'campaign_pc_onboarding') {
     return { kind: 'campaign_pc_onboarding', id }

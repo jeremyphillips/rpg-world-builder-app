@@ -6,7 +6,7 @@ import {
   type CharacterMediaPatchInput,
   type CharacterRoutingContextResponse,
   type ContentDeletionResult,
-  type CreateCharacterInput,
+  type CreatePcCharacterBody,
   type PcCharacter,
   type PcCharacterListItem,
   type SystemRulesetId,
@@ -21,7 +21,7 @@ const DELETE_CHARACTER_ERROR = 'Could not delete character.'
 const LIST_CHARACTERS_ERROR = 'Could not load characters.'
 const GET_CHARACTER_ERROR = 'Could not load character.'
 
-export async function createCharacter(input: CreateCharacterInput): Promise<PcCharacter> {
+export async function createCharacter(input: CreatePcCharacterBody): Promise<PcCharacter> {
   const { character } = await postJson<{ character: PcCharacter }>(
     '/api/characters',
     input,
@@ -98,4 +98,4 @@ export async function deleteCharacter(characterId: string): Promise<ContentDelet
   )
 }
 
-export type { CreateCharacterInput, PcCharacter, SystemRulesetId }
+export type { CreatePcCharacterBody, PcCharacter, SystemRulesetId }

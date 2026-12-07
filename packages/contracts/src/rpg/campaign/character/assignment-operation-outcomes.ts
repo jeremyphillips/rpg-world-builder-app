@@ -127,6 +127,23 @@ export type CompleteCampaignCharacterAssignmentResult = z.infer<
   typeof completeCampaignCharacterAssignmentResultSchema
 >
 
+/** Character sheet route target after a terminal assignment outcome (including already_complete). */
+export function resolveCampaignCharacterAssignmentNavigationCharacterId(
+  result: CompleteCampaignCharacterAssignmentResult,
+): string | undefined {
+  switch (result.outcome) {
+    case 'applied':
+    case 'idempotent':
+      return result.characterId
+    case 'already_complete':
+      return result.currentCharacterId
+    case 'lost_race':
+      return result.currentCharacterId
+    default:
+      return undefined
+  }
+}
+
 export function campaignCharacterAssignmentOutcomeHttpStatus(
   outcome: CampaignCharacterAssignmentOutcomeKind,
 ): number {

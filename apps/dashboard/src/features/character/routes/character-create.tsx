@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { DEFAULT_SYSTEM_RULESET_ID, type CreateCharacterInput } from '@rpg/contracts'
+import { DEFAULT_SYSTEM_RULESET_ID } from '@rpg/contracts'
 
 import { ROUTES } from '@/app/routes'
 import { PageLoadState } from '@/components/layout/page/page-load-state'
@@ -10,7 +10,10 @@ import { CharacterBuilderPageShell, CharacterBuilderShell } from '@/features/cha
 
 import { useBuildContext } from '../hooks/use-build-context'
 import { useCreateCharacter } from '../hooks/use-create-character'
-import type { CharacterBuilderSubmitInput } from '../lib/builder/character-builder-finalize.lib'
+import {
+  isCharacterBuilderDraftSubmitInput,
+  type CharacterBuilderSubmitInput,
+} from '../lib/builder/character-builder-finalize.lib'
 
 export function CharacterCreate() {
   const navigate = useNavigate()
@@ -22,10 +25,13 @@ export function CharacterCreate() {
 
   const submit = useCallback(
     async (input: CharacterBuilderSubmitInput) => {
-      const character = await createCharacter(input as CreateCharacterInput)
+      if (!isCharacterBuilderDraftSubmitInput(input)) {
+        throw new Error('Standalone PC create expects a builder draft submit payload.')
+      }
+      const character = await createCharacter({ rulesetId, draft: input.draft })
       return { id: character.id }
     },
-    [createCharacter],
+    [createCharacter, rulesetId],
   )
 
   const onSubmitted = useCallback(

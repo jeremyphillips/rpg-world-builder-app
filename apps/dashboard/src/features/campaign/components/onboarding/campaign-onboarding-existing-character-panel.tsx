@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import type { CharacterCampaignBlockingIssue, CharacterCampaignWarning } from '@rpg/contracts'
-import { resolveCampaignCharacterAssignmentError } from '@rpg/contracts'
+import {
+  resolveCampaignCharacterAssignmentError,
+  resolveCampaignCharacterAssignmentNavigationCharacterId,
+} from '@rpg/contracts'
 import { Button, ComboboxField, Heading, Text } from '@rpg/ui'
 
 import { ROUTES } from '@/app/routes'
@@ -83,7 +86,12 @@ export function CampaignOnboardingExistingCharacterPanel({
         source: 'existing',
         characterId: selectedCharacterId,
       })
-      navigate(ROUTES.campaign.characters.detail(result.campaignId, result.characterId))
+      const characterId = resolveCampaignCharacterAssignmentNavigationCharacterId(result)
+      if (!characterId) {
+        setFormError(CAMPAIGN_ONBOARDING_EXISTING_CHARACTER_SUBMIT_ERROR)
+        return
+      }
+      navigate(ROUTES.campaign.characters.detail(result.campaignId, characterId))
     } catch (error) {
       const resolved = resolveCampaignCharacterAssignmentError(
         error,
