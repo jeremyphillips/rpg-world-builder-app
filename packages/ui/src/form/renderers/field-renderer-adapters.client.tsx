@@ -6,8 +6,7 @@ import type { ControllerRenderProps } from 'react-hook-form'
 import { ChipsField } from '../../components/ui/chips-field.client'
 import { FormField } from '../../components/ui/form-field'
 import { NumberField } from '../../components/ui/number-field'
-import { NumberStepper } from '../../components/ui/number-stepper.client'
-import { resolveNumberStepperSizeFromFieldSize } from '../../components/ui/number-stepper.variants'
+import { NumberStepperControlAdapter } from './control-adapters/number-stepper-control-adapter.client'
 import { RadioCardField } from '../../components/ui/radio-card-field'
 import { RadioGroupField } from '../../components/ui/radio-group-field'
 import { SegmentedControlField } from '../../components/ui/segmented-control-field.client'
@@ -50,21 +49,6 @@ const LazyEditableGridFieldRenderer = lazyFieldComponent<EditableGridFieldRender
   () => import('./fields/editable-grid-field-renderer.client'),
   'EditableGridFieldRenderer',
 )
-
-/**
- * Steppers with a `defaultValue` keep the numeric fallback. A stepper with no
- * default, such as Base AC, stays blank until the author steps or types a number.
- */
-function resolveNumberStepperBinding(
-  fieldValue: unknown,
-  config: { defaultValue?: number; min?: number },
-): { value: number; unbound: boolean } {
-  if (typeof fieldValue === 'number') return { value: fieldValue, unbound: false }
-  if (config.defaultValue !== undefined) {
-    return { value: config.defaultValue ?? config.min ?? 0, unbound: false }
-  }
-  return { value: 0, unbound: true }
-}
 
 function parseNumber(raw: string): number | undefined {
   if (raw.trim() === '') return undefined
@@ -180,19 +164,21 @@ export const fieldRenderers: {
         labelPosition={config.labelPosition}
         hintIcon={hintIcon}
       >
-        <NumberStepper
+        <NumberStepperControlAdapter
           id={args.id}
-          {...resolveNumberStepperBinding(field.value, config)}
-          onChange={field.onChange}
+          fieldValue={field.value}
+          controlSize={args.controlSize}
+          disabled={config.disabled}
+          invalid={validation.invalid}
+          describedBy={validation.describedBy}
+          stepperLabel={config.label}
           emptySeed={config.emptySeed}
           min={config.min}
           max={config.max}
           step={config.step}
           digits={config.digits}
-          size={resolveNumberStepperSizeFromFieldSize(args.controlSize)}
-          disabled={config.disabled}
-          stepperLabel={config.label}
-          aria-invalid={validation.invalid || undefined}
+          defaultValue={config.defaultValue}
+          onChange={field.onChange}
           onBlur={field.onBlur}
         />
       </FormField>
