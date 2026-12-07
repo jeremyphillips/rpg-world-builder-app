@@ -23,6 +23,8 @@ import type {
 } from './joined-pair-field.types'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
+import { OptionalFieldDisclosure } from './optional-field-disclosure.client'
+import type { FormFieldLeafPresenceParticipation } from '../../form/renderers/presence/form-field-leaf-presence.types'
 
 export type JoinedPairFieldFormStartSelectControl = JoinedPairControlAdapterStartSelect
 export type JoinedPairFieldFormStartNumberControl = JoinedPairControlAdapterStartNumber
@@ -52,6 +54,7 @@ export interface JoinedPairFieldFormProps {
   startOccupant: JoinedPairStartOccupantConfig
   endOccupant: JoinedPairEndOccupantConfig
   showLayoutMessage?: boolean
+  leafPresence?: FormFieldLeafPresenceParticipation
 }
 
 /** Standalone joined-pair field shell — label, occupants, and shared error slot. */
@@ -73,9 +76,69 @@ export function JoinedPairFieldForm({
   startOccupant,
   endOccupant,
   showLayoutMessage = true,
+  leafPresence,
 }: JoinedPairFieldFormProps) {
   const labelId = `${id}-label`
   const hasError = Boolean(error)
+
+  const adapter = (
+    <JoinedPairControlAdapter
+      labelId={labelId}
+      controlSize={size}
+      disabled={disabled}
+      required={required}
+      invalid={hasError}
+      start={start}
+      end={end}
+      startOccupant={startOccupant}
+      endOccupant={endOccupant}
+    />
+  )
+
+  if (leafPresence) {
+    const { presence, disclosure, disclosureActions, feedback } = leafPresence
+    const control = leafPresence.control ?? adapter
+    const open = presence.open
+    return (
+      <>
+        <Field.Root
+          id={id}
+          error={open ? (feedback.controlError ? undefined : error) : error}
+          invalid={leafPresence.feedback.controlInvalid || hasError}
+          describedBy={open ? (feedback.controlDescribedBy ?? undefined) : undefined}
+          hint={open ? feedback.controlHint : hint}
+          hintPosition={open && feedback.controlHint ? 'below-label' : hintPosition}
+          required={required}
+          width={resolveFieldAnatomyWidth(width, chrome)}
+          size={size}
+          labelVisibility={labelVisibility}
+          {...pickFieldChromeProps({ chrome })}
+          anatomy
+        >
+          <OptionalFieldDisclosure
+            participateInParentFieldLayout
+            controlId={id}
+            fieldLabel={label}
+            open={open}
+            onOpenChange={presence.handleOpenChange}
+            onRemove={presence.attemptRemove}
+            size={size}
+            labeled={disclosure.labeled}
+            summary={presence.summary ?? presence.collapsedSummary}
+            addDisabled={presence.addDisabled}
+            hint={
+              open ? (feedback.disclosureHint ?? feedback.controlHint) : feedback.disclosureHint
+            }
+            error={feedback.disclosureError}
+            {...disclosureActions}
+          >
+            {open ? control : null}
+          </OptionalFieldDisclosure>
+        </Field.Root>
+        {presence.confirmDialog}
+      </>
+    )
+  }
 
   return (
     <Field.Root
@@ -96,19 +159,7 @@ export function JoinedPairFieldForm({
         size={size}
         showMessageRegion={showLayoutMessage}
         label={<FormFieldLabel id={labelId} label={label} required={required} info={info} />}
-        control={
-          <JoinedPairControlAdapter
-            labelId={labelId}
-            controlSize={size}
-            disabled={disabled}
-            required={required}
-            invalid={hasError}
-            start={start}
-            end={end}
-            startOccupant={startOccupant}
-            endOccupant={endOccupant}
-          />
-        }
+        control={adapter}
       />
     </Field.Root>
   )

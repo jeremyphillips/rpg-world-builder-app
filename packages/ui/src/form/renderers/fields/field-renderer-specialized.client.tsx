@@ -15,7 +15,6 @@ import { InlineSentenceFieldRenderer } from './inline-sentence/inline-sentence-f
 import { InputSelectFieldRenderer } from './input-select-field-renderer.client'
 import { LevelRangeFieldRenderer } from './level-range-field-renderer.client'
 import { JoinedPairFieldRenderer } from './joined-pair/joined-pair-field-renderer.client'
-import { OptionalDisclosureJoinedPairFieldRenderer } from './joined-pair/optional-disclosure-joined-pair-field-renderer.client'
 import { OptionalDisclosureRollValueFieldRenderer } from './optional-disclosure/optional-disclosure-roll-value-field-renderer.client'
 import { RollValueFieldRenderer } from './roll-value-field-renderer.client'
 
@@ -94,16 +93,15 @@ export function renderSpecializedField({
     case 'inlineSentence':
       return <InlineSentenceFieldRenderer config={renderConfig} id={id} namePrefix={namePrefix} />
     case 'joinedPair':
-      if (renderConfig.optionalDisclosure) {
-        return (
-          <OptionalDisclosureJoinedPairFieldRenderer
-            config={renderConfig}
-            disclosure={renderConfig.optionalDisclosure}
-            resolved={resolved}
-          />
-        )
-      }
-      return <JoinedPairFieldRenderer config={renderConfig} id={id} namePrefix={namePrefix} />
+      return (
+        <JoinedPairFieldRenderer
+          config={renderConfig}
+          id={id}
+          namePrefix={namePrefix}
+          presentationSize={resolved.presentationSize}
+          controlSize={resolved.controlSize}
+        />
+      )
     case 'rollValue':
       if (renderConfig.optionalDisclosure) {
         return (

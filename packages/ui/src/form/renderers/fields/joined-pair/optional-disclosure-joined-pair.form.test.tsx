@@ -40,7 +40,7 @@ const schema = z.object({
   }),
 })
 
-describe('OptionalDisclosureJoinedPairFieldRenderer in anatomy row', () => {
+describe('joinedPair optionalDisclosure canonical path in anatomy row', () => {
   it('places the long hint in the message region when expanded', async () => {
     const user = userEvent.setup()
 

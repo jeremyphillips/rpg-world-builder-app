@@ -4,15 +4,11 @@ import * as React from 'react'
 import type { ControllerRenderProps } from 'react-hook-form'
 
 import { ChipsField } from '../../components/ui/chips-field.client'
-import { FormField } from '../../components/ui/form-field'
-import { NumberField } from '../../components/ui/number-field'
-import { NumberStepperControlAdapter } from './control-adapters/number-stepper-control-adapter.client'
 import { RadioCardField } from '../../components/ui/radio-card-field'
 import { RadioGroupField } from '../../components/ui/radio-group-field'
 import { SegmentedControlField } from '../../components/ui/segmented-control-field.client'
 import { SwitchField } from '../../components/ui/switch-field'
 import { TextareaField } from '../../components/ui/textarea-field'
-import { TextField } from '../../components/ui/text-field'
 import { MarkdownField } from '../../components/ui/markdown-field.client'
 import type { FieldHintPosition } from '../../components/ui/field.variants'
 import type { FieldSize } from '../../components/ui/field.client'
@@ -36,6 +32,9 @@ import { LazyFieldSuspense, lazyFieldComponent } from './lazy-field.client'
 import { buildFieldShellProps, type FieldShellOptions } from './field-shell-props.lib'
 import { useChoiceFieldCardinalityBinding } from './use-choice-field-cardinality.client'
 import type { StandardRegistryType } from './field-renderer-families.lib'
+import type { LeafOptionalDisclosureBinding } from './presence/leaf-optional-disclosure-binding.types'
+import { TextFieldRegistryRenderer } from './fields/text-field-registry-renderer.client'
+import { NumberStepperFieldRegistryRenderer } from './fields/number-stepper-field-registry-renderer.client'
 
 const LazyJsonField = lazyFieldComponent<JsonFieldProps>(
   () => import('../../components/ui/json-field.client'),
@@ -49,12 +48,6 @@ const LazyEditableGridFieldRenderer = lazyFieldComponent<EditableGridFieldRender
   () => import('./fields/editable-grid-field-renderer.client'),
   'EditableGridFieldRenderer',
 )
-
-function parseNumber(raw: string): number | undefined {
-  if (raw.trim() === '') return undefined
-  const parsed = Number(raw)
-  return Number.isNaN(parsed) ? undefined : parsed
-}
 
 type ChipsFieldRenderArgs = RenderArgs<'chips'>
 
@@ -104,6 +97,7 @@ export interface RenderArgs<K extends FieldType> {
   describedBy?: string
   remotePreview?: FileFieldRemotePreview
   namePrefix?: string
+  leafOptionalDisclosure?: LeafOptionalDisclosureBinding
 }
 
 function shellFor<K extends FieldType>(
@@ -133,72 +127,8 @@ const bothSizes: FieldShellOptions = { sizes: 'both', label: 'visible' }
 export const fieldRenderers: {
   [K in StandardRegistryType]: (args: RenderArgs<K>) => React.ReactElement
 } = {
-  text: ({ config, field, ...args }) => {
-    const {
-      hintIcon: _hintIcon,
-      labelVisibility: _labelVisibility,
-      remotePreview: _remote,
-      namePrefix: _prefix,
-      ...rest
-    } = args
-    const validation = { error: rest.error, invalid: rest.invalid, describedBy: rest.describedBy }
-    return (
-      <TextField
-        {...shellFor({ config, field, ...args }, validation, bothSizes)}
-        type={config.inputType}
-        placeholder={config.placeholder}
-        autoComplete={config.autoComplete}
-        trailingAction={config.trailingAction}
-        ref={field.ref}
-        value={field.value ?? ''}
-        onChange={field.onChange}
-        onBlur={field.onBlur}
-      />
-    )
-  },
-  number: ({ config, field, hintIcon, ...args }) => {
-    const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
-    return config.control === 'stepper' ? (
-      <FormField
-        {...shellFor({ config, field, hintIcon, ...args }, validation, bothSizes)}
-        labelPosition={config.labelPosition}
-        hintIcon={hintIcon}
-      >
-        <NumberStepperControlAdapter
-          id={args.id}
-          fieldValue={field.value}
-          controlSize={args.controlSize}
-          disabled={config.disabled}
-          invalid={validation.invalid}
-          describedBy={validation.describedBy}
-          stepperLabel={config.label}
-          emptySeed={config.emptySeed}
-          min={config.min}
-          max={config.max}
-          step={config.step}
-          digits={config.digits}
-          defaultValue={config.defaultValue}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-        />
-      </FormField>
-    ) : (
-      <NumberField
-        {...shellFor({ config, field, hintIcon, ...args }, validation, bothSizes)}
-        inputWidth={config.inputWidth}
-        placeholder={config.placeholder}
-        step={config.step}
-        stepperMin={config.min}
-        stepperMax={config.max}
-        digits={config.digits}
-        labelPosition={config.labelPosition}
-        ref={field.ref}
-        value={field.value ?? ''}
-        onChange={(event) => field.onChange(parseNumber(event.target.value))}
-        onBlur={field.onBlur}
-      />
-    )
-  },
+  text: (args) => <TextFieldRegistryRenderer {...args} />,
+  number: (args) => <NumberStepperFieldRegistryRenderer {...args} />,
   textarea: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
     return (

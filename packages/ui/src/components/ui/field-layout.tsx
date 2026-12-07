@@ -45,6 +45,8 @@ export interface FieldLayoutProps {
    * render outside this layout (e.g. optional-disclosure row message track).
    */
   showMessageRegion?: boolean
+  /** Custom message-track content (e.g. optional disclosure open guidance). */
+  layoutMessage?: ReactNode
 }
 
 /**
@@ -69,6 +71,7 @@ export function FieldLayout({
   controlBand = 'single-line',
   labelVisibility,
   showMessageRegion = true,
+  layoutMessage,
 }: FieldLayoutProps) {
   const {
     hintPosition,
@@ -112,14 +115,16 @@ export function FieldLayout({
     hasHint,
     hasRecommendation: Boolean(resolvedRecommendation),
   })
-  const showMessageRegionNode = resolveFieldMessageRegionVisible({
-    preserveEmptyRegions: preserveEmptyAnatomyRegions,
-    showMessageRegion,
-    hintPosition,
-    hasHint,
-    hasError,
-    hasDerivedMeta,
-  })
+  const showMessageRegionNode =
+    layoutMessage != null ||
+    resolveFieldMessageRegionVisible({
+      preserveEmptyRegions: preserveEmptyAnatomyRegions,
+      showMessageRegion,
+      hintPosition,
+      hasHint,
+      hasError,
+      hasDerivedMeta,
+    })
 
   const regions = (
     <>
@@ -137,10 +142,12 @@ export function FieldLayout({
       <FieldControlRegion>{bandedControl}</FieldControlRegion>
       {showMessageRegionNode ? (
         <FieldMessageRegion size={size}>
-          <FieldLayoutMessageRegionContent
-            hintPosition={hintPosition}
-            autoRowIntrinsicSizing={autoRowIntrinsicSizing}
-          />
+          {layoutMessage ?? (
+            <FieldLayoutMessageRegionContent
+              hintPosition={hintPosition}
+              autoRowIntrinsicSizing={autoRowIntrinsicSizing}
+            />
+          )}
         </FieldMessageRegion>
       ) : null}
     </>

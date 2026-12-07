@@ -43,9 +43,13 @@ describe('optional disclosure compatibility declaration', () => {
     }
   })
 
-  it('wires dev asserts and dispatch through the declaration module', () => {
+  it('wires dev asserts through the declaration module (assert-only, not dispatch)', () => {
     const assertSource = readFileSync(
       join(formRoot, 'config/optional-disclosure-config.lib.ts'),
+      'utf8',
+    )
+    const standardBinderSource = readFileSync(
+      join(formRoot, 'renderers/standard-field-renderer.client.tsx'),
       'utf8',
     )
     const dispatchSource = readFileSync(
@@ -53,7 +57,8 @@ describe('optional disclosure compatibility declaration', () => {
       'utf8',
     )
     expect(assertSource).toContain('optional-disclosure-compatibility.lib')
-    expect(dispatchSource).toContain('optional-disclosure-compatibility.lib')
+    expect(standardBinderSource).toContain('optional-disclosure-config.lib')
+    expect(dispatchSource).not.toContain('optional-disclosure-compatibility.lib')
     expect(assertSource).not.toContain('OPTIONAL_DISCLOSURE_IMPLEMENTED_KINDS')
   })
 

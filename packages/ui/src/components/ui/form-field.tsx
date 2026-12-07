@@ -29,6 +29,8 @@ import type { FieldLayoutRecommendation } from './field-recommendation.types'
 import { FieldRecommendationFieldContent } from './field-recommendation-field-content.client'
 import { resolveFieldLayoutRecommendation } from './field-recommendation.lib'
 import { showOwnedLabelSlot } from './owned-label-visibility.lib'
+import { OptionalFieldDisclosure } from './optional-field-disclosure.client'
+import type { FormFieldLeafPresenceParticipation } from '../../form/renderers/presence/form-field-leaf-presence.types'
 
 export interface FormFieldProps {
   id: string
@@ -55,6 +57,8 @@ export interface FormFieldProps {
   /** Default `single-line`. Use `content-sized` for multiline / compound shells. */
   controlBand?: FieldControlBand
   children: ReactElement
+  /** Optional leaf disclosure chrome — participates in this `FormField` + `FieldLayout` shell. */
+  leafPresence?: FormFieldLeafPresenceParticipation
 }
 
 const labelNode = (label: string, info?: ReactNode, required?: boolean) => {
@@ -179,6 +183,7 @@ export function FormField({
   chrome,
   controlBand = 'single-line',
   children,
+  leafPresence,
 }: FormFieldProps) {
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
   const resolvedRecommendation = resolveFieldLayoutRecommendation(hintPosition, recommendation)
@@ -189,6 +194,48 @@ export function FormField({
       hintInLabelSlot: hintInHeader,
       hasInfo: Boolean(info),
     }) || Boolean(resolvedRecommendation)
+
+  if (leafPresence) {
+    const { presence, disclosure, disclosureActions, feedback } = leafPresence
+    const control = leafPresence.control ?? children
+    const open = presence.open
+    return (
+      <Field.Root
+        id={id}
+        error={open ? (feedback.controlError ? undefined : error) : error}
+        invalid={invalid}
+        describedBy={open ? (feedback.controlDescribedBy ?? describedBy) : describedBy}
+        hint={open ? feedback.controlHint : hint}
+        hintPosition={open && feedback.controlHint ? 'below-label' : hintPosition}
+        hintIcon={hintIcon}
+        required={required}
+        size={size}
+        controlSize={controlSize}
+        width={rootWidth}
+        labelVisibility={labelVisibility}
+        anatomy
+      >
+        <OptionalFieldDisclosure
+          participateInParentFieldLayout
+          controlId={id}
+          fieldLabel={label}
+          open={open}
+          onOpenChange={presence.handleOpenChange}
+          onRemove={presence.attemptRemove}
+          size={size}
+          controlSize={controlSize}
+          labeled={disclosure.labeled}
+          summary={presence.summary ?? presence.collapsedSummary}
+          addDisabled={presence.addDisabled}
+          hint={open ? (feedback.disclosureHint ?? feedback.controlHint) : feedback.disclosureHint}
+          error={feedback.disclosureError}
+          {...disclosureActions}
+        >
+          {open ? control : null}
+        </OptionalFieldDisclosure>
+      </Field.Root>
+    )
+  }
 
   if (labelPosition === 'settings') {
     return (

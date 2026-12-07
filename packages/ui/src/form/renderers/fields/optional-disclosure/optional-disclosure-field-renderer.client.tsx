@@ -1,8 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import type { ControllerRenderProps } from 'react-hook-form'
-import { useController, useFormState } from 'react-hook-form'
+import { useEffect, useState } from 'react'
+import { useController } from 'react-hook-form'
 
 import { FieldReadOnlyValueField } from '../../../../components/ui/field-read-only-value.client'
 import { OptionalFieldDisclosure } from '../../../../components/ui/optional-field-disclosure.client'
@@ -10,7 +9,6 @@ import type { ResolvedFieldRender } from '../../field-resolved-render.types'
 import { buildFieldShellProps } from '../../field-shell-props.lib'
 import { SelectControlAdapter } from '../../control-adapters/select-control-adapter.client'
 import { resolveFieldCopyContext } from '../../../config/field-copy-context.lib'
-import { TextControlAdapter } from '../../control-adapters/text-control-adapter.client'
 import { OptionalDisclosureControlSurface } from '../../optional-disclosure/optional-disclosure-control-surface.client'
 import { resolveOptionalDisclosureOpenControlFeedback } from '../../optional-disclosure/optional-disclosure-open-control-feedback.lib'
 import {
@@ -18,13 +16,10 @@ import {
   useOptionalDisclosureManualOpen,
 } from '../../optional-disclosure/optional-disclosure-leaf-presence.client'
 import { TextSuggestionsField } from '../../../../components/ui/text-suggestions-field.client'
-import type { FieldHintPosition } from '../../../../components/ui/field.variants'
-import type { FieldSize } from '../../../../components/ui/field.client'
 import { useDependsOnValues } from '../../../config/form-depends-on.client'
 import { useFieldErrorPresentation } from '../../../context/array-item-presentation.context'
 import type {
   OptionalDisclosureConfig,
-  TextFieldConfig,
   SelectFieldConfig,
   TextSuggestionsFieldConfig,
 } from '../../../field-config'
@@ -37,111 +32,6 @@ import { optionalDisclosureLeafFieldConfig } from '../../../config/optional-disc
 import { useConfirmBeforeClear } from '../../../config/use-confirm-before-clear.client'
 import { normalizedSelectFieldValue } from '../select/select-field-renderer.lib'
 import { useSelectFieldRendererState } from '../select/use-select-field-renderer-state.client'
-
-type OptionalDisclosureTextRendererProps = {
-  config: TextFieldConfig
-  disclosure: OptionalDisclosureConfig
-  field: ControllerRenderProps
-  id: string
-  error?: string
-  invalid?: boolean
-  describedBy?: string
-  hint?: string
-  hintPosition?: FieldHintPosition
-  presentationSize: FieldSize
-  controlSize: FieldSize
-}
-
-/** Collapses an empty single-line field. Opening an empty value does not write form state. */
-export function OptionalDisclosureTextFieldRenderer({
-  config,
-  disclosure,
-  field,
-  id,
-  error,
-  invalid,
-  describedBy,
-  hint,
-  hintPosition,
-  presentationSize,
-  controlSize,
-}: OptionalDisclosureTextRendererProps) {
-  const { ref: registerRef, value, onChange, onBlur, name } = field
-  const hasValue = Boolean(String(value ?? '').trim())
-  const { open, setManualOpen } = useOptionalDisclosureManualOpen({ disclosure, hasValue })
-  const { defaultValues } = useFormState({ name })
-  const defaultsRef = useRef<unknown>(undefined)
-
-  useEffect(() => {
-    if (defaultsRef.current === undefined && defaultValues !== undefined) {
-      defaultsRef.current = defaultValues
-      return
-    }
-    if (defaultsRef.current === defaultValues) return
-    defaultsRef.current = defaultValues
-    setManualOpen(false)
-  }, [defaultValues, setManualOpen])
-
-  const feedback = resolveOptionalDisclosureOpenControlFeedback({
-    open,
-    controlId: id,
-    error,
-    invalid,
-    hint,
-    hintPosition,
-    describedBy,
-  })
-  const leafConfig = optionalDisclosureLeafFieldConfig(config)
-  const { attemptClear, confirmDialog } = useOptionalDisclosureLeafClear({
-    disclosure,
-    clearingFields: [config],
-    onClearValue: () => onChange(''),
-    onAfterClear: () => setManualOpen(false),
-  })
-
-  return (
-    <>
-      <OptionalFieldDisclosure
-        controlId={id}
-        fieldLabel={config.label}
-        {...optionalDisclosureShellProps(
-          optionalDisclosureLeafActions({ label: config.label, optionalDisclosure: disclosure }),
-        )}
-        open={open}
-        onOpenChange={setManualOpen}
-        onRemove={attemptClear}
-        size={presentationSize}
-        controlSize={controlSize}
-        labeled={disclosure.labeled}
-        hint={open ? (feedback.disclosureHint ?? feedback.controlHint) : feedback.disclosureHint}
-        error={feedback.disclosureError}
-      >
-        <OptionalDisclosureControlSurface
-          width={leafConfig.width}
-          chrome={leafConfig.chrome}
-          presentationSize={presentationSize}
-        >
-          <TextControlAdapter
-            id={id}
-            label={config.label}
-            aria-label={config.label}
-            presentationSize={presentationSize}
-            controlSize={controlSize}
-            placeholder={config.placeholder}
-            disabled={config.disabled}
-            invalid={feedback.controlInvalid}
-            describedBy={feedback.controlDescribedBy}
-            ref={registerRef}
-            value={typeof value === 'string' ? value : ''}
-            onChange={onChange}
-            onBlur={onBlur}
-          />
-        </OptionalDisclosureControlSurface>
-      </OptionalFieldDisclosure>
-      {confirmDialog}
-    </>
-  )
-}
 
 export type OptionalDisclosureSelectFieldRendererProps = {
   config: SelectFieldConfig

@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
 import {
   FieldRowParticipationProvider,
@@ -10,7 +10,7 @@ import type { ComponentProps } from 'react'
 
 import { Button } from './button.client'
 import { ActionIcon } from './action-icon.client'
-import { FieldErrorText, FieldHintText, type FieldSize } from './field.client'
+import { Field, FieldErrorText, FieldHintText, type FieldSize } from './field.client'
 import { fieldRowParticipationClasses } from './field-root.lib'
 import { FieldControlRegion, FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
 import { FieldLabelContent } from './field-label-content'
@@ -32,6 +32,7 @@ import {
   optionalDisclosureErrorId,
   optionalDisclosureHintId,
 } from './optional-disclosure-open-feedback.lib'
+import { FieldLayout } from './field-layout'
 
 export type OptionalFieldDisclosureProps = {
   controlId: string
@@ -77,6 +78,11 @@ export type OptionalFieldDisclosureProps = {
   message?: ReactNode
   /** Inherited source context shown only while open. */
   sourcePreview?: OptionalDisclosureSourcePreviewContent
+  /**
+   * When true, renders {@link FieldLayout} regions (for {@link FormField} / joined-pair shells)
+   * instead of a standalone disclosure stack.
+   */
+  participateInParentFieldLayout?: boolean
 }
 
 type OptionalDisclosureActionProps = Omit<ComponentProps<typeof Button>, 'variant' | 'size'> & {
@@ -560,6 +566,133 @@ function OpenOptionalFieldDisclosure({
   )
 }
 
+function OptionalDisclosureParentFieldLayout({
+  presentationSize,
+  actionSize,
+  labeled,
+  fieldLabel,
+  addButton,
+  summaryNode,
+  summary,
+  addDisabled,
+  open,
+  controlId,
+  removeLabel,
+  removeAccessibleName,
+  removeAction,
+  hint,
+  error,
+  message,
+  sourcePreview,
+  onRemove,
+  children,
+}: {
+  presentationSize: FieldSize
+  actionSize: FieldSize
+  labeled: boolean
+  fieldLabel: string
+  addButton: ReactNode
+  summaryNode: ReactNode
+  summary?: string
+  addDisabled: boolean
+  open: boolean
+  controlId: string
+  removeLabel: string
+  removeAccessibleName: string
+  removeAction: 'clear'
+  hint?: string
+  error?: string
+  message?: ReactNode
+  sourcePreview?: OptionalDisclosureSourcePreviewContent
+  onRemove: () => void
+  children: ReactNode
+}) {
+  if (!open) {
+    const collapsedAdd = collapsedAddControl(addButton, summaryNode, summary, addDisabled)
+    const showAdd = showCollapsedAdd(addDisabled, summary)
+    return (
+      <FieldLayout
+        wrapControl={false}
+        showMessageRegion={labeled}
+        layoutMessage={labeled ? summaryNode : undefined}
+        size={presentationSize}
+        controlSize={actionSize}
+        label={
+          labeled ? (
+            <CollapsedLabeledAddHeader
+              size={presentationSize}
+              fieldLabel={fieldLabel}
+              addButton={addButton}
+              showAdd={showAdd}
+            />
+          ) : null
+        }
+        control={labeled ? null : collapsedAdd}
+      />
+    )
+  }
+
+  const removeButton = (
+    <OptionalDisclosureAction
+      action={removeAction}
+      placement="inlineWithLabel"
+      fieldSize={actionSize}
+      aria-label={removeAccessibleName}
+      aria-describedby={hint && !error ? optionalDisclosureHintId(controlId) : undefined}
+      onClick={onRemove}
+    >
+      {removeLabel}
+    </OptionalDisclosureAction>
+  )
+  const fieldLabelNode = (
+    <span
+      aria-hidden
+      {...fieldPresentationSizeProps(presentationSize)}
+      className={disclosureLabelClass()}
+    >
+      <FieldLabelContent label={fieldLabel} />
+    </span>
+  )
+  const header = <DisclosureHeaderRow label={fieldLabelNode} action={removeButton} />
+  const sourcePreviewNode = (
+    <OptionalDisclosureSourcePreview
+      id={sourcePreview ? `${controlId}-source-preview` : undefined}
+      preview={sourcePreview}
+      size={presentationSize}
+    />
+  )
+  const control = (
+    <div className={fieldAnatomyStackVariants({ size: presentationSize })}>
+      {sourcePreviewNode}
+      <FieldRowParticipationProvider participates={false}>
+        <Field.Control>{children as ReactElement}</Field.Control>
+      </FieldRowParticipationProvider>
+    </div>
+  )
+  const guidanceNode = optionalDisclosureGuidanceNodes(controlId, presentationSize, hint, error)
+  const messageTrack = composeOptionalDisclosureOpenMessageTrack({
+    labeled,
+    summary,
+    summaryNode,
+    guidanceNode,
+    message,
+  })
+
+  return (
+    <FieldLayout
+      wrapControl={false}
+      showMessageRegion={messageTrack != null}
+      layoutMessage={
+        messageTrack != null ? <div className="min-w-0 max-w-full">{messageTrack}</div> : undefined
+      }
+      size={presentationSize}
+      controlSize={actionSize}
+      label={header}
+      control={control}
+    />
+  )
+}
+
 export function OptionalFieldDisclosure({
   controlId,
   fieldLabel,
@@ -582,6 +715,7 @@ export function OptionalFieldDisclosure({
   error,
   message,
   sourcePreview,
+  participateInParentFieldLayout = false,
 }: OptionalFieldDisclosureProps) {
   const presentationSize = size
   const actionSize = controlSize ?? size
@@ -601,6 +735,33 @@ export function OptionalFieldDisclosure({
       onOpenChange={onOpenChange}
     />
   )
+
+  if (participateInParentFieldLayout) {
+    return (
+      <OptionalDisclosureParentFieldLayout
+        presentationSize={presentationSize}
+        actionSize={actionSize}
+        labeled={labeled}
+        fieldLabel={fieldLabel}
+        addButton={addButton}
+        summaryNode={summaryNode}
+        summary={summary}
+        addDisabled={addDisabled}
+        open={open}
+        controlId={controlId}
+        removeLabel={removeLabel}
+        removeAccessibleName={removeAccessibleName}
+        removeAction={removeAction}
+        hint={hint}
+        error={error}
+        message={message}
+        sourcePreview={sourcePreview}
+        onRemove={onRemove}
+      >
+        {children}
+      </OptionalDisclosureParentFieldLayout>
+    )
+  }
 
   if (!open) {
     return (

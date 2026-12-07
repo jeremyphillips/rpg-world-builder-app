@@ -19,7 +19,7 @@ fill the same region contracts as standard fields. Do not wrap a second `FormFie
 
 **Runtime order:** composition → binder → presence (requests writes) → control adapter.
 
-Encoded in code: [`optional-disclosure-ownership.lib.ts`](../../src/form/config/optional-disclosure-ownership.lib.ts).
+Pilot enforcement (assert-only): [`optional-disclosure-pilot-architecture.guard.test.ts`](../../src/form/renderers/presence/optional-disclosure-pilot-architecture.guard.test.ts).
 
 ## Binding × presence lifecycle
 
@@ -49,9 +49,11 @@ for types, dev asserts, and dispatch allowlisting:
 - **Proof:** new compatible control = extend the family adapter + add the kind/variant to
   the declaration; presence implementation files stay unchanged.
 
-Phase 6 direction: combination renderers (`OptionalDisclosure*FieldRenderer` modules)
-shrink as families migrate onto shared presence + adapters (see plan §14.6). Slice 6A does
-not migrate consumers.
+Pilot kinds (`text`, `number`+`stepper`, `joinedPair`) **must not** use combination renderers —
+they run through shared presence-on-`FormField` / `JoinedPairFieldForm` participation and
+family-binder `FieldPresenceWritePort` (guarded in
+`optional-disclosure-pilot-architecture.guard.test.ts`). Other compatible kinds remain on
+combination renderers until their migration slices complete (plan §14.6).
 
 ## Absence vocabulary (do not collapse)
 

@@ -181,8 +181,9 @@ the same resolver with the group heading.
 **Ownership (Phase 6):** Field composition owns regions; family binders own RHF and validation;
 presence owns collapsed/open chrome and requests seed/clear through binder APIs; control
 adapters never read `optionalDisclosure`. Full map and binding×lifecycle table:
-[optional-disclosure-ownership.md](./optional-disclosure-ownership.md). Combination renderers
-are transitional until families migrate onto shared presence + adapters (plan §14.6).
+[optional-disclosure-ownership.md](./optional-disclosure-ownership.md). Pilot kinds (`text`,
+`number`+`stepper`, `joinedPair`) use production `fieldRenderers` + `FieldPresenceWritePort`
+binders — not combination renderers. Remaining families still transition per plan §14.6.
 
 **Compatible leaf kinds:** one declaration in
 [`optional-disclosure-compatibility.lib.ts`](../../src/form/field-config/optional-disclosure-compatibility.lib.ts)
@@ -228,10 +229,11 @@ that module only; it is not a lifecycle registry (no seed/clear tokens). `chips`
 Collapsed vs open **group** shells (`OptionalFieldDisclosure` vs `FieldGroup`) are an intentional
 structural split — [forms.md](./forms.md#optional-disclosure-structure).
 
-Dispatch still routes disclosed fields through family-specific combination renderers until
-Phase 6 migration slices replace them; compatibility typing and asserts are unified ahead of
-that work. `chips` is intentionally excluded from the compatibility declaration — multivalue
-size overrides stay always visible.
+Pilot kinds (`text`, `number`+`stepper`, `joinedPair`) route through production
+`fieldRenderers` / `JoinedPairFieldRenderer` with `FieldPresenceWritePort` on the family binder
+— not combination renderers. Remaining compatible kinds still use
+`OptionalDisclosure*FieldRenderer` until their migration slices land. `chips` is intentionally
+excluded from the compatibility declaration — multivalue size overrides stay always visible.
 
 **Lifecycle split:** `rollValue` opens while its object is present. Scalar fields (`text`,
 `select`, …) use `manualOpen` until a meaningful value is stored. Losing `manualOpen` on
@@ -300,8 +302,8 @@ Never sacrifice a clear accessible name to make an action visually shorter.
 - Primitive: `OptionalFieldDisclosure` in `@rpg/ui` for bespoke composition outside
   schema renderers. Pass `message` when open in an anatomy-grid row so hints/errors
   render in the row message track (not nested under the control region). Joined-pair
-  optional fields hoist automatically via `OptionalDisclosureJoinedPairFieldRenderer`.
-  `<Form>`.
+  optional fields use `JoinedPairFieldForm` with family `FieldPresenceWritePort` on
+  `JoinedPairFieldRenderer` (same shell as standard joined pairs). `<Form>`.
 
 ## Rich text (`richtext`)
 
