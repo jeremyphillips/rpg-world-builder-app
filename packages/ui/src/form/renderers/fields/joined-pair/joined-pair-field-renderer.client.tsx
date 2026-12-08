@@ -38,7 +38,6 @@ export function JoinedPairFieldRenderer({
 }: JoinedPairFieldRendererProps) {
   const projected = projectJoinedPairControl(config)
   const {
-    controlSize: resolvedControlSize,
     startOccupant,
     endOccupant,
     controls,
@@ -83,14 +82,14 @@ export function JoinedPairFieldRenderer({
             id,
             hint: hintPresentation.text,
             hintPosition: hintPresentation.position,
-            presentationSize: presentationSize ?? resolvedControlSize,
-            controlSize: controlSize ?? resolvedControlSize,
+            presentationSize: presentationSize ?? 'md',
+            controlSize: controlSize ?? 'md',
           },
           { error: validation.error },
           { sizes: 'none', label: 'visible' },
         )}
         labelVisibility={labelVisibility}
-        size={resolvedControlSize}
+        controlSize={controlSize}
         showLayoutMessage={showLayoutMessage}
         start={controls.start}
         end={controls.end}

@@ -7,12 +7,11 @@ import type { FieldGroupSummaryDisclosure } from './field-group-disclosure.types
 import { validateSummaryDisclosureRequirements } from './field-group-collapse.lib'
 import { SummaryDisclosureFieldGroupShell } from './field-group-summary-disclosure-shell.client'
 import type { FieldRhythm } from './field.variants'
-import { resolveFormDensity } from '../../form/form-density'
 
 export type FieldGroupSummaryRouteProps = {
   id?: string
   legend?: string
-  size?: FieldSize
+  presentationSize: FieldSize
   rhythm: FieldRhythm
   className?: string
   uiStateKey?: string
@@ -29,7 +28,7 @@ export type FieldGroupSummaryRouteProps = {
 export function FieldGroupSummaryRoute({
   id,
   legend,
-  size,
+  presentationSize,
   rhythm,
   className,
   uiStateKey,
@@ -43,13 +42,12 @@ export function FieldGroupSummaryRoute({
 }: FieldGroupSummaryRouteProps) {
   const { legend: resolvedLegend, formControl: resolvedFormControl } =
     validateSummaryDisclosureRequirements(legend, formControl)
-  const resolvedSize = size ?? resolveFormDensity('compact').size
 
   return (
     <SummaryDisclosureFieldGroupShell
       id={id}
       legend={resolvedLegend}
-      size={resolvedSize}
+      size={presentationSize}
       rhythm={rhythm}
       className={className}
       uiStateKey={uiStateKey}

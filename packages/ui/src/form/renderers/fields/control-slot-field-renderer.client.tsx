@@ -14,10 +14,9 @@ import { useFieldRowParticipation } from '../../../components/ui/field-row-anato
 import { fieldWidthVariants } from '../../../components/ui/field-control.variants'
 import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.client'
 import { useFieldErrorPresentation } from '../../context/array-item-presentation.context'
-import { useFormSectionContext } from '../../context/form-section.context'
+import { useFieldPresentationSize, useFormSectionContext } from '../../context/form-section.context'
 import type { ControlSlotConfig, SlotRenderContext } from '../../field-config'
 import { normalizeFieldHint } from '../../field-config'
-import { resolveFormDensity } from '../../form-density'
 import { resolveFieldLabelVisibility } from '../../form-heading.lib'
 import { FormFieldLabel } from '../../presentation/form-field-label.client'
 import { resolveSlotHeading } from '../../resolve-container-heading.lib'
@@ -60,7 +59,7 @@ export function ControlSlotFieldRenderer({
   const sectionContext = useFormSectionContext()
   const inAnatomyRow = useFieldRowParticipation()
   const { density, defaultControlSize } = sectionContext
-  const { size: presentationSize } = resolveFormDensity(density)
+  const presentationSize = useFieldPresentationSize()
   const controlSize = resolveFieldControlSize({ density, defaultControlSize })
   const { chrome: resolvedChrome } = resolveFieldChromeProps(config, sectionContext)
   const { id } = buildSlotRendererIds(config, idPrefix, namePrefix)

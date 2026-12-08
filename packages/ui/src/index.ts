@@ -419,6 +419,11 @@ export {
   type FieldWidthVariantProps,
   type FieldWidth,
 } from './components/ui/field-control.variants'
+export { DEFAULT_FIELD_SIZE } from './components/ui/field-sizing.variants'
+export {
+  usePrimitiveControlSize,
+  resolvePrimitiveControlSize,
+} from './components/ui/field-primitive-control-size.client'
 export {
   fieldControlSizeClasses,
   fieldDigitSizeClasses,

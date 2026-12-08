@@ -66,6 +66,7 @@ export interface InputSelectFieldProps {
   /** When true, only the unit segment is disabled (value input stays editable). */
   unitDisabled?: boolean
   size?: FieldSize
+  controlSize?: FieldSize
   width?: FieldWidth
   chrome?: FieldChrome
   labelVisibility?: FieldLabelVisibility
@@ -309,6 +310,7 @@ export function InputSelectField({
   disabled = false,
   unitDisabled = false,
   size = 'md',
+  controlSize,
   width = 'full',
   chrome,
   labelVisibility = 'visible',
@@ -330,6 +332,7 @@ export function InputSelectField({
   const layout = inputType === 'number' && valueDigits != null ? 'intrinsic' : 'stretch'
   const isLabelUnit = unitMode === 'label'
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
+  const controlScale = controlSize ?? size
 
   return (
     <Field.Root
@@ -339,6 +342,7 @@ export function InputSelectField({
       hintPosition={hintPosition}
       required={required}
       size={size}
+      controlSize={controlScale}
       width={rootWidth}
       labelVisibility={labelVisibility}
       anatomy
@@ -368,7 +372,7 @@ export function InputSelectField({
                 id={valueId}
                 ariaLabel={`${label} value`}
                 value={typeof value === 'number' ? value : undefined}
-                size={size}
+                size={controlScale}
                 disabled={disabled}
                 placeholder={placeholder}
                 min={min}
@@ -386,7 +390,7 @@ export function InputSelectField({
                 id={valueId}
                 ariaLabel={`${label} value`}
                 value={value != null ? String(value) : undefined}
-                size={size}
+                size={controlScale}
                 disabled={disabled}
                 placeholder={placeholder}
                 required={required}
@@ -399,7 +403,11 @@ export function InputSelectField({
             <JoinedPair.Divider />
 
             {isLabelUnit ? (
-              <JoinedPair.LabelOccupant text={fixedUnit!} ariaLabel={`${label} unit`} size={size} />
+              <JoinedPair.LabelOccupant
+                text={fixedUnit!}
+                ariaLabel={`${label} unit`}
+                size={controlScale}
+              />
             ) : (
               <>
                 <label htmlFor={unitId} className="sr-only">
@@ -413,7 +421,7 @@ export function InputSelectField({
                   searchable={searchable}
                   unitPlaceholder={unitPlaceholder}
                   disabled={disabled || unitDisabled}
-                  size={size}
+                  size={controlScale}
                   hasError={hasError}
                   onUnitChange={onUnitChange ?? (() => {})}
                   onBlur={onBlur}

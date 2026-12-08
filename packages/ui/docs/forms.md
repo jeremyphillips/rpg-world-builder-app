@@ -175,8 +175,8 @@ margins on field wrappers to substitute for these tokens. Detail:
 | `--form-heading-gap` | Density (12px compact / 16px comfortable)              | Structural group body wrapper                  | Visible heading cluster bottom → first field in a section or subsection group         |
 
 `FormRhythmStack` reads density from `FormSectionProvider`; its optional `className` is
-**layout chrome only** (`min-w-0`, grid tracks) — not peer gap overrides. `<TabbedForm>`
-defaults to `density="compact"` so its shell stack uses the same token as other compact forms.
+**layout chrome only** (`min-w-0`, grid tracks) — not peer gap overrides. `<Form>` and
+`<TabbedForm>` both default to `DEFAULT_FORM_DENSITY` (`comfortable`) when `density` is omitted.
 
 ### Headings
 
@@ -239,8 +239,8 @@ Structural group chrome uses `ui-field-legend` and `ui-field-description` via
 Size tables → [typography.md#field-copy-presentation-size-md--lg](./typography.md#field-copy-presentation-size-md--lg).
 General page copy outside the field message track still uses `Text` supporting/caption.
 
-A primitive rendered inside a schema **slot** does not inherit section presentation `size` unless
-that slot passes `size` into the primitive.
+Schema-owned controls inside a **slot** read the nearest `Field.Root` `controlSize` and
+presentation size from the slot provider — do not pass a competing primitive `size` prop.
 
 Adapters resolve effective hint presentation once. `Field.Root` stores that `hintPosition`. `FieldLayout`, `Field.Hint`, and `aria-describedby` read it. Do not pass a second position into `FieldLayout`.
 
@@ -291,42 +291,81 @@ wrappers for field-owned groups.
 
 ## Form density
 
+Three jobs stay separate — do not mix boundary resolution, pure mapping, and consumption:
+
+| Job                     | Role                                                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Boundary resolution** | Shells, `kind: 'group'`, and `kind: 'array'` write `FormSectionContext` (and may call the pure maps while writing).                                          |
+| **Pure mapping**        | `resolveFormDensity` and `resolveFieldControlSize` — production code calls them only from a boundary or from the write path on `Field.Root`.                 |
+| **Consumption**         | `useFormSectionRhythm()`, `useFieldPresentationSize()`, and the nearest `Field.Root` `controlSize` — consumers do not re-derive effective size from density. |
+
+`headingScale` (`section` \| `subsection` \| `field`) is typography only. It is **not** an input
+to density, rhythm, presentation size, or control size.
+
 `<Form>`, `<TabbedForm>`, and `FormFieldStack` accept `density?: 'comfortable' | 'compact'`
-(default `comfortable`). `FormDensity` maps to vertical sibling gap and control scale together
-via `resolveFormDensity` — do not set rhythm and size independently on shells.
+(default `comfortable`). Standalone `FieldGroup` may pass `{ density: FormDensity }` so rhythm
+and presentation size resolve together — separate `size` / `rhythm` props are not allowed.
 
-| Boundary                                                                    | May declare `density`? | Default when omitted |
-| --------------------------------------------------------------------------- | ---------------------- | -------------------- |
-| Form shells (`Form`, `TabbedForm`, `FormFieldStack`, `FormSectionProvider`) | yes                    | `comfortable`        |
-| `kind: 'group'`                                                             | yes                    | inherit parent       |
-| `kind: 'array'`                                                             | yes                    | `compact`            |
-| `kind: 'dependent'`, `kind: 'slot'`, `kind: 'row'`, `kind: 'columns'`       | no                     | inherit parent       |
+| Boundary                                                                    | May declare `density`? | Default when omitted                                       |
+| --------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------- |
+| Form shells (`Form`, `TabbedForm`, `FormFieldStack`, `FormSectionProvider`) | yes                    | `comfortable`                                              |
+| `kind: 'group'`                                                             | yes                    | inherit parent                                             |
+| `kind: 'array'`                                                             | yes                    | legend follows parent; item body defaults to **`compact`** |
+| `kind: 'dependent'`, `kind: 'slot'`, `kind: 'row'`, `kind: 'columns'`       | no                     | inherit parent                                             |
 
-| `density`     | Sibling gap | Label → control   | Control scale (`sm` / `md`) |
-| ------------- | ----------- | ----------------- | --------------------------- |
-| `comfortable` | `gap-6`     | `gap-y-1.5` (6px) | `md`                        |
-| `compact`     | `gap-3`     | `gap-y-1` (4px)   | `sm`                        |
+**Provider map** — read the provider the boundary wrote for that region; do not reach above or
+outside it:
+
+- **Shell** — `Form`, `TabbedForm`, and `FormSectionProvider` unless `density` is set.
+- **Group** — one child context wraps the whole `FieldGroup` (legend + body). Nested groups write
+  their own provider.
+- **Optional disclosure** — same group child context for collapsed add control and open legend.
+- **Array** — outer provider carries presentation density for legend and add control; inner body
+  provider carries compact item fields when `density` is omitted. Explicit array `density` aligns
+  legend and items.
+- **Slots** — `SlotFormItemSection` writes inherited slot context around the whole slot; nested
+  schema fields write their own roots or group providers inside.
+
+| `density`     | Sibling gap (`--form-stack-gap`) | Label → control   | Control scale (`sm` / `md`) |
+| ------------- | -------------------------------- | ----------------- | --------------------------- |
+| `comfortable` | `gap-6` (24px)                   | `gap-y-1.5` (6px) | `md`                        |
+| `compact`     | `gap-4` (16px)                   | `gap-y-1` (4px)   | `sm`                        |
+
+`FormRhythmStack` and `fieldStackRhythmVariants` take a required `rhythm` — no default variant.
+Context-owned stacks use `useFormSectionRhythm()` instead of passing rhythm manually.
+
+**Schema-owned control size (root wins):** registered renderers and `composition: 'control'` slots
+write `controlSize` on `Field.Root` once (`resolveFieldControlSize` at the boundary). Controls
+under that root consume the nearest root value. An explicit primitive `size` prop is **ignored**
+inside a root — it does not outrank `controlSizeOverride`. Primitives outside any `Field.Root`
+default to `DEFAULT_FIELD_SIZE` (`md`) or an explicit `size` prop. They do not call
+`useFieldControlSize()` or `resolveFormDensity`.
 
 **Leaf escape hatch:** `controlSizeOverride` on a field config changes control height only —
 not sibling rhythm. Rare; prefer section `density`. Production usage is intentionally
 count-guarded (campaign name `lg` today).
 
-**Control size resolution:** renderers must resolve scale only through `useFieldControlSize`
-(client) or `resolveFieldControlSize` (pure). Do not combine `controlSizeOverride` with
-`resolveFormDensity` directly in render paths.
+**Renderer write path:** `resolveFieldRenderConfig` / control-slot renderers call
+`resolveFieldControlSize` once when opening `Field.Root`. Do not combine `controlSizeOverride`
+with `resolveFormDensity` in leaf render paths.
 
-Slot `render()` components and hand-built editors should call `useFormSectionContext()` for
-`density`, then `resolveFormDensity(density)` when threading `rhythm` / `size` into primitives
-(e.g. `RequirementEditor` → `FieldGroup`).
+**Hand-built slot chrome:** optional-disclosure add/clear buttons and similar non-field controls
+may use `useFieldControlSize()` for button geometry. Interactive widgets that register as schema
+fields apply `useFieldControlProps().controlSize` (or the same root read) — not a freestanding
+`size` prop on the primitive.
+
+**Standalone editors:** hand-built surfaces outside the schema graph may wrap regions in
+`FormSectionProvider` or pass `density` on standalone `FieldGroup` instead of re-deriving rhythm
+and size per primitive.
 
 **Array density split:** when an array omits `density`, the section legend and add control follow
-parent presentation density; item field labels, anatomy, spacing, and title metadata use compact
-context (`bodyLayoutDensity`). Item controls use `defaultControlSize: 'sm'` until the array sets
-`density` explicitly (which aligns header, body, and context). See
+parent presentation density; item fields and item stack rhythm use compact body context. Item
+controls use `defaultControlSize: 'sm'` until the array sets `density` explicitly (which aligns
+header, body, and context). See
 [sizing-and-spacing.md](./forms/sizing-and-spacing.md#array-section-density-header-vs-body).
 
 **Presentation vs control:** `Field.Root` / `FormField` `size` is presentation (labels, hints).
-Optional `controlSize` (or section `defaultControlSize` + `controlSizeOverride`) sets control geometry.
+`controlSize` on the root sets control geometry for schema-owned descendants.
 
 Dense chip fields stack full-width — don't cram many options into a `FieldRow`.
 
@@ -466,8 +505,9 @@ On optional disclosure leaf fields (`renderRegisteredField` → `FormField`) and
 - **`size`** — presentation scale for label, `hint`, `error`, supporting/summary copy, and
   message-region rhythm. In dashboard slots, resolve with
   [`useFieldPresentationSize`](../src/form/context/form-section.context.tsx) from section density.
-- **`controlSize`** — add/edit/clear action geometry only; defaults to `size` when omitted. Resolve
-  with `useFieldControlSize()` when `controlSizeOverride` on a field config diverges from density.
+- **`controlSize`** — add/edit/clear action geometry only; defaults to presentation `size` when
+  omitted on the shell. Resolve with `useFieldControlSize()` for those chrome buttons only — not
+  for schema `Input` / `Select` children, which read the root `controlSize` written by the renderer.
 
 Passing only `size={controlSize}` mis-scales labels and hints when control height is overridden.
 

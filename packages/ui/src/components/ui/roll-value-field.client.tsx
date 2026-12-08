@@ -56,6 +56,7 @@ export interface RollValueFieldProps {
   required?: boolean
   disabled?: boolean
   size?: FieldSize
+  controlSize?: FieldSize
   width?: FieldWidth
   chrome?: FieldChrome
   labelVisibility?: FieldLabelVisibility
@@ -104,6 +105,7 @@ export function RollValueField({
   required = false,
   disabled = false,
   size = 'md',
+  controlSize,
   width = 'full',
   chrome,
   labelVisibility = 'visible',
@@ -160,6 +162,7 @@ export function RollValueField({
     onPartsChange(defaultRollValueDice(fieldDefaults))
   }, [fieldDefaults, onPartsChange])
 
+  const controlScale = controlSize ?? size
   const showControls = !presence.active || presence.open
   const diceAtoms =
     showDiceFields && (required || shouldShowRollValueDiceFields(parts))
@@ -174,7 +177,7 @@ export function RollValueField({
   const controls = (
     <DiceFormulaControls
       id={id}
-      size={size}
+      size={controlScale}
       resolved={resolved}
       faces={faces}
       disabled={disabled}
@@ -262,6 +265,7 @@ export function RollValueField({
         hintPosition={hintPosition}
         required={required}
         size={size}
+        controlSize={controlScale}
         width={rootWidth}
         labelVisibility={labelVisibility}
         anatomy

@@ -109,7 +109,6 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
     {
       kind: 'group',
       heading: { label: 'Identity' },
-      density: 'comfortable',
       fields: [
         descriptionField(ctx),
         createCreatureSizesFieldConfig({

@@ -2,7 +2,12 @@
 
 import { useCallback, type ReactNode } from 'react'
 
-import { Field, useFieldRootContext, type FieldSize } from './field.client'
+import {
+  Field,
+  useFieldRootContext,
+  useResolvedFieldControlSize,
+  type FieldSize,
+} from './field.client'
 import {
   pickFieldChromeProps,
   resolveFieldAnatomyWidth,
@@ -46,6 +51,7 @@ export interface JoinedPairFieldFormProps {
   required?: boolean
   disabled?: boolean
   size?: FieldSize
+  controlSize?: FieldSize
   width?: FieldWidth
   chrome?: FieldChrome
   start: JoinedPairFieldFormStartSelectControl | JoinedPairFieldFormStartNumberControl
@@ -75,6 +81,7 @@ function JoinedPairDescribedControl({
   'size' | 'disabled' | 'required' | 'start' | 'end' | 'startOccupant' | 'endOccupant'
 > & { labelId: string }) {
   const { describedBy, hasError } = useFieldRootContext('JoinedPairFieldForm')
+  const resolvedControlSize = useResolvedFieldControlSize()
   const describedStart = {
     ...start,
     describedBy: describedBy ?? start.describedBy,
@@ -83,7 +90,7 @@ function JoinedPairDescribedControl({
   return (
     <JoinedPairControlAdapter
       labelId={labelId}
-      controlSize={size ?? 'md'}
+      controlSize={resolvedControlSize}
       disabled={disabled}
       required={required}
       invalid={Boolean(hasError) || Boolean(start.hasError)}
@@ -107,6 +114,7 @@ export function JoinedPairFieldForm({
   required,
   disabled,
   size = 'md',
+  controlSize,
   width = 'full',
   chrome,
   start,
@@ -175,6 +183,7 @@ export function JoinedPairFieldForm({
         required={required}
         width={resolveFieldAnatomyWidth(width, chrome)}
         size={size}
+        controlSize={controlSize ?? size}
         labelVisibility={labelVisibility}
         {...pickFieldChromeProps({ chrome })}
         anatomy
@@ -183,6 +192,7 @@ export function JoinedPairFieldForm({
           wrapControl={false}
           chrome={chrome}
           size={size}
+          controlSize={controlSize ?? size}
           showMessageRegion={showMessage}
           label={regions.label}
           control={control}

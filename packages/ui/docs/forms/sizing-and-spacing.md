@@ -2,12 +2,15 @@
 
 Reference for `FormDensity`, field `width`, `digits`, rhythm tokens, and row layout.
 Section shells (`Form`, `TabbedForm`, `FormFieldStack`, `group`, `array`) own `density`;
-leaves inherit control scale from density. Rare leaf overrides use `controlSizeOverride`
-only. Decision rules live in the [forms hub](../forms.md#form-density).
+schema leaves inherit control scale from the nearest `Field.Root` (written from section
+density at render time). Rare leaf overrides use `controlSizeOverride` only. Slots, rows, and
+columns do not declare density. Decision rules live in the [forms hub](../forms.md#form-density).
 
-**Control size policy:** resolve scale only via `resolveFieldControlSize` (pure) or
-`useFieldControlSize` (context adapter). Renderers must not combine `controlSizeOverride`
-with `resolveFormDensity` directly.
+**Control size policy:** boundaries and registered renderers write `controlSize` on `Field.Root`
+via `resolveFieldControlSize` (pure). Schema-owned controls read that root value; an explicit
+primitive `size` does not outrank it inside a root. `useFieldControlSize()` is for hand-built
+slot chrome (optional-disclosure actions), not for recomputing control geometry on registered
+fields. Renderers must not combine `controlSizeOverride` with `resolveFormDensity` directly.
 
 Source of truth: [`form-density.ts`](../../src/form/form-density.ts),
 [`field.variants.ts`](../../src/components/ui/field.variants.ts),
@@ -187,8 +190,8 @@ Do **not** combine `digits` with mixed-length enum labels — use full-width siz
 
 ### Number stepper (field-adjacent chrome)
 
-`NumberStepper` resolves `size` from an optional prop or from `useFieldControlSize()` via
-`resolveNumberStepperSizeFromFieldSize`. Form density never maps to **`xs`** — compact forms
+`NumberStepper` inside a `Field.Root` reads root `controlSize`; outside a root, an optional
+`size` prop or `DEFAULT_FIELD_SIZE` applies. Form density never maps to **`xs`** — compact forms
 inherit **`sm` (32px)**; comfortable default is **`md` (36px)**. Field scale **`xs` (24px,
 `--control-height-compact`)** is explicit opt-in (for example compact `EntityCard`
 utility bands via `useEntityCardUtilityFieldSize()`).
@@ -336,19 +339,19 @@ the intrinsic shell is not the responsiveness mechanism for digit+label pairs.
 
 ## Array section density (header vs body)
 
-`resolveArrayFieldRendererChrome` splits array chrome density:
+Array boundaries write **two** providers when `density` is omitted on the array config:
 
-| Region                                             | Resolver / context                                                        | Default when `density` omitted       |
-| -------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------ |
-| Section header (`FormSectionHeader` in `<legend>`) | `resolveArraySectionDensities` → `presentationDensity`                    | Follows parent section               |
-| Section add control                                | `resolveArraySectionDensityParent` → `arraySectionPresentationDensity`    | Same as section header               |
-| Item list + body stack gaps (chrome)               | `resolveArraySectionDensities` → `bodyLayoutDensity`                      | **`compact`** when `density` omitted |
-| Item field labels, anatomy, title metadata         | Child `FormSectionContext.density` = `bodyLayoutDensity`                  | **`compact`** when `density` omitted |
-| Item controls                                      | `defaultControlSize` + `controlSizeOverride` (not presentation `density`) | **`sm`** when array omits `density`  |
+| Region                                             | Provider / resolver                          | Default when `density` omitted      |
+| -------------------------------------------------- | -------------------------------------------- | ----------------------------------- |
+| Section header (`FormSectionHeader` in `<legend>`) | Outer presentation context                   | Follows parent section              |
+| Section add control                                | Same outer presentation context              | Same as section header              |
+| Item list + body stack gaps (chrome)               | `resolveArraySectionDensities` → body leg    | **`compact`**                       |
+| Item field labels, anatomy, title metadata         | Inner body `FormSectionContext.density`      | **`compact`**                       |
+| Item controls                                      | `defaultControlSize` + `controlSizeOverride` | **`sm`** when array omits `density` |
 
-At array boundaries, `buildArraySectionChildContext` sets `arraySectionPresentationDensity` so
-chrome resolvers inside the array fieldset still see the parent presentation leg while item fields
-read compact context. Explicit `density` on the array config aligns header, body, and context.
+Legend and add control stay **outside** the body provider, so they consume parent-density
+presentation without reaching back through child context. Item fields read only the inner body
+provider. Explicit `density` on the array config aligns header, body, and both providers.
 
 `labelMode` affects legend DOM only — it does not branch density. Label modes:
 [array-field-authoring.md](./array-field-authoring.md).

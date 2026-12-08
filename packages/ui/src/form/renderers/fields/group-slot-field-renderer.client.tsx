@@ -13,14 +13,11 @@ import { fieldWidthVariants } from '../../../components/ui/field-control.variant
 import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.client'
 import { FieldSeparatorWrapper } from '../../containers/form-conditional.client'
 import { NestedFormItems } from '../../containers/form-item-node.client'
-import { useFormSectionContext } from '../../context/form-section.context'
+import { useFieldPresentationSize, useFormSectionContext } from '../../context/form-section.context'
 import type { GroupSlotConfig, RowFieldItem, SlotRenderContext } from '../../field-config'
 import { normalizeFieldHint } from '../../field-config'
-import { resolveFormDensity } from '../../form-density'
 import { resolveSlotHeading } from '../../resolve-container-heading.lib'
 import { AnatomyFieldRowCluster } from '../../presentation/anatomy-field-row-cluster.client'
-import { buildSlotSectionChildContext } from '../../containers/form-section-child-context.lib'
-import { FormSectionContext } from '../../context/form-section.context'
 
 export interface GroupSlotFieldRendererProps {
   config: GroupSlotConfig
@@ -49,15 +46,11 @@ export function GroupSlotFieldRenderer({
 }: GroupSlotFieldRendererProps) {
   const parentContext = useFormSectionContext()
   const inAnatomyRow = useFieldRowParticipation()
-  const { size } = resolveFormDensity(parentContext.density)
+  const presentationSize = useFieldPresentationSize()
   const { chrome: resolvedChrome } = resolveFieldChromeProps(config, parentContext)
   const slotCtx: SlotRenderContext = { idPrefix, namePrefix, path }
   const items = resolveGroupItems(config, slotCtx)
   const heading = resolveSlotHeading(config)
-  const childContext = React.useMemo(
-    () => buildSlotSectionChildContext(parentContext, depth),
-    [parentContext, depth],
-  )
 
   const rowCluster =
     inAnatomyRow && items.every((item) => 'type' in item) ? (
@@ -69,19 +62,12 @@ export function GroupSlotFieldRenderer({
     ) : null
 
   const body = rowCluster ?? (
-    <FormSectionContext.Provider value={childContext}>
-      <NestedFormItems
-        items={items}
-        idPrefix={idPrefix}
-        namePrefix={namePrefix}
-        depth={depth + 1}
-      />
-    </FormSectionContext.Provider>
+    <NestedFormItems items={items} idPrefix={idPrefix} namePrefix={namePrefix} depth={depth + 1} />
   )
 
   const groupHint = heading ? normalizeFieldHint(heading.hint).text : undefined
   const namedBody = heading ? (
-    <FieldGroup legend={heading.label} hint={groupHint} size={size}>
+    <FieldGroup legend={heading.label} hint={groupHint}>
       {body}
     </FieldGroup>
   ) : (
@@ -89,7 +75,10 @@ export function GroupSlotFieldRenderer({
   )
 
   const chromed = hasActiveFieldChrome(resolvedChrome ?? config.chrome) ? (
-    <FormFieldChromeShell chrome={resolvedChrome ?? config.chrome!} size={size as FieldSize}>
+    <FormFieldChromeShell
+      chrome={resolvedChrome ?? config.chrome!}
+      size={presentationSize as FieldSize}
+    >
       {namedBody}
     </FormFieldChromeShell>
   ) : (

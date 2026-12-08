@@ -14,6 +14,15 @@ describe('resolveFormSectionHeaderPresentation', () => {
     ).toEqual({ rhythm: 'compact', size: 'sm' })
   })
 
+  it('fills a missing size override from inherited density', () => {
+    expect(
+      resolveFormSectionHeaderPresentation({
+        rhythm: 'compact',
+        inheritedDensity: 'comfortable',
+      }),
+    ).toEqual({ rhythm: 'compact', size: 'md' })
+  })
+
   it('resolves rhythm and size from an explicit density prop', () => {
     expect(resolveFormSectionHeaderPresentation({ density: 'compact' })).toEqual({
       rhythm: 'compact',

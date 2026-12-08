@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 
-import { useFieldControlSize } from '../../form/context/form-section.context'
+import { usePrimitiveControlSize } from './field-primitive-control-size.client'
 import { cn } from '../../lib/utils'
 import { FormField } from './form-field'
 import {
@@ -184,7 +184,7 @@ function NumberStepperControl({
   onBlur?: React.FocusEventHandler<HTMLInputElement>
   ariaInvalid?: React.AriaAttributes['aria-invalid']
 }) {
-  const fieldSize = useFieldControlSize()
+  const fieldSize = usePrimitiveControlSize()
   const resolvedSize = resolveNumberStepperSize(size, fieldSize)
   const interaction = useNumberStepperInteraction({
     value,

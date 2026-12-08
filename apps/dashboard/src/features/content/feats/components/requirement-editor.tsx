@@ -512,7 +512,7 @@ export function RequirementEditor({
   maxCharacterLevel = MAX_CHARACTER_LEVEL,
 }: RequirementEditorProps) {
   const { density } = useFormSectionContext()
-  const { size, rhythm } = resolveFormDensity(density)
+  const { size } = resolveFormDensity(density)
   const groupsPath = `${name}.groups`
   const { fields, append, remove } = useFieldArray({
     name: groupsPath,
@@ -528,7 +528,7 @@ export function RequirementEditor({
         <Text variant="lead">{preview}</Text>
       </div>
 
-      <FieldGroup legend={CONDITION_SETS_HEADING} headingScale="field" size={size} rhythm={rhythm}>
+      <FieldGroup legend={CONDITION_SETS_HEADING} headingScale="field">
         {fields.length === 0 ? (
           <Text variant="supporting">{EMPTY_CONDITION_SETS_HINT}</Text>
         ) : (

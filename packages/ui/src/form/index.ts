@@ -33,6 +33,8 @@ export {
   useFormSectionContext,
   useFieldControlSize,
   useFieldPresentationSize,
+  useSchemaFieldSizing,
+  useFormSectionRhythm,
   type FormSectionContextOverrides,
   type FormSectionContextValue,
   type FormRhythmStackProps,

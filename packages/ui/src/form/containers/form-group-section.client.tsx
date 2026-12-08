@@ -17,12 +17,13 @@ import {
   fieldSetChromeContainClasses,
   fieldStackRhythmVariants,
 } from '../../components/ui/field.variants'
-import { resolveFormDensity } from '../form-density'
 import { cn } from '../../lib/utils'
 import {
   FormSectionContext,
   buildFormSectionChildContext,
   useFormSectionContext,
+  useFieldPresentationSize,
+  useFormSectionRhythm,
 } from '../context/form-section.context'
 import { useFormUiContext } from '../context/form-ui.context'
 import {
@@ -83,17 +84,16 @@ function GroupFieldStackBody({
   wrapEntireGroup,
   skipNestedFieldChrome,
   groupFieldChrome,
-  groupSize,
-  groupRhythm,
 }: {
   nestedFields: React.ReactNode
   chromeActive: boolean
   wrapEntireGroup: boolean
   skipNestedFieldChrome: boolean
   groupFieldChrome: FieldChrome | undefined
-  groupSize: ReturnType<typeof resolveFormDensity>['size']
-  groupRhythm: ReturnType<typeof resolveFormDensity>['rhythm']
 }) {
+  const groupSize = useFieldPresentationSize()
+  const groupRhythm = useFormSectionRhythm()
+
   if (!chromeActive && !skipNestedFieldChrome) {
     return <div className={fieldStackRhythmVariants({ rhythm: groupRhythm })}>{nestedFields}</div>
   }
@@ -113,14 +113,14 @@ function GroupFieldStackBody({
 function GroupFieldOuterChrome({
   wrapEntireGroup,
   groupFieldChrome,
-  groupSize,
   children,
 }: {
   wrapEntireGroup: boolean
   groupFieldChrome: FieldChrome | undefined
-  groupSize: ReturnType<typeof resolveFormDensity>['size']
   children: React.ReactNode
 }) {
+  const groupSize = useFieldPresentationSize()
+
   if (!wrapEntireGroup) return children
 
   return (
@@ -145,7 +145,6 @@ export function GroupFieldSection({
   const structuralTier = resolveGroupHeadingTier(parentContext.namedGroupDepth)
   const legendSize = resolveGroupLegendSize(structuralTier)
   const groupDensity = item.density ?? parentContext.density
-  const { rhythm: groupRhythm, size: groupSize } = resolveFormDensity(groupDensity)
   const childNamedGroupDepth = resolveNamedGroupDepthAfterEntering(
     hasNamedHeading,
     parentContext.namedGroupDepth,
@@ -169,16 +168,7 @@ export function GroupFieldSection({
           parentContext.fieldChromeSuppressed,
         ),
       }),
-    [
-      parentContext,
-      depth,
-      groupDensity,
-      childNamedGroupDepth,
-      structuralTier,
-      hasNamedHeading,
-      item.fieldChrome,
-      groupFieldChrome,
-    ],
+    [parentContext, depth, groupDensity, childNamedGroupDepth, item.fieldChrome, groupFieldChrome],
   )
   const hintDependsOn = resolveGroupHeadingHintDependsOn(heading)
   const hintValues = useDependsOnValues(hintDependsOn, namePrefix)
@@ -187,16 +177,12 @@ export function GroupFieldSection({
     [heading, hintValues],
   )
 
-  const nestedFields = (
-    <FormSectionContext.Provider value={childContext}>
-      {renderNestedItems({
-        items: item.fields,
-        idPrefix,
-        namePrefix,
-        depth: depth + 1,
-      })}
-    </FormSectionContext.Provider>
-  )
+  const nestedFields = renderNestedItems({
+    items: item.fields,
+    idPrefix,
+    namePrefix,
+    depth: depth + 1,
+  })
 
   const { chromeActive, wrapEntireGroup, skipNestedFieldChrome } = resolveGroupContainerLayout(
     groupFieldChrome,
@@ -210,17 +196,17 @@ export function GroupFieldSection({
       wrapEntireGroup={wrapEntireGroup}
       skipNestedFieldChrome={skipNestedFieldChrome}
       groupFieldChrome={groupFieldChrome}
-      groupSize={groupSize}
-      groupRhythm={groupRhythm}
     />
   )
 
   if (item.optionalDisclosure && item.name) {
     return (
       <FieldSeparatorWrapper separator={item.separator}>
-        <OptionalDisclosureGroup item={item} idPrefix={idPrefix} namePrefix={namePrefix}>
-          {groupBody}
-        </OptionalDisclosureGroup>
+        <FormSectionContext.Provider value={childContext}>
+          <OptionalDisclosureGroup item={item} idPrefix={idPrefix} namePrefix={namePrefix}>
+            {groupBody}
+          </OptionalDisclosureGroup>
+        </FormSectionContext.Provider>
       </FieldSeparatorWrapper>
     )
   }
@@ -234,8 +220,6 @@ export function GroupFieldSection({
       legendAction={heading?.action}
       legendSize={legendSize}
       headingScale={item.headingScale}
-      rhythm={groupRhythm}
-      size={groupSize}
       hint={description}
       className={cn(item.className, wrapEntireGroup && fieldSetChromeContainClasses)}
       chrome={item.chrome}
@@ -252,13 +236,14 @@ export function GroupFieldSection({
 
   return (
     <FieldSeparatorWrapper separator={item.separator}>
-      <GroupFieldOuterChrome
-        wrapEntireGroup={wrapEntireGroup}
-        groupFieldChrome={groupFieldChrome}
-        groupSize={groupSize}
-      >
-        {group}
-      </GroupFieldOuterChrome>
+      <FormSectionContext.Provider value={childContext}>
+        <GroupFieldOuterChrome
+          wrapEntireGroup={wrapEntireGroup}
+          groupFieldChrome={groupFieldChrome}
+        >
+          {group}
+        </GroupFieldOuterChrome>
+      </FormSectionContext.Provider>
     </FieldSeparatorWrapper>
   )
 }

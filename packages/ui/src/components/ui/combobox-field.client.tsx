@@ -34,9 +34,9 @@ import {
   resolveFieldSearchPlaceholder,
 } from '../../form/config/field-placeholder.lib'
 import type { FieldNoun } from '@rpg/contracts'
-import { useFormSectionContext } from '../../form/context/form-section.context'
 import { useComposedRef } from './use-composed-ref.client'
-import { resolveFormDensity } from '../../form/form-density'
+import { DEFAULT_FIELD_SIZE } from './field-sizing.variants'
+import { usePrimitiveControlSize } from './field-primitive-control-size.client'
 import { useComboboxControl } from './use-combobox-control.client'
 import type { FieldLabelPresentationProps } from './field-label-props'
 import type { FieldLayoutRecommendation } from './field-recommendation.types'
@@ -92,12 +92,12 @@ export interface ComboboxFieldProps
 }
 
 export function ComboboxFieldControl(props: ComboboxFieldControlProps) {
+  const resolvedSize = usePrimitiveControlSize(props.size)
   const {
     label,
     searchPlaceholder = '',
     selected,
     loading,
-    size,
     emptyMessage,
     onBlur,
     multiple,
@@ -123,7 +123,7 @@ export function ComboboxFieldControl(props: ComboboxFieldControlProps) {
         ref={setTriggerRef}
         listboxId={control.listboxId}
         open={control.open}
-        size={size}
+        size={resolvedSize}
         triggerText={control.triggerText}
         loading={loading}
         disabled={control.isInteractionDisabled}
@@ -138,7 +138,7 @@ export function ComboboxFieldControl(props: ComboboxFieldControlProps) {
         searchPlaceholder={searchPlaceholder}
         listboxId={control.listboxId}
         searchId={control.searchId}
-        size={size}
+        size={resolvedSize}
         multiple={multiple}
         enableSearch={enableSearch}
         query={control.query}
@@ -165,12 +165,12 @@ export function ComboboxFieldControl(props: ComboboxFieldControlProps) {
   return (
     <div className="w-full min-w-0 space-y-0">
       {showClear ? (
-        <JoinedPair.Root layout="stretch" size={size} className="w-full">
+        <JoinedPair.Root layout="stretch" size={resolvedSize} className="w-full">
           <div className={UI_FIELD_GROUP_INPUT_COLUMN_CLASS}>{combobox}</div>
           <JoinedPair.Divider />
-          <div className={resolveFieldGroupActionSegmentClasses(size)}>
+          <div className={resolveFieldGroupActionSegmentClasses(resolvedSize)}>
             <FieldClearAffordanceButton
-              size={size}
+              size={resolvedSize}
               accessibleName={clearLabel}
               onClear={() => {
                 onClear?.()
@@ -189,7 +189,7 @@ export function ComboboxFieldControl(props: ComboboxFieldControlProps) {
         <ComboboxSelectedItems
           label={label}
           options={control.selectedOptions}
-          size={size}
+          size={resolvedSize}
           disabled={control.isInteractionDisabled}
           onRemove={control.removeValue}
           renderSelectedItem={renderSelectedItem}
@@ -240,8 +240,7 @@ export function ComboboxField({
   onClear,
   triggerRef,
 }: ComboboxFieldProps) {
-  const { density } = useFormSectionContext()
-  const size = sizeProp ?? resolveFormDensity(density).size
+  const presentationSize = sizeProp ?? DEFAULT_FIELD_SIZE
   const selected = React.useMemo(() => normalizeSelected(multiple, value), [multiple, value])
   const resolvedPlaceholder = resolveFieldPlaceholder(
     {
@@ -271,7 +270,7 @@ export function ComboboxField({
       info={info}
       required={required}
       width={rootWidth}
-      size={size}
+      size={presentationSize}
       controlSize={controlSize}
       chrome={chrome}
       recommendation={recommendation}
@@ -288,7 +287,7 @@ export function ComboboxField({
         onBlur={onBlur}
         disabled={disabled}
         loading={loading}
-        size={controlSize ?? size}
+        size={controlSize}
         placeholder={resolvedPlaceholder ?? ''}
         searchPlaceholder={resolvedSearchPlaceholder}
         emptyMessage={emptyMessage}

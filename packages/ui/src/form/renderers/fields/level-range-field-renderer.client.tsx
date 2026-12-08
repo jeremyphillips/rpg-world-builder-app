@@ -18,7 +18,7 @@ import {
   applyArrayFilterSelectOptions,
   useArrayFieldContext,
 } from '../../context/array-field.context'
-import { useFieldControlSize } from '../../context/form-section.context'
+import { useSchemaFieldSizing } from '../../context/form-section.context'
 import { resolveFirstFieldErrorMessage } from '../../errors/resolve-field-error-message'
 import type { FieldHintPosition } from '../../../components/ui/field.variants'
 import type { LevelRangeFieldConfig } from '../../field-config'
@@ -92,7 +92,7 @@ export function LevelRangeFieldRenderer({
   const minId = `${id}-min`
   const maxId = `${id}-max`
 
-  const controlSize = useFieldControlSize(config.controlSizeOverride)
+  const { presentationSize, controlSize } = useSchemaFieldSizing(config.controlSizeOverride)
   const arrayContext = useArrayFieldContext()
   const { getValues, setValue } = useFormContext()
   const applyingCascadeRef = useRef(false)
@@ -191,7 +191,7 @@ export function LevelRangeFieldRenderer({
           id,
           hint,
           hintPosition,
-          presentationSize: controlSize,
+          presentationSize,
           controlSize,
         },
         { error: combinedError },
@@ -204,7 +204,8 @@ export function LevelRangeFieldRenderer({
       minOptions={minOptions}
       maxOptions={maxOptions}
       connector={config.connector}
-      size={controlSize}
+      size={presentationSize}
+      controlSize={controlSize}
       digits={config.digits}
       onMinChange={onMinChange}
       onMaxChange={onMaxChange}

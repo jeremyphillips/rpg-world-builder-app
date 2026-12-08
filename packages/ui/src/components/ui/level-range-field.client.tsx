@@ -33,6 +33,7 @@ export interface LevelRangeFieldProps {
   required?: boolean
   disabled?: boolean
   size?: FieldSize
+  controlSize?: FieldSize
   width?: FieldWidth
   chrome?: FieldChrome
   labelVisibility?: FieldLabelVisibility
@@ -69,6 +70,7 @@ export function LevelRangeField({
   required,
   disabled,
   size = 'md',
+  controlSize,
   width,
   chrome,
   labelVisibility = 'visible',
@@ -83,6 +85,7 @@ export function LevelRangeField({
   const minOptionNodes = useMemo(() => renderOptions(minOptions), [minOptions])
   const maxOptionNodes = useMemo(() => renderOptions(maxOptions), [maxOptions])
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
+  const controlScale = controlSize ?? size
 
   return (
     <Field.Root
@@ -93,6 +96,7 @@ export function LevelRangeField({
       required={required}
       width={rootWidth}
       size={size}
+      controlSize={controlScale}
       labelVisibility={labelVisibility}
       anatomy
     >
@@ -114,7 +118,6 @@ export function LevelRangeField({
               <Field.Control>
                 <SelectTrigger
                   id={minId}
-                  size={size}
                   digits={digits}
                   aria-invalid={error ? true : undefined}
                   onBlur={onMinBlur}
@@ -138,7 +141,6 @@ export function LevelRangeField({
               <Field.Control>
                 <SelectTrigger
                   id={maxId}
-                  size={size}
                   digits={digits}
                   aria-invalid={error ? true : undefined}
                   onBlur={onMaxBlur}

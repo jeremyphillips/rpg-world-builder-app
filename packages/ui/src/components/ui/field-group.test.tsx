@@ -161,7 +161,7 @@ describe('FieldGroup', () => {
 
   it('applies compact legend typography, body spacing, and stack rhythm', () => {
     render(
-      <FieldGroup legend="Basics" rhythm="compact" hint="Help copy.">
+      <FieldGroup legend="Basics" density="compact" hint="Help copy.">
         <TextField id="name" label="Name" size="sm" />
       </FieldGroup>,
     )
@@ -220,7 +220,6 @@ describe('FieldGroup', () => {
         hint="Optional tuning."
         legendSize="subsection"
         headingScale="field"
-        size="md"
       >
         <TextField id="note" label="Note" />
       </FieldGroup>,
@@ -252,8 +251,7 @@ describe('FieldGroup', () => {
         hint="Optional tuning."
         legendSize="subsection"
         headingScale="field"
-        size="sm"
-        rhythm="compact"
+        density="compact"
       >
         <TextField id="note-compact" label="Note" size="sm" />
       </FieldGroup>,
@@ -282,7 +280,6 @@ describe('FieldGroup', () => {
         hint="Optional tuning."
         legendSize="subsection"
         headingScale="field"
-        size="md"
         disclosure={{ variant: 'legend', defaultOpen: false }}
       >
         <TextField id="note-disclosure" label="Note" />
@@ -325,7 +322,6 @@ describe('FieldGroup', () => {
         legend="Advanced options"
         legendSize="subsection"
         headingScale="field"
-        size="md"
         disclosure={{ variant: 'legend', defaultOpen: false }}
       >
         <TextField id="proficient" label="Include proficiency bonus" />
@@ -339,7 +335,7 @@ describe('FieldGroup', () => {
 
   it('applies field anatomy stack on the fieldset when headingScale is field', () => {
     render(
-      <FieldGroup legend="Grants" headingScale="field" size="md">
+      <FieldGroup legend="Grants" headingScale="field">
         <TextField id="grant-type" label="Grant type" />
       </FieldGroup>,
     )
@@ -360,17 +356,23 @@ describe('FieldGroup', () => {
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
   })
 
-  it('defaults field-scale legend to sm field label typography when size is omitted', () => {
+  it('defaults field-scale legend typography from section density', () => {
     render(
       <FieldGroup legend="Grants" headingScale="field">
         <TextField id="grant-type" label="Grant type" />
       </FieldGroup>,
     )
-    expect(legendTitleTypographyNode('Grants')).toHaveClass(
-      'ui-field-label',
-      'ui-field-label--copy',
-    )
     expect(legendTitleTypographyNode('Grants')).toHaveAttribute(
+      'data-field-presentation-size',
+      'md',
+    )
+
+    render(
+      <FieldGroup legend="Compact grants" headingScale="field" density="compact">
+        <TextField id="grant-type-compact" label="Grant type" size="sm" />
+      </FieldGroup>,
+    )
+    expect(legendTitleTypographyNode('Compact grants')).toHaveAttribute(
       'data-field-presentation-size',
       'sm',
     )
@@ -456,7 +458,7 @@ describe('FieldGroup', () => {
       <FieldGroup
         legend="Optional details"
         hint="Member affinities and description"
-        rhythm="compact"
+        density="compact"
         disclosure={{ variant: 'legend', defaultOpen: false }}
       >
         <TextField id="detail" label="Detail" size="sm" />
@@ -485,7 +487,7 @@ describe('FieldGroup', () => {
       <FieldGroup
         legend="Optional details"
         hint="Support copy"
-        rhythm="compact"
+        density="compact"
         disclosure={{ variant: 'legend', defaultOpen: false }}
       >
         <TextField id="detail" label="Detail" size="sm" />
@@ -501,7 +503,7 @@ describe('FieldGroup', () => {
     render(
       <FieldGroup
         legend="Starting point"
-        rhythm="compact"
+        density="compact"
         legendAction={
           <button type="button" className="test-legend-action">
             Set up manually
@@ -571,7 +573,7 @@ describe('FieldGroup', () => {
     render(
       <FieldGroup
         legend="Advanced"
-        rhythm="compact"
+        density="compact"
         disclosure={{ variant: 'legend', defaultOpen: true }}
       >
         <TextField id="advanced-field" label="Detail" size="sm" />

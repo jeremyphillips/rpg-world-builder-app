@@ -13,7 +13,7 @@ import type { RollValueFieldPatchResult } from '../../../components/ui/roll-valu
 import type { RollValueFieldConfig } from '../../field-config'
 import { useDependsOnValues } from '../../config/form-depends-on.client'
 import { optionalDisclosureDependsOnPaths } from '../../config/optional-disclosure-config.lib'
-import { useFieldControlSize } from '../../context/form-section.context'
+import { useSchemaFieldSizing } from '../../context/form-section.context'
 import { useFieldIssue } from '../../hooks/use-field-issue.client'
 import { FieldPresenceProvider } from '../presence/field-presence-context.client'
 import { resolveLeafPresenceFrame } from '../presence/resolve-leaf-presence-frame'
@@ -105,7 +105,7 @@ export function RollValueFieldRenderer({
   hintPosition,
 }: RollValueFieldRendererProps) {
   const projected = projectRollValueControl(config)
-  const controlSize = useFieldControlSize(config.controlSizeOverride)
+  const { presentationSize, controlSize } = useSchemaFieldSizing(config.controlSizeOverride)
   const { field } = useController({ name: fullName })
   const parts = useMemo(() => partsFromRollValue(field.value), [field.value])
   const routed = useFieldIssue(fullName)
@@ -153,7 +153,7 @@ export function RollValueFieldRenderer({
             id,
             hint,
             hintPosition,
-            presentationSize: controlSize,
+            presentationSize,
             controlSize,
           },
           { error: routed.message },
@@ -165,7 +165,8 @@ export function RollValueFieldRenderer({
         width={projected.width}
         info={projected.info}
         parts={parts}
-        size={controlSize}
+        size={presentationSize}
+        controlSize={controlSize}
         faces={projected.faces ?? DIE_FACES}
         countMin={projected.countMin}
         countMax={projected.countMax}

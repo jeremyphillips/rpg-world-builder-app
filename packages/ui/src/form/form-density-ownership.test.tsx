@@ -1,16 +1,104 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { useEffect } from 'react'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 import { render, screen } from '@testing-library/react'
-import { FormProvider, useForm } from 'react-hook-form'
+import userEvent from '@testing-library/user-event'
+import { FormProvider, useForm, useFormContext } from 'react-hook-form'
 
 import { resolveDependentSectionStackClasses } from '../components/ui/field-dependent.variants'
+import { Input } from '../components/ui/input.client'
 import { FormFieldStack } from './containers/form-field-stack.client'
 import type { FormItem } from './field-config'
+import { DEFAULT_FORM_DENSITY } from './form-density'
 import { Form } from './shells/form.client'
-import type { FormSectionProviderProps } from './context/form-section.context'
+import { TabbedForm, type TabbedFormTab } from './shells/tabbed-form.client'
+import { FormSectionProvider, type FormSectionProviderProps } from './context/form-section.context'
+import { FormItems } from './containers/form-items.client'
+import { useFieldControlProps } from './index'
+
+function ParityControlSlot({ name }: { name: string }) {
+  const { register } = useFormContext<Record<string, string>>()
+  const { controlSize, ...controlProps } = useFieldControlProps()
+  return (
+    <Input
+      {...register(name)}
+      {...controlProps}
+      size={controlSize}
+      aria-invalid={controlProps['aria-invalid']}
+    />
+  )
+}
+
+function ParityEffectSlot() {
+  const { setValue } = useFormContext<Record<string, string | undefined>>()
+  useEffect(() => {
+    setValue('effectSeed', 'done', { shouldDirty: true })
+  }, [setValue])
+  return null
+}
+
+function buildParityMatrixFields(): FormItem[] {
+  return [
+    { type: 'text', name: 'registered', label: 'Registered text', required: true },
+    {
+      kind: 'slot',
+      composition: 'control',
+      name: 'controlSlotField',
+      boundNames: ['controlSlot'],
+      heading: { label: 'Control slot' },
+      required: true,
+      render: () => <ParityControlSlot name="controlSlot" />,
+    },
+    {
+      kind: 'slot',
+      composition: 'group',
+      name: 'groupSlot',
+      items: [
+        { type: 'text', name: 'groupSlotText', label: 'Group slot text', required: true },
+        {
+          kind: 'group',
+          heading: { label: 'Nested compact in slot' },
+          density: 'compact',
+          fields: [{ type: 'text', name: 'nestedInSlot', label: 'Nested in slot group' }],
+        },
+      ],
+    },
+    {
+      kind: 'slot',
+      composition: 'content',
+      name: 'contentSlot',
+      render: () => <p>Read-only content slot body</p>,
+    },
+    {
+      kind: 'slot',
+      composition: 'effect',
+      name: 'effectSlot',
+      render: () => <ParityEffectSlot />,
+    },
+    {
+      kind: 'array',
+      name: 'compactSibling',
+      heading: { label: 'Compact array sibling' },
+      fields: [{ type: 'text', name: 'itemName', label: 'Array item field' }],
+      addAction: { label: 'Add item' },
+    },
+  ]
+}
+
+function expectSchemaControlParity(label: string, density: 'comfortable' | 'compact'): void {
+  const controlClass = density === 'comfortable' ? 'ui-field-control--md' : 'ui-field-control--sm'
+  const presentationSize = density === 'comfortable' ? 'md' : 'sm'
+  const stackGap = density === 'comfortable' ? 'gap-6' : 'gap-4'
+  const input = screen.getByRole('textbox', { name: label })
+  expect(input).toHaveClass(controlClass)
+  const presentationHost =
+    input.closest('[data-field-anatomy]') ?? input.closest('[data-field-row-participant]')
+  expect(presentationHost).toHaveAttribute('data-field-presentation-size', presentationSize)
+  expect(input.closest(`.${stackGap}`)).toBeInTheDocument()
+}
 
 function walkFiles(dir: string, matcher: RegExp, files: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
@@ -68,10 +156,66 @@ describe('shell density parity', () => {
     expect(labelRegionClass).toContain('ui-field__heading')
   })
 
-  it('Form defaults to comfortable density', () => {
+  const parityTabs: TabbedFormTab[] = [
+    {
+      id: 'main',
+      label: 'Main',
+      fields: [{ type: 'text', name: 'name', label: 'Name' }],
+    },
+  ]
+
+  function assertShellDensityRhythmAndControl(
+    label: string,
+    stackGapClass: 'gap-4' | 'gap-6',
+    controlClass: 'ui-field-control--sm' | 'ui-field-control--md',
+  ) {
+    expect(screen.getByLabelText(label).closest(`.${stackGapClass}`)).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: label })).toHaveClass(controlClass)
+  }
+
+  it('Form defaults to DEFAULT_FORM_DENSITY (comfortable)', () => {
     render(<Form schema={schema} fields={fields} onSubmit={() => undefined} />)
-    expect(screen.getByLabelText('Name').closest('.gap-6')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveClass('ui-field-control--md')
+    assertShellDensityRhythmAndControl('Name', 'gap-6', 'ui-field-control--md')
+    expect(DEFAULT_FORM_DENSITY).toBe('comfortable')
+  })
+
+  it('TabbedForm defaults to DEFAULT_FORM_DENSITY when density is omitted', () => {
+    render(<TabbedForm schema={schema} tabs={parityTabs} onSubmit={() => undefined} />)
+    assertShellDensityRhythmAndControl('Name', 'gap-6', 'ui-field-control--md')
+  })
+
+  it('omitted Form and TabbedForm density match each other', () => {
+    const { unmount: unmountForm } = render(
+      <Form schema={schema} fields={fields} onSubmit={() => undefined} />,
+    )
+    const formStackGap = screen.getByLabelText('Name').closest('.gap-6')?.className
+    const formControlClass = screen.getByRole('textbox', { name: 'Name' }).className
+    unmountForm()
+
+    render(<TabbedForm schema={schema} tabs={parityTabs} onSubmit={() => undefined} />)
+    const tabbedStackGap = screen.getByLabelText('Name').closest('.gap-6')?.className
+    const tabbedControlClass = screen.getByRole('textbox', { name: 'Name' }).className
+
+    expect(tabbedStackGap).toBe(formStackGap)
+    expect(tabbedControlClass).toBe(formControlClass)
+  })
+
+  it('explicit compact density matches between Form and TabbedForm', () => {
+    const { unmount: unmountForm } = render(
+      <Form schema={schema} fields={fields} density="compact" onSubmit={() => undefined} />,
+    )
+    const formStackGap = screen.getByLabelText('Name').closest('.gap-4')?.className
+    const formControlClass = screen.getByRole('textbox', { name: 'Name' }).className
+    unmountForm()
+
+    render(
+      <TabbedForm schema={schema} tabs={parityTabs} density="compact" onSubmit={() => undefined} />,
+    )
+    const tabbedStackGap = screen.getByLabelText('Name').closest('.gap-4')?.className
+    const tabbedControlClass = screen.getByRole('textbox', { name: 'Name' }).className
+
+    expect(tabbedStackGap).toBe(formStackGap)
+    expect(tabbedControlClass).toBe(formControlClass)
   })
 })
 
@@ -241,5 +385,222 @@ describe('FormSectionProvider density', () => {
       children: null,
     }
     expect(props.density).toBe('compact')
+  })
+})
+
+function legendTitleNode(label: string): HTMLElement {
+  const labelEl = screen.getByText(label)
+  return (labelEl.closest(
+    '.ui-field-legend--section, .ui-field-legend--subsection, .ui-field-legend--section--compact, .ui-field-legend--subsection--compact, [data-field-presentation-size]',
+  ) ?? labelEl) as HTMLElement
+}
+
+function expectLegendPresentationSize(label: string, size: 'sm' | 'md') {
+  expect(legendTitleNode(label)).toHaveAttribute('data-field-presentation-size', size)
+}
+
+function expectLegendCompact(label: string) {
+  expect(legendTitleNode(label).className).toMatch(
+    /ui-field-legend--(?:section|subsection)--compact/,
+  )
+}
+
+describe('group provider ownership', () => {
+  const schema = z.object({
+    outer: z.string(),
+    inner: z.string(),
+  })
+
+  const groupFields: FormItem[] = [
+    {
+      kind: 'group',
+      heading: { label: 'Comfortable outer' },
+      fields: [
+        { type: 'text', name: 'outer', label: 'Outer field' },
+        {
+          kind: 'group',
+          heading: { label: 'Compact inner' },
+          density: 'compact',
+          fields: [{ type: 'text', name: 'inner', label: 'Inner field' }],
+        },
+      ],
+    },
+  ]
+
+  it('styles group legend and fields from explicit group density', () => {
+    render(<Form schema={schema} fields={groupFields} onSubmit={() => undefined} />)
+
+    expect(screen.getByRole('textbox', { name: 'Outer field' })).toHaveClass('ui-field-control--md')
+    expect(screen.getByRole('textbox', { name: 'Inner field' })).toHaveClass('ui-field-control--sm')
+    expectLegendCompact('Compact inner')
+    expect(legendTitleNode('Comfortable outer').className).not.toMatch(/--compact/)
+  })
+})
+
+describe('array presentation vs body providers', () => {
+  const schema = z.object({
+    tags: z.array(z.object({ name: z.string() })),
+    aligned: z.array(z.object({ name: z.string() })),
+  })
+
+  it('keeps parent-density legend with compact item fields when density is omitted', () => {
+    const fields: FormItem[] = [
+      {
+        kind: 'array',
+        name: 'tags',
+        heading: { label: 'Tags' },
+        fields: [{ type: 'text', name: 'name', label: 'Tag' }],
+        addAction: { label: 'Add tag' },
+      },
+    ]
+
+    render(
+      <Form
+        schema={schema}
+        fields={fields}
+        defaultValues={{ tags: [{ name: '' }] }}
+        onSubmit={() => undefined}
+      />,
+    )
+
+    expectLegendPresentationSize('Tags', 'md')
+    expect(screen.getByRole('textbox', { name: 'Tag' })).toHaveClass('ui-field-control--sm')
+  })
+
+  it('aligns legend and item fields when array density is explicit', () => {
+    const fields: FormItem[] = [
+      {
+        kind: 'array',
+        name: 'aligned',
+        density: 'compact',
+        heading: { label: 'Aligned' },
+        fields: [{ type: 'text', name: 'name', label: 'Aligned tag' }],
+        addAction: { label: 'Add aligned' },
+      },
+    ]
+
+    const alignedSchema = z.object({ aligned: schema.shape.aligned })
+
+    render(
+      <Form
+        schema={alignedSchema}
+        fields={fields}
+        defaultValues={{ aligned: [{ name: '' }] }}
+        onSubmit={() => undefined}
+      />,
+    )
+
+    expectLegendPresentationSize('Aligned', 'sm')
+    expect(screen.getByRole('textbox', { name: 'Aligned tag' })).toHaveClass('ui-field-control--sm')
+  })
+})
+
+describe('optional disclosure group context', () => {
+  const optionalGroup: FormItem = {
+    kind: 'group',
+    name: 'bonus',
+    heading: { label: 'Bonus' },
+    density: 'compact',
+    optionalDisclosure: {
+      intent: 'add',
+      addLabel: 'Add bonus',
+      removeLabel: 'Remove bonus',
+    },
+    fields: [{ type: 'text', name: 'amount', label: 'Amount' }],
+  }
+
+  it('matches collapsed add control and open legend to group density', async () => {
+    const user = userEvent.setup()
+    const formSchema = z.object({ bonus: z.object({ amount: z.string() }).optional() })
+
+    function Harness() {
+      const form = useForm({ defaultValues: {} })
+      return (
+        <FormProvider {...form}>
+          <FormItems items={[optionalGroup]} idPrefix="bonus" />
+        </FormProvider>
+      )
+    }
+
+    render(<Harness />)
+    const add = screen.getByRole('button', { name: 'Add bonus' })
+    expect(add.className).toContain('ui-button__text--sm')
+    await user.click(add)
+    expectLegendCompact('Bonus')
+    expect(screen.getByRole('textbox', { name: 'Amount' })).toHaveClass('ui-field-control--sm')
+  })
+})
+
+describe('schema control parity matrix', () => {
+  const paritySchema = z.object({
+    registered: z.string(),
+    controlSlot: z.string(),
+    groupSlotText: z.string(),
+    nestedInSlot: z.string().optional(),
+    effectSeed: z.string().optional(),
+    compactSibling: z.array(z.object({ itemName: z.string() })),
+  })
+
+  it.each(['comfortable', 'compact'] as const)(
+    'aligns registered, control, and group slot fields at %s density',
+    (density) => {
+      render(
+        <Form
+          schema={paritySchema}
+          fields={buildParityMatrixFields()}
+          density={density}
+          defaultValues={{ compactSibling: [{ itemName: '' }] }}
+          onSubmit={() => undefined}
+        />,
+      )
+
+      expectSchemaControlParity('Registered text', density)
+      expectSchemaControlParity('Control slot', density)
+      expectSchemaControlParity('Group slot text', density)
+
+      expect(screen.getByRole('textbox', { name: 'Nested in slot group' })).toHaveClass(
+        'ui-field-control--sm',
+      )
+      expect(screen.getByRole('textbox', { name: 'Registered text' })).toHaveClass(
+        density === 'comfortable' ? 'ui-field-control--md' : 'ui-field-control--sm',
+      )
+
+      expect(screen.getByRole('textbox', { name: 'Array item field' })).toHaveClass(
+        'ui-field-control--sm',
+      )
+      expect(screen.getByText('Read-only content slot body')).toBeInTheDocument()
+    },
+  )
+})
+
+describe('live density inheritance', () => {
+  const schema = z.object({ note: z.string() })
+  const liveFields: FormItem[] = [
+    {
+      kind: 'group',
+      heading: { label: 'Notes' },
+      fields: [{ type: 'text', name: 'note', label: 'Note' }],
+    },
+  ]
+
+  it('updates mounted legend and fields when provider density changes', () => {
+    function Harness({ density }: { density: 'comfortable' | 'compact' }) {
+      const form = useForm({ defaultValues: { note: '' } })
+      return (
+        <FormProvider {...form}>
+          <FormSectionProvider density={density}>
+            <FormItems items={liveFields} idPrefix="live" />
+          </FormSectionProvider>
+        </FormProvider>
+      )
+    }
+
+    const { rerender } = render(<Harness density="comfortable" />)
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveClass('ui-field-control--md')
+    expect(legendTitleNode('Notes').className).not.toMatch(/--compact/)
+
+    rerender(<Harness density="compact" />)
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveClass('ui-field-control--sm')
+    expectLegendCompact('Notes')
   })
 })

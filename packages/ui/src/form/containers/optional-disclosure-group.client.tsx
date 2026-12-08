@@ -15,15 +15,14 @@ import { OptionalDisclosureSourcePreview } from '../../components/ui/optional-di
 import type { OptionalDisclosureSourcePreviewContent } from '../../components/ui/optional-disclosure-source-preview.client'
 import { splitOptionalDisclosureSummary } from '../../components/ui/optional-disclosure-inherited.lib'
 import { OptionalDisclosureInheritedLine } from '../../components/ui/optional-disclosure-inherited-line.client'
-import type { FieldSize } from '../../components/ui/field.client'
 import {
   fieldAnatomyStackVariants,
   fieldStackRhythmVariants,
-  type FieldRhythm,
 } from '../../components/ui/field.variants'
 import { cn } from '../../lib/utils'
 import { useGroupFieldPresenceCommands } from '../renderers/presence/use-group-field-presence-commands.client'
 import { useGroupFieldPresenceChrome } from '../renderers/presence/use-group-field-presence-chrome.client'
+import { useFieldPresentationSize, useFormSectionRhythm } from '../context/form-section.context'
 
 /** Group optional disclosure — writes flow through `useGroupFieldPresenceCommands` only. */
 
@@ -41,16 +40,15 @@ type OptionalDisclosureGroupProps = {
 function OptionalDisclosureOpenGroupBody({
   controlId,
   sourcePreview,
-  groupSize,
-  groupRhythm,
   children,
 }: {
   controlId: string
   sourcePreview?: OptionalDisclosureSourcePreviewContent
-  groupSize: FieldSize
-  groupRhythm: FieldRhythm
   children: ReactNode
 }) {
+  const groupSize = useFieldPresentationSize()
+  const groupRhythm = useFormSectionRhythm()
+
   if (!sourcePreview) return children
 
   return (
@@ -106,7 +104,7 @@ function OptionalDisclosureGroupBody({
   namePrefix?: string
   children: ReactNode
 }) {
-  const { fieldLabel, heading, legendSize, groupRhythm, groupSize, hint } =
+  const { fieldLabel, heading, legendSize, groupSize, hint } =
     useOptionalDisclosureGroupLegendChrome(item, namePrefix)
   const fullName = namePrefix ? `${namePrefix}.${objectName}` : objectName
   const { getValues } = useFormContext()
@@ -209,8 +207,6 @@ function OptionalDisclosureGroupBody({
         legendAccessory={heading?.accessory}
         legendSize={legendSize}
         headingScale={item.headingScale}
-        rhythm={groupRhythm}
-        size={groupSize}
         hint={hint}
         legendAction={legendAction}
       >
@@ -218,8 +214,6 @@ function OptionalDisclosureGroupBody({
           <OptionalDisclosureOpenGroupBody
             controlId={controlId}
             sourcePreview={presence.sourcePreview}
-            groupSize={groupSize}
-            groupRhythm={groupRhythm}
           >
             {children}
           </OptionalDisclosureOpenGroupBody>

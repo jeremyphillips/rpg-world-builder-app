@@ -255,19 +255,21 @@ export type FieldRhythm = 'compact' | 'comfortable'
  */
 export type FormHeadingScale = 'section' | 'subsection' | 'field'
 
-export const fieldStackRhythmVariants = cva('flex flex-col', {
+const fieldStackRhythmVariantsDefinition = cva('flex flex-col', {
   variants: {
     rhythm: {
       compact: 'gap-4',
       comfortable: 'gap-6',
     },
   },
-  defaultVariants: {
-    rhythm: 'compact',
-  },
 })
 
-export type FieldStackRhythmVariantProps = VariantProps<typeof fieldStackRhythmVariants>
+/** Stack sibling gap — `rhythm` is required; there is no default variant. */
+export function fieldStackRhythmVariants(props: { rhythm: FieldRhythm }): string {
+  return fieldStackRhythmVariantsDefinition(props)
+}
+
+export type FieldStackRhythmVariantProps = { rhythm: FieldRhythm }
 
 /**
  * Total dependent content inset by rhythm — includes 8px leading gutter (`left-2` rail offset)

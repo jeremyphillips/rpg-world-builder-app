@@ -6,7 +6,6 @@ import { useController } from 'react-hook-form'
 
 import { useDependsOnValues } from '../../../config/form-depends-on.client'
 import { useFieldRowParticipation } from '../../../../components/ui/field-row-anatomy.context'
-import { useFieldControlSize } from '../../../context/form-section.context'
 import { useFieldErrorPresentation } from '../../../context/array-item-presentation.context'
 import { resolveRowAwareFieldHintPresentation } from '../../../config/resolve-row-field-hint.lib'
 import { resolveFieldLabelVisibility } from '../../../form-heading.lib'
@@ -43,7 +42,6 @@ export function useJoinedPairFieldRendererState(
 ) {
   const inAnatomyRow = useFieldRowParticipation()
   const rowAwareHints = options.rowAwareHints ?? inAnatomyRow
-  const controlSize = useFieldControlSize(config.controlSizeOverride)
   const { startPath, endPath } = resolveJoinedPairBoundPaths(config, namePrefix)
   const ids = resolveJoinedPairControlIds(id, config)
   const presentationEnd = joinedPairUsesPresentationEndSelect(config)
@@ -145,7 +143,6 @@ export function useJoinedPairFieldRendererState(
   )
 
   return {
-    controlSize,
     startOccupant,
     endOccupant: config.end,
     controls,

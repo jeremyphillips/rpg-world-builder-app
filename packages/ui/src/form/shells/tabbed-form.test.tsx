@@ -137,7 +137,7 @@ describe('TabbedForm', () => {
     const header = screen.getByTestId('form-header')
     const rhythmStack = header.parentElement
 
-    expect(rhythmStack).toHaveClass('gap-4')
+    expect(rhythmStack).toHaveClass('gap-6')
     expect(rhythmStack).toContainElement(getSectionsNav())
   })
 

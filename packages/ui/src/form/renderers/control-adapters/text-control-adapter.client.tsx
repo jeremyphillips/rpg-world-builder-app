@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import { Input } from '../../../components/ui/input.client'
 import type { FieldSize } from '../../../components/ui/field.client'
+import { usePrimitiveControlSize } from '../../../components/ui/field-primitive-control-size.client'
 import { TextFieldTrailingAction } from '../../../components/ui/text-field-trailing-action.client'
 import type { TrailingFieldActionConfig } from '../../field-config/field-base.types'
 
@@ -42,6 +43,8 @@ export const TextControlAdapter = React.forwardRef<HTMLInputElement, TextControl
     },
     ref,
   ) => {
+    const resolvedControlSize = usePrimitiveControlSize(controlSize ?? presentationSize)
+
     if (trailingAction) {
       return (
         <TextFieldTrailingAction
@@ -64,7 +67,7 @@ export const TextControlAdapter = React.forwardRef<HTMLInputElement, TextControl
       <Input
         ref={ref}
         id={id}
-        size={controlSize ?? presentationSize}
+        size={resolvedControlSize}
         disabled={disabled}
         type={type}
         aria-invalid={invalid || undefined}

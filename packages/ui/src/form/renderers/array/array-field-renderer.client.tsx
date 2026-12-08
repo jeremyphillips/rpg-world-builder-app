@@ -9,6 +9,7 @@ import * as React from 'react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
 import { registerArrayFieldMutators } from '../../context/array-field-mutators.registry'
+import type { FormSectionContextValue } from '../../context/form-section.context'
 import type { ArrayConfig } from '../../field-config'
 import { type ArrayFieldItemContentProps } from './item/content/array-field-item-content.client'
 import { ArrayFieldRendererFieldset } from './array-field-renderer-fieldset.client'
@@ -26,6 +27,10 @@ export interface ArrayFieldRendererProps {
   /** Resolved full RHF field name for the array (e.g. `"traits"` or `"root.0.traits"`). */
   fullName: string
   sectionLayout?: ArrayFieldSectionLayout
+  /** Section context for item fields — legend/add consume the outer presentation provider. */
+  itemFieldsContext: FormSectionContextValue
+  /** Parent context before the array boundary — used to resolve legend vs body densities. */
+  arrayParentContext: FormSectionContextValue
 }
 
 /**
@@ -40,6 +45,8 @@ export function ArrayFieldRenderer({
   idPrefix,
   fullName,
   sectionLayout,
+  itemFieldsContext,
+  arrayParentContext,
 }: ArrayFieldRendererProps) {
   const form = useFormContext()
   const { fields, append, remove, move, replace } = useFieldArray({
@@ -58,6 +65,7 @@ export function ArrayFieldRenderer({
     remove,
     getValues,
     watchedItems,
+    arrayParentContext,
   })
 
   React.useEffect(() => {
@@ -78,6 +86,7 @@ export function ArrayFieldRenderer({
       state={state}
       fields={fields}
       onMove={move}
+      itemFieldsContext={itemFieldsContext}
     />
   )
 }
