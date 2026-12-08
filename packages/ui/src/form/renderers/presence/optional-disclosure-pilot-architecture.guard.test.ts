@@ -202,6 +202,7 @@ describe('optional disclosure architecture guards (FC-P6-06)', () => {
       'utf8',
     )
     expect(groupPresenceChrome).toContain('useGroupFieldPresenceWritePort')
+    expect(groupPresenceChrome).not.toContain('OptionalFieldDisclosure')
     expect(groupPresenceChrome).not.toMatch(/\bsetValue\s*\(/)
     expect(groupPresenceChrome).not.toMatch(/\bunregister\s*\(/)
   })
