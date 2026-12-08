@@ -8,9 +8,7 @@ export type CompositionViolation = {
   detail: string
 }
 
-const EXCEPTION_ALLOWLIST = ['senses.slot.tsx']
-
-/** Public barrel that re-exports the component for the allowlisted dashboard importer. */
+/** Public barrel that re-exports presence-only optional disclosure surfaces. */
 const BARREL = 'packages/ui/src/index.ts'
 
 const REGISTRY_RENDER_FILES = [
@@ -26,11 +24,6 @@ const REGISTRY_RENDER_FILES = [
 function baseName(path: string): string {
   const slash = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'))
   return path.slice(slash + 1)
-}
-
-function isAllowlistedException(path: string): boolean {
-  const name = baseName(path)
-  return EXCEPTION_ALLOWLIST.includes(name)
 }
 
 function isTestOrStory(path: string): boolean {
@@ -111,9 +104,8 @@ export function assertCanonicalFieldComposition(source: CompositionSource): Comp
   const { path, text } = source
   const name = baseName(path)
   const violations: CompositionViolation[] = []
-  const allowlisted = isAllowlistedException(path)
 
-  if (/if\s*\(\s*leafPresence\s*\)/.test(text) && !allowlisted) {
+  if (/if\s*\(\s*leafPresence\s*\)/.test(text)) {
     push(violations, 'leafPresence-return', `${path} returns through leafPresence`)
   }
   if (/if\s*\(\s*leafOptionalDisclosure\s*\)/.test(text)) {
@@ -167,13 +159,6 @@ export function assertCanonicalFieldComposition(source: CompositionSource): Comp
     }
   }
 
-  if (name === 'optional-field-disclosure.client.tsx') {
-    const imports = text.match(/import[\s\S]*?from\s*['"][^'"]+['"]/g) ?? []
-    if (imports.some((statement) => /\bFieldLayout\b/.test(statement))) {
-      push(violations, 'disclosure-imports-field-layout', path)
-    }
-  }
-
   if (name === 'build-field-presence-regions.tsx') {
     const imports = text.match(/import[\s\S]*?from\s*['"][^'"]+['"]/g) ?? []
     const importsShell = imports.some(
@@ -188,9 +173,7 @@ export function assertCanonicalFieldComposition(source: CompositionSource): Comp
 
   if (
     !isTestOrStory(path) &&
-    !allowlisted &&
     !path.endsWith(BARREL) &&
-    name !== 'optional-field-disclosure.client.tsx' &&
     /import\s*\{[^}]*\bOptionalFieldDisclosure\b/.test(text)
   ) {
     push(violations, 'optional-field-disclosure-importer', path)

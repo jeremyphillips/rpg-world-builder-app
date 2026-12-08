@@ -4,7 +4,7 @@ import { type ReactNode } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import { FieldGroup } from '../../components/ui/field-group.client'
-import { OptionalDisclosureAction } from '../../components/ui/optional-field-disclosure.client'
+import { OptionalDisclosureAction } from '../../components/ui/optional-disclosure-action.client'
 import type { GroupConfig } from '../field-config'
 import {
   resolveOptionalDisclosureActions,
