@@ -79,6 +79,8 @@ export interface InlineSentenceFieldProps {
   required?: boolean
   disabled?: boolean
   size?: FieldSize
+  /** Control geometry; defaults to {@link size}. */
+  controlSize?: FieldSize
   width?: FieldWidth
   chrome?: FieldChrome
   labelVisibility?: FieldLabelVisibility
@@ -624,11 +626,13 @@ export function InlineSentenceField({
   required,
   disabled,
   size = 'md',
+  controlSize,
   width,
   chrome,
   labelVisibility = 'visible',
   chipSize,
 }: InlineSentenceFieldProps) {
+  const controlScale = controlSize ?? size
   const inAnatomyRow = useFieldRowParticipation()
   const fieldName = fieldNameProp ?? id
   const controlByName = useMemo(() => indexInlineSentenceControls(controls), [controls])
@@ -644,7 +648,7 @@ export function InlineSentenceField({
       fieldName={fieldName}
       segments={segments}
       error={error}
-      size={size}
+      size={controlScale}
       disabled={disabled}
       controlByName={controlByName}
       inAnatomyRow={inAnatomyRow}

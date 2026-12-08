@@ -60,7 +60,7 @@ describe('assertTabErrorPathCoverage', () => {
       {
         id: 'details',
         label: 'Details',
-        fields: [{ kind: 'slot', name: '_nameSlot', render: () => null }],
+        fields: [{ kind: 'slot', composition: 'effect', name: '_nameSlot', render: () => null }],
         errorPaths: ['name'],
         resolverFields: [{ type: 'text', name: 'name', label: 'Name', required: true }],
       },
@@ -76,7 +76,7 @@ describe('assertTabErrorPathCoverage', () => {
       {
         id: 'details',
         label: 'Details',
-        fields: [{ kind: 'slot', name: '_nameSlot', render: () => null }],
+        fields: [{ kind: 'slot', composition: 'effect', name: '_nameSlot', render: () => null }],
         errorPaths: ['name'],
       },
     ]

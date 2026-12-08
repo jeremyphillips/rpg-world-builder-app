@@ -16,6 +16,7 @@ import {
 import {
   FormSectionContext,
   buildFormSectionChildContext,
+  useFieldPresentationSize,
   useFormSectionContext,
 } from '../context/form-section.context'
 import type { RowConfig } from '../field-config'
@@ -23,7 +24,6 @@ import { resolveRowFieldGap } from '../field-config'
 import { CompositeGroup } from '../presentation/composite-group.client'
 import { resolveRowHeading } from '../resolve-container-heading.lib'
 import { FieldSeparatorWrapper, useVisibilityValues } from './form-conditional.client'
-import { resolveFormDensity } from '../form-density'
 
 interface RowFieldSectionProps {
   item: RowConfig
@@ -41,7 +41,7 @@ export function RowFieldSection({
   depth,
 }: RowFieldSectionProps) {
   const parentContext = useFormSectionContext()
-  const { size } = resolveFormDensity(parentContext.density)
+  const size = useFieldPresentationSize()
   const rowChrome = resolveEffectiveFieldChrome(item, parentContext)
   const rowChildContext = React.useMemo(
     () =>

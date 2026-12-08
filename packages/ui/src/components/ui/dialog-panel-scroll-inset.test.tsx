@@ -63,12 +63,7 @@ describe('dialog panel scroll inset composition', () => {
         <Sheet.Content>
           <Sheet.Header headline="Title" />
           <Sheet.Body managed data-testid="managed-shell">
-            <FormShellFieldStack
-              formId="test-form"
-              fields={[]}
-              externalFooter
-              stickyFooter={false}
-            />
+            <FormShellFieldStack formId="test-form" fields={[]} layoutMode="external" />
           </Sheet.Body>
         </Sheet.Content>
       </Sheet.Root>,

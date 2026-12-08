@@ -5,7 +5,7 @@ import * as React from 'react'
 import { DIE_FACES } from '@rpg/contracts/primitives'
 
 import { cn } from '../../lib/utils'
-import { Field, type FieldSize } from './field.client'
+import { Field, useFieldRootContext, type FieldSize } from './field.client'
 import type { FieldWidth } from './field-control.variants'
 import { fieldWidthVariants } from './field-control.variants'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
@@ -13,9 +13,15 @@ import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import { ADD_DICE_LABEL, DiceFormulaControls } from './dice-formula-field-controls.client'
 import type { DiceFormulaPatch } from './dice-formula-field.lib'
 import { FieldLayout } from './field-layout'
-import { resolveFieldDescribedBy } from './field-validation-props'
 import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.variants'
-import type { FieldHintPosition } from './field.variants'
+import { fieldAnatomyStackVariants, type FieldHintPosition } from './field.variants'
+import { FieldPresenceProvider } from '../../form/renderers/presence/field-presence-context.client'
+import { useFieldPresenceFrame } from '../../form/renderers/presence/use-field-presence-frame.client'
+import {
+  FieldPresenceFrameEffects,
+  useFieldPresenceState,
+} from '../../form/renderers/presence/use-field-presence-state.client'
+import { buildFieldPresenceRegions } from '../../form/renderers/presence/build-field-presence-regions'
 import {
   applyRollValueFieldPatch,
   defaultRollValueDice,
@@ -50,6 +56,7 @@ export interface RollValueFieldProps {
   required?: boolean
   disabled?: boolean
   size?: FieldSize
+  controlSize?: FieldSize
   width?: FieldWidth
   chrome?: FieldChrome
   labelVisibility?: FieldLabelVisibility
@@ -59,6 +66,29 @@ export interface RollValueFieldProps {
   modifierMin?: number
   modifierMax?: number
   defaults?: Partial<RollValueFieldDefaults>
+}
+
+function RollValueControlGroup({
+  id,
+  width,
+  children,
+}: {
+  id: string
+  width: FieldWidth
+  children: React.ReactNode
+}) {
+  const { describedBy, hasError } = useFieldRootContext('RollValueField')
+  return (
+    <div
+      role="group"
+      aria-labelledby={`${id}-label`}
+      aria-describedby={describedBy}
+      aria-invalid={hasError || undefined}
+      className={cn(fieldWidthVariants({ width }))}
+    >
+      {children}
+    </div>
+  )
 }
 
 /** Contract-shaped roll editor: optional dice core and optional signed flat modifier. */
@@ -75,6 +105,7 @@ export function RollValueField({
   required = false,
   disabled = false,
   size = 'md',
+  controlSize,
   width = 'full',
   chrome,
   labelVisibility = 'visible',
@@ -85,6 +116,15 @@ export function RollValueField({
   modifierMax = 99,
   defaults,
 }: RollValueFieldProps) {
+  const frame = useFieldPresenceFrame()
+  const presence = useFieldPresenceState(frame)
+  const resetManualOpen = React.useCallback(() => {
+    presence.closeManual()
+  }, [presence.closeManual])
+  const onRemoved = React.useCallback(() => {
+    presence.closeManual()
+    presence.holdClosed()
+  }, [presence.closeManual, presence.holdClosed])
   const fieldDefaults = React.useMemo(
     () => resolveRollValueFieldDefaults(defaults, faces),
     [defaults, faces],
@@ -95,19 +135,7 @@ export function RollValueField({
   )
   const showDiceFields = required || shouldShowRollValueDiceFields(parts)
   const showModifierFields = shouldShowRollValueModifierFields(parts)
-  const hintId = `${id}-hint`
-  const errorId = `${id}-error`
   const inlineLabelId = `${id}-inline-label`
-  const hasError = Boolean(error)
-  const describedBy = resolveFieldDescribedBy(
-    error,
-    undefined,
-    hint,
-    undefined,
-    errorId,
-    hintId,
-    hintPosition,
-  )
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
 
   const applyPatch = React.useCallback(
@@ -134,6 +162,8 @@ export function RollValueField({
     onPartsChange(defaultRollValueDice(fieldDefaults))
   }, [fieldDefaults, onPartsChange])
 
+  const controlScale = controlSize ?? size
+  const showControls = !presence.active || presence.open
   const diceAtoms =
     showDiceFields && (required || shouldShowRollValueDiceFields(parts))
       ? {
@@ -147,11 +177,11 @@ export function RollValueField({
   const controls = (
     <DiceFormulaControls
       id={id}
-      size={size}
+      size={controlScale}
       resolved={resolved}
       faces={faces}
       disabled={disabled}
-      hasError={hasError}
+      hasError={Boolean(error)}
       modifierMode="optional"
       showModifierFields={showModifierFields}
       showDiceFields={showDiceFields}
@@ -185,43 +215,70 @@ export function RollValueField({
     />
   )
 
-  return (
-    <Field.Root
-      id={id}
-      error={error}
-      hint={hint}
-      hintPosition={hintPosition}
+  const ownedLabel = (
+    <FormFieldLabel
+      id={`${id}-label`}
+      htmlFor={showControls ? (showDiceFields ? `${id}-count` : `${id}-operator`) : undefined}
+      label={label}
+      info={info}
       required={required}
-      size={size}
-      width={rootWidth}
-      labelVisibility={labelVisibility}
-      anatomy
-    >
-      <FieldLayout
-        wrapControl={false}
-        label={
-          <FormFieldLabel
-            id={`${id}-label`}
-            htmlFor={showDiceFields ? `${id}-count` : `${id}-operator`}
-            label={label}
-            info={info}
-            required={required}
-          />
-        }
-        control={
-          <div
-            role="group"
-            aria-labelledby={`${id}-label`}
-            aria-describedby={describedBy}
-            aria-invalid={hasError || undefined}
-            className={cn(fieldWidthVariants({ width }))}
-          >
-            {controls}
-          </div>
-        }
-        chrome={chrome}
+    />
+  )
+  const regions = buildFieldPresenceRegions({
+    label: ownedLabel,
+    control: (
+      <RollValueControlGroup id={id} width={width}>
+        {controls}
+      </RollValueControlGroup>
+    ),
+    presence,
+    controlId: id,
+    presentationSize: size,
+    actionSize: size,
+  })
+  const showMessage = !presence.active || presence.open || Boolean(presence.chrome?.labeled)
+  const control =
+    regions.sourcePreview || regions.summary ? (
+      <div className={fieldAnatomyStackVariants({ size })}>
+        {regions.sourcePreview}
+        {regions.control}
+        {regions.summary}
+      </div>
+    ) : (
+      regions.control
+    )
+
+  return (
+    <FieldPresenceProvider value={undefined}>
+      {frame ? (
+        <FieldPresenceFrameEffects
+          frame={frame}
+          confirmRef={presence.confirmRef}
+          onResetManualOpen={resetManualOpen}
+          onRemoved={onRemoved}
+        />
+      ) : null}
+      <Field.Root
+        id={id}
+        error={showMessage ? error : undefined}
+        hint={showMessage ? hint : undefined}
+        hintPosition={hintPosition}
+        required={required}
         size={size}
-      />
-    </Field.Root>
+        controlSize={controlScale}
+        width={rootWidth}
+        labelVisibility={labelVisibility}
+        anatomy
+      >
+        <FieldLayout
+          wrapControl={false}
+          label={regions.label}
+          control={control}
+          chrome={chrome}
+          size={size}
+          showMessageRegion={showMessage}
+        />
+      </Field.Root>
+    </FieldPresenceProvider>
   )
 }

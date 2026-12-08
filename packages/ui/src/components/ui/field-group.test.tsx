@@ -5,7 +5,10 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { writeGroupCollapseOpen } from '../../form/config/group-collapse-storage.lib'
 
-import { fieldAnatomyStackVariants } from './field.variants'
+import {
+  fieldAnatomyStackVariants,
+  resolveFieldGroupBodyRelationshipClassName,
+} from './field.variants'
 
 import { Badge } from './badge'
 
@@ -35,19 +38,30 @@ function legendTitleTypographyNode(labelText: string): HTMLElement {
   return titled as HTMLElement
 }
 
+const BODY_RELATIONSHIP_COMFORTABLE = resolveFieldGroupBodyRelationshipClassName('comfortable')
+const BODY_RELATIONSHIP_COMPACT = resolveFieldGroupBodyRelationshipClassName('compact')
+
 function bodyRelationshipWrapper(fieldset: HTMLElement): HTMLElement | null {
   return fieldset.querySelector(
     [
-      ':scope > div.mt-5',
-      ':scope > div.mt-4',
-      ':scope > div.mt-3',
-      ':scope > div.ui-field-legend-body-gap',
-      ':scope [data-state] > div.mt-5',
-      ':scope [data-state] > div.mt-4',
-      ':scope [data-state] > div.mt-3',
-      ':scope [data-state] > div.ui-field-legend-body-gap',
+      ':scope > div.ui-field-group-body-relationship',
+      ':scope [data-state] > div.ui-field-group-body-relationship',
+      ':scope [data-state] div.ui-field-group-body-relationship',
     ].join(', '),
   )
+}
+
+function expectBodyRelationship(fieldset: HTMLElement, rhythm: 'compact' | 'comfortable'): void {
+  const className = rhythm === 'compact' ? BODY_RELATIONSHIP_COMPACT : BODY_RELATIONSHIP_COMFORTABLE
+  expect(bodyRelationshipWrapper(fieldset)).toHaveClass(...className.split(/\s+/))
+}
+
+function expectFieldGroupDescribedByHint(fieldset: HTMLElement, hint: HTMLElement): void {
+  const describedBy = fieldset.getAttribute('aria-describedby')
+  expect(describedBy).toBeTruthy()
+  const target = document.getElementById(describedBy!)
+  expect(target).toBeTruthy()
+  expect(target).toContainElement(hint)
 }
 
 describe('FieldGroup', () => {
@@ -87,18 +101,18 @@ describe('FieldGroup', () => {
     )
     const hint = screen.getByText('Shown on your sheet.')
     expect(hint).toBeInTheDocument()
-    const fieldset = screen.getByRole('group', { name: 'Character basics' })
+    const fieldset = screen.getByRole('group', { name: /Character basics/ })
     const legend = screen.getByText('Character basics').closest('legend')
     expect(legend).toHaveClass('w-full')
     expect(legend).not.toHaveClass('ui-field-legend')
-    expect(legend).not.toContainElement(hint)
-    expect(fieldset).toHaveAttribute('aria-describedby', hint.id)
+    expect(legend).toContainElement(hint)
+    expectFieldGroupDescribedByHint(fieldset, hint)
     expect(legendTitleTypographyNode('Character basics')).toHaveClass(
       'ui-field-legend',
       'ui-field-legend--section',
     )
     expect(legend?.firstElementChild).not.toHaveClass('mb-5')
-    expect(bodyRelationshipWrapper(fieldset)).toHaveClass('mt-5')
+    expectBodyRelationship(fieldset, 'comfortable')
     expect(screen.getByText('Shown on your sheet.')).toHaveClass(
       'ui-field-description',
       'ui-field-description--section',
@@ -116,22 +130,22 @@ describe('FieldGroup', () => {
 
     const fieldset = screen.getByRole('group', { name: /Character basics/ })
     expect(screen.getByText('Character basics').closest('legend')).not.toHaveClass('mb-5')
-    expect(bodyRelationshipWrapper(fieldset)).toHaveClass('mt-5')
+    expectBodyRelationship(fieldset, 'comfortable')
   })
 
-  it('uses subgroup body gap for subsection legends with a description', () => {
+  it('uses the same comfortable body relationship for subsection legends with a description', () => {
     render(
       <FieldGroup legend="Damage" legendSize="subsection" hint="Primary damage dice.">
         <TextField id="damage-dice" label="Dice" />
       </FieldGroup>,
     )
 
-    const fieldset = screen.getByRole('group', { name: 'Damage' })
+    const fieldset = screen.getByRole('group', { name: /Damage/ })
     const hint = screen.getByText('Primary damage dice.')
-    expect(hint.closest('legend')).toBeNull()
-    expect(fieldset).toHaveAttribute('aria-describedby', hint.id)
+    expect(hint.closest('legend')).toBeTruthy()
+    expectFieldGroupDescribedByHint(fieldset, hint)
     expect(hint).toHaveClass('ui-field-description', 'ui-field-description--subsection')
-    expect(bodyRelationshipWrapper(fieldset)).toHaveClass('mt-4')
+    expectBodyRelationship(fieldset, 'comfortable')
   })
 
   it('stacks sibling fields with a gap-based column rhythm', () => {
@@ -147,7 +161,7 @@ describe('FieldGroup', () => {
 
   it('applies compact legend typography, body spacing, and stack rhythm', () => {
     render(
-      <FieldGroup legend="Basics" rhythm="compact" hint="Help copy.">
+      <FieldGroup legend="Basics" density="compact" hint="Help copy.">
         <TextField id="name" label="Name" size="sm" />
       </FieldGroup>,
     )
@@ -157,9 +171,9 @@ describe('FieldGroup', () => {
     expect(legend).not.toHaveClass('ui-field-legend--section--compact')
     expect(legendTitleTypographyNode('Basics')).toHaveClass('ui-field-legend--section--compact')
     const hint = screen.getByText('Help copy.')
-    expect(hint.closest('legend')).toBeNull()
-    expect(fieldset).toHaveAttribute('aria-describedby', hint.id)
-    expect(bodyRelationshipWrapper(fieldset)).toHaveClass('mt-3')
+    expect(hint.closest('legend')).toBeTruthy()
+    expectFieldGroupDescribedByHint(fieldset, hint)
+    expectBodyRelationship(fieldset, 'compact')
     expect(hint).toHaveClass('ui-field-description', 'ui-field-description--section')
 
     const stack = fieldStack(fieldset)
@@ -184,7 +198,7 @@ describe('FieldGroup', () => {
       'ui-field-description',
       'ui-field-description--subsection',
     )
-    expect(bodyRelationshipWrapper(fieldset)).toHaveClass('mt-5')
+    expectBodyRelationship(fieldset, 'comfortable')
   })
 
   it('renders a subsection legend at the smaller type scale', () => {
@@ -206,7 +220,6 @@ describe('FieldGroup', () => {
         hint="Optional tuning."
         legendSize="subsection"
         headingScale="field"
-        size="md"
       >
         <TextField id="note" label="Note" />
       </FieldGroup>,
@@ -224,11 +237,10 @@ describe('FieldGroup', () => {
       'ui-field-description--compact',
       'text-style-body',
     )
-    expect(description.closest('legend')).toBeNull()
-    const fieldset = screen.getByRole('group', { name: 'Advanced options' })
-    expect(fieldset).toHaveAttribute('aria-describedby', description.id)
+    expect(description.closest('legend')).toBeTruthy()
+    const fieldset = screen.getByRole('group', { name: /Advanced options/ })
+    expectFieldGroupDescribedByHint(fieldset, description)
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
-    expect(description).toHaveClass('ui-field-legend-body-gap--md')
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
   })
 
@@ -239,8 +251,7 @@ describe('FieldGroup', () => {
         hint="Optional tuning."
         legendSize="subsection"
         headingScale="field"
-        size="sm"
-        rhythm="compact"
+        density="compact"
       >
         <TextField id="note-compact" label="Note" size="sm" />
       </FieldGroup>,
@@ -252,13 +263,12 @@ describe('FieldGroup', () => {
     expect(title.className).not.toMatch(/ui-field-legend/)
     const description = screen.getByText('Optional tuning.')
     expect(description).toHaveClass('ui-field-hint')
-    expect(description).toHaveAttribute('data-field-presentation-size', 'sm')
+    expect(description.closest('[data-field-presentation-size="sm"]')).toBeTruthy()
     expect(description).not.toHaveClass('ui-field-description--compact')
-    expect(description.closest('legend')).toBeNull()
-    const fieldset = screen.getByRole('group', { name: 'Advanced options' })
-    expect(fieldset).toHaveAttribute('aria-describedby', description.id)
+    expect(description.closest('legend')).toBeTruthy()
+    const fieldset = screen.getByRole('group', { name: /Advanced options/ })
+    expectFieldGroupDescribedByHint(fieldset, description)
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'sm' }).split(/\s+/))
-    expect(description).toHaveClass('ui-field-legend-body-gap', 'ui-field-legend-body-gap--sm')
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
   })
 
@@ -270,7 +280,6 @@ describe('FieldGroup', () => {
         hint="Optional tuning."
         legendSize="subsection"
         headingScale="field"
-        size="md"
         disclosure={{ variant: 'legend', defaultOpen: false }}
       >
         <TextField id="note-disclosure" label="Note" />
@@ -295,17 +304,15 @@ describe('FieldGroup', () => {
     expect(chevron).not.toHaveClass('rotate-180')
     expect(trigger).toHaveClass('items-center')
     expect(screen.getByText('Optional tuning.').closest('button')).toBeNull()
-    const fieldset = screen.getByRole('group', { name: 'Advanced options' })
-    const description = screen.getByText('Optional tuning.')
+    const fieldset = screen.getByRole('group', { name: /Advanced options/ })
+    expect(screen.getByText('Optional tuning.')).toBeInTheDocument()
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
-    expect(description).not.toHaveClass('ui-field-legend-body-gap--md')
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
 
     await user.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
     expect(chevron).toHaveClass('rotate-180')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
-    expect(description).toHaveClass('ui-field-legend-body-gap--md')
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
   })
 
@@ -315,7 +322,6 @@ describe('FieldGroup', () => {
         legend="Advanced options"
         legendSize="subsection"
         headingScale="field"
-        size="md"
         disclosure={{ variant: 'legend', defaultOpen: false }}
       >
         <TextField id="proficient" label="Include proficiency bonus" />
@@ -329,7 +335,7 @@ describe('FieldGroup', () => {
 
   it('applies field anatomy stack on the fieldset when headingScale is field', () => {
     render(
-      <FieldGroup legend="Grants" headingScale="field" size="md">
+      <FieldGroup legend="Grants" headingScale="field">
         <TextField id="grant-type" label="Grant type" />
       </FieldGroup>,
     )
@@ -347,33 +353,39 @@ describe('FieldGroup', () => {
     )
     expect(screen.getByText('Grants').closest('legend')).not.toHaveClass('mb-1.5')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
-    expect(bodyRelationshipWrapper(fieldset)).toHaveClass('ui-field-legend-body-gap--md')
+    expect(bodyRelationshipWrapper(fieldset)).toBeNull()
   })
 
-  it('defaults field-scale legend to sm field label typography when size is omitted', () => {
+  it('defaults field-scale legend typography from section density', () => {
     render(
       <FieldGroup legend="Grants" headingScale="field">
         <TextField id="grant-type" label="Grant type" />
       </FieldGroup>,
     )
-    expect(legendTitleTypographyNode('Grants')).toHaveClass(
-      'ui-field-label',
-      'ui-field-label--copy',
-    )
     expect(legendTitleTypographyNode('Grants')).toHaveAttribute(
+      'data-field-presentation-size',
+      'md',
+    )
+
+    render(
+      <FieldGroup legend="Compact grants" headingScale="field" density="compact">
+        <TextField id="grant-type-compact" label="Grant type" size="sm" />
+      </FieldGroup>,
+    )
+    expect(legendTitleTypographyNode('Compact grants')).toHaveAttribute(
       'data-field-presentation-size',
       'sm',
     )
   })
 
   it('does not apply body gap when the group has no legend', () => {
-    render(
+    const { container } = render(
       <FieldGroup>
         <TextField id="name" label="Name" />
       </FieldGroup>,
     )
-    const wrapper = screen.getByRole('textbox', { name: 'Name' }).closest('div')
-    expect(wrapper?.parentElement).not.toHaveClass('mt-5', 'mt-4', 'mt-3')
+    const host = container.firstElementChild as HTMLElement
+    expect(bodyRelationshipWrapper(host)).toBeNull()
   })
 
   it('does not render body spacing when the group has a legend but no body', () => {
@@ -446,7 +458,7 @@ describe('FieldGroup', () => {
       <FieldGroup
         legend="Optional details"
         hint="Member affinities and description"
-        rhythm="compact"
+        density="compact"
         disclosure={{ variant: 'legend', defaultOpen: false }}
       >
         <TextField id="detail" label="Detail" size="sm" />
@@ -475,7 +487,7 @@ describe('FieldGroup', () => {
       <FieldGroup
         legend="Optional details"
         hint="Support copy"
-        rhythm="compact"
+        density="compact"
         disclosure={{ variant: 'legend', defaultOpen: false }}
       >
         <TextField id="detail" label="Detail" size="sm" />
@@ -484,14 +496,14 @@ describe('FieldGroup', () => {
 
     const fieldset = screen.getByRole('group', { name: /Optional details/ })
     await user.click(screen.getByRole('button', { name: /Optional details/i }))
-    expect(bodyRelationshipWrapper(fieldset)).toHaveClass('mt-3')
+    expectBodyRelationship(fieldset, 'compact')
   })
 
   it('aligns a trailing legend action in the header end slot without changing body gap', () => {
     render(
       <FieldGroup
         legend="Starting point"
-        rhythm="compact"
+        density="compact"
         legendAction={
           <button type="button" className="test-legend-action">
             Set up manually
@@ -506,7 +518,7 @@ describe('FieldGroup', () => {
     const action = screen.getByRole('button', { name: 'Set up manually' })
     expect(action).toHaveClass('test-legend-action')
     expect(action.parentElement).toHaveClass('shrink-0', 'justify-self-end')
-    expect(bodyRelationshipWrapper(fieldset)).toHaveClass('mt-3')
+    expectBodyRelationship(fieldset, 'compact')
   })
 
   it('keeps collapsible legend accessory outside the disclosure trigger', async () => {
@@ -561,7 +573,7 @@ describe('FieldGroup', () => {
     render(
       <FieldGroup
         legend="Advanced"
-        rhythm="compact"
+        density="compact"
         disclosure={{ variant: 'legend', defaultOpen: true }}
       >
         <TextField id="advanced-field" label="Detail" size="sm" />
@@ -571,7 +583,7 @@ describe('FieldGroup', () => {
     const fieldset = screen.getByRole('group', { name: /Advanced/ })
     const content = fieldset.querySelector('[data-state]')
     expect(content).toHaveAttribute('data-state', 'open')
-    expect(bodyRelationshipWrapper(fieldset)).toHaveClass('mt-3')
+    expectBodyRelationship(fieldset, 'compact')
     await user.click(screen.getByRole('button', { name: /Advanced/ }))
     expect(content).toHaveAttribute('data-state', 'closed')
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()

@@ -114,7 +114,7 @@ function CompactSummaryDisclosureHarness() {
       <FieldGroup
         id="access-compact"
         legend="Campaign availability"
-        size="sm"
+        density="compact"
         formControl={form.control as unknown as Control<FieldValues>}
         disclosure={{
           variant: 'inline',

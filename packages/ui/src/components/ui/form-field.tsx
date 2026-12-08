@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactElement, ReactNode } from 'react'
+import { isValidElement, useCallback, type ReactElement, type ReactNode } from 'react'
 
 import {
   hasActiveFieldChrome,
@@ -9,7 +9,7 @@ import {
 } from './field-chrome.variants'
 import { FieldChromeShell } from './field-chrome-shell'
 import type { FieldControlBand } from './field-control-band.variants'
-import { Field, type FieldSize } from './field.client'
+import { Field, useFieldRootContext, type FieldSize } from './field.client'
 import { FieldLayout } from './field-layout'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
@@ -19,6 +19,8 @@ import {
   resolveFieldPresentation,
 } from './field-row-presentation.lib'
 import {
+  fieldAnatomyStackVariants,
+  fieldInlineControlRowClasses,
   fieldLabelHintStackClasses,
   type FieldHintPosition,
   type FieldLabelPosition,
@@ -28,7 +30,14 @@ import { cn } from '../../lib/utils'
 import type { FieldLayoutRecommendation } from './field-recommendation.types'
 import { FieldRecommendationFieldContent } from './field-recommendation-field-content.client'
 import { resolveFieldLayoutRecommendation } from './field-recommendation.lib'
-import { showOwnedLabelSlot } from './owned-label-visibility.lib'
+import { showOwnedLabelSlot, useOwnedLabelVisibility } from './owned-label-visibility.lib'
+import { FieldPresenceProvider } from '../../form/renderers/presence/field-presence-context.client'
+import { useFieldPresenceFrame } from '../../form/renderers/presence/use-field-presence-frame.client'
+import {
+  FieldPresenceFrameEffects,
+  useFieldPresenceState,
+} from '../../form/renderers/presence/use-field-presence-state.client'
+import { buildFieldPresenceRegions } from '../../form/renderers/presence/build-field-presence-regions'
 
 export interface FormFieldProps {
   id: string
@@ -50,10 +59,16 @@ export interface FormFieldProps {
   /** @default 'visible' */
   labelVisibility?: FieldLabelVisibility
   /** `above` (default) — label over control. `settings` — label + hint left, control right. */
-  labelPosition?: FieldLabelPosition
+  labelPosition?: FieldLabelPosition | 'inline'
   chrome?: FieldChrome
   /** Default `single-line`. Use `content-sized` for multiline / compound shells. */
   controlBand?: FieldControlBand
+  /**
+   * When false, `children` render as-is. Default true wraps them in `Field.Control`
+   * on the column, settings, and inline paths. A collapsed presence control stays
+   * unwrapped on every path.
+   */
+  wrapControl?: boolean
   children: ReactElement
 }
 
@@ -62,17 +77,21 @@ const labelNode = (label: string, info?: ReactNode, required?: boolean) => {
   return <FormFieldLabel label={label} info={info} required={required} />
 }
 
+/** Column, settings, and inline share this: bare presence controls stay unwrapped. */
+function shellControl(node: ReactNode, wrap: boolean): ReactNode {
+  if (!wrap || !isValidElement(node)) return node
+  return <Field.Control>{node}</Field.Control>
+}
+
 function FormFieldSettingsRoot({
   id,
-  label,
+  required,
   error,
   invalid,
   describedBy,
   hint,
   hintPosition,
   hintIcon,
-  info,
-  required,
   size,
   controlSize,
   width,
@@ -81,10 +100,15 @@ function FormFieldSettingsRoot({
   controlBand,
   headerHasVisibleContent,
   recommendation,
+  heading,
+  wrapControl,
   children,
-}: Omit<FormFieldProps, 'labelPosition'> & {
+}: Omit<FormFieldProps, 'labelPosition' | 'wrapControl' | 'children'> & {
   headerHasVisibleContent: boolean
   recommendation: FieldLayoutRecommendation | null
+  heading: ReactNode
+  wrapControl: boolean
+  children: ReactNode
 }) {
   const presentation = resolveFieldPresentation({
     size: size ?? 'md',
@@ -92,8 +116,8 @@ function FormFieldSettingsRoot({
     labelLayout: headerHasVisibleContent ? mapFormLabelPositionToLayout('settings') : 'hidden',
     controlBand,
   })
-  const ownedLabel = labelNode(label, info, required)
   const hintBelowControl = Boolean(hint) && (hintPosition ?? 'below-label') === 'below-control'
+  const controlNode = shellControl(children, wrapControl)
   const settingsRow = headerHasVisibleContent ? (
     <div
       data-field-align=""
@@ -101,22 +125,20 @@ function FormFieldSettingsRoot({
     >
       <div className={presentation.groupClassName}>
         <div className={fieldLabelHintStackClasses}>
-          {ownedLabel}
+          {heading}
           <Field.Hint />
           {recommendation ? (
             <FieldRecommendationFieldContent recommendation={recommendation} />
           ) : null}
         </div>
-        <div className={presentation.controlBandClassName}>
-          <Field.Control>{children}</Field.Control>
-        </div>
+        <div className={presentation.controlBandClassName}>{controlNode}</div>
       </div>
     </div>
   ) : (
     <>
       <div className={presentation.controlBandClassName}>
-        {ownedLabel}
-        <Field.Control>{children}</Field.Control>
+        {heading}
+        {controlNode}
       </div>
       {hintBelowControl ? <Field.Hint /> : null}
     </>
@@ -153,11 +175,76 @@ function FormFieldSettingsRoot({
   )
 }
 
+function FormFieldInlineBody({
+  label,
+  info,
+  control,
+}: {
+  label: ReactNode
+  info?: ReactNode
+  control: ReactNode
+}) {
+  const visibility = useOwnedLabelVisibility()
+  const { hasHint, hintPosition } = useFieldRootContext('FormFieldInlineBody')
+  const hintInLabelSlot = hasHint && hintPosition === 'below-label'
+  const showLabelSlot = showOwnedLabelSlot({
+    labelVisibility: visibility,
+    hintInLabelSlot,
+    hasInfo: info != null,
+  })
+
+  return (
+    <>
+      {showLabelSlot ? (
+        <div className={fieldInlineControlRowClasses}>
+          {hintInLabelSlot ? (
+            <div className={fieldLabelHintStackClasses}>
+              {label}
+              <Field.Hint />
+            </div>
+          ) : (
+            label
+          )}
+          {control}
+        </div>
+      ) : (
+        <>
+          {label}
+          <div className={fieldInlineControlRowClasses}>{control}</div>
+        </>
+      )}
+      {hintPosition === 'below-control' ? <Field.Hint /> : null}
+    </>
+  )
+}
+
+function composeControl(
+  regions: ReturnType<typeof buildFieldPresenceRegions>,
+  wrapControl: boolean,
+  size: FieldSize,
+): { node: ReactNode; wrap: boolean } {
+  if (!regions.sourcePreview) {
+    return { node: regions.control, wrap: regions.bareControl ? false : wrapControl }
+  }
+  return {
+    wrap: false,
+    node: (
+      <div className={fieldAnatomyStackVariants({ size })}>
+        {regions.sourcePreview}
+        {wrapControl && !regions.bareControl ? (
+          <Field.Control>{regions.control as ReactElement}</Field.Control>
+        ) : (
+          regions.control
+        )}
+      </div>
+    ),
+  }
+}
+
 /**
  * Prop-based shim over the compound `Field`: label (+ optional `[i]` info
- * tooltip), a single control, and inline hint/error. Use this (or the typed
- * wrappers built on it) for standard fields; reach for `Field.*` directly when
- * a layout needs custom composition.
+ * tooltip), a single control, and inline hint/error. Column, settings, and
+ * inline rows all take region nodes from `buildFieldPresenceRegions`.
  */
 export function FormField({
   id,
@@ -178,11 +265,32 @@ export function FormField({
   labelPosition = 'above',
   chrome,
   controlBand = 'single-line',
+  wrapControl = true,
   children,
 }: FormFieldProps) {
+  const frame = useFieldPresenceFrame()
+  const presence = useFieldPresenceState(frame)
+  const resetManualOpen = useCallback(() => {
+    presence.closeManual()
+  }, [presence.closeManual])
+  const onRemoved = useCallback(() => {
+    presence.closeManual()
+    presence.holdClosed()
+  }, [presence.closeManual, presence.holdClosed])
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
   const resolvedRecommendation = resolveFieldLayoutRecommendation(hintPosition, recommendation)
   const hintInHeader = Boolean(hint) && (hintPosition ?? 'below-label') !== 'below-control'
+  const ownedLabel = labelNode(label, info, required)
+  const regions = buildFieldPresenceRegions({
+    label: ownedLabel,
+    control: children,
+    presence,
+    controlId: id,
+    presentationSize: size,
+    actionSize: controlSize ?? size,
+  })
+  const composed = composeControl(regions, wrapControl, size)
+  const showMessageRegion = !presence.active || presence.open || Boolean(presence.chrome?.labeled)
   const headerHasVisibleContent =
     showOwnedLabelSlot({
       labelVisibility,
@@ -190,58 +298,106 @@ export function FormField({
       hasInfo: Boolean(info),
     }) || Boolean(resolvedRecommendation)
 
-  if (labelPosition === 'settings') {
-    return (
-      <FormFieldSettingsRoot
-        id={id}
-        label={label}
-        error={error}
-        invalid={invalid}
-        describedBy={describedBy}
-        hint={hint}
-        hintPosition={hintPosition}
-        hintIcon={hintIcon}
-        info={info}
-        required={required}
-        size={size}
-        controlSize={controlSize}
-        width={rootWidth}
-        labelVisibility={labelVisibility}
-        chrome={chrome}
-        controlBand={controlBand}
-        headerHasVisibleContent={headerHasVisibleContent}
-        recommendation={resolvedRecommendation}
-      >
-        {children}
-      </FormFieldSettingsRoot>
-    )
-  }
-
-  return (
-    <Field.Root
-      id={id}
-      error={error}
-      invalid={invalid}
-      describedBy={describedBy}
-      hint={hint}
-      hintPosition={hintPosition}
-      hintIcon={hintIcon}
-      required={required}
-      size={size}
-      controlSize={controlSize}
-      width={rootWidth}
-      labelVisibility={labelVisibility}
-      anatomy
-    >
-      <FieldLayout
-        recommendation={recommendation}
-        label={labelNode(label, info, required)}
-        control={children}
-        chrome={chrome}
-        size={size}
-        controlSize={controlSize}
-        controlBand={controlBand}
-      />
-    </Field.Root>
+  const shell = (
+    <>
+      {frame ? (
+        <FieldPresenceFrameEffects
+          frame={frame}
+          confirmRef={presence.confirmRef}
+          onResetManualOpen={resetManualOpen}
+          onRemoved={onRemoved}
+        />
+      ) : null}
+      {labelPosition === 'settings' ? (
+        <FormFieldSettingsRoot
+          id={id}
+          label={label}
+          error={error}
+          invalid={invalid}
+          describedBy={describedBy}
+          hint={showMessageRegion ? hint : undefined}
+          hintPosition={hintPosition}
+          hintIcon={hintIcon}
+          info={info}
+          required={required}
+          size={size}
+          controlSize={controlSize}
+          width={rootWidth}
+          labelVisibility={labelVisibility}
+          chrome={chrome}
+          controlBand={controlBand}
+          headerHasVisibleContent={headerHasVisibleContent}
+          recommendation={resolvedRecommendation}
+          heading={regions.label}
+          wrapControl={composed.wrap}
+        >
+          {composed.node}
+        </FormFieldSettingsRoot>
+      ) : labelPosition === 'inline' ? (
+        <Field.Root
+          id={id}
+          error={error}
+          invalid={invalid}
+          describedBy={describedBy}
+          hint={showMessageRegion ? hint : undefined}
+          hintPosition={hintPosition}
+          required={required}
+          width={rootWidth}
+          size={size}
+          controlSize={controlSize}
+          labelVisibility={labelVisibility}
+        >
+          {hasActiveFieldChrome(chrome) ? (
+            <FieldChromeShell chrome={chrome} size={size}>
+              <FormFieldInlineBody
+                label={regions.label}
+                info={info}
+                control={shellControl(composed.node, composed.wrap)}
+              />
+              <Field.Error />
+            </FieldChromeShell>
+          ) : (
+            <>
+              <FormFieldInlineBody
+                label={regions.label}
+                info={info}
+                control={shellControl(composed.node, composed.wrap)}
+              />
+              <Field.Error />
+            </>
+          )}
+        </Field.Root>
+      ) : (
+        <Field.Root
+          id={id}
+          error={error}
+          invalid={invalid}
+          describedBy={describedBy}
+          hint={showMessageRegion ? hint : undefined}
+          hintPosition={hintPosition}
+          hintIcon={hintIcon}
+          required={required}
+          size={size}
+          controlSize={controlSize}
+          width={rootWidth}
+          labelVisibility={labelVisibility}
+          anatomy
+        >
+          <FieldLayout
+            recommendation={recommendation}
+            label={regions.label}
+            control={composed.node}
+            wrapControl={composed.wrap}
+            chrome={chrome}
+            size={size}
+            controlSize={controlSize}
+            controlBand={controlBand}
+            showMessageRegion={showMessageRegion}
+          />
+        </Field.Root>
+      )}
+    </>
   )
+
+  return <FieldPresenceProvider value={undefined}>{shell}</FieldPresenceProvider>
 }

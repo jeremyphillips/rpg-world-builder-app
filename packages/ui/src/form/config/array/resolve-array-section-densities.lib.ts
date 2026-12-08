@@ -17,6 +17,8 @@ export type ResolvedArraySectionDensities = {
   defaultControlSize: FieldSize | undefined
   legendRhythm: FieldRhythm
   legendFieldSize: FieldSizeToken
+  bodyRhythm: FieldRhythm
+  bodyFieldSize: FieldSizeToken
 }
 
 /** SSOT for array presentation density, body layout density, and inherited control default. */
@@ -34,6 +36,7 @@ export function resolveArraySectionDensities(
     ? undefined
     : resolveFieldControlSize({ density: bodyLayoutDensity })
   const { rhythm: legendRhythm, size: legendFieldSize } = resolveFormDensity(presentationDensity)
+  const { rhythm: bodyRhythm, size: bodyFieldSize } = resolveFormDensity(bodyLayoutDensity)
 
   return {
     presentationDensity,
@@ -41,5 +44,7 @@ export function resolveArraySectionDensities(
     defaultControlSize,
     legendRhythm,
     legendFieldSize,
+    bodyRhythm,
+    bodyFieldSize,
   }
 }

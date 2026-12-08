@@ -7,10 +7,9 @@ import {
   applyFieldAssignOnValueChange,
   resolveAssignOnValueChangeSiblingPath,
 } from '../config/field-assign-on-value-change.lib'
-
+import { assertOptionalDisclosureFieldConfig } from '../config/optional-disclosure-config.lib'
 import { useFieldErrorPresentation } from '../context/array-item-presentation.context'
 import { useFileFieldRemotePreview } from '../context/file-field-props.context'
-import { assertOptionalDisclosureFieldConfig } from '../config/optional-disclosure-config.lib'
 import {
   fieldDefaultValue,
   resolveFieldConfigBoundNames,
@@ -18,21 +17,51 @@ import {
   type FieldType,
 } from '../field-config'
 import { resolveFieldLabelVisibility } from '../form-heading.lib'
-import { fieldRenderers, type RenderArgs } from './field-renderer-adapters.client'
+import {
+  fieldRenderers,
+  isFieldRegistration,
+  type RenderArgs,
+} from './field-renderer-adapters.client'
 import type { StandardRegistryFieldConfig } from './field-renderer-families.lib'
 import type { ResolvedFieldRender } from './field-resolved-render.types'
-import {
-  OptionalDisclosureRichTextFieldRenderer,
-  OptionalDisclosureTextareaFieldRenderer,
-  OptionalDisclosureTextFieldRenderer,
-} from './fields/optional-disclosure/optional-disclosure-field-renderer.client'
-import { OptionalDisclosureComboboxFieldRenderer } from './fields/optional-disclosure/optional-disclosure-combobox-field-renderer.client'
+import type { FieldRegistration } from './presence/field-presence.types'
+import { renderRegisteredField } from './render-registered-field.client'
 
 /**
- * Single-controller binding and progressive validation. Composites, select, and
- * text suggestions keep their own controllers.
+ * Single-controller binding and progressive validation. Registered kinds share
+ * `renderRegisteredField`. Other standard kinds keep this binder.
  */
 export function StandardFieldRenderer({ resolved }: { resolved: ResolvedFieldRender }) {
+  const renderConfig = resolved.config as StandardRegistryFieldConfig
+  const entry = fieldRenderers[renderConfig.type]
+  if (isFieldRegistration(entry)) {
+    return <RegisteredStandardField registration={entry} resolved={resolved} />
+  }
+  return (
+    <FunctionStandardField
+      resolved={resolved}
+      render={entry as (args: RenderArgs<FieldType>) => React.ReactElement}
+    />
+  )
+}
+
+function RegisteredStandardField({
+  registration,
+  resolved,
+}: {
+  registration: FieldRegistration<any>
+  resolved: ResolvedFieldRender
+}) {
+  return renderRegisteredField(registration, resolved)
+}
+
+function FunctionStandardField({
+  resolved,
+  render,
+}: {
+  resolved: ResolvedFieldRender
+  render: (args: RenderArgs<FieldType>) => React.ReactElement
+}) {
   const renderConfig = resolved.config as StandardRegistryFieldConfig
   const { getFieldState, getValues, setValue, trigger, unregister } = useFormContext()
   const authoredDefault = fieldDefaultValue(resolved.authored)
@@ -87,74 +116,6 @@ export function StandardFieldRenderer({ resolved }: { resolved: ResolvedFieldRen
   assertOptionalDisclosureFieldConfig(resolved.authored)
   const labelVisibility = resolveFieldLabelVisibility(renderConfig)
 
-  if (renderConfig.type === 'text' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureTextFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        {...validation}
-      />
-    )
-  }
-
-  if (renderConfig.type === 'textarea' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureTextareaFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        {...validation}
-      />
-    )
-  }
-
-  if (renderConfig.type === 'richtext' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureRichTextFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        {...validation}
-      />
-    )
-  }
-
-  if (renderConfig.type === 'combobox' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureComboboxFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        namePrefix={resolved.namePrefix}
-        {...validation}
-      />
-    )
-  }
-
-  const render = fieldRenderers[renderConfig.type] as (
-    args: RenderArgs<FieldType>,
-  ) => React.ReactElement
   return render({
     config: renderConfig,
     presentationSize: resolved.presentationSize,

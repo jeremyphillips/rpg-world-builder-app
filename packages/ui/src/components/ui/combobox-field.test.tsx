@@ -33,8 +33,7 @@ describe('ComboboxField', () => {
       />,
     )
 
-    const labelRegion = container.querySelector('[data-field-label-region]')
-    expect(labelRegion?.childElementCount).toBe(0)
+    expect(container.querySelector('[data-field-label-region]')).toBeNull()
     expect(screen.getByRole('combobox', { name: /Starting point/i })).toBeInTheDocument()
   })
 

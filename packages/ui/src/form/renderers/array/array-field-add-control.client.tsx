@@ -19,11 +19,7 @@ import type {
 } from '../../../components/ui/button-dropdown.types'
 import { resolveArrayAddButtonSize } from '../../../components/ui/field-sizing.variants'
 import { cn } from '../../../lib/utils'
-import { resolveFormDensity } from '../../form-density'
-import {
-  resolveArraySectionDensityParent,
-  useFormSectionContext,
-} from '../../context/form-section.context'
+import { useFieldPresentationSize } from '../../context/form-section.context'
 import type { ArrayAddActionConfig, ArrayAddActionLayout } from '../../field-config'
 import { resolveArrayAddDisabledProps } from './array-field-add-control.lib'
 
@@ -130,8 +126,7 @@ export function ArrayFieldAddControl({
   onAppendItem,
   onAppendFromMenu,
 }: ArrayFieldAddControlProps) {
-  const sectionContext = useFormSectionContext()
-  const { size } = resolveFormDensity(resolveArraySectionDensityParent(sectionContext).density)
+  const size = useFieldPresentationSize()
   const buttonSize = resolveArrayAddButtonSize(
     size,
     addActionSize,

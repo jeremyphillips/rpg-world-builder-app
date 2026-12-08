@@ -16,6 +16,10 @@ import { resolveArrayFieldsetDescribedBy } from './resolve-array-fieldset-descri
 import { ArrayFieldItemList } from './array-field-item-list.client'
 import type { ArrayFieldSectionLayout } from './array-field-renderer.client'
 import type { useArrayFieldRendererState } from './use-array-field-renderer-state.client'
+import {
+  FormSectionContext,
+  type FormSectionContextValue,
+} from '../../context/form-section.context'
 
 type ArrayFieldRendererState = ReturnType<typeof useArrayFieldRendererState>
 
@@ -44,6 +48,7 @@ interface ArrayFieldRendererFieldsetProps {
   state: ArrayFieldRendererState
   fields: ReadonlyArray<Record<string, unknown>>
   onMove: (from: number, to: number) => void
+  itemFieldsContext: FormSectionContextValue
 }
 
 // fallow-ignore-next-line complexity
@@ -53,6 +58,7 @@ export function ArrayFieldRendererFieldset({
   state,
   fields,
   onMove,
+  itemFieldsContext,
 }: ArrayFieldRendererFieldsetProps) {
   const inlineAddInHeader = state.addActionLayout === 'inline' && state.showSectionHeader
   const descriptionBaseId = `${state.idPrefix}-${state.fullName.replaceAll('.', '-')}`
@@ -114,45 +120,47 @@ export function ArrayFieldRendererFieldset({
         />
       ) : null}
       <div className={state.itemListClasses}>
-        {fields.length === 0 ? (
-          config.emptyState === 'none' ? (
-            <ArrayFieldContainerError
-              fullName={state.fullName}
-              errorId={containerErrorId}
-              size={state.legendFieldSize}
-            />
+        <FormSectionContext.Provider value={itemFieldsContext}>
+          {fields.length === 0 ? (
+            config.emptyState === 'none' ? (
+              <ArrayFieldContainerError
+                fullName={state.fullName}
+                errorId={containerErrorId}
+                size={state.legendFieldSize}
+              />
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <ArrayFieldEmptyState
+                  itemLabel={state.emptyItemLabel}
+                  primaryMessage={state.emptyStatePrimary}
+                />
+                <ArrayFieldContainerError
+                  fullName={state.fullName}
+                  errorId={containerErrorId}
+                  size={state.legendFieldSize}
+                />
+              </div>
+            )
           ) : (
-            <div className="flex flex-col gap-1.5">
-              <ArrayFieldEmptyState
-                itemLabel={state.emptyItemLabel}
-                primaryMessage={state.emptyStatePrimary}
+            <>
+              <ArrayFieldItemList
+                fields={fields as unknown as ReadonlyArray<Record<string, unknown>>}
+                keyName={config.keyName}
+                sortableEnabled={state.sortableEnabled}
+                itemConjunction={config.itemConjunction}
+                itemProps={state.itemProps}
+                onMove={onMove}
               />
-              <ArrayFieldContainerError
-                fullName={state.fullName}
-                errorId={containerErrorId}
-                size={state.legendFieldSize}
-              />
-            </div>
-          )
-        ) : (
-          <>
-            <ArrayFieldItemList
-              fields={fields as unknown as ReadonlyArray<Record<string, unknown>>}
-              keyName={config.keyName}
-              sortableEnabled={state.sortableEnabled}
-              itemConjunction={config.itemConjunction}
-              itemProps={state.itemProps}
-              onMove={onMove}
-            />
-            {state.hasContainerIssue ? (
-              <ArrayFieldContainerError
-                fullName={state.fullName}
-                errorId={containerErrorId}
-                size={state.legendFieldSize}
-              />
-            ) : null}
-          </>
-        )}
+              {state.hasContainerIssue ? (
+                <ArrayFieldContainerError
+                  fullName={state.fullName}
+                  errorId={containerErrorId}
+                  size={state.legendFieldSize}
+                />
+              ) : null}
+            </>
+          )}
+        </FormSectionContext.Provider>
         {!inlineAddInHeader && state.showAddControl ? (
           <div className={state.addActionLayout === 'stacked' ? 'mt-1' : undefined}>
             {addControl}

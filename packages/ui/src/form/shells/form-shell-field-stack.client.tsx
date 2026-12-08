@@ -1,45 +1,39 @@
 import type { ReactNode } from 'react'
 
 import { DialogPanelScrollRegion } from '../../components/ui/dialog-panel-scroll-region.client'
-import { Text } from '../../components/ui/text'
 import { FormItems } from '../containers/form-items.client'
 import { FormRhythmStack } from '../context/form-section.context'
 import { FormActionsBar, type FormActionsBarPlacement } from '../chrome/form-actions-bar'
 import { FormStickyScrollBody } from '../chrome/form-sticky-scroll-body.client'
 import { FormValueSyncEffects } from '../chrome/form-value-sync-effects.client'
+import { Text } from '../../components/ui/text'
 import type { FormItem, FormValueSync } from '../field-config'
+import type { FormShellLayoutMode } from './form-shell-layout.lib'
 
 export type FormShellFieldStackProps = {
   formId: string
   fields: FormItem[]
+  /** Field or panel body when the shell does not render {@link FormItems}. */
+  mainContent?: ReactNode
   /** Layout / vertical overrides on the scroll viewport when `externalFooter` — never horizontal inset. */
   contentClassName?: string
   scrollBodyClassName?: string
-  externalFooter: boolean
-  stickyFooter: boolean
-  boundedScroll?: boolean
-  formError?: string | null
-  valueSyncs?: FormValueSync[]
+  layoutMode: FormShellLayoutMode
   header?: ReactNode
   contentWrapper?: (content: React.ReactNode) => React.ReactNode
+  valueSyncs?: FormValueSync[]
 }
 
 type FormShellFieldStackScrollWrapOptions = Pick<
   FormShellFieldStackProps,
-  'contentClassName' | 'scrollBodyClassName' | 'externalFooter' | 'stickyFooter' | 'boundedScroll'
+  'contentClassName' | 'scrollBodyClassName' | 'layoutMode'
 >
 
 function wrapFormShellFieldStackScroll(
   stack: ReactNode,
-  {
-    contentClassName,
-    scrollBodyClassName,
-    externalFooter,
-    stickyFooter,
-    boundedScroll,
-  }: FormShellFieldStackScrollWrapOptions,
+  { contentClassName, scrollBodyClassName, layoutMode }: FormShellFieldStackScrollWrapOptions,
 ): ReactNode {
-  if (externalFooter) {
+  if (layoutMode === 'external') {
     return (
       <DialogPanelScrollRegion inset="section" viewportClassName={contentClassName}>
         {stack}
@@ -47,12 +41,17 @@ function wrapFormShellFieldStackScroll(
     )
   }
 
-  if (stickyFooter) {
+  if (layoutMode === 'docked') {
     return (
-      <FormStickyScrollBody
-        scrollBodyClassName={scrollBodyClassName}
-        boundedScroll={boundedScroll ?? false}
-      >
+      <FormStickyScrollBody scrollBodyClassName={scrollBodyClassName} boundedScroll>
+        {stack}
+      </FormStickyScrollBody>
+    )
+  }
+
+  if (layoutMode === 'document-sticky' || scrollBodyClassName) {
+    return (
+      <FormStickyScrollBody scrollBodyClassName={scrollBodyClassName} boundedScroll={false}>
         {stack}
       </FormStickyScrollBody>
     )
@@ -64,66 +63,84 @@ function wrapFormShellFieldStackScroll(
 export function FormShellFieldStack({
   formId,
   fields,
+  mainContent,
   contentClassName,
   scrollBodyClassName,
-  externalFooter,
-  stickyFooter,
-  boundedScroll,
-  formError,
-  valueSyncs,
+  layoutMode,
   header,
   contentWrapper,
+  valueSyncs,
 }: FormShellFieldStackProps) {
-  const stack = (
-    <FormRhythmStack className={externalFooter ? undefined : contentClassName}>
-      {!stickyFooter && !externalFooter && formError ? (
-        <Text variant="destructive" role="alert">
-          {formError}
-        </Text>
-      ) : null}
+  const fieldContent = mainContent ?? <FormItems items={fields} idPrefix={formId} />
+  const wrappedFieldContent = contentWrapper ? contentWrapper(fieldContent) : fieldContent
+
+  const stack = mainContent ? (
+    <FormRhythmStack className={layoutMode === 'external' ? undefined : contentClassName}>
       {header}
-      <FormItems items={fields} idPrefix={formId} />
-      {valueSyncs && valueSyncs.length > 0 ? (
-        <FormValueSyncEffects valueSyncs={valueSyncs} />
-      ) : null}
+      {wrappedFieldContent}
     </FormRhythmStack>
+  ) : (
+    <>
+      {header}
+      <FormRhythmStack className={layoutMode === 'external' ? undefined : contentClassName}>
+        {wrappedFieldContent}
+        {valueSyncs && valueSyncs.length > 0 ? (
+          <FormValueSyncEffects valueSyncs={valueSyncs} />
+        ) : null}
+      </FormRhythmStack>
+    </>
   )
 
-  const scrollWrappedStack = wrapFormShellFieldStackScroll(stack, {
+  return wrapFormShellFieldStackScroll(stack, {
     contentClassName,
     scrollBodyClassName,
-    externalFooter,
-    stickyFooter,
-    boundedScroll,
+    layoutMode,
   })
-
-  return contentWrapper && !stickyFooter ? contentWrapper(scrollWrappedStack) : scrollWrappedStack
 }
 
 export type FormFooterRegionProps = {
   stickyFooter: boolean
   formError?: string | null
+  validationSummary?: ReactNode
   footer: ReactNode
+  actionsBarClassName?: string
   actionsBarPlacement?: FormActionsBarPlacement
 }
 
 export function FormFooterRegion({
   stickyFooter,
   formError,
+  validationSummary,
   footer,
+  actionsBarClassName,
   actionsBarPlacement = 'sticky',
 }: FormFooterRegionProps) {
   if (stickyFooter) {
     return (
-      <FormActionsBar formError={formError} placement={actionsBarPlacement}>
+      <FormActionsBar
+        className={actionsBarClassName}
+        formError={formError}
+        validationSummary={validationSummary}
+        placement={actionsBarPlacement}
+      >
         {footer}
       </FormActionsBar>
     )
   }
 
-  if (!footer) {
+  if (!formError && !validationSummary && !footer) {
     return null
   }
 
-  return <div className="pt-4">{footer}</div>
+  return (
+    <>
+      {formError ? (
+        <Text variant="destructive" role="alert">
+          {formError}
+        </Text>
+      ) : null}
+      {validationSummary}
+      {footer ? <div className="pt-4">{footer}</div> : null}
+    </>
+  )
 }

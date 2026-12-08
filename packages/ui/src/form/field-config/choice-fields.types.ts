@@ -112,6 +112,7 @@ export interface CheckboxFieldConfig extends BaseFieldConfig {
 export interface BooleanFieldConfig extends BaseFieldConfig {
   type: 'boolean'
   defaultValue?: boolean
+  optionalDisclosure?: OptionalDisclosureConfig
   /** Outlined pill around the checkbox option. Omitted = plain intrinsic row. */
   shell?: 'outlined'
   tone?: ChoiceTone

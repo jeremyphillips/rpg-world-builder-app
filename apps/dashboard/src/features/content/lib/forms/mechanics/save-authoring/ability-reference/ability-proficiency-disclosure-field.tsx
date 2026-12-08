@@ -1,7 +1,7 @@
 import { formatSignedModifier } from '@rpg/contracts'
-import { OptionalFieldDisclosure } from '@rpg/ui'
-import { useFieldControlSize, useFieldPresentationSize } from '@rpg/ui/form'
-import { useFormContext, useWatch } from 'react-hook-form'
+import { FieldNode, type BooleanFieldConfig } from '@rpg/ui/form'
+import { useMemo } from 'react'
+import { useWatch } from 'react-hook-form'
 
 import type { AbilitySourcePreviewRole } from '@/lib/forms/project-ability-preview'
 
@@ -10,6 +10,7 @@ import type { AbilityPreviewContextAdapter } from '@rpg/contracts'
 
 export type AbilityProficiencyDisclosureFieldProps = {
   name: string
+  idPrefix: string
   role: AbilitySourcePreviewRole
   context: AbilityPreviewContextAdapter
   governingAbility?: string
@@ -53,48 +54,40 @@ function contributionPhrase(input: {
 
 export function AbilityProficiencyDisclosureField({
   name,
+  idPrefix,
   role,
   context,
 }: AbilityProficiencyDisclosureFieldProps) {
-  const presentationSize = useFieldPresentationSize()
-  const controlSize = useFieldControlSize()
-  const { setValue } = useFormContext()
-  const proficient = useWatch({ name })
-  const open = proficient === true
+  const proficient = useWatch({ name }) === true
   const snapshot = useAbilityPreviewContext(context)
 
   const bonusResolved = typeof snapshot.proficiencyBonus === 'number'
 
   const copy = contributionPhrase({
-    included: open,
+    included: proficient,
     role,
     bonusResolved,
     bonus: bonusResolved ? snapshot.proficiencyBonus : undefined,
   })
 
-  const controlId = `${name.replaceAll('.', '-')}-proficiency-disclosure`
+  const fieldConfig = useMemo((): BooleanFieldConfig => {
+    return {
+      type: 'boolean',
+      name,
+      label: 'Proficiency bonus',
+      hint:
+        proficient && copy.hint
+          ? { text: copy.hint, position: 'below-control' as const }
+          : undefined,
+      shouldUnregister: false,
+      optionalDisclosure: {
+        intent: 'add',
+        addLabel: copy.addLabel,
+        removeLabel: 'Remove proficiency bonus',
+        expandWhenPopulated: true,
+      },
+    }
+  }, [copy.addLabel, copy.hint, name, proficient])
 
-  return (
-    <OptionalFieldDisclosure
-      controlId={controlId}
-      fieldLabel={copy.addLabel}
-      addLabel={copy.addLabel}
-      addAccessibleName={copy.addAccessibleName}
-      removeAccessibleName="Remove proficiency bonus"
-      removeLabel="Remove proficiency bonus"
-      open={open}
-      labeled={open}
-      hint={open ? copy.hint : undefined}
-      onOpenChange={(next) =>
-        setValue(name, next, { shouldDirty: true, shouldValidate: true, shouldTouch: true })
-      }
-      onRemove={() =>
-        setValue(name, false, { shouldDirty: true, shouldValidate: true, shouldTouch: true })
-      }
-      size={presentationSize}
-      controlSize={controlSize}
-    >
-      {null}
-    </OptionalFieldDisclosure>
-  )
+  return <FieldNode config={fieldConfig} idPrefix={idPrefix} />
 }

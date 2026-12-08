@@ -12,7 +12,7 @@ import { useFormContext, type UseFieldArrayReturn } from 'react-hook-form'
 
 import type { ArrayConfig } from '../../field-config'
 import {
-  resolveArraySectionDensityParent,
+  type FormSectionContextValue,
   useFormSectionContext,
 } from '../../context/form-section.context'
 import { useArrayItemCollapseState } from '../../hooks/use-array-item-collapse-state.client'
@@ -44,6 +44,7 @@ type UseArrayFieldRendererStateOptions = {
   remove: UseFieldArrayReturn['remove']
   getValues: (name: string) => unknown
   watchedItems: unknown[] | undefined
+  arrayParentContext: FormSectionContextValue
 }
 
 export function useArrayFieldRendererState({
@@ -55,6 +56,7 @@ export function useArrayFieldRendererState({
   remove,
   getValues,
   watchedItems,
+  arrayParentContext,
 }: UseArrayFieldRendererStateOptions) {
   const { control, setValue } = useFormContext()
   const { addValidationSessionExpandKeys } = useFormUiContext()
@@ -63,7 +65,7 @@ export function useArrayFieldRendererState({
   const { depth } = sectionContext
   const chrome = resolveArrayFieldRendererChrome({
     config,
-    parentContext: resolveArraySectionDensityParent(sectionContext),
+    parentContext: arrayParentContext,
     depth,
     fieldsLength: fields.length,
   })

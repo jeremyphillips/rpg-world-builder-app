@@ -97,7 +97,7 @@ function registerJoinedPairSegment(
     )
   }
 
-  if (segment.end.kind === 'select') {
+  if (segment.end.kind === 'select' && segment.end.name) {
     registry.set(
       key(segment.end.name),
       controlEntry({
@@ -131,7 +131,7 @@ function registerJoinedPairField(
     )
   }
 
-  if (field.end.kind === 'select') {
+  if (field.end.kind === 'select' && field.end.name) {
     registry.set(
       key(field.end.name),
       controlEntry({

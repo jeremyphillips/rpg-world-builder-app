@@ -1,7 +1,7 @@
 /**
  * Registration-policy proof. Not a product fix.
  *
- * `<Form>` passes `shouldUnregister: true`. `<TabbedForm>` (`useTabbedFormSetup`)
+ * `<Form>` passes `shouldUnregister: true`. `<TabbedForm>` (`tabbed-form-setup.client`)
  * does not, so React Hook Form keeps its default `false` and clones
  * `defaultValues` into the live store before any field array mounts.
  *
@@ -426,6 +426,7 @@ describe('TabbedForm shell', () => {
               },
               {
                 kind: 'slot',
+                composition: 'content',
                 name: 'registration-probe',
                 render: () => <TabbedSnapshot />,
               },

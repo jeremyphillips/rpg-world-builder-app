@@ -56,8 +56,13 @@ export type JoinedPairStartOccupantConfig =
   | JoinedPairNumberOccupantConfig
   | JoinedPairSelectOccupantConfig
 
+/** End select without `name` is presentation-only; see `JoinedPairFieldConfig.presentationEndSelect`. */
+export type JoinedPairEndSelectOccupantConfig = Omit<JoinedPairSelectOccupantConfig, 'name'> & {
+  name?: string
+}
+
 export type JoinedPairEndOccupantConfig =
-  | JoinedPairSelectOccupantConfig
+  | JoinedPairEndSelectOccupantConfig
   | JoinedPairLabelOccupantConfig
 
 export type JoinedPairOccupantsConfig = {

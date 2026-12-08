@@ -26,10 +26,10 @@ describe('FieldLayout three-region anatomy', () => {
 
     const root = container.querySelector('[data-field-anatomy]')
     expect(root).not.toBeNull()
-    expect(root?.children).toHaveLength(3)
+    expect(root?.children).toHaveLength(2)
     expect(root?.children[0]).toHaveAttribute('data-field-label-region')
     expect(root?.children[1]).toHaveAttribute('data-field-control-region')
-    expect(root?.children[2]).toHaveAttribute('data-field-message-region')
+    expect(root?.querySelector('[data-field-message-region]')).toBeNull()
   })
 
   it('keeps below-label hints in the label region', () => {
@@ -44,7 +44,7 @@ describe('FieldLayout three-region anatomy', () => {
 
     const labelRegion = container.querySelector('[data-field-label-region]')
     expect(labelRegion).toContainElement(screen.getByText('Helper.'))
-    expect(container.querySelector('[data-field-message-region]')).not.toHaveTextContent('Helper.')
+    expect(container.querySelector('[data-field-message-region]')).toBeNull()
   })
 
   it('places below-control hints and errors in the message region', () => {
@@ -74,8 +74,7 @@ describe('FieldLayout three-region anatomy', () => {
       </Field.Root>,
     )
 
-    const labelRegion = container.querySelector('[data-field-label-region]')
-    expect(labelRegion?.childElementCount).toBe(0)
+    expect(container.querySelector('[data-field-label-region]')).toBeNull()
     expect(container.querySelector('[data-field-control-region]')).toHaveTextContent(
       'Starting point',
     )
@@ -88,8 +87,7 @@ describe('FieldLayout three-region anatomy', () => {
       </Field.Root>,
     )
 
-    const labelRegion = container.querySelector('[data-field-label-region]')
-    expect(labelRegion?.childElementCount).toBe(0)
+    expect(container.querySelector('[data-field-label-region]')).toBeNull()
     expect(screen.getByText('Limit').closest('label')).toHaveClass('sr-only')
     expect(screen.getByLabelText('Limit')).toBeInTheDocument()
   })
@@ -108,7 +106,7 @@ describe('FieldLayout three-region anatomy', () => {
     const controlRegion = container.querySelector('[data-field-control-region]')
     expect(infoButton).not.toHaveClass('sr-only')
     expect(controlRegion).toContainElement(infoButton)
-    expect(container.querySelector('[data-field-label-region]')?.childElementCount).toBe(0)
+    expect(container.querySelector('[data-field-label-region]')).toBeNull()
     expect(screen.getByText('Limit').closest('label')).toHaveClass('sr-only')
   })
 
@@ -138,16 +136,14 @@ describe('FieldLayout three-region anatomy', () => {
     expect(screen.getByText('Child').closest('label')).not.toHaveClass('sr-only')
   })
 
-  it('renders an empty label region when the field has no label', () => {
+  it('omits an empty label region in column layout when the field has no label', () => {
     const { container } = render(
       <Field.Root id="name" anatomy>
         <FieldLayout label={null} control={<input aria-label="Name" />} />
       </Field.Root>,
     )
 
-    const labelRegion = container.querySelector('[data-field-label-region]')
-    expect(labelRegion).not.toBeNull()
-    expect(labelRegion?.childElementCount).toBe(0)
+    expect(container.querySelector('[data-field-label-region]')).toBeNull()
   })
 })
 
@@ -177,9 +173,9 @@ describe('field anatomy region row tracks', () => {
 })
 
 describe('field anatomy region spacing tokens', () => {
-  it('uses has-* padding so empty regions contribute no intrinsic height', () => {
-    expect(fieldLabelRegionVariants({ size: 'md' })).toContain('ui-field-label-region--md')
-    expect(fieldMessageRegionVariants({ size: 'md' })).toContain('has-[*]:pt-1.5')
-    expect(fieldLabelRegionVariants({ size: 'sm' })).toContain('ui-field-label-region--sm')
+  it('uses ui-field BEM shells without region padding utilities', () => {
+    expect(fieldLabelRegionVariants()).toContain('ui-field__heading')
+    expect(fieldMessageRegionVariants()).toContain('ui-field__message')
+    expect(fieldMessageRegionVariants()).not.toContain('pt-')
   })
 })

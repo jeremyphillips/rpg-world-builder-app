@@ -3,11 +3,10 @@
 import * as React from 'react'
 
 import { fieldSeparatorVariants, type FieldSeparator } from '../../components/ui/field.variants'
-import { resolveFormDensity } from '../form-density'
 import { useDependsOnValues } from '../config/form-depends-on.client'
 import type { FieldConfig, FieldVisibility } from '../field-config'
 import { resolveFieldConfigBoundNames } from '../field-config'
-import { useFormSectionContext } from '../context/form-section.context'
+import { useFormSectionRhythm } from '../context/form-section.context'
 import { useClearFieldErrorsOnHide } from '../hooks/use-clear-field-errors-on-hide.client'
 import { FieldRenderer } from '../renderers/field-renderer.client'
 
@@ -26,8 +25,7 @@ export interface FieldSeparatorWrapperProps {
 
 /** Applies an optional trailing divider wrapper, inheriting stack rhythm from section context. */
 export function FieldSeparatorWrapper({ separator, children }: FieldSeparatorWrapperProps) {
-  const { density } = useFormSectionContext()
-  const { rhythm } = resolveFormDensity(density)
+  const rhythm = useFormSectionRhythm()
   if (!separator) return children
   return (
     <div data-field-separator="" className={fieldSeparatorVariants({ tone: separator, rhythm })}>

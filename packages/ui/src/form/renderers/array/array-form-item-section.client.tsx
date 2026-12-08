@@ -11,9 +11,9 @@ import {
   FormSectionContext,
   type FormSectionContextValue,
 } from '../../context/form-section.context'
-import { buildArraySectionChildContext } from '../../containers/form-section-child-context.lib'
+import { buildArraySectionContexts } from '../../containers/form-section-child-context.lib'
 import { FieldSeparatorWrapper } from '../../containers/form-conditional.client'
-import { resolveFormDensity } from '../../form-density'
+import { useFieldPresentationSize } from '../../context/form-section.context'
 import type { ArrayConfig } from '../../field-config'
 import { ArrayFieldRenderer } from './array-field-renderer.client'
 
@@ -25,6 +25,24 @@ export interface ArrayFormItemSectionProps {
   depth: number
 }
 
+function ArraySectionChrome({
+  wrapSectionChrome,
+  arrayFieldChrome,
+  children,
+}: {
+  wrapSectionChrome: boolean
+  arrayFieldChrome: ReturnType<typeof resolveEffectiveFieldChrome>
+  children: React.ReactNode
+}) {
+  const arraySize = useFieldPresentationSize()
+  if (!wrapSectionChrome) return children
+  return (
+    <FormFieldChromeShell chrome={arrayFieldChrome} size={arraySize}>
+      {children}
+    </FormFieldChromeShell>
+  )
+}
+
 /** Form-item wrapper for `kind: 'array'` — resolves section context and RHF name prefix. */
 export function ArrayFormItemSection({
   item,
@@ -33,8 +51,6 @@ export function ArrayFormItemSection({
   namePrefix,
   depth,
 }: ArrayFormItemSectionProps) {
-  const arrayDensity = item.density ?? parentContext.density
-  const { size: arraySize } = resolveFormDensity(arrayDensity)
   const arrayFieldChrome = resolveEffectiveFieldChrome(
     { chrome: item.fieldChrome },
     {
@@ -44,9 +60,9 @@ export function ArrayFormItemSection({
   )
   const wrapSectionChrome = hasActiveFieldChrome(arrayFieldChrome)
 
-  const arrayChildContext = React.useMemo(
+  const arrayContexts = React.useMemo(
     () =>
-      buildArraySectionChildContext(parentContext, depth, item, {
+      buildArraySectionContexts(parentContext, depth, item, {
         sectionChromeActive: wrapSectionChrome,
       }),
     [parentContext, depth, item, wrapSectionChrome],
@@ -54,22 +70,22 @@ export function ArrayFormItemSection({
 
   const fullArrayName = namePrefix ? `${namePrefix}.${item.name}` : item.name
   const renderer = (
-    <FormSectionContext.Provider value={arrayChildContext}>
-      <ArrayFieldRenderer
-        config={item}
-        idPrefix={idPrefix}
-        fullName={fullArrayName}
-        sectionLayout={{ wrapSectionChrome }}
-      />
-    </FormSectionContext.Provider>
+    <ArrayFieldRenderer
+      config={item}
+      idPrefix={idPrefix}
+      fullName={fullArrayName}
+      sectionLayout={{ wrapSectionChrome }}
+      itemFieldsContext={arrayContexts.body}
+      arrayParentContext={parentContext}
+    />
   )
 
-  const content = wrapSectionChrome ? (
-    <FormFieldChromeShell chrome={arrayFieldChrome} size={arraySize}>
-      {renderer}
-    </FormFieldChromeShell>
-  ) : (
-    renderer
+  const content = (
+    <FormSectionContext.Provider value={arrayContexts.presentation}>
+      <ArraySectionChrome wrapSectionChrome={wrapSectionChrome} arrayFieldChrome={arrayFieldChrome}>
+        {renderer}
+      </ArraySectionChrome>
+    </FormSectionContext.Provider>
   )
 
   return <FieldSeparatorWrapper separator={item.separator}>{content}</FieldSeparatorWrapper>

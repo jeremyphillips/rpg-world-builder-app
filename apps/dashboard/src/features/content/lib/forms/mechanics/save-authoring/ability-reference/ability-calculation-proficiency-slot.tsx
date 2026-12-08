@@ -12,11 +12,13 @@ export function AbilityCalculationProficiencySlot({
   referenceName,
   role,
   context,
+  idPrefix,
 }: {
   proficientName: string
   referenceName: string
   role: AbilitySourcePreviewRole
   context: AbilityPreviewContextAdapter
+  idPrefix: string
 }) {
   const { getValues } = useFormContext<AbilityReferenceFormSlice>()
   const reference = useWatch({ name: referenceName })
@@ -25,6 +27,7 @@ export function AbilityCalculationProficiencySlot({
   return (
     <AbilityProficiencyDisclosureField
       name={proficientName}
+      idPrefix={idPrefix}
       role={role}
       context={context}
       governingAbility={governingAbility}

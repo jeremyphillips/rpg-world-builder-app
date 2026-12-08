@@ -13,10 +13,17 @@ export type ResolveFormSectionHeaderPresentationInput = {
 export function resolveFormSectionHeaderPresentation(
   options: ResolveFormSectionHeaderPresentationInput,
 ): { rhythm: FieldRhythm; size: FieldSize } {
+  const inheritedFromContext =
+    options.inheritedDensity !== undefined
+      ? resolveFormDensity(options.inheritedDensity)
+      : resolveFormDensity(DEFAULT_FORM_DENSITY)
+
   if (options.rhythm !== undefined || options.size !== undefined) {
+    const paired =
+      options.density !== undefined ? resolveFormDensity(options.density) : inheritedFromContext
     return {
-      rhythm: options.rhythm ?? 'comfortable',
-      size: options.size ?? 'md',
+      rhythm: options.rhythm ?? paired.rhythm,
+      size: options.size ?? paired.size,
     }
   }
   if (options.density !== undefined) {

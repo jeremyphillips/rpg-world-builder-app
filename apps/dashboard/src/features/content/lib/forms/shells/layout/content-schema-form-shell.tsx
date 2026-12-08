@@ -31,6 +31,8 @@ import { ContentPreviewUiProvider } from '../../preview/content-preview-ui-conte
 import { resolveContentPublishSchema } from '../edit/content-edit-load'
 import {
   CONTENT_FORM_TAB_SEARCH_PARAM,
+  applyContentFormTabSearchParam,
+  resolveContentFormActiveTabId,
   resolveContentFormTabFromSearch,
 } from './content-form-tab-search.lib'
 import { ContentFormPublishValidationBridge } from '../../validation/content-form-publish-validation.client'
@@ -154,7 +156,7 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
   scrollMode,
   previewEnabled,
 }: ContentSchemaFormShellProps<TFormValues>) {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [hasAttemptedPublish, setHasAttemptedPublish] = React.useState(false)
   const [publishPresentationIssues, setPublishPresentationIssues] = React.useState<FormIssue[]>([])
   const markPublishAttempted = React.useCallback(() => {
@@ -194,13 +196,38 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
         : undefined,
     [headerProps.ctx, headerProps.def, tabs],
   )
-  const defaultActiveTabId = React.useMemo(
+  const initialDefaultActiveTabIdRef = React.useRef<string | undefined | 'pending'>('pending')
+  if (initialDefaultActiveTabIdRef.current === 'pending' && tabbedFormTabs) {
+    initialDefaultActiveTabIdRef.current = resolveContentFormTabFromSearch(
+      tabbedFormTabs,
+      searchParams.get(CONTENT_FORM_TAB_SEARCH_PARAM),
+    )
+  }
+  const defaultActiveTabId =
+    initialDefaultActiveTabIdRef.current === 'pending'
+      ? undefined
+      : initialDefaultActiveTabIdRef.current
+  const activeTabId = React.useMemo(
     () =>
-      resolveContentFormTabFromSearch(
+      resolveContentFormActiveTabId(
         tabbedFormTabs,
         searchParams.get(CONTENT_FORM_TAB_SEARCH_PARAM),
       ),
     [searchParams, tabbedFormTabs],
+  )
+  const handleActiveTabChange = React.useCallback(
+    (nextTabId: string) => {
+      if (!tabbedFormTabs?.length) return
+      const defaultTabId = tabbedFormTabs[0]!.id
+      setSearchParams(
+        (current) => {
+          const next = applyContentFormTabSearchParam(current, nextTabId, defaultTabId)
+          return next.toString() === current.toString() ? current : next
+        },
+        { replace: false },
+      )
+    },
+    [setSearchParams, tabbedFormTabs],
   )
   const publishFields = React.useMemo(
     () => (tabbedFormTabs ? collectTabbedFormResolverItems(tabbedFormTabs) : (fields ?? [])),
@@ -268,6 +295,8 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
               schema={schema}
               tabs={tabbedFormTabs}
               defaultActiveTabId={defaultActiveTabId}
+              activeTabId={activeTabId}
+              onActiveTabChange={handleActiveTabChange}
               defaultValues={defaultValues}
               valueSyncs={valueSyncs}
               onSubmit={handleSubmit}

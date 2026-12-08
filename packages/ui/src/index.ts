@@ -419,6 +419,11 @@ export {
   type FieldWidthVariantProps,
   type FieldWidth,
 } from './components/ui/field-control.variants'
+export { DEFAULT_FIELD_SIZE } from './components/ui/field-sizing.variants'
+export {
+  usePrimitiveControlSize,
+  resolvePrimitiveControlSize,
+} from './components/ui/field-primitive-control-size.client'
 export {
   fieldControlSizeClasses,
   fieldDigitSizeClasses,
@@ -438,6 +443,7 @@ export {
 } from './components/ui/field-sizing.variants'
 export {
   Field,
+  FieldHintText,
   FieldLabelAssociation,
   useFieldRootContext,
   type FieldSize,
@@ -489,6 +495,7 @@ export {
   type FieldAnatomyRegionProps,
 } from './components/ui/field-anatomy-regions'
 export { TextField, type TextFieldProps } from './components/ui/text-field'
+export { TextFieldTrailingActionControl } from './components/ui/text-field-trailing-action.client'
 export {
   SearchBar,
   type SearchBarAppearance,
@@ -504,11 +511,7 @@ export {
   type TextSuggestionsFieldProps,
 } from './components/ui/text-suggestions-field.client'
 export { TextareaField, type TextareaFieldProps } from './components/ui/textarea-field'
-export {
-  OptionalDisclosureAction,
-  OptionalFieldDisclosure,
-  type OptionalFieldDisclosureProps,
-} from './components/ui/optional-field-disclosure.client'
+export { OptionalDisclosureAction } from './components/ui/optional-disclosure-action.client'
 export { NumberField, type NumberFieldProps } from './components/ui/number-field'
 export {
   DiceFormulaField,
@@ -712,9 +715,6 @@ export {
   fieldAnatomyStackVariants,
   fieldArrayItemListClasses,
   fieldArrayItemVariants,
-  fieldGroupBottomMarginClasses,
-  fieldGroupFlexStackClasses,
-  fieldGroupStackClasses,
   fieldInlineCheckboxControlColumnClasses,
   fieldInlineControlRowClasses,
   fieldInlineSentenceClasses,
@@ -722,6 +722,7 @@ export {
   fieldInlineToggleRowClasses,
   fieldLabelContentClusterClasses,
   fieldLabelHintStackClasses,
+  fieldHeadingRegionVariants,
   fieldLabelRegionVariants,
   fieldLabelVariants,
   fieldMessageRegionVariants,
@@ -729,9 +730,7 @@ export {
   fieldSeparatorVariants,
   fieldStackRhythmVariants,
   fieldSettingsRowClasses,
-  fieldToggleDependentStackClasses,
   formDependentInsetSpacing,
-  resolveDependentInsetClasses,
   resolveFormInsetPaddingClasses,
   type FieldHintPosition,
   type FieldLabelPlacement,

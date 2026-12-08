@@ -9,14 +9,7 @@ import type {
 import type { ContentMediaDomain } from '@rpg/contracts'
 import { useMemo } from 'react'
 import { useWatch } from 'react-hook-form'
-import { cn, fieldStackRhythmVariants } from '@rpg/ui'
-import {
-  FormItems,
-  FormRhythmStack,
-  resolveFormDensity,
-  useFormSectionContext,
-  type FormItem,
-} from '@rpg/ui/form'
+import { FormItems, FormRhythmStack, useFormSectionContext, type FormItem } from '@rpg/ui/form'
 
 import type { UnsavedChangesConfirmController } from '@/lib/form-unsaved-changes-guard'
 import type { CampaignAvailabilityPresentation } from '@/lib/campaign-availability/campaign-availability-form-fields'
@@ -115,7 +108,6 @@ export function ContentFormHeader({
   formMode,
 }: ContentFormCampaignAccessProps) {
   const { density } = useFormSectionContext()
-  const { rhythm } = resolveFormDensity(density)
   const idPrefix = formKey ?? 'content-form'
   const nameItem = def.nameField(ctx)
   const availabilityItem: FormItem | undefined = campaignId
@@ -143,7 +135,7 @@ export function ContentFormHeader({
     : [nameItem]
 
   return (
-    <div className={cn(fieldStackRhythmVariants({ rhythm }))}>
+    <FormRhythmStack>
       <div className="flex items-start justify-between gap-4">
         {form && mediaConfig ? (
           <ContentMediaIdentitySlot
@@ -164,7 +156,7 @@ export function ContentFormHeader({
           </FormRhythmStack>
         </div>
       </div>
-    </div>
+    </FormRhythmStack>
   )
 }
 

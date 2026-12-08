@@ -11,7 +11,7 @@ import {
   fieldAnatomyStackVariants,
 } from '@rpg/ui'
 import type { RestKind } from '@rpg/contracts'
-import { FormSectionHeader, resolveFormDensity, useFormSectionContext } from '@rpg/ui/form'
+import { FormSectionHeader, useFieldPresentationSize } from '@rpg/ui/form'
 import type { SlotProgression } from '@rpg/contracts'
 
 import { TableBuilderModal } from '@/lib/table-builder/ui'
@@ -60,8 +60,7 @@ export function SlotProgressionsField() {
   const createLabelId = useId()
   const createRecoveryId = useId()
   const form = useFormContext<SpellcastingRulesFormSlice>()
-  const { density } = useFormSectionContext()
-  const { size } = resolveFormDensity(density)
+  const size = useFieldPresentationSize()
 
   // useController (not useWatch) so the path registers with react-hook-form:
   // the schema Form shell mounts with `shouldUnregister: true`, and unregistered

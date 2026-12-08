@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { FormProvider, useForm } from 'react-hook-form'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
+import { FieldPresenceProvider } from '../../form/renderers/presence/field-presence-context.client'
+import type { FieldPresenceFrame } from '../../form/renderers/presence/field-presence.types'
 import { FormField } from './form-field'
 
 describe('FormField', () => {
@@ -178,5 +181,83 @@ describe('FormField', () => {
       </FormField>,
     )
     await expectNoAxeViolations(container)
+  })
+})
+
+function presenceFrame(open: boolean, labeled: boolean): FieldPresenceFrame {
+  return {
+    commands: {
+      isPopulated: open,
+      requestAdd: () => undefined,
+      requestRemove: () => undefined,
+    },
+    chrome: {
+      intent: 'add',
+      addLabel: 'Add score',
+      removeLabel: 'Remove score',
+      addAccessibleName: 'Add score',
+      removeAccessibleName: 'Remove score',
+      expandWhenPopulated: true,
+      labeled,
+      addDisabled: false,
+    },
+  }
+}
+
+function PresenceFormField({
+  frame,
+  labelPosition,
+}: {
+  frame: FieldPresenceFrame
+  labelPosition: 'settings' | 'inline'
+}) {
+  const form = useForm()
+  return (
+    <FormProvider {...form}>
+      <FieldPresenceProvider value={frame}>
+        <FormField
+          id="score"
+          label="Minimum ability score"
+          hint="Applied to every primary ability."
+          error="Score is required."
+          labelPosition={labelPosition}
+        >
+          <input data-testid="control" />
+        </FormField>
+      </FieldPresenceProvider>
+    </FormProvider>
+  )
+}
+
+describe('FormField presence control wrap', () => {
+  it('does not give a collapsed settings add affordance the field control id', () => {
+    render(<PresenceFormField frame={presenceFrame(false, false)} labelPosition="settings" />)
+    const add = screen.getByRole('button', { name: 'Add score' })
+    expect(add).not.toHaveAttribute('id', 'score')
+    expect(add).not.toHaveAttribute('aria-describedby')
+    expect(screen.queryByTestId('control')).not.toBeInTheDocument()
+  })
+
+  it('does not wrap a null control when a labeled settings field is collapsed', () => {
+    render(<PresenceFormField frame={presenceFrame(false, true)} labelPosition="settings" />)
+    const add = screen.getByRole('button', { name: 'Add score' })
+    expect(add).not.toHaveAttribute('id', 'score')
+    expect(add).not.toHaveAttribute('aria-describedby')
+    expect(screen.queryByTestId('control')).not.toBeInTheDocument()
+  })
+
+  it('does not give a collapsed inline add affordance the field control id', () => {
+    render(<PresenceFormField frame={presenceFrame(false, false)} labelPosition="inline" />)
+    const add = screen.getByRole('button', { name: 'Add score' })
+    expect(add).not.toHaveAttribute('id', 'score')
+    expect(add).not.toHaveAttribute('aria-describedby')
+    expect(screen.queryByTestId('control')).not.toBeInTheDocument()
+  })
+
+  it('still wires an open settings control through Field.Control', () => {
+    render(<PresenceFormField frame={presenceFrame(true, false)} labelPosition="settings" />)
+    const control = screen.getByTestId('control')
+    expect(control).toHaveAttribute('id', 'score')
+    expect(control.getAttribute('aria-describedby')).toContain('score-error')
   })
 })

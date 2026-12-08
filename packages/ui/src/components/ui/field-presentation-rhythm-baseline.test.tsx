@@ -5,24 +5,34 @@ import { fileURLToPath } from 'node:url'
 
 import { render, screen } from '@testing-library/react'
 import type { Browser } from 'playwright'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { FormProvider, useForm } from 'react-hook-form'
+
+import { FormItems } from '../../form/containers/form-items.client'
+import type { FormItem } from '../../form/field-config'
+import { FormRhythmStack, FormSectionProvider } from '../../form/context/form-section.context'
 import { CompositeGroup } from '../../form/presentation/composite-group.client'
 import { launchHeadlessChromium } from '../../test-utils/launch-headless-chromium.lib'
+import { Field } from './field.client'
 import { FieldGroup } from './field-group'
-import { FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
-import { OptionalFieldDisclosure } from './optional-field-disclosure.client'
+import { FieldLayout } from './field-layout'
+import { FormField } from './form-field'
 import { SwitchField } from './switch-field'
 import { TextField } from './text-field'
+import { fieldControlBandVariants } from './field-control-band.variants'
 import {
   fieldAnatomyStackVariants,
+  fieldInlineSwitchControlColumnClasses,
   fieldInlineToggleRowClasses,
   fieldLabelHintStackClasses,
   fieldLabelRegionVariants,
   fieldLabelVariants,
   fieldMessageRegionVariants,
+  fieldSettingsRowClasses,
   fieldStackRhythmVariants,
-  resolveFieldGroupBodyGap,
+  resolveFieldGroupBodyRelationshipClassName,
   resolveFieldGroupLegendClassName,
 } from './field.variants'
 
@@ -35,16 +45,15 @@ const globalsPath = join(here, '../../styles/globals.css')
  */
 const E4_ANATOMY_STACK_GAP_PX = { sm: 4, md: 6, lg: 6 } as const
 const E4_LABEL_HINT_STACK_GAP_PX = 2
-const E4_MESSAGE_REGION_TOP_PADDING_PX = 6
+const E4_CONTROL_TO_MESSAGE_GAP_PX = { sm: 4, md: 6, lg: 6 } as const
 const E4_LABEL_FONT_PX = { sm: 13, md: 15, lg: 16 } as const
 const E4_HINT_FONT_PX = { sm: 12, md: 14 } as const
 const E4_SUPPORTING_FONT_PX = { sm: 13, md: 15, lg: 16 } as const
 const E4_LABEL_MIN_HEIGHT_PX = { sm: 16, md: 22, lg: 22, inlineSwitch: 20 } as const
 const E4_STACK_RHYTHM_GAP_PX = { compact: 16, comfortable: 24 } as const
 const E4_INLINE_TOGGLE_ROW_GAP_PX = 8
-const E4_FIELD_GROUP_SECTION_BODY_MARGIN_TOP_PX = 20
-/** Legend `mb-5` plus body `mt-5` (section tier, comfortable rhythm). */
-const E4_FIELD_GROUP_SECTION_LEGEND_BODY_DISTANCE_PX = 40
+const E4_FIELD_GROUP_SECTION_BODY_MARGIN_TOP_PX = 16
+const E4_FIELD_GROUP_SECTION_LEGEND_BODY_DISTANCE_PX = 16
 
 const TOLERANCE_PX = 1
 
@@ -56,12 +65,11 @@ const labelCopy = fieldLabelVariants({ copy: true })
 const labelInlineSwitch = fieldLabelVariants({ placement: 'inlineSwitch' })
 const hintBlock = 'ui-field-hint'
 const summaryBlock = 'ui-field-summary'
-const labelRegionMd = fieldLabelRegionVariants({ size: 'md' })
-const labelRegionSm = fieldLabelRegionVariants({ size: 'sm' })
-const messageRegionMd = fieldMessageRegionVariants({ size: 'md' })
+const headingRegionMd = fieldLabelRegionVariants()
+const messageRegionMd = fieldMessageRegionVariants()
 const stackRhythmCompact = fieldStackRhythmVariants({ rhythm: 'compact' })
 const stackRhythmComfortable = fieldStackRhythmVariants({ rhythm: 'comfortable' })
-const fieldGroupSectionBody = resolveFieldGroupBodyGap({ size: 'section', rhythm: 'comfortable' })
+const fieldGroupSectionBody = resolveFieldGroupBodyRelationshipClassName('comfortable')
 const fieldGroupSectionLegend = resolveFieldGroupLegendClassName({ size: 'section' })
 
 type TailwindNode = {
@@ -87,6 +95,84 @@ function near(actual: number, expected: number, tolerance = TOLERANCE_PX): void 
   expect(actual).toBeLessThanOrEqual(expected + tolerance)
 }
 
+function extractClassNamesFromHtml(html: string): string[] {
+  const tokens = new Set<string>()
+  const classAttr = /class="([^"]*)"/g
+  let match: RegExpExecArray | null
+  while ((match = classAttr.exec(html)) !== null) {
+    for (const token of (match[1] ?? '').split(/\s+/)) {
+      if (token) tokens.add(token)
+    }
+  }
+  return [...tokens]
+}
+
+const controlBandSm = fieldControlBandVariants({ size: 'sm', band: 'single-line' })
+const controlBandMd = fieldControlBandVariants({ size: 'md', band: 'single-line' })
+
+function buildFcP103ComponentProbeMarkup(): string {
+  return renderToStaticMarkup(
+    <>
+      <section id="probe-lg-in-compact">
+        <FormSectionProvider density="compact">
+          <FormRhythmStack>
+            <TextField id="stack-sm" label="Compact default" />
+            <TextField id="stack-lg" label="Large presentation" size="lg" />
+          </FormRhythmStack>
+        </FormSectionProvider>
+      </section>
+
+      <section id="probe-settings-compact">
+        <FormField
+          id="settings-compact"
+          label="Setting"
+          labelPosition="settings"
+          error="Required."
+          size="sm"
+        >
+          <input id="settings-compact-input" readOnly />
+        </FormField>
+      </section>
+
+      <section id="probe-settings-md">
+        <FormField
+          id="settings-md"
+          label="Setting"
+          labelPosition="settings"
+          error="Required."
+          size="md"
+        >
+          <input id="settings-md-input" readOnly />
+        </FormField>
+      </section>
+
+      <section id="probe-switch-inline-compact">
+        <SwitchField
+          id="switch-compact"
+          label="Toggle"
+          hint="Helper copy."
+          hintPosition="below-control"
+          error="Required."
+          size="sm"
+        />
+      </section>
+
+      <section id="probe-switch-inline-md">
+        <SwitchField
+          id="switch-md"
+          label="Toggle"
+          hint="Helper copy."
+          hintPosition="below-control"
+          error="Required."
+          size="md"
+        />
+      </section>
+    </>,
+  )
+}
+
+const fcP103ComponentProbeMarkup = buildFcP103ComponentProbeMarkup()
+
 describe('field presentation rhythm baseline (E4)', () => {
   let browser: Browser
   let css: string
@@ -111,13 +197,14 @@ describe('field presentation rhythm baseline (E4)', () => {
       'ui-field-description--section',
       'ui-field-legend',
       'ui-field-legend--section',
-      ...labelRegionMd.split(/\s+/),
-      ...labelRegionSm.split(/\s+/),
+      ...headingRegionMd.split(/\s+/),
       ...messageRegionMd.split(/\s+/),
       ...stackRhythmCompact.split(/\s+/),
       ...stackRhythmComfortable.split(/\s+/),
-      fieldGroupSectionBody,
+      ...fieldGroupSectionBody.split(/\s+/),
       ...fieldGroupSectionLegend.split(/\s+/),
+      'ui-field-group__heading',
+      'gap-2',
       fieldLabelHintStackClasses,
       fieldInlineToggleRowClasses,
       'flex',
@@ -146,10 +233,20 @@ describe('field presentation rhythm baseline (E4)', () => {
       'ui-field-anatomy--sm',
       'ui-field-anatomy--md',
       'ui-field-anatomy--lg',
-      'ui-field-label-region',
-      'ui-field-label-region--sm',
-      'ui-field-label-region--md',
-      'pt-1.5',
+      'ui-field',
+      'ui-field__heading',
+      'ui-field__message',
+      fieldSettingsRowClasses,
+      ...controlBandSm.split(/\s+/),
+      ...controlBandMd.split(/\s+/),
+      ...fieldInlineSwitchControlColumnClasses.split(/\s+/),
+      'ui-field-label__cluster',
+      'ui-field-error',
+      'ui-switch',
+      'ui-switch__track',
+      'ui-switch__thumb',
+      'read-only:pointer-events-none',
+      ...extractClassNamesFromHtml(fcP103ComponentProbeMarkup),
     ])
     browser = await launchHeadlessChromium()
   }, 180_000)
@@ -245,18 +342,11 @@ describe('field presentation rhythm baseline (E4)', () => {
     expect(sizes.supportMd).toBe(sizes.labelMd)
   })
 
-  it('contrasts message region anatomy padding vs rhythm shell', async () => {
+  it('uses ui-field row-gap for label, control, and message region spacing', async () => {
     const page = await browser.newPage()
     await page.setContent(`<!doctype html><body>
-      <div id="anatomy-empty" class="${messageRegionMd.split(/\s+/).join(' ')}"></div>
-      <div id="anatomy-filled" class="${messageRegionMd.split(/\s+/).join(' ')}">
-        <p data-field-presentation-size="md" class="${hintBlock}">Below control</p>
-      </div>
-      <div id="rhythm-filled" class="min-w-0">
-        <p data-field-presentation-size="md" class="${hintBlock}">Rhythm track</p>
-      </div>
-      <div class="${stackMd}" id="flat-md">
-        <div class="${labelRegionMd}" id="flat-label-region">
+      <div class="ui-field" data-field-presentation-size="md" id="flat-md">
+        <div class="${headingRegionMd}" id="flat-label-region">
           <label data-field-presentation-size="md" class="${labelBase}">Name</label>
         </div>
         <div id="flat-control"><input style="height:32px;width:120px" /></div>
@@ -264,13 +354,19 @@ describe('field presentation rhythm baseline (E4)', () => {
           <p data-field-presentation-size="md" class="${hintBlock}">Helper</p>
         </div>
       </div>
+      <div class="ui-field" data-field-presentation-size="sm" id="flat-sm">
+        <div class="${headingRegionMd}" id="flat-sm-label-region">
+          <label data-field-presentation-size="sm" class="${labelBase}">Name</label>
+        </div>
+        <div id="flat-sm-control"><input style="height:32px;width:120px" /></div>
+        <div class="${messageRegionMd}" id="flat-sm-message">
+          <p data-field-presentation-size="sm" class="${hintBlock}">Helper</p>
+        </div>
+      </div>
     </body>`)
     await page.addStyleTag({ content: css })
 
     const spacing = await page.evaluate(() => {
-      const height = (id: string) => document.getElementById(id)!.getBoundingClientRect().height
-      const paddingTop = (id: string) =>
-        parseFloat(getComputedStyle(document.getElementById(id)!).paddingTop)
       const gap = (id: string) => parseFloat(getComputedStyle(document.getElementById(id)!).rowGap)
       const distance = (fromId: string, toId: string) => {
         const from = document.getElementById(fromId)!
@@ -278,20 +374,18 @@ describe('field presentation rhythm baseline (E4)', () => {
         return to.getBoundingClientRect().top - from.getBoundingClientRect().bottom
       }
       return {
-        emptyAnatomyHeight: height('anatomy-empty'),
-        filledAnatomyPaddingTop: paddingTop('anatomy-filled'),
-        rhythmPaddingTop: paddingTop('rhythm-filled'),
         flatStackGap: gap('flat-md'),
         labelToControl: distance('flat-label-region', 'flat-control'),
+        controlToMessageMd: distance('flat-control', 'flat-message'),
+        controlToMessageSm: distance('flat-sm-control', 'flat-sm-message'),
       }
     })
     await page.close()
 
-    expect(spacing.emptyAnatomyHeight).toBeLessThanOrEqual(TOLERANCE_PX)
-    near(spacing.filledAnatomyPaddingTop, E4_MESSAGE_REGION_TOP_PADDING_PX)
-    expect(spacing.rhythmPaddingTop).toBeLessThanOrEqual(TOLERANCE_PX)
     near(spacing.flatStackGap, E4_ANATOMY_STACK_GAP_PX.md)
     near(spacing.labelToControl, E4_ANATOMY_STACK_GAP_PX.md)
+    near(spacing.controlToMessageMd, E4_CONTROL_TO_MESSAGE_GAP_PX.md)
+    near(spacing.controlToMessageSm, E4_CONTROL_TO_MESSAGE_GAP_PX.sm)
   })
 
   it('records wrapped label→hint stack and field stack rhythm', async () => {
@@ -361,13 +455,15 @@ describe('field presentation rhythm baseline (E4)', () => {
     near(inlineToggle.switchBand, 20)
   })
 
-  it('records grouped fieldset legend → body margin (section tier)', async () => {
+  it('records grouped fieldset cluster → body margin (section tier)', async () => {
     const page = await browser.newPage()
     await page.setContent(
       `<!doctype html><body>
       <fieldset class="border-0 p-0 m-0 min-w-0">
-        <legend class="w-full min-w-0 ${fieldGroupSectionLegend}">
-          <span data-field-presentation-size="md" class="${labelCopy}">Character basics</span>
+        <legend class="w-full min-w-0">
+          <div data-field-heading-cluster class="ui-field-group__heading flex flex-col gap-2 min-w-0">
+            <span class="${fieldGroupSectionLegend}">Character basics</span>
+          </div>
         </legend>
         <div id="section-body" class="${fieldGroupSectionBody} flex flex-col gap-6">
           <motion-div>field</motion-div>
@@ -378,17 +474,122 @@ describe('field presentation rhythm baseline (E4)', () => {
     await page.addStyleTag({ content: css })
 
     const group = await page.evaluate(() => {
-      const legend = document.querySelector('legend span')!
+      const cluster = document.querySelector('[data-field-heading-cluster]')!
       const body = document.getElementById('section-body')!
       const marginTop = parseFloat(getComputedStyle(body).marginTop)
-      const legendBodyDistance =
-        body.getBoundingClientRect().top - legend.getBoundingClientRect().bottom
-      return { marginTop, legendBodyDistance }
+      const clusterBodyDistance =
+        body.getBoundingClientRect().top - cluster.getBoundingClientRect().bottom
+      return { marginTop, clusterBodyDistance }
     })
     await page.close()
 
     near(group.marginTop, E4_FIELD_GROUP_SECTION_BODY_MARGIN_TOP_PX)
-    near(group.legendBodyDistance, E4_FIELD_GROUP_SECTION_LEGEND_BODY_DISTANCE_PX)
+    near(group.clusterBodyDistance, E4_FIELD_GROUP_SECTION_LEGEND_BODY_DISTANCE_PX)
+  })
+
+  it('keeps compact stack gap when a sibling field uses presentation size lg', async () => {
+    const page = await browser.newPage()
+    await page.setContent(`<!doctype html><body>${fcP103ComponentProbeMarkup}</body>`)
+    await page.addStyleTag({ content: css })
+
+    const spacing = await page.evaluate(() => {
+      const stack = document.querySelector('#probe-lg-in-compact .flex.flex-col')!
+      const compactField = document.getElementById('stack-sm')!.closest('.ui-field')!
+      const largeField = document.getElementById('stack-lg')!.closest('.ui-field')!
+      const labelRegion = largeField.querySelector('[data-field-label-region]')!
+      const controlRegion = largeField.querySelector('[data-field-control-region]')!
+      const distance = (from: Element, to: Element) =>
+        to.getBoundingClientRect().top - from.getBoundingClientRect().bottom
+      return {
+        stackRowGap: parseFloat(getComputedStyle(stack).rowGap),
+        largeRegionGap: parseFloat(getComputedStyle(largeField).rowGap),
+        largeLabelToControl: distance(labelRegion, controlRegion),
+        siblingGap: distance(compactField, largeField),
+      }
+    })
+    await page.close()
+
+    near(spacing.stackRowGap, E4_STACK_RHYTHM_GAP_PX.compact)
+    near(spacing.largeRegionGap, E4_ANATOMY_STACK_GAP_PX.lg)
+    near(spacing.largeLabelToControl, E4_ANATOMY_STACK_GAP_PX.lg)
+    near(spacing.siblingGap, E4_STACK_RHYTHM_GAP_PX.compact)
+  })
+
+  it('uses a single region gap from control to message on settings rows', async () => {
+    const page = await browser.newPage()
+    await page.setContent(`<!doctype html><body>${fcP103ComponentProbeMarkup}</body>`)
+    await page.addStyleTag({ content: css })
+
+    const spacing = await page.evaluate(() => {
+      const distance = (from: Element, to: Element) =>
+        to.getBoundingClientRect().top - from.getBoundingClientRect().bottom
+      const readSettings = (sectionId: string) => {
+        const section = document.getElementById(sectionId)!
+        const root = section.querySelector('.ui-field-anatomy') as HTMLElement
+        const rowShell = root.children[0] as HTMLElement
+        const controlBand = root.querySelector('input')!.parentElement as HTMLElement
+        const message = root.querySelector('.ui-field-error') as HTMLElement
+        return {
+          regionGap: parseFloat(getComputedStyle(root).rowGap),
+          rowToMessage: distance(rowShell, message),
+          controlBandToMessage: distance(controlBand, message),
+          messagePaddingTop: parseFloat(getComputedStyle(message).paddingTop),
+        }
+      }
+      return {
+        compact: readSettings('probe-settings-compact'),
+        md: readSettings('probe-settings-md'),
+      }
+    })
+    await page.close()
+
+    near(spacing.compact.regionGap, E4_CONTROL_TO_MESSAGE_GAP_PX.sm)
+    near(spacing.compact.rowToMessage, E4_CONTROL_TO_MESSAGE_GAP_PX.sm)
+    near(spacing.compact.controlBandToMessage, E4_CONTROL_TO_MESSAGE_GAP_PX.sm)
+    expect(spacing.compact.messagePaddingTop).toBe(0)
+
+    near(spacing.md.regionGap, E4_CONTROL_TO_MESSAGE_GAP_PX.md)
+    near(spacing.md.rowToMessage, E4_CONTROL_TO_MESSAGE_GAP_PX.md)
+    near(spacing.md.controlBandToMessage, E4_CONTROL_TO_MESSAGE_GAP_PX.md)
+    expect(spacing.md.messagePaddingTop).toBe(0)
+  })
+
+  it('uses a single region gap from inline switch control track to message', async () => {
+    const page = await browser.newPage()
+    await page.setContent(`<!doctype html><body>${fcP103ComponentProbeMarkup}</body>`)
+    await page.addStyleTag({ content: css })
+
+    const spacing = await page.evaluate(() => {
+      const distance = (from: Element, to: Element) =>
+        to.getBoundingClientRect().top - from.getBoundingClientRect().bottom
+      const readInline = (sectionId: string) => {
+        const root = document.getElementById(sectionId)!.querySelector('.ui-field') as HTMLElement
+        const controlRegion = root.querySelector('[data-field-control-region]') as HTMLElement
+        const messageRegion = root.querySelector('[data-field-message-region]') as HTMLElement
+        const message = messageRegion.querySelector('.ui-field-error') as HTMLElement
+        return {
+          regionGap: parseFloat(getComputedStyle(root).rowGap),
+          controlToMessageRegion: distance(controlRegion, messageRegion),
+          controlToMessageCopy: distance(controlRegion, message),
+          messageRegionPaddingTop: parseFloat(getComputedStyle(messageRegion).paddingTop),
+        }
+      }
+      return {
+        compact: readInline('probe-switch-inline-compact'),
+        md: readInline('probe-switch-inline-md'),
+      }
+    })
+    await page.close()
+
+    near(spacing.compact.regionGap, E4_CONTROL_TO_MESSAGE_GAP_PX.sm)
+    near(spacing.compact.controlToMessageRegion, E4_CONTROL_TO_MESSAGE_GAP_PX.sm)
+    near(spacing.compact.controlToMessageCopy, E4_CONTROL_TO_MESSAGE_GAP_PX.sm)
+    expect(spacing.compact.messageRegionPaddingTop).toBe(0)
+
+    near(spacing.md.regionGap, E4_CONTROL_TO_MESSAGE_GAP_PX.md)
+    near(spacing.md.controlToMessageRegion, E4_CONTROL_TO_MESSAGE_GAP_PX.md)
+    near(spacing.md.controlToMessageCopy, E4_CONTROL_TO_MESSAGE_GAP_PX.md)
+    expect(spacing.md.messageRegionPaddingTop).toBe(0)
   })
 
   it('keeps composite group and FieldGroup on md anatomy stack tokens', () => {
@@ -413,42 +614,42 @@ describe('field presentation rhythm baseline (E4)', () => {
     )
   })
 
-  it('keeps empty message tracks and optional disclosure on rhythm spacing', () => {
+  it('omits empty column message regions and keeps disclosure message shells', () => {
     const { container: emptyMessage } = render(
-      <div className={stackMd}>
-        <FieldLabelRegion size="md">
-          <label data-field-presentation-size="md" className={labelBase}>
-            Name
-          </label>
-        </FieldLabelRegion>
-        <FieldMessageRegion size="md" spacing="anatomy" />
-      </div>,
+      <Field.Root id="name" anatomy>
+        <FieldLayout
+          label={<label className={labelBase}>Name</label>}
+          control={<input aria-label="Name" />}
+        />
+      </Field.Root>,
     )
-    const emptyRegion = emptyMessage.querySelector('[data-field-message-region]')
-    expect(emptyRegion).toBeTruthy()
-    expect(emptyRegion).toHaveClass(...messageRegionMd.split(/\s+/))
-    expect(emptyRegion?.childElementCount).toBe(0)
+    expect(emptyMessage.querySelector('[data-field-message-region]')).toBeNull()
+    expect(emptyMessage.querySelector('[data-field-anatomy]')).toHaveClass('ui-field')
 
-    const { container: disclosure } = render(
-      <OptionalFieldDisclosure
-        controlId="opt"
-        fieldLabel="Optional"
-        addLabel="Add"
-        addAccessibleName="Add"
-        removeLabel="Remove"
-        removeAccessibleName="Remove"
-        open
-        labeled
-        hint="Guidance."
-        onOpenChange={() => undefined}
-        onRemove={() => undefined}
-      >
-        {null}
-      </OptionalFieldDisclosure>,
-    )
+    function OptionalPresenceRhythmProbe() {
+      const form = useForm({ defaultValues: { opt: 'seed' } })
+      const item = {
+        type: 'text',
+        name: 'opt',
+        label: 'Optional',
+        hint: { text: 'Guidance.', position: 'below-control' },
+        optionalDisclosure: {
+          intent: 'add',
+          addLabel: 'Add',
+          removeLabel: 'Remove',
+        },
+      } as const satisfies FormItem
+      return (
+        <FormProvider {...form}>
+          <FormItems items={[item]} idPrefix="rhythm" />
+        </FormProvider>
+      )
+    }
+
+    const { container: disclosure } = render(<OptionalPresenceRhythmProbe />)
     const rhythmRegion = disclosure.querySelector('[data-field-message-region]')
     expect(rhythmRegion).toBeTruthy()
-    expect(rhythmRegion?.className).not.toContain('has-[*]:pt-')
+    expect(rhythmRegion).toHaveClass('ui-field__message')
     expect(screen.getByText('Guidance.')).toHaveClass('ui-field-hint')
   })
 

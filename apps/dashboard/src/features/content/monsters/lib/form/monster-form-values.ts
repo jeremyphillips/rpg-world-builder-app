@@ -201,6 +201,12 @@ function armorClassFormValue(entity: Monster, rules?: ArmorClassRules) {
   }
 }
 
+function communicationFormValuesFromEntity(
+  communication: Monster['communication'] | undefined,
+): MonsterFormValues['communication'] {
+  return communication ?? {}
+}
+
 function hydrateEntityActionListForForm(actions: readonly Record<string, unknown>[]) {
   return hydrateOnHitInActionList(
     actions
@@ -255,7 +261,7 @@ export function monsterToFormValues(
       : {}),
     hover: entity.hover,
     senses: entity.senses ?? [],
-    communication: entity.communication ?? {},
+    communication: communicationFormValuesFromEntity(entity.communication),
     challengeRating: entity.challengeRating,
     experiencePointsOverride: entity.experiencePointsOverride,
     ...(entity.lair !== undefined ? { lair: entity.lair } : {}),

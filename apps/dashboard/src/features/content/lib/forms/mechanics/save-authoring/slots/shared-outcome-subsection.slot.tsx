@@ -40,7 +40,6 @@ export function SharedOutcomeSubsection({
       legendAction={
         <SharedOutcomeRemoveControl outcomesPath={outcomesPath} controlIdPrefix={controlIdPrefix} />
       }
-      size={controlSize}
     >
       <Text as="p" variant="caption">
         {SHARED_OUTCOME_HINT}

@@ -40,7 +40,8 @@ as the first child inside the scroll region — not as padding on the scroll con
 tabs can reach `top-0`. Preview-rail aside insets live on `ui-tabbed-form__aside` in
 `form-chrome.css` (`padding-top` from `xl`, `padding-bottom` on `xl` so preview content clears
 the docked form footer; the form-column footer itself stays flush). Plain `<Form>` with docked
-sticky footer passes `boundedScroll` on the scroll body when `usesDockedStickyFooter`.
+sticky footer uses `resolveFormShellLayoutMode` → `docked`; `FormShellChildren` passes
+`boundedScroll` on `FormStickyScrollBody` for that mode only.
 Inner scroll regions compose [`boundedScrollRegionClasses`](../bounded-scroll-region.md) for
 reserved scrollbar gutters. Overlay pattern: use `externalFooter` with
 `FormShellFooterScope` / `FormShellFooterSlot` instead of sticky bar inside scroll content.

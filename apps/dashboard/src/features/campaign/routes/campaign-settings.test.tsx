@@ -104,6 +104,13 @@ describe('CampaignSettings', () => {
     const { container } = renderSettings()
     await screen.findByDisplayValue('Sunless Citadel')
     expect(container.querySelector('.form-scroll-body-container')).toBeNull()
+    expect(container.querySelector('.overflow-y-auto')).toBeNull()
+    expect(screen.getByRole('toolbar', { name: 'Form actions' })).toHaveClass(
+      'ui-form-actions-bar--sticky',
+    )
+    expect(screen.getByRole('toolbar', { name: 'Form actions' })).not.toHaveClass(
+      'ui-form-actions-bar--docked',
+    )
   })
 
   it('shows the campaign images field on the identity tab', async () => {

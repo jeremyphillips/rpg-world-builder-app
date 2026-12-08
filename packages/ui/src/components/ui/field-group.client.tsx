@@ -1,9 +1,9 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import * as React from 'react'
 import type { Control, FieldValues } from 'react-hook-form'
 
-import type { FieldSize } from './field.client'
 import type { FieldChrome } from './field-chrome.variants'
 import type { FieldGroupChrome } from './field-group-chrome.variants'
 import { resolveFieldGroupChromeClassNames } from './field-group-chrome.variants'
@@ -13,8 +13,15 @@ import { isDialogDisclosure, isInlineDisclosure } from './field-group-disclosure
 import { FieldGroupDialogRoute } from './field-group-dialog-route.client'
 import { FieldGroupSummaryRoute } from './field-group-summary-route.client'
 import { StandardFieldGroupBody } from './field-group-standard-body.client'
-import type { FieldGroupLegendSize, FieldRhythm, FormHeadingScale } from './field.variants'
-import { resolveFormDensity } from '../../form/form-density'
+import type { FieldGroupLegendSize, FormHeadingScale } from './field.variants'
+import type { FormDensity } from '../../form/form-density'
+import {
+  FormSectionContext,
+  buildFormSectionChildContext,
+  useFormSectionContext,
+  useFormSectionRhythm,
+  useFieldPresentationSize,
+} from '../../form/context/form-section.context'
 
 export type { FieldGroupLegendSize, FormHeadingScale }
 
@@ -35,10 +42,11 @@ export interface FieldGroupProps {
    * the fieldset; structural legend→body margins stay on `legendSize` only.
    */
   headingScale?: FormHeadingScale
-  /** Control + label scale — drives field label typography when `headingScale="field"`. */
-  size?: FieldSize
-  /** Vertical gap between sibling fields — defaults to `comfortable` (`gap-6`). */
-  rhythm?: FieldRhythm
+  /**
+   * Standalone paired presentation override — rhythm and label scale resolve together.
+   * Schema-driven groups read the nearest `FormSectionProvider` instead.
+   */
+  density?: FormDensity
   hint?: string
   className?: string
   /** Optional DOM id on the fieldset — for in-page scroll anchors. */
@@ -65,19 +73,13 @@ export interface FieldGroupProps {
   children: React.ReactNode
 }
 
-/**
- * Semantic grouping for related fields: a `<fieldset>` with a `<legend>`, which
- * screen readers announce as the group name for the controls inside.
- */
-export function FieldGroup({
+function FieldGroupMounted({
   legend,
   legendSrOnly = false,
   legendAccessory,
   legendAction,
   legendSize = 'section',
   headingScale,
-  size,
-  rhythm = resolveFormDensity().rhythm,
   hint,
   className,
   id,
@@ -89,8 +91,9 @@ export function FieldGroup({
   formControl,
   namePrefix,
   children,
-}: FieldGroupProps) {
-  const resolvedFieldSize = size ?? resolveFormDensity('compact').size
+}: Omit<FieldGroupProps, 'density'>) {
+  const fieldSize = useFieldPresentationSize()
+  const rhythm = useFormSectionRhythm()
   const chromeClasses = resolveFieldGroupChromeClassNames(chrome, { rhythm })
   const resolvedCollapseKey = resolveFieldGroupCollapseKey({
     disclosure,
@@ -104,8 +107,8 @@ export function FieldGroup({
       <FieldGroupDialogRoute
         id={id}
         legend={legend}
-        size={size}
         rhythm={rhythm}
+        presentationSize={fieldSize}
         className={className}
         collapseKey={resolvedCollapseKey}
         disclosure={disclosure}
@@ -122,8 +125,8 @@ export function FieldGroup({
       <FieldGroupSummaryRoute
         id={id}
         legend={legend}
-        size={size}
         rhythm={rhythm}
+        presentationSize={fieldSize}
         className={className}
         uiStateKey={uiStateKey}
         collapseKey={resolvedCollapseKey}
@@ -148,7 +151,7 @@ export function FieldGroup({
       legendAction={legendAction}
       legendSize={legendSize}
       headingScale={headingScale}
-      fieldSize={resolvedFieldSize}
+      fieldSize={fieldSize}
       rhythm={rhythm}
       className={className}
       uiStateKey={uiStateKey}
@@ -159,4 +162,29 @@ export function FieldGroup({
       {children}
     </StandardFieldGroupBody>
   )
+}
+
+/**
+ * Semantic grouping for related fields: a `<fieldset>` with a `<legend>`, which
+ * screen readers announce as the group name for the controls inside.
+ */
+export function FieldGroup({ density, ...props }: FieldGroupProps) {
+  const parentContext = useFormSectionContext()
+  const densityOverrideContext = React.useMemo(
+    () =>
+      density === undefined
+        ? undefined
+        : buildFormSectionChildContext(parentContext, parentContext.depth, { density }),
+    [parentContext, density],
+  )
+
+  if (densityOverrideContext) {
+    return (
+      <FormSectionContext.Provider value={densityOverrideContext}>
+        <FieldGroupMounted {...props} />
+      </FormSectionContext.Provider>
+    )
+  }
+
+  return <FieldGroupMounted {...props} />
 }

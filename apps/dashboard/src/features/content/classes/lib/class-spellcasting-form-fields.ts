@@ -128,6 +128,7 @@ function spellSelectionLearnedCollectionDependent(ctx: ContentFormCtx) {
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
           name: 'spellbookAcquisitionEditor',
           render: () => createElement(ClassSpellbookAcquisitionField, { formCtx: ctx }),
         },
@@ -226,6 +227,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
         },
         {
           kind: 'slot',
+          composition: 'content',
           name: 'spellcasting.progressionEditor',
           visibility: visibleWhenSpellcasting(),
           render: () => createElement(ClassSpellcastingProgressionField, { formCtx: ctx }),
@@ -264,6 +266,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
           fields: [
             {
               kind: 'slot',
+              composition: 'content',
               name: 'spellcastingRecommendationsEditor',
               render: () => createElement(ClassSpellcastingRecommendationsField, { formCtx: ctx }),
             },

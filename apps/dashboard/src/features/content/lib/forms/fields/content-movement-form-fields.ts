@@ -417,7 +417,6 @@ export function movementWithHoverGroup(options?: MovementWithHoverGroupOptions):
   }
   return {
     kind: 'group',
-    density: 'comfortable',
     ...(options?.sectionHeading === false ? {} : { heading: { label: 'Movement' } }),
     fields,
   }

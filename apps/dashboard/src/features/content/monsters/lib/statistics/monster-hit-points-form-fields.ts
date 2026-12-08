@@ -64,7 +64,6 @@ export function monsterHitPointsFields(): FormItem[] {
     {
       kind: 'group',
       heading: { label: MONSTER_HIT_POINTS_HEADING },
-      density: 'comfortable',
       fields: [
         {
           type: 'switch',

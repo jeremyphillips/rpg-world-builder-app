@@ -3,6 +3,12 @@
 Structural items in a `fields` config: groups, rows, columns, stacks, arrays, and slots. Density
 defaults: [forms hub — Form density](../forms.md#form-density).
 
+Peer stacks (`FormRhythmStack`, group bodies) own `--form-stack-gap`. Inside a field or
+field-scale group, `--field-region-gap` separates heading, control, and message. Structural
+section/subsection legends use `--form-heading-gap` on the body wrapper only. Do not pass `gap-*`
+or vertical margin utilities on slot `className` or form-field modules to replace those tokens —
+see [forms.md — Vertical rhythm](../forms.md#vertical-rhythm-three-tokens).
+
 ## Overview
 
 | `kind`    | Semantics                | Density boundary? | Default density | Fieldset legend |
@@ -14,6 +20,10 @@ defaults: [forms hub — Form density](../forms.md#form-density).
 | `array`   | `useFieldArray` list     | yes (optional)    | `compact`       | yes (`array`)   |
 | `slot`    | Custom `render()` UI     | no                | inherit parent  | optional label  |
 | `display` | Read-only schema content | no                | inherit parent  | no              |
+
+Slots with `composition: 'control' | 'group' | 'content' | 'effect'` use the shared renderer
+paths in [forms.md — Slot compositions](../forms.md#slot-compositions-kindslot). Unmigrated
+identities must declare `composition` on every `SlotConfig`.
 
 ## Component entry files
 
@@ -80,7 +90,10 @@ use that pattern instead of `FormFieldStack`.
 }
 ```
 
-`FieldGroup` (standalone) accepts `legend`, optional `hint`, `headingScale`, `size`, `chrome`, and `disclosure`.
+`FieldGroup` (standalone) accepts `legend`, optional `hint`, `headingScale`, optional `density`
+(`FormDensity` — rhythm and presentation size resolve together), `chrome`, and `disclosure`.
+Schema-driven groups read the nearest `FormSectionProvider`; standalone `size` / `rhythm` props
+are not allowed. See [forms hub — Form density](../forms.md#form-density).
 Groups may declare `visibility` — hidden groups unmount and clear nested values.
 
 **`GroupConfig.name` and RHF paths:** `name` on a group (required for optional-disclosure object
@@ -171,12 +184,10 @@ Optional open/collapse and summary behavior. Composes with `chrome`.
 ```
 
 Legend→body spacing for `FieldGroup` is owned by `StandardFieldGroupBody`: section/subsection tiers use
-`resolveFieldGroupBodyGap` on a body-side wrapper when a body is visible; `headingScale="field"` applies
-`resolveFieldScaleLegendBodyMargin` on the hint or body wrapper (legend is not a flex gap item) and keeps
-`fieldAnatomyStackVariants` on the fieldset for nested in-flow siblings (stable when collapsible groups are closed).
+`resolveFieldGroupBodyRelationshipClassName` (`--form-heading-gap`, density-only) on a body-side wrapper when a body is visible;
+`headingScale="field"` keeps `fieldAnatomyStackVariants` on the fieldset (`--field-region-gap`) with legend and description inside the heading cluster.
 Array fieldsets gate the same stack with `showSectionHeader` (visible label band or chrome — not sr-only-only labels). `FieldGroupLegend`
-keeps title, hint, and accessory anatomy only. Legacy legend header margin
-(`fieldGroupLegendHeaderMarginVariants`) remains for non-FieldGroup headings. In-flow array legends use
+keeps title, hint, and accessory anatomy only. In-flow array legends use
 `fieldSetInFlowLegendClasses` and require a parent fieldset stack — never legend `mb-*`. `<legend>` is `w-full` and sits **outside** panel, outline, inset, and
 callout **group chrome** boxes. The default
 field container wraps the whole fieldset, including the legend and hint — see
@@ -783,10 +794,18 @@ Custom UI inside `FormProvider`. `name` aligns with a form value; defaults from 
 }
 ```
 
-Slots inherit parent section `density`. Slot components should call
-`useFormSectionContext()` and resolve `resolveFormDensity(density)` when threading scale into
-hand-built controls. Inside a `kind: 'row'`, set `width` on the slot the same way as a leaf
-field so it participates in the flex split.
+Slots inherit parent section `density` via `FormSectionContext` (written by
+`SlotFormItemSection`). Slot components consume presentation through the section hooks — not
+`resolveFormDensity`:
+
+- **`useFormSectionRhythm()`** — stack gaps (`FormRhythmStack`, manual stacks that need rhythm)
+- **`useFieldPresentationSize()`** — label, hint, and header chrome scale
+- **`useFieldControlProps().controlSize`** (or the nearest `Field.Root`) — schema-owned control
+  geometry
+
+Do not call `resolveFormDensity` from slot `render()` bodies; production allowlist guards
+reject unauthorized map usage. Inside a `kind: 'row'`, set `width` on the slot the same way as a
+leaf field so it participates in the flex split.
 
 Slots do **not** inherit the default leaf field container — including headless side-effect
 slots (`render: () => null` or components that return `null`). Opt in with

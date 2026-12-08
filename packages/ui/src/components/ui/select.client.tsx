@@ -23,6 +23,7 @@ import {
   SELECT_SIZING_LABEL_DATA_ATTR,
   SELECT_VALUE_SLOT_DATA_ATTR,
 } from './select-trigger.lib'
+import { usePrimitiveControlSize } from './field-primitive-control-size.client'
 
 const Select = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
@@ -51,7 +52,7 @@ const SelectTrigger = React.forwardRef<
   (
     {
       className,
-      size: sizeProp = 'md',
+      size: sizeProp,
       grouped = false,
       groupedPosition = 'end',
       digits,
@@ -66,7 +67,7 @@ const SelectTrigger = React.forwardRef<
     assertSelectCompactSizing({ digits, sizingLabel, sizingLabels })
     assertSelectTriggerNotInsideFloatingLabel(useFloatingLabelFieldState(), { digits, grouped })
 
-    const size = sizeProp ?? 'md'
+    const size = usePrimitiveControlSize(sizeProp)
     const groupedStart = grouped && groupedPosition === 'start'
     const compact = isSelectCompactTrigger({ digits, sizingLabel, sizingLabels })
     const ghostLabels = resolveSelectSizingGhostLabels({ sizingLabel, sizingLabels })
