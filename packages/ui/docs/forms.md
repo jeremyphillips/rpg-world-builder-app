@@ -118,6 +118,51 @@ Dashboard helpers: `prefixFormItems`, `embeddedArrayResolverField`, and
 Dev-only warnings fire when header-only tabs omit wiring; set
 `skipHeaderOnlyValidationWiring` on non-form chrome tabs.
 
+### Shell layout (`Form` and `TabbedForm`)
+
+`Form` and `TabbedForm` share one layout policy via `resolveFormShellLayoutMode` in
+`form-shell-layout.lib.ts` and `FormShellChildren`. Shells must not re-derive docked vs
+document-sticky vs external vs plain with local booleans.
+
+| Mode              | When                                                             | Scroll / footer                                                                                          |
+| ----------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `external`        | `externalFooter`                                                 | Overlay-owned `DialogPanelScrollRegion`; footer model via `FormShellFooterScope` / `FormShellFooterSlot` |
+| `document-sticky` | `stickyFooter` / `stickyChrome` + `documentScroll`, not external | Natural content height; `FormActionsBar` sticky during ancestor scroll                                   |
+| `docked`          | sticky on, not document scroll, not external                     | Bounded `FormStickyScrollBody`; docked `FormActionsBar`                                                  |
+| `plain`           | sticky off, not external                                         | Flat footer region (alert, summary, actions) without actions toolbar chrome                              |
+
+Precedence: **external** wins over **document-sticky** and **docked** — `documentScroll` does not
+create a bounded inner scroller when `externalFooter` is set.
+
+Placement in every mode:
+
+- **Header** sits in the scroll region, outside `contentWrapper` (wrapper wraps fields / tab panels only).
+- **`scrollBodyClassName`** (top inset) enters through the shared scroll slot (`FormStickyScrollBody`
+  or external `DialogPanelScrollRegion`), not as padding on the scroll container alone.
+- **Validation summary** and **form error** live with footer chrome — inline `FormActionsBar` / flat
+  footer for non-external modes; `FormShellExternalFooterContent` + optional
+  `FormShellValidationSummaryPortal` for overlays.
+- **Aside** (`TabbedForm` only) stays beside the form column in docked, document-sticky, plain, and
+  external modes.
+
+Dashboard wiring: catalog `scrollMode: 'viewport'` (`ContentSchemaFormShell`) keeps
+`documentScroll={false}` with `scrollBodyClassName="pt-8"` so preview and non-tab content forms stay
+docked. Settings-style routes use `documentScroll` (campaign settings). Quick NPC overlay uses
+`stickyChrome={false}` + `externalFooter`.
+
+### Tab navigation setters (`TabbedForm`)
+
+Two independent tab-change paths:
+
+| Setter / API                                                                                   | Runs `onBeforeActiveTabChange`? | Use                                                                             |
+| ---------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------- |
+| User section control (`setActiveTabIdForUser`)                                                 | yes                             | Block leaving a tab while inline editing (Quick NPC editing lock)               |
+| Validation-directed navigation (`setActiveTabIdForValidation`, invalid submit, summary Review) | no                              | Jump to the first invalid tab after Save without treating it as user navigation |
+
+`defaultActiveTabId` is initialization-only. URL- or parent-driven selection uses the controlled pair
+`activeTabId` + `onActiveTabChange`. When `tabs` no longer contain the active id, the shell selects the
+first remaining tab.
+
 ### Silent validity (`validateSilently`)
 
 `<Form>` and `<TabbedForm>` expose `validateSilently(values)` on `FormUiContext`. It runs

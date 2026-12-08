@@ -15,21 +15,21 @@ import { navigateTabbedFormInvalidSubmit } from './navigate-tabbed-form-invalid-
 import { TabbedFormChromeContext } from './tabbed-form-chrome.context'
 import type { ValidateSilently } from '../context/form-ui.context'
 import { TabbedFormErrorSummary } from './tabbed-form-error-summary.client'
-import { FormRhythmStack } from '../context/form-section.context'
-import { DialogPanelScrollRegion } from '../../components/ui/dialog-panel-scroll-region.client'
-import { formStickyScrollShellWithDockedFooterClasses } from '../chrome/form-chrome.variants'
-import { FormStickyScrollBody } from '../chrome/form-sticky-scroll-body.client'
-import { FormScrollBodyTopInset } from '../chrome/form-viewport-scroll-top-inset.client'
 import { cn } from '../../lib/utils'
-import type { FormShellExternalFooterContent } from '../chrome/form-shell-footer.context'
+import { FormShellValidationSummaryPortal } from '../chrome/form-shell-footer.context'
+import {
+  buildFormShellExternalFooterContent,
+  formShellLayoutFormFlexClassName,
+  resolveFormShellLayoutMode,
+} from './form-shell-layout.lib'
+import { FormShellChildren } from './form-shell-children.client'
 import { collectTabbedFormResolverItems, type TabbedFormTab } from './tabbed-form-panels.lib'
 import {
   resolveTabbedFormShellClassName,
-  TabbedFormFooterRegion,
   TabbedFormPanels,
   TABBED_FORM_SECTIONS_ARIA_LABEL,
-  useTabbedFormSetup,
 } from './tabbed-form-panels.client'
+import { useTabbedFormSetup } from './tabbed-form-setup.client'
 
 export type { TabbedFormTab }
 export { collectTabbedFormResolverItems, TABBED_FORM_SECTIONS_ARIA_LABEL }
@@ -124,28 +124,24 @@ export interface TabbedFormProps<TFieldValues extends FieldValues> {
   tabRowTrailing?: React.ReactNode
   /**
    * Return false to keep the current tab. Used by leave guards that must focus
-   * an in-panel action instead of navigating.
+   * an in-panel action instead of navigating. Validation-directed navigation
+   * does not call this callback.
    */
   onBeforeActiveTabChange?: (nextTabId: string) => boolean
-  /** When set and matching a tab id, that tab is selected on mount. */
+  /**
+   * When set and matching a tab id, that tab is selected on the initial mount only.
+   * Does not track later prop changes — use {@link activeTabId} for URL-driven selection.
+   */
   defaultActiveTabId?: string
+  /**
+   * Controlled active tab id. Pair with {@link onActiveTabChange} so the parent owns
+   * selection (e.g. search params) without remounting the form.
+   */
+  activeTabId?: string
+  /** Notified when the active tab changes from any navigation path. */
+  onActiveTabChange?: (tabId: string) => void
   /** Wraps field chrome inside {@link FormProvider} for adopted producer sessions. */
   producerBoundary?: React.ComponentType<{ children: React.ReactNode }>
-}
-
-function buildExternalFooterContent(
-  formId: string,
-  formError: string | null | undefined,
-  footer: React.ReactNode,
-): FormShellExternalFooterContent | null {
-  if (!footer && !formError) {
-    return null
-  }
-  return {
-    formId,
-    footer,
-    formError: formError ?? null,
-  }
 }
 
 /**
@@ -153,7 +149,6 @@ function buildExternalFooterContent(
  * `useForm` instance over a merged schema; the save button and any form-level
  * error are rendered outside the tab panels in a sticky actions bar by default.
  */
-// fallow-ignore-next-line complexity
 export function TabbedForm<TFieldValues extends FieldValues>({
   schema,
   tabs,
@@ -186,26 +181,56 @@ export function TabbedForm<TFieldValues extends FieldValues>({
   tabRowTrailing,
   onBeforeActiveTabChange,
   defaultActiveTabId,
+  activeTabId: controlledActiveTabId,
+  onActiveTabChange,
   producerBoundary,
 }: TabbedFormProps<TFieldValues>) {
   const generatedFormId = React.useId()
   const formId = id ?? generatedFormId
-  const [activeTabId, setActiveTabIdState] = React.useState(() => {
+  const [uncontrolledActiveTabId, setUncontrolledActiveTabId] = React.useState(() => {
     if (defaultActiveTabId && tabs.some((tab) => tab.id === defaultActiveTabId)) {
       return defaultActiveTabId
     }
     return tabs[0]?.id ?? ''
   })
-  const setActiveTabId = React.useCallback(
+  const activeTabId =
+    controlledActiveTabId !== undefined ? controlledActiveTabId : uncontrolledActiveTabId
+
+  const commitActiveTabId = React.useCallback(
+    (nextTabId: string) => {
+      if (controlledActiveTabId === undefined) {
+        setUncontrolledActiveTabId(nextTabId)
+      }
+      onActiveTabChange?.(nextTabId)
+    },
+    [controlledActiveTabId, onActiveTabChange],
+  )
+
+  const setActiveTabIdForValidation = React.useCallback(
+    (nextTabId: string) => {
+      commitActiveTabId(nextTabId)
+    },
+    [commitActiveTabId],
+  )
+
+  const setActiveTabIdForUser = React.useCallback(
     (nextTabId: string) => {
       if (onBeforeActiveTabChange && !onBeforeActiveTabChange(nextTabId)) return
       if (nextTabId !== activeTabId) {
         cancelPendingInvalidSubmitFocus()
       }
-      setActiveTabIdState(nextTabId)
+      commitActiveTabId(nextTabId)
     },
-    [activeTabId, onBeforeActiveTabChange],
+    [activeTabId, commitActiveTabId, onBeforeActiveTabChange],
   )
+
+  React.useEffect(() => {
+    if (tabs.length === 0) return
+    if (tabs.some((tab) => tab.id === activeTabId)) return
+    const firstTab = tabs[0]
+    if (!firstTab) return
+    commitActiveTabId(firstTab.id)
+  }, [activeTabId, commitActiveTabId, tabs])
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = React.useState(false)
   const markSubmitAttempted = React.useCallback(() => {
     setHasAttemptedSubmit(true)
@@ -213,8 +238,14 @@ export function TabbedForm<TFieldValues extends FieldValues>({
   const { form, validateSilently } = useTabbedFormSetup({ schema, tabs, defaultValues, mode })
   const allFields = React.useMemo(() => collectTabbedFormResolverItems(tabs), [tabs])
   const tabbedChrome = React.useMemo(
-    () => ({ formId, tabs, activeTabId, setActiveTabId }),
-    [formId, tabs, activeTabId, setActiveTabId],
+    () => ({
+      formId,
+      tabs,
+      activeTabId,
+      /** Validation-directed tab switches (e.g. publish navigation). Skips leave guards. */
+      setActiveTabId: setActiveTabIdForValidation,
+    }),
+    [formId, tabs, activeTabId, setActiveTabIdForValidation],
   )
   const resolvedFooter = resolveSchemaFormFooter(footer, form)
   const resolvedHeader = resolveSchemaFormFooter(header, form)
@@ -233,11 +264,11 @@ export function TabbedForm<TFieldValues extends FieldValues>({
         tabs,
         ui,
         errors,
-        setActiveTabId,
+        setActiveTabIdForValidation,
         activeTabId,
       )
     },
-    [activeTabId, tabs],
+    [activeTabId, tabs, setActiveTabIdForValidation],
   )
 
   const validationSummary = (
@@ -245,12 +276,23 @@ export function TabbedForm<TFieldValues extends FieldValues>({
       tabs={tabs}
       fields={allFields}
       formId={formId}
-      onActiveTabChange={setActiveTabId}
+      onActiveTabChange={setActiveTabIdForValidation}
     />
   )
 
+  const layoutMode = resolveFormShellLayoutMode({
+    sticky: stickyChrome,
+    documentScroll,
+    externalFooter,
+  })
+
   const externalFooterContent = React.useMemo(
-    () => (externalFooter ? buildExternalFooterContent(formId, formError, resolvedFooter) : null),
+    () =>
+      externalFooter
+        ? buildFormShellExternalFooterContent(formId, formError, resolvedFooter, {
+            validationSummaryPortaled: true,
+          })
+        : null,
     [externalFooter, formError, formId, resolvedFooter],
   )
 
@@ -259,87 +301,12 @@ export function TabbedForm<TFieldValues extends FieldValues>({
       tabs={tabs}
       formId={formId}
       activeTabId={activeTabId}
-      onActiveTabChange={setActiveTabId}
+      onActiveTabChange={setActiveTabIdForUser}
       stickyChrome={stickyChrome}
       stickyTabsClassName={stickyTabsClassName}
       tabRowTrailing={tabRowTrailing}
     />
   )
-
-  const externalFooterBody = (
-    <DialogPanelScrollRegion inset="section">
-      <FormRhythmStack>
-        {resolvedHeader}
-        {panels}
-        {validationSummary}
-      </FormRhythmStack>
-    </DialogPanelScrollRegion>
-  )
-
-  const usesDockedScrollBody = stickyChrome && !externalFooter && !documentScroll
-
-  const footerRegion = !externalFooter ? (
-    <TabbedFormFooterRegion
-      hasFooterRegion={Boolean(formError || resolvedFooter)}
-      stickyChrome={stickyChrome}
-      stickyActionsBarClassName={stickyActionsBarClassName}
-      actionsBarPlacement={usesDockedScrollBody ? 'docked' : 'sticky'}
-      formError={formError}
-      validationSummary={validationSummary}
-      resolvedFooter={resolvedFooter}
-    />
-  ) : null
-
-  const scrollableBody = (
-    <>
-      {scrollBodyClassName && !usesDockedScrollBody ? (
-        <FormScrollBodyTopInset className={scrollBodyClassName} />
-      ) : null}
-      <FormRhythmStack>
-        {resolvedHeader}
-        {contentWrapper ? contentWrapper(panels) : panels}
-      </FormRhythmStack>
-    </>
-  )
-
-  const dockedShellClass = usesDockedScrollBody
-    ? formStickyScrollShellWithDockedFooterClasses
-    : undefined
-
-  const formColumnContent = usesDockedScrollBody ? (
-    <>
-      <FormStickyScrollBody scrollBodyClassName={scrollBodyClassName} boundedScroll>
-        {scrollableBody}
-      </FormStickyScrollBody>
-      {footerRegion}
-    </>
-  ) : (
-    <>
-      {scrollableBody}
-      {footerRegion}
-    </>
-  )
-
-  const formColumnWrapperClasses = cn(
-    aside && !externalFooter ? 'ui-tabbed-form__body' : null,
-    dockedShellClass,
-  )
-
-  const formColumn = formColumnWrapperClasses ? (
-    <div className={formColumnWrapperClasses}>{formColumnContent}</div>
-  ) : (
-    formColumnContent
-  )
-
-  const defaultLayout =
-    aside && !externalFooter ? (
-      <div className="ui-tabbed-form">
-        {formColumn}
-        <div className="ui-tabbed-form__aside">{aside}</div>
-      </div>
-    ) : (
-      formColumn
-    )
 
   return (
     <TabbedFormChromeContext.Provider value={tabbedChrome}>
@@ -365,19 +332,33 @@ export function TabbedForm<TFieldValues extends FieldValues>({
         externalFooter={externalFooter}
         externalFooterContent={externalFooterContent}
         className={cn(
-          externalFooter && 'flex min-h-0 flex-1 flex-col',
-          usesDockedScrollBody && 'flex min-h-0 flex-1 flex-col',
+          formShellLayoutFormFlexClassName(layoutMode),
           resolveTabbedFormShellClassName(className, stickyChrome, externalFooter),
         )}
       >
         {valueSyncs && valueSyncs.length > 0 ? (
           <FormValueSyncEffects valueSyncs={valueSyncs} />
         ) : null}
-        {externalFooter
-          ? contentWrapper
-            ? contentWrapper(externalFooterBody)
-            : externalFooterBody
-          : defaultLayout}
+        {externalFooter ? (
+          <FormShellValidationSummaryPortal>{validationSummary}</FormShellValidationSummaryPortal>
+        ) : null}
+        <FormShellChildren
+          formId={formId}
+          fields={allFields}
+          mainContent={panels}
+          scrollBodyClassName={scrollBodyClassName}
+          externalFooter={externalFooter}
+          sticky={stickyChrome}
+          documentScroll={documentScroll}
+          formError={formError}
+          validationSummary={externalFooter ? undefined : validationSummary}
+          header={resolvedHeader}
+          contentWrapper={contentWrapper}
+          footer={resolvedFooter}
+          aside={aside}
+          actionsBarClassName={stickyActionsBarClassName}
+          bodyFooterSpacingClassName={layoutMode === 'plain' ? 'space-y-6' : undefined}
+        />
       </SchemaFormShell>
     </TabbedFormChromeContext.Provider>
   )

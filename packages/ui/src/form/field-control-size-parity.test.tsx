@@ -102,7 +102,6 @@ describe('field control size parity', () => {
   })
 
   it('slot widget cannot outrank Field.Root controlSize via size prop', () => {
-    const schema = z.object({ note: z.string() })
     const fields: FormItem[] = [
       {
         kind: 'slot',

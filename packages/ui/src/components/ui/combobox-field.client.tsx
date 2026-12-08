@@ -287,7 +287,7 @@ export function ComboboxField({
         onBlur={onBlur}
         disabled={disabled}
         loading={loading}
-        size={controlSize}
+        size={controlSize ?? presentationSize}
         placeholder={resolvedPlaceholder ?? ''}
         searchPlaceholder={resolvedSearchPlaceholder}
         emptyMessage={emptyMessage}

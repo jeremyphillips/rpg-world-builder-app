@@ -69,7 +69,6 @@ export interface JoinedPairFieldFormProps {
 
 function JoinedPairDescribedControl({
   labelId,
-  size,
   disabled,
   required,
   start,
@@ -78,7 +77,7 @@ function JoinedPairDescribedControl({
   endOccupant,
 }: Pick<
   JoinedPairFieldFormProps,
-  'size' | 'disabled' | 'required' | 'start' | 'end' | 'startOccupant' | 'endOccupant'
+  'disabled' | 'required' | 'start' | 'end' | 'startOccupant' | 'endOccupant'
 > & { labelId: string }) {
   const { describedBy, hasError } = useFieldRootContext('JoinedPairFieldForm')
   const resolvedControlSize = useResolvedFieldControlSize()
@@ -137,7 +136,6 @@ export function JoinedPairFieldForm({
   const adapter = (
     <JoinedPairDescribedControl
       labelId={labelId}
-      size={size}
       disabled={disabled}
       required={required}
       start={start}

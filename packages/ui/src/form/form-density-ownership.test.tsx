@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm, useFormContext } from 'react-hook-form'
 
@@ -15,7 +15,12 @@ import type { FormItem } from './field-config'
 import { DEFAULT_FORM_DENSITY } from './form-density'
 import { Form } from './shells/form.client'
 import { TabbedForm, type TabbedFormTab } from './shells/tabbed-form.client'
-import { FormSectionProvider, type FormSectionProviderProps } from './context/form-section.context'
+import {
+  FormSectionProvider,
+  type FormSectionProviderProps,
+  useFieldPresentationSize,
+  useFormSectionRhythm,
+} from './context/form-section.context'
 import { FormItems } from './containers/form-items.client'
 import { useFieldControlProps } from './index'
 
@@ -32,12 +37,36 @@ function ParityControlSlot({ name }: { name: string }) {
   )
 }
 
+function ParityContentSlot() {
+  const presentationSize = useFieldPresentationSize()
+  const rhythm = useFormSectionRhythm()
+  return (
+    <div
+      data-testid="parity-content-slot"
+      data-slot-presentation-size={presentationSize}
+      data-slot-rhythm={rhythm}
+    >
+      <p>Read-only content slot body</p>
+    </div>
+  )
+}
+
 function ParityEffectSlot() {
-  const { setValue } = useFormContext<Record<string, string | undefined>>()
+  const { setValue, watch } = useFormContext<Record<string, string | undefined>>()
+  const presentationSize = useFieldPresentationSize()
+  const rhythm = useFormSectionRhythm()
   useEffect(() => {
     setValue('effectSeed', 'done', { shouldDirty: true })
   }, [setValue])
-  return null
+  return (
+    <span
+      data-testid="parity-effect-slot"
+      data-slot-presentation-size={presentationSize}
+      data-slot-rhythm={rhythm}
+      data-effect-seed={watch('effectSeed') ?? ''}
+      hidden
+    />
+  )
 }
 
 function buildParityMatrixFields(): FormItem[] {
@@ -70,7 +99,7 @@ function buildParityMatrixFields(): FormItem[] {
       kind: 'slot',
       composition: 'content',
       name: 'contentSlot',
-      render: () => <p>Read-only content slot body</p>,
+      render: () => <ParityContentSlot />,
     },
     {
       kind: 'slot',
@@ -98,6 +127,19 @@ function expectSchemaControlParity(label: string, density: 'comfortable' | 'comp
     input.closest('[data-field-anatomy]') ?? input.closest('[data-field-row-participant]')
   expect(presentationHost).toHaveAttribute('data-field-presentation-size', presentationSize)
   expect(input.closest(`.${stackGap}`)).toBeInTheDocument()
+}
+
+function expectSlotSectionContextParity(
+  testId: 'parity-content-slot' | 'parity-effect-slot',
+  density: 'comfortable' | 'compact',
+): void {
+  const presentationSize = density === 'comfortable' ? 'md' : 'sm'
+  const rhythm = density
+  const stackGap = density === 'comfortable' ? 'gap-6' : 'gap-4'
+  const probe = screen.getByTestId(testId)
+  expect(probe).toHaveAttribute('data-slot-presentation-size', presentationSize)
+  expect(probe).toHaveAttribute('data-slot-rhythm', rhythm)
+  expect(probe.closest(`.${stackGap}`)).toBeInTheDocument()
 }
 
 function walkFiles(dir: string, matcher: RegExp, files: string[] = []): string[] {
@@ -130,6 +172,11 @@ describe('form density ownership guards', () => {
   it('allows exactly one production controlSizeOverride (campaign name)', () => {
     const repoRoot = join(__dirname, '../../../..')
     expect(countProductionControlSizeOverrides(repoRoot)).toBe(1)
+  })
+
+  it('does not reconstruct density in TabbedFormPanels', () => {
+    const source = readFileSync(join(__dirname, 'shells/tabbed-form-panels.client.tsx'), 'utf8')
+    expect(source).not.toContain('resolveFormDensity')
   })
 })
 
@@ -199,6 +246,57 @@ describe('shell density parity', () => {
     expect(tabbedStackGap).toBe(formStackGap)
     expect(tabbedControlClass).toBe(formControlClass)
   })
+
+  const tabPresentationTabs: TabbedFormTab[] = [
+    {
+      id: 'details',
+      label: 'Details',
+      fields: [
+        { type: 'text', name: 'title', label: 'Title' },
+        { type: 'text', name: 'subtitle', label: 'Subtitle' },
+      ],
+    },
+  ]
+
+  const tabPresentationSchema = z.object({
+    title: z.string(),
+    subtitle: z.string(),
+  })
+
+  function tabSectionTrigger(): HTMLElement {
+    return screen.getByRole('button', { name: 'Details' })
+  }
+
+  it.each(['comfortable', 'compact'] as const)(
+    'TabbedForm section control and fields follow shell density at %s',
+    (density) => {
+      const stackGapClass = density === 'comfortable' ? 'gap-6' : 'gap-4'
+      const segmentSizeClass = density === 'comfortable' ? 'px-3' : 'ui-compact-control'
+
+      render(
+        <TabbedForm
+          schema={tabPresentationSchema}
+          tabs={tabPresentationTabs}
+          density={density}
+          onSubmit={() => undefined}
+        />,
+      )
+
+      expect(tabSectionTrigger().className).toContain(segmentSizeClass)
+      assertShellDensityRhythmAndControl(
+        'Title',
+        stackGapClass,
+        density === 'comfortable' ? 'ui-field-control--md' : 'ui-field-control--sm',
+      )
+
+      const panelRegion = screen.getByRole('region', { name: 'Details' })
+      const panelListRhythmStack = panelRegion.parentElement
+      expect(panelListRhythmStack).toHaveClass(stackGapClass)
+      expect(panelListRhythmStack).not.toContainElement(
+        screen.getByRole('group', { name: 'Form sections' }),
+      )
+    },
+  )
 
   it('explicit compact density matches between Form and TabbedForm', () => {
     const { unmount: unmountForm } = render(
@@ -511,7 +609,6 @@ describe('optional disclosure group context', () => {
 
   it('matches collapsed add control and open legend to group density', async () => {
     const user = userEvent.setup()
-    const formSchema = z.object({ bonus: z.object({ amount: z.string() }).optional() })
 
     function Harness() {
       const form = useForm({ defaultValues: {} })
@@ -543,7 +640,7 @@ describe('schema control parity matrix', () => {
 
   it.each(['comfortable', 'compact'] as const)(
     'aligns registered, control, and group slot fields at %s density',
-    (density) => {
+    async (density) => {
       render(
         <Form
           schema={paritySchema}
@@ -568,13 +665,19 @@ describe('schema control parity matrix', () => {
       expect(screen.getByRole('textbox', { name: 'Array item field' })).toHaveClass(
         'ui-field-control--sm',
       )
+
+      expectSlotSectionContextParity('parity-content-slot', density)
       expect(screen.getByText('Read-only content slot body')).toBeInTheDocument()
+
+      expectSlotSectionContextParity('parity-effect-slot', density)
+      await waitFor(() => {
+        expect(screen.getByTestId('parity-effect-slot')).toHaveAttribute('data-effect-seed', 'done')
+      })
     },
   )
 })
 
 describe('live density inheritance', () => {
-  const schema = z.object({ note: z.string() })
   const liveFields: FormItem[] = [
     {
       kind: 'group',

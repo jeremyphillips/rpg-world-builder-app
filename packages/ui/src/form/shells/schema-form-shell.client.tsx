@@ -105,6 +105,7 @@ function SchemaFormExternalFooterPublisher<TFieldValues extends FieldValues>({
       footer: content.footer,
       formError: content.formError,
       validationSummary: content.validationSummary,
+      validationSummaryPortaled: content.validationSummaryPortaled,
       requestSubmit: requestSubmit as FormShellFooterModel['requestSubmit'],
     }),
     [content, requestSubmit],
