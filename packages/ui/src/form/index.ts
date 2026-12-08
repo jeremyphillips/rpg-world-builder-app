@@ -607,3 +607,8 @@ export {
   type ActiveFormItemBinding,
   type FormItemBindingConflict,
 } from './config/form-item-visibility.lib'
+export { FieldPresenceProvider } from './renderers/presence/field-presence-context.client'
+export { resolveLeafPresenceFrame } from './renderers/presence/resolve-leaf-presence-frame'
+export { useValueCommands } from './renderers/presence/use-value-commands.client'
+export { type FieldPresenceFrame } from './renderers/presence/field-presence.types'
+export { booleanValueBinding, type ValueBinding } from './renderers/presence/value-binding'

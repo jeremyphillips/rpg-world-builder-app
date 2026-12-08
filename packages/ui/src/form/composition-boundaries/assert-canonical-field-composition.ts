@@ -8,11 +8,7 @@ export type CompositionViolation = {
   detail: string
 }
 
-const EXCEPTION_ALLOWLIST = [
-  'ability-proficiency-disclosure-field.tsx',
-  'monster-telepathy-form-value-sync.ts',
-  'senses.slot.tsx',
-]
+const EXCEPTION_ALLOWLIST = ['monster-telepathy-form-value-sync.ts', 'senses.slot.tsx']
 
 /** Public barrel that re-exports the component for the allowlisted dashboard importer. */
 const BARREL = 'packages/ui/src/index.ts'

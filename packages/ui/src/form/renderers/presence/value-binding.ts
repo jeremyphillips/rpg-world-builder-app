@@ -73,3 +73,13 @@ export const rollValueValueBinding: ValueBinding = {
   clearValue: undefined,
   seedValue: {},
 }
+
+export function booleanValuePopulated(value: unknown): boolean {
+  return value === true
+}
+
+export const booleanValueBinding: ValueBinding = {
+  isPopulated: booleanValuePopulated,
+  clearValue: false,
+  seedValue: true,
+}
