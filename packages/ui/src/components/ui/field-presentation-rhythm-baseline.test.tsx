@@ -8,13 +8,16 @@ import type { Browser } from 'playwright'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { FormProvider, useForm } from 'react-hook-form'
+
+import { FormItems } from '../../form/containers/form-items.client'
+import type { FormItem } from '../../form/field-config'
 import { FormRhythmStack, FormSectionProvider } from '../../form/context/form-section.context'
 import { CompositeGroup } from '../../form/presentation/composite-group.client'
 import { launchHeadlessChromium } from '../../test-utils/launch-headless-chromium.lib'
 import { Field } from './field.client'
 import { FieldGroup } from './field-group'
 import { FieldLayout } from './field-layout'
-import { OptionalFieldDisclosure } from './optional-field-disclosure.client'
 import { FormField } from './form-field'
 import { SwitchField } from './switch-field'
 import { TextField } from './text-field'
@@ -623,23 +626,27 @@ describe('field presentation rhythm baseline (E4)', () => {
     expect(emptyMessage.querySelector('[data-field-message-region]')).toBeNull()
     expect(emptyMessage.querySelector('[data-field-anatomy]')).toHaveClass('ui-field')
 
-    const { container: disclosure } = render(
-      <OptionalFieldDisclosure
-        controlId="opt"
-        fieldLabel="Optional"
-        addLabel="Add"
-        addAccessibleName="Add"
-        removeLabel="Remove"
-        removeAccessibleName="Remove"
-        open
-        labeled
-        hint="Guidance."
-        onOpenChange={() => undefined}
-        onRemove={() => undefined}
-      >
-        {null}
-      </OptionalFieldDisclosure>,
-    )
+    function OptionalPresenceRhythmProbe() {
+      const form = useForm({ defaultValues: { opt: 'seed' } })
+      const item = {
+        type: 'text',
+        name: 'opt',
+        label: 'Optional',
+        hint: { text: 'Guidance.', position: 'below-control' },
+        optionalDisclosure: {
+          intent: 'add',
+          addLabel: 'Add',
+          removeLabel: 'Remove',
+        },
+      } as const satisfies FormItem
+      return (
+        <FormProvider {...form}>
+          <FormItems items={[item]} idPrefix="rhythm" />
+        </FormProvider>
+      )
+    }
+
+    const { container: disclosure } = render(<OptionalPresenceRhythmProbe />)
     const rhythmRegion = disclosure.querySelector('[data-field-message-region]')
     expect(rhythmRegion).toBeTruthy()
     expect(rhythmRegion).toHaveClass('ui-field__message')

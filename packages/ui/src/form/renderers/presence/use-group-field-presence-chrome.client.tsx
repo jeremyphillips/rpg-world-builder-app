@@ -15,7 +15,7 @@ import { useFormValidationPresentation } from '../../hooks/use-form-validation-p
 import { isPresentationSessionExpanded } from '../../errors/resolve-field-error-presentation.lib'
 import { pathOwnsIssue } from '../../errors/resolve-tab-validation-state'
 import type { OptionalDisclosureSourcePreviewContent } from '../../../components/ui/optional-disclosure-source-preview.client'
-import type { FieldPresenceWritePort } from './field-presence-write-port.types'
+import type { FieldPresenceCommands } from './field-presence.types'
 
 export type GroupFieldPresenceChromeState = {
   open: boolean
@@ -33,7 +33,7 @@ export function useGroupFieldPresenceChrome({
   namePrefix,
   formRecord,
   watched,
-  writePort,
+  commands,
 }: {
   item: GroupConfig
   disclosure: NonNullable<GroupConfig['optionalDisclosure']>
@@ -41,7 +41,7 @@ export function useGroupFieldPresenceChrome({
   namePrefix?: string
   formRecord: Record<string, unknown>
   watched: unknown
-  writePort: FieldPresenceWritePort
+  commands: FieldPresenceCommands
 }): GroupFieldPresenceChromeState {
   const present = optionalGroupPresent(formRecord, disclosure, watched, namePrefix)
   const [manualOpen, setManualOpen] = useState(false)
@@ -84,7 +84,7 @@ export function useGroupFieldPresenceChrome({
     hasValidationUnderGroup ||
     (disclosure.expandWhenPresent === true && present) ||
     (disclosure.expandWhenPopulated !== false &&
-      writePort.isPopulated &&
+      commands.isPopulated &&
       !collapsedByUserRef.current)
 
   const dependencyValues = useDependsOnValues(
@@ -99,7 +99,7 @@ export function useGroupFieldPresenceChrome({
     clearingFields: collectDependentClearingFields(item.fields),
     namePrefix,
     onClear: () => {
-      writePort.requestRemove()
+      commands.requestRemove()
       collapsedByUserRef.current = true
       setManualOpen(false)
     },
@@ -109,7 +109,7 @@ export function useGroupFieldPresenceChrome({
     if (!nextOpen) return
     collapsedByUserRef.current = false
     setManualOpen(true)
-    writePort.requestAdd({ dependencyValues })
+    commands.requestAdd()
   }
 
   return {

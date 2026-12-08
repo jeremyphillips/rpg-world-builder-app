@@ -17,7 +17,7 @@ rediscovering path or nested-field blockers.
 | **Confirm clear**     | `useConfirmBeforeClear`                                                          | `clearingFields: collectDependentClearingFields(item.fields)` — nested leaf paths included in confirm scope.                                                                                                                            |
 
 **Ownership (6F):** Group presence chrome uses `useGroupFieldPresenceChrome` +
-`useGroupFieldPresenceWritePort` (`FieldPresenceWritePort`). `optional-disclosure-group.client.tsx`
+`useGroupFieldPresenceCommands` (`FieldPresenceCommands`). `optional-disclosure-group.client.tsx`
 must not call `setValue` / `unregister` (enforced in
 `optional-disclosure-pilot-architecture.guard.test.ts`).
 

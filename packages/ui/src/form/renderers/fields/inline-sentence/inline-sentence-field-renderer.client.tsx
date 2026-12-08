@@ -197,13 +197,17 @@ function buildInlineSentenceJoinedPairSelectControl(options: {
   hasError?: boolean
 }): InlineSentenceBoundJoinedPairSelect {
   const { occupant, position, id, controllerByName, hasError } = options
-  const controller = controllerByName.get(occupant.name)
+  if (!occupant.name) {
+    throw new Error('Inline sentence joined-pair select occupants require a bound name.')
+  }
+  const boundName = occupant.name
+  const controller = controllerByName.get(boundName)
   const field = controller?.field
 
   return {
     kind: 'select',
     id,
-    name: occupant.name,
+    name: boundName,
     position,
     value:
       field?.value === undefined || field?.value === null || field?.value === ''
@@ -239,11 +243,15 @@ function buildInlineSentenceJoinedPairControl(options: {
   const segmentKey = inlineSentenceJoinedPairSegmentKey(configName, segmentIndex)
   const startHasError = boundValidations.get(segment.start.name)?.invalid
   const endHasError =
-    segment.end.kind === 'select' ? boundValidations.get(segment.end.name)?.invalid : false
+    segment.end.kind === 'select' && segment.end.name
+      ? boundValidations.get(segment.end.name)?.invalid
+      : false
   const hasError = Boolean(startHasError || endHasError)
   const startId = `${id}-${segment.start.name.replaceAll('.', '-')}`
   const endId =
-    segment.end.kind === 'select' ? `${id}-${segment.end.name.replaceAll('.', '-')}` : `${id}-label`
+    segment.end.kind === 'select' && segment.end.name
+      ? `${id}-${segment.end.name.replaceAll('.', '-')}`
+      : `${id}-label`
 
   const start =
     segment.start.kind === 'number'

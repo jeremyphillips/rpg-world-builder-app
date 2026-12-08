@@ -25,16 +25,17 @@ beforeAll(() => {
   }
 })
 
-function proficiencyControlField(name = 'proficient'): FormItem {
+function proficiencyContentField(name = 'proficient'): FormItem {
   return {
     kind: 'slot',
-    composition: 'control',
+    composition: 'content',
     name,
     boundNames: [name],
     width: 'full',
-    render: () => (
+    render: ({ idPrefix }) => (
       <AbilityProficiencyDisclosureField
         name={name}
+        idPrefix={idPrefix}
         role="save-dc"
         context={{ kind: 'challenge-rating' }}
       />
@@ -52,7 +53,7 @@ function ProficiencyHarness({
   return (
     <Form
       schema={proficiencySchema}
-      fields={[proficiencyControlField()]}
+      fields={[proficiencyContentField()]}
       defaultValues={defaults}
       onSubmit={vi.fn()}
       footer={(form) => {
@@ -152,13 +153,14 @@ describe('AbilityProficiencyDisclosureField', () => {
         fields={[
           {
             kind: 'slot',
-            composition: 'control',
+            composition: 'content',
             name: 'proficient',
             boundNames: ['proficient'],
             width: 'full',
-            render: () => (
+            render: ({ idPrefix }) => (
               <AbilityProficiencyDisclosureField
                 name="proficient"
+                idPrefix={idPrefix}
                 role="attack-bonus"
                 context={{ kind: 'challenge-rating' }}
               />

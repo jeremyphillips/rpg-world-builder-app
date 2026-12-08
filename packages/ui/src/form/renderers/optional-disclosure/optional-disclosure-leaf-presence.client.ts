@@ -2,8 +2,7 @@
 
 import { useState } from 'react'
 
-import type { FieldConfig, OptionalDisclosureConfig } from '../../field-config'
-import { useConfirmBeforeClear } from '../../config/use-confirm-before-clear.client'
+import type { OptionalDisclosureConfig } from '../../field-config'
 
 export function useOptionalDisclosureManualOpen({
   disclosure,
@@ -16,26 +15,4 @@ export function useOptionalDisclosureManualOpen({
   const expandWhenPopulated = disclosure.expandWhenPopulated !== false
   const open = manualOpen || (expandWhenPopulated && hasValue)
   return { open, manualOpen, setManualOpen, expandWhenPopulated }
-}
-
-export function useOptionalDisclosureLeafClear({
-  disclosure,
-  clearingFields,
-  onClearValue,
-  onAfterClear,
-}: {
-  disclosure: OptionalDisclosureConfig
-  clearingFields: readonly FieldConfig[]
-  onClearValue: () => void
-  onAfterClear?: () => void
-}) {
-  const { attemptClear, confirmDialog } = useConfirmBeforeClear({
-    confirmBeforeClear: disclosure.confirmBeforeClear,
-    clearingFields,
-    onClear: () => {
-      onClearValue()
-      onAfterClear?.()
-    },
-  })
-  return { attemptClear, confirmDialog }
 }

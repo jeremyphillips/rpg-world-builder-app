@@ -4,19 +4,17 @@ import { type ReactNode } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import { FieldGroup } from '../../components/ui/field-group.client'
-import {
-  OptionalDisclosureAction,
-  OptionalFieldDisclosure,
-} from '../../components/ui/optional-field-disclosure.client'
+import { OptionalDisclosureAction } from '../../components/ui/optional-disclosure-action.client'
 import type { GroupConfig } from '../field-config'
 import {
-  optionalDisclosureShellProps,
   resolveOptionalDisclosureActions,
   resolveOptionalDisclosureSubject,
 } from '../config/optional-disclosure-actions.lib'
 import { useOptionalDisclosureGroupLegendChrome } from './optional-disclosure-group.lib'
 import { OptionalDisclosureSourcePreview } from '../../components/ui/optional-disclosure-source-preview.client'
 import type { OptionalDisclosureSourcePreviewContent } from '../../components/ui/optional-disclosure-source-preview.client'
+import { splitOptionalDisclosureSummary } from '../../components/ui/optional-disclosure-inherited.lib'
+import { OptionalDisclosureInheritedLine } from '../../components/ui/optional-disclosure-inherited-line.client'
 import type { FieldSize } from '../../components/ui/field.client'
 import {
   fieldAnatomyStackVariants,
@@ -24,13 +22,10 @@ import {
   type FieldRhythm,
 } from '../../components/ui/field.variants'
 import { cn } from '../../lib/utils'
-import { useGroupFieldPresenceWritePort } from '../renderers/presence/group-field-presence-write-port.client'
+import { useGroupFieldPresenceCommands } from '../renderers/presence/use-group-field-presence-commands.client'
 import { useGroupFieldPresenceChrome } from '../renderers/presence/use-group-field-presence-chrome.client'
 
-/**
- * Group optional disclosure presence chrome — binding writes flow through
- * `useGroupFieldPresenceWritePort` (slice 6F); no `setValue` / `unregister` here.
- */
+/** Group optional disclosure — writes flow through `useGroupFieldPresenceCommands` only. */
 
 type OptionalDisclosureGroupProps = {
   item: GroupConfig
@@ -72,7 +67,7 @@ function OptionalDisclosureOpenGroupBody({
   )
 }
 
-/** Optional object group. Opening seeds through the group write port when configured. */
+/** Optional object group. Opening seeds through `FieldPresenceCommands` when configured. */
 export function OptionalDisclosureGroup({
   item,
   idPrefix,
@@ -119,7 +114,7 @@ function OptionalDisclosureGroupBody({
   const formValues = useWatch()
   const formRecord = (formValues ?? getValues()) as Record<string, unknown>
 
-  const writePort = useGroupFieldPresenceWritePort({
+  const commands = useGroupFieldPresenceCommands({
     disclosure,
     fullName,
     namePrefix,
@@ -134,7 +129,7 @@ function OptionalDisclosureGroupBody({
     namePrefix,
     formRecord,
     watched,
-    writePort,
+    commands,
   })
 
   const controlId = `${idPrefix}-${fullName.replaceAll('.', '-')}`
@@ -147,31 +142,79 @@ function OptionalDisclosureGroupBody({
     removeLabel: disclosure.removeLabel,
   })
 
-  if (presence.open) {
-    return (
-      <>
-        <FieldGroup
-          id={controlId}
-          legend={fieldLabel}
-          legendSrOnly={heading?.labelVisibility === 'srOnly'}
-          legendAccessory={heading?.accessory}
-          legendSize={legendSize}
-          headingScale={item.headingScale}
-          rhythm={groupRhythm}
-          size={groupSize}
-          hint={hint}
-          legendAction={
-            <OptionalDisclosureAction
-              action={actions.openAction}
-              placement="inlineWithLabel"
-              fieldSize={groupSize}
-              aria-label={actions.openAccessibleName}
-              onClick={presence.attemptRemove}
-            >
-              {actions.openLabel}
-            </OptionalDisclosureAction>
-          }
-        >
+  const labeled = disclosure.labeled === true
+  const showAdd = !disclosure.addDisabled || Boolean(presence.summaryText)
+
+  const addButton = showAdd ? (
+    <OptionalDisclosureAction
+      action={actions.collapsedAction}
+      placement={labeled ? 'inlineWithLabel' : 'standalone'}
+      fieldSize={groupSize}
+      className={labeled ? undefined : 'w-fit justify-start'}
+      aria-label={actions.collapsedAccessibleName}
+      aria-controls={controlId}
+      aria-expanded={false}
+      disabled={disclosure.addDisabled || undefined}
+      onClick={() => presence.handleCollapsedOpenChange(true)}
+    >
+      {actions.collapsedLabel}
+    </OptionalDisclosureAction>
+  ) : null
+
+  const summaryNode = presence.summaryText ? (
+    <OptionalDisclosureInheritedLine
+      id={`${controlId}-summary`}
+      size={groupSize}
+      {...splitOptionalDisclosureSummary(presence.summaryText)}
+    />
+  ) : null
+
+  const legendAction = presence.open ? (
+    <OptionalDisclosureAction
+      action={actions.openAction}
+      placement="inlineWithLabel"
+      fieldSize={groupSize}
+      aria-label={actions.openAccessibleName}
+      onClick={presence.attemptRemove}
+    >
+      {actions.openLabel}
+    </OptionalDisclosureAction>
+  ) : labeled ? (
+    addButton
+  ) : undefined
+
+  const collapsedRegion = presence.open ? null : labeled ? (
+    summaryNode
+  ) : summaryNode ? (
+    <div className="flex min-w-0 flex-col gap-1">
+      {addButton}
+      {summaryNode}
+    </div>
+  ) : (
+    addButton
+  )
+
+  if (!presence.open && !labeled && collapsedRegion == null) {
+    return <>{presence.confirmDialog}</>
+  }
+
+  const showLegend = presence.open || labeled
+
+  return (
+    <>
+      <FieldGroup
+        id={controlId}
+        legend={showLegend ? fieldLabel : undefined}
+        legendSrOnly={heading?.labelVisibility === 'srOnly'}
+        legendAccessory={heading?.accessory}
+        legendSize={legendSize}
+        headingScale={item.headingScale}
+        rhythm={groupRhythm}
+        size={groupSize}
+        hint={hint}
+        legendAction={legendAction}
+      >
+        {presence.open ? (
           <OptionalDisclosureOpenGroupBody
             controlId={controlId}
             sourcePreview={presence.sourcePreview}
@@ -180,28 +223,10 @@ function OptionalDisclosureGroupBody({
           >
             {children}
           </OptionalDisclosureOpenGroupBody>
-        </FieldGroup>
-        {presence.confirmDialog}
-      </>
-    )
-  }
-
-  return (
-    <>
-      <OptionalFieldDisclosure
-        controlId={controlId}
-        fieldLabel={fieldLabel}
-        {...optionalDisclosureShellProps(actions)}
-        open={false}
-        size={groupSize}
-        labeled={disclosure.labeled}
-        summary={presence.summaryText}
-        addDisabled={disclosure.addDisabled}
-        onOpenChange={presence.handleCollapsedOpenChange}
-        onRemove={presence.attemptRemove}
-      >
-        {null}
-      </OptionalFieldDisclosure>
+        ) : (
+          collapsedRegion
+        )}
+      </FieldGroup>
       {presence.confirmDialog}
     </>
   )

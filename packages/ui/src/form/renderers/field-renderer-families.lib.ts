@@ -1,6 +1,6 @@
 import type { FieldConfig, FieldType } from '../field-config'
 
-/** Fields that register more than one controller. Select and text suggestions are separate families. */
+/** Fields that register more than one controller. */
 export const MULTI_CONTROLLER_FIELD_TYPES = [
   'inputSelect',
   'inputUnit',
@@ -14,10 +14,7 @@ export const MULTI_CONTROLLER_FIELD_TYPES = [
 
 export type MultiControllerFieldType = (typeof MULTI_CONTROLLER_FIELD_TYPES)[number]
 
-export type StandardRegistryType = Exclude<
-  FieldType,
-  MultiControllerFieldType | 'select' | 'textSuggestions'
->
+export type StandardRegistryType = Exclude<FieldType, MultiControllerFieldType>
 
 export type StandardRegistryFieldConfig = Extract<FieldConfig, { type: StandardRegistryType }>
 

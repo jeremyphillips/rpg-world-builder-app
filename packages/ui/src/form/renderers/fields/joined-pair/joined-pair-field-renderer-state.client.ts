@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useController } from 'react-hook-form'
 
 import { useDependsOnValues } from '../../../config/form-depends-on.client'
@@ -13,6 +14,7 @@ import { normalizeFieldHint, type JoinedPairFieldConfig } from '../../../field-c
 import {
   amountAfterJoinedPairUnitChange,
   buildJoinedPairControls,
+  joinedPairUsesPresentationEndSelect,
   resolveJoinedPairBoundPaths,
   resolveJoinedPairControlIds,
   resolveJoinedPairStartOccupant,
@@ -44,6 +46,8 @@ export function useJoinedPairFieldRendererState(
   const controlSize = useFieldControlSize(config.controlSizeOverride)
   const { startPath, endPath } = resolveJoinedPairBoundPaths(config, namePrefix)
   const ids = resolveJoinedPairControlIds(id, config)
+  const presentationEnd = joinedPairUsesPresentationEndSelect(config)
+  const presentationEndSelect = presentationEnd ? config.presentationEndSelect : undefined
 
   const startController = useController({ name: startPath })
   const endDefaultValue =
@@ -53,7 +57,21 @@ export function useJoinedPairFieldRendererState(
     disabled: endPath === undefined,
     ...(endDefaultValue !== undefined ? { defaultValue: endDefaultValue } : {}),
   })
-  const unitValue = endPath !== undefined ? endController.field.value : undefined
+  const [presentationUnit, setPresentationUnit] = useState<string | number | undefined>(() => {
+    if (!presentationEndSelect) return undefined
+    const end = config.end
+    const fallback = end.kind === 'select' ? end.defaultValue : undefined
+    return presentationEndSelect.unitFromStart(startController.field.value) ?? fallback
+  })
+  useEffect(() => {
+    if (!presentationEndSelect) return
+    setPresentationUnit(presentationEndSelect.unitFromStart(startController.field.value))
+  }, [presentationEndSelect, startController.field.value])
+  const unitValue = presentationEnd
+    ? presentationUnit
+    : endPath !== undefined
+      ? endController.field.value
+      : undefined
   const startOptionsDependsOn = joinedPairStartOptionsDependsOn(config)
   const optionValues = useDependsOnValues(startOptionsDependsOn, namePrefix)
   const hintValues = useDependsOnValues(joinedPairHintDependsOn(config), namePrefix)
@@ -61,7 +79,18 @@ export function useJoinedPairFieldRendererState(
     () => resolveJoinedPairStartOccupant(config, optionValues, unitValue, endDefaultValue),
     [config, endDefaultValue, optionValues, unitValue],
   )
-  const endField = {
+  const startField = {
+    ...startController.field,
+    onChange: (value: unknown) => {
+      if (presentationEndSelect) {
+        flushSync(() => {
+          setPresentationUnit(presentationEndSelect.unitFromStart(value))
+        })
+      }
+      startController.field.onChange(value)
+    },
+  }
+  const boundEndField = {
     ...endController.field,
     onChange: (next: unknown) => {
       if (config.clearAmountWhenUnitChanges) {
@@ -77,6 +106,29 @@ export function useJoinedPairFieldRendererState(
       endController.field.onChange(next)
     },
   }
+  const presentationEndField = {
+    value: presentationUnit,
+    onChange: (next: unknown) => {
+      if (!presentationEndSelect) return
+      const nextUnit = next as string | number
+      const previousStart = startController.field.value
+      const nextStart = presentationEndSelect.startAfterUnitChange(
+        previousStart,
+        presentationUnit,
+        nextUnit,
+      )
+      if (nextStart !== previousStart) {
+        flushSync(() => {
+          setPresentationUnit(presentationEndSelect.unitFromStart(nextStart))
+        })
+        startController.field.onChange(nextStart)
+      } else {
+        setPresentationUnit(nextUnit)
+      }
+    },
+    onBlur: () => {},
+  }
+  const endField = presentationEnd ? presentationEndField : boundEndField
 
   const validation = useFieldErrorPresentation(undefined, startPath)
   const hintPresentation = resolveRowAwareFieldHintPresentation(config, hintValues, rowAwareHints)
@@ -84,7 +136,7 @@ export function useJoinedPairFieldRendererState(
   const controls = buildJoinedPairControls(
     { ...config, start: startOccupant },
     ids,
-    startController.field,
+    startField,
     endField,
     startController.fieldState.error,
     endController.fieldState.error,
@@ -100,5 +152,9 @@ export function useJoinedPairFieldRendererState(
     validation,
     hintPresentation,
     labelVisibility,
+    startValue: startController.field.value,
+    onStartChange: (value: unknown) => {
+      startField.onChange(value)
+    },
   }
 }

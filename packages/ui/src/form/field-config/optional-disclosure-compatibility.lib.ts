@@ -13,6 +13,7 @@ export const OPTIONAL_DISCLOSURE_COMPATIBLE_FIELD_KINDS = [
   'select',
   'combobox',
   'number',
+  'boolean',
   'rollValue',
   'joinedPair',
 ] as const
@@ -54,14 +55,6 @@ export function fieldConfigSupportsOptionalDisclosure(
   if (!fieldKindIsOptionalDisclosureCompatible(field.type)) return false
   if (field.type === 'number') return numberFieldSupportsOptionalDisclosure(field)
   return true
-}
-
-/** Dispatch gate: route to optional-disclosure binder/presence path when true. */
-export function fieldConfigUsesOptionalDisclosureLeafPath(
-  field: OptionalDisclosureCompatibilityField,
-): boolean {
-  if (!field.optionalDisclosure) return false
-  return fieldConfigSupportsOptionalDisclosure(field)
 }
 
 export function formatOptionalDisclosureCompatibleKinds(): string {

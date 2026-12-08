@@ -3,6 +3,7 @@
 import type { ComponentProps } from 'react'
 
 import { NumberStepper } from '../../../components/ui/number-stepper.client'
+import { useFieldRootContext } from '../../../components/ui/field.client'
 import { resolveNumberStepperSizeFromFieldSize } from '../../../components/ui/number-stepper.variants'
 import type { FieldSize } from '../../../components/ui/field.client'
 import { resolveNumberStepperBinding } from './number-stepper-binding.lib'
@@ -43,6 +44,7 @@ export function NumberStepperControlAdapter({
   onChange,
   onBlur,
 }: NumberStepperControlAdapterProps) {
+  const fieldRoot = useFieldRootContext('NumberStepperControlAdapter')
   return (
     <NumberStepper
       id={id}
@@ -57,7 +59,7 @@ export function NumberStepperControlAdapter({
       disabled={disabled}
       stepperLabel={stepperLabel}
       aria-invalid={invalid || undefined}
-      aria-describedby={describedBy}
+      aria-describedby={describedBy ?? fieldRoot.describedBy}
       onBlur={onBlur}
     />
   )

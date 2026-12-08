@@ -10,7 +10,7 @@ import {
   optionalGroupPopulated,
   resolveOptionalDisclosureClearPaths,
 } from '../../containers/optional-disclosure-group.lib'
-import type { FieldPresenceWritePort } from './field-presence-write-port.types'
+import type { FieldPresenceCommands } from './field-presence.types'
 
 const setValueOptions = {
   shouldDirty: true,
@@ -18,8 +18,8 @@ const setValueOptions = {
   shouldValidate: true,
 } as const
 
-/** Group binder write port: seed/clear/unregister for optional-disclosure groups. */
-export function useGroupFieldPresenceWritePort({
+/** Group binder: seed/clear for optional-disclosure groups. Does not unregister. */
+export function useGroupFieldPresenceCommands({
   disclosure,
   fullName,
   namePrefix,
@@ -31,20 +31,17 @@ export function useGroupFieldPresenceWritePort({
   namePrefix?: string
   formRecord: Record<string, unknown>
   watched: unknown
-}): FieldPresenceWritePort {
-  const { setValue, unregister, getValues } = useFormContext()
+}): FieldPresenceCommands {
+  const { setValue, getValues } = useFormContext()
 
   const isPopulated = optionalGroupPopulated(formRecord, disclosure, watched, namePrefix)
 
-  const requestAdd = useCallback(
-    (_ctx: { dependencyValues: Record<string, unknown> }) => {
-      const shouldSeed = disclosure.shouldSeedWhen?.(watched) ?? !groupWatchedHasContent(watched)
-      if (!disclosure.seedWhen || !shouldSeed) return
-      const seedValues = getValues() as Record<string, unknown>
-      setValue(fullName, disclosure.seedWhen(seedValues), setValueOptions)
-    },
-    [disclosure, fullName, getValues, setValue, watched],
-  )
+  const requestAdd = useCallback(() => {
+    const shouldSeed = disclosure.shouldSeedWhen?.(watched) ?? !groupWatchedHasContent(watched)
+    if (!disclosure.seedWhen || !shouldSeed) return
+    const seedValues = getValues() as Record<string, unknown>
+    setValue(fullName, disclosure.seedWhen(seedValues), setValueOptions)
+  }, [disclosure, fullName, getValues, setValue, watched])
 
   const requestRemove = useCallback(() => {
     const pathsToClear = resolveOptionalDisclosureClearPaths(disclosure, fullName).map((path) =>
@@ -53,10 +50,7 @@ export function useGroupFieldPresenceWritePort({
     for (const path of pathsToClear) {
       setValue(path, undefined, setValueOptions)
     }
-    for (const path of pathsToClear) {
-      unregister(path, { keepDefaultValue: true, keepDirty: false })
-    }
-  }, [disclosure, fullName, namePrefix, setValue, unregister])
+  }, [disclosure, fullName, namePrefix, setValue])
 
   return useMemo(
     () => ({

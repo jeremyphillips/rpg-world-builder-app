@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useMemo } from 'react'
-import { useController, useWatch } from 'react-hook-form'
+
+import { useController } from 'react-hook-form'
 
 import { DIE_FACES } from '@rpg/contracts/primitives'
 
@@ -10,16 +11,17 @@ import { buildFieldShellProps } from '../field-shell-props.lib'
 import type { FieldHintPosition } from '../../../components/ui/field.variants'
 import type { RollValueFieldPatchResult } from '../../../components/ui/roll-value-field.lib'
 import type { RollValueFieldConfig } from '../../field-config'
+import { useDependsOnValues } from '../../config/form-depends-on.client'
+import { optionalDisclosureDependsOnPaths } from '../../config/optional-disclosure-config.lib'
 import { useFieldControlSize } from '../../context/form-section.context'
 import { useFieldIssue } from '../../hooks/use-field-issue.client'
-import { optionalDisclosureLeafFieldConfig } from '../../config/optional-disclosure-config.lib'
+import { FieldPresenceProvider } from '../presence/field-presence-context.client'
+import { resolveLeafPresenceFrame } from '../presence/resolve-leaf-presence-frame'
 import {
-  optionalDisclosureLeafActions,
-  optionalDisclosureShellProps,
-} from '../../config/optional-disclosure-actions.lib'
-import { resolveOptionalDisclosureOpenControlFeedback } from '../optional-disclosure/optional-disclosure-open-control-feedback.lib'
-import { useLeafFieldPresenceChrome } from '../presence/use-leaf-field-presence-chrome.client'
-import { useRollValueFieldPresenceWritePort } from './roll-value-field-presence-write-port.client'
+  projectRollValueControl,
+  rollValueRegistrationValue,
+} from '../presence/standard-control-projections'
+import { useValueCommands } from '../presence/use-value-commands.client'
 
 export interface RollValueFieldRendererProps {
   config: RollValueFieldConfig
@@ -92,57 +94,9 @@ function applyPatchToRoll(
 /**
  * Required and optional rolls share one root registration. Mounting does not
  * register nested dice atoms or write placeholder count and faces into state.
+ * Optional disclosure uses the same controller and the roll value binding.
  */
-function BoundRollValueField({
-  config,
-  fullName,
-  id,
-  hint,
-  hintPosition,
-}: RollValueFieldRendererProps) {
-  const controlSize = useFieldControlSize(config.controlSizeOverride)
-  const { field } = useController({ name: fullName })
-  const parts = useMemo(() => partsFromRollValue(field.value), [field.value])
-  const routed = useFieldIssue(fullName)
-
-  const handlePartsChange = useCallback(
-    (patch: RollValueFieldPatchResult) => {
-      const current =
-        field.value && typeof field.value === 'object' ? (field.value as RollFormRecord) : undefined
-      field.onChange(applyPatchToRoll(patch, current))
-    },
-    [field],
-  )
-
-  return (
-    <RollValueField
-      {...buildFieldShellProps(
-        {
-          config,
-          id,
-          hint,
-          hintPosition,
-          presentationSize: controlSize,
-          controlSize,
-        },
-        { error: routed.message },
-        { sizes: 'none', label: 'visible' },
-      )}
-      parts={parts}
-      size={controlSize}
-      faces={config.faces ?? DIE_FACES}
-      countMin={config.countMin}
-      countMax={config.countMax}
-      modifierMin={config.modifierMin}
-      modifierMax={config.modifierMax}
-      defaults={{ count: config.defaultCount, faces: config.defaultFaces }}
-      onBlur={field.onBlur}
-      onPartsChange={handlePartsChange}
-    />
-  )
-}
-
-function BoundRollValueDisclosedField({
+export function RollValueFieldRenderer({
   config,
   fullName,
   id,
@@ -150,52 +104,17 @@ function BoundRollValueDisclosedField({
   hint,
   hintPosition,
 }: RollValueFieldRendererProps) {
-  const disclosure = config.optionalDisclosure!
+  const projected = projectRollValueControl(config)
   const controlSize = useFieldControlSize(config.controlSizeOverride)
-  const watched = useWatch({ name: fullName })
-  const writePort = useRollValueFieldPresenceWritePort({
-    fullName,
-    disclosure,
-    watchedValue: watched,
-  })
-  const leafConfig = optionalDisclosureLeafFieldConfig(config)
   const { field } = useController({ name: fullName })
   const parts = useMemo(() => partsFromRollValue(field.value), [field.value])
   const routed = useFieldIssue(fullName)
-
-  const presence = useLeafFieldPresenceChrome({
-    disclosure,
-    config: leafConfig,
-    namePrefix,
-    fullName,
-    writePort,
-    openPolicy: 'manual-or-populated',
-    seedWhenOpening: true,
-  })
-
-  const shell = buildFieldShellProps(
-    {
-      config: leafConfig,
-      id,
-      hint,
-      hintPosition,
-      presentationSize: controlSize,
-      controlSize,
+  const onRollChange = useCallback(
+    (value: unknown) => {
+      field.onChange(value)
     },
-    { error: routed.message },
-    { sizes: 'none', label: 'visible' },
+    [field],
   )
-
-  const feedback = resolveOptionalDisclosureOpenControlFeedback({
-    open: presence.open,
-    controlId: id,
-    error: routed.message,
-    invalid: Boolean(routed.message),
-    hint,
-    hintPosition,
-    describedBy: undefined,
-  })
-
   const handlePartsChange = useCallback(
     (patch: RollValueFieldPatchResult) => {
       const current =
@@ -204,40 +123,58 @@ function BoundRollValueDisclosedField({
     },
     [field],
   )
-
-  const disclosureActions = optionalDisclosureShellProps(
-    optionalDisclosureLeafActions({ label: config.label, optionalDisclosure: disclosure }),
+  const binding = rollValueRegistrationValue(config)
+  const disclosure = config.optionalDisclosure
+  const dependencyValues = useDependsOnValues(
+    disclosure ? optionalDisclosureDependsOnPaths(disclosure) : [],
+    namePrefix,
   )
+  const gateValues = useDependsOnValues(disclosure?.addGate?.dependsOn ?? [], namePrefix)
+  const commands = useValueCommands({ value: field.value, onChange: onRollChange }, binding, {
+    disclosure,
+    dependencyValues,
+  })
+  const frame = resolveLeafPresenceFrame({
+    disclosure,
+    label: projected.label,
+    commands,
+    dependencyValues,
+    gateValues,
+    binding,
+    fullName,
+  })
 
   return (
-    <RollValueField
-      {...shell}
-      parts={parts}
-      size={controlSize}
-      faces={config.faces ?? DIE_FACES}
-      countMin={config.countMin}
-      countMax={config.countMax}
-      modifierMin={config.modifierMin}
-      modifierMax={config.modifierMax}
-      defaults={{ count: config.defaultCount, faces: config.defaultFaces }}
-      onBlur={field.onBlur}
-      onPartsChange={handlePartsChange}
-      controlDescribedBy={feedback.controlDescribedBy}
-      controlInvalid={feedback.controlInvalid}
-      leafPresence={{
-        presence,
-        disclosure,
-        disclosureActions,
-        feedback,
-      }}
-    />
+    <FieldPresenceProvider value={frame}>
+      <RollValueField
+        {...buildFieldShellProps(
+          {
+            config,
+            id,
+            hint,
+            hintPosition,
+            presentationSize: controlSize,
+            controlSize,
+          },
+          { error: routed.message },
+          { sizes: 'none', label: 'visible' },
+        )}
+        label={projected.label}
+        disabled={projected.disabled}
+        required={projected.required}
+        width={projected.width}
+        info={projected.info}
+        parts={parts}
+        size={controlSize}
+        faces={projected.faces ?? DIE_FACES}
+        countMin={projected.countMin}
+        countMax={projected.countMax}
+        modifierMin={projected.modifierMin}
+        modifierMax={projected.modifierMax}
+        defaults={{ count: projected.defaultCount, faces: projected.defaultFaces }}
+        onBlur={field.onBlur}
+        onPartsChange={handlePartsChange}
+      />
+    </FieldPresenceProvider>
   )
-}
-
-export function RollValueFieldRenderer(props: RollValueFieldRendererProps) {
-  if (props.config.optionalDisclosure) {
-    return <BoundRollValueDisclosedField {...props} />
-  }
-
-  return <BoundRollValueField {...props} />
 }

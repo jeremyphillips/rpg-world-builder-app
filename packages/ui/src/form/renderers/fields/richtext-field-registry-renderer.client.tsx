@@ -1,96 +1,68 @@
 'use client'
 
+import type { ReactElement } from 'react'
+
+import { FormField } from '../../../components/ui/form-field'
+import { useFieldRootContext, type FieldSize } from '../../../components/ui/field.client'
 import { LazyRichTextControlAdapter } from '../control-adapters/lazy-richtext-control-adapter.client'
-import { buildFieldShellProps } from '../field-shell-props.lib'
 import { LazyFieldSuspense } from '../lazy-field.client'
-import { LazyRichTextField } from './lazy-rich-text-field.client'
-import { LeafOptionalDisclosureField } from '../presence/leaf-optional-disclosure-field.client'
-import { resolveOptionalDisclosureOpenControlFeedback } from '../optional-disclosure/optional-disclosure-open-control-feedback.lib'
-import type { RenderArgs } from '../field-renderer-adapters.client'
-import type { FieldValidationProps } from '../../../components/ui/field-validation-props'
+import type { RichTextControlProjection } from '../presence/standard-control-projections'
+import type { RegisteredFieldChrome } from '../presence/field-presence.types'
 
-const bothSizes = { sizes: 'both', label: 'visible' } as const
-
-function shellForRichText(args: RenderArgs<'richtext'>, validation: FieldValidationProps) {
-  return buildFieldShellProps(
-    {
-      config: args.config,
-      id: args.id,
-      hint: args.hint,
-      hintPosition: args.hintPosition,
-      presentationSize: args.presentationSize,
-      controlSize: args.controlSize,
-    },
-    validation,
-    bothSizes,
-  )
-}
-
-export function RichTextFieldRegistryRenderer({
-  config,
+/** Adapter inside the one `FormField`. Message wiring comes from that shell. */
+function RichTextRegistryControl({
+  control,
+  id,
   field,
-  leafOptionalDisclosure,
-  ...args
-}: RenderArgs<'richtext'>) {
-  const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
-  const shell = shellForRichText({ config, field, leafOptionalDisclosure, ...args }, validation)
-
-  if (leafOptionalDisclosure) {
-    return (
-      <LeafOptionalDisclosureField
-        config={config}
-        binding={leafOptionalDisclosure}
-        {...shell}
-        controlBand="content-sized"
-        renderControl={({ presence }) => {
-          const feedback = resolveOptionalDisclosureOpenControlFeedback({
-            open: presence.open,
-            controlId: args.id,
-            error: args.error,
-            invalid: args.invalid,
-            hint: args.hint,
-            hintPosition: args.hintPosition,
-            describedBy: args.describedBy,
-          })
-          return (
-            <LazyFieldSuspense>
-              <LazyRichTextControlAdapter
-                id={args.id}
-                label={config.label}
-                presentationSize={args.presentationSize}
-                controlSize={args.controlSize}
-                linkable={config.linkable}
-                codeBlocks={config.codeBlocks}
-                tables={config.tables}
-                internalLinkOptions={config.internalLinkOptions}
-                contentTypeOptions={config.contentTypeOptions}
-                disabled={config.disabled}
-                invalid={feedback.controlInvalid}
-                describedBy={feedback.controlDescribedBy}
-                value={typeof field.value === 'string' ? field.value : ''}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-              />
-            </LazyFieldSuspense>
-          )
-        }}
-      />
-    )
-  }
-
+  presentationSize,
+  controlSize,
+}: {
+  control: RichTextControlProjection
+  id: string
+  field: RegisteredFieldChrome['field']
+  presentationSize: FieldSize
+  controlSize: FieldSize
+}) {
+  const { describedBy, hasError } = useFieldRootContext('RichTextRegistryControl')
   return (
     <LazyFieldSuspense>
-      <LazyRichTextField
-        {...shell}
-        linkable={config.linkable}
-        codeBlocks={config.codeBlocks}
-        tables={config.tables}
-        internalLinkOptions={config.internalLinkOptions}
-        contentTypeOptions={config.contentTypeOptions}
-        value={field.value ?? ''}
+      <LazyRichTextControlAdapter
+        id={id}
+        label={control.label}
+        presentationSize={presentationSize}
+        controlSize={controlSize}
+        invalid={hasError || undefined}
+        describedBy={describedBy}
+        linkable={control.linkable}
+        codeBlocks={control.codeBlocks}
+        tables={control.tables}
+        internalLinkOptions={control.internalLinkOptions}
+        contentTypeOptions={control.contentTypeOptions}
+        disabled={control.disabled}
+        value={typeof field.value === 'string' ? field.value : ''}
         onChange={field.onChange}
         onBlur={field.onBlur}
       />
     </LazyFieldSuspense>
+  )
+}
+
+export function renderRichTextField({
+  control,
+  shell,
+  field,
+  presentationSize,
+  controlSize,
+}: { control: RichTextControlProjection } & RegisteredFieldChrome): ReactElement {
+  return (
+    <FormField {...shell} controlBand="content-sized">
+      <RichTextRegistryControl
+        control={control}
+        id={shell.id}
+        field={field}
+        presentationSize={presentationSize}
+        controlSize={controlSize}
+      />
+    </FormField>
   )
 }

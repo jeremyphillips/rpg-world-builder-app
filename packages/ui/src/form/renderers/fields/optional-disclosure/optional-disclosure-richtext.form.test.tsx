@@ -69,6 +69,32 @@ describe('FormItems richtext optionalDisclosure (canonical adapters)', () => {
     expect(screen.queryByRole('button', { name: 'Add custom description' })).not.toBeInTheDocument()
   })
 
+  it('emits a single error id when disclosed richtext is invalid', async () => {
+    const user = userEvent.setup()
+    render(
+      <Form
+        schema={z.object({
+          description: z.string().min(20, 'Description is too short'),
+        })}
+        fields={[descriptionField]}
+        defaultValues={{ description: '<p>Venom</p>' }}
+        onSubmit={() => undefined}
+        mode="onChange"
+        footer={<button type="submit">Save description</button>}
+      />,
+    )
+
+    await screen.findByRole('textbox', { name: 'Custom description' })
+    await user.click(screen.getByRole('button', { name: 'Save description' }))
+    const error = await screen.findByText('Description is too short')
+    const errorId = error.getAttribute('id')
+    expect(errorId).toBeTruthy()
+    expect(document.querySelectorAll(`[id="${CSS.escape(errorId ?? '')}"]`)).toHaveLength(1)
+    expect(
+      screen.getByRole('textbox', { name: 'Custom description' }).getAttribute('aria-describedby'),
+    ).toContain(errorId)
+  })
+
   it('closes when the author removes the description', async () => {
     const user = userEvent.setup()
     renderDescription('<p>Venom</p>')

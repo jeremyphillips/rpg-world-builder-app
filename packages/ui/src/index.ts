@@ -506,11 +506,7 @@ export {
   type TextSuggestionsFieldProps,
 } from './components/ui/text-suggestions-field.client'
 export { TextareaField, type TextareaFieldProps } from './components/ui/textarea-field'
-export {
-  OptionalDisclosureAction,
-  OptionalFieldDisclosure,
-  type OptionalFieldDisclosureProps,
-} from './components/ui/optional-field-disclosure.client'
+export { OptionalDisclosureAction } from './components/ui/optional-disclosure-action.client'
 export { NumberField, type NumberFieldProps } from './components/ui/number-field'
 export {
   DiceFormulaField,

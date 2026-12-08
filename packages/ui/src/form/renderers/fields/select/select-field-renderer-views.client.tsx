@@ -7,17 +7,18 @@ import { Button } from '../../../../components/ui/button.client'
 import { FieldReadOnlyValueField } from '../../../../components/ui/field-read-only-value.client'
 import { SelectField } from '../../../../components/ui/select-field'
 import type { FieldCopyContext } from '../../../config/field-copy-context.lib'
+import type { SelectFieldOptionListItem } from '../../../field-config'
+import type { FieldValidationProps } from '../../../../components/ui/field-validation-props'
 import { formMicroActionButtonProps } from '../../../form-micro-action'
+import type { SelectControlProjection } from '../../presence/standard-control-projections'
 import type { SelectFieldChromeProps } from './select-field-renderer.lib'
-import type { useSelectFieldRendererState } from './use-select-field-renderer-state.client'
 
 type SelectChrome = SelectFieldChromeProps
-type SelectState = ReturnType<typeof useSelectFieldRendererState>
 
 type SelectFieldReadOnlyViewProps = {
   chrome: SelectChrome
   displayValue: string
-  validation: SelectState['validation']
+  validation: FieldValidationProps
 }
 
 export function SelectFieldReadOnlyView({
@@ -37,7 +38,7 @@ type SelectFieldCommittedViewProps = {
   disabled: boolean | undefined
   fieldLabel: string
   onBeginChange: () => void
-  validation: SelectState['validation']
+  validation: FieldValidationProps
 }
 
 export function SelectFieldCommittedView({
@@ -75,45 +76,45 @@ export function SelectFieldCommittedView({
 
 type SelectFieldEditorViewProps = {
   chrome: SelectChrome
+  control: SelectControlProjection
   copyContext: FieldCopyContext
   field: ControllerRenderProps
   onBlur: () => void
   onOpenChange: (open: boolean) => void
   onValueChange: (next: string) => void
-  renderConfig: SelectState['renderConfig']
-  resolvedOptions: SelectState['resolvedOptions']
-  validation: SelectState['validation']
+  resolvedOptions: readonly SelectFieldOptionListItem[]
+  validation: FieldValidationProps
   value: string
 }
 
 export function SelectFieldEditorView({
   chrome,
+  control,
   copyContext,
   field,
   onBlur,
   onOpenChange,
   onValueChange,
-  renderConfig,
   resolvedOptions,
   validation,
   value,
 }: SelectFieldEditorViewProps) {
   return (
     <SelectField
-      options={resolvedOptions}
-      placeholder={renderConfig.placeholder}
-      noun={copyContext.noun}
-      digits={renderConfig.digits}
-      sizingLabel={renderConfig.sizingLabel}
-      sizingLabels={renderConfig.sizingLabels}
+      options={[...resolvedOptions]}
+      placeholder={control.placeholder}
+      noun={copyContext.noun ?? control.noun}
+      digits={control.digits}
+      sizingLabel={control.sizingLabel}
+      sizingLabels={control.sizingLabels}
       name={field.name}
-      disabled={renderConfig.disabled}
+      disabled={control.disabled}
       value={value}
       onValueChange={onValueChange}
       onBlur={onBlur}
       onOpenChange={onOpenChange}
-      clearable={renderConfig.clearable}
-      clearAccessibleName={renderConfig.clearAccessibleName}
+      clearable={control.clearable}
+      clearAccessibleName={control.clearAccessibleName}
       onClear={() => field.onChange('', { shouldDirty: true })}
       {...chrome}
       {...validation}

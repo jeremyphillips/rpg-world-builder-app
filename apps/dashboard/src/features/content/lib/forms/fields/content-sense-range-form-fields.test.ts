@@ -38,16 +38,18 @@ describe('content-sense-range-form-fields', () => {
     expect(telepathyRangeFromFeet(5280)).toEqual({ amount: 1, unit: 'mile' })
   })
 
-  it('binds telepathy joinedPair to persisted feet and ephemeral unit paths', () => {
+  it('binds telepathy joinedPair to persisted feet with a presentation unit select', () => {
     const field = telepathyJoinedPairField()
     expect(field.start).toMatchObject({
       name: 'communication.telepathy',
       clearable: true,
     })
     expect(field.end).toMatchObject({
-      name: 'communication.telepathyUnit',
+      kind: 'select',
       defaultValue: 'ft',
     })
+    expect(field.end).not.toHaveProperty('name')
+    expect(field.presentationEndSelect).toBeDefined()
     expect(field.presetsByUnit?.mile).toEqual([{ value: TELEPATHY_MILE_FEET, label: '1' }])
     expect(field.clearAmountWhenUnitChanges).toBeUndefined()
   })
