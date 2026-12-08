@@ -82,6 +82,8 @@ function renderShell(scrollMode: 'viewport' | 'document', tabbed: boolean) {
         scrollMode={scrollMode}
         previewEnabled={false}
         formMode="edit"
+        submitLabel="Save"
+        submitPending={false}
         fields={tabbed ? undefined : fields}
         tabs={tabbed ? tabs : undefined}
       />
