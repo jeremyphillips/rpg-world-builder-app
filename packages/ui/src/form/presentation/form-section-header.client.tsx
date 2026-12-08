@@ -32,7 +32,7 @@ export interface FormSectionHeaderProps {
   rhythm?: FieldRhythm
   size?: FieldSize
   action?: ReactNode
-  /** Required markers, issue links, and similar accessories on the label line. */
+  /** Non-interactive label-line accessories (counts, badges). Not buttons or links. */
   labelAccessory?: ReactNode
   required?: boolean
   /** When false, omit the visible label line. Hint and accessories remain. */
@@ -44,6 +44,16 @@ export interface FormSectionHeaderProps {
   omitLabel?: boolean
   className?: string
   id?: string
+}
+
+/**
+ * Label-line props safe to render **inside** a naming `<legend>`.
+ * Hint and action must use {@link FieldsetLegendHeaderComposition} or leaf
+ * {@link FieldsetChromeAnatomy} siblings instead.
+ */
+export type FormSectionLegendNamingProps = Omit<FormSectionHeaderProps, 'hint' | 'action'> & {
+  hint?: never
+  action?: never
 }
 
 function hasStackedHint(hint: string | FieldHintConfig | undefined): boolean {
@@ -149,6 +159,40 @@ function renderHeadingBlock({
   if (!labelLine) return null
 
   return <div id={id}>{labelLine}</div>
+}
+
+/**
+ * Naming-only section heading for markup inside a `<legend>`.
+ * For standalone section chrome (dashboard slots, modals), use {@link FormSectionHeader}.
+ */
+export function FormSectionLegendNamingHeader({
+  label,
+  headingScale,
+  density,
+  rhythm: rhythmOverride,
+  size: sizeOverride,
+  labelAccessory,
+  required,
+  showVisibleLabel = true,
+  omitLabel = false,
+  className,
+  id,
+}: FormSectionLegendNamingProps) {
+  return (
+    <FormSectionHeader
+      label={label}
+      headingScale={headingScale}
+      density={density}
+      rhythm={rhythmOverride}
+      size={sizeOverride}
+      labelAccessory={labelAccessory}
+      required={required}
+      showVisibleLabel={showVisibleLabel}
+      omitLabel={omitLabel}
+      className={className}
+      id={id}
+    />
+  )
 }
 
 /** Form section heading — label + optional hint with an optional trailing action. */

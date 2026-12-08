@@ -31,8 +31,8 @@ describe('ArraySectionHeader', () => {
     expect(screen.getByText('Grants')).toHaveClass('ui-field-label', 'ui-field-label--copy')
     expect(screen.getByText('Grants')).toHaveAttribute('data-field-presentation-size', 'md')
     expect(hint).toHaveClass('ui-field-hint')
-    expect(legend).toContainElement(hint)
-    expect(document.getElementById('grants-hint')).toContainElement(hint)
+    expect(legend).not.toContainElement(hint)
+    expect(hint).toHaveAttribute('id', 'grants-hint')
   })
 
   it('keeps an sr-only legend as the only copy of the section name', () => {
@@ -60,7 +60,9 @@ describe('ArraySectionHeader', () => {
     expect(legends[0]).toHaveTextContent('Grants')
     expect(screen.getAllByText('Grants')).toHaveLength(1)
     expect(screen.getByRole('group', { name: /Grants/ })).toBeInTheDocument()
-    expect(legends[0]).not.toContainElement(screen.getByText('Add mechanical effects.'))
+    const hint = screen.getByText('Add mechanical effects.')
+    expect(legends[0]).not.toContainElement(hint)
+    expect(hint).toHaveAttribute('id', 'grants-hint')
   })
 
   it('omits an empty label row for sr-only headers with hint when there are no issues', () => {
@@ -88,6 +90,34 @@ describe('ArraySectionHeader', () => {
     ).toBeNull()
   })
 
+  it('keeps the array issue link outside the naming legend', () => {
+    const { container } = render(
+      <fieldset>
+        <ArraySectionHeader
+          labelMode="visible"
+          showSectionHeader
+          sectionLabel="Traits"
+          legendFieldSize="md"
+          legendRhythm="comfortable"
+          addActionLayout="inline"
+          arrayIssueCount={1}
+          invalidRowCount={1}
+          onFocusFirstArrayIssue={() => undefined}
+          addControl={<button type="button">Add trait</button>}
+        />
+      </fieldset>,
+    )
+
+    const legend = container.querySelector('legend')
+    const issueLink = screen.getByRole('button', { name: 'Review 1 issue in 1 row in Traits' })
+
+    expect(legend).toBeTruthy()
+    expect(legend).not.toContainElement(issueLink)
+    expect(issueLink.closest('[data-field-legend-label-chrome]')).toBeTruthy()
+    expect(screen.getByRole('group', { name: /^Traits$/ })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /^Traits$/ })).not.toHaveAccessibleName(/Review/)
+  })
+
   it('gives an anonymous section hint the description id', () => {
     render(
       <ArraySectionHeader
@@ -105,9 +135,7 @@ describe('ArraySectionHeader', () => {
       />,
     )
 
-    expect(document.getElementById('grants-hint')).toContainElement(
-      screen.getByText('Add mechanical effects.'),
-    )
+    expect(screen.getByText('Add mechanical effects.')).toHaveAttribute('id', 'grants-hint')
     expect(document.querySelector('legend')).toBeNull()
   })
 })

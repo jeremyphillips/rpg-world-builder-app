@@ -12,6 +12,7 @@ import { Collapsible, CollapsibleContent } from './collapsible.client'
 import type { FieldGroupChromeClassNames } from './field-group-chrome.variants'
 import type { FieldGroupDisclosure } from './field-group-disclosure.types'
 import { isLegendDisclosure, resolveDisclosureDefaultOpen } from './field-group-disclosure.types'
+import { resolveFieldsetLegendChromeFieldsetClasses } from '../../form/presentation/fieldset-legend-header-composition.client'
 import { FieldGroupLegend } from './field-group-legend.client'
 import {
   fieldAnatomyStackVariants,
@@ -125,6 +126,10 @@ export function StandardFieldGroupBody({
     'min-w-0',
     chromeClasses.fieldset,
     useLeafAnatomyStack && fieldAnatomyStackVariants({ size: fieldSize }),
+    resolveFieldsetLegendChromeFieldsetClasses({
+      hasLegendAction: Boolean(legendAction),
+      hasStackedHint: Boolean(hint),
+    }),
     className,
   )
 

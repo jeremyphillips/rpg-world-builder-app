@@ -3,15 +3,13 @@
 import type { ReactNode } from 'react'
 
 import type { FieldSizeToken } from '../../../components/ui/field-sizing.variants'
-import {
-  fieldSetInFlowLegendClasses,
-  type FieldRhythm,
-  type FormHeadingScale,
-} from '../../../components/ui/field.variants'
-import { cn } from '../../../lib/utils'
+import type { FieldRhythm, FormHeadingScale } from '../../../components/ui/field.variants'
 import type { ArrayAddActionLayout, FieldHintConfig } from '../../field-config'
 import type { ArrayLabelMode } from '../../config/array/resolve-array-heading.lib'
-import { FormSectionHeader } from '../../presentation/form-section-header.client'
+import {
+  FieldsetLegendHeaderComposition,
+  FieldsetLegendPresentationHeader,
+} from '../../presentation/fieldset-legend-header-composition.client'
 import { ArrayIssueLink, arraySectionIssueLinkVisible } from './item/issues/array-item-issue.client'
 
 export interface ArraySectionHeaderProps {
@@ -35,11 +33,11 @@ export interface ArraySectionHeaderProps {
 }
 
 function resolveVisibleHeaderChrome(props: ArraySectionHeaderProps): {
-  labelAccessory: ReactNode
+  legendLabelChrome: ReactNode
   inlineAction: ReactNode | undefined
 } {
   const inlineAction = props.addActionLayout === 'inline' ? props.addControl : undefined
-  const labelAccessory = arraySectionIssueLinkVisible({
+  const legendLabelChrome = arraySectionIssueLinkVisible({
     issueCount: props.arrayIssueCount,
     invalidRowCount: props.invalidRowCount,
     hasContainerIssue: props.hasContainerIssue,
@@ -52,7 +50,7 @@ function resolveVisibleHeaderChrome(props: ArraySectionHeaderProps): {
       onPress={props.onFocusFirstArrayIssue}
     />
   ) : undefined
-  return { labelAccessory, inlineAction }
+  return { legendLabelChrome, inlineAction }
 }
 
 /** Array fieldset section header — legend name, hint description, and renderer chrome. */
@@ -68,52 +66,51 @@ export function ArraySectionHeader(props: ArraySectionHeaderProps) {
     headingScale = 'field',
     required,
   } = props
-  const { labelAccessory, inlineAction } = resolveVisibleHeaderChrome(props)
+  const { legendLabelChrome, inlineAction } = resolveVisibleHeaderChrome(props)
+
+  const sharedHeaderProps = {
+    label: sectionLabel,
+    hint,
+    hintId,
+    headingScale,
+    rhythm: legendRhythm,
+    size: legendFieldSize,
+    action: inlineAction,
+    legendLabelChrome,
+    required,
+  }
 
   if (labelMode === 'anonymous') {
     if (!showSectionHeader) return null
     return (
-      <div className="w-full min-w-0">
-        <FormSectionHeader
-          label={sectionLabel}
-          hint={hint}
-          id={hintId}
-          headingScale={headingScale}
-          rhythm={legendRhythm}
-          size={legendFieldSize}
-          action={inlineAction}
-          labelAccessory={labelAccessory}
-          required={required}
-          showVisibleLabel={false}
-        />
-      </div>
+      <FieldsetLegendPresentationHeader
+        {...sharedHeaderProps}
+        showVisibleLabel={false}
+        headingClassName="ui-field-group__heading"
+      />
     )
   }
-
-  const nameHeader = (
-    <FormSectionHeader
-      label={sectionLabel}
-      hint={hint}
-      id={hintId}
-      headingScale={headingScale}
-      rhythm={legendRhythm}
-      size={legendFieldSize}
-      action={inlineAction}
-      labelAccessory={labelAccessory}
-      required={required}
-      omitLabel={labelMode === 'srOnly'}
-      className={labelMode === 'srOnly' ? undefined : 'ui-field-group__heading'}
-    />
-  )
 
   if (labelMode === 'srOnly') {
     return (
       <>
         <legend className="sr-only">{sectionLabel}</legend>
-        {showSectionHeader ? <div className="w-full min-w-0">{nameHeader}</div> : null}
+        {showSectionHeader ? (
+          <FieldsetLegendPresentationHeader
+            {...sharedHeaderProps}
+            omitLabel
+            headingClassName="ui-field-group__heading"
+          />
+        ) : null}
       </>
     )
   }
 
-  return <legend className={cn(fieldSetInFlowLegendClasses, 'w-full min-w-0')}>{nameHeader}</legend>
+  return (
+    <FieldsetLegendHeaderComposition
+      {...sharedHeaderProps}
+      inFlowLegend
+      headingClassName="ui-field-group__heading"
+    />
+  )
 }

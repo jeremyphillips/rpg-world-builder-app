@@ -49,7 +49,10 @@ wrapper resolves section context and RHF name prefixes, then renders the entry r
 
 ## Groups
 
-Semantic `<fieldset>` + `<legend>`. Prefer `heading: { label, hint?, accessory?, action? }` for
+Semantic `<fieldset>` + `<legend>`. Legend **name**, **description**, and **action** placement is
+defined in [fieldset legend contract](./fieldset-legend-contract.md) — renderer-owned, not
+per-consumer markup.
+
 Named groups and arrays use `heading: { label, hint?, labelVisibility?, accessory?, action? }` only — no top-level `legend`, `description`, or array `label`/`hint`.
 
 `heading.accessory` is **group-only**: non-interactive status beside the legend label (badges,

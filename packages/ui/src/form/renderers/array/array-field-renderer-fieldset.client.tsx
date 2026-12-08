@@ -7,11 +7,14 @@ import {
 } from '../../../components/ui/field.variants'
 import { cn } from '../../../lib/utils'
 import type { ArrayConfig } from '../../field-config'
+import { normalizeFieldHint } from '../../field-config'
 import { resolveArrayFieldsetHeaderBodyStackClassName } from './resolve-array-fieldset-header-body-stack.lib'
 import { ArrayFieldAddControl } from './array-field-add-control.client'
 import { ArrayFieldContainerError } from './array-field-container-error.client'
 import { ArrayFieldEmptyState } from './array-field-empty-state.client'
+import { resolveFieldsetLegendChromeFieldsetClasses } from '../../presentation/fieldset-legend-header-composition.client'
 import { ArraySectionHeader } from './array-section-header.client'
+import { arraySectionIssueLinkVisible } from './item/issues/array-item-issue.client'
 import { resolveArrayFieldsetDescribedBy } from './resolve-array-fieldset-described-by.lib'
 import { ArrayFieldItemList } from './array-field-item-list.client'
 import type { ArrayFieldSectionLayout } from './array-field-renderer.client'
@@ -88,15 +91,28 @@ export function ArrayFieldRendererFieldset({
     />
   )
 
+  const sectionHintText = normalizeFieldHint(state.sectionHint).text
+
   return (
     <fieldset
       id={config.id}
-      className={resolveArrayFieldsetClassName({
-        config,
-        sectionLayout,
-        showSectionHeader: state.showSectionHeader,
-        legendFieldSize: state.legendFieldSize,
-      })}
+      className={cn(
+        resolveArrayFieldsetClassName({
+          config,
+          sectionLayout,
+          showSectionHeader: state.showSectionHeader,
+          legendFieldSize: state.legendFieldSize,
+        }),
+        resolveFieldsetLegendChromeFieldsetClasses({
+          hasLegendAction: inlineAddInHeader,
+          hasLegendLabelChrome: arraySectionIssueLinkVisible({
+            issueCount: state.arrayIssueCount,
+            invalidRowCount: state.invalidRowCount,
+            hasContainerIssue: state.hasContainerIssue,
+          }),
+          hasStackedHint: Boolean(sectionHintText),
+        }),
+      )}
       aria-describedby={describedBy}
       aria-invalid={state.hasContainerIssue ? true : undefined}
     >

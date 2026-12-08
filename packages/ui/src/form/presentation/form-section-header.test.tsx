@@ -1,11 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import {
-  fieldAnatomyStackVariants,
-  fieldSetInFlowLegendClasses,
-} from '../../components/ui/field.variants'
+import { fieldAnatomyStackVariants } from '../../components/ui/field.variants'
 import { FormSectionProvider } from '../context/form-section.context'
+import { FieldsetLegendHeaderComposition } from './fieldset-legend-header-composition.client'
 import { FormSectionHeader } from './form-section-header.client'
 
 describe('FormSectionHeader', () => {
@@ -96,25 +94,29 @@ describe('FormSectionHeader', () => {
   it('composes an in-flow legend for field-scale array headers', () => {
     const { container } = render(
       <fieldset className={fieldAnatomyStackVariants({ size: 'md' })}>
-        <legend className={fieldSetInFlowLegendClasses}>
-          <FormSectionHeader
-            label="Grants"
-            hint="Add the mechanical effects this feature provides."
-            headingScale="field"
-            size="md"
-            action={<button type="button">Add grant</button>}
-          />
-        </legend>
+        <FieldsetLegendHeaderComposition
+          label="Grants"
+          hint="Add the mechanical effects this feature provides."
+          hintId="grants-array-hint"
+          headingScale="field"
+          rhythm="comfortable"
+          size="md"
+          action={<button type="button">Add grant</button>}
+          inFlowLegend
+        />
       </fieldset>,
     )
 
     const legend = container.querySelector('legend')
-    expect(legend).toHaveClass(...fieldSetInFlowLegendClasses.split(/\s+/))
+    const hint = screen.getByText('Add the mechanical effects this feature provides.')
+    const addButton = screen.getByRole('button', { name: 'Add grant' })
+
+    expect(legend).toHaveClass('contents')
     expect(legend).not.toHaveClass('ui-field-label')
+    expect(legend).not.toContainElement(hint)
+    expect(legend).not.toContainElement(addButton)
     expect(screen.getByText('Grants')).toHaveClass('ui-field-label', 'ui-field-label--copy')
-    expect(screen.getByText('Add the mechanical effects this feature provides.')).toHaveClass(
-      'ui-field-hint',
-    )
-    expect(screen.getByRole('button', { name: 'Add grant' })).toBeInTheDocument()
+    expect(hint).toHaveClass('ui-field-hint')
+    expect(addButton.closest('[data-field-legend-action]')).toBeTruthy()
   })
 })

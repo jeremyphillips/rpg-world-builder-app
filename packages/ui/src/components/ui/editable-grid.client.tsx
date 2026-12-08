@@ -367,7 +367,7 @@ export function EditableGrid({
   )
 
   const fieldsetContent = (
-    <FieldsetChromeAnatomy hintId={`${id}-hint`} legend={legendNode}>
+    <FieldsetChromeAnatomy hintId={`${id}-hint`} legend={legendNode ?? undefined}>
       {info != null && legend ? <FieldLegendInfoSibling label={legend} info={info} /> : null}
       {table}
     </FieldsetChromeAnatomy>

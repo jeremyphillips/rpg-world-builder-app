@@ -70,4 +70,27 @@ describe('CompositeGroup', () => {
     expect(screen.getByRole('group', { name: /Armor/ })).toBeInTheDocument()
     expect(screen.getByText('One suit of body armor.')).toBeInTheDocument()
   })
+
+  it('keeps a trailing fieldset action outside the naming legend', () => {
+    const { container } = render(
+      <CompositeGroup
+        heading={{
+          label: 'Armor',
+          hint: 'One suit of body armor.',
+          action: <button type="button">Add armor</button>,
+        }}
+      >
+        <div>empty</div>
+      </CompositeGroup>,
+    )
+
+    const fieldset = container.querySelector('fieldset')!
+    const legend = screen.getByText('Armor').closest('legend')
+    const action = screen.getByRole('button', { name: 'Add armor' })
+
+    expect(legend).not.toContainElement(action)
+    expect(action.closest('[data-field-legend-action]')).toBeTruthy()
+    expect(fieldset).toContainElement(action)
+    expect(fieldset).not.toHaveAccessibleName(/Add armor/)
+  })
 })

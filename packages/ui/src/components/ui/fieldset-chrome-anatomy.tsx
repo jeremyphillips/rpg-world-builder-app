@@ -1,17 +1,21 @@
-import { cloneElement, isValidElement, type ComponentProps, type ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+
+import type { FieldsetLegendNamingElement } from './fieldset-legend-naming.types'
 
 import { cn } from '../../lib/utils'
-import { fieldPresentationSizeProps } from './field-presentation.lib'
 import { FieldMessageRegion } from './field-anatomy-regions'
-import { FieldErrorText, FieldHintBelowLabel, FieldHintText, type FieldSize } from './field.client'
+import { FieldErrorText, FieldHintText, type FieldSize } from './field.client'
 import { FieldsetDerivedMetaRegion } from './fieldset-derived-meta-region.client'
 import type { FieldChrome } from './field-chrome.variants'
 import { FieldChromeShell } from './field-chrome-shell'
 import {
+  composeFieldsetLegendNamingCluster,
+  fieldsetLegendBelowLabelHint,
+  renderFieldsetLegendHintSibling,
+} from './fieldset-legend-cluster.lib'
+import {
   fieldAnatomyStackVariants,
-  fieldLabelVariants,
   fieldSetChromeContainClasses,
-  fieldSetInFlowLegendClasses,
   fieldSetLegendInfoFlowClasses,
   fieldSetResetClasses,
   type FieldHintPosition,
@@ -24,7 +28,7 @@ export interface FieldsetChromeAnatomyProps {
   error?: string
   hintId: string
   errorId: string
-  legend: ReactNode
+  legend?: FieldsetLegendNamingElement
   children: ReactNode
 }
 
@@ -44,58 +48,6 @@ export interface FieldsetChromeFrameProps {
   children: ReactNode
 }
 
-function wrapLegendCluster(
-  legend: ReactNode,
-  options: {
-    size: FieldSize
-    belowLabelHint: ReactNode
-  },
-): ReactNode {
-  if (!isValidElement<{ className?: string; children?: ReactNode }>(legend)) {
-    return (
-      <>
-        {legend}
-        {options.belowLabelHint}
-      </>
-    )
-  }
-
-  const { className: legendClassName, children: labelContent, ...legendRest } = legend.props
-  const isSrOnly =
-    typeof legendClassName === 'string' &&
-    legendClassName.split(/\s+/).some((token) => token === 'sr-only')
-
-  if (isSrOnly) {
-    return (
-      <>
-        {cloneElement(legend, {
-          ...legendRest,
-          className: cn('sr-only', legendClassName),
-          children: labelContent,
-        })}
-        {options.belowLabelHint}
-      </>
-    )
-  }
-
-  const labelLine = (
-    <div {...fieldPresentationSizeProps(options.size)} className={fieldLabelVariants()}>
-      {labelContent}
-    </div>
-  )
-
-  return (
-    <>
-      {cloneElement(legend, {
-        ...legendRest,
-        className: cn(fieldSetInFlowLegendClasses, legendClassName),
-        children: labelLine,
-      })}
-      {options.belowLabelHint}
-    </>
-  )
-}
-
 /**
  * Border/padding for leaf fieldsets live on {@link FieldChromeShell} around a reset
  * `<fieldset>`, so UA `<legend>` cannot sit on the visible container border. Keep
@@ -110,13 +62,25 @@ export function FieldsetChromeAnatomy({
   legend,
   children,
 }: Omit<FieldsetChromeAnatomyProps, 'errorId' | 'error'>) {
-  const belowLabelHint =
-    hintPosition === 'below-label' && hint ? (
-      <FieldHintBelowLabel hint={hint} hintId={hintId} size={size} />
-    ) : null
+  const belowLabelHint = fieldsetLegendBelowLabelHint({
+    size,
+    hintPosition,
+    hint,
+    hintId,
+    renderBelowLabelHint: ({ hint: hintCopy, hintId: resolvedHintId, size: hintSize }) =>
+      renderFieldsetLegendHintSibling({
+        hintText: hintCopy,
+        hintId: resolvedHintId,
+        headingScale: 'field',
+        rhythm: 'comfortable',
+        size: hintSize,
+      }),
+  })
   return (
     <>
-      {wrapLegendCluster(legend, { size, belowLabelHint })}
+      {legend
+        ? composeFieldsetLegendNamingCluster(legend, { size, belowLabelHint })
+        : belowLabelHint}
       {children}
     </>
   )

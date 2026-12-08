@@ -446,15 +446,18 @@ describe('ArrayFieldRenderer', () => {
 
     expect(legend).toHaveTextContent('Grants')
     expect(legend).not.toContainElement(hint)
+    expect(legend).not.toContainElement(addButton)
     expect(fieldset).toHaveAccessibleName(/Grants/)
     expect(fieldset).not.toHaveAccessibleName(/mechanical effects/)
+    expect(fieldset).not.toHaveAccessibleName(/Add grant/)
     expect(fieldset).toHaveAttribute('aria-describedby', hint.id)
     const traitNameDescribedBy =
       screen.getByRole('textbox', { name: 'Trait name' }).getAttribute('aria-describedby') ?? ''
     expect(traitNameDescribedBy).not.toContain(hint.id)
-    expect(legend).toContainElement(addButton)
     expect(legend).toHaveClass('w-full')
-    expect(document.querySelector('.grid.items-center')).toBeTruthy()
+    expect(addButton.closest('[data-field-legend-action]')).toBeTruthy()
+    expect(fieldset).toContainElement(addButton)
+    expect(document.querySelector('.grid.items-start')).toBeTruthy()
   })
 
   it('renders inline add actions in the legend row with a leading plus icon', () => {
@@ -482,8 +485,9 @@ describe('ArrayFieldRenderer', () => {
     const addButton = screen.getByRole('button', { name: 'Add speed' })
 
     expect(legend).toHaveTextContent('Movement')
-    expect(legend).toContainElement(addButton)
+    expect(legend).not.toContainElement(addButton)
     expect(legend).toHaveClass('w-full')
+    expect(addButton.closest('[data-field-legend-action]')).toBeTruthy()
     expect(addButton).toHaveClass(
       'ui-button--text',
       'ui-button__text--xs',
@@ -917,7 +921,16 @@ describe('ArrayFieldRenderer', () => {
 
     expect(screen.getByText('No trait added.')).toBeInTheDocument()
     expect(screen.getByText('Add at least one trait.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Review 1 issue in Traits/i })).toBeInTheDocument()
+    const issueLink = screen.getByRole('button', { name: /Review 1 issue in Traits/i })
+    expect(issueLink).toBeInTheDocument()
+
+    const fieldset = screen.getByRole('group', { name: /^Traits$/ })
+    const legend = fieldset.querySelector('legend')
+    expect(legend).toBeTruthy()
+    expect(legend).not.toContainElement(issueLink)
+    expect(fieldset).toHaveAccessibleName('Traits')
+    expect(fieldset).not.toHaveAccessibleName(/Review/)
+    expect(issueLink.closest('[data-field-legend-label-chrome]')).toBeTruthy()
   })
 
   it('preserves domain row id on submit when array keyName is not id', async () => {
@@ -2027,9 +2040,12 @@ describe('ArrayFieldRenderer', () => {
     expect(
       screen.queryByRole('button', { name: '1 issue in Traits · Darkvision' }),
     ).not.toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Review 1 issue in 1 row in Traits' }),
-    ).toBeInTheDocument()
+    const issueLink = screen.getByRole('button', { name: 'Review 1 issue in 1 row in Traits' })
+    expect(issueLink).toBeInTheDocument()
+    const traitsFieldset = screen.getByRole('group', { name: /^Traits$/ })
+    expect(traitsFieldset.querySelector('legend')).not.toContainElement(issueLink)
+    expect(traitsFieldset).toHaveAccessibleName('Traits')
+    expect(traitsFieldset).not.toHaveAccessibleName(/Review/)
     expect(screen.getByRole('alert')).toHaveTextContent('Review this trait before saving')
     expect(screen.getByRole('button', { name: /Collapse .*Darkvision/ })).toHaveAttribute(
       'aria-expanded',

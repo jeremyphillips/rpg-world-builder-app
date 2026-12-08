@@ -62,6 +62,10 @@ Declare `labelVisibility` once on the field or group heading. The nearest `Field
 
 An `srOnly` label stays in the accessibility tree and does not occupy the label region, settings column, or inline label wrapper. A visible hint, recommendation, or info action still occupies that header space. For every visibility, the info button sits in `FieldLabelLine` beside the naming element (`<label>`, `<legend>`, or radiogroup span) — never inside it — so it stays focusable and out of the accessible name. Fieldset legends stay `<legend>` with name text only; info renders as the next fieldset sibling. Hiding a legend omits header-to-body gap and leaves body rhythm in place.
 
+Structural fieldset groups (arrays, `FieldGroup`, `CompositeGroup`, leaf fieldsets) follow the
+authoritative [fieldset legend contract](./fieldset-legend-contract.md) for name, description, and
+interactive chrome ownership.
+
 ## Phase 0 migration audit (sample)
 
 | File                                                    | Current pattern                               | Category             | Resolution                                                 | API gap                                          |
