@@ -82,12 +82,12 @@ export function AbilityProficiencyDisclosureField({
       shouldUnregister: false,
       optionalDisclosure: {
         intent: 'add',
-        addLabel: copy.addAccessibleName,
+        addLabel: copy.addLabel,
         removeLabel: 'Remove proficiency bonus',
         expandWhenPopulated: true,
       },
     }
-  }, [copy.addAccessibleName, copy.hint, name, proficient])
+  }, [copy.addLabel, copy.hint, name, proficient])
 
   return <FieldNode config={fieldConfig} idPrefix={idPrefix} />
 }

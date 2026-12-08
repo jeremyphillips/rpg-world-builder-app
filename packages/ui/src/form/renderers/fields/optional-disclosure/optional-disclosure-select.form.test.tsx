@@ -296,6 +296,74 @@ describe('FormItems select optionalDisclosure', () => {
     expect(screen.getByRole('button', { name: 'Add attack on a miss' })).toBeInTheDocument()
   })
 
+  it('runs assignOnValueChange on disclosure seed and clear through binder onChange', async () => {
+    const user = userEvent.setup()
+    const seededValue = 'care'
+    const items: FormItem[] = [
+      {
+        type: 'select',
+        name: 'functionOverride',
+        label: 'Function override',
+        options: [
+          { value: seededValue, label: 'Care' },
+          { value: 'lodging', label: 'Lodging' },
+        ],
+        optionalDisclosure: {
+          intent: 'add',
+          addLabel: 'Add function override',
+          removeLabel: 'Remove function override',
+          seedWhen: () => seededValue,
+        },
+        assignOnValueChange: {
+          siblingName: 'derivedFlag',
+          whenValue: seededValue,
+          assignValue: 'seeded',
+          clearSiblingNamesWhen: [{ whenValue: '', names: ['derivedFlag'] }],
+        },
+      },
+    ]
+
+    function ValuesProbe() {
+      const { watch } = useFormContext()
+      const values = watch()
+      return <output data-testid="values">{JSON.stringify(values)}</output>
+    }
+
+    function Harness() {
+      const form = useForm({
+        defaultValues: { functionOverride: '', derivedFlag: undefined },
+      })
+      return (
+        <FormProvider {...form}>
+          <ValuesProbe />
+          <FormItems items={items} idPrefix="test" />
+        </FormProvider>
+      )
+    }
+
+    render(<Harness />)
+
+    await user.click(screen.getByRole('button', { name: 'Add function override' }))
+    await waitFor(() => {
+      const parsed = JSON.parse(screen.getByTestId('values').textContent ?? '{}') as {
+        functionOverride?: string
+        derivedFlag?: string
+      }
+      expect(parsed.functionOverride).toBe(seededValue)
+      expect(parsed.derivedFlag).toBe('seeded')
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Remove function override' }))
+    await waitFor(() => {
+      const parsed = JSON.parse(screen.getByTestId('values').textContent ?? '{}') as {
+        functionOverride?: string
+        derivedFlag?: string
+      }
+      expect(parsed.functionOverride).toBe('')
+      expect(parsed.derivedFlag).toBeUndefined()
+    })
+  })
+
   it('toggles optionalDisclosure on a mounted select without throwing', async () => {
     const user = userEvent.setup()
     const base = {

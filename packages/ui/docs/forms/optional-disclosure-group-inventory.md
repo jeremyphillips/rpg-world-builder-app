@@ -7,18 +7,21 @@ rediscovering path or nested-field blockers.
 
 ## Shared group mechanics (UI)
 
-| Concern               | Source                                                                           | Behavior today                                                                                                                                                                                                                          |
-| --------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Watch / populated** | `optionalGroupPresent`, `optionalGroupPopulated`                                 | Default: group's `name` object path via `useWatch`. `watchPaths`: OR of present objects / populated content at resolved root paths (with `namePrefix`).                                                                                 |
-| **Clear paths**       | `resolveOptionalDisclosureClearPaths`                                            | `clearPaths` when set; else `watchPaths`; else `[fullName]` (group `name`). Clears use `setValue(path, undefined, { shouldDirty, shouldTouch, shouldValidate })` then `unregister(path, { keepDefaultValue: true, keepDirty: false })`. |
-| **Seed**              | `onOpenChange` when collapsed → open                                             | Runs `seedWhen(formValues)` on `fullName` when `shouldSeedWhen(watched)` (default: empty watched content).                                                                                                                              |
-| **Open**              | `manualOpen`, validation under group, `expandWhenPresent`, `expandWhenPopulated` | Validation session expands when issues own group path or nested paths. Reset clears `manualOpen`.                                                                                                                                       |
-| **Legend chrome**     | `useOptionalDisclosureGroupLegendChrome`                                         | Open: `FieldGroup` + `legendAction` remove. Collapsed: `OptionalFieldDisclosure`. `sourcePreview` in anatomy stack above nested `FormRhythmStack` when open.                                                                            |
-| **Confirm clear**     | `useConfirmBeforeClear`                                                          | `clearingFields: collectDependentClearingFields(item.fields)` — nested leaf paths included in confirm scope.                                                                                                                            |
+| Concern               | Source                                                                           | Behavior today                                                                                                                                                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Watch / populated** | `optionalGroupPresent`, `optionalGroupPopulated`                                 | Default: group's `name` object path via `useWatch`. `watchPaths`: OR of present objects / populated content at resolved root paths (with `namePrefix`).                                                                                           |
+| **Clear paths**       | `resolveOptionalDisclosureClearPaths`                                            | `clearPaths` when set; else `watchPaths`; else `[fullName]` (group `name`). `useGroupFieldPresenceCommands.requestRemove` clears each path with `setValue(path, undefined, { shouldDirty, shouldTouch, shouldValidate })` only — no `unregister`. |
+| **Seed**              | `onOpenChange` when collapsed → open                                             | Runs `seedWhen(formValues)` on `fullName` when `shouldSeedWhen(watched)` (default: empty watched content).                                                                                                                                        |
+| **Open**              | `manualOpen`, validation under group, `expandWhenPresent`, `expandWhenPopulated` | Validation session expands when issues own group path or nested paths. Reset clears `manualOpen`.                                                                                                                                                 |
+| **Legend chrome**     | `useGroupFieldPresenceChrome`                                                    | Collapsed and open: `FieldGroup`. Collapsed add/remove affordance and open `legendAction` from `useGroupFieldPresenceCommands`. `sourcePreview` in anatomy stack above nested `FormRhythmStack` when open.                                        |
+| **Confirm clear**     | `useConfirmBeforeClear`                                                          | `clearingFields: collectDependentClearingFields(item.fields)` — nested leaf paths included in confirm scope.                                                                                                                                      |
 
-**Ownership (6F):** Group presence chrome uses `useGroupFieldPresenceChrome` +
-`useGroupFieldPresenceCommands` (`FieldPresenceCommands`). `optional-disclosure-group.client.tsx`
-must not call `setValue` / `unregister` (enforced in
+**Ownership (6F):** Optional disclosure has two shared paths: **leaf** fields route through
+`renderRegisteredField` (`useValueCommands`); **groups** render `FieldGroup` and delegate seed,
+clear, and legend chrome to `useGroupFieldPresenceCommands` via `useGroupFieldPresenceChrome`
+(`FieldPresenceCommands`). This inventory is group-focused; leaf behavior is in
+[forms.md](../forms.md#optional-disclosure-structure). `optional-disclosure-group.client.tsx`
+must not call `setValue` / `unregister` directly (enforced in
 `optional-disclosure-pilot-architecture.guard.test.ts`).
 
 ## §14.9 reassessment (slice 6F)

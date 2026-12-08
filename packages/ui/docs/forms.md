@@ -414,21 +414,22 @@ holdouts for migration: [optional-disclosure-group-inventory.md](./forms/optiona
 Field config, `intent`, `labeled` / `summary`, and the shared action resolver (optional-disclosure
 add/edit/clear actions, label-scale summary): [field-types.md](./forms/field-types.md#optional-disclosure-optionaldisclosure).
 
-| State  | Leaf field                | `kind: 'group'` + `optionalDisclosure` |
-| ------ | ------------------------- | -------------------------------------- |
-| Closed | `OptionalFieldDisclosure` | `OptionalFieldDisclosure`              |
-| Open   | `OptionalFieldDisclosure` | `FieldGroup` + `legendAction`          |
+| State  | Leaf field                                                               | `kind: 'group'` + `optionalDisclosure`                          |
+| ------ | ------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Closed | `renderRegisteredField` → `buildFieldPresenceRegions` (collapsed chrome) | `FieldGroup` + `useGroupFieldPresenceCommands` (collapsed UI)   |
+| Open   | `renderRegisteredField` → `FormField` / `FieldLayout` + open chrome      | `FieldGroup` + `legendAction` + `useGroupFieldPresenceCommands` |
 
-Open optional **groups** intentionally stay on `FieldGroup` so fieldset legend, `headingScale`,
-hint, and nested field body rhythm match other subsections. Collapsed groups still use
-`OptionalFieldDisclosure` for the labeled header and summary row. Add/clear and summary typography
-are shared primitives; only the open group **shell** differs. When `sourcePreview` is set, the open
+Leaf optional fields share one binder path: `renderRegisteredField` wires RHF, `useValueCommands`,
+and presence chrome; `buildFieldPresenceRegions` supplies collapsed heading/control affordances.
+**Groups** always render through `FieldGroup`; seed, clear, and legend actions go through
+`useGroupFieldPresenceCommands` (not a second field shell). Add/clear and summary typography are
+shared primitives (`OptionalDisclosureAction`, inherited-line copy). When `sourcePreview` is set, the open
 shell renders that read-only block above the editor (leaf anatomy stack) or, for groups, inside an
 anatomy wrapper with section-rhythm field stack beneath it — not as the first spaced sibling in the
 section rhythm bucket. It is display-only and never serializes.
 
-**Deferred:** Merging open groups into the same structural component as leaf open disclosures is
-not planned — `OpenOptionalFieldDisclosure` does not own fieldset legend or group body spacing.
+**Deferred:** Merging open **groups** into the same structural component as leaf open disclosures is
+not planned — leaf open chrome does not own fieldset legend or group body spacing.
 
 ### Message-track semantics
 
@@ -437,30 +438,30 @@ Field anatomy splits **layout regions** from **message-track roles**. Regions li
 message region must use the semantic primitives below — not ad-hoc `Text`, raw `<p>`, or unstyled
 strings.
 
-| Anatomy region       | Message-track role              | Primitive / API                                                       | Notes                                                                                                                                                                     |
-| -------------------- | ------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FieldLabelRegion`   | Label                           | `Field.Label`, `fieldLabelVariants`                                   | Semibold; pairs with `htmlFor`                                                                                                                                            |
-| `FieldMessageRegion` | Hint (guidance)                 | `Field.Hint`, `FieldHintText`, `hint` on `OptionalFieldDisclosure`    | Smaller, muted; below-label or below-control per `hintPosition`                                                                                                           |
-| `FieldMessageRegion` | Error (validation)              | `Field.Error`, `FieldErrorText`, `error` on `OptionalFieldDisclosure` | Destructive; open disclosure: suppresses `hint`                                                                                                                           |
-| `FieldMessageRegion` | Supporting / summary copy       | `FieldSupportingText`, `summary` → `OptionalDisclosureInheritedLine`  | **Label px ladder**, normal weight, foreground (leading muted when split); optional disclosure uses `spacing="rhythm"` — no region `has-[*]:pt-*`, stack gap owns spacing |
-| `FieldMessageRegion` | Custom composition              | `message` on `OptionalFieldDisclosure`                                | `ReactNode` only — wrap label-scale strings in `FieldSupportingText`                                                                                                      |
-| `FieldControlRegion` | (control chrome, not copy role) | inputs, add/clear actions                                             | Uses `controlSize`, not presentation `size`                                                                                                                               |
+| Anatomy region       | Message-track role              | Primitive / API                                                                 | Notes                                                                                                                                                                     |
+| -------------------- | ------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FieldLabelRegion`   | Label                           | `Field.Label`, `fieldLabelVariants`                                             | Semibold; pairs with `htmlFor`                                                                                                                                            |
+| `FieldMessageRegion` | Hint (guidance)                 | `Field.Hint`, `FieldHintText`, field config `hint` on `FormField`               | Smaller, muted; below-label or below-control per `hintPosition`                                                                                                           |
+| `FieldMessageRegion` | Error (validation)              | `Field.Error`, `FieldErrorText`, validation on `renderRegisteredField`          | Destructive; open disclosure: suppresses below-control `hint`                                                                                                             |
+| `FieldMessageRegion` | Supporting / summary copy       | `FieldSupportingText`, disclosure `summary` → `OptionalDisclosureInheritedLine` | **Label px ladder**, normal weight, foreground (leading muted when split); optional disclosure uses `spacing="rhythm"` — no region `has-[*]:pt-*`, stack gap owns spacing |
+| `FieldMessageRegion` | Custom composition              | Hoisted row feedback (`resolveOptionalDisclosureHoistedFeedback`)               | `ReactNode` on the disclosure message track — wrap label-scale strings in `FieldSupportingText`                                                                           |
+| `FieldControlRegion` | (control chrome, not copy role) | inputs, add/clear actions                                                       | Uses `controlSize`, not presentation `size`                                                                                                                               |
 
-**`OptionalFieldDisclosure` props** map to the same contract:
+**Optional disclosure leaf copy** (`renderRegisteredField` / `buildFieldPresenceRegions`) maps to the same contract:
 
-| Prop      | Role                                                         | Renderer                                                 |
-| --------- | ------------------------------------------------------------ | -------------------------------------------------------- |
-| `summary` | Collapsed inherited context (and open `sourcePreview` lines) | `OptionalDisclosureInheritedLine` at presentation `size` |
-| `hint`    | Field guidance while open                                    | `FieldHintText`                                          |
-| `error`   | Validation while open                                        | `FieldErrorText`; takes precedence over `hint`           |
-| `message` | Rare custom message-track layout                             | Your `ReactNode`; strings must not be passed bare        |
+| Source                           | Role                                                         | Renderer                                                     |
+| -------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| `summary` / collapsed chrome     | Collapsed inherited context (and open `sourcePreview` lines) | `OptionalDisclosureInheritedLine` at presentation `size`     |
+| `hint` on field config           | Field guidance while open                                    | `FieldHintText` on `FormField`                               |
+| validation presentation          | Validation while open                                        | `FieldErrorText`; takes precedence over below-control `hint` |
+| hoisted `hint` / `error` in rows | Row-aligned disclosure feedback                              | Message track on the presence header row                     |
 
-Do not pass the same copy on `hint` and `message`. Precedence while open: `error` suppresses
-`hint` (same below-control convention as leaf `Field.Root`).
+Do not duplicate the same copy on a below-control `hint` and a hoisted row message. Precedence while open: `error` suppresses
+below-control `hint` (same convention as leaf `Field.Root`).
 
 #### Presentation `size` vs `controlSize`
 
-On `OptionalFieldDisclosure` (and leaf `Field.Root` / `FormField`):
+On optional disclosure leaf fields (`renderRegisteredField` → `FormField`) and open `FieldGroup` shells:
 
 - **`size`** — presentation scale for label, `hint`, `error`, supporting/summary copy, and
   message-region rhythm. In dashboard slots, resolve with

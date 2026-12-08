@@ -182,10 +182,10 @@ the same resolver with the group heading.
 presence owns collapsed/open chrome and requests seed/clear through binder APIs; control
 adapters never read `optionalDisclosure`. Full map and binding×lifecycle table:
 [optional-disclosure-ownership.md](./optional-disclosure-ownership.md). Every compatible leaf
-kind uses production `fieldRenderers` (or `JoinedPairFieldRenderer`) with
-`FieldPresenceWritePort` on the family binder — combination `OptionalDisclosure*FieldRenderer`
-entrypoints are eliminated (enforced in
-`optional-disclosure-pilot-architecture.guard.test.ts`).
+kind registers through `renderRegisteredField` (or `JoinedPairFieldRenderer` for joined pairs):
+`useValueCommands` applies seed/clear on the binder `onChange`, and `buildFieldPresenceRegions`
+supplies collapsed/open chrome — combination `OptionalDisclosure*FieldRenderer` entrypoints are
+eliminated (enforced in `optional-disclosure-pilot-architecture.guard.test.ts`).
 
 **Compatible leaf kinds:** one declaration in
 [`optional-disclosure-compatibility.lib.ts`](../../src/form/field-config/optional-disclosure-compatibility.lib.ts)
@@ -228,13 +228,12 @@ that module only; it is not a lifecycle registry (no seed/clear tokens). `chips`
 - With **`labeled: true`**, the header action stays on the label row in both collapsed and open
   states; the summary sits on the line below.
 
-Collapsed vs open **group** shells (`OptionalFieldDisclosure` vs `FieldGroup`) are an intentional
-structural split — [forms.md](./forms.md#optional-disclosure-structure).
+Optional **groups** always render `FieldGroup`; collapsed and open legend chrome and seed/clear
+go through `useGroupFieldPresenceCommands` — [forms.md](./forms.md#optional-disclosure-structure).
 
-All compatible kinds route through production `fieldRenderers` / `JoinedPairFieldRenderer` with
-`FieldPresenceWritePort` on the family binder — not combination renderers. `chips` is
-intentionally excluded from the compatibility declaration — multivalue size overrides stay
-always visible.
+All compatible leaf kinds route through `renderRegisteredField` / `JoinedPairFieldRenderer` with
+`useValueCommands` on the binder — not combination renderers. `chips` is intentionally excluded
+from the compatibility declaration — multivalue size overrides stay always visible.
 
 **Lifecycle split:** `rollValue` opens while its object is present. Scalar fields (`text`,
 `select`, …) use `manualOpen` until a meaningful value is stored. Losing `manualOpen` on
@@ -300,11 +299,12 @@ Never sacrifice a clear accessible name to make an action visually shorter.
   fields only; dev builds log when both are set.
 - **Collapsed fields unmount** — empty values take no vertical space; populated values stay
   expanded by default.
-- Primitive: `OptionalFieldDisclosure` in `@rpg/ui` for bespoke composition outside
-  schema renderers. Pass `message` when open in an anatomy-grid row so hints/errors
-  render in the row message track (not nested under the control region). Joined-pair
-  optional fields use `JoinedPairFieldForm` with family `FieldPresenceWritePort` on
-  `JoinedPairFieldRenderer` (same shell as standard joined pairs). `<Form>`.
+- Outside `<Form>` schema renderers, do not reintroduce a parallel disclosure shell — use
+  `renderRegisteredField` (or `JoinedPairFieldRenderer`) so presence chrome stays on the binder
+  path. In anatomy rows, hoisted hints/errors use `resolveOptionalDisclosureHoistedFeedback` so
+  copy lands on the disclosure message track (not nested under the inner control). Joined-pair
+  optional fields use `JoinedPairFieldForm` on `JoinedPairFieldRenderer` (same shell as standard
+  joined pairs).
 
 ## Rich text (`richtext`)
 

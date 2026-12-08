@@ -75,7 +75,7 @@ describe('AbilityProficiencyDisclosureField', () => {
       />,
     )
 
-    await user.click(screen.getByRole('button', { name: 'Include proficiency bonus' }))
+    await user.click(screen.getByRole('button', { name: 'Include proficiency bonus (+3)' }))
     expect(formRef.current?.getValues('proficient')).toBe(true)
     expect(screen.getByRole('button', { name: 'Remove proficiency bonus' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Remove proficiency bonus' }))
@@ -93,7 +93,7 @@ describe('AbilityProficiencyDisclosureField', () => {
     expect(screen.getByRole('button', { name: 'Remove proficiency bonus' })).toBeInTheDocument()
   })
 
-  it('shows add action while proficiency is excluded', () => {
+  it('shows add action with signed bonus while proficiency is excluded and CR resolves', () => {
     const formRef: { current: UseFormReturn<HostValues> | null } = { current: null }
     render(
       <ProficiencyHarness
@@ -101,7 +101,9 @@ describe('AbilityProficiencyDisclosureField', () => {
         formRef={formRef}
       />,
     )
-    expect(screen.getByRole('button', { name: 'Include proficiency bonus' })).toBeInTheDocument()
+    const add = screen.getByRole('button', { name: 'Include proficiency bonus (+3)' })
+    expect(add).toBeInTheDocument()
+    expect(add).toHaveTextContent('Include proficiency bonus (+3)')
   })
 
   it('shows resolved save DC contribution hint when proficiency is included', () => {
@@ -138,7 +140,9 @@ describe('AbilityProficiencyDisclosureField', () => {
 
     expect(screen.queryByText(/Adds \+/)).not.toBeInTheDocument()
     expect(screen.queryByText(/once challenge rating is set/)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Include proficiency bonus' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Include proficiency bonus (+3)' }),
+    ).toBeInTheDocument()
   })
 
   it('shows attack roll contribution hint for attack-bonus role', () => {
