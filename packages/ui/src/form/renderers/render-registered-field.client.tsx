@@ -100,6 +100,12 @@ export function renderRegisteredField<TControl>(
   const disclosure = readOptionalDisclosure(renderConfig, disclosureEnabled)
   const dependencyValues = useDependsOnValues(disclosurePaths(renderConfig), resolved.namePrefix)
   const gateValues = useDependsOnValues(gatePaths(renderConfig), resolved.namePrefix)
+  const revisionPaths = registration.revisionDependsOn?.(renderConfig) ?? []
+  const revisionDrivers = useDependsOnValues(revisionPaths, resolved.namePrefix)
+  const revision = React.useMemo(
+    () => (revisionPaths.length > 0 ? JSON.stringify(revisionDrivers) : undefined),
+    [revisionDrivers, revisionPaths.length],
+  )
   const commands = useValueCommands(progressiveField, binding, {
     disclosure,
     dependencyValues,
@@ -112,6 +118,7 @@ export function renderRegisteredField<TControl>(
     gateValues,
     binding,
     fullName: resolved.fullName,
+    revision,
   })
   const control = registration.projectControl(renderConfig)
   const shell = buildFieldShellProps(
@@ -134,6 +141,8 @@ export function renderRegisteredField<TControl>(
     controlSize: resolved.controlSize,
     namePrefix: resolved.namePrefix,
     hintIcon: resolved.hintIcon,
+    resolvedSuggestions: resolved.resolvedSuggestions,
+    config: renderConfig,
   }
 
   return (

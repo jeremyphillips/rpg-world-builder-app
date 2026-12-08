@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { fieldConfigSupportsOptionalDisclosure } from '../field-config/optional-disclosure-compatibility.lib'
 import type { FieldConfig } from '../field-config'
 import type { FieldPresenceFrame } from '../renderers/presence/field-presence.types'
 import {
@@ -22,12 +23,17 @@ import {
   projectTextControl,
   projectTextSuggestionsControl,
   projectTextareaControl,
+  projectBooleanControl,
+  BOOLEAN_CONTROL_KEYS,
 } from '../renderers/presence/standard-control-projections'
 import {
   assertCanonicalFieldComposition,
   type CompositionViolation,
 } from './assert-canonical-field-composition'
-import { REJECTED_ARCHITECTURE_FIXTURES } from './rejected-architecture.fixtures'
+import {
+  REJECTED_ARCHITECTURE_FIXTURES,
+  REJECTED_ARCHITECTURE_PATH_FIXTURES,
+} from './rejected-architecture.fixtures'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const uiSrc = join(here, '../..')
@@ -47,7 +53,10 @@ const REGISTRY_RENDER_FILES = [
   'form/renderers/fields/richtext-field-registry-renderer.client.tsx',
   'form/renderers/fields/number-stepper-field-registry-renderer.client.tsx',
   'form/renderers/fields/combobox/combobox-field-registry-renderer.client.tsx',
+  'form/renderers/fields/select/select-field-registry-renderer.client.tsx',
   'form/renderers/fields/select/select-field-renderer-views.client.tsx',
+  'form/renderers/fields/text-suggestions-field-registry-renderer.client.tsx',
+  'form/renderers/fields/boolean-field-registry-renderer.client.tsx',
 ]
 
 function walk(dir: string, acc: string[] = []): string[] {
@@ -68,6 +77,7 @@ function productionSources(): { path: string; text: string }[] {
   return roots.flatMap((root) =>
     walk(root)
       .filter((path) => !path.includes('.test.') && !path.includes('.stories.'))
+      .filter((path) => !path.includes('composition-boundaries/'))
       .filter((path) => !path.endsWith('rejected-architecture.fixtures.ts'))
       .map((path) => ({ path, text: readFileSync(path, 'utf8') })),
   )
@@ -80,6 +90,10 @@ describe('assertCanonicalFieldComposition', () => {
         path: `fixtures/${name}.tsx`,
         text,
       })
+      expect(violations.length, name).toBeGreaterThan(0)
+    }
+    for (const [name, source] of Object.entries(REJECTED_ARCHITECTURE_PATH_FIXTURES)) {
+      const violations = assertCanonicalFieldComposition(source)
       expect(violations.length, name).toBeGreaterThan(0)
     }
   })
@@ -192,6 +206,17 @@ describe('projectControl allowlists', () => {
     expect(Object.keys(roll).sort()).toEqual([...ROLL_VALUE_CONTROL_KEYS].sort())
     expect(roll).not.toHaveProperty('optionalDisclosure')
     expect(roll).not.toHaveProperty('sentinel')
+
+    const boolean = projectBooleanControl({
+      type: 'boolean',
+      name: 'proficient',
+      label: 'Proficient',
+      optionalDisclosure: { intent: 'add' },
+      sentinel: true,
+    } as FieldConfig)
+    expect(Object.keys(boolean).sort()).toEqual([...BOOLEAN_CONTROL_KEYS].sort())
+    expect(boolean).not.toHaveProperty('optionalDisclosure')
+    expect(boolean).not.toHaveProperty('sentinel')
   })
 })
 
@@ -203,6 +228,56 @@ describe('presence frame contract', () => {
     const noDisclosure: Absent<FieldPresenceFrame, 'optionalDisclosure'> = true
     expect(noType).toBe(true)
     expect(noDisclosure).toBe(true)
+  })
+})
+
+describe('useValueCommands importers', () => {
+  it('allows only canonical leaf presence binders', async () => {
+    const require = createRequire(join(dashboardRoot, 'package.json'))
+    const madge = require('madge') as (
+      entry: string | readonly string[],
+      options: Record<string, unknown>,
+    ) => Promise<{ obj: () => Record<string, string[]> }>
+    const graph = await madge([join(uiSrc, 'components/ui'), join(uiSrc, 'form')], {
+      baseDir: uiSrc,
+      fileExtensions: ['ts', 'tsx'],
+      tsConfig: join(uiSrc, '../tsconfig.json'),
+    })
+    const tree = graph.obj()
+    const hook = Object.keys(tree).find((file) => file.endsWith('use-value-commands.client.ts'))
+    expect(hook).toBeTruthy()
+    const importers = Object.entries(tree)
+      .filter(([, deps]) => deps.some((dep) => dep === hook || dep.endsWith(hook!)))
+      .map(([file]) => relative(uiSrc, join(uiSrc, file)).split('\\').join('/'))
+    expect(importers.sort()).toEqual(
+      [
+        'form/renderers/fields/joined-pair/joined-pair-field-renderer.client.tsx',
+        'form/renderers/fields/roll-value-field-renderer.client.tsx',
+        'form/renderers/render-registered-field.client.tsx',
+      ].sort(),
+    )
+  }, 120_000)
+})
+
+describe('optional disclosure extension proof', () => {
+  it('keeps production switch off optional disclosure compatibility', () => {
+    expect(
+      fieldConfigSupportsOptionalDisclosure({
+        type: 'switch',
+        optionalDisclosure: { intent: 'add' },
+      }),
+    ).toBe(false)
+  })
+
+  it('renders only through renderRegisteredField', () => {
+    const proof = readFileSync(
+      join(uiSrc, 'form/renderers/presence/optional-disclosure-extension-proof.form.test.tsx'),
+      'utf8',
+    )
+    expect(proof).toContain('renderRegisteredField')
+    expect(proof).not.toMatch(/\bresolveLeafPresenceFrame\s*\(/)
+    expect(proof).not.toMatch(/<FieldPresenceProvider\b/)
+    expect(proof).not.toMatch(/\buseValueCommands\s*\(/)
   })
 })
 
@@ -281,6 +356,7 @@ describe('composition module reach', () => {
         reaches(file, [
           'control-adapters/',
           'field-registry-renderer',
+          'select-field-registry-renderer',
           'select-field-renderer-views',
         ]),
         file,

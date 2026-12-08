@@ -13,6 +13,7 @@ export const OPTIONAL_DISCLOSURE_COMPATIBLE_FIELD_KINDS = [
   'select',
   'combobox',
   'number',
+  'boolean',
   'rollValue',
   'joinedPair',
 ] as const

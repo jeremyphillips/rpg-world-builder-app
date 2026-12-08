@@ -1,17 +1,7 @@
 import { formatSignedModifier } from '@rpg/contracts'
-import { FormField } from '@rpg/ui'
-import {
-  booleanValueBinding,
-  FieldPresenceProvider,
-  resolveLeafPresenceFrame,
-  useFieldControlSize,
-  useFieldPresentationSize,
-  useValueCommands,
-  type FieldPresenceFrame,
-  type OptionalDisclosureConfig,
-} from '@rpg/ui/form'
-import { useMemo, useCallback } from 'react'
-import { useController } from 'react-hook-form'
+import { FieldNode, type BooleanFieldConfig } from '@rpg/ui/form'
+import { useMemo } from 'react'
+import { useWatch } from 'react-hook-form'
 
 import type { AbilitySourcePreviewRole } from '@/lib/forms/project-ability-preview'
 
@@ -20,6 +10,7 @@ import type { AbilityPreviewContextAdapter } from '@rpg/contracts'
 
 export type AbilityProficiencyDisclosureFieldProps = {
   name: string
+  idPrefix: string
   role: AbilitySourcePreviewRole
   context: AbilityPreviewContextAdapter
   governingAbility?: string
@@ -63,13 +54,11 @@ function contributionPhrase(input: {
 
 export function AbilityProficiencyDisclosureField({
   name,
+  idPrefix,
   role,
   context,
 }: AbilityProficiencyDisclosureFieldProps) {
-  const presentationSize = useFieldPresentationSize()
-  const controlSize = useFieldControlSize()
-  const { field } = useController({ name })
-  const proficient = field.value === true
+  const proficient = useWatch({ name }) === true
   const snapshot = useAbilityPreviewContext(context)
 
   const bonusResolved = typeof snapshot.proficiencyBonus === 'number'
@@ -81,63 +70,24 @@ export function AbilityProficiencyDisclosureField({
     bonus: bonusResolved ? snapshot.proficiencyBonus : undefined,
   })
 
-  const onChange = useCallback(
-    (value: unknown) => {
-      field.onChange(value)
-    },
-    [field],
-  )
-
-  const disclosure = useMemo((): OptionalDisclosureConfig => {
+  const fieldConfig = useMemo((): BooleanFieldConfig => {
     return {
-      intent: 'add',
-      addLabel: copy.addAccessibleName,
-      removeLabel: 'Remove proficiency bonus',
-      expandWhenPopulated: true,
+      type: 'boolean',
+      name,
+      label: 'Proficiency bonus',
+      hint:
+        proficient && copy.hint
+          ? { text: copy.hint, position: 'below-control' as const }
+          : undefined,
+      shouldUnregister: false,
+      optionalDisclosure: {
+        intent: 'add',
+        addLabel: copy.addAccessibleName,
+        removeLabel: 'Remove proficiency bonus',
+        expandWhenPopulated: true,
+      },
     }
-  }, [copy.addAccessibleName])
+  }, [copy.addAccessibleName, copy.hint, name, proficient])
 
-  const commands = useValueCommands({ value: field.value, onChange }, booleanValueBinding, {
-    disclosure,
-    dependencyValues: {},
-  })
-
-  const resolvedFrame = resolveLeafPresenceFrame({
-    disclosure,
-    label: 'Proficiency bonus',
-    commands,
-    dependencyValues: {},
-    gateValues: {},
-    binding: booleanValueBinding,
-    fullName: name,
-  })
-
-  const frame: FieldPresenceFrame | undefined = resolvedFrame
-    ? {
-        ...resolvedFrame,
-        chrome: {
-          ...resolvedFrame.chrome,
-          addLabel: proficient ? resolvedFrame.chrome.addLabel : copy.addLabel,
-          addAccessibleName: copy.addAccessibleName,
-        },
-      }
-    : undefined
-
-  const controlId = `${name.replaceAll('.', '-')}-proficiency-disclosure`
-
-  return (
-    <FieldPresenceProvider value={frame}>
-      <FormField
-        id={controlId}
-        label={copy.addLabel}
-        hint={proficient ? copy.hint : undefined}
-        hintPosition="below-control"
-        size={presentationSize}
-        controlSize={controlSize}
-        wrapControl={false}
-      >
-        <span className="sr-only" aria-hidden />
-      </FormField>
-    </FieldPresenceProvider>
-  )
+  return <FieldNode config={fieldConfig} idPrefix={idPrefix} />
 }

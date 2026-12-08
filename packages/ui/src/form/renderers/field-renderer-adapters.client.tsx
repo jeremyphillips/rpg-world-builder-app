@@ -34,18 +34,27 @@ import { renderNumberField } from './fields/number-stepper-field-registry-render
 import { renderTextareaField } from './fields/textarea-field-registry-renderer.client'
 import { renderRichTextField } from './fields/richtext-field-registry-renderer.client'
 import { renderComboboxField } from './fields/combobox/combobox-field-registry-renderer.client'
+import { renderSelectField } from './fields/select/select-field-registry-renderer.client'
+import { renderTextSuggestionsField } from './fields/text-suggestions-field-registry-renderer.client'
+import { renderBooleanField } from './fields/boolean-field-registry-renderer.client'
 import type { FieldRegistration } from './presence/field-presence.types'
 import {
   comboboxRegistrationValue,
   numberDisclosureEnabled,
   numberRegistrationValue,
+  booleanRegistrationValue,
+  projectBooleanControl,
   projectComboboxControl,
   projectNumberControl,
   projectRichTextControl,
   projectTextareaControl,
+  projectSelectControl,
   projectTextControl,
+  projectTextSuggestionsControl,
   richTextRegistrationValue,
+  selectRegistrationValue,
   textRegistrationValue,
+  textSuggestionsRevisionDependsOn,
 } from './presence/standard-control-projections'
 
 const LazyJsonField = lazyFieldComponent<JsonFieldProps>(
@@ -200,7 +209,11 @@ export const fieldRenderers: {
     )
   },
   checkbox: (args) => <SingleCheckboxFieldRenderer {...args} />,
-  boolean: (args) => <SingleCheckboxFieldRenderer {...args} />,
+  boolean: {
+    value: booleanRegistrationValue,
+    projectControl: projectBooleanControl,
+    render: renderBooleanField,
+  },
   switch: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
     return (
@@ -273,6 +286,17 @@ export const fieldRenderers: {
     value: comboboxRegistrationValue,
     projectControl: projectComboboxControl,
     render: renderComboboxField,
+  },
+  select: {
+    value: selectRegistrationValue,
+    projectControl: projectSelectControl,
+    render: renderSelectField,
+  },
+  textSuggestions: {
+    value: textRegistrationValue,
+    projectControl: projectTextSuggestionsControl,
+    revisionDependsOn: textSuggestionsRevisionDependsOn,
+    render: renderTextSuggestionsField,
   },
   editableGrid: ({ config, field, namePrefix, ...args }) => (
     <LazyFieldSuspense>

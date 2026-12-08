@@ -60,16 +60,17 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
 
   const proficiencySlot: FormItem = {
     kind: 'slot',
-    composition: 'control',
+    composition: 'content',
     name: proficientName,
     boundNames: [proficientName],
     width: 'full',
-    render: ({ namePrefix }) => (
+    render: ({ namePrefix, idPrefix }) => (
       <AbilityCalculationProficiencySlot
         proficientName={namePrefix ? `${namePrefix}.${proficientName}` : proficientName}
         referenceName={namePrefix ? `${namePrefix}.${referenceName}` : referenceName}
         role={input.role}
         context={input.context}
+        idPrefix={idPrefix}
       />
     ),
   }

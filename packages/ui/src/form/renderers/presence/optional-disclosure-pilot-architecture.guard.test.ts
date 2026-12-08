@@ -133,8 +133,8 @@ describe('optional disclosure architecture guards (FC-P6-06)', () => {
       }
     }
     for (const rel of [
-      'fields/select/select-field-renderer.client.tsx',
-      'fields/text-suggestions-field-renderer.client.tsx',
+      'fields/select/select-field-registry-renderer.client.tsx',
+      'fields/text-suggestions-field-registry-renderer.client.tsx',
     ]) {
       const source = readFileSync(join(renderersRoot, rel), 'utf8')
       expect(source).not.toContain('LeafOptionalDisclosureField')
@@ -152,6 +152,10 @@ describe('optional disclosure architecture guards (FC-P6-06)', () => {
       'presence/field-presence-write-port-scalar.client.ts',
       'fields/joined-pair/joined-pair-field-presence-write-port.client.ts',
       'fields/roll-value-field-presence-write-port.client.ts',
+      'presence/group-field-presence-write-port.client.ts',
+      'presence/field-presence-write-port.types.ts',
+      'presence/use-leaf-field-presence-chrome.client.tsx',
+      'presence/leaf-optional-disclosure-binding.types.ts',
       'presence/form-field-leaf-presence.types.ts',
       'optional-disclosure/optional-disclosure-open-control-feedback.lib.ts',
     ]) {
@@ -165,14 +169,6 @@ describe('optional disclosure architecture guards (FC-P6-06)', () => {
         join(renderersRoot, 'fields/joined-pair/joined-pair-optional-disclosure-field.client.tsx'),
       ),
     ).toBe(false)
-  })
-
-  it('keeps the group exception binder on its write port', () => {
-    const group = readFileSync(
-      join(renderersRoot, 'presence/group-field-presence-write-port.client.ts'),
-      'utf8',
-    )
-    expect(group).toContain('useGroupFieldPresenceWritePort')
   })
 
   it('routes roll value through the canonical presence binder', () => {
@@ -196,14 +192,24 @@ describe('optional disclosure architecture guards (FC-P6-06)', () => {
     expect(shell).not.toContain('OptionalFieldDisclosure')
   })
 
-  it('routes group optional disclosure writes through FieldPresenceWritePort', () => {
+  it('routes group optional disclosure through FieldPresenceCommands binder', () => {
     const groupPresenceChrome = readFileSync(
       join(renderersRoot, '../containers/optional-disclosure-group.client.tsx'),
       'utf8',
     )
-    expect(groupPresenceChrome).toContain('useGroupFieldPresenceWritePort')
+    const groupCommands = readFileSync(
+      join(renderersRoot, 'presence/use-group-field-presence-commands.client.ts'),
+      'utf8',
+    )
+    expect(groupPresenceChrome).toContain('useGroupFieldPresenceCommands')
+    expect(groupPresenceChrome).not.toContain('FieldPresenceWritePort')
     expect(groupPresenceChrome).not.toContain('OptionalFieldDisclosure')
     expect(groupPresenceChrome).not.toMatch(/\bsetValue\s*\(/)
     expect(groupPresenceChrome).not.toMatch(/\bunregister\s*\(/)
+    expect(groupCommands).not.toMatch(/\bunregister\s*\(/)
+    expect(groupCommands).not.toContain('FieldPresenceWritePort')
+    expect(groupCommands).not.toMatch(/requestAdd\s*\(\s*\{/)
+    expect(groupCommands).toMatch(/requestAdd\s*=\s*useCallback\s*\(\s*\(\)\s*=>/)
+    expect(groupCommands).toMatch(/requestRemove\s*=\s*useCallback\s*\(\s*\(\)\s*=>/)
   })
 })

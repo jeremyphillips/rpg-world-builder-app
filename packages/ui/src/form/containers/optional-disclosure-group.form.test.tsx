@@ -442,6 +442,60 @@ describe('group optionalDisclosure', () => {
     })
   })
 
+  it('keeps cleared watchPaths empty after collapse and reopen', async () => {
+    const user = userEvent.setup()
+    const reopenGroup = {
+      kind: 'group',
+      name: 'limitedUse',
+      heading: { label: 'Limited use' },
+      optionalDisclosure: {
+        intent: 'add',
+        addLabel: 'Add limited use',
+        removeLabel: 'Remove limited use',
+        watchPaths: ['limitedUse'],
+        clearPaths: ['limitedUse'],
+      },
+      fields: [
+        { type: 'number', name: 'limitedUse.minRoll', label: 'Min roll', control: 'stepper' },
+      ],
+    } as const satisfies FormItem
+
+    function ReopenHarness() {
+      const form = useForm({
+        defaultValues: {
+          limitedUse: { minRoll: 5 },
+        },
+        shouldUnregister: true,
+      })
+      const { watch } = form
+      return (
+        <FormProvider {...form}>
+          <output data-testid="limited-use">{JSON.stringify(watch('limitedUse') ?? null)}</output>
+          <FormItems items={[reopenGroup]} idPrefix="reopen" />
+        </FormProvider>
+      )
+    }
+
+    const limitedUseState = () =>
+      JSON.parse(screen.getByTestId('limited-use').textContent ?? 'null') as unknown
+
+    render(<ReopenHarness />)
+    expect(screen.getByRole('group', { name: /Limited use/ })).toBeInTheDocument()
+    expect(limitedUseState()).toEqual({ minRoll: 5 })
+
+    await user.click(screen.getByRole('button', { name: 'Remove limited use' }))
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Add limited use' })).toBeInTheDocument()
+      expect(limitedUseState()).toBeNull()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Add limited use' }))
+    await waitFor(() => {
+      expect(screen.getByRole('group', { name: /Limited use/ })).toBeInTheDocument()
+      expect(limitedUseState()).toBeNull()
+    })
+  })
+
   it('writes seedWhen when the group opens', async () => {
     const user = userEvent.setup()
     const seeded = {

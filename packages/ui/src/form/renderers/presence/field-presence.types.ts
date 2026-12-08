@@ -51,6 +51,10 @@ export type RegisteredFieldChrome = {
   controlSize: FieldSize
   namePrefix?: string
   hintIcon?: 'info'
+  /** Resolved render input; text suggestions reads this in registration `render` only. */
+  resolvedSuggestions?: readonly string[]
+  /** Full resolved config for registration `render` hooks; do not pass through to control views. */
+  config: FieldConfig
 }
 
 export type FieldRegistration<TControl, TChrome = RegisteredFieldChrome> = {
@@ -60,6 +64,8 @@ export type FieldRegistration<TControl, TChrome = RegisteredFieldChrome> = {
   render: (args: { control: TControl } & TChrome) => ReactElement
   /** When omitted, a present `optionalDisclosure` attaches a frame. */
   disclosureEnabled?: (config: FieldConfig) => boolean
+  /** Plain `dependsOn` paths whose watched values become `chrome.revision` in the binder. */
+  revisionDependsOn?: (config: FieldConfig) => readonly string[]
 }
 
 export type FieldPresenceRegionNodes = {

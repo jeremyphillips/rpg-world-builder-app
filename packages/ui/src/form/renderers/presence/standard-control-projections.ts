@@ -18,6 +18,7 @@ import type {
   JoinedPairStartOccupantConfig,
 } from '../../../components/ui/joined-pair-field.types'
 import {
+  booleanValueBinding,
   choiceValuePopulated,
   joinedPairValuePopulated,
   numberValuePopulated,
@@ -324,6 +325,34 @@ export function projectTextSuggestionsControl(
     placeholder: config.placeholder,
     disabled: config.disabled,
   }
+}
+
+export function textSuggestionsRevisionDependsOn(config: FieldConfig): readonly string[] {
+  return config.type === 'textSuggestions' ? config.suggestions.dependsOn : []
+}
+
+export const BOOLEAN_CONTROL_KEYS = ['label', 'mode', 'disabled'] as const
+
+export type BooleanControlProjection = {
+  label: string
+  mode: 'checkbox' | 'presenceCopy'
+  disabled?: boolean
+}
+
+export function projectBooleanControl(config: FieldConfig): BooleanControlProjection {
+  if (config.type !== 'boolean') {
+    throw new Error('projectBooleanControl received a non-boolean field')
+  }
+  const hasPresenceCopy = 'optionalDisclosure' in config && config.optionalDisclosure !== undefined
+  return {
+    label: config.label,
+    mode: hasPresenceCopy ? 'presenceCopy' : 'checkbox',
+    disabled: config.disabled,
+  }
+}
+
+export function booleanRegistrationValue(_config: FieldConfig): ValueBinding {
+  return booleanValueBinding
 }
 
 export function projectJoinedPairStart(

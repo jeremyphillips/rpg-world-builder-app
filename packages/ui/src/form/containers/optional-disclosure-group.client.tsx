@@ -22,13 +22,10 @@ import {
   type FieldRhythm,
 } from '../../components/ui/field.variants'
 import { cn } from '../../lib/utils'
-import { useGroupFieldPresenceWritePort } from '../renderers/presence/group-field-presence-write-port.client'
+import { useGroupFieldPresenceCommands } from '../renderers/presence/use-group-field-presence-commands.client'
 import { useGroupFieldPresenceChrome } from '../renderers/presence/use-group-field-presence-chrome.client'
 
-/**
- * Group optional disclosure presence chrome — binding writes flow through
- * `useGroupFieldPresenceWritePort` (slice 6F); no `setValue` / `unregister` here.
- */
+/** Group optional disclosure — writes flow through `useGroupFieldPresenceCommands` only. */
 
 type OptionalDisclosureGroupProps = {
   item: GroupConfig
@@ -70,7 +67,7 @@ function OptionalDisclosureOpenGroupBody({
   )
 }
 
-/** Optional object group. Opening seeds through the group write port when configured. */
+/** Optional object group. Opening seeds through `FieldPresenceCommands` when configured. */
 export function OptionalDisclosureGroup({
   item,
   idPrefix,
@@ -117,7 +114,7 @@ function OptionalDisclosureGroupBody({
   const formValues = useWatch()
   const formRecord = (formValues ?? getValues()) as Record<string, unknown>
 
-  const writePort = useGroupFieldPresenceWritePort({
+  const commands = useGroupFieldPresenceCommands({
     disclosure,
     fullName,
     namePrefix,
@@ -132,7 +129,7 @@ function OptionalDisclosureGroupBody({
     namePrefix,
     formRecord,
     watched,
-    writePort,
+    commands,
   })
 
   const controlId = `${idPrefix}-${fullName.replaceAll('.', '-')}`
