@@ -16,20 +16,6 @@ import {
 import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 import { MonsterCreatureDetailsRemoveRowButton } from '../../creature-details/slot-parts'
 
-const CLEARED_RANGE = -1
-
-function clearableAmountOptions(
-  options: readonly { value: number; label: string }[],
-  placeholder: string,
-) {
-  return [{ value: CLEARED_RANGE, label: placeholder }, ...options]
-}
-
-function readRangeAmount(next: string | number | undefined): number | undefined {
-  if (typeof next !== 'number' || next === CLEARED_RANGE) return undefined
-  return next
-}
-
 function MonsterSenseRangeRowTrailing({
   row,
   index,
@@ -58,12 +44,13 @@ function MonsterSenseRangeRowTrailing({
           kind: 'select',
           id: `monster-sense-range-${row.type}-amount`,
           value: row.range,
-          options: clearableAmountOptions(rangeParts.amountOptions, rangeParts.placeholder),
+          options: rangeParts.amountOptions,
           digits: rangeParts.digits,
           placeholder: rangeParts.placeholder,
+          clearable: true,
           ariaLabel: `${label} range value`,
           onChange: (next) => {
-            form.setValue(`senses.${index}.range`, readRangeAmount(next), {
+            form.setValue(`senses.${index}.range`, typeof next === 'number' ? next : undefined, {
               shouldDirty: true,
             })
           },
@@ -80,9 +67,10 @@ function MonsterSenseRangeRowTrailing({
         startOccupant={{
           kind: 'select',
           name: 'amount',
-          options: clearableAmountOptions(rangeParts.amountOptions, rangeParts.placeholder),
+          options: rangeParts.amountOptions,
           digits: rangeParts.digits,
           placeholder: rangeParts.placeholder,
+          clearable: true,
           ariaLabel: `${label} range value`,
         }}
         endOccupant={{
