@@ -42,6 +42,7 @@ interface ComboboxTriggerProps {
   /** When false, the trigger stays visible while the panel is open. */
   hideWhenOpen?: boolean
   grouped?: boolean
+  accessibleName?: string
   onBlur?: () => void
 }
 
@@ -57,6 +58,7 @@ export const ComboboxTrigger = React.forwardRef<HTMLButtonElement, ComboboxTrigg
       muted,
       hideWhenOpen = true,
       grouped = false,
+      accessibleName,
       onBlur,
     },
     ref,
@@ -72,6 +74,7 @@ export const ComboboxTrigger = React.forwardRef<HTMLButtonElement, ComboboxTrigg
             aria-controls={listboxId}
             aria-haspopup="listbox"
             aria-busy={loading || undefined}
+            aria-label={accessibleName}
             disabled={disabled}
             onBlur={onBlur}
             className={cn(

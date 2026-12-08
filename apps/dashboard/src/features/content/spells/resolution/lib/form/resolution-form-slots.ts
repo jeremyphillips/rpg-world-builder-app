@@ -4,7 +4,8 @@ import type { FormItem } from '@rpg/ui/form'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
 import { SpellResolutionEffectRemoveControl } from '../../components/effects/spell-resolution-effect-remove-control'
 import { resolutionEffectsApplicationLabelDisplay } from './resolution-effects-application-label-display.lib'
-import { SpellResolutionHowItResolves } from '../../components/method/spell-resolution-how-it-resolves'
+import { SpellResolutionApplicationPatternSelect } from '../../components/method/spell-resolution-application-pattern-select'
+import { SpellResolutionMethodSelect } from '../../components/method/spell-resolution-method-select'
 import { SpellResolutionProjectilesPreview } from '../../components/method/spell-resolution-how-it-resolves-projectiles'
 import { SpellResolutionChangeNotice } from '../../components/notices/spell-resolution-change-notice'
 import { ResolutionChangeConfirmDialog } from '../../components/notices/resolution-change-confirm-dialog'
@@ -29,11 +30,16 @@ import {
   resolutionFormToSelectionContext,
   resolutionSelectionContextFromWatched,
 } from '../selection/resolution-selection-context.lib'
-import { RESOLUTION_FIELD_LABELS, RESOLUTION_SECTION_LABELS } from './resolution-form-labels'
+import {
+  RESOLUTION_FIELD_LABELS,
+  RESOLUTION_SECTION_LABELS,
+  resolutionSaveAbilityOptions,
+} from './resolution-form-labels'
 import {
   combineFieldVisibility,
   visibleWhenAreaSelectionMode,
   visibleWhenResolutionConfigured,
+  visibleWhenMethodKind,
   visibleWhenSelectionMode,
   visibleWhenSelectionModeIsOneOf,
 } from './resolution-form-visibility'
@@ -120,6 +126,7 @@ function resolutionProjectilesFields(): FormItem[] {
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
           name: '_resolutionProjectilesPreview',
           // Live preview of authored projectile labels/count before save.
           render: () => createElement(SpellResolutionProjectilesPreview),
@@ -165,6 +172,8 @@ function resolutionOutcomeBranchesGroup(): FormItem {
     fields: [
       {
         kind: 'slot',
+        composition: 'content',
+        hostsNestedForm: true,
         name: '_resolutionOutcomes',
         // Branches are method-derived (hit/miss/save); inner fields live in SpellResolutionOutcomes.
         render: () => createElement(SpellResolutionOutcomes),
@@ -191,7 +200,6 @@ function resolutionEffectsAndOutcomesGroup(ctx: ContentFormCtx): FormItem {
         fields: [
           {
             kind: 'group',
-            className: 'gap-3',
             fields: [resolutionEffectsApplicationLabelDisplay(), resolutionEffectsArrayField(ctx)],
           },
         ],
@@ -206,6 +214,50 @@ export function resolutionOutcomeBranchesFields(): FormItem[] {
   return [resolutionOutcomeBranchesGroup()]
 }
 
+/** Method row and saving-throw follow-up inside the “How it resolves” section group. */
+export function resolutionHowItResolvesSlot(): FormItem {
+  return {
+    kind: 'slot',
+    composition: 'group',
+    name: '_resolutionHowItResolves',
+    items: [
+      {
+        kind: 'row',
+        fields: [
+          {
+            kind: 'slot',
+            composition: 'control',
+            name: '_resolutionMethodSelect',
+            heading: { label: RESOLUTION_FIELD_LABELS.method },
+            width: 'lg',
+            render: () => createElement(SpellResolutionMethodSelect),
+          },
+          {
+            kind: 'slot',
+            composition: 'control',
+            name: '_resolutionApplicationPatternSelect',
+            heading: {
+              label: RESOLUTION_FIELD_LABELS.applicationPattern,
+              hint: RESOLUTION_FIELD_LABELS.applicationPatternHint,
+            },
+            width: 'lg',
+            render: () => createElement(SpellResolutionApplicationPatternSelect),
+          },
+        ],
+      },
+      {
+        type: 'select',
+        name: `${RESOLUTION_PREFIX}.saveAbility`,
+        label: RESOLUTION_FIELD_LABELS.saveAbility,
+        options: resolutionSaveAbilityOptions,
+        width: 'md',
+        required: true,
+        visibility: visibleWhenMethodKind('saving-throw'),
+      },
+    ],
+  }
+}
+
 /** Slot-backed and grouped fields shown when resolution is configured. */
 export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
   const configured = visibleWhenResolutionConfigured()
@@ -216,12 +268,14 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
     // Dialogs/notices mount here so they share form context but stay out of the layout flow.
     {
       kind: 'slot',
+      composition: 'content',
       name: '_resolutionChangeConfirm',
       visibility: configured,
       render: () => createElement(ResolutionChangeConfirmDialog),
     },
     {
       kind: 'slot',
+      composition: 'content',
       name: '_resolutionChangeNotice',
       visibility: configured,
       render: () => createElement(SpellResolutionChangeNotice),
@@ -233,7 +287,11 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
       fields: [
         {
           kind: 'slot',
+          composition: 'control',
           name: '_resolutionSelectionModeSelect',
+          heading: { label: RESOLUTION_FIELD_LABELS.selectionMode },
+          required: true,
+          width: 'md',
           render: () => createElement(ResolutionSelectionModeSelect),
         },
         resolutionSelectionHintsDisplay(),
@@ -244,7 +302,11 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
           fields: [
             {
               kind: 'slot',
+              composition: 'control',
               name: '_resolutionProximitySelect',
+              heading: { label: RESOLUTION_FIELD_LABELS.proximityKind },
+              required: true,
+              width: 'md',
               render: () => createElement(SpellResolutionProximitySelect),
             },
             ...resolutionTargetAuthoringFields({
@@ -272,14 +334,7 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
       kind: 'group',
       heading: { label: RESOLUTION_SECTION_LABELS.check },
       visibility: configured,
-      fields: [
-        {
-          kind: 'slot',
-          name: '_resolutionHowItResolves',
-          // Attack vs save vs automatic — method fields are not a flat schema slice.
-          render: () => createElement(SpellResolutionHowItResolves),
-        },
-      ],
+      fields: [resolutionHowItResolvesSlot()],
     },
     ...resolutionProjectilesFields(), // Only visible when application pattern is projectiles.
     resolutionEffectsAndOutcomesGroup(ctx),
@@ -290,6 +345,8 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
+          hostsNestedForm: true,
           name: '_resolutionProgression',
           render: () => createElement(SpellResolutionProgression),
         },
@@ -297,6 +354,7 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
     },
     {
       kind: 'slot',
+      composition: 'content',
       name: '_resolutionPreview',
       visibility: configured,
       render: () => createElement(SpellResolutionPreview),

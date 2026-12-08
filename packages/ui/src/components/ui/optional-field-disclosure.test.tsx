@@ -422,7 +422,7 @@ describe('OptionalFieldDisclosure', () => {
     expect(summaryLine).toHaveClass('ui-field-summary')
   })
 
-  it('uses rhythm spacing on the row summary message region without anatomy padding', () => {
+  it('uses region-gap message shell on the row summary message track', () => {
     const { container } = render(
       <FieldRowAnatomyProvider>
         <OptionalFieldDisclosure
@@ -446,7 +446,7 @@ describe('OptionalFieldDisclosure', () => {
 
     const messageRegion = container.querySelector('[data-field-message-region]')
     expect(messageRegion).not.toBeNull()
-    expect(messageRegion).not.toHaveClass('has-[*]:pt-1.5')
+    expect(messageRegion).toHaveClass('ui-field__message')
     expect(messageRegion).toHaveClass('in-data-[field-row-participant]:row-start-3')
   })
 

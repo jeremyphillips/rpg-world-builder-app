@@ -34,6 +34,7 @@ export const GOLDEN_PATH_FIELDS: FormItem[] = [
   { type: 'textarea', name: 'grant', label: 'Grant', required: true },
   {
     kind: 'slot',
+    composition: 'control',
     name: 'notes',
     heading: { label: 'Notes' },
     render: () => null,

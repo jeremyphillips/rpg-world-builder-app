@@ -21,12 +21,7 @@ import { resolveFieldLabelVisibility } from '../form-heading.lib'
 import { fieldRenderers, type RenderArgs } from './field-renderer-adapters.client'
 import type { StandardRegistryFieldConfig } from './field-renderer-families.lib'
 import type { ResolvedFieldRender } from './field-resolved-render.types'
-import {
-  OptionalDisclosureRichTextFieldRenderer,
-  OptionalDisclosureTextareaFieldRenderer,
-  OptionalDisclosureTextFieldRenderer,
-} from './fields/optional-disclosure/optional-disclosure-field-renderer.client'
-import { OptionalDisclosureComboboxFieldRenderer } from './fields/optional-disclosure/optional-disclosure-combobox-field-renderer.client'
+import { useStandardLeafOptionalDisclosureBinding } from './presence/standard-field-presence-write-port.client'
 
 /**
  * Single-controller binding and progressive validation. Composites, select, and
@@ -86,71 +81,12 @@ export function StandardFieldRenderer({ resolved }: { resolved: ResolvedFieldRen
   const validation = useFieldErrorPresentation(undefined, resolved.fullName)
   assertOptionalDisclosureFieldConfig(resolved.authored)
   const labelVisibility = resolveFieldLabelVisibility(renderConfig)
-
-  if (renderConfig.type === 'text' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureTextFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        {...validation}
-      />
-    )
-  }
-
-  if (renderConfig.type === 'textarea' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureTextareaFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        {...validation}
-      />
-    )
-  }
-
-  if (renderConfig.type === 'richtext' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureRichTextFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        {...validation}
-      />
-    )
-  }
-
-  if (renderConfig.type === 'combobox' && renderConfig.optionalDisclosure) {
-    return (
-      <OptionalDisclosureComboboxFieldRenderer
-        config={renderConfig}
-        disclosure={renderConfig.optionalDisclosure}
-        field={progressiveField}
-        id={resolved.id}
-        hint={resolved.hint}
-        hintPosition={resolved.hintPosition}
-        presentationSize={resolved.presentationSize}
-        controlSize={resolved.controlSize}
-        namePrefix={resolved.namePrefix}
-        {...validation}
-      />
-    )
-  }
+  const leafOptionalDisclosure = useStandardLeafOptionalDisclosureBinding(
+    resolved.fullName,
+    resolved.namePrefix,
+    renderConfig,
+    progressiveField,
+  )
 
   const render = fieldRenderers[renderConfig.type] as (
     args: RenderArgs<FieldType>,
@@ -168,5 +104,6 @@ export function StandardFieldRenderer({ resolved }: { resolved: ResolvedFieldRen
     ...validation,
     remotePreview,
     namePrefix: resolved.namePrefix,
+    leafOptionalDisclosure,
   })
 }

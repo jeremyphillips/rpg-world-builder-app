@@ -13,7 +13,7 @@
     --field-present-hint-line-height: var(--text-xs--line-height);
     --field-present-summary-size: var(--text-fine-md);
     --field-present-summary-line-height: 1;
-    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1);
+    --field-region-gap: calc(var(--spacing) * 1);
   }
 
   [data-field-presentation-size='md'] {
@@ -24,7 +24,7 @@
     --field-present-hint-line-height: var(--text-sm--line-height);
     --field-present-summary-size: var(--text-md);
     --field-present-summary-line-height: 1;
-    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1.5);
+    --field-region-gap: calc(var(--spacing) * 1.5);
   }
 
   [data-field-presentation-size='lg'] {
@@ -35,6 +35,6 @@
     --field-present-hint-line-height: var(--text-sm--line-height);
     --field-present-summary-size: var(--text-base);
     --field-present-summary-line-height: var(--text-base--line-height);
-    --field-present-anatomy-stack-gap: calc(var(--spacing) * 1.5);
+    --field-region-gap: calc(var(--spacing) * 1.5);
   }
 }

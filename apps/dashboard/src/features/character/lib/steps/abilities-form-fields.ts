@@ -57,6 +57,7 @@ export function buildAbilitiesStepFormFields({
       ? [
           {
             kind: 'slot' as const,
+            composition: 'content',
             name: 'fixedScoresAssignment',
             chrome: { variant: 'none' },
             render: renderFixedScoresAssignment,
@@ -65,6 +66,7 @@ export function buildAbilitiesStepFormFields({
       : [
           {
             kind: 'slot' as const,
+            composition: 'content',
             name: 'manualAbilitiesAssignment',
             chrome: { variant: 'none' },
             render: renderManualAbilitiesAssignment,
@@ -75,12 +77,14 @@ export function buildAbilitiesStepFormFields({
     ...items,
     {
       kind: 'slot' as const,
+      composition: 'effect',
       name: '_abilitiesContinueRegistration',
       chrome: { variant: 'none' },
       render: renderContinueRegistration,
     },
     {
       kind: 'slot' as const,
+      composition: 'effect',
       name: '_abilitiesDraftSync',
       chrome: { variant: 'none' },
       render: renderDraftSync,
@@ -104,6 +108,7 @@ export function buildAbilitiesValidationFields(method: AbilityGenerationMethod):
     return [
       {
         kind: 'slot' as const,
+        composition: 'content',
         name: method === 'standard-array' ? 'fixedScoresAssignment' : 'manualAbilitiesAssignment',
         render: () => null,
       },

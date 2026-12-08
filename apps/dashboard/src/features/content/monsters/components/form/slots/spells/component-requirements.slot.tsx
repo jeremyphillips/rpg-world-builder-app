@@ -1,97 +1,119 @@
 import {
   normalizeOmittedSpellComponents,
-  type SpellComponentId,
   SPELL_COMPONENT_ENTRIES,
-  SPELL_COMPONENT_IDS,
+  type SpellComponentId,
 } from '@rpg/contracts'
-import { CheckboxField, OptionalFieldDisclosure, Text } from '@rpg/ui'
-import {
-  optionalDisclosureShellProps,
-  resolveOptionalDisclosureActions,
-  useFieldControlSize,
-  useFieldPresentationSize,
-} from '@rpg/ui/form'
-import { useId, useState } from 'react'
-import { useController, useFormContext, useWatch } from 'react-hook-form'
+import { Checkbox, Field } from '@rpg/ui'
+import type { FormItem } from '@rpg/ui/form'
+import { useFieldControlProps } from '@rpg/ui/form'
+import { createElement } from 'react'
+import { useFormContext, useWatch } from 'react-hook-form'
 
-import {
-  MONSTER_SPELL_COMPONENT_OMISSION_HINT,
-  MONSTER_SPELL_COMPONENT_OMISSION_LABEL,
-  MONSTER_SPELL_COMPONENT_OMISSION_REMOVE_LABEL,
-} from '../../../../lib/actions/spell/monster-spell-form-labels'
+import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/form/monster-form-write-options'
+import { MONSTER_SPELL_COMPONENT_OMISSION_HINT } from '../../../../lib/actions/spell/monster-spell-form-labels'
+
 function readOmitted(value: unknown): SpellComponentId[] {
   if (!Array.isArray(value)) return []
   return normalizeOmittedSpellComponents(value as SpellComponentId[])
 }
 
-export function MonsterSpellComponentRequirementsField({ name }: { name: string }) {
-  const disclosureId = useId()
-  const presentationSize = useFieldPresentationSize()
-  const controlSize = useFieldControlSize()
-  const { control } = useFormContext()
-  const { field } = useController({
-    control,
-    name,
-    defaultValue: undefined,
-  })
-  const watched = useWatch({ control, name })
+function resolveOmittedComponentsPath(namePrefix: string | undefined, boundName: string): string {
+  return namePrefix ? `${namePrefix}.${boundName}` : boundName
+}
+
+export function MonsterSpellComponentOmissionCheckboxControlSlot({
+  namePrefix,
+  boundName,
+  componentId,
+}: {
+  namePrefix?: string
+  boundName: string
+  componentId: SpellComponentId
+}) {
+  const controlProps = useFieldControlProps()
+  const { control, setValue } = useFormContext()
+  const fieldName = resolveOmittedComponentsPath(namePrefix, boundName)
+  const watched = useWatch({ control, name: fieldName })
   const omitted = readOmitted(watched)
-  const [manualOpen, setManualOpen] = useState(false)
-  const populated = omitted.length > 0
-  const open = manualOpen || populated
-  const actions = resolveOptionalDisclosureActions({
-    intent: 'add',
-    subject: MONSTER_SPELL_COMPONENT_OMISSION_LABEL,
-    addLabel: MONSTER_SPELL_COMPONENT_OMISSION_LABEL,
-    removeLabel: MONSTER_SPELL_COMPONENT_OMISSION_REMOVE_LABEL,
-  })
+  const checked = omitted.includes(componentId)
 
   const writeOmitted = (next: SpellComponentId[] | undefined) => {
     const normalized = next?.length ? normalizeOmittedSpellComponents(next) : undefined
-    field.onChange(normalized)
-  }
-
-  const toggleComponent = (id: SpellComponentId, checked: boolean) => {
-    const selected = new Set(omitted)
-    if (checked) selected.add(id)
-    else selected.delete(id)
-    const next = normalizeOmittedSpellComponents([...selected])
-    writeOmitted(next.length > 0 ? next : undefined)
+    setValue(fieldName as never, normalized as never, MONSTER_FORM_WRITE_OPTIONS)
   }
 
   return (
-    <OptionalFieldDisclosure
-      controlId={disclosureId}
-      fieldLabel={MONSTER_SPELL_COMPONENT_OMISSION_LABEL}
-      {...optionalDisclosureShellProps(actions)}
-      open={open}
-      onOpenChange={setManualOpen}
-      onRemove={() => {
-        writeOmitted(undefined)
-        setManualOpen(false)
-      }}
-      size={presentationSize}
-      controlSize={controlSize}
-    >
-      <div className="flex min-w-0 flex-col gap-2">
-        <Text variant="caption">{MONSTER_SPELL_COMPONENT_OMISSION_HINT}</Text>
-        <div
-          className="flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2"
-          role="group"
-          aria-labelledby={disclosureId}
-        >
-          {SPELL_COMPONENT_IDS.map((id) => (
-            <CheckboxField
-              key={id}
-              id={`${disclosureId}-${id}`}
-              label={SPELL_COMPONENT_ENTRIES[id].label}
-              size={controlSize}
-              checked={omitted.includes(id)}
-              onCheckedChange={(checked) => toggleComponent(id, checked === true)}
-            />
-          ))}
-        </div>
-      </div>
-    </OptionalFieldDisclosure>
+    <Field.Control>
+      <Checkbox
+        id={controlProps.id}
+        checked={checked}
+        aria-describedby={controlProps['aria-describedby']}
+        aria-invalid={controlProps['aria-invalid']}
+        disabled={controlProps.disabled}
+        onCheckedChange={(nextChecked) => {
+          const selected = new Set(omitted)
+          if (nextChecked === true) selected.add(componentId)
+          else selected.delete(componentId)
+          const next = normalizeOmittedSpellComponents([...selected])
+          writeOmitted(next.length > 0 ? next : undefined)
+        }}
+      />
+    </Field.Control>
   )
+}
+
+function renderOmissionCheckboxControlSlot(
+  componentId: SpellComponentId,
+  boundName: string,
+  ctx: { namePrefix?: string },
+) {
+  return createElement(MonsterSpellComponentOmissionCheckboxControlSlot, {
+    namePrefix: ctx.namePrefix,
+    boundName,
+    componentId,
+  })
+}
+
+export function monsterSpellComponentOmissionFields(boundName = 'omittedComponents'): FormItem[] {
+  return [
+    {
+      kind: 'display',
+      id: 'monster-spell-component-omission-hint',
+      content: {
+        variant: 'text',
+        text: MONSTER_SPELL_COMPONENT_OMISSION_HINT,
+        role: 'caption',
+      },
+    },
+    {
+      kind: 'row',
+      spacing: 'compact',
+      fields: [
+        {
+          kind: 'slot',
+          composition: 'control',
+          name: '_omittedSpellComponent_verbal',
+          boundNames: [boundName],
+          heading: { label: SPELL_COMPONENT_ENTRIES.verbal.label },
+          render: (ctx) => renderOmissionCheckboxControlSlot('verbal', boundName, ctx),
+        },
+        {
+          kind: 'slot',
+          composition: 'control',
+          name: '_omittedSpellComponent_somatic',
+          boundNames: [boundName],
+          heading: { label: SPELL_COMPONENT_ENTRIES.somatic.label },
+          render: (ctx) => renderOmissionCheckboxControlSlot('somatic', boundName, ctx),
+        },
+        {
+          kind: 'slot',
+          composition: 'control',
+          name: '_omittedSpellComponent_material',
+          boundNames: [boundName],
+          heading: { label: SPELL_COMPONENT_ENTRIES.material.label },
+          render: (ctx) => renderOmissionCheckboxControlSlot('material', boundName, ctx),
+        },
+      ],
+    },
+  ]
 }

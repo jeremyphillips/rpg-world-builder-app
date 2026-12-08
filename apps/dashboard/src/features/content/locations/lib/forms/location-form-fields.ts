@@ -259,6 +259,7 @@ export function buildSettlementStartingDistrictsFormItems(
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
           name: 'startingDistricts',
           render: () => createElement(LocationSettlementStartingDistrictsSlot),
         },

@@ -31,11 +31,11 @@ Standalone **`FormSectionHeader`** instances (dashboard slots, modals) inherit p
 
 Three axes stay independent:
 
-| Axis             | Source                                              | Affects                                                 |
-| ---------------- | --------------------------------------------------- | ------------------------------------------------------- |
-| **Presentation** | `headingScale` → `resolveFormHeaderStackTypography` | Legend label + hint utilities, in-header stack gap      |
-| **Hierarchy**    | `namedGroupDepth` / `legendSize`                    | Body gaps, fieldset anatomy, child tier bookkeeping     |
-| **Density**      | `density` / `resolveFormDensity`                    | Control `size`, structural `rhythm`, field-hint compact |
+| Axis             | Source                                              | Affects                                                   |
+| ---------------- | --------------------------------------------------- | --------------------------------------------------------- |
+| **Presentation** | `headingScale` → `resolveFormHeaderStackTypography` | Legend label + hint utilities, in-header stack gap        |
+| **Hierarchy**    | `namedGroupDepth` / `legendSize`                    | Typography tier, fieldset anatomy, child tier bookkeeping |
+| **Density**      | `density` / `resolveFormDensity`                    | Control `size`, structural `rhythm`, field-hint compact   |
 
 **Typography SSOT:** [`resolveFormHeaderStackTypography`](../../src/form/presentation/form-header-stack-typography.lib.ts) +
 [`FormSectionHeader`](../../src/form/presentation/form-section-header.client.tsx) for all section headers
@@ -47,8 +47,9 @@ label + hint, applies legend→body margin via `resolveFieldScaleLegendBodyMargi
 `fieldAnatomyStackVariants` on the fieldset for nested stacks. It does **not** change
 `legendSize`, `namedGroupDepth`, or disclosure behavior.
 
-Explicit `headingScale: 'subsection'` at depth `0` changes **type only** — section body gap and
-`legendSize` stay on the section tier unless nesting warrants subsection spacing.
+Explicit `headingScale: 'subsection'` at depth `0` changes **type only** — structural legend→body
+spacing follows `--form-heading-gap` (density-only, shared by section and subsection); depth does
+not select a separate body gap.
 
 ## Label visibility
 

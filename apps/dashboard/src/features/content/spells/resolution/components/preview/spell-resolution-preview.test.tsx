@@ -20,6 +20,7 @@ describe('SpellResolutionPreview', () => {
         fields={[
           {
             kind: 'slot',
+            composition: 'content',
             name: '_resolutionPreview',
             render: () => <SpellResolutionPreview />,
           },
@@ -45,6 +46,7 @@ describe('SpellResolutionPreview', () => {
         fields={[
           {
             kind: 'slot',
+            composition: 'content',
             name: '_resolutionPreview',
             render: () => <SpellResolutionPreview />,
           },
@@ -66,6 +68,7 @@ describe('SpellResolutionPreview', () => {
         fields={[
           {
             kind: 'slot',
+            composition: 'content',
             name: '_resolutionPreview',
             render: () => <SpellResolutionPreview />,
           },
@@ -85,6 +88,7 @@ describe('SpellResolutionPreview', () => {
         fields={[
           {
             kind: 'slot',
+            composition: 'content',
             name: '_resolutionPreview',
             render: () => <SpellResolutionPreview />,
           },
@@ -108,6 +112,7 @@ describe('SpellResolutionPreview', () => {
         fields={[
           {
             kind: 'slot',
+            composition: 'content',
             name: '_resolutionPreview',
             render: () => <SpellResolutionPreview />,
           },

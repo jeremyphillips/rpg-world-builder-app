@@ -313,6 +313,7 @@ function spellDescriptionSection(ctx: ContentFormCtx): FormItem {
     fields: [
       {
         kind: 'slot',
+        composition: 'content',
         name: 'descriptionTablesHost',
         render: () => createElement(SpellDescriptionTablesField),
       },

@@ -155,6 +155,8 @@
   "packages/ui/src/components/ui/field-surface.lib.ts:insetPanelSunkenShadowClasses:single-utility-alias",
   "packages/ui/src/components/ui/field-surface.variants.ts:fieldGroupBodyPaddingClasses:single-utility-alias",
   "packages/ui/src/components/ui/field.variants.ts:fieldLabelContentClusterClasses:single-semantic-alias",
+  "packages/ui/src/components/ui/field.variants.ts:fieldHeadingRegionVariants:empty-cva",
+  "packages/ui/src/components/ui/field.variants.ts:fieldMessageRegionVariants:empty-cva",
   "packages/ui/src/components/ui/file-dropzone.variants.ts:fileMetaVariants:single-utility-alias",
   "packages/ui/src/components/ui/file-dropzone.variants.ts:fileNameVariants:single-utility-alias",
   "packages/ui/src/components/ui/floating-label-field.styles.ts:FLOATING_LABEL_BLOCK_CLASS:single-semantic-alias",

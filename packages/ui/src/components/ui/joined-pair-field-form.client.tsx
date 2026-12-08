@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react'
 
 import { Field, type FieldSize } from './field.client'
-import type { FieldDigits } from './field-digit-metrics'
 import {
   pickFieldChromeProps,
   resolveFieldAnatomyWidth,
@@ -12,65 +11,24 @@ import {
 import type { FieldWidth } from './field-control.variants'
 import type { FieldHintPosition } from './field.variants'
 import { FieldLayout } from './field-layout'
-import { JoinedPair } from './joined-pair-field.client'
-import { assertAllowedJoinedPairComposition } from './joined-pair-field.lib'
+import {
+  JoinedPairControlAdapter,
+  type JoinedPairControlAdapterEndSelect,
+  type JoinedPairControlAdapterStartNumber,
+  type JoinedPairControlAdapterStartSelect,
+} from '../../form/renderers/control-adapters/joined-pair-control-adapter.client'
 import type {
   JoinedPairEndOccupantConfig,
   JoinedPairStartOccupantConfig,
 } from './joined-pair-field.types'
-import type { TypedSelectOption } from './select-option-value.lib'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
+import { OptionalFieldDisclosure } from './optional-field-disclosure.client'
+import type { FormFieldLeafPresenceParticipation } from '../../form/renderers/presence/form-field-leaf-presence.types'
 
-export interface JoinedPairFieldFormStartSelectControl {
-  kind: 'select'
-  id: string
-  value: string | number | undefined
-  options: readonly TypedSelectOption[]
-  digits?: FieldDigits
-  sizingLabel?: string
-  sizingLabels?: readonly string[]
-  placeholder?: string
-  ariaLabel: string
-  hasError?: boolean
-  describedBy?: string
-  allowCustom?: boolean
-  clearable?: boolean
-  customMin?: number
-  customMax?: number
-  onChange: (value: string | number | undefined) => void
-  onBlur?: () => void
-}
-
-export interface JoinedPairFieldFormStartNumberControl {
-  kind: 'number'
-  id: string
-  value: number | undefined
-  min?: number
-  max?: number
-  digits?: FieldDigits
-  ariaLabel: string
-  hasError?: boolean
-  describedBy?: string
-  onChange: (value: number | undefined) => void
-  onBlur?: () => void
-}
-
-export interface JoinedPairFieldFormEndSelectControl {
-  kind: 'select'
-  id: string
-  value: string | number | undefined
-  options: readonly TypedSelectOption[]
-  digits?: FieldDigits
-  sizingLabel?: string
-  sizingLabels?: readonly string[]
-  placeholder?: string
-  ariaLabel: string
-  hasError?: boolean
-  describedBy?: string
-  onChange: (value: string | number | undefined) => void
-  onBlur?: () => void
-}
+export type JoinedPairFieldFormStartSelectControl = JoinedPairControlAdapterStartSelect
+export type JoinedPairFieldFormStartNumberControl = JoinedPairControlAdapterStartNumber
+export type JoinedPairFieldFormEndSelectControl = JoinedPairControlAdapterEndSelect
 
 export interface JoinedPairFieldFormProps {
   id: string
@@ -96,6 +54,7 @@ export interface JoinedPairFieldFormProps {
   startOccupant: JoinedPairStartOccupantConfig
   endOccupant: JoinedPairEndOccupantConfig
   showLayoutMessage?: boolean
+  leafPresence?: FormFieldLeafPresenceParticipation
 }
 
 /** Standalone joined-pair field shell — label, occupants, and shared error slot. */
@@ -117,12 +76,70 @@ export function JoinedPairFieldForm({
   startOccupant,
   endOccupant,
   showLayoutMessage = true,
+  leafPresence,
 }: JoinedPairFieldFormProps) {
-  assertAllowedJoinedPairComposition({ start: startOccupant, end: endOccupant })
   const labelId = `${id}-label`
   const hasError = Boolean(error)
-  const startHasError = start.hasError ?? hasError
-  const endHasError = end.kind === 'label' ? hasError : (end.hasError ?? hasError)
+
+  const adapter = (
+    <JoinedPairControlAdapter
+      labelId={labelId}
+      controlSize={size}
+      disabled={disabled}
+      required={required}
+      invalid={hasError}
+      start={start}
+      end={end}
+      startOccupant={startOccupant}
+      endOccupant={endOccupant}
+    />
+  )
+
+  if (leafPresence) {
+    const { presence, disclosure, disclosureActions, feedback } = leafPresence
+    const control = leafPresence.control ?? adapter
+    const open = presence.open
+    return (
+      <>
+        <Field.Root
+          id={id}
+          error={open ? (feedback.controlError ? undefined : error) : error}
+          invalid={leafPresence.feedback.controlInvalid || hasError}
+          describedBy={open ? (feedback.controlDescribedBy ?? undefined) : undefined}
+          hint={open ? feedback.controlHint : hint}
+          hintPosition={open && feedback.controlHint ? 'below-label' : hintPosition}
+          required={required}
+          width={resolveFieldAnatomyWidth(width, chrome)}
+          size={size}
+          labelVisibility={labelVisibility}
+          {...pickFieldChromeProps({ chrome })}
+          anatomy
+        >
+          <OptionalFieldDisclosure
+            participateInParentFieldLayout
+            controlId={id}
+            fieldLabel={label}
+            open={open}
+            onOpenChange={presence.handleOpenChange}
+            onRemove={presence.attemptRemove}
+            size={size}
+            labeled={disclosure.labeled}
+            summary={presence.summary ?? presence.collapsedSummary}
+            sourcePreview={presence.sourcePreview}
+            addDisabled={presence.addDisabled}
+            hint={
+              open ? (feedback.disclosureHint ?? feedback.controlHint) : feedback.disclosureHint
+            }
+            error={feedback.disclosureError}
+            {...disclosureActions}
+          >
+            {open ? control : null}
+          </OptionalFieldDisclosure>
+        </Field.Root>
+        {presence.confirmDialog}
+      </>
+    )
+  }
 
   return (
     <Field.Root
@@ -143,79 +160,7 @@ export function JoinedPairFieldForm({
         size={size}
         showMessageRegion={showLayoutMessage}
         label={<FormFieldLabel id={labelId} label={label} required={required} info={info} />}
-        control={
-          <JoinedPair.Root
-            layout="intrinsic"
-            size={size}
-            invalid={hasError}
-            disabled={disabled}
-            aria-labelledby={labelId}
-          >
-            {start.kind === 'number' ? (
-              <JoinedPair.NumberOccupant
-                id={start.id}
-                ariaLabel={start.ariaLabel}
-                value={start.value}
-                size={size}
-                disabled={disabled}
-                required={required}
-                min={start.min}
-                max={start.max}
-                digits={start.digits}
-                hasError={startHasError}
-                describedBy={start.describedBy}
-                onValueChange={start.onChange}
-                onBlur={start.onBlur}
-              />
-            ) : (
-              <JoinedPair.SelectOccupant
-                id={start.id}
-                ariaLabel={start.ariaLabel}
-                value={start.value}
-                options={start.options}
-                size={size}
-                position="start"
-                disabled={disabled}
-                digits={start.digits}
-                sizingLabel={start.sizingLabel}
-                sizingLabels={start.sizingLabels}
-                placeholder={start.placeholder}
-                hasError={startHasError}
-                describedBy={start.describedBy}
-                allowCustom={start.allowCustom}
-                clearable={start.clearable}
-                customMin={start.customMin}
-                customMax={start.customMax}
-                onValueChange={start.onChange}
-                onBlur={start.onBlur}
-              />
-            )}
-
-            <JoinedPair.Divider />
-
-            {end.kind === 'label' ? (
-              <JoinedPair.LabelOccupant text={end.text} ariaLabel={end.ariaLabel} size={size} />
-            ) : (
-              <JoinedPair.SelectOccupant
-                id={end.id}
-                ariaLabel={end.ariaLabel}
-                value={end.value}
-                options={end.options}
-                size={size}
-                position="end"
-                disabled={disabled}
-                digits={end.digits}
-                sizingLabel={end.sizingLabel}
-                sizingLabels={end.sizingLabels}
-                placeholder={end.placeholder}
-                hasError={endHasError}
-                describedBy={end.describedBy}
-                onValueChange={end.onChange}
-                onBlur={end.onBlur}
-              />
-            )}
-          </JoinedPair.Root>
-        }
+        control={adapter}
       />
     </Field.Root>
   )

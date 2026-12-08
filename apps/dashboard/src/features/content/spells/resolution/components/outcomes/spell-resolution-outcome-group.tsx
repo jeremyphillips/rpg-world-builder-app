@@ -15,6 +15,7 @@ export function SpellResolutionOutcomeGroup(props: SpellResolutionOutcomeGroupPr
       <SpellResolutionOutcomeCollapsedMiss
         headingId={state.headingId}
         result={state.result}
+        outcomeIndex={state.outcomeIndex}
         onExpand={state.onExpandMiss}
       />
     )

@@ -215,9 +215,8 @@ describe('FormItems select optionalDisclosure', () => {
     expect(controlRegionFor(frequency)).toBeTruthy()
     expect(controlRegionFor(cast)).toBeTruthy()
     const castParticipant = controlRegionFor(cast)!
-    const labelRegion = castParticipant.querySelector('[data-field-label-region]')
-    expect(labelRegion?.querySelector('[aria-hidden]')).toHaveTextContent('Cast at level')
-    expect(labelRegion).toContainElement(
+    expect(castParticipant.querySelector('[aria-hidden]')).toHaveTextContent('Cast at level')
+    expect(castParticipant).toContainElement(
       screen.getByRole('button', { name: 'Remove Cast at level' }),
     )
   })

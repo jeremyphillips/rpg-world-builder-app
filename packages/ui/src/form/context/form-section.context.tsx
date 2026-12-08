@@ -12,6 +12,7 @@ import type { FieldSize } from '../../components/ui/field.client'
 import type { FieldChrome } from '../../components/ui/field-chrome.variants'
 import { cn } from '../../lib/utils'
 import { DEFAULT_FORM_DENSITY, resolveFormDensity, type FormDensity } from '../form-density'
+import { formRhythmStackLayoutClassName } from './form-rhythm-stack-classname.lib'
 import { resolveFieldControlSize } from '../resolve-field-control-size.lib'
 
 export interface FormSectionContextValue {
@@ -142,7 +143,14 @@ export function FormRhythmStack({ className, children }: FormRhythmStackProps) {
   const value = React.useMemo(() => ({ ...parent, inRhythmStack: true }), [parent])
   return (
     <FormSectionContext.Provider value={value}>
-      <div className={cn(fieldStackRhythmVariants({ rhythm }), className)}>{children}</div>
+      <div
+        className={cn(
+          fieldStackRhythmVariants({ rhythm }),
+          formRhythmStackLayoutClassName(className),
+        )}
+      >
+        {children}
+      </div>
     </FormSectionContext.Provider>
   )
 }

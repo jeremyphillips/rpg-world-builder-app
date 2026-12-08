@@ -25,13 +25,14 @@ import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-re
 import { MonsterCreatureDetailsLanguagesSlot } from '../../components/form/slots/creature-details/languages.slot'
 import { MonsterCreatureDetailsSensesSlot } from '../../components/form/slots/creature-details/senses.slot'
 import { MonsterCreatureDetailsSkillsSlot } from '../../components/form/slots/creature-details/skills.slot'
-import { MonsterTelepathyRangeField } from '../../components/form/slots/creature-details/telepathy-range.slot'
+import { telepathyJoinedPairField } from '../../../lib/forms/fields/content-sense-range-form-fields'
 import { damageDefenseComboboxOptions } from './monster-damage-defense-form.lib'
 import { MONSTER_DEFAULT_WEAPON_PROFICIENCY_MODE } from './monster-weapon-proficiencies-form.lib'
 import {
   MONSTER_CONDITION_IMMUNITIES_HINT,
   MONSTER_DAMAGE_DEFENSES_HINT,
   MONSTER_SENSES_HINT,
+  MONSTER_TELEPATHY_HINT,
   MONSTER_WEAPON_PROFICIENCIES_HEADING,
   MONSTER_WEAPON_PROFICIENCY_CATEGORIES_HINT,
   MONSTER_WEAPON_PROFICIENCY_MODE_HINT,
@@ -116,6 +117,7 @@ function weaponProficiencyFields(ctx: ContentFormCtx): FormItem[] {
   return [
     {
       kind: 'slot',
+      composition: 'content',
       name: 'weaponProficiencyReconciliation',
       render: () => createElement(MonsterWeaponProficiencyReconciliationField),
     },
@@ -170,14 +172,21 @@ export function creatureDetailsFields(ctx: ContentFormCtx): FormItem[] {
       heading: { label: 'Proficiencies' },
       fields: [
         {
-          kind: 'slot',
-          name: 'proficiencies.skills',
+          kind: 'group',
           heading: { label: 'Skill Proficiencies' },
-          render: () => <MonsterCreatureDetailsSkillsSlot ctx={ctx} />,
+          fields: [
+            {
+              kind: 'slot',
+              composition: 'content',
+              name: 'proficiencies.skills',
+              render: () => <MonsterCreatureDetailsSkillsSlot ctx={ctx} />,
+            },
+          ],
         },
         ...weaponProficiencyFields(ctx),
         {
           kind: 'slot',
+          composition: 'content',
           name: 'proficiencies.languages',
           render: () => <MonsterCreatureDetailsLanguagesSlot ctx={ctx} />,
         },
@@ -189,6 +198,7 @@ export function creatureDetailsFields(ctx: ContentFormCtx): FormItem[] {
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
           name: 'senses',
           render: () => <MonsterCreatureDetailsSensesSlot ctx={ctx} />,
         },
@@ -198,12 +208,10 @@ export function creatureDetailsFields(ctx: ContentFormCtx): FormItem[] {
       kind: 'group',
       heading: { label: 'Communication' },
       fields: [
-        {
-          kind: 'slot',
-          name: 'communication.telepathy',
-          heading: { label: vocabularyFieldLabel(TELEPATHY_TERM) },
-          render: () => <MonsterTelepathyRangeField />,
-        },
+        telepathyJoinedPairField({
+          label: vocabularyFieldLabel(TELEPATHY_TERM),
+          hint: { text: MONSTER_TELEPATHY_HINT, position: 'below-control' },
+        }),
       ],
     },
     {

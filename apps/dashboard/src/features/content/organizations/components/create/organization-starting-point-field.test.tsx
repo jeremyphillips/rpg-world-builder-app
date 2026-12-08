@@ -110,6 +110,7 @@ function renderStartingPointForm() {
             fields: [
               {
                 kind: 'slot',
+                composition: 'content',
                 name: 'startingPointId',
                 render: () => <OrganizationStartingPointField discoverableClasses={[]} />,
               },
