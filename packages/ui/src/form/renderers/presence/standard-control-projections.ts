@@ -9,6 +9,7 @@ import type {
   JoinedPairFieldConfig,
   NumberFieldConfig,
   RichTextFieldConfig,
+  RollValueFieldConfig,
   TextFieldConfig,
 } from '../../field-config'
 import type { TrailingFieldActionConfig } from '../../field-config/field-base.types'
@@ -21,6 +22,7 @@ import {
   joinedPairValuePopulated,
   numberValuePopulated,
   richTextValueBinding,
+  rollValueValueBinding,
   selectValueBinding,
   textValueBinding,
   type ValueBinding,
@@ -424,4 +426,48 @@ export function joinedPairRegistrationValue(_config: FieldConfig): ValueBinding 
     clearValue: undefined,
     seedValue: undefined,
   }
+}
+
+export const ROLL_VALUE_CONTROL_KEYS = [
+  'label',
+  'disabled',
+  'required',
+  'width',
+  'info',
+  'faces',
+  'countMin',
+  'countMax',
+  'modifierMin',
+  'modifierMax',
+  'defaultCount',
+  'defaultFaces',
+] as const
+
+export type RollValueControlProjection = Pick<
+  RollValueFieldConfig,
+  (typeof ROLL_VALUE_CONTROL_KEYS)[number]
+>
+
+export function projectRollValueControl(config: FieldConfig): RollValueControlProjection {
+  if (config.type !== 'rollValue') {
+    throw new Error('projectRollValueControl received a non-roll-value field')
+  }
+  return {
+    label: config.label,
+    disabled: config.disabled,
+    required: config.required,
+    width: config.width,
+    info: config.info,
+    faces: config.faces,
+    countMin: config.countMin,
+    countMax: config.countMax,
+    modifierMin: config.modifierMin,
+    modifierMax: config.modifierMax,
+    defaultCount: config.defaultCount,
+    defaultFaces: config.defaultFaces,
+  }
+}
+
+export function rollValueRegistrationValue(_config: FieldConfig): ValueBinding {
+  return rollValueValueBinding
 }

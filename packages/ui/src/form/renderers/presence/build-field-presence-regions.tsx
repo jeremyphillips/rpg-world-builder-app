@@ -125,5 +125,6 @@ export function buildFieldPresenceRegions(input: {
         size={presentationSize}
       />
     ) : undefined,
+    summary: chrome.labeled && summary ? summary : undefined,
   }
 }

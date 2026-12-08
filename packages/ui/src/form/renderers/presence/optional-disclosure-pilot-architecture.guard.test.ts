@@ -151,6 +151,9 @@ describe('optional disclosure architecture guards (FC-P6-06)', () => {
       'presence/text-suggestions-field-presence-write-port.client.ts',
       'presence/field-presence-write-port-scalar.client.ts',
       'fields/joined-pair/joined-pair-field-presence-write-port.client.ts',
+      'fields/roll-value-field-presence-write-port.client.ts',
+      'presence/form-field-leaf-presence.types.ts',
+      'optional-disclosure/optional-disclosure-open-control-feedback.lib.ts',
     ]) {
       expect(existsSync(join(renderersRoot, rel)), rel).toBe(false)
     }
@@ -164,19 +167,33 @@ describe('optional disclosure architecture guards (FC-P6-06)', () => {
     ).toBe(false)
   })
 
-  it('keeps the group and roll-value exception binders on their write ports', () => {
+  it('keeps the group exception binder on its write port', () => {
     const group = readFileSync(
       join(renderersRoot, 'presence/group-field-presence-write-port.client.ts'),
       'utf8',
     )
-    const roll = readFileSync(
-      join(renderersRoot, 'fields/roll-value-field-presence-write-port.client.ts'),
+    expect(group).toContain('useGroupFieldPresenceWritePort')
+  })
+
+  it('routes roll value through the canonical presence binder', () => {
+    const renderer = readFileSync(
+      join(renderersRoot, 'fields/roll-value-field-renderer.client.tsx'),
       'utf8',
     )
-    expect(group).toContain('useGroupFieldPresenceWritePort')
-    expect(roll).toContain('useRollValueFieldPresenceWritePort')
-    expect(roll).not.toContain('setTimeout')
-    expect(roll).not.toContain('unregister')
+    const shell = readFileSync(
+      join(renderersRoot, '../../components/ui/roll-value-field.client.tsx'),
+      'utf8',
+    )
+    expect(renderer).toContain('useValueCommands')
+    expect(renderer).toContain('projectRollValueControl')
+    expect(renderer).not.toContain('useRollValueFieldPresenceWritePort')
+    expect(renderer).not.toContain('BoundRollValueDisclosedField')
+    expect(renderer).not.toContain('leafPresence')
+    expect(renderer).not.toMatch(/\bsetValue\s*\(/)
+    expect(renderer).not.toMatch(/\bunregister\s*\(/)
+    expect(renderer).not.toContain('setTimeout')
+    expect(shell).not.toContain('leafPresence')
+    expect(shell).not.toContain('OptionalFieldDisclosure')
   })
 
   it('routes group optional disclosure writes through FieldPresenceWritePort', () => {

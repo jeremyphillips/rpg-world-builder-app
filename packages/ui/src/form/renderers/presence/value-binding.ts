@@ -38,6 +38,11 @@ export function joinedPairValuePopulated(value: unknown): boolean {
   return false
 }
 
+/** Opens while the roll object exists, including partial and flat-only values. */
+export function rollValueValuePopulated(value: unknown): boolean {
+  return value != null && typeof value === 'object' && !Array.isArray(value)
+}
+
 export function valueAtFormPath(source: unknown, path: string): unknown {
   return path.split('.').reduce<unknown>((current, segment) => {
     if (current == null || typeof current !== 'object') return undefined
@@ -61,4 +66,10 @@ export const selectValueBinding: ValueBinding = {
   isPopulated: (value) => choiceValuePopulated(value, false),
   clearValue: '',
   seedValue: '',
+}
+
+export const rollValueValueBinding: ValueBinding = {
+  isPopulated: rollValueValuePopulated,
+  clearValue: undefined,
+  seedValue: {},
 }

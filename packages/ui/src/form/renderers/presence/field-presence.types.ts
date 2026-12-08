@@ -68,4 +68,10 @@ export type FieldPresenceRegionNodes = {
   /** Collapsed add affordance — caller must not wrap this in `Field.Control`. */
   bareControl: boolean
   sourcePreview?: ReactNode
+  /**
+   * Open labeled summary. Collapsed summaries stay inside `control`.
+   * Shells that show an open summary render this beside the control; hint and
+   * error stay on `Field.Root`.
+   */
+  summary?: ReactNode
 }

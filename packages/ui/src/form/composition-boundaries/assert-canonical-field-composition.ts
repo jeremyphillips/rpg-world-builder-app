@@ -11,8 +11,6 @@ export type CompositionViolation = {
 const EXCEPTION_ALLOWLIST = [
   'optional-disclosure-group.client.tsx',
   'ability-proficiency-disclosure-field.tsx',
-  'roll-value-field-renderer.client.tsx',
-  'roll-value-field.client.tsx',
   'monster-telepathy-form-value-sync.ts',
   'senses.slot.tsx',
 ]

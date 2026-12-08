@@ -9,6 +9,7 @@ import {
   COMBOBOX_CONTROL_KEYS,
   JOINED_PAIR_CONTROL_KEYS,
   NUMBER_CONTROL_KEYS,
+  ROLL_VALUE_CONTROL_KEYS,
   SELECT_CONTROL_KEYS,
   TEXT_CONTROL_KEYS,
   TEXT_SUGGESTIONS_CONTROL_KEYS,
@@ -16,6 +17,7 @@ import {
   projectComboboxControl,
   projectJoinedPairControl,
   projectNumberControl,
+  projectRollValueControl,
   projectSelectControl,
   projectTextControl,
   projectTextSuggestionsControl,
@@ -177,6 +179,19 @@ describe('projectControl allowlists', () => {
     } as FieldConfig)
     expect(Object.keys(joined).sort()).toEqual([...JOINED_PAIR_CONTROL_KEYS].sort())
     expect(joined.start).not.toHaveProperty('optionalDisclosure')
+
+    const roll = projectRollValueControl({
+      type: 'rollValue',
+      name: 'damage',
+      label: 'Damage',
+      faces: [6],
+      countMin: 1,
+      optionalDisclosure: { intent: 'add' },
+      sentinel: true,
+    } as FieldConfig)
+    expect(Object.keys(roll).sort()).toEqual([...ROLL_VALUE_CONTROL_KEYS].sort())
+    expect(roll).not.toHaveProperty('optionalDisclosure')
+    expect(roll).not.toHaveProperty('sentinel')
   })
 })
 
@@ -192,7 +207,7 @@ describe('presence frame contract', () => {
 })
 
 describe('useFieldPresenceFrame importers', () => {
-  it('allows only the two shells, including re-exports', async () => {
+  it('allows only the field shells, including re-exports', async () => {
     const require = createRequire(join(dashboardRoot, 'package.json'))
     const madge = require('madge') as (
       entry: string | readonly string[],
@@ -231,7 +246,11 @@ describe('useFieldPresenceFrame importers', () => {
       relative(uiSrc, join(uiSrc, file)).split('\\').join('/'),
     )
     expect(importers.sort()).toEqual(
-      ['components/ui/form-field.tsx', 'components/ui/joined-pair-field-form.client.tsx'].sort(),
+      [
+        'components/ui/form-field.tsx',
+        'components/ui/joined-pair-field-form.client.tsx',
+        'components/ui/roll-value-field.client.tsx',
+      ].sort(),
     )
   }, 120_000)
 })
