@@ -21,7 +21,6 @@ import { buildMultiattackReplacementValueSyncs } from '../actions/multiattack/mo
 import { buildMultiattackUseRepetitionValueSyncs } from '../actions/multiattack/monster-multiattack-use-repetition-form-sync'
 import { buildMonsterHitPointsFormValueSyncs } from '../statistics/monster-hit-points-form.lib'
 import { buildMonsterLairFormValueSyncs } from '../statistics/monster-lair-form-value-sync'
-import { buildMonsterTelepathyFormValueSyncs } from '../creature-details/monster-telepathy-form-value-sync'
 import { resolveMonsterFormSchema } from './monster-form-schema'
 import { normalizeMonsterFormValues } from './normalize-monster-form-values'
 import { serializeContentFormInput } from '../../../lib/forms/registry/content-form-serialize-input.lib'
@@ -72,7 +71,6 @@ function buildMonsterFormValueSyncs(): FormValueSync[] {
     ...buildMultiattackReplacementValueSyncs(),
     ...buildMultiattackUseRepetitionValueSyncs(),
     ...buildMonsterLairFormValueSyncs(),
-    ...buildMonsterTelepathyFormValueSyncs(),
   ]
 }
 

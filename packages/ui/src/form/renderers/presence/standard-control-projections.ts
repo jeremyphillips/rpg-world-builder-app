@@ -369,7 +369,7 @@ export function projectJoinedPairEnd(
   }
   return {
     kind: 'select',
-    name: end.name,
+    ...(end.name ? { name: end.name } : {}),
     options: end.options,
     optionsResolve: end.optionsResolve,
     defaultValue: end.defaultValue,

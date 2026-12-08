@@ -56,7 +56,9 @@ export function buildJoinedPairRendererIds(
 ): { fullName: string; id: string; boundNames: string[] } {
   const idSegment = config.controlId ?? config.start.name
   const boundNames =
-    config.end.kind === 'select' ? [config.start.name, config.end.name] : [config.start.name]
+    config.end.kind === 'select' && config.end.name
+      ? [config.start.name, config.end.name]
+      : [config.start.name]
   const primaryName = config.start.name
   const fullName = namePrefix ? `${namePrefix}.${primaryName}` : primaryName
   const id = namePrefix

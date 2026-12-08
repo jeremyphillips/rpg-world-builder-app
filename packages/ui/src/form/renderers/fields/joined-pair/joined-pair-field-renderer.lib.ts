@@ -3,11 +3,13 @@ import type { FieldError, UseControllerReturn } from 'react-hook-form'
 import type { JoinedPairFieldConfig } from '../../../field-config'
 import type {
   JoinedPairEndOccupantConfig,
+  JoinedPairEndSelectOccupantConfig,
   JoinedPairSelectOccupantConfig,
   JoinedPairStartOccupantConfig,
 } from '../../../../components/ui/joined-pair-field.types'
 
 type BoundControllerField = UseControllerReturn<Record<string, unknown>>['field']
+type JoinedPairOccupantField = Pick<BoundControllerField, 'value' | 'onChange' | 'onBlur'>
 import type { FieldErrorPresentation } from '../../../context/array-item-presentation.context'
 import { resolveFieldPlaceholder } from '../../../config/field-placeholder.lib'
 
@@ -29,7 +31,7 @@ function resolveSelectControlValue(value: unknown): string | number | undefined 
 function buildStartControl(
   config: JoinedPairStartOccupantConfig,
   startId: string,
-  field: BoundControllerField,
+  field: JoinedPairOccupantField,
   hasOccupantError: boolean,
   validation: FieldErrorPresentation,
 ) {
@@ -76,7 +78,7 @@ function buildStartControl(
 function buildEndControl(
   config: JoinedPairEndOccupantConfig,
   endId: string,
-  field: BoundControllerField,
+  field: JoinedPairOccupantField,
   hasOccupantError: boolean,
   validation: FieldErrorPresentation,
 ) {
@@ -141,6 +143,18 @@ export function resolveJoinedPairStartOccupant(
   )
 }
 
+function joinedPairEndHasBoundPath(
+  end: JoinedPairFieldConfig['end'],
+): end is JoinedPairEndSelectOccupantConfig & { name: string } {
+  return end.kind === 'select' && typeof end.name === 'string' && end.name.length > 0
+}
+
+export function joinedPairUsesPresentationEndSelect(config: JoinedPairFieldConfig): boolean {
+  return (
+    config.end.kind === 'select' && !config.end.name && config.presentationEndSelect !== undefined
+  )
+}
+
 export function resolveJoinedPairBoundPaths(
   config: JoinedPairFieldConfig,
   namePrefix: string | undefined,
@@ -148,7 +162,7 @@ export function resolveJoinedPairBoundPaths(
   const join = (name: string) => (namePrefix ? `${namePrefix}.${name}` : name)
   return {
     startPath: join(config.start.name),
-    endPath: config.end.kind === 'select' ? join(config.end.name) : undefined,
+    endPath: joinedPairEndHasBoundPath(config.end) ? join(config.end.name) : undefined,
   }
 }
 
@@ -156,20 +170,21 @@ export function resolveJoinedPairControlIds(
   id: string,
   config: JoinedPairFieldConfig,
 ): { startId: string; endId: string } {
+  const endIdSegment =
+    config.end.kind === 'select'
+      ? (config.end.name?.replaceAll('.', '-') ?? 'presentation-unit')
+      : 'label'
   return {
     startId: `${id}-${config.start.name.replaceAll('.', '-')}`,
-    endId:
-      config.end.kind === 'select'
-        ? `${id}-${config.end.name.replaceAll('.', '-')}`
-        : `${id}-label`,
+    endId: `${id}-${endIdSegment}`,
   }
 }
 
 export function buildJoinedPairControls(
   config: JoinedPairFieldConfig,
   ids: { startId: string; endId: string },
-  startField: BoundControllerField,
-  endField: BoundControllerField,
+  startField: JoinedPairOccupantField,
+  endField: JoinedPairOccupantField,
   startError: FieldError | undefined,
   endError: FieldError | undefined,
   endPath: string | undefined,
