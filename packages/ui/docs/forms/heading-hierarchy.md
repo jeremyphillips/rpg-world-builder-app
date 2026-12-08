@@ -31,11 +31,11 @@ Standalone **`FormSectionHeader`** instances (dashboard slots, modals) inherit p
 
 Three axes stay independent:
 
-| Axis             | Source                                              | Affects                                                   |
-| ---------------- | --------------------------------------------------- | --------------------------------------------------------- |
-| **Presentation** | `headingScale` → `resolveFormHeaderStackTypography` | Legend label + hint utilities, in-header stack gap        |
-| **Hierarchy**    | `namedGroupDepth` / `legendSize`                    | Typography tier, fieldset anatomy, child tier bookkeeping |
-| **Density**      | `density` / `resolveFormDensity`                    | Control `size`, structural `rhythm`, field-hint compact   |
+| Axis             | Source                                                                                       | Affects                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Presentation** | `headingScale` → `resolveFormHeaderStackTypography`                                          | Legend label + hint utilities, in-header stack gap                         |
+| **Hierarchy**    | `namedGroupDepth` / `legendSize`                                                             | Typography tier, fieldset anatomy, child tier bookkeeping                  |
+| **Density**      | `FormSectionContext` (`useFormSectionRhythm()`, `useFieldPresentationSize()` at consumption) | Structural stack rhythm, presentation label/hint scale, field-hint compact |
 
 **Typography SSOT:** [`resolveFormHeaderStackTypography`](../../src/form/presentation/form-header-stack-typography.lib.ts) +
 [`FormSectionHeader`](../../src/form/presentation/form-section-header.client.tsx) for all section headers

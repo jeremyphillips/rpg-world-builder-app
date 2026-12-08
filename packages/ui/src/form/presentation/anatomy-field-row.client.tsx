@@ -12,9 +12,9 @@ import { FieldNode } from '../containers/form-conditional.client'
 import { resolveRowFieldWidths } from '../config/resolve-row-field-widths.lib'
 import {
   useFormSectionContext,
+  useFormSectionRhythm,
   type FormSectionContextValue,
 } from '../context/form-section.context'
-import { resolveFormDensity } from '../form-density'
 import type { FieldRowDivider as FieldRowDividerConfig, RowFieldItem } from '../field-config'
 import { isRowSlotItem, resolveFieldConfigPrimaryName } from '../field-config'
 import { SlotFormItemSection } from '../renderers/fields/slot-field-renderer.client'
@@ -47,7 +47,7 @@ export function AnatomyFieldRow({
 }: AnatomyFieldRowProps) {
   const sectionContext = useFormSectionContext()
   const slotParentContext = parentContext ?? sectionContext
-  const { rhythm } = resolveFormDensity(sectionContext.density)
+  const rhythm = useFormSectionRhythm()
   const useFieldDivider = fieldDivider?.variant === 'pipe'
   const presentation = resolveFieldRowAnatomyPresentation(resolveRowFieldWidths(fields), gap, {
     fieldDivider: useFieldDivider,

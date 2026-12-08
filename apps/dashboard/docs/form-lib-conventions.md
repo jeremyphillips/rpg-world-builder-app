@@ -467,7 +467,9 @@ Named arrays and groups use renderer-owned headers; optional **`headingScale`** 
 changes presentation only (default array header scale is **`field`**). Standalone headers inherit
 `rhythm`/`size` from the nearest **`FormSectionProvider`** (or schema `<Form>` context) — wrap
 modals and one-off editors once at the composition boundary instead of threading
-`resolveFormDensity` into every header. Arrays still pass explicit legend rhythm/size from chrome.
+`resolveFormDensity` into every header. Slot `render()` bodies and custom section chrome consume
+`useFormSectionRhythm()` and `useFieldPresentationSize()`; group and array legends read
+boundary-written `FormSectionContext` (not separate legend `rhythm` / `size` props).
 
 - **Fields** — `type` / `kind: 'slot'` entries in `*-form-fields.ts`; labels, hints, `info`,
   `labelPosition`, `separator`, and disabled state live in config.

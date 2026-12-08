@@ -18,7 +18,6 @@ import {
 } from '../../config/array/array-item-config.lib'
 import { resolveArrayItemPresentation } from '../../config/array/array-item-presentation.lib'
 import type { ArrayConfig } from '../../field-config'
-import { resolveFormDensity } from '../../form-density'
 import { resolveArraySectionDensities } from '../../config/array/resolve-array-section-densities.lib'
 import type { FormSectionContextValue } from '../../context/form-section.context'
 import { resolveArrayEmptyItemLabel } from './array-field-empty-state.lib'
@@ -38,11 +37,11 @@ export function resolveArrayFieldRendererChrome({
   fieldsLength,
 }: ResolveArrayFieldRendererChromeInput) {
   const {
-    bodyLayoutDensity: arrayBodyDensity,
+    bodyRhythm: rhythm,
+    bodyFieldSize: size,
     legendRhythm,
     legendFieldSize,
   } = resolveArraySectionDensities(config, parentContext)
-  const { rhythm, size } = resolveFormDensity(arrayBodyDensity)
   const itemConfig = resolveArrayItemConfig(config)
   const addAction = resolveArrayAddAction(config)
   const {

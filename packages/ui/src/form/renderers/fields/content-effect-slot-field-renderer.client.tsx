@@ -10,9 +10,8 @@ import {
 import { fieldWidthVariants } from '../../../components/ui/field-control.variants'
 import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.client'
 import { FieldSeparatorWrapper } from '../../containers/form-conditional.client'
-import { useFormSectionContext } from '../../context/form-section.context'
+import { useFieldPresentationSize, useFormSectionContext } from '../../context/form-section.context'
 import type { ContentSlotConfig, EffectSlotConfig, SlotRenderContext } from '../../field-config'
-import { resolveFormDensity } from '../../form-density'
 
 function withSlotWidth(
   body: React.ReactNode,
@@ -35,7 +34,7 @@ export function ContentSlotFieldRenderer({
 }) {
   const sectionContext = useFormSectionContext()
   const inAnatomyRow = useFieldRowParticipation()
-  const { size } = resolveFormDensity(sectionContext.density)
+  const size = useFieldPresentationSize()
   const { chrome: resolvedChrome } = resolveFieldChromeProps(config, sectionContext)
   const slotCtx: SlotRenderContext = { idPrefix, namePrefix, path }
   const content = config.render(slotCtx)

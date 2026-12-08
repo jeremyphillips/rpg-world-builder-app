@@ -29,10 +29,9 @@ import {
 } from '@rpg/ui'
 import {
   useFieldErrorPresentation,
-  useFormSectionContext,
+  useFieldPresentationSize,
   resolveFieldErrorMessage,
   resolveFirstFieldErrorMessage,
-  resolveFormDensity,
   resolveNestedFieldErrorMessage,
 } from '@rpg/ui/form'
 import { ABILITY_SCORE_MAX, ABILITY_SCORE_MIN, MAX_CHARACTER_LEVEL } from '@rpg/contracts'
@@ -511,8 +510,7 @@ export function RequirementEditor({
   name,
   maxCharacterLevel = MAX_CHARACTER_LEVEL,
 }: RequirementEditorProps) {
-  const { density } = useFormSectionContext()
-  const { size } = resolveFormDensity(density)
+  const size = useFieldPresentationSize()
   const groupsPath = `${name}.groups`
   const { fields, append, remove } = useFieldArray({
     name: groupsPath,

@@ -90,6 +90,25 @@ describe('columns field layout', () => {
     ).toEqual(['description', 'primaryAbilities', 'hitDie'])
   })
 
+  it.each(['comfortable', 'compact'] as const)(
+    'applies %s column grid rhythm from section context',
+    (density) => {
+      stubMatchMedia(true)
+      const { container } = render(
+        <Form
+          schema={schema}
+          fields={twoColumnFields}
+          density={density}
+          defaultValues={{ description: '', primaryAbilities: [], hitDie: '8' }}
+          onSubmit={vi.fn()}
+        />,
+      )
+
+      const layout = container.querySelector('[data-form-columns-layout="stacks"]')
+      expect(layout).toHaveClass(density === 'comfortable' ? 'gap-6' : 'gap-3')
+    },
+  )
+
   it('renders independent stacks without a shared field container on the wrapper', () => {
     const { container } = renderColumns()
 

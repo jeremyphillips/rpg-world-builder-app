@@ -367,4 +367,6 @@ provider. Explicit `density` on the array config aligns header, body, and both p
 4. `DEFAULT_FORM_DENSITY`
 
 Wrap isolated editors (modals, one-off wizards) in `FormSectionProvider` once instead of passing
-`resolveFormDensity` into every header.
+`resolveFormDensity` into every header. Custom `kind: 'slot'` UI uses the same consumption
+hooks (`useFormSectionRhythm()`, `useFieldPresentationSize()`, root `controlSize`) — see
+[containers.md — Slot fields](./containers.md#slot-fields).

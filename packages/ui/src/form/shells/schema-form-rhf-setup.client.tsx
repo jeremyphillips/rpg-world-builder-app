@@ -5,8 +5,15 @@ import type { DefaultValues, FieldValues, UseFormReturn } from 'react-hook-form'
 import type { ZodType } from 'zod'
 
 import { createValidateSilently, makeResolver } from '../config/form-resolver'
-import type { FormItem } from '../field-config'
-import { mergeSchemaFormDefaultValues } from './schema-form-rhf-setup.lib'
+import { buildDefaultValues, type FormItem } from '../field-config'
+
+/** Merges synthesized field defaults with caller overrides (mount-time capture only). */
+function mergeSchemaFormDefaultValues<TFieldValues extends FieldValues>(
+  fields: FormItem[],
+  defaultValues?: DefaultValues<TFieldValues>,
+): DefaultValues<TFieldValues> {
+  return { ...buildDefaultValues(fields), ...defaultValues } as DefaultValues<TFieldValues>
+}
 
 /** One-time mount capture; remount via `key` when caller defaults change. */
 export function useMountCapturedSchemaFormDefaults<TFieldValues extends FieldValues>(

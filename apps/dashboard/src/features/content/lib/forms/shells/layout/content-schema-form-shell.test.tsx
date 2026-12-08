@@ -1,5 +1,6 @@
-import { render } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { render, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, useSearchParams } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { ContentSchemaFormShell } from './content-schema-form-shell'
@@ -67,12 +68,16 @@ const headerProps = {
   ctx: { validationIntent: 'draft' as const },
 } as never
 
-function renderShell(scrollMode: 'viewport' | 'document', tabbed: boolean) {
+function renderShell(
+  scrollMode: 'viewport' | 'document',
+  tabbed: boolean,
+  options?: { initialEntry?: string },
+) {
   capturedFormProps.current = null
   capturedTabbedProps.current = null
 
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[options?.initialEntry ?? '/']}>
       <ContentSchemaFormShell
         schema={schema}
         formKey="content-test"
@@ -122,5 +127,113 @@ describe('ContentSchemaFormShell scroll ownership', () => {
 
     expect(capturedTabbedProps.current?.documentScroll).toBe(true)
     expect(capturedTabbedProps.current?.scrollBodyClassName).toBeUndefined()
+  })
+})
+
+describe('ContentSchemaFormShell URL-driven tab selection', () => {
+  beforeEach(() => {
+    capturedTabbedProps.current = null
+  })
+
+  it('passes controlled tab props derived from search params', () => {
+    renderShell('viewport', true, { initialEntry: '/?tab=extra' })
+
+    expect(capturedTabbedProps.current?.activeTabId).toBe('extra')
+    expect(capturedTabbedProps.current?.defaultActiveTabId).toBe('extra')
+    expect(capturedTabbedProps.current?.onActiveTabChange).toEqual(expect.any(Function))
+  })
+
+  it('falls back to the first tab when the search param is missing or invalid', () => {
+    renderShell('viewport', true, { initialEntry: '/?tab=missing' })
+
+    expect(capturedTabbedProps.current?.activeTabId).toBe('main')
+  })
+
+  it('does not recompute defaultActiveTabId when the URL changes on the same entity', async () => {
+    const user = userEvent.setup()
+    const searchSnapshots: string[] = []
+
+    function ShellHarness() {
+      const [searchParams, setSearchParams] = useSearchParams()
+      searchSnapshots.push(searchParams.toString())
+
+      return (
+        <>
+          <button type="button" onClick={() => setSearchParams({ tab: 'extra' })}>
+            Open extra tab
+          </button>
+          <ContentSchemaFormShell
+            schema={schema}
+            formKey="content-test"
+            formError={null}
+            onSubmit={vi.fn()}
+            headerProps={headerProps}
+            scrollMode="viewport"
+            previewEnabled={false}
+            formMode="edit"
+            submitLabel="Save"
+            submitPending={false}
+            tabs={tabs}
+          />
+        </>
+      )
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/?tab=main']}>
+        <ShellHarness />
+      </MemoryRouter>,
+    )
+
+    const initialDefaultActiveTabId = capturedTabbedProps.current?.defaultActiveTabId
+    expect(capturedTabbedProps.current?.activeTabId).toBe('main')
+
+    await user.click(document.querySelector('button')!)
+
+    await waitFor(() => {
+      expect(capturedTabbedProps.current?.activeTabId).toBe('extra')
+    })
+    expect(capturedTabbedProps.current?.defaultActiveTabId).toBe(initialDefaultActiveTabId)
+    expect(searchSnapshots.at(-1)).toBe('tab=extra')
+  })
+
+  it('writes search params when TabbedForm reports a tab change', async () => {
+    let latestSearch = ''
+
+    function ShellHarness() {
+      const [searchParams] = useSearchParams()
+      latestSearch = searchParams.toString()
+      return (
+        <ContentSchemaFormShell
+          schema={schema}
+          formKey="content-test"
+          formError={null}
+          onSubmit={vi.fn()}
+          headerProps={headerProps}
+          scrollMode="viewport"
+          previewEnabled={false}
+          formMode="edit"
+          submitLabel="Save"
+          submitPending={false}
+          tabs={tabs}
+        />
+      )
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <ShellHarness />
+      </MemoryRouter>,
+    )
+
+    const onActiveTabChange = capturedTabbedProps.current?.onActiveTabChange as (
+      tabId: string,
+    ) => void
+    onActiveTabChange('extra')
+
+    await waitFor(() => {
+      expect(latestSearch).toBe('tab=extra')
+    })
+    expect(capturedTabbedProps.current?.activeTabId).toBe('extra')
   })
 })

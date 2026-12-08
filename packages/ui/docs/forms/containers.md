@@ -90,7 +90,10 @@ use that pattern instead of `FormFieldStack`.
 }
 ```
 
-`FieldGroup` (standalone) accepts `legend`, optional `hint`, `headingScale`, `size`, `chrome`, and `disclosure`.
+`FieldGroup` (standalone) accepts `legend`, optional `hint`, `headingScale`, optional `density`
+(`FormDensity` — rhythm and presentation size resolve together), `chrome`, and `disclosure`.
+Schema-driven groups read the nearest `FormSectionProvider`; standalone `size` / `rhythm` props
+are not allowed. See [forms hub — Form density](../forms.md#form-density).
 Groups may declare `visibility` — hidden groups unmount and clear nested values.
 
 **`GroupConfig.name` and RHF paths:** `name` on a group (required for optional-disclosure object
@@ -791,10 +794,18 @@ Custom UI inside `FormProvider`. `name` aligns with a form value; defaults from 
 }
 ```
 
-Slots inherit parent section `density`. Slot components should call
-`useFormSectionContext()` and resolve `resolveFormDensity(density)` when threading scale into
-hand-built controls. Inside a `kind: 'row'`, set `width` on the slot the same way as a leaf
-field so it participates in the flex split.
+Slots inherit parent section `density` via `FormSectionContext` (written by
+`SlotFormItemSection`). Slot components consume presentation through the section hooks — not
+`resolveFormDensity`:
+
+- **`useFormSectionRhythm()`** — stack gaps (`FormRhythmStack`, manual stacks that need rhythm)
+- **`useFieldPresentationSize()`** — label, hint, and header chrome scale
+- **`useFieldControlProps().controlSize`** (or the nearest `Field.Root`) — schema-owned control
+  geometry
+
+Do not call `resolveFormDensity` from slot `render()` bodies; production allowlist guards
+reject unauthorized map usage. Inside a `kind: 'row'`, set `width` on the slot the same way as a
+leaf field so it participates in the flex split.
 
 Slots do **not** inherit the default leaf field container — including headless side-effect
 slots (`render: () => null` or components that return `null`). Opt in with
