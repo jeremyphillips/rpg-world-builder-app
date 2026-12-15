@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import { cn } from '../../lib/utils'
 import { Field, type FieldSize } from './field.client'
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import { Textarea } from './textarea.client'
@@ -104,60 +105,63 @@ export function JsonField({
   const displayError = error ?? parseError
   const displayInvalid = invalid ?? Boolean(displayError)
 
-  return (
-    <Field.Root
-      id={id}
-      error={displayError}
-      invalid={displayInvalid}
-      describedBy={describedBy}
-      hint={hint}
-      hintPosition={hintPosition}
-      required={required}
-      width={width}
-      size={size}
-      controlSize={controlSize}
-      labelVisibility={labelVisibility}
-      anatomy
-    >
-      <FieldLayout
-        label={
-          example !== undefined ? (
-            <div className="flex items-center justify-between gap-2">
-              <FormFieldLabel label={label} info={info} required={required} />
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 px-2 text-xs"
-                disabled={disabled}
-                onClick={handleInsertExample}
-              >
-                Insert example
-              </Button>
-            </div>
-          ) : (
-            <FormFieldLabel label={label} info={info} required={required} />
-          )
-        }
-        control={
-          <Textarea
-            name={name}
-            size={controlSize ?? size}
-            disabled={disabled}
-            placeholder={placeholder}
-            spellCheck={false}
-            className={cn('font-mono')}
-            value={currentValue}
-            onChange={(event) => setValue(event.target.value)}
-            onBlur={() => {
-              validate(currentValue)
-              onBlur?.()
-            }}
-          />
-        }
-        chrome={chrome}
+  return wrapFieldAnatomyChrome({
+    chrome,
+    size,
+    children: (
+      <Field.Root
+        id={id}
+        error={displayError}
+        invalid={displayInvalid}
+        describedBy={describedBy}
+        hint={hint}
+        hintPosition={hintPosition}
+        required={required}
+        width={width}
         size={size}
         controlSize={controlSize}
-      />
-    </Field.Root>
-  )
+        labelVisibility={labelVisibility}
+        anatomy
+      >
+        <FieldLayout
+          label={
+            example !== undefined ? (
+              <div className="flex items-center justify-between gap-2">
+                <FormFieldLabel label={label} info={info} required={required} />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2 text-xs"
+                  disabled={disabled}
+                  onClick={handleInsertExample}
+                >
+                  Insert example
+                </Button>
+              </div>
+            ) : (
+              <FormFieldLabel label={label} info={info} required={required} />
+            )
+          }
+          control={
+            <Textarea
+              name={name}
+              size={controlSize ?? size}
+              disabled={disabled}
+              placeholder={placeholder}
+              spellCheck={false}
+              className={cn('font-mono')}
+              value={currentValue}
+              onChange={(event) => setValue(event.target.value)}
+              onBlur={() => {
+                validate(currentValue)
+                onBlur?.()
+              }}
+            />
+          }
+          size={size}
+          controlSize={controlSize}
+        />
+      </Field.Root>
+    ),
+  })
 }

@@ -90,8 +90,8 @@ export function RichTextField({
         label={label}
         presentationSize={size}
         controlSize={controlSize}
-        invalid={invalid}
         describedBy={describedBy}
+        invalid={invalid}
         linkable={linkable}
         codeBlocks={codeBlocks}
         tables={tables}

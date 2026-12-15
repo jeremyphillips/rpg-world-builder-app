@@ -19,6 +19,8 @@ export type GalleryAnchor =
   | { control: string }
   /** Heading/label region (`[data-field-label-region]`) of the field whose visible name is `labelRegion`. */
   | { labelRegion: string }
+  /** Name cluster (`.ui-field-label__cluster`) for the field whose visible name is `labelCluster`. */
+  | { labelCluster: string }
   /** Union of field roots, rows, and array items inside the fieldset whose visible name is `body`. */
   | { body: string }
   /** The fixture box. */
@@ -156,6 +158,19 @@ function resolveLabelRegion(root: Element, label: string): Element | null {
   return region
 }
 
+const LABEL_CLUSTER_SELECTOR = '.ui-field-label__cluster'
+
+function resolveLabelCluster(root: Element, label: string): Element | null {
+  const nameEl = findTextElement(root, label)
+  if (!nameEl) return null
+  const container = fieldContainer(nameEl)
+  const fromContainer = container?.querySelector(LABEL_CLUSTER_SELECTOR)
+  if (fromContainer && isVisibleBox(fromContainer)) return fromContainer
+  const fromName = nameEl.closest(LABEL_CLUSTER_SELECTOR)
+  if (fromName && isVisibleBox(fromName)) return fromName
+  return null
+}
+
 type Box = {
   left: number
   right: number
@@ -208,6 +223,7 @@ function resolveElement(root: Element, anchor: GalleryAnchor): Element | null {
   if ('text' in anchor) return findTextElement(root, anchor.text, anchor.occurrence)
   if ('control' in anchor) return resolveControl(root, anchor.control)
   if ('labelRegion' in anchor) return resolveLabelRegion(root, anchor.labelRegion)
+  if ('labelCluster' in anchor) return resolveLabelCluster(root, anchor.labelCluster)
   if ('selector' in anchor) return root.querySelector(anchor.selector)
   if ('fixture' in anchor) return root
   return null

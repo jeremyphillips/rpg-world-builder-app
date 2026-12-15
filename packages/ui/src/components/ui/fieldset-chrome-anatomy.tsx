@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentProps, ReactNode } from 'react'
 
 import type { FieldsetLegendNamingElement } from './fieldset-legend-naming.types'
@@ -5,7 +7,8 @@ import type { FieldsetLegendNamingElement } from './fieldset-legend-naming.types
 import { cn } from '../../lib/utils'
 import { FieldMessageRegion } from './field-anatomy-regions'
 import { FieldErrorText, FieldHintText, type FieldSize } from './field.client'
-import { FieldsetDerivedMetaRegion } from './fieldset-derived-meta-region.client'
+import { FieldDerivedMeta } from './field-derived-meta.client'
+import { useFieldDerivedMetaContext } from './field-derived-meta-context.client'
 import type { FieldChrome } from './field-chrome.variants'
 import { FieldChromeShell } from './field-chrome-shell'
 import type { FormFieldsetNaming } from '../../form/presentation/form-heading-row'
@@ -93,20 +96,49 @@ export function FieldsetChromeAnatomy({
   )
 }
 
-function FieldsetBelowControlHint({
+function FieldsetDerivedMetaInline({ id, size = 'md' }: { id: string; size?: FieldSize }) {
+  const { meta, reserveSpace } = useFieldDerivedMetaContext()
+  if (!meta?.rows.length && !reserveSpace) return null
+  return <FieldDerivedMeta id={`${id}-derived-meta`} />
+}
+
+function FieldsetFrameMessageRegion({
   hint,
   hintId,
   hintPosition = 'below-label',
   error,
+  errorId,
+  fieldsetId,
   size = 'md',
-}: Pick<FieldsetChromeFrameProps, 'hint' | 'hintId' | 'hintPosition' | 'error' | 'size'>) {
-  if (hintPosition !== 'below-control' || !hint || !hintId || error) return null
-
-  return (
-    <FieldMessageRegion size={size}>
+}: Pick<
+  FieldsetChromeFrameProps,
+  'hint' | 'hintId' | 'hintPosition' | 'error' | 'errorId' | 'size'
+> & { fieldsetId?: string }) {
+  const belowControlHint =
+    hintPosition === 'below-control' && hint && hintId && !error ? (
       <FieldHintText id={hintId} size={size}>
         {hint}
       </FieldHintText>
+    ) : null
+  const errorNode = error ? (
+    <FieldErrorText id={errorId} size={size}>
+      {error}
+    </FieldErrorText>
+  ) : null
+
+  const { meta, reserveSpace } = useFieldDerivedMetaContext()
+  const hasDerivedMeta = Boolean(meta?.rows.length) || Boolean(reserveSpace)
+  if (!hasDerivedMeta && !belowControlHint && !errorNode) {
+    return null
+  }
+
+  return (
+    <FieldMessageRegion size={size}>
+      {hasDerivedMeta ? (
+        <FieldsetDerivedMetaInline id={fieldsetId ?? 'fieldset'} size={size} />
+      ) : null}
+      {belowControlHint}
+      {errorNode}
     </FieldMessageRegion>
   )
 }
@@ -130,30 +162,30 @@ export function FieldsetChromeFrame({
     legendSrOnly && !(hint && (hintPosition ?? 'below-label') !== 'below-control')
   const fieldsetStack = legendOutOfFlow ? 'flex flex-col' : anatomyStack
 
+  const fieldsetId = restFieldsetProps.id ?? 'fieldset'
+
   return (
     <FieldChromeShell chrome={chrome} size={size} className={anatomyStack}>
-      <div className="flex min-w-0 flex-col">
-        <fieldset
-          {...restFieldsetProps}
-          className={cn(
-            fieldSetResetClasses,
-            fieldSetChromeContainClasses,
-            fieldsetStack,
-            fieldsetClassName,
-          )}
-        >
-          {children}
-        </fieldset>
-        <FieldsetDerivedMetaRegion id={restFieldsetProps.id ?? 'fieldset'} size={size} />
-        <FieldsetBelowControlHint
+      <fieldset
+        {...restFieldsetProps}
+        className={cn(
+          fieldSetResetClasses,
+          fieldSetChromeContainClasses,
+          fieldsetStack,
+          fieldsetClassName,
+        )}
+      >
+        {children}
+        <FieldsetFrameMessageRegion
           hint={hint}
           hintId={hintId}
           hintPosition={hintPosition}
           error={error}
+          errorId={errorId}
+          fieldsetId={fieldsetId}
           size={size}
         />
-      </div>
-      <FieldsetChromeError error={error} errorId={errorId} size={size} />
+      </fieldset>
     </FieldChromeShell>
   )
 }

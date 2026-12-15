@@ -145,19 +145,14 @@ function FormFieldSettingsRoot({
       {hintBelowControl ? <Field.Hint /> : null}
     </>
   )
-  const chromedRow = hasActiveFieldChrome(chrome) ? (
-    <FieldChromeShell chrome={chrome} size={size}>
-      {settingsRow}
-      <Field.Error />
-    </FieldChromeShell>
-  ) : (
+  const settingsBody = (
     <>
       {settingsRow}
       <Field.Error />
     </>
   )
 
-  return (
+  const settingsRoot = (
     <Field.Root
       id={id}
       error={error}
@@ -172,8 +167,16 @@ function FormFieldSettingsRoot({
       width={width}
       labelVisibility={labelVisibility}
     >
-      {chromedRow}
+      {settingsBody}
     </Field.Root>
+  )
+
+  return hasActiveFieldChrome(chrome) ? (
+    <FieldChromeShell chrome={chrome} size={size}>
+      {settingsRoot}
+    </FieldChromeShell>
+  ) : (
+    settingsRoot
   )
 }
 
@@ -338,7 +341,6 @@ export function FormField({
         </FormFieldSettingsRoot>
       ) : labelPosition === 'inline' && !presence.active ? (
         (() => {
-          const layoutChrome = hasActiveFieldChrome(chrome) ? undefined : chrome
           const inlineRoot = (
             <Field.Root
               id={id}
@@ -358,7 +360,6 @@ export function FormField({
                 label={regions.label}
                 control={composed.node}
                 wrapControl={composed.wrap}
-                chrome={layoutChrome}
                 size={size}
                 controlSize={controlSize}
                 controlBand={controlBand}
@@ -377,29 +378,8 @@ export function FormField({
           )
         })()
       ) : labelPosition === 'inline' ? (
-        <Field.Root
-          id={id}
-          error={error}
-          invalid={invalid}
-          describedBy={describedBy}
-          hint={showMessageRegion ? hint : undefined}
-          hintPosition={hintPosition}
-          required={required}
-          width={rootWidth}
-          size={size}
-          controlSize={controlSize}
-          labelVisibility={labelVisibility}
-        >
-          {hasActiveFieldChrome(chrome) ? (
-            <FieldChromeShell chrome={chrome} size={size}>
-              <FormFieldInlineBody
-                label={regions.label}
-                info={info}
-                control={shellControl(composed.node, composed.wrap)}
-              />
-              <Field.Error />
-            </FieldChromeShell>
-          ) : (
+        (() => {
+          const inlineBody = (
             <>
               <FormFieldInlineBody
                 label={regions.label}
@@ -408,11 +388,34 @@ export function FormField({
               />
               <Field.Error />
             </>
-          )}
-        </Field.Root>
+          )
+          const inlineRoot = (
+            <Field.Root
+              id={id}
+              error={error}
+              invalid={invalid}
+              describedBy={describedBy}
+              hint={showMessageRegion ? hint : undefined}
+              hintPosition={hintPosition}
+              required={required}
+              width={rootWidth}
+              size={size}
+              controlSize={controlSize}
+              labelVisibility={labelVisibility}
+            >
+              {inlineBody}
+            </Field.Root>
+          )
+          return hasActiveFieldChrome(chrome) ? (
+            <FieldChromeShell chrome={chrome} size={size}>
+              {inlineRoot}
+            </FieldChromeShell>
+          ) : (
+            inlineRoot
+          )
+        })()
       ) : (
         (() => {
-          const layoutChrome = hasActiveFieldChrome(chrome) ? undefined : chrome
           const columnRoot = (
             <Field.Root
               id={id}
@@ -434,7 +437,6 @@ export function FormField({
                 label={regions.label}
                 control={composed.node}
                 wrapControl={composed.wrap}
-                chrome={layoutChrome}
                 size={size}
                 controlSize={controlSize}
                 controlBand={controlBand}

@@ -14,20 +14,43 @@ export function useFieldRowAnatomyCollapse(collapseMinWidth: number) {
       return
     }
 
-    const update = (width: number) => {
-      setCollapsed(width < collapseMinWidth)
+    const readConstraintWidth = (target: HTMLElement) => {
+      let ancestor: HTMLElement | null = target.parentElement
+      let constraint = Infinity
+      while (ancestor) {
+        if (getComputedStyle(ancestor).display !== 'contents') {
+          const width = ancestor.clientWidth
+          if (width > 0) {
+            constraint = Math.min(constraint, width)
+          }
+        }
+        ancestor = ancestor.parentElement
+      }
+      if (constraint !== Infinity) {
+        return constraint
+      }
+      return target.getBoundingClientRect().width
     }
 
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[0]
-      update(entry?.contentRect.width ?? element.getBoundingClientRect().width)
+    const update = () => {
+      setCollapsed(readConstraintWidth(element) < collapseMinWidth)
+    }
+
+    const observer = new ResizeObserver(() => {
+      update()
     })
     observer.observe(element)
+    const parent = element.parentElement
+    if (parent) {
+      observer.observe(parent)
+    }
+    update()
     return () => observer.disconnect()
   }, [collapseMinWidth])
 
   return {
     ref,
+    collapsed,
     'data-field-row-collapsed': collapsed ? '' : undefined,
   }
 }

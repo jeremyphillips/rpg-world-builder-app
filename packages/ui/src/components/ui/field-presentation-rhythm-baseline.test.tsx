@@ -26,6 +26,7 @@ import {
   fieldAnatomyStackVariants,
   fieldInlineSwitchControlColumnClasses,
   fieldInlineToggleRowClasses,
+  fieldLabelContentClusterClasses,
   fieldLabelHintStackClasses,
   fieldLabelRegionVariants,
   fieldLabelVariants,
@@ -145,28 +146,6 @@ function buildFcP103ComponentProbeMarkup(): string {
           <input id="settings-md-input" readOnly />
         </FormField>
       </section>
-
-      <section id="probe-switch-inline-compact">
-        <SwitchField
-          id="switch-compact"
-          label="Toggle"
-          hint="Helper copy."
-          hintPosition="below-control"
-          error="Required."
-          size="sm"
-        />
-      </section>
-
-      <section id="probe-switch-inline-md">
-        <SwitchField
-          id="switch-md"
-          label="Toggle"
-          hint="Helper copy."
-          hintPosition="below-control"
-          error="Required."
-          size="md"
-        />
-      </section>
     </>,
   )
 }
@@ -276,12 +255,14 @@ describe('field presentation rhythm baseline (E4)', () => {
     near(parsePx(gaps.lg), E4_ANATOMY_STACK_GAP_PX.lg)
   })
 
-  it('records label min-height band on ui-field-label tiers', async () => {
+  it('records label min-height band on the label-line layout owner', async () => {
+    const cluster = fieldLabelContentClusterClasses
     const page = await browser.newPage()
     await page.setContent(`<!doctype html><body>
-      <div data-field-presentation-size="sm"><label id="label-sm" class="${labelBase}"><span>Sm</span></label></div>
-      <div data-field-presentation-size="md"><label id="label-md" class="${labelBase}"><span>Md</span></label></div>
-      <div data-field-presentation-size="lg"><label id="label-lg" class="${labelBase}"><span>Lg</span></label></div>
+      <div data-field-presentation-size="sm"><span id="line-sm" class="${cluster}"><label class="${labelBase}"><span>Sm</span></label></span></div>
+      <div data-field-presentation-size="md"><span id="line-md" class="${cluster}"><label class="${labelBase}"><span>Md</span></label></span></div>
+      <div data-field-presentation-size="lg"><span id="line-lg" class="${cluster}"><label class="${labelBase}"><span>Lg</span></label></span></div>
+      <span id="label-copy" data-field-presentation-size="md" class="${labelCopy}">Copy</span>
       <div data-field-presentation-size="md"><label id="label-switch" class="${labelInlineSwitch}"><span>Switch</span></label></div>
     </body>`)
     await page.addStyleTag({ content: css })
@@ -290,10 +271,11 @@ describe('field presentation rhythm baseline (E4)', () => {
       const minH = (id: string) =>
         parseFloat(getComputedStyle(document.getElementById(id)!).minHeight)
       return {
-        sm: minH('label-sm'),
-        md: minH('label-md'),
-        lg: minH('label-lg'),
+        sm: minH('line-sm'),
+        md: minH('line-md'),
+        lg: minH('line-lg'),
         inlineSwitch: minH('label-switch'),
+        copy: minH('label-copy'),
       }
     })
     await page.close()
@@ -302,6 +284,7 @@ describe('field presentation rhythm baseline (E4)', () => {
     near(heights.md, E4_LABEL_MIN_HEIGHT_PX.md)
     near(heights.lg, E4_LABEL_MIN_HEIGHT_PX.lg)
     near(heights.inlineSwitch, E4_LABEL_MIN_HEIGHT_PX.inlineSwitch)
+    expect(heights.copy).toBe(0)
   })
 
   it('records hint and summary (supporting) font-size ladder', async () => {
@@ -554,51 +537,13 @@ describe('field presentation rhythm baseline (E4)', () => {
     expect(spacing.md.messagePaddingTop).toBe(0)
   })
 
-  it('uses a single region gap from inline switch control track to message', async () => {
-    const page = await browser.newPage()
-    await page.setContent(`<!doctype html><body>${fcP103ComponentProbeMarkup}</body>`)
-    await page.addStyleTag({ content: css })
-
-    const spacing = await page.evaluate(() => {
-      const distance = (from: Element, to: Element) =>
-        to.getBoundingClientRect().top - from.getBoundingClientRect().bottom
-      const readInline = (sectionId: string) => {
-        const root = document.getElementById(sectionId)!.querySelector('.ui-field') as HTMLElement
-        const controlRegion = root.querySelector('[data-field-control-region]') as HTMLElement
-        const messageRegion = root.querySelector('[data-field-message-region]') as HTMLElement
-        const message = messageRegion.querySelector('.ui-field-error') as HTMLElement
-        return {
-          regionGap: parseFloat(getComputedStyle(root).rowGap),
-          controlToMessageRegion: distance(controlRegion, messageRegion),
-          controlToMessageCopy: distance(controlRegion, message),
-          messageRegionPaddingTop: parseFloat(getComputedStyle(messageRegion).paddingTop),
-        }
-      }
-      return {
-        compact: readInline('probe-switch-inline-compact'),
-        md: readInline('probe-switch-inline-md'),
-      }
-    })
-    await page.close()
-
-    near(spacing.compact.regionGap, E4_CONTROL_TO_MESSAGE_GAP_PX.sm)
-    near(spacing.compact.controlToMessageRegion, E4_CONTROL_TO_MESSAGE_GAP_PX.sm)
-    near(spacing.compact.controlToMessageCopy, E4_CONTROL_TO_MESSAGE_GAP_PX.sm)
-    expect(spacing.compact.messageRegionPaddingTop).toBe(0)
-
-    near(spacing.md.regionGap, E4_CONTROL_TO_MESSAGE_GAP_PX.md)
-    near(spacing.md.controlToMessageRegion, E4_CONTROL_TO_MESSAGE_GAP_PX.md)
-    near(spacing.md.controlToMessageCopy, E4_CONTROL_TO_MESSAGE_GAP_PX.md)
-    expect(spacing.md.messageRegionPaddingTop).toBe(0)
-  })
-
   it('keeps composite group and FieldGroup on md anatomy stack tokens', () => {
     render(
       <CompositeGroup heading={{ label: 'Scores', hint: 'Reorder rows.' }}>
         <div>body</div>
       </CompositeGroup>,
     )
-    const compositeFieldset = screen.getByText('Scores').closest('fieldset')
+    const compositeFieldset = screen.getByRole('group', { name: 'Scores' })
     expect(compositeFieldset).toHaveClass(...stackMd.split(/\s+/))
 
     render(

@@ -53,8 +53,11 @@ export function AnatomyFieldRow({
     fieldDivider: useFieldDivider,
     rhythm,
   })
-  const { ref: fieldRowCollapseRef, 'data-field-row-collapsed': fieldRowCollapsed } =
-    useFieldRowAnatomyCollapse(presentation.collapseMinWidth)
+  const {
+    ref: fieldRowCollapseRef,
+    collapsed: fieldRowCollapsed,
+    'data-field-row-collapsed': fieldRowCollapsedAttr,
+  } = useFieldRowAnatomyCollapse(presentation.collapseMinWidth)
   const collapsedGridColumns = 'minmax(0, 1fr)'
 
   return (
@@ -72,7 +75,7 @@ export function AnatomyFieldRow({
               : presentation.style['--row-cols'],
           } as React.CSSProperties
         }
-        data-field-row-collapsed={fieldRowCollapsed}
+        data-field-row-collapsed={fieldRowCollapsedAttr}
       >
         {fields.map((field, index) => {
           const fieldKey = isRowSlotItem(field)

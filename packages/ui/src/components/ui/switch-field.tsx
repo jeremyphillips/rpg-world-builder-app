@@ -105,7 +105,7 @@ export function SwitchField({
   }
 
   if (labelPosition === 'above') {
-    return (
+    const columnRoot = (
       <Field.Root
         id={id}
         error={error}
@@ -122,11 +122,17 @@ export function SwitchField({
         <FieldLayout
           label={labelNode}
           control={<Switch {...switchProps} />}
-          chrome={chrome}
           size={size}
           controlSize={controlSize}
         />
       </Field.Root>
+    )
+    return hasActiveFieldChrome(chrome) ? (
+      <FieldChromeShell chrome={chrome} size={size}>
+        {columnRoot}
+      </FieldChromeShell>
+    ) : (
+      columnRoot
     )
   }
 
@@ -165,7 +171,7 @@ export function SwitchField({
     </>
   )
 
-  return (
+  const columnRoot = (
     <Field.Root
       id={id}
       error={error}
@@ -179,13 +185,15 @@ export function SwitchField({
       controlSize={controlSize}
       anatomy
     >
-      {hasActiveFieldChrome(chrome) ? (
-        <FieldChromeShell chrome={chrome} size={size} className={cn('flex flex-col')}>
-          {regions}
-        </FieldChromeShell>
-      ) : (
-        regions
-      )}
+      {regions}
     </Field.Root>
+  )
+
+  return hasActiveFieldChrome(chrome) ? (
+    <FieldChromeShell chrome={chrome} size={size}>
+      {columnRoot}
+    </FieldChromeShell>
+  ) : (
+    columnRoot
   )
 }

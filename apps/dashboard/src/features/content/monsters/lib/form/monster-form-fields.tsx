@@ -19,7 +19,7 @@ import {
 } from '../../../lib/forms/fields/creature-sizes-form-fields'
 import { movementWithHoverGroup } from '../../../lib/forms/fields/content-movement-form-fields'
 import { MonsterChallengeRatingZeroXpField } from '../../components/form/slots/statistics/challenge-rating-zero-xp.slot'
-import { monsterChallengeRatingMetadataDisplay } from '../statistics/monster-challenge-rating-display.lib'
+import { monsterChallengeRatingDerivedMeta } from '../statistics/monster-challenge-rating-display.lib'
 import { creatureDetailsFields } from '../creature-details/monster-creature-details-form-fields'
 import { ActionsSlot } from '../../components/form/slots/tabs/actions.slot'
 import { AbilityScoresSlot } from '../../components/form/slots/tabs/ability-scores.slot'
@@ -143,8 +143,8 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
           label: MONSTER_CHALLENGE_HEADING,
           options: challengeRatingOptions,
           required: true,
+          derivedMeta: monsterChallengeRatingDerivedMeta(),
         },
-        monsterChallengeRatingMetadataDisplay(),
         {
           kind: 'slot',
           composition: 'control',

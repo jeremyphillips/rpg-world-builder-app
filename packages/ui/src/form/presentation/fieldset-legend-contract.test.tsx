@@ -16,6 +16,14 @@ import { ArraySectionHeader } from '../renderers/array/array-section-header.clie
 
 const sampleField = <TextField id="matrix-demo" label="Entry" />
 
+const legendActionSlotSelector = '.ui-form-heading-row__actions'
+
+function legendElement(fieldset: HTMLElement): HTMLLegendElement {
+  const legend = fieldset.querySelector('legend')
+  expect(legend).toBeTruthy()
+  return legend as HTMLLegendElement
+}
+
 function expectDescribedByHint(fieldset: HTMLElement, hint: HTMLElement): void {
   const describedBy = fieldset.getAttribute('aria-describedby')
   expect(describedBy).toBeTruthy()
@@ -95,8 +103,7 @@ describe('fieldset legend contract verification matrix', () => {
       )
 
       const fieldset = screen.getByRole('group', { name: expectedName })
-      const legend = screen.getByText('Basics').closest('legend')
-      expect(legend).toBeTruthy()
+      const legend = legendElement(fieldset)
 
       if (expectedDescription) {
         const hintNode = screen.getByText(expectedDescription)
@@ -114,7 +121,7 @@ describe('fieldset legend contract verification matrix', () => {
       if (actionLabel) {
         const action = screen.getByRole('button', { name: actionLabel })
         expect(legend).not.toContainElement(action)
-        expect(action.closest('[data-field-legend-action]')).toBeTruthy()
+        expect(action.closest(legendActionSlotSelector)).toBeTruthy()
         expect(fieldset).toContainElement(action)
         action.focus()
         expect(action).toHaveFocus()
@@ -291,7 +298,7 @@ describe('fieldset legend contract verification matrix', () => {
           const addButton = screen.getByRole('button', { name: 'Add grant' })
           expect(fieldset.querySelector('legend')).not.toContainElement(addButton)
           expect(fieldset).not.toHaveAccessibleName(/Add grant/)
-          expect(addButton.closest('[data-field-legend-action]')).toBeTruthy()
+          expect(addButton.closest(legendActionSlotSelector)).toBeTruthy()
         }
 
         if (issueCount > 0) {
@@ -338,7 +345,7 @@ describe('fieldset legend contract verification matrix', () => {
       )
 
       const fieldset = container.querySelector('fieldset')!
-      const legend = screen.getByText(heading.label).closest('legend')
+      const legend = legendElement(fieldset)
       expect(fieldset).toHaveAccessibleName(heading.label)
 
       if (expectedDescription) {
@@ -354,7 +361,7 @@ describe('fieldset legend contract verification matrix', () => {
         const action = screen.getByRole('button', { name: actionName })
         expect(legend).not.toContainElement(action)
         expect(fieldset).not.toHaveAccessibleName(new RegExp(actionName, 'i'))
-        expect(action.closest('[data-field-legend-action]')).toBeTruthy()
+        expect(action.closest(legendActionSlotSelector)).toBeTruthy()
       }
     })
   })

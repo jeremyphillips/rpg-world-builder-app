@@ -7,6 +7,7 @@ import type { FieldWidth } from './field-control.variants'
 import type { FieldHintPosition } from './field.variants'
 import type { FieldDigits } from './field-digit-metrics'
 import { Field } from './field.client'
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.variants'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
@@ -87,74 +88,79 @@ export function LevelRangeField({
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
   const controlScale = controlSize ?? size
 
-  return (
-    <Field.Root
-      id={id}
-      error={error}
-      hint={hint}
-      hintPosition={hintPosition}
-      required={required}
-      width={rootWidth}
-      size={size}
-      controlSize={controlScale}
-      labelVisibility={labelVisibility}
-      anatomy
-    >
-      <FieldLayout
-        wrapControl={false}
-        chrome={chrome}
+  return wrapFieldAnatomyChrome({
+    chrome,
+    size,
+    children: (
+      <Field.Root
+        id={id}
+        error={error}
+        hint={hint}
+        hintPosition={hintPosition}
+        required={required}
+        width={rootWidth}
         size={size}
-        label={<FormFieldLabel id={`${id}-label`} label={label} info={info} required={required} />}
-        control={
-          <InlineSentenceRow>
-            <label htmlFor={minId} className="sr-only">
-              {label} minimum
-            </label>
-            <Select
-              value={minString}
-              onValueChange={(next) => onMinChange?.(Number(next))}
-              disabled={disabled}
-            >
-              <Field.Control>
-                <SelectTrigger
-                  id={minId}
-                  digits={digits}
-                  aria-invalid={error ? true : undefined}
-                  onBlur={onMinBlur}
-                >
-                  <SelectValue placeholder="Min" />
-                </SelectTrigger>
-              </Field.Control>
-              <SelectContent>{minOptionNodes}</SelectContent>
-            </Select>
+        controlSize={controlScale}
+        labelVisibility={labelVisibility}
+        anatomy
+      >
+        <FieldLayout
+          wrapControl={false}
+          size={size}
+          label={
+            <FormFieldLabel id={`${id}-label`} label={label} info={info} required={required} />
+          }
+          control={
+            <InlineSentenceRow>
+              <label htmlFor={minId} className="sr-only">
+                {label} minimum
+              </label>
+              <Select
+                value={minString}
+                onValueChange={(next) => onMinChange?.(Number(next))}
+                disabled={disabled}
+              >
+                <Field.Control>
+                  <SelectTrigger
+                    id={minId}
+                    digits={digits}
+                    aria-invalid={error ? true : undefined}
+                    onBlur={onMinBlur}
+                  >
+                    <SelectValue placeholder="Min" />
+                  </SelectTrigger>
+                </Field.Control>
+                <SelectContent>{minOptionNodes}</SelectContent>
+              </Select>
 
-            <InlineSentenceConnector size={size}>{connector}</InlineSentenceConnector>
+              <InlineSentenceConnector size={size}>{connector}</InlineSentenceConnector>
 
-            <label htmlFor={maxId} className="sr-only">
-              {label} maximum
-            </label>
-            <Select
-              value={maxString}
-              onValueChange={(next) => onMaxChange?.(Number(next))}
-              disabled={disabled}
-            >
-              <Field.Control>
-                <SelectTrigger
-                  id={maxId}
-                  digits={digits}
-                  aria-invalid={error ? true : undefined}
-                  onBlur={onMaxBlur}
-                >
-                  <SelectValue placeholder="Max" />
-                </SelectTrigger>
-              </Field.Control>
-              <SelectContent>{maxOptionNodes}</SelectContent>
-            </Select>
-          </InlineSentenceRow>
-        }
-      />
-    </Field.Root>
-  )
+              <label htmlFor={maxId} className="sr-only">
+                {label} maximum
+              </label>
+              <Select
+                value={maxString}
+                onValueChange={(next) => onMaxChange?.(Number(next))}
+                disabled={disabled}
+              >
+                <Field.Control>
+                  <SelectTrigger
+                    id={maxId}
+                    digits={digits}
+                    aria-invalid={error ? true : undefined}
+                    onBlur={onMaxBlur}
+                  >
+                    <SelectValue placeholder="Max" />
+                  </SelectTrigger>
+                </Field.Control>
+                <SelectContent>{maxOptionNodes}</SelectContent>
+              </Select>
+            </InlineSentenceRow>
+          }
+        />
+      </Field.Root>
+    ),
+  })
 }
 
 export { flattenSelectFieldOptions }

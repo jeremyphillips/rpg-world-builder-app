@@ -42,6 +42,38 @@ describe('auto row intrinsic layout structure', () => {
     expect(container.querySelector('[data-field-width="auto"]')).toBeTruthy()
   })
 
+  it('omits empty intrinsic spill wrappers in the message region on auto rows', () => {
+    const presentation = resolveFieldRowAnatomyPresentation(['auto', 'auto'])
+    const { container } = render(
+      <FieldRowAnatomyProvider>
+        <div
+          data-field-row-anatomy=""
+          className={presentation.className}
+          style={presentation.style}
+        >
+          <Field.Root
+            id="long-range"
+            width="auto"
+            hint="Below control only."
+            hintPosition="below-control"
+            anatomy
+            rowParticipation
+          >
+            <FieldLayout
+              label={<Field.Label>Long range</Field.Label>}
+              control={<input aria-label="Long range" />}
+            />
+          </Field.Root>
+        </div>
+      </FieldRowAnatomyProvider>,
+    )
+
+    const messageRegion = container.querySelector('[data-field-message-region]')
+    const spills = messageRegion?.querySelectorAll('[data-field-intrinsic-spill]')
+    expect(spills?.length).toBe(1)
+    expect(spills?.[0]?.querySelector('[id$="-hint"]')).toBeTruthy()
+  })
+
   it('wraps label in sizing when hint is below-control on an auto row', () => {
     const presentation = resolveFieldRowAnatomyPresentation(['auto'])
     const { container } = render(

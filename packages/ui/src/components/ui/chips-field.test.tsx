@@ -570,11 +570,13 @@ describe('ChipsField', () => {
 
     const group = screen.getByRole('group', { name: 'Primary abilities' })
     const shell = group.closest('.rounded-md')
+    const fieldRoot = group.closest('.ui-field')
 
     expect(document.querySelector('legend')).toBeNull()
     expect(shell).toHaveClass('border', 'bg-field-container', 'p-4')
     expect(shell).toHaveTextContent('Primary abilities')
     expect(shell).toHaveTextContent('Select up to 2 abilities')
+    expect(fieldRoot?.parentElement).toBe(shell)
   })
 
   it('keeps validation errors in the message region inside panel chrome', () => {

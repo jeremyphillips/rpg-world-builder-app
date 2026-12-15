@@ -3,6 +3,7 @@ import { cloneElement, isValidElement, type ReactNode } from 'react'
 import type { FieldsetLegendNamingElement } from './fieldset-legend-naming.types'
 
 import { FieldGroupLegendHint } from './field-group-legend-hint.client'
+import { FieldLabelContent, FieldLabelLine } from './field-label-content'
 import { cn } from '../../lib/utils'
 import { fieldPresentationSizeProps } from './field-presentation.lib'
 import {
@@ -20,6 +21,41 @@ import {
 } from '../../form/presentation/form-heading-row'
 import { FormHeadingRow } from '../../form/presentation/form-heading-row/form-heading-row.client'
 import { formHeadingRowNameAccessoryRowClasses } from '../../form/presentation/form-heading-row/form-heading-row.variants'
+
+function resolveLegendNamingFromElement(legendProps: {
+  label?: unknown
+  required?: unknown
+  children?: ReactNode
+}): { label: string; showRequiredMarker: boolean } {
+  if (typeof legendProps.label === 'string') {
+    return {
+      label: legendProps.label,
+      showRequiredMarker: typeof legendProps.required === 'boolean' ? legendProps.required : false,
+    }
+  }
+
+  const { children } = legendProps
+  if (typeof children === 'string' || typeof children === 'number') {
+    return { label: String(children), showRequiredMarker: false }
+  }
+
+  if (
+    isValidElement<{ label?: string; showRequiredMarker?: boolean }>(children) &&
+    typeof children.props.label === 'string'
+  ) {
+    return {
+      label: children.props.label,
+      showRequiredMarker: children.props.showRequiredMarker ?? false,
+    }
+  }
+
+  return { label: '', showRequiredMarker: false }
+}
+
+function renderAccessibleLegendCopy(label: string, showRequiredMarker: boolean): ReactNode {
+  if (!label) return null
+  return <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
+}
 
 export function composeFieldsetLegendNamingCluster(
   legend: FieldsetLegendNamingElement,
@@ -39,24 +75,12 @@ export function composeFieldsetLegendNamingCluster(
     )
   }
 
-  const { className: legendClassName, children: legendChildren, ...legendRest } = legend.props
-  const labelFromLegendProps =
-    'label' in legend.props && typeof legend.props.label === 'string' ? legend.props.label : null
-  const requiredFromLegendProps =
-    'required' in legend.props && typeof legend.props.required === 'boolean'
-      ? legend.props.required
-      : false
-  const labelContent = labelFromLegendProps ?? legendChildren
-  const accessibleLegend = labelFromLegendProps ? (
-    <>
-      {labelFromLegendProps}
-      {requiredFromLegendProps ? '*' : null}
-    </>
-  ) : (
-    <div {...fieldPresentationSizeProps(options.size)} className={fieldLabelVariants()}>
-      {labelContent}
-    </div>
+  const { className: legendClassName, ...legendRest } = legend.props
+  const { label: resolvedLabelText, showRequiredMarker } = resolveLegendNamingFromElement(
+    legend.props,
   )
+
+  const accessibleLegend = renderAccessibleLegendCopy(resolvedLabelText, showRequiredMarker)
 
   if (options.naming === 'srOnly') {
     return (
@@ -72,7 +96,9 @@ export function composeFieldsetLegendNamingCluster(
               headingScale="field"
               nameCluster={
                 <span className={cn(formHeadingRowNameAccessoryRowClasses)}>
-                  <span className="sr-only">{labelFromLegendProps ?? legendChildren}</span>
+                  <span className="sr-only">
+                    {renderAccessibleLegendCopy(resolvedLabelText, showRequiredMarker)}
+                  </span>
                   {options.labelChrome}
                 </span>
               }
@@ -84,10 +110,16 @@ export function composeFieldsetLegendNamingCluster(
     )
   }
 
-  const visibleNameLine = (
-    <div {...fieldPresentationSizeProps(options.size)} className={fieldLabelVariants()} aria-hidden>
-      {accessibleLegend}
-    </div>
+  const visibleNameCluster = (
+    <FieldLabelLine label={resolvedLabelText}>
+      <span
+        {...fieldPresentationSizeProps(options.size)}
+        className={fieldLabelVariants({ copy: true })}
+        aria-hidden
+      >
+        <FieldLabelContent label={resolvedLabelText} showRequiredMarker={showRequiredMarker} />
+      </span>
+    </FieldLabelLine>
   )
 
   return (
@@ -101,11 +133,11 @@ export function composeFieldsetLegendNamingCluster(
           nameCluster={
             options.labelChrome ? (
               <div className={formHeadingRowNameAccessoryRowClasses}>
-                {visibleNameLine}
+                {visibleNameCluster}
                 {options.labelChrome}
               </div>
             ) : (
-              visibleNameLine
+              visibleNameCluster
             )
           }
           hint={options.belowLabelHint}

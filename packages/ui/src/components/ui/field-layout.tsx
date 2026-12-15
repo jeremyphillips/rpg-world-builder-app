@@ -4,9 +4,6 @@ import type { ReactElement, ReactNode } from 'react'
 
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
 import { Field, type FieldSize, useFieldRootContext } from './field.client'
-import type { FieldChrome } from './field-chrome.variants'
-import { FieldChromeShell } from './field-chrome-shell'
-import { hasActiveFieldChrome } from './field-chrome.variants'
 import type { FieldControlBand } from './field-control-band.variants'
 import { FieldControlRegion, FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
 import {
@@ -41,7 +38,6 @@ export interface FieldLayoutProps {
    * `Field.Control`, or a grouped shell that wires aria manually). Default true.
    */
   wrapControl?: boolean
-  chrome?: FieldChrome
   size?: FieldSize
   controlSize?: FieldSize
   /** Default `single-line`. Use `content-sized` for multiline / compound shells. */
@@ -80,7 +76,6 @@ export function FieldLayout({
   recommendation,
   control,
   wrapControl = true,
-  chrome,
   size = 'md',
   controlSize,
   controlBand = 'single-line',
@@ -225,14 +220,6 @@ export function FieldLayout({
       ) : null}
     </>
   )
-
-  if (hasActiveFieldChrome(chrome)) {
-    return (
-      <FieldChromeShell chrome={chrome} size={size} className={cn('flex flex-col')}>
-        {regions}
-      </FieldChromeShell>
-    )
-  }
 
   return regions
 }

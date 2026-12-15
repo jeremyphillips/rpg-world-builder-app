@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 
 import { Field } from './field.client'
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import { FieldRadiogroupLabel } from './field-label-content'
 import type { FieldSize } from './field.client'
@@ -54,37 +55,40 @@ export function RadioFieldShell({
 }: RadioFieldShellProps) {
   const labelId = `${id}-label`
 
-  return (
-    <Field.Root
-      id={id}
-      error={error}
-      invalid={invalid}
-      describedBy={describedBy}
-      hint={hint}
-      hintPosition={hintPosition}
-      required={required}
-      size={size}
-      controlSize={controlSize}
-      width={resolveFieldAnatomyWidth(width, chrome)}
-      labelVisibility={labelVisibility}
-      anatomy
-    >
-      <FieldLayout
-        label={
-          <FieldRadiogroupLabel
-            id={labelId}
-            label={label}
-            required={required}
-            info={info}
-            size={size}
-          />
-        }
-        control={children(labelId)}
-        chrome={chrome}
+  return wrapFieldAnatomyChrome({
+    chrome,
+    size,
+    children: (
+      <Field.Root
+        id={id}
+        error={error}
+        invalid={invalid}
+        describedBy={describedBy}
+        hint={hint}
+        hintPosition={hintPosition}
+        required={required}
         size={size}
         controlSize={controlSize}
-        controlBand={controlBand}
-      />
-    </Field.Root>
-  )
+        width={resolveFieldAnatomyWidth(width, chrome)}
+        labelVisibility={labelVisibility}
+        anatomy
+      >
+        <FieldLayout
+          label={
+            <FieldRadiogroupLabel
+              id={labelId}
+              label={label}
+              required={required}
+              info={info}
+              size={size}
+            />
+          }
+          control={children(labelId)}
+          size={size}
+          controlSize={controlSize}
+          controlBand={controlBand}
+        />
+      </Field.Root>
+    ),
+  })
 }

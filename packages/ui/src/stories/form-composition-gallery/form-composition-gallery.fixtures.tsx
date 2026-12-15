@@ -44,6 +44,7 @@ export type GalleryFixtureSpec = {
 const text = (value: string): GalleryAnchor => ({ text: value })
 const control = (label: string): GalleryAnchor => ({ control: label })
 const labelRegion = (label: string): GalleryAnchor => ({ labelRegion: label })
+const labelCluster = (label: string): GalleryAnchor => ({ labelCluster: label })
 const body = (label: string): GalleryAnchor => ({ body: label })
 /** The disclosed group, nested in its production parent group. */
 const groupFieldset: GalleryAnchor = { selector: 'fieldset fieldset' }
@@ -533,13 +534,18 @@ const MONSTER_IDENTITY_DEFAULTS = { sizes: ['medium'], creatureType: '' }
 
 function classBasicsChecks(e: FormCompositionExpectedPx): GalleryCheck[] {
   return [
-    { kind: 'minHeight', id: 'primary-band', target: text('Primary abilities'), px: e.labelBand },
-    { kind: 'minHeight', id: 'hit-die-band', target: text('Hit die'), px: e.labelBand },
-    { kind: 'minHeight', id: 'select-band', target: text('Alignment'), px: e.labelBand },
+    {
+      kind: 'minHeight',
+      id: 'primary-band',
+      target: labelRegion('Primary abilities'),
+      px: e.labelBand,
+    },
+    { kind: 'minHeight', id: 'hit-die-band', target: labelRegion('Hit die'), px: e.labelBand },
+    { kind: 'minHeight', id: 'select-band', target: labelRegion('Alignment'), px: e.labelBand },
     {
       kind: 'gap',
       id: 'primary-name-to-hint',
-      from: text('Primary abilities'),
+      from: labelCluster('Primary abilities'),
       to: text(PRIMARY_HINT),
       px: e.fieldNameToHint,
     },
@@ -553,22 +559,22 @@ function classBasicsChecks(e: FormCompositionExpectedPx): GalleryCheck[] {
     {
       kind: 'gap',
       id: 'hit-die-name-to-control',
-      from: text('Hit die'),
+      from: labelRegion('Hit die'),
       to: control('Hit die'),
       px: e.regionGap,
     },
     {
       kind: 'gap',
       id: 'select-name-to-control',
-      from: text('Alignment'),
+      from: labelRegion('Alignment'),
       to: control('Alignment'),
       px: e.regionGap,
     },
     {
       kind: 'parity',
       id: 'chips-select-parity',
-      a: { from: text('Hit die'), to: control('Hit die') },
-      b: { from: text('Alignment'), to: control('Alignment') },
+      a: { from: labelRegion('Hit die'), to: control('Hit die') },
+      b: { from: labelRegion('Alignment'), to: control('Alignment') },
     },
     noOverflow,
   ]
@@ -576,11 +582,11 @@ function classBasicsChecks(e: FormCompositionExpectedPx): GalleryCheck[] {
 
 function monsterIdentityChecks(e: FormCompositionExpectedPx): GalleryCheck[] {
   return [
-    { kind: 'minHeight', id: 'sizes-band', target: text('Sizes'), px: e.labelBand },
+    { kind: 'minHeight', id: 'sizes-band', target: labelRegion('Sizes'), px: e.labelBand },
     {
       kind: 'gap',
       id: 'sizes-name-to-hint',
-      from: text('Sizes'),
+      from: labelCluster('Sizes'),
       to: text(SIZES_HINT),
       px: e.fieldNameToHint,
     },
@@ -787,7 +793,7 @@ const participationFixtures: GalleryFixtureSpec[] = [
       {
         kind: 'gap',
         id: 'name-to-control',
-        from: text('Target attack'),
+        from: labelRegion('Target attack'),
         to: control('Target attack'),
         px: e.regionGap,
       },
@@ -943,37 +949,6 @@ const reservation: GalleryAnchor = { selector: '[data-field-message-region]' }
 const RANGE_HINT = 'Disadvantage beyond normal range.'
 
 const messageFixtures: GalleryFixtureSpec[] = [
-  {
-    id: 'messages-cr-peer-display',
-    group: 'messages',
-    title: 'CR XP/PB as peer display (current)',
-    source: 'monsterChallengeRatingMetadataDisplay (monster-challenge-rating-display.lib.ts)',
-    defaultValues: { challengeRating: '2' },
-    items: [
-      {
-        type: 'select',
-        name: 'challengeRating',
-        label: CR_LABEL,
-        options: CR_OPTIONS,
-        required: true,
-      },
-      {
-        kind: 'display',
-        id: 'cr-meta',
-        content: { variant: 'text', text: CR_META, role: 'supporting' },
-      },
-    ],
-    checks: (e) => [
-      {
-        kind: 'gap',
-        id: 'control-to-meta',
-        from: control(CR_LABEL),
-        to: text(CR_META),
-        px: e.regionGap,
-      },
-      noOverflow,
-    ],
-  },
   {
     id: 'messages-cr-derived-meta',
     group: 'messages',

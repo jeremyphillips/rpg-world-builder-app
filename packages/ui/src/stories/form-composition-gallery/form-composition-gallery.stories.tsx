@@ -15,6 +15,7 @@ import {
 } from '../../storybook/form-composition-geometry'
 import { FORM_COMPOSITION_EXPECTED_PX } from '../../storybook/form-composition-geometry.expected'
 import { HeadingLeakNegativeFixture } from './form-composition-heading-leak-negative'
+import { PeerDisplayNegativeFixture } from './form-composition-peer-display-negative'
 import {
   FORM_COMPOSITION_GALLERY_FIXTURES,
   type GalleryFixtureGroup,
@@ -174,6 +175,28 @@ export const HeadingLeakNegativeGuard: Story = {
     await expect(report.failures).toBeGreaterThan(0)
     await expect(
       report.results.some((result) => result.check === 'body-spans-group' && !result.pass),
+    ).toBe(true)
+  },
+}
+
+/** Legacy peer display must not pass message-region gap contracts (prefer derivedMeta). */
+export const PeerDisplayNegativeGuard: Story = {
+  tags: ['form-messages-negative-guard', 'storybook-test-runner-skip'],
+  render: () => (
+    <div className="p-4">
+      <PeerDisplayNegativeFixture width={320} />
+      <PeerDisplayNegativeFixture width={480} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await runFormCompositionGeometry(canvasElement)
+    const report = window.__formCompositionGeometry
+    if (!report) {
+      throw new Error('PeerDisplayNegativeGuard: geometry probe did not run')
+    }
+    await expect(report.failures).toBeGreaterThan(0)
+    await expect(
+      report.results.some((result) => result.check === 'control-to-meta' && !result.pass),
     ).toBe(true)
   },
 }

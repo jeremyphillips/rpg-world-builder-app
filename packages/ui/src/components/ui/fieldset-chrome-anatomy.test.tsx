@@ -111,11 +111,11 @@ describe('FieldsetChromeFrame', () => {
 
     const fieldset = container.querySelector('fieldset')
     const error = screen.getByRole('alert')
-    const shell = fieldset?.parentElement?.parentElement
+    const shell = fieldset?.parentElement
 
     expect(shell).toContainElement(fieldset)
-    expect(shell).toContainElement(error)
-    expect(fieldset?.parentElement).toHaveClass('flex', 'flex-col')
+    expect(fieldset).toContainElement(error)
+    expect(error.closest('[data-field-message-region]')).toHaveClass('ui-field__message')
     expect(fieldset).toHaveClass('ui-field-anatomy--md')
   })
 
@@ -175,7 +175,7 @@ describe('FieldsetChromeFrame', () => {
     const messageRegion = hint.closest('[data-field-message-region]')
     expect(messageRegion).toBeTruthy()
     expect(messageRegion).toHaveClass('ui-field__message')
-    expect(screen.getByTestId('chip-wrap').closest('fieldset')?.contains(hint)).toBe(false)
+    expect(screen.getByTestId('chip-wrap').closest('fieldset')?.contains(hint)).toBe(true)
   })
 
   it('places the visible heading box before body content so fieldset gap applies to the cluster', () => {

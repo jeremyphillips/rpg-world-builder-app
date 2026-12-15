@@ -12,6 +12,7 @@ import type { FieldLabelVisibility } from '../../form/form-heading.lib'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import { ADD_DICE_LABEL, DiceFormulaControls } from './dice-formula-field-controls.client'
 import type { DiceFormulaPatch } from './dice-formula-field.lib'
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.variants'
 import { fieldAnatomyStackVariants, type FieldHintPosition } from './field.variants'
@@ -258,27 +259,32 @@ export function RollValueField({
           onRemoved={onRemoved}
         />
       ) : null}
-      <Field.Root
-        id={id}
-        error={showMessage ? error : undefined}
-        hint={showMessage ? hint : undefined}
-        hintPosition={hintPosition}
-        required={required}
-        size={size}
-        controlSize={controlScale}
-        width={rootWidth}
-        labelVisibility={labelVisibility}
-        anatomy
-      >
-        <FieldLayout
-          wrapControl={false}
-          label={regions.label}
-          control={control}
-          chrome={chrome}
-          size={size}
-          showMessageRegion={showMessage}
-        />
-      </Field.Root>
+      {wrapFieldAnatomyChrome({
+        chrome,
+        size,
+        children: (
+          <Field.Root
+            id={id}
+            error={showMessage ? error : undefined}
+            hint={showMessage ? hint : undefined}
+            hintPosition={hintPosition}
+            required={required}
+            size={size}
+            controlSize={controlScale}
+            width={rootWidth}
+            labelVisibility={labelVisibility}
+            anatomy
+          >
+            <FieldLayout
+              wrapControl={false}
+              label={regions.label}
+              control={control}
+              size={size}
+              showMessageRegion={showMessage}
+            />
+          </Field.Root>
+        ),
+      })}
     </FieldPresenceProvider>
   )
 }

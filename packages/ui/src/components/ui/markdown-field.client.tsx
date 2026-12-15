@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import { cn } from '../../lib/utils'
 import { Field } from './field.client'
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import { MarkdownContent } from './markdown-content'
@@ -84,55 +85,58 @@ export function MarkdownField({
   const [tab, setTab] = React.useState(MARKDOWN_FIELD_TAB_WRITE)
   const previewId = `${id}-preview`
 
-  return (
-    <Field.Root
-      id={id}
-      error={error}
-      invalid={invalid}
-      describedBy={describedBy}
-      hint={hint}
-      hintPosition={hintPosition}
-      required={required}
-      width={width}
-      size={size}
-      controlSize={controlSize}
-      labelVisibility={labelVisibility}
-      anatomy
-    >
-      <FieldLayout
-        wrapControl={false}
-        controlBand="content-sized"
-        label={<FormFieldLabel label={label} info={info} required={required} />}
-        control={
-          <Tabs value={tab} onValueChange={setTab} variant="line">
-            <TabsList aria-label={`${label} mode`}>
-              <TabsTrigger value={MARKDOWN_FIELD_TAB_WRITE}>Write</TabsTrigger>
-              <TabsTrigger value={MARKDOWN_FIELD_TAB_PREVIEW}>Preview</TabsTrigger>
-            </TabsList>
-            <TabsContent value={MARKDOWN_FIELD_TAB_WRITE}>
-              <Field.Control>
-                <Textarea
-                  aria-label={label}
-                  size={controlSize ?? size}
-                  rows={rows}
-                  placeholder={placeholder}
-                  disabled={disabled}
-                  value={value}
-                  onChange={(event) => onChange?.(event.target.value)}
-                  onBlur={onBlur}
-                  className={cn('font-mono')}
-                />
-              </Field.Control>
-            </TabsContent>
-            <TabsContent value={MARKDOWN_FIELD_TAB_PREVIEW} id={previewId} aria-live="polite">
-              <MarkdownFieldPreview value={value} />
-            </TabsContent>
-          </Tabs>
-        }
-        chrome={chrome}
+  return wrapFieldAnatomyChrome({
+    chrome,
+    size,
+    children: (
+      <Field.Root
+        id={id}
+        error={error}
+        invalid={invalid}
+        describedBy={describedBy}
+        hint={hint}
+        hintPosition={hintPosition}
+        required={required}
+        width={width}
         size={size}
         controlSize={controlSize}
-      />
-    </Field.Root>
-  )
+        labelVisibility={labelVisibility}
+        anatomy
+      >
+        <FieldLayout
+          wrapControl={false}
+          controlBand="content-sized"
+          label={<FormFieldLabel label={label} info={info} required={required} />}
+          control={
+            <Tabs value={tab} onValueChange={setTab} variant="line">
+              <TabsList aria-label={`${label} mode`}>
+                <TabsTrigger value={MARKDOWN_FIELD_TAB_WRITE}>Write</TabsTrigger>
+                <TabsTrigger value={MARKDOWN_FIELD_TAB_PREVIEW}>Preview</TabsTrigger>
+              </TabsList>
+              <TabsContent value={MARKDOWN_FIELD_TAB_WRITE}>
+                <Field.Control>
+                  <Textarea
+                    aria-label={label}
+                    size={controlSize ?? size}
+                    rows={rows}
+                    placeholder={placeholder}
+                    disabled={disabled}
+                    value={value}
+                    onChange={(event) => onChange?.(event.target.value)}
+                    onBlur={onBlur}
+                    className={cn('font-mono')}
+                  />
+                </Field.Control>
+              </TabsContent>
+              <TabsContent value={MARKDOWN_FIELD_TAB_PREVIEW} id={previewId} aria-live="polite">
+                <MarkdownFieldPreview value={value} />
+              </TabsContent>
+            </Tabs>
+          }
+          size={size}
+          controlSize={controlSize}
+        />
+      </Field.Root>
+    ),
+  })
 }

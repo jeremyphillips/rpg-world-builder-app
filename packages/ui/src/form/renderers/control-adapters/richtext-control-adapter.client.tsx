@@ -1,7 +1,11 @@
 'use client'
 
+import {
+  useOptionalFieldDescribedBy,
+  useFieldRootContext,
+  type FieldSize,
+} from '../../../components/ui/field.client'
 import { RichTextEditor } from '../../../components/ui/rich-text-editor.client'
-import type { FieldSize } from '../../../components/ui/field.client'
 import type {
   RichTextLinkPickerContentTypeOption,
   RichTextLinkPickerInternalOption,
@@ -46,13 +50,18 @@ export function RichTextControlAdapter({
   onChange,
   onBlur,
 }: RichTextControlAdapterProps) {
+  const contextDescribedBy = useOptionalFieldDescribedBy()
+  const { hasError } = useFieldRootContext('RichTextControlAdapter')
+  const resolvedDescribedBy = describedBy ?? contextDescribedBy
+  const resolvedInvalid = invalid ?? hasError
+
   return (
     <RichTextEditor
       id={id}
       aria-label={label}
       size={controlSize ?? presentationSize}
-      aria-invalid={invalid || undefined}
-      aria-describedby={describedBy}
+      aria-invalid={resolvedInvalid || undefined}
+      aria-describedby={resolvedDescribedBy}
       linkable={linkable}
       codeBlocks={codeBlocks}
       tables={tables}

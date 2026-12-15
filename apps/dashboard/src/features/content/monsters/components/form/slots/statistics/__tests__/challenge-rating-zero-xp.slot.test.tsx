@@ -12,7 +12,7 @@ import {
   MONSTER_CHALLENGE_HEADING,
 } from '../../../../../lib/statistics/monster-statistics-form-labels'
 import { monsterFormDef } from '../../../../../lib/form/monster-form-def'
-import { monsterChallengeRatingMetadataDisplay } from '../../../../../lib/statistics/monster-challenge-rating-display.lib'
+import { monsterChallengeRatingDerivedMeta } from '../../../../../lib/statistics/monster-challenge-rating-display.lib'
 import { MonsterChallengeRatingZeroXpField } from '../challenge-rating-zero-xp.slot'
 
 beforeAll(() => {
@@ -54,8 +54,8 @@ function renderRating(defaultValues: RatingValues) {
           name: 'challengeRating',
           label: MONSTER_CHALLENGE_HEADING,
           options: ratingOptions,
+          derivedMeta: monsterChallengeRatingDerivedMeta(),
         },
-        monsterChallengeRatingMetadataDisplay(),
         {
           kind: 'slot',
           composition: 'control',

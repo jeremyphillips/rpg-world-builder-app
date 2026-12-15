@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
 import { Field, type FieldSize, useFieldRootContext } from './field.client'
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import { FormField } from './form-field'
@@ -142,32 +143,35 @@ export function FieldReadOnlyValueField({
     )
   }
 
-  return (
-    <Field.Root
-      id={id}
-      error={error}
-      invalid={invalid}
-      describedBy={describedBy}
-      hint={hint}
-      hintPosition={hintPosition}
-      width={width}
-      size={size}
-      anatomy={Boolean(label.trim())}
-    >
-      {label.trim() ? (
-        <FieldLayout
-          wrapControl={false}
-          label={<FormFieldLabel id={labelId} label={label} info={info} />}
-          control={<Field.Control>{controlBody}</Field.Control>}
-          chrome={chrome}
-          size={size}
-        />
-      ) : (
-        <>
-          {valueNode}
-          <Field.Error />
-        </>
-      )}
-    </Field.Root>
-  )
+  return wrapFieldAnatomyChrome({
+    chrome,
+    size,
+    children: (
+      <Field.Root
+        id={id}
+        error={error}
+        invalid={invalid}
+        describedBy={describedBy}
+        hint={hint}
+        hintPosition={hintPosition}
+        width={width}
+        size={size}
+        anatomy={Boolean(label.trim())}
+      >
+        {label.trim() ? (
+          <FieldLayout
+            wrapControl={false}
+            label={<FormFieldLabel id={labelId} label={label} info={info} />}
+            control={<Field.Control>{controlBody}</Field.Control>}
+            size={size}
+          />
+        ) : (
+          <>
+            {valueNode}
+            <Field.Error />
+          </>
+        )}
+      </Field.Root>
+    ),
+  })
 }

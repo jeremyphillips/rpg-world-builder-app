@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import { Button } from './button.client'
 import { Field, type FieldSize, useFieldRootContext } from './field.client'
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import { Input } from './input.client'
@@ -155,53 +156,56 @@ export const TextFieldTrailingAction = React.forwardRef<
     const actionDisabled = trailingAction.disabled || trailingAction.pending || Boolean(disabled)
     const inputInvalid = invalid ?? Boolean(error)
 
-    return (
-      <Field.Root
-        id={id}
-        error={error}
-        invalid={invalid}
-        describedBy={fieldDescribedBy}
-        hint={hint}
-        hintPosition={hintPosition}
-        required={required}
-        size={size}
-        controlSize={controlSize}
-        width={width}
-        anatomy
-      >
-        <FieldLayout
-          wrapControl={false}
-          label={
-            <FormFieldLabel
-              id={`${id}-label`}
-              htmlFor={id}
-              label={label}
-              info={info}
-              required={required}
-            />
-          }
-          control={
-            <TextFieldTrailingActionControl
-              ref={ref}
-              id={id}
-              size={controlSize ?? size}
-              inputInvalid={inputInvalid}
-              disabled={disabled}
-              fieldDescribedBy={fieldDescribedBy}
-              required={required}
-              trailingAction={trailingAction}
-              actionDisabled={actionDisabled}
-              actionErrorId={actionErrorId}
-              type={type}
-              inputProps={inputProps}
-            />
-          }
-          chrome={chrome}
+    return wrapFieldAnatomyChrome({
+      chrome,
+      size,
+      children: (
+        <Field.Root
+          id={id}
+          error={error}
+          invalid={invalid}
+          describedBy={fieldDescribedBy}
+          hint={hint}
+          hintPosition={hintPosition}
+          required={required}
           size={size}
           controlSize={controlSize}
-        />
-      </Field.Root>
-    )
+          width={width}
+          anatomy
+        >
+          <FieldLayout
+            wrapControl={false}
+            label={
+              <FormFieldLabel
+                id={`${id}-label`}
+                htmlFor={id}
+                label={label}
+                info={info}
+                required={required}
+              />
+            }
+            control={
+              <TextFieldTrailingActionControl
+                ref={ref}
+                id={id}
+                size={controlSize ?? size}
+                inputInvalid={inputInvalid}
+                disabled={disabled}
+                fieldDescribedBy={fieldDescribedBy}
+                required={required}
+                trailingAction={trailingAction}
+                actionDisabled={actionDisabled}
+                actionErrorId={actionErrorId}
+                type={type}
+                inputProps={inputProps}
+              />
+            }
+            size={size}
+            controlSize={controlSize}
+          />
+        </Field.Root>
+      ),
+    })
   },
 )
 TextFieldTrailingAction.displayName = 'TextFieldTrailingAction'

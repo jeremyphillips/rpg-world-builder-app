@@ -15,6 +15,7 @@ import {
 } from './field-chrome.variants'
 import type { FieldWidth } from './field-control.variants'
 import { fieldAnatomyStackVariants, type FieldHintPosition } from './field.variants'
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import {
   JoinedPairControlAdapter,
@@ -173,29 +174,34 @@ export function JoinedPairFieldForm({
           onRemoved={onRemoved}
         />
       ) : null}
-      <Field.Root
-        id={id}
-        error={showMessage ? error : undefined}
-        hint={showMessage ? hint : undefined}
-        hintPosition={hintPosition}
-        required={required}
-        width={resolveFieldAnatomyWidth(width, chrome)}
-        size={size}
-        controlSize={controlSize ?? size}
-        labelVisibility={labelVisibility}
-        {...pickFieldChromeProps({ chrome })}
-        anatomy
-      >
-        <FieldLayout
-          wrapControl={false}
-          chrome={chrome}
-          size={size}
-          controlSize={controlSize ?? size}
-          showMessageRegion={showMessage}
-          label={regions.label}
-          control={control}
-        />
-      </Field.Root>
+      {wrapFieldAnatomyChrome({
+        chrome,
+        size,
+        children: (
+          <Field.Root
+            id={id}
+            error={showMessage ? error : undefined}
+            hint={showMessage ? hint : undefined}
+            hintPosition={hintPosition}
+            required={required}
+            width={resolveFieldAnatomyWidth(width, chrome)}
+            size={size}
+            controlSize={controlSize ?? size}
+            labelVisibility={labelVisibility}
+            {...pickFieldChromeProps({ chrome })}
+            anatomy
+          >
+            <FieldLayout
+              wrapControl={false}
+              size={size}
+              controlSize={controlSize ?? size}
+              showMessageRegion={showMessage}
+              label={regions.label}
+              control={control}
+            />
+          </Field.Root>
+        ),
+      })}
     </FieldPresenceProvider>
   )
 }

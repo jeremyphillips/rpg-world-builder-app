@@ -6,6 +6,10 @@ import {
   HEADING_LEAK_NEGATIVE_CHECKS,
   HeadingLeakNegativeFixture,
 } from '../../../stories/form-composition-gallery/form-composition-heading-leak-negative'
+import {
+  PEER_DISPLAY_NEGATIVE_CHECKS,
+  PeerDisplayNegativeFixture,
+} from '../../../stories/form-composition-gallery/form-composition-peer-display-negative'
 import { FormHeadingRow } from './form-heading-row.client'
 
 describe('form heading row guards', () => {
@@ -40,5 +44,19 @@ describe('form heading row guards', () => {
     expect(results.some((result) => !result.pass)).toBe(true)
     const bodySpan = results.find((result) => result.kind === 'spansWidth')
     expect(bodySpan?.pass, bodySpan?.detail).toBe(false)
+  })
+
+  it('legacy peer display fixture fails message-region gap contracts', () => {
+    const { container } = render(<PeerDisplayNegativeFixture width={480} />)
+    const fixture = container.querySelector('[data-gallery-fixture]')
+    expect(fixture).toBeTruthy()
+
+    const results = PEER_DISPLAY_NEGATIVE_CHECKS.map((check) => ({
+      id: check.id,
+      ...evaluateGalleryCheck(fixture!, check),
+    }))
+    expect(results.some((result) => !result.pass)).toBe(true)
+    const controlToMeta = results.find((result) => result.id === 'control-to-meta')
+    expect(controlToMeta?.pass, controlToMeta?.detail).toBe(false)
   })
 })
