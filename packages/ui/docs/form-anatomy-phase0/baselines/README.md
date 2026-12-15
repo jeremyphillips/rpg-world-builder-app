@@ -1,10 +1,12 @@
 # Phase 0 visual baselines (representative)
 
-PNG copies of `.tmp/phase0-baselines/{gallery,production}/` for commit-ready evidence. Operator sign-off still pending before Phase 1.
+PNG copies of `.tmp/phase0-baselines/{gallery,production}/` for commit-ready evidence.
+
+**Operator decision (2026-12-15):** Annotated **target geometry** below is **approved**. Regression screenshots remain evidence of existing defects, **not** approved final visual output.
 
 **Target geometry** (approved table, comfortable / compact): region gaps **6 / 4**; field name→hint **2**; structural name→description **8 / 4**; structural heading→body **16 / 12**; peer gap **24 / 16**; field-scale label band **22 / 16**; one meta line **18** px; body and hint span nested fieldset **content box**; twins match on content-box left/width; **no empty copy-only band**; tolerance ±1 px in probes.
 
-Broken captures below document **current regression**; annotations state the **intended** baseline for sign-off.
+Broken captures below document **current regression**; annotations define the approved target for Phase 1+ comparison.
 
 ## Gallery (`gallery/`)
 

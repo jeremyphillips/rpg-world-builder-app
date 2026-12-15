@@ -72,6 +72,9 @@
   }
 
   .ui-field-group__heading {
-    display: contents;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
   }
 }

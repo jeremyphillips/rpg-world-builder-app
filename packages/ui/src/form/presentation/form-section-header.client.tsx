@@ -16,13 +16,10 @@ import type { FieldHintConfig } from '../field-config'
 import { normalizeFieldHint } from '../field-config'
 import { useFormSectionContext } from '../context/form-section.context'
 import type { FormDensity } from '../form-density'
+import { FormHeadingRow } from './form-heading-row'
 import { resolveFormHeaderStackTypography } from './form-header-stack-typography.lib'
 import { resolveFormSectionHeaderPresentation } from './resolve-form-section-header-presentation.lib'
-import {
-  formSectionHeaderActionSlotClasses,
-  formSectionHeaderLabelRowClasses,
-  resolveFormSectionHeaderActionLayoutClasses,
-} from './form-section-header.variants'
+import { formHeadingRowNameAccessoryRowClasses } from './form-heading-row/form-heading-row.variants'
 
 export interface FormSectionHeaderProps {
   label: string
@@ -56,55 +53,49 @@ export type FormSectionLegendNamingProps = Omit<FormSectionHeaderProps, 'hint' |
   action?: never
 }
 
-function hasStackedHint(hint: string | FieldHintConfig | undefined): boolean {
-  if (!hint) return false
-  return Boolean(normalizeFieldHint(hint).text)
-}
-
 function renderFormSectionHint(
   hint: string | FieldHintConfig | undefined,
   hintClass: string,
+  id?: string,
 ): ReactNode {
   if (!hint) return null
   const normalized = normalizeFieldHint(hint)
   if (!normalized.text) return null
-  return <span className={hintClass}>{normalized.text}</span>
+  return (
+    <span id={id} className={hintClass}>
+      {normalized.text}
+    </span>
+  )
 }
 
-function renderHeadingBlock({
-  label,
-  hint,
-  headingScale,
-  rhythm,
-  size,
-  labelAccessory,
-  required,
-  id,
-  showVisibleLabel = true,
-  omitLabel = false,
-}: FormSectionHeaderProps & { rhythm: FieldRhythm; size: FieldSize }): ReactNode {
-  const stackTypography = resolveFormHeaderStackTypography({
+function buildNameCluster(
+  props: FormSectionHeaderProps & { rhythm: FieldRhythm; size: FieldSize },
+): ReactNode {
+  const {
+    label,
     headingScale,
-    rhythm,
+    labelAccessory,
+    required,
+    showVisibleLabel = true,
+    omitLabel = false,
     size,
-  })
-  const hintNode = renderFormSectionHint(hint, stackTypography.hintClass)
-
-  let labelLine: ReactNode = null
+  } = props
 
   if (omitLabel) {
-    labelLine = labelAccessory ? (
-      <div className={formSectionHeaderLabelRowClasses}>{labelAccessory}</div>
+    return labelAccessory ? (
+      <div className={formHeadingRowNameAccessoryRowClasses}>{labelAccessory}</div>
     ) : null
-  } else if (headingScale === 'field') {
+  }
+
+  if (headingScale === 'field') {
     const fieldLabelVisibility = showVisibleLabel ? 'visible' : 'srOnly'
     const { showRequiredMarker, nameClassName } = resolveOwnedLabelPolicy(
       required,
       fieldLabelVisibility,
     )
     if (showVisibleLabel) {
-      labelLine = (
-        <div className={formSectionHeaderLabelRowClasses}>
+      return (
+        <div className={formHeadingRowNameAccessoryRowClasses}>
           <span
             {...fieldPresentationSizeProps(size)}
             className={fieldLabelVariants({ copy: true })}
@@ -114,51 +105,43 @@ function renderHeadingBlock({
           {labelAccessory}
         </div>
       )
-    } else {
-      const srOnlyLabel = (
-        <span
-          {...fieldPresentationSizeProps(size)}
-          className={cn(fieldLabelVariants({ copy: true }), nameClassName)}
-        >
-          <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
-        </span>
-      )
-      labelLine = labelAccessory ? (
-        <div className={formSectionHeaderLabelRowClasses}>
-          {srOnlyLabel}
-          {labelAccessory}
-        </div>
-      ) : (
-        srOnlyLabel
-      )
     }
-  } else if (showVisibleLabel) {
-    labelLine = (
-      <div className={formSectionHeaderLabelRowClasses}>
-        <span className={stackTypography.labelClass}>{label}</span>
+    const srOnlyLabel = (
+      <span
+        {...fieldPresentationSizeProps(size)}
+        className={cn(fieldLabelVariants({ copy: true }), nameClassName)}
+      >
+        <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
+      </span>
+    )
+    return labelAccessory ? (
+      <div className={formHeadingRowNameAccessoryRowClasses}>
+        {srOnlyLabel}
         {labelAccessory}
       </div>
-    )
-  } else if (labelAccessory) {
-    labelLine = <div className={formSectionHeaderLabelRowClasses}>{labelAccessory}</div>
-  }
-
-  if (hintNode) {
-    return (
-      <div
-        id={id}
-        {...(headingScale === 'field' ? fieldPresentationSizeProps(size) : {})}
-        className={cn(stackTypography.labelHintStackClass, 'min-w-0')}
-      >
-        {labelLine}
-        {hintNode}
-      </div>
+    ) : (
+      srOnlyLabel
     )
   }
 
-  if (!labelLine) return null
+  if (!showVisibleLabel) {
+    return labelAccessory ? (
+      <div className={formHeadingRowNameAccessoryRowClasses}>{labelAccessory}</div>
+    ) : null
+  }
 
-  return <div id={id}>{labelLine}</div>
+  const stackTypography = resolveFormHeaderStackTypography({
+    headingScale,
+    rhythm: props.rhythm,
+    size,
+  })
+
+  return (
+    <div className={formHeadingRowNameAccessoryRowClasses}>
+      <span className={stackTypography.labelClass}>{label}</span>
+      {labelAccessory}
+    </div>
+  )
 }
 
 /**
@@ -219,38 +202,38 @@ export function FormSectionHeader({
     inheritedDensity,
   })
 
-  const headingBlock = renderHeadingBlock({
+  const stackTypography = resolveFormHeaderStackTypography({
+    headingScale,
+    rhythm,
+    size,
+  })
+
+  const nameCluster = buildNameCluster({
     label,
-    hint,
     headingScale,
     labelAccessory,
     required,
-    id,
     showVisibleLabel,
     omitLabel,
     rhythm,
     size,
   })
 
-  if (!headingBlock) {
+  const hintNode = renderFormSectionHint(hint, stackTypography.hintClass, id)
+
+  if (!nameCluster && !hintNode && !action) {
     return null
   }
 
-  if (!action) {
-    return <div className={className}>{headingBlock}</div>
-  }
-
-  const stackedHint = hasStackedHint(hint)
-
   return (
-    <div
-      className={cn(
-        resolveFormSectionHeaderActionLayoutClasses({ hasStackedHint: stackedHint }),
-        className,
-      )}
-    >
-      {headingBlock}
-      <div className={formSectionHeaderActionSlotClasses}>{action}</div>
+    <div className={className}>
+      <FormHeadingRow
+        headingScale={headingScale}
+        rhythm={rhythm}
+        nameCluster={nameCluster ?? <span className="sr-only">{label}</span>}
+        actions={action}
+        hint={hintNode}
+      />
     </div>
   )
 }

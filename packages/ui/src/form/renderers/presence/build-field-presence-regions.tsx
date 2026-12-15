@@ -9,7 +9,7 @@ import { OptionalDisclosureAction } from '../../../components/ui/optional-disclo
 import { splitOptionalDisclosureSummary } from '../../../components/ui/optional-disclosure-inherited.lib'
 import { OptionalDisclosureInheritedLine } from '../../../components/ui/optional-disclosure-inherited-line.client'
 import { OptionalDisclosureSourcePreview } from '../../../components/ui/optional-disclosure-source-preview.client'
-import { cn } from '../../../lib/utils'
+import { FormHeadingRow } from '../../presentation/form-heading-row'
 import type { FieldPresenceRegionNodes } from './field-presence.types'
 import type { FieldPresenceState } from './use-field-presence-state.client'
 
@@ -24,12 +24,17 @@ function summaryNode(id: string, summary: string | undefined, size: FieldSize): 
   )
 }
 
-function headerRow(label: ReactNode, action: ReactNode): ReactNode {
+function headerRow(label: ReactNode, action: ReactNode, size: FieldSize): ReactNode {
   return (
-    <div className="flex w-full min-w-0 items-center justify-between gap-2">
-      <span className={cn('min-w-0', fieldLabelVariants(), 'self-center')}>{label}</span>
-      <span className="shrink-0">{action}</span>
-    </div>
+    <FormHeadingRow
+      headingScale="field"
+      nameCluster={
+        <span {...fieldPresentationSizeProps(size)} className={fieldLabelVariants()}>
+          {label}
+        </span>
+      }
+      actions={action}
+    />
   )
 }
 
@@ -87,8 +92,9 @@ export function buildFieldPresenceRegions(input: {
     if (chrome.labeled) {
       return {
         label: headerRow(
-          <span {...fieldPresentationSizeProps(presentationSize)}>{label}</span>,
+          label,
           chrome.addDisabled && !summary ? null : addButton,
+          presentationSize,
         ),
         control: summary ?? null,
         bareControl: true,
@@ -115,7 +121,7 @@ export function buildFieldPresenceRegions(input: {
   )
 
   return {
-    label: headerRow(label, removeButton),
+    label: headerRow(label, removeButton, presentationSize),
     control,
     bareControl: false,
     sourcePreview: chrome.sourcePreview ? (

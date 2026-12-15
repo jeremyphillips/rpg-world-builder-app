@@ -115,6 +115,11 @@ function structuralHeadingChecks(e: FormCompositionExpectedPx, twin?: string): G
       target: body(REPLACEMENT_LABEL),
       container: groupFieldset,
     },
+    {
+      kind: 'absent',
+      id: 'legend-action-not-direct-fieldset-child',
+      selector: 'fieldset fieldset > [data-field-legend-action]',
+    },
     ...(twin
       ? ([
           { kind: 'twin', id: 'twin-body', target: body(REPLACEMENT_LABEL), twin },
@@ -193,6 +198,11 @@ function fieldScaleHeadingChecks(e: FormCompositionExpectedPx, twin?: string): G
       id: 'body-spans-group',
       target: body(ALTERNATIVE_LABEL),
       container: groupFieldset,
+    },
+    {
+      kind: 'absent',
+      id: 'legend-action-not-direct-fieldset-child',
+      selector: 'fieldset fieldset > [data-field-legend-action]',
     },
     ...(twin
       ? ([

@@ -37,7 +37,7 @@ export function FieldGroupLegend({
   legendSize,
   fieldSize = 'md',
   headingScale,
-  legendChromeClassName,
+  legendChromeClassName: _legendChromeClassName,
   collapsible,
   rhythm = 'comfortable',
   open,
@@ -79,7 +79,6 @@ export function FieldGroupLegend({
       labelAccessory={legendAccessory}
       action={legendAction}
       inFlowLegend={presentationScale === 'field'}
-      legendChromeClassName={legendChromeClassName}
       headingClassName="ui-field-group__heading"
       collapsible={collapsible}
       open={open}

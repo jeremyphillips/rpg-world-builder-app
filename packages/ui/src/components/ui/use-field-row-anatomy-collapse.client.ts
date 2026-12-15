@@ -5,21 +5,23 @@ import * as React from 'react'
 /** Observes anatomy-row width and toggles collapse when below the token-derived minimum. */
 export function useFieldRowAnatomyCollapse(collapseMinWidth: number) {
   const ref = React.useRef<HTMLDivElement>(null)
-  const [collapsed, setCollapsed] = React.useState(false)
+  const [collapsed, setCollapsed] = React.useState(() => collapseMinWidth > 0)
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const element = ref.current
     if (!element || collapseMinWidth <= 0) {
       setCollapsed(false)
       return
     }
 
-    const update = () => {
-      setCollapsed(element.getBoundingClientRect().width < collapseMinWidth)
+    const update = (width: number) => {
+      setCollapsed(width < collapseMinWidth)
     }
 
-    update()
-    const observer = new ResizeObserver(update)
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      update(entry?.contentRect.width ?? element.getBoundingClientRect().width)
+    })
     observer.observe(element)
     return () => observer.disconnect()
   }, [collapseMinWidth])

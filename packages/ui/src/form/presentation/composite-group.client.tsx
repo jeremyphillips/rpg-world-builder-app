@@ -10,7 +10,6 @@ import type { FormHeading } from '../form-heading.lib'
 import {
   FieldsetLegendHeaderComposition,
   FieldsetLegendPresentationHeader,
-  resolveFieldsetLegendChromeFieldsetClasses,
 } from './fieldset-legend-header-composition.client'
 
 export interface CompositeGroupProps {
@@ -53,14 +52,7 @@ export function CompositeGroup({
     return (
       <fieldset
         id={id}
-        className={cn(
-          'border-0 p-0',
-          stackClassName,
-          resolveFieldsetLegendChromeFieldsetClasses({
-            hasLegendAction: Boolean(heading.action),
-            hasStackedHint: Boolean(hintText),
-          }),
-        )}
+        className={cn('border-0 p-0', stackClassName)}
         aria-describedby={describedBy}
       >
         <FieldsetLegendHeaderComposition

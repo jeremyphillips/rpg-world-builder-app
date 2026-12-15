@@ -268,6 +268,24 @@ function intersects(a: Box, b: Box): boolean {
   return x > DEFAULT_TOLERANCE_PX && y > DEFAULT_TOLERANCE_PX
 }
 
+function fieldsetContentOrigin(fieldset: Element): { left: number; width: number } {
+  const rect = fieldset.getBoundingClientRect()
+  const style = getComputedStyle(fieldset)
+  const padLeft = Number.parseFloat(style.paddingLeft) || 0
+  const padRight = Number.parseFloat(style.paddingRight) || 0
+  const borderLeft = Number.parseFloat(style.borderLeftWidth) || 0
+  const borderRight = Number.parseFloat(style.borderRightWidth) || 0
+  return {
+    left: rect.left + borderLeft + padLeft,
+    width: rect.width - borderLeft - borderRight - padLeft - padRight,
+  }
+}
+
+function resolveTwinFieldset(root: Element, target: GalleryAnchor): Element | null {
+  const nameEl = 'text' in target ? findTextElement(root, target.text, target.occurrence) : null
+  return nameEl?.closest('fieldset') ?? root.querySelector('fieldset')
+}
+
 function evaluateTwin(root: Element, check: Extract<GalleryCheck, { kind: 'twin' }>): Evaluation {
   const twinRoot = root.ownerDocument.querySelector(
     `[${FORM_COMPOSITION_FIXTURE_ATTR}="${check.twin}"]`,
@@ -277,11 +295,23 @@ function evaluateTwin(root: Element, check: Extract<GalleryCheck, { kind: 'twin'
   const twin = resolveBox(twinRoot, check.target)
   if (!own) return missing(root, check.target)
   if (!twin) return { pass: false, detail: `anchor not found in twin: ${describe(check.target)}` }
-  const ownLeft = own.left - root.getBoundingClientRect().left
-  const twinLeft = twin.left - twinRoot.getBoundingClientRect().left
+  const ownFieldset = resolveTwinFieldset(root, check.target)
+  const twinFieldset = resolveTwinFieldset(twinRoot, check.target)
+  const ownOrigin = ownFieldset
+    ? fieldsetContentOrigin(ownFieldset).left
+    : root.getBoundingClientRect().left
+  const twinOrigin = twinFieldset
+    ? fieldsetContentOrigin(twinFieldset).left
+    : twinRoot.getBoundingClientRect().left
+  const ownContentWidth = ownFieldset?.clientWidth ?? root.clientWidth
+  const twinContentWidth = twinFieldset?.clientWidth ?? twinRoot.clientWidth
+  const ownLeft = own.left - ownOrigin
+  const twinLeft = twin.left - twinOrigin
   const pass =
     Math.abs(ownLeft - twinLeft) <= DEFAULT_TOLERANCE_PX &&
-    Math.abs(own.width - twin.width) <= DEFAULT_TOLERANCE_PX
+    Math.abs(own.width - twin.width) <= DEFAULT_TOLERANCE_PX &&
+    Math.abs(own.width - ownContentWidth) <= DEFAULT_TOLERANCE_PX + 2 &&
+    Math.abs(twin.width - twinContentWidth) <= DEFAULT_TOLERANCE_PX + 2
   return {
     pass,
     detail: `left ${px(ownLeft)} vs twin ${px(twinLeft)}; width ${px(own.width)} vs twin ${px(twin.width)}`,
@@ -389,6 +419,8 @@ export async function runFormCompositionGeometry(
 ): Promise<FormCompositionGeometryReport> {
   await document.fonts.ready
   await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
+  await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
+  await new Promise((resolve) => setTimeout(resolve, 0))
 
   const fixtures = [...canvas.querySelectorAll(`[${FORM_COMPOSITION_FIXTURE_ATTR}]`)]
   const results: GalleryCheckResult[] = []
@@ -426,4 +458,12 @@ export async function runFormCompositionGeometry(
   }
   window.__formCompositionGeometry = report
   return report
+}
+
+/** Evaluates one gallery check against a fixture root (for unit guards and negative fixtures). */
+export function evaluateGalleryCheck(
+  root: Element,
+  check: GalleryCheck,
+): Evaluation & { kind: GalleryCheck['kind'] } {
+  return { ...evaluate(root, check), kind: check.kind }
 }

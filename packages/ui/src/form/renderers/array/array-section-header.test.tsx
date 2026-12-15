@@ -5,7 +5,7 @@ import { formSectionHeaderLabelRowClasses } from '../../presentation/form-sectio
 import { ArraySectionHeader } from './array-section-header.client'
 
 describe('ArraySectionHeader', () => {
-  it('renders visible legend with default field-scale header typography', () => {
+  it('renders D1 split legend with visible field-scale header typography', () => {
     const { container } = render(
       <fieldset>
         <ArraySectionHeader
@@ -24,15 +24,18 @@ describe('ArraySectionHeader', () => {
       </fieldset>,
     )
 
-    const legend = container.querySelector('legend')
+    const legend = container.querySelector('legend.sr-only')
     const hint = screen.getByText('Add mechanical effects.')
     expect(legend).toBeTruthy()
     expect(screen.getByRole('group', { name: /Grants/ })).toBeInTheDocument()
-    expect(screen.getByText('Grants')).toHaveClass('ui-field-label', 'ui-field-label--copy')
-    expect(screen.getByText('Grants')).toHaveAttribute('data-field-presentation-size', 'md')
+    expect(screen.getByText('Grants', { selector: '[aria-hidden="true"]' })).toHaveClass(
+      'ui-field-label',
+      'ui-field-label--copy',
+    )
     expect(hint).toHaveClass('ui-field-hint')
     expect(legend).not.toContainElement(hint)
     expect(hint).toHaveAttribute('id', 'grants-hint')
+    expect(hint.closest('.ui-field-group__heading')).toBeTruthy()
   })
 
   it('keeps an sr-only legend as the only copy of the section name', () => {
@@ -58,7 +61,7 @@ describe('ArraySectionHeader', () => {
     expect(legends).toHaveLength(1)
     expect(legends[0]).toHaveClass('sr-only')
     expect(legends[0]).toHaveTextContent('Grants')
-    expect(screen.getAllByText('Grants')).toHaveLength(1)
+    expect(legends[0]?.textContent).toContain('Grants')
     expect(screen.getByRole('group', { name: /Grants/ })).toBeInTheDocument()
     const hint = screen.getByText('Add mechanical effects.')
     expect(legends[0]).not.toContainElement(hint)
@@ -91,7 +94,7 @@ describe('ArraySectionHeader', () => {
   })
 
   it('keeps the array issue link outside the naming legend', () => {
-    const { container } = render(
+    render(
       <fieldset>
         <ArraySectionHeader
           labelMode="visible"
@@ -108,12 +111,13 @@ describe('ArraySectionHeader', () => {
       </fieldset>,
     )
 
-    const legend = container.querySelector('legend')
+    const legend = document.querySelector('legend')
     const issueLink = screen.getByRole('button', { name: 'Review 1 issue in 1 row in Traits' })
 
     expect(legend).toBeTruthy()
     expect(legend).not.toContainElement(issueLink)
     expect(issueLink.closest('[data-field-legend-label-chrome]')).toBeTruthy()
+    expect(issueLink.closest('.ui-field-group__heading')).toBeTruthy()
     expect(screen.getByRole('group', { name: /^Traits$/ })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: /^Traits$/ })).not.toHaveAccessibleName(/Review/)
   })

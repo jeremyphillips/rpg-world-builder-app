@@ -14,6 +14,7 @@ import {
   type GalleryCheck,
 } from '../../storybook/form-composition-geometry'
 import { FORM_COMPOSITION_EXPECTED_PX } from '../../storybook/form-composition-geometry.expected'
+import { HeadingLeakNegativeFixture } from './form-composition-heading-leak-negative'
 import {
   FORM_COMPOSITION_GALLERY_FIXTURES,
   type GalleryFixtureGroup,
@@ -154,6 +155,28 @@ function story(group: GalleryFixtureGroup, density: FormDensity): Story {
 
 export const HeadingsComfortable = story('headings', 'comfortable')
 export const HeadingsCompact = story('headings', 'compact')
+
+/** Negative guard — deliberate fieldset grid leak; vitest guard owns enforcement. */
+export const HeadingLeakNegativeGuard: Story = {
+  tags: ['form-heading-negative-guard', 'storybook-test-runner-skip'],
+  render: () => (
+    <div className="p-4">
+      <HeadingLeakNegativeFixture width={320} />
+      <HeadingLeakNegativeFixture width={480} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await runFormCompositionGeometry(canvasElement)
+    const report = window.__formCompositionGeometry
+    if (!report) {
+      throw new Error('HeadingLeakNegativeGuard: geometry probe did not run')
+    }
+    await expect(report.failures).toBeGreaterThan(0)
+    await expect(
+      report.results.some((result) => result.check === 'body-spans-group' && !result.pass),
+    ).toBe(true)
+  },
+}
 export const ArraysComfortable = story('arrays', 'comfortable')
 export const ArraysCompact = story('arrays', 'compact')
 export const NamingComfortable = story('naming', 'comfortable')

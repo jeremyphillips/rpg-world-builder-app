@@ -22,7 +22,11 @@ describe('FormSectionHeader', () => {
       screen.getByText('Tables provide level-based values referenced by this feature.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add table' })).toBeInTheDocument()
-    expect(document.querySelector('.grid')).toHaveClass('items-start')
+    const row = document.querySelector('.ui-form-heading-row')
+    expect(row).toHaveClass('ui-form-heading-row--structural')
+    expect(row?.querySelector('.ui-form-heading-row__hint')).toHaveTextContent(
+      'Tables provide level-based values referenced by this feature.',
+    )
   })
 
   it('centers the action with a single-line heading when no hint is present', () => {
@@ -35,7 +39,9 @@ describe('FormSectionHeader', () => {
       />,
     )
 
-    expect(document.querySelector('.grid')).toHaveClass('items-center')
+    expect(document.querySelector('.ui-form-heading-row')).toHaveClass(
+      'ui-form-heading-row--single-line',
+    )
     expect(screen.getByTestId('count')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add equipment' })).toBeInTheDocument()
   })
@@ -111,12 +117,14 @@ describe('FormSectionHeader', () => {
     const hint = screen.getByText('Add the mechanical effects this feature provides.')
     const addButton = screen.getByRole('button', { name: 'Add grant' })
 
-    expect(legend).toHaveClass('contents')
+    expect(legend).toHaveClass('sr-only')
+    expect(legend).not.toHaveClass('contents')
     expect(legend).not.toHaveClass('ui-field-label')
     expect(legend).not.toContainElement(hint)
     expect(legend).not.toContainElement(addButton)
-    expect(screen.getByText('Grants')).toHaveClass('ui-field-label', 'ui-field-label--copy')
+    const headingRow = container.querySelector('.ui-form-heading-row')
+    expect(headingRow?.querySelector('.ui-form-heading-row__name')).toHaveTextContent('Grants')
     expect(hint).toHaveClass('ui-field-hint')
-    expect(addButton.closest('[data-field-legend-action]')).toBeTruthy()
+    expect(addButton.closest('.ui-form-heading-row__actions')).toBeTruthy()
   })
 })
