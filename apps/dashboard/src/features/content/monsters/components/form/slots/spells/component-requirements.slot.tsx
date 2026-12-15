@@ -3,7 +3,7 @@ import {
   SPELL_COMPONENT_ENTRIES,
   type SpellComponentId,
 } from '@rpg/contracts'
-import { Checkbox, Field } from '@rpg/ui'
+import { Checkbox } from '@rpg/ui'
 import type { FormItem } from '@rpg/ui/form'
 import { useFieldControlProps } from '@rpg/ui/form'
 import { createElement } from 'react'
@@ -43,22 +43,20 @@ export function MonsterSpellComponentOmissionCheckboxControlSlot({
   }
 
   return (
-    <Field.Control>
-      <Checkbox
-        id={controlProps.id}
-        checked={checked}
-        aria-describedby={controlProps['aria-describedby']}
-        aria-invalid={controlProps['aria-invalid']}
-        disabled={controlProps.disabled}
-        onCheckedChange={(nextChecked) => {
-          const selected = new Set(omitted)
-          if (nextChecked === true) selected.add(componentId)
-          else selected.delete(componentId)
-          const next = normalizeOmittedSpellComponents([...selected])
-          writeOmitted(next.length > 0 ? next : undefined)
-        }}
-      />
-    </Field.Control>
+    <Checkbox
+      id={controlProps.id}
+      aria-describedby={controlProps['aria-describedby']}
+      aria-invalid={controlProps['aria-invalid']}
+      disabled={controlProps.disabled}
+      checked={checked}
+      onCheckedChange={(nextChecked) => {
+        const selected = new Set(omitted)
+        if (nextChecked === true) selected.add(componentId)
+        else selected.delete(componentId)
+        const next = normalizeOmittedSpellComponents([...selected])
+        writeOmitted(next.length > 0 ? next : undefined)
+      }}
+    />
   )
 }
 
@@ -94,6 +92,7 @@ export function monsterSpellComponentOmissionFields(boundName = 'omittedComponen
           composition: 'control',
           name: '_omittedSpellComponent_verbal',
           boundNames: [boundName],
+          labelPosition: 'inline',
           heading: { label: SPELL_COMPONENT_ENTRIES.verbal.label },
           render: (ctx) => renderOmissionCheckboxControlSlot('verbal', boundName, ctx),
         },
@@ -102,6 +101,7 @@ export function monsterSpellComponentOmissionFields(boundName = 'omittedComponen
           composition: 'control',
           name: '_omittedSpellComponent_somatic',
           boundNames: [boundName],
+          labelPosition: 'inline',
           heading: { label: SPELL_COMPONENT_ENTRIES.somatic.label },
           render: (ctx) => renderOmissionCheckboxControlSlot('somatic', boundName, ctx),
         },
@@ -110,6 +110,7 @@ export function monsterSpellComponentOmissionFields(boundName = 'omittedComponen
           composition: 'control',
           name: '_omittedSpellComponent_material',
           boundNames: [boundName],
+          labelPosition: 'inline',
           heading: { label: SPELL_COMPONENT_ENTRIES.material.label },
           render: (ctx) => renderOmissionCheckboxControlSlot('material', boundName, ctx),
         },

@@ -53,7 +53,7 @@ describe('Monster spell component omission group', () => {
     const user = userEvent.setup()
     render(<Harness defaultValues={{ omittedComponents: ['somatic', 'verbal'] }} />)
 
-    expect(screen.getByText('Omit components')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Omit components' })).toBeInTheDocument()
     expect(screen.getByText(/select components that aren't required/i)).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'Verbal' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Somatic' })).toBeChecked()

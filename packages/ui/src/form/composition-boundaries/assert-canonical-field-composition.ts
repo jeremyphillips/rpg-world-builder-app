@@ -197,6 +197,36 @@ export function assertCanonicalFieldComposition(source: CompositionSource): Comp
     if (text.includes('...config') || text.includes('...renderConfig')) {
       push(violations, 'project-control-spread', path)
     }
+    if (text.includes('presenceCopy')) {
+      push(violations, 'boolean-presence-copy-projection', path)
+    }
+  }
+
+  if (name === 'boolean-field-registry-renderer.client.tsx' && text.includes('presenceCopy')) {
+    push(violations, 'boolean-presence-copy-renderer', path)
+  }
+
+  if (name === 'control-slot-field-renderer.client.tsx') {
+    if (text.includes('<FieldLayout') && !text.includes('<FormField')) {
+      push(violations, 'control-slot-fieldlayout-bypass', path)
+    }
+  }
+
+  if (
+    isConsumerAppSource(path) &&
+    path.includes('/components/form/slots/') &&
+    /<FieldLayout\b/.test(text)
+  ) {
+    push(violations, 'dashboard-slot-fieldlayout-bypass', path)
+  }
+
+  if (
+    isConsumerAppSource(path) &&
+    path.includes('/components/form/slots/') &&
+    text.includes('ui-field-label') &&
+    !text.includes('FormField')
+  ) {
+    push(violations, 'dashboard-slot-hand-rolled-label', path)
   }
 
   if (name === 'use-field-presence-state.client.tsx') {
@@ -223,6 +253,10 @@ export function assertCanonicalFieldComposition(source: CompositionSource): Comp
     /import\s*\{[^}]*\bOptionalFieldDisclosure\b/.test(text)
   ) {
     push(violations, 'optional-field-disclosure-importer', path)
+  }
+
+  if (text.includes('presenceCopy')) {
+    push(violations, 'presence-copy-fake-control', path)
   }
 
   if (!isTestOrStory(path) && !PRESENCE_MODULE_DEFINITIONS.has(name)) {

@@ -1,0 +1,44 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import {
+  assertValidControlRegionParticipation,
+  fieldControlParticipationDataAttribute,
+  fieldControlRegionParticipates,
+  resolveFieldControlRegionParticipation,
+} from './field-region-participation.lib'
+
+describe('field region participation', () => {
+  it('defaults to interactive band from controlBand', () => {
+    expect(
+      resolveFieldControlRegionParticipation({
+        controlBand: 'content-sized',
+      }),
+    ).toEqual({ kind: 'interactive', band: 'content-sized' })
+  })
+
+  it('treats only absent participation as non-mounting', () => {
+    expect(fieldControlRegionParticipates({ kind: 'absent' })).toBe(false)
+    expect(fieldControlRegionParticipates({ kind: 'interactive', band: 'single-line' })).toBe(true)
+    expect(fieldControlRegionParticipates({ kind: 'copyOnly', node: 'x' })).toBe(true)
+  })
+
+  it('maps participation kinds to data attributes', () => {
+    expect(fieldControlParticipationDataAttribute({ kind: 'absent' })).toBe('absent')
+    expect(fieldControlParticipationDataAttribute({ kind: 'copyOnly', node: 'x' })).toBe(
+      'copy-only',
+    )
+  })
+
+  it('rejects invalid interactive participation shapes in dev', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    assertValidControlRegionParticipation({
+      kind: 'interactive',
+      band: 'single-line',
+      node: 'forbidden' as never,
+    })
+    expect(error).toHaveBeenCalledWith(
+      '[Field] interactive participation cannot carry copy-only node content',
+    )
+    error.mockRestore()
+  })
+})

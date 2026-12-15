@@ -136,6 +136,18 @@ export const fieldLabelRegionVariants = fieldHeadingRegionVariants
  */
 export const fieldMessageRegionVariants = cva(
   cn('ui-field__message min-w-0', fieldAnatomyMessageRegionRowTrackClasses),
+  {
+    variants: {
+      /** Heading region omitted — message owns the control→meta gap in composition. */
+      controlLeadingEdge: {
+        true: 'ui-field__message--control-leading-edge',
+        false: '',
+      },
+    },
+    defaultVariants: {
+      controlLeadingEdge: false,
+    },
+  },
 )
 
 /** Control region — no intrinsic spacing; band sizing lives on the control band. */
@@ -233,7 +245,7 @@ export const fieldInlineControlRowClasses = 'flex flex-wrap items-center gap-3'
  * fixed first-line height (`h-5` / `h-4`) with internal centring; hint stays in
  * `fieldLabelHintStackClasses` below the label, unchanged.
  */
-export const fieldInlineToggleRowClasses = 'flex gap-2'
+export const fieldInlineToggleRowClasses = 'flex min-w-0 flex-nowrap gap-2'
 /** Switch track is `h-5` — centre it on the first label line. */
 export const fieldInlineSwitchControlColumnClasses = 'flex h-5 shrink-0 items-center'
 /** Checkbox root is `size-4` — centre it on the first label line. */

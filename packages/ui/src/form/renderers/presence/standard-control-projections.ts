@@ -19,6 +19,7 @@ import type {
 } from '../../../components/ui/joined-pair-field.types'
 import {
   booleanValueBinding,
+  booleanValuePopulated,
   choiceValuePopulated,
   joinedPairValuePopulated,
   numberValuePopulated,
@@ -331,11 +332,10 @@ export function textSuggestionsRevisionDependsOn(config: FieldConfig): readonly 
   return config.type === 'textSuggestions' ? config.suggestions.dependsOn : []
 }
 
-export const BOOLEAN_CONTROL_KEYS = ['label', 'mode', 'disabled'] as const
+export const BOOLEAN_CONTROL_KEYS = ['label', 'disabled'] as const
 
 export type BooleanControlProjection = {
   label: string
-  mode: 'checkbox' | 'presenceCopy'
   disabled?: boolean
 }
 
@@ -343,15 +343,27 @@ export function projectBooleanControl(config: FieldConfig): BooleanControlProjec
   if (config.type !== 'boolean') {
     throw new Error('projectBooleanControl received a non-boolean field')
   }
-  const hasPresenceCopy = 'optionalDisclosure' in config && config.optionalDisclosure !== undefined
   return {
     label: config.label,
-    mode: hasPresenceCopy ? 'presenceCopy' : 'checkbox',
     disabled: config.disabled,
   }
 }
 
-export function booleanRegistrationValue(_config: FieldConfig): ValueBinding {
+export function booleanRegistrationValue(config: FieldConfig): ValueBinding {
+  if (config.type !== 'boolean') {
+    throw new Error('booleanRegistrationValue received a non-boolean field')
+  }
+  if (
+    config.optionalDisclosure &&
+    Object.prototype.hasOwnProperty.call(config.optionalDisclosure, 'absentValue')
+  ) {
+    const { absentValue } = config.optionalDisclosure
+    return {
+      isPopulated: booleanValuePopulated,
+      clearValue: absentValue,
+      seedValue: true,
+    }
+  }
   return booleanValueBinding
 }
 

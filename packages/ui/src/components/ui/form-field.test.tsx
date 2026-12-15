@@ -8,6 +8,21 @@ import type { FieldPresenceFrame } from '../../form/renderers/presence/field-pre
 import { FormField } from './form-field'
 
 describe('FormField', () => {
+  it('hoists container chrome outside the anatomy field root', () => {
+    const { container } = render(
+      <FormField id="note" label="Note" chrome={{ variant: 'container' }}>
+        <input id="note" />
+      </FormField>,
+    )
+    const fieldRoot = container.querySelector('[data-field-anatomy]')
+    const chromeShell = fieldRoot?.parentElement
+    expect(fieldRoot).toBeTruthy()
+    expect(chromeShell?.className).toMatch(/bg-field-container|rounded/)
+    expect(fieldRoot?.parentElement).toBe(chromeShell)
+    expect(fieldRoot?.querySelector('[data-field-label-region]')).toBeTruthy()
+    expect(fieldRoot?.children[0]).toHaveAttribute('data-field-label-region')
+  })
+
   it('links the label to its control via htmlFor/id', () => {
     render(
       <FormField id="name" label="Name">

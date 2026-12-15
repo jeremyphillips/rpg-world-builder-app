@@ -61,6 +61,11 @@ function renderRating(defaultValues: RatingValues) {
           composition: 'control',
           name: '_challengeRatingZeroXp',
           boundNames: ['experiencePointsOverride'],
+          labelPosition: 'inline',
+          visibility: {
+            dependsOn: ['challengeRating'],
+            visibleWhen: (values) => values.challengeRating === '0',
+          },
           heading: {
             label: MONSTER_AWARDS_ZERO_XP_LABEL,
             hint: { text: MONSTER_AWARDS_ZERO_XP_HINT, position: 'below-label' },
@@ -99,8 +104,12 @@ async function chooseRating(user: ReturnType<typeof userEvent.setup>, rating: '0
 describe('CR 0 zero-XP checkbox', () => {
   it('loads checked when the saved override is 0', async () => {
     const formRef = renderRating({ challengeRating: '0', experiencePointsOverride: 0 })
+    const container = document.body
+    const control = zeroXpCheckbox()
 
-    expect(zeroXpCheckbox()).toBeChecked()
+    expect(control).toBeChecked()
+    expect(control).toHaveAccessibleName(MONSTER_AWARDS_ZERO_XP_LABEL)
+    expect(container.querySelector('[data-field-control-region]')).toBeTruthy()
     expect(screen.getByText(/XP 0/)).toBeTruthy()
     await waitFor(() => {
       expect(formRef.current?.getValues().experiencePointsOverride).toBe(0)
@@ -117,8 +126,12 @@ describe('CR 0 zero-XP checkbox', () => {
 
   it('hides the checkbox when the loaded rating is not 0', () => {
     renderRating({ challengeRating: '1' })
+    const combobox = screen.getByRole('combobox', { name: MONSTER_CHALLENGE_HEADING })
 
     expect(zeroXpCheckbox()).toBeNull()
+    expect(screen.queryByText(MONSTER_AWARDS_ZERO_XP_LABEL)).toBeNull()
+    expect(screen.queryByText(MONSTER_AWARDS_ZERO_XP_HINT)).toBeNull()
+    expect(combobox.getAttribute('aria-describedby') ?? '').not.toContain('ZeroXp')
     expect(screen.getByText(/XP 200/)).toBeTruthy()
   })
 
@@ -130,6 +143,7 @@ describe('CR 0 zero-XP checkbox', () => {
 
     await waitFor(() => {
       expect(zeroXpCheckbox()).toBeNull()
+      expect(screen.queryByText(MONSTER_AWARDS_ZERO_XP_LABEL)).toBeNull()
       expect(formRef.current?.getValues().experiencePointsOverride).toBeUndefined()
     })
     expect(screen.getByText(/XP 200/)).toBeTruthy()

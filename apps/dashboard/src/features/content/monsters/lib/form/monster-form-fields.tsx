@@ -150,6 +150,11 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
           composition: 'control',
           name: '_challengeRatingZeroXp',
           boundNames: ['experiencePointsOverride'],
+          labelPosition: 'inline',
+          visibility: {
+            dependsOn: ['challengeRating'],
+            visibleWhen: (values) => values.challengeRating === '0',
+          },
           heading: {
             label: MONSTER_AWARDS_ZERO_XP_LABEL,
             hint: { text: MONSTER_AWARDS_ZERO_XP_HINT, position: 'below-label' },

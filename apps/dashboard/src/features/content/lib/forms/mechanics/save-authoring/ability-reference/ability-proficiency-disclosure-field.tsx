@@ -85,6 +85,7 @@ export function AbilityProficiencyDisclosureField({
         addLabel: copy.addLabel,
         removeLabel: 'Remove proficiency bonus',
         expandWhenPopulated: true,
+        openParticipation: 'copyOnly',
       },
     }
   }, [copy.addLabel, copy.hint, name, proficient])

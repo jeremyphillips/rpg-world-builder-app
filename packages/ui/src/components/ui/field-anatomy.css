@@ -10,6 +10,15 @@
     row-gap: var(--field-region-gap, calc(var(--spacing) * 1.5));
   }
 
+  /* sr-only / omitted heading: control is the first track — explicit message edge. */
+  .ui-field:has(> [data-field-control-region]:first-child) {
+    row-gap: 0;
+  }
+
+  .ui-field__message--control-leading-edge {
+    margin-top: var(--field-region-gap, calc(var(--spacing) * 1.5));
+  }
+
   .ui-field-anatomy {
     display: flex;
     flex-direction: column;

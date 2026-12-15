@@ -13,13 +13,24 @@ import {
   resolveFieldHeadingRegionVisible,
   resolveFieldMessageRegionVisible,
 } from './field-anatomy-region-visibility.lib'
-import { resolveFieldPresentation } from './field-row-presentation.lib'
+import { resolveFieldPresentation, type FieldLabelLayout } from './field-row-presentation.lib'
+import {
+  fieldInlineCheckboxControlColumnClasses,
+  fieldInlineToggleRowClasses,
+  fieldLabelHintStackClasses,
+} from './field.variants'
 import { cn } from '../../lib/utils'
 import { FieldLayoutLabelRegionContent } from './field-layout-label-region.client'
 import { FieldLayoutMessageRegionContent } from './field-layout-message-region.client'
 import { useOwnedLabelVisibility } from './owned-label-visibility.lib'
 import { resolveFieldLayoutRecommendation } from './field-recommendation.lib'
 import type { FieldLayoutRecommendation } from './field-recommendation.types'
+import {
+  assertValidControlRegionParticipation,
+  fieldControlParticipationDataAttribute,
+  resolveFieldControlRegionParticipation,
+  type FieldControlRegionParticipation,
+} from './field-region-participation.lib'
 
 export interface FieldLayoutProps {
   label: ReactNode
@@ -35,6 +46,8 @@ export interface FieldLayoutProps {
   controlSize?: FieldSize
   /** Default `single-line`. Use `content-sized` for multiline / compound shells. */
   controlBand?: FieldControlBand
+  /** Declared control-region participation; defaults to interactive + `controlBand`. */
+  controlParticipation?: FieldControlRegionParticipation
   /**
    * Explicit override for the owned label. Omitted values read `Field.Root`.
    * Do not default this to `'visible'` — that would shadow the root.
@@ -47,6 +60,8 @@ export interface FieldLayoutProps {
   showMessageRegion?: boolean
   /** Custom message-track content (e.g. optional disclosure open guidance). */
   layoutMessage?: ReactNode
+  /** Inline toggles — label + control share one band (checkbox / switch slots). */
+  labelLayout?: FieldLabelLayout
 }
 
 /**
@@ -69,9 +84,11 @@ export function FieldLayout({
   size = 'md',
   controlSize,
   controlBand = 'single-line',
+  controlParticipation,
   labelVisibility,
   showMessageRegion = true,
   layoutMessage,
+  labelLayout = 'stacked',
 }: FieldLayoutProps) {
   const {
     hintPosition,
@@ -80,6 +97,7 @@ export function FieldLayout({
     hasError,
     hasHint,
     hasDerivedMeta,
+    reserveDerivedMetaSpace,
     preserveEmptyAnatomyRegions,
   } = useFieldRootContext('FieldLayout')
   const resolvedControlSize = controlSize ?? contextControlSize
@@ -87,11 +105,26 @@ export function FieldLayout({
   const resolvedRecommendation = resolveFieldLayoutRecommendation(hintPosition, recommendation)
   const showVisibleLabel = Boolean(label) && visibility !== 'srOnly'
   const accessibleLabel = visibility === 'srOnly' ? label : null
+  const resolvedControlParticipation = resolveFieldControlRegionParticipation({
+    participation: controlParticipation,
+    controlBand,
+  })
+  assertValidControlRegionParticipation(resolvedControlParticipation)
+  const interactiveBand =
+    resolvedControlParticipation.kind === 'interactive'
+      ? (resolvedControlParticipation.band ?? controlBand)
+      : controlBand
+  const resolvedLabelLayout: FieldLabelLayout =
+    labelLayout === 'inline' && showVisibleLabel
+      ? 'inline'
+      : showVisibleLabel
+        ? 'stacked'
+        : 'hidden'
   const presentation = resolveFieldPresentation({
     size,
     controlSize: resolvedControlSize,
-    labelLayout: showVisibleLabel ? 'stacked' : 'hidden',
-    controlBand,
+    labelLayout: resolvedLabelLayout,
+    controlBand: interactiveBand,
   })
 
   const controlNode = wrapControl ? (
@@ -100,21 +133,52 @@ export function FieldLayout({
     control
   )
 
-  const bandedControl = (
-    <div className={presentation.controlBandClassName}>
-      {accessibleLabel}
-      {controlNode}
-    </div>
-  )
+  const participationAttr = fieldControlParticipationDataAttribute(resolvedControlParticipation)
 
-  const showHeadingRegion = resolveFieldHeadingRegionVisible({
-    preserveEmptyRegions: preserveEmptyAnatomyRegions,
-    showVisibleLabel,
-    hasLabel: Boolean(label),
-    hintPosition,
-    hasHint,
-    hasRecommendation: Boolean(resolvedRecommendation),
-  })
+  const inlineToggleControl =
+    resolvedLabelLayout === 'inline' ? (
+      <div className={presentation.controlBandClassName}>
+        <div className={fieldInlineToggleRowClasses}>
+          <div className={fieldInlineCheckboxControlColumnClasses}>{controlNode}</div>
+          <div className={cn(fieldLabelHintStackClasses, 'min-w-0 flex-1')}>
+            {label}
+            {hintPosition === 'below-label' ? <Field.Hint /> : null}
+          </div>
+        </div>
+      </div>
+    ) : null
+
+  const bandedControl =
+    resolvedControlParticipation.kind === 'interactive' ? (
+      resolvedLabelLayout === 'inline' ? (
+        inlineToggleControl
+      ) : (
+        <div className={presentation.controlBandClassName}>
+          {accessibleLabel}
+          {controlNode}
+        </div>
+      )
+    ) : null
+
+  const controlRegionChild =
+    resolvedControlParticipation.kind === 'absent'
+      ? null
+      : resolvedControlParticipation.kind === 'copyOnly'
+        ? resolvedControlParticipation.node
+        : resolvedControlParticipation.kind === 'semanticOnly'
+          ? resolvedControlParticipation.node
+          : bandedControl
+
+  const showHeadingRegion =
+    resolvedLabelLayout !== 'inline' &&
+    resolveFieldHeadingRegionVisible({
+      preserveEmptyRegions: preserveEmptyAnatomyRegions,
+      showVisibleLabel,
+      hasLabel: Boolean(label),
+      hintPosition,
+      hasHint,
+      hasRecommendation: Boolean(resolvedRecommendation),
+    })
   const showMessageRegionNode =
     layoutMessage != null ||
     resolveFieldMessageRegionVisible({
@@ -124,24 +188,33 @@ export function FieldLayout({
       hasHint,
       hasError,
       hasDerivedMeta,
+      reserveDerivedMetaSpace,
     })
+  const controlLeadsAnatomy =
+    !showHeadingRegion && controlRegionChild != null && showMessageRegionNode
+
+  const headingRegionContent = (
+    <FieldLayoutLabelRegionContent
+      hintPosition={hintPosition}
+      showVisibleLabel={showVisibleLabel}
+      label={showVisibleLabel ? label : null}
+      recommendation={resolvedRecommendation}
+      autoRowIntrinsicSizing={autoRowIntrinsicSizing}
+    />
+  )
 
   const regions = (
     <>
       {showHeadingRegion ? (
-        <FieldLabelRegion size={size}>
-          <FieldLayoutLabelRegionContent
-            hintPosition={hintPosition}
-            showVisibleLabel={showVisibleLabel}
-            label={showVisibleLabel ? label : null}
-            recommendation={resolvedRecommendation}
-            autoRowIntrinsicSizing={autoRowIntrinsicSizing}
-          />
-        </FieldLabelRegion>
+        <FieldLabelRegion size={size}>{headingRegionContent}</FieldLabelRegion>
       ) : null}
-      <FieldControlRegion>{bandedControl}</FieldControlRegion>
+      {controlRegionChild != null ? (
+        <FieldControlRegion data-field-region-participation={participationAttr}>
+          {controlRegionChild}
+        </FieldControlRegion>
+      ) : null}
       {showMessageRegionNode ? (
-        <FieldMessageRegion size={size}>
+        <FieldMessageRegion size={size} controlLeadingEdge={controlLeadsAnatomy}>
           {layoutMessage ?? (
             <FieldLayoutMessageRegionContent
               hintPosition={hintPosition}

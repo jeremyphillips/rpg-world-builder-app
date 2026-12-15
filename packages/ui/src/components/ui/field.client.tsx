@@ -33,6 +33,7 @@ interface FieldContextValue {
   hasError: boolean
   hasHint: boolean
   hasDerivedMeta: boolean
+  reserveDerivedMetaSpace: boolean
   describedBy: string | undefined
   hintPosition: FieldHintPosition
   size: FieldSize
@@ -154,8 +155,9 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
   ) => {
     const generatedId = React.useId()
     const controlId = id ?? generatedId
-    const { meta: derivedMeta } = useFieldDerivedMetaContext()
-    const hasDerivedMeta = Boolean(derivedMeta?.rows.length)
+    const { meta: derivedMeta, reserveSpace: reserveDerivedMetaSpace } =
+      useFieldDerivedMetaContext()
+    const hasDerivedMeta = Boolean(derivedMeta?.rows.length) || Boolean(reserveDerivedMetaSpace)
     const inAnatomyRow = useFieldRowParticipation()
     const anatomyGridPlacement = useFieldAnatomyGridPlacement()
     const effectiveRowParticipation = rowParticipation || inAnatomyRow
@@ -179,6 +181,7 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
           controlSize,
           required,
           hasDerivedMeta,
+          reserveDerivedMetaSpace,
           labelVisibility,
           autoRowIntrinsicSizing,
         }),
@@ -196,6 +199,7 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
         controlSize,
         required,
         hasDerivedMeta,
+        reserveDerivedMetaSpace,
         labelVisibility,
         autoRowIntrinsicSizing,
         effectiveRowParticipation,

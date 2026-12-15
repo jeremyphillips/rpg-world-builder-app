@@ -17,6 +17,8 @@ export type GalleryAnchor =
   | { text: string; occurrence?: number }
   /** Control region (or first control) of the field whose visible name is `control`. */
   | { control: string }
+  /** Heading/label region (`[data-field-label-region]`) of the field whose visible name is `labelRegion`. */
+  | { labelRegion: string }
   /** Union of field roots, rows, and array items inside the fieldset whose visible name is `body`. */
   | { body: string }
   /** The fixture box. */
@@ -144,6 +146,16 @@ function resolveControl(root: Element, label: string): Element | null {
   return visibleControls(container).find((el) => !el.contains(nameEl)) ?? null
 }
 
+function resolveLabelRegion(root: Element, label: string): Element | null {
+  const nameEl = findTextElement(root, label)
+  if (!nameEl) return null
+  const container = fieldContainer(nameEl)
+  if (!container) return null
+  const region = container.querySelector('[data-field-label-region]')
+  if (!region || !isVisibleBox(region)) return null
+  return region
+}
+
 type Box = {
   left: number
   right: number
@@ -195,6 +207,7 @@ function resolveBody(root: Element, label: string): Box | null {
 function resolveElement(root: Element, anchor: GalleryAnchor): Element | null {
   if ('text' in anchor) return findTextElement(root, anchor.text, anchor.occurrence)
   if ('control' in anchor) return resolveControl(root, anchor.control)
+  if ('labelRegion' in anchor) return resolveLabelRegion(root, anchor.labelRegion)
   if ('selector' in anchor) return root.querySelector(anchor.selector)
   if ('fixture' in anchor) return root
   return null

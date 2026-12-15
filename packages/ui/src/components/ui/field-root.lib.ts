@@ -22,6 +22,7 @@ export type FieldRootContextInput = {
   controlSize?: FieldSize
   required: boolean
   hasDerivedMeta: boolean
+  reserveDerivedMetaSpace?: boolean
   /** Omitted on the root means readers fall through to visible. Nested roots do not inherit. */
   labelVisibility?: FieldLabelVisibility
   autoRowIntrinsicSizing: boolean
@@ -49,6 +50,7 @@ export function buildFieldRootContextValue(input: FieldRootContextInput) {
     hasError,
     hasHint,
     hasDerivedMeta: input.hasDerivedMeta,
+    reserveDerivedMetaSpace: Boolean(input.reserveDerivedMetaSpace),
     describedBy,
     hintPosition: input.hintPosition,
     size: input.size,

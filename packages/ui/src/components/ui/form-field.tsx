@@ -38,6 +38,7 @@ import {
   useFieldPresenceState,
 } from '../../form/renderers/presence/use-field-presence-state.client'
 import { buildFieldPresenceRegions } from '../../form/renderers/presence/build-field-presence-regions'
+import type { FieldControlRegionParticipation } from './field-region-participation.lib'
 
 export interface FormFieldProps {
   id: string
@@ -63,6 +64,7 @@ export interface FormFieldProps {
   chrome?: FieldChrome
   /** Default `single-line`. Use `content-sized` for multiline / compound shells. */
   controlBand?: FieldControlBand
+  controlParticipation?: FieldControlRegionParticipation
   /**
    * When false, `children` render as-is. Default true wraps them in `Field.Control`
    * on the column, settings, and inline paths. A collapsed presence control stays
@@ -265,6 +267,7 @@ export function FormField({
   labelPosition = 'above',
   chrome,
   controlBand = 'single-line',
+  controlParticipation,
   wrapControl = true,
   children,
 }: FormFieldProps) {
@@ -333,6 +336,46 @@ export function FormField({
         >
           {composed.node}
         </FormFieldSettingsRoot>
+      ) : labelPosition === 'inline' && !presence.active ? (
+        (() => {
+          const layoutChrome = hasActiveFieldChrome(chrome) ? undefined : chrome
+          const inlineRoot = (
+            <Field.Root
+              id={id}
+              error={error}
+              invalid={invalid}
+              describedBy={describedBy}
+              hint={showMessageRegion ? hint : undefined}
+              hintPosition={hintPosition}
+              required={required}
+              width={rootWidth}
+              size={size}
+              controlSize={controlSize}
+              labelVisibility={labelVisibility}
+              anatomy
+            >
+              <FieldLayout
+                label={regions.label}
+                control={composed.node}
+                wrapControl={composed.wrap}
+                chrome={layoutChrome}
+                size={size}
+                controlSize={controlSize}
+                controlBand={controlBand}
+                controlParticipation={controlParticipation}
+                showMessageRegion={showMessageRegion}
+                labelLayout={mapFormLabelPositionToLayout(labelPosition)}
+              />
+            </Field.Root>
+          )
+          return hasActiveFieldChrome(chrome) ? (
+            <FieldChromeShell chrome={chrome} size={size}>
+              {inlineRoot}
+            </FieldChromeShell>
+          ) : (
+            inlineRoot
+          )
+        })()
       ) : labelPosition === 'inline' ? (
         <Field.Root
           id={id}
@@ -368,33 +411,46 @@ export function FormField({
           )}
         </Field.Root>
       ) : (
-        <Field.Root
-          id={id}
-          error={error}
-          invalid={invalid}
-          describedBy={describedBy}
-          hint={showMessageRegion ? hint : undefined}
-          hintPosition={hintPosition}
-          hintIcon={hintIcon}
-          required={required}
-          size={size}
-          controlSize={controlSize}
-          width={rootWidth}
-          labelVisibility={labelVisibility}
-          anatomy
-        >
-          <FieldLayout
-            recommendation={recommendation}
-            label={regions.label}
-            control={composed.node}
-            wrapControl={composed.wrap}
-            chrome={chrome}
-            size={size}
-            controlSize={controlSize}
-            controlBand={controlBand}
-            showMessageRegion={showMessageRegion}
-          />
-        </Field.Root>
+        (() => {
+          const layoutChrome = hasActiveFieldChrome(chrome) ? undefined : chrome
+          const columnRoot = (
+            <Field.Root
+              id={id}
+              error={error}
+              invalid={invalid}
+              describedBy={describedBy}
+              hint={showMessageRegion ? hint : undefined}
+              hintPosition={hintPosition}
+              hintIcon={hintIcon}
+              required={required}
+              size={size}
+              controlSize={controlSize}
+              width={rootWidth}
+              labelVisibility={labelVisibility}
+              anatomy
+            >
+              <FieldLayout
+                recommendation={recommendation}
+                label={regions.label}
+                control={composed.node}
+                wrapControl={composed.wrap}
+                chrome={layoutChrome}
+                size={size}
+                controlSize={controlSize}
+                controlBand={controlBand}
+                controlParticipation={controlParticipation}
+                showMessageRegion={showMessageRegion}
+              />
+            </Field.Root>
+          )
+          return hasActiveFieldChrome(chrome) ? (
+            <FieldChromeShell chrome={chrome} size={size}>
+              {columnRoot}
+            </FieldChromeShell>
+          ) : (
+            columnRoot
+          )
+        })()
       )}
     </>
   )

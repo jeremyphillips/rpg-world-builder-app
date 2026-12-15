@@ -9,7 +9,12 @@ import type { SemanticSurfaceTone } from '../../components/ui/field-dependent.va
 
 /** Legacy scope split — ignored; the default nest always wraps dependents. */
 import type { SurfaceConfig } from '../../components/ui/visual-vocabulary.types'
-import type { FieldSeparator, FormHeadingScale } from '../../components/ui/field.variants'
+import type {
+  FieldLabelPosition,
+  FieldSeparator,
+  FormHeadingScale,
+} from '../../components/ui/field.variants'
+import type { FieldControlBand } from '../../components/ui/field-control-band.variants'
 import type { ArrayResolveFieldsFn } from '../config/array/array-resolve-fields.lib'
 import type { ArrayAddMenuConfig } from '../config/array/array-add-menu.lib'
 import type { ArrayItemShellRenderProps } from '../config/array/array-item-shell-render.types'
@@ -615,6 +620,9 @@ export type ControlSlotConfig = SlotConfigCommon & {
   heading?: FormHeading
   required?: boolean
   disabled?: boolean
+  /** Reuses `FormField` presentation resolution — same vocabulary as leaf fields. */
+  labelPosition?: FieldLabelPosition | 'inline'
+  controlBand?: FieldControlBand
   render: (ctx: SlotRenderContext) => ReactNode
 }
 

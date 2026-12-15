@@ -30,6 +30,7 @@
 
   .ui-field-label--placement-inlineSwitch {
     min-height: 1.25rem;
+    white-space: nowrap;
   }
 
   .ui-field-label--placement-inlineCheckbox {

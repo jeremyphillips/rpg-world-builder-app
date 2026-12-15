@@ -1,11 +1,15 @@
 'use client'
 
+import {
+  normalizeOmittedSpellComponents,
+  SPELL_COMPONENT_ENTRIES,
+  type SpellComponentId,
+} from '@rpg/contracts'
 import type { ReactNode } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import { Checkbox } from '../../components/ui/checkbox.client'
-import { CheckboxOption } from '../../components/ui/checkbox-option.client'
-import { Field } from '../../components/ui/field.client'
+import { Textarea } from '../../components/ui/textarea.client'
 import type { FormItem } from '../../form/field-config'
 import type { FormDensity } from '../../form/form-density'
 import { useFieldControlProps } from '../../form/hooks/use-field-control-props.client'
@@ -39,6 +43,7 @@ export type GalleryFixtureSpec = {
 
 const text = (value: string): GalleryAnchor => ({ text: value })
 const control = (label: string): GalleryAnchor => ({ control: label })
+const labelRegion = (label: string): GalleryAnchor => ({ labelRegion: label })
 const body = (label: string): GalleryAnchor => ({ body: label })
 /** The disclosed group, nested in its production parent group. */
 const groupFieldset: GalleryAnchor = { selector: 'fieldset fieldset' }
@@ -659,37 +664,63 @@ const TURN_LIMIT_HINT = "Can't take this action again until the start of its nex
 const ZERO_XP_LABEL = 'Awards 0 XP'
 const ZERO_XP_HINT = 'Some CR 0 creatures award no XP. When checked, XP shows as 0.'
 
-function TurnLimitCheckboxSlot(): ReactNode {
-  const controlProps = useFieldControlProps()
-  const { setValue } = useFormContext()
-  const enabled = useWatch({ name: 'onceUntilNextTurn' })
-  return (
-    <Field.Control>
-      <Checkbox
-        id={controlProps.id}
-        checked={enabled === true}
-        aria-describedby={controlProps['aria-describedby']}
-        onCheckedChange={(checked) =>
-          setValue('onceUntilNextTurn', checked === true ? true : undefined, { shouldDirty: true })
-        }
-      />
-    </Field.Control>
-  )
-}
-
 function ZeroXpCheckboxOptionSlot(): ReactNode {
   const controlProps = useFieldControlProps()
   const { setValue } = useFormContext()
   const awardsZeroXp = useWatch({ name: 'experiencePointsOverride' })
   return (
-    <CheckboxOption
+    <Checkbox
       id={controlProps.id}
-      describedBy={controlProps['aria-describedby']}
-      label={<span className="sr-only">{ZERO_XP_LABEL}</span>}
+      aria-describedby={controlProps['aria-describedby']}
       checked={awardsZeroXp === 0}
       onCheckedChange={(checked) =>
         setValue('experiencePointsOverride', checked ? 0 : undefined, { shouldDirty: true })
       }
+    />
+  )
+}
+
+const OMITTED_SPELL_VERBAL_LABEL = SPELL_COMPONENT_ENTRIES.verbal.label
+
+function readOmittedSpellComponents(value: unknown): SpellComponentId[] {
+  if (!Array.isArray(value)) return []
+  return normalizeOmittedSpellComponents(value as SpellComponentId[])
+}
+
+function OmittedSpellVerbalControlSlot(): ReactNode {
+  const controlProps = useFieldControlProps()
+  const { setValue } = useFormContext()
+  const omitted = readOmittedSpellComponents(useWatch({ name: 'omittedComponents' }))
+  const checked = omitted.includes('verbal')
+
+  return (
+    <Checkbox
+      id={controlProps.id}
+      aria-describedby={controlProps['aria-describedby']}
+      aria-invalid={controlProps['aria-invalid']}
+      disabled={controlProps.disabled}
+      checked={checked}
+      onCheckedChange={(nextChecked) => {
+        const selected = new Set(omitted)
+        if (nextChecked === true) selected.add('verbal')
+        else selected.delete('verbal')
+        const next = normalizeOmittedSpellComponents([...selected])
+        setValue('omittedComponents', next.length > 0 ? next : undefined, { shouldDirty: true })
+      }}
+    />
+  )
+}
+
+function ContentSizedNotesControlSlot(): ReactNode {
+  const { register } = useFormContext<{ notes: string }>()
+  const { controlSize, ...controlProps } = useFieldControlProps()
+  return (
+    <Textarea
+      {...register('notes')}
+      {...controlProps}
+      size={controlSize}
+      rows={3}
+      aria-invalid={controlProps['aria-invalid']}
     />
   )
 }
@@ -714,6 +745,7 @@ const participationFixtures: GalleryFixtureSpec[] = [
           addLabel: PROFICIENCY_LABEL,
           removeLabel: 'Remove proficiency bonus',
           expandWhenPopulated: true,
+          openParticipation: 'copyOnly',
         },
       },
     ],
@@ -722,7 +754,7 @@ const participationFixtures: GalleryFixtureSpec[] = [
       {
         kind: 'gap',
         id: 'heading-to-hint',
-        from: text(PROFICIENCY_LABEL),
+        from: labelRegion(PROFICIENCY_LABEL),
         to: text(PROFICIENCY_HINT),
         px: e.regionGap,
       },
@@ -763,26 +795,61 @@ const participationFixtures: GalleryFixtureSpec[] = [
     ],
   },
   {
-    id: 'participation-turn-limit-slot',
+    id: 'participation-turn-limit-presence',
     group: 'participation',
-    title: 'Turn limit as checkbox control slot (current)',
-    source: 'monsterActionTurnLimitField + MonsterActionTurnLimitControlSlot',
+    title: 'Turn limit copy-only presence (open)',
+    source: 'monsterActionTurnLimitField boolean optionalDisclosure',
     defaultValues: { onceUntilNextTurn: true },
     items: [
       {
-        kind: 'slot',
-        composition: 'control',
-        name: '_turnLimit',
-        boundNames: ['onceUntilNextTurn'],
-        heading: {
-          label: TURN_LIMIT_LABEL,
-          hint: { text: TURN_LIMIT_HINT, position: 'below-label' },
+        type: 'boolean',
+        name: 'onceUntilNextTurn',
+        label: TURN_LIMIT_LABEL,
+        shouldUnregister: false,
+        optionalDisclosure: {
+          intent: 'add',
+          actionSubject: 'turn limit',
+          removeLabel: 'Remove turn limit',
+          openParticipation: 'copyOnly',
+          absentValue: undefined,
+          expandWhenPopulated: true,
+          summary: {
+            dependsOn: [],
+            resolve: (_values, state) => (state.open ? TURN_LIMIT_HINT : undefined),
+          },
         },
-        render: () => <TurnLimitCheckboxSlot />,
       },
     ],
     checks: () => [
       { kind: 'absent', id: 'no-checkbox-copy-only-presence', selector: checkboxSelector },
+      { kind: 'noEmptyBand', id: 'no-empty-control-band', field: TURN_LIMIT_LABEL },
+      noOverflow,
+    ],
+  },
+  {
+    id: 'participation-omitted-spell-component-inline',
+    group: 'participation',
+    title: 'Omitted spell component control slot (inline)',
+    source: '_omittedSpellComponent_verbal (component-requirements.slot.tsx)',
+    defaultValues: { omittedComponents: ['verbal'] },
+    items: [
+      {
+        kind: 'slot',
+        composition: 'control',
+        name: '_omittedSpellComponent_verbal',
+        boundNames: ['omittedComponents'],
+        labelPosition: 'inline',
+        heading: { label: OMITTED_SPELL_VERBAL_LABEL },
+        render: () => <OmittedSpellVerbalControlSlot />,
+      },
+    ],
+    checks: () => [
+      {
+        kind: 'sameLine',
+        id: 'checkbox-beside-label',
+        a: text(OMITTED_SPELL_VERBAL_LABEL),
+        b: { selector: checkboxSelector },
+      },
       noOverflow,
     ],
   },
@@ -798,6 +865,7 @@ const participationFixtures: GalleryFixtureSpec[] = [
         composition: 'control',
         name: '_challengeRatingZeroXp',
         boundNames: ['experiencePointsOverride'],
+        labelPosition: 'inline',
         heading: { label: ZERO_XP_LABEL, hint: { text: ZERO_XP_HINT, position: 'below-label' } },
         render: () => <ZeroXpCheckboxOptionSlot />,
       },
@@ -808,6 +876,36 @@ const participationFixtures: GalleryFixtureSpec[] = [
         id: 'checkbox-beside-label',
         a: text(ZERO_XP_LABEL),
         b: { selector: checkboxSelector },
+      },
+      noOverflow,
+    ],
+  },
+  {
+    id: 'participation-control-slot-content-sized',
+    group: 'participation',
+    title: 'Content-sized control slot (textarea)',
+    source: 'control slot with controlBand content-sized',
+    defaultValues: { notes: 'Regional effects.' },
+    items: [
+      {
+        kind: 'slot',
+        composition: 'control',
+        name: '_galleryNotes',
+        boundNames: ['notes'],
+        controlBand: 'content-sized',
+        heading: {
+          label: 'Author notes',
+          hint: { text: 'Shown on the stat block.', position: 'below-label' },
+        },
+        render: () => <ContentSizedNotesControlSlot />,
+      },
+    ],
+    checks: () => [
+      {
+        kind: 'minHeight',
+        id: 'content-sized-band',
+        target: { selector: '[data-field-control-region]' },
+        px: 56,
       },
       noOverflow,
     ],

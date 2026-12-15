@@ -303,6 +303,16 @@ export type OptionalDisclosureConfig = {
    * row and `summary` underneath. Scalar disclosures leave this unset.
    */
   labeled?: boolean
+  /**
+   * While open, whether the control region hosts an editor or copy-only body.
+   * Producers must set explicitly on fields without an interactive open editor.
+   */
+  openParticipation?: 'interactive' | 'copyOnly'
+  /**
+   * Value written on remove / cleared absence (D3). Omitted values use the field
+   * registration default.
+   */
+  absentValue?: unknown
   /** Inherited or status text. `seedWhen` receives these `dependsOn` values. */
   summary?: OptionalDisclosureSummary
   /** Inherited source block while open. Collapsed shells do not render it. */

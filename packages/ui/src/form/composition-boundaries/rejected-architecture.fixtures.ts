@@ -41,6 +41,18 @@ export function clearScalarUnregisterThenUndefined(form, fullName) {
   }, 0)
 }
 `,
+  booleanPresenceCopyFakeControl: `
+export function renderBooleanField() {
+  if (control.mode === 'presenceCopy') {
+    return (
+      <FormField label={control.label} wrapControl={false}>
+        <span className="sr-only" aria-hidden />
+      </FormField>
+    )
+  }
+  return <Checkbox />
+}
+`,
   useStarReturnsBeforeUseCallback: `
 export function useSelectLeafOptionalDisclosureBinding(disclosure, field) {
   if (!disclosure) return undefined
@@ -125,6 +137,33 @@ export function useGroupFieldPresenceCommands({ seedWhen }) {
     seedWhen(dependencyValues)
   }, [seedWhen])
   return { requestAdd, requestRemove: () => {} }
+}
+`,
+  },
+  controlSlotRendererBypass: {
+    path: 'packages/ui/src/form/renderers/fields/control-slot-field-renderer.client.tsx',
+    text: `
+export function ControlSlotFieldRenderer({ config }) {
+  return (
+    <FieldLayout
+      label={config.label}
+      control={config.render()}
+      controlParticipation={{ kind: 'interactive', band: 'single-line' }}
+    />
+  )
+}
+`,
+  },
+  controlSlotParallelPresentation: {
+    path: 'apps/dashboard/src/features/content/monsters/components/form/slots/spells/component-requirements.slot.tsx',
+    text: `
+export function InlineCheckboxSlot() {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="ui-field-label">Material</span>
+      <CheckboxOption label="Material" />
+    </div>
+  )
 }
 `,
   },

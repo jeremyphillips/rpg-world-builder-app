@@ -53,11 +53,16 @@ export function FieldControlRegion({
  * Message region of the flat three-region field anatomy.
  * Hosts derived meta, below-control hints, and validation errors.
  */
-export function FieldMessageRegion({ className, children, ...props }: FieldAnatomyRegionProps) {
+export function FieldMessageRegion({
+  className,
+  children,
+  controlLeadingEdge,
+  ...props
+}: FieldAnatomyRegionProps & { controlLeadingEdge?: boolean }) {
   return (
     <div
       data-field-message-region=""
-      className={cn(fieldMessageRegionVariants(), className)}
+      className={cn(fieldMessageRegionVariants({ controlLeadingEdge }), className)}
       {...props}
     >
       {children}

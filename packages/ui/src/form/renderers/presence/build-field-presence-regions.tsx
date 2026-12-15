@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { isValidElement, type ReactElement, type ReactNode } from 'react'
 
 import type { FieldSize } from '../../../components/ui/field.client'
 import { fieldPresentationSizeProps } from '../../../components/ui/field-presentation.lib'
@@ -24,18 +24,42 @@ function summaryNode(id: string, summary: string | undefined, size: FieldSize): 
   )
 }
 
-function headerRow(label: ReactNode, action: ReactNode, size: FieldSize): ReactNode {
+export type FieldPresenceHeadingLabelProps = {
+  nameCluster: ReactNode
+  actions?: ReactNode
+  hint?: ReactNode
+  size: FieldSize
+}
+
+/** Presence heading row — below-control hints render in the message region via {@link FieldLayout}. */
+export function FieldPresenceHeadingLabel({
+  nameCluster,
+  actions,
+  hint,
+  size,
+}: FieldPresenceHeadingLabelProps) {
   return (
     <FormHeadingRow
       headingScale="field"
       nameCluster={
         <span {...fieldPresentationSizeProps(size)} className={fieldLabelVariants()}>
-          {label}
+          {nameCluster}
         </span>
       }
-      actions={action}
+      actions={actions}
+      hint={hint}
     />
   )
+}
+
+export function isFieldPresenceHeadingLabel(
+  node: ReactNode,
+): node is ReactElement<FieldPresenceHeadingLabelProps> {
+  return isValidElement(node) && node.type === FieldPresenceHeadingLabel
+}
+
+function headerRow(label: ReactNode, action: ReactNode, size: FieldSize): ReactNode {
+  return <FieldPresenceHeadingLabel size={size} nameCluster={label} actions={action} />
 }
 
 /**

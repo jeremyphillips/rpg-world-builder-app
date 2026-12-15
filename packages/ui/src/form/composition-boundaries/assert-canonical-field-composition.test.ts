@@ -325,6 +325,7 @@ describe('useFieldPresenceFrame importers', () => {
         'components/ui/form-field.tsx',
         'components/ui/joined-pair-field-form.client.tsx',
         'components/ui/roll-value-field.client.tsx',
+        'form/renderers/fields/boolean-optional-disclosure-field.client.tsx',
       ].sort(),
     )
   }, 120_000)

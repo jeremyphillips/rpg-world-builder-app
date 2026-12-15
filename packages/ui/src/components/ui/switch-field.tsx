@@ -149,7 +149,7 @@ export function SwitchField({
                 <Switch {...switchProps} />
               </Field.Control>
             </div>
-            <div className={fieldLabelHintStackClasses}>
+            <div className={cn(fieldLabelHintStackClasses, 'min-w-0 flex-1')}>
               {labelNode}
               {!inAnatomyRow && <Field.Hint />}
             </div>

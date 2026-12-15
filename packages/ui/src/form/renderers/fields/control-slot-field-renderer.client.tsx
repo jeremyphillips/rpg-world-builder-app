@@ -1,9 +1,9 @@
 'use client'
 
 import * as React from 'react'
+import { isValidElement, type ReactElement } from 'react'
 
-import { Field } from '../../../components/ui/field.client'
-import { FieldLayout } from '../../../components/ui/field-layout'
+import { FormField } from '../../../components/ui/form-field'
 import {
   hasActiveFieldChrome,
   pickFieldChromeProps,
@@ -18,13 +18,11 @@ import { useFieldPresentationSize, useFormSectionContext } from '../../context/f
 import type { ControlSlotConfig, SlotRenderContext } from '../../field-config'
 import { normalizeFieldHint } from '../../field-config'
 import { resolveFieldLabelVisibility } from '../../form-heading.lib'
-import { FormFieldLabel } from '../../presentation/form-field-label.client'
 import { resolveSlotHeading } from '../../resolve-container-heading.lib'
 import { resolveFieldControlSize } from '../../resolve-field-control-size.lib'
 import { buildFieldShellProps } from '../field-shell-props.lib'
 import { buildSlotRendererIds } from '../field-renderer-config.lib'
 import { FieldSeparatorWrapper } from '../../containers/form-conditional.client'
-import { showOwnedLabelSlot } from '../../../components/ui/owned-label-visibility.lib'
 import { ControlSlotDisabledContext } from '../../hooks/use-field-control-props.client'
 
 export interface ControlSlotFieldRendererProps {
@@ -34,22 +32,12 @@ export interface ControlSlotFieldRendererProps {
   path: string
 }
 
-function ControlSlotBody({
-  render,
-  ctx,
-}: {
-  render: ControlSlotConfig['render']
-  ctx: SlotRenderContext
-}) {
-  return render(ctx)
-}
-
 function withSlotWidth(body: React.ReactNode, width: ControlSlotConfig['width']): React.ReactNode {
   if (!width) return body
   return <div className={fieldWidthVariants({ width })}>{body}</div>
 }
 
-/** Control composition — renderer owns `Field.Root` / `FieldLayout`; slot returns the widget. */
+/** Control composition — renderer owns presentation; slot returns the widget only. */
 export function ControlSlotFieldRenderer({
   config,
   idPrefix,
@@ -74,6 +62,16 @@ export function ControlSlotFieldRenderer({
   const label = heading?.label ?? ''
   const hintPresentation = normalizeFieldHint(heading?.hint)
   const slotCtx: SlotRenderContext = { idPrefix, namePrefix, path }
+  const widget = config.render(slotCtx)
+
+  if (widget == null) {
+    return (
+      <FieldSeparatorWrapper separator={config.separator}>
+        {withSlotWidth(null, config.width)}
+      </FieldSeparatorWrapper>
+    )
+  }
+
   const shell = buildFieldShellProps(
     {
       config: {
@@ -94,18 +92,15 @@ export function ControlSlotFieldRenderer({
     { sizes: 'both', label: 'visible' },
   )
   const chrome = resolvedChrome ?? config.chrome
+  const outerChrome = hasActiveFieldChrome(chrome)
+  const innerChrome = outerChrome ? undefined : pickFieldChromeProps({ chrome }).chrome
   const rootWidth = resolveFieldAnatomyWidth(inAnatomyRow ? config.width : shell.width, chrome)
-  const hintInHeader =
-    Boolean(shell.hint) && (shell.hintPosition ?? 'below-label') !== 'below-control'
-  const headerHasVisibleContent = showOwnedLabelSlot({
-    labelVisibility: shell.labelVisibility,
-    hintInLabelSlot: hintInHeader,
-    hasInfo: false,
-  })
+  const labelPosition = config.labelPosition ?? 'above'
+  const controlElement = isValidElement(widget) ? widget : <>{widget}</>
 
   const field = (
     <ControlSlotDisabledContext.Provider value={Boolean(config.disabled)}>
-      <Field.Root
+      <FormField
         id={shell.id}
         error={shell.error}
         invalid={shell.invalid}
@@ -117,39 +112,29 @@ export function ControlSlotFieldRenderer({
         controlSize={shell.controlSize}
         width={rootWidth}
         labelVisibility={shell.labelVisibility}
-        anatomy
+        labelPosition={labelPosition}
+        chrome={innerChrome}
+        controlBand={config.controlBand}
+        wrapControl={false}
+        label={shell.label}
       >
-        <FieldLayout
-          wrapControl={false}
-          label={
-            headerHasVisibleContent ? (
-              <FormFieldLabel
-                label={shell.label}
-                required={shell.required}
-                labelVisibility={shell.labelVisibility}
-              />
-            ) : null
-          }
-          control={<ControlSlotBody render={config.render} ctx={slotCtx} />}
-          chrome={pickFieldChromeProps({ chrome }).chrome}
-          size={shell.size}
-          controlSize={shell.controlSize}
-        />
-      </Field.Root>
+        {controlElement as ReactElement}
+      </FormField>
     </ControlSlotDisabledContext.Provider>
   )
 
-  const body = hasActiveFieldChrome(chrome) ? (
-    <FormFieldChromeShell chrome={chrome!} size={presentationSize}>
-      {field}
-    </FormFieldChromeShell>
-  ) : (
-    field
-  )
+  const chromedField =
+    outerChrome && chrome ? (
+      <FormFieldChromeShell chrome={chrome} size={presentationSize}>
+        {field}
+      </FormFieldChromeShell>
+    ) : (
+      field
+    )
 
   return (
     <FieldSeparatorWrapper separator={config.separator}>
-      {withSlotWidth(body, config.width)}
+      {withSlotWidth(chromedField, config.width)}
     </FieldSeparatorWrapper>
   )
 }

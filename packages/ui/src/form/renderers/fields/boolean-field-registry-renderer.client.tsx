@@ -2,14 +2,14 @@
 
 import type { ReactElement } from 'react'
 
-import { FormField } from '../../../components/ui/form-field'
 import type { BooleanFieldConfig } from '../../field-config'
 import type { BooleanControlProjection } from '../presence/standard-control-projections'
 import type { RegisteredFieldChrome } from '../presence/field-presence.types'
+import { renderBooleanOptionalDisclosureField } from './boolean-optional-disclosure-field.client'
 import { SingleCheckboxFieldRenderer } from './single-checkbox-field-renderer.client'
 
 export function renderBooleanField({
-  control,
+  control: _control,
   shell,
   field,
   config,
@@ -19,13 +19,15 @@ export function renderBooleanField({
 }: { control: BooleanControlProjection } & RegisteredFieldChrome): ReactElement {
   const booleanConfig = config as BooleanFieldConfig
 
-  if (control.mode === 'presenceCopy') {
-    return (
-      <FormField {...shell} id={id} label={control.label} wrapControl={false}>
-        <span className="sr-only" aria-hidden />
-      </FormField>
-    )
-  }
+  const disclosureField = renderBooleanOptionalDisclosureField({
+    config: booleanConfig,
+    shell,
+    field,
+    presentationSize,
+    controlSize,
+    id,
+  })
+  if (disclosureField) return disclosureField
 
   return (
     <SingleCheckboxFieldRenderer

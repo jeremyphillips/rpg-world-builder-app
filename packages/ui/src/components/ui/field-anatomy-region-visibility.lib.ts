@@ -24,13 +24,17 @@ export function resolveFieldMessageRegionVisible(options: {
   hasHint: boolean
   hasError: boolean
   hasDerivedMeta: boolean
+  /** Stability reservation — message track mounts even when meta rows are empty. */
+  reserveDerivedMetaSpace?: boolean
 }): boolean {
   if (!options.showMessageRegion) return false
   if (options.preserveEmptyRegions) return true
+  const belowControlHint = options.hintPosition === 'below-control' && options.hasHint
   return (
     options.hasDerivedMeta ||
+    Boolean(options.reserveDerivedMetaSpace) ||
     options.hasError ||
-    (options.hintPosition === 'below-control' && options.hasHint)
+    belowControlHint
   )
 }
 
