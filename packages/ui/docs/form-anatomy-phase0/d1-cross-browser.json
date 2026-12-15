@@ -1,0 +1,193 @@
+{
+  "chromium": {
+    "browser": "chromium",
+    "ok": true,
+    "error": null,
+    "summary": {
+      "rendered": true,
+      "groups": [
+        {
+          "legendText": "Alternative movement (required)",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": ["Alternative movement *"],
+          "descriptions": [
+            "The creature has one of these movement modes, in addition to its regular speeds."
+          ],
+          "collapsible": null
+        },
+        {
+          "legendText": "Action replacement",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": ["Action replacement"],
+          "descriptions": [
+            "Replace attacks with one of the selected actions.",
+            "Choose at least one action."
+          ],
+          "invalid": "true",
+          "collapsible": null
+        },
+        {
+          "legendText": "Lair",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": [],
+          "descriptions": ["Regional effects and lair actions."],
+          "collapsible": {
+            "name": "Lair",
+            "expanded": "true"
+          }
+        },
+        {
+          "legendText": "Movement",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": [],
+          "descriptions": [],
+          "collapsible": null
+        },
+        {
+          "legendText": "",
+          "legendClass": "",
+          "ariaHiddenDupes": [],
+          "descriptions": [],
+          "collapsible": null
+        }
+      ],
+      "ariaHiddenCount": 3
+    },
+    "axGroups": [
+      {
+        "role": "group",
+        "name": "Alternative movement (required)",
+        "description": "The creature has one of these movement modes, in addition to its regular speeds."
+      },
+      {
+        "role": "group",
+        "name": "Action replacement",
+        "description": "Replace attacks with one of the selected actions. Choose at least one action."
+      },
+      {
+        "role": "group",
+        "name": "Lair",
+        "description": "Regional effects and lair actions."
+      },
+      {
+        "role": "group",
+        "name": "Movement"
+      }
+    ]
+  },
+  "firefox": {
+    "browser": "firefox",
+    "ok": true,
+    "error": null,
+    "summary": {
+      "rendered": true,
+      "groups": [
+        {
+          "legendText": "Alternative movement (required)",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": ["Alternative movement *"],
+          "descriptions": [
+            "The creature has one of these movement modes, in addition to its regular speeds."
+          ],
+          "collapsible": null
+        },
+        {
+          "legendText": "Action replacement",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": ["Action replacement"],
+          "descriptions": [
+            "Replace attacks with one of the selected actions.",
+            "Choose at least one action."
+          ],
+          "invalid": "true",
+          "collapsible": null
+        },
+        {
+          "legendText": "Lair",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": [],
+          "descriptions": ["Regional effects and lair actions."],
+          "collapsible": {
+            "name": "Lair",
+            "expanded": "true"
+          }
+        },
+        {
+          "legendText": "Movement",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": [],
+          "descriptions": [],
+          "collapsible": null
+        },
+        {
+          "legendText": "",
+          "legendClass": "",
+          "ariaHiddenDupes": [],
+          "descriptions": [],
+          "collapsible": null
+        }
+      ],
+      "ariaHiddenCount": 3
+    }
+  },
+  "webkit": {
+    "browser": "webkit",
+    "ok": true,
+    "error": null,
+    "summary": {
+      "rendered": true,
+      "groups": [
+        {
+          "legendText": "Alternative movement (required)",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": ["Alternative movement *"],
+          "descriptions": [
+            "The creature has one of these movement modes, in addition to its regular speeds."
+          ],
+          "collapsible": null
+        },
+        {
+          "legendText": "Action replacement",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": ["Action replacement"],
+          "descriptions": [
+            "Replace attacks with one of the selected actions.",
+            "Choose at least one action."
+          ],
+          "invalid": "true",
+          "collapsible": null
+        },
+        {
+          "legendText": "Lair",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": [],
+          "descriptions": ["Regional effects and lair actions."],
+          "collapsible": {
+            "name": "Lair",
+            "expanded": "true"
+          }
+        },
+        {
+          "legendText": "Movement",
+          "legendClass": "sr-only",
+          "ariaHiddenDupes": [],
+          "descriptions": [],
+          "collapsible": null
+        },
+        {
+          "legendText": "",
+          "legendClass": "",
+          "ariaHiddenDupes": [],
+          "descriptions": [],
+          "collapsible": null
+        }
+      ],
+      "ariaHiddenCount": 3
+    }
+  },
+  "operatorPending": {
+    "VoiceOver": "unavailable in this agent session",
+    "NVDA": "unavailable in this agent session",
+    "voiceControlLabelInName": "unavailable in this agent session"
+  }
+}

@@ -7,7 +7,9 @@ import {
   snapshotIconGeometryCensus,
 } from '@rpg/config/storybook/icon-geometry-census'
 import type { Page } from '@playwright/test'
-import type { TestRunnerConfig } from '@storybook/test-runner'
+import { getStoryContext, type TestRunnerConfig } from '@storybook/test-runner'
+
+import type { FormCompositionGeometryReport } from '../src/storybook/form-composition-geometry'
 
 const PARITY_OUTPUT_DIR = join(process.cwd(), '.tmp/control-parity/current')
 
@@ -50,15 +52,51 @@ async function snapshotControlParity(page: Page, storyId: string) {
   )
 }
 
+const COMPOSITION_GEOMETRY_OUTPUT_DIR = join(
+  process.cwd(),
+  '.tmp/form-composition-geometry/current',
+)
+
+/** Report mode by default; `FORM_COMPOSITION_GEOMETRY_ENFORCE=1` fails stories with geometry failures. */
+async function recordFormCompositionGeometry(page: Page, storyId: string) {
+  const report = await page.evaluate(
+    () =>
+      (window as { __formCompositionGeometry?: FormCompositionGeometryReport })
+        .__formCompositionGeometry ?? null,
+  )
+  if (!report) {
+    throw new Error(`${storyId}: form composition geometry probe did not run`)
+  }
+
+  mkdirSync(COMPOSITION_GEOMETRY_OUTPUT_DIR, { recursive: true })
+  writeFileSync(
+    join(COMPOSITION_GEOMETRY_OUTPUT_DIR, `${sanitizeFileName(storyId)}.json`),
+    `${JSON.stringify(report, null, 2)}\n`,
+  )
+
+  if (process.env.FORM_COMPOSITION_GEOMETRY_ENFORCE === '1' && report.failures > 0) {
+    const lines = report.results
+      .filter((result) => !result.pass)
+      .map((result) => `  ${result.fixture} ${result.check}: ${result.detail}`)
+    throw new Error(`${storyId}: ${report.failures} geometry failure(s)\n${lines.join('\n')}`)
+  }
+}
+
 const config: TestRunnerConfig = {
   tags: {
     exclude: ['storybook-test-runner-skip', 'phase-7-building-flows'],
   },
   async postVisit(page, context) {
-    if (context.hasFailure) return
-    const tags: string[] = context.tags ?? []
+    // test-runner 0.24.4: context.tags is undefined in postVisit — always use story context.
+    const storyContext = await getStoryContext(page, context)
+    const tags = storyContext.tags ?? []
+    // Record parity even when smoke a11y failed (e.g. pre-existing color-contrast on ClassReference).
     if (tags.includes('control-parity')) {
       await snapshotControlParity(page, context.id)
+    }
+    if (context.hasFailure) return
+    if (tags.includes('form-composition-geometry')) {
+      await recordFormCompositionGeometry(page, context.id)
     }
     const census = await collectIconGeometryCensus(page)
     assertResolvedOwnerIconSizes(census)
