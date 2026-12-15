@@ -7,6 +7,7 @@ import { FormFooterActions, useFormUiContext, useSchemaFormSubmit } from '@rpg/u
 
 import {
   FormUnsavedChangesGuard,
+  type FormLeaveGuardInFormNavigation,
   type UnsavedChangesConfirmController,
 } from '@/lib/form-unsaved-changes-guard'
 import { useUnsavedChangesConfirm } from '@/lib/use-unsaved-changes-confirm'
@@ -133,6 +134,8 @@ export interface ContentFormFooterProps<TFieldValues extends FieldValues> {
   submitLabel: string
   pendingLabel?: string
   pending: boolean
+  /** Route guard only — excludes client `isSubmitting` so validation tab navigation can proceed. */
+  leaveGuardPending?: boolean
   onSaveDraft?: (values: TFieldValues, form: UseFormReturn<TFieldValues>) => void | Promise<void>
   saveDraftPending?: boolean
   /** Unified save session for edit mode — body + campaign access. */
@@ -141,6 +144,8 @@ export interface ContentFormFooterProps<TFieldValues extends FieldValues> {
   extraUnsavedEdits?: boolean
   /** Called when the leave-guard controller is ready — use `runTrusted` after successful create. */
   onLeaveGuardReady?: (guard: Pick<UnsavedChangesConfirmController, 'runTrusted'>) => void
+  /** Content tabbed shells — in-form `?tab=` navigation while dirty. */
+  inFormNavigation?: FormLeaveGuardInFormNavigation
 }
 
 // fallow-ignore-next-line complexity
@@ -151,11 +156,13 @@ export function ContentFormFooter<TFieldValues extends FieldValues>({
   submitLabel,
   pendingLabel = mode === 'create' ? 'Publishing…' : SAVING_LABEL,
   pending,
+  leaveGuardPending,
   onSaveDraft,
   saveDraftPending = false,
   actionState,
   extraUnsavedEdits = false,
   onLeaveGuardReady,
+  inFormNavigation,
 }: ContentFormFooterProps<TFieldValues>) {
   const fallbackActionState = useContentFormActionState({ mode, pending })
   const rulesStale = useArmorClassRulesStale()
@@ -169,7 +176,7 @@ export function ContentFormFooter<TFieldValues extends FieldValues>({
   const isDirty = composeFormLeaveDirty({ dirtyFields, extraUnsavedEdits, subclassEdits })
   const discardGuard = useUnsavedChangesConfirm({ isDirty })
   const { resetValidationPresentation } = useFormUiContext()
-  const leavePending = mode === 'create' ? createPending : pending
+  const leavePending = leaveGuardPending ?? (mode === 'create' ? createPending : pending)
 
   useEffect(() => {
     onLeaveGuardReady?.({ runTrusted: discardGuard.runTrusted })
@@ -216,6 +223,7 @@ export function ContentFormFooter<TFieldValues extends FieldValues>({
       {discardGuard.dialog}
       <FormUnsavedChangesGuard
         discardGuard={discardGuard}
+        inFormNavigation={inFormNavigation}
         pending={leavePending}
         renderDialog={false}
       />

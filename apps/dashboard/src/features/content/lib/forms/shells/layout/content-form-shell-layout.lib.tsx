@@ -11,7 +11,10 @@ import { useMemo } from 'react'
 import { useWatch } from 'react-hook-form'
 import { FormItems, FormRhythmStack, useFormSectionContext, type FormItem } from '@rpg/ui/form'
 
-import type { UnsavedChangesConfirmController } from '@/lib/form-unsaved-changes-guard'
+import type {
+  FormLeaveGuardInFormNavigation,
+  UnsavedChangesConfirmController,
+} from '@/lib/form-unsaved-changes-guard'
 import type { CampaignAvailabilityPresentation } from '@/lib/campaign-availability/campaign-availability-form-fields'
 import { ManagedMediaField, resolveContentMediaFieldConfig } from '@/features/media'
 
@@ -170,6 +173,7 @@ export interface ContentFormFooterShellProps<TFormValues extends FieldValues = F
   onSubmit: (values: TFormValues, form: UseFormReturn<TFormValues>) => Promise<void>
   onSaved?: (event: CoordinatedSaveSavedEvent) => void
   onLeaveGuardReady?: (guard: Pick<UnsavedChangesConfirmController, 'runTrusted'>) => void
+  inFormNavigation?: FormLeaveGuardInFormNavigation
 }
 
 export function ContentFormSaveFooter<TFormValues extends FieldValues>({
@@ -183,6 +187,7 @@ export function ContentFormSaveFooter<TFormValues extends FieldValues>({
   onSubmit,
   onSaved,
   onLeaveGuardReady,
+  inFormNavigation,
 }: ContentFormFooterShellProps<TFormValues> & { form: UseFormReturn<TFormValues> }) {
   const campaignAccess = useCampaignAccessForm()
   const actionState = useContentSaveSession({
@@ -202,11 +207,13 @@ export function ContentFormSaveFooter<TFormValues extends FieldValues>({
       backHref={backHref}
       submitLabel={submitLabel}
       pending={submitPending || form.formState.isSubmitting}
+      leaveGuardPending={formMode === 'create' ? submitPending || saveDraftPending : submitPending}
       onSaveDraft={onSaveDraft}
       saveDraftPending={saveDraftPending}
       actionState={formMode === 'edit' ? actionState : undefined}
       extraUnsavedEdits={extraUnsavedEdits}
       onLeaveGuardReady={onLeaveGuardReady}
+      inFormNavigation={inFormNavigation}
     />
   )
 }

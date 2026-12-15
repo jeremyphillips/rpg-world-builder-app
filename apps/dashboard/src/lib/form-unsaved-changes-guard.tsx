@@ -5,10 +5,18 @@ import { UNSAFE_DataRouterContext, useBlocker } from 'react-router-dom'
 import { useSubclassUnsavedEditsBlocking } from '@/features/content/classes/hooks/use-subclass-unsaved-edits'
 
 import { composeFormLeaveDirty } from './form-leave-dirty'
+import { isInFormOnlyNavigation } from './form-in-form-navigation.lib'
 import {
   useUnsavedChangesConfirm,
   type UnsavedChangesConfirmController,
 } from './use-unsaved-changes-confirm'
+
+export type FormLeaveGuardInFormNavigation = {
+  /** Query params the mounted shell treats as in-form state (e.g. content `tab`). */
+  inFormSearchParams?: readonly string[]
+  /** Mounted shell identity (e.g. content `formKey` / entity key). */
+  formIdentity?: string
+}
 
 function useComposedFormDirtyState(extraUnsavedEdits?: boolean) {
   const { dirtyFields } = useFormState()
@@ -18,40 +26,57 @@ function useComposedFormDirtyState(extraUnsavedEdits?: boolean) {
 
 function FormUnsavedChangesRouterAdapterInner({
   discardGuard,
+  inFormNavigation,
   pending = false,
 }: {
   discardGuard: UnsavedChangesConfirmController
+  inFormNavigation?: FormLeaveGuardInFormNavigation
   pending?: boolean
 }) {
   const isDirtyRef = useRef(discardGuard.isDirty)
   const pendingRef = useRef(pending)
   const discardGuardRef = useRef(discardGuard)
 
-  useEffect(() => {
-    isDirtyRef.current = discardGuard.isDirty
-    pendingRef.current = pending
-    discardGuardRef.current = discardGuard
-  })
+  isDirtyRef.current = discardGuard.isDirty
+  pendingRef.current = pending
+  discardGuardRef.current = discardGuard
 
-  const shouldBlockNavigation = useCallback(
-    ({
-      currentLocation,
-      nextLocation,
-    }: {
+  const shouldBlockNavigationRef = useRef(
+    (_args: {
       currentLocation: { pathname: string; search: string }
       nextLocation: { pathname: string; search: string }
-    }) => {
-      if (
-        currentLocation.pathname === nextLocation.pathname &&
-        currentLocation.search === nextLocation.search
-      ) {
-        return false
-      }
-      if (discardGuardRef.current.consumeTrustedBypass()) {
-        return false
-      }
-      return pendingRef.current || isDirtyRef.current
-    },
+    }) => false,
+  )
+
+  shouldBlockNavigationRef.current = ({ currentLocation, nextLocation }) => {
+    if (
+      currentLocation.pathname === nextLocation.pathname &&
+      currentLocation.search === nextLocation.search
+    ) {
+      return false
+    }
+    if (discardGuardRef.current.consumeTrustedBypass()) {
+      return false
+    }
+    if (
+      isInFormOnlyNavigation(
+        currentLocation,
+        nextLocation,
+        inFormNavigation?.inFormSearchParams,
+        inFormNavigation?.formIdentity,
+      ) &&
+      !pendingRef.current
+    ) {
+      return false
+    }
+    return pendingRef.current || isDirtyRef.current
+  }
+
+  const shouldBlockNavigation = useCallback(
+    (args: {
+      currentLocation: { pathname: string; search: string }
+      nextLocation: { pathname: string; search: string }
+    }) => shouldBlockNavigationRef.current(args),
     [],
   )
 
@@ -90,25 +115,35 @@ function FormUnsavedChangesRouterAdapterInner({
 function FormUnsavedChangesRouterAdapter({
   discardGuard,
   enabled = true,
+  inFormNavigation,
   pending,
 }: {
   discardGuard: UnsavedChangesConfirmController
   enabled?: boolean
+  inFormNavigation?: FormLeaveGuardInFormNavigation
   pending?: boolean
 }) {
   const dataRouter = useContext(UNSAFE_DataRouterContext)
   if (!dataRouter || !enabled) return null
-  return <FormUnsavedChangesRouterAdapterInner discardGuard={discardGuard} pending={pending} />
+  return (
+    <FormUnsavedChangesRouterAdapterInner
+      discardGuard={discardGuard}
+      inFormNavigation={inFormNavigation}
+      pending={pending}
+    />
+  )
 }
 
 function FormUnsavedChangesGuardInternal({
   extraUnsavedEdits,
   enabled = true,
+  inFormNavigation,
   renderDialog = true,
   pending,
 }: {
   extraUnsavedEdits?: boolean
   enabled?: boolean
+  inFormNavigation?: FormLeaveGuardInFormNavigation
   renderDialog?: boolean
   pending?: boolean
 }) {
@@ -121,6 +156,7 @@ function FormUnsavedChangesGuardInternal({
       <FormUnsavedChangesRouterAdapter
         discardGuard={discardGuard}
         enabled={enabled}
+        inFormNavigation={inFormNavigation}
         pending={pending}
       />
     </>
@@ -132,6 +168,7 @@ export function FormUnsavedChangesGuard({
   extraUnsavedEdits,
   discardGuard: externalDiscardGuard,
   enabled = true,
+  inFormNavigation,
   renderDialog = true,
   pending,
 }: {
@@ -139,6 +176,8 @@ export function FormUnsavedChangesGuard({
   extraUnsavedEdits?: boolean
   discardGuard?: UnsavedChangesConfirmController
   enabled?: boolean
+  /** Declares in-form query params and mounted form identity for tab-style navigation. */
+  inFormNavigation?: FormLeaveGuardInFormNavigation
   /** When a parent shell already renders `discardGuard.dialog`, pass false. */
   renderDialog?: boolean
   /** When true, blocks navigation without opening the discard dialog. */
@@ -149,6 +188,7 @@ export function FormUnsavedChangesGuard({
       <FormUnsavedChangesRouterAdapter
         discardGuard={externalDiscardGuard}
         enabled={enabled}
+        inFormNavigation={inFormNavigation}
         pending={pending}
       />
     )
@@ -158,6 +198,7 @@ export function FormUnsavedChangesGuard({
     <FormUnsavedChangesGuardInternal
       extraUnsavedEdits={extraUnsavedEdits}
       enabled={enabled}
+      inFormNavigation={inFormNavigation}
       renderDialog={renderDialog}
       pending={pending}
     />

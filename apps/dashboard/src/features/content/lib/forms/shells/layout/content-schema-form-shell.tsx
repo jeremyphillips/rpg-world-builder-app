@@ -178,6 +178,19 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
     () => publishSchema ?? resolveContentPublishSchema(headerProps.def, headerProps.ctx),
     [headerProps.ctx, headerProps.def, publishSchema],
   )
+  const tabbedFormTabs = React.useMemo(
+    () =>
+      tabs
+        ? augmentTabsWithHoistedName(tabs, headerProps.def.nameField(headerProps.ctx))
+        : undefined,
+    [headerProps.ctx, headerProps.def, tabs],
+  )
+  const inFormNavigation = tabbedFormTabs
+    ? {
+        inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM] as const,
+        formIdentity: formKey,
+      }
+    : undefined
   const footerShellProps: ContentFormFooterShellProps<TFormValues> = {
     formMode,
     backHref,
@@ -188,14 +201,8 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
     onSubmit,
     onSaved,
     onLeaveGuardReady,
+    inFormNavigation,
   }
-  const tabbedFormTabs = React.useMemo(
-    () =>
-      tabs
-        ? augmentTabsWithHoistedName(tabs, headerProps.def.nameField(headerProps.ctx))
-        : undefined,
-    [headerProps.ctx, headerProps.def, tabs],
-  )
   const initialDefaultActiveTabIdRef = React.useRef<string | undefined | 'pending'>('pending')
   if (initialDefaultActiveTabIdRef.current === 'pending' && tabbedFormTabs) {
     initialDefaultActiveTabIdRef.current = resolveContentFormTabFromSearch(
