@@ -36593,7 +36593,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selectable-row-interaction-recipe.test.tsx",
+      "path": "packages/ui/src/components/list/__tests__/selectable-row-interaction-recipe.test.tsx",
       "line": 113,
       "column": 58,
       "context": "test_expectation",

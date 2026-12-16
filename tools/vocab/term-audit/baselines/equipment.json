@@ -41502,7 +41502,7 @@
       "variantForms": []
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.stories.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__stories__/selection-option-card.stories.tsx",
       "line": 26,
       "column": 12,
       "context": "story_fixture",
@@ -41511,7 +41511,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.stories.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__stories__/selection-option-card.stories.tsx",
       "line": 114,
       "column": 17,
       "context": "story_fixture",
@@ -41520,7 +41520,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.stories.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__stories__/selection-option-card.stories.tsx",
       "line": 124,
       "column": 17,
       "context": "story_fixture",
@@ -41529,7 +41529,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.stories.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__stories__/selection-option-card.stories.tsx",
       "line": 133,
       "column": 15,
       "context": "story_fixture",
@@ -41538,7 +41538,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.stories.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__stories__/selection-option-card.stories.tsx",
       "line": 151,
       "column": 17,
       "context": "story_fixture",
@@ -41547,7 +41547,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.test.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__tests__/selection-option-card.test.tsx",
       "line": 101,
       "column": 15,
       "context": "test_expectation",
@@ -41556,7 +41556,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.test.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__tests__/selection-option-card.test.tsx",
       "line": 109,
       "column": 29,
       "context": "test_expectation",
@@ -41565,7 +41565,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.test.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__tests__/selection-option-card.test.tsx",
       "line": 184,
       "column": 15,
       "context": "test_expectation",
@@ -41574,7 +41574,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.test.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__tests__/selection-option-card.test.tsx",
       "line": 190,
       "column": 55,
       "context": "test_expectation",
@@ -41583,7 +41583,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.test.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__tests__/selection-option-card.test.tsx",
       "line": 205,
       "column": 15,
       "context": "test_expectation",
@@ -41592,7 +41592,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.test.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__tests__/selection-option-card.test.tsx",
       "line": 210,
       "column": 66,
       "context": "test_expectation",
@@ -41601,7 +41601,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.test.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__tests__/selection-option-card.test.tsx",
       "line": 223,
       "column": 15,
       "context": "test_expectation",
@@ -41610,7 +41610,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.test.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__tests__/selection-option-card.test.tsx",
       "line": 230,
       "column": 43,
       "context": "test_expectation",
@@ -41619,7 +41619,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/field/primitives/select/selection-option-card.test.tsx",
+      "path": "packages/ui/src/components/selection-option-card/__tests__/selection-option-card.test.tsx",
       "line": 347,
       "column": 15,
       "context": "test_expectation",

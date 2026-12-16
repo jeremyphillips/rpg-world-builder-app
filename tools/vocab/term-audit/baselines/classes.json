@@ -40927,15 +40927,6 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/anatomy/field-derived-meta.variants.ts",
-      "line": 1,
-      "column": 21,
-      "context": "unknown",
-      "disposition": "unknown",
-      "value": "class-variance-authority",
-      "variantForms": ["singular"]
-    },
-    {
       "path": "packages/ui/src/components/field/anatomy/__tests__/field-digit-metrics.test.ts",
       "line": 13,
       "column": 6,
