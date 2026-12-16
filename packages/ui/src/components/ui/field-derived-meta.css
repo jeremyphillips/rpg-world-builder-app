@@ -1,0 +1,30 @@
+/*
+ * Field derived metadata — informational rows below the control (message region).
+ * Distinct from `ui-field-summary` (optional-disclosure inherited / collapsed lines).
+ */
+@layer components {
+  .ui-field-derived-meta--reserve {
+    min-height: 1.125rem;
+  }
+
+  .ui-field-derived-meta__row {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: calc(var(--spacing) * 3);
+    row-gap: 0;
+  }
+
+  .ui-field-derived-meta__label {
+    font-size: var(--text-fine-sm);
+    line-height: var(--text-fine-sm--line-height);
+    font-weight: var(--font-weight-normal);
+    color: var(--muted-foreground);
+  }
+
+  .ui-field-derived-meta__value {
+    font-size: var(--text-fine-sm);
+    line-height: var(--text-fine-sm--line-height);
+    font-weight: var(--font-weight-body-emphasis);
+    color: var(--foreground);
+  }
+}

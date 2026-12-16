@@ -22,6 +22,10 @@ const inheritedLineSource = readFileSync(
   join(here, '../components/ui/optional-disclosure-inherited-line.client.tsx'),
   'utf8',
 )
+const derivedMetaSource = readFileSync(
+  join(here, '../components/ui/field-derived-meta.client.tsx'),
+  'utf8',
+)
 
 describe('field typography variant outputs', () => {
   it('keeps layout utilities out of fieldLabelVariants output', () => {
@@ -60,6 +64,16 @@ describe('field typography variant outputs', () => {
     expect(inheritedLineSource).toContain('ui-field-summary__value')
     expect(inheritedLineSource).not.toContain('text-muted-foreground')
     expect(inheritedLineSource).not.toContain('text-foreground')
+  })
+
+  it('keeps derived meta anatomy on owned ui-field-derived-meta classes', () => {
+    expect(derivedMetaSource).toContain('ui-field-derived-meta')
+    expect(derivedMetaSource).toContain('ui-field-derived-meta__label')
+    expect(derivedMetaSource).toContain('ui-field-derived-meta__value')
+    expect(derivedMetaSource).not.toContain('text-fine-sm')
+    expect(derivedMetaSource).not.toContain('text-foreground')
+    expect(derivedMetaSource).not.toContain('font-body-emphasis')
+    expect(derivedMetaSource).not.toContain('text-muted-foreground')
   })
 
   it('does not reintroduce banned layout tokens in fieldLabelVariants CVA maps', () => {

@@ -1,14 +1,7 @@
 'use client'
 
 import { cn } from '../../lib/utils'
-import { Text } from './text'
 import { useFieldDerivedMetaContext } from './field-derived-meta-context.client'
-import {
-  fieldDerivedMetaLabelVariants,
-  fieldDerivedMetaRegionVariants,
-  fieldDerivedMetaRowVariants,
-  fieldDerivedMetaValueVariants,
-} from './field-derived-meta.variants'
 
 export interface FieldDerivedMetaProps {
   /** When set, applied to the metadata region when rows are present. */
@@ -27,28 +20,23 @@ export function FieldDerivedMeta({ id, className }: FieldDerivedMetaProps) {
   return (
     <div
       id={hasRows ? id : undefined}
-      className={cn(fieldDerivedMetaRegionVariants({ reserveSpace }), className)}
+      className={cn(
+        'ui-field-derived-meta',
+        reserveSpace && 'ui-field-derived-meta--reserve',
+        className,
+      )}
       aria-hidden={!hasRows || undefined}
     >
       {rows.map((row, index) =>
         row.label ? (
-          <div key={row.label} className={fieldDerivedMetaRowVariants}>
-            <Text variant="caption" as="span" className={fieldDerivedMetaLabelVariants}>
-              {row.label}
-            </Text>
-            <Text variant="caption" as="span" className={fieldDerivedMetaValueVariants}>
-              {row.value}
-            </Text>
+          <div key={row.label} className="ui-field-derived-meta__row">
+            <span className="ui-field-derived-meta__label">{row.label}</span>
+            <span className="ui-field-derived-meta__value">{row.value}</span>
           </div>
         ) : (
-          <Text
-            key={`value-${index}`}
-            variant="caption"
-            as="span"
-            className={fieldDerivedMetaValueVariants}
-          >
+          <span key={`value-${index}`} className="ui-field-derived-meta__value">
             {row.value}
-          </Text>
+          </span>
         ),
       )}
     </div>

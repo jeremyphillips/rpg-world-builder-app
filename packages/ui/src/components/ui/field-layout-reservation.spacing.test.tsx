@@ -34,7 +34,7 @@ describe('FieldLayout stability reservation spacing', () => {
     const control = root.querySelector('[data-field-control-region]')
     expect(message).not.toBeNull()
     expect(control?.nextElementSibling).toBe(message)
-    expect(message.querySelector('[class*="min-h-"]')).not.toBeNull()
+    expect(message.querySelector('.ui-field-derived-meta--reserve')).not.toBeNull()
   })
 
   it('mounts the message region for inlineSentence reserveSpace fields', () => {
