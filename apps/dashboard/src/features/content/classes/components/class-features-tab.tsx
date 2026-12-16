@@ -139,7 +139,8 @@ export function ClassFeaturesTab({ formCtx }: ClassFeaturesTabProps) {
 
   const resolveAvailabilityFormItems = useCallback(
     ({ row, fieldId, namePrefix }: { row: unknown; fieldId: string; namePrefix: string }) => {
-      if (!isSpellcastingGrantingFeatureRow(row as FeatureRowForm | undefined)) return undefined
+      const featureRow = row as FeatureRowForm | undefined
+      if (!isSpellcastingGrantingFeatureRow(featureRow)) return undefined
       return buildSpellcastingFeatureAvailabilityFormFields(fieldId, namePrefix)
     },
     [],

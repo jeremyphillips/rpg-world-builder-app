@@ -26,7 +26,6 @@ import {
   applyAttackRangeClusterWidths,
   attackRangeJoinedPairFields,
 } from '../../../../lib/forms/fields/weapon-attack-range-form-fields'
-import { MonsterAttackRangeClusterSlot } from '../../../components/form/actions/attack/attack-range-cluster.slot'
 import {
   MONSTER_ADDITIONAL_CONDITION_HINT,
   MONSTER_ADDITIONAL_CONDITION_LABEL,
@@ -50,10 +49,15 @@ import {
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
 import { MonsterActionCastingAbilityField } from '../../../components/form/actions/shared/casting-ability.slot'
+import {
+  SPELLCASTING_ABILITY_FIELD_LABEL,
+  SPELLCASTING_ABILITY_PRIMARY_HINT,
+  SPELLCASTING_ABILITY_SHARED_HINT,
+} from '../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
 import { abilityCalculationFields } from '../../../../lib/forms/mechanics/save-authoring/ability-reference/ability-calculation-fields'
-import { MonsterActionRechargeField } from '../../../components/form/actions/shared/recharge.slot'
 import { attackOnHitFormFields } from '../../../../lib/forms/mechanics/effects/attack-on-hit-form-fields'
 import { monsterActionLimitedUseFields } from './monster-action-limited-use-fields'
+import { monsterActionRechargeField } from './monster-action-recharge-field'
 import { monsterSpellComponentRequirementsField } from '../spell/monster-spell-component-form-fields'
 import { monsterWeaponDamageOverrideField } from '../weapon/monster-weapon-damage-override'
 import type { MonsterFormValues } from '../../form/monster-form-values'
@@ -65,7 +69,7 @@ import {
   MonsterSpellChangeAction,
   MonsterSpellEntryCard,
 } from '../../../components/form/spells/spell-entry-card'
-import { MonsterSpellFrequencySlot } from '../../../components/form/slots/spells/frequency.slot'
+import { monsterSpellFrequencyGroupItems } from '../spell/monster-spell-frequency-fields'
 import { monsterActionSaveSection } from './save-authoring'
 
 function meleeVisibility(name: 'mode' | 'modes'): FieldVisibility {
@@ -216,7 +220,7 @@ type MonsterAttackDistanceFormScope = {
 
 function monsterAttackDistanceFields(
   modeField: 'mode' | 'modes',
-  formScope: MonsterAttackDistanceFormScope,
+  _formScope: MonsterAttackDistanceFormScope,
 ): FormItem {
   const reach = monsterAttackReachField(modeField)
   const rangeFields = monsterAttackRangeJoinedPairs(modeField)
@@ -237,16 +241,11 @@ function monsterAttackDistanceFields(
           },
           {
             kind: 'slot',
+            composition: 'group',
             name: 'attackRangeCluster',
             boundNames: rangeClusterFields.flatMap(resolveFieldConfigBoundNames),
             width: '2/3',
-            render: () => (
-              <MonsterAttackRangeClusterSlot
-                idPrefix={formScope.idPrefix}
-                namePrefix={formScope.namePrefix}
-                fields={rangeClusterFields}
-              />
-            ),
+            items: rangeClusterFields,
           },
         ],
       },
@@ -272,19 +271,7 @@ export function monsterActionUsageEditor(
   if (usage.presentation === 'none') return []
   if (usage.kinds.length === 1 && usage.kinds[0] === 'recharge') {
     const presentation = usage.presentation === 'included' ? 'included' : 'optional'
-    return [
-      {
-        kind: 'slot',
-        name: 'limitedUse',
-        boundNames: ['limitedUse'],
-        render: () => (
-          <MonsterActionRechargeField
-            name={`${namePrefix}.limitedUse`}
-            presentation={presentation}
-          />
-        ),
-      },
-    ]
+    return [monsterActionRechargeField(presentation, `${namePrefix}.limitedUse`)]
   }
   return monsterActionLimitedUseFields()
 }
@@ -296,18 +283,29 @@ function monsterActionSpellMechanics(input: {
   sharedCastingOptions: { value: string; label: string }[]
   onCastingSourceBlocked?: (message: string) => void
 }): FormItem[] {
+  const castingProfile = isPrimarySpellcastingAction(input.action) ? 'primary' : 'shared'
+  const castingAbilityHint =
+    castingProfile === 'primary'
+      ? SPELLCASTING_ABILITY_PRIMARY_HINT
+      : SPELLCASTING_ABILITY_SHARED_HINT
+
   return [
     {
       kind: 'slot',
+      composition: 'control',
       name: 'castingAbility',
       boundNames: ['castingAbility'],
-      render: () => (
+      required: true,
+      heading: {
+        label: SPELLCASTING_ABILITY_FIELD_LABEL,
+        hint: { text: castingAbilityHint, position: 'below-label' },
+      },
+      render: ({ namePrefix }) => (
         <MonsterActionCastingAbilityField
-          name={`${input.namePrefix}.castingAbility`}
+          name={`${namePrefix}.castingAbility`}
           currentActionId={input.action.id}
           sourceActionId={input.action.id}
           onBlocked={input.onCastingSourceBlocked}
-          profile={isPrimarySpellcastingAction(input.action) ? 'primary' : 'shared'}
           preview="save-dc"
         />
       ),
@@ -340,10 +338,11 @@ function monsterActionSpellMechanics(input: {
           fields: [
             {
               kind: 'slot',
+              composition: 'group',
               name: 'frequency',
               boundNames: ['limitedUse'],
               width: '1/2',
-              render: () => <MonsterSpellFrequencySlot />,
+              items: monsterSpellFrequencyGroupItems(),
             },
             monsterSpellCastAtLevelField({
               catalog: input.ctx.spellCatalogById,

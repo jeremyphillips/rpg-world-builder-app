@@ -62,7 +62,7 @@ function ControlledGrid(
 
 describe('EditableGrid', () => {
   it('renders the legend, level labels, and column headers', () => {
-    render(
+    const { container } = render(
       <ControlledGrid
         id="progression-grid"
         legend="Spell progression"
@@ -71,7 +71,9 @@ describe('EditableGrid', () => {
       />,
     )
 
-    expect(screen.getByText('Spell progression')).toBeInTheDocument()
+    const legends = container.querySelectorAll('fieldset legend')
+    expect(legends.length).toBeGreaterThan(0)
+    expect(legends[0]).toHaveTextContent(/Spell progression/)
     expect(screen.getByRole('columnheader', { name: 'Level' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: /Cantrips/ })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: /Spells prepared/ })).toBeInTheDocument()

@@ -1,29 +1,30 @@
 import { createElement } from 'react'
 import { getResolutionOutcomeAuthoringLabel } from '@rpg/contracts'
-import { Heading, Panel } from '@rpg/ui'
-import { FormItems, type FormItem, type GroupConfig } from '@rpg/ui/form'
+import { FormItems, type FormItem } from '@rpg/ui/form'
 
-import { outcomeBranchBodyFields } from '../../lib/form/resolution-outcome-form-fields'
+import { spellOutcomeEffectsArray } from '../../lib/form/spell-outcome-effects-array'
 import { RESOLUTION_FIELD_NAME } from '../../lib/form/resolution-form-values'
 import { SpellOutcomeApplicationStatus } from './spell-outcome-application-status'
 
-function outcomeBranchBodyFormItems(outcomeIndex: number): FormItem[] {
-  const fields = outcomeBranchBodyFields(outcomeIndex, true)
-  const bodyGroup = fields.find(
-    (field): field is GroupConfig => 'kind' in field && field.kind === 'group',
-  )
-  if (!bodyGroup) return fields
-
+function outcomeBranchBodyFormItems(
+  result: Parameters<typeof getResolutionOutcomeAuthoringLabel>[0],
+  outcomeIndex: number,
+  headingId: string,
+): FormItem[] {
   return [
     {
       kind: 'group',
+      id: headingId,
+      heading: { label: getResolutionOutcomeAuthoringLabel(result) },
+      chrome: { variant: 'panel' },
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
           name: '_outcomeApplicationStatus',
           render: () => createElement(SpellOutcomeApplicationStatus, { outcomeIndex }),
         },
-        ...bodyGroup.fields,
+        spellOutcomeEffectsArray(outcomeIndex),
       ],
     },
   ]
@@ -42,21 +43,10 @@ export function SpellResolutionOutcomeGroupBody({
   outcomeIndex,
 }: SpellResolutionOutcomeGroupBodyProps) {
   return (
-    <Panel
-      tone="faint"
-      density="comfortable"
-      className="flex flex-col gap-3"
-      aria-labelledby={headingId}
-    >
-      <Heading variant="group" as="h3" id={headingId}>
-        {getResolutionOutcomeAuthoringLabel(result)}
-      </Heading>
-
-      <FormItems
-        items={outcomeBranchBodyFormItems(outcomeIndex)}
-        idPrefix={`resolution-outcome-${outcomeIndex}`}
-        namePrefix={`${RESOLUTION_FIELD_NAME}.outcomes.${outcomeIndex}`}
-      />
-    </Panel>
+    <FormItems
+      items={outcomeBranchBodyFormItems(result, outcomeIndex, headingId)}
+      idPrefix={`resolution-outcome-${outcomeIndex}`}
+      namePrefix={`${RESOLUTION_FIELD_NAME}.outcomes.${outcomeIndex}`}
+    />
   )
 }

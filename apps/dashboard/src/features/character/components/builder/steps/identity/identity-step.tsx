@@ -61,6 +61,8 @@ export function IdentityStep({
   const fields = useMemo(
     () =>
       buildIdentityStepFormFields({
+        buildContext: context,
+        draft,
         renderNameField: () => <IdentityNameField buildContext={context} draft={draft} />,
         renderGenerateNarrative: () => (
           <IdentityNarrativeGenerateAction context={context} draft={draft} />

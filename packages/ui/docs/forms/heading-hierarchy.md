@@ -23,7 +23,7 @@ Standalone **`FormSectionHeader`** instances (dashboard slots, modals) inherit p
 **`FormSectionProvider`** density via {@link resolveFormSectionHeaderPresentation} unless
 `density` / `rhythm` / `size` overrides are passed explicitly.
 
-`headingScale: 'field'` replaces structural legend and hint type with the field label and hint scale for that group's density, applies `resolveFieldScaleLegendBodyMargin` after a visible legend (on the hint when present, otherwise the body wrapper), and keeps `fieldAnatomyStackVariants` on the fieldset for nested in-flow siblings (including optional-disclosure preview→editor stacks). It is not a `legendSize` and does not change tier resolution or disclosure.
+`headingScale: 'field'` replaces structural legend and hint type with the field label and hint scale for that group's density, uses `FormHeadingRow` for visible name/hint/actions (native sr-only naming `<legend>` only), and keeps `fieldAnatomyStackVariants` on the fieldset for nested in-flow siblings (including optional-disclosure preview→editor stacks). Field-scale heading→body spacing follows `--field-region-gap`; structural groups use `--form-heading-gap`. It is not a `legendSize` and does not change tier resolution or disclosure.
 
 `headingScale: 'subsection'` forces structural subsection legend typography when a flat sibling list would otherwise resolve as section (for example a named group at `namedGroupDepth === 0`). Hint copy stays on the structural subsection hint scale. Do not use this on shared field builders solely to fit master-detail detail rails — dashboard [`MasterDetailDetailFormScope`](../../../../apps/dashboard/src/features/content/lib/master-detail/detail-body/master-detail-detail-form-scope.tsx) floors `namedGroupDepth` for those bodies instead (no SR-only nesting fieldsets).
 
@@ -31,11 +31,11 @@ Standalone **`FormSectionHeader`** instances (dashboard slots, modals) inherit p
 
 Three axes stay independent:
 
-| Axis             | Source                                              | Affects                                                 |
-| ---------------- | --------------------------------------------------- | ------------------------------------------------------- |
-| **Presentation** | `headingScale` → `resolveFormHeaderStackTypography` | Legend label + hint utilities, in-header stack gap      |
-| **Hierarchy**    | `namedGroupDepth` / `legendSize`                    | Body gaps, fieldset anatomy, child tier bookkeeping     |
-| **Density**      | `density` / `resolveFormDensity`                    | Control `size`, structural `rhythm`, field-hint compact |
+| Axis             | Source                                                                                       | Affects                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Presentation** | `headingScale` → `resolveFormHeaderStackTypography`                                          | Legend label + hint utilities, in-header stack gap                         |
+| **Hierarchy**    | `namedGroupDepth` / `legendSize`                                                             | Typography tier, fieldset anatomy, child tier bookkeeping                  |
+| **Density**      | `FormSectionContext` (`useFormSectionRhythm()`, `useFieldPresentationSize()` at consumption) | Structural stack rhythm, presentation label/hint scale, field-hint compact |
 
 **Typography SSOT:** [`resolveFormHeaderStackTypography`](../../src/form/presentation/form-header-stack-typography.lib.ts) +
 [`FormSectionHeader`](../../src/form/presentation/form-section-header.client.tsx) for all section headers
@@ -43,12 +43,13 @@ Three axes stay independent:
 the header component is presentation-only.
 
 `headingScale: 'field'` on a named group replaces structural legend + hint utilities with field
-label + hint, applies legend→body margin via `resolveFieldScaleLegendBodyMargin`, and keeps
-`fieldAnatomyStackVariants` on the fieldset for nested stacks. It does **not** change
+label + hint via `FormHeadingRow`, and keeps `fieldAnatomyStackVariants` on the fieldset for
+nested stacks. It does **not** change
 `legendSize`, `namedGroupDepth`, or disclosure behavior.
 
-Explicit `headingScale: 'subsection'` at depth `0` changes **type only** — section body gap and
-`legendSize` stay on the section tier unless nesting warrants subsection spacing.
+Explicit `headingScale: 'subsection'` at depth `0` changes **type only** — structural legend→body
+spacing follows `--form-heading-gap` (density-only, shared by section and subsection); depth does
+not select a separate body gap.
 
 ## Label visibility
 
@@ -59,9 +60,13 @@ labelVisibility?: 'visible' | 'srOnly' // default 'visible'
 
 Declare `labelVisibility` once on the field or group heading. The nearest `Field.Root` stores it. The owned label slot (`FieldLayout`, settings, inline, `FormFieldLabel`, `FieldRadiogroupLabel`) reads that value. An explicit prop on the slot still wins. Nested fields create their own root and do not inherit it. Segment labels (`aria-label`, raw `<label>`, occupant text) do not read it, so they stay visible without `labelVisibility: 'visible'`.
 
-An `srOnly` label stays in the accessibility tree and does not occupy the label region, settings column, or inline label wrapper. A visible hint, recommendation, or info action still occupies that header space. For every visibility, the info button sits in `FieldLabelLine` beside the naming element (`<label>`, `<legend>`, or radiogroup span) — never inside it — so it stays focusable and out of the accessible name. Fieldset legends stay `<legend>` with name text only; info renders as the next fieldset sibling. Hiding a legend omits header-to-body gap and leaves body rhythm in place.
+An `srOnly` label stays in the accessibility tree and does not occupy the label region, settings column, or inline label wrapper. A visible hint, recommendation, or info action still occupies that header space. For leaf controls, the info button sits in `FieldLabelLine` beside the naming element (`<label>` or radiogroup span) — never inside it — so it stays focusable and out of the accessible name. Fieldset groups use the **split legend**: the naming `<legend>` is sr-only; the visible heading box holds name, actions, and hint. Interactive chrome is not inside the legend. Hiding a legend omits header-to-body gap and leaves body rhythm in place.
 
-## Phase 0 migration audit (sample)
+Structural fieldset groups (arrays, `FieldGroup`, `CompositeGroup`, leaf fieldsets) follow the
+authoritative [fieldset legend contract](./fieldset-legend-contract.md) for name, description, and
+interactive chrome ownership.
+
+## Migration audit (sample)
 
 | File                                                    | Current pattern                               | Category             | Resolution                                                 | API gap                                          |
 | ------------------------------------------------------- | --------------------------------------------- | -------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
@@ -98,6 +103,21 @@ An `srOnly` label stays in the accessibility tree and does not occupy the label 
 
 Chrome does not affect tier resolution, label visibility, or grouping. Detail → [containers.md](./containers.md#stacks).
 
+## Heading row (`FormHeadingRow`)
+
+**Ownership:** One shared **heading row primitive** (`FormHeadingRow`) owns the flex grid for name cluster (`minmax(0,1fr)`), actions (`auto`), and full-width hint on the next line. **Element shells** supply semantics only:
+
+| Shell                             | Semantics                                           |
+| --------------------------------- | --------------------------------------------------- |
+| `FormSectionHeader`               | Standalone section chrome (dashboard slots, modals) |
+| `FieldsetLegendHeaderComposition` | D1 split legend + visible heading box               |
+| `buildFieldPresenceRegions`       | Optional-disclosure / presence open headers         |
+| `CollapsibleLegendDisclosureRow`  | Collapsible trigger with `aria-expanded`            |
+
+Shells must not reintroduce competing grid classes on fieldsets or legends. Field-scale name→hint stays **2px** (`fieldLabelHintStackClasses`); structural description uses **4px compact / 8px comfortable** on the heading row. Heading→body spacing is **`--field-region-gap`** or **`--form-heading-gap`**, owned by the column/fieldset shell — not margin on the heading row.
+
+Participation (D6): copy-only optional disclosures (for example turn limit open state) omit the control band; composition owns region gap below the heading. See [sizing and spacing](./sizing-and-spacing.md#spacing-edge-inventory) and [consumer dispositions](./form-anatomy-consumers.md).
+
 ## Migration guide (summary)
 
 | Legacy                             | Target                                                                     |
@@ -114,4 +134,5 @@ Chrome does not affect tier resolution, label visibility, or grouping. Detail �
 | `dependents.layout: 'inset'`       | Default nest (omit `chrome`)                                               |
 | `dependents.layout: 'flush'`       | `chrome: 'none'` (legacy `inset: false` also opts out)                     |
 
-See also [containers.md](./containers.md).
+See also [containers.md](./containers.md). Authoring which strings belong on headings vs hints vs
+display items → [semantic-copy.md](./semantic-copy.md).

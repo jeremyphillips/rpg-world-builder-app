@@ -106,11 +106,12 @@ export function FieldLegendLabel({
   required,
   legendClassName,
 }: Omit<FieldLegendLabelProps, 'info'>): ReactNode {
-  const { showRequiredMarker, nameClassName } = resolveOwnedLabelPolicy(required, labelVisibility)
+  const { showRequiredMarker } = resolveOwnedLabelPolicy(required, labelVisibility)
 
   return (
-    <legend id={legendId} className={cn(nameClassName, legendClassName)}>
-      <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
+    <legend id={legendId} className={cn('sr-only', legendClassName)}>
+      {label}
+      {showRequiredMarker ? '*' : null}
     </legend>
   )
 }

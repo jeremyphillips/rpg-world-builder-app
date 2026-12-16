@@ -122,6 +122,33 @@ describe('field separator', () => {
     expect(container.querySelector('[data-field-separator]')).toBeNull()
   })
 
+  it.each(['comfortable', 'compact'] as const)(
+    'applies %s separator padding from section context',
+    async (density) => {
+      const { container } = render(
+        <Form<Values>
+          schema={schema}
+          fields={fields}
+          density={density}
+          defaultValues={{ featureEnabled: true, featureLevel: '1' }}
+          onSubmit={vi.fn()}
+        />,
+      )
+
+      await waitFor(() => {
+        const separator = container.querySelector('[data-field-separator]')
+        expect(separator).toBeInTheDocument()
+        if (density === 'comfortable') {
+          expect(separator).toHaveClass('pb-7')
+          expect(separator).not.toHaveClass('pb-2')
+        } else {
+          expect(separator).toHaveClass('pb-2')
+          expect(separator).not.toHaveClass('pb-7')
+        }
+      })
+    },
+  )
+
   itAxe('has no axe violations when the separated field is visible', async () => {
     const { container } = renderForm()
 

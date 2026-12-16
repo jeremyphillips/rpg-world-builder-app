@@ -67,7 +67,7 @@ function assignInlineSentenceJoinedPairDefaults(
   } else if (start.kind === 'select') {
     values[start.name] = start.defaultValue ?? TYPE_DEFAULTS.select
   }
-  if (end.kind === 'select') {
+  if (end.kind === 'select' && end.name) {
     values[end.name] = end.defaultValue ?? TYPE_DEFAULTS.select
   }
 }
@@ -168,7 +168,7 @@ function assignJoinedPairDefaults(
   } else {
     values[start.name] = start.defaultValue ?? TYPE_DEFAULTS.select
   }
-  if (end.kind === 'select') {
+  if (end.kind === 'select' && end.name) {
     values[end.name] = end.defaultValue ?? TYPE_DEFAULTS.select
   }
 }

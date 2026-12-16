@@ -1,17 +1,14 @@
-import { useCallback, useId, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import {
   ABILITY_IDS,
   ABILITY_SCORE_MIN,
   CHARACTER_ABILITY_SCORE_MAX,
-  getAbilityGenerationMethodDisplayName,
   type Ability,
   type AbilityScoreRecommendation,
   type AbilityScoreRecommendationClassInput,
 } from '@rpg/contracts'
-import { Text } from '@rpg/ui'
-
 import {
   AbilityScoreNumeric,
   AbilityScoreRecommendationIndicator,
@@ -47,7 +44,6 @@ export function ManualAbilitiesAssignment({
   classStepApplicable = false,
   recommendation = null,
 }: ManualAbilitiesAssignmentProps) {
-  const introId = useId()
   const form = useFormContext<AbilitiesFormValues>()
   const watchedValues = useWatch<AbilitiesFormValues>()
 
@@ -56,8 +52,6 @@ export function ManualAbilitiesAssignment({
     () => buildAbilityPreferenceLabelsByAbility(recommendation?.preferences ?? []),
     [recommendation?.preferences],
   )
-  const methodHeading = getAbilityGenerationMethodDisplayName('manual')
-
   const handleCommit = useCallback(
     (ability: Ability, value: number | null) => {
       form.setValue(ability, value ?? undefined, { shouldDirty: true, shouldValidate: true })
@@ -67,13 +61,7 @@ export function ManualAbilitiesAssignment({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <Text as="h3" id={introId} variant="label">
-          {methodHeading}
-        </Text>
-      </div>
-
-      <div className={ABILITY_SCORE_ASSIGNMENT_GRID_CLASSES} role="group" aria-labelledby={introId}>
+      <div className={ABILITY_SCORE_ASSIGNMENT_GRID_CLASSES}>
         {ABILITY_IDS.map((ability) => {
           const assignedScore = scores[ability]
           const preferenceLabel = preferenceLabels[ability]

@@ -136,3 +136,20 @@ export function visibleWhenApplicationPatternKind(kind: 'projectiles'): FieldVis
     visibleWhen: (values) => values[`${RESOLUTION_PREFIX}.applicationPatternKind`] === kind,
   }
 }
+
+function readMethodKind(values: Record<string, unknown>): string | undefined {
+  const resolution = values[RESOLUTION_FIELD_NAME]
+  if (resolution != null && typeof resolution === 'object' && 'methodKind' in resolution) {
+    return resolution.methodKind as string
+  }
+  return values[RESOLUTION_METHOD_KIND_PATH] as string | undefined
+}
+
+export function visibleWhenMethodKind(
+  kind: 'attack' | 'saving-throw' | 'automatic',
+): FieldVisibility {
+  return {
+    dependsOn: [RESOLUTION_METHOD_KIND_PATH, `${RESOLUTION_FIELD_NAME}.methodKind`],
+    visibleWhen: (values) => readMethodKind(values) === kind,
+  }
+}

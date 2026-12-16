@@ -1,0 +1,69 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`Primitives/AdvisoryAlert Error smoke-test 1`] = `
+[
+  {
+    "height": "12px",
+    "identity": "circle-alert",
+    "strokeWidth": "2px",
+    "width": "12px",
+  },
+  {
+    "height": "auto",
+    "identity": null,
+    "strokeWidth": "1px",
+    "width": "auto",
+  },
+]
+`;
+
+exports[`Primitives/AdvisoryAlert Info smoke-test 1`] = `
+[
+  {
+    "height": "12px",
+    "identity": "info",
+    "strokeWidth": "2px",
+    "width": "12px",
+  },
+  {
+    "height": "auto",
+    "identity": null,
+    "strokeWidth": "1px",
+    "width": "auto",
+  },
+]
+`;
+
+exports[`Primitives/AdvisoryAlert Warning smoke-test 1`] = `
+[
+  {
+    "height": "12px",
+    "identity": "triangle-alert",
+    "strokeWidth": "2px",
+    "width": "12px",
+  },
+  {
+    "height": "auto",
+    "identity": null,
+    "strokeWidth": "1px",
+    "width": "auto",
+  },
+]
+`;
+
+exports[`Primitives/AdvisoryAlert WithTitle smoke-test 1`] = `
+[
+  {
+    "height": "12px",
+    "identity": "triangle-alert",
+    "strokeWidth": "2px",
+    "width": "12px",
+  },
+  {
+    "height": "auto",
+    "identity": null,
+    "strokeWidth": "1px",
+    "width": "auto",
+  },
+]
+`;

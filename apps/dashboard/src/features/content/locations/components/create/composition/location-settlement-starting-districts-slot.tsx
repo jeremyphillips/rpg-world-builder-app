@@ -1,12 +1,4 @@
-import {
-  ActionButton,
-  Button,
-  Input,
-  Text,
-  cn,
-  fieldArrayItemVariants,
-  fieldLabelVariants,
-} from '@rpg/ui'
+import { ActionButton, Button, Text, TextField, cn, fieldArrayItemVariants } from '@rpg/ui'
 
 import { useSettlementCreateComposition } from './use-settlement-create-composition'
 
@@ -41,20 +33,14 @@ export function LocationSettlementStartingDistrictsSlot() {
                 key={district.id}
                 className={cn(fieldArrayItemVariants({ variant: 'detailed' }), 'items-end gap-2')}
               >
-                <div className="min-w-0 flex-1 space-y-1">
-                  <label
-                    htmlFor={inputId}
-                    data-field-presentation-size="md"
-                    className={fieldLabelVariants()}
-                  >
-                    District name
-                  </label>
-                  <Input
+                <div className="min-w-0 flex-1">
+                  <TextField
                     id={inputId}
+                    label="District name"
                     value={district.name}
                     onChange={(event) => updateDistrict(district.id, event.target.value)}
                     placeholder="Dock Ward"
-                    aria-label={`District name ${index + 1}`}
+                    width="full"
                   />
                 </div>
                 <Button

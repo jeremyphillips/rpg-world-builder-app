@@ -40,6 +40,7 @@ export function monsterArmorClassFields(ctx: ContentFormCtx): FormItem[] {
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
           name: 'armorClass.preview',
           render: () => <MonsterArmorClassPreview ctx={ctx} />,
         },
@@ -69,26 +70,40 @@ export function monsterArmorClassFields(ctx: ContentFormCtx): FormItem[] {
                 {
                   fields: [
                     {
-                      kind: 'slot',
-                      name: 'armorClass.bodyArmor',
+                      kind: 'group',
                       heading: {
                         label: MONSTER_BODY_ARMOR_SLOT_HEADING,
                         action: <MonsterArmorSlotAction slot="body-armor" ctx={ctx} />,
                       },
-                      render: () => <BodyArmorSlot ctx={ctx} />,
+                      headingScale: 'field',
+                      fields: [
+                        {
+                          kind: 'slot',
+                          composition: 'content',
+                          name: 'armorClass.bodyArmor',
+                          render: () => <BodyArmorSlot ctx={ctx} />,
+                        },
+                      ],
                     },
                   ],
                 },
                 {
                   fields: [
                     {
-                      kind: 'slot',
-                      name: 'armorClass.shield',
+                      kind: 'group',
                       heading: {
                         label: MONSTER_SHIELD_SLOT_HEADING,
                         action: <MonsterArmorSlotAction slot="shield" ctx={ctx} />,
                       },
-                      render: () => <ShieldSlot ctx={ctx} />,
+                      headingScale: 'field',
+                      fields: [
+                        {
+                          kind: 'slot',
+                          composition: 'content',
+                          name: 'armorClass.shield',
+                          render: () => <ShieldSlot ctx={ctx} />,
+                        },
+                      ],
                     },
                   ],
                 },

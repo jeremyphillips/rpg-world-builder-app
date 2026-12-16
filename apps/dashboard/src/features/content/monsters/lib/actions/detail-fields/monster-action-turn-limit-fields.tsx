@@ -1,12 +1,28 @@
 import type { FormItem } from '@rpg/ui/form'
 
-import { MonsterActionTurnLimitControl } from '../../../components/form/actions/shared/turn-limit.slot'
+import {
+  MONSTER_TURN_LIMIT_LABEL,
+  MONSTER_TURN_LIMIT_OPTION_LABEL,
+} from '../list/monster-action-list-labels'
 
-export function monsterActionTurnLimitField(name = 'onceUntilNextTurn'): FormItem {
+export function monsterActionTurnLimitField(boundName = 'onceUntilNextTurn'): FormItem {
   return {
-    kind: 'slot',
-    name: '_turnLimit',
-    boundNames: [name],
-    render: () => <MonsterActionTurnLimitControl name={name} />,
+    type: 'boolean',
+    name: boundName,
+    label: MONSTER_TURN_LIMIT_LABEL,
+    omitImplicitDefault: true,
+    shouldUnregister: false,
+    optionalDisclosure: {
+      intent: 'add',
+      actionSubject: 'turn limit',
+      removeLabel: 'Remove turn limit',
+      openParticipation: 'copyOnly',
+      absentValue: undefined,
+      expandWhenPopulated: true,
+      summary: {
+        dependsOn: [],
+        resolve: (_values, state) => (state.open ? MONSTER_TURN_LIMIT_OPTION_LABEL : undefined),
+      },
+    },
   }
 }

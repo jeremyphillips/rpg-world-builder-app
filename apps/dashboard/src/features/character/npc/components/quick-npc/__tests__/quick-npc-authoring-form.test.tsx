@@ -1,3 +1,4 @@
+import * as React from 'react'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -16,6 +17,8 @@ import { renderWithProviders } from '@/test/render'
 import { FormShellFooterScope, FormShellFooterSlot } from '@rpg/ui/form'
 
 import { QuickNpcAuthoringForm } from '../quick-npc-authoring-form'
+import { QuickNpcEditingLockProvider } from '../quick-npc-editing-lock'
+import { useQuickNpcEditingLock } from '../use-quick-npc-editing-lock'
 
 vi.mock('../../../lib/quick-npc/quick-npc-requirement-options.lib', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>()
@@ -110,8 +113,24 @@ const setup = quickNpcMemberSetupWithChosenTitle({
   level: 1,
 })
 
+function QuickNpcEditingLockRegistrar({
+  requestFocus,
+}: {
+  requestFocus: ReturnType<typeof vi.fn>
+}) {
+  const { register } = useQuickNpcEditingLock()
+
+  React.useEffect(() => {
+    register({ requestFocus: requestFocus as () => void })
+    return () => register(null)
+  }, [register, requestFocus])
+
+  return null
+}
+
 function renderAuthoringForm(
   overrides: Partial<React.ComponentProps<typeof QuickNpcAuthoringForm>> = {},
+  options: { withEditingLock?: boolean; requestFocus?: ReturnType<typeof vi.fn> } = {},
 ) {
   const props = {
     campaignId: 'campaign-test-1',
@@ -125,14 +144,27 @@ function renderAuthoringForm(
     ...overrides,
   }
 
+  const requestFocus = options.requestFocus ?? vi.fn()
+  const shell = (
+    <FormShellFooterScope>
+      {options.withEditingLock ? (
+        <QuickNpcEditingLockProvider>
+          <QuickNpcEditingLockRegistrar requestFocus={requestFocus} />
+          <QuickNpcAuthoringForm {...props} />
+        </QuickNpcEditingLockProvider>
+      ) : (
+        <QuickNpcAuthoringForm {...props} />
+      )}
+      <div data-testid="quick-npc-external-footer">
+        <FormShellFooterSlot />
+      </div>
+    </FormShellFooterScope>
+  )
+
   return {
     props,
-    ...renderWithProviders(
-      <FormShellFooterScope>
-        <QuickNpcAuthoringForm {...props} />
-        <FormShellFooterSlot />
-      </FormShellFooterScope>,
-    ),
+    requestFocus,
+    ...renderWithProviders(shell),
   }
 }
 
@@ -207,6 +239,32 @@ describe('QuickNpcAuthoringForm', () => {
     expect(screen.getByRole('button', { name: 'Change role' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Change species' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Change build' })).toBeInTheDocument()
+  })
+
+  it('publishes footer actions through externalFooter instead of inline form actions', () => {
+    renderAuthoringForm()
+
+    expect(screen.queryByRole('toolbar', { name: 'Form actions' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('quick-npc-external-footer')).toContainElement(
+      screen.getByRole('button', { name: 'Create NPC' }),
+    )
+  })
+
+  it('blocks user tab changes and submit while the editing lock is held', async () => {
+    const user = userEvent.setup()
+    const { requestFocus } = renderAuthoringForm({}, { withEditingLock: true })
+
+    await user.click(screen.getByRole('button', { name: /starting choices/i }))
+    expect(screen.getByRole('button', { name: /details/i })).toHaveAttribute('aria-pressed', 'true')
+    expect(requestFocus).toHaveBeenCalled()
+
+    requestFocus.mockClear()
+    await user.click(screen.getByRole('radio', { name: 'Male' }))
+    await user.type(screen.getByRole('textbox', { name: /name/i }), 'Locked Guard')
+    await user.click(screen.getByRole('button', { name: 'Create NPC' }))
+
+    await waitFor(() => expect(requestFocus).toHaveBeenCalled())
+    expect(createNpcMock).not.toHaveBeenCalled()
   })
 
   it('returns to setup when setup values are no longer valid at submit time', async () => {

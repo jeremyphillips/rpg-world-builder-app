@@ -26,8 +26,12 @@ function AnatomyRow({
   className?: string
 }) {
   const presentation = resolveFieldRowAnatomyPresentation(widths)
-  const { ref: fieldRowCollapseRef, 'data-field-row-collapsed': fieldRowCollapsed } =
-    useFieldRowAnatomyCollapse(presentation.collapseMinWidth)
+  const {
+    ref: fieldRowCollapseRef,
+    collapsed: fieldRowCollapsed,
+    'data-field-row-collapsed': fieldRowCollapsedAttr,
+  } = useFieldRowAnatomyCollapse(presentation.collapseMinWidth)
+  const collapsedGridColumns = 'minmax(0, 1fr)'
   return (
     <FieldRowAnatomyProvider>
       <div
@@ -35,8 +39,15 @@ function AnatomyRow({
         data-field-row=""
         data-field-row-anatomy=""
         className={cn(presentation.className, className)}
-        style={presentation.style}
-        data-field-row-collapsed={fieldRowCollapsed}
+        style={
+          {
+            ...presentation.style,
+            '--row-cols': fieldRowCollapsed
+              ? collapsedGridColumns
+              : presentation.style['--row-cols'],
+          } as React.CSSProperties
+        }
+        data-field-row-collapsed={fieldRowCollapsedAttr}
       >
         {children}
       </div>

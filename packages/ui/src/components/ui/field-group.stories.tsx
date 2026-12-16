@@ -68,7 +68,6 @@ export const FieldScale: Story = {
         hint="Primary damage dice."
         legendSize="subsection"
         headingScale="field"
-        size="md"
       >
         <TextField id="damage-dice-field-scale" label="Dice" placeholder="1d8" />
       </FieldGroup>
@@ -83,7 +82,6 @@ export const FieldScaleCollapsible: Story = {
     hint: 'Optional tuning for power users.',
     legendSize: 'subsection',
     headingScale: 'field',
-    size: 'md',
     disclosure: { variant: 'legend', defaultOpen: false },
     children: sampleFields,
   },
@@ -260,7 +258,7 @@ function SummaryDisclosureDemo() {
       <FieldGroup
         id="campaign-access"
         legend="Campaign availability"
-        rhythm="compact"
+        density="compact"
         formControl={form.control as unknown as Control<FieldValues>}
         disclosure={{
           variant: 'inline',
@@ -310,7 +308,7 @@ function DialogDisclosureDemo() {
       <FieldGroup
         id="campaign-access-dialog"
         legend="Campaign availability"
-        rhythm="compact"
+        density="compact"
         formControl={form.control as unknown as Control<FieldValues>}
         disclosure={{
           variant: 'dialog',

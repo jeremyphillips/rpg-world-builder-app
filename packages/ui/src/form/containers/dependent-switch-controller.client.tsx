@@ -4,7 +4,7 @@ import { useController, useFormState } from 'react-hook-form'
 
 import { SwitchField } from '../../components/ui/switch-field'
 import { pickFieldChromeProps } from '../../components/ui/field-chrome.variants'
-import { useFieldControlSize } from '../context/form-section.context'
+import { useSchemaFieldSizing } from '../context/form-section.context'
 import { resolveNestedFieldErrorMessage } from '../errors/resolve-field-error-message'
 import {
   resolveFieldHintPresentation,
@@ -31,7 +31,7 @@ export function DependentSwitchController({
 }: DependentSwitchControllerProps) {
   const fullName = namePrefix ? `${namePrefix}.${controller.name}` : controller.name
   const id = buildFieldControlId(idPrefix, namePrefix, controller.name)
-  const controlSize = useFieldControlSize(controller.controlSizeOverride)
+  const { presentationSize, controlSize } = useSchemaFieldSizing(controller.controlSizeOverride)
   const hintPresentation = resolveFieldHintPresentation(controller, {})
   const { field, fieldState } = useController({
     name: fullName,
@@ -77,7 +77,8 @@ export function DependentSwitchController({
         info={controller.info}
         required={controller.required}
         width={controller.width}
-        size={controlSize}
+        size={presentationSize}
+        controlSize={controlSize}
         disabled={controller.disabled}
         checked={field.value ?? false}
         onCheckedChange={handleCheckedChange}

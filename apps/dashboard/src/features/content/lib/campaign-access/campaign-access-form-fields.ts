@@ -109,6 +109,7 @@ export function buildCampaignAccessFields(ctx: CampaignAccessFormCtx): FormItem[
       ),
     availabilityField: {
       kind: 'slot',
+      composition: 'content',
       name: 'available',
       separator: 'subtle',
       render: () =>

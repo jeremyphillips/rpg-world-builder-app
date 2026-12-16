@@ -6,7 +6,6 @@ import type { MonsterFormValues } from '../../../../../lib/form/monster-form-val
 import { MonsterCreatureDetailsLanguagesSlot } from '../languages.slot'
 import { MonsterCreatureDetailsSensesSlot } from '../senses.slot'
 import { MonsterCreatureDetailsSkillsSlot } from '../skills.slot'
-import { MonsterTelepathyRangeField } from '../telepathy-range.slot'
 import type { ContentFormCtx } from '../../../../../../lib/forms/registry/content-form-registry'
 
 const mockCtx: ContentFormCtx = {
@@ -104,14 +103,6 @@ export const SenseRows: Story = {
   render: () => (
     <FormHarness defaultValues={{ senses: [{ type: 'darkvision', range: 60 }] }}>
       <MonsterCreatureDetailsSensesSlot ctx={mockCtx} />
-    </FormHarness>
-  ),
-}
-
-export const TelepathyRange: Story = {
-  render: () => (
-    <FormHarness defaultValues={{ communication: { telepathy: 5280 } }}>
-      <MonsterTelepathyRangeField />
     </FormHarness>
   ),
 }

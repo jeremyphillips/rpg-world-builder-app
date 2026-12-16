@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import { DIE_FACES } from '@rpg/contracts/primitives'
 
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.variants'
 import { Field, type FieldSize } from './field.client'
@@ -165,43 +166,46 @@ export function DiceFormulaField({
     )
   }
 
-  return (
-    <Field.Root
-      id={id}
-      error={error}
-      hint={hint}
-      hintPosition={hintPosition}
-      required={required}
-      size={size}
-      controlSize={controlSize}
-      width={rootWidth}
-      labelVisibility={labelVisibility}
-      anatomy
-    >
-      <FieldLayout
-        wrapControl={false}
-        label={
-          <FormFieldLabel
-            id={`${id}-label`}
-            htmlFor={`${id}-count`}
-            label={label}
-            info={info}
-            required={required}
-          />
-        }
-        control={
-          <div
-            role="group"
-            aria-labelledby={`${id}-label`}
-            aria-describedby={describedBy}
-            aria-invalid={hasError || undefined}
-          >
-            {controls}
-          </div>
-        }
-        chrome={chrome}
+  return wrapFieldAnatomyChrome({
+    chrome,
+    size,
+    children: (
+      <Field.Root
+        id={id}
+        error={error}
+        hint={hint}
+        hintPosition={hintPosition}
+        required={required}
         size={size}
-      />
-    </Field.Root>
-  )
+        controlSize={controlSize}
+        width={rootWidth}
+        labelVisibility={labelVisibility}
+        anatomy
+      >
+        <FieldLayout
+          wrapControl={false}
+          label={
+            <FormFieldLabel
+              id={`${id}-label`}
+              htmlFor={`${id}-count`}
+              label={label}
+              info={info}
+              required={required}
+            />
+          }
+          control={
+            <div
+              role="group"
+              aria-labelledby={`${id}-label`}
+              aria-describedby={describedBy}
+              aria-invalid={hasError || undefined}
+            >
+              {controls}
+            </div>
+          }
+          size={size}
+        />
+      </Field.Root>
+    ),
+  })
 }

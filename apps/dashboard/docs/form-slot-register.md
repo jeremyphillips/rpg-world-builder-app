@@ -4,7 +4,7 @@ Production `kind: 'slot'` declarations in the dashboard. Tests, stories, and
 prose mentions are not declarations. `locations/README.md` names `kind: 'slot'`
 and is not one.
 
-**89 static literals in 37 files, 87 identities.**
+**91 static literals in 37 files, 89 identities.**
 
 The ratchet allowlist is
 `apps/dashboard/src/test/form-slot-literal-baseline.json`. Each key is the
@@ -17,9 +17,8 @@ The baseline is a static allowlist. It is not the runtime uniqueness rule.
 `registerSlotItem` keys the field registry by `prefix.name` (or `name` at the
 root) and replaces an existing key. A slot must not use the same name as a
 control on that prefixed path. One factory or one repeated name under different
-prefixes — `formAvailability` per row, `${sourcePath}.castingAbility`,
-`_turnLimit` inside action composers — is one identity pattern, not one
-baseline row per row. Do not retune baseline counts to stand in for that rule.
+prefixes — `formAvailability` per row, `${sourcePath}.castingAbility` — is one
+identity pattern, not one baseline row per row. Do not retune baseline counts to stand in for that rule.
 `kind: 'slot'` literals stay in the registration module. Moving a literal into
 a render file changes the ratchet key.
 
@@ -77,10 +76,10 @@ See the [mounted array regression](../../../packages/ui/src/form/containers/arra
 `experiencePointsOverride`, `proficiencies.savingThrows`, `bonusActions`,
 `reactions`, `legendaryActions`. Runtime multipliers (not extra identities):
 `monsterFormAvailabilityField` (every restricted action/trait row),
-`buildAdvisories` (action composers and trait rows), `_turnLimit`,
-`castingAbility` variants, action previews, `_grantTypePersist` /
+`buildAdvisories` (action composers and trait rows), `castingAbility` variants,
+action previews, `_grantTypePersist` /
 `_grantTypeMissingRepair`, `_effectId` / `_definition`, `_outcomeApplicationStatus`,
-and `contentAvailabilitySlot` across content shells.
+`_collapsedMissOutcomeGate`, and `contentAvailabilitySlot` across content shells.
 
 ## Constraints
 
@@ -144,10 +143,11 @@ visible control is absent. `valueSyncs` and `optionalDisclosure` do not.
 outcome-row damage fields).
 
 `optionalDisclosure` treats a populated array as expanded. Species
-`personalNameComponents` can use that only if `undefined`, `[]`, and a
-non-empty list stay distinct in the payload. Monster `omittedComponents` is a
-checkbox group. `limitedUse` and `_turnLimit` stay slots because disclosure
-cannot express number presence or boolean absence.
+`personalNameComponents` is a schema **group** with multi-select `chips`; save
+normalizes empty form arrays to an omitted key. Monster `omittedComponents` is a
+checkbox group. **Turn limit** is no longer a slot: `monsterActionTurnLimitField()`
+registers a boolean `optionalDisclosure` with `openParticipation: 'copyOnly'` and
+`absentValue: undefined` on `onceUntilNextTurn` (never writes `false`).
 
 ### Field registry
 
@@ -167,28 +167,31 @@ that a `reset` or other programmatic write is impossible.
 
 ## Migrated off slots
 
-| Identity                                                                     | Replacement                                                    |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `_editionPresetEffects`                                                      | `buildMechanicsValueSyncs()`                                   |
-| `_mechanicsLeadCopy`                                                         | `mechanics-lead-copy-display.lib.ts`                           |
-| `_resolutionEffectsApplicationLabel`                                         | `resolution-effects-application-label-display.lib.ts`          |
-| `_standardLevelRangeSummary`, `_extendedLevelRangeSummary`                   | `level-range-summary-display.lib.ts`                           |
-| `_resolutionSelectionHints`                                                  | `resolution-selection-hints-display.lib.ts`                    |
-| `spellcastingFeatureSummary`                                                 | `classSpellcastingFeatureSummaryDisplay()` (`featureTableRow`) |
-| `cultureNamingAlert`, `_effectsPersistenceNotice`, `_grantTypeMissingRepair` | `kind: 'display'`                                              |
-| `buildAdvisories`                                                            | `monsterFormAdvisoryDisplay()`                                 |
-| `baseStatistics`                                                             | `defined-form-base-statistics` display                         |
+| Identity                                                                     | Replacement                                                                  |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `_editionPresetEffects`                                                      | `buildMechanicsValueSyncs()`                                                 |
+| `_mechanicsLeadCopy`                                                         | `mechanics-lead-copy-display.lib.ts`                                         |
+| `_resolutionEffectsApplicationLabel`                                         | `resolution-effects-application-label-display.lib.ts`                        |
+| `_standardLevelRangeSummary`, `_extendedLevelRangeSummary`                   | `level-range-summary-display.lib.ts`                                         |
+| `_resolutionSelectionHints`                                                  | `resolution-selection-hints-display.lib.ts`                                  |
+| `spellcastingFeatureSummary`                                                 | `classSpellcastingFeatureSummaryDisplay()` (`featureTableRow`)               |
+| `cultureNamingAlert`, `_effectsPersistenceNotice`, `_grantTypeMissingRepair` | `kind: 'display'`                                                            |
+| `buildAdvisories`                                                            | `monsterFormAdvisoryDisplay()`                                               |
+| `baseStatistics`                                                             | `defined-form-base-statistics` display                                       |
+| `culture.naming.personalNameComponents`                                      | `culturePersonalNameComponentsField()` optional-disclosure group + chips     |
+| `_turnLimit` / turn limit checkbox slot                                      | `monsterActionTurnLimitField()` boolean optional-disclosure (copy-only open) |
 
 ## Conditional
 
-| Identity                                           | Why it is still a slot                              |
-| -------------------------------------------------- | --------------------------------------------------- |
-| `_extendedProgressionEffects`                      | `valueSyncs` skip mount and do not re-seed on clear |
-| `ownedSlot` ×5                                     | tab `errorPaths` cover the badge prefix only        |
-| `_outcomeApplicationStatus`                        | derived status; not a static notice                 |
-| `weaponProficiencyReconciliation` ×2               | notice plus a flag clear                            |
-| `_effectsPreview`, `_resolutionProjectilesPreview` | read-only preview without whole-form normalize      |
-| `armorClass.preview`                               | preview plus catalog loading                        |
+| Identity                                           | Why it is still a slot                                     |
+| -------------------------------------------------- | ---------------------------------------------------------- |
+| `_extendedProgressionEffects`                      | `valueSyncs` skip mount and do not re-seed on clear        |
+| `ownedSlot` ×5                                     | tab `errorPaths` cover the badge prefix only               |
+| `_outcomeApplicationStatus`                        | derived status; not a static notice                        |
+| `_collapsedMissOutcomeGate`                        | collapsed miss branch; expand control and local disclosure |
+| `weaponProficiencyReconciliation` ×2               | notice plus a flag clear                                   |
+| `_effectsPreview`, `_resolutionProjectilesPreview` | read-only preview without whole-form normalize             |
+| `armorClass.preview`                               | preview plus catalog loading                               |
 
 ## Transactional slots
 
@@ -204,15 +207,15 @@ lasts as long as that form `control`. Do not unify those lifetimes. One confirm
 is one author action. The handlers still publish sequential `setValue` and
 field-array updates. Consequence copy stays as written.
 
-| Identity                                                                                   | Owner            | Controller                   |
-| ------------------------------------------------------------------------------------------ | ---------------- | ---------------------------- |
-| `formsShapeShifting` (designation, removal, remove-all)                                    | Monster forms    | `useMonsterFormsLifecycle`   |
-| `_resolutionChangeConfirm`, `_resolutionChangeNotice`                                      | Spell resolution | `useResolutionChangeConfirm` |
-| `_resolutionSelectionModeSelect`, `_resolutionProximitySelect`, `_resolutionHowItResolves` | Spell resolution | `requestResolutionChange`    |
-| `startingPointId`, `_organizationEditFamiliarType`                                         | Organization     | feature confirm              |
-| `spellcastingFeatureAvailability`                                                          | Class            | feature confirm              |
-| `castingAbility` (row variants)                                                            | Monster actions  | feature confirm              |
-| `armorClass.bodyArmor`, `armorClass.shield`                                                | Armor            | replacement transaction      |
+| Identity                                                                                                                         | Owner            | Controller                   |
+| -------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------- |
+| `formsShapeShifting` (designation, removal, remove-all)                                                                          | Monster forms    | `useMonsterFormsLifecycle`   |
+| `_resolutionChangeConfirm`, `_resolutionChangeNotice`                                                                            | Spell resolution | `useResolutionChangeConfirm` |
+| `_resolutionSelectionModeSelect`, `_resolutionProximitySelect`, `_resolutionMethodSelect`, `_resolutionApplicationPatternSelect` | Spell resolution | `requestResolutionChange`    |
+| `startingPointId`, `_organizationEditFamiliarType`                                                                               | Organization     | feature confirm              |
+| `spellcastingFeatureAvailability`                                                                                                | Class            | feature confirm              |
+| `castingAbility` (row variants)                                                                                                  | Monster actions  | feature confirm              |
+| `armorClass.bodyArmor`, `armorClass.shield`                                                                                      | Armor            | replacement transaction      |
 
 ## Value-mapping exception
 
@@ -233,17 +236,39 @@ claimed by that select.
 - Load and reset restore the saved override. A loaded `0` shows the box
   checked again.
 
+Spell row **frequency** is a **group** slot (`boundNames: ['limitedUse']`) whose
+`items` branch between a complete-path `_spellFrequencySelect` control and
+incomplete repair schema fields plus `_spellFrequencyIncompleteLimit`. Writes use
+`limitedUseFromSpellFrequency` and the incomplete-limit helpers in
+`monster-spell-frequency.ts`.
+
+Recharge-only `limitedUse` editors are a schema **group** plus an inner
+**control** slot on `_rechargeThreshold` (`boundNames: ['limitedUse']`). The slot
+returns one plain number input (d6 threshold 2–6) with `rechargeValueFromRaw`
+rejecting out-of-range values. Optional rows use group `optionalDisclosure` with
+`seedWhen: MONSTER_RECHARGE_SEED`; included breath-weapon groups keep the
+threshold visible with a legend `action` remove control and no add affordance.
+Writes replace a prior `uses` limit and clear `count` / `recovery` when switching
+to recharge.
+
+Spell row **component omission** is a schema **group** on `omittedComponents`
+with `optionalDisclosure` (checkbox-group UX — inline Verbal / Somatic /
+Material control slots in `component-requirements.slot.tsx`). Checked boxes
+normalize into the optional slug list; clearing the last selection or removing
+the disclosure writes `undefined`.
+
 ## Other retained slots
 
 Tab editors (`abilityScores`, `equipment`, `traits`, `actions`), creature
-pickers (`proficiencies.skills`, `proficiencies.languages`, `senses`,
-`communication.telepathy`), table builders (`tables`, `progressionEditor`,
+pickers (`proficiencies.skills`, `proficiencies.languages`, `senses`), table
+builders (`tables`, `progressionEditor`,
 `spellbookAcquisitionEditor`, `_xpThresholdsField`, `_spellcastingProgressionField`),
 assignment boards, media, campaign availability (`available`,
 `contentAvailabilitySlot`, `startingDistricts`), `prerequisiteEditor`,
 resolution graph (`_resolutionOutcomes`, `_resolutionProgression`,
-`_resolutionEmptyState`, `_saveRepeatSave`, `_saveSharedOutcomeAdd`, `_saveSharedOutcomeSection`),
-`frequency`, `usageReferences`, builder registration slots,
+`_resolutionEmptyState`, `_collapsedMissOutcomeGate`, `_saveRepeatSave`,
+`_saveSharedOutcomeAdd`, `_saveSharedOutcomeSection`),
+`usageReferences`, builder registration slots,
 `publishCatalogWriteGate`, proficiency cues, narrative generation, and
 `attackRangeCluster`.
 
@@ -262,8 +287,8 @@ A slot that needs one of these stays a slot.
   `shouldValidate: false`.
 - Display `html`, and previews that need whole-form normalization or a title hook.
   Display supports `text`, `notice`, and data-only `rulesPreview`. Master–detail row fields reserve the preview for the detail shell and reject both static and resolved `rulesPreview` blocks.
-  Class feature tables and monster action range, casting, recharge, turn-limit,
-  component requirement, and spell frequency slots declare their relative
+  Class feature tables and monster action range, casting, recharge, component
+  requirement, and spell frequency group declare their relative
   `boundNames`. Spell frequency owns the spell row’s `limitedUse` path and
   reads the action-level limit for context.
 - Display inside `kind: 'row'`.
@@ -274,15 +299,14 @@ A custom transactional slot is a supported outcome.
 
 ## Presentation gaps
 
-| Topic                             | Gap                                       | Decision                 |
-| --------------------------------- | ----------------------------------------- | ------------------------ |
-| Resolution hints                  | condensing paragraphs                     | only if copy changes     |
-| `_turnLimit`                      | checkbox versus absent key                | needs a product decision |
-| `formAvailability`                | disclosure would change empty-list timing | needs a product decision |
-| `omittedComponents`               | checkbox group versus chips               | needs a product decision |
-| True form and resolution confirms | runtime consequence copy                  | keep the current copy    |
-| Advisories                        | title and tone must survive               | keep both                |
-| HTML action previews              | outside display                           | stay slots               |
+| Topic                             | Gap                                       | Decision                      |
+| --------------------------------- | ----------------------------------------- | ----------------------------- |
+| Resolution hints                  | condensing paragraphs                     | only if copy changes          |
+| `formAvailability`                | disclosure would change empty-list timing | needs a product decision      |
+| `omittedComponents`               | checkbox group versus chips               | keep checkbox group (Phase 5) |
+| True form and resolution confirms | runtime consequence copy                  | keep the current copy         |
+| Advisories                        | title and tone must survive               | keep both                     |
+| HTML action previews              | outside display                           | stay slots                    |
 
 ## Monster entry modules
 
@@ -306,6 +330,19 @@ move with those files. The file map is the
 Stories and component tests move with the module under nested `__stories__/` /
 `__tests__/` by default ([verification-artifacts.md](../../../docs/verification-artifacts.md)).
 Dashboard modules do not use a `.client` suffix or `'use client'`.
+
+## Slot composition
+
+New slots must declare `composition: 'control' | 'group' | 'content' | 'effect'`. Omitting
+`composition` is a type error — `LegacySlotConfig` was removed after Phase 6 slice T migrated
+`communication.telepathy` to schema `joinedPair` in `monster-creature-details-form-fields.tsx`.
+
+Slot entry modules (`*.slot.tsx` under `features/**`) and their relative imports must not
+reach `FormField`, `FieldLayout`, `field-anatomy-regions`, or `CompositeGroup` (madge boundary in
+`form-slot-field-shell-boundary.arch.test.ts`).
+
+Effect, control, group, and content classifications for migrated identities live in
+[forms.md — Slot compositions](../../../packages/ui/docs/forms.md#slot-compositions-kindslot).
 
 ## Ownership
 

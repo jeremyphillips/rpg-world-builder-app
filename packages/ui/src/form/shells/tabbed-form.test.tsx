@@ -1,8 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations } from '@rpg/ui/test-utils'
 import { describe, it, expect, vi } from 'vitest'
 import { z } from 'zod'
+
+import * as React from 'react'
 
 import { TabbedForm, TABBED_FORM_SECTIONS_ARIA_LABEL } from './tabbed-form.client'
 import type { TabbedFormTab } from './tabbed-form.client'
@@ -137,7 +139,7 @@ describe('TabbedForm', () => {
     const header = screen.getByTestId('form-header')
     const rhythmStack = header.parentElement
 
-    expect(rhythmStack).toHaveClass('gap-4')
+    expect(rhythmStack).toHaveClass('gap-6')
     expect(rhythmStack).toContainElement(getSectionsNav())
   })
 
@@ -1018,6 +1020,147 @@ describe('TabbedForm', () => {
 
     expect(screen.getByRole('button', { name: 'Rules' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByLabelText('Starting level')).toBeInTheDocument()
+  })
+
+  it('runs onBeforeActiveTabChange only for user tab navigation', async () => {
+    const user = userEvent.setup()
+    const onBeforeActiveTabChange = vi.fn((nextTabId: string) => nextTabId !== 'notes')
+    const validationSchema = z.object({
+      name: z.string().min(1, 'Name is required'),
+      notes: z.string().min(1, 'Notes are required'),
+    })
+
+    type ValidationValues = z.infer<typeof validationSchema>
+
+    const validationTabs: TabbedFormTab[] = [
+      {
+        id: 'identity',
+        label: 'Identity',
+        fields: [{ type: 'text', name: 'name', label: 'Name', required: true }],
+      },
+      {
+        id: 'notes',
+        label: 'Notes',
+        fields: [{ type: 'text', name: 'notes', label: 'Notes', required: true }],
+      },
+    ]
+
+    render(
+      <TabbedForm<ValidationValues>
+        schema={validationSchema}
+        tabs={validationTabs}
+        onSubmit={vi.fn()}
+        defaultValues={{ name: 'Valid name', notes: '' }}
+        onBeforeActiveTabChange={onBeforeActiveTabChange}
+        footer={<button type="submit">Save</button>}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Notes' }))
+    expect(onBeforeActiveTabChange).toHaveBeenCalledWith('notes')
+    expect(within(getSectionsNav()).getByRole('button', { name: /Identity/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    onBeforeActiveTabChange.mockClear()
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveFocus()
+    })
+    expect(within(getSectionsNav()).getByRole('button', { name: /Notes/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(onBeforeActiveTabChange).not.toHaveBeenCalled()
+  })
+
+  it('does not react to later defaultActiveTabId prop changes', () => {
+    function TabWithDefault({ defaultActiveTabId }: { defaultActiveTabId: string | undefined }) {
+      return (
+        <TabbedForm<TestValues>
+          schema={schema}
+          tabs={tabs}
+          onSubmit={vi.fn()}
+          defaultActiveTabId={defaultActiveTabId}
+        />
+      )
+    }
+
+    const { rerender } = render(<TabWithDefault defaultActiveTabId="rules" />)
+    expect(within(getSectionsNav()).getByRole('button', { name: /Rules/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    rerender(<TabWithDefault defaultActiveTabId="identity" />)
+    expect(within(getSectionsNav()).getByRole('button', { name: /Rules/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('supports controlled activeTabId with onActiveTabChange', async () => {
+    const user = userEvent.setup()
+    const onActiveTabChange = vi.fn()
+
+    function ControlledTabbedForm() {
+      const [activeTabId, setActiveTabId] = React.useState('identity')
+      return (
+        <TabbedForm<TestValues>
+          schema={schema}
+          tabs={tabs}
+          onSubmit={vi.fn()}
+          activeTabId={activeTabId}
+          onActiveTabChange={(nextTabId) => {
+            onActiveTabChange(nextTabId)
+            setActiveTabId(nextTabId)
+          }}
+        />
+      )
+    }
+
+    render(<ControlledTabbedForm />)
+    await user.click(screen.getByRole('button', { name: 'Rules' }))
+    expect(onActiveTabChange).toHaveBeenCalledWith('rules')
+    expect(within(getSectionsNav()).getByRole('button', { name: /Rules/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('selects the first tab when the active id disappears from tabs', () => {
+    const { rerender } = render(
+      <TabbedForm<TestValues>
+        schema={schema}
+        tabs={tabs}
+        onSubmit={vi.fn()}
+        defaultActiveTabId="flavor"
+      />,
+    )
+
+    expect(within(getSectionsNav()).getByRole('button', { name: /Flavor/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    const identityOnly: TabbedFormTab[] = [tabs[0]!]
+    act(() => {
+      rerender(
+        <TabbedForm<TestValues>
+          schema={schema}
+          tabs={identityOnly}
+          onSubmit={vi.fn()}
+          defaultActiveTabId="flavor"
+        />,
+      )
+    })
+
+    expect(within(getSectionsNav()).getByRole('button', { name: /Identity/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   it('has no accessibility violations', async () => {

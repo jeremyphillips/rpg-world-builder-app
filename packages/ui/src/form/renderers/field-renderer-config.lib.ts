@@ -23,6 +23,18 @@ import {
 import { resolveFormDensity, type FormDensity } from '../form-density'
 import { resolveFieldControlSize } from '../resolve-field-control-size.lib'
 
+export function buildSlotRendererIds(
+  config: { name: string },
+  idPrefix: string,
+  namePrefix?: string,
+): { fullName: string; id: string } {
+  const fullName = namePrefix ? `${namePrefix}.${config.name}` : config.name
+  return {
+    fullName,
+    id: `${idPrefix}-${fullName.replaceAll('.', '-')}`,
+  }
+}
+
 export function buildFieldRendererIds(
   config: FieldConfig,
   idPrefix: string,
@@ -44,7 +56,9 @@ export function buildJoinedPairRendererIds(
 ): { fullName: string; id: string; boundNames: string[] } {
   const idSegment = config.controlId ?? config.start.name
   const boundNames =
-    config.end.kind === 'select' ? [config.start.name, config.end.name] : [config.start.name]
+    config.end.kind === 'select' && config.end.name
+      ? [config.start.name, config.end.name]
+      : [config.start.name]
   const primaryName = config.start.name
   const fullName = namePrefix ? `${namePrefix}.${primaryName}` : primaryName
   const id = namePrefix

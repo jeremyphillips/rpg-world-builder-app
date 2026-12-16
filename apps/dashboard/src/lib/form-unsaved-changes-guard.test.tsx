@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { useContext, type ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
@@ -14,7 +14,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { z, type ZodType } from 'zod'
 import { Form, type FormItem } from '@rpg/ui/form'
 
-import { FormUnsavedChangesGuard } from './form-unsaved-changes-guard'
+import {
+  FormUnsavedChangesGuard,
+  type FormLeaveGuardInFormNavigation,
+} from './form-unsaved-changes-guard'
+import { SubclassUnsavedEditsProvider } from '@/features/content/classes/hooks/subclass-unsaved-edits-context'
+import { SubclassUnsavedEditsContext } from '@/features/content/classes/hooks/use-subclass-unsaved-edits'
+import { CONTENT_FORM_TAB_SEARCH_PARAM } from '@/features/content/lib/forms/shells/layout/content-form-tab-search.lib'
 import { useUnsavedChangesConfirm } from './use-unsaved-changes-confirm'
 import { hasDirtyFields } from './form-dirty-state'
 import { renderWithDataRouter } from './test-router'
@@ -154,6 +160,42 @@ function PendingForm() {
       <FormUnsavedChangesGuard pending />
       <label htmlFor="name">Name</label>
       <input id="name" aria-label="Name" {...form.register('name')} />
+      <Link to="/away">Leave</Link>
+    </FormProvider>
+  )
+}
+
+function SubclassDirtyTrigger() {
+  const ctx = useContext(SubclassUnsavedEditsContext)
+  return (
+    <button type="button" onClick={() => ctx?.setHasUnsavedEdits(true)}>
+      Mark subclass dirty
+    </button>
+  )
+}
+
+function DirtyTabbedForm({
+  inFormNavigation,
+  pending = false,
+  extraUnsavedEdits,
+}: {
+  inFormNavigation?: FormLeaveGuardInFormNavigation
+  pending?: boolean
+  extraUnsavedEdits?: boolean
+}) {
+  const form = useForm<TestValues>({ defaultValues: { name: 'Original' } })
+
+  return (
+    <FormProvider {...form}>
+      <FormUnsavedChangesGuard
+        inFormNavigation={inFormNavigation}
+        pending={pending}
+        extraUnsavedEdits={extraUnsavedEdits}
+      />
+      <label htmlFor="name">Name</label>
+      <input id="name" aria-label="Name" {...form.register('name')} />
+      <Link to={{ pathname: '/form', search: '?tab=extra' }}>Switch tab</Link>
+      <Link to={{ pathname: '/form', search: '?other=1' }}>Other param</Link>
       <Link to="/away">Leave</Link>
     </FormProvider>
   )
@@ -365,6 +407,208 @@ describe('FormUnsavedChangesGuard', () => {
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(screen.queryByText('Away page')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Original')
+  })
+
+  it('allows dirty in-form tab search changes when the guard declares tab params', async () => {
+    const user = userEvent.setup()
+    renderWithDataRouter(
+      [
+        {
+          path: '/form',
+          element: (
+            <DirtyTabbedForm
+              inFormNavigation={{
+                inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
+              }}
+            />
+          ),
+        },
+        { path: '/away', element: <div>Away page</div> },
+      ],
+      { initialEntries: ['/form?tab=main'] },
+    )
+
+    await editNameToChanged(user)
+    await user.click(screen.getByRole('link', { name: 'Switch tab' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Changed')
+  })
+
+  it('prompts on dirty tab search changes without an in-form declaration', async () => {
+    const user = userEvent.setup()
+    renderWithDataRouter(
+      [
+        { path: '/form', element: <DirtyTabbedForm /> },
+        { path: '/away', element: <div>Away page</div> },
+      ],
+      { initialEntries: ['/form?tab=main'] },
+    )
+
+    await editNameToChanged(user)
+    await user.click(screen.getByRole('link', { name: 'Switch tab' }))
+
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+  })
+
+  it('prompts on dirty non-declared search param changes', async () => {
+    const user = userEvent.setup()
+    renderWithDataRouter(
+      [
+        {
+          path: '/form',
+          element: (
+            <DirtyTabbedForm
+              inFormNavigation={{
+                inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
+              }}
+            />
+          ),
+        },
+        { path: '/away', element: <div>Away page</div> },
+      ],
+      { initialEntries: ['/form?tab=main'] },
+    )
+
+    await editNameToChanged(user)
+    await user.click(screen.getByRole('link', { name: 'Other param' }))
+
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+  })
+
+  it('blocks in-form tab navigation while pending without a discard dialog', async () => {
+    const user = userEvent.setup()
+    renderWithDataRouter(
+      [
+        {
+          path: '/form',
+          element: (
+            <DirtyTabbedForm
+              pending
+              inFormNavigation={{
+                inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
+              }}
+            />
+          ),
+        },
+        { path: '/away', element: <div>Away page</div> },
+      ],
+      { initialEntries: ['/form?tab=main'] },
+    )
+
+    await user.click(screen.getByRole('link', { name: 'Switch tab' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Original')
+  })
+
+  it('still prompts on pathname leave when extraUnsavedEdits is true', async () => {
+    const user = userEvent.setup()
+    renderWithDataRouter(
+      [
+        {
+          path: '/form',
+          element: (
+            <DirtyTabbedForm
+              extraUnsavedEdits
+              inFormNavigation={{
+                inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
+              }}
+            />
+          ),
+        },
+        { path: '/away', element: <div>Away page</div> },
+      ],
+      { initialEntries: ['/form?tab=main'] },
+    )
+
+    await user.click(screen.getByRole('link', { name: 'Leave' }))
+
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+  })
+
+  it('allows dirty in-form tab navigation when only extraUnsavedEdits is true', async () => {
+    const user = userEvent.setup()
+    renderWithDataRouter(
+      [
+        {
+          path: '/form',
+          element: (
+            <DirtyTabbedForm
+              extraUnsavedEdits
+              inFormNavigation={{
+                inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
+              }}
+            />
+          ),
+        },
+        { path: '/away', element: <div>Away page</div> },
+      ],
+      { initialEntries: ['/form?tab=main'] },
+    )
+
+    await user.click(screen.getByRole('link', { name: 'Switch tab' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Original')
+  })
+
+  it('prompts on pathname leave when subclass edits are dirty but body fields are clean', async () => {
+    const user = userEvent.setup()
+    renderWithDataRouter(
+      [
+        {
+          path: '/form',
+          element: (
+            <SubclassUnsavedEditsProvider>
+              <SubclassDirtyTrigger />
+              <DirtyTabbedForm
+                inFormNavigation={{
+                  inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
+                }}
+              />
+            </SubclassUnsavedEditsProvider>
+          ),
+        },
+        { path: '/away', element: <div>Away page</div> },
+      ],
+      { initialEntries: ['/form?tab=main'] },
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Mark subclass dirty' }))
+    await user.click(screen.getByRole('link', { name: 'Leave' }))
+
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    expect(screen.queryByText('Away page')).not.toBeInTheDocument()
+  })
+
+  it('allows in-form tab navigation when only subclass edits are dirty', async () => {
+    const user = userEvent.setup()
+    renderWithDataRouter(
+      [
+        {
+          path: '/form',
+          element: (
+            <SubclassUnsavedEditsProvider>
+              <SubclassDirtyTrigger />
+              <DirtyTabbedForm
+                inFormNavigation={{
+                  inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
+                }}
+              />
+            </SubclassUnsavedEditsProvider>
+          ),
+        },
+        { path: '/away', element: <div>Away page</div> },
+      ],
+      { initialEntries: ['/form?tab=main'] },
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Mark subclass dirty' }))
+    await user.click(screen.getByRole('link', { name: 'Switch tab' }))
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Original')
   })
 })

@@ -3,7 +3,10 @@
 import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
+import type { FieldControlBand } from './field-control-band.variants'
+import { FieldControlRegionParticipationMount } from './field-control-region-participation.client'
 import { FieldChromeShell } from './field-chrome-shell'
+import { resolveFieldPresentation } from './field-row-presentation.lib'
 import { hasActiveFieldChrome, type FieldChrome } from './field-chrome.variants'
 import { FieldErrorText, FieldHintBelowLabel, FieldHintText, type FieldSize } from './field.client'
 import type { FieldWidth } from './field-control.variants'
@@ -39,6 +42,7 @@ export interface DiceFormulaInlineFieldProps {
   describedBy?: string
   hasError: boolean
   controls: ReactNode
+  controlBand?: FieldControlBand
   onBlur?: () => void
 }
 
@@ -82,6 +86,7 @@ function DiceFormulaInlineBody({
   hintId,
   error,
   controls,
+  controlBand = 'content-sized',
 }: Pick<
   DiceFormulaInlineFieldProps,
   | 'label'
@@ -95,7 +100,13 @@ function DiceFormulaInlineBody({
   | 'hintId'
   | 'error'
   | 'controls'
+  | 'controlBand'
 >) {
+  const presentation = resolveFieldPresentation({
+    size: size ?? 'md',
+    labelLayout: 'hidden',
+    controlBand,
+  })
   const hintInLabelSlot = hintPosition === 'below-label' && Boolean(hint)
   const showLabelSlot = showOwnedLabelSlot({
     labelVisibility,
@@ -125,12 +136,26 @@ function DiceFormulaInlineBody({
           ) : (
             ownedLabel
           )}
-          {controls}
+          <FieldControlRegionParticipationMount
+            surface="band"
+            controlBand={controlBand}
+            control={controls}
+            wrapControl={false}
+            controlBandClassName={presentation.controlBandClassName}
+          />
         </div>
       ) : (
         <>
           {ownedLabel}
-          <div className={fieldInlineControlRowClasses}>{controls}</div>
+          <div className={fieldInlineControlRowClasses}>
+            <FieldControlRegionParticipationMount
+              surface="band"
+              controlBand={controlBand}
+              control={controls}
+              wrapControl={false}
+              controlBandClassName={presentation.controlBandClassName}
+            />
+          </div>
         </>
       )}
       {hintPosition === 'below-control' && hint && !error ? (
@@ -161,6 +186,7 @@ export function DiceFormulaInlineField({
   describedBy,
   hasError,
   controls,
+  controlBand = 'content-sized',
   onBlur,
 }: DiceFormulaInlineFieldProps) {
   const inlineBody = (
@@ -176,6 +202,7 @@ export function DiceFormulaInlineField({
       hintId={hintId}
       error={error}
       controls={controls}
+      controlBand={controlBand}
     />
   )
 

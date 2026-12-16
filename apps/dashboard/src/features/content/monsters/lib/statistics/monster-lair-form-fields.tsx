@@ -1,5 +1,5 @@
 import { LAIR_TERM } from '@rpg/contracts'
-import type { DisplayConfig, FormItem } from '@rpg/ui/form'
+import type { FormItem } from '@rpg/ui/form'
 
 import {
   MONSTER_ADD_IN_LAIR_XP_LABEL,
@@ -19,34 +19,10 @@ import {
   monsterLairEnabledVisibility,
   resolveMonsterLairCustomXpHint,
   resolveMonsterLairExperienceModeOptions,
-  resolveMonsterLairSuggestedXpCaptionDisplayContent,
-  resolveMonsterLairSuggestedXpDisplayContent,
+  resolveMonsterLairSuggestedXpDerivedMeta,
+  resolveMonsterLairSuggestedXpHint,
   seedMonsterLairExperience,
 } from './monster-lair-form-fields.lib'
-
-function monsterLairSuggestedXpDisplay(): DisplayConfig {
-  return {
-    kind: 'display',
-    id: 'lair-suggested-xp',
-    visibility: lairExperienceModeVisibility('suggested'),
-    resolve: {
-      dependsOn: ['challengeRating', MONSTER_LAIR_EXPERIENCE_MODE_FIELD],
-      contentWhen: resolveMonsterLairSuggestedXpDisplayContent,
-    },
-  }
-}
-
-function monsterLairSuggestedXpCaptionDisplay(): DisplayConfig {
-  return {
-    kind: 'display',
-    id: 'lair-suggested-xp-caption',
-    visibility: lairExperienceModeVisibility('suggested'),
-    resolve: {
-      dependsOn: ['challengeRating', MONSTER_LAIR_EXPERIENCE_MODE_FIELD],
-      contentWhen: resolveMonsterLairSuggestedXpCaptionDisplayContent,
-    },
-  }
-}
 
 function monsterLairExperienceGroup(): FormItem {
   return {
@@ -72,9 +48,18 @@ function monsterLairExperienceGroup(): FormItem {
           dependsOn: ['challengeRating'],
           optionsWhen: resolveMonsterLairExperienceModeOptions,
         },
+        derivedMeta: {
+          dependsOn: ['challengeRating', MONSTER_LAIR_EXPERIENCE_MODE_FIELD],
+          metaWhen: resolveMonsterLairSuggestedXpDerivedMeta,
+        },
+        hint: {
+          position: 'below-control',
+          resolve: {
+            dependsOn: ['challengeRating', MONSTER_LAIR_EXPERIENCE_MODE_FIELD],
+            hintWhen: resolveMonsterLairSuggestedXpHint,
+          },
+        },
       },
-      monsterLairSuggestedXpDisplay(),
-      monsterLairSuggestedXpCaptionDisplay(),
       {
         type: 'number',
         name: MONSTER_LAIR_EXPERIENCE_VALUE_FIELD,

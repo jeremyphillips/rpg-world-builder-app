@@ -13,7 +13,7 @@ import {
   fieldAnatomyStackVariants,
   resolveExpandedCapacityHint,
 } from '@rpg/ui'
-import { FormSectionHeader, resolveFormDensity, useFormSectionContext } from '@rpg/ui/form'
+import { FormSectionHeader, useFieldPresentationSize } from '@rpg/ui/form'
 
 import { buildMediaFieldSummaryModel } from '../lib/build-media-field-summary-model'
 import { resolveMediaFieldCapacity, type MediaFieldConfig } from '../lib/media-field-config'
@@ -45,8 +45,7 @@ export function ManagedMediaField({
   initialOpen = false,
 }: ManagedMediaFieldProps) {
   const headingId = useId()
-  const { density } = useFormSectionContext()
-  const { size } = resolveFormDensity(density)
+  const size = useFieldPresentationSize()
   const form = useFormContext<FieldValues>()
   // useController (not useWatch) so the path registers with react-hook-form:
   // the schema Form shell mounts with `shouldUnregister: true`, and unregistered

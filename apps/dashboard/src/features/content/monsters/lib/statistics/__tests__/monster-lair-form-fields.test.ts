@@ -3,20 +3,31 @@ import type { FormItem } from '@rpg/ui/form'
 
 import { getMonsterBySlug } from '@rpg/catalog/monsters'
 
-import { monsterLairFormFields } from '../monster-lair-form-fields'
-import { monsterLairCustomXpMinimumHint, resolveMonsterBaseExperiencePoints } from '@rpg/contracts'
+import {
+  formatExperiencePoints,
+  monsterLairCustomXpMinimumHint,
+  resolveMonsterBaseExperiencePoints,
+  suggestInLairExperience,
+} from '@rpg/contracts'
 
+import { monsterToFormValues } from '../../form/monster-form-values'
+import { normalizeMonsterFormValues } from '../../form/normalize-monster-form-values'
+import { resolveMonsterCreateDefaultValues } from '../../form/monster-form-values'
+import { monsterLairFormFields } from '../monster-lair-form-fields'
 import {
   lairExperienceModeVisibility,
   MONSTER_LAIR_EXPERIENCE_MODE_FIELD,
   monsterLairEnabledVisibility,
   resolveMonsterLairCustomXpHint,
   resolveMonsterLairExperienceModeOptions,
+  resolveMonsterLairSuggestedXpDerivedMeta,
+  resolveMonsterLairSuggestedXpHint,
   seedMonsterLairExperience,
 } from '../monster-lair-form-fields.lib'
-import { monsterToFormValues } from '../../form/monster-form-values'
-import { normalizeMonsterFormValues } from '../../form/normalize-monster-form-values'
-import { resolveMonsterCreateDefaultValues } from '../../form/monster-form-values'
+import {
+  MONSTER_LAIR_EXPERIENCE_SUGGESTED_CAPTION,
+  MONSTER_LAIR_EXPERIENCE_UNAVAILABLE_STORED,
+} from '../monster-statistics-form-labels'
 
 type NamedGroupItem = Extract<FormItem, { kind: 'group' }>
 
@@ -73,6 +84,45 @@ describe('resolveMonsterLairCustomXpHint', () => {
   })
 })
 
+describe('resolveMonsterLairSuggestedXpDerivedMeta / hint', () => {
+  it('projects available suggested XP and caption for suggested mode', () => {
+    const suggestion = suggestInLairExperience('21')
+    expect(suggestion.status).toBe('available')
+    if (suggestion.status !== 'available') return
+
+    const values = {
+      challengeRating: '21',
+      [MONSTER_LAIR_EXPERIENCE_MODE_FIELD]: 'suggested',
+    }
+    expect(resolveMonsterLairSuggestedXpDerivedMeta(values)).toEqual({
+      rows: [{ value: formatExperiencePoints(suggestion.experiencePoints) }],
+    })
+    expect(resolveMonsterLairSuggestedXpHint(values)).toBe(
+      MONSTER_LAIR_EXPERIENCE_SUGGESTED_CAPTION,
+    )
+  })
+
+  it('keeps empty derived meta and omits caption outside suggested mode', () => {
+    const values = {
+      challengeRating: '21',
+      [MONSTER_LAIR_EXPERIENCE_MODE_FIELD]: 'custom',
+    }
+    expect(resolveMonsterLairSuggestedXpDerivedMeta(values)).toEqual({ rows: [] })
+    expect(resolveMonsterLairSuggestedXpHint(values)).toBeUndefined()
+  })
+
+  it('keeps unavailable copy in derived meta without a caption', () => {
+    const values = {
+      challengeRating: '30',
+      [MONSTER_LAIR_EXPERIENCE_MODE_FIELD]: 'suggested',
+    }
+    expect(resolveMonsterLairSuggestedXpDerivedMeta(values)).toEqual({
+      rows: [{ value: MONSTER_LAIR_EXPERIENCE_UNAVAILABLE_STORED }],
+    })
+    expect(resolveMonsterLairSuggestedXpHint(values)).toBeUndefined()
+  })
+})
+
 describe('monsterLairFormFields', () => {
   const experienceGroup = findLairExperienceGroup(monsterLairFormFields())
 
@@ -86,6 +136,27 @@ describe('monsterLairFormFields', () => {
     })
     expect(experienceGroup.optionalDisclosure?.seedWhen?.({ challengeRating: '30' })).toEqual({
       mode: 'custom',
+    })
+  })
+
+  it('attaches suggested XP as derivedMeta + below-control hint on the mode select', () => {
+    expect(experienceGroup).toBeDefined()
+    if (!experienceGroup) return
+    expect(
+      experienceGroup.fields.some((field) => 'kind' in field && field.kind === 'display'),
+    ).toBe(false)
+    const modeField = experienceGroup.fields.find(
+      (field) =>
+        !('kind' in field) && 'name' in field && field.name === MONSTER_LAIR_EXPERIENCE_MODE_FIELD,
+    )
+    expect(modeField).toMatchObject({
+      type: 'select',
+      derivedMeta: {
+        dependsOn: ['challengeRating', MONSTER_LAIR_EXPERIENCE_MODE_FIELD],
+      },
+      hint: {
+        position: 'below-control',
+      },
     })
   })
 

@@ -1,8 +1,6 @@
 'use client'
 
 import * as React from 'react'
-import { useForm, type DefaultValues, type FieldValues } from 'react-hook-form'
-import type { ZodType } from 'zod'
 
 import { cn } from '../../lib/utils'
 import { fieldStackRhythmVariants } from '../../components/ui/field.variants'
@@ -10,88 +8,22 @@ import {
   SegmentedControl,
   type SegmentedControlOption,
 } from '../../components/ui/segmented-control.client'
-import { Text } from '../../components/ui/text'
 import { FormItems } from '../containers/form-items.client'
 import { ArrayItemPresentationContext } from '../context/array-item-presentation.context'
-import { useFormSectionContext } from '../context/form-section.context'
-import { resolveFormDensity } from '../form-density'
-import { createValidateSilently, makeResolver } from '../config/form-resolver'
-import { buildDefaultValues } from '../field-config'
+import {
+  FormRhythmStack,
+  useFieldPresentationSize,
+  useFormSectionRhythm,
+} from '../context/form-section.context'
 import { useTabbedFormTabValidationState } from '../hooks/use-tabbed-form-tab-validation-state.client'
-import { FormActionsBar, type FormActionsBarPlacement } from '../chrome/form-actions-bar'
 import { getTabPanelElementId, getTabPanelIdPrefix } from './tabbed-form-id.lib'
 import { TabbedFormTabIssueBadge } from './tabbed-form-tab-issue-badge.client'
-import { warnHeaderOnlyTabValidationWiring } from './warn-header-only-tab-validation-wiring'
-import { collectTabbedFormResolverItems, type TabbedFormTab } from './tabbed-form-panels.lib'
+import type { TabbedFormTab } from './tabbed-form-panels.lib'
 
 export type { TabbedFormTab }
-export { collectTabbedFormResolverItems }
 
 /** Accessible name for the TabbedForm section control. */
 export const TABBED_FORM_SECTIONS_ARIA_LABEL = 'Form sections'
-
-export interface TabbedFormFooterRegionProps {
-  hasFooterRegion: boolean
-  stickyChrome: boolean
-  stickyActionsBarClassName?: string
-  actionsBarPlacement?: FormActionsBarPlacement
-  formError?: string | null
-  validationSummary?: React.ReactNode
-  resolvedFooter: React.ReactNode
-}
-
-interface UseTabbedFormSetupOptions<TFieldValues extends FieldValues> {
-  schema: ZodType<TFieldValues>
-  tabs: TabbedFormTab[]
-  defaultValues?: DefaultValues<TFieldValues>
-  mode?: 'onSubmit' | 'onChange' | 'onBlur' | 'onTouched' | 'all'
-}
-
-/** Resolver, defaults, and RHF instance shared by `<TabbedForm>`. */
-export function useTabbedFormSetup<TFieldValues extends FieldValues>({
-  schema,
-  tabs,
-  defaultValues,
-  mode,
-}: UseTabbedFormSetupOptions<TFieldValues>) {
-  const allItems = React.useMemo(() => tabs.flatMap((tab) => tab.fields), [tabs])
-  const resolverItems = React.useMemo(() => collectTabbedFormResolverItems(tabs), [tabs])
-
-  const resolver = React.useMemo(
-    () => makeResolver<TFieldValues>(schema, resolverItems),
-    [schema, resolverItems],
-  )
-
-  const resolvedDefaults = React.useMemo(
-    () => ({ ...buildDefaultValues(allItems), ...defaultValues }) as DefaultValues<TFieldValues>,
-    [allItems, defaultValues],
-  )
-
-  // Capture defaults once at mount. RHF v7.52+ auto-resets when `defaultValues`
-  // changes reference; callers use the `key` prop to remount when defaults change.
-  const [formDefaults] = React.useState(() => resolvedDefaults)
-
-  const form = useForm<TFieldValues>({
-    resolver,
-    defaultValues: formDefaults,
-    mode,
-    reValidateMode: 'onChange',
-  })
-  // `useFormState` updates its own copy. Submit handlers read this snapshot,
-  // which stays stale unless the form render subscribes to `isDirty`.
-  void form.formState.isDirty
-
-  React.useEffect(() => {
-    warnHeaderOnlyTabValidationWiring(tabs)
-  }, [tabs])
-
-  const validateSilently = React.useMemo(
-    () => createValidateSilently(schema, resolverItems),
-    [schema, resolverItems],
-  )
-
-  return { form, validateSilently }
-}
 
 interface TabbedFormPanelsProps {
   tabs: TabbedFormTab[]
@@ -166,9 +98,9 @@ export function TabbedFormPanels({
   stickyTabsClassName,
   tabRowTrailing,
 }: TabbedFormPanelsProps) {
-  const { density } = useFormSectionContext()
-  const { rhythm } = resolveFormDensity(density)
-  const sectionControlSize = density === 'compact' ? 'sm' : 'default'
+  const rhythm = useFormSectionRhythm()
+  const presentationSize = useFieldPresentationSize()
+  const sectionControlSize = presentationSize === 'sm' ? 'sm' : 'default'
   const { tabStates } = useTabbedFormTabValidationState(tabs)
   const tabStateById = React.useMemo(
     () => new Map(tabStates.map((state) => [state.tabId, state])),
@@ -192,7 +124,7 @@ export function TabbedFormPanels({
   )
 
   return (
-    <div className={fieldStackRhythmVariants({ rhythm })}>
+    <>
       <div
         className={cn(
           tabRowTrailing ? 'flex items-center gap-2' : 'min-w-0 overflow-x-auto',
@@ -209,69 +141,18 @@ export function TabbedFormPanels({
           sectionControl
         )}
       </div>
-      {tabs.map((tab) => (
-        <TabbedFormTabPanel
-          key={tab.id}
-          tab={tab}
-          formId={formId}
-          panelClassName={panelClassName}
-          activeTabId={activeTabId}
-        />
-      ))}
-    </div>
-  )
-}
-
-type TabbedFormFooterRegionInternalProps = TabbedFormFooterRegionProps
-
-function TabbedFormFlatFooter({
-  formError,
-  validationSummary,
-  resolvedFooter,
-}: Pick<
-  TabbedFormFooterRegionInternalProps,
-  'formError' | 'validationSummary' | 'resolvedFooter'
->) {
-  return (
-    <>
-      {formError ? (
-        <Text variant="destructive" role="alert">
-          {formError}
-        </Text>
-      ) : null}
-      {validationSummary}
-      {resolvedFooter ? <div className="pt-4">{resolvedFooter}</div> : null}
+      <FormRhythmStack>
+        {tabs.map((tab) => (
+          <TabbedFormTabPanel
+            key={tab.id}
+            tab={tab}
+            formId={formId}
+            panelClassName={panelClassName}
+            activeTabId={activeTabId}
+          />
+        ))}
+      </FormRhythmStack>
     </>
-  )
-}
-
-export function TabbedFormFooterRegion({
-  stickyChrome,
-  stickyActionsBarClassName,
-  actionsBarPlacement = 'sticky',
-  formError,
-  validationSummary,
-  resolvedFooter,
-}: TabbedFormFooterRegionInternalProps) {
-  if (stickyChrome) {
-    return (
-      <FormActionsBar
-        className={stickyActionsBarClassName}
-        formError={formError}
-        validationSummary={validationSummary}
-        placement={actionsBarPlacement}
-      >
-        {resolvedFooter}
-      </FormActionsBar>
-    )
-  }
-
-  return (
-    <TabbedFormFlatFooter
-      formError={formError}
-      validationSummary={validationSummary}
-      resolvedFooter={resolvedFooter}
-    />
   )
 }
 

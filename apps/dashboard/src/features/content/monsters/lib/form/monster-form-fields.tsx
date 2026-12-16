@@ -19,7 +19,7 @@ import {
 } from '../../../lib/forms/fields/creature-sizes-form-fields'
 import { movementWithHoverGroup } from '../../../lib/forms/fields/content-movement-form-fields'
 import { MonsterChallengeRatingZeroXpField } from '../../components/form/slots/statistics/challenge-rating-zero-xp.slot'
-import { monsterChallengeRatingMetadataDisplay } from '../statistics/monster-challenge-rating-display.lib'
+import { monsterChallengeRatingDerivedMeta } from '../statistics/monster-challenge-rating-display.lib'
 import { creatureDetailsFields } from '../creature-details/monster-creature-details-form-fields'
 import { ActionsSlot } from '../../components/form/slots/tabs/actions.slot'
 import { AbilityScoresSlot } from '../../components/form/slots/tabs/ability-scores.slot'
@@ -29,6 +29,9 @@ import { MonsterPublishCatalogWriteGate } from '../../components/form/slots/shel
 import { monsterArmorClassFields } from '../statistics/monster-armor-class-fields'
 import { monsterHitPointsFields } from '../statistics/monster-hit-points-form-fields'
 import {
+  MONSTER_ABILITY_SCORES_HEADING,
+  MONSTER_AWARDS_ZERO_XP_HINT,
+  MONSTER_AWARDS_ZERO_XP_LABEL,
   MONSTER_CHALLENGE_HEADING,
   MONSTER_CHALLENGE_SECTION_HEADING,
   MONSTER_CHALLENGE_SECTION_HINT,
@@ -93,20 +96,20 @@ function creatureTypeOptions(ctx: ContentFormCtx) {
 }
 
 function ownedSlot(name: string): FormItem {
-  return { kind: 'slot', name, render: () => null }
+  return { kind: 'slot', composition: 'effect', name, render: () => null }
 }
 
 export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
   const identity: FormItem[] = [
     {
       kind: 'slot',
+      composition: 'effect',
       name: 'publishCatalogWriteGate',
       render: () => <MonsterPublishCatalogWriteGate ctx={ctx} />,
     },
     {
       kind: 'group',
       heading: { label: 'Identity' },
-      density: 'comfortable',
       fields: [
         descriptionField(ctx),
         createCreatureSizesFieldConfig({
@@ -141,18 +144,41 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
           label: MONSTER_CHALLENGE_HEADING,
           options: challengeRatingOptions,
           required: true,
+          derivedMeta: monsterChallengeRatingDerivedMeta(),
         },
-        monsterChallengeRatingMetadataDisplay(),
         {
           kind: 'slot',
+          composition: 'control',
           name: '_challengeRatingZeroXp',
+          boundNames: ['experiencePointsOverride'],
+          labelPosition: 'inline',
+          visibility: {
+            dependsOn: ['challengeRating'],
+            visibleWhen: (values) => values.challengeRating === '0',
+          },
+          heading: {
+            label: MONSTER_AWARDS_ZERO_XP_LABEL,
+            hint: { text: MONSTER_AWARDS_ZERO_XP_HINT, position: 'below-label' },
+          },
           render: () => <MonsterChallengeRatingZeroXpField />,
         },
         ownedSlot('experiencePointsOverride'),
       ],
     },
     ...monsterLairFormFields(),
-    { kind: 'slot', name: 'abilityScores', render: () => <AbilityScoresSlot ctx={ctx} /> },
+    {
+      kind: 'group',
+      heading: { label: MONSTER_ABILITY_SCORES_HEADING },
+      fields: [
+        {
+          kind: 'slot',
+          composition: 'content',
+          hostsNestedForm: true,
+          name: 'abilityScores',
+          render: () => <AbilityScoresSlot ctx={ctx} />,
+        },
+      ],
+    },
     ...monsterArmorClassFields(ctx),
     ...monsterHitPointsFields(),
     movementWithHoverGroup({ includeMovementAlternative: true, sectionHeading: false }),
@@ -180,11 +206,23 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
   ]
 
   const equipment: FormItem[] = [
-    { kind: 'slot', name: 'equipment', render: () => <EquipmentSlot ctx={ctx} /> },
+    {
+      kind: 'slot',
+      composition: 'content',
+      hostsNestedForm: true,
+      name: 'equipment',
+      render: () => <EquipmentSlot ctx={ctx} />,
+    },
   ]
 
   const traits: FormItem[] = [
-    { kind: 'slot', name: 'traits', render: () => <TraitsSlot ctx={ctx} /> },
+    {
+      kind: 'slot',
+      composition: 'content',
+      hostsNestedForm: true,
+      name: 'traits',
+      render: () => <TraitsSlot ctx={ctx} />,
+    },
   ]
 
   const actions: FormItem[] = [
@@ -226,7 +264,13 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
         },
       ],
     },
-    { kind: 'slot', name: 'actions', render: () => <ActionsSlot ctx={ctx} /> },
+    {
+      kind: 'slot',
+      composition: 'content',
+      hostsNestedForm: true,
+      name: 'actions',
+      render: () => <ActionsSlot ctx={ctx} />,
+    },
     ownedSlot('bonusActions'),
     ownedSlot('reactions'),
     ownedSlot('legendaryActions'),

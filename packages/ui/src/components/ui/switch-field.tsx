@@ -6,22 +6,16 @@ import { FieldLayout } from './field-layout'
 import { FormField } from './form-field'
 import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import { FieldChromeShell } from './field-chrome-shell'
-import type { FieldChromeProps } from './field-chrome.variants'
+import { hasActiveFieldChrome, type FieldChromeProps } from './field-chrome.variants'
 import { resolveFieldAnatomyWidth } from './field-chrome.variants'
 import { Switch } from './switch.client'
-import {
-  fieldInlineSwitchControlColumnClasses,
-  fieldInlineToggleRowClasses,
-  fieldLabelHintStackClasses,
-  type FieldHintPosition,
-  type FieldLabelPosition,
-} from './field.variants'
+import { type FieldHintPosition, type FieldLabelPosition } from './field.variants'
 import type { FieldWidth } from './field-control.variants'
 import { resolveFieldPresentation } from './field-row-presentation.lib'
-import { FieldControlRegion, FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
+import { FieldControlRegionParticipationMount } from './field-control-region-participation.client'
+import { FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
 import type { FieldValidationProps } from './field-validation-props'
 import type { FieldLabelPresentationProps } from './field-label-props'
-import { cn } from '../../lib/utils'
 
 export type SwitchLabelPosition = FieldLabelPosition | 'inline'
 
@@ -105,7 +99,7 @@ export function SwitchField({
   }
 
   if (labelPosition === 'above') {
-    return (
+    const columnRoot = (
       <Field.Root
         id={id}
         error={error}
@@ -122,11 +116,17 @@ export function SwitchField({
         <FieldLayout
           label={labelNode}
           control={<Switch {...switchProps} />}
-          chrome={chrome}
           size={size}
           controlSize={controlSize}
         />
       </Field.Root>
+    )
+    return hasActiveFieldChrome(chrome) ? (
+      <FieldChromeShell chrome={chrome} size={size}>
+        {columnRoot}
+      </FieldChromeShell>
+    ) : (
+      columnRoot
     )
   }
 
@@ -140,30 +140,28 @@ export function SwitchField({
   const regions = (
     <>
       {/* Inline toggles keep the label beside the control; label region stays empty. */}
-      <FieldLabelRegion size={size} />
-      <FieldControlRegion>
-        <div className={presentation.controlBandClassName}>
-          <div className={fieldInlineToggleRowClasses}>
-            <div className={fieldInlineSwitchControlColumnClasses}>
-              <Field.Control>
-                <Switch {...switchProps} />
-              </Field.Control>
-            </div>
-            <div className={fieldLabelHintStackClasses}>
-              {labelNode}
-              {!inAnatomyRow && <Field.Hint />}
-            </div>
-          </div>
-        </div>
-      </FieldControlRegion>
-      <FieldMessageRegion size={size}>
-        {inAnatomyRow && <Field.Hint />}
-        <Field.Error />
-      </FieldMessageRegion>
+      {inAnatomyRow ? <FieldLabelRegion size={size} /> : null}
+      <FieldControlRegionParticipationMount
+        surface="anatomyRegion"
+        controlBand={inAnatomyRow ? 'single-line' : 'content-sized'}
+        control={<Switch {...switchProps} />}
+        controlBandClassName={presentation.controlBandClassName}
+        inlineToggle={{
+          label: labelNode,
+          hintBelowLabel: !inAnatomyRow ? <Field.Hint /> : undefined,
+          placement: 'inlineSwitch',
+        }}
+      />
+      {inAnatomyRow || resolvedHintPosition === 'below-control' || error || invalid ? (
+        <FieldMessageRegion size={size}>
+          {inAnatomyRow && <Field.Hint />}
+          <Field.Error />
+        </FieldMessageRegion>
+      ) : null}
     </>
   )
 
-  return (
+  const columnRoot = (
     <Field.Root
       id={id}
       error={error}
@@ -177,9 +175,15 @@ export function SwitchField({
       controlSize={controlSize}
       anatomy
     >
-      <FieldChromeShell chrome={chrome} size={size} className={cn('flex flex-col')}>
-        {regions}
-      </FieldChromeShell>
+      {regions}
     </Field.Root>
+  )
+
+  return hasActiveFieldChrome(chrome) ? (
+    <FieldChromeShell chrome={chrome} size={size}>
+      {columnRoot}
+    </FieldChromeShell>
+  ) : (
+    columnRoot
   )
 }

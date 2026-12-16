@@ -1,15 +1,28 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 import { Form } from '../../../shells/form.client'
 import type { FormItem } from '../../../field-config'
+import { TELEPATHY_MILE_FEET } from '@rpg/contracts'
+
 import { amountAfterJoinedPairUnitChange } from './joined-pair-field-renderer.lib'
 
 const movementRowSchema = z.object({
   mode: z.string().min(1),
   feet: z.coerce.number().min(1),
+})
+
+beforeAll(() => {
+  if (!HTMLElement.prototype.hasPointerCapture) {
+    HTMLElement.prototype.hasPointerCapture = () => false
+    HTMLElement.prototype.setPointerCapture = () => {}
+    HTMLElement.prototype.releasePointerCapture = () => {}
+  }
+  if (!HTMLElement.prototype.scrollIntoView) {
+    HTMLElement.prototype.scrollIntoView = () => {}
+  }
 })
 
 const movementFields: FormItem[] = [
@@ -114,7 +127,73 @@ describe('amountAfterJoinedPairUnitChange', () => {
   })
 })
 
+const presentationTelepathyFields: FormItem[] = [
+  {
+    type: 'joinedPair',
+    label: 'Telepathy',
+    presetsByUnit: {
+      ft: [
+        { value: 60, label: '60' },
+        { value: 120, label: '120' },
+      ],
+      mile: [{ value: TELEPATHY_MILE_FEET, label: '1' }],
+    },
+    presentationEndSelect: {
+      unitFromStart: (start) => (start === TELEPATHY_MILE_FEET ? 'mile' : 'ft'),
+      startAfterUnitChange: (start, _prev, next) => {
+        if (next === 'mile') return TELEPATHY_MILE_FEET
+        if (next === 'ft' && start === TELEPATHY_MILE_FEET) return undefined
+        return start
+      },
+    },
+    start: {
+      kind: 'select',
+      name: 'telepathy',
+      options: [
+        { value: 60, label: '60' },
+        { value: 120, label: '120' },
+      ],
+      clearable: true,
+      ariaLabel: 'Range value',
+    },
+    end: {
+      kind: 'select',
+      options: [
+        { value: 'ft', label: 'ft.' },
+        { value: 'mile', label: 'mile' },
+      ],
+      defaultValue: 'ft',
+      ariaLabel: 'Range unit',
+    },
+  },
+]
+
 describe('JoinedPairFieldRenderer', () => {
+  it('keeps a presentation end unit in local state and writes only the start path', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(
+      <Form
+        schema={z.object({ telepathy: z.number().optional() })}
+        fields={presentationTelepathyFields}
+        defaultValues={{ telepathy: 60 }}
+        onSubmit={onSubmit}
+        footer={<button type="submit">Save</button>}
+      />,
+    )
+
+    const unit = screen.getByRole('combobox', { name: 'Range unit' })
+    await user.click(unit)
+    const listbox = await screen.findByRole('listbox')
+    await user.click(within(listbox).getByRole('option', { name: 'mile' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('combobox', { name: 'Range value' })).toHaveTextContent('1')
+    })
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(onSubmit).toHaveBeenCalledWith({ telepathy: TELEPATHY_MILE_FEET }, expect.anything())
+  })
+
   it('passes sizingLabels through to the end select trigger', () => {
     render(
       <Form

@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { createPortal } from 'react-dom'
 import { useLayoutEffect, useSyncExternalStore } from 'react'
 
 import { DialogPanelActionRow } from '../../components/ui/dialog-panel-action-row.client'
@@ -13,6 +14,11 @@ export type FormShellExternalFooterContent = {
   footer: React.ReactNode
   formError: string | null
   validationSummary?: React.ReactNode
+  /**
+   * When true, {@link FormShellValidationSummaryPortal} renders the summary into the
+   * external footer mount so context-aware tab summaries stay under `FormProvider`.
+   */
+  validationSummaryPortaled?: boolean
 }
 
 export type FormShellFooterModel = {
@@ -20,9 +26,44 @@ export type FormShellFooterModel = {
   footer: React.ReactNode
   formError: string | null
   validationSummary?: React.ReactNode
+  validationSummaryPortaled?: boolean
   /** Same function reference as `useSchemaFormSubmit().requestSubmit`. */
   requestSubmit?: SchemaFormRequestSubmit
 }
+
+type FormShellValidationSummaryMountStore = {
+  node: HTMLElement | null
+  listeners: Set<() => void>
+  setNode: (node: HTMLElement | null) => void
+  subscribe: (listener: () => void) => () => void
+  getSnapshot: () => HTMLElement | null
+}
+
+function createFormShellValidationSummaryMountStore(): FormShellValidationSummaryMountStore {
+  const store: FormShellValidationSummaryMountStore = {
+    node: null,
+    listeners: new Set(),
+    setNode(node) {
+      store.node = node
+      for (const listener of store.listeners) {
+        listener()
+      }
+    },
+    subscribe(listener) {
+      store.listeners.add(listener)
+      return () => {
+        store.listeners.delete(listener)
+      }
+    },
+    getSnapshot() {
+      return store.node
+    },
+  }
+  return store
+}
+
+const FormShellValidationSummaryMountContext =
+  React.createContext<FormShellValidationSummaryMountStore | null>(null)
 
 type FormShellFooterStore = {
   activePublisherId: string | null
@@ -92,10 +133,13 @@ function createFormShellFooterStore(): FormShellFooterScopeContextValue {
 /** Wrap overlay content so a form body and external footer slot share one footer model store. */
 export function FormShellFooterScope({ children }: { children: React.ReactNode }) {
   const [store] = React.useState(createFormShellFooterStore)
+  const [validationSummaryMount] = React.useState(createFormShellValidationSummaryMountStore)
 
   return (
     <FormShellFooterScopeContext.Provider value={store}>
-      {children}
+      <FormShellValidationSummaryMountContext.Provider value={validationSummaryMount}>
+        {children}
+      </FormShellValidationSummaryMountContext.Provider>
     </FormShellFooterScopeContext.Provider>
   )
 }
@@ -152,8 +196,10 @@ export type FormShellFooterContentProps = {
 
 /** Semantic overlay footer: form error, validation summary, and action row only. */
 export function FormShellFooterContent({ model }: FormShellFooterContentProps) {
-  const { formError, validationSummary, footer } = model
-  const hasContent = Boolean(formError || validationSummary || footer)
+  const mountStore = React.useContext(FormShellValidationSummaryMountContext)
+  const { formError, validationSummary, validationSummaryPortaled, footer } = model
+  const hasSummaryChrome = Boolean(validationSummaryPortaled || validationSummary)
+  const hasContent = Boolean(formError || hasSummaryChrome || footer)
 
   if (!hasContent) {
     return null
@@ -166,10 +212,30 @@ export function FormShellFooterContent({ model }: FormShellFooterContentProps) {
           {formError}
         </Text>
       ) : null}
-      {validationSummary}
+      {validationSummaryPortaled ? (
+        <div ref={(node) => mountStore?.setNode(node)} />
+      ) : (
+        validationSummary
+      )}
       {footer ? <DialogPanelActionRow>{footer}</DialogPanelActionRow> : null}
     </FormShellFooterFormIdContext.Provider>
   )
+}
+
+/** Renders a context-aware validation summary into the external footer mount. */
+export function FormShellValidationSummaryPortal({ children }: { children: React.ReactNode }) {
+  const mountStore = React.useContext(FormShellValidationSummaryMountContext)
+  const mount = useSyncExternalStore(
+    mountStore?.subscribe ?? noopSubscribe,
+    mountStore?.getSnapshot ?? (() => null),
+    mountStore?.getSnapshot ?? (() => null),
+  )
+
+  if (!mount) {
+    return null
+  }
+
+  return createPortal(children, mount)
 }
 
 export type FormShellFooterPublisherProps = {

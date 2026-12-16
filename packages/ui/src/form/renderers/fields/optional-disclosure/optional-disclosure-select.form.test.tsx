@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -215,9 +216,8 @@ describe('FormItems select optionalDisclosure', () => {
     expect(controlRegionFor(frequency)).toBeTruthy()
     expect(controlRegionFor(cast)).toBeTruthy()
     const castParticipant = controlRegionFor(cast)!
-    const labelRegion = castParticipant.querySelector('[data-field-label-region]')
-    expect(labelRegion?.querySelector('[aria-hidden]')).toHaveTextContent('Cast at level')
-    expect(labelRegion).toContainElement(
+    expect(castParticipant).toHaveTextContent('Cast at level')
+    expect(castParticipant).toContainElement(
       screen.getByRole('button', { name: 'Remove Cast at level' }),
     )
   })
@@ -294,5 +294,105 @@ describe('FormItems select optionalDisclosure', () => {
       expect(stored === 'null' || stored === '""').toBe(true)
     })
     expect(screen.getByRole('button', { name: 'Add attack on a miss' })).toBeInTheDocument()
+  })
+
+  it('runs assignOnValueChange on disclosure seed and clear through binder onChange', async () => {
+    const user = userEvent.setup()
+    const seededValue = 'care'
+    const items: FormItem[] = [
+      {
+        type: 'select',
+        name: 'functionOverride',
+        label: 'Function override',
+        options: [
+          { value: seededValue, label: 'Care' },
+          { value: 'lodging', label: 'Lodging' },
+        ],
+        optionalDisclosure: {
+          intent: 'add',
+          addLabel: 'Add function override',
+          removeLabel: 'Remove function override',
+          seedWhen: () => seededValue,
+        },
+        assignOnValueChange: {
+          siblingName: 'derivedFlag',
+          whenValue: seededValue,
+          assignValue: 'seeded',
+          clearSiblingNamesWhen: [{ whenValue: '', names: ['derivedFlag'] }],
+        },
+      },
+    ]
+
+    function ValuesProbe() {
+      const { watch } = useFormContext()
+      const values = watch()
+      return <output data-testid="values">{JSON.stringify(values)}</output>
+    }
+
+    function Harness() {
+      const form = useForm({
+        defaultValues: { functionOverride: '', derivedFlag: undefined },
+      })
+      return (
+        <FormProvider {...form}>
+          <ValuesProbe />
+          <FormItems items={items} idPrefix="test" />
+        </FormProvider>
+      )
+    }
+
+    render(<Harness />)
+
+    await user.click(screen.getByRole('button', { name: 'Add function override' }))
+    await waitFor(() => {
+      const parsed = JSON.parse(screen.getByTestId('values').textContent ?? '{}') as {
+        functionOverride?: string
+        derivedFlag?: string
+      }
+      expect(parsed.functionOverride).toBe(seededValue)
+      expect(parsed.derivedFlag).toBe('seeded')
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Remove function override' }))
+    await waitFor(() => {
+      const parsed = JSON.parse(screen.getByTestId('values').textContent ?? '{}') as {
+        functionOverride?: string
+        derivedFlag?: string
+      }
+      expect(parsed.functionOverride).toBe('')
+      expect(parsed.derivedFlag).toBeUndefined()
+    })
+  })
+
+  it('toggles optionalDisclosure on a mounted select without throwing', async () => {
+    const user = userEvent.setup()
+    const base = {
+      type: 'select' as const,
+      name: 'school',
+      label: 'School',
+      options: [{ value: 'evocation', label: 'Evocation' }],
+    }
+
+    function ToggleHarness() {
+      const [disclosed, setDisclosed] = useState(false)
+      const form = useForm({ defaultValues: { school: '' } })
+      const item = disclosed
+        ? { ...base, optionalDisclosure: { intent: 'add' as const, addLabel: 'Add school' } }
+        : base
+      return (
+        <FormProvider {...form}>
+          <button type="button" onClick={() => setDisclosed(true)}>
+            Disclose
+          </button>
+          <FormItems items={[item]} idPrefix="test" />
+        </FormProvider>
+      )
+    }
+
+    render(<ToggleHarness />)
+    expect(screen.getByRole('combobox', { name: 'School' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Disclose' }))
+    expect(screen.getByRole('button', { name: 'Add school' })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'School' })).not.toBeInTheDocument()
   })
 })

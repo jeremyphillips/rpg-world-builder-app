@@ -68,9 +68,7 @@ describe('overlay scroll ownership', () => {
   })
 
   it('Form externalFooter path owns exactly one scrollport', () => {
-    render(
-      <FormShellFieldStack formId="test-form" fields={[]} externalFooter stickyFooter={false} />,
-    )
+    render(<FormShellFieldStack formId="test-form" fields={[]} layoutMode="external" />)
 
     expect(countOverflowAutoInDocument()).toBe(1)
   })

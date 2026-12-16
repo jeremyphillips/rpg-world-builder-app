@@ -4,6 +4,7 @@ import {
   buildEmbeddedFieldArrayRowSnapshot,
   isEmbeddedFieldArrayRowReady,
   readEmbeddedFieldArrayRow,
+  resolveEmbeddedAvailabilityFormItems,
 } from '../resolve-embedded-field-array-row'
 
 describe('resolve embedded field array row', () => {
@@ -31,6 +32,50 @@ describe('resolve embedded field array row', () => {
       id: 'd1',
       name: 'Named',
     })
+  })
+
+  it('keeps generic availability when no specializer is registered', () => {
+    expect(
+      resolveEmbeddedAvailabilityFormItems({
+        hasSpecializer: false,
+        row: undefined,
+        specialize: () => ['special'],
+        generic: () => ['generic'],
+      }),
+    ).toEqual(['generic'])
+  })
+
+  it('does not mount generic availability while a specializer is waiting on the row', () => {
+    expect(
+      resolveEmbeddedAvailabilityFormItems({
+        hasSpecializer: true,
+        row: undefined,
+        specialize: () => undefined,
+        generic: () => ['generic'],
+      }),
+    ).toBeUndefined()
+  })
+
+  it('uses generic availability when a ready row declines specialization', () => {
+    expect(
+      resolveEmbeddedAvailabilityFormItems({
+        hasSpecializer: true,
+        row: { kind: 'custom' },
+        specialize: () => undefined,
+        generic: () => ['generic'],
+      }),
+    ).toEqual(['generic'])
+  })
+
+  it('uses the specialized availability items for a ready row', () => {
+    expect(
+      resolveEmbeddedAvailabilityFormItems({
+        hasSpecializer: true,
+        row: { kind: 'spellcasting' },
+        specialize: () => ['confirm'],
+        generic: () => ['generic'],
+      }),
+    ).toEqual(['confirm'])
   })
 
   it('builds a snapshot aligned to field count with undefined slots when unresolved', () => {

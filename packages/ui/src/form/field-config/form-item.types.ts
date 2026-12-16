@@ -9,7 +9,13 @@ import type { SemanticSurfaceTone } from '../../components/ui/field-dependent.va
 
 /** Legacy scope split — ignored; the default nest always wraps dependents. */
 import type { SurfaceConfig } from '../../components/ui/visual-vocabulary.types'
-import type { FieldSeparator, FormHeadingScale } from '../../components/ui/field.variants'
+import type {
+  FieldHintPosition,
+  FieldLabelPosition,
+  FieldSeparator,
+  FormHeadingScale,
+} from '../../components/ui/field.variants'
+import type { FieldControlBand } from '../../components/ui/field-control-band.variants'
 import type { ArrayResolveFieldsFn } from '../config/array/array-resolve-fields.lib'
 import type { ArrayAddMenuConfig } from '../config/array/array-add-menu.lib'
 import type { ArrayItemShellRenderProps } from '../config/array/array-item-shell-render.types'
@@ -459,12 +465,12 @@ export interface ArrayItemConfig {
     removeAt: (path: string, index: number) => void
     setValue: (path: string, value: unknown) => void
   }) => void
-  removeSlot?: Pick<SlotConfig, 'name' | 'render' | 'visibility'>
+  removeSlot?: SlotInlineRenderConfig
   /**
    * Extra utility rendered immediately before the default remove button.
    * Remove stays last. Does not replace it.
    */
-  beforeRemove?: Pick<SlotConfig, 'name' | 'render'>
+  beforeRemove?: SlotInlineRenderConfig
   /**
    * Replace default ArrayItem card chrome with a custom shell (e.g. entity
    * EntityCardDisclosureRenderer). Form behavior stays array-owned; presentation does not.
@@ -567,20 +573,47 @@ type NamedArrayConfig = ArrayConfigCore & {
 
 export type ArrayConfig = AnonymousArrayConfig | NamedArrayConfig
 
+/** Arguments passed to slot `render` and group `items` factories. */
+export type SlotRenderContext = {
+  /** Per-form control id prefix from the parent `<Form>`. */
+  idPrefix: string
+  namePrefix?: string
+  /** Qualified slot path (`prefix.name` or `name`). */
+  path: string
+}
+
+export type SlotComposition = 'control' | 'group' | 'content' | 'effect'
+
 /**
- * Custom field region rendered inside `FormProvider`. The slot `name` aligns with
- * a form value key managed by `render()` (via `useFormContext` / `useFieldArray`);
- * defaults are supplied through the form's `defaultValues`, not synthesized here.
+ * Static hint on control-slot headings — position only; slots do not resolve dynamic hints or icons.
  */
-export interface SlotConfig {
+export type ControlSlotStaticHint = {
+  text?: string
+  position?: FieldHintPosition
+  resolve?: never
+  icon?: never
+}
+
+/** Hint vocabulary for {@link ControlSlotHeading}. */
+export type ControlSlotHeadingHint = string | ControlSlotStaticHint
+
+/** Leaf-tier composite heading for control slots. */
+export type ControlSlotHeading = Omit<FormHeading, 'hint'> & {
+  hint?: ControlSlotHeadingHint
+}
+
+/** Group legend heading for group slots — string hints only. */
+export type GroupSlotHeading = Omit<FormHeading, 'hint'> & {
+  hint?: string
+}
+
+type SlotConfigCommon = {
   kind: 'slot'
   name: string
   /** Relative RHF paths this slot owns, including paths managed through setValue. */
   boundNames?: readonly string[]
   /** Relative paths intentionally shared with editors in the same region by a persistence or transaction slot. */
   sharedBindingNames?: readonly [string, ...string[]]
-  /** Leaf-tier heading for the slot composite surface. */
-  heading?: FormHeading
   /**
    * Width of the slot wrapper within a `kind: 'row'` — same tokens as leaf
    * `width`. Ignored outside a row.
@@ -594,12 +627,52 @@ export interface SlotConfig {
    * displays — exact match or prefix ownership.
    */
   issuePaths?: readonly string[]
-  render: (ctx: { namePrefix?: string; path: string }) => ReactNode
   /** Trailing divider after this slot within a group/stack rhythm. */
   separator?: FieldSeparator
   /** Panel or outline shell around slot content. */
   chrome?: FieldChrome
 }
+
+/** Inline array hooks — custom render only; not a top-level {@link SlotConfig}. */
+export type SlotInlineRenderConfig = Pick<SlotConfigCommon, 'name' | 'visibility'> & {
+  render: (ctx: SlotRenderContext) => ReactNode
+}
+
+/** Renderer-owned field chrome; slot returns the control node only. */
+export type ControlSlotConfig = SlotConfigCommon & {
+  composition: 'control'
+  heading?: ControlSlotHeading
+  required?: boolean
+  disabled?: boolean
+  /** Reuses `FormField` presentation resolution — same vocabulary as leaf fields. */
+  labelPosition?: FieldLabelPosition | 'inline'
+  controlBand?: FieldControlBand
+  render: (ctx: SlotRenderContext) => ReactNode
+}
+
+/** Renderer-owned group legend and rhythm; slot supplies nested `FormItem`s. */
+export type GroupSlotConfig = SlotConfigCommon & {
+  composition: 'group'
+  heading?: GroupSlotHeading
+  items: FormItem[] | ((ctx: SlotRenderContext) => FormItem[])
+}
+
+/** Non-field presentation — no `FieldLayout` heading from the slot renderer. */
+export type ContentSlotConfig = SlotConfigCommon & {
+  composition: 'content'
+  /** Nested-form hosts that mount `Form` / `FormItems` inside the slot body. */
+  hostsNestedForm?: boolean
+  render: (ctx: SlotRenderContext) => ReactNode
+}
+
+/** Side-effect registration or sync — returns `null` with no renderer wrapper. */
+export type EffectSlotConfig = SlotConfigCommon & {
+  composition: 'effect'
+  render: (ctx: SlotRenderContext) => ReactNode | null
+}
+
+/** Custom field region rendered inside `FormProvider` with a required composition discriminator. */
+export type SlotConfig = ControlSlotConfig | GroupSlotConfig | ContentSlotConfig | EffectSlotConfig
 
 /**
  * Any item allowed at the top level of a form's `fields` array (or a tab panel).

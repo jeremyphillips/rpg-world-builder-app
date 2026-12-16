@@ -3,7 +3,6 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { fieldStackRhythmVariants } from '../../components/ui/field.variants'
 import { FormFieldChromeShell } from '../context/form-field-chrome-shell.client'
 import {
   hasActiveFieldChrome,
@@ -13,11 +12,14 @@ import {
   resolveDependentPresentation,
   resolveDependentSectionStackClasses,
 } from '../../components/ui/field-dependent.variants'
-import { resolveFormDensity } from '../form-density'
+import type { FieldRhythm } from '../../components/ui/field.variants'
 import {
+  FormRhythmStack,
   FormSectionContext,
   buildFormSectionChildContext,
+  useFieldPresentationSize,
   useFormSectionContext,
+  useFormSectionRhythm,
   type FormSectionContextValue,
 } from '../context/form-section.context'
 import {
@@ -67,7 +69,8 @@ export function DependentSection({
   renderNestedItems,
 }: DependentSectionProps) {
   const parentContext = useFormSectionContext()
-  const { rhythm, size } = resolveFormDensity(parentContext.density)
+  const rhythm = useFormSectionRhythm()
+  const size = useFieldPresentationSize()
   const dependentChrome = resolveEffectiveFieldChrome(item, {
     fieldChromeCascade: parentContext.fieldChromeCascade,
     fieldChromeSuppressed: Boolean(parentContext.fieldChromeSuppressed),
@@ -142,7 +145,7 @@ interface DependentFieldsRegionProps {
   controller: FieldConfig
   dependentsVisibility: FieldVisibility | null
   dependentsChrome: DependentConfig['dependents']
-  rhythm: ReturnType<typeof resolveFormDensity>['rhythm']
+  rhythm: FieldRhythm
   parentContext: FormSectionContextValue
   surfaceHost?: FormSectionContextValue['surfaceHost']
   dependents: GroupFieldItem[]
@@ -214,7 +217,7 @@ function DependentFieldsRegionContent({
 
   const fieldsStack = (
     <FormSectionContext.Provider value={dependentChildContext}>
-      <div className={fieldStackRhythmVariants({ rhythm })}>{dependentsContent}</div>
+      <FormRhythmStack>{dependentsContent}</FormRhythmStack>
     </FormSectionContext.Provider>
   )
 

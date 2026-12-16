@@ -13,6 +13,7 @@ import {
   buildXpThresholdsHostConfig,
   mapXpThresholdsDraftToOverrides,
   resolveSystemXpEntries,
+  XP_REQUIRED_COLUMN_LABEL,
   type XpThresholdOverrideFormEntry,
 } from '../lib/rules/character-configuration/xp-thresholds-field.lib'
 
@@ -106,7 +107,7 @@ export function XpThresholdsField() {
   return (
     <>
       <FeatureTableRow
-        title="Experience thresholds"
+        title={XP_REQUIRED_COLUMN_LABEL}
         description={
           summary.status === 'derived' ? (
             <InlineMetadata role="supporting" density="compact" wrap={false}>

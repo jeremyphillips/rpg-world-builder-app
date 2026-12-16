@@ -3,12 +3,11 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import {
   Button,
   InsetPanel,
-  fieldGroupFlexStackClasses,
   emptyStateWellSupportingClasses,
   emptyStateWellTitleLgClasses,
   Text,
 } from '@rpg/ui'
-import { FormItems } from '@rpg/ui/form'
+import { FormItems, FormRhythmStack } from '@rpg/ui/form'
 
 import { useSpeciesTraitFacingHost } from '../../facing/use-species-trait-facing-host'
 import { FormEmbeddedMasterDetailEditor } from '../../components/master-detail'
@@ -174,7 +173,7 @@ function HeritageEditor({ formCtx }: { formCtx: ContentFormCtx }) {
   )
 
   return (
-    <div className={fieldGroupFlexStackClasses}>
+    <FormRhythmStack>
       <HeritageScalarSection
         formCtx={formCtx}
         heritage={heritage}
@@ -195,7 +194,7 @@ function HeritageEditor({ formCtx }: { formCtx: ContentFormCtx }) {
         resolveFieldSections={resolveFieldSections}
         access={accessConfig}
       />
-    </div>
+    </FormRhythmStack>
   )
 }
 

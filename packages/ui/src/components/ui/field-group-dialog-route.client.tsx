@@ -6,12 +6,11 @@ import type { FieldGroupDialogDisclosure } from './field-group-disclosure.types'
 import { validateSummaryDisclosureRequirements } from './field-group-collapse.lib'
 import { FieldGroupDialogDisclosure as FieldGroupDialogDisclosureView } from './field-group-dialog-disclosure.client'
 import type { FieldRhythm } from './field.variants'
-import { resolveFormDensity } from '../../form/form-density'
 
 export type FieldGroupDialogRouteProps = {
   id?: string
   legend?: string
-  size?: FieldSize
+  presentationSize: FieldSize
   rhythm: FieldRhythm
   className?: string
   collapseKey: string
@@ -25,7 +24,7 @@ export type FieldGroupDialogRouteProps = {
 export function FieldGroupDialogRoute({
   id,
   legend,
-  size,
+  presentationSize,
   rhythm,
   className,
   collapseKey,
@@ -36,7 +35,6 @@ export function FieldGroupDialogRoute({
 }: FieldGroupDialogRouteProps) {
   const { legend: resolvedLegend, formControl: resolvedFormControl } =
     validateSummaryDisclosureRequirements(legend, formControl)
-  const resolvedSize = size ?? resolveFormDensity('compact').size
   const legendId = `${id ?? collapseKey}-legend`
   const panelId = `${id ?? collapseKey}-panel`
 
@@ -45,7 +43,7 @@ export function FieldGroupDialogRoute({
       legend={resolvedLegend}
       legendId={legendId}
       panelId={panelId}
-      size={resolvedSize}
+      size={presentationSize}
       rhythm={rhythm}
       className={className}
       disclosure={disclosure}

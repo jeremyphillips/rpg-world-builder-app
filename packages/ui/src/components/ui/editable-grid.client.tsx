@@ -18,7 +18,6 @@ import { Field } from './field.client'
 import { FieldLegendInfoSibling, FieldLegendLabel } from './field-label-content'
 import { hasActiveFieldChrome, type FieldChrome } from './field-chrome.variants'
 import { FieldsetChromeAnatomy, FieldsetChromeFrame } from './fieldset-chrome-anatomy'
-import { resolveFieldGroupLegendClassName } from './field.variants'
 import { NumberInput } from './number-input.client'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select.client'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table'
@@ -290,12 +289,7 @@ export function EditableGrid({
 
   const legendSrOnly = labelVisibility === 'srOnly'
   const legendNode = legend ? (
-    <FieldLegendLabel
-      label={legend}
-      labelVisibility={labelVisibility}
-      required={required}
-      legendClassName={legendSrOnly ? undefined : resolveFieldGroupLegendClassName()}
-    />
+    <FieldLegendLabel label={legend} labelVisibility={labelVisibility} required={required} />
   ) : null
 
   const table = (
@@ -363,8 +357,14 @@ export function EditableGrid({
   )
 
   const fieldsetContent = (
-    <FieldsetChromeAnatomy hintId={`${id}-hint`} legend={legendNode}>
-      {info != null && legend ? <FieldLegendInfoSibling label={legend} info={info} /> : null}
+    <FieldsetChromeAnatomy
+      hintId={`${id}-hint`}
+      legend={legendNode ?? undefined}
+      legendNaming={legendSrOnly ? 'srOnly' : 'visible'}
+      legendLabelChrome={
+        info != null && legend ? <FieldLegendInfoSibling label={legend} info={info} /> : undefined
+      }
+    >
       {table}
     </FieldsetChromeAnatomy>
   )
@@ -376,7 +376,6 @@ export function EditableGrid({
           chrome={chrome}
           errorId={`${id}-error`}
           legendSrOnly={legendSrOnly}
-          legendHasInfo={info != null}
           fieldsetProps={{ className: 'min-w-0' }}
         >
           {fieldsetContent}

@@ -153,4 +153,28 @@ describe('rollValue optionalDisclosure', () => {
       expect(state().dirtyFields).not.toEqual({})
     })
   })
+
+  it('renders source preview while the override is open', async () => {
+    const user = userEvent.setup()
+    const previewField = {
+      ...field,
+      optionalDisclosure: {
+        ...disclosure,
+        sourcePreview: {
+          dependsOn: ['source'],
+          resolve: (values: Record<string, unknown>) => ({
+            label: 'Weapon base damage',
+            text: String(values.source ?? ''),
+          }),
+        },
+      },
+    } as const satisfies FormItem
+
+    render(<Harness items={[previewField]} defaultValues={{ source: '1d8 slashing' }} />)
+
+    expect(screen.queryByText(/Weapon base damage/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Override' }))
+    expect(screen.getByText(/Weapon base damage/)).toBeInTheDocument()
+    expect(screen.getByText('1d8 slashing')).toBeInTheDocument()
+  })
 })

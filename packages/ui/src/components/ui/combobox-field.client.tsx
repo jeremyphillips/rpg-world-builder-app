@@ -3,11 +3,10 @@
 import * as React from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 
-import { Field, type FieldSize } from './field.client'
-import { FieldLayout } from './field-layout'
+import { type FieldSize } from './field.client'
+import { FormField } from './form-field'
 import type { FieldWidth } from './field-control.variants'
 import type { FieldHintPosition } from './field.variants'
-import { FormFieldLabel } from '../../form/presentation/form-field-label.client'
 import {
   ComboboxPanel,
   ComboboxSelectedItems,
@@ -35,9 +34,9 @@ import {
   resolveFieldSearchPlaceholder,
 } from '../../form/config/field-placeholder.lib'
 import type { FieldNoun } from '@rpg/contracts'
-import { useFormSectionContext } from '../../form/context/form-section.context'
 import { useComposedRef } from './use-composed-ref.client'
-import { resolveFormDensity } from '../../form/form-density'
+import { DEFAULT_FIELD_SIZE } from './field-sizing.variants'
+import { usePrimitiveControlSize } from './field-primitive-control-size.client'
 import { useComboboxControl } from './use-combobox-control.client'
 import type { FieldLabelPresentationProps } from './field-label-props'
 import type { FieldLayoutRecommendation } from './field-recommendation.types'
@@ -92,13 +91,13 @@ export interface ComboboxFieldProps
   triggerRef?: React.Ref<HTMLButtonElement>
 }
 
-function ComboboxFieldControl(props: ComboboxFieldControlProps) {
+export function ComboboxFieldControl(props: ComboboxFieldControlProps) {
+  const resolvedSize = usePrimitiveControlSize(props.size)
   const {
     label,
     searchPlaceholder = '',
     selected,
     loading,
-    size,
     emptyMessage,
     onBlur,
     multiple,
@@ -110,6 +109,7 @@ function ComboboxFieldControl(props: ComboboxFieldControlProps) {
     clearAccessibleName,
     onClear,
     triggerRef: triggerRefProp,
+    triggerAccessibleName,
   } = props
   const control = useComboboxControl(props)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
@@ -123,13 +123,14 @@ function ComboboxFieldControl(props: ComboboxFieldControlProps) {
         ref={setTriggerRef}
         listboxId={control.listboxId}
         open={control.open}
-        size={size}
+        size={resolvedSize}
         triggerText={control.triggerText}
         loading={loading}
         disabled={control.isInteractionDisabled}
         muted={selected.length === 0 || Boolean(loading)}
         hideWhenOpen={enableSearch}
         grouped={showClear}
+        accessibleName={triggerAccessibleName}
         onBlur={onBlur}
       />
       <ComboboxPanel
@@ -137,7 +138,7 @@ function ComboboxFieldControl(props: ComboboxFieldControlProps) {
         searchPlaceholder={searchPlaceholder}
         listboxId={control.listboxId}
         searchId={control.searchId}
-        size={size}
+        size={resolvedSize}
         multiple={multiple}
         enableSearch={enableSearch}
         query={control.query}
@@ -164,12 +165,12 @@ function ComboboxFieldControl(props: ComboboxFieldControlProps) {
   return (
     <div className="w-full min-w-0 space-y-0">
       {showClear ? (
-        <JoinedPair.Root layout="stretch" size={size} className="w-full">
+        <JoinedPair.Root layout="stretch" size={resolvedSize} className="w-full">
           <div className={UI_FIELD_GROUP_INPUT_COLUMN_CLASS}>{combobox}</div>
           <JoinedPair.Divider />
-          <div className={resolveFieldGroupActionSegmentClasses(size)}>
+          <div className={resolveFieldGroupActionSegmentClasses(resolvedSize)}>
             <FieldClearAffordanceButton
-              size={size}
+              size={resolvedSize}
               accessibleName={clearLabel}
               onClear={() => {
                 onClear?.()
@@ -188,7 +189,7 @@ function ComboboxFieldControl(props: ComboboxFieldControlProps) {
         <ComboboxSelectedItems
           label={label}
           options={control.selectedOptions}
-          size={size}
+          size={resolvedSize}
           disabled={control.isInteractionDisabled}
           onRemove={control.removeValue}
           renderSelectedItem={renderSelectedItem}
@@ -239,8 +240,7 @@ export function ComboboxField({
   onClear,
   triggerRef,
 }: ComboboxFieldProps) {
-  const { density } = useFormSectionContext()
-  const size = sizeProp ?? resolveFormDensity(density).size
+  const presentationSize = sizeProp ?? DEFAULT_FIELD_SIZE
   const selected = React.useMemo(() => normalizeSelected(multiple, value), [multiple, value])
   const resolvedPlaceholder = resolveFieldPlaceholder(
     {
@@ -258,55 +258,50 @@ export function ComboboxField({
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
 
   return (
-    <Field.Root
+    <FormField
       id={id}
+      label={label}
+      labelVisibility={labelVisibility}
       error={error}
       invalid={invalid}
       describedBy={describedBy}
       hint={hint}
       hintPosition={hintPosition}
+      info={info}
       required={required}
       width={rootWidth}
-      size={size}
+      size={presentationSize}
       controlSize={controlSize}
-      labelVisibility={labelVisibility}
-      anatomy
+      chrome={chrome}
+      recommendation={recommendation}
+      wrapControl={false}
+      controlBand="content-sized"
     >
-      <FieldLayout
-        recommendation={recommendation}
-        wrapControl={false}
-        label={<FormFieldLabel label={label} info={info} required={required} />}
-        control={
-          <ComboboxFieldControl
-            label={label}
-            options={options}
-            multiple={multiple}
-            max={max}
-            selected={selected}
-            onChange={onChange}
-            onBlur={onBlur}
-            disabled={disabled}
-            loading={loading}
-            size={controlSize ?? size}
-            placeholder={resolvedPlaceholder ?? ''}
-            searchPlaceholder={resolvedSearchPlaceholder}
-            emptyMessage={emptyMessage}
-            enableSearch={enableSearch}
-            renderSelectedItem={renderSelectedItem}
-            renderOption={renderOption}
-            resolveFilteredOptions={resolveFilteredOptions}
-            resolveOptionLabel={resolveOptionLabel}
-            filter={filter}
-            clearable={clearable}
-            clearAccessibleName={clearAccessibleName}
-            onClear={onClear}
-            triggerRef={triggerRef}
-          />
-        }
-        chrome={chrome}
-        size={size}
-        controlSize={controlSize}
+      <ComboboxFieldControl
+        label={label}
+        options={options}
+        multiple={multiple}
+        max={max}
+        selected={selected}
+        onChange={onChange}
+        onBlur={onBlur}
+        disabled={disabled}
+        loading={loading}
+        size={controlSize ?? presentationSize}
+        placeholder={resolvedPlaceholder ?? ''}
+        searchPlaceholder={resolvedSearchPlaceholder}
+        emptyMessage={emptyMessage}
+        enableSearch={enableSearch}
+        renderSelectedItem={renderSelectedItem}
+        renderOption={renderOption}
+        resolveFilteredOptions={resolveFilteredOptions}
+        resolveOptionLabel={resolveOptionLabel}
+        filter={filter}
+        clearable={clearable}
+        clearAccessibleName={clearAccessibleName}
+        onClear={onClear}
+        triggerRef={triggerRef}
       />
-    </Field.Root>
+    </FormField>
   )
 }

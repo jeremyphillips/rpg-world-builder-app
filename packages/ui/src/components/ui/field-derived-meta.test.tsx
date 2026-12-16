@@ -6,8 +6,8 @@ import { FieldDerivedMetaProvider } from './field-derived-meta-context.client'
 import { FieldDerivedMeta } from './field-derived-meta.client'
 
 describe('FieldDerivedMeta', () => {
-  it('renders label and value rows', () => {
-    render(
+  it('renders label and value rows with owned semantic classes', () => {
+    const { container } = render(
       <FieldDerivedMetaProvider
         meta={{
           rows: [{ label: 'Typical uses', value: 'Assembly · Governance' }],
@@ -17,8 +17,11 @@ describe('FieldDerivedMeta', () => {
       </FieldDerivedMetaProvider>,
     )
 
-    expect(screen.getByText('Typical uses')).toBeInTheDocument()
-    expect(screen.getByText('Assembly · Governance')).toBeInTheDocument()
+    const region = container.firstChild as HTMLElement
+    expect(region).toHaveClass('ui-field-derived-meta')
+    expect(region.querySelector('.ui-field-derived-meta__row')).not.toBeNull()
+    expect(screen.getByText('Typical uses')).toHaveClass('ui-field-derived-meta__label')
+    expect(screen.getByText('Assembly · Governance')).toHaveClass('ui-field-derived-meta__value')
   })
 
   it('reserves one metadata line without placeholder text when empty', () => {
@@ -29,7 +32,7 @@ describe('FieldDerivedMeta', () => {
     )
 
     const region = container.firstChild as HTMLElement
-    expect(region).toHaveClass('min-h-[1.125rem]')
+    expect(region).toHaveClass('ui-field-derived-meta', 'ui-field-derived-meta--reserve')
     expect(region).toHaveAttribute('aria-hidden', 'true')
     expect(region.textContent).toBe('')
     expect(region).not.toHaveAttribute('id')
@@ -42,7 +45,19 @@ describe('FieldDerivedMeta', () => {
       </FieldDerivedMetaProvider>,
     )
 
-    expect(document.getElementById('field-derived-meta')).toHaveTextContent('Care')
+    const region = document.getElementById('field-derived-meta')
+    expect(region).toHaveClass('ui-field-derived-meta')
+    expect(region).toHaveTextContent('Care')
+  })
+
+  it('renders value-only rows on the value element class', () => {
+    render(
+      <FieldDerivedMetaProvider meta={{ rows: [{ value: 'XP 41,000' }] }}>
+        <FieldDerivedMeta />
+      </FieldDerivedMetaProvider>,
+    )
+
+    expect(screen.getByText('XP 41,000')).toHaveClass('ui-field-derived-meta__value')
   })
 
   itAxe('has no axe accessibility violations', async () => {

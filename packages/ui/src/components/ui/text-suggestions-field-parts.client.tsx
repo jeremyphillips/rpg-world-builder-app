@@ -1,9 +1,9 @@
 'use client'
 
-import { cn } from '../../lib/utils'
 import { Chip } from './chip.client'
 import { ChipGroup } from './chip-group.client'
-import { fieldAnatomyStackClasses, fieldChipWrapGapClasses } from './field.variants'
+import type { FieldSize } from './field.client'
+import { fieldAnatomyStackVariants, fieldChipWrapGapClasses } from './field.variants'
 import { formatTextSuggestionLabel } from './text-suggestions-field.lib'
 
 const RECOMMENDED_LABEL_CLASS = 'text-fine-sm font-medium text-muted-foreground'
@@ -12,6 +12,7 @@ interface TextSuggestionsActionsProps {
   suggestions: readonly string[]
   onSelect: (term: string) => void
   disabled?: boolean
+  presentationSize?: FieldSize
 }
 
 /** Inline advisory suggestion chips shown beneath an empty text-suggestions field. */
@@ -19,11 +20,12 @@ export function TextSuggestionsActions({
   suggestions,
   onSelect,
   disabled = false,
+  presentationSize = 'md',
 }: TextSuggestionsActionsProps) {
   if (suggestions.length === 0) return null
 
   return (
-    <div className={cn(fieldAnatomyStackClasses, 'gap-1.5')}>
+    <div className={fieldAnatomyStackVariants({ size: presentationSize })}>
       <span className={RECOMMENDED_LABEL_CLASS}>Recommended</span>
       <ChipGroup className={fieldChipWrapGapClasses}>
         {suggestions.map((term) => (

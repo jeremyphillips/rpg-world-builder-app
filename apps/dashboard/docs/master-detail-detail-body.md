@@ -57,6 +57,14 @@ MasterDetailEditorPanel
 | Heritage options                 | none (custom rows only)      | `resolveFieldSections`             |
 | Monster traits                   | `useMonsterTraitFacingHost`  | `resolveFieldSections`             |
 
+## Live row resolution
+
+Embedded editors read each field-array row through `readEmbeddedFieldArrayRow` during render (`useEmbeddedMasterDetailRows`). `useWatch` refreshes that render. `getValues` supplies structural keys, such as `kind` and `id`, that the watch payload can omit. Detail fields, availability configuration, list titles, and delete names all use that same live array. Do not memoize it: a stable watch reference would keep an older row for one of those decisions.
+
+`resolveEmbeddedAvailabilityFormItems` separates three cases. An editor with no specializer is generic on purpose. A specializer that returns no items for a ready row is generic on purpose. A specializer with no row yet mounts nothing — it does not fall through to the generic switch.
+
+`persistedIdentityRowIdsByPath` and `embeddedSystemOriginRowIds` are saved identity baselines for list provenance. They are not row values and are not used to choose availability behavior.
+
 ## Field binding ownership
 
 **At the detail-body render boundary**, the shell rejects **duplicate** effective

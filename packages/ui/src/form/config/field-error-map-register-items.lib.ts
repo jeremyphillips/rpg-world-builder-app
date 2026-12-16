@@ -1,6 +1,7 @@
 import { collectRowVariantTopologyFields } from './array/array-row-variant-topology.lib'
 import { readArrayItemRows, resolveArrayRowFields } from './array/array-resolve-fields.lib'
 import type { FormItem } from '../field-config'
+import { slotRegistryLabel } from '../field-config/slot-config.lib'
 import { resolveColumnsCollapseSequence } from './form-columns-collapse.lib'
 import { arrayItemLabel } from './array/array-item-label.lib'
 import { resolveArrayItemHeader } from './array/array-item-config.lib'
@@ -82,7 +83,7 @@ function registerSlotIssuePathAliases(
 ): void {
   if (!item.issuePaths?.length) return
 
-  const aliasLabel = item.heading?.label ?? item.name
+  const aliasLabel = slotRegistryLabel(item)
   for (const issuePath of item.issuePaths) {
     const ownedKey = prefix ? `${prefix}.${issuePath}` : issuePath
     if (registry.has(ownedKey)) continue
@@ -103,7 +104,7 @@ function registerSlotItem(
 ): void {
   const slotKey = prefix ? `${prefix}.${item.name}` : item.name
   registry.set(slotKey, {
-    label: item.heading?.label ?? item.name,
+    label: slotRegistryLabel(item),
     category: 'text',
     role: item.issuePaths?.length ? 'slotOwner' : 'hostSlot',
     exactPath: true,

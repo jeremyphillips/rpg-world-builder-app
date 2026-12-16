@@ -5,6 +5,7 @@ import {
 
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
+import { multiattackRowsWithFallback } from './monster-multiattack-form-options'
 
 export function multiattackSectionRowsPathFromStepPrefix(namePrefix: string): MonsterActionSection {
   if (namePrefix.startsWith('bonusActions')) return 'bonusActions'
@@ -31,4 +32,14 @@ export function multiattackUseStepRepetitionSlotVisible(input: {
 
 export function multiattackUseStepRepetitionAddVisible(actionKind: string | undefined): boolean {
   return multiattackUseClauseRepetitionEligible(actionKind)
+}
+
+export function multiattackUseStepActionKindFromWatch(
+  watched: Record<string, unknown>,
+  sectionRowsDependsOn: string,
+  fallbackActionRows?: readonly MonsterActionDraftRow[],
+): string | undefined {
+  const actionId = typeof watched.actionId === 'string' ? watched.actionId : undefined
+  const rows = multiattackRowsWithFallback(watched, sectionRowsDependsOn, fallbackActionRows)
+  return multiattackActionKindById(actionId, rows)
 }

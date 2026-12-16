@@ -15,9 +15,7 @@ import {
 } from './field-renderer-config.lib'
 import { isMultiControllerField } from './field-renderer-families.lib'
 import type { ResolvedFieldRender } from './field-resolved-render.types'
-import { SelectFieldRenderer } from './fields/select/select-field-renderer.client'
 import { renderSpecializedField } from './fields/field-renderer-specialized.client'
-import { TextSuggestionsFieldRenderer } from './fields/text-suggestions-field-renderer.client'
 import { StandardFieldRenderer } from './standard-field-renderer.client'
 
 export type { ResolvedFieldRender } from './field-resolved-render.types'
@@ -108,14 +106,6 @@ export function FieldRenderer({ config, idPrefix, namePrefix }: FieldRendererPro
 function renderResolvedField(resolved: ResolvedFieldRender): React.ReactElement {
   if (isMultiControllerField(resolved.config)) {
     return renderSpecializedField({ resolved: { ...resolved, config: resolved.config } })
-  }
-
-  if (resolved.config.type === 'select') {
-    return <SelectFieldRenderer resolved={resolved} />
-  }
-
-  if (resolved.config.type === 'textSuggestions') {
-    return <TextSuggestionsFieldRenderer resolved={resolved} />
   }
 
   return <StandardFieldRenderer resolved={resolved} />

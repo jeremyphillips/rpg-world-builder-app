@@ -2,7 +2,11 @@ import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
 import type { FieldSize } from './field.client'
-import { resolveFieldChromeClassNames, type FieldChrome } from './field-chrome.variants'
+import {
+  hasActiveFieldChrome,
+  resolveFieldChromeClassNames,
+  type FieldChrome,
+} from './field-chrome.variants'
 
 export interface FieldChromeShellProps {
   chrome?: FieldChrome
@@ -35,6 +39,20 @@ export function wrapFieldInlineControl({
 }: FieldChromeShellProps): ReactNode {
   return (
     <FieldChromeShell chrome={chrome} size={size} className={className}>
+      {children}
+    </FieldChromeShell>
+  )
+}
+
+/** Hoists active field chrome outside `Field.Root` so anatomy regions stay direct children. */
+export function wrapFieldAnatomyChrome({
+  chrome,
+  size = 'md',
+  children,
+}: Omit<FieldChromeShellProps, 'className'>): ReactNode {
+  if (!hasActiveFieldChrome(chrome)) return children
+  return (
+    <FieldChromeShell chrome={chrome} size={size}>
       {children}
     </FieldChromeShell>
   )

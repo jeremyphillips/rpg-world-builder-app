@@ -2,7 +2,12 @@
 
 import * as React from 'react'
 
-import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.variants'
+import {
+  hasActiveFieldChrome,
+  resolveFieldAnatomyWidth,
+  type FieldChrome,
+} from './field-chrome.variants'
+import { FieldChromeShell } from './field-chrome-shell'
 import { FieldAnatomyRowShell } from './field-anatomy-row-shell.client'
 import { Field, type FieldSize, useFieldRootContext } from './field.client'
 import { useFieldRowParticipation } from './field-row-anatomy.context'
@@ -272,7 +277,7 @@ export function ChipsField({
     )
   }
 
-  return (
+  const columnRoot = (
     <Field.Root
       id={id}
       error={error}
@@ -289,7 +294,6 @@ export function ChipsField({
     >
       <FieldLayout
         wrapControl={false}
-        chrome={chrome}
         size={size}
         controlSize={controlSize}
         controlBand="content-sized"
@@ -309,6 +313,14 @@ export function ChipsField({
         }
       />
     </Field.Root>
+  )
+
+  return hasActiveFieldChrome(chrome) ? (
+    <FieldChromeShell chrome={chrome} size={size}>
+      {columnRoot}
+    </FieldChromeShell>
+  ) : (
+    columnRoot
   )
 }
 

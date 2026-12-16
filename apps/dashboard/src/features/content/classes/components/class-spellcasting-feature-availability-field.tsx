@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useId, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
-import { ConfirmDialog, Switch, Text } from '@rpg/ui'
+import { ConfirmDialog, SwitchField } from '@rpg/ui'
+import { useFieldControlSize } from '@rpg/ui/form'
 
 import {
   CAMPAIGN_ACCESS_AVAILABLE_HINT,
@@ -15,40 +16,38 @@ type ClassSpellcastingFeatureAvailabilityFieldProps = {
 export function ClassSpellcastingFeatureAvailabilityField({
   namePrefix,
 }: ClassSpellcastingFeatureAvailabilityFieldProps) {
-  const { control, setValue } = useFormContext()
+  const id = useId()
+  const controlSize = useFieldControlSize()
+  const { control, setValue, getValues } = useFormContext()
   const fieldName = `${namePrefix}.available`
   const available = useWatch({ control, name: fieldName }) !== false
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   const handleCheckedChange = useCallback(
     (checked: boolean) => {
-      if (available && !checked) {
+      const currentlyAvailable = getValues(fieldName) !== false
+      if (currentlyAvailable && !checked) {
         setConfirmOpen(true)
         return
       }
       setValue(fieldName, checked, { shouldDirty: true })
     },
-    [available, fieldName, setValue],
+    [fieldName, getValues, setValue],
   )
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex flex-col gap-0.5">
-            <Text as="span" variant="label">
-              {CAMPAIGN_ACCESS_AVAILABLE_LABEL}
-            </Text>
-            <Text variant="supporting">{CAMPAIGN_ACCESS_AVAILABLE_HINT}</Text>
-          </div>
-          <Switch
-            checked={available}
-            onCheckedChange={handleCheckedChange}
-            aria-label={CAMPAIGN_ACCESS_AVAILABLE_LABEL}
-            title={CAMPAIGN_ACCESS_AVAILABLE_TOOLTIP}
-          />
-        </div>
-      </div>
+      <SwitchField
+        id={id}
+        label={CAMPAIGN_ACCESS_AVAILABLE_LABEL}
+        hint={CAMPAIGN_ACCESS_AVAILABLE_HINT}
+        info={CAMPAIGN_ACCESS_AVAILABLE_TOOLTIP}
+        labelPosition="settings"
+        width="full"
+        size={controlSize}
+        checked={available}
+        onCheckedChange={handleCheckedChange}
+      />
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

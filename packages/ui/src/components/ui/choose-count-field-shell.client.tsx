@@ -8,6 +8,7 @@ import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.varia
 import { fieldAnatomyIds } from './choose-count-field.lib'
 import { type FieldHintPosition } from './field.variants'
 import { FieldRadiogroupLabel } from './field-label-content'
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
 
@@ -54,40 +55,43 @@ export function ChooseCountFieldShell({
   const labelId = `${id}-label`
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
 
-  return (
-    <Field.Root
-      id={id}
-      error={error}
-      hint={hint}
-      hintPosition={hintPosition}
-      required={required}
-      size={size}
-      width={rootWidth}
-      labelVisibility={labelVisibility}
-      anatomy
-    >
-      <FieldLayout
-        wrapControl={false}
-        chrome={chrome}
+  return wrapFieldAnatomyChrome({
+    chrome,
+    size,
+    children: (
+      <Field.Root
+        id={id}
+        error={error}
+        hint={hint}
+        hintPosition={hintPosition}
+        required={required}
         size={size}
-        controlBand="content-sized"
-        label={
-          <FieldRadiogroupLabel
-            id={labelId}
-            label={label}
-            required={required}
-            info={info}
-            size={size}
-          />
-        }
-        control={
-          <ChooseCountGroup labelId={labelId} disabled={disabled}>
-            {children({ legendId: labelId, chooseId, hintId, errorId })}
-          </ChooseCountGroup>
-        }
-      />
-    </Field.Root>
-  )
+        width={rootWidth}
+        labelVisibility={labelVisibility}
+        anatomy
+      >
+        <FieldLayout
+          wrapControl={false}
+          size={size}
+          controlBand="content-sized"
+          label={
+            <FieldRadiogroupLabel
+              id={labelId}
+              label={label}
+              required={required}
+              info={info}
+              size={size}
+            />
+          }
+          control={
+            <ChooseCountGroup labelId={labelId} disabled={disabled}>
+              {children({ legendId: labelId, chooseId, hintId, errorId })}
+            </ChooseCountGroup>
+          }
+        />
+      </Field.Root>
+    ),
+  })
 }
 
 function ChooseCountGroup({

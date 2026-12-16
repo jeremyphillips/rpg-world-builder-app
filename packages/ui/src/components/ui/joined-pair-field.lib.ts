@@ -29,7 +29,7 @@ export function assertAllowedJoinedPairComposition(occupants: JoinedPairOccupant
 /** Bound RHF paths from named occupants in a joined pair. */
 export function joinedPairBoundNames(occupants: JoinedPairOccupantsConfig): string[] {
   const names: string[] = [occupants.start.name]
-  if (occupants.end.kind === 'select') {
+  if (occupants.end.kind === 'select' && occupants.end.name) {
     names.push(occupants.end.name)
   }
   return names

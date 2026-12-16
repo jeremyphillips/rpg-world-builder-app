@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { ActionButton, EmptyPanel, cn, fieldAnatomyStackVariants } from '@rpg/ui'
-import { FormSectionHeader, resolveFormDensity, useFormSectionContext } from '@rpg/ui/form'
+import { FormSectionHeader, useFieldPresentationSize } from '@rpg/ui/form'
 
 import {
   FEATURE_TABLES_ADD_LABEL,
@@ -15,8 +15,7 @@ export type FeatureTablesSectionProps = {
 }
 
 export function FeatureTablesSection({ tables = [], onAddTable }: FeatureTablesSectionProps) {
-  const { density } = useFormSectionContext()
-  const { size } = resolveFormDensity(density)
+  const size = useFieldPresentationSize()
 
   const addAction = onAddTable ? (
     <ActionButton action="add" variant="outline" size="sm" onClick={onAddTable}>

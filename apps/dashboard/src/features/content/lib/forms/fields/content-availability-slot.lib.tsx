@@ -28,6 +28,7 @@ export function buildContentAvailabilitySlotItem(
 ): FormItem {
   return {
     kind: 'slot',
+    composition: 'content',
     name: CONTENT_IDENTITY_AVAILABILITY_SLOT_NAME,
     render: () => (
       <CampaignAvailabilityField

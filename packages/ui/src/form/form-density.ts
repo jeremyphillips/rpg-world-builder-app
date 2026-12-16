@@ -1,4 +1,4 @@
-import type { FieldSizeToken } from '../components/ui/field-sizing.variants'
+import { DEFAULT_FIELD_SIZE, type FieldSizeToken } from '../components/ui/field-sizing.variants'
 import type { FieldRhythm } from '../components/ui/field.variants'
 
 /** Canonical form section density — maps to rhythm + control scale together. */
@@ -14,7 +14,7 @@ export function resolveFormDensity(density: FormDensity = DEFAULT_FORM_DENSITY):
 } {
   return density === 'compact'
     ? { rhythm: 'compact', size: 'sm' }
-    : { rhythm: 'comfortable', size: 'md' }
+    : { rhythm: 'comfortable', size: DEFAULT_FIELD_SIZE }
 }
 
 /** Resolves section density: explicit config → section default → inherited parent. */

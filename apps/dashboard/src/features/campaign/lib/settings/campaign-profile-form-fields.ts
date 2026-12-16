@@ -104,6 +104,7 @@ export function buildSettingsIdentityTabFields(campaignId: string): FormItem[] {
         ...identityFieldsInSharedContainer(settingsIdentityFields as GroupFieldItem[]),
         {
           kind: 'slot',
+          composition: 'content',
           name: 'media',
           sharedBindingNames: ['media'],
           chrome: { variant: 'none' },

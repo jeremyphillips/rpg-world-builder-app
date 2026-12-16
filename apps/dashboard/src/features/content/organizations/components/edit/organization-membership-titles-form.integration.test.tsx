@@ -32,6 +32,7 @@ describe('organization membership titles form integration', () => {
           fields={[
             {
               kind: 'slot',
+              composition: 'content',
               name: '_organizationMembershipTitlesRegistration',
               render: () => <OrganizationMembershipTitlesRegistration />,
             },
@@ -63,11 +64,13 @@ describe('organization membership titles form integration', () => {
           fields={[
             {
               kind: 'slot',
+              composition: 'content',
               name: '_organizationMembershipTitlesRegistration',
               render: () => <OrganizationMembershipTitlesRegistration />,
             },
             {
               kind: 'slot',
+              composition: 'content',
               name: '_valuesProbe',
               render: () => <ValuesProbe />,
             },

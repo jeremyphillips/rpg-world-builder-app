@@ -29,7 +29,7 @@ export const telepathyRangeUnitOptions = [
   { value: 'mile' satisfies TelepathyRangeUnit, label: 'mile' },
 ] as const
 
-const TELEPATHY_MILE_AMOUNT_OPTIONS = [{ value: 1, label: '1' }] as const
+const TELEPATHY_MILE_AMOUNT_OPTIONS = [{ value: TELEPATHY_MILE_FEET, label: '1' }] as const
 
 /** Amount options for the active telepathy unit. Feet matches sense ranges. */
 export function telepathyRangeAmountOptions(unit: TelepathyRangeUnit) {
@@ -56,7 +56,59 @@ export function feetFromTelepathyRange(
   return amount
 }
 
+function telepathyPresentationStartAfterUnitChange(
+  startValue: unknown,
+  _previousUnit: string | number | undefined,
+  nextUnit: string | number,
+): unknown {
+  const telepathy = typeof startValue === 'number' ? startValue : undefined
+  if (nextUnit === 'mile') {
+    if (telepathy === TELEPATHY_MILE_FEET) return startValue
+    return TELEPATHY_MILE_FEET
+  }
+  if (nextUnit === 'ft' && telepathy === TELEPATHY_MILE_FEET) return undefined
+  return startValue
+}
+
 /** Grant-row sense range — preset feet select with a feet unit select. */
+/** Creature telepathy — persisted feet on `communication.telepathy`; unit is presentation-only. */
+export function telepathyJoinedPairField(
+  overrides?: Partial<JoinedPairFieldConfig>,
+): JoinedPairFieldConfig {
+  const feetPresets = telepathyRangeAmountOptions('ft')
+  return {
+    type: 'joinedPair',
+    label: 'Range',
+    width: 'auto',
+    presetsByUnit: {
+      ft: [...feetPresets],
+      mile: [...TELEPATHY_MILE_AMOUNT_OPTIONS],
+    },
+    presentationEndSelect: {
+      unitFromStart: (startValue) =>
+        telepathyRangeFromFeet(typeof startValue === 'number' ? startValue : undefined).unit,
+      startAfterUnitChange: telepathyPresentationStartAfterUnitChange,
+    },
+    start: {
+      kind: 'select',
+      name: 'communication.telepathy',
+      options: feetPresets,
+      placeholder: SENSE_RANGE_PLACEHOLDER,
+      digits: 3,
+      clearable: true,
+      ariaLabel: 'Range value',
+    },
+    end: {
+      kind: 'select',
+      options: [...telepathyRangeUnitOptions],
+      defaultValue: 'ft' satisfies TelepathyRangeUnit,
+      sizingLabels: [SENSE_RANGE_UNIT_LABEL, 'mile'],
+      ariaLabel: 'Range unit',
+    },
+    ...overrides,
+  }
+}
+
 export function senseRangeJoinedPairField(
   overrides?: Partial<JoinedPairFieldConfig> & { amountName?: string },
 ): JoinedPairFieldConfig {

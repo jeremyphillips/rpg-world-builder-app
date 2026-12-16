@@ -191,7 +191,7 @@ describe('legendary action fields', () => {
       'actionIds',
       'movement.allowance',
       'movement.withoutOpportunityAttacks',
-      '_turnLimit',
+      'onceUntilNextTurn',
     ])
 
     const spellcasting = names(
@@ -217,7 +217,7 @@ describe('legendary action fields', () => {
       'formAvailability',
       'castingAbility',
       'spells.0.spellId',
-      '_turnLimit',
+      'onceUntilNextTurn',
     ])
 
     const cast = monsterActionDetailFields({
@@ -235,7 +235,7 @@ describe('legendary action fields', () => {
       'spells.0.spellId',
       'spells.0.castAtLevel',
       'omittedComponents',
-      '_turnLimit',
+      'onceUntilNextTurn',
     ])
     expect(JSON.stringify(cast)).not.toContain('Lead')
     expect(JSON.stringify(cast)).not.toContain('Casting sentence')
@@ -250,7 +250,7 @@ describe('legendary action fields', () => {
     })
     const custom = names(customFields as { name?: string }[])
     expect(custom).toContain('description')
-    expect(custom).toContain('_turnLimit')
+    expect(custom).toContain('onceUntilNextTurn')
     expect(JSON.stringify(customFields)).toContain('limitedUse')
     expect(JSON.stringify(customFields)).not.toContain('Casting sentence')
     expect(values.actions).toHaveLength(3)

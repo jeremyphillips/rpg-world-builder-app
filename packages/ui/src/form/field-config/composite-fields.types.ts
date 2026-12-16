@@ -71,6 +71,18 @@ export interface JoinedPairFieldConfig extends Omit<BaseFieldConfig, 'name'> {
   presetsByUnit?: Readonly<Record<string, readonly { value: number; label: string }[]>>
   /** Clears the start amount when the end unit changes. Does not convert the number. */
   clearAmountWhenUnitChanges?: boolean
+  /**
+   * Keeps a nameless end unit select aligned with the start value. Only the start path is
+   * persisted; unit chrome is local presentation state.
+   */
+  presentationEndSelect?: {
+    unitFromStart: (startValue: unknown) => string | number
+    startAfterUnitChange: (
+      startValue: unknown,
+      previousUnit: string | number | undefined,
+      nextUnit: string | number,
+    ) => unknown
+  }
   optionalDisclosure?: OptionalDisclosureConfig
 }
 export interface LevelRangeFieldConfig extends BaseFieldConfig {

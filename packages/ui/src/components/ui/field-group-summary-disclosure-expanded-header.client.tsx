@@ -1,4 +1,5 @@
 import type { FieldSize } from './field.client'
+import { FieldLabelLine } from './field-label-content'
 import { fieldPresentationSizeProps } from './field-presentation.lib'
 import { fieldLabelVariants } from './field.variants'
 
@@ -14,12 +15,14 @@ export function FieldGroupSummaryDisclosureExpandedHeader({
   size,
 }: FieldGroupSummaryDisclosureExpandedHeaderProps) {
   return (
-    <span
-      id={legendId}
-      {...fieldPresentationSizeProps(size)}
-      className={fieldLabelVariants({ copy: true })}
-    >
-      {legend}
-    </span>
+    <FieldLabelLine label={legend}>
+      <span
+        id={legendId}
+        {...fieldPresentationSizeProps(size)}
+        className={fieldLabelVariants({ copy: true })}
+      >
+        {legend}
+      </span>
+    </FieldLabelLine>
   )
 }

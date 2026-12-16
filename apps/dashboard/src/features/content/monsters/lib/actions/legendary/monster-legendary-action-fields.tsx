@@ -14,8 +14,14 @@ import { monsterSpellCastAtLevelField } from '../spell/monster-spell-cast-at-lev
 import { monsterSpellComponentRequirementsField } from '../spell/monster-spell-component-form-fields'
 import {
   MONSTER_CAST_SPELL_HINT,
+  MONSTER_LEGENDARY_SPELLCASTING_FIELD_HINT,
+  MONSTER_LEGENDARY_SPELLCASTING_FIELD_LABEL,
   MONSTER_SPELLCASTING_SPELL_HINT,
 } from '../spell/monster-spell-form-labels'
+import {
+  SPELLCASTING_ABILITY_FIELD_LABEL,
+  SPELLCASTING_ABILITY_SHARED_HINT,
+} from '../../../../lib/forms/mechanics/save-authoring/ability-reference/spellcasting-ability-field-copy'
 import {
   MONSTER_MOVEMENT_HINT,
   MONSTER_MOVEMENT_LABEL,
@@ -93,10 +99,16 @@ export function legendaryActionDetailFields(input: {
     return [
       {
         kind: 'slot',
+        composition: 'control',
         name: 'castingAbility',
         boundNames: ['castingAbility'],
-        render: () => (
-          <MonsterLegendarySpellcastingActionField name={`${input.namePrefix}.castingAbility`} />
+        required: true,
+        heading: {
+          label: MONSTER_LEGENDARY_SPELLCASTING_FIELD_LABEL,
+          hint: { text: MONSTER_LEGENDARY_SPELLCASTING_FIELD_HINT, position: 'below-label' },
+        },
+        render: ({ namePrefix }) => (
+          <MonsterLegendarySpellcastingActionField name={`${namePrefix}.castingAbility`} />
         ),
       },
       monsterSpellIdField(input.sourceSpellOptions, {
@@ -113,11 +125,17 @@ export function legendaryActionDetailFields(input: {
   return [
     {
       kind: 'slot',
+      composition: 'control',
       name: 'castingAbility',
       boundNames: ['castingAbility'],
-      render: () => (
+      required: true,
+      heading: {
+        label: SPELLCASTING_ABILITY_FIELD_LABEL,
+        hint: { text: SPELLCASTING_ABILITY_SHARED_HINT, position: 'below-label' },
+      },
+      render: ({ namePrefix }) => (
         <MonsterActionCastingAbilityField
-          name={`${input.namePrefix}.castingAbility`}
+          name={`${namePrefix}.castingAbility`}
           currentActionId={input.actionId}
           sourceActionId={input.actionId}
           onBlocked={input.onCastingSourceBlocked}

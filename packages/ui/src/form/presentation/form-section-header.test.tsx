@@ -1,11 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import {
-  fieldAnatomyStackVariants,
-  fieldSetInFlowLegendClasses,
-} from '../../components/ui/field.variants'
+import { fieldAnatomyStackVariants } from '../../components/ui/field.variants'
 import { FormSectionProvider } from '../context/form-section.context'
+import { FieldsetLegendHeaderComposition } from './fieldset-legend-header-composition.client'
 import { FormSectionHeader } from './form-section-header.client'
 
 describe('FormSectionHeader', () => {
@@ -24,7 +22,11 @@ describe('FormSectionHeader', () => {
       screen.getByText('Tables provide level-based values referenced by this feature.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add table' })).toBeInTheDocument()
-    expect(document.querySelector('.grid')).toHaveClass('items-start')
+    const row = document.querySelector('.ui-form-heading-row')
+    expect(row).toHaveClass('ui-form-heading-row--structural')
+    expect(row?.querySelector('.ui-form-heading-row__hint')).toHaveTextContent(
+      'Tables provide level-based values referenced by this feature.',
+    )
   })
 
   it('centers the action with a single-line heading when no hint is present', () => {
@@ -37,7 +39,9 @@ describe('FormSectionHeader', () => {
       />,
     )
 
-    expect(document.querySelector('.grid')).toHaveClass('items-center')
+    expect(document.querySelector('.ui-form-heading-row')).toHaveClass(
+      'ui-form-heading-row--single-line',
+    )
     expect(screen.getByTestId('count')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add equipment' })).toBeInTheDocument()
   })
@@ -93,28 +97,52 @@ describe('FormSectionHeader', () => {
     expect(screen.getByText('Add the columns for this table.')).toHaveClass('ui-field-hint')
   })
 
+  it('does not duplicate naming when omitLabel delegates the accessible name', () => {
+    render(
+      <FormSectionHeader
+        label="Grants"
+        hint="Add the mechanical effects this feature provides."
+        headingScale="field"
+        omitLabel
+        id="grants-array-hint"
+      />,
+    )
+
+    expect(screen.queryByText('Grants')).not.toBeInTheDocument()
+    expect(document.querySelector('.ui-form-heading-row__name .sr-only')).toBeNull()
+    expect(
+      screen.getByText('Add the mechanical effects this feature provides.'),
+    ).toBeInTheDocument()
+  })
+
   it('composes an in-flow legend for field-scale array headers', () => {
     const { container } = render(
       <fieldset className={fieldAnatomyStackVariants({ size: 'md' })}>
-        <legend className={fieldSetInFlowLegendClasses}>
-          <FormSectionHeader
-            label="Grants"
-            hint="Add the mechanical effects this feature provides."
-            headingScale="field"
-            size="md"
-            action={<button type="button">Add grant</button>}
-          />
-        </legend>
+        <FieldsetLegendHeaderComposition
+          label="Grants"
+          hint="Add the mechanical effects this feature provides."
+          hintId="grants-array-hint"
+          headingScale="field"
+          rhythm="comfortable"
+          size="md"
+          action={<button type="button">Add grant</button>}
+          inFlowLegend
+        />
       </fieldset>,
     )
 
     const legend = container.querySelector('legend')
-    expect(legend).toHaveClass(...fieldSetInFlowLegendClasses.split(/\s+/))
+    const hint = screen.getByText('Add the mechanical effects this feature provides.')
+    const addButton = screen.getByRole('button', { name: 'Add grant' })
+
+    expect(legend).toHaveClass('sr-only')
+    expect(legend).not.toHaveClass('contents')
     expect(legend).not.toHaveClass('ui-field-label')
-    expect(screen.getByText('Grants')).toHaveClass('ui-field-label', 'ui-field-label--copy')
-    expect(screen.getByText('Add the mechanical effects this feature provides.')).toHaveClass(
-      'ui-field-hint',
-    )
-    expect(screen.getByRole('button', { name: 'Add grant' })).toBeInTheDocument()
+    expect(legend).not.toContainElement(hint)
+    expect(legend).not.toContainElement(addButton)
+    const headingRow = container.querySelector('.ui-form-heading-row')
+    expect(headingRow?.querySelector('.ui-form-heading-row__name')).toHaveTextContent('Grants')
+    expect(hint).toHaveClass('ui-field-hint')
+    expect(addButton.closest('.ui-form-heading-row__actions')).toBeTruthy()
   })
 })

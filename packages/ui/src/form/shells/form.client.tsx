@@ -8,18 +8,27 @@ import { cn } from '../../lib/utils'
 import type { FormDensity } from '../form-density'
 import { resolveSchemaFormFooter, SchemaFormShell } from './schema-form-shell.client'
 import { FormShellChildren } from './form-shell-children.client'
-import { createValidateSilently, makeResolver } from '../config/form-resolver'
 import type { ValidateSilently } from '../context/form-ui.context'
 import {
-  buildDefaultValues,
   flattenFields,
   type FileFieldPropsMap,
   type FormItem,
   type FormValueSync,
 } from '../field-config'
+import { FORM_RHF_SHOULD_UNREGISTER } from './form-rhf-registration-policy.lib'
+import {
+  touchSchemaFormDirtySnapshot,
+  useMountCapturedSchemaFormDefaults,
+  useSchemaFormResolver,
+  useSchemaFormValidateSilently,
+} from './schema-form-rhf-setup.client'
 import { assertOptionalDisclosureFieldConfigs } from '../config/optional-disclosure-config.lib'
 import type { FormValidationPresentation } from '../context/form-ui.context'
-import type { FormShellExternalFooterContent } from '../chrome/form-shell-footer.context'
+import {
+  buildFormShellExternalFooterContent,
+  formShellLayoutFormFlexClassName,
+  resolveFormShellLayoutMode,
+} from './form-shell-layout.lib'
 export interface FormProps<TFieldValues extends FieldValues> {
   /** Zod schema (typically from `@rpg/contracts`) driving validation + types. */
   schema: ZodType<TFieldValues>
@@ -102,21 +111,6 @@ export interface FormProps<TFieldValues extends FieldValues> {
   producerBoundary?: React.ComponentType<{ children: React.ReactNode }>
 }
 
-function buildExternalFooterContent(
-  formId: string,
-  formError: string | null | undefined,
-  footer: React.ReactNode,
-): FormShellExternalFooterContent | null {
-  if (!footer && !formError) {
-    return null
-  }
-  return {
-    formId,
-    footer,
-    formError: formError ?? null,
-  }
-}
-
 /**
  * The single react-hook-form-aware surface. Owns the `<form>` + `FormProvider`,
  * synthesizes default values from the field configs, and validates with a
@@ -151,17 +145,9 @@ export function Form<TFieldValues extends FieldValues>({
   const generatedId = React.useId()
   const formId = id ?? generatedId
 
-  const resolver = React.useMemo(() => makeResolver<TFieldValues>(schema, fields), [schema, fields])
-  const validateSilently = React.useMemo(
-    () => createValidateSilently(schema, fields) as ValidateSilently,
-    [schema, fields],
-  )
-
-  // Capture defaults once at mount. RHF v7.52+ auto-resets when `defaultValues`
-  // changes reference; callers use the `key` prop to remount when defaults change.
-  const [formDefaults] = React.useState(
-    () => ({ ...buildDefaultValues(fields), ...defaultValues }) as DefaultValues<TFieldValues>,
-  )
+  const resolver = useSchemaFormResolver(schema, fields)
+  const validateSilently = useSchemaFormValidateSilently(schema, fields) as ValidateSilently
+  const formDefaults = useMountCapturedSchemaFormDefaults(fields, defaultValues)
 
   React.useEffect(() => {
     assertOptionalDisclosureFieldConfigs(flattenFields(fields))
@@ -170,22 +156,25 @@ export function Form<TFieldValues extends FieldValues>({
   const form = useForm<TFieldValues>({
     resolver,
     defaultValues: formDefaults,
-    shouldUnregister: true,
+    shouldUnregister: FORM_RHF_SHOULD_UNREGISTER,
     mode,
   })
-  // `useFormState` updates its own copy. Submit handlers read this snapshot,
-  // which stays stale unless the form render subscribes to `isDirty`.
-  void form.formState.isDirty
+  touchSchemaFormDirtySnapshot(form)
 
   const resolvedFooter = resolveSchemaFormFooter(footer, form)
   const resolvedHeader = resolveSchemaFormFooter(header, form)
+  const layoutMode = resolveFormShellLayoutMode({
+    sticky: stickyFooter,
+    documentScroll,
+    externalFooter,
+  })
   const externalFooterContent = React.useMemo(
-    () => (externalFooter ? buildExternalFooterContent(formId, formError, resolvedFooter) : null),
+    () =>
+      externalFooter
+        ? buildFormShellExternalFooterContent(formId, formError, resolvedFooter)
+        : null,
     [externalFooter, formError, formId, resolvedFooter],
   )
-
-  const usesDockedStickyFooter = stickyFooter && !externalFooter && !documentScroll
-  const usesDocumentScrollStickyFooter = stickyFooter && !externalFooter && documentScroll
 
   return (
     <SchemaFormShell
@@ -201,11 +190,7 @@ export function Form<TFieldValues extends FieldValues>({
       onSubmit={onSubmit}
       externalFooter={externalFooter}
       externalFooterContent={externalFooterContent}
-      className={cn(
-        externalFooter && 'flex min-h-0 flex-1 flex-col',
-        usesDockedStickyFooter && 'flex min-h-0 flex-1 flex-col',
-        className,
-      )}
+      className={cn(formShellLayoutFormFlexClassName(layoutMode), className)}
     >
       <FormShellChildren
         formId={formId}
@@ -213,14 +198,13 @@ export function Form<TFieldValues extends FieldValues>({
         contentClassName={contentClassName}
         scrollBodyClassName={scrollBodyClassName}
         externalFooter={externalFooter}
-        stickyFooter={stickyFooter}
+        sticky={stickyFooter}
+        documentScroll={documentScroll}
         formError={formError}
         valueSyncs={valueSyncs}
         header={resolvedHeader}
         contentWrapper={contentWrapper}
         footer={resolvedFooter}
-        usesDockedStickyFooter={usesDockedStickyFooter}
-        usesDocumentScrollStickyFooter={usesDocumentScrollStickyFooter}
       />
     </SchemaFormShell>
   )

@@ -36,6 +36,7 @@ const meta = {
             fields: [
               {
                 kind: 'slot',
+                composition: 'content',
                 name: '_organizationEditFamiliarType',
                 render: () => <OrganizationEditFamiliarTypeField {...args} />,
               },

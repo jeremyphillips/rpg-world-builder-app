@@ -3,8 +3,7 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { FormRhythmStack, useFormSectionContext } from '../context/form-section.context'
-import { resolveFormDensity } from '../form-density'
+import { FormRhythmStack, useFormSectionRhythm } from '../context/form-section.context'
 import {
   columnsNeedBreakpointReorder,
   resolveColumnsCollapseSequence,
@@ -57,8 +56,7 @@ function ColumnsStacks({
   depth,
   renderNestedItems,
 }: ColumnsFieldSectionProps) {
-  const parentContext = useFormSectionContext()
-  const { rhythm } = resolveFormDensity(parentContext.density)
+  const rhythm = useFormSectionRhythm()
   const count = resolveFormColumnsGridCount(item.columns.length)
   const ratio = item.widths ?? 'equal'
 

@@ -1,19 +1,16 @@
 'use client'
 
-import { useFieldControlSize } from '../../form/context/form-section.context'
-import { useOptionalResolvedFieldControlSize } from './field.client'
+import { usePrimitiveControlSize } from './field-primitive-control-size.client'
 import { fieldSizeToOptionTypographyScale, type CheckboxOptionScale } from './checkbox-option.lib'
 import { choiceOptionLabelClassName } from './choice-option-typography.lib'
 
 export function useChoiceOptionTypographyScale(
   explicitScale?: CheckboxOptionScale,
 ): CheckboxOptionScale {
-  const formSize = useFieldControlSize()
-  const fieldControlSize = useOptionalResolvedFieldControlSize()
   if (explicitScale) {
     return explicitScale
   }
-  return fieldSizeToOptionTypographyScale(fieldControlSize ?? formSize)
+  return fieldSizeToOptionTypographyScale(usePrimitiveControlSize())
 }
 
 export function useChoiceOptionLabelClassName(

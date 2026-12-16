@@ -79,7 +79,10 @@ export function prefixFieldConfig(field: FieldConfig, prefix: string): FieldConf
     return {
       ...field,
       start: { ...field.start, name: join(field.start.name) },
-      end: field.end.kind === 'select' ? { ...field.end, name: join(field.end.name) } : field.end,
+      end:
+        field.end.kind === 'select' && field.end.name
+          ? { ...field.end, name: join(field.end.name) }
+          : field.end,
     }
   }
 

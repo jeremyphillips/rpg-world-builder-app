@@ -12,9 +12,9 @@ import { FieldNode } from '../containers/form-conditional.client'
 import { resolveRowFieldWidths } from '../config/resolve-row-field-widths.lib'
 import {
   useFormSectionContext,
+  useFormSectionRhythm,
   type FormSectionContextValue,
 } from '../context/form-section.context'
-import { resolveFormDensity } from '../form-density'
 import type { FieldRowDivider as FieldRowDividerConfig, RowFieldItem } from '../field-config'
 import { isRowSlotItem, resolveFieldConfigPrimaryName } from '../field-config'
 import { SlotFormItemSection } from '../renderers/fields/slot-field-renderer.client'
@@ -47,14 +47,18 @@ export function AnatomyFieldRow({
 }: AnatomyFieldRowProps) {
   const sectionContext = useFormSectionContext()
   const slotParentContext = parentContext ?? sectionContext
-  const { rhythm } = resolveFormDensity(sectionContext.density)
+  const rhythm = useFormSectionRhythm()
   const useFieldDivider = fieldDivider?.variant === 'pipe'
   const presentation = resolveFieldRowAnatomyPresentation(resolveRowFieldWidths(fields), gap, {
     fieldDivider: useFieldDivider,
     rhythm,
   })
-  const { ref: fieldRowCollapseRef, 'data-field-row-collapsed': fieldRowCollapsed } =
-    useFieldRowAnatomyCollapse(presentation.collapseMinWidth)
+  const {
+    ref: fieldRowCollapseRef,
+    collapsed: fieldRowCollapsed,
+    'data-field-row-collapsed': fieldRowCollapsedAttr,
+  } = useFieldRowAnatomyCollapse(presentation.collapseMinWidth)
+  const collapsedGridColumns = 'minmax(0, 1fr)'
 
   return (
     <FieldRowAnatomyProvider>
@@ -63,8 +67,15 @@ export function AnatomyFieldRow({
         layout="anatomy-grid"
         gap={gap}
         className={cn(presentation.className, className)}
-        style={presentation.style}
-        data-field-row-collapsed={fieldRowCollapsed}
+        style={
+          {
+            ...presentation.style,
+            '--row-cols': fieldRowCollapsed
+              ? collapsedGridColumns
+              : presentation.style['--row-cols'],
+          } as React.CSSProperties
+        }
+        data-field-row-collapsed={fieldRowCollapsedAttr}
       >
         {fields.map((field, index) => {
           const fieldKey = isRowSlotItem(field)
@@ -81,6 +92,7 @@ export function AnatomyFieldRow({
               item={field}
               parentContext={slotParentContext}
               depth={depth}
+              idPrefix={idPrefix}
               namePrefix={namePrefix}
             />
           ) : (

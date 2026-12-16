@@ -579,7 +579,7 @@ function normalizeProficiencies(
 function normalizeCommunication(
   communication: MonsterFormValues['communication'],
 ): Record<string, unknown> {
-  const cleaned = omitEmptyStrings(communication)
+  const cleaned = omitEmptyStrings(communication ?? {})
   if (!isRecord(cleaned)) return {}
   if (typeof cleaned.telepathy === 'number') return { telepathy: cleaned.telepathy }
   return {}

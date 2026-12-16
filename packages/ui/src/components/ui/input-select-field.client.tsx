@@ -5,6 +5,7 @@ import * as React from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { cn } from '../../lib/utils'
 import { Field, type FieldSize, useOptionalFieldDescribedBy } from './field.client'
+import { wrapFieldAnatomyChrome } from './field-chrome-shell'
 import { FieldLayout } from './field-layout'
 import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.variants'
 import type { FieldWidth } from './field-control.variants'
@@ -66,6 +67,7 @@ export interface InputSelectFieldProps {
   /** When true, only the unit segment is disabled (value input stays editable). */
   unitDisabled?: boolean
   size?: FieldSize
+  controlSize?: FieldSize
   width?: FieldWidth
   chrome?: FieldChrome
   labelVisibility?: FieldLabelVisibility
@@ -309,6 +311,7 @@ export function InputSelectField({
   disabled = false,
   unitDisabled = false,
   size = 'md',
+  controlSize,
   width = 'full',
   chrome,
   labelVisibility = 'visible',
@@ -330,101 +333,110 @@ export function InputSelectField({
   const layout = inputType === 'number' && valueDigits != null ? 'intrinsic' : 'stretch'
   const isLabelUnit = unitMode === 'label'
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
+  const controlScale = controlSize ?? size
 
-  return (
-    <Field.Root
-      id={id}
-      error={error}
-      hint={hint}
-      hintPosition={hintPosition}
-      required={required}
-      size={size}
-      width={rootWidth}
-      labelVisibility={labelVisibility}
-      anatomy
-    >
-      <FieldLayout
-        wrapControl={false}
-        chrome={chrome}
+  return wrapFieldAnatomyChrome({
+    chrome,
+    size,
+    children: (
+      <Field.Root
+        id={id}
+        error={error}
+        hint={hint}
+        hintPosition={hintPosition}
+        required={required}
         size={size}
-        label={
-          <FormFieldLabel
-            id={`${id}-label`}
-            htmlFor={valueId}
-            label={label}
-            info={info}
-            required={required}
-          />
-        }
-        control={
-          <JoinedPair.Root
-            layout={layout}
-            invalid={hasError}
-            disabled={disabled}
-            aria-labelledby={`${id}-label`}
-          >
-            {inputType === 'number' ? (
-              <JoinedPair.NumberOccupant
-                id={valueId}
-                ariaLabel={`${label} value`}
-                value={typeof value === 'number' ? value : undefined}
-                size={size}
-                disabled={disabled}
-                placeholder={placeholder}
-                min={min}
-                max={max}
-                step={step}
-                digits={valueDigits}
-                formatGrouped={formatGrouped}
-                required={required}
-                hasError={hasError}
-                onValueChange={onValueChange}
-                onBlur={onBlur}
-              />
-            ) : (
-              <JoinedPair.TextStartOccupant
-                id={valueId}
-                ariaLabel={`${label} value`}
-                value={value != null ? String(value) : undefined}
-                size={size}
-                disabled={disabled}
-                placeholder={placeholder}
-                required={required}
-                hasError={hasError}
-                onValueChange={onValueChange}
-                onBlur={onBlur}
-              />
-            )}
-
-            <JoinedPair.Divider />
-
-            {isLabelUnit ? (
-              <JoinedPair.LabelOccupant text={fixedUnit!} ariaLabel={`${label} unit`} size={size} />
-            ) : (
-              <>
-                <label htmlFor={unitId} className="sr-only">
-                  {label} unit
-                </label>
-                <UnitSelectSegment
-                  id={unitId}
-                  label={label}
-                  unit={unit}
-                  options={options}
-                  searchable={searchable}
-                  unitPlaceholder={unitPlaceholder}
-                  disabled={disabled || unitDisabled}
-                  size={size}
+        controlSize={controlScale}
+        width={rootWidth}
+        labelVisibility={labelVisibility}
+        anatomy
+      >
+        <FieldLayout
+          wrapControl={false}
+          size={size}
+          label={
+            <FormFieldLabel
+              id={`${id}-label`}
+              htmlFor={valueId}
+              label={label}
+              info={info}
+              required={required}
+            />
+          }
+          control={
+            <JoinedPair.Root
+              layout={layout}
+              invalid={hasError}
+              disabled={disabled}
+              aria-labelledby={`${id}-label`}
+            >
+              {inputType === 'number' ? (
+                <JoinedPair.NumberOccupant
+                  id={valueId}
+                  ariaLabel={`${label} value`}
+                  value={typeof value === 'number' ? value : undefined}
+                  size={controlScale}
+                  disabled={disabled}
+                  placeholder={placeholder}
+                  min={min}
+                  max={max}
+                  step={step}
+                  digits={valueDigits}
+                  formatGrouped={formatGrouped}
+                  required={required}
                   hasError={hasError}
-                  onUnitChange={onUnitChange ?? (() => {})}
+                  onValueChange={onValueChange}
                   onBlur={onBlur}
                 />
-              </>
-            )}
-          </JoinedPair.Root>
-        }
-      />
-    </Field.Root>
-  )
+              ) : (
+                <JoinedPair.TextStartOccupant
+                  id={valueId}
+                  ariaLabel={`${label} value`}
+                  value={value != null ? String(value) : undefined}
+                  size={controlScale}
+                  disabled={disabled}
+                  placeholder={placeholder}
+                  required={required}
+                  hasError={hasError}
+                  onValueChange={onValueChange}
+                  onBlur={onBlur}
+                />
+              )}
+
+              <JoinedPair.Divider />
+
+              {isLabelUnit ? (
+                <JoinedPair.LabelOccupant
+                  text={fixedUnit!}
+                  ariaLabel={`${label} unit`}
+                  size={controlScale}
+                />
+              ) : (
+                <>
+                  <label htmlFor={unitId} className="sr-only">
+                    {label} unit
+                  </label>
+                  <UnitSelectSegment
+                    id={unitId}
+                    label={label}
+                    unit={unit}
+                    options={options}
+                    searchable={searchable}
+                    unitPlaceholder={unitPlaceholder}
+                    disabled={disabled || unitDisabled}
+                    size={controlScale}
+                    hasError={hasError}
+                    onUnitChange={onUnitChange ?? (() => {})}
+                    onBlur={onBlur}
+                  />
+                </>
+              )}
+            </JoinedPair.Root>
+          }
+        />
+      </Field.Root>
+    ),
+  })
 }
 
 export type InputUnitFieldProps = Omit<

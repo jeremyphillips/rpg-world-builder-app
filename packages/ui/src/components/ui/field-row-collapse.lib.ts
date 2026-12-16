@@ -12,8 +12,11 @@ export const FIELD_ROW_GAP_PX = {
 /** Minimum comfortable width for a flexible (`full` / fraction) track before the row collapses. */
 export const FIELD_ROW_MIN_FLEX_TRACK_PX = 140
 
-/** Conservative intrinsic minimum for `auto` width tokens. */
-export const FIELD_ROW_MIN_AUTO_TRACK_PX = 80
+/**
+ * Conservative intrinsic minimum for `auto` width tokens before anatomy rows stack.
+ * Matches chip + joined-pair style rows at narrow fieldset widths (~252px content).
+ */
+export const FIELD_ROW_MIN_AUTO_TRACK_PX = 140
 
 /**
  * Derives the container-query collapse threshold for an anatomy row from its width

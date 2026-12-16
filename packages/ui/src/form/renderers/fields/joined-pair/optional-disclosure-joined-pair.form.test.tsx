@@ -1,10 +1,13 @@
 import { z } from 'zod'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { FormProvider, useForm, useFormContext } from 'react-hook-form'
 
+import { FormItems } from '../../../containers/form-items.client'
 import { Form } from '../../../shells/form.client'
-import type { JoinedPairFieldConfig } from '../../../field-config'
+import type { FormItem, JoinedPairFieldConfig } from '../../../field-config'
+import { optionalDisclosureHintId } from '../../../../components/ui/optional-disclosure-open-feedback.lib'
 
 const LONG_HINT = 'Disadvantage beyond normal range.'
 
@@ -37,7 +40,7 @@ const schema = z.object({
   }),
 })
 
-describe('OptionalDisclosureJoinedPairFieldRenderer in anatomy row', () => {
+describe('joinedPair optionalDisclosure canonical path in anatomy row', () => {
   it('places the long hint in the message region when expanded', async () => {
     const user = userEvent.setup()
 
@@ -109,6 +112,78 @@ describe('OptionalDisclosureJoinedPairFieldRenderer in anatomy row', () => {
     const error = await screen.findByText('Long must be at most 100')
     expect(error.closest('[data-field-message-region]')).not.toBeNull()
     expect(error).toHaveAttribute('id', expect.stringContaining('range.long-error'))
+  })
+
+  it('clears a populated joined pair to undefined on remove', async () => {
+    const user = userEvent.setup()
+
+    function ValueProbe() {
+      const { watch } = useFormContext()
+      return <output data-testid="value">{JSON.stringify(watch('range.long') ?? null)}</output>
+    }
+
+    function Harness() {
+      const form = useForm({ defaultValues: { range: { long: 80 } } })
+      return (
+        <FormProvider {...form}>
+          <ValueProbe />
+          <FormItems
+            items={[
+              {
+                ...longRangeField,
+                optionalDisclosure: {
+                  intent: 'add',
+                  addLabel: 'Add long range',
+                  removeLabel: 'Remove long range',
+                  expandWhenPopulated: true,
+                },
+              } satisfies FormItem,
+            ]}
+            idPrefix="test"
+          />
+        </FormProvider>
+      )
+    }
+
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Remove long range' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('value').textContent).toBe('null')
+    })
+    expect(screen.getByRole('button', { name: 'Add long range' })).toBeInTheDocument()
+  })
+
+  it('associates below-control hints with the disclosure message track when open', () => {
+    function Harness() {
+      const form = useForm({ defaultValues: { range: { long: 80 } } })
+      return (
+        <FormProvider {...form}>
+          <FormItems
+            items={[
+              {
+                ...longRangeField,
+                optionalDisclosure: {
+                  intent: 'add',
+                  addLabel: 'Add long range',
+                  expandWhenPopulated: true,
+                },
+              } satisfies FormItem,
+            ]}
+            idPrefix="jp"
+          />
+        </FormProvider>
+      )
+    }
+
+    render(<Harness />)
+
+    const hintId = optionalDisclosureHintId('jp-range.long')
+    expect(screen.getByText(LONG_HINT)).toHaveAttribute('id', hintId)
+    expect(screen.getByRole('combobox', { name: 'Long range value' })).toHaveAttribute(
+      'aria-describedby',
+      hintId,
+    )
   })
 
   it('does not duplicate hint text in the control region', () => {

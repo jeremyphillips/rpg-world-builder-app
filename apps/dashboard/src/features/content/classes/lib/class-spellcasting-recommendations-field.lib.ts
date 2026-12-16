@@ -17,6 +17,9 @@ export const SPELLCASTING_RECOMMENDATION_CANTRIPS_PLACEHOLDER = `Choose ${getSpe
 
 export const SPELLCASTING_RECOMMENDATION_LEVEL1_PLACEHOLDER = `Choose ${getContentTypeSentenceForm('spells', 2)}`
 
+export const SPELLCASTING_RECOMMENDATIONS_SECTION_HINT =
+  'Recommended starting spells appear as badges in the character builder spell picker. They do not grant spells or change quotas.'
+
 export function spellOptionsForRecommendationTarget(
   spells: readonly Spell[] | undefined,
   target: SpellRecommendation['target'],

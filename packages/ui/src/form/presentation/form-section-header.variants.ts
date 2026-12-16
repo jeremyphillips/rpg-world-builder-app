@@ -1,27 +1,11 @@
-import { cn } from '../../lib/utils'
+export {
+  formHeadingRowActionSlotClasses as formSectionHeaderActionSlotClasses,
+  formHeadingRowNameAccessoryRowClasses as formSectionHeaderLabelRowClasses,
+} from './form-heading-row/form-heading-row.variants'
 
-/** Section heading row when an action sits beside the label stack. */
-export const formSectionHeaderActionLayoutGridClasses =
-  'grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-4'
-
-/** Label + stacked hint — action aligns with the top of the heading stack. */
-export const formSectionHeaderActionLayoutAlignWithHintClasses = 'items-start'
-
-/** Single-line label row — action vertically centers with the heading line. */
-export const formSectionHeaderActionLayoutAlignSingleLineClasses = 'items-center'
-
-export function resolveFormSectionHeaderActionLayoutClasses(options: {
+/** @deprecated Heading row grid layout lives on {@link FormHeadingRow} only. */
+export function resolveFormSectionHeaderActionLayoutClasses(_options: {
   hasStackedHint: boolean
 }): string {
-  return cn(
-    formSectionHeaderActionLayoutGridClasses,
-    options.hasStackedHint
-      ? formSectionHeaderActionLayoutAlignWithHintClasses
-      : formSectionHeaderActionLayoutAlignSingleLineClasses,
-  )
+  return ''
 }
-
-export const formSectionHeaderActionSlotClasses = 'flex shrink-0 items-center justify-self-end'
-
-/** Label line accessories (required marker, issue links) sit beside the label text. */
-export const formSectionHeaderLabelRowClasses = 'flex min-w-0 items-center gap-2'

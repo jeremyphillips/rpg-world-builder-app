@@ -5,7 +5,7 @@ import {
   suggestInLairExperience,
   type ChallengeRating,
 } from '@rpg/contracts'
-import type { FieldVisibility, FormDisplayBlock, SelectFieldOptionListItem } from '@rpg/ui/form'
+import type { FieldDerivedMeta, FieldVisibility, SelectFieldOptionListItem } from '@rpg/ui/form'
 
 import {
   MONSTER_LAIR_EXPERIENCE_MODE_CUSTOM,
@@ -81,40 +81,41 @@ export function resolveMonsterLairExperienceModeOptions(
   return options
 }
 
-export function resolveMonsterLairSuggestedXpDisplayContent(
+/**
+ * Suggested in-lair XP under the XP method select (message region).
+ * Always returns a meta object so `FieldDerivedMetaProvider` stays mounted when
+ * mode flips — `undefined` would drop the provider and remount the select
+ * (clears nested OD values under `shouldUnregister`).
+ */
+export function resolveMonsterLairSuggestedXpDerivedMeta(
   values: Record<string, unknown>,
-): FormDisplayBlock | undefined {
-  if (values[MONSTER_LAIR_EXPERIENCE_MODE_FIELD] !== 'suggested') return undefined
+): FieldDerivedMeta {
+  if (values[MONSTER_LAIR_EXPERIENCE_MODE_FIELD] !== 'suggested') {
+    return { rows: [] }
+  }
   const challengeRating = readChallengeRating(values)
-  if (!challengeRating) return undefined
+  if (!challengeRating) return { rows: [] }
   const suggestion = suggestInLairExperience(challengeRating)
   if (suggestion.status === 'available') {
     return {
-      variant: 'text',
-      text: formatExperiencePoints(suggestion.experiencePoints),
-      role: 'supporting',
+      rows: [{ value: formatExperiencePoints(suggestion.experiencePoints) }],
     }
   }
   return {
-    variant: 'text',
-    text: MONSTER_LAIR_EXPERIENCE_UNAVAILABLE_STORED,
-    role: 'supporting',
+    rows: [{ value: MONSTER_LAIR_EXPERIENCE_UNAVAILABLE_STORED }],
   }
 }
 
-export function resolveMonsterLairSuggestedXpCaptionDisplayContent(
+/** Caption under suggested XP — author guidance, not a peer display. */
+export function resolveMonsterLairSuggestedXpHint(
   values: Record<string, unknown>,
-): FormDisplayBlock | undefined {
+): string | undefined {
   if (values[MONSTER_LAIR_EXPERIENCE_MODE_FIELD] !== 'suggested') return undefined
   const challengeRating = readChallengeRating(values)
   if (!challengeRating) return undefined
   const suggestion = suggestInLairExperience(challengeRating)
   if (suggestion.status !== 'available') return undefined
-  return {
-    variant: 'text',
-    text: MONSTER_LAIR_EXPERIENCE_SUGGESTED_CAPTION,
-    role: 'caption',
-  }
+  return MONSTER_LAIR_EXPERIENCE_SUGGESTED_CAPTION
 }
 
 export function resolveMonsterLairCustomXpHint(

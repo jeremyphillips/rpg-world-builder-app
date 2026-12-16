@@ -254,11 +254,11 @@ Label-scale **message** copy — summaries, optional-disclosure inherited lines,
 `message` track content — uses the **same font-size ladder as field labels** with **normal**
 weight and **foreground** color. It is not a third size tier between label and hint.
 
-| `FieldSize` | px (label band) | Weight | Color      | Component             |
-| ----------- | --------------- | ------ | ---------- | --------------------- |
-| `xs` / `sm` | 13              | normal | foreground | `FieldSupportingText` |
-| `md`        | 15              | normal | foreground | same                  |
-| `lg`        | 16              | normal | foreground | same                  |
+| `FieldSize` | px (font size) | Weight | Color      | Component             |
+| ----------- | -------------- | ------ | ---------- | --------------------- |
+| `xs` / `sm` | 13             | normal | foreground | `FieldSupportingText` |
+| `md`        | 15             | normal | foreground | same                  |
+| `lg`        | 16             | normal | foreground | same                  |
 
 **Contrast:**
 

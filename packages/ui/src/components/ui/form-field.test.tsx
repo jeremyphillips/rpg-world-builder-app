@@ -1,10 +1,28 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { FormProvider, useForm } from 'react-hook-form'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
+import { FieldPresenceProvider } from '../../form/renderers/presence/field-presence-context.client'
+import type { FieldPresenceFrame } from '../../form/renderers/presence/field-presence.types'
 import { FormField } from './form-field'
 
 describe('FormField', () => {
+  it('hoists container chrome outside the anatomy field root', () => {
+    const { container } = render(
+      <FormField id="note" label="Note" chrome={{ variant: 'container' }}>
+        <input id="note" />
+      </FormField>,
+    )
+    const fieldRoot = container.querySelector('[data-field-anatomy]')
+    const chromeShell = fieldRoot?.parentElement
+    expect(fieldRoot).toBeTruthy()
+    expect(chromeShell?.className).toMatch(/bg-field-container|rounded/)
+    expect(fieldRoot?.parentElement).toBe(chromeShell)
+    expect(fieldRoot?.querySelector('[data-field-label-region]')).toBeTruthy()
+    expect(fieldRoot?.children[0]).toHaveAttribute('data-field-label-region')
+  })
+
   it('links the label to its control via htmlFor/id', () => {
     render(
       <FormField id="name" label="Name">
@@ -45,6 +63,17 @@ describe('FormField', () => {
     const hint = screen.getByText('Your display name.')
     const control = screen.getByTestId('control')
     expect(control.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('always paints an interactive participation band on settings layout', () => {
+    render(
+      <FormField id="score" label="Minimum ability score" labelPosition="settings">
+        <input id="score" data-testid="control" />
+      </FormField>,
+    )
+    expect(
+      screen.getByTestId('control').closest('[data-field-region-participation="interactive"]'),
+    ).toBeTruthy()
   })
 
   it('renders label and hint in the left column when labelPosition is settings', () => {
@@ -178,5 +207,90 @@ describe('FormField', () => {
       </FormField>,
     )
     await expectNoAxeViolations(container)
+  })
+})
+
+function presenceFrame(open: boolean, labeled: boolean): FieldPresenceFrame {
+  return {
+    commands: {
+      isPopulated: open,
+      requestAdd: () => undefined,
+      requestRemove: () => undefined,
+    },
+    chrome: {
+      intent: 'add',
+      addLabel: 'Add score',
+      removeLabel: 'Remove score',
+      addAccessibleName: 'Add score',
+      removeAccessibleName: 'Remove score',
+      expandWhenPopulated: true,
+      labeled,
+      addDisabled: false,
+    },
+  }
+}
+
+function PresenceFormField({
+  frame,
+  labelPosition,
+}: {
+  frame: FieldPresenceFrame
+  labelPosition: 'settings' | 'inline'
+}) {
+  const form = useForm()
+  return (
+    <FormProvider {...form}>
+      <FieldPresenceProvider value={frame}>
+        <FormField
+          id="score"
+          label="Minimum ability score"
+          hint="Applied to every primary ability."
+          error="Score is required."
+          labelPosition={labelPosition}
+        >
+          <input data-testid="control" />
+        </FormField>
+      </FieldPresenceProvider>
+    </FormProvider>
+  )
+}
+
+describe('FormField presence control wrap', () => {
+  it('does not give a collapsed settings add affordance the field control id', () => {
+    render(<PresenceFormField frame={presenceFrame(false, false)} labelPosition="settings" />)
+    const add = screen.getByRole('button', { name: 'Add score' })
+    expect(add).not.toHaveAttribute('id', 'score')
+    expect(add).not.toHaveAttribute('aria-describedby')
+    expect(screen.queryByTestId('control')).not.toBeInTheDocument()
+  })
+
+  it('does not wrap a null control when a labeled settings field is collapsed', () => {
+    render(<PresenceFormField frame={presenceFrame(false, true)} labelPosition="settings" />)
+    const add = screen.getByRole('button', { name: 'Add score' })
+    expect(add).not.toHaveAttribute('id', 'score')
+    expect(add).not.toHaveAttribute('aria-describedby')
+    expect(screen.queryByTestId('control')).not.toBeInTheDocument()
+  })
+
+  it('does not give a collapsed inline add affordance the field control id', () => {
+    render(<PresenceFormField frame={presenceFrame(false, false)} labelPosition="inline" />)
+    const add = screen.getByRole('button', { name: 'Add score' })
+    expect(add).not.toHaveAttribute('id', 'score')
+    expect(add).not.toHaveAttribute('aria-describedby')
+    expect(screen.queryByTestId('control')).not.toBeInTheDocument()
+  })
+
+  it('paints an interactive participation band on active inline layout', () => {
+    render(<PresenceFormField frame={presenceFrame(true, false)} labelPosition="inline" />)
+    expect(
+      screen.getByTestId('control').closest('[data-field-region-participation="interactive"]'),
+    ).toBeTruthy()
+  })
+
+  it('still wires an open settings control through Field.Control', () => {
+    render(<PresenceFormField frame={presenceFrame(true, false)} labelPosition="settings" />)
+    const control = screen.getByTestId('control')
+    expect(control).toHaveAttribute('id', 'score')
+    expect(control.getAttribute('aria-describedby')).toContain('score-error')
   })
 })

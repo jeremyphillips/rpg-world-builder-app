@@ -5,7 +5,12 @@ import type { ReactNode } from 'react'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
 import { FieldRadiogroupLabel } from './field-label-content'
 import type { FieldControlBand } from './field-control-band.variants'
-import { resolveFieldAnatomyWidth, type FieldChrome } from './field-chrome.variants'
+import {
+  hasActiveFieldChrome,
+  resolveFieldAnatomyWidth,
+  type FieldChrome,
+} from './field-chrome.variants'
+import { FieldChromeShell } from './field-chrome-shell'
 import { Field, type FieldSize, useFieldRootContext } from './field.client'
 import type { FieldWidth } from './field-control.variants'
 import { FieldLayout } from './field-layout'
@@ -81,7 +86,7 @@ export function FieldAnatomyRowShell({
   const labelId = `${id}-label`
   const showFieldLabel = label.trim().length > 0
 
-  return (
+  const columnRoot = (
     <Field.Root
       id={id}
       error={error}
@@ -97,7 +102,6 @@ export function FieldAnatomyRowShell({
     >
       <FieldLayout
         wrapControl={false}
-        chrome={chrome}
         size={size}
         controlBand={controlBand}
         label={
@@ -118,5 +122,13 @@ export function FieldAnatomyRowShell({
         }
       />
     </Field.Root>
+  )
+
+  return hasActiveFieldChrome(chrome) ? (
+    <FieldChromeShell chrome={chrome} size={size}>
+      {columnRoot}
+    </FieldChromeShell>
+  ) : (
+    columnRoot
   )
 }

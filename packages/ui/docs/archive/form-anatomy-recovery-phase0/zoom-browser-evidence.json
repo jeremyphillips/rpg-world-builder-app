@@ -1,0 +1,123 @@
+{
+  "method": "Chromium CDP Emulation.setPageScaleFactor on HeadingsComfortable iframe (not CSS zoom). Reflow via 320px viewport.",
+  "story": "http://localhost:6006/iframe.html?id=internal-forms-composition-gallery--headings-comfortable&viewMode=story",
+  "checkpointCommit": "0b4ef8239",
+  "results": [
+    {
+      "label": "100",
+      "pageScaleFactor": 1,
+      "metrics": {
+        "devicePixelRatio": 1,
+        "innerWidth": 1280,
+        "clientWidth": 1280,
+        "scrollWidth": 1296,
+        "visualViewport": {
+          "width": 1280,
+          "height": 900,
+          "scale": 1,
+          "offsetLeft": 0
+        },
+        "fixtureCount": 20,
+        "firstFixture": {
+          "width": 320,
+          "height": 446,
+          "left": 16
+        },
+        "docOverflowX": true,
+        "firstFixtureOverflowX": false,
+        "actionFixtureWidth": 320
+      },
+      "screenshot": "/Users/jeremyphillips/Development/rpg-world-builder-app/packages/ui/docs/archive/form-anatomy-recovery-phase0/zoom-browser-100.png"
+    },
+    {
+      "label": "200",
+      "pageScaleFactor": 2,
+      "metrics": {
+        "devicePixelRatio": 1,
+        "innerWidth": 1280,
+        "clientWidth": 1280,
+        "scrollWidth": 1296,
+        "visualViewport": {
+          "width": 640,
+          "height": 450,
+          "scale": 2,
+          "offsetLeft": 0
+        },
+        "fixtureCount": 20,
+        "firstFixture": {
+          "width": 320,
+          "height": 446,
+          "left": 16
+        },
+        "docOverflowX": true,
+        "firstFixtureOverflowX": false,
+        "actionFixtureWidth": 320
+      },
+      "screenshot": "/Users/jeremyphillips/Development/rpg-world-builder-app/packages/ui/docs/archive/form-anatomy-recovery-phase0/zoom-browser-200.png"
+    },
+    {
+      "label": "400",
+      "pageScaleFactor": 4,
+      "metrics": {
+        "devicePixelRatio": 1,
+        "innerWidth": 1280,
+        "clientWidth": 1280,
+        "scrollWidth": 1296,
+        "visualViewport": {
+          "width": 426.66668701171875,
+          "height": 300,
+          "scale": 3,
+          "offsetLeft": 0
+        },
+        "fixtureCount": 20,
+        "firstFixture": {
+          "width": 320,
+          "height": 446,
+          "left": 16
+        },
+        "docOverflowX": true,
+        "firstFixtureOverflowX": false,
+        "actionFixtureWidth": 320
+      },
+      "screenshot": "/Users/jeremyphillips/Development/rpg-world-builder-app/packages/ui/docs/archive/form-anatomy-recovery-phase0/zoom-browser-400.png"
+    }
+  ],
+  "reflow320": {
+    "clientWidth": 320,
+    "scrollWidth": 1296,
+    "overflowX": true,
+    "fixtureWidths": [
+      {
+        "id": "heading-structural-twin@320",
+        "width": 320,
+        "scrollWidth": 318,
+        "clientWidth": 318
+      },
+      {
+        "id": "heading-structural-action@320",
+        "width": 320,
+        "scrollWidth": 318,
+        "clientWidth": 318
+      },
+      {
+        "id": "heading-field-twin@320",
+        "width": 320,
+        "scrollWidth": 449,
+        "clientWidth": 318
+      },
+      {
+        "id": "heading-field-action@320",
+        "width": 320,
+        "scrollWidth": 465,
+        "clientWidth": 318
+      },
+      {
+        "id": "heading-collapsible@320",
+        "width": 320,
+        "scrollWidth": 318,
+        "clientWidth": 318
+      }
+    ]
+  },
+  "note": "Page scale factor approximates pinch/browser zoom more closely than CSS zoom stories; VoiceOver still operator-only."
+}

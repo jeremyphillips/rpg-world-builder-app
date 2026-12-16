@@ -9,9 +9,11 @@ import type {
 import { fieldStackRhythmVariants } from '../../components/ui/field.variants'
 import type { SurfaceConfig } from '../../components/ui/visual-vocabulary.types'
 import type { FieldSize } from '../../components/ui/field.client'
+import type { FieldRhythm } from '../../components/ui/field.variants'
 import type { FieldChrome } from '../../components/ui/field-chrome.variants'
 import { cn } from '../../lib/utils'
 import { DEFAULT_FORM_DENSITY, resolveFormDensity, type FormDensity } from '../form-density'
+import { formRhythmStackLayoutClassName } from './form-rhythm-stack-classname.lib'
 import { resolveFieldControlSize } from '../resolve-field-control-size.lib'
 
 export interface FormSectionContextValue {
@@ -21,11 +23,6 @@ export interface FormSectionContextValue {
   namedGroupDepth: number
   /** Presentation density — labels, hints, section headers, rhythm stacks that read context. */
   density: FormDensity
-  /**
-   * When an array omits `density`, legends and section chrome follow this while item
-   * fields use `density` (typically compact). Internal — set at array boundaries only.
-   */
-  arraySectionPresentationDensity?: FormDensity
   /**
    * Inherited control default when presentation density must not imply control scale
    * (e.g. compact array item fields under a comfortable parent).
@@ -60,16 +57,8 @@ export function useFormSectionContext(): FormSectionContextValue {
   return React.useContext(FormSectionContext)
 }
 
-/** Parent density leg for array section chrome when item fields use a denser context. */
-export function resolveArraySectionDensityParent(
-  context: Pick<FormSectionContextValue, 'density' | 'arraySectionPresentationDensity'>,
-): Pick<FormSectionContextValue, 'density'> {
-  return { density: context.arraySectionPresentationDensity ?? context.density }
-}
-
 export interface FormSectionContextOverrides {
   density?: FormDensity
-  arraySectionPresentationDensity?: FormDensity
   defaultControlSize?: FieldSize
   namedGroupDepth?: number
   arrayItemSurface?: SurfaceConfig
@@ -93,7 +82,6 @@ function inheritSectionContextFields(
 ): Omit<FormSectionContextValue, 'depth'> {
   const inherited = {
     density: parent.density,
-    arraySectionPresentationDensity: parent.arraySectionPresentationDensity,
     defaultControlSize: parent.defaultControlSize,
     namedGroupDepth: parent.namedGroupDepth,
     arrayItemSurface: parent.arrayItemSurface,
@@ -135,14 +123,27 @@ export interface FormRhythmStackProps {
   children: React.ReactNode
 }
 
+/** Vertical stack rhythm from the nearest section provider. */
+export function useFormSectionRhythm(): FieldRhythm {
+  const { density } = useFormSectionContext()
+  return resolveFormDensity(density).rhythm
+}
+
 /** Flex column stack whose gap follows form section density. */
 export function FormRhythmStack({ className, children }: FormRhythmStackProps) {
   const parent = useFormSectionContext()
-  const { rhythm } = resolveFormDensity(parent.density)
+  const rhythm = useFormSectionRhythm()
   const value = React.useMemo(() => ({ ...parent, inRhythmStack: true }), [parent])
   return (
     <FormSectionContext.Provider value={value}>
-      <div className={cn(fieldStackRhythmVariants({ rhythm }), className)}>{children}</div>
+      <div
+        className={cn(
+          fieldStackRhythmVariants({ rhythm }),
+          formRhythmStackLayoutClassName(className),
+        )}
+      >
+        {children}
+      </div>
     </FormSectionContext.Provider>
   )
 }
@@ -180,6 +181,22 @@ export function useFieldControlSize(controlSizeOverride?: FieldSize): FieldSize 
     defaultControlSize,
     override: controlSizeOverride,
   })
+}
+
+/** One-time schema field sizing for renderers that write `Field.Root` outside the registry binder. */
+export function useSchemaFieldSizing(controlSizeOverride?: FieldSize): {
+  presentationSize: FieldSize
+  controlSize: FieldSize
+} {
+  const { density, defaultControlSize } = useFormSectionContext()
+  return {
+    presentationSize: useFieldPresentationSize(),
+    controlSize: resolveFieldControlSize({
+      density,
+      defaultControlSize,
+      override: controlSizeOverride,
+    }),
+  }
 }
 
 /** Resolves presentation scale (labels, hints, message regions) from section density. */

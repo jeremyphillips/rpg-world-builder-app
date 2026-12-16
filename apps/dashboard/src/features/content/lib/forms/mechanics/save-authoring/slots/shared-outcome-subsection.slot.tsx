@@ -1,4 +1,4 @@
-import { FieldGroup, Text, TextareaField } from '@rpg/ui'
+import { FieldGroup, TextareaField } from '@rpg/ui'
 import { useFieldControlSize, useSlotIssues } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
@@ -37,14 +37,11 @@ export function SharedOutcomeSubsection({
       id={fieldId}
       legend={SHARED_OUTCOME_SECTION_HEADING}
       headingScale="subsection"
+      hint={SHARED_OUTCOME_HINT}
       legendAction={
         <SharedOutcomeRemoveControl outcomesPath={outcomesPath} controlIdPrefix={controlIdPrefix} />
       }
-      size={controlSize}
     >
-      <Text as="p" variant="caption">
-        {SHARED_OUTCOME_HINT}
-      </Text>
       <TextareaField
         id={`${fieldId}-note`}
         label={SHARED_OUTCOME_RULES_TEXT_LABEL}

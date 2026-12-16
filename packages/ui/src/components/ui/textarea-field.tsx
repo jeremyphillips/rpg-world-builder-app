@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 import { FormField } from './form-field'
-import { Textarea } from './textarea.client'
+import { TextareaControlAdapter } from '../../form/renderers/control-adapters/textarea-control-adapter.client'
 import type { FieldSize } from './field.client'
 import type { FieldWidth } from './field-control.variants'
 import type { FieldHintPosition } from './field.variants'
@@ -12,7 +12,7 @@ import type { FieldLabelPresentationProps } from './field-label-props'
 
 export interface TextareaFieldProps
   extends
-    React.ComponentProps<typeof Textarea>,
+    Omit<React.ComponentProps<typeof TextareaControlAdapter>, 'id'>,
     FieldValidationProps,
     FieldChromeProps,
     FieldLabelPresentationProps {
@@ -66,7 +66,15 @@ export const TextareaField = React.forwardRef<HTMLTextAreaElement, TextareaField
         chrome={chrome}
         controlBand="content-sized"
       >
-        <Textarea ref={ref} size={controlSize ?? size} {...textareaProps} />
+        <TextareaControlAdapter
+          ref={ref}
+          id={id}
+          presentationSize={size}
+          controlSize={controlSize}
+          invalid={invalid}
+          describedBy={describedBy}
+          {...textareaProps}
+        />
       </FormField>
     )
   },

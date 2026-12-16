@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 
 import { FieldLabelContent } from './field-label-content'
-import { fieldSetInFlowLegendClasses } from './field.variants'
 import { FieldsetChromeAnatomy, FieldsetChromeFrame } from './fieldset-chrome-anatomy'
 import { TextField } from './text-field'
 
@@ -28,14 +27,14 @@ describe('FieldsetChromeFrame', () => {
     )
 
     const fieldset = container.querySelector('fieldset')
-    const legend = screen.getByText('Ability scores').closest('legend')
+    const legend = fieldset?.querySelector(':scope > legend.sr-only')
 
-    expect(fieldset).toContainElement(legend)
+    expect(fieldset).toContainElement(legend as HTMLElement)
     expect(fieldset?.parentElement).not.toBe(legend?.parentElement)
   })
 
-  it('keeps below-label hint as a fieldset sibling outside the legend name', () => {
-    render(
+  it('keeps below-label hint in the visible heading box outside the naming legend', () => {
+    const { container } = render(
       <FieldsetChromeFrame
         errorId="scores-error"
         fieldsetProps={{ id: 'scores-fieldset', 'aria-describedby': 'scores-hint' }}
@@ -55,13 +54,14 @@ describe('FieldsetChromeFrame', () => {
     )
 
     const hint = screen.getByText('Drag to reorder.')
-    const legend = screen.getByText('Ability scores').closest('legend')
+    const legend = container.querySelector('fieldset > legend.sr-only')
     const fieldset = legend?.closest('fieldset')
     expect(legend).not.toContainElement(hint)
     expect(hint).toHaveAttribute('id', 'scores-hint')
     expect(fieldset).toHaveAttribute('aria-describedby', 'scores-hint')
-    expect(legend).toHaveClass('contents')
+    expect(legend).toHaveClass('sr-only')
     expect(screen.getByRole('group', { name: 'Ability scores' })).toBeInTheDocument()
+    expect(hint.closest('.ui-field-group__heading')).toBeTruthy()
   })
 
   it('keeps below-label hint visible when an error is present', () => {
@@ -111,11 +111,11 @@ describe('FieldsetChromeFrame', () => {
 
     const fieldset = container.querySelector('fieldset')
     const error = screen.getByRole('alert')
-    const shell = fieldset?.parentElement?.parentElement
+    const shell = fieldset?.parentElement
 
     expect(shell).toContainElement(fieldset)
-    expect(shell).toContainElement(error)
-    expect(fieldset?.parentElement).toHaveClass('flex', 'flex-col')
+    expect(fieldset).toContainElement(error)
+    expect(error.closest('[data-field-message-region]')).toHaveClass('ui-field__message')
     expect(fieldset).toHaveClass('ui-field-anatomy--md')
   })
 
@@ -124,6 +124,7 @@ describe('FieldsetChromeFrame', () => {
       <FieldsetChromeFrame errorId="movement-error" fieldsetProps={{ id: 'movement-fieldset' }}>
         <FieldsetChromeAnatomy
           hintId="movement-hint"
+          legendNaming="srOnly"
           legend={
             <legend id="movement-legend" className="sr-only">
               <FieldLabelContent label="Movement" />
@@ -173,12 +174,12 @@ describe('FieldsetChromeFrame', () => {
     const hint = screen.getByText('Pick one.')
     const messageRegion = hint.closest('[data-field-message-region]')
     expect(messageRegion).toBeTruthy()
-    expect(messageRegion).toHaveClass('has-[*]:pt-1.5')
-    expect(screen.getByTestId('chip-wrap').closest('fieldset')?.contains(hint)).toBe(false)
+    expect(messageRegion).toHaveClass('ui-field__message')
+    expect(screen.getByTestId('chip-wrap').closest('fieldset')?.contains(hint)).toBe(true)
   })
 
-  it('uses contents on the legend so fieldset gap applies to the label cluster', () => {
-    render(
+  it('places the visible heading box before body content so fieldset gap applies to the cluster', () => {
+    const { container } = render(
       <FieldsetChromeFrame errorId="scores-error" fieldsetProps={{ id: 'scores-fieldset' }}>
         <FieldsetChromeAnatomy
           hintId="scores-hint"
@@ -193,10 +194,12 @@ describe('FieldsetChromeFrame', () => {
       </FieldsetChromeFrame>,
     )
 
-    const legend = screen.getByText('Hit die').closest('legend')
+    const fieldset = container.querySelector('fieldset')
     const chipWrap = screen.getByTestId('chip-wrap')
+    const headingBox = fieldset?.querySelector(':scope > .ui-field-group__heading')
 
-    expect(legend).toHaveClass(...fieldSetInFlowLegendClasses.split(/\s+/))
-    expect(legend?.nextElementSibling).toBe(chipWrap)
+    expect(headingBox).toBeTruthy()
+    expect(headingBox?.nextElementSibling).toBe(chipWrap)
+    expect(fieldset?.querySelector(':scope > legend.sr-only')).toBeTruthy()
   })
 })

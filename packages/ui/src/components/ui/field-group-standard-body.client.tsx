@@ -18,8 +18,7 @@ import {
   fieldGroupLegendDisclosureContentVariants,
   fieldSetResetClasses,
   fieldStackRhythmVariants,
-  resolveFieldGroupBodyGap,
-  resolveFieldScaleLegendBodyMargin,
+  resolveFieldGroupBodyRelationshipClassName,
   type FieldGroupLegendSize,
   type FieldRhythm,
   type FormHeadingScale,
@@ -116,17 +115,10 @@ export function StandardFieldGroupBody({
   const hintId = hint ? (id ? `${id}-hint` : generatedHintId) : undefined
   const bodyVisible = hasBody && (!collapsible || open)
   const useLeafAnatomyStack = headingScale === 'field' && Boolean(legend) && !legendSrOnly
-  const bodyGapClass =
+  const bodyRelationshipClass =
     legend && bodyVisible && !legendSrOnly && headingScale !== 'field'
-      ? resolveFieldGroupBodyGap({ size: legendSize, rhythm })
+      ? resolveFieldGroupBodyRelationshipClassName(rhythm)
       : undefined
-  const fieldScaleBodyMargin =
-    headingScale === 'field' && Boolean(legend) && !legendSrOnly && bodyVisible
-      ? resolveFieldScaleLegendBodyMargin(fieldSize)
-      : undefined
-  const bodyMarginClass = fieldScaleBodyMargin && !hint ? fieldScaleBodyMargin : undefined
-  const hintMarginClass = fieldScaleBodyMargin && hint ? fieldScaleBodyMargin : undefined
-  const bodyRelationshipClass = cn(bodyGapClass, bodyMarginClass)
 
   const fieldsetClassName = cn(
     fieldSetResetClasses,
@@ -166,7 +158,6 @@ export function StandardFieldGroupBody({
           headingScale={headingScale}
           rhythm={rhythm}
           legendChromeClassName={chromeClasses.legend}
-          hintMarginClass={hintMarginClass}
           collapsible={collapsible}
           open={open}
           onToggle={() => onOpenChange(!open)}

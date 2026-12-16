@@ -33,6 +33,8 @@ export {
   useFormSectionContext,
   useFieldControlSize,
   useFieldPresentationSize,
+  useSchemaFieldSizing,
+  useFormSectionRhythm,
   type FormSectionContextOverrides,
   type FormSectionContextValue,
   type FormRhythmStackProps,
@@ -46,6 +48,10 @@ export {
   type FormDensity,
 } from './form-density'
 export { resolveFieldControlSize } from './resolve-field-control-size.lib'
+export {
+  useFieldControlProps,
+  type FieldControlA11yProps,
+} from './hooks/use-field-control-props.client'
 export {
   ArrayItemPresentationContext,
   resolveErrorPlacement,
@@ -277,6 +283,17 @@ export {
   type ArrayAddActionLayout,
   type ArrayItemVariant,
   type SlotConfig,
+  type SlotComposition,
+  type SlotRenderContext,
+  type SlotInlineRenderConfig,
+  type ControlSlotConfig,
+  type ControlSlotHeading,
+  type ControlSlotHeadingHint,
+  type ControlSlotStaticHint,
+  type GroupSlotConfig,
+  type GroupSlotHeading,
+  type ContentSlotConfig,
+  type EffectSlotConfig,
   type DisplayConfig,
   type FormDisplayBlock,
   type FormDisplayFeatureTableRowBlock,

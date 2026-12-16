@@ -12,7 +12,7 @@ import type { FieldRhythm } from './field.variants'
  * Column tracks come from {@link resolveFieldRowColumnTracks} (width-parity SSOT).
  */
 export const fieldRowAnatomyVariants = cva(
-  'field-row-anatomy-grid grid min-w-0 [grid-template-rows:auto_auto_auto] [grid-template-columns:var(--row-cols)]',
+  'field-row-anatomy-grid grid w-full max-w-full min-w-0 [grid-template-rows:auto_auto_auto] [grid-template-columns:var(--row-cols)]',
   {
     variants: {
       gap: {

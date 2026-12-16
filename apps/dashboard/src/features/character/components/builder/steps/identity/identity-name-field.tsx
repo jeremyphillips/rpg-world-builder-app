@@ -1,11 +1,11 @@
-/* eslint-disable react-hooks/refs -- React Hook Form forwards the controller ref to TextField. */
+/* eslint-disable react-hooks/refs -- React Hook Form forwards the controller ref to the control input. */
 import { useController, useFormContext } from 'react-hook-form'
 
 import type { CharacterBuildContext, CharacterBuilderDraft } from '@rpg/contracts'
-import { TextField } from '@rpg/ui'
+import { TextFieldTrailingActionControl } from '@rpg/ui'
+import { useFieldControlProps } from '@rpg/ui/form'
 
 import { useSpeciesNameTrailingAction } from '../../../../hooks/use-species-name-trailing-action'
-import { BUILDER_STEP_FORM_IDS } from '../../../../lib/steps/builder-step-form-ids'
 import type { IdentityFormValues } from '../../../../lib/steps/identity-form-fields'
 
 export type IdentityNameFieldProps = {
@@ -15,31 +15,37 @@ export type IdentityNameFieldProps = {
 
 export function IdentityNameField({ buildContext, draft }: IdentityNameFieldProps) {
   const form = useFormContext<IdentityFormValues>()
+  const controlProps = useFieldControlProps()
   const speciesId = draft.species.speciesId ?? ''
-  const { trailingAction, nameHint } = useSpeciesNameTrailingAction({
+  const { trailingAction } = useSpeciesNameTrailingAction({
     speciesId,
     buildContext,
     form,
   })
-  const { field, fieldState } = useController({ name: 'name', control: form.control })
-  const id = `${BUILDER_STEP_FORM_IDS.identity}-name`
+  const { field } = useController({ name: 'name', control: form.control })
+  const actionErrorId = trailingAction.error ? `${controlProps.id}-action-error` : undefined
+  const actionDisabled =
+    trailingAction.disabled || trailingAction.pending || Boolean(controlProps.disabled)
 
   return (
-    <TextField
-      id={id}
-      label="Character name"
-      labelVisibility="visible"
-      required
-      width="full"
-      placeholder="Enter a name"
-      trailingAction={trailingAction}
-      hint={nameHint}
-      value={field.value ?? ''}
-      onChange={field.onChange}
-      onBlur={field.onBlur}
+    <TextFieldTrailingActionControl
       ref={field.ref}
-      error={fieldState.error?.message}
-      invalid={Boolean(fieldState.error)}
+      id={controlProps.id}
+      size={controlProps.controlSize}
+      inputInvalid={Boolean(controlProps['aria-invalid'])}
+      disabled={controlProps.disabled}
+      fieldDescribedBy={controlProps['aria-describedby']}
+      required={Boolean(controlProps.required)}
+      trailingAction={trailingAction}
+      actionDisabled={actionDisabled}
+      actionErrorId={actionErrorId}
+      inputProps={{
+        placeholder: 'Enter a name',
+        value: field.value ?? '',
+        onChange: field.onChange,
+        onBlur: field.onBlur,
+        'aria-required': controlProps['aria-required'],
+      }}
     />
   )
 }

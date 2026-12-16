@@ -11,7 +11,7 @@ import { choiceOptionLabelClassName } from './choice-option-typography.lib'
 import { type FieldHintPosition } from './field.variants'
 import type { FieldWidth } from './field-control.variants'
 import { resolveFieldPresentation } from './field-row-presentation.lib'
-import { FieldControlRegion, FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
+import { FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
 import { CheckboxFieldOptionLabel } from './checkbox-field-option-label'
 import {
   buildCheckboxFieldLabelNode,
@@ -19,13 +19,11 @@ import {
 } from './checkbox-field-inline.client'
 
 import { FieldChromeShell } from './field-chrome-shell'
-import type { FieldChromeProps } from './field-chrome.variants'
+import { hasActiveFieldChrome, type FieldChromeProps } from './field-chrome.variants'
 import { resolveFieldAnatomyWidth } from './field-chrome.variants'
 import type { FieldValidationProps } from './field-validation-props'
 import type { FieldLabelPresentationProps } from './field-label-props'
 import type { ChoiceTone } from './choice-control.styles'
-import { cn } from '../../lib/utils'
-
 export interface CheckboxFieldProps
   extends
     Omit<ComponentProps<typeof CheckboxOption>, 'id' | 'label' | 'size' | 'hint'>,
@@ -94,7 +92,35 @@ export function CheckboxField({
     optionLabelClassName,
   })
 
-  return (
+  const regions = (
+    <>
+      {inAnatomyRow ? <FieldLabelRegion size={size} /> : null}
+      <CheckboxFieldInlineToggle
+        id={id}
+        optionLabel={optionLabel}
+        labelNode={labelNode}
+        outlined={outlined}
+        shell={shell}
+        tone={tone}
+        optionSize={optionSize}
+        invalid={invalid}
+        error={error}
+        required={required}
+        showHintInLabelColumn={showHintInLabelColumn}
+        controlBand={inAnatomyRow ? 'single-line' : 'content-sized'}
+        controlBandClassName={presentation.controlBandClassName}
+        {...checkboxProps}
+      />
+      {inAnatomyRow || showHintInMessageRegion || error || invalid ? (
+        <FieldMessageRegion size={size}>
+          {showHintInMessageRegion ? <Field.Hint /> : null}
+          <Field.Error />
+        </FieldMessageRegion>
+      ) : null}
+    </>
+  )
+
+  const columnRoot = (
     <Field.Root
       id={id}
       error={error}
@@ -109,30 +135,15 @@ export function CheckboxField({
       labelVisibility={labelVisibility}
       anatomy
     >
-      <FieldChromeShell chrome={chrome} size={size} className={cn('flex flex-col')}>
-        <FieldLabelRegion size={size} />
-        <FieldControlRegion>
-          <CheckboxFieldInlineToggle
-            id={id}
-            optionLabel={optionLabel}
-            labelNode={labelNode}
-            outlined={outlined}
-            shell={shell}
-            tone={tone}
-            optionSize={optionSize}
-            invalid={invalid}
-            error={error}
-            required={required}
-            showHintInLabelColumn={showHintInLabelColumn}
-            controlBandClassName={presentation.controlBandClassName}
-            {...checkboxProps}
-          />
-        </FieldControlRegion>
-        <FieldMessageRegion size={size}>
-          {showHintInMessageRegion ? <Field.Hint /> : null}
-          <Field.Error />
-        </FieldMessageRegion>
-      </FieldChromeShell>
+      {regions}
     </Field.Root>
+  )
+
+  return hasActiveFieldChrome(chrome) ? (
+    <FieldChromeShell chrome={chrome} size={size}>
+      {columnRoot}
+    </FieldChromeShell>
+  ) : (
+    columnRoot
   )
 }

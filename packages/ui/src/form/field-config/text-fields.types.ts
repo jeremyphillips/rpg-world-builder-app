@@ -59,6 +59,7 @@ export interface NumberFieldConfig extends BaseFieldConfig {
    * `stepper` renders the shared `NumberStepper` for small bounded integers.
    */
   control?: 'input' | 'stepper'
+  optionalDisclosure?: OptionalDisclosureConfig
 }
 
 export interface TextareaFieldConfig extends BaseFieldConfig {

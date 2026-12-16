@@ -12,7 +12,10 @@ import {
   type SpeciesPersonNameGenerationSupport,
 } from '@rpg/name-generator-integrations'
 
-import { SPECIES_NAME_GENERATION_FAILED } from './species-name-generation-labels'
+import {
+  SPECIES_NAME_GENERATION_FAILED,
+  SPECIES_REQUIRED_FOR_NAME_GENERATION_HINT,
+} from './species-name-generation-labels'
 
 export type { SpeciesPersonNameGenerationResult, SpeciesPersonNameGenerationSupport }
 export { toSpeciesCultureInput }
@@ -59,4 +62,19 @@ export async function generateCharacterSpeciesName(args: {
   return generateSpeciesPersonNameFromIntegrations(toSpeciesCultureInput(playableSpecies), {
     gender: args.gender,
   })
+}
+
+/** Control-slot heading hint when species name generation is unavailable. */
+export function resolveCharacterNameFieldHeadingHint(args: {
+  speciesId: string
+  context: CharacterBuildContext
+}): string | undefined {
+  const generationSupport = resolveCharacterSpeciesNameGenerationSupport(args)
+  if (!args.speciesId) {
+    return SPECIES_REQUIRED_FOR_NAME_GENERATION_HINT
+  }
+  if (generationSupport.disabledReason && !generationSupport.enabled) {
+    return generationSupport.disabledReason
+  }
+  return undefined
 }

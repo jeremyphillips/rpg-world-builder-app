@@ -195,6 +195,7 @@ describe('registry claim eligibility', () => {
   const rowFields: FormItem[] = [
     {
       kind: 'slot',
+      composition: 'control',
       name: 'actions',
       heading: { label: 'Actions' },
       render: () => null,
@@ -209,6 +210,7 @@ describe('registry claim eligibility', () => {
           { type: 'text', name: 'name', label: 'Name', required: true },
           {
             kind: 'slot',
+            composition: 'control',
             name: '_note',
             heading: { label: 'Note' },
             issuePaths: ['resolution.outcomes'],

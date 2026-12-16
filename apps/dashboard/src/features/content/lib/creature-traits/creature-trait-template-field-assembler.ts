@@ -184,7 +184,9 @@ function supplementalDetailsField(): FormItem {
 
 function boundPaths(field: TemplateConfigField): string[] {
   if (field.type !== 'joinedPair') return [field.name]
-  return field.end.kind === 'select' ? [field.start.name, field.end.name] : [field.start.name]
+  return field.end.kind === 'select' && field.end.name
+    ? [field.start.name, field.end.name]
+    : [field.start.name]
 }
 
 function flattenTemplateConfigFields(items: readonly FormItem[]): TemplateConfigField[] {

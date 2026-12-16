@@ -141,7 +141,13 @@ describe('MasterDetailDetailBody', () => {
       <Shell>
         <MasterDetailDetailBody
           leadingItemFields={[
-            { kind: 'slot', name: 'controls', boundNames: ['intro'], render: () => null },
+            {
+              kind: 'slot',
+              composition: 'effect',
+              name: 'controls',
+              boundNames: ['intro'],
+              render: () => null,
+            },
           ]}
           primaryItemFields={[{ type: 'text', name: 'intro', label: 'Introduction' }]}
           idPrefix="feature"
@@ -160,7 +166,9 @@ describe('MasterDetailDetailBody', () => {
     render(
       <Shell>
         <MasterDetailDetailBody
-          primaryItemFields={[{ kind: 'slot', name: 'persist', render: () => null }]}
+          primaryItemFields={[
+            { kind: 'slot', composition: 'effect', name: 'persist', render: () => null },
+          ]}
           idPrefix="feature"
           selectedFieldId="row-1"
           namePrefix="features.0"
@@ -181,9 +189,21 @@ describe('MasterDetailDetailBody', () => {
             competingRegion ? [{ type: 'text', name: 'saved.note', label: 'Duplicate note' }] : []
           }
           primaryItemFields={[
-            { kind: 'slot', name: 'persist', sharedBindingNames: ['saved'], render: () => null },
+            {
+              kind: 'slot',
+              composition: 'effect',
+              name: 'persist',
+              sharedBindingNames: ['saved'],
+              render: () => null,
+            },
             { type: 'text', name: 'saved.note', label: 'Saved note' },
-            { kind: 'slot', name: 'cue', boundNames: [], render: () => null },
+            {
+              kind: 'slot',
+              composition: 'effect',
+              name: 'cue',
+              boundNames: [],
+              render: () => null,
+            },
           ]}
           idPrefix="feature"
           selectedFieldId="row-1"

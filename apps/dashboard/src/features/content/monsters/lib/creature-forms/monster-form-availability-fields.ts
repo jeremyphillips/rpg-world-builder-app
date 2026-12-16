@@ -9,6 +9,7 @@ export const MONSTER_FORM_AVAILABILITY_FIELD = 'formAvailability'
 export function monsterFormAvailabilityField(): FormItem {
   return {
     kind: 'slot',
+    composition: 'content',
     name: MONSTER_FORM_AVAILABILITY_FIELD,
     boundNames: ['onlyInFormIds'],
     issuePaths: ['onlyInFormIds'],

@@ -413,7 +413,7 @@ describe('LocationCreateModal', () => {
     await continueSettlementSetup(user)
 
     expect(screen.getByRole('heading', { name: 'Create city' })).toBeInTheDocument()
-    expect(screen.getByText('Structure')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Structure' })).toBeInTheDocument()
     expect(screen.getByText('No starting districts yet.')).toBeInTheDocument()
   })
 
@@ -1155,7 +1155,7 @@ describe('LocationCreateModal', () => {
 
     await continueSettlementSetup(user)
     await user.click(screen.getByRole('button', { name: 'Add district' }))
-    await user.type(screen.getByRole('textbox', { name: 'District name 1' }), 'Dock Ward')
+    await user.type(screen.getByRole('textbox', { name: 'District name' }), 'Dock Ward')
     await submitCreateForm(user)
 
     await waitFor(() => {
@@ -1184,7 +1184,7 @@ describe('LocationCreateModal', () => {
 
     await continueSettlementSetup(user)
     await user.click(screen.getByRole('button', { name: 'Add district' }))
-    await user.type(screen.getByRole('textbox', { name: 'District name 1' }), 'Dock Ward')
+    await user.type(screen.getByRole('textbox', { name: 'District name' }), 'Dock Ward')
 
     rerender(
       <QueryClientProvider client={queryClient}>

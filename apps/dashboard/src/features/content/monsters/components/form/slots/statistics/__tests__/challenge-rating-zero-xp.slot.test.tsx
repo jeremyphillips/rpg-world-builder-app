@@ -7,11 +7,12 @@ import { Form, type FormValueSync } from '@rpg/ui/form'
 import type { UseFormReturn } from 'react-hook-form'
 
 import {
+  MONSTER_AWARDS_ZERO_XP_HINT,
   MONSTER_AWARDS_ZERO_XP_LABEL,
   MONSTER_CHALLENGE_HEADING,
 } from '../../../../../lib/statistics/monster-statistics-form-labels'
 import { monsterFormDef } from '../../../../../lib/form/monster-form-def'
-import { monsterChallengeRatingMetadataDisplay } from '../../../../../lib/statistics/monster-challenge-rating-display.lib'
+import { monsterChallengeRatingDerivedMeta } from '../../../../../lib/statistics/monster-challenge-rating-display.lib'
 import { MonsterChallengeRatingZeroXpField } from '../challenge-rating-zero-xp.slot'
 
 beforeAll(() => {
@@ -53,11 +54,22 @@ function renderRating(defaultValues: RatingValues) {
           name: 'challengeRating',
           label: MONSTER_CHALLENGE_HEADING,
           options: ratingOptions,
+          derivedMeta: monsterChallengeRatingDerivedMeta(),
         },
-        monsterChallengeRatingMetadataDisplay(),
         {
           kind: 'slot',
+          composition: 'control',
           name: '_challengeRatingZeroXp',
+          boundNames: ['experiencePointsOverride'],
+          labelPosition: 'inline',
+          visibility: {
+            dependsOn: ['challengeRating'],
+            visibleWhen: (values) => values.challengeRating === '0',
+          },
+          heading: {
+            label: MONSTER_AWARDS_ZERO_XP_LABEL,
+            hint: { text: MONSTER_AWARDS_ZERO_XP_HINT, position: 'below-label' },
+          },
           render: () => <MonsterChallengeRatingZeroXpField />,
         },
       ]}
@@ -78,7 +90,7 @@ function renderRating(defaultValues: RatingValues) {
 }
 
 function zeroXpCheckbox() {
-  return screen.queryByRole('checkbox', { name: MONSTER_AWARDS_ZERO_XP_LABEL })
+  return screen.queryByRole('checkbox')
 }
 
 async function chooseRating(user: ReturnType<typeof userEvent.setup>, rating: '0' | '1') {
@@ -92,8 +104,12 @@ async function chooseRating(user: ReturnType<typeof userEvent.setup>, rating: '0
 describe('CR 0 zero-XP checkbox', () => {
   it('loads checked when the saved override is 0', async () => {
     const formRef = renderRating({ challengeRating: '0', experiencePointsOverride: 0 })
+    const container = document.body
+    const control = zeroXpCheckbox()
 
-    expect(zeroXpCheckbox()).toBeChecked()
+    expect(control).toBeChecked()
+    expect(control).toHaveAccessibleName(MONSTER_AWARDS_ZERO_XP_LABEL)
+    expect(container.querySelector('[data-field-control-region]')).toBeTruthy()
     expect(screen.getByText(/XP 0/)).toBeTruthy()
     await waitFor(() => {
       expect(formRef.current?.getValues().experiencePointsOverride).toBe(0)
@@ -110,8 +126,12 @@ describe('CR 0 zero-XP checkbox', () => {
 
   it('hides the checkbox when the loaded rating is not 0', () => {
     renderRating({ challengeRating: '1' })
+    const combobox = screen.getByRole('combobox', { name: MONSTER_CHALLENGE_HEADING })
 
     expect(zeroXpCheckbox()).toBeNull()
+    expect(screen.queryByText(MONSTER_AWARDS_ZERO_XP_LABEL)).toBeNull()
+    expect(screen.queryByText(MONSTER_AWARDS_ZERO_XP_HINT)).toBeNull()
+    expect(combobox.getAttribute('aria-describedby') ?? '').not.toContain('ZeroXp')
     expect(screen.getByText(/XP 200/)).toBeTruthy()
   })
 
@@ -123,6 +143,7 @@ describe('CR 0 zero-XP checkbox', () => {
 
     await waitFor(() => {
       expect(zeroXpCheckbox()).toBeNull()
+      expect(screen.queryByText(MONSTER_AWARDS_ZERO_XP_LABEL)).toBeNull()
       expect(formRef.current?.getValues().experiencePointsOverride).toBeUndefined()
     })
     expect(screen.getByText(/XP 200/)).toBeTruthy()
@@ -148,7 +169,7 @@ describe('CR 0 zero-XP checkbox', () => {
     const user = userEvent.setup()
     const formRef = renderRating({ challengeRating: '0' })
 
-    await user.click(screen.getByRole('checkbox', { name: MONSTER_AWARDS_ZERO_XP_LABEL }))
+    await user.click(screen.getByRole('checkbox'))
     expect(zeroXpCheckbox()).toBeChecked()
     expect(formRef.current?.getValues().experiencePointsOverride).toBe(0)
     expect(screen.getByText(/XP 0/)).toBeTruthy()

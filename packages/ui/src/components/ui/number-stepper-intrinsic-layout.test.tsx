@@ -7,16 +7,17 @@ import { FormSectionProvider } from '../../form/context/form-section.context'
 import { Form } from '../../form/shells/form.client'
 import type { FormItem } from '../../form/field-config'
 import { FieldRowAnatomyProvider } from './field-row-anatomy.context'
+import { Field } from './field.client'
+import { FieldLayout } from './field-layout'
 import { FormField } from './form-field'
 import { NumberStepper } from './number-stepper.client'
+import { fieldAnatomyStackVariants } from './field.variants'
 import {
   numberStepperPrefixedValueSlotWidthPx,
   numberStepperRootWidthClass,
   numberStepperValueSlotWidthPx,
   type NumberStepperSize,
 } from './number-stepper.variants'
-import { OptionalFieldDisclosure } from './optional-field-disclosure.client'
-
 const SIDE_BUTTON_PX: Record<NumberStepperSize, number> = {
   xs: 48,
   sm: 64,
@@ -116,21 +117,10 @@ describe('NumberStepper intrinsic width in layout', () => {
     },
   )
 
-  it('stays intrinsic inside an open OptionalFieldDisclosure stack', () => {
+  it('stays intrinsic inside an open optional disclosure anatomy stack', () => {
     render(
       <div className="w-full max-w-[400px]" data-testid="parent">
-        <OptionalFieldDisclosure
-          controlId="times"
-          fieldLabel="Times"
-          addLabel="Add repetition"
-          addAccessibleName="Add repetition"
-          removeLabel="Remove repetition"
-          removeAccessibleName="Remove repetition"
-          open
-          onOpenChange={vi.fn()}
-          onRemove={vi.fn()}
-          size="md"
-        >
+        <div className={fieldAnatomyStackVariants({ size: 'md' })}>
           <NumberStepper
             id="times"
             stepperLabel="Times"
@@ -139,38 +129,32 @@ describe('NumberStepper intrinsic width in layout', () => {
             digits={2}
             onChange={vi.fn()}
           />
-        </OptionalFieldDisclosure>
+        </div>
       </div>,
     )
 
     expectIntrinsicRoot(numberStepperRootFromControlId('times'), 'md', 2)
   })
 
-  it('stays intrinsic in an optional disclosure anatomy row', () => {
+  it('stays intrinsic in a participating field anatomy row', () => {
     render(
       <FieldRowAnatomyProvider>
         <div className="w-full max-w-[400px]">
-          <OptionalFieldDisclosure
-            controlId="times-row"
-            fieldLabel="Times"
-            addLabel="Add repetition"
-            addAccessibleName="Add repetition"
-            removeLabel="Remove repetition"
-            removeAccessibleName="Remove repetition"
-            open
-            onOpenChange={vi.fn()}
-            onRemove={vi.fn()}
-            size="md"
-          >
-            <NumberStepper
-              id="times-row"
-              stepperLabel="Times"
-              aria-label="Times row"
-              value={2}
-              digits={2}
-              onChange={vi.fn()}
+          <Field.Root id="times-row" anatomy>
+            <FieldLayout
+              label={<span>Times</span>}
+              control={
+                <NumberStepper
+                  id="times-row"
+                  stepperLabel="Times"
+                  aria-label="Times row"
+                  value={2}
+                  digits={2}
+                  onChange={vi.fn()}
+                />
+              }
             />
-          </OptionalFieldDisclosure>
+          </Field.Root>
         </div>
       </FieldRowAnatomyProvider>,
     )

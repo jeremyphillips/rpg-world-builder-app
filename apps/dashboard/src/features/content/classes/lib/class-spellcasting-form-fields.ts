@@ -29,6 +29,7 @@ import { ClassSpellbookAcquisitionField } from '../components/class-spellbook-ac
 import { classSpellcastingFeatureSummaryDisplay } from './class-spellcasting-feature-summary-display.lib'
 import { ClassSpellcastingProgressionField } from '../components/class-spellcasting-progression-field'
 import { ClassSpellcastingRecommendationsField } from '../components/class-spellcasting-recommendations-field'
+import { SPELLCASTING_RECOMMENDATIONS_SECTION_HINT } from './class-spellcasting-recommendations-field.lib'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import type { ClassFormValues } from './class-form-fields'
 import { CLASS_SPELLCASTING_REMOVE_CONFIRM } from './class-spellcasting-confirm-copy'
@@ -128,6 +129,7 @@ function spellSelectionLearnedCollectionDependent(ctx: ContentFormCtx) {
       fields: [
         {
           kind: 'slot',
+          composition: 'content',
           name: 'spellbookAcquisitionEditor',
           render: () => createElement(ClassSpellbookAcquisitionField, { formCtx: ctx }),
         },
@@ -226,6 +228,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
         },
         {
           kind: 'slot',
+          composition: 'content',
           name: 'spellcasting.progressionEditor',
           visibility: visibleWhenSpellcasting(),
           render: () => createElement(ClassSpellcastingProgressionField, { formCtx: ctx }),
@@ -259,11 +262,15 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
         },
         {
           kind: 'group',
-          label: 'Recommended starting spells',
+          heading: {
+            label: 'Recommended starting spells',
+            hint: SPELLCASTING_RECOMMENDATIONS_SECTION_HINT,
+          },
           visibility: visibleWhenSpellcasting(),
           fields: [
             {
               kind: 'slot',
+              composition: 'content',
               name: 'spellcastingRecommendationsEditor',
               render: () => createElement(ClassSpellcastingRecommendationsField, { formCtx: ctx }),
             },

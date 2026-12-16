@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import type { AbilitySourcePreviewRole } from '@/lib/forms/project-ability-preview'
 
 import { AbilityCalculationProficiencySlot } from './ability-calculation-proficiency-slot'
-import { AbilityReferenceSelectField } from './ability-reference-select-field'
+import { AbilityReferenceSelectControl } from './ability-reference-select-control'
 import type { AbilityReferenceSelectGroupLayout } from './ability-reference-select-options'
 import type { AbilityReferencePolicy } from '../compose-envelope-save-authoring-fields'
 
@@ -31,8 +31,12 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
 
   const referenceSlot: FormItem = {
     kind: 'slot',
+    composition: 'control',
     name: referenceSlotName,
     boundNames: [referenceName],
+    heading: { label: input.abilityLabel ?? 'Ability' },
+    required: input.abilityRequired ?? true,
+    width: 'full',
     render: ({ namePrefix }) =>
       input.renderReference ? (
         input.renderReference({
@@ -40,7 +44,7 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
           proficientName: namePrefix ? `${namePrefix}.${proficientName}` : proficientName,
         })
       ) : (
-        <AbilityReferenceSelectField
+        <AbilityReferenceSelectControl
           name={namePrefix ? `${namePrefix}.${referenceName}` : referenceName}
           proficientName={namePrefix ? `${namePrefix}.${proficientName}` : proficientName}
           role={input.role}
@@ -48,8 +52,6 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
           context={input.context}
           currentActionId={input.currentActionId}
           referencePolicy={input.referencePolicy}
-          label={input.abilityLabel}
-          required={input.abilityRequired ?? true}
         />
       ),
   }
@@ -58,14 +60,17 @@ export function abilityCalculationFields(input: AbilityCalculationFieldsInput): 
 
   const proficiencySlot: FormItem = {
     kind: 'slot',
+    composition: 'content',
     name: proficientName,
     boundNames: [proficientName],
-    render: ({ namePrefix }) => (
+    width: 'full',
+    render: ({ namePrefix, idPrefix }) => (
       <AbilityCalculationProficiencySlot
         proficientName={namePrefix ? `${namePrefix}.${proficientName}` : proficientName}
         referenceName={namePrefix ? `${namePrefix}.${referenceName}` : referenceName}
         role={input.role}
         context={input.context}
+        idPrefix={idPrefix}
       />
     ),
   }

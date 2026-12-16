@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import {
   CHARACTER_ALIGNMENTS,
   CHARACTER_GENDERS,
+  type CharacterBuildContext,
+  type CharacterBuilderDraft,
   characterBuilderValidationMessages,
   formatFieldMessage,
   getAlignmentLabel,
@@ -12,6 +14,8 @@ import {
 } from '@rpg/contracts'
 import { CANVAS_SURFACE, toOptions, type FormItem } from '@rpg/ui/form'
 import { contentMediaSchema } from '@rpg/contracts'
+
+import { resolveCharacterNameFieldHeadingHint } from '../naming/character-species-name-generation.lib'
 
 const narrativeFormItemSchema = z.object({
   value: z.string(),
@@ -83,7 +87,12 @@ function narrativeArrayField(
   }
 }
 
+const IDENTITY_NARRATIVE_GENERATE_BACKGROUND_HINT =
+  'Create aligned traits, ideals, bonds, flaws, and a first-person backstory.' as const
+
 export type BuildIdentityStepFormFieldsInput = {
+  buildContext: CharacterBuildContext
+  draft: CharacterBuilderDraft
   renderNameField: () => ReactNode
   renderGenerateNarrative: () => ReactNode
   renderDraftSync: () => ReactNode
@@ -93,12 +102,17 @@ export type BuildIdentityStepFormFieldsInput = {
 
 /** Composes the identity step field list, including optional name generation chrome. */
 export function buildIdentityStepFormFields({
+  buildContext,
+  draft,
   renderNameField,
   renderGenerateNarrative,
   renderDraftSync,
   renderContinueRegistration,
   renderMediaManager,
 }: BuildIdentityStepFormFieldsInput): FormItem[] {
+  const speciesId = draft.species.speciesId ?? ''
+  const nameFieldHint = resolveCharacterNameFieldHeadingHint({ speciesId, context: buildContext })
+
   return [
     {
       kind: 'group',
@@ -116,6 +130,7 @@ export function buildIdentityStepFormFields({
           ? [
               {
                 kind: 'slot',
+                composition: 'content',
                 name: '_identityMediaManager',
                 chrome: { variant: 'none' },
                 render: renderMediaManager,
@@ -127,8 +142,16 @@ export function buildIdentityStepFormFields({
           fields: [
             {
               kind: 'slot',
+              composition: 'control',
               name: '_identityNameField',
+              boundNames: ['name'],
+              heading: {
+                label: 'Character name',
+                ...(nameFieldHint ? { hint: nameFieldHint } : {}),
+              },
+              required: true,
               chrome: { variant: 'none' },
+              width: 'full',
               render: renderNameField,
             },
           ],
@@ -149,10 +172,20 @@ export function buildIdentityStepFormFields({
       fieldChrome: { variant: 'none' },
       fields: [
         {
-          kind: 'slot' as const,
-          name: '_identityGenerateNarrative',
-          chrome: { variant: 'none' as const },
-          render: renderGenerateNarrative,
+          kind: 'group',
+          heading: {
+            label: 'Generate a background',
+            hint: IDENTITY_NARRATIVE_GENERATE_BACKGROUND_HINT,
+          },
+          fields: [
+            {
+              kind: 'slot' as const,
+              composition: 'content',
+              name: '_identityGenerateNarrative',
+              chrome: { variant: 'none' as const },
+              render: renderGenerateNarrative,
+            },
+          ],
         },
         narrativeArrayField(
           'personalityTraits',
@@ -182,22 +215,17 @@ export function buildIdentityStepFormFields({
     },
     {
       kind: 'slot' as const,
+      composition: 'effect',
       name: '_identityContinueRegistration',
       chrome: { variant: 'none' as const },
       render: renderContinueRegistration,
     },
     {
       kind: 'slot' as const,
+      composition: 'effect',
       name: '_identityDraftSync',
       chrome: { variant: 'none' as const },
       render: renderDraftSync,
     },
   ]
 }
-
-export const identityFormFields: FormItem[] = buildIdentityStepFormFields({
-  renderNameField: () => null,
-  renderGenerateNarrative: () => null,
-  renderDraftSync: () => null,
-  renderContinueRegistration: () => null,
-})

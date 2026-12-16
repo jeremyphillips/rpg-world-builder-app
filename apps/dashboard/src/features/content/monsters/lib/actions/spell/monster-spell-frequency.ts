@@ -61,6 +61,43 @@ export function limitedUseFromSpellFrequency(
   }
 }
 
+const LIMIT_KIND_OPTIONS = [
+  { value: SPELL_ENTRY_FREQUENCY_AT_WILL, label: SPELL_ENTRY_FREQUENCY_AT_WILL_LABEL },
+  { value: 'uses', label: 'Uses' },
+  { value: 'recharge', label: 'Recharge' },
+] as const
+
+export function spellFrequencyLimitKindOptions() {
+  return [...LIMIT_KIND_OPTIONS]
+}
+
+export function readIncompleteSpellLimitKind(limitedUse: unknown): '' | 'uses' | 'recharge' {
+  if (typeof limitedUse !== 'object' || limitedUse === null || Array.isArray(limitedUse)) return ''
+  const kind = (limitedUse as { kind?: unknown }).kind
+  if (kind === 'uses' || kind === 'recharge') return kind
+  return ''
+}
+
+/** Incomplete repair menu → stored spell-row limit. */
+export function limitedUseFromIncompleteSpellLimitKind(selection: string): unknown {
+  if (selection === SPELL_ENTRY_FREQUENCY_AT_WILL) return undefined
+  if (selection === 'recharge') return { kind: 'recharge' }
+  if (selection === 'uses') return { kind: 'uses' }
+  return undefined
+}
+
+export function spellFrequencyIsIncomplete(limitedUse: unknown): boolean {
+  return readSpellFrequency(limitedUse).status === 'incomplete'
+}
+
+export function monsterSpellFrequencyActionPathFromRowPrefix(
+  namePrefix?: string,
+): string | undefined {
+  if (!namePrefix) return undefined
+  const match = namePrefix.match(/^(.*)\.spells\.\d+$/)
+  return match?.[1]
+}
+
 export function spellFrequencyOptions(reading: SpellFrequencyReading): SpellFrequencyOption[] {
   const standard: SpellFrequencyOption[] = [
     { value: SPELL_ENTRY_FREQUENCY_AT_WILL, label: SPELL_ENTRY_FREQUENCY_AT_WILL_LABEL },

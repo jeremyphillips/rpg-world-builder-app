@@ -8,7 +8,7 @@ import type { FieldHintPosition } from '../../../components/ui/field.variants'
 import { resolveValueDigitsFromConfig } from '../../config/input-field-value-digits.lib'
 import { resolveFirstFieldErrorMessage } from '../../errors/resolve-field-error-message'
 import { fieldDefaultValue, type InputSelectFieldConfig } from '../../field-config'
-import { useFieldControlSize } from '../../context/form-section.context'
+import { useSchemaFieldSizing } from '../../context/form-section.context'
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value != null && typeof value === 'object' && !Array.isArray(value)
@@ -66,7 +66,7 @@ export function InputSelectFieldRenderer({
   hint,
   hintPosition,
 }: InputSelectFieldRendererProps) {
-  const controlSize = useFieldControlSize(config.controlSizeOverride)
+  const { presentationSize, controlSize } = useSchemaFieldSizing(config.controlSizeOverride)
   const valueKey = config.valueKey ?? 'value'
   const unitKey = config.unitKey ?? 'unit'
   const valuePath = `${fullName}.${valueKey}`
@@ -103,7 +103,7 @@ export function InputSelectFieldRenderer({
           id,
           hint,
           hintPosition,
-          presentationSize: controlSize,
+          presentationSize,
           controlSize,
         },
         { error },
@@ -116,7 +116,8 @@ export function InputSelectFieldRenderer({
       unitDisabled={config.unitDisabled}
       unitMode={isFixedUnit ? 'label' : 'select'}
       fixedUnit={config.fixedUnit}
-      size={controlSize}
+      size={presentationSize}
+      controlSize={controlSize}
       min={config.min}
       max={config.max}
       step={config.step}

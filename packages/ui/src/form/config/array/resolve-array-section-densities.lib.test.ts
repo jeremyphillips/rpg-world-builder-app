@@ -19,6 +19,8 @@ describe('resolveArraySectionDensities', () => {
     expect(resolved.defaultControlSize).toBe('sm')
     expect(resolved.legendFieldSize).toBe('md')
     expect(resolved.legendRhythm).toBe('comfortable')
+    expect(resolved.bodyRhythm).toBe('compact')
+    expect(resolved.bodyFieldSize).toBe('sm')
   })
 
   it('aligns presentation, body, and control when density is explicit', () => {
@@ -31,6 +33,8 @@ describe('resolveArraySectionDensities', () => {
     expect(resolved.bodyLayoutDensity).toBe('comfortable')
     expect(resolved.defaultControlSize).toBeUndefined()
     expect(resolved.legendFieldSize).toBe('md')
+    expect(resolved.bodyRhythm).toBe('comfortable')
+    expect(resolved.bodyFieldSize).toBe('md')
   })
 
   it('clears inherited defaultControlSize when array density is explicit', () => {
@@ -41,5 +45,7 @@ describe('resolveArraySectionDensities', () => {
 
     expect(resolved.defaultControlSize).toBeUndefined()
     expect(resolved.bodyLayoutDensity).toBe('compact')
+    expect(resolved.bodyRhythm).toBe('compact')
+    expect(resolved.bodyFieldSize).toBe('sm')
   })
 })

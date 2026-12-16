@@ -33,6 +33,7 @@ interface FieldContextValue {
   hasError: boolean
   hasHint: boolean
   hasDerivedMeta: boolean
+  reserveDerivedMetaSpace: boolean
   describedBy: string | undefined
   hintPosition: FieldHintPosition
   size: FieldSize
@@ -44,6 +45,8 @@ interface FieldContextValue {
   hint?: string
   hintIcon?: 'info'
   autoRowIntrinsicSizing: boolean
+  /** Row subgrid tracks stay three-deep even when heading/message are empty. */
+  preserveEmptyAnatomyRegions: boolean
 }
 
 const FieldContext = React.createContext<FieldContextValue | null>(null)
@@ -113,7 +116,7 @@ export interface FieldRootProps extends React.HTMLAttributes<HTMLDivElement> {
   labelVisibility?: FieldLabelVisibility
   /**
    * Flat three-region layout (`FieldLayout` / toggle adapters). Root uses no
-   * stack gap — spacing is owned by label/message region padding.
+   * stack gap — spacing is owned by `ui-field` `--field-region-gap`.
    */
   anatomy?: boolean
   /**
@@ -152,8 +155,9 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
   ) => {
     const generatedId = React.useId()
     const controlId = id ?? generatedId
-    const { meta: derivedMeta } = useFieldDerivedMetaContext()
-    const hasDerivedMeta = Boolean(derivedMeta?.rows.length)
+    const { meta: derivedMeta, reserveSpace: reserveDerivedMetaSpace } =
+      useFieldDerivedMetaContext()
+    const hasDerivedMeta = Boolean(derivedMeta?.rows.length) || Boolean(reserveDerivedMetaSpace)
     const inAnatomyRow = useFieldRowParticipation()
     const anatomyGridPlacement = useFieldAnatomyGridPlacement()
     const effectiveRowParticipation = rowParticipation || inAnatomyRow
@@ -164,8 +168,8 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
     )
 
     const value = React.useMemo<FieldContextValue>(
-      () =>
-        buildFieldRootContextValue({
+      () => ({
+        ...buildFieldRootContextValue({
           controlId,
           error,
           invalid,
@@ -177,9 +181,12 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
           controlSize,
           required,
           hasDerivedMeta,
+          reserveDerivedMetaSpace,
           labelVisibility,
           autoRowIntrinsicSizing,
         }),
+        preserveEmptyAnatomyRegions: effectiveRowParticipation,
+      }),
       [
         controlId,
         error,
@@ -192,8 +199,10 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
         controlSize,
         required,
         hasDerivedMeta,
+        reserveDerivedMetaSpace,
         labelVisibility,
         autoRowIntrinsicSizing,
+        effectiveRowParticipation,
       ],
     )
 

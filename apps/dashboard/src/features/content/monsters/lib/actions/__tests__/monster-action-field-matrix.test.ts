@@ -570,7 +570,7 @@ describe('monster action detail fields', () => {
     const rangeClusterSlot = dualRow.fields.find(
       (field) => 'kind' in field && field.kind === 'slot' && field.name === 'attackRangeCluster',
     )
-    expect(rangeClusterSlot).toMatchObject({ width: '2/3' })
+    expect(rangeClusterSlot).toMatchObject({ width: '2/3', composition: 'group' })
     expect(attack.indexOf('modes')).toBeLessThan(attack.indexOf('bonusSource.reference'))
     expect(attack.indexOf('bonusSource.reference')).toBeLessThan(attack.indexOf('reach'))
     expect(attack.indexOf('reach')).toBeLessThan(attack.indexOf('range.normal'))
@@ -701,9 +701,9 @@ describe('monster action detail fields', () => {
     expect(names.indexOf(failedEffectsPath!)).toBeGreaterThan(
       names.indexOf('resolution.areaOfEffect.shape'),
     )
-    expect(names.indexOf('_saveSharedOutcomeAdd')).toBeLessThan(names.indexOf('_turnLimit'))
+    expect(names.indexOf('_saveSharedOutcomeAdd')).toBeLessThan(names.indexOf('onceUntilNextTurn'))
     expect(names).not.toContain('_saveSuccessAmount')
-    expect(names).not.toContain('onceUntilNextTurn')
+    expect(names).not.toContain('_turnLimit')
     expect(names.at(-1)).toBe('description')
     expect(names).not.toContain('limitedUse.kind')
     const constrict = detailFields({

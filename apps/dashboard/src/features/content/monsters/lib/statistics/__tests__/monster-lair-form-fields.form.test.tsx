@@ -75,6 +75,13 @@ function lairState() {
 
 function LairHarness({ defaultValues }: { defaultValues: Record<string, unknown> }) {
   const form = useForm({ defaultValues, shouldUnregister: true })
+  // Production Statistics forms register challengeRating; keep it registered here so
+  // optionsResolve / seedWhen see CR (unregistered defaults alone are not enough).
+  useEffect(() => {
+    if (!('challengeRating' in defaultValues)) return
+    form.register('challengeRating')
+    form.setValue('challengeRating', defaultValues.challengeRating, { shouldDirty: false })
+  }, [defaultValues, form])
   return (
     <FormProvider {...form}>
       <LairStateProbe />

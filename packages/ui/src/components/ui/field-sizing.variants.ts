@@ -14,6 +14,9 @@ import { resolveFieldGroupSizeClass } from './field-group.styles'
 
 export type FieldSizeToken = 'xs' | 'sm' | 'md' | 'lg'
 
+/** Default control scale for primitives outside any schema `Field.Root`. */
+export const DEFAULT_FIELD_SIZE = 'md' as const satisfies FieldSizeToken
+
 /** Shared type scale for labels and controls at each field size. */
 export const fieldSizeTypographyClasses = {
   xs: 'text-xs',

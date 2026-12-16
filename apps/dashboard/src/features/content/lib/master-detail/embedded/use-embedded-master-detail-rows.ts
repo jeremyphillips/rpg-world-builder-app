@@ -14,7 +14,7 @@ import {
 import { buildSelectedMasterDetailIdentity } from './build-selected-master-detail-identity'
 import {
   buildEmbeddedFieldArrayRowSnapshot,
-  readEmbeddedFieldArrayRow,
+  resolveEmbeddedAvailabilityFormItems,
 } from './resolve-embedded-field-array-row'
 import type { FormEmbeddedMasterDetailAccessConfig } from './master-detail-access.types'
 import { buildMasterDetailAvailabilityFormFields } from './master-detail-availability-form-fields'
@@ -76,15 +76,14 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
   const { getValues } = useFormContext()
   const watched = useWatch({ name: fieldName }) as unknown[] | undefined
   const fieldCount = editor.fields.length
-  const rowsSnapshot = useMemo(
-    () =>
-      buildEmbeddedFieldArrayRowSnapshot<TRow>(
-        fieldName,
-        fieldCount,
-        getValues,
-        watched,
-      ) as readonly TRow[],
-    [fieldCount, fieldName, getValues, watched],
+  // Live rows are read during render. `useWatch` refreshes this render; `getValues`
+  // supplies keys the watch payload can omit. Do not memoize that result — a stable
+  // watch reference would keep a stale row for availability and list decisions.
+  const liveRows = buildEmbeddedFieldArrayRowSnapshot<TRow>(
+    fieldName,
+    fieldCount,
+    getValues,
+    watched,
   )
   const availabilityDialogRef = useRef<HTMLDivElement>(null)
   const persistedRowIds = useMemo(() => {
@@ -106,18 +105,18 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       resolveEmbeddedListDisplay({
         rowTitle,
         mapCtx,
-        rows: rowsSnapshot,
+        rows: liveRows,
         itemNoun,
         lastAddedFieldId: editor.lastAddedFieldId,
       }),
-    [editor.lastAddedFieldId, itemNoun, rowTitle, rowsSnapshot],
+    [editor.lastAddedFieldId, itemNoun, rowTitle, liveRows],
   )
 
   const allRows = useMemo(
     () =>
       buildEmbeddedMasterDetailRows({
         fields: editor.fields,
-        rowsSnapshot,
+        rows: liveRows,
         formCtx,
         itemNoun,
         showDelete,
@@ -139,7 +138,7 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       persistedRowIds,
       systemOriginRowIds,
       showDelete,
-      rowsSnapshot,
+      liveRows,
     ],
   )
 
@@ -152,7 +151,7 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
 
   const selectedRowAvailability = useMemo((): Availability | undefined => {
     if (!selectedRow || !resolveRowReasons) return undefined
-    const row = rowsSnapshot[selectedRow.formIndex]
+    const row = liveRows[selectedRow.formIndex]
     const extraReasons =
       resolveRowReasons({
         row,
@@ -161,7 +160,7 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       }) ?? []
     if (extraReasons.length === 0) return undefined
     return { status: 'inactive', reasons: [...extraReasons] }
-  }, [resolveRowReasons, rowsSnapshot, selectedRow])
+  }, [resolveRowReasons, liveRows, selectedRow])
 
   const openAvailabilityDialogForSelectedRow = useCallback(() => {
     const dialog = availabilityDialogRef.current
@@ -173,7 +172,7 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
 
   const selectedIdentity = ((): MasterDetailEditorIdentity | undefined => {
     if (!selectedRow) return undefined
-    const row = rowsSnapshot[selectedRow.formIndex]
+    const row = liveRows[selectedRow.formIndex]
     const listDisplay = resolveListDisplay({
       field: { id: selectedRow.fieldId },
       index: selectedRow.formIndex,
@@ -194,18 +193,22 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     })
   })()
 
-  const availabilityFormItems = useMemo((): FormItem[] | undefined => {
+  const availabilityFormItems = ((): FormItem[] | undefined => {
     if (!access || !selectedRow || access.kind !== 'availability') return undefined
     const namePrefix = `${fieldName}.${selectedRow.formIndex}`
-    const row = rowsSnapshot[selectedRow.formIndex]
-    const custom = resolveAvailabilityFormItems?.({
+    const row = liveRows[selectedRow.formIndex]
+    return resolveEmbeddedAvailabilityFormItems({
+      hasSpecializer: resolveAvailabilityFormItems != null,
       row,
-      fieldId: selectedRow.fieldId,
-      namePrefix,
+      specialize: () =>
+        resolveAvailabilityFormItems?.({
+          row,
+          fieldId: selectedRow.fieldId,
+          namePrefix,
+        }),
+      generic: () => buildMasterDetailAvailabilityFormFields(selectedRow.fieldId),
     })
-    if (custom) return custom
-    return buildMasterDetailAvailabilityFormFields(selectedRow.fieldId)
-  }, [access, fieldName, resolveAvailabilityFormItems, rowsSnapshot, selectedRow])
+  })()
 
   const availabilityNamePrefix = useMemo(() => {
     if (!access || !selectedRow || access.kind !== 'availability') return undefined
@@ -217,7 +220,7 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     const mapCtx = {
       field: editor.fields[editor.deleteIndex]!,
       index: editor.deleteIndex,
-      row: rowsSnapshot[editor.deleteIndex],
+      row: liveRows[editor.deleteIndex],
       entityCatalogLayer: formCtx.entityCatalogLayer,
       getRowIssueCount,
     }
@@ -230,13 +233,10 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     getRowIssueCount,
     itemNoun,
     resolveListDisplay,
-    rowsSnapshot,
+    liveRows,
   ])
 
-  const rowAt = useCallback(
-    (index: number) => readEmbeddedFieldArrayRow(fieldName, index, getValues, watched),
-    [fieldName, getValues, watched],
-  )
+  const rowAt = (index: number) => liveRows[index]
 
   return {
     rowAt,
