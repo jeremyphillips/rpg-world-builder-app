@@ -38,9 +38,10 @@ import {
   useFieldPresenceState,
 } from '../../form/renderers/presence/use-field-presence-state.client'
 import { buildFieldPresenceRegions } from '../../form/renderers/presence/build-field-presence-regions'
+import { FieldControlRegionParticipationMount } from './field-control-region-participation.client'
 import type { FieldControlRegionParticipation } from './field-region-participation.lib'
 
-export interface FormFieldProps {
+type FormFieldPropsShared = {
   id: string
   label: string
   error?: string
@@ -64,15 +65,31 @@ export interface FormFieldProps {
   chrome?: FieldChrome
   /** Default `single-line`. Use `content-sized` for multiline / compound shells. */
   controlBand?: FieldControlBand
-  controlParticipation?: FieldControlRegionParticipation
   /**
    * When false, `children` render as-is. Default true wraps them in `Field.Control`
    * on the column, settings, and inline paths. A collapsed presence control stays
    * unwrapped on every path.
    */
   wrapControl?: boolean
-  children: ReactElement
 }
+
+export type FormFieldProps =
+  | (FormFieldPropsShared & {
+      controlParticipation?: { kind: 'interactive'; band?: FieldControlBand }
+      children: ReactElement
+    })
+  | (FormFieldPropsShared & {
+      controlParticipation: { kind: 'absent' }
+      children?: never
+    })
+  | (FormFieldPropsShared & {
+      controlParticipation: { kind: 'copyOnly'; node: ReactNode }
+      children?: never
+    })
+  | (FormFieldPropsShared & {
+      controlParticipation: { kind: 'semanticOnly'; node: ReactNode }
+      children?: never
+    })
 
 const labelNode = (label: string, info?: ReactNode, required?: boolean) => {
   if (!label.trim()) return null
@@ -99,18 +116,20 @@ function FormFieldSettingsRoot({
   width,
   labelVisibility,
   chrome,
-  controlBand,
+  controlBand = 'single-line',
   headerHasVisibleContent,
   recommendation,
   heading,
   wrapControl,
   children,
-}: Omit<FormFieldProps, 'labelPosition' | 'wrapControl' | 'children'> & {
+  controlParticipation,
+}: Omit<FormFieldPropsShared, 'labelPosition'> & {
   headerHasVisibleContent: boolean
   recommendation: FieldLayoutRecommendation | null
   heading: ReactNode
   wrapControl: boolean
   children: ReactNode
+  controlParticipation?: FieldControlRegionParticipation
 }) {
   const presentation = resolveFieldPresentation({
     size: size ?? 'md',
@@ -133,15 +152,31 @@ function FormFieldSettingsRoot({
             <FieldRecommendationFieldContent recommendation={recommendation} />
           ) : null}
         </div>
-        <div className={presentation.controlBandClassName}>{controlNode}</div>
+        <FieldControlRegionParticipationMount
+          surface="band"
+          participation={controlParticipation}
+          controlBand={controlBand}
+          control={controlNode}
+          wrapControl={false}
+          controlBandClassName={presentation.controlBandClassName}
+        />
       </div>
     </div>
   ) : (
     <>
-      <div className={presentation.controlBandClassName}>
-        {heading}
-        {controlNode}
-      </div>
+      <FieldControlRegionParticipationMount
+        surface="band"
+        participation={controlParticipation}
+        controlBand={controlBand}
+        control={
+          <>
+            {heading}
+            {controlNode}
+          </>
+        }
+        wrapControl={false}
+        controlBandClassName={presentation.controlBandClassName}
+      />
       {hintBelowControl ? <Field.Hint /> : null}
     </>
   )
@@ -184,10 +219,18 @@ function FormFieldInlineBody({
   label,
   info,
   control,
+  controlBand,
+  wrapControl,
+  size,
+  controlParticipation,
 }: {
   label: ReactNode
   info?: ReactNode
   control: ReactNode
+  controlBand: FieldControlBand
+  wrapControl: boolean
+  size: FieldSize
+  controlParticipation?: FieldControlRegionParticipation
 }) {
   const visibility = useOwnedLabelVisibility()
   const { hasHint, hintPosition } = useFieldRootContext('FormFieldInlineBody')
@@ -196,6 +239,12 @@ function FormFieldInlineBody({
     labelVisibility: visibility,
     hintInLabelSlot,
     hasInfo: info != null,
+  })
+
+  const presentation = resolveFieldPresentation({
+    size,
+    labelLayout: showLabelSlot ? 'inline' : 'hidden',
+    controlBand,
   })
 
   return (
@@ -210,12 +259,28 @@ function FormFieldInlineBody({
           ) : (
             label
           )}
-          {control}
+          <FieldControlRegionParticipationMount
+            surface="band"
+            participation={controlParticipation}
+            controlBand={controlBand}
+            control={control}
+            wrapControl={wrapControl}
+            controlBandClassName={presentation.controlBandClassName}
+          />
         </div>
       ) : (
         <>
           {label}
-          <div className={fieldInlineControlRowClasses}>{control}</div>
+          <div className={fieldInlineControlRowClasses}>
+            <FieldControlRegionParticipationMount
+              surface="band"
+              participation={controlParticipation}
+              controlBand={controlBand}
+              control={control}
+              wrapControl={wrapControl}
+              controlBandClassName={presentation.controlBandClassName}
+            />
+          </div>
         </>
       )}
       {hintPosition === 'below-control' ? <Field.Hint /> : null}
@@ -287,9 +352,15 @@ export function FormField({
   const resolvedRecommendation = resolveFieldLayoutRecommendation(hintPosition, recommendation)
   const hintInHeader = Boolean(hint) && (hintPosition ?? 'below-label') !== 'below-control'
   const ownedLabel = labelNode(label, info, required)
+  const presenceControl =
+    controlParticipation?.kind === 'absent' ||
+    controlParticipation?.kind === 'copyOnly' ||
+    controlParticipation?.kind === 'semanticOnly'
+      ? null
+      : (children ?? null)
   const regions = buildFieldPresenceRegions({
     label: ownedLabel,
-    control: children,
+    control: presenceControl,
     presence,
     controlId: id,
     presentationSize: size,
@@ -336,6 +407,7 @@ export function FormField({
           recommendation={resolvedRecommendation}
           heading={regions.label}
           wrapControl={composed.wrap}
+          controlParticipation={controlParticipation}
         >
           {composed.node}
         </FormFieldSettingsRoot>
@@ -385,6 +457,10 @@ export function FormField({
                 label={regions.label}
                 info={info}
                 control={shellControl(composed.node, composed.wrap)}
+                controlBand={controlBand}
+                wrapControl={composed.wrap}
+                size={size}
+                controlParticipation={controlParticipation}
               />
               <Field.Error />
             </>

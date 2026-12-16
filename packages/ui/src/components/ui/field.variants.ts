@@ -12,7 +12,7 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `field-row-presentation.lib.ts` — `resolveFieldPresentation`, `resolveFieldRowClasses`
  *
  * Spacing tokens below:
- * - `fieldAnatomyHeaderBodyGapClasses` — header→body step values (fieldset `gap-y`, field-scale FieldGroup `mt`)
+ * - `fieldAnatomyHeaderBodyGapClasses` — header→body step values (fieldset `gap-y` via stack classes)
  * - `fieldAnatomyStackVariants` — fieldset / composite column stack (reads header→body map)
  * - `fieldHeadingRegionVariants` / `fieldMessageRegionVariants` — flat three-region anatomy shells
  * - `fieldControlRegionClasses` — control region shell (no intrinsic spacing)
@@ -46,21 +46,17 @@ import { type FieldSizeToken } from './field-sizing.variants'
 export const fieldAnatomyHeaderBodyGapClasses = {
   xs: {
     stack: 'ui-field-anatomy--xs',
-    bodyMarginTop: 'ui-field-legend-body-gap--xs',
   },
   sm: {
     stack: 'ui-field-anatomy--sm',
-    bodyMarginTop: 'ui-field-legend-body-gap--sm',
   },
   md: {
     stack: 'ui-field-anatomy--md',
-    bodyMarginTop: 'ui-field-legend-body-gap--md',
   },
   lg: {
     stack: 'ui-field-anatomy--lg',
-    bodyMarginTop: 'ui-field-legend-body-gap--lg',
   },
-} as const satisfies Record<FieldSizeToken, { stack: string; bodyMarginTop: string }>
+} as const satisfies Record<FieldSizeToken, { stack: string }>
 
 /**
  * Label/heading cluster → control and control → validation / bottom hint.
@@ -100,11 +96,6 @@ export const fieldAnatomyAlignVariants = cva('ui-field-anatomy', {
 /** Fieldset / composite column header→body stack — thin alias for call-site clarity. */
 export function resolveFieldAnatomyHeaderBodyStackClassName(size: FieldSizeToken = 'md'): string {
   return fieldAnatomyStackVariants({ size })
-}
-
-/** Legend→body margin for `headingScale: 'field'` FieldGroups (legend is not a flex gap item). */
-export function resolveFieldScaleLegendBodyMargin(size: FieldSizeToken = 'md'): string {
-  return cn('ui-field-legend-body-gap', fieldAnatomyHeaderBodyGapClasses[size].bodyMarginTop)
 }
 
 /** Subgrid row track for label regions inside {@link fieldRowParticipationClasses} columns. */

@@ -29,6 +29,13 @@ describe('field region participation', () => {
     )
   })
 
+  it('ties copy-band negative to NEGATIVE_COPY_LABEL_BAND_PROBE', async () => {
+    const { NEGATIVE_COPY_LABEL_BAND_PROBE } = await import('./form-composition-label-band.lib')
+    const { fieldLabelVerticalGeometryCompliant } =
+      await import('./form-composition-label-band.lib')
+    expect(fieldLabelVerticalGeometryCompliant(NEGATIVE_COPY_LABEL_BAND_PROBE)).toBe(false)
+  })
+
   it('ties fake-control rejection to the gallery negative fixture module', async () => {
     const { PARTICIPATION_FAKE_CONTROL_NEGATIVE_CHECKS } =
       await import('../../stories/form-composition-gallery/form-composition-participation-fake-control-negative')

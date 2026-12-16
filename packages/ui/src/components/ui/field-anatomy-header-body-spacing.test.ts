@@ -28,12 +28,6 @@ const STACK_COMFORTABLE = fieldStackRhythmVariants({ rhythm: 'comfortable' })
 
 const HEADING_GAP_PX = { compact: 12, comfortable: 16 } as const
 const STACK_GAP_PX = { compact: 16, comfortable: 24 } as const
-const LEGACY_BODY_LADDER_MARGIN_PX = {
-  sectionComfortable: 20,
-  subsectionComfortable: 16,
-  compact: 12,
-} as const
-
 function structuralClusterMarkup(options: {
   id: string
   rhythm: 'compact' | 'comfortable'
@@ -111,27 +105,6 @@ const PROBE_HTML = `<!doctype html>
         ${structuralClusterMarkup({ id: 'cluster-section-sm', rhythm: 'compact' })}
       </legend>
       <div id="fieldgroup-section-sm-body" class="${BODY_RELATIONSHIP_COMPACT} flex flex-col gap-6">field</div>
-    </fieldset>
-
-    <fieldset id="legacy-ladder-section" class="border-0 p-0 m-0 min-w-0">
-      <legend class="w-full min-w-0">
-        ${structuralClusterMarkup({ id: 'cluster-legacy-section', rhythm: 'comfortable' })}
-      </legend>
-      <div id="legacy-ladder-section-body" class="mt-5">field</div>
-    </fieldset>
-
-    <fieldset id="legacy-ladder-subsection" class="border-0 p-0 m-0 min-w-0">
-      <legend class="w-full min-w-0">
-        ${structuralClusterMarkup({ id: 'cluster-legacy-subsection', rhythm: 'comfortable' })}
-      </legend>
-      <div id="legacy-ladder-subsection-body" class="mt-4">field</div>
-    </fieldset>
-
-    <fieldset id="legacy-ladder-compact" class="border-0 p-0 m-0 min-w-0">
-      <legend class="w-full min-w-0">
-        ${structuralClusterMarkup({ id: 'cluster-legacy-compact', rhythm: 'compact' })}
-      </legend>
-      <div id="legacy-ladder-compact-body" class="mt-3">field</div>
     </fieldset>
 
     <fieldset id="peer-heading-gap-compact" class="border-0 p-0 m-0 min-w-0">
@@ -249,8 +222,6 @@ describe('field anatomy header→body spacing', () => {
       'ui-field-anatomy',
       'ui-field-anatomy--md',
       'ui-field-anatomy--sm',
-      'ui-field-legend-body-gap--md',
-      'ui-field-legend-body-gap',
       'flex',
       'flex-col',
       'border-0',
@@ -365,23 +336,18 @@ describe('field anatomy header→body spacing', () => {
     near(measurements.compact, HEADING_GAP_PX.compact)
   })
 
-  it('records legacy body margin ladder and peer-gap heading candidates', async () => {
+  it('records peer-gap heading candidates', async () => {
     const page = await browser.newPage()
     await page.setContent(PROBE_HTML)
     await page.addStyleTag({ content: css })
 
     const measurements = await page.evaluate(() => {
-      const marginTop = (bodyId: string) =>
-        parseFloat(getComputedStyle(document.getElementById(bodyId)!).marginTop)
       const clusterToBody = (clusterId: string, bodyId: string) => {
         const cluster = document.getElementById(clusterId)!
         const body = document.getElementById(bodyId)!
         return body.getBoundingClientRect().top - cluster.getBoundingClientRect().bottom
       }
       return {
-        legacySectionMargin: marginTop('legacy-ladder-section-body'),
-        legacySubsectionMargin: marginTop('legacy-ladder-subsection-body'),
-        legacyCompactMargin: marginTop('legacy-ladder-compact-body'),
         peerCompactCluster: clusterToBody('cluster-peer-compact', 'peer-heading-gap-compact-body'),
         peerComfortableCluster: clusterToBody(
           'cluster-peer-comfortable',
@@ -392,9 +358,6 @@ describe('field anatomy header→body spacing', () => {
 
     await page.close()
 
-    near(measurements.legacySectionMargin, LEGACY_BODY_LADDER_MARGIN_PX.sectionComfortable)
-    near(measurements.legacySubsectionMargin, LEGACY_BODY_LADDER_MARGIN_PX.subsectionComfortable)
-    near(measurements.legacyCompactMargin, LEGACY_BODY_LADDER_MARGIN_PX.compact)
     near(measurements.peerCompactCluster, STACK_GAP_PX.compact)
     near(measurements.peerComfortableCluster, STACK_GAP_PX.comfortable)
   })
@@ -415,10 +378,8 @@ describe('field anatomy header→body spacing', () => {
     near(spacing, STACK_GAP_PX.comfortable)
   })
 
-  it('keeps stack and legend-body tokens on fieldAnatomyHeaderBodyGapClasses', () => {
+  it('keeps stack tokens on fieldAnatomyHeaderBodyGapClasses', () => {
     expect(fieldAnatomyHeaderBodyGapClasses.md.stack).toBe('ui-field-anatomy--md')
     expect(fieldAnatomyHeaderBodyGapClasses.sm.stack).toBe('ui-field-anatomy--sm')
-    expect(fieldAnatomyHeaderBodyGapClasses.md.bodyMarginTop).toBe('ui-field-legend-body-gap--md')
-    expect(fieldAnatomyHeaderBodyGapClasses.sm.bodyMarginTop).toBe('ui-field-legend-body-gap--sm')
   })
 })

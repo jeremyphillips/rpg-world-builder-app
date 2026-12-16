@@ -9,19 +9,13 @@ import { FieldChromeShell } from './field-chrome-shell'
 import { hasActiveFieldChrome, type FieldChromeProps } from './field-chrome.variants'
 import { resolveFieldAnatomyWidth } from './field-chrome.variants'
 import { Switch } from './switch.client'
-import {
-  fieldInlineSwitchControlColumnClasses,
-  fieldInlineToggleRowClasses,
-  fieldLabelHintStackClasses,
-  type FieldHintPosition,
-  type FieldLabelPosition,
-} from './field.variants'
+import { type FieldHintPosition, type FieldLabelPosition } from './field.variants'
 import type { FieldWidth } from './field-control.variants'
 import { resolveFieldPresentation } from './field-row-presentation.lib'
-import { FieldControlRegion, FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
+import { FieldControlRegionParticipationMount } from './field-control-region-participation.client'
+import { FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
 import type { FieldValidationProps } from './field-validation-props'
 import type { FieldLabelPresentationProps } from './field-label-props'
-import { cn } from '../../lib/utils'
 
 export type SwitchLabelPosition = FieldLabelPosition | 'inline'
 
@@ -147,21 +141,16 @@ export function SwitchField({
     <>
       {/* Inline toggles keep the label beside the control; label region stays empty. */}
       {inAnatomyRow ? <FieldLabelRegion size={size} /> : null}
-      <FieldControlRegion>
-        <div className={presentation.controlBandClassName}>
-          <div className={fieldInlineToggleRowClasses}>
-            <div className={fieldInlineSwitchControlColumnClasses}>
-              <Field.Control>
-                <Switch {...switchProps} />
-              </Field.Control>
-            </div>
-            <div className={cn(fieldLabelHintStackClasses, 'min-w-0 flex-1')}>
-              {labelNode}
-              {!inAnatomyRow && <Field.Hint />}
-            </div>
-          </div>
-        </div>
-      </FieldControlRegion>
+      <FieldControlRegionParticipationMount
+        surface="anatomyRegion"
+        controlBand={inAnatomyRow ? 'single-line' : 'content-sized'}
+        control={<Switch {...switchProps} />}
+        controlBandClassName={presentation.controlBandClassName}
+        inlineToggle={{
+          label: labelNode,
+          hintBelowLabel: !inAnatomyRow ? <Field.Hint /> : undefined,
+        }}
+      />
       {inAnatomyRow || resolvedHintPosition === 'below-control' || error || invalid ? (
         <FieldMessageRegion size={size}>
           {inAnatomyRow && <Field.Hint />}

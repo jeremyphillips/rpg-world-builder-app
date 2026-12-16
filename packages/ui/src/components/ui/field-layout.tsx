@@ -5,29 +5,21 @@ import type { ReactElement, ReactNode } from 'react'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
 import { Field, type FieldSize, useFieldRootContext } from './field.client'
 import type { FieldControlBand } from './field-control-band.variants'
-import { FieldControlRegion, FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
+import { FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
 import {
   resolveFieldHeadingRegionVisible,
   resolveFieldMessageRegionVisible,
 } from './field-anatomy-region-visibility.lib'
 import { resolveFieldPresentation, type FieldLabelLayout } from './field-row-presentation.lib'
-import {
-  fieldInlineCheckboxControlColumnClasses,
-  fieldInlineToggleRowClasses,
-  fieldLabelHintStackClasses,
-} from './field.variants'
-import { cn } from '../../lib/utils'
+import { resolveFieldControlRegionParticipationRender } from './field-control-region-participation.client'
+import { FieldControlRegion } from './field-anatomy-regions'
 import { FieldLayoutLabelRegionContent } from './field-layout-label-region.client'
 import { FieldLayoutMessageRegionContent } from './field-layout-message-region.client'
 import { useOwnedLabelVisibility } from './owned-label-visibility.lib'
 import { resolveFieldLayoutRecommendation } from './field-recommendation.lib'
 import type { FieldLayoutRecommendation } from './field-recommendation.types'
-import {
-  assertValidControlRegionParticipation,
-  fieldControlParticipationDataAttribute,
-  resolveFieldControlRegionParticipation,
-  type FieldControlRegionParticipation,
-} from './field-region-participation.lib'
+import type { FieldControlRegionParticipation } from './field-region-participation.lib'
+import { resolveFieldControlRegionParticipation } from './field-region-participation.lib'
 
 export interface FieldLayoutProps {
   label: ReactNode
@@ -101,7 +93,6 @@ export function FieldLayout({
     participation: controlParticipation,
     controlBand,
   })
-  assertValidControlRegionParticipation(resolvedControlParticipation)
   const interactiveBand =
     resolvedControlParticipation.kind === 'interactive'
       ? (resolvedControlParticipation.band ?? controlBand)
@@ -119,47 +110,26 @@ export function FieldLayout({
     controlBand: interactiveBand,
   })
 
-  const controlNode = wrapControl ? (
-    <Field.Control>{control as ReactElement}</Field.Control>
-  ) : (
-    control
-  )
-
-  const participationAttr = fieldControlParticipationDataAttribute(resolvedControlParticipation)
-
-  const inlineToggleControl =
-    resolvedLabelLayout === 'inline' ? (
-      <div className={presentation.controlBandClassName}>
-        <div className={fieldInlineToggleRowClasses}>
-          <div className={fieldInlineCheckboxControlColumnClasses}>{controlNode}</div>
-          <div className={cn(fieldLabelHintStackClasses, 'min-w-0 flex-1')}>
-            {label}
-            {hintPosition === 'below-label' ? <Field.Hint /> : null}
-          </div>
-        </div>
-      </div>
-    ) : null
-
-  const bandedControl =
-    resolvedControlParticipation.kind === 'interactive' ? (
-      resolvedLabelLayout === 'inline' ? (
-        inlineToggleControl
-      ) : (
-        <div className={presentation.controlBandClassName}>
-          {accessibleLabel}
-          {controlNode}
-        </div>
-      )
-    ) : null
-
-  const controlRegionChild =
-    resolvedControlParticipation.kind === 'absent'
-      ? null
-      : resolvedControlParticipation.kind === 'copyOnly'
-        ? resolvedControlParticipation.node
-        : resolvedControlParticipation.kind === 'semanticOnly'
-          ? resolvedControlParticipation.node
-          : bandedControl
+  const controlRegionResolved = resolveFieldControlRegionParticipationRender({
+    participation: controlParticipation,
+    controlBand,
+    control,
+    wrapControl,
+    controlBandClassName: presentation.controlBandClassName,
+    accessibleLabel,
+    inlineToggle:
+      resolvedLabelLayout === 'inline'
+        ? {
+            label,
+            hintBelowLabel: hintPosition === 'below-label' ? <Field.Hint /> : null,
+          }
+        : undefined,
+  })
+  const controlRegionMount = controlRegionResolved ? (
+    <FieldControlRegion data-field-region-participation={controlRegionResolved.participationAttr}>
+      {controlRegionResolved.content}
+    </FieldControlRegion>
+  ) : null
 
   const showHeadingRegion =
     resolvedLabelLayout !== 'inline' &&
@@ -181,7 +151,7 @@ export function FieldLayout({
     reserveDerivedMetaSpace,
   })
   const controlLeadsAnatomy =
-    !showHeadingRegion && controlRegionChild != null && showMessageRegionNode
+    !showHeadingRegion && controlRegionMount != null && showMessageRegionNode
 
   const headingRegionContent = (
     <FieldLayoutLabelRegionContent
@@ -198,11 +168,7 @@ export function FieldLayout({
       {showHeadingRegion ? (
         <FieldLabelRegion size={size}>{headingRegionContent}</FieldLabelRegion>
       ) : null}
-      {controlRegionChild != null ? (
-        <FieldControlRegion data-field-region-participation={participationAttr}>
-          {controlRegionChild}
-        </FieldControlRegion>
-      ) : null}
+      {controlRegionMount}
       {showMessageRegionNode ? (
         <FieldMessageRegion size={size} controlLeadingEdge={controlLeadsAnatomy}>
           <FieldLayoutMessageRegionContent

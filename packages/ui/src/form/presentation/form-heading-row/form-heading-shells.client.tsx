@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import { FieldLabelContent } from '../../../components/ui/field-label-content'
+import { FieldLabelContent, FieldLabelLine } from '../../../components/ui/field-label-content'
 import { fieldPresentationSizeProps } from '../../../components/ui/field-presentation.lib'
 import { resolveOwnedLabelPolicy } from '../../../components/ui/field-required.lib'
 import {
@@ -77,13 +77,15 @@ export function FormFieldsetHeadingRowShell({
 
   const visibleName =
     showVisibleName && headingScale === 'field' ? (
-      <span
-        {...fieldPresentationSizeProps(size)}
-        className={fieldLabelVariants({ copy: true })}
-        {...(ariaHiddenVisibleName ? { 'aria-hidden': true as const } : {})}
-      >
-        {namingContent}
-      </span>
+      <FieldLabelLine label={label}>
+        <span
+          {...fieldPresentationSizeProps(size)}
+          className={fieldLabelVariants({ copy: true })}
+          {...(ariaHiddenVisibleName ? { 'aria-hidden': true as const } : {})}
+        >
+          {namingContent}
+        </span>
+      </FieldLabelLine>
     ) : showVisibleName ? (
       <span
         className={stackTypography.labelClass}
@@ -112,7 +114,7 @@ export function FormFieldsetHeadingRowShell({
       <FormHeadingRow
         headingScale={headingScale}
         rhythm={rhythm}
-        nameCluster={nameCluster ?? <span className="sr-only">{label}</span>}
+        nameCluster={nameCluster}
         actions={actions}
         hint={hint}
       />

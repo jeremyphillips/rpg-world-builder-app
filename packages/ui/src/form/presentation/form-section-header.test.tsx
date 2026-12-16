@@ -97,6 +97,24 @@ describe('FormSectionHeader', () => {
     expect(screen.getByText('Add the columns for this table.')).toHaveClass('ui-field-hint')
   })
 
+  it('does not duplicate naming when omitLabel delegates the accessible name', () => {
+    render(
+      <FormSectionHeader
+        label="Grants"
+        hint="Add the mechanical effects this feature provides."
+        headingScale="field"
+        omitLabel
+        id="grants-array-hint"
+      />,
+    )
+
+    expect(screen.queryByText('Grants')).not.toBeInTheDocument()
+    expect(document.querySelector('.ui-form-heading-row__name .sr-only')).toBeNull()
+    expect(
+      screen.getByText('Add the mechanical effects this feature provides.'),
+    ).toBeInTheDocument()
+  })
+
   it('composes an in-flow legend for field-scale array headers', () => {
     const { container } = render(
       <fieldset className={fieldAnatomyStackVariants({ size: 'md' })}>

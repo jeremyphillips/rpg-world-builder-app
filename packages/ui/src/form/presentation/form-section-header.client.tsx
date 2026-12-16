@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import type { FieldSize } from '../../components/ui/field.client'
 import { fieldPresentationSizeProps } from '../../components/ui/field-presentation.lib'
-import { FieldLabelContent } from '../../components/ui/field-label-content'
+import { FieldLabelContent, FieldLabelLine } from '../../components/ui/field-label-content'
 import { resolveOwnedLabelPolicy } from '../../components/ui/field-required.lib'
 import {
   fieldLabelVariants,
@@ -96,23 +96,27 @@ function buildNameCluster(
     if (showVisibleLabel) {
       return (
         <div className={formHeadingRowNameAccessoryRowClasses}>
-          <span
-            {...fieldPresentationSizeProps(size)}
-            className={fieldLabelVariants({ copy: true })}
-          >
-            <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
-          </span>
+          <FieldLabelLine label={label}>
+            <span
+              {...fieldPresentationSizeProps(size)}
+              className={fieldLabelVariants({ copy: true })}
+            >
+              <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
+            </span>
+          </FieldLabelLine>
           {labelAccessory}
         </div>
       )
     }
     const srOnlyLabel = (
-      <span
-        {...fieldPresentationSizeProps(size)}
-        className={cn(fieldLabelVariants({ copy: true }), nameClassName)}
-      >
-        <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
-      </span>
+      <FieldLabelLine label={label}>
+        <span
+          {...fieldPresentationSizeProps(size)}
+          className={cn(fieldLabelVariants({ copy: true }), nameClassName)}
+        >
+          <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
+        </span>
+      </FieldLabelLine>
     )
     return labelAccessory ? (
       <div className={formHeadingRowNameAccessoryRowClasses}>
@@ -230,7 +234,7 @@ export function FormSectionHeader({
       <FormHeadingRow
         headingScale={headingScale}
         rhythm={rhythm}
-        nameCluster={nameCluster ?? <span className="sr-only">{label}</span>}
+        nameCluster={nameCluster}
         actions={action}
         hint={hintNode}
       />

@@ -90,17 +90,16 @@ export function composeFieldsetLegendNamingCluster(
           className: cn('sr-only', legendClassName),
           children: accessibleLegend,
         })}
-        {options.belowLabelHint ? (
+        {options.belowLabelHint || options.labelChrome ? (
           <FormFieldsetVisibleHeadingBox>
             <FormHeadingRow
               headingScale="field"
               nameCluster={
-                <span className={cn(formHeadingRowNameAccessoryRowClasses)}>
-                  <span className="sr-only">
-                    {renderAccessibleLegendCopy(resolvedLabelText, showRequiredMarker)}
+                options.labelChrome ? (
+                  <span className={cn(formHeadingRowNameAccessoryRowClasses)}>
+                    {options.labelChrome}
                   </span>
-                  {options.labelChrome}
-                </span>
+                ) : null
               }
               hint={options.belowLabelHint}
             />

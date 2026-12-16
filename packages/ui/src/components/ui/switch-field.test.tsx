@@ -77,17 +77,15 @@ describe('SwitchField', () => {
     )
     const label = screen.getByText('Allow multiclassing').closest('label')
     const hint = screen.getByText('When off, characters cannot take levels in additional classes.')
-    const textColumn = label?.parentElement?.parentElement
+    const textColumn = hint.parentElement
 
     expect(textColumn).not.toBeNull()
-    expect(textColumn).toHaveClass('flex', 'flex-col', 'gap-0.5')
+    expect(textColumn).toHaveClass('flex', 'flex-col', 'gap-0.5', 'min-w-0', 'flex-1')
     expect(textColumn).toContainElement(hint)
-    expect(
-      textColumn!.compareDocumentPosition(label!) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    expect(textColumn).toContainElement(label)
     const row = textColumn?.parentElement
     expect(row).toHaveClass('flex', 'gap-2')
-    expect(row?.firstElementChild).toHaveClass('flex', 'h-5', 'shrink-0', 'items-center')
+    expect(row?.firstElementChild).toHaveClass('flex', 'h-4', 'shrink-0', 'items-center')
     expect(container.querySelector('[data-field-control-region]')).not.toBeNull()
     expect(container.querySelector('[data-field-anatomy]')).not.toBeNull()
   })

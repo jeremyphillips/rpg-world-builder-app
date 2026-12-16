@@ -65,6 +65,17 @@ describe('FormField', () => {
     expect(control.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it('always paints an interactive participation band on settings layout', () => {
+    render(
+      <FormField id="score" label="Minimum ability score" labelPosition="settings">
+        <input id="score" data-testid="control" />
+      </FormField>,
+    )
+    expect(
+      screen.getByTestId('control').closest('[data-field-region-participation="interactive"]'),
+    ).toBeTruthy()
+  })
+
   it('renders label and hint in the left column when labelPosition is settings', () => {
     render(
       <FormField
@@ -267,6 +278,13 @@ describe('FormField presence control wrap', () => {
     expect(add).not.toHaveAttribute('id', 'score')
     expect(add).not.toHaveAttribute('aria-describedby')
     expect(screen.queryByTestId('control')).not.toBeInTheDocument()
+  })
+
+  it('paints an interactive participation band on active inline layout', () => {
+    render(<PresenceFormField frame={presenceFrame(true, false)} labelPosition="inline" />)
+    expect(
+      screen.getByTestId('control').closest('[data-field-region-participation="interactive"]'),
+    ).toBeTruthy()
   })
 
   it('still wires an open settings control through Field.Control', () => {

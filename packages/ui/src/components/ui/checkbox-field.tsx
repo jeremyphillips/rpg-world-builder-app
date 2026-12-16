@@ -11,7 +11,7 @@ import { choiceOptionLabelClassName } from './choice-option-typography.lib'
 import { type FieldHintPosition } from './field.variants'
 import type { FieldWidth } from './field-control.variants'
 import { resolveFieldPresentation } from './field-row-presentation.lib'
-import { FieldControlRegion, FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
+import { FieldLabelRegion, FieldMessageRegion } from './field-anatomy-regions'
 import { CheckboxFieldOptionLabel } from './checkbox-field-option-label'
 import {
   buildCheckboxFieldLabelNode,
@@ -95,23 +95,22 @@ export function CheckboxField({
   const regions = (
     <>
       {inAnatomyRow ? <FieldLabelRegion size={size} /> : null}
-      <FieldControlRegion>
-        <CheckboxFieldInlineToggle
-          id={id}
-          optionLabel={optionLabel}
-          labelNode={labelNode}
-          outlined={outlined}
-          shell={shell}
-          tone={tone}
-          optionSize={optionSize}
-          invalid={invalid}
-          error={error}
-          required={required}
-          showHintInLabelColumn={showHintInLabelColumn}
-          controlBandClassName={presentation.controlBandClassName}
-          {...checkboxProps}
-        />
-      </FieldControlRegion>
+      <CheckboxFieldInlineToggle
+        id={id}
+        optionLabel={optionLabel}
+        labelNode={labelNode}
+        outlined={outlined}
+        shell={shell}
+        tone={tone}
+        optionSize={optionSize}
+        invalid={invalid}
+        error={error}
+        required={required}
+        showHintInLabelColumn={showHintInLabelColumn}
+        controlBand={inAnatomyRow ? 'single-line' : 'content-sized'}
+        controlBandClassName={presentation.controlBandClassName}
+        {...checkboxProps}
+      />
       {inAnatomyRow || showHintInMessageRegion || error || invalid ? (
         <FieldMessageRegion size={size}>
           {showHintInMessageRegion ? <Field.Hint /> : null}

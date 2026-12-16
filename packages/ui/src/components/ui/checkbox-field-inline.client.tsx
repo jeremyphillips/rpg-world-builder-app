@@ -8,11 +8,9 @@ import { CheckboxFieldOptionLabel } from './checkbox-field-option-label'
 import { Checkbox } from './checkbox.client'
 import { CheckboxOption, type CheckboxOptionShell } from './checkbox-option.client'
 import type { CheckboxOptionScale } from './checkbox-option.lib'
-import {
-  fieldInlineCheckboxControlColumnClasses,
-  fieldInlineToggleRowClasses,
-  fieldLabelHintStackClasses,
-} from './field.variants'
+import type { FieldControlBand } from './field-control-band.variants'
+import { FieldControlRegionParticipationMount } from './field-control-region-participation.client'
+import { fieldLabelHintStackClasses } from './field.variants'
 import type { ChoiceTone } from './choice-control.styles'
 import type { FieldLabelVisibility } from '../../form/form-heading.lib'
 
@@ -66,6 +64,7 @@ export type CheckboxFieldInlineToggleProps = Omit<
   error?: string
   required?: boolean
   showHintInLabelColumn: boolean
+  controlBand: FieldControlBand
   controlBandClassName: string
 }
 
@@ -81,36 +80,39 @@ export function CheckboxFieldInlineToggle({
   error,
   required,
   showHintInLabelColumn,
+  controlBand,
   controlBandClassName,
   ...checkboxProps
 }: CheckboxFieldInlineToggleProps) {
   const plainControl = <Checkbox tone={tone} required={required} {...checkboxProps} />
 
   return (
-    <div className={controlBandClassName}>
-      <div className={fieldInlineToggleRowClasses}>
-        <div className={fieldInlineCheckboxControlColumnClasses}>
-          {outlined ? (
-            <CheckboxFieldOutlinedOption
-              id={id}
-              label={optionLabel}
-              shell={shell}
-              tone={tone}
-              size={optionSize}
-              invalid={invalid ?? Boolean(error)}
-              required={required}
-              {...checkboxProps}
-            />
-          ) : (
-            <Field.Control>{plainControl}</Field.Control>
-          )}
-        </div>
-        <div className={fieldLabelHintStackClasses}>
-          {outlined ? null : labelNode}
-          {showHintInLabelColumn ? <Field.Hint /> : null}
-        </div>
-      </div>
-    </div>
+    <FieldControlRegionParticipationMount
+      surface="anatomyRegion"
+      controlBand={controlBand}
+      control={
+        outlined ? (
+          <CheckboxFieldOutlinedOption
+            id={id}
+            label={optionLabel}
+            shell={shell}
+            tone={tone}
+            size={optionSize}
+            invalid={invalid ?? Boolean(error)}
+            required={required}
+            {...checkboxProps}
+          />
+        ) : (
+          plainControl
+        )
+      }
+      wrapControl={!outlined}
+      controlBandClassName={controlBandClassName}
+      inlineToggle={{
+        label: outlined ? null : labelNode,
+        hintBelowLabel: showHintInLabelColumn ? <Field.Hint /> : undefined,
+      }}
+    />
   )
 }
 

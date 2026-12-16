@@ -4,7 +4,9 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { FieldGroup } from '../../components/ui/field-group'
+import { FieldLegendInfoSibling } from '../../components/ui/field-label-content'
 import { TextField } from '../../components/ui/text-field'
+import { FieldsetLegendHeaderComposition } from './fieldset-legend-header-composition.client'
 import { CompositeGroup } from './composite-group.client'
 import { ArraySectionHeader } from '../renderers/array/array-section-header.client'
 
@@ -57,6 +59,40 @@ function renderArrayInFieldset(
 }
 
 describe('fieldset legend contract verification matrix', () => {
+  it('exposes focusable info chrome when the naming legend is sr-only and hint is omitted', async () => {
+    const user = userEvent.setup()
+    render(
+      <fieldset>
+        <FieldsetLegendHeaderComposition
+          label="Traits"
+          headingScale="field"
+          rhythm="comfortable"
+          size="md"
+          inFlowLegend
+          showVisibleLabel={false}
+          legendSrOnly
+          legendLabelChrome={<FieldLegendInfoSibling label="Traits" info="Shown on your sheet." />}
+        />
+        <div data-testid="body">rows</div>
+      </fieldset>,
+    )
+
+    const fieldset = screen.getByRole('group', { name: 'Traits' })
+    const legend = legendElement(fieldset)
+    expect(legend).toHaveClass('sr-only')
+    expect(legend).toHaveTextContent('Traits')
+    expect(screen.queryByText('Shown on your sheet.')).not.toBeInTheDocument()
+    expect(fieldset).not.toHaveAttribute('aria-describedby')
+
+    const infoButton = screen.getByRole('button', { name: 'About Traits' })
+    expect(legend).not.toContainElement(infoButton)
+    expect(screen.getAllByText('Traits')).toHaveLength(1)
+
+    infoButton.focus()
+    expect(infoButton).toHaveFocus()
+    await user.keyboard('{Enter}')
+  })
+
   describe('static FieldGroup', () => {
     it.each([
       {

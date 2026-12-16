@@ -217,9 +217,12 @@ that module only; it is not a lifecycle registry (no seed/clear tokens). `chips`
   `{ label, text } | undefined`; undefined leaves no gap. It does not write form state. The UI
   renders `label` and `text` on one inline line with a colon (same anatomy as collapsed `summary`).
   **Open optional groups:** source preview belongs to the disclosure heading/anatomy region, not
-  section field rhythm. Legend→preview spacing uses `resolveFieldScaleLegendBodyMargin` when
-  `headingScale: 'field'`. When a preview renders, preview→editor uses field anatomy stack; nested
-  editor fields keep `fieldStackRhythmVariants` inside that stack.
+  section field rhythm. Field-scale legend and heading chrome use **`FormHeadingRow`**; spacing from
+  the heading cluster to the first body sibling follows **`--field-region-gap`** on the fieldset
+  anatomy stack (`headingScale: 'field'`). Structural section/subsection groups use
+  **`--form-heading-gap`** on the body wrapper instead — see
+  [heading-hierarchy.md](./heading-hierarchy.md). When a preview renders, preview→editor uses field
+  anatomy stack; nested editor fields keep `fieldStackRhythmVariants` inside that stack.
 - Header actions use the optional-disclosure **text** button (`OptionalDisclosureAction`).
   Inline with a visible label or legend (`labeled: true`, open header row, open group
   `legendAction`): `xs`. Standalone collapsed add (action-only control band): `sm` in compact

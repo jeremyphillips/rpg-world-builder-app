@@ -45,20 +45,6 @@
     row-gap: var(--field-region-gap, calc(var(--spacing) * 1.5));
   }
 
-  .ui-field-legend-body-gap {
-    margin-top: var(--field-region-gap, calc(var(--spacing) * 1.5));
-  }
-
-  .ui-field-legend-body-gap--xs,
-  .ui-field-legend-body-gap--sm {
-    --field-region-gap: calc(var(--spacing) * 1);
-  }
-
-  .ui-field-legend-body-gap--md,
-  .ui-field-legend-body-gap--lg {
-    --field-region-gap: calc(var(--spacing) * 1.5);
-  }
-
   .ui-form-heading-gap--compact {
     --form-heading-gap: calc(var(--spacing) * 3);
   }

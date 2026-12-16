@@ -6,6 +6,10 @@ import { fileURLToPath } from 'node:url'
 import type { Browser } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import {
+  fieldLabelVerticalGeometryCompliant,
+  NEGATIVE_COPY_LABEL_BAND_PROBE,
+} from './form-composition-label-band.lib'
 import { FORM_COMPOSITION_EXPECTED_PX } from '../../storybook/form-composition-geometry.expected'
 import { launchHeadlessChromium } from '../../test-utils/launch-headless-chromium.lib'
 import { fieldLabelContentClusterClasses, fieldLabelVariants } from './field.variants'
@@ -34,10 +38,6 @@ function loadTailwindNode(): TailwindNode {
   const viteEntry = realpathSync(fromUi.resolve('@tailwindcss/vite'))
   const vitePackage = join(dirname(viteEntry), '..', 'package.json')
   return createRequire(vitePackage)('@tailwindcss/node') as TailwindNode
-}
-
-function px(value: string): number {
-  return parseFloat(value) || 0
 }
 
 describe('form composition spacing guards (phase 3)', () => {
@@ -116,11 +116,35 @@ describe('form composition spacing guards (phase 3)', () => {
     })
     await page.close()
 
-    expect(heights.copy).toBe(0)
-    expect(heights.defaultLabel).toBe(0)
-    near(heights.cluster, FORM_COMPOSITION_EXPECTED_PX.comfortable.labelBand)
-    expect(heights.inlineSwitch).toBeGreaterThan(0)
-    expect(heights.negativeCopy).toBeGreaterThan(0)
+    expect(
+      fieldLabelVerticalGeometryCompliant({ role: 'copyOrDefault', minHeightPx: heights.copy }),
+    ).toBe(true)
+    expect(
+      fieldLabelVerticalGeometryCompliant({
+        role: 'copyOrDefault',
+        minHeightPx: heights.defaultLabel,
+      }),
+    ).toBe(true)
+    expect(
+      fieldLabelVerticalGeometryCompliant({
+        role: 'cluster',
+        minHeightPx: heights.cluster,
+        expectedBandPx: FORM_COMPOSITION_EXPECTED_PX.comfortable.labelBand,
+      }),
+    ).toBe(true)
+    expect(
+      fieldLabelVerticalGeometryCompliant({
+        role: 'inlineSwitch',
+        minHeightPx: heights.inlineSwitch,
+      }),
+    ).toBe(true)
+    expect(
+      fieldLabelVerticalGeometryCompliant({
+        role: 'copyOrDefault',
+        minHeightPx: heights.negativeCopy,
+      }),
+    ).toBe(false)
+    expect(fieldLabelVerticalGeometryCompliant(NEGATIVE_COPY_LABEL_BAND_PROBE)).toBe(false)
   })
 
   it('does not apply label band min-height on form heading row name slot', async () => {
@@ -146,6 +170,12 @@ describe('form composition spacing guards (phase 3)', () => {
     await page.close()
 
     expect(heights.nameSlot).toBe(0)
-    near(heights.cluster, FORM_COMPOSITION_EXPECTED_PX.comfortable.labelBand)
+    expect(
+      fieldLabelVerticalGeometryCompliant({
+        role: 'cluster',
+        minHeightPx: heights.cluster,
+        expectedBandPx: FORM_COMPOSITION_EXPECTED_PX.comfortable.labelBand,
+      }),
+    ).toBe(true)
   })
 })

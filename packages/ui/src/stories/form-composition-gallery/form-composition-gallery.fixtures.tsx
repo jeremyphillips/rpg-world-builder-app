@@ -18,7 +18,7 @@ import type { GalleryAnchor, GalleryCheck } from '../../storybook/form-compositi
 
 /**
  * Gallery fixtures — `FormItem[]` mirrors of production configs (source noted per fixture).
- * Checks encode the recovery contracts; on the current tree many are expected to fail.
+ * Checks encode the recovery contracts against production form anatomy.
  */
 export type GalleryFixtureGroup =
   | 'headings'
@@ -45,6 +45,7 @@ const text = (value: string): GalleryAnchor => ({ text: value })
 const control = (label: string): GalleryAnchor => ({ control: label })
 const labelRegion = (label: string): GalleryAnchor => ({ labelRegion: label })
 const labelCluster = (label: string): GalleryAnchor => ({ labelCluster: label })
+const headingRow = (label: string): GalleryAnchor => ({ headingRow: label })
 const body = (label: string): GalleryAnchor => ({ body: label })
 /** The disclosed group, nested in its production parent group. */
 const groupFieldset: GalleryAnchor = { selector: 'fieldset fieldset' }
@@ -180,6 +181,12 @@ function alternativeMovementRow(): FormItem {
 function fieldScaleHeadingChecks(e: FormCompositionExpectedPx, twin?: string): GalleryCheck[] {
   return [
     {
+      kind: 'minHeight',
+      id: 'fieldset-name-cluster-band',
+      target: labelCluster(ALTERNATIVE_LABEL),
+      px: e.labelBand,
+    },
+    {
       kind: 'disjoint',
       id: 'name-hint-disjoint',
       a: text(ALTERNATIVE_LABEL),
@@ -188,14 +195,14 @@ function fieldScaleHeadingChecks(e: FormCompositionExpectedPx, twin?: string): G
     {
       kind: 'gap',
       id: 'name-to-hint',
-      from: text(ALTERNATIVE_LABEL),
+      from: labelCluster(ALTERNATIVE_LABEL),
       to: text(ALTERNATIVE_HINT),
       px: e.fieldNameToHint,
     },
     {
       kind: 'gap',
       id: 'heading-to-body',
-      from: text(ALTERNATIVE_HINT),
+      from: headingRow(ALTERNATIVE_LABEL),
       to: body(ALTERNATIVE_LABEL),
       px: e.regionGap,
     },
@@ -414,7 +421,7 @@ const arrayFixtures: GalleryFixtureSpec[] = [
       {
         kind: 'gap',
         id: 'heading-to-body',
-        from: text(MOVEMENT_LABEL),
+        from: headingRow(MOVEMENT_LABEL),
         to: body(MOVEMENT_LABEL),
         px: e.regionGap,
       },
@@ -433,7 +440,7 @@ const arrayFixtures: GalleryFixtureSpec[] = [
       {
         kind: 'gap',
         id: 'heading-to-body',
-        from: text(MOVEMENT_LABEL),
+        from: headingRow(MOVEMENT_LABEL),
         to: body(MOVEMENT_LABEL),
         px: e.regionGap,
       },
@@ -1258,7 +1265,7 @@ const transitionFixtures: GalleryFixtureSpec[] = [
       {
         kind: 'gap',
         id: 'heading-to-items',
-        from: text(MOVEMENT_LABEL),
+        from: headingRow(MOVEMENT_LABEL),
         to: firstItemRow,
         px: e.regionGap,
       },

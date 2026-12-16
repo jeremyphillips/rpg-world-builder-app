@@ -65,7 +65,7 @@ export const FORM_ANATOMY_REGRESSION_GUARDS: readonly FormAnatomyRegressionGuard
     description: 'Region gap on hosts; copy/default placement free of vertical geometry.',
     enforcement: 'packages/ui/src/components/ui/form-composition-spacing.guards.test.ts',
     negativeFixture:
-      'packages/ui/src/components/ui/form-composition-spacing.guards.test.ts (#negative-copy-band harness)',
+      'packages/ui/src/components/ui/form-composition-label-band.lib.ts (NEGATIVE_COPY_LABEL_BAND_PROBE rejects imposed copy min-height)',
   },
   {
     phase: 3,

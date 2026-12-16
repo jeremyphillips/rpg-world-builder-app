@@ -56,18 +56,36 @@ function BooleanOptionalDisclosureField({
   const copyOnlyOpen =
     presence.active && presence.open && disclosure.openParticipation === 'copyOnly'
 
-  const controlParticipation = copyOnlyOpen
-    ? resolveCopyOnlyOpenParticipation({
-        summary: presence.chrome?.summary,
-        controlId: id,
-        presentationSize,
-      })
-    : undefined
+  const shellProps = { ...shell, id, label: config.label, size: presentationSize, controlSize }
 
-  const control =
-    copyOnlyOpen || !presence.open ? (
-      <span className="sr-only" aria-hidden />
-    ) : (
+  if (copyOnlyOpen) {
+    const copyParticipation = resolveCopyOnlyOpenParticipation({
+      summary: presence.chrome?.summary,
+      controlId: id,
+      presentationSize,
+    })
+    if (copyParticipation.kind === 'copyOnly') {
+      return (
+        <FormField {...shellProps} wrapControl={false} controlParticipation={copyParticipation} />
+      )
+    }
+    return (
+      <FormField {...shellProps} wrapControl={false} controlParticipation={{ kind: 'absent' }} />
+    )
+  }
+
+  if (!presence.open) {
+    return (
+      <FormField {...shellProps} wrapControl={false} controlParticipation={{ kind: 'absent' }} />
+    )
+  }
+
+  return (
+    <FormField
+      {...shellProps}
+      wrapControl
+      controlParticipation={{ kind: 'interactive', band: 'single-line' }}
+    >
       <Checkbox
         id={id}
         checked={field.value === true}
@@ -77,19 +95,6 @@ function BooleanOptionalDisclosureField({
         onBlur={field.onBlur}
         onCheckedChange={(checked) => field.onChange(checked === true)}
       />
-    )
-
-  return (
-    <FormField
-      {...shell}
-      id={id}
-      label={config.label}
-      size={presentationSize}
-      controlSize={controlSize}
-      wrapControl={!copyOnlyOpen && presence.open}
-      controlParticipation={controlParticipation}
-    >
-      {control}
     </FormField>
   )
 }

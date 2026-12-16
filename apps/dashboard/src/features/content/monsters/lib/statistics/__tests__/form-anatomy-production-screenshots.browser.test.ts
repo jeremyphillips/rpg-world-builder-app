@@ -151,6 +151,23 @@ describe.runIf(harness.page != null)('form anatomy production screenshots', () =
     await page.waitForTimeout(600)
   }
 
+  async function setChallengeRatingToZero(): Promise<void> {
+    const surface = formSurface()
+    const challengeHeading = surface.getByRole('heading', { name: /^Challenge$/i })
+    await scrollIntoMainView(challengeHeading)
+    const crCombobox = surface.getByRole('combobox', { name: /^challenge rating$/i })
+    await scrollIntoMainView(crCombobox)
+    await crCombobox.click({ timeout: 15_000 })
+    await page.getByRole('listbox').waitFor({ state: 'visible', timeout: 15_000 })
+    await page.locator('[role="option"]').filter({ hasText: /^CR 0/ }).first().click()
+    await page
+      .getByRole('listbox')
+      .waitFor({ state: 'hidden', timeout: 15_000 })
+      .catch(() => undefined)
+    await page.waitForTimeout(600)
+    expect(await crCombobox.innerText()).toMatch(/^CR 0/)
+  }
+
   it('captures high-signal anatomy surfaces', async () => {
     await seedAgentSession()
     const base = await campaignBase()
@@ -194,6 +211,16 @@ describe.runIf(harness.page != null)('form anatomy production screenshots', () =
     await scrollIntoMainView(alternativeMovement)
     await shotMain('monster-swarm-statistics.png')
 
+    await setChallengeRatingToZero()
+    const zeroXpRegion = formSurface()
+      .locator('[data-field-control-region]')
+      .filter({ hasText: /^Awards 0 XP/ })
+      .first()
+    await scrollIntoMainView(zeroXpRegion)
+    expect(await zeroXpRegion.isVisible({ timeout: 15_000 })).toBe(true)
+    expect(await zeroXpRegion.getByRole('checkbox').isVisible()).toBe(true)
+    await shotMain('monster-swarm-cr-zero-xp-slot.png')
+
     const knight = encodeURIComponent('srd-cc-5.2.1:knight')
     await page.goto(`${base}/monsters/${knight}/edit`, {
       waitUntil: 'networkidle',
@@ -201,60 +228,79 @@ describe.runIf(harness.page != null)('form anatomy production screenshots', () =
     })
     await clickTab('Actions')
     const multiattack = page.getByRole('button', { name: /multiattack/i }).first()
-    if (await multiattack.isVisible()) {
-      await multiattack.click()
-      await page.waitForTimeout(800)
-      const replacementHeading = formSurface().getByText('Action replacement', { exact: true })
-      const addReplacement = page.getByRole('button', { name: /add action replacement/i })
-      if (
-        (await replacementHeading.isVisible({ timeout: 2_000 }).catch(() => false)) ||
-        (await addReplacement.isVisible({ timeout: 2_000 }).catch(() => false))
-      ) {
-        if (!(await replacementHeading.isVisible().catch(() => false))) {
-          await addReplacement.click()
-          await page.waitForTimeout(600)
-        }
-        for (
-          let i = 0;
-          i < 10 && !(await replacementHeading.isVisible().catch(() => false));
-          i += 1
-        ) {
-          await scrollFormPanelBy(360)
-        }
-        if (await replacementHeading.isVisible({ timeout: 5_000 }).catch(() => false)) {
-          await scrollIntoMainView(replacementHeading)
-        }
-      } else {
-        await scrollIntoMainView(formSurface().getByRole('heading', { name: /^Sequence$/i }))
-      }
-      await shotMain('monster-knight-multiattack-detail.png')
-    }
+    expect(await multiattack.isVisible({ timeout: 15_000 })).toBe(true)
+    await multiattack.click()
+    await page.waitForTimeout(800)
+    const sequenceHeading = formSurface().getByRole('heading', { name: /^Sequence$/i })
+    await scrollIntoMainView(sequenceHeading)
+    await shotMain('monster-knight-multiattack-detail.png')
 
-    await page.goto(`${base}/monsters/${swarm}/edit`, {
+    const hellHound = encodeURIComponent('srd-cc-5.2.1:hell-hound')
+    await page.goto(`${base}/monsters/${hellHound}/edit`, {
       waitUntil: 'networkidle',
       timeout: 90_000,
     })
-    try {
-      await clickTab('Actions')
-      const saveAction = page.getByRole('button', { name: /^save$/i, exact: true })
-      if (await saveAction.isVisible({ timeout: 10_000 }).catch(() => false)) {
-        await saveAction.click()
-        await page.waitForTimeout(800)
-        await shotMain('monster-swarm-save-action-detail.png')
-      }
-    } catch {
-      // Swarm may ship without a list Save row; gallery covers turn limit / proficiency.
+    await clickTab('Actions')
+    const hellHoundMultiattack = page.getByRole('button', { name: /multiattack/i }).first()
+    expect(await hellHoundMultiattack.isVisible({ timeout: 15_000 })).toBe(true)
+    await hellHoundMultiattack.click()
+    await page.waitForTimeout(800)
+    const addReplacement = page.getByRole('button', { name: /add action replacement/i })
+    expect(await addReplacement.isVisible({ timeout: 15_000 })).toBe(true)
+    await addReplacement.click()
+    await page.waitForTimeout(600)
+    const replacementHeading = formSurface()
+      .locator('span.ui-field-legend--subsection')
+      .filter({ hasText: /^Action replacement$/ })
+    for (let i = 0; i < 12 && !(await replacementHeading.isVisible().catch(() => false)); i += 1) {
+      await scrollFormPanelBy(360)
     }
+    expect(await replacementHeading.isVisible({ timeout: 15_000 })).toBe(true)
+    await scrollIntoMainView(replacementHeading)
+    await shotMain('monster-hell-hound-action-replacement.png')
 
-    try {
-      await clickTab('Statistics')
-      const crSelect = page.getByLabel(/^challenge rating$/i)
-      await crSelect.click({ timeout: 10_000 })
-      await page.getByRole('option', { name: /^0$/ }).first().click()
+    const fireBreath = page.getByRole('button', { name: /fire breath/i }).first()
+    expect(await fireBreath.isVisible({ timeout: 15_000 })).toBe(true)
+    await fireBreath.click()
+    await page.waitForTimeout(800)
+
+    const removeProficiency = formSurface().getByRole('button', {
+      name: /remove proficiency bonus/i,
+    })
+    const includeProficiency = formSurface().getByRole('button', {
+      name: /include proficiency bonus/i,
+    })
+    if (await removeProficiency.isVisible({ timeout: 3_000 }).catch(() => false)) {
+      await scrollIntoMainView(removeProficiency)
+    } else {
+      expect(await includeProficiency.isVisible({ timeout: 15_000 })).toBe(true)
+      await includeProficiency.click()
       await page.waitForTimeout(500)
-      await shotMain('monster-swarm-cr-zero-xp-slot.png')
-    } catch {
-      // CR=0 slot optional when catalog row is missing.
+      expect(await removeProficiency.isVisible({ timeout: 15_000 })).toBe(true)
+      await scrollIntoMainView(removeProficiency)
     }
+    await shotMain('monster-hell-hound-save-proficiency.png')
+
+    const lich = encodeURIComponent('srd-cc-5.2.1:lich')
+    await page.goto(`${base}/monsters/${lich}/edit`, {
+      waitUntil: 'networkidle',
+      timeout: 90_000,
+    })
+    await clickTab('Actions')
+    const disruptLife = page.getByRole('button', { name: /disrupt life/i }).first()
+    expect(await disruptLife.isVisible({ timeout: 15_000 })).toBe(true)
+    await disruptLife.click()
+    await page.waitForTimeout(800)
+    const turnLimitOpen = formSurface()
+      .locator('p.ui-field-summary')
+      .filter({ hasText: /^Can't take this action again until the start of its next turn$/ })
+    const removeTurnLimit = formSurface().getByRole('button', { name: /remove turn limit/i })
+    for (let i = 0; i < 12 && !(await turnLimitOpen.isVisible().catch(() => false)); i += 1) {
+      await scrollFormPanelBy(360)
+    }
+    expect(await turnLimitOpen.isVisible({ timeout: 15_000 })).toBe(true)
+    expect(await removeTurnLimit.isVisible({ timeout: 15_000 })).toBe(true)
+    await scrollIntoMainView(turnLimitOpen)
+    await shotMain('monster-lich-disrupt-life-turn-limit.png')
   }, 240_000)
 })
