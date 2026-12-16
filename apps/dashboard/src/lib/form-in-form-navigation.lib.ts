@@ -27,21 +27,13 @@ export function isSearchChangeLimitedToDeclaredParams(
   return true
 }
 
+/** Entity changes are pathname changes; the router blocker has no separate form-identity channel. */
 export function isInFormOnlyNavigation(
   currentLocation: { pathname: string; search: string },
   nextLocation: { pathname: string; search: string },
   declaredInFormSearchParams?: readonly string[],
-  formIdentity?: string,
-  nextFormIdentity?: string,
 ): boolean {
   if (currentLocation.pathname !== nextLocation.pathname) {
-    return false
-  }
-  if (
-    formIdentity !== undefined &&
-    nextFormIdentity !== undefined &&
-    formIdentity !== nextFormIdentity
-  ) {
     return false
   }
   if (!declaredInFormSearchParams?.length) {

@@ -420,7 +420,6 @@ describe('FormUnsavedChangesGuard', () => {
             <DirtyTabbedForm
               inFormNavigation={{
                 inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
-                formIdentity: 'content-test',
               }}
             />
           ),
@@ -463,7 +462,6 @@ describe('FormUnsavedChangesGuard', () => {
             <DirtyTabbedForm
               inFormNavigation={{
                 inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
-                formIdentity: 'content-test',
               }}
             />
           ),
@@ -490,7 +488,6 @@ describe('FormUnsavedChangesGuard', () => {
               pending
               inFormNavigation={{
                 inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
-                formIdentity: 'content-test',
               }}
             />
           ),
@@ -517,7 +514,6 @@ describe('FormUnsavedChangesGuard', () => {
               extraUnsavedEdits
               inFormNavigation={{
                 inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
-                formIdentity: 'content-test',
               }}
             />
           ),
@@ -543,7 +539,6 @@ describe('FormUnsavedChangesGuard', () => {
               extraUnsavedEdits
               inFormNavigation={{
                 inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
-                formIdentity: 'content-test',
               }}
             />
           ),
@@ -571,7 +566,6 @@ describe('FormUnsavedChangesGuard', () => {
               <DirtyTabbedForm
                 inFormNavigation={{
                   inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
-                  formIdentity: 'content-test',
                 }}
               />
             </SubclassUnsavedEditsProvider>
@@ -601,7 +595,6 @@ describe('FormUnsavedChangesGuard', () => {
               <DirtyTabbedForm
                 inFormNavigation={{
                   inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM],
-                  formIdentity: 'content-test',
                 }}
               />
             </SubclassUnsavedEditsProvider>

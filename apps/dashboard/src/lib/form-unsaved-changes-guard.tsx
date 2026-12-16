@@ -14,8 +14,6 @@ import {
 export type FormLeaveGuardInFormNavigation = {
   /** Query params the mounted shell treats as in-form state (e.g. content `tab`). */
   inFormSearchParams?: readonly string[]
-  /** Mounted shell identity (e.g. content `formKey` / entity key). */
-  formIdentity?: string
 }
 
 function useComposedFormDirtyState(extraUnsavedEdits?: boolean) {
@@ -59,12 +57,7 @@ function FormUnsavedChangesRouterAdapterInner({
       return false
     }
     if (
-      isInFormOnlyNavigation(
-        currentLocation,
-        nextLocation,
-        inFormNavigation?.inFormSearchParams,
-        inFormNavigation?.formIdentity,
-      ) &&
+      isInFormOnlyNavigation(currentLocation, nextLocation, inFormNavigation?.inFormSearchParams) &&
       !pendingRef.current
     ) {
       return false
@@ -176,7 +169,7 @@ export function FormUnsavedChangesGuard({
   extraUnsavedEdits?: boolean
   discardGuard?: UnsavedChangesConfirmController
   enabled?: boolean
-  /** Declares in-form query params and mounted form identity for tab-style navigation. */
+  /** Declares in-form query params for tab-style navigation. */
   inFormNavigation?: FormLeaveGuardInFormNavigation
   /** When a parent shell already renders `discardGuard.dialog`, pass false. */
   renderDialog?: boolean

@@ -54,8 +54,6 @@ export interface FieldLayoutProps {
    * render outside this layout (e.g. optional-disclosure row message track).
    */
   showMessageRegion?: boolean
-  /** Custom message-track content (e.g. optional disclosure open guidance). */
-  layoutMessage?: ReactNode
   /** Inline toggles — label + control share one band (checkbox / switch slots). */
   labelLayout?: FieldLabelLayout
 }
@@ -82,7 +80,6 @@ export function FieldLayout({
   controlParticipation,
   labelVisibility,
   showMessageRegion = true,
-  layoutMessage,
   labelLayout = 'stacked',
 }: FieldLayoutProps) {
   const {
@@ -174,17 +171,15 @@ export function FieldLayout({
       hasHint,
       hasRecommendation: Boolean(resolvedRecommendation),
     })
-  const showMessageRegionNode =
-    layoutMessage != null ||
-    resolveFieldMessageRegionVisible({
-      preserveEmptyRegions: preserveEmptyAnatomyRegions,
-      showMessageRegion,
-      hintPosition,
-      hasHint,
-      hasError,
-      hasDerivedMeta,
-      reserveDerivedMetaSpace,
-    })
+  const showMessageRegionNode = resolveFieldMessageRegionVisible({
+    preserveEmptyRegions: preserveEmptyAnatomyRegions,
+    showMessageRegion,
+    hintPosition,
+    hasHint,
+    hasError,
+    hasDerivedMeta,
+    reserveDerivedMetaSpace,
+  })
   const controlLeadsAnatomy =
     !showHeadingRegion && controlRegionChild != null && showMessageRegionNode
 
@@ -210,12 +205,10 @@ export function FieldLayout({
       ) : null}
       {showMessageRegionNode ? (
         <FieldMessageRegion size={size} controlLeadingEdge={controlLeadsAnatomy}>
-          {layoutMessage ?? (
-            <FieldLayoutMessageRegionContent
-              hintPosition={hintPosition}
-              autoRowIntrinsicSizing={autoRowIntrinsicSizing}
-            />
-          )}
+          <FieldLayoutMessageRegionContent
+            hintPosition={hintPosition}
+            autoRowIntrinsicSizing={autoRowIntrinsicSizing}
+          />
         </FieldMessageRegion>
       ) : null}
     </>

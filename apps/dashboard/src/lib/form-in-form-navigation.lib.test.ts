@@ -52,21 +52,7 @@ describe('isInFormOnlyNavigation', () => {
       declared: undefined,
       expected: false,
     },
-    {
-      label: 'form identity mismatch',
-      current: { pathname: path, search: '?tab=main' },
-      next: { pathname: path, search: '?tab=extra' },
-      declared: ['tab'] as const,
-      formIdentity: 'entity-a',
-      nextFormIdentity: 'entity-b',
-      expected: false,
-    },
-  ])(
-    '$label → $expected',
-    ({ current, next, declared, formIdentity, nextFormIdentity, expected }) => {
-      expect(isInFormOnlyNavigation(current, next, declared, formIdentity, nextFormIdentity)).toBe(
-        expected,
-      )
-    },
-  )
+  ])('$label → $expected', ({ current, next, declared, expected }) => {
+    expect(isInFormOnlyNavigation(current, next, declared)).toBe(expected)
+  })
 })

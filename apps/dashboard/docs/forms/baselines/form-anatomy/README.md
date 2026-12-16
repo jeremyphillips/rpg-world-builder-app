@@ -2,7 +2,7 @@
 
 Dashboard-owned screenshots of representative form surfaces (comfortable density, 6px region gap). Captured against the live authoring UI; contract SSOT remains in `@rpg/ui` ([forms.md](../../../../../../packages/ui/docs/forms.md), [form-anatomy-consumers.md](../../../../../../packages/ui/docs/forms/form-anatomy-consumers.md)).
 
-**Evidence commit:** pin to the commit that owns these PNG blobs (`git rev-parse HEAD` when refreshing).
+**Evidence commit:** The screenshots were captured against implementation commit `168aaacbec34c4f5033a87c3ccde80aef7e208aa` (PNG blobs may have been stored in a later commit that is not the tested revision).
 
 **Origin:** dev proxy `http://localhost:8080`.
 

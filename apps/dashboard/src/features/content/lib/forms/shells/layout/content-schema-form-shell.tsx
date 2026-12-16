@@ -188,7 +188,6 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
   const inFormNavigation = tabbedFormTabs
     ? {
         inFormSearchParams: [CONTENT_FORM_TAB_SEARCH_PARAM] as const,
-        formIdentity: formKey,
       }
     : undefined
   const footerShellProps: ContentFormFooterShellProps<TFormValues> = {

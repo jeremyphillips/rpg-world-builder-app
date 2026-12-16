@@ -226,9 +226,10 @@ margins on field wrappers to substitute for these tokens. Detail:
 ### Headings
 
 Field labels, field-scale legends, and structural legends share one heading cluster
-(`FormFieldLabel`, `FormSectionHeader`, `FormHeadingStack`). Legend→description spacing stays
-inside the cluster; cluster→body uses `--form-heading-gap` for structural groups and
-`--field-region-gap` for field-scale groups. See
+(`FormFieldLabel`, `FormSectionHeader`, `FormHeadingRow`). Fieldset groups use the split legend:
+sr-only naming `<legend>` plus a visible heading box for name, actions, and hint.
+Legend→description spacing stays inside the cluster; cluster→body uses `--form-heading-gap` for
+structural groups and `--field-region-gap` for field-scale groups. See
 [heading-hierarchy.md](./forms/heading-hierarchy.md).
 
 ## Slot compositions (`kind: 'slot'`)
@@ -528,7 +529,7 @@ strings.
 | `FieldMessageRegion` | Hint (guidance)                 | `Field.Hint`, `FieldHintText`, field config `hint` on `FormField`               | Smaller, muted; below-label or below-control per `hintPosition`                                                                                                           |
 | `FieldMessageRegion` | Error (validation)              | `Field.Error`, `FieldErrorText`, validation on `renderRegisteredField`          | Destructive; open disclosure: suppresses below-control `hint`                                                                                                             |
 | `FieldMessageRegion` | Supporting / summary copy       | `FieldSupportingText`, disclosure `summary` → `OptionalDisclosureInheritedLine` | **Label px ladder**, normal weight, foreground (leading muted when split); optional disclosure uses `spacing="rhythm"` — no region `has-[*]:pt-*`, stack gap owns spacing |
-| `FieldMessageRegion` | Custom composition              | Hoisted row feedback (`resolveOptionalDisclosureHoistedFeedback`)               | `ReactNode` on the disclosure message track — wrap label-scale strings in `FieldSupportingText`                                                                           |
+| `FieldMessageRegion` | Custom composition              | Hoisted row feedback (optional disclosure in anatomy rows)                      | `ReactNode` on the disclosure message track — wrap label-scale strings in `FieldSupportingText`                                                                           |
 | `FieldControlRegion` | (control chrome, not copy role) | inputs, add/clear actions                                                       | Uses `controlSize`, not presentation `size`                                                                                                                               |
 
 **Optional disclosure leaf copy** (`renderRegisteredField` / `buildFieldPresenceRegions`) maps to the same contract:
@@ -559,10 +560,9 @@ Passing only `size={controlSize}` mis-scales labels and hints when control heigh
 #### Hoisting (anatomy rows)
 
 When an optional field is **open inside a `FieldRow`**, below-control hints and errors on the
-nested leaf would sit under the inner control, not the disclosure header. Schema renderers call
-[`resolveOptionalDisclosureHoistedFeedback`](../src/components/ui/optional-disclosure-open-feedback.lib.ts)
-so `hint` / `error` render on the disclosure message track instead. Below-label hints stay on the
-leaf field. Do not duplicate hoisted copy in `message`.
+nested leaf would sit under the inner control, not the disclosure header. Schema renderers hoist
+`hint` / `error` to the disclosure message track instead. Below-label hints stay on the leaf field.
+Do not duplicate hoisted copy in `message`.
 
 #### Anti-patterns
 

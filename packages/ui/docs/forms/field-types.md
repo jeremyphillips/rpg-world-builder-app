@@ -301,8 +301,8 @@ Never sacrifice a clear accessible name to make an action visually shorter.
   expanded by default.
 - Outside `<Form>` schema renderers, do not reintroduce a parallel disclosure shell — use
   `renderRegisteredField` (or `JoinedPairFieldRenderer`) so presence chrome stays on the binder
-  path. In anatomy rows, hoisted hints/errors use `resolveOptionalDisclosureHoistedFeedback` so
-  copy lands on the disclosure message track (not nested under the inner control). Joined-pair
+  path. In anatomy rows, hoisted hints/errors render on the disclosure message track (not nested
+  under the inner control). Joined-pair
   optional fields use `JoinedPairFieldForm` on `JoinedPairFieldRenderer` (same shell as standard
   joined pairs).
 

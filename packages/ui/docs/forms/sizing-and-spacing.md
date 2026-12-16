@@ -38,7 +38,10 @@ Each edge has a single owner. Probes live in `form-composition-geometry.ts` / ga
 | Copy-only / absent control participation | composition owner              | 0 band height          | Turn limit, proficiency open state                                             |
 | Stability reservation                    | `derivedMeta.reserveSpace`     | one caption line + gap | Same contract in `FieldLayout` and fieldset meta                               |
 
-Label band (D4): layout owner sets `min-height` on the visible field-scale name line; `--copy` and placement modifiers change typography only (guarded in `form-composition-spacing.guards.test.ts`).
+Label band (D4): layout owner sets `min-height` on the visible field-scale name line. `--copy`
+changes typography only (it does not set `min-height`). Inline placements
+`.ui-field-label--placement-inlineSwitch` and `--placement-inlineCheckbox` own their line height via
+`min-height` (guarded in `form-composition-spacing.guards.test.ts`).
 
 ## Form composition rhythm tokens
 
