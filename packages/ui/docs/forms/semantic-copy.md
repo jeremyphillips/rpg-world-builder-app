@@ -37,7 +37,7 @@ display-field variant catalog.
 | Composite summary  | `item.header.summary` on arrays; `optionalDisclosure.summary` on presence-backed fields — [array-field-authoring.md](./array-field-authoring.md), [optional-disclosure-ownership.md](./optional-disclosure-ownership.md). |
 | Preview            | `kind: 'display'` (`rulesPreview`); optional-disclosure `sourcePreview`; stored-asset preview hooks on file fields — [containers.md](./containers.md#display-fields).                                                     |
 | Operation status   | Feature-local status region (e.g. TabbedForm footer summary after submit) — [forms.md](../forms.md#tabbedform).                                                                                                           |
-| Local alert        | `kind: 'display'` with `variant: 'notice'` (`AdvisoryAlert` props).                                                                                                                                                       |
+| Local alert        | Copy on the owning `ConfirmDialog`, modal body, `Alert`, or other region-scoped shell — not `kind: 'display'`.                                                                                                            |
 | Independent notice | `kind: 'display'` (`text`, `notice`, `rulesPreview`, …).                                                                                                                                                                  |
 | Empty state        | Array empty-state chrome (`emptyState`, `emptyStatePrimary`); optional-disclosure add labels and collapsed affordances.                                                                                                   |
 
@@ -150,7 +150,7 @@ single field or heading:
 | **Empty state with action**        | Zero-row affordance includes the add/seed action label for that list or disclosure lane.                               |
 | **Preview**                        | Read-only snapshot (rules HTML, asset thumb, OD `sourcePreview`) — not a second label.                                 |
 | **Composite summary**              | Joins multiple bound paths for collapse chrome (`item.header.summary`, OD `summary`).                                  |
-| **Local alert**                    | Region-scoped advisory (availability, destructive row alert) — use `display` / item chrome APIs.                       |
+| **Local alert**                    | Confirm, modal, and recovery copy on the dialog or alert that owns the action — not `kind: 'display'`.                 |
 | **Nested field with label + hint** | Child leaves inside a named group already carry their own `label` and `hint`; do not hoist them to the parent heading. |
 
 ## Anti-patterns

@@ -40,7 +40,6 @@ export function LocationSettlementStartingDistrictsSlot() {
                     value={district.name}
                     onChange={(event) => updateDistrict(district.id, event.target.value)}
                     placeholder="Dock Ward"
-                    aria-label={`District name ${index + 1}`}
                     width="full"
                   />
                 </div>

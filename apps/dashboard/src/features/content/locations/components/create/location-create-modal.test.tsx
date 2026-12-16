@@ -1155,7 +1155,7 @@ describe('LocationCreateModal', () => {
 
     await continueSettlementSetup(user)
     await user.click(screen.getByRole('button', { name: 'Add district' }))
-    await user.type(screen.getByRole('textbox', { name: 'District name 1' }), 'Dock Ward')
+    await user.type(screen.getByRole('textbox', { name: 'District name' }), 'Dock Ward')
     await submitCreateForm(user)
 
     await waitFor(() => {
@@ -1184,7 +1184,7 @@ describe('LocationCreateModal', () => {
 
     await continueSettlementSetup(user)
     await user.click(screen.getByRole('button', { name: 'Add district' }))
-    await user.type(screen.getByRole('textbox', { name: 'District name 1' }), 'Dock Ward')
+    await user.type(screen.getByRole('textbox', { name: 'District name' }), 'Dock Ward')
 
     rerender(
       <QueryClientProvider client={queryClient}>

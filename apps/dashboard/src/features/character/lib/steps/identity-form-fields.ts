@@ -6,7 +6,6 @@ import {
   type CharacterBuildContext,
   type CharacterBuilderDraft,
   characterBuilderValidationMessages,
-  createEmptyCharacterBuilderDraft,
   formatFieldMessage,
   getAlignmentLabel,
   getGenderLabel,
@@ -16,7 +15,6 @@ import {
 import { CANVAS_SURFACE, toOptions, type FormItem } from '@rpg/ui/form'
 import { contentMediaSchema } from '@rpg/contracts'
 
-import { createStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
 import { resolveCharacterNameFieldHeadingHint } from '../naming/character-species-name-generation.lib'
 
 const narrativeFormItemSchema = z.object({
@@ -231,12 +229,3 @@ export function buildIdentityStepFormFields({
     },
   ]
 }
-
-export const identityFormFields: FormItem[] = buildIdentityStepFormFields({
-  buildContext: createStandaloneBuilderContextFixture(),
-  draft: createEmptyCharacterBuilderDraft(),
-  renderNameField: () => null,
-  renderGenerateNarrative: () => null,
-  renderDraftSync: () => null,
-  renderContinueRegistration: () => null,
-})

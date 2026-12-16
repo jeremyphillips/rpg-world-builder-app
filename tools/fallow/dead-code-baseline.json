@@ -1121,7 +1121,6 @@
     "apps/dashboard/src/features/character/lib/steps/fixed-scores-dnd.lib.ts:parseFixedScoresAbilityDropId",
     "apps/dashboard/src/features/character/lib/steps/fixed-scores-dnd.lib.ts:parseFixedScoresAssignedDndId",
     "apps/dashboard/src/features/character/lib/steps/fixed-scores-dnd.lib.ts:parseFixedScoresDropTarget",
-    "apps/dashboard/src/features/character/lib/steps/identity-form-fields.ts:identityFormFields",
     "apps/dashboard/src/features/character/npc/components/npc-bulk-actions-menu.tsx:NPC_BULK_ACTIONS_MENU_LABEL",
     "apps/dashboard/src/features/character/npc/components/npc-bulk-actions-menu.tsx:NPC_BULK_ACTION_EDIT_ROSTER_STATUS_LABEL",
     "apps/dashboard/src/features/character/npc/components/quick-npc/quick-npc-authoring-form.tsx:QUICK_NPC_CREATE_SUBMIT_LABEL",

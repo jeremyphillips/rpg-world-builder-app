@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { DEFAULT_SYSTEM_RULESET_ID, resolveXpThresholdsSummary } from '@rpg/contracts'
+import { InlineMetadata, SemanticText, Text } from '@rpg/ui'
 
 import { FeatureTableRow } from '@/features/content'
 import { TableBuilderModal } from '@/lib/table-builder/ui'
@@ -12,6 +13,7 @@ import {
   buildXpThresholdsHostConfig,
   mapXpThresholdsDraftToOverrides,
   resolveSystemXpEntries,
+  XP_REQUIRED_COLUMN_LABEL,
   type XpThresholdOverrideFormEntry,
 } from '../lib/rules/character-configuration/xp-thresholds-field.lib'
 
@@ -105,7 +107,29 @@ export function XpThresholdsField() {
   return (
     <>
       <FeatureTableRow
-        title={summary.label}
+        title={XP_REQUIRED_COLUMN_LABEL}
+        description={
+          summary.status === 'derived' ? (
+            <InlineMetadata role="supporting" density="compact" wrap={false}>
+              <InlineMetadata.Item>
+                <Text variant="muted" as="span">
+                  {summary.levelCount} levels
+                </Text>
+              </InlineMetadata.Item>
+              <InlineMetadata.Item>
+                <Text as="span" variant="supporting">
+                  <SemanticText tone="warning">
+                    {summary.derivedCount} threshold{summary.derivedCount === 1 ? '' : 's'} derived
+                  </SemanticText>
+                </Text>
+              </InlineMetadata.Item>
+            </InlineMetadata>
+          ) : (
+            <Text variant="muted" as="span">
+              {summary.label}
+            </Text>
+          )
+        }
         editLabel="Edit table"
         onEdit={() => setModalOpen(true)}
       />
