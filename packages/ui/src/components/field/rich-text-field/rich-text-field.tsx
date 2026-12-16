@@ -8,7 +8,7 @@ import type { FieldHintPosition } from '../anatomy/field.variants'
 import type {
   RichTextLinkPickerContentTypeOption,
   RichTextLinkPickerInternalOption,
-} from '../../ui/rich-text-link-picker.client'
+} from '../../rich-text/rich-text-link-picker.client'
 
 import type { FieldChromeProps } from '../anatomy/field-chrome.variants'
 import type { FieldValidationProps } from '../anatomy/field-validation-props'

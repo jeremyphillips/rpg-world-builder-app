@@ -15,7 +15,7 @@ export {
   UI_TABS_LIST_APPEARANCE_CLASSES,
   UI_TABS_TRIGGER_APPEARANCE_CLASSES,
 } from '../components/ui/tabs.variants'
-export { UI_BADGE_APPEARANCE_CLASSES } from '../components/ui/badge-appearance.lib'
+export { UI_BADGE_APPEARANCE_CLASSES } from '../components/status/badge-appearance.lib'
 export {
   UI_BUTTON_APPEARANCE_CLASSES,
   UI_BUTTON_SIZE_CLASSES,
@@ -48,8 +48,8 @@ export {
   UI_CHOICE_CONTROL_KIND_CLASSES,
 } from '../components/choice/choice-control.styles'
 export { UI_COMPACT_CONTROL_SIZE_CLASSES } from '../components/ui/compact-control.styles'
-export { UI_BADGE_SIZE_CLASSES } from '../components/ui/badge.variants'
-export { UI_CHIP_REMOVE_SIZE_CLASSES, UI_CHIP_SIZE_CLASSES } from '../components/ui/chip.lib'
+export { UI_BADGE_SIZE_CLASSES } from '../components/status/badge.variants'
+export { UI_CHIP_REMOVE_SIZE_CLASSES, UI_CHIP_SIZE_CLASSES } from '../components/status/chip.lib'
 export {
   UI_FIELD_CONTROL_DIGITS_SIZE_CLASSES,
   UI_FIELD_CONTROL_MULTILINE_SIZE_CLASSES,
@@ -65,12 +65,12 @@ export { UI_FLOATING_LABEL_SIZE_CLASSES } from '../components/field/anatomy/floa
 export {
   UI_INTERACTIVE_ROW_HOVER_CLASSES,
   UI_INTERACTIVE_ROW_SELECTED_CLASSES,
-} from '../components/ui/interactive-row.styles'
+} from '../components/list/interactive-row.styles'
 
-export { UI_LIST_DENSITY_CLASSES } from '../components/ui/list-density.tokens'
+export { UI_LIST_DENSITY_CLASSES } from '../components/list/list-density.tokens'
 
 export { UI_AVATAR_SIZE_CLASSES } from '../components/ui/avatar.variants'
-export { UI_TOAST_TONE_CLASSES } from '../components/ui/toast.variants'
+export { UI_TOAST_TONE_CLASSES } from '../components/toast/toast.variants'
 export {
   UI_SEMANTIC_TEXT_EMPHASIS_CLASSES,
   UI_SEMANTIC_TEXT_TONE_CLASSES,

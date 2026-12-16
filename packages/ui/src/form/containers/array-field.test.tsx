@@ -17,7 +17,7 @@ import { ArrayFormItemSection } from '../renderers/array/array-form-item-section
 import type { FormItem } from '../field-config'
 import { readArrayItemCollapseOverrides } from '../config/array/array-item-collapse-storage.lib'
 import { submitAndExpectPayload } from '../test-utils'
-import { collapsibleListItemHeaderVerticalPaddingVariants } from '../../components/ui/collapsible-list-item/collapsible-list-item.variants'
+import { collapsibleListItemHeaderVerticalPaddingVariants } from '../../components/list/collapsible-list-item/collapsible-list-item.variants'
 import {
   movementChromeStabilityFields,
   movementChromeStabilitySchema,

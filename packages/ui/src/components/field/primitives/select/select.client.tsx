@@ -1,11 +1,11 @@
 'use client'
-import { Icon } from '../../../ui/icon/icon'
+import { Icon } from '../../../icon/icon'
 
 import * as React from 'react'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { cn } from '../../../../lib/utils'
 import { establishSurfaceCurrent } from '../../../ui/surface-current.lib'
-import { SelectLayerPortal } from '../../../ui/layer-portal-container.client'
+import { SelectLayerPortal } from '../../../layer-portal/layer-portal-container.client'
 import type { FieldControlVariantProps } from '../../anatomy/field-control.variants'
 import type { FieldDigits } from '../../anatomy/field-digit-metrics'
 import { selectTriggerShellClasses } from './select-compact-trigger.variants'

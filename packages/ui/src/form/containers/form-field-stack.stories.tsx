@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Text } from '../../components/ui/text'
 
 import { Button } from '../../components/ui/button.client'
-import { Modal } from '../../components/ui/modal.client'
+import { Modal } from '../../components/dialog/modal/modal.client'
 import type { FormItem } from '../field-config'
 import { FormFieldStack } from './form-field-stack.client'
 

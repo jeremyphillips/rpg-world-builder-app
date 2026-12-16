@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { DataTableFilterChrome } from '../components/ui/data-table-filter-chrome.client'
+import { DataTableFilterChrome } from '../components/data-table/data-table-filter-chrome.client'
 import {
   createBooleanFilter,
   createChipsFilter,

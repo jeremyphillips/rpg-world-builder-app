@@ -1,5 +1,5 @@
 'use client'
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 
 import { useTheme } from '../../providers/theme-provider.client'
 import { Switch } from '../choice/switch.client'

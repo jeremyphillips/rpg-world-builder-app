@@ -1,6 +1,6 @@
 import type { FormDisplayBlock, FormDisplayTextRole } from '../../field-config/display-config.types'
 import { AdvisoryAlert } from '../../../components/ui/advisory-alert'
-import { RulesPreview } from '../../../components/ui/rules-preview'
+import { RulesPreview } from '../../../components/rules-preview/rules-preview'
 import { Text } from '../../../components/ui/text'
 import { FormDisplayFeatureTableRow } from '../../display/form-display-feature-table-row.client'
 

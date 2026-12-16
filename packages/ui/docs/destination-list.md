@@ -2,7 +2,7 @@
 
 Grouped navigation items — shared link-root behavior with navigable `Card` and static `EntityCard`, distinct list chrome.
 
-Source: `packages/ui/src/components/ui/destination-list.tsx`, `destination-list.css`, `navigable-link-root.lib.ts`.
+Source: `packages/ui/src/components/list/destination-list.tsx`, `destination-list.css`, `navigable-link-root.lib.ts`.
 
 Entity-rich pickers (combobox, menus) stay on `InteractiveList` + `InteractiveListRow`. For choosing among `Card`, entity surfaces, and list rows, see the dashboard [card-guide](../../../apps/dashboard/docs/card-guide.md).
 

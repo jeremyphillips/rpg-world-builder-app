@@ -5,9 +5,9 @@ informational side panels). Grammar inventory and ownership model:
 [drawer-architecture.md](./drawer-architecture.md).
 
 Picker workflows use `@rpg/ui`
-[`CatalogPickerSheet`](../../../packages/ui/src/components/ui/catalog-picker-sheet.client.tsx);
+[`CatalogPickerSheet`](../../../packages/ui/src/components/catalog-picker/catalog-picker-sheet.client.tsx);
 read-only builder dossiers use allowlisted
-[`BuilderOptionDetailsSheet`](../../../packages/ui/src/components/ui/builder-option-details-sheet.client.tsx).
+[`BuilderOptionDetailsSheet`](../../../packages/ui/src/components/dialog/sheet/builder-option-details-sheet.client.tsx).
 
 ## Ownership layers
 

@@ -21101,7 +21101,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/catalog-filter-chips.stories.tsx",
+      "path": "packages/ui/src/components/catalog-picker/__stories__/catalog-filter-chips.stories.tsx",
       "line": 49,
       "column": 9,
       "context": "story_fixture",
@@ -21110,7 +21110,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/catalog-filter-chips.stories.tsx",
+      "path": "packages/ui/src/components/catalog-picker/__stories__/catalog-filter-chips.stories.tsx",
       "line": 65,
       "column": 12,
       "context": "story_fixture",
@@ -21119,7 +21119,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/catalog-picker-sheet.types.ts",
+      "path": "packages/ui/src/components/catalog-picker/catalog-picker-sheet.types.ts",
       "line": 66,
       "column": 3,
       "context": "comment",
@@ -21128,7 +21128,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/catalog-toolbar.stories.tsx",
+      "path": "packages/ui/src/components/catalog-picker/__stories__/catalog-toolbar.stories.tsx",
       "line": 52,
       "column": 75,
       "context": "story_fixture",
@@ -21137,7 +21137,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/catalog-toolbar.stories.tsx",
+      "path": "packages/ui/src/components/catalog-picker/__stories__/catalog-toolbar.stories.tsx",
       "line": 55,
       "column": 16,
       "context": "story_fixture",

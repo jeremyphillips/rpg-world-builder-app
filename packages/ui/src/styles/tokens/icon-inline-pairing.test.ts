@@ -8,7 +8,7 @@ const stylesDir = join(fileURLToPath(import.meta.url), '../..')
 const sharedUtilitiesPath = join(stylesDir, 'shared.utilities.css')
 const proseUtilitiesPath = join(stylesDir, 'prose.utilities.css')
 const baseCssPath = join(stylesDir, 'base.css')
-const iconCssPath = join(stylesDir, '../components/ui/icon/icon.css')
+const iconCssPath = join(stylesDir, '../components/icon/icon.css')
 
 function ownersBlock(css: string): string {
   const start = css.indexOf('@layer utilities {\n  .text-xs {')

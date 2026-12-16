@@ -1,5 +1,5 @@
 import type { ContentCardDensity } from './content-card.variants'
-import type { IdentityFrameSize } from './identity-frame-tokens.variants'
+import type { IdentityFrameSize } from '../list/identity-frame-tokens.variants'
 
 export function resolveContentCardMediaFrameSize(
   density: ContentCardDensity,

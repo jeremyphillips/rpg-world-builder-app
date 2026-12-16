@@ -3,7 +3,7 @@
 import * as React from 'react'
 
 import type { ButtonVariantProps } from './button.variants'
-import { ActionIcon } from './action-icon.client'
+import { ActionIcon } from '../icon/action-icon.client'
 import { Button } from './button.client'
 import { resolveCollectionAddDisabledProps } from './collection-add-control.lib'
 

@@ -2,7 +2,7 @@ import { cn } from '../../../lib/utils'
 import {
   interactiveListPanelVariants,
   interactiveListPopoverHostClasses,
-} from '../../ui/interactive-list.variants'
+} from '../../list/interactive-list.variants'
 import { fieldSizeTypographyClasses, type FieldSizeToken } from '../anatomy/field-sizing.variants'
 import type { FieldSize } from '../anatomy/field.client'
 /** Trigger placeholder / selected value type scale — matches single-line field controls. */

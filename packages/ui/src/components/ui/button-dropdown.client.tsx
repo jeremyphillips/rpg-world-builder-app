@@ -1,11 +1,11 @@
 'use client'
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 
 import * as React from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { resolveComboboxSearchFieldSizeForButtonSize } from '../../components/field/anatomy/field-sizing.variants'
 import { cn } from '../../lib/utils'
-import { POPOVER_INTERACTIVE_LIST_DENSITY } from './list-density.lib'
+import { POPOVER_INTERACTIVE_LIST_DENSITY } from '../list/list-density.lib'
 import { ActionButton } from './action-button.client'
 import { Button } from './button.client'
 import { ComboboxSearchField } from '../field/combobox-field/combobox-field-parts.client'
@@ -14,11 +14,11 @@ import {
   InteractiveListEmpty,
   InteractiveList,
   type InteractiveListProps,
-} from './interactive-list.client'
-import { ListGroupHeading } from './list-group-heading.client'
-import { listGroupHeadingVariants } from './list-group-heading.variants'
-import { InteractiveListRow } from './interactive-list-row.client'
-import { InteractiveListViewport } from './interactive-list-viewport.client'
+} from '../list/interactive-list.client'
+import { ListGroupHeading } from '../list/list-group-heading.client'
+import { listGroupHeadingVariants } from '../list/list-group-heading.variants'
+import { InteractiveListRow } from '../list/interactive-list-row.client'
+import { InteractiveListViewport } from '../list/interactive-list-viewport.client'
 import { NavigationChevron } from './navigation-chevron.client'
 import { useButtonDropdownControl } from './use-button-dropdown-control.client'
 import { joinInlineMetadata } from '@rpg/contracts/primitives'

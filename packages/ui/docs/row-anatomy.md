@@ -4,7 +4,7 @@
 alignment, every slot is a cell placed on a named track, and no consumer self-aligns or
 offsets a cell to "fix" alignment.
 
-Source: `packages/ui/src/components/ui/row-anatomy/`. Live catalog of every surface:
+Source: `packages/ui/src/components/row-anatomy/`. Live catalog of every surface:
 dashboard Storybook **Recipes / Cards and Rows** (`apps/dashboard/src/stories/card-recipes/`).
 Entity-family usage: start with [card-guide](../../../apps/dashboard/docs/card-guide.md); entity rules in [entity-surfaces.md](../../../apps/dashboard/docs/entity-surfaces.md).
 

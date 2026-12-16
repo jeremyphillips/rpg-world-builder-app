@@ -253,7 +253,7 @@ Two independent SSOT axes in `@rpg/ui` — compose separately or use named pairi
 
 ### Glyph scale (general UI)
 
-Module: [`icon/icon.types.ts`](../src/components/ui/icon/icon.types.ts), [`icon/icon.css`](../src/components/ui/icon/icon.css). Full guide: [icon-registry.md](./icon-registry.md).
+Module: [`icon.types.ts`](../src/components/icon/icon.types.ts), [`icon.css`](../src/components/icon/icon.css). Full guide: [icon-registry.md](./icon-registry.md).
 
 | Step | px  | `Icon` `size` | Role                                                 |
 | ---- | --- | ------------- | ---------------------------------------------------- |
@@ -337,7 +337,7 @@ Enforcement: `icon-glyph-sizing-ban.test.ts` (UI, dashboard, bench), ESLint `rpg
 
 ### StatusIcon exceptions
 
-Module: [`status-icon.css`](../src/components/ui/status-icon.css) + [`status-icon.variants.ts`](../src/components/ui/status-icon.variants.ts)
+Module: [`status-icon.css`](../src/components/status/status-icon.css) + [`status-icon.variants.ts`](../src/components/status/status-icon.variants.ts)
 
 Disc tone and diameter use `ui-status-icon--{ready|needs-attention|incomplete|off|none|not-configured}` and `ui-status-icon--{sm|md|lg}` (12 / 16 / 20px discs — not icon-glyph `sm`/`md`).
 

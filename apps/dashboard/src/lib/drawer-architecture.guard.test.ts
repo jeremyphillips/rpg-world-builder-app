@@ -109,7 +109,7 @@ const PRODUCTION_DRAWER_SURFACES: readonly { label: string; path: string }[] = [
   },
   {
     label: 'BuilderOptionDetailsSheet',
-    path: 'packages/ui/src/components/ui/builder-option-details-sheet.client.tsx',
+    path: 'packages/ui/src/components/dialog/sheet/builder-option-details-sheet.client.tsx',
   },
 ]
 

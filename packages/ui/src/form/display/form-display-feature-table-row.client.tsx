@@ -4,10 +4,10 @@ import { Card } from '../../components/ui/card'
 import {
   EntityRowInlineBadge,
   EntityRowInlineDensityProvider,
-} from '../../components/ui/entity-row-inline-badge.client'
-import { Icon } from '../../components/ui/icon/icon'
-import { IconContainer } from '../../components/ui/icon-container.client'
-import { IdentityRow } from '../../components/ui/identity-row.client'
+} from '../../components/list/entity-row-inline-badge.client'
+import { Icon } from '../../components/icon/icon'
+import { IconContainer } from '../../components/icon/icon-container.client'
+import { IdentityRow } from '../../components/list/identity-row.client'
 import type { FormDisplayFeatureTableRowBlock } from '../field-config/display-config.types'
 
 export function FormDisplayFeatureTableRow({

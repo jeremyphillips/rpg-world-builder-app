@@ -23,8 +23,8 @@ import type { FieldOption } from '../../../form/field-config/field-options'
 import type { FieldWidth } from '../anatomy/field-control.variants'
 import type { SelectFieldValueProps } from '../select-field/select-field-value-props'
 import type { FieldLabelPresentationProps } from '../anatomy/field-label-props'
-import { Chip, type ChipSize } from '../../ui/chip.client'
-import { ChipGroup } from '../../ui/chip-group.client'
+import { Chip, type ChipSize } from '../../status/chip.client'
+import { ChipGroup } from '../../status/chip-group.client'
 import {
   type ChipsCollectiveSelection,
   chipsCollectiveDisplayValue,
@@ -352,4 +352,4 @@ export function ChipsFormField(props: ChipsFieldProps) {
   return <ChipsField {...props} />
 }
 
-export type { ChipSize } from '../../ui/chip.lib'
+export type { ChipSize } from '../../status/chip.lib'

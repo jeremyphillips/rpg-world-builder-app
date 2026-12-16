@@ -2,7 +2,7 @@
 
 import { formatChoiceChosenCounter, type ChoiceCounterVerb } from '@rpg/contracts'
 
-import { StatusIcon } from '../ui/status-icon.client'
+import { StatusIcon } from '../status/status-icon.client'
 import {
   CHOICE_SELECTION_COUNTER_DEFAULT_SIZE,
   choiceSelectionCounterCompleteLabelVariants,

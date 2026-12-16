@@ -1,5 +1,5 @@
 'use client'
-import { Icon } from '../../ui/icon/icon'
+import { Icon } from '../../icon/icon'
 
 import type * as React from 'react'
 import { cn } from '../../../lib/utils'

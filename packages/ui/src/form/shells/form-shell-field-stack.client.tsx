@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { DialogPanelScrollRegion } from '../../components/ui/dialog-panel-scroll-region.client'
+import { DialogPanelScrollRegion } from '../../components/dialog/panel/dialog-panel-scroll-region.client'
 import { FormItems } from '../containers/form-items.client'
 import { FormRhythmStack } from '../context/form-section.context'
 import { FormActionsBar, type FormActionsBarPlacement } from '../chrome/form-actions-bar'

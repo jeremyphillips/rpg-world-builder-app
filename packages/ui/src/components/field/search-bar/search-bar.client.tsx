@@ -3,7 +3,7 @@
 import * as React from 'react'
 
 import { cn } from '../../../lib/utils'
-import { Icon } from '../../ui/icon/icon'
+import { Icon } from '../../icon/icon'
 import { FieldClearAffordanceButton } from '../anatomy/field-clear-affordance.client'
 import { Input, type InputProps } from '../primitives/input/input.client'
 import type { FieldSize } from '../anatomy/field.client'

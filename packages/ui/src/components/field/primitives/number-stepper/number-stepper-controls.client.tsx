@@ -1,13 +1,13 @@
 'use client'
-import { Icon } from '../../../ui/icon/icon'
+import { Icon } from '../../../icon/icon'
 
-import { ActionIcon } from '../../../ui/action-icon.client'
+import { ActionIcon } from '../../../icon/action-icon.client'
 import {
   numberStepperButtonVariants,
   type NumberStepperButtonAppearance,
   type NumberStepperSize,
 } from './number-stepper.variants'
-import type { IconSize } from '../../../ui/icon/icon.types'
+import type { IconSize } from '../../../icon/icon.types'
 
 function resolveNumberStepperLeftIconSize(size: NumberStepperSize): IconSize {
   if (size === 'xs' || size === 'sm') return 'sm'

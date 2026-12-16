@@ -18,9 +18,9 @@ describe('facing presentation import guard', () => {
     ["import * as UI from '@rpg/ui'; export const Panel = UI.FacingHostPanel", true],
     ["export { FacingHostPanel } from '@rpg/ui'", true],
     ["export * from '@rpg/ui'", true],
-    ["import { FacingHostPanel } from '@rpg/ui/components/ui/facing-host-panel'", true],
+    ["import { FacingHostPanel } from '@rpg/ui/components/rules-preview/facing-host-panel'", true],
     [
-      "import { FacingHostPanel } from '../../../../../../../../../packages/ui/src/components/ui/facing-host-panel'",
+      "import { FacingHostPanel } from '../../../../../../../../../packages/ui/src/components/rules-preview/facing-host-panel'",
       true,
     ],
     [

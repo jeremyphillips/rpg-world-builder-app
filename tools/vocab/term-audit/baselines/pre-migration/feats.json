@@ -3749,7 +3749,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
       "line": 192,
       "column": 19,
       "context": "story_fixture",
@@ -3857,7 +3857,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
       "line": 27,
       "column": 11,
       "context": "story_fixture",
@@ -3866,7 +3866,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
       "line": 28,
       "column": 18,
       "context": "story_fixture",
@@ -3875,7 +3875,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
       "line": 54,
       "column": 1,
       "context": "comment",
@@ -3884,7 +3884,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.client.tsx",
+      "path": "packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx",
       "line": 38,
       "column": 12,
       "context": "unknown",
@@ -3893,7 +3893,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.client.tsx",
+      "path": "packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx",
       "line": 38,
       "column": 27,
       "context": "label",
@@ -3903,7 +3903,7 @@
       "suggestion": "getContentTypeItemLabel('feats')"
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
       "line": 33,
       "column": 11,
       "context": "test_expectation",
@@ -3912,7 +3912,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
       "line": 34,
       "column": 18,
       "context": "test_expectation",
@@ -3921,7 +3921,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
       "line": 105,
       "column": 55,
       "context": "test_expectation",
@@ -3930,7 +3930,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 25,
       "column": 9,
       "context": "story_fixture",
@@ -3939,7 +3939,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 26,
       "column": 12,
       "context": "story_fixture",
@@ -3948,7 +3948,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 27,
       "column": 11,
       "context": "story_fixture",
@@ -3957,7 +3957,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 28,
       "column": 18,
       "context": "story_fixture",
@@ -3966,7 +3966,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 34,
       "column": 11,
       "context": "story_fixture",
@@ -3975,7 +3975,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 35,
       "column": 18,
       "context": "story_fixture",
@@ -3984,7 +3984,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
       "line": 30,
       "column": 11,
       "context": "test_expectation",
@@ -3993,7 +3993,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
       "line": 31,
       "column": 18,
       "context": "test_expectation",

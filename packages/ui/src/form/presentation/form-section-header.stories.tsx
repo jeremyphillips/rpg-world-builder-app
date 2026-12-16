@@ -1,5 +1,5 @@
 'use client'
-import { Icon } from '../../components/ui/icon/icon'
+import { Icon } from '../../components/icon/icon'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '../../components/ui/button.client'

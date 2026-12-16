@@ -4,7 +4,7 @@ import { expectNoAxeViolations } from '@rpg/ui/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ComboboxField } from '../combobox-field.client'
-import { LayerPortalContainerProvider } from '../../../ui/layer-portal-container.client'
+import { LayerPortalContainerProvider } from '../../../layer-portal/layer-portal-container.client'
 import { FieldRow } from '../../groups/field-row'
 import { SelectField } from '../../select-field/select-field'
 

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { FilterPopover } from './filter-popover.client'
-import { LayerPortalContainerProvider } from './layer-portal-container.client'
+import { LayerPortalContainerProvider } from '../layer-portal/layer-portal-container.client'
 
 beforeAll(() => {
   if (!Element.prototype.hasPointerCapture) {

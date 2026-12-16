@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 import { SPINNER_ICON_SIZES } from './spinner.lib'
 import { spinnerVariants, type SpinnerVariantProps } from './spinner.variants'
 

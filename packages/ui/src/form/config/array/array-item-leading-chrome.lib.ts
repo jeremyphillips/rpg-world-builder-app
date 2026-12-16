@@ -3,4 +3,4 @@ export {
   resolveCollapsibleListItemLeadingChrome as resolveArrayItemLeadingChrome,
   type CollapsibleListItemLeadingChromeOptions as ArrayItemLeadingChromeOptions,
   type ResolvedCollapsibleListItemLeadingChrome as ResolvedArrayItemLeadingChrome,
-} from '../../../components/ui/collapsible-list-item/collapsible-list-item-leading-chrome.lib'
+} from '../../../components/list/collapsible-list-item/collapsible-list-item-leading-chrome.lib'

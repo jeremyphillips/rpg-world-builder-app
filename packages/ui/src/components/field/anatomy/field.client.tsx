@@ -23,7 +23,7 @@ import {
 } from './field.variants'
 import type { FieldLabelVisibility } from '../../../form/form-heading.lib'
 import { resolveControlRequiredProps } from './field-required.lib'
-import { Icon } from '../../ui/icon/icon'
+import { Icon } from '../../icon/icon'
 
 interface FieldContextValue {
   controlId: string

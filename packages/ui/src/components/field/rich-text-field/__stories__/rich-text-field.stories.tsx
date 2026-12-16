@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { RichTextField } from '../rich-text-field'
-import type { RichTextLinkPickerInternalOption } from '../../../ui/rich-text-link-picker.types'
+import type { RichTextLinkPickerInternalOption } from '../../../rich-text/rich-text-link-picker.types'
 
 const demoInternalLinkOptions: RichTextLinkPickerInternalOption[] = [
   {

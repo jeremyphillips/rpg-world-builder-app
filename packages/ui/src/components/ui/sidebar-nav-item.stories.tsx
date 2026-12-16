@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 import { sidebarNavItemVariants } from './sidebar-nav-item.variants'
 
 const meta = {

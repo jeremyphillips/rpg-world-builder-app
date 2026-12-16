@@ -1,11 +1,11 @@
-import { Icon } from '../../ui/icon/icon'
+import { Icon } from '../../icon/icon'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 import { cn } from '../../../lib/utils'
 import { resolveChromeClasses } from '../../ui/chrome.variants'
 import type { FieldSize } from '../anatomy/field.client'
 import type { FieldGroupSummary, FieldGroupSummaryStatusTone } from './field-group-disclosure.types'
-import type { StatusDotVariantProps } from '../../ui/status-dot.variants'
+import type { StatusDotVariantProps } from '../../status/status-dot.variants'
 import {
   fieldGroupSummaryPrimaryVariants,
   fieldGroupSummaryStatusLineVariants,
@@ -25,7 +25,7 @@ import {
   fieldGroupSummaryTriggerTypographyClasses,
 } from './field-group-summary-trigger.variants'
 import { InlineMetadata } from '../../ui/inline-metadata'
-import { StatusDot } from '../../ui/status-dot'
+import { StatusDot } from '../../status/status-dot'
 import { Text } from '../../ui/text'
 
 export type FieldGroupSummaryTriggerProps = Omit<

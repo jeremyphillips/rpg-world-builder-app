@@ -1,4 +1,4 @@
-import type { IconSize } from './icon/icon.types'
+import type { IconSize } from '../icon/icon.types'
 import type { SpinnerVariantProps } from './spinner.variants'
 
 export const SPINNER_ICON_SIZES = {

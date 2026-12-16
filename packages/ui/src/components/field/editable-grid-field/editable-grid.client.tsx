@@ -6,13 +6,13 @@ import type { ReactNode } from 'react'
 
 import { cn } from '../../../lib/utils'
 import { Button } from '../../ui/button.client'
-import { ConfirmDialog } from '../../ui/confirm-dialog.client'
+import { ConfirmDialog } from '../../dialog/modal/confirm-dialog.client'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '../../ui/dropdown-menu.client'
+} from '../../popover/dropdown-menu.client'
 import type { FieldLabelVisibility } from '../../../form/form-heading.lib'
 import { Field } from '../anatomy/field.client'
 import { FieldLegendInfoSibling, FieldLegendLabel } from '../anatomy/field-label-content'
@@ -26,7 +26,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../primitives/select/select.client'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/table'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../data-table/table'
 import {
   editableGridColumnHeaderVariants,
   editableGridControlVariants,

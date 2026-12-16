@@ -15,7 +15,7 @@
         "count": 2
       }
     },
-    "packages/ui/src/components/ui/rich-text-content.variants.ts": {
+    "packages/ui/src/components/rich-text/rich-text-content.variants.ts": {
       "--tw-prose-body": {
         "category": "plugin-api",
         "reason": "Overrides @tailwindcss/typography prose color variables.",

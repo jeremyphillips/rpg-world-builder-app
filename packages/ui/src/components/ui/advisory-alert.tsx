@@ -1,6 +1,6 @@
 import { Alert, type AlertVariant } from './alert'
-import type { IconName } from './icon/icon-glyphs'
-import { Icon } from './icon/icon'
+import type { IconName } from '../icon/icon-glyphs'
+import { Icon } from '../icon/icon'
 
 export const ADVISORY_TONES = ['info', 'warning', 'error'] as const
 

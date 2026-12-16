@@ -12,7 +12,7 @@ import {
   cardSurfaceVariants,
   type CardSurfaceTone,
 } from './card.variants'
-import { IdentityRowHeadingLine } from './identity-row.client'
+import { IdentityRowHeadingLine } from '../list/identity-row.client'
 import { Input } from '../field/primitives/input/input.client'
 import { RadioOptionCard } from '../field/radio-group-field/radio-option-card.client'
 import { RadioGroup } from '../choice/radio-group.client'

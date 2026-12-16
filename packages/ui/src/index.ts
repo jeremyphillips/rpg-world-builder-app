@@ -69,148 +69,37 @@ export {
   type AdvisoryAlertProps,
   type AdvisoryTone,
 } from './components/ui/advisory-alert'
-export {
-  RULES_PREVIEW_DEFAULT_LABEL,
-  RulesPreview,
-  type RulesPreviewContent,
-  type RulesPreviewMetadataRow,
-  type RulesPreviewProps,
-} from './components/ui/rules-preview'
-export {
-  FeatureRulesContent,
-  type FeatureRulesContentProps,
-} from './components/ui/feature-rules-content'
-export { FacingBody, type FacingBodyProps } from './components/ui/facing-body'
-export {
-  FacingHostPanel,
-  type FacingHostPanelModel,
-  type FacingHostPanelProps,
-} from './components/ui/facing-host-panel'
-export { StatBlockLead, type StatBlockLeadProps } from './components/ui/stat-block-lead'
-export { StatBlockProseView } from './components/ui/stat-block-prose'
+
+export * from './components/rules-preview'
+
 export {
   alertVariants,
   ALERT_DENSITIES,
   ALERT_VARIANTS,
   type AlertVariantProps,
 } from './components/ui/alert.variants'
-export { Toast, ToastPresentation, type ToastProps } from './components/ui/toast.client'
-export { toastVariants, TOAST_TONES, type ToastVariantProps } from './components/ui/toast.variants'
-export { ToastViewport, type ToastViewportProps } from './components/ui/toast-viewport.client'
-export { ToastProvider, toast } from './components/ui/toast-provider.client'
-export {
-  ToastScopeProvider,
-  useToastScope,
-  type ToastScopeProviderProps,
-} from './components/ui/toast-scope.client'
-export {
-  TOAST_DURATION,
-  TOAST_MAX_VISIBLE,
-  TOAST_DISMISS_LABEL,
-  resolveToastDuration,
-  createToastStore,
-  type ToastAction,
-  type ToastOptions,
-  type ToastRecord,
-  type ToastStore,
-  type ToastTone,
-} from './components/ui/toast-manager.client'
-export { RichTextContent, type RichTextContentProps } from './components/ui/rich-text-content'
-export { MarkdownContent, type MarkdownContentProps } from './components/ui/markdown-content'
-export {
-  richTextContentVariants,
-  richTextEditorProseClasses,
-  richTextProseSizeClasses,
-  type RichTextContentVariantProps,
-} from './components/ui/rich-text-content.variants'
-export {
-  extractRichTextContent,
-  looksLikeRichTextHtml,
-  normalizeRichTextHtml,
-  richTextHtmlEquals,
-} from './components/ui/rich-text-html'
-export {
-  extractTableEmbedIds,
-  richTextHtmlHasTableEmbeds,
-} from './components/ui/rich-text-table-embed.lib'
+
+export * from './components/toast'
+
+export * from './components/rich-text'
+
 export {
   RICH_TEXT_TABLE_EMBED_ATTR,
   RICH_TEXT_TABLE_EMBED_SANITIZE_ATTRS,
 } from './lib/rich-text-table-embed-attrs'
-export type {
-  RichTextTableEmbedHost,
-  RichTextTableEmbedCreateSession,
-  RichTextTableEmbedResolved,
-} from './components/ui/rich-text-table-embed.types'
-export {
-  registerRichTextTableEmbedHost,
-  getRichTextTableEmbedHost,
-  useRichTextTableEmbedHost,
-  RichTextTableEmbedHostRegistrar,
-} from './components/ui/rich-text-table-embed-host.client'
+
 export { Avatar, type AvatarProps } from './components/ui/avatar.client'
 export { avatarVariants, type AvatarVariantProps } from './components/ui/avatar.variants'
-export { MediaImage, type MediaImageProps } from './components/ui/media-image.client'
-export {
-  mediaImageVariants,
-  mediaImagePlaceholderVariants,
-  type MediaImageVariantProps,
-} from './components/ui/media-image.variants'
-export {
-  MediaCompactPreview,
-  type MediaCompactPreviewProps,
-} from './components/ui/media-compact-preview.client'
-export {
-  MediaFieldSummary,
-  MEDIA_FIELD_SUMMARY_TILE_BUDGET,
-  type MediaFieldSummaryItem,
-  type MediaFieldSummaryProps,
-} from './components/ui/media-field-summary.client'
-export {
-  MEDIA_FIELD_SUMMARY_MANAGE_IMAGES_LABEL,
-  resolveCompactSummaryCopy,
-  resolveExpandedCapacityHint,
-  resolveMediaFieldCountFigures,
-} from './components/ui/media-field-summary.lib'
+
+export * from './components/media'
+
 export { eyebrowVariants, type EyebrowVariantProps } from './components/ui/eyebrow.variants'
 export { Eyebrow, type EyebrowProps } from './components/ui/eyebrow'
-export {
-  IconContainer,
-  type IconContainerProps,
-  type IconContainerShape,
-  type IconContainerSize,
-} from './components/ui/icon-container.client'
-export { iconContainerVariants } from './components/ui/icon-container.variants'
-export { Icon } from './components/ui/icon/icon'
-export {
-  DisclosureIndicator,
-  type DisclosureIndicatorProps,
-} from './components/ui/disclosure-indicator.client'
-export {
-  ICON_SIZES,
-  type IconName,
-  type IconProps,
-  type IconSize,
-  type IconSizeMode,
-} from './components/ui/icon/icon.types'
-export { IdentityFrame, type IdentityFrameProps } from './components/ui/identity-frame.client'
-export {
-  identityFrameVariants,
-  identityFrameImageVariants,
-  identityFrameFallbackVariants,
-  identityInsetRowVariants,
-} from './components/ui/identity-frame.variants'
-export {
-  IDENTITY_FRAME_SIZES,
-  IDENTITY_FRAME_SHAPES,
-  IDENTITY_FRAME_FITS,
-  identityFrameSizeClasses,
-  identityFrameShapeClasses,
-  identityFrameFitClasses,
-  type IdentityFrameSize,
-  type IdentityFrameShape,
-  type IdentityFrameFit,
-} from './components/ui/identity-frame-tokens.variants'
+
+export * from './components/icon'
+
+export * from './components/list'
+
 export { EmptyPanel, type EmptyPanelProps } from './components/ui/empty-panel.client'
 export {
   CollectionAddControl,
@@ -262,18 +151,7 @@ export {
   type MetadataListSize,
   type MetadataListValueTrack,
 } from './components/ui/metadata-list.variants'
-export { ActionIcon, type ActionIconProps } from './components/ui/action-icon.client'
-export {
-  ACTION_ICONS,
-  ACTION_ICON_VERBS,
-  type ActionIconVerb,
-} from './components/ui/action-icons.map'
-export {
-  RESOURCE_ICONS,
-  RESOURCE_ICON_ROLES,
-  resourceIcon,
-  type ResourceIconRole,
-} from './components/ui/resource-icons.map'
+
 export { buttonVariants } from './components/ui/button.variants'
 export { Link, type LinkProps } from './components/ui/link'
 export {
@@ -293,10 +171,7 @@ export {
   iconGhostControlVariants,
   type IconGhostControlVariantProps,
 } from './components/ui/icon-ghost-control.variants'
-export {
-  interactiveRowVariants,
-  type InteractiveRowVariantProps,
-} from './components/ui/interactive-row.variants'
+
 export {
   dragHandleVariants,
   dragHandleVisibleWhileDraggingClasses,
@@ -332,18 +207,7 @@ export {
   type BorderStrength,
 } from './components/ui/border-strength'
 export { renderNavigableLinkRoot, composeRefs } from './components/ui/navigable-link-root.lib'
-export {
-  DestinationList,
-  DestinationItem,
-  type DestinationListAppearance,
-  type DestinationListDensity,
-  type DestinationListElevation,
-  type DestinationListTone,
-  type DestinationListProps,
-  type DestinationItemProps,
-  type DestinationItemRichProps,
-  type DestinationItemSimpleProps,
-} from './components/ui/destination-list'
+
 export {
   CARD_CLASS_SPECS,
   CARD_ELEVATIONS,
@@ -363,13 +227,7 @@ export {
   type GenericCardDensity,
 } from './components/ui/card.variants'
 export { resolveSurfaceActionButtonSize } from './components/ui/surface-action-button-size.lib'
-export { resolveEntityRowInlineBadgeSize } from './components/ui/entity-row-inline-badge-size.lib'
-export {
-  EntityRowInlineBadge,
-  EntityRowInlineDensityProvider,
-  type EntityRowInlineBadgeProps,
-} from './components/ui/entity-row-inline-badge.client'
-export { DisclosureChevronTrigger } from './components/ui/disclosure-chevron-trigger.client'
+
 export { joinArrayItemSummaryParts } from './form/config/array/array-item-config.lib'
 export {
   SelectionOptionCard,
@@ -498,79 +356,9 @@ export type {
 export { FormCard, formCardContentClass } from './components/ui/form-card'
 export { SubmitButton, type SubmitButtonProps } from './components/ui/submit-button'
 export { SidebarTrigger, type SidebarTriggerProps } from './components/ui/sidebar-trigger.client'
-export { RichTextEditor, type RichTextEditorProps } from './components/ui/rich-text-editor.client'
-export {
-  RichTextLinkPicker,
-  type RichTextLinkPickerProps,
-  type RichTextLinkPickerValue,
-  type RichTextLinkPickerInternalOption,
-  type RichTextLinkPickerContentTypeOption,
-} from './components/ui/rich-text-link-picker.client'
-export {
-  InteractiveListToolbar,
-  type InteractiveListToolbarProps,
-} from './components/ui/interactive-list-toolbar.client'
-export {
-  ListGroupHeading,
-  type ListGroupHeadingProps,
-} from './components/ui/list-group-heading.client'
-export {
-  InteractiveListViewport,
-  type InteractiveListViewportProps,
-} from './components/ui/interactive-list-viewport.client'
-export {
-  InteractiveList,
-  InteractiveListEmpty,
-  type InteractiveListProps,
-  type InteractiveListEmptyProps,
-} from './components/ui/interactive-list.client'
-export {
-  InteractiveListRow,
-  type InteractiveListRowProps,
-} from './components/ui/interactive-list-row.client'
-export { MenuChoiceRow, type MenuChoiceRowProps } from './components/ui/menu-choice-row.client'
-export {
-  InteractiveListPanel,
-  type InteractiveListPanelProps,
-} from './components/ui/interactive-list-panel.client'
-export {
-  IdentityRow,
-  IdentityRowHeadingLine,
-  IdentityRowSupporting,
-  type IdentityRowHeadingLineProps,
-  type IdentityRowProps,
-  type IdentityRowDensity,
-  type IdentityRowSupportingProps,
-} from './components/ui/identity-row.client'
-export {
-  ROW_ANATOMY_COLUMN_ATTRIBUTE,
-  ROW_ANATOMY_ROOT_ATTRIBUTE,
-  ROW_ANATOMY_SLOT_ATTRIBUTE,
-  RowAnatomyCell,
-  rowAnatomyCellClasses,
-  rowAnatomyRootProps,
-  rowAnatomyTracksVariants,
-  type RowAnatomyBand,
-  type RowAnatomyCellProps,
-  type RowAnatomyCellSpec,
-  type RowAnatomySecondaryColumn,
-  type RowAnatomySlot,
-  type RowColumn,
-} from './components/ui/row-anatomy'
-export {
-  LIST_DENSITIES,
-  UI_LIST_DENSITY_CLASSES,
-  POPOVER_INTERACTIVE_LIST_DENSITY,
-  listShellClasses,
-  type ListDensity,
-} from './components/ui/list-density.lib'
-export { listGroupHeadingVariants } from './components/ui/list-group-heading.variants'
-export {
-  interactiveListSurfaceClasses,
-  interactiveListVariants,
-  interactiveListRowChromeVariants,
-  interactiveListRowMainVariants,
-} from './components/ui/interactive-list.variants'
+
+export * from './components/row-anatomy'
+
 export {
   PreviewRail,
   PreviewRailAction,
@@ -617,12 +405,7 @@ export {
   ContentCardMedia,
   type ContentCardMediaProps,
 } from './components/ui/content-card-parts.client'
-export {
-  ContentDisplayFallbackIcon,
-  CONTENT_DISPLAY_FALLBACK_ICONS,
-  contentIdentityIcon,
-  type ContentDisplayFallbackIconProps,
-} from './components/ui/content-display-fallback-icon.client'
+
 export {
   contentCardRootVariants,
   contentCardBodyVariants,
@@ -641,42 +424,11 @@ export {
   type ContentCardChrome,
 } from './components/ui/content-card.variants'
 export { resolveContentCardHeadingRowRhythm } from './components/ui/content-card.lib'
-export {
-  NotificationBell,
-  type NotificationBellProps,
-} from './components/ui/notification-bell.client'
-export {
-  NotificationUnreadBadge,
-  type NotificationUnreadBadgeProps,
-} from './components/ui/notification-unread-badge'
-export {
-  NotificationPopover,
-  NotificationPopoverHeader,
-  type NotificationPopoverProps,
-  type NotificationPopoverHeaderProps,
-} from './components/ui/notification-popover.client'
-export { Popover, PopoverTrigger, PopoverContent } from './components/ui/popover.client'
-export {
-  NotificationPreviewList,
-  type NotificationPreviewListProps,
-  type NotificationPreviewListItem,
-} from './components/ui/notification-preview-list.client'
-export {
-  NotificationPreviewItem,
-  type NotificationPreviewItemProps,
-} from './components/ui/notification-preview-item.client'
-export {
-  NotificationEmptyState,
-  type NotificationEmptyStateProps,
-} from './components/ui/notification-empty-state'
-export {
-  NotificationLoadingState,
-  type NotificationLoadingStateProps,
-} from './components/ui/notification-loading-state'
-export {
-  NotificationErrorState,
-  type NotificationErrorStateProps,
-} from './components/ui/notification-error-state'
+
+export * from './components/notification'
+
+export * from './components/popover'
+
 export {
   ButtonDropdown,
   type ButtonDropdownGroup,
@@ -690,76 +442,21 @@ export {
   isButtonDropdownFamilyItem,
   isButtonDropdownLeafItem,
 } from './components/ui/button-dropdown.types'
-export {
-  SortMenu,
-  SORT_MENU_DEFAULT_LABEL,
-  sortMenuFlatSections,
-  flattenSortMenuOptions,
-  type SortMenuOption,
-  type SortMenuProps,
-  type SortMenuSection,
-} from './components/ui/sort-menu.client'
+
+export * from './components/data-table'
+
 export {
   SplitButton,
   type SplitButtonMenuGroup,
   type SplitButtonMenuItem,
   type SplitButtonProps,
 } from './components/ui/split-button.client'
-export {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-  TooltipProvider,
-  InfoTooltip,
-  type InfoTooltipProps,
-  type TooltipTriggerProps,
-} from './components/ui/tooltip.client'
-export {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuCheckboxItem,
-  DropdownMenuRadioItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuGroup,
-  DropdownMenuPortal,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuRadioGroup,
-} from './components/ui/dropdown-menu.client'
-export {
-  DropdownMenuItemContent,
-  type DropdownMenuItemContentProps,
-} from './components/ui/dropdown-menu-item-content'
-export {
-  dropdownMenuChoiceContentClasses,
-  dropdownMenuChoiceItemVariants,
-} from './components/ui/dropdown-menu-choice.variants'
+
 export {
   UserMenuTrigger,
   type UserMenuTriggerProps,
 } from './components/ui/user-menu-trigger.client'
-export {
-  FileDropzone,
-  type FileDropzoneProps,
-  DEFAULT_ACCEPT,
-} from './components/ui/file-dropzone.client'
-export { FilenamePreview, type FilenamePreviewProps } from './components/ui/filename-preview.client'
-export type { FilenamePreviewDisplayVariantProps } from './components/ui/filename-preview.variants'
-export {
-  FILENAME_PREVIEW_ELLIPSIS,
-  FILENAME_PREVIEW_MAX_COMFORTABLE,
-  FILENAME_PREVIEW_MAX_COMPACT,
-  FILENAME_PREVIEW_MAX_METADATA,
-  resolveFilenamePreviewMaxLength,
-  splitFilename,
-  truncateFilename,
-  type FilenamePreviewDensity,
-} from './components/ui/filename-preview.lib'
+
 export {
   DropTargetPrompt,
   type DropTargetPromptProps,
@@ -777,19 +474,9 @@ export {
   resolveImageDropTargetDefaults,
   type ImageDropTargetDefaults,
 } from './components/ui/drop-target-image-defaults.lib'
-export {
-  Modal,
-  type ModalContentProps,
-  type ModalFooterActionsProps,
-  type ModalHeaderProps,
-  type ModalStableSize,
-} from './components/ui/modal.client'
-export {
-  modalOverlayClasses,
-  modalContentVariants,
-  type ModalContentVariantProps,
-  type ModalSize,
-} from './components/ui/modal.variants'
+
+export * from './components/dialog'
+
 export {
   boundedScrollRegionClasses,
   boundedScrollRegionEndInsetClasses,
@@ -814,150 +501,17 @@ export {
   scrollBoundaryTopShadowTintClasses,
   scrollBoundaryTopShadowClasses,
 } from './components/ui/scroll-boundary-region.variants'
-export {
-  dialogPanelActionRowClasses,
-  dialogPanelScrollRegionBottomInsetClasses,
-  dialogPanelScrollRegionTopInsetClasses,
-  dialogPanelSectionScrollViewportClasses,
-  dialogPanelInnerScrollViewportClasses,
-  dialogPanelInnerLeadingScrollViewportClasses,
-  dialogContentFocusShellClasses,
-  dialogPanelFooterClasses,
-  dialogPanelHeaderClasses,
-  dialogPanelHeaderPaddingClasses,
-  dialogPanelHeaderLeadRowClasses,
-  dialogPanelHeaderCopyStackClasses,
-  dialogPanelHeaderHeadlineStackClasses,
-  dialogPanelSectionSeparatorBorderClasses,
-  dialogPanelSectionInsetXClasses,
-  dialogPanelSectionPaddingClasses,
-} from './components/ui/dialog-panel.variants'
-export {
-  DialogPanelScrollRegion,
-  type DialogPanelScrollRegionProps,
-} from './components/ui/dialog-panel-scroll-region.client'
-export {
-  DialogPanelBody,
-  type DialogPanelBodyMode,
-  type DialogPanelBodyProps,
-} from './components/ui/dialog-panel-body.client'
-export {
-  DialogPanelActionRow,
-  type DialogPanelActionRowProps,
-} from './components/ui/dialog-panel-action-row.client'
-export {
-  DialogPanelHeaderNavButton,
-  dialogPanelHeaderNavButtonClasses,
-  type DialogPanelHeaderNavButtonProps,
-} from './components/ui/dialog-panel-header-nav-button.client'
-export { DIALOG_INITIAL_FOCUS_SELECTOR } from './components/ui/dialog-focus.lib'
-export { ConfirmDialog, type ConfirmDialogProps } from './components/ui/confirm-dialog.client'
-export {
-  DetailPreviewModal,
-  DETAIL_PREVIEW_MODAL_CLOSE_LABEL,
-  type DetailPreviewModalProps,
-} from './components/ui/detail-preview-modal.client'
-export { Sheet, type SheetContentProps, type SheetHeaderProps } from './components/ui/sheet.client'
-export {
-  SheetMediaScroll,
-  type SheetMediaScrollProps,
-} from './components/ui/sheet-media-scroll.client'
-export {
-  BuilderOptionDetailsSheet,
-  type BuilderOptionDetailsSheetProps,
-  type BuilderOptionDetailsMetadata,
-  type BuilderOptionDetailsSection,
-  type BuilderOptionDetailsSectionItem,
-} from './components/ui/builder-option-details-sheet.client'
-export type { BuilderOptionPrimaryActionPlacement } from './components/ui/builder-option-details-sheet.client'
-export {
-  CollapsibleListItem,
-  CollapsibleListItemActions,
-  CollapsibleListItemBody,
-  CollapsibleListItemCollapseButton,
-  CollapsibleListItemDisclosureTrigger,
-  CollapsibleListItemDragHandle,
-  CollapsibleListItemDragHandleTrigger,
-  CollapsibleListItemShell,
-  CollapsibleListItemToolbar,
-  collapsibleListItemBodyClasses,
-  collapsibleListItemBodyFrameClasses,
-  collapsibleListItemChromeColumnClasses,
-  collapsibleListItemHeaderVerticalPaddingVariants,
-  type CollapsibleListItemActionsProps,
-  type CollapsibleListItemBodyProps,
-  type CollapsibleListItemCollapseButtonProps,
-  type CollapsibleListItemDensity,
-  type CollapsibleListItemDragHandleConfig,
-  type CollapsibleListItemDragHandleProps,
-  type CollapsibleListItemProps,
-  type CollapsibleListItemShellProps,
-  type CollapsibleListItemShellPreset,
-  type CollapsibleListItemRowLayout,
-  type CollapsibleListItemToolbarProps,
-  type CollapsibleListItemToolbarLeadingChromePlacement,
-} from './components/ui/collapsible-list-item'
-export {
-  CatalogPickerSheet,
-  catalogPickerCardListClasses,
-  type CatalogPickerSheetProps,
-  type CatalogPickerSearchStrategy,
-  type CatalogPickerSheetActionsHelpers,
-  type CatalogPickerTab,
-  type CatalogPickerRowLayout,
-  type CatalogPickerAuxiliaryAction,
-  type CatalogPickerCollapsibleRowRenderArgs,
-  type CatalogToolbarProps,
-  type CatalogToolbarSearch,
-  type CatalogToolbarTab,
-  type CatalogToolbarTabs,
-} from './components/ui/catalog-picker-sheet.client'
-export {
-  CATALOG_PICKER_ROW_ACTION_ICONS,
-  CatalogPickerActionButton,
-  type CatalogPickerActionButtonProps,
-  type CatalogPickerRowActionIntent,
-} from './components/ui/catalog-picker-action-button.client'
-export {
-  CATALOG_PICKER_ADD_LABEL,
-  CATALOG_PICKER_REMOVE_LABEL,
-  CatalogPickerSelectionActions,
-  type CatalogPickerSelectionActionsProps,
-} from './components/ui/catalog-picker-selection-actions.client'
-export {
-  resolveCatalogPickerRowActionPhase,
-  resolvePickerActionFailureStatus,
-  type CatalogPickerRowActionPhase,
-} from './components/ui/catalog-picker-row-action.lib'
-export {
-  CatalogPickerRowAction,
-  type CatalogPickerRowActionProps,
-  type CatalogPickerRowActionTooltip,
-} from './components/ui/catalog-picker-row-action.client'
-export { CatalogToolbar } from './components/ui/catalog-toolbar.client'
-export {
-  CatalogFilterChips,
-  type CatalogFilterChipsOption,
-  type CatalogFilterChipsProps,
-  type CatalogFilterChipsSize,
-} from './components/ui/catalog-filter-chips.client'
+
+export * from './components/catalog-picker'
+
 export {
   FilterPopover,
   type FilterPopoverGroup,
   type FilterPopoverProps,
 } from './components/ui/filter-popover.client'
-export {
-  InlineInactiveStatus,
-  type InlineInactiveStatusProps,
-} from './components/ui/inline-inactive-status.client'
-export {
-  sheetContentVariants,
-  sheetFooterDockClasses,
-  type SheetContentVariantProps,
-  type SheetSide,
-  type SheetSize,
-  type SheetSurface,
-} from './components/ui/sheet.variants'
+
+export * from './components/status'
+
 export { useModal, type UseModalOptions, type UseModalReturn } from './hooks/use-modal'
 export { useMediaMinWidth, VIEWPORT_MD_MIN_QUERY } from './hooks/use-media-min-width.client'
 export {
@@ -988,46 +542,17 @@ export {
   tabsTriggerVariants,
   type TabsVariant,
 } from './components/ui/tabs.variants'
-export type { ChipSize } from './components/ui/chip.lib'
+
 export {
   SharedFilterSelect,
   type SharedFilterSelectOption,
   type SharedFilterSelectProps,
 } from './filters/shared-filter-select.client'
-export {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableCaption,
-} from './components/ui/table'
-export { tableHeaderRowVariants } from './components/ui/table.variants'
-export {
-  Badge,
-  type BadgeAppearance,
-  type BadgeProps,
-  type BadgeSize,
-  type BadgeTone,
-} from './components/ui/badge'
-export {
-  ValidationIssueCountBadge,
-  type ValidationIssueCountBadgeProps,
-} from './components/ui/validation-issue-count-badge.client'
-export {
-  Chip,
-  type ChipProps,
-  type ChipSelectableProps,
-  type ChipRemovableProps,
-} from './components/ui/chip.client'
-export { ChipGroup, type ChipGroupProps } from './components/ui/chip-group.client'
+
 export { Spinner, type SpinnerProps } from './components/ui/spinner'
 export { SPINNER_ICON_SIZES } from './components/ui/spinner.lib'
 export { spinnerVariants, type SpinnerVariantProps } from './components/ui/spinner.variants'
-export { StatusDot, type StatusDotProps } from './components/ui/status-dot'
-export { statusDotVariants, type StatusDotVariantProps } from './components/ui/status-dot.variants'
+
 export { Hero, type HeroMarkPlacement, type HeroProps } from './components/ui/hero'
 export {
   heroIdentityRowClasses,
@@ -1042,18 +567,7 @@ export {
   heroRootClasses,
   heroTitleShellClasses,
 } from './components/ui/hero.variants'
-export {
-  StatusIcon,
-  type StatusIconProps,
-  type StatusIconVariant,
-} from './components/ui/status-icon.client'
-export {
-  statusIconVariants,
-  STATUS_ICON_DEFAULT_SIZE,
-  STATUS_ICON_VARIANTS,
-  STATUS_ICON_TOOLTIP_LABELS,
-  type StatusIconVariantProps,
-} from './components/ui/status-icon.variants'
+
 export {
   Collapsible,
   CollapsibleTrigger,
@@ -1081,96 +595,5 @@ export {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from './components/ui/breadcrumb.client'
-export {
-  areColumnChangeStatesEqual,
-  areColumnOrdersEqual,
-  areVisibilityStatesEqual,
-  createColumnChangeSnapshot,
-  createPersistedColumnChangeState,
-  isInternalDataTableColumnId,
-  normalizeColumnOrderForPersist,
-  normalizeColumnVisibilityForPersist,
-} from './components/ui/data-table-column-change.lib'
-export { CollectionSummaryCell } from './components/ui/collection-summary-cell.client'
-export type {
-  CollectionSummaryCellProps,
-  CollectionSummaryItem,
-} from './components/ui/collection-summary.types'
-export {
-  BooleanCell,
-  DataTable,
-  DataTableColumnVisibilityTrigger,
-  NameCell,
-  DataTableImageCell,
-  RowActionsMenu,
-  SortableHeader,
-  TableBadgeCell,
-} from './components/ui/data-table.client'
-export {
-  DataTableColumnsMenu,
-  type DataTableColumnsMenuItem,
-  type DataTableColumnsMenuLabels,
-  type DataTableColumnsMenuProps,
-} from './components/ui/data-table-columns-menu.client'
-export {
-  DataTableFilterChrome,
-  type DataTableFilterChromeProps,
-} from './components/ui/data-table-filter-chrome.client'
-export {
-  DataTableFilterRegion,
-  type DataTableFilterRegionLabels,
-  type DataTableFilterRegionProps,
-} from './components/ui/data-table-filter-region.client'
-export {
-  DataTableUtilityBar,
-  type DataTableUtilityBarProps,
-} from './components/ui/data-table-utility-bar.client'
-export type {
-  BooleanCellProps,
-  NameCellProps,
-  DataTableImageCellProps,
-  RowActionMenuItem,
-  RowActionsMenuLinkProps,
-  RowActionsMenuProps,
-  SortableHeaderProps,
-  TableBadgeCellProps,
-} from './components/ui/data-table.client'
-export {
-  dataTableCellTypography,
-  dataTableColumnChromeMeta,
-  dataTableColumnMeta,
-  dataTableColumnWidths,
-  dataTableTypographyMeta,
-  dataTableWidthMeta,
-} from './components/ui/data-table-meta'
-export type { DataTableCellTypography, DataTableColumnWidth } from './components/ui/data-table-meta'
-export type {
-  ColumnChangeState,
-  DataTableColumnVisibilityTriggerProps,
-  DataTableEmptyStateContext,
-  DataTableProps,
-  DataTableSelectionLabels,
-  DataTableUtilityControls,
-} from './components/ui/data-table.types'
+
 export type { ColumnDef } from '@tanstack/react-table'
-export {
-  dataTableFilterControlVariants,
-  dataTableAdvancedInnerVariants,
-  dataTableCellTextVariants,
-} from './components/ui/data-table.variants'
-export {
-  dataTableUnavailableAppearance,
-  type DataTableUnavailableAppearance,
-} from './components/ui/data-table-band.lib'
-export {
-  mapAperturePointerToFocalPoint,
-  MediaCropEditor,
-  resolveCropRelativeGuideLayout,
-  resolveCropPreviewLayout,
-  type MediaCropEditorConstraint,
-  type MediaCropEditorProps,
-} from './components/ui/media-crop-editor.client'
-export {
-  MediaEmblemEditor,
-  type MediaEmblemEditorProps,
-} from './components/ui/media-emblem-editor.client'

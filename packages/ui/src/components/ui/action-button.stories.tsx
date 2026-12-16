@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { ActionButton } from './action-button.client'
-import { ACTION_ICON_VERBS, type ActionIconVerb } from './action-icons.map'
+import { ACTION_ICON_VERBS, type ActionIconVerb } from '../icon/action-icons.map'
 
 function actionVerbAriaLabel(action: ActionIconVerb): string {
   const spaced = action.replace(/([A-Z])/g, ' $1')

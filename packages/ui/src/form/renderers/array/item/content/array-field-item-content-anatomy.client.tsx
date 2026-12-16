@@ -3,7 +3,7 @@
 import * as React from 'react'
 import type { useSortable } from '@dnd-kit/sortable'
 
-import { CollapsibleListItem } from '../../../../../components/ui/collapsible-list-item'
+import { CollapsibleListItem } from '../../../../../components/list/collapsible-list-item'
 import type { SemanticSurfaceTone } from '../../../../../components/field/anatomy/field-surface.variants'
 import type { ArrayItemPresentationAnatomy } from '../../../../config/array/array-item-presentation.lib'
 import type { ResolvedArrayItemHeader } from '../../../../config/array/array-item-config.lib'

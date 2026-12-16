@@ -15,7 +15,7 @@ import {
   type FormHeadingScale,
 } from '../../../components/field/anatomy/field.variants'
 import type { FieldSize } from '../../../components/field/anatomy/field.client'
-import { Icon } from '../../../components/ui/icon/icon'
+import { Icon } from '../../../components/icon/icon'
 import { cn } from '../../../lib/utils'
 import { resolveFormHeaderStackTypography } from '../form-header-stack-typography.lib'
 import { FormHeadingRow } from './form-heading-row.client'

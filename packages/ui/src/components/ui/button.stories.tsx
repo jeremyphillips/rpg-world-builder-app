@@ -1,4 +1,4 @@
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ClassReferenceTable } from '../../stories/semantic-classes/class-reference-table'
 import { semanticClassSelectArgType } from '../../stories/semantic-classes/semantic-class-arg-types.lib'

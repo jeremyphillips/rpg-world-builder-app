@@ -1,4 +1,4 @@
-import { Icon } from '../../../../../components/ui/icon/icon'
+import { Icon } from '../../../../../components/icon/icon'
 import type { CSSProperties } from 'react'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

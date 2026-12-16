@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { RichTextContent } from '../components/ui/rich-text-content'
+import { RichTextContent } from '../components/rich-text/rich-text-content'
 
 const SAMPLE_HTML = `
 <p>Your <strong>Darkvision</strong> lets you see in dim light within 60 feet as if it were bright light, and in darkness as if it were dim light.</p>

@@ -4,12 +4,12 @@ import {
   UI_ALERT_APPEARANCE_CLASSES,
   UI_ALERT_DENSITY_CLASSES,
 } from '../components/ui/alert.variants'
-import { UI_BADGE_APPEARANCE_CLASSES } from '../components/ui/badge-appearance.lib'
+import { UI_BADGE_APPEARANCE_CLASSES } from '../components/status/badge-appearance.lib'
 import { UI_BORDER_STRENGTH_CLASSES } from '../components/ui/border-strength'
 import {
   UI_DIALOG_PANEL_FILL_CLASSES,
   UI_DIALOG_PANEL_GEOMETRY_CLASSES,
-} from '../components/ui/dialog-panel.variants'
+} from '../components/dialog/panel/dialog-panel.variants'
 import {
   UI_BUTTON_APPEARANCE_CLASSES,
   UI_BUTTON_SIZE_CLASSES,
@@ -29,12 +29,12 @@ import {
   UI_COMPACT_CONTROL_SIZE_CLASSES,
   COMPACT_CONTROL_RECIPE_SPECS,
 } from '../components/ui/compact-control.styles'
-import { UI_BADGE_SIZE_CLASSES } from '../components/ui/badge.variants'
+import { UI_BADGE_SIZE_CLASSES } from '../components/status/badge.variants'
 import {
   CHIP_SIZES,
   UI_CHIP_REMOVE_SIZE_CLASSES,
   UI_CHIP_SIZE_CLASSES,
-} from '../components/ui/chip.lib'
+} from '../components/status/chip.lib'
 import {
   UI_FIELD_CONTROL_DIGITS_SIZE_CLASSES,
   UI_FIELD_CONTROL_MULTILINE_SIZE_CLASSES,
@@ -58,7 +58,7 @@ import {
   UI_INTERACTIVE_ROW_SELECTED_CLASS,
   UI_INTERACTIVE_ROW_FILL_SURFACE_CLASS,
   UI_INTERACTIVE_ROW_EMPHASIS_FILL_CLASS,
-} from '../components/ui/interactive-row.styles'
+} from '../components/list/interactive-row.styles'
 import * as classGroups from './semantic-control-class-groups'
 
 function expectSameSet(actual: readonly string[], expected: readonly string[], label: string) {

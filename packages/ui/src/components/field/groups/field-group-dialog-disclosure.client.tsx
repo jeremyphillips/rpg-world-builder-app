@@ -22,7 +22,7 @@ import {
   fieldStackRhythmVariants,
   type FieldRhythm,
 } from '../anatomy/field.variants'
-import { Modal } from '../../ui/modal.client'
+import { Modal } from '../../dialog/modal/modal.client'
 
 export type FieldGroupDialogDisclosureProps<TFieldValues extends FieldValues = FieldValues> = {
   legend: string

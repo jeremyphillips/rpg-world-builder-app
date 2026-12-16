@@ -1,5 +1,5 @@
 import type { FieldSizeToken } from '../../anatomy/field-sizing.variants'
-import type { IconSize } from '../../../ui/icon/icon.types'
+import type { IconSize } from '../../../icon/icon.types'
 
 /** Select caret glyph step per field size — inline and digit-column share this map. */
 const FIELD_SELECT_CARET_ICON_SIZE: Record<FieldSizeToken, IconSize> = {

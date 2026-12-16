@@ -3,21 +3,26 @@
 import * as React from 'react'
 import { cn } from '../../../lib/utils'
 import { ActionButton } from '../../ui/action-button.client'
-import { Badge } from '../../ui/badge'
+import { Badge } from '../../status/badge'
 import {
   cardSurfaceVariants,
   resolveOptionCardSurfaceDensity,
   type CardSurfaceTone,
 } from '../../ui/card.variants'
 import { Collapsible, CollapsibleContent } from '../../ui/collapsible.client'
-import { DisclosureChevronTrigger } from '../../ui/disclosure-chevron-trigger.client'
+import { DisclosureChevronTrigger } from '../../icon/disclosure-chevron-trigger.client'
 import {
   SelectionOptionCardAnatomy,
   SelectionOptionCardTitleMeta,
   type SelectionOptionCardCopyWidth,
   type SelectionOptionCardDensity,
 } from '../../ui/selection-option-card-anatomy.client'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../ui/tooltip.client'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '../../popover/tooltip.client'
 import { RadioOptionCardLeadingControl } from './radio-option-card-controls.client'
 import {
   radioCardGroupItemRowClasses,
@@ -35,7 +40,7 @@ import {
   optionCardEmbeddedSlotClassName,
   type OptionCardEmbeddedSlotTone,
 } from '../../ui/selection-option-card.lib'
-import { resolveEntityRowInlineIconActionButtonSize } from '../../ui/entity-row-inline-icon-action-button-size.lib'
+import { resolveEntityRowInlineIconActionButtonSize } from '../../list/entity-row-inline-icon-action-button-size.lib'
 
 export type RadioOptionCardEmbeddedSlotTone = OptionCardEmbeddedSlotTone
 

@@ -11,10 +11,10 @@ import {
   FIELD_CONTROL_SIZE_SPECS,
   resolveSearchBarFieldInputClass,
 } from '../../anatomy/field-control.styles'
-import { ListGroupHeading } from '../../../ui/list-group-heading.client'
-import { InteractiveList } from '../../../ui/interactive-list.client'
-import { InteractiveListRow } from '../../../ui/interactive-list-row.client'
-import { POPOVER_INTERACTIVE_LIST_DENSITY } from '../../../ui/list-density.lib'
+import { ListGroupHeading } from '../../../list/list-group-heading.client'
+import { InteractiveList } from '../../../list/interactive-list.client'
+import { InteractiveListRow } from '../../../list/interactive-list-row.client'
+import { POPOVER_INTERACTIVE_LIST_DENSITY } from '../../../list/list-density.lib'
 import { SearchBar } from '../search-bar.client'
 
 const meta = {

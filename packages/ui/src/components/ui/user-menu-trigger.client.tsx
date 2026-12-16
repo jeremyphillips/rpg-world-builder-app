@@ -1,10 +1,10 @@
 'use client'
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 
 import { getAssetUrl } from '@rpg/contracts'
 
 import { Avatar } from './avatar.client'
-import { DropdownMenuTrigger } from './dropdown-menu.client'
+import { DropdownMenuTrigger } from '../popover/dropdown-menu.client'
 
 const userMenuTriggerClassName =
   'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'

@@ -1,6 +1,6 @@
 'use client'
 
-import { CatalogFilterChips } from '../components/ui/catalog-filter-chips.client'
+import { CatalogFilterChips } from '../components/catalog-picker/catalog-filter-chips.client'
 import { Button } from '../components/ui/button.client'
 import { FilterPopover } from '../components/ui/filter-popover.client'
 import { Input } from '../components/field/primitives/input/input.client'

@@ -1,5 +1,5 @@
 'use client'
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 
 import { Button, type ButtonForwardingProps } from './button.client'
 

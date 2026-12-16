@@ -1,8 +1,8 @@
 'use client'
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 
 import * as React from 'react'
-import { ActionIcon } from './action-icon.client'
+import { ActionIcon } from '../icon/action-icon.client'
 
 import { cn } from '../../lib/utils'
 import { Button, type ButtonForwardingProps } from './button.client'
@@ -12,9 +12,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from './dropdown-menu.client'
-import { MenuChoiceRow } from './menu-choice-row.client'
-import { dropdownMenuChoiceContentClasses } from './dropdown-menu-choice.variants'
+} from '../popover/dropdown-menu.client'
+import { MenuChoiceRow } from '../list/menu-choice-row.client'
+import { dropdownMenuChoiceContentClasses } from '../popover/dropdown-menu-choice.variants'
 export type SplitButtonMenuItem = {
   id: string
   label: string

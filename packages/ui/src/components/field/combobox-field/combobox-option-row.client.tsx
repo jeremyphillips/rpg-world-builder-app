@@ -2,8 +2,8 @@
 
 import * as React from 'react'
 
-import { IdentityRow } from '../../ui/identity-row.client'
-import { InteractiveListRow } from '../../ui/interactive-list-row.client'
+import { IdentityRow } from '../../list/identity-row.client'
+import { InteractiveListRow } from '../../list/interactive-list-row.client'
 
 export type ComboboxOptionRowProps = {
   optionId: string

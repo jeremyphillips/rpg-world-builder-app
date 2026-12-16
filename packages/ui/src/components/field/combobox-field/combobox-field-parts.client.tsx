@@ -1,10 +1,10 @@
 'use client'
-import { Icon } from '../../ui/icon/icon'
+import { Icon } from '../../icon/icon'
 
 import * as React from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { cn } from '../../../lib/utils'
-import { Chip } from '../../ui/chip.client'
+import { Chip } from '../../status/chip.client'
 import { Field, type FieldSize } from '../anatomy/field.client'
 import {
   SelectLikeCaretSlot,
@@ -29,10 +29,10 @@ import {
   comboboxContentVariants,
   comboboxTriggerOpenVariants,
 } from './combobox-field.variants'
-import { InteractiveListEmpty } from '../../ui/interactive-list.client'
-import { InteractiveListPanel } from '../../ui/interactive-list-panel.client'
-import { InteractiveListToolbar } from '../../ui/interactive-list-toolbar.client'
-import { PopoverLayerPortal } from '../../ui/layer-portal-container.client'
+import { InteractiveListEmpty } from '../../list/interactive-list.client'
+import { InteractiveListPanel } from '../../list/interactive-list-panel.client'
+import { InteractiveListToolbar } from '../../list/interactive-list-toolbar.client'
+import { PopoverLayerPortal } from '../../layer-portal/layer-portal-container.client'
 
 interface ComboboxTriggerProps {
   listboxId: string

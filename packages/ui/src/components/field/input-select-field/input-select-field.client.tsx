@@ -1,5 +1,5 @@
 'use client'
-import { Icon } from '../../ui/icon/icon'
+import { Icon } from '../../icon/icon'
 
 import * as React from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
@@ -15,13 +15,13 @@ import {
   comboboxContentVariants,
   comboboxTriggerOpenVariants,
 } from '../combobox-field/combobox-field.variants'
-import { POPOVER_INTERACTIVE_LIST_DENSITY } from '../../ui/list-density.lib'
-import { InteractiveListEmpty, InteractiveList } from '../../ui/interactive-list.client'
-import { InteractiveListRow } from '../../ui/interactive-list-row.client'
-import { InteractiveListViewport } from '../../ui/interactive-list-viewport.client'
+import { POPOVER_INTERACTIVE_LIST_DENSITY } from '../../list/list-density.lib'
+import { InteractiveListEmpty, InteractiveList } from '../../list/interactive-list.client'
+import { InteractiveListRow } from '../../list/interactive-list-row.client'
+import { InteractiveListViewport } from '../../list/interactive-list-viewport.client'
 import { ComboboxSearchField } from '../combobox-field/combobox-field-parts.client'
 import { JoinedPair } from '../joined-pair-field/joined-pair-field.client'
-import { PopoverLayerPortal } from '../../ui/layer-portal-container.client'
+import { PopoverLayerPortal } from '../../layer-portal/layer-portal-container.client'
 import {
   filterInputSelectOptions,
   resolveInputSelectOption,

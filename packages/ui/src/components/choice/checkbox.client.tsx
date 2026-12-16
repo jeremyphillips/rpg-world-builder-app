@@ -1,5 +1,5 @@
 'use client'
-import { Icon } from '../ui/icon/icon'
+import { Icon } from '../icon/icon'
 
 import * as React from 'react'
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox'

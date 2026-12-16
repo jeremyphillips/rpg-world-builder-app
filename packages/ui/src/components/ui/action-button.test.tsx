@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { ActionButton } from './action-button.client'
-import { ACTION_ICONS } from './action-icons.map'
+import { ACTION_ICONS } from '../icon/action-icons.map'
 import type { ButtonSize } from './button.variants'
 
 const EXPLICIT_ICON_STEPS = [

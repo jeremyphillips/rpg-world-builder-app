@@ -2,7 +2,7 @@
 
 import { useId } from 'react'
 
-import { DisclosureIndicator } from './disclosure-indicator.client'
+import { DisclosureIndicator } from '../icon/disclosure-indicator.client'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible.client'
 import { Eyebrow } from './eyebrow'
 

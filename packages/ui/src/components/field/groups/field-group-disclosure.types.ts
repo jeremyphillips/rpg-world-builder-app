@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { ModalSize } from '../../ui/modal.variants'
+import type { ModalSize } from '../../dialog/modal/modal.variants'
 import type { ChromeConfig } from '../../ui/visual-vocabulary.types'
 
 export type {

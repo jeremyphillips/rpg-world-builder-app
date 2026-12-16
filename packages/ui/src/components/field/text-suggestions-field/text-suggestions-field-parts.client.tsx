@@ -1,7 +1,7 @@
 'use client'
 
-import { Chip } from '../../ui/chip.client'
-import { ChipGroup } from '../../ui/chip-group.client'
+import { Chip } from '../../status/chip.client'
+import { ChipGroup } from '../../status/chip-group.client'
 import type { FieldSize } from '../anatomy/field.client'
 import { fieldAnatomyStackVariants, fieldChipWrapGapClasses } from '../anatomy/field.variants'
 import { formatTextSuggestionLabel } from './text-suggestions-field.lib'

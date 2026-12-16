@@ -4,7 +4,7 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { useLayoutEffect, useSyncExternalStore } from 'react'
 
-import { DialogPanelActionRow } from '../../components/ui/dialog-panel-action-row.client'
+import { DialogPanelActionRow } from '../../components/dialog/panel/dialog-panel-action-row.client'
 import { Text } from '../../components/ui/text'
 import type { SchemaFormRequestSubmit } from '../schema-form-request-submit.types'
 

@@ -1,11 +1,11 @@
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Badge } from './badge'
+import { Badge } from '../status/badge'
 import { Button } from './button.client'
 import { Heading } from './heading'
 import { Hero, heroMarkFrameClasses, heroMarkImageClasses, heroMediaImageClasses } from './hero'
 import { InlineMetadata } from './inline-metadata'
-import { StatusDot } from './status-dot'
+import { StatusDot } from '../status/status-dot'
 import { Text } from './text'
 
 const meta = {

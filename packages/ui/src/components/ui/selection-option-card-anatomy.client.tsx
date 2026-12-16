@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { cn } from '../../lib/utils'
 import { Eyebrow } from './eyebrow'
 import type { EyebrowVariantProps } from './eyebrow.variants'
-import { identityInsetRowVariants } from './identity-frame.variants'
+import { identityInsetRowVariants } from '../list/identity-frame.variants'
 import { textVariants } from './text.variants'
 import { selectionOptionCardAnatomyClassName } from './selection-option-card.lib'
 

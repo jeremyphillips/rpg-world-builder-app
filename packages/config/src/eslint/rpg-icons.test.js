@@ -27,11 +27,11 @@ tester.run('rpg-icons/no-icon-provider-import', noIconProviderImport, {
       code: `import { useState } from 'react'`,
     },
     {
-      filename: '/repo/packages/ui/src/components/ui/icon/icon-glyphs.lucide.ts',
+      filename: '/repo/packages/ui/src/components/icon/icon-glyphs.lucide.ts',
       code: `import { Check, X } from 'lucide-react'`,
     },
     {
-      filename: '/repo/packages/ui/src/components/ui/icon/icon-glyphs.lucide.test.ts',
+      filename: '/repo/packages/ui/src/components/icon/__tests__/icon-glyphs.lucide.test.ts',
       code: `import { Trash2 } from 'lucide-react'`,
     },
   ],
@@ -62,19 +62,19 @@ tester.run('rpg-icons/no-icon-provider-import', noIconProviderImport, {
 tester.run('rpg-icons/no-inline-svg', noInlineSvg, {
   valid: [
     {
-      filename: '/repo/packages/ui/src/components/ui/overlay-arrow.client.tsx',
+      filename: '/repo/packages/ui/src/components/popover/overlay-arrow.client.tsx',
       code: `export function Arrow() { return <svg /> }`,
     },
     {
-      filename: '/repo/packages/ui/src/components/ui/icon/icon-glyphs.custom.tsx',
+      filename: '/repo/packages/ui/src/components/icon/icon-glyphs.custom.tsx',
       code: `export function Glyph() { return <svg /> }`,
     },
     {
-      filename: '/repo/packages/ui/src/components/ui/icon.stories.tsx',
+      filename: '/repo/packages/ui/src/components/icon/__stories__/icon.stories.tsx',
       code: `export const Story = () => <svg />`,
     },
     {
-      filename: '/repo/packages/ui/src/components/ui/icon.test.tsx',
+      filename: '/repo/packages/ui/src/components/icon/__tests__/icon.test.tsx',
       code: `export const Story = () => <svg />`,
     },
     {

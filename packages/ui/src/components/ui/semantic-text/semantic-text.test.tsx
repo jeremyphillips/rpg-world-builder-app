@@ -1,4 +1,4 @@
-import { Icon } from '../icon/icon'
+import { Icon } from '../../icon/icon'
 import { render, screen } from '@testing-library/react'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'

@@ -4,25 +4,25 @@
  */
 export const MIGRATED_SEMANTIC_CONTROL_VARIANT_FILES = [
   'packages/ui/src/components/ui/alert.variants.ts',
-  'packages/ui/src/components/ui/badge.variants.ts',
+  'packages/ui/src/components/status/badge.variants.ts',
   'packages/ui/src/components/ui/button.variants.ts',
   'packages/ui/src/components/ui/card.variants.ts',
   'packages/ui/src/components/choice/choice-control.variants.ts',
-  'packages/ui/src/components/ui/chip.variants.ts',
+  'packages/ui/src/components/status/chip.variants.ts',
   'packages/ui/src/components/ui/drag-handle.variants.ts',
-  'packages/ui/src/components/ui/dropdown-menu-choice.variants.ts',
+  'packages/ui/src/components/popover/dropdown-menu-choice.variants.ts',
   'packages/ui/src/components/ui/empty-panel.variants.ts',
   'packages/ui/src/components/field/anatomy/field-control.variants.ts',
   'packages/ui/src/components/field/anatomy/field-input-chrome.variants.ts',
   'packages/ui/src/components/field/anatomy/floating-label-field.variants.ts',
-  'packages/ui/src/components/ui/grouped-segment.variants.ts',
+  'packages/ui/src/components/list/grouped-segment.variants.ts',
   'packages/ui/src/components/ui/icon-ghost-control.variants.ts',
   'packages/ui/src/components/field/primitives/input/input-action-group.variants.ts',
   'packages/ui/src/components/ui/inset-panel.variants.ts',
-  'packages/ui/src/components/ui/interactive-list.variants.ts',
-  'packages/ui/src/components/ui/interactive-row.variants.ts',
+  'packages/ui/src/components/list/interactive-list.variants.ts',
+  'packages/ui/src/components/list/interactive-row.variants.ts',
   'packages/ui/src/components/field/joined-pair-field/joined-pair-field.variants.ts',
-  'packages/ui/src/components/ui/popover-content.variants.ts',
+  'packages/ui/src/components/popover/popover-content.variants.ts',
 ] as const
 
 /** Raw geometry utilities forbidden in migrated variant modules. */

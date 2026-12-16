@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from '../../../../lib/utils'
 import type { FieldSize } from '../../anatomy/field.client'
-import { Icon } from '../../../ui/icon/icon'
+import { Icon } from '../../../icon/icon'
 import { fieldSelectInlineCaretIconSize } from './select-caret.variants'
 import {
   groupedValueSlotClasses,

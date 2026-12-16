@@ -6,9 +6,9 @@ import * as React from 'react'
 import { FilterToolbarLabelSizer } from '../../filters/filter-toolbar-label-sizer.client'
 import { Button } from './button.client'
 import { CheckboxOption } from '../choice/checkbox-option.client'
-import { PopoverLayerPortal } from './layer-portal-container.client'
+import { PopoverLayerPortal } from '../layer-portal/layer-portal-container.client'
 import { Text } from './text'
-import { popoverContentVariants } from './popover-content.variants'
+import { popoverContentVariants } from '../popover/popover-content.variants'
 
 export type FilterPopoverGroup = {
   id: string

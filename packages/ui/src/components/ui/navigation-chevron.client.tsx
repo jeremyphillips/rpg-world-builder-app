@@ -1,5 +1,5 @@
 import { cn } from '../../lib/utils'
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 
 export type NavigationChevronSize = 'md' | 'lg'
 

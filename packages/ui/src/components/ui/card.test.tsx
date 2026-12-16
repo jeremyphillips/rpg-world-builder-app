@@ -6,7 +6,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './card'
-import { IdentityRowHeadingLine } from './identity-row.client'
+import { IdentityRowHeadingLine } from '../list/identity-row.client'
 const UI_CARD_HEADER_CLASS = 'ui-card__header'
 const UI_CARD_TITLE_CLASS = 'ui-card__title'
 const UI_CARD_DESCRIPTION_CLASS = 'ui-card__description'

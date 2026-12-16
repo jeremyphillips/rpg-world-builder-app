@@ -4,7 +4,7 @@ import type { FieldWidth } from '../../components/field/anatomy/field-control.va
 import type {
   RichTextLinkPickerContentTypeOption,
   RichTextLinkPickerInternalOption,
-} from '../../components/ui/rich-text-link-picker.client'
+} from '../../components/rich-text/rich-text-link-picker.client'
 
 import type {
   BaseFieldConfig,

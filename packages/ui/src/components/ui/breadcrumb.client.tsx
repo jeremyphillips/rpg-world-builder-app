@@ -1,5 +1,5 @@
 'use client'
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 
 import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'

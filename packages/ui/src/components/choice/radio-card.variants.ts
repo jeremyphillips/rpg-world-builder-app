@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority'
 
 import { cn } from '../../lib/utils'
 import { interactiveFocusVariants } from '../ui/interactive-focus.variants'
-import { interactiveRowVariants } from '../ui/interactive-row.variants'
+import { interactiveRowVariants } from '../list/interactive-row.variants'
 import { radioCardDecorativeControlClasses } from './choice-control.variants'
 
 const radioCardRowBase = cn(

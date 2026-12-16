@@ -11217,7 +11217,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
       "line": 199,
       "column": 19,
       "context": "story_fixture",
@@ -11289,7 +11289,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
       "line": 27,
       "column": 11,
       "context": "story_fixture",
@@ -11298,7 +11298,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
       "line": 28,
       "column": 18,
       "context": "story_fixture",
@@ -11307,7 +11307,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
       "line": 54,
       "column": 1,
       "context": "comment",
@@ -11316,7 +11316,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.client.tsx",
+      "path": "packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx",
       "line": 43,
       "column": 12,
       "context": "unknown",
@@ -11325,7 +11325,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.client.tsx",
+      "path": "packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx",
       "line": 43,
       "column": 27,
       "context": "label",
@@ -11335,7 +11335,7 @@
       "suggestion": "getContentTypeItemLabel('feats')"
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.client.tsx",
+      "path": "packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx",
       "line": 52,
       "column": 37,
       "context": "unknown",
@@ -11344,7 +11344,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.client.tsx",
+      "path": "packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx",
       "line": 52,
       "column": 52,
       "context": "unknown",
@@ -11353,7 +11353,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
       "line": 33,
       "column": 11,
       "context": "test_expectation",
@@ -11362,7 +11362,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
       "line": 34,
       "column": 18,
       "context": "test_expectation",
@@ -11371,7 +11371,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
       "line": 105,
       "column": 55,
       "context": "test_expectation",
@@ -11380,7 +11380,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 25,
       "column": 9,
       "context": "story_fixture",
@@ -11389,7 +11389,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 26,
       "column": 12,
       "context": "story_fixture",
@@ -11398,7 +11398,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 27,
       "column": 11,
       "context": "story_fixture",
@@ -11407,7 +11407,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 28,
       "column": 18,
       "context": "story_fixture",
@@ -11416,7 +11416,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 34,
       "column": 11,
       "context": "story_fixture",
@@ -11425,7 +11425,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
       "line": 35,
       "column": 18,
       "context": "story_fixture",
@@ -11434,7 +11434,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
       "line": 30,
       "column": 11,
       "context": "test_expectation",
@@ -11443,7 +11443,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
       "line": 31,
       "column": 18,
       "context": "test_expectation",
@@ -11565,7 +11565,7 @@
       "column": 24,
       "context": "comment",
       "disposition": "unknown",
-      "value": "/**',\n      reason: 'Bench fixture copy; not player-facing catalog chrome',\n      owner: 'bench',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'apps/dashboard/src/features/campaign/lib/rules/mechanics/mechanics-form-fields.ts',\n      reason: 'Armor class (AC) mechanic label, not catalog class content type',\n      owner: 'dashboard',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'apps/dashboard/src/features/campaign/lib/rules/character-configuration/starting-wealth-form-fields.ts',\n      reason: 'Domain-specific starting-wealth option copy',\n      owner: 'dashboard',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'apps/dashboard/src/features/content/lib/forms/grants/grant-form-fields.ts',\n      reason: 'Feat-choice and class-progression grant copy owned by grant vocabulary',\n      owner: 'dashboard',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'apps/dashboard/src/features/content/classes/lib/character-creation/class-starting-equipment-form-values.ts',\n      reason: 'Named starting package label (Standard Equipment), not parent catalog chrome',\n      owner: 'dashboard',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'apps/dashboard/src/features/character/lib/equipment-step.fixtures.ts',\n      reason: 'Named starting package fixture label (Standard Equipment)',\n      owner: 'dashboard',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'packages/ui/src/components/ui/rich-text-link-picker.client.tsx',\n      reason: 'Storybook defaults; dashboard passes term-derived options',\n      owner: 'ui',\n    },\n    {\n      target: 'content-type:spells',\n      path: 'packages/contracts/src/rpg/primitives/content/content-type-terms.ts',\n      reason: 'Canonical catalog content-type term registry',\n      owner: 'contracts',\n    },\n    {\n      target: 'content-type:spells',\n      path: 'packages/contracts/src/rpg/vocab/spell/**',\n      reason: 'Spell field taxonomy and resolution vocabulary, not catalog chrome',\n      owner: 'contracts',\n    },\n    {\n      target: 'content-type:spells',\n      path: 'packages/contracts/src/rpg/content/spell/**/",
+      "value": "/**',\n      reason: 'Bench fixture copy; not player-facing catalog chrome',\n      owner: 'bench',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'apps/dashboard/src/features/campaign/lib/rules/mechanics/mechanics-form-fields.ts',\n      reason: 'Armor class (AC) mechanic label, not catalog class content type',\n      owner: 'dashboard',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'apps/dashboard/src/features/campaign/lib/rules/character-configuration/starting-wealth-form-fields.ts',\n      reason: 'Domain-specific starting-wealth option copy',\n      owner: 'dashboard',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'apps/dashboard/src/features/content/lib/forms/grants/grant-form-fields.ts',\n      reason: 'Feat-choice and class-progression grant copy owned by grant vocabulary',\n      owner: 'dashboard',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'apps/dashboard/src/features/content/classes/lib/character-creation/class-starting-equipment-form-values.ts',\n      reason: 'Named starting package label (Standard Equipment), not parent catalog chrome',\n      owner: 'dashboard',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'apps/dashboard/src/features/character/lib/equipment-step.fixtures.ts',\n      reason: 'Named starting package fixture label (Standard Equipment)',\n      owner: 'dashboard',\n    },\n    {\n      target: 'content-type:classes',\n      path: 'packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx',\n      reason: 'Storybook defaults; dashboard passes term-derived options',\n      owner: 'ui',\n    },\n    {\n      target: 'content-type:spells',\n      path: 'packages/contracts/src/rpg/primitives/content/content-type-terms.ts',\n      reason: 'Canonical catalog content-type term registry',\n      owner: 'contracts',\n    },\n    {\n      target: 'content-type:spells',\n      path: 'packages/contracts/src/rpg/vocab/spell/**',\n      reason: 'Spell field taxonomy and resolution vocabulary, not catalog chrome',\n      owner: 'contracts',\n    },\n    {\n      target: 'content-type:spells',\n      path: 'packages/contracts/src/rpg/content/spell/**/",
       "variantForms": ["label"]
     },
     {

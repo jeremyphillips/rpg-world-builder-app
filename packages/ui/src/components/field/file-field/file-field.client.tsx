@@ -3,7 +3,7 @@
 import * as React from 'react'
 
 import { FormField } from '../anatomy/form-field'
-import { FileDropzone, type FileDropzoneProps } from '../../ui/file-dropzone.client'
+import { FileDropzone, type FileDropzoneProps } from '../../media/file-dropzone.client'
 import type { FieldSize } from '../anatomy/field.client'
 import type { FieldWidth } from '../anatomy/field-control.variants'
 import type { FieldHintPosition } from '../anatomy/field.variants'

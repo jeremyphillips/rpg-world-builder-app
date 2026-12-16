@@ -1,5 +1,8 @@
 import type { AdvisoryAlertProps } from '../../components/ui/advisory-alert'
-import type { RulesPreviewContent, RulesPreviewProps } from '../../components/ui/rules-preview'
+import type {
+  RulesPreviewContent,
+  RulesPreviewProps,
+} from '../../components/rules-preview/rules-preview'
 
 import type { FieldVisibility } from './field-visibility'
 

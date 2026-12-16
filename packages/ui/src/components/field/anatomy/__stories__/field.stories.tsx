@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Field } from '../field.client'
 import { FieldLayout } from '../field-layout'
 import { Input } from '../../primitives/input/input.client'
-import { InfoTooltip } from '../../../ui/tooltip.client'
+import { InfoTooltip } from '../../../popover/tooltip.client'
 
 const meta = {
   title: 'Forms/Field',

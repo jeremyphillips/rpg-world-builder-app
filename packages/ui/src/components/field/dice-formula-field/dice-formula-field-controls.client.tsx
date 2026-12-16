@@ -25,7 +25,7 @@ import {
   type DiceFormulaTailOperator,
   type DiceFormulaValue,
 } from './dice-formula-field.lib'
-import { GroupedDivider, GroupedStaticSegment } from '../../ui/grouped-segment.client'
+import { GroupedDivider, GroupedStaticSegment } from '../../list/grouped-segment.client'
 import { InlineSentenceRow } from '../inline-sentence-field/inline-sentence-row'
 import {
   diceFormulaControlCellVariants,

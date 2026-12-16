@@ -6,9 +6,9 @@ import {
   ACTION_DETAILS_DEFAULT_ARIA_LABEL,
   ACTION_ICONS,
   type ActionIconVerb,
-} from './action-icons.map'
+} from '../icon/action-icons.map'
 import { Button, type ButtonProps } from './button.client'
-import { Icon } from './icon/icon'
+import { Icon } from '../icon/icon'
 
 export type ActionButtonProps = Omit<ButtonProps, 'children'> & {
   action: ActionIconVerb

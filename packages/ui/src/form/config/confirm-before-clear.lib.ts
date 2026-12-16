@@ -1,4 +1,4 @@
-import { normalizeRichTextHtml } from '../../components/ui/rich-text-html'
+import { normalizeRichTextHtml } from '../../components/rich-text/rich-text-html'
 import type {
   ConfirmBeforeClearConfig,
   FieldConfig,

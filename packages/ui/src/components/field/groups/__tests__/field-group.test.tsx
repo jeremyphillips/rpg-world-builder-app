@@ -10,7 +10,7 @@ import {
   resolveFieldGroupBodyRelationshipClassName,
 } from '../../anatomy/field.variants'
 
-import { Badge } from '../../../ui/badge'
+import { Badge } from '../../../status/badge'
 
 import { FieldGroup } from '../field-group'
 import { TextField } from '../../text-field/text-field'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { collapsibleListItemBodyClasses } from '../../../../components/ui/collapsible-list-item/collapsible-list-item.variants'
+import { collapsibleListItemBodyClasses } from '../../../../components/list/collapsible-list-item/collapsible-list-item.variants'
 import {
   arrayItemActionsRailClasses,
   arrayItemCompactRowClasses,

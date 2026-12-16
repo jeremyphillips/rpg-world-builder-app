@@ -12805,7 +12805,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/badge.test.tsx",
+      "path": "packages/ui/src/components/status/__tests__/badge.test.tsx",
       "line": 17,
       "column": 6,
       "context": "test_expectation",
@@ -12823,7 +12823,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/ui/builder-option-details-sheet.client.tsx",
+      "path": "packages/ui/src/components/dialog/sheet/builder-option-details-sheet.client.tsx",
       "line": 136,
       "column": 1,
       "context": "comment",
@@ -12832,7 +12832,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
       "line": 134,
       "column": 14,
       "context": "story_fixture",
@@ -12841,7 +12841,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
       "line": 148,
       "column": 11,
       "context": "story_fixture",
@@ -12850,7 +12850,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
       "line": 159,
       "column": 14,
       "context": "story_fixture",
@@ -12859,7 +12859,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
       "line": 188,
       "column": 16,
       "context": "story_fixture",
@@ -12868,7 +12868,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
       "line": 208,
       "column": 11,
       "context": "story_fixture",
@@ -12877,7 +12877,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
       "line": 214,
       "column": 65,
       "context": "story_fixture",
@@ -12886,7 +12886,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/builder-option-details-sheet.test.tsx",
+      "path": "packages/ui/src/components/dialog/sheet/__tests__/builder-option-details-sheet.test.tsx",
       "line": 72,
       "column": 27,
       "context": "test_expectation",
@@ -12949,7 +12949,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/catalog-picker-sheet.types.ts",
+      "path": "packages/ui/src/components/catalog-picker/catalog-picker-sheet.types.ts",
       "line": 72,
       "column": 3,
       "context": "comment",
@@ -12958,7 +12958,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/catalog-picker-sheet.types.ts",
+      "path": "packages/ui/src/components/catalog-picker/catalog-picker-sheet.types.ts",
       "line": 74,
       "column": 3,
       "context": "comment",
@@ -12967,7 +12967,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/catalog-picker-sheet.types.ts",
+      "path": "packages/ui/src/components/catalog-picker/catalog-picker-sheet.types.ts",
       "line": 76,
       "column": 3,
       "context": "comment",
@@ -12976,7 +12976,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/catalog-picker-sheet.types.ts",
+      "path": "packages/ui/src/components/catalog-picker/catalog-picker-sheet.types.ts",
       "line": 78,
       "column": 3,
       "context": "comment",
@@ -12985,7 +12985,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/catalog-picker-sheet.variants.ts",
+      "path": "packages/ui/src/components/catalog-picker/catalog-picker-sheet.variants.ts",
       "line": 1,
       "column": 21,
       "context": "unknown",
@@ -13030,7 +13030,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/collapsible-list-item/collapsible-list-item-leading-chrome.lib.test.ts",
+      "path": "packages/ui/src/components/list/collapsible-list-item/__tests__/collapsible-list-item-leading-chrome.lib.test.ts",
       "line": 12,
       "column": 6,
       "context": "test_expectation",
@@ -13039,7 +13039,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/collapsible-list-item/collapsible-list-item.test.tsx",
+      "path": "packages/ui/src/components/list/collapsible-list-item/__tests__/collapsible-list-item.test.tsx",
       "line": 143,
       "column": 6,
       "context": "test_expectation",
@@ -13048,7 +13048,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/collapsible-list-item/collapsible-list-item.variants.ts",
+      "path": "packages/ui/src/components/list/collapsible-list-item/collapsible-list-item.variants.ts",
       "line": 1,
       "column": 21,
       "context": "unknown",
@@ -13057,7 +13057,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/collapsible-list-item/collapsible-list-item.variants.ts",
+      "path": "packages/ui/src/components/list/collapsible-list-item/collapsible-list-item.variants.ts",
       "line": 81,
       "column": 1,
       "context": "comment",
@@ -13066,7 +13066,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/collapsible-list-item/collapsible-list-item.variants.ts",
+      "path": "packages/ui/src/components/list/collapsible-list-item/collapsible-list-item.variants.ts",
       "line": 88,
       "column": 1,
       "context": "comment",
@@ -13120,7 +13120,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/data-table-meta.test.ts",
+      "path": "packages/ui/src/components/data-table/__tests__/data-table-meta.test.ts",
       "line": 11,
       "column": 6,
       "context": "test_expectation",
@@ -13129,7 +13129,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/data-table.client.tsx",
+      "path": "packages/ui/src/components/data-table/data-table.client.tsx",
       "line": 794,
       "column": 3,
       "context": "comment",
@@ -13138,7 +13138,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/data-table.stories.tsx",
+      "path": "packages/ui/src/components/data-table/__stories__/data-table.stories.tsx",
       "line": 189,
       "column": 59,
       "context": "story_fixture",
@@ -13147,7 +13147,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/data-table.stories.tsx",
+      "path": "packages/ui/src/components/data-table/__stories__/data-table.stories.tsx",
       "line": 256,
       "column": 63,
       "context": "story_fixture",
@@ -13156,7 +13156,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/data-table.stories.tsx",
+      "path": "packages/ui/src/components/data-table/__stories__/data-table.stories.tsx",
       "line": 299,
       "column": 17,
       "context": "story_fixture",
@@ -13165,7 +13165,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/data-table.stories.tsx",
+      "path": "packages/ui/src/components/data-table/__stories__/data-table.stories.tsx",
       "line": 302,
       "column": 22,
       "context": "story_fixture",
@@ -13174,7 +13174,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/data-table.stories.tsx",
+      "path": "packages/ui/src/components/data-table/__stories__/data-table.stories.tsx",
       "line": 303,
       "column": 17,
       "context": "story_fixture",
@@ -13183,7 +13183,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/data-table.stories.tsx",
+      "path": "packages/ui/src/components/data-table/__stories__/data-table.stories.tsx",
       "line": 331,
       "column": 14,
       "context": "story_fixture",
@@ -13192,7 +13192,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/data-table.test.tsx",
+      "path": "packages/ui/src/components/data-table/__tests__/data-table.test.tsx",
       "line": 194,
       "column": 6,
       "context": "test_expectation",
@@ -13201,7 +13201,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/data-table.variants.ts",
+      "path": "packages/ui/src/components/data-table/data-table.variants.ts",
       "line": 1,
       "column": 21,
       "context": "unknown",
@@ -13516,7 +13516,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/file-dropzone.variants.ts",
+      "path": "packages/ui/src/components/media/file-dropzone.variants.ts",
       "line": 1,
       "column": 21,
       "context": "unknown",
@@ -13606,7 +13606,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/markdown-content.test.tsx",
+      "path": "packages/ui/src/components/rich-text/__tests__/markdown-content.test.tsx",
       "line": 8,
       "column": 6,
       "context": "test_expectation",
@@ -13615,7 +13615,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/modal.variants.ts",
+      "path": "packages/ui/src/components/dialog/modal/modal.variants.ts",
       "line": 1,
       "column": 40,
       "context": "unknown",
@@ -13849,7 +13849,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-content.test.tsx",
+      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-content.test.tsx",
       "line": 8,
       "column": 6,
       "context": "test_expectation",
@@ -13858,7 +13858,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-content.variants.ts",
+      "path": "packages/ui/src/components/rich-text/rich-text-content.variants.ts",
       "line": 1,
       "column": 40,
       "context": "unknown",
@@ -13867,7 +13867,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-content.variants.ts",
+      "path": "packages/ui/src/components/rich-text/rich-text-content.variants.ts",
       "line": 9,
       "column": 1,
       "context": "comment",
@@ -13876,7 +13876,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/rich-text-content.variants.ts",
+      "path": "packages/ui/src/components/rich-text/rich-text-content.variants.ts",
       "line": 19,
       "column": 1,
       "context": "comment",
@@ -13948,7 +13948,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/sheet.variants.ts",
+      "path": "packages/ui/src/components/dialog/sheet/sheet.variants.ts",
       "line": 1,
       "column": 40,
       "context": "unknown",

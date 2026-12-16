@@ -7,7 +7,7 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { DataTableFilterRegion } from '../components/ui/data-table-filter-region.client'
+import { DataTableFilterRegion } from '../components/data-table/data-table-filter-region.client'
 import { FilterChromeProvider } from './filter-chrome.context'
 import { createBooleanFilter, createEqualsFilter, createTextFilter } from './filter-engine.helpers'
 import { resetFilterState, setFilterValue } from './filter-engine'

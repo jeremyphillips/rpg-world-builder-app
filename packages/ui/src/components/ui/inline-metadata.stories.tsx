@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Badge } from './badge'
+import { Badge } from '../status/badge'
 import { Link } from './link'
 import { InlineMetadata } from './inline-metadata'
 

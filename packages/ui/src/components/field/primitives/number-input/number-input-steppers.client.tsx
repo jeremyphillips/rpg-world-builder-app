@@ -1,6 +1,6 @@
 'use client'
-import { Icon } from '../../../ui/icon/icon'
-import type { IconSize } from '../../../ui/icon/icon.types'
+import { Icon } from '../../../icon/icon'
+import type { IconSize } from '../../../icon/icon.types'
 
 import { cn } from '../../../../lib/utils'
 import {

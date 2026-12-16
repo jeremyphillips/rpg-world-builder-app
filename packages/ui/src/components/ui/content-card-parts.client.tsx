@@ -2,8 +2,8 @@
 
 import type { ContentDisplayFallback } from '@rpg/contracts'
 
-import { ContentDisplayFallbackIcon } from './content-display-fallback-icon.client'
-import { IdentityFrame } from './identity-frame.client'
+import { ContentDisplayFallbackIcon } from '../icon/content-display-fallback-icon.client'
+import { IdentityFrame } from '../list/identity-frame.client'
 import type { ContentCardDensity } from './content-card.variants'
 import { resolveContentCardMediaFrameSize } from './content-card-media.lib'
 
