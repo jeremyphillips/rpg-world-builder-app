@@ -58,4 +58,6 @@ jobs:
           path: ${{ matrix.static_path }}
 
       - name: Run Storybook a11y tests
+        env:
+          FORM_COMPOSITION_GEOMETRY_ENFORCE: ${{ matrix.package == 'ui' && '1' || '' }}
         run: pnpm --filter @rpg/${{ matrix.package }} test-storybook:ci

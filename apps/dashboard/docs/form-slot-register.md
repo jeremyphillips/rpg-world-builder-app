@@ -17,9 +17,8 @@ The baseline is a static allowlist. It is not the runtime uniqueness rule.
 `registerSlotItem` keys the field registry by `prefix.name` (or `name` at the
 root) and replaces an existing key. A slot must not use the same name as a
 control on that prefixed path. One factory or one repeated name under different
-prefixes — `formAvailability` per row, `${sourcePath}.castingAbility`,
-`_turnLimit` inside action composers — is one identity pattern, not one
-baseline row per row. Do not retune baseline counts to stand in for that rule.
+prefixes — `formAvailability` per row, `${sourcePath}.castingAbility` — is one
+identity pattern, not one baseline row per row. Do not retune baseline counts to stand in for that rule.
 `kind: 'slot'` literals stay in the registration module. Moving a literal into
 a render file changes the ratchet key.
 
@@ -77,8 +76,8 @@ See the [mounted array regression](../../../packages/ui/src/form/containers/arra
 `experiencePointsOverride`, `proficiencies.savingThrows`, `bonusActions`,
 `reactions`, `legendaryActions`. Runtime multipliers (not extra identities):
 `monsterFormAvailabilityField` (every restricted action/trait row),
-`buildAdvisories` (action composers and trait rows), `_turnLimit`,
-`castingAbility` variants, action previews, `_grantTypePersist` /
+`buildAdvisories` (action composers and trait rows), `castingAbility` variants,
+action previews, `_grantTypePersist` /
 `_grantTypeMissingRepair`, `_effectId` / `_definition`, `_outcomeApplicationStatus`,
 `_collapsedMissOutcomeGate`, and `contentAvailabilitySlot` across content shells.
 
@@ -146,8 +145,9 @@ outcome-row damage fields).
 `optionalDisclosure` treats a populated array as expanded. Species
 `personalNameComponents` is a schema **group** with multi-select `chips`; save
 normalizes empty form arrays to an omitted key. Monster `omittedComponents` is a
-checkbox group. `_turnLimit` is a control slot: one checkbox writes
-`onceUntilNextTurn: true` or omits the key.
+checkbox group. **Turn limit** is no longer a slot: `monsterActionTurnLimitField()`
+registers a boolean `optionalDisclosure` with `openParticipation: 'copyOnly'` and
+`absentValue: undefined` on `onceUntilNextTurn` (never writes `false`).
 
 ### Field registry
 
@@ -167,18 +167,19 @@ that a `reset` or other programmatic write is impossible.
 
 ## Migrated off slots
 
-| Identity                                                                     | Replacement                                                              |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `_editionPresetEffects`                                                      | `buildMechanicsValueSyncs()`                                             |
-| `_mechanicsLeadCopy`                                                         | `mechanics-lead-copy-display.lib.ts`                                     |
-| `_resolutionEffectsApplicationLabel`                                         | `resolution-effects-application-label-display.lib.ts`                    |
-| `_standardLevelRangeSummary`, `_extendedLevelRangeSummary`                   | `level-range-summary-display.lib.ts`                                     |
-| `_resolutionSelectionHints`                                                  | `resolution-selection-hints-display.lib.ts`                              |
-| `spellcastingFeatureSummary`                                                 | `classSpellcastingFeatureSummaryDisplay()` (`featureTableRow`)           |
-| `cultureNamingAlert`, `_effectsPersistenceNotice`, `_grantTypeMissingRepair` | `kind: 'display'`                                                        |
-| `buildAdvisories`                                                            | `monsterFormAdvisoryDisplay()`                                           |
-| `baseStatistics`                                                             | `defined-form-base-statistics` display                                   |
-| `culture.naming.personalNameComponents`                                      | `culturePersonalNameComponentsField()` optional-disclosure group + chips |
+| Identity                                                                     | Replacement                                                                  |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `_editionPresetEffects`                                                      | `buildMechanicsValueSyncs()`                                                 |
+| `_mechanicsLeadCopy`                                                         | `mechanics-lead-copy-display.lib.ts`                                         |
+| `_resolutionEffectsApplicationLabel`                                         | `resolution-effects-application-label-display.lib.ts`                        |
+| `_standardLevelRangeSummary`, `_extendedLevelRangeSummary`                   | `level-range-summary-display.lib.ts`                                         |
+| `_resolutionSelectionHints`                                                  | `resolution-selection-hints-display.lib.ts`                                  |
+| `spellcastingFeatureSummary`                                                 | `classSpellcastingFeatureSummaryDisplay()` (`featureTableRow`)               |
+| `cultureNamingAlert`, `_effectsPersistenceNotice`, `_grantTypeMissingRepair` | `kind: 'display'`                                                            |
+| `buildAdvisories`                                                            | `monsterFormAdvisoryDisplay()`                                               |
+| `baseStatistics`                                                             | `defined-form-base-statistics` display                                       |
+| `culture.naming.personalNameComponents`                                      | `culturePersonalNameComponentsField()` optional-disclosure group + chips     |
+| `_turnLimit` / turn limit checkbox slot                                      | `monsterActionTurnLimitField()` boolean optional-disclosure (copy-only open) |
 
 ## Conditional
 
@@ -235,11 +236,6 @@ claimed by that select.
 - Load and reset restore the saved override. A loaded `0` shows the box
   checked again.
 
-`_turnLimit` is a **control** slot on `onceUntilNextTurn` (`z.literal(true)`).
-The renderer owns label and hint; the slot returns one checkbox. Checked writes
-`true`, unchecked writes `undefined` (never `false` on mount or clear).
-`normalize-monster-form-values` deletes absent turn limits before publish.
-
 Spell row **frequency** is a **group** slot (`boundNames: ['limitedUse']`) whose
 `items` branch between a complete-path `_spellFrequencySelect` control and
 incomplete repair schema fields plus `_spellFrequencyIncompleteLimit`. Writes use
@@ -291,8 +287,8 @@ A slot that needs one of these stays a slot.
   `shouldValidate: false`.
 - Display `html`, and previews that need whole-form normalization or a title hook.
   Display supports `text`, `notice`, and data-only `rulesPreview`. Master–detail row fields reserve the preview for the detail shell and reject both static and resolved `rulesPreview` blocks.
-  Class feature tables and monster action range, casting, recharge, turn-limit,
-  component requirement, and spell frequency group declare their relative
+  Class feature tables and monster action range, casting, recharge, component
+  requirement, and spell frequency group declare their relative
   `boundNames`. Spell frequency owns the spell row’s `limitedUse` path and
   reads the action-level limit for context.
 - Display inside `kind: 'row'`.

@@ -103,6 +103,21 @@ interactive chrome ownership.
 
 Chrome does not affect tier resolution, label visibility, or grouping. Detail → [containers.md](./containers.md#stacks).
 
+## Heading row (`FormHeadingRow`)
+
+**Ownership:** One shared **heading row primitive** (`FormHeadingRow`) owns the flex grid for name cluster (`minmax(0,1fr)`), actions (`auto`), and full-width hint on the next line. **Element shells** supply semantics only:
+
+| Shell                             | Semantics                                           |
+| --------------------------------- | --------------------------------------------------- |
+| `FormSectionHeader`               | Standalone section chrome (dashboard slots, modals) |
+| `FieldsetLegendHeaderComposition` | D1 split legend + visible heading box               |
+| `buildFieldPresenceRegions`       | Optional-disclosure / presence open headers         |
+| `CollapsibleLegendDisclosureRow`  | Collapsible trigger with `aria-expanded`            |
+
+Shells must not reintroduce competing grid classes on fieldsets or legends. Field-scale name→hint stays **2px** (`fieldLabelHintStackClasses`); structural description uses **4px compact / 8px comfortable** on the heading row. Heading→body spacing is **`--field-region-gap`** or **`--form-heading-gap`**, owned by the column/fieldset shell — not margin on the heading row.
+
+Participation (D6): copy-only optional disclosures (for example turn limit open state) omit the control band; composition owns region gap below the heading. See [sizing and spacing](./sizing-and-spacing.md#spacing-edge-inventory-recovery) and [Phase 6 accounting](../form-anatomy-phase6-production-accounting.md).
+
 ## Migration guide (summary)
 
 | Legacy                             | Target                                                                     |

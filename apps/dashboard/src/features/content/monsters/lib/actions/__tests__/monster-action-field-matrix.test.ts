@@ -701,9 +701,9 @@ describe('monster action detail fields', () => {
     expect(names.indexOf(failedEffectsPath!)).toBeGreaterThan(
       names.indexOf('resolution.areaOfEffect.shape'),
     )
-    expect(names.indexOf('_saveSharedOutcomeAdd')).toBeLessThan(names.indexOf('_turnLimit'))
+    expect(names.indexOf('_saveSharedOutcomeAdd')).toBeLessThan(names.indexOf('onceUntilNextTurn'))
     expect(names).not.toContain('_saveSuccessAmount')
-    expect(names).not.toContain('onceUntilNextTurn')
+    expect(names).not.toContain('_turnLimit')
     expect(names.at(-1)).toBe('description')
     expect(names).not.toContain('limitedUse.kind')
     const constrict = detailFields({

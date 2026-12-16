@@ -1,44 +1,42 @@
-# Phase 0 consumer inventory
+# Phase 0 consumer inventory (final — Phase 6)
 
-Condensed from `.tmp/phase0-consumer-inventory.md` and plan **Consumer inventory** (session 3, 2026-12-15). Full row-level enumeration lives in investigation artifacts; disposition is provisional until Phase 6.
+Phase 0 draft rows are **closed** in [form-anatomy-phase6-production-accounting.md](../form-anatomy-phase6-production-accounting.md). Every consumer is **migrated**, **already compliant**, or an **intentional exception** (**pending reviewer sign-off** on the exceptions table). Plan breadth rows (species, spells, equipment, character builder, monster lair/forms/traits/legendary) live under **Phase 0 plan consumers (breadth)** in that doc.
 
-**Infra** — shared FieldLayout / heading / chrome / participation fix auto-corrects.  
-**Config** — consumer config or slot must change.  
-**Both** — shared fix plus consumer change.
+## Summary
 
-## Control slots (anatomy-relevant)
+| Bucket                    | Count / note                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Migrated (infra + config) | All anatomy-relevant field/group/heading consumers in the plan table                                                     |
+| Already compliant         | Most `kind: 'display'` peers                                                                                             |
+| Intentional exception     | Host/persist/preview/transactional slots (non-visual or behavior-owned) — accounting doc (**pending reviewer sign-off**) |
 
-| Identity                                                                                                                            | Infra/config | Disposition | Notes                                              |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- | -------------------------------------------------- |
-| `_identityNameField`                                                                                                                | both         | migrate     | anatomy row                                        |
-| `_omittedSpellComponent_*` (3)                                                                                                      | both         | migrate\*   | presentation; register holdout ≠ anatomy exception |
-| `_rechargeThreshold`                                                                                                                | config       | migrate     | field-scale OD                                     |
-| `_turnLimit`                                                                                                                        | both         | migrate     | → copy-only presence D3                            |
-| `castingAbility` (shared-mechanics + legendary ×2)                                                                                  | config       | migrate     | transactional; stacked presentation OK             |
-| `_spellFrequencySelect` / `_spellFrequencyIncompleteLimit`                                                                          | both         | migrate     |                                                    |
-| `multiattackUseStepOptional`                                                                                                        | both         | migrate     | `true\|undefined`                                  |
-| `outsideWaterBreathToggle`                                                                                                          | both         | migrate     |                                                    |
-| `_challengeRatingZeroXp`                                                                                                            | both         | migrate     | empty band = null render + shell still mounted     |
-| `_resolutionMethodSelect` / `_resolutionApplicationPatternSelect` / `_resolutionSelectionModeSelect` / `_resolutionProximitySelect` | config       | migrate     |                                                    |
-| `showProficiency()` ability-calculation                                                                                             | both         | migrate     | factory                                            |
+## Control slots (anatomy-relevant) — final
 
-\*Register “exception/holdout” means keep as slot until behavior matches; anatomy still migrates presentation/participation.
+| Identity                                                   | Disposition | Evidence                                                          |
+| ---------------------------------------------------------- | ----------- | ----------------------------------------------------------------- |
+| `_identityNameField`                                       | migrated    | Anatomy row + `FormField` presentation                            |
+| `_omittedSpellComponent_*` (3)                             | migrated    | Inline control-slot presentation                                  |
+| `_rechargeThreshold`                                       | migrated    | OD + presentation pipeline                                        |
+| `_turnLimit`                                               | migrated    | **Retired** → `monsterActionTurnLimitField` / `onceUntilNextTurn` |
+| `castingAbility` (shared-mechanics + legendary ×2)         | migrated    | Transactional; presentation via `FormField`                       |
+| `_spellFrequencySelect` / `_spellFrequencyIncompleteLimit` | migrated    | Group + control slots                                             |
+| `multiattackUseStepOptional`                               | migrated    | `true \| undefined` optional disclosure                           |
+| `outsideWaterBreathToggle`                                 | migrated    | Transactional writes + presentation                               |
+| `_challengeRatingZeroXp`                                   | migrated    | Slot kept for value map; inline + visibility participation        |
+| Resolution selects (×4)                                    | migrated    | Transactional control slots                                       |
+| `showProficiency()` ability-calculation                    | migrated    | Proficiency content slot + boolean OD migration                   |
 
-## Non-slot / headings / display / derived meta
-
-- Display peers: mostly **compliant** for slot retirement; **CR peer display** remains **migrate** (→ derivedMeta per plan).
-- OD / `headingScale` / presence frames: enumerated in plan; gallery twins mirror production movement alternative, multiattack replacement, class basics, monster identity, proficiency, turn limit, CR zero XP, hit points.
-- **Navigation / tab dirty state:** Subclass edits survive `?tab=` (TabbedForm keeps panels mounted). No D5 exemption for lost subclass dirty signal.
+Register “holdout” (slot until behavior matches) ≠ anatomy exception — presentation/participation still migrated unless native pattern (`compliant`).
 
 ## Gallery ↔ production mapping (high signal)
 
-| Gallery group | Production mirror                                               |
-| ------------- | --------------------------------------------------------------- |
-| Headings      | Multiattack replacement, movement alternative, collapsible lair |
-| Arrays        | Class primary abilities / hit die columns (`chromeInsideRoot`)  |
-| Naming        | Monster identity sizes vs selects                               |
-| Participation | Row participants, turn limit presence                           |
-| Messages      | CR derived meta + peer display, validation                      |
-| Transitions   | Optional disclosure, error clear, derived meta toggles          |
+| Gallery group   | Production mirror                                | Phase 6 shot                                                            |
+| --------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
+| Headings        | Multiattack replacement OD, movement alternative | `monster-knight-multiattack-detail.png`, `monster-swarm-statistics.png` |
+| Naming / arrays | Class primary abilities / hit die                | `class-barbarian-basics.png`                                            |
+| Naming          | Monster identity sizes vs selects                | `monster-swarm-identity.png`                                            |
+| Participation   | Turn limit presence, row participants            | Gallery (prod save row deferred)                                        |
+| Messages        | CR derivedMeta                                   | `monster-swarm-statistics.png`                                          |
+| Transitions     | Optional disclosure, derived meta toggles        | Gallery                                                                 |
 
-Production deep measurements: plan **Production measurements (session 2)**; screenshots indexed under `baselines/production/`.
+Production measurements (session 2) remain historical; post-recovery verification uses gallery enforce + Phase 6 PNGs indexed in [`baselines/production/phase6/README.md`](baselines/production/phase6/README.md).

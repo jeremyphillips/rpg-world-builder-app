@@ -9,6 +9,10 @@ import {
 import type { Page } from '@playwright/test'
 import { getStoryContext, type TestRunnerConfig } from '@storybook/test-runner'
 
+import {
+  FORM_COMPOSITION_GEOMETRY_DEFERRED_TAG,
+  FORM_COMPOSITION_GEOMETRY_TAG,
+} from '../src/storybook/form-anatomy-regression-inventory'
 import type { FormCompositionGeometryReport } from '../src/storybook/form-composition-geometry'
 
 const PARITY_OUTPUT_DIR = join(process.cwd(), '.tmp/control-parity/current')
@@ -58,7 +62,7 @@ const COMPOSITION_GEOMETRY_OUTPUT_DIR = join(
 )
 
 /** Report mode by default; `FORM_COMPOSITION_GEOMETRY_ENFORCE=1` fails stories with geometry failures. */
-async function recordFormCompositionGeometry(page: Page, storyId: string) {
+async function recordFormCompositionGeometry(page: Page, storyId: string, tags: string[]) {
   const report = await page.evaluate(
     () =>
       (window as { __formCompositionGeometry?: FormCompositionGeometryReport })
@@ -74,7 +78,11 @@ async function recordFormCompositionGeometry(page: Page, storyId: string) {
     `${JSON.stringify(report, null, 2)}\n`,
   )
 
-  if (process.env.FORM_COMPOSITION_GEOMETRY_ENFORCE === '1' && report.failures > 0) {
+  const enforce =
+    process.env.FORM_COMPOSITION_GEOMETRY_ENFORCE === '1' &&
+    tags.includes(FORM_COMPOSITION_GEOMETRY_TAG) &&
+    !tags.includes(FORM_COMPOSITION_GEOMETRY_DEFERRED_TAG)
+  if (enforce && report.failures > 0) {
     const lines = report.results
       .filter((result) => !result.pass)
       .map((result) => `  ${result.fixture} ${result.check}: ${result.detail}`)
@@ -95,8 +103,8 @@ const config: TestRunnerConfig = {
       await snapshotControlParity(page, context.id)
     }
     if (context.hasFailure) return
-    if (tags.includes('form-composition-geometry')) {
-      await recordFormCompositionGeometry(page, context.id)
+    if (tags.includes(FORM_COMPOSITION_GEOMETRY_TAG)) {
+      await recordFormCompositionGeometry(page, context.id, tags)
     }
     const census = await collectIconGeometryCensus(page)
     assertResolvedOwnerIconSizes(census)

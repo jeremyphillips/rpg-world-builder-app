@@ -29,6 +29,12 @@ describe('field region participation', () => {
     )
   })
 
+  it('ties fake-control rejection to the gallery negative fixture module', async () => {
+    const { PARTICIPATION_FAKE_CONTROL_NEGATIVE_CHECKS } =
+      await import('../../stories/form-composition-gallery/form-composition-participation-fake-control-negative')
+    expect(PARTICIPATION_FAKE_CONTROL_NEGATIVE_CHECKS[0]?.id).toBe('no-fake-control-band')
+  })
+
   it('rejects invalid interactive participation shapes in dev', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     assertValidControlRegionParticipation({

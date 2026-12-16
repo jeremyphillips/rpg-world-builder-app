@@ -6,12 +6,12 @@ authoring uses `heading: { label, hint?, … }` in [containers](./containers.md)
 
 ## Roles
 
-| Role                       | DOM ownership                                                                                                                                  | Wired by                                                                                                                                         |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Accessible name**        | Native `<legend>` naming content only — label text, required marker, and **non-interactive** accessories that intentionally belong in the name | `FieldsetLegendHeaderComposition`, `FieldLegendLabel` + `composeFieldsetLegendNamingCluster`, or a plain sr-only legend string                   |
-| **Accessible description** | Hint **outside** the `<legend>`; unique `hintId` on the hint node; fieldset `aria-describedby` → that id                                       | `hint` + `hintId` on `FieldsetLegendHeaderComposition`; `hint` + `hintId` on `FieldsetChromeAnatomy` / leaf field builders                       |
-| **Interactive chrome**     | Fieldset **siblings** — inline add, legend actions, disclosure controls, info tooltips                                                         | `action`, `legendLabelChrome`, collapsible disclosure row; `FieldLegendActionSibling`, `FieldLegendLabelChromeSibling`, `FieldLegendInfoSibling` |
-| **Presentation**           | Shared layout (alignment, density, rhythm) — not consumer CSS                                                                                  | `FormSectionLegendNamingHeader` inside legends; full `FormSectionHeader` only **outside** legends (dashboard slots, modals, disclosure triggers) |
+| Role                       | DOM ownership                                                                                                                                  | Wired by                                                                                                                                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Accessible name**        | Native `<legend>` naming content only — label text, required marker, and **non-interactive** accessories that intentionally belong in the name | `FieldsetLegendHeaderComposition`, `FieldLegendLabel` + `composeFieldsetLegendNamingCluster`, or a plain sr-only legend string                                                       |
+| **Accessible description** | Hint **outside** the `<legend>`; unique `hintId` on the hint node; fieldset `aria-describedby` → that id                                       | `hint` + `hintId` on `FieldsetLegendHeaderComposition`; `hint` + `hintId` on `FieldsetChromeAnatomy` / leaf field builders                                                           |
+| **Interactive chrome**     | Fieldset **siblings** — inline add, legend actions, disclosure controls, info tooltips                                                         | `action`, `legendLabelChrome`, collapsible disclosure row; `FieldLegendActionSibling`, `FieldLegendLabelChromeSibling`, `FieldLegendInfoSibling`                                     |
+| **Presentation**           | Shared layout (alignment, density, rhythm) — not consumer CSS                                                                                  | **`FormHeadingRow`** inside element shells (`FormSectionHeader`, `FieldsetLegendHeaderComposition`, presence headers); `FormSectionLegendNamingHeader` for naming-only legend stacks |
 
 ## API guards (types / owners)
 
@@ -25,6 +25,10 @@ authoring uses `heading: { label, hint?, … }` in [containers](./containers.md)
 
 - **`labelId` / legend label `id`** — heading identity (`aria-labelledby` on unrelated regions).
 - **`hintId`** — description identity (`aria-describedby` on the fieldset or control). When relocating hints, merge description ids; do not drop error or other description references.
+
+## Heading row (D1 / Phase 1+)
+
+Field-scale and structural fieldset headings use the **split legend** (sr-only naming `<legend>` + visible `ui-field-group__heading` box) composed with **`FormHeadingRow`** for name cluster, actions, and hint. The fieldset is **not** a CSS grid for legend actions; actions are fieldset siblings. Name→hint gap is **2px** (field) or **4/8px** (structural) on the heading row, not the region gap between heading and body. See [heading hierarchy](./heading-hierarchy.md#heading-row-formheadingrow) and [Phase 6 accounting](../form-anatomy-phase6-production-accounting.md).
 
 ## Consumers (audit reference)
 

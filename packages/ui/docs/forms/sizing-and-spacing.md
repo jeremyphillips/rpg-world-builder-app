@@ -22,6 +22,24 @@ Source of truth: [`form-density.ts`](../../src/form/form-density.ts),
 Do not sprinkle ad-hoc `space-y-*` on field wrappers in apps — adjust shared tokens in
 `@rpg/ui`. Prefer `gap-*` flex stacks over `space-y-*` when stacking sibling fieldsets.
 
+## Spacing-edge inventory (recovery)
+
+Each edge has a single owner. Probes live in `form-composition-geometry.ts` / gallery stories.
+
+| Edge                                     | Owner                          | Token                  | Notes                                                                          |
+| ---------------------------------------- | ------------------------------ | ---------------------- | ------------------------------------------------------------------------------ |
+| Name → below-label hint (field)          | `FormHeadingRow`               | 2px                    | Not `--field-region-gap`                                                       |
+| Name → description (structural)          | `FormHeadingRow`               | 4 / 8px by density     | Hint outside naming legend (D1)                                                |
+| Heading → control / body (field column)  | `.ui-field` flex column        | `--field-region-gap`   | Regions are **direct** children; container chrome sits **outside** `.ui-field` |
+| Structural heading → group body          | `StandardFieldGroupBody`       | `--form-heading-gap`   | No fieldset action-grid width leak                                             |
+| Control → message region                 | `FieldLayout` / fieldset frame | `--field-region-gap`   | Includes `derivedMeta` rows                                                    |
+| Between messages in `.ui-field__message` | message stack                  | `--field-region-gap`   | CR XP/PB uses `derivedMeta`, not peer `display`                                |
+| Peer fields / groups                     | `FormRhythmStack`              | `--form-stack-gap`     | Unaffected by per-field chrome hoist                                           |
+| Copy-only / absent control participation | composition owner              | 0 band height          | Turn limit, proficiency open state                                             |
+| Stability reservation                    | `derivedMeta.reserveSpace`     | one caption line + gap | Same contract in `FieldLayout` and fieldset meta                               |
+
+Label band (D4): layout owner sets `min-height` on the visible field-scale name line; `--copy` and placement modifiers change typography only (guarded in `form-composition-spacing.guards.test.ts`).
+
 ## Form composition rhythm tokens
 
 These three custom properties are the only vertical rhythm owners for managed fields and

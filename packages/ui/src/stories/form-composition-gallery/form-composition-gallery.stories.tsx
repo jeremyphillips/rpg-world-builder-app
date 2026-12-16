@@ -14,7 +14,9 @@ import {
   type GalleryCheck,
 } from '../../storybook/form-composition-geometry'
 import { FORM_COMPOSITION_EXPECTED_PX } from '../../storybook/form-composition-geometry.expected'
+import { CrossPhaseNegativeFixture } from './form-composition-cross-phase-negative'
 import { HeadingLeakNegativeFixture } from './form-composition-heading-leak-negative'
+import { ParticipationFakeControlNegativeFixture } from './form-composition-participation-fake-control-negative'
 import { PeerDisplayNegativeFixture } from './form-composition-peer-display-negative'
 import {
   FORM_COMPOSITION_GALLERY_FIXTURES,
@@ -200,6 +202,51 @@ export const PeerDisplayNegativeGuard: Story = {
     ).toBe(true)
   },
 }
+
+/** Participation: visible interactive band with no control content (rejected fake-control). */
+export const ParticipationFakeControlNegativeGuard: Story = {
+  tags: ['form-participation-negative-guard', 'storybook-test-runner-skip'],
+  render: () => (
+    <div className="p-4">
+      <ParticipationFakeControlNegativeFixture width={320} />
+      <ParticipationFakeControlNegativeFixture width={480} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await runFormCompositionGeometry(canvasElement)
+    const report = window.__formCompositionGeometry
+    if (!report) {
+      throw new Error('ParticipationFakeControlNegativeGuard: geometry probe did not run')
+    }
+    await expect(report.failures).toBeGreaterThan(0)
+    await expect(
+      report.results.some((result) => result.check === 'no-fake-control-band' && !result.pass),
+    ).toBe(true)
+  },
+}
+
+/** Phase 1 heading leak combined with Phase 2 copy-only / empty-band defects. */
+export const CrossPhaseNegativeGuard: Story = {
+  tags: ['form-cross-phase-negative-guard', 'storybook-test-runner-skip'],
+  render: () => (
+    <div className="p-4">
+      <CrossPhaseNegativeFixture width={320} />
+      <CrossPhaseNegativeFixture width={480} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await runFormCompositionGeometry(canvasElement)
+    const report = window.__formCompositionGeometry
+    if (!report) {
+      throw new Error('CrossPhaseNegativeGuard: geometry probe did not run')
+    }
+    await expect(report.failures).toBeGreaterThan(0)
+    await expect(
+      report.results.some((result) => result.check === 'copy-body-spans-group' && !result.pass),
+    ).toBe(true)
+  },
+}
+
 export const ArraysComfortable = story('arrays', 'comfortable')
 export const ArraysCompact = story('arrays', 'compact')
 export const NamingComfortable = story('naming', 'comfortable')
@@ -212,10 +259,12 @@ export const TransitionsComfortable = story('transitions', 'comfortable')
 export const TransitionsCompact = story('transitions', 'compact')
 
 export const Zoom200Comfortable: Story = {
+  tags: ['form-composition-geometry-deferred'],
   render: () => <ZoomGallery density="comfortable" zoom={2} />,
 }
 
 export const Zoom400Comfortable: Story = {
+  tags: ['form-composition-geometry-deferred'],
   render: () => <ZoomGallery density="comfortable" zoom={4} />,
 }
 

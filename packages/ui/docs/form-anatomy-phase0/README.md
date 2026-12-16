@@ -4,13 +4,14 @@ Durable verification artifacts for **Phase 0** (audit + contracts + gallery). Pr
 
 ## Contents
 
-| File                          | Purpose                                                           |
-| ----------------------------- | ----------------------------------------------------------------- |
-| `axe-contrast-disposition.md` | 14 ClassReference axe smoke failures; pre-existing / out-of-scope |
-| `failure-classification.md`   | Expected-red geometry vs execution failures                       |
-| `consumer-inventory.md`       | Dashboard consumer disposition (condensed)                        |
-| `tag-coverage.json`           | 35 `control-parity` ids + geometry story count                    |
-| `baselines/`                  | Representative PNGs + `baselines/README.md` annotations           |
+| File                           | Purpose                                                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `axe-contrast-disposition.md`  | 14 ClassReference axe smoke failures; pre-existing / out-of-scope                                        |
+| `failure-classification.md`    | Expected-red geometry vs execution failures                                                              |
+| `consumer-inventory.md`        | Final Phase 6 disposition summary → [phase6 accounting](../form-anatomy-phase6-production-accounting.md) |
+| `baselines/production/phase6/` | Post-recovery production screenshots + reproduce command                                                 |
+| `tag-coverage.json`            | 35 `control-parity` ids + geometry story count                                                           |
+| `baselines/`                   | Representative PNGs + `baselines/README.md` annotations                                                  |
 
 ## Reproduce
 
@@ -23,7 +24,7 @@ pnpm exec test-storybook --url http://localhost:6006 --includeTags form-composit
 ```
 
 - Writes `packages/ui/.tmp/form-composition-geometry/current/<storyId>.json`.
-- Failures are reported in JSON (`failures` count); stories pass unless `FORM_COMPOSITION_GEOMETRY_ENFORCE=1`.
+- Failures are reported in JSON (`failures` count); stories pass unless `FORM_COMPOSITION_GEOMETRY_ENFORCE=1` (enabled in the PR Storybook job for `@rpg/ui`; CSS-zoom stories use `form-composition-geometry-deferred`). Full guard inventory: [form-anatomy-regression-surface.md](../form-anatomy-regression-surface.md).
 - **DisclosureTransitionPlay** JSON: `internal-forms-composition-gallery--disclosure-transition-play.json`.
 
 **Control parity:**
