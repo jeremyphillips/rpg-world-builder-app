@@ -22,7 +22,7 @@ Source of truth: [`form-density.ts`](../../src/form/form-density.ts),
 Do not sprinkle ad-hoc `space-y-*` on field wrappers in apps — adjust shared tokens in
 `@rpg/ui`. Prefer `gap-*` flex stacks over `space-y-*` when stacking sibling fieldsets.
 
-## Spacing-edge inventory (recovery)
+## Spacing-edge inventory
 
 Each edge has a single owner. Probes live in `form-composition-geometry.ts` / gallery stories.
 

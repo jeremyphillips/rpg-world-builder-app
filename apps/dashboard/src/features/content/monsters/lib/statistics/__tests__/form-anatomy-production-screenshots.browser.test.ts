@@ -1,8 +1,10 @@
 /**
- * Phase 6 durable production screenshots (comfortable density, dev proxy :8080).
+ * Durable form-anatomy production screenshots (comfortable density, dev proxy :8080).
  * Run: pnpm --filter @rpg/dashboard exec vitest run --config vitest.node.config.ts \
- *   src/features/content/monsters/lib/statistics/__tests__/phase6-form-anatomy-production-screenshots.browser.test.ts \
+ *   src/features/content/monsters/lib/statistics/__tests__/form-anatomy-production-screenshots.browser.test.ts \
  *   --testTimeout=240000 --hookTimeout=120000
+ *
+ * Output: packages/ui/docs/forms/baselines/form-anatomy/
  */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -14,7 +16,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 const PROXY_ORIGIN = process.env.FORM_VALIDATION_PROXY_ORIGIN ?? 'http://127.0.0.1:8080'
 const REPO_ROOT = join(process.cwd(), '../..')
-const OUT = join(REPO_ROOT, 'packages/ui/docs/form-anatomy-phase0/baselines/production/phase6')
+const OUT = join(REPO_ROOT, 'packages/ui/docs/forms/baselines/form-anatomy')
 
 function loadDevAgentCreds(): { email: string; password: string } | null {
   const envPath = process.env.DEV_AGENT_ENV_FILE ?? join(REPO_ROOT, '.env.local')
@@ -54,7 +56,7 @@ async function resolveHarness(): Promise<{
 
 const harness = await resolveHarness()
 
-describe.runIf(harness.page != null)('phase 6 form anatomy production screenshots', () => {
+describe.runIf(harness.page != null)('form anatomy production screenshots', () => {
   const { creds, page, browser } = harness as {
     creds: { email: string; password: string }
     page: Page

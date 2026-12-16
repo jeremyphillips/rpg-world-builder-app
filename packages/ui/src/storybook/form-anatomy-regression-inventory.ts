@@ -1,6 +1,7 @@
 /**
- * Phase 5 regression surface — discoverable map from foundation guards to failing negatives.
- * Dashboard Phase 4 navigation guards stay in apps/dashboard; paths are listed for inventory only.
+ * Form anatomy regression surface — discoverable map from foundation guards to failing negatives.
+ * Dashboard navigation guards stay in apps/dashboard; paths are listed for inventory only.
+ * `phase` groups guards by foundation slice (heading, participation, spacing, nav, inventory).
  */
 
 export type FormAnatomyRegressionGuard = {

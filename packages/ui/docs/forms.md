@@ -866,6 +866,51 @@ synthesized `defaultValues`, per-field `FieldRenderer` (`useController`), and a
 
 Detail and examples: [patterns.md](./forms/patterns.md).
 
+## Composition geometry regression
+
+Maintained inventory of form-anatomy foundation guards. The authoritative machine-readable
+list lives in [`form-anatomy-regression-inventory.ts`](../src/storybook/form-anatomy-regression-inventory.ts).
+Consumer dispositions and production baselines:
+[form-anatomy-consumers.md](./forms/form-anatomy-consumers.md),
+[`forms/baselines/form-anatomy/`](./forms/baselines/form-anatomy/README.md).
+
+### Storybook geometry (PR job)
+
+- Gallery: `Internal/Forms/Composition/Gallery` — tagged `form-composition-geometry`.
+- Probe + vacuous-pass guard: [`form-composition-geometry.ts`](../src/storybook/form-composition-geometry.ts).
+- Test-runner hook: [`test-runner.ts`](../.storybook/test-runner.ts) writes `.tmp/form-composition-geometry/current/<storyId>.json`.
+- **CI:** [`.github/workflows/storybook-a11y.yml`](../../../.github/workflows/storybook-a11y.yml) sets `FORM_COMPOSITION_GEOMETRY_ENFORCE=1` for `@rpg/ui` only.
+- **CSS-zoom deferral:** `Zoom200Comfortable` and `Zoom400Comfortable` add `form-composition-geometry-deferred` so enforce still records JSON but does not fail the job on zoom geometry regressions.
+
+Local enforce (non-zoom):
+
+```bash
+pnpm --filter @rpg/ui build-storybook --quiet
+FORM_COMPOSITION_GEOMETRY_ENFORCE=1 pnpm --filter @rpg/ui test-storybook:ci
+```
+
+### Negative fixtures (gallery + Vitest)
+
+| Guard                        | Enforcement                                                           | Negative                                                   |
+| ---------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Heading import boundary      | `form-heading-row.import-boundary.test.ts`                            | `form-composition-heading-leak-negative.tsx`               |
+| Heading row anatomy          | `form-heading-row.guards.test.tsx`                                    | `form-composition-heading-leak-negative.tsx`               |
+| Region participation         | `field-region-participation.lib.test.ts`                              | `form-composition-participation-fake-control-negative.tsx` |
+| Canonical composition        | `assert-canonical-field-composition.test.ts`                          | `rejected-architecture.fixtures.ts`                        |
+| Spacing edges                | `form-composition-spacing.guards.test.ts`                             | `#negative-copy-band` inline harness                       |
+| Message region / derivedMeta | `form-heading-row.guards.test.tsx`                                    | `form-composition-peer-display-negative.tsx`               |
+| Cross-contract               | `form-anatomy-regression-inventory.test.tsx`                          | `form-composition-cross-phase-negative.tsx`                |
+| Vacuous pass                 | `test-runner.ts` + `form-composition-geometry.vacuous.guards.test.ts` | empty canvas harness                                       |
+
+Deliberate-failure Storybook stories use `storybook-test-runner-skip`; Vitest and inventory tests own enforcement.
+
+### Dashboard navigation (not in `@rpg/ui`)
+
+- [`content-schema-form-shell-navigation.test.tsx`](../../../apps/dashboard/src/features/content/lib/forms/shells/layout/content-schema-form-shell-navigation.test.tsx)
+- [`form-unsaved-changes-guard.test.tsx`](../../../apps/dashboard/src/lib/form-unsaved-changes-guard.test.tsx)
+
+Historical audit pack (pre-fix baselines, waivers): [archive/form-anatomy-recovery-phase0/](./archive/form-anatomy-recovery-phase0/README.md).
+
 ## Storybook
 
 Runnable recipes beat copying from docs. Start at `Forms/Form`, `Forms/TabbedForm`, and
@@ -880,6 +925,7 @@ Runnable recipes beat copying from docs. Start at `Forms/Form`, `Forms/TabbedFor
 | [heading-hierarchy.md](./forms/heading-hierarchy.md)               | heading tiers, labelVisibility, migration notes        |
 | [fieldset-legend-contract.md](./forms/fieldset-legend-contract.md) | fieldset name, hint, and action DOM ownership          |
 | [sizing-and-spacing.md](./forms/sizing-and-spacing.md)             | size, width, digits, rhythm tokens                     |
+| [form-anatomy-consumers.md](./forms/form-anatomy-consumers.md)     | production dispositions and intentional exceptions     |
 | [patterns.md](./forms/patterns.md)                                 | TabbedForm chrome, FormCard, wizard, Storybook index   |
 | [form-validation-lifecycle.md](./form-validation-lifecycle.md)     | Evaluator, content commit, guards, retired APIs        |
 | [field-config/](../src/form/field-config/)                         | Config types — primitives → leaves → containers → libs |

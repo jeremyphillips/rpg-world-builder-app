@@ -70,7 +70,7 @@ const GALLERY_NEGATIVES: NegativeCase[] = [
 ]
 
 describe('form anatomy regression inventory', () => {
-  it('lists every Phase 1–5 UI guard with a negative fixture path', () => {
+  it('lists every UI guard with a negative fixture path', () => {
     expect(FORM_ANATOMY_REGRESSION_GUARDS.length).toBeGreaterThanOrEqual(8)
     for (const entry of FORM_ANATOMY_REGRESSION_GUARDS) {
       expect(entry.guardId).toBeTruthy()

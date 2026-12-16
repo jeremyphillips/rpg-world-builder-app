@@ -27,7 +27,7 @@
         "firstFixtureOverflowX": false,
         "actionFixtureWidth": 320
       },
-      "screenshot": "/Users/jeremyphillips/Development/rpg-world-builder-app/packages/ui/docs/form-anatomy-phase0/zoom-browser-100.png"
+      "screenshot": "/Users/jeremyphillips/Development/rpg-world-builder-app/packages/ui/docs/archive/form-anatomy-recovery-phase0/zoom-browser-100.png"
     },
     {
       "label": "200",
@@ -53,7 +53,7 @@
         "firstFixtureOverflowX": false,
         "actionFixtureWidth": 320
       },
-      "screenshot": "/Users/jeremyphillips/Development/rpg-world-builder-app/packages/ui/docs/form-anatomy-phase0/zoom-browser-200.png"
+      "screenshot": "/Users/jeremyphillips/Development/rpg-world-builder-app/packages/ui/docs/archive/form-anatomy-recovery-phase0/zoom-browser-200.png"
     },
     {
       "label": "400",
@@ -79,7 +79,7 @@
         "firstFixtureOverflowX": false,
         "actionFixtureWidth": 320
       },
-      "screenshot": "/Users/jeremyphillips/Development/rpg-world-builder-app/packages/ui/docs/form-anatomy-phase0/zoom-browser-400.png"
+      "screenshot": "/Users/jeremyphillips/Development/rpg-world-builder-app/packages/ui/docs/archive/form-anatomy-recovery-phase0/zoom-browser-400.png"
     }
   ],
   "reflow320": {

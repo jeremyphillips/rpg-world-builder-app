@@ -26,9 +26,9 @@ authoring uses `heading: { label, hint?, … }` in [containers](./containers.md)
 - **`labelId` / legend label `id`** — heading identity (`aria-labelledby` on unrelated regions).
 - **`hintId`** — description identity (`aria-describedby` on the fieldset or control). When relocating hints, merge description ids; do not drop error or other description references.
 
-## Heading row (D1 / Phase 1+)
+## Heading row (D1)
 
-Field-scale and structural fieldset headings use the **split legend** (sr-only naming `<legend>` + visible `ui-field-group__heading` box) composed with **`FormHeadingRow`** for name cluster, actions, and hint. The fieldset is **not** a CSS grid for legend actions; actions are fieldset siblings. Name→hint gap is **2px** (field) or **4/8px** (structural) on the heading row, not the region gap between heading and body. See [heading hierarchy](./heading-hierarchy.md#heading-row-formheadingrow) and [Phase 6 accounting](../form-anatomy-phase6-production-accounting.md).
+Field-scale and structural fieldset headings use the **split legend** (sr-only naming `<legend>` + visible `ui-field-group__heading` box) composed with **`FormHeadingRow`** for name cluster, actions, and hint. The fieldset is **not** a CSS grid for legend actions; actions are fieldset siblings. Name→hint gap is **2px** (field) or **4/8px** (structural) on the heading row, not the region gap between heading and body. See [heading hierarchy](./heading-hierarchy.md#heading-row-formheadingrow) and [consumer dispositions](./form-anatomy-consumers.md).
 
 ## Consumers (audit reference)
 
@@ -45,4 +45,5 @@ Field-scale and structural fieldset headings use the **split legend** (sr-only n
 
 - [heading hierarchy](./heading-hierarchy.md) — tier, `headingScale`, label visibility
 - [containers](./containers.md) — `heading.accessory`, `heading.action`, group chrome
+- [form-anatomy-consumers.md](./form-anatomy-consumers.md) — production dispositions
 - Source: [`fieldset-legend-header-composition.client.tsx`](../../src/form/presentation/fieldset-legend-header-composition.client.tsx), [`fieldset-chrome-anatomy.tsx`](../../src/components/ui/fieldset-chrome-anatomy.tsx)

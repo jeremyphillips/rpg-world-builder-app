@@ -66,7 +66,7 @@ Structural fieldset groups (arrays, `FieldGroup`, `CompositeGroup`, leaf fieldse
 authoritative [fieldset legend contract](./fieldset-legend-contract.md) for name, description, and
 interactive chrome ownership.
 
-## Phase 0 migration audit (sample)
+## Migration audit (sample)
 
 | File                                                    | Current pattern                               | Category             | Resolution                                                 | API gap                                          |
 | ------------------------------------------------------- | --------------------------------------------- | -------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
@@ -116,7 +116,7 @@ Chrome does not affect tier resolution, label visibility, or grouping. Detail �
 
 Shells must not reintroduce competing grid classes on fieldsets or legends. Field-scale name→hint stays **2px** (`fieldLabelHintStackClasses`); structural description uses **4px compact / 8px comfortable** on the heading row. Heading→body spacing is **`--field-region-gap`** or **`--form-heading-gap`**, owned by the column/fieldset shell — not margin on the heading row.
 
-Participation (D6): copy-only optional disclosures (for example turn limit open state) omit the control band; composition owns region gap below the heading. See [sizing and spacing](./sizing-and-spacing.md#spacing-edge-inventory-recovery) and [Phase 6 accounting](../form-anatomy-phase6-production-accounting.md).
+Participation (D6): copy-only optional disclosures (for example turn limit open state) omit the control band; composition owns region gap below the heading. See [sizing and spacing](./sizing-and-spacing.md#spacing-edge-inventory) and [consumer dispositions](./form-anatomy-consumers.md).
 
 ## Migration guide (summary)
 
