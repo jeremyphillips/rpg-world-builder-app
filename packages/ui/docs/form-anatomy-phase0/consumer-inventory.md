@@ -1,14 +1,14 @@
 # Phase 0 consumer inventory (final — Phase 6)
 
-Phase 0 draft rows are **closed** in [form-anatomy-phase6-production-accounting.md](../form-anatomy-phase6-production-accounting.md). Every consumer is **migrated**, **already compliant**, or an **intentional exception** (**pending reviewer sign-off** on the exceptions table). Plan breadth rows (species, spells, equipment, character builder, monster lair/forms/traits/legendary) live under **Phase 0 plan consumers (breadth)** in that doc.
+Phase 0 draft rows are **closed** in [form-anatomy-phase6-production-accounting.md](../form-anatomy-phase6-production-accounting.md). Every consumer is **migrated**, **already compliant**, or an **intentional exception** (**operator-approved 2026-12-16** on the exceptions table). Plan breadth rows (species, spells, equipment, character builder, monster lair/forms/traits/legendary) live under **Phase 0 plan consumers (breadth)** in that doc.
 
 ## Summary
 
-| Bucket                    | Count / note                                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Migrated (infra + config) | All anatomy-relevant field/group/heading consumers in the plan table                                                     |
-| Already compliant         | Most `kind: 'display'` peers                                                                                             |
-| Intentional exception     | Host/persist/preview/transactional slots (non-visual or behavior-owned) — accounting doc (**pending reviewer sign-off**) |
+| Bucket                    | Count / note                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Migrated (infra + config) | All anatomy-relevant field/group/heading consumers in the plan table                                               |
+| Already compliant         | Most `kind: 'display'` peers                                                                                       |
+| Intentional exception     | Host/persist/preview/transactional slots (non-visual or behavior-owned) — accounting doc (**approved 2026-12-16**) |
 
 ## Control slots (anatomy-relevant) — final
 

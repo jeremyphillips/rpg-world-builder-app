@@ -66,9 +66,9 @@ Explicit rows for production surfaces called out in the recovery plan beyond the
 | `_resolutionMethodSelect` (×4)                             | migrated    | Transactional; settings/stacked via `FormField` resolution                            |
 | `showProficiency()` ability-calculation factory            | migrated    | `AbilityCalculationProficiencySlot` content slot; proficiency OD on save authoring    |
 
-## Intentional exceptions (reviewer sign-off required)
+## Intentional exceptions (operator-approved)
 
-**Pending reviewer sign-off** — the table below records proposed intentional exceptions only; no operator approval is attached to this evidence pack.
+**Approved 2026-12-16** by operator (plan exclusions / Phase 6 consumer dispositions). These remain outside form-anatomy migration on purpose.
 
 | Consumer                                                                                                    | Owner               | Justification                                                             |
 | ----------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------- |
