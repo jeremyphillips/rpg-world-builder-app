@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { borderStrength, type BorderStrength } from '../../ui/border-strength'
+import { borderStrength, type BorderStrength } from '../../border-strength/border-strength'
 import type { FieldRhythm } from '../anatomy/field.variants'
 
 /** Horizontal gutter on each side of an in-row pipe divider (`p-8` / `p-6` flanking). */

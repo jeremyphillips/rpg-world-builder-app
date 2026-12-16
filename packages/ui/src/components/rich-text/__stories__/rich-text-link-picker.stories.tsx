@@ -2,7 +2,7 @@ import { action } from 'storybook/actions'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import * as React from 'react'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { RichTextLinkPicker } from '../rich-text-link-picker.client'
 
 const demoInternalOptions = [

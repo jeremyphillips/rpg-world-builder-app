@@ -23,7 +23,7 @@ import {
   ArrayFieldItemContent,
   type ArrayFieldItemContentProps,
 } from './item/content/array-field-item-content.client'
-import { Eyebrow } from '../../../components/ui/eyebrow'
+import { Eyebrow } from '../../../components/typography/eyebrow'
 import { resolveSortableArrayMove } from './sortable-array-list.lib'
 import { resolveFieldArrayRowKey } from './resolve-field-array-row-key.lib'
 

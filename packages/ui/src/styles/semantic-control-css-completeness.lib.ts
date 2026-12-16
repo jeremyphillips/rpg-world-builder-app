@@ -177,11 +177,14 @@ export function validateSemanticControlCssCompleteness(
 
 const stylesDir = path.dirname(fileURLToPath(import.meta.url))
 
-const buttonCssPath = path.join(stylesDir, '../components/ui/button.css')
+const buttonCssPath = path.join(stylesDir, '../components/button/button.css')
 
 const fieldControlCssPath = path.join(stylesDir, '../components/field/anatomy/field-control.css')
 
-const compactControlCssPath = path.join(stylesDir, '../components/ui/compact-control.css')
+const compactControlCssPath = path.join(
+  stylesDir,
+  '../components/compact-control/compact-control.css',
+)
 
 const fieldGroupCssPath = path.join(stylesDir, '../components/field/groups/field-group.css')
 
@@ -203,13 +206,13 @@ const destinationListCssPath = path.join(stylesDir, '../components/list/destinat
 
 const interactiveListCssPath = path.join(stylesDir, '../components/list/interactive-list.css')
 
-const copyScaleCssPath = path.join(stylesDir, '../components/ui/copy-scale.css')
+const copyScaleCssPath = path.join(stylesDir, '../components/copy-scale/copy-scale.css')
 
-const alertCssPath = path.join(stylesDir, '../components/ui/alert.css')
+const alertCssPath = path.join(stylesDir, '../components/alert/alert.css')
 
-const metadataListCssPath = path.join(stylesDir, '../components/ui/metadata-list.css')
+const metadataListCssPath = path.join(stylesDir, '../components/metadata-list/metadata-list.css')
 
-const tabsCssPath = path.join(stylesDir, '../components/ui/tabs.css')
+const tabsCssPath = path.join(stylesDir, '../components/tabs/tabs.css')
 
 const popoverContentCssPath = path.join(stylesDir, '../components/popover/popover-content.css')
 
@@ -219,23 +222,26 @@ const badgeCssPath = path.join(stylesDir, '../components/status/badge.css')
 
 const chipCssPath = path.join(stylesDir, '../components/status/chip.css')
 
-const cardCssPath = path.join(stylesDir, '../components/ui/card.css')
+const cardCssPath = path.join(stylesDir, '../components/card/card.css')
 
 const radioCardCssPath = path.join(stylesDir, '../components/choice/ui-radio-card.css')
 
 const identityFrameCssPath = path.join(stylesDir, '../components/list/ui-identity-frame.css')
 
-const insetPanelCssPath = path.join(stylesDir, '../components/ui/inset-panel.css')
+const insetPanelCssPath = path.join(stylesDir, '../components/panel/inset-panel.css')
 
-const panelCssPath = path.join(stylesDir, '../components/ui/panel.css')
+const panelCssPath = path.join(stylesDir, '../components/panel/panel.css')
 
-const avatarCssPath = path.join(stylesDir, '../components/ui/avatar.css')
+const avatarCssPath = path.join(stylesDir, '../components/avatar/avatar.css')
 
 const toastCssPath = path.join(stylesDir, '../components/toast/toast.css')
 
-const semanticTextCssPath = path.join(stylesDir, '../components/ui/semantic-text/semantic-text.css')
+const semanticTextCssPath = path.join(
+  stylesDir,
+  '../components/typography/semantic-text/semantic-text.css',
+)
 
-const uiBorderCssPath = path.join(stylesDir, '../components/ui/ui-border.css')
+const uiBorderCssPath = path.join(stylesDir, '../components/border-strength/ui-border.css')
 const dialogPanelCssPath = path.join(stylesDir, '../components/dialog/panel/dialog-panel.css')
 
 const BUTTON_APPEARANCE_MODIFIERS = [

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { ClassReferenceTable } from '../../../../stories/semantic-classes/class-reference-table'
-import { borderStrength } from '../../../ui/border-strength'
+import { borderStrength } from '../../../border-strength/border-strength'
 import {
   DIALOG_PANEL_GEOMETRIES,
   dialogPanelFill,

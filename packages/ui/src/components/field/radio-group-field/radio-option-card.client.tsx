@@ -2,21 +2,21 @@
 
 import * as React from 'react'
 import { cn } from '../../../lib/utils'
-import { ActionButton } from '../../ui/action-button.client'
+import { ActionButton } from '../../button/action-button.client'
 import { Badge } from '../../status/badge'
 import {
   cardSurfaceVariants,
   resolveOptionCardSurfaceDensity,
   type CardSurfaceTone,
-} from '../../ui/card.variants'
-import { Collapsible, CollapsibleContent } from '../../ui/collapsible.client'
+} from '../../card/card.variants'
+import { Collapsible, CollapsibleContent } from '../../collapsible/collapsible.client'
 import { DisclosureChevronTrigger } from '../../icon/disclosure-chevron-trigger.client'
 import {
   SelectionOptionCardAnatomy,
   SelectionOptionCardTitleMeta,
   type SelectionOptionCardCopyWidth,
   type SelectionOptionCardDensity,
-} from '../../ui/selection-option-card-anatomy.client'
+} from '../../selection-option-card/selection-option-card-anatomy.client'
 import {
   Tooltip,
   TooltipContent,
@@ -39,7 +39,7 @@ import {
 import {
   optionCardEmbeddedSlotClassName,
   type OptionCardEmbeddedSlotTone,
-} from '../../ui/selection-option-card.lib'
+} from '../../selection-option-card/selection-option-card.lib'
 import { resolveEntityRowInlineIconActionButtonSize } from '../../list/entity-row-inline-icon-action-button-size.lib'
 
 export type RadioOptionCardEmbeddedSlotTone = OptionCardEmbeddedSlotTone

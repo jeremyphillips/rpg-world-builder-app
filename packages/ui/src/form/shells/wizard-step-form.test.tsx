@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { z } from 'zod'
 
-import { Wizard, type WizardStepDef } from '../../components/ui/wizard.client'
+import { Wizard, type WizardStepDef } from '../../components/wizard/wizard.client'
 import { WizardStepForm } from './wizard-step-form.client'
 import type { FormItem } from '../field-config'
 

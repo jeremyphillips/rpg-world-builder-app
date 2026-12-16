@@ -7,7 +7,7 @@ import type {
   SemanticSurfaceTone,
 } from '../../components/field/anatomy/field-dependent.variants'
 import { fieldStackRhythmVariants } from '../../components/field/anatomy/field.variants'
-import type { SurfaceConfig } from '../../components/ui/visual-vocabulary.types'
+import type { SurfaceConfig } from '../../components/visual-vocabulary/visual-vocabulary.types'
 import type { FieldSize } from '../../components/field/anatomy/field.client'
 import type { FieldRhythm } from '../../components/field/anatomy/field.variants'
 import type { FieldChrome } from '../../components/field/anatomy/field-chrome.variants'

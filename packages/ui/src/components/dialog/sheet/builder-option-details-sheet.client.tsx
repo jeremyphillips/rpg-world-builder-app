@@ -2,13 +2,13 @@
 
 import * as React from 'react'
 
-import { Eyebrow } from '../../ui/eyebrow'
-import { Heading } from '../../ui/heading'
+import { Eyebrow } from '../../typography/eyebrow'
+import { Heading } from '../../typography/heading'
 import { RichTextContent } from '../../rich-text/rich-text-content'
 import { Sheet } from './sheet.client'
 import { type SheetSurface } from './sheet.variants'
-import { MetadataList } from '../../ui/metadata-list'
-import { Text } from '../../ui/text'
+import { MetadataList } from '../../metadata-list/metadata-list'
+import { Text } from '../../typography/text'
 import { InfoTooltip } from '../../popover/tooltip.client'
 import { dialogPanelActionRowClasses } from '../panel/dialog-panel.variants'
 import { joinInlineMetadata } from '@rpg/contracts/primitives'

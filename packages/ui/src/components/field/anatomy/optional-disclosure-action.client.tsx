@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { ActionIcon } from '../../icon/action-icon.client'
 import type { FieldSize } from './field.client'
 import { cn } from '../../../lib/utils'

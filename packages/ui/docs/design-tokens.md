@@ -298,7 +298,7 @@ longer uses `ui-compact-control--tabs-pill`.
 
 Gap tiers for labeled buttons map to compact-control modifiers
 (`ui-compact-control--gap-xs|sm|md`) via `resolveControlActionGapClass()` in
-[`compact-control.styles.ts`](../src/components/ui/compact-control.styles.ts).
+[`compact-control.styles.ts`](../src/components/compact-control/compact-control.styles.ts).
 
 | Metrics tier | Modifier                     | px  |
 | ------------ | ---------------------------- | --- |
@@ -307,7 +307,7 @@ Gap tiers for labeled buttons map to compact-control modifiers
 | md           | `ui-compact-control--gap-md` | 8   |
 
 Labeled `Button` gap follows `resolveControlActionMetricsTier()` in
-[`control-action.variants.ts`](../src/components/ui/control-action.variants.ts). Glyph size is a
+[`control-action.variants.ts`](../src/components/control-action/control-action.variants.ts). Glyph size is a
 separate ladder in `button.css`. Do not set raw `gap-*` on migrated buttons.
 
 Compact icon pairing (24px hit + 14px md glyph) lives in `compact-control.css` and is

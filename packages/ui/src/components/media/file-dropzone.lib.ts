@@ -1,4 +1,4 @@
-import type { DropTargetPromptState } from '../ui/drop-target-prompt.lib'
+import type { DropTargetPromptState } from '../drag-drop/drop-target-prompt.lib'
 
 export function matchesAccept(file: File, accept: string[]): boolean {
   return accept.some((pattern) => {

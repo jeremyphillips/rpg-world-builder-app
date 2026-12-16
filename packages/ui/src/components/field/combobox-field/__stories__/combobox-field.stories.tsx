@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { ComboboxField } from '../combobox-field.client'
 import { Sheet } from '../../../dialog/sheet/sheet.client'
-import { Button } from '../../../ui/button.client'
+import { Button } from '../../../button/button.client'
 import { DialogPanelScrollRegion } from '../../../dialog/panel/dialog-panel-scroll-region.client'
 
 const meta = {

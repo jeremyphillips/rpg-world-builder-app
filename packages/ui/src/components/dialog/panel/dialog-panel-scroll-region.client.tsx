@@ -3,8 +3,8 @@
 import * as React from 'react'
 
 import { cn } from '../../../lib/utils'
-import { ScrollBoundaryRegion } from '../../ui/scroll-boundary-region.client'
-import type { ScrollBoundaryState } from '../../ui/scroll-boundary-region.lib'
+import { ScrollBoundaryRegion } from '../../scroll-region/scroll-boundary-region.client'
+import type { ScrollBoundaryState } from '../../scroll-region/scroll-boundary-region.lib'
 import {
   dialogPanelInnerLeadingScrollViewportClasses,
   dialogPanelInnerScrollViewportClasses,

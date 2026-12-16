@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '../../../lib/utils'
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 import {
   Tooltip,
   TooltipContent,

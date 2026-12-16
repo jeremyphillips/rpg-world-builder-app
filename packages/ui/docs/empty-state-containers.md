@@ -17,7 +17,7 @@ Implementation plan: [`.cursor/plans/empty-state-well-typography.plan.md`](../..
 | Semantics       | Opt-in only — see [Semantics](#semantics)                                  |
 | Typography      | Surface-relative muted roles — see below                                   |
 
-Shared recipes live in [`empty-state-well.variants.ts`](../src/components/ui/empty-state-well.variants.ts).
+Shared recipes live in [`empty-state-well.variants.ts`](../src/components/panel/empty-state-well.variants.ts).
 
 ## Copy roles (structural composition)
 
@@ -52,14 +52,14 @@ Pass `role="status"` on a well root only when the empty state is expected to upd
 
 ## Primitives (prefer these)
 
-| Primitive                                                                  | Use when                                               | Notes                                                                              |
-| -------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| [`EmptyPanel`](../src/components/ui/empty-panel.client.tsx)                | Compact passive single-message wells                   | Solid border, sm padding, italic on shell                                          |
-| [`InsetPanel.PassiveMessage`](../src/components/ui/inset-panel.client.tsx) | Passive single-message inside dashed/large inset wells | Size-aware italic; not `role="status"`                                             |
-| [`InsetPanel.Text`](../src/components/ui/inset-panel.client.tsx)           | Instructional gate / supporting copy                   | Roman; no default italic                                                           |
-| [`InsetPanel`](../src/components/ui/inset-panel.client.tsx)                | Larger dashed/centered gates                           | Default surface is sunken; use `borderStyle="dashed"` for picker/authoring empties |
-| Title/supporting class exports                                             | Structured title + supporting stacks                   | Table builder, master-detail, heritage                                             |
-| `insetPanelClassNames` (dashed md/center or lg gate presets)               | Dashed empty and authoring gates                       | See `INSET_PANEL_CLASS_SPECS` in `inset-panel.variants.ts`                         |
+| Primitive                                                                     | Use when                                               | Notes                                                                              |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| [`EmptyPanel`](../src/components/panel/empty-panel.client.tsx)                | Compact passive single-message wells                   | Solid border, sm padding, italic on shell                                          |
+| [`InsetPanel.PassiveMessage`](../src/components/panel/inset-panel.client.tsx) | Passive single-message inside dashed/large inset wells | Size-aware italic; not `role="status"`                                             |
+| [`InsetPanel.Text`](../src/components/panel/inset-panel.client.tsx)           | Instructional gate / supporting copy                   | Roman; no default italic                                                           |
+| [`InsetPanel`](../src/components/panel/inset-panel.client.tsx)                | Larger dashed/centered gates                           | Default surface is sunken; use `borderStyle="dashed"` for picker/authoring empties |
+| Title/supporting class exports                                                | Structured title + supporting stacks                   | Table builder, master-detail, heritage                                             |
+| `insetPanelClassNames` (dashed md/center or lg gate presets)                  | Dashed empty and authoring gates                       | See `INSET_PANEL_CLASS_SPECS` in `inset-panel.variants.ts`                         |
 
 Do **not** pass `surface={{}}` to suppress fill on empty wells — that escape hatch is for non-empty interactive shells only.
 
@@ -98,4 +98,4 @@ Do **not** pass `surface={{}}` to suppress fill on empty wells — that escape h
 
 ## Drift guard
 
-[`empty-state-well.variants.test.ts`](../src/components/ui/empty-state-well.variants.test.ts) asserts shell + role classes stay on `bg-sunken`, passive message includes `italic`, and title/supporting stay roman. Do not add new dashboard-local bordered empty wells with ad-hoc `bg-background` / `bg-field-container` / `text-foreground` stacks.
+[`empty-state-well.variants.test.ts`](../src/components/panel/__tests__/empty-state-well.variants.test.ts) asserts shell + role classes stay on `bg-sunken`, passive message includes `italic`, and title/supporting stay roman. Do not add new dashboard-local bordered empty wells with ad-hoc `bg-background` / `bg-field-container` / `text-foreground` stacks.

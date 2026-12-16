@@ -1,8 +1,8 @@
 import { cva } from 'class-variance-authority'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../ui/border-strength'
-import type { CardElevation } from '../ui/card.variants'
+import { borderStrength } from '../border-strength/border-strength'
+import type { CardElevation } from '../card/card.variants'
 import { LIST_DENSITIES, type ListDensity } from './list-density.lib'
 
 export const DESTINATION_LIST_DENSITIES = LIST_DENSITIES

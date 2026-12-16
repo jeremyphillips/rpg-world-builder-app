@@ -41295,7 +41295,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/preview-rail/preview-rail.stories.tsx",
+      "path": "packages/ui/src/components/preview-rail/__stories__/preview-rail.stories.tsx",
       "line": 239,
       "column": 22,
       "context": "story_fixture",
@@ -41304,7 +41304,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/preview-rail/preview-rail.stories.tsx",
+      "path": "packages/ui/src/components/preview-rail/__stories__/preview-rail.stories.tsx",
       "line": 240,
       "column": 25,
       "context": "story_fixture",
@@ -41313,7 +41313,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/ui/card.stories.tsx",
+      "path": "packages/ui/src/components/card/__stories__/card.stories.tsx",
       "line": 108,
       "column": 16,
       "context": "story_fixture",
@@ -41322,7 +41322,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/ui/card.stories.tsx",
+      "path": "packages/ui/src/components/card/__stories__/card.stories.tsx",
       "line": 159,
       "column": 24,
       "context": "story_fixture",
@@ -41628,7 +41628,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/ui/semantic-text/semantic-text.stories.tsx",
+      "path": "packages/ui/src/components/typography/semantic-text/__stories__/semantic-text.stories.tsx",
       "line": 125,
       "column": 1,
       "context": "comment",
@@ -41637,7 +41637,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/ui/semantic-text/semantic-text.stories.tsx",
+      "path": "packages/ui/src/components/typography/semantic-text/__stories__/semantic-text.stories.tsx",
       "line": 130,
       "column": 1,
       "context": "comment",

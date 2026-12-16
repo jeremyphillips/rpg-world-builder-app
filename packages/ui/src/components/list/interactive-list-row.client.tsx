@@ -3,7 +3,7 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../ui/border-strength'
+import { borderStrength } from '../border-strength/border-strength'
 import { IdentityRow } from './identity-row.client'
 import {
   interactiveListRowChromeVariants,

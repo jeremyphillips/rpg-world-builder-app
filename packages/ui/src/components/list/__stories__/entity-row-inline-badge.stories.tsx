@@ -4,7 +4,7 @@ import {
   EntityRowInlineBadge,
   EntityRowInlineDensityProvider,
 } from '../entity-row-inline-badge.client'
-import type { GenericCardDensity } from '../../ui/card.variants'
+import type { GenericCardDensity } from '../../card/card.variants'
 
 const meta = {
   title: 'UI/EntityRowInlineBadge',

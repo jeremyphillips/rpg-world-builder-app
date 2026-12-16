@@ -3,10 +3,10 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { interactiveFocusVariants } from '../ui/interactive-focus.variants'
+import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
 import { interactiveRowVariants } from '../list/interactive-row.variants'
 import { UI_INTERACTIVE_ROW_EMPHASIS_FILL_CLASS } from '../list/interactive-row.styles'
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 
 export type NotificationPreviewItemProps = {
   title: React.ReactNode

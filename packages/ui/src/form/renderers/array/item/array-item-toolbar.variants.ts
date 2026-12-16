@@ -1,5 +1,5 @@
 import { cn } from '../../../../lib/utils'
-import { iconGhostControlVariants } from '../../../../components/ui/icon-ghost-control.variants'
+import { iconGhostControlVariants } from '../../../../components/icon-ghost-control/icon-ghost-control.variants'
 import {
   collapsibleListItemActionsRailClasses,
   collapsibleListItemChromeButtonClasses,

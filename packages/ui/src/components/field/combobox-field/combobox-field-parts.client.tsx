@@ -13,7 +13,7 @@ import {
 import { UI_FIELD_CONTROL_TRIGGER_FILL_CLASS } from '../anatomy/field-control.styles'
 import { selectTriggerShellClasses } from '../primitives/select/select-compact-trigger.variants'
 import { ComboboxOptionRow } from './combobox-option-row.client'
-import { Spinner } from '../../ui/spinner'
+import { Spinner } from '../../spinner/spinner'
 import { isComboboxOptionDisabled } from './combobox-field.lib'
 import type {
   ComboboxFieldOption,

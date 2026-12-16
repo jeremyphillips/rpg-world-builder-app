@@ -2,9 +2,9 @@
 
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 
-import { Button } from '../ui/button.client'
+import { Button } from '../button/button.client'
 import { Icon } from '../icon/icon'
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 import { getRichTextTableEmbedHost } from './rich-text-table-embed-host.client'
 import {
   richTextTableEmbedCardClasses,

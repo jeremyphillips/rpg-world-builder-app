@@ -2,9 +2,9 @@
 
 import * as React from 'react'
 
-import { InsetPanel } from '../ui/inset-panel.client'
+import { InsetPanel } from '../panel/inset-panel.client'
 import { Sheet } from '../dialog/sheet/sheet.client'
-import { Spinner } from '../ui/spinner'
+import { Spinner } from '../spinner/spinner'
 import {
   CatalogPickerSheetHeaderChrome,
   CatalogPickerSheetScrollBody,

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { ComboboxOptionRow } from '../../field/combobox-field/combobox-option-row.client'
 import {
   DropdownMenu,

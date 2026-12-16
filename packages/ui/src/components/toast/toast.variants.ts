@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { borderStrength } from '../ui/border-strength'
+import { borderStrength } from '../border-strength/border-strength'
 import { TOAST_TONES } from './toast.constants'
 
 export { TOAST_TONES }

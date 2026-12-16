@@ -2,7 +2,7 @@
 
 import type { Editor } from '@tiptap/react'
 import { cn } from '../../lib/utils'
-import { Button } from '../ui/button.client'
+import { Button } from '../button/button.client'
 import { Icon } from '../icon/icon'
 import type { IconName } from '../icon/icon.types'
 import { RichTextLinkPicker } from './rich-text-link-picker.client'

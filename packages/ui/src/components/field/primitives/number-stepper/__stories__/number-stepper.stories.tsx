@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import * as React from 'react'
-import { Text } from '../../../../ui/text'
+import { Text } from '../../../../typography/text'
 
 import { FormSectionProvider } from '../../../../../form/context/form-section.context'
 import { NumberStepper } from '../number-stepper.client'

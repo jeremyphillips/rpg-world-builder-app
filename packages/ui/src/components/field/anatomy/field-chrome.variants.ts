@@ -3,16 +3,19 @@ import { cva } from 'class-variance-authority'
 import { cn } from '../../../lib/utils'
 import type { FieldSize } from './field.client'
 import type { FieldWidth } from './field-control.variants'
-import { resolveChromeOutlineClasses, resolveChromePanelClasses } from '../../ui/chrome.variants'
+import {
+  resolveChromeOutlineClasses,
+  resolveChromePanelClasses,
+} from '../../chrome/chrome.variants'
 import { fieldShellLayoutClasses } from './field-surface.variants'
-import { resolveSurfaceClasses } from '../../ui/surface.variants'
-import { establishSurfaceCurrent } from '../../ui/surface-current.lib'
+import { resolveSurfaceClasses } from '../../surface/surface.variants'
+import { establishSurfaceCurrent } from '../../surface/surface-current.lib'
 import type {
   ChromeBorderAccent,
   SemanticTone,
   SurfaceElevation,
   VisualEmphasis,
-} from '../../ui/visual-vocabulary.types'
+} from '../../visual-vocabulary/visual-vocabulary.types'
 
 export type FieldPanelChrome = {
   variant: 'panel'

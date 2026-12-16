@@ -2,7 +2,7 @@ import { Icon } from '../../icon/icon'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { action } from 'storybook/actions'
 import { ClassReferenceTable } from '../../../stories/semantic-classes/class-reference-table'
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { RADIO_CARD_CLASS_SPECS } from '../radio-card.styles'
 import { NumberStepper } from '../../field/primitives/number-stepper/number-stepper.client'
 import { RadioCard } from '../radio-card.client'
@@ -11,7 +11,7 @@ import {
   SelectionOptionCardEmbeddedPanelHeader,
   SelectionOptionCardEmbeddedPanelList,
   SelectionOptionCardEmbeddedPanelRow,
-} from '../../ui/selection-option-card-embedded-panel.client'
+} from '../../selection-option-card/selection-option-card-embedded-panel.client'
 
 const options = [
   {

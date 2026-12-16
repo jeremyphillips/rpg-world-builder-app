@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
-import { Button } from '../../../ui/button.client'
-import { Text } from '../../../ui/text'
+import { Button } from '../../../button/button.client'
+import { Text } from '../../../typography/text'
 import { CollapsibleListItem } from '../collapsible-list-item.client'
 import {
   collapsibleListItemFlatShellPaddingClasses,

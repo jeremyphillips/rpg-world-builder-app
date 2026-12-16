@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority'
 
 import { cn } from '../../lib/utils'
-import { establishSurfaceCurrent } from '../ui/surface-current.lib'
+import { establishSurfaceCurrent } from '../surface/surface-current.lib'
 import {
   identityFrameShapeClasses,
   identityFrameSizeClasses,

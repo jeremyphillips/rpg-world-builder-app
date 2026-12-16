@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { Badge } from '../../status/badge'
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { CatalogPickerSheet } from '../catalog-picker-sheet.client'
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 
 type DemoItem = {
   id: string

@@ -3,12 +3,12 @@
 import { Fragment, useSyncExternalStore, type ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
-import { Heading } from '../../components/ui/heading'
-import { Text } from '../../components/ui/text'
+import { Heading } from '../../components/typography/heading'
+import { Text } from '../../components/typography/text'
 import {
   establishSurfaceCurrent,
   type SurfaceCurrentPlane,
-} from '../../components/ui/surface-current.lib'
+} from '../../components/surface/surface-current.lib'
 import { useTheme } from '../../providers/theme-provider.client'
 import {
   COLOR_TOKEN_GROUPS,

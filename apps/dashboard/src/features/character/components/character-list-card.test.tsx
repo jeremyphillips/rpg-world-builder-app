@@ -24,7 +24,7 @@ describe('CharacterListCard', () => {
   const copyScaleCss = readFileSync(
     join(
       dirname(fileURLToPath(import.meta.url)),
-      '../../../../../../packages/ui/src/components/ui/copy-scale.css',
+      '../../../../../../packages/ui/src/components/copy-scale/copy-scale.css',
     ),
     'utf8',
   )

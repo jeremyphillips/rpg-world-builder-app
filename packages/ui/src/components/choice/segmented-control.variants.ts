@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { resolveCompactControlSegmentClasses } from '../ui/compact-control.styles'
+import { resolveCompactControlSegmentClasses } from '../compact-control/compact-control.styles'
 
 export type SegmentedControlSize = NonNullable<
   VariantProps<typeof segmentedControlSegmentVariants>['size']

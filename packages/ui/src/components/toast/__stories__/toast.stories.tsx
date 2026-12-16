@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 
 import { ClassReferenceTable } from '../../../stories/semantic-classes/class-reference-table'
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { ToastPresentation } from '../toast.client'
 import { ToastProvider, toast } from '../toast-provider.client'
 import { ToastViewport } from '../toast-viewport.client'

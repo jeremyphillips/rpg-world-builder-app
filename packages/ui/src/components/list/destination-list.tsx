@@ -1,11 +1,11 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../ui/border-strength'
-import { NavigationChevron } from '../ui/card.lib'
-import { interactiveFocusVariants } from '../ui/interactive-focus.variants'
+import { borderStrength } from '../border-strength/border-strength'
+import { NavigationChevron } from '../card/card.lib'
+import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
 import { interactiveRowVariants } from './interactive-row.variants'
-import { renderNavigableLinkRoot } from '../ui/navigable-link-root.lib'
+import { renderNavigableLinkRoot } from '../navigation/navigable-link-root.lib'
 import { listShellClasses } from './list-density.lib'
 import {
   destinationListVariants,

@@ -3,9 +3,9 @@ import { Icon } from '../icon/icon'
 
 import * as React from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
-import { Button } from '../ui/button.client'
+import { Button } from '../button/button.client'
 import { cn } from '../../lib/utils'
-import { portalPopoverSurfaceClasses } from '../ui/surface-current.lib'
+import { portalPopoverSurfaceClasses } from '../surface/surface-current.lib'
 import { Checkbox } from '../choice/checkbox.client'
 import { Input } from '../field/primitives/input/input.client'
 import { ComboboxSearchField } from '../field/combobox-field/combobox-field-parts.client'
@@ -35,7 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../field/primitives/select/select.client'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs.client'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../tabs/tabs.client'
 
 export type {
   RichTextLinkPickerContentTypeOption,

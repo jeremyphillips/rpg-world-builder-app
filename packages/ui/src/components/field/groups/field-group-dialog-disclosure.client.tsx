@@ -5,7 +5,7 @@ import type { Control, FieldValues } from 'react-hook-form'
 import { useFormState } from 'react-hook-form'
 
 import { cn } from '../../../lib/utils'
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { Field, type FieldSize } from '../anatomy/field.client'
 import { FieldLabelContent, FieldLabelLine } from '../anatomy/field-label-content'
 import { FieldLayout } from '../anatomy/field-layout'

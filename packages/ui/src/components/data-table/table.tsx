@@ -2,7 +2,7 @@ import * as React from 'react'
 
 import { cn } from '../../lib/utils'
 import { interactiveRowVariants } from '../list/interactive-row.variants'
-import { textVariants } from '../ui/text.variants'
+import { textVariants } from '../typography/text.variants'
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (

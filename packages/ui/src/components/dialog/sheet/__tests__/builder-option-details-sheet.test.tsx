@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { BuilderOptionDetailsSheet } from '../builder-option-details-sheet.client'
-import { Button } from '../../../ui/button.client'
+import { Button } from '../../../button/button.client'
 
 const baseProps = {
   open: true,

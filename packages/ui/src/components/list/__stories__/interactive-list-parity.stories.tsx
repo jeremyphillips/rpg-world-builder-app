@@ -1,7 +1,7 @@
 import { Icon } from '../../icon/icon'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { cn } from '../../../lib/utils'
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { ComboboxOptionRow } from '../../field/combobox-field/combobox-option-row.client'
 import {
   DropdownMenu,
@@ -14,7 +14,7 @@ import { POPOVER_INTERACTIVE_LIST_DENSITY } from '../list-density.lib'
 import { InteractiveListRow } from '../interactive-list-row.client'
 import { MenuChoiceRow } from '../menu-choice-row.client'
 import { dropdownMenuChoiceContentClasses } from '../../popover/dropdown-menu-choice.variants'
-import { interactiveFocusVariants } from '../../ui/interactive-focus.variants'
+import { interactiveFocusVariants } from '../../interactive-focus/interactive-focus.variants'
 
 const meta = {
   title: 'UI/InteractiveList/Parity',

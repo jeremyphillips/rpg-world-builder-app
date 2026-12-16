@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, type ButtonProps } from '../ui/button.client'
+import { Button, type ButtonProps } from '../button/button.client'
 import { Icon } from '../icon/icon'
 
 /** Flip to hide plus/minus glyphs on every picker row action. */

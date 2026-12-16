@@ -2,7 +2,7 @@
 import { Icon } from '../icon/icon'
 
 import * as React from 'react'
-import { Button } from '../ui/button.client'
+import { Button } from '../button/button.client'
 import { Toast } from './toast.client'
 import {
   resolveToastDuration,

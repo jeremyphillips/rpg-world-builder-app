@@ -1,7 +1,7 @@
 'use client'
 
-import { Button } from '../ui/button.client'
-import { Text } from '../ui/text'
+import { Button } from '../button/button.client'
+import { Text } from '../typography/text'
 
 export type NotificationErrorStateProps = {
   message?: string

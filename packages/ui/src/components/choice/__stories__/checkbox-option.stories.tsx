@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 
 import { CheckboxOption } from '../checkbox-option.client'
 import type { ChoiceTone } from '../choice-control.styles'

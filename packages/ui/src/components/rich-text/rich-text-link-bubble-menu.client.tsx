@@ -4,8 +4,8 @@ import * as React from 'react'
 import type { Editor } from '@tiptap/react'
 
 import { cn } from '../../lib/utils'
-import { portalPopoverSurfaceClasses } from '../ui/surface-current.lib'
-import { Button } from '../ui/button.client'
+import { portalPopoverSurfaceClasses } from '../surface/surface-current.lib'
+import { Button } from '../button/button.client'
 import { findLinkAnchorFromDom, resolveLinkBubblePosition } from './rich-text-editor-link.lib'
 
 export interface RichTextLinkBubbleMenuProps {

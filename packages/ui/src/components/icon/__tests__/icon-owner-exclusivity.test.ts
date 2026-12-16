@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { buttonVariants } from '../../ui/button.variants'
+import { buttonVariants } from '../../button/button.variants'
 import {
   resolveCompactControlRecipeClasses,
   resolveCompactControlStepperButtonClasses,
   type CompactControlRecipeKey,
   type CompactControlStepperButtonSizeKey,
-} from '../../ui/compact-control.styles'
+} from '../../compact-control/compact-control.styles'
 import { badgeSizeVariants } from '../../status/badge.variants'
 import { chipSizeClass, type ChipSize } from '../../status/chip.lib'
 import { identityFrameFallbackVariants } from '../../list/identity-frame.variants'

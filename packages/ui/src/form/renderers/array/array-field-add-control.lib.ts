@@ -1,3 +1,3 @@
-import { resolveCollectionAddDisabledProps } from '../../../components/ui/collection-add-control.lib'
+import { resolveCollectionAddDisabledProps } from '../../../components/collection-add-control/collection-add-control.lib'
 
 export const resolveArrayAddDisabledProps = resolveCollectionAddDisabledProps

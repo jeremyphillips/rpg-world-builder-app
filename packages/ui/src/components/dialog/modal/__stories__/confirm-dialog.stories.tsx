@@ -3,7 +3,7 @@ import { action } from 'storybook/actions'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { ConfirmDialog } from '../confirm-dialog.client'
-import { Button } from '../../../ui/button.client'
+import { Button } from '../../../button/button.client'
 
 const meta = {
   title: 'Primitives/ConfirmDialog',

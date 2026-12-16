@@ -9,7 +9,7 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { z } from 'zod'
 import { addCustomRefinementIssue } from '@rpg/contracts'
 
-import { CANVAS_SURFACE } from '../../components/ui/surface.variants'
+import { CANVAS_SURFACE } from '../../components/surface/surface.variants'
 import { fieldAnatomyStackVariants } from '../../components/field/anatomy/field.variants'
 import { Form } from '../shells/form.client'
 import { DEFAULT_FORM_DENSITY } from '../form-density'

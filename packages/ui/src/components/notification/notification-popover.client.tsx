@@ -5,8 +5,8 @@ import * as React from 'react'
 
 import { cn } from '../../lib/utils'
 import { popoverContentVariants } from '../popover/popover-content.variants'
-import { Button } from '../ui/button.client'
-import { Eyebrow } from '../ui/eyebrow'
+import { Button } from '../button/button.client'
+import { Eyebrow } from '../typography/eyebrow'
 
 const NotificationPopoverTitleIdContext = React.createContext<string | null>(null)
 

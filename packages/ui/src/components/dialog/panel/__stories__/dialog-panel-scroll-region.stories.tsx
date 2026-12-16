@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Text } from '../../../ui/text'
+import { Text } from '../../../typography/text'
 
 import { DialogPanelScrollRegion } from '../dialog-panel-scroll-region.client'
 import { dialogPanelHeaderClasses } from '../dialog-panel.variants'

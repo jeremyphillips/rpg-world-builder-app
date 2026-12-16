@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../ui/border-strength'
+import { borderStrength } from '../border-strength/border-strength'
 
 export type DataTableUtilityBarProps = {
   summary?: ReactNode

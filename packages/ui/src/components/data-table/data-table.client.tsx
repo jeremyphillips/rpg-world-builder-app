@@ -44,8 +44,8 @@ import {
 import { ActionIcon } from '../icon/action-icon.client'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../ui/border-strength'
-import { Button } from '../ui/button.client'
+import { borderStrength } from '../border-strength/border-strength'
+import { Button } from '../button/button.client'
 import { Checkbox } from '../choice/checkbox.client'
 import { Icon } from '../icon/icon'
 import {

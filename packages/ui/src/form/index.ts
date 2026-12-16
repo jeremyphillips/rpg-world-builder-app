@@ -311,7 +311,7 @@ export {
   resolveChromeClasses,
   resolveChromeShellClasses,
   isSupportedSemanticChrome,
-} from '../components/ui/chrome.variants'
+} from '../components/chrome/chrome.variants'
 export {
   defineArrayField,
   defineComboboxField,

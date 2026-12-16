@@ -1,4 +1,4 @@
-import type { ButtonVariantProps } from '../../ui/button.variants'
+import type { ButtonVariantProps } from '../../button/button.variants'
 import type { FieldHintPosition } from './field.variants'
 import type {
   FieldLayoutRecommendation,

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent } from 'storybook/test'
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 
-import { InlineMetadata } from '../../ui/inline-metadata'
-import { Card } from '../../ui/card'
+import { InlineMetadata } from '../../typography/inline-metadata'
+import { Card } from '../../card/card'
 import { DestinationList, DestinationItem } from '../destination-list'
 import { IdentityRow } from '../identity-row.client'
 

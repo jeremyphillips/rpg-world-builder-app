@@ -5,14 +5,14 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { Button } from '../../../ui/button.client'
+import { Button } from '../../../button/button.client'
 import { ConfirmDialog } from '../../modal/confirm-dialog.client'
 import { DialogPanelHeader } from '../dialog-parts.client'
 import {
   dialogPanelHeaderHeadlineStackClasses,
   dialogPanelHeaderLeadRowClasses,
 } from '../dialog-panel.variants'
-import { headingVariants } from '../../../ui/heading.variants'
+import { headingVariants } from '../../../typography/heading.variants'
 import { IconContainer } from '../../../icon/icon-container.client'
 import { Modal } from '../../modal/modal.client'
 import { Sheet } from '../../sheet/sheet.client'

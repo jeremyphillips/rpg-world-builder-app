@@ -34747,7 +34747,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/button-dropdown.test.tsx",
+      "path": "packages/ui/src/components/button/__tests__/button-dropdown.test.tsx",
       "line": 85,
       "column": 23,
       "context": "test_expectation",
@@ -34756,7 +34756,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/button-dropdown.test.tsx",
+      "path": "packages/ui/src/components/button/__tests__/button-dropdown.test.tsx",
       "line": 95,
       "column": 31,
       "context": "test_expectation",
@@ -35161,7 +35161,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/ui/content-card-parts.stories.tsx",
+      "path": "packages/ui/src/components/card/__stories__/content-card-parts.stories.tsx",
       "line": 17,
       "column": 52,
       "context": "story_fixture",
@@ -35170,7 +35170,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/content-card-parts.stories.tsx",
+      "path": "packages/ui/src/components/card/__stories__/content-card-parts.stories.tsx",
       "line": 18,
       "column": 56,
       "context": "story_fixture",
@@ -35323,7 +35323,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/eyebrow.stories.tsx",
+      "path": "packages/ui/src/components/typography/__stories__/eyebrow.stories.tsx",
       "line": 21,
       "column": 15,
       "context": "story_fixture",
@@ -35332,7 +35332,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/eyebrow.test.tsx",
+      "path": "packages/ui/src/components/typography/__tests__/eyebrow.test.tsx",
       "line": 20,
       "column": 31,
       "context": "test_expectation",
@@ -35341,7 +35341,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/eyebrow.test.tsx",
+      "path": "packages/ui/src/components/typography/__tests__/eyebrow.test.tsx",
       "line": 21,
       "column": 29,
       "context": "test_expectation",

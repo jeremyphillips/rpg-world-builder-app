@@ -2,7 +2,7 @@ import { Icon } from '../../icon/icon'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 import { cn } from '../../../lib/utils'
-import { resolveChromeClasses } from '../../ui/chrome.variants'
+import { resolveChromeClasses } from '../../chrome/chrome.variants'
 import type { FieldSize } from '../anatomy/field.client'
 import type { FieldGroupSummary, FieldGroupSummaryStatusTone } from './field-group-disclosure.types'
 import type { StatusDotVariantProps } from '../../status/status-dot.variants'
@@ -24,9 +24,9 @@ import {
   fieldGroupSummaryTriggerSizeVariants,
   fieldGroupSummaryTriggerTypographyClasses,
 } from './field-group-summary-trigger.variants'
-import { InlineMetadata } from '../../ui/inline-metadata'
+import { InlineMetadata } from '../../typography/inline-metadata'
 import { StatusDot } from '../../status/status-dot'
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 
 export type FieldGroupSummaryTriggerProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,

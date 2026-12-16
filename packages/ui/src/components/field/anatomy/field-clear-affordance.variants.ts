@@ -1,8 +1,8 @@
 import { cva } from 'class-variance-authority'
 
 import { cn } from '../../../lib/utils'
-import { ghostControlVisualStateClasses } from '../../ui/ghost-control.variants'
-import { interactiveFocusVariants } from '../../ui/interactive-focus.variants'
+import { ghostControlVisualStateClasses } from '../../ghost-control/ghost-control.variants'
+import { interactiveFocusVariants } from '../../interactive-focus/interactive-focus.variants'
 import {
   resolveFieldGroupCaretSlotClass,
   resolveFieldGroupSizeClass,

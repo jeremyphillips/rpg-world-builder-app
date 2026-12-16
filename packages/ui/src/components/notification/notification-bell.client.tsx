@@ -4,7 +4,7 @@ import { Icon } from '../icon/icon'
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { Button, type ButtonForwardingProps } from '../ui/button.client'
+import { Button, type ButtonForwardingProps } from '../button/button.client'
 import { NotificationUnreadBadge } from './notification-unread-badge'
 
 export type NotificationBellProps = Omit<ButtonForwardingProps, 'children' | 'size' | 'variant'> & {

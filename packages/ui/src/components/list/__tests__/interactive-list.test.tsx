@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { InteractiveListEmpty, InteractiveList } from '../interactive-list.client'
 import { ListGroupHeading } from '../list-group-heading.client'
 import { InteractiveListRow } from '../interactive-list-row.client'

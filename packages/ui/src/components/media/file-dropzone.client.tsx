@@ -2,7 +2,7 @@
 import { Icon } from '../icon/icon'
 
 import * as React from 'react'
-import { DropTargetPrompt } from '../ui/drop-target-prompt.client'
+import { DropTargetPrompt } from '../drag-drop/drop-target-prompt.client'
 import {
   resolveFileDropzonePromptState,
   resolveFileDropzoneVisibility,
@@ -19,7 +19,7 @@ import {
   removeButtonVariants,
 } from './file-dropzone.variants'
 import { FilenamePreview } from './filename-preview.client'
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 
 /** Default accepted MIME types when `accept` is not specified. */
 export const DEFAULT_ACCEPT = ['image/*']

@@ -1,4 +1,4 @@
-import { boundedScrollRegionClasses } from '../../components/ui/bounded-scroll-region.variants'
+import { boundedScrollRegionClasses } from '../../components/scroll-region/bounded-scroll-region.variants'
 import {
   dialogPanelScrollRegionBottomInsetClasses,
   dialogPanelScrollRegionFocusClearanceClasses,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { boundedScrollRegionEndInsetClasses } from '../../../ui/bounded-scroll-region.variants'
+import { boundedScrollRegionEndInsetClasses } from '../../../scroll-region/bounded-scroll-region.variants'
 import {
   dialogContentFocusShellClasses,
   dialogPanelActionRowClasses,

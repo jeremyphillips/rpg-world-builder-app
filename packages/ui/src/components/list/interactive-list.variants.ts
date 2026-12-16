@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../ui/border-strength'
+import { borderStrength } from '../border-strength/border-strength'
 import { listShellClasses } from './list-density.lib'
 import type { ListDensity } from './list-density.tokens'
 import {

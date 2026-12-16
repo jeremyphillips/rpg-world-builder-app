@@ -5,7 +5,7 @@ import { cn } from '../../../lib/utils'
 import { Badge } from '../badge'
 import { BADGE_APPEARANCES, BADGE_TONES, badgeSurfaceClasses } from '../badge-appearance.lib'
 import { badgeEmphasisClass, badgeLayoutVariants } from '../badge.variants'
-import { establishSurfaceCurrent } from '../../ui/surface-current.lib'
+import { establishSurfaceCurrent } from '../../surface/surface-current.lib'
 
 const BADGE_CLASS_SPECS = [
   {

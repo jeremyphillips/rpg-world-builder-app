@@ -8,7 +8,7 @@ import {
   type RadioCardVariant,
   type RadioCardVisualControl,
 } from '../../choice/radio-card.variants'
-import type { SelectionOptionCardDensity } from '../../ui/selection-option-card-anatomy.client'
+import type { SelectionOptionCardDensity } from '../../selection-option-card/selection-option-card-anatomy.client'
 
 function RadioOptionCardControl({
   className,

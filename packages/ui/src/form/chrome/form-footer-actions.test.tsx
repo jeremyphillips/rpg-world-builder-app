@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
-import { Button } from '../../components/ui/button.client'
+import { Button } from '../../components/button/button.client'
 import { FormFooterActions } from './form-footer-actions'
 
 describe('FormFooterActions', () => {

@@ -6,7 +6,7 @@ import { FormRhythmStack } from '../context/form-section.context'
 import { FormActionsBar, type FormActionsBarPlacement } from '../chrome/form-actions-bar'
 import { FormStickyScrollBody } from '../chrome/form-sticky-scroll-body.client'
 import { FormValueSyncEffects } from '../chrome/form-value-sync-effects.client'
-import { Text } from '../../components/ui/text'
+import { Text } from '../../components/typography/text'
 import type { FormItem, FormValueSync } from '../field-config'
 import type { FormShellLayoutMode } from './form-shell-layout.lib'
 

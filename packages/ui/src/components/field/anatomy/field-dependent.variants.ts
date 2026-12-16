@@ -18,7 +18,7 @@ import {
   resolveDependentNestAlignmentClass,
 } from '../../../form/presentation/resolve-controller-dependent-anatomy.lib'
 import type { FieldRhythm } from './field.variants'
-import { borderStrength } from '../../ui/border-strength'
+import { borderStrength } from '../../border-strength/border-strength'
 
 export type {
   FieldContainerChromeOptions,

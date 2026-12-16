@@ -134,7 +134,7 @@ supplemental stat-block rules belong in the save row’s optional assignment `de
 after mechanical formatting.
 
 The add menu nests family rows under
-[`ButtonDropdown`](../../../packages/ui/src/components/ui/button-dropdown.client.tsx);
+[`ButtonDropdown`](../../../packages/ui/src/components/button/button-dropdown.client.tsx);
 selections are opaque [`AcquisitionSelection`](../src/rpg/content/preset-family/acquisition-selection.ts)
 values from `family.generic()` or `family.preset(id)`.
 

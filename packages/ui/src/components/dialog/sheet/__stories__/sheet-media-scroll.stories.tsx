@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Sheet } from '../sheet.client'
 import { SheetMediaScroll } from '../sheet-media-scroll.client'
-import { Text } from '../../../ui/text'
+import { Text } from '../../../typography/text'
 
 const meta = {
   title: 'Overlays/SheetMediaScroll',

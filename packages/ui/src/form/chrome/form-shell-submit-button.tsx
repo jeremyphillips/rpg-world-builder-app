@@ -1,7 +1,7 @@
 'use client'
 
-import { Button } from '../../components/ui/button.client'
-import { SubmitButton, type SubmitButtonProps } from '../../components/ui/submit-button'
+import { Button } from '../../components/button/button.client'
+import { SubmitButton, type SubmitButtonProps } from '../../components/button/submit-button'
 import { useSchemaFormSubmit } from '../shells/schema-form-shell.client'
 import {
   useFormShellFooterFormId,

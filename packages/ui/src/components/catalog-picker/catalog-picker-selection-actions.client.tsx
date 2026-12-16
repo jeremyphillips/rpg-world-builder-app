@@ -1,6 +1,6 @@
 'use client'
 
-import type { ButtonProps } from '../ui/button.client'
+import type { ButtonProps } from '../button/button.client'
 
 import {
   CatalogPickerRowAction,

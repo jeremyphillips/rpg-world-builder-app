@@ -182,7 +182,7 @@ digit-width only.
 
 ### Grouped segment anatomy
 
-Positional SSOT lives in [`grouped-segment.variants.ts`](../../src/components/ui/grouped-segment.variants.ts):
+Positional SSOT lives in [`grouped-segment.variants.ts`](../../src/components/list/grouped-segment.variants.ts):
 
 | Primitive             | Variants                                                             | Role                                                                                  |
 | --------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |

@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import {
   UI_ALERT_APPEARANCE_CLASSES,
   UI_ALERT_DENSITY_CLASSES,
-} from '../components/ui/alert.variants'
+} from '../components/alert/alert.variants'
 import { UI_BADGE_APPEARANCE_CLASSES } from '../components/status/badge-appearance.lib'
-import { UI_BORDER_STRENGTH_CLASSES } from '../components/ui/border-strength'
+import { UI_BORDER_STRENGTH_CLASSES } from '../components/border-strength/border-strength'
 import {
   UI_DIALOG_PANEL_FILL_CLASSES,
   UI_DIALOG_PANEL_GEOMETRY_CLASSES,
@@ -18,7 +18,7 @@ import {
   BUTTON_SIZE_SPECS,
   TEXT_BUTTON_SIZE_CLASS,
   UI_BUTTON_ATTACHED_SIZE_CLASS,
-} from '../components/ui/button.styles'
+} from '../components/button/button.styles'
 import {
   UI_CHOICE_CONTROL_INDICATOR_SIZE_CLASSES,
   UI_CHOICE_CONTROL_KIND_CLASSES,
@@ -28,7 +28,7 @@ import {
 import {
   UI_COMPACT_CONTROL_SIZE_CLASSES,
   COMPACT_CONTROL_RECIPE_SPECS,
-} from '../components/ui/compact-control.styles'
+} from '../components/compact-control/compact-control.styles'
 import { UI_BADGE_SIZE_CLASSES } from '../components/status/badge.variants'
 import {
   CHIP_SIZES,

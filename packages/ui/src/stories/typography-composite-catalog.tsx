@@ -1,10 +1,13 @@
-import { Heading } from '../components/ui/heading'
+import { Heading } from '../components/typography/heading'
 import { CatalogTable, type CatalogColumn } from './semantic-classes/catalog-table'
-import { HEADING_CHROME_SPECS, HEADING_DOC_LADDER_SPECS } from '../components/ui/heading.styles'
-import type { HeadingStyleSpec } from '../components/ui/heading.styles'
-import { Eyebrow } from '../components/ui/eyebrow'
-import { EYEBROW_STYLE_SPECS } from '../components/ui/eyebrow.styles'
-import type { EyebrowStyleSpec } from '../components/ui/eyebrow.styles'
+import {
+  HEADING_CHROME_SPECS,
+  HEADING_DOC_LADDER_SPECS,
+} from '../components/typography/heading.styles'
+import type { HeadingStyleSpec } from '../components/typography/heading.styles'
+import { Eyebrow } from '../components/typography/eyebrow'
+import { EYEBROW_STYLE_SPECS } from '../components/typography/eyebrow.styles'
+import type { EyebrowStyleSpec } from '../components/typography/eyebrow.styles'
 
 function headingSampleAs(level: HeadingStyleSpec['level']): 'h1' | 'h2' | 'h3' | 'h4' | 'p' {
   if (level === 'h1' || level === 'h2' || level === 'h3' || level === 'h4' || level === 'p') {

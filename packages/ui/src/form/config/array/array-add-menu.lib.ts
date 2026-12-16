@@ -6,7 +6,7 @@
  */
 import type { FieldNoun } from '@rpg/contracts'
 
-import type { ButtonDropdownItem } from '../../../components/ui/button-dropdown.types'
+import type { ButtonDropdownItem } from '../../../components/button/button-dropdown.types'
 import type { PickerSearchOptions } from '../../../lib/picker-search.types'
 
 export type ArrayAddMenuDuplicatePolicy = 'allow' | 'warn' | 'block'

@@ -4,7 +4,7 @@
  * Grouped composite geometry lives in field-group.css — use field-group.styles resolvers.
  * Component-specific variants should compose these maps instead of repeating tuples.
  */
-import type { ButtonVariantProps } from '../../ui/button.variants'
+import type { ButtonVariantProps } from '../../button/button.variants'
 import {
   resolveFieldControlDigitsSizeClass,
   resolveFieldControlMultilineSizeClass,

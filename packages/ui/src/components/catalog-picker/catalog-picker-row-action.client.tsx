@@ -5,8 +5,8 @@ import * as React from 'react'
 import { CatalogPickerActionButton } from './catalog-picker-action-button.client'
 import type { CatalogPickerRowActionIntent } from './catalog-picker-action-button.client'
 import { resolvePickerActionFailureStatus } from './catalog-picker-row-action.lib'
-import type { ButtonProps } from '../ui/button.client'
-import { Text } from '../ui/text'
+import type { ButtonProps } from '../button/button.client'
+import { Text } from '../typography/text'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../popover/tooltip.client'
 
 export type CatalogPickerRowActionTooltip = {

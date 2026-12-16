@@ -10,8 +10,8 @@ import {
   dialogPanelHeaderLeadRowClasses,
 } from './dialog-panel.variants'
 import { dialogPanelHeaderIconControlClasses } from './dialog-panel-header-icon-control.lib'
-import { headingVariants } from '../../ui/heading.variants'
-import { textVariants } from '../../ui/text.variants'
+import { headingVariants } from '../../typography/heading.variants'
+import { textVariants } from '../../typography/text.variants'
 import { cn } from '../../../lib/utils'
 
 export const dialogCloseButtonClasses = cn(

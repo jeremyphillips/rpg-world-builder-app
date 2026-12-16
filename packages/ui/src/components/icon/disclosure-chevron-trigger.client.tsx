@@ -2,8 +2,8 @@
 
 import * as React from 'react'
 
-import { Button } from '../ui/button.client'
-import { CollapsibleTrigger } from '../ui/collapsible.client'
+import { Button } from '../button/button.client'
+import { CollapsibleTrigger } from '../collapsible/collapsible.client'
 import { DisclosureIndicator } from './disclosure-indicator.client'
 import { SelectionTargetRaised } from '../choice/selection-target.client'
 

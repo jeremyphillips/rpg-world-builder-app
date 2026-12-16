@@ -1,6 +1,6 @@
 import { Icon } from '../icon/icon'
-import { SemanticText } from '../ui/semantic-text/semantic-text'
-import { Text } from '../ui/text'
+import { SemanticText } from '../typography/semantic-text/semantic-text'
+import { Text } from '../typography/text'
 
 function FacingNeutralGuidance({ message }: { message: string }) {
   return (

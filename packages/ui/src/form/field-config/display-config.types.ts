@@ -1,4 +1,4 @@
-import type { AdvisoryAlertProps } from '../../components/ui/advisory-alert'
+import type { AdvisoryAlertProps } from '../../components/alert/advisory-alert'
 import type {
   RulesPreviewContent,
   RulesPreviewProps,

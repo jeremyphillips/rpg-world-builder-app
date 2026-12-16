@@ -1,4 +1,4 @@
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 import { Icon } from '../../icon/icon'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ClassReferenceTable } from '../../../stories/semantic-classes/class-reference-table'

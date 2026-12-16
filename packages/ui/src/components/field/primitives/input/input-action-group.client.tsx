@@ -6,7 +6,7 @@ import { cn } from '../../../../lib/utils'
 import type { FieldSize } from '../../anatomy/field.client'
 import { fieldGroupedInputColumnClasses } from '../../anatomy/field-input-chrome.variants'
 import { resolveAttachedButtonSize } from '../../anatomy/field-sizing.variants'
-import type { ButtonVariantProps } from '../../../ui/button.variants'
+import type { ButtonVariantProps } from '../../../button/button.variants'
 import {
   inputActionGroupActionSegmentVariants,
   inputActionGroupDividerVariants,

@@ -78,7 +78,7 @@ tester.run('rpg-icons/no-inline-svg', noInlineSvg, {
       code: `export const Story = () => <svg />`,
     },
     {
-      filename: '/repo/packages/ui/src/components/ui/button.client.tsx',
+      filename: '/repo/packages/ui/src/components/button/button.client.tsx',
       code: `export function Button() { return <button><Icon /></button> }`,
     },
   ],

@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { StatusDot } from '../status-dot'
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 
 describe('StatusDot', () => {
   it('renders a decorative dot by default', () => {

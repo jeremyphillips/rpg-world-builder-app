@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { NotificationBell } from '../notification-bell.client'
 import { NotificationEmptyState } from '../notification-empty-state'
 import { NotificationLoadingState } from '../notification-loading-state'

@@ -3,25 +3,25 @@
 export {
   UI_ALERT_APPEARANCE_CLASSES,
   UI_ALERT_DENSITY_CLASSES,
-} from '../components/ui/alert.variants'
+} from '../components/alert/alert.variants'
 export {
   UI_METADATA_LIST_COLUMN_GAP_CLASSES,
   UI_METADATA_LIST_EMPHASIS_CLASSES,
   UI_METADATA_LIST_ROW_GAP_CLASSES,
   UI_METADATA_LIST_SIZE_CLASSES,
   UI_METADATA_LIST_VALUE_TRACK_CLASSES,
-} from '../components/ui/metadata-list.variants'
+} from '../components/metadata-list/metadata-list.variants'
 export {
   UI_TABS_LIST_APPEARANCE_CLASSES,
   UI_TABS_TRIGGER_APPEARANCE_CLASSES,
-} from '../components/ui/tabs.variants'
+} from '../components/tabs/tabs.variants'
 export { UI_BADGE_APPEARANCE_CLASSES } from '../components/status/badge-appearance.lib'
 export {
   UI_BUTTON_APPEARANCE_CLASSES,
   UI_BUTTON_SIZE_CLASSES,
   UI_BUTTON_TEXT_GEOMETRY_CLASSES,
-} from '../components/ui/button.styles'
-export { UI_BORDER_STRENGTH_CLASSES } from '../components/ui/border-strength'
+} from '../components/button/button.styles'
+export { UI_BORDER_STRENGTH_CLASSES } from '../components/border-strength/border-strength'
 /** Inlined — `dialog-panel.variants` imports `cn()` and must not participate in the utils graph. */
 export const UI_DIALOG_PANEL_FILL_CLASSES = [
   'ui-dialog-panel--fill-background',
@@ -47,7 +47,7 @@ export {
   UI_CHOICE_CONTROL_INDICATOR_SIZE_CLASSES,
   UI_CHOICE_CONTROL_KIND_CLASSES,
 } from '../components/choice/choice-control.styles'
-export { UI_COMPACT_CONTROL_SIZE_CLASSES } from '../components/ui/compact-control.styles'
+export { UI_COMPACT_CONTROL_SIZE_CLASSES } from '../components/compact-control/compact-control.styles'
 export { UI_BADGE_SIZE_CLASSES } from '../components/status/badge.variants'
 export { UI_CHIP_REMOVE_SIZE_CLASSES, UI_CHIP_SIZE_CLASSES } from '../components/status/chip.lib'
 export {
@@ -69,9 +69,9 @@ export {
 
 export { UI_LIST_DENSITY_CLASSES } from '../components/list/list-density.tokens'
 
-export { UI_AVATAR_SIZE_CLASSES } from '../components/ui/avatar.variants'
+export { UI_AVATAR_SIZE_CLASSES } from '../components/avatar/avatar.variants'
 export { UI_TOAST_TONE_CLASSES } from '../components/toast/toast.variants'
 export {
   UI_SEMANTIC_TEXT_EMPHASIS_CLASSES,
   UI_SEMANTIC_TEXT_TONE_CLASSES,
-} from '../components/ui/semantic-text/semantic-text.variants'
+} from '../components/typography/semantic-text/semantic-text.variants'

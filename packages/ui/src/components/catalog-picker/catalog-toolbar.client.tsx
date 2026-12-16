@@ -3,8 +3,8 @@
 import type { ReactNode } from 'react'
 
 import { SearchBar } from '../field/search-bar/search-bar.client'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs.client'
-import { Text } from '../ui/text'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../tabs/tabs.client'
+import { Text } from '../typography/text'
 import type {
   CatalogToolbarProps,
   CatalogToolbarSearch,
@@ -12,7 +12,7 @@ import type {
   CatalogToolbarTabs,
 } from './catalog-toolbar.types'
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../ui/border-strength'
+import { borderStrength } from '../border-strength/border-strength'
 import { dialogPanelSectionInsetXClasses } from '../dialog/panel/dialog-panel.variants'
 import { resolveCatalogToolbarLayout } from './catalog-toolbar.lib'
 import { FILTER_DENSITY_DEFAULT } from '../../filters/filter-bar.variants'

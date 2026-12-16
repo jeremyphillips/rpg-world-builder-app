@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority'
 
 import { cn } from '../../lib/utils'
-import { interactiveFocusVariants } from '../ui/interactive-focus.variants'
+import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
 import { interactiveRowVariants } from '../list/interactive-row.variants'
 import { radioCardDecorativeControlClasses } from './choice-control.variants'
 

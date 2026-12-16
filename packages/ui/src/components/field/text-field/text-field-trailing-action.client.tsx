@@ -2,14 +2,14 @@
 
 import * as React from 'react'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { Field, type FieldSize, useFieldRootContext } from '../anatomy/field.client'
 import { wrapFieldAnatomyChrome } from '../anatomy/field-chrome-shell'
 import { FieldLayout } from '../anatomy/field-layout'
 import { FormFieldLabel } from '../../../form/presentation/form-field-label.client'
 import { Input } from '../primitives/input/input.client'
 import { InputActionGroup } from '../primitives/input/input-action-group.client'
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 import { resolveAttachedButtonSize } from '../anatomy/field-sizing.variants'
 import type { FieldWidth } from '../anatomy/field-control.variants'
 import type { FieldHintPosition } from '../anatomy/field.variants'

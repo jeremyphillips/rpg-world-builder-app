@@ -10,7 +10,7 @@ import {
   CollapsibleListItemDragHandle,
 } from '../../../../components/list/collapsible-list-item/collapsible-list-item-toolbar.client'
 import type { ArrayItemHeaderConfig } from '../../../field-config'
-import { InlineMetadata } from '../../../../components/ui/inline-metadata'
+import { InlineMetadata } from '../../../../components/typography/inline-metadata'
 import {
   resolveArrayItemHeaderLabels,
   type ResolvedArrayItemHeader,

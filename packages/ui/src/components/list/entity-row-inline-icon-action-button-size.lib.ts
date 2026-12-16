@@ -1,4 +1,4 @@
-import type { GenericCardDensity } from '../ui/card.variants'
+import type { GenericCardDensity } from '../card/card.variants'
 
 /**
  * Title-line icon actions on card and identity density.

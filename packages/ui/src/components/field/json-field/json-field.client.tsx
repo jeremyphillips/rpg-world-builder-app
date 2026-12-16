@@ -8,7 +8,7 @@ import { wrapFieldAnatomyChrome } from '../anatomy/field-chrome-shell'
 import { FieldLayout } from '../anatomy/field-layout'
 import { FormFieldLabel } from '../../../form/presentation/form-field-label.client'
 import { Textarea } from '../primitives/textarea/textarea.client'
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import type { FieldWidth } from '../anatomy/field-control.variants'
 import type { FieldHintPosition } from '../anatomy/field.variants'
 

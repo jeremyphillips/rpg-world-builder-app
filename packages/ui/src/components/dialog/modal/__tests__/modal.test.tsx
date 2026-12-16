@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { Modal } from '../modal.client'
-import { Button } from '../../../ui/button.client'
+import { Button } from '../../../button/button.client'
 import { modalStableBlockSizeClasses, modalStableTallBlockSizeClasses } from '../modal.variants'
 import { ConfirmDialog } from '../confirm-dialog.client'
 import { InfoTooltip } from '../../../popover/tooltip.client'

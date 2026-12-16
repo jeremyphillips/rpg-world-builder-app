@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { useLayoutEffect, useSyncExternalStore } from 'react'
 
 import { DialogPanelActionRow } from '../../components/dialog/panel/dialog-panel-action-row.client'
-import { Text } from '../../components/ui/text'
+import { Text } from '../../components/typography/text'
 import type { SchemaFormRequestSubmit } from '../schema-form-request-submit.types'
 
 /** Footer chrome input before the canonical `requestSubmit` reference is attached. */

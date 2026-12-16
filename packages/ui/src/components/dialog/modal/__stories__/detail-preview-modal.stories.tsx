@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Text } from '../../../ui/text'
+import { Text } from '../../../typography/text'
 
 import { DetailPreviewModal } from '../detail-preview-modal.client'
 

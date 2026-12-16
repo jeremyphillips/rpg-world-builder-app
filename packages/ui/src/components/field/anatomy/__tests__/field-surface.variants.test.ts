@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { SEMANTIC_SURFACE_TONES } from '../../../ui/surface.variants'
+import { SEMANTIC_SURFACE_TONES } from '../../../surface/surface.variants'
 import { resolveFieldContainerChromeClasses } from '../field-surface.variants'
-import { DEFAULT_DEPENDENT_SURFACE } from '../../../ui/surface.variants'
+import { DEFAULT_DEPENDENT_SURFACE } from '../../../surface/surface.variants'
 
 const APPROVED_SURFACE_TOKENS = [
   'border-border',

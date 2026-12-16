@@ -21209,7 +21209,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/semantic-text/semantic-text.stories.tsx",
+      "path": "packages/ui/src/components/typography/semantic-text/__stories__/semantic-text.stories.tsx",
       "line": 114,
       "column": 1,
       "context": "comment",
@@ -21218,7 +21218,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/ui/semantic-text/semantic-text.stories.tsx",
+      "path": "packages/ui/src/components/typography/semantic-text/__stories__/semantic-text.stories.tsx",
       "line": 119,
       "column": 1,
       "context": "comment",

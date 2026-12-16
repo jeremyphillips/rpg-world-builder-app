@@ -2,4 +2,4 @@
 
 @import '@fontsource-variable/inter';
 @import '../src/styles/globals.css';
-@import '../src/components/ui/card-surface-interaction-matrix.css';
+@import '../src/components/surface/card-surface-interaction-matrix.css';

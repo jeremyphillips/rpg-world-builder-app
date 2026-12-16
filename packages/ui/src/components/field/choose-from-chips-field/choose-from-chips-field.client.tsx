@@ -10,7 +10,7 @@ import { ChipsFieldOptions } from '../chips-field/chips-field.client'
 import type { ChipSize } from '../../status/chip.lib'
 import { fieldInlineSentenceClasses, type FieldHintPosition } from '../anatomy/field.variants'
 import { NumberInput } from '../primitives/number-input/number-input.client'
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 import { parseChooseCount } from './choose-count-field.lib'
 import { ChooseCountFieldShell } from './choose-count-field-shell.client'
 

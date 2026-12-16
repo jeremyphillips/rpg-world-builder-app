@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 
 import { StatusDot } from '../status-dot'
 import { STATUS_DOT_TONES } from '../status-dot.variants'

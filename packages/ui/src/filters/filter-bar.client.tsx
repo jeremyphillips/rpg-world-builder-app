@@ -4,7 +4,7 @@ import { Icon } from '../components/icon/icon'
 import type { ReactNode } from 'react'
 
 import { cn } from '../lib/utils'
-import { Button } from '../components/ui/button.client'
+import { Button } from '../components/button/button.client'
 import { countModifiedFilters } from './filter-engine'
 import { getSchemaFieldsByPlacement } from './filter-bar.lib'
 import { filterBarVariants, type FilterBarOrientation } from './filter-bar.variants'

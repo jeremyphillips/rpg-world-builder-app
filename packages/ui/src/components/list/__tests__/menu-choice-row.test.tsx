@@ -7,7 +7,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '../../popover/dropdown-menu.client'
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { MenuChoiceRow } from '../menu-choice-row.client'
 
 describe('MenuChoiceRow', () => {

@@ -1,7 +1,7 @@
 import { singularizeLabel } from '@rpg/contracts'
 import { joinInlineMetadata } from '@rpg/contracts/primitives'
 
-import type { ButtonVariantProps } from '../../../components/ui/button.variants'
+import type { ButtonVariantProps } from '../../../components/button/button.variants'
 import type {
   ArrayAddActionConfig,
   ArrayAddActionLayout,
@@ -17,7 +17,7 @@ import {
   DEFAULT_ARRAY_ITEM_SURFACE,
   type SemanticSurfaceTone,
 } from '../../../components/field/anatomy/field-dependent.variants'
-import type { SurfaceConfig } from '../../../components/ui/visual-vocabulary.types'
+import type { SurfaceConfig } from '../../../components/visual-vocabulary/visual-vocabulary.types'
 
 const NESTED_ARRAY_SECTION_DEPTH = 2
 

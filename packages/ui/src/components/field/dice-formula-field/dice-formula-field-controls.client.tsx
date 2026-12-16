@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { formMicroActionButtonProps } from '../../../form/form-micro-action'
 import type { FieldSize } from '../anatomy/field.client'
 import { fieldDigitsForMax } from '../anatomy/field-digit-metrics'

@@ -5,7 +5,7 @@ import type { ContentDisplayFallback } from '@rpg/contracts'
 import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 import { ContentDisplayFallbackIcon } from '../icon/content-display-fallback-icon.client'
 import { MediaImage } from './media-image.client'
 import {

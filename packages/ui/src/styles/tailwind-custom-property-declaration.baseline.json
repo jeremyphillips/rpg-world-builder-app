@@ -32,7 +32,7 @@
         "count": 1
       }
     },
-    "packages/ui/src/components/ui/surface-current.lib.ts": {
+    "packages/ui/src/components/surface/surface-current.lib.ts": {
       "--surface-current": {
         "category": "variant-resolver",
         "reason": "Maps a semantic surface plane to inherited --surface-current.",

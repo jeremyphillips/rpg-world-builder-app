@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 
 /** 14px qualified heading shared by RulesPreview and FacingHostPanel — not overridable by callers. */
 export function RulesPreviewShellTitle({ children }: { children: ReactNode }) {

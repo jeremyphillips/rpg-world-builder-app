@@ -4,7 +4,7 @@ import { action } from 'storybook/actions'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Modal } from '../modal.client'
-import { Button } from '../../../ui/button.client'
+import { Button } from '../../../button/button.client'
 import { IconContainer } from '../../../icon/icon-container.client'
 import { ConfirmDialog } from '../confirm-dialog.client'
 import { Input } from '../../../field/primitives/input/input.client'

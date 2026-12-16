@@ -1,13 +1,13 @@
 import { cn } from '../../../lib/utils'
-import { Eyebrow } from '../../ui/eyebrow'
+import { Eyebrow } from '../../typography/eyebrow'
 import {
   RadioCard,
   createRadioCardReselectClickHandler,
   type RadioCardOption,
 } from '../../choice/radio-card.client'
-import type { SelectionOptionCardDensity } from '../../ui/selection-option-card-anatomy.client'
+import type { SelectionOptionCardDensity } from '../../selection-option-card/selection-option-card-anatomy.client'
 import { RadioOptionCard, RadioOptionCardTitleAdornment } from './radio-option-card.client'
-import type { CardSurfaceTone } from '../../ui/card.variants'
+import type { CardSurfaceTone } from '../../card/card.variants'
 import { radioCardGroupGapVariants } from '../../choice/radio-card.variants'
 import { RadioGroup } from '../../choice/radio-group.client'
 import { RadioFieldShell, type BaseRadioFieldProps } from './radio-field-shell'

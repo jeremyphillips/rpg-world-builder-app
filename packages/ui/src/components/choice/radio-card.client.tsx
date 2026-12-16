@@ -11,8 +11,8 @@ import {
 import type {
   SelectionOptionCardCopyWidth,
   SelectionOptionCardDensity,
-} from '../ui/selection-option-card-anatomy.client'
-import type { CardSurfaceTone } from '../ui/card.variants'
+} from '../selection-option-card/selection-option-card-anatomy.client'
+import type { CardSurfaceTone } from '../card/card.variants'
 import { radioCardGroupGapVariants } from './radio-card.variants'
 
 /** Radix RadioGroup skips onValueChange when the current option is clicked again. */

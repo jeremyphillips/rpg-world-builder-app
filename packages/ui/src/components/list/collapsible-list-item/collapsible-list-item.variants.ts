@@ -1,10 +1,10 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../lib/utils'
-import { cardSurfaceVariants } from '../../ui/card.variants'
-import { dragHandleVariants } from '../../ui/drag-handle.variants'
-import { dragSurfaceVariants } from '../../ui/drag-surface.variants'
-import { iconGhostControlVariants } from '../../ui/icon-ghost-control.variants'
+import { cardSurfaceVariants } from '../../card/card.variants'
+import { dragHandleVariants } from '../../drag-drop/drag-handle.variants'
+import { dragSurfaceVariants } from '../../drag-drop/drag-surface.variants'
+import { iconGhostControlVariants } from '../../icon-ghost-control/icon-ghost-control.variants'
 import {
   collapsibleListItemBodyInsetClasses,
   resolveCollapsibleListItemLeadingChrome,

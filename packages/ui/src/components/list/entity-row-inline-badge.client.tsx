@@ -9,7 +9,7 @@ import type {
   BadgeLayout,
   BadgeTone,
 } from '../status/badge.variants'
-import type { GenericCardDensity } from '../ui/card.variants'
+import type { GenericCardDensity } from '../card/card.variants'
 import { resolveEntityRowInlineBadgeSize } from './entity-row-inline-badge-size.lib'
 
 const EntityRowInlineDensityContext = createContext<GenericCardDensity | null>(null)

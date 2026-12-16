@@ -7,7 +7,7 @@ import {
   type EntityRowInlineBadgeProps,
 } from '../entity-row-inline-badge.client'
 import { IdentityRowHeadingLine } from '../identity-row.client'
-import type { GenericCardDensity } from '../../ui/card.variants'
+import type { GenericCardDensity } from '../../card/card.variants'
 
 const DENSITIES = [
   { density: 'compact', badgeClass: 'ui-badge--sm' },

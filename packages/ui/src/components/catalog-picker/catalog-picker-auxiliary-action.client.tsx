@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '../ui/button.client'
+import { Button } from '../button/button.client'
 import { ActionIcon } from '../icon/action-icon.client'
 import {
   DropdownMenu,
@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../popover/dropdown-menu.client'
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 import type { CatalogPickerAuxiliaryAction } from './catalog-picker-sheet.types'
 import { catalogPickerAuxiliaryActionRowVariants } from './catalog-picker-sheet.variants'
 

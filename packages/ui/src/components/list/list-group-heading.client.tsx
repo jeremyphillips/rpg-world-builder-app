@@ -4,8 +4,8 @@ import * as React from 'react'
 
 import { joinInlineMetadata } from '@rpg/contracts/primitives'
 
-import { Eyebrow } from '../ui/eyebrow'
-import { InlineMetadata } from '../ui/inline-metadata'
+import { Eyebrow } from '../typography/eyebrow'
+import { InlineMetadata } from '../typography/inline-metadata'
 import {
   listGroupHeadingVariants,
   type ListGroupHeadingVariantProps,

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { ButtonVariantProps } from '../../components/ui/button.variants'
+import type { ButtonVariantProps } from '../../components/button/button.variants'
 import type { FieldRowAlignment } from '../../components/field/anatomy/field-control-band.variants'
 import type { FieldChrome } from '../../components/field/anatomy/field-chrome.variants'
 import type { FieldGroupChrome } from '../../components/field/groups/field-group-chrome.variants'
@@ -8,7 +8,7 @@ import type { FieldGroupDisclosure } from '../../components/field/groups/field-g
 import type { SemanticSurfaceTone } from '../../components/field/anatomy/field-dependent.variants'
 
 /** Legacy scope split — ignored; the default nest always wraps dependents. */
-import type { SurfaceConfig } from '../../components/ui/visual-vocabulary.types'
+import type { SurfaceConfig } from '../../components/visual-vocabulary/visual-vocabulary.types'
 import type {
   FieldHintPosition,
   FieldLabelPosition,

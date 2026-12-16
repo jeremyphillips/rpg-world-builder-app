@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { z } from 'zod'
 
 import { DiceFormulaField } from '../dice-formula-field.client'
-import { Text } from '../../../ui/text'
+import { Text } from '../../../typography/text'
 import { Form } from '../../../../form/shells/form.client'
 import type { FormItem } from '../../../../form/field-config/form-item.types'
 import {
@@ -14,7 +14,7 @@ import {
   formatDiceFormula,
   type DiceFormulaValue,
 } from '../dice-formula-field.lib'
-import { SubmitButton } from '../../../ui/submit-button'
+import { SubmitButton } from '../../../button/submit-button'
 
 function DiceFormulaPreview({ value, ...props }: ComponentProps<typeof DiceFormulaField>) {
   const [current, setCurrent] = useState<DiceFormulaValue | undefined>(value)

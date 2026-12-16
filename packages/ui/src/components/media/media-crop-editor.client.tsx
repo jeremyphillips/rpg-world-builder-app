@@ -8,9 +8,9 @@ import {
   type NormalizedFocalPoint,
   type SourceDimensions,
 } from '@rpg/contracts'
-import { Button } from '../ui/button.client'
-import { Text } from '../ui/text'
-import { interactiveFocusVariants } from '../ui/interactive-focus.variants'
+import { Button } from '../button/button.client'
+import { Text } from '../typography/text'
+import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
 import { cn } from '../../lib/utils'
 
 export type MediaCropEditorConstraint = {

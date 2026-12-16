@@ -4,16 +4,16 @@ import * as React from 'react'
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 
 import { cn } from '../../../lib/utils'
-import { Button, type ButtonProps } from '../../ui/button.client'
+import { Button, type ButtonProps } from '../../button/button.client'
 import {
   dialogPanelActionRowClasses,
   dialogContentFocusShellClasses,
   dialogPanelSectionPaddingClasses,
 } from '../panel/dialog-panel.variants'
 import { handleDialogOpenAutoFocus } from '../panel/dialog-focus.lib'
-import { headingVariants } from '../../ui/heading.variants'
+import { headingVariants } from '../../typography/heading.variants'
 import { modalContentVariants, modalOverlayClasses } from './modal.variants'
-import { textVariants } from '../../ui/text.variants'
+import { textVariants } from '../../typography/text.variants'
 
 export interface ConfirmDialogProps {
   /** Whether the dialog is open (controlled). */

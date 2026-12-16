@@ -1,4 +1,4 @@
-import type { ButtonProps } from '../components/ui/button.client'
+import type { ButtonProps } from '../components/button/button.client'
 import type { FieldSize } from '../components/field/anatomy/field.client'
 
 export type OptionalDisclosureActionPlacement = 'inlineWithLabel' | 'standalone'

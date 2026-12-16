@@ -12983,7 +12983,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/eyebrow.stories.tsx",
+      "path": "packages/ui/src/components/typography/__stories__/eyebrow.stories.tsx",
       "line": 21,
       "column": 15,
       "context": "story_fixture",
@@ -12992,7 +12992,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/eyebrow.test.tsx",
+      "path": "packages/ui/src/components/typography/__tests__/eyebrow.test.tsx",
       "line": 20,
       "column": 31,
       "context": "test_expectation",
@@ -13001,7 +13001,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/eyebrow.test.tsx",
+      "path": "packages/ui/src/components/typography/__tests__/eyebrow.test.tsx",
       "line": 21,
       "column": 29,
       "context": "test_expectation",

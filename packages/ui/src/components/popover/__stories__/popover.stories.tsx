@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover.client'
 
 const meta = {

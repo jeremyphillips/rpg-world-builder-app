@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { Button } from '../../../ui/button.client'
-import { Text } from '../../../ui/text'
+import { Button } from '../../../button/button.client'
+import { Text } from '../../../typography/text'
 import { CollapsibleListItem, type CollapsibleListItemProps } from '../collapsible-list-item.client'
 
 const defaultArgs = {

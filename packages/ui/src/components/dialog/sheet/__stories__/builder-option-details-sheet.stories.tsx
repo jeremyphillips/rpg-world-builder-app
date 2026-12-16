@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { BuilderOptionDetailsSheet } from '../builder-option-details-sheet.client'
-import { Button } from '../../../ui/button.client'
+import { Button } from '../../../button/button.client'
 import { Badge } from '../../../status/badge'
 
 const speciesFixture = {

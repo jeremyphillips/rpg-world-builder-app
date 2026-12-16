@@ -4,7 +4,7 @@ import { Icon } from '../icon/icon'
 import * as React from 'react'
 import * as ToastPrimitive from '@radix-ui/react-toast'
 import { cn } from '../../lib/utils'
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 import { TOAST_DISMISS_LABEL } from './toast.constants'
 import { toastVariants, type ToastVariantProps } from './toast.variants'
 

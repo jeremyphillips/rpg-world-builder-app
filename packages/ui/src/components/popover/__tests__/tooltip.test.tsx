@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { overlayArrowPath } from '../popover-content.variants'
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { Checkbox } from '../../choice/checkbox.client'
 import {
   InfoTooltip,

@@ -1,6 +1,6 @@
 # Floating-label fields
 
-`FloatingLabelField` is one composite in `packages/ui/src/components/ui/`. Consumers pass a label, a size, a `populated` flag, and exactly one control. They do not coordinate label motion, masks, or offsets.
+`FloatingLabelField` is one composite under `packages/ui/src/components/field/`. Consumers pass a label, a size, a `populated` flag, and exactly one control. They do not coordinate label motion, masks, or offsets.
 
 ## Semantic CSS
 

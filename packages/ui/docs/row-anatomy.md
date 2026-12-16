@@ -45,7 +45,7 @@ Embedded entity rows inside a `DestinationList` inherit row gap and copy vars fr
 
 ## Anatomy copy roles
 
-Three typography roles share the density contract in [`copy-scale.css`](../src/components/ui/copy-scale.css)
+Three typography roles share the density contract in [`copy-scale.css`](../src/components/copy-scale/copy-scale.css)
 (`--ui-copy-title-*`, `--ui-copy-classification-*`, `--ui-copy-supporting-*` on the same density
 selectors as cards, entity anatomy, and `ui-identity-row--*`). Comfortable defaults also publish on
 `:root` for standalone rows without a density ancestor.
@@ -162,7 +162,7 @@ primitive that needs a new slot, variant, or override to fit is a different anat
 
 ## Heading accessories
 
-Density for identity copy is published on ancestors (`.ui-card--*`, `ui-list--*`, `ui-identity-row--*`, `ui-content-card-heading--*`, `dash-entity-anatomy--*`) via [`copy-scale.css`](../src/components/ui/copy-scale.css). Anatomy titles use `ui-copy-title` (or equivalent shell rules) for **size and `--font-weight-heading` (600)** at every density — density does not switch titles to body-emphasis. Generic **`Card`** + `IdentityRowHeadingLine` inside `CardHeader` inherits title size from the card shell without `contentCardHeadingScaleClass`.
+Density for identity copy is published on ancestors (`.ui-card--*`, `ui-list--*`, `ui-identity-row--*`, `ui-content-card-heading--*`, `dash-entity-anatomy--*`) via [`copy-scale.css`](../src/components/copy-scale/copy-scale.css). Anatomy titles use `ui-copy-title` (or equivalent shell rules) for **size and `--font-weight-heading` (600)** at every density — density does not switch titles to body-emphasis. Generic **`Card`** + `IdentityRowHeadingLine` inside `CardHeader` inherits title size from the card shell without `contentCardHeadingScaleClass`.
 
 | Card / identity density | Title copy | Title weight | Badge or `StatusIcon` beside the title line (`headingEnd`) |
 | ----------------------- | ---------: | ------------ | ---------------------------------------------------------- |

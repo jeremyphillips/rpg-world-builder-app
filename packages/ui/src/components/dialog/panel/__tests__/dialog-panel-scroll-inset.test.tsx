@@ -8,7 +8,7 @@ import {
   dialogPanelSectionInsetXClasses,
   dialogPanelScrollRegionFocusClearanceClasses,
 } from '../dialog-panel.variants'
-import { boundedScrollRegionEndInsetClasses } from '../../../ui/bounded-scroll-region.variants'
+import { boundedScrollRegionEndInsetClasses } from '../../../scroll-region/bounded-scroll-region.variants'
 import { FormShellFieldStack } from '../../../../form/shells/form-shell-field-stack.client'
 
 function hasClass(node: Element | null, classToken: string): boolean {

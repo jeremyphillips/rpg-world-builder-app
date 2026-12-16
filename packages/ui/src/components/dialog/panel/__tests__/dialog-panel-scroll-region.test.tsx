@@ -9,7 +9,7 @@ import {
   dialogPanelScrollRegionTopInsetClasses,
   dialogPanelSectionInsetXClasses,
 } from '../dialog-panel.variants'
-import { boundedScrollRegionEndInsetClasses } from '../../../ui/bounded-scroll-region.variants'
+import { boundedScrollRegionEndInsetClasses } from '../../../scroll-region/bounded-scroll-region.variants'
 
 describe('DialogPanelScrollRegion', () => {
   it('renders a section scroll viewport with explicit overlay inset axes', () => {

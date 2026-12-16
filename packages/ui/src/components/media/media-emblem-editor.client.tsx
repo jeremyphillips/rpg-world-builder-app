@@ -12,7 +12,7 @@ import {
   type ContainPresentation,
   type SourceDimensions,
 } from '@rpg/contracts'
-import { Button } from '../ui/button.client'
+import { Button } from '../button/button.client'
 import { resolveOffsetFromDragDelta } from './media-emblem-editor.lib'
 
 export type MediaEmblemEditorProps = {

@@ -15,8 +15,8 @@ import {
   identityRowSupportingVariants,
   type IdentityRowDensity,
 } from './identity-row.variants'
-import { InlineMetadata } from '../ui/inline-metadata'
-import type { GenericCardDensity } from '../ui/card.variants'
+import { InlineMetadata } from '../typography/inline-metadata'
+import type { GenericCardDensity } from '../card/card.variants'
 
 export type { IdentityRowDensity } from './identity-row.variants'
 

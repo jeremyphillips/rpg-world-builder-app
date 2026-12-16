@@ -2,7 +2,7 @@ import { cn } from '../../lib/utils'
 import {
   interactiveFocusVariants,
   type InteractiveFocusVariantProps,
-} from '../ui/interactive-focus.variants'
+} from '../interactive-focus/interactive-focus.variants'
 import {
   CHOICE_CONTROL_INDICATOR_SIZE_SPECS,
   UI_CHOICE_CONTROL_BLOCK_CLASS,

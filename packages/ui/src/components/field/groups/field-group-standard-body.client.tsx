@@ -8,7 +8,7 @@ import {
   writeGroupCollapseOpen,
 } from '../../../form/config/group-collapse-storage.lib'
 import type { FieldSizeToken } from '../anatomy/field-sizing.variants'
-import { Collapsible, CollapsibleContent } from '../../ui/collapsible.client'
+import { Collapsible, CollapsibleContent } from '../../collapsible/collapsible.client'
 import type { FieldGroupChromeClassNames } from './field-group-chrome.variants'
 import type { FieldGroupDisclosure } from './field-group-disclosure.types'
 import { isLegendDisclosure, resolveDisclosureDefaultOpen } from './field-group-disclosure.types'

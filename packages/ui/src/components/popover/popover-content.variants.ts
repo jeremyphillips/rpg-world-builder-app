@@ -1,5 +1,5 @@
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../ui/border-strength'
+import { borderStrength } from '../border-strength/border-strength'
 
 /** Radix open/close motion. Stays utilities; not part of the content chrome. */
 export const popoverContentMotionClasses =

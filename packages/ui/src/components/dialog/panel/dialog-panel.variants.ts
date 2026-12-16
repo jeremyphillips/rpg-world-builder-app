@@ -1,4 +1,4 @@
-import { boundedScrollRegionEndInsetClasses } from '../../ui/bounded-scroll-region.variants'
+import { boundedScrollRegionEndInsetClasses } from '../../scroll-region/bounded-scroll-region.variants'
 import { cn } from '../../../lib/utils'
 
 export const DIALOG_PANEL_FILLS = ['background', 'card', 'surface-lift'] as const

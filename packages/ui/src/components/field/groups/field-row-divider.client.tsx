@@ -1,6 +1,6 @@
 'use client'
 
-import type { BorderStrength } from '../../ui/border-strength'
+import type { BorderStrength } from '../../border-strength/border-strength'
 import { fieldRowDividerVariants } from './field-row-divider.variants'
 import type { FieldRhythm } from '../anatomy/field.variants'
 

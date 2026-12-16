@@ -2,9 +2,9 @@ import type { StatBlockProseDocument } from '@rpg/contracts'
 
 import { RichTextContent } from '../rich-text/rich-text-content'
 import { Icon } from '../icon/icon'
-import { SemanticText } from '../ui/semantic-text/semantic-text'
+import { SemanticText } from '../typography/semantic-text/semantic-text'
 import { StatBlockProseView } from './stat-block-prose'
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 
 export type FeatureRulesContentProps = {
   introHtml?: string

@@ -8,9 +8,9 @@ import {
   readGroupCollapseOpen,
   writeGroupCollapseOpen,
 } from '../../../form/config/group-collapse-storage.lib'
-import { accordionContentVariants } from '../../ui/accordion.variants'
-import { Button } from '../../ui/button.client'
-import { Collapsible, CollapsibleContent } from '../../ui/collapsible.client'
+import { accordionContentVariants } from '../../accordion/accordion.variants'
+import { Button } from '../../button/button.client'
+import { Collapsible, CollapsibleContent } from '../../collapsible/collapsible.client'
 import { FieldChromeShell } from '../anatomy/field-chrome-shell'
 import type { FieldChrome } from '../anatomy/field-chrome.variants'
 import type { FieldSize } from '../anatomy/field.client'

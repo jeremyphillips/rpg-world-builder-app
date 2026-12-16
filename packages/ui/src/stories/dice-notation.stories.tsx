@@ -7,11 +7,11 @@ import { z } from 'zod'
 import { DiceFormulaField } from '../components/field/dice-formula-field/dice-formula-field.client'
 import type { FieldSize } from '../components/field/anatomy/field.client'
 import { FieldGroup } from '../components/field/groups/field-group'
-import { Text } from '../components/ui/text'
+import { Text } from '../components/typography/text'
 import { Form } from '../form/shells/form.client'
 import type { FormItem } from '../form/field-config'
-import { CardFooter } from '../components/ui/card'
-import { SubmitButton } from '../components/ui/submit-button'
+import { CardFooter } from '../components/card/card'
+import { SubmitButton } from '../components/button/submit-button'
 import {
   formatDiceFormula,
   type DiceFormulaValue,

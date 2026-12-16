@@ -5,7 +5,7 @@ import * as React from 'react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../../../lib/utils'
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { ConfirmDialog } from '../../dialog/modal/confirm-dialog.client'
 import {
   DropdownMenu,

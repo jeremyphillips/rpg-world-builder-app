@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import type { ButtonProps } from '../ui/button.client'
+import type { ButtonProps } from '../button/button.client'
 import { TOAST_DURATION, TOAST_MAX_VISIBLE, type ToastTone } from './toast.constants'
 
 export type { ToastTone } from './toast.constants'

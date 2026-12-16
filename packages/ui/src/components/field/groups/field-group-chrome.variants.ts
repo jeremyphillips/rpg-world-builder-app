@@ -1,7 +1,7 @@
 import { cn } from '../../../lib/utils'
-import type { BorderStrength } from '../../ui/border-strength'
-import { borderStrength } from '../../ui/border-strength'
-import { resolveChromeClasses } from '../../ui/chrome.variants'
+import type { BorderStrength } from '../../border-strength/border-strength'
+import { borderStrength } from '../../border-strength/border-strength'
+import { resolveChromeClasses } from '../../chrome/chrome.variants'
 import type { FieldRhythm } from '../anatomy/field.variants'
 import { resolveFieldRailClasses, type FieldRailTone } from './field-rail.variants'
 import type {
@@ -10,7 +10,7 @@ import type {
   SemanticTone,
   SurfaceElevation,
   VisualEmphasis,
-} from '../../ui/visual-vocabulary.types'
+} from '../../visual-vocabulary/visual-vocabulary.types'
 
 /** Neutral structural rail vs brand accent on the field stack. */
 export type FieldGroupRailTone = FieldRailTone

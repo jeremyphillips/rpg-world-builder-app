@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useMemo, useState } from 'react'
-import { Text } from '../../ui/text'
+import { Text } from '../../typography/text'
 
 import { countModifiedFilters } from '../../../filters/filter-engine'
 import {

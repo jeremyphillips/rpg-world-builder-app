@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import {
   fieldRecommendationActionVariants,
   fieldRecommendationCollectionGroupClasses,

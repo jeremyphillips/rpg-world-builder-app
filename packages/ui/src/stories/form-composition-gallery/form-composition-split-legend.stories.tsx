@@ -3,9 +3,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState, type ReactNode } from 'react'
 
-import { Button } from '../../components/ui/button.client'
+import { Button } from '../../components/button/button.client'
 import { Input } from '../../components/field/primitives/input/input.client'
-import { Text } from '../../components/ui/text'
+import { Text } from '../../components/typography/text'
 
 /**
  * D1 prototype (form anatomy recovery, Phase 0): native sr-only naming `<legend>` plus a sibling

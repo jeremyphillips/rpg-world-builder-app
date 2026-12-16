@@ -1,17 +1,17 @@
 import type { StatBlockProseDocument } from '@rpg/contracts'
 
-import { EmphasisDetailLine } from '../ui/emphasis-detail-line'
+import { EmphasisDetailLine } from '../typography/emphasis-detail-line'
 import { FeatureRulesContent } from './feature-rules-content'
-import { Eyebrow } from '../ui/eyebrow'
+import { Eyebrow } from '../typography/eyebrow'
 import { RichTextContent } from '../rich-text/rich-text-content'
 import { Icon } from '../icon/icon'
-import { MetadataList } from '../ui/metadata-list'
-import { Panel } from '../ui/panel'
-import { SemanticText } from '../ui/semantic-text/semantic-text'
+import { MetadataList } from '../metadata-list/metadata-list'
+import { Panel } from '../panel/panel'
+import { SemanticText } from '../typography/semantic-text/semantic-text'
 import { RulesPreviewShellContext } from './rules-preview-shell-context'
 import { RulesPreviewShellTitle } from './rules-preview-shell-title'
 import { StatBlockProseView } from './stat-block-prose'
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 
 export type RulesPreviewMetadataRow = {
   id: string

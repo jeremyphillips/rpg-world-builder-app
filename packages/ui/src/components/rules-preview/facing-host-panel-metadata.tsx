@@ -1,4 +1,4 @@
-import { MetadataList } from '../ui/metadata-list'
+import { MetadataList } from '../metadata-list/metadata-list'
 import type { FacingHostPanelModel } from './facing-host-panel-model'
 
 export function FacingHostPanelMetadata({

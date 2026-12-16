@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../lib/utils'
-import { borderStrength } from '../../ui/border-strength'
+import { borderStrength } from '../../border-strength/border-strength'
 import {
   UI_FIELD_GROUP_BLOCK_CLASS,
   UI_FIELD_GROUP_DIVIDER_PRIMARY_CLASS,

@@ -3,8 +3,8 @@
 import * as React from 'react'
 
 import { cn } from '../../../lib/utils'
-import { useScrollBoundaryRegion } from '../../ui/scroll-boundary-region.client'
-import { scrollBoundaryBottomShadowClasses } from '../../ui/scroll-boundary-region.variants'
+import { useScrollBoundaryRegion } from '../../scroll-region/scroll-boundary-region.client'
+import { scrollBoundaryBottomShadowClasses } from '../../scroll-region/scroll-boundary-region.variants'
 import { computeSheetStickyHeaderStuck } from './sheet-sticky-header-boundary.lib'
 import {
   sheetMediaScrollBodyVariants,

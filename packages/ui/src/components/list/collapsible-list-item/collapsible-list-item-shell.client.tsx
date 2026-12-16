@@ -8,7 +8,7 @@ import {
   resolveFieldContainerChromeClasses,
   type SemanticSurfaceTone,
 } from '../../field/anatomy/field-surface.variants'
-import type { SurfaceConfig } from '../../ui/visual-vocabulary.types'
+import type { SurfaceConfig } from '../../visual-vocabulary/visual-vocabulary.types'
 import {
   COLLAPSIBLE_LIST_ITEM_BLOCK_CLASS,
   resolveCollapsibleListItemLeadingChrome,

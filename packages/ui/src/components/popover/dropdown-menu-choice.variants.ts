@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { resolveCompactControlMenuItemClasses } from '../ui/compact-control.styles'
+import { resolveCompactControlMenuItemClasses } from '../compact-control/compact-control.styles'
 
 /** Viewport-safe choice menu width — target ~300px, shrink on narrow viewports. */
 export const dropdownMenuChoiceContentClasses =

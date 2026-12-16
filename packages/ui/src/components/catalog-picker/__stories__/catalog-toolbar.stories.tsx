@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { ClassReferenceTable } from '../../../stories/semantic-classes/class-reference-table'
 import { CatalogToolbar } from '../catalog-toolbar.client'
 import { CATALOG_TOOLBAR_CLASS_SPECS } from '../catalog-toolbar.styles'

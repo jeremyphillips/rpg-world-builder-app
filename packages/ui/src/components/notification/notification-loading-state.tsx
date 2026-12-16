@@ -1,4 +1,4 @@
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 
 export type NotificationLoadingStateProps = {
   label?: string

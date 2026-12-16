@@ -1,4 +1,4 @@
-import type { ButtonProps } from '../components/ui/button.client'
+import type { ButtonProps } from '../components/button/button.client'
 
 /**
  * Shared props for always-xs inline control-band actions in schema-driven forms.

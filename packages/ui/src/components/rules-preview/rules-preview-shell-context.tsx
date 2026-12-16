@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 
 /** 12px mode caption (Melee / Ranged) — shared by RulesPreview and FacingHostPanel. */
 export function RulesPreviewShellContext({ children }: { children: ReactNode }) {

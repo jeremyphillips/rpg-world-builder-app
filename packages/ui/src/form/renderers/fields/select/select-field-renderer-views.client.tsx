@@ -3,7 +3,7 @@
 import type { RefObject } from 'react'
 import type { ControllerRenderProps } from 'react-hook-form'
 
-import { Button } from '../../../../components/ui/button.client'
+import { Button } from '../../../../components/button/button.client'
 import { FieldReadOnlyValueField } from '../../../../components/field/anatomy/field-read-only-value.client'
 import { SelectField } from '../../../../components/field/select-field/select-field'
 import type { FieldCopyContext } from '../../../config/field-copy-context.lib'

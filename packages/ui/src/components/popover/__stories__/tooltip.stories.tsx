@@ -7,7 +7,7 @@ import {
   TooltipTrigger,
   InfoTooltip,
 } from '../tooltip.client'
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { Field } from '../../field/anatomy/field.client'
 import { Input } from '../../field/primitives/input/input.client'
 

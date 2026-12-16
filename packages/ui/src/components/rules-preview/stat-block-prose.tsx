@@ -5,7 +5,7 @@ import {
 } from '@rpg/contracts'
 import type { ReactNode } from 'react'
 
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 import { StatBlockLead } from './stat-block-lead'
 
 function renderSegment(segment: StatBlockProseSegment, key: number): ReactNode {

@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../ui/border-strength'
+import { borderStrength } from '../border-strength/border-strength'
 
 /** Section band above grouped list rows — hosts own listbox group / nav section semantics. */
 export const listGroupHeadingVariants = cva(cn('ui-list-group-heading', borderStrength('subtle')), {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { ClassReferenceTable } from '../../../../../stories/semantic-classes/class-reference-table'
-import { Button } from '../../../../ui/button.client'
+import { Button } from '../../../../button/button.client'
 import { Input } from '../input.client'
 import { InputActionGroup } from '../input-action-group.client'
 import type { FieldSize } from '../../../anatomy/field.client'

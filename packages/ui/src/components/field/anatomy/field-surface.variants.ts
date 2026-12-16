@@ -1,11 +1,15 @@
 import { cn } from '../../../lib/utils'
-import { borderStrength, type BorderStrength } from '../../ui/border-strength'
+import { borderStrength, type BorderStrength } from '../../border-strength/border-strength'
 import {
   DEFAULT_DEPENDENT_SURFACE,
   resolveSurfaceClasses,
   type SemanticSurfaceTone,
-} from '../../ui/surface.variants'
-import type { SemanticTone, SurfaceConfig, VisualEmphasis } from '../../ui/visual-vocabulary.types'
+} from '../../surface/surface.variants'
+import type {
+  SemanticTone,
+  SurfaceConfig,
+  VisualEmphasis,
+} from '../../visual-vocabulary/visual-vocabulary.types'
 
 export { fieldSurfaceRaisedShadowClasses, insetPanelSunkenShadowClasses } from './field-surface.lib'
 export {
@@ -19,7 +23,7 @@ export {
   SEMANTIC_SURFACE_TONES,
   type SemanticSurfaceTone,
   type SurfaceChromeConfig,
-} from '../../ui/surface.variants'
+} from '../../surface/surface.variants'
 
 /** Shared rounded border shell — padding is applied separately per surface kind. */
 export const fieldShellLayoutClasses = 'min-w-0 rounded-md border'

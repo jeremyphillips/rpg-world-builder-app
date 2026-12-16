@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { Sheet } from '../sheet.client'
-import { Button } from '../../../ui/button.client'
+import { Button } from '../../../button/button.client'
 import { ComboboxField } from '../../../field/combobox-field/combobox-field.client'
 import { dialogPanelActionRowClasses } from '../../panel/dialog-panel.variants'
 

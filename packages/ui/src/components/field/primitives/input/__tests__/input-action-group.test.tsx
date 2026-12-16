@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import * as React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { Button } from '../../../../ui/button.client'
+import { Button } from '../../../../button/button.client'
 import { Input } from '../input.client'
 import { InputActionGroup } from '../input-action-group.client'
 import { resolveFieldGroupActionSegmentClasses } from '../../../groups/field-group.styles'

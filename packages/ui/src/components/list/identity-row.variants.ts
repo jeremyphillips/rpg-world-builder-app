@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority'
 
-import type { ContentCardDensity } from '../ui/content-card.variants'
+import type { ContentCardDensity } from '../card/content-card.variants'
 
 export type IdentityRowDensity = ContentCardDensity
 

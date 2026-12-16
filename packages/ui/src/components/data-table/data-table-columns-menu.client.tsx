@@ -3,7 +3,7 @@ import { Icon } from '../icon/icon'
 
 import * as React from 'react'
 
-import { Text } from '../ui/text'
+import { Text } from '../typography/text'
 import {
   DndContext,
   KeyboardSensor,
@@ -24,7 +24,7 @@ import { CSS } from '@dnd-kit/utilities'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { cn } from '../../lib/utils'
 import { matchesPrimaryTextQuery } from '../../lib/search-document.lib'
-import { Button } from '../ui/button.client'
+import { Button } from '../button/button.client'
 import { SearchBar } from '../field/search-bar/search-bar.client'
 import { Checkbox } from '../choice/checkbox.client'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../popover/tooltip.client'

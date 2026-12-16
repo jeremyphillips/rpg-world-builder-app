@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { ModalSize } from '../../dialog/modal/modal.variants'
-import type { ChromeConfig } from '../../ui/visual-vocabulary.types'
+import type { ChromeConfig } from '../../visual-vocabulary/visual-vocabulary.types'
 
 export type {
   ChromeBorderAccent,
@@ -13,7 +13,7 @@ export type {
   SurfaceElevation,
   SupportedSemanticChrome,
   VisualEmphasis,
-} from '../../ui/visual-vocabulary.types'
+} from '../../visual-vocabulary/visual-vocabulary.types'
 
 export type FieldGroupSummaryStatusTone = 'neutral' | 'success' | 'warning'
 

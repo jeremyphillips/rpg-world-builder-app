@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { Button } from '../../ui/button.client'
+import { Button } from '../../button/button.client'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover.client'
 import {
   overlayArrowHeight,

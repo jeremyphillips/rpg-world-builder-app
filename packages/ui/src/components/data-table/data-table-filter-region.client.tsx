@@ -4,9 +4,9 @@ import { Icon } from '../icon/icon'
 import { useId, type ReactNode } from 'react'
 
 import { Badge } from '../status/badge'
-import { interactiveFocusVariants } from '../ui/interactive-focus.variants'
+import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../ui/border-strength'
+import { borderStrength } from '../border-strength/border-strength'
 import { filterBarVariants } from '../../filters/filter-bar.variants'
 
 export type DataTableFilterRegionLabels = {

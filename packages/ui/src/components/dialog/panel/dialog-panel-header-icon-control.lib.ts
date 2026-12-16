@@ -1,9 +1,9 @@
 import { cn } from '../../../lib/utils'
-import { resolveCompactControlRecipeClasses } from '../../ui/compact-control.styles'
+import { resolveCompactControlRecipeClasses } from '../../compact-control/compact-control.styles'
 import {
   interactiveFocusVariants,
   interactivePointerClasses,
-} from '../../ui/interactive-focus.variants'
+} from '../../interactive-focus/interactive-focus.variants'
 
 /** Responsive glyph sizing for dialog panel header icon controls (18px → 20px from md). */
 export const dialogPanelHeaderGlyphSizeClasses = 'size-dialog-panel-header-glyph' as const
