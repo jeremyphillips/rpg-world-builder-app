@@ -111,7 +111,7 @@ describe('buildEmbeddedMasterDetailListItem', () => {
 describe('buildEmbeddedMasterDetailRows', () => {
   const params: Omit<BuildEmbeddedMasterDetailRowsParams, 'access'> = {
     fields: [{ id: 'saved-field' }, { id: 'new-field' }],
-    rowsSnapshot: [{ id: 'saved' }, {}],
+    rows: [{ id: 'saved' }, {}],
     formCtx: { entityCatalogLayer: 'system' },
     itemNoun: defineMasterDetailItemNoun({ label: 'Action', singular: 'action' }),
     showDelete: true,
@@ -152,7 +152,7 @@ describe('buildEmbeddedMasterDetailRows', () => {
   it('only marks row availability when configured for that field', () => {
     const rows = buildEmbeddedMasterDetailRows({
       ...params,
-      rowsSnapshot: [{ id: 'saved', available: false }, {}],
+      rows: [{ id: 'saved', available: false }, {}],
       access: { kind: 'availability', fieldName: 'available' },
     })
     expect(rows[0]).toMatchObject({

@@ -26,7 +26,7 @@ export type EmbeddedMasterDetailRow = {
 
 export type BuildEmbeddedMasterDetailRowsParams = {
   fields: ReadonlyArray<{ id: string }>
-  rowsSnapshot: readonly unknown[]
+  rows: readonly unknown[]
   formCtx: ContentFormCtx
   itemNoun: MasterDetailItemNounTerm
   showDelete: boolean
@@ -73,7 +73,7 @@ function resolveRowLocalAvailability(
 /** Single source of truth for form-embedded master-detail row projection. */
 export function buildEmbeddedMasterDetailRows({
   fields,
-  rowsSnapshot,
+  rows,
   formCtx,
   itemNoun,
   showDelete,
@@ -86,7 +86,7 @@ export function buildEmbeddedMasterDetailRows({
 }: BuildEmbeddedMasterDetailRowsParams): EmbeddedMasterDetailRow[] {
   void itemNoun
   return fields.map((field, formIndex) => {
-    const row = rowsSnapshot[formIndex]
+    const row = rows[formIndex]
     const listDisplay = resolveListDisplay({
       field,
       index: formIndex,

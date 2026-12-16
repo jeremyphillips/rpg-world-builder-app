@@ -18,20 +18,21 @@ export function ClassSpellcastingFeatureAvailabilityField({
 }: ClassSpellcastingFeatureAvailabilityFieldProps) {
   const id = useId()
   const controlSize = useFieldControlSize()
-  const { control, setValue } = useFormContext()
+  const { control, setValue, getValues } = useFormContext()
   const fieldName = `${namePrefix}.available`
   const available = useWatch({ control, name: fieldName }) !== false
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   const handleCheckedChange = useCallback(
     (checked: boolean) => {
-      if (available && !checked) {
+      const currentlyAvailable = getValues(fieldName) !== false
+      if (currentlyAvailable && !checked) {
         setConfirmOpen(true)
         return
       }
       setValue(fieldName, checked, { shouldDirty: true })
     },
-    [available, fieldName, setValue],
+    [fieldName, getValues, setValue],
   )
 
   return (

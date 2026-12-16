@@ -34,9 +34,10 @@ export function buildSpellcastingFeatureAvailabilityFormFields(
           kind: 'slot',
           composition: 'content',
           name: 'spellcastingFeatureAvailability',
-          render: () =>
+          boundNames: ['available'],
+          render: (ctx) =>
             createElement(ClassSpellcastingFeatureAvailabilityField, {
-              namePrefix,
+              namePrefix: ctx.namePrefix ?? namePrefix,
             }),
         },
       ],

@@ -20,6 +20,25 @@ export function readEmbeddedFieldArrayRow(
   return undefined
 }
 
+/**
+ * Availability fields for the selected row.
+ *
+ * A missing specializer means the editor is generic on purpose. A specializer
+ * that returns no items for a ready row is also generic on purpose. An unready
+ * row is not that choice — callers must not mount the generic switch until the
+ * live row exists.
+ */
+export function resolveEmbeddedAvailabilityFormItems<TItem>(input: {
+  hasSpecializer: boolean
+  row: unknown
+  specialize: () => TItem[] | undefined
+  generic: () => TItem[]
+}): TItem[] | undefined {
+  if (!input.hasSpecializer) return input.generic()
+  if (!isEmbeddedFieldArrayRowReady(input.row)) return undefined
+  return input.specialize() ?? input.generic()
+}
+
 /** Snapshot aligned to `useFieldArray().fields` indices. */
 export function buildEmbeddedFieldArrayRowSnapshot<TRow>(
   fieldName: string,
