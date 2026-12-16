@@ -21173,7 +21173,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/ui/inline-choose-count-field.stories.tsx",
+      "path": "packages/ui/src/components/field/choose-from-chips-field/__stories__/inline-choose-count-field.stories.tsx",
       "line": 57,
       "column": 35,
       "context": "story_fixture",
@@ -21182,7 +21182,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/inline-sentence-field.stories.tsx",
+      "path": "packages/ui/src/components/field/inline-sentence-field/__stories__/inline-sentence-field.stories.tsx",
       "line": 51,
       "column": 9,
       "context": "story_fixture",
@@ -21191,7 +21191,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/inline-sentence-field.stories.tsx",
+      "path": "packages/ui/src/components/field/inline-sentence-field/__stories__/inline-sentence-field.stories.tsx",
       "line": 52,
       "column": 12,
       "context": "story_fixture",
@@ -21200,7 +21200,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/ui/inline-sentence-field.stories.tsx",
+      "path": "packages/ui/src/components/field/inline-sentence-field/__stories__/inline-sentence-field.stories.tsx",
       "line": 76,
       "column": 39,
       "context": "story_fixture",

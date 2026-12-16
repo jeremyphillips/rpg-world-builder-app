@@ -1,17 +1,17 @@
-import type { FieldSize } from '../../components/ui/field.client'
-import type { FieldDigits } from '../../components/ui/field-digit-metrics'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
+import type { FieldDigits } from '../../components/field/anatomy/field-digit-metrics'
 import type {
   EditableGridTemplates,
   EditableGridValue,
-} from '../../components/ui/editable-grid.client'
+} from '../../components/field/editable-grid-field/editable-grid.client'
 import type {
   InlineSentenceBelowChips,
   InlineSentenceSegment,
-} from '../../components/ui/inline-sentence-field.types'
+} from '../../components/field/inline-sentence-field/inline-sentence-field.types'
 import type {
   JoinedPairEndOccupantConfig,
   JoinedPairStartOccupantConfig,
-} from '../../components/ui/joined-pair-field.types'
+} from '../../components/field/joined-pair-field/joined-pair-field.types'
 
 import type { BaseFieldConfig, OptionalDisclosureConfig } from './field-base.types'
 import type { FieldDynamicSelectOptions } from './field-dynamic.types'
@@ -25,7 +25,7 @@ export type {
   InlineSentenceSegment,
   InlineSentenceSelectSegment,
   InlineSentenceTextSegment,
-} from '../../components/ui/inline-sentence-field.types'
+} from '../../components/field/inline-sentence-field/inline-sentence-field.types'
 
 export interface InlineSentenceFieldConfig extends BaseFieldConfig {
   type: 'inlineSentence'

@@ -6,7 +6,7 @@ import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.clie
 import {
   hasActiveFieldChrome,
   resolveEffectiveFieldChrome,
-} from '../../../components/ui/field-chrome.variants'
+} from '../../../components/field/anatomy/field-chrome.variants'
 import {
   FormSectionContext,
   type FormSectionContextValue,

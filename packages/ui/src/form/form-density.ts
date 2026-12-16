@@ -1,5 +1,8 @@
-import { DEFAULT_FIELD_SIZE, type FieldSizeToken } from '../components/ui/field-sizing.variants'
-import type { FieldRhythm } from '../components/ui/field.variants'
+import {
+  DEFAULT_FIELD_SIZE,
+  type FieldSizeToken,
+} from '../components/field/anatomy/field-sizing.variants'
+import type { FieldRhythm } from '../components/field/anatomy/field.variants'
 
 /** Canonical form section density — maps to rhythm + control scale together. */
 export type FormDensity = 'comfortable' | 'compact'

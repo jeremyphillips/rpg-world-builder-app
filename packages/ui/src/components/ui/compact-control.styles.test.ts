@@ -5,7 +5,7 @@ import {
   resolveCompactControlRecipeClasses,
   resolveControlActionGapClass,
 } from './compact-control.styles'
-import { segmentedControlSegmentVariants } from './segmented-control.variants'
+import { segmentedControlSegmentVariants } from '../choice/segmented-control.variants'
 
 describe('compact-control.styles', () => {
   it('maps recipes to semantic modifier classes', () => {

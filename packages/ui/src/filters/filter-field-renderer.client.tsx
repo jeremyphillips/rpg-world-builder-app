@@ -3,14 +3,14 @@
 import { CatalogFilterChips } from '../components/ui/catalog-filter-chips.client'
 import { Button } from '../components/ui/button.client'
 import { FilterPopover } from '../components/ui/filter-popover.client'
-import { Input } from '../components/ui/input.client'
-import { SearchBar } from '../components/ui/search-bar.client'
+import { Input } from '../components/field/primitives/input/input.client'
+import { SearchBar } from '../components/field/search-bar/search-bar.client'
 import { FilterFloatingField } from './filter-floating-field.client'
 import { cn } from '../lib/utils'
 import { useFilterChrome } from './filter-chrome.context'
 import { isFilterFieldDisabled, resolveFilterPopoverSizerLabels } from './filter-bar.lib'
 import { resolveChipsFieldOptions, resolvePopoverFieldGroups } from './filter-field-options.lib'
-import { CheckboxOption } from '../components/ui/checkbox-option.client'
+import { CheckboxOption } from '../components/choice/checkbox-option.client'
 import {
   resolveFilterFieldPresentation,
   resolveFilterFieldWidthClasses,

@@ -6,8 +6,8 @@ import {
   EditableGrid,
   type EditableGridColumn,
   type EditableGridValue,
-} from '../../../components/ui/editable-grid.client'
-import { pickFieldChromeProps } from '../../../components/ui/field-chrome.variants'
+} from '../../../components/field/editable-grid-field/editable-grid.client'
+import { pickFieldChromeProps } from '../../../components/field/anatomy/field-chrome.variants'
 import {
   editableGridDependsOn,
   type EditableGridColumnConfig,

@@ -9,7 +9,7 @@ import {
   clampHighlightedIndex,
   nextHighlightedIndex,
   resolveSearchKeyAction,
-} from './combobox-field.lib'
+} from '../field/combobox-field/combobox-field.lib'
 import type {
   ButtonDropdownGroup,
   ButtonDropdownItem,

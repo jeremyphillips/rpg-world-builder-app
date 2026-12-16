@@ -2,10 +2,13 @@ import * as React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Button } from './button.client'
-import { RadioGroup } from './radio-group.client'
-import { RadioOptionCard, RadioOptionCardTitleAdornment } from './radio-option-card.client'
+import { RadioGroup } from '../choice/radio-group.client'
+import {
+  RadioOptionCard,
+  RadioOptionCardTitleAdornment,
+} from '../field/radio-group-field/radio-option-card.client'
 import { SelectionOptionCardTitleMeta } from './selection-option-card-anatomy.client'
-import { NumberStepper } from './number-stepper.client'
+import { NumberStepper } from '../field/primitives/number-stepper/number-stepper.client'
 import {
   SelectionOptionCardEmbeddedPanel,
   SelectionOptionCardEmbeddedPanelHeader,

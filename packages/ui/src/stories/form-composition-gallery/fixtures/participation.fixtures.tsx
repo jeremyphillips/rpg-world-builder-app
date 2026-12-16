@@ -8,8 +8,8 @@ import {
 import type { ReactNode } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
-import { Checkbox } from '../../../components/ui/checkbox.client'
-import { Textarea } from '../../../components/ui/textarea.client'
+import { Checkbox } from '../../../components/choice/checkbox.client'
+import { Textarea } from '../../../components/field/primitives/textarea/textarea.client'
 import { useFieldControlProps } from '../../../form/hooks/use-field-control-props.client'
 
 import { control, labelRegion, noOverflow, text, type GalleryFixtureSpec } from './shared'

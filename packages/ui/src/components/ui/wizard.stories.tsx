@@ -6,8 +6,8 @@ import { Wizard, WizardFooter, useWizard, type WizardStepDef } from './wizard.cl
 import { WIZARD_CLASS_SPECS } from './wizard.styles'
 import { cn } from '../../lib/utils'
 import { Text } from './text'
-import { fieldPresentationSizeProps } from './field-presentation.lib'
-import { fieldLabelVariants } from './field.variants'
+import { fieldPresentationSizeProps } from '../field/anatomy/field-presentation.lib'
+import { fieldLabelVariants } from '../field/anatomy/field.variants'
 
 const meta = {
   title: 'Primitives/Wizard',

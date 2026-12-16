@@ -2,8 +2,8 @@
 
 import type { ReactElement } from 'react'
 
-import { FormField } from '../../../components/ui/form-field'
-import { useFieldRootContext, type FieldSize } from '../../../components/ui/field.client'
+import { FormField } from '../../../components/field/anatomy/form-field'
+import { useFieldRootContext, type FieldSize } from '../../../components/field/anatomy/field.client'
 import { LazyRichTextControlAdapter } from '../control-adapters/lazy-richtext-control-adapter.client'
 import { LazyFieldSuspense } from '../lazy-field.client'
 import type { RichTextControlProjection } from '../presence/standard-control-projections'

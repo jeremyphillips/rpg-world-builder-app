@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils'
 import {
   fieldGroupSummaryStatusIndicatorVariants,
   fieldGroupSummaryStatusLabelVariants,
-} from './field-group-summary-disclosure-collapsed.variants'
+} from '../field/groups/field-group-summary-disclosure-collapsed.variants'
 
 export type InlineInactiveStatusProps = {
   label: string

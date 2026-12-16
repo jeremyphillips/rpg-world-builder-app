@@ -4,7 +4,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
 import { FormItems } from '../../containers/form-items.client'
-import type { FormItem } from '../../../field-config'
+import type { FormItem } from '../../field-config'
 
 function Harness({
   items,

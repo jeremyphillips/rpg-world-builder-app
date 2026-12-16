@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { optionMatchesQuery } from '../components/ui/option-query.lib'
+import { optionMatchesQuery } from '../components/field/shared/option-query.lib'
 import { filterInternalLinkOptions } from '../components/ui/rich-text-link-picker.lib'
 import { RICH_TEXT_LINK_CONTENT_TYPE_FILTER_ALL } from '../components/ui/rich-text-link-picker.lib'
 import type { RichTextLinkPickerInternalOption } from '../components/ui/rich-text-link-picker.types'

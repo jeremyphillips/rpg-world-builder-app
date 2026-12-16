@@ -8,7 +8,7 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 import { CatalogPickerSheet } from './catalog-picker-sheet.client'
-import { RadioGroupItem } from './radio-group.client'
+import { RadioGroupItem } from '../choice/radio-group.client'
 
 type DemoItem = {
   id: string

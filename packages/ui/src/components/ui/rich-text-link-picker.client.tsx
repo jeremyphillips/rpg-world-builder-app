@@ -6,9 +6,9 @@ import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { Button } from './button.client'
 import { cn } from '../../lib/utils'
 import { portalPopoverSurfaceClasses } from './surface-current.lib'
-import { Checkbox } from './checkbox.client'
-import { Input } from './input.client'
-import { ComboboxSearchField } from './combobox-field-parts.client'
+import { Checkbox } from '../choice/checkbox.client'
+import { Input } from '../field/primitives/input/input.client'
+import { ComboboxSearchField } from '../field/combobox-field/combobox-field-parts.client'
 import { InteractiveListEmpty, InteractiveList } from './interactive-list.client'
 import { POPOVER_INTERACTIVE_LIST_DENSITY } from './list-density.lib'
 import { InteractiveListRow } from './interactive-list-row.client'
@@ -28,7 +28,13 @@ import type {
   RichTextLinkPickerValue,
   RichTextLinkTab,
 } from './rich-text-link-picker.types'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select.client'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../field/primitives/select/select.client'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs.client'
 
 export type {

@@ -5,7 +5,7 @@ import { useFormContext } from 'react-hook-form'
 import { useEffect } from 'react'
 import { z } from 'zod'
 
-import { Input } from '../../../components/ui/input.client'
+import { Input } from '../../../components/field/primitives/input/input.client'
 import { Form, useFieldControlProps, type FormItem } from '../../index'
 
 function labelToControlDistance(label: string): number {

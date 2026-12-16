@@ -19,7 +19,7 @@ describe('FieldGroupLegend composition boundary', () => {
     const legendSource = readFileSync(
       join(
         dirname(fileURLToPath(import.meta.url)),
-        '../../components/ui/field-group-legend.client.tsx',
+        '../../components/field/groups/field-group-legend.client.tsx',
       ),
       'utf8',
     )

@@ -6,7 +6,6 @@ export {
   THEME_STORAGE_KEY,
 } from './providers/theme-provider.client'
 export { ThemeSwitch } from './components/ui/theme-switch.client'
-
 export { cn } from './lib/utils'
 export type { FieldNoun } from '@rpg/contracts'
 export { sanitizeHtml } from './lib/sanitize-html'
@@ -22,13 +21,7 @@ export {
   type SearchFieldRole,
   type WeightedSearchField,
 } from './lib/search'
-export {
-  assembleComboboxOptionSearchDocument,
-  optionMatchesQuery,
-  rankOptionsByQuery,
-  scoreOptionQuery,
-  type LabelValueMetadataOption,
-} from './components/ui/option-query.lib'
+export * from './components/field'
 export { Heading, type HeadingProps } from './components/ui/heading'
 export { headingVariants, type HeadingVariantProps } from './components/ui/heading.variants'
 export { Text, type TextProps } from './components/ui/text'
@@ -256,10 +249,7 @@ export {
   INLINE_TITLE_EDIT_ACTION_BUTTON_SIZE,
   type InlineTitleEditActionButtonProps,
 } from './components/ui/inline-title-edit-action-button.client'
-export {
-  ChoiceSelectionCounter,
-  type ChoiceSelectionCounterProps,
-} from './components/ui/choice-selection-counter.client'
+export * from './components/choice'
 export {
   MetadataList,
   type MetadataListItem,
@@ -317,26 +307,6 @@ export {
   dragSurfaceDraggingOpacityClasses,
   type DragSurfaceVariantProps,
 } from './components/ui/drag-surface.variants'
-export { Input, type InputProps } from './components/ui/input.client'
-export {
-  InputActionGroup,
-  type InputActionGroupActionProps,
-  type InputActionGroupProps,
-} from './components/ui/input-action-group.client'
-export {
-  NumberInput,
-  type NumberInputDigits,
-  type NumberInputProps,
-} from './components/ui/number-input.client'
-export {
-  NumberStepper,
-  NumberStepperStepButton,
-  type NumberStepperDigits,
-  type NumberStepperMinAction,
-  type NumberStepperProps,
-  type NumberStepperSignDisplay,
-} from './components/ui/number-stepper.client'
-export { Textarea, type TextareaProps } from './components/ui/textarea.client'
 export {
   Card,
   CardHeader,
@@ -399,156 +369,8 @@ export {
   EntityRowInlineDensityProvider,
   type EntityRowInlineBadgeProps,
 } from './components/ui/entity-row-inline-badge.client'
-export {
-  SelectionTarget,
-  SelectionTargetRadio,
-  SelectionTargetRaised,
-  type SelectionTargetRadioProps,
-} from './components/ui/selection-target.client'
 export { DisclosureChevronTrigger } from './components/ui/disclosure-chevron-trigger.client'
-export { useRadioGroupItemSelected } from './components/ui/radio-group.client'
-
-export {
-  fieldControlTriggerCursorClasses,
-  fieldControlVariants,
-  textareaVariants,
-  fieldWidthVariants,
-  resolveFieldWidthClassName,
-  type FieldControlVariantProps,
-  type TextareaVariantProps,
-  type FieldWidthVariantProps,
-  type FieldWidth,
-} from './components/ui/field-control.variants'
-export { DEFAULT_FIELD_SIZE } from './components/ui/field-sizing.variants'
-export {
-  usePrimitiveControlSize,
-  resolvePrimitiveControlSize,
-} from './components/ui/field-primitive-control-size.client'
-export {
-  fieldControlSizeClasses,
-  fieldDigitSizeClasses,
-  fieldDigitTrailingColumnClasses,
-  fieldDigitTrailingPaddingClasses,
-  buttonTextSizeToComboboxFieldSize,
-  COMBOBOX_SEARCH_FIELD_SIZE_FOR_ICON_BUTTON,
-  resolveComboboxSearchFieldSizeForButtonSize,
-  fieldSizeToArrayAddButtonSize,
-  fieldSizeToAttachedButtonSize,
-  INLINE_HEADER_ACTION_BUTTON_SIZE,
-  resolveArrayAddButtonSize,
-  resolveAttachedButtonSize,
-  fieldSizeTypographyClasses,
-  fieldTextareaSizeClasses,
-  type FieldSizeToken,
-} from './components/ui/field-sizing.variants'
-export {
-  Field,
-  FieldHintText,
-  FieldLabelAssociation,
-  useFieldRootContext,
-  type FieldSize,
-  type FieldRootProps,
-  type FieldLabelProps,
-  type FieldLabelAssociationProps,
-  type FieldControlProps,
-  type FieldHintProps,
-  type FieldErrorProps,
-  fieldRowParticipationClasses,
-} from './components/ui/field.client'
-export {
-  FloatingLabelField,
-  type FloatingLabelFieldProps,
-} from './components/ui/floating-label-field.client'
-export { withFloatingLabelSizingLabel } from './components/ui/floating-label-field.lib'
-export {
-  fieldCaptionTypographyVariants,
-  type FieldCaptionSize,
-} from './components/ui/field-caption.variants'
-
-export {
-  FieldLabelContent,
-  FieldRadiogroupLabel,
-  type FieldLabelContentProps,
-  type FieldRadiogroupLabelProps,
-} from './components/ui/field-label-content'
-export { FormField } from './components/ui/form-field'
-export { FieldLayout, type FieldLayoutProps } from './components/ui/field-layout'
-export type {
-  FieldRecommendation,
-  FieldRecommendationAction,
-  FieldRecommendationGroup,
-  FieldRecommendationItem,
-  FieldLayoutRecommendation,
-} from './components/ui/field-recommendation.types'
-export { isFieldRecommendationGroup } from './components/ui/field-recommendation.types'
-export {
-  FieldRecommendationInline,
-  FieldRecommendationGroupView,
-  type FieldRecommendationInlineProps,
-  type FieldRecommendationGroupProps,
-} from './components/ui/field-recommendation.client'
-export { resolveFieldLayoutRecommendation } from './components/ui/field-recommendation.lib'
-export {
-  FieldControlRegion,
-  FieldLabelRegion,
-  FieldMessageRegion,
-  type FieldAnatomyRegionProps,
-} from './components/ui/field-anatomy-regions'
-export { TextField, type TextFieldProps } from './components/ui/text-field'
-export { TextFieldTrailingActionControl } from './components/ui/text-field-trailing-action.client'
-export {
-  SearchBar,
-  type SearchBarAppearance,
-  type SearchBarProps,
-} from './components/ui/search-bar.client'
-export {
-  resolveSearchBarControlSize,
-  searchBarControlHeightClass,
-  type ResolveSearchBarControlSizeOptions,
-} from './components/ui/search-bar-control-size.lib'
-export {
-  TextSuggestionsField,
-  type TextSuggestionsFieldProps,
-} from './components/ui/text-suggestions-field.client'
-export { TextareaField, type TextareaFieldProps } from './components/ui/textarea-field'
-export { OptionalDisclosureAction } from './components/ui/optional-disclosure-action.client'
-export { NumberField, type NumberFieldProps } from './components/ui/number-field'
-export {
-  DiceFormulaField,
-  type DiceFormulaFieldProps,
-} from './components/ui/dice-formula-field.client'
-export {
-  DEFAULT_DICE_FORMULA_VALUE,
-  DEFAULT_DICE_FORMULA_WITH_MODIFIER,
-  DICE_FORMULA_OPERATORS,
-  defaultDiceFormulaForMode,
-  formatDiceFormula,
-  resolveDiceFormulaValue,
-  type DiceFormulaLabelPosition,
-  type DiceFormulaModifier,
-  type DiceFormulaModifierMode,
-  type DiceFormulaValue,
-} from './components/ui/dice-formula-field.lib'
 export { joinArrayItemSummaryParts } from './form/config/array/array-item-config.lib'
-export {
-  SelectField,
-  type SelectFieldProps,
-  type SelectFieldOption,
-  type SelectLabelPosition,
-} from './components/ui/select-field'
-export {
-  FieldReadOnlyValue,
-  FieldReadOnlyValueField,
-  type FieldReadOnlyValueProps,
-  type FieldReadOnlyValueFieldProps,
-} from './components/ui/field-read-only-value.client'
-export { CheckboxField, type CheckboxFieldProps } from './components/ui/checkbox-field'
-export { SwitchField, type SwitchFieldProps } from './components/ui/switch-field'
-export {
-  RadioGroupField,
-  type RadioGroupFieldProps,
-  type RadioGroupFieldOption,
-} from './components/ui/radio-group-field'
 export {
   SelectionOptionCard,
   SelectionOptionCardHeaderAction,
@@ -575,22 +397,6 @@ export {
   resolveSelectionOptionCardHeaderActionSize,
   type SelectionOptionCardHeaderEyebrowProps,
 } from './components/ui/selection-option-card-anatomy.client'
-export {
-  RadioOptionCard,
-  RadioOptionCardTitleAdornment,
-  type RadioOptionCardProps,
-  type RadioOptionCardEmbeddedSlotTone,
-} from './components/ui/radio-option-card.client'
-export {
-  RadioCard,
-  radioCardVariants,
-  type RadioCardVisualControl,
-  type RadioCardVariant,
-  type RadioCardEmbeddedSlotTone,
-  type RadioCardOption,
-  type RadioCardProps,
-  createRadioCardReselectClickHandler,
-} from './components/ui/radio-card.client'
 export {
   AttentionFrame,
   ATTENTION_FRAME_DURATION_MS,
@@ -639,11 +445,6 @@ export {
   type InsetPanelVariantProps,
 } from './components/ui/inset-panel.variants'
 export {
-  RadioCardField,
-  type RadioCardFieldProps,
-  type RadioCardOptionGroup,
-} from './components/ui/radio-card-field'
-export {
   SelectionSummaryCard,
   SelectionSummaryChangeAction,
   SelectionSummaryRow,
@@ -667,22 +468,6 @@ export {
   selectionSummaryCardListClasses,
   selectionSummaryCardRowHelperVariants,
 } from './components/ui/selection-summary-card.variants'
-export { JsonField, type JsonFieldProps } from './components/ui/json-field.client'
-export { RichTextField, type RichTextFieldProps } from './components/ui/rich-text-field'
-export { MarkdownField, type MarkdownFieldProps } from './components/ui/markdown-field.client'
-
-export {
-  FieldGroup,
-  type FieldGroupChrome,
-  type FieldGroupDisclosure,
-  type FieldGroupLegendDisclosure,
-  type FieldGroupSummary,
-  type FieldGroupSummaryDisclosure,
-  type FieldGroupDialogDisclosure,
-  type FieldGroupLegendSize,
-  type FieldGroupProps,
-  type FormHeadingScale,
-} from './components/ui/field-group'
 export {
   resolveChromeAccentClasses,
   resolveChromeCalloutClasses,
@@ -710,76 +495,9 @@ export type {
   SupportedSemanticChrome,
   VisualEmphasis,
 } from './components/ui/visual-vocabulary.types'
-export type { FieldChrome } from './components/ui/field-chrome.variants'
-export {
-  fieldAnatomyStackVariants,
-  fieldArrayItemListClasses,
-  fieldArrayItemVariants,
-  fieldInlineCheckboxControlColumnClasses,
-  fieldInlineControlRowClasses,
-  fieldInlineSentenceClasses,
-  fieldInlineSwitchControlColumnClasses,
-  fieldInlineToggleRowClasses,
-  fieldLabelContentClusterClasses,
-  fieldLabelHintStackClasses,
-  fieldHeadingRegionVariants,
-  fieldLabelRegionVariants,
-  fieldLabelVariants,
-  fieldMessageRegionVariants,
-  fieldControlRegionClasses,
-  fieldSeparatorVariants,
-  fieldStackRhythmVariants,
-  fieldSettingsRowClasses,
-  formDependentInsetSpacing,
-  resolveFormInsetPaddingClasses,
-  type FieldHintPosition,
-  type FieldLabelPlacement,
-  type FieldLabelPosition,
-  type FieldSeparator,
-  type FieldStackLayout,
-  type FieldRhythm,
-} from './components/ui/field.variants'
-export {
-  fieldControlBandVariants,
-  fieldRowVariants,
-  type FieldControlBand,
-  type FieldControlBandVariantProps,
-  type FieldRowAlignment,
-  type FieldRowLayout,
-  type FieldRowVariantProps,
-} from './components/ui/field-control-band.variants'
-export {
-  mapFormLabelPositionToLayout,
-  resolveFieldActionBandClassName,
-  resolveFieldPresentation,
-  resolveFieldRowClasses,
-  type FieldLabelLayout,
-  type FieldPresentationConfig,
-  type FieldRowConfig,
-  type FieldRowPresentation,
-} from './components/ui/field-row-presentation.lib'
-export {
-  FIELD_WIDTH_FIXED_TRACKS,
-  FIELD_WIDTH_FRACTION_MAX_PERCENT,
-  FIELD_WIDTH_FRACTION_WEIGHTS,
-  resolveFieldRowColumnTracks,
-  type FieldRowColumnTrackStrategy,
-  type ResolveFieldRowColumnTracksResult,
-} from './components/ui/field-row-column-tracks.lib'
-export {
-  resolveDependentNestClasses,
-  resolveDependentPresentation,
-  resolveDependentSectionStackClasses,
-  type FormSurfaceHost,
-  type ResolvedDependentPresentation,
-} from './components/ui/field-dependent.variants'
-export { resolveFieldRailClasses, type FieldRailTone } from './components/ui/field-rail.variants'
-export { FieldRow, type FieldRowProps } from './components/ui/field-row'
-
 export { FormCard, formCardContentClass } from './components/ui/form-card'
 export { SubmitButton, type SubmitButtonProps } from './components/ui/submit-button'
 export { SidebarTrigger, type SidebarTriggerProps } from './components/ui/sidebar-trigger.client'
-
 export { RichTextEditor, type RichTextEditorProps } from './components/ui/rich-text-editor.client'
 export {
   RichTextLinkPicker,
@@ -810,10 +528,6 @@ export {
   InteractiveListRow,
   type InteractiveListRowProps,
 } from './components/ui/interactive-list-row.client'
-export {
-  ComboboxOptionRow,
-  type ComboboxOptionRowProps,
-} from './components/ui/combobox-option-row.client'
 export { MenuChoiceRow, type MenuChoiceRowProps } from './components/ui/menu-choice-row.client'
 export {
   InteractiveListPanel,
@@ -1000,38 +714,6 @@ export {
   type InfoTooltipProps,
   type TooltipTriggerProps,
 } from './components/ui/tooltip.client'
-
-export {
-  Select,
-  SelectGroup,
-  SelectValue,
-  SelectTrigger,
-  SelectContent,
-  SelectLabel,
-  SelectItem,
-  SelectSeparator,
-} from './components/ui/select.client'
-export {
-  assertSelectCompactSizing,
-  isSelectCompactTrigger,
-  resolveSelectSizingGhostLabels,
-} from './components/ui/select-trigger.lib'
-export { Checkbox } from './components/ui/checkbox.client'
-export {
-  CheckboxOption,
-  UI_CHECKBOX_OPTION_CLASS,
-  type CheckboxOptionProps,
-  type CheckboxOptionShell,
-} from './components/ui/checkbox-option.client'
-export {
-  resolveCheckboxOptionScale,
-  type CheckboxOptionScale,
-  type ResolvedCheckboxOptionScale,
-} from './components/ui/checkbox-option.lib'
-export type { ChoiceTone } from './components/ui/choice-control.styles'
-export { RadioGroup, RadioGroupItem } from './components/ui/radio-group.client'
-export { Switch } from './components/ui/switch.client'
-
 export {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -1061,7 +743,6 @@ export {
   UserMenuTrigger,
   type UserMenuTriggerProps,
 } from './components/ui/user-menu-trigger.client'
-
 export {
   FileDropzone,
   type FileDropzoneProps,
@@ -1096,8 +777,6 @@ export {
   resolveImageDropTargetDefaults,
   type ImageDropTargetDefaults,
 } from './components/ui/drop-target-image-defaults.lib'
-export { FileField, type FileFieldProps } from './components/ui/file-field.client'
-
 export {
   Modal,
   type ModalContentProps,
@@ -1268,13 +947,6 @@ export {
   type FilterPopoverProps,
 } from './components/ui/filter-popover.client'
 export {
-  SegmentedControl,
-  type SegmentedControlOption,
-  type SegmentedControlOptionButtonProps,
-  type SegmentedControlProps,
-  type SegmentedControlSegmentWidth,
-} from './components/ui/segmented-control.client'
-export {
   InlineInactiveStatus,
   type InlineInactiveStatusProps,
 } from './components/ui/inline-inactive-status.client'
@@ -1293,7 +965,6 @@ export {
   type UsePendingAwareOpenChangeOptions,
   type UsePendingAwareOpenChangeReturn,
 } from './hooks/use-pending-aware-open-change.client'
-
 export {
   Wizard,
   WizardStepNav,
@@ -1303,7 +974,6 @@ export {
   type WizardStepDef,
   type WizardFooterProps,
 } from './components/ui/wizard.client'
-
 export {
   Tabs,
   TabsList,
@@ -1318,53 +988,12 @@ export {
   tabsTriggerVariants,
   type TabsVariant,
 } from './components/ui/tabs.variants'
-
-export {
-  ChipsField,
-  ChipsFieldOptions,
-  type ChipsFieldProps,
-  type ChipsFieldOptionsProps,
-} from './components/ui/chips-field.client'
-export {
-  ChooseFromChipsField,
-  type ChooseFromChipsFieldProps,
-} from './components/ui/choose-from-chips-field.client'
 export type { ChipSize } from './components/ui/chip.lib'
-export {
-  ComboboxField,
-  type ComboboxFieldProps,
-  type ComboboxFieldOption,
-  type ComboboxRenderOption,
-  type ComboboxRenderSelectedItem,
-  type ComboboxSelectedItemRenderContext,
-} from './components/ui/combobox-field.client'
 export {
   SharedFilterSelect,
   type SharedFilterSelectOption,
   type SharedFilterSelectProps,
 } from './filters/shared-filter-select.client'
-export {
-  InputSelectField,
-  InputUnitField,
-  type InputSelectFieldProps,
-  type InputUnitFieldProps,
-} from './components/ui/input-select-field.client'
-export {
-  JoinedPairFieldForm,
-  type JoinedPairFieldFormProps,
-} from './components/ui/joined-pair-field-form.client'
-export type { InputSelectOption } from './components/ui/input-select-field.lib'
-
-export {
-  EditableGrid,
-  createEditableGridValue,
-  type EditableGridProps,
-  type EditableGridColumn,
-  type EditableGridTemplate,
-  type EditableGridTemplates,
-  type EditableGridValue,
-} from './components/ui/editable-grid.client'
-
 export {
   Table,
   TableHeader,
@@ -1443,7 +1072,6 @@ export {
   accordionContentVariants,
   type AccordionVariant,
 } from './components/ui/accordion.variants'
-
 export {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -1453,7 +1081,6 @@ export {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from './components/ui/breadcrumb.client'
-
 export {
   areColumnChangeStatesEqual,
   areColumnOrdersEqual,
@@ -1535,7 +1162,6 @@ export {
   dataTableUnavailableAppearance,
   type DataTableUnavailableAppearance,
 } from './components/ui/data-table-band.lib'
-
 export {
   mapAperturePointerToFocalPoint,
   MediaCropEditor,

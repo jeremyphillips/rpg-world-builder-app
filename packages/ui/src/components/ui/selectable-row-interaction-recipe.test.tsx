@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Button } from './button.client'
-import { ComboboxOptionRow } from './combobox-option-row.client'
+import { ComboboxOptionRow } from '../field/combobox-field/combobox-option-row.client'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './dropdown-menu.client'
 import { InteractiveListRow } from './interactive-list-row.client'
 import { MenuChoiceRow } from './menu-choice-row.client'

@@ -8,7 +8,7 @@ import { FormFieldChromeShell } from '../context/form-field-chrome-shell.client'
 import {
   hasActiveFieldChrome,
   resolveEffectiveFieldChrome,
-} from '../../components/ui/field-chrome.variants'
+} from '../../components/field/anatomy/field-chrome.variants'
 import {
   ArrayItemPresentationContext,
   resolveErrorPlacement,

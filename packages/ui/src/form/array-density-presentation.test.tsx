@@ -4,7 +4,7 @@ import { z } from 'zod'
 
 import { Form } from './shells/form.client'
 import type { FormItem } from './field-config'
-import { fieldAnatomyStackVariants } from '../components/ui/field.variants'
+import { fieldAnatomyStackVariants } from '../components/field/anatomy/field.variants'
 
 const traitFields: FormItem[] = [
   { type: 'text', name: 'name', label: 'Trait name', hint: 'Short label' },

@@ -2,15 +2,18 @@
 
 import type { ReactNode } from 'react'
 
-import type { FieldSize } from '../../components/ui/field.client'
-import { fieldPresentationSizeProps } from '../../components/ui/field-presentation.lib'
-import { FieldLabelContent, FieldLabelLine } from '../../components/ui/field-label-content'
-import { resolveOwnedLabelPolicy } from '../../components/ui/field-required.lib'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
+import { fieldPresentationSizeProps } from '../../components/field/anatomy/field-presentation.lib'
+import {
+  FieldLabelContent,
+  FieldLabelLine,
+} from '../../components/field/anatomy/field-label-content'
+import { resolveOwnedLabelPolicy } from '../../components/field/anatomy/field-required.lib'
 import {
   fieldLabelVariants,
   type FieldRhythm,
   type FormHeadingScale,
-} from '../../components/ui/field.variants'
+} from '../../components/field/anatomy/field.variants'
 import { cn } from '../../lib/utils'
 import type { FieldHintConfig } from '../field-config'
 import { normalizeFieldHint } from '../field-config'

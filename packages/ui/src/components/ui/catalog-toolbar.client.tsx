@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import { SearchBar } from './search-bar.client'
+import { SearchBar } from '../field/search-bar/search-bar.client'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs.client'
 import { Text } from './text'
 import type {

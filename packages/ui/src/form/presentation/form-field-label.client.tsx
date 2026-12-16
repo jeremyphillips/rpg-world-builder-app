@@ -3,11 +3,14 @@
 import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
-import { Field } from '../../components/ui/field.client'
-import type { FieldLabelPlacement } from '../../components/ui/field.variants'
-import { FieldLabelContent, FieldLabelLine } from '../../components/ui/field-label-content'
-import { resolveOwnedLabelPolicy } from '../../components/ui/field-required.lib'
-import { useOwnedLabelVisibility } from '../../components/ui/owned-label-visibility.lib'
+import { Field } from '../../components/field/anatomy/field.client'
+import type { FieldLabelPlacement } from '../../components/field/anatomy/field.variants'
+import {
+  FieldLabelContent,
+  FieldLabelLine,
+} from '../../components/field/anatomy/field-label-content'
+import { resolveOwnedLabelPolicy } from '../../components/field/anatomy/field-required.lib'
+import { useOwnedLabelVisibility } from '../../components/field/anatomy/owned-label-visibility.lib'
 import type { FieldLabelVisibility } from '../form-heading.lib'
 
 export interface FormFieldLabelProps {

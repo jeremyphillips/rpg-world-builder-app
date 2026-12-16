@@ -1,8 +1,8 @@
-import { withFloatingLabelSizingLabel } from '../components/ui/floating-label-field.lib'
+import { withFloatingLabelSizingLabel } from '../components/field/anatomy/floating-label-field.lib'
 import {
   UI_FIELD_CONTROL_TRIGGER_FILL_CLASS,
   UI_FIELD_CONTROL_TRIGGER_FIT_CLASS,
-} from '../components/ui/field-control.styles'
+} from '../components/field/anatomy/field-control.styles'
 import { cn } from '../lib/utils'
 import {
   resolveFilterSelectSizerLabels,

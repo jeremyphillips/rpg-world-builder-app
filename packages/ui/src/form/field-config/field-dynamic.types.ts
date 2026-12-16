@@ -1,4 +1,4 @@
-import type { FieldLayoutRecommendation } from '../../components/ui/field-recommendation.types'
+import type { FieldLayoutRecommendation } from '../../components/field/anatomy/field-recommendation.types'
 
 import type { FieldOption, SelectFieldOptionListItem } from './field-options'
 

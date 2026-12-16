@@ -2,16 +2,19 @@
 
 import type { ReactNode } from 'react'
 
-import { FieldLabelContent, FieldLabelLine } from '../../../components/ui/field-label-content'
-import { fieldPresentationSizeProps } from '../../../components/ui/field-presentation.lib'
-import { resolveOwnedLabelPolicy } from '../../../components/ui/field-required.lib'
+import {
+  FieldLabelContent,
+  FieldLabelLine,
+} from '../../../components/field/anatomy/field-label-content'
+import { fieldPresentationSizeProps } from '../../../components/field/anatomy/field-presentation.lib'
+import { resolveOwnedLabelPolicy } from '../../../components/field/anatomy/field-required.lib'
 import {
   fieldGroupLegendDisclosureTriggerVariants,
   fieldLabelVariants,
   type FieldRhythm,
   type FormHeadingScale,
-} from '../../../components/ui/field.variants'
-import type { FieldSize } from '../../../components/ui/field.client'
+} from '../../../components/field/anatomy/field.variants'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
 import { Icon } from '../../../components/ui/icon/icon'
 import { cn } from '../../../lib/utils'
 import { resolveFormHeaderStackTypography } from '../form-header-stack-typography.lib'

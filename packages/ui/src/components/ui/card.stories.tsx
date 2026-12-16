@@ -13,9 +13,9 @@ import {
   type CardSurfaceTone,
 } from './card.variants'
 import { IdentityRowHeadingLine } from './identity-row.client'
-import { Input } from './input.client'
-import { RadioOptionCard } from './radio-option-card.client'
-import { RadioGroup } from './radio-group.client'
+import { Input } from '../field/primitives/input/input.client'
+import { RadioOptionCard } from '../field/radio-group-field/radio-option-card.client'
+import { RadioGroup } from '../choice/radio-group.client'
 
 const meta = {
   title: 'Primitives/Card',

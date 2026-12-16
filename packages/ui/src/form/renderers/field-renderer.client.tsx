@@ -2,9 +2,9 @@
 
 import * as React from 'react'
 
-import { FieldDerivedMetaProvider } from '../../components/ui/field-derived-meta-context.client'
-import { resolveFieldChromeProps } from '../../components/ui/field-chrome.variants'
-import { useFieldRowParticipation } from '../../components/ui/field-row-anatomy.context'
+import { FieldDerivedMetaProvider } from '../../components/field/anatomy/field-derived-meta-context.client'
+import { resolveFieldChromeProps } from '../../components/field/anatomy/field-chrome.variants'
+import { useFieldRowParticipation } from '../../components/field/anatomy/field-row-anatomy.context'
 import { collectFieldDynamicDependsOn, type FieldConfig } from '../field-config'
 import { useDependsOnValues } from '../config/form-depends-on.client'
 import { useFormSectionContext } from '../context/form-section.context'

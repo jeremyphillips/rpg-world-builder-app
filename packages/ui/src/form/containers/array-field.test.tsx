@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { addCustomRefinementIssue } from '@rpg/contracts'
 
 import { CANVAS_SURFACE } from '../../components/ui/surface.variants'
-import { fieldAnatomyStackVariants } from '../../components/ui/field.variants'
+import { fieldAnatomyStackVariants } from '../../components/field/anatomy/field.variants'
 import { Form } from '../shells/form.client'
 import { DEFAULT_FORM_DENSITY } from '../form-density'
 import { ArrayFormItemSection } from '../renderers/array/array-form-item-section.client'

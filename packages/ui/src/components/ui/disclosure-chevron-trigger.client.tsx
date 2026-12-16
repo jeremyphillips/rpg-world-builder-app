@@ -5,7 +5,7 @@ import * as React from 'react'
 import { Button } from './button.client'
 import { CollapsibleTrigger } from './collapsible.client'
 import { DisclosureIndicator } from './disclosure-indicator.client'
-import { SelectionTargetRaised } from './selection-target.client'
+import { SelectionTargetRaised } from '../choice/selection-target.client'
 
 export function DisclosureChevronTrigger({ label }: { label: string }): React.JSX.Element {
   return (

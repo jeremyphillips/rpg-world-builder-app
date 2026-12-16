@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 
-import type { ChoiceTone } from '../../components/ui/choice-control.styles'
-import type { FieldSize } from '../../components/ui/field.client'
-import type { FieldLabelPosition } from '../../components/ui/field.variants'
-import type { FieldDigits } from '../../components/ui/field-digit-metrics'
-import type { ComboboxRenderSelectedItem } from '../../components/ui/combobox-field.types'
+import type { ChoiceTone } from '../../components/choice/choice-control.styles'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
+import type { FieldLabelPosition } from '../../components/field/anatomy/field.variants'
+import type { FieldDigits } from '../../components/field/anatomy/field-digit-metrics'
+import type { ComboboxRenderSelectedItem } from '../../components/field/combobox-field/combobox-field.types'
 import type { FieldLabelVisibility } from '../form-heading.lib'
 
 import type { BaseFieldConfig, OptionalDisclosureConfig } from './field-base.types'
@@ -15,14 +15,14 @@ import type {
   FieldDynamicSelectOptions,
   ComboboxFilterDimensionConfig,
 } from './field-dynamic.types'
-import type { FieldLayoutRecommendation } from '../../components/ui/field-recommendation.types'
+import type { FieldLayoutRecommendation } from '../../components/field/anatomy/field-recommendation.types'
 import type {
   FieldOption,
   FieldOptionAvailability,
   SelectFieldOptionListItem,
 } from './field-options'
 
-export type { ComboboxRenderSelectedItem } from '../../components/ui/combobox-field.types'
+export type { ComboboxRenderSelectedItem } from '../../components/field/combobox-field/combobox-field.types'
 
 /**
  * Dropdown bound to a single string value (`type: 'select'`).

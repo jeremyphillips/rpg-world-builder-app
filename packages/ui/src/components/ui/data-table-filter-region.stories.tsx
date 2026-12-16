@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { DataTableFilterRegion } from './data-table-filter-region.client'
-import { Input } from './input.client'
+import { Input } from '../field/primitives/input/input.client'
 
 const meta = {
   title: 'Components/DataTableFilterRegion',

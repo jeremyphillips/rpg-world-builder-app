@@ -1,4 +1,4 @@
-import type { FieldWidth } from '../../components/ui/field-control.variants'
+import type { FieldWidth } from '../../components/field/anatomy/field-control.variants'
 import type { RowFieldItem } from '../field-config'
 
 /** Resolves leaf width tokens for an anatomy row (defaults missing widths to `full`). */

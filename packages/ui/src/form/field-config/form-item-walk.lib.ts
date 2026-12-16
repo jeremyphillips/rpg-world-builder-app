@@ -1,6 +1,6 @@
 import { resolveColumnsCollapseSequence } from '../config/form-columns-collapse.lib'
-import { inlineSentenceUniqueBoundNames } from '../../components/ui/inline-sentence-field.lib'
-import { joinedPairBoundNames } from '../../components/ui/joined-pair-field.lib'
+import { inlineSentenceUniqueBoundNames } from '../../components/field/inline-sentence-field/inline-sentence-field.lib'
+import { joinedPairBoundNames } from '../../components/field/joined-pair-field/joined-pair-field.lib'
 
 import type { FieldConfig } from './field-config.types'
 import type {

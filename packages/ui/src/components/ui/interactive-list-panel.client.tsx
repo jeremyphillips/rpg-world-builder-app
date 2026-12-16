@@ -3,7 +3,7 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { comboboxContentVariants } from './combobox-field.variants'
+import { comboboxContentVariants } from '../field/combobox-field/combobox-field.variants'
 import { ListGroupHeading, type ListGroupHeadingProps } from './list-group-heading.client'
 import { POPOVER_INTERACTIVE_LIST_DENSITY, type ListDensity } from './list-density.lib'
 import { InteractiveList } from './interactive-list.client'

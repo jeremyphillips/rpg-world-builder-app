@@ -7,7 +7,7 @@ import {
   DEFAULT_ARRAY_ITEM_SURFACE,
   resolveFieldContainerChromeClasses,
   type SemanticSurfaceTone,
-} from '../field-surface.variants'
+} from '../../field/anatomy/field-surface.variants'
 import type { SurfaceConfig } from '../visual-vocabulary.types'
 import {
   COLLAPSIBLE_LIST_ITEM_BLOCK_CLASS,

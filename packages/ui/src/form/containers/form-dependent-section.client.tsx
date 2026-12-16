@@ -7,12 +7,12 @@ import { FormFieldChromeShell } from '../context/form-field-chrome-shell.client'
 import {
   hasActiveFieldChrome,
   resolveEffectiveFieldChrome,
-} from '../../components/ui/field-chrome.variants'
+} from '../../components/field/anatomy/field-chrome.variants'
 import {
   resolveDependentPresentation,
   resolveDependentSectionStackClasses,
-} from '../../components/ui/field-dependent.variants'
-import type { FieldRhythm } from '../../components/ui/field.variants'
+} from '../../components/field/anatomy/field-dependent.variants'
+import type { FieldRhythm } from '../../components/field/anatomy/field.variants'
 import {
   FormRhythmStack,
   FormSectionContext,

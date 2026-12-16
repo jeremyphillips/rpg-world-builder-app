@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 
-import { fieldAnatomyStackVariants, fieldLabelVariants } from '../../components/ui/field.variants'
+import {
+  fieldAnatomyStackVariants,
+  fieldLabelVariants,
+} from '../../components/field/anatomy/field.variants'
 import { CompositeGroup } from './composite-group.client'
 
 describe('CompositeGroup', () => {

@@ -1,6 +1,6 @@
 import type * as React from 'react'
 
-import type { SemanticSurfaceTone } from '../../../../../components/ui/field-surface.variants'
+import type { SemanticSurfaceTone } from '../../../../../components/field/anatomy/field-surface.variants'
 import type { ResolvedArrayItemHeader } from '../../../../config/array/array-item-config.lib'
 import type { ArrayItemConfig } from '../../../../field-config'
 import type { NormalizedArrayItemContent } from '../../../../config/array/array-item-content-normalizer.lib'

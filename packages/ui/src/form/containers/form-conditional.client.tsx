@@ -2,7 +2,10 @@
 
 import * as React from 'react'
 
-import { fieldSeparatorVariants, type FieldSeparator } from '../../components/ui/field.variants'
+import {
+  fieldSeparatorVariants,
+  type FieldSeparator,
+} from '../../components/field/anatomy/field.variants'
 import { useDependsOnValues } from '../config/form-depends-on.client'
 import type { FieldConfig, FieldVisibility } from '../field-config'
 import { resolveFieldConfigBoundNames } from '../field-config'

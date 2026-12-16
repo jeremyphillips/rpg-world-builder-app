@@ -46,4 +46,4 @@ Field-scale and structural fieldset headings use the **split legend** (sr-only n
 - [heading hierarchy](./heading-hierarchy.md) — tier, `headingScale`, label visibility
 - [containers](./containers.md) — `heading.accessory`, `heading.action`, group chrome
 - [form-anatomy-consumers.md](./form-anatomy-consumers.md) — production dispositions
-- Source: [`fieldset-legend-header-composition.client.tsx`](../../src/form/presentation/fieldset-legend-header-composition.client.tsx), [`fieldset-chrome-anatomy.tsx`](../../src/components/ui/fieldset-chrome-anatomy.tsx)
+- Source: [`fieldset-legend-header-composition.client.tsx`](../../src/form/presentation/fieldset-legend-header-composition.client.tsx), [`fieldset-chrome-anatomy.tsx`](../../src/components/field/groups/fieldset-chrome-anatomy.tsx)

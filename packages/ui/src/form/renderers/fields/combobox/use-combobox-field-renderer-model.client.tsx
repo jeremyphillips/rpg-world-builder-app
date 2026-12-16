@@ -3,8 +3,8 @@
 import * as React from 'react'
 import type { ControllerRenderProps } from 'react-hook-form'
 
-import { normalizeSelected } from '../../../../components/ui/combobox-field.lib'
-import type { FieldSize } from '../../../../components/ui/field.client'
+import { normalizeSelected } from '../../../../components/field/combobox-field/combobox-field.lib'
+import type { FieldSize } from '../../../../components/field/anatomy/field.client'
 import {
   resolveFieldPlaceholder,
   resolveFieldSearchPlaceholder,
@@ -15,7 +15,7 @@ import type {
   ComboboxFilterDimensionConfig,
 } from '../../../field-config'
 import { fieldDefaultValue } from '../../../field-config'
-import type { ResolveComboboxFilteredOptions } from '../../../../components/ui/combobox-field.types'
+import type { ResolveComboboxFilteredOptions } from '../../../../components/field/combobox-field/combobox-field.types'
 import {
   activeDimensionFiltersEqual,
   composeComboboxResolveFilteredOptionsFromActive,

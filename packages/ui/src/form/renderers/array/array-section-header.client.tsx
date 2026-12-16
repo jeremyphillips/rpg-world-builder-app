@@ -2,8 +2,11 @@
 
 import type { ReactNode } from 'react'
 
-import type { FieldSizeToken } from '../../../components/ui/field-sizing.variants'
-import type { FieldRhythm, FormHeadingScale } from '../../../components/ui/field.variants'
+import type { FieldSizeToken } from '../../../components/field/anatomy/field-sizing.variants'
+import type {
+  FieldRhythm,
+  FormHeadingScale,
+} from '../../../components/field/anatomy/field.variants'
 import type { ArrayAddActionLayout, FieldHintConfig } from '../../field-config'
 import type { ArrayLabelMode } from '../../config/array/resolve-array-heading.lib'
 import {

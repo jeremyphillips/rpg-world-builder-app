@@ -3,20 +3,20 @@
 import * as React from 'react'
 import { useFormContext } from 'react-hook-form'
 
-import { FieldGroup } from '../../components/ui/field-group'
+import { FieldGroup } from '../../components/field/groups/field-group'
 import { FormFieldChromeShell } from '../context/form-field-chrome-shell.client'
 import {
   hasActiveFieldChrome,
   resolveEffectiveFieldChrome,
-} from '../../components/ui/field-chrome.variants'
+} from '../../components/field/anatomy/field-chrome.variants'
 import {
   isDialogDisclosure,
   isInlineDisclosure,
-} from '../../components/ui/field-group-disclosure.types'
+} from '../../components/field/groups/field-group-disclosure.types'
 import {
   fieldSetChromeContainClasses,
   fieldStackRhythmVariants,
-} from '../../components/ui/field.variants'
+} from '../../components/field/anatomy/field.variants'
 import { cn } from '../../lib/utils'
 import {
   FormSectionContext,
@@ -42,7 +42,7 @@ import type {
 import { FieldSeparatorWrapper, useVisibilityValues } from './form-conditional.client'
 import { OptionalDisclosureGroup } from './optional-disclosure-group.client'
 import type { RenderNestedFormItems } from './form-dependent-section.client'
-import type { FieldChrome } from '../../components/ui/field-chrome.variants'
+import type { FieldChrome } from '../../components/field/anatomy/field-chrome.variants'
 import { useDependsOnValues } from '../config/form-depends-on.client'
 import {
   resolveGroupHeadingHintDependsOn,

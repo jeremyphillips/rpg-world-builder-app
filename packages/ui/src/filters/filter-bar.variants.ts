@@ -3,7 +3,7 @@ import { cva } from 'class-variance-authority'
 import { cn } from '../lib/utils'
 import { borderStrength } from '../components/ui/border-strength'
 import { establishSurfaceCurrent } from '../components/ui/surface-current.lib'
-import { fieldCaptionTypographyVariants } from '../components/ui/field-caption.variants'
+import { fieldCaptionTypographyVariants } from '../components/field/anatomy/field-caption.variants'
 import type { FilterDensity } from './filter-schema.types'
 
 export const FILTER_SELECT_ALL_VALUE = '__all__'

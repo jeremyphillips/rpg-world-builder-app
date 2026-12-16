@@ -4,7 +4,7 @@ import {
   useOptionalFieldDescribedBy,
   useFieldRootContext,
   type FieldSize,
-} from '../../../components/ui/field.client'
+} from '../../../components/field/anatomy/field.client'
 import { RichTextEditor } from '../../../components/ui/rich-text-editor.client'
 import type {
   RichTextLinkPickerContentTypeOption,

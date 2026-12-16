@@ -2,9 +2,9 @@ import {
   DEPENDENT_NEST_ALIGN_FIELD_EDGE_CLASS,
   DEPENDENT_NEST_ALIGN_INLINE_CHECKBOX_CLASS,
   DEPENDENT_NEST_ALIGN_INLINE_SWITCH_CLASS,
-} from '../../components/ui/field-dependent-alignment.constants'
-import { mapFormLabelPositionToLayout } from '../../components/ui/field-row-presentation.lib'
-import type { FieldLabelLayout } from '../../components/ui/field-row-presentation.lib'
+} from '../../components/field/anatomy/field-dependent-alignment.constants'
+import { mapFormLabelPositionToLayout } from '../../components/field/groups/field-row-presentation.lib'
+import type { FieldLabelLayout } from '../../components/field/groups/field-row-presentation.lib'
 import type { FieldConfig } from '../field-config'
 import type { SwitchFieldConfig } from '../field-config'
 

@@ -2,10 +2,10 @@
 
 import type { ComponentProps } from 'react'
 
-import { NumberStepper } from '../../../components/ui/number-stepper.client'
-import { useFieldRootContext } from '../../../components/ui/field.client'
-import { resolveNumberStepperSizeFromFieldSize } from '../../../components/ui/number-stepper.variants'
-import type { FieldSize } from '../../../components/ui/field.client'
+import { NumberStepper } from '../../../components/field/primitives/number-stepper/number-stepper.client'
+import { useFieldRootContext } from '../../../components/field/anatomy/field.client'
+import { resolveNumberStepperSizeFromFieldSize } from '../../../components/field/primitives/number-stepper/number-stepper.variants'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
 import { resolveNumberStepperBinding } from './number-stepper-binding.lib'
 
 export type NumberStepperControlAdapterProps = {

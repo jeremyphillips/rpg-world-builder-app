@@ -3,13 +3,13 @@ import { Icon } from './icon/icon'
 
 import * as React from 'react'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
-import { resolveComboboxSearchFieldSizeForButtonSize } from '../../components/ui/field-sizing.variants'
+import { resolveComboboxSearchFieldSizeForButtonSize } from '../../components/field/anatomy/field-sizing.variants'
 import { cn } from '../../lib/utils'
 import { POPOVER_INTERACTIVE_LIST_DENSITY } from './list-density.lib'
 import { ActionButton } from './action-button.client'
 import { Button } from './button.client'
-import { ComboboxSearchField } from './combobox-field-parts.client'
-import { comboboxContentVariants } from './combobox-field.variants'
+import { ComboboxSearchField } from '../field/combobox-field/combobox-field-parts.client'
+import { comboboxContentVariants } from '../field/combobox-field/combobox-field.variants'
 import {
   InteractiveListEmpty,
   InteractiveList,

@@ -1,6 +1,6 @@
-import { filterOptions } from '../../../../components/ui/combobox-field.lib'
+import { filterOptions } from '../../../../components/field/combobox-field/combobox-field.lib'
 import { FILTER_SELECT_ALL_VALUE as COMBOBOX_DIMENSION_SELECT_ALL_VALUE } from '../../../../filters/filter-bar.variants'
-import type { ComboboxFieldOption } from '../../../../components/ui/combobox-field.types'
+import type { ComboboxFieldOption } from '../../../../components/field/combobox-field/combobox-field.types'
 import {
   type ActiveDimensionFilters,
   type ComboboxFieldConfig,

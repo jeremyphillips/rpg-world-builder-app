@@ -2,9 +2,9 @@
 
 import * as React from 'react'
 
-import { Textarea } from '../../../components/ui/textarea.client'
-import type { FieldSize } from '../../../components/ui/field.client'
-import { usePrimitiveControlSize } from '../../../components/ui/field-primitive-control-size.client'
+import { Textarea } from '../../../components/field/primitives/textarea/textarea.client'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
+import { usePrimitiveControlSize } from '../../../components/field/anatomy/field-primitive-control-size.client'
 
 export type TextareaControlAdapterProps = Omit<
   React.ComponentProps<typeof Textarea>,

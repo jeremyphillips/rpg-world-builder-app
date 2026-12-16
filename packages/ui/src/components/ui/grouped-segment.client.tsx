@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
-import type { FieldSize } from './field.client'
+import type { FieldSize } from '../field/anatomy/field.client'
 import {
   groupedDividerVariants,
   groupedSegmentShellClasses,

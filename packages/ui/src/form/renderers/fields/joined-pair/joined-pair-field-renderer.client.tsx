@@ -2,10 +2,10 @@
 
 import { useDependsOnValues } from '../../../config/form-depends-on.client'
 import { optionalDisclosureDependsOnPaths } from '../../../config/optional-disclosure-config.lib'
-import type { FieldSize } from '../../../../components/ui/field.client'
+import type { FieldSize } from '../../../../components/field/anatomy/field.client'
 import { buildFieldShellProps } from '../../field-shell-props.lib'
 import type { JoinedPairFieldConfig } from '../../../field-config'
-import { JoinedPairFieldForm } from '../../../../components/ui/joined-pair-field-form.client'
+import { JoinedPairFieldForm } from '../../../../components/field/joined-pair-field/joined-pair-field-form.client'
 import { FieldPresenceProvider } from '../../presence/field-presence-context.client'
 import { resolveLeafPresenceFrame } from '../../presence/resolve-leaf-presence-frame'
 import {

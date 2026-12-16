@@ -8,8 +8,8 @@ import {
   InfoTooltip,
 } from './tooltip.client'
 import { Button } from './button.client'
-import { Field } from './field.client'
-import { Input } from './input.client'
+import { Field } from '../field/anatomy/field.client'
+import { Input } from '../field/primitives/input/input.client'
 
 const meta = {
   title: 'Forms/Tooltip',

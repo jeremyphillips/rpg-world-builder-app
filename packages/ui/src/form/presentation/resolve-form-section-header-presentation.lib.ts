@@ -1,5 +1,5 @@
-import type { FieldSize } from '../../components/ui/field.client'
-import type { FieldRhythm } from '../../components/ui/field.variants'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
+import type { FieldRhythm } from '../../components/field/anatomy/field.variants'
 import { DEFAULT_FORM_DENSITY, resolveFormDensity, type FormDensity } from '../form-density'
 
 export type ResolveFormSectionHeaderPresentationInput = {

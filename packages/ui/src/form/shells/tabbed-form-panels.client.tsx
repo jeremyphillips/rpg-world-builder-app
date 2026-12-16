@@ -3,11 +3,11 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { fieldStackRhythmVariants } from '../../components/ui/field.variants'
+import { fieldStackRhythmVariants } from '../../components/field/anatomy/field.variants'
 import {
   SegmentedControl,
   type SegmentedControlOption,
-} from '../../components/ui/segmented-control.client'
+} from '../../components/choice/segmented-control.client'
 import { FormItems } from '../containers/form-items.client'
 import { ArrayItemPresentationContext } from '../context/array-item-presentation.context'
 import {

@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { ControllerRenderProps } from 'react-hook-form'
 
-import type { FieldSize } from '../../../components/ui/field.client'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
 import type { ConfirmBeforeClearConfig, OptionalDisclosureIntent } from '../../field-config'
 import type { FieldConfig } from '../../field-config'
 import type { FieldShellProps } from '../field-shell-props.lib'

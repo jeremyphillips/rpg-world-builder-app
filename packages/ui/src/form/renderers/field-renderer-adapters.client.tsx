@@ -3,17 +3,17 @@
 import * as React from 'react'
 import type { ControllerRenderProps } from 'react-hook-form'
 
-import { ChipsField } from '../../components/ui/chips-field.client'
-import { RadioCardField } from '../../components/ui/radio-card-field'
-import { RadioGroupField } from '../../components/ui/radio-group-field'
-import { SegmentedControlField } from '../../components/ui/segmented-control-field.client'
-import { SwitchField } from '../../components/ui/switch-field'
-import { MarkdownField } from '../../components/ui/markdown-field.client'
-import type { FieldHintPosition } from '../../components/ui/field.variants'
-import type { FieldSize } from '../../components/ui/field.client'
-import type { JsonFieldProps } from '../../components/ui/json-field.client'
-import type { FileFieldProps } from '../../components/ui/file-field.client'
-import type { FieldValidationProps } from '../../components/ui/field-validation-props'
+import { ChipsField } from '../../components/field/chips-field/chips-field.client'
+import { RadioCardField } from '../../components/field/radio-group-field/radio-card-field'
+import { RadioGroupField } from '../../components/field/radio-group-field/radio-group-field'
+import { SegmentedControlField } from '../../components/field/segmented-control-field/segmented-control-field.client'
+import { SwitchField } from '../../components/field/switch-field/switch-field'
+import { MarkdownField } from '../../components/field/markdown-field/markdown-field.client'
+import type { FieldHintPosition } from '../../components/field/anatomy/field.variants'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
+import type { JsonFieldProps } from '../../components/field/json-field/json-field.client'
+import type { FileFieldProps } from '../../components/field/file-field/file-field.client'
+import type { FieldValidationProps } from '../../components/field/anatomy/field-validation-props'
 import {
   fieldDefaultValue,
   type ChipsFieldConfig,
@@ -58,11 +58,11 @@ import {
 } from './presence/standard-control-projections'
 
 const LazyJsonField = lazyFieldComponent<JsonFieldProps>(
-  () => import('../../components/ui/json-field.client'),
+  () => import('../../components/field/json-field/json-field.client'),
   'JsonField',
 )
 const LazyFileField = lazyFieldComponent<FileFieldProps>(
-  () => import('../../components/ui/file-field.client'),
+  () => import('../../components/field/file-field/file-field.client'),
   'FileField',
 )
 const LazyEditableGridFieldRenderer = lazyFieldComponent<EditableGridFieldRendererProps>(

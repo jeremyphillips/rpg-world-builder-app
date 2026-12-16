@@ -2,10 +2,13 @@ import type { ReactNode } from 'react'
 
 import type { FieldNoun } from '@rpg/contracts'
 
-import type { FieldSize } from '../../components/ui/field.client'
-import type { FieldChrome } from '../../components/ui/field-chrome.variants'
-import type { FieldWidth } from '../../components/ui/field-control.variants'
-import type { FieldHintPosition, FieldSeparator } from '../../components/ui/field.variants'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
+import type { FieldChrome } from '../../components/field/anatomy/field-chrome.variants'
+import type { FieldWidth } from '../../components/field/anatomy/field-control.variants'
+import type {
+  FieldHintPosition,
+  FieldSeparator,
+} from '../../components/field/anatomy/field.variants'
 import type { FieldLabelVisibility } from '../form-heading.lib'
 
 import type {

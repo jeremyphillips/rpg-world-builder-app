@@ -12,7 +12,7 @@ import type { ResolvedArrayItemHeader } from '../../../../config/array/array-ite
 import type { RowConfig, RowFieldItem } from '../../../../field-config'
 import type { ArrayItemIssueSummaryProps } from '../issues/array-item-issue.client'
 import { ArrayItemIssueSummaries } from '../issues/array-item-issue-summaries.client'
-import type { SemanticSurfaceTone } from '../../../../../components/ui/field-surface.variants'
+import type { SemanticSurfaceTone } from '../../../../../components/field/anatomy/field-surface.variants'
 import { ArrayItemShell } from '../array-item-shell.client'
 import { ArrayItemAnatomyInlineRow } from '../anatomy/array-item-anatomy-inline-row.client'
 import { ArrayItemCompactRow } from '../array-item-compact-row.client'

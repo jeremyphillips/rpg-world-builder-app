@@ -5,7 +5,7 @@ import {
   DEFAULT_ARRAY_ITEM_SURFACE,
   DEFAULT_FLAT_ARRAY_ITEM_SURFACE,
   DEFAULT_FLAT_NO_HEADER_ARRAY_ITEM_SURFACE,
-} from '../../../components/ui/field-dependent.variants'
+} from '../../../components/field/anatomy/field-dependent.variants'
 import { resolveArrayItemShellSurface } from './resolve-array-item-shell-surface.lib'
 
 describe('resolveArrayItemShellSurface', () => {

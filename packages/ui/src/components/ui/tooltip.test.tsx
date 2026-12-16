@@ -5,7 +5,7 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { overlayArrowPath } from './popover-content.variants'
 import { Button } from './button.client'
-import { Checkbox } from './checkbox.client'
+import { Checkbox } from '../choice/checkbox.client'
 import {
   InfoTooltip,
   Tooltip,

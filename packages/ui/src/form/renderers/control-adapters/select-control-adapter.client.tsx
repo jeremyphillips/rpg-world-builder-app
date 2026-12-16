@@ -2,15 +2,15 @@
 
 import type { FieldNoun } from '@rpg/contracts'
 
-import { SelectRootWithClear } from '../../../components/ui/select-field-root-with-clear.client'
-import type { FieldSize } from '../../../components/ui/field.client'
-import type { FieldDigits } from '../../../components/ui/field-digit-metrics'
+import { SelectRootWithClear } from '../../../components/field/select-field/select-field-root-with-clear.client'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
+import type { FieldDigits } from '../../../components/field/anatomy/field-digit-metrics'
 import type { FieldOption, SelectFieldOptionListItem } from '../../field-config/field-options'
 import {
   resolveFieldPlaceholder,
   type FieldPlaceholderPresentation,
 } from '../../config/field-placeholder.lib'
-import type { SelectLabelPosition } from '../../../components/ui/select-field'
+import type { SelectLabelPosition } from '../../../components/field/select-field/select-field'
 
 export type SelectControlAdapterProps = {
   id: string

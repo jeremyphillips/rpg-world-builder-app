@@ -1,4 +1,4 @@
-import { hasActiveFieldChrome } from '../../components/ui/field-chrome.variants'
+import { hasActiveFieldChrome } from '../../components/field/anatomy/field-chrome.variants'
 import type { FieldConfig, RowConfig, RowFieldItem } from '../field-config'
 import { isRowSlotItem, normalizeFieldHint, resolveFieldConfigPrimaryName } from '../field-config'
 

@@ -4,13 +4,13 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { z } from 'zod'
 
-import { DEPENDENT_NEST_HOST_CLASS } from '../../components/ui/field-dependent-alignment.constants'
+import { DEPENDENT_NEST_HOST_CLASS } from '../../components/field/anatomy/field-dependent-alignment.constants'
 import {
   DEPENDENT_NEST_ALIGN_FIELD_EDGE_CLASS,
   DEPENDENT_NEST_ALIGN_INLINE_SWITCH_CLASS,
   resolveDependentSectionStackClasses,
-} from '../../components/ui/field-dependent.variants'
-import { fieldStackRhythmVariants } from '../../components/ui/field.variants'
+} from '../../components/field/anatomy/field-dependent.variants'
+import { fieldStackRhythmVariants } from '../../components/field/anatomy/field.variants'
 import { Form } from '../shells/form.client'
 import type { FormItem } from '../field-config'
 const schema = z.object({

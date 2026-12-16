@@ -177,7 +177,7 @@ describe('optional disclosure architecture guards (FC-P6-06)', () => {
       'utf8',
     )
     const shell = readFileSync(
-      join(renderersRoot, '../../components/ui/roll-value-field.client.tsx'),
+      join(renderersRoot, '../../components/field/roll-value-field/roll-value-field.client.tsx'),
       'utf8',
     )
     expect(renderer).toContain('useValueCommands')

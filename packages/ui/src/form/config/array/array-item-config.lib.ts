@@ -16,7 +16,7 @@ import { normalizeArrayItemContent } from './array-item-content-normalizer.lib'
 import {
   DEFAULT_ARRAY_ITEM_SURFACE,
   type SemanticSurfaceTone,
-} from '../../../components/ui/field-dependent.variants'
+} from '../../../components/field/anatomy/field-dependent.variants'
 import type { SurfaceConfig } from '../../../components/ui/visual-vocabulary.types'
 
 const NESTED_ARRAY_SECTION_DEPTH = 2

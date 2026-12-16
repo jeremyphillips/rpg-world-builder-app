@@ -96,7 +96,7 @@ export function insetPanelClassNames({
   )
 }
 
-export { insetPanelSunkenShadowClasses } from './field-surface.lib'
+export { insetPanelSunkenShadowClasses } from '../field/anatomy/field-surface.lib'
 
 export const INSET_PANEL_CLASS_SPECS = [
   {

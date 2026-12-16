@@ -9,8 +9,8 @@ import { FormProvider, useForm } from 'react-hook-form'
 
 import { FormRhythmStack, FormSectionProvider } from '../../context/form-section.context'
 import { launchHeadlessChromium } from '../../../test-utils/launch-headless-chromium.lib'
-import { FormField } from '../../../components/ui/form-field'
-import { JoinedPairFieldForm } from '../../../components/ui/joined-pair-field-form.client'
+import { FormField } from '../../../components/field/anatomy/form-field'
+import { JoinedPairFieldForm } from '../../../components/field/joined-pair-field/joined-pair-field-form.client'
 import { FieldPresenceProvider } from './field-presence-context.client'
 import type { FieldPresenceFrame } from './field-presence.types'
 

@@ -7,7 +7,7 @@ import { CollapsibleListItemShell } from '../../../../components/ui/collapsible-
 import { resolveCollapsibleListItemHeaderActionsPlacement } from '../../../../components/ui/collapsible-list-item/collapsible-list-item-root.lib'
 import { resolveArrayItemShellSurface } from '../../../config/array/resolve-array-item-shell-surface.lib'
 import { useFormSectionContext } from '../../../context/form-section.context'
-import type { SemanticSurfaceTone } from '../../../../components/ui/field-surface.variants'
+import type { SemanticSurfaceTone } from '../../../../components/field/anatomy/field-surface.variants'
 import {
   arrayItemActionsRailClasses,
   arrayItemRemoveButtonClasses,

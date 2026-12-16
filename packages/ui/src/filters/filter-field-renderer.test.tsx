@@ -11,7 +11,7 @@ import {
   createTextFilter,
 } from './filter-engine.helpers'
 import { createFilterSchema } from './filter-schema.types'
-import { SELECT_SIZING_LABEL_DATA_ATTR } from '../components/ui/select-trigger.lib'
+import { SELECT_SIZING_LABEL_DATA_ATTR } from '../components/field/primitives/select/select-trigger.lib'
 import { FilterChromeProvider } from './filter-chrome.context'
 import { FilterFieldRenderer } from './filter-field-renderer.client'
 import type { FilterRenderContext } from './filter-field-renderer.client'

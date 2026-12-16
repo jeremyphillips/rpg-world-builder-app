@@ -1,0 +1,201 @@
+import { action } from 'storybook/actions'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+
+import { ComboboxField } from '../combobox-field.client'
+import { Sheet } from '../../../ui/sheet.client'
+import { Button } from '../../../ui/button.client'
+import { DialogPanelScrollRegion } from '../../../ui/dialog-panel-scroll-region.client'
+
+const meta = {
+  title: 'UI/ComboboxField',
+  component: ComboboxField,
+  parameters: { layout: 'padded' },
+  args: {
+    id: 'combobox-demo',
+    onChange: action('onChange'),
+    onBlur: action('onBlur'),
+  },
+} satisfies Meta<typeof ComboboxField>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+const weaponOptions = [
+  { value: 'dagger', label: 'Dagger' },
+  { value: 'dart', label: 'Dart' },
+  { value: 'light-crossbow', label: 'Light Crossbow' },
+  { value: 'quarterstaff', label: 'Quarterstaff' },
+  { value: 'sling', label: 'Sling' },
+  { value: 'longsword', label: 'Longsword' },
+  { value: 'shortbow', label: 'Shortbow' },
+  { value: 'rapier', label: 'Rapier' },
+  { value: 'scimitar', label: 'Scimitar' },
+  { value: 'hand-crossbow', label: 'Hand Crossbow' },
+]
+
+const spellOptions = [
+  { value: 'fire-bolt', label: 'Fire Bolt', metadata: 'Cantrip' },
+  { value: 'mage-hand', label: 'Mage Hand', metadata: 'Cantrip' },
+  { value: 'shield', label: 'Shield', metadata: 'Level 1' },
+  { value: 'magic-missile', label: 'Magic Missile', metadata: 'Level 1' },
+  { value: 'custom-ray', label: 'Ray of Custom', metadata: 'Homebrew' },
+]
+
+const toolOptions = [
+  { value: 'thieves-tools', label: "Thieves' Tools" },
+  { value: 'smiths-tools', label: "Smith's Tools" },
+  { value: 'lute', label: 'Lute' },
+]
+
+/** Multi-select with removable badges — typical catalog picker. */
+export const MultiSelect: Story = {
+  args: {
+    label: 'Specific weapons',
+    options: weaponOptions,
+    multiple: true,
+    value: ['dagger', 'longsword'],
+    placeholder: 'Choose weapons…',
+  },
+}
+
+/** Single-select closes the panel after choosing one value. */
+export const SingleSelect: Story = {
+  args: {
+    label: 'Primary weapon',
+    options: weaponOptions,
+    multiple: false,
+    value: 'rapier',
+    placeholder: 'Choose a weapon…',
+  },
+}
+
+export const WithDescriptions: Story = {
+  args: {
+    label: 'Spells',
+    options: spellOptions,
+    multiple: true,
+    value: ['fire-bolt', 'custom-ray'],
+    placeholder: 'Choose spells…',
+  },
+}
+
+export const StaleSelection: Story = {
+  args: {
+    label: 'Tools',
+    options: toolOptions,
+    multiple: true,
+    value: ['thieves-tools', 'removed-homebrew-tool'],
+    placeholder: 'Choose tools…',
+  },
+}
+
+export const Loading: Story = {
+  args: {
+    label: 'Spells',
+    options: spellOptions,
+    multiple: true,
+    value: [],
+    loading: true,
+  },
+}
+
+export const WithError: Story = {
+  args: {
+    label: 'Spells',
+    options: spellOptions,
+    multiple: true,
+    value: [],
+    error: 'Choose at least one spell.',
+    required: true,
+  },
+}
+
+export const WithHint: Story = {
+  args: {
+    label: 'Tools',
+    options: toolOptions,
+    multiple: true,
+    value: [],
+    hint: 'Pick proficiencies granted by this class.',
+  },
+}
+
+export const Disabled: Story = {
+  args: {
+    label: 'Tools',
+    options: toolOptions,
+    multiple: true,
+    value: ['lute'],
+    disabled: true,
+  },
+}
+
+export const Small: Story = {
+  args: {
+    label: 'Specific weapons',
+    options: weaponOptions,
+    multiple: true,
+    size: 'sm',
+    value: ['dagger', 'rapier'],
+    placeholder: 'Choose weapons…',
+  },
+}
+
+export const WithoutSearch: Story = {
+  args: {
+    label: 'Grant template',
+    options: [
+      { value: 'skill-proficiency', label: 'Skill proficiency' },
+      { value: 'weapon-proficiency', label: 'Weapon proficiency' },
+      { value: 'movement-bonus', label: 'Movement bonus' },
+    ],
+    multiple: false,
+    value: '',
+    enableSearch: false,
+    placeholder: 'Add grant…',
+  },
+}
+
+export const CustomSelectedItems: Story = {
+  args: {
+    label: 'Spells',
+    options: spellOptions,
+    multiple: true,
+    value: ['fire-bolt', 'magic-missile'],
+    renderSelectedItem: (option, { onRemove }) => (
+      <div className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm">
+        <span className="truncate">{option.label}</span>
+        <button type="button" className="text-muted-foreground underline" onClick={onRemove}>
+          Remove
+        </button>
+      </div>
+    ),
+  },
+}
+
+/** Regression: combobox list must scroll with wheel/trackpad inside a sheet drawer. */
+export const InsideSheet: Story = {
+  render: (args) => (
+    <Sheet.Root>
+      <Sheet.Trigger asChild>
+        <Button>Open sheet</Button>
+      </Sheet.Trigger>
+      <Sheet.Content size="lg">
+        <Sheet.Header headline="Create contained location" />
+        <Sheet.Body managed>
+          <DialogPanelScrollRegion inset="section">
+            <ComboboxField {...args} />
+          </DialogPanelScrollRegion>
+        </Sheet.Body>
+      </Sheet.Content>
+    </Sheet.Root>
+  ),
+  args: {
+    id: 'archetype-sheet',
+    label: 'Archetype',
+    options: weaponOptions,
+    multiple: false,
+    value: '',
+    placeholder: 'Search building archetypes…',
+  },
+}

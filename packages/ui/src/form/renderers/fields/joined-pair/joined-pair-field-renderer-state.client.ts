@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom'
 import { useController } from 'react-hook-form'
 
 import { useDependsOnValues } from '../../../config/form-depends-on.client'
-import { useFieldRowParticipation } from '../../../../components/ui/field-row-anatomy.context'
+import { useFieldRowParticipation } from '../../../../components/field/anatomy/field-row-anatomy.context'
 import { useFieldErrorPresentation } from '../../../context/array-item-presentation.context'
 import { resolveRowAwareFieldHintPresentation } from '../../../config/resolve-row-field-hint.lib'
 import { resolveFieldLabelVisibility } from '../../../form-heading.lib'

@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
-import { RadioGroup } from './radio-group.client'
-import { RadioOptionCard } from './radio-option-card.client'
+import { RadioGroup } from '../choice/radio-group.client'
+import { RadioOptionCard } from '../field/radio-group-field/radio-option-card.client'
 import {
   SelectionOptionCard,
   SelectionOptionCardHeaderAction,
@@ -26,7 +26,7 @@ function stripLayer(css: string): string {
 const optionCardMeasureCss = [
   `:root { --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-xs--line-height: --text-sm--line-height: 20px; --spacing: 4px; --font-weight-heading: 600; --tracking-heading: 0; --border: #ccc; --radius-card: 8px; --control-choice-indicator-size-sm: --control-choice-indicator-size-lg: }`,
   stripLayer(readFileSync(join(uiDir, 'copy-scale.css'), 'utf8')),
-  stripLayer(readFileSync(join(uiDir, 'ui-radio-card.css'), 'utf8')),
+  stripLayer(readFileSync(join(uiDir, '../choice/ui-radio-card.css'), 'utf8')),
 ].join('\n')
 
 function installOptionCardMeasureCss(): void {

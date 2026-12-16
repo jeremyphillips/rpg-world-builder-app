@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 
 import { Button } from './button.client'
-import { NumberStepper } from './number-stepper.client'
+import { NumberStepper } from '../field/primitives/number-stepper/number-stepper.client'
 import {
   SelectionOptionCardEmbeddedPanel,
   SelectionOptionCardEmbeddedPanelHeader,

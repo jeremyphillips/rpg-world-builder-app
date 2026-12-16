@@ -179,17 +179,23 @@ const stylesDir = path.dirname(fileURLToPath(import.meta.url))
 
 const buttonCssPath = path.join(stylesDir, '../components/ui/button.css')
 
-const fieldControlCssPath = path.join(stylesDir, '../components/ui/field-control.css')
+const fieldControlCssPath = path.join(stylesDir, '../components/field/anatomy/field-control.css')
 
 const compactControlCssPath = path.join(stylesDir, '../components/ui/compact-control.css')
 
-const fieldGroupCssPath = path.join(stylesDir, '../components/ui/field-group.css')
+const fieldGroupCssPath = path.join(stylesDir, '../components/field/groups/field-group.css')
 
-const fieldGroupChromeCssPath = path.join(stylesDir, '../components/ui/field-group-chrome.css')
+const fieldGroupChromeCssPath = path.join(
+  stylesDir,
+  '../components/field/groups/field-group-chrome.css',
+)
 
-const fieldDependentCssPath = path.join(stylesDir, '../components/ui/field-dependent.css')
+const fieldDependentCssPath = path.join(
+  stylesDir,
+  '../components/field/anatomy/field-dependent.css',
+)
 
-const choiceControlCssPath = path.join(stylesDir, '../components/ui/choice-control.css')
+const choiceControlCssPath = path.join(stylesDir, '../components/choice/choice-control.css')
 
 const interactiveRowCssPath = path.join(stylesDir, '../components/ui/interactive-row.css')
 
@@ -215,7 +221,7 @@ const chipCssPath = path.join(stylesDir, '../components/ui/chip.css')
 
 const cardCssPath = path.join(stylesDir, '../components/ui/card.css')
 
-const radioCardCssPath = path.join(stylesDir, '../components/ui/ui-radio-card.css')
+const radioCardCssPath = path.join(stylesDir, '../components/choice/ui-radio-card.css')
 
 const identityFrameCssPath = path.join(stylesDir, '../components/ui/ui-identity-frame.css')
 

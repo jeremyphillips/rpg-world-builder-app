@@ -1,5 +1,5 @@
 import { cn } from '../../lib/utils'
-import { insetPanelSunkenShadowClasses } from './field-surface.lib'
+import { insetPanelSunkenShadowClasses } from '../field/anatomy/field-surface.lib'
 import { establishSurfaceCurrent } from './surface-current.lib'
 
 /** Shared recessed fill for compact and large empty-state wells. */

@@ -1,4 +1,7 @@
-import { hasActiveFieldChrome, type FieldChrome } from '../../components/ui/field-chrome.variants'
+import {
+  hasActiveFieldChrome,
+  type FieldChrome,
+} from '../../components/field/anatomy/field-chrome.variants'
 import { normalizeFieldHint, resolveFieldHintPresentation } from '../field-config'
 import type { FormHeading } from '../form-heading.lib'
 

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState, type ReactNode } from 'react'
 
 import { Button } from '../../components/ui/button.client'
-import { Input } from '../../components/ui/input.client'
+import { Input } from '../../components/field/primitives/input/input.client'
 import { Text } from '../../components/ui/text'
 
 /**

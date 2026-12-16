@@ -8,7 +8,7 @@ import {
   CollapsibleListItemShell,
   type CollapsibleListItemShellPreset,
 } from './collapsible-list-item-shell.client'
-import type { SemanticSurfaceTone } from '../field-surface.variants'
+import type { SemanticSurfaceTone } from '../../field/anatomy/field-surface.variants'
 import type { SurfaceConfig } from '../visual-vocabulary.types'
 import {
   CollapsibleListItemCollapseButton,

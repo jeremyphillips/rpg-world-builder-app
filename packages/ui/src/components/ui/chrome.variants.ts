@@ -5,7 +5,7 @@ import {
   fieldGroupBodyShellLayoutClasses,
   fieldShellLayoutClasses,
   resolveOutlineBorderClasses,
-} from './field-surface.variants'
+} from '../field/anatomy/field-surface.variants'
 import { establishSurfaceCurrent } from './surface-current.lib'
 import {
   DEFAULT_PANEL_SURFACE,

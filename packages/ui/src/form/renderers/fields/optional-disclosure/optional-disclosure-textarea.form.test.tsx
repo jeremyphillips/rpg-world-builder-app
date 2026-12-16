@@ -5,7 +5,7 @@ import { FormProvider, useForm, useFormContext } from 'react-hook-form'
 
 import { FormItems } from '../../../containers/form-items.client'
 import type { FormItem } from '../../../field-config'
-import { optionalDisclosureHintId } from '../../../../components/ui/optional-disclosure-open-feedback.lib'
+import { optionalDisclosureHintId } from '../../../../components/field/anatomy/optional-disclosure-open-feedback.lib'
 
 function TextareaDisclosureHarness({
   items,

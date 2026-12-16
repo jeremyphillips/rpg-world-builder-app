@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Sheet } from './sheet.client'
 import { Button } from './button.client'
-import { Input } from './input.client'
+import { Input } from '../field/primitives/input/input.client'
 import { dialogPanelActionRowClasses } from './dialog-panel.variants'
 
 const meta = {

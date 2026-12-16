@@ -4,15 +4,18 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { z } from 'zod'
 
-import { DiceFormulaField } from '../components/ui/dice-formula-field.client'
-import type { FieldSize } from '../components/ui/field.client'
-import { FieldGroup } from '../components/ui/field-group'
+import { DiceFormulaField } from '../components/field/dice-formula-field/dice-formula-field.client'
+import type { FieldSize } from '../components/field/anatomy/field.client'
+import { FieldGroup } from '../components/field/groups/field-group'
 import { Text } from '../components/ui/text'
 import { Form } from '../form/shells/form.client'
 import type { FormItem } from '../form/field-config'
 import { CardFooter } from '../components/ui/card'
 import { SubmitButton } from '../components/ui/submit-button'
-import { formatDiceFormula, type DiceFormulaValue } from '../components/ui/dice-formula-field.lib'
+import {
+  formatDiceFormula,
+  type DiceFormulaValue,
+} from '../components/field/dice-formula-field/dice-formula-field.lib'
 
 function RecipePanel({ title, children }: { title: string; children: ReactNode }) {
   return (

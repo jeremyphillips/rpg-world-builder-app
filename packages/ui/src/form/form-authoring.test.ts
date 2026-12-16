@@ -18,7 +18,7 @@ import {
   defineSelectField,
   defineDependentField,
 } from './form-authoring'
-import { DICE_FORMULA_OPERATORS } from '../components/ui/dice-formula-field.lib'
+import { DICE_FORMULA_OPERATORS } from '../components/field/dice-formula-field/dice-formula-field.lib'
 import { assertFormFieldLabels } from './form-field-labels.lib'
 
 describe('form-authoring helpers', () => {

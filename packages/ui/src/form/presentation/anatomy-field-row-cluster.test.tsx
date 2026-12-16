@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
-import { resolveFieldRowColumnTracks } from '../../components/ui/field-row-column-tracks.lib'
+import { resolveFieldRowColumnTracks } from '../../components/field/groups/field-row-column-tracks.lib'
 import { resolveRowFieldWidths } from '../config/resolve-row-field-widths.lib'
 import { FormSectionProvider } from '../context/form-section.context'
 import type { JoinedPairFieldConfig } from '../field-config'

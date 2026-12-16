@@ -6,7 +6,7 @@ import {
   type FieldNoun,
 } from '@rpg/contracts'
 
-import type { FieldDigits } from '../../components/ui/field-digit-metrics'
+import type { FieldDigits } from '../../components/field/anatomy/field-digit-metrics'
 import type { FieldMessageCategory } from './field-error-map-category.lib'
 
 export const COMPACT_UNSET_PLACEHOLDER = '—'

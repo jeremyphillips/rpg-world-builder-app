@@ -2,7 +2,7 @@
 import { Icon } from './icon/icon'
 
 import { useTheme } from '../../providers/theme-provider.client'
-import { Switch } from './switch.client'
+import { Switch } from '../choice/switch.client'
 
 /**
  * Self-contained dark/light mode toggle for use in nav menus and toolbars.

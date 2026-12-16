@@ -1,9 +1,9 @@
-import { fieldWidthVariants } from '../components/ui/field-control.variants'
-import type { FieldLabelLayout } from '../components/ui/field-row-presentation.lib'
+import { fieldWidthVariants } from '../components/field/anatomy/field-control.variants'
+import type { FieldLabelLayout } from '../components/field/groups/field-row-presentation.lib'
 import {
   resolveFieldLabelAlignClassName,
   resolveFieldPresentation,
-} from '../components/ui/field-row-presentation.lib'
+} from '../components/field/groups/field-row-presentation.lib'
 import { cn } from '../lib/utils'
 import type { FilterChromeContextValue, FilterSelectPresentation } from './filter-chrome.context'
 import {

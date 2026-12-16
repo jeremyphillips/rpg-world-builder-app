@@ -12,7 +12,7 @@ import {
 import {
   flattenSelectFieldOptions,
   LevelRangeField,
-} from '../../../components/ui/level-range-field.client'
+} from '../../../components/field/level-range-field/level-range-field.client'
 import { buildFieldShellProps } from '../field-shell-props.lib'
 import {
   applyArrayFilterSelectOptions,
@@ -20,7 +20,7 @@ import {
 } from '../../context/array-field.context'
 import { useSchemaFieldSizing } from '../../context/form-section.context'
 import { resolveFirstFieldErrorMessage } from '../../errors/resolve-field-error-message'
-import type { FieldHintPosition } from '../../../components/ui/field.variants'
+import type { FieldHintPosition } from '../../../components/field/anatomy/field.variants'
 import type { LevelRangeFieldConfig } from '../../field-config'
 export interface LevelRangeFieldRendererProps {
   config: LevelRangeFieldConfig

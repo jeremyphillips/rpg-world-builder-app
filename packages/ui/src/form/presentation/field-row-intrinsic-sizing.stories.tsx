@@ -3,11 +3,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect } from 'storybook/test'
 
-import { Field } from '../../components/ui/field.client'
-import { FieldLayout } from '../../components/ui/field-layout'
-import { FieldRowAnatomyProvider } from '../../components/ui/field-row-anatomy.context'
-import { Input } from '../../components/ui/input.client'
-import { resolveFieldRowAnatomyPresentation } from '../../components/ui/field-row-anatomy.variants'
+import { Field } from '../../components/field/anatomy/field.client'
+import { FieldLayout } from '../../components/field/anatomy/field-layout'
+import { FieldRowAnatomyProvider } from '../../components/field/anatomy/field-row-anatomy.context'
+import { Input } from '../../components/field/primitives/input/input.client'
+import { resolveFieldRowAnatomyPresentation } from '../../components/field/anatomy/field-row-anatomy.variants'
 import {
   assertFieldIntrinsicRowParticipant,
   participantWidthDelta,

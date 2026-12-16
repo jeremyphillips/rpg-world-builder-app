@@ -1,5 +1,5 @@
 import { cn } from '../../lib/utils'
-import type { FieldSizeToken } from './field-sizing.variants'
+import type { FieldSizeToken } from '../field/anatomy/field-sizing.variants'
 import {
   resolveFieldGroupSegmentShellClasses,
   resolveFieldGroupSizeClass,
@@ -10,9 +10,9 @@ import {
   UI_FIELD_GROUP_VALUE_SLOT_STANDALONE_SLOT_CLASS,
   UI_FIELD_GROUP_VALUE_SLOT_START_CLASS,
   UI_FIELD_GROUP_VALUE_SLOT_START_COMPACT_CLASS,
-} from './field-group.styles'
-import { groupedDividerVariants } from './field-input-chrome.variants'
-import type { FieldSize } from './field.client'
+} from '../field/groups/field-group.styles'
+import { groupedDividerVariants } from '../field/anatomy/field-input-chrome.variants'
+import type { FieldSize } from '../field/anatomy/field.client'
 
 export type GroupedSegmentPosition = 'start' | 'middle' | 'end'
 export type GroupedSegmentSurface = 'default' | 'faint'
@@ -99,4 +99,4 @@ export function groupedSegmentShellClasses(
 }
 
 export { groupedDividerVariants }
-export type { GroupedDividerVariantProps } from './field-input-chrome.variants'
+export type { GroupedDividerVariantProps } from '../field/anatomy/field-input-chrome.variants'

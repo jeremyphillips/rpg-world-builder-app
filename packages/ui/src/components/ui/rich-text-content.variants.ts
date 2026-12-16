@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../lib/utils'
-import { type FieldSizeToken } from './field-sizing.variants'
+import { type FieldSizeToken } from '../field/anatomy/field-sizing.variants'
 
 const PROSE_MUTED_TOKENS =
   '[--tw-prose-body:var(--color-muted-foreground)] [--tw-prose-headings:var(--color-muted-foreground)] [--tw-prose-bold:var(--color-muted-foreground)] text-muted-foreground'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { groupedDividerVariants } from './field-input-chrome.variants'
+import { groupedDividerVariants } from '../field/anatomy/field-input-chrome.variants'
 import {
   groupedSegmentShellClasses,
   resolveGroupedSegmentSurface,

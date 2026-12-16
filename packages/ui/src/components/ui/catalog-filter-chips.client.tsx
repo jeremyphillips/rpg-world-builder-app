@@ -5,7 +5,7 @@ import { useOptionalFilterChrome } from '../../filters/filter-chrome.context'
 import { resolveFilterChipSize } from '../../filters/filter-presentation.lib'
 import type { FilterFieldPresentation } from '../../filters/filter-presentation.lib'
 import { cn } from '../../lib/utils'
-import { ChipsFieldOptions, type ChipSize } from './chips-field.client'
+import { ChipsFieldOptions, type ChipSize } from '../field/chips-field/chips-field.client'
 
 export type { ChipSize as CatalogFilterChipsSize }
 

@@ -2,7 +2,10 @@
 
 import type { ReactNode } from 'react'
 
-import type { FieldRhythm, FormHeadingScale } from '../../../components/ui/field.variants'
+import type {
+  FieldRhythm,
+  FormHeadingScale,
+} from '../../../components/field/anatomy/field.variants'
 import { cn } from '../../../lib/utils'
 import { formHeadingRowActionSlotClasses } from './form-heading-row.variants'
 

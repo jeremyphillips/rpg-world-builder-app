@@ -3,8 +3,8 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import type { FieldSize } from '../../components/ui/field.client'
-import { fieldAnatomyStackVariants } from '../../components/ui/field.variants'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
+import { fieldAnatomyStackVariants } from '../../components/field/anatomy/field.variants'
 import { normalizeFieldHint } from '../field-config'
 import type { FormHeading } from '../form-heading.lib'
 import {

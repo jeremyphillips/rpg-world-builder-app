@@ -2,9 +2,9 @@
 
 import { useController, useWatch } from 'react-hook-form'
 
-import { InputSelectField } from '../../../components/ui/input-select-field.client'
+import { InputSelectField } from '../../../components/field/input-select-field/input-select-field.client'
 import { buildFieldShellProps } from '../field-shell-props.lib'
-import type { FieldHintPosition } from '../../../components/ui/field.variants'
+import type { FieldHintPosition } from '../../../components/field/anatomy/field.variants'
 import { resolveValueDigitsFromConfig } from '../../config/input-field-value-digits.lib'
 import { resolveFirstFieldErrorMessage } from '../../errors/resolve-field-error-message'
 import { fieldDefaultValue, type InputSelectFieldConfig } from '../../field-config'

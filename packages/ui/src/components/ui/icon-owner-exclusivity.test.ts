@@ -10,7 +10,7 @@ import {
 import { badgeSizeVariants } from './badge.variants'
 import { chipSizeClass, type ChipSize } from './chip.lib'
 import { identityFrameFallbackVariants } from './identity-frame.variants'
-import { searchBarLeadingIconVariants } from './search-bar.variants'
+import { searchBarLeadingIconVariants } from '../field/search-bar/search-bar.variants'
 import { statusIconVariants } from './status-icon.variants'
 
 const BUTTON_ICON_SIZE_CLASSES = [

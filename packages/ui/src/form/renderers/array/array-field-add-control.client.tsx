@@ -17,7 +17,7 @@ import type {
   ButtonDropdownGroup,
   ButtonDropdownItem,
 } from '../../../components/ui/button-dropdown.types'
-import { resolveArrayAddButtonSize } from '../../../components/ui/field-sizing.variants'
+import { resolveArrayAddButtonSize } from '../../../components/field/anatomy/field-sizing.variants'
 import { cn } from '../../../lib/utils'
 import { useFieldPresentationSize } from '../../context/form-section.context'
 import type { ArrayAddActionConfig, ArrayAddActionLayout } from '../../field-config'

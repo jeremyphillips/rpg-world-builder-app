@@ -6,8 +6,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../components/ui/select.client'
-import type { FieldSize } from '../components/ui/field.client'
+} from '../components/field/primitives/select/select.client'
+import type { FieldSize } from '../components/field/anatomy/field.client'
 import { FILTER_SELECT_ALL_VALUE } from './filter-bar.variants'
 
 export type SharedFilterSelectOption = {

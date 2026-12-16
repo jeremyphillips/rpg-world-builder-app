@@ -4,9 +4,9 @@ import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.clie
 import {
   hasActiveFieldChrome,
   type FieldChrome,
-} from '../../../components/ui/field-chrome.variants'
-import { fieldWidthVariants } from '../../../components/ui/field-control.variants'
-import type { FieldSize } from '../../../components/ui/field.client'
+} from '../../../components/field/anatomy/field-chrome.variants'
+import { fieldWidthVariants } from '../../../components/field/anatomy/field-control.variants'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
 import { normalizeFieldHint, type SlotConfig } from '../../field-config'
 import type { FormHeading } from '../../form-heading.lib'
 import { resolveSlotHeading } from '../../resolve-container-heading.lib'

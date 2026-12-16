@@ -1,0 +1,56 @@
+import type { ReactNode } from 'react'
+import type { Control, FieldValues } from 'react-hook-form'
+
+import type { FieldSize } from '../anatomy/field.client'
+import type { FieldGroupDialogDisclosure } from './field-group-disclosure.types'
+import { validateSummaryDisclosureRequirements } from './field-group-collapse.lib'
+import { FieldGroupDialogDisclosure as FieldGroupDialogDisclosureView } from './field-group-dialog-disclosure.client'
+import type { FieldRhythm } from '../anatomy/field.variants'
+
+export type FieldGroupDialogRouteProps = {
+  id?: string
+  legend?: string
+  presentationSize: FieldSize
+  rhythm: FieldRhythm
+  className?: string
+  collapseKey: string
+  disclosure: FieldGroupDialogDisclosure
+  formControl?: Control<FieldValues>
+  namePrefix?: string
+  children: ReactNode
+}
+
+/** Renders dialog-disclosure groups after validating legend + form control. */
+export function FieldGroupDialogRoute({
+  id,
+  legend,
+  presentationSize,
+  rhythm,
+  className,
+  collapseKey,
+  disclosure,
+  formControl,
+  namePrefix,
+  children,
+}: FieldGroupDialogRouteProps) {
+  const { legend: resolvedLegend, formControl: resolvedFormControl } =
+    validateSummaryDisclosureRequirements(legend, formControl)
+  const legendId = `${id ?? collapseKey}-legend`
+  const panelId = `${id ?? collapseKey}-panel`
+
+  return (
+    <FieldGroupDialogDisclosureView
+      legend={resolvedLegend}
+      legendId={legendId}
+      panelId={panelId}
+      size={presentationSize}
+      rhythm={rhythm}
+      className={className}
+      disclosure={disclosure}
+      control={resolvedFormControl}
+      namePrefix={namePrefix}
+    >
+      {children}
+    </FieldGroupDialogDisclosureView>
+  )
+}

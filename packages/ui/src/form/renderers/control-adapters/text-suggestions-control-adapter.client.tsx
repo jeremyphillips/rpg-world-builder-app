@@ -1,11 +1,11 @@
 'use client'
 
-import type { FieldSize } from '../../../components/ui/field.client'
-import { Field } from '../../../components/ui/field.client'
-import { Input } from '../../../components/ui/input.client'
-import { fieldAnatomyStackVariants } from '../../../components/ui/field.variants'
-import { TextSuggestionsActions } from '../../../components/ui/text-suggestions-field-parts.client'
-import { useTextSuggestionsField } from '../../../components/ui/text-suggestions-field.use.client'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
+import { Field } from '../../../components/field/anatomy/field.client'
+import { Input } from '../../../components/field/primitives/input/input.client'
+import { fieldAnatomyStackVariants } from '../../../components/field/anatomy/field.variants'
+import { TextSuggestionsActions } from '../../../components/field/text-suggestions-field/text-suggestions-field-parts.client'
+import { useTextSuggestionsField } from '../../../components/field/text-suggestions-field/text-suggestions-field.use.client'
 
 export type TextSuggestionsControlAdapterProps = {
   id: string

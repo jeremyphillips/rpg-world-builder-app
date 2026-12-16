@@ -8,7 +8,7 @@
         "count": 1
       }
     },
-    "packages/ui/src/components/ui/field-control-surface.variants.ts": {
+    "packages/ui/src/components/field/anatomy/field-control-surface.variants.ts": {
       "--field-control-bg": {
         "category": "variant-resolver",
         "reason": "Maps field surface tone to the control background custom property.",

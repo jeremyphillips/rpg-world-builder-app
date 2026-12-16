@@ -24,7 +24,7 @@ import {
   UI_CHOICE_CONTROL_KIND_CLASSES,
   CHOICE_CONTROL_INDICATOR_SIZE_SPECS,
   CHOICE_CONTROL_KIND_SPECS,
-} from '../components/ui/choice-control.styles'
+} from '../components/choice/choice-control.styles'
 import {
   UI_COMPACT_CONTROL_SIZE_CLASSES,
   COMPACT_CONTROL_RECIPE_SPECS,
@@ -42,15 +42,15 @@ import {
   FIELD_CONTROL_DIGITS_SIZE_SPECS,
   FIELD_CONTROL_MULTILINE_SIZE_SPECS,
   FIELD_CONTROL_SIZE_SPECS,
-} from '../components/ui/field-control.styles'
+} from '../components/field/anatomy/field-control.styles'
 import {
   UI_FIELD_GROUP_SIZE_CLASSES,
   FIELD_GROUP_SIZE_SPECS,
-} from '../components/ui/field-group.styles'
+} from '../components/field/groups/field-group.styles'
 import {
   UI_FLOATING_LABEL_SIZE_CLASSES,
   FLOATING_LABEL_SIZE_SPECS,
-} from '../components/ui/floating-label-field.styles'
+} from '../components/field/anatomy/floating-label-field.styles'
 import {
   UI_INTERACTIVE_ROW_HOVER_CLASSES,
   UI_INTERACTIVE_ROW_SELECTED_CLASSES,

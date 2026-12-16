@@ -1,5 +1,5 @@
 import { cn } from '../../lib/utils'
-import { fieldGroupedSegmentEndClasses } from './field-input-chrome.variants'
+import { fieldGroupedSegmentEndClasses } from '../field/anatomy/field-input-chrome.variants'
 import { interactiveFocusVariants } from './interactive-focus.variants'
 import {
   BUTTON_VARIANT_TO_APPEARANCE,

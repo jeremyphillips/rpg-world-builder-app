@@ -1,4 +1,4 @@
-import type { FieldHintPosition } from '../../components/ui/field.variants'
+import type { FieldHintPosition } from '../../components/field/anatomy/field.variants'
 
 import type { BaseFieldConfig, FieldHintConfig, FieldHintIcon } from './field-base.types'
 import type { FieldDynamicHint } from './field-dynamic.types'

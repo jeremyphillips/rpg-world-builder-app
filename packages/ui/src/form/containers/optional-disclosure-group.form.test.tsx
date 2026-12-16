@@ -6,7 +6,7 @@ import { FormProvider, useForm, useFormContext, type UseFormReturn } from 'react
 import {
   fieldAnatomyStackVariants,
   fieldStackRhythmVariants,
-} from '../../components/ui/field.variants'
+} from '../../components/field/anatomy/field.variants'
 import { FormItems } from './form-items.client'
 import { FormRhythmStack, FormSectionContext } from '../context/form-section.context'
 import { DEFAULT_FORM_DENSITY, resolveFormDensity } from '../form-density'

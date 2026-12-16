@@ -3794,7 +3794,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/radio-card-field.stories.tsx",
+      "path": "packages/ui/src/components/field/radio-group-field/__stories__/radio-card-field.stories.tsx",
       "line": 17,
       "column": 7,
       "context": "story_fixture",
@@ -3803,7 +3803,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/radio-card-field.stories.tsx",
+      "path": "packages/ui/src/components/field/radio-group-field/__stories__/radio-card-field.stories.tsx",
       "line": 18,
       "column": 63,
       "context": "story_fixture",
@@ -3812,7 +3812,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
       "line": 19,
       "column": 7,
       "context": "story_fixture",
@@ -3821,7 +3821,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
       "line": 20,
       "column": 63,
       "context": "story_fixture",
@@ -3830,7 +3830,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
       "line": 75,
       "column": 18,
       "context": "story_fixture",
@@ -3839,7 +3839,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
       "line": 76,
       "column": 29,
       "context": "story_fixture",
@@ -3848,7 +3848,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
       "line": 81,
       "column": 18,
       "context": "story_fixture",

@@ -7,7 +7,7 @@ import { Modal } from './modal.client'
 import { Button } from './button.client'
 import { IconContainer } from './icon-container.client'
 import { ConfirmDialog } from './confirm-dialog.client'
-import { Input } from './input.client'
+import { Input } from '../field/primitives/input/input.client'
 import { DialogPanelScrollRegion } from './dialog-panel-scroll-region.client'
 import { useModal } from '../../hooks/use-modal'
 

@@ -2,11 +2,11 @@
 
 import type { ReactElement } from 'react'
 
-import { Checkbox } from '../../../components/ui/checkbox.client'
-import { FormField } from '../../../components/ui/form-field'
-import type { FieldControlRegionParticipation } from '../../../components/ui/field-region-participation.lib'
-import { splitOptionalDisclosureSummary } from '../../../components/ui/optional-disclosure-inherited.lib'
-import { OptionalDisclosureInheritedLine } from '../../../components/ui/optional-disclosure-inherited-line.client'
+import { Checkbox } from '../../../components/choice/checkbox.client'
+import { FormField } from '../../../components/field/anatomy/form-field'
+import type { FieldControlRegionParticipation } from '../../../components/field/anatomy/field-region-participation.lib'
+import { splitOptionalDisclosureSummary } from '../../../components/field/anatomy/optional-disclosure-inherited.lib'
+import { OptionalDisclosureInheritedLine } from '../../../components/field/anatomy/optional-disclosure-inherited-line.client'
 import type { BooleanFieldConfig } from '../../field-config'
 import type { RegisteredFieldChrome } from '../presence/field-presence.types'
 import { useFieldPresenceFrame } from '../presence/use-field-presence-frame.client'

@@ -3,9 +3,9 @@
 import { useContext, useEffect, useMemo, useRef } from 'react'
 import { useController, type UseControllerReturn } from 'react-hook-form'
 
-import { InlineSentenceField } from '../../../../components/ui/inline-sentence-field.client'
+import { InlineSentenceField } from '../../../../components/field/inline-sentence-field/inline-sentence-field.client'
 import { buildFieldShellProps } from '../../field-shell-props.lib'
-import { assertAllowedJoinedPairComposition } from '../../../../components/ui/joined-pair-field.lib'
+import { assertAllowedJoinedPairComposition } from '../../../../components/field/joined-pair-field/joined-pair-field.lib'
 import {
   coerceInlineSentenceSelectValue,
   filterVisibleInlineSentenceSegments,
@@ -16,7 +16,7 @@ import {
   isInlineSentenceJoinedPairSegment,
   MAX_INLINE_SENTENCE_BOUND_CONTROLLERS,
   resolveInlineSentenceSelectChange,
-} from '../../../../components/ui/inline-sentence-field.lib'
+} from '../../../../components/field/inline-sentence-field/inline-sentence-field.lib'
 import type {
   InlineSentenceBoundChips,
   InlineSentenceBoundControl,
@@ -26,8 +26,8 @@ import type {
   InlineSentenceBoundSelect,
   InlineSentenceJoinedPairSegment,
   InlineSentenceSelectSegment,
-} from '../../../../components/ui/inline-sentence-field.types'
-import { useFieldRowParticipation } from '../../../../components/ui/field-row-anatomy.context'
+} from '../../../../components/field/inline-sentence-field/inline-sentence-field.types'
+import { useFieldRowParticipation } from '../../../../components/field/anatomy/field-row-anatomy.context'
 import {
   ArrayItemPresentationContext,
   resolvePresentedFieldValidation,

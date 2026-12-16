@@ -1,8 +1,8 @@
 import type { FieldNoun } from '@rpg/contracts'
 
-import type { FieldDigits } from '../../../components/ui/field-digit-metrics'
-import type { FieldWidth } from '../../../components/ui/field-control.variants'
-import type { SelectLabelPosition } from '../../../components/ui/select-field'
+import type { FieldDigits } from '../../../components/field/anatomy/field-digit-metrics'
+import type { FieldWidth } from '../../../components/field/anatomy/field-control.variants'
+import type { SelectLabelPosition } from '../../../components/field/select-field/select-field'
 import type {
   ComboboxFieldConfig,
   FieldConfig,
@@ -16,7 +16,7 @@ import type { TrailingFieldActionConfig } from '../../field-config/field-base.ty
 import type {
   JoinedPairEndOccupantConfig,
   JoinedPairStartOccupantConfig,
-} from '../../../components/ui/joined-pair-field.types'
+} from '../../../components/field/joined-pair-field/joined-pair-field.types'
 import {
   booleanValueBinding,
   booleanValuePopulated,

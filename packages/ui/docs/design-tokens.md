@@ -176,7 +176,7 @@ Do not merge text-tuned values onto solid status hues.
   unusual shell context — e.g. `resolveFieldControlSurfaceClasses('default' | 'onMuted')`
   on a region wrapper (`field-control-surface.variants.ts`). Do not add shared.utilities.css parent
   cascade rules under `.bg-surface-*`.
-- **Single recipe owner:** [`field-input-chrome.variants.ts`](../src/components/ui/field-input-chrome.variants.ts).
+- **Single recipe owner:** [`field-input-chrome.variants.ts`](../src/components/field/anatomy/field-input-chrome.variants.ts).
 - Individual controls import that recipe; do not reconstruct field chrome with ad-hoc opacity stacks.
 
 Switch unchecked track uses `--switch-track*` — separate from field border ownership.

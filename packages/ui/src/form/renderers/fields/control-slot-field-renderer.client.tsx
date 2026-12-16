@@ -3,15 +3,15 @@
 import * as React from 'react'
 import { isValidElement, type ReactElement } from 'react'
 
-import { FormField } from '../../../components/ui/form-field'
+import { FormField } from '../../../components/field/anatomy/form-field'
 import {
   hasActiveFieldChrome,
   pickFieldChromeProps,
   resolveFieldChromeProps,
-} from '../../../components/ui/field-chrome.variants'
-import { resolveFieldAnatomyWidth } from '../../../components/ui/field-chrome.variants'
-import { useFieldRowParticipation } from '../../../components/ui/field-row-anatomy.context'
-import { fieldWidthVariants } from '../../../components/ui/field-control.variants'
+} from '../../../components/field/anatomy/field-chrome.variants'
+import { resolveFieldAnatomyWidth } from '../../../components/field/anatomy/field-chrome.variants'
+import { useFieldRowParticipation } from '../../../components/field/anatomy/field-row-anatomy.context'
+import { fieldWidthVariants } from '../../../components/field/anatomy/field-control.variants'
 import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.client'
 import { useFieldErrorPresentation } from '../../context/array-item-presentation.context'
 import { useFieldPresentationSize, useFormSectionContext } from '../../context/form-section.context'

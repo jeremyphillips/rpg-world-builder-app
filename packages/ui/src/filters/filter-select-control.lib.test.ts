@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   UI_FIELD_CONTROL_TRIGGER_FILL_CLASS,
   UI_FIELD_CONTROL_TRIGGER_FIT_CLASS,
-} from '../components/ui/field-control.styles'
+} from '../components/field/anatomy/field-control.styles'
 import { resolveFilterSelectTriggerClassName } from './filter-select-control.lib'
 
 describe('resolveFilterSelectTriggerClassName', () => {

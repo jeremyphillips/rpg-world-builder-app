@@ -4,10 +4,13 @@ import * as React from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 
 import { cn } from '../../lib/utils'
-import { fieldInputInvalidClasses, fieldGroupedShellClasses } from './field-input-chrome.variants'
+import {
+  fieldInputInvalidClasses,
+  fieldGroupedShellClasses,
+} from '../field/anatomy/field-input-chrome.variants'
 import { createRichTextEditorExtensions } from './rich-text-editor-extensions'
 import { richTextEditorProseClasses } from './rich-text-content.variants'
-import type { FieldSize } from './field.client'
+import type { FieldSize } from '../field/anatomy/field.client'
 import { normalizeRichTextHtml, richTextHtmlEquals } from './rich-text-html'
 import type { RichTextLinkContext } from './rich-text-editor-link.lib'
 import { RichTextEditorToolbar } from './rich-text-editor-toolbar.client'

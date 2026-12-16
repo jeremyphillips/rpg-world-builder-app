@@ -46,7 +46,7 @@ import { ActionIcon } from './action-icon.client'
 import { cn } from '../../lib/utils'
 import { borderStrength } from './border-strength'
 import { Button } from './button.client'
-import { Checkbox } from './checkbox.client'
+import { Checkbox } from '../choice/checkbox.client'
 import { Icon } from './icon/icon'
 import {
   DropdownMenu,
@@ -55,7 +55,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './dropdown-menu.client'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select.client'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../field/primitives/select/select.client'
 import { InfoTooltip } from './tooltip.client'
 import { Table, TableBody, TableCaption, TableHeader } from './table'
 import { interactiveRowVariants } from './interactive-row.variants'

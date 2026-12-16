@@ -2,10 +2,10 @@
 
 import * as React from 'react'
 
-import { Input } from '../../../components/ui/input.client'
-import type { FieldSize } from '../../../components/ui/field.client'
-import { usePrimitiveControlSize } from '../../../components/ui/field-primitive-control-size.client'
-import { TextFieldTrailingAction } from '../../../components/ui/text-field-trailing-action.client'
+import { Input } from '../../../components/field/primitives/input/input.client'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
+import { usePrimitiveControlSize } from '../../../components/field/anatomy/field-primitive-control-size.client'
+import { TextFieldTrailingAction } from '../../../components/field/text-field/text-field-trailing-action.client'
 import type { TrailingFieldActionConfig } from '../../field-config/field-base.types'
 
 export type TextControlAdapterProps = Omit<

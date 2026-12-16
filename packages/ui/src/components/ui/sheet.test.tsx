@@ -5,7 +5,7 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { Sheet } from './sheet.client'
 import { Button } from './button.client'
-import { ComboboxField } from './combobox-field.client'
+import { ComboboxField } from '../field/combobox-field/combobox-field.client'
 import { dialogPanelActionRowClasses } from './dialog-panel.variants'
 
 function renderSheet(contentProps: Record<string, unknown> = {}) {

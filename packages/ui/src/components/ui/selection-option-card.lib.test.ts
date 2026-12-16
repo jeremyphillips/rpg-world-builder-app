@@ -6,10 +6,10 @@ import { describe, expect, it } from 'vitest'
 
 import { cardSurfaceVariants } from './card.variants'
 import { optionCardEmbeddedSlotClassName } from './selection-option-card.lib'
-import { radioCardVariants } from './radio-card.variants'
+import { radioCardVariants } from '../choice/radio-card.variants'
 
 const radioCardCss = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), 'ui-radio-card.css'),
+  join(dirname(fileURLToPath(import.meta.url)), '../choice/ui-radio-card.css'),
   'utf8',
 )
 

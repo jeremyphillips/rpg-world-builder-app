@@ -1,7 +1,10 @@
 import { cn } from '../../lib/utils'
 import { borderStrength } from './border-strength'
 import { establishSurfaceCurrent } from './surface-current.lib'
-import { fieldSurfaceRaisedShadowClasses, insetPanelSunkenShadowClasses } from './field-surface.lib'
+import {
+  fieldSurfaceRaisedShadowClasses,
+  insetPanelSunkenShadowClasses,
+} from '../field/anatomy/field-surface.lib'
 import type { SemanticTone, SurfaceConfig, VisualEmphasis } from './visual-vocabulary.types'
 
 export type SemanticSurfaceTone = Exclude<SemanticTone, 'neutral'>

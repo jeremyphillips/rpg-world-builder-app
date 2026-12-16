@@ -2,11 +2,11 @@
 
 import { isValidElement, type ReactElement, type ReactNode } from 'react'
 
-import type { FieldSize } from '../../../components/ui/field.client'
-import { OptionalDisclosureAction } from '../../../components/ui/optional-disclosure-action.client'
-import { splitOptionalDisclosureSummary } from '../../../components/ui/optional-disclosure-inherited.lib'
-import { OptionalDisclosureInheritedLine } from '../../../components/ui/optional-disclosure-inherited-line.client'
-import { OptionalDisclosureSourcePreview } from '../../../components/ui/optional-disclosure-source-preview.client'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
+import { OptionalDisclosureAction } from '../../../components/field/anatomy/optional-disclosure-action.client'
+import { splitOptionalDisclosureSummary } from '../../../components/field/anatomy/optional-disclosure-inherited.lib'
+import { OptionalDisclosureInheritedLine } from '../../../components/field/anatomy/optional-disclosure-inherited-line.client'
+import { OptionalDisclosureSourcePreview } from '../../../components/field/anatomy/optional-disclosure-source-preview.client'
 import { FormHeadingRow } from '../../presentation/form-heading-row'
 import type { FieldPresenceRegionNodes } from './field-presence.types'
 import type { FieldPresenceState } from './use-field-presence-state.client'

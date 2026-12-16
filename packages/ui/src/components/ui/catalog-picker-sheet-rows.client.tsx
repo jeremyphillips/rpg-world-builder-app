@@ -3,7 +3,7 @@
 import * as React from 'react'
 
 import { CollapsibleListItem } from './collapsible-list-item'
-import { RadioGroup } from './radio-group.client'
+import { RadioGroup } from '../choice/radio-group.client'
 import type {
   CatalogPickerCollapsibleRowRenderArgs,
   CatalogPickerSheetProps,

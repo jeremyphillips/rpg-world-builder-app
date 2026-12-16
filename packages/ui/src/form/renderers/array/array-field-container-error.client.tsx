@@ -2,7 +2,7 @@
 
 import { useFormState } from 'react-hook-form'
 
-import { FieldErrorText, type FieldSize } from '../../../components/ui/field.client'
+import { FieldErrorText, type FieldSize } from '../../../components/field/anatomy/field.client'
 import { useFieldErrorPresentation } from '../../context/array-item-presentation.context'
 import { resolveNestedFieldErrorMessage } from '../../errors/resolve-field-error-message'
 

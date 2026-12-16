@@ -1,6 +1,11 @@
 'use client'
 
-import { Select, SelectContent, SelectTrigger, SelectValue } from '../components/ui/select.client'
+import {
+  Select,
+  SelectContent,
+  SelectTrigger,
+  SelectValue,
+} from '../components/field/primitives/select/select.client'
 import { SharedFilterSelectMenu } from './shared-filter-select.client'
 import { useFilterChrome } from './filter-chrome.context'
 import { getEffectiveFilterValue } from './filter-engine'
@@ -11,7 +16,7 @@ import {
 } from './filter-select-field-chrome.client'
 import { resolveFilterSelectControlView } from './filter-select-control.lib'
 import type { FilterFieldPresentation } from './filter-presentation.lib'
-import type { FieldWidth } from '../components/ui/field-control.variants'
+import type { FieldWidth } from '../components/field/anatomy/field-control.variants'
 import type {
   FilterFieldId,
   FilterFieldOptionsContext,

@@ -46,7 +46,7 @@ export const UI_INSET_PANEL_SIZE_CLASSES = [
 export {
   UI_CHOICE_CONTROL_INDICATOR_SIZE_CLASSES,
   UI_CHOICE_CONTROL_KIND_CLASSES,
-} from '../components/ui/choice-control.styles'
+} from '../components/choice/choice-control.styles'
 export { UI_COMPACT_CONTROL_SIZE_CLASSES } from '../components/ui/compact-control.styles'
 export { UI_BADGE_SIZE_CLASSES } from '../components/ui/badge.variants'
 export { UI_CHIP_REMOVE_SIZE_CLASSES, UI_CHIP_SIZE_CLASSES } from '../components/ui/chip.lib'
@@ -56,12 +56,12 @@ export {
   UI_FIELD_CONTROL_SIZE_CLASSES,
   UI_FIELD_CONTROL_TRIGGER_FLOW_CLASSES,
   UI_FIELD_CONTROL_WIDTH_CLASSES,
-} from '../components/ui/field-control.styles'
+} from '../components/field/anatomy/field-control.styles'
 export {
   UI_FIELD_GROUP_LAYOUT_CLASSES,
   UI_FIELD_GROUP_SIZE_CLASSES,
-} from '../components/ui/field-group.styles'
-export { UI_FLOATING_LABEL_SIZE_CLASSES } from '../components/ui/floating-label-field.styles'
+} from '../components/field/groups/field-group.styles'
+export { UI_FLOATING_LABEL_SIZE_CLASSES } from '../components/field/anatomy/floating-label-field.styles'
 export {
   UI_INTERACTIVE_ROW_HOVER_CLASSES,
   UI_INTERACTIVE_ROW_SELECTED_CLASSES,
