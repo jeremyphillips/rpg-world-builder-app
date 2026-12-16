@@ -304,13 +304,13 @@ Adapters resolve effective hint presentation once. `Field.Root` stores that `hin
 
 Field-owned recommendations (single inline quick-add **or** a grouped outline list) share one
 placement band: **below label/hint, above the control**. Cardinality does not change placement —
-[`FieldLayout`](../../packages/ui/src/components/field/anatomy/field-layout.tsx) owns the band via
+[`FieldLayout`](../src/components/field/anatomy/field-layout.tsx) owns the band via
 `FieldLayoutRecommendation` (`FieldRecommendation | FieldRecommendationGroup`).
 
-Pass `recommendation` on [`FormField`](../../packages/ui/src/components/field/anatomy/form-field.tsx),
-[`FieldLayout`](../../packages/ui/src/components/field/anatomy/field-layout.tsx), leaf wrappers such as
-[`ComboboxField`](../../packages/ui/src/components/field/combobox-field/combobox-field.client.tsx), or schema-driven
-combobox fields via `recommendation` / `recommendationResolve` on [`ComboboxFieldConfig`](../../packages/ui/src/form/field-config/choice-fields.types.ts).
+Pass `recommendation` on [`FormField`](../src/components/field/anatomy/form-field.tsx),
+[`FieldLayout`](../src/components/field/anatomy/field-layout.tsx), leaf wrappers such as
+[`ComboboxField`](../src/components/field/combobox-field/combobox-field.client.tsx), or schema-driven
+combobox fields via `recommendation` / `recommendationResolve` on [`ComboboxFieldConfig`](../src/form/field-config/choice-fields.types.ts).
 
 ```ts
 type FieldLayoutRecommendation = FieldRecommendation | FieldRecommendationGroup
@@ -325,7 +325,7 @@ type FieldLayoutRecommendation = FieldRecommendation | FieldRecommendationGroup
   the feature layer; the renderer only wires placement.
 
 **Collection recommendations.** For inventory-style hosts (e.g. monster equipment), render
-[`FieldRecommendationGroupView`](../../packages/ui/src/components/field/anatomy/field-recommendation.client.tsx)
+[`FieldRecommendationGroupView`](../src/components/field/anatomy/field-recommendation.client.tsx)
 with `placement="collection"` above the list or empty state. Same `FieldRecommendationGroup` shape;
 the collection host owns recommendation → list spacing (`FieldRecommendationGroupView` internal
 heading/action spacing only). Do not add sibling `FormItem` slots or monster-specific layout

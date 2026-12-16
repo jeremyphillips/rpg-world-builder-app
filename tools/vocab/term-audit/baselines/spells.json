@@ -35647,17 +35647,8 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/ui/optional-field-disclosure.test.tsx",
-      "line": 339,
-      "column": 19,
-      "context": "test_expectation",
-      "disposition": "unknown",
-      "value": "spell-field",
-      "variantForms": ["singular"]
-    },
-    {
-      "path": "packages/ui/src/components/ui/optional-field-disclosure.test.tsx",
-      "line": 340,
+      "path": "packages/ui/src/form/renderers/fields/optional-disclosure/optional-disclosure-select.form.test.tsx",
+      "line": 59,
       "column": 20,
       "context": "test_expectation",
       "disposition": "unknown",
@@ -35665,26 +35656,17 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/ui/optional-field-disclosure.test.tsx",
-      "line": 341,
-      "column": 18,
+      "path": "packages/ui/src/form/renderers/fields/optional-disclosure/optional-disclosure-select.form.test.tsx",
+      "line": 64,
+      "column": 25,
       "context": "test_expectation",
       "disposition": "unknown",
       "value": "Pin specific spell",
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/ui/optional-field-disclosure.test.tsx",
-      "line": 342,
-      "column": 27,
-      "context": "test_expectation",
-      "disposition": "unknown",
-      "value": "Pin specific spell",
-      "variantForms": ["singular"]
-    },
-    {
-      "path": "packages/ui/src/components/ui/optional-field-disclosure.test.tsx",
-      "line": 354,
+      "path": "packages/ui/src/form/renderers/fields/optional-disclosure/optional-disclosure-select.form.test.tsx",
+      "line": 72,
       "column": 47,
       "context": "test_expectation",
       "disposition": "unknown",

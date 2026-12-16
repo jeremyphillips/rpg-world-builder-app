@@ -30,15 +30,15 @@ identities must declare `composition` on every `SlotConfig`.
 Every form container or renderer component has **one semantically named entry file** that
 matches the exported component name in kebab-case:
 
-| Component                | Entry file                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `ArrayFieldRenderer`     | [`array-field-renderer.client.tsx`](../src/form/renderers/array/array-field-renderer.client.tsx)       |
-| `ArrayFormItemSection`   | [`array-form-item-section.client.tsx`](../src/form/renderers/array/array-form-item-section.client.tsx) |
-| `ConditionalArrayField`  | [`conditional-array-field.client.tsx`](../src/form/renderers/array/conditional-array-field.client.tsx) |
-| `ColumnsFieldSection`    | [`form-columns-section.client.tsx`](../src/form/containers/form-columns-section.client.tsx)            |
-| `SlotFieldRenderer`      | [`slot-field-renderer.client.tsx`](../src/form/renderers/fields/slot-field-renderer.client.tsx)        |
-| `DisplayFormItemSection` | [`display-field-renderer.client.tsx`](../src/form/renderers/fields/display-field-renderer.client.tsx)  |
-| `FieldRenderer`          | [`field-renderer.client.tsx`](../src/form/renderers/field-renderer.client.tsx)                         |
+| Component                | Entry file                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `ArrayFieldRenderer`     | [`array-field-renderer.client.tsx`](../../src/form/renderers/array/array-field-renderer.client.tsx)       |
+| `ArrayFormItemSection`   | [`array-form-item-section.client.tsx`](../../src/form/renderers/array/array-form-item-section.client.tsx) |
+| `ConditionalArrayField`  | [`conditional-array-field.client.tsx`](../../src/form/renderers/array/conditional-array-field.client.tsx) |
+| `ColumnsFieldSection`    | [`form-columns-section.client.tsx`](../../src/form/containers/form-columns-section.client.tsx)            |
+| `SlotFieldRenderer`      | [`slot-field-renderer.client.tsx`](../../src/form/renderers/fields/slot-field-renderer.client.tsx)        |
+| `DisplayFormItemSection` | [`display-field-renderer.client.tsx`](../../src/form/renderers/fields/display-field-renderer.client.tsx)  |
+| `FieldRenderer`          | [`field-renderer.client.tsx`](../../src/form/renderers/field-renderer.client.tsx)                         |
 
 Convention: `NewComponent` → `new-component.client.tsx`. Supporting hooks, variants, and
 presentational sub-parts live alongside the entry file in the same folder; they are not
@@ -466,12 +466,12 @@ control or slot. The array path itself still claims container issues such as
 `too_small`.
 
 **Implementation:** `form-item-node` dispatches `kind: 'array'` to
-[`array-form-item-section.client.tsx`](../src/form/renderers/array/array-form-item-section.client.tsx)
-(or [`conditional-array-field.client.tsx`](../src/form/renderers/array/conditional-array-field.client.tsx)
+[`array-form-item-section.client.tsx`](../../src/form/renderers/array/array-form-item-section.client.tsx)
+(or [`conditional-array-field.client.tsx`](../../src/form/renderers/array/conditional-array-field.client.tsx)
 when `visibility` is set). Both render
-[`array-field-renderer.client.tsx`](../src/form/renderers/array/array-field-renderer.client.tsx)
+[`array-field-renderer.client.tsx`](../../src/form/renderers/array/array-field-renderer.client.tsx)
 — the array entry component. Per-row chrome lives in
-[`array-field-item-content.client.tsx`](../src/form/renderers/array/item/content/array-field-item-content.client.tsx).
+[`array-field-item-content.client.tsx`](../../src/form/renderers/array/item/content/array-field-item-content.client.tsx).
 See [Component entry files](#component-entry-files).
 
 ```ts

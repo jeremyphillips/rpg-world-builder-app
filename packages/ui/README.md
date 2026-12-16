@@ -321,18 +321,29 @@ import { getAssetUrl } from '@rpg/contracts'
 
 CDN upgrade: set `STORAGE_BASE_URL=https://cdn.example.com` — zero code changes.
 
+## Placement and barrels
+
+- **Owner-named families** live under `src/components/<family>/`. There is no flat `ui/` bucket under `components/`. The `field/` family splits shared anatomy, groups, and primitives from per-wrapper clusters (`text-field/`, `combobox-field/`, …).
+- **Verification artifacts** nest per module: `__tests__/<name>.test.tsx`, `__stories__/<name>.stories.tsx`, and `__stories__/__snapshots__/` when needed — see [verification-artifacts.md](../../docs/verification-artifacts.md).
+- **Public exports** go through `src/index.ts` (package entry). Consumers import from `@rpg/ui`, not deep paths.
+- **Family barrels:** compound families may expose a narrow `index.ts` that re-exports only symbols wired from `src/index.ts`. Single-entry leaves do not get a barrel.
+- **Internal imports:** modules inside a family use relative paths to siblings. Never import the family `index.ts` from within the same family (avoids cycles and hidden re-export drift).
+- **CSS:** co-located `<name>.css` moves with its component; register new sheets via `@import` in `src/styles/components.css`.
+
 ## Adding a new shadcn primitive
 
-A primitive follows the CVA file layout (all under `src/components/ui/`):
+A primitive follows the CVA file layout inside its owner family directory (for example `src/components/button/`):
 
 ```text
-index.ts            # barrel re-export
-<name>.variants.ts  # CVA prop mapping (classes or semantic `ui-*` lookups)
+<name>.variants.ts  # optional — CVA prop mapping (classes or semantic `ui-*` lookups)
 <name>.css          # optional — semantic control presentation (@layer components)
 <name>.styles.ts    # optional — ClassReference specs shared by CVA and Storybook
 <name>.tsx          # component (server) — or <name>.client.tsx if interactive
-<name>.stories.tsx  # CSF3 story (required for every component)
 <name>.types.ts     # optional shared types
+__stories__/
+  <name>.stories.tsx  # CSF3 story (required for every component)
+__tests__/
+  <name>.test.tsx     # logic-bearing or interactive components
 ```
 
 1. Follow [AGENTS.md](../../AGENTS.md#styling-conventions) and
@@ -345,14 +356,14 @@ index.ts            # barrel re-export
    buttons and form controls → [semantic-control-css.md](docs/semantic-control-css.md).
    The shadcn CLI can scaffold a starting point: `pnpm dlx shadcn@latest add <name>`
    (config lives in `components.json`).
-2. The component file composes classes with `cn` from `../../lib/utils` (match the
-   new-york style of the existing primitives). If it is interactive, name it
-   `<name>.client.tsx` and add `'use client'` at the top so Next.js RSC works; a
+2. The component file composes classes with `cn` from `src/lib/utils` (depth varies by
+   family folder — match the new-york style of existing primitives). If it is interactive,
+   name it `<name>.client.tsx` and add `'use client'` at the top so Next.js RSC works; a
    non-interactive (server) component is `<name>.tsx` with no directive.
-3. Re-export it from `src/index.ts`.
-4. Add a `<name>.stories.tsx` for **every** component (CSF3), and a
-   `<name>.test.tsx` for logic-bearing or interactive components. Default
-   placement is nested `__tests__/` / `__stories__/` — see
+3. Re-export it from `src/index.ts` (add to a family `index.ts` first only when the family
+   already uses that barrel pattern).
+4. Add nested `__stories__/<name>.stories.tsx` for **every** component (CSF3), and
+   `__tests__/<name>.test.tsx` for logic-bearing or interactive components — see
    [verification-artifacts.md](../../docs/verification-artifacts.md). Every
    UI/interactive component must pass Vitest axe (CI-only via `itAxe` /
    `expectNoAxeViolations`; local `FORCE_AXE=1` to opt in), Storybook
