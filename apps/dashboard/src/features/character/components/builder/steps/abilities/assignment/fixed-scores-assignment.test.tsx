@@ -102,11 +102,6 @@ describe('FixedScoresAssignment', () => {
   it('shows the score pool in a dashed container when nothing is assigned', () => {
     const { container } = renderAssignment()
 
-    expect(screen.getByRole('heading', { name: 'Fixed scores' })).toBeInTheDocument()
-    expect(
-      screen.getByText('Drag each score onto an ability, or choose scores manually.'),
-    ).toBeInTheDocument()
-
     const pool = within(getScorePoolSection())
     expect(pool.getByText('6 scores remaining')).toBeInTheDocument()
     expect(container.querySelector('.ui-inset-panel--dashed')).toBeInTheDocument()

@@ -27,8 +27,6 @@ import {
   characterBuilderAbilityRecommendationMessages,
   fillEmptyAbilitiesWithClassRecommendations,
   formatFieldMessage,
-  getAbilityGenerationMethodAssignmentDescription,
-  getAbilityGenerationMethodDisplayName,
   getAvailableStandardArrayScores,
   mergeSuggestedAssignmentIntoScores,
   resolveAbilityScorePoolActionState,
@@ -281,7 +279,6 @@ export function FixedScoresAssignment({
   classStepApplicable = false,
   recommendation = null,
 }: FixedScoresAssignmentProps) {
-  const introId = useId()
   const poolId = useId()
   const form = useFormContext<AbilitiesFormValues>()
   const watchedValues = useWatch<AbilitiesFormValues>()
@@ -306,9 +303,6 @@ export function FixedScoresAssignment({
       ? characterBuilderAbilityRecommendationMessages.clearScores()
       : characterBuilderAbilityRecommendationMessages.autoFillRemaining(),
   )
-
-  const methodHeading = getAbilityGenerationMethodDisplayName('standard-array')
-  const methodDescription = getAbilityGenerationMethodAssignmentDescription('standard-array')
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -421,13 +415,6 @@ export function FixedScoresAssignment({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <Text as="h3" id={introId} variant="label">
-          {methodHeading}
-        </Text>
-        {methodDescription ? <Text variant="supporting">{methodDescription}</Text> : null}
-      </div>
-
       <DndContext
         sensors={sensors}
         collisionDetection={fixedScoresCollisionDetection}
@@ -446,11 +433,7 @@ export function FixedScoresAssignment({
             onPoolAction={handlePoolAction}
           />
 
-          <div
-            className={ABILITY_SCORE_ASSIGNMENT_GRID_CLASSES}
-            role="group"
-            aria-labelledby={introId}
-          >
+          <div className={ABILITY_SCORE_ASSIGNMENT_GRID_CLASSES}>
             {ABILITY_IDS.map((ability) => (
               <FixedScoresAbilityCard
                 key={ability}

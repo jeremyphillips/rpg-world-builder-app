@@ -10,6 +10,7 @@ import type { SemanticSurfaceTone } from '../../components/ui/field-dependent.va
 /** Legacy scope split — ignored; the default nest always wraps dependents. */
 import type { SurfaceConfig } from '../../components/ui/visual-vocabulary.types'
 import type {
+  FieldHintPosition,
   FieldLabelPosition,
   FieldSeparator,
   FormHeadingScale,
@@ -583,6 +584,29 @@ export type SlotRenderContext = {
 
 export type SlotComposition = 'control' | 'group' | 'content' | 'effect'
 
+/**
+ * Static hint on control-slot headings — position only; slots do not resolve dynamic hints or icons.
+ */
+export type ControlSlotStaticHint = {
+  text?: string
+  position?: FieldHintPosition
+  resolve?: never
+  icon?: never
+}
+
+/** Hint vocabulary for {@link ControlSlotHeading}. */
+export type ControlSlotHeadingHint = string | ControlSlotStaticHint
+
+/** Leaf-tier composite heading for control slots. */
+export type ControlSlotHeading = Omit<FormHeading, 'hint'> & {
+  hint?: ControlSlotHeadingHint
+}
+
+/** Group legend heading for group slots — string hints only. */
+export type GroupSlotHeading = Omit<FormHeading, 'hint'> & {
+  hint?: string
+}
+
 type SlotConfigCommon = {
   kind: 'slot'
   name: string
@@ -617,7 +641,7 @@ export type SlotInlineRenderConfig = Pick<SlotConfigCommon, 'name' | 'visibility
 /** Renderer-owned field chrome; slot returns the control node only. */
 export type ControlSlotConfig = SlotConfigCommon & {
   composition: 'control'
-  heading?: FormHeading
+  heading?: ControlSlotHeading
   required?: boolean
   disabled?: boolean
   /** Reuses `FormField` presentation resolution — same vocabulary as leaf fields. */
@@ -629,7 +653,7 @@ export type ControlSlotConfig = SlotConfigCommon & {
 /** Renderer-owned group legend and rhythm; slot supplies nested `FormItem`s. */
 export type GroupSlotConfig = SlotConfigCommon & {
   composition: 'group'
-  heading?: FormHeading
+  heading?: GroupSlotHeading
   items: FormItem[] | ((ctx: SlotRenderContext) => FormItem[])
 }
 

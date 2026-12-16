@@ -292,8 +292,6 @@ export function SpellResolutionProgression() {
 
   return (
     <div className="space-y-3">
-      <Text variant="supporting">{RESOLUTION_SECTION_LABELS.progressionHint}</Text>
-
       {!hasProgression ? (
         <InsetPanel borderStyle="dashed" size="lg" className="flex flex-col gap-3">
           <Text as="p" className={emptyStateWellSupportingClasses}>

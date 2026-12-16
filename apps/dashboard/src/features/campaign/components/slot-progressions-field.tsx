@@ -179,7 +179,6 @@ export function SlotProgressionsField() {
         <FormSectionHeader
           id="slot-progressions-heading"
           label="Slot progressions"
-          hint="Spell slot tables shared by spellcasting classes."
           headingScale="field"
           action={
             <ActionButton

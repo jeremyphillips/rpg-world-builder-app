@@ -5,7 +5,10 @@ import { describe, expect, it } from 'vitest'
 import { buildContentFormOptionSets } from '../../lib/form-options/content-form-options'
 import { makeContentFormCtx } from '../../lib/fixtures/content-form-ctx'
 import { makeSpell } from '@/test/fixtures/factories/spell'
-import { SPELLCASTING_RECOMMENDATION_TARGET_LABELS } from '../lib/class-spellcasting-recommendations-field.lib'
+import {
+  SPELLCASTING_RECOMMENDATIONS_SECTION_HINT,
+  SPELLCASTING_RECOMMENDATION_TARGET_LABELS,
+} from '../lib/class-spellcasting-recommendations-field.lib'
 import { ClassSpellcastingRecommendationsField } from './class-spellcasting-recommendations-field'
 
 const spellCatalog = [
@@ -46,11 +49,7 @@ describe('ClassSpellcastingRecommendationsField', () => {
 
     render(<Harness />)
 
-    expect(
-      screen.getByText(
-        'Recommended starting spells appear as badges in the character builder spell picker. They do not grant spells or change quotas.',
-      ),
-    ).toBeInTheDocument()
+    expect(screen.queryByText(SPELLCASTING_RECOMMENDATIONS_SECTION_HINT)).not.toBeInTheDocument()
     expect(
       screen.getByLabelText(SPELLCASTING_RECOMMENDATION_TARGET_LABELS.cantrips),
     ).toBeInTheDocument()

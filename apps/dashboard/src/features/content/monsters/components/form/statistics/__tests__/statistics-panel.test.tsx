@@ -4,16 +4,44 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 import {
   createEmptyFormValidationProducerSession,
+  FormItems,
   FormUiProvider,
   FormValidationProducerProvider,
   replaceFormValidationProducerSlot,
+  type FormItem,
 } from '@rpg/ui/form'
 
+import { makeContentFormCtx } from '../../../../../lib/fixtures/content-form-ctx'
 import { MonsterStatisticsPanel } from '../statistics-panel'
+import { buildMonsterTabs } from '../../../../lib/form/monster-form-fields'
+import { MONSTER_FORM_TAB } from '../../../../lib/form/monster-form-view'
 import {
   resolveMonsterCreateDefaultValues,
   type MonsterFormValues,
 } from '../../../../lib/form/monster-form-values'
+import { MONSTER_ABILITY_SCORES_HEADING } from '../../../../lib/statistics/monster-statistics-form-labels'
+
+const contentFormCtx = makeContentFormCtx({
+  equipmentCatalogStatus: 'ready',
+  equipmentCatalogById: new Map(),
+  skillCatalogStatus: 'ready',
+})
+
+function monsterStatisticsAbilityScoresFields(): FormItem[] {
+  const statisticsFields =
+    buildMonsterTabs(contentFormCtx).find((tab) => tab.id === MONSTER_FORM_TAB.statistics)
+      ?.fields ?? []
+  const abilityScoresGroup = statisticsFields.find(
+    (item): item is Extract<FormItem, { kind: 'group' }> =>
+      'kind' in item &&
+      item.kind === 'group' &&
+      item.heading?.label === MONSTER_ABILITY_SCORES_HEADING,
+  )
+  if (!abilityScoresGroup) {
+    throw new Error('expected statistics tab to include an Ability scores group')
+  }
+  return [abilityScoresGroup]
+}
 
 function Host({ values }: { values: MonsterFormValues }) {
   const form = useForm<MonsterFormValues>({ defaultValues: values })
@@ -31,6 +59,24 @@ function Host({ values }: { values: MonsterFormValues }) {
 }
 
 describe('MonsterStatisticsPanel', () => {
+  it('renders a visible Ability scores section heading from form group chrome', () => {
+    function AbilityScoresHarness() {
+      const form = useForm<MonsterFormValues>({
+        defaultValues: resolveMonsterCreateDefaultValues(),
+      })
+      return (
+        <FormProvider {...form}>
+          <FormItems items={monsterStatisticsAbilityScoresFields()} idPrefix="statistics" />
+        </FormProvider>
+      )
+    }
+
+    render(<AbilityScoresHarness />)
+
+    expect(screen.getByRole('group', { name: MONSTER_ABILITY_SCORES_HEADING })).toBeInTheDocument()
+    expect(screen.getAllByRole('article', { name: /^Strength$/ })).toHaveLength(1)
+  })
+
   it('renders six ability score cards with steppers and save toggles', () => {
     const values = resolveMonsterCreateDefaultValues()
     render(<Host values={values} />)

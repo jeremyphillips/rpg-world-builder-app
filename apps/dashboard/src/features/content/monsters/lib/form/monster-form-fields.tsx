@@ -29,6 +29,7 @@ import { MonsterPublishCatalogWriteGate } from '../../components/form/slots/shel
 import { monsterArmorClassFields } from '../statistics/monster-armor-class-fields'
 import { monsterHitPointsFields } from '../statistics/monster-hit-points-form-fields'
 import {
+  MONSTER_ABILITY_SCORES_HEADING,
   MONSTER_AWARDS_ZERO_XP_HINT,
   MONSTER_AWARDS_ZERO_XP_LABEL,
   MONSTER_CHALLENGE_HEADING,
@@ -166,11 +167,17 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
     },
     ...monsterLairFormFields(),
     {
-      kind: 'slot',
-      composition: 'content',
-      hostsNestedForm: true,
-      name: 'abilityScores',
-      render: () => <AbilityScoresSlot ctx={ctx} />,
+      kind: 'group',
+      heading: { label: MONSTER_ABILITY_SCORES_HEADING },
+      fields: [
+        {
+          kind: 'slot',
+          composition: 'content',
+          hostsNestedForm: true,
+          name: 'abilityScores',
+          render: () => <AbilityScoresSlot ctx={ctx} />,
+        },
+      ],
     },
     ...monsterArmorClassFields(ctx),
     ...monsterHitPointsFields(),

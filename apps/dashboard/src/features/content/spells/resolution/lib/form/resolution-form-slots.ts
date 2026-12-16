@@ -340,7 +340,10 @@ export function configuredResolutionFields(ctx: ContentFormCtx): FormItem[] {
     resolutionEffectsAndOutcomesGroup(ctx),
     {
       kind: 'group',
-      heading: { label: RESOLUTION_SECTION_LABELS.progression },
+      heading: {
+        label: RESOLUTION_SECTION_LABELS.progression,
+        hint: RESOLUTION_SECTION_LABELS.progressionHint,
+      },
       visibility: configured,
       fields: [
         {

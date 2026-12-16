@@ -1,6 +1,6 @@
 import { ApiError } from '@rpg/contracts'
 import { getCharacterImportErrorAlert } from '@rpg/contracts/character-import'
-import { Alert, Button, Input, Text } from '@rpg/ui'
+import { Alert, Button, TextField } from '@rpg/ui'
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 
 import { CHARACTER_IMPORT_DEFAULT_CHARACTER_ID } from '../model/character-import-defaults'
@@ -58,23 +58,15 @@ function CharacterImportInputField({
   disabled: boolean
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={inputId}>
-        <Text variant="emphasis">Character ID or URL</Text>
-      </label>
-      <Input
-        id={inputId}
-        {...register('input')}
-        placeholder={`${CHARACTER_IMPORT_DEFAULT_CHARACTER_ID} or https://www.dndbeyond.com/characters/…`}
-        disabled={disabled}
-        aria-invalid={errors.input ? true : undefined}
-      />
-      {errors.input ? (
-        <Text variant="destructive" role="alert">
-          {errors.input.message}
-        </Text>
-      ) : null}
-    </div>
+    <TextField
+      id={inputId}
+      label="Character ID or URL"
+      {...register('input')}
+      placeholder={`${CHARACTER_IMPORT_DEFAULT_CHARACTER_ID} or https://www.dndbeyond.com/characters/…`}
+      disabled={disabled}
+      error={errors.input?.message}
+      width="full"
+    />
   )
 }
 

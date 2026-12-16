@@ -413,7 +413,7 @@ describe('LocationCreateModal', () => {
     await continueSettlementSetup(user)
 
     expect(screen.getByRole('heading', { name: 'Create city' })).toBeInTheDocument()
-    expect(screen.getByText('Structure')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Structure' })).toBeInTheDocument()
     expect(screen.getByText('No starting districts yet.')).toBeInTheDocument()
   })
 

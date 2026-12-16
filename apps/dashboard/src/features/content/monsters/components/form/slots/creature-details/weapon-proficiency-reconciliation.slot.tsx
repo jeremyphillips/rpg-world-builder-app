@@ -1,11 +1,9 @@
 import { useEffect } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
-import { SemanticText, Text } from '@rpg/ui'
-
-import { WEAPON_PROFICIENCY_PERSISTED_MIXED_RECONCILIATION_MESSAGE } from '@/lib/forms/grant-sets/weapon-proficiency-grant-form-labels'
 
 import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
+/** Clears persisted-mixed reconciliation once the author selects a weapon proficiency mode. */
 export function MonsterWeaponProficiencyReconciliationField() {
   const form = useFormContext<MonsterFormValues>()
   const pending = useWatch<MonsterFormValues, 'weaponProficiencyReconciliationPending'>({
@@ -23,13 +21,5 @@ export function MonsterWeaponProficiencyReconciliationField() {
     return () => subscription.unsubscribe()
   }, [form, pending])
 
-  if (!pending) return null
-
-  return (
-    <Text as="span" variant="supporting">
-      <SemanticText tone="warning">
-        {WEAPON_PROFICIENCY_PERSISTED_MIXED_RECONCILIATION_MESSAGE}
-      </SemanticText>
-    </Text>
-  )
+  return null
 }

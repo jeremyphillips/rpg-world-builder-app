@@ -42,7 +42,10 @@ describe('AbilitiesStep', () => {
     )
 
     expect(screen.getByRole('heading', { name: 'Abilities' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Fixed scores' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Fixed scores' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Drag each score onto an ability, or choose scores manually.'),
+    ).toBeInTheDocument()
     expect(screen.getByText('6 scores remaining')).toBeInTheDocument()
   })
 

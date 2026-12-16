@@ -134,4 +134,5 @@ Participation (D6): copy-only optional disclosures (for example turn limit open 
 | `dependents.layout: 'inset'`       | Default nest (omit `chrome`)                                               |
 | `dependents.layout: 'flush'`       | `chrome: 'none'` (legacy `inset: false` also opts out)                     |
 
-See also [containers.md](./containers.md).
+See also [containers.md](./containers.md). Authoring which strings belong on headings vs hints vs
+display items → [semantic-copy.md](./semantic-copy.md).

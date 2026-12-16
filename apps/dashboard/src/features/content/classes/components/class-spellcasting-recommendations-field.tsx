@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
-import { ComboboxField, Text } from '@rpg/ui'
+import { ComboboxField } from '@rpg/ui'
 import type { SpellRecommendation } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
@@ -55,10 +55,6 @@ export function ClassSpellcastingRecommendationsField({
 
   return (
     <div className="flex flex-col gap-4">
-      <Text variant="supporting">
-        Recommended starting spells appear as badges in the character builder spell picker. They do
-        not grant spells or change quotas.
-      </Text>
       <ComboboxField
         id="class-spellcasting-recommended-cantrips"
         label={SPELLCASTING_RECOMMENDATION_TARGET_LABELS.cantrips}

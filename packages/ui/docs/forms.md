@@ -230,7 +230,8 @@ Field labels, field-scale legends, and structural legends share one heading clus
 sr-only naming `<legend>` plus a visible heading box for name, actions, and hint.
 Legend→description spacing stays inside the cluster; cluster→body uses `--form-heading-gap` for
 structural groups and `--field-region-gap` for field-scale groups. See
-[heading-hierarchy.md](./forms/heading-hierarchy.md).
+[heading-hierarchy.md](./forms/heading-hierarchy.md). Copy placement per purpose (hint vs summary vs
+display) → [semantic-copy.md](./forms/semantic-copy.md).
 
 ## Slot compositions (`kind: 'slot'`)
 
@@ -923,6 +924,7 @@ Runnable recipes beat copying from docs. Start at `Forms/Form`, `Forms/TabbedFor
 | [field-types.md](./forms/field-types.md)                           | richtext, combobox, editableGrid, chips, inputUnit, …  |
 | [containers.md](./forms/containers.md)                             | group, row, columns, stack, array, slot                |
 | [heading-hierarchy.md](./forms/heading-hierarchy.md)               | heading tiers, labelVisibility, migration notes        |
+| [semantic-copy.md](./forms/semantic-copy.md)                       | hint, heading, summary, and display copy ownership     |
 | [fieldset-legend-contract.md](./forms/fieldset-legend-contract.md) | fieldset name, hint, and action DOM ownership          |
 | [sizing-and-spacing.md](./forms/sizing-and-spacing.md)             | size, width, digits, rhythm tokens                     |
 | [form-anatomy-consumers.md](./forms/form-anatomy-consumers.md)     | production dispositions and intentional exceptions     |

@@ -15,7 +15,7 @@ Check in order (stop at the first that fits):
 1. **`kind: 'display'`** — read-only copy, notices, rules previews (`resolve.contentWhen`).
 2. **`visibility`** — show/hide; `visibleWhen` reads the **flat** watch map (see below).
 3. **`optionsResolve`** — dynamic select/combobox options.
-4. **`hint.resolve`** — dynamic helper text (`hintWhen`).
+4. **`hint.resolve`** — dynamic helper text (`hintWhen`); placement rules → [semantic-copy.md](../../packages/ui/docs/forms/semantic-copy.md).
 5. **`derivedMeta`** — read-only metadata beside a field.
 6. **`valueSyncs`** on `<Form>` / `<TabbedForm>` — writes that follow a driver field.
 7. **`kind: 'dependent'`** — controller field + conditional dependents.
@@ -59,3 +59,4 @@ dotted keys (`values['lair.experience.mode']`). Detail →
 - [form-slot-register.md](../../apps/dashboard/docs/form-slot-register.md) — retained slots, retired migrations
 - [form-lib-conventions.md](../../apps/dashboard/docs/form-lib-conventions.md)
 - [packages/ui/docs/forms/containers.md](../../packages/ui/docs/forms/containers.md)
+- [packages/ui/docs/forms/semantic-copy.md](../../packages/ui/docs/forms/semantic-copy.md) — copy ownership (headings, hints, slot static hints)

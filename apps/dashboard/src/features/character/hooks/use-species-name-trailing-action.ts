@@ -6,13 +6,13 @@ import type { TrailingFieldActionConfig } from '@rpg/ui/form'
 
 import {
   generateCharacterSpeciesName,
+  resolveCharacterNameFieldHeadingHint,
   resolveCharacterSpeciesNameGenerationSupport,
 } from '../lib/naming/character-species-name-generation.lib'
 import { generateNameActionIcon } from '../lib/naming/species-name-generation-action-icon'
 import {
   GENERATE_NAME_ACTION_LABEL,
   SPECIES_NAME_GENERATION_FAILED,
-  SPECIES_REQUIRED_FOR_NAME_GENERATION_HINT,
 } from '../lib/naming/species-name-generation-labels'
 
 function resolveFormGender(gender: unknown): CharacterGender | undefined {
@@ -76,11 +76,7 @@ export function useSpeciesNameTrailingAction<T extends { name: string; gender?: 
     [error, generationSupport.enabled, handleGenerate, pending, speciesId],
   )
 
-  const nameHint = !speciesId
-    ? SPECIES_REQUIRED_FOR_NAME_GENERATION_HINT
-    : generationSupport.disabledReason && !generationSupport.enabled
-      ? generationSupport.disabledReason
-      : undefined
+  const nameHint = resolveCharacterNameFieldHeadingHint({ speciesId, context: buildContext })
 
   return { trailingAction, nameHint }
 }

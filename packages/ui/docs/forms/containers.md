@@ -762,6 +762,9 @@ chrome.
 
 ## Slot fields
 
+Semantic copy on headings, hints, summaries, and displays →
+[semantic-copy.md](./semantic-copy.md).
+
 ### Before adding a slot
 
 Use a slot only when none of these already express the behavior:

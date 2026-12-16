@@ -5,6 +5,8 @@ import {
   ABILITY_IDS,
   addCustomRefinementIssue,
   fieldValidationMessages,
+  getAbilityGenerationMethodAssignmentDescription,
+  getAbilityGenerationMethodDisplayName,
   type AbilityGenerationMethod,
 } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
@@ -56,20 +58,35 @@ export function buildAbilitiesStepFormFields({
     method === 'standard-array'
       ? [
           {
-            kind: 'slot' as const,
-            composition: 'content',
-            name: 'fixedScoresAssignment',
-            chrome: { variant: 'none' },
-            render: renderFixedScoresAssignment,
+            kind: 'group',
+            heading: {
+              label: getAbilityGenerationMethodDisplayName('standard-array'),
+              hint: getAbilityGenerationMethodAssignmentDescription('standard-array'),
+            },
+            fields: [
+              {
+                kind: 'slot' as const,
+                composition: 'content',
+                name: 'fixedScoresAssignment',
+                chrome: { variant: 'none' },
+                render: renderFixedScoresAssignment,
+              },
+            ],
           },
         ]
       : [
           {
-            kind: 'slot' as const,
-            composition: 'content',
-            name: 'manualAbilitiesAssignment',
-            chrome: { variant: 'none' },
-            render: renderManualAbilitiesAssignment,
+            kind: 'group',
+            heading: { label: getAbilityGenerationMethodDisplayName('manual') },
+            fields: [
+              {
+                kind: 'slot' as const,
+                composition: 'content',
+                name: 'manualAbilitiesAssignment',
+                chrome: { variant: 'none' },
+                render: renderManualAbilitiesAssignment,
+              },
+            ],
           },
         ]
 

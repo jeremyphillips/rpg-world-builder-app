@@ -12,7 +12,6 @@ import { useContentFormPresentationIssues } from '../../../../lib/forms/validati
 
 import { AbilityScoreNumeric } from '@/components/ability-score'
 
-import { MONSTER_ABILITY_SCORES_HEADING } from '../../../lib/statistics/monster-statistics-form-labels'
 import {
   statisticsIssueLabel,
   statisticsIssuesForDisplay,
@@ -65,14 +64,11 @@ export function MonsterStatisticsPanel({ ctx: _ctx }: { ctx: ContentFormCtx }) {
 
 function AbilityScoresSection({ values }: { values: MonsterFormValues }) {
   return (
-    <section>
-      <h3>{MONSTER_ABILITY_SCORES_HEADING}</h3>
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-        {ABILITY_IDS.map((ability) => (
-          <AbilityScoreField key={ability} ability={ability} values={values} />
-        ))}
-      </div>
-    </section>
+    <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+      {ABILITY_IDS.map((ability) => (
+        <AbilityScoreField key={ability} ability={ability} values={values} />
+      ))}
+    </div>
   )
 }
 

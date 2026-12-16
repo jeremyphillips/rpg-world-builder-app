@@ -18,6 +18,7 @@ import { weaponProficiencyGrantSetField } from '@/lib/forms/grant-sets/weapon-pr
 import { weaponProficiencyGrantSetFromMode } from '@/lib/forms/grant-sets/weapon-proficiency-grant-mode.lib'
 
 import { MonsterWeaponProficiencyReconciliationField } from '../../components/form/slots/creature-details/weapon-proficiency-reconciliation.slot'
+import { WEAPON_PROFICIENCY_PERSISTED_MIXED_RECONCILIATION_MESSAGE } from '@/lib/forms/grant-sets/weapon-proficiency-grant-form-labels'
 import { resolveMonsterWeaponProficiencyRecommendationGroup } from './monster-weapon-proficiency-recommendations.lib'
 import { equipmentProficiencyGrantComboboxConfig } from '@/lib/forms/grant-sets/equipment-proficiency-grant-combobox-config.lib'
 import { resolveContentWeaponGrantOptionLabel } from '../../../lib/forms/grants/content-weapon-grant-option-label.lib'
@@ -112,12 +113,30 @@ function monsterWeaponProficiencyOptions(
   })
 }
 
+const weaponProficiencyReconciliationPendingVisibility = {
+  dependsOn: ['weaponProficiencyReconciliationPending'],
+  visibleWhen: (values: Record<string, unknown>) =>
+    values.weaponProficiencyReconciliationPending === true,
+}
+
 function weaponProficiencyFields(ctx: ContentFormCtx): FormItem[] {
   const weaponCombobox = equipmentProficiencyGrantComboboxConfig(ctx.options?.equipment, 'weapon')
   return [
     {
+      kind: 'display',
+      id: 'weapon-proficiency-reconciliation-notice',
+      visibility: weaponProficiencyReconciliationPendingVisibility,
+      content: {
+        variant: 'notice',
+        notice: {
+          tone: 'warning',
+          message: WEAPON_PROFICIENCY_PERSISTED_MIXED_RECONCILIATION_MESSAGE,
+        },
+      },
+    },
+    {
       kind: 'slot',
-      composition: 'content',
+      composition: 'effect',
       name: 'weaponProficiencyReconciliation',
       render: () => createElement(MonsterWeaponProficiencyReconciliationField),
     },
