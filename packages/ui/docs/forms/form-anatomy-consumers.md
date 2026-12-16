@@ -2,7 +2,7 @@
 
 Authoritative dispositions for production form surfaces against the shared heading, participation, and spacing contracts (`FormHeadingRow`, discriminated region participation, spacing-edge owners, chrome outside `.ui-field`, CR `derivedMeta`, turn limit `optionalDisclosure` + `absentValue: undefined`).
 
-**Evidence:** gallery geometry (non-zoom **0** failures @ `FORM_COMPOSITION_GEOMETRY_ENFORCE=1`), structural guards ([`form-anatomy-regression-inventory.ts`](../../src/storybook/form-anatomy-regression-inventory.ts)), production PNGs [`baselines/form-anatomy/`](baselines/form-anatomy/README.md). See also [Composition geometry regression](../forms.md#composition-geometry-regression).
+**Evidence:** gallery geometry (non-zoom **0** failures @ `FORM_COMPOSITION_GEOMETRY_ENFORCE=1`), structural guards ([`form-anatomy-regression-inventory.ts`](../../src/storybook/form-anatomy-regression-inventory.ts)), production PNGs [`apps/dashboard/docs/forms/baselines/form-anatomy/`](../../../../apps/dashboard/docs/forms/baselines/form-anatomy/README.md). See also [Composition geometry regression](../forms.md#composition-geometry-regression).
 
 Disposition legend:
 

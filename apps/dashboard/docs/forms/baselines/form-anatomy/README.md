@@ -1,6 +1,6 @@
 # Form anatomy — production baselines
 
-Post-recovery screenshots for representative dashboard form surfaces (comfortable density, 6px region gap).
+Dashboard-owned screenshots of representative form surfaces (comfortable density, 6px region gap). Captured against the live authoring UI; contract SSOT remains in `@rpg/ui` ([forms.md](../../../../../../packages/ui/docs/forms.md), [form-anatomy-consumers.md](../../../../../../packages/ui/docs/forms/form-anatomy-consumers.md)).
 
 **Evidence commit:** pin to the commit that owns these PNG blobs (`git rev-parse HEAD` when refreshing).
 
@@ -34,4 +34,4 @@ Harness scrolls each capture target into view, then screenshots the **active tab
 | Proficiency boolean OD                   | Same harness gap                                   | Gallery `participation-boolean-copy-open`   |
 | `_challengeRatingZeroXp` inline checkbox | CR→0 select not stable in headless tab flow        | Gallery zero-XP / content-sized pilots      |
 
-Pre-recovery regression PNGs (historical audit) live under [`../../../archive/form-anatomy-recovery-phase0/baselines-phase0/`](../../../archive/form-anatomy-recovery-phase0/baselines-phase0/).
+Pre-recovery regression PNGs (historical audit) live under [`packages/ui/docs/archive/form-anatomy-recovery-phase0/baselines-phase0/`](../../../../../../packages/ui/docs/archive/form-anatomy-recovery-phase0/baselines-phase0/).

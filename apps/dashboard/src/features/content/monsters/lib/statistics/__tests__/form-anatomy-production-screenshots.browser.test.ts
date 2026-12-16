@@ -4,7 +4,7 @@
  *   src/features/content/monsters/lib/statistics/__tests__/form-anatomy-production-screenshots.browser.test.ts \
  *   --testTimeout=240000 --hookTimeout=120000
  *
- * Output: packages/ui/docs/forms/baselines/form-anatomy/
+ * Output: apps/dashboard/docs/forms/baselines/form-anatomy/
  */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -16,7 +16,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 const PROXY_ORIGIN = process.env.FORM_VALIDATION_PROXY_ORIGIN ?? 'http://127.0.0.1:8080'
 const REPO_ROOT = join(process.cwd(), '../..')
-const OUT = join(REPO_ROOT, 'packages/ui/docs/forms/baselines/form-anatomy')
+const OUT = join(REPO_ROOT, 'apps/dashboard/docs/forms/baselines/form-anatomy')
 
 function loadDevAgentCreds(): { email: string; password: string } | null {
   const envPath = process.env.DEV_AGENT_ENV_FILE ?? join(REPO_ROOT, '.env.local')

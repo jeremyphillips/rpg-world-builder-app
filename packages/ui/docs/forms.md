@@ -870,9 +870,9 @@ Detail and examples: [patterns.md](./forms/patterns.md).
 
 Maintained inventory of form-anatomy foundation guards. The authoritative machine-readable
 list lives in [`form-anatomy-regression-inventory.ts`](../src/storybook/form-anatomy-regression-inventory.ts).
-Consumer dispositions and production baselines:
-[form-anatomy-consumers.md](./forms/form-anatomy-consumers.md),
-[`forms/baselines/form-anatomy/`](./forms/baselines/form-anatomy/README.md).
+Consumer dispositions: [form-anatomy-consumers.md](./forms/form-anatomy-consumers.md).
+Production screenshots (dashboard-owned):
+[`apps/dashboard/docs/forms/baselines/form-anatomy/`](../../../apps/dashboard/docs/forms/baselines/form-anatomy/README.md).
 
 ### Storybook geometry (PR job)
 
