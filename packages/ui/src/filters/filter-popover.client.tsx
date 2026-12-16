@@ -3,12 +3,12 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import * as React from 'react'
 
-import { FilterToolbarLabelSizer } from '../../filters/filter-toolbar-label-sizer.client'
-import { Button } from '../button/button.client'
-import { CheckboxOption } from '../choice/checkbox-option.client'
-import { PopoverLayerPortal } from '../layer-portal/layer-portal-container.client'
-import { Text } from '../typography/text'
-import { popoverContentVariants } from '../popover/popover-content.variants'
+import { Button } from '../components/button/button.client'
+import { CheckboxOption } from '../components/choice/checkbox-option.client'
+import { PopoverLayerPortal } from '../components/layer-portal/layer-portal-container.client'
+import { popoverContentVariants } from '../components/popover/popover-content.variants'
+import { Text } from '../components/typography/text'
+import { FilterToolbarLabelSizer } from './filter-toolbar-label-sizer.client'
 
 export type FilterPopoverGroup = {
   id: string

@@ -2,7 +2,7 @@
 
 import { CatalogFilterChips } from '../components/catalog-picker/catalog-filter-chips.client'
 import { Button } from '../components/button/button.client'
-import { FilterPopover } from '../components/ui/filter-popover.client'
+import { FilterPopover } from './filter-popover.client'
 import { Input } from '../components/field/primitives/input/input.client'
 import { SearchBar } from '../components/field/search-bar/search-bar.client'
 import { FilterFloatingField } from './filter-floating-field.client'

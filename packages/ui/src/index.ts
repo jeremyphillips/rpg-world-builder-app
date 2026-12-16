@@ -285,7 +285,7 @@ export {
   FilterPopover,
   type FilterPopoverGroup,
   type FilterPopoverProps,
-} from './components/ui/filter-popover.client'
+} from './filters/filter-popover.client'
 
 export * from './components/status'
 

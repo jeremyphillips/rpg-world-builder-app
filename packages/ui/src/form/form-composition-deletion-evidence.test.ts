@@ -65,7 +65,7 @@ describe('form composition deletion evidence (FC-P5)', () => {
 
   it('does not retain phase-1 anatomy leftovers', () => {
     const hits: string[] = []
-    const files = collectSourceFiles(path.join(packageRoot, 'src/components/ui')).filter(
+    const files = collectSourceFiles(path.join(packageRoot, 'src/components/field')).filter(
       (file) => file.includes('field') && /\.(ts|tsx|css)$/.test(file),
     )
 
