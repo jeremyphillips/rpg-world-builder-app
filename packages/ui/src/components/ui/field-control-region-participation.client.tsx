@@ -7,8 +7,10 @@ import type { FieldControlBand } from './field-control-band.variants'
 import { FieldControlRegion } from './field-anatomy-regions'
 import {
   fieldInlineCheckboxControlColumnClasses,
+  fieldInlineSwitchControlColumnClasses,
   fieldInlineToggleRowClasses,
   fieldLabelHintStackClasses,
+  type FieldLabelPlacement,
 } from './field.variants'
 import { cn } from '../../lib/utils'
 import {
@@ -30,6 +32,8 @@ export type FieldControlRegionParticipationRenderInput = {
   inlineToggle?: {
     label: ReactNode
     hintBelowLabel?: ReactNode
+    /** Control column height aligns the switch/checkbox on the name line. */
+    placement?: Extract<FieldLabelPlacement, 'inlineSwitch' | 'inlineCheckbox'>
   }
 }
 
@@ -54,10 +58,14 @@ function resolveControlRegionContent(
   if (resolved.kind === 'semanticOnly') return resolved.node
 
   if (input.inlineToggle) {
+    const controlColumnClasses =
+      input.inlineToggle.placement === 'inlineSwitch'
+        ? fieldInlineSwitchControlColumnClasses
+        : fieldInlineCheckboxControlColumnClasses
     return (
       <div className={input.controlBandClassName}>
         <div className={fieldInlineToggleRowClasses}>
-          <div className={fieldInlineCheckboxControlColumnClasses}>{controlNode}</div>
+          <div className={controlColumnClasses}>{controlNode}</div>
           <div className={cn(fieldLabelHintStackClasses, 'min-w-0 flex-1')}>
             {input.inlineToggle.label}
             {input.inlineToggle.hintBelowLabel}

@@ -3,8 +3,6 @@
 import { isValidElement, type ReactElement, type ReactNode } from 'react'
 
 import type { FieldSize } from '../../../components/ui/field.client'
-import { fieldPresentationSizeProps } from '../../../components/ui/field-presentation.lib'
-import { fieldLabelVariants } from '../../../components/ui/field.variants'
 import { OptionalDisclosureAction } from '../../../components/ui/optional-disclosure-action.client'
 import { splitOptionalDisclosureSummary } from '../../../components/ui/optional-disclosure-inherited.lib'
 import { OptionalDisclosureInheritedLine } from '../../../components/ui/optional-disclosure-inherited-line.client'
@@ -36,19 +34,10 @@ export function FieldPresenceHeadingLabel({
   nameCluster,
   actions,
   hint,
-  size,
+  size: _size,
 }: FieldPresenceHeadingLabelProps) {
   return (
-    <FormHeadingRow
-      headingScale="field"
-      nameCluster={
-        <span {...fieldPresentationSizeProps(size)} className={fieldLabelVariants()}>
-          {nameCluster}
-        </span>
-      }
-      actions={actions}
-      hint={hint}
-    />
+    <FormHeadingRow headingScale="field" nameCluster={nameCluster} actions={actions} hint={hint} />
   )
 }
 

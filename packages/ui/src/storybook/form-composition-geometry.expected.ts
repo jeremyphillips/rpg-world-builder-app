@@ -28,7 +28,7 @@ export const FORM_COMPOSITION_EXPECTED_PX: Record<FormDensity, FormCompositionEx
     structuralNameToDescription: 8,
     structuralHeadingToBody: 16,
     peerGap: 24,
-    labelBand: 22,
+    labelBand: 16,
   },
   compact: {
     regionGap: 4,

@@ -17,7 +17,6 @@ import { fieldLabelContentClusterClasses, fieldLabelVariants } from './field.var
 const globalsPath = join(dirname(fileURLToPath(import.meta.url)), '../../styles/globals.css')
 const labelBase = fieldLabelVariants()
 const labelCopy = fieldLabelVariants({ copy: true })
-const labelInlineSwitch = fieldLabelVariants({ placement: 'inlineSwitch' })
 const cluster = fieldLabelContentClusterClasses
 
 const TOLERANCE_PX = 1
@@ -97,7 +96,6 @@ describe('form composition spacing guards (phase 3)', () => {
         <span id="copy" class="${labelCopy}">Hit die</span>
         <label id="default" class="${labelBase}">Alignment</label>
         <span id="line" class="${cluster}"><span class="${labelCopy}">Primary</span></span>
-        <label id="switch" class="${labelInlineSwitch}">Switch</label>
       </div>
       <span id="negative-copy-band" data-field-presentation-size="md" class="${labelCopy}" style="min-height: 22px">Bad</span>
     </body>`)
@@ -110,7 +108,6 @@ describe('form composition spacing guards (phase 3)', () => {
         copy: minH('copy'),
         defaultLabel: minH('default'),
         cluster: minH('line'),
-        inlineSwitch: minH('switch'),
         negativeCopy: minH('negative-copy-band'),
       }
     })
@@ -130,12 +127,6 @@ describe('form composition spacing guards (phase 3)', () => {
         role: 'cluster',
         minHeightPx: heights.cluster,
         expectedBandPx: FORM_COMPOSITION_EXPECTED_PX.comfortable.labelBand,
-      }),
-    ).toBe(true)
-    expect(
-      fieldLabelVerticalGeometryCompliant({
-        role: 'inlineSwitch',
-        minHeightPx: heights.inlineSwitch,
       }),
     ).toBe(true)
     expect(

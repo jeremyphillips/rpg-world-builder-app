@@ -97,13 +97,15 @@ export function FormFieldsetHeadingRowShell({
     ) : null
 
   const nameCluster =
-    visibleName || labelAccessory || labelChrome ? (
+    labelAccessory || labelChrome ? (
       <div className={formHeadingRowNameAccessoryRowClasses}>
         {visibleName}
         {labelChrome}
         {labelAccessory}
       </div>
-    ) : null
+    ) : (
+      visibleName
+    )
 
   if (!nameCluster && !actions && !hint) {
     return null

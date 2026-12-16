@@ -30,7 +30,7 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `fieldInlineControlRowClasses` — inline label + control rows
  * - `fieldInlineToggleRowClasses` — checkbox/switch beside label (+ hint below label)
  * - `fieldInlineSwitchControlColumnClasses` / `fieldInlineCheckboxControlColumnClasses` — control alignment
- * - `fieldLabelVariants` `placement` — inline switch/checkbox label first-line height (typography unchanged)
+ * - `fieldLabelVariants` `placement` — inline switch/checkbox typography; control columns own line alignment
  * - `fieldSettingsRowClasses` — dense settings rows (label + hint | control)
  * - `fieldStackRhythmVariants` — vertical gap between stack siblings (`compact` | `comfortable`)
  * - `formDependentInsetSpacing` — total content inset by rhythm (compact 8 / comfortable 9)

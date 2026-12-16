@@ -544,11 +544,11 @@ function classBasicsChecks(e: FormCompositionExpectedPx): GalleryCheck[] {
     {
       kind: 'minHeight',
       id: 'primary-band',
-      target: labelRegion('Primary abilities'),
+      target: labelCluster('Primary abilities'),
       px: e.labelBand,
     },
-    { kind: 'minHeight', id: 'hit-die-band', target: labelRegion('Hit die'), px: e.labelBand },
-    { kind: 'minHeight', id: 'select-band', target: labelRegion('Alignment'), px: e.labelBand },
+    { kind: 'minHeight', id: 'hit-die-band', target: labelCluster('Hit die'), px: e.labelBand },
+    { kind: 'minHeight', id: 'select-band', target: labelCluster('Alignment'), px: e.labelBand },
     {
       kind: 'gap',
       id: 'primary-name-to-hint',
@@ -589,7 +589,7 @@ function classBasicsChecks(e: FormCompositionExpectedPx): GalleryCheck[] {
 
 function monsterIdentityChecks(e: FormCompositionExpectedPx): GalleryCheck[] {
   return [
-    { kind: 'minHeight', id: 'sizes-band', target: labelRegion('Sizes'), px: e.labelBand },
+    { kind: 'minHeight', id: 'sizes-band', target: labelCluster('Sizes'), px: e.labelBand },
     {
       kind: 'gap',
       id: 'sizes-name-to-hint',

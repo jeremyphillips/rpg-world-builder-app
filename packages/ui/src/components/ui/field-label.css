@@ -5,7 +5,6 @@
   .ui-field-label {
     display: flex;
     width: fit-content;
-    align-self: flex-start;
     align-items: center;
     gap: calc(var(--spacing) * 1.5);
     font-size: var(--field-present-label-size, var(--text-md));
@@ -17,22 +16,16 @@
   .ui-field-label--copy {
     display: inline;
     width: auto;
-    align-self: auto;
   }
 
   .ui-field-label__cluster {
     display: inline-flex;
     align-items: center;
     gap: calc(var(--spacing) * 1.5);
-    min-height: var(--field-present-label-min-height, 1.375rem);
+    min-height: var(--field-present-label-min-height, 1rem);
   }
 
   .ui-field-label--placement-inlineSwitch {
-    min-height: 1.25rem;
     white-space: nowrap;
-  }
-
-  .ui-field-label--placement-inlineCheckbox {
-    min-height: 1rem;
   }
 }

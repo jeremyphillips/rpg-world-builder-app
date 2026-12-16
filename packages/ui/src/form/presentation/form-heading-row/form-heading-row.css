@@ -72,6 +72,8 @@
   }
 
   .ui-form-heading-row__name {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
   }
 

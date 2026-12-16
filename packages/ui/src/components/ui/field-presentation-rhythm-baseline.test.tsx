@@ -50,7 +50,7 @@ const E4_CONTROL_TO_MESSAGE_GAP_PX = { sm: 4, md: 6, lg: 6 } as const
 const E4_LABEL_FONT_PX = { sm: 13, md: 15, lg: 16 } as const
 const E4_HINT_FONT_PX = { sm: 12, md: 14 } as const
 const E4_SUPPORTING_FONT_PX = { sm: 13, md: 15, lg: 16 } as const
-const E4_LABEL_MIN_HEIGHT_PX = { sm: 16, md: 22, lg: 22, inlineSwitch: 20 } as const
+const E4_LABEL_MIN_HEIGHT_PX = { sm: 16, md: 16, lg: 16 } as const
 const E4_STACK_RHYTHM_GAP_PX = { compact: 16, comfortable: 24 } as const
 const E4_INLINE_TOGGLE_ROW_GAP_PX = 8
 const E4_FIELD_GROUP_SECTION_BODY_MARGIN_TOP_PX = 16
@@ -263,7 +263,6 @@ describe('field presentation rhythm baseline (E4)', () => {
       <div data-field-presentation-size="md"><span id="line-md" class="${cluster}"><label class="${labelBase}"><span>Md</span></label></span></div>
       <div data-field-presentation-size="lg"><span id="line-lg" class="${cluster}"><label class="${labelBase}"><span>Lg</span></label></span></div>
       <span id="label-copy" data-field-presentation-size="md" class="${labelCopy}">Copy</span>
-      <div data-field-presentation-size="md"><label id="label-switch" class="${labelInlineSwitch}"><span>Switch</span></label></div>
     </body>`)
     await page.addStyleTag({ content: css })
 
@@ -274,7 +273,6 @@ describe('field presentation rhythm baseline (E4)', () => {
         sm: minH('line-sm'),
         md: minH('line-md'),
         lg: minH('line-lg'),
-        inlineSwitch: minH('label-switch'),
         copy: minH('label-copy'),
       }
     })
@@ -283,7 +281,6 @@ describe('field presentation rhythm baseline (E4)', () => {
     near(heights.sm, E4_LABEL_MIN_HEIGHT_PX.sm)
     near(heights.md, E4_LABEL_MIN_HEIGHT_PX.md)
     near(heights.lg, E4_LABEL_MIN_HEIGHT_PX.lg)
-    near(heights.inlineSwitch, E4_LABEL_MIN_HEIGHT_PX.inlineSwitch)
     expect(heights.copy).toBe(0)
   })
 

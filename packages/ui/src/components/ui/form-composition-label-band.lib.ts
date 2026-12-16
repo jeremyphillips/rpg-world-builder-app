@@ -2,7 +2,6 @@
 export type FieldLabelVerticalGeometryProbe =
   | { role: 'copyOrDefault'; minHeightPx: number }
   | { role: 'cluster'; minHeightPx: number; expectedBandPx: number; tolerancePx?: number }
-  | { role: 'inlineSwitch'; minHeightPx: number }
 
 const DEFAULT_BAND_TOLERANCE_PX = 1
 
@@ -20,8 +19,6 @@ export function fieldLabelVerticalGeometryCompliant(
       const tolerance = probe.tolerancePx ?? DEFAULT_BAND_TOLERANCE_PX
       return Math.abs(probe.minHeightPx - probe.expectedBandPx) <= tolerance
     }
-    case 'inlineSwitch':
-      return probe.minHeightPx > 0
   }
 }
 

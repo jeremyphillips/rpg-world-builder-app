@@ -94,18 +94,23 @@ function buildNameCluster(
       fieldLabelVisibility,
     )
     if (showVisibleLabel) {
-      return (
+      const nameLine = (
+        <FieldLabelLine label={label}>
+          <span
+            {...fieldPresentationSizeProps(size)}
+            className={fieldLabelVariants({ copy: true })}
+          >
+            <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
+          </span>
+        </FieldLabelLine>
+      )
+      return labelAccessory ? (
         <div className={formHeadingRowNameAccessoryRowClasses}>
-          <FieldLabelLine label={label}>
-            <span
-              {...fieldPresentationSizeProps(size)}
-              className={fieldLabelVariants({ copy: true })}
-            >
-              <FieldLabelContent label={label} showRequiredMarker={showRequiredMarker} />
-            </span>
-          </FieldLabelLine>
+          {nameLine}
           {labelAccessory}
         </div>
+      ) : (
+        nameLine
       )
     }
     const srOnlyLabel = (
@@ -140,11 +145,14 @@ function buildNameCluster(
     size,
   })
 
-  return (
+  const structuralName = <span className={stackTypography.labelClass}>{label}</span>
+  return labelAccessory ? (
     <div className={formHeadingRowNameAccessoryRowClasses}>
-      <span className={stackTypography.labelClass}>{label}</span>
+      {structuralName}
       {labelAccessory}
     </div>
+  ) : (
+    structuralName
   )
 }
 

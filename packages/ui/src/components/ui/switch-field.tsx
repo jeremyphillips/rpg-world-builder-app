@@ -149,6 +149,7 @@ export function SwitchField({
         inlineToggle={{
           label: labelNode,
           hintBelowLabel: !inAnatomyRow ? <Field.Hint /> : undefined,
+          placement: 'inlineSwitch',
         }}
       />
       {inAnatomyRow || resolvedHintPosition === 'below-control' || error || invalid ? (
