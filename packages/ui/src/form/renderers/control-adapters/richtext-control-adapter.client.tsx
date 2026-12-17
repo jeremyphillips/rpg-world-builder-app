@@ -4,12 +4,12 @@ import {
   useOptionalFieldDescribedBy,
   useFieldRootContext,
   type FieldSize,
-} from '../../../components/ui/field.client'
-import { RichTextEditor } from '../../../components/ui/rich-text-editor.client'
+} from '../../../components/field/anatomy/field.client'
+import { RichTextEditor } from '../../../components/rich-text/rich-text-editor.client'
 import type {
   RichTextLinkPickerContentTypeOption,
   RichTextLinkPickerInternalOption,
-} from '../../../components/ui/rich-text-link-picker.client'
+} from '../../../components/rich-text/rich-text-link-picker.client'
 
 export type RichTextControlAdapterProps = {
   id: string

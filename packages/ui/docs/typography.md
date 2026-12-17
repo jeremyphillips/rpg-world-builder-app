@@ -53,7 +53,7 @@ Preserve semantic headings and existing `id`s — content detail routes use
 Polymorphic via `as`. Each `variant` maps to one **composite utility** in
 [`styles/typography.utilities.css`](../src/styles/typography.utilities.css) (e.g. `heading-style-section`).
 Size and weight tokens live in `@theme`; variants reference composites via
-[`heading.variants.ts`](../src/components/ui/heading.variants.ts).
+[`heading.variants.ts`](../src/components/typography/heading.variants.ts).
 
 **Override policy:** set typography with `variant` (or `headingVariants()` on Radix
 primitives). Do not override heading size/weight via atomic `text-heading-*` /
@@ -72,7 +72,7 @@ import { Heading } from '@rpg/ui'
 ## `Text`
 
 Polymorphic via `as`. Each `variant` maps 1:1 to a `text-style-*` composite in
-[`text.variants.ts`](../src/components/ui/text.variants.ts). Storybook
+[`text.variants.ts`](../src/components/typography/text.variants.ts). Storybook
 **Typography/Text → Role catalog** lists every variant (grouped by policy category).
 
 ### Role contract

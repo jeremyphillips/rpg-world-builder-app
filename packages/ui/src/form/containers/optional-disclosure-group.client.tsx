@@ -3,22 +3,22 @@
 import { type ReactNode } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
-import { FieldGroup } from '../../components/ui/field-group.client'
-import { OptionalDisclosureAction } from '../../components/ui/optional-disclosure-action.client'
+import { FieldGroup } from '../../components/field/groups/field-group.client'
+import { OptionalDisclosureAction } from '../../components/field/anatomy/optional-disclosure-action.client'
 import type { GroupConfig } from '../field-config'
 import {
   resolveOptionalDisclosureActions,
   resolveOptionalDisclosureSubject,
 } from '../config/optional-disclosure-actions.lib'
 import { useOptionalDisclosureGroupLegendChrome } from './optional-disclosure-group.lib'
-import { OptionalDisclosureSourcePreview } from '../../components/ui/optional-disclosure-source-preview.client'
-import type { OptionalDisclosureSourcePreviewContent } from '../../components/ui/optional-disclosure-source-preview.client'
-import { splitOptionalDisclosureSummary } from '../../components/ui/optional-disclosure-inherited.lib'
-import { OptionalDisclosureInheritedLine } from '../../components/ui/optional-disclosure-inherited-line.client'
+import { OptionalDisclosureSourcePreview } from '../../components/field/anatomy/optional-disclosure-source-preview.client'
+import type { OptionalDisclosureSourcePreviewContent } from '../../components/field/anatomy/optional-disclosure-source-preview.client'
+import { splitOptionalDisclosureSummary } from '../../components/field/anatomy/optional-disclosure-inherited.lib'
+import { OptionalDisclosureInheritedLine } from '../../components/field/anatomy/optional-disclosure-inherited-line.client'
 import {
   fieldAnatomyStackVariants,
   fieldStackRhythmVariants,
-} from '../../components/ui/field.variants'
+} from '../../components/field/anatomy/field.variants'
 import { cn } from '../../lib/utils'
 import { useGroupFieldPresenceCommands } from '../renderers/presence/use-group-field-presence-commands.client'
 import { useGroupFieldPresenceChrome } from '../renderers/presence/use-group-field-presence-chrome.client'

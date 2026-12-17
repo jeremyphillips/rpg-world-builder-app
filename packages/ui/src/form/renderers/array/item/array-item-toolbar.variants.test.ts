@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { collapsibleListItemBodyClasses } from '../../../../components/ui/collapsible-list-item/collapsible-list-item.variants'
+import { collapsibleListItemBodyClasses } from '../../../../components/list/collapsible-list-item/collapsible-list-item.variants'
 import {
   arrayItemActionsRailClasses,
   arrayItemCompactRowClasses,
@@ -17,7 +17,7 @@ import {
   arrayItemToolbarRowClasses,
   buildArrayItemCompactRowGridTemplate,
 } from './array-item-toolbar.variants'
-import { resolveFieldContainerChromeClasses } from '../../../../components/ui/field-surface.variants'
+import { resolveFieldContainerChromeClasses } from '../../../../components/field/anatomy/field-surface.variants'
 
 describe('array item shell variants', () => {
   it('uses leading-snug on truncated header copy so descenders are not clipped', () => {

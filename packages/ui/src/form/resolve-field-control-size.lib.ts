@@ -1,4 +1,4 @@
-import type { FieldSize } from '../components/ui/field.client'
+import type { FieldSize } from '../components/field/anatomy/field.client'
 import { resolveFormDensity, type FormDensity } from './form-density'
 
 /** Resolves leaf control scale from presentation density, section default, and field override. */

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import { z } from 'zod'
 
-import { Text } from '../../components/ui/text'
+import { Text } from '../../components/typography/text'
 import type { FormDensity } from '../../form/form-density'
 import { Form } from '../../form/shells/form.client'
 import {

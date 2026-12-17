@@ -1,5 +1,5 @@
 import type { ArrayFilterSelectFn, FieldOption } from '../field-config'
-import { SELECT_OPTION_ALREADY_USED_LABEL } from '../../components/ui/select-option-copy'
+import { SELECT_OPTION_ALREADY_USED_LABEL } from '../../components/field/primitives/select/select-option-copy'
 
 export type DisableOptionsUsedInSiblingRowsConfig = {
   fieldName: string

@@ -238,7 +238,7 @@ describe('useValueCommands importers', () => {
       entry: string | readonly string[],
       options: Record<string, unknown>,
     ) => Promise<{ obj: () => Record<string, string[]> }>
-    const graph = await madge([join(uiSrc, 'components/ui'), join(uiSrc, 'form')], {
+    const graph = await madge([join(uiSrc, 'components'), join(uiSrc, 'form')], {
       baseDir: uiSrc,
       fileExtensions: ['ts', 'tsx'],
       tsConfig: join(uiSrc, '../tsconfig.json'),
@@ -288,7 +288,7 @@ describe('useFieldPresenceFrame importers', () => {
       entry: string | readonly string[],
       options: Record<string, unknown>,
     ) => Promise<{ obj: () => Record<string, string[]> }>
-    const graph = await madge([join(uiSrc, 'components/ui'), join(uiSrc, 'form')], {
+    const graph = await madge([join(uiSrc, 'components'), join(uiSrc, 'form')], {
       baseDir: uiSrc,
       fileExtensions: ['ts', 'tsx'],
       tsConfig: join(uiSrc, '../tsconfig.json'),
@@ -322,9 +322,9 @@ describe('useFieldPresenceFrame importers', () => {
     )
     expect(importers.sort()).toEqual(
       [
-        'components/ui/form-field.tsx',
-        'components/ui/joined-pair-field-form.client.tsx',
-        'components/ui/roll-value-field.client.tsx',
+        'components/field/anatomy/form-field.tsx',
+        'components/field/joined-pair-field/joined-pair-field-form.client.tsx',
+        'components/field/roll-value-field/roll-value-field.client.tsx',
         'form/renderers/fields/boolean-optional-disclosure-field.client.tsx',
       ].sort(),
     )
@@ -338,7 +338,7 @@ describe('composition module reach', () => {
       entry: string | readonly string[],
       options: Record<string, unknown>,
     ) => Promise<{ obj: () => Record<string, string[]> }>
-    const graph = await madge([join(uiSrc, 'components/ui'), join(uiSrc, 'form')], {
+    const graph = await madge([join(uiSrc, 'components'), join(uiSrc, 'form')], {
       baseDir: uiSrc,
       fileExtensions: ['ts', 'tsx'],
       tsConfig: join(uiSrc, '../tsconfig.json'),

@@ -1,6 +1,6 @@
 'use client'
 
-import { Chip } from '../components/ui/chip.client'
+import { Chip } from '../components/status/chip.client'
 import { cn } from '../lib/utils'
 import type { ActiveFilterChip } from './filter-active-chips.lib'
 

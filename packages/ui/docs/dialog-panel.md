@@ -183,7 +183,7 @@ Sheet exposes `surface: 'card' | 'background'` (default `card`). App drawers
 
 ## Body scroll ownership
 
-Default `Modal.Body` / `Sheet.Body` auto-wire [`DialogPanelScrollRegion`](../src/components/ui/dialog-panel-scroll-region.client.tsx) with `inset="section"`: a clip shell plus a single scroll viewport with boundary shadows and explicit `px-6` / `pt-5` / `pb-6` inset (never `p-6` + `pt-5` override; never `px-6` + `ps-1` / `pe-2.5` on the same node).
+Default `Modal.Body` / `Sheet.Body` auto-wire [`DialogPanelScrollRegion`](../src/components/dialog/panel/dialog-panel-scroll-region.client.tsx) with `inset="section"`: a clip shell plus a single scroll viewport with boundary shadows and explicit `px-6` / `pt-5` / `pb-6` inset (never `p-6` + `pt-5` override; never `px-6` + `ps-1` / `pe-2.5` on the same node).
 
 **Body public contract (default scroll mode):** consumer `className`, `ref`, `style`, `id`, `data-*`, `aria-*`, events, and test ids land on the **scroll viewport** — not the clip shell or fade overlays. `stableBody` / `Sheet managed` keep a single clip `div` with all attributes on it.
 

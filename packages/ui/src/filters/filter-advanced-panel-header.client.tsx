@@ -2,8 +2,8 @@
 
 import type { ElementType } from 'react'
 
-import { Button } from '../components/ui/button.client'
-import { Text } from '../components/ui/text'
+import { Button } from '../components/button/button.client'
+import { Text } from '../components/typography/text'
 import { filterAdvancedPanelHeaderVariants } from './filter-bar.variants'
 import type { FilterDensity } from './filter-schema.types'
 

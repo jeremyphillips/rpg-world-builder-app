@@ -2,14 +2,14 @@
 
 import * as React from 'react'
 
-import { FieldGroup } from '../../../components/ui/field-group.client'
-import { useFieldRowParticipation } from '../../../components/ui/field-row-anatomy.context'
+import { FieldGroup } from '../../../components/field/groups/field-group.client'
+import { useFieldRowParticipation } from '../../../components/field/anatomy/field-row-anatomy.context'
 import {
   hasActiveFieldChrome,
   resolveFieldChromeProps,
-} from '../../../components/ui/field-chrome.variants'
-import type { FieldSize } from '../../../components/ui/field.client'
-import { fieldWidthVariants } from '../../../components/ui/field-control.variants'
+} from '../../../components/field/anatomy/field-chrome.variants'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
+import { fieldWidthVariants } from '../../../components/field/anatomy/field-control.variants'
 import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.client'
 import { FieldSeparatorWrapper } from '../../containers/form-conditional.client'
 import { NestedFormItems } from '../../containers/form-item-node.client'

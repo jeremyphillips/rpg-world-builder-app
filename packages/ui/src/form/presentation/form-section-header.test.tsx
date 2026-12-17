@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { fieldAnatomyStackVariants } from '../../components/ui/field.variants'
+import { fieldAnatomyStackVariants } from '../../components/field/anatomy/field.variants'
 import { FormSectionProvider } from '../context/form-section.context'
 import { FieldsetLegendHeaderComposition } from './fieldset-legend-header-composition.client'
 import { FormSectionHeader } from './form-section-header.client'

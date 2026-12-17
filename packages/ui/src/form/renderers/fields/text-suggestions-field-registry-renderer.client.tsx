@@ -2,7 +2,7 @@
 
 import type { ReactElement } from 'react'
 
-import { TextSuggestionsField } from '../../../components/ui/text-suggestions-field.client'
+import { TextSuggestionsField } from '../../../components/field/text-suggestions-field/text-suggestions-field.client'
 import { fieldDefaultValue, type TextSuggestionsFieldConfig } from '../../field-config'
 import type { TextSuggestionsControlProjection } from '../presence/standard-control-projections'
 import type { RegisteredFieldChrome } from '../presence/field-presence.types'

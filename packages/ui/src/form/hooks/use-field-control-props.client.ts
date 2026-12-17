@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useFormState } from 'react-hook-form'
 
-import { useFieldRootContext, type FieldSize } from '../../components/ui/field.client'
+import { useFieldRootContext, type FieldSize } from '../../components/field/anatomy/field.client'
 
 export const ControlSlotDisabledContext = React.createContext(false)
 

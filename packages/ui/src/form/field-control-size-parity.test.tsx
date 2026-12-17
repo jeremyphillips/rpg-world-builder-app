@@ -2,18 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { z } from 'zod'
 
-import { FieldGroup } from '../components/ui/field-group.client'
-import { Field } from '../components/ui/field.client'
-import { Input } from '../components/ui/input.client'
+import { FieldGroup } from '../components/field/groups/field-group.client'
+import { Field } from '../components/field/anatomy/field.client'
+import { Input } from '../components/field/primitives/input/input.client'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../components/ui/select.client'
+} from '../components/field/primitives/select/select.client'
 import type { FormItem } from './field-config'
-import { DEFAULT_FIELD_SIZE } from '../components/ui/field-sizing.variants'
+import { DEFAULT_FIELD_SIZE } from '../components/field/anatomy/field-sizing.variants'
 import { Form } from './shells/form.client'
 import { FormSectionProvider } from './context/form-section.context'
 import { FormItems } from './containers/form-items.client'

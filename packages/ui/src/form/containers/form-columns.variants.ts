@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import type { FieldRhythm } from '../../components/ui/field.variants'
+import type { FieldRhythm } from '../../components/field/anatomy/field.variants'
 import { VIEWPORT_MD_MIN_QUERY } from '../../hooks/use-media-min-width.client'
 
 export const FORM_COLUMNS_WIDTH_EQUAL = 'equal' as const

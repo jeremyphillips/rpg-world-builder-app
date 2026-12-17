@@ -9,8 +9,8 @@ import {
   type GoldenPathValues,
 } from './field-error-map-fixture.lib'
 import type { FormItem } from '../field-config'
-import { CardFooter } from '../../components/ui/card'
-import { SubmitButton } from '../../components/ui/submit-button'
+import { CardFooter } from '../../components/card/card'
+import { SubmitButton } from '../../components/button/submit-button'
 
 function NotesSlot() {
   const { register } = useFormContext<GoldenPathValues>()

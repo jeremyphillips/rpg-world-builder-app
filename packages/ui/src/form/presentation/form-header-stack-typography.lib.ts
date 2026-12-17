@@ -1,4 +1,4 @@
-import type { FieldSizeToken } from '../../components/ui/field-sizing.variants'
+import type { FieldSizeToken } from '../../components/field/anatomy/field-sizing.variants'
 import { cn } from '../../lib/utils'
 import {
   fieldGroupLegendHeaderStackVariants,
@@ -8,7 +8,7 @@ import {
   type FieldGroupLegendSize,
   type FieldRhythm,
   type FormHeadingScale,
-} from '../../components/ui/field.variants'
+} from '../../components/field/anatomy/field.variants'
 
 export function resolveEffectiveFormHeaderScale(options: {
   namedGroupDepth: number

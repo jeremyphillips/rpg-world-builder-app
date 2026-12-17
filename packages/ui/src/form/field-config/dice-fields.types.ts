@@ -3,7 +3,7 @@ import type {
   DiceFormulaModifierMode,
   DiceFormulaTailOperator,
   DiceFormulaValue,
-} from '../../components/ui/dice-formula-field.lib'
+} from '../../components/field/dice-formula-field/dice-formula-field.lib'
 
 import type { BaseFieldConfig, OptionalDisclosureConfig } from './field-base.types'
 import type { FieldOption } from './field-options'

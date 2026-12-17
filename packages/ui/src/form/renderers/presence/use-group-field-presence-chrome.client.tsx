@@ -14,7 +14,7 @@ import { useFormUiContext } from '../../context/form-ui.context'
 import { useFormValidationPresentation } from '../../hooks/use-form-validation-presentation.client'
 import { isPresentationSessionExpanded } from '../../errors/resolve-field-error-presentation.lib'
 import { pathOwnsIssue } from '../../errors/resolve-tab-validation-state'
-import type { OptionalDisclosureSourcePreviewContent } from '../../../components/ui/optional-disclosure-source-preview.client'
+import type { OptionalDisclosureSourcePreviewContent } from '../../../components/field/anatomy/optional-disclosure-source-preview.client'
 import type { FieldPresenceCommands } from './field-presence.types'
 
 export type GroupFieldPresenceChromeState = {

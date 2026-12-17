@@ -2,8 +2,8 @@
 
 import type { ReactNode } from 'react'
 
-import { Badge } from '../../../../../components/ui/badge'
-import { Icon } from '../../../../../components/ui/icon/icon'
+import { Badge } from '../../../../../components/status/badge'
+import { Icon } from '../../../../../components/icon/icon'
 
 import { cn } from '../../../../../lib/utils'
 import type { ArrayItemIssueGroup } from '../../../../errors/form-issue.types'

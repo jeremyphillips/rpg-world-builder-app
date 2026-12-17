@@ -7,11 +7,11 @@ import {
   WizardFooter,
   useWizard,
   type WizardStepDef,
-} from '../../components/ui/wizard.client'
+} from '../../components/wizard/wizard.client'
 import { cn } from '../../lib/utils'
-import { Text } from '../../components/ui/text'
-import { fieldPresentationSizeProps } from '../../components/ui/field-presentation.lib'
-import { fieldLabelVariants } from '../../components/ui/field.variants'
+import { Text } from '../../components/typography/text'
+import { fieldPresentationSizeProps } from '../../components/field/anatomy/field-presentation.lib'
+import { fieldLabelVariants } from '../../components/field/anatomy/field.variants'
 import { WizardStepForm } from './wizard-step-form.client'
 import type { FormItem } from '../field-config'
 

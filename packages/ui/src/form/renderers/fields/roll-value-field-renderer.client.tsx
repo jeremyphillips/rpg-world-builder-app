@@ -6,10 +6,10 @@ import { useController } from 'react-hook-form'
 
 import { DIE_FACES } from '@rpg/contracts/primitives'
 
-import { RollValueField } from '../../../components/ui/roll-value-field.client'
+import { RollValueField } from '../../../components/field/roll-value-field/roll-value-field.client'
 import { buildFieldShellProps } from '../field-shell-props.lib'
-import type { FieldHintPosition } from '../../../components/ui/field.variants'
-import type { RollValueFieldPatchResult } from '../../../components/ui/roll-value-field.lib'
+import type { FieldHintPosition } from '../../../components/field/anatomy/field.variants'
+import type { RollValueFieldPatchResult } from '../../../components/field/roll-value-field/roll-value-field.lib'
 import type { RollValueFieldConfig } from '../../field-config'
 import { useDependsOnValues } from '../../config/form-depends-on.client'
 import { optionalDisclosureDependsOnPaths } from '../../config/optional-disclosure-config.lib'

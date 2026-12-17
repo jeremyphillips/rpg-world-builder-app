@@ -3,19 +3,19 @@
 import * as React from 'react'
 import type { ControllerRenderProps } from 'react-hook-form'
 
-import { ComboboxField } from '../../../../components/ui/combobox-field.client'
-import type { FieldHintPosition } from '../../../../components/ui/field.variants'
-import type { FieldSize } from '../../../../components/ui/field.client'
+import { ComboboxField } from '../../../../components/field/combobox-field/combobox-field.client'
+import type { FieldHintPosition } from '../../../../components/field/anatomy/field.variants'
+import type { FieldSize } from '../../../../components/field/anatomy/field.client'
 import type {
   ActiveDimensionFilters,
   ComboboxFieldConfig,
   ComboboxFilterDimensionConfig,
 } from '../../../field-config'
 import { fieldDefaultValue } from '../../../field-config'
-import type { FieldValidationProps } from '../../../../components/ui/field-validation-props'
+import type { FieldValidationProps } from '../../../../components/field/anatomy/field-validation-props'
 import { buildFieldShellProps } from '../../field-shell-props.lib'
 import { ComboboxFilterToolbar } from './combobox-filter-toolbar.client'
-import type { ResolveComboboxFilteredOptions } from '../../../../components/ui/combobox-field.types'
+import type { ResolveComboboxFilteredOptions } from '../../../../components/field/combobox-field/combobox-field.types'
 import {
   activeDimensionFiltersEqual,
   composeComboboxResolveFilteredOptionsFromActive,

@@ -5,8 +5,8 @@ import { z } from 'zod'
 
 import { Form } from '../shells/form.client'
 import type { FormItem } from '../field-config'
-import { CardFooter } from '../../components/ui/card'
-import { SubmitButton } from '../../components/ui/submit-button'
+import { CardFooter } from '../../components/card/card'
+import { SubmitButton } from '../../components/button/submit-button'
 
 function NotesSlot() {
   const { register } = useFormContext<{ notes: string }>()

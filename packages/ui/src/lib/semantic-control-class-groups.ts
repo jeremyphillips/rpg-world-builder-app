@@ -3,25 +3,25 @@
 export {
   UI_ALERT_APPEARANCE_CLASSES,
   UI_ALERT_DENSITY_CLASSES,
-} from '../components/ui/alert.variants'
+} from '../components/alert/alert.variants'
 export {
   UI_METADATA_LIST_COLUMN_GAP_CLASSES,
   UI_METADATA_LIST_EMPHASIS_CLASSES,
   UI_METADATA_LIST_ROW_GAP_CLASSES,
   UI_METADATA_LIST_SIZE_CLASSES,
   UI_METADATA_LIST_VALUE_TRACK_CLASSES,
-} from '../components/ui/metadata-list.variants'
+} from '../components/metadata-list/metadata-list.variants'
 export {
   UI_TABS_LIST_APPEARANCE_CLASSES,
   UI_TABS_TRIGGER_APPEARANCE_CLASSES,
-} from '../components/ui/tabs.variants'
-export { UI_BADGE_APPEARANCE_CLASSES } from '../components/ui/badge-appearance.lib'
+} from '../components/tabs/tabs.variants'
+export { UI_BADGE_APPEARANCE_CLASSES } from '../components/status/badge-appearance.lib'
 export {
   UI_BUTTON_APPEARANCE_CLASSES,
   UI_BUTTON_SIZE_CLASSES,
   UI_BUTTON_TEXT_GEOMETRY_CLASSES,
-} from '../components/ui/button.styles'
-export { UI_BORDER_STRENGTH_CLASSES } from '../components/ui/border-strength'
+} from '../components/button/button.styles'
+export { UI_BORDER_STRENGTH_CLASSES } from '../components/border-strength/border-strength'
 /** Inlined — `dialog-panel.variants` imports `cn()` and must not participate in the utils graph. */
 export const UI_DIALOG_PANEL_FILL_CLASSES = [
   'ui-dialog-panel--fill-background',
@@ -46,32 +46,32 @@ export const UI_INSET_PANEL_SIZE_CLASSES = [
 export {
   UI_CHOICE_CONTROL_INDICATOR_SIZE_CLASSES,
   UI_CHOICE_CONTROL_KIND_CLASSES,
-} from '../components/ui/choice-control.styles'
-export { UI_COMPACT_CONTROL_SIZE_CLASSES } from '../components/ui/compact-control.styles'
-export { UI_BADGE_SIZE_CLASSES } from '../components/ui/badge.variants'
-export { UI_CHIP_REMOVE_SIZE_CLASSES, UI_CHIP_SIZE_CLASSES } from '../components/ui/chip.lib'
+} from '../components/choice/choice-control.styles'
+export { UI_COMPACT_CONTROL_SIZE_CLASSES } from '../components/compact-control/compact-control.styles'
+export { UI_BADGE_SIZE_CLASSES } from '../components/status/badge.variants'
+export { UI_CHIP_REMOVE_SIZE_CLASSES, UI_CHIP_SIZE_CLASSES } from '../components/status/chip.lib'
 export {
   UI_FIELD_CONTROL_DIGITS_SIZE_CLASSES,
   UI_FIELD_CONTROL_MULTILINE_SIZE_CLASSES,
   UI_FIELD_CONTROL_SIZE_CLASSES,
   UI_FIELD_CONTROL_TRIGGER_FLOW_CLASSES,
   UI_FIELD_CONTROL_WIDTH_CLASSES,
-} from '../components/ui/field-control.styles'
+} from '../components/field/anatomy/field-control.styles'
 export {
   UI_FIELD_GROUP_LAYOUT_CLASSES,
   UI_FIELD_GROUP_SIZE_CLASSES,
-} from '../components/ui/field-group.styles'
-export { UI_FLOATING_LABEL_SIZE_CLASSES } from '../components/ui/floating-label-field.styles'
+} from '../components/field/groups/field-group.styles'
+export { UI_FLOATING_LABEL_SIZE_CLASSES } from '../components/field/anatomy/floating-label-field.styles'
 export {
   UI_INTERACTIVE_ROW_HOVER_CLASSES,
   UI_INTERACTIVE_ROW_SELECTED_CLASSES,
-} from '../components/ui/interactive-row.styles'
+} from '../components/list/interactive-row.styles'
 
-export { UI_LIST_DENSITY_CLASSES } from '../components/ui/list-density.tokens'
+export { UI_LIST_DENSITY_CLASSES } from '../components/list/list-density.tokens'
 
-export { UI_AVATAR_SIZE_CLASSES } from '../components/ui/avatar.variants'
-export { UI_TOAST_TONE_CLASSES } from '../components/ui/toast.variants'
+export { UI_AVATAR_SIZE_CLASSES } from '../components/avatar/avatar.variants'
+export { UI_TOAST_TONE_CLASSES } from '../components/toast/toast.variants'
 export {
   UI_SEMANTIC_TEXT_EMPHASIS_CLASSES,
   UI_SEMANTIC_TEXT_TONE_CLASSES,
-} from '../components/ui/semantic-text/semantic-text.variants'
+} from '../components/typography/semantic-text/semantic-text.variants'

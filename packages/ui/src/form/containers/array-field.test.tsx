@@ -9,15 +9,15 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { z } from 'zod'
 import { addCustomRefinementIssue } from '@rpg/contracts'
 
-import { CANVAS_SURFACE } from '../../components/ui/surface.variants'
-import { fieldAnatomyStackVariants } from '../../components/ui/field.variants'
+import { CANVAS_SURFACE } from '../../components/surface/surface.variants'
+import { fieldAnatomyStackVariants } from '../../components/field/anatomy/field.variants'
 import { Form } from '../shells/form.client'
 import { DEFAULT_FORM_DENSITY } from '../form-density'
 import { ArrayFormItemSection } from '../renderers/array/array-form-item-section.client'
 import type { FormItem } from '../field-config'
 import { readArrayItemCollapseOverrides } from '../config/array/array-item-collapse-storage.lib'
 import { submitAndExpectPayload } from '../test-utils'
-import { collapsibleListItemHeaderVerticalPaddingVariants } from '../../components/ui/collapsible-list-item/collapsible-list-item.variants'
+import { collapsibleListItemHeaderVerticalPaddingVariants } from '../../components/list/collapsible-list-item/collapsible-list-item.variants'
 import {
   movementChromeStabilityFields,
   movementChromeStabilitySchema,

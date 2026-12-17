@@ -1,4 +1,4 @@
-import type { FieldWidth } from '../../components/ui/field-control.variants'
+import type { FieldWidth } from '../../components/field/anatomy/field-control.variants'
 import type { FieldLabelVisibility } from '../form-heading.lib'
 import {
   type FieldConfig,

@@ -1,5 +1,5 @@
-import type { FieldSizeToken } from '../../../components/ui/field-sizing.variants'
-import type { FieldRhythm } from '../../../components/ui/field.variants'
+import type { FieldSizeToken } from '../../../components/field/anatomy/field-sizing.variants'
+import type { FieldRhythm } from '../../../components/field/anatomy/field.variants'
 import type { FormSectionContextValue } from '../../context/form-section.context'
 import {
   DEFAULT_ARRAY_SECTION_DENSITY,
@@ -9,7 +9,7 @@ import {
 } from '../../form-density'
 import type { ArrayConfig } from '../../field-config'
 import { resolveFieldControlSize } from '../../resolve-field-control-size.lib'
-import type { FieldSize } from '../../../components/ui/field.client'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
 
 export type ResolvedArraySectionDensities = {
   presentationDensity: FormDensity

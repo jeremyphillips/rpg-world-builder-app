@@ -1,0 +1,44 @@
+import { cva, type VariantProps } from 'class-variance-authority'
+
+import { borderStrength, type BorderStrength } from '../../border-strength/border-strength'
+import type { FieldRhythm } from '../anatomy/field.variants'
+
+/** Horizontal gutter on each side of an in-row pipe divider (`p-8` / `p-6` flanking). */
+export const FIELD_ROW_DIVIDER_GUTTER_PX = {
+  comfortable: 64,
+  compact: 48,
+} as const satisfies Record<FieldRhythm, number>
+
+const fieldRowDividerStrengthClasses = {
+  subtle: borderStrength('subtle'),
+  default: borderStrength(),
+  strong: borderStrength('strong'),
+} satisfies Record<BorderStrength, string>
+
+export const fieldRowDividerVariants = cva('row-span-3 w-0 shrink-0 self-stretch border-l', {
+  variants: {
+    tone: fieldRowDividerStrengthClasses,
+    rhythm: {
+      comfortable: 'mx-8',
+      compact: 'mx-6',
+    },
+  },
+  defaultVariants: {
+    tone: 'subtle',
+    rhythm: 'comfortable',
+  },
+})
+
+export type FieldRowDividerVariantProps = VariantProps<typeof fieldRowDividerVariants>
+
+/** Inserts `auto` divider tracks between resolved field column tracks. */
+export function interleaveFieldRowDividerTracks(fieldTracks: readonly string[]): string[] {
+  if (fieldTracks.length <= 1) return [...fieldTracks]
+
+  const interleaved: string[] = []
+  for (let index = 0; index < fieldTracks.length; index += 1) {
+    if (index > 0) interleaved.push('auto')
+    interleaved.push(fieldTracks[index]!)
+  }
+  return interleaved
+}

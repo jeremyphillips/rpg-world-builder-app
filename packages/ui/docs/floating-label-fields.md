@@ -1,10 +1,10 @@
 # Floating-label fields
 
-`FloatingLabelField` is one composite in `packages/ui/src/components/ui/`. Consumers pass a label, a size, a `populated` flag, and exactly one control. They do not coordinate label motion, masks, or offsets.
+`FloatingLabelField` is one composite under `packages/ui/src/components/field/`. Consumers pass a label, a size, a `populated` flag, and exactly one control. They do not coordinate label motion, masks, or offsets.
 
 ## Semantic CSS
 
-Float presentation lives in [`floating-label-field.css`](../src/components/ui/floating-label-field.css) (not duplicated `group/float` utilities in CVA):
+Float presentation lives in [`floating-label-field.css`](../src/components/field/anatomy/floating-label-field.css) (not duplicated `group/float` utilities in CVA):
 
 | Class                            | Role                                                                                     |
 | -------------------------------- | ---------------------------------------------------------------------------------------- |

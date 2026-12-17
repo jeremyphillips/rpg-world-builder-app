@@ -1,4 +1,7 @@
-import type { FieldHintPosition, FieldLabelPosition } from '../../components/ui/field.variants'
+import type {
+  FieldHintPosition,
+  FieldLabelPosition,
+} from '../../components/field/anatomy/field.variants'
 import { resolveFieldHintPresentation, type FieldHintIcon } from '../field-config'
 
 type FieldHintSource = Parameters<typeof resolveFieldHintPresentation>[0] & {

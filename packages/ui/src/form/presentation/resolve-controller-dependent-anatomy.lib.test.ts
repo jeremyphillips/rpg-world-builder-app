@@ -8,7 +8,7 @@ import {
   DEPENDENT_NEST_ALIGN_FIELD_EDGE_CLASS,
   DEPENDENT_NEST_ALIGN_INLINE_CHECKBOX_CLASS,
   DEPENDENT_NEST_ALIGN_INLINE_SWITCH_CLASS,
-} from '../../components/ui/field-dependent-alignment.constants'
+} from '../../components/field/anatomy/field-dependent-alignment.constants'
 import type { FieldConfig } from '../field-config'
 
 describe('resolveControllerDependentAnatomy', () => {

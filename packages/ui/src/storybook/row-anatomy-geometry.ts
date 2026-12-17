@@ -1,8 +1,8 @@
 import {
   ROW_ANATOMY_ROOT_ATTRIBUTE,
   ROW_ANATOMY_SLOT_ATTRIBUTE,
-} from '../components/ui/row-anatomy/row-anatomy.variants'
-import type { RowAnatomySlot } from '../components/ui/row-anatomy/row-anatomy.types'
+} from '../components/row-anatomy/row-anatomy.variants'
+import type { RowAnatomySlot } from '../components/row-anatomy/row-anatomy.types'
 
 export type RowAnatomyTrackSizes = {
   slackStart: number
@@ -64,7 +64,8 @@ export async function waitForRowAnatomyLayout(): Promise<void> {
 function contentBox(element: HTMLElement) {
   const rect = element.getBoundingClientRect()
   const style = getComputedStyle(element)
-  const top = rect.top + Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.paddingTop)
+  const top =
+    rect.top + Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.paddingTop)
   const bottom =
     rect.bottom -
     Number.parseFloat(style.borderBottomWidth) -
@@ -106,7 +107,9 @@ function sharedEdgeIssues(
   return rest.flatMap((cell) => {
     const delta = Math.abs(edge(cell.getBoundingClientRect()) - reference)
     return delta > tolerance
-      ? [`${describeCell(cell)} ${label} differs from ${describeCell(first)} by ${delta.toFixed(2)}px`]
+      ? [
+          `${describeCell(cell)} ${label} differs from ${describeCell(first)} by ${delta.toFixed(2)}px`,
+        ]
       : []
   })
 }
@@ -148,9 +151,7 @@ export function measureRowAnatomyGrid(
   }
 
   if (Math.abs(tracks.slackStart - tracks.slackEnd) > tolerance) {
-    issues.push(
-      `slack gutters are uneven (${tracks.slackStart}px vs ${tracks.slackEnd}px)`,
-    )
+    issues.push(`slack gutters are uneven (${tracks.slackStart}px vs ${tracks.slackEnd}px)`)
   }
 
   return { grid, tracks, issues }

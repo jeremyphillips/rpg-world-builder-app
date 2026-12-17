@@ -1,4 +1,4 @@
-import type { FieldRowAlignment } from '../../components/ui/field-control-band.variants'
+import type { FieldRowAlignment } from '../../components/field/anatomy/field-control-band.variants'
 
 import type { RowConfig, RowFieldItem, RowSpacing, SlotConfig } from './form-item.types'
 

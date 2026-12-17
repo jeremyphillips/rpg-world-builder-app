@@ -6,7 +6,7 @@ import type {
   JoinedPairEndSelectOccupantConfig,
   JoinedPairSelectOccupantConfig,
   JoinedPairStartOccupantConfig,
-} from '../../../../components/ui/joined-pair-field.types'
+} from '../../../../components/field/joined-pair-field/joined-pair-field.types'
 
 type BoundControllerField = UseControllerReturn<Record<string, unknown>>['field']
 type JoinedPairOccupantField = Pick<BoundControllerField, 'value' | 'onChange' | 'onBlur'>

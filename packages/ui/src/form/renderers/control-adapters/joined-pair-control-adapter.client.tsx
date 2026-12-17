@@ -1,14 +1,14 @@
 'use client'
 
-import { JoinedPair } from '../../../components/ui/joined-pair-field.client'
-import { assertAllowedJoinedPairComposition } from '../../../components/ui/joined-pair-field.lib'
+import { JoinedPair } from '../../../components/field/joined-pair-field/joined-pair-field.client'
+import { assertAllowedJoinedPairComposition } from '../../../components/field/joined-pair-field/joined-pair-field.lib'
 import type {
   JoinedPairEndOccupantConfig,
   JoinedPairStartOccupantConfig,
-} from '../../../components/ui/joined-pair-field.types'
-import type { FieldSize } from '../../../components/ui/field.client'
-import type { FieldDigits } from '../../../components/ui/field-digit-metrics'
-import type { TypedSelectOption } from '../../../components/ui/select-option-value.lib'
+} from '../../../components/field/joined-pair-field/joined-pair-field.types'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
+import type { FieldDigits } from '../../../components/field/anatomy/field-digit-metrics'
+import type { TypedSelectOption } from '../../../components/field/primitives/select/select-option-value.lib'
 
 export type JoinedPairControlAdapterStartSelect = {
   kind: 'select'

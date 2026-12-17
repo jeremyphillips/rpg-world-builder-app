@@ -60,7 +60,7 @@ export const VOCAB_TERM_AUDIT_CONFIG = {
     },
     {
       target: 'content-type:classes',
-      path: 'packages/ui/src/components/ui/rich-text-link-picker.client.tsx',
+      path: 'packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx',
       reason: 'Storybook defaults; dashboard passes term-derived options',
       owner: 'ui',
     },
@@ -120,7 +120,7 @@ export const VOCAB_TERM_AUDIT_CONFIG = {
     },
     {
       target: 'content-type:spells',
-      path: 'packages/ui/src/components/ui/rich-text-link-picker.client.tsx',
+      path: 'packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx',
       reason: 'Storybook defaults; dashboard passes term-derived options',
       owner: 'ui',
     },
@@ -144,7 +144,7 @@ export const VOCAB_TERM_AUDIT_CONFIG = {
     },
     {
       target: 'content-type:feats',
-      path: 'packages/ui/src/components/ui/rich-text-link-picker.client.tsx',
+      path: 'packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx',
       reason: 'Storybook defaults; dashboard passes term-derived options',
       owner: 'ui',
     },

@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckboxField } from '../../../components/ui/checkbox-field'
+import { CheckboxField } from '../../../components/field/checkbox-field/checkbox-field'
 import type { BooleanFieldConfig, CheckboxFieldConfig, FieldConfig } from '../../field-config'
 import type { RenderArgs } from '../field-renderer-adapters.client'
 import { buildFieldShellProps } from '../field-shell-props.lib'

@@ -1,12 +1,12 @@
-import { Icon } from '../../../../../components/ui/icon/icon'
+import { Icon } from '../../../../../components/icon/icon'
 import type { CSSProperties } from 'react'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { Field } from '../../../../../components/ui/field.client'
-import { FieldLayout } from '../../../../../components/ui/field-layout'
-import { Input } from '../../../../../components/ui/input.client'
-import { fieldRowParticipationClasses } from '../../../../../components/ui/field-root.lib'
+import { Field } from '../../../../../components/field/anatomy/field.client'
+import { FieldLayout } from '../../../../../components/field/anatomy/field-layout'
+import { Input } from '../../../../../components/field/primitives/input/input.client'
+import { fieldRowParticipationClasses } from '../../../../../components/field/anatomy/field-root.lib'
 
 import { ArrayItemAnatomyGrid } from './array-item-anatomy-grid.client'
 import {

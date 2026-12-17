@@ -2,8 +2,8 @@ import * as React from 'react'
 import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
-import { Text } from '../../components/ui/text'
-import { SubmitButton } from '../../components/ui/submit-button'
+import { Text } from '../../components/typography/text'
+import { SubmitButton } from '../../components/button/submit-button'
 import {
   formActionsBarActionsRowClasses,
   formActionsBarLeadingGroupClasses,

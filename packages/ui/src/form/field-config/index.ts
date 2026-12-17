@@ -10,7 +10,7 @@ export {
   type FormColumnsCollapseOrder,
 } from '../config/form-columns-collapse.lib'
 export type { FieldLabelVisibility, FormHeading, FormHeadingTier } from '../form-heading.lib'
-export type { FieldGroupChrome } from '../../components/ui/field-group-chrome.variants'
+export type { FieldGroupChrome } from '../../components/field/groups/field-group-chrome.variants'
 export type {
   FieldGroupDisclosure,
   FieldGroupSummary,
@@ -24,8 +24,8 @@ export type {
   SurfaceElevation,
   SupportedSemanticChrome,
   VisualEmphasis,
-} from '../../components/ui/field-group-disclosure.types'
-export type { FieldChrome } from '../../components/ui/field-chrome.variants'
+} from '../../components/field/groups/field-group-disclosure.types'
+export type { FieldChrome } from '../../components/field/anatomy/field-chrome.variants'
 
 export * from './field-options'
 export * from './field-visibility'

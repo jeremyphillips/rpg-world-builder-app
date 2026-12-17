@@ -14,8 +14,8 @@ import {
   resolveGroupHeadingHintDependsOn,
   resolveGroupSectionDescription,
 } from './form-group-section.lib'
-import type { FieldGroupLegendSize } from '../../components/ui/field.variants'
-import type { FieldSize } from '../../components/ui/field.client'
+import type { FieldGroupLegendSize } from '../../components/field/anatomy/field.variants'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
 import type { FormHeading } from '../form-heading.lib'
 import { getValueAtPath, resolveDependsOnWatchName } from '../config/form-depends-on.lib'
 import { useFieldPresentationSize } from '../context/form-section.context'

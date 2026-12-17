@@ -1,13 +1,13 @@
 /** Files that may import an icon provider. Paths are repo-relative. */
 export const ICON_PROVIDER_ALLOWLIST = new Set([
-  'packages/ui/src/components/ui/icon/icon-glyphs.lucide.ts',
-  'packages/ui/src/components/ui/icon/icon-glyphs.lucide.test.ts',
+  'packages/ui/src/components/icon/icon-glyphs.lucide.ts',
+  'packages/ui/src/components/icon/__tests__/icon-glyphs.lucide.test.ts',
 ])
 
 /** Production modules that may render a raw `<svg>`. Paths are repo-relative. */
 export const INLINE_SVG_ALLOWLIST = new Set([
-  'packages/ui/src/components/ui/icon/icon-glyphs.custom.tsx',
-  'packages/ui/src/components/ui/overlay-arrow.client.tsx',
+  'packages/ui/src/components/icon/icon-glyphs.custom.tsx',
+  'packages/ui/src/components/popover/overlay-arrow.client.tsx',
 ])
 
 const PROMISE_METHODS = new Set(['then', 'catch', 'finally'])

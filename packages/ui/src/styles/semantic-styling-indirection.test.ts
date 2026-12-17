@@ -200,8 +200,8 @@ export const rowClasses = cn('ui-card', 'flex')`,
     const approved = [
       'apps/dashboard/src/components/layout/shell/app-shell.variants.ts:appShellBreadcrumbRailClasses',
       'apps/dashboard/src/features/character/components/builder/shell/character-builder-shell.variants.ts:characterBuilderStepPanelClasses',
-      'packages/ui/src/components/ui/field.variants.ts:fieldChipWrapGapClasses',
-      'packages/ui/src/components/ui/panel.variants.ts:panelSectionInsetClasses',
+      'packages/ui/src/components/field/anatomy/field.variants.ts:fieldChipWrapGapClasses',
+      'packages/ui/src/components/panel/panel.variants.ts:panelSectionInsetClasses',
       'packages/ui/src/form/chrome/form-chrome.variants.ts:formStickyScrollShellWithDockedFooterClasses',
     ]
     const excepted = allHits.filter((hit) => allowlist.has(stylingIndirectionAllowlistKey(hit)))

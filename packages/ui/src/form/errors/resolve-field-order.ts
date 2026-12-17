@@ -5,8 +5,8 @@ import {
 import type { ArrayConfig, FieldConfig, FormItem, RowConfig } from '../field-config'
 import { isContainer } from '../field-config'
 import { resolveColumnsCollapseSequence } from '../config/form-columns-collapse.lib'
-import { inlineSentenceBoundNames } from '../../components/ui/inline-sentence-field.lib'
-import { joinedPairBoundNames } from '../../components/ui/joined-pair-field.lib'
+import { inlineSentenceBoundNames } from '../../components/field/inline-sentence-field/inline-sentence-field.lib'
+import { joinedPairBoundNames } from '../../components/field/joined-pair-field/joined-pair-field.lib'
 
 type FieldOrderContainer = Extract<FormItem, { kind: string }>
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { FieldGroupLegendSize } from '../components/ui/field.variants'
+import type { FieldGroupLegendSize } from '../components/field/anatomy/field.variants'
 import type { FieldHintConfig } from './field-config'
 
 /** Resolved typography tier — label and hint always share this tier. */

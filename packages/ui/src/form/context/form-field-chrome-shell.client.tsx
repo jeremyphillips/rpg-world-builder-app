@@ -5,7 +5,7 @@ import * as React from 'react'
 import {
   FieldChromeShell,
   type FieldChromeShellProps,
-} from '../../components/ui/field-chrome-shell'
+} from '../../components/field/anatomy/field-chrome-shell'
 import { FormSectionContext, useFormSectionContext } from './form-section.context'
 
 /** Field container shell that rebinds the internal nesting plane for dependent nests. */

@@ -13,7 +13,7 @@ import type { SelectFieldChromeProps } from './select-field-renderer.lib'
 
 const selectFieldSpy = vi.fn((_props: Record<string, unknown>) => null)
 
-vi.mock('../../../../components/ui/select-field', () => ({
+vi.mock('../../../../components/field/select-field/select-field', () => ({
   SelectField: (props: Record<string, unknown>) => {
     selectFieldSpy(props)
     return null

@@ -1,4 +1,4 @@
-import { resolveFieldDescribedBy } from '../../../components/ui/field-validation-props'
+import { resolveFieldDescribedBy } from '../../../components/field/anatomy/field-validation-props'
 import { normalizeFieldHint, type FieldHintConfig } from '../../field-config'
 
 /** Fieldset description ids for an array section hint and container error. */

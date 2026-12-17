@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useFormContext } from 'react-hook-form'
 
-import type { FieldLayoutRecommendation } from '../../../../components/ui/field-recommendation.types'
+import type { FieldLayoutRecommendation } from '../../../../components/field/anatomy/field-recommendation.types'
 import { useDependsOnValues } from '../../../config/form-depends-on.client'
 import type { ComboboxFieldConfig } from '../../../field-config'
 

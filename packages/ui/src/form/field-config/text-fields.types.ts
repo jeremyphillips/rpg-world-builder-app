@@ -1,10 +1,10 @@
-import type { FieldLabelPosition } from '../../components/ui/field.variants'
-import type { FieldDigits } from '../../components/ui/field-digit-metrics'
-import type { FieldWidth } from '../../components/ui/field-control.variants'
+import type { FieldLabelPosition } from '../../components/field/anatomy/field.variants'
+import type { FieldDigits } from '../../components/field/anatomy/field-digit-metrics'
+import type { FieldWidth } from '../../components/field/anatomy/field-control.variants'
 import type {
   RichTextLinkPickerContentTypeOption,
   RichTextLinkPickerInternalOption,
-} from '../../components/ui/rich-text-link-picker.client'
+} from '../../components/rich-text/rich-text-link-picker.client'
 
 import type {
   BaseFieldConfig,

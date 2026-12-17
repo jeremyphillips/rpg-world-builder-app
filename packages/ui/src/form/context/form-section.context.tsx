@@ -5,12 +5,12 @@ import * as React from 'react'
 import type {
   FormSurfaceHost,
   SemanticSurfaceTone,
-} from '../../components/ui/field-dependent.variants'
-import { fieldStackRhythmVariants } from '../../components/ui/field.variants'
-import type { SurfaceConfig } from '../../components/ui/visual-vocabulary.types'
-import type { FieldSize } from '../../components/ui/field.client'
-import type { FieldRhythm } from '../../components/ui/field.variants'
-import type { FieldChrome } from '../../components/ui/field-chrome.variants'
+} from '../../components/field/anatomy/field-dependent.variants'
+import { fieldStackRhythmVariants } from '../../components/field/anatomy/field.variants'
+import type { SurfaceConfig } from '../../components/visual-vocabulary/visual-vocabulary.types'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
+import type { FieldRhythm } from '../../components/field/anatomy/field.variants'
+import type { FieldChrome } from '../../components/field/anatomy/field-chrome.variants'
 import { cn } from '../../lib/utils'
 import { DEFAULT_FORM_DENSITY, resolveFormDensity, type FormDensity } from '../form-density'
 import { formRhythmStackLayoutClassName } from './form-rhythm-stack-classname.lib'

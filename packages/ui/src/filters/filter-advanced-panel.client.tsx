@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import { Collapsible, CollapsibleContent } from '../components/ui/collapsible.client'
+import { Collapsible, CollapsibleContent } from '../components/collapsible/collapsible.client'
 import { FILTER_DENSITY_DEFAULT } from './filter-bar.variants'
 import {
   FilterAdvancedPanelBody,

@@ -9,7 +9,7 @@ import type { ResolvedArrayItemHeader } from '../../../../config/array/array-ite
 import type { ArrayConfig } from '../../../../field-config'
 import { useFormSectionContext } from '../../../../context/form-section.context'
 import { ArrayItemActionsContent, ArrayItemActionsRail } from '../array-item-shell.client'
-import type { SemanticSurfaceTone } from '../../../../../components/ui/field-surface.variants'
+import type { SemanticSurfaceTone } from '../../../../../components/field/anatomy/field-surface.variants'
 import { buildArrayFieldItemAnatomyProps } from './array-field-item-anatomy-props.lib'
 import { renderArrayFieldItemByAnatomy } from './array-field-item-content-anatomy.client'
 import { renderArrayFieldItemFieldsNode } from './array-field-item-fields-node.client'

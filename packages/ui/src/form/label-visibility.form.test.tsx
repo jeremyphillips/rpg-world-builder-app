@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { SelectField } from '../components/ui/select-field'
+import { SelectField } from '../components/field/select-field/select-field'
 import type { FormItem } from './field-config'
 import { Form } from './shells/form.client'
 

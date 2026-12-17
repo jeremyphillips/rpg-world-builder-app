@@ -2,12 +2,12 @@
 
 import { useController } from 'react-hook-form'
 
-import { DiceFormulaField } from '../../../components/ui/dice-formula-field.client'
+import { DiceFormulaField } from '../../../components/field/dice-formula-field/dice-formula-field.client'
 import { buildFieldShellProps } from '../field-shell-props.lib'
-import type { DiceFormulaValue } from '../../../components/ui/dice-formula-field.lib'
-import type { FieldHintPosition } from '../../../components/ui/field.variants'
+import type { DiceFormulaValue } from '../../../components/field/dice-formula-field/dice-formula-field.lib'
+import type { FieldHintPosition } from '../../../components/field/anatomy/field.variants'
 import type { DiceFormulaFieldConfig } from '../../field-config'
-import type { FieldSize } from '../../../components/ui/field.client'
+import type { FieldSize } from '../../../components/field/anatomy/field.client'
 
 export interface DiceFormulaFieldRendererProps {
   config: DiceFormulaFieldConfig

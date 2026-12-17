@@ -176,7 +176,7 @@ Do not merge text-tuned values onto solid status hues.
   unusual shell context — e.g. `resolveFieldControlSurfaceClasses('default' | 'onMuted')`
   on a region wrapper (`field-control-surface.variants.ts`). Do not add shared.utilities.css parent
   cascade rules under `.bg-surface-*`.
-- **Single recipe owner:** [`field-input-chrome.variants.ts`](../src/components/ui/field-input-chrome.variants.ts).
+- **Single recipe owner:** [`field-input-chrome.variants.ts`](../src/components/field/anatomy/field-input-chrome.variants.ts).
 - Individual controls import that recipe; do not reconstruct field chrome with ad-hoc opacity stacks.
 
 Switch unchecked track uses `--switch-track*` — separate from field border ownership.
@@ -253,7 +253,7 @@ Two independent SSOT axes in `@rpg/ui` — compose separately or use named pairi
 
 ### Glyph scale (general UI)
 
-Module: [`icon/icon.types.ts`](../src/components/ui/icon/icon.types.ts), [`icon/icon.css`](../src/components/ui/icon/icon.css). Full guide: [icon-registry.md](./icon-registry.md).
+Module: [`icon.types.ts`](../src/components/icon/icon.types.ts), [`icon.css`](../src/components/icon/icon.css). Full guide: [icon-registry.md](./icon-registry.md).
 
 | Step | px  | `Icon` `size` | Role                                                 |
 | ---- | --- | ------------- | ---------------------------------------------------- |
@@ -298,7 +298,7 @@ longer uses `ui-compact-control--tabs-pill`.
 
 Gap tiers for labeled buttons map to compact-control modifiers
 (`ui-compact-control--gap-xs|sm|md`) via `resolveControlActionGapClass()` in
-[`compact-control.styles.ts`](../src/components/ui/compact-control.styles.ts).
+[`compact-control.styles.ts`](../src/components/compact-control/compact-control.styles.ts).
 
 | Metrics tier | Modifier                     | px  |
 | ------------ | ---------------------------- | --- |
@@ -307,7 +307,7 @@ Gap tiers for labeled buttons map to compact-control modifiers
 | md           | `ui-compact-control--gap-md` | 8   |
 
 Labeled `Button` gap follows `resolveControlActionMetricsTier()` in
-[`control-action.variants.ts`](../src/components/ui/control-action.variants.ts). Glyph size is a
+[`control-action.variants.ts`](../src/components/control-action/control-action.variants.ts). Glyph size is a
 separate ladder in `button.css`. Do not set raw `gap-*` on migrated buttons.
 
 Compact icon pairing (24px hit + 14px md glyph) lives in `compact-control.css` and is
@@ -337,7 +337,7 @@ Enforcement: `icon-glyph-sizing-ban.test.ts` (UI, dashboard, bench), ESLint `rpg
 
 ### StatusIcon exceptions
 
-Module: [`status-icon.css`](../src/components/ui/status-icon.css) + [`status-icon.variants.ts`](../src/components/ui/status-icon.variants.ts)
+Module: [`status-icon.css`](../src/components/status/status-icon.css) + [`status-icon.variants.ts`](../src/components/status/status-icon.variants.ts)
 
 Disc tone and diameter use `ui-status-icon--{ready|needs-attention|incomplete|off|none|not-configured}` and `ui-status-icon--{sm|md|lg}` (12 / 16 / 20px discs — not icon-glyph `sm`/`md`).
 

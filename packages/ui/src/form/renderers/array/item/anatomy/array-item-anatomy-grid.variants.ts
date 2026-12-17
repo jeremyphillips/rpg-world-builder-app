@@ -1,7 +1,7 @@
-import type { FieldWidth } from '../../../../../components/ui/field-control.variants'
-import { resolveFieldRowColumnTracks } from '../../../../../components/ui/field-row-column-tracks.lib'
-import { collapsibleListItemChromeColumnClasses } from '../../../../../components/ui/collapsible-list-item/collapsible-list-item-leading-chrome.lib'
-import { FIELD_ANATOMY_GRID_ROW_SPAN } from '../../../../../components/ui/field-row-anatomy.context'
+import type { FieldWidth } from '../../../../../components/field/anatomy/field-control.variants'
+import { resolveFieldRowColumnTracks } from '../../../../../components/field/groups/field-row-column-tracks.lib'
+import { collapsibleListItemChromeColumnClasses } from '../../../../../components/list/collapsible-list-item/collapsible-list-item-leading-chrome.lib'
+import { FIELD_ANATOMY_GRID_ROW_SPAN } from '../../../../../components/field/anatomy/field-row-anatomy.context'
 import { cn } from '../../../../../lib/utils'
 
 /** Shared anatomy row index for the control track (1-based grid row). */

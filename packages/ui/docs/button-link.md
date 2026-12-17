@@ -2,7 +2,7 @@
 
 Button-shaped **navigation** — same visual contract as `Button`, but the interactive root is an app-supplied link element.
 
-Source: `packages/ui/src/components/ui/button-link.tsx`, `resolve-button-appearance.ts`, `navigable-link-root.lib.ts`.
+Source: `packages/ui/src/components/button/button-link.tsx`, `resolve-button-appearance.ts`, `navigable-link-root.lib.ts`.
 
 ## When to use
 

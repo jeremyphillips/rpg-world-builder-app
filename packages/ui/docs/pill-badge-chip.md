@@ -135,7 +135,7 @@ Field `lg` is `--control-height-xl`, not the 40px button `--control-height-lg`.
 
 ## Tokens
 
-Badge role tokens live in [`tokens/tailwind-theme.css`](../src/styles/tokens/tailwind-theme.css) and semantic CSS. Chip selection uses `--selected-control*`. Chip sm/md/lg type (`--text-chip-sm|md|lg`, aliases `text-fine-sm` / `text-fine-md` / `text-md`) is declared on `.ui-chip` in [`chip.css`](../src/components/ui/chip.css).
+Badge role tokens live in [`tokens/tailwind-theme.css`](../src/styles/tokens/tailwind-theme.css) and semantic CSS. Chip selection uses `--selected-control*`. Chip sm/md/lg type (`--text-chip-sm|md|lg`, aliases `text-fine-sm` / `text-fine-md` / `text-md`) is declared on `.ui-chip` in [`chip.css`](../src/components/status/chip.css).
 
 Status chrome (`--info-subtle`, …) vs inline text (`--semantic-info`, …): [design-tokens.md](./design-tokens.md#status-namespaces).
 

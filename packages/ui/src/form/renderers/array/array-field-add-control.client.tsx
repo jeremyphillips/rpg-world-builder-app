@@ -1,5 +1,5 @@
 'use client'
-import { Icon } from '../../../components/ui/icon/icon'
+import { Icon } from '../../../components/icon/icon'
 
 import * as React from 'react'
 
@@ -10,14 +10,14 @@ import * as React from 'react'
  * `ArrayConfig.addActionMenu` is configured. When append is blocked, the control
  * stays visible and disabled with an accessible explanation.
  */
-import type { ButtonVariantProps } from '../../../components/ui/button.variants'
-import { CollectionAddControl } from '../../../components/ui/collection-add-control.client'
-import { ButtonDropdown } from '../../../components/ui/button-dropdown.client'
+import type { ButtonVariantProps } from '../../../components/button/button.variants'
+import { CollectionAddControl } from '../../../components/collection-add-control/collection-add-control.client'
+import { ButtonDropdown } from '../../../components/button/button-dropdown.client'
 import type {
   ButtonDropdownGroup,
   ButtonDropdownItem,
-} from '../../../components/ui/button-dropdown.types'
-import { resolveArrayAddButtonSize } from '../../../components/ui/field-sizing.variants'
+} from '../../../components/button/button-dropdown.types'
+import { resolveArrayAddButtonSize } from '../../../components/field/anatomy/field-sizing.variants'
 import { cn } from '../../../lib/utils'
 import { useFieldPresentationSize } from '../../context/form-section.context'
 import type { ArrayAddActionConfig, ArrayAddActionLayout } from '../../field-config'

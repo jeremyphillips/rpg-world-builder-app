@@ -1,10 +1,10 @@
-import { defaultDiceFormulaForMode } from '../../components/ui/dice-formula-field.lib'
+import { defaultDiceFormulaForMode } from '../../components/field/dice-formula-field/dice-formula-field.lib'
 import {
   isInlineSentenceBoundSegment,
   isInlineSentenceJoinedPairSegment,
-} from '../../components/ui/inline-sentence-field.lib'
-import type { InlineSentenceSegment } from '../../components/ui/inline-sentence-field.types'
-import type { EditableGridValue } from '../../components/ui/editable-grid.client'
+} from '../../components/field/inline-sentence-field/inline-sentence-field.lib'
+import type { InlineSentenceSegment } from '../../components/field/inline-sentence-field/inline-sentence-field.types'
+import type { EditableGridValue } from '../../components/field/editable-grid-field/editable-grid.client'
 import { resolveColumnsCollapseSequence } from '../config/form-columns-collapse.lib'
 
 import type { FieldType } from './field-base.types'

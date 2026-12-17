@@ -13,7 +13,7 @@
   "iconLibrary": "lucide",
   "aliases": {
     "components": "@rpg/ui/components",
-    "ui": "@rpg/ui/components/ui",
+    "ui": "@rpg/ui/components",
     "lib": "@rpg/ui/lib",
     "utils": "@rpg/ui/lib/utils"
   }

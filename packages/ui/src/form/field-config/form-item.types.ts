@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react'
 
-import type { ButtonVariantProps } from '../../components/ui/button.variants'
-import type { FieldRowAlignment } from '../../components/ui/field-control-band.variants'
-import type { FieldChrome } from '../../components/ui/field-chrome.variants'
-import type { FieldGroupChrome } from '../../components/ui/field-group-chrome.variants'
-import type { FieldGroupDisclosure } from '../../components/ui/field-group-disclosure.types'
-import type { SemanticSurfaceTone } from '../../components/ui/field-dependent.variants'
+import type { ButtonVariantProps } from '../../components/button/button.variants'
+import type { FieldRowAlignment } from '../../components/field/anatomy/field-control-band.variants'
+import type { FieldChrome } from '../../components/field/anatomy/field-chrome.variants'
+import type { FieldGroupChrome } from '../../components/field/groups/field-group-chrome.variants'
+import type { FieldGroupDisclosure } from '../../components/field/groups/field-group-disclosure.types'
+import type { SemanticSurfaceTone } from '../../components/field/anatomy/field-dependent.variants'
 
 /** Legacy scope split — ignored; the default nest always wraps dependents. */
-import type { SurfaceConfig } from '../../components/ui/visual-vocabulary.types'
+import type { SurfaceConfig } from '../../components/visual-vocabulary/visual-vocabulary.types'
 import type {
   FieldHintPosition,
   FieldLabelPosition,
   FieldSeparator,
   FormHeadingScale,
-} from '../../components/ui/field.variants'
-import type { FieldControlBand } from '../../components/ui/field-control-band.variants'
+} from '../../components/field/anatomy/field.variants'
+import type { FieldControlBand } from '../../components/field/anatomy/field-control-band.variants'
 import type { ArrayResolveFieldsFn } from '../config/array/array-resolve-fields.lib'
 import type { ArrayAddMenuConfig } from '../config/array/array-add-menu.lib'
 import type { ArrayItemShellRenderProps } from '../config/array/array-item-shell-render.types'
@@ -24,7 +24,7 @@ import type { FormIssue, FormIssueScope, FormIssueSeverity } from '../errors/for
 import type { FormDensity } from '../form-density'
 import type { FormHeading } from '../form-heading.lib'
 
-import type { FieldWidth } from '../../components/ui/field-control.variants'
+import type { FieldWidth } from '../../components/field/anatomy/field-control.variants'
 
 import type {
   ConfirmBeforeClearConfig,

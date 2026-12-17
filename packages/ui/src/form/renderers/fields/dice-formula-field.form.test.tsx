@@ -9,7 +9,7 @@ import { submitAndExpectPayload } from '../../test-utils'
 import {
   DEFAULT_DICE_FORMULA_VALUE,
   DEFAULT_DICE_FORMULA_WITH_MODIFIER,
-} from '../../../components/ui/dice-formula-field.lib'
+} from '../../../components/field/dice-formula-field/dice-formula-field.lib'
 
 const schema = z.object({
   roll: z.object({

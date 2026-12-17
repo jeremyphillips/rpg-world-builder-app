@@ -1,5 +1,5 @@
 'use client'
-import { Icon } from '../../../../components/ui/icon/icon'
+import { Icon } from '../../../../components/icon/icon'
 
 import type { DraggableAttributes } from '@dnd-kit/core'
 import type { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'

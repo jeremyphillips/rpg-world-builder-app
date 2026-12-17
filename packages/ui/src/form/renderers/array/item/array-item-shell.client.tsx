@@ -2,12 +2,12 @@
 
 import * as React from 'react'
 import { cn } from '../../../../lib/utils'
-import { ActionIcon } from '../../../../components/ui/action-icon.client'
-import { CollapsibleListItemShell } from '../../../../components/ui/collapsible-list-item/collapsible-list-item-shell.client'
-import { resolveCollapsibleListItemHeaderActionsPlacement } from '../../../../components/ui/collapsible-list-item/collapsible-list-item-root.lib'
+import { ActionIcon } from '../../../../components/icon/action-icon.client'
+import { CollapsibleListItemShell } from '../../../../components/list/collapsible-list-item/collapsible-list-item-shell.client'
+import { resolveCollapsibleListItemHeaderActionsPlacement } from '../../../../components/list/collapsible-list-item/collapsible-list-item-root.lib'
 import { resolveArrayItemShellSurface } from '../../../config/array/resolve-array-item-shell-surface.lib'
 import { useFormSectionContext } from '../../../context/form-section.context'
-import type { SemanticSurfaceTone } from '../../../../components/ui/field-surface.variants'
+import type { SemanticSurfaceTone } from '../../../../components/field/anatomy/field-surface.variants'
 import {
   arrayItemActionsRailClasses,
   arrayItemRemoveButtonClasses,

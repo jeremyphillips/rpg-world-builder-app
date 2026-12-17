@@ -8,14 +8,14 @@
         "count": 1
       }
     },
-    "packages/ui/src/components/ui/field-control-surface.variants.ts": {
+    "packages/ui/src/components/field/anatomy/field-control-surface.variants.ts": {
       "--field-control-bg": {
         "category": "variant-resolver",
         "reason": "Maps field surface tone to the control background custom property.",
         "count": 2
       }
     },
-    "packages/ui/src/components/ui/rich-text-content.variants.ts": {
+    "packages/ui/src/components/rich-text/rich-text-content.variants.ts": {
       "--tw-prose-body": {
         "category": "plugin-api",
         "reason": "Overrides @tailwindcss/typography prose color variables.",
@@ -32,7 +32,7 @@
         "count": 1
       }
     },
-    "packages/ui/src/components/ui/surface-current.lib.ts": {
+    "packages/ui/src/components/surface/surface-current.lib.ts": {
       "--surface-current": {
         "category": "variant-resolver",
         "reason": "Maps a semantic surface plane to inherited --surface-current.",

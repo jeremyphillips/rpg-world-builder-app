@@ -2,7 +2,7 @@
 
 import type { ReactElement } from 'react'
 
-import { ComboboxField } from '../../../../components/ui/combobox-field.client'
+import { ComboboxField } from '../../../../components/field/combobox-field/combobox-field.client'
 import type { ComboboxFieldConfig } from '../../../field-config'
 import { useComboboxFieldRendererModel } from './use-combobox-field-renderer-model.client'
 import type { ComboboxControlProjection } from '../../presence/standard-control-projections'

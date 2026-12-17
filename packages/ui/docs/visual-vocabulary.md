@@ -2,8 +2,8 @@
 
 Phase 1 contract for semantic tone, visual emphasis, content hierarchy, and
 composable chrome. Types live in
-[`visual-vocabulary.types.ts`](../src/components/ui/visual-vocabulary.types.ts);
-resolvers in [`chrome.variants.ts`](../src/components/ui/chrome.variants.ts).
+[`visual-vocabulary.types.ts`](../src/components/visual-vocabulary/visual-vocabulary.types.ts);
+resolvers in [`chrome.variants.ts`](../src/components/chrome/chrome.variants.ts).
 
 See also [design tokens](./design-tokens.md) for Layer 1–3 mechanics.
 
@@ -81,9 +81,9 @@ Namespace: `bg-warning-faint` (wash) vs `text-semantic-warning` (label) vs
 
 Empty-state container policy and call-site inventory: [empty-state-containers.md](./empty-state-containers.md).
 
-`resolveSurfaceClasses` in [`surface.variants.ts`](../src/components/ui/surface.variants.ts) resolves neutral and semantic washes.
+`resolveSurfaceClasses` in [`surface.variants.ts`](../src/components/surface/surface.variants.ts) resolves neutral and semantic washes.
 
-Group `chrome` panel / outline / callout variants use `ChromeConfig` (`tone`, `emphasis`, `elevation`, `borderAccent`) and delegate to [`chrome.variants.ts`](../src/components/ui/chrome.variants.ts). Inset, divider, and legend-rail accent remain field-group-specific.
+Group `chrome` panel / outline / callout variants use `ChromeConfig` (`tone`, `emphasis`, `elevation`, `borderAccent`) and delegate to [`chrome.variants.ts`](../src/components/chrome/chrome.variants.ts). Inset, divider, and legend-rail accent remain field-group-specific.
 
 Container chrome uses `surface?: SurfaceConfig` and `tone?: SemanticSurfaceTone` (replaces `status`).
 

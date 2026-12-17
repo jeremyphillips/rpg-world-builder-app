@@ -40,7 +40,7 @@ use `type: 'file'` only for browser `File`/`File[]` values such as account avata
 ## TabbedForm
 
 All tab panels stay mounted so every field registers and Save validates the **merged** schema.
-Section navigation is a [`SegmentedControl`](../src/components/ui/segmented-control.client.tsx)
+Section navigation is a [`SegmentedControl`](../src/components/choice/segmented-control.client.tsx)
 in the same field-stack column as `FormItems` / FieldGroups.
 
 **Accessibility model:** TabbedForm intentionally uses a **toggle-button group** (`role="group"`,
@@ -191,17 +191,17 @@ field value.
 
 ### SearchBar (discovery / catalog search)
 
-Use [`SearchBar`](../src/components/ui/search-bar.client.tsx) for magnifier + optional clear —
+Use [`SearchBar`](../src/components/field/search-bar/search-bar.client.tsx) for magnifier + optional clear —
 not a hand-wired `Input` + icon. **`ariaLabel` is required** (semantic name); `placeholder` is
 presentation-only. `appearance="field"` is the bordered control; `appearance="embedded"` is for
-popover toolbars — use [`ComboboxSearchField`](../src/components/ui/combobox-field-parts.client.tsx)
+popover toolbars — use [`ComboboxSearchField`](../src/components/field/combobox-field/combobox-field-parts.client.tsx)
 (`InteractiveListToolbar` + embedded `SearchBar`) so horizontal inset is owned once by
 `.ui-interactive-list__toolbar-search`; embedded `SearchBar` owns icon/input gap and row min-height.
 
-Clear uses [`FieldClearAffordanceButton`](../src/components/ui/field-clear-affordance.client.tsx)
+Clear uses [`FieldClearAffordanceButton`](../src/components/field/anatomy/field-clear-affordance.client.tsx)
 (`variant="inset"`) with focus restored to the input after clear. Control scale resolves via
 explicit `size`, then `FilterChromeProvider`, then `FormSectionProvider` —
-see [`useSearchBarControlSize`](../src/components/ui/use-search-bar-control-size.client.ts).
+see [`useSearchBarControlSize`](../src/components/field/search-bar/use-search-bar-control-size.client.ts).
 Stories: `@rpg/ui` Storybook → Forms/SearchBar.
 
 Filter schemas opt in with `control: 'search'` on `createTextFilter` (default remains plain
@@ -253,7 +253,7 @@ Hand-placed `FormField` outside the slot graph remains the documented non-slot l
 
 ## Field anatomy & the a11y contract
 
-Every field resolves to the same structure ([field.client.tsx](../src/components/ui/field.client.tsx)):
+Every field resolves to the same structure ([field.client.tsx](../src/components/field/anatomy/field.client.tsx)):
 
 ```tsx
 import { Field, FieldLayout } from '@rpg/ui'
@@ -304,13 +304,13 @@ Adapters resolve effective hint presentation once. `Field.Root` stores that `hin
 
 Field-owned recommendations (single inline quick-add **or** a grouped outline list) share one
 placement band: **below label/hint, above the control**. Cardinality does not change placement —
-[`FieldLayout`](../../packages/ui/src/components/ui/field-layout.tsx) owns the band via
+[`FieldLayout`](../src/components/field/anatomy/field-layout.tsx) owns the band via
 `FieldLayoutRecommendation` (`FieldRecommendation | FieldRecommendationGroup`).
 
-Pass `recommendation` on [`FormField`](../../packages/ui/src/components/ui/form-field.tsx),
-[`FieldLayout`](../../packages/ui/src/components/ui/field-layout.tsx), leaf wrappers such as
-[`ComboboxField`](../../packages/ui/src/components/ui/combobox-field.client.tsx), or schema-driven
-combobox fields via `recommendation` / `recommendationResolve` on [`ComboboxFieldConfig`](../../packages/ui/src/form/field-config/choice-fields.types.ts).
+Pass `recommendation` on [`FormField`](../src/components/field/anatomy/form-field.tsx),
+[`FieldLayout`](../src/components/field/anatomy/field-layout.tsx), leaf wrappers such as
+[`ComboboxField`](../src/components/field/combobox-field/combobox-field.client.tsx), or schema-driven
+combobox fields via `recommendation` / `recommendationResolve` on [`ComboboxFieldConfig`](../src/form/field-config/choice-fields.types.ts).
 
 ```ts
 type FieldLayoutRecommendation = FieldRecommendation | FieldRecommendationGroup
@@ -325,7 +325,7 @@ type FieldLayoutRecommendation = FieldRecommendation | FieldRecommendationGroup
   the feature layer; the renderer only wires placement.
 
 **Collection recommendations.** For inventory-style hosts (e.g. monster equipment), render
-[`FieldRecommendationGroupView`](../../packages/ui/src/components/ui/field-recommendation.client.tsx)
+[`FieldRecommendationGroupView`](../src/components/field/anatomy/field-recommendation.client.tsx)
 with `placement="collection"` above the list or empty state. Same `FieldRecommendationGroup` shape;
 the collection host owns recommendation → list spacing (`FieldRecommendationGroupView` internal
 heading/action spacing only). Do not add sibling `FormItem` slots or monster-specific layout
@@ -520,7 +520,7 @@ not planned — leaf open chrome does not own fieldset legend or group body spac
 ### Message-track semantics
 
 Field anatomy splits **layout regions** from **message-track roles**. Regions live in
-[`field-anatomy-regions.tsx`](../src/components/ui/field-anatomy-regions.tsx); copy inside the
+[`field-anatomy-regions.tsx`](../src/components/field/anatomy/field-anatomy-regions.tsx); copy inside the
 message region must use the semantic primitives below — not ad-hoc `Text`, raw `<p>`, or unstyled
 strings.
 

@@ -1,5 +1,5 @@
 import { cn } from '../../../../lib/utils'
-import { iconGhostControlVariants } from '../../../../components/ui/icon-ghost-control.variants'
+import { iconGhostControlVariants } from '../../../../components/icon-ghost-control/icon-ghost-control.variants'
 import {
   collapsibleListItemActionsRailClasses,
   collapsibleListItemChromeButtonClasses,
@@ -14,16 +14,16 @@ import {
   collapsibleListItemToolbarRowClasses,
   resolveCollapsibleListItemLeadingChrome,
   type CollapsibleListItemLeadingChromeOptions,
-} from '../../../../components/ui/collapsible-list-item/collapsible-list-item.variants'
+} from '../../../../components/list/collapsible-list-item/collapsible-list-item.variants'
 
-import { collapsibleListItemChromeColumnClasses } from '../../../../components/ui/collapsible-list-item/collapsible-list-item-leading-chrome.lib'
+import { collapsibleListItemChromeColumnClasses } from '../../../../components/list/collapsible-list-item/collapsible-list-item-leading-chrome.lib'
 
 export {
   collapsibleListItemChromeColumnClasses as arrayItemChromeColumnClasses,
   resolveCollapsibleListItemLeadingChrome as resolveArrayItemLeadingChrome,
   type CollapsibleListItemLeadingChromeOptions as ArrayItemLeadingChromeOptions,
   type ResolvedCollapsibleListItemLeadingChrome as ResolvedArrayItemLeadingChrome,
-} from '../../../../components/ui/collapsible-list-item/collapsible-list-item-leading-chrome.lib'
+} from '../../../../components/list/collapsible-list-item/collapsible-list-item-leading-chrome.lib'
 
 /**
  * Array item chrome geometry — re-exports shared collapsible list item layout tokens.

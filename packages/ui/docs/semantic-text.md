@@ -45,4 +45,4 @@ import { SemanticText } from '@rpg/ui'
 Inline hues: `--semantic-info`, `--semantic-success`, … mapped in Layer 2 from palette sources.
 Status **fills** for alerts use `--info-subtle`, etc. — see [design-tokens.md](./design-tokens.md#status-namespaces).
 
-Source: [`semantic-text.css`](../src/components/ui/semantic-text/semantic-text.css) and [`semantic-text.variants.ts`](../src/components/ui/semantic-text/semantic-text.variants.ts). ClassReference covers tone, emphasis, size, and the icon slot.
+Source: [`semantic-text.css`](../src/components/typography/semantic-text/semantic-text.css) and [`semantic-text.variants.ts`](../src/components/typography/semantic-text/semantic-text.variants.ts). ClassReference covers tone, emphasis, size, and the icon slot.

@@ -1,5 +1,5 @@
-import type { FieldSize } from '../../components/ui/field.client'
-import type { FieldHintPosition } from '../../components/ui/field.variants'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
+import type { FieldHintPosition } from '../../components/field/anatomy/field.variants'
 import type { FieldConfig, FieldDerivedMeta } from '../field-config'
 
 /**

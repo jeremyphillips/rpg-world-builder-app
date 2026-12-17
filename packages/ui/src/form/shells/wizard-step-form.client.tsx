@@ -3,7 +3,7 @@
 import type { DefaultValues, FieldValues } from 'react-hook-form'
 import type { ZodType } from 'zod'
 
-import { WizardFooter, useWizard } from '../../components/ui/wizard.client'
+import { WizardFooter, useWizard } from '../../components/wizard/wizard.client'
 import { Form } from './form.client'
 import type { FileFieldPropsMap, FormItem } from '../field-config'
 

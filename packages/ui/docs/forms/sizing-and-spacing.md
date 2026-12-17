@@ -13,11 +13,11 @@ slot chrome (optional-disclosure actions), not for recomputing control geometry 
 fields. Renderers must not combine `controlSizeOverride` with `resolveFormDensity` directly.
 
 Source of truth: [`form-density.ts`](../../src/form/form-density.ts),
-[`field.variants.ts`](../../src/components/ui/field.variants.ts),
-[`field-sizing.variants.ts`](../../src/components/ui/field-sizing.variants.ts),
-[`field-control-band.variants.ts`](../../src/components/ui/field-control-band.variants.ts),
-[`field-row-presentation.lib.ts`](../../src/components/ui/field-row-presentation.lib.ts),
-[`field-digit-metrics.ts`](../../src/components/ui/field-digit-metrics.ts).
+[`field.variants.ts`](../../src/components/field/anatomy/field.variants.ts),
+[`field-sizing.variants.ts`](../../src/components/field/anatomy/field-sizing.variants.ts),
+[`field-control-band.variants.ts`](../../src/components/field/anatomy/field-control-band.variants.ts),
+[`field-row-presentation.lib.ts`](../../src/components/field/groups/field-row-presentation.lib.ts),
+[`field-digit-metrics.ts`](../../src/components/field/anatomy/field-digit-metrics.ts).
 
 Do not sprinkle ad-hoc `space-y-*` on field wrappers in apps — adjust shared tokens in
 `@rpg/ui`. Prefer `gap-*` flex stacks over `space-y-*` when stacking sibling fieldsets.
@@ -151,7 +151,7 @@ A plain `FieldRow` with two inputs and no `width` splits 50/50 and wraps on narr
 reserve via `pr-6` + absolute stepper column).
 
 **Select** uses a shared trigger anatomy in
-[`select-compact-trigger.variants.ts`](../../src/components/ui/select-compact-trigger.variants.ts):
+[`select-compact-trigger.variants.ts`](../../src/components/field/primitives/select/select-compact-trigger.variants.ts):
 
 ```text
 SelectTrigger          // border, radius, bg, focus; px-0 (no horizontal padding)
@@ -182,7 +182,7 @@ digit-width only.
 
 ### Grouped segment anatomy
 
-Positional SSOT lives in [`grouped-segment.variants.ts`](../../src/components/ui/grouped-segment.variants.ts):
+Positional SSOT lives in [`grouped-segment.variants.ts`](../../src/components/field/groups/grouped-segment.variants.ts):
 
 | Primitive             | Variants                                                             | Role                                                                                  |
 | --------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -227,7 +227,7 @@ utility bands via `useEntityCardUtilityFieldSize()`).
 | `lg`           | 40px `h-10` | `size-9`     | Large form fields (field `lg`)                                           |
 
 Width formulas in `numberStepperWidthVariants` use **3rem** side columns for `xs` and **4rem**
-for `sm` / `md` / `lg`. See [`number-stepper.variants.ts`](../../src/components/ui/number-stepper.variants.ts).
+for `sm` / `md` / `lg`. See [`number-stepper.variants.ts`](../../src/components/field/primitives/number-stepper/number-stepper.variants.ts).
 
 An empty stepper increments from `min`. Set `emptySeed` on `NumberFieldConfig` when that first
 press should land on a different value, such as the unarmored Armor Class under a descending
@@ -312,7 +312,7 @@ Reserve row `className` for one-offs; prefer `width` tokens when a layout recurs
 [`AnatomyFieldRowCluster`](../presentation/anatomy-field-row-cluster.client.tsx) lays out
 fields inside a parent anatomy row slot (often `width: '2/3'`). Child fields use the same
 `width` tokens as [`AnatomyFieldRow`](../presentation/anatomy-field-row.client.tsx); column
-tracks come from [`resolveFieldRowColumnTracks`](../../components/ui/field-row-column-tracks.lib.ts)
+tracks come from [`resolveFieldRowColumnTracks`](../../src/components/field/groups/field-row-column-tracks.lib.ts)
 (`--row-cols`). The parent slot caps total width; cluster children only partition that space
 (e.g. `auto` + `auto` → intrinsic `max-content` tracks with trailing free space inside the slot).
 

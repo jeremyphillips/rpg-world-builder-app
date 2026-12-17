@@ -2,7 +2,7 @@
 
 Grouped navigation items — shared link-root behavior with navigable `Card` and static `EntityCard`, distinct list chrome.
 
-Source: `packages/ui/src/components/ui/destination-list.tsx`, `destination-list.css`, `navigable-link-root.lib.ts`.
+Source: `packages/ui/src/components/list/destination-list.tsx`, `destination-list.css`, `navigable-link-root.lib.ts`.
 
 Entity-rich pickers (combobox, menus) stay on `InteractiveList` + `InteractiveListRow`. For choosing among `Card`, entity surfaces, and list rows, see the dashboard [card-guide](../../../apps/dashboard/docs/card-guide.md).
 
@@ -81,4 +81,4 @@ Dashboard `CharacterRelationshipIndicator` supports `presentation="inlinePassive
 | Chrome   | Border, radius, transparent bg | No outer panel border               | Border, card radius; strong → `--surface-strong` fill; optional elevation for shadow |
 | Dividers | Inset `::after` on items       | Full-bleed top border between items | Full-bleed `::after` between items                                                   |
 
-Density controls item inset via `ui-list--*` on the list root (with `listShellClasses`) and publishes copy-scale variables through the same modifiers in [`copy-scale.css`](../src/components/ui/copy-scale.css). Simple items alias those vars for title/description classes; rich identity (`IdentityRow`, `EntityAnatomyHost`) consumes the same inherited vars. Search lists use compact (14/12). Dashboard campaign destination sections publish spacious (19/14); invitation destination lists on the campaigns index use comfortable (16/14) explicitly.
+Density controls item inset via `ui-list--*` on the list root (with `listShellClasses`) and publishes copy-scale variables through the same modifiers in [`copy-scale.css`](../src/components/copy-scale/copy-scale.css). Simple items alias those vars for title/description classes; rich identity (`IdentityRow`, `EntityAnatomyHost`) consumes the same inherited vars. Search lists use compact (14/12). Dashboard campaign destination sections publish spacious (19/14); invitation destination lists on the campaigns index use comfortable (16/14) explicitly.

@@ -2,11 +2,11 @@
 
 import * as React from 'react'
 
-import { FieldRowAnatomyProvider } from '../../components/ui/field-row-anatomy.context'
-import { resolveFieldRowAnatomyPresentation } from '../../components/ui/field-row-anatomy.variants'
-import { useFieldRowAnatomyCollapse } from '../../components/ui/use-field-row-anatomy-collapse.client'
-import { FieldRowDivider } from '../../components/ui/field-row-divider.client'
-import { FieldRow } from '../../components/ui/field-row'
+import { FieldRowAnatomyProvider } from '../../components/field/anatomy/field-row-anatomy.context'
+import { resolveFieldRowAnatomyPresentation } from '../../components/field/anatomy/field-row-anatomy.variants'
+import { useFieldRowAnatomyCollapse } from '../../components/field/anatomy/use-field-row-anatomy-collapse.client'
+import { FieldRowDivider } from '../../components/field/groups/field-row-divider.client'
+import { FieldRow } from '../../components/field/groups/field-row'
 import { cn } from '../../lib/utils'
 import { FieldNode } from '../containers/form-conditional.client'
 import { resolveRowFieldWidths } from '../config/resolve-row-field-widths.lib'
@@ -72,7 +72,7 @@ export function AnatomyFieldRow({
             ...presentation.style,
             '--row-cols': fieldRowCollapsed
               ? collapsedGridColumns
-              : presentation.style['--row-cols'],
+              : (presentation.style as Record<string, string | number | undefined>)['--row-cols'],
           } as React.CSSProperties
         }
         data-field-row-collapsed={fieldRowCollapsedAttr}

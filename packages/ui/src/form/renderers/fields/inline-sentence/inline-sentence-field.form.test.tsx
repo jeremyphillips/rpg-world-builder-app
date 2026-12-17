@@ -5,7 +5,7 @@ import { useFormContext } from 'react-hook-form'
 import { z } from 'zod'
 import { addCustomRefinementIssue } from '@rpg/contracts'
 
-import { InlineSentenceField } from '../../../../components/ui/inline-sentence-field.client'
+import { InlineSentenceField } from '../../../../components/field/inline-sentence-field/inline-sentence-field.client'
 import { Form } from '../../../shells/form.client'
 import type { FormItem } from '../../../field-config'
 

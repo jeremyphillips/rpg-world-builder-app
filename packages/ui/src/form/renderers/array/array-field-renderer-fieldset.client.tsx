@@ -1,10 +1,10 @@
 'use client'
 
-import type { FieldSizeToken } from '../../../components/ui/field-sizing.variants'
+import type { FieldSizeToken } from '../../../components/field/anatomy/field-sizing.variants'
 import {
   fieldSetChromeContainClasses,
   fieldSetResetClasses,
-} from '../../../components/ui/field.variants'
+} from '../../../components/field/anatomy/field.variants'
 import { cn } from '../../../lib/utils'
 import type { ArrayConfig } from '../../field-config'
 import { resolveArrayFieldsetHeaderBodyStackClassName } from './resolve-array-fieldset-header-body-stack.lib'

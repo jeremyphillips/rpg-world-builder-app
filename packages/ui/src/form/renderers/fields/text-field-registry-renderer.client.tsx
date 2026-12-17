@@ -2,7 +2,7 @@
 
 import type { ReactElement } from 'react'
 
-import { TextField } from '../../../components/ui/text-field'
+import { TextField } from '../../../components/field/text-field/text-field'
 import type { TextControlProjection } from '../presence/standard-control-projections'
 import type { RegisteredFieldChrome } from '../presence/field-presence.types'
 

@@ -109,14 +109,14 @@
       "count": 1
     },
     {
-      "file": "packages/ui/src/components/ui/rich-text-link-picker.client.tsx",
+      "file": "packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx",
       "bindingKind": "property",
       "bindingName": "label",
       "literal": "Feats",
       "count": 1
     },
     {
-      "file": "packages/ui/src/components/ui/rich-text-link-picker.client.tsx",
+      "file": "packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx",
       "bindingKind": "property",
       "bindingName": "label",
       "literal": "Spells",

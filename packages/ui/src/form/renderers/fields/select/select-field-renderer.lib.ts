@@ -1,7 +1,7 @@
 import type { FieldOption, SelectFieldConfig } from '../../../field-config'
 import { coerceStoredChoiceValue } from '../../../config/choice-field-value.lib'
 import type { FieldShellProps } from '../../field-shell-props.lib'
-import type { FieldValidationProps } from '../../../../components/ui/field-validation-props'
+import type { FieldValidationProps } from '../../../../components/field/anatomy/field-validation-props'
 
 export function soleSelectOptionValue(options: readonly FieldOption[]): string | undefined {
   return options.length === 1 ? options[0]?.value : undefined

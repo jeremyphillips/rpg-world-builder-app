@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 
-import { ConfirmDialog } from '../../components/ui/confirm-dialog.client'
+import { ConfirmDialog } from '../../components/dialog/modal/confirm-dialog.client'
 import {
   resolveFieldConfigPrimaryName,
   type ConfirmBeforeClearConfig,

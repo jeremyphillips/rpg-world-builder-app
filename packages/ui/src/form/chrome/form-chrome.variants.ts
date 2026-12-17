@@ -1,8 +1,8 @@
-import { boundedScrollRegionClasses } from '../../components/ui/bounded-scroll-region.variants'
+import { boundedScrollRegionClasses } from '../../components/scroll-region/bounded-scroll-region.variants'
 import {
   dialogPanelScrollRegionBottomInsetClasses,
   dialogPanelScrollRegionFocusClearanceClasses,
-} from '../../components/ui/dialog-panel.variants'
+} from '../../components/dialog/panel/dialog-panel.variants'
 import { cn } from '../../lib/utils'
 
 /** Docked-footer column shell — publishes environmental inset contracts. */

@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest'
 import {
   UI_ALERT_APPEARANCE_CLASSES,
   UI_ALERT_DENSITY_CLASSES,
-} from '../components/ui/alert.variants'
-import { UI_BADGE_APPEARANCE_CLASSES } from '../components/ui/badge-appearance.lib'
-import { UI_BORDER_STRENGTH_CLASSES } from '../components/ui/border-strength'
+} from '../components/alert/alert.variants'
+import { UI_BADGE_APPEARANCE_CLASSES } from '../components/status/badge-appearance.lib'
+import { UI_BORDER_STRENGTH_CLASSES } from '../components/border-strength/border-strength'
 import {
   UI_DIALOG_PANEL_FILL_CLASSES,
   UI_DIALOG_PANEL_GEOMETRY_CLASSES,
-} from '../components/ui/dialog-panel.variants'
+} from '../components/dialog/panel/dialog-panel.variants'
 import {
   UI_BUTTON_APPEARANCE_CLASSES,
   UI_BUTTON_SIZE_CLASSES,
@@ -18,23 +18,23 @@ import {
   BUTTON_SIZE_SPECS,
   TEXT_BUTTON_SIZE_CLASS,
   UI_BUTTON_ATTACHED_SIZE_CLASS,
-} from '../components/ui/button.styles'
+} from '../components/button/button.styles'
 import {
   UI_CHOICE_CONTROL_INDICATOR_SIZE_CLASSES,
   UI_CHOICE_CONTROL_KIND_CLASSES,
   CHOICE_CONTROL_INDICATOR_SIZE_SPECS,
   CHOICE_CONTROL_KIND_SPECS,
-} from '../components/ui/choice-control.styles'
+} from '../components/choice/choice-control.styles'
 import {
   UI_COMPACT_CONTROL_SIZE_CLASSES,
   COMPACT_CONTROL_RECIPE_SPECS,
-} from '../components/ui/compact-control.styles'
-import { UI_BADGE_SIZE_CLASSES } from '../components/ui/badge.variants'
+} from '../components/compact-control/compact-control.styles'
+import { UI_BADGE_SIZE_CLASSES } from '../components/status/badge.variants'
 import {
   CHIP_SIZES,
   UI_CHIP_REMOVE_SIZE_CLASSES,
   UI_CHIP_SIZE_CLASSES,
-} from '../components/ui/chip.lib'
+} from '../components/status/chip.lib'
 import {
   UI_FIELD_CONTROL_DIGITS_SIZE_CLASSES,
   UI_FIELD_CONTROL_MULTILINE_SIZE_CLASSES,
@@ -42,15 +42,15 @@ import {
   FIELD_CONTROL_DIGITS_SIZE_SPECS,
   FIELD_CONTROL_MULTILINE_SIZE_SPECS,
   FIELD_CONTROL_SIZE_SPECS,
-} from '../components/ui/field-control.styles'
+} from '../components/field/anatomy/field-control.styles'
 import {
   UI_FIELD_GROUP_SIZE_CLASSES,
   FIELD_GROUP_SIZE_SPECS,
-} from '../components/ui/field-group.styles'
+} from '../components/field/groups/field-group.styles'
 import {
   UI_FLOATING_LABEL_SIZE_CLASSES,
   FLOATING_LABEL_SIZE_SPECS,
-} from '../components/ui/floating-label-field.styles'
+} from '../components/field/anatomy/floating-label-field.styles'
 import {
   UI_INTERACTIVE_ROW_HOVER_CLASSES,
   UI_INTERACTIVE_ROW_SELECTED_CLASSES,
@@ -58,7 +58,7 @@ import {
   UI_INTERACTIVE_ROW_SELECTED_CLASS,
   UI_INTERACTIVE_ROW_FILL_SURFACE_CLASS,
   UI_INTERACTIVE_ROW_EMPHASIS_FILL_CLASS,
-} from '../components/ui/interactive-row.styles'
+} from '../components/list/interactive-row.styles'
 import * as classGroups from './semantic-control-class-groups'
 
 function expectSameSet(actual: readonly string[], expected: readonly string[], label: string) {

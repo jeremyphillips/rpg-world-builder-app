@@ -5,14 +5,14 @@ or control edges.
 
 ## Primitive
 
-[`boundedScrollRegionClasses`](../src/components/ui/bounded-scroll-region.variants.ts):
+[`boundedScrollRegionClasses`](../src/components/scroll-region/bounded-scroll-region.variants.ts):
 
 ```text
 overflow-y-auto scrollbar-slim pe-2.5
 ```
 
 The primitive owns **scrollbar behavior only** — do not embed `min-h-0`, `flex-1`,
-or unrelated padding. [`boundedScrollRegionEndInsetClasses`](../src/components/ui/bounded-scroll-region.variants.ts)
+or unrelated padding. [`boundedScrollRegionEndInsetClasses`](../src/components/scroll-region/bounded-scroll-region.variants.ts)
 (`pe-2.5`, `calc(var(--spacing) * 2.5)`) reserves inline-end space so content ends
 before the scrollbar thumb.
 
@@ -22,15 +22,15 @@ across overlay scrollbar platforms.
 
 ## Composition
 
-| Consumer                                                                                  | Composition                                                                                                                                    |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`DialogPanelScrollRegion`](../src/components/ui/dialog-panel-scroll-region.client.tsx)   | Overlay Modal/Sheet/Drawer column scrollport — SBR + `px-6` / `pt-5` / `pb-6` viewport inset                                                   |
-| [`dialogPanelScrollRegionClasses`](../src/components/ui/dialog-panel.variants.ts)         | Deprecated class alias — prefer `DialogPanelScrollRegion`                                                                                      |
-| [`PreviewRail` scroll region](../src/components/preview-rail/preview-rail.client.tsx)     | `min-h-0 flex-1` via [`ScrollBoundaryRegion`](../src/components/ui/scroll-boundary-region.client.tsx)                                          |
-| [`FormStickyScrollBody`](../src/form/chrome/form-sticky-scroll-body.client.tsx)           | clip slot (`form-scroll-body-container`, `overflow-hidden`) + [`ScrollBoundaryRegion`](../src/components/ui/scroll-boundary-region.client.tsx) |
-| [`formStickyScrollBodyScrollViewportClasses`](../src/form/chrome/form-chrome.variants.ts) | live scroller — classes on the `ScrollBoundaryRegion` viewport (`h-full min-h-0`, end-of-scroll padding)                                       |
-| [`formStickyScrollBodyScrollerClasses`](../src/form/chrome/form-chrome.variants.ts)       | legacy alias of the old inner-scroller tokens. The runtime does not apply it                                                                   |
-| Dashboard `SidebarNav` primary `<nav>`                                                    | `ps-3 pb-4` plus local `min-h-0 flex-1`; the primitive owns scroll and the end inset                                                           |
+| Consumer                                                                                          | Composition                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`DialogPanelScrollRegion`](../src/components/dialog/panel/dialog-panel-scroll-region.client.tsx) | Overlay Modal/Sheet/Drawer column scrollport — SBR + `px-6` / `pt-5` / `pb-6` viewport inset                                                              |
+| [`dialogPanelScrollRegionClasses`](../src/components/dialog/panel/dialog-panel.variants.ts)       | Deprecated class alias — prefer `DialogPanelScrollRegion`                                                                                                 |
+| [`PreviewRail` scroll region](../src/components/preview-rail/preview-rail.client.tsx)             | `min-h-0 flex-1` via [`ScrollBoundaryRegion`](../src/components/scroll-region/scroll-boundary-region.client.tsx)                                          |
+| [`FormStickyScrollBody`](../src/form/chrome/form-sticky-scroll-body.client.tsx)                   | clip slot (`form-scroll-body-container`, `overflow-hidden`) + [`ScrollBoundaryRegion`](../src/components/scroll-region/scroll-boundary-region.client.tsx) |
+| [`formStickyScrollBodyScrollViewportClasses`](../src/form/chrome/form-chrome.variants.ts)         | live scroller — classes on the `ScrollBoundaryRegion` viewport (`h-full min-h-0`, end-of-scroll padding)                                                  |
+| [`formStickyScrollBodyScrollerClasses`](../src/form/chrome/form-chrome.variants.ts)               | legacy alias of the old inner-scroller tokens. The runtime does not apply it                                                                              |
+| Dashboard `SidebarNav` primary `<nav>`                                                            | `ps-3 pb-4` plus local `min-h-0 flex-1`; the primitive owns scroll and the end inset                                                                      |
 
 ## Environmental bottom inset
 
@@ -67,7 +67,7 @@ not compose `boundedScrollRegionEndInsetClasses` — no inline-end gutter reserv
 
 ## Scroll boundary shadows
 
-[`ScrollBoundaryRegion`](../src/components/ui/scroll-boundary-region.client.tsx)
+[`ScrollBoundaryRegion`](../src/components/scroll-region/scroll-boundary-region.client.tsx)
 composes the bounded scroll viewport with low-elevation, surface-relative gradient
 shadows at the top and bottom edges:
 
@@ -78,7 +78,7 @@ shadows at the top and bottom edges:
 
 Storybook: **Primitives/ScrollBoundaryRegion**.
 
-[`DialogPanelScrollRegion`](../src/components/ui/dialog-panel-scroll-region.client.tsx) is **overlay-only** — do not use it for page `FormStickyScrollBody` (`pt-8` spacer), PreviewRail, master-detail list rails, or nested `max-h-*` lists inside overlay bodies. Overlay top inset is `pt-5` on the scroll viewport. The page form scroll-body inset is `pt-8`. Dashboard page-shell top inset (`pageShellInsetTopClasses`) is `pt-6`.
+[`DialogPanelScrollRegion`](../src/components/dialog/panel/dialog-panel-scroll-region.client.tsx) is **overlay-only** — do not use it for page `FormStickyScrollBody` (`pt-8` spacer), PreviewRail, master-detail list rails, or nested `max-h-*` lists inside overlay bodies. Overlay top inset is `pt-5` on the scroll viewport. The page form scroll-body inset is `pt-8`. Dashboard page-shell top inset (`pageShellInsetTopClasses`) is `pt-6`.
 
 ## Follow-up adopters
 

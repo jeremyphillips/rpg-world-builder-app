@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 
-import type { FieldWidth } from '../../../../../components/ui/field-control.variants'
+import type { FieldWidth } from '../../../../../components/field/anatomy/field-control.variants'
 import { cn } from '../../../../../lib/utils'
 import { FieldNode } from '../../../../containers/form-conditional.client'
 import {

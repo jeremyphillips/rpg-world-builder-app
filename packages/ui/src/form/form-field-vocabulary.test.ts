@@ -3,13 +3,13 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 import {
   DEFAULT_DEPENDENT_SURFACE,
   resolveFieldContainerChromeClasses,
-} from '../components/ui/field-surface.variants'
+} from '../components/field/anatomy/field-surface.variants'
 import {
   FIELD_WIDTHS,
   fieldWidthVariants,
   type FieldWidth,
-} from '../components/ui/field-control.variants'
-import { DICE_FORMULA_TAIL_OPERATORS } from '../components/ui/dice-formula-field.lib'
+} from '../components/field/anatomy/field-control.variants'
+import { DICE_FORMULA_TAIL_OPERATORS } from '../components/field/dice-formula-field/dice-formula-field.lib'
 
 describe('form field vocabulary parity', () => {
   it('FIELD_WIDTHS entries are accepted by fieldWidthVariants', () => {

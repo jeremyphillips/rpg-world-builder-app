@@ -144,7 +144,7 @@ options[]
 
 Field mapping mirrors legacy `@rpg/ui` roles: `label` → `primary`, `value` →
 `keyword`, `description` → `secondary`. Gate parity:
-`packages/ui/src/components/ui/option-query.lib.test.ts`.
+`packages/ui/src/components/field/shared/__tests__/option-query.lib.test.ts`.
 
 ## Global search
 
@@ -203,5 +203,5 @@ and search score is only a tie-break after that primary key.
 See `apps/dashboard/src/features/character/lib/equipment/equipment-picker-search.lib.test.ts`
 and `apps/dashboard/src/features/character/lib/spells/spell-picker-search.lib.test.ts`.
 
-See `packages/ui/src/components/ui/option-query.lib.test.ts` for ComboboxField
+See `packages/ui/src/components/field/shared/__tests__/option-query.lib.test.ts` for ComboboxField
 inclusion parity against legacy `scoreItem`.

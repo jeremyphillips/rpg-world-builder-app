@@ -1,6 +1,9 @@
-import type { FieldLabelPlacement } from '../components/ui/field.variants'
-import { fieldHintPresentationVariants, fieldLabelVariants } from '../components/ui/field.variants'
-import type { FieldSizeToken } from '../components/ui/field-sizing.variants'
+import type { FieldLabelPlacement } from '../components/field/anatomy/field.variants'
+import {
+  fieldHintPresentationVariants,
+  fieldLabelVariants,
+} from '../components/field/anatomy/field.variants'
+import type { FieldSizeToken } from '../components/field/anatomy/field-sizing.variants'
 
 /** Layout utilities belong on `ui-field-label` CSS — not in `fieldLabelVariants` CVA output. */
 export const BANNED_FIELD_LABEL_VARIANT_OUTPUT_PATTERNS: readonly RegExp[] = [

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import type { FieldWidth } from '../../../../../components/ui/field-control.variants'
-import { resolveFieldRowColumnTracks } from '../../../../../components/ui/field-row-column-tracks.lib'
+import type { FieldWidth } from '../../../../../components/field/anatomy/field-control.variants'
+import { resolveFieldRowColumnTracks } from '../../../../../components/field/groups/field-row-column-tracks.lib'
 import {
   ARRAY_ITEM_ANATOMY_CONTROL_TRACK_ROW,
   ARRAY_ITEM_CHROME_GAP_CLASS,

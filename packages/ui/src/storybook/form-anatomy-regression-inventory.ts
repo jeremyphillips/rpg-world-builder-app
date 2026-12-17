@@ -46,7 +46,8 @@ export const FORM_ANATOMY_REGRESSION_GUARDS: readonly FormAnatomyRegressionGuard
     phase: 2,
     guardId: 'region-participation-runtime',
     description: 'Participation kinds, data attributes, and dev assertions for invalid shapes.',
-    enforcement: 'packages/ui/src/components/ui/field-region-participation.lib.test.ts',
+    enforcement:
+      'packages/ui/src/components/field/anatomy/__tests__/field-region-participation.lib.test.ts',
     negativeFixture:
       'packages/ui/src/stories/form-composition-gallery/form-composition-participation-fake-control-negative.tsx',
   },
@@ -63,9 +64,10 @@ export const FORM_ANATOMY_REGRESSION_GUARDS: readonly FormAnatomyRegressionGuard
     phase: 3,
     guardId: 'spacing-region-gap-and-label-bands',
     description: 'Region gap on hosts; copy/default placement free of vertical geometry.',
-    enforcement: 'packages/ui/src/components/ui/form-composition-spacing.guards.test.ts',
+    enforcement:
+      'packages/ui/src/components/field/anatomy/__tests__/form-composition-spacing.guards.test.ts',
     negativeFixture:
-      'packages/ui/src/components/ui/form-composition-label-band.lib.ts (NEGATIVE_COPY_LABEL_BAND_PROBE rejects imposed copy min-height)',
+      'packages/ui/src/components/field/anatomy/form-composition-label-band.lib.ts (NEGATIVE_COPY_LABEL_BAND_PROBE rejects imposed copy min-height)',
   },
   {
     phase: 3,

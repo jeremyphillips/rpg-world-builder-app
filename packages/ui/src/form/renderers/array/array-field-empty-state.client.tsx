@@ -1,6 +1,6 @@
 'use client'
 
-import { EmptyPanel } from '../../../components/ui/empty-panel.client'
+import { EmptyPanel } from '../../../components/panel/empty-panel.client'
 import { arrayEmptyStatePrimaryMessage } from './array-field-empty-state.lib'
 
 export interface ArrayFieldEmptyStateProps {

@@ -3,14 +3,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { cn } from '../../lib/utils'
-import { Button } from '../../components/ui/button.client'
-import { Card } from '../../components/ui/card'
-import { Heading } from '../../components/ui/heading'
-import { Text } from '../../components/ui/text'
-import { cardSurfaceVariants } from '../../components/ui/card.variants'
-import { radioCardDecorativeControlClasses } from '../../components/ui/choice-control.variants'
-import { resolveSurfaceClasses } from '../../components/ui/surface.variants'
-import { establishSurfaceCurrent } from '../../components/ui/surface-current.lib'
+import { Button } from '../../components/button/button.client'
+import { Card } from '../../components/card/card'
+import { Heading } from '../../components/typography/heading'
+import { Text } from '../../components/typography/text'
+import { cardSurfaceVariants } from '../../components/card/card.variants'
+import { radioCardDecorativeControlClasses } from '../../components/choice/choice-control.variants'
+import { resolveSurfaceClasses } from '../../components/surface/surface.variants'
+import { establishSurfaceCurrent } from '../../components/surface/surface-current.lib'
 import {
   colorPaletteGroupHeaderClasses,
   colorPaletteGroupSectionClasses,

@@ -2,8 +2,8 @@
 
 import type { ReactElement } from 'react'
 
-import { FormField } from '../../../components/ui/form-field'
-import { NumberField } from '../../../components/ui/number-field'
+import { FormField } from '../../../components/field/anatomy/form-field'
+import { NumberField } from '../../../components/field/number-field/number-field'
 import { NumberStepperControlAdapter } from '../control-adapters/number-stepper-control-adapter.client'
 import type { NumberControlProjection } from '../presence/standard-control-projections'
 import type { RegisteredFieldChrome } from '../presence/field-presence.types'

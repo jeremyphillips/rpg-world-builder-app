@@ -6,7 +6,7 @@ import { FilterFieldCaption } from './filter-field-caption.client'
 import { FilterFloatingField } from './filter-floating-field.client'
 import type { FilterFieldPresentation } from './filter-presentation.lib'
 import type { FilterSelectPresentation } from './filter-chrome.context'
-import type { FieldWidth } from '../components/ui/field-control.variants'
+import type { FieldWidth } from '../components/field/anatomy/field-control.variants'
 import type { FilterFieldWidth } from './filter-schema.types'
 
 export type FilterSelectFieldLayout = 'inline' | 'stacked' | 'default' | 'floating'

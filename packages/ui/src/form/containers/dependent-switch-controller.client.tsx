@@ -2,8 +2,8 @@
 
 import { useController, useFormState } from 'react-hook-form'
 
-import { SwitchField } from '../../components/ui/switch-field'
-import { pickFieldChromeProps } from '../../components/ui/field-chrome.variants'
+import { SwitchField } from '../../components/field/switch-field/switch-field'
+import { pickFieldChromeProps } from '../../components/field/anatomy/field-chrome.variants'
 import { useSchemaFieldSizing } from '../context/form-section.context'
 import { resolveNestedFieldErrorMessage } from '../errors/resolve-field-error-message'
 import {

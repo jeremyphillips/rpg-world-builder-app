@@ -30,7 +30,7 @@ export const RESOLVE_FIELD_CONTROL_SIZE_CALL_ALLOWLIST = new Set([
   'packages/ui/src/form/renderers/field-renderer-config.lib.ts',
   'packages/ui/src/form/renderers/fields/control-slot-field-renderer.client.tsx',
   'packages/ui/src/form/config/array/resolve-array-section-densities.lib.ts',
-  'packages/ui/src/components/ui/search-bar-control-size.lib.ts',
+  'packages/ui/src/components/field/search-bar/search-bar-control-size.lib.ts',
 ])
 
 function isProductionSource(relativePath: string): boolean {

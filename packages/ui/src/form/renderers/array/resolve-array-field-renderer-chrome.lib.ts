@@ -1,7 +1,7 @@
 import {
   fieldArrayItemListClasses,
   fieldStackRhythmVariants,
-} from '../../../components/ui/field.variants'
+} from '../../../components/field/anatomy/field.variants'
 import { assertArrayItemConfig } from '../../config/array/assert-array-item-config.lib'
 import { assertArrayLabelConfig } from '../../config/array/assert-array-label-config.lib'
 import {

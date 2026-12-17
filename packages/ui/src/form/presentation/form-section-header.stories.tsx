@@ -1,8 +1,8 @@
 'use client'
-import { Icon } from '../../components/ui/icon/icon'
+import { Icon } from '../../components/icon/icon'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button } from '../../components/ui/button.client'
+import { Button } from '../../components/button/button.client'
 import { FormSectionHeader } from './form-section-header.client'
 
 const addAction = (

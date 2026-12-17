@@ -311,7 +311,7 @@ export {
   resolveChromeClasses,
   resolveChromeShellClasses,
   isSupportedSemanticChrome,
-} from '../components/ui/chrome.variants'
+} from '../components/chrome/chrome.variants'
 export {
   defineArrayField,
   defineComboboxField,
@@ -336,7 +336,7 @@ export {
   collectFormNavigationAnchors,
   type CollectedNavigationAnchor,
 } from './form-navigation.lib'
-export { FIELD_WIDTHS, type FieldWidth } from '../components/ui/field-control.variants'
+export { FIELD_WIDTHS, type FieldWidth } from '../components/field/anatomy/field-control.variants'
 export {
   CANVAS_SURFACE,
   DEFAULT_ARRAY_ITEM_SURFACE,
@@ -345,15 +345,15 @@ export {
   SEMANTIC_SURFACE_TONES,
   type SemanticSurfaceTone,
   resolveSurfaceClasses,
-} from '../components/ui/field-dependent.variants'
+} from '../components/field/anatomy/field-dependent.variants'
 export {
   DICE_FORMULA_TAIL_OPERATORS,
   DICE_FORMULA_OPERATORS,
   resolveDiceFormulaValue,
   type DiceFormulaTailOperator,
   type DiceFormulaValue,
-} from '../components/ui/dice-formula-field.lib'
-export type { FieldSize } from '../components/ui/field.client'
+} from '../components/field/dice-formula-field/dice-formula-field.lib'
+export type { FieldSize } from '../components/field/anatomy/field.client'
 export {
   readArrayItemRows,
   resolveArrayRowFields,
@@ -596,11 +596,11 @@ export {
   type FieldSeparator,
   type FieldRhythm,
   type FormHeadingScale,
-} from '../components/ui/field.variants'
+} from '../components/field/anatomy/field.variants'
 export {
   FieldRowAnatomyProvider,
   useFieldRowParticipation,
-} from '../components/ui/field-row-anatomy.context'
+} from '../components/field/anatomy/field-row-anatomy.context'
 
 export {
   collectActiveFormItemBindings,

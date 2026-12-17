@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import { ScrollBoundaryRegion } from '../../components/ui/scroll-boundary-region.client'
+import { ScrollBoundaryRegion } from '../../components/scroll-region/scroll-boundary-region.client'
 import { cn } from '../../lib/utils'
 import {
   formStickyScrollBodyClipClasses,

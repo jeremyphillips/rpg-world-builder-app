@@ -2,8 +2,8 @@ import {
   DEFAULT_ARRAY_ITEM_SURFACE,
   DEFAULT_FLAT_ARRAY_ITEM_SURFACE,
   DEFAULT_FLAT_NO_HEADER_ARRAY_ITEM_SURFACE,
-} from '../../../components/ui/field-dependent.variants'
-import type { SurfaceConfig } from '../../../components/ui/visual-vocabulary.types'
+} from '../../../components/field/anatomy/field-dependent.variants'
+import type { SurfaceConfig } from '../../../components/visual-vocabulary/visual-vocabulary.types'
 
 /** Resolves shell surface — subtle wash for disclosure headers; faint for flat no-header items. */
 export function resolveArrayItemShellSurface(options: {

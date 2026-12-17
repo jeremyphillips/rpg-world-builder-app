@@ -5,9 +5,9 @@ import * as React from 'react'
 import {
   FieldAnatomyGridPlacementProvider,
   FieldRowAnatomyProvider,
-} from '../../../../../components/ui/field-row-anatomy.context'
+} from '../../../../../components/field/anatomy/field-row-anatomy.context'
 import { cn } from '../../../../../lib/utils'
-import type { FieldWidth } from '../../../../../components/ui/field-control.variants'
+import type { FieldWidth } from '../../../../../components/field/anatomy/field-control.variants'
 
 import { ArrayItemAnatomyChromeColumn } from './array-item-anatomy-chrome-column.client'
 import {

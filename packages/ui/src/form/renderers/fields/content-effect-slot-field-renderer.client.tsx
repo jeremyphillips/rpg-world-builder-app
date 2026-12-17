@@ -2,12 +2,12 @@
 
 import * as React from 'react'
 
-import { useFieldRowParticipation } from '../../../components/ui/field-row-anatomy.context'
+import { useFieldRowParticipation } from '../../../components/field/anatomy/field-row-anatomy.context'
 import {
   hasActiveFieldChrome,
   resolveFieldChromeProps,
-} from '../../../components/ui/field-chrome.variants'
-import { fieldWidthVariants } from '../../../components/ui/field-control.variants'
+} from '../../../components/field/anatomy/field-chrome.variants'
+import { fieldWidthVariants } from '../../../components/field/anatomy/field-control.variants'
 import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.client'
 import { FieldSeparatorWrapper } from '../../containers/form-conditional.client'
 import { useFieldPresentationSize, useFormSectionContext } from '../../context/form-section.context'

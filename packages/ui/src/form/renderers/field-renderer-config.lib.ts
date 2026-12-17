@@ -1,7 +1,7 @@
 /**
  * Pure helpers that prepare a `FieldConfig` for `FieldRenderer`.
  */
-import type { FieldSize } from '../../components/ui/field.client'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
 import type {
   FieldConfig,
   FieldDerivedMeta,

@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react'
 
-import type { FieldSize } from '../../components/ui/field.client'
+import type { FieldSize } from '../../components/field/anatomy/field.client'
 import {
   pickFieldChromeProps,
   type FieldChrome,
   type FieldChromeProps,
-} from '../../components/ui/field-chrome.variants'
-import type { FieldWidth } from '../../components/ui/field-control.variants'
-import type { FieldHintPosition } from '../../components/ui/field.variants'
-import type { FieldLabelPresentationProps } from '../../components/ui/field-label-props'
-import type { FieldValidationProps } from '../../components/ui/field-validation-props'
+} from '../../components/field/anatomy/field-chrome.variants'
+import type { FieldWidth } from '../../components/field/anatomy/field-control.variants'
+import type { FieldHintPosition } from '../../components/field/anatomy/field.variants'
+import type { FieldLabelPresentationProps } from '../../components/field/anatomy/field-label-props'
+import type { FieldValidationProps } from '../../components/field/anatomy/field-validation-props'
 import { resolveFieldLabelVisibility, type FieldLabelVisibility } from '../form-heading.lib'
 
 export type FieldShellSource = {

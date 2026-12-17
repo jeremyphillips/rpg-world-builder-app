@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
-import { Text } from '../../components/ui/text'
+import { Text } from '../../components/typography/text'
 export type FormActionsBarPlacement = 'sticky' | 'docked'
 
 export interface FormActionsBarProps {

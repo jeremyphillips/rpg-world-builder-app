@@ -1,4 +1,4 @@
-import { Heading } from '../components/ui/heading'
+import { Heading } from '../components/typography/heading'
 import { CatalogTable, type CatalogColumn } from './semantic-classes/catalog-table'
 
 type PrimitiveRow = {

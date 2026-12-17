@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import { Button } from '../components/ui/button.client'
+import { Button } from '../components/button/button.client'
 import { countModifiedFilters } from './filter-engine'
 import {
   filterAdvancedPanelFooterVariants,

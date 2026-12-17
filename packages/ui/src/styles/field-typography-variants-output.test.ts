@@ -17,13 +17,16 @@ import {
 } from './field-typography-variants-output.lib'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const fieldVariantsSource = readFileSync(join(here, '../components/ui/field.variants.ts'), 'utf8')
+const fieldVariantsSource = readFileSync(
+  join(here, '../components/field/anatomy/field.variants.ts'),
+  'utf8',
+)
 const inheritedLineSource = readFileSync(
-  join(here, '../components/ui/optional-disclosure-inherited-line.client.tsx'),
+  join(here, '../components/field/anatomy/optional-disclosure-inherited-line.client.tsx'),
   'utf8',
 )
 const derivedMetaSource = readFileSync(
-  join(here, '../components/ui/field-derived-meta.client.tsx'),
+  join(here, '../components/field/anatomy/field-derived-meta.client.tsx'),
   'utf8',
 )
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '../../components/ui/button.client'
+import { Button } from '../../components/button/button.client'
 import {
   FORM_COMPOSITION_CHECKS_ATTR,
   FORM_COMPOSITION_FIXTURE_ATTR,

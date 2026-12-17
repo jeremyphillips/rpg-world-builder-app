@@ -294,7 +294,7 @@ conflict resolution, not a new customization signal).
 | Purchased rows                | `components/equipment/inventory/purchased/equipment-purchased-inventory-section.tsx`            |
 | Purchase drawer rows          | `components/equipment/picker/purchase/equipment-picker-purchase-rows.tsx`                       |
 | Purchase VM                   | `components/equipment/picker/purchase/equipment-picker-purchase.lib.ts`                         |
-| NumberStepper                 | `packages/ui/src/components/ui/number-stepper.client.tsx`                                       |
+| NumberStepper                 | `packages/ui/src/components/field/primitives/number-stepper/number-stepper.client.tsx`          |
 | Step wiring                   | `hooks/use-equipment-step.ts`                                                                   |
 | Package-switch modal          | `components/builder/steps/equipment/package-switch/equipment-package-switch-resolution-modal.*` |
 | Package-switch resolution lib | `lib/equipment/inventory/equipment-package-switch-resolution.lib.ts`                            |

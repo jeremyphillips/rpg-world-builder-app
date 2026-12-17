@@ -5,7 +5,7 @@ import { resolveFilterControlSize } from './filter-presentation.lib'
 import {
   FloatingLabelField,
   type FloatingLabelFieldProps,
-} from '../components/ui/floating-label-field.client'
+} from '../components/field/anatomy/floating-label-field.client'
 
 type FilterFloatingFieldProps = Omit<FloatingLabelFieldProps, 'size'>
 

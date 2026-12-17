@@ -1,6 +1,6 @@
 'use client'
 
-import { ValidationIssueCountBadge } from '../../components/ui/validation-issue-count-badge.client'
+import { ValidationIssueCountBadge } from '../../components/status/validation-issue-count-badge.client'
 
 function tabIssueAttentionLabel(count: number): string {
   return `${count} ${count === 1 ? 'field needs' : 'fields need'} attention`
