@@ -613,6 +613,10 @@ export {
 } from './config/form-item-visibility.lib'
 export { areFormValuesEqual } from './session/form-values-equal.lib'
 export {
+  cloneFormBaselineValue,
+  mergeParticipatingFormBaselineDocument,
+} from './session/form-baseline-clone.lib'
+export {
   isFormDocumentDiverged,
   isFormSubtreeDiverged,
   readFormValuePath,
@@ -625,6 +629,7 @@ export {
   getFormSessionBaseline,
   isFormInstanceDiverged,
   registerFormSessionBaseline,
+  resyncFormSessionBaselineFromLive,
   useFormBodyUnsaved,
   useFormSessionBaseline,
   useLateBaselineRegistration,

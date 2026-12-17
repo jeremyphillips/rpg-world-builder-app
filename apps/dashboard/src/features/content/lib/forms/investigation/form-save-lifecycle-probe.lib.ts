@@ -185,6 +185,17 @@ export function probeFormSaveLifecyclePersistFailure(error: unknown): void {
  * Create persist success: records wire outcome and defaults before navigation unmounts the form.
  * Session baseline settle is best-effort; documents when create skips persist baseline reset.
  */
+export function probeFormSaveLifecycleDiscardSettle(input: {
+  form: UseFormReturn<FieldValues>
+  resolverFields?: readonly FormItem[]
+}): void {
+  const collector = resolveCollector()
+  if (!collector) return
+  collector.beginAttempt({ validationIntent: 'discard' })
+  collector.capturePostPersistSettle(input)
+  collector.endAttempt()
+}
+
 export function probeFormSaveLifecycleCreatePersistSuccess(input: {
   serverEntity: unknown
   reconstructedDefaults?: unknown

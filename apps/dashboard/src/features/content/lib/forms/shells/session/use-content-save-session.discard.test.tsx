@@ -6,6 +6,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { z } from 'zod'
 import type { FormItem, FormValueSync } from '@rpg/ui/form'
+import { buildClassSpellcastingValueSyncs } from '../../../../classes/lib/class-spellcasting-value-syncs'
 import { Form } from '@rpg/ui/form'
 import type { UseFormReturn } from 'react-hook-form'
 
@@ -177,6 +178,51 @@ describe('useContentSaveSession discard', () => {
     })
     expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Baseline')
     expect(screen.getByRole('textbox', { name: 'Derived' })).toHaveValue('idle')
+  })
+
+  it('clears body dirty after name-only edit when class spellcasting value syncs are registered', async () => {
+    const user = userEvent.setup()
+    const classSpellcastingSchema = z.object({
+      name: z.string(),
+      hasSpellcasting: z.boolean(),
+      features: z.array(z.object({ name: z.string() })),
+    })
+    const classFields: FormItem[] = [
+      { type: 'text', name: 'name', label: 'Name' },
+      { type: 'switch', name: 'hasSpellcasting', label: 'Has spellcasting' },
+    ]
+    const fighterLikeDefaults = {
+      name: 'Fighter',
+      hasSpellcasting: true,
+      features: [{ name: 'Spellcasting' }],
+    }
+
+    render(
+      <CampaignAccessFormProvider>
+        <Form
+          schema={classSpellcastingSchema}
+          fields={classFields}
+          defaultValues={fighterLikeDefaults}
+          valueSyncs={buildClassSpellcastingValueSyncs()}
+          onSubmit={() => undefined}
+          footer={(form) => <DiscardFooter form={form} />}
+        />
+      </CampaignAccessFormProvider>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('has-unsaved')).toHaveTextContent('false')
+    })
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), ' QA')
+    expect(screen.getByTestId('has-unsaved')).toHaveTextContent('true')
+
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('has-unsaved')).toHaveTextContent('false')
+    })
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Fighter')
   })
 
   it('clears armor-class saveWithoutDirty on discard when sensitive', async () => {

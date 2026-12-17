@@ -256,6 +256,41 @@ describe('form.reset baseline semantics', () => {
     expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('false')
   })
 
+  it('advances baseline after pathless reset()', () => {
+    let captured: ReturnType<typeof getFormSessionBaseline> | undefined
+
+    function Probe() {
+      return <output data-dirty={String(useFormBodyUnsaved())} />
+    }
+
+    function Harness() {
+      const form = useForm<{ name: string; notes?: string }>({
+        defaultValues: { name: 'baseline', notes: '' },
+      })
+      const session = useSchemaFormBaseline(form, { name: 'baseline' }, fields)
+      captured = getFormSessionBaseline(form.control as unknown as Control<FieldValues>)
+      return (
+        <FormProvider {...form}>
+          <FormSessionBaselineProvider value={session}>
+            <Probe />
+            <button type="button" onClick={() => form.setValue('name', 'edited')}>
+              Edit
+            </button>
+            <button type="button" onClick={() => form.reset()}>
+              Discard
+            </button>
+          </FormSessionBaselineProvider>
+        </FormProvider>
+      )
+    }
+
+    const view = render(<Harness />)
+    fireEvent.click(view.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(view.getByRole('button', { name: 'Discard' }))
+    expect(captured?.baseline).toEqual({ name: 'baseline', notes: '' })
+    expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('false')
+  })
+
   it('does not replace baseline when reset uses keepDefaultValues', () => {
     let captured: ReturnType<typeof getFormSessionBaseline> | undefined
 

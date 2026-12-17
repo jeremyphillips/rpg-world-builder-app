@@ -43,6 +43,7 @@ import {
   navigateAwayAttempt,
   openTraitsTab,
   readFooterState,
+  readLifecycleRecords,
   saveWithLifecycleCapture,
   scrollIntoFormView,
   summarizeLifecycle,
@@ -305,11 +306,19 @@ describe.runIf(proxyHarness.page != null)('form dirty QA monster matrix', () => 
         let m0b: QaScenarioRow['status'] = 'pass'
         let m0bActual = ''
         await clickDiscardChanges(page)
+        await page.waitForTimeout(50)
         const afterDiscard = await nameField.inputValue()
         const footerM0b = await readFooterState(page)
+        const discardLifecycle = (await readLifecycleRecords(page))
+          .filter((record) => record.validationIntent === 'discard')
+          .at(-1)
+        const m0bDivergence =
+          discardLifecycle?.stages['dirty-composition'] ??
+          discardLifecycle?.dirtyComposition ??
+          discardLifecycle?.stages['path-divergence-report']
         if (afterDiscard !== originalName || !footerM0b.discardDisabled) {
           m0b = 'fail'
-          m0bActual = `Name=${afterDiscard}, footer=${JSON.stringify(footerM0b)}`
+          m0bActual = `Name=${afterDiscard}, footer=${JSON.stringify(footerM0b)}${m0bDivergence ? `, dirty=${JSON.stringify(m0bDivergence)}` : ''}`
         } else {
           m0bActual = 'Name and footer restored'
         }
@@ -322,7 +331,7 @@ describe.runIf(proxyHarness.page != null)('form dirty QA monster matrix', () => 
           actual: m0bActual,
           saveOutcomeChannel: '—',
           bodyDirtyAndComposed: JSON.stringify(footerM0b),
-          divergencePaths: '—',
+          divergencePaths: m0bDivergence ? JSON.stringify(m0bDivergence).slice(0, 2000) : '—',
           reloadVerification: '—',
           status: m0b,
         })

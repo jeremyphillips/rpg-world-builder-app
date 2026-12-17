@@ -35,16 +35,36 @@ export function listChangedDriverKeys(
   )
 }
 
+function isMergeableFormRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
 export function mergeDefaultsIntoCurrentValues(
   current: Record<string, unknown>,
   defaults: DefaultValues<FieldValues> | undefined,
 ): Record<string, unknown> {
   const base = (defaults ?? {}) as Record<string, unknown>
-  const merged = { ...base, ...current }
-  for (const key of Object.keys(base)) {
-    if (current[key] === undefined) {
-      merged[key] = base[key]
+  const keys = new Set([...Object.keys(base), ...Object.keys(current)])
+  const merged: Record<string, unknown> = {}
+  for (const key of keys) {
+    const currentValue = current[key]
+    const defaultValue = base[key]
+    if (currentValue === undefined) {
+      merged[key] = defaultValue
+      continue
     }
+    if (defaultValue === undefined) {
+      merged[key] = currentValue
+      continue
+    }
+    if (isMergeableFormRecord(currentValue) && isMergeableFormRecord(defaultValue)) {
+      merged[key] = mergeDefaultsIntoCurrentValues(
+        currentValue,
+        defaultValue as DefaultValues<FieldValues>,
+      )
+      continue
+    }
+    merged[key] = currentValue
   }
   return merged
 }
