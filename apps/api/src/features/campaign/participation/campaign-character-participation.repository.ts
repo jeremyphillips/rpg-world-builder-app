@@ -106,6 +106,17 @@ export async function listOpenParticipationsForCampaign(
   return docs.map(toParticipation)
 }
 
+/** All participation character ids for a campaign, including closed (`leftAt`) rows. */
+export async function listParticipationCharacterIdsForCampaign(
+  campaignId: string,
+): Promise<string[]> {
+  const docs = await CampaignCharacterParticipationModel.find({ campaignId })
+    .select({ characterId: 1 })
+    .lean<Array<{ characterId: string }>>()
+
+  return docs.map((doc) => doc.characterId)
+}
+
 export async function listOpenParticipationsForCharacters(
   characterIds: readonly string[],
 ): Promise<CampaignCharacterParticipation[]> {

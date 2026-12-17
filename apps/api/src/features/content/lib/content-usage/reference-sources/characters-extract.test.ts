@@ -8,6 +8,8 @@ import {
 
 import {
   characterHitToUsageBlocker,
+  characterRowReferencesCandidateId,
+  collectCharacterRowReferences,
   extractEquipmentIdsFromCharacter,
   extractIdsFromCharacterDescriptor,
   indexFixedRelationshipsByContentId,
@@ -44,6 +46,21 @@ describe('characters-extract', () => {
 
   it('extracts equipment ids across inventory buckets', () => {
     expect(extractEquipmentIdsFromCharacter(hit)).toEqual(['eq-weapon', 'eq-gear'])
+  })
+
+  it('collects heritage and grant row references for overlay reset', () => {
+    const refs = collectCharacterRowReferences({
+      species: { heritageId: 'heritage-1' },
+      sources: [{ grantId: 'grant-1', grantRowId: 'row-1' }],
+    })
+    expect(refs).toEqual({
+      heritageId: 'heritage-1',
+      grantIds: ['grant-1'],
+      grantRowIds: ['row-1'],
+    })
+    const candidates = new Set(['row-1'])
+    expect(characterRowReferencesCandidateId(refs, candidates)).toBe(true)
+    expect(characterRowReferencesCandidateId(refs, new Set(['missing']))).toBe(false)
   })
 })
 

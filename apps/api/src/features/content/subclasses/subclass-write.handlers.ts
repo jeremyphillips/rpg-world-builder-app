@@ -33,7 +33,7 @@ function subclassRouteParams(req: Request): {
   return req.params as { campaignId: string; classId: string; subclassId: string }
 }
 
-async function assertResolvedSubclassBelongsToClass(
+export async function assertResolvedSubclassBelongsToClass(
   campaignId: string,
   classId: string,
   subclassId: string,

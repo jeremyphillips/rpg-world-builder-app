@@ -4,6 +4,7 @@ import {
   CAMPAIGN_MANAGE_ROLES,
   CAMPAIGN_ROLES,
   contentCampaignAccessAvailabilityBatchRequestSchema,
+  contentOverlayResetRequestSchema,
 } from '@rpg/contracts'
 
 import { requireAuth } from '../../middleware/require-auth'
@@ -156,6 +157,21 @@ contentRouter.get(
 )
 
 contentRouter.get(
+  '/classes/:classId/subclasses/:subclassId/overlay/reset-availability',
+  requireAuth,
+  requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
+  customizationController.getSubclassOverlayResetAvailabilityHandler,
+)
+
+contentRouter.delete(
+  '/classes/:classId/subclasses/:subclassId/overlay',
+  requireAuth,
+  requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
+  validate(contentOverlayResetRequestSchema),
+  customizationController.deleteSubclassOverlayHandler,
+)
+
+contentRouter.get(
   '/classes/:classId/subclasses/:subclassId/deletion-availability',
   requireAuth,
   requireCampaignRole('owner', 'co-owner'),
@@ -221,6 +237,21 @@ contentRouter.get(
   requireAuth,
   requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
   customizationController.getContentCustomizationChangeSetHandler,
+)
+
+contentRouter.get(
+  '/:contentType/:entityId/overlay/reset-availability',
+  requireAuth,
+  requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
+  customizationController.getContentOverlayResetAvailabilityHandler,
+)
+
+contentRouter.delete(
+  '/:contentType/:entityId/overlay',
+  requireAuth,
+  requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
+  validate(contentOverlayResetRequestSchema),
+  customizationController.deleteContentOverlayHandler,
 )
 
 contentRouter.get(

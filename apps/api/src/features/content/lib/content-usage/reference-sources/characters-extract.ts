@@ -63,6 +63,49 @@ function nonEmptyStrings(values: readonly (string | undefined)[]): readonly stri
   return values.filter((value): value is string => typeof value === 'string' && value.length > 0)
 }
 
+export type CharacterRowReferences = {
+  heritageId?: string
+  grantIds: readonly string[]
+  grantRowIds: readonly string[]
+}
+
+/** Row-level character references used by overlay reset blocker checks. */
+export function collectCharacterRowReferences(character: {
+  species?: { heritageId?: string }
+  sources?: Array<{ grantId?: string; grantRowId?: string }>
+}): CharacterRowReferences {
+  const grantIds: string[] = []
+  const grantRowIds: string[] = []
+  for (const source of character.sources ?? []) {
+    if (typeof source.grantId === 'string' && source.grantId.length > 0) {
+      grantIds.push(source.grantId)
+    }
+    if (typeof source.grantRowId === 'string' && source.grantRowId.length > 0) {
+      grantRowIds.push(source.grantRowId)
+    }
+  }
+
+  const heritageId =
+    typeof character.species?.heritageId === 'string' && character.species.heritageId.length > 0
+      ? character.species.heritageId
+      : undefined
+
+  return { heritageId, grantIds, grantRowIds }
+}
+
+export function characterRowReferencesCandidateId(
+  references: CharacterRowReferences,
+  candidateIds: ReadonlySet<string>,
+): boolean {
+  if (references.heritageId && candidateIds.has(references.heritageId)) {
+    return true
+  }
+  if (references.grantIds.some((id) => candidateIds.has(id))) {
+    return true
+  }
+  return references.grantRowIds.some((id) => candidateIds.has(id))
+}
+
 const CHARACTER_DESCRIPTOR_EXTRACTORS: Record<
   string,
   (hit: CharacterContentUsageHit) => readonly string[]

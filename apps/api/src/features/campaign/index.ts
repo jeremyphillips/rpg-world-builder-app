@@ -9,6 +9,7 @@ export {
   findOpenParticipationForCharacter,
   listOpenParticipationsForCampaign,
   listOpenParticipationsForCharacters,
+  listParticipationCharacterIdsForCampaign,
 } from './participation/campaign-character-participation.repository'
 export {
   createOrConfirmPlayerMembership,

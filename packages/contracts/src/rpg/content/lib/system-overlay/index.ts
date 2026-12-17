@@ -48,6 +48,15 @@ export {
   type SystemOverlayUpdateEnvelope,
 } from './system-overlay-update'
 export {
+  contentOverlayResetAvailabilitySchema,
+  contentOverlayResetRequestSchema,
+  contentOverlayResetResultSchema,
+  type ContentOverlayResetAvailability,
+  type ContentOverlayResetRequest,
+  type ContentOverlayResetResult,
+} from './overlay-reset-contracts'
+export { resolveOverlayResetCandidateIds } from './overlay-reset-candidates'
+export {
   decodeOverlayVersion,
   encodeOverlayVersion,
   encodeOverlayVersionFromPatchDocument,
