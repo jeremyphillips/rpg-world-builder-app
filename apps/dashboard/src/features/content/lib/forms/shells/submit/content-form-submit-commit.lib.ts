@@ -36,6 +36,7 @@ import {
   probeFormSaveLifecycleStage,
   probeFormSaveLifecycleUnpinAttempt,
 } from '../../investigation/form-save-lifecycle-probe.lib'
+import { probeFormSaveLifecyclePersistSupersededMutation } from '../../investigation/form-save-lifecycle-persist-window-probe.lib'
 
 export type ContentFormCommitRunInput<TValues extends FieldValues> = {
   values: TValues
@@ -139,7 +140,19 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
       return { kind: 'superseded', session: input.producerSession }
     }
     if (input.persistSupersededRef?.current) {
+      const before = input.persistSupersededRef.current
       input.persistSupersededRef.current = false
+      probeFormSaveLifecyclePersistSupersededMutation({
+        mutation: 'set-false',
+        provenance: 'runContentFormCommitAttempt:post-persist-mid-persist-edit',
+        lifecycleStage: 'commit',
+        stamp: readCurrent().stamp,
+        persistingRef: -1,
+        commitPipelineActive: false,
+        persistSupersededBefore: before,
+        attempt,
+        form: input.form,
+      })
       probeFormSaveLifecycleStage('superseded-context', {
         phase: 'post-persist-commit',
         reason: 'mid-persist-edit',
@@ -163,7 +176,19 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
         return { kind: 'superseded', session: input.producerSession }
       }
       if (input.persistSupersededRef?.current) {
+        const before = input.persistSupersededRef.current
         input.persistSupersededRef.current = false
+        probeFormSaveLifecyclePersistSupersededMutation({
+          mutation: 'set-false',
+          provenance: 'runContentFormCommitAttempt:catch-mid-persist-edit',
+          lifecycleStage: 'commit',
+          stamp: readCurrent().stamp,
+          persistingRef: -1,
+          commitPipelineActive: false,
+          persistSupersededBefore: before,
+          attempt,
+          form: input.form,
+        })
         probeFormSaveLifecycleOutcome('no-op-superseded')
         return { kind: 'superseded', session: input.producerSession }
       }

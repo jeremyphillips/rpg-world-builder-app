@@ -82,9 +82,19 @@ export async function persistContentEditUpdate<
     return baseline
   }
 
-  markContentFormPersistBaselineReset(form)
+  markContentFormPersistBaselineReset(form, baseline as Record<string, unknown>)
+  probeFormSaveLifecycleStage('persist-window-transition', {
+    phase: 'persist-baseline-reset',
+    step: 'pre-reset',
+    baselineResetPending: true,
+  })
   form.reset(baseline)
   consumeContentFormPersistBaselineReset(form)
+  probeFormSaveLifecycleStage('persist-window-transition', {
+    phase: 'persist-baseline-reset',
+    step: 'post-reset-consume',
+    baselineResetPending: false,
+  })
 
   if (entity.catalogLayer === 'system' && def.normalizeOverlayBody) {
     const overlayCtx = {

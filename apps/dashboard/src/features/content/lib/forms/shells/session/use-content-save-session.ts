@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useFormState, type FieldValues, type UseFormReturn } from 'react-hook-form'
-import { useFormBodyUnsaved, useFormUiContext, useSchemaFormSubmit } from '@rpg/ui/form'
+import {
+  getFormSessionBaseline,
+  useFormBodyUnsaved,
+  useFormUiContext,
+  useSchemaFormSubmit,
+} from '@rpg/ui/form'
 
 import { draftPublishValidationSurface } from '../../validation/content-draft-publish-validation-surface.ref'
 
 import { useCampaignAccessForm } from '../../../campaign-access/campaign-access-form-state'
-import { useArmorClassAuthoringSave } from './armor-class-authoring-session.lib'
+import {
+  useArmorClassAuthoringDiscard,
+  useArmorClassAuthoringSave,
+} from './armor-class-authoring-session.lib'
 import {
   runCoordinatedContentSave,
   type CoordinatedSaveSavedEvent,
@@ -65,6 +73,7 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
 }: UseContentSaveSessionOptions<TFieldValues>): ContentSaveActionState {
   const campaignAccess = useCampaignAccessForm()
   const { saveWithoutDirty } = useArmorClassAuthoringSave()
+  const discardArmorClassAuthoring = useArmorClassAuthoringDiscard()
   const { isSubmitting } = useFormState({ control: form.control })
   const bodyDirty = useFormBodyUnsaved({ control: form.control })
   const schemaFormSubmit = useSchemaFormSubmit<TFieldValues>()
@@ -83,14 +92,27 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
   const anyPending = pending || campaignAccess.isPending || isSubmitting
 
   const discard = useCallback(() => {
-    if (bodyDirty) {
-      form.reset()
+    if (bodyDirty || saveWithoutDirty) {
+      const sessionBaseline = getFormSessionBaseline(form.control)?.baseline
+      if (sessionBaseline !== undefined) {
+        form.reset(sessionBaseline as TFieldValues)
+      } else {
+        form.reset()
+      }
     }
+    discardArmorClassAuthoring()
     if (campaignAccess.isDirty) {
       campaignAccess.reset()
     }
     resetValidationPresentation()
-  }, [bodyDirty, campaignAccess, form, resetValidationPresentation])
+  }, [
+    bodyDirty,
+    campaignAccess,
+    discardArmorClassAuthoring,
+    form,
+    resetValidationPresentation,
+    saveWithoutDirty,
+  ])
 
   const save = useCallback(async () => {
     if (mode !== 'edit' || inFlightRef.current || anyPending) {

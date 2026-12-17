@@ -217,6 +217,21 @@ export async function isSaveSubmitInFlight(page: Page): Promise<boolean> {
 export async function clickDiscardChanges(page: Page): Promise<void> {
   await page.getByRole('button', { name: /^Discard changes$/i }).click({ timeout: 15_000 })
   await page
+    .waitForFunction(
+      () => {
+        const discard = Array.from(document.querySelectorAll('button')).find((button) =>
+          /^Discard changes$/i.test(button.textContent ?? ''),
+        )
+        const save = Array.from(document.querySelectorAll('button')).find((button) =>
+          /^Save changes$/i.test(button.textContent ?? ''),
+        )
+        return discard?.disabled === true && save?.disabled === true
+      },
+      undefined,
+      { timeout: 15_000 },
+    )
+    .catch(() => undefined)
+  await page
     .getByRole('button', { name: /^Discard changes$/i })
     .waitFor({ state: 'visible', timeout: 10_000 })
     .catch(() => undefined)
@@ -559,6 +574,9 @@ export function summarizeLifecycle(latest?: FormSaveLifecycleAttemptRecord): {
       dirtyComposition: latest.dirtyComposition,
       pathDivergence: divergence,
       errorMessage: latest.errorMessage,
+      supersededContext: latest.stages['superseded-context'],
+      persistSupersededMutations: latest.stages['persist-superseded-mutation'],
+      persistWindowTransitions: latest.stages['persist-window-transition'],
     },
     null,
     2,

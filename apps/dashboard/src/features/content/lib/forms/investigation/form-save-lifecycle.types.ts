@@ -18,6 +18,8 @@ export type FormSaveLifecycleStageId =
   | 'path-divergence-report'
   | 'dirty-composition'
   | 'superseded-context'
+  | 'persist-superseded-mutation'
+  | 'persist-window-transition'
 
 export type FormSaveLifecycleEqualityLayer = 'raw-form' | 'domain' | 'wire-body' | 'overlay-body'
 

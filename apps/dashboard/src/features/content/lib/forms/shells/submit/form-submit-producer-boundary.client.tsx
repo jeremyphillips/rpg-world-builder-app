@@ -15,8 +15,12 @@ import {
 
 import {
   consumeContentFormPersistBaselineReset,
+  hasContentFormPersistAcknowledgedResetEpochActive,
   hasContentFormPersistBaselineResetPending,
+  isPersistWindowNamedFieldUserAuthoredDivergence,
+  isPersistWindowWholeFormUserAuthoredDivergence,
 } from './content-form-persist-baseline-reset.lib'
+import { probeFormSaveLifecyclePersistSupersededMutation } from '../../investigation/form-save-lifecycle-persist-window-probe.lib'
 
 function areAuthoringSnapshotsEqual(
   left: Record<string, unknown>,
@@ -94,12 +98,27 @@ function useFormSubmitProducerStampWatch(
         if (refs.persistingRef.current > 0) {
           const snapshot = refs.persistValuesSnapshotRef.current
           const shouldBumpForWholeForm =
-            info.name === undefined &&
-            snapshot !== null &&
-            JSON.stringify(rhf.getValues()) !== snapshot
-          const shouldBumpForField = info.name !== undefined
+            info.name === undefined && isPersistWindowWholeFormUserAuthoredDivergence(rhf, snapshot)
+          const shouldBumpForField =
+            info.name !== undefined &&
+            isPersistWindowNamedFieldUserAuthoredDivergence(rhf, info.name, snapshot)
           if (shouldBumpForWholeForm || shouldBumpForField) {
+            const supersededBefore = refs.persistSupersededRef.current
             refs.persistSupersededRef.current = true
+            probeFormSaveLifecyclePersistSupersededMutation({
+              mutation: 'set-true',
+              provenance: 'form-submit-producer-stamp-watch:mid-persist-divergence',
+              lifecycleStage: 'watch',
+              watchKind: shouldBumpForWholeForm ? 'whole-form' : 'named-field',
+              watchFieldName: info.name,
+              stamp: refs.stampRef.current,
+              persistingRef: refs.persistingRef.current,
+              commitPipelineActive: refs.commitPipelineActiveRef.current,
+              baselineResetPending: hasContentFormPersistBaselineResetPending(rhf),
+              acknowledgedResetEpoch: hasContentFormPersistAcknowledgedResetEpochActive(rhf),
+              persistSupersededBefore: supersededBefore,
+              form: rhf,
+            })
             refs.stampRef.current += 1
             refs.setSnapshotStamp(refs.stampRef.current)
             if (shouldBumpForWholeForm && snapshot !== null) {

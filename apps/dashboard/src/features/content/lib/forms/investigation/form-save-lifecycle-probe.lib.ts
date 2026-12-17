@@ -9,6 +9,7 @@ import {
   createFormSaveLifecycleCollector,
   type FormSaveLifecycleCollector,
 } from './form-save-lifecycle-collector.lib'
+import { registerFormSaveLifecyclePersistWindowProbeResolver } from './form-save-lifecycle-persist-window-probe.lib'
 import type {
   FormSaveLifecycleDirtyComposition,
   FormSaveLifecycleOutcomeChannel,
@@ -51,11 +52,19 @@ function resolveCollector(): FormSaveLifecycleCollector | null {
   }
   if (isVitestRuntime()) {
     vitestCollector ??= createFormSaveLifecycleCollector()
+    wirePersistWindowProbeResolver(vitestCollector)
     return vitestCollector
   }
   devCollector ??= createFormSaveLifecycleCollector()
+  wirePersistWindowProbeResolver(devCollector)
   syncCollectorToWindow(devCollector)
   return devCollector
+}
+
+function wirePersistWindowProbeResolver(collector: FormSaveLifecycleCollector): void {
+  registerFormSaveLifecyclePersistWindowProbeResolver(() => ({
+    appendStageEvent: collector.appendStageEvent.bind(collector),
+  }))
 }
 
 function syncCollectorToWindow(collector: FormSaveLifecycleCollector): void {

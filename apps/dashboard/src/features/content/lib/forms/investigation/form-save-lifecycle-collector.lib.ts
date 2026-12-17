@@ -98,6 +98,22 @@ export function createFormSaveLifecycleCollector(options?: FormSaveLifecycleColl
     record.stages[stageId] = cloneCaptureValue(payload)
   }
 
+  function appendStageEvent(stageId: FormSaveLifecycleStageId, payload: unknown): void {
+    const record = findActiveRecord()
+    if (!record) return
+    const cloned = cloneCaptureValue(payload)
+    const existing = record.stages[stageId]
+    if (Array.isArray(existing)) {
+      existing.push(cloned)
+      return
+    }
+    if (existing !== undefined) {
+      record.stages[stageId] = [existing, cloned]
+      return
+    }
+    record.stages[stageId] = [cloned]
+  }
+
   function setOutcome(
     outcomeChannel: FormSaveLifecycleOutcomeChannel,
     errorMessage?: string,
@@ -176,6 +192,7 @@ export function createFormSaveLifecycleCollector(options?: FormSaveLifecycleColl
     pinAttempt,
     unpinAttempt,
     recordStage,
+    appendStageEvent,
     setOutcome,
     endAttempt,
     registerDirtyCompositionGetter,
