@@ -345,7 +345,7 @@ function storedCollectionAt(
   return collections?.[fieldPath] ?? collections?.[fieldKey]
 }
 
-function overlayTouchesField(
+export function overlayTouchesField(
   slice: ObjectOverlaySlice,
   fieldKey: string,
   fieldPath: string,
