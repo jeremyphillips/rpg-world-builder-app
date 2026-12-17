@@ -12,7 +12,11 @@ import { filterOverlayFailuresForListViewer } from '../lib/filter-overlay-failur
 import { resolveCatalogListFilter } from '../lib/resolve-catalog-membership-filter'
 import { buildContentListUsageEnvelope } from '../lib/content-usage/build-content-list-usage-envelope'
 import { contentUsageContextFromRequest } from '../lib/content-usage/content-usage-request-context'
-import { subclassContentConfig } from './subclasses.config'
+import { subclassContentConfig, subclassWriteConfig } from './subclasses.config'
+import {
+  contentReadProjectionViewer,
+  projectContentListRows,
+} from '../lib/apply-content-list-read-projection'
 
 /** Resolved subclasses for one class: system + patches + homebrew, with campaign access metadata. */
 export async function resolveSubclassesListForCampaign(
@@ -48,14 +52,22 @@ export async function listSubclasses(req: Request, res: Response): Promise<void>
     overlayFailures,
     catalogFilter,
   )
+  const viewer = contentReadProjectionViewer(req.campaignMembership?.campaignRole)
+  const projected = await projectContentListRows({
+    readConfig: subclassWriteConfig.readConfig,
+    campaignId,
+    rows: visible,
+    overlayFailures: visibleOverlayFailures,
+    viewer,
+  })
   const usageEnvelope = await buildContentListUsageEnvelope(
     contentUsageContextFromRequest(req, campaignId),
     'subclasses',
-    visible,
+    projected.rows,
   )
   res.status(200).json({
     subclasses: usageEnvelope.items,
-    ...(visibleOverlayFailures.length > 0 ? { overlayFailures: visibleOverlayFailures } : {}),
+    ...(projected.overlayFailures.length > 0 ? { overlayFailures: projected.overlayFailures } : {}),
     ...(usageEnvelope.usageSummaryLabels
       ? { usageSummaryLabels: usageEnvelope.usageSummaryLabels }
       : {}),

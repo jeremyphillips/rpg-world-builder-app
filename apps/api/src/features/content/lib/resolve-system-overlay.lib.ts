@@ -37,6 +37,7 @@ export function contentEntityBody(entity: Record<string, unknown>): Record<strin
     seedRowIdsByPath: _seedRowIdsByPath,
     overlayVersion: _overlayVersion,
     overlayReadDiagnostics: _overlayReadDiagnostics,
+    customization: _customization,
     campaignAccess: _campaignAccess,
     ...body
   } = entity

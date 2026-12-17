@@ -6,6 +6,7 @@ import {
 import { contentProvenanceSchema } from '../../../primitives/provenance'
 import { systemRulesetIdSchema } from '../../../primitives/ruleset'
 import { catalogLayerSchema } from '../../../vocab/catalog-layer'
+import { contentCustomizationSummarySchema } from '../system-overlay/changes/types'
 import { overlayReadDiagnosticsSchema } from '../system-overlay/overlay-failures'
 
 // ---------------------------------------------------------------------------
@@ -67,6 +68,8 @@ export const contentMetaSchema = z.object({
   overlayVersion: z.string().min(1).optional(),
   /** Non-fatal overlay apply diagnostics (read model only; omit when both lists are empty). */
   overlayReadDiagnostics: overlayReadDiagnosticsSchema.optional(),
+  /** Manager-only overlay change summary for system rows (list and write responses). */
+  customization: contentCustomizationSummarySchema.optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 })

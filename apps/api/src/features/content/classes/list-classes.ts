@@ -11,6 +11,11 @@ import { buildContentListUsageEnvelope } from '../lib/content-usage/build-conten
 import { contentUsageContextFromRequest } from '../lib/content-usage/content-usage-request-context'
 import { resolveSubclassClassListSlice } from './resolve-subclass-class-list-slice'
 import { subclassContentConfig } from '../subclasses/subclasses.config'
+import {
+  contentReadProjectionViewer,
+  projectContentListRows,
+} from '../lib/apply-content-list-read-projection'
+import { classWriteConfig } from './classes.config'
 
 /** Classes list enriched with per-class subclass id+name summaries. */
 export async function listClasses(req: Request, res: Response): Promise<void> {
@@ -43,15 +48,24 @@ export async function listClasses(req: Request, res: Response): Promise<void> {
     }
   }) satisfies ClassListItem[]
 
+  const viewer = contentReadProjectionViewer(req.campaignMembership?.campaignRole)
+  const projected = await projectContentListRows({
+    readConfig: classWriteConfig.readConfig,
+    campaignId,
+    rows: classes,
+    overlayFailures: visibleOverlayFailures,
+    viewer,
+  })
+
   const usageEnvelope = await buildContentListUsageEnvelope(
     contentUsageContextFromRequest(req, campaignId),
     'classes',
-    classes,
+    projected.rows,
   )
 
   res.status(200).json({
     classes: usageEnvelope.items,
-    ...(visibleOverlayFailures.length > 0 ? { overlayFailures: visibleOverlayFailures } : {}),
+    ...(projected.overlayFailures.length > 0 ? { overlayFailures: projected.overlayFailures } : {}),
     ...(usageEnvelope.usageSummaryLabels
       ? { usageSummaryLabels: usageEnvelope.usageSummaryLabels }
       : {}),

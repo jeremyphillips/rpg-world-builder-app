@@ -106,6 +106,100 @@
         ],
         "additionalProperties": false
       },
+      "customization": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "unmodified",
+              "modified",
+              "unresolved"
+            ],
+            "description": "unmodified | modified | unresolved"
+          },
+          "storedPatch": {
+            "type": "string",
+            "enum": [
+              "none",
+              "present"
+            ],
+            "description": "none | present"
+          },
+          "hasDiagnostics": {
+            "type": "boolean"
+          },
+          "counts": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "changedValueCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "changedItemCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "reorderedListCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "addedItemCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "removedItemCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "totalCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "changedValueCount",
+                  "changedItemCount",
+                  "reorderedListCount",
+                  "addedItemCount",
+                  "removedItemCount",
+                  "totalCount"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overlayVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "storedPatch",
+          "hasDiagnostics",
+          "counts",
+          "overlayVersion"
+        ],
+        "additionalProperties": false
+      },
       "createdAt": {
         "type": "string",
         "format": "date-time",

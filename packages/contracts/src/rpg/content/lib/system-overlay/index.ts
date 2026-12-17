@@ -116,12 +116,22 @@ export {
   SUBCLASS_TARGET_OVERLAY_UNRESOLVED_ISSUE_CODE,
 } from './subclass-overlay-parent'
 export {
+  CONTENT_CUSTOMIZATION_FILTER_ENTRIES,
+  CONTENT_CUSTOMIZATION_FILTER_OPTIONS,
+  CONTENT_CUSTOMIZATION_FILTER_TERM,
+  CONTENT_CUSTOMIZATION_FILTER_VALUES,
+  matchesContentCustomizationFilter,
+  type ContentCustomizationFilterableRow,
+  type ContentCustomizationFilterValue,
+} from './content-customization-filter'
+export {
   buildCustomizationSummary,
   contentCustomizationSummarySchema,
   contentCustomizationStateSchema,
   createCollectingSink,
   createCountingSink,
   emptyOverlayChangeCounts,
+  unpatchedContentCustomizationSummary,
   entryKeyForPath,
   hasOverlayReadDiagnostics,
   overlayChangeCountsSchema,

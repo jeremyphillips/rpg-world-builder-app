@@ -12,6 +12,7 @@ export {
   buildCustomizationSummary,
   hasOverlayReadDiagnostics,
   emptyOverlayChangeCounts,
+  unpatchedContentCustomizationSummary,
 } from './summarize'
 export {
   createCollectingSink,

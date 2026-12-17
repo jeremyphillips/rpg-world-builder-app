@@ -56,6 +56,16 @@ export function hasOverlayReadDiagnostics(
   return diagnostics.identityConflicts.length > 0 || diagnostics.orphanedSeedOverrides.length > 0
 }
 
+export function unpatchedContentCustomizationSummary(): ContentCustomizationSummary {
+  return {
+    state: 'unmodified',
+    storedPatch: 'none',
+    hasDiagnostics: false,
+    counts: emptyOverlayChangeCounts(),
+    overlayVersion: null,
+  }
+}
+
 export function buildCustomizationSummary(input: {
   entries: readonly OverlayChangeEntry[]
   diagnostics: OverlayChangeSet['diagnostics']
