@@ -6,6 +6,7 @@ import { useFormContext } from 'react-hook-form'
 
 import { useFormUiContext } from '../context/form-ui.context'
 import type { FieldCommitRequest } from './field-commit.types'
+import { normalizeFieldPathsAsRevealKeys } from '../errors/validation-session-reveal-keys.lib'
 import { createFieldCommitScheduler } from './field-commit-scheduler.lib'
 
 export type FieldCommitSchedulerContextValue = {
@@ -25,14 +26,22 @@ export function useFieldCommitScheduler(): FieldCommitSchedulerContextValue {
 
 export function FieldCommitSchedulerProvider({ children }: { children: React.ReactNode }) {
   const { trigger, getValues } = useFormContext<FieldValues>()
-  const { markFieldsRevealed } = useFormUiContext()
+  const { fields, markFieldsRevealed } = useFormUiContext()
 
-  const depsRef = React.useRef({ markFieldsRevealed, trigger, getValues })
-  depsRef.current = { markFieldsRevealed, trigger, getValues }
+  const depsRef = React.useRef({ fields, markFieldsRevealed, trigger, getValues })
+  depsRef.current = { fields, markFieldsRevealed, trigger, getValues }
 
   const schedulerRef = React.useRef(
     createFieldCommitScheduler<FieldValues>({
-      markFieldsRevealed: (paths) => depsRef.current.markFieldsRevealed(paths),
+      markFieldsRevealed: (paths) => {
+        const formValues = depsRef.current.getValues() as Record<string, unknown>
+        const normalized = normalizeFieldPathsAsRevealKeys(
+          paths,
+          depsRef.current.fields,
+          formValues,
+        )
+        depsRef.current.markFieldsRevealed(normalized)
+      },
       trigger: (...args) => depsRef.current.trigger(...args),
       getValues: () => depsRef.current.getValues(),
     }),

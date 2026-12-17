@@ -10,6 +10,7 @@ import {
 } from '../config/field-assign-on-value-change.lib'
 import { useFormUiContext } from '../context/form-ui.context'
 import { isPathRevealed } from '../errors/resolve-field-error-presentation.lib'
+import { expandRevealKeysToLivePaths } from '../errors/validation-session-reveal-keys.lib'
 import type { FieldConfig } from '../field-config'
 import { resolveFieldCommitPhase } from './field-commit-phase.lib'
 import type { FieldCommitPhase } from './field-commit.types'
@@ -46,10 +47,15 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
     [boundPaths, fields],
   )
 
-  const pathRevealed = React.useMemo(
-    () => boundPaths.some((path) => isPathRevealed(path, validationSessionRevealedPaths)),
-    [boundPaths, validationSessionRevealedPaths],
-  )
+  const pathRevealed = React.useMemo(() => {
+    const formValues = getValues() as Record<string, unknown>
+    const revealedPaths = expandRevealKeysToLivePaths(
+      validationSessionRevealedPaths,
+      fields,
+      formValues,
+    )
+    return boundPaths.some((path) => isPathRevealed(path, revealedPaths))
+  }, [boundPaths, fields, getValues, validationSessionRevealedPaths])
 
   const commit = React.useCallback(
     (reveal: boolean) => {
@@ -69,6 +75,11 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
     blurCommitLatch.current = true
     commit(true)
   }, [commit, commitPhase, isTouched])
+
+  React.useLayoutEffect(() => {
+    if (!pathRevealed) return
+    commit(false)
+  }, [commit, fullName, pathRevealed])
 
   return React.useMemo(
     () => ({

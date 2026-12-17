@@ -87,3 +87,11 @@ export {
   shouldShowFieldErrorPresentation,
   type PresentationSessionFlags,
 } from './resolve-field-error-presentation.lib'
+export {
+  encodeFieldPathAsRevealKey,
+  expandRevealKeysToLivePaths,
+  normalizeFieldPathsAsRevealKeys,
+  parseArrayCellRevealKey,
+  resolveArrayCellRevealKeyToLivePath,
+  type ParsedArrayCellRevealKey,
+} from './validation-session-reveal-keys.lib'

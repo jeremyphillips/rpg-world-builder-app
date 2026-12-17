@@ -8,44 +8,16 @@ import { groupIssuesForItemPrefix } from '../errors/group-form-issues'
 import type { FormItem } from '../field-config'
 import { collectArraySections, resolveSectionFieldOrder } from '../errors/resolve-field-order'
 import {
+  expandRevealKeysToLivePaths,
+  encodeFieldPathAsRevealKey,
+} from '../errors/validation-session-reveal-keys.lib'
+import {
+  isPathRevealed,
   isPresentationSessionExpanded,
   shouldShowFieldErrorPresentation,
 } from '../errors/resolve-field-error-presentation.lib'
 import { useFormUiContext } from '../context/form-ui.context'
 import { useFormValidationSessionProjection } from './use-form-validation-session-projection.client'
-
-function walkTouched(node: unknown, prefix: string, touchedPaths: string[]): void {
-  if (node === true) {
-    if (prefix) touchedPaths.push(prefix)
-    return
-  }
-
-  if (Array.isArray(node)) {
-    node.forEach((entry, index) => {
-      if (entry === undefined || entry === null) return
-      walkTouched(entry, `${prefix}.${index}`, touchedPaths)
-    })
-    return
-  }
-
-  if (typeof node !== 'object' || node === null) return
-
-  for (const [key, value] of Object.entries(node)) {
-    if (value === undefined || value === null) continue
-    const nextPath = prefix ? `${prefix}.${key}` : key
-    walkTouched(value, nextPath, touchedPaths)
-  }
-}
-
-function flattenTouchedPaths(touchedFields: unknown): string[] {
-  const paths: string[] = []
-  walkTouched(touchedFields, '', paths)
-  return paths
-}
-
-function isItemPrefixTouched(itemPrefix: string, touchedPaths: readonly string[]): boolean {
-  return touchedPaths.some((path) => path === itemPrefix || path.startsWith(`${itemPrefix}.`))
-}
 
 export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
   const session = useFormValidationSessionProjection(fieldsOverride)
@@ -58,10 +30,16 @@ export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
     hasAttemptedPublish,
     publishPresentationEnabled,
     validationPresentation,
-    touchedFields,
   } = session
-  const touchedPaths = React.useMemo(() => flattenTouchedPaths(touchedFields), [touchedFields])
-  const revealedPaths = validationSessionRevealedPaths
+  const formValues = (useWatch() ?? {}) as Record<string, unknown>
+  const revealedPaths = React.useMemo(
+    () => expandRevealKeysToLivePaths(validationSessionRevealedPaths, fields, formValues),
+    [fields, formValues, validationSessionRevealedPaths],
+  )
+  const arraySections = React.useMemo(
+    () => collectArraySections(fields, formValues),
+    [fields, formValues],
+  )
 
   const sessionFlags = React.useMemo(
     () => ({
@@ -85,9 +63,11 @@ export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
     (itemPrefix: string, group: Pick<ArrayItemIssueGroup, 'totalCount'>) => {
       if (group.totalCount === 0) return false
       if (sessionExpanded) return true
-      return isItemPrefixTouched(itemPrefix, touchedPaths)
+      if (isPathRevealed(itemPrefix, revealedPaths)) return true
+      const rowRevealKey = encodeFieldPathAsRevealKey(itemPrefix, arraySections, formValues)
+      return validationSessionRevealedPaths.has(rowRevealKey)
     },
-    [sessionExpanded, touchedPaths],
+    [arraySections, formValues, revealedPaths, sessionExpanded, validationSessionRevealedPaths],
   )
 
   return {
@@ -100,7 +80,6 @@ export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
     hasAttemptedPublish,
     publishPresentationEnabled,
     validationPresentation,
-    touchedPaths,
     revealedPaths,
     shouldShowRowIssues,
   }

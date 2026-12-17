@@ -10,17 +10,26 @@ import type { UseFormReturn } from 'react-hook-form'
 import type { FormItem } from '../field-config'
 import { defineDependentField } from '../form-authoring'
 import { useFormUiContext } from '../context/form-ui.context'
-import { isPathRevealed } from '../errors/resolve-field-error-presentation.lib'
+import { useFormValidationPresentation } from '../hooks/use-form-validation-presentation.client'
 import { Form } from '../shells/form.client'
 
 function RevealState({ path }: { path: string }) {
-  const { validationSessionRevealedPaths } = useFormUiContext()
+  const { revealedPaths } = useFormValidationPresentation()
   return (
     <span
       data-testid={`reveal:${path}`}
-      data-revealed={isPathRevealed(path, validationSessionRevealedPaths) ? 'yes' : 'no'}
+      data-revealed={revealedPaths.has(path) ? 'yes' : 'no'}
       aria-hidden
     />
+  )
+}
+
+function ResetPresentationButton() {
+  const { resetValidationPresentation } = useFormUiContext()
+  return (
+    <button type="button" onClick={() => resetValidationPresentation()}>
+      Reset presentation
+    </button>
   )
 }
 
@@ -311,5 +320,181 @@ describe('progressive validation presentation', () => {
     await waitFor(() => {
       expect(screen.queryByText('Detail is required')).not.toBeInTheDocument()
     })
+  })
+
+  it('does not reveal a dependent when it appears without a commit', async () => {
+    const user = userEvent.setup()
+    const fields: FormItem[] = [
+      defineDependentField({
+        kind: 'dependent',
+        controller: { type: 'switch', name: 'enabled', label: 'Enabled' },
+        dependents: {
+          fields: [{ type: 'text', name: 'detail', label: 'Detail', required: true }],
+        },
+      }),
+    ]
+
+    render(
+      <Form
+        schema={schema}
+        fields={fields}
+        defaultValues={{ enabled: false, detail: '' }}
+        onSubmit={vi.fn()}
+        footer={<RevealState path="detail" />}
+      />,
+    )
+
+    await user.click(screen.getByRole('switch', { name: 'Enabled' }))
+    const detail = await screen.findByRole('textbox', { name: 'Detail' })
+    expect(detail).not.toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByTestId('reveal:detail')).toHaveAttribute('data-revealed', 'no')
+    expect(screen.queryByText('Detail is required')).not.toBeInTheDocument()
+  })
+
+  it('remembers reveal after hiding and showing a committed dependent', async () => {
+    const user = userEvent.setup()
+    const fields: FormItem[] = [
+      defineDependentField({
+        kind: 'dependent',
+        controller: { type: 'switch', name: 'enabled', label: 'Enabled' },
+        dependents: {
+          fields: [{ type: 'text', name: 'detail', label: 'Detail', required: true }],
+        },
+      }),
+    ]
+
+    render(
+      <Form
+        schema={schema}
+        fields={fields}
+        defaultValues={{ enabled: true, detail: '' }}
+        onSubmit={vi.fn()}
+        footer={<RevealState path="detail" />}
+      />,
+    )
+
+    const detail = screen.getByRole('textbox', { name: 'Detail' })
+    await user.click(detail)
+    await user.tab()
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reveal:detail')).toHaveAttribute('data-revealed', 'yes')
+      expect(screen.getByText('Detail is required')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('switch', { name: 'Enabled' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Detail is required')).not.toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('switch', { name: 'Enabled' }))
+    const detailAgain = await screen.findByRole('textbox', { name: 'Detail' })
+    await waitFor(() => {
+      expect(screen.getByTestId('reveal:detail')).toHaveAttribute('data-revealed', 'yes')
+      expect(screen.getByText('Detail is required')).toBeInTheDocument()
+      expect(detailAgain).toHaveAttribute('aria-invalid', 'true')
+    })
+  })
+
+  it('clears reveal on resetValidationPresentation until the field is committed again', async () => {
+    const user = userEvent.setup()
+    const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
+
+    render(
+      <Form
+        schema={schema.pick({ name: true })}
+        fields={fields}
+        defaultValues={{ name: '' }}
+        onSubmit={vi.fn()}
+        footer={() => (
+          <>
+            <RevealState path="name" />
+            <ResetPresentationButton />
+          </>
+        )}
+      />,
+    )
+
+    const input = screen.getByRole('textbox', { name: 'Name' })
+    await user.click(input)
+    await user.tab()
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reveal:name')).toHaveAttribute('data-revealed', 'yes')
+      expect(screen.getByText('Name is required')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Reset presentation' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reveal:name')).toHaveAttribute('data-revealed', 'no')
+      expect(screen.queryByText('Name is required')).not.toBeInTheDocument()
+      expect(input).not.toHaveAttribute('aria-invalid', 'true')
+    })
+  })
+
+  it('expands untouched required fields after a failed submit', async () => {
+    const user = userEvent.setup()
+    const fields: FormItem[] = [
+      { type: 'text', name: 'name', label: 'Name', required: true },
+      { type: 'text', name: 'nickname', label: 'Nickname', required: true },
+    ]
+    const multiSchema = z.object({
+      name: z.string().min(1, 'Name is required'),
+      nickname: z.string().min(1, 'Nickname is required'),
+    })
+
+    render(
+      <Form
+        schema={multiSchema}
+        fields={fields}
+        defaultValues={{ name: '', nickname: '' }}
+        onSubmit={vi.fn()}
+        footer={<button type="submit">Save</button>}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      const nameInput = screen.getByRole('textbox', { name: 'Name' })
+      const nicknameInput = screen.getByRole('textbox', { name: 'Nickname' })
+      expect(nameInput).toHaveAttribute('aria-invalid', 'true')
+      expect(nicknameInput).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByText('Name is required')).toBeInTheDocument()
+      expect(screen.getByText('Nickname is required')).toBeInTheDocument()
+    })
+  })
+
+  it('leaves progressive chrome quiet when validation runs without a submit attempt', async () => {
+    let formRef: UseFormReturn<{ name: string }> | undefined
+    const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
+
+    render(
+      <Form
+        schema={schema.pick({ name: true })}
+        fields={fields}
+        defaultValues={{ name: '' }}
+        onSubmit={vi.fn()}
+        footer={(form) => {
+          formRef = form
+          return <RevealState path="name" />
+        }}
+      />,
+    )
+
+    await act(async () => {
+      await formRef!.trigger('name')
+    })
+
+    await waitFor(() => {
+      expect(formRef!.getFieldState('name').error?.message).toBe('Name is required')
+    })
+    expect(screen.getByTestId('reveal:name')).toHaveAttribute('data-revealed', 'no')
+    expect(screen.getByRole('textbox', { name: 'Name' })).not.toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(screen.queryByText('Name is required')).not.toBeInTheDocument()
   })
 })

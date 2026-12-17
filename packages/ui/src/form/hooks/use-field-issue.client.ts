@@ -11,7 +11,9 @@ import {
   shouldShowFieldErrorPresentation,
 } from '../errors/resolve-field-error-presentation.lib'
 import { useFormUiContext } from '../context/form-ui.context'
+import { expandRevealKeysToLivePaths } from '../errors/validation-session-reveal-keys.lib'
 import { useFormValidationSessionProjection } from './use-form-validation-session-projection.client'
+import { useWatch } from 'react-hook-form'
 
 export type UseFieldIssueOptions = {
   /** Whether the control should show invalid chrome when an issue exists. */
@@ -30,7 +32,12 @@ export function useFieldIssue(
   options: UseFieldIssueOptions = {},
 ): FieldIssuePresentation {
   const presentation = useFormValidationSessionProjection()
-  const { validationSessionRevealedPaths } = useFormUiContext()
+  const { fields, validationSessionRevealedPaths } = useFormUiContext()
+  const formValues = (useWatch() ?? {}) as Record<string, unknown>
+  const revealedPaths = React.useMemo(
+    () => expandRevealKeysToLivePaths(validationSessionRevealedPaths, fields, formValues),
+    [fields, formValues, validationSessionRevealedPaths],
+  )
   const eligible =
     options.eligible ??
     (fieldPath === undefined ||
@@ -51,7 +58,7 @@ export function useFieldIssue(
       fieldPath,
       session,
       presentation.inactivePaths,
-      validationSessionRevealedPaths,
+      revealedPaths,
     )
 
     return visible ? decoded : undefined
@@ -64,7 +71,7 @@ export function useFieldIssue(
     presentation.issues,
     presentation.publishPresentationEnabled,
     presentation.validationPresentation,
-    validationSessionRevealedPaths,
+    revealedPaths,
   ])
 
   const hasIssue = React.useMemo(() => {
