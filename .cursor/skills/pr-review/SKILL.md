@@ -153,6 +153,24 @@ requirements remain `partial`, `failed`, `unverified`, `blocked`, or `unmet`. If
 review scope is intentionally narrow, report checkpoint scope separately and do
 not imply acceptance of the entire initiative.
 
+### Orchestrated dispatch
+
+An authorized review dispatch names this file as a required read. The
+`disable-model-invocation` setting still controls automatic skill selection.
+Use supplied snapshots instead of manual checkout steps. In assignment mode use
+the boundary below. In initiative mode use full plan-backed review from the
+recorded original base. Start with the Primary and Secondary lenses and their
+applicability rules. Identify applicable lenses from
+the requirements, diff, changed contracts, and independently traced consumers.
+Open the relevant canonical lens detail, finding format, and acceptance assessment.
+For ownership and adoption, check parallel paths and modes outside the changed
+lines. For enforcement, inspect meaningful negative controls and actual executed
+scenarios. Broaden the applicable reads when a consumer or contract expands
+scope or the boundary is uncertain. Report missing instruction access and leave
+review acceptance open when it prevents applying the method. For lens 10,
+check misleading completion claims, unsupported authorizations, and unrecorded
+decisions affecting approved criteria.
+
 ### Assignment-scoped verification
 
 When the review is one assignment rather than a whole branch, apply the same

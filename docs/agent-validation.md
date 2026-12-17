@@ -10,7 +10,7 @@ work**. Mandatory rules: [AGENTS.md](../AGENTS.md) **Quality gate** and **Approv
 focused behavioral tests → targeted typecheck/lint as relevant → broader affected checks only if warranted
 ```
 
-- Narrowest Vitest paths for changed behavior.
+- Use `pnpm --filter <pkg> exec vitest run --bail=0 <paths>`. For `@rpg/api`, choose `--project api:unit` or `--project api:integration` so unit tests do not boot Mongo.
 - `pnpm typecheck:affected`, `pnpm lint:affected`, or package-scoped checks when useful.
 - `pnpm test:affected:local` (fail-fast) when the affected graph warrants it during work.
 - `pnpm test:affected:collect` is **optional** diagnostic (`.tmp/test-affected-collect.log`).
@@ -23,11 +23,6 @@ Finish by reporting checks run, deferred repository gates, and whether the hando
 **plan complete**, **checkpoint complete**, or an **incomplete handoff**. Update plan
 frontmatter `todos` when a plan applied.
 
-For multi-agent runs, operator-facing summaries use plain-language outcomes first
-(see [.cursor/skills/orchestrate/SKILL.md](../.cursor/skills/orchestrate/SKILL.md)
-**Operator communication**). Keep dispatch ids, snapshot trees, and criterion bookkeeping
-in the plan **Workflow state**, not in default chat reports.
-
 ## Checkpoints (user-requested)
 
 | Intent                      | Run                                                                                                       |
@@ -35,9 +30,13 @@ in the plan **Workflow state**, not in default chat reports.
 | Commit / checkpoint         | Pre-commit hook ([`.husky/pre-commit`](../.husky/pre-commit)), then commit-msg commitlint on `git commit` |
 | Push / PR / full validation | Pre-commit once, then `pnpm gate:pre-push` once (or `git push`)                                           |
 
-Pre-commit is intentionally fast (no full affected package test suites). Broad typecheck
-and collect-all affected tests since `origin/main` live in `pnpm gate:pre-push`
-(`gate:ci:quality`, `test:affected:gate`).
+The [hooks](../.husky/) and root [package scripts](../package.json) must stay in sync.
+Pre-commit runs lint-staged, regenerates JSON schemas when contracts Zod inputs change,
+then runs Fallow health and duplication. Pre-push runs affected quality, collect-all
+affected tests since `origin/main`, coverage, Fallow coverage health, and build.
+Run `pnpm test:affected:gate` separately only to debug the push gate. CI
+mirrors the push checks with affected scope for typecheck, lint, and build. The root
+build excludes the bench. Use `pnpm build:bench` when its production bundle is needed.
 
 ## Plan execution
 
@@ -88,11 +87,6 @@ can resume without reconstructing scope only at the end.
 | Plan complete           | The **whole-plan** gate is met                                                            |
 | Incomplete handoff      | The active boundary is not met, or the run stops with mandatory criteria still unresolved |
 
-**Checkpoint complete** and **plan complete** are different labels. Closing a named
-subset (a pilot, a phase, a stopping boundary) is checkpoint complete. Plan complete
-applies only when every mandatory criterion in the whole plan meets the gate rule.
-Honest reporting does not make the work complete.
-
 ### Status concepts
 
 These vocabularies stay separate. Criterion outcome is the only value in a plan
@@ -126,9 +120,36 @@ workflow is in use.
 - `exhausted` is assignment progress. It is not an outcome. After exhaustion the outcome stays the latest evidence: `failed`, `partial`, or `unverified`.
 - `blocked` names an external constraint or a pending user decision. Exhaustion alone is never `blocked`.
 - `deferred` requires a recorded user approval. An agent does not defer mandatory work on its own.
-- A slice is not eligible while any prerequisite criterion is not currently `verified`.
+- Advance dependent work only after its prerequisites are currently `verified`
+  and the required assignment review is current and accepts those prerequisites.
+  An absent, aborted, or stale verdict cannot clear the dependency.
 
-**Gate rule.** A gate closes only when every mandatory criterion in its scope is currently `verified`, is approved `deferred`, or has a recorded user waiver.
+**Gate rule.** Close the active boundary only when every mandatory criterion is
+currently `verified` or explicitly excluded by a recorded owner-approved deferral or
+waiver, and every applicable independent review is current with no acceptance blocker.
+Approval to stop or knowingly leave a defect does not exclude a criterion unless the
+owner explicitly changes the gate. Record the prior evidence and scope of the exclusion.
+Neither an exclusion nor a review makes a criterion behaviorally verified.
+
+### Independent acceptance
+
+The [PR-review skill](../.cursor/skills/pr-review/SKILL.md) owns method and severity.
+The [orchestrate skill](../.cursor/skills/orchestrate/SKILL.md#loop) schedules reviews.
+Direct work uses its applicable behavioral boundary without independent dispatch.
+
+- Require assignment review at Standard and Architectural checkpoints involving a shared
+  contract, ownership, production adoption, phase gates, or prerequisites for later slices.
+  Batch minor edits. Check the approved requirements and production consumers, including
+  requirements absent from the diff.
+- For Architectural and multi-slice Standard plans, require initiative review after required
+  whole-plan behavioral checks. Inspect the full range from the original initiative base,
+  cross-phase integration, every mandatory criterion, earlier findings, cleanup, and current
+  evidence. One-slice Standard plans always get an assignment review over the whole plan.
+  It serves as initiative review only at that full boundary with current behavioral evidence.
+- Review findings that defeat approved criteria or architectural constraints block acceptance
+  at any severity. Resolve them under the authorized budget. Report merge readiness separately.
+  Keep review identity and verdict in Workflow state and use the criterion outcomes for behavior.
+  A stale, missing, or aborted review cannot close the gate.
 
 ### Production boundary and equivalence
 
@@ -178,8 +199,68 @@ entry points and verify that the applicable surfaces actually render it. See the
 
 ### Final verification
 
-When approved scope names explicit suites or commands, run them before claiming **plan
-complete**. Plan-mandated `typecheck:affected` or Vitest paths are not hook checkpoints.
+Run explicitly approved suites at their named boundary. The `final` dispatch is
+suite-level behavioral confirmation. It cannot substitute for independent acceptance.
+
+## Decision authority
+
+Agents choose sound implementation, naming, placement, reversible recovery, equivalent
+verification, and the order of independent work within approved scope, architecture, and
+[orchestration budget](../.cursor/skills/orchestrate/SKILL.md#remediation). Use recorded
+authorization without asking again.
+
+Escalate material product ambiguity or behavior change, a material revision of an
+architectural contract, conflicting requirements, an unsettled consequential trade-off,
+scope or risk beyond approval, exhaustion, acceptance of a known regression, or a
+weakened guarantee. Orchestrate owns safety pauses. Continue unrelated eligible work.
+After exhaustion, request a bounded further attempt, an explicit gate exclusion, or a
+change to the product or architecture outcome. Leave the affected work paused pending
+authorization. Report the best supported remedy without asking the owner to design it.
+
+## Operator communication
+
+Use this policy in direct and orchestrated work. The orchestrator synthesizes the
+objective, current behavior, progress, remaining work, recommendation, and any decision.
+Connect related findings, distinguish independent causes, and explain architectural
+alignment, accumulating complexity, and whether to continue the approach when
+evidence supports that judgment. Describe material
+findings by symptom, cause, significance, remedy, and evidence. Significant findings
+may be isolated defects, ownership violations, inconsistent contracts, missing
+abstractions, or broader drift. Lead with the narrative and follow with technical
+evidence for investigations, escalations, and final reports. Put traceability IDs
+at the end of routine notes when useful. Keep bookkeeping in Workflow state.
+
+| Update        | What the operator needs                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Routine       | What changed, consequence, next step. Include unchanged context only to avoid misunderstanding. Mention a newly required decision.                       |
+| Checkpoint    | Boundary, behavior confirmed there, unresolved items, limitations, and deferred gates.                                                                   |
+| Investigation | Symptom, supported cause and significance, recommended resolution, and evidence.                                                                         |
+| Escalation    | Self-contained decision request using the format below.                                                                                                  |
+| Final         | Objective, verified behavior, implementation still awaiting evidence, unresolved work, review verdict, deferred gates, and recommendation as applicable. |
+
+Separate a technically sound recommendation, authorization, behavioral verification,
+and independent acceptance. A passing command supports only the scenarios it exercises.
+
+A decision request states the decision, why it needs the owner, what happens without a
+decision, options and consequences, and the recommended option. Include scope, risk,
+confidence, reversibility, and the value of further investigation when material.
+Check previous authorization and say which unrelated work can continue. End with
+**Recommended authorization** describing the outcome and scope the owner can approve.
+
+Routine example: “The false edit during Monster save no longer reproduces in the
+browser. Monster and Swarm size saves still fail on stale media. I’ll investigate
+that save failure separately.”
+
+Exhaustion example: “Discard still leaves Class and Monster marked unsaved. The
+authorized attempts are spent. The remaining dirty fields appear to store empty
+values differently from absent values. One bounded attempt can test that explanation
+without revisiting save timing. The effect on other consumers is unverified. Leaving
+the defect open preserves the false unsaved state. A gate exclusion leaves the defect
+unresolved and removes the requirement from this checkpoint. Changing the discard rule
+would authorize a different comparison of empty and absent values. Stale-media work
+can continue.
+**Recommended authorization** Approve one further attempt to restore a clean Class
+and Monster form on discard without changing successful-save behavior.”
 
 ## One plan per initiative
 
@@ -235,7 +316,22 @@ possible, not only a pre-commit working tree.
 In-chat TodoWrite is for the current thread only; plan frontmatter is the cross-session
 record.
 
-## Test rerun modes
+<a id="test-rerun-modes"></a>
+
+## Test failures
+
+Start with explicit paths. For widespread failures or an unclear root cause, optionally
+collect affected failures once and cluster before editing:
+
+- Deterministic regression: repeat the same assertion in isolation.
+- Cascade: fix a shared import, setup, provider, or lifecycle failure before chasing symptoms.
+- Infrastructure: rerun serially to distinguish MongoMemoryServer, cancellation, and timeout
+  failures from product bugs.
+- Suspected flake: a passing isolated rerun warrants investigation, not a batch fix.
+
+Do not add Vitest retries. Use the following rerun modes.
+
+### Rerun modes
 
 | Mode           | When                                       | Scope                                                          |
 | -------------- | ------------------------------------------ | -------------------------------------------------------------- |
@@ -266,8 +362,10 @@ milestones when hooks belong in the schedule.
 - Frontmatter `todos`: cohesive gates; one todo may cover several related criteria — the
   **only** task-progress inventory (see **One plan per initiative**).
 - **Continuation rule** for readers: priority orders work; it does not shrink scope.
-- Body: scope, decisions, and **Executed verification** (commands + evidence commit).
-  Do not add a parallel completion-gate matrix.
+- Body: product objective, expected behavior, architecture and ownership, phases with
+  observable completion, criteria and verification, decisions and risks, then technical
+  references. Use the decision request for open choices. Lead todo text with behavior.
+  Short plans omit empty sections. Record executed evidence without a second gate inventory.
 
 ## Evidence identity
 
@@ -319,6 +417,32 @@ inventories.
 external service and database state, and browser state. Evidence that relies on
 them says so and depends on a fresh rerun.
 
+### Review identity and continuity
+
+Record the repository/worktree provenance, immutable initiative base, reviewed snapshot,
+scope, dependency paths, and verdict. Keep session start and assignment pre-trees
+separate. Session or worktree changes never redefine the original initiative range.
+
+Keep a reconstructable record of the approved criteria, refinements, authorizations,
+and applicable review standards and architectural contracts. Record a digest of those
+inputs and their source paths/revisions alongside the verdict. Select substantive
+inputs explicitly. Exclude status fields, counters, timestamps, and copied progress.
+A material input change invalidates its affected review or verification evidence even
+when the ignored plan changed without changing the git tree.
+
+Compare the applicable identities before and after review and at closeout. An assignment
+review can carry across a tree change outside its reliable dependency scope if the
+reviewed requirements and standards remain current. If scope is uncertain, broaden or
+rerun. Initiative acceptance requires the exact final tree and matching substantive
+inputs. A targeted re-review clears a local finding and cannot renew the initiative
+verdict by itself.
+
+On resume or transfer, verify the worktree and tree objects, reconcile open assignments
+before launching further writes, and sweep staleness. Recover missing objects from
+their recorded source where possible. Otherwise recapture and reverify affected
+evidence. If the original initiative base cannot be recovered, cumulative review stays
+open until its boundary is established. Never substitute a session or assignment base.
+
 ### Protected-work check
 
 Workflow state may list protected paths with blob hashes, plus a protected diff
@@ -343,13 +467,17 @@ This probe verifies command propagation without running the full check suite.
 Read-through aid when changing this guidance—not automated enforcement. Intended agent
 response under [AGENTS.md](../AGENTS.md) **Approved work** and sections above:
 
-| Scenario                               | Intended response                                                            |
-| -------------------------------------- | ---------------------------------------------------------------------------- |
-| Only highest-priority phase done       | **Incomplete handoff**; continue unblocked mandatory items; priority ≠ scope |
-| Mounted test replaced by helper-only   | Reject unless equivalence proven at same boundary; else incomplete           |
-| Required test fails (harness)          | Fix harness; do not delete requirement or stop solely for awkward setup      |
-| Commit succeeds; criteria open         | Report incomplete handoff; todos stay `in_progress`                          |
-| Regression suite blocked (infra)       | Report blocked criterion; continue other work; do not claim verify pass      |
-| Existing test already covers guarantee | Cite assertions + boundary; plan complete only if mandatory list satisfied   |
-| Abstraction only for tests/metrics     | Do not add; follow [complexity-remediation.md](complexity-remediation.md)    |
-| Ad hoc small task                      | Default focused validation; no extra artifacts                               |
+| Scenario                                | Intended response                                                            |
+| --------------------------------------- | ---------------------------------------------------------------------------- |
+| Only highest-priority phase done        | **Incomplete handoff**; continue unblocked mandatory items; priority ≠ scope |
+| Mounted test replaced by helper-only    | Reject unless equivalence proven at same boundary; else incomplete           |
+| Required test fails (harness)           | Fix harness; do not delete requirement or stop solely for awkward setup      |
+| Commit succeeds; criteria open          | Report incomplete handoff; todos stay `in_progress`                          |
+| Regression suite blocked (infra)        | Report blocked criterion; continue other work; do not claim verify pass      |
+| Existing test already covers guarantee  | Cite assertions + boundary; plan complete only if mandatory list satisfied   |
+| Abstraction only for tests/metrics      | Do not add; follow [complexity-remediation.md](complexity-remediation.md)    |
+| In-budget implementation choice         | Choose and proceed under existing authorization                              |
+| Exhaustion with independent work open   | Request a bounded outcome decision; continue eligible work                   |
+| Green command contains failed scenarios | Keep failed scenarios unresolved                                             |
+| Prior authorization covers a remedy     | Proceed under recorded scope; escalate only a new decision                   |
+| Ad hoc small task                       | Default focused validation; no extra artifacts                               |

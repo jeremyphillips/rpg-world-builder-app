@@ -208,10 +208,15 @@ Non-media types: one row in `CONTENT_TYPE_NON_MEDIA_FALLBACK_SUBJECT` only.
 ```text
 Tier 0  CONTENT_TYPE_KEYS + CONTENT_TYPE_INTEGRATION_MANIFEST + drift test map
 Tier 1  Closest reference type folder (dashboard + API + catalog)
-Tier 2  docs/content-types.md — policy, vocab, delete, draft/publish
+Tier 2  Named content-types sections below
 Tier 3  Domain annex (equipment README, spell-resolution skill, subclass docs)
 ```
 
+For Tier 2 open [When to add a type](../../../docs/content-types.md#when-to-add-a-new-content-type),
+[Layer overview](../../../docs/content-types.md#layer-overview),
+the applicable [checklist](../../../docs/content-types.md#step-by-step-checklist) steps,
+and [Catalog terms](../../../docs/content-types.md#catalog-content-type-terms-content_type_terms).
+Read delete, publishing, and domain chapters only for changes that touch them.
 Stop at the lowest tier that answers the question.
 
 ---

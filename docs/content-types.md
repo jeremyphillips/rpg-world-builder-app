@@ -6,6 +6,11 @@ This guide covers the end-to-end steps for adding a fully wired catalog content 
 
 ---
 
+For a new type, start with this admission section, [Layer overview](#layer-overview),
+the applicable [checklist](#step-by-step-checklist) steps, and
+[Catalog content-type terms](#catalog-content-type-terms-content_type_terms).
+Open subclass, spellcasting, class-feature, spell, or skill chapters when editing that domain.
+
 ## When to add a new content type
 
 Add a new content type when the domain entity:

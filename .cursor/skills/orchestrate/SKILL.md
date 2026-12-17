@@ -23,26 +23,11 @@ implementation.
 
 ## Operator communication
 
-Write for the human operator first. Internal plan ids, dispatch ids, snapshot trees, hook logs, remediation counters, and assignment blocks belong in the plan’s **Workflow state** and slice log — not in default chat progress, decision requests, or completion summaries.
-
-Every operator-facing report should state, in plain language:
-
-1. **Focus** — what slice or outcome we are pursuing and how it fits the initiative.
-2. **Findings** — what we learned or confirmed.
-3. **Changes** — what moved in the product or repo (not merely which matrix row flipped).
-4. **Verification** — what we ran or checked and whether it passed.
-5. **Remaining** — open items from **frontmatter todos** only (not a secondary gate matrix).
-6. **You** — whether operator action is needed; if yes, one clear action and why.
-
-Report **plan complete** only when every mandatory frontmatter todo is `completed` and
-verification evidence matches the commits that contain the tested changes. Do not point
-operators at another plan file to explain progress.
-
-Name work by purpose, not package letter alone. Example: say “producers, publish readiness, and footer copy,” then optionally add “(Package C, FV-006, FV-013)” as a secondary reference.
-
-Do not lead with unexplained criterion codes, dispatch suffixes, or git tree hashes. When a limitation is accepted rather than finished, say so explicitly (e.g. “billing identity is an accepted limitation — it does not block the next form-validation run”).
-
-When starting a bounded run, explain what the boundary includes and excludes in user terms before quoting the execute command.
+Synthesize worker evidence into one project-level account using
+[Operator communication](../../../docs/agent-validation.md#operator-communication).
+Report the behavior, relationship between findings, and current verification and
+acceptance. Keep assignment returns in Workflow state. On escalation, request an
+outcome using [Decision authority](../../../docs/agent-validation.md#decision-authority).
 
 ## Classification
 
@@ -53,15 +38,31 @@ When starting a bounded run, explain what the boundary includes and excludes in 
 
 ## Loop
 
-1. Read the approved plan and the authorized run boundary. Snapshot when needed. Read Workflow state. Recover an open assignment. Sweep staleness.
-2. Choose the cheapest next action from existing evidence (see below). If every mandatory criterion in the active boundary is `verified`, approved `deferred`, or waived, dispatch verifier `final` for that boundary when budget allows. A pass on the whole plan is plan complete. A pass on a narrower boundary is checkpoint complete.
-3. Persist the minimal checkpoint in Workflow state. If that write cannot be read back, do not launch.
-4. Persist the dispatch counter, then dispatch that action.
-5. When the action changes code, independently verify the implementation and the evidence (verifier `verify` scoped to the diff plus traced consumers, using the relevant `pr-review` lenses).
-6. Remediate and reverify when the verifier reports a gap.
-7. Persist the outcome, execution result, evidence tree, and dependency scope when verification completes. Clear the active assignment.
-8. Advance inside the authorized boundary and return to step 2.
-9. Stop at that boundary, at the dispatch limit, for unresolved criteria with no eligible work, or for a genuine human decision.
+1. Read the approved boundary and Workflow state. Preserve the initiative base,
+   reconcile any open assignment, and sweep [evidence identity](../../../docs/agent-validation.md#evidence-identity).
+2. Choose the cheapest valid next action and reserve capacity for its verification,
+   required review, and closeout. Persist the active assignment and dispatch counter
+   before every launch. If the checkpoint cannot be read back, do not launch.
+3. After implementation, schedule scoped verifier `verify`. Run its named commands
+   and record actual behavioral evidence. At a meaningful assignment checkpoint,
+   dispatch independent verifier `review` in assignment mode. Gate dependent work
+   under [Independent acceptance](../../../docs/agent-validation.md#independent-acceptance).
+4. Group findings by root cause and shared guarantee. Remediate confirmed in-scope
+   findings under existing counters. Verify the changed behavior and independently
+   re-review the guarantee and adjacent consumers. Group local fixes for re-review
+   where scopes are reliable. Use cumulative review for cross-phase or shared-contract
+   findings.
+5. At candidate closeout, run required suite-level `final` checks. For Architectural
+   and multi-slice Standard plans dispatch fresh `review` in initiative mode over
+   the full range. For one-slice Standard, schedule a whole-plan assignment review
+   after its required behavioral checks and use it for initiative acceptance.
+6. Record the review verdict and the identity it covers. Recheck the tree, requirements,
+   standards and behavioral evidence before closing the active gate. If remediation
+   changes the reviewed final tree, repeat initiative acceptance on the new candidate.
+   Update the plan todos from evidence.
+7. Continue eligible work inside the authorized boundary. Stop for the authorized
+   boundary, the run limit, or when no eligible work remains. A local decision or
+   exhausted deficiency pauses that work, with independent authorized work continuing.
 
 Choose the action from evidence already in the plan. There is no investigate step before every slice.
 
@@ -81,7 +82,15 @@ Do not pause between approved slices unless a stopping rule applies.
 
 Every launch consumes one dispatch, including interrupted, failed, unsuccessful, and verifier launches. Persist the counter before launch. Do not refund a dispatch.
 
-Default limit per run: **12** dispatches (Phase 3 readiness exercise: Session A **7**, Session C **5**; peak single session **7** with slice limit + remediation—keep **12** for headroom). A plan may override the limit.
+Default limit per run: **12** dispatches. Only recorded user authorization can
+increase a plan's allowance. Before starting a slice, account for its implementation,
+verification, and assignment review. If closing in this run, reserve required final
+verification and initiative review plus a credible remediation, verification, and
+re-review cycle. When that path will not fit, use a recoverable checkpoint and resume
+with the same initiative base and counters for each deficiency. Keep one dispatch
+counter per run. Additional fresh review needs a changed guarantee, expanded
+architectural scope, stale or compromised evidence, or a specifically authorized
+risk question. Do not repeat a verdict request on unchanged evidence.
 
 ## Remediation
 
@@ -95,13 +104,18 @@ Normal limit: 2.
 
 Exhaustion triggers: the limit is reached; the same deficiency is unchanged across two verifications; or another conditional, adapter, wrapper, or fallback was added for the same deficiency.
 
-Then dispatch verifier `investigate` for root cause. One extra attempt is allowed only when that investigation names a materially different, evidence-backed approach. Otherwise dispatch `assess`. Assessment never grants attempts. A sound approach becomes progress `exhausted`. A flawed approach becomes `awaiting decision`, and the criterion outcome becomes `blocked` on that decision.
+At a trigger, dispatch verifier `investigate` for root cause. One extra attempt
+is allowed only when investigation names a materially different, evidence-backed
+approach. Otherwise dispatch `assess` if needed to establish a recommendation.
+Assessment never grants attempts. When no authorized attempt remains, record
+`exhausted` and request an outcome under Decision authority. Mark `blocked` only
+while a genuine decision or external constraint prevents progress.
 
-Then checkpoint, set the outcome from the latest evidence, report, and continue independent eligible work. A final-verification failure uses the same counters.
+Then checkpoint, set the outcome from the latest evidence, report, and continue independent eligible work. Verification and review failures for the same deficiency use those same counters.
 
 ## Checkpoints and recovery
 
-Workflow state in the plan is the only record. Templates are in [reference.md](reference.md). Criterion status stays in the matrix. Phase progress stays in frontmatter todos. The slice log is one line per completed slice.
+Workflow state in the plan is the only record. Record repository/worktree provenance, immutable initiative base, and session start tree separately from dispatch pre-trees. Templates are in [reference.md](reference.md). Criterion status stays in the matrix. Phase progress stays in frontmatter todos. The slice log is one line per completed slice.
 
 Write the **minimal active assignment** in `## Workflow state` before launch, and clear it when the outcome is recorded:
 
@@ -143,7 +157,12 @@ The `subagentStart` hook (`.cursor/hooks.json` → `tools/hooks/cursor-subagent-
 
 ## Human approval
 
-Pause for material architecture, product decisions, scope expansion, conflicting authorities, waivers and deferrals, premium use, destructive operations, an `awaiting decision` result, an unauthorized or unverified model observation, unconfirmable worker termination, out-of-scope changes found during recovery, protected-work hash mismatches, and the stopping boundary.
+Use [Decision authority](../../../docs/agent-validation.md#decision-authority)
+for scope, product, architectural and outcome decisions. Pause affected work for
+premium use, destructive operations, unauthorized or unverified model observation,
+unconfirmable worker termination, out-of-scope changes found during recovery,
+protected-work hash mismatches, and the authorized stopping boundary. Apply
+whole-run safety suspensions wherever those rules require them.
 
 Git hooks run only at a commit or push the user requests. There is no auto-commit, push, or merge. The Cursor `subagentStart` hook is not a Git hook.
 
@@ -160,7 +179,7 @@ Recorded 2026-11-27 after Phase 2 probes. Unproven items stay limitations below.
 | Probe | Result | Fallback |
 | ----- | ------ | -------- |
 | 1 Readonly verifier | Custom `verifier` launches with `subagent_model` `composer-2.5`. Dispatch runs in **Ask mode**: Read works; Shell (including Vitest) and Write are refused with the same message. Native `readonly: true` is not separately observable from Ask mode. | Orchestrator runs verifier-named Vitest commands and passes raw output. Do not drop `readonly` without user approval. Do not use `explore` as verifier — it can write. |
-| 2 Instruction reads | `AGENTS.md` is often pre-injected via workspace rules. `agent-validation.md`, `pr-review`, and `reference.md` were read fresh on custom-agent dispatches. Mandatory read-by-path remains required. | Record inheritance for information only. |
+| 2 Instruction reads | `AGENTS.md` is often pre-injected via workspace rules. `agent-validation.md`, `pr-review`, and `reference.md` were read fresh on custom-agent dispatches. Read required sections by path when their current text is not already present. Review dispatches explicitly read the PR-review skill by path. | Record inheritance for information only. |
 | 3 Snapshot | Identical trees on repeat (`8a9a08ba870cfe5a45db0fff4fa91dbdab67a170` after Phase 2 commit). Dirty/untracked non-ignored files change the tree; `.cursor/plans` edits do not. Real index unchanged. Temp index removed on success and on forced failure. Fabricated tree fails `git cat-file -e`. | Snapshot unavailable → outcomes `unverified`, checkpoint. |
 | 4 Hook integration | One JSONL line per Task launch when the hook fires. When the hook `task` field includes `Dispatch: wf-…`, `dispatchId` correlates one-to-one. Some custom-agent launches log `dispatchId: null` (hook `task` omitted the dispatch line); treat that as a failed model observation and checkpoint. `subagent_model` is `composer-2.5` when the parent passes `model: composer-2.5`. Completed-agent resume appends a **new** line. | Resume only with a new dispatch ID and a correlated hook line. If `dispatchId` is null, suspend until the payload is understood or the user authorizes proceeding without hook correlation. |
 | 5 Synthetic unauthorized | Controlled log: wrong model, duplicate lines, or zero lines → model check `ok: false` → checkpoint and suspend delegation (demonstrated in orchestrator session). | No live non-default model without user authorization. Real pin **fallback** detection is **not proven**. |
