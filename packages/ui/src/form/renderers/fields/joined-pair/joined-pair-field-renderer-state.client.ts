@@ -48,7 +48,12 @@ export function useJoinedPairFieldRendererState(
   const presentationEnd = joinedPairUsesPresentationEndSelect(config)
   const presentationEndSelect = presentationEnd ? config.presentationEndSelect : undefined
 
-  const startController = useController({ name: startPath })
+  const startDefaultValue = config.start.kind === 'select' ? config.start.defaultValue : undefined
+  useLateBaselineRegistration(startPath, startDefaultValue)
+  const startController = useController({
+    name: startPath,
+    ...(startDefaultValue !== undefined ? { defaultValue: startDefaultValue } : {}),
+  })
   const endDefaultValue =
     endPath !== undefined && config.end.kind === 'select' ? config.end.defaultValue : undefined
   useLateBaselineRegistration(endPath ?? '__joinedPairUnusedEnd', endDefaultValue)

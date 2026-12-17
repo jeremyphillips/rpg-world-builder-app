@@ -6,28 +6,7 @@ import type { ZodType } from 'zod'
 
 import { createValidateSilently, makeResolver } from '../config/form-resolver'
 import { buildDefaultValues, type FormItem } from '../field-config'
-
-function isPlainMergeObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function mergeCallerDefaultsIntoSynthesized(
-  synthesized: Record<string, unknown>,
-  caller: Record<string, unknown>,
-): Record<string, unknown> {
-  const result: Record<string, unknown> = { ...synthesized }
-  for (const key of Object.keys(caller)) {
-    const callerValue = caller[key]
-    if (callerValue === undefined) continue
-    const synthesizedValue = result[key]
-    if (isPlainMergeObject(synthesizedValue) && isPlainMergeObject(callerValue)) {
-      result[key] = mergeCallerDefaultsIntoSynthesized(synthesizedValue, callerValue)
-    } else {
-      result[key] = callerValue
-    }
-  }
-  return result
-}
+import { mergeCallerDefaultsIntoSynthesized } from './merge-caller-form-defaults.lib'
 
 /** Merges synthesized field defaults with caller overrides (mount-time capture only). */
 function mergeSchemaFormDefaultValues<TFieldValues extends FieldValues>(

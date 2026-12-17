@@ -170,9 +170,64 @@ the **same** `makeResolver` instance used at submit (including hidden-field omis
 `resolverFields`) without calling `form.trigger()` or populating RHF `errors`.
 
 Use `useSilentFormValidity()` for optional **secondary UI** (e.g. "Ready to create" status) —
-not as the Create submit gate. Edit-mode footers use `dirtyFields` / `hasDirtyFields`. Tabbed
-forms: resolver items include `collectTabbedFormResolverItems(tabs)` — not the visible `fields`
-tree used for issue grouping.
+not as the Create submit gate. Edit-mode footers and leave guards use **session baseline
+divergence** (`useFormBodyUnsaved` / `areFormValuesEqual`), not React Hook Form `dirtyFields` or
+`isDirty`. Tabbed forms: resolver items include `collectTabbedFormResolverItems(tabs)` — not the
+visible `fields` tree used for issue grouping.
+
+### Unsaved state, baseline lifecycle, and leave guards
+
+**Ownership.** The form session holds one baseline document and one canonical equality function
+(`areFormValuesEqual` in `form-values-equal.lib.ts`). Body unsaved means the participating
+current document is not equal to that baseline. RHF `dirtyFields` / `isDirty` are mutation logs — they are
+not read for unsaved footer enablement, route blocking, or `beforeunload`.
+
+**Equality rules** (single function, all consumers):
+
+- A missing key and `undefined` are equal.
+- `false`, `''`, `0`, `null`, and `[]` are real values — not collapsed into `undefined`.
+- Array order and length matter; reorder is a change.
+- Extra keys on either side count.
+- No reads or writes of private RHF `_defaultValues` / `_formValues`.
+
+**Participating values** (submit-shaped compare):
+
+- Visible and inactive-tab values participate; switching tabs is not a reset.
+- Hidden fields (`visibility` / resolver omission) are stripped from both sides via the hidden-path
+  set before compare.
+- Display slots and non-registered chrome do not participate.
+- Nested editors with their own form (campaign access, subclass detail) report their own boolean
+  unsaved flag; parent composition ORs those signals and does not re-derive them from the parent
+  dirty map.
+
+**Baseline lifecycle.**
+
+- Mount: `useMountCapturedSchemaFormDefaults` merges synthesized field defaults with the caller
+  snapshot; caller `undefined` preserves synthesized defaults for omitted paths.
+- Routine baseline writer: `form.reset(next)` after save, discard, or successful persist.
+  `registerFormSessionBaseline` wraps `reset` so the session baseline advances with each reset that
+  does not pass `keepDefaultValues: true`.
+- Late registration: `useLateBaselineRegistration` / `establishLateBaseline` may call public
+  `resetField(path, { defaultValue })` once per path per baseline generation when the path is
+  eligible (missing/`undefined` on baseline, not touched, live value `undefined` or already equals
+  the authored default).
+
+**Mutation classes.**
+
+| Class             | Examples                                                                           | May diverge from baseline? |
+| ----------------- | ---------------------------------------------------------------------------------- | -------------------------- |
+| Initialization    | `defaultValues`, `reset` to a new baseline                                         | No                         |
+| Structural repair | Master-detail deep-fill once after hydration (missing/`undefined` keys only)       | No after repair            |
+| Derived sync      | `FormValueSyncEffects` — idempotent, driver-gated, canonical equality before write | Only when driver changed   |
+| User-authored     | Control `onChange`, `setValue` user writes, master-detail add/remove/reorder       | Yes                        |
+
+**Leave lifecycle** (dashboard: `useUnsavedChangesConfirm` + `FormUnsavedChangesRouterAdapter`).
+Phases: `idle`, `blocked`, `confirming`, `discarding`, `cancelling`, `trusted`, `settled`. Dirty
+navigation opens the confirm dialog once. **Keep editing** / Escape cancels and `blocker.reset()`.
+**Discard** arms a single-use bypass for that attempt, then `blocker.proceed()`; dialog close while
+`discarding` or `trusted` does not reset navigation. **Save and leave** uses `runTrusted` with a
+fresh attempt id. `beforeunload` listens to the same composed dirty signal as the router guard — no
+second authority.
 
 ### Text field trailing actions (`trailingAction`)
 

@@ -287,6 +287,68 @@ describe('FormValueSyncEffects', () => {
     })
   })
 
+  it('honors preserveTouchedPaths and skips owned writes on preserved paths', async () => {
+    const user = userEvent.setup()
+    const formRef: { current: UseFormReturn<FieldValues> | null } = { current: null }
+
+    function Host() {
+      const form = useForm({
+        defaultValues: {
+          driver: false,
+          preserved: 'user',
+        },
+      })
+      const session = useSchemaFormBaseline(form, {
+        driver: false,
+        preserved: 'user',
+      })
+      React.useEffect(() => {
+        formRef.current = form as unknown as UseFormReturn<FieldValues>
+      })
+
+      return (
+        <FormProvider {...form}>
+          <FormSessionBaselineProvider value={session}>
+            <FormValueSyncEffects
+              valueSyncs={[
+                {
+                  dependsOn: ['driver'],
+                  ownedPaths: ['preserved'],
+                  preserveTouchedPaths: ['preserved'],
+                  apply: (values, changedKeys) => {
+                    if (!changedKeys.includes('driver')) return undefined
+                    return { preserved: values.driver ? 'synced' : '' }
+                  },
+                },
+              ]}
+            />
+            <button
+              type="button"
+              onClick={() => form.setValue('preserved', 'user', { shouldTouch: true })}
+            >
+              Touch preserved
+            </button>
+            <button
+              type="button"
+              onClick={() => form.setValue('driver', true, { shouldDirty: true })}
+            >
+              Enable driver
+            </button>
+          </FormSessionBaselineProvider>
+        </FormProvider>
+      )
+    }
+
+    render(<Host />)
+    await user.click(screen.getByRole('button', { name: 'Touch preserved' }))
+    await user.click(screen.getByRole('button', { name: 'Enable driver' }))
+
+    await waitFor(() => {
+      expect(formRef.current?.getValues('preserved')).toBe('user')
+      expect(formRef.current?.getValues('driver')).toBe(true)
+    })
+  })
+
   it('updates owned derived paths on real driver changes and respects touched guards', async () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<FieldValues> | null } = { current: null }

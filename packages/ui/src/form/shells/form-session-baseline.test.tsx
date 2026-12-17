@@ -209,6 +209,80 @@ describe('registerFormSessionBaseline', () => {
   })
 })
 
+describe('form.reset baseline semantics', () => {
+  it('replaces baseline from reset callback values', () => {
+    let captured: ReturnType<typeof getFormSessionBaseline> | undefined
+
+    function Probe() {
+      return <output data-dirty={String(useFormBodyUnsaved())} />
+    }
+
+    function Harness() {
+      const form = useForm<{ name: string; note: string }>({
+        defaultValues: { name: 'baseline', note: 'a' },
+      })
+      const session = useSchemaFormBaseline(form, { name: 'baseline', note: 'a' }, fields)
+      captured = getFormSessionBaseline(form.control as unknown as Control<FieldValues>)
+      return (
+        <FormProvider {...form}>
+          <FormSessionBaselineProvider value={session}>
+            <Probe />
+            <button
+              type="button"
+              onClick={() => {
+                form.setValue('name', 'edited')
+                form.reset((current) => ({ ...current, name: 'saved' }))
+              }}
+            >
+              Save
+            </button>
+          </FormSessionBaselineProvider>
+        </FormProvider>
+      )
+    }
+
+    const view = render(<Harness />)
+    fireEvent.click(view.getByRole('button', { name: 'Save' }))
+    expect(captured?.baseline).toEqual({ name: 'saved', note: 'a' })
+    expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('false')
+  })
+
+  it('does not replace baseline when reset uses keepDefaultValues', () => {
+    let captured: ReturnType<typeof getFormSessionBaseline> | undefined
+
+    function Probe() {
+      return <output data-dirty={String(useFormBodyUnsaved())} />
+    }
+
+    function Harness() {
+      const form = useForm<{ name: string }>({ defaultValues: { name: 'baseline' } })
+      const session = useSchemaFormBaseline(form, { name: 'baseline' }, fields)
+      captured = getFormSessionBaseline(form.control as unknown as Control<FieldValues>)
+      return (
+        <FormProvider {...form}>
+          <FormSessionBaselineProvider value={session}>
+            <Probe />
+            <button
+              type="button"
+              onClick={() => {
+                form.setValue('name', 'edited')
+                form.reset({ name: 'edited' }, { keepDefaultValues: true })
+              }}
+            >
+              Touch reset
+            </button>
+          </FormSessionBaselineProvider>
+        </FormProvider>
+      )
+    }
+
+    const view = render(<Harness />)
+    fireEvent.click(view.getByRole('button', { name: 'Touch reset' }))
+    expect(captured?.baseline).toEqual({ name: 'baseline' })
+    expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('true')
+  })
+})
+
 describe('Form', () => {
   it('registers session baseline on mount', () => {
     let captured: ReturnType<typeof getFormSessionBaseline> | undefined

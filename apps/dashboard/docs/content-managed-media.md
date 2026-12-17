@@ -16,7 +16,7 @@ passes `contentContext` into `resolveAvailableContentMediaSources` (via
 | `media` populated                | Persist campaign override                          |
 | `media: emptyContentMediaSchema` | Explicitly clear override                          |
 
-Create includes authored `media` when gallery or roles are present. Update includes `media` only when `hasDirtyFields(dirtyFields.media)`.
+Create includes authored `media` when gallery or roles are present. Update includes `media` only when the session baseline `media` subtree diverges from the current form value (`isManagedContentMediaDirty` / `areFormValuesEqual` on that subtree).
 
 ## API reconciliation (follow-up)
 

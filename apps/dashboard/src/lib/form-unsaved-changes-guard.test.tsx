@@ -1,10 +1,11 @@
 import { useContext, type ReactElement } from 'react'
-import { describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi, type MutableRefObject } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import {
   FormProvider,
   useForm,
+  useFormContext,
   useWatch,
   type DefaultValues,
   type FieldValues,
@@ -23,6 +24,7 @@ import {
   FormUnsavedChangesGuard,
   type FormLeaveGuardInFormNavigation,
 } from './form-unsaved-changes-guard'
+import type { UnsavedChangesConfirmController } from './use-unsaved-changes-confirm'
 import { SubclassUnsavedEditsProvider } from '@/features/content/classes/hooks/subclass-unsaved-edits-context'
 import { SubclassUnsavedEditsContext } from '@/features/content/classes/hooks/use-subclass-unsaved-edits'
 import { CONTENT_FORM_TAB_SEARCH_PARAM } from '@/features/content/lib/forms/shells/layout/content-form-tab-search.lib'
@@ -66,6 +68,42 @@ function DirtyForm() {
       <label htmlFor="name">Name</label>
       <input id="name" aria-label="Name" {...form.register('name')} />
       <Link to="/away">Leave</Link>
+    </SessionBaselineShell>
+  )
+}
+
+function DirtyFormWithExternalGuardBody({
+  guardRef,
+}: {
+  guardRef: MutableRefObject<UnsavedChangesConfirmController | null>
+}) {
+  const form = useFormContext<TestValues>()
+  const isDirty = useFormBodyUnsaved()
+  const discardGuard = useUnsavedChangesConfirm({ isDirty })
+  guardRef.current = discardGuard
+
+  return (
+    <>
+      {discardGuard.dialog}
+      <FormUnsavedChangesGuard discardGuard={discardGuard} renderDialog={false} />
+      <label htmlFor="name-external">Name</label>
+      <input id="name-external" aria-label="Name" {...form.register('name')} />
+      <Link to="/away">Leave</Link>
+    </>
+  )
+}
+
+function DirtyFormWithExternalGuard({
+  guardRef,
+}: {
+  guardRef: MutableRefObject<UnsavedChangesConfirmController | null>
+}) {
+  const baseline = { name: 'Original' }
+  const form = useForm<TestValues>({ defaultValues: baseline })
+
+  return (
+    <SessionBaselineShell form={form} baseline={baseline}>
+      <DirtyFormWithExternalGuardBody guardRef={guardRef} />
     </SessionBaselineShell>
   )
 }
@@ -242,6 +280,12 @@ function renderFormRoute(element: ReactElement) {
 
 function renderDirtyForm() {
   return renderFormRoute(<DirtyForm />)
+}
+
+function renderDirtyFormWithExternalGuard(
+  guardRef: MutableRefObject<UnsavedChangesConfirmController | null>,
+) {
+  return renderFormRoute(<DirtyFormWithExternalGuard guardRef={guardRef} />)
 }
 
 const guardedRichTextFields: FormItem[] = [
@@ -674,6 +718,36 @@ describe('FormUnsavedChangesGuard', () => {
 
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Changed')
+    expect(screen.queryByText('Away page')).not.toBeInTheDocument()
+  })
+
+  it('clears bypass and does not stack dialogs when router proceed is interrupted', async () => {
+    const user = userEvent.setup()
+    const guardRef: MutableRefObject<UnsavedChangesConfirmController | null> = { current: null }
+    renderDirtyFormWithExternalGuard(guardRef)
+
+    await editNameToChanged(user)
+    guardRef.current?.request(() => {
+      /* Router proceed that never settles to a new location */
+    })
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    await waitFor(() => expect(guardRef.current?.hasArmedBypass()).toBe(true))
+    guardRef.current?.onProceedInterrupted({ blockerStillBlocked: true })
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('alertdialog')).toHaveLength(1)
+    })
+    expect(guardRef.current?.hasArmedBypass()).toBe(false)
+    expect(screen.queryByText('Away page')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Keep editing' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+
+    await user.click(screen.getByRole('link', { name: 'Leave' }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    expect(screen.getAllByRole('alertdialog')).toHaveLength(1)
     expect(screen.queryByText('Away page')).not.toBeInTheDocument()
   })
 
