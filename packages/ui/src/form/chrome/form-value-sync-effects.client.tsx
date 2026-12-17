@@ -5,21 +5,70 @@ import { useFormContext, useWatch, type UseFormReturn } from 'react-hook-form'
 
 import { getArrayFieldMutators } from '../context/array-field-mutators.registry'
 import { resolveFormValueSyncApplyResult, type FormValueSync } from '../field-config'
+import { useOptionalFormSessionBaseline } from '../session/form-session-baseline.client'
+import { areFormValuesEqual } from '../session/form-values-equal.lib'
+import {
+  listChangedDriverKeys,
+  mergeDefaultsIntoCurrentValues,
+  readDriverValuesFromDocument,
+  resolveSyncBaselineDocument,
+} from './form-value-sync-driver.lib'
+import { collectPatchTopLevelKeys, shouldSkipSyncWrite } from './form-value-sync-patch-apply.lib'
 import {
   flattenPatchToLeafSetValues,
   VALUE_SYNC_SET_VALUE_OPTIONS,
 } from './form-value-sync-patch.lib'
 
-function applyValueSyncPatchEntry(form: UseFormReturn, key: string, value: unknown): void {
+function applyValueSyncPatchEntry(
+  form: UseFormReturn,
+  key: string,
+  value: unknown,
+  options: {
+    sync: FormValueSync
+    changedKeys: string[]
+    patchTopLevelKeys: readonly string[]
+  },
+): void {
   const mutators = getArrayFieldMutators(form.control, key)
   if (mutators && Array.isArray(value)) {
+    if (
+      shouldSkipSyncWrite(form, key, value, {
+        sync: options.sync,
+        changedKeys: options.changedKeys,
+        patchTopLevelKeys: options.patchTopLevelKeys,
+      })
+    ) {
+      return
+    }
+    const live = form.getValues(key)
+    if (Array.isArray(live) && areFormValuesEqual(live, value)) {
+      return
+    }
     mutators.replace(value as Record<string, unknown>[])
     return
   }
   if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
     for (const entry of flattenPatchToLeafSetValues({ [key]: value })) {
+      if (
+        shouldSkipSyncWrite(form, entry.path, entry.value, {
+          sync: options.sync,
+          changedKeys: options.changedKeys,
+          patchTopLevelKeys: options.patchTopLevelKeys,
+        })
+      ) {
+        continue
+      }
       form.setValue(entry.path, entry.value, VALUE_SYNC_SET_VALUE_OPTIONS)
     }
+    return
+  }
+  if (
+    shouldSkipSyncWrite(form, key, value, {
+      sync: options.sync,
+      changedKeys: options.changedKeys,
+      patchTopLevelKeys: options.patchTopLevelKeys,
+    })
+  ) {
     return
   }
   form.setValue(key, value, VALUE_SYNC_SET_VALUE_OPTIONS)
@@ -37,14 +86,7 @@ function buildValuesMap(dependsOn: readonly string[], watched: unknown): Record<
 /** Unregistered fields (`shouldUnregister`) read as undefined — fall back to mount defaults for sync patches. */
 function resolveFormValuesForSync(form: UseFormReturn): Record<string, unknown> {
   const current = form.getValues() as Record<string, unknown>
-  const defaults = (form.formState.defaultValues ?? {}) as Record<string, unknown>
-  const merged = { ...defaults, ...current }
-  for (const key of Object.keys(defaults)) {
-    if (current[key] === undefined) {
-      merged[key] = defaults[key]
-    }
-  }
-  return merged
+  return mergeDefaultsIntoCurrentValues(current, form.formState.defaultValues)
 }
 
 export interface FormValueSyncEffectsProps {
@@ -54,6 +96,7 @@ export interface FormValueSyncEffectsProps {
 /** Applies configured value patches when driver fields change after initial mount. */
 export function FormValueSyncEffects({ valueSyncs }: FormValueSyncEffectsProps) {
   const form = useFormContext()
+  const session = useOptionalFormSessionBaseline(form.control)
   const allDeps = React.useMemo(
     () => [...new Set(valueSyncs.flatMap((sync) => sync.dependsOn))],
     [valueSyncs],
@@ -62,8 +105,20 @@ export function FormValueSyncEffects({ valueSyncs }: FormValueSyncEffectsProps) 
     name: allDeps.length > 0 ? allDeps : [],
     disabled: allDeps.length === 0,
   })
-  const isMountRef = React.useRef(true)
+  const skipNextPassRef = React.useRef(true)
   const previousValuesRef = React.useRef<unknown[]>([])
+  const lastSettledGenerationRef = React.useRef<number | null>(null)
+
+  React.useLayoutEffect(() => {
+    if (allDeps.length === 0) return
+    const generation = session?.generation ?? 0
+    if (lastSettledGenerationRef.current === generation) return
+
+    lastSettledGenerationRef.current = generation
+    const baseline = resolveSyncBaselineDocument(session?.baseline, form)
+    previousValuesRef.current = readDriverValuesFromDocument(baseline, allDeps, form)
+    skipNextPassRef.current = true
+  }, [allDeps, form, session?.baseline, session?.generation])
 
   React.useEffect(() => {
     if (allDeps.length === 0 || valueSyncs.length === 0) return
@@ -71,15 +126,13 @@ export function FormValueSyncEffects({ valueSyncs }: FormValueSyncEffectsProps) 
     const currentValues = buildValuesMap(allDeps, watched)
     const currentArray = allDeps.map((name) => currentValues[name])
 
-    if (isMountRef.current) {
-      isMountRef.current = false
+    if (skipNextPassRef.current) {
+      skipNextPassRef.current = false
       previousValuesRef.current = currentArray
       return
     }
 
-    const changedKeys = allDeps.filter(
-      (_name, index) => currentArray[index] !== previousValuesRef.current[index],
-    )
+    const changedKeys = listChangedDriverKeys(allDeps, currentArray, previousValuesRef.current)
     previousValuesRef.current = currentArray
 
     if (changedKeys.length === 0) return
@@ -90,7 +143,19 @@ export function FormValueSyncEffects({ valueSyncs }: FormValueSyncEffectsProps) 
       const applyResult = sync.apply(formValues, changedKeys)
       if (!applyResult) continue
       const { patch, clearPaths } = resolveFormValueSyncApplyResult(applyResult)
+      const patchTopLevelKeys = collectPatchTopLevelKeys(patch)
+
       for (const path of clearPaths) {
+        if (
+          shouldSkipSyncWrite(form, path, undefined, {
+            sync,
+            changedKeys,
+            patchTopLevelKeys,
+            isClear: true,
+          })
+        ) {
+          continue
+        }
         form.unregister(path, { keepDefaultValue: false, keepDirty: false })
         form.setValue(path, undefined, {
           shouldDirty: true,
@@ -103,11 +168,15 @@ export function FormValueSyncEffects({ valueSyncs }: FormValueSyncEffectsProps) 
         continue
       }
       for (const [key, value] of Object.entries(patch)) {
-        applyValueSyncPatchEntry(form, key, value)
+        applyValueSyncPatchEntry(form, key, value, {
+          sync,
+          changedKeys,
+          patchTopLevelKeys,
+        })
       }
       formValues = resolveFormValuesForSync(form)
     }
-  }, [allDeps, form, valueSyncs, watched])
+  }, [allDeps, form, session?.generation, valueSyncs, watched])
 
   return null
 }
