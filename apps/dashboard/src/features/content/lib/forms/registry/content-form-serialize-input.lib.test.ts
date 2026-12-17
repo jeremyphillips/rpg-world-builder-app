@@ -26,17 +26,12 @@ const authoredMedia = contentMediaSchema.parse({
 })
 
 describe('isManagedContentMediaDirty', () => {
-  it('treats media: true as dirty', () => {
-    expect(isManagedContentMediaDirty({ media: true })).toBe(true)
+  it('returns false when media matches baseline', () => {
+    expect(isManagedContentMediaDirty(emptyContentMediaSchema, emptyContentMediaSchema)).toBe(false)
   })
 
-  it('treats nested media dirty objects as dirty', () => {
-    expect(isManagedContentMediaDirty({ media: { images: { 0: true } } })).toBe(true)
-  })
-
-  it('returns false when media is untouched', () => {
-    expect(isManagedContentMediaDirty({ name: true })).toBe(false)
-    expect(isManagedContentMediaDirty({})).toBe(false)
+  it('returns true when media differs from baseline', () => {
+    expect(isManagedContentMediaDirty(emptyContentMediaSchema, authoredMedia)).toBe(true)
   })
 })
 
@@ -53,25 +48,25 @@ describe('hasAuthoredContentMediaForCatalogWrite', () => {
 describe('serializeContentFormInput', () => {
   const baseValues = { name: 'Test', media: emptyContentMediaSchema }
 
-  it('update: omits media when media is not dirty', () => {
+  it('update: omits media when media matches baseline', () => {
     const result = serializeContentFormInput(
       mediaEnabledDef,
       { ...baseValues, media: authoredMedia },
       undefined,
       'publish',
-      { operation: 'update', dirtyFields: { name: true } },
+      { operation: 'update', baselineMedia: authoredMedia, mediaDirty: false },
     ) as Record<string, unknown>
 
     expect(result.media).toBeUndefined()
   })
 
-  it('update: persists populated media when dirty', () => {
+  it('update: persists populated media when diverged from baseline', () => {
     const result = serializeContentFormInput(
       mediaEnabledDef,
       { ...baseValues, media: authoredMedia },
       undefined,
       'publish',
-      { operation: 'update', dirtyFields: { media: true } },
+      { operation: 'update', baselineMedia: emptyContentMediaSchema },
     ) as Record<string, unknown>
 
     expect(result.media).toEqual(authoredMedia)
@@ -84,7 +79,7 @@ describe('serializeContentFormInput', () => {
       { ...baseValues, media: emptyContentMediaSchema },
       undefined,
       'publish',
-      { operation: 'update', dirtyFields: { media: { images: true } } },
+      { operation: 'update', baselineMedia: authoredMedia },
     ) as Record<string, unknown>
 
     expect(result.media).toEqual(emptyContentMediaSchema)
@@ -104,7 +99,7 @@ describe('serializeContentFormInput', () => {
       { ...baseValues, media: authoredMedia },
       undefined,
       'publish',
-      { operation: 'create', dirtyFields: {} },
+      { operation: 'create' },
     ) as Record<string, unknown>
 
     expect(result.media).toEqual(authoredMedia)
@@ -125,7 +120,7 @@ describe('serializeContentFormInput', () => {
         },
         undefined,
         'publish',
-        { operation: 'update', dirtyFields: { media: true } },
+        { operation: 'update', mediaDirty: true },
       ),
     ).toThrow(/missing attachment/)
   })

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { FormProvider, useForm, useFormState, useWatch } from 'react-hook-form'
+import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import {
   CONTENT_ACCESS_CAPABILITIES,
   getErrorMessage,
@@ -23,7 +23,7 @@ import {
 
 import { useCreateFlowFormDensity } from '@/lib/create-flow'
 
-import { hasDirtyFields } from '@/lib/form-dirty-state'
+import { areFormValuesEqual } from '@rpg/ui/form'
 
 import {
   fetchContentCampaignAccessAvailability,
@@ -152,8 +152,6 @@ export function CampaignAvailabilityField({
 
   const available = useWatch({ control: form.control, name: 'available' })
   const watchedValues = useWatch({ control: form.control })
-  const { dirtyFields } = useFormState({ control: form.control })
-
   const renderedFields = useMemo(
     () =>
       buildCampaignAccessFields({
@@ -191,7 +189,7 @@ export function CampaignAvailabilityField({
 
   const isEditMode = Boolean(entityId)
   const isDirty = isEditMode
-    ? hasDirtyFields(dirtyFields)
+    ? !areFormValuesEqual(persistedBaseline, watchedValues ?? form.getValues())
     : !isDefaultCampaignAccessPatch(
         (watchedValues ?? form.getValues()) as ContentCampaignAccessPatch,
         targetType,

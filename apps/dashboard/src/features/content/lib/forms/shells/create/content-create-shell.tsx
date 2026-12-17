@@ -7,6 +7,7 @@ import type {
 import { emptyContentMediaSchema } from '@rpg/contracts'
 import { Heading, Text } from '@rpg/ui'
 import { useRef, useState, type ReactNode } from 'react'
+import { isFormInstanceDiverged } from '@rpg/ui/form'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
 import { ContentFormPageShell } from '../layout/content-form-page-shell'
@@ -127,7 +128,7 @@ function ContentCreateFormBody({
     if (
       armorClassAuthoringIsStale({
         sensitive: authoring.sensitive,
-        isDirty: form?.formState.isDirty ?? false,
+        isDirty: form ? isFormInstanceDiverged(form) : false,
         snapshot: authoring.snapshot,
         live: authoring.live,
       })

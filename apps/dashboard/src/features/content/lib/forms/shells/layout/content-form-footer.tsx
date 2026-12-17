@@ -1,9 +1,13 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { UseFormReturn, FieldValues } from 'react-hook-form'
-import { useFormState } from 'react-hook-form'
 import { Button, SemanticText, Text } from '@rpg/ui'
-import { FormFooterActions, useFormUiContext, useSchemaFormSubmit } from '@rpg/ui/form'
+import {
+  FormFooterActions,
+  useFormBodyUnsaved,
+  useFormUiContext,
+  useSchemaFormSubmit,
+} from '@rpg/ui/form'
 
 import {
   FormUnsavedChangesGuard,
@@ -171,9 +175,9 @@ export function ContentFormFooter<TFieldValues extends FieldValues>({
   const submitDisabled =
     resolvedActionState.submitDisabled || rulesStale || strictWriteGateReason !== null
   const createPending = pending || saveDraftPending
-  const { dirtyFields } = useFormState({ control: form.control })
+  const bodyDirty = useFormBodyUnsaved({ control: form.control })
   const subclassEdits = useSubclassUnsavedEditsBlocking()
-  const isDirty = composeFormLeaveDirty({ dirtyFields, extraUnsavedEdits, subclassEdits })
+  const isDirty = composeFormLeaveDirty({ bodyDirty, extraUnsavedEdits, subclassEdits })
   const discardGuard = useUnsavedChangesConfirm({ isDirty })
   const { resetValidationPresentation } = useFormUiContext()
   const leavePending = leaveGuardPending ?? (mode === 'create' ? createPending : pending)

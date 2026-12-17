@@ -11,7 +11,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useFormContext, useFormState } from 'react-hook-form'
 import { type ContentCampaignAccessPatch, type CreateLocationInput } from '@rpg/contracts'
 import { Button, cn, toast } from '@rpg/ui'
-import { FormShellSubmitButton, type FormValueSync } from '@rpg/ui/form'
+import { FormShellSubmitButton, useFormBodyUnsaved, type FormValueSync } from '@rpg/ui/form'
 
 import type { CreateWorkflowPanelStatus } from '@/lib/create-flow'
 import {
@@ -199,12 +199,13 @@ function LocationCreateDetailsPanelStatusBridge({
   extraUnsavedEdits?: boolean
   onStatusChange?: (status: CreateWorkflowPanelStatus) => void
 }) {
-  const { dirtyFields, errors, isSubmitted } = useFormState()
+  const { errors, isSubmitted } = useFormState()
+  const bodyDirty = useFormBodyUnsaved()
   const campaignAccess = useCampaignAccessForm()
   const issueCount =
     (formError ? 1 : 0) + (isSubmitted ? countFormIssuePaths(errors as Record<string, unknown>) : 0)
   const dirty = composeFormLeaveDirty({
-    dirtyFields,
+    bodyDirty,
     extraUnsavedEdits,
     campaignAccessDirty: campaignAccess.isDirty,
   })

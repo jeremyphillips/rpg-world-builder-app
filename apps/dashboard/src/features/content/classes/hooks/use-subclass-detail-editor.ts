@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useForm } from 'react-hook-form'
-import { makeResolver } from '@rpg/ui/form'
+import { makeResolver, useStandaloneFormBaseline } from '@rpg/ui/form'
 import { useRunnerFormSubmit } from '@/lib/runner-form-submit.lib'
 import {
   ContentFormSubmitSuperseded,
@@ -106,6 +106,8 @@ export function useSubclassDetailEditor({
     defaultValues,
     mode: 'onSubmit',
   })
+
+  useStandaloneFormBaseline(form, defaultValues, fields)
 
   useEffect(() => {
     const subscription = form.watch((values) => {

@@ -1,4 +1,5 @@
 import type { ContentValidationIntent } from '@rpg/contracts'
+import { getFormSessionBaseline, readFormValuePath } from '@rpg/ui/form'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
 import {
@@ -33,10 +34,7 @@ export type PrepareSerializedContentFormWriteInput<TValues extends FieldValues> 
   operation: ContentFormSerializeOperation
   rulesetId?: string
   prepareFormValues?: (values: TValues) => TValues
-  serializeOptions?: Omit<
-    SerializeContentFormInputOptions,
-    'operation' | 'dirtyFields' | 'rulesetId'
-  >
+  serializeOptions?: Omit<SerializeContentFormInputOptions, 'operation' | 'rulesetId'>
 }
 
 export function prepareSerializedContentFormWrite<TValues extends FieldValues>(
@@ -51,6 +49,11 @@ export function prepareSerializedContentFormWrite<TValues extends FieldValues>(
   }
 
   const preparedValues = input.prepareFormValues?.(input.values) ?? input.values
+  const baselineDocument =
+    getFormSessionBaseline(input.form.control)?.baseline ?? input.form.formState.defaultValues
+  const baselineMedia =
+    input.serializeOptions?.baselineMedia ?? readFormValuePath(baselineDocument, 'media')
+
   const payload = serializeContentFormInput(
     input.def,
     preparedValues,
@@ -58,8 +61,8 @@ export function prepareSerializedContentFormWrite<TValues extends FieldValues>(
     input.validationIntent,
     {
       operation: input.operation,
-      dirtyFields: input.form.formState.dirtyFields as Record<string, unknown> | undefined,
       rulesetId: input.rulesetId,
+      baselineMedia,
       ...input.serializeOptions,
     },
   )

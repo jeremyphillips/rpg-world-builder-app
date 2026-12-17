@@ -192,7 +192,6 @@ describe('MonsterTraitsEditor', () => {
                 overlayBaseline: baseline,
                 expectedOverlayRevision: entity.overlayRevision,
                 seedRowIdsByPath: entity.seedRowIdsByPath,
-                dirtyFields: { name: true, traits: true },
               },
             ) as Record<string, unknown>,
           )

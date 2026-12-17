@@ -81,13 +81,13 @@ describe('monster name-only overlay commit boundary', () => {
     const { entity, loaded, resolverFields, authoringValues, catalogSeed } =
       loadNameOverlayFixture(slug)
     const persist = vi.fn()
-    const dirtyFields = { name: true }
     const form = {
+      control: {},
       getValues: () => authoringValues,
       clearErrors: vi.fn(),
       setError: vi.fn(),
       setValue: vi.fn(),
-      formState: { errors: {} },
+      formState: { errors: {}, defaultValues: loaded.defaultValues },
     } as unknown as UseFormReturn<MonsterFormValues>
 
     const pipeline = await runContentFormCommitPipeline(
@@ -102,7 +102,7 @@ describe('monster name-only overlay commit boundary', () => {
           prepareSerializedContentFormWrite({
             def: monsterFormDef,
             values,
-            form: { formState: { dirtyFields } } as never,
+            form: form as never,
             inputCtx: { entity, armorClassRules: loaded.layoutCtx.armorClassRules },
             validationIntent: loaded.validationIntent,
             operation: 'update',

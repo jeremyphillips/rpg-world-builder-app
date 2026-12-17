@@ -11,9 +11,8 @@ import {
   type ContentTypeKey,
   type ContentValidationIntent,
 } from '@rpg/contracts'
+import { areFormValuesEqual } from '@rpg/ui/form'
 import type { FieldValues } from 'react-hook-form'
-
-import { hasDirtyFields } from '@/lib/form-dirty-state'
 
 import { buildSystemOverlayUpdatePayload } from './build-system-overlay-intent'
 import type { AnyContentFormDef, ContentFormInputCtx } from './content-form-registry'
@@ -26,7 +25,6 @@ export type ContentFormSerializeOperation = 'create' | 'update'
 
 export type SerializeContentFormInputOptions = {
   operation: ContentFormSerializeOperation
-  dirtyFields?: Record<string, unknown>
   rulesetId?: string
   /** Normalized overlay baseline captured at edit load / post-save reset. */
   overlayBaseline?: Record<string, unknown>
@@ -35,16 +33,23 @@ export type SerializeContentFormInputOptions = {
   expectedOverlayRevision?: number
   entityId?: string
   seedRowIdsByPath?: Readonly<Record<string, readonly string[]>>
+  /** Session baseline media subtree when operation is update. */
+  baselineMedia?: unknown
+  /** Precomputed media divergence — when omitted, derived from baselineMedia vs values.media. */
+  mediaDirty?: boolean
 }
 
-export function isManagedContentMediaDirty(
-  dirtyFields: Record<string, unknown> | undefined,
+export function isManagedContentMediaDirty(baselineMedia: unknown, valuesMedia: unknown): boolean {
+  return !areFormValuesEqual(baselineMedia, valuesMedia)
+}
+
+function resolveMediaDirty(
+  values: FieldValues,
+  options: SerializeContentFormInputOptions,
 ): boolean {
-  if (!dirtyFields) return false
-  const mediaDirty = dirtyFields.media
-  if (mediaDirty === true) return true
-  if (mediaDirty && typeof mediaDirty === 'object') {
-    return hasDirtyFields(mediaDirty as Record<string, unknown>)
+  if (options.mediaDirty !== undefined) return options.mediaDirty
+  if (options.baselineMedia !== undefined) {
+    return isManagedContentMediaDirty(options.baselineMedia, values.media)
   }
   return false
 }
@@ -77,12 +82,12 @@ function resolveCatalogMediaWriteContext(
 function shouldIncludeMediaInWritePayload(
   operation: ContentFormSerializeOperation,
   values: FieldValues,
-  dirtyFields: Record<string, unknown> | undefined,
+  mediaDirty: boolean,
   mediaCtx: CatalogContentMediaWriteContext | undefined,
 ): boolean {
   const media = values.media as ContentMedia | undefined
   if (operation === 'update') {
-    return isManagedContentMediaDirty(dirtyFields)
+    return mediaDirty
   }
   return hasAuthoredContentMediaForCatalogWrite(media, mediaCtx)
 }
@@ -173,8 +178,9 @@ export function serializeContentFormInput<
   }
 
   const mediaCtx = resolveCatalogMediaWriteContext(def, values, ctx, options.rulesetId)
+  const mediaDirty = resolveMediaDirty(values, options)
 
-  if (!shouldIncludeMediaInWritePayload(options.operation, values, options.dirtyFields, mediaCtx)) {
+  if (!shouldIncludeMediaInWritePayload(options.operation, values, mediaDirty, mediaCtx)) {
     return payload as TInput
   }
 

@@ -613,3 +613,22 @@ export {
   type ActiveFormItemBinding,
   type FormItemBindingConflict,
 } from './config/form-item-visibility.lib'
+export { areFormValuesEqual } from './session/form-values-equal.lib'
+export {
+  isFormDocumentDiverged,
+  isFormSubtreeDiverged,
+  readFormValuePath,
+} from './session/form-document-divergence.lib'
+export {
+  FormSessionBaselineContext,
+  FormSessionBaselineProvider,
+  getFormSessionBaseline,
+  isFormInstanceDiverged,
+  registerFormSessionBaseline,
+  useFormBodyUnsaved,
+  useFormSessionBaseline,
+  useOptionalFormSessionBaseline,
+  useSchemaFormBaseline,
+  useStandaloneFormBaseline,
+  type FormSessionBaselineContextValue,
+} from './session/form-session-baseline.client'

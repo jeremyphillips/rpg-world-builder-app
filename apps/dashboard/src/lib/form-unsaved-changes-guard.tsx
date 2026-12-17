@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useRef } from 'react'
-import { useFormState } from 'react-hook-form'
 import { UNSAFE_DataRouterContext, useBlocker } from 'react-router-dom'
+import { useFormBodyUnsaved } from '@rpg/ui/form'
 
 import { useSubclassUnsavedEditsBlocking } from '@/features/content/classes/hooks/use-subclass-unsaved-edits'
 
@@ -17,9 +17,9 @@ export type FormLeaveGuardInFormNavigation = {
 }
 
 function useComposedFormDirtyState(extraUnsavedEdits?: boolean) {
-  const { dirtyFields } = useFormState()
+  const bodyDirty = useFormBodyUnsaved()
   const subclassEdits = useSubclassUnsavedEditsBlocking()
-  return composeFormLeaveDirty({ dirtyFields, extraUnsavedEdits, subclassEdits })
+  return composeFormLeaveDirty({ bodyDirty, extraUnsavedEdits, subclassEdits })
 }
 
 function FormUnsavedChangesRouterAdapterInner({
@@ -39,12 +39,12 @@ function FormUnsavedChangesRouterAdapterInner({
   pendingRef.current = pending
   discardGuardRef.current = discardGuard
 
-  const shouldBlockNavigationRef = useRef(
-    (_args: {
+  const shouldBlockNavigationRef = useRef<
+    (args: {
       currentLocation: { pathname: string; search: string }
       nextLocation: { pathname: string; search: string }
-    }) => false,
-  )
+    }) => boolean
+  >(() => false)
 
   shouldBlockNavigationRef.current = ({ currentLocation, nextLocation }) => {
     if (

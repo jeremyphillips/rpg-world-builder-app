@@ -1,11 +1,9 @@
 import type { Subclass } from '@rpg/contracts'
+import { areFormValuesEqual } from '@rpg/ui/form'
 
 import type { SubclassFormValues } from './subclass-form-fields'
 import { getMergedSubclassFormValues, type SubclassDraft } from './subclass-editor-state'
-import {
-  isSubclassFormValuesLike,
-  serializeSubclassFormValues,
-} from './subclass-form-value-snapshot'
+import { isSubclassFormValuesLike } from './subclass-form-value-snapshot'
 
 export function applySubclassFormEdits(
   current: Record<string, Partial<SubclassFormValues>>,
@@ -17,9 +15,8 @@ export function applySubclassFormEdits(
   if (!isSubclassFormValuesLike(values)) return current
 
   const base = getMergedSubclassFormValues(selectedId, subclasses, drafts, {})
-  const serializedValues = serializeSubclassFormValues(values)
 
-  if (serializedValues === serializeSubclassFormValues(base)) {
+  if (areFormValuesEqual(values, base)) {
     if (!(selectedId in current)) return current
     const copy = { ...current }
     delete copy[selectedId]
@@ -27,11 +24,7 @@ export function applySubclassFormEdits(
   }
 
   const stored = current[selectedId]
-  if (
-    stored &&
-    isSubclassFormValuesLike(stored) &&
-    serializedValues === serializeSubclassFormValues(stored)
-  ) {
+  if (stored && isSubclassFormValuesLike(stored) && areFormValuesEqual(values, stored)) {
     return current
   }
 

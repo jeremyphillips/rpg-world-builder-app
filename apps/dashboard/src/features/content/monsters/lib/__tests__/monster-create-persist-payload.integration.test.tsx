@@ -187,7 +187,7 @@ describe('monster create persist payload', () => {
     const expectedPrepared = prepareSerializedContentFormWrite({
       def: monsterFormDef,
       values,
-      form: { formState: { dirtyFields: { name: true } } } as never,
+      form: { control: {}, formState: { defaultValues: values } } as never,
       inputCtx: {
         armorClassRules: layoutCtx.armorClassRules,
         campaignRules: layoutCtx.campaignRules,

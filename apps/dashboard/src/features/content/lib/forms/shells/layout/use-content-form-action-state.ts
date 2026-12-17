@@ -1,6 +1,4 @@
-import { useFormState } from 'react-hook-form'
-
-import { hasDirtyFields } from '@/lib/form-dirty-state'
+import { useFormBodyUnsaved } from '@rpg/ui/form'
 
 export interface UseContentFormActionStateOptions {
   mode: 'create' | 'edit'
@@ -20,8 +18,7 @@ export function useContentFormActionState({
   pending,
   readOnly = false,
 }: UseContentFormActionStateOptions): ContentFormActionState {
-  const { dirtyFields } = useFormState()
-  const hasUnsavedEdits = hasDirtyFields(dirtyFields)
+  const hasUnsavedEdits = useFormBodyUnsaved()
 
   if (mode === 'create') {
     return {

@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useFormState, type FieldValues, type UseFormReturn } from 'react-hook-form'
-import { useFormUiContext, useSchemaFormSubmit } from '@rpg/ui/form'
-
-import { hasDirtyFields } from '@/lib/form-dirty-state'
+import { useFormBodyUnsaved, useFormUiContext, useSchemaFormSubmit } from '@rpg/ui/form'
 
 import { draftPublishValidationSurface } from '../../validation/content-draft-publish-validation-surface.ref'
 
@@ -67,8 +65,8 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
 }: UseContentSaveSessionOptions<TFieldValues>): ContentSaveActionState {
   const campaignAccess = useCampaignAccessForm()
   const { saveWithoutDirty } = useArmorClassAuthoringSave()
-  const { dirtyFields, isSubmitting } = useFormState({ control: form.control })
-  const bodyDirty = hasDirtyFields(dirtyFields)
+  const { isSubmitting } = useFormState({ control: form.control })
+  const bodyDirty = useFormBodyUnsaved({ control: form.control })
   const schemaFormSubmit = useSchemaFormSubmit<TFieldValues>()
   const { resetValidationPresentation } = useFormUiContext()
   const inFlightRef = useRef(false)

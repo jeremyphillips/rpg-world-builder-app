@@ -16,7 +16,8 @@ vi.mock('../../../registry/content-form-serialize-input.lib', () => ({
 describe('prepareSerializedContentFormWrite', () => {
   it('returns payload and empty provenance for a serialized create body', () => {
     const form = {
-      formState: { dirtyFields: { name: true } },
+      control: {},
+      formState: { defaultValues: { name: 'Wire Name' } },
     } as unknown as UseFormReturn<Record<string, unknown>>
 
     const prepared = prepareSerializedContentFormWrite({
@@ -46,7 +47,8 @@ describe('prepareSerializedContentFormWrite', () => {
       },
     }
     const form = {
-      formState: { dirtyFields: {} },
+      control: {},
+      formState: { defaultValues: values },
     } as unknown as UseFormReturn<MonsterFormValues>
 
     const prepared = prepareSerializedContentFormWrite({

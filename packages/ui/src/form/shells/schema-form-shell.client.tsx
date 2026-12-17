@@ -3,6 +3,7 @@
 import * as React from 'react'
 import {
   FormProvider,
+  type DefaultValues,
   type FieldErrors,
   type FieldValues,
   type UseFormReturn,
@@ -29,6 +30,10 @@ import {
   type FormShellFooterModel,
 } from '../chrome/form-shell-footer.context'
 import type { SchemaFormRequestSubmit } from '../schema-form-request-submit.types'
+import {
+  FormSessionBaselineProvider,
+  useSchemaFormBaseline,
+} from '../session/form-session-baseline.client'
 
 export type {
   SchemaFormRequestSubmit,
@@ -53,6 +58,8 @@ export function useSchemaFormSubmit<
 
 interface SchemaFormShellProps<TFieldValues extends FieldValues> {
   form: UseFormReturn<TFieldValues>
+  /** Mount baseline for session divergence — merged defaults passed into `useForm`. */
+  initialBaseline?: DefaultValues<TFieldValues>
   formId: string
   fields: FormItem[]
   fileFieldProps?: FileFieldPropsMap
@@ -214,8 +221,28 @@ function SchemaFormElement<TFieldValues extends FieldValues>({
 }
 
 /** Shared FormProvider + schema-driven form element wrapper for Form and TabbedForm. */
+function SchemaFormShellBaselineBridge<TFieldValues extends FieldValues>({
+  form,
+  initialBaseline,
+  fields,
+  children,
+}: {
+  form: UseFormReturn<TFieldValues>
+  initialBaseline?: DefaultValues<TFieldValues>
+  fields: FormItem[]
+  children: React.ReactNode
+}) {
+  if (!initialBaseline) return children
+
+  const sessionBaseline = useSchemaFormBaseline(form, initialBaseline, fields)
+  return (
+    <FormSessionBaselineProvider value={sessionBaseline}>{children}</FormSessionBaselineProvider>
+  )
+}
+
 export function SchemaFormShell<TFieldValues extends FieldValues>({
   form,
+  initialBaseline,
   formId,
   fields,
   fileFieldProps,
@@ -263,18 +290,24 @@ export function SchemaFormShell<TFieldValues extends FieldValues>({
           validateSilently={validateSilently}
           onResetValidationPresentation={onResetValidationPresentation}
         >
-          <SchemaFormElement
+          <SchemaFormShellBaselineBridge
             form={form}
-            formId={formId}
+            initialBaseline={initialBaseline}
             fields={fields}
-            onSubmit={onSubmit}
-            onInvalidSubmit={onInvalidSubmit}
-            className={className}
-            externalFooter={externalFooter}
-            externalFooterContent={externalFooterContent}
           >
-            {ProducerBoundary ? <ProducerBoundary>{fieldTree}</ProducerBoundary> : fieldTree}
-          </SchemaFormElement>
+            <SchemaFormElement
+              form={form}
+              formId={formId}
+              fields={fields}
+              onSubmit={onSubmit}
+              onInvalidSubmit={onInvalidSubmit}
+              className={className}
+              externalFooter={externalFooter}
+              externalFooterContent={externalFooterContent}
+            >
+              {ProducerBoundary ? <ProducerBoundary>{fieldTree}</ProducerBoundary> : fieldTree}
+            </SchemaFormElement>
+          </SchemaFormShellBaselineBridge>
         </FormUiProvider>
       </FileFieldPropsProvider>
     </FormProvider>

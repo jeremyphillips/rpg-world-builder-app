@@ -235,7 +235,12 @@ export function TabbedForm<TFieldValues extends FieldValues>({
   const markSubmitAttempted = React.useCallback(() => {
     setHasAttemptedSubmit(true)
   }, [])
-  const { form, validateSilently } = useTabbedFormSetup({ schema, tabs, defaultValues, mode })
+  const { form, formDefaults, validateSilently } = useTabbedFormSetup({
+    schema,
+    tabs,
+    defaultValues,
+    mode,
+  })
   const allFields = React.useMemo(() => collectTabbedFormResolverItems(tabs), [tabs])
   const tabbedChrome = React.useMemo(
     () => ({
@@ -312,6 +317,7 @@ export function TabbedForm<TFieldValues extends FieldValues>({
     <TabbedFormChromeContext.Provider value={tabbedChrome}>
       <SchemaFormShell
         form={form}
+        initialBaseline={formDefaults}
         formId={formId}
         fields={allFields}
         fileFieldProps={fileFieldProps}

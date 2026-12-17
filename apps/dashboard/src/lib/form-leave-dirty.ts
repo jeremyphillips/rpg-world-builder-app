@@ -1,19 +1,17 @@
-import { hasDirtyFields } from './form-dirty-state'
-
-/** Canonical OR for leave-guard dirty signals — body fields plus additive extras. */
+/** Canonical OR for leave-guard dirty signals — body divergence plus additive extras. */
 export function composeFormLeaveDirty({
-  dirtyFields,
+  bodyDirty,
   extraUnsavedEdits,
   campaignAccessDirty,
   subclassEdits,
 }: {
-  dirtyFields: Record<string, unknown>
+  bodyDirty: boolean
   extraUnsavedEdits?: boolean
   campaignAccessDirty?: boolean
   subclassEdits?: boolean
 }): boolean {
   return (
-    hasDirtyFields(dirtyFields) ||
+    bodyDirty ||
     Boolean(subclassEdits) ||
     Boolean(extraUnsavedEdits) ||
     Boolean(campaignAccessDirty)

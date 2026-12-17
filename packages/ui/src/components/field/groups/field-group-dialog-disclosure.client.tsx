@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import type { Control, FieldValues } from 'react-hook-form'
-import { useFormState } from 'react-hook-form'
+import { useFormBodyUnsaved } from '../../../form/session/form-session-baseline.client'
 
 import { cn } from '../../../lib/utils'
 import { Button } from '../../button/button.client'
@@ -55,7 +55,7 @@ export function FieldGroupDialogDisclosure<TFieldValues extends FieldValues = Fi
     disclosure.summaryDependsOn,
     namePrefix,
   )
-  const { isDirty } = useFormState({ control })
+  const isDirty = useFormBodyUnsaved({ control })
   const [open, setOpen] = React.useState(false)
 
   const summary = React.useMemo(
