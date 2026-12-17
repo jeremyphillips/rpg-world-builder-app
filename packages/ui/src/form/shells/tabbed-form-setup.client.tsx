@@ -5,6 +5,7 @@ import { useForm, type DefaultValues, type FieldValues } from 'react-hook-form'
 import type { ZodType } from 'zod'
 
 import type { ValidateSilently } from '../context/form-ui.context'
+import { createMemoizedFormEvaluator } from '../lifecycle/memoized-form-evaluator.lib'
 import {
   touchSchemaFormDirtySnapshot,
   useMountCapturedSchemaFormDefaults,
@@ -51,6 +52,15 @@ export function useTabbedFormSetup<TFieldValues extends FieldValues>({
   }, [tabs])
 
   const validateSilently = useSchemaFormValidateSilently(schema, resolverItems)
+  const evaluateFormProgressive = React.useMemo(
+    () => createMemoizedFormEvaluator(schema, resolverItems),
+    [schema, resolverItems],
+  )
 
-  return { form, formDefaults, validateSilently: validateSilently as ValidateSilently }
+  return {
+    form,
+    formDefaults,
+    validateSilently: validateSilently as ValidateSilently,
+    evaluateFormProgressive,
+  }
 }

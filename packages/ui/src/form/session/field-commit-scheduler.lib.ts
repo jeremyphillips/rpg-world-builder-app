@@ -1,99 +1,171 @@
-import type { FieldPath, FieldValues } from 'react-hook-form'
+import type { FieldValues } from 'react-hook-form'
 
-import { fieldCommitScopeKey } from './resolve-field-commit-validation-scope.lib'
+import type { FormSchemaEvaluationResult } from '../lifecycle/form-evaluation.types'
 import type { FieldCommitRequest } from './field-commit.types'
 
-type ScopeRuntime = {
-  generation: number
-  inFlightGeneration: number | null
-  pendingMicrotask: boolean
-  needsRerun: boolean
-  latestValidationPaths: readonly string[]
+export type FieldCommitMountReport = {
+  livePath: string
+  revealKey: string
+  sessionResetGeneration: number
+  revealKeyIsCommitted: boolean
+  livePathHasError: boolean
 }
 
 export type FieldCommitSchedulerDeps<TFieldValues extends FieldValues> = {
   markFieldsRevealed: (paths: readonly string[]) => void
-  trigger: (
-    name?: FieldPath<TFieldValues> | FieldPath<TFieldValues>[] | readonly FieldPath<TFieldValues>[],
-    options?: { shouldFocus?: boolean },
-  ) => Promise<boolean>
+  evaluate: (values: TFieldValues) => FormSchemaEvaluationResult<unknown>
+  publishScoped: (
+    result: FormSchemaEvaluationResult<unknown>,
+    scopePaths: readonly string[],
+    authoritativePaths: readonly string[],
+  ) => void
   getValues: () => TFieldValues
+  getPublicationGeneration: () => number
+  resolveValidationScope: (paths: readonly string[]) => readonly string[]
+}
+
+type InFlightJob = {
+  jobId: number
+  publicationGeneration: number
+  scopePaths: readonly string[]
+  pathGenerationAtStart: ReadonlyMap<string, number>
+}
+
+export type FieldCommitMountRelease = {
+  revealKey: string
+  sessionResetGeneration: number
+}
+
+export type FieldCommitScheduler = {
+  commit: (request: FieldCommitRequest) => void
+  reportFieldMount: (report: FieldCommitMountReport) => void
+  releaseFieldMount: (release: FieldCommitMountRelease) => void
+  invalidate: () => void
 }
 
 export function createFieldCommitScheduler<TFieldValues extends FieldValues>(
   deps: FieldCommitSchedulerDeps<TFieldValues>,
-) {
-  const scopes = new Map<string, ScopeRuntime>()
+): FieldCommitScheduler {
+  let jobIdCounter = 0
+  let pathGenerationCounter = 0
+  const pathGeneration = new Map<string, number>()
+  const pendingPaths = new Set<string>()
+  const mountDedup = new Set<string>()
+  const pendingMountReports = new Map<string, FieldCommitMountReport>()
+  let mountFlushScheduled = false
+  let inFlight: InFlightJob | null = null
+  let pendingMicrotask = false
 
-  const runValidation = (scopeKey: string, generation: number) => {
-    const state = scopes.get(scopeKey)
-    if (!state || state.inFlightGeneration !== null) return
+  const runEvaluation = () => {
+    if (inFlight !== null) return
+    if (pendingPaths.size === 0) return
 
-    state.needsRerun = false
-    state.inFlightGeneration = generation
-    const paths = state.latestValidationPaths
-    deps.getValues()
+    const scopePaths = [...pendingPaths]
+    pendingPaths.clear()
 
-    const triggerArg =
-      paths.length === 1
-        ? (paths[0] as FieldPath<TFieldValues>)
-        : ([...paths] as FieldPath<TFieldValues>[])
+    jobIdCounter += 1
+    const jobId = jobIdCounter
+    const publicationGeneration = deps.getPublicationGeneration()
+    const pathGenerationAtStart = new Map<string, number>()
+    for (const path of scopePaths) {
+      pathGenerationAtStart.set(path, pathGeneration.get(path) ?? 0)
+    }
 
-    void deps.trigger(triggerArg, { shouldFocus: false }).finally(() => {
-      const current = scopes.get(scopeKey)
-      if (!current) return
-      if (current.inFlightGeneration !== generation) return
+    inFlight = { jobId, publicationGeneration, scopePaths, pathGenerationAtStart }
 
-      current.inFlightGeneration = null
-      if (current.generation > generation || current.needsRerun) {
-        scheduleValidation(scopeKey)
-      }
+    const values = deps.getValues()
+    const result = deps.evaluate(values)
+
+    const authoritativePaths = scopePaths.filter(
+      (path) => pathGeneration.get(path) === pathGenerationAtStart.get(path),
+    )
+
+    if (
+      authoritativePaths.length > 0 &&
+      deps.getPublicationGeneration() === publicationGeneration
+    ) {
+      deps.publishScoped(result, authoritativePaths, authoritativePaths)
+    }
+
+    inFlight = null
+
+    if (pendingPaths.size > 0) {
+      scheduleEvaluation()
+    }
+  }
+
+  const scheduleEvaluation = () => {
+    if (inFlight !== null) return
+    if (pendingPaths.size === 0) return
+    if (pendingMicrotask) return
+    pendingMicrotask = true
+    queueMicrotask(() => {
+      pendingMicrotask = false
+      runEvaluation()
     })
   }
 
-  const scheduleValidation = (scopeKey: string) => {
-    const state = scopes.get(scopeKey)
-    if (!state) return
-
-    if (state.inFlightGeneration !== null) {
-      state.needsRerun = true
-      return
+  const enqueueValidation = (paths: readonly string[]) => {
+    if (paths.length === 0) return
+    pathGenerationCounter += 1
+    const generation = pathGenerationCounter
+    for (const path of paths) {
+      pathGeneration.set(path, generation)
+      pendingPaths.add(path)
     }
-
-    if (state.pendingMicrotask) return
-    state.pendingMicrotask = true
-
-    queueMicrotask(() => {
-      const current = scopes.get(scopeKey)
-      if (!current) return
-      current.pendingMicrotask = false
-      runValidation(scopeKey, current.generation)
-    })
+    if (inFlight !== null) return
+    scheduleEvaluation()
   }
 
   const commit = ({ revealPaths, validationPaths }: FieldCommitRequest) => {
     if (revealPaths.length > 0) {
       deps.markFieldsRevealed(revealPaths)
     }
-    if (validationPaths.length === 0) return
-
-    const scopeKey = fieldCommitScopeKey(validationPaths)
-    let state = scopes.get(scopeKey)
-    if (!state) {
-      state = {
-        generation: 0,
-        inFlightGeneration: null,
-        pendingMicrotask: false,
-        needsRerun: false,
-        latestValidationPaths: validationPaths,
-      }
-      scopes.set(scopeKey, state)
-    }
-
-    state.latestValidationPaths = validationPaths
-    state.generation += 1
-    scheduleValidation(scopeKey)
+    const scope = deps.resolveValidationScope(validationPaths)
+    enqueueValidation(scope)
   }
 
-  return { commit }
+  const mountDedupKey = (revealKey: string, sessionResetGeneration: number) =>
+    `${revealKey}\0${sessionResetGeneration}`
+
+  const releaseFieldMount = (release: FieldCommitMountRelease) => {
+    const dedupKey = mountDedupKey(release.revealKey, release.sessionResetGeneration)
+    pendingMountReports.delete(dedupKey)
+    queueMicrotask(() => {
+      if (pendingMountReports.has(dedupKey)) return
+      mountDedup.delete(dedupKey)
+    })
+  }
+
+  const flushMountReports = () => {
+    mountFlushScheduled = false
+    for (const [dedupKey, report] of pendingMountReports) {
+      if (mountDedup.has(dedupKey)) continue
+      mountDedup.add(dedupKey)
+      enqueueValidation(deps.resolveValidationScope([report.livePath]))
+    }
+    pendingMountReports.clear()
+  }
+
+  const reportFieldMount = (report: FieldCommitMountReport) => {
+    if (!report.revealKeyIsCommitted) return
+    if (report.livePathHasError) return
+
+    const dedupKey = mountDedupKey(report.revealKey, report.sessionResetGeneration)
+    if (mountDedup.has(dedupKey)) return
+
+    pendingMountReports.set(dedupKey, report)
+    if (mountFlushScheduled) return
+    mountFlushScheduled = true
+    queueMicrotask(flushMountReports)
+  }
+
+  const invalidate = () => {
+    pendingPaths.clear()
+    mountDedup.clear()
+    pendingMountReports.clear()
+    pathGenerationCounter += 1
+  }
+
+  return { commit, reportFieldMount, releaseFieldMount, invalidate }
 }

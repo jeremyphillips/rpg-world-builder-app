@@ -2,13 +2,14 @@
  * @vitest-environment jsdom
  */
 import * as React from 'react'
-import { act, renderHook } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import { FormProvider, useController, useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { FormUiProvider, useFormUiContext } from '../context/form-ui.context'
 import { makeResolver } from '../config/form-resolver'
+import { createMemoizedFormEvaluator } from '../lifecycle/memoized-form-evaluator.lib'
 import type { FormItem } from '../field-config'
 import { isPathRevealed } from '../errors/resolve-field-error-presentation.lib'
 import { FieldCommitSchedulerProvider } from './field-commit-scheduler.context'
@@ -17,15 +18,28 @@ import { useProgressiveFieldBinding } from './use-progressive-field-binding.clie
 const schema = z.object({ name: z.string().min(1, 'Name is required') })
 const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
 
-function TestProviders({ children }: { children: React.ReactNode }) {
+function TestProviders({
+  children,
+  evaluateFormProgressive: evaluateOverride,
+  fields: fieldsOverride,
+}: {
+  children: React.ReactNode
+  evaluateFormProgressive?: ReturnType<typeof createMemoizedFormEvaluator>
+  fields?: FormItem[]
+}) {
+  const resolvedFields = fieldsOverride ?? fields
   const form = useForm({
-    resolver: makeResolver(schema, fields),
+    resolver: makeResolver(schema, resolvedFields),
     defaultValues: { name: '' },
     mode: 'onSubmit',
   })
+  const evaluateFormProgressive = React.useMemo(
+    () => evaluateOverride ?? createMemoizedFormEvaluator(schema, resolvedFields),
+    [evaluateOverride, resolvedFields],
+  )
   return (
     <FormProvider {...form}>
-      <FormUiProvider fields={fields}>
+      <FormUiProvider fields={resolvedFields} evaluateFormProgressive={evaluateFormProgressive}>
         <FieldCommitSchedulerProvider>{children}</FieldCommitSchedulerProvider>
       </FormUiProvider>
     </FormProvider>
@@ -57,5 +71,103 @@ describe('useProgressiveFieldBinding', () => {
     })
 
     expect(isPathRevealed('name', result.current.ui.validationSessionRevealedPaths)).toBe(true)
+  })
+
+  it('runs one mount evaluation under StrictMode for an already-revealed field', async () => {
+    const evaluateFormProgressive = vi.fn((values: unknown) =>
+      createMemoizedFormEvaluator(schema, fields)(values),
+    )
+
+    function RevealedOnce({ children }: { children: React.ReactNode }) {
+      const { markFieldsRevealed } = useFormUiContext()
+      const marked = React.useRef(false)
+      React.useLayoutEffect(() => {
+        if (marked.current) return
+        marked.current = true
+        markFieldsRevealed(['name'])
+      }, [markFieldsRevealed])
+      return children
+    }
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <React.StrictMode>
+        <TestProviders evaluateFormProgressive={evaluateFormProgressive}>
+          <RevealedOnce>{children}</RevealedOnce>
+        </TestProviders>
+      </React.StrictMode>
+    )
+
+    renderHook(
+      () => {
+        const { field } = useController({ name: 'name' })
+        return useProgressiveFieldBinding({
+          field,
+          renderConfig: fields[0]!,
+          fullName: 'name',
+          boundPaths: ['name'],
+          commitPhase: 'blur',
+        })
+      },
+      { wrapper },
+    )
+
+    await waitFor(() => {
+      expect(evaluateFormProgressive).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('does not re-enqueue mount validation when the fields array reference changes', async () => {
+    const evaluateFormProgressive = vi.fn((values: unknown) =>
+      createMemoizedFormEvaluator(schema, fields)(values),
+    )
+
+    function RevealedOnce({ children }: { children: React.ReactNode }) {
+      const { markFieldsRevealed } = useFormUiContext()
+      const marked = React.useRef(false)
+      React.useLayoutEffect(() => {
+        if (marked.current) return
+        marked.current = true
+        markFieldsRevealed(['name'])
+      }, [markFieldsRevealed])
+      return children
+    }
+
+    function VariableFieldsProviders({ children }: { children: React.ReactNode }) {
+      const [fieldsProp, setFieldsProp] = React.useState<FormItem[]>(() => [...fields])
+      React.useEffect(() => {
+        setFieldsProp([...fields])
+      }, [])
+      return (
+        <TestProviders evaluateFormProgressive={evaluateFormProgressive} fields={fieldsProp}>
+          <RevealedOnce>{children}</RevealedOnce>
+        </TestProviders>
+      )
+    }
+
+    renderHook(
+      () => {
+        const { field } = useController({ name: 'name' })
+        return useProgressiveFieldBinding({
+          field,
+          renderConfig: fields[0]!,
+          fullName: 'name',
+          boundPaths: ['name'],
+          commitPhase: 'blur',
+        })
+      },
+      { wrapper: VariableFieldsProviders },
+    )
+
+    await waitFor(() => {
+      expect(evaluateFormProgressive).toHaveBeenCalledTimes(1)
+    })
+    evaluateFormProgressive.mockClear()
+
+    await act(async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(evaluateFormProgressive).not.toHaveBeenCalled()
   })
 })

@@ -1,4 +1,4 @@
-import { compileFormOwnership } from '../ownership/compile-form-ownership.lib'
+import { getMemoizedFormOwnership } from '../ownership/memoized-form-ownership.lib'
 import { lookupRegistryEntry } from '../config/field-registry.lib'
 import type { FormItem } from '../field-config'
 
@@ -23,7 +23,7 @@ export function resolveFieldCommitValidationScope(
 ): string[] {
   if (boundPaths.length === 0) return []
 
-  const { registry } = compileFormOwnership(fields)
+  const { registry } = getMemoizedFormOwnership(fields)
   const scope = new Set<string>(boundPaths)
 
   for (const boundPath of boundPaths) {

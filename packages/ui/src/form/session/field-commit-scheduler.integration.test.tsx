@@ -9,6 +9,7 @@ import { z } from 'zod'
 
 import { FormUiProvider, useFormUiContext } from '../context/form-ui.context'
 import { makeResolver } from '../config/form-resolver'
+import { createMemoizedFormEvaluator } from '../lifecycle/memoized-form-evaluator.lib'
 import type { FormItem } from '../field-config'
 import { isPathRevealed } from '../errors/resolve-field-error-presentation.lib'
 import {
@@ -25,9 +26,13 @@ function TestProviders({ children }: { children: React.ReactNode }) {
     defaultValues: { name: '' },
     mode: 'onSubmit',
   })
+  const evaluateFormProgressive = React.useMemo(
+    () => createMemoizedFormEvaluator(schema, fields),
+    [],
+  )
   return (
     <FormProvider {...form}>
-      <FormUiProvider fields={fields}>
+      <FormUiProvider fields={fields} evaluateFormProgressive={evaluateFormProgressive}>
         <FieldCommitSchedulerProvider>{children}</FieldCommitSchedulerProvider>
       </FormUiProvider>
     </FormProvider>

@@ -77,6 +77,7 @@ interface SchemaFormShellProps<TFieldValues extends FieldValues> {
   publishPresentationIssues?: FormIssue[]
   publishPresentationEnabled?: boolean
   validateSilently?: ValidateSilently
+  evaluateFormProgressive?: FormUiContextValue['evaluateFormProgressive']
   onResetValidationPresentation?: () => void
   onSubmit: (values: TFieldValues, form: UseFormReturn<TFieldValues>) => void
   /** Overrides default failed-submit navigation (expand keys + focus). */
@@ -163,6 +164,7 @@ function SchemaFormElement<TFieldValues extends FieldValues>({
   const requestSubmit = React.useCallback<SchemaFormRequestSubmit<TFieldValues>>(
     (handler, onInvalid) => {
       const resolvedHandler = handler ?? onSubmit
+      ui.notifySubmitValidationStarted()
       void form.handleSubmit(
         (values) => runSubmitHandler(values, resolvedHandler),
         (errors) => {
@@ -184,16 +186,19 @@ function SchemaFormElement<TFieldValues extends FieldValues>({
     <form
       id={formId}
       noValidate
-      onSubmit={form.handleSubmit(
-        (values) => runSubmitHandler(values, onSubmit),
-        (errors) => {
-          if (onInvalidSubmit) {
-            onInvalidSubmit(form, fields, formId, ui, errors)
-            return
-          }
-          navigateInvalidSubmit(form, fields, formId, ui, errors)
-        },
-      )}
+      onSubmit={(event) => {
+        ui.notifySubmitValidationStarted()
+        void form.handleSubmit(
+          (values) => runSubmitHandler(values, onSubmit),
+          (errors) => {
+            if (onInvalidSubmit) {
+              onInvalidSubmit(form, fields, formId, ui, errors)
+              return
+            }
+            navigateInvalidSubmit(form, fields, formId, ui, errors)
+          },
+        )(event)
+      }}
       className={className}
     >
       {children}
@@ -257,6 +262,7 @@ export function SchemaFormShell<TFieldValues extends FieldValues>({
   publishPresentationIssues,
   publishPresentationEnabled,
   validateSilently,
+  evaluateFormProgressive,
   onResetValidationPresentation,
   onSubmit,
   onInvalidSubmit,
@@ -289,6 +295,7 @@ export function SchemaFormShell<TFieldValues extends FieldValues>({
           publishPresentationIssues={publishPresentationIssues}
           publishPresentationEnabled={publishPresentationEnabled}
           validateSilently={validateSilently}
+          evaluateFormProgressive={evaluateFormProgressive}
           onResetValidationPresentation={onResetValidationPresentation}
         >
           <FieldCommitSchedulerProvider>

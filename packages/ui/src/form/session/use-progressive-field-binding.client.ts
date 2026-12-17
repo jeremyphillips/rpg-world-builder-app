@@ -9,8 +9,9 @@ import {
   resolveAssignOnValueChangeSiblingPath,
 } from '../config/field-assign-on-value-change.lib'
 import { useFormUiContext } from '../context/form-ui.context'
-import { isPathRevealed } from '../errors/resolve-field-error-presentation.lib'
-import { expandRevealKeysToLivePaths } from '../errors/validation-session-reveal-keys.lib'
+import { encodeFieldPathAsRevealKey } from '../errors/validation-session-reveal-keys.lib'
+import { collectArraySections } from '../errors/resolve-field-order'
+import { computeFormFieldStructureStamp } from '../ownership/form-field-structure-stamp.lib'
 import type { FieldConfig } from '../field-config'
 import { resolveFieldCommitPhase } from './field-commit-phase.lib'
 import type { FieldCommitPhase } from './field-commit.types'
@@ -33,29 +34,27 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
     boundPaths,
     commitPhase: commitPhaseOverride,
   } = options
-  const { getValues, setValue, unregister } = useFormContext<TFieldValues>()
-  const { fields, validationSessionRevealedPaths } = useFormUiContext()
-  const { commitField } = useFieldCommitScheduler()
+  const { getValues, setValue, unregister, getFieldState } = useFormContext<TFieldValues>()
+  const {
+    fields,
+    shouldSuppressProgressiveMountValidation,
+    validationSessionRevealedPaths,
+    sessionResetGeneration,
+  } = useFormUiContext()
+  const { commitField, reportFieldMount, releaseFieldMount } = useFieldCommitScheduler()
+  const fieldsRef = React.useRef(fields)
+  fieldsRef.current = fields
 
   const commitPhase = React.useMemo(
     () => commitPhaseOverride ?? resolveFieldCommitPhase(renderConfig),
     [commitPhaseOverride, renderConfig],
   )
 
+  const structureStamp = computeFormFieldStructureStamp(fields)
   const validationScopePaths = React.useMemo(
     () => resolveFieldCommitValidationScope(boundPaths, fields),
-    [boundPaths, fields],
+    [boundPaths, structureStamp],
   )
-
-  const pathRevealed = React.useMemo(() => {
-    const formValues = getValues() as Record<string, unknown>
-    const revealedPaths = expandRevealKeysToLivePaths(
-      validationSessionRevealedPaths,
-      fields,
-      formValues,
-    )
-    return boundPaths.some((path) => isPathRevealed(path, revealedPaths))
-  }, [boundPaths, fields, getValues, validationSessionRevealedPaths])
 
   const commit = React.useCallback(
     (reveal: boolean) => {
@@ -67,6 +66,46 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
     [boundPaths, commitField, validationScopePaths],
   )
 
+  React.useLayoutEffect(() => {
+    if (shouldSuppressProgressiveMountValidation()) {
+      return undefined
+    }
+
+    const currentFields = fieldsRef.current
+    const formValues = getValues() as Record<string, unknown>
+    const sections = collectArraySections([...currentFields], formValues)
+    const revealKey = encodeFieldPathAsRevealKey(fullName, sections, formValues)
+    const revealKeyIsCommitted = validationSessionRevealedPaths.has(revealKey)
+    const livePathHasError = Boolean(getFieldState(fullName).error)
+
+    const mountRelease = {
+      revealKey,
+      sessionResetGeneration: sessionResetGeneration ?? 0,
+    }
+
+    reportFieldMount({
+      livePath: fullName,
+      revealKey,
+      sessionResetGeneration: mountRelease.sessionResetGeneration,
+      revealKeyIsCommitted,
+      livePathHasError,
+    })
+
+    return () => {
+      releaseFieldMount(mountRelease)
+    }
+  }, [
+    boundPaths,
+    fullName,
+    getFieldState,
+    getValues,
+    releaseFieldMount,
+    reportFieldMount,
+    sessionResetGeneration,
+    shouldSuppressProgressiveMountValidation,
+    validationSessionRevealedPaths,
+  ])
+
   const { isTouched } = useFormState({ name: fullName, exact: true })
   const blurCommitLatch = React.useRef(false)
 
@@ -75,11 +114,6 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
     blurCommitLatch.current = true
     commit(true)
   }, [commit, commitPhase, isTouched])
-
-  React.useLayoutEffect(() => {
-    if (!pathRevealed) return
-    commit(false)
-  }, [commit, fullName, pathRevealed])
 
   return React.useMemo(
     () => ({
@@ -108,7 +142,13 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
 
         if (commitPhase === 'change') {
           commit(true)
-        } else if (pathRevealed) {
+          return
+        }
+
+        const formValues = getValues() as Record<string, unknown>
+        const sections = collectArraySections([...fields], formValues)
+        const revealKey = encodeFieldPathAsRevealKey(fullName, sections, formValues)
+        if (validationSessionRevealedPaths.has(revealKey)) {
           commit(false)
         }
       },
@@ -117,12 +157,14 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
       commit,
       commitPhase,
       field,
+      fields,
+      fullName,
       getValues,
       namePrefix,
-      pathRevealed,
       renderConfig.assignOnValueChange,
       setValue,
       unregister,
+      validationSessionRevealedPaths,
     ],
   )
 }

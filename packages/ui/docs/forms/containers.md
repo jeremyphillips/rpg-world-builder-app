@@ -662,8 +662,10 @@ Standard fields share one presentation policy via `resolvePresentedFieldError` /
   number), **change** (select, switch, chips, radio, combobox, segmented control), and **composite**
   scopes for joined pair, input-select, inline sentence, and dice formula. After a path is revealed,
   later edits on that path revalidate on change; keystrokes before the first blur do not reveal.
-  Showing a dependent again does not count as a commit — only hide/show after a prior commit restores
-  chrome if the issue is still present. Tab switches do not reveal or revalidate inactive panels.
+  Reveal-set updates alone do not schedule validation — the user commit owns the first evaluation for
+  that gesture. Remount refresh is a scheduler mount check (revealed key already committed, live path
+  has no error); showing a dependent again after hide can restore chrome without a new commit. Tab
+  switches do not reveal or revalidate inactive panels.
 - **Error text**, **`aria-invalid`**, and **`aria-describedby`** come only from
   `useFieldErrorPresentation` / `resolvePresentedFieldValidation`. Production binders must not paint
   `fieldState.error` directly. Message regions mount only for presentable content (hint, non-empty

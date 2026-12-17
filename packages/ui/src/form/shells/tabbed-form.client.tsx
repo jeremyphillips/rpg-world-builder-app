@@ -235,7 +235,7 @@ export function TabbedForm<TFieldValues extends FieldValues>({
   const markSubmitAttempted = React.useCallback(() => {
     setHasAttemptedSubmit(true)
   }, [])
-  const { form, formDefaults, validateSilently } = useTabbedFormSetup({
+  const { form, formDefaults, validateSilently, evaluateFormProgressive } = useTabbedFormSetup({
     schema,
     tabs,
     defaultValues,
@@ -332,6 +332,7 @@ export function TabbedForm<TFieldValues extends FieldValues>({
         publishPresentationEnabled={publishPresentationEnabled}
         onResetValidationPresentation={onResetValidationPresentation}
         validateSilently={validateSilently as ValidateSilently}
+        evaluateFormProgressive={evaluateFormProgressive}
         producerBoundary={producerBoundary}
         onInvalidSubmit={handleInvalidSubmit}
         onSubmit={onSubmit}

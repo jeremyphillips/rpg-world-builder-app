@@ -7,10 +7,8 @@ import type { ArrayItemIssueGroup } from '../errors/form-issue.types'
 import { groupIssuesForItemPrefix } from '../errors/group-form-issues'
 import type { FormItem } from '../field-config'
 import { collectArraySections, resolveSectionFieldOrder } from '../errors/resolve-field-order'
-import {
-  expandRevealKeysToLivePaths,
-  encodeFieldPathAsRevealKey,
-} from '../errors/validation-session-reveal-keys.lib'
+import { encodeFieldPathAsRevealKey } from '../errors/validation-session-reveal-keys.lib'
+import { useFormValidationRevealProjection } from './use-form-validation-reveal-projection.client'
 import {
   isPathRevealed,
   isPresentationSessionExpanded,
@@ -22,6 +20,7 @@ import { useFormValidationSessionProjection } from './use-form-validation-sessio
 export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
   const session = useFormValidationSessionProjection(fieldsOverride)
   const { validationSessionRevealedPaths } = useFormUiContext()
+  const revealedPaths = useFormValidationRevealProjection()
   const {
     fields,
     issues,
@@ -32,10 +31,6 @@ export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
     validationPresentation,
   } = session
   const formValues = (useWatch() ?? {}) as Record<string, unknown>
-  const revealedPaths = React.useMemo(
-    () => expandRevealKeysToLivePaths(validationSessionRevealedPaths, fields, formValues),
-    [fields, formValues, validationSessionRevealedPaths],
-  )
   const arraySections = React.useMemo(
     () => collectArraySections(fields, formValues),
     [fields, formValues],

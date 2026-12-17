@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { useController, type UseFormReturn } from 'react-hook-form'
 
 import type { FormItem } from '../field-config'
+import * as memoizedEvaluator from '../lifecycle/memoized-form-evaluator.lib'
 import { defineDependentField } from '../form-authoring'
 import { useFormUiContext } from '../context/form-ui.context'
 import { useFormValidationPresentation } from '../hooks/use-form-validation-presentation.client'
@@ -75,6 +76,27 @@ const schema = z.object({
   name: z.string().min(1, 'Name is required'),
 })
 
+const progressiveEvaluateSpy = vi.fn()
+
+function installProgressiveEvaluateSpy() {
+  const originalCreate = memoizedEvaluator.createMemoizedFormEvaluator
+  let factoryCalls = 0
+  vi.spyOn(memoizedEvaluator, 'createMemoizedFormEvaluator').mockImplementation(
+    (formSchema, formFields) => {
+      factoryCalls += 1
+      const inner = originalCreate(formSchema, formFields)
+      // `<Form>` builds resolver evaluation first, progressive evaluation second.
+      if (factoryCalls % 2 !== 0) {
+        return inner
+      }
+      return (values) => {
+        progressiveEvaluateSpy(values)
+        return inner(values)
+      }
+    },
+  )
+}
+
 describe('progressive validation presentation', () => {
   it('reveals conditional required fields without error text until touch', async () => {
     const user = userEvent.setup()
@@ -103,31 +125,38 @@ describe('progressive validation presentation', () => {
   })
 
   it('shows all eligible errors after failed submit', async () => {
-    const user = userEvent.setup()
-    const fields: FormItem[] = [
-      { type: 'text', name: 'name', label: 'Name', required: true },
-      defineDependentField({
-        kind: 'dependent',
-        controller: { type: 'switch', name: 'enabled', label: 'Enabled' },
-        dependents: {
-          fields: [{ type: 'text', name: 'detail', label: 'Detail', required: true }],
-        },
-      }),
-    ]
+    installProgressiveEvaluateSpy()
+    try {
+      const user = userEvent.setup()
+      const fields: FormItem[] = [
+        { type: 'text', name: 'name', label: 'Name', required: true },
+        defineDependentField({
+          kind: 'dependent',
+          controller: { type: 'switch', name: 'enabled', label: 'Enabled' },
+          dependents: {
+            fields: [{ type: 'text', name: 'detail', label: 'Detail', required: true }],
+          },
+        }),
+      ]
 
-    render(
-      <Form
-        schema={schema}
-        fields={fields}
-        defaultValues={{ enabled: true, name: '', detail: '' }}
-        onSubmit={vi.fn()}
-        footer={<button type="submit">Save</button>}
-      />,
-    )
+      render(
+        <Form
+          schema={schema}
+          fields={fields}
+          defaultValues={{ enabled: true, name: '', detail: '' }}
+          onSubmit={vi.fn()}
+          footer={<button type="submit">Save</button>}
+        />,
+      )
 
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText('Name is required')).toBeInTheDocument()
-    expect(screen.getByText('Detail is required')).toBeInTheDocument()
+      progressiveEvaluateSpy.mockClear()
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+      expect(await screen.findByText('Name is required')).toBeInTheDocument()
+      expect(screen.getByText('Detail is required')).toBeInTheDocument()
+      expect(progressiveEvaluateSpy).not.toHaveBeenCalled()
+    } finally {
+      vi.restoreAllMocks()
+    }
   })
 
   it('reveals a required text field when validation runs after commit', async () => {
@@ -388,48 +417,56 @@ describe('progressive validation presentation', () => {
   })
 
   it('remembers reveal after hiding and showing a committed dependent', async () => {
-    const user = userEvent.setup()
-    const fields: FormItem[] = [
-      defineDependentField({
-        kind: 'dependent',
-        controller: { type: 'switch', name: 'enabled', label: 'Enabled' },
-        dependents: {
-          fields: [{ type: 'text', name: 'detail', label: 'Detail', required: true }],
-        },
-      }),
-    ]
+    installProgressiveEvaluateSpy()
+    try {
+      const user = userEvent.setup()
+      const fields: FormItem[] = [
+        defineDependentField({
+          kind: 'dependent',
+          controller: { type: 'switch', name: 'enabled', label: 'Enabled' },
+          dependents: {
+            fields: [{ type: 'text', name: 'detail', label: 'Detail', required: true }],
+          },
+        }),
+      ]
 
-    render(
-      <Form
-        schema={schema}
-        fields={fields}
-        defaultValues={{ enabled: true, detail: '' }}
-        onSubmit={vi.fn()}
-        footer={<RevealState path="detail" />}
-      />,
-    )
+      render(
+        <Form
+          schema={schema}
+          fields={fields}
+          defaultValues={{ enabled: true, detail: '' }}
+          onSubmit={vi.fn()}
+          footer={<RevealState path="detail" />}
+        />,
+      )
 
-    const detail = screen.getByRole('textbox', { name: 'Detail' })
-    await user.click(detail)
-    await user.tab()
+      const detail = screen.getByRole('textbox', { name: 'Detail' })
+      await user.click(detail)
+      await user.tab()
 
-    await waitFor(() => {
-      expect(screen.getByTestId('reveal:detail')).toHaveAttribute('data-revealed', 'yes')
-      expect(screen.getByText('Detail is required')).toBeInTheDocument()
-    })
+      await waitFor(() => {
+        expect(screen.getByTestId('reveal:detail')).toHaveAttribute('data-revealed', 'yes')
+        expect(screen.getByText('Detail is required')).toBeInTheDocument()
+      })
 
-    await user.click(screen.getByRole('switch', { name: 'Enabled' }))
-    await waitFor(() => {
-      expect(screen.queryByText('Detail is required')).not.toBeInTheDocument()
-    })
+      await user.click(screen.getByRole('switch', { name: 'Enabled' }))
+      await waitFor(() => {
+        expect(screen.queryByText('Detail is required')).not.toBeInTheDocument()
+      })
 
-    await user.click(screen.getByRole('switch', { name: 'Enabled' }))
-    const detailAgain = await screen.findByRole('textbox', { name: 'Detail' })
-    await waitFor(() => {
-      expect(screen.getByTestId('reveal:detail')).toHaveAttribute('data-revealed', 'yes')
-      expect(screen.getByText('Detail is required')).toBeInTheDocument()
-      expect(detailAgain).toHaveAttribute('aria-invalid', 'true')
-    })
+      progressiveEvaluateSpy.mockClear()
+
+      await user.click(screen.getByRole('switch', { name: 'Enabled' }))
+      const detailAgain = await screen.findByRole('textbox', { name: 'Detail' })
+      await waitFor(() => {
+        expect(screen.getByTestId('reveal:detail')).toHaveAttribute('data-revealed', 'yes')
+        expect(screen.getByText('Detail is required')).toBeInTheDocument()
+        expect(detailAgain).toHaveAttribute('aria-invalid', 'true')
+      })
+      expect(progressiveEvaluateSpy.mock.calls.length).toBeLessThanOrEqual(1)
+    } finally {
+      vi.restoreAllMocks()
+    }
   })
 
   it('clears reveal on resetValidationPresentation until the field is committed again', async () => {
@@ -764,104 +801,114 @@ describe('progressive validation presentation', () => {
   })
 
   it('keeps array row reveal on the stable identity after reorder', async () => {
-    const user = userEvent.setup()
-    const traitsSchema = z.object({
-      traits: z.array(
-        z.object({
-          id: z.string(),
-          name: z.string().min(1, 'Trait name is required'),
-        }),
-      ),
-    })
-    const fields: FormItem[] = [
-      {
-        kind: 'slot',
-        composition: 'effect',
-        name: '_registerTraitIds',
-        render: () => (
-          <>
-            <RegisterArrayItemDomainId name="traits.0.id" />
-            <RegisterArrayItemDomainId name="traits.1.id" />
-          </>
+    installProgressiveEvaluateSpy()
+    try {
+      const user = userEvent.setup()
+      const traitsSchema = z.object({
+        traits: z.array(
+          z.object({
+            id: z.string(),
+            name: z.string().min(1, 'Trait name is required'),
+          }),
         ),
-      },
-      {
-        kind: 'array',
-        name: 'traits',
-        heading: { label: 'Traits' },
-        item: { collapseKey: 'id' },
-        fields: [{ type: 'text', name: 'name', label: 'Name', required: true }],
-        addAction: { label: 'Add trait' },
-        min: 2,
-      },
-    ]
-    let formRef: UseFormReturn<z.infer<typeof traitsSchema>> | undefined
-
-    render(
-      <Form
-        schema={traitsSchema}
-        fields={fields}
-        defaultValues={{
-          traits: [
-            { id: 't1', name: '' },
-            { id: 't2', name: 'ok' },
-          ],
-        }}
-        onSubmit={vi.fn()}
-        footer={(form) => {
-          formRef = form
-          return (
+      })
+      const fields: FormItem[] = [
+        {
+          kind: 'slot',
+          composition: 'effect',
+          name: '_registerTraitIds',
+          render: () => (
             <>
-              <RevealState path="traits.0.name" />
-              <RevealState path="traits.1.name" />
-              <StableRevealProbe stableKey="traits:t1:name" />
-              <button
-                type="button"
-                onClick={() => {
-                  const traits = form.getValues('traits')
-                  form.setValue('traits', [traits[1]!, traits[0]!], {
-                    shouldValidate: false,
-                    shouldDirty: true,
-                  })
-                }}
-              >
-                Reverse traits
-              </button>
+              <RegisterArrayItemDomainId name="traits.0.id" />
+              <RegisterArrayItemDomainId name="traits.1.id" />
             </>
-          )
-        }}
-      />,
-    )
+          ),
+        },
+        {
+          kind: 'array',
+          name: 'traits',
+          heading: { label: 'Traits' },
+          item: { collapseKey: 'id' },
+          fields: [{ type: 'text', name: 'name', label: 'Name', required: true }],
+          addAction: { label: 'Add trait' },
+          min: 2,
+        },
+      ]
+      let formRef: UseFormReturn<z.infer<typeof traitsSchema>> | undefined
 
-    const nameInputs = screen.getAllByRole('textbox', { name: 'Name' })
-    await user.click(nameInputs[0]!)
-    fireEvent.blur(nameInputs[0]!)
+      render(
+        <Form
+          schema={traitsSchema}
+          fields={fields}
+          defaultValues={{
+            traits: [
+              { id: 't1', name: '' },
+              { id: 't2', name: 'ok' },
+            ],
+          }}
+          onSubmit={vi.fn()}
+          footer={(form) => {
+            formRef = form
+            return (
+              <>
+                <RevealState path="traits.0.name" />
+                <RevealState path="traits.1.name" />
+                <StableRevealProbe stableKey="traits:t1:name" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const traits = form.getValues('traits')
+                    form.setValue('traits', [traits[1]!, traits[0]!], {
+                      shouldValidate: false,
+                      shouldDirty: true,
+                    })
+                  }}
+                >
+                  Reverse traits
+                </button>
+              </>
+            )
+          }}
+        />,
+      )
 
-    await waitFor(() => {
+      const nameInputs = screen.getAllByRole('textbox', { name: 'Name' })
+      await user.click(nameInputs[0]!)
+      fireEvent.blur(nameInputs[0]!)
+
+      await waitFor(() => {
+        expect(screen.getByTestId('stable-reveal:traits:t1:name')).toHaveAttribute(
+          'data-revealed',
+          'yes',
+        )
+        expect(formRef!.getFieldState('traits.0.name').error?.message).toBe(
+          'Trait name is required',
+        )
+      })
+
+      progressiveEvaluateSpy.mockClear()
+
+      await user.click(screen.getByRole('button', { name: 'Reverse traits' }))
+
+      await waitFor(() => {
+        expect(formRef!.getValues('traits')[0]?.id).toBe('t2')
+        expect(formRef!.getValues('traits')[1]?.id).toBe('t1')
+      })
+      expect(progressiveEvaluateSpy.mock.calls.length).toBeLessThanOrEqual(1)
+
+      const reorderedInputs = screen.getAllByRole('textbox', { name: 'Name' })
+      expect(reorderedInputs[0]).toHaveValue('ok')
+      expect(reorderedInputs[1]).toHaveValue('')
+      expect(screen.getByTestId('reveal:traits.0.name')).toHaveAttribute('data-revealed', 'no')
+      expect(screen.getByTestId('reveal:traits.1.name')).toHaveAttribute('data-revealed', 'yes')
       expect(screen.getByTestId('stable-reveal:traits:t1:name')).toHaveAttribute(
         'data-revealed',
         'yes',
       )
-      expect(formRef!.getFieldState('traits.0.name').error?.message).toBe('Trait name is required')
-    })
-
-    await user.click(screen.getByRole('button', { name: 'Reverse traits' }))
-
-    await waitFor(() => {
-      expect(formRef!.getValues('traits')[0]?.id).toBe('t2')
-      expect(formRef!.getValues('traits')[1]?.id).toBe('t1')
-    })
-
-    const reorderedInputs = screen.getAllByRole('textbox', { name: 'Name' })
-    expect(reorderedInputs[0]).toHaveValue('ok')
-    expect(reorderedInputs[1]).toHaveValue('')
-    expect(screen.getByTestId('reveal:traits.0.name')).toHaveAttribute('data-revealed', 'no')
-    expect(screen.getByTestId('reveal:traits.1.name')).toHaveAttribute('data-revealed', 'yes')
-    expect(screen.getByTestId('stable-reveal:traits:t1:name')).toHaveAttribute(
-      'data-revealed',
-      'yes',
-    )
-    expect(reorderedInputs[1]).toHaveValue('')
+      expect(reorderedInputs[1]).toHaveValue('')
+    } finally {
+      vi.restoreAllMocks()
+    }
   })
 
   it('clears reveal after a successful save resets the validation session', async () => {
