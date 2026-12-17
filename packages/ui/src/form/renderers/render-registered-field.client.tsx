@@ -47,7 +47,7 @@ export function renderRegisteredField<TControl>(
   useLateBaselineRegistration(resolved.fullName, authoredDefault)
   const retainedValue =
     renderConfig.shouldUnregister === false ? getValues(resolved.fullName) : undefined
-  const { field } = useController({
+  const { field, fieldState } = useController({
     name: resolved.fullName,
     defaultValue: retainedValue !== undefined ? retainedValue : authoredDefault,
     ...(renderConfig.shouldUnregister === undefined
@@ -69,7 +69,7 @@ export function renderRegisteredField<TControl>(
     boundPaths,
     commitPhase: registration.commitPhase,
   })
-  const validation = useFieldErrorPresentation(undefined, resolved.fullName)
+  const validation = useFieldErrorPresentation(fieldState.error?.message, resolved.fullName)
   assertOptionalDisclosureFieldConfig(resolved.authored)
   const labelVisibility = resolveFieldLabelVisibility(renderConfig)
   const binding = registration.value(renderConfig)

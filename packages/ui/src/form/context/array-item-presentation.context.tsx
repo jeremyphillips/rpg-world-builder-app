@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 
+import { resolvePresentedIssueInlineMessage } from '../errors/field-presentation-error.lib'
 import { resolveFieldErrorMessage } from '../errors/resolve-field-error-message'
 import {
   findRoutedIssueForFieldPath,
@@ -60,10 +61,12 @@ export function resolvePresentedFieldError(
   fieldPath: string | undefined,
   presentation: FieldValidationPresentationState,
 ): Pick<FieldErrorPresentation, 'error' | 'invalid'> & { hasError: boolean } {
-  const underlyingMessage =
+  const issueMessage =
     fieldPath !== undefined
       ? resolveFieldIssueDisplayMessage(fieldPath, presentation.issues)
-      : resolveFieldErrorMessage(typeof message === 'string' ? message : undefined)
+      : undefined
+  const rhfMessage = resolveFieldErrorMessage(typeof message === 'string' ? message : undefined)
+  const underlyingMessage = fieldPath !== undefined ? (issueMessage ?? rhfMessage) : rhfMessage
   const session = {
     validationPresentation: presentation.validationPresentation,
     hasAttemptedSubmit: presentation.hasAttemptedSubmit,
@@ -87,7 +90,14 @@ export function resolvePresentedFieldError(
           presentation.revealedPaths,
         )
       : Boolean(underlyingMessage)
-  const visibleError = showPresentation ? underlyingMessage : undefined
+  const routedIssue =
+    fieldPath !== undefined
+      ? findRoutedIssueForFieldPath(presentation.issues, fieldPath)
+      : undefined
+  const visibleError =
+    showPresentation && hasError
+      ? (underlyingMessage ?? resolvePresentedIssueInlineMessage(routedIssue, message))
+      : undefined
 
   return {
     error: visibleError,

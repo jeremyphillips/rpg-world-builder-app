@@ -110,6 +110,11 @@ describe('progressive validation presentation', () => {
       expect(formRef!.getFieldState('name').error?.message).toBe('Name is required')
     })
     expect(screen.queryByText('Name is required')).not.toBeInTheDocument()
+    const unrevealedInput = screen.getByRole('textbox', { name: 'Name' })
+    expect(unrevealedInput).not.toHaveAttribute('aria-invalid', 'true')
+    expect(
+      unrevealedInput.closest('[data-field-anatomy]')?.querySelector('[data-field-message-region]'),
+    ).toBeNull()
   })
 
   it('does not reveal a required text field on keystrokes before the first blur', async () => {
@@ -159,7 +164,13 @@ describe('progressive validation presentation', () => {
     await waitFor(() => {
       expect(formRef!.getFieldState('name').error?.message).toBe('Name is required')
     })
-    expect(input).not.toHaveAttribute('aria-invalid', 'true')
+    await waitFor(() => {
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByText('Name is required')).toBeInTheDocument()
+    })
+    expect(
+      input.closest('[data-field-anatomy]')?.querySelector('[data-field-message-region]'),
+    ).not.toBeNull()
   })
 
   it('reveals an invalid switch on first change without waiting for blur', async () => {
@@ -192,7 +203,10 @@ describe('progressive validation presentation', () => {
     await waitFor(() => {
       expect(formRef!.getFieldState('accept').error?.message).toBe('Must accept terms')
     })
-    expect(toggle).not.toHaveAttribute('aria-invalid', 'true')
+    await waitFor(() => {
+      expect(toggle).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByText('Must accept terms')).toBeInTheDocument()
+    })
   })
 
   it('does not run a second change-commit validation when a switch only blurs', async () => {
@@ -259,6 +273,11 @@ describe('progressive validation presentation', () => {
     })
     await waitFor(() => {
       expect(formRef!.getFieldState('rarity').error?.message).toBe('Pick rare')
+    })
+    await waitFor(() => {
+      const rarityControl = screen.getByRole('combobox', { name: 'Rarity' })
+      expect(rarityControl).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByText('Pick rare')).toBeInTheDocument()
     })
   })
 

@@ -81,7 +81,7 @@ export function FieldLayout({
     hintPosition,
     controlSize: contextControlSize,
     autoRowIntrinsicSizing,
-    hasError,
+    hasErrorMessage,
     hasHint,
     hasDerivedMeta,
     reserveDerivedMetaSpace,
@@ -149,7 +149,7 @@ export function FieldLayout({
     showMessageRegion,
     hintPosition,
     hasHint,
-    hasError,
+    hasErrorMessage,
     hasDerivedMeta,
     reserveDerivedMetaSpace,
   })
