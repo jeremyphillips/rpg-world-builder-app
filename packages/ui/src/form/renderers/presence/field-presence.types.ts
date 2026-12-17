@@ -3,6 +3,7 @@ import type { ControllerRenderProps } from 'react-hook-form'
 
 import type { FieldSize } from '../../../components/field/anatomy/field.client'
 import type { ConfirmBeforeClearConfig, OptionalDisclosureIntent } from '../../field-config'
+import type { FieldCommitPhase } from '../../session/field-commit.types'
 import type { FieldConfig } from '../../field-config'
 import type { FieldShellProps } from '../field-shell-props.lib'
 import type { ValueBinding } from './value-binding'
@@ -66,6 +67,8 @@ export type FieldRegistration<TControl, TChrome = RegisteredFieldChrome> = {
   disclosureEnabled?: (config: FieldConfig) => boolean
   /** Plain `dependsOn` paths whose watched values become `chrome.revision` in the binder. */
   revisionDependsOn?: (config: FieldConfig) => readonly string[]
+  /** Progressive validation commit phase when it differs from the type default. */
+  commitPhase?: FieldCommitPhase
 }
 
 export type FieldPresenceRegionNodes = {

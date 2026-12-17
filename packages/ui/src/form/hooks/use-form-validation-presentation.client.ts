@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useFormContext, useFormState, useWatch } from 'react-hook-form'
+import { useWatch } from 'react-hook-form'
 
 import type { ArrayItemIssueGroup } from '../errors/form-issue.types'
 import { groupIssuesForItemPrefix } from '../errors/group-form-issues'
@@ -124,86 +124,4 @@ export function useArrayItemIssues(
     () => groupIssuesForItemPrefix(issues, itemPrefix, arrayPath, itemIndex, fieldOrder),
     [issues, itemPrefix, arrayPath, itemIndex, fieldOrder],
   )
-}
-
-const DEFAULT_DEBOUNCE_MS = 300
-
-function useDebouncedCallback(callback: () => void, delayMs: number) {
-  const timeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  React.useEffect(
-    () => () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current)
-    },
-    [],
-  )
-
-  return React.useCallback(() => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current)
-    timeoutRef.current = setTimeout(() => {
-      timeoutRef.current = null
-      callback()
-    }, delayMs)
-  }, [callback, delayMs])
-}
-
-/** Debounced `trigger(arrayPath)` when watched driver fields change on a touched row. */
-export function useDebouncedArrayItemValidationTrigger(
-  arrayPath: string,
-  itemPrefix: string,
-  driverFieldNames: readonly string[],
-  debounceMs = DEFAULT_DEBOUNCE_MS,
-) {
-  const { trigger } = useFormContext()
-  const { touchedFields } = useFormState()
-  const watchedDrivers = useWatch({
-    name: driverFieldNames.map((fieldName) => `${itemPrefix}.${fieldName}`),
-  })
-
-  const touchedPaths = React.useMemo(() => flattenTouchedPaths(touchedFields), [touchedFields])
-  const rowTouched = isItemPrefixTouched(itemPrefix, touchedPaths)
-
-  const debouncedTrigger = useDebouncedCallback(() => {
-    void trigger(arrayPath)
-  }, debounceMs)
-
-  React.useEffect(() => {
-    if (!rowTouched) return
-    debouncedTrigger()
-  }, [rowTouched, watchedDrivers, debouncedTrigger])
-}
-
-/** Debounced `trigger(arrayPath)` when any row in the array has been touched. */
-export function useDebouncedArrayValidationTrigger(
-  arrayPath: string,
-  driverFieldNames: readonly string[],
-  debounceMs = DEFAULT_DEBOUNCE_MS,
-) {
-  const { trigger } = useFormContext()
-  const { touchedFields } = useFormState()
-  const items = useWatch({ name: arrayPath }) as unknown[] | undefined
-
-  const touchedPaths = React.useMemo(() => flattenTouchedPaths(touchedFields), [touchedFields])
-
-  const signature = React.useMemo(() => {
-    if (!Array.isArray(items)) return ''
-    return items
-      .map((item, index) => {
-        if (!isItemPrefixTouched(`${arrayPath}.${index}`, touchedPaths)) return ''
-        if (typeof item !== 'object' || item === null) return String(index)
-        return driverFieldNames
-          .map((fieldName) => `${index}:${String((item as Record<string, unknown>)[fieldName])}`)
-          .join('|')
-      })
-      .join(';')
-  }, [arrayPath, driverFieldNames, items, touchedPaths])
-
-  const debouncedTrigger = useDebouncedCallback(() => {
-    void trigger(arrayPath)
-  }, debounceMs)
-
-  React.useEffect(() => {
-    if (!signature) return
-    debouncedTrigger()
-  }, [signature, debouncedTrigger])
 }

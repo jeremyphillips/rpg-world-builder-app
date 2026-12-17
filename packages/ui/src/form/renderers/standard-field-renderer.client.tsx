@@ -1,16 +1,10 @@
 'use client'
 
 import * as React from 'react'
-import { useController, useFormContext, useFormState } from 'react-hook-form'
+import { useController, useFormContext } from 'react-hook-form'
 
-import {
-  applyFieldAssignOnValueChange,
-  resolveAssignOnValueChangeSiblingPath,
-} from '../config/field-assign-on-value-change.lib'
 import { assertOptionalDisclosureFieldConfig } from '../config/optional-disclosure-config.lib'
 import { useFieldErrorPresentation } from '../context/array-item-presentation.context'
-import { useFormUiContext } from '../context/form-ui.context'
-import { isPathRevealed } from '../errors/resolve-field-error-presentation.lib'
 import { useFileFieldRemotePreview } from '../context/file-field-props.context'
 import {
   fieldDefaultValue,
@@ -28,6 +22,7 @@ import type { StandardRegistryFieldConfig } from './field-renderer-families.lib'
 import type { ResolvedFieldRender } from './field-resolved-render.types'
 import type { FieldRegistration } from './presence/field-presence.types'
 import { useLateBaselineRegistration } from '../session/form-session-baseline.client'
+import { useProgressiveFieldBinding } from '../session/use-progressive-field-binding.client'
 import { renderRegisteredField } from './render-registered-field.client'
 
 /**
@@ -66,8 +61,7 @@ function FunctionStandardField({
   render: (args: RenderArgs<FieldType>) => React.ReactElement
 }) {
   const renderConfig = resolved.config as StandardRegistryFieldConfig
-  const { getFieldState, getValues, setValue, trigger, unregister } = useFormContext()
-  const { markFieldsRevealed, validationSessionRevealedPaths } = useFormUiContext()
+  const { getValues } = useFormContext()
   const authoredDefault = fieldDefaultValue(resolved.authored)
   useLateBaselineRegistration(resolved.fullName, authoredDefault)
   const retainedValue =
@@ -79,7 +73,6 @@ function FunctionStandardField({
       ? {}
       : { shouldUnregister: renderConfig.shouldUnregister }),
   })
-  const formState = useFormState({ name: resolved.fullName, exact: true })
   const boundPaths = React.useMemo(
     () =>
       resolveFieldConfigBoundNames(renderConfig).map((name) =>
@@ -87,39 +80,13 @@ function FunctionStandardField({
       ),
     [resolved.namePrefix, renderConfig],
   )
-  const runFieldTrigger = React.useCallback(() => {
-    markFieldsRevealed(boundPaths)
-    void trigger(boundPaths.length === 1 ? boundPaths[0]! : boundPaths, { shouldFocus: false })
-  }, [boundPaths, markFieldsRevealed, trigger])
-  const progressiveField = {
-    ...field,
-    onBlur: () => {
-      field.onBlur()
-      runFieldTrigger()
-    },
-    onChange: (value: Parameters<typeof field.onChange>[0]) => {
-      const assign = renderConfig.assignOnValueChange
-      const siblingPath = assign
-        ? resolveAssignOnValueChangeSiblingPath(resolved.namePrefix, assign.siblingName)
-        : undefined
-      const siblingBeforeChange = siblingPath ? getValues(siblingPath) : undefined
-      field.onChange(value)
-      applyFieldAssignOnValueChange(assign, {
-        namePrefix: resolved.namePrefix,
-        getValues,
-        setValue,
-        unregister,
-        nextValue: value,
-        siblingBeforeChange,
-      })
-      const pathCommitted = boundPaths.some((path) =>
-        isPathRevealed(path, validationSessionRevealedPaths),
-      )
-      if (getFieldState(resolved.fullName, formState).isTouched || pathCommitted) {
-        runFieldTrigger()
-      }
-    },
-  }
+  const progressiveField = useProgressiveFieldBinding({
+    field,
+    renderConfig,
+    fullName: resolved.fullName,
+    namePrefix: resolved.namePrefix,
+    boundPaths,
+  })
   const remotePreview = useFileFieldRemotePreview(resolveFieldConfigPrimaryName(resolved.authored))
   const validation = useFieldErrorPresentation(undefined, resolved.fullName)
   assertOptionalDisclosureFieldConfig(resolved.authored)

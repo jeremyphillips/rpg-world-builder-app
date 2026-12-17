@@ -1,11 +1,28 @@
+/**
+ * @vitest-environment jsdom
+ */
 import { z } from 'zod'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import type { UseFormReturn } from 'react-hook-form'
 
 import type { FormItem } from '../field-config'
 import { defineDependentField } from '../form-authoring'
+import { useFormUiContext } from '../context/form-ui.context'
+import { isPathRevealed } from '../errors/resolve-field-error-presentation.lib'
 import { Form } from '../shells/form.client'
+
+function RevealState({ path }: { path: string }) {
+  const { validationSessionRevealedPaths } = useFormUiContext()
+  return (
+    <span
+      data-testid={`reveal:${path}`}
+      data-revealed={isPathRevealed(path, validationSessionRevealedPaths) ? 'yes' : 'no'}
+      aria-hidden
+    />
+  )
+}
 
 const schema = z.object({
   enabled: z.boolean(),
@@ -66,6 +83,183 @@ describe('progressive validation presentation', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Name is required')).toBeInTheDocument()
     expect(screen.getByText('Detail is required')).toBeInTheDocument()
+  })
+
+  it('reveals a required text field when validation runs after commit', async () => {
+    let formRef: UseFormReturn<{ name: string }> | undefined
+    const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
+
+    render(
+      <Form
+        schema={schema.pick({ name: true })}
+        fields={fields}
+        defaultValues={{ name: '' }}
+        onSubmit={vi.fn()}
+        footer={(form) => {
+          formRef = form
+          return null
+        }}
+      />,
+    )
+
+    await act(async () => {
+      await formRef!.trigger('name')
+    })
+
+    await waitFor(() => {
+      expect(formRef!.getFieldState('name').error?.message).toBe('Name is required')
+    })
+    expect(screen.queryByText('Name is required')).not.toBeInTheDocument()
+  })
+
+  it('does not reveal a required text field on keystrokes before the first blur', async () => {
+    const user = userEvent.setup()
+    const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
+
+    render(
+      <Form
+        schema={schema.pick({ name: true })}
+        fields={fields}
+        defaultValues={{ name: '' }}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    const input = screen.getByRole('textbox', { name: 'Name' })
+    await user.type(input, 'a')
+    expect(screen.queryByText('Name is required')).not.toBeInTheDocument()
+    expect(input).not.toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('reveals a required text field on first blur', async () => {
+    const user = userEvent.setup()
+    let formRef: UseFormReturn<{ name: string }> | undefined
+    const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
+
+    render(
+      <Form
+        schema={schema.pick({ name: true })}
+        fields={fields}
+        defaultValues={{ name: '' }}
+        onSubmit={vi.fn()}
+        footer={(form) => {
+          formRef = form
+          return <RevealState path="name" />
+        }}
+      />,
+    )
+
+    const input = screen.getByRole('textbox', { name: 'Name' })
+    await user.click(input)
+    await user.tab()
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reveal:name')).toHaveAttribute('data-revealed', 'yes')
+    })
+    await waitFor(() => {
+      expect(formRef!.getFieldState('name').error?.message).toBe('Name is required')
+    })
+    expect(input).not.toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('reveals an invalid switch on first change without waiting for blur', async () => {
+    const user = userEvent.setup()
+    let formRef: UseFormReturn<{ accept: boolean }> | undefined
+    const acceptSchema = z.object({
+      accept: z.boolean().refine((value) => value, 'Must accept terms'),
+    })
+    const fields: FormItem[] = [{ type: 'switch', name: 'accept', label: 'Accept terms' }]
+
+    render(
+      <Form
+        schema={acceptSchema}
+        fields={fields}
+        defaultValues={{ accept: true }}
+        onSubmit={vi.fn()}
+        footer={(form) => {
+          formRef = form
+          return <RevealState path="accept" />
+        }}
+      />,
+    )
+
+    const toggle = screen.getByRole('switch', { name: 'Accept terms' })
+    await user.click(toggle)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reveal:accept')).toHaveAttribute('data-revealed', 'yes')
+    })
+    await waitFor(() => {
+      expect(formRef!.getFieldState('accept').error?.message).toBe('Must accept terms')
+    })
+    expect(toggle).not.toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('does not run a second change-commit validation when a switch only blurs', async () => {
+    const user = userEvent.setup()
+    const acceptSchema = z.object({
+      accept: z.boolean().refine((value) => value, 'Must accept terms'),
+    })
+    const fields: FormItem[] = [{ type: 'switch', name: 'accept', label: 'Accept terms' }]
+
+    render(
+      <Form
+        schema={acceptSchema}
+        fields={fields}
+        defaultValues={{ accept: false }}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    const toggle = screen.getByRole('switch', { name: 'Accept terms' })
+    await user.click(toggle)
+    expect(screen.queryByText('Must accept terms')).not.toBeInTheDocument()
+
+    await user.tab()
+    expect(screen.queryByText('Must accept terms')).not.toBeInTheDocument()
+  })
+
+  it('reveals a required select on first value change without waiting for blur', async () => {
+    let formRef: UseFormReturn<{ rarity: string }> | undefined
+    const raritySchema = z.object({
+      rarity: z.string().refine((value) => value === 'rare', 'Pick rare'),
+    })
+    const fields: FormItem[] = [
+      {
+        type: 'select',
+        name: 'rarity',
+        label: 'Rarity',
+        options: [
+          { label: 'Common', value: 'common' },
+          { label: 'Rare', value: 'rare' },
+        ],
+        defaultValue: 'rare',
+      },
+    ]
+
+    render(
+      <Form
+        schema={raritySchema}
+        fields={fields}
+        defaultValues={{ rarity: 'rare' }}
+        onSubmit={vi.fn()}
+        footer={(form) => {
+          formRef = form
+          return <RevealState path="rarity" />
+        }}
+      />,
+    )
+
+    const nativeSelect = document.querySelector('select[name="rarity"]')
+    expect(nativeSelect).toBeTruthy()
+    fireEvent.change(nativeSelect!, { target: { value: 'common' } })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reveal:rarity')).toHaveAttribute('data-revealed', 'yes')
+    })
+    await waitFor(() => {
+      expect(formRef!.getFieldState('rarity').error?.message).toBe('Pick rare')
+    })
   })
 
   it('suppresses inactive dependent paths after disable', async () => {

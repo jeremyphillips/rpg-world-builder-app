@@ -1,0 +1,52 @@
+'use client'
+
+import * as React from 'react'
+import type { FieldValues } from 'react-hook-form'
+import { useFormContext } from 'react-hook-form'
+
+import { useFormUiContext } from '../context/form-ui.context'
+import type { FieldCommitRequest } from './field-commit.types'
+import { createFieldCommitScheduler } from './field-commit-scheduler.lib'
+
+export type FieldCommitSchedulerContextValue = {
+  commitField: (request: FieldCommitRequest) => void
+}
+
+const defaultContext: FieldCommitSchedulerContextValue = {
+  commitField: () => undefined,
+}
+
+export const FieldCommitSchedulerContext =
+  React.createContext<FieldCommitSchedulerContextValue>(defaultContext)
+
+export function useFieldCommitScheduler(): FieldCommitSchedulerContextValue {
+  return React.useContext(FieldCommitSchedulerContext)
+}
+
+export function FieldCommitSchedulerProvider({ children }: { children: React.ReactNode }) {
+  const { trigger, getValues } = useFormContext<FieldValues>()
+  const { markFieldsRevealed } = useFormUiContext()
+
+  const depsRef = React.useRef({ markFieldsRevealed, trigger, getValues })
+  depsRef.current = { markFieldsRevealed, trigger, getValues }
+
+  const schedulerRef = React.useRef(
+    createFieldCommitScheduler<FieldValues>({
+      markFieldsRevealed: (paths) => depsRef.current.markFieldsRevealed(paths),
+      trigger: (...args) => depsRef.current.trigger(...args),
+      getValues: () => depsRef.current.getValues(),
+    }),
+  )
+
+  const commitField = React.useCallback((request: FieldCommitRequest) => {
+    schedulerRef.current.commit(request)
+  }, [])
+
+  const value = React.useMemo(() => ({ commitField }), [commitField])
+
+  return (
+    <FieldCommitSchedulerContext.Provider value={value}>
+      {children}
+    </FieldCommitSchedulerContext.Provider>
+  )
+}

@@ -23,6 +23,7 @@ import type { FormIssue } from '../errors/form-issue.types'
 import type { FileFieldPropsMap, FormItem } from '../field-config'
 import { RelationshipArrayControllerProvider } from '../context/relationship-array-controller.context'
 import { RelationshipArrayPickerHost } from './relationship-array-picker-host.client'
+import { FieldCommitSchedulerProvider } from '../session/field-commit-scheduler.context'
 import { navigateInvalidSubmit } from '../config/navigate-invalid-submit.client'
 import {
   FormShellFooterPublisher,
@@ -290,24 +291,26 @@ export function SchemaFormShell<TFieldValues extends FieldValues>({
           validateSilently={validateSilently}
           onResetValidationPresentation={onResetValidationPresentation}
         >
-          <SchemaFormShellBaselineBridge
-            form={form}
-            initialBaseline={initialBaseline}
-            fields={fields}
-          >
-            <SchemaFormElement
+          <FieldCommitSchedulerProvider>
+            <SchemaFormShellBaselineBridge
               form={form}
-              formId={formId}
+              initialBaseline={initialBaseline}
               fields={fields}
-              onSubmit={onSubmit}
-              onInvalidSubmit={onInvalidSubmit}
-              className={className}
-              externalFooter={externalFooter}
-              externalFooterContent={externalFooterContent}
             >
-              {ProducerBoundary ? <ProducerBoundary>{fieldTree}</ProducerBoundary> : fieldTree}
-            </SchemaFormElement>
-          </SchemaFormShellBaselineBridge>
+              <SchemaFormElement
+                form={form}
+                formId={formId}
+                fields={fields}
+                onSubmit={onSubmit}
+                onInvalidSubmit={onInvalidSubmit}
+                className={className}
+                externalFooter={externalFooter}
+                externalFooterContent={externalFooterContent}
+              >
+                {ProducerBoundary ? <ProducerBoundary>{fieldTree}</ProducerBoundary> : fieldTree}
+              </SchemaFormElement>
+            </SchemaFormShellBaselineBridge>
+          </FieldCommitSchedulerProvider>
         </FormUiProvider>
       </FileFieldPropsProvider>
     </FormProvider>
