@@ -1,5 +1,5 @@
 import { useContext, type ReactElement } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import {
@@ -286,6 +286,56 @@ async function leaveAndExpectAwayWithoutPrompt(user: UserEvent) {
 
   expect(await screen.findByText('Away page')).toBeInTheDocument()
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+}
+
+function dispatchWindowBeforeUnload() {
+  const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent
+  const preventDefault = vi.spyOn(event, 'preventDefault')
+  window.dispatchEvent(event)
+  return { event, preventDefault }
+}
+
+function DisabledBeforeUnloadForm() {
+  const baseline = { name: 'Original' }
+  const form = useForm<TestValues>({ defaultValues: baseline })
+
+  return (
+    <SessionBaselineShell form={form} baseline={baseline}>
+      <FormUnsavedChangesGuard enabled={false} />
+      <label htmlFor="name">Name</label>
+      <input id="name" aria-label="Name" {...form.register('name')} />
+    </SessionBaselineShell>
+  )
+}
+
+function RoundTripLeaveBody({ navigate }: { navigate: ReturnType<typeof useNavigate> }) {
+  const isDirty = useFormBodyUnsaved()
+  const discardGuard = useUnsavedChangesConfirm({ isDirty })
+
+  return (
+    <>
+      {discardGuard.dialog}
+      <FormUnsavedChangesGuard discardGuard={discardGuard} renderDialog={false} />
+      <button type="button" onClick={() => discardGuard.runTrusted(() => navigate('/away'))}>
+        Save and leave
+      </button>
+    </>
+  )
+}
+
+function RoundTripLeaveForm() {
+  const navigate = useNavigate()
+  const baseline = { name: 'Original' }
+  const form = useForm<TestValues>({ defaultValues: baseline })
+
+  return (
+    <SessionBaselineShell form={form} baseline={baseline}>
+      <RoundTripLeaveBody navigate={navigate} />
+      <label htmlFor="name">Name</label>
+      <input id="name" aria-label="Name" {...form.register('name')} />
+      <Link to="/away">Leave</Link>
+    </SessionBaselineShell>
+  )
 }
 
 describe('FormUnsavedChangesGuard', () => {
@@ -610,6 +660,133 @@ describe('FormUnsavedChangesGuard', () => {
 
     expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
     expect(screen.queryByText('Away page')).not.toBeInTheDocument()
+  })
+
+  it('dismisses the dialog on Escape like Keep editing', async () => {
+    const user = userEvent.setup()
+    renderDirtyForm()
+
+    await editNameToChanged(user)
+    await user.click(screen.getByRole('link', { name: 'Leave' }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Changed')
+    expect(screen.queryByText('Away page')).not.toBeInTheDocument()
+  })
+
+  it('can repeat discard after keeping editing', async () => {
+    const user = userEvent.setup()
+    renderDirtyForm()
+
+    await editNameToChanged(user)
+    await user.click(screen.getByRole('link', { name: 'Leave' }))
+    await user.click(await screen.findByRole('button', { name: 'Keep editing' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+
+    await user.click(screen.getByRole('link', { name: 'Leave' }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(await screen.findByText('Away page')).toBeInTheDocument()
+  })
+
+  it('does not reuse a save-and-leave bypass on a later dirty leave', async () => {
+    const user = userEvent.setup()
+    renderWithDataRouter(
+      [
+        { path: '/form', element: <RoundTripLeaveForm /> },
+        {
+          path: '/away',
+          element: (
+            <div>
+              Away page <Link to="/form">Back to form</Link>
+            </div>
+          ),
+        },
+      ],
+      { initialEntries: ['/form'] },
+    )
+
+    await editNameToChanged(user)
+    await user.click(screen.getByRole('button', { name: 'Save and leave' }))
+    expect(await screen.findByText('Away page')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Back to form' }))
+    await editNameToChanged(user)
+    await user.click(screen.getByRole('link', { name: 'Leave' }))
+
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+  })
+
+  it('does not prevent beforeunload when the form is clean', async () => {
+    renderDirtyForm()
+    await screen.findByRole('textbox', { name: 'Name' })
+    const { preventDefault } = dispatchWindowBeforeUnload()
+    expect(preventDefault).not.toHaveBeenCalled()
+  })
+
+  it('prevents beforeunload when the form is dirty', async () => {
+    const user = userEvent.setup()
+    renderDirtyForm()
+    await editNameToChanged(user)
+
+    const { preventDefault } = dispatchWindowBeforeUnload()
+    expect(preventDefault).toHaveBeenCalled()
+  })
+
+  it('does not prevent beforeunload after reverting to baseline', async () => {
+    const user = userEvent.setup()
+    renderDirtyForm()
+
+    await editNameToChanged(user)
+    await user.clear(screen.getByRole('textbox', { name: 'Name' }))
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Original')
+
+    const { preventDefault } = dispatchWindowBeforeUnload()
+    expect(preventDefault).not.toHaveBeenCalled()
+  })
+
+  it('prevents beforeunload when extraUnsavedEdits is true on a clean body', async () => {
+    renderFormRoute(<CleanFormWithExtraTrue />)
+
+    await screen.findByRole('link', { name: 'Leave' })
+    const { preventDefault } = dispatchWindowBeforeUnload()
+    expect(preventDefault).toHaveBeenCalled()
+  })
+
+  it('prevents beforeunload when only subclass edits are dirty', async () => {
+    renderWithDataRouter(
+      [
+        {
+          path: '/form',
+          element: (
+            <SubclassUnsavedEditsProvider>
+              <SubclassDirtyTrigger />
+              <DirtyTabbedForm />
+            </SubclassUnsavedEditsProvider>
+          ),
+        },
+        { path: '/away', element: <div>Away page</div> },
+      ],
+      { initialEntries: ['/form'] },
+    )
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Mark subclass dirty' }))
+
+    const { preventDefault } = dispatchWindowBeforeUnload()
+    expect(preventDefault).toHaveBeenCalled()
+  })
+
+  it('does not attach beforeunload prompting when enabled is false', async () => {
+    const user = userEvent.setup()
+    renderFormRoute(<DisabledBeforeUnloadForm />)
+    await editNameToChanged(user)
+
+    const { preventDefault } = dispatchWindowBeforeUnload()
+    expect(preventDefault).not.toHaveBeenCalled()
   })
 
   it('allows in-form tab navigation when only subclass edits are dirty', async () => {

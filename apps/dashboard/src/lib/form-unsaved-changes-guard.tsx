@@ -1,11 +1,12 @@
 import { useCallback, useContext, useEffect, useRef } from 'react'
-import { UNSAFE_DataRouterContext, useBlocker } from 'react-router-dom'
+import { UNSAFE_DataRouterContext, useBlocker, useLocation } from 'react-router-dom'
 import { useFormBodyUnsaved } from '@rpg/ui/form'
 
 import { useSubclassUnsavedEditsBlocking } from '@/features/content/classes/hooks/use-subclass-unsaved-edits'
 
 import { composeFormLeaveDirty } from './form-leave-dirty'
 import { isInFormOnlyNavigation } from './form-in-form-navigation.lib'
+import { shouldPromptBeforeUnload } from './form-leave-lifecycle.lib'
 import {
   useUnsavedChangesConfirm,
   type UnsavedChangesConfirmController,
@@ -22,6 +23,52 @@ function useComposedFormDirtyState(extraUnsavedEdits?: boolean) {
   return composeFormLeaveDirty({ bodyDirty, extraUnsavedEdits, subclassEdits })
 }
 
+function useFormLeaveBeforeUnload({
+  enabled,
+  isDirty,
+  pending,
+  discardGuard,
+}: {
+  enabled: boolean
+  isDirty: boolean
+  pending: boolean
+  discardGuard: UnsavedChangesConfirmController
+}) {
+  const isDirtyRef = useRef(isDirty)
+  const pendingRef = useRef(pending)
+  const discardGuardRef = useRef(discardGuard)
+
+  isDirtyRef.current = isDirty
+  pendingRef.current = pending
+  discardGuardRef.current = discardGuard
+
+  useEffect(() => {
+    if (!enabled) {
+      return undefined
+    }
+
+    const handler = (event: BeforeUnloadEvent) => {
+      const guard = discardGuardRef.current
+      const shouldPrompt = shouldPromptBeforeUnload({
+        isDirty: isDirtyRef.current,
+        pending: pendingRef.current,
+        phase: guard.getLeaveLifecyclePhase(),
+        hasArmedBypass: guard.hasArmedBypass(),
+      })
+
+      if (!shouldPrompt) {
+        return
+      }
+
+      event.preventDefault()
+      event.returnValue = ''
+    }
+
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [enabled])
+}
+
 function FormUnsavedChangesRouterAdapterInner({
   discardGuard,
   inFormNavigation,
@@ -31,6 +78,10 @@ function FormUnsavedChangesRouterAdapterInner({
   inFormNavigation?: FormLeaveGuardInFormNavigation
   pending?: boolean
 }) {
+  const location = useLocation()
+  const locationAtProceedRef = useRef(location)
+  const proceedPhaseRef = useRef(false)
+
   const isDirtyRef = useRef(discardGuard.isDirty)
   const pendingRef = useRef(pending)
   const discardGuardRef = useRef(discardGuard)
@@ -75,6 +126,7 @@ function FormUnsavedChangesRouterAdapterInner({
 
   const blocker = useBlocker(shouldBlockNavigation)
   const handledBlockRef = useRef(false)
+  const blockerStateRef = useRef(blocker.state)
 
   useEffect(() => {
     if (blocker.state === 'blocked' && !discardGuard.isDirty && !pending) {
@@ -83,24 +135,70 @@ function FormUnsavedChangesRouterAdapterInner({
   }, [blocker, discardGuard.isDirty, pending])
 
   useEffect(() => {
-    if (blocker.state !== 'blocked') {
-      handledBlockRef.current = false
+    const guard = discardGuardRef.current
+    const previousBlockerState = blockerStateRef.current
+    blockerStateRef.current = blocker.state
+
+    if (blocker.state === 'blocked') {
+      if (pending) {
+        handledBlockRef.current = false
+        guard.onRouterBlocked({ pending: true })
+        blocker.reset?.()
+        return
+      }
+
+      if (handledBlockRef.current) {
+        return
+      }
+
+      handledBlockRef.current = true
+      guard.request(
+        () => {
+          proceedPhaseRef.current = true
+          locationAtProceedRef.current = location
+          blocker.proceed?.()
+        },
+        () => blocker.reset?.(),
+      )
       return
     }
-    if (handledBlockRef.current) return
 
-    handledBlockRef.current = true
+    handledBlockRef.current = false
 
-    if (pending) {
-      blocker.reset?.()
+    if (!proceedPhaseRef.current || previousBlockerState !== 'blocked') {
       return
     }
 
-    discardGuard.request(
-      () => blocker.proceed?.(),
-      () => blocker.reset?.(),
-    )
-  }, [blocker, discardGuard, pending])
+    const phase = guard.getLeaveLifecyclePhase()
+    if (phase !== 'discarding' && phase !== 'trusted') {
+      proceedPhaseRef.current = false
+      return
+    }
+
+    const locationChanged =
+      location.pathname !== locationAtProceedRef.current.pathname ||
+      location.search !== locationAtProceedRef.current.search
+
+    proceedPhaseRef.current = false
+
+    if (locationChanged || blocker.state === 'unblocked') {
+      guard.onRouterSettled()
+      return
+    }
+
+    guard.onProceedInterrupted({ blockerStillBlocked: blocker.state === 'blocked' })
+  }, [blocker, blocker.state, location, pending])
+
+  useEffect(() => {
+    const guard = discardGuardRef.current
+    const phase = guard.getLeaveLifecyclePhase()
+    if (phase !== 'discarding' && phase !== 'trusted' && !guard.hasArmedBypass()) {
+      return
+    }
+
+    guard.onRouterSettled()
+    proceedPhaseRef.current = false
+  }, [location.pathname, location.search])
 
   return null
 }
@@ -143,6 +241,13 @@ function FormUnsavedChangesGuardInternal({
   const composedIsDirty = useComposedFormDirtyState(extraUnsavedEdits)
   const discardGuard = useUnsavedChangesConfirm({ isDirty: composedIsDirty })
 
+  useFormLeaveBeforeUnload({
+    enabled,
+    isDirty: composedIsDirty,
+    pending: pending ?? false,
+    discardGuard,
+  })
+
   return (
     <>
       {renderDialog ? discardGuard.dialog : null}
@@ -153,6 +258,34 @@ function FormUnsavedChangesGuardInternal({
         pending={pending}
       />
     </>
+  )
+}
+
+function FormUnsavedChangesGuardWithExternal({
+  discardGuard,
+  enabled = true,
+  inFormNavigation,
+  pending,
+}: {
+  discardGuard: UnsavedChangesConfirmController
+  enabled?: boolean
+  inFormNavigation?: FormLeaveGuardInFormNavigation
+  pending?: boolean
+}) {
+  useFormLeaveBeforeUnload({
+    enabled,
+    isDirty: discardGuard.isDirty,
+    pending: pending ?? false,
+    discardGuard,
+  })
+
+  return (
+    <FormUnsavedChangesRouterAdapter
+      discardGuard={discardGuard}
+      enabled={enabled}
+      inFormNavigation={inFormNavigation}
+      pending={pending}
+    />
   )
 }
 
@@ -178,7 +311,7 @@ export function FormUnsavedChangesGuard({
 } = {}) {
   if (externalDiscardGuard) {
     return (
-      <FormUnsavedChangesRouterAdapter
+      <FormUnsavedChangesGuardWithExternal
         discardGuard={externalDiscardGuard}
         enabled={enabled}
         inFormNavigation={inFormNavigation}

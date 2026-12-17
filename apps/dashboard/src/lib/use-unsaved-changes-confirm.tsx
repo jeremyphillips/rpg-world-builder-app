@@ -1,5 +1,30 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MutableRefObject,
+  type ReactNode,
+} from 'react'
 import { ConfirmDialog } from '@rpg/ui'
+
+import {
+  createInitialLeaveLifecycleState,
+  leaveLifecycleConsumeBypass,
+  leaveLifecycleHasArmedBypass,
+  leaveLifecycleOnConfirmDiscard,
+  leaveLifecycleOnDialogOpenChange,
+  leaveLifecycleOnKeepEditing,
+  leaveLifecycleOnProceedInterrupted,
+  leaveLifecycleOnRouterBlocked,
+  leaveLifecycleOnSettled,
+  leaveLifecycleOnUnmount,
+  leaveLifecycleRequest,
+  leaveLifecycleRunTrusted,
+  type LeaveLifecycleModel,
+  type LeaveLifecycleState,
+  type LeaveTransitionResult,
+} from './form-leave-lifecycle.lib'
 
 const DISCARD_CHANGES_HEADLINE = 'Discard changes?'
 const DISCARD_CHANGES_DESCRIPTION = 'You have unsaved changes. Leaving now will lose them.'
@@ -15,9 +40,54 @@ export type UnsavedChangesConfirmController = {
   isDirty: boolean
   request: (continuation: () => void, onCancel?: () => void) => void
   runTrusted: (continuation: () => void, options?: RunTrustedOptions) => void
-  /** Consumes a one-shot router bypass issued by `runTrusted`. */
+  /** Consumes a one-shot router bypass issued by discard or `runTrusted`. */
   consumeTrustedBypass: () => boolean
+  /** Router adapter — pending block without dialog. */
+  onRouterBlocked: (options: { pending: boolean }) => void
+  /** Navigation settled after discard or trusted proceed. */
+  onRouterSettled: () => void
+  /** Proceed did not complete; clears bypass and optionally re-opens confirm. */
+  onProceedInterrupted: (options: { blockerStillBlocked: boolean }) => void
+  getLeaveLifecyclePhase: () => LeaveLifecycleState
+  hasArmedBypass: () => boolean
   dialog: ReactNode
+}
+
+function applyTransition(
+  setLifecycle: (next: LeaveLifecycleModel) => void,
+  lifecycleRef: MutableRefObject<LeaveLifecycleModel>,
+  result: LeaveTransitionResult,
+  pendingContinuationRef: MutableRefObject<(() => void) | null>,
+  pendingCancelRef: MutableRefObject<(() => void) | null>,
+  blockerResetRef: MutableRefObject<(() => void) | null>,
+) {
+  lifecycleRef.current = result.state
+  setLifecycle(result.state)
+
+  if (result.runContinuationImmediately) {
+    pendingContinuationRef.current?.()
+    pendingContinuationRef.current = null
+    pendingCancelRef.current = null
+    return
+  }
+
+  const { effects } = result
+
+  if (effects.invokeOnCancel) {
+    pendingCancelRef.current?.()
+    pendingCancelRef.current = null
+  }
+
+  if (effects.invokeBlockerReset) {
+    blockerResetRef.current?.()
+  }
+
+  if (effects.invokeContinuation) {
+    const continuation = pendingContinuationRef.current
+    pendingContinuationRef.current = null
+    pendingCancelRef.current = null
+    continuation?.()
+  }
 }
 
 export function useUnsavedChangesConfirm({
@@ -25,69 +95,108 @@ export function useUnsavedChangesConfirm({
 }: {
   isDirty: boolean
 }): UnsavedChangesConfirmController {
-  const [dialogOpen, setDialogOpen] = useState(false)
+  const [lifecycle, setLifecycle] = useState(createInitialLeaveLifecycleState)
+  const lifecycleRef = useRef(lifecycle)
+  lifecycleRef.current = lifecycle
+
   const pendingContinuationRef = useRef<(() => void) | null>(null)
   const pendingCancelRef = useRef<(() => void) | null>(null)
-  const trustedBypassRef = useRef(false)
+  const blockerResetRef = useRef<(() => void) | null>(null)
+
+  const commit = useCallback((result: LeaveTransitionResult) => {
+    applyTransition(
+      setLifecycle,
+      lifecycleRef,
+      result,
+      pendingContinuationRef,
+      pendingCancelRef,
+      blockerResetRef,
+    )
+  }, [])
 
   useEffect(() => {
     return () => {
-      trustedBypassRef.current = false
+      lifecycleRef.current = leaveLifecycleOnUnmount(lifecycleRef.current)
     }
   }, [])
 
   const request = useCallback(
     (continuation: () => void, onCancel?: () => void) => {
-      if (!isDirty) {
-        continuation()
-        return
-      }
       pendingContinuationRef.current = continuation
       pendingCancelRef.current = onCancel ?? null
-      setDialogOpen(true)
+      blockerResetRef.current = onCancel ?? null
+
+      const result = leaveLifecycleRequest(lifecycleRef.current, { isDirty })
+      if (result.runContinuationImmediately) {
+        continuation()
+        pendingContinuationRef.current = null
+        pendingCancelRef.current = null
+        return
+      }
+      commit(result)
     },
-    [isDirty],
+    [commit, isDirty],
   )
 
-  const runTrusted = useCallback((continuation: () => void, options?: RunTrustedOptions) => {
-    if (options?.bypassRouter !== false) {
-      trustedBypassRef.current = true
-    }
-    continuation()
-  }, [])
+  const runTrusted = useCallback(
+    (continuation: () => void, options?: RunTrustedOptions) => {
+      const bypassRouter = options?.bypassRouter !== false
+      commit(leaveLifecycleRunTrusted(lifecycleRef.current, { bypassRouter }))
+      continuation()
+    },
+    [commit],
+  )
 
   const consumeTrustedBypass = useCallback(() => {
-    if (!trustedBypassRef.current) return false
-    trustedBypassRef.current = false
+    const { state, consumed } = leaveLifecycleConsumeBypass(lifecycleRef.current)
+    if (!consumed) {
+      return false
+    }
+    lifecycleRef.current = state
+    setLifecycle(state)
     return true
   }, [])
 
+  const onRouterBlocked = useCallback(
+    (options: { pending: boolean }) => {
+      commit(leaveLifecycleOnRouterBlocked(lifecycleRef.current, options))
+    },
+    [commit],
+  )
+
+  const onRouterSettled = useCallback(() => {
+    commit(leaveLifecycleOnSettled(lifecycleRef.current))
+  }, [commit])
+
+  const onProceedInterrupted = useCallback(
+    (options: { blockerStillBlocked: boolean }) => {
+      commit(leaveLifecycleOnProceedInterrupted(lifecycleRef.current, options))
+    },
+    [commit],
+  )
+
+  const getLeaveLifecyclePhase = useCallback(() => lifecycleRef.current.phase, [])
+
+  const hasArmedBypass = useCallback(() => leaveLifecycleHasArmedBypass(lifecycleRef.current), [])
+
   const handleConfirm = useCallback(() => {
-    const continuation = pendingContinuationRef.current
-    pendingContinuationRef.current = null
-    pendingCancelRef.current = null
-    setDialogOpen(false)
-    continuation?.()
-  }, [])
+    commit(leaveLifecycleOnConfirmDiscard(lifecycleRef.current))
+  }, [commit])
 
   const handleCancel = useCallback(() => {
-    pendingContinuationRef.current = null
-    pendingCancelRef.current?.()
-    pendingCancelRef.current = null
-    setDialogOpen(false)
-  }, [])
+    commit(leaveLifecycleOnKeepEditing(lifecycleRef.current))
+  }, [commit])
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      if (open) return
-      handleCancel()
+      commit(leaveLifecycleOnDialogOpenChange(lifecycleRef.current, open))
     },
-    [handleCancel],
+    [commit],
   )
 
   const dialog = (
     <ConfirmDialog
-      open={dialogOpen}
+      open={lifecycle.dialogOpen}
       onOpenChange={handleOpenChange}
       headline={DISCARD_CHANGES_HEADLINE}
       description={DISCARD_CHANGES_DESCRIPTION}
@@ -99,5 +208,16 @@ export function useUnsavedChangesConfirm({
     />
   )
 
-  return { isDirty, request, runTrusted, consumeTrustedBypass, dialog }
+  return {
+    isDirty,
+    request,
+    runTrusted,
+    consumeTrustedBypass,
+    onRouterBlocked,
+    onRouterSettled,
+    onProceedInterrupted,
+    getLeaveLifecyclePhase,
+    hasArmedBypass,
+    dialog,
+  }
 }
