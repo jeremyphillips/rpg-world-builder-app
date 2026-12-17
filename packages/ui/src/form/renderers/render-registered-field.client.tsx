@@ -11,6 +11,8 @@ import { useDependsOnValues } from '../config/form-depends-on.client'
 import { optionalDisclosureDependsOnPaths } from '../config/optional-disclosure-config.lib'
 import { assertOptionalDisclosureFieldConfig } from '../config/optional-disclosure-config.lib'
 import { useFieldErrorPresentation } from '../context/array-item-presentation.context'
+import { useFormUiContext } from '../context/form-ui.context'
+import { isPathRevealed } from '../errors/resolve-field-error-presentation.lib'
 import { fieldDefaultValue, resolveFieldConfigBoundNames, type FieldConfig } from '../field-config'
 import { resolveFieldLabelVisibility } from '../form-heading.lib'
 import { buildFieldShellProps } from './field-shell-props.lib'
@@ -46,6 +48,7 @@ export function renderRegisteredField<TControl>(
 ): React.ReactElement {
   const renderConfig = resolved.config
   const { getFieldState, getValues, setValue, trigger, unregister } = useFormContext()
+  const { markFieldsRevealed, validationSessionRevealedPaths } = useFormUiContext()
   const authoredDefault = fieldDefaultValue(resolved.authored)
   useLateBaselineRegistration(resolved.fullName, authoredDefault)
   const retainedValue =
@@ -66,8 +69,9 @@ export function renderRegisteredField<TControl>(
     [resolved.namePrefix, renderConfig],
   )
   const runFieldTrigger = React.useCallback(() => {
+    markFieldsRevealed(boundPaths)
     void trigger(boundPaths.length === 1 ? boundPaths[0]! : boundPaths, { shouldFocus: false })
-  }, [boundPaths, trigger])
+  }, [boundPaths, markFieldsRevealed, trigger])
   const progressiveField = {
     ...field,
     onBlur: () => {
@@ -89,7 +93,10 @@ export function renderRegisteredField<TControl>(
         nextValue: value,
         siblingBeforeChange,
       })
-      if (getFieldState(resolved.fullName, formState).isTouched) {
+      const pathCommitted = boundPaths.some((path) =>
+        isPathRevealed(path, validationSessionRevealedPaths),
+      )
+      if (getFieldState(resolved.fullName, formState).isTouched || pathCommitted) {
         runFieldTrigger()
       }
     },

@@ -81,6 +81,7 @@ export {
   isFieldPathEligibleForPresentation,
   isInactivePathPrefix,
   isPresentationSessionExpanded,
+  isPathRevealed,
   isPathTouched,
   issueMatchesFieldPath,
   shouldShowFieldErrorPresentation,

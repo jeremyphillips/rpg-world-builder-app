@@ -35,6 +35,9 @@ export interface FormUiContextValue {
   validationSessionExpandKeys: ReadonlySet<ValidationSessionExpandKey>
   addValidationSessionExpandKeys: (keys: readonly ValidationSessionExpandKey[]) => void
   removeValidationSessionExpandKeys: (keys: readonly ValidationSessionExpandKey[]) => void
+  /** Field paths committed for progressive error chrome within the current session. */
+  validationSessionRevealedPaths: ReadonlySet<string>
+  markFieldsRevealed: (paths: readonly string[]) => void
   /** Clears progressive submit/publish presentation flags after confirmed save or discard. */
   resetValidationPresentation: () => void
   /**
@@ -61,6 +64,8 @@ const defaultContext: FormUiContextValue = {
   validationSessionExpandKeys: new Set(),
   addValidationSessionExpandKeys: () => undefined,
   removeValidationSessionExpandKeys: () => undefined,
+  validationSessionRevealedPaths: new Set(),
+  markFieldsRevealed: () => undefined,
   resetValidationPresentation: () => undefined,
   sessionResetGeneration: 0,
 }
@@ -109,6 +114,9 @@ export function FormUiProvider({
   const [validationSessionExpandKeys, setValidationSessionExpandKeys] = React.useState<
     ReadonlySet<ValidationSessionExpandKey>
   >(() => new Set())
+  const [validationSessionRevealedPaths, setValidationSessionRevealedPaths] = React.useState<
+    ReadonlySet<string>
+  >(() => new Set())
 
   const hasAttemptedSubmit = externalHasAttemptedSubmit ?? localHasAttemptedSubmit
   const hasAttemptedPublish = externalHasAttemptedPublish ?? localHasAttemptedPublish
@@ -153,10 +161,20 @@ export function FormUiProvider({
     [],
   )
 
+  const markFieldsRevealed = React.useCallback((paths: readonly string[]) => {
+    if (paths.length === 0) return
+    setValidationSessionRevealedPaths((previous) => {
+      const next = new Set(previous)
+      for (const path of paths) next.add(path)
+      return next
+    })
+  }, [])
+
   const [sessionResetGeneration, setSessionResetGeneration] = React.useState(0)
   const resetValidationPresentation = React.useCallback(() => {
     setSessionResetGeneration((generation) => generation + 1)
     setValidationSessionExpandKeys(new Set())
+    setValidationSessionRevealedPaths(new Set())
     if (onResetValidationPresentation) {
       onResetValidationPresentation()
       return
@@ -181,6 +199,8 @@ export function FormUiProvider({
       validationSessionExpandKeys,
       addValidationSessionExpandKeys,
       removeValidationSessionExpandKeys,
+      validationSessionRevealedPaths,
+      markFieldsRevealed,
       resetValidationPresentation,
       sessionResetGeneration,
       validateSilently,
@@ -199,6 +219,8 @@ export function FormUiProvider({
       validationSessionExpandKeys,
       addValidationSessionExpandKeys,
       removeValidationSessionExpandKeys,
+      validationSessionRevealedPaths,
+      markFieldsRevealed,
       resetValidationPresentation,
       validateSilently,
     ],

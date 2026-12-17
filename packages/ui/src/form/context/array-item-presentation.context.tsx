@@ -52,7 +52,7 @@ export type FieldValidationPresentationState = Pick<
   | 'publishPresentationEnabled'
   | 'validationPresentation'
   | 'inactivePaths'
-  | 'touchedPaths'
+  | 'revealedPaths'
 >
 
 export function resolvePresentedFieldError(
@@ -78,20 +78,20 @@ export function resolvePresentedFieldError(
     (fieldPath !== undefined &&
       findRoutedIssueForFieldPath(presentation.issues, fieldPath) !== undefined)
   const hasError = hasUnderlyingIssue && eligible
-  const showMessage =
+  const showPresentation =
     fieldPath !== undefined
       ? shouldShowFieldErrorPresentation(
           fieldPath,
           session,
           presentation.inactivePaths,
-          presentation.touchedPaths,
+          presentation.revealedPaths,
         )
       : Boolean(underlyingMessage)
-  const visibleError = showMessage ? underlyingMessage : undefined
+  const visibleError = showPresentation ? underlyingMessage : undefined
 
   return {
     error: visibleError,
-    invalid: hasError ? true : undefined,
+    invalid: showPresentation && hasError ? true : undefined,
     hasError,
   }
 }

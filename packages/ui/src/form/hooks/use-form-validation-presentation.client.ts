@@ -11,6 +11,7 @@ import {
   isPresentationSessionExpanded,
   shouldShowFieldErrorPresentation,
 } from '../errors/resolve-field-error-presentation.lib'
+import { useFormUiContext } from '../context/form-ui.context'
 import { useFormValidationSessionProjection } from './use-form-validation-session-projection.client'
 
 function walkTouched(node: unknown, prefix: string, touchedPaths: string[]): void {
@@ -48,6 +49,7 @@ function isItemPrefixTouched(itemPrefix: string, touchedPaths: readonly string[]
 
 export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
   const session = useFormValidationSessionProjection(fieldsOverride)
+  const { validationSessionRevealedPaths } = useFormUiContext()
   const {
     fields,
     issues,
@@ -59,6 +61,7 @@ export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
     touchedFields,
   } = session
   const touchedPaths = React.useMemo(() => flattenTouchedPaths(touchedFields), [touchedFields])
+  const revealedPaths = validationSessionRevealedPaths
 
   const sessionFlags = React.useMemo(
     () => ({
@@ -74,8 +77,8 @@ export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
 
   const shouldShowFieldError = React.useCallback(
     (fieldPath: string | undefined) =>
-      shouldShowFieldErrorPresentation(fieldPath, sessionFlags, inactivePaths, touchedPaths),
-    [inactivePaths, sessionFlags, touchedPaths],
+      shouldShowFieldErrorPresentation(fieldPath, sessionFlags, inactivePaths, revealedPaths),
+    [inactivePaths, revealedPaths, sessionFlags],
   )
 
   const shouldShowRowIssues = React.useCallback(
@@ -98,6 +101,7 @@ export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
     publishPresentationEnabled,
     validationPresentation,
     touchedPaths,
+    revealedPaths,
     shouldShowRowIssues,
   }
 }

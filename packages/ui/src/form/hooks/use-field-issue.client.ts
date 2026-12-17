@@ -10,6 +10,7 @@ import {
   isFieldPathEligibleForPresentation,
   shouldShowFieldErrorPresentation,
 } from '../errors/resolve-field-error-presentation.lib'
+import { useFormUiContext } from '../context/form-ui.context'
 import { useFormValidationSessionProjection } from './use-form-validation-session-projection.client'
 
 export type UseFieldIssueOptions = {
@@ -23,41 +24,13 @@ export type FieldIssuePresentation = {
   hasIssue: boolean
 }
 
-function flattenTouchedPaths(
-  touchedFields: unknown,
-  prefix = '',
-  touchedPaths: string[] = [],
-): string[] {
-  if (touchedFields === true) {
-    if (prefix) touchedPaths.push(prefix)
-    return touchedPaths
-  }
-  if (Array.isArray(touchedFields)) {
-    touchedFields.forEach((entry, index) => {
-      if (entry === undefined || entry === null) return
-      flattenTouchedPaths(entry, `${prefix}.${index}`, touchedPaths)
-    })
-    return touchedPaths
-  }
-  if (typeof touchedFields !== 'object' || touchedFields === null) return touchedPaths
-  for (const [key, value] of Object.entries(touchedFields)) {
-    if (value === undefined || value === null) continue
-    const nextPath = prefix ? `${prefix}.${key}` : key
-    flattenTouchedPaths(value, nextPath, touchedPaths)
-  }
-  return touchedPaths
-}
-
 /** Routed validation state for one bound control path. */
 export function useFieldIssue(
   fieldPath: string | undefined,
   options: UseFieldIssueOptions = {},
 ): FieldIssuePresentation {
   const presentation = useFormValidationSessionProjection()
-  const touchedPaths = React.useMemo(
-    () => flattenTouchedPaths(presentation.touchedFields),
-    [presentation.touchedFields],
-  )
+  const { validationSessionRevealedPaths } = useFormUiContext()
   const eligible =
     options.eligible ??
     (fieldPath === undefined ||
@@ -78,7 +51,7 @@ export function useFieldIssue(
       fieldPath,
       session,
       presentation.inactivePaths,
-      touchedPaths,
+      validationSessionRevealedPaths,
     )
 
     return visible ? decoded : undefined
@@ -91,7 +64,7 @@ export function useFieldIssue(
     presentation.issues,
     presentation.publishPresentationEnabled,
     presentation.validationPresentation,
-    touchedPaths,
+    validationSessionRevealedPaths,
   ])
 
   const hasIssue = React.useMemo(() => {
@@ -102,9 +75,11 @@ export function useFieldIssue(
     )
   }, [eligible, fieldPath, presentation.issues])
 
+  const showPresentation = Boolean(message)
+
   return {
     message,
-    invalid: message ? true : hasIssue ? true : undefined,
+    invalid: showPresentation && hasIssue ? true : undefined,
     hasIssue,
   }
 }

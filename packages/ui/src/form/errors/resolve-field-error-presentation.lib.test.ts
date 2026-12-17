@@ -61,7 +61,7 @@ describe('resolve-field-error-presentation.lib', () => {
     ).toBe(true)
   })
 
-  it('resolvePresentedFieldError hides copy until touch when session is collapsed', () => {
+  it('resolvePresentedFieldError hides chrome and copy until path is revealed', () => {
     const presentation = {
       issues: [
         {
@@ -76,19 +76,19 @@ describe('resolve-field-error-presentation.lib', () => {
       publishPresentationEnabled: false,
       validationPresentation: 'progressive' as const,
       inactivePaths: new Set<string>(),
-      touchedPaths: [] as string[],
+      revealedPaths: new Set<string>(),
     }
     const collapsed = resolvePresentedFieldError('ignored', 'name', presentation)
     expect(collapsed.error).toBeUndefined()
     expect(collapsed.hasError).toBe(true)
-    expect(collapsed.invalid).toBe(true)
+    expect(collapsed.invalid).toBeUndefined()
 
-    const expanded = resolvePresentedFieldError('ignored', 'name', {
+    const revealed = resolvePresentedFieldError('ignored', 'name', {
       ...presentation,
-      touchedPaths: ['name'],
+      revealedPaths: new Set(['name']),
     })
-    expect(expanded.error).toBe('Name is required.')
-    expect(expanded.invalid).toBe(true)
+    expect(revealed.error).toBe('Name is required.')
+    expect(revealed.invalid).toBe(true)
   })
 
   it('treats interactivity-disabled fields as inactive for presentation', () => {
@@ -111,7 +111,7 @@ describe('resolve-field-error-presentation.lib', () => {
     expect(isFieldPathEligibleForPresentation('mode', active)).toBe(true)
   })
 
-  it('gates field errors on touch until session expands', () => {
+  it('gates field errors on session reveal until session expands', () => {
     const session = {
       validationPresentation: 'progressive' as const,
       hasAttemptedSubmit: false,
@@ -119,7 +119,9 @@ describe('resolve-field-error-presentation.lib', () => {
       publishPresentationEnabled: false,
     }
     const inactive = new Set<string>()
-    expect(shouldShowFieldErrorPresentation('name', session, inactive, [])).toBe(false)
-    expect(shouldShowFieldErrorPresentation('name', session, inactive, ['name'])).toBe(true)
+    const unrevealed = new Set<string>()
+    const revealed = new Set(['name'])
+    expect(shouldShowFieldErrorPresentation('name', session, inactive, unrevealed)).toBe(false)
+    expect(shouldShowFieldErrorPresentation('name', session, inactive, revealed)).toBe(true)
   })
 })
