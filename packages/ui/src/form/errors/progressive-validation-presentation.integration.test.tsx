@@ -1,17 +1,19 @@
 /**
  * @vitest-environment jsdom
  */
+import * as React from 'react'
 import { z } from 'zod'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { UseFormReturn } from 'react-hook-form'
+import { useController, type UseFormReturn } from 'react-hook-form'
 
 import type { FormItem } from '../field-config'
 import { defineDependentField } from '../form-authoring'
 import { useFormUiContext } from '../context/form-ui.context'
 import { useFormValidationPresentation } from '../hooks/use-form-validation-presentation.client'
 import { Form } from '../shells/form.client'
+import { TabbedForm, type TabbedFormTab } from '../shells/tabbed-form.client'
 
 function RevealState({ path }: { path: string }) {
   const { revealedPaths } = useFormValidationPresentation()
@@ -30,6 +32,40 @@ function ResetPresentationButton() {
     <button type="button" onClick={() => resetValidationPresentation()}>
       Reset presentation
     </button>
+  )
+}
+
+function StableRevealProbe({ stableKey }: { stableKey: string }) {
+  const { validationSessionRevealedPaths } = useFormUiContext()
+  return (
+    <span
+      data-testid={`stable-reveal:${stableKey}`}
+      data-revealed={validationSessionRevealedPaths.has(stableKey) ? 'yes' : 'no'}
+      aria-hidden
+    />
+  )
+}
+
+function RegisterArrayItemDomainId({ name }: { name: string }) {
+  useController({ name: name as 'traits.0.id' })
+  return null
+}
+
+function SuccessfulSaveSessionFooter({
+  onBindReset,
+}: {
+  onBindReset: (reset: () => void) => void
+}) {
+  const { resetValidationPresentation } = useFormUiContext()
+  React.useEffect(() => {
+    onBindReset(resetValidationPresentation)
+  }, [onBindReset, resetValidationPresentation])
+
+  return (
+    <>
+      <RevealState path="name" />
+      <button type="submit">Save</button>
+    </>
   )
 }
 
@@ -495,6 +531,442 @@ describe('progressive validation presentation', () => {
       'aria-invalid',
       'true',
     )
+    expect(screen.queryByText('Name is required')).not.toBeInTheDocument()
+  })
+
+  it('does not reveal untouched fields when switching tabs', async () => {
+    const user = userEvent.setup()
+    const tabSchema = z.object({
+      name: z.string().min(1, 'Name is required'),
+      notes: z.string().min(1, 'Notes are required'),
+    })
+    const tabs: TabbedFormTab[] = [
+      {
+        id: 'identity',
+        label: 'Identity',
+        fields: [{ type: 'text', name: 'name', label: 'Name', required: true }],
+      },
+      {
+        id: 'notes',
+        label: 'Notes',
+        fields: [{ type: 'text', name: 'notes', label: 'Notes', required: true }],
+      },
+    ]
+
+    render(
+      <TabbedForm
+        schema={tabSchema}
+        tabs={tabs}
+        defaultValues={{ name: 'ok', notes: '' }}
+        onSubmit={vi.fn()}
+        footer={<RevealState path="notes" />}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Notes' }))
+    const notes = await screen.findByRole('textbox', { name: 'Notes' })
+    expect(notes).not.toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByTestId('reveal:notes')).toHaveAttribute('data-revealed', 'no')
+    expect(screen.queryByText('Notes are required')).not.toBeInTheDocument()
+  })
+
+  it('keeps the last committed value presentation after rapid invalid and valid select changes', async () => {
+    let formRef: UseFormReturn<{ rarity: string }> | undefined
+    const raritySchema = z.object({
+      rarity: z.string().refine((value) => value === 'rare', 'Pick rare'),
+    })
+    const fields: FormItem[] = [
+      {
+        type: 'select',
+        name: 'rarity',
+        label: 'Rarity',
+        options: [
+          { label: 'Common', value: 'common' },
+          { label: 'Rare', value: 'rare' },
+        ],
+        defaultValue: 'rare',
+      },
+    ]
+
+    render(
+      <Form
+        schema={raritySchema}
+        fields={fields}
+        defaultValues={{ rarity: 'rare' }}
+        onSubmit={vi.fn()}
+        footer={(form) => {
+          formRef = form
+          return <RevealState path="rarity" />
+        }}
+      />,
+    )
+
+    const nativeSelect = document.querySelector('select[name="rarity"]')
+    expect(nativeSelect).toBeTruthy()
+    fireEvent.change(nativeSelect!, { target: { value: 'common' } })
+    fireEvent.change(nativeSelect!, { target: { value: 'rare' } })
+
+    await waitFor(() => {
+      expect(formRef!.getFieldState('rarity').error).toBeUndefined()
+    })
+    const rarityControl = screen.getByRole('combobox', { name: 'Rarity' })
+    expect(rarityControl).not.toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByText('Pick rare')).not.toBeInTheDocument()
+    expect(screen.getByTestId('reveal:rarity')).toHaveAttribute('data-revealed', 'yes')
+  })
+
+  it('does not reveal an untouched sibling updated by a cross-field refinement', async () => {
+    const user = userEvent.setup()
+    const crossSchema = z
+      .object({
+        leader: z.string(),
+        follower: z.string(),
+      })
+      .superRefine((values, ctx) => {
+        if (values.leader === 'go' && values.follower !== 'ready') {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'Follower must be ready.',
+            path: ['follower'],
+          })
+        }
+      })
+    const fields: FormItem[] = [
+      { type: 'text', name: 'leader', label: 'Leader' },
+      { type: 'text', name: 'follower', label: 'Follower' },
+    ]
+
+    render(
+      <Form
+        schema={crossSchema}
+        fields={fields}
+        defaultValues={{ leader: '', follower: '' }}
+        onSubmit={vi.fn()}
+        footer={() => (
+          <>
+            <RevealState path="leader" />
+            <RevealState path="follower" />
+          </>
+        )}
+      />,
+    )
+
+    const leaderInput = screen.getByRole('textbox', { name: 'Leader' })
+    await user.type(leaderInput, 'go')
+    await user.tab()
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reveal:leader')).toHaveAttribute('data-revealed', 'yes')
+    })
+
+    const followerInput = screen.getByRole('textbox', { name: 'Follower' })
+    expect(followerInput).not.toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByTestId('reveal:follower')).toHaveAttribute('data-revealed', 'no')
+    expect(screen.queryByText('Follower must be ready.')).not.toBeInTheDocument()
+  })
+
+  it('keeps row-owned errors accessible without an empty inline message track after failed save', async () => {
+    const user = userEvent.setup()
+    const grantSchema = z.object({
+      grants: z.array(
+        z.object({
+          rarity: z.string().min(1, 'Choose a rarity.'),
+          quantity: z.string().min(1, 'Choose a quantity.'),
+        }),
+      ),
+    })
+    const fields: FormItem[] = [
+      {
+        kind: 'array',
+        name: 'grants',
+        heading: { label: 'Grants' },
+        errorPlacement: 'row',
+        item: {
+          variant: 'compact',
+          header: { fallback: (index) => `Grant ${index + 1}`, srOnly: true },
+        },
+        fields: [
+          { type: 'select', name: 'rarity', label: 'Rarity', options: [], required: true },
+          { type: 'text', name: 'quantity', label: 'Quantity', required: true },
+        ],
+        addAction: { label: 'Add grant' },
+        min: 1,
+      },
+    ]
+
+    render(
+      <Form
+        schema={grantSchema}
+        fields={fields}
+        defaultValues={{ grants: [{ rarity: '', quantity: '' }] }}
+        onSubmit={vi.fn()}
+        footer={<button type="submit">Save</button>}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('combobox', { name: 'Rarity' })).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      )
+    })
+    expect(screen.queryByText('Choose a rarity.')).not.toBeInTheDocument()
+    const summary = screen.getByRole('alert')
+    expect(summary).toHaveTextContent('Choose a rarity.')
+    const rarityControl = screen.getByRole('combobox', { name: 'Rarity' })
+    const describedBy = rarityControl.getAttribute('aria-describedby')
+    expect(describedBy).toBeTruthy()
+    expect(describedBy).toEqual(expect.stringContaining('summary'))
+    expect(
+      rarityControl.closest('[data-field-anatomy]')?.querySelector('[data-field-message-region]'),
+    ).toBeNull()
+  })
+
+  it('shows border and message together after fix, then on the next invalid edit without save', async () => {
+    const user = userEvent.setup()
+    const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
+
+    render(
+      <Form
+        schema={schema.pick({ name: true })}
+        fields={fields}
+        defaultValues={{ name: '' }}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    const input = screen.getByRole('textbox', { name: 'Name' })
+    await user.click(input)
+    await user.tab()
+
+    await waitFor(() => {
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByText('Name is required')).toBeInTheDocument()
+    })
+
+    await user.click(input)
+    await user.clear(input)
+    await user.type(input, 'ok')
+    await waitFor(() => {
+      expect(input).not.toHaveAttribute('aria-invalid', 'true')
+      expect(screen.queryByText('Name is required')).not.toBeInTheDocument()
+    })
+
+    await user.clear(input)
+    await user.tab()
+
+    await waitFor(() => {
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByText('Name is required')).toBeInTheDocument()
+    })
+  })
+
+  it('keeps array row reveal on the stable identity after reorder', async () => {
+    const user = userEvent.setup()
+    const traitsSchema = z.object({
+      traits: z.array(
+        z.object({
+          id: z.string(),
+          name: z.string().min(1, 'Trait name is required'),
+        }),
+      ),
+    })
+    const fields: FormItem[] = [
+      {
+        kind: 'slot',
+        composition: 'effect',
+        name: '_registerTraitIds',
+        render: () => (
+          <>
+            <RegisterArrayItemDomainId name="traits.0.id" />
+            <RegisterArrayItemDomainId name="traits.1.id" />
+          </>
+        ),
+      },
+      {
+        kind: 'array',
+        name: 'traits',
+        heading: { label: 'Traits' },
+        item: { collapseKey: 'id' },
+        fields: [{ type: 'text', name: 'name', label: 'Name', required: true }],
+        addAction: { label: 'Add trait' },
+        min: 2,
+      },
+    ]
+    let formRef: UseFormReturn<z.infer<typeof traitsSchema>> | undefined
+
+    render(
+      <Form
+        schema={traitsSchema}
+        fields={fields}
+        defaultValues={{
+          traits: [
+            { id: 't1', name: '' },
+            { id: 't2', name: 'ok' },
+          ],
+        }}
+        onSubmit={vi.fn()}
+        footer={(form) => {
+          formRef = form
+          return (
+            <>
+              <RevealState path="traits.0.name" />
+              <RevealState path="traits.1.name" />
+              <StableRevealProbe stableKey="traits:t1:name" />
+              <button
+                type="button"
+                onClick={() => {
+                  const traits = form.getValues('traits')
+                  form.setValue('traits', [traits[1]!, traits[0]!], {
+                    shouldValidate: false,
+                    shouldDirty: true,
+                  })
+                }}
+              >
+                Reverse traits
+              </button>
+            </>
+          )
+        }}
+      />,
+    )
+
+    const nameInputs = screen.getAllByRole('textbox', { name: 'Name' })
+    await user.click(nameInputs[0]!)
+    fireEvent.blur(nameInputs[0]!)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('stable-reveal:traits:t1:name')).toHaveAttribute(
+        'data-revealed',
+        'yes',
+      )
+      expect(formRef!.getFieldState('traits.0.name').error?.message).toBe('Trait name is required')
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Reverse traits' }))
+
+    await waitFor(() => {
+      expect(formRef!.getValues('traits')[0]?.id).toBe('t2')
+      expect(formRef!.getValues('traits')[1]?.id).toBe('t1')
+    })
+
+    const reorderedInputs = screen.getAllByRole('textbox', { name: 'Name' })
+    expect(reorderedInputs[0]).toHaveValue('ok')
+    expect(reorderedInputs[1]).toHaveValue('')
+    expect(screen.getByTestId('reveal:traits.0.name')).toHaveAttribute('data-revealed', 'no')
+    expect(screen.getByTestId('reveal:traits.1.name')).toHaveAttribute('data-revealed', 'yes')
+    expect(screen.getByTestId('stable-reveal:traits:t1:name')).toHaveAttribute(
+      'data-revealed',
+      'yes',
+    )
+    expect(reorderedInputs[1]).toHaveValue('')
+  })
+
+  it('clears reveal after a successful save resets the validation session', async () => {
+    const user = userEvent.setup()
+    const resetAfterSaveRef: { current: (() => void) | undefined } = { current: undefined }
+    const bindReset = (reset: () => void) => {
+      resetAfterSaveRef.current = reset
+    }
+    const onSubmit = vi.fn(() => {
+      resetAfterSaveRef.current?.()
+    })
+    const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
+
+    render(
+      <Form
+        schema={schema.pick({ name: true })}
+        fields={fields}
+        defaultValues={{ name: '' }}
+        onSubmit={onSubmit}
+        footer={<SuccessfulSaveSessionFooter onBindReset={bindReset} />}
+      />,
+    )
+
+    const input = screen.getByRole('textbox', { name: 'Name' })
+    await user.click(input)
+    await user.tab()
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reveal:name')).toHaveAttribute('data-revealed', 'yes')
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+    })
+
+    await user.type(input, 'ok')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+      expect(screen.getByTestId('reveal:name')).toHaveAttribute('data-revealed', 'no')
+      expect(input).not.toHaveAttribute('aria-invalid', 'true')
+    })
+
+    await user.clear(input)
+    expect(input).not.toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByTestId('reveal:name')).toHaveAttribute('data-revealed', 'no')
+
+    await user.tab()
+    await waitFor(() => {
+      expect(screen.getByTestId('reveal:name')).toHaveAttribute('data-revealed', 'yes')
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+    })
+  })
+
+  it('does not expand progressive chrome when persist fails without field issues', async () => {
+    const user = userEvent.setup()
+    const persistSchema = z.object({
+      name: z.string().min(1, 'Name is required'),
+      notes: z.string().min(1, 'Notes are required'),
+    })
+    const fields: FormItem[] = [
+      { type: 'text', name: 'name', label: 'Name', required: true },
+      { type: 'text', name: 'notes', label: 'Notes', required: true },
+    ]
+
+    function PersistFailureForm() {
+      const [formError, setFormError] = React.useState<string | null>(null)
+      return (
+        <Form
+          schema={persistSchema}
+          fields={fields}
+          defaultValues={{ name: 'Ada', notes: 'prefilled' }}
+          formError={formError}
+          onSubmit={() => {
+            setFormError('Could not save.')
+            throw new Error('Persist failed')
+          }}
+          footer={() => (
+            <>
+              <RevealState path="name" />
+              <RevealState path="notes" />
+              <button type="submit">Save</button>
+            </>
+          )}
+        />
+      )
+    }
+
+    render(<PersistFailureForm />)
+
+    const notesInput = screen.getByRole('textbox', { name: 'Notes' })
+    expect(notesInput).not.toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByTestId('reveal:notes')).toHaveAttribute('data-revealed', 'no')
+
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Could not save.')
+    })
+    expect(notesInput).not.toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('textbox', { name: 'Name' })).not.toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(screen.getByTestId('reveal:notes')).toHaveAttribute('data-revealed', 'no')
+    expect(screen.getByTestId('reveal:name')).toHaveAttribute('data-revealed', 'no')
+    expect(screen.queryByText('Notes are required')).not.toBeInTheDocument()
     expect(screen.queryByText('Name is required')).not.toBeInTheDocument()
   })
 })

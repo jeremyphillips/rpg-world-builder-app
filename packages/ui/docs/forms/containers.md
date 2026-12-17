@@ -649,20 +649,36 @@ Custom rows must preserve navigation parity with schema-rendered arrays:
 Standard fields share one presentation policy via `resolvePresentedFieldError` /
 `useFieldErrorPresentation`:
 
-- Global RHF `mode` stays **`onSubmit`**; after a control is **touched**, field renderers run
-  **`trigger(fieldPath)`** on blur and on value change (Option A) so errors can appear before Save
-  without validating the whole form.
-- **Error text** and **`aria-invalid`** show only when the path is **eligible** (config visibility /
-  dependent gate — not “tab panel hidden”) and either the field is touched or the presentation
-  session expanded (failed Save/Publish, `validationPresentation: 'always'`, or publish overlay).
-- Inactive paths are filtered from tab badges and issue lists; `clearErrors` on hide is secondary
-  hygiene only.
-- **`valueSync`** patches use leaf `setValue` paths with `shouldValidate: false` /
-  `shouldTouch: false`.
-- Call **`resetValidationPresentation()`** from `useFormUiContext()` after confirmed save or discard;
-  content shells pass **`onResetValidationPresentation`** when publish flags are owned externally.
+- Global RHF `mode` stays **`onSubmit`**. Issue production is unchanged; progressive UX is owned by
+  the validation session (`FormUiProvider`) and the shared **field commit scheduler**
+  (`useProgressiveFieldBinding`), not per-renderer `trigger` / touch copies.
+- **Reveal eligibility** lives in `validationSessionRevealedPaths` beside submit/publish flags.
+  A path shows chrome only when it is **revealed** (field commit), the session is **expanded**
+  (failed Save/Publish or publish overlay), or `validationPresentation: 'always'`.
+  **`resetValidationPresentation()`** clears the reveal set with those flags; successful save and
+  discard already call it. Content shells may pass **`onResetValidationPresentation`** when publish
+  flags are owned externally.
+- **Commit phases** are declared once per registration: **blur** (text, textarea, rich text,
+  number), **change** (select, switch, chips, radio, combobox, segmented control), and **composite**
+  scopes for joined pair, input-select, inline sentence, and dice formula. After a path is revealed,
+  later edits on that path revalidate on change; keystrokes before the first blur do not reveal.
+  Showing a dependent again does not count as a commit — only hide/show after a prior commit restores
+  chrome if the issue is still present. Tab switches do not reveal or revalidate inactive panels.
+- **Error text**, **`aria-invalid`**, and **`aria-describedby`** come only from
+  `useFieldErrorPresentation` / `resolvePresentedFieldValidation`. Production binders must not paint
+  `fieldState.error` directly. Message regions mount only for presentable content (hint, non-empty
+  error copy, or derived meta) — `invalid` alone must not mount an empty `ui-field__message` track.
+  Row-owned copy (`errorPlacement: 'row'`, `suppressFieldErrorText`) keeps control `aria-invalid` and
+  points `aria-describedby` at the row summary; inline field message tracks stay empty.
+- Paths are **eligible** when config visibility / dependent gates allow presentation (inactive
+  dependents are filtered from badges and issue lists). `clearErrors` on hide is hygiene only.
+- **`valueSync`** patches use leaf `setValue` with `shouldValidate: false` / `shouldTouch: false`.
 
-Tab switching alone does not suppress eligible fields — inactive tabs still validate on Save.
+`validationPresentation: 'always'` remains the documented exception: every eligible issue is
+revealed without a per-field commit. Progressive forms do not use it in production.
+
+Inactive tabs still validate on Save; tab switching alone does not reveal untouched fields on other
+panels.
 
 **Heterogeneous rows:** set `item.resolveFields(row, index)` when each array item renders a
 different `FormItem[]` (monster actions, traits). Registry, error maps, legend counts, and issue
