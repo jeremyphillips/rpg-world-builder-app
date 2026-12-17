@@ -8,12 +8,23 @@ function readAdditionId(value: unknown): string | null {
   return typeof candidate === 'string' && candidate.length > 0 ? candidate : null
 }
 
+function walkNestedStoredCollections(node: unknown, sink: Set<string>): void {
+  if (node === null || typeof node !== 'object') return
+  const record = node as { collections?: Record<string, StoredCollection> }
+  if (!record.collections) return
+  for (const nested of Object.values(record.collections)) {
+    walkStoredCollection(nested, sink)
+  }
+}
+
 function collectFromIdentityCollection(
   collection: StoredIdentityCollection,
   sink: Set<string>,
 ): void {
   for (const addition of collection.additions) {
     sink.add(addition.id)
+    walkNestedStoredCollections(addition, sink)
+    walkNestedStoredCollections(addition.row, sink)
   }
   for (const override of collection.overrides) {
     if ('collections' in override && override.collections) {

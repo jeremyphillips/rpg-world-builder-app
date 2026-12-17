@@ -1,6 +1,12 @@
 import {
   CAMPAIGN_AVAILABILITY_FILTER_DEFAULT,
+  CONTENT_CUSTOMIZATION_FILTER_DEFAULT,
+  CONTENT_CUSTOMIZATION_FILTER_ENTRIES,
+  CONTENT_CUSTOMIZATION_FILTER_TERM,
+  isContentCustomizationFilterValue,
+  matchesContentCustomizationFilter,
   type CampaignAvailabilityFilter,
+  type ContentCustomizationFilterValue,
   type ContentStatus,
   type WithCampaignAccess,
   type ContentTypeKey,
@@ -36,6 +42,7 @@ export type ContentOverviewBaseFilterState = {
   name?: string
   catalogLayer?: CatalogLayer
   status?: ContentStatus
+  customizationFilter?: ContentCustomizationFilterValue
   campaignAvailability?: CampaignAvailabilityFilter
 }
 
@@ -86,6 +93,37 @@ export function createContentStatusFilter<
       label: CONTENT_STATUS_BADGE[value].label,
     })),
     getValue: (row: TData) => row.status,
+  }) as unknown as FilterFieldDef<TData, TState>
+}
+
+export function createContentCustomizationFilterField<
+  TData extends OverviewRow,
+  TState extends ContentOverviewBaseFilterState,
+>(): FilterFieldDef<TData, TState> {
+  return createEqualsFilter<
+    TData,
+    ContentOverviewBaseFilterState,
+    'customizationFilter',
+    ContentCustomizationFilterValue
+  >({
+    id: 'customizationFilter',
+    label: CONTENT_CUSTOMIZATION_FILTER_TERM.label,
+    placement: 'advanced',
+    width: 'md',
+    defaultValue: CONTENT_CUSTOMIZATION_FILTER_DEFAULT,
+    showAllOption: false,
+    isValueConstraining: (value) => value !== 'all',
+    options: (
+      Object.keys(CONTENT_CUSTOMIZATION_FILTER_ENTRIES) as ContentCustomizationFilterValue[]
+    ).map((value) => ({
+      value,
+      label: CONTENT_CUSTOMIZATION_FILTER_ENTRIES[value].label,
+    })),
+    getValue: () => CONTENT_CUSTOMIZATION_FILTER_DEFAULT,
+    matches: (row, value) =>
+      isContentCustomizationFilterValue(value)
+        ? matchesContentCustomizationFilter(row, value)
+        : false,
   }) as unknown as FilterFieldDef<TData, TState>
 }
 
@@ -149,6 +187,7 @@ export function buildContentFilterSchema<
         ? [createCatalogLayerFilter<TData, TState>()]
         : []),
       createContentStatusFilter<TData, TState>(),
+      createContentCustomizationFilterField<TData, TState>(),
       createCampaignAvailabilityFilterField<TData, TState>(),
     ],
     {

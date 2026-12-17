@@ -4,6 +4,7 @@ export type ContentOverlayResetTransactionTestHook = {
 }
 
 let contentOverlayResetTransactionTestHook: ContentOverlayResetTransactionTestHook | null = null
+let contentOverlayResetPostCommitScanHook: (() => Promise<void>) | null = null
 
 export function setContentOverlayResetTransactionTestHook(
   hook: ContentOverlayResetTransactionTestHook | null,
@@ -13,4 +14,12 @@ export function setContentOverlayResetTransactionTestHook(
 
 export async function runContentOverlayResetAfterBlockerCheckHook(): Promise<void> {
   await contentOverlayResetTransactionTestHook?.afterBlockerCheck?.()
+}
+
+export function setContentOverlayResetPostCommitScanHook(hook: (() => Promise<void>) | null): void {
+  contentOverlayResetPostCommitScanHook = hook
+}
+
+export async function runContentOverlayResetPostCommitScanHook(): Promise<void> {
+  await contentOverlayResetPostCommitScanHook?.()
 }

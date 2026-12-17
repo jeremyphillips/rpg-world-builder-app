@@ -23,6 +23,7 @@ export type ContentOverlayResetRequest = z.infer<typeof contentOverlayResetReque
 
 export const contentOverlayResetResultSchema = z.object({
   postResetReferences: z.array(usageBlockerSchema).optional(),
+  postResetReferenceScanFailed: z.literal(true).optional(),
 })
 
 export type ContentOverlayResetResult = z.infer<typeof contentOverlayResetResultSchema>

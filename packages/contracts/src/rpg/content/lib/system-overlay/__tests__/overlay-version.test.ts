@@ -4,9 +4,11 @@ import {
   decodeOverlayVersion,
   encodeOverlayVersion,
   encodeOverlayVersionFromPatchDocument,
+  isReadablePatchRevision,
   overlayVersionPredicate,
   overlayVersionsEqual,
   OVERLAY_VERSION_UNREADABLE_REVISION,
+  readPatchRevisionVariant,
 } from '../overlay-version'
 
 const GENERATION = '11111111-2222-4333-8444-555555555555'
@@ -73,6 +75,49 @@ describe('overlay version token', () => {
       $nor: [{ 'patch.revision': { $type: ['int', 'long', 'double'], $gte: 0 } }],
     })
   })
+
+  it.each([
+    { label: 'non-negative integer', revision: 2, readable: true },
+    { label: 'fractional number', revision: 1.5, readable: false },
+    { label: 'negative number', revision: -1, readable: false },
+    { label: 'missing revision', revision: undefined, readable: false },
+    { label: 'non-numeric revision', revision: '1', readable: false },
+  ])(
+    'classifies $label consistently for decode and overlayVersionPredicate',
+    ({ revision, readable }) => {
+      const patch =
+        revision === undefined ? { version: 1, set: {} } : { version: 1, revision, set: {} }
+
+      expect(isReadablePatchRevision(revision)).toBe(readable)
+      expect(readPatchRevisionVariant(patch)).toBe(
+        readable ? revision : OVERLAY_VERSION_UNREADABLE_REVISION,
+      )
+
+      const token = encodeOverlayVersionFromPatchDocument({
+        generation: GENERATION,
+        patch,
+      })
+      const decoded = decodeOverlayVersion(token)
+      expect(decoded?.revision).toBe(readable ? revision : OVERLAY_VERSION_UNREADABLE_REVISION)
+
+      const readablePredicate = {
+        campaignId: 'camp',
+        targetId: 'target',
+        generation: GENERATION,
+        'patch.revision': readable ? revision : '__never__',
+      }
+      const unreadablePredicate = {
+        campaignId: 'camp',
+        targetId: 'target',
+        generation: GENERATION,
+        $nor: [{ 'patch.revision': { $type: ['int', 'long', 'double'], $gte: 0 } }],
+      }
+
+      expect(overlayVersionPredicate('camp', 'target', token)).toEqual(
+        readable ? readablePredicate : unreadablePredicate,
+      )
+    },
+  )
 
   it('compares overlay versions with null-insert semantics', () => {
     expect(overlayVersionsEqual(null, null)).toBe(true)

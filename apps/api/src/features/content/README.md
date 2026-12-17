@@ -136,7 +136,7 @@ Homebrew and non-overlay participants → **400**. Missing entity → **404**. H
 | No patch, non-null token                              | **409** `stale_revision`                                                                                            |
 | Predicate mismatch (stale token)                      | **409** `stale_revision`                                                                                            |
 | Character references DM-added rows                    | **409** `reset_blocked` + `blockers`                                                                                |
-| Missing patch `generation` (not backfilled)           | **409** `overlay-generation-missing`                                                                                |
+| Missing patch `generation` (not backfilled)           | **409** `overlay_generation_missing`                                                                                |
 | Malformed patch                                       | Resettable with unreadable-revision token; blockers + ledger media release same as healthy patches                  |
 | Mongo transactions disabled + ledger media on subject | **503** `transactions_unavailable`                                                                                  |
 | Transaction failure                                   | Rolled back; **500** via existing error path                                                                        |

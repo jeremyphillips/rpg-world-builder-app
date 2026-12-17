@@ -4,6 +4,7 @@ import {
   CONTENT_CUSTOMIZATION_FILTER_ENTRIES,
   CONTENT_CUSTOMIZATION_FILTER_TERM,
   matchesContentCustomizationFilter,
+  projectContentCustomizationListView,
 } from '../content-customization-filter'
 import { emptyOverlayChangeCounts } from '../changes/summarize'
 
@@ -74,5 +75,51 @@ describe('matchesContentCustomizationFilter', () => {
     expect(matchesContentCustomizationFilter(modifiedSystem, 'unmodified')).toBe(false)
     expect(matchesContentCustomizationFilter(unresolvedSystem, 'unmodified')).toBe(false)
     expect(matchesContentCustomizationFilter(homebrew, 'unmodified')).toBe(false)
+  })
+})
+
+describe('projectContentCustomizationListView', () => {
+  const rows = Array.from({ length: 5 }, (_, index) => ({
+    id: `row-${index + 1}`,
+    catalogLayer: 'system' as const,
+    customization: {
+      state: (index === 4 ? 'modified' : 'unmodified') as 'modified' | 'unmodified',
+      storedPatch: 'present' as const,
+      hasDiagnostics: false,
+      counts:
+        index === 4
+          ? { ...emptyOverlayChangeCounts(), changedValueCount: 1, totalCount: 1 }
+          : emptyOverlayChangeCounts(),
+      overlayVersion: 'token',
+    },
+  }))
+
+  it('filters the full list before counting and paging', () => {
+    const view = projectContentCustomizationListView({
+      rows,
+      filter: 'modified',
+      page: 2,
+      pageSize: 1,
+    })
+
+    expect(view.filteredCount).toBe(1)
+    expect(view.pageRows).toHaveLength(0)
+  })
+
+  it('fails order when paging before the customization predicate', () => {
+    const pageFirst = rows.slice(0, 1)
+    const wrongCount = pageFirst.filter((row) =>
+      matchesContentCustomizationFilter(row, 'modified'),
+    ).length
+
+    expect(wrongCount).toBe(0)
+    expect(
+      projectContentCustomizationListView({
+        rows,
+        filter: 'modified',
+        page: 1,
+        pageSize: 1,
+      }).pageRows[0]?.id,
+    ).toBe('row-5')
   })
 })

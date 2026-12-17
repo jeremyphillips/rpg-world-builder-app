@@ -69,6 +69,39 @@ describe('resolveOverlayResetCandidateIds', () => {
     ).toEqual([])
   })
 
+  it('collects nested additions inside an added parent row', () => {
+    const patch = {
+      version: 1,
+      revision: 0,
+      collections: {
+        features: {
+          kind: 'identity',
+          overrides: [],
+          additions: [
+            {
+              origin: 'homebrew',
+              id: 'parent-feature',
+              row: { name: 'Parent' },
+              collections: {
+                tables: {
+                  kind: 'identity',
+                  overrides: [],
+                  additions: [{ origin: 'homebrew', id: 'nested-under-parent', row: {} }],
+                  removedIds: [],
+                },
+              },
+            },
+          ],
+          removedIds: [],
+        },
+      },
+    }
+
+    expect(resolveOverlayResetCandidateIds({ patch })).toEqual(
+      expect.arrayContaining(['parent-feature', 'nested-under-parent']),
+    )
+  })
+
   it('returns an empty set for non-object patches', () => {
     expect(resolveOverlayResetCandidateIds({ patch: null })).toEqual([])
     expect(resolveOverlayResetCandidateIds({ patch: 'legacy' })).toEqual([])

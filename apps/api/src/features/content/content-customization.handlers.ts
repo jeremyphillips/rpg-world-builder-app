@@ -78,7 +78,7 @@ export async function deleteContentOverlayHandler(req: Request, res: Response): 
   }
   const writeConfig = getContentWriteConfig(contentType)!
   const body = contentOverlayResetRequestSchema.parse(req.body)
-  const { entity, postResetReferences } = await resetContentOverlay(
+  const { entity, postResetReferences, postResetReferenceScanFailed } = await resetContentOverlay(
     writeConfig,
     campaignId,
     entityId,
@@ -89,6 +89,7 @@ export async function deleteContentOverlayHandler(req: Request, res: Response): 
   res.status(200).json({
     [writeConfig.responseKey]: projected,
     ...(postResetReferences.length > 0 ? { postResetReferences } : {}),
+    ...(postResetReferenceScanFailed ? { postResetReferenceScanFailed } : {}),
   })
 }
 
@@ -118,7 +119,7 @@ export async function deleteSubclassOverlayHandler(req: Request, res: Response):
   }
   await assertResolvedSubclassBelongsToClass(campaignId, classId, subclassId)
   const body = contentOverlayResetRequestSchema.parse(req.body)
-  const { entity, postResetReferences } = await resetContentOverlay(
+  const { entity, postResetReferences, postResetReferenceScanFailed } = await resetContentOverlay(
     subclassWriteConfig,
     campaignId,
     subclassId,
@@ -134,5 +135,6 @@ export async function deleteSubclassOverlayHandler(req: Request, res: Response):
   res.status(200).json({
     [subclassWriteConfig.responseKey]: projected,
     ...(postResetReferences.length > 0 ? { postResetReferences } : {}),
+    ...(postResetReferenceScanFailed ? { postResetReferenceScanFailed } : {}),
   })
 }

@@ -37,7 +37,10 @@ import {
   collectCharacterRowReferences,
   type CharacterContentUsageHit,
 } from './content-usage/reference-sources/characters-extract'
-import { runContentOverlayResetAfterBlockerCheckHook } from './content-overlay-reset-test-hook'
+import {
+  runContentOverlayResetAfterBlockerCheckHook,
+  runContentOverlayResetPostCommitScanHook,
+} from './content-overlay-reset-test-hook'
 import { contentEntityBody, overlayPolicyForValidationIntent } from './resolve-system-overlay.lib'
 
 const HOMEBREW_OVERLAY_RESET_MESSAGE = 'Homebrew content does not support customization overlays.'
@@ -209,14 +212,17 @@ async function resolveOverlayResetCharacterBlockers(input: {
     return []
   }
 
-  const hits = await CharacterModel.find({
-    _id: { $in: characterIds },
-    ...entityFilter,
+  const rowReferenceFilter = {
     $or: [
       { 'species.heritageId': { $in: [...input.candidateIds] } },
       { 'sources.grantId': { $in: [...input.candidateIds] } },
       { 'sources.grantRowId': { $in: [...input.candidateIds] } },
     ],
+  }
+
+  const hits = await CharacterModel.find({
+    _id: { $in: characterIds },
+    $and: [entityFilter, rowReferenceFilter],
   })
     .select({ _id: 1, name: 1, characterType: 1, species: 1, sources: 1 })
     .lean<CharacterContentUsageHit[]>()
@@ -359,7 +365,11 @@ export async function resetContentOverlay<T extends WriteEntityBase>(
   campaignId: string,
   entityId: string,
   expectedOverlayVersion: string | null,
-): Promise<{ entity: T; postResetReferences: ContentUsageBlocker[] }> {
+): Promise<{
+  entity: T
+  postResetReferences: ContentUsageBlocker[]
+  postResetReferenceScanFailed?: true
+}> {
   const participantId = assertOverlayParticipant(config)
   const { campaign, entity } = await resolveOverlayResetEntity(config, campaignId, entityId)
   assertSystemCatalogRow(entity)
@@ -454,15 +464,27 @@ export async function resetContentOverlay<T extends WriteEntityBase>(
     await performReset()
   }
 
-  const postResetReferences = await resolveOverlayResetCharacterBlockers({
-    campaignId,
-    entity,
-    participantId,
-    candidateIds,
-  })
+  let postResetReferences: ContentUsageBlocker[] = []
+  let postResetReferenceScanFailed: true | undefined
+  try {
+    await runContentOverlayResetPostCommitScanHook()
+    postResetReferences = await resolveOverlayResetCharacterBlockers({
+      campaignId,
+      entity,
+      participantId,
+      candidateIds,
+    })
+  } catch (error) {
+    postResetReferenceScanFailed = true
+    console.error('Post-commit overlay reset reference scan failed.', error)
+  }
 
   const { items } = await resolveContentListForCampaign(config.readConfig, campaignId)
   const resetEntity = items.find((row) => row.id === entityId) ?? entity
 
-  return { entity: resetEntity as T, postResetReferences }
+  return {
+    entity: resetEntity as T,
+    postResetReferences,
+    ...(postResetReferenceScanFailed ? { postResetReferenceScanFailed } : {}),
+  }
 }

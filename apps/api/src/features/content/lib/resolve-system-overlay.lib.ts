@@ -5,7 +5,9 @@ import {
   overlayApplyFailureToListCode,
   overlayPolicyForParticipant,
   overlayVersionsEqual,
+  OVERLAY_VERSION_UNREADABLE_REVISION,
   parseStoredOverlayInput,
+  readPatchRevisionVariant,
   parseSystemOverlayIntent,
   patchDocumentMissingGeneration,
   pruneStoredOverlayForWire,
@@ -125,9 +127,16 @@ export function resolveSystemBodyWithOverlay(
 }
 
 export function readOverlayRevision(patch: unknown): number {
-  const parsed = parseStoredOverlayInput(patch ?? null)
+  if (patch === null || patch === undefined) {
+    return 0
+  }
+  const parsed = parseStoredOverlayInput(patch)
   if (!parsed.ok) throwOverlayFailure(parsed.failure)
-  return parsed.overlay?.revision ?? 0
+  const revision = readPatchRevisionVariant(parsed.overlay)
+  if (revision === OVERLAY_VERSION_UNREADABLE_REVISION) {
+    throwOverlayFailure({ code: 'overlay-validation', issues: ['patch.revision is unreadable'] })
+  }
+  return revision
 }
 
 export type PatchDocumentGenerationView = {

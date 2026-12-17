@@ -4,6 +4,7 @@ import { loadSeedSpecies } from '@rpg/catalog/species'
 import { loadSeedSubclasses } from '@rpg/catalog/classes'
 import {
   catalogContentMediaExpectedRevisionField,
+  createGrantRowId,
   encodeOverlayVersionFromPatchDocument,
   EXPECTED_OVERLAY_VERSION_FIELD,
 } from '@rpg/contracts'
@@ -23,6 +24,7 @@ import {
 import { useIntegrationApp } from '../../test/setup/integration-app'
 import { useIntegrationDb } from '../../test/setup/integration-db'
 import { createCampaignNpc } from '../campaign'
+import { CharacterModel } from '../character'
 import { CampaignCharacterParticipationModel } from '../campaign/participation/campaign-character-participation.model'
 import {
   createMediaAssetRecord,
@@ -33,12 +35,16 @@ import {
 import { classWriteConfig } from './classes/classes.config'
 import { ClassPatchModel } from './classes/class-patch.model'
 import { MonsterPatchModel } from './monsters/monster-patch.model'
+import { EquipmentPatchModel } from './equipment/equipment-patch.model'
 import { SpeciesPatchModel } from './species/species-patch.model'
 import { SubclassPatchModel } from './subclasses/subclass-patch.model'
 import { resolveCatalogForCampaign } from './content.service'
 import { updateContentEntity } from './lib/content-write.service'
 import { contentEntityBody } from './lib/resolve-system-overlay.lib'
-import { setContentOverlayResetTransactionTestHook } from './lib/content-overlay-reset-test-hook'
+import {
+  setContentOverlayResetPostCommitScanHook,
+  setContentOverlayResetTransactionTestHook,
+} from './lib/content-overlay-reset-test-hook'
 
 const getApp = useIntegrationApp()
 
@@ -49,6 +55,10 @@ const FIGHTER_ID = 'srd-cc-5.2.1:fighter'
 const WIZARD_ID = 'srd-cc-5.2.1:wizard'
 const ELF_ID = 'srd-cc-5.2.1:elf'
 const ADDED_HERITAGE_ID = 'campaign-overlay-heritage-added'
+const LONGSWORD_ID = 'srd-cc-5.2.1:longsword'
+const ADDED_EQUIPMENT_ENTRY_ID = 'campaign-overlay-equipment-entry'
+const ADDED_FEATURE_ID = 'campaign-overlay-class-feature'
+const ADDED_NESTED_TABLE_ROW_ID = 'campaign-overlay-nested-table-row'
 
 function createResetTransactionGate() {
   let release!: () => void
@@ -85,6 +95,7 @@ describe('content overlay reset routes', () => {
   beforeEach(() => {
     setMongoTransactionsEnabled(true)
     setContentOverlayResetTransactionTestHook(null)
+    setContentOverlayResetPostCommitScanHook(null)
   })
 
   it('resets a patched system row and returns projected list shape', async () => {
@@ -209,6 +220,24 @@ describe('content overlay reset routes', () => {
       .get(`/api/campaigns/${campaignId}/content/monsters/${SWARM_ID}/overlay/reset-availability`)
       .set(CSRF_HEADER, member.csrfToken)
       .expect(403)
+
+    const generation = overlayPatchGeneration()
+    await MonsterPatchModel.create({
+      campaignId,
+      targetId: SWARM_ID,
+      generation,
+      patch: { version: 1, revision: 0, set: { name: 'Player blocked' } },
+    })
+    const token = encodeOverlayVersionFromPatchDocument({
+      generation,
+      patch: { version: 1, revision: 0, set: { name: 'Player blocked' } },
+    })
+
+    await member.agent
+      .delete(`/api/campaigns/${campaignId}/content/monsters/${SWARM_ID}/overlay`)
+      .set(CSRF_HEADER, member.csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(403)
   })
 
   it('rejects homebrew targets with 400', async () => {
@@ -308,6 +337,299 @@ describe('content overlay reset routes', () => {
       .expect((res) => {
         expect(res.body.error.code).toBe('transactions_unavailable')
       })
+  })
+
+  it('blocks reset for feature grantId and grantRowId references', async () => {
+    const { agent, csrfToken, userId } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const grantRowId = createGrantRowId()
+    const generation = overlayPatchGeneration()
+    const patch = {
+      version: 1,
+      revision: 0,
+      collections: {
+        features: {
+          kind: 'identity',
+          overrides: [],
+          additions: [
+            {
+              origin: 'homebrew',
+              id: ADDED_FEATURE_ID,
+              row: { kind: 'custom', name: 'Campaign feature', level: 1 },
+            },
+          ],
+          removedIds: [],
+        },
+      },
+    }
+
+    await ClassPatchModel.create({
+      campaignId,
+      targetId: FIGHTER_ID,
+      generation,
+      patch,
+    })
+
+    const token = encodeOverlayVersionFromPatchDocument({ generation, patch })
+
+    const npc = await createCampaignNpc(campaignId, userId, {
+      ...minimalNpcRequestInput,
+      name: 'GrantId blocker',
+    })
+    await CharacterModel.updateOne(
+      { _id: npc.character.id },
+      {
+        $set: {
+          classes: [{ classId: FIGHTER_ID, level: 1 }],
+          sources: [{ grantId: ADDED_FEATURE_ID, grantRowId }],
+        },
+      },
+    )
+
+    const availability = await agent
+      .get(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay/reset-availability`)
+      .set(CSRF_HEADER, csrfToken)
+      .expect(200)
+    expect(availability.body.status).toBe('blocked')
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(409)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('reset_blocked')
+      })
+  })
+
+  it('blocks reset when a character references a candidate grantRowId', async () => {
+    const { agent, csrfToken, userId } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const generation = overlayPatchGeneration()
+    const patch = {
+      version: 1,
+      revision: 0,
+      collections: {
+        features: {
+          kind: 'identity',
+          overrides: [],
+          additions: [
+            {
+              origin: 'homebrew',
+              id: ADDED_FEATURE_ID,
+              row: { kind: 'custom', name: 'Campaign feature', level: 1 },
+            },
+          ],
+          removedIds: [],
+        },
+      },
+    }
+
+    await ClassPatchModel.create({ campaignId, targetId: FIGHTER_ID, generation, patch })
+
+    const npc = await createCampaignNpc(campaignId, userId, {
+      ...minimalNpcRequestInput,
+      name: 'GrantRowId blocker',
+    })
+    await CharacterModel.updateOne(
+      { _id: npc.character.id },
+      {
+        $set: {
+          classes: [{ classId: FIGHTER_ID, level: 1 }],
+          sources: [{ grantId: 'seed-grant', grantRowId: ADDED_FEATURE_ID }],
+        },
+      },
+    )
+
+    const token = encodeOverlayVersionFromPatchDocument({ generation, patch })
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(409)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('reset_blocked')
+      })
+  })
+
+  it('blocks reset for nested additions inside an added parent row', async () => {
+    const { agent, csrfToken, userId } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const generation = overlayPatchGeneration()
+    const patch = {
+      version: 1,
+      revision: 0,
+      collections: {
+        features: {
+          kind: 'identity',
+          overrides: [],
+          additions: [
+            {
+              origin: 'homebrew',
+              id: ADDED_FEATURE_ID,
+              row: { kind: 'custom', name: 'Parent feature', level: 1 },
+              collections: {
+                tables: {
+                  kind: 'identity',
+                  overrides: [],
+                  additions: [
+                    {
+                      origin: 'homebrew',
+                      id: ADDED_NESTED_TABLE_ROW_ID,
+                      row: { name: 'Nested cell row' },
+                    },
+                  ],
+                  removedIds: [],
+                },
+              },
+            },
+          ],
+          removedIds: [],
+        },
+      },
+    }
+
+    await ClassPatchModel.create({ campaignId, targetId: FIGHTER_ID, generation, patch })
+
+    const npc = await createCampaignNpc(campaignId, userId, {
+      ...minimalNpcRequestInput,
+      name: 'Nested row bearer',
+    })
+    await CharacterModel.updateOne(
+      { _id: npc.character.id },
+      {
+        $set: {
+          classes: [{ classId: FIGHTER_ID, level: 1 }],
+          sources: [{ grantId: ADDED_NESTED_TABLE_ROW_ID, grantRowId: createGrantRowId() }],
+        },
+      },
+    )
+
+    const token = encodeOverlayVersionFromPatchDocument({ generation, patch })
+    await agent
+      .get(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay/reset-availability`)
+      .set(CSRF_HEADER, csrfToken)
+      .expect(200)
+      .expect((res) => {
+        expect(res.body.status).toBe('blocked')
+      })
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(409)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('reset_blocked')
+      })
+  })
+
+  it('requires both equipment entity reference and owned candidate id for equipment blockers', async () => {
+    const { agent, csrfToken, userId } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const generation = overlayPatchGeneration()
+
+    await EquipmentPatchModel.create({
+      campaignId,
+      targetId: LONGSWORD_ID,
+      generation,
+      patch: {
+        collections: {
+          variants: {
+            additions: [{ entryId: ADDED_EQUIPMENT_ENTRY_ID }],
+          },
+        },
+      },
+    })
+
+    const token = encodeOverlayVersionFromPatchDocument({
+      generation,
+      patch: {
+        collections: {
+          variants: {
+            additions: [{ entryId: ADDED_EQUIPMENT_ENTRY_ID }],
+          },
+        },
+      },
+    })
+
+    const grantRowId = createGrantRowId()
+    const grantOnlyNpc = await createCampaignNpc(campaignId, userId, {
+      ...minimalNpcRequestInput,
+      name: 'Grant-only bearer',
+    })
+    await CharacterModel.updateOne(
+      { _id: grantOnlyNpc.character.id },
+      {
+        $set: {
+          sources: [{ grantId: ADDED_EQUIPMENT_ENTRY_ID, grantRowId }],
+        },
+      },
+    )
+
+    const allowed = await agent
+      .get(
+        `/api/campaigns/${campaignId}/content/equipment/${LONGSWORD_ID}/overlay/reset-availability`,
+      )
+      .set(CSRF_HEADER, csrfToken)
+      .expect(200)
+    expect(allowed.body.status).toBe('allowed')
+
+    await CharacterModel.updateOne(
+      { _id: grantOnlyNpc.character.id },
+      {
+        $set: {
+          sources: [{ grantId: ADDED_EQUIPMENT_ENTRY_ID, grantRowId }],
+          equipment: {
+            weapons: [
+              {
+                equipmentId: LONGSWORD_ID,
+                kind: 'weapon',
+                quantity: 1,
+                sources: [{ kind: 'manual' }],
+              },
+            ],
+          },
+        },
+      },
+    )
+
+    const blocked = await agent
+      .get(
+        `/api/campaigns/${campaignId}/content/equipment/${LONGSWORD_ID}/overlay/reset-availability`,
+      )
+      .set(CSRF_HEADER, csrfToken)
+      .expect(200)
+    expect(blocked.body.status).toBe('blocked')
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/equipment/${LONGSWORD_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(409)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('reset_blocked')
+      })
+  })
+
+  it('returns postResetReferenceScanFailed when the post-commit re-scan throws', async () => {
+    const campaign = await makeSpeciesOverlayCampaign()
+    const { agent, csrfToken, campaignId } = campaign
+    const token = await overlayTokenForPatch(SpeciesPatchModel, campaignId, ELF_ID)
+    setContentOverlayResetPostCommitScanHook(async () => {
+      throw new Error('post-commit scan failed')
+    })
+
+    const res = await agent
+      .delete(`/api/campaigns/${campaignId}/content/species/${ELF_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(200)
+
+    expect(res.body.species.id).toBe(ELF_ID)
+    expect(res.body.postResetReferenceScanFailed).toBe(true)
+    expect(res.body.postResetReferences).toBeUndefined()
+    expect(await SpeciesPatchModel.exists({ campaignId, targetId: ELF_ID })).toBeNull()
   })
 
   it('returns postResetReferences when a character references a candidate row after the in-transaction blocker check', async () => {
@@ -410,6 +732,32 @@ describe('content overlay reset routes', () => {
       .expect((res) => {
         expect(res.body.error.code).toBe('reset_blocked')
       })
+  })
+
+  it('deletes non-object stored patches with an unreadable-revision token', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const generation = overlayPatchGeneration()
+
+    await MonsterPatchModel.collection.insertOne({
+      campaignId,
+      targetId: SWARM_ID,
+      generation,
+      patch: 'legacy-string-patch',
+    })
+
+    const token = encodeOverlayVersionFromPatchDocument({
+      generation,
+      patch: 'legacy-string-patch',
+    })
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/monsters/${SWARM_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(200)
+
+    expect(await MonsterPatchModel.exists({ campaignId, targetId: SWARM_ID })).toBeNull()
   })
 
   it('deletes malformed overlay documents with an unreadable-revision token', async () => {

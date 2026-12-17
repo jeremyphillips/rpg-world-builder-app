@@ -169,7 +169,7 @@ describe('replaceCachedContentEntity', () => {
         overlayVersion: 'token-5',
       }),
     ).toEqual({
-      items: [{ id: 'a', name: 'Saved', overlayVersion: 5 }],
+      items: [{ id: 'a', name: 'Saved', overlayVersion: 'token-5' }],
       overlayFailures: [{ targetId: 'broken' }],
     })
   })
