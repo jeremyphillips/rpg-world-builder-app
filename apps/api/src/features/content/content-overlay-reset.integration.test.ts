@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto'
 
 import { loadSeedSpecies } from '@rpg/catalog/species'
+import { loadSeedSubclasses } from '@rpg/catalog/classes'
 import {
+  catalogContentMediaExpectedRevisionField,
   encodeOverlayVersionFromPatchDocument,
   EXPECTED_OVERLAY_VERSION_FIELD,
 } from '@rpg/contracts'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CSRF_HEADER } from '../../lib/cookies'
 import { setMongoTransactionsEnabled } from '../../lib/mongo-transaction'
@@ -13,16 +15,28 @@ import { createTestCampaign, registerAndLoginTestUser } from '../../test/auth-ag
 import { minimalNpcRequestInput } from '../../test/fixtures/npcs'
 import { registerCampaignMember } from '../../test/helpers/campaign-membership'
 import {
+  overlayNameOnlyUpdate,
   overlayPatchGeneration,
+  overlayUpdateFromBodies,
   seedStoredOverlayOnPatchModel,
 } from '../../test/helpers/system-overlay-write'
 import { useIntegrationApp } from '../../test/setup/integration-app'
 import { useIntegrationDb } from '../../test/setup/integration-db'
 import { createCampaignNpc } from '../campaign'
-import { createMediaAssetRecord, MediaReferenceModel } from '../media'
+import { CampaignCharacterParticipationModel } from '../campaign/participation/campaign-character-participation.model'
+import {
+  createMediaAssetRecord,
+  findMediaAssetsByIds,
+  findMediaReferencesForSubject,
+  MediaReferenceModel,
+} from '../media'
+import { classWriteConfig } from './classes/classes.config'
 import { ClassPatchModel } from './classes/class-patch.model'
 import { MonsterPatchModel } from './monsters/monster-patch.model'
 import { SpeciesPatchModel } from './species/species-patch.model'
+import { SubclassPatchModel } from './subclasses/subclass-patch.model'
+import { resolveCatalogForCampaign } from './content.service'
+import { updateContentEntity } from './lib/content-write.service'
 import { contentEntityBody } from './lib/resolve-system-overlay.lib'
 import { setContentOverlayResetTransactionTestHook } from './lib/content-overlay-reset-test-hook'
 
@@ -32,8 +46,25 @@ useIntegrationDb()
 
 const SWARM_ID = 'srd-cc-5.2.1:swarm-of-insects'
 const FIGHTER_ID = 'srd-cc-5.2.1:fighter'
+const WIZARD_ID = 'srd-cc-5.2.1:wizard'
 const ELF_ID = 'srd-cc-5.2.1:elf'
 const ADDED_HERITAGE_ID = 'campaign-overlay-heritage-added'
+
+function createResetTransactionGate() {
+  let release!: () => void
+  const wait = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  return { wait, release: () => release() }
+}
+
+function mediaSubject(entityId: string, campaignId: string) {
+  return {
+    kind: 'content' as const,
+    id: entityId,
+    scopeKey: `campaign-content:${campaignId}`,
+  }
+}
 
 async function overlayTokenForPatch(
   patchModel: typeof SpeciesPatchModel,
@@ -88,6 +119,7 @@ describe('content overlay reset routes', () => {
       state: 'unmodified',
       storedPatch: 'none',
     })
+    expect(res.body.postResetReferences ?? []).toEqual([])
     expect(await MonsterPatchModel.exists({ campaignId, targetId: SWARM_ID })).toBeNull()
   })
 
@@ -301,6 +333,543 @@ describe('content overlay reset routes', () => {
 
     expect(res.body.postResetReferences).toHaveLength(1)
     expect(await SpeciesPatchModel.exists({ campaignId, targetId: ELF_ID })).toBeNull()
+  })
+
+  it('blocks reset when a closed participation character references a DM-added row', async () => {
+    const campaign = await makeSpeciesOverlayCampaign()
+    const { agent, csrfToken, campaignId, ownerUserId } = campaign
+
+    const npc = await createCampaignNpc(campaignId, ownerUserId, {
+      ...minimalNpcRequestInput,
+      name: 'Closed heritage bearer',
+      species: { id: ELF_ID, heritageId: ADDED_HERITAGE_ID },
+    })
+
+    await CampaignCharacterParticipationModel.updateOne(
+      { campaignId, characterId: npc.character.id },
+      { $set: { leftAt: new Date() } },
+    )
+
+    const token = await overlayTokenForPatch(SpeciesPatchModel, campaignId, ELF_ID)
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/species/${ELF_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(409)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('reset_blocked')
+      })
+
+    expect(await SpeciesPatchModel.exists({ campaignId, targetId: ELF_ID })).toBeTruthy()
+  })
+
+  it('blocks reset for malformed overlays via tolerant addition-id scan', async () => {
+    const { agent, csrfToken, userId } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const generation = overlayPatchGeneration()
+
+    await SpeciesPatchModel.create({
+      campaignId,
+      targetId: ELF_ID,
+      generation,
+      patch: {
+        collections: {
+          heritage: {
+            options: {
+              additions: [{ id: ADDED_HERITAGE_ID }],
+            },
+          },
+        },
+      },
+    })
+
+    await createCampaignNpc(campaignId, userId, {
+      ...minimalNpcRequestInput,
+      name: 'Malformed overlay heritage bearer',
+      species: { id: ELF_ID, heritageId: ADDED_HERITAGE_ID },
+    })
+
+    const token = encodeOverlayVersionFromPatchDocument({
+      generation,
+      patch: {
+        collections: {
+          heritage: {
+            options: {
+              additions: [{ id: ADDED_HERITAGE_ID }],
+            },
+          },
+        },
+      },
+    })
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/species/${ELF_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(409)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('reset_blocked')
+      })
+  })
+
+  it('deletes malformed overlay documents with an unreadable-revision token', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const generation = overlayPatchGeneration()
+    const malformedPatch = {
+      collections: { traits: { additions: [{ id: 'orphan-trait' }] } },
+    }
+
+    await MonsterPatchModel.create({
+      campaignId,
+      targetId: SWARM_ID,
+      generation,
+      patch: malformedPatch,
+    })
+
+    const token = encodeOverlayVersionFromPatchDocument({
+      generation,
+      patch: malformedPatch,
+    })
+    expect(token).toBeTruthy()
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/monsters/${SWARM_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(200)
+
+    expect(await MonsterPatchModel.exists({ campaignId, targetId: SWARM_ID })).toBeNull()
+  })
+
+  it('returns stale_revision when unreadable token no longer matches after revision becomes readable', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const generation = overlayPatchGeneration()
+    const malformedPatch = { set: { name: 'Malformed swarm' } }
+
+    await MonsterPatchModel.create({
+      campaignId,
+      targetId: SWARM_ID,
+      generation,
+      patch: malformedPatch,
+    })
+
+    const unreadableToken = encodeOverlayVersionFromPatchDocument({
+      generation,
+      patch: malformedPatch,
+    })
+
+    setContentOverlayResetTransactionTestHook({
+      afterBlockerCheck: async () => {
+        await MonsterPatchModel.updateOne(
+          { campaignId, targetId: SWARM_ID },
+          { $set: { 'patch.revision': 0, 'patch.version': 1 } },
+        )
+      },
+    })
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/monsters/${SWARM_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: unreadableToken })
+      .expect(409)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('stale_revision')
+      })
+
+    expect(await MonsterPatchModel.exists({ campaignId, targetId: SWARM_ID })).toBeTruthy()
+  })
+
+  it('resets a patched subclass on the nested subclass overlay route', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const champion = loadSeedSubclasses('srd-cc-5.2.1').find((row) => row.slug === 'champion')
+    expect(champion).toBeDefined()
+    if (!champion) throw new Error('seed subclass missing')
+
+    const classGeneration = overlayPatchGeneration()
+    await ClassPatchModel.create({
+      campaignId,
+      targetId: FIGHTER_ID,
+      generation: classGeneration,
+      patch: { version: 1, revision: 0, set: { name: 'Sibling class patch' } },
+    })
+
+    const subclassGeneration = overlayPatchGeneration()
+    await SubclassPatchModel.create({
+      campaignId,
+      targetId: champion.id,
+      generation: subclassGeneration,
+      patch: { version: 1, revision: 0, set: { tagline: 'Patched champion' } },
+    })
+
+    const token = encodeOverlayVersionFromPatchDocument({
+      generation: subclassGeneration,
+      patch: { version: 1, revision: 0, set: { tagline: 'Patched champion' } },
+    })
+
+    const res = await agent
+      .delete(
+        `/api/campaigns/${campaignId}/content/classes/${champion.classId}/subclasses/${champion.id}/overlay`,
+      )
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(200)
+
+    expect(res.body.subclasses.id).toBe(champion.id)
+    expect(res.body.subclasses.customization?.state).toBe('unmodified')
+    expect(await SubclassPatchModel.exists({ campaignId, targetId: champion.id })).toBeNull()
+    expect(await ClassPatchModel.exists({ campaignId, targetId: FIGHTER_ID })).toBeTruthy()
+  })
+
+  it('releases ledger media on reset while preserving shared asset references on other subjects', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const sharedAssetId = randomUUID()
+    const scopeKey = `campaign-content:${campaignId}`
+
+    await createMediaAssetRecord({
+      _id: sharedAssetId,
+      sessionId: randomUUID(),
+      scopeKind: 'campaign-content',
+      scopeKey,
+      campaignId,
+      createdByUserId: 'user-1',
+      storageKey: `media/${sharedAssetId}/original.png`,
+      originalFilename: 'shared.png',
+      mimeType: 'image/png',
+      byteSize: 128,
+      orientedWidth: 1200,
+      orientedHeight: 900,
+      contentHash: randomUUID(),
+      animated: false,
+      lifecycle: 'ready',
+      referenceCount: 2,
+      leaseExpiresAt: new Date(Date.now() + 60_000),
+    })
+
+    const generation = overlayPatchGeneration()
+    const patch = { version: 1, revision: 0, set: { name: 'Fighter with broken patch media' } }
+    await ClassPatchModel.create({
+      campaignId,
+      targetId: FIGHTER_ID,
+      generation,
+      patch,
+    })
+
+    await MediaReferenceModel.create({
+      _id: randomUUID(),
+      assetId: sharedAssetId,
+      subjectKind: 'content',
+      subjectId: FIGHTER_ID,
+      scopeKey,
+      attachmentId: 'img-fighter',
+    })
+    await MediaReferenceModel.create({
+      _id: randomUUID(),
+      assetId: sharedAssetId,
+      subjectKind: 'content',
+      subjectId: WIZARD_ID,
+      scopeKey,
+      attachmentId: 'img-wizard',
+    })
+
+    const token = encodeOverlayVersionFromPatchDocument({ generation, patch })
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(200)
+
+    expect(await ClassPatchModel.exists({ campaignId, targetId: FIGHTER_ID })).toBeNull()
+    expect(await findMediaReferencesForSubject(mediaSubject(FIGHTER_ID, campaignId))).toEqual([])
+    expect(await findMediaReferencesForSubject(mediaSubject(WIZARD_ID, campaignId))).toHaveLength(1)
+
+    const [asset] = await findMediaAssetsByIds([sharedAssetId])
+    expect(asset?.referenceCount).toBe(1)
+  })
+
+  it('returns stale_revision for a token from before delete-and-recreate (ABA closed)', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+
+    const catalog = await resolveCatalogForCampaign(classWriteConfig.readConfig, campaignId)
+    const fighter = catalog.find((row) => row.id === FIGHTER_ID && row.catalogLayer === 'system')
+    expect(fighter).toBeDefined()
+    if (!fighter) throw new Error('fighter seed missing')
+
+    const seed = contentEntityBody(fighter as unknown as Record<string, unknown>)
+    const firstWrite = await updateContentEntity(
+      classWriteConfig,
+      campaignId,
+      fighter.id,
+      overlayNameOnlyUpdate({
+        participantId: 'classes',
+        catalogSeed: seed,
+        baseline: seed,
+        name: 'ABA Fighter One',
+        expectedOverlayVersion: null,
+      }),
+    )
+    const staleToken = firstWrite.overlayVersion
+    expect(staleToken).toBeTruthy()
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: staleToken })
+      .expect(200)
+
+    const secondWrite = await updateContentEntity(
+      classWriteConfig,
+      campaignId,
+      fighter.id,
+      overlayNameOnlyUpdate({
+        participantId: 'classes',
+        catalogSeed: seed,
+        baseline: seed,
+        name: 'ABA Fighter Two',
+        expectedOverlayVersion: null,
+      }),
+    )
+    expect(secondWrite.overlayVersion).not.toBe(staleToken)
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: staleToken })
+      .expect(409)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('stale_revision')
+      })
+  })
+
+  it('prevents duplicate null-token overlay inserts under concurrency', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+
+    const listRes = await agent
+      .get(`/api/campaigns/${campaignId}/content/feats`)
+      .set(CSRF_HEADER, csrfToken)
+      .expect(200)
+
+    const alert = listRes.body.feats.find((feat: { slug: string }) => feat.slug === 'alert')
+    expect(alert).toBeDefined()
+
+    const body = overlayUpdateFromBodies({
+      participantId: 'feats',
+      catalogSeed: alert,
+      baseline: alert,
+      draft: { ...alert, name: 'Concurrent Alert' },
+      expectedOverlayVersion: null,
+    })
+
+    const [first, second] = await Promise.all([
+      agent
+        .patch(`/api/campaigns/${campaignId}/content/feats/${alert.id}`)
+        .set(CSRF_HEADER, csrfToken)
+        .send(body),
+      agent
+        .patch(`/api/campaigns/${campaignId}/content/feats/${alert.id}`)
+        .set(CSRF_HEADER, csrfToken)
+        .send(body),
+    ])
+
+    expect([first.status, second.status].sort()).toEqual([200, 409])
+    const losing = first.status === 409 ? first : second
+    expect(['stale_revision', 'conflict']).toContain(losing.body.error.code)
+  })
+
+  it('races PATCH against reset so one wins and the other returns stale_revision', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+
+    const listRes = await agent
+      .get(`/api/campaigns/${campaignId}/content/feats`)
+      .set(CSRF_HEADER, csrfToken)
+      .expect(200)
+    const alert = listRes.body.feats.find((feat: { slug: string }) => feat.slug === 'alert')
+    expect(alert).toBeDefined()
+
+    const patched = await agent
+      .patch(`/api/campaigns/${campaignId}/content/feats/${alert.id}`)
+      .set(CSRF_HEADER, csrfToken)
+      .send(
+        overlayUpdateFromBodies({
+          participantId: 'feats',
+          catalogSeed: alert,
+          baseline: alert,
+          draft: { ...alert, name: 'Race Alert' },
+          expectedOverlayVersion: alert.overlayVersion,
+        }),
+      )
+      .expect(200)
+
+    const token = patched.body.feats.overlayVersion as string
+    const gate = createResetTransactionGate()
+    setContentOverlayResetTransactionTestHook({
+      afterBlockerCheck: () => gate.wait,
+    })
+
+    const resetPromise = agent
+      .delete(`/api/campaigns/${campaignId}/content/feats/${alert.id}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+
+    await new Promise((resolve) => setTimeout(resolve, 25))
+
+    const patchPromise = agent
+      .patch(`/api/campaigns/${campaignId}/content/feats/${alert.id}`)
+      .set(CSRF_HEADER, csrfToken)
+      .send(
+        overlayUpdateFromBodies({
+          participantId: 'feats',
+          catalogSeed: alert,
+          baseline: patched.body.feats,
+          draft: { ...patched.body.feats, name: 'Race Alert Update' },
+          expectedOverlayVersion: token,
+        }),
+      )
+
+    gate.release()
+    const [resetRes, patchRes] = await Promise.all([resetPromise, patchPromise])
+    expect([resetRes.status, patchRes.status].sort()).toEqual([200, 409])
+    const loser = resetRes.status === 409 ? resetRes : patchRes
+    expect(loser.body.error.code).toBe('stale_revision')
+  })
+
+  it('rolls back patch deletion and media release when delete fails inside the transaction', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const assetId = randomUUID()
+    const scopeKey = `campaign-content:${campaignId}`
+
+    await createMediaAssetRecord({
+      _id: assetId,
+      sessionId: randomUUID(),
+      scopeKind: 'campaign-content',
+      scopeKey,
+      campaignId,
+      createdByUserId: 'user-1',
+      storageKey: `media/${assetId}/original.png`,
+      originalFilename: 'rollback.png',
+      mimeType: 'image/png',
+      byteSize: 128,
+      orientedWidth: 1200,
+      orientedHeight: 900,
+      contentHash: randomUUID(),
+      animated: false,
+      lifecycle: 'ready',
+      referenceCount: 1,
+      leaseExpiresAt: new Date(Date.now() + 60_000),
+    })
+
+    const generation = overlayPatchGeneration()
+    const patch = { version: 1, revision: 0, set: { name: 'Rollback fighter' } }
+    await ClassPatchModel.create({
+      campaignId,
+      targetId: FIGHTER_ID,
+      generation,
+      patch,
+    })
+
+    await MediaReferenceModel.create({
+      _id: randomUUID(),
+      assetId,
+      subjectKind: 'content',
+      subjectId: FIGHTER_ID,
+      scopeKey,
+      attachmentId: 'img-rollback',
+    })
+
+    const deleteSpy = vi
+      .spyOn(ClassPatchModel.collection, 'deleteOne')
+      .mockImplementationOnce(() => Promise.reject(new Error('injected reset delete failure')))
+
+    const token = encodeOverlayVersionFromPatchDocument({ generation, patch })
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(500)
+
+    expect(await ClassPatchModel.exists({ campaignId, targetId: FIGHTER_ID })).toBeTruthy()
+    expect(await findMediaReferencesForSubject(mediaSubject(FIGHTER_ID, campaignId))).toHaveLength(
+      1,
+    )
+    const [asset] = await findMediaAssetsByIds([assetId])
+    expect(asset?.referenceCount).toBe(1)
+
+    deleteSpy.mockRestore()
+  })
+
+  it('successfully persists overlay media then releases it via reset with transactions enabled', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const assetId = randomUUID()
+    const scopeKey = `campaign-content:${campaignId}`
+
+    await createMediaAssetRecord({
+      _id: assetId,
+      sessionId: randomUUID(),
+      scopeKind: 'campaign-content',
+      scopeKey,
+      campaignId,
+      createdByUserId: 'user-1',
+      storageKey: `media/${assetId}/original.png`,
+      originalFilename: 'release.png',
+      mimeType: 'image/png',
+      byteSize: 128,
+      orientedWidth: 1200,
+      orientedHeight: 900,
+      contentHash: randomUUID(),
+      animated: false,
+      lifecycle: 'ready',
+      referenceCount: 0,
+      leaseExpiresAt: new Date(Date.now() + 60_000),
+    })
+
+    const catalog = await resolveCatalogForCampaign(classWriteConfig.readConfig, campaignId)
+    const fighter = catalog.find((row) => row.id === FIGHTER_ID)
+    expect(fighter).toBeDefined()
+    if (!fighter) throw new Error('fighter seed missing')
+
+    const seed = contentEntityBody(fighter as unknown as Record<string, unknown>)
+    const galleryMedia = {
+      revision: 0,
+      images: [{ id: 'img-release', assetId }],
+      roles: {},
+    }
+
+    const patched = await updateContentEntity(classWriteConfig, campaignId, fighter.id, {
+      ...overlayNameOnlyUpdate({
+        participantId: 'classes',
+        catalogSeed: seed,
+        baseline: seed,
+        name: 'Media Fighter',
+        expectedOverlayVersion: null,
+      }),
+      media: galleryMedia,
+      [catalogContentMediaExpectedRevisionField]: 0,
+    })
+
+    expect(await findMediaReferencesForSubject(mediaSubject(FIGHTER_ID, campaignId))).toHaveLength(
+      1,
+    )
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: patched.overlayVersion })
+      .expect(200)
+
+    expect(await ClassPatchModel.exists({ campaignId, targetId: FIGHTER_ID })).toBeNull()
+    expect(await findMediaReferencesForSubject(mediaSubject(FIGHTER_ID, campaignId))).toEqual([])
+    const [asset] = await findMediaAssetsByIds([assetId])
+    expect(asset?.referenceCount).toBe(0)
   })
 })
 

@@ -23,7 +23,7 @@ import {
 import type { ClientSession } from 'mongoose'
 
 import { HttpError } from '../../../lib/http-error'
-import { listParticipationCharacterIdsForCampaign } from '../../campaign'
+import { findCampaignById, listParticipationCharacterIdsForCampaign } from '../../campaign'
 import { CharacterModel } from '../../character'
 import { areMongoTransactionsEnabled, runInTransaction } from '../../../lib/mongo-transaction'
 import { findMediaReferencesForSubject, reconcileReferencesWithSession } from '../../media'
@@ -38,7 +38,6 @@ import {
   type CharacterContentUsageHit,
 } from './content-usage/reference-sources/characters-extract'
 import { runContentOverlayResetAfterBlockerCheckHook } from './content-overlay-reset-test-hook'
-import { resolveContentEntityForWrite } from './content-write.service'
 import { contentEntityBody, overlayPolicyForValidationIntent } from './resolve-system-overlay.lib'
 
 const HOMEBREW_OVERLAY_RESET_MESSAGE = 'Homebrew content does not support customization overlays.'
@@ -78,6 +77,46 @@ function assertSystemCatalogRow(record: WriteEntityBase): void {
   if (record.catalogLayer === 'homebrew') {
     throw new HttpError(400, 'bad_request', HOMEBREW_OVERLAY_RESET_MESSAGE)
   }
+}
+
+async function resolveOverlayResetEntity<T extends WriteEntityBase>(
+  config: ContentWriteConfig<T>,
+  campaignId: string,
+  entityId: string,
+): Promise<{
+  campaign: NonNullable<Awaited<ReturnType<typeof findCampaignById>>>
+  entity: T
+}> {
+  const campaign = await findCampaignById(campaignId)
+  if (!campaign) {
+    throw new HttpError(404, 'not_found', 'Campaign not found.')
+  }
+
+  const { items: catalog, overlayFailures } = await resolveContentListForCampaign(
+    config.readConfig,
+    campaignId,
+  )
+  const existing = catalog.find((record) => record.id === entityId)
+  if (existing) {
+    if (existing.catalogLayer === 'homebrew' && existing.campaignId !== campaignId) {
+      throw new HttpError(403, 'forbidden', 'Cannot edit homebrew from another campaign.')
+    }
+    return { campaign, entity: existing as T }
+  }
+
+  const hasOverlayFailure = overlayFailures.some((failure) => failure.targetId === entityId)
+  if (!hasOverlayFailure) {
+    throw new HttpError(404, 'not_found', 'Content record not found.')
+  }
+
+  const seed = loadSystemContent(config.readConfig, campaign.rulesetId).find(
+    (row) => row.id === entityId,
+  )
+  if (!seed) {
+    throw new HttpError(404, 'not_found', 'Content record not found.')
+  }
+
+  return { campaign, entity: seed as T }
 }
 
 function entityReferenceValue(
@@ -292,7 +331,7 @@ export async function getContentOverlayResetAvailability<T extends WriteEntityBa
   entityId: string,
 ): Promise<ContentOverlayResetAvailability> {
   const participantId = assertOverlayParticipant(config)
-  const { campaign, entity } = await resolveContentEntityForWrite(config, campaignId, entityId)
+  const { campaign, entity } = await resolveOverlayResetEntity(config, campaignId, entityId)
   assertSystemCatalogRow(entity)
 
   const patchDoc = await loadOverlayPatchDocument(config, campaignId, entityId)
@@ -322,7 +361,7 @@ export async function resetContentOverlay<T extends WriteEntityBase>(
   expectedOverlayVersion: string | null,
 ): Promise<{ entity: T; postResetReferences: ContentUsageBlocker[] }> {
   const participantId = assertOverlayParticipant(config)
-  const { campaign, entity } = await resolveContentEntityForWrite(config, campaignId, entityId)
+  const { campaign, entity } = await resolveOverlayResetEntity(config, campaignId, entityId)
   assertSystemCatalogRow(entity)
 
   const patchModel = config.patchModel
