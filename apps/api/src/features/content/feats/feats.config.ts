@@ -21,6 +21,7 @@ type HomebrewFeatRecord = HomebrewFeatSchemaType & { _id: unknown }
 
 interface FeatPatchRecord {
   targetId: string
+  generation: string
   patch: Record<string, unknown>
 }
 
@@ -55,7 +56,11 @@ export const featContentConfig: ContentTypeConfig<Feat> = {
     slugs: seedFeatSlugs,
     loadPatches: async (campaignId) => {
       const docs = await FeatPatchModel.find({ campaignId }).lean<FeatPatchRecord[]>()
-      return docs.map<OverlayPatch>((d) => ({ targetId: d.targetId, patch: d.patch }))
+      return docs.map<OverlayPatch>((d) => ({
+        targetId: d.targetId,
+        generation: d.generation,
+        patch: d.patch,
+      }))
     },
   },
   loadHomebrew: async (campaignId, rulesetId) => {

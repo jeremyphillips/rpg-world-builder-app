@@ -8,6 +8,7 @@ export const CATALOG_OVERLAY_LIST_FAILURE_CODES = [
   'unsupported_overlay_retention',
   'overlay_validation',
   'overlay_invalid_order',
+  'overlay_generation_missing',
 ] as const
 
 export const catalogOverlayListFailureCodeSchema = z.enum(CATALOG_OVERLAY_LIST_FAILURE_CODES)
@@ -35,6 +36,7 @@ const CATALOG_OVERLAY_LIST_FAILURE_MESSAGES: Record<CatalogOverlayListFailureCod
   unsupported_overlay_retention: 'System overlay uses unsupported retention.',
   overlay_validation: 'Stored system overlay is invalid.',
   overlay_invalid_order: 'Stored system overlay has invalid collection order.',
+  overlay_generation_missing: 'System overlay patch is missing overlay generation.',
 }
 
 export function overlayApplyFailureToListCode(
@@ -49,6 +51,8 @@ export function overlayApplyFailureToListCode(
       return 'overlay_validation'
     case 'overlay-invalid-order':
       return 'overlay_invalid_order'
+    case 'overlay-generation-missing':
+      return 'overlay_generation_missing'
   }
 }
 

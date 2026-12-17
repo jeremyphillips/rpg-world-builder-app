@@ -177,7 +177,8 @@ function renderSpellEditPersistHarness(
           serializeOptions: {
             overlayBaseline: overlayBaseline ?? undefined,
             catalogSeed,
-            expectedOverlayRevision: (entity as { overlayRevision?: number }).overlayRevision ?? 0,
+            expectedOverlayVersion:
+              (entity as { overlayVersion?: string | null }).overlayVersion ?? null,
             entityId: entity.id,
             seedRowIdsByPath: (entity as { seedRowIdsByPath?: Record<string, readonly string[]> })
               .seedRowIdsByPath,

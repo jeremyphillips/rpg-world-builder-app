@@ -40,7 +40,7 @@ function loadNameOverlayFixture(slug: 'hell-hound' | 'mage' | 'knight') {
     ...catalog!,
     catalogLayer: 'system' as const,
     status: 'published' as const,
-    overlayRevision: 0,
+
     seedRowIdsByPath: {
       traits: catalog!.traits?.map((trait) => trait.id) ?? [],
       actions: catalog!.actions?.map((row) => row.id) ?? [],
@@ -114,7 +114,7 @@ describe('monster name-only overlay commit boundary', () => {
                 loaded.validationIntent,
               ),
               catalogSeed,
-              expectedOverlayRevision: entity.overlayRevision ?? 0,
+              expectedOverlayVersion: entity.overlayVersion ?? null,
               entityId: entity.id,
               seedRowIdsByPath: entity.seedRowIdsByPath,
             },

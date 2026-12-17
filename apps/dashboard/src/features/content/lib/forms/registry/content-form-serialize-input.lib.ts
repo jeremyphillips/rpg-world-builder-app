@@ -30,7 +30,7 @@ export type SerializeContentFormInputOptions = {
   overlayBaseline?: Record<string, unknown>
   /** Catalog seed body for the system record (overlay diff authority). */
   catalogSeed?: Record<string, unknown>
-  expectedOverlayRevision?: number
+  expectedOverlayVersion?: string | null
   entityId?: string
   seedRowIdsByPath?: Readonly<Record<string, readonly string[]>>
   /** Session baseline media subtree when operation is update. */
@@ -130,7 +130,7 @@ export function serializeContentFormInput<
     | {
         catalogLayer?: CatalogLayer
         id?: string
-        overlayRevision?: number
+        overlayVersion?: string | null
       }
     | undefined
   const catalogLayer = entityRecord?.catalogLayer
@@ -149,14 +149,14 @@ export function serializeContentFormInput<
       hasNormalizer: Boolean(def.normalizeOverlayBody),
       catalogSeed: options.catalogSeed,
       overlayBaseline: options.overlayBaseline,
-      expectedOverlayRevision: options.expectedOverlayRevision,
+      expectedOverlayVersion: options.expectedOverlayVersion,
       seedRowIdsByPath: options.seedRowIdsByPath,
     })
     assertSystemOverlayWriteSnapshotMatchesEntity({
       snapshotEntityId: snapshot.entityId,
-      snapshotRevision: snapshot.expectedOverlayRevision,
+      snapshotOverlayVersion: snapshot.expectedOverlayVersion,
       entityId: entityRecord?.id,
-      entityRevision: entityRecord?.overlayRevision,
+      entityOverlayVersion: entityRecord?.overlayVersion ?? null,
     })
 
     payload = {
@@ -166,7 +166,7 @@ export function serializeContentFormInput<
         baseline: snapshot.overlayBaseline,
         draft: def.normalizeOverlayBody!(values, ctx, validationIntent),
         validationIntent,
-        expectedOverlayRevision: snapshot.expectedOverlayRevision,
+        expectedOverlayVersion: snapshot.expectedOverlayVersion,
       }),
     }
   } else {

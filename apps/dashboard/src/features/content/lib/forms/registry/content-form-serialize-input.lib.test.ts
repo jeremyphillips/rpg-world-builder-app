@@ -158,7 +158,7 @@ describe('serializeContentFormInput', () => {
     const result = serializeContentFormInput(
       def,
       { name: 'Patched' },
-      { entity: { catalogLayer: 'system', id: 'srd:owlbear', overlayRevision: 0 } },
+      { entity: { catalogLayer: 'system', id: 'srd:owlbear' } },
       'publish',
       {
         operation: 'update',

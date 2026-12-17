@@ -63,8 +63,8 @@ export const contentMetaSchema = z.object({
   provenance: contentProvenanceSchema.optional(),
   /** Restore-collection seed ids for system overlay delete locks (read model only). */
   seedRowIdsByPath: z.record(z.string().min(1), z.array(z.string().min(1))).optional(),
-  /** Latest overlay patch revision for optimistic concurrency (read model only). */
-  overlayRevision: z.number().int().min(0).optional(),
+  /** Opaque overlay concurrency token (read model only; omit when no patch). */
+  overlayVersion: z.string().min(1).optional(),
   /** Non-fatal overlay apply diagnostics (read model only; omit when both lists are empty). */
   overlayReadDiagnostics: overlayReadDiagnosticsSchema.optional(),
   createdAt: z.iso.datetime(),

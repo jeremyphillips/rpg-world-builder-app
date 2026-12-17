@@ -148,7 +148,7 @@ describe('system overlay diagnostics write', () => {
         catalogSeed: seedBody,
         baseline,
         name: 'Renamed Swarm',
-        expectedOverlayRevision: 0,
+        expectedOverlayVersion: null,
       }),
     )
 
@@ -217,7 +217,7 @@ describe('system overlay diagnostics write', () => {
         catalogSeed: seedBody,
         baseline,
         name: 'Named Despite Conflict',
-        expectedOverlayRevision: 0,
+        expectedOverlayVersion: null,
       }),
     )
 
@@ -262,7 +262,7 @@ describe('system overlay diagnostics write', () => {
       () =>
         updateContentEntity(monstersWriteConfig, campaign.id, SWARM_ID, {
           systemOverlayIntent: { collections: { traits: { reset: true } } },
-          expectedOverlayRevision: 0,
+          expectedOverlayVersion: null,
         }),
       { status: 422, code: 'overlay_validation' },
     )
@@ -291,7 +291,7 @@ describe('system overlay diagnostics write', () => {
       () =>
         updateContentEntity(monstersWriteConfig, campaign.id, SWARM_ID, {
           systemOverlayIntent: { set: { name: '' } },
-          expectedOverlayRevision: 0,
+          expectedOverlayVersion: null,
         }),
       { status: 400, code: 'validation_error' },
     )

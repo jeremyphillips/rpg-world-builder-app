@@ -1,9 +1,11 @@
 import {
   applyStoredOverlay,
   buildSeedRowIdsByPath,
-  reconcileContentProvenance,
+  encodeOverlayVersionFromPatchDocument,
   overlayFailureToListEntry,
   parseStoredOverlayInput,
+  patchDocumentMissingGeneration,
+  reconcileContentProvenance,
   type ApiContentTypeKey,
   type CatalogOverlayListFailure,
   type OverlayReadDiagnostics,
@@ -22,6 +24,7 @@ interface Identified {
 /** A per-campaign overlay patch: versioned stored overlay keyed by the base record id. */
 export interface OverlayPatch {
   targetId: string
+  generation?: string
   patch: Record<string, unknown>
 }
 
@@ -89,6 +92,13 @@ export function resolveCatalog<T extends Identified>(
 
     if (!overlay) {
       mergedBody = seedBody
+    } else if (patchDocumentMissingGeneration(overlay.generation)) {
+      overlayFailures.push(
+        overlayFailureToListEntry(catalogListFailureSeedRow(recordRecord), {
+          code: 'overlay-generation-missing',
+        }),
+      )
+      continue
     } else if (!policy) {
       // Configuration defect — not a row-level stored overlay failure. Keep fail-fast so miswired
       // content types surface in tests/deploy guards (`patch-model-overlay-drift`) instead of
@@ -122,7 +132,14 @@ export function resolveCatalog<T extends Identified>(
       policy !== undefined
         ? {
             seedRowIdsByPath: buildSeedRowIdsByPath(seedBody, policy),
-            ...(storedOverlay ? { overlayRevision: storedOverlay.revision } : {}),
+            ...(storedOverlay
+              ? {
+                  overlayVersion: encodeOverlayVersionFromPatchDocument({
+                    generation: overlay.generation,
+                    patch: overlay.patch,
+                  }),
+                }
+              : {}),
           }
         : {}
 

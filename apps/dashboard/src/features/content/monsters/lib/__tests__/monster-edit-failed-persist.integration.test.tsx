@@ -56,7 +56,7 @@ function systemSwarmEntity() {
     ...catalog!,
     catalogLayer: 'system' as const,
     status: 'published' as const,
-    overlayRevision: 0,
+
     seedRowIdsByPath: {
       traits: catalog!.traits?.map((trait) => trait.id) ?? [],
     },
@@ -193,7 +193,7 @@ function renderMonsterEditPersistHarness(
           serializeOptions: {
             overlayBaseline: overlayBaseline ?? undefined,
             catalogSeed,
-            expectedOverlayRevision: entity.overlayRevision ?? 0,
+            expectedOverlayVersion: entity.overlayVersion ?? null,
             entityId: entity.id,
             seedRowIdsByPath: entity.seedRowIdsByPath,
           },
@@ -296,7 +296,7 @@ describe('monster edit failed persist producer projection', () => {
         serializeOptions: {
           overlayBaseline,
           catalogSeed: loaded.catalogSeed,
-          expectedOverlayRevision: loaded.entity.overlayRevision ?? 0,
+          expectedOverlayVersion: loaded.entity.overlayVersion ?? null,
           entityId: loaded.entity.id,
           seedRowIdsByPath: loaded.entity.seedRowIdsByPath,
         },
@@ -369,7 +369,7 @@ describe('monster edit failed persist producer projection', () => {
       serializeOptions: {
         overlayBaseline,
         catalogSeed: loaded.catalogSeed,
-        expectedOverlayRevision: loaded.entity.overlayRevision ?? 0,
+        expectedOverlayVersion: loaded.entity.overlayVersion ?? null,
         entityId: loaded.entity.id,
         seedRowIdsByPath: loaded.entity.seedRowIdsByPath,
       },

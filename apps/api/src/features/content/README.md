@@ -78,7 +78,7 @@ Per content type the kernel:
 4. `resolveCatalog(system, patches, homebrew)` (in `lib/resolve-catalog.ts`):
    - system rows: parse stored overlay once, `applyStoredOverlay` (contracts kernel),
    - malformed overlays become `overlayFailures` (omitted from `items` / `records`),
-   - healthy system rows attach `seedRowIdsByPath`, optional `overlayRevision`, and
+   - healthy system rows attach `seedRowIdsByPath`, optional `overlayVersion`, and
      non-empty `overlayReadDiagnostics`,
    - append homebrew records.
 

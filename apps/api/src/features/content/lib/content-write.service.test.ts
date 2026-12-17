@@ -22,17 +22,13 @@ import { resolveCatalogForCampaign } from '../content.service'
 import {
   overlayNameOnlyUpdate,
   overlayUpdateFromBodies,
+  overlayVersionOf,
 } from '../../../test/helpers/system-overlay-write'
 import { HttpError } from '../../../lib/http-error'
 import { CREATURE_TYPE_SET_ID } from '@rpg/contracts'
 import { updateVocabularyEntry, vocabularyUsageContextForCampaign } from '../../vocabulary'
 
 useIntegrationDb()
-
-function overlayRevisionOf(record: Record<string, unknown>): number {
-  const revision = record.overlayRevision
-  return typeof revision === 'number' ? revision : 0
-}
 
 function systemOverlayDraftUpdate(
   participantId: SystemOverlayParticipantId,
@@ -45,7 +41,7 @@ function systemOverlayDraftUpdate(
     catalogSeed,
     baseline: catalogSeed,
     draft: { ...catalogSeed, ...draft },
-    expectedOverlayRevision: overlayRevisionOf(record),
+    expectedOverlayVersion: overlayVersionOf(record),
   })
 }
 
@@ -60,7 +56,7 @@ function systemOverlayNameUpdate(
     catalogSeed,
     baseline: catalogSeed,
     name,
-    expectedOverlayRevision: overlayRevisionOf(record),
+    expectedOverlayVersion: overlayVersionOf(record),
   })
 }
 
@@ -486,7 +482,7 @@ describe('createHomebrewContent (spells)', () => {
           },
         },
       },
-      expectedOverlayRevision: overlayRevisionOf(barbarian),
+      expectedOverlayVersion: overlayVersionOf(barbarian),
     })
 
     const created = await createHomebrewContent(spellWriteConfig, campaign.id, {

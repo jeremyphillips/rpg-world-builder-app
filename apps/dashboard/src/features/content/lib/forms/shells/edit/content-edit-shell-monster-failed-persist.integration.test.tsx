@@ -213,7 +213,7 @@ function systemSwarmEntity() {
     ...catalog!,
     catalogLayer: 'system' as const,
     status: 'published' as const,
-    overlayRevision: 0,
+
     campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
     seedRowIdsByPath: {
       traits: catalog!.traits?.map((trait) => trait.id) ?? [],

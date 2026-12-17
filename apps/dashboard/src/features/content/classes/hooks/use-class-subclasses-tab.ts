@@ -180,8 +180,9 @@ export function useSubclassTabSave(args: {
         onBodySaved: editor.clearEditsFor,
         overlayBaseline: options?.overlayBaseline ?? undefined,
         catalogSeed,
-        expectedOverlayRevision:
-          (editor.selectedEntity as { overlayRevision?: number } | undefined)?.overlayRevision ?? 0,
+        expectedOverlayVersion:
+          (editor.selectedEntity as { overlayVersion?: string | null } | undefined)
+            ?.overlayVersion ?? null,
         rulesetId,
         seedRowIdsByPath: (
           editor.selectedEntity as

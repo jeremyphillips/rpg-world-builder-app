@@ -158,7 +158,7 @@ function systemEntity(overlayReadDiagnostics?: OverlayReadDiagnostics) {
     catalogLayer: 'system' as const,
     status: 'published' as const,
     campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
-    overlayRevision: 0,
+
     seedRowIdsByPath: {},
     ...(overlayReadDiagnostics ? { overlayReadDiagnostics } : {}),
   }
@@ -220,12 +220,16 @@ describe('ContentEditShell overlay read diagnostics', () => {
     const entity = {
       ...systemEntity({ orphanedSeedOverrides: ['orphan-trait'], identityConflicts: [] }),
       name: 'Seed Monster',
-      overlayRevision: 4,
+      overlayVersion: 'overlay-token-4',
       seedRowIdsByPath: { traits: [seedTrait.id] },
       traits: [seedTrait, homebrewTrait],
     }
-    const firstSaved = { ...entity, name: 'Renamed Monster', overlayRevision: 5 }
-    const secondSaved = { ...firstSaved, traits: [seedTrait], overlayRevision: 6 }
+    const firstSaved = { ...entity, name: 'Renamed Monster', overlayVersion: 'overlay-token-5' }
+    const secondSaved = {
+      ...firstSaved,
+      traits: [seedTrait],
+      overlayVersion: 'overlay-token-6',
+    }
     mutation.mutateAsync.mockResolvedValueOnce(firstSaved).mockResolvedValueOnce(secondSaved)
 
     const queryKey = ['monsters', 'campaign-1']
@@ -282,7 +286,7 @@ describe('ContentEditShell overlay read diagnostics', () => {
 
     await waitFor(() => expect(mutation.mutateAsync).toHaveBeenCalledTimes(1))
     const firstPayload = mutation.mutateAsync.mock.calls[0]![0] as Record<string, unknown>
-    expect(firstPayload.expectedOverlayRevision).toBe(4)
+    expect(firstPayload.expectedOverlayVersion).toBe('overlay-token-4')
     expect(firstPayload[SYSTEM_OVERLAY_INTENT_FIELD]).toEqual({
       set: { name: 'Renamed Monster' },
     })
@@ -297,7 +301,7 @@ describe('ContentEditShell overlay read diagnostics', () => {
 
     await waitFor(() => expect(mutation.mutateAsync).toHaveBeenCalledTimes(2))
     const secondPayload = mutation.mutateAsync.mock.calls[1]![0] as Record<string, unknown>
-    expect(secondPayload.expectedOverlayRevision).toBe(5)
+    expect(secondPayload.expectedOverlayVersion).toBe('overlay-token-5')
     expect(secondPayload[SYSTEM_OVERLAY_INTENT_FIELD]).toEqual({
       collections: { traits: { reset: true } },
     })

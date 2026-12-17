@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import mongoose, { type InferSchemaType, type Model } from 'mongoose'
 
 // Mongoose is CommonJS; under ESM, Node's static export analysis doesn't expose
@@ -16,6 +18,7 @@ function buildPatchSchema() {
     {
       campaignId: { type: String, required: true, index: true },
       targetId: { type: String, required: true },
+      generation: { type: String, required: true, default: () => randomUUID() },
       patch: { type: Schema.Types.Mixed, required: true },
     },
     { timestamps: true },
@@ -37,8 +40,8 @@ export type ContentPatchSchemaType = InferSchemaType<ReturnType<typeof buildPatc
  * export const ClassPatchModel = createContentPatchModel('ClassPatch')
  */
 export function createContentPatchModel(modelName: string): Model<ContentPatchSchemaType> {
-  return (
-    (models[modelName] as Model<ContentPatchSchemaType>) ??
-    model<ContentPatchSchemaType>(modelName, buildPatchSchema())
-  )
+  if (modelName in models) {
+    delete models[modelName]
+  }
+  return model<ContentPatchSchemaType>(modelName, buildPatchSchema())
 }

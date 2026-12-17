@@ -12,7 +12,7 @@ export type SystemOverlayWriteNotReadyReason =
 
 export type SystemOverlayWriteSnapshot = {
   entityId: string
-  expectedOverlayRevision: number
+  expectedOverlayVersion: string | null
   catalogSeed: Record<string, unknown>
   overlayBaseline: Record<string, unknown>
   participantId: SystemOverlayParticipantId
@@ -61,7 +61,7 @@ export type EvaluateSystemOverlayWriteReadinessInput = {
   hasNormalizer: boolean
   catalogSeed?: Record<string, unknown>
   overlayBaseline?: Record<string, unknown>
-  expectedOverlayRevision?: number
+  expectedOverlayVersion?: string | null
   seedRowIdsByPath?: Readonly<Record<string, readonly string[]>>
 }
 
@@ -111,13 +111,13 @@ export function evaluateSystemOverlayWriteReadiness(
     return notReady('missing_provenance')
   }
 
-  const expectedOverlayRevision = input.expectedOverlayRevision ?? 0
+  const expectedOverlayVersion = input.expectedOverlayVersion ?? null
 
   return {
     ready: true,
     snapshot: {
       entityId: input.entityId,
-      expectedOverlayRevision,
+      expectedOverlayVersion,
       catalogSeed: input.catalogSeed,
       overlayBaseline: input.overlayBaseline,
       participantId: input.participantId,
@@ -138,12 +138,15 @@ export function assertSystemOverlayWriteReady(
 
 export function assertSystemOverlayWriteSnapshotMatchesEntity(args: {
   snapshotEntityId: string
-  snapshotRevision: number
+  snapshotOverlayVersion: string | null
   entityId?: string
-  entityRevision?: number
+  entityOverlayVersion?: string | null
 }): void {
-  const entityRevision = args.entityRevision ?? 0
-  if (args.entityId !== args.snapshotEntityId || entityRevision !== args.snapshotRevision) {
+  const entityOverlayVersion = args.entityOverlayVersion ?? null
+  if (
+    args.entityId !== args.snapshotEntityId ||
+    entityOverlayVersion !== args.snapshotOverlayVersion
+  ) {
     throw new SystemOverlayWriteNotReadyError(
       'snapshot_mismatch',
       systemOverlayWriteNotReadyMessage('snapshot_mismatch'),

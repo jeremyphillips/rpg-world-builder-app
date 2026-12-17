@@ -526,7 +526,7 @@ Detail: [packages/ui/docs/forms.md](../../../../packages/ui/docs/forms.md),
 | **Baseline**           | Form values after load `reset`                           | Dirty detection + overlay reconciliation input; must match post-load tree (no schema defaults) |
 | **Persisted identity** | API `seedRowIdsByPath` → `persistedIdentityRowIdsByPath` | Row ids that have been saved at least once (not provenance)                                    |
 | **System origin**      | Captured on first load in `embeddedSystemOriginRowIds`   | Seed-originated row ids for delete-locking; never grows after first load                       |
-| **Overlay revision**   | API `overlayRevision` on system entities                 | Optimistic concurrency (`expectedOverlayRevision` on PATCH)                                    |
+| **Overlay revision**   | API `overlayVersion` on system entities                  | Optimistic concurrency (`expectedOverlayVersion` on PATCH)                                     |
 
 List `overlayFailures` gate edit when a target cannot be resolved (`unresolved_overlay`).
 API `overlayReadDiagnostics` are informational alerts on edit — see

@@ -73,7 +73,7 @@
         "seedRowIdsByPath": {
           "$ref": "#/definitions/__schema16"
         },
-        "overlayRevision": {
+        "overlayVersion": {
           "$ref": "#/definitions/__schema17"
         },
         "overlayReadDiagnostics": {
@@ -410,9 +410,8 @@
       }
     },
     "__schema17": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 9007199254740991
+      "type": "string",
+      "minLength": 1
     },
     "__schema18": {
       "type": "object",
@@ -1102,7 +1101,7 @@
         "seedRowIdsByPath": {
           "$ref": "#/definitions/__schema16"
         },
-        "overlayRevision": {
+        "overlayVersion": {
           "$ref": "#/definitions/__schema17"
         },
         "overlayReadDiagnostics": {
@@ -1309,7 +1308,7 @@
         "seedRowIdsByPath": {
           "$ref": "#/definitions/__schema16"
         },
-        "overlayRevision": {
+        "overlayVersion": {
           "$ref": "#/definitions/__schema17"
         },
         "overlayReadDiagnostics": {
@@ -1485,7 +1484,7 @@
         "seedRowIdsByPath": {
           "$ref": "#/definitions/__schema16"
         },
-        "overlayRevision": {
+        "overlayVersion": {
           "$ref": "#/definitions/__schema17"
         },
         "overlayReadDiagnostics": {
@@ -1649,7 +1648,7 @@
         "seedRowIdsByPath": {
           "$ref": "#/definitions/__schema16"
         },
-        "overlayRevision": {
+        "overlayVersion": {
           "$ref": "#/definitions/__schema17"
         },
         "overlayReadDiagnostics": {
@@ -1794,7 +1793,7 @@
         "seedRowIdsByPath": {
           "$ref": "#/definitions/__schema16"
         },
-        "overlayRevision": {
+        "overlayVersion": {
           "$ref": "#/definitions/__schema17"
         },
         "overlayReadDiagnostics": {
@@ -1935,7 +1934,7 @@
         "seedRowIdsByPath": {
           "$ref": "#/definitions/__schema16"
         },
-        "overlayRevision": {
+        "overlayVersion": {
           "$ref": "#/definitions/__schema17"
         },
         "overlayReadDiagnostics": {
@@ -2067,7 +2066,7 @@
         "seedRowIdsByPath": {
           "$ref": "#/definitions/__schema16"
         },
-        "overlayRevision": {
+        "overlayVersion": {
           "$ref": "#/definitions/__schema17"
         },
         "overlayReadDiagnostics": {

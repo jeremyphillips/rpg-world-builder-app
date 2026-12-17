@@ -7,7 +7,7 @@ Campaign managers edit **system** catalog records by storing a versioned overlay
 Mongo patch documents use `contentStoredOverlayPatchSchema` (`campaignId`, `targetId`, `patch: StoredOverlay`).
 
 - `version: 1` — only supported format today.
-- `revision` — monotonic integer; client sends `expectedOverlayRevision`; stale writes return HTTP 409.
+- `revision` — monotonic integer; client sends `expectedOverlayVersion`; stale writes return HTTP 409.
 - `set` / `clear` / `restore` / `collections` — sparse deltas only; identity collections never store untouched seed rows wholesale.
 
 Wire persistence uses `pruneStoredOverlayForWire` so optional fields are omitted (BSON must not retain `null` leaves).

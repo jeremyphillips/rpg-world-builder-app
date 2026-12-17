@@ -5,6 +5,7 @@ import { loadSeedFeats } from '@rpg/catalog/feats'
 import { loadSeedMonsters } from '@rpg/catalog/monsters'
 import {
   buildSystemOverlayIntent,
+  encodeOverlayVersion,
   overlayPolicyForParticipant,
   reconcileOverlayUpdate,
 } from '@rpg/contracts'
@@ -27,6 +28,16 @@ const system: Record_[] = [
 
 const publishedSystem = system.map((record) => ({ ...record, status: 'published' as const }))
 
+const PATCH_GENERATION = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
+
+function patchOverlay(
+  targetId: string,
+  patch: Record<string, unknown>,
+  generation: string = PATCH_GENERATION,
+) {
+  return { targetId, generation, patch }
+}
+
 describe('resolveCatalog', () => {
   it('returns the system catalog with published status when there are no patches or homebrew', () => {
     expect(resolveCatalog(system, [], [])).toEqual({
@@ -39,18 +50,18 @@ describe('resolveCatalog', () => {
     expect(() =>
       resolveCatalog(
         system,
-        [{ targetId: 'sys:b', patch: { version: 1, revision: 0, set: { hitDie: 12 } } }],
+        [patchOverlay('sys:b', { version: 1, revision: 0, set: { hitDie: 12 } })],
         [],
       ),
     ).toThrow('overlayParticipantId is not configured')
   })
 
-  it('records unversioned patch documents as overlay failures when overlay wiring is present', () => {
+  it('records patch documents missing generation as overlay failures', () => {
     const alert = loadSeedFeats('srd-cc-5.2.1').find((feat) => feat.slug === 'alert')
     expect(alert).toBeDefined()
     const result = resolveCatalog(
       [alert!],
-      [{ targetId: alert!.id, patch: { name: 'Patched Alert' } }],
+      [{ targetId: alert!.id, patch: { version: 1, revision: 0, set: { name: 'Patched Alert' } } }],
       [],
       { overlayParticipantId: 'feats' },
     )
@@ -58,7 +69,7 @@ describe('resolveCatalog', () => {
     expect(result.overlayFailures).toEqual([
       expect.objectContaining({
         targetId: alert!.id,
-        code: 'unsupported_overlay_version',
+        code: 'overlay_generation_missing',
       }),
     ])
   })
@@ -68,12 +79,7 @@ describe('resolveCatalog', () => {
     expect(alert).toBeDefined()
     const result = resolveCatalog(
       [alert!],
-      [
-        {
-          targetId: alert!.id,
-          patch: { version: 1, revision: 1, set: { name: 'Watchful Alert' } },
-        },
-      ],
+      [patchOverlay(alert!.id, { version: 1, revision: 1, set: { name: 'Watchful Alert' } })],
       [],
       { overlayParticipantId: 'feats' },
     )
@@ -92,7 +98,7 @@ describe('resolveCatalog', () => {
   it('ignores patches whose target is not in the system catalog', () => {
     const result = resolveCatalog(
       system,
-      [{ targetId: 'sys:gone', patch: { version: 1, revision: 0, set: { hitDie: 4 } } }],
+      [patchOverlay('sys:gone', { version: 1, revision: 0, set: { hitDie: 4 } })],
       [],
       { overlayParticipantId: 'classes' },
     )
@@ -132,7 +138,7 @@ describe('resolveCatalog', () => {
 
     const resolved = resolveCatalog(
       [swarm],
-      [{ targetId: swarm.id, patch: reconciled.result.stored }],
+      [patchOverlay(swarm.id, reconciled.result.stored as Record<string, unknown>)],
       [],
       { overlayParticipantId: 'monsters', contentTypeKey: 'monsters' },
     ).records[0]
@@ -146,35 +152,27 @@ describe('resolveCatalog', () => {
     expect(alert).toBeDefined()
     resolveCatalog(
       [alert!],
-      [
-        {
-          targetId: alert!.id,
-          patch: { version: 1, revision: 0, set: { name: 'Other Name' } },
-        },
-      ],
+      [patchOverlay(alert!.id, { version: 1, revision: 0, set: { name: 'Other Name' } })],
       [],
       { overlayParticipantId: 'feats' },
     )
     expect(alert!.name).not.toBe('Other Name')
   })
 
-  it('attaches seedRowIdsByPath and overlayRevision on resolved system rows', () => {
+  it('attaches seedRowIdsByPath and overlayVersion on resolved system rows', () => {
     const alert = loadSeedFeats('srd-cc-5.2.1').find((feat) => feat.slug === 'alert')
     expect(alert).toBeDefined()
     const { records } = resolveCatalog(
       [alert!],
-      [
-        {
-          targetId: alert!.id,
-          patch: { version: 1, revision: 2, set: { name: 'Other Name' } },
-        },
-      ],
+      [patchOverlay(alert!.id, { version: 1, revision: 2, set: { name: 'Other Name' } })],
       [],
       { overlayParticipantId: 'feats' },
     )
     const resolved = records[0] as Record<string, unknown>
     expect(resolved.seedRowIdsByPath).toBeDefined()
-    expect(resolved.overlayRevision).toBe(2)
+    expect(resolved.overlayVersion).toBe(
+      encodeOverlayVersion({ generation: PATCH_GENERATION, revision: 2 }),
+    )
   })
 
   it('isolates a malformed sibling overlay without failing healthy rows', () => {
@@ -186,10 +184,7 @@ describe('resolveCatalog', () => {
       [broken!, healthy!],
       [
         { targetId: broken!.id, patch: { name: 'Bad' } },
-        {
-          targetId: healthy!.id,
-          patch: { version: 1, revision: 0, set: { name: 'Patched Feat' } },
-        },
+        patchOverlay(healthy!.id, { version: 1, revision: 0, set: { name: 'Patched Feat' } }),
       ],
       [],
       { overlayParticipantId: 'feats' },
@@ -197,7 +192,12 @@ describe('resolveCatalog', () => {
     expect(result.records).toHaveLength(1)
     expect(result.records[0]?.id).toBe(healthy!.id)
     expect(result.overlayFailures).toHaveLength(1)
-    expect(result.overlayFailures[0]?.targetId).toBe(broken!.id)
+    expect(result.overlayFailures[0]).toEqual(
+      expect.objectContaining({
+        targetId: broken!.id,
+        code: 'overlay_generation_missing',
+      }),
+    )
   })
   it('rethrows when applyStoredOverlay throws instead of recording overlayFailures', () => {
     const alert = loadSeedFeats('srd-cc-5.2.1').find((feat) => feat.slug === 'alert')
@@ -211,7 +211,7 @@ describe('resolveCatalog', () => {
       expect(() =>
         resolveCatalog(
           [alert],
-          [{ targetId: alert.id, patch: { version: 1, revision: 0, set: { name: 'X' } } }],
+          [patchOverlay(alert.id, { version: 1, revision: 0, set: { name: 'X' } })],
           [],
           { overlayParticipantId: 'feats' },
         ),

@@ -1,15 +1,18 @@
 import {
   applyStoredOverlay,
   catalogOverlayListFailureMessage,
+  encodeOverlayVersionFromPatchDocument,
   overlayApplyFailureToListCode,
   overlayPolicyForParticipant,
+  overlayVersionsEqual,
   parseStoredOverlayInput,
   parseSystemOverlayIntent,
+  patchDocumentMissingGeneration,
   pruneStoredOverlayForWire,
   reconcileOverlayUpdate,
   storedOverlaySchema,
   SYSTEM_OVERLAY_INTENT_FIELD,
-  EXPECTED_OVERLAY_REVISION_FIELD,
+  EXPECTED_OVERLAY_VERSION_FIELD,
   type ContentValidationIntent,
   type ObjectDelta,
   type OverlayApplyFailure,
@@ -32,7 +35,7 @@ export function contentEntityBody(entity: Record<string, unknown>): Record<strin
     createdAt: _createdAt,
     updatedAt: _updatedAt,
     seedRowIdsByPath: _seedRowIdsByPath,
-    overlayRevision: _overlayRevision,
+    overlayVersion: _overlayVersion,
     overlayReadDiagnostics: _overlayReadDiagnostics,
     campaignAccess: _campaignAccess,
     ...body
@@ -126,43 +129,56 @@ export function readOverlayRevision(patch: unknown): number {
   return parsed.overlay?.revision ?? 0
 }
 
+export type PatchDocumentGenerationView = {
+  generation?: unknown
+  patch: unknown
+}
+
+export function readOverlayVersionFromPatchDocument(
+  document: PatchDocumentGenerationView | null | undefined,
+): string | null {
+  if (document === null || document === undefined) return null
+  if (patchDocumentMissingGeneration(document.generation)) {
+    throwOverlayFailure({ code: 'overlay-generation-missing' })
+  }
+  return encodeOverlayVersionFromPatchDocument({
+    generation: document.generation,
+    patch: document.patch,
+  })
+}
+
 export function extractSystemOverlayWriteEnvelope(update: Record<string, unknown>): {
   intent: ObjectDelta
-  expectedRevision: number
+  expectedOverlayVersion: string | null
   remainder: Record<string, unknown>
 } {
   const intentRaw = update[SYSTEM_OVERLAY_INTENT_FIELD]
-  const expectedRevision = update[EXPECTED_OVERLAY_REVISION_FIELD]
+  const expectedOverlayVersion = update[EXPECTED_OVERLAY_VERSION_FIELD]
 
   if (intentRaw === undefined) {
     throw new HttpError(400, 'bad_request', 'System content updates require overlay intent.')
   }
-  if (expectedRevision === undefined) {
+  if (expectedOverlayVersion === undefined) {
     throw new HttpError(
       400,
       'bad_request',
-      'System content updates require expected overlay revision.',
+      'System content updates require expected overlay version.',
     )
   }
-  if (
-    typeof expectedRevision !== 'number' ||
-    !Number.isInteger(expectedRevision) ||
-    expectedRevision < 0
-  ) {
-    throw new HttpError(
-      400,
-      'bad_request',
-      'Expected overlay revision must be a non-negative integer.',
-    )
+  if (expectedOverlayVersion !== null && typeof expectedOverlayVersion !== 'string') {
+    throw new HttpError(400, 'bad_request', 'Expected overlay version must be a string or null.')
+  }
+  if (expectedOverlayVersion !== null && expectedOverlayVersion.length === 0) {
+    throw new HttpError(400, 'bad_request', 'Expected overlay version must not be empty.')
   }
 
   const intent = parseSystemOverlayIntent(intentRaw)
   const {
     [SYSTEM_OVERLAY_INTENT_FIELD]: _intent,
-    [EXPECTED_OVERLAY_REVISION_FIELD]: _revision,
+    [EXPECTED_OVERLAY_VERSION_FIELD]: _version,
     ...remainder
   } = update
-  return { intent, expectedRevision, remainder }
+  return { intent, expectedOverlayVersion, remainder }
 }
 
 export function reconcileSystemOverlayWrite(args: {

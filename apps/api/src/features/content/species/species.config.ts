@@ -22,6 +22,7 @@ type HomebrewSpeciesRecord = HomebrewSpeciesSchemaType & { _id: unknown }
 
 interface SpeciesPatchRecord {
   targetId: string
+  generation: string
   patch: Record<string, unknown>
 }
 
@@ -58,7 +59,11 @@ export const speciesContentConfig: ContentTypeConfig<Species> = {
     slugs: seedSpeciesSlugs,
     loadPatches: async (campaignId) => {
       const docs = await SpeciesPatchModel.find({ campaignId }).lean<SpeciesPatchRecord[]>()
-      return docs.map<OverlayPatch>((d) => ({ targetId: d.targetId, patch: d.patch }))
+      return docs.map<OverlayPatch>((d) => ({
+        targetId: d.targetId,
+        generation: d.generation,
+        patch: d.patch,
+      }))
     },
   },
   loadHomebrew: async (campaignId, rulesetId) => {

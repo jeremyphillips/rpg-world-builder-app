@@ -515,7 +515,7 @@ describe('content write routes', () => {
           catalogSeed: alert,
           baseline: alert,
           draft: { ...alert, name: 'Route Patched Alert' },
-          expectedOverlayRevision: alert.overlayRevision,
+          expectedOverlayVersion: alert.overlayVersion,
         }),
       )
       .expect(200)
@@ -658,7 +658,7 @@ describe('content write routes', () => {
           catalogSeed: eldritchBlast,
           baseline: eldritchBlast,
           draft: { ...eldritchBlast, resolution: patchedResolution },
-          expectedOverlayRevision: eldritchBlast.overlayRevision,
+          expectedOverlayVersion: eldritchBlast.overlayVersion,
         }),
       )
       .expect(200)

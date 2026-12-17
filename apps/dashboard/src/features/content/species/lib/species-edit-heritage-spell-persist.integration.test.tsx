@@ -73,7 +73,7 @@ function loadTieflingEdit() {
     ...TIEFLING,
     catalogLayer: 'homebrew' as const,
     status: 'draft' as const,
-    overlayRevision: 0,
+
     campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
   }
   const optionsCtx = makeContentFormCtx({

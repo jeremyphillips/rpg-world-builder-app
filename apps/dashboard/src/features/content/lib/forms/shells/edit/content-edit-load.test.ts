@@ -158,7 +158,7 @@ describe('replaceCachedContentEntity', () => {
 
   it('replaces an entity inside the canonical list-result cache and preserves metadata', () => {
     const current = {
-      items: [{ id: 'a', name: 'Old', overlayRevision: 4 }],
+      items: [{ id: 'a', name: 'Old', overlayVersion: 'token-4' }],
       overlayFailures: [{ targetId: 'broken' }],
     }
 
@@ -166,10 +166,10 @@ describe('replaceCachedContentEntity', () => {
       replaceCachedContentListEntity(current, {
         id: 'a',
         name: 'Saved',
-        overlayRevision: 5,
+        overlayVersion: 'token-5',
       }),
     ).toEqual({
-      items: [{ id: 'a', name: 'Saved', overlayRevision: 5 }],
+      items: [{ id: 'a', name: 'Saved', overlayVersion: 5 }],
       overlayFailures: [{ targetId: 'broken' }],
     })
   })

@@ -31,7 +31,7 @@ Deep dive: [form-lib-conventions.md](../../../../../docs/form-lib-conventions.md
 
 ## System overlay authoring
 
-System edits route through `systemOverlayIntent` + `expectedOverlayRevision`.
+System edits route through `systemOverlayIntent` + `expectedOverlayVersion`.
 [`registry/system-overlay-write-readiness.lib.ts`](./registry/system-overlay-write-readiness.lib.ts)
 blocks save when provenance is missing, baseline is incomplete, or revision is
 stale. It also rejects `unresolvedOverlay: true` when a caller passes that

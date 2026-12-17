@@ -33,6 +33,7 @@ type HomebrewClassRecord = HomebrewClassSchemaType & { _id: unknown }
 
 interface ClassPatchRecord {
   targetId: string
+  generation: string
   patch: Record<string, unknown>
 }
 
@@ -73,7 +74,11 @@ export const classContentConfig: ContentTypeConfig<CharacterClass> = {
     slugs: seedClassSlugs,
     loadPatches: async (campaignId) => {
       const docs = await ClassPatchModel.find({ campaignId }).lean<ClassPatchRecord[]>()
-      return docs.map<OverlayPatch>((d) => ({ targetId: d.targetId, patch: d.patch }))
+      return docs.map<OverlayPatch>((d) => ({
+        targetId: d.targetId,
+        generation: d.generation,
+        patch: d.patch,
+      }))
     },
   },
   loadHomebrew: async (campaignId, rulesetId) => {

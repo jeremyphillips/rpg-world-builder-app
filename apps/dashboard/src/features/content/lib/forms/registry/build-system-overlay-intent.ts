@@ -1,6 +1,6 @@
 import {
   buildSystemOverlayIntent,
-  EXPECTED_OVERLAY_REVISION_FIELD,
+  EXPECTED_OVERLAY_VERSION_FIELD,
   overlayPolicyForParticipant,
   SYSTEM_OVERLAY_INTENT_FIELD,
   type ContentValidationIntent,
@@ -29,16 +29,16 @@ export function buildSystemOverlayIntentFromForms(
 
 export type SystemOverlayUpdatePayload = {
   [SYSTEM_OVERLAY_INTENT_FIELD]: ObjectDelta
-  [EXPECTED_OVERLAY_REVISION_FIELD]?: number
+  [EXPECTED_OVERLAY_VERSION_FIELD]?: string | null
 }
 
 export function buildSystemOverlayUpdatePayload(
-  input: BuildSystemOverlayIntentFromFormsInput & { expectedOverlayRevision?: number },
+  input: BuildSystemOverlayIntentFromFormsInput & { expectedOverlayVersion?: string | null },
 ): SystemOverlayUpdatePayload {
   return {
     [SYSTEM_OVERLAY_INTENT_FIELD]: buildSystemOverlayIntentFromForms(input),
-    ...(input.expectedOverlayRevision !== undefined
-      ? { [EXPECTED_OVERLAY_REVISION_FIELD]: input.expectedOverlayRevision }
+    ...(input.expectedOverlayVersion !== undefined
+      ? { [EXPECTED_OVERLAY_VERSION_FIELD]: input.expectedOverlayVersion }
       : {}),
   }
 }

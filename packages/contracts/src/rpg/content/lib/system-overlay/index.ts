@@ -41,12 +41,26 @@ export { buildPersistedIdentityRowIdsByPath } from './persisted-identity-row-ids
 export { overlayPathToFormFieldPath } from './overlay-form-path'
 export { overlayPolicyForParticipant } from './participant-policies'
 export {
-  EXPECTED_OVERLAY_REVISION_FIELD,
+  EXPECTED_OVERLAY_VERSION_FIELD,
   SYSTEM_OVERLAY_INTENT_FIELD,
   mergeSystemOverlayUpdateEnvelope,
   systemOverlayUpdateEnvelopeSchema,
   type SystemOverlayUpdateEnvelope,
 } from './system-overlay-update'
+export {
+  decodeOverlayVersion,
+  encodeOverlayVersion,
+  encodeOverlayVersionFromPatchDocument,
+  isReadablePatchRevision,
+  overlayVersionPredicate,
+  overlayVersionsEqual,
+  patchDocumentMissingGeneration,
+  readPatchRevisionVariant,
+  OVERLAY_VERSION_UNREADABLE_REVISION,
+  type DecodedOverlayVersion,
+  type OverlayVersionMongoPredicate,
+  type OverlayVersionUnreadableRevision,
+} from './overlay-version'
 export { type OverlayPolicyNode, type OverlayPresence, type OverlayUnionBranch } from './policy'
 export {
   overlayDeleteEntryIdRows,
@@ -145,4 +159,5 @@ export {
   type OverlayUnsupportedVersionFailure,
   type OverlayValidationFailure,
   type OverlayInvalidOrderFailure,
+  type OverlayGenerationMissingFailure,
 } from './overlay-failures'
